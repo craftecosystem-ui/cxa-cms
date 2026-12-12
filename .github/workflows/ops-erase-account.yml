@@ -45,7 +45,7 @@ jobs:
           cache: npm
 
       - name: npm 12
-        run: npm install -g npm@12.2.1 && npm -v
+        run: npm install -g npm@12.2.3 && npm -v
 
       - name: Install
         run: npm ci
