@@ -2,7 +2,7 @@
 
 **Read this before writing any file in this repository.** It is the contract, not a summary. Every
 rule below has a reason after it, and most of those reasons are a bug that shipped once in the
-sibling product, the Field Repository (`cxacraftecosystem-ui/documentation-portal`, once checked out
+sibling product, the Field Repository (`craftecosystem-ui/documentation-portal`, once checked out
 as `D:\Portal_Development_Web`), whose design system this inherits verbatim.
 
 The authoritative upstream reference is that repository's `.claude/skills/field-repo-frontend/SKILL.md`.

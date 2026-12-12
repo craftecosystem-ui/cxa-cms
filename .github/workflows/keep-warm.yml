@@ -127,7 +127,7 @@ jobs:
         env:
           # The POOLED url — the same one the application uses, so this exercises the path that
           # actually matters. Set with:
-          #   gh secret set DATABASE_URL --repo cxacraftecosystem-ui/cxa-cms
+          #   gh secret set DATABASE_URL --repo craftecosystem-ui/cxa-cms
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           # libpq otherwise waits indefinitely on a host that never answers.
           PGCONNECT_TIMEOUT: "10"
