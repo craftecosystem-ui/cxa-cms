@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/ORM-Prisma_7-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="ORM: Prisma 7">
   <img src="https://img.shields.io/badge/DB-Postgres_17-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Database: Postgres 17">
   <img src="https://img.shields.io/badge/Runtime-Node_26-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Runtime: Node 26">
-  <a href="https://github.com/cxacraftecosystem-ui/cxa-cms/actions/workflows/ci.yml"><img src="https://github.com/cxacraftecosystem-ui/cxa-cms/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/craftecosystem-ui/cxa-cms/actions/workflows/ci.yml"><img src="https://github.com/craftecosystem-ui/cxa-cms/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
 </p>
 
 The public face of the **Centre of Excellence for a Unified AI-Enabled Craft Ecosystem Platform** at
