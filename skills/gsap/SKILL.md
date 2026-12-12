@@ -5,7 +5,7 @@ description: GSAP in this repo — the two jobs it owns and why, the one hook ev
 
 # GSAP — the scrub-and-overlap exception
 
-`gsap@3.15.0` and its `ScrollTrigger` plugin are installed. Together they are **~95 KB**, so they are
+`gsap@3.15.1` and its `ScrollTrigger` plugin are installed. Together they are **~95 KB**, so they are
 loaded by a memoised dynamic `import()` and never sit in a page's bundle.
 
 > ⚠ **THIS FILE WAS REWRITTEN AGAINST THE REAL CODE.** An earlier version of it described a different

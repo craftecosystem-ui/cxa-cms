@@ -3,9 +3,9 @@ name: motion
 description: Declarative animation in this repo — the one reduced-motion hook and the two switches it unions, the spring and duration tokens you must not invent numbers beside, the variants factories, Reveal and its noscript rescue, the public-site rule that reduced motion changes durations and never the initial state, Lenis, and the traps that have shipped here. Load before adding or changing ANY declarative animation.
 ---
 
-# Motion (framer-motion v14) — the declarative half
+# Motion (framer-motion v15) — the declarative half
 
-`framer-motion@14.0.0` is installed and **is** Motion — the library was renamed to `motion` at v12 and
+`framer-motion@15.0.2` is installed and **is** Motion — the library was renamed to `motion` at v12 and
 `framer-motion` remains a published alias of the same code. **Do not add the `motion` package
 alongside it**: two copies of one library means two `MotionConfig` contexts, two reduced-motion
 subscriptions and layout animations that fight. Import from `framer-motion`, which is what every file
@@ -156,7 +156,7 @@ styles always win and the rescue only applies where nothing will animate.
 
 ## 7. Scroll: Lenis, and where it must not go
 
-`components/motion/SmoothScroll.tsx` owns Lenis (`lenis@1.3.25`) and exports `subscribeToLenis` and
+`components/motion/SmoothScroll.tsx` owns Lenis (`lenis@1.3.30`) and exports `subscribeToLenis` and
 `scrollToElement`.
 
 - **Lenis is mounted on `(site)` routes only.** A CMS that scrolls with inertia feels broken when you
@@ -176,8 +176,12 @@ styles always win and the rescue only applies where nothing will animate.
 - **framer's `useReducedMotion()`** — sees only the OS switch. Always `useReducedMotionPreference()`.
 - **Branching `initial` on `reduce` on a `(site)` route** — a flash, because the value is `false` for the
   first render by design.
-- **Adding the `motion` package** — it is the same library as the installed `framer-motion@14`.
+- **Adding the `motion` package** — it is the same library as the installed `framer-motion@15`.
 - **Inline `transition={{ … }}`** — invisible to the preference. Use a factory.
+- **Styling an animated SVG value from a stylesheet** — since v15 a `motion` SVG element writes `cx`, `r`,
+  `fill`, `strokeWidth` and the like to its inline `style`, not to attributes, so a class or stylesheet
+  rule no longer wins against them; read the current value with `getComputedStyle`, not `getAttribute`.
+  An element leaving through `AnimatePresence` is also `inert` while it animates out.
 - **Centring a framer-animated element with a translate class** — framer writes an inline `transform`
   and the class loses. Centre with margins.
 - **Animating a layout property.** `margin-left` under `transition-all` relaid out a row — and, through
