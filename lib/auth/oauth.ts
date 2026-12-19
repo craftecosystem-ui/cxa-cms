@@ -276,8 +276,9 @@ export async function verifyIdToken(input: {
   config: ProviderConfig;
   idToken: string;
   nonce: string;
+  keys?: CryptoKey | Uint8Array;
 }): Promise<VerifiedIdentity> {
-  const { payload } = await jwtVerify(input.idToken, jwks(input.config), {
+  const { payload } = await jwtVerify(input.idToken, input.keys ?? jwks(input.config), {
     audience: input.config.clientId,
     ...(input.config.issuers.length > 0 ? { issuer: input.config.issuers } : {}),
     clockTolerance: 60
@@ -297,7 +298,8 @@ export async function verifyIdToken(input: {
       throw new Error("The token was issued by a different directory than the one configured.");
     }
     const objectId = typeof payload.oid === "string" ? payload.oid.toLowerCase() : "";
-    subject = `${tenant}:${objectId || rawSubject}`;
+    if (!objectId) throw new Error("The provider did not identify the account.");
+    subject = `${tenant}:${objectId}`;
   }
 
   const email = readEmail(input.config.provider, payload);

@@ -308,7 +308,7 @@ const NOTICES: Record<SignInNotice, string> = {
   // would turn this page into a directory of who works at the Centre; the real reason is in the audit log.
   access_denied: ACCESS_REFUSED_MESSAGE,
   two_factor_required:
-    "This account is protected by an authenticator code, which signing in with a provider does not ask for. Sign in with your email address, password and code instead."
+    "This account is protected by an authenticator code, which signing in with a provider does not ask for. Sign in with your email address, password and code instead. If this account has no password, ask an administrator for a password link."
 };
 
 /**

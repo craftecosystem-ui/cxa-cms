@@ -23,7 +23,7 @@ import {
 import { verifyPassword } from "@/lib/auth/password";
 import { canonicalRecoveryCode, decryptSecret, verifyTotp } from "@/lib/auth/totp";
 import { applySession } from "@/lib/auth/respond";
-import { SECOND_FACTOR_ACCOUNT_WINDOW_MINUTES, secondFactorLocked } from "@/lib/auth/second-factor-lock";
+import { SECOND_FACTOR_ACCOUNT_WINDOW_MINUTES, attemptSecondFactor } from "@/lib/auth/second-factor-lock";
 import { recordEvent, type AuditContext } from "@/lib/audit";
 import { attemptedAddress } from "@/lib/audit-subject";
 import { RATE_LIMITS, enforceRateLimit } from "@/lib/ratelimit";
@@ -226,7 +226,39 @@ export const POST = route(async (request: NextRequest) => {
     );
     if (secondFactorLimited) return secondFactorLimited;
 
-    if (await secondFactorLocked(user.id)) {
+    const outcome = await attemptSecondFactor(
+      user.id,
+      context,
+      {
+        action: "LOGIN_FAILED",
+        entityType: "User",
+        entityId: user.id,
+        entityLabel: email,
+        after: { email, ...attemptedAddress(email), reason: "second-factor" }
+      },
+      async () => {
+        if (submittedCode && user.twoFactorSecret) {
+          const secret = decryptSecret(user.twoFactorSecret);
+          if (secret && verifyTotp(secret, submittedCode)) {
+            method = "authenticator";
+            return true;
+          }
+        }
+
+        const candidates = [submittedRecovery, submittedCode].filter(
+          (candidate) => candidate.length > 0 && looksLikeRecoveryCode(candidate)
+        );
+        for (const candidate of candidates) {
+          if (await consumeRecoveryCode(user, candidate)) {
+            method = "recovery code";
+            return true;
+          }
+        }
+        return false;
+      }
+    );
+
+    if (outcome === "locked") {
       throw new ApiError(
         429,
         `Too many verification attempts on this account. Try again in ${SECOND_FACTOR_ACCOUNT_WINDOW_MINUTES} minutes.`,
@@ -234,48 +266,10 @@ export const POST = route(async (request: NextRequest) => {
       );
     }
 
-    let verified = false;
-
-    if (submittedCode && user.twoFactorSecret) {
-      // An undecryptable secret means this account's 2FA is broken rather than that the code is
-      // wrong — but it must not open the door either. The recovery path below is the way back in,
-      // which is exactly what recovery codes are for.
-      const secret = decryptSecret(user.twoFactorSecret);
-      if (secret && verifyTotp(secret, submittedCode)) {
-        verified = true;
-        method = "authenticator";
-      }
-    }
-
-    if (!verified) {
-      const candidates = [submittedRecovery, submittedCode].filter(
-        (candidate) => candidate.length > 0 && looksLikeRecoveryCode(candidate)
-      );
-      for (const candidate of candidates) {
-        if (await consumeRecoveryCode(user, candidate)) {
-          verified = true;
-          method = "recovery code";
-          break;
-        }
-      }
-    }
-
-    if (!verified) {
-      // The counter is bumped so an administrator can see the account being probed on the users
-      // screen. It is deliberately NOT the throttle: `verifyCredentials` resets it whenever the
-      // password is right, so somebody who holds the password clears it on every attempt. The
-      // per-IP `secondFactor` limit above is what actually bounds the guessing, because nothing the
-      // attacker controls can reset it. This bump and the audit event are the DETECTION surface.
+    if (outcome === "failed") {
       await prisma.user.update({
         where: { id: user.id },
         data: { failedLogins: { increment: 1 } }
-      });
-      await recordEvent(context, {
-        action: "LOGIN_FAILED",
-        entityType: "User",
-        entityId: user.id,
-        entityLabel: email,
-        after: { email, ...attemptedAddress(email), reason: "second-factor" }
       });
       throw unauthorized(SECOND_FACTOR_MESSAGE);
     }

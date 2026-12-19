@@ -185,11 +185,20 @@ describe("the sign-in routes", () => {
 
   it("OAuth: refusals record the typed address, account changes `Name <address>`, the sign-in the address", () => {
     const oauth = source(path.join("oauth", "[provider]", "callback", "route.ts"));
-    assert.equal(count(oauth, /entityLabel:\s*email\b/g), 3);
-    assert.equal(count(oauth, /\bemail,\s*\.\.\.attemptedAddress\(email\)/g), 3);
+    assert.equal(count(oauth, /entityLabel:\s*email\b/g), 4);
+    assert.equal(count(oauth, /\bemail,\s*\.\.\.attemptedAddress\(email\)/g), 4);
     assert.match(oauth, /entityLabel:\s*`\$\{existingUser\.name\} <\$\{existingUser\.email\}>`/);
     assert.match(oauth, /entityLabel:\s*`\$\{name\} <\$\{email\}>`/);
     assert.match(oauth, /entityLabel:\s*signedIn\.email/);
+  });
+
+  it("OAuth: the second-factor refusal comes before the link and merge block", () => {
+    const oauth = source(path.join("oauth", "[provider]", "callback", "route.ts"));
+    const refusal = oauth.indexOf("existingUser?.twoFactorEnabled");
+    const link = oauth.indexOf("Link, merge or create");
+    assert.ok(refusal > 0);
+    assert.ok(link === -1 || refusal < link);
+    assert.ok(refusal < oauth.indexOf("let signedIn: SignedInUser"));
   });
 
   it("set-password and two-factor label the account with its address", () => {

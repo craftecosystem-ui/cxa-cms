@@ -3,7 +3,9 @@ import "../newsletter/setup";
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
-import { providerConfig } from "@/lib/auth/oauth";
+import { SignJWT, generateKeyPair } from "jose";
+
+import { providerConfig, verifyIdToken } from "@/lib/auth/oauth";
 
 const saved = {
   id: process.env.MICROSOFT_CLIENT_ID,
@@ -48,5 +50,51 @@ describe("Microsoft sign-in tenant", () => {
     assert.deepEqual(config?.issuers, [
       "https://login.microsoftonline.com/11111111-2222-3333-4444-555555555555/v2.0"
     ]);
+  });
+});
+
+describe("Microsoft id token", () => {
+  const TENANT = "11111111-2222-3333-4444-555555555555";
+  const OBJECT = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
+
+  async function token(claims: Record<string, unknown>) {
+    const { privateKey, publicKey } = await generateKeyPair("RS256");
+    const jwt = await new SignJWT({ nonce: "n-1", ...claims })
+      .setProtectedHeader({ alg: "RS256" })
+      .setIssuer(`https://login.microsoftonline.com/${TENANT}/v2.0`)
+      .setAudience("client-id")
+      .setSubject("pairwise-sub")
+      .setExpirationTime("5m")
+      .sign(privateKey);
+    return { jwt, publicKey };
+  }
+
+  async function verify(claims: Record<string, unknown>) {
+    configure(TENANT);
+    const config = providerConfig("MICROSOFT");
+    assert.ok(config);
+    const { jwt, publicKey } = await token(claims);
+    return verifyIdToken({ config, idToken: jwt, nonce: "n-1", keys: publicKey });
+  }
+
+  it("keys the account by tenant and object id, and reads the address from preferred_username", async () => {
+    const identity = await verify({
+      tid: TENANT,
+      oid: OBJECT,
+      preferred_username: "Person@Contoso.example",
+      email: "someone.else@attacker.example"
+    });
+    assert.equal(identity.subject, "11111111-2222-3333-4444-555555555555:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
+    assert.equal(identity.email, "person@contoso.example");
+  });
+
+  it("refuses a token from a different tenant", async () => {
+    await assert.rejects(
+      verify({ tid: "99999999-2222-3333-4444-555555555555", oid: OBJECT, preferred_username: "p@contoso.example" })
+    );
+  });
+
+  it("refuses a token with no object id", async () => {
+    await assert.rejects(verify({ tid: TENANT, preferred_username: "p@contoso.example" }));
   });
 });

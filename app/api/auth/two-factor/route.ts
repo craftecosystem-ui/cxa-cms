@@ -59,6 +59,9 @@ const Body = z.discriminatedUnion("action", [
   })
 ]);
 
+const NEEDS_PASSWORD =
+  "Set a password for this account before switching on two-step verification. Provider sign-in does not ask for the code, so an account without a password would be locked out.";
+
 const ALREADY_ON =
   "Two-step verification is already switched on for this account. Turn it off first if you need to move it to a new device.";
 
@@ -72,6 +75,11 @@ export const POST = route(async (request: NextRequest) => {
     ipAddress: clientIp(request),
     userAgent: userAgent(request)
   };
+
+  if (body.action === "begin" || body.action === "enable") {
+    const holder = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
+    if (!holder?.passwordHash) throw badRequest(NEEDS_PASSWORD);
+  }
 
   if (body.action === "begin") {
     if (user.twoFactorEnabled) throw conflict(ALREADY_ON);

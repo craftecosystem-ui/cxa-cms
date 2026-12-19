@@ -131,6 +131,8 @@ An administrator can *disable* somebody's second factor as an account-recovery m
 *read* one: the secret is encrypted at rest with a key derived from `JWT_SECRET`, and no endpoint
 returns it.
 
+Provider sign-in refuses an account that has a second factor, because a provider does not ask for the code. For that reason the studio will not switch a second factor on for an account that has no password. If an account created through a provider already has one, an administrator issues it a password link, and it signs in with the address, password and code.
+
 ---
 
 ## Forgotten passwords
