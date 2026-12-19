@@ -287,7 +287,8 @@ export type SignInNotice =
   /** Anything else that went wrong between here and the provider. */
   | "sign_in_failed"
   /** The allow-list refused. ALWAYS the same sentence, whatever the underlying reason. */
-  | "access_denied";
+  | "access_denied"
+  | "two_factor_required";
 
 const NOTICES: Record<SignInNotice, string> = {
   provider_unavailable:
@@ -305,7 +306,9 @@ const NOTICES: Record<SignInNotice, string> = {
     "That sign-in could not be completed. Try again, or sign in with your email address and password.",
   // One message for every refusal. Distinguishing "not on the list" from "revoked" from "wrong button"
   // would turn this page into a directory of who works at the Centre; the real reason is in the audit log.
-  access_denied: ACCESS_REFUSED_MESSAGE
+  access_denied: ACCESS_REFUSED_MESSAGE,
+  two_factor_required:
+    "This account is protected by an authenticator code, which signing in with a provider does not ask for. Sign in with your email address, password and code instead."
 };
 
 /**

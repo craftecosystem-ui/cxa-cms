@@ -23,6 +23,7 @@ import {
 import { verifyPassword } from "@/lib/auth/password";
 import { canonicalRecoveryCode, decryptSecret, verifyTotp } from "@/lib/auth/totp";
 import { applySession } from "@/lib/auth/respond";
+import { SECOND_FACTOR_ACCOUNT_WINDOW_MINUTES, secondFactorLocked } from "@/lib/auth/second-factor-lock";
 import { recordEvent, type AuditContext } from "@/lib/audit";
 import { attemptedAddress } from "@/lib/audit-subject";
 import { RATE_LIMITS, enforceRateLimit } from "@/lib/ratelimit";
@@ -224,6 +225,14 @@ export const POST = route(async (request: NextRequest) => {
       (phrase) => `Too many verification attempts. Try again ${phrase}.`
     );
     if (secondFactorLimited) return secondFactorLimited;
+
+    if (await secondFactorLocked(user.id)) {
+      throw new ApiError(
+        429,
+        `Too many verification attempts on this account. Try again in ${SECOND_FACTOR_ACCOUNT_WINDOW_MINUTES} minutes.`,
+        { code: "rate_limited" }
+      );
+    }
 
     let verified = false;
 

@@ -71,16 +71,12 @@ function read(name: string): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-/**
- * Microsoft's tenant.
- *
- * `common` accepts any Microsoft account, personal ones included — which is right for a public sign-in
- * and wrong for an institution that means "our staff". A deployment that sets `MICROSOFT_TENANT_ID` to
- * its directory id gets the narrower door. The allow-list is the real gate either way, so `common` is a
- * safe default rather than a permissive one.
- */
-function microsoftTenant(): string {
-  return read("MICROSOFT_TENANT_ID") ?? "common";
+/** Microsoft's tenant: a directory GUID, or null, in which case Microsoft sign-in is off. */
+const TENANT_GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function microsoftTenant(): string | null {
+  const tenant = read("MICROSOFT_TENANT_ID");
+  return tenant && TENANT_GUID.test(tenant) ? tenant.toLowerCase() : null;
 }
 
 /**
@@ -111,6 +107,7 @@ export function providerConfig(provider: OAuthProviderName): ProviderConfig | nu
       };
     case "MICROSOFT": {
       const tenant = microsoftTenant();
+      if (!tenant) return null;
       return {
         provider,
         label: "Microsoft",
@@ -119,16 +116,7 @@ export function providerConfig(provider: OAuthProviderName): ProviderConfig | nu
         authorizeUrl: `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/authorize`,
         tokenUrl: `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/token`,
         jwksUrl: `https://login.microsoftonline.com/${tenant}/discovery/v2.0/keys`,
-        /**
-         * ⚠ WITH `common`, THE ISSUER IS PER-TENANT and cannot be known in advance — the token says
-         * `https://login.microsoftonline.com/<the signer's tenant guid>/v2.0`. An empty list here means
-         * "do not pin", and `verifyIdToken` then applies a PATTERN check instead. Pinning is restored
-         * the moment a deployment names its tenant, which is the configuration an institution wants.
-         */
-        issuers:
-          tenant === "common" || tenant === "organizations" || tenant === "consumers"
-            ? []
-            : [`https://login.microsoftonline.com/${tenant}/v2.0`],
+        issuers: [`https://login.microsoftonline.com/${tenant}/v2.0`],
         scope: "openid email profile"
       };
     }
@@ -295,24 +283,24 @@ export async function verifyIdToken(input: {
     clockTolerance: 60
   });
 
-  // With Microsoft's `common` tenant the issuer is per-tenant and cannot be listed, so it is checked by
-  // SHAPE instead. Accepting anything at all would let a token from an unrelated issuer through.
-  if (input.config.issuers.length === 0) {
-    const issuer = String(payload.iss ?? "");
-    const shape = /^https:\/\/login\.microsoftonline\.com\/[0-9a-f-]{36}\/v2\.0$/i;
-    if (!shape.test(issuer)) {
-      throw new Error(`Unexpected issuer for ${input.config.label}: ${issuer}`);
-    }
-  }
-
   if (typeof payload.nonce !== "string" || !statesMatch(payload.nonce, input.nonce)) {
     throw new Error("The sign-in could not be matched to the request that started it.");
   }
 
-  const subject = typeof payload.sub === "string" ? payload.sub : "";
-  if (!subject) throw new Error("The provider did not identify the account.");
+  const rawSubject = typeof payload.sub === "string" ? payload.sub : "";
+  if (!rawSubject) throw new Error("The provider did not identify the account.");
 
-  const email = readEmail(payload);
+  let subject = rawSubject;
+  if (input.config.provider === "MICROSOFT") {
+    const tenant = typeof payload.tid === "string" ? payload.tid.toLowerCase() : "";
+    if (!tenant || tenant !== microsoftTenant()) {
+      throw new Error("The token was issued by a different directory than the one configured.");
+    }
+    const objectId = typeof payload.oid === "string" ? payload.oid.toLowerCase() : "";
+    subject = `${tenant}:${objectId || rawSubject}`;
+  }
+
+  const email = readEmail(input.config.provider, payload);
   if (!email) throw new Error("The provider did not supply an email address.");
 
   return {
@@ -323,13 +311,13 @@ export async function verifyIdToken(input: {
   };
 }
 
-function readEmail(payload: Record<string, unknown>): string | null {
+function readEmail(provider: OAuthProviderName, payload: Record<string, unknown>): string | null {
+  if (provider === "MICROSOFT") {
+    const username = payload.preferred_username;
+    return typeof username === "string" && username.includes("@") ? username.trim().toLowerCase() : null;
+  }
   const direct = payload.email;
   if (typeof direct === "string" && direct.includes("@")) return direct.trim().toLowerCase();
-  // Microsoft frequently omits `email` and supplies `preferred_username`, which for a work account is
-  // the address. It is only trusted when it looks like one.
-  const preferred = payload.preferred_username;
-  if (typeof preferred === "string" && preferred.includes("@")) return preferred.trim().toLowerCase();
   return null;
 }
 
@@ -338,20 +326,16 @@ function readEmail(payload: Record<string, unknown>): string | null {
  *
  * Google and Yahoo say so with `email_verified`, and a missing or false claim is treated as unverified.
  *
- * ⚠ MICROSOFT DOES NOT SEND `email_verified` AT ALL, and that is not an oversight to work around by
- * assuming true. Its `xms_edov` claim ("email domain owner verified") is the real signal, and it is only
- * emitted when the application has opted in. So: trust `xms_edov` when present; otherwise trust a WORK
- * account, whose address is issued by a directory the organisation controls, and refuse a personal one
- * — `tid` equal to the well-known consumer tenant — because a personal Microsoft account can be created
- * with an arbitrary address and the allow-list is keyed on the address.
+ * Microsoft sends no `email_verified`. Its `xms_edov` claim is trusted when present; otherwise the token must
+ * come from the one configured tenant, which the issuer pin already enforces.
  */
 function emailIsVerified(provider: OAuthProviderName, payload: Record<string, unknown>): boolean {
   if (provider !== "MICROSOFT") return payload.email_verified === true;
 
   if (typeof payload.xms_edov === "boolean") return payload.xms_edov;
   if (payload.xms_edov === "1" || payload.xms_edov === 1) return true;
+  if (payload.xms_edov === "0" || payload.xms_edov === 0) return false;
 
-  const CONSUMER_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad";
   const tenant = typeof payload.tid === "string" ? payload.tid.toLowerCase() : "";
-  return tenant.length > 0 && tenant !== CONSUMER_TENANT;
+  return tenant.length > 0 && tenant === microsoftTenant();
 }

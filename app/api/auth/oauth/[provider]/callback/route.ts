@@ -293,7 +293,8 @@ export const GET = route(
             name: true,
             role: true,
             isActive: true,
-            deletedAt: true
+            deletedAt: true,
+            twoFactorEnabled: true
           }
         }
       }
@@ -311,7 +312,8 @@ export const GET = route(
             name: true,
             role: true,
             isActive: true,
-            deletedAt: true
+            deletedAt: true,
+            twoFactorEnabled: true
           }
         });
 
@@ -352,6 +354,22 @@ export const GET = route(
         }
       });
       return refuse("access_denied");
+    }
+
+    if (existingUser?.twoFactorEnabled) {
+      await recordEvent(auditContext, {
+        action: "LOGIN_FAILED",
+        entityType: "User",
+        entityId: existingUser.id,
+        entityLabel: email,
+        after: {
+          email,
+          ...attemptedAddress(email),
+          provider,
+          reason: "the account requires a second factor, which provider sign-in does not ask for"
+        }
+      });
+      return refuse("two_factor_required");
     }
 
     // ── 8. Link, merge or create — each in ONE transaction ──────────────────────────────────────
