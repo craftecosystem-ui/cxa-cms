@@ -25,6 +25,7 @@ function failureRow(userId: string, email: string) {
 describe("the per-account second-factor limit against a real database", { skip }, () => {
   let target: { id: string; email: string };
   let other: { id: string; email: string };
+  let parallel: { id: string; email: string };
 
   async function fail(user: { id: string; email: string }, times: number) {
     for (let i = 0; i < times; i += 1) {
@@ -47,7 +48,11 @@ describe("the per-account second-factor limit against a real database", { skip }
       data: { email: `${RUN}-other@cxa.example.org`, name: "Other", role: "EDITOR" },
       select: { id: true, email: true }
     });
-    ids.push(target.id, other.id);
+    parallel = await prisma.user.create({
+      data: { email: `${RUN}-parallel@cxa.example.org`, name: "Parallel", role: "EDITOR" },
+      select: { id: true, email: true }
+    });
+    ids.push(target.id, other.id, parallel.id);
   });
 
   after(async () => {
@@ -82,6 +87,26 @@ describe("the per-account second-factor limit against a real database", { skip }
       async () => true
     );
     assert.equal(outcome, "verified");
+  });
+
+  it("cannot be outrun by twenty attempts started together", async () => {
+    let verifyCalls = 0;
+    const outcomes = await Promise.all(
+      Array.from({ length: 20 }, () =>
+        attemptSecondFactor(
+          parallel.id,
+          { actor: { id: parallel.id, email: parallel.email }, ipAddress: "198.51.100.8" },
+          failureRow(parallel.id, parallel.email),
+          async () => {
+            verifyCalls += 1;
+            return false;
+          }
+        )
+      )
+    );
+    assert.equal(verifyCalls, 10);
+    assert.equal(outcomes.filter((outcome) => outcome === "failed").length, 10);
+    assert.equal(outcomes.filter((outcome) => outcome === "locked").length, 10);
   });
 
   it("forgets failures older than fifteen minutes", async () => {

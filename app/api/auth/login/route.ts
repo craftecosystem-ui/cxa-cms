@@ -24,7 +24,7 @@ import { verifyPassword } from "@/lib/auth/password";
 import { canonicalRecoveryCode, decryptSecret, verifyTotp } from "@/lib/auth/totp";
 import { applySession } from "@/lib/auth/respond";
 import { SECOND_FACTOR_ACCOUNT_WINDOW_MINUTES, attemptSecondFactor } from "@/lib/auth/second-factor-lock";
-import { recordEvent, type AuditContext } from "@/lib/audit";
+import { recordEvent, type AuditContext, type TxClient } from "@/lib/audit";
 import { attemptedAddress } from "@/lib/audit-subject";
 import { RATE_LIMITS, enforceRateLimit } from "@/lib/ratelimit";
 
@@ -100,7 +100,7 @@ function looksLikeRecoveryCode(input: string): boolean {
  * how many unrelated codes preceded the matching one, which tells an attacker who already holds a
  * valid code nothing they can use.
  */
-async function consumeRecoveryCode(user: User, submitted: string): Promise<boolean> {
+async function consumeRecoveryCode(tx: TxClient, user: User, submitted: string): Promise<boolean> {
   const canonical = canonicalRecoveryCode(submitted);
   const stored = user.twoFactorRecoveryCodes;
 
@@ -114,7 +114,7 @@ async function consumeRecoveryCode(user: User, submitted: string): Promise<boole
   if (matched === null) return false;
 
   const remaining = stored.filter((hash) => hash !== matched);
-  const { count } = await prisma.user.updateMany({
+  const { count } = await tx.user.updateMany({
     where: { id: user.id, twoFactorRecoveryCodes: { equals: stored } },
     data: { twoFactorRecoveryCodes: remaining }
   });
@@ -236,7 +236,7 @@ export const POST = route(async (request: NextRequest) => {
         entityLabel: email,
         after: { email, ...attemptedAddress(email), reason: "second-factor" }
       },
-      async () => {
+      async (tx) => {
         if (submittedCode && user.twoFactorSecret) {
           const secret = decryptSecret(user.twoFactorSecret);
           if (secret && verifyTotp(secret, submittedCode)) {
@@ -249,7 +249,7 @@ export const POST = route(async (request: NextRequest) => {
           (candidate) => candidate.length > 0 && looksLikeRecoveryCode(candidate)
         );
         for (const candidate of candidates) {
-          if (await consumeRecoveryCode(user, candidate)) {
+          if (await consumeRecoveryCode(tx, user, candidate)) {
             method = "recovery code";
             return true;
           }

@@ -205,4 +205,12 @@ describe("the sign-in routes", () => {
     assert.equal(count(source("set-password/route.ts"), /entityLabel:\s*user\.email\b/g), 3);
     assert.equal(count(source("two-factor/route.ts"), /entityLabel:\s*user\.email\b/g), 2);
   });
+
+  it("the studio account screen refuses to switch a second factor on without a password", () => {
+    const screen = readFileSync(path.join(process.cwd(), "app", "studio", "account", "page.tsx"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\/\/.*$/gm, "");
+    assert.equal(count(screen, /needs_password/g), 3);
+    assert.equal(count(screen, /await hasPassword\(user\.id\)/g), 2);
+  });
 });

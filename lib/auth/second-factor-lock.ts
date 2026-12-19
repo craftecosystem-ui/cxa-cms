@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-import { writeAudit, type AuditContext, type AuditInput } from "@/lib/audit";
+import { writeAudit, type AuditContext, type AuditInput, type TxClient } from "@/lib/audit";
 
 export const SECOND_FACTOR_ACCOUNT_LIMIT = 10;
 export const SECOND_FACTOR_ACCOUNT_WINDOW_MINUTES = 15;
@@ -38,14 +38,14 @@ export async function attemptSecondFactor(
   userId: string,
   context: AuditContext,
   failureRow: AuditInput,
-  verify: () => Promise<boolean>
+  verify: (tx: TxClient) => Promise<boolean>
 ): Promise<SecondFactorOutcome> {
   return prisma.$transaction(
     async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
       const failures = await tx.auditLog.count({ where: failureWhere(userId, windowStart(new Date())) });
       if (failures >= SECOND_FACTOR_ACCOUNT_LIMIT) return "locked";
-      if (await verify()) return "verified";
+      if (await verify(tx)) return "verified";
       await writeAudit(tx, context, failureRow);
       return "failed";
     },
