@@ -71,15 +71,12 @@ including scheme and port.
 2. Redirect URI, platform *Web*, the callback URL above.
 3. *Certificates & secrets* → **New client secret**.
 4. Set `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIENT_SECRET`.
-5. **Set `MICROSOFT_TENANT_ID` to your directory (tenant) ID.** Left unset it defaults to `common`,
-   which accepts any Microsoft account including personal ones. The access list still gates entry, but
-   naming your tenant is the narrower door and it also lets the issuer be pinned exactly rather than
-   matched by shape.
+5. **Set `MICROSOFT_TENANT_ID` to your directory (tenant) ID.** It must be the directory GUID. Without it
+   Microsoft sign-in is switched off, because the issuer cannot be pinned. The account is matched on the
+   tenant id and the object id in the token, never on the email claim.
 
-> Microsoft does not send `email_verified`. The code trusts its `xms_edov` claim when present and
-> otherwise trusts a **work** account — whose address is issued by a directory the organisation
-> controls — while refusing a **personal** account, because one can be created with an arbitrary
-> address and the access list is keyed on the address. The reasoning is in `lib/auth/oauth.ts`.
+> Accounts with an authenticator code enabled cannot sign in through a provider. They use their email,
+> password and code.
 
 ### Yahoo
 
@@ -96,7 +93,7 @@ GOOGLE_CLIENT_ID=""
 GOOGLE_CLIENT_SECRET=""
 MICROSOFT_CLIENT_ID=""
 MICROSOFT_CLIENT_SECRET=""
-MICROSOFT_TENANT_ID=""     # your directory ID; blank means "any Microsoft account"
+MICROSOFT_TENANT_ID=""     # your directory GUID; Microsoft sign-in stays off without it
 YAHOO_CLIENT_ID=""
 YAHOO_CLIENT_SECRET=""
 ```
@@ -133,6 +130,8 @@ presenting the same code cannot both succeed.
 An administrator can *disable* somebody's second factor as an account-recovery measure. Nobody can ever
 *read* one: the secret is encrypted at rest with a key derived from `JWT_SECRET`, and no endpoint
 returns it.
+
+Provider sign-in refuses an account that has a second factor, because a provider does not ask for the code. For that reason the studio will not switch a second factor on for an account that has no password. If an account created through a provider already has one, an administrator issues it a password link, and it signs in with the address, password and code.
 
 ---
 

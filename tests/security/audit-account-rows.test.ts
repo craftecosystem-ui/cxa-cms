@@ -185,15 +185,32 @@ describe("the sign-in routes", () => {
 
   it("OAuth: refusals record the typed address, account changes `Name <address>`, the sign-in the address", () => {
     const oauth = source(path.join("oauth", "[provider]", "callback", "route.ts"));
-    assert.equal(count(oauth, /entityLabel:\s*email\b/g), 3);
-    assert.equal(count(oauth, /\bemail,\s*\.\.\.attemptedAddress\(email\)/g), 3);
+    assert.equal(count(oauth, /entityLabel:\s*email\b/g), 4);
+    assert.equal(count(oauth, /\bemail,\s*\.\.\.attemptedAddress\(email\)/g), 4);
     assert.match(oauth, /entityLabel:\s*`\$\{existingUser\.name\} <\$\{existingUser\.email\}>`/);
     assert.match(oauth, /entityLabel:\s*`\$\{name\} <\$\{email\}>`/);
     assert.match(oauth, /entityLabel:\s*signedIn\.email/);
   });
 
+  it("OAuth: the second-factor refusal comes before the link and merge block", () => {
+    const oauth = source(path.join("oauth", "[provider]", "callback", "route.ts"));
+    const refusal = oauth.indexOf("existingUser?.twoFactorEnabled");
+    const link = oauth.indexOf("Link, merge or create");
+    assert.ok(refusal > 0);
+    assert.ok(link === -1 || refusal < link);
+    assert.ok(refusal < oauth.indexOf("let signedIn: SignedInUser"));
+  });
+
   it("set-password and two-factor label the account with its address", () => {
     assert.equal(count(source("set-password/route.ts"), /entityLabel:\s*user\.email\b/g), 3);
     assert.equal(count(source("two-factor/route.ts"), /entityLabel:\s*user\.email\b/g), 2);
+  });
+
+  it("the studio account screen refuses to switch a second factor on without a password", () => {
+    const screen = readFileSync(path.join(process.cwd(), "app", "studio", "account", "page.tsx"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\/\/.*$/gm, "");
+    assert.equal(count(screen, /needs_password/g), 3);
+    assert.equal(count(screen, /await hasPassword\(user\.id\)/g), 2);
   });
 });

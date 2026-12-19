@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { prisma } from "@/lib/db";
+import { hasPassword } from "@/lib/auth/has-password";
 import { requireStudioUser, requireUser } from "@/lib/auth/current-user";
 import { ACCESS_COOKIE, REFRESH_COOKIE, SESSION_HINT_COOKIE } from "@/lib/auth/cookies";
 import { hashPassword, passwordProblems, verifyPassword } from "@/lib/auth/password";
@@ -141,7 +142,9 @@ const PROBLEMS: Record<string, string> = {
     "That code does not match the setup key on screen. Codes last thirty seconds, so enter the current one — and check your phone's clock is set automatically.",
   already_on:
     "Two-step verification is already switched on for this account. Switch it off first if you need to move it to a new phone.",
-  not_on: "Two-step verification is not switched on for this account."
+  not_on: "Two-step verification is not switched on for this account.",
+  needs_password:
+    "This account has no password, and signing in with a provider does not ask for the code, so switching this on would lock you out. Ask an administrator for a password link first."
 };
 
 const NOTICES: Record<string, string> = {
@@ -345,6 +348,7 @@ async function beginTwoFactor(): Promise<void> {
 
   const user = await requireUser();
   if (user.twoFactorEnabled) backWith({ problem: "already_on" });
+  if (!(await hasPassword(user.id))) backWith({ problem: "needs_password" });
 
   /**
    * NOTHING IS WRITTEN TO THE DATABASE HERE.
@@ -374,6 +378,7 @@ async function enableTwoFactor(formData: FormData): Promise<void> {
 
   const user = await requireUser();
   if (user.twoFactorEnabled) backWith({ problem: "already_on" });
+  if (!(await hasPassword(user.id))) backWith({ problem: "needs_password" });
 
   const store = await cookies();
   const secret = store.get(PENDING_SECRET_COOKIE)?.value ?? "";
