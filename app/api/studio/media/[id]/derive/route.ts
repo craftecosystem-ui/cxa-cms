@@ -6,7 +6,7 @@ import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { canManageMedia } from "@/lib/permissions";
-import { deleteObjects, getObjectBytes, requireStorage } from "@/lib/storage/client";
+import { getObjectBytes, requireStorage } from "@/lib/storage/client";
 import { DERIVABLE_MIME_TYPES, DERIVE_MAX_BYTES, generateDerivatives } from "@/lib/storage/derivatives";
 import { formatBytes } from "@/lib/utils";
 
@@ -15,9 +15,9 @@ import { formatBytes } from "@/lib/utils";
  *
  * For a picture whose sizes failed, or that was stored before a size existed. The same pipeline as an
  * upload (lib/storage/derivatives.ts) writes each size to the same address it always has, so nothing
- * that links to one changes; the rows are swapped in one transaction with the audit entry, and a size
- * that is no longer made is removed from storage afterwards. Needs the same time and memory as
- * media/complete, which `vercel.json` grants it.
+ * that links to one changes. Only the rows of the sizes that were written are swapped, in one
+ * transaction with the audit entry; a size that failed keeps whatever it had, and nothing is deleted
+ * from storage. Needs the same time and memory as media/complete, which `vercel.json` grants it.
  */
 export const dynamic = "force-dynamic";
 
@@ -65,6 +65,10 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   if (result.width === 0 || result.height === 0) {
     throw badRequest("The stored picture could not be read, so no smaller versions were made and nothing was changed.");
   }
+  if (result.variants.length === 0) {
+    throw badRequest("None of the smaller versions could be written to storage, so nothing was changed. Try again in a minute.");
+  }
+  const made = result.variants.map((variant) => variant.objectKey);
 
   const auditContext: AuditContext = {
     actor: { id: user.id, email: user.email },
@@ -86,28 +90,28 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
       summary: "Smaller versions made again"
     },
     async (tx) => {
-      await tx.mediaVariant.deleteMany({ where: { assetId: asset.id } });
+      await tx.mediaVariant.deleteMany({
+        where: {
+          OR: [
+            { objectKey: { in: made } },
+            ...result.variants.map((variant) => ({ assetId: asset.id, label: variant.label, format: variant.format }))
+          ]
+        }
+      });
       await tx.mediaAsset.update({
         where: { id: asset.id },
-        data: { width: result.width, height: result.height, blurDataUrl: result.blurDataUrl }
+        data: {
+          width: result.width,
+          height: result.height,
+          ...(result.blurDataUrl ? { blurDataUrl: result.blurDataUrl } : {})
+        }
       });
-      if (result.variants.length > 0) {
-        await tx.mediaVariant.createMany({
-          data: result.variants.map((variant) => ({ assetId: asset.id, ...variant }))
-        });
-      }
+      await tx.mediaVariant.createMany({
+        data: result.variants.map((variant) => ({ assetId: asset.id, ...variant }))
+      });
       return tx.mediaAsset.findUniqueOrThrow({ where: { id: asset.id }, include: { variants: VARIANT_SELECT } });
     }
   );
-
-  const made = new Set(result.variants.map((variant) => variant.objectKey));
-  const unused = asset.variants.map((variant) => variant.objectKey).filter((key) => !made.has(key));
-  if (unused.length > 0) {
-    const cleanup = await deleteObjects(unused);
-    if (cleanup.failed.length > 0) {
-      console.error("[media/derive] %d size(s) no longer made could not be removed from storage", cleanup.failed.length);
-    }
-  }
 
   return ok({
     ...updated,
