@@ -108,6 +108,7 @@ export function AccessibilityMenu({
 }: AccessibilityMenuProps) {
   const { preferences, setPreference, setTheme } = usePreferences();
   const [open, setOpen] = useState(false);
+  const hasLanguage = language !== undefined && language !== null && language !== false;
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -220,7 +221,7 @@ export function AccessibilityMenu({
             "absolute z-70 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-line-200 bg-card p-4 shadow-panel",
             // With the language list the panel can be taller than a phone's screen, so it scrolls
             // inside the screen rather than running off it; the header it opens from is fixed.
-            language && "max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain sm:w-80",
+            hasLanguage && "max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain sm:w-80",
             SIDE_CLASS[side],
             ALIGN_CLASS[align]
           )}
@@ -241,13 +242,13 @@ export function AccessibilityMenu({
             </button>
           </div>
 
-          {language ? (
+          {hasLanguage ? (
             <div className="mt-4">
               <AccessibilityMenuClose.Provider value={close}>{language}</AccessibilityMenuClose.Provider>
             </div>
           ) : null}
 
-          <div className={cn("mt-4", language && "border-t border-line-200 pt-4")}>
+          <div className={cn("mt-4", hasLanguage && "border-t border-line-200 pt-4")}>
             <p id={themeLabelId} className="field-label">
               {strings.theme}
             </p>
