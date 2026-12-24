@@ -394,6 +394,7 @@ uploads are off. It is required the moment anybody uploads anything.
 | `npx tsx prisma/seed.ts --purge-corpus` | Removes the demonstration corpus again, by slug |
 | `npx tsx prisma/seed.ts --replace-pages` | Re-applies the seeded page content over existing pages; refuses under `NODE_ENV=production` |
 | `npx tsx scripts/fetch-craft-imagery.ts` | Re-fetches the bundled craft photography from Wikimedia Commons and regenerates its licence manifest |
+| `npx tsx scripts/fetch-kalavigyan.ts` | Re-reads KalaVigyan's craft pages, regenerates the list of those with a monograph (`lib/kalavigyan-pages.ts`) and reports which crafts link to one; `--check` writes nothing and fails on drift |
 | `node scripts/dev/shoot.mjs <url> <out.png> [w] [h] [selector\|--print]` | Screenshots the running site over the DevTools protocol |
 
 <picture>

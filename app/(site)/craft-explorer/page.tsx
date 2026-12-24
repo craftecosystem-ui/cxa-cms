@@ -74,12 +74,14 @@ import {
 } from "@/components/site/CraftMap";
 import { CraftTimeline, type CraftTimelineBucket } from "@/components/site/CraftTimeline";
 import type { FilterOption } from "@/components/site/FilterBar";
+import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { PageHero } from "@/components/site/PageHero";
 import { ResultSummary } from "@/components/site/ResultSummary";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { liveStatusWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
+import { kalaVigyanScienceHref } from "@/lib/kalavigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
@@ -436,7 +438,8 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
       row.coverId,
       framings[index],
       withBaseAsset(alternates, row.coverId, row.cover)
-    )
+    ),
+    scienceHref: kalaVigyanScienceHref(row)
   }));
 
   const truncated = matched > crafts.length;
@@ -569,6 +572,13 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
                 </p>
               )
             }
+          />
+
+          <NewsletterSignup
+            variant="inline"
+            source="other"
+            blurb="What the Centre records next, from the field and the workshop: its newsletter, a few times a year."
+            className="mt-12 max-w-2xl"
           />
         </div>
       </div>

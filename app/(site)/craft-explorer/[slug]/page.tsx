@@ -29,7 +29,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import type { Prisma } from "@prisma/client";
 import { notFound } from "next/navigation";
-import { Layers, MapPin } from "lucide-react";
+import { FlaskConical, Layers, MapPin } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { Artifact3D } from "@/components/site/Artifact3D";
@@ -49,10 +49,12 @@ import { ProseArticle } from "@/components/site/ProseArticle";
 import { RelatedContent, type RelatedItem } from "@/components/site/RelatedContent";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { TagList } from "@/components/site/TagList";
+import { LinkButton } from "@/components/ui/Button";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
 import { liveStatusWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
+import { kalaVigyanScienceHref } from "@/lib/kalavigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_FIGURE_SELECT } from "@/lib/media/select";
@@ -335,6 +337,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
   const { pairs, singles } = splitPhases(stills);
 
   const hasBody = !isEmptyRichText(parseRichText(craft.body));
+  const scienceHref = kalaVigyanScienceHref(craft);
 
   /**
    * The cover, framed per screen width.
@@ -517,6 +520,13 @@ export default async function CraftPage({ params }: CraftPageProps) {
         description={craft.summary}
         media={craft.cover}
         picture={coverPicture}
+        actions={
+          scienceHref ? (
+            <LinkButton href={scienceHref} variant="secondary" icon={FlaskConical} newTab>
+              The science of this craft
+            </LinkButton>
+          ) : undefined
+        }
         breadcrumbs={[
           { name: "Home", href: "/" },
           { name: "Craft Explorer", href: EXPLORER_PATH },

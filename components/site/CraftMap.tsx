@@ -69,6 +69,7 @@ import { Layers, MapPin } from "lucide-react";
 
 import { useReducedMotionPreference } from "@/components/motion";
 import { MapAttribution } from "@/components/sections/MapSection";
+import { CraftScienceLink } from "@/components/site/CraftScienceLink";
 import { TagList } from "@/components/site/TagList";
 import { Badge } from "@/components/ui/Badge";
 import { CraftPlate } from "@/components/craft/CraftPlate";
@@ -168,6 +169,8 @@ export interface CraftRowData {
    * drew.
    */
   picture: Picture | null;
+  /** The craft's page on KalaVigyan when it has the science written (lib/kalavigyan.ts), else null. */
+  scienceHref: string | null;
 }
 
 export interface CraftMapProps {
@@ -944,6 +947,8 @@ export function CraftExplorerPanes({
                       </Badge>
                     ) : null}
                   </div>
+
+                  {craft.scienceHref ? <CraftScienceLink href={craft.scienceHref} className="mt-2" /> : null}
                 </div>
               </li>
             );
