@@ -133,6 +133,7 @@ const PUBLIC_PATHS = [
 ];
 
 const AREA_PAGE_PATHS: string[] = [];
+const HOST_AREA_SLUG = `${CONTROL_MARKER.toLowerCase()}-host-area`;
 
 /** The search index row a fixture would have had, had it been saved through the studio. */
 interface IndexRow {
@@ -406,16 +407,17 @@ async function createFixtures(): Promise<Fixture[]> {
     });
   }
 
-  const liveArea = await prisma.researchArea.findFirst({
-    where: { status: "PUBLISHED", deletedAt: null },
-    select: { id: true, slug: true }
+  const hostArea = await prisma.researchArea.create({
+    data: {
+      slug: HOST_AREA_SLUG,
+      title: `${CONTROL_MARKER} host area`,
+      status: "PUBLISHED",
+      publishedAt: new Date(),
+      members: { create: markedPeople.map((personId, position) => ({ personId, position })) }
+    },
+    select: { slug: true }
   });
-  if (liveArea) {
-    await prisma.researchAreaMember.createMany({
-      data: markedPeople.map((personId, position) => ({ researchAreaId: liveArea.id, personId, position }))
-    });
-    AREA_PAGE_PATHS.push(`/research/${liveArea.slug}`);
-  }
+  AREA_PAGE_PATHS.push(`/research/${hostArea.slug}`);
 
   return fixtures;
 }
@@ -773,6 +775,7 @@ async function main(): Promise<void> {
   } finally {
     // Always, even on a throw. Leaving marker rows behind would make the NEXT run report false leaks
     // and would put fictional content in a database somebody may then publish from.
+    await prisma.researchArea.deleteMany({ where: { slug: HOST_AREA_SLUG } });
     let removed = 0;
     for (const fixture of fixtures.reverse()) {
       try {

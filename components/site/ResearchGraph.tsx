@@ -121,7 +121,7 @@ export interface ResearchGraphEdge {
   from: string;
   /** The `id` of a collaborator node. */
   to: string;
-  /** The project this edge IS. Named in the list, so it is never only a tooltip. */
+  /** The project this edge IS, or the person's role on the area. Named in the list, so it is never only a tooltip. */
   label: string;
 }
 

@@ -3,7 +3,8 @@
 /**
  * StudioDoorway — the keyboard route into the CMS. It renders nothing, anywhere, ever.
  *
- * Contract §0: no visible link points from the public site to the studio. There are three doors —
+ * Contract §0: no visible link points from the public site to the studio for a visitor (a signed-in
+ * editor gets `EditInStudio`, drawn only after the session is confirmed). There are three doors —
  * typing `/studio`, clicking the footer wordmark seven times (see SiteBrand), and this one:
  * `Ctrl+Shift+A`, or `Cmd+Shift+A` on a Mac. Mounted once by `app/(site)/layout.tsx`, so an editor
  * can reach the studio from any public page without the public ever seeing that it exists.

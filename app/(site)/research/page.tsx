@@ -74,7 +74,7 @@ const AREA_LIMIT = 48;
 const GRAPH_PROJECT_LIMIT = 40;
 /** How many people of one project become nodes. A twelve-author project would otherwise be a fan. */
 const GRAPH_COLLABORATORS_PER_PROJECT = 4;
-const GRAPH_AREA_MEMBER_LIMIT = 120;
+const GRAPH_MEMBERS_PER_AREA = 6;
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
@@ -175,7 +175,6 @@ export default async function ResearchIndexPage() {
         prisma.researchAreaMember.findMany({
           where: { researchArea: live, person: listablePersonWhere() },
           orderBy: [{ researchAreaId: "asc" }, { position: "asc" }, { personId: "asc" }],
-          take: GRAPH_AREA_MEMBER_LIMIT,
           select: {
             researchAreaId: true,
             role: true,
@@ -260,10 +259,18 @@ export default async function ResearchIndexPage() {
   }
 
   const joined = new Set(edges.map((edge) => `${edge.from}:${edge.to}`));
+  const membersDrawn = new Map<string, number>();
+  let areaMembersOmitted = 0;
   for (const member of areaMembers) {
     const areaId = member.researchAreaId;
     const person = member.person;
     if (!areaIds.has(areaId) || joined.has(`${areaId}:${person.id}`)) continue;
+    const drawn = membersDrawn.get(areaId) ?? 0;
+    if (drawn >= GRAPH_MEMBERS_PER_AREA) {
+      areaMembersOmitted += 1;
+      continue;
+    }
+    membersDrawn.set(areaId, drawn + 1);
     joined.add(`${areaId}:${person.id}`);
     const existing = collaboratorNodes.get(person.id);
     if (existing) {
@@ -306,6 +313,7 @@ export default async function ResearchIndexPage() {
     projectsDrawn,
     projectTotal: graphProjectTotal,
     collaboratorsOmitted,
+    areaMembersOmitted,
     projectsWithNoDrawnTeam,
     areasDrawn: areas.length,
     areaTotal
@@ -421,6 +429,7 @@ function buildGraphNote(facts: {
   projectsDrawn: number;
   projectTotal: number;
   collaboratorsOmitted: number;
+  areaMembersOmitted: number;
   projectsWithNoDrawnTeam: number;
   areasDrawn: number;
   areaTotal: number;
@@ -447,6 +456,11 @@ function buildGraphNote(facts: {
   if (facts.collaboratorsOmitted > 0) {
     sentences.push(
       `Each project shows at most ${GRAPH_COLLABORATORS_PER_PROJECT} of its team, so ${countPhrase(facts.collaboratorsOmitted, "person")} working on these projects ${facts.collaboratorsOmitted === 1 ? "is" : "are"} not drawn. Each project page lists its full team.`
+    );
+  }
+  if (facts.areaMembersOmitted > 0) {
+    sentences.push(
+      `Each area shows at most ${GRAPH_MEMBERS_PER_AREA} of the people it names, so ${countPhrase(facts.areaMembersOmitted, "person")} ${facts.areaMembersOmitted === 1 ? "is" : "are"} not drawn. Each area's page lists them all.`
     );
   }
   if (facts.areaTotal > facts.areasDrawn) {

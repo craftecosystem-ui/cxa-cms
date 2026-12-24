@@ -884,14 +884,6 @@ async function main(): Promise<void> {
         check(status === 200, `contributor GET ${path}`, `expected 200, got ${status}`);
       }
 
-      const list = await request("/api/studio/projects?pageSize=50", { jar: contributor });
-      const slugs = ((list.json as { items?: { slug: string }[] } | null)?.items ?? []).map((item) => item.slug);
-      check(
-        list.status === 200 && !slugs.includes(outsideProject.slug),
-        "contributor's project list is scoped to their area",
-        `expected 200 without ${outsideProject.slug}, got ${list.status} with ${slugs.length} items`
-      );
-
       const own = await request("/api/studio/projects", {
         method: "POST",
         jar: contributor,
@@ -906,6 +898,43 @@ async function main(): Promise<void> {
         body: { status: "IN_REVIEW" }
       });
       check(review.status === 200, "contributor sends their draft for review", `expected 200, got ${review.status}`);
+
+      const list = await request("/api/studio/projects?pageSize=200", { jar: contributor });
+      const slugs = ((list.json as { items?: { slug: string }[] } | null)?.items ?? []).map((item) => item.slug);
+      check(
+        list.status === 200 && slugs.includes(`${tag}-vertical-in-project`) && !slugs.includes(outsideProject.slug),
+        "contributor's project list is scoped to their area",
+        `expected 200 with their own project and without ${outsideProject.slug}, got ${list.status} with ${slugs.length} items`
+      );
+
+      const article = await request("/api/studio/news", {
+        method: "POST",
+        jar: contributor,
+        body: { title: `${MARKER} contributed article`, slug: `${tag}-vertical-in-article`, researchAreaId: inside.id }
+      });
+      const articleId = (article.json as { post?: { id?: string } } | null)?.post?.id ?? "";
+      check(article.status === 201 && articleId.length > 0, "contributor writes an article inside their area", `expected 201, got ${article.status}`);
+      const articleReview = await request(`/api/studio/news/${articleId}`, {
+        method: "PATCH",
+        jar: contributor,
+        body: { status: "IN_REVIEW" }
+      });
+      check(articleReview.status === 200, "contributor sends their article for review", `expected 200, got ${articleReview.status}`);
+
+      const startsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      const event = await request("/api/studio/events", {
+        method: "POST",
+        jar: contributor,
+        body: { title: `${MARKER} contributed event`, slug: `${tag}-vertical-in-event`, startsAt, researchAreaId: inside.id }
+      });
+      const eventId = (event.json as { event?: { id?: string } } | null)?.event?.id ?? "";
+      check(event.status === 201 && eventId.length > 0, "contributor creates an event inside their area", `expected 201, got ${event.status}`);
+      const eventReview = await request(`/api/studio/events/${eventId}`, {
+        method: "PATCH",
+        jar: contributor,
+        body: { status: "IN_REVIEW" }
+      });
+      check(eventReview.status === 200, "contributor sends their event for review", `expected 200, got ${eventReview.status}`);
 
       const refusals: [string, Promise<{ status: number }>][] = [
         [
@@ -943,7 +972,31 @@ async function main(): Promise<void> {
         ],
         ["contributor opens another area's project screen", request(`/studio/projects/${outsideProject.id}`, { jar: contributor })],
         ["contributor lists the area's contributors", request(contributorsPath, { jar: contributor })],
-        ["contributor opens the research areas screen", request("/studio/research", { jar: contributor })]
+        ["contributor opens the research areas screen", request("/studio/research", { jar: contributor })],
+        [
+          "contributor publishes an article",
+          request(`/api/studio/news/${articleId}`, { method: "PATCH", jar: contributor, body: { status: "PUBLISHED" } })
+        ],
+        [
+          "contributor writes an article in another area",
+          request("/api/studio/news", {
+            method: "POST",
+            jar: contributor,
+            body: { title: `${MARKER} stray article`, slug: `${tag}-vertical-stray-article`, researchAreaId: outside.id }
+          })
+        ],
+        [
+          "contributor publishes an event",
+          request(`/api/studio/events/${eventId}`, { method: "PATCH", jar: contributor, body: { status: "PUBLISHED" } })
+        ],
+        [
+          "contributor creates an event in another area",
+          request("/api/studio/events", {
+            method: "POST",
+            jar: contributor,
+            body: { title: `${MARKER} stray event`, slug: `${tag}-vertical-stray-event`, startsAt, researchAreaId: outside.id }
+          })
+        ]
       ];
       for (const [what, pending] of refusals) {
         const { status } = await pending;
@@ -1162,6 +1215,8 @@ async function main(): Promise<void> {
   } finally {
     // Always. A failed run must not leave a fixture behind for the next one to trip over.
     await prisma.project.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
+    await prisma.post.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
+    await prisma.coeEvent.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
     for (const entry of created) {
       try {
         await prisma.researchArea.delete({ where: { id: entry.id } });
