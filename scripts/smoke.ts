@@ -66,6 +66,15 @@ const VERTICAL_EMAIL = `${MARKER.toLowerCase()}-contributor@cxa.local`;
 const VIEWER_EMAIL = `${MARKER.toLowerCase()}-viewer@cxa.local`;
 const INVITE_EMAIL = `${MARKER.toLowerCase()}-invited@cxa.local`;
 const CLAIM_EMAIL = `${MARKER.toLowerCase()}-claimed@cxa.local`;
+const PICTURES = `${MARKER.toLowerCase()}-pictures`;
+const PICTURE_EMAILS = [`${PICTURES}-hidden@cxa.local`, `${PICTURES}-live@cxa.local`] as const;
+
+/** The newsletter-picture fixtures (section 1n), removed before the check, after it, and in `finally`. */
+async function removePictureFixtures(): Promise<void> {
+  await prisma.post.deleteMany({ where: { slug: { startsWith: PICTURES } } });
+  await prisma.user.deleteMany({ where: { email: { in: [...PICTURE_EMAILS] } } });
+  await prisma.mediaAsset.deleteMany({ where: { objectKey: { startsWith: `${MARKER.toLowerCase()}/pictures-` } } });
+}
 
 interface Failure {
   what: string;
@@ -527,6 +536,91 @@ async function main(): Promise<void> {
 
       const none = await request("/preview/about");
       check(none.status === 404, "GET /preview/about with no token", `expected 404, got ${none.status}`);
+    }
+
+    /*
+     * ── 1n. NEWSLETTER PICTURES: A STORY THAT IS NOT LIVE KEEPS ITS PICTURES ──────────────────────
+     *
+     * `/newsletter/media/<id>/…` sends a picture only when lib/newsletter/email-media-access.ts allows
+     * it. Until this release its story test was empty: Prisma 7's spread `OR` replaced the publication
+     * filter, so the cover of a draft, scheduled or withdrawn story, and its author's avatar, were served
+     * to anyone who had the id. Each of those four must be a 404.
+     *
+     * THE LIVE STORY IS THE CONTROL, AND WITHOUT IT THE FOUR 404s PROVE NOTHING. CI runs with no object
+     * storage, so a picture the allowance passes answers 503 (the route asks for storage only after the
+     * allowance), and a 404 can then only be the allowance saying no. A live story's cover and its
+     * author's avatar must therefore NOT be 404s; if they are, the route refuses everything and the
+     * check says so instead of passing.
+     */
+    {
+      await removePictureFixtures();
+      try {
+        const asset = (name: string) =>
+          prisma.mediaAsset.create({
+            data: {
+              kind: "IMAGE",
+              objectKey: `${MARKER.toLowerCase()}/pictures-${name}.jpg`,
+              fileName: `${PICTURES}-${name}.jpg`,
+              mimeType: "image/jpeg",
+              byteSize: 10
+            },
+            select: { id: true }
+          });
+        const [draftCover, scheduledCover, withdrawnCover, liveCover, hiddenAvatar, liveAvatar] = await Promise.all(
+          ["draft", "scheduled", "withdrawn", "live", "hidden-avatar", "live-avatar"].map(asset)
+        );
+        const [hiddenAuthor, liveAuthor] = await Promise.all([
+          prisma.user.create({
+            data: { email: PICTURE_EMAILS[0], name: "Smoke Pictures Hidden", role: "AUTHOR", avatarId: hiddenAvatar!.id },
+            select: { id: true }
+          }),
+          prisma.user.create({
+            data: { email: PICTURE_EMAILS[1], name: "Smoke Pictures Live", role: "AUTHOR", avatarId: liveAvatar!.id },
+            select: { id: true }
+          })
+        ]);
+        const day = 86_400_000;
+        const now = Date.now();
+        const story = (name: string, coverId: string, authorId: string, timing: Prisma.PostCreateInput["status"], dates: object) =>
+          prisma.post.create({
+            data: { slug: `${PICTURES}-${name}`, title: `${MARKER} pictures ${name}`, status: timing, coverId, authorId, ...dates },
+            select: { id: true }
+          });
+        await prisma.$transaction([
+          story("draft", draftCover!.id, hiddenAuthor.id, "DRAFT", {}),
+          story("scheduled", scheduledCover!.id, hiddenAuthor.id, "SCHEDULED", { publishAt: new Date(now + day) }),
+          story("withdrawn", withdrawnCover!.id, hiddenAuthor.id, "PUBLISHED", {
+            publishedAt: new Date(now - 2 * day),
+            unpublishAt: new Date(now - day)
+          }),
+          story("live", liveCover!.id, liveAuthor.id, "PUBLISHED", { publishedAt: new Date(now - day) })
+        ]);
+
+        const picture = (id: string) => request(`/newsletter/media/${id}/536x400-full.jpg`);
+        const controls = { "a live story's cover": liveCover!.id, "a live story's author's avatar": liveAvatar!.id };
+        for (const [what, id] of Object.entries(controls)) {
+          const { status } = await picture(id);
+          check(
+            status === 200 || status === 503,
+            `newsletter picture route sends ${what}`,
+            status === 404
+              ? "404: the route refused a picture it may send, so the refusals below prove nothing"
+              : `expected 200, or 503 with no object storage, got ${status}`
+          );
+        }
+        const hidden = {
+          "a draft story's cover": draftCover!.id,
+          "a scheduled story's cover": scheduledCover!.id,
+          "a withdrawn story's cover": withdrawnCover!.id,
+          "the avatar of an author with no live story": hiddenAvatar!.id
+        };
+        for (const [what, id] of Object.entries(hidden)) {
+          const { status } = await picture(id);
+          check(status === 404, `newsletter picture route refuses ${what}`, `expected 404, got ${status}`);
+        }
+      } finally {
+        await removePictureFixtures();
+      }
     }
 
     // ── 2. The studio is shut to an anonymous caller ─────────────────────────
@@ -1665,6 +1759,7 @@ async function main(): Promise<void> {
         // Already gone, or a relation holds it: reported by the next run rather than hidden here.
       }
     }
+    await removePictureFixtures();
     await prisma.searchDocument.deleteMany({ where: { title: { contains: MARKER } } });
     // The grant is keyed on the email rather than the id, so it is removed whether or not the user row
     // was found — a fixture left behind would make the NEXT run's refusal assertion pass for the wrong

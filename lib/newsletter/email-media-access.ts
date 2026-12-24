@@ -1,6 +1,7 @@
 import "server-only";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
 import { templateReferences } from "@/lib/newsletter/template-data";
 import { textList } from "@/lib/sql";
@@ -48,9 +49,7 @@ async function recordedInCountedIssue(mediaId: string): Promise<boolean> {
 
 async function onPublishedRecord(mediaId: string): Promise<boolean> {
   const counts = await Promise.all([
-    // ⚠ No publication test on the story: this is the query Prisma 7 ran, whose `OR` replaced the one
-    // `livePublishableWhere()` spread in, so it asked only for a story not in the recycle bin.
-    db.orm.public.Post.where({ deletedAt: null })
+    db.orm.public.Post.where(livePublishable())
       .where((post) => or(post.coverId.eq(mediaId), post.author.some((author) => author.avatarId.eq(mediaId))))
       .aggregate((count) => ({ n: count.count() })),
     db.orm.public.CoeEvent.where({ ...liveStatusWhere(), coverId: mediaId }).aggregate((count) => ({ n: count.count() })),
