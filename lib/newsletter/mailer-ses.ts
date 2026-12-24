@@ -25,7 +25,7 @@ import type { NewsletterMailer, NewsletterMessage, SendQuota } from "@/lib/newsl
  *
  * ══ WHAT IS NEVER LOGGED ══
  *
- * No body, ever, and no address beyond the `emailKey` the rest of the feature already logs. A provider
+ * No body, ever, and no address: the feature logs subscriber and delivery ids. A provider
  * error message can quote an address ("The following identities failed the check: …"), so every message
  * that leaves this file passes through `scrubAddresses` first — the outbox stores it and the studio shows
  * it, and both are read by more people than the subscriber list is.

@@ -55,7 +55,7 @@ import {
  *   4. **Send the headers it is given.** `List-Unsubscribe`/`List-Unsubscribe-Post` are on every message to
  *      a subscriber (welcome, already-subscribed, every issue) and NEVER on a confirmation, whose
  *      recipient is not subscribed to anything yet.
- *   5. **Never log a body or an address beyond `emailKey`.**
+ *   5. **Never log a body or an address.**
  *
  * ══ WHY THE ROW IS WRITTEN BEFORE THE SEND, ALWAYS ══
  *
@@ -74,7 +74,7 @@ import {
 export interface NewsletterMessage {
   /** The envelope address — the capitals the person typed. ⚠ Not `emailKey`. */
   to: string;
-  /** The normalised identity, for logging and for the unsubscribe links. */
+  /** The normalised identity, for the outbox row and the unsubscribe links. */
   emailKey: string;
   /** Null for a studio test copy, or when the subscriber row has since been erased. */
   subscriberId: string | null;
@@ -185,6 +185,10 @@ export function mailerConfigured(): boolean {
 
 export type DeliveryOutcome = "sent" | "queued" | "failed" | "suppressed";
 
+function recipientRef(message: NewsletterMessage): string {
+  return message.subscriberId ? `subscriber ${message.subscriberId}` : "no subscriber record";
+}
+
 /**
  * May this message still be sent to this subscriber?
  *
@@ -258,7 +262,7 @@ export async function deliverNewsletterMail(
     return outcome === "halted" ? "queued" : outcome;
   } catch (error) {
     console.error(
-      `[newsletter] a ${message.kind} message to ${message.emailKey} could not be queued or sent.`,
+      `[newsletter] a ${message.kind} message for ${recipientRef(message)} could not be queued or sent.`,
       error
     );
     return "failed";
@@ -284,8 +288,8 @@ export async function sendClaimed(
     const disposition = dispositionOf(error);
     const description = describeSendError(error);
     console.error(
-      `[newsletter] "${mailer.name}" did not accept a ${message.kind} message to ${message.emailKey} ` +
-        `(${disposition}): ${description}`
+      `[newsletter] "${mailer.name}" did not accept ${message.kind} delivery ${claim.id} for ` +
+        `${recipientRef(message)} (${disposition}): ${description}`
     );
     const settled = await markAttemptFailed({
       id: claim.id,
