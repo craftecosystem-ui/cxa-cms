@@ -2,6 +2,7 @@ import "server-only";
 import { SqlConnectionError, SqlQueryError } from "@prisma/orm-family-sql/errors";
 import { isStructuredError } from "@prisma/orm-postgres/runtime";
 import type { JsonValue } from "@prisma/orm-framework/contract";
+import { generateId } from "@prisma/orm-framework/ids/runtime";
 
 import { ApiError } from "@/lib/api";
 import { hashAuditIp } from "@/lib/audit-ip";
@@ -153,13 +154,19 @@ export async function writeAudit(
   await tx.orm.public.AuditLog.create(auditRowData(context, input));
 }
 
+/** Four base-36 digits of place in a batch: see writeAuditMany. */
+const AUDIT_BATCH_LIMIT = 36 ** 4;
+
 /**
  * Write several audit entries on an existing transaction, in ONE statement.
  *
  * For a batch that changes many rows at once: one entry per row is still written, because "who changed MY
  * record" is the question the log is read for, but as one multi-row INSERT rather than a round trip per
- * row inside a transaction that is holding locks. The entries keep the order given (their ids are minted
- * in that order), which is the order the audit screen's `createdAt, id` tiebreak shows them in.
+ * row inside a transaction that is holding locks. The entries keep the order given, which is the order
+ * the audit screen's `createdAt, id` tiebreak shows them in: they share one `createdAt`, so their ids
+ * must sort in that order. Prisma 8 mints a random cuid2 for each row, which does not, so the ids are
+ * minted here: one cuid2's first 21 characters for the batch, then the entry's place in four base-36
+ * digits. Twenty-five lower-case characters starting with a letter, as every id in this table is.
  */
 export async function writeAuditMany(
   tx: TxClient,
@@ -167,7 +174,11 @@ export async function writeAuditMany(
   inputs: readonly AuditInput[]
 ): Promise<void> {
   if (inputs.length === 0) return;
-  await tx.orm.public.AuditLog.createAndCount(inputs.map((input) => auditRowData(context, input)));
+  if (inputs.length > AUDIT_BATCH_LIMIT) throw new Error(`An audit batch holds at most ${AUDIT_BATCH_LIMIT} entries.`);
+  const batch = generateId({ id: "cuid2" }).slice(0, 21);
+  await tx.orm.public.AuditLog.createAndCount(
+    inputs.map((input, index) => ({ id: `${batch}${index.toString(36).padStart(4, "0")}`, ...auditRowData(context, input) }))
+  );
 }
 
 /**
