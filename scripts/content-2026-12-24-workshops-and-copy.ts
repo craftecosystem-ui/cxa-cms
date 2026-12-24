@@ -60,6 +60,12 @@
  *     biography in the third person, keeping the CV's facts. Research interests that an import had split
  *     on commas are joined back into the items they were written as. The posters' alt text gives their
  *     dates as the rest of the site writes dates.
+ *  8. The journal publication, the Muse India feature "Craft as Art, Knowledge and Livelihood", is
+ *     checked against the journal's own pages (museindia.com, Issue 130, Nov-Dec 2026). Its author line
+ *     lists every contributor the feature prints, in the order of its contents and spelt as each piece's
+ *     byline gives the name; it gains its issue number; an abstract that repeated the title and keywords
+ *     that were the title cut at its commas are cleared, since the journal prints neither; and the
+ *     Centre authors linked to their profiles are put in the printed order.
  *
  * EVERY CHANGE NAMES WHAT IT EXPECTS TO FIND. A record already in its new state is skipped, so a second
  * run does nothing; a record holding anything else has been edited since this was written, and it is
@@ -2115,7 +2121,11 @@ const FIXES: readonly Fix[] = [
     entityType: "Publication",
     key: "craft-as-art-knowledge-and-livelihood-a-collection-of-essays-interviews-and-photo-features",
     changes: [
-      { kind: "set", field: "venue", from: "museindia the literary ejournal", to: "Muse India", why: "the journal's name as it styles itself (museindia.com)" }
+      { kind: "set", field: "venue", from: "museindia the literary ejournal", to: "Muse India", why: "the journal's name as it styles itself (museindia.com)" },
+      { kind: "set", field: "authorLine", from: "Priyadarshi Patnaik and Pinaki Gayen, Ankit Kumar and Saurav Kumar, G. Manojit Rao and Ankur Das, Sayoni Mondal and Madhur Singh Pradhan, Meenakshi Samanta, Debajyoti Swain Acharya, Suvadeep Swain Acharya, Nandini Talukdar and Subham Mondal", to: "Priyadarshi Patnaik, Pinaki Gayen, Ankit Kumar, Saurav Kumar, Debajyoti Swain Acharya, Suvadeep Swain Acharya, G Manojit Rao, Ankur Kumar Das, Subham Mondal, Nandini Talukder, Madhur Singh Pradhan, Sayoni Mondal, Pritha Banerjee, Mahashweta Mondal, Meenakshi Samanta, Arundhati Patnaik, Ishita Mondal, Sugandhaa Pandey, Rahul Pandit and Rinke de Haan", why: "every contributor the feature prints, in the order of its contents and spelt as each piece's byline gives the name (museindia.com, Issue 130): seven contributors were missing, and Ankur Kumar Das, Nandini Talukder, G Manojit Rao and the order of Madhur Singh Pradhan and Sayoni Mondal were not as printed" },
+      { kind: "set", field: "issue", from: null, to: "130", why: "the issue the feature appeared in: Issue 130 (Nov-Dec 2026)" },
+      { kind: "set", field: "abstract", from: "Craft as Art, Knowledge and Livelihood: A Collection of Essays, Interviews and Photo-Features", to: null, why: "it repeated the title; the journal prints no abstract" },
+      { kind: "set", field: "keywords", from: ["Craft as Art","Knowledge and Livelihood: A Collection of Essays","Interviews and Photo-Features"], to: [], why: "the title cut at its commas, not keywords; the journal gives none" }
     ]
   },
   {
@@ -2140,6 +2150,70 @@ const FIXES: readonly Fix[] = [
     ]
   }
 ];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. The publication's Centre authors, in the order the feature prints them
+// ─────────────────────────────────────────────────────────────────────────────
+
+const PUBLICATION = "craft-as-art-knowledge-and-livelihood-a-collection-of-essays-interviews-and-photo-features";
+
+/** The contributors with a profile on this site, in the order of the feature's contents (museindia.com, Issue 130). */
+const PUBLICATION_AUTHORS = [
+  "priyadarshi-patnaik",
+  "ankit-kumar",
+  "saurav-kumar",
+  "debajyoti-swain-acharya",
+  "suvadeep-swain-acharya",
+  "g-manojit-rao",
+  "ankur-kumar-das",
+  "subham-mondal",
+  "nandini-talukder",
+  "madhur-singh-pradhan",
+  "sayoni-mondal",
+  "meenakshi-samanta"
+] as const;
+
+async function orderPublicationAuthors(): Promise<Outcome> {
+  return prisma.$transaction(async (tx) => {
+    const publication = await tx.publication.findFirst({
+      where: { slug: PUBLICATION, deletedAt: null },
+      select: { id: true, title: true, authors: { select: { personId: true, position: true, person: { select: { slug: true } } } } }
+    });
+    if (!publication) {
+      console.log(`  MISSING   publication ${PUBLICATION}`);
+      return "missing";
+    }
+    const wanted: readonly string[] = PUBLICATION_AUTHORS;
+    const linked = [...publication.authors].sort((a, b) => a.position - b.position).map((entry) => entry.person.slug);
+    if (linked.length !== wanted.length || !wanted.every((slug) => linked.includes(slug))) {
+      console.log(`  SKIPPED   publication ${PUBLICATION}: its Centre authors are ${linked.join(", ") || "none"}, not the twelve this orders; left alone`);
+      return "conflict";
+    }
+    const moves = publication.authors.filter((entry) => entry.position !== wanted.indexOf(entry.person.slug));
+    if (moves.length === 0) return "done";
+    console.log(`  ${APPLY ? "CHANGED" : "WOULD CHANGE"} publication ${PUBLICATION} (${publication.title}):`);
+    console.log(`      Centre authors, in the order the feature prints them\n        ${linked.join(", ")}\n     -> ${wanted.join(", ")}`);
+    if (!APPLY) return "changed";
+    for (const entry of moves) {
+      await tx.publicationAuthor.update({
+        where: { publicationId_personId: { publicationId: publication.id, personId: entry.personId } },
+        data: { position: wanted.indexOf(entry.person.slug) }
+      });
+    }
+    await tx.auditLog.create({
+      data: {
+        action: "UPDATE",
+        entityType: "Publication",
+        entityId: publication.id,
+        entityLabel: publication.title,
+        before: snapshot({ centreAuthors: linked }),
+        after: snapshot({ centreAuthors: wanted }),
+        userAgent: USER_AGENT
+      }
+    });
+    return "changed";
+  });
+}
 
 async function main(): Promise<void> {
   console.log(APPLY ? "Applying:" : "Preview (nothing is written; pass --apply to write):");
@@ -2180,6 +2254,9 @@ async function main(): Promise<void> {
 
   console.log("\n6 and 7. Event details, and the grammar and copy pass");
   for (const fix of FIXES) record(await applyFix(fix));
+
+  console.log("\n8. The publication's Centre authors");
+  record(await orderPublicationAuthors());
 
   console.log(`\nrecords: ${JSON.stringify(tally)}`);
 
