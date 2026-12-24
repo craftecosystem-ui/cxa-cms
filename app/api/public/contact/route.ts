@@ -76,7 +76,7 @@ const ContactBody = z.object({
     .string()
     .trim()
     .min(10, "Tell us a little more — a sentence or two is enough to route your message to the right person.")
-    .max(5000, "Keep the message to 5 000 characters or fewer. Attach detail by email once we reply."),
+    .max(5000, "Keep the message to 5,000 characters or fewer. Attach detail by email once we reply."),
   formKey: z.enum(FORM_KEYS).default("general"),
   /**
    * The honeypot, under all three names it has been given. See the header.

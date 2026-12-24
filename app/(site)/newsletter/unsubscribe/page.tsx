@@ -230,7 +230,7 @@ function OtherWaysOut() {
           explain why.
         </li>
         <li>
-          Marking a message as junk in your own mail programme stops it reaching you, but the Centre never
+          Marking a message as junk in your own email app stops it reaching you, but the Centre never
           finds out — so the address stays on the list. One of the two above is better for both sides.
         </li>
       </ul>

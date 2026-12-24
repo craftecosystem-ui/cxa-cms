@@ -88,7 +88,7 @@ ${testBanner}
 <tr><td class="cxa-pad" style="padding:16px 32px 16px 32px;">${input.bodyHtml}</td></tr>
 <tr><td class="cxa-pad" style="padding:20px 32px 28px 32px;border-top:1px solid ${EMAIL_COLOURS.line};font-family:${FONT_STACK};font-size:13px;line-height:20px;color:${EMAIL_COLOURS.muted};">
 <p style="margin:0 0 8px 0;">You are receiving this because you subscribed to the ${siteName} newsletter and confirmed your address.</p>
-<p style="margin:0;"><a href="${UNSUBSCRIBE_PLACEHOLDER}" style="color:${EMAIL_COLOURS.brand};text-decoration:underline;">Unsubscribe</a> &middot; one click, no account needed. &middot; <a href="${siteHref}" style="color:${EMAIL_COLOURS.muted};text-decoration:underline;">${escapeHtml(input.siteOrigin.replace(/^https?:\/\//, ""))}</a></p>
+<p style="margin:0;"><a href="${UNSUBSCRIBE_PLACEHOLDER}" style="color:${EMAIL_COLOURS.brand};text-decoration:underline;">Unsubscribe</a> &middot; one click, no account needed &middot; <a href="${siteHref}" style="color:${EMAIL_COLOURS.muted};text-decoration:underline;">${escapeHtml(input.siteOrigin.replace(/^https?:\/\//, ""))}</a></p>
 </td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->

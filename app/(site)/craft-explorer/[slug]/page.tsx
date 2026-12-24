@@ -459,7 +459,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
           href: `${EXPLORER_PATH}?school=${encodeURIComponent(craft.school.slug)}`,
           label: `Every craft in the ${craft.school.name} school`
         }
-      : { href: EXPLORER_PATH, label: "Browse the whole craft explorer" };
+      : { href: EXPLORER_PATH, label: "Browse the whole Craft Explorer" };
 
   const facts: DefinitionItem[] = [
     {

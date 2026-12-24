@@ -93,7 +93,7 @@ const ConfirmBody = z.object({
 
 /** The sentence for a link that cannot be read at all — mangled, truncated, or forged. */
 const BAD_LINK_MESSAGE =
-  "That confirmation link could not be read. Mail programmes sometimes break a long link across two " +
+  "That confirmation link could not be read. Email apps sometimes break a long link across two " +
   "lines, so copying the whole address from the message and pasting it into your browser often fixes it. " +
   "If it still will not work, sign up again and a fresh link will be sent — nothing has been lost.";
 

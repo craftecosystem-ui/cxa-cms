@@ -57,7 +57,7 @@ const SIGNUP: Partial<Record<NewsletterStateCode, NewsletterNotice>> = {
     body:
       "If that address can receive mail, a message is on its way to it with a link to confirm. Nothing " +
       "will be sent to you until you open that link, and the link works for three days. If nothing " +
-      "arrives within a few minutes, look in the folder your mail programme files bulk mail in."
+      "arrives within a few minutes, look in the folder your email app files bulk mail in."
   },
   /** ← `subscribe` route, `normaliseEmail` returned null. */
   invalid: {
@@ -130,7 +130,7 @@ const CONFIRM: Partial<Record<NewsletterStateCode, NewsletterNotice>> = {
     tone: "problem",
     title: "That confirmation link could not be used",
     body:
-      "Nothing has been changed. Mail programmes sometimes break a long link across two lines, so " +
+      "Nothing has been changed. Email apps sometimes break a long link across two lines, so " +
       "copying the whole address out of the message and pasting it into your browser often fixes it. It " +
       "will also have stopped working if a newer confirmation email has since been sent, or if this " +
       "address has been unsubscribed. Signing up again sends a fresh link."
@@ -183,7 +183,7 @@ const UNSUBSCRIBE: Partial<Record<NewsletterStateCode, NewsletterNotice>> = {
     tone: "problem",
     title: "That unsubscribe link could not be read",
     body:
-      "Nothing has been changed, and you have NOT been unsubscribed. Mail programmes sometimes break a " +
+      "Nothing has been changed, and you have NOT been unsubscribed. Email apps sometimes break a " +
       "long link across two lines, so copying the whole address out of the message and pasting it into " +
       "your browser usually fixes it. The link at the foot of any newer message will also work — or " +
       "write to the Centre using the contact page and your address will be removed by hand."

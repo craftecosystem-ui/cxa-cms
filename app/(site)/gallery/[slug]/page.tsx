@@ -559,7 +559,7 @@ export default async function GalleryAlbumPage({
                               label={
                                 described
                                   ? `Open ${spec.stillOnly ? `the still frame of this ${spec.label.toLowerCase()}` : "image"} ${(lightboxIndex[index] ?? 0) + 1} of ${items.length} full screen: ${described}`
-                                  : `Open ${spec.stillOnly ? "the still frame of" : "image"} ${(lightboxIndex[index] ?? 0) + 1} of ${items.length} full screen`
+                                  : `Open ${spec.stillOnly ? `the still frame of this ${spec.label.toLowerCase()}` : "image"} ${(lightboxIndex[index] ?? 0) + 1} of ${items.length} full screen`
                               }
                               className="absolute inset-0 h-full w-full"
                             />
