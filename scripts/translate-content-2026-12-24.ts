@@ -41,8 +41,12 @@
  */
 
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
-import { createScriptClient } from "./db";
-import type { Prisma, SectionType } from "@prisma/client";
+import { createScriptDatabase } from "./db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { or } from "@prisma/orm-postgres/orm-client";
+import { writeAuditMany } from "../lib/audit";
+import type { DbClient } from "../lib/database";
+import type { SectionType } from "../lib/enums";
 import {
   canonicalJson,
   docText,
@@ -57,10 +61,10 @@ import { LANGUAGES, type LanguageCode, type PrefixedLocale } from "../lib/i18n/l
 import { sectionStrings } from "../lib/i18n/sections";
 import { parseSectionData } from "../lib/sections/schema";
 import { brandingSettingsSchema, footerSettingsSchema } from "../lib/settings/schema";
-// lib/i18n/content opens the app's own client (lib/db): a second pool to close at the end.
-import { prisma as appPrisma } from "../lib/db";
+// lib/i18n/content and lib/audit open the app's own client (lib/db): a second pool to close at the end.
+import { closeDatabase as closeAppDatabase } from "../lib/db";
 
-const prisma = createScriptClient();
+const { db: scriptDb, close } = createScriptDatabase();
 const APPLY = process.argv.includes("--apply");
 const USER_AGENT = "scripts/translate-content-2026-12-24.ts (operator script)";
 const KEY_PAGES = ["", "about", "contact", "research", "people", "craft-explorer", "newsletter"];
@@ -68,7 +72,7 @@ const KEY_PAGES = ["", "about", "contact", "research", "people", "craft-explorer
 const LIVE = { deletedAt: null, status: "PUBLISHED" as const };
 const CENTRE = "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform";
 
-type Db = Prisma.TransactionClient;
+type Db = DbClient;
 
 /**
  * The two languages ENTRIES is written in. Fixed here rather than read from `PREFIXED_LOCALES`, so
@@ -1258,21 +1262,17 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     if (unit.hashes.length > 0) units.push(unit);
   };
 
-  const pages = await db.page.findMany({
-    where: { slug: { in: KEY_PAGES }, deletedAt: null },
-    orderBy: { slug: "asc" },
-    select: {
-      slug: true,
-      title: true,
-      seoTitle: true,
-      seoDescription: true,
-      sections: {
-        where: { isVisible: true },
-        orderBy: { position: "asc" },
-        select: { id: true, type: true, label: true, data: true }
-      }
-    }
-  });
+  const pages = await db.orm.public.Page.where({ deletedAt: null })
+    .where((page) => page.slug.in(KEY_PAGES))
+    .orderBy((page) => page.slug.asc())
+    .select("slug", "title", "seoTitle", "seoDescription")
+    .include("sections", (sections) =>
+      sections
+        .where({ isVisible: true })
+        .orderBy((section) => section.position.asc())
+        .select("id", "type", "label", "data")
+    )
+    .all();
   for (const page of pages) {
     const path = `/${page.slug}`;
     const record: Unit = { name: `page ${path} (title and description)`, hashes: [] };
@@ -1295,56 +1295,53 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     }
   }
 
-  for (const person of await db.person.findMany({
-    where: { ...LIVE, isVisible: true },
-    orderBy: { name: "asc" },
-    select: { name: true, designation: true, department: true }
-  })) {
+  for (const person of await db.orm.public.Person.where({ ...LIVE, isVisible: true })
+    .orderBy((row) => row.name.asc())
+    .select("name", "designation", "department")
+    .all()) {
     const unit: Unit = { name: `person ${person.name}`, hashes: [] };
     addText(unit, person.designation, `person ${person.name} designation`);
     addText(unit, person.department, `person ${person.name} department`);
     close(unit);
   }
-  for (const area of await db.researchArea.findMany({
-    where: LIVE,
-    orderBy: { title: "asc" },
-    select: { slug: true, title: true, summary: true }
-  })) {
+  for (const area of await db.orm.public.ResearchArea.where(LIVE)
+    .orderBy((row) => row.title.asc())
+    .select("slug", "title", "summary")
+    .all()) {
     const unit: Unit = { name: `research area ${area.slug}`, hashes: [] };
     addText(unit, area.title, `research area ${area.slug} title`);
     addText(unit, area.summary, `research area ${area.slug} summary`);
     close(unit);
   }
-  for (const craft of await db.craft.findMany({
-    where: LIVE,
-    orderBy: { name: "asc" },
-    select: { slug: true, name: true, summary: true }
-  })) {
+  for (const craft of await db.orm.public.Craft.where(LIVE)
+    .orderBy((row) => row.name.asc())
+    .select("slug", "name", "summary")
+    .all()) {
     const unit: Unit = { name: `craft ${craft.slug}`, hashes: [] };
     addText(unit, craft.name, `craft ${craft.slug} name`);
     addText(unit, craft.summary, `craft ${craft.slug} summary`);
     close(unit);
   }
-  for (const region of await db.craftRegion.findMany({ orderBy: { name: "asc" }, select: { slug: true, name: true } })) {
+  for (const region of await db.orm.public.CraftRegion.orderBy((row) => row.name.asc()).select("slug", "name").all()) {
     const unit: Unit = { name: `region ${region.slug}`, hashes: [] };
     addText(unit, region.name, `region ${region.slug} name`);
     close(unit);
   }
-  for (const item of await db.navigationItem.findMany({
-    where: { isVisible: true },
-    orderBy: [{ location: "asc" }, { position: "asc" }],
-    select: { location: true, label: true, href: true }
-  })) {
+  for (const item of await db.orm.public.NavigationItem.where({ isVisible: true })
+    .orderBy([(row) => row.location.asc(), (row) => row.position.asc()])
+    .select("location", "label", "href")
+    .all()) {
     const unit: Unit = { name: `${item.location} menu “${item.label}” → ${item.href}`, hashes: [] };
     addText(unit, item.label, `${item.location} menu ${item.href}`);
     close(unit);
   }
 
-  for (const notice of await db.announcement.findMany({
-    where: { deletedAt: null, isActive: true, OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, message: true, linkLabel: true }
-  })) {
+  const now = new Date();
+  for (const notice of await db.orm.public.Announcement.where({ deletedAt: null, isActive: true })
+    .where((row) => or(row.endsAt.isNull(), row.endsAt.gt(now)))
+    .orderBy((row) => row.createdAt.asc())
+    .select("id", "message", "linkLabel")
+    .all()) {
     const unit: Unit = { name: `announcement ${short(notice.message, 48)}`, hashes: [] };
     addText(unit, notice.message, `announcement ${notice.id} message`);
     addText(unit, notice.linkLabel, `announcement ${notice.id} link label`);
@@ -1352,7 +1349,11 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
   }
 
   const settings = new Map(
-    (await db.setting.findMany({ where: { key: { in: ["branding", "footer"] } } })).map((row) => [row.key, row.value])
+    (
+      await db.orm.public.Setting.where((row) => row.key.in(["branding", "footer"]))
+        .select("key", "value")
+        .all()
+    ).map((row) => [row.key, row.value])
   );
   const branding = brandingSettingsSchema.safeParse(settings.get("branding") ?? {});
   if (branding.success) {
@@ -1400,10 +1401,10 @@ interface Plan {
 
 async function plan(db: Db): Promise<Plan> {
   const { sources, units } = await collect(db);
-  const stored = await db.contentTranslation.findMany({
-    where: { locale: { in: [...SCRIPT_LOCALES, ...NAVIGATION_LOCALES] }, sourceHash: { in: [...sources.keys()] } },
-    select: { locale: true, sourceHash: true, text: true, doc: true }
-  });
+  const stored = await db.orm.public.ContentTranslation.where((row) => row.locale.in([...SCRIPT_LOCALES, ...NAVIGATION_LOCALES]))
+    .where((row) => row.sourceHash.in([...sources.keys()]))
+    .select("locale", "sourceHash", "text", "doc")
+    .all();
   const existing = new Map(stored.map((row) => [`${row.locale}:${row.sourceHash}`, row]));
 
   const steps: Step[] = [];
@@ -1514,7 +1515,7 @@ function reportNavigation(steps: readonly Step[], outside: Readonly<Record<Navig
 }
 
 async function write(db: Db, steps: readonly Step[]): Promise<number> {
-  const rows: Prisma.ContentTranslationCreateManyInput[] = steps
+  const rows = steps
     .filter((step) => step.outcome === "ADD")
     .map((step) => ({
       locale: step.locale,
@@ -1522,7 +1523,7 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
       sourceHash: step.source.hash,
       source: step.source.source,
       text: step.source.kind === "TEXT" ? step.text : null,
-      ...(step.source.kind === "DOC" ? { doc: step.doc as Prisma.InputJsonValue } : {})
+      ...(step.source.kind === "DOC" ? { doc: step.doc as JsonValue } : {})
     }));
   if (rows.length === 0) return 0;
   const english = new Map(
@@ -1533,36 +1534,42 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
     const line = normaliseText(english.get(hash) ?? "");
     return `${LANGUAGES[locale].englishName}: ${line.length > 80 ? `${line.slice(0, 79)}…` : line}`;
   };
-  const created = await db.contentTranslation.createManyAndReturn({ data: rows, skipDuplicates: true });
-  await db.auditLog.createMany({
-    data: created.map((row) => ({
+  // `INSERT … ON CONFLICT DO NOTHING RETURNING *`: a row the studio saved meanwhile is kept, and only the
+  // rows inserted here come back, each to get its audit entry.
+  const created = await db.orm.public.ContentTranslation.createAll(rows, {
+    onConflict: "skip",
+    conflictOn: ["locale", "sourceHash"]
+  });
+  await writeAuditMany(
+    db,
+    { actor: null, userAgent: USER_AGENT },
+    created.map((row) => ({
       action: "CREATE" as const,
       entityType: "ContentTranslation",
       entityId: row.id,
       entityLabel: label(row.locale as TableLocale, row.sourceHash),
-      after: JSON.parse(JSON.stringify(row)) as Prisma.InputJsonValue,
-      userAgent: USER_AGENT
+      after: row
     }))
-  });
+  );
   return created.length;
 }
 
 async function main(): Promise<void> {
   console.log(APPLY ? "Applying:" : "Preview (nothing is written; pass --apply to write):");
   if (!APPLY) {
-    const { steps, navigation, outside, units } = await plan(prisma);
+    const { steps, navigation, outside, units } = await plan(scriptDb);
     report(steps, units);
     reportNavigation(navigation, outside);
     return;
   }
-  const [written, writtenNavigation] = await prisma.$transaction(
+  const [written, writtenNavigation] = await scriptDb.transaction(
     async (tx) => {
       const { steps, navigation, outside, units } = await plan(tx);
       report(steps, units);
       reportNavigation(navigation, outside);
       return [await write(tx, steps), await write(tx, navigation)] as const;
     },
-    { timeout: 120_000, maxWait: 10_000 }
+    { timeout: 120_000 }
   );
   console.log(
     `\n${written} translations written, each with its audit entry. The language pages pick them up ` +
@@ -1579,4 +1586,4 @@ main()
     console.error(error);
     process.exitCode = 1;
   })
-  .finally(() => Promise.all([prisma.$disconnect(), appPrisma.$disconnect()]));
+  .finally(() => Promise.all([close(), closeAppDatabase()]));
