@@ -2278,8 +2278,8 @@
    * by force that anybody wanted — a print has no viewport to enter and no animation to interrupt.
    *
    * Keyed on `data-reveal`, the attribute `Reveal` stamps on itself and `HeroSection` stamps by hand
-   * on the four elements its variants drive; `data-hero-word` is the hero headline's equivalent,
-   * hidden inline while its entrance plays after a client navigation. Those two attributes are the
+   * on the elements its variants drive; `data-hero-word` is the hero headline's equivalent. The
+   * hero's are hidden inline only while their entrance plays after a client navigation. Those two attributes are the
    * complete set of "invisible until JavaScript says otherwise" on this site, and each is a
    * deliberate, documented hook rather than a class name that a restyle would take away.
    *

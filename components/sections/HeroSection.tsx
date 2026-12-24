@@ -101,7 +101,6 @@ import type { PageSection } from "@prisma/client";
 
 import { CraftTapestry } from "@/components/craft/CraftTapestry";
 import { SPRING_POINTER, STAGGER } from "@/components/motion/constants";
-import { RevealNoScriptRescue } from "@/components/motion/Reveal";
 import { riseItem, staggerParent } from "@/components/motion/variants";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
 import { HeroHeadline } from "@/components/sections/hero/HeroHeadline";
@@ -110,6 +109,7 @@ import { ScrollCue } from "@/components/sections/hero/ScrollCue";
 import { LinkButton } from "@/components/ui/Button";
 import { StoryInvite } from "@/components/site/story/StoryInvite";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { useHydrated } from "@/lib/client/useHydrated";
 import { craftSheet, type CraftSheet } from "@/lib/media/craft-sheets";
 import { pictureFromMap } from "@/lib/media/screens";
 import { pickVariant, publicObjectUrl } from "@/lib/media/url";
@@ -429,6 +429,18 @@ export function HeroSection({ data, section, resolved, figures = [] }: HeroSecti
   const reduce = useReducedMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  /**
+   * Whether the hero arrived as HTML or was mounted by a client navigation, decided on the first render
+   * and kept, exactly as `HeroHeadline` decides it for the words. ARRIVED AS HTML, the eyebrow, the
+   * description, the actions and the plates are in the server markup at full opacity and never animate,
+   * so the first frame of a page load is the finished hero, scripts or no scripts. MOUNTED BY A
+   * NAVIGATION, they rise on `riseItem`, which under reduced motion has no duration and no travel. The
+   * server and the hydrating render both read `false` from `useHydrated()`, so the two agree.
+   */
+  const hydrated = useHydrated();
+  const [arrivedAsHtml] = useState(() => !hydrated);
+  const entrance = arrivedAsHtml ? false : "hidden";
 
   /**
    * Both are FALSE on the server and through hydration, so the prerendered markup and the hydrating
@@ -886,7 +898,7 @@ export function HeroSection({ data, section, resolved, figures = [] }: HeroSecti
         >
           <motion.div
             variants={staggerParent(reduce, STAGGER.loose)}
-            initial="hidden"
+            initial={entrance}
             animate="visible"
             className={cn(
               "flex flex-col",
@@ -896,11 +908,10 @@ export function HeroSection({ data, section, resolved, figures = [] }: HeroSecti
             )}
           >
             {eyebrow ? (
-              // `data-reveal` on every element `riseItem` drives, and the `<noscript>` rescue at the
-              // foot of this column. The hidden variant is `opacity: 0` and framer writes it into the
-              // prerendered markup as an inline style, so without this the whole content column — every
-              // word except the headline, which rescues itself — is a blank screen for a reader whose
-              // JavaScript never arrives. One attribute serves both mechanisms; see Reveal.tsx.
+              // `data-reveal` on every element `riseItem` drives is the print stylesheet's hook. None of
+              // them starts hidden on a page load: `entrance` is `false` there, the children inherit it,
+              // and framer writes the visible state inline, so the column is in the first frame whether
+              // or not the bundle ever arrives.
               <motion.p
                 data-reveal=""
                 variants={riseItem(reduce, 16)}
@@ -1091,22 +1102,12 @@ export function HeroSection({ data, section, resolved, figures = [] }: HeroSecti
               // only the two side alignments have to be answered.
               side={align === "right" ? "left" : "right"}
               reduce={reduce}
+              entrance={entrance}
               className={PLATES_ORDER[align]}
             />
           ) : null}
         </div>
 
-        {/*
-          The rule that clears every `data-reveal` above when nothing is going to animate. It is here
-          as well as inside each `Reveal` because a hero is the first screen and may well be the only
-          block above the fold: there is no guarantee a reveal further down the page has already
-          shipped the same four lines.
-
-          ⚠ OUTSIDE THE GRID, not inside it. It renders a `<noscript>`, and an empty third grid item
-          would claim a row of its own and pay the 3rem row gap for it — a mysterious band of space
-          under the hero, in production only, from an element with no styles at all.
-        */}
-        <RevealNoScriptRescue />
       </div>
 
       {/*
@@ -1145,6 +1146,8 @@ interface SheetPlatesProps {
   /** Which half of the frame the vitrine occupies — the half the words are not using. */
   side: keyof typeof PRINCIPAL_PULL;
   reduce: boolean;
+  /** The words' `initial`: `false` on a page load, `"hidden"` after a client navigation. */
+  entrance: false | "hidden";
   className?: string;
 }
 
@@ -1273,15 +1276,16 @@ function SheetPlate({
  *
  * The entrance is its own `Reveal`-shaped animation rather than a child of the words' stagger: framer
  * propagates variants down through motion components only, and the plates live in a different grid cell
- * behind a plain wrapper. `data-reveal` is what the `<noscript>` rescue and the print stylesheet key
- * on, so the pictures are never trapped at `opacity: 0`.
+ * behind a plain wrapper. It takes the words' `entrance`, so the plates too are in the server markup at
+ * full opacity on a page load and rise only after a client navigation; `data-reveal` is the print
+ * stylesheet's hook.
  */
-function SheetPlates({ principal, inset, side, reduce, className }: SheetPlatesProps) {
+function SheetPlates({ principal, inset, side, reduce, entrance, className }: SheetPlatesProps) {
   return (
     <motion.div
       data-reveal=""
       variants={riseItem(reduce, 20)}
-      initial="hidden"
+      initial={entrance}
       animate="visible"
       // `hidden lg:block`, so below the breakpoint there is neither a layout to squeeze nor a download
       // to pay for. `pb-24` is the overlap — see the header.
