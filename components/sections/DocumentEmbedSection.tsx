@@ -241,7 +241,7 @@ function DownloadCard({
 
           <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-500">
             {facts.isPresentation
-              ? `A ${facts.label.toLowerCase()} cannot be shown inside a web page — no browser can draw one — so it is offered here as a download. It opens in PowerPoint, Keynote, LibreOffice Impress or Google Slides.`
+              ? `${facts.extension === "odp" ? "An" : "A"} ${facts.label} cannot be shown inside a web page — no browser can draw one — so it is offered here as a download. It opens in PowerPoint, Keynote, LibreOffice Impress or Google Slides.`
               : `This format cannot be shown inside a web page, so it is offered here as a download. Only PDFs can be read on the page itself.`}
           </p>
 

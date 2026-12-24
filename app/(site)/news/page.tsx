@@ -344,7 +344,7 @@ export default async function NewsIndexPage({
             headingLevel={2}
             icon={SearchX}
             title="That page is past the end of the list"
-            description={`There are ${total} ${total === 1 ? NOUN.singular : NOUN.plural} in this view, which is fewer than page ${page} would need.`}
+            description={`There ${total === 1 ? "is" : "are"} ${total} ${total === 1 ? NOUN.singular : NOUN.plural} in this view, which is fewer than page ${page} would need.`}
             action={
               <LinkButton href={listHref(filters)} variant="secondary">
                 Back to the first page
