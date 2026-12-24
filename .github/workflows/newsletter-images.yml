@@ -77,8 +77,8 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Generate the Prisma client
-        run: npx prisma generate
+      - name: Generate the Prisma clients
+        run: npm run prisma:generate
 
       - name: Private object storage
         # The same silo image docker-compose.yml runs, with no anonymous policy: nothing in it is public.
@@ -93,7 +93,7 @@ jobs:
           docker logs proof-storage; exit 1
 
       - name: Migrate and seed
-        run: npx prisma migrate deploy && npm run seed
+        run: npx prisma7 migrate deploy && npm run seed
 
       - name: Build
         run: npm run build

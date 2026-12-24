@@ -157,9 +157,11 @@ ENV JWT_SECRET=build-stage-only-1f4a8c2e9b7d3506a1f4c8e2b9d7350a6f1c4e8b2d9a73
 ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build?schema=public \
     DIRECT_DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build?schema=public
 
-# `prisma generate` before `next build`: the build imports `@prisma/client`, and without the generated
-# client it fails with a message about a missing module rather than a missing generate step.
-RUN npx prisma generate
+# `prisma7 generate` before `next build`: the build imports `@prisma/client`, and without the generated
+# client it fails with a message about a missing module rather than a missing generate step. Prisma 8
+# needs no generated client: it reads prisma/contract.json, which is committed and emitted again by
+# `npm run build` (`prisma contract emit`, which needs no database).
+RUN npx prisma7 generate
 
 RUN npm run build
 
@@ -183,7 +185,7 @@ ENV NODE_ENV=production \
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
-COPY package.json package-lock.json tsconfig.json prisma.config.ts ./
+COPY package.json package-lock.json tsconfig.json prisma.config.ts prisma7.config.ts ./
 # ⚠ `vendor/` TRAVELS WITH `node_modules`, NOT WITH THE SOURCE. npm materialises a `file:` dependency as a
 # SYMLINK into its target directory on Linux, so `node_modules/server-only` copied out of the deps stage
 # may be a link pointing at `../vendor/server-only-noop`. Without this line that link dangles, and the
@@ -198,13 +200,15 @@ COPY prisma ./prisma
 COPY lib ./lib
 COPY scripts ./scripts
 
+# Prisma 7's CLI (`prisma7`, from `@prisma/prisma7`) still owns the migrations (docs/DEPLOYMENT.md §1.3).
+#
 # `migrate deploy`, never `migrate dev`: deploy applies committed migrations and nothing else, while dev
 # will happily invent one from a schema drift — which in a container means an unreviewed DDL statement
 # against a real database.
 #
 # The seed follows in the same command because it is idempotent and non-destructive by construction
 # (prisma/seed.ts), so running it on every start is a no-op after the first.
-CMD ["sh", "-c", "npx prisma migrate deploy && npm run seed"]
+CMD ["sh", "-c", "npx prisma7 migrate deploy && npm run seed"]
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════

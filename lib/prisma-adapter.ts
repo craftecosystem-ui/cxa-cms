@@ -1,6 +1,7 @@
 import { rootCertificates } from "node:tls";
 
 import { PrismaPg } from "@prisma/adapter-pg";
+import pg from "pg";
 
 /**
  * The database connection: Prisma 7's PostgreSQL driver adapter, configured from the SAME `DATABASE_URL`
@@ -43,9 +44,20 @@ import { PrismaPg } from "@prisma/adapter-pg";
  * NO `server-only`: the seed, the smoke test, the leak check and the maintenance scripts build their
  * clients with this under plain Node, as `lib/db.ts` does inside the application.
  */
-export function prismaAdapter(databaseUrl: string | undefined): PrismaPg {
+export function prismaAdapter(databaseUrl: string | undefined, sharedPool?: pg.Pool): PrismaPg {
   const { connectionString, pool, schema } = translateDatabaseUrl(databaseUrl);
-  return new PrismaPg({ connectionString, ...pool }, schema ? { schema } : undefined);
+  return new PrismaPg(sharedPool ?? { connectionString, ...pool }, schema ? { schema } : undefined);
+}
+
+/**
+ * The one `pg.Pool` behind both clients while the queries move to Prisma 8: lib/db.ts builds it once and
+ * hands it to the Prisma 8 client (`postgres({ pg })`) and to the Prisma 7 adapter above, so a copy of the
+ * application still opens at most `connection_limit` connections. Built from the same translation, so
+ * the certificate verification and the pool settings are the ones described at the top of this file.
+ */
+export function databasePool(databaseUrl: string | undefined): pg.Pool {
+  const { connectionString, pool } = translateDatabaseUrl(databaseUrl);
+  return new pg.Pool({ connectionString, ...pool });
 }
 
 /** Prisma 6's parameters that node-postgres must not see — each is translated above, or meaningless now. */
