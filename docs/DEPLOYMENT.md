@@ -82,9 +82,12 @@ Set these for **Production**, **Preview** and **Development** unless a row says 
 JavaScript sent to the browser at build time. Editing one in the dashboard changes nothing until the next
 build, and the symptom is a site that keeps using the old value with every signal green.
 
-⚠ **Preview deployments run the same build command, including the migration.** A preview branch pointed
-at the production `DATABASE_URL` will apply that branch's migrations to production. Give Preview its own
-database, or accept that a branch with a migration is a production schema change.
+**Previews never migrate.** The build command migrates only when `VERCEL_ENV` is `production` (§1.3), so
+a preview pointed at the production `DATABASE_URL` reads it but never applies its branch's migrations to
+it. That makes it the code, not the schema, that a preview tries out: a branch whose pages need a
+migration production does not have yet will fail on those pages in its preview, and is tested on CI,
+against its own database, instead. **Only `release/*` branches get a preview at all** (`ignoreCommand`,
+below).
 
 ### 1.3 The install and build commands
 
@@ -100,7 +103,7 @@ A dependency that gains an install script is skipped until somebody reviews it w
 prisma generate && if [ "$VERCEL_ENV" = "production" ]; then prisma migrate deploy; fi && next build
 ```
 
-Three steps, in the only order that works. Preview builds (every branch push) skip the migrate step: a branch must never apply its migrations to the shared database before it is merged, and a preview that cannot reach the database should not block review of the code.
+Three steps, in the only order that works. Preview builds (`release/*` pushes; no other branch builds one) skip the migrate step: a branch must never apply its migrations to the shared database before it is merged, and a preview that cannot reach the database should not block review of the code.
 
 - **`prisma generate`** — the build imports `@prisma/client`, and without the generated client it fails
   with a message about a missing module rather than a missing generate step. The CLI reads
@@ -269,7 +272,7 @@ The file is strict JSON and cannot carry comments, so the reasons live here. Eve
 | `framework: "nextjs"` | Explicit rather than detected, so a future `package.json` change cannot alter the build. |
 | `regions: ["bom1"]` | Every function runs in Mumbai, beside the Supabase database and the media bucket, both in `ap-south-1`. Without it functions run in the project's default region, Washington (`iad1`), and every database round trip crosses the world: a one-query endpoint took 1.4–1.5 s warm and 4 s cold there, against 0.24–0.5 s for the museum app on the same Supabase region with its functions in `bom1`, and every studio save is an interactive transaction holding row locks across several such trips. The Hobby plan allows one region. Builds still run in `iad1`; only functions move. Set Project → Settings → Functions → Function Region to Mumbai too, so a deployment that ignores this file cannot quietly fall back to Washington. |
 | `buildCommand` | §1.3. |
-| `ignoreCommand` | `git diff --quiet HEAD^ HEAD -- . ':!*.md' ':!docs'`. Vercel runs it before every build and **skips the build when it exits 0**, which `git diff --quiet` does when the commit being deployed changes nothing outside Markdown files and `docs/`. So a docs-only push to `main` deploys nothing and does not run the production `prisma migrate deploy`, and a docs-only branch push makes no preview. Anything else (code, `vercel.json`, a workflow, `package.json`) still builds. It compares the commit with its first parent only: a push of several commits is judged by its last one, so land a code change as the last commit of its push. Added 2026-11-04. |
+| `ignoreCommand` | `bash scripts/vercel-ignore-build.sh`. Vercel runs it before every build and **skips the build when it exits 0** (exit 1 builds). **Production** (`VERCEL_ENV=production`, pushes to `main`) builds unless the commit changes nothing outside Markdown files and `docs/` (`git diff --quiet HEAD^ HEAD -- . ':!*.md' ':!docs'`): a docs-only push to `main` deploys nothing and runs no migration. **A preview builds only for a `release/*` branch** (`VERCEL_GIT_COMMIT_REF`), under the same docs-only rule. **Every other branch** (`feature/*`, `stage-*/*`, `handover/*`, `proof/*`, `content/*`, `translate/*`, …) is skipped with one log line, because CI builds and smoke-tests it, and a work-in-progress branch whose commits do not compile yet only made failed previews (about half the previews of 24 December failed that way). A branch carries its own `vercel.json`, so a branch cut before 25 December keeps building previews until it merges this in. No branch protection or required check reads a Vercel status. The docs-only test compares the commit with its first parent only: a push of several commits is judged by its last one, so land a code change as the last commit of its push. Docs-only skip added 2026-11-04; release-only previews 2026-12-25. |
 | `crons` | §1.7. |
 | `functions["app/api/studio/media/complete/route.ts"]` | `memory: 2048`, `maxDuration: 300` — 2048 MB is the Hobby plan's ceiling, and the original 3009 was refused at deploy. This route pulls the uploaded object into memory and runs `sharp` over it to make every derivative. A 40-megapixel heritage scan decodes to a bitmap of several hundred megabytes, and the pipeline runs the sizes **sequentially** for exactly this reason. At the default memory the function is killed part-way: the object is already in the bucket, so the file exists with no row and no error anybody sees. |
 | `functions["app/api/studio/media/[id]/replace/route.ts"]` | The same two values, because it does the same work — replacing the bytes behind an asset re-runs the whole derivative pipeline. It previously had **no entry**, and the route's own header says so; without it a large replacement is killed and the asset keeps pointing at the old file with nothing on screen to explain why. |
@@ -615,7 +618,7 @@ rewrite; until one is registered, prefer one larger container to two smaller one
 | **Sticky in-memory state** | Nothing survives. Rate-limit buckets, the rebuild-in-progress guard (`__cxaReindexState`) and every `let cached…` are rebuilt per copy and lost on each cold start. Two administrators can start two index rebuilds at once. | Survives for the life of the process. The rebuild guard works; the limiter counts correctly; a restart resets both. |
 | **Database connections** | One pool **per copy**, with the number of copies changing under load. `DATABASE_URL` must be a pooler (§1.4). | One pool, one process. A direct connection is fine. |
 | **Uploads** | Must go browser → storage. There is no writable disk (§1.5). | The same code, and still the right design — but the constraint is a choice here rather than a fact. |
-| **Migrations** | In the build command, over `DIRECT_DATABASE_URL`. Runs on preview deployments too (§1.2). | The one-shot `migrate` container, before the app starts. |
+| **Migrations** | In the build command, over `DIRECT_DATABASE_URL`, on production builds only; previews never migrate (§1.2). | The one-shot `migrate` container, before the app starts. |
 | **`output: "standalone"`** | Not set. The platform handles output. | Set by a wrapper the `Dockerfile` generates (§2.2). |
 | **Function limits** | Real ceilings on time and memory; the image pipeline needs the overrides in `vercel.json` (§1.6). | The container's own limits. `sharp` gets whatever the host has. |
 | **TLS** | Provided by the platform. | Yours, and **not optional** — `Secure` cookies are dropped over plain HTTP with no error (§2.4). |
