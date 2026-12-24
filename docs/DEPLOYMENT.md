@@ -276,7 +276,9 @@ median of 263 minutes between them (longest 529), so a scheduled page reaches th
 column and the search index hours late. `ARCHITECTURE.md` §3.2 is the long version. Confirmed against
 `vercel.json`, that workflow, and the routes that exist. What each job does is in `OPERATIONS.md` §3.
 
-- **The newsletter drain runs from two schedules.** `.github/workflows/newsletter-drain.yml` POSTs to
+- **The newsletter drain runs from three schedules.** A Supabase `pg_cron` job calls it every five
+  minutes through `pg_net`, with the bearer in Vault (`OPERATIONS.md` §3b); it is the one that keeps
+  time. `.github/workflows/newsletter-drain.yml` POSTs to
   `/api/cron/newsletter-drain` every five minutes (best-effort, like every GitHub schedule) with
   `Authorization: Bearer $NEWSLETTER_DRAIN_SECRET`, reading the origin from the repository **variable**
   `NEWSLETTER_SITE_URL` and the bearer from the repository **secret** `NEWSLETTER_DRAIN_SECRET`; the

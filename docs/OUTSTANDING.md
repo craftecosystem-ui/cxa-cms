@@ -200,11 +200,11 @@ messages inline, and issues composed in Studio → Newsletter issues through the
   Production sends the newsletter as `newsletter@aicraft.iitkgp.ac.in` and password links as
   `studio@aicraft.iitkgp.ac.in` (`DEPLOYMENT.md` §1.9).
 
-Still open: **the five-minute drain schedule is GitHub's, so it is best-effort** (see the scheduling
-entry above). Sends are not left to it — confirmations go inline, Send starts the first batch, and the
-issue screen keeps nudging while it is open — but a scheduled issue goes out at the first drain after
-its time, which on GitHub's record can be hours, or at the daily `vercel.json` fallback at 03:53 UTC.
-The scheduler decision above fixes this too.
+Decided 2026-12-24: **the drain's five-minute trigger is a Supabase `pg_cron` job** (`OPERATIONS.md`
+§3b), with GitHub's schedule and the daily `vercel.json` run kept as fallbacks. It is live once the
+`Ops - newsletter drain cron` workflow has run in `apply` mode; until then a scheduled issue goes out
+at the first GitHub drain after its time, which on GitHub's record can be hours, or at 03:53 UTC. The
+publish cron's scheduler, in the entry above, is a separate decision.
 
 ### Prisma's `sslmode=require` does not verify the database's certificate — opened 2026-10-09
 
@@ -663,7 +663,8 @@ These are honest gaps, stated so nobody mistakes a green suite for a proof.
   touch no script or style. See the long comment in `next.config.ts`.
 - **The rate limiter is per process**, so on a horizontally scaled deployment it is a speed bump rather
   than a guarantee. Its own header says so. A shared store (Redis) is the real answer; nothing security-
-  critical rests on it — the token signature is what refuses a guessed credential link.
+  critical rests on it — the token signature is what refuses a guessed credential link. The newsletter
+  sign-up limit is shared already: it counts in Postgres (`lib/ratelimit-postgres.ts`).
 - **`smoke` and `leak-check` write to the database** and refuse to run with `NODE_ENV=production`.
 - **`font-check` verifies that a licence text is present, intact and recognised — not that it is the
   RIGHT licence for that family.** It reads the file and confirms it really is the OFL (or Apache-2.0)

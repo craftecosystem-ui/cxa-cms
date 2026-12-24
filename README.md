@@ -451,11 +451,12 @@ anywhere. Neither may ever be made `continue-on-error`.
 
 | Job | Schedule | Runs on | What it does |
 |---|---|---|---|
-| `/api/cron/purge` | 03:17 UTC daily | Vercel cron | deletes recycle-bin media past `MEDIA_PURGE_AFTER_DAYS` (30 by default), bytes first and the row second, and prunes expired sessions |
+| `/api/cron/purge` | 03:17 UTC daily | Vercel cron | deletes recycle-bin media past `MEDIA_PURGE_AFTER_DAYS` (30 by default), bytes first and the row second, and prunes expired sessions and sign-up rate-limit rows |
 | `/api/cron/logs-archive` | 03:41 UTC daily | Vercel cron | copies each day's logs to the bucket, kept at least 90 days as the CIC hosting undertaking requires |
-| `/api/cron/newsletter-drain` | 03:53 UTC daily, and every 5 minutes requested | Vercel cron and `newsletter-drain.yml` | sends queued newsletter mail through SES |
+| `/api/cron/newsletter-drain` | every 5 minutes, plus 03:53 UTC daily | Supabase `pg_cron`, `newsletter-drain.yml` as a fallback, and Vercel cron | queues due scheduled issues and sends queued newsletter mail through SES |
 | `/api/cron/publish` | every 5 minutes requested | `keep-warm.yml` (Heartbeat) | moves due pages to `PUBLISHED` and expired ones to `ARCHIVED`, re-syncs search, and marks the cached public pages stale when anything changed |
 | Erase an account | by hand | `ops-erase-account.yml` | a master administrator's permanent delete: `check` counts only, `erase` needs the address typed twice |
+| Newsletter drain cron | by hand | `ops-newsletter-drain-cron.yml` | `check` reads the `pg_cron` job and the drain's last answers; `apply` creates or updates the job and its Vault secret; `remove` takes both away ([docs/OPERATIONS.md](docs/OPERATIONS.md) §3b) |
 
 GitHub runs a five-minute schedule hours apart in practice, which is why publication is resolved at
 read time and the cron only tidies the status column ([docs/OUTSTANDING.md](docs/OUTSTANDING.md)).
@@ -549,7 +550,7 @@ Production runs `main` at the head of this history. Open items and known limits 
 | The diagrams | `readme-check.yml` renders every mermaid block here and in `docs/` with mermaid-cli |
 | Roles and ranks | `enum Role` in `prisma/schema.prisma` and the ranks in `lib/permissions.ts` |
 | Scripts and checks | `package.json` `scripts` and `.github/workflows/ci.yml` |
-| Cron schedules | `vercel.json` `crons`, `keep-warm.yml` and `newsletter-drain.yml` |
+| Cron schedules | `vercel.json` `crons`, `keep-warm.yml`, `newsletter-drain.yml` and the `pg_cron` job in `scripts/ops/newsletter-drain-cron.ts` |
 | Versions | `package.json` (`engines.node`, dependencies) and `docker-compose.yml` |
 | Status | `git log --first-parent main`; change it with each merge to `main` |
 

@@ -493,6 +493,12 @@ erDiagram
         int    hits
         int    count
     }
+    RateLimitBucket {
+        string key PK "keyed hash of route and connection, never an IP"
+        float  tokens
+        date   refilledAt
+        date   expiresAt "the purge cron deletes rows past it"
+    }
 ```
 
 ### `SearchDocument.isPublished` is the one denormalisation that needs a job
@@ -507,6 +513,18 @@ deployment whose cron has been down converges on its first run afterwards.
 
 `body` is plain text with markup stripped (`plainTextFromSections`, `plainTextFromMdx`) so a query
 never matches a JSON key name out of a Tiptap document.
+
+### `RateLimitBucket` is the shared counter for the newsletter sign-up limit
+
+The in-process limiter in `lib/ratelimit.ts` counts per Vercel instance, so the sign-up form's five per
+quarter hour per connection could be multiplied by the instance count. `lib/ratelimit-postgres.ts` keeps
+that bucket here instead: one `INSERT … ON CONFLICT DO UPDATE … WHERE` per request refills the bucket
+from the database clock and takes a token only when one is there, so parallel requests from every
+instance serialise on the row. `key` is an HMAC of the route and the connection under the signing
+secret, so the table holds no IP address. RLS is on and there are no policies (the application connects
+as the owner). `/api/cron/purge` deletes rows whose `expiresAt` has passed; a deleted row reads as a full
+bucket, which is what it would have refilled to. If the query fails, that request is counted in the
+in-process bucket instead and the failure is logged.
 
 ### `Redirect` exists because an institutional URL outlives an editor's filing decision
 
@@ -675,6 +693,15 @@ erDiagram
    sender configured every row simply waits as `RECORDED`. The row holds no link and no body; the drain
    recomposes both when it sends.
 
+### A newsletter link names the subscriber's id, never the address
+
+Confirm and unsubscribe tokens sign the row's `id` (plus, for a confirmation, the stored nonce and an
+expiry) under `newsletter:v2:<purpose>:` (`lib/newsletter/tokens.ts`), and the pages look the address up
+to show it masked. v1 tokens carried the address; they are still verified so a link already in a mailbox
+keeps working, and none is minted. v1 can be deleted once no `WELCOME`, `ALREADY_SUBSCRIBED` or `ISSUE`
+row was sent before the release that minted v2, because those carry unsubscribe links that never
+expire; on 2026-12-24 there were none.
+
 ### Newsletter issues
 
 `NewsletterIssue` is composed in Studio → Newsletter issues and sent to `mailableSubscriberWhere()` —
@@ -683,7 +710,13 @@ status moves `DRAFT`/`SCHEDULED` → `SENDING` in a guarded update, and `(issueI
 unique in the outbox. Its counts are a snapshot the drain refreshes; the issue screen groups the outbox
 live. The model has no foreign key to `users` (`createdById`/`sentById` are plain ids) so its migration
 touches no existing table but the outbox. Test copies are `ISSUE_TEST` rows with no subscriber and are
-never counted.
+never counted; their unsubscribe link points at `/newsletter` and they carry no `List-Unsubscribe`.
+
+A `SCHEDULED` issue with no subject or no body is **held**: `enqueueIssue` locks the row, finds nothing
+to send, and leaves it `SCHEDULED`, so the scheduler and Send never queue an empty mailing. The studio
+shows the reason beside the issue (`lib/newsletter/issue-readiness.ts`), and the drain's response
+counts held issues. Changing a `SCHEDULED` issue needs publishing access; an author without it can edit
+only drafts.
 
 ### `ContactSubmission.spamScore` scores rather than drops
 

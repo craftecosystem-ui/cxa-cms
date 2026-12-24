@@ -79,17 +79,18 @@ openssl rand -base64 48
 **There are four cron routes and they are scheduled from two different places.** That is not an
 oversight — the Hobby plan **refuses any cron that fires more than once a day**, and the deploy is
 rejected outright with `Hobby accounts are limited to daily cron jobs` — so the daily jobs live in
-`vercel.json` and the five-minute ones run from GitHub Actions. The newsletter drain is in both: every
-five minutes from its own workflow, and once a day from `vercel.json` as a fallback. Check the table
-against `vercel.json`, `.github/workflows/keep-warm.yml` and `.github/workflows/newsletter-drain.yml`,
-because it goes stale the moment any of them is edited. On another platform, call each with
+`vercel.json` and the five-minute ones run from GitHub Actions. The newsletter drain is in three places:
+every five minutes from Supabase `pg_cron` (§3b), every five minutes from its own GitHub workflow as a
+fallback, and once a day from `vercel.json`. Check the table against `vercel.json`,
+`.github/workflows/keep-warm.yml`, `.github/workflows/newsletter-drain.yml` and the job the
+`Ops - newsletter drain cron` workflow reports, because it goes stale the moment any of them is edited. On another platform, call each with
 `Authorization: Bearer $CRON_SECRET` (the drain also accepts `NEWSLETTER_DRAIN_SECRET`).
 
 | Job | Scheduled by | Schedule | What it does |
 |---|---|---|---|
-| `/api/cron/purge` | `vercel.json` | `17 3 * * *` | Deletes the bytes of assets soft-deleted longer than `MEDIA_PURGE_AFTER_DAYS`, then their rows. Prunes expired sessions. |
+| `/api/cron/purge` | `vercel.json` | `17 3 * * *` | Deletes the bytes of assets soft-deleted longer than `MEDIA_PURGE_AFTER_DAYS`, then their rows. Prunes expired sessions and expired `rate_limit_buckets` rows. |
 | `/api/cron/logs-archive` | `vercel.json` | `41 3 * * *` | Copies closed days of `audit_logs` and `access_logs` into `files/logs/<source>/<YYYY>/<MM>/<DD>/`, one manifest per day. **Deletes nothing.** |
-| `/api/cron/newsletter-drain` | **`.github/workflows/newsletter-drain.yml`**, and `vercel.json` | `*/5 * * * *` requested (POST, `NEWSLETTER_DRAIN_SECRET`); `53 3 * * *` fallback (`CRON_SECRET`) | Sends queued newsletter mail through Amazon SES, spaced at SES's per-second rate, and stops starting new sends after 40 seconds. A 401 or 403 in the workflow means the two copies of `NEWSLETTER_DRAIN_SECRET` (repository secret and Vercel) disagree. |
+| `/api/cron/newsletter-drain` | **Supabase `pg_cron` job `cxa-newsletter-drain`** (§3b), `.github/workflows/newsletter-drain.yml`, and `vercel.json` | `*/5 * * * *` from `pg_cron` (POST, `NEWSLETTER_DRAIN_SECRET` from Vault); `*/5 * * * *` requested from GitHub (POST, `NEWSLETTER_DRAIN_SECRET`); `53 3 * * *` fallback (`CRON_SECRET`) | Queues scheduled issues that are due, then sends queued newsletter mail through Amazon SES, spaced at SES's per-second rate, and stops starting new sends after 40 seconds. A scheduled issue with no subject or no body is held: it stays scheduled, the studio says why, and the response notes count it. A 401 or 403 means a copy of `NEWSLETTER_DRAIN_SECRET` (repository secret, Vault, Vercel) disagrees with Vercel's. |
 | `/api/cron/publish` | **`.github/workflows/keep-warm.yml`** | `*/5 * * * *` requested | Flips `SCHEDULED → PUBLISHED` and `PUBLISHED → ARCHIVED` at their dates, and re-syncs the search index's `isPublished` flag. The same workflow then checks that the database answers; that check no longer gates the publish. A missing `SITE_URL` or `CRON_SECRET` repository secret fails the publish step and turns the run red, and the database check still runs; it used to warn and stay green while nothing flipped. ⚠ GitHub's scheduler is best-effort, and in practice runs this **hours** apart — a median of 263 minutes between runs over 100 runs from 2026-09-20 to 2026-10-08 — so the studio's status column and search catch up hours after the date; and **GitHub silently disables scheduled workflows in a repository with no activity for 60 days**. `DEPLOYMENT.md` §1.7 has the two schedulers that would keep time; `ARCHITECTURE.md` §3.2. |
 
 ⚠ **`logs-archive` has two preconditions this repository cannot satisfy for you, and it is not
@@ -148,6 +149,41 @@ URL while its title keeps coming back from `/search` — a withdrawn page still 
 aborts that row's deletion. The reasoning is in the route's header and worth reading before changing it:
 an orphaned *row* is visible, reported and fixable; an orphaned *object* is invisible, unbilled to any
 feature, and accumulates forever.
+
+## 3b. The newsletter drain from Supabase `pg_cron`
+
+GitHub's schedule ran the drain a median of 6.5 hours apart (200 runs, 2026-10-25 to 2026-12-24), so
+the five-minute trigger is a `pg_cron` job in the production database. Every five minutes it calls
+`POST /api/cron/newsletter-drain` through `pg_net`, with the bearer read from Supabase Vault at run time.
+The job's command names the Vault secret; it never holds the value, so `cron.job` and
+`cron.job_run_details` carry no secret.
+
+The `Ops - newsletter drain cron` workflow (`.github/workflows/ops-newsletter-drain-cron.yml`, script
+`scripts/ops/newsletter-drain-cron.ts`) manages it. Run it from the Actions tab:
+
+| Mode | What it does |
+|---|---|
+| `check` | Read-only. Prints the two extensions' versions, whether the Vault secret is set (never its value), both jobs and their schedules, the drain job's last runs, and the drain's last HTTP status codes. |
+| `apply` | Creates `pg_cron` and `pg_net` if missing, creates or updates the Vault secret `cxa_newsletter_drain_secret` from the repository secret `NEWSLETTER_DRAIN_SECRET`, and creates or updates the jobs `cxa-newsletter-drain` (`*/5 * * * *`, the URL from the repository variable `NEWSLETTER_SITE_URL`) and `cxa-newsletter-drain-history` (`17 4 * * *`, deletes this job's run history older than seven days). It then waits for the first scheduled call and fails unless the drain answers 2xx. Safe to run again. |
+| `remove` | Unschedules both jobs and deletes the Vault secret. The extensions stay installed. The GitHub workflow and the daily Vercel cron keep draining. |
+
+- **A `pg_cron` "succeeded" means only that the request was queued.** `pg_net` sends it from a background
+  worker, so the drain's answer is in `net._http_response`, which `check` prints. A 401 there means the
+  Vault copy of `NEWSLETTER_DRAIN_SECRET` and Vercel's disagree.
+- **Rotating `NEWSLETTER_DRAIN_SECRET`** means setting the new value on Vercel and in the repository
+  secrets, then running `apply` again, which updates Vault.
+- **RLS.** The `enable_rls_on_new_tables` event trigger acts only on `CREATE TABLE` in schema `public`,
+  so the tables `pg_cron` and `pg_net` create in schemas `cron` and `net` are untouched, and Vault is in
+  schema `vault`. Supabase's own `grant_pg_cron_access` hook grants `cron` to `postgres` only. Its
+  `grant_pg_net_access` hook grants `USAGE` on schema `net` to `anon` and `authenticated` too. `apply`
+  tries to revoke it, which only takes if `postgres` may (the hook runs as `supabase_admin`), and
+  `check` prints whether `anon` still has it. Schema `net` is not exposed through the Data API either
+  way, and `anon` cannot log in.
+- **The GitHub schedule stays as a fallback.** Overlapping runs are safe: rows are claimed with
+  `FOR UPDATE SKIP LOCKED`, so two drains never claim the same copy and nothing is sent twice. Each run
+  paces itself at the full SES rate, so two at once can briefly ask for more than the account allows;
+  SES answers the excess with throttling, which the drain treats as a retry, and those copies go on a
+  later run.
 
 ## 3a. The container images
 

@@ -447,4 +447,6 @@ sequenceDiagram
 The store is a `Map` on `globalThis`, so on Vercel the `PUT` and the `GET` can land on different
 instances. The real answer is a shared store with a TTL — a Redis `SETEX`, or the platform's own KV —
 and `lib/ratelimit.ts` states the identical limitation about the identical mechanism. If one is ever
-provisioned, both should move to it in the same change.
+provisioned, both should move to it in the same change. The newsletter sign-up limit is the exception
+already: it counts in Postgres (`lib/ratelimit-postgres.ts`, `DATA-MODEL.md` §5), so every instance
+shares it.

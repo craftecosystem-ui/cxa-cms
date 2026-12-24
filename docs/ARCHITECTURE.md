@@ -110,7 +110,8 @@ Three consequences of that split are worth carrying in your head, because each h
 
 - **In-process state is per instance on Vercel and global in the container.** Two features rely on a
   `Map` on `globalThis` and both say so in their own headers: the live-preview draft store
-  (`lib/pages/preview-draft.ts`) and the rate limiter's default bucket (`lib/ratelimit.ts`). On
+  (`lib/pages/preview-draft.ts`) and the rate limiter's default bucket (`lib/ratelimit.ts`; the
+  newsletter sign-up limit counts in Postgres instead, `lib/ratelimit-postgres.ts`). On
   Vercel the builder's `PUT` and the preview's `GET` can land on different instances, so the preview
   falls back to the last saved page **and renders `PREVIEW_DRAFT_FALLBACK_NOTICE` saying so**. A
   degradation that is announced is acceptable; a silent one is not. `lib/runtime.ts` computes which
@@ -467,7 +468,10 @@ flowchart LR
         w2["psql 'select 1' — a health check<br/>runs whatever w1 did, gates nothing<br/>3 attempts, widening pause"]
         w1 --> w2
     end
-    subgraph nd[".github/workflows/newsletter-drain.yml — */5 * * * * requested"]
+    subgraph pc["Supabase pg_cron — cxa-newsletter-drain, */5 * * * *"]
+        p1["pg_net POST SITE_URL/api/cron/newsletter-drain<br/>Bearer read from Vault"]
+    end
+    subgraph nd[".github/workflows/newsletter-drain.yml — */5 * * * * requested, the fallback"]
         n1["POST SITE_URL/api/cron/newsletter-drain<br/>Bearer NEWSLETTER_DRAIN_SECRET"]
     end
     subgraph vj["vercel.json — crons"]
@@ -476,6 +480,7 @@ flowchart LR
         v3["/api/cron/newsletter-drain — '53 3 * * *', the daily fallback"]
     end
     gh --> app["The deployment"]
+    pc --> app
     nd --> app
     vj --> app
 ```
@@ -486,7 +491,8 @@ editor scheduled for 10:00 would not appear until the following night. `/api/cro
 `vercel.json`, because daily is all it ever wanted, and `/api/cron/logs-archive` joined it there for
 the same reason. The newsletter drain (October 2026) runs from both: every five minutes from its own
 workflow, with its own bearer, and once a day from `vercel.json` as the fallback that still sends if
-GitHub's schedule stalls. The workflow's own header records two things it
+GitHub's schedule stalls. Since December 2026 a Supabase `pg_cron` job is its five-minute trigger, and
+the workflow is the fallback (`OPERATIONS.md` §3b). The workflow's own header records two things it
 cannot do, and they are worth reading before relying on it: GitHub's scheduler is best-effort, and
 over 100 runs from 2026-09-20 to 2026-10-08 it left a median of 263 minutes between runs (longest
 529), so the status column and the search index catch up hours after a scheduled date rather than

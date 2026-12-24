@@ -1,0 +1,46 @@
+name: Ops - newsletter drain cron
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check (read-only), apply (create or update the Supabase pg_cron job and its Vault secret) or remove"
+        type: choice
+        options: [check, apply, remove]
+        default: check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-newsletter-drain-cron
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: npm 12
+        run: npm install -g npm@12.2.3 && npm -v
+
+      - name: Install
+        run: npm ci
+
+      - name: Generate the Prisma client
+        run: npx prisma generate
+
+      - name: Run
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SITE_URL: ${{ vars.NEWSLETTER_SITE_URL }}
+          DRAIN_SECRET: ${{ secrets.NEWSLETTER_DRAIN_SECRET }}
+          MODE: ${{ inputs.mode }}
+        run: npx tsx scripts/ops/newsletter-drain-cron.ts --mode "$MODE"
