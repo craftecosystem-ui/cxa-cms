@@ -41,6 +41,10 @@ interface Anchor {
 
 class Unreachable extends Error {}
 
+function code(error: Error): string {
+  return (error as NodeJS.ErrnoException).code ?? error.name;
+}
+
 function bundledRoots(): Array<{ name: string; pem: string }> {
   const source = readFileSync(ADAPTER, "utf8");
   const roots = [...source.matchAll(/const (SUPABASE_ROOT_\d{4}_CA) = (\[[\s\S]*?\])\.join\("\\n"\);/g)].map(
@@ -65,7 +69,12 @@ function targets(argv: string[]): Target[] {
   }
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set, and no host:port was given.");
-  const parsed = new URL(url);
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error("DATABASE_URL does not parse as a URL.");
+  }
   const port = Number(parsed.port || 5432);
   return [...new Set([port, 5432])].map((p) => ({ label: `DATABASE_URL's host, port ${p}`, host: parsed.hostname, port: p }));
 }
@@ -78,7 +87,7 @@ function startTls(target: Target, trust: string[]): Promise<TLSSocket> {
       reject(error);
     };
     tcp.setTimeout(TIMEOUT_MS, () => fail(new Unreachable(`no answer within ${TIMEOUT_MS / 1000} s`)));
-    tcp.once("error", (error) => fail(new Unreachable(error.message)));
+    tcp.once("error", (error) => fail(new Unreachable(code(error))));
     tcp.once("connect", () => tcp.write(SSL_REQUEST));
     tcp.once("data", (reply) => {
       if (reply[0] !== 0x53) {
@@ -91,7 +100,7 @@ function startTls(target: Target, trust: string[]): Promise<TLSSocket> {
         tls.destroy();
         reject(new Unreachable(`no TLS handshake within ${TIMEOUT_MS / 1000} s`));
       });
-      tls.once("error", (error) => reject(new Unreachable(error.message)));
+      tls.once("error", (error) => reject(new Unreachable(code(error))));
       tls.once("secureConnect", () => {
         tls.setTimeout(0);
         resolve(tls);
