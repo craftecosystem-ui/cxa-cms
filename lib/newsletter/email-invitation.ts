@@ -11,6 +11,7 @@ import {
   para,
   picture,
   PlainText,
+  portrait,
   plainDocument,
   rendered,
   row,
@@ -42,18 +43,9 @@ export interface InvitationView {
 }
 
 function speakerCell(speaker: InvitationView["speakers"][number]): string {
-  const photo = speaker.photo
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td style="border:2px solid ${C.g300};border-radius:50%;">${picture(speaker.photo, { radius: 36, width: 68, height: 68 })}</td></tr></table>`
-    : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td width="68" height="68" align="center" valign="middle" bgcolor="${C.p100}" style="width:68px;height:68px;border-radius:50%;border:2px solid ${C.g300};background-color:${C.p100};${font(18, 22, `font-weight:800;color:${C.p950};`)}">${esc(
-        speaker.name
-          .split(/\s+/)
-          .filter(Boolean)
-          .slice(0, 2)
-          .map((part) => part[0]!.toUpperCase())
-          .join("")
-      )}</td></tr></table>`;
+  const photo = portrait(speaker.photo, speaker.name, INVITATION_SPEAKER.width, 18);
   return table(
-    `<tr><td width="72" valign="middle" style="width:72px;">${photo}</td><td width="14" style="width:14px;font-size:1px;">&nbsp;</td><td valign="middle"><p style="margin:0;${font(16, 22, `font-weight:800;color:${C.p950};`)}">${esc(speaker.name)}</p>${
+    `<tr><td width="76" valign="middle" style="width:76px;">${photo}</td><td width="14" style="width:14px;font-size:1px;">&nbsp;</td><td valign="middle"><p style="margin:0;${font(16, 22, `font-weight:800;color:${C.p950};`)}">${esc(speaker.name)}</p>${
       speaker.role ? `${spacer(2)}<p style="margin:0;${font(13, 19, `color:${C.muted};`)}">${esc(speaker.role)}</p>` : ""
     }</td></tr>`
   );
@@ -100,7 +92,8 @@ export function renderInvitationEmail(issue: TemplateIssue, view: InvitationView
       const border = index === view.programme.length - 1 ? "" : `border-bottom:1px dashed ${C.stitch};`;
       return `<tr><td width="76" valign="top" style="width:76px;padding:10px 16px 10px 0;${border}${font(14, 22, `font-weight:800;color:${C.brand};`)}">${esc(slot.time)}</td><td valign="top" style="padding:10px 0;${border}${font(15, 22, `color:${C.p950};`)}">${esc(slot.what)}</td></tr>`;
     });
-    rows.push(row(`${sectionHeading("Programme")}${spacer(12)}${table(slots.join(""))}`, "32px 32px 0 32px"));
+    const gap = `<tr><td colspan="2" height="8" style="height:8px;font-size:1px;line-height:8px;">&nbsp;</td></tr>`;
+    rows.push(row(`${sectionHeading("Programme")}${spacer(20)}${table(slots.join(gap))}`, "32px 32px 0 32px"));
   }
 
   if (view.register || view.calendarHref || view.note) {

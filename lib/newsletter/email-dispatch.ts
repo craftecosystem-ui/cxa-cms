@@ -138,7 +138,7 @@ export function renderDispatchEmail(issue: TemplateIssue, view: DispatchView, fr
 
   if (view.events.length > 0) {
     if (view.stories.length > 0) rows.push(row(stitchRule()));
-    rows.push(row(`${sectionHeading("Coming up")}${spacer(14)}${view.events.map(eventItem).join("")}`, "30px 32px 30px 32px"));
+    rows.push(row(`${sectionHeading("Coming up")}${spacer(22)}${view.events.map(eventItem).join(spacer(8))}`, "30px 32px 30px 32px"));
   }
 
   if (view.crafts.length > 0) {

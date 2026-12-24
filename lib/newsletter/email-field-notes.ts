@@ -15,6 +15,7 @@ import {
   para,
   picture,
   PlainText,
+  portrait,
   plainDocument,
   rendered,
   row,
@@ -60,15 +61,6 @@ export function withDropCap(html: string): string {
   return `${match[1]}${cap}${html.slice(match[0].length)}`;
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join("");
-}
-
 export function renderFieldNotesEmail(issue: TemplateIssue, view: FieldNotesView, frame: EmailFrame): RenderedIssueEmail {
   const rows: string[] = [];
   rows.push(
@@ -87,12 +79,10 @@ export function renderFieldNotesEmail(issue: TemplateIssue, view: FieldNotesView
   const author = view.author;
   const byline = author
     ? (() => {
-        const avatar = author.avatar
-          ? picture(author.avatar, { radius: 20, ...FIELD_NOTES_AVATAR })
-          : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td width="36" height="36" align="center" valign="middle" bgcolor="${C.p100}" style="width:36px;height:36px;border-radius:50%;border:2px solid ${C.g300};background-color:${C.p100};${font(13, 16, `font-weight:800;color:${C.p950};`)}">${esc(initials(author.name))}</td></tr></table>`;
+        const avatar = portrait(author.avatar, author.name, FIELD_NOTES_AVATAR.width, 13);
         const parts = [author.role, author.minutes ? `${author.minutes} min read` : ""].filter(Boolean).map(esc);
         return `${spacer(18)}${table(
-          `<tr><td width="40" valign="middle" style="width:40px;">${avatar}</td><td width="12" style="width:12px;font-size:1px;">&nbsp;</td><td valign="middle"><p style="margin:0;${font(13, 19, `color:${C.muted};`)}"><span style="font-weight:800;color:${C.p950};">${esc(author.name)}</span>${parts.length > 0 ? ` &middot; ${parts.join(" &middot; ")}` : ""}</p></td></tr>`
+          `<tr><td width="44" valign="middle" style="width:44px;">${avatar}</td><td width="12" style="width:12px;font-size:1px;">&nbsp;</td><td valign="middle"><p style="margin:0;${font(13, 19, `color:${C.muted};`)}"><span style="font-weight:800;color:${C.p950};">${esc(author.name)}</span>${parts.length > 0 ? ` &middot; ${parts.join(" &middot; ")}` : ""}</p></td></tr>`
         )}`;
       })()
     : "";
@@ -114,7 +104,7 @@ export function renderFieldNotesEmail(issue: TemplateIssue, view: FieldNotesView
             view.quote.by ? `${spacer(10)}<p style="margin:0;${font(12, 18, `font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:${C.g300};`)}">${esc(view.quote.by)}</p>` : ""
           }</td></tr>`
         ),
-        "16px 32px 32px 32px"
+        "14px 32px 32px 32px"
       )
     );
   }
@@ -145,7 +135,7 @@ export function renderFieldNotesEmail(issue: TemplateIssue, view: FieldNotesView
         )}</a></td></tr>`
       );
     });
-    rows.push(row(`${sectionHeading("Also from the field")}${spacer(14)}${items.join("")}`, "0 32px 32px 32px"));
+    rows.push(row(`${sectionHeading("Also from the field")}${spacer(20)}${items.join(spacer(6))}`, "0 32px 32px 32px"));
   }
 
   const html = emailDocument({ issue, frame, ground: C.paperGround, card: C.paper, rows: rows.join("\n") });

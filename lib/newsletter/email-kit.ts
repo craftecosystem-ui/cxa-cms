@@ -128,7 +128,7 @@ export function eyebrow(text: string, colour: string = C.brand): string {
 
 export function headline(text: string, size = 36, lineHeight = 42, extraClass = ""): string {
   const cls = extraClass ? ` class="${extraClass}"` : "";
-  return `<h1${cls} style="margin:0;${font(size, lineHeight, `font-weight:800;letter-spacing:-0.03em;color:${C.p950};`)}">${esc(text)}</h1>`;
+  return `<h1${cls} style="margin:0;${font(size, lineHeight, `font-weight:800;letter-spacing:-0.03em;color:${C.p950};text-wrap:balance;`)}">${esc(text)}</h1>`;
 }
 
 export function subhead(html: string, size = 18, lineHeight = 24): string {
@@ -169,9 +169,10 @@ export function statTiles(stats: readonly { value: string; label: string }[], da
   const background = dark ? C.p950 : C.p50;
   const number = dark ? C.g300 : C.brand;
   const label = dark ? "#ffffff" : C.body;
+  const width = Math.floor((536 - 12 * (stats.length - 1)) / stats.length) - 36;
   const cells = stats.map(
     (stat) =>
-      `<td width="${Math.floor(100 / stats.length)}%" valign="top" bgcolor="${background}" style="padding:18px 18px 16px 18px;border-radius:12px;background-color:${background};"><p style="margin:0;${font(32, 36, `font-weight:800;letter-spacing:-0.02em;color:${number};`)}">${esc(stat.value)}</p>${spacer(4)}<p style="margin:0;${font(13, 18, `font-weight:600;color:${label};`)}">${esc(stat.label)}</p></td>`
+      `<td width="${width}" valign="top" bgcolor="${background}" style="width:${width}px;padding:18px 18px 16px 18px;border-radius:12px;background-color:${background};"><p style="margin:0;${font(32, 36, `font-weight:800;letter-spacing:-0.02em;color:${number};`)}">${esc(stat.value)}</p>${spacer(4)}<p style="margin:0;${font(13, 18, `font-weight:600;color:${label};`)}">${esc(stat.label)}</p></td>`
   );
   return table(`<tr>${cells.join(`<td width="12" style="width:12px;font-size:1px;">&nbsp;</td>`)}</tr>`);
 }
@@ -182,7 +183,7 @@ function glow(): string {
 
 function crown(): string {
   return table(
-    `<tr><td width="58" style="width:58px;font-size:1px;line-height:2px;">&nbsp;</td><td height="2" bgcolor="${C.g400}" style="height:2px;font-size:1px;line-height:2px;background-color:${C.g400};background-image:linear-gradient(90deg, transparent, rgba(173,115,0,0.75) 18%, ${C.g400} 36%, ${C.g200} 50%, ${C.g400} 62%, rgba(143,79,208,0.85) 80%, transparent);">&nbsp;</td><td width="58" style="width:58px;font-size:1px;line-height:2px;">&nbsp;</td></tr>`
+    `<tr><td width="58" style="width:58px;font-size:1px;line-height:2px;">&nbsp;</td><td height="2" bgcolor="${C.g400}" style="height:2px;font-size:1px;line-height:2px;background-color:${C.g400};background-image:linear-gradient(90deg, ${C.p950}, #8e5a13 18%, ${C.g400} 36%, ${C.g200} 50%, ${C.g400} 62%, #8145bc 80%, ${C.p950});">&nbsp;</td><td width="58" style="width:58px;font-size:1px;line-height:2px;">&nbsp;</td></tr>`
   );
 }
 
@@ -193,7 +194,7 @@ export function lockup(origin: string, size: "lg" | "sm" = "lg"): string {
       `<td width="16" style="width:16px;font-size:1px;">&nbsp;</td>` +
       `<td width="1" bgcolor="${C.bandDivider}" style="width:1px;background-color:${C.bandDivider};font-size:1px;">&nbsp;</td>` +
       `<td width="16" style="width:16px;font-size:1px;">&nbsp;</td>` +
-      `<td valign="middle"><a href="${attr(`${origin}/`)}" style="${font(namePx, nameLh, "font-weight:700;color:#ffffff;text-decoration:none;")}">${esc(CENTRE_NAME)}</a>${spacer(6)}<p style="margin:0;${font(10, 14, `font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:${C.g300};`)}">${esc(INSTITUTE_NAME)}</p></td></tr>`
+      `<td valign="middle"><a href="${attr(`${origin}/`)}" style="${font(namePx, nameLh, "font-weight:700;color:#ffffff;text-decoration:none;")}">${esc(CENTRE_NAME).replace("AI-Enabled ", "AI-Enabled<br>")}</a>${spacer(6)}<p style="margin:0;${font(10, 14, `font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:${C.g300};`)}">${esc(INSTITUTE_NAME)}</p></td></tr>`
   );
 }
 
@@ -208,7 +209,7 @@ export function titleRow(title: string, sub: string, rightTop: string, rightBott
       ? `<td valign="bottom" align="right" class="cxa-stack cxa-left" style="padding:0 0 3px 20px;white-space:nowrap;">${rightTop ? `<p style="margin:0;${font(11, 16, `font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:${C.g300};`)}">${esc(rightTop)}</p>` : ""}${rightBottom ? `${spacer(3)}<p style="margin:0;${font(13, 18, "font-weight:600;color:#ffffff;")}">${esc(rightBottom)}</p>` : ""}</td>`
       : "";
   return table(
-    `<tr><td valign="bottom" class="cxa-stack"><p class="cxa-display" style="margin:0;${font(size, size + 2, "font-weight:800;letter-spacing:-0.035em;color:#ffffff;")}">${esc(title)}</p>${spacer(8)}<p style="margin:0;${font(16, 22, `font-style:italic;color:${C.p200};`, SERIF)}">${esc(sub)}</p></td>${right}</tr>`
+    `<tr><td valign="bottom" class="cxa-stack"><p class="cxa-display" style="margin:0;${font(size, size + 2, "font-weight:800;letter-spacing:-0.035em;color:#ffffff;text-wrap:balance;")}">${esc(title)}</p>${spacer(8)}<p style="margin:0;${font(16, 22, `font-style:italic;color:${C.p200};`, SERIF)}">${esc(sub)}</p></td>${right}</tr>`
   );
 }
 
@@ -220,6 +221,25 @@ function footerLinks(links: readonly EmailLink[]): string {
   return links
     .map((link) => `<a href="${attr(link.href)}" style="display:block;${font(13, 22, "color:#ffffff;text-decoration:none;")}">${esc(link.label)}</a>`)
     .join("");
+}
+
+/** Up to two capitals for a portrait that has no photograph: "Asha Devi" is AD. */
+export function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .map((word) => /\p{L}/u.exec(word)?.[0] ?? "")
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
+/** A round portrait with a gold ring, or the person's initials in the same ring when there is no photograph. */
+export function portrait(photo: EmailImage | null, name: string, size: number, initialsSize: number): string {
+  const inner = photo
+    ? `<td width="${size}" height="${size}" style="width:${size}px;height:${size}px;border:2px solid ${C.g300};border-radius:50%;padding:0;">${picture(photo, { radius: size / 2, width: size, height: size })}</td>`
+    : `<td width="${size}" height="${size}" align="center" valign="middle" bgcolor="${C.p100}" style="width:${size}px;height:${size}px;border:2px solid ${C.g300};border-radius:50%;background-color:${C.p100};${font(initialsSize, initialsSize + 4, `font-weight:800;color:${C.p950};`)}">${esc(initials(name))}</td>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr>${inner}</tr></table>`;
 }
 
 export function siteHost(origin: string): string {
@@ -247,10 +267,10 @@ export function footer(frame: EmailFrame): string {
     );
   }
   if (f.explore.length > 0) {
-    columns.push(`<td valign="top" class="cxa-stack cxa-gap-top" style="padding:0 24px 0 0;">${footerHeading("Explore")}${footerLinks(f.explore)}</td>`);
+    columns.push(`<td width="134" valign="top" class="cxa-stack cxa-gap-top" style="width:134px;padding:0 24px 0 0;">${footerHeading("Explore")}${footerLinks(f.explore)}</td>`);
   }
   if (f.follow.length > 0) {
-    columns.push(`<td valign="top" class="cxa-stack cxa-gap-top">${footerHeading("Follow")}${footerLinks(f.follow)}</td>`);
+    columns.push(`<td width="134" valign="top" class="cxa-stack cxa-gap-top" style="width:134px;">${footerHeading("Follow")}${footerLinks(f.follow)}</td>`);
   }
 
   const resolve = `<div style="padding:42px 0 32px 0;${divider}"><p style="margin:0;${font(11, 16, `font-weight:800;letter-spacing:0.24em;text-transform:uppercase;color:${C.g300};`)}">IIT Kharagpur &middot; Centre of Excellence</p>${spacer(12)}<p style="margin:0;${font(34, 40, "font-weight:800;letter-spacing:-0.03em;color:#ffffff;")}">Where heritage meets <span style="color:${C.g400};">intelligence.</span></p></div>`;

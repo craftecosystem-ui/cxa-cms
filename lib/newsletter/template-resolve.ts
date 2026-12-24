@@ -480,7 +480,7 @@ async function announcement(data: AnnouncementData, origin: string, contactEmail
 export async function renderDesignedIssue(issue: DesignedIssue, options: { isTest?: boolean } = {}): Promise<RenderedIssueEmail> {
   const origin = siteUrl();
   const doc = parseRichText(issue.body);
-  const ctx: EmailRenderContext = issue.template === "FIELD_NOTES" ? { siteOrigin: origin, prose: "serif" } : { siteOrigin: origin };
+  const ctx: EmailRenderContext = { siteOrigin: origin, prose: issue.template === "FIELD_NOTES" ? "serif" : "designed" };
   const hasBody = doc !== null && !isEmptyRichText(doc);
   const content: TemplateIssue = {
     title: issue.title,

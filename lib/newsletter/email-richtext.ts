@@ -101,14 +101,20 @@ export function safeEmailHref(raw: string | null, siteOrigin: string): string | 
 export interface EmailRenderContext {
   /** `https://example.org`, no trailing slash. */
   siteOrigin: string;
-  /** Body paragraphs in the serif, for a design set as a long read. Everything else keeps the sans. */
-  prose?: "serif";
+  /**
+   * Body paragraphs as a designed template sets them: `"designed"` is the sans on a slightly taller line,
+   * `"serif"` the long-read face. Left out, paragraphs keep the plain letter's style exactly.
+   */
+  prose?: "designed" | "serif";
 }
 
+const P_STYLE_DESIGNED = `margin:0 0 16px 0;font-family:${FONT_STACK};font-size:16px;line-height:27px;color:${EMAIL_COLOURS.body};`;
 const P_STYLE_SERIF = `margin:0 0 18px 0;font-family:'Fraunces', Georgia, 'Times New Roman', serif;font-size:18px;line-height:31px;color:#2c2940;`;
 
 function proseStyle(ctx: EmailRenderContext): string {
-  return ctx.prose === "serif" ? P_STYLE_SERIF : P_STYLE;
+  if (ctx.prose === "serif") return P_STYLE_SERIF;
+  if (ctx.prose === "designed") return P_STYLE_DESIGNED;
+  return P_STYLE;
 }
 
 interface Collected {
