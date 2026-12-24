@@ -2,11 +2,11 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/about/en";
 
 export const bn: Translation<typeof en> = {
-  crumb: "পরিচিতি",
-  heroEyebrow: "পরিচিতি",
-  metaTitle: "পরিচিতি",
-  metaDescription: "{siteName} — এর গবেষণার ক্ষেত্র, মানুষজন ও প্রকাশিত কাজ।",
-  titleFallback: "কেন্দ্রের পরিচিতি",
+  crumb: "আমাদের সম্পর্কে",
+  heroEyebrow: "আমাদের সম্পর্কে",
+  metaTitle: "আমাদের সম্পর্কে",
+  metaDescription: "{siteName} — এর গবেষণার ক্ষেত্র, ব্যক্তিবর্গ ও প্রকাশিত কাজ।",
+  titleFallback: "কেন্দ্র সম্পর্কে",
   numbersEyebrow: "এখনকার অবস্থা",
   numbersTitle: "সংখ্যায় কেন্দ্র",
   numbersText: "এই সাইটে প্রকাশিত নথি থেকে গোনা, তাই কাজ এগোনোর সঙ্গে সঙ্গে এই সংখ্যাগুলিও বদলায়।",

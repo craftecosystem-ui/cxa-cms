@@ -19,6 +19,10 @@
  * writes nothing; one stored with different words was edited in the studio and is SKIPPED. Every row
  * written gets an audit entry (before: none, after: the row), all in one transaction.
  *
+ * RUN scripts/content-2026-12-24-workshops-and-copy.ts FIRST. Five English sources below are the words
+ * that script leaves: the tagline, the About overview and DCH paragraphs (the Centre's name without "a"),
+ * and the two research-area summaries it completes. Run before it, those five are reported MISSING.
+ *
  * The Centre's own name stays in English (no Hindi or Bengali form appears on the Centre's or IIT
  * Kharagpur's materials); people's names are never translated and are not in this table.
  */
@@ -50,18 +54,17 @@ const KEY_PAGES = ["", "about", "contact", "research", "people", "craft-explorer
 /** Only what the public site lists, as the studio's Translations screen counts it. */
 const LIVE = { deletedAt: null, status: "PUBLISHED" as const };
 const CENTRE = "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform";
-const CENTRE_A = "Centre of Excellence for a Unified AI-Enabled Craft Ecosystem Platform";
 
 type Db = Prisma.TransactionClient;
 type Entry = readonly [english: string, hi: string, bn: string];
 
-/** A name kept in English in both languages: the Centre's own. */
+/** A name kept in English in both languages: the Centre's own, and an institution with no official Hindi or Bengali form. */
 const keep = (english: string): Entry => [english, english, english];
 
 const ENTRIES: readonly Entry[] = [
   // ── Menus and the frame ───────────────────────────────────────────────────
   ["Home", "मुखपृष्ठ", "মূল পাতা"],
-  ["About", "परिचय", "পরিচিতি"],
+  ["About", "हमारे बारे में", "আমাদের সম্পর্কে"],
   ["Vision and mission", "दृष्टि और मिशन", "দৃষ্টিভঙ্গি ও লক্ষ্য"],
   ["Leadership", "नेतृत्व", "নেতৃত্ব"],
   ["History", "इतिहास", "ইতিহাস"],
@@ -71,7 +74,7 @@ const ENTRIES: readonly Entry[] = [
   ["Publications", "प्रकाशन", "প্রকাশনা"],
   ["People", "लोग", "ব্যক্তিবর্গ"],
   ["Archive", "संग्रह", "সংগ্রহ"],
-  ["Craft Explorer", "शिल्प अन्वेषक", "কারুশিল্প অনুসন্ধান"],
+  ["Craft Explorer", "शिल्प अन्वेषक", "কারুশিল্প অন্বেষণ"],
   ["Gallery", "गैलरी", "গ্যালারি"],
   ["News and events", "समाचार और कार्यक्रम", "সংবাদ ও অনুষ্ঠান"],
   ["Newsroom", "समाचार", "সংবাদ"],
@@ -79,11 +82,11 @@ const ENTRIES: readonly Entry[] = [
   ["Contact", "संपर्क", "যোগাযোগ"],
   ["Accessibility", "सुगम्यता", "অভিগম্যতা"],
   ["A–Z index", "A–Z सूची", "A–Z সূচি"],
-  ["Photography credits", "छायाचित्र साभार", "আলোকচিত্রের স্বীকৃতি"],
+  ["Photography credits", "छायाचित्र साभार", "আলোকচিত্র-সৌজন্য"],
   ["Newsletter", "न्यूज़लेटर", "নিউজলেটার"],
   [
-    "Documenting and disseminating Craft information and solving artisan problems using human-driven approach, grounded technology and AI-driven solutions.",
-    "मानव-संचालित दृष्टिकोण, ज़मीनी प्रौद्योगिकी और एआई-आधारित समाधानों के माध्यम से शिल्प संबंधी जानकारी का प्रलेखन और प्रसार, तथा कारीगरों की समस्याओं का समाधान।",
+    "Documenting and disseminating craft information and solving artisan problems using a human-driven approach, grounded technology and AI-driven solutions.",
+    "मानव-संचालित दृष्टिकोण, ज़मीनी प्रौद्योगिकी और एआई-संचालित समाधानों के माध्यम से शिल्प संबंधी जानकारी का प्रलेखन और प्रसार, तथा कारीगरों की समस्याओं का समाधान।",
     "মানবচালিত দৃষ্টিভঙ্গি, বাস্তবভিত্তিক প্রযুক্তি ও এআই-চালিত সমাধানের মাধ্যমে কারুশিল্পের তথ্য নথিভুক্ত ও প্রচার করা, এবং কারিগরদের সমস্যার সমাধান।"
   ],
 
@@ -93,7 +96,7 @@ const ENTRIES: readonly Entry[] = [
     "Centre of Excellence का अनुसंधान, लोग, प्रकाशन और जीवंत संग्रह।",
     "Centre of Excellence-এর গবেষণা, ব্যক্তিবর্গ, প্রকাশনা ও জীবন্ত সংগ্রহ।"
   ],
-  ["About the Centre", "केंद्र का परिचय", "কেন্দ্রের পরিচিতি"],
+  ["About the Centre", "केंद्र के बारे में", "কেন্দ্র সম্পর্কে"],
   [
     "The Centre's vision, mission, history, leadership and organisation.",
     "केंद्र की दृष्टि, मिशन, इतिहास, नेतृत्व और संगठन।",
@@ -154,8 +157,8 @@ const ENTRIES: readonly Entry[] = [
   ],
   [
     "Kalamkari, hand-painted with a bamboo pen and natural mordants.",
-    "कलमकारी, बाँस की कलम और प्राकृतिक रंगबंधकों से हाथ से चित्रित।",
-    "কলমকারি, বাঁশের কলম ও প্রাকৃতিক রং-বন্ধক দিয়ে হাতে আঁকা।"
+    "कलमकारी, बाँस की कलम और प्राकृतिक रंगबंधकों (mordants) से हाथ से चित्रित।",
+    "কলমকারি, বাঁশের কলম ও প্রাকৃতিক রং-বন্ধক (mordant) দিয়ে হাতে আঁকা।"
   ],
   ["The pattern", "नमूना", "নকশা"],
   [
@@ -165,7 +168,7 @@ const ENTRIES: readonly Entry[] = [
   ],
   [
     "A motif is rarely only decorative. It records a region, a community, a marriage, a debt, a season. A double ikat has to be planned thread by thread on both warp and weft before a single one is woven, which makes the pattern a set of instructions as much as a picture.\n\nRead carefully, a textile is a document. Read carelessly, it is a nice arrangement of colours — and the difference is whether anybody is still alive who can tell you which.",
-    "कोई अलंकरण-चिह्न शायद ही केवल सजावट के लिए होता है। वह किसी क्षेत्र, किसी समुदाय, किसी विवाह, किसी ऋण, किसी ऋतु को दर्ज करता है। दोहरे इकत में एक भी धागा बुनने से पहले ताने और बाने, दोनों पर धागे-धागे की योजना बनानी पड़ती है, इसलिए नमूना जितना चित्र है, उतना ही निर्देशों का संग्रह भी।\n\nध्यान से पढ़ें, तो वस्त्र एक दस्तावेज़ है। लापरवाही से देखें, तो रंगों का एक सुंदर विन्यास भर — और अंतर इस बात का है कि क्या अब भी कोई जीवित है जो आपको बता सके कि वह इनमें से क्या है।",
+    "कोई अलंकरण-चिह्न (motif) शायद ही केवल सजावट के लिए होता है। वह किसी क्षेत्र, किसी समुदाय, किसी विवाह, किसी ऋण, किसी ऋतु को दर्ज करता है। दोहरे इकत में एक भी धागा बुनने से पहले ताने और बाने, दोनों पर धागे-धागे की योजना बनानी पड़ती है, इसलिए नमूना जितना चित्र है, उतना ही निर्देशों का संग्रह भी।\n\nध्यान से पढ़ें, तो वस्त्र एक दस्तावेज़ है। लापरवाही से देखें, तो रंगों का एक सुंदर विन्यास भर — और अंतर इस बात का है कि क्या अब भी कोई जीवित है जो आपको बता सके कि वह इनमें से क्या है।",
     "কোনও মোটিফ কদাচিৎ নিছক অলংকার। তা ধরে রাখে একটি অঞ্চল, একটি সম্প্রদায়, একটি বিয়ে, একটি ঋণ, একটি ঋতুর কথা। ডবল ইকতে একটি সুতো বোনার আগেই টানা ও পোড়েন — দু'দিকেই সুতো ধরে ধরে পরিকল্পনা করতে হয়, ফলে নকশাটি যতটা ছবি, ততটাই নির্দেশের তালিকা।\n\nমন দিয়ে পড়লে বস্ত্র একটি দলিল। অমনোযোগে দেখলে তা রঙের একটি সুন্দর বিন্যাস মাত্র — আর তফাতটা হল, কোনটি তা বলে দেওয়ার মতো কেউ এখনও বেঁচে আছেন কি না।"
   ],
   [
@@ -186,15 +189,15 @@ const ENTRIES: readonly Entry[] = [
   ],
   [
     "Dhokra lost-wax casting — each mould is destroyed to release its object.",
-    "ढोकरा लुप्त-मोम ढलाई — हर साँचा अपनी वस्तु निकालने के लिए तोड़ दिया जाता है।",
-    "ডোকরা লুপ্ত-মোম ঢালাই — প্রতিটি ছাঁচ ভেঙে তবেই বস্তুটি বের করা হয়।"
+    "ढोकरा लुप्त-मोम ढलाई (lost-wax casting) — हर साँचा अपनी वस्तु निकालने के लिए तोड़ दिया जाता है।",
+    "ডোকরা লুপ্ত-মোম ঢালাই (lost-wax casting) — প্রতিটি ছাঁচ ভেঙে তবেই বস্তুটি বের করা হয়।"
   ],
   ["The record", "अभिलेख", "নথি"],
   ["What a record can and cannot do", "अभिलेख क्या कर सकता है और क्या नहीं", "একটি নথি কী পারে, আর কী পারে না"],
   [
     "A record does not preserve a craft. Only practising it does that.\n\nWhat a record can do is make the practice legible to people outside it: to a student choosing what to learn, a policymaker deciding what to fund, a designer looking for a collaborator, a historian a century from now. It can hold the process, the vocabulary, the materials and the names, at a level of detail that lets somebody rebuild an understanding rather than admire a photograph.\n\nThat is what this archive is for, and it is why the method matters as much as the material.",
     "अभिलेख किसी शिल्प को संरक्षित नहीं करता। यह केवल उसके अभ्यास से होता है।\n\nअभिलेख जो कर सकता है, वह है उस परिपाटी को उसके बाहर के लोगों के लिए बोधगम्य बनाना: उस विद्यार्थी के लिए जो तय कर रहा है कि क्या सीखे, उस नीति-निर्माता के लिए जो तय कर रहा है कि किसे वित्तीय सहायता दे, उस डिज़ाइनर के लिए जो सहयोगी खोज रहा है, और उस इतिहासकार के लिए जो एक सदी बाद आएगा। वह प्रक्रिया, शब्दावली, सामग्रियों और नामों को इतनी बारीकी से सहेज सकता है कि कोई किसी तस्वीर की प्रशंसा भर करने के बजाय उस समझ को फिर से गढ़ सके।\n\nयह संग्रह इसी के लिए है, और इसीलिए पद्धति उतनी ही महत्वपूर्ण है जितनी सामग्री।",
-    "একটি নথি কোনও কারুশিল্পকে রক্ষা করে না। তা করে কেবল তার চর্চা।\n\nনথি যা পারে, তা হল রীতিটিকে তার বাইরের মানুষের কাছে বোধগম্য করে তোলা: যে শিক্ষার্থী ঠিক করছেন কী শিখবেন, যে নীতিনির্ধারক ঠিক করছেন কীসে অর্থ দেবেন, যে নকশাকার সহযোগী খুঁজছেন, আর এক শতাব্দী পরের কোনও ইতিহাসবিদ — সবার কাছে। এটি প্রক্রিয়া, শব্দভান্ডার, উপকরণ আর নামগুলিকে এমন খুঁটিনাটিসহ ধরে রাখতে পারে, যাতে কেউ একটি ছবির প্রশংসা করার বদলে বোঝাপড়াটি নতুন করে গড়ে নিতে পারেন।\n\nএই সংগ্রহ সেই জন্যই, আর সেই কারণেই পদ্ধতি উপকরণের মতোই গুরুত্বপূর্ণ।"
+    "একটি নথি কোনও কারুশিল্পকে রক্ষা করে না। তা করে কেবল তার চর্চা।\n\nনথি যা পারে, তা হল রীতিটিকে তার বাইরের মানুষের কাছে বোধগম্য করে তোলা: যে শিক্ষার্থী ঠিক করছেন কী শিখবেন, যে নীতিনির্ধারক ঠিক করছেন কীসে অর্থ দেবেন, যে ডিজাইনার সহযোগী খুঁজছেন, আর এক শতাব্দী পরের কোনও ইতিহাসবিদ — সবার কাছে। এটি প্রক্রিয়া, শব্দভান্ডার, উপকরণ আর নামগুলিকে এমন খুঁটিনাটিসহ ধরে রাখতে পারে, যাতে কেউ একটি ছবির প্রশংসা করার বদলে বোঝাপড়াটি নতুন করে গড়ে নিতে পারেন।\n\nএই সংগ্রহ সেই জন্যই, আর সেই কারণেই পদ্ধতি উপকরণের মতোই গুরুত্বপূর্ণ।"
   ],
   [
     "A silk handloom at Kanchipuram, mid-warp.",
@@ -220,8 +223,8 @@ const ENTRIES: readonly Entry[] = [
   ],
   [
     "Peer-reviewed, open access, datasets and patents",
-    "सहकर्मी-समीक्षित, मुक्त अभिगम, डेटासेट और पेटेंट",
-    "সমকক্ষ-পর্যালোচিত, মুক্ত প্রবেশাধিকার, ডেটাসেট ও পেটেন্ট"
+    "सहकर्मी-समीक्षित (peer-reviewed), मुक्त अभिगम (open access), डेटासेट और पेटेंट",
+    "সমকক্ষ-পর্যালোচিত (peer-reviewed), মুক্ত প্রবেশাধিকার (open access), ডেটাসেট ও পেটেন্ট"
   ],
   ["Partner institutions", "सहयोगी संस्थान", "সহযোগী প্রতিষ্ঠান"],
   [
@@ -274,10 +277,10 @@ const ENTRIES: readonly Entry[] = [
   ["For researchers", "शोधकर्ताओं के लिए", "গবেষকদের জন্য"],
   [
     "Opening new avenues for interdisciplinary research.",
-    "अंतर्विषयी अनुसंधान के लिए नए रास्ते खोलना।",
+    "अंतर्विषयक अनुसंधान के लिए नए रास्ते खोलना।",
     "আন্তঃবিষয়ক গবেষণার নতুন পথ খুলে দেওয়া।"
   ],
-  ["For designers", "डिज़ाइनरों के लिए", "নকশাকারদের জন্য"],
+  ["For designers", "डिज़ाइनरों के लिए", "ডিজাইনারদের জন্য"],
   [
     "Connecting contemporary creation with traditional knowledge.",
     "समकालीन सृजन को पारंपरिक ज्ञान से जोड़ना।",
@@ -304,16 +307,16 @@ const ENTRIES: readonly Entry[] = [
     "संग्रह में शामिल कुछ परिपाटियाँ। हर एक का अपना अभिलेख है: सामग्री, तकनीक, क्षेत्र, परंपरा और उसमें काम करने वाले लोग।",
     "সংগ্রহে থাকা কয়েকটি রীতি। প্রত্যেকটির নিজস্ব নথি আছে: উপকরণ, কৌশল, অঞ্চল, পরম্পরা আর যাঁরা এতে কাজ করেন।"
   ],
-  ["Textile-based crafts", "वस्त्र आधारित शिल्प", "বস্ত্রভিত্তিক কারুশিল্প"],
+  ["Textile-based crafts", "वस्त्र-आधारित शिल्प", "বস্ত্রভিত্তিক কারুশিল্প"],
   ["Metal crafts", "धातु शिल्प", "ধাতুশিল্প"],
   ["Stone crafts", "पत्थर शिल्प", "পাথরের কারুশিল্প"],
   ["Wood crafts", "काष्ठ शिल्प", "কাঠের কারুশিল্প"],
-  ["Leather crafts", "चमड़ा शिल्प", "চামড়ার কারুশিল্প"],
+  ["Leather crafts", "चर्म शिल्प", "চর্মশিল্প"],
   ["Natural fibre and grass crafts", "प्राकृतिक रेशा और घास शिल्प", "প্রাকৃতিক তন্তু ও ঘাসের কারুশিল্প"],
-  ["Mud-based crafts", "मिट्टी आधारित शिल्प", "মাটিভিত্তিক কারুশিল্প"],
+  ["Mud-based crafts", "मिट्टी-आधारित शिल्प", "মাটিভিত্তিক কারুশিল্প"],
   ["Paper crafts", "कागज़ शिल्प", "কাগজের কারুশিল্প"],
   ["Miscellaneous crafts", "विविध शिल्प", "বিবিধ কারুশিল্প"],
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Entry => [`Category ${n}`, `श्रेणी ${n}`, `বিভাগ ${n}`]),
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Entry => [`Category ${n}`, `श्रेणी ${n}`, `শ্রেণি ${n}`]),
   [
     "Weaving, dyeing, printing and embroidery — the largest branch of the archive, and the one with the most hands still in it.",
     "बुनाई, रंगाई, छपाई और कढ़ाई — संग्रह की सबसे बड़ी शाखा, और वह जिसमें आज भी सबसे अधिक हाथ लगे हैं।",
@@ -380,8 +383,8 @@ const ENTRIES: readonly Entry[] = [
   ],
   [
     "If you practise one, teach one, or know a workshop whose knowledge is not written down anywhere, we would like to hear from you. Collaboration, fieldwork and access requests all start the same way.",
-    "यदि आप कोई शिल्प करते हैं, सिखाते हैं, या किसी ऐसे कार्यस्थल को जानते हैं जिसका ज्ञान कहीं लिखा नहीं है, तो हम आपसे सुनना चाहेंगे। सहयोग, क्षेत्रकार्य और अभिगम के सभी अनुरोध इसी तरह शुरू होते हैं।",
-    "আপনি যদি কোনও কারুশিল্পের চর্চা করেন, শেখান, অথবা এমন কোনও কর্মশালার কথা জানেন যার জ্ঞান কোথাও লেখা নেই, আমরা আপনার কথা শুনতে চাই। সহযোগিতা, ক্ষেত্রসমীক্ষা ও ব্যবহারের অনুমতির সব অনুরোধ একইভাবে শুরু হয়।"
+    "यदि आप कोई शिल्प करते हैं, सिखाते हैं, या किसी ऐसे कार्यस्थल को जानते हैं जिसका ज्ञान कहीं लिखा नहीं है, तो हम आपसे सुनना चाहेंगे। सहयोग, क्षेत्र-कार्य और पहुँच के सभी अनुरोध इसी तरह शुरू होते हैं।",
+    "আপনি যদি কোনও কারুশিল্পের চর্চা করেন, শেখান, অথবা এমন কোনও কর্মস্থলের কথা জানেন যার জ্ঞান কোথাও লেখা নেই, আমরা আপনার কথা শুনতে চাই। সহযোগিতা, ক্ষেত্রসমীক্ষা ও ব্যবহারের অনুমতির সব অনুরোধ একইভাবে শুরু হয়।"
   ],
   ["Write to the Centre", "केंद्र को लिखें", "কেন্দ্রকে লিখুন"],
   ["Read the research", "अनुसंधान पढ़ें", "গবেষণা পড়ুন"],
@@ -391,32 +394,32 @@ const ENTRIES: readonly Entry[] = [
   ["A centre built around a question", "एक प्रश्न के इर्द-गिर्द बना केंद्र", "একটি প্রশ্নকে ঘিরে গড়ে ওঠা কেন্দ্র"],
   [
     "How does a practice that was never written down survive contact with the present? Everything here — the archive, the fieldwork, the teaching and the tools — is an attempt to answer that in a way somebody can use.",
-    "जो परिपाटी कभी लिखी ही नहीं गई, वह वर्तमान के संपर्क में आकर कैसे बची रहे? यहाँ का सब कुछ — संग्रह, क्षेत्रकार्य, शिक्षण और उपकरण — इसी प्रश्न का ऐसा उत्तर देने का प्रयास है जो किसी के काम आ सके।",
+    "जो परिपाटी कभी लिखी ही नहीं गई, वह वर्तमान के संपर्क में आकर कैसे बची रहे? यहाँ का सब कुछ — संग्रह, क्षेत्र-कार्य, शिक्षण और उपकरण — इसी प्रश्न का ऐसा उत्तर देने का प्रयास है जो किसी के काम आ सके।",
     "যে রীতি কখনও লিখে রাখা হয়নি, বর্তমানের সংস্পর্শে এসে তা কীভাবে টিকে থাকবে? এখানকার সবকিছু — সংগ্রহ, ক্ষেত্রসমীক্ষা, শিক্ষাদান আর সরঞ্জাম — এই প্রশ্নের এমন উত্তর খোঁজার চেষ্টা, যা কারও কাজে লাগে।"
   ],
   ["Overview", "अवलोकन", "সংক্ষিপ্ত পরিচয়"],
   [
-    `The ${CENTRE_A} at IIT Kharagpur, supported by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India, brings together research, technology, design and traditional knowledge to strengthen India's handicraft ecosystem through documentation, improved tools and processes, digital repositories, AI-enabled learning, design support and market-linked innovation under a unified AI-assisted Digital Portal. The Centre was initiated in March 2026.`,
-    `विकास आयुक्त (हस्तशिल्प) का कार्यालय, वस्त्र मंत्रालय, भारत सरकार द्वारा समर्थित, आईआईटी खड़गपुर स्थित ${CENTRE_A} अनुसंधान, प्रौद्योगिकी, डिज़ाइन और पारंपरिक ज्ञान को एक साथ लाता है, ताकि एक एकीकृत एआई-सहायित डिजिटल पोर्टल के अंतर्गत प्रलेखन, उन्नत उपकरणों और प्रक्रियाओं, डिजिटल भंडारों, एआई-सक्षम शिक्षण, डिज़ाइन सहायता और बाज़ार से जुड़े नवाचार के माध्यम से भारत के हस्तशिल्प पारिस्थितिकी तंत्र को सुदृढ़ किया जा सके। केंद्र की शुरुआत मार्च 2026 में हुई।`,
-    `ভারত সরকারের বস্ত্র মন্ত্রকের উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের সহায়তায়, আইআইটি খড়্গপুরের ${CENTRE_A} গবেষণা, প্রযুক্তি, নকশা ও প্রথাগত জ্ঞানকে একত্র করে, যাতে একটি সমন্বিত এআই-সহায়ক ডিজিটাল পোর্টালের অধীনে নথিভুক্তি, উন্নত সরঞ্জাম ও প্রক্রিয়া, ডিজিটাল ভান্ডার, এআই-সক্ষম শিক্ষা, নকশা-সহায়তা এবং বাজারমুখী উদ্ভাবনের মাধ্যমে ভারতের হস্তশিল্প বাস্তুতন্ত্রকে মজবুত করা যায়। কেন্দ্রটির সূচনা হয় 2026 সালের মার্চে।`
+    `The ${CENTRE} at IIT Kharagpur, supported by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India, brings together research, technology, design and traditional knowledge to strengthen India's handicraft ecosystem through documentation, improved tools and processes, digital repositories, AI-enabled learning, design support and market-linked innovation under a unified AI-assisted Digital Portal. The Centre was initiated in March 2026.`,
+    `विकास आयुक्त (हस्तशिल्प) कार्यालय, वस्त्र मंत्रालय, भारत सरकार द्वारा समर्थित, आईआईटी खड़गपुर स्थित ${CENTRE} अनुसंधान, प्रौद्योगिकी, डिज़ाइन और पारंपरिक ज्ञान को एक साथ लाता है, ताकि एक एकीकृत एआई-सहायित डिजिटल पोर्टल के अंतर्गत प्रलेखन, उन्नत उपकरणों और प्रक्रियाओं, डिजिटल भंडारों, एआई-सक्षम शिक्षण, डिज़ाइन सहायता और बाज़ार से जुड़े नवाचार के माध्यम से भारत के हस्तशिल्प पारिस्थितिकी तंत्र को सुदृढ़ किया जा सके। केंद्र की शुरुआत मार्च 2026 में हुई।`,
+    `ভারত সরকারের বস্ত্র মন্ত্রকের উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের সহায়তায়, আইআইটি খড়্গপুরের ${CENTRE} গবেষণা, প্রযুক্তি, ডিজাইন ও প্রথাগত জ্ঞানকে একত্র করে, যাতে একটি সমন্বিত এআই-সহায়ক ডিজিটাল পোর্টালের অধীনে নথিভুক্তি, উন্নত সরঞ্জাম ও প্রক্রিয়া, ডিজিটাল ভান্ডার, এআই-সক্ষম শিক্ষা, ডিজাইন-সহায়তা এবং বাজারমুখী উদ্ভাবনের মাধ্যমে ভারতের হস্তশিল্প বাস্তুতন্ত্রকে মজবুত করা যায়। কেন্দ্রটির সূচনা হয় 2026 সালের মার্চে।`
   ],
   ["Vision", "दृष्टि", "দৃষ্টিভঙ্গি"],
   [
     "To create an inclusive, future-ready handicraft ecosystem in which traditional knowledge, design, research, technology and stakeholders are connected through a unified AI-assisted Digital Portal, enabling preservation, innovation, stronger artisan capabilities and wider access to knowledge, opportunities and support.",
     "एक समावेशी, भविष्य के लिए तैयार हस्तशिल्प पारिस्थितिकी तंत्र का निर्माण करना, जिसमें पारंपरिक ज्ञान, डिज़ाइन, अनुसंधान, प्रौद्योगिकी और सभी हितधारक एक एकीकृत एआई-सहायित डिजिटल पोर्टल के माध्यम से जुड़े हों, जिससे संरक्षण, नवाचार, कारीगरों की सुदृढ़ क्षमताएँ और ज्ञान, अवसरों तथा सहायता तक व्यापक पहुँच संभव हो।",
-    "একটি অন্তর্ভুক্তিমূলক, ভবিষ্যতের জন্য প্রস্তুত হস্তশিল্প বাস্তুতন্ত্র গড়ে তোলা, যেখানে প্রথাগত জ্ঞান, নকশা, গবেষণা, প্রযুক্তি ও সংশ্লিষ্ট সকল পক্ষ একটি সমন্বিত এআই-সহায়ক ডিজিটাল পোর্টালের মাধ্যমে যুক্ত থাকবে, এবং তার ফলে সংরক্ষণ, উদ্ভাবন, কারিগরদের বর্ধিত সক্ষমতা আর জ্ঞান, সুযোগ ও সহায়তায় বৃহত্তর প্রবেশাধিকার সম্ভব হবে।"
+    "একটি অন্তর্ভুক্তিমূলক, ভবিষ্যতের জন্য প্রস্তুত হস্তশিল্প বাস্তুতন্ত্র গড়ে তোলা, যেখানে প্রথাগত জ্ঞান, ডিজাইন, গবেষণা, প্রযুক্তি ও সংশ্লিষ্ট সকল পক্ষ একটি সমন্বিত এআই-সহায়ক ডিজিটাল পোর্টালের মাধ্যমে যুক্ত থাকবে, এবং তার ফলে সংরক্ষণ, উদ্ভাবন, কারিগরদের বর্ধিত সক্ষমতা আর জ্ঞান, সুযোগ ও সহায়তায় বৃহত্তর প্রবেশাধিকার সম্ভব হবে।"
   ],
   ["Mission", "मिशन", "লক্ষ্য"],
   [
     "To develop and integrate craft documentation, improved tools and processes, digital repositories, AI-enabled learning, design support, institutional knowledge and market linkages within a unified digital platform that strengthens artisans, sustains craft traditions and supports responsible, scalable innovation across India's handicraft sector.",
     "शिल्प प्रलेखन, उन्नत उपकरणों और प्रक्रियाओं, डिजिटल भंडारों, एआई-सक्षम शिक्षण, डिज़ाइन सहायता, संस्थागत ज्ञान और बाज़ार संपर्कों को एक एकीकृत डिजिटल प्लेटफ़ॉर्म में विकसित और समेकित करना, जो कारीगरों को सशक्त करे, शिल्प परंपराओं को बनाए रखे और भारत के पूरे हस्तशिल्प क्षेत्र में ज़िम्मेदार, विस्तार-योग्य नवाचार को बढ़ावा दे।",
-    "কারুশিল্পের নথিভুক্তি, উন্নত সরঞ্জাম ও প্রক্রিয়া, ডিজিটাল ভান্ডার, এআই-সক্ষম শিক্ষা, নকশা-সহায়তা, প্রাতিষ্ঠানিক জ্ঞান ও বাজার-সংযোগকে একটি সমন্বিত ডিজিটাল প্ল্যাটফর্মে গড়ে তোলা ও একত্র করা, যা কারিগরদের শক্তিশালী করবে, কারুশিল্পের ঐতিহ্য টিকিয়ে রাখবে এবং ভারতের সমগ্র হস্তশিল্প ক্ষেত্রে দায়িত্বশীল ও সম্প্রসারণযোগ্য উদ্ভাবনে সহায়তা করবে।"
+    "কারুশিল্পের নথিভুক্তি, উন্নত সরঞ্জাম ও প্রক্রিয়া, ডিজিটাল ভান্ডার, এআই-সক্ষম শিক্ষা, ডিজাইন-সহায়তা, প্রাতিষ্ঠানিক জ্ঞান ও বাজার-সংযোগকে একটি সমন্বিত ডিজিটাল প্ল্যাটফর্মে গড়ে তোলা ও একত্র করা, যা কারিগরদের শক্তিশালী করবে, কারুশিল্পের ঐতিহ্য টিকিয়ে রাখবে এবং ভারতের সমগ্র হস্তশিল্প ক্ষেত্রে দায়িত্বশীল ও সম্প্রসারণযোগ্য উদ্ভাবনে সহায়তা করবে।"
   ],
-  ["About DCH", "विकास आयुक्त (हस्तशिल्प) का परिचय", "উন্নয়ন কমিশনার (হস্তশিল্প)-এর পরিচিতি"],
+  ["About DCH", "विकास आयुक्त (हस्तशिल्प) कार्यालय के बारे में", "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয় সম্পর্কে"],
   [
-    `The Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India, promotes the growth, sustainability and competitiveness of India's handicraft sector. It has sponsored the ${CENTRE_A} at IIT Kharagpur to develop a unified, AI-enabled ecosystem integrating research, technology, design, knowledge, artisan support and market development.`,
-    `विकास आयुक्त (हस्तशिल्प) का कार्यालय, वस्त्र मंत्रालय, भारत सरकार, भारत के हस्तशिल्प क्षेत्र की वृद्धि, स्थिरता और प्रतिस्पर्धात्मकता को बढ़ावा देता है। इसने अनुसंधान, प्रौद्योगिकी, डिज़ाइन, ज्ञान, कारीगर सहायता और बाज़ार विकास को समेकित करने वाला एक एकीकृत, एआई-सक्षम पारिस्थितिकी तंत्र विकसित करने के लिए आईआईटी खड़गपुर स्थित ${CENTRE_A} को प्रायोजित किया है।`,
-    `ভারত সরকারের বস্ত্র মন্ত্রকের উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয় ভারতের হস্তশিল্প ক্ষেত্রের বৃদ্ধি, স্থিতিশীলতা ও প্রতিযোগিতার সক্ষমতা বাড়াতে কাজ করে। গবেষণা, প্রযুক্তি, নকশা, জ্ঞান, কারিগর-সহায়তা ও বাজার উন্নয়নকে একত্র করে একটি সমন্বিত, এআই-সক্ষম বাস্তুতন্ত্র গড়ে তোলার জন্য এই কার্যালয় আইআইটি খড়্গপুরের ${CENTRE_A}-কে পৃষ্ঠপোষকতা করেছে।`
+    `The Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India, promotes the growth, sustainability and competitiveness of India's handicraft sector. It has sponsored the ${CENTRE} at IIT Kharagpur to develop a unified, AI-enabled ecosystem integrating research, technology, design, knowledge, artisan support and market development.`,
+    `विकास आयुक्त (हस्तशिल्प) कार्यालय, वस्त्र मंत्रालय, भारत सरकार, भारत के हस्तशिल्प क्षेत्र की वृद्धि, स्थिरता और प्रतिस्पर्धात्मकता को बढ़ावा देता है। इसने अनुसंधान, प्रौद्योगिकी, डिज़ाइन, ज्ञान, कारीगर सहायता और बाज़ार विकास को समेकित करने वाला एक एकीकृत, एआई-सक्षम पारिस्थितिकी तंत्र विकसित करने के लिए आईआईटी खड़गपुर स्थित ${CENTRE} को प्रायोजित किया है।`,
+    `ভারত সরকারের বস্ত্র মন্ত্রকের উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয় ভারতের হস্তশিল্প ক্ষেত্রের বৃদ্ধি, স্থিতিশীলতা ও প্রতিযোগিতার সক্ষমতা বাড়াতে কাজ করে। গবেষণা, প্রযুক্তি, ডিজাইন, জ্ঞান, কারিগর-সহায়তা ও বাজার উন্নয়নকে একত্র করে একটি সমন্বিত, এআই-সক্ষম বাস্তুতন্ত্র গড়ে তোলার জন্য এই কার্যালয় আইআইটি খড়্গপুরের ${CENTRE}-কে পৃষ্ঠপোষকতা করেছে।`
   ],
   [
     "The people responsible for the Centre's research, its archive and its teaching. The full directory lists everybody, including research assistants, students and visiting fellows.",
@@ -441,7 +444,7 @@ const ENTRIES: readonly Entry[] = [
   ["Send a message", "संदेश भेजें", "বার্তা পাঠান"],
   [
     "Enquiries about collaboration, fieldwork access, teaching and the use of archive material all begin here. Say which it is and include enough detail for us to send it to the right person.",
-    "सहयोग, क्षेत्रकार्य में भागीदारी, शिक्षण और संग्रह-सामग्री के उपयोग से जुड़ी सभी पूछताछ यहीं से शुरू होती है। बताएँ कि आपकी पूछताछ किस बारे में है, और इतना विवरण दें कि हम उसे सही व्यक्ति तक पहुँचा सकें।",
+    "सहयोग, क्षेत्र-कार्य में भागीदारी, शिक्षण और संग्रह-सामग्री के उपयोग से जुड़ी सभी पूछताछ यहीं से शुरू होती है। बताएँ कि आपकी पूछताछ किस बारे में है, और इतना विवरण दें कि हम उसे सही व्यक्ति तक पहुँचा सकें।",
     "সহযোগিতা, ক্ষেত্রসমীক্ষায় অংশগ্রহণ, শিক্ষাদান ও সংগ্রহের উপকরণ ব্যবহার — সব জিজ্ঞাসা এখান থেকেই শুরু হয়। কোন বিষয়ে লিখছেন তা জানান, এবং যথেষ্ট বিবরণ দিন, যাতে আমরা সঠিক মানুষের কাছে পাঠাতে পারি।"
   ],
   ["Find us", "हमारा पता", "আমাদের ঠিকানা"],
@@ -462,22 +465,26 @@ const ENTRIES: readonly Entry[] = [
     "टूलकिट अनुसंधान, मूल्यांकन और संवर्धन",
     "টুলকিট গবেষণা, মূল্যায়ন ও সংবর্ধন"
   ],
-  // ⚠ The stored English stops mid-word ("without comprom"); the translations stop at the last whole clause.
+  // ⚠ The English is this summary as scripts/content-2026-12-24-workshops-and-copy.ts leaves it, so that script
+  // runs first. An import had cut the stored text off mid-word ("…and safety without comprom"); that script ends
+  // it at the last whole word ("…and safety.").
   [
-    "The Centre studies artisan tools, equipment, and workspaces in relation to materials, techniques, ergonomics, safety, and product quality. It documents existing tools and challenges while exploring improved, low-cost prototypes and appropriate technologies to enhance efficiency, productivity, and safety without comprom",
-    "केंद्र सामग्रियों, तकनीकों, श्रम-दक्षता (एर्गोनॉमिक्स), सुरक्षा और उत्पाद की गुणवत्ता के संदर्भ में कारीगरों के उपकरणों, साज़-सामान और कार्यस्थलों का अध्ययन करता है। यह मौजूदा उपकरणों और चुनौतियों का प्रलेखन करता है, और साथ ही दक्षता, उत्पादकता और सुरक्षा बढ़ाने के लिए उन्नत, कम लागत वाले प्रोटोटाइप और उपयुक्त प्रौद्योगिकियों की खोज करता है…",
-    "কেন্দ্রটি উপকরণ, কৌশল, শ্রমদক্ষতা-বিজ্ঞান (আর্গোনমিক্স), নিরাপত্তা ও পণ্যের মানের নিরিখে কারিগরদের সরঞ্জাম, যন্ত্রপাতি ও কর্মক্ষেত্র নিয়ে গবেষণা করে। এটি বিদ্যমান সরঞ্জাম ও সমস্যাগুলি নথিভুক্ত করে, পাশাপাশি দক্ষতা, উৎপাদনশীলতা ও নিরাপত্তা বাড়াতে উন্নত, স্বল্প ব্যয়ের প্রোটোটাইপ ও উপযুক্ত প্রযুক্তির সন্ধান করে…"
+    "The Centre studies artisan tools, equipment, and workspaces in relation to materials, techniques, ergonomics, safety, and product quality. It documents existing tools and challenges while exploring improved, low-cost prototypes and appropriate technologies to enhance efficiency, productivity, and safety.",
+    "केंद्र सामग्रियों, तकनीकों, श्रम-दक्षता विज्ञान (ergonomics), सुरक्षा और उत्पाद की गुणवत्ता के संदर्भ में कारीगरों के उपकरणों, साज़-सामान और कार्यस्थलों का अध्ययन करता है। यह मौजूदा उपकरणों और चुनौतियों का प्रलेखन करता है, और साथ ही दक्षता, उत्पादकता और सुरक्षा बढ़ाने के लिए उन्नत, कम लागत वाले प्रोटोटाइप और उपयुक्त प्रौद्योगिकियों की खोज करता है।",
+    "কেন্দ্রটি উপকরণ, কৌশল, শ্রমদক্ষতা-বিজ্ঞান (ergonomics), নিরাপত্তা ও পণ্যের মানের নিরিখে কারিগরদের সরঞ্জাম, যন্ত্রপাতি ও কর্মক্ষেত্র নিয়ে গবেষণা করে। এটি বিদ্যমান সরঞ্জাম ও সমস্যাগুলি নথিভুক্ত করে, পাশাপাশি দক্ষতা, উৎপাদনশীলতা ও নিরাপত্তা বাড়াতে উন্নত, স্বল্প ব্যয়ের প্রোটোটাইপ ও উপযুক্ত প্রযুক্তির সন্ধান করে।"
   ],
   [
     "Craft Process and Traditional Knowledge Documentation",
     "शिल्प प्रक्रिया और पारंपरिक ज्ञान का प्रलेखन",
     "কারুশিল্পের প্রক্রিয়া ও প্রথাগত জ্ঞানের নথিভুক্তি"
   ],
-  // ⚠ The stored English stops mid-word ("complete craft journe"); as above.
+  // ⚠ The English is this summary as scripts/content-2026-12-24-workshops-and-copy.ts leaves it, so that script
+  // runs first. An import had cut the stored text off mid-word ("…the complete craft journe"); that script
+  // completes it ("…the complete craft journey.").
   [
-    "The Centre documents diverse Indian craft traditions through interviews, demonstrations, field observations, and multimedia records. It focuses on both visible techniques and artisans’ tacit knowledge, including material selection, tool control, quality assessment, and process timing, covering the complete craft journe",
-    "केंद्र साक्षात्कारों, प्रदर्शनों, क्षेत्रीय अवलोकनों और मल्टीमीडिया अभिलेखों के माध्यम से भारत की विविध शिल्प परंपराओं का प्रलेखन करता है। इसका ध्यान दिखाई देने वाली तकनीकों और कारीगरों के अंतर्निहित ज्ञान, दोनों पर है — जिसमें सामग्री का चयन, उपकरण पर नियंत्रण, गुणवत्ता का आकलन और प्रक्रिया का समय शामिल है — और यह शिल्प की पूरी यात्रा को समेटता है…",
-    "কেন্দ্রটি সাক্ষাৎকার, হাতে-কলমে প্রদর্শন, ক্ষেত্র-পর্যবেক্ষণ ও মাল্টিমিডিয়া নথির মাধ্যমে ভারতের বৈচিত্র্যময় কারুশিল্প-ঐতিহ্য নথিভুক্ত করে। দৃশ্যমান কৌশল এবং কারিগরদের অন্তর্নিহিত জ্ঞান — দুয়েরই ওপর এর মনোযোগ, যার মধ্যে রয়েছে উপকরণ বাছাই, সরঞ্জামের নিয়ন্ত্রণ, মান যাচাই ও প্রক্রিয়ার সময়জ্ঞান — এবং এটি কারুশিল্পের সম্পূর্ণ যাত্রাপথকে ধরে রাখে…"
+    "The Centre documents diverse Indian craft traditions through interviews, demonstrations, field observations, and multimedia records. It focuses on both visible techniques and artisans’ tacit knowledge, including material selection, tool control, quality assessment, and process timing, covering the complete craft journey.",
+    "केंद्र साक्षात्कारों, प्रदर्शनों, क्षेत्रीय अवलोकनों और मल्टीमीडिया अभिलेखों के माध्यम से भारत की विविध शिल्प परंपराओं का प्रलेखन करता है। इसका ध्यान दिखाई देने वाली तकनीकों और कारीगरों के अंतर्निहित ज्ञान (tacit knowledge), दोनों पर है — जिसमें सामग्री का चयन, उपकरण पर नियंत्रण, गुणवत्ता का आकलन और प्रक्रिया का समय शामिल है — और यह शिल्प की पूरी यात्रा को समेटता है।",
+    "কেন্দ্রটি সাক্ষাৎকার, হাতে-কলমে প্রদর্শন, ক্ষেত্র-পর্যবেক্ষণ ও মাল্টিমিডিয়া নথির মাধ্যমে ভারতের বৈচিত্র্যময় কারুশিল্প-ঐতিহ্য নথিভুক্ত করে। দৃশ্যমান কৌশল এবং কারিগরদের অন্তর্নিহিত জ্ঞান (tacit knowledge) — দুয়েরই ওপর এর মনোযোগ, যার মধ্যে রয়েছে উপকরণ বাছাই, সরঞ্জামের নিয়ন্ত্রণ, মান যাচাই ও প্রক্রিয়ার সময়জ্ঞান — এবং এটি কারুশিল্পের সম্পূর্ণ যাত্রাপথকে ধরে রাখে।"
   ],
 
   // ── People: roles (designation and department), never names ─────────────
@@ -487,17 +494,17 @@ const ENTRIES: readonly Entry[] = [
   ["Development Commissioner (Handicrafts)", "विकास आयुक्त (हस्तशिल्प)", "উন্নয়ন কমিশনার (হস্তশিল্প)"],
   ["Project Technical Assistant", "परियोजना तकनीकी सहायक", "প্রকল্প কারিগরি সহকারী"],
   ["Summer Intern", "ग्रीष्मकालीन प्रशिक्षु", "গ্রীষ্মকালীন শিক্ষানবিশ"],
-  ["Co-Chairperson", "सह-अध्यक्ष", "সহ-সভাপতি"],
+  ["Co-Chairperson", "सह-अध्यक्ष", "যুগ্ম সভাপতি"],
   ["Member", "सदस्य", "সদস্য"],
   ["Research Assistant", "शोध सहायक", "গবেষণা সহকারী"],
   [
     `${CENTRE} at IIT Kharagpur, supported by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India`,
-    `आईआईटी खड़गपुर स्थित ${CENTRE}, विकास आयुक्त (हस्तशिल्प) का कार्यालय, वस्त्र मंत्रालय, भारत सरकार द्वारा समर्थित`,
+    `आईआईटी खड़गपुर स्थित ${CENTRE}, विकास आयुक्त (हस्तशिल्प) कार्यालय, वस्त्र मंत्रालय, भारत सरकार द्वारा समर्थित`,
     `আইআইটি খড়্গপুরের ${CENTRE}, ভারত সরকারের বস্ত্র মন্ত্রকের উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের সহায়তায়`
   ],
   [
     "Office of Development Commissioner (Handicrafts), Ministry of Textiles",
-    "विकास आयुक्त (हस्तशिल्प) का कार्यालय, वस्त्र मंत्रालय",
+    "विकास आयुक्त (हस्तशिल्प) कार्यालय, वस्त्र मंत्रालय",
     "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়, বস্ত্র মন্ত্রক"
   ],
   ["Computer Science and Engineering", "कंप्यूटर विज्ञान एवं अभियांत्रिकी", "কম্পিউটার বিজ্ঞান ও প্রকৌশল"],
@@ -507,15 +514,11 @@ const ENTRIES: readonly Entry[] = [
     "मानविकी एवं सामाजिक विज्ञान विभाग (एचएसएस)",
     "মানবিকী ও সমাজবিজ্ঞান বিভাগ (এইচএসএস)"
   ],
-  [
-    "Rajendra Mishra School of Engineering and Entrepreneurship",
-    "राजेंद्र मिश्र स्कूल ऑफ़ इंजीनियरिंग एंटरप्रेन्योरशिप",
-    "রাজেন্দ্র মিশ্র স্কুল অফ ইঞ্জিনিয়ারিং এন্টারপ্রেনিউরশিপ"
-  ],
+  keep("Rajendra Mishra School of Engineering and Entrepreneurship"),
   [
     `${CENTRE} at IIT Kharagpur, Faculty, Rajendra Misra School of Engineering Entrepreneurship`,
-    `आईआईटी खड़गपुर स्थित ${CENTRE}; संकाय सदस्य, राजेंद्र मिश्र स्कूल ऑफ़ इंजीनियरिंग एंटरप्रेन्योरशिप`,
-    `আইআইটি খড়্গপুরের ${CENTRE}; অধ্যাপক, রাজেন্দ্র মিশ্র স্কুল অফ ইঞ্জিনিয়ারিং এন্টারপ্রেনিউরশিপ`
+    `आईआईटी खड़गपुर स्थित ${CENTRE}; संकाय सदस्य, Rajendra Misra School of Engineering Entrepreneurship`,
+    `আইআইটি খড়্গপুরের ${CENTRE}; অধ্যাপক, Rajendra Misra School of Engineering Entrepreneurship`
   ],
   [
     `${CENTRE} at IIT Kharagpur and Professor, Department of Computer Science and Engineering`,

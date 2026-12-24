@@ -75,7 +75,7 @@ export const bn: Translation<typeof en> = {
     reference: {
       "/a-z": "A–Z সূচি",
       "/accessibility": "অভিগম্যতা",
-      "/credits": "আলোকচিত্রের স্বীকৃতি"
+      "/credits": "আলোকচিত্র-সৌজন্য"
     },
     allRightsReserved: "সর্বস্বত্ব সংরক্ষিত।",
     builtInHouse: "কেন্দ্রেই তৈরি ও রক্ষণাবেক্ষণ করা হয়।"

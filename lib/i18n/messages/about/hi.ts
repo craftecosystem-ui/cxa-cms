@@ -2,11 +2,11 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/about/en";
 
 export const hi: Translation<typeof en> = {
-  crumb: "परिचय",
-  heroEyebrow: "परिचय",
-  metaTitle: "परिचय",
+  crumb: "हमारे बारे में",
+  heroEyebrow: "हमारे बारे में",
+  metaTitle: "हमारे बारे में",
   metaDescription: "{siteName} — इसके अनुसंधान क्षेत्र, लोग और प्रकाशित कार्य।",
-  titleFallback: "केंद्र का परिचय",
+  titleFallback: "केंद्र के बारे में",
   numbersEyebrow: "आज की स्थिति",
   numbersTitle: "आँकड़ों में केंद्र",
   numbersText: "ये आँकड़े इस साइट पर प्रकाशित अभिलेखों से गिने जाते हैं, इसलिए काम के साथ-साथ बदलते रहते हैं।",
@@ -31,7 +31,7 @@ export const hi: Translation<typeof en> = {
   emptyFaculty: "अभी कोई संकाय सदस्य सूचीबद्ध नहीं है",
   emptyFacultyText: "इस समय दिखाने के लिए कोई संकाय प्रोफ़ाइल नहीं है।",
   facultyTruncated: "केंद्र के संकाय सदस्यों और वैज्ञानिकों में से {count} यहाँ दिए गए हैं। ‘लोग’ पृष्ठ पर सभी सूचीबद्ध हैं।",
-  findEyebrow: "हम कहाँ हैं",
+  findEyebrow: "हमारा पता",
   findTitle: "केंद्र कहाँ है",
   findText: "जिस बात का उत्तर यहाँ के पृष्ठों में न मिले, उसके लिए संपर्क फ़ॉर्म सीधे सही विभाग तक पहुँचता है।",
   address: "पता",

@@ -6,7 +6,7 @@ export const bn: Translation<typeof en> = {
     coverAlt: "প্রচ্ছদ ছবি: {title}"
   },
   breadcrumbs: {
-    label: "পথনির্দেশ"
+    label: "পথ-সূচক"
   },
   resultSummary: {
     none: "দেখানোর মতো কোনও {singular} নেই",
@@ -59,14 +59,14 @@ export const bn: Translation<typeof en> = {
     "Wooden artwares": "কাঠের শিল্পসামগ্রী",
     "Wood carving": "কাঠে খোদাই",
     "Wood inlay and marquetry": "কাঠের জড়োয়া ও মার্কেট্রি",
-    "Wood turning and lacquer ware": "কুঁদে তৈরি কাঠের কাজ ও গালার সামগ্রী",
+    "Wood turning and lacquer ware": "কাঠের কুঁদের কাজ ও গালার সামগ্রী",
     "Wooden furniture": "কাঠের আসবাব",
     "Leather footwear": "চামড়ার জুতো",
     "Other leather articles": "চামড়ার অন্যান্য সামগ্রী",
     "Natural fibre": "প্রাকৃতিক তন্তু",
     "Cane and bamboo": "বেত ও বাঁশ",
     "Grass work": "ঘাসের কাজ",
-    "Leaf, reed and rattan": "পাতা, নলখাগড়া ও রতন",
+    "Leaf, reed and rattan": "পাতা, নলখাগড়া ও বেত",
     "Terracotta and pottery": "পোড়ামাটি ও মৃৎশিল্প",
     "Other mud-based crafts": "অন্যান্য মাটিভিত্তিক কারুশিল্প",
     "Folk painting": "লোকচিত্রকলা",
@@ -121,7 +121,7 @@ export const bn: Translation<typeof en> = {
     cardPictureMissing: "এই কার্ডের জন্য বেছে নেওয়া ছবিটি আর পাওয়া যাচ্ছে না।",
     railEmpty: "এই সারিতে এখনও কোনও কার্ড যোগ করা হয়নি।",
     railLabel: "{name} — সরিয়ে দেখা যায় এমন সারি",
-    railCardNoTitle: "এই কার্ডে লিঙ্ক আছে, কিন্তু শিরোনাম নেই, তাই এটিকে লিঙ্ক হিসেবে দেখানো হয়নি।",
+    railCardNoTitle: "এই কার্ডে লিংক আছে, কিন্তু শিরোনাম নেই, তাই এটিকে লিংক হিসেবে দেখানো হয়নি।",
     mapUnplaced: {
       one: "{count}টি কারুশিল্প এমন জায়গার, যা মানচিত্রে দেখানো হয়নি।",
       other: "{count}টি কারুশিল্প এমন জায়গার, যা মানচিত্রে দেখানো হয়নি।"

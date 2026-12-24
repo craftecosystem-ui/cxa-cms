@@ -64,8 +64,8 @@ export const hi: Translation<typeof en> = {
   },
   footer: {
     kicker: "आईआईटी खड़गपुर · Centre of Excellence",
-    resolveLead: "विरासत और",
-    resolveAccent: "बुद्धिमत्ता का संगम।",
+    resolveLead: "जहाँ विरासत मिलती है",
+    resolveAccent: "बुद्धिमत्ता से।",
     newsletterBlurb:
       "साल में कुछ ही बार: केंद्र ने क्या दर्ज किया, क्या प्रकाशित किया और क्या पुनर्स्थापित किया। इससे अधिक कुछ नहीं, और इसके अलावा कुछ नहीं।",
     navLabel: "फ़ुटर",

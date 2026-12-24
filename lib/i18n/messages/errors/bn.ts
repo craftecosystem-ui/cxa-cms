@@ -14,7 +14,7 @@ export const bn: Translation<typeof en> = {
       projects: "প্রকল্প",
       publications: "প্রকাশনা",
       people: "ব্যক্তিবর্গ",
-      craftExplorer: "কারুশিল্প অনুসন্ধান",
+      craftExplorer: "কারুশিল্প অন্বেষণ",
       news: "সংবাদ",
       events: "অনুষ্ঠান",
       contact: "যোগাযোগ"
