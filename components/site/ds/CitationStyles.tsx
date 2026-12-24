@@ -9,6 +9,7 @@ export interface CitationStyleEntry {
   label: string;
   text: string;
   code?: boolean;
+  italic?: string | null;
 }
 
 export interface CitationStylesProps {
@@ -17,6 +18,18 @@ export interface CitationStylesProps {
   styles: readonly CitationStyleEntry[];
   copy: CopyCitationCopy;
   note?: string;
+}
+
+function CitationText({ text, italic }: { text: string; italic?: string | null }) {
+  const at = italic ? text.indexOf(italic) : -1;
+  if (!italic || at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <i>{italic}</i>
+      {text.slice(at + italic.length)}
+    </>
+  );
 }
 
 export function CitationStyles({ id, styleLabel, styles, copy, note }: CitationStylesProps) {
@@ -51,7 +64,7 @@ export function CitationStyles({ id, styleLabel, styles, copy, note }: CitationS
               </pre>
             ) : (
               <p className="ds-cite" data-cite={style.id}>
-                {style.text}
+                <CitationText text={style.text} italic={style.italic} />
               </p>
             )}
           </div>
