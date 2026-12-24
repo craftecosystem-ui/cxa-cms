@@ -79,7 +79,7 @@ These four slots are the site's default voice and are unchanged:
 | Slot | Variable | Face | Weights |
 |---|---|---|---|
 | `font-sans` | `--font-inter` | Inter — body/UI | 100–900 |
-| `font-display` | `--font-jakarta` | Plus Jakarta Sans — headings | 200–800 |
+| `font-display` | `--font-jakarta` | Plus Jakarta Sans — headings | 400–800 |
 | `font-serif` | — | **alias of `font-display`** — NOT a serif | — |
 | `font-mono` | `--font-jetbrains-mono` | JetBrains Mono — addresses, keys, code | 100–800 |
 

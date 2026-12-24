@@ -96,7 +96,7 @@ Never load Google-hosted fonts.
 | Slot | Variable | Face | File | Weights |
 |---|---|---|---|---|
 | `font-sans` | `--font-inter` | Inter — body/UI | `inter-latin-var.woff2` | 100–900 |
-| `font-display` | `--font-jakarta` | Plus Jakarta Sans — headings | `jakarta-latin-var.woff2` | 200–800 |
+| `font-display` | `--font-jakarta` | Plus Jakarta Sans — headings | `jakarta-latin-var.woff2` | 400–800 |
 | `font-serif` | — | **alias of `font-display`** | — | — |
 
 - Both `display: "swap"`.
