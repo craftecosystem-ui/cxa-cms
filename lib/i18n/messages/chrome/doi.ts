@@ -78,7 +78,19 @@ export const doi: Translation<typeof en> = {
       "/credits": "फोटुएं दा आभार"
     },
     allRightsReserved: "सारे अधिकार सुरक्षत न।",
-    builtInHouse: "केंदर अंदर गै बनाई ते संभाली जंदी ऐ।"
+    builtInHouse: "केंदर अंदर गै बनाई ते संभाली जंदी ऐ।",
+    newsletterEyebrow: "न्यूजलैटर",
+    newsletterTitle: "साल च किश चिट्ठियां।",
+    newsletterNote: "केंदर नै केह् दर्ज कीता, केह् प्रकाशत कीता ते केह् फ्ही बहाल कीता। होर किश नेईं।",
+    newsletterQuiet: "पुश्टी लेई इक ई-मेल। न्यूजलैटर बंद करने लेई इक क्लिक, हर चिट्ठी च।",
+    subscribe: "सदस्यता लैओ",
+    write: "केंदर गी लिखो",
+    socialLabel: "होर मंचें पर केंदर",
+    partnersHeading: "सहयोगी संस्था",
+    partnerName: "विकास आयुक्त (हस्तशिल्प) दा दफ्तर",
+    partnerLine: "विकास आयुक्त (हस्तशिल्प) दा दफ्तर, वस्त्र मंत्रालय, भारत सरकार",
+    copyright: "© {year} {name}, आईआईटी खड़गपुर।",
+    homeLabel: "{name}, मुक्ख सफा"
   },
   announcement: {
     region: "ऐलान",

@@ -19,4 +19,16 @@ export const hi: Translation<typeof en> = {
     publications: "प्रकाशन",
     explore: "यह क्षेत्र देखें"
   },
+  index: {
+    titleThree: "हर शिल्प को समझने के तीन तरीके।",
+    deck: "हर क्षेत्र अपनी परियोजनाओं, प्रकाशनों और लोगों को एक साथ लाता है।",
+    area: "क्षेत्र {number}",
+    projects: { one: "परियोजना", other: "परियोजनाएँ" },
+    publications: { one: "प्रकाशन", other: "प्रकाशन" },
+    projectsLabel: { one: "इस क्षेत्र में {count} परियोजना", other: "इस क्षेत्र में {count} परियोजनाएँ" },
+    publicationsLabel: { one: "इस क्षेत्र में {count} प्रकाशन", other: "इस क्षेत्र में {count} प्रकाशन" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "शिल्प का विज्ञान",
+    scienceText: "हर सामग्री क्या करती है और क्यों, यह KalaVigyan पर पढ़ें।"
+  }
 };

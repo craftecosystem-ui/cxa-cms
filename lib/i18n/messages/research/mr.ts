@@ -19,4 +19,16 @@ export const mr: Translation<typeof en> = {
     publications: "प्रकाशने",
     explore: "हे क्षेत्र पाहा"
   },
+  index: {
+    titleThree: "प्रत्येक हस्तकला समजून घेण्याचे तीन मार्ग.",
+    deck: "प्रत्येक क्षेत्र स्वतःचे प्रकल्प, प्रकाशने आणि व्यक्ती एकत्र आणते.",
+    area: "क्षेत्र {number}",
+    projects: { one: "प्रकल्प", other: "प्रकल्प" },
+    publications: { one: "प्रकाशन", other: "प्रकाशने" },
+    projectsLabel: { one: "या क्षेत्रात {count} प्रकल्प", other: "या क्षेत्रात {count} प्रकल्प" },
+    publicationsLabel: { one: "या क्षेत्रात {count} प्रकाशन", other: "या क्षेत्रात {count} प्रकाशने" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "हस्तकलेमागील विज्ञान",
+    scienceText: "प्रत्येक साहित्य काय करते आणि का, हे KalaVigyan वर वाचा."
+  }
 };

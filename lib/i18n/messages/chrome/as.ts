@@ -78,7 +78,19 @@ export const as: Translation<typeof en> = {
       "/credits": "আলোকচিত্ৰৰ সৌজন্য"
     },
     allRightsReserved: "সৰ্বস্বত্ব সংৰক্ষিত।",
-    builtInHouse: "কেন্দ্ৰতে নিৰ্মিত আৰু পৰিচালিত।"
+    builtInHouse: "কেন্দ্ৰতে নিৰ্মিত আৰু পৰিচালিত।",
+    newsletterEyebrow: "নিউজলেটাৰ",
+    newsletterTitle: "বছৰত মাত্ৰ কেইখনমান চিঠি।",
+    newsletterNote: "কেন্দ্ৰই কি নথিভুক্ত কৰিলে, কি প্ৰকাশ কৰিলে আৰু কি পুনৰুদ্ধাৰ কৰিলে। তাৰ বাহিৰে একো নহয়।",
+    newsletterQuiet: "নিশ্চিত কৰিবলৈ এটা ইমেইল। নিউজলেটাৰ বন্ধ কৰিবলৈ এটা ক্লিক, প্ৰতিখন চিঠিত।",
+    subscribe: "গ্ৰাহক হওক",
+    write: "কেন্দ্ৰলৈ লিখক",
+    socialLabel: "অন্যান্য মাধ্যমত কেন্দ্ৰ",
+    partnersHeading: "সহযোগী প্ৰতিষ্ঠান",
+    partnerName: "উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়",
+    partnerLine: "উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়, বস্ত্ৰ মন্ত্ৰালয়, ভাৰত চৰকাৰ",
+    copyright: "© {year} {name}, আই আই টি খড়গপুৰ।",
+    homeLabel: "{name}, মূল পৃষ্ঠা"
   },
   announcement: {
     region: "ঘোষণা",

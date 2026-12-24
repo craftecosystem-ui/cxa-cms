@@ -78,7 +78,19 @@ export const gu: Translation<typeof en> = {
       "/credits": "તસવીર સૌજન્ય"
     },
     allRightsReserved: "સર્વાધિકાર સુરક્ષિત.",
-    builtInHouse: "કેન્દ્ર દ્વારા જ નિર્મિત અને જાળવવામાં આવેલ."
+    builtInHouse: "કેન્દ્ર દ્વારા જ નિર્મિત અને જાળવવામાં આવેલ.",
+    newsletterEyebrow: "ન્યૂઝલેટર",
+    newsletterTitle: "વર્ષમાં થોડા જ પત્રો.",
+    newsletterNote: "કેન્દ્રે શું નોંધ્યું, શું પ્રકાશિત કર્યું અને શું પુનઃસ્થાપિત કર્યું. બીજું કંઈ નહીં.",
+    newsletterQuiet: "પુષ્ટિ માટે એક ઈમેલ. ન્યૂઝલેટર બંધ કરવા માટે એક ક્લિક, દરેક પત્રમાં.",
+    subscribe: "સભ્ય બનો",
+    write: "કેન્દ્રને લખો",
+    socialLabel: "અન્ય માધ્યમો પર કેન્દ્ર",
+    partnersHeading: "ભાગીદાર સંસ્થા",
+    partnerName: "ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરી",
+    partnerLine: "ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરી, કાપડ મંત્રાલય, ભારત સરકાર",
+    copyright: "© {year} {name}, આઈઆઈટી ખડગપુર.",
+    homeLabel: "{name}, મુખપૃષ્ઠ"
   },
   announcement: {
     region: "ઘોષણા",

@@ -19,4 +19,22 @@ export const sa: Translation<typeof en> = {
     publications: "प्रकाशनानि",
     explore: "इदं क्षेत्रं पश्यतु"
   },
+  index: {
+    titleThree: "प्रत्येकस्याः हस्तकलायाः अवबोधाय त्रयः मार्गाः।",
+    deck: "प्रत्येकं क्षेत्रं स्वस्य परियोजनाः, प्रकाशनानि, जनान् च एकत्र आनयति।",
+    area: "क्षेत्रम् {number}",
+    projects: { one: "परियोजना-सङ्ख्या", other: "परियोजना-सङ्ख्या" },
+    publications: { one: "प्रकाशन-सङ्ख्या", other: "प्रकाशन-सङ्ख्या" },
+    projectsLabel: {
+      one: "अस्मिन् क्षेत्रे परियोजना-सङ्ख्या: {count}",
+      other: "अस्मिन् क्षेत्रे परियोजना-सङ्ख्या: {count}"
+    },
+    publicationsLabel: {
+      one: "अस्मिन् क्षेत्रे प्रकाशन-सङ्ख्या: {count}",
+      other: "अस्मिन् क्षेत्रे प्रकाशन-सङ्ख्या: {count}"
+    },
+    scienceName: "KalaVigyan",
+    scienceTitle: "हस्तकलायाः विज्ञानम्",
+    scienceText: "प्रत्येका सामग्री किं करोति किमर्थं च, इति KalaVigyan इत्यत्र पठतु।"
+  }
 };

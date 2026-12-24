@@ -19,4 +19,16 @@ export const bn: Translation<typeof en> = {
     publications: "প্রকাশনা",
     explore: "এই ক্ষেত্রটি দেখুন"
   },
+  index: {
+    titleThree: "প্রতিটি কারুশিল্পকে বোঝার তিনটি পথ।",
+    deck: "প্রতিটি ক্ষেত্র তার নিজস্ব প্রকল্প, প্রকাশনা ও ব্যক্তিবর্গকে একত্র করে।",
+    area: "ক্ষেত্র {number}",
+    projects: { one: "প্রকল্প", other: "প্রকল্প" },
+    publications: { one: "প্রকাশনা", other: "প্রকাশনা" },
+    projectsLabel: { one: "এই ক্ষেত্রে {count}টি প্রকল্প", other: "এই ক্ষেত্রে {count}টি প্রকল্প" },
+    publicationsLabel: { one: "এই ক্ষেত্রে {count}টি প্রকাশনা", other: "এই ক্ষেত্রে {count}টি প্রকাশনা" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "কারুশিল্পের বিজ্ঞান",
+    scienceText: "প্রতিটি উপকরণ কী করে ও কেন, তা KalaVigyan-এ পড়ুন।"
+  }
 };

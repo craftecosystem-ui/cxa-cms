@@ -19,4 +19,16 @@ export const doi: Translation<typeof en> = {
     publications: "प्रकाशन",
     explore: "एह् खेत्तर दिक्खो"
   },
+  index: {
+    titleThree: "हर शिल्प गी समझने दे त्रै तरीके।",
+    deck: "हर खेत्तर अपनियें परियोजनाएं, प्रकाशनें ते लोकें गी इक थां किट्ठा करदा ऐ।",
+    area: "खेत्तर {number}",
+    projects: { one: "परियोजना", other: "परियोजनां" },
+    publications: { one: "प्रकाशन", other: "प्रकाशन" },
+    projectsLabel: { one: "इस खेत्तर च {count} परियोजना", other: "इस खेत्तर च {count} परियोजनां" },
+    publicationsLabel: { one: "इस खेत्तर च {count} प्रकाशन", other: "इस खेत्तर च {count} प्रकाशन" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "शिल्प दा विज्ञान",
+    scienceText: "हर समग्गरी केह् करदी ऐ ते की, एह् KalaVigyan पर पढ़ो।"
+  }
 };

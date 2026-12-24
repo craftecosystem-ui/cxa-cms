@@ -19,4 +19,16 @@ export const or: Translation<typeof en> = {
     publications: "ପ୍ରକାଶନ",
     explore: "ଏହି କ୍ଷେତ୍ର ଦେଖନ୍ତୁ"
   },
+  index: {
+    titleThree: "ପ୍ରତ୍ୟେକ କାରୁଶିଳ୍ପକୁ ବୁଝିବାର ତିନୋଟି ଉପାୟ।",
+    deck: "ପ୍ରତ୍ୟେକ କ୍ଷେତ୍ର ନିଜର ପ୍ରକଳ୍ପ, ପ୍ରକାଶନ ଏବଂ ବ୍ୟକ୍ତିବର୍ଗଙ୍କୁ ଏକାଠି କରେ।",
+    area: "କ୍ଷେତ୍ର {number}",
+    projects: { one: "ପ୍ରକଳ୍ପ", other: "ପ୍ରକଳ୍ପ" },
+    publications: { one: "ପ୍ରକାଶନ", other: "ପ୍ରକାଶନ" },
+    projectsLabel: { one: "ଏହି କ୍ଷେତ୍ରରେ {count}ଟି ପ୍ରକଳ୍ପ", other: "ଏହି କ୍ଷେତ୍ରରେ {count}ଟି ପ୍ରକଳ୍ପ" },
+    publicationsLabel: { one: "ଏହି କ୍ଷେତ୍ରରେ {count}ଟି ପ୍ରକାଶନ", other: "ଏହି କ୍ଷେତ୍ରରେ {count}ଟି ପ୍ରକାଶନ" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "କାରୁଶିଳ୍ପର ବିଜ୍ଞାନ",
+    scienceText: "ପ୍ରତ୍ୟେକ ସାମଗ୍ରୀ କ’ଣ କରେ ଏବଂ କାହିଁକି, ତାହା KalaVigyan-ରେ ପଢ଼ନ୍ତୁ।"
+  }
 };
