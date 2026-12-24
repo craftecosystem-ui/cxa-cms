@@ -1,23 +1,32 @@
+import "@/components/site/ds/design-system.css";
+
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Microscope } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FlaskConical } from "lucide-react";
 
-import { CardGrid } from "@/components/site/CardGrid";
-import { PageHero } from "@/components/site/PageHero";
-import { ResearchAreaIcon } from "@/components/site/ResearchAreaIcon";
-import { ResultSummary } from "@/components/site/ResultSummary";
+import { Crumbs } from "@/components/site/ds/Crumbs";
+import { MediaFrame } from "@/components/site/ds/MediaFrame";
+import { EmptyNote } from "@/components/site/ds/EmptyNote";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill, formatCount, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isRtl, localizeHref, type Locale } from "@/lib/i18n/locales";
-import { getMessages, type Messages } from "@/lib/i18n/messages";
+import { englishFallback, getMessages, type MessageKey, type Messages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
+import { KALAVIGYAN_ORIGIN } from "@/lib/kalavigyan-pages";
+import { framingAssets, withBaseAsset } from "@/lib/media/framing";
+import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
+import { MEDIA_FIGURE } from "@/lib/media/select";
 import { prerenderSafe } from "@/lib/prerender";
+import { areaCounts, type AreaCount } from "@/lib/research/area-counts";
+import { SCIENCE_AREA_SLUG } from "@/lib/research/science-area";
 import { pageMetadata } from "@/lib/seo";
-import { cn, stableHash, truncateWords } from "@/lib/utils";
 
 const AREA_LIMIT = 48;
+
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const text = getMessages().research;
@@ -28,98 +37,79 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const COLOUR_SHAPE =
-  /^(?:#[0-9a-f]{3,8}|(?:oklch|oklab|lab|lch|rgb|rgba|hsl|hsla|color)\([^;{}()]*\)|[a-z]{3,20})$/i;
-
-function accentOf(value: string | null): string | null {
-  const colour = value?.trim() ?? "";
-  return colour && COLOUR_SHAPE.test(colour) ? colour : null;
-}
-
-interface AreaCardRow {
-  id: string;
-  slug: string;
-  title: string;
-  summary: string | null;
-  icon: string | null;
-  accentColor: string | null;
-  projects: number;
-  publications: number;
-  inEnglish?: boolean;
-}
-
-type ResearchText = Messages["research"];
-
-export const revalidate = 300;
-
 export default async function ResearchIndexPage() {
   const live = liveStatusWhere();
   const locale = getRequestLocale();
   const messages = getMessages();
   const text = messages.research;
 
-  const [englishAreas, areaTotal] = await prerenderSafe(
+  const [englishAreas] = await prerenderSafe(
     "research",
     () =>
       Promise.all([
         db.orm.public.ResearchArea.where(live)
-          .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc(), (area) => area.id.asc()])
-          .limit(AREA_LIMIT)
-          .select("id", "slug", "title", "summary", "icon", "accentColor")
-          .include("projects", (projects) => projects.where(live).count())
-          .include("publications", (publications) => publications.where(live).count())
-          .all(),
-        db.orm.public.ResearchArea.where(live)
-          .aggregate((rows) => ({ n: rows.count() }))
-          .then(({ n }) => n)
+        .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc(), (area) => area.id.asc()])
+        .limit(AREA_LIMIT)
+        .select("id", "slug", "title", "summary", "coverId", "coverScreens")
+        .include("cover", (cover) => cover.with(MEDIA_FIGURE))
+        .include("projects", (projects) => projects.where(live).count())
+        .include("publications", (publications) => publications.where(live).count())
+        .all()
       ]),
-    [[], 0]
+    [[]]
   );
 
   const areas = await localizeAreas(locale, englishAreas);
-  const areasTruncated = areaTotal > areas.length;
+  const framings = areas.map((area) => (area.coverScreens ?? null) as unknown as ScreenFraming | null);
+  const framingMedia = await framingAssets(...framings);
+  const lang = (key: MessageKey) => englishFallback(locale, key);
+  const title = areas.length === 3 ? text.index.titleThree : text.title;
+  const titleLang = areas.length === 3 ? lang("research.index.titleThree") : undefined;
 
   return (
-    <>
-      <PageHero
-        eyebrow={text.eyebrow}
-        title={text.title}
-        description={text.description}
-        breadcrumbs={[
-          { name: messages.common.home, href: "/" },
-          { name: text.crumb, href: "/research" }
-        ]}
-      />
-
-      <section className="shell pb-16 md:pb-24">
-        {areas.length > 0 ? (
-          <ResultSummary
-            shown={areas.length}
-            total={areaTotal}
-            noun={text.noun}
-            truncated={areasTruncated}
-            cap={areasTruncated ? AREA_LIMIT : undefined}
-            omitted={areasTruncated ? areaTotal - areas.length : undefined}
-            className="mb-8"
+    <div className="ds-page">
+      <section className="ds-phero" aria-labelledby="research-title">
+        <div className="ds-wrap">
+          <Crumbs
+            label={messages.shared.breadcrumbs.label}
+            items={[
+              { name: messages.common.home, href: "/" },
+              { name: text.crumb, href: "/research" }
+            ]}
           />
-        ) : null}
-
-        <CardGrid
-          columns={3}
-          stagger
-          empty={{
-            icon: Microscope,
-            headingLevel: 2,
-            title: text.emptyTitle,
-            description: text.emptyText
-          }}
-        >
-          {areas.map((area) => (
-            <ResearchAreaCard key={area.id} area={area} locale={locale} text={text} />
-          ))}
-        </CardGrid>
+          <div className="ds-stack ds-g20">
+            <p className="ds-eyebrow">{text.eyebrow}</p>
+            <h1 id="research-title" lang={titleLang} className="ds-h1 ds-measure-wide">
+              {title}
+            </h1>
+            <p lang={lang("research.index.deck")} className="ds-deck">
+              {text.index.deck}
+            </p>
+          </div>
+          <hr className="ds-stitch-rule ds-ph-rule" />
+        </div>
       </section>
-    </>
+
+      <section className="ds-band is-tight">
+        <div className="ds-wrap">
+          {areas.length === 0 ? (
+            <EmptyNote icon={FlaskConical} title={text.emptyTitle} text={text.emptyText} />
+          ) : (
+            areas.map((area, index) => (
+              <AreaRow
+                key={area.id}
+                area={area}
+                index={index}
+                locale={locale}
+                text={text}
+                lang={lang}
+                picture={pictureFromMap(area.coverId, framings[index], withBaseAsset(framingMedia, area.coverId, area.cover))}
+              />
+            ))
+          )}
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -132,74 +122,121 @@ async function localizeAreas<A extends { title: string; summary: string | null }
   return rows.map(({ value, translated }) => (translated ? value : { ...value, inEnglish: true }));
 }
 
-function ResearchAreaCard({ area, locale, text }: { area: AreaCardRow; locale: Locale; text: ResearchText }) {
+type AreaRowData = Awaited<ReturnType<typeof localizeAreas<{
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  coverId: string | null;
+  cover: (Parameters<typeof withBaseAsset>[2] & { credit?: string | null }) | null;
+  projects: number;
+  publications: number;
+}>>>[number];
+
+function CountPill({
+  count,
+  word,
+  label,
+  locale
+}: {
+  count: AreaCount;
+  word: string;
+  label: string;
+  locale: Locale;
+}) {
+  const body = (
+    <>
+      <b>{formatCount(locale, count.count)}</b>
+      <span>{word}</span>
+    </>
+  );
+  if (!count.href) return <span className="ds-count">{body}</span>;
+  return (
+    <Link className="ds-count" href={localizeHref(count.href, locale)} aria-label={label}>
+      {body}
+      <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
+    </Link>
+  );
+}
+
+function AreaRow({
+  area,
+  index,
+  locale,
+  text,
+  lang,
+  picture
+}: {
+  area: AreaRowData;
+  index: number;
+  locale: Locale;
+  text: Messages["research"];
+  lang: (key: MessageKey) => "en" | undefined;
+  picture: ReturnType<typeof pictureFromMap>;
+}) {
   const recordLang = area.inEnglish ? "en" : undefined;
   const recordDir = recordLang && isRtl(locale) ? "ltr" : undefined;
   const recordFrame = recordLang ? "" : undefined;
-  const accent = accentOf(area.accentColor);
-  const titleId = `research-area-${stableHash(area.slug).toString(36)}`;
+  const counts = areaCounts(area.slug, { projects: area.projects, publications: area.publications });
+  const titleId = `area-${area.slug}`;
+  const href = localizeHref(`/research/${area.slug}`, locale);
+  const hasCover = Boolean(area.cover);
 
   return (
-    <article
-      className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-lg border border-line-200 bg-card",
-        "transition duration-200 ease-out hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md",
-        "active:translate-y-0 active:shadow-sm"
-      )}
-    >
-      <span
-        aria-hidden="true"
-        style={accent ? { backgroundColor: accent } : undefined}
-        className={cn("h-1 w-full", accent ? undefined : "bg-purple-200")}
-      />
-
-      <Link
-        href={localizeHref(`/research/${area.slug}`, locale)}
-        aria-labelledby={titleId}
-        className="absolute inset-0 rounded-lg"
-      />
-
-      <div className="flex flex-1 flex-col p-6">
-        <span className="inline-flex h-11 w-11 items-center justify-center rounded-md bg-purple-50 text-purple-700">
-          <ResearchAreaIcon name={area.icon} aria-hidden="true" className="h-5 w-5" />
+    <article className={hasCover ? (index % 2 === 1 ? "ds-area-row is-flip" : "ds-area-row") : "ds-area-row is-solo"} aria-labelledby={titleId}>
+      {hasCover ? (
+        <MediaFrame
+          media={area.cover}
+          picture={picture}
+          ratio="a43"
+          credit={area.cover?.credit || undefined}
+          sizes="(min-width: 1024px) 560px, 100vw"
+          priority={index === 0}
+        />
+      ) : null}
+      <div className="ds-stack ds-g20">
+        <span lang={lang("research.index.area")} className="ds-area-n">
+          {fill(text.index.area, { number: String(index + 1).padStart(2, "0") })}
         </span>
-
-        <h2
-          id={titleId}
-          lang={recordLang}
-          dir={recordDir}
-          data-lang-frame={recordFrame}
-          className="display-title mt-5 text-balance text-lg leading-snug transition-colors group-hover:text-purple-700"
-        >
+        <h2 id={titleId} lang={recordLang} dir={recordDir} data-lang-frame={recordFrame} className="ds-h2">
           {area.title}
         </h2>
-
         {area.summary ? (
-          <p lang={recordLang} dir={recordDir} data-lang-frame={recordFrame} className="mt-2 text-sm leading-relaxed text-ink-500">
-            {truncateWords(area.summary, 160)}
+          <p lang={recordLang} dir={recordDir} data-lang-frame={recordFrame} className="ds-lead">
+            {area.summary}
           </p>
         ) : null}
-
-        <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          <div>
-            <dt className="field-label">{text.card.projects}</dt>
-            <dd className="mt-0.5 font-display text-lg font-semibold tabular-nums text-ink-900">{area.projects}</dd>
-          </div>
-          <div>
-            <dt className="field-label">{text.card.publications}</dt>
-            <dd className="mt-0.5 font-display text-lg font-semibold tabular-nums text-ink-900">{area.publications}</dd>
-          </div>
-        </dl>
-
-        <p className="mt-auto flex items-center gap-2 pt-6 text-sm font-medium text-purple-700">
-          <span
-            aria-hidden="true"
-            style={accent ? { backgroundColor: accent } : undefined}
-            className={cn("h-2 w-2 shrink-0 rounded-full", accent ? undefined : "bg-purple-300")}
+        <div className="ds-counts">
+          <CountPill
+            count={counts.projects}
+            locale={locale}
+            word={plural(locale, text.index.projects, area.projects)}
+            label={plural(locale, text.index.projectsLabel, area.projects)}
           />
+          <CountPill
+            count={counts.publications}
+            locale={locale}
+            word={plural(locale, text.index.publications, area.publications)}
+            label={plural(locale, text.index.publicationsLabel, area.publications)}
+          />
+        </div>
+        <Link className="ds-lnk" href={href} aria-describedby={titleId}>
           {text.card.explore}
-          <ArrowRight aria-hidden="true" className="h-4 w-4" />
-        </p>
+          <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
+        </Link>
+        {area.slug === SCIENCE_AREA_SLUG ? (
+          <a className="ds-sci" href={KALAVIGYAN_ORIGIN} lang={lang("research.index.scienceTitle")}>
+            <span className="ds-ring">
+              <FlaskConical aria-hidden="true" className="ds-ic" />
+            </span>
+            <span className="ds-stack ds-g4 ds-grow">
+              <span className="ds-eyebrow is-plain">{text.index.scienceName}</span>
+              <span className="ds-h4">{text.index.scienceTitle}</span>
+              <span className="ds-small">{text.index.scienceText}</span>
+            </span>
+            <ArrowUpRight aria-hidden="true" className="ds-ic ds-flip" />
+          </a>
+        ) : null}
       </div>
     </article>
   );

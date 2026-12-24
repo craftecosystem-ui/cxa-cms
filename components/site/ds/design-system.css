@@ -3903,6 +3903,44 @@
     }
 
   }
+  .ds-measure-wide {
+    max-width: 1000px;
+  }
+
+  .ds-band.is-tight {
+    padding-block-start: 72px;
+  }
+
+  .ds-area-row .ds-h2 {
+    font-size: 2.375rem;
+  }
+
+  .ds-area-row.is-solo {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 880px;
+  }
+
+  .ds-area-n {
+    text-transform: uppercase;
+  }
+
+  .ds-sci .ds-grow {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ds-sci .ds-eyebrow {
+    color: var(--ds-gold);
+  }
+
+  .ds-sci .ds-h4 {
+    color: #ffffff;
+  }
+
+  .ds-sci .ds-small {
+    color: var(--ds-lav);
+  }
+
 }
 
 @layer utilities {

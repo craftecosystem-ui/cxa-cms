@@ -75,5 +75,17 @@ export const en = {
     legendLines: "; every line is a project",
     keyboardHint: "Tab into the diagram, then use the arrow keys to move between nodes.",
     noLines: "Nothing in this data joins one node to another, so no line is drawn."
+  },
+  index: {
+    titleThree: "Three ways into every craft.",
+    deck: "Each area gathers its own projects, publications and people.",
+    area: "Area {number}",
+    projects: { one: "project", other: "projects" },
+    publications: { one: "publication", other: "publications" },
+    projectsLabel: { one: "{count} project in this area", other: "{count} projects in this area" },
+    publicationsLabel: { one: "{count} publication in this area", other: "{count} publications in this area" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "The science of craft",
+    scienceText: "What each material does and why, read on KalaVigyan."
   }
 };

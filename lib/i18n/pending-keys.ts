@@ -12,5 +12,15 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "chrome.footer.partnerName",
   "chrome.footer.partnerLine",
   "chrome.footer.copyright",
-  "chrome.footer.homeLabel"
+  "chrome.footer.homeLabel",
+  "research.index.titleThree",
+  "research.index.deck",
+  "research.index.area",
+  "research.index.projects",
+  "research.index.publications",
+  "research.index.projectsLabel",
+  "research.index.publicationsLabel",
+  "research.index.scienceName",
+  "research.index.scienceTitle",
+  "research.index.scienceText"
 ];

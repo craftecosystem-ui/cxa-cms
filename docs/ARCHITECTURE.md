@@ -1191,7 +1191,7 @@ while the script does not, are kept left to right:
   differs from that of the element it is portalled to.
 - Stays LTR: inline `paddingRight: var(--scroll-gutter)` in `MediaLightbox`, `CinematicStory`, `Dialog`
   and `ToastProvider` (the gutter is on the wrong side only while an overlay is open); arrow-key
-  navigation in `MediaLightbox`, `CinematicStory`, `ResearchGraph`, `Calendar` and `Tabs` (ArrowRight
+  navigation in `MediaLightbox`, `CinematicStory`, `Calendar` and `Tabs` (ArrowRight
   still means next); `CitationBlock`'s `area.style.left`; pointer effects (`PointerGlow`,
   `ParticleField`, `SplashCursor`), which follow the pointer and need nothing.
 - The contact form's honeypot in `ContactFormSection` sits at inline `left: -9999px`, and at `right:
