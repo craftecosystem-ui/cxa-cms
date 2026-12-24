@@ -40,6 +40,42 @@ import { bn as researchBn } from "@/lib/i18n/messages/research/bn";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { hi as sharedHi } from "@/lib/i18n/messages/shared/hi";
 import { bn as sharedBn } from "@/lib/i18n/messages/shared/bn";
+import { as as aboutAs } from "@/lib/i18n/messages/about/as";
+import { as as chromeAs } from "@/lib/i18n/messages/chrome/as";
+import { as as commonAs } from "@/lib/i18n/messages/common/as";
+import { as as contactAs } from "@/lib/i18n/messages/contact/as";
+import { as as craftExplorerAs } from "@/lib/i18n/messages/craftExplorer/as";
+import { as as errorsAs } from "@/lib/i18n/messages/errors/as";
+import { as as homeAs } from "@/lib/i18n/messages/home/as";
+import { as as newsletterAs } from "@/lib/i18n/messages/newsletter/as";
+import { as as newsletterMailAs } from "@/lib/i18n/messages/newsletterMail/as";
+import { as as peopleAs } from "@/lib/i18n/messages/people/as";
+import { as as researchAs } from "@/lib/i18n/messages/research/as";
+import { as as sharedAs } from "@/lib/i18n/messages/shared/as";
+import { or as aboutOr } from "@/lib/i18n/messages/about/or";
+import { or as chromeOr } from "@/lib/i18n/messages/chrome/or";
+import { or as commonOr } from "@/lib/i18n/messages/common/or";
+import { or as contactOr } from "@/lib/i18n/messages/contact/or";
+import { or as craftExplorerOr } from "@/lib/i18n/messages/craftExplorer/or";
+import { or as errorsOr } from "@/lib/i18n/messages/errors/or";
+import { or as homeOr } from "@/lib/i18n/messages/home/or";
+import { or as newsletterOr } from "@/lib/i18n/messages/newsletter/or";
+import { or as newsletterMailOr } from "@/lib/i18n/messages/newsletterMail/or";
+import { or as peopleOr } from "@/lib/i18n/messages/people/or";
+import { or as researchOr } from "@/lib/i18n/messages/research/or";
+import { or as sharedOr } from "@/lib/i18n/messages/shared/or";
+import { mni as aboutMni } from "@/lib/i18n/messages/about/mni";
+import { mni as chromeMni } from "@/lib/i18n/messages/chrome/mni";
+import { mni as commonMni } from "@/lib/i18n/messages/common/mni";
+import { mni as contactMni } from "@/lib/i18n/messages/contact/mni";
+import { mni as craftExplorerMni } from "@/lib/i18n/messages/craftExplorer/mni";
+import { mni as errorsMni } from "@/lib/i18n/messages/errors/mni";
+import { mni as homeMni } from "@/lib/i18n/messages/home/mni";
+import { mni as newsletterMni } from "@/lib/i18n/messages/newsletter/mni";
+import { mni as newsletterMailMni } from "@/lib/i18n/messages/newsletterMail/mni";
+import { mni as peopleMni } from "@/lib/i18n/messages/people/mni";
+import { mni as researchMni } from "@/lib/i18n/messages/research/mni";
+import { mni as sharedMni } from "@/lib/i18n/messages/shared/mni";
 import { ta as aboutTa } from "@/lib/i18n/messages/about/ta";
 import { ta as chromeTa } from "@/lib/i18n/messages/chrome/ta";
 import { ta as commonTa } from "@/lib/i18n/messages/common/ta";
@@ -520,6 +556,48 @@ const CATALOGUES = {
     people: peopleMl,
     research: researchMl,
     shared: sharedMl
+  },
+  as: {
+    about: aboutAs,
+    chrome: chromeAs,
+    common: commonAs,
+    contact: contactAs,
+    craftExplorer: craftExplorerAs,
+    errors: errorsAs,
+    home: homeAs,
+    newsletter: newsletterAs,
+    newsletterMail: newsletterMailAs,
+    people: peopleAs,
+    research: researchAs,
+    shared: sharedAs
+  },
+  or: {
+    about: aboutOr,
+    chrome: chromeOr,
+    common: commonOr,
+    contact: contactOr,
+    craftExplorer: craftExplorerOr,
+    errors: errorsOr,
+    home: homeOr,
+    newsletter: newsletterOr,
+    newsletterMail: newsletterMailOr,
+    people: peopleOr,
+    research: researchOr,
+    shared: sharedOr
+  },
+  mni: {
+    about: aboutMni,
+    chrome: chromeMni,
+    common: commonMni,
+    contact: contactMni,
+    craftExplorer: craftExplorerMni,
+    errors: errorsMni,
+    home: homeMni,
+    newsletter: newsletterMni,
+    newsletterMail: newsletterMailMni,
+    people: peopleMni,
+    research: researchMni,
+    shared: sharedMni
   }
 } satisfies Record<PrefixedLocale, Catalogue> & Partial<Record<Exclude<LanguageCode, "en">, Catalogue>>;
 
