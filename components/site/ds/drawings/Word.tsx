@@ -35,6 +35,8 @@ interface Fit {
   fontSize?: number;
 }
 
+const MIN_SIZE = 12;
+
 const FLIP: Record<Anchor, Anchor> = { start: "end", middle: "middle", end: "start" };
 
 export function cssTimes(delay: string, span?: string): CSSProperties {
@@ -46,7 +48,7 @@ function scriptFit(plain: string, size: number, room: number, fill: boolean): Fi
   const natural = advance(plain) * size;
   if (natural <= 0) return {};
   if (fill) {
-    const fontSize = Math.min(size * 1.25, Math.max(size * 0.8, (size * room) / natural));
+    const fontSize = Math.min(size * 1.25, Math.max(MIN_SIZE, size * 0.8, (size * room) / natural));
     return { length: room, adjust: "spacingAndGlyphs", fontSize: Math.round(fontSize * 100) / 100 };
   }
   return natural > room ? { length: room, adjust: "spacingAndGlyphs" } : {};

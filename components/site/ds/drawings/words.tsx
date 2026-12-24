@@ -40,11 +40,11 @@ function word(locale: Locale, key: MessageKey): DrawingWord {
   return { text, plain: text, lang, rtl };
 }
 
-function named(locale: Locale, key: MessageKey, values: { name?: string }): DrawingWord {
+function named(locale: Locale, key: MessageKey, values: { name: string }): DrawingWord {
   const { english, messages, lang, rtl } = shown(locale, key);
   const template = textAt(messages, key);
   const institute = messages.home.iitName;
-  const name = values.name ?? "";
+  const { name } = values;
   return {
     text: english ? fill(template, { name, institute }) : fillNodes(template, { name: <tspan lang="en">{name}</tspan>, institute }),
     plain: fill(template, { name: name.toUpperCase(), institute }),
@@ -71,7 +71,7 @@ export function ringsDrawing(locale: Locale, name: string): DrawingLabel & { wor
   };
 }
 
-export function loomDrawing(locale: Locale): DrawingLabel & { words: CraftLoomWords } {
+export function loomDrawing(locale: Locale, name: string): DrawingLabel & { words: CraftLoomWords } {
   return {
     ...labelOf(locale, "drawings.loom.label"),
     words: {
@@ -84,7 +84,7 @@ export function loomDrawing(locale: Locale): DrawingLabel & { words: CraftLoomWo
       stone: word(locale, "drawings.loom.stone"),
       paper: word(locale, "drawings.loom.paper"),
       misc: word(locale, "drawings.loom.misc"),
-      selvedge: named(locale, "drawings.loom.selvedge", {}),
+      selvedge: named(locale, "drawings.loom.selvedge", { name }),
       archive: word(locale, "drawings.loom.archive"),
       documentation: word(locale, "drawings.loom.documentation"),
       research: word(locale, "drawings.loom.research"),

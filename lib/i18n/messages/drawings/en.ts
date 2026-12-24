@@ -18,7 +18,7 @@ export const en = {
     stone: "Stone",
     paper: "Paper",
     misc: "Miscellaneous",
-    selvedge: "Centre of Excellence · {institute}",
+    selvedge: "{name} · {institute}",
     archive: "The archive",
     documentation: "Documentation",
     research: "Research",
