@@ -227,13 +227,7 @@ const archivoNarrow = localFont({
 /**
  * ── Monospace ────────────────────────────────────────────────────────────────────────────────
  *
- * ⚠ This does NOT become `font-mono`. That key points at `--font-mono`, which nothing in the project
- * defines, so `font-mono` has always resolved to the face around it (an unresolvable var() voids the
- * declaration) — not a monospace at all — and 83 places across
- * 40 files are set that way today, nearly all of them studio identifiers and JSON diffs. Defining
- * `--font-mono` here would restyle every one of them in a commit about adding fonts, and would change
- * the metrics of the audit log's `<pre>` blocks and the recovery-code inputs at the same time. So the
- * real face gets its own key, `font-jetbrains-mono`, and a screen opts in. See `--font-mono` in app/globals.css.
+ * `font-mono` and `font-jetbrains-mono` both resolve to it (`--font-mono` in app/globals.css).
  */
 const jetbrainsMono = localFont({
   src: [

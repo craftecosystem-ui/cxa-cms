@@ -113,14 +113,11 @@
     var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
   --font-serif:
     var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
-  /* ⚠ `font-mono` HAS NEVER BEEN A MONOSPACE, AND THIS LINE KEEPS IT THAT WAY ON PURPOSE. Under Tailwind 3 its
-     stack began `var(--font-mono)`, which nothing defines, and a var() that cannot resolve makes the whole
-     declaration invalid — so every `font-mono` (83 places across 40 files) simply inherited the face
-     around it. (The old config's note said "the system monospace"; the browser disagreed.) In a Tailwind 4
-     `@theme` this name IS that variable, so it points at one nothing defines, which reproduces exactly
-     that. JetBrains Mono is the separate `jetbrains-mono` key; making `font-mono` mean it is a typography
-     change for its own commit — see docs/OUTSTANDING.md. */
-  --font-mono: var(--font-mono-undefined);
+  /* `font-mono` is JetBrains Mono (since 2026-12-24). Until then it pointed at a variable nothing defined,
+     so its 83 uses (addresses, slugs, keys, JSON, BibTeX, code) inherited the face around them. The file is
+     not preloaded: only a page that shows one of them fetches it. */
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-source-serif:
     var(--font-source-serif), ui-serif, Georgia, Cambria, serif;
   --font-newsreader: var(--font-newsreader), ui-serif, Georgia, Cambria, serif;
@@ -430,14 +427,11 @@
     font: inherit;
   }
 
-  /* Tailwind 3's preflight set code, kbd, samp and pre in the configured mono stack, which began with the
-     undefined `var(--font-mono)` and so inherited the surrounding face (see `--font-mono` in `@theme`).
-     Tailwind 4's preflight falls back to the system monospace instead; this keeps what readers saw. */
   code,
   kbd,
   samp,
   pre {
-    font-family: var(--font-mono-undefined);
+    font-family: var(--font-mono);
   }
 }
 

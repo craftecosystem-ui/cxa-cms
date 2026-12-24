@@ -81,12 +81,12 @@ These four slots are the site's default voice and are unchanged:
 | `font-sans` | `--font-inter` | Inter — body/UI | 100–900 |
 | `font-display` | `--font-jakarta` | Plus Jakarta Sans — headings | 200–800 |
 | `font-serif` | — | **alias of `font-display`** — NOT a serif | — |
-| `font-mono` | — | **undefined** — resolves to the system monospace | — |
+| `font-mono` | `--font-jetbrains-mono` | JetBrains Mono — addresses, keys, code | 100–800 |
 
 Everything else in the library is an **additive key**: ten further families (six serifs including
 Source Serif 4, Lora, Crimson Pro, Newsreader, Fraunces and Playfair Display; Work Sans and Figtree;
 Archivo Narrow; JetBrains Mono), ten of the twelve with a **true drawn italic**. Nothing was repointed.
-`font-jetbrains-mono` is the real monospace; `font-mono` is still the system stack.
+`font-mono` and `font-jetbrains-mono` both name JetBrains Mono.
 
 ⚠ **Emit `face.fontClass` verbatim. Never build `` `font-${key}` ``** — a class assembled at run time
 never appears in the source Tailwind scans, is purged, and silently does nothing (§5).

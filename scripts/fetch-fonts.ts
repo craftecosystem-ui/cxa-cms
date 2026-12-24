@@ -387,7 +387,7 @@ const ROSTER: readonly RosterEntry[] = [
     purpose:
       "A monospace with tabular figures, for citations, DOIs, accession numbers, file paths, code and any column of numbers that has to line up. Every figure is the same width at every weight, so a total does not shift when a row is emphasised.",
     cautions:
-      "⚠ The `font-mono` Tailwind key does NOT resolve to this face. It points at `--font-mono`, which nothing in the project defines, so `font-mono` renders as the reader's system monospace. Use `font-jetbrains-mono` to actually get this file. And it is a code face: at paragraph length it is tiring — set the figures and the identifiers in it, not the prose around them.",
+      "`font-mono` and `font-jetbrains-mono` both resolve to this face. It is a code face: at paragraph length it is tiring — set the figures and the identifiers in it, not the prose around them.",
     preload: false
   }
 ];

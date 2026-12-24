@@ -130,9 +130,6 @@ fix each one needs.
 - **Smaller image sizes are never regenerated.** A picture above `DERIVE_MAX_BYTES`, or one whose sizes
   failed, keeps serving the full-size file; the only remedy is replacing it. Fix: a "make sizes again"
   action on the media item.
-- **`font-mono` is not a monospace.** It points at a variable nothing defines, so it inherits the face
-  around it (as it always has — app/globals.css says why); `font-jetbrains-mono` is the working key. Fix:
-  point `--font-mono` at JetBrains Mono, and check the 83 places that use it.
 - **A category or tag rename reindexes at most `REINDEX_LIMIT` articles at once.** The rest keep their
   old label in the site search until the next *Rebuild index*. Fix: queue the remainder.
 - **Plain-markdown images in an MDX article render nothing.** The public page no longer explains this
