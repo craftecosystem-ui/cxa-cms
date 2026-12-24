@@ -21,58 +21,76 @@
  */
 
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
-import { createScriptClient } from "./db";
-import type { Prisma } from "@prisma/client";
+import { createScriptDatabase } from "./db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { MutationUpdateInput } from "@prisma/orm-postgres/orm-client";
+import type { Contract } from "../prisma/contract.d";
+import type { DbClient } from "../lib/database";
 import { faqSectionSchema } from "../lib/sections/schema";
 import { reindexAll } from "../lib/search/index";
 // The index is rebuilt through the app's own client (lib/db), a second pool to close at the end.
-import { prisma as appPrisma } from "../lib/db";
+import { closeDatabase as closeAppDatabase } from "../lib/db";
 
-const prisma = createScriptClient();
+const { db, close } = createScriptDatabase();
 const APPLY = process.argv.includes("--apply");
 const USER_AGENT = "scripts/fix-content-2026-11-23.ts (operator script)";
 
-type Tx = Prisma.TransactionClient;
 type Row = { id: string } & Record<string, unknown>;
 type Fields = Record<string, readonly [from: string | null, to: string]>;
+type UpdateOf<Model extends string> = MutationUpdateInput<Contract, Model, "public">;
 
 interface Target {
   entityType: string;
   /** How the record is named in the output and the audit entry. */
   name: string;
-  find(tx: Tx): Promise<Row | null>;
-  update(tx: Tx, id: string, data: Record<string, string>): Promise<Row>;
+  find(tx: DbClient): Promise<Row | null>;
+  update(tx: DbClient, id: string, data: Record<string, string>): Promise<Row>;
+}
+
+/**
+ * The row an update wrote. Prisma 7's `update` threw (P2025) for a row that had gone, which rolled the
+ * record's transaction back and stopped the run; Prisma 8's `updateFirst` answers null, so this throws in
+ * its place.
+ */
+function written<Value>(what: string, row: Value | null): Value {
+  if (row === null) throw new Error(`${what} is no longer there to update.`);
+  return row;
 }
 
 const person = (slug: string): Target => ({
   entityType: "Person",
   name: `person ${slug}`,
-  find: (tx) => tx.person.findFirst({ where: { slug, deletedAt: null } }),
-  update: (tx, id, data) => tx.person.update({ where: { id }, data: data as Prisma.PersonUpdateInput })
+  find: (tx) => tx.orm.public.Person.where({ slug, deletedAt: null }).first(),
+  update: async (tx, id, data) =>
+    written(`person ${slug}`, await tx.orm.public.Person.where({ id }).updateFirst(data as UpdateOf<"Person">))
 });
 const publication = (slug: string): Target => ({
   entityType: "Publication",
   name: `publication ${slug}`,
-  find: (tx) => tx.publication.findFirst({ where: { slug, deletedAt: null } }),
-  update: (tx, id, data) => tx.publication.update({ where: { id }, data: data as Prisma.PublicationUpdateInput })
+  find: (tx) => tx.orm.public.Publication.where({ slug, deletedAt: null }).first(),
+  update: async (tx, id, data) =>
+    written(`publication ${slug}`, await tx.orm.public.Publication.where({ id }).updateFirst(data as UpdateOf<"Publication">))
 });
 const album = (slug: string): Target => ({
   entityType: "GalleryAlbum",
   name: `album ${slug}`,
-  find: (tx) => tx.galleryAlbum.findFirst({ where: { slug, deletedAt: null } }),
-  update: (tx, id, data) => tx.galleryAlbum.update({ where: { id }, data: data as Prisma.GalleryAlbumUpdateInput })
+  find: (tx) => tx.orm.public.GalleryAlbum.where({ slug, deletedAt: null }).first(),
+  update: async (tx, id, data) =>
+    written(`album ${slug}`, await tx.orm.public.GalleryAlbum.where({ id }).updateFirst(data as UpdateOf<"GalleryAlbum">))
 });
 const event = (slug: string): Target => ({
   entityType: "CoeEvent",
   name: `event ${slug}`,
-  find: (tx) => tx.coeEvent.findFirst({ where: { slug, deletedAt: null } }),
-  update: (tx, id, data) => tx.coeEvent.update({ where: { id }, data: data as Prisma.CoeEventUpdateInput })
+  find: (tx) => tx.orm.public.CoeEvent.where({ slug, deletedAt: null }).first(),
+  update: async (tx, id, data) =>
+    written(`event ${slug}`, await tx.orm.public.CoeEvent.where({ id }).updateFirst(data as UpdateOf<"CoeEvent">))
 });
 const media = (id: string, fileName: string): Target => ({
   entityType: "MediaAsset",
   name: `picture ${fileName}`,
-  find: (tx) => tx.mediaAsset.findFirst({ where: { id, deletedAt: null } }),
-  update: (tx, rowId, data) => tx.mediaAsset.update({ where: { id: rowId }, data: data as Prisma.MediaAssetUpdateInput })
+  find: (tx) => tx.orm.public.MediaAsset.where({ id, deletedAt: null }).first(),
+  update: async (tx, rowId, data) =>
+    written(`picture ${fileName}`, await tx.orm.public.MediaAsset.where({ id: rowId }).updateFirst(data as UpdateOf<"MediaAsset">))
 });
 
 const SHRISTI = "Shristi O Anusandhan";
@@ -229,7 +247,7 @@ function show(value: unknown): string {
 }
 
 async function applyChange(target: Target, fields: Fields): Promise<"changed" | "done" | "conflict" | "missing"> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const row = await target.find(tx);
     if (!row) {
       console.log(`  MISSING   ${target.name}`);
@@ -251,24 +269,22 @@ async function applyChange(target: Target, fields: Fields): Promise<"changed" | 
     }
     if (!APPLY) return "changed";
     const after = await target.update(tx, row.id, data);
-    await tx.auditLog.create({
-      data: {
-        action: "UPDATE",
-        entityType: target.entityType,
-        entityId: row.id,
-        entityLabel: String(after.title ?? after.name ?? after.fileName ?? target.name),
-        before: JSON.parse(JSON.stringify(row)) as Prisma.InputJsonValue,
-        after: JSON.parse(JSON.stringify(after)) as Prisma.InputJsonValue,
-        userAgent: USER_AGENT
-      }
+    await tx.orm.public.AuditLog.create({
+      action: "UPDATE",
+      entityType: target.entityType,
+      entityId: row.id,
+      entityLabel: String(after.title ?? after.name ?? after.fileName ?? target.name),
+      before: JSON.parse(JSON.stringify(row)) as JsonValue,
+      after: JSON.parse(JSON.stringify(after)) as JsonValue,
+      userAgent: USER_AGENT
     });
     return "changed";
   });
 }
 
 async function addFaq(): Promise<"changed" | "done" | "missing"> {
-  return prisma.$transaction(async (tx) => {
-    const page = await tx.page.findFirst({ where: { slug: "about", deletedAt: null }, include: { sections: true } });
+  return db.transaction(async (tx) => {
+    const page = await tx.orm.public.Page.where({ slug: "about", deletedAt: null }).include("sections").first();
     if (!page) {
       console.log("  MISSING   page about");
       return "missing";
@@ -277,18 +293,21 @@ async function addFaq(): Promise<"changed" | "done" | "missing"> {
     const position = Math.max(-1, ...page.sections.map((section) => section.position)) + 1;
     console.log(`  ${APPLY ? "ADDED" : "WOULD ADD"} page about: a HIDDEN FAQ block at position ${position}, ${FAQ.items.length} questions`);
     if (!APPLY) return "changed";
-    const section = await tx.pageSection.create({
-      data: { pageId: page.id, type: "FAQ", position, label: FAQ_LABEL, data: FAQ as Prisma.InputJsonValue, isVisible: false }
+    const section = await tx.orm.public.PageSection.create({
+      pageId: page.id,
+      type: "FAQ",
+      position,
+      label: FAQ_LABEL,
+      data: FAQ as JsonValue,
+      isVisible: false
     });
-    await tx.auditLog.create({
-      data: {
-        action: "CREATE",
-        entityType: "PageSection",
-        entityId: section.id,
-        entityLabel: `${page.title} — ${FAQ_LABEL}`,
-        after: JSON.parse(JSON.stringify(section)) as Prisma.InputJsonValue,
-        userAgent: USER_AGENT
-      }
+    await tx.orm.public.AuditLog.create({
+      action: "CREATE",
+      entityType: "PageSection",
+      entityId: section.id,
+      entityLabel: `${page.title} — ${FAQ_LABEL}`,
+      after: JSON.parse(JSON.stringify(section)) as JsonValue,
+      userAgent: USER_AGENT
     });
     return "changed";
   });
@@ -316,4 +335,4 @@ main()
     console.error(error);
     process.exitCode = 1;
   })
-  .finally(() => Promise.all([prisma.$disconnect(), appPrisma.$disconnect()]));
+  .finally(() => Promise.all([close(), closeAppDatabase()]));
