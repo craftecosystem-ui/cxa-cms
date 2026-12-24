@@ -60,6 +60,12 @@
  *     biography in the third person, keeping the CV's facts. Research interests that an import had split
  *     on commas are joined back into the items they were written as. The posters' alt text gives their
  *     dates as the rest of the site writes dates.
+ *  8. The journal publication, the Muse India feature "Craft as Art, Knowledge and Livelihood", is
+ *     checked against the journal's own pages (museindia.com, Issue 130, Nov-Dec 2026). Its author line
+ *     lists every contributor the feature prints, in the order of its contents and spelt as each piece's
+ *     byline gives the name; it gains its issue number; an abstract that repeated the title and keywords
+ *     that were the title cut at its commas are cleared, since the journal prints neither; and the
+ *     Centre authors linked to their profiles are put in the printed order.
  *
  * EVERY CHANGE NAMES WHAT IT EXPECTS TO FIND. A record already in its new state is skipped, so a second
  * run does nothing; a record holding anything else has been edited since this was written, and it is
@@ -167,8 +173,8 @@ const DABU = "/craft-explorer/dabu-hand-block-printing";
 const ARTICLE_3_SLUG = "the-3rd-toolkit-workshop-documented-five-mud-based-craft-traditions";
 const ARTICLE_3_TITLE = "The 3rd Toolkit Workshop documented five mud-based craft traditions";
 const ARTICLE_3 = `/news/${ARTICLE_3_SLUG}`;
-const ARTICLE_4_SLUG = "the-4th-toolkit-workshop-documented-six-stone-craft-traditions";
-const ARTICLE_4_TITLE = "The 4th Toolkit Workshop documented six stone craft traditions";
+const ARTICLE_4_SLUG = "the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions";
+const ARTICLE_4_TITLE = "The 4th Toolkit Workshop documented stone carving and inlay traditions";
 const ARTICLE_4 = `/news/${ARTICLE_4_SLUG}`;
 
 /** Words an artisan said in a recorded interview session, as the session's approved translation gives them. */
@@ -316,7 +322,7 @@ const ARTICLES: readonly Article[] = [
     slug: ARTICLE_3_SLUG,
     title: ARTICLE_3_TITLE,
     excerpt:
-      "Fourteen artisans of terracotta, clay dolls, blue pottery, black pottery and Lippan mud-and-mirror work were at IIT Kharagpur from 14 to 23 September 2026. This is what the Centre recorded.",
+      "Fifteen artisans of terracotta, clay dolls, blue pottery, black pottery and Lippan mud-and-mirror work were at IIT Kharagpur from 14 to 23 September 2026. This is what the Centre recorded.",
     cover: { asset: "cmtskvfxl0001jr04ioj3tpf5", name: "the third workshop's poster" },
     body: doc(
       p(
@@ -324,20 +330,20 @@ const ARTICLES: readonly Article[] = [
         `${CENTRE}, IIT Kharagpur, in collaboration with the ${DCH}.`
       ),
       h2("The artisans"),
-      p("Fourteen artisans of five traditions came from four states:"),
+      p("Fifteen artisans of five traditions came from four states:"),
       ul(
         ["Krishnanagar terracotta: Dhiren Chandra Pal of Bankura, and Biplab Pal, Dipankar Kundu and Shantu Roy of Nadia, West Bengal;"],
-        ["Ghurni clay doll craft: Shibu Biswas, of Nadia;"],
+        ["Ghurni clay doll craft: Satyajit Pal and Shibu Biswas, of Nadia;"],
         ["Jaipur blue pottery: Manisha Verma, Nandkishor Kumawat and Reena Parajapati, of Jaipur, Rajasthan;"],
         ["Nizamabad black pottery: Deepak Prajapati, Vikash Prajapati and Vivek Kumar Prajapati, of Azamgarh, Uttar Pradesh;"],
         ["Lippan mud-and-mirror work: Monika Thacker and Priya Jethwa of Kachchh, and Nayanaben Rajendrabhai Bamaniya of Gir Somnath, Gujarat."]
       ),
       p(
-        "Researchers held 19 recorded interview sessions with the artisans between 16 and 23 September, in Hindi and Bengali, and documented the crafts’ tools, objects and processes in photographs and video. Asked what is hardest about his craft, Deepak Prajapati spoke of the clay, in words translated from Hindi:"
+        "Researchers held 19 recorded interview sessions with the artisans between 16 and 23 September, in Hindi and Bengali, and documented the crafts’ tools, objects and processes in photographs and video. Asked whether meeting so many other artists at the workshop had helped him, Shantu Roy spoke of the potter’s wheel, in words translated from Bengali:"
       ),
       quote(
-        "Getting clay is very difficult, and during the rainy season, the ponds fill up with water. … So we have to collect our clay before the monsoon so that it sustains our work for the entire year.",
-        "Deepak Prajapati, Nizamabad black pottery"
+        "Certainly, so many people, so many artisans have come here. Even though I have come here with an art background, … I am learning a great deal from them about their techniques. … I didn’t know the chak [the potter’s wheel] before, now I have mastered the chak work a bit. I learnt it from them. Who else besides a potter could have taught me this?",
+        "Shantu Roy, Krishnanagar terracotta"
       ),
       h2("What the record holds"),
       p("As of December 2026, the workshop’s records in the Centre’s Field Repository hold:"),
@@ -366,7 +372,7 @@ const ARTICLES: readonly Article[] = [
     slug: ARTICLE_4_SLUG,
     title: ARTICLE_4_TITLE,
     excerpt:
-      "From 12 to 23 November 2026, artisans of six stone carving and inlay traditions worked at IIT Kharagpur while the Centre recorded their tools, materials and processes.",
+      "From 12 to 23 November 2026, thirteen artisans of India’s stone carving and inlay traditions worked at IIT Kharagpur while the Centre recorded their tools, materials and processes.",
     cover: { picture: "w4-01.jpg", name: "the fourth workshop's album cover" },
     body: doc(
       p(
@@ -374,7 +380,10 @@ const ARTICLES: readonly Article[] = [
         `${CENTRE}, IIT Kharagpur, in collaboration with the ${DCH}.`
       ),
       h2("The artisans"),
-      p("The workshop’s records document the work of ten artisans, from six traditions in four states:"),
+      p(
+        "Thirteen artisans took part. The workshop brought together master artisans of Varanasi soft stone jali work and Agra marble inlay from Uttar Pradesh, Mahabalipuram stone sculpture from Tamil Nadu, Konark stone carving from Odisha, the agates of Cambay from Gujarat, and the stone carving traditions of Meghalaya and of Mysuru in Karnataka."
+      ),
+      p("The Centre’s records document the work of ten of them:"),
       ul(
         ["Agra marble inlay: Fahim and Moin Khan, of Agra, Uttar Pradesh;"],
         ["Varanasi soft stone jali work: Aadarsh Kr. Maurya, Rajesh Yadav and Uday Pratap Maurya, of Varanasi, Uttar Pradesh;"],
@@ -383,8 +392,9 @@ const ARTICLES: readonly Article[] = [
         ["Mahabalipuram stone sculpture: Mathivanan, of Kanchipuram, Tamil Nadu;"],
         ["Mysuru stone carving: Sandesh P, of Mysuru, Karnataka."]
       ),
+      p("Khargeswar, Mansuri Mohammad Yaasin and Jamesdonald Kharsyntiew also took part."),
       p(
-        "Researchers held 17 recorded interview sessions with them between 13 and 16 November, in Hindi, English and Odia. Alongside the interviews, the artisans’ tools, finished pieces and methods were documented in photographs and video. Two of them, in their own words:"
+        "Researchers held 17 recorded interview sessions between 13 and 16 November, in Hindi, English and Odia. Alongside the interviews, the artisans’ tools, finished pieces and methods were documented in photographs and video. Two of the artisans, in their own words:"
       ),
       quote(
         "No matter how advanced the latest machine you bring in, handwork remains handwork.",
@@ -852,7 +862,7 @@ const ALBUMS: readonly AlbumPlan[] = [
     create: {
       title: "Fourth Workshop on Stone Craft Traditions",
       description:
-        "Photographs from the 4th Toolkit Workshop of Shristi O Anusandhan, held at IIT Kharagpur from 12 to 23 November 2026, where artisans of Agra marble inlay, Varanasi soft stone jali work, Konark and Puri stone carving, Mahabalipuram stone sculpture and Mysuru stone carving demonstrated their crafts.",
+        "Photographs from the 4th Toolkit Workshop of Shristi O Anusandhan, on the stone craft traditions of India, held at IIT Kharagpur from 12 to 23 November 2026.",
       category: "Workshop",
       location: "Rajendra Mishra School of Engineering Entrepreneurship",
       happenedOn: "2026-11-12T00:00:00.000Z"
@@ -1005,14 +1015,14 @@ const EVENT_3_ROW = {
   title: "Shristi O Anusandhan: 3rd Toolkit Workshop on Mud-Based Craft Traditions",
   subtitle: null,
   summary:
-    "The 3rd Toolkit Workshop under Shristi O Anusandhan, on the mud-based craft traditions of India, was held from 14 to 23 September 2026 at IIT Kharagpur. It brought together 14 artisans from four states, whose tools, materials and processes the Centre documented.",
+    "The 3rd Toolkit Workshop under Shristi O Anusandhan, on the mud-based craft traditions of India, was held from 14 to 23 September 2026 at IIT Kharagpur. It brought together 15 artisans from four states, whose tools, materials and processes the Centre documented.",
   body: doc(
     p(
       `The 3rd Toolkit Workshop under Shristi O Anusandhan, on the mud-based craft traditions of India, was held from 14 to 23 September 2026 at the ${RMSOEE}. It was organised by the `,
       `${CENTRE}, IIT Kharagpur, in collaboration with the ${DCH}.`
     ),
     p(
-      "Fourteen artisans came from Gujarat, Rajasthan, Uttar Pradesh and West Bengal, practising Krishnanagar terracotta, Ghurni clay dolls, Jaipur blue pottery, Nizamabad black pottery and Lippan mud-and-mirror work."
+      "Fifteen artisans came from Gujarat, Rajasthan, Uttar Pradesh and West Bengal, practising Krishnanagar terracotta, Ghurni clay dolls, Jaipur blue pottery, Nizamabad black pottery and Lippan mud-and-mirror work."
     ),
     p(
       "Researchers held 19 recorded interview sessions with the artisans, in Hindi and Bengali, and documented their tools, objects and processes in photographs and video."
@@ -1396,17 +1406,17 @@ const EVENT_4_AFTER = {
   title: "Shristi O Anusandhan: 4th Toolkit Workshop on Stone Craft Traditions",
   subtitle: null,
   summary:
-    "The 4th Toolkit Workshop under Shristi O Anusandhan, on the stone craft traditions of India, was held from 12 to 23 November 2026 at IIT Kharagpur. Artisans of six stone carving and inlay traditions, from Uttar Pradesh, Odisha, Tamil Nadu and Karnataka, demonstrated their tools, materials and processes, which the Centre documented.",
+    "The 4th Toolkit Workshop under Shristi O Anusandhan, on the stone craft traditions of India, was held from 12 to 23 November 2026 at IIT Kharagpur. Thirteen artisans of India’s stone carving and inlay traditions demonstrated their tools, materials and processes, which the Centre documented.",
   body: doc(
     p(
       `The 4th Toolkit Workshop under Shristi O Anusandhan, on the stone craft traditions of India, was held from 12 to 23 November 2026 at the ${RMSOEE}. It was organised by the `,
       `${CENTRE}, IIT Kharagpur, in collaboration with the ${DCH}.`
     ),
     p(
-      "Its records document the work of ten artisans of six traditions: Agra marble inlay and Varanasi soft stone jali work from Uttar Pradesh, Konark stone carving and Puri soft stone carving from Odisha, Mahabalipuram stone sculpture from Tamil Nadu, and Mysuru stone carving from Karnataka."
+      "Thirteen artisans took part, master artisans of Varanasi soft stone jali work and Agra marble inlay from Uttar Pradesh, Mahabalipuram stone sculpture from Tamil Nadu, Konark stone carving from Odisha, the agates of Cambay from Gujarat, and the stone carving traditions of Meghalaya and of Mysuru in Karnataka."
     ),
     p(
-      "Researchers held 17 recorded interview sessions with the artisans, in Hindi, English and Odia, and documented their tools, finished pieces and methods in photographs and video."
+      "Researchers held 17 recorded interview sessions, in Hindi, English and Odia, and documented the artisans’ tools, finished pieces and methods in photographs and video."
     ),
     p(
       "Who took part, and what the workshop recorded, from 62 tools and 21 objects to six step-by-step process records, is set out in the article ",
@@ -1749,7 +1759,12 @@ async function applyFix(fix: Fix): Promise<Outcome> {
         pending.push(change);
       }
     }
-    if (pending.length === 0) return "done";
+    const authors = fix.entityType === "Publication" ? await publicationAuthorOrder(tx, fix.key, model.id(row)) : null;
+    if (authors?.problem) {
+      console.log(`  SKIPPED   ${fix.entityType} ${fix.key}: ${authors.problem} — edited since; record left alone`);
+      return "conflict";
+    }
+    if (pending.length === 0 && !authors?.moves.length) return "done";
     const added = pending.flatMap((change) => {
       if (change.kind !== "set" || !change.to || typeof change.to !== "object" || !("type" in change.to)) return [];
       const before = new Set(change.from && typeof change.from === "object" && "type" in change.from ? linksOf(change.from as DocNode) : []);
@@ -1762,20 +1777,29 @@ async function applyFix(fix: Fix): Promise<Outcome> {
     }
     console.log(`  ${APPLY ? "CHANGED" : "WOULD CHANGE"} ${fix.entityType} ${fix.key} (${model.label(row)}):`);
     for (const change of pending) console.log(`      ${describe(change)}`);
+    if (authors?.moves.length) {
+      console.log(`      Centre authors, in the order the feature prints them\n        ${authors.before.join(", ")}\n     -> ${PUBLICATION_AUTHORS.join(", ")}`);
+    }
     if (!APPLY) return "changed";
     const data: Row = {};
     for (const [field, value] of Object.entries(values)) {
       data[field] = value === null && typeof row[field] === "object" ? Prisma.JsonNull : value;
     }
-    const after = (await model.update(tx, row, data)) as Row;
+    const after = pending.length > 0 ? ((await model.update(tx, row, data)) as Row) : row;
+    for (const move of authors?.moves ?? []) {
+      await tx.publicationAuthor.update({
+        where: { publicationId_personId: { publicationId: model.id(row), personId: move.personId } },
+        data: { position: move.position }
+      });
+    }
     await tx.auditLog.create({
       data: {
         action: "UPDATE",
         entityType: fix.entityType,
         entityId: model.id(row),
         entityLabel: model.label(after),
-        before: snapshot(row),
-        after: snapshot(after),
+        before: snapshot(authors ? { ...row, centreAuthors: authors.before } : row),
+        after: snapshot(authors ? { ...after, centreAuthors: PUBLICATION_AUTHORS } : after),
         userAgent: USER_AGENT
       }
     });
@@ -2111,7 +2135,11 @@ const FIXES: readonly Fix[] = [
     entityType: "Publication",
     key: "craft-as-art-knowledge-and-livelihood-a-collection-of-essays-interviews-and-photo-features",
     changes: [
-      { kind: "set", field: "venue", from: "museindia the literary ejournal", to: "Muse India", why: "the journal's name as it styles itself (museindia.com)" }
+      { kind: "set", field: "venue", from: "museindia the literary ejournal", to: "Muse India", why: "the journal's name as it styles itself (museindia.com)" },
+      { kind: "set", field: "authorLine", from: "Priyadarshi Patnaik and Pinaki Gayen, Ankit Kumar and Saurav Kumar, G. Manojit Rao and Ankur Das, Sayoni Mondal and Madhur Singh Pradhan, Meenakshi Samanta, Debajyoti Swain Acharya, Suvadeep Swain Acharya, Nandini Talukdar and Subham Mondal", to: "Priyadarshi Patnaik, Pinaki Gayen, Ankit Kumar, Saurav Kumar, Debajyoti Swain Acharya, Suvadeep Swain Acharya, G Manojit Rao, Ankur Kumar Das, Subham Mondal, Nandini Talukder, Madhur Singh Pradhan, Sayoni Mondal, Pritha Banerjee, Mahashweta Mondal, Meenakshi Samanta, Arundhati Patnaik, Ishita Mondal, Sugandhaa Pandey, Rahul Pandit and Rinke de Haan", why: "every contributor the feature prints, in the order of its contents and spelt as each piece's byline gives the name (museindia.com, Issue 130): seven contributors were missing, and Ankur Kumar Das, Nandini Talukder, G Manojit Rao and the order of Madhur Singh Pradhan and Sayoni Mondal were not as printed" },
+      { kind: "set", field: "issue", from: null, to: "130", why: "the issue the feature appeared in: Issue 130 (Nov-Dec 2026)" },
+      { kind: "set", field: "abstract", from: "Craft as Art, Knowledge and Livelihood: A Collection of Essays, Interviews and Photo-Features", to: null, why: "it repeated the title; the journal prints no abstract" },
+      { kind: "set", field: "keywords", from: ["Craft as Art","Knowledge and Livelihood: A Collection of Essays","Interviews and Photo-Features"], to: [], why: "the title cut at its commas, not keywords; the journal gives none" }
     ]
   },
   {
@@ -2136,6 +2164,56 @@ const FIXES: readonly Fix[] = [
     ]
   }
 ];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. The publication's Centre authors, in the order the feature prints them
+// ─────────────────────────────────────────────────────────────────────────────
+
+const PUBLICATION = "craft-as-art-knowledge-and-livelihood-a-collection-of-essays-interviews-and-photo-features";
+
+/** The contributors with a profile on this site, in the order of the feature's contents (museindia.com, Issue 130). */
+const PUBLICATION_AUTHORS: readonly string[] = [
+  "priyadarshi-patnaik",
+  "ankit-kumar",
+  "saurav-kumar",
+  "debajyoti-swain-acharya",
+  "suvadeep-swain-acharya",
+  "g-manojit-rao",
+  "ankur-kumar-das",
+  "subham-mondal",
+  "nandini-talukder",
+  "madhur-singh-pradhan",
+  "sayoni-mondal",
+  "meenakshi-samanta"
+];
+
+interface AuthorOrder {
+  problem: string | null;
+  before: string[];
+  moves: { personId: string; position: number }[];
+}
+
+/**
+ * Where the publication's linked Centre authors stand against the printed order. Applied with the
+ * publication's own fields, in its transaction and under its one audit entry; any other set of links
+ * means they were edited since this was written, and the record is left alone.
+ */
+async function publicationAuthorOrder(tx: Tx, key: string, publicationId: string): Promise<AuthorOrder | null> {
+  if (key !== PUBLICATION) return null;
+  const links = await tx.publicationAuthor.findMany({
+    where: { publicationId },
+    select: { personId: true, position: true, person: { select: { slug: true } } },
+    orderBy: { position: "asc" }
+  });
+  const before = links.map((link) => link.person.slug);
+  if (before.length !== PUBLICATION_AUTHORS.length || !PUBLICATION_AUTHORS.every((slug) => before.includes(slug))) {
+    return { problem: `its Centre authors are ${before.join(", ") || "none"}, not the twelve the feature prints`, before, moves: [] };
+  }
+  const moves = links
+    .filter((link) => link.position !== PUBLICATION_AUTHORS.indexOf(link.person.slug))
+    .map((link) => ({ personId: link.personId, position: PUBLICATION_AUTHORS.indexOf(link.person.slug) }));
+  return { problem: null, before, moves };
+}
 
 async function main(): Promise<void> {
   console.log(APPLY ? "Applying:" : "Preview (nothing is written; pass --apply to write):");
