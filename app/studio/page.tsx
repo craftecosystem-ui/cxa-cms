@@ -741,7 +741,9 @@ export default async function StudioDashboardPage() {
         <h1 className="display-title text-2xl sm:text-3xl">Dashboard</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-500">
           Signed in as {user.name} — {ROLE_LABELS[user.role].toLowerCase()}.{" "}
-          {ROLE_DESCRIPTIONS[user.role]}
+          {contributedTo.length > 0
+            ? "You draft and edit the projects, publications, news and events of the research areas below; an editor publishes them."
+            : ROLE_DESCRIPTIONS[user.role]}
         </p>
         {contributedTo.length > 0 ? (
           <p className="mt-3 flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-ink-700">
@@ -780,7 +782,9 @@ export default async function StudioDashboardPage() {
             <CircleCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-success-600" />
             <span>
               {applicable.length === 0
-                ? "Nothing here is yours to act on. Your account can read the studio but does not look after any of the queues that appear on this page."
+                ? contributedTo.length > 0
+                  ? "Nothing here is yours to act on. What you send for review waits for an editor, who publishes it."
+                  : "Nothing here is yours to act on. Your account can read the studio but does not look after any of the queues that appear on this page."
                 : "Nothing is waiting for you. No drafts are in review, nothing is due to publish in the next seven days, and everything else on this list is clear."}
             </span>
           </p>

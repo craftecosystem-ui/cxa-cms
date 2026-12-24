@@ -98,7 +98,7 @@ export function ContributorsPanel({
             <li key={row.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-sm font-medium text-ink-900">{row.name ?? row.email}</span>
+                  <span className="min-w-0 text-sm font-medium wrap-anywhere text-ink-900">{row.name ?? row.email}</span>
                   {row.kind === "invite" ? (
                     <Badge tone="warn" size="sm">
                       Invited
@@ -112,7 +112,7 @@ export function ContributorsPanel({
                     </Badge>
                   ) : null}
                 </span>
-                <span className="mt-0.5 block truncate text-xs text-ink-500">
+                <span className="mt-0.5 block text-xs wrap-anywhere text-ink-500">
                   {row.name ? `${row.email} · ` : ""}
                   {row.kind === "invite" ? "Joins at first sign-in · " : ""}
                   Added {dateFormatter.format(new Date(row.addedAt))}
