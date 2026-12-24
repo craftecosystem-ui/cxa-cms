@@ -56,8 +56,19 @@ async function follow(request: NextRequest, count: boolean): Promise<Response> {
 
   return new Response(null, {
     status: moved.permanent ? 308 : 307,
-    headers: { location: new URL(moved.destination, request.url).toString(), "cache-control": "no-store" }
+    headers: { location: locationFor(moved.destination), "cache-control": "no-store" }
   });
+}
+
+/**
+ * A site path stays relative, as Next's own redirects are: `request.url` carries the server's own host
+ * (`localhost` under `next start`), not the one the visitor asked for. Encoded through `URL` so a
+ * destination with spaces or non-ASCII letters is still a valid header.
+ */
+function locationFor(destination: string): string {
+  if (!destination.startsWith("/")) return new URL(destination).toString();
+  const url = new URL(destination, "http://site.invalid");
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 export function GET(request: NextRequest): Promise<Response> {
