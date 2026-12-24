@@ -19,4 +19,16 @@ export const mni: Translation<typeof en> = {
     publications: "ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟꯁꯤꯡ",
     explore: "ꯂꯝ ꯑꯁꯤ ꯌꯦꯡꯁꯤꯟꯕꯤꯌꯨ"
   },
+  index: {
+    titleThree: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯥ ꯈꯨꯗꯤꯡꯃꯛ ꯈꯪꯕꯒꯤ ꯂꯝꯕꯤ ꯑꯍꯨꯝ꯫",
+    deck: "ꯂꯝ ꯈꯨꯗꯤꯡꯃꯛꯅꯥ ꯃꯁꯥꯒꯤ ꯄ꯭ꯔꯣꯖꯦꯛꯇꯁꯤꯡ, ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯃꯤꯑꯣꯢꯁꯤꯡ ꯄꯨꯟꯁꯤꯟꯂꯤ꯫",
+    area: "ꯂꯝ {number}",
+    projects: { one: "ꯄ꯭ꯔꯣꯖꯦꯛꯇ", other: "ꯄ꯭ꯔꯣꯖꯦꯛꯇ" },
+    publications: { one: "ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟ", other: "ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟ" },
+    projectsLabel: { one: "ꯂꯝ ꯑꯁꯤꯗꯥ ꯄ꯭ꯔꯣꯖꯦꯛꯇ {count}", other: "ꯂꯝ ꯑꯁꯤꯗꯥ ꯄ꯭ꯔꯣꯖꯦꯛꯇ {count}" },
+    publicationsLabel: { one: "ꯂꯝ ꯑꯁꯤꯗꯥ ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟ {count}", other: "ꯂꯝ ꯑꯁꯤꯗꯥ ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟ {count}" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯒꯤ ꯁꯥꯢꯟꯁ",
+    scienceText: "ꯄꯣꯠꯂꯝ ꯈꯨꯗꯤꯡꯃꯛꯅꯥ ꯀꯔꯤ ꯇꯧꯕꯅꯣ ꯑꯃꯁꯨꯡ ꯀꯔꯤꯒꯤꯅꯣ, ꯃꯗꯨ KalaVigyan-ꯗꯥ ꯄꯥꯕꯤꯌꯨ꯫"
+  }
 };
