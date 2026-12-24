@@ -1,4 +1,5 @@
 import "server-only";
+import { CENTRE_NAME } from "@/lib/newsletter/email-kit";
 import { auditIpKeySource, MIN_AUDIT_IP_SECRET_LENGTH } from "./audit-ip";
 import { clientIpConfigurationWarning } from "./request-ip";
 
@@ -145,8 +146,8 @@ export interface SesEnv {
   accessKeyId: string;
   secretAccessKey: string;
   fromAddress: string;
-  /** The display name in the From header. Falls back to the site name. */
-  fromName: string;
+  /** The display name in the From header. Null sends the site name stored in the branding settings. */
+  fromName: string | null;
   /** An SES configuration set to send through — event publishing, dedicated IPs. Optional. */
   configurationSet: string | undefined;
 }
@@ -163,7 +164,7 @@ export function sesEnv(): SesEnv {
     accessKeyId: required("SES_ACCESS_KEY_ID"),
     secretAccessKey: required("SES_SECRET_ACCESS_KEY"),
     fromAddress: required("NEWSLETTER_FROM_ADDRESS"),
-    fromName: read("NEWSLETTER_FROM_NAME") ?? siteName(),
+    fromName: read("NEWSLETTER_FROM_NAME") ?? null,
     configurationSet: read("SES_CONFIGURATION_SET")
   };
 }
@@ -206,7 +207,7 @@ export function authEmailEnv(): SesEnv {
     accessKeyId: required("SES_ACCESS_KEY_ID"),
     secretAccessKey: required("SES_SECRET_ACCESS_KEY"),
     fromAddress,
-    fromName: read("AUTH_EMAIL_FROM_NAME") ?? read("NEWSLETTER_FROM_NAME") ?? siteName(),
+    fromName: read("AUTH_EMAIL_FROM_NAME") ?? read("NEWSLETTER_FROM_NAME") ?? null,
     configurationSet: read("SES_CONFIGURATION_SET")
   };
 }
@@ -276,7 +277,7 @@ function previewOrigin(): string | undefined {
 }
 
 export function siteName(): string {
-  return read("NEXT_PUBLIC_SITE_NAME") ?? "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform";
+  return CENTRE_NAME;
 }
 
 export function cdnBaseUrl(): string | undefined {

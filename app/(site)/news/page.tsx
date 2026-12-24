@@ -154,7 +154,7 @@ export async function generateMetadata({
         ? absoluteUrl(`/news/tag/${onlyTag}`)
         : undefined;
 
-  const metadata = pageMetadata({
+  const metadata = await pageMetadata({
     title: page > 1 ? `News — page ${page}` : "News",
     description: DESCRIPTION,
     // `?page=` stays in the canonical: page 3 is a different document from page 1, and collapsing the

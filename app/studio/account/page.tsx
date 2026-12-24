@@ -28,7 +28,8 @@ import {
 } from "@/lib/auth/totp";
 import { totpQrDrawing } from "@/lib/auth/totp-qr";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
-import { isProduction, siteName } from "@/lib/env";
+import { isProduction } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/permissions";
 import { Badge } from "@/components/ui/Badge";
@@ -550,9 +551,10 @@ export default async function StudioAccountPage({
   ]);
 
   const codesLeft = user.twoFactorRecoveryCodes.length;
+  const site = await siteName();
   const uri =
     pendingSecret.length > 0
-      ? totpUri({ secret: pendingSecret, accountName: user.email, issuer: siteName() })
+      ? totpUri({ secret: pendingSecret, accountName: user.email, issuer: site })
       : "";
   /**
    * The square, drawn here, in this server render, from the URI above — see the header. Null when there is
@@ -639,7 +641,7 @@ export default async function StudioAccountPage({
             */}
             <a
               href={`data:text/plain;charset=utf-8,${encodeURIComponent(
-                `Recovery codes for ${user.email} at ${siteName()}\nEach code works once.\n\n${recoveryCodes.join("\n")}\n`
+                `Recovery codes for ${user.email} at ${site}\nEach code works once.\n\n${recoveryCodes.join("\n")}\n`
               )}`}
               download="recovery-codes.txt"
               className={buttonClasses({ variant: "secondary", size: "sm" })}
@@ -951,7 +953,7 @@ export default async function StudioAccountPage({
                     <span className="mt-3 block">
                       <svg
                         role="img"
-                        aria-label={`QR code that adds your ${siteName()} studio sign-in to an authenticator app`}
+                        aria-label={`QR code that adds your ${site} studio sign-in to an authenticator app`}
                         viewBox={`0 0 ${qr.size} ${qr.size}`}
                         shapeRendering="crispEdges"
                         className="block h-52 w-52 rounded-md border border-line-200"
@@ -974,7 +976,7 @@ export default async function StudioAccountPage({
                       {groupSecret(pendingSecret)}
                     </code>
                     <span className="mt-1.5 block text-xs leading-relaxed text-ink-500">
-                      Account: {user.email} · Issuer: {siteName()} · Six digits, changing every thirty
+                      Account: {user.email} · Issuer: {site} · Six digits, changing every thirty
                       seconds. The spaces are only there to make it readable — type it without them if the
                       app objects.
                     </span>

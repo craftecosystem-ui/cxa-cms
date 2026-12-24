@@ -1,6 +1,7 @@
 import "server-only";
 import type { Metadata } from "next";
-import { siteName, siteUrl } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { ogImageUrl, type MediaLike } from "@/lib/media/url";
 import { truncateWords } from "@/lib/utils";
 
@@ -41,16 +42,14 @@ export interface PageMetadataInput {
   canonicalOverride?: string;
 }
 
-/** About where a search result cuts a title off. Only the decision to append the site name uses it. */
-const TITLE_DISPLAY_LIMIT = 65;
-
 export function absoluteUrl(path: string): string {
   const base = siteUrl();
   if (!path || path === "/") return base;
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-export function pageMetadata(input: PageMetadataInput): Metadata {
+export async function pageMetadata(input: PageMetadataInput): Promise<Metadata> {
+  const name = await siteName();
   const canonical = input.canonicalOverride ?? absoluteUrl(input.path);
   const description = input.description
     ? truncateWords(input.description.replace(/\s+/g, " ").trim(), MAX_DESCRIPTION)
@@ -90,10 +89,7 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
     // off the end ("…Srishti O Anusandhan) · Centre of Exc…"); eleven live titles ran 66–116
     // characters. A title that cannot carry the suffix is used as it is — the site is still named by
     // the WebSite structured data and the og:site_name every page sends.
-    title:
-      `${input.title} · ${siteName()}`.length > TITLE_DISPLAY_LIMIT
-        ? { absolute: input.title }
-        : input.title,
+    title: input.title,
     description,
     keywords: input.keywords?.length ? input.keywords : undefined,
     alternates: { canonical },
@@ -111,7 +107,7 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
       title: input.title,
       description,
       url: canonical,
-      siteName: siteName(),
+      siteName: name,
       // Spread, so the key is ABSENT rather than undefined when there is no image — see above. An
       // `images: undefined` would still count as "the segment declared images" to some resolvers.
       ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: input.title }] } : {}),

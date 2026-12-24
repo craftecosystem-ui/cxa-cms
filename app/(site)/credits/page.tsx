@@ -47,12 +47,14 @@ import { pageMetadata } from "@/lib/seo";
  * A Server Component throughout; `Reveal` is the only client piece.
  */
 
-export const metadata: Metadata = pageMetadata({
-  title: "Photography credits",
-  description:
-    "Every photograph used on this site, with its photographer, the licence it is published under and a link to the original.",
-  path: "/credits"
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Photography credits",
+    description:
+      "Every photograph used on this site, with its photographer, the licence it is published under and a link to the original.",
+    path: "/credits"
+  });
+}
 
 const BREADCRUMBS = [
   { name: "Home", href: "/" },

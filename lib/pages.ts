@@ -785,13 +785,13 @@ export interface PageMetadataOptions {
  *   • `canonicalUrl` is an OVERRIDE, used only when the content genuinely lives elsewhere. Empty
  *     falls back to this page's own absolute URL, which is what almost every page wants.
  */
-export function pageMetadataFor(
+export async function pageMetadataFor(
   page: PageMetadataSource,
   options: PageMetadataOptions = {}
-): Metadata {
+): Promise<Metadata> {
   const title = page.seoTitle?.trim() || page.title;
 
-  const metadata = pageMetadata({
+  const metadata = await pageMetadata({
     title,
     description: page.seoDescription,
     path: pagePath(page.slug),

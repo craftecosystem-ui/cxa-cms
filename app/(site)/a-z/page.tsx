@@ -68,12 +68,14 @@ import { getSettingCached } from "@/lib/settings/service";
  * A Server Component throughout. `Reveal` is the only client code on the page.
  */
 
-export const metadata: Metadata = pageMetadata({
-  title: "A–Z index",
-  description:
-    "Everything on the site in one alphabetical list — crafts, research areas, projects, people, publications, events and pages, each with what kind of record it is.",
-  path: "/a-z"
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "A–Z index",
+    description:
+      "Everything on the site in one alphabetical list — crafts, research areas, projects, people, publications, events and pages, each with what kind of record it is.",
+    path: "/a-z"
+  });
+}
 
 /**
  * Refreshed every five minutes rather than frozen at build time.

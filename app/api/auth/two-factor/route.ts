@@ -12,7 +12,7 @@ import {
   route,
   userAgent
 } from "@/lib/api";
-import { siteName } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { requireUser } from "@/lib/auth/current-user";
 import { hasPassword } from "@/lib/auth/has-password";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
@@ -88,7 +88,7 @@ export const POST = route(async (request: NextRequest) => {
       secret,
       // The account name is the address the reader recognises; the issuer is what their app lists it
       // under. Both are shown beside the QR code so a manual entry is possible when a camera is not.
-      uri: totpUri({ secret, accountName: user.email, issuer: siteName() })
+      uri: totpUri({ secret, accountName: user.email, issuer: await siteName() })
     });
   }
 

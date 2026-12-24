@@ -8,7 +8,8 @@ import { requireStudioCapability } from "@/lib/auth/current-user";
 import { buildQuery } from "@/lib/client/fetcher";
 import { isLive } from "@/lib/content";
 import { prisma } from "@/lib/db";
-import { siteName, storageConfigured } from "@/lib/env";
+import { storageConfigured } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { requestSiteUrl } from "@/lib/request-origin";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
 import { PAGE_PREVIEW_QUERY_KEY, pageAddressWasPublic, pagePath, pagePreviewToken } from "@/lib/pages";
@@ -213,7 +214,7 @@ export default async function StudioPageEditorPage({
         addressWasPublic={pageAddressWasPublic(page)}
         previewUrl={previewUrl}
         siteOrigin={origin}
-        siteName={siteName()}
+        siteName={await siteName()}
         // Read here, so `[]` genuinely means "no earlier versions" rather than "not fetched yet"
         // (contract §9). The history panel treats the two as different screens.
         revisions={revisions}

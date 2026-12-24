@@ -3,7 +3,8 @@ import "server-only";
 import type { NewsletterIssueStatus, NewsletterMailState, NewsletterTemplate, Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
-import { siteName, siteUrl } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { parseRichText } from "@/lib/richtext";
 import { deliverNewsletterMail, type DeliveryOutcome, type NewsletterMessage } from "@/lib/newsletter/delivery";
 import {
@@ -89,7 +90,7 @@ export async function renderIssue(issue: IssueContent, options: RenderIssueOptio
     preheader: issue.preheader,
     bodyHtml: richTextToEmailHtml(doc, { siteOrigin: origin }),
     bodyText: richTextToEmailText(doc, { siteOrigin: origin }),
-    siteName: siteName(),
+    siteName: await siteName(),
     siteOrigin: origin,
     isTest: options.isTest
   });

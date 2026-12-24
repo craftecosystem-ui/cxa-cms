@@ -44,12 +44,14 @@ import { StateNotice } from "./StateNotice";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = pageMetadata({
-  title: "The Centre's newsletter",
-  description:
-    "A few times a year: what the Centre has recorded, published and restored. Sign up with your email address — it is used for nothing else, and every message carries a one-click link to stop them.",
-  path: NEWSLETTER_PATH
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "The Centre's newsletter",
+    description:
+      "A few times a year: what the Centre has recorded, published and restored. Sign up with your email address — it is used for nothing else, and every message carries a one-click link to stop them.",
+    path: NEWSLETTER_PATH
+  });
+}
 
 const BREADCRUMBS = [
   { name: "Home", href: "/" },

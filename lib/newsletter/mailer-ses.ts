@@ -8,6 +8,7 @@ import {
 } from "@aws-sdk/client-sesv2";
 
 import type { SesEnv } from "@/lib/env";
+import { CENTRE_NAME } from "@/lib/newsletter/email-kit";
 import { MailSendError, type SendDisposition } from "@/lib/newsletter/mail-errors";
 import type { NewsletterMailer, NewsletterMessage, SendQuota } from "@/lib/newsletter/delivery";
 
@@ -151,9 +152,15 @@ export function formatFromAddress(name: string, address: string): string {
 }
 
 /** The SendEmail request for one message. Exported so the tests can see the headers exactly as sent. */
+async function named(env: SesEnv): Promise<SesEnv> {
+  if (env.fromName !== null) return env;
+  const { siteName } = await import("@/lib/site-name");
+  return { ...env, fromName: await siteName() };
+}
+
 export function buildSendEmailInput(env: SesEnv, message: NewsletterMessage): SendEmailCommandInput {
   return {
-    FromEmailAddress: formatFromAddress(env.fromName, env.fromAddress),
+    FromEmailAddress: formatFromAddress(env.fromName ?? CENTRE_NAME, env.fromAddress),
     Destination: { ToAddresses: [message.to] },
     ConfigurationSetName: env.configurationSet,
     Content: {
@@ -198,7 +205,7 @@ export function createSesMailer(env: SesEnv, client?: SesClientLike): Newsletter
 
     async send(message) {
       try {
-        const result = (await ses.send(new SendEmailCommand(buildSendEmailInput(env, message)))) as {
+        const result = (await ses.send(new SendEmailCommand(buildSendEmailInput(await named(env), message)))) as {
           MessageId?: string;
         };
         return { providerMessageId: result.MessageId ?? null };
@@ -278,7 +285,7 @@ export function buildTransactionalSendEmailInput(
   message: TransactionalMessage
 ): SendEmailCommandInput {
   return {
-    FromEmailAddress: formatFromAddress(env.fromName, env.fromAddress),
+    FromEmailAddress: formatFromAddress(env.fromName ?? CENTRE_NAME, env.fromAddress),
     Destination: { ToAddresses: [message.to] },
     ConfigurationSetName: env.configurationSet,
     Content: {
@@ -301,7 +308,7 @@ export function createSesTransactionalMailer(env: SesEnv, client?: SesClientLike
     name: "Amazon SES",
     async send(message) {
       try {
-        const result = (await ses.send(new SendEmailCommand(buildTransactionalSendEmailInput(env, message)))) as {
+        const result = (await ses.send(new SendEmailCommand(buildTransactionalSendEmailInput(await named(env), message)))) as {
           MessageId?: string;
         };
         return { providerMessageId: result.MessageId ?? null };

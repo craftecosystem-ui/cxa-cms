@@ -959,9 +959,6 @@ export function settingsFieldSchemas(key: SettingsGroup): Record<string, z.ZodTy
  * a "reset to defaults" button starts writing a document that no longer validates. It also fails
  * LOUDLY at import time — the first time anything touches this module — if a field is ever added
  * without a default, rather than at the first read of a group nobody has saved yet.
- *
- * `siteName`'s default matches `lib/env.ts`'s `siteName()` fallback on purpose; this file cannot
- * import that one, because it is `server-only` and this module is used by client forms.
  */
 export const SETTINGS_DEFAULTS: SettingsMap = {
   branding: brandingSettingsSchema.parse({}),

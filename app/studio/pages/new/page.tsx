@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { siteName, storageConfigured } from "@/lib/env";
+import { storageConfigured } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { requestSiteUrl } from "@/lib/request-origin";
 import { canManageStructure } from "@/lib/permissions";
 import { CENTRE_TIME_ZONE } from "@/components/site/EventDateBlock";
@@ -88,7 +89,7 @@ export default async function StudioNewPagePage() {
         // No preview and no history: neither exists until the row does.
         previewUrl={null}
         siteOrigin={(await requestSiteUrl()).replace(/\/+$/, "")}
-        siteName={siteName()}
+        siteName={await siteName()}
         revisions={[]}
         user={user}
         storageReady={storageConfigured()}

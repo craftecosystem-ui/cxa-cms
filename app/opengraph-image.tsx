@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { siteName } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 
 /**
  * The default social card.
@@ -21,8 +21,8 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform";
 
-export default function OpengraphImage() {
-  const name = siteName();
+export default async function OpengraphImage() {
+  const name = await siteName();
 
   return new ImageResponse(
     (

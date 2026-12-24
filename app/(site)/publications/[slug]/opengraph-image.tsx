@@ -28,7 +28,7 @@ import { ImageResponse } from "next/og";
 import { PUBLICATION_KIND_LABELS } from "../filters";
 import { liveStatusWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
-import { siteName } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 
 /**
@@ -81,9 +81,9 @@ export default async function PublicationSocialCard({ params }: CardProps) {
           title: publication.title,
           subtitle: publication.authorLine,
           meta: whereItAppeared(publication.venue, publication.year),
-          siteName: siteName()
+          siteName: await siteName()
         })
-      : fallbackCard(),
+      : fallbackCard(await siteName()),
     OG_SIZE
   );
 }

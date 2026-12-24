@@ -1,3 +1,4 @@
+import { siteName } from "@/lib/site-name";
 import {
   ATOM_CONTENT_TYPE,
   FEED_CACHE_CONTROL,
@@ -26,7 +27,7 @@ export async function GET(): Promise<Response> {
   const now = new Date();
   const items = await readNewsFeedItems(now);
 
-  return new Response(renderAtomFeed(items, now), {
+  return new Response(renderAtomFeed(items, await siteName(), now), {
     headers: {
       "Content-Type": ATOM_CONTENT_TYPE,
       "Cache-Control": FEED_CACHE_CONTROL

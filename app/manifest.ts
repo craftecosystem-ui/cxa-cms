@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteName } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 
 /**
  * The web app manifest.
@@ -13,11 +13,11 @@ import { siteName } from "@/lib/env";
  * `THEME_COLOR` and the first line of `:root` in globals.css. There is no way to read a CSS custom
  * property from here, so the three are a triple that must move together.
  */
-export default function manifest(): MetadataRoute.Manifest {
-  const name = siteName();
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const name = await siteName();
   return {
     name,
-    short_name: name.length > 12 ? "Centre" : name,
+    short_name: name,
     description: "Research, people, publications and a living archive.",
     start_url: "/",
     display: "browser",

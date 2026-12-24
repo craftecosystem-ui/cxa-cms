@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
-import { siteName, siteUrl } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { canManageSettings } from "@/lib/permissions";
 
 /**
@@ -557,7 +558,7 @@ export const GET = route(async () => {
         write("{\n");
         write(`"schemaVersion": ${JSON.stringify(SCHEMA_VERSION)},\n`);
         write(`"generatedAt": ${JSON.stringify(generatedAt.toISOString())},\n`);
-        write(`"site": ${JSON.stringify({ name: siteName(), url: siteUrl() })},\n`);
+        write(`"site": ${JSON.stringify({ name: await siteName(), url: siteUrl() })},\n`);
         write(`"rowCapPerTable": ${MAX_ROWS_PER_TABLE},\n`);
         write(`"includedTables": ${JSON.stringify(TABLES.map((table) => table.name))},\n`);
         write(`"excluded": ${JSON.stringify(EXCLUDED)},\n`);

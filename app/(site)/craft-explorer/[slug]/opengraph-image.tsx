@@ -26,7 +26,7 @@ import { ImageResponse } from "next/og";
 
 import { liveStatusWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
-import { siteName } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 import { getSettingCached } from "@/lib/settings/service";
 
@@ -85,9 +85,9 @@ export default async function CraftSocialCard({ params }: CardProps) {
           // The region is what places a craft for a reader; the school is the next best placing when
           // no region has been recorded, and both are already on the page's hero.
           meta: craft.region?.name ?? craft.school?.name ?? null,
-          siteName: siteName()
+          siteName: await siteName()
         })
-      : fallbackCard(),
+      : fallbackCard(await siteName()),
     OG_SIZE
   );
 }

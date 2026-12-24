@@ -55,12 +55,14 @@ import { StateNotice } from "../StateNotice";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Unsubscribe from the newsletter",
-  description: "Stop the Centre's newsletter being sent to your address. One click, no account needed.",
-  path: NEWSLETTER_UNSUBSCRIBE_PATH,
-  noIndex: true
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Unsubscribe from the newsletter",
+    description: "Stop the Centre's newsletter being sent to your address. One click, no account needed.",
+    path: NEWSLETTER_UNSUBSCRIBE_PATH,
+    noIndex: true
+  });
+}
 
 const BREADCRUMBS = [
   { name: "Home", href: "/" },

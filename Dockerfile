@@ -119,7 +119,6 @@ RUN mv next.config.ts next.config.base.ts \
 # They also default to HOST-REACHABLE addresses rather than compose service names, because the code that
 # reads them executes in the BROWSER, which is outside the compose network and cannot resolve `minio`.
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
-ARG NEXT_PUBLIC_SITE_NAME=Centre of Excellence
 ARG NEXT_PUBLIC_CDN_URL=
 
 # ⚠ THE TWO MAP VARIABLES ARE A PAIR AND MUST BE SET TOGETHER. `components/sections/MapSection.tsx`
@@ -138,7 +137,6 @@ ARG NEXT_PUBLIC_MAP_ATTRIBUTION=
 ARG S3_PUBLIC_BASE_URL=
 
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
-    NEXT_PUBLIC_SITE_NAME=${NEXT_PUBLIC_SITE_NAME} \
     NEXT_PUBLIC_CDN_URL=${NEXT_PUBLIC_CDN_URL} \
     NEXT_PUBLIC_MAP_TILE_URL=${NEXT_PUBLIC_MAP_TILE_URL} \
     NEXT_PUBLIC_MAP_ATTRIBUTION=${NEXT_PUBLIC_MAP_ATTRIBUTION} \

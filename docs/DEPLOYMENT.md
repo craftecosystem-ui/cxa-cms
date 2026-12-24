@@ -58,7 +58,7 @@ Set these for **Production**, **Preview** and **Development** unless a row says 
 | `JWT_SECRET` | build **and** runtime | `openssl rand -base64 48`. The build evaluates route modules and `lib/auth/config.ts` refuses a weak value, so a missing one fails the build rather than the first sign-in. |
 | `JWT_ALGORITHM`, `ACCESS_TOKEN_TTL_MINUTES`, `REFRESH_TOKEN_TTL_DAYS` | runtime | Defaults are sensible; set them to be explicit. |
 | `NEXT_PUBLIC_SITE_URL` | **build** | Baked into the bundle. Also read on the server, where a missing value throws in production on purpose. **Production only:** a Preview deployment without it uses its own address instead (`VERCEL_BRANCH_URL`, else `VERCEL_URL`). ⚠ Never give Preview the production origin — a password or newsletter link minted on a preview would carry its token to production, where it does not exist. |
-| `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_CDN_URL` | **build** | Baked into the bundle. |
+| `NEXT_PUBLIC_CDN_URL` | **build** | Baked into the bundle. |
 | `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | runtime | Required here, not optional. §1.5. |
 | `S3_PUBLIC_BASE_URL` | **build** only | `next.config.ts` derives the image optimiser's host allowlist from it at build time, and that is its only reader — `lib/env.ts` deliberately leaves it out of the runtime shape. A host missing from that list renders as a broken image, not an error. ⚠ It does **not** stand in for `NEXT_PUBLIC_CDN_URL`: setting this and leaving that blank serves an "Image unavailable" placeholder for every photograph on the site. |
 | `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_FORCE_PATH_STYLE`, `S3_SSE_ALGORITHM` | runtime | Only for non-AWS storage (R2, Backblaze, MinIO). |
@@ -66,7 +66,7 @@ Set these for **Production**, **Preview** and **Development** unless a row says 
 | `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY` | runtime | **Secrets.** The IAM user that sends newsletter mail through Amazon SES; it needs `ses:SendEmail` and `ses:GetAccount` and nothing else. Without them (or without `NEWSLETTER_FROM_ADDRESS`) nothing is sent and every message queues. §1.9. |
 | `SES_REGION` | runtime | The region the SES identity is verified in. Defaults to `ap-south-1`. |
 | `NEWSLETTER_FROM_ADDRESS` | runtime | The From address — an identity verified in SES. ⚠ See §1.9 on why it should be on a domain the Centre controls. |
-| `NEWSLETTER_FROM_NAME` | runtime | Optional. The From display name; defaults to `NEXT_PUBLIC_SITE_NAME`. |
+| `NEWSLETTER_FROM_NAME` | runtime | Optional. The From display name; defaults to the site name in Studio → Settings → Branding. |
 | `SES_CONFIGURATION_SET` | runtime | Optional. An SES configuration set to send through. |
 | `AUTH_EMAIL_FROM_ADDRESS`, `AUTH_EMAIL_FROM_NAME` | runtime | Optional. The From line for **account mail**: password links (“Forgot your password?” and Users → “Email them a password link”), invitations to new studio accounts, and event registration receipts; each falls back to `NEWSLETTER_FROM_ADDRESS` / `NEWSLETTER_FROM_NAME`. Same SES keys and region. §1.9. |
 | `NEWSLETTER_DRAIN_SECRET` | runtime | **Secret.** The bearer the GitHub Actions drain schedule presents to `/api/cron/newsletter-drain` (Vercel's daily fallback cron presents `CRON_SECRET`). The same value goes in the repository secret of the same name. §1.7. |

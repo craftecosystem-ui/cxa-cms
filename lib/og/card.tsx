@@ -51,7 +51,7 @@
 
 import type { ReactElement } from "react";
 
-import { siteName } from "@/lib/env";
+import { CENTRE_NAME } from "@/lib/newsletter/email-kit";
 import { absoluteUrl } from "@/lib/seo";
 import { truncateWords } from "@/lib/utils";
 
@@ -95,9 +95,8 @@ function titleFontSize(length: number): string {
  * The footer's budget, and why it needs one at all.
  *
  * ⚠ THE FOOTER CANNOT GROW WITHOUT BOUND. It sits in a `space-between` column inside a FIXED 630px, so
- * extra lines there do not make the card taller — they squeeze the title block above. `NEXT_PUBLIC_SITE_NAME`
- * has no length limit at all and `branding.siteName` allows 120 characters, which is already more than
- * one 24px line holds (~86 characters across 1056px, fewer in capitals).
+ * extra lines there do not make the card taller — they squeeze the title block above. `branding.siteName`
+ * allows 120 characters, which is already more than one 24px line holds (~86 characters across 1056px, fewer in capitals).
  *
  * 86 is therefore a CEILING OF TWO LINES, not a promise of one, and two lines was measured to fit
  * beneath the tallest possible title and subtitle with room to spare. Within it the institution's name
@@ -243,15 +242,7 @@ export interface RecordCardInput {
   subtitle?: string | null;
   /** One short fact after the institution's name — a region, a category, a research area. */
   meta?: string | null;
-  /**
-   * The institution's name, for the footer.
-   *
-   * Every route passes `lib/env`'s `siteName()` rather than the editable `branding.siteName`, because
-   * `pageMetadata()` already sends `og:site_name` from that same source: a preview whose card and whose
-   * `og:site_name` named the institution differently would read as two organisations, one of them
-   * misspelled. `app/opengraph-image.tsx` reads it from there too. ⚠ If the share-card name ever moves
-   * to the branding document, it has to move in all three places in the same change.
-   */
+  /** The institution's name, for the footer. */
   siteName: string;
 }
 
@@ -260,7 +251,7 @@ export function recordCard(input: RecordCardInput): ReactElement {
     kind: input.kind,
     title: input.title,
     subtitle: oneLine(input.subtitle),
-    footer: footerLine(oneLine(input.siteName) ?? siteName(), oneLine(input.meta))
+    footer: footerLine(oneLine(input.siteName) ?? CENTRE_NAME, oneLine(input.meta))
   });
 }
 
@@ -277,7 +268,7 @@ export function recordCard(input: RecordCardInput): ReactElement {
  * It is a copy of `app/opengraph-image.tsx`, deliberately, down to the strapline: a reader who gets
  * this card should not be able to tell which of the two routes served it.
  */
-export function fallbackCard(name: string = siteName()): ReactElement {
+export function fallbackCard(name: string = CENTRE_NAME): ReactElement {
   return card({
     kind: "Centre of Excellence",
     title: name,

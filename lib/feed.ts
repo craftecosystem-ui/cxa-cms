@@ -3,7 +3,6 @@ import "server-only";
 import { ARTICLE_LIST_ORDER, articlePublishedOn } from "@/components/site/ArticleMeta";
 import { livePublishableWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
-import { siteName } from "@/lib/env";
 import { publicObjectUrl } from "@/lib/media/url";
 import { absoluteUrl } from "@/lib/seo";
 import { truncateWords } from "@/lib/utils";
@@ -407,9 +406,8 @@ function itemTitle(title: string): string {
   return xmlText(title) || "Untitled article";
 }
 
-/** `Centre of Excellence — News`. Read at CALL time: `siteName()` must not run at module scope. */
-function feedTitle(): string {
-  return `${siteName()} — News`;
+function feedTitle(site: string): string {
+  return `${site} — News`;
 }
 
 /**
@@ -456,7 +454,7 @@ function feedUpdatedAt(items: readonly FeedItem[], now: Date): Date {
  * publish its researchers' addresses, so the Dublin Core element — which asks for a name — is the
  * correct one.
  */
-export function renderRssFeed(items: readonly FeedItem[], now: Date = new Date()): string {
+export function renderRssFeed(items: readonly FeedItem[], site: string, now: Date = new Date()): string {
   const archive = absoluteUrl("/news");
   const self = absoluteUrl(FEED_PATHS.rss);
 
@@ -464,7 +462,7 @@ export function renderRssFeed(items: readonly FeedItem[], now: Date = new Date()
     XML_DECLARATION,
     `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">`,
     "  <channel>",
-    ...element("title", feedTitle(), "    "),
+    ...element("title", feedTitle(site), "    "),
     ...element("link", archive, "    "),
     ...element("description", feedSummary(), "    "),
     ...element("language", FEED_LANGUAGE, "    "),
@@ -517,7 +515,7 @@ export function renderRssFeed(items: readonly FeedItem[], now: Date = new Date()
  * The feed's `<id>` is the feed's own URL: an IRI that must be unique and must never change. The
  * document lives at that address for as long as the site does.
  */
-export function renderAtomFeed(items: readonly FeedItem[], now: Date = new Date()): string {
+export function renderAtomFeed(items: readonly FeedItem[], site: string, now: Date = new Date()): string {
   const archive = absoluteUrl("/news");
   const self = absoluteUrl(FEED_PATHS.atom);
 
@@ -525,7 +523,7 @@ export function renderAtomFeed(items: readonly FeedItem[], now: Date = new Date(
     XML_DECLARATION,
     `<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${FEED_LANGUAGE}">`,
     ...element("id", self, "  "),
-    ...element("title", feedTitle(), "  "),
+    ...element("title", feedTitle(site), "  "),
     ...element("subtitle", feedSummary(), "  "),
     ...element("updated", rfc3339(feedUpdatedAt(items, now)), "  "),
     `  <link rel="self" type="${ATOM_MEDIA_TYPE}" href="${escapeXml(self)}"/>`,
@@ -533,7 +531,7 @@ export function renderAtomFeed(items: readonly FeedItem[], now: Date = new Date(
     // is also where a subscriber goes for everything past the cap.
     `  <link rel="alternate" type="text/html" href="${escapeXml(archive)}"/>`,
     "  <author>",
-    ...element("name", siteName(), "    "),
+    ...element("name", site, "    "),
     ...element("uri", absoluteUrl("/"), "    "),
     "  </author>"
   ];

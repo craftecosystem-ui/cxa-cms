@@ -170,7 +170,6 @@ services:
         # See the Dockerfile: these are INLINED AT BUILD TIME. Changing one needs `--build` to take
         # effect; a restart will not do it.
         NEXT_PUBLIC_SITE_URL: http://localhost:3000
-        NEXT_PUBLIC_SITE_NAME: Centre of Excellence
         NEXT_PUBLIC_CDN_URL: http://localhost:9000/cxa-media
         S3_PUBLIC_BASE_URL: http://localhost:9000/cxa-media
     image: cxa-portal:local
@@ -239,7 +238,6 @@ services:
       # reads them too — `lib/env.ts siteUrl()` throws in production without one, and canonical URLs,
       # Open Graph tags and sitemap.xml would otherwise be published pointing at localhost.
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
-      NEXT_PUBLIC_SITE_NAME: Centre of Excellence
       NEXT_PUBLIC_CDN_URL: http://localhost:9000/cxa-media
     ports:
       - "3000:3000"

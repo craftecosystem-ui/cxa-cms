@@ -4,7 +4,8 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { route } from "@/lib/api";
 import { citationKey, resolveBibtex } from "@/lib/citation";
-import { siteName, siteUrl } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import {
   BIBTEX_EXPORT_CAP,
   bibtexFileName,
@@ -115,7 +116,7 @@ export const GET = route(async (request: Request) => {
     .sort();
 
   const header: string[] = [
-    `${siteName()} — publications export`,
+    `${await siteName()} — publications export`,
     `Generated ${now.toISOString()} from ${siteUrl()}/publications`,
     "",
     ...describePublicationFilters(filters),

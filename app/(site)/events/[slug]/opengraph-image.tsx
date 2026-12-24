@@ -29,7 +29,7 @@ import { ImageResponse } from "next/og";
 import { describeEventDates } from "@/components/site/EventDateBlock";
 import { liveStatusWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
-import { siteName } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 
 /**
@@ -71,9 +71,9 @@ export default async function EventSocialCard({ params }: CardProps) {
           title: event.title,
           subtitle: event.subtitle ?? event.summary,
           meta: describeEventDates(event.startsAt, event.endsAt).sentence,
-          siteName: siteName()
+          siteName: await siteName()
         })
-      : fallbackCard(),
+      : fallbackCard(await siteName()),
     OG_SIZE
   );
 }

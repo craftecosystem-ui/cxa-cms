@@ -23,7 +23,7 @@ import { ImageResponse } from "next/og";
 
 import { liveStatusWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
-import { siteName } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 
 /**
@@ -71,9 +71,9 @@ export default async function ProjectSocialCard({ params }: CardProps) {
           // whose editor never wrote one, and the card's own word-boundary cut keeps it to a line.
           subtitle: project.tagline?.trim() || project.summary,
           meta: project.researchArea?.title ?? null,
-          siteName: siteName()
+          siteName: await siteName()
         })
-      : fallbackCard(),
+      : fallbackCard(await siteName()),
     OG_SIZE
   );
 }

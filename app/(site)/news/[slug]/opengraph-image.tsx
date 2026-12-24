@@ -33,7 +33,7 @@ import { ImageResponse } from "next/og";
 
 import { livePublishableWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
-import { siteName } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 
 /**
@@ -85,9 +85,9 @@ export default async function ArticleSocialCard({ params }: CardProps) {
           // The category, not the date: a date on a card ages the link every time it is reshared, and
           // the section is what tells a reader whether the piece is for them.
           meta: post.category?.name ?? null,
-          siteName: siteName()
+          siteName: await siteName()
         })
-      : fallbackCard(),
+      : fallbackCard(await siteName()),
     OG_SIZE
   );
 }

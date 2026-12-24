@@ -52,13 +52,15 @@ import { StateNotice } from "../StateNotice";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Confirm your newsletter subscription",
-  description:
-    "Confirm that you would like the Centre's newsletter sent to your address. Nothing is sent until you do.",
-  path: NEWSLETTER_CONFIRM_PATH,
-  noIndex: true
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Confirm your newsletter subscription",
+    description:
+      "Confirm that you would like the Centre's newsletter sent to your address. Nothing is sent until you do.",
+    path: NEWSLETTER_CONFIRM_PATH,
+    noIndex: true
+  });
+}
 
 const BREADCRUMBS = [
   { name: "Home", href: "/" },

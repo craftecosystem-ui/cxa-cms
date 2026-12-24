@@ -75,11 +75,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = seo.defaultTitle.trim() || branding.siteName;
 
   return {
-    ...pageMetadata({
+    ...(await pageMetadata({
       title,
       description: seo.defaultDescription.trim() || branding.tagline.trim() || FALLBACK_DESCRIPTION,
       path: "/"
-    }),
+    })),
     title: { absolute: title }
   };
 }

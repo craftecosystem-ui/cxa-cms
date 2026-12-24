@@ -1,3 +1,4 @@
+import { siteName } from "@/lib/site-name";
 import { FEED_CACHE_CONTROL, RSS_CONTENT_TYPE, readNewsFeedItems, renderRssFeed } from "@/lib/feed";
 
 /**
@@ -34,7 +35,7 @@ export async function GET(): Promise<Response> {
   const now = new Date();
   const items = await readNewsFeedItems(now);
 
-  return new Response(renderRssFeed(items, now), {
+  return new Response(renderRssFeed(items, await siteName(), now), {
     headers: {
       "Content-Type": RSS_CONTENT_TYPE,
       "Cache-Control": FEED_CACHE_CONTROL

@@ -71,12 +71,14 @@ import { cn } from "@/lib/utils";
  * A Server Component that reads nothing. `Reveal` is the only client piece, exactly as /credits.
  */
 
-export const metadata: Metadata = pageMetadata({
-  title: "Accessibility",
-  description:
-    "The reading controls this site provides — reduced motion, larger text, higher contrast, light and dark — how its keyboard and screen-reader support works, and the limits we know about.",
-  path: "/accessibility"
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Accessibility",
+    description:
+      "The reading controls this site provides — reduced motion, larger text, higher contrast, light and dark — how its keyboard and screen-reader support works, and the limits we know about.",
+    path: "/accessibility"
+  });
+}
 
 /**
  * ⚠ Five minutes, matching /contact and every other settings-driven public page — and deliberately

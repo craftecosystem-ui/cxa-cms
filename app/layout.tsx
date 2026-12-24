@@ -4,7 +4,8 @@ import "./globals.css";
 import { PREFERENCES_BOOT_SCRIPT, THEME_COLOR } from "@/lib/preferences";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
-import { siteName, siteUrl } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
+import { siteName } from "@/lib/site-name";
 
 /**
  * The root layout.
@@ -260,9 +261,9 @@ const TYPE_LIBRARY = [
 
 const fontVariableClasses = TYPE_LIBRARY.map((face) => face.variable).join(" ");
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
   const url = siteUrl();
-  const name = siteName();
+  const name = await siteName();
   return {
     metadataBase: new URL(url),
     title: {
@@ -272,7 +273,7 @@ export function generateMetadata(): Metadata {
       template: `%s · ${name}`
     },
     description:
-      "The research, people, publications and living archive of the Centre of Excellence.",
+      `The research, people, publications and living archive of the ${name}.`,
     applicationName: name,
     openGraph: { type: "website", siteName: name, url, locale: "en_IN" },
     twitter: { card: "summary_large_image" },
