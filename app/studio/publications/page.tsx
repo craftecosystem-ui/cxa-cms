@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import type { ContentStatus, Prisma, PublicationKind } from "@prisma/client";
 import { Plus, Upload } from "lucide-react";
+import { or, type ModelAccessor, type Orderable } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { publicationDisplayVenue } from "@/lib/citation";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus, PublicationKind } from "@/lib/enums";
 import { publicationYearOptions } from "@/lib/studio/distinct-values";
 import { canManageResearch, canPublish, canWorkOnPublications, verticalScope } from "@/lib/permissions";
-import { verticalWhere } from "@/lib/verticals";
+import { contains } from "@/lib/sql";
+import type { Contract } from "@/prisma/contract.d";
 import { LinkButton } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { FilterToolbar } from "@/components/studio/FilterToolbar";
@@ -130,23 +132,24 @@ function readSort(raw: Record<string, string | string[] | undefined>): {
  * ordinary in a proceedings volume, and without a unique tiebreaker Postgres may return them in either
  * order on either request — which pages one row into two adjacent pages and drops another entirely.
  */
-function orderBy(sort: {
-  key: SortKey;
-  direction: "asc" | "desc";
-}): Prisma.PublicationOrderByWithRelationInput[] {
+type PublicationOrder = (
+  publication: ModelAccessor<Contract, "Publication", "public">
+) => ReturnType<Orderable["asc"]>;
+
+function orderBy(sort: { key: SortKey; direction: "asc" | "desc" }): PublicationOrder[] {
   const dir = sort.direction;
   switch (sort.key) {
     case "title":
-      return [{ title: dir }, { year: "desc" }, { id: "asc" }];
+      return [(row) => row.title[dir](), (row) => row.year.desc(), (row) => row.id.asc()];
     case "kind":
-      return [{ kind: dir }, { year: "desc" }, { id: "asc" }];
+      return [(row) => row.kind[dir](), (row) => row.year.desc(), (row) => row.id.asc()];
     case "status":
-      return [{ status: dir }, { year: "desc" }, { id: "asc" }];
+      return [(row) => row.status[dir](), (row) => row.year.desc(), (row) => row.id.asc()];
     case "updated":
-      return [{ updatedAt: dir }, { id: "asc" }];
+      return [(row) => row.updatedAt[dir](), (row) => row.id.asc()];
     case "year":
     default:
-      return [{ year: dir }, { title: "asc" }, { id: "asc" }];
+      return [(row) => row.year[dir](), (row) => row.title.asc(), (row) => row.id.asc()];
   }
 }
 
@@ -169,7 +172,6 @@ export default async function StudioPublicationsPage({
     "Publications need researcher access or higher, or a research area you contribute to."
   );
   const scope = verticalScope(user, "publication") ?? { all: false, areaIds: [] };
-  const scoped = verticalWhere(scope);
 
   const raw = await searchParams;
   const query = one(raw.q).trim().slice(0, 120);
@@ -188,20 +190,20 @@ export default async function StudioPublicationsPage({
   const page = Number.isFinite(pageNumber) && pageNumber > 1 ? pageNumber : 1;
 
   const [areaRows, authorRows, yearRows] = await Promise.all([
-    prisma.researchArea.findMany({
-      where: { deletedAt: null, ...(scope.all ? {} : { id: { in: [...scope.areaIds] } }) },
-      select: { slug: true, title: true },
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-      take: AREA_OPTION_LIMIT + 1
-    }),
+    db.orm.public.ResearchArea.where({ deletedAt: null })
+      .with((areas) => !scope.all && areas.where((area) => area.id.in([...scope.areaIds])))
+      .select("slug", "title")
+      .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc()])
+      .limit(AREA_OPTION_LIMIT + 1)
+      .all(),
     // Only people who are actually linked to something: a filter offering three hundred names, most of
     // which return nothing, is a filter nobody uses twice.
-    prisma.person.findMany({
-      where: { deletedAt: null, publications: { some: {} } },
-      select: { slug: true, name: true },
-      orderBy: { name: "asc" },
-      take: AUTHOR_OPTION_LIMIT + 1
-    }),
+    db.orm.public.Person.where({ deletedAt: null })
+      .where((person) => person.publications.some())
+      .select("slug", "name")
+      .orderBy((person) => person.name.asc())
+      .limit(AUTHOR_OPTION_LIMIT + 1)
+      .all(),
     // The years that exist, grouped by the database rather than scanned and counted in memory — so
     // this list is exact rather than a sample. See lib/studio/distinct-values.ts.
     publicationYearOptions(YEAR_OPTION_LIMIT + 1)
@@ -217,65 +219,66 @@ export default async function StudioPublicationsPage({
   const parsedYear = Number.parseInt(one(raw.year), 10);
   const year = Number.isInteger(parsedYear) && years.includes(parsedYear) ? parsedYear : null;
 
-  const where: Prisma.PublicationWhereInput = {
-    deletedAt: null,
-    ...(status ? { status } : {}),
-    ...(kind ? { kind } : {}),
-    ...(year !== null ? { year } : {}),
-    ...(areaValue === "none"
-      ? { researchAreaId: null }
-      : areaValue.length > 0
-        ? { researchArea: { slug: areaValue } }
-        : {}),
-    ...(authorValue.length > 0
-      ? { authors: { some: { person: { slug: authorValue } } } }
-      : {}),
-    ...(query.length > 0
-      ? {
-          // Under `AND` rather than at the top level: a top-level `OR` would overwrite any `OR` a
-          // publication-state filter needs the day this model gains scheduling columns.
-          AND: [
-            scoped,
-            {
-              OR: [
-                { title: { contains: query, mode: "insensitive" } },
-                { abstract: { contains: query, mode: "insensitive" } }
-              ]
-            }
-          ]
-        }
-      : { AND: [scoped] })
-  };
+  const matching = db.orm.public.Publication.where({ deletedAt: null })
+    // `verticalWhere(scope)` (lib/verticals.ts) on Prisma 8: a contributor sees only their areas' work.
+    .with(
+      (publications) =>
+        !scope.all && publications.where((publication) => publication.researchAreaId.in([...scope.areaIds]))
+    )
+    .with((publications) => status !== null && publications.where({ status }))
+    .with((publications) => kind !== null && publications.where({ kind }))
+    .with((publications) => year !== null && publications.where({ year }))
+    .with((publications) =>
+      areaValue === "none"
+        ? publications.where({ researchAreaId: null })
+        : areaValue.length > 0 &&
+          publications.where((publication) => publication.researchArea.some({ slug: areaValue }))
+    )
+    .with(
+      (publications) =>
+        authorValue.length > 0 &&
+        publications.where((publication) =>
+          publication.authors.some((author) => author.person.some({ slug: authorValue }))
+        )
+    )
+    // A `where()` of its own, which ANDs with every other filter, so an `or()` a publication-state filter
+    // needs the day this model gains scheduling columns cannot collide with this one.
+    .with(
+      (publications) =>
+        query.length > 0 &&
+        publications.where((publication) =>
+          or(publication.title.ilike(contains(query)), publication.abstract.ilike(contains(query)))
+        )
+    );
 
-  const [rows, totalItems] = await prisma.$transaction([
-    prisma.publication.findMany({
-      where,
-      orderBy: orderBy(sort),
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        kind: true,
-        year: true,
-        authorLine: true,
-        venue: true,
-        publisher: true,
-        volume: true,
-        issue: true,
-        patentNumber: true,
-        arxivId: true,
-        doi: true,
-        status: true,
-        isFeatured: true,
-        pdfFileId: true,
-        updatedAt: true,
-        researchArea: { select: { title: true } },
-        _count: { select: { authors: true } }
-      }
-    }),
-    prisma.publication.count({ where })
+  const [rows, { totalItems }] = await Promise.all([
+    matching
+      .orderBy(orderBy(sort))
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .select(
+        "id",
+        "title",
+        "slug",
+        "kind",
+        "year",
+        "authorLine",
+        "venue",
+        "publisher",
+        "volume",
+        "issue",
+        "patentNumber",
+        "arxivId",
+        "doi",
+        "status",
+        "isFeatured",
+        "pdfFileId",
+        "updatedAt"
+      )
+      .include("researchArea", (area) => area.select("title"))
+      .include("authors", (authors) => authors.count())
+      .all(),
+    matching.aggregate((publications) => ({ totalItems: publications.count() }))
   ]);
 
   const tableRows: PublicationRow[] = rows.map((row) => ({
@@ -299,7 +302,7 @@ export default async function StudioPublicationsPage({
       arxivId: row.arxivId
     }),
     areaTitle: row.researchArea?.title ?? null,
-    linkedAuthorCount: row._count.authors,
+    linkedAuthorCount: row.authors,
     hasDoi: Boolean(row.doi && row.doi.trim().length > 0),
     hasPdf: row.pdfFileId !== null,
     isFeatured: row.isFeatured,

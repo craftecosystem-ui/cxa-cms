@@ -53,7 +53,7 @@
  */
 
 import { useCallback, useId, useMemo, useState } from "react";
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 import { CalendarClock, TriangleAlert } from "lucide-react";
 
 import { STATUS_LABELS, describeStatus } from "@/lib/content";

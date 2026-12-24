@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import type { AuthProvider } from "@prisma/client";
 
 import { normaliseEmail } from "@/lib/auth/access";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { configuredProviders } from "@/lib/auth/oauth";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { AuthProvider } from "@/lib/enums";
 import { canManageStudioAccess } from "@/lib/permissions";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { AccessManager } from "./AccessManager";
@@ -63,9 +63,9 @@ export default async function StudioAccessPage() {
 
   const email = normaliseEmail(user.email);
 
-  const [total, ownEntry] = await prisma.$transaction([
-    prisma.studioAccess.count(),
-    prisma.studioAccess.findUnique({ where: { email }, select: { id: true, revokedAt: true } })
+  const [{ total }, ownEntry] = await Promise.all([
+    db.orm.public.StudioAccess.aggregate((a) => ({ total: a.count() })),
+    db.orm.public.StudioAccess.where({ email }).select("id", "revokedAt").first()
   ]);
 
   /**

@@ -24,7 +24,7 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { ContentStatus, PersonKind } from "@prisma/client";
+import type { ContentStatus, PersonKind } from "@/lib/enums";
 import { ImagePlus, Trash2 } from "lucide-react";
 
 import { del, patch, post } from "@/lib/client/fetcher";

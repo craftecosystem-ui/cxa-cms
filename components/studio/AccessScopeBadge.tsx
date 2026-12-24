@@ -26,16 +26,17 @@
 import { Users } from "lucide-react";
 
 import { Badge, type BadgeSize } from "@/components/ui/Badge";
+import type { AccessKind } from "@/lib/enums";
 
 /**
- * The `AccessKind` enum from prisma/schema.prisma, restated.
+ * The `AccessKind` enum of the schema (`prisma/schema.prisma`).
  *
- * ⚠ NOT IMPORTED FROM `@prisma/client`, and it has to be that way round. This renders inside a client
- * component tree, and pulling the generated client into the browser bundle to name two strings is how a
- * few hundred kilobytes of query engine types arrive on a page that wanted a chip. The `satisfies` in the
- * API routes is what keeps the two lists honest; here the union is small enough to read at a glance.
+ * ⚠ FROM lib/enums.ts, NEVER FROM THE DATABASE CLIENT. This renders inside a client component tree, and
+ * pulling the client and its contract into the browser bundle to name two strings is how half a megabyte
+ * arrives on a page that wanted a chip. lib/enums.ts is client-safe, and its typecheck against the
+ * contract is what keeps this union and the schema's honest.
  */
-export type AccessScope = "EMAIL" | "DOMAIN";
+export type AccessScope = AccessKind;
 
 /**
  * The sentence a reader gets on hover, and the one the row's own words cannot fit.

@@ -44,7 +44,7 @@ import {
   UsersRound,
   type LucideIcon
 } from "lucide-react";
-import type { RegistrationStatus } from "@prisma/client";
+import type { RegistrationStatus } from "@/lib/enums";
 
 import { asApiClientError, patch, post } from "@/lib/client/fetcher";
 import { cn } from "@/lib/utils";

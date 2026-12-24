@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { albumCategoryOptions } from "@/lib/studio/distinct-values";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canManageContent, canPublish } from "@/lib/permissions";
 import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { AlbumEditor, type AlbumDraft, type AlbumItemDraft } from "./AlbumEditor";
 
@@ -55,10 +56,7 @@ export async function generateMetadata({
 
   // A narrow select: this runs as a separate pass from the page body, and reading the whole album twice
   // to build a browser tab title would double every query on the screen.
-  const album = await prisma.galleryAlbum.findFirst({
-    where: { id, deletedAt: null },
-    select: { title: true }
-  });
+  const album = await db.orm.public.GalleryAlbum.where({ id, deletedAt: null }).select("title").first();
   return { title: album ? album.title : "Album" };
 }
 
@@ -66,13 +64,13 @@ export async function generateMetadata({
  * Everything `<MediaImage>` needs, plus the two facts the editor states in words: what the file is
  * called, and whether anybody has written a description for it.
  */
-const itemAssetSelect = {
-  ...MEDIA_IMAGE_SELECT_WITH_ID,
-  kind: true,
-  fileName: true
-} satisfies Prisma.MediaAssetSelect;
+const ITEM_ASSET = db.orm.public.MediaAsset.fragment((asset) =>
+  asset
+    .select("id", "kind", "fileName", ...MEDIA_IMAGE_COLUMNS)
+    .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
-type ItemAsset = Prisma.MediaAssetGetPayload<{ select: typeof itemAssetSelect }>;
+type ItemAsset = CollectionRowOf<ReturnType<typeof ITEM_ASSET>>;
 
 /** A stored picture as the editor holds it. Dates never appear here; a caption and an order do. */
 function toItemDraft(row: {
@@ -81,7 +79,7 @@ function toItemDraft(row: {
   caption: string | null;
   presentation: string;
   tourEntry: string | null;
-  assetScreens: Prisma.JsonValue | null;
+  assetScreens: JsonValue | null;
   asset: ItemAsset;
 }): AlbumItemDraft {
   return {
@@ -127,47 +125,47 @@ export default async function StudioAlbumPage({ params }: { params: Promise<{ id
   const [album, categoryRows] = await Promise.all([
     creating
       ? null
-      : prisma.galleryAlbum.findFirst({
-          where: { id, deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            description: true,
-            category: true,
-            location: true,
-            credit: true,
-            happenedOn: true,
-            coverId: true,
+      : db.orm.public.GalleryAlbum.where({ id, deletedAt: null })
+          .select(
+            "id",
+            "slug",
+            "title",
+            "description",
+            "category",
+            "location",
+            "credit",
+            "happenedOn",
+            "coverId",
             // The cover's per-screen framing, so the panel in the editor opens on what is stored rather
             // than on nothing. Without it every save would post `null` back and quietly clear the framing.
-            coverScreens: true,
+            "coverScreens",
             // The spine and ITS framing, for the same two reasons: the editor's buttons need to know
             // which picture is the spine, and without the framing every save would post `null` back and
             // quietly clear it.
-            spineId: true,
-            spineScreens: true,
-            sortOrder: true,
-            status: true,
-            publishedAt: true,
-            tags: true,
-            items: {
-              orderBy: { position: "asc" },
-              select: {
-                id: true,
-                assetId: true,
-                caption: true,
-                presentation: true,
-                tourEntry: true,
+            "spineId",
+            "spineScreens",
+            "sortOrder",
+            "status",
+            "publishedAt",
+            "tags"
+          )
+          .include("items", (items) =>
+            items
+              .orderBy((item) => item.position.asc())
+              .select(
+                "id",
+                "assetId",
+                "caption",
+                "presentation",
+                "tourEntry",
                 // Each row's own per-screen framing, so its panel opens on what is stored. Without it every
                 // save would post `null` back and quietly clear a framing the editor never touched — the
                 // same reason `coverScreens` is selected above.
-                assetScreens: true,
-                asset: { select: itemAssetSelect }
-              }
-            }
-          }
-        }),
+                "assetScreens"
+              )
+              .include("asset", (asset) => asset.with(ITEM_ASSET))
+          )
+          .first(),
     albumCategoryOptions(CATEGORY_SUGGESTION_LIMIT)
   ]);
 
@@ -204,8 +202,13 @@ export default async function StudioAlbumPage({ params }: { params: Promise<{ id
     sortOrder: album?.sortOrder ?? 0,
     status: album?.status ?? "DRAFT",
     publishedAt: album?.publishedAt ? album.publishedAt.toISOString() : null,
-    tags: album?.tags ?? [],
-    items: (album?.items ?? []).map(toItemDraft)
+    // A `String[]` column is nullable to Postgres, and so to Prisma 8; the draft holds a plain list.
+    tags: (album?.tags ?? []).filter((tag): tag is string => tag !== null),
+    // An item's picture is never missing (its foreign key is required and cascades); the guard is for the
+    // type, because a to-one include is typed nullable.
+    items: (album?.items ?? [])
+      .filter((item): item is typeof item & { asset: ItemAsset } => item.asset !== null)
+      .map(toItemDraft)
   };
 
   const categorySuggestions = categoryRows

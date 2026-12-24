@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canManageStructure } from "@/lib/permissions";
-import { livePublishableWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
 import { pagePath } from "@/lib/pages";
 import { HelpText } from "@/components/studio/HelpText";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -67,24 +67,23 @@ export default async function StudioNavigationPage() {
     "Editing the menus needs editor access or higher. An administrator can raise yours."
   );
 
-  const [rows, livePages] = await prisma.$transaction([
-    prisma.navigationItem.findMany({
-      select: {
-        id: true,
-        location: true,
-        label: true,
-        href: true,
-        parentId: true,
-        position: true,
-        isExternal: true,
-        isVisible: true
-      },
+  const [rows, livePages] = await Promise.all([
+    db.orm.public.NavigationItem.select(
+      "id",
+      "location",
+      "label",
+      "href",
+      "parentId",
+      "position",
+      "isExternal",
+      "isVisible"
+    )
       // A total ordering, so two renders of the same data produce the same menu. `position` alone is not
       // total — nothing stops two rows sharing one — and an unstable sort reads as items swapping places
       // on their own.
-      orderBy: [{ position: "asc" }, { label: "asc" }]
-    }),
-    prisma.page.findMany({ where: livePublishableWhere(), select: { slug: true } })
+      .orderBy([(item) => item.position.asc(), (item) => item.label.asc()])
+      .all(),
+    db.orm.public.Page.where(livePublishable()).select("slug").all()
   ]);
 
   const byId = new Map<string, NavRow>(rows.map((row) => [row.id, row]));

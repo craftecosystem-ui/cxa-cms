@@ -32,7 +32,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ContentStatus, PersonKind } from "@prisma/client";
+import type { ContentStatus, PersonKind } from "@/lib/enums";
 import {
   ChevronDown,
   EyeOff,

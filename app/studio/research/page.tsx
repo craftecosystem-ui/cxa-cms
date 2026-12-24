@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import type { ContentStatus, Prisma } from "@prisma/client";
 import { Plus } from "lucide-react";
+import { or, type ModelAccessor, type Orderable } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus } from "@/lib/enums";
 import { canManageResearch, canPublish } from "@/lib/permissions";
+import { contains } from "@/lib/sql";
+import type { Contract } from "@/prisma/contract.d";
 import { LinkButton } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { FilterToolbar } from "@/components/studio/FilterToolbar";
@@ -91,23 +94,22 @@ function shortDate(date: Date): string {
   });
 }
 
-function orderBy(sort: {
-  key: SortKey;
-  direction: "asc" | "desc";
-}): Prisma.ResearchAreaOrderByWithRelationInput[] {
+type AreaOrder = (area: ModelAccessor<Contract, "ResearchArea", "public">) => ReturnType<Orderable["asc"]>;
+
+function orderBy(sort: { key: SortKey; direction: "asc" | "desc" }): AreaOrder[] {
   const dir = sort.direction;
   switch (sort.key) {
     case "title":
-      return [{ title: dir }];
+      return [(area) => area.title[dir]()];
     case "status":
       // Ties break on title, so the order is TOTAL. An unstable sort renders a different list on every
       // request and looks exactly like data changing underneath the reader.
-      return [{ status: dir }, { title: "asc" }];
+      return [(area) => area.status[dir](), (area) => area.title.asc()];
     case "updated":
-      return [{ updatedAt: dir }, { title: "asc" }];
+      return [(area) => area.updatedAt[dir](), (area) => area.title.asc()];
     case "order":
     default:
-      return [{ sortOrder: dir }, { title: "asc" }];
+      return [(area) => area.sortOrder[dir](), (area) => area.title.asc()];
   }
 }
 
@@ -133,47 +135,28 @@ export default async function StudioResearchPage({
 
   // The recycle bin is filtered out of every read path. A soft-deleted area belongs to
   // /studio/recycle-bin, and listing it here would offer a heading the public site no longer renders.
-  const where: Prisma.ResearchAreaWhereInput = {
-    deletedAt: null,
-    ...(status ? { status } : {}),
-    ...(query.length > 0
-      ? {
-          OR: [
-            { title: { contains: query, mode: "insensitive" } },
-            { summary: { contains: query, mode: "insensitive" } },
-            { slug: { contains: query, mode: "insensitive" } }
-          ]
-        }
-      : {})
-  };
+  const matching = db.orm.public.ResearchArea.where({ deletedAt: null })
+    .with((areas) => status !== null && areas.where({ status }))
+    .with(
+      (areas) =>
+        query.length > 0 &&
+        areas.where((area) =>
+          or(area.title.ilike(contains(query)), area.summary.ilike(contains(query)), area.slug.ilike(contains(query)))
+        )
+    );
 
-  const [rows, totalItems] = await prisma.$transaction([
-    prisma.researchArea.findMany({
-      where,
-      orderBy: orderBy(sort),
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        summary: true,
-        icon: true,
-        accentColor: true,
-        sortOrder: true,
-        status: true,
-        updatedAt: true,
-        // Filtered relation counts, so the number beside an area does not include work that is in the
-        // recycle bin — and one query rather than two per row.
-        _count: {
-          select: {
-            projects: { where: { deletedAt: null } },
-            publications: { where: { deletedAt: null } }
-          }
-        }
-      }
-    }),
-    prisma.researchArea.count({ where })
+  const [rows, { totalItems }] = await Promise.all([
+    matching
+      .orderBy(orderBy(sort))
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .select("id", "title", "slug", "summary", "icon", "accentColor", "sortOrder", "status", "updatedAt")
+      // Filtered relation counts, so the number beside an area does not include work that is in the
+      // recycle bin — and one query rather than two per row.
+      .include("projects", (projects) => projects.where({ deletedAt: null }).count())
+      .include("publications", (publications) => publications.where({ deletedAt: null }).count())
+      .all(),
+    matching.aggregate((areas) => ({ totalItems: areas.count() }))
   ]);
 
   const tableRows: ResearchAreaRow[] = rows.map((row) => ({
@@ -185,8 +168,8 @@ export default async function StudioResearchPage({
     accentColor: row.accentColor,
     sortOrder: row.sortOrder,
     status: row.status,
-    projectCount: row._count.projects,
-    publicationCount: row._count.publications,
+    projectCount: row.projects,
+    publicationCount: row.publications,
     updatedLabel: shortDate(row.updatedAt)
   }));
 

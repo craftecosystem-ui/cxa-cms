@@ -43,7 +43,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Check, ListPlus, Trash2, X } from "lucide-react";
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 
 import { asApiClientError, del, patch } from "@/lib/client/fetcher";
 import {

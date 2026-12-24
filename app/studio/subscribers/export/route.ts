@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import type { Prisma } from "@prisma/client";
 
 import { route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { BOM, csvRow } from "@/lib/csv";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   NEWSLETTER_SOURCES,
   NEWSLETTER_SOURCE_LABELS,
@@ -15,7 +14,7 @@ import {
   isMailableSubscriber,
   isSubscriberStatus,
   liveSubscriberWhere,
-  subscriberSearchWhere
+  subscriberSearchFilter
 } from "@/lib/newsletter/subscribers";
 import { canManageInquiries } from "@/lib/permissions";
 
@@ -67,9 +66,10 @@ import { canManageInquiries } from "@/lib/permissions";
  *
  * A `route.ts` may export nothing but its HTTP handlers — the generated check in `.next/types/**` fails
  * the build on any other export — so the two cannot share a `where` builder defined in either file. What
- * they CAN share, and do, is `liveSubscriberWhere()` and `subscriberSearchWhere()` from
- * lib/newsletter/subscribers.ts, which is where those two clauses live precisely so a screen and an
- * export cannot disagree about what "the list" means. Only the assembly is repeated, and the narrowing
+ * they CAN share, and do, is `liveSubscriberWhere()` and the search from lib/newsletter/subscribers.ts
+ * (`subscriberSearchWhere()` on the screen, its Prisma 8 twin `subscriberSearchFilter()` here), which is
+ * where those clauses live precisely so a screen and an export cannot disagree about what "the list"
+ * means. Only the assembly is repeated, and the narrowing
  * of `?status=`/`?source=` is repeated with it — including the trap noted on both sides:
  * `toNewsletterSource()` must NOT be used to read a query parameter, because it falls back to `"other"`
  * and would turn an absent filter into a filter for sign-ups from somewhere else.
@@ -124,22 +124,22 @@ const QUERY_MAX = 200;
  */
 
 /** The columns the file carries, in the order they appear. */
-const EXPORT_SELECT = {
-  email: true,
-  emailKey: true,
-  status: true,
-  source: true,
-  sourcePath: true,
-  consentText: true,
-  consentVersion: true,
-  consentAt: true,
-  confirmationSentAt: true,
-  confirmedAt: true,
-  unsubscribedAt: true,
-  createdAt: true,
-  ipAddress: true,
-  userAgent: true,
-  id: true,
+const EXPORT_COLUMNS = [
+  "email",
+  "emailKey",
+  "status",
+  "source",
+  "sourcePath",
+  "consentText",
+  "consentVersion",
+  "consentAt",
+  "confirmationSentAt",
+  "confirmedAt",
+  "unsubscribedAt",
+  "createdAt",
+  "ipAddress",
+  "userAgent",
+  "id",
   /**
    * ⚠ SELECTED BUT NEVER PRINTED, AND IT IS NOT A LEFTOVER.
    *
@@ -151,13 +151,13 @@ const EXPORT_SELECT = {
    * legal claim in the last row of the file being made by the shared definition rather than by a literal
    * written out here.
    */
-  deletedAt: true,
+  "deletedAt",
   // The same reason: a bounce or a complaint is half of "may this row be mailed" now, and the last row of
   // the file asks the shared test rather than restating it.
-  bouncedAt: true,
-  complainedAt: true
+  "bouncedAt",
+  "complainedAt"
   // ⚠ `confirmationToken` and `confirmationExpiresAt` are absent on purpose. See the header.
-} as const satisfies Prisma.NewsletterSubscriberSelect;
+] as const;
 
 export const GET = route(async (request: Request) => {
   /**
@@ -225,27 +225,25 @@ export const GET = route(async (request: Request) => {
     : null;
 
   /**
-   * ⚠ ASSEMBLED IN THE SAME ORDER AS THE SCREEN'S, with the shared builders first. `subscriberSearchWhere()`
-   * returns an `OR` and nothing else here writes one; if a second `OR` is ever added, both must move
-   * inside a single `AND` or the later spread silently replaces the earlier one and the search stops
-   * filtering — a bug whose only symptom is an export with too many rows in it.
+   * ⚠ ASSEMBLED IN THE SAME ORDER AS THE SCREEN'S, with the shared builders first. Each `where` is ANDed
+   * onto the one before it, so the search's `or` narrows the status and the source rather than replacing
+   * them. The screen still builds one Prisma 7 object in which a second `OR` spread would silently replace
+   * the first — the bug whose only symptom is an export with too many rows in it — so the two must keep
+   * filtering on the same clauses.
    */
-  const where: Prisma.NewsletterSubscriberWhereInput = {
-    ...liveSubscriberWhere(),
-    ...(status ? { status } : {}),
-    ...(source ? { source } : {}),
-    ...(q.length > 0 ? subscriberSearchWhere(q) : {})
-  };
+  const matching = db.orm.public.NewsletterSubscriber.where(liveSubscriberWhere())
+    .with((subscribers) => status !== null && subscribers.where({ status }))
+    .with((subscribers) => source !== null && subscribers.where({ source }))
+    .with((subscribers) => q.length > 0 && subscribers.where(subscriberSearchFilter(q)));
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.newsletterSubscriber.findMany({
-      where,
-      select: EXPORT_SELECT,
+  const [rows, { total }] = await Promise.all([
+    matching
       // The same total ordering as the screen, so the file reads in the order it was showing.
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_EXPORT_ROWS
-    }),
-    prisma.newsletterSubscriber.count({ where })
+      .orderBy([(subscriber) => subscriber.createdAt.desc(), (subscriber) => subscriber.id.desc()])
+      .limit(MAX_EXPORT_ROWS)
+      .select(...EXPORT_COLUMNS)
+      .all(),
+    matching.aggregate((subscribers) => ({ total: subscribers.count() }))
   ]);
 
   /**

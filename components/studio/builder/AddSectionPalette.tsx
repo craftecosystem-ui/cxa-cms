@@ -37,7 +37,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { SearchX } from "lucide-react";
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 
 import { cn } from "@/lib/utils";
 import {

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ContentStatus, Prisma } from "@prisma/client";
 import { Landmark, MapPin, Plus } from "lucide-react";
+import { or, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus } from "@/lib/enums";
+import { contains } from "@/lib/sql";
+import type { Contract } from "@/prisma/contract.d";
 import { canManageResearch, canPublish } from "@/lib/permissions";
 import { LinkButton } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
@@ -62,23 +65,23 @@ function readSort(raw: Record<string, string | string[] | undefined>): {
   };
 }
 
-function orderBy(sort: {
-  key: SortKey;
-  direction: "asc" | "desc";
-}): Prisma.CraftOrderByWithRelationInput[] {
+type CraftFields = ModelAccessor<Contract, "Craft", "public">;
+
+function orderBy(sort: { key: SortKey; direction: "asc" | "desc" }) {
   const dir = sort.direction;
+  const byName = (craft: CraftFields) => craft.name.asc();
   switch (sort.key) {
     case "origin":
       // `nulls: "last"` — "sometime in the medieval period" is a real answer, and a craft with no year
       // belongs at the end of a chronological list rather than at the start of it.
-      return [{ originYear: { sort: dir, nulls: "last" } }, { name: "asc" }];
+      return [(craft: CraftFields) => craft.originYear[dir]({ nulls: "last" }), byName];
     case "status":
-      return [{ status: dir }, { name: "asc" }];
+      return [(craft: CraftFields) => craft.status[dir](), byName];
     case "updated":
-      return [{ updatedAt: dir }, { name: "asc" }];
+      return [(craft: CraftFields) => craft.updatedAt[dir](), byName];
     case "name":
     default:
-      return [{ name: dir }];
+      return [(craft: CraftFields) => craft.name[dir]()];
   }
 }
 
@@ -126,16 +129,14 @@ export default async function StudioCraftsPage({
   const page = Number.isFinite(pageNumber) && pageNumber > 1 ? pageNumber : 1;
 
   const [regionRows, schoolRows] = await Promise.all([
-    prisma.craftRegion.findMany({
-      select: { slug: true, name: true, level: true },
-      orderBy: { name: "asc" },
-      take: REGION_OPTION_LIMIT + 1
-    }),
-    prisma.craftSchool.findMany({
-      select: { slug: true, name: true },
-      orderBy: { name: "asc" },
-      take: SCHOOL_OPTION_LIMIT + 1
-    })
+    db.orm.public.CraftRegion.select("slug", "name", "level")
+      .orderBy((region) => region.name.asc())
+      .limit(REGION_OPTION_LIMIT + 1)
+      .all(),
+    db.orm.public.CraftSchool.select("slug", "name")
+      .orderBy((school) => school.name.asc())
+      .limit(SCHOOL_OPTION_LIMIT + 1)
+      .all()
   ]);
 
   const regionsTruncated = regionRows.length > REGION_OPTION_LIMIT;
@@ -143,58 +144,57 @@ export default async function StudioCraftsPage({
   const schoolsTruncated = schoolRows.length > SCHOOL_OPTION_LIMIT;
   const schools = schoolRows.slice(0, SCHOOL_OPTION_LIMIT);
 
-  const where: Prisma.CraftWhereInput = {
-    deletedAt: null,
-    ...(status ? { status } : {}),
-    ...(regionValue === "none"
-      ? { regionId: null }
-      : regionValue.length > 0
-        ? { region: { slug: regionValue } }
-        : {}),
-    ...(schoolValue === "none"
-      ? { schoolId: null }
-      : schoolValue.length > 0
-        ? { school: { slug: schoolValue } }
-        : {}),
-    ...(query.length > 0
-      ? {
-          OR: [
-            { name: { contains: query, mode: "insensitive" } },
+  const matching = db.orm.public.Craft.where({ deletedAt: null })
+    .with((crafts) => status !== null && crafts.where({ status }))
+    .with((crafts) =>
+      regionValue === "none"
+        ? crafts.where({ regionId: null })
+        : regionValue.length > 0 && crafts.where((craft) => craft.region.some({ slug: regionValue }))
+    )
+    .with((crafts) =>
+      schoolValue === "none"
+        ? crafts.where({ schoolId: null })
+        : schoolValue.length > 0 && crafts.where((craft) => craft.school.some({ slug: schoolValue }))
+    )
+    .with(
+      (crafts) =>
+        query.length > 0 &&
+        crafts.where((craft) =>
+          or(
+            craft.name.ilike(contains(query)),
             // The local name is searched too, so an editor who knows the craft by its own name in its
             // own script can find it by pasting that.
-            { localName: { contains: query, mode: "insensitive" } },
-            { summary: { contains: query, mode: "insensitive" } },
-            { slug: { contains: query, mode: "insensitive" } }
-          ]
-        }
-      : {})
-  };
+            craft.localName.ilike(contains(query)),
+            craft.summary.ilike(contains(query)),
+            craft.slug.ilike(contains(query))
+          )
+        )
+    );
 
-  const [rows, totalItems] = await prisma.$transaction([
-    prisma.craft.findMany({
-      where,
-      orderBy: orderBy(sort),
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        localName: true,
-        localNameLang: true,
-        originYear: true,
-        materials: true,
-        techniques: true,
-        modelObjectKey: true,
-        status: true,
-        isFeatured: true,
-        updatedAt: true,
-        region: { select: { name: true, level: true } },
-        school: { select: { name: true } },
-        _count: { select: { media: true } }
-      }
-    }),
-    prisma.craft.count({ where })
+  const [rows, { totalItems }] = await Promise.all([
+    matching
+      .orderBy(orderBy(sort))
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .select(
+        "id",
+        "name",
+        "slug",
+        "localName",
+        "localNameLang",
+        "originYear",
+        "materials",
+        "techniques",
+        "modelObjectKey",
+        "status",
+        "isFeatured",
+        "updatedAt"
+      )
+      .include("region", (region) => region.select("name", "level"))
+      .include("school", (school) => school.select("name"))
+      .include("media", (media) => media.count())
+      .all(),
+    matching.aggregate((a) => ({ totalItems: a.count() }))
   ]);
 
   const tableRows: CraftRow[] = rows.map((row) => ({
@@ -207,9 +207,9 @@ export default async function StudioCraftsPage({
     regionName: row.region?.name ?? null,
     regionLevel: row.region?.level ?? null,
     schoolName: row.school?.name ?? null,
-    materialCount: row.materials.length,
-    techniqueCount: row.techniques.length,
-    mediaCount: row._count.media,
+    materialCount: (row.materials ?? []).length,
+    techniqueCount: (row.techniques ?? []).length,
+    mediaCount: row.media,
     hasModel: row.modelObjectKey !== null,
     isFeatured: row.isFeatured,
     status: row.status,

@@ -64,7 +64,7 @@ import {
   type ProjectShowcaseSectionData,
   type ResearchShowcaseSectionData
 } from "@/lib/sections/schema";
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 import { post } from "@/lib/client/fetcher";
 import { cn } from "@/lib/utils";
 import { Field } from "@/components/ui/Field";

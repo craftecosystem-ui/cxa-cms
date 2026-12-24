@@ -51,7 +51,7 @@ import {
   UserRoundCheck,
   X
 } from "lucide-react";
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 
 import { asApiClientError, buildQuery, del, get, patch, post } from "@/lib/client/fetcher";
 import type { MediaLike } from "@/lib/media/url";

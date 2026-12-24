@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Newspaper, Tags } from "lucide-react";
-import type { ContentStatus, Prisma } from "@prisma/client";
+import { or, orderByField } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus } from "@/lib/enums";
 import { requestSiteUrl } from "@/lib/request-origin";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
+import { contains } from "@/lib/sql";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { canManageContent, canPublish, canWorkOnNews, canWriteVerticalRecord, verticalScope } from "@/lib/permissions";
-import { areaFilterOptions, verticalWhere } from "@/lib/verticals";
+import { areaFilterOptions } from "@/lib/verticals";
 import { LinkButton } from "@/components/ui/Button";
 import { CENTRE_TIME_ZONE, centreZoneName } from "@/components/site/EventDateBlock";
 import type { FilterToolbarOption } from "@/components/studio/FilterToolbar";
@@ -61,7 +63,7 @@ const STATUSES: readonly ContentStatus[] = [
   "ARCHIVED"
 ];
 
-const SORT_COLUMNS: Record<string, keyof Prisma.PostOrderByWithRelationInput> = {
+const SORT_COLUMNS: Record<string, "title" | "status" | "publishedAt" | "updatedAt"> = {
   title: "title",
   status: "status",
   published: "publishedAt",
@@ -99,87 +101,92 @@ export default async function StudioNewsPage({
   const requestedPage = Number.parseInt(firstValue(raw.page), 10);
   const currentPage = Number.isFinite(requestedPage) && requestedPage > 1 ? requestedPage : 1;
 
-  const where: Prisma.PostWhereInput = {
-    deletedAt: null,
-    AND: [verticalWhere(scope)],
-    ...(status ? { status } : {}),
-    ...(categoryFilter === NO_CATEGORY
-      ? { categoryId: null }
-      : categoryFilter.length > 0
-        ? { categoryId: categoryFilter }
-        : {}),
+  const matching = db.orm.public.Post.where({ deletedAt: null })
+    // `verticalWhere(scope)` (lib/verticals.ts) on Prisma 8: a contributor sees only their areas' articles.
+    .with((posts) => !scope.all && posts.where((post) => post.researchAreaId.in([...scope.areaIds])))
+    .with((posts) => status !== null && posts.where({ status }))
+    .with((posts) =>
+      categoryFilter === NO_CATEGORY
+        ? posts.where({ categoryId: null })
+        : categoryFilter.length > 0 && posts.where({ categoryId: categoryFilter })
+    )
     // A tag filter is a filter on the join table. `some` rather than `every`, because an article tagged
     // "textiles" and "Bagru" must match a search for either.
-    ...(tagFilter.length > 0 ? { tags: { some: { tag: { slug: tagFilter } } } } : {}),
-    ...(areaFilter.length > 0 ? { researchArea: { slug: areaFilter } } : {}),
-    ...(query.length > 0
-      ? {
-          OR: [
-            { title: { contains: query, mode: "insensitive" as const } },
-            { subtitle: { contains: query, mode: "insensitive" as const } },
-            { excerpt: { contains: query, mode: "insensitive" as const } },
-            { slug: { contains: query, mode: "insensitive" as const } }
-          ]
-        }
-      : {})
-  };
+    .with(
+      (posts) =>
+        tagFilter.length > 0 &&
+        posts.where((post) => post.tags.some((link) => link.tag.some({ slug: tagFilter })))
+    )
+    .with(
+      (posts) =>
+        areaFilter.length > 0 && posts.where((post) => post.researchArea.some({ slug: areaFilter }))
+    )
+    .with(
+      (posts) =>
+        query.length > 0 &&
+        posts.where((post) =>
+          or(
+            post.title.ilike(contains(query)),
+            post.subtitle.ilike(contains(query)),
+            post.excerpt.ilike(contains(query)),
+            post.slug.ilike(contains(query))
+          )
+        )
+    );
 
   const column = SORT_COLUMNS[sortKey] ?? "publishedAt";
-  /**
-   * A second key, always, so the order is TOTAL. Sorting by `publishedAt` alone puts every unpublished
-   * draft — all with a null — in whatever order the planner chose, and a list that reshuffles between
-   * requests looks like data changing under the reader.
-   */
-  const orderBy: Prisma.PostOrderByWithRelationInput[] = [
-    { [column]: direction } as Prisma.PostOrderByWithRelationInput,
-    { updatedAt: "desc" }
-  ];
 
-  const [total, postRows, categories, tagCounts] = await prisma.$transaction([
-    prisma.post.count({ where }),
-    prisma.post.findMany({
-      where,
-      orderBy,
-      skip: (currentPage - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        title: true,
-        subtitle: true,
-        slug: true,
-        status: true,
-        publishedAt: true,
-        publishAt: true,
-        unpublishAt: true,
-        deletedAt: true,
-        isFeatured: true,
-        readingMinutes: true,
-        authorId: true,
-        researchAreaId: true,
-        updatedAt: true,
+  const [{ total }, postRows, categories, tagCounts] = await Promise.all([
+    matching.aggregate((rows) => ({ total: rows.count() })),
+    matching
+      /**
+       * A second key, always, so the order is TOTAL. Sorting by `publishedAt` alone puts every unpublished
+       * draft — all with a null — in whatever order the planner chose, and a list that reshuffles between
+       * requests looks like data changing under the reader.
+       */
+      .orderBy([
+        orderByField(db.orm.public.Post, column, direction, ["title", "status", "publishedAt", "updatedAt"]),
+        (post) => post.updatedAt.desc()
+      ])
+      .offset((currentPage - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .select(
+        "id",
+        "title",
+        "subtitle",
+        "slug",
+        "status",
+        "publishedAt",
+        "publishAt",
+        "unpublishAt",
+        "deletedAt",
+        "isFeatured",
+        "readingMinutes",
+        "authorId",
+        "researchAreaId",
+        "updatedAt",
         // Selected deliberately; `body` is not. See the header.
-        mdx: true,
-        author: { select: { name: true } },
-        category: { select: { name: true } },
+        "mdx",
         // The cover's id and its framing beside the photograph. `coverId` because a framing resolves the
         // base picture BY ID (lib/media/screens.ts), and `coverScreens` because a list that fetched the
         // picture without its framing would show every framed cover unframed on this screen alone.
-        coverId: true,
-        coverScreens: true,
-        cover: { select: MEDIA_IMAGE_SELECT }
-      }
-    }),
-    prisma.category.findMany({
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true }
-    }),
+        "coverId",
+        "coverScreens"
+      )
+      .include("author", (author) => author.select("name"))
+      .include("category", (category) => category.select("name"))
+      .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+      .all(),
+    db.orm.public.Category.orderBy([(category) => category.sortOrder.asc(), (category) => category.name.asc()])
+      .select("id", "name")
+      .all(),
     // Most-used tags first, so the dropdown offers the ones an editor actually files under. The count is
     // over live articles only — a tag used by three articles in the recycle bin is not a useful filter.
-    prisma.tag.findMany({
-      orderBy: [{ posts: { _count: "desc" } }, { name: "asc" }],
-      take: TAG_FILTER_LIMIT + 1,
-      select: { slug: true, name: true, _count: { select: { posts: true } } }
-    })
+    db.orm.public.Tag.orderBy([(tag) => tag.posts.count().desc(), (tag) => tag.name.asc()])
+      .limit(TAG_FILTER_LIMIT + 1)
+      .select("slug", "name")
+      .include("posts", (posts) => posts.count())
+      .all()
   ]);
 
   const categoryOptions: FilterToolbarOption[] = categories.map((category) => ({
@@ -190,7 +197,7 @@ export default async function StudioNewsPage({
   const tagsTruncated = tagCounts.length > TAG_FILTER_LIMIT;
   const tagOptions: FilterToolbarOption[] = tagCounts.slice(0, TAG_FILTER_LIMIT).map((tag) => ({
     value: tag.slug,
-    label: tag._count.posts > 0 ? `${tag.name} (${tag._count.posts})` : tag.name
+    label: tag.posts > 0 ? `${tag.name} (${tag.posts})` : tag.name
   }));
 
   const dateFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -208,7 +215,7 @@ export default async function StudioNewsPage({
    *
    * Unconditional, because it costs NO query at all when nobody has framed a cover, which is the common
    * case — guarding it per row is how one row ends up guarded wrongly (lib/media/framing.ts). The cast is
-   * deliberate: `Prisma.JsonValue` carries no shape, this studio's own route validates the value with
+   * deliberate: `JsonValue` carries no shape, this studio's own route validates the value with
    * `screenFramingField()` on the way in, and the resolver reads every bucket defensively.
    */
   const framings = postRows.map((row) => (row.coverScreens ?? null) as unknown as ScreenFraming | null);

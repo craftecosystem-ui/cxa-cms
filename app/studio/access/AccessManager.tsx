@@ -66,7 +66,7 @@ import {
   TriangleAlert,
   UserPlus
 } from "lucide-react";
-import type { AuthProvider, Role } from "@prisma/client";
+import type { AuthProvider, Role } from "@/lib/enums";
 
 import { asApiClientError, buildQuery, del, patch, post } from "@/lib/client/fetcher";
 import { useDebouncedValue, useResource } from "@/lib/client/useResource";

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleCheck, Download, Eye, Globe, Search, SearchX, Users } from "lucide-react";
-import type { Prisma } from "@prisma/client";
+import { and } from "@prisma/orm-postgres/orm-client";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canViewAnalytics } from "@/lib/permissions";
 import { getSettingCached } from "@/lib/settings/service";
@@ -74,7 +74,10 @@ const TOP_QUERIES = 25;
 // Dates
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** UTC midnight for a day, matching the `@db.Date` columns and the day buckets the writers use. */
+/**
+ * UTC midnight for a day, matching the day buckets the writers use. The `@db.Date` columns themselves read
+ * and compare as `YYYY-MM-DD` text (`toDayInput`), which is the same day.
+ */
 function utcDay(at: Date): Date {
   return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
 }
@@ -411,66 +414,114 @@ export default async function StudioAnalyticsPage({
   // screen with no explanation is the least useful possible answer.
   const [rangeFrom, rangeTo] = from.getTime() <= to.getTime() ? [from, to] : [to, from];
 
-  const where: Prisma.PageViewDailyWhereInput = { day: { gte: rangeFrom, lte: rangeTo } };
-  const downloadWhere: Prisma.DownloadEventWhereInput = { day: { gte: rangeFrom, lte: rangeTo } };
-  const searchWhere: Prisma.SearchQueryLogWhereInput = { day: { gte: rangeFrom, lte: rangeTo } };
+  /**
+   * The range as the `@db.Date` columns read it: `YYYY-MM-DD`. Both ends are UTC midnights, so the text is
+   * exactly the day each one names, and the comparison is the inclusive one the dates made before.
+   */
+  const fromDay = toDayInput(rangeFrom);
+  const toDay = toDayInput(rangeTo);
+
+  /**
+   * THE RANKED LISTS ARE SQL. Each is a sum per group, sorted by that sum and cut to the top few. The query
+   * builder groups and sums, but sorts groups only by a field they were grouped on, so these four are
+   * written out: the same GROUP BY, the same `ORDER BY SUM(…) DESC` and the same LIMIT the screen asked for
+   * before. A sum of integers is `bigint` in Postgres; the counts here are far inside a `number`.
+   */
+  const pageViews = db.sql.public.page_views_daily.columns;
+  const downloads = db.sql.public.download_events.columns;
+  const searches = db.sql.public.search_query_logs.columns;
 
   const [
     byDay,
-    byPath,
-    byCountry,
-    downloadTotals,
+    byPathRows,
+    byCountryRows,
+    downloadRows,
     searchTotals,
-    zeroResultQueries,
-    topQueries
-  ] = await prisma.$transaction([
-    prisma.pageViewDaily.groupBy({
-      by: ["day"],
-      where,
-      _sum: { views: true, uniques: true },
-      orderBy: { day: "asc" }
-    }),
-    prisma.pageViewDaily.groupBy({
-      by: ["path"],
-      where,
-      _sum: { views: true, uniques: true },
-      orderBy: { _sum: { views: "desc" } },
-      take: TOP_PAGES
-    }),
-    prisma.pageViewDaily.groupBy({
-      by: ["country"],
-      where,
-      _sum: { views: true },
-      orderBy: { _sum: { views: "desc" } },
-      take: TOP_COUNTRIES
-    }),
-    prisma.downloadEvent.groupBy({
-      by: ["entityType", "entityId"],
-      where: downloadWhere,
-      _sum: { count: true },
-      orderBy: { _sum: { count: "desc" } },
-      take: TOP_DOWNLOADS
-    }),
-    prisma.searchQueryLog.aggregate({ where: searchWhere, _sum: { count: true } }),
+    zeroResultRows,
+    topQueryRows
+  ] = await Promise.all([
+    db.orm.public.PageViewDaily.where((row) => and(row.day.gte(fromDay), row.day.lte(toDay)))
+      .groupBy("day")
+      .orderBy((group) => group.day.asc())
+      .aggregate((a) => ({ views: a.sum("views"), uniques: a.sum("uniques") })),
+    db.query(
+      db.raw.sql`
+        SELECT "path", SUM("views") AS "views", SUM("uniques") AS "uniques"
+        FROM "page_views_daily"
+        WHERE "day" >= ${fromDay}::date AND "day" <= ${toDay}::date
+        GROUP BY "path"
+        ORDER BY SUM("views") DESC
+        LIMIT ${TOP_PAGES}
+      `
+        .returnsRow({ path: pageViews.path, views: "pg/int8@1", uniques: "pg/int8@1" })
+        .build()
+    ),
+    db.query(
+      db.raw.sql`
+        SELECT "country", SUM("views") AS "views"
+        FROM "page_views_daily"
+        WHERE "day" >= ${fromDay}::date AND "day" <= ${toDay}::date
+        GROUP BY "country"
+        ORDER BY SUM("views") DESC
+        LIMIT ${TOP_COUNTRIES}
+      `
+        .returnsRow({ country: pageViews.country, views: "pg/int8@1" })
+        .build()
+    ),
+    db.query(
+      db.raw.sql`
+        SELECT "entityType", "entityId", SUM("count") AS "count"
+        FROM "download_events"
+        WHERE "day" >= ${fromDay}::date AND "day" <= ${toDay}::date
+        GROUP BY "entityType", "entityId"
+        ORDER BY SUM("count") DESC
+        LIMIT ${TOP_DOWNLOADS}
+      `
+        .returnsRow({ entityType: downloads.entityType, entityId: downloads.entityId, count: "pg/int8@1" })
+        .build()
+    ),
+    db.orm.public.SearchQueryLog.where((row) => and(row.day.gte(fromDay), row.day.lte(toDay))).aggregate(
+      (a) => ({ count: a.sum("count") })
+    ),
     /**
-     * THE MOST ACTIONABLE REPORT ON THE SCREEN. `hits: 0` is a search that returned nothing: somebody
+     * THE MOST ACTIONABLE REPORT ON THE SCREEN. `hits = 0` is a search that returned nothing: somebody
      * expected the Centre to have this and it was not there, or it was there under another name.
      */
-    prisma.searchQueryLog.groupBy({
-      by: ["query"],
-      where: { ...searchWhere, hits: 0 },
-      _sum: { count: true },
-      orderBy: { _sum: { count: "desc" } },
-      take: TOP_QUERIES
-    }),
-    prisma.searchQueryLog.groupBy({
-      by: ["query"],
-      where: { ...searchWhere, hits: { gt: 0 } },
-      _sum: { count: true },
-      orderBy: { _sum: { count: "desc" } },
-      take: TOP_QUERIES
-    })
+    db.query(
+      db.raw.sql`
+        SELECT "query", SUM("count") AS "count"
+        FROM "search_query_logs"
+        WHERE "day" >= ${fromDay}::date AND "day" <= ${toDay}::date AND "hits" = 0
+        GROUP BY "query"
+        ORDER BY SUM("count") DESC
+        LIMIT ${TOP_QUERIES}
+      `
+        .returnsRow({ query: searches.query, count: "pg/int8@1" })
+        .build()
+    ),
+    db.query(
+      db.raw.sql`
+        SELECT "query", SUM("count") AS "count"
+        FROM "search_query_logs"
+        WHERE "day" >= ${fromDay}::date AND "day" <= ${toDay}::date AND "hits" > 0
+        GROUP BY "query"
+        ORDER BY SUM("count") DESC
+        LIMIT ${TOP_QUERIES}
+      `
+        .returnsRow({ query: searches.query, count: "pg/int8@1" })
+        .build()
+    )
   ]);
+
+  const byPath = byPathRows.map((row) => ({ path: row.path, views: Number(row.views), uniques: Number(row.uniques) }));
+  const byCountry = byCountryRows.map((row) => ({ country: row.country, views: Number(row.views) }));
+  const downloadTotals = downloadRows.map((row) => ({
+    entityType: row.entityType,
+    entityId: row.entityId,
+    count: Number(row.count)
+  }));
+  const zeroResultQueries = zeroResultRows.map((row) => ({ query: row.query, count: Number(row.count) }));
+  const topQueries = topQueryRows.map((row) => ({ query: row.query, count: Number(row.count) }));
 
   /** Titles for the things that were downloaded. A list of ids is not a report. */
   const fileIds = downloadTotals
@@ -478,10 +529,9 @@ export default async function StudioAnalyticsPage({
     .map((row) => row.entityId);
   const fileTitles = new Map<string, string>();
   if (fileIds.length > 0) {
-    const rows = await prisma.fileAsset.findMany({
-      where: { id: { in: fileIds } },
-      select: { id: true, title: true, slug: true }
-    });
+    const rows = await db.orm.public.FileAsset.where((file) => file.id.in(fileIds))
+      .select("id", "title", "slug")
+      .all();
     for (const row of rows) fileTitles.set(row.id, row.title);
   }
 
@@ -492,16 +542,15 @@ export default async function StudioAnalyticsPage({
   const viewsByDay = new Map<string, number>();
   const uniquesByDay = new Map<string, number>();
   for (const row of byDay) {
-    const key = toDayInput(row.day);
-    viewsByDay.set(key, row._sum?.views ?? 0);
-    uniquesByDay.set(key, row._sum?.uniques ?? 0);
+    viewsByDay.set(row.day, row.views ?? 0);
+    uniquesByDay.set(row.day, row.uniques ?? 0);
   }
 
   const totalViews = allDays.reduce((sum, day) => sum + (viewsByDay.get(toDayInput(day)) ?? 0), 0);
   const totalUniques = allDays.reduce((sum, day) => sum + (uniquesByDay.get(toDayInput(day)) ?? 0), 0);
-  const totalDownloads = downloadTotals.reduce((sum, row) => sum + (row._sum?.count ?? 0), 0);
-  const totalSearches = searchTotals._sum?.count ?? 0;
-  const totalZeroResult = zeroResultQueries.reduce((sum, row) => sum + (row._sum?.count ?? 0), 0);
+  const totalDownloads = downloadTotals.reduce((sum, row) => sum + row.count, 0);
+  const totalSearches = searchTotals.count ?? 0;
+  const totalZeroResult = zeroResultQueries.reduce((sum, row) => sum + row.count, 0);
 
   const chartDays = allDays.slice(-MAX_CHART_DAYS);
   const trimmed = allDays.length > MAX_CHART_DAYS;
@@ -518,8 +567,8 @@ export default async function StudioAnalyticsPage({
     };
   });
 
-  const maxPathViews = byPath.reduce((highest, row) => Math.max(highest, row._sum?.views ?? 0), 0);
-  const maxCountryViews = byCountry.reduce((highest, row) => Math.max(highest, row._sum?.views ?? 0), 0);
+  const maxPathViews = byPath.reduce((highest, row) => Math.max(highest, row.views), 0);
+  const maxCountryViews = byCountry.reduce((highest, row) => Math.max(highest, row.views), 0);
 
   return (
     <div className="mx-auto w-full max-w-336 space-y-6">
@@ -650,8 +699,8 @@ export default async function StudioAnalyticsPage({
                 <li key={row.query} className="flex items-center justify-between gap-4 px-3 py-2">
                   <span className="min-w-0 flex-1 truncate text-sm text-ink-900">“{row.query}”</span>
                   <span className="shrink-0 text-xs tabular-nums text-ink-500">
-                    {(row._sum?.count ?? 0).toLocaleString("en-GB")}{" "}
-                    {(row._sum?.count ?? 0) === 1 ? "time" : "times"}
+                    {row.count.toLocaleString("en-GB")}{" "}
+                    {row.count === 1 ? "time" : "times"}
                   </span>
                   {/* Straight to a search for the same words, so the reader can see what a visitor saw. */}
                   <Link
@@ -711,7 +760,7 @@ export default async function StudioAnalyticsPage({
         ) : (
           <ol className="space-y-1.5">
             {byPath.map((row) => {
-              const views = row._sum?.views ?? 0;
+              const views = row.views;
               const share = maxPathViews > 0 ? Math.round((views / maxPathViews) * 100) : 0;
               return (
                 <li key={row.path} className="min-w-0">
@@ -787,7 +836,7 @@ export default async function StudioAnalyticsPage({
                     )}
                   </span>
                   <span className="shrink-0 text-xs tabular-nums text-ink-500">
-                    {(row._sum?.count ?? 0).toLocaleString("en-GB")}
+                    {row.count.toLocaleString("en-GB")}
                   </span>
                 </li>
               ))}
@@ -805,7 +854,7 @@ export default async function StudioAnalyticsPage({
           ) : (
             <ol className="space-y-1.5">
               {byCountry.map((row) => {
-                const views = row._sum?.views ?? 0;
+                const views = row.views;
                 const share = maxCountryViews > 0 ? Math.round((views / maxCountryViews) * 100) : 0;
                 return (
                   <li key={row.country ?? "unknown"} className="min-w-0">
@@ -848,7 +897,7 @@ export default async function StudioAnalyticsPage({
               >
                 <span>“{row.query}”</span>
                 <span className="tabular-nums text-ink-500">
-                  {(row._sum?.count ?? 0).toLocaleString("en-GB")}
+                  {row.count.toLocaleString("en-GB")}
                 </span>
               </li>
             ))}

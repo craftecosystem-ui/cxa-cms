@@ -84,7 +84,7 @@ import {
   type LucideProps
 } from "lucide-react";
 import type { CSSProperties } from "react";
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 
 import { cn, truncateWords } from "@/lib/utils";
 import { SECTION_META, SECTION_REGISTRY, sectionLabel, type SectionMeta } from "@/lib/sections/registry";
@@ -98,7 +98,7 @@ import { RowActions, type RowAction } from "@/components/studio/RowActions";
 /**
  * One row of `PageSection`, as the builder holds it.
  *
- * Written out rather than imported from `@prisma/client` for two reasons. The Prisma row carries
+ * Written out rather than taken from `PageSection` in `@/lib/models` for two reasons. The row carries
  * `createdAt`/`updatedAt` as `Date`s, which arrive over HTTP as strings — so a component typed against
  * the Prisma row would be lying about the values it actually receives from `lib/client/fetcher.ts`.
  * And the builder needs none of them: it needs the identity, the kind, the order, the editor's name for

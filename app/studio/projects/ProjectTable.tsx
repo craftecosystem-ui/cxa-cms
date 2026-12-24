@@ -19,7 +19,7 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ContentStatus, ProjectStatus } from "@prisma/client";
+import type { ContentStatus, ProjectStatus } from "@/lib/enums";
 import {
   CircleCheckBig,
   CirclePause,

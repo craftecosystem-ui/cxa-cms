@@ -3,8 +3,9 @@ import { headers } from "next/headers";
 import { clientIpFromHeaders } from "@/lib/request-ip";
 import { redirect as navigate } from "next/navigation";
 import { CircleCheck, Trash2, TriangleAlert, Undo2 } from "lucide-react";
+import type { Condition, Orderable } from "@prisma/orm-postgres/orm-client";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canRestoreDeleted, isMasterAdmin } from "@/lib/permissions";
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
@@ -15,12 +16,7 @@ import { formatBytes } from "@/lib/utils";
 // The bin's ONE list of kinds, and the ONE implementation of permanent deletion. The API route
 // (app/api/studio/recycle-bin/purge/route.ts) calls the same function with the same arguments, so this
 // screen and that endpoint cannot drift into two different ideas of what "delete for good" destroys.
-import {
-  deletedWhere,
-  metaFor,
-  type BinType,
-  type BinTypeMeta
-} from "@/app/api/studio/recycle-bin/kinds";
+import { metaFor, type BinType, type BinTypeMeta } from "@/app/api/studio/recycle-bin/kinds";
 import { purgeRecord } from "@/app/api/studio/recycle-bin/purge-record";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -30,6 +26,7 @@ import { FormSection } from "@/components/studio/FormSection";
 import { HelpText } from "@/components/studio/HelpText";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { requestTime } from "@/lib/request-time";
+import type { Contract } from "@/prisma/contract.d";
 
 /**
  * The recycle bin — everything soft-deleted, and the two things that can be done with it.
@@ -94,6 +91,18 @@ const PER_TYPE_LIMIT = 25;
  * has to act on it — with nothing to say so until an administrator pressed the button. `BinType` is what
  * makes a missing branch a compile error rather than a `default:` somebody's row quietly falls into.
  */
+
+/**
+ * The recycle bin IS this filter: `deletedWhere` in `app/api/studio/recycle-bin/kinds.ts`, which still feeds
+ * the Prisma 7 listing route, as a Prisma 8 condition for every model with a `deletedAt`.
+ */
+function inTheBin(row: { readonly deletedAt: { isNotNull(): Condition<Contract> } }) {
+  return row.deletedAt.isNotNull();
+}
+
+function newestDeletedFirst(row: { readonly deletedAt: Orderable }) {
+  return row.deletedAt.desc();
+}
 
 interface BinRow {
   type: BinType;
@@ -384,10 +393,10 @@ export default async function StudioRecycleBinPage({
     : (NOTICES[first(params.notice)] ?? null);
 
   const take = PER_TYPE_LIMIT + 1;
-  const order = { deletedAt: "desc" as const };
+  const orm = db.orm.public;
 
   /**
-   * Thirteen narrow reads in ONE batch.
+   * Thirteen narrow reads, issued together.
    *
    * Sequentially each would pay a full round trip, and on a pooled connection that is several seconds of
    * blank screen for thirteen short lists. Each select is written out rather than generated, because the
@@ -408,20 +417,20 @@ export default async function StudioRecycleBinPage({
     media,
     files,
     enquiries
-  ] = await prisma.$transaction([
-    prisma.page.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.post.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.person.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, name: true, designation: true, deletedAt: true } }),
-    prisma.project.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.publication.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, title: true, year: true, deletedAt: true } }),
-    prisma.researchArea.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.coeEvent.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, title: true, startsAt: true, deletedAt: true } }),
-    prisma.craft.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, name: true, slug: true, deletedAt: true } }),
-    prisma.galleryAlbum.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.partner.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, name: true, category: true, deletedAt: true } }),
-    prisma.mediaAsset.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, fileName: true, byteSize: true, deletedAt: true } }),
-    prisma.fileAsset.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.contactSubmission.findMany({ where: deletedWhere, orderBy: order, take, select: { id: true, name: true, email: true, deletedAt: true } })
+  ] = await Promise.all([
+    orm.Page.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.Post.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.Person.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "name", "designation", "deletedAt").all(),
+    orm.Project.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.Publication.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "year", "deletedAt").all(),
+    orm.ResearchArea.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.CoeEvent.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "startsAt", "deletedAt").all(),
+    orm.Craft.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "name", "slug", "deletedAt").all(),
+    orm.GalleryAlbum.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.Partner.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "name", "category", "deletedAt").all(),
+    orm.MediaAsset.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "fileName", "byteSize", "deletedAt").all(),
+    orm.FileAsset.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.ContactSubmission.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "name", "email", "deletedAt").all()
   ]);
 
   /** `deletedAt` is nullable in the type but never null in these results — the filter guarantees it. */

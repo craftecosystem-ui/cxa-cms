@@ -5,11 +5,11 @@ import { ExternalLink } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { belongsToVertical, canPublish, canWorkOnEvents, holdsLiveEditForReview, verticalScope } from "@/lib/permissions";
 import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
 import { ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
@@ -56,52 +56,52 @@ const NEW_SEGMENT = "new";
 /** `cache()` so `generateMetadata` and the page body cost one query rather than two. */
 const loadEvent = cache(async (id: string) => {
   if (id === NEW_SEGMENT) return null;
-  return prisma.coeEvent.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      subtitle: true,
-      summary: true,
-      body: true,
-      mode: true,
-      venue: true,
-      address: true,
-      latitude: true,
-      longitude: true,
-      onlineUrl: true,
-      startsAt: true,
-      endsAt: true,
-      registrationUrl: true,
-      registrationOpensAt: true,
-      registrationClosesAt: true,
-      capacity: true,
-      isRegistrationOpen: true,
-      coverId: true,
+  return db.orm.public.CoeEvent.where({ id, deletedAt: null })
+    .select(
+      "id",
+      "title",
+      "slug",
+      "subtitle",
+      "summary",
+      "body",
+      "mode",
+      "venue",
+      "address",
+      "latitude",
+      "longitude",
+      "onlineUrl",
+      "startsAt",
+      "endsAt",
+      "registrationUrl",
+      "registrationOpensAt",
+      "registrationClosesAt",
+      "capacity",
+      "isRegistrationOpen",
+      "coverId",
       // The framing is fetched with the cover it frames: the editor's panel opens on what is stored, and a
       // form handed nothing would silently offer to overwrite a framing already in force.
-      coverScreens: true,
-      researchAreaId: true,
-      status: true,
-      publishedAt: true,
-      deletedAt: true,
-      isFeatured: true,
-      cover: { select: MEDIA_IMAGE_SELECT },
-      agenda: {
-        orderBy: { position: "asc" },
-        select: { title: true, detail: true, speaker: true, startsAt: true, endsAt: true }
-      },
-      // `EventSpeaker` carries a `role` and a `position`; the picker only orders people, so the position is
-      // what is read back and the role is left to whatever set it. Stated on screen beside the field.
-      speakers: { orderBy: { position: "asc" }, select: { personId: true } },
-      // Each row's own framing beside the picture it names, for the same reason `coverScreens` is above: a
-      // form handed nothing would post null back and clear a framing nobody touched.
-      media: { orderBy: { position: "asc" }, select: { assetId: true, assetScreens: true } },
-      tags: { select: { tag: { select: { name: true } } } },
-      _count: { select: { registrations: true } }
-    }
-  });
+      "coverScreens",
+      "researchAreaId",
+      "status",
+      "publishedAt",
+      "deletedAt",
+      "isFeatured"
+    )
+    .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+    .include("agenda", (agenda) =>
+      agenda
+        .orderBy((item) => item.position.asc())
+        .select("title", "detail", "speaker", "startsAt", "endsAt")
+    )
+    // `EventSpeaker` carries a `role` and a `position`; the picker only orders people, so the position is
+    // what is read back and the role is left to whatever set it. Stated on screen beside the field.
+    .include("speakers", (speakers) => speakers.orderBy((entry) => entry.position.asc()).select("personId"))
+    // Each row's own framing beside the picture it names, for the same reason `coverScreens` is above: a
+    // form handed nothing would post null back and clear a framing nobody touched.
+    .include("media", (media) => media.orderBy((entry) => entry.position.asc()).select("assetId", "assetScreens"))
+    .include("tags", (tags) => tags.select("tagId").include("tag", (tag) => tag.select("name")))
+    .include("registrations", (registrations) => registrations.count())
+    .first();
 });
 
 export async function generateMetadata({
@@ -177,12 +177,12 @@ export default async function StudioEventPage({
   const pending = event ? await pendingEditFor("event", event.id, user.id) : null;
   const held = event && holdForReview ? await ownHeldChanges("event", event.id, user.id) : null;
 
-  const tagRows = await prisma.tag.findMany({
+  const tagRows = await db.orm.public.Tag
     // Most used first, so the suggestions are the labels the site actually files under.
-    orderBy: [{ events: { _count: "desc" } }, { name: "asc" }],
-    take: TAG_SUGGESTION_LIMIT + 1,
-    select: { name: true }
-  });
+    .orderBy([(tag) => tag.events.count().desc(), (tag) => tag.name.asc()])
+    .limit(TAG_SUGGESTION_LIMIT + 1)
+    .select("name")
+    .all();
 
   const initial: EventValue = event
     ? withHeldValues<EventValue>({
@@ -221,7 +221,9 @@ export default async function StudioEventPage({
           screens: (entry.assetScreens ?? null) as unknown as ScreenFraming | null
         })),
         speakerIds: event.speakers.map((entry) => entry.personId),
-        tags: event.tags.map((entry) => entry.tag.name),
+        // A join row's tag is never missing (its foreign key is required and cascades); the guard is for
+        // the type, because a to-one include is typed nullable.
+        tags: event.tags.flatMap((entry) => (entry.tag ? [entry.tag.name] : [])),
         agenda: event.agenda.map(
           (item): AgendaItemValue => ({
             title: item.title,
@@ -309,7 +311,7 @@ export default async function StudioEventPage({
         tagSuggestionsTruncated={tagRows.length > TAG_SUGGESTION_LIMIT}
         timeZone={CENTRE_TIME_ZONE}
         timeZoneLabel={timeZoneLabel}
-        registrationCount={event?._count.registrations ?? 0}
+        registrationCount={event?.registrations ?? 0}
         user={user}
         storageReady={storageConfigured()}
         siteOrigin={origin}

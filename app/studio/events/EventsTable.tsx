@@ -33,7 +33,7 @@ import {
   Star,
   Trash2
 } from "lucide-react";
-import type { ContentStatus, EventMode } from "@prisma/client";
+import type { ContentStatus, EventMode } from "@/lib/enums";
 
 import { asApiClientError, del } from "@/lib/client/fetcher";
 import type { MediaLike } from "@/lib/media/url";

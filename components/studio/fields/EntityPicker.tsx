@@ -101,7 +101,7 @@ import {
   verticalListSortingStrategy
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 
 import { buildQuery } from "@/lib/client/fetcher";
 import { useResource } from "@/lib/client/useResource";

@@ -11,7 +11,7 @@ import {
   type CredentialPurpose
 } from "@/lib/auth/credential-token";
 import { currentUser } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { getSettingCached } from "@/lib/settings/service";
 import { HelpText } from "@/components/studio/HelpText";
 import { SetPasswordForm } from "./SetPasswordForm";
@@ -87,10 +87,9 @@ async function inspect(token: string): Promise<Outcome> {
    * the `Outcome`, and therefore cannot reach the client component below. That comparison IS the
    * single-use guarantee — see `lib/auth/credential-token.ts`.
    */
-  const user = await prisma.user.findUnique({
-    where: { id: verdict.payload.sub },
-    select: { name: true, email: true, isActive: true, deletedAt: true, passwordHash: true }
-  });
+  const user = await db.orm.public.User.whereUnique({ id: verdict.payload.sub })
+    .select("name", "email", "isActive", "deletedAt", "passwordHash")
+    .first();
 
   if (!user || !user.isActive || user.deletedAt) return { state: "unavailable" };
   if (!credentialFingerprintMatches(user.passwordHash, verdict.payload.cred)) {

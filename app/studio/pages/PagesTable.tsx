@@ -35,7 +35,7 @@ import { useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ExternalLink, FileStack, Pencil, SearchX, ShieldCheck, Trash2 } from "lucide-react";
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 
 import { asApiClientError, del } from "@/lib/client/fetcher";
 import { Badge } from "@/components/ui/Badge";

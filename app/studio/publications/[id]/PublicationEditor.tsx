@@ -36,7 +36,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ContentStatus, PublicationKind } from "@prisma/client";
+import type { ContentStatus, PublicationKind } from "@/lib/enums";
 import { Quote } from "lucide-react";
 
 import { del, patch, post } from "@/lib/client/fetcher";

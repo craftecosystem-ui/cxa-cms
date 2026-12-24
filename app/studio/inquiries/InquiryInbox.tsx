@@ -47,7 +47,7 @@ import {
   TriangleAlert,
   UserRound
 } from "lucide-react";
-import type { SubmissionStatus } from "@prisma/client";
+import type { SubmissionStatus } from "@/lib/enums";
 
 import { asApiClientError, buildQuery, patch, post } from "@/lib/client/fetcher";
 import { useDebouncedValue, useResource } from "@/lib/client/useResource";

@@ -43,7 +43,7 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ClipboardList, Image as ImageIcon, MapPin, Plus, X } from "lucide-react";
-import type { ContentStatus, EventMode } from "@prisma/client";
+import type { ContentStatus, EventMode } from "@/lib/enums";
 
 import { asApiClientError, patch, post } from "@/lib/client/fetcher";
 import type { ScreenFraming } from "@/lib/media/screens";

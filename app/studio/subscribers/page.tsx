@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { clientIpFromHeaders } from "@/lib/request-ip";
 import { redirect as navigate } from "next/navigation";
-import type { NewsletterMailState, Prisma, SubscriberStatus } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import {
   Download,
   MailWarning,
@@ -15,7 +15,8 @@ import {
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { writeAudit, type AuditContext } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db, prisma } from "@/lib/db";
+import type { NewsletterMailState, SubscriberStatus } from "@/lib/enums";
 import {
   NEWSLETTER_SOURCES,
   NEWSLETTER_SOURCE_LABELS,
@@ -295,10 +296,9 @@ async function unsubscribeByHand(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "").trim();
   if (id.length === 0) backWith({ problem: "missing_id" });
 
-  const row = await prisma.newsletterSubscriber.findUnique({
-    where: { id },
-    select: { id: true, emailKey: true, status: true, deletedAt: true }
-  });
+  const row = await db.orm.public.NewsletterSubscriber.whereUnique({ id })
+    .select("id", "emailKey", "status", "deletedAt")
+    .first();
   if (!row || row.deletedAt !== null) backWith({ problem: "not_found" });
 
   const context = await auditContext({ id: user.id, email: user.email });
@@ -371,10 +371,9 @@ async function eraseSubscriber(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "").trim();
   if (id.length === 0) backWith({ problem: "missing_id" });
 
-  const row = await prisma.newsletterSubscriber.findUnique({
-    where: { id },
-    select: { id: true, emailKey: true, deletedAt: true }
-  });
+  const row = await db.orm.public.NewsletterSubscriber.whereUnique({ id })
+    .select("id", "emailKey", "deletedAt")
+    .first();
   if (!row || row.deletedAt !== null) backWith({ problem: "not_found" });
 
   const context = await auditContext({ id: user.id, email: user.email });

@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Circle, CircleCheck, Rocket, X, type LucideIcon } from "lucide-react";
 
 import type { SessionUser } from "@/lib/auth/current-user";
-import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
 import {
   canManageSettings,
   canManageStructure,
@@ -155,36 +156,43 @@ export async function GettingStarted({ user }: GettingStartedProps) {
     livePeople,
     accessGrants,
     administrators
-  ] = await prisma.$transaction([
+  ] = await Promise.all([
     /**
      * The About page, by its address.
      *
-     * `sections: { take: 1 }` rather than a count: the question is "has anybody written anything on it",
-     * and one row answers it. A page that exists with no blocks is exactly the state this item exists to
-     * catch — it is what `/studio/pages/new` leaves behind.
+     * `limit(1)` on the sections rather than a count: the question is "has anybody written anything on
+     * it", and one row answers it. A page that exists with no blocks is exactly the state this item exists
+     * to catch — it is what `/studio/pages/new` leaves behind.
      */
-    prisma.page.findFirst({
-      where: { slug: "about", deletedAt: null },
-      select: { id: true, sections: { take: 1, select: { id: true } } }
-    }),
-    prisma.person.count({ where: { deletedAt: null } }),
+    db.orm.public.Page.where({ slug: "about", deletedAt: null })
+      .select("id")
+      .include("sections", (sections) => sections.limit(1).select("id"))
+      .first(),
+    db.orm.public.Person.where({ deletedAt: null })
+      .aggregate((people) => ({ n: people.count() }))
+      .then((counted) => counted.n),
 
     // "Publish something" is answered by the same read-time filters the public site uses, so the tick
-    // means "a visitor can see it" rather than "a status column says so" (lib/content.ts).
-    prisma.page.count({ where: livePublishableWhere(now) }),
-    prisma.post.count({ where: livePublishableWhere(now) }),
-    prisma.person.count({ where: liveStatusWhere() }),
+    // means "a visitor can see it" rather than "a status column says so" (lib/content.ts, lib/content-live.ts).
+    db.orm.public.Page.where(livePublishable(now))
+      .aggregate((pages) => ({ n: pages.count() }))
+      .then((counted) => counted.n),
+    db.orm.public.Post.where(livePublishable(now))
+      .aggregate((posts) => ({ n: posts.count() }))
+      .then((counted) => counted.n),
+    db.orm.public.Person.where(liveStatusWhere())
+      .aggregate((people) => ({ n: people.count() }))
+      .then((counted) => counted.n),
 
     // A revoked grant is kept so the record of who was once allowed in survives, so "can sign in" is the
     // rows without a revocation. More than one means somebody besides the founder has been invited.
-    prisma.studioAccess.count({ where: { revokedAt: null } }),
-    prisma.user.count({
-      where: {
-        deletedAt: null,
-        isActive: true,
-        role: { in: ["ADMINISTRATOR", "MASTER_ADMIN"] }
-      }
-    })
+    db.orm.public.StudioAccess.where({ revokedAt: null })
+      .aggregate((grants) => ({ n: grants.count() }))
+      .then((counted) => counted.n),
+    db.orm.public.User.where({ deletedAt: null, isActive: true })
+      .where((account) => account.role.in(["ADMINISTRATOR", "MASTER_ADMIN"]))
+      .aggregate((accounts) => ({ n: accounts.count() }))
+      .then((counted) => counted.n)
   ]);
 
   const settings = await getSettingsCached();

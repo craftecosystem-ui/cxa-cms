@@ -34,7 +34,7 @@
 
 import type { ComponentType } from "react";
 import { Info, MousePointer2, TriangleAlert } from "lucide-react";
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 
 import type { SectionPayloads } from "@/lib/sections/schema";
 import { EmptyState } from "@/components/ui/EmptyState";
