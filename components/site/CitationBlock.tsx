@@ -78,6 +78,7 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/ToastProvider";
 import { cn } from "@/lib/utils";
 import type { CitationStyle } from "@/lib/citation";
+import { copyText } from "@/lib/clipboard";
 
 /**
  * The presentation order and the labels.
@@ -87,12 +88,13 @@ import type { CitationStyle } from "@/lib/citation";
  * Client Component's bundle. Four strings duplicated is the cheaper price, and `Record<CitationStyle,
  * string>` means adding a fifth style to the union is a type error here rather than a missing tab.
  */
-const STYLE_ORDER: readonly CitationStyle[] = ["apa", "mla", "chicago", "ieee"];
+const STYLE_ORDER: readonly CitationStyle[] = ["apa", "mla", "chicago", "harvard", "ieee"];
 
 const STYLE_LABELS: Record<CitationStyle, string> = {
   apa: "APA",
   mla: "MLA",
   chicago: "Chicago",
+  harvard: "Harvard",
   ieee: "IEEE"
 };
 
@@ -158,69 +160,6 @@ export interface CitationBlockProps {
    */
   readingFaceClassName?: string;
   className?: string;
-}
-
-/**
- * The legacy copy path: a real, selectable, off-screen textarea.
- *
- * `execCommand` copies the current SELECTION, so the element has to be selectable — which rules out
- * `display: none`, `visibility: hidden` and a zero-size box. `position: fixed` keeps it out of the
- * scroll flow so the page does not jump, `readonly` stops iOS opening the keyboard, and the caller's
- * selection and focus are both put back afterwards: taking the reader's cursor away to copy a
- * citation is a worse bug than the one this is fixing.
- */
-function copyWithExecCommand(text: string): boolean {
-  if (typeof document === "undefined") return false;
-
-  const area = document.createElement("textarea");
-  area.value = text;
-  area.setAttribute("readonly", "");
-  area.setAttribute("aria-hidden", "true");
-  area.style.position = "fixed";
-  area.style.top = "0";
-  area.style.left = "0";
-  area.style.width = "1px";
-  area.style.height = "1px";
-  area.style.opacity = "0";
-  area.style.pointerEvents = "none";
-  document.body.appendChild(area);
-
-  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  const selection = document.getSelection();
-  const previousRange = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
-
-  let copied = false;
-  try {
-    area.select();
-    // iOS Safari ignores `select()` on a readonly textarea; the explicit range is what makes it work
-    // there, and it is harmless everywhere else.
-    area.setSelectionRange(0, text.length);
-    copied = document.execCommand("copy");
-  } catch {
-    copied = false;
-  } finally {
-    area.remove();
-    if (previousRange && selection) {
-      selection.removeAllRanges();
-      selection.addRange(previousRange);
-    }
-    active?.focus();
-  }
-
-  return copied;
-}
-
-async function copyText(text: string): Promise<boolean> {
-  if (typeof navigator !== "undefined" && navigator.clipboard) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Not a dead end: a rejection here is usually a permissions prompt or an unfocused document,
-      // and the selection-based path below is not subject to either.
-    }
-  }
-  return copyWithExecCommand(text);
 }
 
 export function CitationBlock({

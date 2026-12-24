@@ -25,7 +25,11 @@ import type { PublicationKind } from "@prisma/client";
  * quotes are mangled by more of those destinations than they are respected by.
  */
 
-export type CitationStyle = "apa" | "mla" | "chicago" | "ieee";
+export type CitationStyle = "apa" | "mla" | "chicago" | "harvard" | "ieee";
+
+export interface CitationOptions {
+  allAuthors?: boolean;
+}
 
 
 /** One parsed name. `given` is `""` for a mononym or an institutional author — never undefined. */
@@ -359,15 +363,17 @@ function ieeeName(author: ParsedAuthor): string {
  */
 export function formatAuthorsForStyle(
   authors: readonly ParsedAuthor[],
-  style: CitationStyle
+  style: CitationStyle,
+  options: CitationOptions = {}
 ): string {
   const first = authors[0];
   if (!first) return "";
+  const all = options.allAuthors === true;
 
   switch (style) {
     case "apa": {
       const names = authors.map(apaName);
-      return joinApa(names);
+      return joinApa(names, all);
     }
     case "mla": {
       if (authors.length === 1) return invertedName(first);
@@ -375,18 +381,32 @@ export function formatAuthorsForStyle(
       if (authors.length === 2 && second) {
         return `${invertedName(first)}, and ${naturalName(second)}`;
       }
+      if (all) {
+        return joinWithConjunction(
+          authors.map((author, index) => (index === 0 ? invertedName(author) : naturalName(author))),
+          "and"
+        );
+      }
       return `${invertedName(first)}, et al.`;
     }
     case "chicago": {
       const names = authors.map((author, index) =>
         index === 0 ? invertedName(author) : naturalName(author)
       );
-      if (names.length > 10) return `${names.slice(0, 7).join(", ")}, et al.`;
+      if (!all && names.length > 10) return `${names.slice(0, 7).join(", ")}, et al.`;
       return joinWithConjunction(names, "and");
+    }
+    case "harvard": {
+      const names = authors.map(apaName);
+      if (!all && names.length > 3) return `${names[0] ?? ""} et al.`;
+      const last = names[names.length - 1];
+      if (last === undefined) return "";
+      if (names.length === 1) return last;
+      return `${names.slice(0, -1).join(", ")} and ${last}`;
     }
     case "ieee": {
       const names = authors.map(ieeeName);
-      if (names.length > 6) {
+      if (!all && names.length > 6) {
         const head = names[0];
         return head ? `${head} et al.` : "";
       }
@@ -402,11 +422,11 @@ export function formatAuthorsForStyle(
   }
 }
 
-function joinApa(names: string[]): string {
+function joinApa(names: string[], all: boolean): string {
   const last = names[names.length - 1];
   if (last === undefined) return "";
   if (names.length === 1) return last;
-  if (names.length <= 20) return `${names.slice(0, -1).join(", ")}, & ${last}`;
+  if (all || names.length <= 20) return `${names.slice(0, -1).join(", ")}, & ${last}`;
   // 21 or more: the first nineteen, an ellipsis, then the final author — and no ampersand, which is
   // the detail most implementations get wrong.
   return `${names.slice(0, 19).join(", ")}, … ${last}`;
@@ -721,19 +741,25 @@ export function resolveBibtex(publication: CitablePublication): string {
  * no full stop, Chicago ends with one; MLA and IEEE put the comma inside the closing quotation mark
  * while the container that follows differs entirely.
  */
-export function formatCitation(publication: CitablePublication, style: CitationStyle): string {
+export function formatCitation(
+  publication: CitablePublication,
+  style: CitationStyle,
+  options: CitationOptions = {}
+): string {
   const authors = parseAuthorLine(publication.authorLine);
   switch (style) {
     case "apa":
-      return apaCitation(publication, authors);
+      return apaCitation(publication, authors, options);
     case "mla":
-      return mlaCitation(publication, authors);
+      return mlaCitation(publication, authors, options);
     case "chicago":
-      return chicagoCitation(publication, authors);
+      return chicagoCitation(publication, authors, options);
+    case "harvard":
+      return harvardCitation(publication, authors, options);
     case "ieee":
-      return ieeeCitation(publication, authors);
+      return ieeeCitation(publication, authors, options);
     default:
-      return apaCitation(publication, authors);
+      return apaCitation(publication, authors, options);
   }
 }
 
@@ -768,8 +794,12 @@ function apaDescriptor(kind: PublicationKind): string | null {
   }
 }
 
-function apaCitation(publication: CitablePublication, authors: readonly ParsedAuthor[]): string {
-  const lead = formatAuthorsForStyle(authors, "apa");
+function apaCitation(
+  publication: CitablePublication,
+  authors: readonly ParsedAuthor[],
+  options: CitationOptions = {}
+): string {
+  const lead = formatAuthorsForStyle(authors, "apa", options);
   const year = yearLabel(publication.year);
   const title = tidy(publication.title);
   const venue = trimmed(publication.venue);
@@ -874,7 +904,7 @@ function isStandaloneWork(kind: PublicationKind, style: CitationStyle): boolean 
     case "THESIS":
       // MLA treats a dissertation as a self-contained work and italicises it. Chicago and IEEE both
       // quote the title and put the degree in the container that follows.
-      return style === "mla";
+      return style === "mla" || style === "harvard";
     case "REPORT":
       // IEEE quotes a technical report's title; MLA and Chicago set it as a work in its own right.
       return style !== "ieee";
@@ -883,8 +913,12 @@ function isStandaloneWork(kind: PublicationKind, style: CitationStyle): boolean 
   }
 }
 
-function mlaCitation(publication: CitablePublication, authors: readonly ParsedAuthor[]): string {
-  const lead = formatAuthorsForStyle(authors, "mla");
+function mlaCitation(
+  publication: CitablePublication,
+  authors: readonly ParsedAuthor[],
+  options: CitationOptions = {}
+): string {
+  const lead = formatAuthorsForStyle(authors, "mla", options);
   const year = yearLabel(publication.year);
   const title = tidy(publication.title);
   const venue = trimmed(publication.venue);
@@ -954,8 +988,12 @@ function mlaCitation(publication: CitablePublication, authors: readonly ParsedAu
   return tail ? `${head}${titlePart} ${tail}.` : `${head}${titlePart}`;
 }
 
-function chicagoCitation(publication: CitablePublication, authors: readonly ParsedAuthor[]): string {
-  const lead = formatAuthorsForStyle(authors, "chicago");
+function chicagoCitation(
+  publication: CitablePublication,
+  authors: readonly ParsedAuthor[],
+  options: CitationOptions = {}
+): string {
+  const lead = formatAuthorsForStyle(authors, "chicago", options);
   const year = yearLabel(publication.year);
   const title = tidy(publication.title);
   const venue = trimmed(publication.venue);
@@ -1016,8 +1054,87 @@ function chicagoCitation(publication: CitablePublication, authors: readonly Pars
   return joinParts(parts);
 }
 
-function ieeeCitation(publication: CitablePublication, authors: readonly ParsedAuthor[]): string {
-  const lead = formatAuthorsForStyle(authors, "ieee");
+function singleQuoted(title: string): string {
+  const text = tidy(title).replace(/[.,]+$/, "");
+  return text ? `'${text}'` : "";
+}
+
+function harvardCitation(
+  publication: CitablePublication,
+  authors: readonly ParsedAuthor[],
+  options: CitationOptions = {}
+): string {
+  const lead = formatAuthorsForStyle(authors, "harvard", options);
+  const year = yearLabel(publication.year);
+  const title = tidy(publication.title);
+  const venue = trimmed(publication.venue);
+  const publisher = trimmed(publication.publisher);
+  const pages = formatPages(publication.pages, "–");
+  const pageText = pages ? `${pageLabel(pages)} ${pages}` : null;
+  const link = preferredLink(publication);
+  const volume = trimmed(publication.volume);
+  const issue = trimmed(publication.issue);
+
+  let container: string | null = null;
+  const trailer: (string | null)[] = [];
+
+  switch (publication.kind) {
+    case "JOURNAL_ARTICLE": {
+      let line = venue ?? "";
+      if (volume) line += line ? `, ${volume}` : volume;
+      if (issue) line += `(${issue})`;
+      if (pageText) line += line ? `, ${pageText}` : pageText;
+      container = line ? terminate(line) : null;
+      break;
+    }
+    case "PREPRINT": {
+      const arxiv = normaliseArxiv(publication.arxivId);
+      container = terminate(`${arxiv ? `arXiv:${arxiv}` : (venue ?? "arXiv")} [Preprint]`);
+      break;
+    }
+    case "CONFERENCE_PAPER":
+    case "BOOK_CHAPTER": {
+      container = venue ? terminate(`in ${venue}`) : null;
+      const tail = [publisher, pageText].filter((part): part is string => Boolean(part)).join(", ");
+      trailer.push(tail ? terminate(tail) : null);
+      break;
+    }
+    case "THESIS": {
+      const institution = institutionOf(publication);
+      trailer.push("PhD thesis.");
+      trailer.push(institution ? terminate(institution) : null);
+      break;
+    }
+    case "PATENT": {
+      const number = trimmed(publication.patentNumber);
+      trailer.push(number ? terminate(number) : null);
+      trailer.push(publisher ? terminate(publisher) : null);
+      break;
+    }
+    default:
+      trailer.push(publisher ? terminate(publisher) : venue ? terminate(venue) : null);
+      break;
+  }
+
+  const head = lead ? `${lead} (${year})` : `${terminate(title)} (${year})`;
+  let titlePart: string | null = null;
+  if (lead) {
+    if (isStandaloneWork(publication.kind, "harvard")) titlePart = terminate(title);
+    else {
+      const quoted = singleQuoted(title);
+      titlePart = container ? `${quoted},` : terminate(quoted);
+    }
+  }
+
+  return joinParts([head, titlePart, container, ...trailer, link ? `Available at: ${link}` : null]);
+}
+
+function ieeeCitation(
+  publication: CitablePublication,
+  authors: readonly ParsedAuthor[],
+  options: CitationOptions = {}
+): string {
+  const lead = formatAuthorsForStyle(authors, "ieee", options);
   const year = yearLabel(publication.year);
   const title = tidy(publication.title);
   const venue = trimmed(publication.venue);

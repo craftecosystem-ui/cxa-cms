@@ -197,6 +197,7 @@ const CITATION_STYLES: readonly { style: CitationStyle; label: string }[] = [
   { style: "apa", label: "APA (7th edition)" },
   { style: "mla", label: "MLA (9th edition)" },
   { style: "chicago", label: "Chicago (author–date)" },
+  { style: "harvard", label: "Harvard (Cite Them Right)" },
   { style: "ieee", label: "IEEE" }
 ];
 

@@ -25,7 +25,12 @@
 
 import type { Prisma, PublicationKind } from "@prisma/client";
 
-import { formatCitation, type CitablePublication, type CitationStyle } from "@/lib/citation";
+import {
+  formatCitation,
+  type CitablePublication,
+  type CitationOptions,
+  type CitationStyle
+} from "@/lib/citation";
 import { liveStatusWhere } from "@/lib/content";
 import { slugify } from "@/lib/utils";
 
@@ -498,13 +503,15 @@ export function bibtexFileName(filters: PublicationFilters, now: Date): string {
  *      there is only one of it. A client-side formatter is a second implementation waiting to drift.
  */
 export function buildCitations(
-  publication: CitablePublication
+  publication: CitablePublication,
+  options: CitationOptions = {}
 ): Record<CitationStyle, string> {
   return {
-    apa: formatCitation(publication, "apa"),
-    mla: formatCitation(publication, "mla"),
-    chicago: formatCitation(publication, "chicago"),
-    ieee: formatCitation(publication, "ieee")
+    apa: formatCitation(publication, "apa", options),
+    mla: formatCitation(publication, "mla", options),
+    chicago: formatCitation(publication, "chicago", options),
+    harvard: formatCitation(publication, "harvard", options),
+    ieee: formatCitation(publication, "ieee", options)
   };
 }
 
