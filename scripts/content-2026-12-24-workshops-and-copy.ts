@@ -167,8 +167,8 @@ const DABU = "/craft-explorer/dabu-hand-block-printing";
 const ARTICLE_3_SLUG = "the-3rd-toolkit-workshop-documented-five-mud-based-craft-traditions";
 const ARTICLE_3_TITLE = "The 3rd Toolkit Workshop documented five mud-based craft traditions";
 const ARTICLE_3 = `/news/${ARTICLE_3_SLUG}`;
-const ARTICLE_4_SLUG = "the-4th-toolkit-workshop-documented-six-stone-craft-traditions";
-const ARTICLE_4_TITLE = "The 4th Toolkit Workshop documented six stone craft traditions";
+const ARTICLE_4_SLUG = "the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions";
+const ARTICLE_4_TITLE = "The 4th Toolkit Workshop documented stone carving and inlay traditions";
 const ARTICLE_4 = `/news/${ARTICLE_4_SLUG}`;
 
 /** Words an artisan said in a recorded interview session, as the session's approved translation gives them. */
@@ -333,11 +333,11 @@ const ARTICLES: readonly Article[] = [
         ["Lippan mud-and-mirror work: Monika Thacker and Priya Jethwa of Kachchh, and Nayanaben Rajendrabhai Bamaniya of Gir Somnath, Gujarat."]
       ),
       p(
-        "Researchers held 19 recorded interview sessions with the artisans between 16 and 23 September, in Hindi and Bengali, and documented the crafts’ tools, objects and processes in photographs and video. Asked what is hardest about his craft, Deepak Prajapati spoke of the clay, in words translated from Hindi:"
+        "Researchers held 19 recorded interview sessions with the artisans between 16 and 23 September, in Hindi and Bengali, and documented the crafts’ tools, objects and processes in photographs and video. Asked whether meeting so many other artists at the workshop had helped him, Shantu Roy spoke of the potter’s wheel, in words translated from Bengali:"
       ),
       quote(
-        "Getting clay is very difficult, and during the rainy season, the ponds fill up with water. … So we have to collect our clay before the monsoon so that it sustains our work for the entire year.",
-        "Deepak Prajapati, Nizamabad black pottery"
+        "So many artisans have come here. Even though I have come here with an art background, … I am learning a great deal from them about their techniques. … I didn’t know the chak (the potter’s wheel) before; now I have mastered the chak work a bit. I learnt it from them. Who else besides a potter could have taught me this?",
+        "Shantu Roy, Krishnanagar terracotta"
       ),
       h2("What the record holds"),
       p("As of December 2026, the workshop’s records in the Centre’s Field Repository hold:"),
@@ -366,7 +366,7 @@ const ARTICLES: readonly Article[] = [
     slug: ARTICLE_4_SLUG,
     title: ARTICLE_4_TITLE,
     excerpt:
-      "From 12 to 23 November 2026, artisans of six stone carving and inlay traditions worked at IIT Kharagpur while the Centre recorded their tools, materials and processes.",
+      "From 12 to 23 November 2026, thirteen artisans of India’s stone carving and inlay traditions worked at IIT Kharagpur while the Centre recorded their tools, materials and processes.",
     cover: { picture: "w4-01.jpg", name: "the fourth workshop's album cover" },
     body: doc(
       p(
@@ -374,7 +374,10 @@ const ARTICLES: readonly Article[] = [
         `${CENTRE}, IIT Kharagpur, in collaboration with the ${DCH}.`
       ),
       h2("The artisans"),
-      p("The workshop’s records document the work of ten artisans, from six traditions in four states:"),
+      p(
+        "Thirteen artisans took part. The workshop brought together master artisans of Varanasi soft stone jali work and Agra marble inlay from Uttar Pradesh, Mahabalipuram stone sculpture from Tamil Nadu, Konark stone carving from Odisha, the agates of Cambay from Gujarat, and the stone carving traditions of Meghalaya and of Mysuru in Karnataka."
+      ),
+      p("The Centre’s records document the work of ten of them:"),
       ul(
         ["Agra marble inlay: Fahim and Moin Khan, of Agra, Uttar Pradesh;"],
         ["Varanasi soft stone jali work: Aadarsh Kr. Maurya, Rajesh Yadav and Uday Pratap Maurya, of Varanasi, Uttar Pradesh;"],
@@ -383,8 +386,9 @@ const ARTICLES: readonly Article[] = [
         ["Mahabalipuram stone sculpture: Mathivanan, of Kanchipuram, Tamil Nadu;"],
         ["Mysuru stone carving: Sandesh P, of Mysuru, Karnataka."]
       ),
+      p("Khargeswar, Mansuri Mohammad Yaasin and Jamesdonald Kharsyntiew also took part."),
       p(
-        "Researchers held 17 recorded interview sessions with them between 13 and 16 November, in Hindi, English and Odia. Alongside the interviews, the artisans’ tools, finished pieces and methods were documented in photographs and video. Two of them, in their own words:"
+        "Researchers held 17 recorded interview sessions between 13 and 16 November, in Hindi, English and Odia. Alongside the interviews, the artisans’ tools, finished pieces and methods were documented in photographs and video. Two of the artisans, in their own words:"
       ),
       quote(
         "No matter how advanced the latest machine you bring in, handwork remains handwork.",
@@ -852,7 +856,7 @@ const ALBUMS: readonly AlbumPlan[] = [
     create: {
       title: "Fourth Workshop on Stone Craft Traditions",
       description:
-        "Photographs from the 4th Toolkit Workshop of Shristi O Anusandhan, held at IIT Kharagpur from 12 to 23 November 2026, where artisans of Agra marble inlay, Varanasi soft stone jali work, Konark and Puri stone carving, Mahabalipuram stone sculpture and Mysuru stone carving demonstrated their crafts.",
+        "Photographs from the 4th Toolkit Workshop of Shristi O Anusandhan, on the stone craft traditions of India, held at IIT Kharagpur from 12 to 23 November 2026.",
       category: "Workshop",
       location: "Rajendra Mishra School of Engineering Entrepreneurship",
       happenedOn: "2026-11-12T00:00:00.000Z"
@@ -1396,17 +1400,17 @@ const EVENT_4_AFTER = {
   title: "Shristi O Anusandhan: 4th Toolkit Workshop on Stone Craft Traditions",
   subtitle: null,
   summary:
-    "The 4th Toolkit Workshop under Shristi O Anusandhan, on the stone craft traditions of India, was held from 12 to 23 November 2026 at IIT Kharagpur. Artisans of six stone carving and inlay traditions, from Uttar Pradesh, Odisha, Tamil Nadu and Karnataka, demonstrated their tools, materials and processes, which the Centre documented.",
+    "The 4th Toolkit Workshop under Shristi O Anusandhan, on the stone craft traditions of India, was held from 12 to 23 November 2026 at IIT Kharagpur. Thirteen artisans of India’s stone carving and inlay traditions demonstrated their tools, materials and processes, which the Centre documented.",
   body: doc(
     p(
       `The 4th Toolkit Workshop under Shristi O Anusandhan, on the stone craft traditions of India, was held from 12 to 23 November 2026 at the ${RMSOEE}. It was organised by the `,
       `${CENTRE}, IIT Kharagpur, in collaboration with the ${DCH}.`
     ),
     p(
-      "Its records document the work of ten artisans of six traditions: Agra marble inlay and Varanasi soft stone jali work from Uttar Pradesh, Konark stone carving and Puri soft stone carving from Odisha, Mahabalipuram stone sculpture from Tamil Nadu, and Mysuru stone carving from Karnataka."
+      "Thirteen artisans took part, master artisans of Varanasi soft stone jali work and Agra marble inlay from Uttar Pradesh, Mahabalipuram stone sculpture from Tamil Nadu, Konark stone carving from Odisha, the agates of Cambay from Gujarat, and the stone carving traditions of Meghalaya and of Mysuru in Karnataka."
     ),
     p(
-      "Researchers held 17 recorded interview sessions with the artisans, in Hindi, English and Odia, and documented their tools, finished pieces and methods in photographs and video."
+      "Researchers held 17 recorded interview sessions, in Hindi, English and Odia, and documented the artisans’ tools, finished pieces and methods in photographs and video."
     ),
     p(
       "Who took part, and what the workshop recorded, from 62 tools and 21 objects to six step-by-step process records, is set out in the article ",
