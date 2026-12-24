@@ -111,7 +111,7 @@ export function LanguageMenu({ strings, betaLabel, showBeta }: LanguageMenuProps
           id={panelId}
           role="group"
           aria-labelledby={titleId}
-          className="absolute right-0 top-full z-70 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-line-200 bg-card p-2 shadow-panel"
+          className="absolute left-1/2 top-full z-70 mt-2 w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border border-line-200 bg-card p-2 shadow-panel"
         >
           <p id={titleId} className="px-2 pb-1.5 pt-1 text-xs font-semibold text-ink-500">
             {strings.title}
