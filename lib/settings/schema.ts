@@ -192,8 +192,6 @@ export const brandingSettingsSchema = z.object({
   siteName: text(120)
     .min(1, "The site needs a name. It appears in the header, the browser tab and every share card.")
     .default("Centre of Excellence"),
-  /** Used where the full name will not fit: the mobile header, the favicon tooltip, a share card. */
-  shortName: text(40).default("CxA"),
   tagline: text(200).default(""),
   logoMediaId: mediaId,
   /** Optional light-on-dark variant. When absent the dark theme reuses `logoMediaId`. */

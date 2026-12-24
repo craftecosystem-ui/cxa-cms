@@ -19,7 +19,7 @@ import { siteName } from "@/lib/env";
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Centre of Excellence";
+export const alt = "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform";
 
 export default function OpengraphImage() {
   const name = siteName();

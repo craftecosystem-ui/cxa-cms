@@ -122,6 +122,18 @@ export function BrandMark({ className }: { variant: SiteBrandVariant; className?
   );
 }
 
+function wordmark(name: string) {
+  return name.split(/(\S+-\S+)/).map((part, index) =>
+    index % 2 === 1 ? (
+      <span key={index} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
+
 export function SiteBrand({ branding, variant, asStudioDoor = false, className }: SiteBrandProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -165,7 +177,7 @@ export function SiteBrand({ branding, variant, asStudioDoor = false, className }
       href="/"
       onClick={asStudioDoor ? handleClick : undefined}
       className={cn(
-        "inline-flex max-w-full items-center gap-2.5 rounded-full",
+        "inline-flex min-w-0 max-w-full shrink-[100] items-center gap-2.5 rounded-full",
         onDark ? "text-white" : "text-ink-900",
         className
       )}
@@ -174,21 +186,9 @@ export function SiteBrand({ branding, variant, asStudioDoor = false, className }
 
       <span className="flex min-w-0 flex-col">
         {variant === "header" ? (
-          <>
-            {/*
-              Two spellings, one of which is always `display: none` — and an element that is display
-              none is out of the accessibility tree, so the link's accessible name is whichever one
-              the reader can actually see. The pill has to survive a 360px phone alongside a search
-              control, an accessibility menu and the hamburger; the full name does not fit there and
-              `shortName` exists in the branding settings for exactly this.
-            */}
-            <span className="truncate font-display text-[0.9375rem] font-semibold leading-tight tracking-tight sm:hidden">
-              {branding.shortName || branding.siteName}
-            </span>
-            <span className="hidden truncate font-display text-[0.9375rem] font-semibold leading-tight tracking-tight sm:inline">
-              {branding.siteName}
-            </span>
-          </>
+          <span className="font-display text-[clamp(0.65625rem,2.95vw,0.8125rem)] font-semibold leading-[1.15] tracking-tight [text-wrap:balance] sm:text-[0.9375rem] sm:leading-tight">
+            {wordmark(branding.siteName)}
+          </span>
         ) : (
           <>
             <span className="font-display text-lg font-semibold leading-tight tracking-tight">

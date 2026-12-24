@@ -276,7 +276,7 @@ function previewOrigin(): string | undefined {
 }
 
 export function siteName(): string {
-  return read("NEXT_PUBLIC_SITE_NAME") ?? "Centre of Excellence";
+  return read("NEXT_PUBLIC_SITE_NAME") ?? "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform";
 }
 
 export function cdnBaseUrl(): string | undefined {

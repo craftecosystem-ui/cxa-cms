@@ -128,10 +128,6 @@ const COPY: Record<string, FieldCopy> = {
     label: "The Centre's name",
     help: "Appears in the header, in the browser tab, and on every card when somebody shares a page."
   },
-  "branding.shortName": {
-    label: "Short name",
-    help: "Used where the full name will not fit — a phone's header, a share card. Two or three words."
-  },
   "branding.tagline": {
     label: "Tagline",
     help: "One line under the name. What the Centre does, not what it aspires to.",
