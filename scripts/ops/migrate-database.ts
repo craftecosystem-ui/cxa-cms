@@ -5,6 +5,8 @@ import path from "node:path";
 import type pg from "pg";
 
 import { databasePool } from "../../lib/prisma-adapter";
+import { checkReceipt } from "./backup-receipt";
+import { annotate, MIGRATION_LOCK_KEY as LOCK_KEY, Refused, refuse, sessionUrl } from "./database-ops";
 
 /**
  * Brings the database up to the schema this commit expects. The production build runs it before
@@ -19,6 +21,12 @@ import { databasePool } from "../../lib/prisma-adapter";
  * Prisma 7's. The script reads that, and takes the only path that is right for each:
  *
  *   • UNSIGNED (every database before the handover, and a brand-new one):
+ *       0. ONLY WITH A BACKUP, if the database holds anything: one Prisma 7 has migrated before (rows in
+ *          `_prisma_migrations`) is signed only when `HANDOVER_BACKUP_RECEIPT` names this run's verified
+ *          receipt for it, taken within the hour (scripts/ops/backup-database.ts). Never in a Vercel
+ *          build, which has no way to take one: the handover runs from
+ *          .github/workflows/ops-prisma8-handover.yml before the release is deployed (docs/OPERATIONS.md
+ *          §12). A brand-new database (CI's, a fresh container's) has nothing to lose and needs none;
  *       1. `prisma7 migrate deploy` — Prisma 7 applies the last of its own migrations, so the schema is
  *          exactly what this commit's `schema.prisma` describes;
  *       2. `prisma db sign` — Prisma 8 verifies that the live schema matches the contract and records
@@ -52,15 +60,8 @@ import { databasePool } from "../../lib/prisma-adapter";
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-const LOCK_KEY = "cxa-cms:migrate-database";
 const DATA_API_ROLES = ["anon", "authenticated"] as const;
 const PRISMA7_MIGRATIONS = path.join(process.cwd(), "prisma", "migrations");
-
-class Refused extends Error {}
-
-function refuse(message: string): never {
-  throw new Refused(message);
-}
 
 function run(label: string, command: string, args: readonly string[]): void {
   console.log(`\n▶ ${label}: ${command} ${args.join(" ")}`);
@@ -73,22 +74,34 @@ function run(label: string, command: string, args: readonly string[]): void {
   if (result.status !== 0) refuse(`${label} failed (exit ${result.status ?? result.signal}).`);
 }
 
-function migrationUrl(): string {
-  const url = process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL;
-  if (!url) refuse("Neither DIRECT_DATABASE_URL nor DATABASE_URL is set.");
-  const parsed = new URL(url);
-  if (parsed.searchParams.get("pgbouncer") === "true" || parsed.port === "6543") {
-    refuse(
-      "The migration URL is a transaction pooler's (pgbouncer=true, or port 6543). Migrations need one continuous " +
-        "session: set DIRECT_DATABASE_URL to the session pooler (port 5432 of the same host; docs/DEPLOYMENT.md §1.4)."
-    );
-  }
-  return url;
-}
-
 async function one<T>(client: pg.PoolClient, sql: string, params: unknown[] = []): Promise<T> {
   const result = await client.query(sql, params);
   return result.rows[0] as T;
+}
+
+/** Rows in `_prisma_migrations`: a database Prisma 7 has migrated, and so one that holds something. */
+async function prisma7History(client: pg.PoolClient): Promise<number> {
+  const { present } = await one<{ present: boolean }>(client, `SELECT to_regclass('public._prisma_migrations') IS NOT NULL AS present`);
+  if (!present) return 0;
+  return (await one<{ rows: number }>(client, `SELECT count(*)::int AS rows FROM public._prisma_migrations`)).rows;
+}
+
+/** Refuses to sign a database that holds anything without this run's verified backup of it. */
+async function requireBackup(client: pg.PoolClient, url: string): Promise<void> {
+  if (process.env.VERCEL === "1") {
+    refuse(
+      "This database is not signed by Prisma 8, and a Vercel build cannot back it up first. Run the handover " +
+        "(Actions → Ops - Prisma 8 handover, docs/OPERATIONS.md §12), then deploy again."
+    );
+  }
+  const history = await prisma7History(client);
+  if (history === 0) {
+    console.log("A brand-new database (no Prisma 7 migration applied yet): nothing to back up before signing.");
+    return;
+  }
+  const { oid } = await one<{ oid: number }>(client, `SELECT oid::int AS oid FROM pg_database WHERE datname = current_database()`);
+  const receipt = checkReceipt(process.env.HANDOVER_BACKUP_RECEIPT, url, oid);
+  console.log(`Backup before signing: s3://${receipt.bucket}/${receipt.key} (sha256 ${receipt.sealedSha256}), verified ${receipt.verifiedAt}.`);
 }
 
 async function isSigned(client: pg.PoolClient): Promise<boolean> {
@@ -196,7 +209,7 @@ async function main(): Promise<void> {
     refuse(`Refusing to migrate from a ${process.env.VERCEL_ENV ?? "non-production"} Vercel build: only production migrates.`);
   }
 
-  const url = migrationUrl();
+  const url = sessionUrl();
   const pool = databasePool(url);
   const client = await pool.connect();
   try {
@@ -213,6 +226,7 @@ async function main(): Promise<void> {
       console.log("Database: signed by Prisma 8. Applying Prisma 8's planned migrations only.");
     } else {
       console.log("Database: not signed by Prisma 8 yet. Prisma 7 migrates, Prisma 8 signs, then Prisma 8 migrates.");
+      await requireBackup(client, url);
       run("Prisma 7 migrations", "prisma7", ["migrate", "deploy"]);
       run("Sign the database", "prisma", ["db", "sign", "--no-advance-ref"]);
       if (!(await isSigned(client))) refuse("`prisma db sign` reported success, but prisma.signatures holds no signature.");
@@ -230,6 +244,6 @@ async function main(): Promise<void> {
 
 main().catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
-  console.error(`\n::error title=Database migration stopped::${message.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")}`);
+  console.error(`\n${annotate(error instanceof Refused ? "Database migration refused" : "Database migration stopped", message)}`);
   process.exitCode = 1;
 });

@@ -4,7 +4,13 @@
 #
 #   rehearse-handover.sh dump      read production's structure (needs PROD_DATABASE_URL; read-only)
 #   rehearse-handover.sh restore   rebuild it in the job's own Postgres 17
+#   rehearse-handover.sh migrate7  apply this release's Prisma 7 migrations, the last one on its own
+#   (the job seeds the copy and backs it up here, as ops-prisma8-handover.yml backs production up)
+#   rehearse-handover.sh gate      the deploy step must refuse to sign without that backup
 #   rehearse-handover.sh handover  run the production sequence on it and check everything it must keep
+#   (the job builds and smoke-tests the release against the signed copy here)
+#   rehearse-handover.sh rollback  the way back: the copy must be exactly as Prisma 7 left it
+#   rehearse-handover.sh previous  after the previous release has run on it again: still exactly that
 #
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 # NO VISITOR DATA LEAVES PRODUCTION, AND NOTHING IS WRITTEN TO IT. `dump` takes `pg_dump --schema-only`
@@ -19,23 +25,29 @@
 # restores, and is what the CLI and the application use, so row-level security and grants behave as they
 # do in production. `anon`, `authenticated` and `service_role` exist, as on Supabase.
 #
-# THE SEQUENCE IS PRODUCTION'S: `prisma7 migrate deploy` (this release's Prisma 7 migrations), then
-# scripts/ops/migrate-database.ts, which signs and migrates. On the way it checks:
+# THE SEQUENCE IS PRODUCTION'S: `prisma7 migrate deploy` (this release's Prisma 7 migrations), the
+# backup, then scripts/ops/migrate-database.ts, which signs and migrates. On the way it checks:
 #   • the copy matches production (policies, indexes, row-level security, grants of schema public);
+#   • the row-level-security migration changes nothing on production's structure;
+#   • the deploy step refuses to sign without this run's verified backup, and in a Vercel build;
 #   • `prisma db migrate` straight after `prisma db sign` changes nothing;
 #   • backing out (DROP SCHEMA prisma) returns the database exactly to its state before signing;
 #   • the deploy script's whole effect is the new schema `prisma`, and its second run changes nothing;
 #   • every policy, index, extension and event trigger the release's migrations left is still there;
 #   • `anon`, `authenticated` and PUBLIC have no privilege on schema `prisma` or anything in it, every
-#     table there has row-level security, and `deployer` still reads and writes it.
+#     table there has row-level security, and `deployer` still reads and writes it;
+#   • after scripts/ops/roll-back-handover.ts the database is exactly as Prisma 7 left it — every
+#     object, catalogue line and default privilege, and `_prisma_migrations` row for row — and stays so
+#     when the previous release migrates and runs on it again.
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 set -euo pipefail
 
-phase="${1:?usage: rehearse-handover.sh dump|restore|handover}"
+phase="${1:?usage: rehearse-handover.sh dump|restore|migrate7|gate|handover|rollback|previous}"
 W="${RUNNER_TEMP:?RUNNER_TEMP is not set}/rehearsal"
 IMAGE="postgres:17"
 LOCAL_SUPER="postgresql://postgres:postgres@127.0.0.1:5432/rehearsal"
 LOCAL_DEPLOYER="postgresql://deployer:deployer@127.0.0.1:5432/rehearsal"
+RLS_MIGRATION="20261225090000_row_level_security_everywhere"
 mkdir -p "$W"
 
 pgtool() {
@@ -97,7 +109,22 @@ snapshot() {
     "SELECT format('extension | %s | %s', extname, extnamespace::regnamespace) FROM pg_extension ORDER BY 1" > "$W/$name.extensions"
   pgtool psql "$LOCAL_SUPER" -X -q -At -v ON_ERROR_STOP=1 -c \
     "SELECT format('event trigger | %s | %s | %s | %s', evtname, evtevent, evtenabled, evtfoid::regprocedure) FROM pg_event_trigger ORDER BY 1" > "$W/$name.event-triggers"
-  echo "snapshot $name: $(grep -c '^-- Name:' "$W/$name.sql") objects, $(wc -l < "$W/$name.catalogue") catalogue lines"
+  pgtool psql "$LOCAL_SUPER" -X -q -At -v ON_ERROR_STOP=1 -c \
+    "SELECT format('default acl | %s | %s | %s | %s', pg_get_userbyid(defaclrole), CASE WHEN defaclnamespace = 0 THEN '-' ELSE defaclnamespace::regnamespace::text END, defaclobjtype, defaclacl::text) FROM pg_default_acl ORDER BY 1" > "$W/$name.default-acl"
+  pgtool psql "$LOCAL_SUPER" -X -q -At -v ON_ERROR_STOP=1 -c \
+    "SELECT concat_ws(' | ', id, checksum, migration_name, finished_at, rolled_back_at, applied_steps_count) FROM _prisma_migrations ORDER BY migration_name" > "$W/$name.prisma7-migrations"
+  echo "snapshot $name: $(grep -c '^-- Name:' "$W/$name.sql") objects, $(wc -l < "$W/$name.catalogue") catalogue lines, $(wc -l < "$W/$name.default-acl") default privileges, $(wc -l < "$W/$name.prisma7-migrations") Prisma 7 migrations"
+}
+
+# Everything a snapshot holds, compared: the state Prisma 7 left is the state after a roll-back.
+same_state() {
+  local a="$1" b="$2" what="$3"
+  same "$a.sql" "$b.sql" "$what: every object"
+  same "$a.catalogue" "$b.catalogue" "$what: policies, indexes, row-level security and grants"
+  same "$a.default-acl" "$b.default-acl" "$what: default privileges"
+  same "$a.extensions" "$b.extensions" "$what: extensions"
+  same "$a.event-triggers" "$b.event-triggers" "$what: event triggers"
+  same "$a.prisma7-migrations" "$b.prisma7-migrations" "$what: _prisma_migrations, row for row"
 }
 
 same() {
@@ -196,6 +223,11 @@ case "$phase" in
     catalogue_prod > "$W/prod.catalogue"
     echo "production schema public: $(grep -c '^-- Name:' "$W/prod-public.sql") objects; $(grep -c '^policy' "$W/prod.catalogue") policies, $(grep -c '^index' "$W/prod.catalogue") indexes ($(grep -c 'gin_trgm_ops' "$W/prod.catalogue") trigram, $(grep -ciE 'to_tsvector|tsvector' "$W/prod.catalogue") full-text), $(grep -c '| true |' <(grep '^rls' "$W/prod.catalogue")) tables with row-level security"
     echo "_prisma_migrations rows: $(grep -c '^INSERT\|^[0-9a-f-]\{36\}' "$W/prod-prisma-migrations.sql" || true)"
+    node -e 'const c = require("./prisma/contract.json"); for (const t of Object.keys(c.storage.namespaces.public.entries.table)) console.log(t)' | sort > "$W/contract.tables"
+    { grep '^rls | public\.' "$W/prod.catalogue" || true; } | sed -E 's/^rls \| public\.([^ ]+) \| .*/\1/' | sort > "$W/prod.tables"
+    echo "production tables the contract does not declare: $(comm -13 "$W/contract.tables" "$W/prod.tables" | tr '\n' ' ')"
+    echo "contract tables production does not have yet (this release's): $(comm -23 "$W/contract.tables" "$W/prod.tables" | tr '\n' ' ')"
+    echo "production tables without row-level security: $({ grep '^rls | public\.' "$W/prod.catalogue" || true; } | { grep '| false |' || true; } | sed -E 's/^rls \| public\.([^ ]+) \| .*/\1/' | tr '\n' ' ')"
     ;;
 
   restore)
@@ -227,8 +259,8 @@ case "$phase" in
     done < "$W/prod.extensions"
 
     # The global defaults and schema public's: the copy has no `storage`, `graphql` or `realtime`.
-    grep -vE ' IN SCHEMA ' "$W/prod.default-acl.sql" | sed 's/{{DEPLOYER}}/deployer/g' > "$W/default-acl.sql"
-    grep -E ' IN SCHEMA "?public"? ' "$W/prod.default-acl.sql" | sed 's/{{DEPLOYER}}/deployer/g' >> "$W/default-acl.sql"
+    { grep -vE ' IN SCHEMA ' "$W/prod.default-acl.sql" || true; } | sed 's/{{DEPLOYER}}/deployer/g' > "$W/default-acl.sql"
+    { grep -E ' IN SCHEMA "?public"? ' "$W/prod.default-acl.sql" || true; } | sed 's/{{DEPLOYER}}/deployer/g' >> "$W/default-acl.sql"
     echo "default privileges reproduced for deployer: $(wc -l < "$W/default-acl.sql") of $(wc -l < "$W/prod.default-acl.sql") (the rest are for Supabase's own schemas)"
     psql_super -f /work/default-acl.sql
     # Restored by the superuser, which pg_dump's grants by other grantors need, then handed to
@@ -269,23 +301,74 @@ case "$phase" in
     same prod.catalogue restored.catalogue "the copy has production's policies, indexes, row-level security and grants"
     ;;
 
-  handover)
+  migrate7)
     export DATABASE_URL="$LOCAL_DEPLOYER" DIRECT_DATABASE_URL="$LOCAL_DEPLOYER"
     applied() { pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY 1"; }
-
     snapshot S0
     applied > "$W/S0.migrations"
 
-    echo "── prisma7 migrate deploy (this release's Prisma 7 migrations)"
+    # The row-level-security migration on its own, after the rest of this release's: on production's
+    # structure, where every table has row-level security already, it must change nothing at all.
+    last=$(find prisma/migrations -mindepth 1 -maxdepth 1 -type d -name '[0-9]*_*' -printf '%f\n' | sort | tail -1)
+    [ "$last" = "$RLS_MIGRATION" ] || fail "$RLS_MIGRATION must be the last Prisma 7 migration; the last is $last"
+    rm -rf .rehearsal-migrations && cp -r prisma/migrations .rehearsal-migrations && rm -rf ".rehearsal-migrations/$last"
+    cat > .rehearsal-prisma7.config.ts <<'EOF'
+import { defineConfig } from "@prisma/prisma7/config";
+export default defineConfig({ schema: "prisma/schema.prisma", migrations: { path: ".rehearsal-migrations" }, datasource: { url: process.env.DIRECT_DATABASE_URL ?? "" } });
+EOF
+    echo "── prisma7 migrate deploy: this release's Prisma 7 migrations but $last"
+    npx --no-install prisma7 migrate deploy --config .rehearsal-prisma7.config.ts
+    rm -rf .rehearsal-migrations .rehearsal-prisma7.config.ts
+    snapshot S1a
+    echo "── prisma7 migrate deploy: $last"
     npx --no-install prisma7 migrate deploy
     snapshot S1
     applied > "$W/S1.migrations"
+    grep -qx "$last" "$W/S1.migrations" || fail "$last was not applied"
+    same S1a.sql S1.sql "$last changes no object on production's structure"
+    same S1a.catalogue S1.catalogue "… no policy, index, row-level security flag or grant"
+    same S1a.default-acl S1.default-acl "… no default privilege"
+
     echo "applied by this release:"; comm -13 "$W/S0.migrations" "$W/S1.migrations" | sed 's/^/  /'
     echo "objects the release's migrations change (for review; not a failure):"
     node scripts/ops/schema-diff.mjs "$W/S0.sql" "$W/S1.sql" | sed 's/^::error::/  release/' || true
     removed=$(comm -23 <(sort "$W/S0.catalogue") <(sort "$W/S1.catalogue") || true)
     if [ -n "$removed" ]; then echo "$removed" | sed 's/^/    /' | cut -c1-200; fail "this release's migrations removed or changed the catalogue lines above"; fi
     echo "✓ the release's migrations removed no policy, index, row-level security flag or grant"
+    off=$(pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT string_agg(c.relname, ' ') FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind IN ('r','p') AND NOT c.relrowsecurity")
+    [ -z "$off" ] || fail "tables without row-level security after the release's migrations: $off"
+    echo "✓ every table in schema public has row-level security"
+    ;;
+
+  gate)
+    export DATABASE_URL="$LOCAL_DEPLOYER" DIRECT_DATABASE_URL="$LOCAL_DEPLOYER"
+    : "${HANDOVER_BACKUP_RECEIPT:?HANDOVER_BACKUP_RECEIPT is not set}"
+    refused() {
+      local log="$1" expected="$2"; shift 2
+      if env "$@" npx tsx scripts/ops/migrate-database.ts > "$W/$log" 2>&1; then
+        sed 's/^/    /' "$W/$log"; fail "the deploy step signed when it had to refuse ($log)"
+      fi
+      grep -q "$expected" "$W/$log" || { sed 's/^/    /' "$W/$log"; fail "the deploy step stopped, but not with \"$expected\" ($log)"; }
+      echo "✓ refused: $expected"
+    }
+    refused gate-no-backup.log "HANDOVER_BACKUP_RECEIPT is not set" HANDOVER_BACKUP_RECEIPT=
+    node -e 'const fs = require("node:fs"); const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); delete r.verifiedAt; fs.writeFileSync(process.argv[2], JSON.stringify(r))' \
+      "$HANDOVER_BACKUP_RECEIPT" "$W/unverified-receipt.json"
+    refused gate-unverified.log "is not verified" HANDOVER_BACKUP_RECEIPT="$W/unverified-receipt.json"
+    node -e 'const fs = require("node:fs"); const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); r.database.oid += 1; fs.writeFileSync(process.argv[2], JSON.stringify(r))' \
+      "$HANDOVER_BACKUP_RECEIPT" "$W/other-receipt.json"
+    refused gate-other-database.log "is for another database" HANDOVER_BACKUP_RECEIPT="$W/other-receipt.json"
+    node -e 'const fs = require("node:fs"); const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); r.takenAt = new Date(Date.now() - 2 * 3600e3).toISOString(); fs.writeFileSync(process.argv[2], JSON.stringify(r))' \
+      "$HANDOVER_BACKUP_RECEIPT" "$W/old-receipt.json"
+    refused gate-old.log "not within the last hour" HANDOVER_BACKUP_RECEIPT="$W/old-receipt.json"
+    refused gate-vercel.log "a Vercel build cannot back it up" VERCEL=1 VERCEL_ENV=production
+    snapshot S1g
+    same_state S1 S1g "the refusals changed nothing"
+    ;;
+
+  handover)
+    export DATABASE_URL="$LOCAL_DEPLOYER" DIRECT_DATABASE_URL="$LOCAL_DEPLOYER"
+    : "${HANDOVER_BACKUP_RECEIPT:?HANDOVER_BACKUP_RECEIPT is not set}"
 
     echo "── prisma db sign, then prisma db migrate, by hand"
     npx --no-install prisma db sign --no-advance-ref
@@ -297,20 +380,21 @@ case "$phase" in
       || echo "note: prisma db migrate rewrote rows in schema prisma (its bookkeeping); the schema is unchanged"
     node scripts/ops/schema-diff.mjs "$W/S1.sql" "$W/S1b.sql" --only prisma
 
-    echo "── backing out: DROP SCHEMA prisma CASCADE"
-    pgtool psql "$LOCAL_DEPLOYER" -X -q -v ON_ERROR_STOP=1 -c "DROP SCHEMA prisma CASCADE"
+    echo "── backing out with scripts/ops/roll-back-handover.ts"
+    npx tsx scripts/ops/roll-back-handover.ts --confirm rehearsal
     snapshot S1d
-    same S1.sql S1d.sql "backing out returns the schema to its state before signing"
-    same S1.catalogue S1d.catalogue "… and its catalogue"
+    same_state S1 S1d "backing out returns the database to its state before signing"
 
-    echo "── scripts/ops/migrate-database.ts, the production deploy step (unsigned path)"
+    echo "── scripts/ops/migrate-database.ts, the production deploy step (unsigned path, with the backup)"
     npx tsx scripts/ops/migrate-database.ts | tee "$W/deploy-1.log"
     grep -q "not signed by Prisma 8 yet" "$W/deploy-1.log" || fail "the first run did not take the unsigned path"
+    grep -q "Backup before signing: s3://" "$W/deploy-1.log" || fail "the first run did not check the backup"
     snapshot S2
     node scripts/ops/schema-diff.mjs "$W/S1.sql" "$W/S2.sql" --only prisma
     same S1.catalogue S2.catalogue "everything outside schema prisma is exactly as Prisma 7 left it"
     same S1.extensions S2.extensions "every extension is still there"
     same S1.event-triggers S2.event-triggers "every event trigger is still there, unchanged"
+    same S1.prisma7-migrations S2.prisma7-migrations "_prisma_migrations is untouched"
     grep -q 'extension | pg_trgm' "$W/S2.extensions" || fail "pg_trgm is missing"
     echo "✓ pg_trgm, $(grep -c 'gin_trgm_ops' "$W/S2.catalogue") trigram and $(grep -ciE 'tsvector' "$W/S2.catalogue") full-text index line(s), $(grep -c '^policy' "$W/S2.catalogue") policies kept"
 
@@ -350,8 +434,23 @@ case "$phase" in
     npx --no-install prisma db sign --no-advance-ref
     npx --no-install prisma db verify
     echo "✓ deployer signs again (a write) and verifies (a read)"
-    echo "── tables Prisma 8 created"
+    echo "── tables Prisma 8 created, and its ledger of applied migrations"
     pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT '  ' || c.oid::regclass FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'prisma' AND c.relkind IN ('r','p') ORDER BY 1"
+    pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT format('  prisma.ledger: %s row(s)', count(*)) FROM prisma.ledger" || true
+    ;;
+
+  rollback)
+    export DATABASE_URL="$LOCAL_DEPLOYER" DIRECT_DATABASE_URL="$LOCAL_DEPLOYER"
+    echo "── scripts/ops/roll-back-handover.ts, after the release has run on the signed database"
+    npx tsx scripts/ops/roll-back-handover.ts --confirm rehearsal | tee "$W/rollback.log"
+    grep -q "schema prisma dropped" "$W/rollback.log" || fail "the roll-back did not drop schema prisma"
+    snapshot S4
+    same_state S1 S4 "after the roll-back the database is exactly as Prisma 7 left it"
+    ;;
+
+  previous)
+    snapshot S5
+    same_state S4 S5 "the previous release migrating and running on it changed nothing"
     ;;
 
   *)
