@@ -72,8 +72,7 @@ export default async function Forbidden() {
             </>
           ) : null}
           <p className="mt-4 text-sm leading-relaxed text-ink-500">
-            An administrator can raise this. Quoting the two lines above is enough for them to make the
-            change.
+            An administrator can raise this. Quoting the lines above is enough for them to make the change.
           </p>
         </div>
       ) : null}
