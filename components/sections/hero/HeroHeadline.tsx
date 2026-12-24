@@ -32,11 +32,10 @@
  * hand-off from `onComplete`, the `useId()` gradient id stem (each word needed its own `url(#…)`),
  * the `HOUSE_CURVE` literal that the transition rode, the per-word `accentIndex` that staggered the
  * draw, the `relative` that every word carried so the SVG had a box to position against, and the
- * two `[data-hero-thread]` rules that kept it visible where nothing runs — one in the `<noscript>`
- * block at the foot of this file, one in the print stylesheet in app/globals.css, both of which had
- * to say `stroke-dashoffset` because the thread was held back by an inline dash offset rather than by
- * opacity. Nothing else consumed any of it. The GSAP reveal, the gold, the once-only dataset flag and
- * the `<noscript>` rescue are untouched.
+ * two `[data-hero-thread]` rules that kept it visible where nothing runs — one in a `<noscript>`
+ * block at the foot of this file, one in the print stylesheet in app/globals.css, both of which had to
+ * say `stroke-dashoffset` because the thread was held back by an inline dash offset rather than by
+ * opacity. Nothing else consumed any of it.
  *
  * THE SPLIT HAPPENS IN JSX, ONCE, ON THE SERVER — not by walking text nodes in an effect. Three
  * reasons: the gold accent is a `<span>` inside the headline and an imperative splitter would have to
@@ -48,18 +47,22 @@
  * line stops breaking, the headline copies to the clipboard as one run-on string, and inside a
  * `.text-gold-gradient` span the space paints as a visible gap in the gradient.
  *
- * The words start at `opacity: 0` for EVERY reader, exactly as `components/motion/Reveal` does. On a
- * prerendered page an `initial` that differs between the server and the hydrated client is a flash,
- * so reduced motion changes what happens NEXT (the words are simply shown, with no timeline) and
- * never what is in the HTML (contract §8). `opacity: 0` text is still in the accessibility tree and
- * still selectable; the `<noscript>` rule at the foot covers the one reader that treatment fails.
+ * THE WORDS ARE VISIBLE IN THE SERVER HTML, and a page that arrives as HTML never animates them: the
+ * headline is the homepage's largest paint, and hiding it until a script arrived delayed that paint on
+ * every slow phone. The entrance plays only when the headline MOUNTS ON THE CLIENT, after a navigation
+ * from another page. Which of the two this mount is, is read once, on its first render: the hydration
+ * render reads the server's snapshot, and a later re-render must not turn a hydrated headline into one
+ * that hides and replays. A client mount hides the words in a layout effect, before the browser paints,
+ * so there is no frame of visible words first; reduced motion, a chunk that fails, or one slower than
+ * `GSAP_WAIT_MS` show them without the entrance.
  */
 
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 
 import { DURATION } from "@/components/motion/constants";
 import { prefersLessMotionNow } from "@/components/motion/gsap/runtime";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
+import { useHydrated } from "@/lib/client/useHydrated";
 import { cn } from "@/lib/utils";
 
 export interface HeroHeadlineProps {
@@ -117,15 +120,20 @@ const WORD_OVERLAP_SECONDS = 0.28;
  */
 const HOUSE_EASE = "expo.out";
 
+/** How long a client mount keeps its words hidden waiting for GSAP before it shows them unanimated. */
+const GSAP_WAIT_MS = 400;
+
 export function HeroHeadline({ headline, accent, className }: HeroHeadlineProps) {
   const reduce = useReducedMotionPreference();
+  const hydrated = useHydrated();
+  const [arrivedAsHtml] = useState(() => !hydrated);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const words = headlineWords(headline, accent);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const heading = headingRef.current;
-    if (!heading) return;
+    if (!heading || arrivedAsHtml) return;
 
     const nodes = Array.from(heading.querySelectorAll<HTMLElement>("[data-hero-word]"));
     if (nodes.length === 0) return;
@@ -138,15 +146,8 @@ export function HeroHeadline({ headline, accent, className }: HeroHeadlineProps)
       }
     };
 
-    // Reduced motion: no split animation, no timeline, no 70 KB of animation library. Just the
-    // sentence.
-    //
-    // ⚠ BOTH TESTS, AND THEY ARE NOT THE SAME TEST. `reduce` is the hydration-gated hook and is what
-    // answers a reader who flips the toggle later — it must stay in the dependency list for that. But
-    // it reports `false` while the page hydrates BY DESIGN (contract §8: the value must not change
-    // what is in the prerendered HTML), and hydration is the render whose effect starts the download.
-    // Without the synchronous read, every reader who asked for less motion still fetches GSAP —
-    // above the fold, on the homepage, against the hero photograph's own bytes — to then not use it.
+    // Reduced motion: no timeline and no 70 KB of animation library, just the sentence. `reduce` answers
+    // a reader who flips the toggle mid-entrance; the synchronous read answers the first render.
     if (reduce || prefersLessMotionNow()) {
       settle();
       return;
@@ -160,12 +161,19 @@ export function HeroHeadline({ headline, accent, className }: HeroHeadlineProps)
       return;
     }
 
+    for (const node of nodes) node.style.opacity = "0";
+
     let cancelled = false;
     let timeline: { kill: () => void } | null = null;
+    const giveUp = window.setTimeout(() => {
+      cancelled = true;
+      settle();
+    }, GSAP_WAIT_MS);
 
     void import("gsap")
       .then(({ gsap }) => {
         if (cancelled) return;
+        window.clearTimeout(giveUp);
         const created = gsap.timeline({
           defaults: { ease: HOUSE_EASE, duration: DURATION.words },
           onComplete: () => {
@@ -190,14 +198,16 @@ export function HeroHeadline({ headline, accent, className }: HeroHeadlineProps)
         // The chunk did not arrive. This is the most important sentence on the site; show it, because
         // it is not decoration.
         if (cancelled) return;
+        window.clearTimeout(giveUp);
         settle();
       });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(giveUp);
       timeline?.kill();
     };
-  }, [reduce, headline, accent]);
+  }, [arrivedAsHtml, reduce, headline, accent]);
 
   // Whitespace, or nothing at all. Rendering an empty `<h1>` would put a rung in the document
   // outline with no words in it, which a screen-reader user meets as a blank entry in the list of
@@ -207,43 +217,24 @@ export function HeroHeadline({ headline, accent, className }: HeroHeadlineProps)
   if (words.length === 0) return null;
 
   return (
-    <Fragment>
-      <h1 ref={headingRef} className={className}>
-        {words.map((word, index) => (
-          <Fragment key={`${index}-${word.text}`}>
-            {/*
-              `inline-block` is what gives GSAP a box to translate: an inline `<span>` cannot be
-              transformed at all. It is also why the space below is outside this element.
-            */}
-            <span
-              data-hero-word
-              className={cn("inline-block opacity-0", word.accent && "text-gold-gradient")}
-            >
-              {word.text}
-            </span>
-            {/*
-              OUTSIDE the span, deliberately. A space inside an `inline-block` word stops the line
-              breaking, and a space inside a `.text-gold-gradient` span paints as a visible gap in
-              the gradient.
-            */}{" "}
-          </Fragment>
-        ))}
-      </h1>
-
-      {/*
-        The one reader the shared `opacity: 0` initial state would fail. It costs four lines and it is
-        the difference between a headline and an empty screen.
-
-        DELIBERATELY WITHOUT `!important`. This rule and Tailwind's `.opacity-0` have identical
-        specificity, so the later one in source order wins and this element is later — but GSAP
-        writes the opacity INLINE, and an inline style beats any stylesheet rule that is not
-        `!important`. So the reveal is untouched wherever JavaScript runs, and this only ever takes
-        effect where nothing is going to animate at all.
-      */}
-      <noscript>
-        <style>{"[data-hero-word]{opacity:1}"}</style>
-      </noscript>
-    </Fragment>
+    <h1 ref={headingRef} className={className}>
+      {words.map((word, index) => (
+        <Fragment key={`${index}-${word.text}`}>
+          {/*
+            `inline-block` is what gives GSAP a box to translate: an inline `<span>` cannot be
+            transformed at all. It is also why the space below is outside this element.
+          */}
+          <span data-hero-word className={cn("inline-block", word.accent && "text-gold-gradient")}>
+            {word.text}
+          </span>
+          {/*
+            OUTSIDE the span, deliberately. A space inside an `inline-block` word stops the line
+            breaking, and a space inside a `.text-gold-gradient` span paints as a visible gap in
+            the gradient.
+          */}{" "}
+        </Fragment>
+      ))}
+    </h1>
   );
 }
 

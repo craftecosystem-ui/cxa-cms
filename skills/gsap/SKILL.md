@@ -111,13 +111,14 @@ Three consequences fall out rather than being arranged:
 > **A new GSAP animation that needs something hidden until JavaScript runs is a `Reveal` that has been
 > written in the wrong library.**
 
-**The one exception, and what it costs.** The headline (job 1) is an *entrance*, so its words genuinely
-do start at `opacity-0`. That single exception carries **three** separate rescues, and any new entrance
-would owe the same three: a `settle()` under reduced motion, a `settle()` in the import's `.catch`, and
-a `<noscript>` block that restores opacity for a reader with no JavaScript at all. Read the foot of
-`HeroHeadline.tsx` — the `<noscript>` rules are deliberately written *without* `!important` so that
-inline styles from a real animation always win and the rescue only ever applies where nothing will
-animate.
+**The one exception, and what it costs.** The headline (job 1) is an *entrance*, but its words are
+visible in the server HTML and a page that arrives as HTML never animates them: the headline is the
+homepage's largest paint. The entrance plays only when the headline mounts on the client after a
+navigation, decided once on its first render (`useHydrated()` captured in `useState`). Then a layout
+effect hides the words before the browser paints and the timeline brings them in. It shows them
+unanimated under reduced motion, in the import's `.catch`, and when GSAP has not arrived within
+`GSAP_WAIT_MS`. Any new entrance owes the same: nothing hidden in the HTML, and every path that does not
+animate ends with the content shown.
 
 ---
 

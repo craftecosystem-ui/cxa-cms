@@ -536,8 +536,7 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
         each element's `initial` into the SSR markup as an inline style, so with scripts off the
         statements, the word bubbles and two of the three questions would be `opacity: 0` for ever —
         the one hole in "readable with JavaScript switched off", and the review found it.
-        `!important` is REQUIRED here, unlike HeroHeadline's noscript (which overrides a stylesheet
-        start state): an inline style cannot be beaten any other way. Inside `<noscript>`, so a
+        `!important` is REQUIRED here: an inline style cannot be beaten any other way. Inside `<noscript>`, so a
         scripted reader never loads a rule that could fight framer.
 
         ⚠ THE DECK NEEDS `position` AS WELL AS THE TWO USUAL PROPERTIES. Its three panels are
