@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'16aa1cec5433b8f14e307c5301d6936b4f08a48bf875b1ce673173128b9e3c32'>;
+  StorageHashBase<'d1575b7fe2a06091818b88daa9f3dc3732da0baa900155988dfb6e7ead374a85'>;
 export type ExecutionHash =
-  ExecutionHashBase<'50c68e5420c7242d9bf84a5c8ceee679edac09adc87ba1776eb36310f43b68c5'>;
+  ExecutionHashBase<'8dd5a26e65c9e792b0789ed6c2f8c8c2dcb9fb6f6c58a4895aec330df470b4e7'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -1104,6 +1104,7 @@ export namespace Models {
     registrationClosesAt: FieldOutputTypes['public']['CoeEvent']['registrationClosesAt'];
     registrationOpensAt: FieldOutputTypes['public']['CoeEvent']['registrationOpensAt'];
     registrationUrl: FieldOutputTypes['public']['CoeEvent']['registrationUrl'];
+    researchAreaId: FieldOutputTypes['public']['CoeEvent']['researchAreaId'];
     slug: FieldOutputTypes['public']['CoeEvent']['slug'];
     startsAt: FieldOutputTypes['public']['CoeEvent']['startsAt'];
     status: FieldOutputTypes['public']['CoeEvent']['status'];
@@ -1116,9 +1117,11 @@ export namespace Models {
     cover: public_MediaAsset | null;
     media: public_EventMedia[];
     registrations: public_EventRegistration[];
+    researchArea: public_ResearchArea | null;
     speakers: public_EventSpeaker[];
     tags: public_EventTag[];
-    readonly [RelationKeys]?: 'agenda' | 'cover' | 'media' | 'registrations' | 'speakers' | 'tags';
+    readonly [RelationKeys]?:
+      'agenda' | 'cover' | 'media' | 'registrations' | 'researchArea' | 'speakers' | 'tags';
   };
   export type public_ContactSubmission = {
     assigneeId: FieldOutputTypes['public']['ContactSubmission']['assigneeId'];
@@ -1634,6 +1637,19 @@ export namespace Models {
     projects: public_ProjectPartner[];
     readonly [RelationKeys]?: 'logo' | 'projects';
   };
+  export type public_PendingEdit = {
+    authorId: FieldOutputTypes['public']['PendingEdit']['authorId'];
+    baseUpdatedAt: FieldOutputTypes['public']['PendingEdit']['baseUpdatedAt'];
+    changes: FieldOutputTypes['public']['PendingEdit']['changes'];
+    createdAt: FieldOutputTypes['public']['PendingEdit']['createdAt'];
+    entityId: FieldOutputTypes['public']['PendingEdit']['entityId'];
+    entityType: FieldOutputTypes['public']['PendingEdit']['entityType'];
+    id: FieldOutputTypes['public']['PendingEdit']['id'];
+    researchAreaId: FieldOutputTypes['public']['PendingEdit']['researchAreaId'];
+    updatedAt: FieldOutputTypes['public']['PendingEdit']['updatedAt'];
+    author: public_User | null;
+    readonly [RelationKeys]?: 'author';
+  };
   export type public_Person = {
     bio: FieldOutputTypes['public']['Person']['bio'];
     bioRich: FieldOutputTypes['public']['Person']['bioRich'];
@@ -1666,7 +1682,8 @@ export namespace Models {
     photo: public_MediaAsset | null;
     projects: public_ProjectMember[];
     publications: public_PublicationAuthor[];
-    readonly [RelationKeys]?: 'events' | 'photo' | 'projects' | 'publications';
+    verticals: public_ResearchAreaMember[];
+    readonly [RelationKeys]?: 'events' | 'photo' | 'projects' | 'publications' | 'verticals';
   };
   export type public_Post = {
     authorId: FieldOutputTypes['public']['Post']['authorId'];
@@ -1683,6 +1700,7 @@ export namespace Models {
     publishAt: FieldOutputTypes['public']['Post']['publishAt'];
     publishedAt: FieldOutputTypes['public']['Post']['publishedAt'];
     readingMinutes: FieldOutputTypes['public']['Post']['readingMinutes'];
+    researchAreaId: FieldOutputTypes['public']['Post']['researchAreaId'];
     seoDescription: FieldOutputTypes['public']['Post']['seoDescription'];
     seoNoIndex: FieldOutputTypes['public']['Post']['seoNoIndex'];
     seoTitle: FieldOutputTypes['public']['Post']['seoTitle'];
@@ -1698,9 +1716,10 @@ export namespace Models {
     cover: public_MediaAsset | null;
     relatedFrom: public_Post[];
     relatedTo: public_Post[];
+    researchArea: public_ResearchArea | null;
     tags: public_PostTag[];
     readonly [RelationKeys]?:
-      'author' | 'category' | 'cover' | 'relatedFrom' | 'relatedTo' | 'tags';
+      'author' | 'category' | 'cover' | 'relatedFrom' | 'relatedTo' | 'researchArea' | 'tags';
   };
   export type public_PostTag = {
     postId: FieldOutputTypes['public']['PostTag']['postId'];
@@ -1897,10 +1916,53 @@ export namespace Models {
     summary: FieldOutputTypes['public']['ResearchArea']['summary'];
     title: FieldOutputTypes['public']['ResearchArea']['title'];
     updatedAt: FieldOutputTypes['public']['ResearchArea']['updatedAt'];
+    contributors: public_ResearchAreaContributor[];
     cover: public_MediaAsset | null;
+    events: public_CoeEvent[];
+    invites: public_ResearchAreaContributorInvite[];
+    members: public_ResearchAreaMember[];
+    posts: public_Post[];
     projects: public_Project[];
     publications: public_Publication[];
-    readonly [RelationKeys]?: 'cover' | 'projects' | 'publications';
+    readonly [RelationKeys]?:
+      | 'contributors'
+      | 'cover'
+      | 'events'
+      | 'invites'
+      | 'members'
+      | 'posts'
+      | 'projects'
+      | 'publications';
+  };
+  export type public_ResearchAreaContributor = {
+    addedAt: FieldOutputTypes['public']['ResearchAreaContributor']['addedAt'];
+    addedById: FieldOutputTypes['public']['ResearchAreaContributor']['addedById'];
+    id: FieldOutputTypes['public']['ResearchAreaContributor']['id'];
+    researchAreaId: FieldOutputTypes['public']['ResearchAreaContributor']['researchAreaId'];
+    userId: FieldOutputTypes['public']['ResearchAreaContributor']['userId'];
+    addedBy: public_User | null;
+    researchArea: public_ResearchArea;
+    user: public_User;
+    readonly [RelationKeys]?: 'addedBy' | 'researchArea' | 'user';
+  };
+  export type public_ResearchAreaContributorInvite = {
+    addedAt: FieldOutputTypes['public']['ResearchAreaContributorInvite']['addedAt'];
+    addedById: FieldOutputTypes['public']['ResearchAreaContributorInvite']['addedById'];
+    email: FieldOutputTypes['public']['ResearchAreaContributorInvite']['email'];
+    id: FieldOutputTypes['public']['ResearchAreaContributorInvite']['id'];
+    researchAreaId: FieldOutputTypes['public']['ResearchAreaContributorInvite']['researchAreaId'];
+    addedBy: public_User | null;
+    researchArea: public_ResearchArea;
+    readonly [RelationKeys]?: 'addedBy' | 'researchArea';
+  };
+  export type public_ResearchAreaMember = {
+    personId: FieldOutputTypes['public']['ResearchAreaMember']['personId'];
+    position: FieldOutputTypes['public']['ResearchAreaMember']['position'];
+    researchAreaId: FieldOutputTypes['public']['ResearchAreaMember']['researchAreaId'];
+    role: FieldOutputTypes['public']['ResearchAreaMember']['role'];
+    person: public_Person;
+    researchArea: public_ResearchArea;
+    readonly [RelationKeys]?: 'person' | 'researchArea';
   };
   export type public_Revision = {
     authorId: FieldOutputTypes['public']['Revision']['authorId'];
@@ -2021,10 +2083,14 @@ export namespace Models {
     avatar: public_MediaAsset | null;
     locks: public_ContentLock[];
     oauthAccounts: public_OAuthAccount[];
+    pendingEdits: public_PendingEdit[];
     revisions: public_Revision[];
     sessions: public_Session[];
     uploadedFiles: public_FileAsset[];
     uploadedMedia: public_MediaAsset[];
+    verticalGrants: public_ResearchAreaContributor[];
+    verticalGrantsAdded: public_ResearchAreaContributor[];
+    verticalInvitesAdded: public_ResearchAreaContributorInvite[];
     readonly [RelationKeys]?:
       | 'accessGrantsAdded'
       | 'accessGrantsRevoked'
@@ -2035,10 +2101,14 @@ export namespace Models {
       | 'avatar'
       | 'locks'
       | 'oauthAccounts'
+      | 'pendingEdits'
       | 'revisions'
       | 'sessions'
       | 'uploadedFiles'
-      | 'uploadedMedia';
+      | 'uploadedMedia'
+      | 'verticalGrants'
+      | 'verticalGrantsAdded'
+      | 'verticalInvitesAdded';
   };
 }
 
@@ -2080,6 +2150,7 @@ export declare const models: {
     PageTemplate: Models.public_PageTemplate;
     PageViewDaily: Models.public_PageViewDaily;
     Partner: Models.public_Partner;
+    PendingEdit: Models.public_PendingEdit;
     Person: Models.public_Person;
     Post: Models.public_Post;
     PostTag: Models.public_PostTag;
@@ -2097,6 +2168,9 @@ export declare const models: {
     Redirect: Models.public_Redirect;
     RelatedPosts: Models.public_RelatedPosts;
     ResearchArea: Models.public_ResearchArea;
+    ResearchAreaContributor: Models.public_ResearchAreaContributor;
+    ResearchAreaContributorInvite: Models.public_ResearchAreaContributorInvite;
+    ResearchAreaMember: Models.public_ResearchAreaMember;
     Revision: Models.public_Revision;
     SearchDocument: Models.public_SearchDocument;
     SearchQueryLog: Models.public_SearchQueryLog;
@@ -3857,6 +3931,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly researchAreaId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly slug: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -3922,6 +4002,11 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'events_researchAreaId_idx';
+                  readonly columns: readonly ['researchAreaId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'events_slug_key';
                   readonly columns: readonly ['slug'];
                   readonly unique: true;
@@ -3938,6 +4023,18 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'events';
+                    readonly columns: readonly ['researchAreaId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_areas';
+                    readonly columns: readonly ['id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -6233,6 +6330,96 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly pending_edits: {
+              columns: {
+                readonly authorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly baseUpdatedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly changes: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly entityId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly entityType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly researchAreaId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'pending_edits_entityType_entityId_key';
+                  readonly columns: readonly ['entityType', 'entityId'];
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'pending_edits_researchAreaId_idx';
+                  readonly columns: readonly ['researchAreaId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'pending_edits';
+                    readonly columns: readonly ['authorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly people: {
               columns: {
                 readonly bio: {
@@ -6602,6 +6789,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly researchAreaId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly seoDescription: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -6692,6 +6885,11 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'posts_researchAreaId_idx';
+                  readonly columns: readonly ['researchAreaId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'posts_slug_key';
                   readonly columns: readonly ['slug'];
                   readonly unique: true;
@@ -6712,6 +6910,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'categories';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'posts';
+                    readonly columns: readonly ['researchAreaId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_areas';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -7747,6 +7957,242 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [];
+            };
+            readonly research_area_contributor_invites: {
+              columns: {
+                readonly addedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly addedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly researchAreaId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'research_area_contributor_invites_email_idx';
+                  readonly columns: readonly ['email'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'research_area_contributor_invites_researchAreaId_email_key';
+                  readonly columns: readonly ['researchAreaId', 'email'];
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_area_contributor_invites';
+                    readonly columns: readonly ['researchAreaId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_areas';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_area_contributor_invites';
+                    readonly columns: readonly ['addedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly research_area_contributors: {
+              columns: {
+                readonly addedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly addedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly researchAreaId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'research_area_contributors_researchAreaId_userId_key';
+                  readonly columns: readonly ['researchAreaId', 'userId'];
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'research_area_contributors_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_area_contributors';
+                    readonly columns: readonly ['researchAreaId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_areas';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_area_contributors';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_area_contributors';
+                    readonly columns: readonly ['addedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly research_area_members: {
+              columns: {
+                readonly personId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly researchAreaId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly role: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['researchAreaId', 'personId'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'research_area_members_personId_idx';
+                  readonly columns: readonly ['personId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'research_area_members_researchAreaId_position_idx';
+                  readonly columns: readonly ['researchAreaId', 'position'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_area_members';
+                    readonly columns: readonly ['personId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'people';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_area_members';
+                    readonly columns: readonly ['researchAreaId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'research_areas';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly research_areas: {
               columns: {
@@ -9030,6 +9476,10 @@ type ContractBase = Omit<
     };
     readonly pages: { readonly namespace: 'public' & NamespaceId; readonly model: 'Page' };
     readonly partners: { readonly namespace: 'public' & NamespaceId; readonly model: 'Partner' };
+    readonly pending_edits: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PendingEdit';
+    };
     readonly people: { readonly namespace: 'public' & NamespaceId; readonly model: 'Person' };
     readonly post_tags: { readonly namespace: 'public' & NamespaceId; readonly model: 'PostTag' };
     readonly posts: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
@@ -9071,6 +9521,18 @@ type ContractBase = Omit<
       readonly model: 'RateLimitBucket';
     };
     readonly redirects: { readonly namespace: 'public' & NamespaceId; readonly model: 'Redirect' };
+    readonly research_area_contributor_invites: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ResearchAreaContributorInvite';
+    };
+    readonly research_area_contributors: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ResearchAreaContributor';
+    };
+    readonly research_area_members: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ResearchAreaMember';
+    };
     readonly research_areas: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ResearchArea';
@@ -9531,6 +9993,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly researchAreaId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly slug: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -9622,6 +10088,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['eventId'];
                 };
               };
+              readonly researchArea: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchArea';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['researchAreaId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly speakers: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -9668,6 +10146,7 @@ type ContractBase = Omit<
                 readonly registrationClosesAt: { readonly column: 'registrationClosesAt' };
                 readonly registrationOpensAt: { readonly column: 'registrationOpensAt' };
                 readonly registrationUrl: { readonly column: 'registrationUrl' };
+                readonly researchAreaId: { readonly column: 'researchAreaId' };
                 readonly slug: { readonly column: 'slug' };
                 readonly startsAt: { readonly column: 'startsAt' };
                 readonly status: { readonly column: 'status' };
@@ -12794,6 +13273,84 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PendingEdit: {
+            readonly fields: {
+              readonly authorId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly baseUpdatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly changes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly entityId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly entityType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly researchAreaId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly author: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['authorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'pending_edits';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly authorId: { readonly column: 'authorId' };
+                readonly baseUpdatedAt: { readonly column: 'baseUpdatedAt' };
+                readonly changes: { readonly column: 'changes' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly entityId: { readonly column: 'entityId' };
+                readonly entityType: { readonly column: 'entityType' };
+                readonly id: { readonly column: 'id' };
+                readonly researchAreaId: { readonly column: 'researchAreaId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly Person: {
             readonly fields: {
               readonly bio: {
@@ -12984,6 +13541,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['personId'];
                 };
               };
+              readonly verticals: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchAreaMember';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['personId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'people';
@@ -13092,6 +13660,10 @@ type ContractBase = Omit<
               readonly readingMinutes: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly researchAreaId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly seoDescription: {
                 readonly nullable: true;
@@ -13210,6 +13782,18 @@ type ContractBase = Omit<
                   readonly targetColumns: readonly ['id'];
                 };
               };
+              readonly researchArea: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchArea';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['researchAreaId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly tags: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -13240,6 +13824,7 @@ type ContractBase = Omit<
                 readonly publishAt: { readonly column: 'publishAt' };
                 readonly publishedAt: { readonly column: 'publishedAt' };
                 readonly readingMinutes: { readonly column: 'readingMinutes' };
+                readonly researchAreaId: { readonly column: 'researchAreaId' };
                 readonly seoDescription: { readonly column: 'seoDescription' };
                 readonly seoNoIndex: { readonly column: 'seoNoIndex' };
                 readonly seoTitle: { readonly column: 'seoTitle' };
@@ -14423,6 +15008,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly contributors: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchAreaContributor';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['researchAreaId'];
+                };
+              };
               readonly cover: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -14433,6 +15029,47 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['coverId'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly events: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CoeEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['researchAreaId'];
+                };
+              };
+              readonly invites: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchAreaContributorInvite';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['researchAreaId'];
+                };
+              };
+              readonly members: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchAreaMember';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['researchAreaId'];
+                };
+              };
+              readonly posts: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['researchAreaId'];
                 };
               };
               readonly projects: {
@@ -14477,6 +15114,195 @@ type ContractBase = Omit<
                 readonly summary: { readonly column: 'summary' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ResearchAreaContributor: {
+            readonly fields: {
+              readonly addedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly addedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly researchAreaId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly addedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['addedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly researchArea: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchArea';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['researchAreaId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'research_area_contributors';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly addedAt: { readonly column: 'addedAt' };
+                readonly addedById: { readonly column: 'addedById' };
+                readonly id: { readonly column: 'id' };
+                readonly researchAreaId: { readonly column: 'researchAreaId' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly ResearchAreaContributorInvite: {
+            readonly fields: {
+              readonly addedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly addedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly researchAreaId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly addedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['addedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly researchArea: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchArea';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['researchAreaId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'research_area_contributor_invites';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly addedAt: { readonly column: 'addedAt' };
+                readonly addedById: { readonly column: 'addedById' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly researchAreaId: { readonly column: 'researchAreaId' };
+              };
+            };
+          };
+          readonly ResearchAreaMember: {
+            readonly fields: {
+              readonly personId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly researchAreaId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly role: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly person: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Person';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['personId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly researchArea: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchArea';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['researchAreaId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'research_area_members';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly personId: { readonly column: 'personId' };
+                readonly position: { readonly column: 'position' };
+                readonly researchAreaId: { readonly column: 'researchAreaId' };
+                readonly role: { readonly column: 'role' };
               };
             };
           };
@@ -15201,6 +16027,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly pendingEdits: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PendingEdit';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['authorId'];
+                };
+              };
               readonly revisions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -15243,6 +16080,39 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['uploaderId'];
+                };
+              };
+              readonly verticalGrants: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchAreaContributor';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly verticalGrantsAdded: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchAreaContributor';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['addedById'];
+                };
+              };
+              readonly verticalInvitesAdded: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ResearchAreaContributorInvite';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['addedById'];
                 };
               };
             };
@@ -16063,6 +16933,43 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'pending_edits';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'pending_edits';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'pending_edits';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'people';
             readonly field: 'createdAt';
             readonly namespace: 'public';
@@ -16236,6 +17143,46 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'redirects';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'research_area_contributor_invites';
+            readonly field: 'addedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'research_area_contributor_invites';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'research_area_contributors';
+            readonly field: 'addedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'research_area_contributors';
             readonly field: 'id';
             readonly namespace: 'public';
           };

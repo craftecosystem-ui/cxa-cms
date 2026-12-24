@@ -87,6 +87,8 @@ export interface MediaVariantSummary {
  */
 export interface StudioMediaAsset extends MediaLike {
   id: string;
+  /** Why the viewer may use this file but not change or remove it (lib/verticals.ts). Absent or null: they may. */
+  lockedReason?: string | null;
   kind: MediaKindName;
   objectKey: string;
   fileName: string;

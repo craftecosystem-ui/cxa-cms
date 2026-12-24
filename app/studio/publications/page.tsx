@@ -6,7 +6,8 @@ import { requireStudioCapability } from "@/lib/auth/current-user";
 import { publicationDisplayVenue } from "@/lib/citation";
 import { prisma } from "@/lib/db";
 import { publicationYearOptions } from "@/lib/studio/distinct-values";
-import { canManageResearch, canPublish } from "@/lib/permissions";
+import { canManageResearch, canPublish, canWorkOnPublications, verticalScope } from "@/lib/permissions";
+import { verticalWhere } from "@/lib/verticals";
 import { LinkButton } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { FilterToolbar } from "@/components/studio/FilterToolbar";
@@ -164,9 +165,11 @@ export default async function StudioPublicationsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requireStudioCapability(
-    canManageResearch,
-    "Publications need researcher access or higher. An administrator can raise yours."
+    canWorkOnPublications,
+    "Publications need researcher access or higher, or a research area you contribute to."
   );
+  const scope = verticalScope(user, "publication") ?? { all: false, areaIds: [] };
+  const scoped = verticalWhere(scope);
 
   const raw = await searchParams;
   const query = one(raw.q).trim().slice(0, 120);
@@ -186,7 +189,7 @@ export default async function StudioPublicationsPage({
 
   const [areaRows, authorRows, yearRows] = await Promise.all([
     prisma.researchArea.findMany({
-      where: { deletedAt: null },
+      where: { deletedAt: null, ...(scope.all ? {} : { id: { in: [...scope.areaIds] } }) },
       select: { slug: true, title: true },
       orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
       take: AREA_OPTION_LIMIT + 1
@@ -232,6 +235,7 @@ export default async function StudioPublicationsPage({
           // Under `AND` rather than at the top level: a top-level `OR` would overwrite any `OR` a
           // publication-state filter needs the day this model gains scheduling columns.
           AND: [
+            scoped,
             {
               OR: [
                 { title: { contains: query, mode: "insensitive" } },
@@ -240,7 +244,7 @@ export default async function StudioPublicationsPage({
             }
           ]
         }
-      : {})
+      : { AND: [scoped] })
   };
 
   const [rows, totalItems] = await prisma.$transaction([
@@ -334,9 +338,11 @@ export default async function StudioPublicationsPage({
         }
         actions={
           <>
-            <LinkButton href="/studio/publications/import" variant="secondary" icon={Upload}>
-              Import from BibTeX or DOIs
-            </LinkButton>
+            {canManageResearch(user) ? (
+              <LinkButton href="/studio/publications/import" variant="secondary" icon={Upload}>
+                Import from BibTeX or DOIs
+              </LinkButton>
+            ) : null}
             <LinkButton href="/studio/publications/new" icon={Plus}>
               New publication
             </LinkButton>
@@ -366,7 +372,7 @@ export default async function StudioPublicationsPage({
               options: [
                 ...areas.map((area) => ({ value: area.slug, label: area.title })),
                 // A reserved word, because an empty value cannot be told from "no filter".
-                { value: "none", label: "Not filed under an area" }
+                ...(scope.all ? [{ value: "none", label: "Not filed under an area" }] : [])
               ]
             },
             {

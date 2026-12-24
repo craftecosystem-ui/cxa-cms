@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { fileCategoryOptions } from "@/lib/studio/distinct-values";
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { canManageContent, canSetFileVisibility, canUseMediaLibrary } from "@/lib/permissions";
 import { storageConfigured } from "@/lib/env";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { FileManager } from "./FileManager";
@@ -13,7 +13,7 @@ import { FileManager } from "./FileManager";
  * on the page.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * `requireStudioCapability(canManageMedia)` IS THE FIRST STATEMENT, and it is the same predicate the
+ * `requireStudioCapability(canUseMediaLibrary)` IS THE FIRST STATEMENT, and it is the same predicate the
  * `/api/studio/files/*` handlers call and the same one `StudioNav` hides the sidebar entry with. It
  * THROWS rather than rendering: a failing permission check renders nothing at all, never a screen of
  * disabled controls (contract §1.8).
@@ -53,9 +53,9 @@ export const metadata: Metadata = {
 const CATEGORY_LIMIT = 40;
 
 export default async function StudioFilesPage() {
-  await requireStudioCapability(
-    canManageMedia,
-    "The file store needs media manager access or higher. An administrator can raise yours."
+  const user = await requireStudioCapability(
+    canUseMediaLibrary,
+    "The file store needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const [categoryRows, total, withoutBytes] = await prisma.$transaction([
@@ -93,6 +93,8 @@ export default async function StudioFilesPage() {
         categories={categories.slice(0, CATEGORY_LIMIT)}
         categoriesTruncated={categories.length > CATEGORY_LIMIT}
         storageReady={storageConfigured()}
+        canSetVisibility={canSetFileVisibility(user)}
+        canMakePreview={canManageContent(user)}
       />
     </div>
   );

@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { prisma } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { canUseMediaLibrary } from "@/lib/permissions";
 
 /**
  * One file, by its id — the stable studio address for a document or a dataset.
@@ -23,7 +23,7 @@ import { canManageMedia } from "@/lib/permissions";
  *
  * ⚠ IT STILL CHECKS THE PERMISSION AND THE ROW BEFORE REDIRECTING, and both matter:
  *
- *   • `requireStudioCapability(canManageMedia)` is the first statement, exactly as on every other studio page.
+ *   • `requireStudioCapability(canUseMediaLibrary)` is the first statement, exactly as on every other studio page.
  *     A redirect that happened before the check would hand an unauthorised reader a `Location` header
  *     naming a file id — which is a small leak, but it is a leak from the one place that exists to stop
  *     them getting anything at all.
@@ -41,8 +41,8 @@ export const dynamic = "force-dynamic";
 
 export default async function StudioFilePage({ params }: { params: Promise<{ id: string }> }) {
   await requireStudioCapability(
-    canManageMedia,
-    "The file store needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "The file store needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const { id } = await params;

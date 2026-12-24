@@ -19,6 +19,7 @@ import { requireCapability } from "@/lib/auth/current-user";
 import { canManageResearch, canPublish } from "@/lib/permissions";
 import { indexDocument, searchDocFromResearchArea } from "@/lib/search/index";
 import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
+import { areaMembersField, assertAreaMembersExist, replaceAreaMembers } from "@/lib/research-members";
 
 /**
  * Research areas: the list, and creating one.
@@ -133,7 +134,8 @@ const AreaBody = z.object({
   sortOrder: z.number().int().min(-9999).max(9999).optional(),
   status: z.enum(["DRAFT", "IN_REVIEW", "SCHEDULED", "PUBLISHED", "ARCHIVED"]).optional(),
   /** Only meaningful on a rename; accepted here so the editor can send one payload shape. */
-  createRedirect: z.boolean().optional()
+  createRedirect: z.boolean().optional(),
+  members: areaMembersField
 });
 
 /** The columns `searchDocFromResearchArea` reads, plus what the index row needs to resolve publication state. */
@@ -285,9 +287,11 @@ export const POST = route(async (request: NextRequest) => {
     });
     if (!cover) throw badRequest("The cover picture no longer exists in the media library. Choose another.");
   }
+  await assertAreaMembersExist(body.members);
 
+  const context = auditContext(request, { id: user.id, email: user.email });
   const created = await mutateWithHistory<Prisma.ResearchAreaGetPayload<{ select: typeof INDEX_SELECT }>>(
-    auditContext(request, { id: user.id, email: user.email }),
+    context,
     {
       action: "CREATE",
       entityType: "ResearchArea",
@@ -316,6 +320,7 @@ export const POST = route(async (request: NextRequest) => {
         select: INDEX_SELECT
       });
 
+      if (body.members) await replaceAreaMembers(tx, context, row, body.members);
       await indexDocument(tx, searchDocFromResearchArea(row));
       return row;
     }

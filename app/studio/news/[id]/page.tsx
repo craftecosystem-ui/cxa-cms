@@ -11,7 +11,16 @@ import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
-import { ROLES_DESCENDING, canAuthor, canEditRecord, hasRank } from "@/lib/permissions";
+import {
+  ROLES_DESCENDING,
+  canPublish,
+  canWorkOnNews,
+  canWriteVerticalRecord,
+  hasRank,
+  holdsLiveEditForReview
+} from "@/lib/permissions";
+import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { ArticleEditor, type ArticleValue } from "./ArticleEditor";
@@ -66,6 +75,7 @@ const loadPost = cache(async (id: string) => {
       coverScreens: true,
       authorId: true,
       categoryId: true,
+      researchAreaId: true,
       status: true,
       publishedAt: true,
       publishAt: true,
@@ -102,7 +112,7 @@ export default async function StudioArticlePage({
   params: Promise<{ id: string }>;
 }) {
   const user = await requireStudioCapability(
-    canAuthor,
+    canWorkOnNews,
     "Editing a news article needs author access or higher. An administrator can raise yours."
   );
 
@@ -110,7 +120,7 @@ export default async function StudioArticlePage({
   const post = await loadPost(id);
   if (!post) notFound();
 
-  if (!canEditRecord(user, post.authorId)) {
+  if (!canWriteVerticalRecord(user, "post", post)) {
     // NEXT'S `forbidden()`, not the `ApiError` helper of the same name from `@/lib/api` (contract §1.9).
     // This is a Server Component: there is no `route()` wrapper to catch a throw, so an `ApiError` here
     // becomes an unhandled server error and the author is shown `app/error.tsx`'s "something went wrong
@@ -118,6 +128,10 @@ export default async function StudioArticlePage({
     // `forbidden()` renders `app/studio/forbidden.tsx` with a real 403.
     forbidden();
   }
+
+  const holdForReview = holdsLiveEditForReview(user, "post", post);
+  const pending = await pendingEditFor("post", post.id, user.id);
+  const held = holdForReview ? await ownHeldChanges("post", post.id, user.id) : null;
 
   /** Roles that may be named as an author, derived through the one rank comparison. */
   const authoringRoles: Role[] = ROLES_DESCENDING.filter((role) =>
@@ -149,7 +163,7 @@ export default async function StudioArticlePage({
     })
   ]);
 
-  const initial: ArticleValue = {
+  const initial: ArticleValue = withHeldValues<ArticleValue>({
     title: post.title,
     slug: post.slug,
     // Nullable columns arrive as `""`: a controlled input handed null switches to uncontrolled and React
@@ -164,6 +178,7 @@ export default async function StudioArticlePage({
     coverScreens: (post.coverScreens ?? null) as unknown as ScreenFraming | null,
     authorId: post.authorId,
     categoryId: post.categoryId,
+    researchAreaId: post.researchAreaId,
     tags: post.tags.map((entry) => entry.tag.name),
     relatedIds: post.relatedTo.map((related) => related.id),
     isFeatured: post.isFeatured,
@@ -176,7 +191,7 @@ export default async function StudioArticlePage({
     seoNoIndex: post.seoNoIndex,
     // Recomputed by the editor from what is actually written; this is only the starting value.
     readingMinutes: post.readingMinutes ?? 0
-  };
+  }, held);
 
   const origin = (await requestSiteUrl()).replace(/\/+$/, "");
   const live = isLive(post);
@@ -207,7 +222,16 @@ export default async function StudioArticlePage({
         }
       />
 
+      {pending ? (
+        <PendingEditPanel
+          view={held ? { ...pending, fields: [] } : pending}
+          canDecide={canPublish(user)}
+          formShowsHeld={held !== null}
+        />
+      ) : null}
+
       <ArticleEditor
+        holdForReview={holdForReview}
         mode="edit"
         postId={post.id}
         initial={initial}

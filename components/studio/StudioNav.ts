@@ -75,7 +75,7 @@ import {
   canAuthor,
   canManageContent,
   canManageInquiries,
-  canManageMedia,
+  canUseMediaLibrary,
   canManageResearch,
   canManageSettings,
   canManageStructure,
@@ -85,6 +85,10 @@ import {
   canViewAnalytics,
   canViewAuditLog,
   canViewProvenance,
+  canWorkOnEvents,
+  canWorkOnNews,
+  canWorkOnProjects,
+  canWorkOnPublications,
   type PermissionSubject
 } from "@/lib/permissions";
 
@@ -190,7 +194,7 @@ export const STUDIO_NAV: readonly StudioNavEntry[] = [
     description: "Announcements and articles for the newsroom, with their categories and tags.",
     icon: Newspaper,
     // The floor for any write at all: an author drafts their own news and cannot publish it.
-    can: canAuthor,
+    can: canWorkOnNews,
     group: "Content"
   },
   {
@@ -210,7 +214,7 @@ export const STUDIO_NAV: readonly StudioNavEntry[] = [
     label: "Events",
     description: "Seminars, workshops and conferences, their programmes and who has registered.",
     icon: CalendarDays,
-    can: canManageContent,
+    can: canWorkOnEvents,
     group: "Content"
   },
   {
@@ -236,7 +240,7 @@ export const STUDIO_NAV: readonly StudioNavEntry[] = [
     label: "Projects",
     description: "Funded work, who is on it, how far along it is and what it has produced.",
     icon: FlaskConical,
-    can: canManageResearch,
+    can: canWorkOnProjects,
     group: "Research"
   },
   {
@@ -244,7 +248,7 @@ export const STUDIO_NAV: readonly StudioNavEntry[] = [
     label: "Publications",
     description: "Papers, books, patents and datasets, with their citations and downloadable files.",
     icon: BookMarked,
-    can: canManageResearch,
+    can: canWorkOnPublications,
     group: "Research"
   },
   {
@@ -282,7 +286,7 @@ export const STUDIO_NAV: readonly StudioNavEntry[] = [
     label: "Media",
     description: "Every photograph, video and audio recording, with its caption and credit.",
     icon: ImageIcon,
-    can: canManageMedia,
+    can: canUseMediaLibrary,
     group: "Library"
   },
   {
@@ -291,7 +295,7 @@ export const STUDIO_NAV: readonly StudioNavEntry[] = [
     description:
       "Documents, datasets and slide decks people download, each keeping its earlier versions.",
     icon: Paperclip,
-    can: canManageMedia,
+    can: canUseMediaLibrary,
     group: "Library"
   },
 

@@ -4,11 +4,18 @@ import { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, noContent, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
-import { requireCapability } from "@/lib/auth/current-user";
+import { requireCapability, requireUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
 import { replaceEventMedia, replaceEventSpeakers } from "@/lib/studio/ordered-links";
-import { canAccessStudio, canManageContent } from "@/lib/permissions";
+import { canAccessStudio, holdsLiveEditForReview } from "@/lib/permissions";
+import { holdLiveEdit } from "@/lib/pending-edits";
+import {
+  assertResearchAreaExists,
+  assertScopedRemoval,
+  assertVerticalWrite,
+  requireVerticalScope
+} from "@/lib/verticals";
 import { parseRichText } from "@/lib/richtext";
 import {
   assertMediaAvailable,
@@ -129,6 +136,7 @@ const eventBodySchema = z.object({
     .default(null),
   isRegistrationOpen: z.boolean(),
   coverId: optionalId(),
+  researchAreaId: optionalId(),
   /**
    * The cover's per-screen framing. Accepted here because a form that sends a field the route strips is a
    * control that silently does nothing — which is the whole of the bug the single crop shipped with.
@@ -183,6 +191,7 @@ const EVENT_SELECT = {
   // Selected beside the cover it frames, so the editor reads back what it saved and a revision holds the
   // framing as well as the photograph.
   coverScreens: true,
+  researchAreaId: true,
   status: true,
   publishedAt: true,
   isFeatured: true,
@@ -266,18 +275,19 @@ export const GET = route(async (request: Request, context: RouteContext) => {
 
 export const PATCH = route(async (request: Request, context: RouteContext) => {
   assertSameOrigin(request);
-  const user = await requireCapability(
-    canManageContent,
-    "Changing an event needs editor access. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  requireVerticalScope(user, "event");
   const { id } = await context.params;
 
+  const rawRequest = request.clone();
   const body = await parseStudioJson(request, patchOf(eventBodySchema));
 
   const existing = found(
     await prisma.coeEvent.findFirst({ where: { id, deletedAt: null }, select: EVENT_SELECT }),
     "That event"
   );
+  assertVerticalWrite(user, "event", existing, body.researchAreaId);
+  await assertResearchAreaExists(body.researchAreaId);
 
   // An empty address arrives when somebody clears the field. Read as "leave it alone".
   const slug = body.slug && body.slug.length > 0 ? body.slug : existing.slug;
@@ -308,6 +318,10 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
 
   // No `schedulable`: `CoeEvent` has no publishAt column, so SCHEDULED is refused with an explanation.
   const transition = publishTransition(existing, { status: body.status }, user);
+
+  if (holdsLiveEditForReview(user, "event", existing)) {
+    return holdLiveEdit({ request, rawRequest, user, kind: "event", recordId: id, parsed: body });
+  }
 
   const doc = body.body !== undefined ? parseRichText(body.body ?? null) : undefined;
 
@@ -354,6 +368,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
               ? { isRegistrationOpen: body.isRegistrationOpen }
               : {}),
             ...(body.coverId !== undefined ? { coverId: body.coverId } : {}),
+            ...(body.researchAreaId !== undefined ? { researchAreaId: body.researchAreaId } : {}),
             /**
              * Written through exactly like the picture id beside it. `undefined` is "the form did not send
              * it, leave the column alone" and `null` is "the editor cleared it" — which in Prisma has to be
@@ -442,21 +457,21 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
 
 export const DELETE = route(async (request: Request, context: RouteContext) => {
   assertSameOrigin(request);
-  const user = await requireCapability(
-    canManageContent,
-    "Deleting an event needs editor access. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  const scope = requireVerticalScope(user, "event");
   const { id } = await context.params;
 
   const existing = found(
     await prisma.coeEvent.findUnique({
       where: { id },
-      select: { id: true, title: true, slug: true, startsAt: true, deletedAt: true }
+      select: { id: true, title: true, slug: true, startsAt: true, deletedAt: true, status: true, researchAreaId: true }
     }),
     "That event"
   );
 
   if (existing.deletedAt) return noContent();
+  assertVerticalWrite(user, "event", existing);
+  assertScopedRemoval(user, scope, existing);
 
   await mutateWithHistory<{ id: string }>(
     buildAuditContext(request, user),

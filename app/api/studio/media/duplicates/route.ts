@@ -6,7 +6,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { assertSameOrigin, ok, parseJson, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { canUseMediaLibrary } from "@/lib/permissions";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
 import { mediaSrc, VARIANT_WIDTHS } from "@/lib/media/url";
 
@@ -109,8 +109,8 @@ export const POST = route(async (request: NextRequest) => {
   assertSameOrigin(request);
 
   await requireCapability(
-    canManageMedia,
-    "The media library needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "The media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const body = await parseJson(request, MatchBody);
@@ -209,8 +209,8 @@ interface DuplicateGroup {
 export const GET = route(async () => {
   // A read, so no same-origin assertion — but it names files that are not public, so it is still gated.
   await requireCapability(
-    canManageMedia,
-    "The media library needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "The media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   /**

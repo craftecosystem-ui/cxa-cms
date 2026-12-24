@@ -64,6 +64,7 @@ const PRIVATE_SUBPATHS: readonly RegExp[] = [
   /^files\/[^/]+\/preview$/,
   /^events\/[^/]+\/registrations\/[^/]+\/certificate$/, // a certificate document, sent to one person
   /^publications\/import\/preview$/, // a dry run of an import: nothing is written
+  /^research\/[^/]+\/contributors(\/|$)/, // studio accounts on a research area, never shown on the site
   /^users\/[^/]+\/(sessions|two-factor|password-reset)(\/|$)/ // sign-in security, not public identity
 ];
 

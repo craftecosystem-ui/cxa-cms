@@ -249,10 +249,13 @@ sequenceDiagram
 | `EDITOR` | 50 | publish anything, edit anyone's content |
 | `ADMINISTRATOR` | 60 | users, settings, navigation, restore and purge |
 | `MASTER_ADMIN` | 70 | who may enter the studio at all, the provenance console, permanent account deletion |
+| Vertical contributor | grant | draft and edit one research area's projects, publications, news and events, and send them for review; changes to a live one wait for an editor; upload pictures and files; never publish |
 
 The master administrator sits above the administrator so the account used every day, and so most
 likely to be phished, cannot widen the circle of people who can sign in. `canPublish` and
-`canManageMedia` widen a role for one person and never narrow it.
+`canManageMedia` widen a role for one person and never narrow it. So does a vertical contributor
+grant, which an editor adds from a research area's screen: it widens the person's own role inside
+that one area and nowhere else.
 
 | Protection | What it does |
 |---|---|
@@ -272,9 +275,10 @@ October 2026 hardening, finding by finding: [docs/security/2026-10-hardening.md]
 
 ### Reaching the studio
 
-There is no "Admin" button anywhere. Four doors, all equivalent: navigate to `/studio`; navigate to
+There is no "Admin" button for visitors. Four doors, all equivalent: navigate to `/studio`; navigate to
 `/console`; press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> on any public page; or click the
-footer wordmark seven times.
+footer wordmark seven times. Once signed in, a public page you may edit shows **Edit in studio**,
+drawn by the browser after load and never part of the cached page.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/divider-dark.svg">

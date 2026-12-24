@@ -16,7 +16,7 @@ import {
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { canUseMediaLibrary } from "@/lib/permissions";
 import { indexDocument, searchDocFromFile } from "@/lib/search/index";
 import { confirmUploadedObject, requireStorage } from "@/lib/storage/client";
 import { isSafeObjectKey } from "@/lib/storage/keys";
@@ -242,8 +242,8 @@ function buildWhere(query: FileListFilters, now: Date): Prisma.FileAssetWhereInp
 
 export const GET = route(async (request: Request) => {
   await requireCapability(
-    canManageMedia,
-    "The file store needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "The file store needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const query = readFilters(request);
@@ -349,8 +349,8 @@ export const POST = route(async (request: NextRequest) => {
   assertSameOrigin(request);
 
   const user = await requireCapability(
-    canManageMedia,
-    "Adding to the file store needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "Adding to the file store needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
   requireStorage();
 

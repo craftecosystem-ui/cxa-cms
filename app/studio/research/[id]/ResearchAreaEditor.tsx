@@ -48,7 +48,9 @@ import { StatusControl, statusProblems } from "@/components/studio/StatusControl
 import { PUBLISHED_AUTOSAVE_NOTICE, useAutosave } from "@/components/studio/useAutosave";
 import { usePublishNotice } from "@/components/studio/usePublishNotice";
 import { useLeaveGuard } from "@/components/studio/useUnsavedChanges";
+import { EntityPicker } from "@/components/studio/fields/EntityPicker";
 import { IconPicker } from "@/components/studio/fields/IconPicker";
+import { PersonRoles, type PersonRoleValue } from "@/components/studio/fields/PersonRoles";
 import { ScreenFramingPanel } from "@/components/studio/fields/ScreenFramingPanel";
 import { RichTextEditor, type EditorMediaKind } from "@/components/studio/editor/RichTextEditor";
 import { MediaPicker } from "@/components/studio/media/MediaPicker";
@@ -99,6 +101,7 @@ export interface ResearchAreaFormValue {
   coverScreens: ScreenFraming | null;
   /** Held as text — see the header. */
   sortOrder: string;
+  members: PersonRoleValue[];
   status: ContentStatus;
   /** Read-only here; the server stamps it. Shown by StatusControl's sentence. */
   publishedAt: string | null;
@@ -161,10 +164,13 @@ function toPayload(value: ResearchAreaFormValue) {
     // means "the editor cleared the framing" rather than "leave the column alone".
     coverScreens: value.coverScreens,
     sortOrder: toIntOrNull(value.sortOrder) ?? 0,
+    members: value.members.map((member) => ({ personId: member.personId, role: orNull(member.role) })),
     status: value.status,
     createRedirect: value.createRedirect
   };
 }
+
+const MAX_PEOPLE = 60;
 
 function toEditorMedia(asset: StudioMediaAsset): EditorMedia {
   return {
@@ -538,6 +544,37 @@ export function ResearchAreaEditor({
             className="max-w-40"
           />
         </Field>
+      </FormSection>
+
+      <FormSection
+        title="People shown on this vertical"
+        description="Who leads and works in this area, in the order its public page lists them. People on its projects follow after these."
+      >
+        <EntityPicker
+          kind="person"
+          label="People"
+          ids={value.members.map((member) => member.personId)}
+          onChange={(ids) =>
+            setValue((current) => {
+              const byId = new Map(current.members.map((member) => [member.personId, member]));
+              return { ...current, members: ids.map((id) => byId.get(id) ?? { personId: id, role: "" }) };
+            })
+          }
+          max={MAX_PEOPLE}
+          help="Search by name. Drag to reorder."
+          footnote="Somebody whose profile is not published is listed here but not on the public page."
+        />
+        <PersonRoles
+          members={value.members}
+          noun="research area"
+          placeholder="Lead"
+          onRoleChange={(personId, role) =>
+            setValue((current) => ({
+              ...current,
+              members: current.members.map((member) => (member.personId === personId ? { ...member, role } : member))
+            }))
+          }
+        />
       </FormSection>
 
       <FormSection

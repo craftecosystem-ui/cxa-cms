@@ -48,7 +48,7 @@ import type { ContentStatus, EventMode } from "@prisma/client";
 import { asApiClientError, patch, post } from "@/lib/client/fetcher";
 import type { ScreenFraming } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
-import { canPublish as canPublishPredicate, type PermissionSubject } from "@/lib/permissions";
+import { canManageContent, canPublish as canPublishPredicate, type PermissionSubject } from "@/lib/permissions";
 import type { RichTextDoc } from "@/lib/richtext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -68,6 +68,7 @@ import { SaveBar } from "@/components/studio/SaveBar";
 import { SlugField } from "@/components/studio/SlugField";
 import { StatusControl, statusProblems, type StatusControlValue } from "@/components/studio/StatusControl";
 import { PUBLISHED_AUTOSAVE_NOTICE, useAutosave } from "@/components/studio/useAutosave";
+import { REVIEW_HOLD_NOTICE, changedFields } from "@/components/studio/PendingEditPanel";
 import { usePublishNotice } from "@/components/studio/usePublishNotice";
 import { useLeaveGuard } from "@/components/studio/useUnsavedChanges";
 import { EntityPicker } from "@/components/studio/fields/EntityPicker";
@@ -284,6 +285,7 @@ export interface EventValue {
   /** Tag NAMES, as in the newsroom editor: a tag that does not exist yet is created on save. */
   tags: string[];
   agenda: AgendaItemValue[];
+  researchAreaId: string | null;
   status: ContentStatus;
   publishedAt: string | null;
   isFeatured: boolean;
@@ -310,6 +312,7 @@ export interface EventEditorProps {
   user: PermissionSubject;
   storageReady: boolean;
   siteOrigin: string;
+  holdForReview?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -404,11 +407,13 @@ export function EventEditor({
   registrationCount,
   user,
   storageReady,
-  siteOrigin
+  siteOrigin,
+  holdForReview = false
 }: EventEditorProps) {
   const router = useRouter();
 
   const [value, setValue] = useState<EventValue>(initial);
+  const lastSent = useRef<Record<string, unknown>>(initial as unknown as Record<string, unknown>);
   const [cover, setCover] = useState<MediaLike | null>(initialCover);
   const [pickerOpen, setPickerOpen] = useState(false);
   /**
@@ -483,14 +488,16 @@ export function EventEditor({
           return;
         }
         if (eventId === null) return;
-        await patch<EventResponse>(`/api/studio/events/${encodeURIComponent(eventId)}`, data);
+        const body = holdForReview ? changedFields(lastSent.current, data as unknown as Record<string, unknown>) : data;
+        if (Object.keys(body).length > 0) await patch<EventResponse>(`/api/studio/events/${encodeURIComponent(eventId)}`, body);
+        lastSent.current = data as unknown as Record<string, unknown>;
       } catch (thrown) {
         const failure = asApiClientError(thrown);
         setFieldErrors(failure.fieldErrors ?? null);
         throw failure;
       }
     },
-    [eventId, mode, router]
+    [eventId, mode, router, holdForReview]
   );
 
   /**
@@ -991,7 +998,7 @@ export function EventEditor({
               />
             </Field>
 
-            {mode === "edit" && eventId !== null ? (
+            {mode === "edit" && eventId !== null && canManageContent(user) ? (
               <Link
                 href={`/studio/events/${encodeURIComponent(eventId)}/registrations`}
                 className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line-200 bg-card px-3 py-1.5 text-xs font-medium text-ink-700 transition hover:border-purple-300 hover:text-purple-700"
@@ -1000,6 +1007,19 @@ export function EventEditor({
                 Who has registered
               </Link>
             ) : null}
+          </FormSection>
+
+          <FormSection
+            title="Research area"
+            description="The research area this event belongs to. Its contributors can edit it, and an editor publishes it."
+          >
+            <EntityPicker
+              kind="research"
+              label="Research area"
+              ids={value.researchAreaId ? [value.researchAreaId] : []}
+              onChange={(ids) => setValue((current) => ({ ...current, researchAreaId: ids[0] ?? null }))}
+              max={1}
+            />
           </FormSection>
 
           <FormSection
@@ -1249,7 +1269,9 @@ export function EventEditor({
                   Not saving. Your last change was not stored. Press Save to try again.
                 </span>
               : isPublic
-                ? PUBLISHED_AUTOSAVE_NOTICE
+                ? holdForReview
+                  ? REVIEW_HOLD_NOTICE
+                  : PUBLISHED_AUTOSAVE_NOTICE
                 : `This event is not published, so it is saved on its own a few seconds after you stop typing. Every time is in ${timeZoneLabel}.`
         }
       />

@@ -665,6 +665,7 @@ export function MediaDetailPanel({
               />
             ) : null}
 
+            <fieldset disabled={Boolean(data.lockedReason)} className="m-0 min-w-0 border-0 p-0">
             {/* ── What the site shows of it ─────────────────────────────────────────────── */}
             {hasPicture(data.kind) ? (
               <div className="mt-3 rounded-md border border-line-200 bg-surface-50 p-3">
@@ -928,6 +929,7 @@ export function MediaDetailPanel({
                 />
               </Field>
             </div>
+            </fieldset>
 
             {/* ── Where it is used ─────────────────────────────────────────────────────── */}
             <div className="mt-6">
@@ -1087,7 +1089,7 @@ export function MediaDetailPanel({
                   </Button>
                 ) : null}
 
-                {storageReady ? (
+                {storageReady && !data.lockedReason ? (
                   <>
                     <Button
                       size="sm"
@@ -1154,7 +1156,7 @@ export function MediaDetailPanel({
                 </p>
               ) : null}
 
-              <div className="mt-4">
+              <div className={cn("mt-4", data.lockedReason && "hidden")}>
                 <Button
                   size="sm"
                   variant="danger"
@@ -1176,13 +1178,15 @@ export function MediaDetailPanel({
       {form !== null && data !== null ? (
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line-200 bg-surface-50 px-4 py-3">
           <p className="min-w-0 text-xs text-ink-500">
-            {saving
-              ? "Saving…"
-              : dirty
-                ? "Unsaved changes"
-                : "Everything here is saved."}
+            {data.lockedReason
+              ? data.lockedReason
+              : saving
+                ? "Saving…"
+                : dirty
+                  ? "Unsaved changes"
+                  : "Everything here is saved."}
           </p>
-          <div className="flex shrink-0 flex-wrap gap-2">
+          <div className={cn("flex shrink-0 flex-wrap gap-2", data.lockedReason && "hidden")}>
             {dirty ? (
               <Button size="sm" variant="ghost" onClick={discard}>
                 Discard

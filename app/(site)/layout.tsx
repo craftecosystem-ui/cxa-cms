@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { EmbroideryEdge } from "@/components/site/EmbroideryEdge";
 import { SplashCursorMount } from "@/components/site/SplashCursorMount";
+import { EditInStudio } from "@/components/site/EditInStudio";
 import { StudioDoorway } from "@/components/site/StudioDoorway";
 import type { NavNode } from "@/lib/navigation";
 import { organizationJsonLd, serializeJsonLd, webSiteJsonLd } from "@/lib/seo";
@@ -299,6 +300,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </div>
 
       <StudioDoorway />
+      <EditInStudio />
     </>
   );
 }

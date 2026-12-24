@@ -61,6 +61,7 @@ import { SaveBar } from "@/components/studio/SaveBar";
 import { SlugField } from "@/components/studio/SlugField";
 import { StatusControl, statusProblems } from "@/components/studio/StatusControl";
 import { PUBLISHED_AUTOSAVE_NOTICE, useAutosave } from "@/components/studio/useAutosave";
+import { REVIEW_HOLD_NOTICE, changedFields } from "@/components/studio/PendingEditPanel";
 import { usePublishNotice } from "@/components/studio/usePublishNotice";
 import { useLeaveGuard } from "@/components/studio/useUnsavedChanges";
 import { EntityPicker } from "@/components/studio/fields/EntityPicker";
@@ -118,6 +119,7 @@ export interface PublicationEditorProps {
   projects: readonly { id: string; title: string }[];
   canPublish: boolean;
   canDelete: boolean;
+  holdForReview?: boolean;
 }
 
 const ENDPOINT = {
@@ -288,7 +290,8 @@ export function PublicationEditor({
   siteUrl,
   projects,
   canPublish,
-  canDelete
+  canDelete,
+  holdForReview = false
 }: PublicationEditorProps) {
   const router = useRouter();
   const { toast } = useToast();
@@ -296,6 +299,7 @@ export function PublicationEditor({
   const [value, setValue] = useState<PublicationFormValue>(initialValue);
   const [saved, setSaved] = useState<PublicationFormValue>(initialValue);
   const createdId = useRef<string | null>(null);
+  const lastSent = useRef<Record<string, unknown>>(toPayload(initialValue));
 
   const isNew = publicationId === null;
 
@@ -317,9 +321,12 @@ export function PublicationEditor({
         createdId.current = created.id;
         return;
       }
-      await patch(ENDPOINT.detail(publicationId), toPayload(next));
+      const payload = toPayload(next);
+      const body = holdForReview ? changedFields(lastSent.current, payload) : payload;
+      if (Object.keys(body).length > 0) await patch(ENDPOINT.detail(publicationId), body);
+      lastSent.current = payload;
     },
-    [publicationId]
+    [publicationId, holdForReview]
   );
 
   /** The public address, handed over the moment this publication crosses onto the site. */
@@ -819,7 +826,9 @@ export function PublicationEditor({
             : autosave.retriesExhausted
               ? "Saving automatically has stopped after several failures. Press Save to try again."
               : isLiveOrGoingLive
-                ? PUBLISHED_AUTOSAVE_NOTICE
+                ? holdForReview
+                  ? REVIEW_HOLD_NOTICE
+                  : PUBLISHED_AUTOSAVE_NOTICE
                 : "Your changes are kept automatically every few seconds while this is a draft."
         }
       />

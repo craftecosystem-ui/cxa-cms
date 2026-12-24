@@ -156,6 +156,8 @@ const ENTITY_NOUNS: Record<string, string> = {
   Project: "project",
   Publication: "publication",
   ResearchArea: "research area",
+  ResearchAreaContributor: "research area contributor",
+  ResearchAreaMember: "list of people on a research area",
   CoeEvent: "event",
   Craft: "craft record",
   GalleryAlbum: "gallery album",
