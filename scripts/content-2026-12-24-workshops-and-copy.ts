@@ -322,7 +322,7 @@ const ARTICLES: readonly Article[] = [
     slug: ARTICLE_3_SLUG,
     title: ARTICLE_3_TITLE,
     excerpt:
-      "Fourteen artisans of terracotta, clay dolls, blue pottery, black pottery and Lippan mud-and-mirror work were at IIT Kharagpur from 14 to 23 September 2026. This is what the Centre recorded.",
+      "Fifteen artisans of terracotta, clay dolls, blue pottery, black pottery and Lippan mud-and-mirror work were at IIT Kharagpur from 14 to 23 September 2026. This is what the Centre recorded.",
     cover: { asset: "cmtskvfxl0001jr04ioj3tpf5", name: "the third workshop's poster" },
     body: doc(
       p(
@@ -330,10 +330,10 @@ const ARTICLES: readonly Article[] = [
         `${CENTRE}, IIT Kharagpur, in collaboration with the ${DCH}.`
       ),
       h2("The artisans"),
-      p("Fourteen artisans of five traditions came from four states:"),
+      p("Fifteen artisans of five traditions came from four states:"),
       ul(
         ["Krishnanagar terracotta: Dhiren Chandra Pal of Bankura, and Biplab Pal, Dipankar Kundu and Shantu Roy of Nadia, West Bengal;"],
-        ["Ghurni clay doll craft: Shibu Biswas, of Nadia;"],
+        ["Ghurni clay doll craft: Satyajit Pal and Shibu Biswas, of Nadia;"],
         ["Jaipur blue pottery: Manisha Verma, Nandkishor Kumawat and Reena Parajapati, of Jaipur, Rajasthan;"],
         ["Nizamabad black pottery: Deepak Prajapati, Vikash Prajapati and Vivek Kumar Prajapati, of Azamgarh, Uttar Pradesh;"],
         ["Lippan mud-and-mirror work: Monika Thacker and Priya Jethwa of Kachchh, and Nayanaben Rajendrabhai Bamaniya of Gir Somnath, Gujarat."]
@@ -342,7 +342,7 @@ const ARTICLES: readonly Article[] = [
         "Researchers held 19 recorded interview sessions with the artisans between 16 and 23 September, in Hindi and Bengali, and documented the crafts’ tools, objects and processes in photographs and video. Asked whether meeting so many other artists at the workshop had helped him, Shantu Roy spoke of the potter’s wheel, in words translated from Bengali:"
       ),
       quote(
-        "So many artisans have come here. Even though I have come here with an art background, … I am learning a great deal from them about their techniques. … I didn’t know the chak (the potter’s wheel) before; now I have mastered the chak work a bit. I learnt it from them. Who else besides a potter could have taught me this?",
+        "Certainly, so many people, so many artisans have come here. Even though I have come here with an art background, … I am learning a great deal from them about their techniques. … I didn’t know the chak [the potter’s wheel] before, now I have mastered the chak work a bit. I learnt it from them. Who else besides a potter could have taught me this?",
         "Shantu Roy, Krishnanagar terracotta"
       ),
       h2("What the record holds"),
@@ -1015,14 +1015,14 @@ const EVENT_3_ROW = {
   title: "Shristi O Anusandhan: 3rd Toolkit Workshop on Mud-Based Craft Traditions",
   subtitle: null,
   summary:
-    "The 3rd Toolkit Workshop under Shristi O Anusandhan, on the mud-based craft traditions of India, was held from 14 to 23 September 2026 at IIT Kharagpur. It brought together 14 artisans from four states, whose tools, materials and processes the Centre documented.",
+    "The 3rd Toolkit Workshop under Shristi O Anusandhan, on the mud-based craft traditions of India, was held from 14 to 23 September 2026 at IIT Kharagpur. It brought together 15 artisans from four states, whose tools, materials and processes the Centre documented.",
   body: doc(
     p(
       `The 3rd Toolkit Workshop under Shristi O Anusandhan, on the mud-based craft traditions of India, was held from 14 to 23 September 2026 at the ${RMSOEE}. It was organised by the `,
       `${CENTRE}, IIT Kharagpur, in collaboration with the ${DCH}.`
     ),
     p(
-      "Fourteen artisans came from Gujarat, Rajasthan, Uttar Pradesh and West Bengal, practising Krishnanagar terracotta, Ghurni clay dolls, Jaipur blue pottery, Nizamabad black pottery and Lippan mud-and-mirror work."
+      "Fifteen artisans came from Gujarat, Rajasthan, Uttar Pradesh and West Bengal, practising Krishnanagar terracotta, Ghurni clay dolls, Jaipur blue pottery, Nizamabad black pottery and Lippan mud-and-mirror work."
     ),
     p(
       "Researchers held 19 recorded interview sessions with the artisans, in Hindi and Bengali, and documented their tools, objects and processes in photographs and video."
