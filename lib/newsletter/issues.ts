@@ -148,8 +148,15 @@ export async function enqueueIssue(
   return prisma.$transaction(
     async (tx) => {
       const [issue] = await tx.$queryRaw<
-        { subject: string; body: Prisma.JsonValue | null; status: NewsletterIssueStatus; deletedAt: Date | null }[]
-      >`SELECT "subject", "body", "status", "deletedAt" FROM "newsletter_issues" WHERE "id" = ${issueId} FOR UPDATE`;
+        {
+          subject: string;
+          body: Prisma.JsonValue | null;
+          template: NewsletterTemplate;
+          templateData: Prisma.JsonValue | null;
+          status: NewsletterIssueStatus;
+          deletedAt: Date | null;
+        }[]
+      >`SELECT "subject", "body", "template", "templateData", "status", "deletedAt" FROM "newsletter_issues" WHERE "id" = ${issueId} FOR UPDATE`;
       if (!issue || issue.deletedAt) return { queued: false, status: null } as const;
       if (!allowFrom.includes(issue.status)) return { queued: false, status: issue.status } as const;
       const problem = issueSendProblem(issue);

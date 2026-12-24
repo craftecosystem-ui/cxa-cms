@@ -138,7 +138,7 @@ export default async function StudioNewsletterPage() {
   );
 }
 
-function HeldReason({ issue }: { issue: { subject: string; body: unknown } }) {
+function HeldReason({ issue }: { issue: Parameters<typeof issueSendProblem>[0] }) {
   const problem = issueSendProblem(issue);
   if (!problem) return null;
   return (
