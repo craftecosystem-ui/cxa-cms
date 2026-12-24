@@ -277,30 +277,42 @@ Notes on that block:
 
 ```json
 { "path": "/api/cron/purge",            "schedule": "17 3 * * *" }
+{ "path": "/api/cron/publish",          "schedule": "29 3 * * *" }
 { "path": "/api/cron/logs-archive",     "schedule": "41 3 * * *" }
 { "path": "/api/cron/newsletter-drain", "schedule": "53 3 * * *" }
 ```
 
-**That is the whole `crons` array, and there is a fourth cron route that is not in it.**
-`/api/cron/publish` is scheduled every five minutes from **`.github/workflows/keep-warm.yml`**, not
-from here — the Hobby plan rejects the deploy outright with `Hobby accounts are limited to daily cron
-jobs` for any schedule that fires more than once a day, so the ten-minute job had to move somewhere
-else and the two daily slots went to the jobs that cannot be run any other way. ⚠ **Scheduled is not
-run.** GitHub's scheduler is best-effort, and over 100 runs from 2026-09-20 to 2026-10-08 it left a
-median of 263 minutes between them (longest 529), so a scheduled page reaches the studio's status
-column and the search index hours late. `ARCHITECTURE.md` §3.2 is the long version. Confirmed against
-`vercel.json`, that workflow, and the routes that exist. What each job does is in `OPERATIONS.md` §3.
+**That is the whole `crons` array, and two of its jobs run far more often than it says.** The Hobby
+plan rejects the deploy outright with `Hobby accounts are limited to daily cron jobs` for any schedule
+that fires more than once a day, and a daily run fires somewhere inside the stated hour rather than on
+the minute. So the two jobs that have to keep time run from **Supabase Cron**: `pg_cron` jobs in the
+cxa-cms Supabase project call them every five minutes through `pg_net`, with each bearer kept in
+Supabase Vault (`OPERATIONS.md` §3b). The daily entries here are their fallbacks. `ARCHITECTURE.md`
+§3.2 is the long version; what each job does is in `OPERATIONS.md` §3.
 
-- **The newsletter drain runs from three schedules.** A Supabase `pg_cron` job calls it every five
-  minutes through `pg_net`, with the bearer in Vault (`OPERATIONS.md` §3b); it is the one that keeps
-  time. `.github/workflows/newsletter-drain.yml` POSTs to
-  `/api/cron/newsletter-drain` every five minutes (best-effort, like every GitHub schedule) with
-  `Authorization: Bearer $NEWSLETTER_DRAIN_SECRET`, reading the origin from the repository **variable**
-  `NEWSLETTER_SITE_URL` and the bearer from the repository **secret** `NEWSLETTER_DRAIN_SECRET`; the
-  daily entry above is the fallback and presents `CRON_SECRET`. Neither is the main trigger:
-  transactional mail is sent inline by the request that causes it, and pressing Send on an issue starts
-  the first batch straight away. The endpoint accepts either bearer, compared in constant time, and is
-  safe to call concurrently and as often as anybody likes. Running the workflow by hand drains at once.
+- **Publishing runs from two schedules.** The `pg_cron` job `cxa-publish` sends
+  `GET /api/cron/publish` with `Authorization: Bearer <CRON_SECRET>` every five minutes; the daily
+  `03:29` entry above is the fallback. It used to run from `.github/workflows/keep-warm.yml`, and
+  GitHub's best-effort scheduler left a median of 263 minutes between runs (100 runs, 2026-09-20 to
+  2026-10-08, longest 529), so a scheduled page reached the studio's status column and the search index
+  hours late; that workflow now only checks the database. ⚠ **Until the `Ops - Supabase cron` workflow
+  has run in `apply` mode, the only trigger is the daily fallback.** A rotated `CRON_SECRET` has to be
+  set on Vercel, in the repository secret, and then in Vault by running that workflow again.
+- **The newsletter drain runs from three schedules.** The `pg_cron` job `cxa-newsletter-drain` POSTs to
+  `/api/cron/newsletter-drain` every five minutes with `NEWSLETTER_DRAIN_SECRET` from Vault; it is the
+  one that keeps time. `.github/workflows/newsletter-drain.yml` POSTs to the same endpoint every five
+  minutes (best-effort, like every GitHub schedule) with `Authorization: Bearer $NEWSLETTER_DRAIN_SECRET`,
+  reading the origin from the repository **variable** `NEWSLETTER_SITE_URL` and the bearer from the
+  repository **secret** `NEWSLETTER_DRAIN_SECRET`; the daily entry above is the last fallback and
+  presents `CRON_SECRET`. None is the main trigger: transactional mail is sent inline by the request
+  that causes it, and pressing Send on an issue starts the first batch straight away. The endpoint
+  accepts either bearer, compared in constant time, and is safe to call concurrently and as often as
+  anybody likes. Running the workflow by hand drains at once.
+- **Both `pg_cron` jobs are managed by one workflow**, `Ops - Supabase cron`
+  (`.github/workflows/ops-newsletter-drain-cron.yml`, script `scripts/ops/newsletter-drain-cron.ts`):
+  `check` reads, `apply` creates or updates, `remove` takes them away. Neither job is best-effort, and
+  neither is switched off by 60 days of repository inactivity. On Vercel Pro, the alternative is
+  `"*/5 * * * *"` on the two entries above and `remove`.
 - **`CRON_SECRET` must be set as an environment variable.** Vercel Cron then sends
   `Authorization: Bearer <CRON_SECRET>`, which is exactly what `assertCronAuthorised` expects. Without
   it the endpoints refuse every request and log why — the safe direction.
@@ -318,22 +330,10 @@ column and the search index hours late. `ARCHITECTURE.md` §3.2 is the long vers
   prefix, with no shorter bucket-wide rule applying to it. Without the first the job archives nothing,
   nightly, while returning 200. Without the second the bucket deletes the evidence on its own schedule
   and the job still reports success. Both are in `OPERATIONS.md` §3 and in `.env.example`.
-- **The times are deliberately `03:17` and `03:41`, not `03:00`.** Schedules are in **UTC**; that is
-  mid-morning in India, which is fine for a job that deletes bytes already past their retention window
-  and for one that copies closed days. The odd minutes keep them off the hour, where every other
-  scheduled job on the platform queues up, and apart from each other.
-- ⚠ **A ten-minute schedule needs a scheduler that keeps time, and GitHub's does not.** Vercel's free
-  tier allows roughly one cron invocation per day, which is why `publish` is not in the array. Two
-  schedulers would keep time, and which one to use is an open decision; neither is set up:
-  - **Supabase Cron**, in the cxa-cms Supabase project: enable `pg_cron` and `pg_net`, keep
-    `CRON_SECRET` in Supabase Vault, and schedule a `net.http_get` of `/api/cron/publish` with the
-    bearer header every ten minutes. Free on the current plan; a rotated `CRON_SECRET` then has to be
-    changed in Vault as well as on Vercel.
-  - **Vercel Pro**: add `{ "path": "/api/cron/publish", "schedule": "*/10 * * * *" }` back to this
-    array.
-
-  Either way, drop the publish step from `keep-warm.yml` afterwards. Neither is best-effort, and
-  neither is switched off by 60 days of repository inactivity.
+- **The times are deliberately `03:17`, `03:29`, `03:41` and `03:53`, not `03:00`.** Schedules are in
+  **UTC**; that is mid-morning in India, which is fine for a job that deletes bytes already past their
+  retention window, for one that copies closed days, and for two fallbacks. The odd minutes keep them
+  off the hour, where every other scheduled job on the platform queues up, and apart from each other.
 
 ### 1.8 First deployment
 

@@ -1,57 +1,30 @@
-# The site's heartbeat: runs the publish cron that the Vercel Hobby plan will not, then checks that
-# the database still answers on the address the application uses.
+# The site's heartbeat: checks that the database still answers on the address the application uses.
 #
-# ══════════════════════════════════════════════════════════════════════════════════════════════
-# TWO JOBS THAT HAPPEN TO SHARE A SCHEDULE, AND ONLY THE FIRST HAS CONSEQUENCES.
+# `select 1` over the pooled DATABASE_URL, so a rotated credential, a paused project or a mangled secret
+# turns this workflow red before an editor finds it. It began as the wake-up for a Neon compute that
+# scaled to zero; the database is Supabase now (ap-south-1), whose compute does not, so nothing waits
+# on this check.
 #
-#  1. **Advancing scheduled content.** `vercel.json` used to run `/api/cron/publish` every ten
-#     minutes. ⚠ THE HOBBY PLAN REFUSES ANY CRON THAT FIRES MORE THAN ONCE A DAY — the deploy is
-#     rejected outright with `Hobby accounts are limited to daily cron jobs` — so a page an editor
-#     scheduled for 10:00 would not appear until the following night. That cron now lives here.
-#     `/api/cron/purge` stays in `vercel.json`, because daily is all it ever wanted.
-#  2. **Checking the database answers.** `select 1` over the pooled DATABASE_URL, so a rotated
-#     credential, a paused project or a mangled secret turns this workflow red before an editor
-#     finds it. It began as the WAKE-UP for a Neon compute that scaled to zero after a few idle
-#     minutes. The database is Supabase now (ap-south-1), whose compute does not scale to zero, so
-#     nothing needs waking and nothing waits on this step.
+# ⚠ IT NO LONGER PUBLISHES. `/api/cron/publish` ran from here every five minutes requested, and GitHub's
+# best-effort scheduler delivered a median of 263 minutes between runs (100 runs, 2026-09-20 to
+# 2026-10-08), so scheduled pages reached the studio's status column and the search index hours late.
+# The publish call is now the Supabase pg_cron job `cxa-publish`, every five minutes, with the bearer in
+# Vault, managed by the `Ops - Supabase cron` workflow (docs/OPERATIONS.md §3b), and the daily
+# `vercel.json` entry is its fallback.
 #
-# ⚠ THE PUBLISH STEP RUNS FIRST AND DEPENDS ON NOTHING. It used to run second, and only if the
-# wake-up had succeeded, so every failed ping — a pooler blip, a secret pasted with `?schema=public`,
-# which psql refuses — skipped publishing outright while the run merely showed red. Now the check
-# runs after it whatever the publish step did, and each reports its own failure. A missing
-# `SITE_URL` or `CRON_SECRET` is one: it turns the run red. It used to warn and pass, so a deleted or
-# renamed secret left every run green while no status flipped and the search index's `isPublished`
-# flags went stale.
-#
-# ⚠ TWO THINGS THIS CANNOT DO.
-#
-#  a. **GitHub's scheduler is best-effort, not a cron daemon.** Five minutes is the shortest
-#     interval it accepts, and scheduled runs queue at the lowest priority and are dropped under
-#     load. Over 100 runs from 2026-09-20 to 2026-10-08 the gap between runs had a median of 263
-#     minutes (90th percentile 398, longest 529). So scheduled publishing lands hours late, not
-#     minutes. Public pages compare publication dates on every request (`livePublishableWhere()`),
-#     so nothing goes live early or stays up late; what lags is the studio's status column and the
-#     search index's `isPublished` flag. A scheduler that keeps time — Supabase Cron (pg_cron +
-#     pg_net) in the cxa-cms project, or Vercel Pro with the cron back in `vercel.json` — is the
-#     fix, and is an open decision (docs/DEPLOYMENT.md §1.7). Until then this schedule is the trigger.
-#  b. **GitHub disables scheduled workflows in a repository with no activity for 60 days**, quietly.
-#     A repository that went quiet over a holiday comes back with its schedule off and scheduled
-#     posts that never appear. `workflow_dispatch` is how you restart it without a commit; the
-#     notification email is the only warning you get.
-# ══════════════════════════════════════════════════════════════════════════════════════════════
+# ⚠ GITHUB DISABLES SCHEDULED WORKFLOWS IN A REPOSITORY WITH NO ACTIVITY FOR 60 DAYS, quietly. Only this
+# check is lost when that happens; `workflow_dispatch` restarts it without a commit.
 
 name: Heartbeat
 
 on:
   schedule:
-    # Every five minutes, the floor GitHub allows: the closest it can be asked to come to the
-    # ten-minute cadence the publish cron was written for. Per (a), it delivers far fewer runs.
+    # Every five minutes requested; GitHub delivers far fewer.
     - cron: "*/5 * * * *"
 
   workflow_dispatch:
 
-# A late run and an on-time run must not stack. `cancel-in-progress` drops the older one: a ping that
-# has been sitting in the queue has already failed at the only job it had.
+# A late run and an on-time run must not stack. `cancel-in-progress` drops the older one.
 concurrency:
   group: heartbeat
   cancel-in-progress: true
@@ -64,66 +37,11 @@ jobs:
     # Named rather than `ubuntu-latest`, as in ci.yml. The database check below uses this image's
     # psql: the 26.04 image ships the PostgreSQL 18 client, which talks to Supabase's 17 server.
     runs-on: ubuntu-26.04
-    # A curl whose retries stop starting after 120 s (so at most ~180 s with the last 60 s attempt),
-    # then at most three connection attempts of 10 s each and 30 s of pauses: inside five minutes,
-    # so neither step can run the other out of time.
+    # At most three connection attempts of 10 s each and 30 s of pauses.
     timeout-minutes: 5
 
     steps:
-      - name: Publish anything that came due
-        env:
-          SITE_URL: ${{ secrets.SITE_URL }}
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: |
-          set -uo pipefail
-
-          # A missing secret fails the step rather than skipping it (see the header); the database
-          # check still runs.
-          missing=""
-          [ -n "${SITE_URL}" ] || missing="${missing} SITE_URL"
-          [ -n "${CRON_SECRET}" ] || missing="${missing} CRON_SECRET"
-          if [ -n "${missing}" ]; then
-            echo "::error::The publish cron did not run. Repository secret(s) not set:${missing}"
-            echo "Until it runs, nothing changes status: due pages and posts stay SCHEDULED in the studio"
-            echo "instead of PUBLISHED, expired ones stay PUBLISHED instead of ARCHIVED, and the audit log"
-            echo "records no transition. Nor are the search index's isPublished flags re-synced, so site"
-            echo "search can list a withdrawn page and miss one that has gone live. The pages themselves"
-            echo "still go live and come down on time: they compare publishAt and unpublishAt with the clock."
-            exit 1
-          fi
-
-          # `lib/cron.ts` compares this bearer in constant time and fails closed when the secret is
-          # unset on the server, so a wrong value is a 401 rather than a silent no-op.
-          #
-          # Retried, because the runner's own network is the flakiest thing here: on 2026-10-14 one run
-          # in forty died on `curl: (6) Could not resolve host` and the next was green. Without
-          # `--fail` curl treats a 401 as success, so `--retry-all-errors` repeats DNS, connect and
-          # timeout failures (plus the 5xx/429 that `--retry` covers anyway) but never a rejected
-          # bearer. Publishing is idempotent, so a retry after a 5xx cannot publish anything twice.
-          # `|| true` keeps `bash -e` from ending the step on curl's exit code before the `case`
-          # below can name the failure; curl then reports HTTP 000.
-          code=$(curl -sS -o /tmp/cron.out -w '%{http_code}' --max-time 60 \
-                   --retry 3 --retry-delay 5 --retry-all-errors --retry-max-time 120 \
-                   -H "Authorization: Bearer ${CRON_SECRET}" \
-                   "${SITE_URL%/}/api/cron/publish") || true
-
-          echo "HTTP ${code}"
-          head -c 2000 /tmp/cron.out || true
-          echo
-
-          # The endpoint reports what it transitioned; a 2xx with zero transitions is the normal
-          # answer and must not be treated as a problem.
-          case "${code}" in
-            2*) exit 0 ;;
-            000) echo "::error::The site never answered, even after retries (DNS, connection or timeout; curl's error is above)."; exit 1 ;;
-            401|403) echo "::error::The cron endpoint rejected the bearer. CRON_SECRET here and on Vercel disagree."; exit 1 ;;
-            *)  echo "::error::The publish cron answered ${code}."; exit 1 ;;
-          esac
-
       - name: Check the database answers
-        # Whatever the publish step did: the two report separately (see the header). Not after a
-        # cancellation, which means a newer run is already on its way.
-        if: ${{ !cancelled() }}
         env:
           # The POOLED url — the same one the application uses, so this exercises the path that
           # actually matters. Set with:

@@ -115,12 +115,12 @@ flowchart LR
   subgraph Vercel["Vercel · bom1 Mumbai"]
     RSC["Server Components<br/>prerender + revalidate"]
     API["Route handlers<br/>/api/studio, /api/public"]
-    CRON["vercel.json crons<br/>purge · logs-archive · newsletter-drain"]
+    CRON["vercel.json crons<br/>purge · publish · logs-archive · newsletter-drain"]
   end
   subgraph GitHub["GitHub Actions"]
-    HB["Heartbeat<br/>/api/cron/publish"]
     ND["Newsletter drain<br/>/api/cron/newsletter-drain"]
   end
+  PGC["Supabase pg_cron<br/>publish · newsletter-drain, every 5 minutes"]
   PG[("Supabase Postgres 17<br/>pooler :6543 · session :5432")]
   S3[("S3 media bucket<br/>through the CDN")]
   SES["Amazon SES<br/>newsletter and password links"]
@@ -131,7 +131,7 @@ flowchart LR
   E -.->|"signed PUT"| S3
   V -.->|"images"| S3
   CRON --> API
-  HB --> API
+  PGC --> API
   ND --> API
   API --> SES
   classDef accent fill:#762CB1,stroke:#5F1C93,color:#FFFFFF
@@ -454,13 +454,14 @@ anywhere. Neither may ever be made `continue-on-error`.
 | `/api/cron/purge` | 03:17 UTC daily | Vercel cron | deletes recycle-bin media past `MEDIA_PURGE_AFTER_DAYS` (30 by default), bytes first and the row second, and prunes expired sessions and sign-up rate-limit rows |
 | `/api/cron/logs-archive` | 03:41 UTC daily | Vercel cron | copies each day's logs to the bucket, kept at least 90 days as the CIC hosting undertaking requires |
 | `/api/cron/newsletter-drain` | every 5 minutes, plus 03:53 UTC daily | Supabase `pg_cron`, `newsletter-drain.yml` as a fallback, and Vercel cron | queues due scheduled issues and sends queued newsletter mail through SES |
-| `/api/cron/publish` | every 5 minutes requested | `keep-warm.yml` (Heartbeat) | moves due pages to `PUBLISHED` and expired ones to `ARCHIVED`, re-syncs search, and marks the cached public pages stale when anything changed |
+| `/api/cron/publish` | every 5 minutes, plus 03:29 UTC daily | Supabase `pg_cron`, and Vercel cron as the fallback | moves due pages to `PUBLISHED` and expired ones to `ARCHIVED`, re-syncs search, and marks the cached public pages stale when anything changed |
+| Heartbeat | every 5 minutes requested | `keep-warm.yml` | `select 1` over the pooled database URL, a health check |
 | Erase an account | by hand | `ops-erase-account.yml` | a master administrator's permanent delete: `check` counts only, `erase` needs the address typed twice |
-| Newsletter drain cron | by hand | `ops-newsletter-drain-cron.yml` | `check` reads the `pg_cron` job and the drain's last answers; `apply` creates or updates the job and its Vault secret; `remove` takes both away ([docs/OPERATIONS.md](docs/OPERATIONS.md) §3b) |
+| Supabase cron | by hand | `ops-newsletter-drain-cron.yml` | `check` reads the publish and drain `pg_cron` jobs and their last answers; `apply` creates or updates the jobs and their Vault secrets; `remove` takes them away ([docs/OPERATIONS.md](docs/OPERATIONS.md) §3b) |
 | Newsletter images | by hand | `newsletter-images.yml` | builds and starts the site against Postgres and a private bucket, renders all six newsletter designs and a test copy, and fails unless Chrome loads every picture from `/newsletter/media` and the faces from `/email-fonts` on another origin; screenshots in the `newsletter-images` artifact |
 
-GitHub runs a five-minute schedule hours apart in practice, which is why publication is resolved at
-read time and the cron only tidies the status column ([docs/OUTSTANDING.md](docs/OUTSTANDING.md)).
+Publication is resolved at read time, so the publish cron only tidies the status column, the search
+index and the cached pages; a page is public at its minute even when the cron is late.
 
 | Where | What |
 |---|---|
@@ -551,7 +552,7 @@ Production runs `main` at the head of this history. Open items and known limits 
 | The diagrams | `readme-check.yml` renders every mermaid block here and in `docs/` with mermaid-cli |
 | Roles and ranks | `enum Role` in `prisma/schema.prisma` and the ranks in `lib/permissions.ts` |
 | Scripts and checks | `package.json` `scripts` and `.github/workflows/ci.yml` |
-| Cron schedules | `vercel.json` `crons`, `keep-warm.yml`, `newsletter-drain.yml` and the `pg_cron` job in `scripts/ops/newsletter-drain-cron.ts` |
+| Cron schedules | `vercel.json` `crons`, `keep-warm.yml`, `newsletter-drain.yml` and the `pg_cron` jobs in `scripts/ops/newsletter-drain-cron.ts` |
 | Versions | `package.json` (`engines.node`, dependencies) and `docker-compose.yml` |
 | Status | `git log --first-parent main`; change it with each merge to `main` |
 

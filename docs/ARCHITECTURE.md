@@ -80,17 +80,18 @@ differs is how many copies of the process exist, and therefore what in-process s
 flowchart TB
     subgraph vercel["Vercel — serverless"]
         vfn["N short-lived function instances, bom1 (Mumbai)<br/>N changes with traffic"]
-        vcron["vercel.json crons<br/>/api/cron/purge, 03:17 UTC daily<br/>/api/cron/logs-archive, 03:41 UTC daily<br/>/api/cron/newsletter-drain, 03:53 UTC daily"]
-        gha["GitHub Actions 'Heartbeat'<br/>*/5 * * * * requested, hours apart in practice<br/>→ /api/cron/publish"]
+        vcron["vercel.json crons<br/>/api/cron/purge, 03:17 UTC daily<br/>/api/cron/publish, 03:29 UTC daily<br/>/api/cron/logs-archive, 03:41 UTC daily<br/>/api/cron/newsletter-drain, 03:53 UTC daily"]
+        pgc["Supabase pg_cron + pg_net, */5 * * * *<br/>→ /api/cron/publish<br/>→ /api/cron/newsletter-drain"]
+        gha["GitHub Actions 'Heartbeat'<br/>psql select 1, a health check only"]
         ghn["GitHub Actions 'Newsletter drain'<br/>*/5 * * * * requested<br/>→ /api/cron/newsletter-drain"]
         vdb[("Supabase Postgres 17, ap-south-1<br/>DATABASE_URL: transaction pooler :6543<br/>DIRECT_DATABASE_URL: session pooler :5432, migrations")]
         vs3[("S3 / R2 / B2")]
         vfn --> vdb
         vfn --> vs3
         vcron --> vfn
-        gha --> vfn
+        pgc --> vfn
         ghn --> vfn
-        gha -.->|"psql select 1, a health check only"| vdb
+        gha -.->|"select 1"| vdb
     end
 
     subgraph docker["Docker Compose — one long-lived process"]
@@ -453,61 +454,62 @@ somebody re-saves it.
 (`refreshPublicSite()`, lib/public-refresh.ts), the same call a studio save makes. The gain is small:
 publication is resolved when a page renders, and a cached page re-renders on the first visit after its
 five-minute window (that one visit is served the previous render, then the page is current), so a due
-article reaches the site whether or not the job runs, and the job runs hours late in practice. The call
-only makes the next visit fresh rather than the one after. docs/REQUEST-LIFECYCLE.md §1.6 has the rule.
+article reaches the site whether or not the job runs. The call only makes the next visit fresh rather
+than the one after. docs/REQUEST-LIFECYCLE.md §1.6 has the rule.
 
-### 3.2 ⚠ Where the publish cron actually runs
+### 3.2 Where the publish cron runs
 
-**`/api/cron/publish` runs from GitHub Actions, not from `vercel.json`.**
+**`/api/cron/publish` runs from Supabase Cron, every five minutes, with a daily `vercel.json` entry as
+its fallback.**
 
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1","noteBkgColor":"#FAEECD","noteTextColor":"#1E1B2E","noteBorderColor":"#CD9200","actorBkg":"#F2E9FE","actorBorder":"#9148D2","actorTextColor":"#1E1B2E","actorLineColor":"#AA69E9","signalColor":"#AA69E9","signalTextColor":"#857F9E","labelBoxBkgColor":"#F2E9FE","labelBoxBorderColor":"#9148D2","labelTextColor":"#1E1B2E","loopTextColor":"#857F9E","activationBkgColor":"#E7D5FE","activationBorderColor":"#9148D2","sequenceNumberColor":"#FFFFFF","transitionColor":"#AA69E9","transitionLabelColor":"#857F9E","stateLabelColor":"#1E1B2E","stateBkg":"#F2E9FE","compositeBackground":"#F9F5FF","compositeTitleBackground":"#F2E9FE","attributeBackgroundColorOdd":"#FFFFFF","attributeBackgroundColorEven":"#F9F5FF","relationColor":"#AA69E9","relationLabelBackground":"#F9F5FF","relationLabelColor":"#1E1B2E"}}}%%
 flowchart LR
-    subgraph gh[".github/workflows/keep-warm.yml — 'Heartbeat', */5 * * * * requested"]
-        w1["curl -H 'Authorization: Bearer CRON_SECRET'<br/>SITE_URL/api/cron/publish"]
-        w2["psql 'select 1' — a health check<br/>runs whatever w1 did, gates nothing<br/>3 attempts, widening pause"]
-        w1 --> w2
+    subgraph pc["Supabase pg_cron, */5 * * * *, bearers read from Vault"]
+        p1["cxa-publish<br/>pg_net GET SITE_URL/api/cron/publish<br/>Bearer CRON_SECRET"]
+        p2["cxa-newsletter-drain<br/>pg_net POST SITE_URL/api/cron/newsletter-drain<br/>Bearer NEWSLETTER_DRAIN_SECRET"]
     end
-    subgraph pc["Supabase pg_cron — cxa-newsletter-drain, */5 * * * *"]
-        p1["pg_net POST SITE_URL/api/cron/newsletter-drain<br/>Bearer read from Vault"]
-    end
-    subgraph nd[".github/workflows/newsletter-drain.yml — */5 * * * * requested, the fallback"]
+    subgraph nd[".github/workflows/newsletter-drain.yml — */5 * * * * requested, the drain's fallback"]
         n1["POST SITE_URL/api/cron/newsletter-drain<br/>Bearer NEWSLETTER_DRAIN_SECRET"]
     end
-    subgraph vj["vercel.json — crons"]
+    subgraph vj["vercel.json — crons, daily"]
         v1["/api/cron/purge — '17 3 * * *'"]
+        v4["/api/cron/publish — '29 3 * * *', the fallback"]
         v2["/api/cron/logs-archive — '41 3 * * *'"]
-        v3["/api/cron/newsletter-drain — '53 3 * * *', the daily fallback"]
+        v3["/api/cron/newsletter-drain — '53 3 * * *', the last fallback"]
     end
-    gh --> app["The deployment"]
-    pc --> app
+    subgraph gh[".github/workflows/keep-warm.yml — 'Heartbeat'"]
+        w2["psql 'select 1' — a health check<br/>gates nothing"]
+    end
+    pc --> app["The deployment"]
     nd --> app
     vj --> app
+    gh -.-> db[("Supabase Postgres")]
 ```
 
 The reason is blunt: **the Vercel Hobby plan refuses any cron that fires more than once a day** — the
 deploy is rejected outright with `Hobby accounts are limited to daily cron jobs` — so a page an
-editor scheduled for 10:00 would not appear until the following night. `/api/cron/purge` stays in
-`vercel.json`, because daily is all it ever wanted, and `/api/cron/logs-archive` joined it there for
-the same reason. The newsletter drain (October 2026) runs from both: every five minutes from its own
-workflow, with its own bearer, and once a day from `vercel.json` as the fallback that still sends if
-GitHub's schedule stalls. Since December 2026 a Supabase `pg_cron` job is its five-minute trigger, and
-the workflow is the fallback (`OPERATIONS.md` §3b). The workflow's own header records two things it
-cannot do, and they are worth reading before relying on it: GitHub's scheduler is best-effort, and
-over 100 runs from 2026-09-20 to 2026-10-08 it left a median of 263 minutes between runs (longest
-529), so the status column and the search index catch up hours after a scheduled date rather than
-minutes; and **GitHub silently disables scheduled workflows in a repository with no activity for 60
-days**. A scheduler that keeps time — Supabase Cron in the project's own database, or Vercel Pro — is
-an open decision (`DEPLOYMENT.md` §1.7).
+editor scheduled for 10:00 would not appear until the following night if `vercel.json` were the only
+scheduler. `/api/cron/purge` and `/api/cron/logs-archive` stay there because daily is all they want.
 
-The workflow's second step is a `select 1` over the pooled URL. It began as the wake-up for a Neon
-compute that scaled to zero, and it used to gate the publish step, so a failed ping skipped
-publishing. The database is Supabase now, which does not scale to zero; the publish runs first and the
-check runs after it regardless, as a health signal and nothing more.
+Publishing first moved to GitHub Actions, in the Heartbeat workflow, and GitHub's scheduler is
+best-effort: over 100 runs from 2026-09-20 to 2026-10-08 it left a median of 263 minutes between runs
+(longest 529), so the status column and the search index caught up hours after a scheduled date, and
+GitHub silently disables scheduled workflows in a repository with no activity for 60 days. Since
+December 2026 the five-minute triggers are `pg_cron` jobs in the project's own database. Each calls its
+endpoint through `pg_net` with a bearer read from Supabase Vault at call time, so no secret is written
+into a job's command or its run history. One workflow, `Ops - Supabase cron`, creates, checks and
+removes both jobs and their secrets (`OPERATIONS.md` §3b). The Heartbeat workflow now only runs
+`select 1` over the pooled URL, as a health signal. The newsletter drain keeps its GitHub schedule as a
+second fallback, since a missed drain holds mail.
 
-> `DEPLOYMENT.md` §1.7 and `OPERATIONS.md` §3 now describe this arrangement rather than the one the
-> repository shipped with: four cron routes, three of them in `vercel.json`, the publish job in the
-> Heartbeat workflow and the newsletter drain in both.
+⚠ **Until that workflow has run in `apply` mode, publishing waits for the daily fallback.** A page the
+editor scheduled is still served at its time either way: the public pages read the time window, not the
+status (§3.1); the cron only moves the status column, the search index and the cached pages.
+
+> `DEPLOYMENT.md` §1.7 and `OPERATIONS.md` §3 describe this arrangement: four cron routes, all four in
+> `vercel.json`, two of them also every five minutes from `pg_cron`, and the newsletter drain from its
+> own workflow too.
 > They also name `logs-archive`'s two infrastructure preconditions, which are not in either file's
 > `crons` array and cannot be — a bucket policy and a lifecycle rule are not things code can set.
 

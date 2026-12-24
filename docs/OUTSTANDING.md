@@ -15,25 +15,6 @@ written to catch.
 
 ## Open
 
-### Scheduled publishing lands hours after its time, until the owner chooses a scheduler — opened 2026-10-09
-
-`/api/cron/publish` is what moves a SCHEDULED page to PUBLISHED, records that in the audit log and
-re-syncs the search index's published flags. It runs from the `*/5` schedule in
-`.github/workflows/keep-warm.yml`, not from `vercel.json`, because the Vercel Hobby plan refuses any
-cron that fires more than once a day. GitHub's scheduler is best-effort: over the 100 runs from
-2026-09-20 to 2026-10-08 the gap between runs had a **median of 263 minutes** (longest 529). So a page
-an editor schedules for 10:00 stays SCHEDULED in the studio's status column, and keeps its old
-published flag in the search index, for hours. Public pages compare `publishAt` and `unpublishAt`
-with the clock on every read (`livePublishableWhere()` and `isLive()` in `lib/content.ts`), so nothing
-goes live early or stays up late; what lags is the studio and search. (A cached page compares with the
-clock when it is rendered, so it shows a due page within its five-minute window; since 2026-11-23 a
-cron run that flips anything also marks every cached page stale.)
-
-The fix is a scheduler that keeps time — **Supabase Cron** (`pg_cron` with `pg_net`, `CRON_SECRET` in
-Supabase Vault) or **Vercel Pro** with the publish job back in `vercel.json` — and choosing between
-them is the owner's decision, open as of 2026-10-09. Either way the publish step then comes out of
-`keep-warm.yml`. Both options are in `DEPLOYMENT.md` §1.7; the long version is `ARCHITECTURE.md` §3.2.
-
 ### Content an editor should look at — opened 2026-11-23
 
 A crawl of the live site on 2026-11-23 (113 URLs, 1,785 internal links, 91 images) found the technical
@@ -185,7 +166,7 @@ the client into the source tree. Moving means an `output` in the schema's genera
 the ~150 `from "@prisma/client"` imports to that path (and the Dockerfile's two explicit client copies).
 It was left out of the Prisma 7 upgrade to keep that change reviewable on its own; nothing else blocks it.
 
-### Newsletter delivery — built 2026-10-10; one thing finishes it
+### Newsletter delivery and scheduled publishing — one workflow run finishes them
 
 Newsletter mail goes out through Amazon SES (`lib/newsletter/mailer-ses.ts`): the four transactional
 messages inline, and issues composed in Studio → Newsletter issues through the outbox drain
@@ -200,11 +181,15 @@ messages inline, and issues composed in Studio → Newsletter issues through the
   Production sends the newsletter as `newsletter@aicraft.iitkgp.ac.in` and password links as
   `studio@aicraft.iitkgp.ac.in` (`DEPLOYMENT.md` §1.9).
 
-Decided 2026-12-24: **the drain's five-minute trigger is a Supabase `pg_cron` job** (`OPERATIONS.md`
-§3b), with GitHub's schedule and the daily `vercel.json` run kept as fallbacks. It is live once the
-`Ops - newsletter drain cron` workflow has run in `apply` mode; until then a scheduled issue goes out
-at the first GitHub drain after its time, which on GitHub's record can be hours, or at 03:53 UTC. The
-publish cron's scheduler, in the entry above, is a separate decision.
+Decided 2026-12-24: **the drain's and the publish cron's five-minute triggers are Supabase `pg_cron`
+jobs** (`OPERATIONS.md` §3b). The drain keeps GitHub's schedule and its daily `vercel.json` run as
+fallbacks; publishing keeps a daily `vercel.json` run (03:29 UTC), and its step in `keep-warm.yml`,
+which GitHub ran a median of 263 minutes apart, is gone. Both are live once the `Ops - Supabase cron`
+workflow has run in `apply` mode (run `check` first). Until then a scheduled issue goes out at the first
+GitHub drain after its time, which on GitHub's record can be hours, or at 03:53 UTC, and a scheduled
+page moves to PUBLISHED in the studio and the search index at 03:29 UTC. Public pages compare
+`publishAt` and `unpublishAt` with the clock on every read, so nothing goes live early or stays up
+late meanwhile; only the studio, search and the cached pages lag.
 
 ---
 
