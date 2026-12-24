@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { NewsletterIssueStatus, NewsletterMailState, Prisma } from "@prisma/client";
+import type { NewsletterIssueStatus, NewsletterMailState, NewsletterTemplate, Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
 import { siteName, siteUrl } from "@/lib/env";
@@ -12,6 +12,7 @@ import {
   type RenderedIssueEmail
 } from "@/lib/newsletter/email-layout";
 import { richTextToEmailHtml, richTextToEmailText } from "@/lib/newsletter/email-richtext";
+import { renderDesignedIssue } from "@/lib/newsletter/template-resolve";
 import { listUnsubscribeHeaders } from "@/lib/newsletter/list-unsubscribe";
 import { issueSendProblem, type IssueSendProblem } from "@/lib/newsletter/issue-readiness";
 import { NEWSLETTER_PATH } from "@/lib/newsletter/paths";
@@ -67,10 +68,20 @@ interface IssueContent {
   subject: string;
   preheader: string | null;
   body: Prisma.JsonValue | null;
+  template: NewsletterTemplate;
+  templateData: Prisma.JsonValue | null;
 }
 
-/** The issue rendered once — HTML and text, with the unsubscribe URL still a placeholder. */
-export function renderIssue(issue: IssueContent, options: { isTest?: boolean } = {}): RenderedIssueEmail {
+/**
+ * The issue rendered once — HTML and text, with the unsubscribe URL still a placeholder.
+ *
+ * A CLASSIC issue renders exactly as every issue did before the designed templates; the others read
+ * their chosen records first (lib/newsletter/template-resolve.ts), which is why this is async.
+ */
+export async function renderIssue(issue: IssueContent, options: { isTest?: boolean } = {}): Promise<RenderedIssueEmail> {
+  if (issue.template !== "CLASSIC") {
+    return renderDesignedIssue({ ...issue, template: issue.template }, options);
+  }
   const origin = siteUrl();
   const doc = parseRichText(issue.body);
   return renderIssueEmail({
@@ -300,7 +311,7 @@ export async function sendIssueTest(
   issue: IssueContent,
   recipient: { email: string; emailKey: string }
 ): Promise<DeliveryOutcome> {
-  const rendered = renderIssue(issue, { isTest: true });
+  const rendered = await renderIssue(issue, { isTest: true });
   const message = composeIssueMessage(
     rendered,
     issue,

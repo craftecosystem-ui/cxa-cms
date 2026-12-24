@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 
-import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
+import { ApiError, assertSameOrigin, conflict, describeZodError, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { issueDeliveryCounts } from "@/lib/newsletter/issues";
@@ -16,8 +16,15 @@ import {
   storedBody,
   type IssueRow
 } from "@/lib/newsletter/issue-studio";
+import {
+  NEWSLETTER_TEMPLATES,
+  TEMPLATE_DATA_SCHEMAS,
+  isDesignedTemplate,
+  type DesignedTemplate
+} from "@/lib/newsletter/template-data";
 import { canAuthor } from "@/lib/permissions";
 import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
+import { z } from "@/lib/zod";
 
 /**
  * One newsletter issue: read it with its live delivery counts, save the draft, or remove a draft.
@@ -27,6 +34,25 @@ import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
  */
 
 export const dynamic = "force-dynamic";
+
+/** The design and its fields are saved with the words, so one Save keeps the issue whole. */
+const IssueSaveBody = IssuePatchBody.extend({
+  template: z.enum(NEWSLETTER_TEMPLATES).optional(),
+  templateData: z.unknown().optional()
+});
+
+/** A design's fields, checked against that design. A problem is reported against the field it is in. */
+function storedTemplateData(template: DesignedTemplate, raw: unknown): Prisma.InputJsonValue {
+  const parsed = TEMPLATE_DATA_SCHEMAS[template].safeParse(raw ?? {});
+  if (!parsed.success) {
+    const { message, fieldErrors } = describeZodError(parsed.error);
+    throw new ApiError(422, message, {
+      code: "validation_failed",
+      fieldErrors: Object.fromEntries(Object.entries(fieldErrors).map(([field, messages]) => [`templateData.${field}`, messages]))
+    });
+  }
+  return parsed.data as Prisma.InputJsonValue;
+}
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -42,7 +68,7 @@ export const PATCH = route(async (request: NextRequest, context: Context) => {
   assertSameOrigin(request);
   const user = await requireCapability(canAuthor, "Changing a newsletter issue needs author access or higher.");
   const { id } = await context.params;
-  const body = await parseStudioJson(request, IssuePatchBody);
+  const body = await parseStudioJson(request, IssueSaveBody);
 
   const before = await loadIssue(id);
   assertMayEdit(user, before);
@@ -62,6 +88,13 @@ export const PATCH = route(async (request: NextRequest, context: Context) => {
     data.preheader = body.preheader && body.preheader.length > 0 ? body.preheader : null;
   }
   if (body.body !== undefined) data.body = storedBody(body.body) ?? Prisma.DbNull;
+  if (body.template !== undefined || body.templateData !== undefined) {
+    const template = body.template ?? before.template;
+    data.template = template;
+    data.templateData = isDesignedTemplate(template)
+      ? storedTemplateData(template, body.templateData ?? before.templateData)
+      : Prisma.DbNull;
+  }
 
   const updated = await mutateWithHistory<IssueRow>(
     buildAuditContext(request, user),

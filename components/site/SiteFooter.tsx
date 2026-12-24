@@ -31,7 +31,7 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { NavNode } from "@/lib/navigation";
+import { REFERENCE_LINKS, type NavNode } from "@/lib/navigation";
 import { isExternalHref, isInternalHref, safeHref } from "@/lib/safe-href";
 import { KolamMark } from "@/components/craft/KolamMark";
 import { Reveal } from "@/components/motion/Reveal";
@@ -438,18 +438,6 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
     </footer>
   );
 }
-
-/**
- * The reference row's destinations. See the comment at the call site for why these are here and not
- * in the editor-controlled navigation.
- *
- * All three are internal, so `Link` is unconditional and there is no external-link handling to do.
- */
-const REFERENCE_LINKS: readonly { href: string; label: string }[] = [
-  { href: "/a-z", label: "A–Z index" },
-  { href: "/accessibility", label: "Accessibility" },
-  { href: "/credits", label: "Photography credits" }
-];
 
 /** One navigation destination in the footer. Mirrors the header's external-link handling. */
 function FooterNavLink({ node }: { node: NavNode }) {

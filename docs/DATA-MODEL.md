@@ -662,6 +662,8 @@ erDiagram
         string subject
         string preheader
         json   body "Tiptap JSON, as every other body"
+        enum   template "CLASSIC or one of six designs"
+        json   templateData "the design's record ids and short lines"
         enum   status "DRAFT SCHEDULED SENDING SENT CANCELLED"
         date   scheduledAt
         int    recipientCount "plus sent, failed and suppressed counts"
@@ -718,6 +720,15 @@ shows the reason beside the issue (`lib/newsletter/issue-readiness.ts`), and the
 counts held issues. Changing a `SCHEDULED` issue needs publishing access; an author without it can edit
 only drafts.
 
+`template` is the design the issue is sent in. `CLASSIC` is the plain layout every issue had before the
+designed templates, and it is the column's default, so an older issue renders exactly as it did.
+`templateData` holds the chosen design's fields, validated per design by
+`lib/newsletter/template-data.ts`: record ids (news, events, publications, crafts, media) and short lines.
+The ids are read when the issue is rendered, and only live records are used, so an issue never mails a
+story that has since been unpublished; a missing record drops out of its block. It is null for
+`CLASSIC`. Pictures are cut to each slot once, as JPEGs, and stored under the original's variant folder
+(`lib/newsletter/email-images.ts`), so the purge removes them with the asset.
+
 ### `ContactSubmission.spamScore` scores rather than drops
 
 `lib/spam.ts` records a score and a reason on the row and files it as `SPAM`; nothing is discarded
@@ -747,3 +758,4 @@ existed.
 | `SubscriberStatus` | `PENDING` `CONFIRMED` `UNSUBSCRIBED` | Three values, not a boolean pair — see §6 |
 | `NewsletterMailKind` / `NewsletterMailState` | the outbox's two axes | `lib/newsletter/outbox-store.ts` owns every state transition |
 | `NewsletterIssueStatus` | `DRAFT` `SCHEDULED` `SENDING` `SENT` `CANCELLED` | `lib/newsletter/issues.ts` |
+| `NewsletterTemplate` | `CLASSIC` `DISPATCH` `FIELD_NOTES` `SPOTLIGHT` `INVITATION` `RESEARCH` `ANNOUNCEMENT` | `lib/newsletter/template-data.ts` |

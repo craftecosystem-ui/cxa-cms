@@ -6,6 +6,16 @@ import { CalendarClock, CircleStop, Eye, Save, Send, SendHorizontal, Trash2, Und
 
 import { asApiClientError, del, get, patch, post } from "@/lib/client/fetcher";
 import { ISSUE_ON_HOLD_PREFIX, SCHEDULED_EDIT_NEEDS_PUBLISHING, issueSendProblem } from "@/lib/newsletter/issue-readiness";
+import {
+  TEMPLATE_CATALOGUE,
+  emptyTemplateData,
+  isDesignedTemplate,
+  isNewsletterTemplate,
+  readTemplateData,
+  type DesignedTemplate,
+  type NewsletterTemplateName,
+  type TemplateDataMap
+} from "@/lib/newsletter/template-data";
 import type { RichTextDoc } from "@/lib/richtext";
 import { fromZonedInput, toZonedInput } from "@/lib/zoned-time";
 import { Badge } from "@/components/ui/Badge";
@@ -22,6 +32,7 @@ import type { EditorMediaSelection } from "@/components/studio/editor/extensions
 import { MediaPicker } from "@/components/studio/media/MediaPicker";
 import type { StudioMediaAsset } from "@/components/studio/media/MediaGrid";
 import { useLeaveGuard } from "@/components/studio/useUnsavedChanges";
+import { TemplateChoice, TemplateFields } from "./TemplateFields";
 
 /**
  * The issue screen: write, preview, test, send, schedule, cancel — and watch the counts while it sends.
@@ -50,6 +61,8 @@ export interface IssueValue {
   subject: string;
   preheader: string;
   body: unknown;
+  template: NewsletterTemplateName;
+  templateData: unknown;
   status: IssueStatusName;
   scheduledAt: string | null;
   sentAt: string | null;
@@ -119,8 +132,14 @@ export function IssueEditor({
     title: initial.title,
     subject: initial.subject,
     preheader: initial.preheader,
-    body: initial.body
+    body: initial.body,
+    template: initial.template
   });
+  // Each design keeps its own fields while the screen is open, so trying another design and coming back
+  // loses nothing. Only the chosen design's fields are saved.
+  const [designs, setDesigns] = useState<Partial<TemplateDataMap>>(() =>
+    isDesignedTemplate(initial.template) ? { [initial.template]: readTemplateData(initial.template, initial.templateData) } : {}
+  );
   const [dirty, setDirty] = useState(false);
   const [counts, setCounts] = useState<IssueCounts>(initialCounts);
   const [busy, setBusy] = useState<null | "save" | "test" | "send" | "schedule" | "unschedule" | "cancel" | "remove">(null);
@@ -164,6 +183,8 @@ export function IssueEditor({
       subject: String(item.subject ?? current.subject),
       preheader: typeof item.preheader === "string" ? item.preheader : "",
       body: item.body ?? null,
+      template: isNewsletterTemplate(item.template) ? item.template : current.template,
+      templateData: item.templateData ?? null,
       status: (item.status as IssueStatusName) ?? current.status,
       scheduledAt: typeof item.scheduledAt === "string" ? item.scheduledAt : null,
       sentAt: typeof item.sentAt === "string" ? item.sentAt : null,
@@ -213,6 +234,26 @@ export function IssueEditor({
     [toast]
   );
 
+  function designData<T extends DesignedTemplate>(template: T): TemplateDataMap[T] {
+    return (designs[template] as TemplateDataMap[T] | undefined) ?? emptyTemplateData(template);
+  }
+
+  function updateDesign<T extends DesignedTemplate>(template: T, next: TemplateDataMap[T]) {
+    setDesigns((current) => ({ ...current, [template]: next }));
+    setDirty(true);
+  }
+
+  function savedDesignData(template: NewsletterTemplateName): unknown {
+    if (!isDesignedTemplate(template)) return null;
+    const data = designData(template);
+    // A paper row added and never filled in is not a paper; it is dropped rather than refused.
+    if (template === "RESEARCH") {
+      const research = data as TemplateDataMap["RESEARCH"];
+      return { ...research, papers: research.papers.filter((paper) => paper.id) };
+    }
+    return data;
+  }
+
   async function save(): Promise<boolean> {
     setBusy("save");
     setFieldErrors({});
@@ -222,6 +263,8 @@ export function IssueEditor({
         subject: draft.subject,
         preheader: draft.preheader,
         body: draft.body,
+        template: draft.template,
+        templateData: savedDesignData(draft.template),
         expectedUpdatedAt: issue.updatedAt
       });
       applyItem(data.item);
@@ -356,6 +399,7 @@ export function IssueEditor({
   }
 
   const firstError = (key: string) => fieldErrors[key]?.[0] ?? null;
+  const design = TEMPLATE_CATALOGUE[draft.template];
   const previewHref = `/studio/newsletter/${issue.id}/preview`;
   const minSchedule = useMemo(() => toZonedInput(new Date().toISOString(), timeZone).slice(0, 10), [timeZone]);
   const formatter = useMemo(
@@ -405,7 +449,7 @@ export function IssueEditor({
       {mayEdit && !maySend && issue.status === "SCHEDULED" ? <HelpText>{SCHEDULED_EDIT_NEEDS_PUBLISHING}</HelpText> : null}
 
       <FormSection title="The message" description="The subject and the grey line after it are what a reader sees in their inbox before opening anything.">
-        <Field label="Title" required help="The heading at the top of the email." error={firstError("title")} maxLength={titleMax} value={draft.title}>
+        <Field label="Title" required help={design.titleHelp} error={firstError("title")} maxLength={titleMax} value={draft.title}>
           <Input value={draft.title} onChange={(event) => update({ title: event.target.value })} maxLength={titleMax} disabled={!editable} />
         </Field>
         <Field label="Subject line" required help="What the inbox shows. Keep it short and specific." error={firstError("subject")} maxLength={subjectMax} value={draft.subject}>
@@ -422,19 +466,39 @@ export function IssueEditor({
         </Field>
       </FormSection>
 
-      <FormSection title="The issue" description="Write it as you would an article. Pictures go out at the width of the email; a film becomes a link to watch it.">
-        {firstError("body") ? <HelpText tone="error">{firstError("body")}</HelpText> : null}
-        <RichTextEditor
-          value={draft.body}
-          onChange={(doc: RichTextDoc) => setDraft((current) => ({ ...current, body: doc }))}
-          onDirty={() => setDirty(true)}
-          label="Newsletter body"
-          placeholder="What the Centre has recorded, published and restored since the last issue."
-          minHeight={360}
-          editable={editable}
-          onRequestMedia={storageReady && editable ? requestMedia : undefined}
-        />
+      <FormSection
+        title="The design"
+        description="Every design ends with the Centre's footer and the one-click unsubscribe link. The preview below shows the design as last saved."
+      >
+        <TemplateChoice value={draft.template} onChange={(template) => update({ template })} disabled={!editable} />
+        {isDesignedTemplate(draft.template) ? (
+          <TemplateFields
+            key={draft.template}
+            template={draft.template}
+            data={designData(draft.template)}
+            onChange={(next) => updateDesign(draft.template as DesignedTemplate, next)}
+            errorFor={(path) => firstError(`templateData.${path}`)}
+            editable={editable}
+          />
+        ) : null}
+        {firstError("templateData") ? <HelpText tone="error">{firstError("templateData")}</HelpText> : null}
       </FormSection>
+
+      {design.body !== "none" ? (
+        <FormSection title={design.bodyLabel} description={design.bodyHelp}>
+          {firstError("body") ? <HelpText tone="error">{firstError("body")}</HelpText> : null}
+          <RichTextEditor
+            value={draft.body}
+            onChange={(doc: RichTextDoc) => setDraft((current) => ({ ...current, body: doc }))}
+            onDirty={() => setDirty(true)}
+            label="Newsletter body"
+            placeholder="What the Centre has recorded, published and restored since the last issue."
+            minHeight={draft.template === "CLASSIC" || draft.template === "FIELD_NOTES" ? 360 : 200}
+            editable={editable}
+            onRequestMedia={storageReady && editable ? requestMedia : undefined}
+          />
+        </FormSection>
+      ) : null}
 
       <FormSection
         title="Preview"

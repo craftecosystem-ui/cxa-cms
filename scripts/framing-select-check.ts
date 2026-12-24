@@ -189,6 +189,15 @@ const EXEMPTIONS: Exemption[] = [
     relations: ["cover"],
     rule: "framing-not-selected",
     why: "generateMetadata's loader: one fixed-size OpenGraph card, no screen width to answer to"
+  },
+  {
+    // The designed newsletter templates. Every picture goes into a fixed box in a 600px email and is cut
+    // to that box once by lib/newsletter/email-images.ts, from the asset's own crop. A mail program has no
+    // screen-width buckets to choose between, so there is no framing for it to answer.
+    file: "lib/newsletter/template-resolve.ts",
+    relations: ["cover", "photo"],
+    rule: "framing-not-selected",
+    why: "newsletter email slots are fixed boxes cut from the asset's own crop; no screen width to answer to"
   }
 ];
 

@@ -39,7 +39,7 @@ export const GET = route(async (request: NextRequest, context: Context) => {
   const { id } = await context.params;
   const issue = await loadIssue(id);
 
-  const rendered = personaliseIssueEmail(renderIssue(issue), `${siteUrl()}${NEWSLETTER_UNSUBSCRIBE_PATH}`);
+  const rendered = personaliseIssueEmail(await renderIssue(issue), `${siteUrl()}${NEWSLETTER_UNSUBSCRIBE_PATH}`);
   const wantsText = new URL(request.url).searchParams.get("text") === "1";
 
   const html = rendered.html.replace(

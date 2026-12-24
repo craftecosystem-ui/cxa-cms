@@ -101,6 +101,14 @@ export function safeEmailHref(raw: string | null, siteOrigin: string): string | 
 export interface EmailRenderContext {
   /** `https://example.org`, no trailing slash. */
   siteOrigin: string;
+  /** Body paragraphs in the serif, for a design set as a long read. Everything else keeps the sans. */
+  prose?: "serif";
+}
+
+const P_STYLE_SERIF = `margin:0 0 18px 0;font-family:'Fraunces', Georgia, 'Times New Roman', serif;font-size:18px;line-height:31px;color:#2c2940;`;
+
+function proseStyle(ctx: EmailRenderContext): string {
+  return ctx.prose === "serif" ? P_STYLE_SERIF : P_STYLE;
 }
 
 interface Collected {
@@ -191,7 +199,7 @@ function renderNode(node: RichTextNode, ctx: EmailRenderContext, collected: Coll
     case "dropCap": {
       const inner = renderChildren(node, ctx, collected, depth);
       // An empty paragraph is a deliberate gap in the editor; a non-breaking space keeps its height.
-      return `<p style="${P_STYLE}${textAlignStyle(node)}">${inner.length > 0 ? inner : "&nbsp;"}</p>`;
+      return `<p style="${proseStyle(ctx)}${textAlignStyle(node)}">${inner.length > 0 ? inner : "&nbsp;"}</p>`;
     }
     case "leadParagraph":
       return `<p style="${P_STYLE}font-size:19px;line-height:29px;color:${EMAIL_COLOURS.ink};${textAlignStyle(node)}">${renderChildren(node, ctx, collected, depth)}</p>`;

@@ -2010,6 +2010,18 @@ enum NewsletterMailState {
   CANCELLED
 }
 
+/// The design an issue is sent in. CLASSIC is the plain layout every issue had before the designed
+/// templates, and stays the default so an older issue renders exactly as it always has.
+enum NewsletterTemplate {
+  CLASSIC
+  DISPATCH
+  FIELD_NOTES
+  SPOTLIGHT
+  INVITATION
+  RESEARCH
+  ANNOUNCEMENT
+}
+
 /// Where a newsletter issue stands. The studio's issue screens are built on these five.
 enum NewsletterIssueStatus {
   /// Being written. Nothing has been queued.
@@ -2177,14 +2189,18 @@ model NewsletterDelivery {
 /// ⚠ NO FOREIGN KEY TO `users` for `createdById`/`sentById`, deliberately: this model is self-contained
 /// so its migration touches no existing table but the outbox. The names are looked up when shown.
 model NewsletterIssue {
-  id        String                @id @default(cuid())
-  title     String
-  subject   String
+  id           String                @id @default(cuid())
+  title        String
+  subject      String
   /// The grey line most mail programs show after the subject. Optional.
-  preheader String?
+  preheader    String?
   /// Tiptap JSON, the same document shape every other body in the studio uses (lib/richtext.ts).
-  body      Json?
-  status    NewsletterIssueStatus @default(DRAFT)
+  body         Json?
+  status       NewsletterIssueStatus @default(DRAFT)
+  template     NewsletterTemplate    @default(CLASSIC)
+  /// The chosen template's own fields: record ids and short lines, validated per template by
+  /// lib/newsletter/template-data.ts. Null for CLASSIC.
+  templateData Json?
 
   scheduledAt   DateTime?
   sendStartedAt DateTime?

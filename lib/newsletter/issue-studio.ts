@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { NewsletterIssueStatus, Prisma } from "@prisma/client";
+import type { NewsletterIssueStatus, NewsletterTemplate, Prisma } from "@prisma/client";
 
 import { conflict, forbidden, notFound } from "@/lib/api";
 import type { SessionUser } from "@/lib/auth/current-user";
@@ -40,6 +40,8 @@ export const ISSUE_SELECT = {
   subject: true,
   preheader: true,
   body: true,
+  template: true,
+  templateData: true,
   status: true,
   scheduledAt: true,
   sendStartedAt: true,
@@ -135,8 +137,16 @@ export function assertEditable(status: NewsletterIssueStatus): void {
   }
 }
 
-/** An issue must have something to say before it can be sent anywhere, including to a test inbox. */
-export function assertSendable(issue: { subject: string; body: Prisma.JsonValue | null }): void {
+/**
+ * An issue must have something to say before it can be sent anywhere, including to a test inbox. What
+ * that means depends on its design; lib/newsletter/issue-readiness.ts says, for the studio list too.
+ */
+export function assertSendable(issue: {
+  subject: string;
+  body: Prisma.JsonValue | null;
+  template: NewsletterTemplate;
+  templateData: Prisma.JsonValue | null;
+}): void {
   const problem = issueSendProblem(issue);
   if (problem) throw fieldProblem(problem.field, problem.message);
 }

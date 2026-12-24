@@ -117,6 +117,18 @@ export const DEFAULT_FOOTER: NavSeed[] = [
 ];
 
 /**
+ * The footer's reference row: small, last, and not editor-controlled (see the call site in
+ * components/site/SiteFooter.tsx). The designed newsletter footers link the same pages.
+ *
+ * All three are internal, so `Link` is unconditional and there is no external-link handling to do.
+ */
+export const REFERENCE_LINKS: readonly { href: string; label: string }[] = [
+  { href: "/a-z", label: "A–Z index" },
+  { href: "/accessibility", label: "Accessibility" },
+  { href: "/credits", label: "Photography credits" }
+];
+
+/**
  * Give the defaults stable synthetic ids.
  *
  * Stable matters: React keys the menu on these, and an id that changed per render would remount the

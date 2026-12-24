@@ -63,6 +63,8 @@ export default async function StudioNewsletterIssuePage({ params }: { params: Pr
           subject: issue.subject,
           preheader: issue.preheader ?? "",
           body: issue.body,
+          template: issue.template,
+          templateData: issue.templateData,
           status: issue.status,
           scheduledAt: issue.scheduledAt?.toISOString() ?? null,
           sentAt: issue.sentAt?.toISOString() ?? null,

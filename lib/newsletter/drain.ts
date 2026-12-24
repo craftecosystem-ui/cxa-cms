@@ -242,7 +242,7 @@ async function prepareMessages(rows: readonly ClaimedRow[]): Promise<Map<string,
   const issues = issueIds.length
     ? await prisma.newsletterIssue.findMany({
         where: { id: { in: issueIds } },
-        select: { id: true, title: true, subject: true, preheader: true, body: true, status: true, deletedAt: true }
+        select: { id: true, title: true, subject: true, preheader: true, body: true, template: true, templateData: true, status: true, deletedAt: true }
       })
     : [];
   const issueById = new Map(issues.map((issue) => [issue.id, issue]));
@@ -266,7 +266,7 @@ async function prepareMessages(rows: readonly ClaimedRow[]): Promise<Map<string,
       if (row.kind === "ISSUE_TEST") {
         let copy = renderedTest.get(issue.id);
         if (!copy) {
-          copy = renderIssue(issue, { isTest: true });
+          copy = await renderIssue(issue, { isTest: true });
           renderedTest.set(issue.id, copy);
         }
         plans.set(row.id, {
@@ -288,7 +288,7 @@ async function prepareMessages(rows: readonly ClaimedRow[]): Promise<Map<string,
       }
       let copy = rendered.get(issue.id);
       if (!copy) {
-        copy = renderIssue(issue);
+        copy = await renderIssue(issue);
         rendered.set(issue.id, copy);
       }
       plans.set(row.id, {
