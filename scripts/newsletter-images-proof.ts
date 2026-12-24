@@ -32,13 +32,13 @@ import { putObject } from "@/lib/storage/client";
 
 const [mode, outArg] = process.argv.slice(2);
 const OUT = path.resolve(outArg ?? "newsletter-proof");
-const DESIGNS: { name: string; template: NewsletterTemplate }[] = [
-  { name: "Dispatch", template: "DISPATCH" },
-  { name: "FieldNotes", template: "FIELD_NOTES" },
-  { name: "Spotlight", template: "SPOTLIGHT" },
-  { name: "Invitation", template: "INVITATION" },
-  { name: "Research", template: "RESEARCH" },
-  { name: "Announcement", template: "ANNOUNCEMENT" }
+const DESIGNS: { name: string; template: NewsletterTemplate; pictures: boolean }[] = [
+  { name: "Dispatch", template: "DISPATCH", pictures: true },
+  { name: "FieldNotes", template: "FIELD_NOTES", pictures: true },
+  { name: "Spotlight", template: "SPOTLIGHT", pictures: true },
+  { name: "Invitation", template: "INVITATION", pictures: true },
+  { name: "Research", template: "RESEARCH", pictures: false },
+  { name: "Announcement", template: "ANNOUNCEMENT", pictures: true }
 ];
 const DRAFT_NAME = "FieldNotesTestCopy";
 
@@ -254,12 +254,14 @@ async function check(): Promise<void> {
   const report: Record<string, unknown> = {};
   const problems: string[] = [];
   const names = [...DESIGNS.map((design) => design.name), DRAFT_NAME];
+  const drawsPictures = new Set([...DESIGNS.filter((design) => design.pictures).map((design) => design.name), DRAFT_NAME]);
 
   for (const name of names) {
     const html = readFileSync(path.join(OUT, `${name}.html`), "utf8");
     const sources = imageSources(html);
     const pictures = sources.filter((src) => src.includes("/newsletter/media/"));
-    if (name !== DRAFT_NAME && pictures.length === 0) problems.push(`${name}: no picture points at /newsletter/media`);
+    if (drawsPictures.has(name) && pictures.length === 0) problems.push(`${name}: no picture points at /newsletter/media`);
+    if (!drawsPictures.has(name) && pictures.length > 0) problems.push(`${name}: a design with no picture slots drew ${pictures.length}`);
     for (const src of sources) {
       if (!src.startsWith(`${site}/`)) problems.push(`${name}: ${src} is not on the site's origin`);
     }
@@ -270,7 +272,7 @@ async function check(): Promise<void> {
       if (result.corp !== "cross-origin") problems.push(`${name}: ${result.url} lacks Cross-Origin-Resource-Policy: cross-origin`);
     }
 
-    const probe = `<!DOCTYPE html><html><body style="margin:0"><iframe id="mail" src="${name}.html" width="680" height="6000" style="border:0"></iframe><pre id="out">PENDING</pre><script>
+    const probe = `<!DOCTYPE html><html><body style="margin:0"><iframe id="mail" src="${name}.html" width="680" height="200" style="border:0"></iframe><pre id="out">PENDING</pre><script>
 const frame = document.getElementById("mail");
 frame.addEventListener("load", async () => {
   const d = frame.contentDocument;
@@ -296,7 +298,7 @@ frame.addEventListener("load", async () => {
     for (const image of seen.images) if (!image.loaded) problems.push(`${name}: Chrome could not draw ${image.src}`);
     for (const font of seen.fonts) if (font.status === "error") problems.push(`${name}: Chrome could not load the ${font.family} ${font.style} face`);
     if (!seen.fonts.some((font) => font.status === "loaded")) problems.push(`${name}: no web font loaded`);
-    chrome([`--window-size=680,${Math.max(800, seen.height)}`, "--virtual-time-budget=20000", `--screenshot=${path.join(OUT, `${name}.png`)}`, `${pages}/${name}.html`]);
+    chrome([`--window-size=680,${seen.height}`, "--virtual-time-budget=20000", `--screenshot=${path.join(OUT, `${name}.png`)}`, `${pages}/${name}.html`]);
     report[name] = { fetched: results, chrome: seen };
   }
 
