@@ -110,6 +110,17 @@ measure them again:
    shows what is exactly what would one day miss an edit. Revisit if the site grows to thousands of pages
    or renders become expensive; the decision lives in one function (`refreshPublicSite`).
 
+### Plus Jakarta Sans's weight axis — opened 2026-12-24
+
+Jakarta is the one font every page preloads, and nothing on the site or in the newsletters sets it below
+400 (the emails use 500 to 800). Narrowing its file to 400–800 with
+`fonttools varLib.instancer fonts/jakarta-latin-var.woff2 wght=400:800` takes it from 27,348 to 20,624
+bytes with every glyph kept. It waits on one change made in step: `fonts/jakarta-latin-var.woff2`
+narrowed, copied byte for byte to `public/email-fonts/jakarta-latin-var.woff2` (font-check holds the two
+equal), and the weight `"200 800"` changed to `"400 800"` in `lib/newsletter/email-fonts.ts`,
+`app/layout.tsx` and the `jakarta` entry of `ROSTER` in `scripts/fetch-fonts.ts`, then
+`npx tsx scripts/fetch-fonts.ts jakarta`. Inter's file was narrowed the same way (400–900) in December 2026.
+
 ### Prisma's `prisma-client-js` generator is deprecated in Prisma 7 — opened 2026-10-10
 
 Prisma 7 keeps `prisma-client-js` working but deprecated in favour of `prisma-client`, which generates
