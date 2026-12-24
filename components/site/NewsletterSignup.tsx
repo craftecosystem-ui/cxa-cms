@@ -53,7 +53,7 @@
  * guarantee in the one direction that matters — the stored evidence would no longer match the screen.
  */
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CircleCheck, Mail, TriangleAlert } from "lucide-react";
@@ -189,6 +189,7 @@ export function NewsletterSignup({
    * for a form that appears on every page of the site.
    */
   const pathname = usePathname();
+  const consentErrorId = useId();
 
   /**
    * A failed submit MOVES FOCUS. `Field` wires its message with `aria-describedby` and deliberately
@@ -358,14 +359,29 @@ export function NewsletterSignup({
   /**
    * Errors the server reported against a field this form does not render.
    *
-   * Shown with the summary rather than dropped. A refusal nobody can see is a form that appears to fail
+   * Shown in the alert rather than dropped. A refusal nobody can see is a form that appears to fail
    * for no reason — and it is the shape a schema change takes when the two ends drift apart.
    */
   const unplaced = failure
     ? Object.entries(failure.fieldErrors)
         .filter(([key]) => key !== "email" && key !== "consent")
-        .flatMap(([key, messages]) => messages.map((message) => `${key}: ${message}`))
+        .flatMap(([key, messages]) => messages.map((message) => (key === "_form" ? message : `${key}: ${message}`)))
     : [];
+
+  /**
+   * EACH ERROR IS SHOWN ONCE. An error about the address or the consent box sits under that control
+   * and nowhere else: the server's `message` restates the same refusal, so it is not repeated in the
+   * alert. The alert carries only what no control can: errors against fields this form does not
+   * render, or a refusal that names no field at all. Focus then lands on the invalid control, whose
+   * `aria-describedby` reads its own message, or on the alert when there is no such control.
+   */
+  const alertText = !failure
+    ? null
+    : unplaced.length > 0
+      ? unplaced.join(" ")
+      : emailError || consentError
+        ? null
+        : failure.message;
 
   if (inline) {
     const line = blurb ?? INLINE_LINE;
@@ -391,7 +407,7 @@ export function NewsletterSignup({
             <span>{line}</span>
           </p>
 
-          {failure ? (
+          {alertText ? (
             <div
               ref={failureRef}
               tabIndex={-1}
@@ -399,10 +415,7 @@ export function NewsletterSignup({
               className="flex items-start gap-2 rounded-md border border-error-200 bg-error-100 px-3 py-2.5 text-sm leading-relaxed text-error-700 outline-hidden"
             >
               <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                {failure.message}
-                {unplaced.length > 0 ? <span className="mt-1.5 block">{unplaced.join(" ")}</span> : null}
-              </span>
+              <span>{alertText}</span>
             </div>
           ) : null}
 
@@ -430,10 +443,11 @@ export function NewsletterSignup({
             label={<span className="block text-xs leading-relaxed text-ink-500">{currentConsentText()}</span>}
             className="items-start!"
             aria-invalid={consentError ? true : undefined}
+            aria-describedby={consentError ? consentErrorId : undefined}
           />
 
           {consentError ? (
-            <p className="flex items-start gap-1.5 text-sm text-error-600">
+            <p id={consentErrorId} className="flex items-start gap-1.5 text-sm text-error-600">
               <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{consentError}</span>
             </p>
@@ -452,7 +466,7 @@ export function NewsletterSignup({
 
       {blurb ? <p className="mt-2 text-sm leading-relaxed text-ink-500">{blurb}</p> : null}
 
-      {failure ? (
+      {alertText ? (
         <div
           ref={failureRef}
           tabIndex={-1}
@@ -462,10 +476,7 @@ export function NewsletterSignup({
           className="mt-4 flex items-start gap-2.5 rounded-md border border-error-200 bg-error-100 px-3.5 py-3 text-sm leading-relaxed text-error-700 outline-hidden"
         >
           <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            {failure.message}
-            {unplaced.length > 0 ? <span className="mt-1.5 block">{unplaced.join(" ")}</span> : null}
-          </span>
+          <span>{alertText}</span>
         </div>
       ) : null}
 
@@ -547,10 +558,11 @@ export function NewsletterSignup({
            */
           className="items-start!"
           aria-invalid={consentError ? true : undefined}
+          aria-describedby={consentError ? consentErrorId : undefined}
         />
 
         {consentError ? (
-          <p className="flex items-start gap-1.5 text-sm text-error-600">
+          <p id={consentErrorId} className="flex items-start gap-1.5 text-sm text-error-600">
             <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{consentError}</span>
           </p>
