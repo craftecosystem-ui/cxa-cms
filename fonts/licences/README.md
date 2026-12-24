@@ -29,4 +29,15 @@ it is met in the repository rather than in the interface.
 | JetBrains Mono | `jetbrains-mono` | [OFL-1.1](./jetbrains-mono.txt) | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) | https://github.com/google/fonts |
 | Noto Sans Devanagari | `noto-sans-devanagari` | [OFL-1.1](./noto-sans-devanagari.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari) | https://github.com/google/fonts |
 | Noto Sans Bengali | `noto-sans-bengali` | [OFL-1.1](./noto-sans-bengali.txt) | Copyright 2025 The Noto Project Authors (https://github.com/notofonts/bengali) | https://github.com/google/fonts |
+| Noto Sans Gujarati | `noto-sans-gujarati` | [OFL-1.1](./noto-sans-gujarati.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gujarati) | https://github.com/google/fonts |
+| Noto Sans Gurmukhi | `noto-sans-gurmukhi` | [OFL-1.1](./noto-sans-gurmukhi.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gurmukhi) | https://github.com/google/fonts |
+| Noto Sans Oriya | `noto-sans-oriya` | [OFL-1.1](./noto-sans-oriya.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/oriya) | https://github.com/google/fonts |
+| Noto Sans Tamil | `noto-sans-tamil` | [OFL-1.1](./noto-sans-tamil.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tamil) | https://github.com/google/fonts |
+| Noto Sans Telugu | `noto-sans-telugu` | [OFL-1.1](./noto-sans-telugu.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu) | https://github.com/google/fonts |
+| Noto Sans Kannada | `noto-sans-kannada` | [OFL-1.1](./noto-sans-kannada.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/kannada) | https://github.com/google/fonts |
+| Noto Sans Malayalam | `noto-sans-malayalam` | [OFL-1.1](./noto-sans-malayalam.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/malayalam) | https://github.com/google/fonts |
+| Noto Sans Meetei Mayek | `noto-sans-meetei-mayek` | [OFL-1.1](./noto-sans-meetei-mayek.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/meetei-mayek) | https://github.com/google/fonts |
+| Noto Sans Ol Chiki | `noto-sans-ol-chiki` | [OFL-1.1](./noto-sans-ol-chiki.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/ol-chiki) | https://github.com/google/fonts |
+| Noto Naskh Arabic | `noto-naskh-arabic` | [OFL-1.1](./noto-naskh-arabic.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic) | https://github.com/google/fonts |
+| Noto Nastaliq Urdu | `noto-nastaliq-urdu` | [OFL-1.1](./noto-nastaliq-urdu.txt) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/nastaliq) | https://github.com/google/fonts |
 

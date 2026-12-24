@@ -1073,12 +1073,95 @@ banner, no pop-up and no cookie.
 
 ### 8.5 Fonts
 
-Noto Sans Devanagari and Noto Sans Bengali are self-hosted subsets in `public/fonts/`, fetched by
-`scripts/fetch-fonts.ts` like every other face, with their OFL licence files beside them. They are
-declared next to the existing faces in `app/root-document.tsx` with `preload: false` and a `unicode-range`
-for their script, and `globals.css` puts them first in the stacks only under `:lang(hi)` and
-`:lang(bn)`. An English page never downloads either; a Hindi page downloads only the Devanagari face,
-and only once it draws a Devanagari character. The existing Latin faces are untouched.
+One Noto family per script, self-hosted in `fonts/` as that script's subset alone, fetched by
+`scripts/fetch-fonts.ts` like every other face, with its OFL licence in `fonts/licences/`:
+
+| Script (`data-script`) | Languages | Face | woff2 |
+|---|---|---|---|
+| `Deva` | brx doi hi kok mai mr ne sa | Noto Sans Devanagari | 117 KB |
+| `Beng` | as bn | Noto Sans Bengali (has Assamese's ৰ ৱ) | 105 KB |
+| `Gujr` | gu | Noto Sans Gujarati | 110 KB |
+| `Guru` | pa | Noto Sans Gurmukhi | 33 KB |
+| `Knda` | kn | Noto Sans Kannada | 89 KB |
+| `Mlym` | ml | Noto Sans Malayalam | 87 KB |
+| `Mtei` | mni | Noto Sans Meetei Mayek | 21 KB |
+| `Orya` | or | Noto Sans Oriya | 97 KB |
+| `Olck` | sat | Noto Sans Ol Chiki | 15 KB |
+| `Taml` | ta | Noto Sans Tamil | 49 KB |
+| `Telu` | te | Noto Sans Telugu | 121 KB |
+| `Arab` | ks sd | Noto Naskh Arabic | 92 KB |
+| `Arab` + `:lang(ur)` | ur | Noto Nastaliq Urdu | 233 KB |
+
+Urdu is read in Nastaliq, so it gets it, at more than twice the size of Naskh. Sindhi cannot have it:
+Nastaliq lacks ڪ and ۾. Kashmiri could (it has ٲ ٳ ۄ ۆ), but is set in Naskh too, to save 140 KB; moving it
+means a `:lang(ks)` beside each `:lang(ur)` in `globals.css`.
+
+They are declared in `app/script-fonts.ts`, which only the language root layout imports, with
+`preload: false` and a `unicode-range` for their script, so an English page carries none of their
+`@font-face` rules or classes. That layout puts `data-script` and `scriptFontClass(script)` — the
+classes of all thirteen — on `<html>`, and `globals.css` rebuilds every stack on `<body>` under
+`html[data-script]` with the page's own face first and the other twelve after it, so a name in another
+script is drawn in its own face. A page downloads a face only once it draws a character of its script.
+Under `html[data-script]`, text that is not `lang="en"` loses its tracking and its drop cap, headings
+get 1.35 line height, and the Arabic-script pages get a deeper type scale (Urdu the deepest).
+
+The language menu names every language in its own script on every page, English included. Those
+names are set in "CxA Language Names" (`[data-language-name]`): plain `@font-face` rules in
+`globals.css` over twelve tiny files, one per script, cut by the fetcher to exactly the letters of the
+names in `lib/i18n/locales.ts` (35 KB in all). An English page fetches one only when it paints a name:
+the open menu, or the list on the Accessibility page.
+`npm run font-check` fails when a name changes and the files have not been cut again.
+
+### 8.11 Right to left
+
+Urdu, Kashmiri and Sindhi pages carry `dir="rtl"` on `<html>`. Nothing is written twice for them:
+`postcss-logical-rtl.cjs`, registered after Tailwind in `postcss.config.js`, rewrites the compiled CSS
+so every physical left and right follows `dir` —
+
+- margin, padding, scroll-margin and scroll-padding `-left`/`-right` → `-inline-start`/`-end`; `left`
+  and `right` → `inset-inline-start`/`-end`; `border-left*`/`border-right*` → `border-inline-*`; the
+  four corner radii → `border-start-start-radius` and the rest; `text-align: left/right` →
+  `start/end`; a four-value shorthand that differs left to right → its block and inline halves;
+- what has no logical keyword at the site's browser floor (Chrome 111) onto three properties that
+  `globals.css` sets on every `[dir]` element: translates (`--tw-translate-x`, `translate`, and
+  `translate()`, `translateX()`, `translate3d()` in `transform`, keyframes included) are multiplied
+  by `--rtl-sign`; `float` and `clear` name `--rtl-start-side`/`--rtl-end-side`; and so does a
+  gradient's `to left`/`to right`, which covers `bg-linear-to-l/r`.
+
+In a left-to-right page every rewrite computes to what was written, so English renders exactly as
+before; only its stylesheet's bytes differ. A `dir="ltr"` island inside an RTL page resets the three
+properties for itself. A rule that must stay physical carries `--rtl-mirror: none` (the plugin removes
+it): `.cxa-crop` places a crop measured from the photograph's left edge. CSS from `node_modules`
+(maplibre) is not touched. The scroll-lock gutter mirrors with everything else, on the expectation that
+the browser draws an RTL document's scrollbar on the left (not checked in a browser; an engine that
+keeps it on the right puts the gutter on the wrong side while an overlay is open). The two embroidered
+edge strips swap their mirror in RTL.
+
+Also under `[dir="rtl"]`: directional lucide icons are flipped (arrows, chevrons, the arrow-up-right of
+a link, send, log in and out, undo and redo; never the external-link mark, quotation marks or anything
+clock-like); `lang="en"` text without a `dir` of its own runs left to right in an isolated box aligned
+like its surroundings; `mailto:` and `tel:` links, code, and email, phone and URL inputs run left to
+right, so a phone number's groups keep their order.
+
+**What does not mirror.** Inline styles and positions written by script are out of the plugin's reach.
+Some stay LTR, which is harmless; some half-flip, because a class around them flips while the script
+does not, and want `dir="ltr"` on the widget:
+
+- Half-flip: `MapHoverCard` (`style={{ left }}` beside flipped classes), `CinematicScroll` (inline
+  `left: 50%` / `left: x%` beads), `ArcCarousel` (framer `x` and `left: -CARD_WIDTH / 2`), `Popover`
+  (a measured inline `left`),
+  `BeforeAfterSlider` (inline `translate3d`, `clientX` maths and arrow keys), `PigmentDrift` (inline
+  `left: %`), the whole maplibre map.
+- Stays LTR: inline `paddingRight: var(--scroll-gutter)` in `MediaLightbox`, `CinematicStory`, `Dialog`
+  and `ToastProvider` (the gutter is on the wrong side only while an overlay is open); arrow-key
+  navigation in `MediaLightbox`, `CinematicStory`, `ResearchGraph`, `Calendar` and `Tabs` (ArrowRight
+  still means next); `CitationBlock`'s `area.style.left`; pointer effects (`PointerGlow`,
+  `ParticleField`, `SplashCursor`), which follow the pointer and need nothing.
+- The contact form's honeypot in `ContactFormSection` sits at inline `left: -9999px`, which in RTL is
+  off the scrollable side and opens a sideways scroll; it wants `inset-inline-start` or `dir="ltr"`.
+
+Avoid Tailwind's `rtl:` and `ltr:` variants for anything the plugin already mirrors: they would flip it
+twice.
 
 ### 8.6 What a language costs
 

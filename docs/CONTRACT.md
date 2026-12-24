@@ -88,11 +88,23 @@ Source Serif 4, Lora, Crimson Pro, Newsreader, Fraunces and Playfair Display; Wo
 Archivo Narrow; JetBrains Mono), ten of the twelve with a **true drawn italic**. Nothing was repointed.
 `font-jetbrains-mono` is the real monospace; `font-mono` is still the system stack.
 
-Two more faces are **script support, not choices**: Noto Sans Devanagari and Noto Sans Bengali, role
-`script`, empty `usage`, so no picker offers them. Each ships its own subset only, with a
-`unicode-range`, and app/globals.css puts it at the head of every stack under `:lang(hi)` or
-`:lang(bn)` — first, because each Latin face's variable ends in a generic family. An
-English page never has either in a stack, so it never fetches them.
+Thirteen more faces are **script support, not choices**: one Noto family for each script of the
+twenty-two languages (Noto Sans Devanagari, Bengali, Gujarati, Gurmukhi, Oriya, Tamil, Telugu, Kannada,
+Malayalam, Meetei Mayek and Ol Chiki; Noto Naskh Arabic for Kashmiri and Sindhi; Noto Nastaliq Urdu for
+Urdu). Role `script`, empty `usage`, so no picker offers them. Each ships its own subset only, with a
+`unicode-range`, and is declared in **`app/script-fonts.ts`, which only the language root layout
+imports** — never in `app/root-document.tsx`, or its class would be on every English page.
+`scriptFontClass(script)` gives the classes for `<html class>`; `<html data-script>` carries the
+language's ISO 15924 code, and app/globals.css puts the page's own face at the head of every stack
+under `html[data-script]`, every other script face after it — first, because each Latin face's
+variable ends in a generic family. An English page has no `data-script`, so it never has one in a stack
+and never fetches one.
+
+The language menu's names are the exception that reaches English pages: elements marked
+`data-language-name` are set in **"CxA Language Names"**, plain `@font-face` rules in app/globals.css
+over one tiny file per script cut to the letters of the names (about 35 KB for all twelve), fetched
+only when a name is painted. Changing a name in lib/i18n/locales.ts means cutting them again
+(`npx tsx scripts/fetch-fonts.ts`); `npm run font-check` fails until it is done.
 
 ⚠ **Emit `face.fontClass` verbatim. Never build `` `font-${key}` ``** — a class assembled at run time
 never appears in the source Tailwind scans, is purged, and silently does nothing (§5).
@@ -104,13 +116,14 @@ never appears in the source Tailwind scans, is purged, and silently does nothing
 layout puts a high-priority preload in the head of *every* route. Only Inter and Jakarta are preloaded,
 because every page is set in them; every added face is `preload: false` and is fetched by the browser
 only when a glyph is actually painted with it. Declaring a CSS variable costs a few bytes and fetches
-nothing — which is what makes 1.1 MB on disk cost nothing per page.
+nothing — which is what makes 2 MB on disk cost nothing per page.
 
 ⚠ **A face's licence must ship with its files.** OFL-1.1 §2 permits redistribution "provided that each
 copy contains the above copyright notice and this license" — a *name and a URL in the manifest is not
 that*. The texts live in `fonts/licences/`, one per face plus an index. `npm run font-check` fails if
 one is missing, truncated, or is not the licence it claims to be, and also verifies every declared file
-exists, hashes as recorded, and is declared in `app/root-document.tsx` and in the `@theme` block of `app/globals.css`. This is
+exists, hashes as recorded, and is declared in `app/root-document.tsx` (a script face: `app/script-fonts.ts`)
+and in the `@theme` block of `app/globals.css`. This is
 distinct from the CC BY photographs, whose licence obliges attribution to the **reader** and which are
 credited on `/credits`.
 

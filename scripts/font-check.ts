@@ -27,8 +27,8 @@
  * ⚠ IT IS OFFLINE AND FAST, deliberately — it belongs in `npm run check` beside `route-check`, and a
  * gate that reaches the network is a gate that fails on a train. `scripts/fetch-fonts.ts` is the one
  * that talks to Fontsource; this only ever reads what that wrote. The two overlap on purpose: the
- * fetcher checks `app/root-document.tsx` in far more detail (weight ranges, the exact `localFont()` block)
- * but only when somebody runs it, which may be months apart.
+ * fetcher checks `app/root-document.tsx` and `app/script-fonts.ts` in far more detail (weight ranges,
+ * the exact `localFont()` block) but only when somebody runs it, which may be months apart.
  *
  *     npx tsx scripts/font-check.ts        # or: npm run font-check
  */
@@ -37,6 +37,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
+import { LANGUAGES } from "../lib/i18n/locales";
 import { FONT_FACES, TYPE_LIBRARY_BYTES } from "../lib/typography/fonts";
 import { EMAIL_FONT_FACES } from "../lib/newsletter/email-fonts";
 
@@ -76,44 +77,40 @@ check(FONT_FACES.length > 0, "lib/typography/fonts.ts declares no faces at all")
 /** Declared paths, to find files on disk that no face claims. */
 const declared = new Set<string>();
 
+/** The same three facts about one file, wherever the manifest declares it. */
+function checkFile(label: string, file: { path: string; bytes: number; sha256: string }): boolean {
+  declared.add(path.normalize(file.path));
+  let bytes: Buffer | null = null;
+  try {
+    bytes = readFileSync(path.join(ROOT, file.path));
+  } catch {
+    check(false, `${label}: ${file.path} is declared in the manifest but is NOT ON DISK`);
+    return false;
+  }
+  check(bytes.length === file.bytes, `${label}: ${file.path} is ${bytes.length} bytes, manifest says ${file.bytes}`);
+
+  // The hash is what distinguishes "the file is there" from "the file is the one that was measured".
+  // A truncated download and a replaced face both pass a byte-count check often enough to matter.
+  const sha = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+  check(sha === file.sha256, `${label}: ${file.path} hashes to ${sha}, manifest says ${file.sha256}`);
+
+  // jsDelivr answers a miss with an HTML page and HTTP 200, so a "font" on disk may be a web page.
+  check(
+    bytes.subarray(0, 4).toString("latin1") === "wOF2",
+    `${label}: ${file.path} is not a WOFF2 file (signature "${bytes.subarray(0, 4).toString("latin1")}")`
+  );
+  return true;
+}
+
 for (const face of FONT_FACES) {
   const label = `${face.id} (${face.family})`;
 
   check(face.files.length > 0, `${label}: declares no files`);
+  if (face.languageNames) checkFile(`${label} names`, face.languageNames);
 
   let declaredBytes = 0;
   for (const file of face.files) {
-    declared.add(path.normalize(file.path));
-    const absolute = path.join(ROOT, file.path);
-
-    let bytes: Buffer | null = null;
-    try {
-      bytes = readFileSync(absolute);
-    } catch {
-      /* reported below */
-    }
-
-    if (!bytes) {
-      check(false, `${label}: ${file.path} is declared in the manifest but is NOT ON DISK`);
-      continue;
-    }
-
-    declaredBytes += file.bytes;
-    check(
-      bytes.length === file.bytes,
-      `${label}: ${file.path} is ${bytes.length} bytes, manifest says ${file.bytes}`
-    );
-
-    // The hash is what distinguishes "the file is there" from "the file is the one that was measured".
-    // A truncated download and a replaced face both pass a byte-count check often enough to matter.
-    const sha = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
-    check(sha === file.sha256, `${label}: ${file.path} hashes to ${sha}, manifest says ${file.sha256}`);
-
-    // jsDelivr answers a miss with an HTML page and HTTP 200, so a "font" on disk may be a web page.
-    check(
-      bytes.subarray(0, 4).toString("latin1") === "wOF2",
-      `${label}: ${file.path} is not a WOFF2 file (signature "${bytes.subarray(0, 4).toString("latin1")}")`
-    );
+    if (checkFile(label, file)) declaredBytes += file.bytes;
   }
 
   check(
@@ -247,15 +244,30 @@ check(
  * millisecond and the fetcher only runs when somebody deliberately runs it.
  */
 const layout = readIfPresent(path.join(ROOT, "app", "root-document.tsx"));
+const scriptLayout = readIfPresent(path.join(ROOT, "app", "script-fonts.ts"));
 const tailwind = readIfPresent(path.join(ROOT, "app", "globals.css"));
 check(layout !== null, "app/root-document.tsx could not be read");
+check(scriptLayout !== null, "app/script-fonts.ts could not be read");
 check(tailwind !== null, "app/globals.css could not be read");
 
+/*
+ * A script face belongs in app/script-fonts.ts and NOWHERE ELSE: declared in the root document, its
+ * class would be on the `<html>` of every English page. The Latin faces are the other way round.
+ */
 for (const face of FONT_FACES) {
-  if (layout !== null) {
+  const home = face.role === "script" ? scriptLayout : layout;
+  const away = face.role === "script" ? layout : scriptLayout;
+  const homeName = face.role === "script" ? "app/script-fonts.ts" : "app/root-document.tsx";
+  if (home !== null) {
     check(
-      layout.includes(face.cssVariable),
-      `${face.id}: ${face.cssVariable} is never declared in app/root-document.tsx — the face would render as a fallback`
+      home.includes(`"${face.cssVariable}"`),
+      `${face.id}: ${face.cssVariable} is never declared in ${homeName} — the face would render as a fallback`
+    );
+  }
+  if (away !== null) {
+    check(
+      !away.includes(`"${face.cssVariable}"`),
+      `${face.id}: ${face.cssVariable} is declared outside ${homeName}`
     );
   }
   if (tailwind !== null) {
@@ -267,7 +279,52 @@ for (const face of FONT_FACES) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6. The newsletter's public copies (public/email-fonts)
+// 6. Every script has its face, and the language menu its names
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// A language whose script has no face is a page drawn in whatever the reader's system has, which is
+// tofu on most phones. A names cut cut from other names than the registry's draws a renamed language
+// in two fonts, or not at all; and a cut app/globals.css does not declare with its own range is a file
+// nothing loads.
+
+const scripts = new Set(Object.values(LANGUAGES).map((language) => language.script).filter((script) => script !== "Latn"));
+for (const script of scripts) {
+  const faces = FONT_FACES.filter((face) => face.script === script);
+  check(faces.length > 0, `no face in the manifest is for the ${script} script, which lib/i18n/locales.ts uses`);
+  const cuts = faces.filter((face) => face.languageNames !== null);
+  check(cuts.length === 1, `the ${script} script has ${cuts.length} language-names cuts; it needs exactly one`);
+  const names = Object.values(LANGUAGES)
+    .filter((language) => language.script === script)
+    .map((language) => language.nativeName)
+    .join(" ");
+  for (const face of cuts) {
+    const cut = face.languageNames;
+    if (!cut) continue;
+    check(
+      cut.text === names,
+      `${face.id}: its names cut holds "${cut.text}" but lib/i18n/locales.ts names "${names}"; run "npx tsx scripts/fetch-fonts.ts"`
+    );
+    if (tailwind !== null) {
+      const file = path.basename(cut.path);
+      const block = tailwind.match(new RegExp(`@font-face\\s*\\{[^}]*url\\("\\.\\./fonts/${file.replace(/\./g, "\\.")}"\\)[^}]*\\}`))?.[0];
+      check(block !== undefined, `${face.id}: app/globals.css has no @font-face for fonts/${file}`);
+      if (block !== undefined) {
+        check(
+          block.includes(`unicode-range: ${cut.unicodeRange};`),
+          `${face.id}: the @font-face for fonts/${file} in app/globals.css must carry "unicode-range: ${cut.unicodeRange};"`
+        );
+      }
+    }
+  }
+}
+
+for (const face of FONT_FACES) {
+  if (face.role !== "script") continue;
+  check(face.script !== null && scripts.has(face.script), `${face.id}: a script face for no script lib/i18n/locales.ts uses`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 7. The newsletter's public copies (public/email-fonts)
 // ─────────────────────────────────────────────────────────────────────────────
 //
 // The designed newsletters load their faces from a fixed public address, because next/font's URLs change
@@ -312,7 +369,7 @@ try {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const italics = FONT_FACES.filter((face) => face.hasTrueItalic).length;
-const files = FONT_FACES.reduce((total, face) => total + face.files.length, 0);
+const files = FONT_FACES.reduce((total, face) => total + face.files.length + (face.languageNames ? 1 : 0), 0);
 
 console.log(
   `font-check — ${FONT_FACES.length} faces, ${files} files, ${italics} with a true italic, ` +

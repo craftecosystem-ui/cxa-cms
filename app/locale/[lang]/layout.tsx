@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 
 import { rootMetadata, rootViewport } from "@/app/root-document";
+import { scriptFontClass } from "@/app/script-fonts";
 import SiteLayout from "@/app/(site)/layout";
 import { isPrefixedLocale, localeDir, localeScript } from "@/lib/i18n/locales";
 import { setFrameLocale } from "@/lib/i18n/request";
@@ -44,7 +45,12 @@ export default async function LanguageLayout({
   // The script, for the faces the language is set in (docs/ARCHITECTURE.md §8); Latin is the default.
   const script = localeScript(lang);
   return (
-    <SiteLayout locale={lang} dir={localeDir(lang)} script={script === "Latn" ? undefined : script}>
+    <SiteLayout
+      locale={lang}
+      dir={localeDir(lang)}
+      script={script === "Latn" ? undefined : script}
+      htmlClassName={scriptFontClass(script)}
+    >
       {children}
     </SiteLayout>
   );
