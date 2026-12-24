@@ -377,7 +377,10 @@ export async function mediaLocks(subject: PermissionSubject, ids: readonly strin
   return locks;
 }
 
-/** The same rule for the file store: their own upload, attached to nothing beyond their own unpublished work. */
+/**
+ * The same rule for the file store: their own upload, attached to nothing beyond their own unpublished
+ * work and not open to the public, since a public file is served on the site whatever links to it.
+ */
 export async function fileLocks(subject: PermissionSubject, ids: readonly string[]): Promise<Map<string, string>> {
   const locks = new Map<string, string>();
   if (canManageMedia(subject) || ids.length === 0) return locks;
@@ -385,7 +388,7 @@ export async function fileLocks(subject: PermissionSubject, ids: readonly string
   const [rows, papers] = await Promise.all([
     prisma.fileAsset.findMany({
       where: { id: { in: [...ids] }, deletedAt: null },
-      select: { id: true, uploaderId: true, _count: { select: { projects: { where: { project: beyond } } } } }
+      select: { id: true, uploaderId: true, isPublic: true, _count: { select: { projects: { where: { project: beyond } } } } }
     }),
     prisma.publication.findMany({
       where: { pdfFileId: { in: [...ids] }, ...beyond },
@@ -396,7 +399,9 @@ export async function fileLocks(subject: PermissionSubject, ids: readonly string
   const unused: string[] = [];
   for (const row of rows) {
     if (row.uploaderId !== subject.id) locks.set(row.id, ASSET_LOCK_REASONS.notYours);
-    else if (row._count.projects > 0 || attached.has(row.id)) locks.set(row.id, ASSET_LOCK_REASONS.heldElsewhere);
+    else if (row._count.projects > 0 || attached.has(row.id) || (row.isPublic && !canPublish(subject))) {
+      locks.set(row.id, ASSET_LOCK_REASONS.heldElsewhere);
+    }
     else unused.push(row.id);
   }
   for (const id of await mentionedBeyondOwnDrafts(subject, unused)) locks.set(id, ASSET_LOCK_REASONS.heldElsewhere);

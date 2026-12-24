@@ -34,7 +34,15 @@ export function changedFields(before: unknown, after: Record<string, unknown>): 
   return changed;
 }
 
-export function PendingEditPanel({ view, canDecide }: { view: PendingEditView; canDecide: boolean }) {
+export function PendingEditPanel({
+  view,
+  canDecide,
+  formShowsHeld = false
+}: {
+  view: PendingEditView;
+  canDecide: boolean;
+  formShowsHeld?: boolean;
+}) {
   const confirm = useConfirm();
   const { toast } = useToast();
   const [busy, setBusy] = useState<"publish" | "discard" | null>(null);
@@ -89,7 +97,7 @@ export function PendingEditPanel({ view, canDecide }: { view: PendingEditView; c
     }
   }
 
-  if (withdraws) {
+  if (withdraws && formShowsHeld) {
     return (
       <div id="pending-changes" className="mb-6 rounded-md border border-line-200 bg-surface-50 px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

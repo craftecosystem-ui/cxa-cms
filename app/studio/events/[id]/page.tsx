@@ -291,7 +291,13 @@ export default async function StudioEventPage({
         </HelpText>
       ) : null}
 
-      {pending ? <PendingEditPanel view={pending} canDecide={canPublish(user)} /> : null}
+      {pending ? (
+        <PendingEditPanel
+          view={held ? { ...pending, fields: [] } : pending}
+          canDecide={canPublish(user)}
+          formShowsHeld={held !== null}
+        />
+      ) : null}
 
       <EventEditor
         holdForReview={holdForReview}

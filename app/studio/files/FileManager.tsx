@@ -818,7 +818,7 @@ function FileDetailPanel({
         title: trimmedTitle,
         description: description.trim(),
         category: category.trim(),
-        isPublic,
+        ...(canSetVisibility ? { isPublic } : {}),
         /**
          * An empty box is `null`, never today's date and never the empty string. A nullable `DateTime`
          * column cannot take `""`, and a date parsed from an empty string is Invalid Date — which
@@ -827,7 +827,7 @@ function FileDetailPanel({
          * `T23:59:59Z` rather than midnight: an editor who types the 30th means "still available ON the
          * 30th", and midnight on the 30th would take it away as the 29th ends.
          */
-        expiresAt: expiresOn.trim().length > 0 ? `${expiresOn}T23:59:59.000Z` : null
+        ...(canSetVisibility ? { expiresAt: expiresOn.trim().length > 0 ? `${expiresOn}T23:59:59.000Z` : null } : {})
       });
       onSaved();
       toast({ tone: "success", title: `${trimmedTitle} has been saved` });
@@ -837,7 +837,7 @@ function FileDetailPanel({
     } finally {
       setSaving(false);
     }
-  }, [category, description, expiresOn, file.id, isPublic, onSaved, toast, trimmedTitle]);
+  }, [category, description, expiresOn, file.id, isPublic, onSaved, toast, trimmedTitle, canSetVisibility]);
 
   /**
    * Ask for a PDF rendition of the latest version.
@@ -952,7 +952,7 @@ function FileDetailPanel({
           </p>
         ) : null}
 
-        <fieldset disabled={locked !== null} className="m-0 min-w-0 space-y-4 border-0 p-0">
+        <fieldset disabled={locked !== null} className="m-0 min-w-0 space-y-5 border-0 p-0">
         <Field
           label="Title"
           required

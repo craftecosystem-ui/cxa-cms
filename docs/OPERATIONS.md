@@ -560,7 +560,8 @@ an editor.
 
 Contributors can upload pictures and files for their area's records. They can change or remove only
 what they uploaded themselves, and only while it is used by nothing but their own unpublished work:
-once a live record shows it, or anything outside their areas uses it, it stays with a media manager.
+once a live record shows it, anything outside their areas uses it, or a file can be downloaded from
+the public site, it stays with a media manager.
 The library and the file store show such a file read-only, with the reason, and bulk actions stay
 off while one is selected. They see the whole library, cannot create or move folders, and cannot
 change who may download a file or until when: an editor or a media manager decides that.

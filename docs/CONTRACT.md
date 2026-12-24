@@ -387,7 +387,7 @@ before shipping it; blank regions in the capture are dropped tiles.
   media library and the file store (`canUseMediaLibrary`): a contributor uploads, and changes or
   removes only what they uploaded and nothing beyond their own unpublished work uses: no live record,
   no record outside their areas, and no other kind of record, counted through the relations and
-  through ids named inside JSON. `mediaLocks()` and `fileLocks()` in `lib/verticals.ts` are that rule:
+  through ids named inside JSON; a file open to the public is held as well. `mediaLocks()` and `fileLocks()` in `lib/verticals.ts` are that rule:
   the routes refuse with the reason they give, and the list and detail answers carry it as
   `lockedReason`, so the screens disable the same actions with the same sentence. Who may download a
   file, and until when, is `canSetFileVisibility()` (a media role), on the route and the screen alike.

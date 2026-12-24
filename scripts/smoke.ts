@@ -1223,9 +1223,23 @@ async function main(): Promise<void> {
       ];
       for (const live of liveOthers) {
         const revised = `${MARKER} live ${live.noun}, revised`;
-        const hold = await request(`/api/studio/${live.path}/${live.id}`, { method: "PATCH", jar: contributor, body: { title: revised } });
+        const heldVenue = `${MARKER} held venue`;
+        const hold = await request(`/api/studio/${live.path}/${live.id}`, {
+          method: "PATCH",
+          jar: contributor,
+          body: live.noun === "publication" ? { title: revised, venue: heldVenue } : { title: revised }
+        });
         const holdId = (hold.json as { id?: string } | null)?.id ?? "";
         const unchanged = (await live.title(live.id)) !== revised;
+        const screen = await request(`/studio/${live.path}/${live.id}`, { jar: contributor });
+        check(
+          screen.status === 200 &&
+            screen.text.includes(revised) &&
+            screen.text.includes("Your changes are waiting for an editor.") &&
+            (live.noun !== "publication" || screen.text.includes(heldVenue)),
+          `a contributor reopening a live ${live.noun} sees their held values`,
+          `got ${screen.status}, title shown ${screen.text.includes(revised)}`
+        );
         const release = await request(`/api/studio/pending-edits/${holdId}`, { method: "POST", jar: admin });
         check(
           hold.status === 202 && unchanged && release.status === 200 && (await live.title(live.id)) === revised,
@@ -1307,13 +1321,25 @@ async function main(): Promise<void> {
         `others ${othersFileDetail.status}, own ${ownFileDetail.status}`
       );
       for (const [what, id, body, expected] of [
-        ["contributor renames a file they uploaded", ownFile.id, { title: `${MARKER} own file, renamed` }, 200],
+        ["contributor renames a file they uploaded", ownFile.id, { title: `${MARKER} own file, renamed`, description: "", category: "" }, 200],
         ["contributor makes their file public", ownFile.id, { isPublic: true }, 403],
         ["contributor renames somebody else's file", othersFile.id, { title: `${MARKER} not mine` }, 403]
       ] as const) {
         const { status } = await request(`/api/studio/files/${id}`, { method: "PATCH", jar: contributor, body });
         check(status === expected, what, `expected ${expected}, got ${status}`);
       }
+      await prisma.fileAsset.update({ where: { id: ownFile.id }, data: { isPublic: true } });
+      const publicFile = await request(`/api/studio/files/${ownFile.id}`, { jar: contributor });
+      const publicRename = await request(`/api/studio/files/${ownFile.id}`, {
+        method: "PATCH",
+        jar: contributor,
+        body: { title: `${MARKER} public file, renamed`, description: "", category: "" }
+      });
+      check(
+        typeof (publicFile.json as { lockedReason?: unknown } | null)?.lockedReason === "string" && publicRename.status === 403,
+        "contributor cannot change their file once an editor makes it public",
+        `lock ${String((publicFile.json as { lockedReason?: unknown } | null)?.lockedReason)}, rename ${publicRename.status}`
+      );
 
       const claimInvite = await request(contributorsPath, { method: "POST", jar: admin, body: { email: CLAIM_EMAIL } });
       check(
