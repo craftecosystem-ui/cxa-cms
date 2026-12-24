@@ -188,6 +188,22 @@ export interface ArticleEditorProps {
  * them makes a short article with a long code sample read as a twenty-minute one. It is an approximation
  * and it is honest about being one — the alternative is an MDX compiler in the browser.
  */
+/**
+ * Pictures written as plain markdown (`![alt](address)`) or a raw `<img>`. The public page draws neither
+ * (components/site/ProseArticle.tsx): a picture reaches an MDX article only through `<MediaFigure>`.
+ */
+function unshownMdxImages(mdx: string): number {
+  return (mdx.match(/!\[[^\]\n]*\]\([^)\n]*\)|<img\b/gi) ?? []).length;
+}
+
+function unshownImagesSentence(count: number): string {
+  return (
+    `${count === 1 ? "One picture is" : `${count} pictures are`} written as markdown or <img>, which the ` +
+    'published page does not show. Use <MediaFigure objectKey="…" alt="…" /> with the key from the media ' +
+    "library instead."
+  );
+}
+
 function articleText(mode: WritingMode, body: unknown, mdx: string): string {
   if (mode === "mdx") {
     return mdx
@@ -366,6 +382,8 @@ export function ArticleEditor({
   // ── Saving ───────────────────────────────────────────────────────────────
 
   const isPublic = value.status === "PUBLISHED" || value.status === "SCHEDULED";
+  const lastImageWarning = useRef(0);
+  const unshownImages = writingMode === "mdx" ? unshownMdxImages(value.mdx) : 0;
 
   const save = useCallback(
     async (data: ArticleValue): Promise<void> => {
@@ -378,13 +396,18 @@ export function ArticleEditor({
         }
         if (postId === null) return;
         await patch<ArticleResponse>(`/api/studio/news/${encodeURIComponent(postId)}`, data);
+        const unshown = unshownMdxImages(data.mdx);
+        if (unshown > 0 && unshown !== lastImageWarning.current) {
+          toast({ tone: "warn", title: "Saved, with pictures that will not show", description: unshownImagesSentence(unshown) });
+        }
+        lastImageWarning.current = unshown;
       } catch (thrown) {
         const failure = asApiClientError(thrown);
         setFieldErrors(failure.fieldErrors ?? null);
         throw failure;
       }
     },
-    [mode, postId, router]
+    [mode, postId, router, toast]
   );
 
   /**
@@ -712,6 +735,11 @@ export function ArticleEditor({
                   className="font-mono text-xs leading-relaxed"
                   placeholder={"# A heading\n\nAn opening paragraph.\n"}
                 />
+                {unshownImages > 0 ? (
+                  <HelpText tone="warn" className="mt-2">
+                    {unshownImagesSentence(unshownImages)}
+                  </HelpText>
+                ) : null}
               </Field>
             )}
 
