@@ -275,7 +275,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
     }
     if (reindexTruncated) {
       parts.push(
-        `The site's own search has been brought up to date for ${articles(reindexed)}; the other ${articles(queued)} in this category are queued and follow within a few minutes. They can still be found by their own words meanwhile.`
+        `The site's own search has been brought up to date for ${articles(reindexed)}; the other ${articles(queued)} in this category are queued, and the publish job indexes them 500 at a time. They can still be found by their own words meanwhile.`
       );
     }
 

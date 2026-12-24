@@ -219,7 +219,7 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   }
   if (reindexTruncated) {
     parts.push(
-      `The site's own search has been brought up to date for the first ${articles(reindexed)}; the rest are queued and follow within a few minutes, and can still be found by their own words meanwhile.`
+      `The site's own search has been brought up to date for the first ${articles(reindexed)}; the rest are queued, and the publish job indexes them 500 at a time. They can still be found by their own words meanwhile.`
     );
   }
 

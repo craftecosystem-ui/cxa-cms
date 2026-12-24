@@ -536,7 +536,7 @@ in-process bucket instead and the failure is logged.
 A category or tag rename or merge changes the words of every article and event filed under it, and
 re-indexes the first 500 (`REINDEX_LIMIT` in lib/search/reindex-queue.ts) inside its own transaction so
 that a large category cannot hold the write open. The rest are queued here in the same transaction, and
-`/api/cron/publish` indexes 500 per run, oldest first, until the queue is empty; a record queued twice
+each run of `/api/cron/publish` indexes up to 500, oldest first, in transactions of 100 and for at most 20 seconds, until the queue is empty; a record queued twice
 is held once (the key is the record). *Rebuild index* (`reindexAll`) empties the queue, because it
 rewrites everything. RLS is on with no policies, like `rate_limit_buckets`.
 

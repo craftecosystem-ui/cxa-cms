@@ -11,12 +11,13 @@ import { syncSearchDocument } from "@/lib/studio/crud";
  *
  * A category or tag rename re-indexes at most `REINDEX_LIMIT` records while the write is open, so a
  * category holding thousands of articles cannot hold a transaction for a full re-index. The rest are
- * queued here, in the same transaction, and the publish cron (every five minutes) indexes up to
- * `DRAIN_BATCH` of them per run, oldest first. `reindexAll` empties the queue, because it rewrites
- * everything.
+ * queued here, in the same transaction, and each run of the publish cron indexes up to `DRAIN_BATCH`
+ * of them, oldest first. `reindexAll` empties the queue, because it rewrites everything.
  */
 export const REINDEX_LIMIT = 500;
 const DRAIN_BATCH = 500;
+const CHUNK = 100;
+const DRAIN_BUDGET_MS = 20_000;
 
 export type QueuedEntityType = "post" | "event";
 
@@ -65,40 +66,43 @@ export async function queueReindex(tx: TxClient, entityType: QueuedEntityType, i
   return queued.count;
 }
 
-/** Index the oldest queued records and take them off the queue. Returns how many were taken off. */
+/**
+ * Index the oldest queued records and take them off the queue, in chunks of `CHUNK` with a transaction
+ * each, until `DRAIN_BATCH` are done or `DRAIN_BUDGET_MS` has passed. Each chunk is idempotent, so one
+ * cut short by a timeout is simply indexed again on the next run.
+ */
 export async function drainReindexQueue(): Promise<{ indexed: number; remaining: number }> {
-  const batch = await prisma.searchReindexQueue.findMany({
-    orderBy: { queuedAt: "asc" },
-    take: DRAIN_BATCH,
-    select: { entityType: true, entityId: true }
-  });
-  if (batch.length === 0) return { indexed: 0, remaining: 0 };
+  const startedAt = Date.now();
+  let indexed = 0;
 
-  const postIds = batch.filter((row) => row.entityType === "post").map((row) => row.entityId);
-  const eventIds = batch.filter((row) => row.entityType === "event").map((row) => row.entityId);
-  const unknown = batch.filter((row) => row.entityType !== "post" && row.entityType !== "event");
-
-  await prisma.$transaction(async (tx) => {
-    const now = new Date();
-    if (postIds.length > 0) {
-      const rows = await tx.post.findMany({ where: { id: { in: postIds } }, select: POST_INDEX_SELECT });
-      for (const row of rows) await syncSearchDocument(tx, "post", row, now);
-    }
-    if (eventIds.length > 0) {
-      const rows = await tx.coeEvent.findMany({ where: { id: { in: eventIds } }, select: EVENT_INDEX_SELECT });
-      for (const row of rows) await syncSearchDocument(tx, "event", row, now);
-    }
-    await tx.searchReindexQueue.deleteMany({
-      where: {
-        OR: [
-          ...(postIds.length > 0 ? [{ entityType: "post", entityId: { in: postIds } }] : []),
-          ...(eventIds.length > 0 ? [{ entityType: "event", entityId: { in: eventIds } }] : []),
-          ...unknown.map((row) => ({ entityType: row.entityType, entityId: row.entityId }))
-        ]
-      }
+  while (indexed < DRAIN_BATCH && Date.now() - startedAt < DRAIN_BUDGET_MS) {
+    const chunk = await prisma.searchReindexQueue.findMany({
+      orderBy: { queuedAt: "asc" },
+      take: CHUNK,
+      select: { entityType: true, entityId: true }
     });
-  });
+    if (chunk.length === 0) break;
 
-  const remaining = await prisma.searchReindexQueue.count();
-  return { indexed: postIds.length + eventIds.length, remaining };
+    const postIds = chunk.filter((row) => row.entityType === "post").map((row) => row.entityId);
+    const eventIds = chunk.filter((row) => row.entityType === "event").map((row) => row.entityId);
+
+    await prisma.$transaction(async (tx) => {
+      const now = new Date();
+      if (postIds.length > 0) {
+        const rows = await tx.post.findMany({ where: { id: { in: postIds } }, select: POST_INDEX_SELECT });
+        for (const row of rows) await syncSearchDocument(tx, "post", row, now);
+      }
+      if (eventIds.length > 0) {
+        const rows = await tx.coeEvent.findMany({ where: { id: { in: eventIds } }, select: EVENT_INDEX_SELECT });
+        for (const row of rows) await syncSearchDocument(tx, "event", row, now);
+      }
+      await tx.searchReindexQueue.deleteMany({
+        where: { OR: chunk.map((row) => ({ entityType: row.entityType, entityId: row.entityId })) }
+      });
+    });
+    indexed += chunk.length;
+  }
+
+  const remaining = indexed === 0 ? 0 : await prisma.searchReindexQueue.count();
+  return { indexed, remaining };
 }

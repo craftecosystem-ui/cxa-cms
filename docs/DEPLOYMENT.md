@@ -254,6 +254,7 @@ The file is strict JSON and cannot carry comments, so the reasons live here. Eve
 | `functions["app/api/studio/files/route.ts"]` | `maxDuration: 60`, memory left at the default. Registering a document reads the whole object back to fingerprint it, up to a stated 128 MB cap. That is a large download plus a SHA-256, and it does not reliably finish inside the default ten-to-fifteen seconds. A 128 MB buffer fits the default memory comfortably, so only the clock needed raising. |
 | `functions["app/api/studio/files/[id]/versions/route.ts"]` | The same, for the same reason — it is the new-version half of the same flow and carries the same 128 MB cap. |
 | `functions["app/api/cron/newsletter-drain/route.ts"]` | `maxDuration: 60`. The drain spaces its sends at Amazon SES's per-second rate and stops starting new ones after 40 seconds, so it needs more than the default clock and never more than this. |
+| `functions["app/api/cron/publish/route.ts"]` | `maxDuration: 60`. Besides the publication flips, each run re-indexes search records a category or tag rename queued, for at most 20 seconds, and `pg_cron`'s call waits 55 seconds for the answer. |
 | `functions["app/api/studio/newsletter/issues/[id]/send/route.ts"]` | `maxDuration: 60`. Pressing Send queues the issue and then runs a first drain batch after the response (`after()`), inside the same invocation. |
 
 Notes on that block:

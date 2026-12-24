@@ -45,6 +45,9 @@
     "app/api/cron/newsletter-drain/route.ts": {
       "maxDuration": 60
     },
+    "app/api/cron/publish/route.ts": {
+      "maxDuration": 60
+    },
     "app/api/studio/newsletter/issues/[id]/send/route.ts": {
       "maxDuration": 60
     }
