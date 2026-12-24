@@ -3,6 +3,9 @@ import "server-only";
 import { db } from "@/lib/db";
 import type { NewsletterMailKind } from "@/lib/enums";
 import { sesConfigured, sesEnv, siteName, siteUrl } from "@/lib/env";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, isLocale, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import type { MailHeader } from "@/lib/newsletter/list-unsubscribe";
 import { listUnsubscribeHeaders } from "@/lib/newsletter/list-unsubscribe";
 import { describeSendError, dispositionOf } from "@/lib/newsletter/mail-errors";
@@ -38,8 +41,9 @@ import {
  *
  * There are two paths out, and they share every write:
  *
- *   • **Transactional mail** (confirmation, welcome, already-subscribed, unsubscribe receipt) is sent
- *     INLINE by the request that caused it, because a confirmation link is useless an hour late. The row
+ *   • **Transactional mail** (confirmation, welcome, already-subscribed, unsubscribe receipt), written in
+ *     the subscriber's stored language, is sent INLINE by the request that caused it, because a
+ *     confirmation link is useless an hour late. The row
  *     is created already CLAIMED (`createClaimedRow`), so the drain cannot send it a second time. A
  *     throttled or 5xx attempt goes back to the queue with a backoff, and the drain finishes the job.
  *   • **Issues** are queued by lib/newsletter/issues.ts and sent by the drain (lib/newsletter/drain.ts),
@@ -304,20 +308,40 @@ export async function sendClaimed(
 // ─────────────────────────────────────────────────────────────────────────────
 // The four transactional messages
 //
-// Composed here rather than in the routes, so the wording of what a person receives is in one file and
+// Composed here rather than in the routes, so what a person receives is put together in one place and
 // cannot drift between the sign-up path, the re-issue path and the drain's replay. Every body is plain
 // text, written in complete sentences, and every one says what will happen if the reader does nothing.
+//
+// Each is written in the subscriber's stored language (`NewsletterSubscriber.locale`), with its words in
+// lib/i18n/messages/newsletterMail and its links pointing at that language's pages. There is no HTML part,
+// so no element carries `lang` or `dir`; the site's name stays in English. An issue is English for everybody.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The footer every message carries. Says where it came from, so nothing arrives unattributed. */
-function signature(): string {
-  return `\n\n— ${siteName()}\n${siteUrl()}`;
+/** The words of the four messages in a language: the same one lookup every other area goes through. */
+function mailWords(locale: Locale) {
+  return messagesFor(locale).newsletterMail.mail;
+}
+
+/** A subscriber's stored language as one of `LOCALES`. The column is free text, so anything else is English. */
+export function subscriberLocale(stored: string | null | undefined): Locale {
+  return isLocale(stored) ? stored : DEFAULT_LOCALE;
+}
+
+/**
+ * The footer every message carries. Says where it came from, so nothing arrives unattributed. The address
+ * is the home page in the reader's language: the bare site address in English, as it always was.
+ */
+function signature(locale: Locale): string {
+  const home = locale === DEFAULT_LOCALE ? "" : localizeHref("/", locale);
+  return `\n\n— ${siteName()}\n${siteUrl()}${home}`;
 }
 
 interface Recipient {
   to: string;
   emailKey: string;
   subscriberId: string;
+  /** The subscriber's stored language (`NewsletterSubscriber.locale`). Absent or unknown is English. */
+  locale?: string | null;
 }
 
 export interface ConfirmationRequest extends Recipient {
@@ -336,32 +360,27 @@ export interface ConfirmationRequest extends Recipient {
  * ⚠ NO List-Unsubscribe HEADER: the recipient is not subscribed to anything yet.
  */
 export function composeConfirmation(request: ConfirmationRequest): NewsletterMessage {
+  const locale = subscriberLocale(request.locale);
+  const words = mailWords(locale).confirmation;
+  const site = siteName();
   const token = signNewsletterToken({
     purpose: "confirm",
     subscriberId: request.subscriberId,
     nonce: request.nonce,
     expiresAt: request.expiresAt
   });
-  const actionUrl = newsletterConfirmUrl(token);
+  const actionUrl = newsletterConfirmUrl(token, locale);
 
   return {
     to: request.to,
     emailKey: request.emailKey,
     subscriberId: request.subscriberId,
     kind: "CONFIRMATION",
-    subject: `Confirm your newsletter subscription — ${siteName()}`,
+    subject: fill(words.subject, { site }),
     actionUrl,
     bodyHtml: null,
     headers: [],
-    bodyText:
-      `Somebody — we hope you — asked for the ${siteName()} newsletter to be sent to this address.\n\n` +
-      "Open this link to confirm it. Nothing will be sent to you until you do:\n\n" +
-      `${actionUrl}\n\n` +
-      `The link works for ${CONFIRMATION_TTL_HOURS} hours. After that it stops working and you can simply ` +
-      "sign up again.\n\n" +
-      "If this was not you, do nothing at all. Without that click no newsletter is ever sent to this " +
-      "address, and the incomplete record is removed in due course. You do not need to reply." +
-      signature()
+    bodyText: fill(words.body, { site, link: actionUrl, hours: CONFIRMATION_TTL_HOURS }) + signature(locale)
   };
 }
 
@@ -376,23 +395,20 @@ export async function sendConfirmationEmail(request: ConfirmationRequest): Promi
  * to the one place only its owner can read: their inbox.
  */
 export function composeAlreadySubscribed(request: Recipient): NewsletterMessage {
-  const unsubscribeUrl = unsubscribeUrlFor(request.subscriberId);
+  const locale = subscriberLocale(request.locale);
+  const words = mailWords(locale).alreadySubscribed;
+  const site = siteName();
+  const unsubscribeUrl = unsubscribeUrlFor(request.subscriberId, locale);
   return {
     to: request.to,
     emailKey: request.emailKey,
     subscriberId: request.subscriberId,
     kind: "ALREADY_SUBSCRIBED",
-    subject: `You are already subscribed — ${siteName()}`,
+    subject: fill(words.subject, { site }),
     actionUrl: unsubscribeUrl,
     bodyHtml: null,
     headers: listUnsubscribeHeaders(oneClickUnsubscribeUrlFor(request.subscriberId)),
-    bodyText:
-      `Somebody just signed this address up for the ${siteName()} newsletter, but it is already ` +
-      "subscribed — so nothing has changed and you will not receive it twice.\n\n" +
-      "If you would rather stop receiving it, this link does that immediately and needs no account:\n\n" +
-      `${unsubscribeUrl}\n\n` +
-      "If it was not you who signed up, there is nothing to do: no new subscription was created." +
-      signature()
+    bodyText: fill(words.body, { site, link: unsubscribeUrl }) + signature(locale)
   };
 }
 
@@ -402,24 +418,20 @@ export async function sendAlreadySubscribedEmail(request: Recipient): Promise<vo
 
 /** Sent once, after a confirmation succeeds, so the first thing that arrives is not silence. */
 export function composeWelcome(request: Recipient): NewsletterMessage {
-  const unsubscribeUrl = unsubscribeUrlFor(request.subscriberId);
+  const locale = subscriberLocale(request.locale);
+  const words = mailWords(locale).welcome;
+  const site = siteName();
+  const unsubscribeUrl = unsubscribeUrlFor(request.subscriberId, locale);
   return {
     to: request.to,
     emailKey: request.emailKey,
     subscriberId: request.subscriberId,
     kind: "WELCOME",
-    subject: `Your subscription is confirmed — ${siteName()}`,
+    subject: fill(words.subject, { site }),
     actionUrl: unsubscribeUrl,
     bodyHtml: null,
     headers: listUnsubscribeHeaders(oneClickUnsubscribeUrlFor(request.subscriberId)),
-    bodyText:
-      `Your subscription to the ${siteName()} newsletter is confirmed. This address will receive it ` +
-      "from the next issue onwards, and nothing else — it is not used for anything else and it is not " +
-      "passed to anybody.\n\n" +
-      "Every message, including this one, carries a link that stops them:\n\n" +
-      `${unsubscribeUrl}\n\n` +
-      "Keep it: it works without signing in to anything, and it does not expire." +
-      signature()
+    bodyText: fill(words.body, { site, link: unsubscribeUrl }) + signature(locale)
   };
 }
 
@@ -435,22 +447,21 @@ export async function sendWelcomeEmail(request: Recipient): Promise<void> {
  * carries no List-Unsubscribe header: there is nothing left to stop.
  */
 export function composeUnsubscribeReceipt(request: Recipient): NewsletterMessage {
+  const locale = subscriberLocale(request.locale);
+  const words = mailWords(locale).unsubscribeReceipt;
+  const site = siteName();
   return {
     to: request.to,
     emailKey: request.emailKey,
     subscriberId: request.subscriberId,
     kind: "UNSUBSCRIBE_RECEIPT",
-    subject: `You have been unsubscribed — ${siteName()}`,
+    subject: fill(words.subject, { site }),
     actionUrl: null,
     bodyHtml: null,
     headers: [],
     bodyText:
-      `This address has been removed from the ${siteName()} newsletter. This is the last message you ` +
-      "will receive from it.\n\n" +
-      "We keep a record that you asked to stop, and nothing else, so that a later import or a form " +
-      "filled in by somebody else cannot quietly put you back on the list. If you ever want the " +
-      `newsletter again, sign up at ${siteUrl()}${NEWSLETTER_PATH}.` +
-      signature()
+      fill(words.body, { site, signup: `${siteUrl()}${localizeHref(NEWSLETTER_PATH, locale)}` }) +
+      signature(locale)
   };
 }
 
@@ -522,12 +533,18 @@ export async function recomposeTransactional(row: {
       "bouncedAt",
       "complainedAt",
       "confirmationToken",
-      "confirmationExpiresAt"
+      "confirmationExpiresAt",
+      "locale"
     )
     .first();
   if (!subscriber || subscriber.deletedAt) return { suppress: "The subscriber record has been erased." };
 
-  const recipient = { to: subscriber.email, emailKey: subscriber.emailKey, subscriberId: subscriber.id };
+  const recipient = {
+    to: subscriber.email,
+    emailKey: subscriber.emailKey,
+    subscriberId: subscriber.id,
+    locale: subscriber.locale
+  };
 
   if (row.kind !== "CONFIRMATION" && (subscriber.bouncedAt || subscriber.complainedAt)) {
     return { suppress: "This address bounced or reported a previous message as spam." };

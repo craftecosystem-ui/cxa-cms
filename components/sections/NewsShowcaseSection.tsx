@@ -28,6 +28,8 @@ import { CardGrid } from "@/components/site/CardGrid";
 import { EntityCard } from "@/components/site/EntityCard";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { pickShowcase, type PostRow, type ResolvedSectionData } from "@/lib/sections/resolve";
 import type { NewsShowcaseSectionData } from "@/lib/sections/schema";
@@ -35,6 +37,8 @@ import { truncateWords } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-href";
 
 export interface NewsShowcaseSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: NewsShowcaseSectionData;
   section: PageSection;
   /** The whole batched read from `lib/sections/resolve.ts`; this block's rows are pulled out by id. */
@@ -105,8 +109,10 @@ export function NewsShowcaseSection({
   resolved,
   rows: given,
   total: givenTotal,
-  droppedIds: givenDropped
+  droppedIds: givenDropped,
+  locale = DEFAULT_LOCALE
 }: NewsShowcaseSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   const { rows, total: matched } = pickShowcase(resolved?.news, section.id, {
     rows: given,
     total: givenTotal,
@@ -129,8 +135,8 @@ export function NewsShowcaseSection({
 
   const empty = {
     icon: Newspaper,
-    title: "No news to show yet",
-    description: "There is no news to show right now.",
+    title: text.newsEmpty,
+    description: text.newsEmptyText,
     headingLevel: 3 as const
   };
 
@@ -140,7 +146,7 @@ export function NewsShowcaseSection({
         <Reveal>
           <SectionHeading
             eyebrow={eyebrow || undefined}
-            title={heading || "News"}
+            title={heading || text.fallbackHeadings.NEWS_SHOWCASE}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ Withheld when the heading is off screen: `SectionHeading` gates its trailing link on

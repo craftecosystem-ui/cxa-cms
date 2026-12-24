@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b3d62f8f4ee9350768f1ec10052eef6afc8299748457e218f08eb60f5ad8eaa0'>;
+  StorageHashBase<'9324a551c9cd8ae1fe2d5599e5dba8697e21be66651d9900407c0ba21e4528c3'>;
 export type ExecutionHash =
-  ExecutionHashBase<'8dd5a26e65c9e792b0789ed6c2f8c8c2dcb9fb6f6c58a4895aec330df470b4e7'>;
+  ExecutionHashBase<'508242c44f832621e5159ebd59af65ca427e01a617f1285f9181cf09791a9b92'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -348,6 +348,9 @@ type FieldTypeOverrides = {
           readonly output: 'NEW' | 'IN_PROGRESS' | 'REPLIED' | 'ARCHIVED' | 'SPAM';
           readonly input: 'NEW' | 'IN_PROGRESS' | 'REPLIED' | 'ARCHIVED' | 'SPAM';
         };
+      };
+      readonly ContentTranslation: {
+        readonly kind: { readonly output: 'TEXT' | 'DOC'; readonly input: 'TEXT' | 'DOC' };
       };
       readonly Craft: {
         readonly status: {
@@ -706,6 +709,9 @@ type ColumnTypeOverrides = {
         readonly output: 'NEW' | 'IN_PROGRESS' | 'REPLIED' | 'ARCHIVED' | 'SPAM';
         readonly input: 'NEW' | 'IN_PROGRESS' | 'REPLIED' | 'ARCHIVED' | 'SPAM';
       };
+    };
+    readonly content_translations: {
+      readonly kind: { readonly output: 'TEXT' | 'DOC'; readonly input: 'TEXT' | 'DOC' };
     };
     readonly crafts: {
       readonly status: {
@@ -1156,6 +1162,18 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_ContentTranslation = {
+    createdAt: FieldOutputTypes['public']['ContentTranslation']['createdAt'];
+    doc: FieldOutputTypes['public']['ContentTranslation']['doc'];
+    id: FieldOutputTypes['public']['ContentTranslation']['id'];
+    kind: FieldOutputTypes['public']['ContentTranslation']['kind'];
+    locale: FieldOutputTypes['public']['ContentTranslation']['locale'];
+    source: FieldOutputTypes['public']['ContentTranslation']['source'];
+    sourceHash: FieldOutputTypes['public']['ContentTranslation']['sourceHash'];
+    text: FieldOutputTypes['public']['ContentTranslation']['text'];
+    updatedAt: FieldOutputTypes['public']['ContentTranslation']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Craft = {
     body: FieldOutputTypes['public']['Craft']['body'];
     coverId: FieldOutputTypes['public']['Craft']['coverId'];
@@ -1540,6 +1558,7 @@ export namespace Models {
     emailKey: FieldOutputTypes['public']['NewsletterSubscriber']['emailKey'];
     id: FieldOutputTypes['public']['NewsletterSubscriber']['id'];
     ipAddress: FieldOutputTypes['public']['NewsletterSubscriber']['ipAddress'];
+    locale: FieldOutputTypes['public']['NewsletterSubscriber']['locale'];
     source: FieldOutputTypes['public']['NewsletterSubscriber']['source'];
     sourcePath: FieldOutputTypes['public']['NewsletterSubscriber']['sourcePath'];
     status: FieldOutputTypes['public']['NewsletterSubscriber']['status'];
@@ -2121,6 +2140,7 @@ export declare const models: {
     CoeEvent: Models.public_CoeEvent;
     ContactSubmission: Models.public_ContactSubmission;
     ContentLock: Models.public_ContentLock;
+    ContentTranslation: Models.public_ContentTranslation;
     Craft: Models.public_Craft;
     CraftMedia: Models.public_CraftMedia;
     CraftRegion: Models.public_CraftRegion;
@@ -2941,6 +2961,80 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly content_translations: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly doc: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'TranslationKind' };
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 8 };
+                  readonly many: false;
+                };
+                readonly source: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceHash: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 64 };
+                  readonly many: false;
+                };
+                readonly text: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'content_translations_locale_sourceHash_key';
+                  readonly columns: readonly ['locale', 'sourceHash'];
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly craft_media: {
               columns: {
@@ -5617,6 +5711,17 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'en'>;
+                  };
+                  readonly typeParams: { readonly length: 8 };
                   readonly many: false;
                 };
                 readonly source: {
@@ -9334,6 +9439,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING', 'CONFIRMED', 'UNSUBSCRIBED'];
             };
+            readonly TranslationKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['TEXT', 'DOC'];
+            };
           };
         };
       };
@@ -9370,6 +9479,10 @@ type ContractBase = Omit<
     readonly content_locks: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ContentLock';
+    };
+    readonly content_translations: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ContentTranslation';
     };
     readonly craft_media: {
       readonly namespace: 'public' & NamespaceId;
@@ -10350,6 +10463,82 @@ type ContractBase = Omit<
                 readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly id: { readonly column: 'id' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly ContentTranslation: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly doc: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'TranslationKind' };
+                };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 8 };
+                };
+              };
+              readonly source: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceHash: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 64 };
+                };
+              };
+              readonly text: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'content_translations';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly doc: { readonly column: 'doc' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly locale: { readonly column: 'locale' };
+                readonly source: { readonly column: 'source' };
+                readonly sourceHash: { readonly column: 'sourceHash' };
+                readonly text: { readonly column: 'text' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -12665,6 +12854,14 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 8 };
+                };
+              };
               readonly source: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -12734,6 +12931,7 @@ type ContractBase = Omit<
                 readonly emailKey: { readonly column: 'emailKey' };
                 readonly id: { readonly column: 'id' };
                 readonly ipAddress: { readonly column: 'ipAddress' };
+                readonly locale: { readonly column: 'locale' };
                 readonly source: { readonly column: 'source' };
                 readonly sourcePath: { readonly column: 'sourcePath' };
                 readonly status: { readonly column: 'status' };
@@ -16308,6 +16506,43 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'content_locks';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'content_translations';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'content_translations';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'content_translations';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

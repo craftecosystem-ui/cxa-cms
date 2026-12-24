@@ -36,6 +36,10 @@
       "model": "ContentLock",
       "namespace": "public"
     },
+    "content_translations": {
+      "model": "ContentTranslation",
+      "namespace": "public"
+    },
     "craft_media": {
       "model": "CraftMedia",
       "namespace": "public"
@@ -1578,6 +1582,122 @@
               },
               "namespaceId": "public",
               "table": "content_locks"
+            }
+          },
+          "ContentTranslation": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "doc": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "TranslationKind"
+                  }
+                }
+              },
+              "locale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 8
+                  }
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 64
+                  }
+                }
+              },
+              "text": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "doc": {
+                  "column": "doc"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "locale": {
+                  "column": "locale"
+                },
+                "source": {
+                  "column": "source"
+                },
+                "sourceHash": {
+                  "column": "sourceHash"
+                },
+                "text": {
+                  "column": "text"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "content_translations"
             }
           },
           "Craft": {
@@ -5270,6 +5390,16 @@
                   "kind": "scalar"
                 }
               },
+              "locale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 8
+                  }
+                }
+              },
               "source": {
                 "nullable": false,
                 "type": {
@@ -5385,6 +5515,9 @@
                 },
                 "ipAddress": {
                   "column": "ipAddress"
+                },
+                "locale": {
+                  "column": "locale"
                 },
                 "source": {
                   "column": "source"
@@ -11078,6 +11211,14 @@
                 "UNSUBSCRIBED"
               ],
               "typeName": "SubscriberStatus"
+            },
+            "TranslationKind": {
+              "kind": "postgres-enum",
+              "members": [
+                "TEXT",
+                "DOC"
+              ],
+              "typeName": "TranslationKind"
             }
           },
           "rls": {
@@ -11120,6 +11261,11 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "content_locks"
+            },
+            "content_translations": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "content_translations"
             },
             "craft_media": {
               "kind": "rls",
@@ -12271,6 +12417,97 @@
                   ],
                   "name": "content_locks_expiresAt_idx",
                   "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "content_translations": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "doc": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "TranslationKind"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TranslationKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "locale": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 8
+                  }
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sourceHash": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 64
+                  }
+                },
+                "text": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "locale",
+                    "sourceHash"
+                  ],
+                  "name": "content_translations_locale_sourceHash_key",
+                  "unique": true
                 }
               ],
               "primaryKey": {
@@ -15378,6 +15615,18 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "locale": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "default": {
+                    "kind": "literal",
+                    "value": "en"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 8
+                  }
                 },
                 "source": {
                   "codecId": "pg/text@1",
@@ -19760,6 +20009,13 @@
                 "CONFIRMED",
                 "UNSUBSCRIBED"
               ]
+            },
+            "TranslationKind": {
+              "kind": "valueSet",
+              "values": [
+                "TEXT",
+                "DOC"
+              ]
             }
           }
         },
@@ -19767,10 +20023,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b3d62f8f4ee9350768f1ec10052eef6afc8299748457e218f08eb60f5ad8eaa0"
+    "storageHash": "9324a551c9cd8ae1fe2d5599e5dba8697e21be66651d9900407c0ba21e4528c3"
   },
   "execution": {
-    "executionHash": "8dd5a26e65c9e792b0789ed6c2f8c8c2dcb9fb6f6c58a4895aec330df470b4e7",
+    "executionHash": "508242c44f832621e5159ebd59af65ca427e01a617f1285f9181cf09791a9b92",
     "mutations": {
       "defaults": [
         {
@@ -19937,6 +20193,52 @@
           "ref": {
             "entry": "content_locks",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "content_translations",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "content_translations",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "content_translations",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },

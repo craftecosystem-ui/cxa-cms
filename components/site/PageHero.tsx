@@ -33,6 +33,8 @@ import {
   type BreadcrumbItem
 } from "@/components/site/Breadcrumbs";
 import type { Picture } from "@/lib/media/screens";
+import { fill } from "@/lib/i18n/format";
+import { getMessages } from "@/lib/i18n/messages";
 import { mediaAlt, type MediaLike } from "@/lib/media/url";
 import { cn } from "@/lib/utils";
 
@@ -215,7 +217,7 @@ export function PageHero({
               // image search alike. "Cover image", not "photograph": covers are often posters. The
               // page's own title is the most honest description available until an editor writes one.
               // A media-library alt text always wins.
-              alt={mediaAlt(media) || (typeof title === "string" ? `Cover image for ${title}` : undefined)}
+              alt={mediaAlt(media) || (typeof title === "string" ? fill(getMessages().shared.pageHero.coverAlt, { title }) : undefined)}
               aspect="21 / 9"
               rounded="lg"
               priority

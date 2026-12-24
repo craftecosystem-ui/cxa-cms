@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
 import { PageHero } from "@/components/site/PageHero";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { loadRoster, ROSTER_CAP } from "@/lib/people/roster";
 import { pageMetadata } from "@/lib/seo";
 
@@ -28,10 +33,10 @@ import { PeopleDirectory, type DirectoryPerson } from "./PeopleDirectory";
  */
 
 export async function generateMetadata(): Promise<Metadata> {
+  const text = getMessages().people;
   return pageMetadata({
-    title: "People",
-    description:
-      "The faculty, scientists, researchers, students, staff, visitors and alumni of the Centre of Excellence, with their research interests and publications.",
+    title: text.metaTitle,
+    description: text.metaDescription,
     path: "/people"
   });
 }
@@ -47,19 +52,27 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 300;
 
 export default async function PeoplePage() {
+  const locale = getRequestLocale();
+  const messages = getMessages();
+  const text = messages.people;
   const { people, total } = await loadRoster();
 
-  const roster: DirectoryPerson[] = people;
+  const roster: DirectoryPerson[] =
+    locale === DEFAULT_LOCALE
+      ? people
+      : (await translateRecords(locale, people, RECORD_FIELDS.person)).map(({ value, translated }) =>
+          translated ? value : { ...value, roleInEnglish: true }
+        );
 
   return (
     <>
       <PageHero
-        eyebrow="Directory"
-        title="People"
-        description="The researchers, students and staff of the Centre, and the alumni who built what is here. Search by name, or narrow the list by role, department or research interest."
+        eyebrow={text.eyebrow}
+        title={text.title}
+        description={text.description}
         breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "People", href: "/people" }
+          { name: messages.common.home, href: "/" },
+          { name: text.title, href: "/people" }
         ]}
       />
 
@@ -69,6 +82,15 @@ export default async function PeoplePage() {
           truncated={total > people.length}
           cap={ROSTER_CAP}
           total={total}
+          {...(locale === DEFAULT_LOCALE
+            ? {}
+            : {
+                locale,
+                strings: text.directory,
+                cardStrings: { ...messages.shared.personCard, moreTags: messages.shared.tagList.more },
+                groupLabels: messages.chrome.personKinds.plural,
+                selectStrings: messages.shared.select
+              })}
         />
       </section>
     </>

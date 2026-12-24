@@ -28,6 +28,7 @@
 
 import type { PersonKind } from "@/lib/enums";
 
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import type { NavNode } from "@/lib/navigation";
 
 /**
@@ -257,15 +258,22 @@ export interface PersonGroupCount {
  * one may only ever be minted on the client. These nodes carry none, which is what makes them safe to
  * build anywhere — but the header still builds them client-side, beside the socials, so there is one
  * place where synthesised nav children are made rather than two.
+ *
+ * `labels` and `locale` name the groups and address their pages in the page's language; both default
+ * to English.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-export function peopleGroupNavChildren(groups: readonly PersonGroupCount[]): NavNode[] {
+export function peopleGroupNavChildren(
+  groups: readonly PersonGroupCount[],
+  labels: Readonly<Record<PersonKind, string>> = PERSON_KIND_GROUPS,
+  locale: Locale = DEFAULT_LOCALE
+): NavNode[] {
   return groups.map((group) => ({
     // Keyed on the enum value, which is unique and stable for the life of the group — so React reuses
     // the row's DOM when a group appears or empties rather than remounting the whole panel.
     id: `${PEOPLE_GROUP_NAV_ID_PREFIX}${group.kind}`,
-    label: PERSON_KIND_GROUPS[group.kind],
-    href: personGroupPath(group.kind),
+    label: labels[group.kind],
+    href: localizeHref(personGroupPath(group.kind), locale),
     // Internal, which is what routes these rows through `next/link` rather than the external branch —
     // and what makes them eligible for the active-page treatment. See the header's `withPeopleGroups`.
     isExternal: false,

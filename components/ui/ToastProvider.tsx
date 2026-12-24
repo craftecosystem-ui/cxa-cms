@@ -3,7 +3,7 @@
 /**
  * ToastProvider — the toast queue and the one live region the whole product announces through.
  *
- * MOUNTED EXACTLY ONCE, in app/layout.tsx. A nested second provider renders a second `aria-live`
+ * MOUNTED EXACTLY ONCE, in app/root-document.tsx. A nested second provider renders a second `aria-live`
  * region and a screen reader reads every notice twice.
  *
  * ⚠ `aria-live="polite"` NEVER INTERRUPTS. The reader finishes the sentence it is on and only then
@@ -62,7 +62,7 @@ export interface ToastContextValue {
 export class ToastContextError extends Error {
   constructor() {
     super(
-      "useToast() was called outside ToastProvider. Mount ToastProvider once in app/layout.tsx, above every component that raises a notice."
+      "useToast() was called outside ToastProvider. Mount ToastProvider once in app/root-document.tsx, above every component that raises a notice."
     );
     this.name = "ToastContextError";
   }

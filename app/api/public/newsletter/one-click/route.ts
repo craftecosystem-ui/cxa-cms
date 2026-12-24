@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { route } from "@/lib/api";
+import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
 import { checkRateLimit } from "@/lib/ratelimit";
 import { NEWSLETTER_RATE_LIMITS } from "@/lib/newsletter/http";
 import { NEWSLETTER_UNSUBSCRIBE_PATH } from "@/lib/newsletter/paths";
 import { NEWSLETTER_TOKEN_QUERY_KEY, verifyNewsletterToken } from "@/lib/newsletter/tokens";
-import { unsubscribeAddress } from "@/lib/newsletter/unsubscribe";
+import { subscriberLanguage, unsubscribeAddress } from "@/lib/newsletter/unsubscribe";
 
 /**
  * RFC 8058 one-click unsubscribe — the URL in every mailing's `List-Unsubscribe` header.
@@ -73,9 +74,15 @@ export const POST = route(async (request: NextRequest) => {
 
 export const GET = route(async (request: NextRequest) => {
   const token = tokenFrom(request);
-  const location = token
-    ? `${NEWSLETTER_UNSUBSCRIBE_PATH}?${NEWSLETTER_TOKEN_QUERY_KEY}=${encodeURIComponent(token)}`
-    : NEWSLETTER_UNSUBSCRIBE_PATH;
+  /**
+   * The page in the subscriber's stored language, so an issue's English header still lands a Hindi
+   * subscriber on the Hindi page. One read and no write, so a link scanner's fetch still changes nothing;
+   * an unreadable token, no row or a failed read all land on the English page, which answers each of them.
+   */
+  const verified = verifyNewsletterToken("unsubscribe", token);
+  const locale = verified.ok ? await subscriberLanguage(verified.subscriber).catch(() => null) : null;
+  const page = localizeHref(NEWSLETTER_UNSUBSCRIBE_PATH, locale ?? DEFAULT_LOCALE);
+  const location = token ? `${page}?${NEWSLETTER_TOKEN_QUERY_KEY}=${encodeURIComponent(token)}` : page;
   // Relative, for the reason lib/newsletter/http.ts gives: behind a proxy, request.url's host is internal.
   return new NextResponse(null, { status: 303, headers: { location, "cache-control": "no-store" } });
 });

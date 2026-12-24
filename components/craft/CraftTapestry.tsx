@@ -111,6 +111,7 @@ import { KolamLattice } from "@/components/craft/KolamLattice";
 import { PigmentDrift } from "@/components/craft/PigmentDrift";
 import { SPRING_POINTER } from "@/components/motion/constants";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
 export type CraftLayer = "jaali" | "blockPrint" | "kolam" | "pigment";
@@ -226,6 +227,8 @@ export interface CraftTapestryProps {
   focus?: CraftFocus;
   /** Same seed, same cloth and same suspension, on every render and every request. */
   seed?: string;
+  /** The host's language, for the layers that keep left to right on a right-to-left page. */
+  locale?: Locale;
 }
 
 export function CraftTapestry({
@@ -234,7 +237,8 @@ export function CraftTapestry({
   className,
   interactive = false,
   focus = "none",
-  seed = "cxa"
+  seed = "cxa",
+  locale = DEFAULT_LOCALE
 }: CraftTapestryProps) {
   const reduce = useReducedMotionPreference();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -380,6 +384,7 @@ export function CraftTapestry({
             count={tone.grains}
             seed={seed}
             paused={!awake}
+            locale={locale}
             className="absolute inset-0"
           />
         </motion.div>

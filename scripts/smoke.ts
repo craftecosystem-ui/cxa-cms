@@ -48,6 +48,7 @@ import { createScriptClient } from "./db";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 
+import { LOCALES, LOCALE_SEGMENT, PREFIXED_LOCALES, localeDir, localeTag } from "../lib/i18n/locales";
 import { pagePreviewToken } from "../lib/pages";
 import { allPlaceholderPrompts } from "../lib/sections/schema";
 
@@ -184,7 +185,19 @@ const PUBLIC_OK = [
   "/search",
   "/robots.txt",
   "/sitemap.xml",
-  "/manifest.webmanifest"
+  "/manifest.webmanifest",
+  // The translated routes in every served language (app/locale/[lang]; docs/ARCHITECTURE.md §8), plus
+  // one route whose content stays English, so the frame around English content is exercised too. Eight
+  // paths per language, so 16 checks here for each. With its missing record in `PUBLIC_404` and its two
+  // checks in §1a, every language switched on adds 19 to the run, none of them in the totals quoted in
+  // the notes above, which were counted before there were languages. Measured on CI: 190 checks with
+  // Hindi and Bengali, 494 with eighteen languages besides English, 551 with twenty-one; 570 with all
+  // twenty-two.
+  ...PREFIXED_LOCALES.flatMap((locale) =>
+    ["", "/about", "/research", "/people", "/contact", "/craft-explorer", "/newsletter", "/news"].map(
+      (path) => `/${locale}${path}`
+    )
+  )
 ];
 
 /**
@@ -247,7 +260,8 @@ const PUBLIC_OK = [
  * ⚠ Re-prove the first of those whenever this vocabulary or `promptsServedIn` changes. A green suite
  * over a clean site is evidence of nothing on its own.
  *
- * ⚠ THE COUNT IS 16 AND IT IS LOAD-BEARING, WHICH IS WHY EVERY CORRECTION TO IT IS MADE IN THE OPEN
+ * ⚠ THE COUNT IS 16 ENGLISH PATHS (the language paths spread in at the list's end are counted there)
+ * AND IT IS LOAD-BEARING, WHICH IS WHY EVERY CORRECTION TO IT IS MADE IN THE OPEN
  * RATHER THAN QUIETLY OVERWRITTEN — first the earlier "16" that should have been 15, and now the total
  * printed beside it. `PUBLIC_OK` contributes TWO checks per path, so adding `/people/group/faculty`
  * moved the list from 15 to 16 and the run by two. One path is two checks, and the numbers move
@@ -321,7 +335,12 @@ const PUBLIC_404 = [
   `/projects/${MARKER}-none`,
   `/research/${MARKER}-none`,
   `/publications/${MARKER}-none`,
-  `/craft-explorer/${MARKER}-none`
+  `/craft-explorer/${MARKER}-none`,
+  // The same two failures in the language pages, which have their own not-found boundary: a missing
+  // page in the first served language and a missing record in each other one (one check per language).
+  ...PREFIXED_LOCALES.map((locale, index) =>
+    index === 0 ? `/${locale}/${MARKER}-no-such-page` : `/${locale}/news/${MARKER}-none`
+  )
 ];
 
 const STUDIO_SCREENS = [
@@ -358,7 +377,8 @@ const STUDIO_SCREENS = [
   // The newsletter: the issue list (added with issue sending) and the subscriber list, which had been
   // reachable only through the sidebar and was never fetched here.
   "/studio/newsletter",
-  "/studio/subscribers"
+  "/studio/subscribers",
+  "/studio/translations"
 ];
 
 /** Screens an AUTHOR must be refused. The assertion is 403 — emphatically not 500. */
@@ -482,7 +502,8 @@ async function main(): Promise<void> {
        * ⚠ THE TOTAL THIS PROTECTS IS NO LONGER THE "136" THIS NOTE USED TO QUOTE. It is 148 checks
        * where §7b can re-order the faculty and 142 where it skips — the arithmetic, and why the figure
        * was stale rather than mistyped, is written out under `PLACEHOLDER_PROMPTS` above. This loop
-       * contributes 32 of them: two for each of the 16 paths in `PUBLIC_OK`. So the promise made here
+       * contributes 32 of them: two for each of the 16 English paths in `PUBLIC_OK` (and 16 more for each
+       * served language's eight, which those totals leave out). So the promise made here
        * still holds — the count does not move with SUCCESS — and it is now the weaker half of one the
        * file no longer keeps, because the count does move with the roster.
        */
@@ -503,6 +524,40 @@ async function main(): Promise<void> {
         status === 200
           ? "returned 200 — a SOFT-404: the page renders 404 content with a success status (contract §13a)"
           : `expected 404, got ${status}`
+      );
+    }
+
+    /*
+     * ── 1a. Every served language's document, and its one address ───────────
+     *
+     * Each language's home is served with its own `<html lang>` and direction, rendered by the server
+     * (English with no `dir` at all, as it always was), and the internal address a language page is
+     * rendered at (`/locale/<code>/…`, next.config.ts) sends a reader to the public one rather than
+     * serving the page twice. One check per language, plus one per language but English: 45 with
+     * English and the twenty-two scheduled languages.
+     */
+    for (const locale of LOCALES) {
+      const path = locale === "en" ? "/" : `/${locale}`;
+      const { text } = await request(path);
+      const html = /<html\b[^>]*>/.exec(text)?.[0] ?? "";
+      const lang = /\slang="([^"]*)"/.exec(html)?.[1] ?? null;
+      const dir = /\sdir="([^"]*)"/.exec(html)?.[1] ?? null;
+      const wantDir = locale === "en" ? null : localeDir(locale);
+      check(
+        lang === localeTag(locale) && dir === wantDir,
+        `GET ${path} is drawn as ${localeTag(locale)}`,
+        `expected <html lang="${localeTag(locale)}"${wantDir ? ` dir="${wantDir}"` : ""}>, got ${html || "no <html> tag"}`
+      );
+    }
+    for (const locale of PREFIXED_LOCALES) {
+      const path = `/${LOCALE_SEGMENT}/${locale}/about`;
+      const response = await fetch(`${base}${path}`, { redirect: "manual" });
+      await response.body?.cancel();
+      const location = response.headers.get("location") ?? "";
+      check(
+        response.status === 308 && new URL(location, base).pathname === `/${locale}/about`,
+        `GET ${path} redirects to /${locale}/about`,
+        `expected a permanent redirect to /${locale}/about, got ${response.status}${location ? ` to ${location}` : ""}`
       );
     }
 

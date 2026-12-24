@@ -101,6 +101,7 @@ import { useAutosave } from "@/components/studio/useAutosave";
 import { useLeaveGuard } from "@/components/studio/useUnsavedChanges";
 import { LinkDestinationField } from "@/components/studio/fields/LinkField";
 import { classifyHref, isExternalHref } from "@/lib/safe-href";
+import { PREFIXED_LOCALES } from "@/lib/i18n/locales";
 
 /** One address, one transaction, all three menus. See the header. */
 const NAVIGATION_ENDPOINT = "/api/studio/navigation";
@@ -203,7 +204,8 @@ const UNCHECKABLE_SECTIONS: ReadonlySet<string> = new Set([
   "events",
   "news",
   "craft-explorer",
-  "search"
+  "search",
+  ...PREFIXED_LOCALES
 ]);
 
 type LinkVerdict = "internal-ok" | "internal-missing" | "internal-unchecked" | "external" | "other" | "empty";

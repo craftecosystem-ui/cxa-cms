@@ -2147,6 +2147,37 @@ namespace public {
     @@rls
   }
 
+  /// One translation of one piece of the public site's English, into one of its other languages (lib/i18n/locales.ts).
+  ///
+  /// Keyed by WHAT THE ENGLISH SAYS — `sourceHash` is the SHA-256 of the kind and the normalised
+  /// English — never by the block or record it came from. Navigation rows are recreated with new ids on
+  /// every save and page blocks are deleted, copied and restored, so an id key would orphan its
+  /// translations; and when the English changes the key stops matching, so a stale translation is never
+  /// shown over new English: that piece falls back to English until somebody translates it again. One
+  /// translation of "Professor" serves every profile that says it. `source` keeps the English it was
+  /// written against, for the studio. lib/i18n/content.ts reads it; docs/ARCHITECTURE.md §8.
+  model ContentTranslation {
+    id         String                               @id @onCreate(cuid(2))
+    locale     String(storage: varchar, length: 8)
+    kind       pg.enum(TranslationKind)
+    sourceHash String(storage: varchar, length: 64)
+    source     String
+    text       String?
+    doc        Json(storage: jsonb)?
+    createdAt  DateTime(storage: timestamp)         @default(now()) @onCreate(now())
+    updatedAt  DateTime(storage: timestamp)         @onCreate(now()) @onUpdate(now())
+
+    @@index([locale, sourceHash], map: "content_translations_locale_sourceHash_key", unique: true)
+    @@map("content_translations")
+    @@rls
+  }
+
+  /// What a `ContentTranslation` holds: one line of text, or a whole rich-text document.
+  native_enum TranslationKind {
+    TEXT = "TEXT"
+    DOC = "DOC"
+  }
+
   // ═══════════════════════════════════════════════════════════════════════════
   // The newsletter
   //
@@ -2257,7 +2288,7 @@ namespace public {
 
   /// One address that asked to hear from the Centre.
   model NewsletterSubscriber {
-    id                    String                        @id @onCreate(cuid(2))
+    id                    String                              @id @onCreate(cuid(2))
 
     /// The address AS THE PERSON TYPED IT, preserved for display and for the envelope. The local part
     /// of an address is case-sensitive by RFC 5321 even though effectively every provider treats it
@@ -2271,7 +2302,7 @@ namespace public {
     /// would make `Reader@example.org` and `reader@example.org` two different people.
     emailKey              String
 
-    status                pg.enum(SubscriberStatus)     @default("PENDING")
+    status                pg.enum(SubscriberStatus)           @default("PENDING")
 
     /// ── Double opt-in ───────────────────────────────────────────────────────────────────────────
     /// A random nonce that the emailed confirmation link's signature covers. It is NOT the credential
@@ -2300,10 +2331,15 @@ namespace public {
     /// A short key naming the surface that produced this row — "newsletter-page", "footer". Chosen from
     /// `NEWSLETTER_SOURCES` in lib/newsletter/address.ts rather than free text, so the studio's filter
     /// is a closed list and one typo cannot create a second, near-identical source.
-    source                String                        @default("newsletter-page")
+    source                String                              @default("newsletter-page")
     /// The exact path the form was on, when the surface knows it. Free text, because a form in the
     /// footer appears on every page and "which page were they reading" is the useful half of provenance.
     sourcePath            String?
+    /// The language of the page they signed up on: a code from `LOCALES` in lib/i18n/locales.ts.
+    /// Their confirmation, welcome and receipts are written in it and link to that language's pages;
+    /// newsletter issues are English for everybody. Written only alongside a fresh confirmation link, so it
+    /// is always the language of the message they confirm from. Anything unknown is read as English.
+    locale                String(storage: varchar, length: 8) @default("en")
 
     /// ── The consent record ──────────────────────────────────────────────────────────────────────
     /// The sentence they agreed to, VERBATIM. Copied, never referenced — see fact 3 in the header.
@@ -2319,8 +2355,8 @@ namespace public {
     ipAddress             String?
     userAgent             String?
 
-    createdAt             DateTime(storage: timestamp)  @default(now()) @onCreate(now())
-    updatedAt             DateTime(storage: timestamp)  @onCreate(now()) @onUpdate(now())
+    createdAt             DateTime(storage: timestamp)        @default(now()) @onCreate(now())
+    updatedAt             DateTime(storage: timestamp)        @onCreate(now()) @onUpdate(now())
     /// The erasure request. ⚠ NOT the unsubscribe — see fact 2. Every read path filters on it.
     ///
     /// ⚠ THIS MODEL IS NOT IN THE RECYCLE BIN's registry (app/api/studio/recycle-bin/route.ts), so a

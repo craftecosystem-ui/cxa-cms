@@ -40,6 +40,7 @@ import { useMemo, type CSSProperties } from "react";
 
 import { hashRange, hashUnit, NATURAL_DYES, type DyeName } from "@/components/craft/motifs";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
+import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
 /**
@@ -85,6 +86,11 @@ export interface PigmentDriftProps {
    * page. `CraftTapestry` drives this from one `IntersectionObserver` for the whole tapestry.
    */
   paused?: boolean;
+  /**
+   * The page's language. Grains are placed by `left` and drift by a translate, which only the
+   * stylesheet mirrors, so on a right-to-left page the field keeps left to right.
+   */
+  locale?: Locale;
 }
 
 interface Grain {
@@ -97,7 +103,8 @@ export function PigmentDrift({
   count = 16,
   seed = "pigment",
   drift = true,
-  paused = false
+  paused = false,
+  locale = DEFAULT_LOCALE
 }: PigmentDriftProps) {
   const reduce = useReducedMotionPreference();
   const grains = useMemo(() => suspendGrains(count, seed), [count, seed]);
@@ -111,7 +118,7 @@ export function PigmentDrift({
   const hold: CSSProperties | null = moving && paused ? { animationPlayState: "paused" } : null;
 
   return (
-    <div aria-hidden="true" className={cn("pointer-events-none", className)}>
+    <div aria-hidden="true" dir={isRtl(locale) ? "ltr" : undefined} className={cn("pointer-events-none", className)}>
       {grains.map((grain) => (
         <span
           key={grain.key}

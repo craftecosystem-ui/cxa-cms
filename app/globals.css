@@ -94,7 +94,8 @@
 @theme {
   /**
    * THE TYPE LIBRARY. Twelve local variable faces; `lib/typography/fonts.ts` says what each is FOR
-   * and `app/layout.tsx` is what actually defines the custom properties named here.
+   * and `app/root-document.tsx` is what actually defines the custom properties named here (the script
+   * faces': app/script-fonts.ts, on language pages only).
    *
    * ⚠ THE FOUR ORIGINAL KEYS ARE UNTOUCHED, INCLUDING THE TWO THAT LIE. Everything below `mono` is
    * strictly additive. Repointing `sans`, `display`, `serif` or `mono` would silently restyle every
@@ -133,6 +134,20 @@
     var(--font-archivo-narrow), var(--font-inter), ui-sans-serif, sans-serif;
   --font-jetbrains-mono:
     var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The script faces. Never set on their own — see the script block below `.page-top`. */
+  --font-noto-devanagari: var(--font-noto-devanagari), ui-sans-serif, sans-serif;
+  --font-noto-bengali: var(--font-noto-bengali), ui-sans-serif, sans-serif;
+  --font-noto-gujarati: var(--font-noto-gujarati), ui-sans-serif, sans-serif;
+  --font-noto-gurmukhi: var(--font-noto-gurmukhi), ui-sans-serif, sans-serif;
+  --font-noto-oriya: var(--font-noto-oriya), ui-sans-serif, sans-serif;
+  --font-noto-tamil: var(--font-noto-tamil), ui-sans-serif, sans-serif;
+  --font-noto-telugu: var(--font-noto-telugu), ui-sans-serif, sans-serif;
+  --font-noto-kannada: var(--font-noto-kannada), ui-sans-serif, sans-serif;
+  --font-noto-malayalam: var(--font-noto-malayalam), ui-sans-serif, sans-serif;
+  --font-noto-meetei-mayek: var(--font-noto-meetei-mayek), ui-sans-serif, sans-serif;
+  --font-noto-ol-chiki: var(--font-noto-ol-chiki), ui-sans-serif, sans-serif;
+  --font-noto-naskh-arabic: var(--font-noto-naskh-arabic), ui-serif, serif;
+  --font-noto-nastaliq-urdu: var(--font-noto-nastaliq-urdu), ui-serif, serif;
 
   --color-purple-50: oklch(0.977 0.013 305);
   --color-purple-100: oklch(0.946 0.03 305);
@@ -568,6 +583,499 @@
     main& > [data-bleed-top]:first-child {
       --bleed-top: var(--nav-clearance);
     }
+  }
+}
+
+@layer components {
+  /*
+   * The same two rules as `.page-top` above, one or two `data-lang-frame` wrappers down. A page in
+   * another language wraps a section it has no translation for in `<div lang="en" data-lang-frame
+   * class="contents">` (SectionRenderer), and `display: contents` takes the box away but not the
+   * element, so `> [data-bleed-top]:first-child` no longer sees the hero through it.
+   */
+  main.page-top:has(> [data-lang-frame]:first-child > [data-bleed-top]:first-child),
+  main.page-top:has(> [data-lang-frame]:first-child > [data-lang-frame]:first-child > [data-bleed-top]:first-child) {
+    padding-top: 0;
+  }
+
+  main.page-top > [data-lang-frame]:first-child > [data-bleed-top]:first-child,
+  main.page-top > [data-lang-frame]:first-child > [data-lang-frame]:first-child > [data-bleed-top]:first-child {
+    --bleed-top: var(--nav-clearance);
+  }
+}
+
+/*
+ * ── THE OTHER SCRIPTS ────────────────────────────────────────────────────────────────────────────
+ *
+ * A page in one of the twenty-two languages carries `data-script` on `<html>`, its ISO 15924 code, and
+ * the classes of the thirteen faces in app/script-fonts.ts, which only the language root layout
+ * imports. An English page has neither, so nothing in this block matches it: no script face is in any
+ * stack it computes, and the stylesheet it loads declares none of their files.
+ *
+ * Every stack the site sets type in, again, with the page's own face at its head and every other
+ * script face after it. FIRST, NOT LAST: each Latin face's variable ends in `sans-serif` or `serif` (its
+ * `fallback` in app/root-document.tsx), and a generic family maps to a system font that may have the
+ * script, so a face placed after it is never reached. The `unicode-range` on each face is what makes
+ * first safe: a Latin letter is outside every one of them, so the Latin in a Hindi sentence still falls
+ * to the face its block chose, and a Tamil word on a Hindi page passes the Devanagari face and is drawn
+ * in the Tamil one. A page fetches only the files of the scripts it paints.
+ *
+ * Each face is named with an installed copy of itself as the fallback, so a page that lost the classes
+ * falls to that copy, or past it, instead of voiding every stack on the page.
+ *
+ * ⚠ OUTSIDE EVERY LAYER ON PURPOSE. Unlayered declarations beat every utility, which is what lets
+ * `letter-spacing: normal` overrule `tracking-tight` and the line heights below overrule
+ * `leading-none`; inside a layer the utilities would win and Devanagari would be set with Latin
+ * tracking, which breaks its conjuncts apart.
+ *
+ * ⚠ WHY `--latin-*`, AND WHY THE STACKS ARE REBUILT ON `<body>`. `next/font` and the `@theme` keys share
+ * names: `--font-lora` is both the family `next/font` writes on `<html>` and the stack `font-lora` reads,
+ * and `--font-lora: var(--font-lora), …` on one element is a cycle that voids the declaration. So
+ * `<html>` copies each face's family into `--latin-<key>`, and the stacks are rebuilt one level down, on
+ * `<body>`, from the inherited copy. `<body>` is set in `font-sans` by app/root-document.tsx, so it
+ * picks the rebuilt stack up and everything inherits it. `--font-mono` is left alone: it is undefined
+ * on purpose (see `@theme`).
+ */
+html {
+  --latin-source-serif: var(--font-source-serif);
+  --latin-newsreader: var(--font-newsreader);
+  --latin-lora: var(--font-lora);
+  --latin-crimson: var(--font-crimson);
+  --latin-fraunces: var(--font-fraunces);
+  --latin-playfair: var(--font-playfair);
+  --latin-work-sans: var(--font-work-sans);
+  --latin-figtree: var(--font-figtree);
+  --latin-archivo-narrow: var(--font-archivo-narrow);
+  --latin-jetbrains-mono: var(--font-jetbrains-mono);
+}
+
+html[data-script] {
+  --script-faces:
+    var(--font-noto-devanagari, "Noto Sans Devanagari"), var(--font-noto-bengali, "Noto Sans Bengali"),
+    var(--font-noto-gujarati, "Noto Sans Gujarati"), var(--font-noto-gurmukhi, "Noto Sans Gurmukhi"),
+    var(--font-noto-oriya, "Noto Sans Oriya"), var(--font-noto-tamil, "Noto Sans Tamil"),
+    var(--font-noto-telugu, "Noto Sans Telugu"), var(--font-noto-kannada, "Noto Sans Kannada"),
+    var(--font-noto-malayalam, "Noto Sans Malayalam"), var(--font-noto-meetei-mayek, "Noto Sans Meetei Mayek"),
+    var(--font-noto-ol-chiki, "Noto Sans Ol Chiki"), var(--font-noto-naskh-arabic, "Noto Naskh Arabic"),
+    var(--font-noto-nastaliq-urdu, "Noto Nastaliq Urdu");
+}
+
+/* The page's own face, which goes first. Assamese is Bengali script; Urdu and Kashmiri are read in Nastaliq. */
+html[data-script="Deva"] { --script-face: var(--font-noto-devanagari, "Noto Sans Devanagari"); }
+html[data-script="Beng"] { --script-face: var(--font-noto-bengali, "Noto Sans Bengali"); }
+html[data-script="Gujr"] { --script-face: var(--font-noto-gujarati, "Noto Sans Gujarati"); }
+html[data-script="Guru"] { --script-face: var(--font-noto-gurmukhi, "Noto Sans Gurmukhi"); }
+html[data-script="Orya"] { --script-face: var(--font-noto-oriya, "Noto Sans Oriya"); }
+html[data-script="Taml"] { --script-face: var(--font-noto-tamil, "Noto Sans Tamil"); }
+html[data-script="Telu"] { --script-face: var(--font-noto-telugu, "Noto Sans Telugu"); }
+html[data-script="Knda"] { --script-face: var(--font-noto-kannada, "Noto Sans Kannada"); }
+html[data-script="Mlym"] { --script-face: var(--font-noto-malayalam, "Noto Sans Malayalam"); }
+html[data-script="Mtei"] { --script-face: var(--font-noto-meetei-mayek, "Noto Sans Meetei Mayek"); }
+html[data-script="Olck"] { --script-face: var(--font-noto-ol-chiki, "Noto Sans Ol Chiki"); }
+html[data-script="Arab"] { --script-face: var(--font-noto-naskh-arabic, "Noto Naskh Arabic"); }
+html[data-script="Arab"]:is(:lang(ur), :lang(ks)) { --script-face: var(--font-noto-nastaliq-urdu, "Noto Nastaliq Urdu"); }
+
+html[data-script] body {
+  --font-sans:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--font-jakarta), var(--font-inter),
+    ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--font-jakarta), var(--font-inter),
+    ui-sans-serif, sans-serif;
+  --font-serif:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--font-jakarta), var(--font-inter),
+    ui-sans-serif, sans-serif;
+  --font-source-serif:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--latin-source-serif), ui-serif, Georgia,
+    Cambria, serif;
+  --font-newsreader:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--latin-newsreader), ui-serif, Georgia,
+    Cambria, serif;
+  --font-lora:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--latin-lora), ui-serif, Georgia, Cambria,
+    serif;
+  --font-crimson:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--latin-crimson), ui-serif, Georgia,
+    Cambria, serif;
+  --font-fraunces:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--latin-fraunces), ui-serif, Georgia,
+    Cambria, serif;
+  --font-playfair:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--latin-playfair), ui-serif, Georgia,
+    Cambria, serif;
+  --font-work-sans:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--latin-work-sans), var(--font-inter),
+    ui-sans-serif, sans-serif;
+  --font-figtree:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--latin-figtree), var(--font-inter),
+    ui-sans-serif, sans-serif;
+  --font-archivo-narrow:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--latin-archivo-narrow),
+    var(--font-inter), ui-sans-serif, sans-serif;
+  --font-jetbrains-mono:
+    var(--script-face, var(--script-faces)), var(--script-faces), var(--latin-jetbrains-mono), ui-monospace,
+    SFMono-Regular, Menlo, monospace;
+}
+
+/*
+ * Tracking pulls a conjunct apart and leaves its marks behind, and it breaks the joins of Arabic
+ * letters, so no script here is tracked. English inside the page keeps the tracking it was given.
+ */
+html[data-script] :not(:lang(en)) {
+  letter-spacing: normal;
+}
+
+/*
+ * Marks rise above the headline and hang below the base: at `leading-none` a two-line Hindi title
+ * runs one line's vowel signs into the next, and `overflow: hidden` crops them. 1.35 clears every
+ * Indic script here, and Ol Chiki and Meetei Mayek with them.
+ */
+html[data-script] :is(h1, h2, h3, h4, .display-title):not(:lang(en)) {
+  line-height: 1.35;
+}
+
+/*
+ * ARABIC NEEDS MORE, AND NASTALIQ MOST. Naskh stacks its dots and vowel marks over a line about 1.7
+ * ems deep; Nastaliq's words step down to the left from a raised start, and the face's own line is 2.5
+ * ems. So the type scale's line heights are raised for the whole page, which reaches every `text-*`
+ * and named `leading-*` class, and headings and running text get a floor that beats the numbered
+ * `leading-*` classes and `leading-none`. Urdu and Kashmiri are set in Nastaliq; Sindhi in Naskh, as Nastaliq has no ڪ or ۾.
+ */
+html[data-script="Arab"] {
+  --text-xs--line-height: 1.8;
+  --text-sm--line-height: 1.8;
+  --text-base--line-height: 1.8;
+  --text-lg--line-height: 1.8;
+  --text-xl--line-height: 1.7;
+  --text-2xl--line-height: 1.6;
+  --text-3xl--line-height: 1.55;
+  --text-4xl--line-height: 1.5;
+  --text-5xl--line-height: 1.45;
+  --text-6xl--line-height: 1.45;
+  --text-7xl--line-height: 1.45;
+  --text-8xl--line-height: 1.45;
+  --text-9xl--line-height: 1.45;
+  --leading-tight: 1.5;
+  --leading-snug: 1.6;
+  --leading-normal: 1.8;
+  --leading-relaxed: 1.9;
+  --leading-loose: 2.1;
+}
+
+html[data-script="Arab"]:is(:lang(ur), :lang(ks)) {
+  --text-xs--line-height: 2.1;
+  --text-sm--line-height: 2.1;
+  --text-base--line-height: 2.1;
+  --text-lg--line-height: 2.1;
+  --text-xl--line-height: 2;
+  --text-2xl--line-height: 1.9;
+  --text-3xl--line-height: 1.85;
+  --text-4xl--line-height: 1.8;
+  --text-5xl--line-height: 1.75;
+  --text-6xl--line-height: 1.75;
+  --text-7xl--line-height: 1.75;
+  --text-8xl--line-height: 1.75;
+  --text-9xl--line-height: 1.75;
+  --leading-tight: 1.8;
+  --leading-snug: 1.9;
+  --leading-normal: 2.1;
+  --leading-relaxed: 2.2;
+  --leading-loose: 2.4;
+}
+
+html[data-script="Arab"] body {
+  line-height: 1.8;
+}
+
+html[data-script="Arab"]:is(:lang(ur), :lang(ks)) body {
+  line-height: 2.1;
+}
+
+html[data-script="Arab"] :is(h1, h2, h3, h4, .display-title):not(:lang(en)) {
+  line-height: 1.6;
+}
+
+html[data-script="Arab"]:is(:lang(ur), :lang(ks)) :is(h1, h2, h3, h4, .display-title):not(:lang(en)) {
+  line-height: 1.9;
+}
+
+html[data-script="Arab"]
+  :is(p, li, dt, dd, blockquote, figcaption, td, th, address, summary, label):not(:lang(en)) {
+  line-height: 1.8;
+}
+
+html[data-script="Arab"]:is(:lang(ur), :lang(ks))
+  :is(p, li, dt, dd, blockquote, figcaption, td, th, address, summary, label):not(:lang(en)) {
+  line-height: 2.1;
+}
+
+/*
+ * No drop cap in any of these scripts. `::first-letter` takes the first character, not the syllable,
+ * so in a Brahmic script it would float a consonant away from its vowel sign or split a conjunct, and
+ * in Arabic it would cut the first letter off from the word it joins. The paragraph reads as an
+ * ordinary paragraph instead.
+ */
+html[data-script] p:not(:lang(en))::first-letter {
+  float: none;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  font-family: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/*
+ * ── LANGUAGE NAMES ───────────────────────────────────────────────────────────────────────────────
+ *
+ * The language picker writes each language's name in its own script, on every page, English included.
+ * Twenty-two names in twelve scripts would be thirteen full faces, over 1 MB, to open one menu. So
+ * each script has a second file cut to exactly the letters of its names (scripts/fetch-fonts.ts,
+ * `languageNames`), 27 KB for all thirteen, declared here as one family with a `unicode-range`
+ * per file so the picker fetches only the scripts it shows. Not through `next/font`, because that would
+ * add a class to `<html>` on English pages.
+ *
+ * Applied to any element marked `data-language-name` — the picker's names, in the accessibility menu
+ * and on the Accessibility page. On a language page the page's own full face goes first, already loaded.
+ *
+ * Weight 500 only, declared across the whole range so the browser never fakes a bolder cut. Kashmiri
+ * and Urdu are read in Nastaliq, so their two names have a Nastaliq file of their own under a second
+ * family, which their names ask for first; the Naskh file draws Sindhi's, and theirs if it fails. Its
+ * ascent and descent are overridden, because Nastaliq's own are 2.5 ems deep and would sit the names
+ * low in the picker's 20px line: these centre the ink of both names. ⚠ CHANGE A NAME IN
+ * lib/i18n/locales.ts AND THESE FILES MUST BE CUT AGAIN: `npm run font-check` compares the names each file was cut from with the registry, and
+ * each `unicode-range` below with the one the fetcher recorded.
+ */
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-devanagari-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+902, U+915, U+917, U+920-921, U+923-926, U+928, U+92a, U+92c-92e, U+930, U+932, U+937-939, U+93e-940, U+943, U+947-948, U+94b, U+94d, U+2019;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-bengali-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+982, U+985, U+9ac, U+9ae-9af, U+9b2, U+9b8, U+9bc, U+9be, U+9c0;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-gujarati-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+a97, U+a9c, U+aa4, U+ab0, U+abe, U+ac0-ac1;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-gurmukhi-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+a1c, U+a2a, U+a2c, U+a3e, U+a40, U+a70;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-oriya-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+b06, U+b13, U+b21, U+b3c, U+b3f;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-tamil-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+ba4, U+bae, U+bb4, U+bbf, U+bcd;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-telugu-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+c17, U+c24, U+c32, U+c41, U+c46;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-kannada-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+c95, U+ca1, U+ca8, U+ccd;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-malayalam-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+d02, U+d2e-d2f, U+d32-d33, U+d3e;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-meetei-mayek-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+abc2-abc3, U+abc7, U+abdf, U+abe3-abe4, U+abe9;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-sans-ol-chiki-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+1c5b, U+1c5f, U+1c64-1c65, U+1c71-1c72;
+}
+
+@font-face {
+  font-family: "CxA Language Names";
+  src: url("../fonts/noto-naskh-arabic-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+627, U+62f, U+631, U+633-634, U+646, U+648, U+64a, U+64f, U+672, U+68c, U+6a9;
+}
+
+@font-face {
+  font-family: "CxA Language Names Nastaliq";
+  src: url("../fonts/noto-nastaliq-urdu-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  ascent-override: 125%;
+  descent-override: 44%;
+  line-gap-override: 0%;
+  unicode-range: U+627, U+62f, U+631, U+634, U+648, U+64f, U+672, U+6a9;
+}
+
+/*
+ * A name lines up with its row, not with its own direction: "English" on an Urdu page and "اردو" on an
+ * English one start where the row starts. Chrome drops the plain `match-parent` and keeps the prefixed
+ * one, so the prefixed one sits in a rule of its own, where a minifier cannot fold the two into one.
+ */
+[data-language-name] {
+  font-family: var(--script-face, "CxA Language Names"), "CxA Language Names", var(--font-sans);
+  letter-spacing: normal;
+  text-align: match-parent;
+}
+
+@supports (text-align: -webkit-match-parent) {
+  [data-language-name] {
+    text-align: -webkit-match-parent;
+  }
+}
+
+[data-language-name]:is(:lang(ur), :lang(ks)) {
+  font-family: "CxA Language Names Nastaliq", "CxA Language Names", var(--font-sans);
+}
+
+/* The picker's search box: a name typed in its own script on an English page is drawn from the same cuts. */
+[data-language-search] {
+  font-family: var(--font-sans), "CxA Language Names";
+}
+
+/*
+ * ── RIGHT TO LEFT ────────────────────────────────────────────────────────────────────────────────
+ *
+ * Urdu, Kashmiri and Sindhi pages carry `dir="rtl"` on `<html>`, and nothing in the markup or in this
+ * file is written twice for them: postcss-logical-rtl.js turns every left and right in the compiled
+ * CSS into its logical form (docs/ARCHITECTURE.md §8.11). What has no logical keyword it rewrites onto
+ * these three properties — a translate is multiplied by the sign, a float and a gradient's `to left`
+ * name the side — so a `dir` attribute is all it takes to flip them, and an LTR island inside an RTL
+ * page flips them back for itself.
+ */
+[dir="rtl"] {
+  --rtl-sign: -1;
+  --rtl-start-side: right;
+  --rtl-end-side: left;
+}
+
+[dir="ltr"] {
+  --rtl-sign: 1;
+  --rtl-start-side: left;
+  --rtl-end-side: right;
+}
+
+@layer base {
+  /*
+   * English inside a right-to-left page runs left to right, in a box of its own, so its full stop
+   * stays at its end and a word next to it cannot reorder it. Aligned like the text around it; a block
+   * that should read as an English block carries `dir="ltr"` itself and is not matched here.
+   */
+  [dir="rtl"] [lang|="en"]:not([dir]) {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: match-parent;
+    --rtl-sign: 1;
+    --rtl-start-side: left;
+    --rtl-end-side: right;
+  }
+
+  /*
+   * An address, a phone number and code always run left to right. Without this "+91 33 2222 1234"
+   * in an RTL line comes out with its groups in reverse order. `row-reverse` keeps a link's icon at
+   * the start of the line, where it is in the RTL text around it.
+   */
+  [dir="rtl"] a:is([href^="mailto:"], [href^="tel:"]) {
+    direction: ltr;
+    unicode-bidi: isolate;
+    flex-direction: row-reverse;
+  }
+
+  [dir="rtl"] :is(code, kbd, samp, pre) {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  [dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]) {
+    direction: ltr;
+    text-align: match-parent;
+  }
+
+  /* Chrome's name for `match-parent`, in a rule of its own as for the language names. */
+  @supports (text-align: -webkit-match-parent) {
+    [dir="rtl"] [lang|="en"]:not([dir]),
+    [dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]) {
+      text-align: -webkit-match-parent;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Icons that point along the line point the other way in RTL: back, forward, next, the arrow on a
+   * link that goes somewhere, send, sign in and out, undo. lucide puts `lucide-<name>` on every svg.
+   * `--rtl-sign` rather than a bare -1, so an icon inside an LTR island is not flipped.
+   *
+   * NOT MIRRORED, deliberately: the external-link mark (it says "leaves this site", and the arrow out
+   * of its box is a convention, not a direction of reading), the quotation mark, and every vertical
+   * or symmetric icon. Clock-like icons (rotate, refresh) turn the way a clock does in every script.
+   */
+  [dir="rtl"]
+    :is(
+      .lucide-arrow-left,
+      .lucide-arrow-right,
+      .lucide-arrow-up-right,
+      .lucide-chevron-left,
+      .lucide-chevron-right,
+      .lucide-chevrons-left,
+      .lucide-chevrons-right,
+      .lucide-move-left,
+      .lucide-move-right,
+      .lucide-send,
+      .lucide-send-horizontal,
+      .lucide-log-in,
+      .lucide-log-out,
+      .lucide-undo-2,
+      .lucide-redo-2
+    ) {
+    transform: scaleX(var(--rtl-sign, -1));
   }
 }
 
@@ -2774,6 +3282,19 @@
 }
 
 /*
+ * In a right-to-left page the two strips change sides with everything else — the scrollbar is on the
+ * left there, so the gutter is too — and the mirror changes strips with them, so the mango still leans
+ * towards the text.
+ */
+[dir="rtl"] .cxa-edge--left {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .cxa-edge--right {
+  transform: none;
+}
+
+/*
  * A DECORATED MARGIN, NOT A BORDER. 0.55 of `--ink-300` lands at about #d3d0e0 on the page canvas,
  * and the mask's own per-motif alphas (0.46–0.96) take it further down from there. If this is the
  * first thing the eye finds on the page, it is wrong.
@@ -2873,6 +3394,8 @@
   height: var(--cxa-crop-h, 100%);
   left: var(--cxa-crop-x, 0%);
   top: var(--cxa-crop-y, 0%);
+  /* The crop is measured from the photograph's left edge, which does not move in a right-to-left page. */
+  --rtl-mirror: none;
 }
 
 .cxa-crop-img {

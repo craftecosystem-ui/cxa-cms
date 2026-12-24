@@ -5,13 +5,17 @@ import { MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PageHero } from "@/components/site/PageHero";
 import { db } from "@/lib/db";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { getMessages, type Messages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { maskEmail } from "@/lib/newsletter/address";
 import {
   NEWSLETTER_CONFIRM_ENDPOINT,
   NEWSLETTER_CONFIRM_PATH,
-  NEWSLETTER_PATH
+  NEWSLETTER_PATH,
+  newsletterActionFor
 } from "@/lib/newsletter/paths";
-import { newsletterNotice } from "@/lib/newsletter/states";
+import { localizedNewsletterNotice } from "@/lib/newsletter/states";
 import { NEWSLETTER_TOKEN_QUERY_KEY, verifyNewsletterToken } from "@/lib/newsletter/tokens";
 import { pageMetadata } from "@/lib/seo";
 import { StateNotice } from "../StateNotice";
@@ -48,23 +52,27 @@ import { StateNotice } from "../StateNotice";
  *
  * ⚠ `force-dynamic`. The page is a function of a token in the query string and of one database row.
  * Anything cached here would be one reader's outcome served to the next.
+ *
+ * A non-English subscriber's confirmation email links to this page in that language
+ * (`/hi/newsletter/confirm`, say), which renders it in that language (`PRIVATE_TRANSLATED_ROUTES`
+ * in lib/i18n/locales.ts) — still `noIndex`, still with the English canonical and no sitemap entry. The
+ * words are in lib/i18n/messages/newsletterMail; the outcome banner keeps the tone `newsletterNotice()`
+ * chose. The form posts with `?locale=`, so the handler answers on the same language's page.
  */
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Confirm your newsletter subscription",
-  description:
-    "Confirm that you would like the Centre's newsletter sent to your address. Nothing is sent until you do.",
-  path: NEWSLETTER_CONFIRM_PATH,
-  noIndex: true
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = getMessages().newsletterMail.confirmPage;
+  return pageMetadata({
+    title: t.meta.title,
+    description: t.meta.description,
+    path: NEWSLETTER_CONFIRM_PATH,
+    noIndex: true
+  });
+}
 
-const BREADCRUMBS = [
-  { name: "Home", href: "/" },
-  { name: "The newsletter", href: NEWSLETTER_PATH },
-  { name: "Confirm", href: NEWSLETTER_CONFIRM_PATH }
-] as const;
+type ConfirmText = Messages["newsletterMail"]["confirmPage"];
 
 /** `?token=` may legally arrive repeated; take the first, exactly as `newsletterNotice` does with `state`. */
 function firstValue(value: string | string[] | undefined): string | undefined {
@@ -77,6 +85,9 @@ export default async function NewsletterConfirmPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
+  const locale = getRequestLocale();
+  const t = getMessages().newsletterMail.confirmPage;
+  const words = locale === DEFAULT_LOCALE ? null : t.notices;
 
   /**
    * ⚠ A `?state=` CODE WINS OVER THE TOKEN, ALWAYS.
@@ -87,12 +98,12 @@ export default async function NewsletterConfirmPage({
    * page's whole job is to render the outcome. Checking the token first would show "this link could not be
    * read" on top of a perfectly successful confirmation.
    */
-  const notice = newsletterNotice("confirm", params.state);
+  const notice = localizedNewsletterNotice("confirm", params.state, words);
   if (notice) {
     return (
-      <ConfirmShell>
+      <ConfirmShell t={t}>
         <StateNotice notice={notice} />
-        <NextSteps />
+        <NextSteps t={t} locale={locale} />
       </ConfirmShell>
     );
   }
@@ -102,21 +113,16 @@ export default async function NewsletterConfirmPage({
   // No token and no state: somebody has arrived here directly rather than from a message.
   if (!token) {
     return (
-      <ConfirmShell>
+      <ConfirmShell t={t}>
         <div className="panel p-6 sm:p-8">
-          <h2 className="display-title text-lg">This page needs the link from your email</h2>
+          <h2 className="display-title text-lg">{t.noToken.heading}</h2>
+          <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">{t.noToken.body}</p>
           <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
-            Confirming a subscription needs the one-time link that was sent to the address you signed up
-            with — it is what proves the request came from whoever reads that mailbox, so there is nothing
-            to confirm here without it. Open the message titled &ldquo;Confirm your newsletter
-            subscription&rdquo; and use the link inside it.
-          </p>
-          <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
-            If no message arrived, or it is too old to work,{" "}
-            <Link href={NEWSLETTER_PATH} className={LINK}>
-              sign up again
+            {t.noToken.againBefore}{" "}
+            <Link href={localizeHref(NEWSLETTER_PATH, locale)} className={LINK}>
+              {t.noToken.againLink}
             </Link>{" "}
-            and a fresh link will be sent.
+            {t.noToken.againAfter}
           </p>
         </div>
       </ConfirmShell>
@@ -139,15 +145,16 @@ export default async function NewsletterConfirmPage({
      * because telling somebody their link was FORGED when their mail client mangled it is both wrong and
      * insulting, and telling an actual forger which attempt failed how is free tuning information.
      */
-    const failure = newsletterNotice(
+    const failure = localizedNewsletterNotice(
       "confirm",
-      verified.reason === "expired" ? "expired" : "bad-link"
+      verified.reason === "expired" ? "expired" : "bad-link",
+      words
     );
 
     return (
-      <ConfirmShell>
+      <ConfirmShell t={t}>
         {failure ? <StateNotice notice={failure} /> : null}
-        <NextSteps />
+        <NextSteps t={t} locale={locale} />
       </ConfirmShell>
     );
   }
@@ -164,19 +171,19 @@ export default async function NewsletterConfirmPage({
   const address = row && row.deletedAt === null ? maskEmail(row.emailKey) : null;
 
   if (row && row.deletedAt === null && row.status === "CONFIRMED") {
-    const already = newsletterNotice("confirm", "already-confirmed");
+    const already = localizedNewsletterNotice("confirm", "already-confirmed", words);
     return (
-      <ConfirmShell>
+      <ConfirmShell t={t}>
         {already ? <StateNotice notice={already} /> : null}
-        <NextSteps />
+        <NextSteps t={t} locale={locale} />
       </ConfirmShell>
     );
   }
 
   return (
-    <ConfirmShell>
+    <ConfirmShell t={t}>
       <div className="panel p-6 sm:p-8">
-        <h2 className="display-title text-lg">Confirm this subscription</h2>
+        <h2 className="display-title text-lg">{t.form.heading}</h2>
 
         <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
           {/*
@@ -185,10 +192,9 @@ export default async function NewsletterConfirmPage({
             the reader can recognise their own address — see its header, which is also clear that this is a
             courtesy and not a security control.
           */}
-          The Centre will send its newsletter to{" "}
-          {address ? <strong className="font-semibold text-ink-900">{address}</strong> : "the address this link was sent to"} once you
-          confirm below. Nothing has been sent to that address so far except the message you are reading
-          this from, and nothing will be until you press the button.
+          {t.form.addressBefore}{" "}
+          {address ? <strong className="font-semibold text-ink-900">{address}</strong> : t.form.addressFallback}
+          {` ${t.form.addressAfter}`}
         </p>
 
         {/*
@@ -196,8 +202,9 @@ export default async function NewsletterConfirmPage({
           scroll position worth preserving, no partial state — so a `fetch` would buy nothing and would cost
           this page its ability to work in a mail client's built-in browser with scripts disabled. The
           handler answers `303` back to this page with a `?state=` code, which the branch at the top renders.
+          In any other language the action carries `?locale=`, so that answer lands on this language's page.
         */}
-        <form method="post" action={NEWSLETTER_CONFIRM_ENDPOINT} className="mt-6">
+        <form method="post" action={newsletterActionFor(NEWSLETTER_CONFIRM_ENDPOINT, locale)} className="mt-6">
           {/*
             ⚠ THE FIELD NAME IS `NEWSLETTER_TOKEN_QUERY_KEY`, the same constant the emailed link uses for
             its query parameter and the handler's Zod schema uses for its key. One constant across all three
@@ -206,14 +213,11 @@ export default async function NewsletterConfirmPage({
           */}
           <input type="hidden" name={NEWSLETTER_TOKEN_QUERY_KEY} value={token} />
           <Button type="submit" icon={MailCheck}>
-            Yes, send me the newsletter
+            {t.form.submit}
           </Button>
         </form>
 
-        <p className="mt-4 text-xs leading-relaxed text-ink-500">
-          If you did not ask for this, close this page and do nothing. Without that button no newsletter is
-          ever sent to that address, and the incomplete record is removed in due course.
-        </p>
+        <p className="mt-4 text-xs leading-relaxed text-ink-500">{t.form.notYou}</p>
       </div>
     </ConfirmShell>
   );
@@ -222,14 +226,19 @@ export default async function NewsletterConfirmPage({
 const LINK = "underline decoration-purple-300 underline-offset-2 hover:decoration-purple-700";
 
 /** The page frame, so the four branches above cannot drift apart in layout or in heading structure. */
-function ConfirmShell({ children }: { children: React.ReactNode }) {
+function ConfirmShell({ t, children }: { t: ConfirmText; children: React.ReactNode }) {
+  const { common, newsletter } = getMessages();
   return (
     <>
       <PageHero
-        eyebrow="The newsletter"
-        title="Confirm your subscription"
-        description="One more step, and it exists so that nobody can be signed up by somebody else. Confirming tells the Centre that the person who reads this mailbox is the person who asked."
-        breadcrumbs={BREADCRUMBS}
+        eyebrow={t.hero.eyebrow}
+        title={t.hero.title}
+        description={t.hero.description}
+        breadcrumbs={[
+          { name: common.home, href: "/" },
+          { name: newsletter.hero.breadcrumb, href: NEWSLETTER_PATH },
+          { name: t.breadcrumb, href: NEWSLETTER_CONFIRM_PATH }
+        ]}
       />
       <section className="shell pb-24">
         <div className="shell-narrow flex flex-col gap-8 px-0">{children}</div>
@@ -239,24 +248,23 @@ function ConfirmShell({ children }: { children: React.ReactNode }) {
 }
 
 /** Shown under every outcome: the two things a reader might want next. */
-function NextSteps() {
+function NextSteps({ t, locale }: { t: ConfirmText; locale: Locale }) {
   return (
     <div className="panel p-6 sm:p-8">
-      <h2 className="display-title text-lg">What now</h2>
+      <h2 className="display-title text-lg">{t.nextSteps.heading}</h2>
       <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
-        If you need a fresh confirmation link, or you would like to change the address,{" "}
-        <Link href={NEWSLETTER_PATH} className={LINK}>
-          sign up again
+        {t.nextSteps.againBefore}{" "}
+        <Link href={localizeHref(NEWSLETTER_PATH, locale)} className={LINK}>
+          {t.nextSteps.againLink}
         </Link>{" "}
-        — it never creates a second subscription. If you would rather not receive the newsletter at all,
-        doing nothing is enough: an unconfirmed sign-up is never sent anything else.
+        {t.nextSteps.againAfter}
       </p>
       <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
-        If something here is not behaving as this page describes,{" "}
-        <Link href="/contact" className={LINK}>
-          write to the Centre
+        {t.nextSteps.contactBefore}{" "}
+        <Link href={localizeHref("/contact", locale)} className={LINK}>
+          {t.nextSteps.contactLink}
         </Link>{" "}
-        and somebody will sort it out by hand.
+        {t.nextSteps.contactAfter}
       </p>
     </div>
   );

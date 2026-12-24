@@ -108,6 +108,8 @@ export interface FieldProps {
    * rather than leaving the reader stuck.
    */
   required?: boolean;
+  /** The words of the required marker, for a form shown in another language. */
+  requiredLabel?: string;
   /** One plain sentence under the label. Read out as the control's description. */
   help?: ReactNode;
   /** The validation message. Empty string and null both mean "no error". */
@@ -137,7 +139,7 @@ interface FieldShell {
  * it out of the control's accessible name; see WHERE THE PARTS SIT in the header.
  */
 function useFieldShell(
-  { htmlFor, required = false, help, error, maxLength, value }: FieldProps,
+  { htmlFor, required = false, requiredLabel = "(required)", help, error, maxLength, value }: FieldProps,
   { helpInsideLabel }: { helpInsideLabel: boolean }
 ): FieldShell {
   const uid = useId();
@@ -168,7 +170,7 @@ function useFieldShell(
     // technology. Leaving the marker in the accessible name makes it read "Title (required),
     // required, edit text". The marker is for eyes; the attribute is for the tree.
     <span aria-hidden="true" className="normal-case text-ink-500">
-      (required)
+      {requiredLabel}
     </span>
   ) : null;
 
