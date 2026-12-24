@@ -3010,7 +3010,7 @@
     text-wrap: balance;
   }
 
-  .ds-lockup-name span {
+  .ds-lockup-name > span {
     font: 800 0.625rem/1 var(--ds-sans);
     letter-spacing: 0.18em;
     text-transform: uppercase;
