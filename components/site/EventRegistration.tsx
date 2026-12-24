@@ -341,7 +341,12 @@ export function EventRegistration({
         body={
           <>
             {eventTitle} is full
-            {typeof capacity === "number" ? ` — all ${capacity} places are booked` : ""}, and no waiting
+            {typeof capacity === "number"
+              ? capacity === 1
+                ? " — its one place is booked"
+                : ` — all ${capacity} places are booked`
+              : ""}
+            , and no waiting
             list is being kept for it.
           </>
         }
@@ -415,7 +420,7 @@ export function EventRegistration({
         <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
           {done.outcome === "WAITLISTED" ? (
             <>
-              {eventTitle} is full, so your name has been recorded on the waiting list. If a place frees up
+              {eventTitle} is full, so your name has been recorded on the waiting list. If a place frees up,
               the Centre&rsquo;s team will be in touch. You do not need to register again.
             </>
           ) : done.outcome === "CONFIRMED" ? (
@@ -469,7 +474,7 @@ export function EventRegistration({
         {joiningWaitlist ? (
           <>
             Every place at {eventTitle} is booked
-            {typeof capacity === "number" ? ` — all ${capacity} of them` : ""}. Leave your details and the
+            {typeof capacity === "number" && capacity > 1 ? ` — all ${capacity} of them` : ""}. Leave your details and the
             Centre&rsquo;s team will be in touch if one frees up. Nothing is held for you until it does.
           </>
         ) : (
@@ -478,7 +483,9 @@ export function EventRegistration({
               ? "Leave your details — your registration is recorded straight away, a copy is emailed to you, and the Centre's team will confirm your place."
               : "Leave your details — your registration is recorded straight away, and the Centre's team will confirm your place."}
             {typeof placesLeft === "number" && placesLeft > 0 && placesLeft <= 20
-              ? ` ${placesLeft} ${placesLeft === 1 ? "place" : "places"} remain.`
+              ? placesLeft === 1
+                ? " 1 place remains."
+                : ` ${placesLeft} places remain.`
               : ""}
             {closesOn ? ` Registration closes on ${closesOn}.` : ""}
           </>

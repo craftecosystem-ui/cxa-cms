@@ -485,7 +485,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       term: "Capacity",
       // `0` would be a value, not an absence, which is why DefinitionList tests for null rather than
       // falsiness — a capacity of 0 is a data error worth seeing rather than hiding.
-      value: event.capacity !== null ? `${event.capacity} places` : null,
+      value: event.capacity !== null ? `${event.capacity} ${event.capacity === 1 ? "place" : "places"}` : null,
       note:
         event.capacity !== null && phase !== "finished"
           ? `${taken} taken as of the last update to this page`
@@ -584,7 +584,12 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               page, which is how a control ends up never being seen.
             */}
             <div className="flex flex-col gap-4">
-              <EventDateBlock startsAt={event.startsAt} endsAt={event.endsAt} phase={phase} />
+              <EventDateBlock
+                startsAt={event.startsAt}
+                endsAt={event.endsAt}
+                phase={phase}
+                hasAgenda={event.agenda.length > 0}
+              />
 
               <div>
                 {/*
@@ -921,7 +926,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 </div>
               ) : null}
 
-              {event.address?.trim() && event.mode !== "ONLINE" ? (
+              {phase === "upcoming" && event.address?.trim() && event.mode !== "ONLINE" ? (
                 <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-ink-500">
                   <MapPin aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>

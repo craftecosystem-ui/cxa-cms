@@ -461,7 +461,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
       placesTaken: outcome.placesTaken,
       emailed,
       message: waitlisted
-        ? `${event.title} has reached its capacity of ${outcome.capacity ?? 0} places, so you are on the ` +
+        ? `${event.title} has reached its capacity of ${outcome.capacity ?? 0} ${outcome.capacity === 1 ? "place" : "places"}, so you are on the ` +
           "waiting list. The Centre's team will be in touch if a place comes free — you do not need to do " +
           `anything else.${receipt}`
         : "Your place is reserved. It stays provisional until the Centre's team confirms it with you." + receipt
