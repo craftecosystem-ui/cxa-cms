@@ -969,6 +969,11 @@ html[data-script] p:not(:lang(en))::first-letter {
   font-family: "CxA Language Names Nastaliq", "CxA Language Names", var(--font-sans);
 }
 
+/* The picker's search box: a name typed in its own script on an English page is drawn from the same cuts. */
+[data-language-search] {
+  font-family: var(--font-sans), "CxA Language Names";
+}
+
 /*
  * ── RIGHT TO LEFT ────────────────────────────────────────────────────────────────────────────────
  *

@@ -234,6 +234,7 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
           aria-activedescendant={active && order.includes(active) ? idOf(baseId, active) : undefined}
           autoComplete="off"
           spellCheck={false}
+          data-language-search=""
           value={query}
           placeholder={words.find}
           onChange={(event) => searchFor(event.target.value)}
@@ -290,7 +291,8 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
                   dir={isRtl(entry.code) ? "rtl" : undefined}
                   data-language-name=""
                   // Clipped across only: a mark above or below a name (Nastaliq's are deep) is never cut off.
-                  className="min-w-0 flex-1 overflow-x-clip text-ellipsis whitespace-nowrap"
+                  // Aligned to the row's start, not its own: "English" on an Urdu page, "اردو" on an English one.
+                  className="min-w-0 flex-1 overflow-x-clip text-ellipsis whitespace-nowrap [text-align:match-parent]"
                 >
                   {entry.native}
                 </span>
