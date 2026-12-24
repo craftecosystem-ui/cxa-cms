@@ -215,7 +215,8 @@ case "$phase" in
       /^--$/ { if (held != "" && !skip) print held; held = $0; next }
       { if (held != "") { if (!skip) print held; held = "" } if (!skip) print }
       END { if (held != "" && !skip) print held }
-    ' "$W/prod-public.raw.sql" > "$W/prod-public.sql"
+    ' "$W/prod-public.raw.sql" \
+      | sed -E 's/^CREATE SCHEMA "public";$/CREATE SCHEMA IF NOT EXISTS "public";/' > "$W/prod-public.sql"
     rm -f "$W/prod-public.raw.sql"
     echo "default privileges left out of the schema dump: $(grep -c 'ALTER DEFAULT PRIVILEGES' "$W/prod-public.sql" || true) remain (must be 0)"
     prod pg_dump --data-only --quote-all-identifiers --table=public._prisma_migrations -f /work/prod-prisma-migrations.sql
