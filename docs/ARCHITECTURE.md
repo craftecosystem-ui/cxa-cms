@@ -1089,12 +1089,11 @@ One Noto family per script, self-hosted in `fonts/` as that script's subset alon
 | `Olck` | sat | Noto Sans Ol Chiki | 15 KB |
 | `Taml` | ta | Noto Sans Tamil | 49 KB |
 | `Telu` | te | Noto Sans Telugu | 121 KB |
-| `Arab` | ks sd | Noto Naskh Arabic | 92 KB |
-| `Arab` + `:lang(ur)` | ur | Noto Nastaliq Urdu | 233 KB |
+| `Arab` | sd | Noto Naskh Arabic | 92 KB |
+| `Arab` + `:lang(ur)`, `:lang(ks)` | ur ks | Noto Nastaliq Urdu | 233 KB |
 
-Urdu is read in Nastaliq, so it gets it, at more than twice the size of Naskh. Sindhi cannot have it:
-Nastaliq lacks ڪ and ۾. Kashmiri could (it has ٲ ٳ ۄ ۆ), but is set in Naskh too, to save 140 KB; moving it
-means a `:lang(ks)` beside each `:lang(ur)` in `globals.css`.
+Urdu and Kashmiri are read in Nastaliq, so they get it, at more than twice the size of Naskh; it has
+Kashmiri's ٲ ٳ ۄ ۆ. Sindhi cannot have it: Nastaliq lacks ڪ and ۾, and Sindhi is printed in Naskh.
 
 They are declared in `app/script-fonts.ts`, which only the language root layout imports, with
 `preload: false` and a `unicode-range` for their script, so an English page carries none of their

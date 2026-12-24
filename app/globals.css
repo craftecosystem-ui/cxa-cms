@@ -666,7 +666,7 @@ html[data-script] {
     var(--font-noto-nastaliq-urdu, "Noto Nastaliq Urdu");
 }
 
-/* The page's own face, which goes first. Assamese is Bengali script; Urdu is read in Nastaliq. */
+/* The page's own face, which goes first. Assamese is Bengali script; Urdu and Kashmiri are read in Nastaliq. */
 html[data-script="Deva"] { --script-face: var(--font-noto-devanagari, "Noto Sans Devanagari"); }
 html[data-script="Beng"] { --script-face: var(--font-noto-bengali, "Noto Sans Bengali"); }
 html[data-script="Gujr"] { --script-face: var(--font-noto-gujarati, "Noto Sans Gujarati"); }
@@ -679,7 +679,7 @@ html[data-script="Mlym"] { --script-face: var(--font-noto-malayalam, "Noto Sans 
 html[data-script="Mtei"] { --script-face: var(--font-noto-meetei-mayek, "Noto Sans Meetei Mayek"); }
 html[data-script="Olck"] { --script-face: var(--font-noto-ol-chiki, "Noto Sans Ol Chiki"); }
 html[data-script="Arab"] { --script-face: var(--font-noto-naskh-arabic, "Noto Naskh Arabic"); }
-html[data-script="Arab"]:lang(ur) { --script-face: var(--font-noto-nastaliq-urdu, "Noto Nastaliq Urdu"); }
+html[data-script="Arab"]:is(:lang(ur), :lang(ks)) { --script-face: var(--font-noto-nastaliq-urdu, "Noto Nastaliq Urdu"); }
 
 html[data-script] body {
   --font-sans:
@@ -745,7 +745,7 @@ html[data-script] :is(h1, h2, h3, h4, .display-title):not(:lang(en)) {
  * ems deep; Nastaliq's words step down to the left from a raised start, and the face's own line is 2.5
  * ems. So the type scale's line heights are raised for the whole page, which reaches every `text-*`
  * and named `leading-*` class, and headings and running text get a floor that beats the numbered
- * `leading-*` classes and `leading-none`. Kashmiri and Sindhi are set in Naskh; Urdu in Nastaliq.
+ * `leading-*` classes and `leading-none`. Urdu and Kashmiri are set in Nastaliq; Sindhi in Naskh, as Nastaliq has no ڪ or ۾.
  */
 html[data-script="Arab"] {
   --text-xs--line-height: 1.8;
@@ -768,7 +768,7 @@ html[data-script="Arab"] {
   --leading-loose: 2.1;
 }
 
-html[data-script="Arab"]:lang(ur) {
+html[data-script="Arab"]:is(:lang(ur), :lang(ks)) {
   --text-xs--line-height: 2.1;
   --text-sm--line-height: 2.1;
   --text-base--line-height: 2.1;
@@ -793,7 +793,7 @@ html[data-script="Arab"] body {
   line-height: 1.8;
 }
 
-html[data-script="Arab"]:lang(ur) body {
+html[data-script="Arab"]:is(:lang(ur), :lang(ks)) body {
   line-height: 2.1;
 }
 
@@ -801,7 +801,7 @@ html[data-script="Arab"] :is(h1, h2, h3, h4, .display-title):not(:lang(en)) {
   line-height: 1.6;
 }
 
-html[data-script="Arab"]:lang(ur) :is(h1, h2, h3, h4, .display-title):not(:lang(en)) {
+html[data-script="Arab"]:is(:lang(ur), :lang(ks)) :is(h1, h2, h3, h4, .display-title):not(:lang(en)) {
   line-height: 1.9;
 }
 
@@ -810,7 +810,7 @@ html[data-script="Arab"]
   line-height: 1.8;
 }
 
-html[data-script="Arab"]:lang(ur)
+html[data-script="Arab"]:is(:lang(ur), :lang(ks))
   :is(p, li, dt, dd, blockquote, figcaption, td, th, address, summary, label):not(:lang(en)) {
   line-height: 2.1;
 }

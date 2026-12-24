@@ -173,10 +173,10 @@ const notoOlChiki = localFont({
 });
 
 /**
- * Arabic is one script and two faces. Naskh for Kashmiri and Sindhi: it has every letter of both,
- * Kashmiri's ٲ ٳ ۄ ۆ and Sindhi's ڄ ڃ ڇ ڌ ڏ ڙ ڪ ڱ ڻ ھ and ۾, in 94 KB. Nastaliq for Urdu, which is read in
- * it, and which app/globals.css chooses under `:lang(ur)`: 239 KB, and it lacks Sindhi's ڪ and ۾, which
- * is why it is not the face for all three. The two ranges are the same block, so whichever comes first
+ * Arabic is one script and two faces. Naskh for Sindhi: it has every letter, ڄ ڃ ڇ ڌ ڏ ڙ ڪ ڱ ڻ ھ and ۾,
+ * in 94 KB. Nastaliq for Urdu and Kashmiri, which are read in it, and which app/globals.css chooses under
+ * `:lang(ur)` and `:lang(ks)`: 239 KB, with Kashmiri's ٲ ٳ ۄ ۆ, but without Sindhi's ڪ and ۾, which is
+ * why it is not the face for all three. The two ranges are the same block, so whichever comes first
  * in a stack draws the text, and a letter Nastaliq lacks falls to Naskh after it.
  */
 const notoNaskhArabic = localFont({

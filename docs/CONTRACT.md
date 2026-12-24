@@ -90,8 +90,8 @@ Archivo Narrow; JetBrains Mono), ten of the twelve with a **true drawn italic**.
 
 Thirteen more faces are **script support, not choices**: one Noto family for each script of the
 twenty-two languages (Noto Sans Devanagari, Bengali, Gujarati, Gurmukhi, Oriya, Tamil, Telugu, Kannada,
-Malayalam, Meetei Mayek and Ol Chiki; Noto Naskh Arabic for Kashmiri and Sindhi; Noto Nastaliq Urdu for
-Urdu). Role `script`, empty `usage`, so no picker offers them. Each ships its own subset only, with a
+Malayalam, Meetei Mayek and Ol Chiki; Noto Naskh Arabic for Sindhi; Noto Nastaliq Urdu for Urdu and
+Kashmiri). Role `script`, empty `usage`, so no picker offers them. Each ships its own subset only, with a
 `unicode-range`, and is declared in **`app/script-fonts.ts`, which only the language root layout
 imports** — never in `app/root-document.tsx`, or its class would be on every English page.
 `scriptFontClass(script)` gives the classes for `<html class>`; `<html data-script>` carries the

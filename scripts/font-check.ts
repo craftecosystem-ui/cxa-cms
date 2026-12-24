@@ -287,7 +287,7 @@ for (const face of FONT_FACES) {
 // in two fonts, or not at all; and a cut app/globals.css does not declare with its own range is a file
 // nothing loads.
 
-const scripts = new Set(Object.values(LANGUAGES).map((language) => language.script).filter((script) => script !== "Latn"));
+const scripts = new Set<string>(Object.values(LANGUAGES).map((language) => language.script).filter((script) => script !== "Latn"));
 for (const script of scripts) {
   const faces = FONT_FACES.filter((face) => face.script === script);
   check(faces.length > 0, `no face in the manifest is for the ${script} script, which lib/i18n/locales.ts uses`);
