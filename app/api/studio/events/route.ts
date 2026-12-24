@@ -4,10 +4,11 @@ import { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
-import { requireCapability } from "@/lib/auth/current-user";
+import { requireCapability, requireUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
-import { canAccessStudio, canManageContent } from "@/lib/permissions";
+import { canAccessStudio } from "@/lib/permissions";
+import { assertResearchAreaExists, assertVerticalWrite, requireVerticalScope } from "@/lib/verticals";
 import { parseRichText } from "@/lib/richtext";
 import {
   assertMediaAvailable,
@@ -149,6 +150,7 @@ const eventBodySchema = z.object({
     .default(null),
   isRegistrationOpen: z.boolean().default(false),
   coverId: optionalId(),
+  researchAreaId: optionalId(),
   /**
    * The cover's per-screen framing. Accepted on creation as well as on the PATCH, because the editor is the
    * same form either way — a route that stripped it here would take a framing an editor set before their
@@ -213,6 +215,7 @@ const EVENT_SELECT = {
   coverId: true,
   // Selected beside the cover it frames, so the created row answers with the framing it was given.
   coverScreens: true,
+  researchAreaId: true,
   status: true,
   publishedAt: true,
   isFeatured: true,
@@ -294,12 +297,12 @@ export const GET = route(async (request: Request) => {
 
 export const POST = route(async (request: Request) => {
   assertSameOrigin(request);
-  const user = await requireCapability(
-    canManageContent,
-    "Creating an event needs editor access. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  requireVerticalScope(user, "event");
 
   const body = await parseStudioJson(request, eventBodySchema);
+  assertVerticalWrite(user, "event", null, body.researchAreaId ?? null);
+  await assertResearchAreaExists(body.researchAreaId);
 
   const slug = body.slug && body.slug.length > 0 ? body.slug : slugFromTitle(body.title);
   if (slug.length === 0) {
@@ -355,6 +358,7 @@ export const POST = route(async (request: Request) => {
             capacity: body.capacity,
             isRegistrationOpen: body.isRegistrationOpen,
             coverId: body.coverId,
+            researchAreaId: body.researchAreaId ?? null,
             /**
              * Absent and cleared are the same answer on a CREATE — there is no stored framing to leave
              * alone — and both mean SQL NULL. `Prisma.JsonNull` rather than a bare `null`, because on a

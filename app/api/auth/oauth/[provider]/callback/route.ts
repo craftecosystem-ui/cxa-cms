@@ -30,6 +30,7 @@ import {
 } from "@/lib/auth/oauth-cookies";
 import { applySession } from "@/lib/auth/respond";
 import { createSession, markSignedIn } from "@/lib/auth/session";
+import { claimVerticalInvites } from "@/lib/verticals";
 
 /**
  * The second half of the handshake — and the security-critical half.
@@ -464,6 +465,7 @@ export const GET = route(
               email
             }
           });
+          await claimVerticalInvites(tx, auditContext, created);
           return { ...created, createdVia: provider };
         }
       );

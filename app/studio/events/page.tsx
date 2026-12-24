@@ -9,7 +9,8 @@ import { requestSiteUrl } from "@/lib/request-origin";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { canManageContent, canPublish } from "@/lib/permissions";
+import { canManageContent, canPublish, canWorkOnEvents, canWriteVerticalRecord, verticalScope } from "@/lib/permissions";
+import { areaFilterOptions, verticalWhere } from "@/lib/verticals";
 import { LinkButton } from "@/components/ui/Button";
 import { CENTRE_TIME_ZONE, centreZoneName, describeEventDates, eventPhase } from "@/components/site/EventDateBlock";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -76,9 +77,10 @@ export default async function StudioEventsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requireStudioCapability(
-    canManageContent,
-    "Events need editor access or higher. An administrator can raise yours."
+    canWorkOnEvents,
+    "Events need editor access or higher, or a research area you contribute to."
   );
+  const scope = verticalScope(user, "event") ?? { all: false, areaIds: [] };
 
   const raw = await searchParams;
   const query = firstValue(raw.q).trim();
@@ -87,6 +89,7 @@ export default async function StudioEventsPage({
   const modeRaw = firstValue(raw.mode);
   const mode = MODES.find((value) => value === modeRaw) ?? null;
   const when = firstValue(raw.when);
+  const areaFilter = firstValue(raw.area);
   const sortKey = firstValue(raw.sort);
   const direction = firstValue(raw.dir) === "asc" ? "asc" : "desc";
   const requestedPage = Number.parseInt(firstValue(raw.page), 10);
@@ -110,9 +113,11 @@ export default async function StudioEventsPage({
 
   const where: Prisma.CoeEventWhereInput = {
     deletedAt: null,
+    AND: [verticalWhere(scope)],
     ...(status ? { status } : {}),
     ...(mode ? { mode } : {}),
     ...(when === "upcoming" ? unfinished : when === "past" ? finished : {}),
+    ...(areaFilter.length > 0 ? { researchArea: { slug: areaFilter } } : {}),
     ...(query.length > 0
       ? {
           OR: [
@@ -145,6 +150,7 @@ export default async function StudioEventsPage({
         id: true,
         title: true,
         slug: true,
+        researchAreaId: true,
         status: true,
         publishedAt: true,
         deletedAt: true,
@@ -235,7 +241,7 @@ export default async function StudioEventsPage({
       capacity: row.capacity,
       isRegistrationOpen: row.isRegistrationOpen,
       // Deleting is stricter than editing, and taking a live event off the site is a publishing act.
-      canDelete: canManageContent(user) && (!live || mayPublish)
+      canDelete: canWriteVerticalRecord(user, "event", row) && (!live || mayPublish)
     };
   });
 
@@ -262,8 +268,12 @@ export default async function StudioEventsPage({
         page={currentPage}
         pageSize={PAGE_SIZE}
         siteOrigin={(await requestSiteUrl()).replace(/\/+$/, "")}
-        filtersActive={query.length > 0 || status !== null || mode !== null || when.length > 0}
+        filtersActive={
+          query.length > 0 || status !== null || mode !== null || when.length > 0 || areaFilter.length > 0
+        }
         timeZoneLabel={centreZoneName(now, "long") || CENTRE_TIME_ZONE}
+        canSeeRegistrations={canManageContent(user)}
+        areaOptions={await areaFilterOptions(scope)}
       />
     </div>
   );

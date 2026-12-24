@@ -5,7 +5,7 @@ import { requireStudioCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
-import { ROLES_DESCENDING, canAuthor, hasRank } from "@/lib/permissions";
+import { ROLES_DESCENDING, canWorkOnNews, hasRank, verticalScope } from "@/lib/permissions";
 import { HelpText } from "@/components/studio/HelpText";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { ArticleEditor, type ArticleValue } from "../[id]/ArticleEditor";
@@ -35,7 +35,7 @@ const TAG_SUGGESTION_LIMIT = 60;
 
 export default async function StudioNewArticlePage() {
   const user = await requireStudioCapability(
-    canAuthor,
+    canWorkOnNews,
     "Writing a news article needs author access or higher. An administrator can raise yours."
   );
 
@@ -75,6 +75,10 @@ export default async function StudioNewArticlePage() {
     coverScreens: null,
     authorId: user.id,
     categoryId: null,
+    researchAreaId: (() => {
+      const scope = verticalScope(user, "post");
+      return scope && !scope.all ? (scope.areaIds[0] ?? null) : null;
+    })(),
     tags: [],
     relatedIds: [],
     isFeatured: false,

@@ -16,9 +16,11 @@ import {
   userAgent
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
-import { requireCapability, type SessionUser } from "@/lib/auth/current-user";
+import { requireUser, type SessionUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { canManageResearch, canPublish } from "@/lib/permissions";
+import { canPublish, holdsLiveEditForReview } from "@/lib/permissions";
+import { holdLiveEdit } from "@/lib/pending-edits";
+import { assertInScope, assertScopedRemoval, assertVerticalWrite, requireVerticalScope } from "@/lib/verticals";
 import { indexDocument, removeDocument, searchDocFromPublication, searchUrlFor } from "@/lib/search/index";
 import { unique } from "@/lib/utils";
 
@@ -253,10 +255,8 @@ async function recordRename(tx: TxClient, fromSlug: string, toSlug: string): Pro
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const GET = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
-  await requireCapability(
-    canManageResearch,
-    "Publications need researcher access or higher. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  const scope = requireVerticalScope(user, "publication");
 
   const { id } = await context.params;
 
@@ -274,6 +274,7 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
   });
 
   if (!publication) throw notFound("That publication");
+  assertInScope(scope, publication);
   return ok(publication);
 });
 
@@ -284,16 +285,16 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
 export const PATCH = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
   assertSameOrigin(request);
 
-  const user = await requireCapability(
-    canManageResearch,
-    "Editing a publication needs researcher access or higher. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  requireVerticalScope(user, "publication");
 
   const { id } = await context.params;
+  const rawRequest = request.clone();
   const body = await parseJson(request, PatchBody);
 
   const before = await prisma.publication.findFirst({ where: { id, deletedAt: null } });
   if (!before) throw notFound("That publication");
+  assertVerticalWrite(user, "publication", before, "researchAreaId" in body ? (body.researchAreaId ?? null) : undefined);
 
   assertMayChangeStatus(user, body.status, before);
 
@@ -328,6 +329,10 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   }
 
   // The UNCHECKED variant: it is the one that exposes the raw `researchAreaId` and `pdfFileId` columns.
+  if (holdsLiveEditForReview(user, "publication", before)) {
+    return holdLiveEdit({ request, rawRequest, user, kind: "publication", recordId: id, parsed: body });
+  }
+
   const data: Prisma.PublicationUncheckedUpdateInput = {};
   if (body.title !== undefined) data.title = body.title;
   if (body.slug !== undefined) data.slug = body.slug;
@@ -423,10 +428,8 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
 export const DELETE = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
   assertSameOrigin(request);
 
-  const user = await requireCapability(
-    canManageResearch,
-    "Removing a publication needs researcher access or higher. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  const scope = requireVerticalScope(user, "publication");
 
   const { id } = await context.params;
 
@@ -439,10 +442,13 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
       year: true,
       status: true,
       doi: true,
+      researchAreaId: true,
       _count: { select: { authors: true, projects: true } }
     }
   });
   if (!publication) throw notFound("That publication");
+  assertVerticalWrite(user, "publication", publication);
+  assertScopedRemoval(user, scope, publication);
 
   const wasLive = isLive({ status: publication.status, publishedAt: null });
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 import { cache } from "react";
 import { ExternalLink } from "lucide-react";
 
@@ -10,7 +10,9 @@ import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
-import { canManageContent } from "@/lib/permissions";
+import { belongsToVertical, canPublish, canWorkOnEvents, holdsLiveEditForReview, verticalScope } from "@/lib/permissions";
+import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CENTRE_TIME_ZONE, centreZoneName } from "@/components/site/EventDateBlock";
 import { HelpText } from "@/components/studio/HelpText";
@@ -80,6 +82,7 @@ const loadEvent = cache(async (id: string) => {
       // The framing is fetched with the cover it frames: the editor's panel opens on what is stored, and a
       // form handed nothing would silently offer to overwrite a framing already in force.
       coverScreens: true,
+      researchAreaId: true,
       status: true,
       publishedAt: true,
       deletedAt: true,
@@ -147,6 +150,7 @@ function blankEvent(): EventValue {
     speakerIds: [],
     tags: [],
     agenda: [],
+    researchAreaId: null,
     status: "DRAFT",
     publishedAt: null,
     isFeatured: false
@@ -159,14 +163,19 @@ export default async function StudioEventPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await requireStudioCapability(
-    canManageContent,
-    "Editing an event needs editor access or higher. An administrator can raise yours."
+    canWorkOnEvents,
+    "Editing an event needs editor access or higher, or a research area you contribute to."
   );
+  const scope = verticalScope(user, "event") ?? { all: false, areaIds: [] };
 
   const { id } = await params;
   const creating = id === NEW_SEGMENT;
   const event = await loadEvent(id);
   if (!creating && !event) notFound();
+  if (event && !scope.all && !belongsToVertical(event, scope.areaIds)) forbidden();
+  const holdForReview = event ? holdsLiveEditForReview(user, "event", event) : false;
+  const pending = event ? await pendingEditFor("event", event.id, user.id) : null;
+  const held = event && holdForReview ? await ownHeldChanges("event", event.id, user.id) : null;
 
   const tagRows = await prisma.tag.findMany({
     // Most used first, so the suggestions are the labels the site actually files under.
@@ -176,7 +185,7 @@ export default async function StudioEventPage({
   });
 
   const initial: EventValue = event
-    ? {
+    ? withHeldValues<EventValue>({
         title: event.title,
         slug: event.slug,
         // Nullable columns arrive as `""`: a controlled input handed null switches to uncontrolled, and it
@@ -222,11 +231,12 @@ export default async function StudioEventPage({
             endsAt: item.endsAt?.toISOString() ?? null
           })
         ),
+        researchAreaId: event.researchAreaId,
         status: event.status,
         publishedAt: event.publishedAt?.toISOString() ?? null,
         isFeatured: event.isFeatured
-      }
-    : blankEvent();
+      }, held)
+    : { ...blankEvent(), researchAreaId: scope.all ? null : (scope.areaIds[0] ?? null) };
 
   const origin = (await requestSiteUrl()).replace(/\/+$/, "");
   const live = event ? isLive(event) : false;
@@ -281,7 +291,16 @@ export default async function StudioEventPage({
         </HelpText>
       ) : null}
 
+      {pending ? (
+        <PendingEditPanel
+          view={held ? { ...pending, fields: [] } : pending}
+          canDecide={canPublish(user)}
+          formShowsHeld={held !== null}
+        />
+      ) : null}
+
       <EventEditor
+        holdForReview={holdForReview}
         mode={creating ? "create" : "edit"}
         eventId={event?.id ?? null}
         initial={initial}

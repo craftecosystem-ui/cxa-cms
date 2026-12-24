@@ -156,6 +156,10 @@
       "model": "Partner",
       "namespace": "public"
     },
+    "pending_edits": {
+      "model": "PendingEdit",
+      "namespace": "public"
+    },
     "people": {
       "model": "Person",
       "namespace": "public"
@@ -210,6 +214,18 @@
     },
     "redirects": {
       "model": "Redirect",
+      "namespace": "public"
+    },
+    "research_area_contributor_invites": {
+      "model": "ResearchAreaContributorInvite",
+      "namespace": "public"
+    },
+    "research_area_contributors": {
+      "model": "ResearchAreaContributor",
+      "namespace": "public"
+    },
+    "research_area_members": {
+      "model": "ResearchAreaMember",
       "namespace": "public"
     },
     "research_areas": {
@@ -964,6 +980,13 @@
                   "kind": "scalar"
                 }
               },
+              "researchAreaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "slug": {
                 "nullable": false,
                 "type": {
@@ -1092,6 +1115,22 @@
                   "namespace": "public"
                 }
               },
+              "researchArea": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "researchAreaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchArea",
+                  "namespace": "public"
+                }
+              },
               "speakers": {
                 "cardinality": "1:N",
                 "on": {
@@ -1181,6 +1220,9 @@
                 },
                 "registrationUrl": {
                   "column": "registrationUrl"
+                },
+                "researchAreaId": {
+                  "column": "researchAreaId"
                 },
                 "slug": {
                   "column": "slug"
@@ -6228,6 +6270,133 @@
               "table": "partners"
             }
           },
+          "PendingEdit": {
+            "fields": {
+              "authorId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "baseUpdatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "changes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "entityId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "entityType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "researchAreaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "author": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "authorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "authorId": {
+                  "column": "authorId"
+                },
+                "baseUpdatedAt": {
+                  "column": "baseUpdatedAt"
+                },
+                "changes": {
+                  "column": "changes"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "entityId": {
+                  "column": "entityId"
+                },
+                "entityType": {
+                  "column": "entityType"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "researchAreaId": {
+                  "column": "researchAreaId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "pending_edits"
+            }
+          },
           "Person": {
             "fields": {
               "bio": {
@@ -6508,6 +6677,21 @@
                   "model": "PublicationAuthor",
                   "namespace": "public"
                 }
+              },
+              "verticals": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "personId"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchAreaMember",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -6710,6 +6894,13 @@
                   "kind": "scalar"
                 }
               },
+              "researchAreaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "seoDescription": {
                 "nullable": true,
                 "type": {
@@ -6895,6 +7086,22 @@
                   "namespace": "public"
                 }
               },
+              "researchArea": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "researchAreaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchArea",
+                  "namespace": "public"
+                }
+              },
               "tags": {
                 "cardinality": "1:N",
                 "on": {
@@ -6954,6 +7161,9 @@
                 },
                 "readingMinutes": {
                   "column": "readingMinutes"
+                },
+                "researchAreaId": {
+                  "column": "researchAreaId"
                 },
                 "seoDescription": {
                   "column": "seoDescription"
@@ -8817,6 +9027,21 @@
               }
             },
             "relations": {
+              "contributors": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "researchAreaId"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchAreaContributor",
+                  "namespace": "public"
+                }
+              },
               "cover": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -8830,6 +9055,66 @@
                 },
                 "to": {
                   "model": "MediaAsset",
+                  "namespace": "public"
+                }
+              },
+              "events": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "researchAreaId"
+                  ]
+                },
+                "to": {
+                  "model": "CoeEvent",
+                  "namespace": "public"
+                }
+              },
+              "invites": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "researchAreaId"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchAreaContributorInvite",
+                  "namespace": "public"
+                }
+              },
+              "members": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "researchAreaId"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchAreaMember",
+                  "namespace": "public"
+                }
+              },
+              "posts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "researchAreaId"
+                  ]
+                },
+                "to": {
+                  "model": "Post",
                   "namespace": "public"
                 }
               },
@@ -8914,6 +9199,300 @@
               },
               "namespaceId": "public",
               "table": "research_areas"
+            }
+          },
+          "ResearchAreaContributor": {
+            "fields": {
+              "addedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "addedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "researchAreaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "addedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "addedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "researchArea": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "researchAreaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchArea",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "addedAt": {
+                  "column": "addedAt"
+                },
+                "addedById": {
+                  "column": "addedById"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "researchAreaId": {
+                  "column": "researchAreaId"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "research_area_contributors"
+            }
+          },
+          "ResearchAreaContributorInvite": {
+            "fields": {
+              "addedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "addedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "researchAreaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "addedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "addedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "researchArea": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "researchAreaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchArea",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "addedAt": {
+                  "column": "addedAt"
+                },
+                "addedById": {
+                  "column": "addedById"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "researchAreaId": {
+                  "column": "researchAreaId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "research_area_contributor_invites"
+            }
+          },
+          "ResearchAreaMember": {
+            "fields": {
+              "personId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "researchAreaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "role": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "person": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "personId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Person",
+                  "namespace": "public"
+                }
+              },
+              "researchArea": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "researchAreaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchArea",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "personId": {
+                  "column": "personId"
+                },
+                "position": {
+                  "column": "position"
+                },
+                "researchAreaId": {
+                  "column": "researchAreaId"
+                },
+                "role": {
+                  "column": "role"
+                }
+              },
+              "namespaceId": "public",
+              "table": "research_area_members"
             }
           },
           "Revision": {
@@ -10050,6 +10629,21 @@
                   "namespace": "public"
                 }
               },
+              "pendingEdits": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "authorId"
+                  ]
+                },
+                "to": {
+                  "model": "PendingEdit",
+                  "namespace": "public"
+                }
+              },
               "revisions": {
                 "cardinality": "1:N",
                 "on": {
@@ -10107,6 +10701,51 @@
                 },
                 "to": {
                   "model": "MediaAsset",
+                  "namespace": "public"
+                }
+              },
+              "verticalGrants": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchAreaContributor",
+                  "namespace": "public"
+                }
+              },
+              "verticalGrantsAdded": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "addedById"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchAreaContributor",
+                  "namespace": "public"
+                }
+              },
+              "verticalInvitesAdded": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "addedById"
+                  ]
+                },
+                "to": {
+                  "model": "ResearchAreaContributorInvite",
                   "namespace": "public"
                 }
               }
@@ -12453,6 +13092,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "researchAreaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "slug": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -12515,6 +13159,27 @@
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "events_researchAreaId_idx"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "researchAreaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "events"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_areas"
+                  }
+                },
+                {
                   "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
@@ -12539,6 +13204,13 @@
                     "deletedAt"
                   ],
                   "name": "events_deletedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "researchAreaId"
+                  ],
+                  "name": "events_researchAreaId_idx",
                   "unique": false
                 },
                 {
@@ -15203,6 +15875,111 @@
               },
               "uniques": []
             },
+            "pending_edits": {
+              "columns": {
+                "authorId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "baseUpdatedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "changes": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "entityId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "entityType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "researchAreaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "authorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "pending_edits"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "entityType",
+                    "entityId"
+                  ],
+                  "name": "pending_edits_entityType_entityId_key",
+                  "unique": true
+                },
+                {
+                  "columns": [
+                    "researchAreaId"
+                  ],
+                  "name": "pending_edits_researchAreaId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "people": {
               "columns": {
                 "bio": {
@@ -15610,6 +16387,11 @@
                   "dataType": "pg/int4",
                   "nullable": true
                 },
+                "researchAreaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "seoDescription": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -15711,6 +16493,27 @@
                   }
                 },
                 {
+                  "index": {
+                    "name": "posts_researchAreaId_idx"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "researchAreaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "posts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_areas"
+                  }
+                },
+                {
                   "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
@@ -15760,6 +16563,13 @@
                     "deletedAt"
                   ],
                   "name": "posts_deletedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "researchAreaId"
+                  ],
+                  "name": "posts_researchAreaId_idx",
                   "unique": false
                 },
                 {
@@ -16964,6 +17774,323 @@
               "primaryKey": {
                 "columns": [
                   "id"
+                ]
+              },
+              "uniques": []
+            },
+            "research_area_contributor_invites": {
+              "columns": {
+                "addedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "addedById": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "researchAreaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "research_area_contributor_invites_researchAreaId_email_key"
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "researchAreaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_area_contributor_invites"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_areas"
+                  }
+                },
+                {
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "addedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_area_contributor_invites"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "email"
+                  ],
+                  "name": "research_area_contributor_invites_email_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "researchAreaId",
+                    "email"
+                  ],
+                  "name": "research_area_contributor_invites_researchAreaId_email_key",
+                  "unique": true
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "research_area_contributors": {
+              "columns": {
+                "addedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "addedById": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "researchAreaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "research_area_contributors_researchAreaId_userId_key"
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "researchAreaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_area_contributors"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_areas"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "research_area_contributors_userId_idx"
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_area_contributors"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "addedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_area_contributors"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "researchAreaId",
+                    "userId"
+                  ],
+                  "name": "research_area_contributors_researchAreaId_userId_key",
+                  "unique": true
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "research_area_contributors_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "research_area_members": {
+              "columns": {
+                "personId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "position": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "researchAreaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "role": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "research_area_members_personId_idx"
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "personId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_area_members"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "people"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "research_area_members_researchAreaId_position_idx"
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "researchAreaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_area_members"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "research_areas"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "personId"
+                  ],
+                  "name": "research_area_members_personId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "researchAreaId",
+                    "position"
+                  ],
+                  "name": "research_area_members_researchAreaId_position_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "researchAreaId",
+                  "personId"
                 ]
               },
               "uniques": []
@@ -18308,10 +19435,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "16aa1cec5433b8f14e307c5301d6936b4f08a48bf875b1ce673173128b9e3c32"
+    "storageHash": "d1575b7fe2a06091818b88daa9f3dc3732da0baa900155988dfb6e7ead374a85"
   },
   "execution": {
-    "executionHash": "50c68e5420c7242d9bf84a5c8ceee679edac09adc87ba1776eb36310f43b68c5",
+    "executionHash": "8dd5a26e65c9e792b0789ed6c2f8c8c2dcb9fb6f6c58a4895aec330df470b4e7",
     "mutations": {
       "defaults": [
         {
@@ -19262,6 +20389,52 @@
             }
           },
           "ref": {
+            "entry": "pending_edits",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "pending_edits",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "pending_edits",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "people",
             "field": "createdAt",
             "namespace": "public"
@@ -19480,6 +20653,56 @@
           },
           "ref": {
             "entry": "redirects",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "research_area_contributor_invites",
+            "field": "addedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "research_area_contributor_invites",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "research_area_contributors",
+            "field": "addedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "research_area_contributors",
             "field": "id",
             "namespace": "public"
           }

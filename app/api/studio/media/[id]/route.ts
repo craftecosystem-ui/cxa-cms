@@ -14,8 +14,9 @@ import {
 import { parseStudioJson } from "@/lib/studio/crud";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
+import { assertOwnMediaChange, mediaLocks } from "@/lib/verticals";
 import { mediaPurgeAfterDays } from "@/lib/env";
-import { canManageMedia } from "@/lib/permissions";
+import { canUseMediaLibrary } from "@/lib/permissions";
 import { unique } from "@/lib/utils";
 
 /**
@@ -328,9 +329,9 @@ function auditContext(request: NextRequest, actor: { id: string; email: string }
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const GET = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
-  await requireCapability(
-    canManageMedia,
-    "The media library needs media manager access or higher. An administrator can raise yours."
+  const viewer = await requireCapability(
+    canUseMediaLibrary,
+    "The media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const { id } = await context.params;
@@ -388,7 +389,14 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
    * anything. See the header: the browser cannot read `MEDIA_PURGE_AFTER_DAYS` itself, and a panel that
    * guesses 30 would go on saying 30 the day an administrator sets it to 7.
    */
-  return ok({ ...row, usage, usageTruncated: truncated, duplicates, recoveryDays: mediaPurgeAfterDays() });
+  return ok({
+    ...row,
+    usage,
+    usageTruncated: truncated,
+    duplicates,
+    recoveryDays: mediaPurgeAfterDays(),
+    lockedReason: (await mediaLocks(viewer, [id])).get(id) ?? null
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -526,11 +534,12 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   assertSameOrigin(request);
 
   const user = await requireCapability(
-    canManageMedia,
-    "Changing a file in the media library needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "Changing a file in the media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const { id } = await context.params;
+  await assertOwnMediaChange(user, id);
   const body = await parseStudioJson(request, PatchBody);
 
   const before = await prisma.mediaAsset.findFirst({ where: { id, deletedAt: null } });
@@ -639,11 +648,12 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
   assertSameOrigin(request);
 
   const user = await requireCapability(
-    canManageMedia,
-    "Removing a file from the media library needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "Removing a file from the media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const { id } = await context.params;
+  await assertOwnMediaChange(user, id);
 
   const asset = await prisma.mediaAsset.findFirst({
     where: { id, deletedAt: null },

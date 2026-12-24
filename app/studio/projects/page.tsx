@@ -4,7 +4,8 @@ import { Plus } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
-import { canManageResearch, canPublish } from "@/lib/permissions";
+import { canManageResearch, canPublish, canWorkOnProjects, verticalScope } from "@/lib/permissions";
+import { verticalWhere } from "@/lib/verticals";
 import { unique } from "@/lib/utils";
 import { LinkButton } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
@@ -140,9 +141,11 @@ export default async function StudioProjectsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requireStudioCapability(
-    canManageResearch,
-    "Projects need researcher access or higher. An administrator can raise yours."
+    canWorkOnProjects,
+    "Projects need researcher access or higher, or a research area you contribute to."
   );
+  const scope = verticalScope(user, "project") ?? { all: false, areaIds: [] };
+  const scoped = verticalWhere(scope);
 
   const raw = await searchParams;
   const query = one(raw.q).trim();
@@ -161,13 +164,13 @@ export default async function StudioProjectsPage({
 
   const [areaRows, yearScan] = await Promise.all([
     prisma.researchArea.findMany({
-      where: { deletedAt: null },
+      where: { deletedAt: null, ...(scope.all ? {} : { id: { in: [...scope.areaIds] } }) },
       select: { slug: true, title: true },
       orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
       take: AREA_OPTION_LIMIT + 1
     }),
     prisma.project.findMany({
-      where: { deletedAt: null, startedOn: { not: null } },
+      where: { deletedAt: null, startedOn: { not: null }, ...scoped },
       select: { startedOn: true },
       orderBy: { startedOn: "desc" },
       take: YEAR_SCAN_LIMIT + 1
@@ -190,6 +193,7 @@ export default async function StudioProjectsPage({
 
   const where: Prisma.ProjectWhereInput = {
     deletedAt: null,
+    AND: [scoped],
     ...(status ? { status } : {}),
     ...(stage ? { state: stage } : {}),
     ...(areaValue === "none"
@@ -311,7 +315,7 @@ export default async function StudioProjectsPage({
               options: [
                 ...areas.map((area) => ({ value: area.slug, label: area.title })),
                 // A reserved word, not an empty value — see the header.
-                { value: "none", label: "Not filed under an area" }
+                ...(scope.all ? [{ value: "none", label: "Not filed under an area" }] : [])
               ]
             },
             {

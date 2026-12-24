@@ -132,6 +132,9 @@ const PUBLIC_PATHS = [
   "/api/public/stats"
 ];
 
+const AREA_PAGE_PATHS: string[] = [];
+const HOST_AREA_SLUG = `${CONTROL_MARKER.toLowerCase()}-host-area`;
+
 /** The search index row a fixture would have had, had it been saved through the studio. */
 interface IndexRow {
   entityType: string;
@@ -164,6 +167,7 @@ function leakSignatures(fixture: Fixture): string[] {
 
 async function createFixtures(): Promise<Fixture[]> {
   const fixtures: Fixture[] = [];
+  const markedPeople: string[] = [];
   const draftSlug = `${MARKER.toLowerCase()}-draft`;
   const deletedSlug = `${MARKER.toLowerCase()}-deleted`;
 
@@ -290,6 +294,7 @@ async function createFixtures(): Promise<Fixture[]> {
         deletedAt
       }
     });
+    markedPeople.push(person.id);
     record({
       label: `Person (${state})`,
       entityType: "person",
@@ -401,6 +406,18 @@ async function createFixtures(): Promise<Fixture[]> {
       remove: () => prisma.page.delete({ where: { id: page.id } })
     });
   }
+
+  const hostArea = await prisma.researchArea.create({
+    data: {
+      slug: HOST_AREA_SLUG,
+      title: `${CONTROL_MARKER} host area`,
+      status: "PUBLISHED",
+      publishedAt: new Date(),
+      members: { create: markedPeople.map((personId, position) => ({ personId, position })) }
+    },
+    select: { slug: true }
+  });
+  AREA_PAGE_PATHS.push(`/research/${hostArea.slug}`);
 
   return fixtures;
 }
@@ -685,7 +702,7 @@ async function main(): Promise<void> {
     await probeSearchSurfaces(failures);
 
     // 1. No listing, feed, search result or sitemap entry may contain the marker.
-    for (const path of PUBLIC_PATHS) {
+    for (const path of [...PUBLIC_PATHS, ...AREA_PAGE_PATHS]) {
       const { status, body } = await fetchText(path);
 
       // A search surface echoes what was typed, and the marker IS what was typed, so the marker alone
@@ -758,6 +775,7 @@ async function main(): Promise<void> {
   } finally {
     // Always, even on a throw. Leaving marker rows behind would make the NEXT run report false leaks
     // and would put fictional content in a database somebody may then publish from.
+    await prisma.researchArea.deleteMany({ where: { slug: HOST_AREA_SLUG } });
     let removed = 0;
     for (const fixture of fixtures.reverse()) {
       try {

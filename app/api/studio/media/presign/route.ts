@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 import { ApiError, assertSameOrigin, badRequest, ok, parseJson, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { canUseMediaLibrary } from "@/lib/permissions";
 import { presignUpload, requireStorage } from "@/lib/storage/client";
 import { buildObjectKey } from "@/lib/storage/keys";
 import { isSvg } from "@/lib/storage/derivatives";
@@ -183,8 +183,8 @@ export const POST = route(async (request: NextRequest) => {
   // The capability check is the boundary, not the media screen's own guard. A client guard that only
   // hides a control is not a guard (contract §1.7).
   const user = await requireCapability(
-    canManageMedia,
-    "Uploading to the media library needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "Uploading to the media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   // A 503 rather than a 500: unconfigured storage is a deployment state, not a bug, and the message

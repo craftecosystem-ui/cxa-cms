@@ -3,6 +3,7 @@ import { Lock, LayoutDashboard } from "lucide-react";
 
 import { currentUser } from "@/lib/auth/current-user";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/permissions";
+import { contributedAreas } from "@/lib/verticals";
 
 /**
  * "You are signed in, and this is not yours to open."
@@ -41,6 +42,7 @@ export default async function Forbidden() {
   // `currentUser()` is cached per request and returns null rather than throwing, so this stays safe
   // even for the edge case of a session that expired between the guard and this render.
   const user = await currentUser();
+  const areas = user ? await contributedAreas(user.verticalAreaIds) : [];
 
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col justify-center px-5 py-16 sm:px-8">
@@ -51,8 +53,9 @@ export default async function Forbidden() {
       <h1 className="display-title mt-6 text-3xl md:text-4xl">This is not part of your access</h1>
 
       <p className="mt-4 text-base leading-7 text-ink-700">
-        You are signed in, and the page you asked for is restricted to a higher level of access than
-        your account holds. Nothing has gone wrong.
+        {areas.length > 0
+          ? "You are signed in, and this is outside the research areas you contribute to, or it needs an editor. Nothing has gone wrong."
+          : "You are signed in, and the page you asked for is restricted to a higher level of access than your account holds. Nothing has gone wrong."}
       </p>
 
       {user ? (
@@ -62,9 +65,14 @@ export default async function Forbidden() {
           <p className="mt-4 text-sm text-ink-500">Your access level</p>
           <p className="mt-1 font-medium text-ink-900">{ROLE_LABELS[user.role]}</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-700">{ROLE_DESCRIPTIONS[user.role]}</p>
+          {areas.length > 0 ? (
+            <>
+              <p className="mt-4 text-sm text-ink-500">You contribute to</p>
+              <p className="mt-1 font-medium text-ink-900">{areas.map((area) => area.title).join(", ")}</p>
+            </>
+          ) : null}
           <p className="mt-4 text-sm leading-relaxed text-ink-500">
-            An administrator can raise this. Quoting the two lines above is enough for them to make the
-            change.
+            An administrator can raise this. Quoting the lines above is enough for them to make the change.
           </p>
         </div>
       ) : null}

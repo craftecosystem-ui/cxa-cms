@@ -57,6 +57,7 @@ import { ResultSummary } from "@/components/site/ResultSummary";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { liveStatusWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
+import { listablePersonWhere } from "@/lib/people/roster";
 import { pageMetadata } from "@/lib/seo";
 import { cn, stableHash, truncateWords } from "@/lib/utils";
 import { prerenderSafe } from "@/lib/prerender";
@@ -73,6 +74,7 @@ const AREA_LIMIT = 48;
 const GRAPH_PROJECT_LIMIT = 40;
 /** How many people of one project become nodes. A twelve-author project would otherwise be a fan. */
 const GRAPH_COLLABORATORS_PER_PROJECT = 4;
+const GRAPH_MEMBERS_PER_AREA = 6;
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
@@ -121,7 +123,7 @@ export const revalidate = 300;
 export default async function ResearchIndexPage() {
   const live = liveStatusWhere();
 
-  const [areas, areaTotal, graphProjects, graphProjectTotal] = await prerenderSafe(
+  const [areas, areaTotal, graphProjects, graphProjectTotal, areaMembers] = await prerenderSafe(
     "research",
     () =>
       Promise.all([
@@ -169,9 +171,18 @@ export default async function ResearchIndexPage() {
             _count: { select: { members: { where: { person: { ...live, isVisible: true } } } } }
           }
         }),
-        prisma.project.count({ where: { ...live, researchAreaId: { not: null } } })
+        prisma.project.count({ where: { ...live, researchAreaId: { not: null } } }),
+        prisma.researchAreaMember.findMany({
+          where: { researchArea: live, person: listablePersonWhere() },
+          orderBy: [{ researchAreaId: "asc" }, { position: "asc" }, { personId: "asc" }],
+          select: {
+            researchAreaId: true,
+            role: true,
+            person: { select: { id: true, slug: true, name: true, designation: true } }
+          }
+        })
       ]),
-    [[], 0, [], 0]
+    [[], 0, [], 0, []]
   );
 
   const areasTruncated = areaTotal > areas.length;
@@ -247,6 +258,42 @@ export default async function ResearchIndexPage() {
     }
   }
 
+  const joined = new Set(edges.map((edge) => `${edge.from}:${edge.to}`));
+  const membersDrawn = new Map<string, number>();
+  let areaMembersOmitted = 0;
+  for (const member of areaMembers) {
+    const areaId = member.researchAreaId;
+    const person = member.person;
+    if (!areaIds.has(areaId) || joined.has(`${areaId}:${person.id}`)) continue;
+    const drawn = membersDrawn.get(areaId) ?? 0;
+    if (drawn >= GRAPH_MEMBERS_PER_AREA) {
+      areaMembersOmitted += 1;
+      continue;
+    }
+    membersDrawn.set(areaId, drawn + 1);
+    joined.add(`${areaId}:${person.id}`);
+    const existing = collaboratorNodes.get(person.id);
+    if (existing) {
+      existing.weight += 1;
+    } else {
+      collaboratorNodes.set(person.id, {
+        id: person.id,
+        label: person.name,
+        href: `/people/${person.slug}`,
+        kind: "collaborator",
+        weight: 1,
+        detail: person.designation?.trim() || null
+      });
+    }
+    edges.push({
+      id: `area:${areaId}:${person.id}`,
+      from: areaId,
+      to: person.id,
+      label: member.role?.trim() || "Named on this area"
+    });
+    edgesByArea.set(areaId, (edgesByArea.get(areaId) ?? 0) + 1);
+  }
+
   const areaNodes: ResearchGraphNode[] = areas.map((area) => ({
     id: area.id,
     label: area.title,
@@ -266,6 +313,7 @@ export default async function ResearchIndexPage() {
     projectsDrawn,
     projectTotal: graphProjectTotal,
     collaboratorsOmitted,
+    areaMembersOmitted,
     projectsWithNoDrawnTeam,
     areasDrawn: areas.length,
     areaTotal
@@ -340,12 +388,12 @@ export default async function ResearchIndexPage() {
             title="How the areas connect"
             description={
               graphHasLines
-                ? "Every research area is a node; every line is a project, joining an area to one of the people working on it. A person sitting between two areas works across both — which is the fact this diagram exists to show."
+                ? "Every research area is a node; every line joins an area to one of its people, through a project or as someone the area names. A person sitting between two areas works across both — which is the fact this diagram exists to show."
                 : // Deliberately makes no claim about WHY it is bare. There are two reasons (no project
                   // names one of these areas; the projects that do have nobody published on them), the
                   // note under the figure states whichever one is true, and a second guess here would
                   // be the same "caption outran the drawing" defect in a new place.
-                  "Every research area below is a node, and a line would be a project joining an area to one of the people working on it. Nothing joins them yet, so the areas are drawn on their own."
+                  "Every research area below is a node, and a line would join an area to one of its people. Nothing joins them yet, so the areas are drawn on their own."
             }
             className="mb-10"
           />
@@ -366,8 +414,8 @@ export default async function ResearchIndexPage() {
 }
 
 /** "1 project" / "4 projects" — pluralised once, used in three places. */
-function countPhrase(count: number, noun: string): string {
-  return `${count} ${count === 1 ? noun : `${noun}s`}`;
+function countPhrase(count: number, noun: string, plural = `${noun}s`): string {
+  return `${count} ${count === 1 ? noun : plural}`;
 }
 
 /**
@@ -381,6 +429,7 @@ function buildGraphNote(facts: {
   projectsDrawn: number;
   projectTotal: number;
   collaboratorsOmitted: number;
+  areaMembersOmitted: number;
   projectsWithNoDrawnTeam: number;
   areasDrawn: number;
   areaTotal: number;
@@ -406,7 +455,12 @@ function buildGraphNote(facts: {
   }
   if (facts.collaboratorsOmitted > 0) {
     sentences.push(
-      `Each project shows at most ${GRAPH_COLLABORATORS_PER_PROJECT} of its team, so ${countPhrase(facts.collaboratorsOmitted, "person")} working on these projects ${facts.collaboratorsOmitted === 1 ? "is" : "are"} not drawn. Each project page lists its full team.`
+      `Each project shows at most ${GRAPH_COLLABORATORS_PER_PROJECT} of its team, so ${countPhrase(facts.collaboratorsOmitted, "person", "people")} working on these projects ${facts.collaboratorsOmitted === 1 ? "is" : "are"} not drawn. Each project page lists its full team.`
+    );
+  }
+  if (facts.areaMembersOmitted > 0) {
+    sentences.push(
+      `Each area shows at most ${GRAPH_MEMBERS_PER_AREA} of the people it names, so ${countPhrase(facts.areaMembersOmitted, "person", "people")} ${facts.areaMembersOmitted === 1 ? "is" : "are"} not drawn. Each area's page lists them all.`
     );
   }
   if (facts.areaTotal > facts.areasDrawn) {

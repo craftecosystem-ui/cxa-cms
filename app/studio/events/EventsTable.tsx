@@ -52,7 +52,7 @@ import {
   DataTable,
   type DataTableColumn
 } from "@/components/studio/DataTable";
-import { FilterToolbar } from "@/components/studio/FilterToolbar";
+import { FilterToolbar, type FilterToolbarOption } from "@/components/studio/FilterToolbar";
 import { RowActions, type RowAction } from "@/components/studio/RowActions";
 
 export type EventPhaseName = "upcoming" | "running" | "finished";
@@ -98,6 +98,8 @@ export interface EventsTableProps {
   siteOrigin: string;
   filtersActive: boolean;
   timeZoneLabel: string;
+  canSeeRegistrations: boolean;
+  areaOptions: readonly FilterToolbarOption[];
 }
 
 const PHASE_LABEL: Record<EventPhaseName, string> = {
@@ -113,7 +115,9 @@ export function EventsTable({
   pageSize,
   siteOrigin,
   filtersActive,
-  timeZoneLabel
+  timeZoneLabel,
+  canSeeRegistrations,
+  areaOptions
 }: EventsTableProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -253,7 +257,7 @@ export function EventsTable({
       hideBelow: "sm",
       render: (row) => (
         <Link
-          href={`/studio/events/${encodeURIComponent(row.id)}/registrations`}
+          href={canSeeRegistrations ? `/studio/events/${encodeURIComponent(row.id)}/registrations` : `/studio/events/${encodeURIComponent(row.id)}`}
           className="block min-w-0 rounded text-xs underline-offset-4 hover:underline"
         >
           {/* Never a bare number — see the header. */}
@@ -288,6 +292,7 @@ export function EventsTable({
         id: "registrations",
         label: "Who has registered",
         icon: ClipboardList,
+        show: canSeeRegistrations,
         onSelect: () => router.push(`/studio/events/${encodeURIComponent(row.id)}/registrations`)
       },
       {
@@ -336,7 +341,8 @@ export function EventsTable({
               value: key,
               label: EVENT_MODES[key].label
             }))
-          }
+          },
+          ...(areaOptions.length > 0 ? [{ key: "area", label: "Research area", options: areaOptions }] : [])
         ]}
       />
 

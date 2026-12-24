@@ -59,6 +59,7 @@ import { cn, formatBytes } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { DateField } from "@/components/ui/DateField";
+import { FILE_VISIBILITY_REASON } from "@/lib/permissions";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FileDropzone } from "@/components/ui/FileDropzone";
@@ -167,6 +168,8 @@ export interface StudioFileRow {
 export interface StudioFileDetail extends StudioFileRow {
   /** Newest first. */
   versions: FileVersionRow[];
+  /** Why the viewer may use this file but not change or remove it (lib/verticals.ts). Absent or null: they may. */
+  lockedReason?: string | null;
 }
 
 export interface FileListResponse {
@@ -279,9 +282,17 @@ export interface FileManagerProps {
   categoriesTruncated: boolean;
   /** False when object storage is not configured. Uploading and replacing then say so plainly. */
   storageReady: boolean;
+  canSetVisibility: boolean;
+  canMakePreview: boolean;
 }
 
-export function FileManager({ categories, categoriesTruncated, storageReady }: FileManagerProps) {
+export function FileManager({
+  categories,
+  categoriesTruncated,
+  storageReady,
+  canSetVisibility,
+  canMakePreview
+}: FileManagerProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -708,6 +719,8 @@ export function FileManager({ categories, categoriesTruncated, storageReady }: F
                 file={detail.data}
                 categories={categories}
                 storageReady={storageReady}
+                canSetVisibility={canSetVisibility}
+                canMakePreview={canMakePreview}
                 now={now}
                 onSaved={() => {
                   void detail.refresh();
@@ -738,6 +751,8 @@ interface FileDetailPanelProps {
   file: StudioFileDetail;
   categories: readonly string[];
   storageReady: boolean;
+  canSetVisibility: boolean;
+  canMakePreview: boolean;
   now: number | null;
   onSaved: () => void;
   onDeleted: () => void;
@@ -760,12 +775,15 @@ function FileDetailPanel({
   file,
   categories,
   storageReady,
+  canSetVisibility,
+  canMakePreview,
   now,
   onSaved,
   onDeleted,
   onClose
 }: FileDetailPanelProps) {
   const { toast } = useToast();
+  const locked = file.lockedReason ?? null;
 
   const [title, setTitle] = useState(file.title);
   const [description, setDescription] = useState(file.description ?? "");
@@ -800,7 +818,7 @@ function FileDetailPanel({
         title: trimmedTitle,
         description: description.trim(),
         category: category.trim(),
-        isPublic,
+        ...(canSetVisibility ? { isPublic } : {}),
         /**
          * An empty box is `null`, never today's date and never the empty string. A nullable `DateTime`
          * column cannot take `""`, and a date parsed from an empty string is Invalid Date — which
@@ -809,7 +827,7 @@ function FileDetailPanel({
          * `T23:59:59Z` rather than midnight: an editor who types the 30th means "still available ON the
          * 30th", and midnight on the 30th would take it away as the 29th ends.
          */
-        expiresAt: expiresOn.trim().length > 0 ? `${expiresOn}T23:59:59.000Z` : null
+        ...(canSetVisibility ? { expiresAt: expiresOn.trim().length > 0 ? `${expiresOn}T23:59:59.000Z` : null } : {})
       });
       onSaved();
       toast({ tone: "success", title: `${trimmedTitle} has been saved` });
@@ -819,7 +837,7 @@ function FileDetailPanel({
     } finally {
       setSaving(false);
     }
-  }, [category, description, expiresOn, file.id, isPublic, onSaved, toast, trimmedTitle]);
+  }, [category, description, expiresOn, file.id, isPublic, onSaved, toast, trimmedTitle, canSetVisibility]);
 
   /**
    * Ask for a PDF rendition of the latest version.
@@ -914,14 +932,18 @@ function FileDetailPanel({
           </Button>
         }
         footer={
-          <>
-            <p className="mr-auto text-xs text-ink-500">
-              {dirty ? "Unsaved changes" : "Everything here is saved"}
-            </p>
-            <Button onClick={() => void save()} isLoading={saving} loadingLabel="saving" disabled={!dirty}>
-              Save
-            </Button>
-          </>
+          locked ? (
+            <p className="mr-auto text-xs text-ink-500">{locked}</p>
+          ) : (
+            <>
+              <p className="mr-auto text-xs text-ink-500">
+                {dirty ? "Unsaved changes" : "Everything here is saved"}
+              </p>
+              <Button onClick={() => void save()} isLoading={saving} loadingLabel="saving" disabled={!dirty}>
+                Save
+              </Button>
+            </>
+          )
         }
       >
         {problem ? (
@@ -930,6 +952,7 @@ function FileDetailPanel({
           </p>
         ) : null}
 
+        <fieldset disabled={locked !== null} className="m-0 min-w-0 space-y-5 border-0 p-0">
         <Field
           label="Title"
           required
@@ -980,8 +1003,13 @@ function FileDetailPanel({
         <Checkbox
           checked={isPublic}
           onCheckedChange={setIsPublic}
+          disabled={!canSetVisibility}
           label="Available to the public"
-          description="With this off, only people signed in to the studio can get the file. Nobody else can download it even if they know the address."
+          description={
+            canSetVisibility
+              ? "With this off, only people signed in to the studio can get the file. Nobody else can download it even if they know the address."
+              : FILE_VISIBILITY_REASON
+          }
         />
 
         {/*
@@ -1002,12 +1030,15 @@ function FileDetailPanel({
           the button that opens the calendar, and `Field`'s real `<label>` would fold that button into
           the box's accessible name and forward the opening click back into the box (Field.tsx).
         */}
-        <DateField
-          label="Available until"
-          help="Leave this empty to keep the file available indefinitely. A date here is the last day it can be downloaded."
-          value={expiresOn}
-          onChange={setExpiresOn}
-        />
+        <fieldset disabled={!canSetVisibility} className="m-0 min-w-0 border-0 p-0">
+          <DateField
+            label="Available until"
+            help="Leave this empty to keep the file available indefinitely. A date here is the last day it can be downloaded."
+            value={expiresOn}
+            onChange={setExpiresOn}
+          />
+        </fieldset>
+        </fieldset>
 
         {/*
           THE SENTENCE THAT MUST BE ON THIS SCREEN. Nobody may read the two controls above and conclude
@@ -1070,16 +1101,18 @@ function FileDetailPanel({
                   on the page rather than only offered as a download. The download still gives the
                   original file.
                 </p>
-                <Button
-                  className="mt-2"
-                  variant="secondary"
-                  size="sm"
-                  isLoading={previewing}
-                  loadingLabel="converting"
-                  onClick={() => void makePreview()}
-                >
-                  Make it again
-                </Button>
+                {canMakePreview && !locked ? (
+                  <Button
+                    className="mt-2"
+                    variant="secondary"
+                    size="sm"
+                    isLoading={previewing}
+                    loadingLabel="converting"
+                    onClick={() => void makePreview()}
+                  >
+                    Make it again
+                  </Button>
+                ) : null}
               </>
             ) : (
               <>
@@ -1095,16 +1128,20 @@ function FileDetailPanel({
                     The last attempt did not produce one: {latest.previewFailedReason}
                   </p>
                 ) : null}
-                <Button
-                  className="mt-2"
-                  variant="secondary"
-                  size="sm"
-                  isLoading={previewing}
-                  loadingLabel="converting"
-                  onClick={() => void makePreview()}
-                >
-                  {latest.previewAttemptedAt ? "Try again" : "Make a PDF preview"}
-                </Button>
+                {canMakePreview && !locked ? (
+                  <Button
+                    className="mt-2"
+                    variant="secondary"
+                    size="sm"
+                    isLoading={previewing}
+                    loadingLabel="converting"
+                    onClick={() => void makePreview()}
+                  >
+                    {latest.previewAttemptedAt ? "Try again" : "Make a PDF preview"}
+                  </Button>
+                ) : (
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-500">An editor can make one.</p>
+                )}
               </>
             )}
           </div>
@@ -1143,7 +1180,7 @@ function FileDetailPanel({
           </ol>
         )}
 
-        {storageReady ? (
+        {locked ? null : storageReady ? (
           <div className="space-y-3">
             <Field
               label="What changed in the new version"
@@ -1182,6 +1219,7 @@ function FileDetailPanel({
         )}
       </FormSection>
 
+      {locked ? null : (
       <FormSection
         title="Delete this file"
         tone="danger"
@@ -1201,6 +1239,7 @@ function FileDetailPanel({
           }
         />
       </FormSection>
+      )}
     </div>
   );
 }

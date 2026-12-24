@@ -35,9 +35,10 @@ export interface SessionUser extends PermissionSubject {
   canPublish: boolean;
   canManageMedia: boolean;
   twoFactorEnabled: boolean;
+  verticalAreaIds: string[];
 }
 
-function toSessionUser(user: User): SessionUser {
+function toSessionUser(user: User, verticalAreaIds: string[]): SessionUser {
   return {
     id: user.id,
     email: user.email,
@@ -46,7 +47,8 @@ function toSessionUser(user: User): SessionUser {
     avatarId: user.avatarId,
     canPublish: user.canPublish,
     canManageMedia: user.canManageMedia,
-    twoFactorEnabled: user.twoFactorEnabled
+    twoFactorEnabled: user.twoFactorEnabled,
+    verticalAreaIds
   };
 }
 
@@ -68,10 +70,22 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
   const claims = await currentClaims();
   if (!claims) return null;
 
-  const user = await prisma.user.findUnique({ where: { id: claims.sub } });
+  const user = await prisma.user.findUnique({
+    where: { id: claims.sub },
+    include: {
+      verticalGrants: {
+        where: { researchArea: { deletedAt: null } },
+        select: { researchAreaId: true },
+        orderBy: { researchAreaId: "asc" }
+      }
+    }
+  });
   if (!user || !user.isActive || user.deletedAt) return null;
 
-  return toSessionUser(user);
+  return toSessionUser(
+    user,
+    user.verticalGrants.map((grant) => grant.researchAreaId)
+  );
 });
 
 /** The user, or a 401. Use in every route handler that reads CMS data. */

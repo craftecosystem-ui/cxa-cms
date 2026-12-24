@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { requestSiteUrl } from "@/lib/request-origin";
-import { canManageResearch, canPublish } from "@/lib/permissions";
+import {
+  belongsToVertical,
+  canManageResearch,
+  canPublish,
+  canWorkOnPublications,
+  holdsLiveEditForReview,
+  verticalScope
+} from "@/lib/permissions";
+import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { heldText, ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -71,13 +80,27 @@ function blankValue(): PublicationFormValue {
   };
 }
 
+const ids = (sent: unknown): string[] => (Array.isArray(sent) ? sent.filter((id): id is string => typeof id === "string") : []);
+
+const HELD_PUBLICATION_FIELDS = {
+  ...Object.fromEntries(
+    (["abstract", "venue", "publisher", "volume", "issue", "pages", "year", "month", "doi", "isbn", "issn", "patentNumber", "arxivId", "url", "bibtex"] as const).map(
+      (key) => [key, heldText(key)]
+    )
+  ),
+  keywords: (sent: unknown) => ({ keywordsText: ids(sent).join("\n") }),
+  pdfFileId: (sent: unknown) => ({ pdfFileIds: typeof sent === "string" ? [sent] : [] }),
+  researchAreaId: (sent: unknown) => ({ researchAreaIds: typeof sent === "string" ? [sent] : [] }),
+  authorIds: (sent: unknown) => ({ authorPersonIds: ids(sent) })
+};
+
 export default async function StudioPublicationPage({
   params
 }: {
   params: Promise<{ id: string }>;
 }) {
   const user = await requireStudioCapability(
-    canManageResearch,
+    canWorkOnPublications,
     "Publications need researcher access or higher. An administrator can raise yours."
   );
 
@@ -125,9 +148,15 @@ export default async function StudioPublicationPage({
       });
 
   if (!isNew && !publication) notFound();
+  const scope = verticalScope(user, "publication") ?? { all: false, areaIds: [] };
+  if (publication && !scope.all && !belongsToVertical(publication, scope.areaIds)) forbidden();
+  const live = publication?.status === "PUBLISHED" || publication?.status === "SCHEDULED";
+  const holdForReview = publication ? holdsLiveEditForReview(user, "publication", publication) : false;
+  const pending = publication ? await pendingEditFor("publication", publication.id, user.id) : null;
+  const held = publication && holdForReview ? await ownHeldChanges("publication", publication.id, user.id) : null;
 
   const initialValue: PublicationFormValue = publication
-    ? {
+    ? withHeldValues<PublicationFormValue>({
         title: publication.title,
         slug: publication.slug,
         kind: publication.kind,
@@ -156,8 +185,8 @@ export default async function StudioPublicationPage({
         status: publication.status,
         publishedAt: publication.publishedAt?.toISOString() ?? null,
         createRedirect: true
-      }
-    : blankValue();
+      }, held, HELD_PUBLICATION_FIELDS)
+    : { ...blankValue(), researchAreaIds: scope.all ? [] : scope.areaIds.slice(0, 1) };
 
   return (
     <div className="mx-auto w-full max-w-304">
@@ -188,13 +217,22 @@ export default async function StudioPublicationPage({
         }
       />
 
+      {pending ? (
+        <PendingEditPanel
+          view={held ? { ...pending, fields: [] } : pending}
+          canDecide={canPublish(user)}
+          formShowsHeld={held !== null}
+        />
+      ) : null}
+
       <PublicationEditor
+        holdForReview={holdForReview}
         publicationId={publication?.id ?? null}
         initialValue={initialValue}
         siteUrl={await requestSiteUrl()}
         projects={publication?.projects ?? []}
         canPublish={canPublish(user)}
-        canDelete={canManageResearch(user)}
+        canDelete={scope.all ? canManageResearch(user) : !live || canPublish(user)}
       />
     </div>
   );

@@ -14,6 +14,7 @@ import { prisma } from "@/lib/db";
 import { authEnv, siteUrl } from "@/lib/env";
 import { ROLES_DESCENDING, ROLE_LABELS, canAssignRole, canManageUsers } from "@/lib/permissions";
 import { buildAuditContext, parseStudioJson, parseStudioQuery } from "@/lib/studio/crud";
+import { claimVerticalInvites } from "@/lib/verticals";
 
 /**
  * The people who can sign in to this studio: who they are, and inviting a new one.
@@ -462,6 +463,7 @@ export const POST = route(async (request: NextRequest) => {
           note: "Re-granted when the account was created again."
         }
       });
+      await claimVerticalInvites(tx, context, user);
 
       return user;
     }
