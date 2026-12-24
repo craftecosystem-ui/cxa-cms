@@ -19,8 +19,10 @@ import { annotate, MIGRATION_LOCK_KEY as LOCK_KEY, Refused, refuse, sessionUrl }
  * `_prisma_migrations` was never touched.
  *
  * ONLY UNTIL THE FIRST PRISMA 8 MIGRATION. Once `prisma db migrate` has applied one (a row in
- * `prisma.ledger`), the schema holds a change Prisma 7 knows nothing about, and dropping `prisma` would
- * leave it there unrecorded. The script refuses then; the way back from that point is the backup.
+ * `prisma.ledger` for space `app`), the schema holds a change Prisma 7 knows nothing about, and dropping
+ * `prisma` would leave it there unrecorded. The script refuses then; the way back from that point is the
+ * backup. Signing itself leaves one ledger row, in Prisma's own space `_prisma`: the migration that
+ * created schema `prisma`'s tables, which go with the schema.
  *
  * It takes the deploy step's advisory lock, so it never runs beside a migration, and it checks that
  * `_prisma_migrations` is the same after as before, row for row.
@@ -65,7 +67,10 @@ async function main(): Promise<void> {
 
     const { ledger } = await value<{ ledger: boolean }>(client, "SELECT to_regclass('prisma.ledger') IS NOT NULL AS ledger");
     if (ledger) {
-      const { applied } = await value<{ applied: number }>(client, "SELECT count(*)::int AS applied FROM prisma.ledger");
+      const { applied } = await value<{ applied: number }>(
+        client,
+        "SELECT count(*)::int AS applied FROM prisma.ledger WHERE space <> '_prisma'"
+      );
       if (applied > 0) {
         refuse(
           `Prisma 8 has applied ${applied} migration(s) to this database (prisma.ledger). Dropping schema prisma now ` +

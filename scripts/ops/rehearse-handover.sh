@@ -441,7 +441,7 @@ EOF
     echo "✓ deployer signs again (a write) and verifies (a read)"
     echo "── tables Prisma 8 created, and its ledger of applied migrations"
     pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT '  ' || c.oid::regclass FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'prisma' AND c.relkind IN ('r','p') ORDER BY 1"
-    pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT format('  prisma.ledger: %s row(s)', count(*)) FROM prisma.ledger" || true
+    pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT format('  prisma.ledger: %s %s', space, migration_name) FROM prisma.ledger ORDER BY id" || true
     ;;
 
   rollback)
