@@ -594,8 +594,8 @@
 
 @layer components {
   /*
-   * The same two rules as `.page-top` above, one or two `data-lang-frame` wrappers down. A Hindi or
-   * Bengali page wraps a section it has no translation for in `<div lang="en" data-lang-frame
+   * The same two rules as `.page-top` above, one or two `data-lang-frame` wrappers down. A page in
+   * another language wraps a section it has no translation for in `<div lang="en" data-lang-frame
    * class="contents">` (SectionRenderer), and `display: contents` takes the box away but not the
    * element, so `> [data-bleed-top]:first-child` no longer sees the hero through it.
    */
@@ -835,15 +835,15 @@ html[data-script] p:not(:lang(en))::first-letter {
 /*
  * ── LANGUAGE NAMES ───────────────────────────────────────────────────────────────────────────────
  *
- * The language menu writes each language's name in its own script, on every page, English included.
+ * The language picker writes each language's name in its own script, on every page, English included.
  * Twenty-two names in twelve scripts would be twelve full faces, nearly 1 MB, to open one menu. So
  * each script has a second file cut to exactly the letters of its names (scripts/fetch-fonts.ts,
  * `languageNames`), about 24 KB for all twelve, declared here as one family with a `unicode-range`
- * per file so the menu fetches only the scripts it shows. Not through `next/font`, because that would
+ * per file so the picker fetches only the scripts it shows. Not through `next/font`, because that would
  * add a class to `<html>` on English pages.
  *
- * Applied to any element marked `data-language-name` — the menu's names and the list on the
- * accessibility page. On a language page the page's own full face goes first, already loaded.
+ * Applied to any element marked `data-language-name` — the picker's names, in the accessibility menu
+ * and on the Accessibility page. On a language page the page's own full face goes first, already loaded.
  *
  * Weight 500 only, declared across the whole range so the browser never fakes a bolder cut. Kashmiri,
  * Sindhi and Urdu share the Naskh file. ⚠ CHANGE A NAME IN lib/i18n/locales.ts AND THESE FILES MUST

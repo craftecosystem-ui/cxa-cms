@@ -500,7 +500,7 @@ erDiagram
         date   expiresAt "the purge cron deletes rows past it"
     }
     ContentTranslation {
-        string locale "hi | bn; unique with sourceHash"
+        string locale "a registry language code, never en; unique with sourceHash"
         enum   kind "TEXT | DOC"
         string sourceHash "SHA-256 of kind and normalised English"
         string source "the English that was translated"
@@ -536,8 +536,9 @@ in-process bucket instead and the failure is logged.
 
 ### `ContentTranslation` is keyed by what the English says, not by where it is
 
-The Hindi and Bengali site (ARCHITECTURE.md §8) reads its stored words from one table,
-`content_translations`: `locale` (`hi` or `bn`), `kind` (`TEXT` or `DOC`), `sourceHash`, `source` (the
+The site in every language but English (ARCHITECTURE.md §8) reads its stored words from one table,
+`content_translations`: `locale` (a language code from lib/i18n/locales.ts, never `en`; rows for a
+language not yet served wait there until it is), `kind` (`TEXT` or `DOC`), `sourceHash`, `source` (the
 English as it was translated), and either `text` or `doc` (a rich-text document of the same shape as a
 block's `body`). It is unique on `(locale, sourceHash)`, and that unique index is the only index the
 page reads need: every localized render asks for all its strings in one `sourceHash IN (…)` query.
@@ -716,7 +717,8 @@ erDiagram
    `consentText` holds the sentence the person actually read, in full, at the moment they agreed to
    it. Editing the wording next year must not silently rewrite what everybody who signed up this year
    is recorded as having agreed to. `consentVersion` is kept alongside so a whole cohort can be
-   found.
+   found. Each language of the site has its own wording, versioned `2026-12-24.<code>`
+   (lib/newsletter/consent.ts), so the record holds the sentence in the language its page showed.
 4. **Every message goes through an outbox.** `NewsletterDelivery` holds one row per message this
    application decided to send, written *before* the send. Transactional mail is created already
    claimed and sent inline by the request; issue copies are queued `RECORDED` and sent by the drain,

@@ -24,7 +24,7 @@
  * app/script-fonts.ts declares them for the language pages only; they enter a stack only under
  * `html[data-script]` in app/globals.css, and a `unicode-range` on each `@font-face` keeps the
  * browser from fetching one until a character of that script is painted. `languageNames` is the
- * small second cut the language menu draws the names in, on every page.
+ * small second cut the language picker draws the names in, on every page.
  *
  * Every face here is under a licence that permits self-hosting and redistribution inside a product.
  * The SIL Open Font License asks that its terms travel with the font FILES rather than appearing on
@@ -108,7 +108,7 @@ export interface FontFace {
   preload: boolean;
   /** A script face's ISO 15924 code, as `<html data-script>` spells it. `null` for every Latin face. */
   script: string | null;
-  /** The language menu's cut of a script face: only the letters of its languages' names. */
+  /** The language picker's cut of a script face: only the letters of its languages' names. */
   languageNames: FontNamesFile | null;
   /** Total shipped bytes for this face, both styles. The names cut is counted on its own. */
   bytes: number;
@@ -821,7 +821,7 @@ export const FONT_FACES: readonly FontFace[] = [
     cssVariable: "--font-noto-naskh-arabic",
     fontClass: "font-noto-naskh-arabic",
     tailwindKey: "noto-naskh-arabic",
-    purpose: "Naskh for the Kashmiri and Sindhi pages: it has every letter of both, Kashmiri's ٲ ٳ ۄ ۆ and Sindhi's ڄ ڃ ڇ ڌ ڏ ڙ ڪ ڱ ڻ ھ ۾. Never chosen: it heads every stack under `html[data-script=\"Arab\"]`, and on the Urdu pages it follows Nastaliq for any letter Nastaliq lacks.",
+    purpose: "Naskh for the Sindhi pages: it has every letter of Sindhi, ڄ ڃ ڇ ڌ ڏ ڙ ڪ ڱ ڻ ھ ۾, and Kashmiri's ٲ ٳ ۄ ۆ. Never chosen: it heads every stack under `html[data-script=\"Arab\"]`, and on the Urdu and Kashmiri pages it follows Nastaliq for any letter Nastaliq lacks.",
     cautions: "Arabic subset only, weight axis 400–700. Arabic marks need a deeper line than Latin, which is why globals.css raises the line heights of the Arabic-script pages. Never downloaded by a page with no Arabic script on it.",
     licence: "OFL-1.1",
     licenceUrl: "https://openfontlicense.org/open-font-license-official-text/",
@@ -854,8 +854,8 @@ export const FONT_FACES: readonly FontFace[] = [
     cssVariable: "--font-noto-nastaliq-urdu",
     fontClass: "font-noto-nastaliq-urdu",
     tailwindKey: "noto-nastaliq-urdu",
-    purpose: "Nastaliq for the Urdu pages, the hand Urdu is read in. Never chosen: it heads every stack under `html[data-script=\"Arab\"]:lang(ur)`, ahead of Naskh.",
-    cautions: "The largest script face by far (about 240 KB for the Arabic subset), and it lacks Sindhi's ڪ and ۾, which is why Kashmiri and Sindhi are set in Naskh. Its words step down from a raised start and its own line is 2.5 ems deep, so globals.css sets Urdu with the most generous line heights on the site. Weight axis 400–700.",
+    purpose: "Nastaliq for the Urdu and Kashmiri pages, the hand both are read in. Never chosen: it heads every stack under `html[data-script=\"Arab\"]:is(:lang(ur), :lang(ks))`, ahead of Naskh.",
+    cautions: "The largest script face by far (about 240 KB for the Arabic subset), and it lacks Sindhi's ڪ and ۾, which is why Sindhi is set in Naskh. Its words step down from a raised start and its own line is 2.5 ems deep, so globals.css sets Urdu and Kashmiri with the most generous line heights on the site. Weight axis 400–700.",
     licence: "OFL-1.1",
     licenceUrl: "https://openfontlicense.org/open-font-license-official-text/",
     upstream: "https://github.com/google/fonts",

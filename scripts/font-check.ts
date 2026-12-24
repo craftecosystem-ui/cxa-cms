@@ -279,7 +279,7 @@ for (const face of FONT_FACES) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6. Every script has its face, and the language menu its names
+// 6. Every script has its face, and the language picker its names
 // ─────────────────────────────────────────────────────────────────────────────
 //
 // A language whose script has no face is a page drawn in whatever the reader's system has, which is

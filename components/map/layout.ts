@@ -40,7 +40,7 @@ import type { CraftSheet } from "@/lib/media/craft-sheets";
 export interface MapPointCraft {
   name: string;
   sheet: CraftSheet | null;
-  /** `"en"` when the name is shown untranslated on a Hindi or Bengali page; absent otherwise. */
+  /** `"en"` when the name is shown untranslated on a page in another language; absent otherwise. */
   lang?: string;
 }
 
@@ -63,7 +63,7 @@ export interface MapPoint {
    * empty frame.
    */
   craft?: MapPointCraft;
-  /** `"en"` when the place name is shown untranslated on a Hindi or Bengali page; absent otherwise. */
+  /** `"en"` when the place name is shown untranslated on a page in another language; absent otherwise. */
   lang?: string;
 }
 

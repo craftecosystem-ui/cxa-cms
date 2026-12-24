@@ -63,8 +63,8 @@ const CRAFT_NAME = ["name"] as const;
 
 /**
  * The places and crafts in the page's language: one lookup for the whole map, each name translated or
- * left in English and marked `lang="en"`, as the craft explorer marks them. Only a Hindi or Bengali
- * render calls this, so an English map issues exactly the query it always did.
+ * left in English and marked `lang="en"`, as the craft explorer marks them. Only a render in another
+ * language calls this, so an English map issues exactly the query it always did.
  */
 async function inLanguage(locale: Locale, points: readonly MapPoint[]): Promise<MapPoint[]> {
   const crafts = points.flatMap((point) => (point.craft ? [point.craft] : []));

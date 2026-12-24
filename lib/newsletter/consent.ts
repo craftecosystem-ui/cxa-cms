@@ -29,8 +29,8 @@
  * point `CURRENT_CONSENT_VERSION` at it. **Never edit an existing entry** — the old rows reference it,
  * and editing it rewrites their evidence, which is the exact defect this file is built to prevent. The
  * old entries stay for ever; they cost a few hundred bytes and they are the only thing that can
- * explain a five-year-old row. Each language of the site has its own versioned entry, so a Hindi or
- * Bengali page posts, and the record stores, the sentence that page showed.
+ * explain a five-year-old row. Each language of the site has its own versioned entry (`2026-12-24.<code>`),
+ * so a page in any language posts, and the record stores, the sentence that page showed.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
  * No `server-only` here, on purpose: the public sign-up component renders `consentText()` as the label

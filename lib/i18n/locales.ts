@@ -13,7 +13,7 @@ export interface LocaleMeta {
    * Bengali script, `sd-IN` Devanagari), which is where the script subtag is added.
    */
   tag: string;
-  /** The language's name in its own script, as the switcher shows it. */
+  /** The language's name in its own script, as the language picker shows it. */
   nativeName: string;
   /** The name in English, for the studio and for a screen reader announcing the option. */
   englishName: string;
@@ -58,7 +58,9 @@ export const LANGUAGES = {
 export type LanguageCode = keyof typeof LANGUAGES;
 
 /**
- * The languages the site serves, in the order the switcher lists them. English first, always.
+ * The languages the site serves, English first, always. hreflang, the sitemap and the studio's
+ * Translations screen list them in this order; the language picker orders its own list (the page's
+ * language and English, Hindi and Bengali first, then A to Z by English name).
  *
  * Switching a language on is adding its code here, once its catalogue is complete:
  * `npm run messages-check` says when it is, and the typecheck then names the one other place that

@@ -48,7 +48,7 @@ export interface NavNode {
    */
   icon?: LucideIcon;
   children: NavNode[];
-  /** "en" on a Hindi or Bengali page when this label has no translation yet (lib/i18n/chrome.ts). */
+  /** "en" on a page in another language when this label has no translation yet (lib/i18n/chrome.ts). */
   lang?: string;
 }
 

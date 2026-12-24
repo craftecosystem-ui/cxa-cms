@@ -15,6 +15,9 @@
  *     (`Intl.PluralRules(...).resolvedOptions().pluralCategories`), or with one they never use;
  *   • a served language whose files are not registered in lib/i18n/messages/index.ts.
  *
+ * What PENDING below lists (English landed ahead of its translations) is counted as pending, not
+ * failed, while it is missing.
+ *
  * Languages not yet served are listed with how far along they are (`kn: 412/788 keys`) and never fail
  * the run, so a translator's half-finished file is reported, not punished; a file named for a code the
  * registry does not know does fail it.
@@ -62,6 +65,21 @@ const EXCEPTIONS: Readonly<Record<string, { drop?: readonly string[]; add?: read
     why: "the caller (components/site/ResultSummary.tsx) passes both nouns; a language without a plural noun form uses {singular}"
   }
 };
+
+/**
+ * English text that has landed ahead of its translations: an area (`gallery`) or a key path
+ * (`chrome.footer.credits`). A served language missing these is listed as pending rather than
+ * failing the run, and `messagesFor()` shows the English meanwhile. Anything else wrong under them
+ * (an empty string, a stray key, placeholders that differ) still fails. Empty it as each
+ * translation pass lands.
+ */
+const PENDING: readonly string[] = [];
+
+function isPending(problem: string): boolean {
+  const key = problem.slice(0, problem.indexOf(":"));
+  const missing = /: (missing|lib\/i18n\/messages\/\S+ is missing)$/.test(problem);
+  return missing && PENDING.some((entry) => key === entry || key.startsWith(`${entry}.`));
+}
 
 type Tree = Record<string, unknown>;
 
@@ -266,8 +284,11 @@ for (const code of Object.keys(LANGUAGES).sort()) {
 
   const summary = `${code}: ${tally.done}/${tally.total} keys (${areasPresent.length} of ${english.size} areas, plural forms ${categories.join("/")})`;
   if (isRouted) {
-    lines.push(`${summary}${problems.length ? "" : " — served, complete"}`);
-    for (const problem of problems) failures.push(`${code} ${problem}`);
+    const pending = problems.filter(isPending);
+    const failing = problems.filter((problem) => !isPending(problem));
+    const status = failing.length ? "" : pending.length ? ` — served, complete but for ${pending.length} pending` : " — served, complete";
+    lines.push(`${summary}${status}`);
+    for (const problem of failing) failures.push(`${code} ${problem}`);
   } else {
     lines.push(`${summary} — not served yet${problems.length ? "" : "; complete, so it can join LOCALES"}`);
   }

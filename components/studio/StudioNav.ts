@@ -189,7 +189,7 @@ export const STUDIO_NAV: readonly StudioNavEntry[] = [
     href: "/studio/translations",
     label: "Translations",
     description:
-      "The Hindi and Bengali for the menus, the footer, the translated pages, role titles, research areas and crafts, written beside the English.",
+      "Each served language's words for the menus, the footer, the translated pages, role titles, research areas and crafts, written beside the English.",
     icon: Languages,
     can: canManageStructure,
     group: "Content"

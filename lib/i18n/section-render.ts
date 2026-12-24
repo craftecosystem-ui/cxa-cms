@@ -10,7 +10,7 @@ import type { ResolvedSectionData, ResolvedShowcase } from "@/lib/sections/resol
 import { parseSectionData } from "@/lib/sections/schema";
 
 /**
- * Page blocks in Hindi or Bengali: one translation lookup for the whole page, then each block whole
+ * Page blocks in another language: one translation lookup for the whole page, then each block whole
  * or in English.
  *
  * A block that shows records is translated only when its records are too, because a Hindi heading

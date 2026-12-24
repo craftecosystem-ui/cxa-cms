@@ -58,7 +58,7 @@ export function ImageCredit({ image, variant = "inline", className }: ImageCredi
   const unconditional = UNCONDITIONAL.has(image.licence);
 
   // `lang="en"`: the credit is the manifest's attribution (author, licence, source) and reads in English
-  // on the Hindi and Bengali pages too.
+  // on the pages in every other language too.
   return (
     <p
       lang="en"

@@ -949,14 +949,14 @@ characters, so the CI value is genuine entropy.
 | Change a permission | `lib/permissions.ts` **only**, then use it on the client *and* in the handler (contract §7) | Any second hand-rolled rank test |
 | Add an upload type | The allow-list in **all three** of `lib/client/upload.ts`, `media/presign/route.ts`, `media/complete/route.ts` | Nothing — they are restated rather than imported because the client module is `"use client"` |
 | Add a public page, or translate one | Its English page, then its language page in `app/locale/[lang]/` (§8.1); a key page also joins `TRANSLATED_ROUTES` in `lib/i18n/locales.ts`; its interface words go in `lib/i18n/messages/` | A `[lang]` segment at the top of `app/` or a rewrite in `proxy.ts` — English must keep its routes exactly as they are |
-| Switch a language on | Its code in `LOCALES` (`lib/i18n/locales.ts`) and its catalogue files in `lib/i18n/messages/index.ts`, once `npm run messages-check` lists them as complete | Any list of languages elsewhere — the routes, hreflang, sitemap, robots, menu and studio all read `LOCALES` |
+| Switch a language on | Its code in `LOCALES` (`lib/i18n/locales.ts`) and its catalogue files in `lib/i18n/messages/index.ts`, once `npm run messages-check` lists them as complete | Any list of languages elsewhere — the routes, hreflang, sitemap, robots, language picker and studio all read `LOCALES` |
 
 ---
 
 ## 8. Languages
 
-The public site is in English and in each language switched on in `LOCALES`: today Hindi and Bengali.
-The studio is English only; it is where the translations are edited.
+The public site is in English and in each language switched on in `LOCALES`: all 22 languages of the
+Eighth Schedule. The studio is English only; it is where the translations are edited.
 
 `lib/i18n/locales.ts` is the one registry, and imports nothing, so client components and
 `next.config.ts` read it too. `LANGUAGES` holds the 22 languages of the Eighth Schedule and English,
@@ -964,8 +964,8 @@ each with its code, its BCP 47 tag (with a script subtag where the language's li
 the one used: `mni-Mtei`, `sd-Arab`), its name in its own script and in English, its Open Graph
 locale, its direction and its ISO 15924 script. `LOCALES` is the explicit list of those served, and
 `PREFIXED_LOCALES` is the same without English. Everything that lists languages reads it: the
-routes, hreflang, the sitemap, robots, the boot script, the menu, the studio's Translations screen
-and its API, and the smoke and leak checks.
+routes, hreflang, the sitemap, robots, the boot script, the language picker, the studio's Translations
+screen and its API, and the smoke and leak checks.
 
 ### 8.1 Routes
 
@@ -1024,7 +1024,7 @@ translated content, their own canonical URL and the language alternates (§8.3).
 Every other page in another language is the **English content inside a translated frame** — header,
 menus, footer, buttons and messages in the reader's language, the page body wrapped in `lang="en"` —
 with its canonical pointing at the English page and no sitemap entry. A reader who chose Hindi keeps
-Hindi navigation everywhere, and a search engine sees one page, not three copies of it. The body
+Hindi navigation everywhere, and a search engine sees one page, not a copy of it per language. The body
 renders with the request locale left at English, so its hero, breadcrumb and blocks are the English
 page exactly and nothing inside the `lang="en"` wrapper prints another language.
 
@@ -1066,7 +1066,7 @@ menu adds nothing to a page's HTML. On a phone the panel scrolls inside the scre
 (`max-h-[calc(100dvh-6rem)]`) and so does the list.
 
 The picker is a search box (`role="combobox"`, `aria-autocomplete="list"`, `aria-activedescendant`)
-over a `role="listbox"`. A polite live count above the box reads "3 languages", or the number a
+over a `role="listbox"`. A polite live count above the box reads "23 languages", or the number a
 search leaves, in the page's plural forms.
 
 - With no search, the list has two groups. "Suggested" holds the current language first, then the
@@ -1088,7 +1088,7 @@ and a tick. Focus stays in the box while you navigate:
 - Escape first clears a search, and only then closes the menu, which returns focus to its button.
 
 Choosing stores the language and opens the same page in it (`router.push`). The picker lists
-`LOCALES`, so a language appears in it the moment it is served, and nothing in it assumes three.
+`LOCALES`, so a language appears in it the moment it is served, and nothing in it assumes a number.
 The Accessibility page shows the same picker in its Languages section, with the page's English words.
 
 The picker's words are `common.languagePicker`. On a language page the layout hands them to the header
@@ -1203,7 +1203,8 @@ twice.
 
 - **English: nothing.** Every translation helper returns before querying when the locale is `en`, so an
   English render issues exactly the queries it did before. The English HTML gains the boot script (about
-  1 KB) and the language button; the option names render only when the menu is opened.
+  1 KB) and nothing else: the language picker renders only when the accessibility menu is opened, and
+  in the Accessibility page's Languages section.
 - **Caching is the English caching.** Each language page has its English page's `revalidate`. The
   language layout and every dynamic language page return `[]` from `generateStaticParams`, so a page
   in another language is rendered on its first request and then cached under ISR; the build does not
@@ -1265,20 +1266,25 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
   `few`, `many`, `other`) and `plural()` picks one with `Intl.PluralRules` for the language's tag.
   Client components receive their slice as a prop.
 - Numbers are written in Latin digits in every language (`formatCount`, `-u-nu-latn`).
-- The Centre's name stays in English everywhere; no Hindi or Bengali form appears on the Centre's or IIT
-  Kharagpur's own materials.
+- The Centre's name stays in English in every language; no Hindi or Bengali form appears on the
+  Centre's or IIT Kharagpur's own materials.
 
 ### 8.9 Editing translations
 
 **Studio → Translations** (editor and above) lists every translatable string of the key pages, the
 menus, the tagline and footer, people's roles, research areas, crafts and regions, each with its English
-read-only beside a Hindi and a Bengali field, with coverage counts and a "missing only" filter. "Translate
-this block" in the page builder opens it at that block. Every save goes through `route()` and is
-audited like any other write.
+read-only beside a field for each served language, with coverage counts per language and a "missing
+only" filter. "Translate this block" in the page builder opens it at that block. Every save goes through
+`route()` and is audited like any other write.
 
 The first translations ship as a data script, `scripts/translate-content-2026-12-24.ts`, in the style of
 the other content scripts: it reads the English from the database, prints its plan, writes only with
-`--apply`, never overwrites a translation edited in the studio, and audits every row it adds.
+`--apply`, never overwrites a translation edited in the studio, and audits every row it adds. It holds two
+tables: `ENTRIES`, in Hindi and Bengali, covering the key pages' blocks, the people's roles, the research
+areas, the menus and the tagline; and `NAVIGATION`, in the other twenty languages, covering the navigation
+strings only (the menus, the tagline and the pages' titles and descriptions), generated from the
+translators' files. A string `NAVIGATION` does not cover is shown in English in those twenty languages,
+marked `lang="en"`, until it is translated in the studio.
 
 ### 8.10 Subscriber language
 
@@ -1287,6 +1293,10 @@ signed up on, taken from `?locale=` on the form's action. It is written only tog
 confirmation link, like the consent record, so it is always the language of the message they confirm
 from; a sign-up after an unsubscribe or an expired link takes the new page's language, while a repeat
 sign-up for a confirmed address, or one inside the resend cooldown, changes nothing.
+
+The consent sentence beside the sign-up's checkbox is in the page's language too. Each language has its
+own versioned wording, `2026-12-24.<code>` in `lib/newsletter/consent.ts`, and the consent record
+stores the version and the sentence that page showed ([DATA-MODEL.md](./DATA-MODEL.md)).
 
 - **What follows it.** The confirmation, welcome, already-subscribed and unsubscribe-receipt messages
   (subject, body, footer address) are written in it, from `lib/i18n/messages/newsletterMail`, and link

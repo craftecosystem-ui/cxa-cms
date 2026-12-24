@@ -2,7 +2,7 @@
  * The record fields a visitor reads that can be translated, by record type.
  *
  * Page blocks need no list like this — their schema tags them (lib/i18n/sections.ts). Records do:
- * these are the columns the Hindi and Bengali pages swap, the studio's Translations screen lists and
+ * these are the columns the language pages swap, the studio's Translations screen lists and
  * the data script fills. A person's NAME is never here, nor anything that is a proper name; a person's
  * designation and department are, because together they are the role the page states.
  */

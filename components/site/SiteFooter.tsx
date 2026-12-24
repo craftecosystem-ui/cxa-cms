@@ -71,7 +71,7 @@ export interface SiteFooterProps {
   /** The page's language; labels and links in `footer` and `items` arrive already localized. */
   locale?: Locale;
   messages?: typeof chromeEn;
-  /** Column headings and link labels still in English on a Hindi or Bengali page, to mark `lang="en"`. */
+  /** Column headings and link labels still in English on a page in another language, to mark `lang="en"`. */
   englishLabels?: ReadonlySet<string>;
   taglineTranslated?: boolean;
   legalNoteTranslated?: boolean;

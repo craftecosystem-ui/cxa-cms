@@ -8,8 +8,8 @@ import { prisma } from "@/lib/db";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
 /**
- * The translation memory: the stored Hindi and Bengali for the site's English, looked up by what the
- * English says (prisma/schema.prisma, `ContentTranslation`).
+ * The translation memory: the site's English as stored in every served language, looked up by what
+ * the English says (prisma/schema.prisma, `ContentTranslation`).
  *
  * A localized render collects every English string it is about to show, asks for all of them in ONE
  * query, and swaps in what it finds. An English render never calls this and costs nothing extra. A
