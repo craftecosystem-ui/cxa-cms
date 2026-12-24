@@ -83,6 +83,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Generate the Prisma client
+        run: npx prisma generate
+
       - name: Private object storage
         # The same silo image docker-compose.yml runs, with no anonymous policy: nothing in it is public.
         run: |
