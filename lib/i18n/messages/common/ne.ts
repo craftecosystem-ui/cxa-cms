@@ -8,13 +8,12 @@ export const ne: Translation<typeof en> = {
   languagePicker: {
     title: "भाषा",
     find: "भाषा खोज्नुहोस्",
-    placeholder: "जुनसुकै लिपिमा भाषा खोज्नुहोस्",
+    hint: "भाषाको नाम अङ्ग्रेजीमा वा त्यसको आफ्नै लिपिमा टाइप गर्नुहोस्।",
+    found: "{total} मध्ये {count} भाषा",
     count: { one: "{count} भाषा", other: "{count} भाषा" },
     noMatches: "कुनै मेल भेटिएन",
     noLanguageMatches: "“{query}” सँग मेल खाने कुनै भाषा छैन।",
     showAll: "सबै {count} देखाउनुहोस्",
-    suggested: "सुझाइएका भाषा",
-    all: "सबै भाषा",
     list: "भाषाहरूको सूची",
     untranslated: "अहिलेसम्म अनुवाद नभएका पृष्ठहरू अङ्ग्रेजीमै रहन्छन्।"
   },

@@ -123,6 +123,11 @@ export interface FontNamesFile {
   unicodeRange: string;
   /** The names it was cut from, as lib/i18n/locales.ts spells them. */
   text: string;
+  /**
+   * Only on a cut narrowed to some of its script's languages (the Nastaliq one: Kashmiri and Urdu),
+   * which app/globals.css declares under "CxA Language Names Nastaliq". Absent: every one of them.
+   */
+  languages?: readonly string[];
   bytes: number;
   sha256: string;
 }
@@ -866,7 +871,15 @@ export const FONT_FACES: readonly FontFace[] = [
     hasTrueItalic: false,
     preload: false,
     script: "Arab",
-    languageNames: null,
+    languageNames: {
+      path: "fonts/noto-nastaliq-urdu-names.woff2",
+      weight: 500,
+      unicodeRange: "U+627, U+62f, U+631, U+634, U+648, U+64f, U+672, U+6a9",
+      text: "کٲشُر اردو",
+      languages: ["ks", "ur"],
+      bytes: 2820,
+      sha256: "73aeba98612c0521"
+    },
     bytes: 239060,
     files: [
       { path: "fonts/noto-nastaliq-urdu-arabic-var.woff2", style: "normal", bytes: 239060, sha256: "609856a4affa1748" }

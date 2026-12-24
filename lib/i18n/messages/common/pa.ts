@@ -8,13 +8,12 @@ export const pa: Translation<typeof en> = {
   languagePicker: {
     title: "ਭਾਸ਼ਾ",
     find: "ਭਾਸ਼ਾ ਲੱਭੋ",
-    placeholder: "ਕਿਸੇ ਵੀ ਲਿਪੀ ਵਿੱਚ ਭਾਸ਼ਾ ਲੱਭੋ",
+    hint: "ਭਾਸ਼ਾ ਦਾ ਨਾਮ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਜਾਂ ਉਸ ਦੀ ਆਪਣੀ ਲਿਪੀ ਵਿੱਚ ਲਿਖੋ।",
+    found: "{total} ਭਾਸ਼ਾਵਾਂ ਵਿੱਚੋਂ {count}",
     count: { one: "{count} ਭਾਸ਼ਾ", other: "{count} ਭਾਸ਼ਾਵਾਂ" },
     noMatches: "ਕੋਈ ਮੇਲ ਨਹੀਂ ਮਿਲਿਆ",
     noLanguageMatches: "“{query}” ਨਾਲ ਕੋਈ ਭਾਸ਼ਾ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ।",
     showAll: "ਸਾਰੀਆਂ {count} ਦਿਖਾਓ",
-    suggested: "ਸੁਝਾਈਆਂ ਗਈਆਂ",
-    all: "ਸਾਰੀਆਂ ਭਾਸ਼ਾਵਾਂ",
     list: "ਭਾਸ਼ਾਵਾਂ",
     untranslated: "ਜਿਨ੍ਹਾਂ ਪੰਨਿਆਂ ਦਾ ਅਜੇ ਅਨੁਵਾਦ ਨਹੀਂ ਹੋਇਆ, ਉਹ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੀ ਰਹਿੰਦੇ ਹਨ।"
   },

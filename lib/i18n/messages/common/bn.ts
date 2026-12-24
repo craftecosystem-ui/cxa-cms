@@ -8,13 +8,12 @@ export const bn: Translation<typeof en> = {
   languagePicker: {
     title: "ভাষা",
     find: "ভাষা খুঁজুন",
-    placeholder: "যেকোনো লিপিতে ভাষা খুঁজুন",
+    hint: "ভাষার নাম ইংরেজিতে বা তার নিজস্ব লিপিতে লিখুন।",
+    found: "{total}টির মধ্যে {count}টি ভাষা",
     count: { one: "{count}টি ভাষা", other: "{count}টি ভাষা" },
     noMatches: "কোনো ফল নেই",
     noLanguageMatches: "“{query}”-এর সঙ্গে মেলে এমন কোনো ভাষা পাওয়া যায়নি।",
     showAll: "সব {count}টি দেখান",
-    suggested: "প্রস্তাবিত",
-    all: "সব ভাষা",
     list: "ভাষাসমূহ",
     untranslated: "যে পাতাগুলি এখনও অনুবাদ হয়নি, সেগুলি ইংরেজিতেই থাকে।"
   },

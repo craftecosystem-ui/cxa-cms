@@ -8,13 +8,12 @@ export const sa: Translation<typeof en> = {
   languagePicker: {
     title: "भाषा",
     find: "भाषाम् अन्विष्यतु",
-    placeholder: "कस्याम् अपि लिप्यां भाषाम् अन्विष्यतु",
+    hint: "भाषायाः नाम आङ्ग्लभाषायां तस्याः स्वकीयलिप्यां वा टङ्कयतु।",
+    found: "{total} मध्ये {count} भाषाः",
     count: { one: "भाषा-सङ्ख्या: {count}", other: "भाषा-सङ्ख्या: {count}" },
     noMatches: "किमपि अनुरूपं नास्ति",
     noLanguageMatches: "“{query}” इत्यनेन अनुरूपा काऽपि भाषा नास्ति।",
     showAll: "सर्वाः दर्शयतु ({count})",
-    suggested: "अनुशंसिताः भाषाः",
-    all: "सर्वाः भाषाः",
     list: "भाषा-सूची",
     untranslated: "अद्यापि अननूदितानि पृष्ठानि आङ्ग्लभाषायाम् एव तिष्ठन्ति।"
   },

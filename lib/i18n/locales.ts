@@ -80,6 +80,9 @@ export const LOCALE_META: Readonly<Record<Locale, LocaleMeta>> = LANGUAGES;
 /** The visitor's saved choice. Its own key, because `parsePreferences` drops keys it does not know. */
 export const LANGUAGE_STORAGE_KEY = "cxa_language";
 
+/** The same choice as a cookie, which next.config.ts reads to send an English address to the chosen language. */
+export const LANGUAGE_COOKIE = "cxa_language";
+
 /**
  * The folder every prefixed language is served from: `/hi/about` is rewritten to `/locale/hi/about`
  * (next.config.ts), and a request for the `/locale/...` address itself is sent to the public one.

@@ -8,13 +8,12 @@ export const kn: Translation<typeof en> = {
   languagePicker: {
     title: "ಭಾಷೆ",
     find: "ಭಾಷೆಯನ್ನು ಹುಡುಕಿ",
-    placeholder: "ಯಾವುದೇ ಲಿಪಿಯಲ್ಲಿ ಭಾಷೆಯನ್ನು ಹುಡುಕಿ",
+    hint: "ಭಾಷೆಯ ಹೆಸರನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಅಥವಾ ಆ ಭಾಷೆಯದೇ ಲಿಪಿಯಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ.",
+    found: "{total} ಭಾಷೆಗಳಲ್ಲಿ {count}",
     count: { one: "{count} ಭಾಷೆ", other: "{count} ಭಾಷೆಗಳು" },
     noMatches: "ಹೊಂದಿಕೆಗಳಿಲ್ಲ",
     noLanguageMatches: "“{query}” ಎಂಬುದಕ್ಕೆ ಹೊಂದುವ ಯಾವುದೇ ಭಾಷೆ ಇಲ್ಲ.",
     showAll: "ಎಲ್ಲ {count} ಭಾಷೆಗಳನ್ನು ತೋರಿಸಿ",
-    suggested: "ಸೂಚಿತ",
-    all: "ಎಲ್ಲ ಭಾಷೆಗಳು",
     list: "ಭಾಷೆಗಳು",
     untranslated: "ಇನ್ನೂ ಅನುವಾದವಾಗದ ಪುಟಗಳು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ."
   },

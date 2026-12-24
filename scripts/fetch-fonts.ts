@@ -82,12 +82,17 @@
  * as plain `@font-face` rules, so an English page carries no class for them; `npm run font-check` fails
  * when a name in the registry no longer matches the names a file was cut from.
  *
- * The Devanagari cut is the exception to "as Google cuts it". `text=` keeps every conjunct the font can
- * build from those letters (190 glyphs, 14.6 KB), so the committed file was reduced to the 37 glyphs
- * HarfBuzz passes through while shaping each name in its own language (a fontTools subset with layout
- * closure off), then checked by shaping every name in both files: the same glyphs at the same
- * positions. A re-cut — a renamed Devanagari language, or `--force` — brings Google's full cut back,
- * which is correct, only heavier; reduce it again the same way.
+ * Urdu and Kashmiri are read in Nastaliq, so their names have a cut of their own from the Nastaliq face
+ * (`namesOf`), declared under a second family, "CxA Language Names Nastaliq"; the Naskh cut still holds
+ * all three Arabic-script names, for Sindhi and as the fallback.
+ *
+ * The Devanagari and Nastaliq cuts are the exceptions to "as Google cuts it". `text=` keeps every
+ * conjunct or joining form the font can build from those letters (Devanagari 190 glyphs, 14.6 KB;
+ * Nastaliq 105 glyphs, 12.8 KB), so each committed file was reduced to the glyphs HarfBuzz passes
+ * through while shaping each name, and every piece of it, in its own language (Devanagari 37, Nastaliq
+ * 25; a fontTools subset with layout closure off), then checked by shaping the same text in both files:
+ * the same glyphs at the same positions. A re-cut — a renamed language, or `--force` — brings Google's
+ * full cut back, which is correct, only heavier; reduce it again the same way.
  *
  * ⚠ THE MANIFEST IS GENERATED AND MUST NOT BE EDITED BY HAND. Its header says so too. The editorial
  * prose in it — the sentence an administrator reads in a picker — lives in `ROSTER` below, which is
@@ -242,10 +247,16 @@ type RosterEntry = Editorial &
      * the Latin text around it is already set in the Latin faces, so a second copy of A–Z would be
      * bytes for nothing. It also names the ISO 15924 `script` it serves, as lib/i18n/locales.ts and
      * `<html data-script>` spell it, and `languageNames` asks for the names cut of that script's
-     * languages (see the header). Of the two Arabic faces only Naskh has one: the picker's names are one
-     * file per script.
+     * languages (see the header). `namesOf` narrows a cut to some of them, for a script read in two
+     * hands: the Naskh cut names every Arabic-script language, the Nastaliq cut only Kashmiri and Urdu.
      */
-    | { origin: "fontsource"; subset?: FontSubset; script?: string; languageNames?: boolean }
+    | {
+        origin: "fontsource";
+        subset?: FontSubset;
+        script?: string;
+        languageNames?: boolean;
+        namesOf?: readonly string[];
+      }
     /**
      * Already in `fonts/`, fetched by nobody, and therefore described by hand. The script still hashes
      * and measures the files so the manifest describes every face identically — a picker cannot
@@ -658,6 +669,8 @@ const ROSTER: readonly RosterEntry[] = [
     origin: "fontsource",
     subset: "arabic",
     script: "Arab",
+    languageNames: true,
+    namesOf: ["ks", "ur"],
     id: "noto-nastaliq-urdu",
     role: "script",
     usage: [],
@@ -822,6 +835,8 @@ interface NamesFile {
   weight: number;
   unicodeRange: string;
   text: string;
+  /** Set only on a cut narrowed by `namesOf`: the languages whose names it holds. */
+  languages?: readonly string[];
   bytes: number;
   sha256: string;
 }
@@ -929,13 +944,14 @@ async function downloadFace(
 
 /**
  * The names a script's cut must draw: every language in lib/i18n/locales.ts written in that script,
- * in the registry's order. Listed is enough, served or not, because the menu will name each one the
- * day it is switched on, and a name with a letter the file lacks would be drawn in two fonts.
+ * in the registry's order, or only the `namesOf` ones. Listed is enough, served or not, because the menu
+ * will name each one the day it is switched on, and a name with a letter the file lacks would be drawn
+ * in two fonts.
  */
-function languageNamesText(script: string): string {
-  return Object.values(LANGUAGES)
-    .filter((language) => language.script === script)
-    .map((language) => language.nativeName)
+function languageNamesText(script: string, only?: readonly string[]): string {
+  return Object.entries(LANGUAGES)
+    .filter(([code, language]) => language.script === script && (!only || only.includes(code)))
+    .map(([, language]) => language.nativeName)
     .join(" ");
 }
 
@@ -946,8 +962,13 @@ function languageNamesText(script: string): string {
  * `unicode-range` is the letters it holds. Both are kept: the range goes into the manifest, and
  * `npm run font-check` requires app/globals.css to declare the file with that same range.
  */
-async function downloadNames(id: string, family: string, script: string): Promise<NamesFile> {
-  const text = languageNamesText(script);
+async function downloadNames(
+  id: string,
+  family: string,
+  script: string,
+  only?: readonly string[]
+): Promise<NamesFile> {
+  const text = languageNamesText(script, only);
   if (text === "") throw new Error(`names: no language in lib/i18n/locales.ts is written in ${script}`);
   const letters = Array.from(new Set(Array.from(text.replace(/\s+/g, "")))).join("");
   const url =
@@ -978,6 +999,7 @@ async function downloadNames(id: string, family: string, script: string): Promis
     weight: NAMES_WEIGHT,
     unicodeRange,
     text,
+    ...(only ? { languages: only } : {}),
     bytes: bytes.length,
     sha256: createHash("sha256").update(bytes).digest("hex").slice(0, 16)
   };
@@ -1191,7 +1213,7 @@ function namesLiteral(names: NamesFile | null): string {
       path: ${q(names.path)},
       weight: ${names.weight},
       unicodeRange: ${q(names.unicodeRange)},
-      text: ${q(names.text)},
+      text: ${q(names.text)},${names.languages ? `\n      languages: [${names.languages.map(q).join(", ")}],` : ""}
       bytes: ${names.bytes},
       sha256: ${q(names.sha256)}
     }`;
@@ -1380,6 +1402,11 @@ export interface FontNamesFile {
   unicodeRange: string;
   /** The names it was cut from, as lib/i18n/locales.ts spells them. */
   text: string;
+  /**
+   * Only on a cut narrowed to some of its script's languages (the Nastaliq one: Kashmiri and Urdu),
+   * which app/globals.css declares under "CxA Language Names Nastaliq". Absent: every one of them.
+   */
+  languages?: readonly string[];
   bytes: number;
   sha256: string;
 }
@@ -1893,12 +1920,12 @@ async function main(): Promise<void> {
       force ||
       only.includes(entry.id) ||
       !namesOnDisk?.isFile() ||
-      current.languageNames?.text !== languageNamesText(entry.script);
+      current.languageNames?.text !== languageNamesText(entry.script, entry.namesOf);
     if (!namesStale) continue;
 
     process.stdout.write(`· ${`${entry.id} names`.padEnd(18)} `);
     try {
-      current.languageNames = await downloadNames(entry.id, current.family, entry.script);
+      current.languageNames = await downloadNames(entry.id, current.family, entry.script, entry.namesOf);
       fetched++;
       process.stdout.write(
         `${String(current.languageNames.bytes).padStart(6)} bytes  ${current.languageNames.unicodeRange}\n`

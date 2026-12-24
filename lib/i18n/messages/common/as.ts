@@ -8,13 +8,12 @@ export const as: Translation<typeof en> = {
   languagePicker: {
     title: "ভাষা",
     find: "ভাষা বিচাৰক",
-    placeholder: "যিকোনো লিপিত ভাষা বিচাৰক",
+    hint: "ভাষাৰ নাম ইংৰাজীত বা তাৰ নিজৰ লিপিত লিখক।",
+    found: "{total}টা ভাষাৰ ভিতৰত {count}টা",
     count: { one: "{count}টা ভাষা", other: "{count}টা ভাষা" },
     noMatches: "কোনো মিল পোৱা নগ’ল",
     noLanguageMatches: "“{query}”ৰ সৈতে মিলা কোনো ভাষা পোৱা নগ’ল।",
     showAll: "আটাইকেইটা দেখুৱাওক ({count})",
-    suggested: "পৰামৰ্শ দিয়া ভাষা",
-    all: "সকলো ভাষা",
     list: "ভাষাসমূহ",
     untranslated: "যিবোৰ পৃষ্ঠা এতিয়াও অনুবাদ কৰা হোৱা নাই, সেইবোৰ ইংৰাজীতে থাকে।"
   },

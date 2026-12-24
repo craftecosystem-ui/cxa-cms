@@ -8,13 +8,12 @@ export const gu: Translation<typeof en> = {
   languagePicker: {
     title: "ભાષા",
     find: "ભાષા શોધો",
-    placeholder: "કોઈ પણ લિપિમાં ભાષા શોધો",
+    hint: "ભાષાનું નામ અંગ્રેજીમાં અથવા તેની પોતાની લિપિમાં લખો.",
+    found: "{total}માંથી {count} ભાષાઓ",
     count: { one: "{count} ભાષા", other: "{count} ભાષાઓ" },
     noMatches: "કોઈ મેળ મળ્યો નથી",
     noLanguageMatches: "“{query}” સાથે કોઈ ભાષા મેળ ખાતી નથી.",
     showAll: "બધી {count} ભાષાઓ બતાવો",
-    suggested: "સૂચવેલી ભાષાઓ",
-    all: "બધી ભાષાઓ",
     list: "ભાષાઓ",
     untranslated: "જે પૃષ્ઠોનો હજી અનુવાદ થયો નથી તે અંગ્રેજીમાં જ રહે છે."
   },

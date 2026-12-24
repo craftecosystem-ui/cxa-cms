@@ -1,22 +1,21 @@
 "use client";
 
-import { useContext, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useContext, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, Search } from "lucide-react";
+import { Check, Search, X } from "lucide-react";
 
 import { AccessibilityMenuClose } from "@/components/ui/AccessibilityMenu";
 import { Button } from "@/components/ui/Button";
 import { fillNodes } from "@/components/site/text-nodes";
-import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
+import { fill, formatCount, plural } from "@/lib/i18n/format";
 import {
   DEFAULT_LOCALE,
+  LANGUAGE_COOKIE,
   LANGUAGE_STORAGE_KEY,
   LOCALES,
   LOCALE_META,
-  isLocale,
   isRtl,
   localeOfPath,
-  localeScript,
   localeTag,
   localizeHref,
   stripLocale,
@@ -24,25 +23,27 @@ import {
   type Locale
 } from "@/lib/i18n/locales";
 import { en as commonEn } from "@/lib/i18n/messages/common/en";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { cn } from "@/lib/utils";
 
 /**
- * The site's language picker: every served language, found by typing its name in any script.
+ * The site's language picker, as the approved board draws it ("Accessibility menu, with Language"):
+ * every served language in one list, each named in its own script with its English name beside it,
+ * the current one tinted and ticked, and a search that matches the start of either name or the code.
  *
  * Rendered inside the accessibility menu's panel, only while it is open (components/ui/AccessibilityMenu.tsx,
  * `language`), and on the Accessibility page. A combobox over a listbox: the search box keeps focus and
  * names the active option with `aria-activedescendant`, so the arrow keys, Home and End move through the
  * list, Enter chooses, and Escape clears the search before it closes the menu around it.
  *
- * Choosing writes the choice to this browser (no cookie, no prompt) and opens this page in that language;
- * the boot script then sends a later visit to an English address to the same page in it
- * (lib/i18n/boot.ts). Choosing English writes "en", which ends that.
- *
- * A search matches a language's own name, its English name, its code, its name in the page's language
- * and its script's name, so "Devanagari" lists every language written in it.
+ * Choosing applies at once. It is kept in this browser, like the menu's other settings, and in the
+ * `cxa_language` cookie, which next.config.ts reads to send a later request for an English address to
+ * the same page in that language before any page is rendered. Choosing English writes "en", which ends that.
  */
 
-export type LanguagePickerStrings = (typeof commonEn)["languagePicker"];
+export type LanguagePickerStrings = (typeof commonEn)["languagePicker"] & { clear: string };
+
+const ENGLISH_STRINGS: LanguagePickerStrings = { ...commonEn.languagePicker, clear: sharedEn.select.clearSearch };
 
 export interface LanguagePickerProps {
   /**
@@ -50,22 +51,26 @@ export interface LanguagePickerProps {
    * the Accessibility page in another language is still the English page, marked `lang="en"`.
    */
   strings?: LanguagePickerStrings;
-  /** Show `strings.title` above the search box, as the menu's section label. */
+  /** Show the section label and its help line above the search box, as the menu does. */
   heading?: boolean;
+  /** Add the line that says untranslated pages stay in English, as the Accessibility page does. */
+  note?: boolean;
   /** Called once a language is chosen, before the page changes. Inside the accessibility menu, it closes by itself. */
   onChosen?: () => void;
   className?: string;
 }
 
-/** Shown first, after the current language, as the design board orders them. */
-const SUGGESTED: readonly LanguageCode[] = ["en", "hi", "bn"];
+/** Listed first, in this order; the rest follow A to Z by English name. */
+const FIRST: readonly LanguageCode[] = ["en", "hi", "bn"];
+
+const YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
 interface Entry {
   code: Locale;
   tag: string;
   native: string;
   english: string;
-  /** Everything a search may match, folded. */
+  /** What a search matches the start of, folded: the two names and the code. */
   terms: string[];
 }
 
@@ -73,64 +78,35 @@ function fold(value: string): string {
   return value.normalize("NFC").toLowerCase();
 }
 
-function displayNames(locale: Locale, type: "language" | "script"): Intl.DisplayNames | null {
-  try {
-    return new Intl.DisplayNames(intlLocales(locale), { type, fallback: "none" });
-  } catch {
-    return null;
-  }
-}
-
-function entriesFor(page: Locale): Entry[] {
-  const languages = displayNames(page, "language");
-  const scripts = displayNames(page, "script");
-  const englishScripts = displayNames(DEFAULT_LOCALE, "script");
-  return LOCALES.map((code) => {
+const ENTRIES: readonly Entry[] = (() => {
+  const all = LOCALES.map((code): Entry => {
     const meta = LOCALE_META[code];
-    const tag = localeTag(code);
-    const script = localeScript(code);
-    const terms = [meta.nativeName, meta.englishName, code, tag, script, languages?.of(tag), scripts?.of(script), englishScripts?.of(script)]
-      .filter((term): term is string => typeof term === "string" && term.length > 0)
-      .map(fold);
-    return { code, tag, native: meta.nativeName, english: meta.englishName, terms };
+    return {
+      code,
+      tag: localeTag(code),
+      native: meta.nativeName,
+      english: meta.englishName,
+      terms: [meta.nativeName, meta.englishName, code].map(fold)
+    };
   });
-}
+  const first = FIRST.flatMap((code) => all.filter((entry) => entry.code === code));
+  const rest = all.filter((entry) => !first.includes(entry)).sort((a, b) => a.english.localeCompare(b.english, "en"));
+  return [...first, ...rest];
+})();
 
-interface Group {
-  key: string;
-  /** None for a search's results, which are one list. */
-  label: string | null;
-  entries: Entry[];
-}
-
-const byEnglishName = (a: Entry, b: Entry) => a.english.localeCompare(b.english, "en");
-
-/** The languages a folded search matches, A to Z by English name. */
-function matching(entries: readonly Entry[], search: string): Entry[] {
-  return entries.filter((entry) => entry.terms.some((term) => term.includes(search))).sort(byEnglishName);
-}
-
-/** The part of `text` the search matched, marked. The text as it was when it did not match. */
-function marked(text: string, query: string): ReactNode {
-  if (!query) return text;
-  const folded = fold(text);
-  const at = folded.indexOf(query);
-  if (at < 0 || folded.length !== text.length) return text;
-  return (
-    <>
-      {text.slice(0, at)}
-      <mark className="rounded-sm bg-purple-700/15 text-inherit">{text.slice(at, at + query.length)}</mark>
-      {text.slice(at + query.length)}
-    </>
-  );
+function matching(search: string): readonly Entry[] {
+  if (!search) return ENTRIES;
+  return ENTRIES.filter((entry) => entry.terms.some((term) => term.startsWith(search)));
 }
 
 function remember(locale: Locale) {
   try {
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, locale);
   } catch {
-    // Private browsing can refuse storage; the page still opens in that language.
+    // Private browsing can refuse storage; the cookie and the page still carry the choice.
   }
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${LANGUAGE_COOKIE}=${locale}; Path=/; Max-Age=${YEAR_IN_SECONDS}; SameSite=Lax${secure}`;
 }
 
 const idOf = (base: string, code: Locale) => `${base}-${code}`;
@@ -145,18 +121,20 @@ function reveal(list: HTMLElement | null, id: string) {
   }
 }
 
-export function LanguagePicker({ strings, heading = false, onChosen, className }: LanguagePickerProps) {
+export function LanguagePicker({ strings, heading = false, note = false, onChosen, className }: LanguagePickerProps) {
   const router = useRouter();
   const closeMenu = useContext(AccessibilityMenuClose);
   const pathname = usePathname() || "/";
   const current = localeOfPath(pathname);
   const englishPath = stripLocale(pathname);
-  const words = strings ?? commonEn.languagePicker;
+  const words = strings ?? ENGLISH_STRINGS;
   const wordsLocale: Locale = strings ? current : DEFAULT_LOCALE;
 
   const baseId = useId();
   const inputId = `${baseId}-q`;
   const listId = `${baseId}-list`;
+  const labelId = `${baseId}-label`;
+  const hintId = `${baseId}-hint`;
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
@@ -164,22 +142,9 @@ export function LanguagePicker({ strings, heading = false, onChosen, className }
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<Locale | null>(current);
 
-  const entries = useMemo(() => entriesFor(current), [current]);
   const search = fold(query.trim());
-
-  const groups = useMemo((): Group[] => {
-    if (search) return [{ key: "found", label: null, entries: matching(entries, search) }];
-    const first = [current, ...SUGGESTED.filter((code) => code !== current && isLocale(code))];
-    const suggested = first.flatMap((code) => entries.filter((entry) => entry.code === code));
-    const rest = entries.filter((entry) => !first.includes(entry.code)).sort(byEnglishName);
-    return [
-      { key: "suggested", label: words.suggested, entries: suggested },
-      { key: "all", label: words.all, entries: rest }
-    ].filter((group) => group.entries.length > 0);
-  }, [search, entries, current, words.suggested, words.all]);
-
-  const order = groups.flatMap((group) => group.entries.map((entry) => entry.code));
-  const shown = order.length;
+  const shown = useMemo(() => matching(search), [search]);
+  const order = shown.map((entry) => entry.code);
 
   const choose = (code: Locale) => {
     remember(code);
@@ -193,14 +158,10 @@ export function LanguagePicker({ strings, heading = false, onChosen, className }
     // A new search lists from its first match, which is the active one.
     if (listRef.current) listRef.current.scrollTop = 0;
     const folded = fold(value.trim());
-    if (!folded) {
-      setActive(current);
-      return;
-    }
-    setActive(matching(entries, folded)[0]?.code ?? null);
+    setActive(folded ? (matching(folded)[0]?.code ?? null) : current);
   };
 
-  const showAll = () => {
+  const clear = () => {
     searchFor("");
     inputRef.current?.focus();
   };
@@ -236,62 +197,28 @@ export function LanguagePicker({ strings, heading = false, onChosen, className }
     reveal(listRef.current, idOf(baseId, target));
   };
 
-  const count = search
-    ? shown === 0
+  const total = formatCount(wordsLocale, LOCALES.length);
+  const count = !search
+    ? plural(wordsLocale, words.count, LOCALES.length)
+    : shown.length === 0
       ? words.noMatches
-      : plural(wordsLocale, words.count, shown)
-    : plural(wordsLocale, words.count, LOCALES.length);
-
-  const option = (entry: Entry) => {
-    const selected = entry.code === current;
-    return (
-      <li
-        key={entry.code}
-        id={idOf(baseId, entry.code)}
-        role="option"
-        aria-selected={selected}
-        onClick={() => choose(entry.code)}
-        // The search box keeps focus while an option is pressed, as a listbox popup's options are not stops.
-        onMouseDown={(event) => event.preventDefault()}
-        onPointerMove={(event) => {
-          if (event.pointerType === "mouse") setActive(entry.code);
-        }}
-        className={cn(
-          "flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 text-sm",
-          entry.code === active && "bg-surface-100",
-          selected ? "text-ink-900" : "text-ink-700"
-        )}
-      >
-        <span
-          lang={entry.tag}
-          dir={isRtl(entry.code) ? "rtl" : undefined}
-          data-language-name=""
-          className="min-w-0 flex-1 truncate font-medium"
-        >
-          {marked(entry.native, search)}
-        </span>
-        {entry.code !== DEFAULT_LOCALE ? (
-          <span lang="en" className="shrink-0 text-xs text-ink-500">
-            {marked(entry.english, search)}
-          </span>
-        ) : null}
-        {selected ? <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-purple-700" /> : null}
-      </li>
-    );
-  };
+      : fill(words.found, { count: formatCount(wordsLocale, shown.length), total });
 
   return (
     <div className={className}>
-      {/* The count sits over the box rather than in it, so a narrow panel keeps the whole placeholder. */}
-      <div className="flex items-baseline justify-between gap-3">
-        {heading ? <p className="field-label">{words.title}</p> : null}
-        <span aria-live="polite" className="ml-auto text-xs text-ink-500">
-          {count}
-        </span>
-      </div>
+      {heading ? (
+        <>
+          <p id={labelId} className="field-label">
+            {words.title}
+          </p>
+          <p id={hintId} className="mt-1 text-xs leading-relaxed text-ink-500">
+            {words.hint}
+          </p>
+        </>
+      ) : null}
 
-      <div className="relative mt-2">
-        <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" />
+      <div className={cn("relative", heading && "mt-2")}>
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300" />
         <label htmlFor={inputId} className="sr-only">
           {words.find}
         </label>
@@ -300,53 +227,97 @@ export function LanguagePicker({ strings, heading = false, onChosen, className }
           id={inputId}
           type="text"
           role="combobox"
-          aria-expanded={shown > 0}
-          aria-controls={shown > 0 ? listId : undefined}
+          aria-expanded={shown.length > 0}
+          aria-controls={shown.length > 0 ? listId : undefined}
           aria-autocomplete="list"
+          aria-describedby={heading ? hintId : undefined}
           aria-activedescendant={active && order.includes(active) ? idOf(baseId, active) : undefined}
           autoComplete="off"
           spellCheck={false}
           value={query}
-          placeholder={words.placeholder}
+          placeholder={words.find}
           onChange={(event) => searchFor(event.target.value)}
           onKeyDown={onKeyDown}
-          className="field-input min-h-11 pl-9"
+          className={cn("field-input pl-10", query && "border-purple-600 pr-12 ring-4 ring-purple-600/15")}
         />
+        {query ? (
+          <button
+            type="button"
+            onClick={clear}
+            aria-label={words.clear}
+            className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-ink-500 transition hover:bg-surface-100 hover:text-ink-900"
+          >
+            <X aria-hidden="true" className="h-4 w-4" />
+          </button>
+        ) : null}
       </div>
 
-      {shown > 0 ? (
+      <p aria-live="polite" className="sr-only">
+        {count}
+      </p>
+
+      {shown.length > 0 ? (
         <ul
           ref={listRef}
           id={listId}
           role="listbox"
-          aria-label={words.list}
-          className="relative mt-2 max-h-[min(50vh,18rem)] overflow-y-auto overscroll-contain"
+          aria-labelledby={heading ? labelId : undefined}
+          aria-label={heading ? undefined : words.list}
+          className="relative mt-2 flex max-h-[12.125rem] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-md border border-line-200 bg-surface-50 p-1 [scrollbar-width:thin]"
         >
-          {search
-            ? (groups[0]?.entries ?? []).map(option)
-            : groups.map((group) => (
-                <li key={group.key} role="presentation">
-                  <p id={`${baseId}-${group.key}`} className="px-2.5 pb-1 pt-2 text-xs font-semibold text-ink-500">
-                    {group.label}
-                  </p>
-                  <ul role="group" aria-labelledby={`${baseId}-${group.key}`}>
-                    {group.entries.map(option)}
-                  </ul>
-                </li>
-              ))}
+          {shown.map((entry) => {
+            const selected = entry.code === current;
+            return (
+              <li
+                key={entry.code}
+                id={idOf(baseId, entry.code)}
+                role="option"
+                aria-selected={selected}
+                onClick={() => choose(entry.code)}
+                // The search box keeps focus while an option is pressed, as a listbox popup's options are not stops.
+                onMouseDown={(event) => event.preventDefault()}
+                onPointerMove={(event) => {
+                  if (event.pointerType === "mouse") setActive(entry.code);
+                }}
+                className={cn(
+                  "flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium",
+                  selected ? "bg-purple-700/10 text-ink-900 dark:bg-purple-300/10" : "text-ink-700",
+                  entry.code === active && (selected ? "bg-purple-700/15 dark:bg-purple-300/15" : "bg-surface-200")
+                )}
+              >
+                <span
+                  lang={entry.tag}
+                  dir={isRtl(entry.code) ? "rtl" : undefined}
+                  data-language-name=""
+                  // Clipped across only: a mark above or below a name (Nastaliq's are deep) is never cut off.
+                  className="min-w-0 flex-1 overflow-x-clip text-ellipsis whitespace-nowrap"
+                >
+                  {entry.native}
+                </span>
+                {entry.code !== DEFAULT_LOCALE ? (
+                  <span lang="en" className="shrink-0 whitespace-nowrap text-xs font-normal text-ink-500">
+                    {entry.english}
+                  </span>
+                ) : null}
+                {selected ? (
+                  <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-purple-700 dark:text-purple-300" />
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       ) : (
-        <div className="mt-2 rounded-md bg-surface-50 px-4 py-5 text-center">
+        <div className="mt-2 rounded-md border border-line-200 bg-surface-50 px-4 py-5 text-center">
           <p className="text-sm text-ink-700">
             {fillNodes(words.noLanguageMatches, { query: <b className="font-semibold text-ink-900">{query.trim()}</b> })}
           </p>
-          <Button variant="ghost" className="mt-3" onClick={showAll}>
-            {fill(words.showAll, { count: formatCount(wordsLocale, LOCALES.length) })}
+          <Button variant="ghost" className="mt-3" onClick={clear}>
+            {fill(words.showAll, { count: total })}
           </Button>
         </div>
       )}
 
-      <p className="mt-3 text-xs leading-relaxed text-ink-500">{words.untranslated}</p>
+      {note ? <p className="mt-3 text-xs leading-relaxed text-ink-500">{words.untranslated}</p> : null}
     </div>
   );
 }
