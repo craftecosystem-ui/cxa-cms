@@ -960,9 +960,21 @@ html[data-script] p:not(:lang(en))::first-letter {
   unicode-range: U+627, U+62f, U+631, U+634, U+648, U+64f, U+672, U+6a9;
 }
 
+/*
+ * A name lines up with its row, not with its own direction: "English" on an Urdu page and "اردو" on an
+ * English one start where the row starts. Chrome drops the plain `match-parent` and keeps the prefixed
+ * one, so the prefixed one sits in a rule of its own, where a minifier cannot fold the two into one.
+ */
 [data-language-name] {
   font-family: var(--script-face, "CxA Language Names"), "CxA Language Names", var(--font-sans);
   letter-spacing: normal;
+  text-align: match-parent;
+}
+
+@supports (text-align: -webkit-match-parent) {
+  [data-language-name] {
+    text-align: -webkit-match-parent;
+  }
 }
 
 [data-language-name]:is(:lang(ur), :lang(ks)) {
@@ -1030,6 +1042,14 @@ html[data-script] p:not(:lang(en))::first-letter {
   [dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]) {
     direction: ltr;
     text-align: match-parent;
+  }
+
+  /* Chrome's name for `match-parent`, in a rule of its own as for the language names. */
+  @supports (text-align: -webkit-match-parent) {
+    [dir="rtl"] [lang|="en"]:not([dir]),
+    [dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]) {
+      text-align: -webkit-match-parent;
+    }
   }
 }
 

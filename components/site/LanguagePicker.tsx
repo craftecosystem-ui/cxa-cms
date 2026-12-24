@@ -291,8 +291,7 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
                   dir={isRtl(entry.code) ? "rtl" : undefined}
                   data-language-name=""
                   // Clipped across only: a mark above or below a name (Nastaliq's are deep) is never cut off.
-                  // Aligned to the row's start, not its own: "English" on an Urdu page, "اردو" on an English one.
-                  className="min-w-0 flex-1 overflow-x-clip text-ellipsis whitespace-nowrap [text-align:match-parent]"
+                  className="min-w-0 flex-1 overflow-x-clip text-ellipsis whitespace-nowrap"
                 >
                   {entry.native}
                 </span>
