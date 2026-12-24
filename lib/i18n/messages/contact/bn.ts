@@ -42,6 +42,7 @@ export const bn: Translation<typeof en> = {
     opensInNewTab: "(নতুন ট্যাবে খোলে)"
   },
   form: {
+    required: "(আবশ্যক)",
     fallbackTitle: "আমাদের সঙ্গে যোগাযোগ করুন",
     sentTitle: "আপনার বার্তা পাঠানো হয়েছে",
     sentBody:

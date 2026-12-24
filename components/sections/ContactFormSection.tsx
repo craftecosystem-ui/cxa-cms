@@ -307,13 +307,14 @@ export function ContactFormSection({
                 ) : null}
 
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <Field label={strings.name} required error={errors.name}>
+                  <Field label={strings.name} required requiredLabel={strings.required} error={errors.name}>
                     <Input name="name" autoComplete="name" maxLength={120} />
                   </Field>
 
                   <Field
                     label={strings.email}
                     required
+                    requiredLabel={strings.required}
                     error={errors.email}
                     help={strings.emailHelp}
                   >
@@ -344,6 +345,7 @@ export function ContactFormSection({
                 <Field
                   label={strings.message}
                   required
+                  requiredLabel={strings.required}
                   error={errors.message}
                   help={strings.messageHelp}
                 >

@@ -47,6 +47,7 @@ export const en = {
     opensInNewTab: "(opens in a new tab)"
   },
   form: {
+    required: "(required)",
     fallbackTitle: "Get in touch",
     sentTitle: "Your message has been sent",
     sentBody:

@@ -57,8 +57,11 @@ export function ImageCredit({ image, variant = "inline", className }: ImageCredi
   const named = image.author !== UNKNOWN_AUTHOR && image.author.length > 0;
   const unconditional = UNCONDITIONAL.has(image.licence);
 
+  // `lang="en"`: the credit is the manifest's attribution (author, licence, source) and reads in English
+  // on the Hindi and Bengali pages too.
   return (
     <p
+      lang="en"
       className={cn(
         "text-[0.6875rem] leading-relaxed",
         variant === "inline" && "text-ink-500",

@@ -395,6 +395,7 @@ export function NewsletterSignup({
         <Field
           label={strings.emailLabel}
           required
+          requiredLabel={strings.required}
           error={emailError}
           help={strings.emailHelp}
         >

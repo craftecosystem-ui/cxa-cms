@@ -102,6 +102,7 @@ export const en = {
     doneNote:
       "Nothing will be sent to you until you open that link, and the link works for three days. If it does not arrive, signing up again is safe — it never creates a second subscription.",
     emailLabel: "Email address",
+    required: "(required)",
     emailHelp: "The only thing it is used for. It is not passed to anybody.",
     emailPlaceholder: "you@example.org",
     submitting: "Signing up…",
