@@ -76,7 +76,19 @@ export const en = {
       "/credits": "Photography credits"
     },
     allRightsReserved: "All rights reserved.",
-    builtInHouse: "Built and maintained in-house."
+    builtInHouse: "Built and maintained in-house.",
+    newsletterEyebrow: "The newsletter",
+    newsletterTitle: "A few letters a year.",
+    newsletterNote: "What the Centre has recorded, published and restored. Nothing else.",
+    newsletterQuiet: "One email to confirm. One click to leave, in every letter.",
+    subscribe: "Subscribe",
+    write: "Write to the Centre",
+    socialLabel: "The Centre elsewhere",
+    partnersHeading: "In partnership with",
+    partnerName: "Office of the Development Commissioner (Handicrafts)",
+    partnerLine: "Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India",
+    copyright: "© {year} {name}, IIT Kharagpur.",
+    homeLabel: "{name}, home"
   },
   announcement: {
     region: "Announcement",

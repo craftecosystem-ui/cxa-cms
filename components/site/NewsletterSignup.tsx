@@ -56,7 +56,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleCheck, Mail, TriangleAlert } from "lucide-react";
+import { Check, CircleCheck, Mail, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -96,7 +96,10 @@ export interface NewsletterSignupProps {
    * as one line, then the address and the button on one row, then the same consent box. No heading,
    * so it never disturbs the outline of the page it sits in. Same form, same route, same fields.
    */
-  variant?: "card" | "inline";
+  variant?: "card" | "inline" | "ds";
+  tone?: "night" | "paper" | "hero";
+  eyebrow?: string;
+  submitLabel?: string;
   className?: string;
   /** The card's words in the page's language. English when absent. */
   strings?: (typeof chromeEn)["newsletterSignup"];
@@ -163,6 +166,9 @@ export function NewsletterSignup({
   blurb,
   headingLevel = 2,
   variant = "card",
+  tone = "night",
+  eyebrow,
+  submitLabel,
   className,
   strings = chromeEn.newsletterSignup,
   locale = DEFAULT_LOCALE
@@ -191,6 +197,7 @@ export function NewsletterSignup({
    */
   const pathname = publicPathname(usePathname());
   const consentErrorId = useId();
+  const dsId = useId();
 
   /**
    * A failed submit MOVES FOCUS. `Field` wires its message with `aria-describedby` and deliberately
@@ -292,6 +299,21 @@ export function NewsletterSignup({
 
   // ── Done ──────────────────────────────────────────────────────────────────
 
+  const dsTone = tone === "paper" ? "ds-nl is-paper" : tone === "hero" ? "ds-nl is-hero" : "ds-nl";
+
+  if (done && variant === "ds") {
+    return (
+      <div ref={doneRef} tabIndex={-1} role="status" className={cn(dsTone, "outline-hidden", className)}>
+        <div className="ds-stack ds-g8">
+          {eyebrow ? <p className="ds-eyebrow is-plain">{eyebrow}</p> : null}
+          <Heading className="ds-h3">{strings.doneHeading}</Heading>
+          <p className="ds-small">{done}</p>
+          <p className="ds-small">{strings.doneNote}</p>
+        </div>
+      </div>
+    );
+  }
+
   if (done && inline) {
     return (
       <div
@@ -382,6 +404,91 @@ export function NewsletterSignup({
       : emailError || consentError
         ? null
         : failure.message;
+
+  if (variant === "ds") {
+    const emailErrorId = `${dsId}-email-error`;
+    return (
+      <form
+        ref={formRef}
+        method="post"
+        action={endpoint}
+        onSubmit={onSubmit}
+        aria-labelledby={`${dsId}-heading`}
+        aria-busy={submitting || undefined}
+        className={cn(dsTone, submitting && "opacity-60", className)}
+      >
+        <input type="hidden" name="source" value={source} />
+        <input type="hidden" name="sourcePath" value={pathname} />
+        <div className="ds-stack ds-g8">
+          {eyebrow ? <p className="ds-eyebrow is-plain">{eyebrow}</p> : null}
+          <Heading id={`${dsId}-heading`} className="ds-h3">
+            {heading ?? strings.heading}
+          </Heading>
+          {blurb ? <p className="ds-small">{blurb}</p> : null}
+        </div>
+        {alertText ? (
+          <div ref={failureRef} tabIndex={-1} role="alert" className="ds-help is-bad outline-hidden">
+            {alertText}
+          </div>
+        ) : null}
+        <div className="ds-nl-row">
+          <div className="ds-field">
+            <label className="ds-label" htmlFor={`${dsId}-email`}>
+              {strings.emailLabel}
+            </label>
+            <input
+              id={`${dsId}-email`}
+              className="ds-input"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              maxLength={EMAIL_MAX_LENGTH}
+              placeholder={strings.emailPlaceholder}
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby={emailError ? emailErrorId : undefined}
+            />
+          </div>
+          <button className="ds-btn is-pri" type="submit" disabled={submitting}>
+            {submitting ? strings.submitting : (submitLabel ?? strings.inline.submit)}
+          </button>
+        </div>
+        {emailError ? (
+          <p id={emailErrorId} className="ds-help is-bad">
+            {emailError}
+          </p>
+        ) : null}
+        <label className="ds-check">
+          <span className="ds-cbx">
+            <input
+              type="checkbox"
+              name="consent"
+              value={consent.version}
+              required
+              aria-invalid={consentError ? true : undefined}
+              aria-describedby={consentError ? consentErrorId : undefined}
+            />
+            <span className="ds-box" aria-hidden="true">
+              <Check className="ds-ic is-sm" />
+            </span>
+          </span>
+          <span
+            lang={consent.locale === locale ? undefined : "en"}
+            dir={consent.locale === locale || !isRtl(locale) ? undefined : "ltr"}
+            data-lang-frame={consent.locale === locale ? undefined : ""}
+          >
+            {consent.text}
+          </span>
+        </label>
+        {consentError ? (
+          <p id={consentErrorId} className="ds-help is-bad">
+            {consentError}
+          </p>
+        ) : null}
+      </form>
+    );
+  }
 
   if (inline) {
     const line = blurb ?? strings.inline.line;

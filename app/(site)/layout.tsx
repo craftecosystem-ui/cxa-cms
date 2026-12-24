@@ -312,7 +312,7 @@ export default async function SiteLayout({
           footer={filterFooterColumns(chrome.footer, settings.features)}
           items={filterNavByFeatures(chrome.navigation.footer, settings.features)}
           locale={locale}
-          messages={messages.chrome}
+          messages={messages}
           englishLabels={chrome.englishLabels}
           taglineTranslated={chrome.taglineTranslated}
           legalNoteTranslated={chrome.legalNoteTranslated}

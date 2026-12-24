@@ -13,21 +13,24 @@ export interface FooterLink {
   label: string;
   href: string;
   isExternal?: boolean;
+  lang?: string;
 }
 
 export interface FooterColumn {
   heading: string;
+  headingLang?: string;
   links: readonly FooterLink[];
 }
 
 export interface CentreFooterCopy {
-  eyebrow: string;
+  eyebrow: ReactNode;
   tagLead: string;
   tagEmphasis: string;
   newsletterEyebrow: string;
   newsletterTitle: string;
   newsletterNote: string;
   description: string;
+  descriptionLang?: string;
   socialLabel: string;
   opensInNewTab: string;
   contactHeading: string;
@@ -36,7 +39,9 @@ export interface CentreFooterCopy {
   partnersHeading: string;
   partnerName: string;
   partnerLine: string;
-  legal: string;
+  legal: ReactNode;
+  legalLang?: string;
+  credit?: string;
   referenceLabel: string;
 }
 
@@ -90,12 +95,13 @@ function addressLines(contact: ContactSettings): string[] {
 
 function FooterAnchor({ link, opensInNewTab }: { link: FooterLink; opensInNewTab: string }) {
   const href = safeHref(link.href);
-  if (href === null) return <span>{link.label}</span>;
-  if (!link.isExternal && isInternalHref(href)) return <Link href={href}>{link.label}</Link>;
+  const label = link.lang ? <span lang={link.lang}>{link.label}</span> : link.label;
+  if (href === null) return <span>{label}</span>;
+  if (!link.isExternal && isInternalHref(href)) return <Link href={href}>{label}</Link>;
   const web = link.isExternal || isExternalHref(href);
   return (
     <a href={href} {...(web ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-      {link.label}
+      {label}
       {web ? <span className="ds-sr"> {opensInNewTab}</span> : null}
     </a>
   );
@@ -143,7 +149,11 @@ export function CentreFooter({
           <div className="ds-ftr-cols" style={gridStyle}>
             <div className="ds-stack ds-g24">
               {brand}
-              <p className="ds-small ds-ftr-about">{copy.description}</p>
+              {copy.description ? (
+                <p lang={copy.descriptionLang} className="ds-small ds-ftr-about">
+                  {copy.description}
+                </p>
+              ) : null}
               {social.links.length > 0 ? (
                 <nav aria-label={copy.socialLabel}>
                   <ul className="ds-social">
@@ -167,7 +177,9 @@ export function CentreFooter({
 
             {columns.map((column, columnIndex) => (
               <div key={`${columnIndex}-${column.heading}`}>
-                <h2 className="ds-ftr-ch">{column.heading}</h2>
+                <h2 lang={column.headingLang} className="ds-ftr-ch">
+                  {column.heading}
+                </h2>
                 <nav aria-label={column.heading}>
                   <ul className="ds-ftr-links">
                     {column.links.map((link, linkIndex) => (
@@ -233,7 +245,10 @@ export function CentreFooter({
           </div>
 
           <div className="ds-ftr-legal">
-            <p>{copy.legal}</p>
+            <div>
+              <p lang={copy.legalLang}>{copy.legal}</p>
+              {copy.credit ? <p>{copy.credit}</p> : null}
+            </div>
             <div className="ds-row ds-wrapr ds-g24">
               <nav aria-label={copy.referenceLabel}>
                 <ul>
