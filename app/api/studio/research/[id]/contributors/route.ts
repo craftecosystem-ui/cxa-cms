@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { assertSameOrigin, badRequest, conflict, notFound, ok, route } from "@/lib/api";
 import { writeAudit } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
@@ -24,10 +24,7 @@ const AddBody = z.object({
 type RouteContext = { params: Promise<{ id: string }> };
 
 async function loadArea(id: string) {
-  const area = await prisma.researchArea.findFirst({
-    where: { id, deletedAt: null },
-    select: { id: true, title: true }
-  });
+  const area = await db.orm.public.ResearchArea.where({ id, deletedAt: null }).select("id", "title").first();
   if (!area) throw notFound("That research area");
   return area;
 }
@@ -48,10 +45,9 @@ export const POST = route(async (request: NextRequest, context: RouteContext) =>
   const email = normaliseEmail(body.email);
   const audit = buildAuditContext(request, actor);
 
-  const account = await prisma.user.findUnique({
-    where: { email },
-    select: { id: true, name: true, email: true, deletedAt: true, erasedAt: true }
-  });
+  const account = await db.orm.public.User.where({ email })
+    .select("id", "name", "email", "deletedAt", "erasedAt")
+    .first();
 
   if (account && (account.deletedAt || account.erasedAt)) {
     throw badRequest(
@@ -60,16 +56,16 @@ export const POST = route(async (request: NextRequest, context: RouteContext) =>
   }
 
   if (account) {
-    const existing = await prisma.researchAreaContributor.findUnique({
-      where: { researchAreaId_userId: { researchAreaId: area.id, userId: account.id } },
-      select: { id: true }
-    });
+    const existing = await db.orm.public.ResearchAreaContributor.where({ researchAreaId: area.id, userId: account.id })
+      .select("id")
+      .first();
     if (existing) throw conflict(`${account.name} already contributes to ${area.title}.`);
 
-    await prisma.$transaction(async (tx) => {
-      const row = await tx.researchAreaContributor.create({
-        data: { researchAreaId: area.id, userId: account.id, addedById: actor.id },
-        select: { id: true, researchAreaId: true, userId: true, addedAt: true }
+    await db.transaction(async (tx) => {
+      const row = await tx.orm.public.ResearchAreaContributor.select("id", "researchAreaId", "userId", "addedAt").create({
+        researchAreaId: area.id,
+        userId: account.id,
+        addedById: actor.id
       });
       await writeAudit(tx, audit, {
         action: "PERMISSION_CHANGE",
@@ -91,16 +87,16 @@ export const POST = route(async (request: NextRequest, context: RouteContext) =>
     );
   }
 
-  const pending = await prisma.researchAreaContributorInvite.findUnique({
-    where: { researchAreaId_email: { researchAreaId: area.id, email } },
-    select: { id: true }
-  });
+  const pending = await db.orm.public.ResearchAreaContributorInvite.where({ researchAreaId: area.id, email })
+    .select("id")
+    .first();
   if (pending) throw conflict(`${email} is already waiting to join ${area.title}.`);
 
-  await prisma.$transaction(async (tx) => {
-    const row = await tx.researchAreaContributorInvite.create({
-      data: { researchAreaId: area.id, email, addedById: actor.id },
-      select: { id: true, researchAreaId: true, email: true, addedAt: true }
+  await db.transaction(async (tx) => {
+    const row = await tx.orm.public.ResearchAreaContributorInvite.select("id", "researchAreaId", "email", "addedAt").create({
+      researchAreaId: area.id,
+      email,
+      addedById: actor.id
     });
     await writeAudit(tx, audit, {
       action: "PERMISSION_CHANGE",

@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { optionalFilters, type CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   badRequest,
@@ -18,7 +19,7 @@ import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { canManageResearch, canPublish } from "@/lib/permissions";
 import { indexDocument, searchDocFromResearchArea } from "@/lib/search/index";
-import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
+import { parseStudioJson, screenFramingField, textSearch } from "@/lib/studio/crud";
 import { areaMembersField, assertAreaMembersExist, replaceAreaMembers } from "@/lib/research-members";
 
 /**
@@ -139,21 +140,19 @@ const AreaBody = z.object({
 });
 
 /** The columns `searchDocFromResearchArea` reads, plus what the index row needs to resolve publication state. */
-const INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  summary: true,
-  body: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true
-} satisfies Prisma.ResearchAreaSelect;
+const AREA_INDEX = db.orm.public.ResearchArea.fragment((areas) =>
+  areas.select("id", "slug", "title", "summary", "body", "status", "publishedAt", "deletedAt")
+);
 
-/** A nullable `Json` column takes `Prisma.JsonNull`, never a bare `null` — Prisma refuses to guess (contract §14). */
-function jsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === null || value === undefined) return Prisma.JsonNull;
-  return value as Prisma.InputJsonValue;
+type AreaIndexRow = CollectionRowOf<ReturnType<typeof AREA_INDEX>>;
+
+/**
+ * A nullable `Json` column: nothing to store is SQL NULL. (Prisma 7 wrote the JSON value `null` here,
+ * `Prisma.JsonNull`; Prisma 8 has one null, and both read back as `null`.)
+ */
+function jsonColumn(value: unknown): JsonValue | null {
+  if (value === null || value === undefined) return null;
+  return value as JsonValue;
 }
 
 function auditContext(request: NextRequest, actor: { id: string; email: string }): AuditContext {
@@ -204,41 +203,38 @@ export const GET = route(async (request: Request) => {
   const page = toInt(raw.page, 1);
   const pageSize = toInt(raw.pageSize, DEFAULT_PAGE_SIZE);
 
-  const where: Prisma.ResearchAreaWhereInput = { deletedAt: null };
-  if (raw.status) where.status = raw.status;
-  if (raw.q) {
-    where.OR = [
-      { title: { contains: raw.q, mode: "insensitive" } },
-      { summary: { contains: raw.q, mode: "insensitive" } },
-      { slug: { contains: raw.q, mode: "insensitive" } }
-    ];
-  }
+  const matching = db.orm.public.ResearchArea.where({ deletedAt: null })
+    .with(optionalFilters({ status: raw.status }))
+    .where(textSearch(raw.q ?? "", ["title", "summary", "slug"]));
 
-  const [items, total] = await Promise.all([
-    prisma.researchArea.findMany({
-      where,
+  const [rows, total] = await Promise.all([
+    matching
       // `sortOrder` is the editorial order and `title` breaks the ties, so the order is TOTAL and the
       // list never reshuffles between requests — an unstable sort reads as data changing.
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        summary: true,
-        icon: true,
-        accentColor: true,
-        coverId: true,
-        sortOrder: true,
-        status: true,
-        publishedAt: true,
-        updatedAt: true,
-        _count: { select: { projects: true, publications: true } }
-      }
-    }),
-    prisma.researchArea.count({ where })
+      .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc()])
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "summary",
+        "icon",
+        "accentColor",
+        "coverId",
+        "sortOrder",
+        "status",
+        "publishedAt",
+        "updatedAt"
+      )
+      .include("projects", (projects) => projects.count())
+      .include("publications", (publications) => publications.count())
+      .all(),
+    matching.aggregate((areas) => ({ n: areas.count() })).then(({ n }) => n)
   ]);
+
+  // The counts come back beside the columns; the answer keeps them under `_count`, as it always has.
+  const items = rows.map(({ projects, publications, ...row }) => ({ ...row, _count: { projects, publications } }));
 
   return ok({ items, total, page, pageSize });
 });
@@ -267,10 +263,7 @@ export const POST = route(async (request: NextRequest) => {
     );
   }
 
-  const taken = await prisma.researchArea.findUnique({
-    where: { slug: body.slug },
-    select: { id: true, title: true, deletedAt: true }
-  });
+  const taken = await db.orm.public.ResearchArea.where({ slug: body.slug }).select("id", "title", "deletedAt").first();
   if (taken) {
     throw conflict(
       taken.deletedAt
@@ -281,16 +274,13 @@ export const POST = route(async (request: NextRequest) => {
   }
 
   if (body.coverId) {
-    const cover = await prisma.mediaAsset.findFirst({
-      where: { id: body.coverId, deletedAt: null },
-      select: { id: true }
-    });
+    const cover = await db.orm.public.MediaAsset.where({ id: body.coverId, deletedAt: null }).select("id").first();
     if (!cover) throw badRequest("The cover picture no longer exists in the media library. Choose another.");
   }
   await assertAreaMembersExist(body.members);
 
   const context = auditContext(request, { id: user.id, email: user.email });
-  const created = await mutateWithHistory<Prisma.ResearchAreaGetPayload<{ select: typeof INDEX_SELECT }>>(
+  const created = await mutateWithHistory<AreaIndexRow>(
     context,
     {
       action: "CREATE",
@@ -299,25 +289,22 @@ export const POST = route(async (request: NextRequest) => {
       summary: "Created"
     },
     async (tx) => {
-      const row = await tx.researchArea.create({
-        data: {
-          title: body.title,
-          slug: body.slug,
-          summary: body.summary?.trim() || null,
-          body: jsonColumn(body.body),
-          icon: body.icon ?? null,
-          accentColor: body.accentColor ?? null,
-          coverId: body.coverId ?? null,
-          // Written beside the picture it frames: a framing the route accepted and then dropped would be
-          // a control in the studio that silently does nothing.
-          coverScreens: jsonColumn(body.coverScreens),
-          sortOrder: body.sortOrder ?? 0,
-          status,
-          // Stamped by the SERVER, never taken from the form: "when did this first go public" is a fact
-          // about the system, and a client-supplied date is a fact about somebody's laptop clock.
-          publishedAt: status === "PUBLISHED" ? new Date() : null
-        },
-        select: INDEX_SELECT
+      const row = await tx.orm.public.ResearchArea.with(AREA_INDEX).create({
+        title: body.title,
+        slug: body.slug,
+        summary: body.summary?.trim() || null,
+        body: jsonColumn(body.body),
+        icon: body.icon ?? null,
+        accentColor: body.accentColor ?? null,
+        coverId: body.coverId ?? null,
+        // Written beside the picture it frames: a framing the route accepted and then dropped would be
+        // a control in the studio that silently does nothing.
+        coverScreens: jsonColumn(body.coverScreens),
+        sortOrder: body.sortOrder ?? 0,
+        status,
+        // Stamped by the SERVER, never taken from the form: "when did this first go public" is a fact
+        // about the system, and a client-supplied date is a fact about somebody's laptop clock.
+        publishedAt: status === "PUBLISHED" ? new Date() : null
       });
 
       if (body.members) await replaceAreaMembers(tx, context, row, body.members);

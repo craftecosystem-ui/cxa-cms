@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 import { safeExternalHref } from "@/lib/safe-href";
-import type { PublicationKind } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { PublicationKind } from "@/lib/enums";
 import { slugCandidates } from "@/lib/studio/slugs";
 import { assertSameOrigin, clientIp, ok, parseJson, route, userAgent } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
@@ -727,16 +727,16 @@ async function findDuplicates(candidates: readonly Candidate[]): Promise<Map<str
 
   const [byDoi, byYear] = await Promise.all([
     dois.length > 0
-      ? prisma.publication.findMany({
-          where: { doi: { in: dois }, deletedAt: null },
-          select: { id: true, title: true, year: true, doi: true }
-        })
+      ? db.orm.public.Publication.where((publication) => publication.doi.in(dois))
+          .where({ deletedAt: null })
+          .select("id", "title", "year", "doi")
+          .all()
       : Promise.resolve([]),
     years.length > 0
-      ? prisma.publication.findMany({
-          where: { year: { in: years }, deletedAt: null },
-          select: { id: true, title: true, year: true }
-        })
+      ? db.orm.public.Publication.where((publication) => publication.year.in(years))
+          .where({ deletedAt: null })
+          .select("id", "title", "year")
+          .all()
       : Promise.resolve([])
   ]);
 
@@ -800,9 +800,9 @@ async function uniqueSlug(candidate: Candidate, taken: Set<string>): Promise<str
     proposals.length === 0
       ? new Set<string>()
       : new Set(
-          (
-            await prisma.publication.findMany({ where: { slug: { in: proposals } }, select: { slug: true } })
-          ).map((row) => row.slug)
+          (await db.orm.public.Publication.where((publication) => publication.slug.in(proposals)).select("slug").all()).map(
+            (row) => row.slug
+          )
         );
 
   for (const proposal of proposals) {
@@ -827,24 +827,27 @@ interface Outcome {
   message: string | null;
 }
 
-const INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  kind: true,
-  abstract: true,
-  authorLine: true,
-  venue: true,
-  publisher: true,
-  year: true,
-  doi: true,
-  arxivId: true,
-  keywords: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true,
-  researchArea: { select: { title: true } }
-} as const;
+const PUBLICATION_INDEX = db.orm.public.Publication.fragment((publications) =>
+  publications
+    .select(
+      "id",
+      "slug",
+      "title",
+      "kind",
+      "abstract",
+      "authorLine",
+      "venue",
+      "publisher",
+      "year",
+      "doi",
+      "arxivId",
+      "keywords",
+      "status",
+      "publishedAt",
+      "deletedAt"
+    )
+    .include("researchArea", (area) => area.select("title"))
+);
 
 export const POST = route(async (request: NextRequest) => {
   assertSameOrigin(request);
@@ -977,36 +980,34 @@ export const POST = route(async (request: NextRequest) => {
           summary: body.source === "bibtex" ? "Imported from BibTeX" : "Imported from a DOI"
         },
         async (tx) => {
-          const row = await tx.publication.create({
-            data: {
-              title: candidate.title,
-              slug,
-              kind: candidate.kind,
-              abstract: candidate.abstract,
-              authorLine: candidate.authorLine,
-              venue: candidate.venue,
-              publisher: candidate.publisher,
-              volume: candidate.volume,
-              issue: candidate.issue,
-              pages: candidate.pages,
-              year,
-              month: candidate.month,
-              doi: candidate.doi,
-              isbn: candidate.isbn,
-              issn: candidate.issn,
-              arxivId: candidate.arxivId,
-              url: candidate.url,
-              // Verbatim, or empty. See the header: the stored entry carries a key other people cite.
-              bibtex: candidate.bibtex,
-              keywords: candidate.keywords,
-              // A DRAFT, with no research area and no linked people. An import is a bibliographic record,
-              // not an editorial decision.
-              status: "DRAFT",
-              publishedAt: null
-            },
-            select: INDEX_SELECT
+          const { id } = await tx.orm.public.Publication.select("id").create({
+            title: candidate.title,
+            slug,
+            kind: candidate.kind,
+            abstract: candidate.abstract,
+            authorLine: candidate.authorLine,
+            venue: candidate.venue,
+            publisher: candidate.publisher,
+            volume: candidate.volume,
+            issue: candidate.issue,
+            pages: candidate.pages,
+            year,
+            month: candidate.month,
+            doi: candidate.doi,
+            isbn: candidate.isbn,
+            issn: candidate.issn,
+            arxivId: candidate.arxivId,
+            url: candidate.url,
+            // Verbatim, or empty. See the header: the stored entry carries a key other people cite.
+            bibtex: candidate.bibtex,
+            keywords: candidate.keywords,
+            // A DRAFT, with no research area and no linked people. An import is a bibliographic record,
+            // not an editorial decision.
+            status: "DRAFT",
+            publishedAt: null
           });
 
+          const row = await tx.orm.public.Publication.where({ id }).with(PUBLICATION_INDEX).firstOrThrow();
           await indexDocument(tx, searchDocFromPublication(row));
           return { id: row.id, title: row.title, slug: row.slug };
         }
