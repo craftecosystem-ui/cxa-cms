@@ -1,5 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
+import { db } from "@/lib/db";
+
 /**
  * The ONE list of columns a renderable image needs, and the reason it exists.
  *
@@ -63,3 +65,69 @@ export const MEDIA_FIGURE_SELECT = {
   caption: true,
   credit: true
 } as const satisfies Prisma.MediaAssetSelect;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Prisma 8
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The same lists for Prisma 8, as query fragments. A query takes one with `with()`, at the top of a
+ * MediaAsset query or on a relation that leads to one:
+ *
+ *   db.orm.public.Post.include("cover", (cover) => cover.with(MEDIA_IMAGE))
+ *   db.orm.public.MediaAsset.where({ id }).with(MEDIA_IMAGE_WITH_ID).first()
+ *
+ * A query that needs a column more than these carry selects `...MEDIA_IMAGE_COLUMNS` and adds it, and
+ * takes the variants from `MEDIA_VARIANTS`, so the list is still written only here. The Prisma 7 selects
+ * above go when the last query that spreads them has moved.
+ */
+export const MEDIA_IMAGE_COLUMNS = [
+  "objectKey",
+  "width",
+  "height",
+  "altText",
+  "blurDataUrl",
+  /**
+   * The crop. Four columns, always together — `storedCrop` in lib/media/crop.ts treats a partial set as
+   * no crop at all, so selecting three of them would be the same silent loss in a smaller costume.
+   * `cropAspect` is deliberately NOT here: it records which preset the editor cropped on so the dialog
+   * reopens on that shape, and nothing renders from it.
+   */
+  "cropX",
+  "cropY",
+  "cropWidth",
+  "cropHeight"
+] as const;
+
+/** The same list plus the two credit lines, for figures that print them under the picture. */
+export const MEDIA_FIGURE_COLUMNS = [...MEDIA_IMAGE_COLUMNS, "caption", "credit"] as const;
+
+/**
+ * The derivatives, ordered smallest first so `pickVariant` walks a sorted list. It sorts defensively
+ * anyway, but an unordered fetch made the previous copies of this select differ from one another for no
+ * reason.
+ */
+export const MEDIA_VARIANTS = db.orm.public.MediaVariant.fragment((variants) =>
+  variants.select("label", "format", "objectKey", "width").orderBy((variant) => variant.width.asc())
+);
+
+const assets = db.orm.public.MediaAsset;
+
+export const MEDIA_IMAGE = assets.fragment((asset) =>
+  asset.select(...MEDIA_IMAGE_COLUMNS).include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
+
+/** The same list plus the row id, for call sites that key or link by it. */
+export const MEDIA_IMAGE_WITH_ID = assets.fragment((asset) =>
+  asset.select("id", ...MEDIA_IMAGE_COLUMNS).include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
+
+/** The same list plus the two credit lines, for figures that print them under the picture. */
+export const MEDIA_FIGURE = assets.fragment((asset) =>
+  asset.select(...MEDIA_FIGURE_COLUMNS).include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
+
+/** The figure's list plus the row id. */
+export const MEDIA_FIGURE_WITH_ID = assets.fragment((asset) =>
+  asset.select("id", ...MEDIA_FIGURE_COLUMNS).include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);

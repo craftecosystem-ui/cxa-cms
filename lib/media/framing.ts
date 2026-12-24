@@ -1,7 +1,7 @@
 import "server-only";
 
-import { prisma } from "@/lib/db";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { db } from "@/lib/db";
+import { MEDIA_IMAGE_WITH_ID } from "@/lib/media/select";
 import { screenFramingMediaIds, type ScreenFraming } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
 
@@ -12,7 +12,7 @@ import type { MediaLike } from "@/lib/media/url";
  * WHY A RECORD NEEDS THIS AND A PAGE BLOCK DOES NOT. `lib/sections/resolve.ts` already takes a census of
  * every media id a page's blocks mention and fetches them in one `IN (…)`, so a section's framing gets its
  * alternates for free — the framing ids simply join that census. A person, a project or a gallery row has
- * no such census: its cover arrives through a Prisma RELATION (`cover: { select: MEDIA_IMAGE_SELECT }`),
+ * no such census: its cover arrives through a Prisma RELATION (`include("cover", …MEDIA_IMAGE)`),
  * and a framing's alternates are arbitrary ids sitting in a JSONB column that no relation can join.
  *
  * ⚠ IT COSTS NOTHING WHEN NOTHING IS FRAMED, which is the overwhelmingly common case. No framing means no
@@ -39,10 +39,10 @@ export async function framingAssets(
   }
   if (ids.size === 0) return {};
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: [...ids] }, deletedAt: null },
-    select: { ...MEDIA_IMAGE_SELECT, id: true }
-  });
+  const rows = await db.orm.public.MediaAsset.where((asset) => asset.id.in([...ids]))
+    .where({ deletedAt: null })
+    .with(MEDIA_IMAGE_WITH_ID)
+    .all();
 
   const map: Record<string, MediaLike | undefined> = {};
   for (const row of rows) map[row.id] = row;

@@ -1,12 +1,10 @@
 import "server-only";
 import { PrismaClient } from "@prisma/client";
-import postgres from "@prisma/orm-postgres/runtime";
-import type { PostgresQueryMembers, PostgresTransactionContext } from "@prisma/orm-postgres/runtime";
-import { contractFromJson } from "@prisma/orm-postgres/static";
 
+import { createDatabase, type Database } from "@/lib/database";
 import { databasePool, prismaAdapter } from "@/lib/prisma-adapter";
-import type { Contract } from "@/prisma/contract.d";
-import contractJson from "@/prisma/contract.json" with { type: "json" };
+
+export type { Database, DbClient, DbTransaction } from "@/lib/database";
 
 /**
  * The Prisma singleton.
@@ -22,42 +20,6 @@ import contractJson from "@/prisma/contract.json" with { type: "json" };
  * lib/prisma-adapter.ts, which also says how the URL's Prisma-era parameters are honoured.
  */
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient; db?: Database; pool?: ReturnType<typeof databasePool> };
-
-/**
- * The Prisma 8 client and its contract: `db.orm.public.<Model>` for queries, `db.transaction(...)` for
- * writes that must land together, `db.raw.sql` for SQL the builder cannot express.
- *
- * The contract is `prisma/contract.json`, emitted from `prisma/schema.prisma` by `prisma contract emit`
- * (prisma.config.ts). It is 0.5 MB, which is why only server code imports it: a client component that
- * imported this module, or the JSON, would ship it to every browser.
- *
- * ONE POOL FOR BOTH CLIENTS while the queries move (lib/prisma-adapter.ts `databasePool`): the pool is
- * built here, so the TLS verification, `connection_limit` and `pool_timeout` read from `DATABASE_URL`
- * apply to Prisma 8 exactly as they did to Prisma 7. `pool_timeout` is also the wait for a connection
- * that Prisma 7 called `maxWait`; Prisma 8 has no `maxWait` of its own.
- *
- * NO NAMED PREPARED STATEMENTS. Production connects through Supabase's transaction pooler, which hands a
- * connection to another session after every transaction, so a statement prepared on one server
- * connection is not there on the next. Prisma 8 names a statement only for `db.prepare(...)`, which this
- * application does not use; every other query is sent unnamed, as Prisma 7's adapter sent them.
- */
-const contract = contractFromJson<Contract>(contractJson);
-
-function createDatabase(pool: ReturnType<typeof databasePool>) {
-  return postgres({
-    contract,
-    pg: pool,
-    transactionOptions: { timeout: 20_000 }
-  });
-}
-
-export type Database = ReturnType<typeof createDatabase>;
-
-/** What `db` and a transaction's `tx` share: a helper that takes either accepts this. */
-export type DbClient = PostgresQueryMembers<Contract>;
-
-/** The `tx` that `db.transaction(async (tx) => …)` hands its callback. */
-export type DbTransaction = PostgresTransactionContext<Contract>;
 
 const pool = globalForPrisma.pool ?? databasePool(process.env.DATABASE_URL);
 
