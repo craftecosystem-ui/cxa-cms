@@ -71,6 +71,7 @@ export function PartnerLogosForm({
 
   return (
     <ShowcaseFields
+      sectionType="PARTNER_LOGOS"
       data={data}
       onChange={onChange}
       onDirty={onDirty}
@@ -118,6 +119,7 @@ export function DownloadsForm({ data, onChange, onDirty }: SectionFormProps<Down
 
   return (
     <ShowcaseFields
+      sectionType="DOWNLOADS"
       data={data}
       onChange={onChange}
       onDirty={onDirty}
@@ -183,6 +185,7 @@ export function PublicationListForm({
 
   return (
     <ShowcaseFields
+      sectionType="PUBLICATION_LIST"
       data={data}
       onChange={onChange}
       onDirty={onDirty}
@@ -252,6 +255,7 @@ export function CraftExplorerForm({
 
   return (
     <ShowcaseFields
+      sectionType="CRAFT_EXPLORER"
       data={data}
       onChange={onChange}
       onDirty={onDirty}

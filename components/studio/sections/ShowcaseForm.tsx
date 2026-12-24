@@ -64,6 +64,8 @@ import {
   type ProjectShowcaseSectionData,
   type ResearchShowcaseSectionData
 } from "@/lib/sections/schema";
+import type { SectionType } from "@prisma/client";
+import { post } from "@/lib/client/fetcher";
 import { cn } from "@/lib/utils";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -159,6 +161,8 @@ export interface ShowcaseFieldsProps<T extends ShowcaseLike> {
   onDirty?: () => void;
   /** Which table the hand-picked list names. */
   kind: LookupKind;
+  /** The block's own type, so the form can ask which hand-picked ids the public page would draw. */
+  sectionType: SectionType;
   /** The plural noun, in the words an administrator uses: "projects", "news items". */
   plural: string;
   /** What "the most recent" orders by here — taken from the schema's own wording. */
@@ -212,11 +216,45 @@ export interface ShowcaseFieldsProps<T extends ShowcaseLike> {
   children?: ReactNode;
 }
 
+/**
+ * How many of a hand-picked list the public page leaves out, from the resolver the page itself renders
+ * with (`/api/studio/sections/showcase`). Asked again a moment after the list or the block's choices
+ * change; 0 while not hand-picked, while asking, or when the answer could not be had.
+ */
+function useLeftOutIds(sectionType: SectionType, data: ShowcaseLike, manual: boolean): number {
+  const [leftOut, setLeftOut] = useState<{ key: string; count: number } | null>(null);
+  const key = manual && data.ids.length > 0 ? JSON.stringify([sectionType, data]) : "";
+
+  useEffect(() => {
+    if (!key) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      post<{ checked: boolean; droppedIds: string[] }>("/api/studio/sections/showcase", {
+        type: sectionType,
+        data
+      })
+        .then((answer) => {
+          if (!cancelled) setLeftOut({ key, count: answer.checked ? answer.droppedIds.length : 0 });
+        })
+        .catch(() => {
+          if (!cancelled) setLeftOut({ key, count: 0 });
+        });
+    }, 600);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [key, sectionType, data]);
+
+  return key && leftOut?.key === key ? leftOut.count : 0;
+}
+
 export function ShowcaseFields<T extends ShowcaseLike>({
   data,
   onChange,
   onDirty,
   kind,
+  sectionType,
   plural,
   latestMeaning,
   featuredMeaning,
@@ -242,6 +280,7 @@ export function ShowcaseFields<T extends ShowcaseLike>({
   };
 
   const manual = data.mode === "manual";
+  const leftOut = useLeftOutIds(sectionType, data, manual);
   /**
    * Set by an administrator elsewhere, so this screen shows it and does not edit it.
    *
@@ -405,6 +444,16 @@ export function ShowcaseFields<T extends ShowcaseLike>({
             the extras away; without that sentence the obvious reading of a warning is that something has
             already been lost and the sensible response is to delete rows in a hurry.
           */}
+          {leftOut > 0 ? (
+            <HelpText tone="warn">
+              {leftOut === data.ids.length
+                ? `None of the ${data.ids.length} chosen appear on the public page as things stand`
+                : `${leftOut} of the ${data.ids.length} chosen ${leftOut === 1 ? "does" : "do"} not appear on the public page as things stand`}
+              : unpublished, outside their dates, deleted, or excluded by this block&rsquo;s own choices.
+              They stay chosen here and appear once that changes.
+            </HelpText>
+          ) : null}
+
           {overLimit ? (
             <HelpText tone="warn">
               You have chosen {data.ids.length} {plural}, but this block shows at most {data.limit}. Only
@@ -678,6 +727,7 @@ export function ResearchShowcaseForm({
 
   return (
     <ShowcaseFields
+      sectionType="RESEARCH_SHOWCASE"
       data={data}
       onChange={onChange}
       onDirty={onDirty}
@@ -716,6 +766,7 @@ export function ProjectShowcaseForm({
 
   return (
     <ShowcaseFields
+      sectionType="PROJECT_SHOWCASE"
       data={data}
       onChange={onChange}
       onDirty={onDirty}
@@ -770,6 +821,7 @@ export function PeopleShowcaseForm({
 
   return (
     <ShowcaseFields
+      sectionType="PEOPLE_SHOWCASE"
       data={data}
       onChange={onChange}
       onDirty={onDirty}
@@ -848,6 +900,7 @@ export function NewsShowcaseForm({ data, onChange, onDirty }: SectionFormProps<N
 
   return (
     <ShowcaseFields
+      sectionType="NEWS_SHOWCASE"
       data={data}
       onChange={onChange}
       onDirty={onDirty}
@@ -885,6 +938,7 @@ export function EventShowcaseForm({
 
   return (
     <ShowcaseFields
+      sectionType="EVENT_SHOWCASE"
       data={data}
       onChange={onChange}
       onDirty={onDirty}

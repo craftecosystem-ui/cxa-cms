@@ -49,6 +49,7 @@ export function GalleryForm({ data, onChange, onDirty }: SectionFormProps<Galler
 
   return (
     <ShowcaseFields
+      sectionType="GALLERY"
       data={data}
       onChange={onChange}
       onDirty={onDirty}

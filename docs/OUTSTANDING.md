@@ -132,9 +132,6 @@ fix each one needs.
   action on the media item.
 - **A category or tag rename reindexes at most `REINDEX_LIMIT` articles at once.** The rest keep their
   old label in the site search until the next *Rebuild index*. Fix: queue the remainder.
-- **Showcase blocks leave out chosen items that are no longer published, silently.** The public footnote
-  that counted them was editor information and is gone; the block's studio form does not show the
-  count. Fix: show `droppedIds` in the studio form.
 
 ### Prisma's `prisma-client-js` generator is deprecated in Prisma 7 — opened 2026-10-10
 
