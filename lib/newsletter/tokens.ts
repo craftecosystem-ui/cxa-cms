@@ -3,6 +3,7 @@ import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { authEnv, siteUrl } from "@/lib/env";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import {
   NEWSLETTER_CONFIRM_PATH,
   NEWSLETTER_ONE_CLICK_ENDPOINT,
@@ -303,9 +304,12 @@ export const NEWSLETTER_TOKEN_QUERY_KEY = "token";
  * every unsubscribe link this module composed was a 404, and no check in the repository could see it.
  * One constant per address, imported by the page that answers it as well as by the builder that writes
  * it, is what makes the two impossible to move apart.
+ *
+ * `locale` is the subscriber's language: outside English the link opens that language's twin
+ * of the page (`/hi/newsletter/confirm`). English, the default, is the address it always was.
  */
-export function newsletterConfirmUrl(token: string): string {
-  return `${siteUrl()}${NEWSLETTER_CONFIRM_PATH}?${NEWSLETTER_TOKEN_QUERY_KEY}=${encodeURIComponent(token)}`;
+export function newsletterConfirmUrl(token: string, locale: Locale = DEFAULT_LOCALE): string {
+  return `${siteUrl()}${localizeHref(NEWSLETTER_CONFIRM_PATH, locale)}?${NEWSLETTER_TOKEN_QUERY_KEY}=${encodeURIComponent(token)}`;
 }
 
 /**
@@ -321,8 +325,8 @@ export function newsletterConfirmUrl(token: string): string {
  *
  * It stays a named function rather than being inlined so the two builders still read as a pair.
  */
-function newsletterUnsubscribeUrl(token: string): string {
-  return `${siteUrl()}${NEWSLETTER_UNSUBSCRIBE_PATH}?${NEWSLETTER_TOKEN_QUERY_KEY}=${encodeURIComponent(token)}`;
+function newsletterUnsubscribeUrl(token: string, locale: Locale): string {
+  return `${siteUrl()}${localizeHref(NEWSLETTER_UNSUBSCRIBE_PATH, locale)}?${NEWSLETTER_TOKEN_QUERY_KEY}=${encodeURIComponent(token)}`;
 }
 
 /**
@@ -330,9 +334,12 @@ function newsletterUnsubscribeUrl(token: string): string {
  *
  * This is the function a mailing composes its footer with, and it needs nothing but the id — no query,
  * no state. That is the practical payoff of the derived design described in the header.
+ *
+ * `locale` picks the language of the page the link opens. Only the token is signed, so the same token
+ * works on every language's page. An issue is English and passes none.
  */
-export function unsubscribeUrlFor(subscriberId: string): string {
-  return newsletterUnsubscribeUrl(signNewsletterToken({ purpose: "unsubscribe", subscriberId }));
+export function unsubscribeUrlFor(subscriberId: string, locale: Locale = DEFAULT_LOCALE): string {
+  return newsletterUnsubscribeUrl(signNewsletterToken({ purpose: "unsubscribe", subscriberId }), locale);
 }
 
 /**
@@ -342,6 +349,9 @@ export function unsubscribeUrlFor(subscriberId: string): string {
  * the header URL to keep working for as long as the message exists, which is exactly the property the
  * unsubscribe token was designed with (see the header of this file). A separate purpose would be a second
  * thing to rotate for no gain: the one-click endpoint does exactly what the unsubscribe form does.
+ *
+ * It names no language: the endpoint's GET reads the subscriber's stored one to pick the page it
+ * redirects a browser to, so an issue's English header lands a Hindi subscriber on the Hindi page too.
  */
 export function oneClickUnsubscribeUrlFor(subscriberId: string): string {
   const token = signNewsletterToken({ purpose: "unsubscribe", subscriberId });

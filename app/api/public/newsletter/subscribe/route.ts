@@ -10,7 +10,7 @@ import {
   toNewsletterSource
 } from "@/lib/newsletter/address";
 import { fill } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE, isLocale, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { localizeHref } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { consentTextFor } from "@/lib/newsletter/consent";
 import {
@@ -22,6 +22,7 @@ import {
   CONFIRMATION_RESEND_COOLDOWN_MINUTES,
   NEWSLETTER_RATE_LIMITS,
   enforceNewsletterRateLimit,
+  newsletterRequestLocale,
   newsletterWantsJson,
   readNewsletterBody,
   refuse,
@@ -116,12 +117,6 @@ import { postgresRateLimitStore } from "@/lib/ratelimit-postgres";
 
 export const dynamic = "force-dynamic";
 
-/** The language of the page the form was on, from `?locale=` on its action; English when absent. */
-function signupLocale(request: NextRequest): Locale {
-  const value = request.nextUrl.searchParams.get("locale");
-  return isLocale(value) ? value : DEFAULT_LOCALE;
-}
-
 /**
  * ⚠ EVERY FIELD IS A LENIENT STRING, AND THE CAPS ARE PROTECTION RATHER THAN VALIDATION.
  *
@@ -181,7 +176,12 @@ export const POST = route(async (request: NextRequest) => {
    * function `readNewsletterBody` uses, so the limiter and the handler cannot disagree about who asked.
    */
   const wantsJson = newsletterWantsJson(request);
-  const locale = signupLocale(request);
+  /**
+   * The language of the page the form was on, from `?locale=` on its action; English when absent or not
+   * one of `LOCALES`. It decides this answer's words and redirect, and it is stored on the row as the
+   * language of every message about this subscription — see `language` at the `upsert`.
+   */
+  const locale = newsletterRequestLocale(request);
   const text = messagesFor(locale).chrome.newsletterApi;
   const basePath = localizeHref(NEWSLETTER_PATH, locale);
 
@@ -325,7 +325,9 @@ export const POST = route(async (request: NextRequest) => {
        */
       confirmationToken: true,
       confirmationExpiresAt: true,
-      deletedAt: true
+      deletedAt: true,
+      // The language of the subscription as it stands, for the "already subscribed" message.
+      locale: true
     }
   });
 
@@ -339,11 +341,16 @@ export const POST = route(async (request: NextRequest) => {
      * record with the details of a submission that may have been typed by somebody else would replace
      * good evidence with worse — the stored `consentAt`/`ipAddress` would then describe a stranger's
      * keystrokes rather than the act that actually created the subscription.
+     *
+     * ⚠ THE LANGUAGE IS NOT CHANGED EITHER, for the same reason: a stranger typing the address into the
+     * Hindi form must not be able to switch somebody's subscription to Hindi. The message goes in the
+     * language they subscribed in.
      */
     await notifyAlreadySubscribed({
       emailKey,
       to: existing.email,
       subscriberId: existing.id,
+      locale: existing.locale,
       now
     });
 
@@ -483,6 +490,18 @@ export const POST = route(async (request: NextRequest) => {
   } as const;
 
   /**
+   * The language of the page this submission came from, stored as the subscription's language.
+   *
+   * ⚠ WRITTEN ONLY WHERE `...freshChallenge` IS, like the consent block and for the same reason: it has to
+   * describe the message whose link will be clicked. The confirmation sent below is in this language, so
+   * the welcome that follows the click, and every receipt after it, are too. On a cooldown-suppressed
+   * submission no message goes out, the reader confirms from the earlier one, and the language of that one
+   * must stand — otherwise a stranger could switch the language of somebody else's welcome. A sign-up
+   * after an unsubscribe, or after an expired link, issues a fresh link and so takes this page's language.
+   */
+  const language = { locale } as const;
+
+  /**
    * ⚠ `upsert` RATHER THAN A READ-THEN-BRANCH, AND IT IS THE RACE THAT DECIDES IT.
    *
    * The obvious shape is `if (existing) update else create`, which is what this route did first. It has a
@@ -539,8 +558,8 @@ export const POST = route(async (request: NextRequest) => {
    */
   const row = await prisma.newsletterSubscriber.upsert({
     where: { emailKey },
-    create: { ...thisSignup, emailKey, ...consent, ...freshChallenge },
-    update: withinCooldown ? thisSignup : { ...thisSignup, ...consent, ...freshChallenge },
+    create: { ...thisSignup, emailKey, ...consent, ...freshChallenge, ...language },
+    update: withinCooldown ? thisSignup : { ...thisSignup, ...consent, ...freshChallenge, ...language },
     select: { id: true }
   });
   const subscriberId = row.id;
@@ -557,7 +576,8 @@ export const POST = route(async (request: NextRequest) => {
       emailKey,
       subscriberId,
       nonce: challenge.nonce,
-      expiresAt: challenge.expiresAt
+      expiresAt: challenge.expiresAt,
+      locale
     });
   }
 
@@ -587,6 +607,8 @@ async function notifyAlreadySubscribed(input: {
   emailKey: string;
   to: string;
   subscriberId: string;
+  /** The row's stored language, never this submission's — see the CONFIRMED branch. */
+  locale: string;
   now: Date;
 }): Promise<void> {
   const since = new Date(input.now.getTime() - CONFIRMATION_RESEND_COOLDOWN_MINUTES * 60_000);
@@ -605,6 +627,7 @@ async function notifyAlreadySubscribed(input: {
   await sendAlreadySubscribedEmail({
     to: input.to,
     emailKey: input.emailKey,
-    subscriberId: input.subscriberId
+    subscriberId: input.subscriberId,
+    locale: input.locale
   });
 }

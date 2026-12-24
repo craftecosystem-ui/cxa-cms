@@ -672,6 +672,7 @@ erDiagram
         enum   status "PENDING CONFIRMED UNSUBSCRIBED"
         string consentText "the sentence they actually read, COPIED not referenced"
         string consentVersion
+        string locale "a LOCALES code; the language of its own messages, never of an issue"
         date   deletedAt "erasure. NOT the same act as unsubscribing"
         date   bouncedAt "permanent SES bounce; cleared by a fresh confirmation"
         date   complainedAt "spam complaint; also unsubscribes"
@@ -723,6 +724,10 @@ erDiagram
    older than ten minutes and fails a row after five attempts (`lib/newsletter/outbox-store.ts`). With no
    sender configured every row simply waits as `RECORDED`. The row holds no link and no body; the drain
    recomposes both when it sends.
+
+`locale` (default `en`) is the language of the page they signed up on. It is written only with a fresh
+confirmation link, so it matches the message they confirm from, and the four transactional messages
+and their links follow it; issues are English for everybody ([ARCHITECTURE.md](./ARCHITECTURE.md) §8.10).
 
 ### A newsletter link names the subscriber's id, never the address
 

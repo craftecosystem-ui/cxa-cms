@@ -3,10 +3,14 @@ import { z } from "@/lib/zod";
 
 import { assertSameOrigin, route } from "@/lib/api";
 import { prisma } from "@/lib/db";
-import { sendWelcomeEmail } from "@/lib/newsletter/delivery";
+import { fill } from "@/lib/i18n/format";
+import { localizeHref, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
+import { sendWelcomeEmail, subscriberLocale } from "@/lib/newsletter/delivery";
 import {
   NEWSLETTER_RATE_LIMITS,
   enforceNewsletterRateLimit,
+  newsletterRequestLocale,
   newsletterWantsJson,
   readNewsletterBody,
   refuse,
@@ -74,7 +78,22 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const BASE_PATH = NEWSLETTER_CONFIRM_PATH;
+/**
+ * Where a browser is sent back to, and the sentences a JSON caller is given, in one language.
+ *
+ * Until the row is read that is the language of the page that posted (`?locale=` on the form's action);
+ * once it is, the subscriber's own, which is the language their confirmation email and its link were
+ * in — so the reader lands on their language's page whichever twin they confirmed from. An erased or
+ * missing row stays in the page's language: an erased record's language is not this route's to reveal.
+ */
+function answersIn(locale: Locale) {
+  return {
+    basePath: localizeHref(NEWSLETTER_CONFIRM_PATH, locale),
+    text: messagesFor(locale).newsletterMail.confirmApi
+  };
+}
+
+type Answers = ReturnType<typeof answersIn>;
 
 /**
  * ⚠ THE FIELD NAME IS THE SAME CONSTANT THE LINK BUILDER USES.
@@ -91,14 +110,9 @@ const ConfirmBody = z.object({
   [NEWSLETTER_TOKEN_QUERY_KEY]: z.string().trim().max(2048).default("")
 });
 
-/** The sentence for a link that cannot be read at all — mangled, truncated, or forged. */
-const BAD_LINK_MESSAGE =
-  "That confirmation link could not be read. Mail programmes sometimes break a long link across two " +
-  "lines, so copying the whole address from the message and pasting it into your browser often fixes it. " +
-  "If it still will not work, sign up again and a fresh link will be sent — nothing has been lost.";
-
 export const POST = route(async (request: NextRequest) => {
   const wantsJson = newsletterWantsJson(request);
+  const page = answersIn(newsletterRequestLocale(request));
 
   const limited = await enforceNewsletterRateLimit({
     request,
@@ -108,17 +122,15 @@ export const POST = route(async (request: NextRequest) => {
     bucket: "newsletter-confirm",
     policy: NEWSLETTER_RATE_LIMITS.confirm,
     wantsJson,
-    basePath: BASE_PATH,
-    message: (phrase) =>
-      `This link has been used ${NEWSLETTER_RATE_LIMITS.confirm.limit} times from your connection in the ` +
-      `last few minutes, so it is paused. Try again in ${phrase} — your subscription is unaffected.`
+    basePath: page.basePath,
+    message: (phrase) => fill(page.text.rateLimited, { limit: NEWSLETTER_RATE_LIMITS.confirm.limit, phrase })
   });
   if (limited) return limited;
 
   assertSameOrigin(request);
 
   const body = await readNewsletterBody(request, ConfirmBody, {
-    basePath: BASE_PATH,
+    basePath: page.basePath,
     state: "bad-link"
   });
   if (!body.ok) return body.response;
@@ -143,21 +155,19 @@ export const POST = route(async (request: NextRequest) => {
         wantsJson,
         status: 410,
         code: "token_expired",
-        message:
-          "That confirmation link has expired, so nothing has been changed. Sign up again and a fresh " +
-          "link will be sent — it takes a moment, and links are given a short life on purpose so that " +
-          "one sitting in an old forwarded message cannot be used to subscribe somebody else.",
-        basePath: BASE_PATH,
+        message: page.text.expired,
+        basePath: page.basePath,
         state: "expired"
       });
     }
 
+    // The sentence for a link that cannot be read at all — mangled, truncated, or forged.
     return refuse({
       wantsJson,
       status: 422,
       code: "token_invalid",
-      message: BAD_LINK_MESSAGE,
-      basePath: BASE_PATH,
+      message: page.text.badLink,
+      basePath: page.basePath,
       state: "bad-link"
     });
   }
@@ -173,7 +183,8 @@ export const POST = route(async (request: NextRequest) => {
       status: true,
       confirmationToken: true,
       confirmationExpiresAt: true,
-      deletedAt: true
+      deletedAt: true,
+      locale: true
     }
   });
 
@@ -189,17 +200,19 @@ export const POST = route(async (request: NextRequest) => {
       wantsJson,
       status: 404,
       code: "not_found",
-      message:
-        "There is no sign-up waiting for that address, so there was nothing to confirm. If you would " +
-        "like the newsletter, sign up again and a fresh confirmation link will be sent.",
-      basePath: BASE_PATH,
+      message: page.text.notFound,
+      basePath: page.basePath,
       state: "not-found"
     });
   }
 
+  // From here on the answer is in the subscriber's language. See `answersIn`.
+  const locale = subscriberLocale(row.locale);
+  const answer = answersIn(locale);
+
   // Idempotent, and a success. See the header.
   if (row.status === "CONFIRMED") {
-    return alreadyConfirmed(wantsJson);
+    return alreadyConfirmed(wantsJson, answer);
   }
 
   // ── Check 3: the nonce ────────────────────────────────────────────────────
@@ -218,11 +231,8 @@ export const POST = route(async (request: NextRequest) => {
       wantsJson,
       status: 409,
       code: "token_superseded",
-      message:
-        "That confirmation link is no longer the current one — a newer one has been sent, or this " +
-        "address has since been unsubscribed. Nothing has been changed. Open the most recent " +
-        "confirmation email, or sign up again to be sent a fresh link.",
-      basePath: BASE_PATH,
+      message: answer.text.superseded,
+      basePath: answer.basePath,
       state: "bad-link"
     });
   }
@@ -234,10 +244,8 @@ export const POST = route(async (request: NextRequest) => {
       wantsJson,
       status: 410,
       code: "token_expired",
-      message:
-        "That confirmation link has expired, so nothing has been changed. Sign up again and a fresh " +
-        "link will be sent.",
-      basePath: BASE_PATH,
+      message: answer.text.expiredRow,
+      basePath: answer.basePath,
       state: "expired"
     });
   }
@@ -286,17 +294,15 @@ export const POST = route(async (request: NextRequest) => {
     });
 
     if (after && after.status === "CONFIRMED" && after.deletedAt === null) {
-      return alreadyConfirmed(wantsJson);
+      return alreadyConfirmed(wantsJson, answer);
     }
 
     return refuse({
       wantsJson,
       status: 409,
       code: "token_superseded",
-      message:
-        "That confirmation could not be completed because the sign-up changed while it was being " +
-        "processed. Nothing has been half-done. Sign up again and a fresh link will be sent.",
-      basePath: BASE_PATH,
+      message: answer.text.raced,
+      basePath: answer.basePath,
       state: "bad-link"
     });
   }
@@ -308,19 +314,15 @@ export const POST = route(async (request: NextRequest) => {
    * somebody they are subscribed when they are not, and it carries their unsubscribe link, which would
    * then be the only trace of a subscription that does not exist.
    */
-  await sendWelcomeEmail({ to: row.email, emailKey: row.emailKey, subscriberId: row.id });
+  await sendWelcomeEmail({ to: row.email, emailKey: row.emailKey, subscriberId: row.id, locale });
 
   return succeed({
     wantsJson,
-    json: { confirmed: true, message: CONFIRMED_MESSAGE },
-    basePath: BASE_PATH,
+    json: { confirmed: true, message: answer.text.confirmed },
+    basePath: answer.basePath,
     state: "confirmed"
   });
 });
-
-const CONFIRMED_MESSAGE =
-  "Your subscription is confirmed. This address will receive the newsletter from the next issue onwards, " +
-  "and every message carries a link that stops them again in one click.";
 
 /**
  * The answer for a subscription that was already live.
@@ -329,15 +331,11 @@ const CONFIRMED_MESSAGE =
  * of the race — and those two must say the same thing. Two literals here would be two chances for one of
  * them to be reworded and the other forgotten, and a reader cannot tell which path they took.
  */
-function alreadyConfirmed(wantsJson: boolean) {
+function alreadyConfirmed(wantsJson: boolean, answer: Answers) {
   return succeed({
     wantsJson,
-    json: { confirmed: true, message: ALREADY_CONFIRMED_MESSAGE },
-    basePath: BASE_PATH,
+    json: { confirmed: true, message: answer.text.alreadyConfirmed },
+    basePath: answer.basePath,
     state: "already-confirmed"
   });
 }
-
-const ALREADY_CONFIRMED_MESSAGE =
-  "That address is already confirmed, so there was nothing left to do — you are subscribed and no second " +
-  "subscription has been created. This is what you should see if you open the confirmation link twice.";

@@ -976,8 +976,13 @@ static analysis and the file path of every existing route, and a rewrite in `pro
 locale decision in front of every request, English included. The twins leave the English routes
 byte-for-byte as they were and add nothing to any client bundle (contract §9).
 
-`app/hi/layout.tsx` renders the same `SiteLayout` with `locale="hi"`; each folder has its own
-`not-found.tsx` and `error.tsx` in its language. Page slugs may not start with `hi/` or `bn/`
+`app/hi/layout.tsx` renders the same `SiteLayout` with `locale="hi"`, and is a **root layout** of its
+own; so are `app/(site)/layout.tsx`, `app/bn/layout.tsx` and `app/studio/layout.tsx`. There is no
+`app/layout.tsx`: each root layout renders `RootDocument` (`app/root-document.tsx`, the fonts, the
+theme boot and the two global providers) with its language, so `<html lang>` is right in the HTML the
+server sends. Moving between two root layouts is a full page load, which is how a change of language
+reaches `<html>`; it also applies between the site and the studio. Each folder has its own
+`not-found.tsx` and `error.tsx` in its language, and the studio has its own two. Page slugs may not start with `hi/` or `bn/`
 (`pageSlugConflict` in `lib/pages.ts`), and the catch-all page reserves both prefixes.
 
 ### 8.2 Translated routes, and the rest
@@ -993,6 +998,10 @@ Hindi navigation everywhere, and a search engine sees one page, not three copies
 renders with the request locale left at English, so its hero, breadcrumb and blocks are the English
 page exactly and nothing inside the `lang="en"` wrapper prints Hindi or Bengali.
 
+The one exception is `PRIVATE_TRANSLATED_ROUTES`: the newsletter's confirm and unsubscribe pages render
+their whole body in the language (§8.10), but keep `noIndex`, the English canonical and no sitemap entry
+or alternates, because their address carries a token.
+
 ### 8.3 Discovery
 
 - **Alternates.** `withLanguageAlternates` (`lib/seo.ts`) gives each translated route
@@ -1002,11 +1011,9 @@ page exactly and nothing inside the `lang="en"` wrapper prints Hindi or Bengali.
   carrying the same `alternates.languages`.
 - **Robots.** `/hi/search`, `/bn/search` and the localized newsletter confirm and unsubscribe pages are
   disallowed, as their English originals are.
-- **`<html lang>`.** The root layout is shared, so it renders `lang="en"`. On `/hi` and `/bn` the
-  language boot script (`lib/i18n/boot.ts`, the first element of the site layout, so it never runs in
-  the studio) sets `lang` before first paint, and `LocaleFrame` keeps it right across client-side
-  navigation. The frame element itself carries `lang` too, so a crawler that runs no script still reads
-  the content's language from the markup.
+- **`<html lang>`.** Served as `en`, `hi` or `bn` by the page's own root layout (§8.1), with no script
+  involved. The language boot script (`lib/i18n/boot.ts`) is rendered on English pages only, where it
+  does nothing but the remembered-language redirect (§8.4).
 
 ### 8.4 The language menu
 
@@ -1023,14 +1030,11 @@ media addresses, and file downloads are never redirected. Choosing English store
 so the reader then stays on English addresses. There is no
 banner, no pop-up and no cookie.
 
-The options carry a **Beta** badge while `features.languagesBeta` is on (Studio → Settings →
-Features, "Mark Hindi and Bengali as Beta"). It defaults to on.
-
 ### 8.5 Fonts
 
 Noto Sans Devanagari and Noto Sans Bengali are self-hosted subsets in `public/fonts/`, fetched by
 `scripts/fetch-fonts.ts` like every other face, with their OFL licence files beside them. They are
-declared next to the existing faces in `app/layout.tsx` with `preload: false` and a `unicode-range`
+declared next to the existing faces in `app/root-document.tsx` with `preload: false` and a `unicode-range`
 for their script, and `globals.css` puts them first in the stacks only under `:lang(hi)` and
 `:lang(bn)`. An English page never downloads either; a Hindi page downloads only the Devanagari face,
 and only once it draws a Devanagari character. The existing Latin faces are untouched.
@@ -1038,8 +1042,8 @@ and only once it draws a Devanagari character. The existing Latin faces are unto
 ### 8.6 What a language costs
 
 - **English: nothing.** Every translation helper returns before querying when the locale is `en`, so an
-  English render issues exactly the queries it did before. The HTML gains the boot script (about 1 KB)
-  and the language button; the option names render only when the menu is opened.
+  English render issues exactly the queries it did before. The English HTML gains the boot script (about
+  1 KB) and the language button; the option names render only when the menu is opened.
 - **Caching is the English caching.** Each twin has its English page's `revalidate`. Dynamic twins
   return `[]` from `generateStaticParams`, so a Hindi or Bengali detail page is rendered on its first
   request and then cached under ISR; the build does not grow.
@@ -1107,3 +1111,27 @@ audited like any other write.
 The first translations ship as a data script, `scripts/translate-content-2026-12-24.ts`, in the style of
 the other content scripts: it reads the English from the database, prints its plan, writes only with
 `--apply`, never overwrites a translation edited in the studio, and audits every row it adds.
+
+### 8.10 Subscriber language
+
+`NewsletterSubscriber.locale` (a `LOCALES` code, default `en`) is the language of the page somebody
+signed up on, taken from `?locale=` on the form's action. It is written only together with a fresh
+confirmation link, like the consent record, so it is always the language of the message they confirm
+from; a sign-up after an unsubscribe or an expired link takes the new page's language, while a repeat
+sign-up for a confirmed address, or one inside the resend cooldown, changes nothing.
+
+- **What follows it.** The confirmation, welcome, already-subscribed and unsubscribe-receipt messages
+  (subject, body, footer address) are written in it, from `lib/i18n/messages/newsletterMail`, and link
+  to that language's pages: `/hi/newsletter/confirm`, `/hi/newsletter/unsubscribe`, `/hi/newsletter`.
+  A `List-Unsubscribe` URL names no language; opened in a browser, it reads the subscriber's and
+  lands on that language's unsubscribe page. The messages are plain text, so there is no HTML
+  `lang` or `dir` to set; `localeDir()` in lib/i18n/locales.ts gives the `dir` for any markup that
+  carries a `lang`.
+- **The pages.** Each language's twin of the confirm and unsubscribe pages renders wholly in its
+  language (§8.2). Their forms post with `?locale=`, so the handler answers in that language until
+  it has found the subscriber; from then on their own language decides the sentence and the page
+  it redirects to, so a Hindi subscriber who unsubscribes from an English issue lands on the Hindi
+  page. English subscribers keep the bare English addresses.
+- **What stays English.** Newsletter issues: their content is written in English, every template
+  carries `<html lang="en">`, and their unsubscribe link opens the English page (the answer after
+  the button follows the subscriber's language). The studio. The Centre's name in every message.

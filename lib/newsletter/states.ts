@@ -223,3 +223,23 @@ export function newsletterNotice(
   if (typeof code !== "string" || code.length === 0) return null;
   return BY_SURFACE[surface][code as NewsletterStateCode] ?? null;
 }
+
+/** A page's notices in another language, keyed by the same codes as the tables above. */
+export type NewsletterNoticeWords = Readonly<Record<string, { title: string; body: string }>>;
+
+/**
+ * The notice for a code in the page's language: the tone `newsletterNotice()` chose, with the title and
+ * body `words` give that code. An English page passes `null` and gets the table above unchanged, and a
+ * code the translation lacks keeps its English words rather than showing nothing.
+ */
+export function localizedNewsletterNotice(
+  surface: NewsletterSurface,
+  state: string | string[] | undefined,
+  words: NewsletterNoticeWords | null
+): NewsletterNotice | null {
+  const notice = newsletterNotice(surface, state);
+  const code = Array.isArray(state) ? state[0] : state;
+  if (!notice || !words || typeof code !== "string" || !Object.hasOwn(words, code)) return notice;
+  const translated = words[code];
+  return translated ? { ...notice, title: translated.title, body: translated.body } : notice;
+}

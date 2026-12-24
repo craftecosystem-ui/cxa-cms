@@ -2115,6 +2115,11 @@ model NewsletterSubscriber {
   /// The exact path the form was on, when the surface knows it. Free text, because a form in the
   /// footer appears on every page and "which page were they reading" is the useful half of provenance.
   sourcePath String?
+  /// The language of the page they signed up on: a code from `LOCALES` in lib/i18n/locales.ts.
+  /// Their confirmation, welcome and receipts are written in it and link to that language's pages;
+  /// newsletter issues are English for everybody. Written only alongside a fresh confirmation link, so it
+  /// is always the language of the message they confirm from. Anything unknown is read as English.
+  locale     String  @default("en") @db.VarChar(8)
 
   /// ── The consent record ──────────────────────────────────────────────────────────────────────
   /// The sentence they agreed to, VERBATIM. Copied, never referenced — see fact 3 in the header.

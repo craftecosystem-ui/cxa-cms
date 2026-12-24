@@ -4,7 +4,8 @@ import { NextResponse } from "next/server";
 import type { ZodType } from "zod";
 
 import { ApiError, badRequest, describeZodError, toErrorResponse } from "@/lib/api";
-import { NEWSLETTER_OUTCOME_ID } from "@/lib/newsletter/paths";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { NEWSLETTER_LOCALE_QUERY_KEY, NEWSLETTER_OUTCOME_ID } from "@/lib/newsletter/paths";
 import {
   checkRateLimit,
   checkRateLimitIn,
@@ -166,6 +167,16 @@ export function newsletterWantsJson(request: Request): boolean {
   // DEFAULT for anything ambiguous is the redirect, which is the answer that cannot strand a reader on
   // a page of JSON. A script that wanted JSON and forgot to ask for it gets a 303 it can follow.
   return accept.includes("application/json");
+}
+
+/**
+ * The language of the page a form was posted from, from `?locale=` on its action (`newsletterActionFor`
+ * in lib/newsletter/paths.ts); English when absent or not one of `LOCALES`. Read from the URL, so like
+ * `newsletterWantsJson` it costs nothing and can be decided before the body or the rate limit.
+ */
+export function newsletterRequestLocale(request: Request): Locale {
+  const value = new URL(request.url).searchParams.get(NEWSLETTER_LOCALE_QUERY_KEY);
+  return isLocale(value) ? value : DEFAULT_LOCALE;
 }
 
 /**

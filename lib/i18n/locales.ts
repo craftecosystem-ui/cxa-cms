@@ -48,6 +48,14 @@ export const TRANSLATED_ROUTES = [
 ] as const;
 
 /**
+ * Routes whose content is translated but which are never offered to a search engine: the newsletter's
+ * confirm and unsubscribe pages, reached from a message written in the subscriber's language. Their
+ * address carries a token, so they keep their `noIndex`, the English canonical and no sitemap entry or
+ * alternates; only the page itself follows the language.
+ */
+export const PRIVATE_TRANSLATED_ROUTES = ["/newsletter/confirm", "/newsletter/unsubscribe"] as const;
+
+/**
  * First path segments that are never a page: a link to one of them is left exactly as written.
  * `/newsletter/media` is a file route under a page path, so it is matched by prefix below.
  */
@@ -123,4 +131,17 @@ export function localizeHref(href: string, locale: Locale): string {
 /** Whether a page's content (not only its frame) is translated, by its English path. */
 export function isTranslatedRoute(englishPath: string): boolean {
   return (TRANSLATED_ROUTES as readonly string[]).includes(englishPath);
+}
+
+/** Whether a page's content renders in the reader's language: a translated route or a private one. */
+export function isTranslatedContent(englishPath: string): boolean {
+  return isTranslatedRoute(englishPath) || (PRIVATE_TRANSLATED_ROUTES as readonly string[]).includes(englishPath);
+}
+
+/** Languages written right to left, by code, so the list holds before they join `LOCALES`. */
+const RIGHT_TO_LEFT: ReadonlySet<string> = new Set(["ur", "ks", "sd"]);
+
+/** The `dir` a language's markup carries, beside its `lang`: `"rtl"` for Urdu, Kashmiri and Sindhi. */
+export function localeDir(locale: Locale): "ltr" | "rtl" {
+  return RIGHT_TO_LEFT.has(locale) ? "rtl" : "ltr";
 }

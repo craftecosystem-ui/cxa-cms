@@ -27,6 +27,9 @@ import { bn as homeBn } from "@/lib/i18n/messages/home/bn";
 import { en as newsletterEn } from "@/lib/i18n/messages/newsletter/en";
 import { hi as newsletterHi } from "@/lib/i18n/messages/newsletter/hi";
 import { bn as newsletterBn } from "@/lib/i18n/messages/newsletter/bn";
+import { en as newsletterMailEn } from "@/lib/i18n/messages/newsletterMail/en";
+import { hi as newsletterMailHi } from "@/lib/i18n/messages/newsletterMail/hi";
+import { bn as newsletterMailBn } from "@/lib/i18n/messages/newsletterMail/bn";
 import { en as peopleEn } from "@/lib/i18n/messages/people/en";
 import { hi as peopleHi } from "@/lib/i18n/messages/people/hi";
 import { bn as peopleBn } from "@/lib/i18n/messages/people/bn";
@@ -55,6 +58,7 @@ const MESSAGES = {
     errors: errorsEn,
     home: homeEn,
     newsletter: newsletterEn,
+    newsletterMail: newsletterMailEn,
     people: peopleEn,
     research: researchEn,
     shared: sharedEn
@@ -68,6 +72,7 @@ const MESSAGES = {
     errors: errorsHi,
     home: homeHi,
     newsletter: newsletterHi,
+    newsletterMail: newsletterMailHi,
     people: peopleHi,
     research: researchHi,
     shared: sharedHi
@@ -81,6 +86,7 @@ const MESSAGES = {
     errors: errorsBn,
     home: homeBn,
     newsletter: newsletterBn,
+    newsletterMail: newsletterMailBn,
     people: peopleBn,
     research: researchBn,
     shared: sharedBn

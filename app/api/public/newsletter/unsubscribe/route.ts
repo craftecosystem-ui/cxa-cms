@@ -2,9 +2,13 @@ import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 
 import { assertSameOrigin, route } from "@/lib/api";
+import { fill } from "@/lib/i18n/format";
+import { localizeHref, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import {
   NEWSLETTER_RATE_LIMITS,
   enforceNewsletterRateLimit,
+  newsletterRequestLocale,
   newsletterWantsJson,
   readNewsletterBody,
   refuse,
@@ -70,8 +74,6 @@ import { unsubscribeAddress } from "@/lib/newsletter/unsubscribe";
 
 export const dynamic = "force-dynamic";
 
-const BASE_PATH = NEWSLETTER_UNSUBSCRIBE_PATH;
-
 /**
  * ⚠ The same constant the emailed link and the page's hidden input use. See the confirm route.
  *
@@ -81,44 +83,47 @@ const UnsubscribeBody = z.object({
   [NEWSLETTER_TOKEN_QUERY_KEY]: z.string().trim().max(2048).default("")
 });
 
-const UNSUBSCRIBED_MESSAGE =
-  "That address has been removed from the newsletter. Nothing further will be sent to it. The Centre " +
-  "keeps a note that you asked to stop — and nothing else — so that a later import cannot put you back " +
-  "on the list by accident.";
+/** The words and the page to redirect to, in one language. */
+function answersIn(locale: Locale) {
+  return {
+    basePath: localizeHref(NEWSLETTER_UNSUBSCRIBE_PATH, locale),
+    text: messagesFor(locale).newsletterMail.unsubscribeApi
+  };
+}
 
 /**
- * ⚠ THE SENTENCE FOR AN ADDRESS THAT IS NOT ON THE LIST, AND WHY IT IS PHRASED AS REASSURANCE.
+ * ⚠ THE SENTENCES LIVE IN lib/i18n/messages/newsletterMail.
  *
- * This is reached when the token is perfectly valid but no row exists — a subscriber whose record was
- * erased, or a link for an address that was never confirmed and has since been cleaned up. The reader has
- * clicked "unsubscribe" and is owed the outcome they wanted, which is "you will not be sent this". Saying
- * "not found" and stopping would leave them believing the link failed.
+ * `notOnList` is the one to read with care: it is reached when the token is perfectly valid but no row
+ * exists — a subscriber whose record was erased, or a link for an address that was never confirmed and has
+ * since been cleaned up. The reader has clicked "unsubscribe" and is owed the outcome they wanted, which is
+ * "you will not be sent this", so it is phrased as reassurance. Saying "not found" and stopping would leave
+ * them believing the link failed.
+ *
+ * ⚠ WHICH LANGUAGE ANSWERS. Until there is a subscriber — a rate limit, an unreadable link, no row — the
+ * language of the page that posted (`?locale=` on its action). Once the write has found the subscriber,
+ * THEIR stored language, like the confirm route: a newsletter issue is in English and its link opens the
+ * English page, and a Hindi subscriber who presses the button there lands on the Hindi page with the
+ * outcome, the same language as their receipt. An English subscriber's answer is the bare path as before.
  */
-const NOT_ON_LIST_MESSAGE =
-  "That address is not on the newsletter list, so there was nothing to remove — you will not be sent it. " +
-  "If messages do keep arriving, they are not coming from this newsletter; forward one to the Centre " +
-  "using the contact page and somebody will find out what is sending them.";
-
 export const POST = route(async (request: NextRequest) => {
   const wantsJson = newsletterWantsJson(request);
+  const { text, basePath } = answersIn(newsletterRequestLocale(request));
 
   const limited = await enforceNewsletterRateLimit({
     request,
     bucket: "newsletter-unsubscribe",
     policy: NEWSLETTER_RATE_LIMITS.unsubscribe,
     wantsJson,
-    basePath: BASE_PATH,
-    message: (phrase) =>
-      `This has been used ${NEWSLETTER_RATE_LIMITS.unsubscribe.limit} times from your connection in the ` +
-      `last few minutes, so it is paused for ${phrase}. If you have already unsubscribed, it worked — ` +
-      "nothing more will be sent to that address."
+    basePath,
+    message: (phrase) => fill(text.rateLimited, { limit: NEWSLETTER_RATE_LIMITS.unsubscribe.limit, phrase })
   });
   if (limited) return limited;
 
   assertSameOrigin(request);
 
   const body = await readNewsletterBody(request, UnsubscribeBody, {
-    basePath: BASE_PATH,
+    basePath,
     state: "bad-link"
   });
   if (!body.ok) return body.response;
@@ -149,12 +154,8 @@ export const POST = route(async (request: NextRequest) => {
       wantsJson,
       status: 422,
       code: "token_invalid",
-      message:
-        "That unsubscribe link could not be read — mail programmes sometimes break a long link across " +
-        "two lines. Copying the whole address out of the message and pasting it into your browser " +
-        "usually fixes it. Failing that, the link at the foot of any newer message will also work, or " +
-        "write to the Centre using the contact page and your address will be removed by hand.",
-      basePath: BASE_PATH,
+      message: text.badLink,
+      basePath,
       state: "bad-link"
     });
   }
@@ -165,18 +166,18 @@ export const POST = route(async (request: NextRequest) => {
    * one of two simultaneous clicks owns the transition, and the receipt goes out only on a
    * CONFIRMED → UNSUBSCRIBED change — a PENDING address was never subscribed and must not be mailed.
    */
-  const outcome = await unsubscribeAddress(verified.subscriber, { receipt: true });
+  const result = await unsubscribeAddress(verified.subscriber, { receipt: true });
 
   /**
    * No row, or an erased one: answered as a SUCCESS state rather than an error. The reader's intent — not
    * to be sent this — is already true, and a 4xx would make a monitoring dashboard report a working
    * unsubscribe as an error. `state: "not-found"` renders as a reassuring outcome on the page.
    */
-  if (outcome === "not-found") {
+  if (result.outcome === "not-found") {
     return succeed({
       wantsJson,
-      json: { unsubscribed: true, message: NOT_ON_LIST_MESSAGE },
-      basePath: BASE_PATH,
+      json: { unsubscribed: true, message: text.notOnList },
+      basePath,
       state: "not-found"
     });
   }
@@ -186,10 +187,11 @@ export const POST = route(async (request: NextRequest) => {
    * made the same change a moment earlier — either way the outcome this reader asked for is true. There
    * is no branch in which this route tells a person who wanted out that they are still on the list.
    */
+  const answer = answersIn(result.locale);
   return succeed({
     wantsJson,
-    json: { unsubscribed: true, message: UNSUBSCRIBED_MESSAGE },
-    basePath: BASE_PATH,
+    json: { unsubscribed: true, message: answer.text.unsubscribed },
+    basePath: answer.basePath,
     state: "unsubscribed"
   });
 });
