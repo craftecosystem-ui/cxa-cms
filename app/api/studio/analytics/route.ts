@@ -1,9 +1,9 @@
 import type { NextRequest } from "next/server";
+import { and } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 import { badRequest, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canViewAnalytics } from "@/lib/permissions";
 import { getSetting } from "@/lib/settings/service";
 import { parseStudioQuery } from "@/lib/studio/crud";
@@ -62,7 +62,10 @@ const TOP_QUERIES = 25;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** UTC midnight, matching the `@db.Date` columns and the buckets every writer uses. */
+/**
+ * UTC midnight, matching the buckets every writer uses. The `@db.Date` columns themselves read and compare
+ * as `YYYY-MM-DD` text (`dayKey`), which is the same day.
+ */
 function utcDay(at: Date): Date {
   return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
 }
@@ -120,56 +123,109 @@ export const GET = route(async (request: NextRequest) => {
   const from = rangeCapped ? new Date(orderedTo.getTime() - (MAX_RANGE_DAYS - 1) * DAY_MS) : orderedFrom;
   const to = orderedTo;
 
-  const viewWhere: Prisma.PageViewDailyWhereInput = { day: { gte: from, lte: to } };
-  const downloadWhere: Prisma.DownloadEventWhereInput = { day: { gte: from, lte: to } };
-  const searchWhere: Prisma.SearchQueryLogWhereInput = { day: { gte: from, lte: to } };
+  /**
+   * The range as the `@db.Date` columns read it: `YYYY-MM-DD`. Both ends are UTC midnights, so the text is
+   * exactly the day each one names, and the comparison is the inclusive one the dates made before.
+   */
+  const fromDay = dayKey(from);
+  const toDay = dayKey(to);
 
-  const [byDay, byPath, byCountry, downloads, searchTotals, zeroResult, topQueries] =
-    await prisma.$transaction([
-      prisma.pageViewDaily.groupBy({
-        by: ["day"],
-        where: viewWhere,
-        _sum: { views: true, uniques: true },
-        orderBy: { day: "asc" }
-      }),
-      prisma.pageViewDaily.groupBy({
-        by: ["path"],
-        where: viewWhere,
-        _sum: { views: true, uniques: true },
-        orderBy: { _sum: { views: "desc" } },
-        take: TOP_PAGES
-      }),
-      prisma.pageViewDaily.groupBy({
-        by: ["country"],
-        where: viewWhere,
-        _sum: { views: true },
-        orderBy: { _sum: { views: "desc" } },
-        take: TOP_COUNTRIES
-      }),
-      prisma.downloadEvent.groupBy({
-        by: ["entityType", "entityId"],
-        where: downloadWhere,
-        _sum: { count: true },
-        orderBy: { _sum: { count: "desc" } },
-        take: TOP_DOWNLOADS
-      }),
-      prisma.searchQueryLog.aggregate({ where: searchWhere, _sum: { count: true } }),
+  /**
+   * THE RANKED LISTS ARE SQL. Each is a sum per group, sorted by that sum and cut to the top few. The query
+   * builder groups and sums, but sorts groups only by a field they were grouped on, so these five are
+   * written out: the same GROUP BY, the same `ORDER BY SUM(…) DESC` and the same LIMIT as before. A sum of
+   * integers is `bigint` in Postgres; the counts here are far inside a `number`. Read side by side rather
+   * than in one transaction: under READ COMMITTED each statement took its own snapshot anyway.
+   */
+  const pageViews = db.sql.public.page_views_daily.columns;
+  const downloadEvents = db.sql.public.download_events.columns;
+  const searches = db.sql.public.search_query_logs.columns;
+
+  const [byDay, byPathRows, byCountryRows, downloadRows, searchTotals, zeroResultRows, topQueryRows] =
+    await Promise.all([
+      db.orm.public.PageViewDaily.where((row) => and(row.day.gte(fromDay), row.day.lte(toDay)))
+        .groupBy("day")
+        .orderBy((group) => group.day.asc())
+        .aggregate((a) => ({ views: a.sum("views"), uniques: a.sum("uniques") })),
+      db.query(
+        db.raw.sql`
+          SELECT "path", SUM("views") AS "views", SUM("uniques") AS "uniques"
+          FROM "page_views_daily"
+          WHERE "day" >= ${fromDay}::date AND "day" <= ${toDay}::date
+          GROUP BY "path"
+          ORDER BY SUM("views") DESC
+          LIMIT ${TOP_PAGES}
+        `
+          .returnsRow({ path: pageViews.path, views: "pg/int8@1", uniques: "pg/int8@1" })
+          .build()
+      ),
+      db.query(
+        db.raw.sql`
+          SELECT "country", SUM("views") AS "views"
+          FROM "page_views_daily"
+          WHERE "day" >= ${fromDay}::date AND "day" <= ${toDay}::date
+          GROUP BY "country"
+          ORDER BY SUM("views") DESC
+          LIMIT ${TOP_COUNTRIES}
+        `
+          .returnsRow({ country: pageViews.country, views: "pg/int8@1" })
+          .build()
+      ),
+      db.query(
+        db.raw.sql`
+          SELECT "entityType", "entityId", SUM("count") AS "count"
+          FROM "download_events"
+          WHERE "day" >= ${fromDay}::date AND "day" <= ${toDay}::date
+          GROUP BY "entityType", "entityId"
+          ORDER BY SUM("count") DESC
+          LIMIT ${TOP_DOWNLOADS}
+        `
+          .returnsRow({
+            entityType: downloadEvents.entityType,
+            entityId: downloadEvents.entityId,
+            count: "pg/int8@1"
+          })
+          .build()
+      ),
+      db.orm.public.SearchQueryLog.where((row) => and(row.day.gte(fromDay), row.day.lte(toDay))).aggregate(
+        (a) => ({ count: a.sum("count") })
+      ),
       /** ⚠ THE REPORT THIS ENDPOINT EXISTS FOR. See the header. */
-      prisma.searchQueryLog.groupBy({
-        by: ["query"],
-        where: { ...searchWhere, hits: 0 },
-        _sum: { count: true },
-        orderBy: { _sum: { count: "desc" } },
-        take: TOP_QUERIES
-      }),
-      prisma.searchQueryLog.groupBy({
-        by: ["query"],
-        where: { ...searchWhere, hits: { gt: 0 } },
-        _sum: { count: true },
-        orderBy: { _sum: { count: "desc" } },
-        take: TOP_QUERIES
-      })
+      db.query(
+        db.raw.sql`
+          SELECT "query", SUM("count") AS "count"
+          FROM "search_query_logs"
+          WHERE "day" >= ${fromDay}::date AND "day" <= ${toDay}::date AND "hits" = 0
+          GROUP BY "query"
+          ORDER BY SUM("count") DESC
+          LIMIT ${TOP_QUERIES}
+        `
+          .returnsRow({ query: searches.query, count: "pg/int8@1" })
+          .build()
+      ),
+      db.query(
+        db.raw.sql`
+          SELECT "query", SUM("count") AS "count"
+          FROM "search_query_logs"
+          WHERE "day" >= ${fromDay}::date AND "day" <= ${toDay}::date AND "hits" > 0
+          GROUP BY "query"
+          ORDER BY SUM("count") DESC
+          LIMIT ${TOP_QUERIES}
+        `
+          .returnsRow({ query: searches.query, count: "pg/int8@1" })
+          .build()
+      )
     ]);
+
+  const byPath = byPathRows.map((row) => ({ path: row.path, views: Number(row.views), uniques: Number(row.uniques) }));
+  const byCountry = byCountryRows.map((row) => ({ country: row.country, views: Number(row.views) }));
+  const downloads = downloadRows.map((row) => ({
+    entityType: row.entityType,
+    entityId: row.entityId,
+    count: Number(row.count)
+  }));
+  const zeroResult = zeroResultRows.map((row) => ({ query: row.query, count: Number(row.count) }));
+  const topQueries = topQueryRows.map((row) => ({ query: row.query, count: Number(row.count) }));
 
   /**
    * Titles for what was downloaded. A list of ids is not a report.
@@ -180,10 +236,7 @@ export const GET = route(async (request: NextRequest) => {
   const fileIds = downloads.filter((row) => row.entityType === "file").map((row) => row.entityId);
   const fileTitles = new Map<string, string>();
   if (fileIds.length > 0) {
-    const rows = await prisma.fileAsset.findMany({
-      where: { id: { in: fileIds } },
-      select: { id: true, title: true }
-    });
+    const rows = await db.orm.public.FileAsset.where((file) => file.id.in(fileIds)).select("id", "title").all();
     for (const row of rows) fileTitles.set(row.id, row.title);
   }
 
@@ -191,8 +244,8 @@ export const GET = route(async (request: NextRequest) => {
   const viewsByDay = new Map<string, number>();
   const uniquesByDay = new Map<string, number>();
   for (const row of byDay) {
-    viewsByDay.set(dayKey(row.day), row._sum?.views ?? 0);
-    uniquesByDay.set(dayKey(row.day), row._sum?.uniques ?? 0);
+    viewsByDay.set(row.day, row.views ?? 0);
+    uniquesByDay.set(row.day, row.uniques ?? 0);
   }
 
   const series: { day: string; views: number; uniques: number }[] = [];
@@ -204,9 +257,9 @@ export const GET = route(async (request: NextRequest) => {
 
   const totalViews = series.reduce((sum, entry) => sum + entry.views, 0);
   const totalUniques = series.reduce((sum, entry) => sum + entry.uniques, 0);
-  const totalDownloads = downloads.reduce((sum, row) => sum + (row._sum?.count ?? 0), 0);
-  const totalSearches = searchTotals._sum?.count ?? 0;
-  const totalZeroResult = zeroResult.reduce((sum, row) => sum + (row._sum?.count ?? 0), 0);
+  const totalDownloads = downloads.reduce((sum, row) => sum + row.count, 0);
+  const totalSearches = searchTotals.count ?? 0;
+  const totalZeroResult = zeroResult.reduce((sum, row) => sum + row.count, 0);
 
   /**
    * Whether counting is switched on at all.
@@ -239,24 +292,24 @@ export const GET = route(async (request: NextRequest) => {
     },
     series,
     /** First in the object as well as first in importance. */
-    zeroResultQueries: zeroResult.map((row) => ({ query: row.query, count: row._sum?.count ?? 0 })),
+    zeroResultQueries: zeroResult.map((row) => ({ query: row.query, count: row.count })),
     zeroResultTruncated: zeroResult.length >= TOP_QUERIES,
-    topQueries: topQueries.map((row) => ({ query: row.query, count: row._sum?.count ?? 0 })),
+    topQueries: topQueries.map((row) => ({ query: row.query, count: row.count })),
     topQueriesTruncated: topQueries.length >= TOP_QUERIES,
     topPages: byPath.map((row) => ({
       path: row.path,
-      views: row._sum?.views ?? 0,
-      uniques: row._sum?.uniques ?? 0
+      views: row.views,
+      uniques: row.uniques
     })),
     topPagesTruncated: byPath.length >= TOP_PAGES,
     topDownloads: downloads.map((row) => ({
       entityType: row.entityType,
       entityId: row.entityId,
       title: fileTitles.get(row.entityId) ?? null,
-      count: row._sum?.count ?? 0
+      count: row.count
     })),
     topDownloadsTruncated: downloads.length >= TOP_DOWNLOADS,
-    countries: byCountry.map((row) => ({ country: row.country, views: row._sum?.views ?? 0 })),
+    countries: byCountry.map((row) => ({ country: row.country, views: row.views })),
     countriesTruncated: byCountry.length >= TOP_COUNTRIES,
     limits: {
       topPages: TOP_PAGES,

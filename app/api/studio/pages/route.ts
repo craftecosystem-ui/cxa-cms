@@ -1,17 +1,17 @@
 import { z } from "@/lib/zod";
 import { isExternalHref } from "@/lib/safe-href";
-import type { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { Page } from "@/lib/models";
 import { normalisePageSlug, pagePath, pageRedirectSources, pageSlugConflict } from "@/lib/pages";
 import { canAccessStudio, canManageStructure } from "@/lib/permissions";
 import {
   assertMediaAvailable,
   assertSlugAvailable,
-  binWhere,
+  binFilter,
   boundedInt,
   buildAuditContext,
   fieldProblem,
@@ -26,11 +26,11 @@ import {
   parseStudioQuery,
   publishTransition,
   requiredText,
-  resolveSort,
   slugSchema,
+  sortBy,
   statusSchema,
   syncSearchDocument,
-  textSearchWhere
+  textSearch
 } from "@/lib/studio/crud";
 
 /**
@@ -55,7 +55,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-/** The columns a page may be sorted by, and the column each name means. Nothing else reaches Prisma. */
+/** The columns a page may be sorted by, and the column each name means. Nothing else reaches the database. */
 const SORTABLE = {
   updatedAt: "updatedAt",
   createdAt: "createdAt",
@@ -120,29 +120,29 @@ const pageBodySchema = z.object({
 });
 
 /** Everything the editor may write, plus what the search index and the audit trail need to read. */
-const PAGE_EDITABLE_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  navLabel: true,
-  status: true,
-  publishedAt: true,
-  publishAt: true,
-  unpublishAt: true,
-  seoTitle: true,
-  seoDescription: true,
-  seoImageId: true,
-  seoNoIndex: true,
-  canonicalUrl: true,
-  isSystem: true,
-  sortOrder: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} as const;
+const PAGE_EDITABLE_COLUMNS = [
+  "id",
+  "slug",
+  "title",
+  "navLabel",
+  "status",
+  "publishedAt",
+  "publishAt",
+  "unpublishAt",
+  "seoTitle",
+  "seoDescription",
+  "seoImageId",
+  "seoNoIndex",
+  "canonicalUrl",
+  "isSystem",
+  "sortOrder",
+  "createdAt",
+  "updatedAt",
+  "deletedAt"
+] as const;
 
-/** The row shape `PAGE_EDITABLE_SELECT` produces, so the response type says what it actually carries. */
-type PageRow = Prisma.PageGetPayload<{ select: typeof PAGE_EDITABLE_SELECT }>;
+/** The row shape `PAGE_EDITABLE_COLUMNS` produces, so the response type says what it actually carries. */
+type PageRow = Pick<Page, (typeof PAGE_EDITABLE_COLUMNS)[number]>;
 
 export const GET = route(async (request: Request) => {
   await requireCapability(canAccessStudio);
@@ -150,48 +150,48 @@ export const GET = route(async (request: Request) => {
   const query = parseStudioQuery(request, listSchema);
   const { page, pageSize, skip, take } = pageWindow(query);
 
-  const where: Record<string, unknown> = {
-    ...binWhere(query.bin),
-    ...(query.status === "" ? {} : { status: query.status }),
-    ...(query.system === "" ? {} : { isSystem: query.system === "only" }),
-    // Searching the slug as well as the title is what makes "about" find /research/about-us. Safe to
-    // spread beside the filters above because none of them carries an `OR` of its own (`textSearchWhere`).
-    ...textSearchWhere(query.q, ["title", "slug", "navLabel"])
-  };
+  const status = query.status;
+  const system = query.system;
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.page.findMany({
-      where,
-      orderBy: resolveSort(query, SORTABLE, "updatedAt"),
-      skip,
-      take,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        navLabel: true,
-        status: true,
-        publishedAt: true,
-        publishAt: true,
-        unpublishAt: true,
-        seoNoIndex: true,
-        isSystem: true,
-        sortOrder: true,
-        createdAt: true,
-        updatedAt: true,
-        deletedAt: true,
-        _count: { select: { sections: true } }
-      }
-    }),
-    prisma.page.count({ where })
+  const matching = db.orm.public.Page.where(binFilter(query.bin))
+    .with((pages) => status !== "" && pages.where({ status }))
+    .with((pages) => system !== "" && pages.where({ isSystem: system === "only" }))
+    // Searching the slug as well as the title is what makes "about" find /research/about-us. Its own
+    // `.where`, so it is ANDed with the filters above.
+    .where(textSearch(query.q, ["title", "slug", "navLabel"]));
+
+  const [rows, total] = await Promise.all([
+    matching
+      .orderBy(sortBy(query, SORTABLE, "updatedAt"))
+      .offset(skip)
+      .limit(take)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "navLabel",
+        "status",
+        "publishedAt",
+        "publishAt",
+        "unpublishAt",
+        "seoNoIndex",
+        "isSystem",
+        "sortOrder",
+        "createdAt",
+        "updatedAt",
+        "deletedAt"
+      )
+      .include("sections", (sections) => sections.count())
+      .all(),
+    matching.aggregate((a) => ({ n: a.count() })).then((counted) => counted.n)
   ]);
 
   return ok(
     paginated(
-      rows.map(({ _count, ...row }) => ({
+      rows.map(({ sections, ...row }) => ({
         ...row,
         path: pagePath(row.slug),
-        sectionCount: _count.sections
+        sectionCount: sections
       })),
       total,
       page,
@@ -212,7 +212,7 @@ export const POST = route(async (request: Request) => {
   // An empty address is legal exactly once — it IS the homepage — and `assertSlugAvailable` is what
   // refuses a second one, naming the page that already holds it.
   await assertSlugAvailable("page", body.slug);
-  await assertMediaAvailable(prisma, body.seoImageId, {
+  await assertMediaAvailable(db, body.seoImageId, {
     field: "seoImageId",
     what: "picture for shared links"
   });
@@ -258,28 +258,26 @@ export const POST = route(async (request: Request) => {
         summary: "Created"
       },
       async (tx) => {
-        const row = await tx.page.create({
-          data: {
-            title: body.title,
-            slug: body.slug,
-            navLabel: body.navLabel,
-            seoTitle: body.seoTitle,
-            seoDescription: body.seoDescription,
-            seoImageId: body.seoImageId,
-            seoNoIndex: body.seoNoIndex,
-            canonicalUrl: body.canonicalUrl,
-            sortOrder: body.sortOrder,
-            publishAt: transition.publishAt === null ? null : body.publishAt,
-            unpublishAt: body.unpublishAt,
-            status: transition.status,
-            ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {})
-          },
-          select: PAGE_EDITABLE_SELECT
+        const row: PageRow = await tx.orm.public.Page.select(...PAGE_EDITABLE_COLUMNS).create({
+          title: body.title,
+          slug: body.slug,
+          navLabel: body.navLabel,
+          seoTitle: body.seoTitle,
+          seoDescription: body.seoDescription,
+          seoImageId: body.seoImageId,
+          seoNoIndex: body.seoNoIndex,
+          canonicalUrl: body.canonicalUrl,
+          sortOrder: body.sortOrder,
+          publishAt: transition.publishAt === null ? null : body.publishAt,
+          unpublishAt: body.unpublishAt,
+          status: transition.status,
+          ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {})
         });
 
         // Created live, it takes over its address, as a page does the first time it goes live.
         if (transition.publishedAt) {
-          await tx.redirect.deleteMany({ where: { source: { in: pageRedirectSources(row.slug) } } });
+          const sources = pageRedirectSources(row.slug);
+          await tx.orm.public.Redirect.where((redirect) => redirect.source.in(sources)).deleteAndCount();
         }
 
         // A new page has no blocks, so its indexed text is the title and description alone. Indexing it

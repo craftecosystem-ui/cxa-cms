@@ -1,14 +1,14 @@
 import { patchOf, z } from "@/lib/zod";
 import { isExternalHref } from "@/lib/safe-href";
-import type { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, conflict, noContent, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { declarePublicReach } from "@/lib/public-reach";
 import { requireCapability } from "@/lib/auth/current-user";
 import { LIVE_STATUSES } from "@/lib/content";
-import { prisma } from "@/lib/db";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { db } from "@/lib/db";
+import { MEDIA_IMAGE_WITH_ID } from "@/lib/media/select";
+import type { Page } from "@/lib/models";
 import {
   describePublishBlockers,
   normalisePageSlug,
@@ -131,35 +131,38 @@ const pageBodySchema = z.object({
  * The keys match `PageSettingsValue` in `PageEditor`, so the history panel can compare a stored version
  * with what is on screen field by field and label each one.
  */
-const PAGE_EDITABLE_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  navLabel: true,
-  status: true,
-  publishedAt: true,
-  publishAt: true,
-  unpublishAt: true,
-  seoTitle: true,
-  seoDescription: true,
-  seoImageId: true,
-  seoNoIndex: true,
-  canonicalUrl: true,
-  isSystem: true,
-  sortOrder: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} as const;
+const PAGE_EDITABLE_COLUMNS = [
+  "id",
+  "slug",
+  "title",
+  "navLabel",
+  "status",
+  "publishedAt",
+  "publishAt",
+  "unpublishAt",
+  "seoTitle",
+  "seoDescription",
+  "seoImageId",
+  "seoNoIndex",
+  "canonicalUrl",
+  "isSystem",
+  "sortOrder",
+  "createdAt",
+  "updatedAt",
+  "deletedAt"
+] as const;
 
-/** The row shape `PAGE_EDITABLE_SELECT` produces, so the response type says what it actually carries. */
-type PageRow = Prisma.PageGetPayload<{ select: typeof PAGE_EDITABLE_SELECT }>;
+/** The row shape `PAGE_EDITABLE_COLUMNS` produces, so the response type says what it actually carries. */
+type PageRow = Pick<Page, (typeof PAGE_EDITABLE_COLUMNS)[number]>;
 
 /** Drop the keys a PATCH did not mention, so an absent key means "leave this column alone". */
-function definedOnly(values: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined) out[key] = value;
+function definedOnly<Values extends Record<string, unknown>>(
+  values: Values
+): { [Key in keyof Values]?: Exclude<Values[Key], undefined> } {
+  const out: { [Key in keyof Values]?: Exclude<Values[Key], undefined> } = {};
+  for (const key of Object.keys(values) as (keyof Values)[]) {
+    const value = values[key];
+    if (value !== undefined) out[key] = value as Exclude<Values[typeof key], undefined>;
   }
   return out;
 }
@@ -171,17 +174,15 @@ export const GET = route(async (request: Request, context: { params: Promise<{ i
   // A soft-deleted page is still readable: the recycle bin shows what it would restore, and refusing here
   // would make that screen impossible to build.
   const page = found(
-    await prisma.page.findUnique({
-      where: { id },
-      select: {
-        ...PAGE_EDITABLE_SELECT,
-        seoImage: { select: MEDIA_IMAGE_SELECT_WITH_ID },
-        sections: {
-          orderBy: { position: "asc" },
-          select: { id: true, type: true, position: true, label: true, data: true, isVisible: true }
-        }
-      }
-    }),
+    await db.orm.public.Page.where({ id })
+      .select(...PAGE_EDITABLE_COLUMNS)
+      .include("seoImage", (image) => image.with(MEDIA_IMAGE_WITH_ID))
+      .include("sections", (sections) =>
+        sections
+          .orderBy((section) => section.position.asc())
+          .select("id", "type", "position", "label", "data", "isVisible")
+      )
+      .first(),
     "That page"
   );
 
@@ -202,8 +203,8 @@ export const PATCH = route(async (request: Request, context: { params: Promise<{
 
   // A page in the recycle bin must be restored before it can be edited: saving one would put work into a
   // row the editor believes they have removed, and the site would not show it either way.
-  const existing = found(
-    await prisma.page.findFirst({ where: { id, deletedAt: null }, select: PAGE_EDITABLE_SELECT }),
+  const existing: PageRow = found(
+    await db.orm.public.Page.where({ id, deletedAt: null }).select(...PAGE_EDITABLE_COLUMNS).first(),
     "That page"
   );
 
@@ -211,7 +212,7 @@ export const PATCH = route(async (request: Request, context: { params: Promise<{
   if (slug !== existing.slug) await assertSlugAvailable("page", slug, id);
 
   if (body.seoImageId !== undefined) {
-    await assertMediaAvailable(prisma, body.seoImageId, {
+    await assertMediaAvailable(db, body.seoImageId, {
       field: "seoImageId",
       what: "picture for shared links"
     });
@@ -272,7 +273,7 @@ export const PATCH = route(async (request: Request, context: { params: Promise<{
    * ⚠ THERE IS A THIRD WAY A PAGE BECOMES READABLE — `deletedAt` — AND IT IS NOT A CONSEQUENCE OF THE
    * CHOICE ABOVE, WHICH IS WHY IT IS NOT IN THAT LIST. `isLive()` is false for as long as `deletedAt` is
    * set, so clearing it does put a PUBLISHED page's blocks back in front of readers. But this handler
-   * cannot see such a row at all: `existing` is fetched with `where: { id, deletedAt: null }` a few dozen
+   * cannot see such a row at all: `existing` is fetched with `.where({ id, deletedAt: null })` a few dozen
    * lines above, so the value is `null` on every input that reaches this line and keying on `isLive()`
    * rather than on the ladder would change nothing about it. The crossing lives in a different route —
    * `app/api/studio/recycle-bin/restore/route.ts` — and it is ungated for the same grandfathering reason
@@ -295,11 +296,10 @@ export const PATCH = route(async (request: Request, context: { params: Promise<{
   const willBePublic = LIVE_STATUSES.includes(transition.status);
 
   if (willBePublic && !wasPublic) {
-    const blocks = await prisma.pageSection.findMany({
-      where: { pageId: id },
-      orderBy: { position: "asc" },
-      select: { type: true, data: true, isVisible: true, label: true }
-    });
+    const blocks = await db.orm.public.PageSection.where({ pageId: id })
+      .orderBy((section) => section.position.asc())
+      .select("type", "data", "isVisible", "label")
+      .all();
 
     // `describePublishBlockers` returns null for an empty list, so an unblocked publish cannot be
     // refused by a message that quotes nothing.
@@ -335,9 +335,9 @@ export const PATCH = route(async (request: Request, context: { params: Promise<{
         summary: slug !== existing.slug ? `Address changed from /${existing.slug}` : null
       },
       async (tx) => {
-        const row = await tx.page.update({
-          where: { id },
-          data: {
+        const row: PageRow | null = await tx.orm.public.Page.where({ id })
+          .select(...PAGE_EDITABLE_COLUMNS)
+          .updateFirst({
             ...definedOnly({
               title: body.title,
               navLabel: body.navLabel,
@@ -354,9 +354,10 @@ export const PATCH = route(async (request: Request, context: { params: Promise<{
             status: transition.status,
             ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {}),
             ...(transition.publishAt === null ? { publishAt: null } : {})
-          },
-          select: PAGE_EDITABLE_SELECT
-        });
+          });
+        // Gone since it was read (a purge from the recycle bin): Prisma 7's update threw here (P2025), rolling
+        // the save back with a 500, and this keeps that.
+        if (row === null) throw new Error(`Page ${id} disappeared while it was being saved.`);
 
         if (addressMoved || goingLive) {
           // A changed address rewrites redirects, and redirects are read by every public page that could
@@ -366,33 +367,28 @@ export const PATCH = route(async (request: Request, context: { params: Promise<{
 
           // The page must win its own address. A leftover redirect from this path would send every reader
           // straight off it, and the page would look broken with nothing on screen to explain why.
-          await tx.redirect.deleteMany({ where: { source: { in: pageRedirectSources(slug) } } });
+          const sources = pageRedirectSources(slug);
+          await tx.orm.public.Redirect.where((redirect) => redirect.source.in(sources)).deleteAndCount();
 
           if (redirecting) {
-            await tx.redirect.upsert({
-              where: { source: oldPath },
+            await tx.orm.public.Redirect.upsert({
               create: { source: oldPath, destination: newPath, permanent: true },
               // An existing row for the same source is re-pointed rather than left: it was written by an
               // earlier move of this same page, and the newest destination is the only correct one.
-              update: { destination: newPath, permanent: true }
+              update: { destination: newPath, permanent: true },
+              conflictOn: ["source"]
             });
 
             // Collapse chains: anything that used to arrive at the old address now arrives at the new one
             // directly. Two hops work, but each is a round trip and search engines discount them.
-            await tx.redirect.updateMany({
-              where: { destination: oldPath },
-              data: { destination: newPath }
-            });
+            await tx.orm.public.Redirect.where({ destination: oldPath }).updateAndCount({ destination: newPath });
           }
         }
 
         // The page's searchable text includes the words in its blocks, so the sections are read back and
         // handed to the indexer. Inside the transaction: an index that can disagree with the row is an
         // index that eventually will.
-        const sections = await tx.pageSection.findMany({
-          where: { pageId: id },
-          select: { isVisible: true, data: true }
-        });
+        const sections = await tx.orm.public.PageSection.where({ pageId: id }).select("isVisible", "data").all();
         await syncSearchDocument(tx, "page", { ...row, sections });
 
         return row;
@@ -415,10 +411,7 @@ export const DELETE = route(async (request: Request, context: { params: Promise<
   const { id } = await context.params;
 
   const existing = found(
-    await prisma.page.findUnique({
-      where: { id },
-      select: { id: true, slug: true, title: true, isSystem: true, deletedAt: true }
-    }),
+    await db.orm.public.Page.where({ id }).select("id", "slug", "title", "isSystem", "deletedAt").first(),
     "That page"
   );
 
@@ -444,11 +437,12 @@ export const DELETE = route(async (request: Request, context: { params: Promise<
       revise: false
     },
     async (tx) => {
-      const row = await tx.page.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-        select: { id: true, slug: true, title: true, deletedAt: true }
-      });
+      const row = await tx.orm.public.Page.where({ id })
+        .select("id", "slug", "title", "deletedAt")
+        .updateFirst({ deletedAt: new Date() });
+      // Gone since it was read (a purge from the recycle bin): Prisma 7's update threw here (P2025), rolling
+      // the delete back with a 500, and this keeps that.
+      if (row === null) throw new Error(`Page ${id} disappeared while it was being deleted.`);
 
       // Out of search immediately. The recycle bin is reached from the studio, never from a search result,
       // and a public result pointing at a page that now 404s is the worst of both.
@@ -456,7 +450,7 @@ export const DELETE = route(async (request: Request, context: { params: Promise<
 
       // A lock on a deleted page can only ever tell somebody that a colleague is editing something that
       // no longer exists.
-      await tx.contentLock.deleteMany({ where: { entityType: "Page", entityId: id } });
+      await tx.orm.public.ContentLock.where({ entityType: "Page", entityId: id }).deleteAndCount();
 
       return row;
     }

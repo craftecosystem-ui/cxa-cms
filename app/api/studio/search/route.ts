@@ -1,9 +1,9 @@
 import type { NextRequest } from "next/server";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 import { badRequest, ok, route } from "@/lib/api";
 import { requireUser } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canAccessStudio } from "@/lib/permissions";
 import {
   SEARCH_ENTITY_TYPES,
@@ -11,6 +11,7 @@ import {
   searchTypeLabel,
   type SearchEntityType
 } from "@/lib/search/index";
+import { contains, textList } from "@/lib/sql";
 import { parseStudioQuery } from "@/lib/studio/crud";
 
 /**
@@ -86,20 +87,6 @@ const SearchQuery = z.object({
     .regex(/^\d{1,3}$/, "The number of results must be a whole number.")
     .optional()
 });
-
-/**
- * Escape the LIKE metacharacters in a reader's words.
- *
- * Without this, `%` matches every row and `_` matches any character — not an injection (Prisma binds the
- * value) but a search box where one punctuation mark returns the whole corpus. Prisma's `contains` does NOT
- * escape them, which is why this is here rather than assumed.
- *
- * ⚠ Backslash is Postgres's default LIKE escape character, so escaping it in the same pass keeps a literal
- * one from swallowing the character after it.
- */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, "\\$&");
-}
 
 /**
  * How well a row answers the query. Higher is better.
@@ -178,68 +165,60 @@ export const GET = route(async (request: NextRequest) => {
   const types = requested as SearchEntityType[];
 
   const state = query.state ?? "all";
-  const escaped = escapeLike(q);
 
-  const where: Prisma.SearchDocumentWhereInput = {
-    ...(types.length > 0 ? { entityType: { in: types } } : {}),
-    ...(state === "published" ? { isPublished: true } : {}),
-    ...(state === "draft" ? { isPublished: false } : {}),
-    OR: [
-      { title: { contains: escaped, mode: "insensitive" } },
-      { summary: { contains: escaped, mode: "insensitive" } },
-      { body: { contains: escaped, mode: "insensitive" } },
-      // `hasSome` is an exact array match, so it only fires for a keyword typed in full. That is the right
-      // trade: the `body` column already carries every keyword folded into it at write time (see decision 2
-      // in lib/search/index.ts), so a partial keyword is still matched above.
-      { keywords: { hasSome: [q] } }
-    ]
-  };
+  /**
+   * The reader's words as a substring pattern. `contains()` (lib/sql.ts) escapes the LIKE metacharacters:
+   * without that, `%` matches every row and `_` matches any character — not an injection (the value is
+   * bound) but a search box where one punctuation mark returns the whole corpus. Prisma 8's `ilike` takes a
+   * pattern as written, which is why the escaping is done here rather than assumed.
+   */
+  const pattern = contains(q);
 
-  const [candidates, total] = await prisma.$transaction([
-    prisma.searchDocument.findMany({
-      where,
-      select: {
-        id: true,
-        entityType: true,
-        entityId: true,
-        title: true,
-        summary: true,
-        url: true,
-        keywords: true,
-        isPublished: true,
-        updatedAt: true
-      },
+  /** Every matching document in the chosen state, of any type. The facets count this; the list narrows it. */
+  const matching = db.orm.public.SearchDocument.with((documents) =>
+    state === "published"
+      ? documents.where({ isPublished: true })
+      : state === "draft" && documents.where({ isPublished: false })
+  ).where((row, { fns }) =>
+    or(
+      row.title.ilike(pattern),
+      row.summary.ilike(pattern),
+      row.body.ilike(pattern),
+      // The array overlap (`&&`) is an exact match, so it only fires for a keyword typed in full. That is the
+      // right trade: the `body` column already carries every keyword folded into it at write time (see
+      // decision 2 in lib/search/index.ts), so a partial keyword is still matched above.
+      fns.raw`${row.keywords} && ${textList([q])}`.returns("pg/bool@1")
+    )
+  );
+
+  const ofTypes = matching.with((documents) => types.length > 0 && documents.where((row) => row.entityType.in(types)));
+
+  const [candidateRows, total] = await Promise.all([
+    ofTypes
+      .select("id", "entityType", "entityId", "title", "summary", "url", "keywords", "isPublished", "updatedAt")
       // Most recently touched first, so the candidate set that survives the cap is the work most likely to
       // be what somebody is looking for. `id` is the tiebreak, so the ordering is TOTAL.
-      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
-      take: CANDIDATE_LIMIT
-    }),
-    prisma.searchDocument.count({ where })
+      .orderBy([(row) => row.updatedAt.desc(), (row) => row.id.asc()])
+      .limit(CANDIDATE_LIMIT)
+      .all(),
+    ofTypes.aggregate((a) => ({ n: a.count() })).then((counted) => counted.n)
   ]);
+
+  // A list column reads as nullable with nullable members in Prisma 8; the column is NOT NULL and holds no
+  // nulls, so this only restores the `string[]` the ranking and the answer were written against.
+  const candidates = candidateRows.map((row) => ({
+    ...row,
+    keywords: (row.keywords ?? []).filter((keyword): keyword is string => keyword !== null)
+  }));
 
   /**
    * The facet counts deliberately IGNORE the type filter: a facet list has to show what choosing a different
    * kind would give, and one that only ever counts the current selection can never offer anything else.
-   *
-   * ⚠ Read on its own rather than inside the transaction above. `$transaction([…])` unifies the element types
-   * of its array, and a `groupBy`'s `_count` payload does not survive the unification — it comes back as a
-   * union nothing can read. Read alone it is typed exactly.
    */
-  const facets = await prisma.searchDocument.groupBy({
-    by: ["entityType"],
-    orderBy: { entityType: "asc" },
-    where: {
-      ...(state === "published" ? { isPublished: true } : {}),
-      ...(state === "draft" ? { isPublished: false } : {}),
-      OR: [
-        { title: { contains: escaped, mode: "insensitive" } },
-        { summary: { contains: escaped, mode: "insensitive" } },
-        { body: { contains: escaped, mode: "insensitive" } },
-        { keywords: { hasSome: [q] } }
-      ]
-    },
-    _count: { _all: true }
-  });
+  const facets = await matching
+    .groupBy("entityType")
+    .orderBy((group) => group.entityType.asc())
+    .aggregate((a) => ({ count: a.count() }));
 
   const needle = q.toLowerCase();
   const ranked = [...candidates]
@@ -254,7 +233,7 @@ export const GET = route(async (request: NextRequest) => {
     .slice(0, limit);
 
   const byType: Record<string, number> = {};
-  for (const facet of facets) byType[facet.entityType] = facet._count._all;
+  for (const facet of facets) byType[facet.entityType] = facet.count;
 
   const results = ranked.map(({ row, score }) => ({
     id: row.id,

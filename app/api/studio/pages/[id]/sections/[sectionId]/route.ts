@@ -1,11 +1,12 @@
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 
 import { ApiError, assertSameOrigin, conflict, noContent, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { declarePublicReach } from "@/lib/public-reach";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { PageSection } from "@/lib/models";
 import { canAccessStudio, canManageStructure } from "@/lib/permissions";
 import { mergeSectionData, sectionAnchor } from "@/lib/sections/anchor";
 import { parseSectionData, sectionTypeSchema } from "@/lib/sections/schema";
@@ -48,16 +49,19 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const SECTION_SELECT = {
-  id: true,
-  type: true,
-  position: true,
-  label: true,
-  data: true,
-  isVisible: true
-} as const;
+const SECTION_COLUMNS = ["id", "type", "position", "label", "data", "isVisible"] as const;
 
-type SectionRow = Prisma.PageSectionGetPayload<{ select: typeof SECTION_SELECT }>;
+type SectionRow = Pick<PageSection, (typeof SECTION_COLUMNS)[number]>;
+
+/**
+ * The row a write inside the transaction touched. None means the block went between the read above and the
+ * write: Prisma 7's `update` and `delete` threw there (P2025), rolling the audit entry back with a 500, and
+ * this keeps that.
+ */
+function written<Row>(row: Row | null): Row {
+  if (row === null) throw new Error("The block disappeared while it was being changed.");
+  return row;
+}
 
 /**
  * What the builder's autosave sends: `contentOf(entry)` — the label, the payload and the switch.
@@ -84,10 +88,7 @@ export const GET = route(async (request: Request, context: RouteContext) => {
   const { id, sectionId } = await context.params;
 
   const section = found(
-    await prisma.pageSection.findFirst({
-      where: { id: sectionId, pageId: id },
-      select: SECTION_SELECT
-    }),
+    await db.orm.public.PageSection.where({ id: sectionId, pageId: id }).select(...SECTION_COLUMNS).first(),
     "That block"
   );
 
@@ -105,14 +106,17 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   const body = await parseStudioJson(request, patchSchema);
 
   const existing = found(
-    await prisma.pageSection.findFirst({
-      where: { id: sectionId, pageId: id },
-      select: { ...SECTION_SELECT, page: { select: { title: true, deletedAt: true, status: true } } }
-    }),
+    await db.orm.public.PageSection.where({ id: sectionId, pageId: id })
+      .select(...SECTION_COLUMNS)
+      .include("page", (owner) => owner.select("title", "deletedAt", "status"))
+      .first(),
     "That block"
   );
+  // `page` is a required relation (a non-null foreign key), so every block has one; the query builder types a
+  // to-one include as nullable, and a block without one, which cannot exist, reads as not found.
+  const page = found(existing.page, "That block");
 
-  if (existing.page.deletedAt) {
+  if (page.deletedAt) {
     throw conflict(
       "This page is in the recycle bin. Restore the page before changing the blocks on it."
     );
@@ -121,7 +125,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   // A block is public exactly when its page is, and the page builder autosaves blocks of DRAFT pages
   // every few seconds. Declared so a draft page's autosave does not mark the whole public site stale
   // (lib/public-reach.ts); PUBLISHED or SCHEDULED counts as public, the safe reading of both.
-  declarePublicReach(existing.page.status === "PUBLISHED" || existing.page.status === "SCHEDULED");
+  declarePublicReach(page.status === "PUBLISHED" || page.status === "SCHEDULED");
 
   if (body.type && body.type !== existing.type) {
     throw conflict(
@@ -151,7 +155,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
             });
           }
           const carrier = sectionAnchor(body.data) ? body.data : existing.data;
-          return mergeSectionData(carrier, parsed.data) as Prisma.InputJsonValue;
+          return mergeSectionData(carrier, parsed.data) as JsonValue;
         })();
 
   const updated = await mutateWithHistory<SectionRow>(
@@ -159,19 +163,19 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
     {
       action: "UPDATE",
       entityType: "PageSection",
-      entityLabel: `${existing.page.title} — ${existing.label ?? existing.type}`,
+      entityLabel: `${page.title} — ${existing.label ?? existing.type}`,
       before: { ...existing, page: undefined }
     },
     async (tx) => {
-      const row = await tx.pageSection.update({
-        where: { id: sectionId },
-        data: {
-          ...(body.label !== undefined ? { label: body.label } : {}),
-          ...(body.isVisible !== undefined ? { isVisible: body.isVisible } : {}),
-          ...(nextData !== undefined ? { data: nextData } : {})
-        },
-        select: SECTION_SELECT
-      });
+      const row: SectionRow = written(
+        await tx.orm.public.PageSection.where({ id: sectionId })
+          .select(...SECTION_COLUMNS)
+          .updateFirst({
+            ...(body.label !== undefined ? { label: body.label } : {}),
+            ...(body.isVisible !== undefined ? { isVisible: body.isVisible } : {}),
+            ...(nextData !== undefined ? { data: nextData } : {})
+          })
+      );
 
       // The words in this block are part of the page's searchable text — including whether it is switched
       // on, since a hidden block is not on the page and must not match.
@@ -193,42 +197,41 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
   const { id, sectionId } = await context.params;
 
   const existing = found(
-    await prisma.pageSection.findFirst({
-      where: { id: sectionId, pageId: id },
-      select: { ...SECTION_SELECT, page: { select: { title: true, status: true } } }
-    }),
+    await db.orm.public.PageSection.where({ id: sectionId, pageId: id })
+      .select(...SECTION_COLUMNS)
+      .include("page", (owner) => owner.select("title", "status"))
+      .first(),
     "That block"
   );
+  // `page` is a required relation (a non-null foreign key), so every block has one; the query builder types a
+  // to-one include as nullable, and a block without one, which cannot exist, reads as not found.
+  const page = found(existing.page, "That block");
 
   // A block is public exactly when its page is, and the page builder autosaves blocks of DRAFT pages
   // every few seconds. Declared so a draft page's autosave does not mark the whole public site stale
   // (lib/public-reach.ts); PUBLISHED or SCHEDULED counts as public, the safe reading of both.
-  declarePublicReach(existing.page.status === "PUBLISHED" || existing.page.status === "SCHEDULED");
+  declarePublicReach(page.status === "PUBLISHED" || page.status === "SCHEDULED");
 
   await mutateWithHistory<{ id: string }>(
     buildAuditContext(request, user),
     {
       action: "DELETE",
       entityType: "PageSection",
-      entityLabel: `${existing.page.title} — ${existing.label ?? existing.type}`,
+      entityLabel: `${page.title} — ${existing.label ?? existing.type}`,
       before: { ...existing, page: undefined },
       // The revisions already hold what this block said. A snapshot of it being removed adds nothing that
       // could be restored from, and `PageSection` has no recycle bin to restore into.
       revise: false
     },
     async (tx) => {
-      const row = await tx.pageSection.delete({
-        where: { id: sectionId },
-        select: { id: true }
-      });
+      const row = written(await tx.orm.public.PageSection.where({ id: sectionId }).select("id").deleteFirst());
 
       // Close the gap. Read AFTER the delete so the remaining blocks are renumbered 0…n-1 in the order they
       // already stood in, which is exactly what the builder does to its own list.
-      const remaining = await tx.pageSection.findMany({
-        where: { pageId: id },
-        orderBy: { position: "asc" },
-        select: { id: true }
-      });
+      const remaining = await tx.orm.public.PageSection.where({ pageId: id })
+        .orderBy((section) => section.position.asc())
+        .select("id")
+        .all();
       if (remaining.length > 0) {
         await rewriteSectionPositions(
           tx,

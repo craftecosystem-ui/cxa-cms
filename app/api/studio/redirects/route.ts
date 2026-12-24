@@ -3,11 +3,11 @@ import { z } from "@/lib/zod";
 import { assertSameOrigin, badRequest, conflict, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { mutateWithHistory } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { originFromHeaders } from "@/lib/request-origin";
 import { REDIRECT_DESTINATION_MAX, isUsableRedirectDestination } from "@/lib/studio/link-fields";
 import { canManageStructure } from "@/lib/permissions";
-import { buildAuditContext, found, parseStudioJson, parseStudioQuery } from "@/lib/studio/crud";
+import { buildAuditContext, found, parseStudioJson, parseStudioQuery, textSearch } from "@/lib/studio/crud";
 
 /**
  * Redirects — "this page has moved", so an address printed in a paper keeps working.
@@ -74,6 +74,16 @@ function normaliseDestination(raw: string): string {
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   if (trimmed.startsWith("#") || trimmed.startsWith("?")) return trimmed;
   return normaliseSource(trimmed);
+}
+
+/**
+ * The row a write inside the transaction touched. None means it went between the read and the write:
+ * Prisma 7's `update` and `delete` threw there (P2025), rolling the audit entry back with a 500, and this
+ * keeps that.
+ */
+function written<Row>(row: Row | null): Row {
+  if (row === null) throw new Error("The redirect disappeared while it was being changed.");
+  return row;
 }
 
 /** True when a source is a usable path on this site. */
@@ -194,27 +204,18 @@ export const GET = route(async (request: NextRequest) => {
     Math.max(1, query.limit ? Number.parseInt(query.limit, 10) : DEFAULT_LIMIT)
   );
 
-  const where =
-    q.length > 0
-      ? {
-          OR: [
-            { source: { contains: q, mode: "insensitive" as const } },
-            { destination: { contains: q, mode: "insensitive" as const } }
-          ]
-        }
-      : {};
+  const matching = db.orm.public.Redirect.where(textSearch(q, ["source", "destination"]));
 
-  const [rows, total, all] = await prisma.$transaction([
-    prisma.redirect.findMany({
-      where,
+  const [rows, total, all] = await Promise.all([
+    matching
       // Most-followed first: the rows that matter are the ones people are actually hitting.
-      orderBy: [{ hits: "desc" }, { source: "asc" }],
-      take: limit
-    }),
-    prisma.redirect.count({ where }),
+      .orderBy([(row) => row.hits.desc(), (row) => row.source.asc()])
+      .limit(limit)
+      .all(),
+    matching.aggregate((a) => ({ n: a.count() })).then((counted) => counted.n),
     // The whole table, narrowly, for the chain walk. Two short strings per row; a table big enough for
     // this to matter is a table with a different problem.
-    prisma.redirect.findMany({ select: { source: true, destination: true } })
+    db.orm.public.Redirect.select("source", "destination").all()
   ]);
 
   return ok({
@@ -259,9 +260,7 @@ const handleWrite = route(async (request: NextRequest) => {
     );
   }
 
-  const existing = await prisma.redirect.findMany({
-    select: { id: true, source: true, destination: true }
-  });
+  const existing = await db.orm.public.Redirect.select("id", "source", "destination").all();
 
   const others = new Map<string, string>();
   for (const row of existing) {
@@ -301,7 +300,7 @@ const handleWrite = route(async (request: NextRequest) => {
          */
         revise: false
       },
-      async (tx) => tx.redirect.create({ data: { source, destination, permanent: body.permanent } })
+      async (tx) => tx.orm.public.Redirect.create({ source, destination, permanent: body.permanent })
     );
     return ok({
       redirect: created,
@@ -310,7 +309,7 @@ const handleWrite = route(async (request: NextRequest) => {
     });
   }
 
-  const before = found(await prisma.redirect.findUnique({ where: { id } }), "That redirect");
+  const before = found(await db.orm.public.Redirect.where({ id }).first(), "That redirect");
 
   const saved = await mutateWithHistory<{ id: string; source: string; destination: string }>(
     context,
@@ -322,7 +321,7 @@ const handleWrite = route(async (request: NextRequest) => {
       before
     },
     async (tx) =>
-      tx.redirect.update({ where: { id }, data: { source, destination, permanent: body.permanent } })
+      written(await tx.orm.public.Redirect.where({ id }).updateFirst({ source, destination, permanent: body.permanent }))
   );
 
   return ok({ redirect: saved, created: false, message: "The redirect has been changed." });
@@ -342,7 +341,7 @@ export const DELETE = route(async (request: NextRequest) => {
 
   const { id } = parseStudioQuery(request, DeleteQuery);
 
-  const before = found(await prisma.redirect.findUnique({ where: { id } }), "That redirect");
+  const before = found(await db.orm.public.Redirect.where({ id }).first(), "That redirect");
 
   /**
    * A HARD DELETE, and it is the right one here.
@@ -360,7 +359,7 @@ export const DELETE = route(async (request: NextRequest) => {
       revise: false,
       before
     },
-    async (tx) => tx.redirect.delete({ where: { id } })
+    async (tx) => written(await tx.orm.public.Redirect.where({ id }).deleteFirst())
   );
 
   return ok({

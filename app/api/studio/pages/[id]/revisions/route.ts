@@ -3,7 +3,7 @@ import { z } from "@/lib/zod";
 import { ok, route } from "@/lib/api";
 import { listRevisions } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { pagePath } from "@/lib/pages";
 import { canManageStructure } from "@/lib/permissions";
 import { found, parseStudioQuery } from "@/lib/studio/crud";
@@ -66,10 +66,7 @@ export const GET = route(async (request: Request, context: { params: Promise<{ i
   const query = parseStudioQuery(request, listQuery);
 
   const page = found(
-    await prisma.page.findUnique({
-      where: { id },
-      select: { id: true, title: true, slug: true, deletedAt: true }
-    }),
+    await db.orm.public.Page.where({ id }).select("id", "title", "slug", "deletedAt").first(),
     "That page"
   );
 
@@ -77,7 +74,9 @@ export const GET = route(async (request: Request, context: { params: Promise<{ i
     listRevisions("Page", page.id, query.take),
     // Counted separately rather than inferred from the rows: "fifty came back" and "there are exactly
     // fifty" are different facts, and the sentence on screen depends on which one is true.
-    prisma.revision.count({ where: { entityType: "Page", entityId: page.id } })
+    db.orm.public.Revision.where({ entityType: "Page", entityId: page.id })
+      .aggregate((revisions) => ({ n: revisions.count() }))
+      .then((counted) => counted.n)
   ]);
 
   return ok({

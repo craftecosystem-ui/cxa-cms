@@ -4,7 +4,7 @@ import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { declarePublicReach } from "@/lib/public-reach";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageStructure } from "@/lib/permissions";
 import {
   buildAuditContext,
@@ -71,10 +71,7 @@ const handler = route(async (request: Request, context: { params: Promise<{ id: 
   const body = await parseStudioJson(request, orderSchema);
 
   const page = found(
-    await prisma.page.findFirst({
-      where: { id, deletedAt: null },
-      select: { id: true, title: true, status: true }
-    }),
+    await db.orm.public.Page.where({ id, deletedAt: null }).select("id", "title", "status").first(),
     "That page"
   );
 
@@ -92,11 +89,10 @@ const handler = route(async (request: Request, context: { params: Promise<{ id: 
     );
   }
 
-  const current = await prisma.pageSection.findMany({
-    where: { pageId: page.id },
-    orderBy: { position: "asc" },
-    select: { id: true }
-  });
+  const current = await db.orm.public.PageSection.where({ pageId: page.id })
+    .orderBy((section) => section.position.asc())
+    .select("id")
+    .all();
   const currentIds = current.map((section) => section.id);
 
   if (ids.length !== currentIds.length) {
