@@ -772,7 +772,7 @@ export function SiteHeader({
               side="bottom"
               align="end"
               strings={messages.accessibility}
-              language={(close) => <LanguagePicker heading strings={languagePicker} onChosen={close} />}
+              language={<LanguagePicker heading strings={languagePicker} />}
             />
 
             <button

@@ -29,6 +29,7 @@
  */
 
 import {
+  createContext,
   useCallback,
   useEffect,
   useId,
@@ -55,11 +56,15 @@ export interface AccessibilityMenuProps {
   /** The menu's words in the page's language. English when absent, as in the studio. */
   strings?: (typeof chromeEn)["accessibility"];
   /**
-   * A first section, drawn only while the panel is open and handed the function that closes it: the
-   * site's language picker, in the header. Absent in the footer and the studio.
+   * A first section, drawn only while the panel is open: the site's language picker, in the header.
+   * It reaches the function that closes the panel through `AccessibilityMenuClose`. Absent in the
+   * footer and the studio.
    */
-  language?: (close: () => void) => ReactNode;
+  language?: ReactNode;
 }
+
+/** The open panel's close, for a section drawn inside it (`language`): null outside the panel. */
+export const AccessibilityMenuClose = createContext<(() => void) | null>(null);
 
 // Complete literal class strings — a name assembled by concatenation is purged (contract §5).
 const SIDE_CLASS: Record<"top" | "bottom", string> = {
@@ -236,7 +241,11 @@ export function AccessibilityMenu({
             </button>
           </div>
 
-          {language ? <div className="mt-4">{language(close)}</div> : null}
+          {language ? (
+            <div className="mt-4">
+              <AccessibilityMenuClose.Provider value={close}>{language}</AccessibilityMenuClose.Provider>
+            </div>
+          ) : null}
 
           <div className={cn("mt-4", language && "border-t border-line-200 pt-4")}>
             <p id={themeLabelId} className="field-label">

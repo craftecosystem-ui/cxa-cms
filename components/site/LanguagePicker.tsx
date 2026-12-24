@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useContext, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Check, Search } from "lucide-react";
 
+import { AccessibilityMenuClose } from "@/components/ui/AccessibilityMenu";
 import { Button } from "@/components/ui/Button";
 import { fillNodes } from "@/components/site/text-nodes";
 import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
@@ -51,7 +52,7 @@ export interface LanguagePickerProps {
   strings?: LanguagePickerStrings;
   /** Show `strings.title` above the search box, as the menu's section label. */
   heading?: boolean;
-  /** Called once a language is chosen, before the page changes: the menu closes. */
+  /** Called once a language is chosen, before the page changes. Inside the accessibility menu, it closes by itself. */
   onChosen?: () => void;
   className?: string;
 }
@@ -146,6 +147,7 @@ function reveal(list: HTMLElement | null, id: string) {
 
 export function LanguagePicker({ strings, heading = false, onChosen, className }: LanguagePickerProps) {
   const router = useRouter();
+  const closeMenu = useContext(AccessibilityMenuClose);
   const pathname = usePathname() || "/";
   const current = localeOfPath(pathname);
   const englishPath = stripLocale(pathname);
@@ -182,6 +184,7 @@ export function LanguagePicker({ strings, heading = false, onChosen, className }
   const choose = (code: Locale) => {
     remember(code);
     onChosen?.();
+    closeMenu?.();
     if (code !== current) router.push(localizeHref(englishPath, code));
   };
 
