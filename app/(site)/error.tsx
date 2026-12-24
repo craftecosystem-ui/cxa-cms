@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorPanel, type ErrorBoundaryProps } from "@/app/error";
+import { ErrorPanel, type ErrorBoundaryProps } from "@/components/site/ErrorPanel";
 
 /**
  * The error boundary FOR THE PUBLIC SITE.
@@ -11,7 +11,7 @@ import { ErrorPanel, type ErrorBoundaryProps } from "@/app/error";
  * `RootLayout` — the header, the navigation and the footer all gone at the moment they are most
  * needed. Here the frame survives and only the failed segment is replaced.
  *
- * The panel is `ErrorPanel`, shared with `app/error.tsx`, rendered WITHOUT `page-top`: the clearance
+ * The panel is `ErrorPanel` (components/site/ErrorPanel.tsx), rendered WITHOUT `page-top`: the clearance
  * is paid once by `<main class="page-top">` above it (contract §7).
  */
 export default function SiteError({ error, reset }: ErrorBoundaryProps) {

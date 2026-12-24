@@ -3,7 +3,7 @@
 /**
  * PreferencesProvider — the single owner of theme and the three accessibility modes.
  *
- * MOUNTED EXACTLY ONCE, in app/layout.tsx. A second instance nested anywhere would shadow this one
+ * MOUNTED EXACTLY ONCE, in app/root-document.tsx. A second instance nested anywhere would shadow this one
  * for its subtree, so the studio's theme toggle would stop moving the public site's theme and the two
  * halves of the product would disagree about which palette is current.
  *
@@ -69,7 +69,7 @@ export interface PreferencesContextValue {
 export class PreferencesContextError extends Error {
   constructor() {
     super(
-      "usePreferences() was called outside PreferencesProvider. Mount PreferencesProvider once in app/layout.tsx, above every component that reads or writes a preference."
+      "usePreferences() was called outside PreferencesProvider. Mount PreferencesProvider once in app/root-document.tsx, above every component that reads or writes a preference."
     );
     this.name = "PreferencesContextError";
   }

@@ -20,18 +20,14 @@ import { en } from "@/lib/i18n/messages/errors/en";
  * a moved page keeps answering its old address.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * ⚠ IT IS RENDERED FROM TWO PLACES, AND ONLY ONE OF THEM HAS A HEADER ABOVE IT.
+ * ⚠ EACH ROOT LAYOUT HAS ITS OWN BOUNDARY, AND NONE OF THEM PAYS THE HEADER CLEARANCE.
  *
- * Next inserts the not-found boundary at the SEGMENT THAT OWNS THE FILE, so a `notFound()` thrown
- * inside `app/(site)/**` unwinds past `app/(site)/layout.tsx` and would render this file as a direct
- * child of `RootLayout` — no site header, no footer, no skip link. `app/(site)/not-found.tsx` exists to
- * keep the boundary inside the site frame; it renders `NotFoundBody` with no clearance of its own,
- * because `<main class="page-top">` above it has already paid `--nav-clearance` (contract §7).
- *
- * This default export is the boundary for everything OUTSIDE that group — the studio, and any
- * root-level address the site's catch-all never sees. Nothing renders a header there, so it pays the
- * clearance itself. `page-top` therefore belongs on this one and NOT on the site copy; putting it on
- * both would pay the same clearance twice.
+ * There is no app-wide root layout (app/root-document.tsx), and Next will not build a root
+ * `app/not-found.tsx` without one, so the boundaries are `app/(site)/not-found.tsx`,
+ * `app/hi/not-found.tsx`, `app/bn/not-found.tsx` and `app/studio/not-found.tsx`. Next inserts a
+ * not-found boundary at the SEGMENT THAT OWNS THE FILE, inside that segment's layout, so each renders
+ * within its own frame. On the site `<main class="page-top">` above it has already paid
+ * `--nav-clearance` (contract §7), and the studio has no floating header, so no copy adds `page-top`.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -105,9 +101,4 @@ export function NotFoundBody({
       </div>
     </div>
   );
-}
-
-export default function NotFound() {
-  // Nothing draws a header above this one, so it pays the clearance itself. See the header.
-  return <NotFoundBody className="page-top" />;
 }

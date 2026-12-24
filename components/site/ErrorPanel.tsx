@@ -22,17 +22,14 @@ import { en } from "@/lib/i18n/messages/errors/en";
  * than reloading the document), and gives a way out.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * ⚠ IT IS RENDERED FROM TWO PLACES, AND ONLY ONE OF THEM HAS A HEADER ABOVE IT.
+ * ⚠ EACH ROOT LAYOUT HAS ITS OWN BOUNDARY: `app/(site)/error.tsx`, `app/hi/error.tsx`,
+ * `app/bn/error.tsx` and `app/studio/error.tsx`.
  *
- * Next inserts the error boundary at the SEGMENT THAT OWNS THE FILE, so a failure inside
- * `app/(site)/**` unwinds past `app/(site)/layout.tsx` and would render this file as a direct child of
- * `RootLayout` — leaving a reader whose page failed with no header, no footer and no way back into the
- * site except the two buttons below. `app/(site)/error.tsx` exists to keep the boundary inside the
- * site frame; it renders `ErrorPanel` with no clearance of its own, because `<main class="page-top">`
- * above it has already paid `--nav-clearance` (contract §7).
- *
- * This default export is the boundary for everything OUTSIDE that group. Nothing renders a header
- * there, so it pays the clearance itself — and `page-top` must therefore not appear on both.
+ * Next inserts the error boundary at the SEGMENT THAT OWNS THE FILE, inside that segment's layout, so
+ * each renders within its own frame. There is no app-wide root layout (app/root-document.tsx), so a
+ * boundary at `app/` would render with no `<html>` at all; a failure in a root layout itself is
+ * `app/global-error.tsx`'s. On the site `<main class="page-top">` above the panel has already paid
+ * `--nav-clearance` (contract §7), and the studio has no floating header, so no copy adds `page-top`.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -88,9 +85,4 @@ export function ErrorPanel({
       </div>
     </div>
   );
-}
-
-export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
-  // Nothing draws a header above this one, so it pays the clearance itself. See the header.
-  return <ErrorPanel error={error} reset={reset} className="page-top" />;
 }

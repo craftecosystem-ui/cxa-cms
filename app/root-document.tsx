@@ -5,14 +5,20 @@ import { PREFERENCES_BOOT_SCRIPT, THEME_COLOR } from "@/lib/preferences";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { siteName, siteUrl } from "@/lib/env";
+import type { Locale } from "@/lib/i18n/locales";
 
 /**
- * The root layout.
+ * The document every page is drawn in: `<html>`, `<body>` and what sits directly inside them.
  *
  * Deliberately THIN. It owns four things and nothing else: the fonts, the pre-paint theme boot, the
  * two providers that must exist exactly once in the whole tree, and the document-level metadata.
  * Everything visual — the header, the footer, the smooth-scroll rig — belongs to `app/(site)/layout`
  * so the studio can opt out of all of it.
+ *
+ * It is not a layout itself. There are four root layouts — `app/(site)`, `app/hi`, `app/bn` and
+ * `app/studio` — so that `<html lang>` is rendered in the page's language on the server; each one
+ * renders `RootDocument` and re-exports `rootMetadata` and `rootViewport` (docs/ARCHITECTURE.md §8.2).
+ * Moving between two of them is a full page load, which is how a change of language reaches `<html>`.
  *
  * ⚠ MOUNT APP-WIDE PROVIDERS ONCE. A nested `ToastProvider` renders a second `aria-live` region and
  * a screen reader announces every toast twice; a nested `PreferencesProvider` shadows the real one,
@@ -321,7 +327,7 @@ const SCRIPT_FACES = [notoDevanagari, notoBengali];
 
 const fontVariableClasses = [...TYPE_LIBRARY, ...SCRIPT_FACES].map((face) => face.variable).join(" ");
 
-export function generateMetadata(): Metadata {
+export function rootMetadata(): Metadata {
   const url = siteUrl();
   const name = siteName();
   return {
@@ -345,7 +351,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export const viewport: Viewport = {
+export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   // The PRE-JS fallback only. `applyPreferences()` strips the `media` attributes and rewrites
@@ -357,7 +363,7 @@ export const viewport: Viewport = {
   colorScheme: "light dark"
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export function RootDocument({ lang, children }: { lang: Locale; children: React.ReactNode }) {
   return (
     // `suppressHydrationWarning` is INTENTIONAL: the boot script writes attributes React did not
     // render. Removing it floods the console; removing the script flashes the light theme on every
@@ -368,7 +374,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // navigation on its own, and Next 16 does so only when this attribute asks — without it, every
     // link click animates a scroll back to the top of the new page.
     <html
-      lang="en"
+      lang={lang}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={fontVariableClasses}

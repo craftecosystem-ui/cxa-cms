@@ -1,4 +1,4 @@
-/** The 404 and the error panel (app/not-found.tsx, app/error.tsx). */
+/** The 404 and the error panel (components/site/NotFoundBody.tsx, components/site/ErrorPanel.tsx). */
 export const en = {
   notFound: {
     eyebrow: "Error 404",

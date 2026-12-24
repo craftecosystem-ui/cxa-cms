@@ -60,7 +60,7 @@
  *   lib/typography/fonts.ts              the generated manifest: what each face IS, and what it is FOR
  *
  * WHAT IT CHECKS BUT DOES NOT WRITE
- *   app/layout.tsx — every face in the manifest must be declared there with the same CSS variable and
+ *   app/root-document.tsx — every face in the manifest must be declared there with the same CSS variable and
  *   the same weight range, or the picker offers a font that renders as a fallback. See `checkLayout`.
  *
  * SCRIPT FACES — NOTO SANS DEVANAGARI AND NOTO SANS BENGALI. The Hindi and Bengali pages need glyphs
@@ -184,7 +184,7 @@ interface Editorial {
    */
   cautions: string | null;
   /**
-   * Whether `app/layout.tsx` preloads it. See the cost note in that file: the two original faces are
+   * Whether `app/root-document.tsx` preloads it. See the cost note in that file: the two original faces are
    * preloaded because every page is set in them; every added face is `preload: false` because it is
    * opt-in per block, and a preload for a face a page does not use is bytes spent for nothing.
    */
@@ -530,7 +530,7 @@ const DEFAULT_PAIRING_ID = "institutional";
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const FONT_DIR = path.join(REPO_ROOT, "fonts");
 const MANIFEST_PATH = path.join(REPO_ROOT, "lib", "typography", "fonts.ts");
-const LAYOUT_PATH = path.join(REPO_ROOT, "app", "layout.tsx");
+const LAYOUT_PATH = path.join(REPO_ROOT, "app", "root-document.tsx");
 
 /**
  * What the OFL asks to travel with the files. Written into the manifest header, once, for all faces.
@@ -1296,11 +1296,11 @@ async function existingFacts(): Promise<Map<string, Facts>> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// The cross-check against app/layout.tsx
+// The cross-check against app/root-document.tsx
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * A face in the manifest that `app/layout.tsx` does not declare is the worst kind of broken.
+ * A face in the manifest that `app/root-document.tsx` does not declare is the worst kind of broken.
  *
  * `next/font/local` is what emits the `@font-face` rule and defines the custom property; the manifest
  * only *claims* a face exists. If the two disagree, a picker offers "Lora", an editor chooses it, the
@@ -1313,7 +1313,7 @@ async function existingFacts(): Promise<Map<string, Facts>> {
  * thing standing between "twice" and "differently".
  *
  * It runs on EVERY invocation, including one that downloads nothing, because the way this breaks is
- * somebody editing layout.tsx, not somebody running the fetcher. It is a substring check on the file,
+ * somebody editing root-document.tsx, not somebody running the fetcher. It is a substring check on the file,
  * not a parse: it proves the variable and the weight range are both mentioned, and cannot prove they
  * are mentioned in the same `localFont()` call.
  */
@@ -1322,7 +1322,7 @@ async function checkLayout(rows: { entry: RosterEntry; facts: Facts }[]): Promis
   try {
     layout = await readFile(LAYOUT_PATH, "utf8");
   } catch {
-    return ["app/layout.tsx could not be read, so nothing was cross-checked"];
+    return ["app/root-document.tsx could not be read, so nothing was cross-checked"];
   }
 
   const problems: string[] = [];
@@ -1331,7 +1331,7 @@ async function checkLayout(rows: { entry: RosterEntry; facts: Facts }[]): Promis
     const declaresWeight = layout.includes(`"${facts.weightRange}"`);
     if (!declaresVariable) {
       problems.push(
-        `${entry.id}: app/layout.tsx never declares ${entry.cssVariable}, so ${entry.fontClass} ` +
+        `${entry.id}: app/root-document.tsx never declares ${entry.cssVariable}, so ${entry.fontClass} ` +
           `resolves to the fallback stack. Add:\n` +
           `      const ${entry.id.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase())} = localFont({\n` +
           `        src: [${facts.files
@@ -1342,7 +1342,7 @@ async function checkLayout(rows: { entry: RosterEntry; facts: Facts }[]): Promis
       );
     } else if (!declaresWeight) {
       problems.push(
-        `${entry.id}: app/layout.tsx declares ${entry.cssVariable} but the weight range ` +
+        `${entry.id}: app/root-document.tsx declares ${entry.cssVariable} but the weight range ` +
           `"${facts.weightRange}" appears nowhere in it. Every weight outside whatever it does declare ` +
           `will be clamped or synthesised.`
       );
@@ -1547,13 +1547,13 @@ async function main(): Promise<void> {
     console.log(`\nNothing fetched — ${skipped} face(s) already present, manifest left alone.`);
   }
 
-  // Always, even when nothing was fetched: the way this breaks is an edit to layout.tsx.
+  // Always, even when nothing was fetched: the way this breaks is an edit to root-document.tsx.
   const layoutProblems = await checkLayout(rows);
   if (layoutProblems.length > 0) {
-    console.error(`\napp/layout.tsx does not declare every face in the manifest:`);
+    console.error(`\napp/root-document.tsx does not declare every face in the manifest:`);
     for (const problem of layoutProblems) console.error(`  ${problem}`);
   } else if (rows.length > 0) {
-    console.log(`app/layout.tsx declares all ${rows.length} faces with matching weight ranges.`);
+    console.log(`app/root-document.tsx declares all ${rows.length} faces with matching weight ranges.`);
   }
 
   if (missing.length > 0) {

@@ -30,7 +30,7 @@ import { Button } from "@/components/ui/Button";
  * A SERVER COMPONENT, AND THE DISMISSAL IS A PRE-PAINT SCRIPT rather than React state. A client component
  * cannot know whether this reader has dismissed the panel until AFTER it mounts, because `localStorage`
  * does not exist during the server render — so every return visit would paint the checklist, hydrate, and
- * remove it, which is a flash and a full-page jump at the top of the dashboard. `app/layout.tsx` solves
+ * remove it, which is a flash and a full-page jump at the top of the dashboard. `app/root-document.tsx` solves
  * the identical problem for the theme in the identical way, and so does
  * components/site/AnnouncementBar.tsx, whose script this one is modelled on. It does three things:
  *

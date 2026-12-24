@@ -49,7 +49,7 @@ import { cn } from "@/lib/utils";
  * A client child can only decide "this reader already dismissed this" AFTER it mounts, because
  * `localStorage` does not exist during the server render. Every return visit would therefore paint the
  * band, hydrate, and remove it — a flash and a full-page jump on the one element sitting above all the
- * content. The theme has exactly the same problem and app/layout.tsx solves it exactly this way: a raw
+ * content. The theme has exactly the same problem and app/root-document.tsx solves it exactly this way: a raw
  * `<script>` that runs before the first paint. The script here does three things and nothing else:
  *
  *   1. reads the dismissed key from `localStorage` and hides the band when it matches THIS announcement;

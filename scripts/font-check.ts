@@ -27,7 +27,7 @@
  * ⚠ IT IS OFFLINE AND FAST, deliberately — it belongs in `npm run check` beside `route-check`, and a
  * gate that reaches the network is a gate that fails on a train. `scripts/fetch-fonts.ts` is the one
  * that talks to Fontsource; this only ever reads what that wrote. The two overlap on purpose: the
- * fetcher checks `app/layout.tsx` in far more detail (weight ranges, the exact `localFont()` block)
+ * fetcher checks `app/root-document.tsx` in far more detail (weight ranges, the exact `localFont()` block)
  * but only when somebody runs it, which may be months apart.
  *
  *     npx tsx scripts/font-check.ts        # or: npm run font-check
@@ -239,23 +239,23 @@ check(
 /*
  * ⚠ A FACE THE LAYOUT DOES NOT DECLARE IS A PICKER OPTION THAT RENDERS AS A FALLBACK, silently.
  * `next/font/local` refuses non-literal arguments, so every face has to be typed out by hand in
- * `app/layout.tsx` — which means it can be forgotten, and nothing downstream would say so. Likewise a
+ * `app/root-document.tsx` — which means it can be forgotten, and nothing downstream would say so. Likewise a
  * `tailwindKey` with no `--font-<key>` in the `@theme` block of app/globals.css compiles `font-lora` to
  * nothing at all.
  *
  * This is the cheap half of the check the fetcher does properly; it is here because it costs a
  * millisecond and the fetcher only runs when somebody deliberately runs it.
  */
-const layout = readIfPresent(path.join(ROOT, "app", "layout.tsx"));
+const layout = readIfPresent(path.join(ROOT, "app", "root-document.tsx"));
 const tailwind = readIfPresent(path.join(ROOT, "app", "globals.css"));
-check(layout !== null, "app/layout.tsx could not be read");
+check(layout !== null, "app/root-document.tsx could not be read");
 check(tailwind !== null, "app/globals.css could not be read");
 
 for (const face of FONT_FACES) {
   if (layout !== null) {
     check(
       layout.includes(face.cssVariable),
-      `${face.id}: ${face.cssVariable} is never declared in app/layout.tsx — the face would render as a fallback`
+      `${face.id}: ${face.cssVariable} is never declared in app/root-document.tsx — the face would render as a fallback`
     );
   }
   if (tailwind !== null) {

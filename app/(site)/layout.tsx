@@ -1,3 +1,6 @@
+import type { Metadata, Viewport } from "next";
+
+import { RootDocument, rootMetadata, rootViewport } from "@/app/root-document";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -172,6 +175,13 @@ function organizationNode(settings: SettingsMap): Record<string, unknown> {
 
 const FRAME_CLASS = "relative flex min-h-screen flex-col bg-bg-0";
 
+/** A root layout (app/root-document.tsx), so the document metadata is declared here. */
+export function generateMetadata(): Metadata {
+  return rootMetadata();
+}
+
+export const viewport: Viewport = rootViewport;
+
 export default async function SiteLayout({
   children,
   locale = DEFAULT_LOCALE
@@ -199,8 +209,8 @@ export default async function SiteLayout({
   const messages = messagesFor(locale);
 
   return (
-    <>
-      <script dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOT_SCRIPT }} />
+    <RootDocument lang={locale}>
+      {locale === DEFAULT_LOCALE ? <script dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOT_SCRIPT }} /> : null}
       {/*
         Escaped by `serializeJsonLd`, never a bare JSON.stringify — a `</script>` inside any settings
         string would end the element early and the rest would parse as HTML (lib/seo.ts). Two nodes as
@@ -260,11 +270,7 @@ export default async function SiteLayout({
             navSheet: messages.chrome.navSheet,
             accessibility: messages.chrome.accessibility
           }}
-          languageMenu={{
-            strings: messages.common.languageMenu,
-            betaLabel: messages.common.beta,
-            showBeta: settings.features.languagesBeta
-          }}
+          languageMenu={{ strings: messages.common.languageMenu }}
         />
 
         {/*
@@ -335,7 +341,7 @@ export default async function SiteLayout({
       </Frame>
 
       <StudioDoorway />
-    </>
+    </RootDocument>
   );
 }
 

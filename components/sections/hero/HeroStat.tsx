@@ -138,7 +138,7 @@ export function HeroStat({ value, label, className }: HeroStatProps) {
         include GSUB and GPOS), found by inflating the woff2 and searching those bytes for the tags —
         NOT by walking the GSUB FeatureList, so it is strong evidence that the face carries the feature
         rather than a proof that it is wired to a lookup. The probe does discriminate: the same run
-        reports `liga` for Jakarta and no `liga` for Inter. `app/layout.tsx:91` points `--font-jakarta`
+        reports `liga` for Jakarta and no `liga` for Inter. `app/root-document.tsx` points `--font-jakarta`
         at that exact file, so the probed font is the served font. And `.display-title`
         (`globals.css:346` — `font-display font-bold tracking-tight text-ink-900`) sets no
         `font-variant-numeric` of its own, so this class is the only thing on the element asking for it.

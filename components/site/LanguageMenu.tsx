@@ -31,13 +31,11 @@ import type { en as commonEn } from "@/lib/i18n/messages/common/en";
 
 export interface LanguageMenuProps {
   strings: (typeof commonEn)["languageMenu"];
-  betaLabel: string;
-  showBeta: boolean;
 }
 
 const CODE: Record<Locale, string> = { en: "EN", hi: "HI", bn: "BN" };
 
-export function LanguageMenu({ strings, betaLabel, showBeta }: LanguageMenuProps) {
+export function LanguageMenu({ strings }: LanguageMenuProps) {
   const pathname = usePathname() || "/";
   const current = localeOfPath(pathname);
   const english = stripLocale(pathname);
@@ -141,11 +139,6 @@ export function LanguageMenu({ strings, betaLabel, showBeta }: LanguageMenuProps
                         </span>
                       ) : null}
                     </span>
-                    {showBeta && locale !== "en" ? (
-                      <span className="rounded-full border border-gold-500/40 bg-gold-500/10 px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-ink-700">
-                        {betaLabel}
-                      </span>
-                    ) : null}
                     {active ? <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-purple-700" /> : null}
                   </Link>
                 </li>
@@ -153,7 +146,6 @@ export function LanguageMenu({ strings, betaLabel, showBeta }: LanguageMenuProps
             })}
           </ul>
           <p className="border-t border-line-200 px-2 pb-1 pt-2 text-xs leading-relaxed text-ink-500">
-            {showBeta ? `${strings.betaNote} ` : ""}
             {strings.remembered}
           </p>
         </div>
