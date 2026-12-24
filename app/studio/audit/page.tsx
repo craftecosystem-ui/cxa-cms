@@ -4,8 +4,9 @@ import { clientIpFromHeaders } from "@/lib/request-ip";
 import { redirect as navigate } from "next/navigation";
 import Link from "next/link";
 import { FilterX, RotateCcw, ScrollText, Search, TriangleAlert } from "lucide-react";
-import type { Prisma } from "@prisma/client";
 import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { MutationUpdateInput } from "@prisma/orm-postgres/orm-client";
+import type { Contract } from "@/prisma/contract.d";
 
 import { db } from "@/lib/db";
 import type { AuditAction } from "@/lib/enums";
@@ -242,7 +243,7 @@ const NOISY_FIELDS: readonly string[] = ["id", "createdAt", "updatedAt"];
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/;
 
 /**
- * The record's OWN columns, ready for Prisma.
+ * The record's OWN columns, ready to write back.
  *
  * Drops the noisy three, drops anything that looks like a list of related rows, and revives ISO instants.
  * A `Json` column survives as an object, which is what it is.
@@ -342,14 +343,30 @@ function buildDiff(
 // The rollback
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
+/** A snapshot's own columns, as one model's update. The cast `applyRollback` makes, named once. */
+type SnapshotUpdate<Model extends string> = MutationUpdateInput<Contract, Model, "public">;
+
+/**
+ * The row `updateFirst` wrote, or a throw when there was none to write.
+ *
+ * Prisma 7's `update` threw (P2025) for a record that had since been deleted for good; Prisma 8's
+ * `updateFirst` answers null. Throwing keeps that what it was: a rollback that rolls its transaction back
+ * and lands on `failed`, rather than an audit entry for a rollback that never happened.
+ */
+function rewritten<Row extends { id: string }>(entityType: string, id: string, row: Row | null): Row {
+  if (row === null) throw new Error(`${entityType} ${id} is no longer there to roll back.`);
+  return row;
+}
+
 /**
  * Write a snapshot back to its row.
  *
  * ⚠ ONE CAST PER CASE, AND IT IS CONTAINED HERE. The snapshot is JSON read from the audit log, so its shape
- * cannot be proven to TypeScript — but the DELEGATE is chosen by an explicit branch, so the column names and
- * types are still checked by Prisma at run time and a model with no branch simply cannot be rolled back. The
- * alternative, indexing `tx` by a string, would type-check nothing at all and would happily write to a table
- * nobody meant to include.
+ * cannot be proven to TypeScript — but the MODEL is chosen by an explicit branch, so the column names are
+ * still checked by Prisma at run time (a name the model does not have, or a relation handed a plain object,
+ * is refused before anything is sent), a value its column cannot hold fails the statement, and a model with
+ * no branch simply cannot be rolled back. The alternative, indexing `tx` by a string, would type-check
+ * nothing at all and would happily write to a table nobody meant to include.
  */
 async function applyRollback(
   tx: TxClient,
@@ -357,45 +374,50 @@ async function applyRollback(
   id: string,
   data: Record<string, unknown>
 ): Promise<({ id: string } & Record<string, unknown>) | null> {
+  const orm = tx.orm.public;
   switch (entityType) {
     case "Page":
-      return tx.page.update({ where: { id }, data: data as Prisma.PageUncheckedUpdateInput });
+      return rewritten(entityType, id, await orm.Page.where({ id }).updateFirst(data as SnapshotUpdate<"Page">));
     case "Post":
-      return tx.post.update({ where: { id }, data: data as Prisma.PostUncheckedUpdateInput });
+      return rewritten(entityType, id, await orm.Post.where({ id }).updateFirst(data as SnapshotUpdate<"Post">));
     case "Person":
-      return tx.person.update({ where: { id }, data: data as Prisma.PersonUncheckedUpdateInput });
+      return rewritten(entityType, id, await orm.Person.where({ id }).updateFirst(data as SnapshotUpdate<"Person">));
     case "Project":
-      return tx.project.update({ where: { id }, data: data as Prisma.ProjectUncheckedUpdateInput });
+      return rewritten(entityType, id, await orm.Project.where({ id }).updateFirst(data as SnapshotUpdate<"Project">));
     case "Publication":
-      return tx.publication.update({
-        where: { id },
-        data: data as Prisma.PublicationUncheckedUpdateInput
-      });
+      return rewritten(
+        entityType,
+        id,
+        await orm.Publication.where({ id }).updateFirst(data as SnapshotUpdate<"Publication">)
+      );
     case "ResearchArea":
-      return tx.researchArea.update({
-        where: { id },
-        data: data as Prisma.ResearchAreaUncheckedUpdateInput
-      });
+      return rewritten(
+        entityType,
+        id,
+        await orm.ResearchArea.where({ id }).updateFirst(data as SnapshotUpdate<"ResearchArea">)
+      );
     case "CoeEvent":
-      return tx.coeEvent.update({ where: { id }, data: data as Prisma.CoeEventUncheckedUpdateInput });
+      return rewritten(entityType, id, await orm.CoeEvent.where({ id }).updateFirst(data as SnapshotUpdate<"CoeEvent">));
     case "Craft":
-      return tx.craft.update({ where: { id }, data: data as Prisma.CraftUncheckedUpdateInput });
+      return rewritten(entityType, id, await orm.Craft.where({ id }).updateFirst(data as SnapshotUpdate<"Craft">));
     case "GalleryAlbum":
-      return tx.galleryAlbum.update({
-        where: { id },
-        data: data as Prisma.GalleryAlbumUncheckedUpdateInput
-      });
+      return rewritten(
+        entityType,
+        id,
+        await orm.GalleryAlbum.where({ id }).updateFirst(data as SnapshotUpdate<"GalleryAlbum">)
+      );
     case "Partner":
-      return tx.partner.update({ where: { id }, data: data as Prisma.PartnerUncheckedUpdateInput });
+      return rewritten(entityType, id, await orm.Partner.where({ id }).updateFirst(data as SnapshotUpdate<"Partner">));
     case "FileAsset":
-      return tx.fileAsset.update({ where: { id }, data: data as Prisma.FileAssetUncheckedUpdateInput });
+      return rewritten(entityType, id, await orm.FileAsset.where({ id }).updateFirst(data as SnapshotUpdate<"FileAsset">));
     case "MediaAsset":
-      return tx.mediaAsset.update({
-        where: { id },
-        data: data as Prisma.MediaAssetUncheckedUpdateInput
-      });
+      return rewritten(
+        entityType,
+        id,
+        await orm.MediaAsset.where({ id }).updateFirst(data as SnapshotUpdate<"MediaAsset">)
+      );
     case "Redirect":
-      return tx.redirect.update({ where: { id }, data: data as Prisma.RedirectUncheckedUpdateInput });
+      return rewritten(entityType, id, await orm.Redirect.where({ id }).updateFirst(data as SnapshotUpdate<"Redirect">));
     default:
       return null;
   }
