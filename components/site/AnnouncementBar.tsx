@@ -3,6 +3,9 @@ import { CircleAlert, CircleCheck, Info, Megaphone, TriangleAlert, X, type Lucid
 import type { AnnouncementTone } from "@prisma/client";
 
 import { activeAnnouncementWhere } from "@/lib/announcements";
+import { loadTranslations } from "@/lib/i18n/content";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { prisma } from "@/lib/db";
 import { isInternalHref, safeHref } from "@/lib/safe-href";
 import { prerenderSafe } from "@/lib/prerender";
@@ -87,8 +90,6 @@ const BAND_ID = "cxa-announcement";
 const DISMISS_ID = "cxa-announcement-dismiss";
 
 interface TonePresentation {
-  /** Printed in front of the message. The half of the signal that survives monochrome and print. */
-  word: string;
   icon: LucideIcon;
   /**
    * Complete literal class strings — a name assembled by concatenation is purged (contract §5).
@@ -118,29 +119,24 @@ interface TonePresentation {
  */
 const TONES: Record<AnnouncementTone, TonePresentation> = {
   INFO: {
-    word: "Notice",
     icon: Megaphone,
     band: "border-b border-purple-200 bg-purple-100 text-purple-700"
   },
   SUCCESS: {
-    word: "Good news",
     icon: CircleCheck,
     band: "border-b border-success-600/25 bg-success-100 text-success-600"
   },
   WARNING: {
-    word: "Please note",
     icon: TriangleAlert,
     band: "border-b border-amber-800/25 bg-amber-100 text-amber-800"
   },
   URGENT: {
-    word: "Urgent",
     icon: CircleAlert,
     band: "border-b border-error-200 bg-error-100 text-error-700"
   }
 };
 
 const FALLBACK_TONE: TonePresentation = {
-  word: "Notice",
   icon: Info,
   band: "border-b border-line-200 bg-surface-100 text-ink-900"
 };
@@ -214,7 +210,9 @@ const DISMISS_SCRIPT = `(function () {
  * without this guard, because `force-static` is what freezes it. The guard changes a failed build into
  * a page with no band; it does not introduce the staleness.
  */
-export async function AnnouncementBar() {
+export async function AnnouncementBar({ locale = DEFAULT_LOCALE }: { locale?: Locale } = {}) {
+  const chrome = messagesFor(locale).chrome;
+  const t = chrome.announcement;
   const announcement = await prerenderSafe(
     "AnnouncementBar",
     () =>
@@ -246,6 +244,8 @@ export async function AnnouncementBar() {
   if (message.length === 0) return null;
 
   const tone = presentationFor(announcement.tone);
+  const toneWords: Partial<Record<AnnouncementTone, string>> = t.tones;
+  const toneWord = toneWords[announcement.tone] ?? t.fallbackTone;
   const ToneIcon = tone.icon;
 
   /** The dismissal key: this announcement, in this wording. See the header. */
@@ -254,7 +254,8 @@ export async function AnnouncementBar() {
   // lib/safe-href.ts, on READ as well as on save: a row written before the save-time rule (or straight
   // into the table) may hold `//evil.example`, which `next/link` would render as an internal link that
   // leaves the site. Such a link is dropped and the message still shows.
-  const href = safeHref(announcement.href) ?? "";
+  const safe = safeHref(announcement.href) ?? "";
+  const href = safe.length > 0 && isInternalHref(safe) ? localizeHref(safe, locale) : safe;
   /**
    * A link with no words of its own gets "Read more" rather than being dropped.
    *
@@ -264,7 +265,18 @@ export async function AnnouncementBar() {
    * with no way to reach it. The studio nags for real words instead, and says what the fallback reads.
    */
   const linkLabel = announcement.linkLabel?.trim() ?? "";
-  const linkWords = linkLabel.length > 0 ? linkLabel : "Read more";
+  const book = await loadTranslations(locale, [
+    { kind: "TEXT", value: message },
+    { kind: "TEXT", value: linkLabel }
+  ]);
+  const english = locale === DEFAULT_LOCALE ? undefined : "en";
+  const inPageLanguage = (source: string) => {
+    const translated = book.text(source);
+    if (english && translated === null) return <span lang={english}>{source}</span>;
+    return translated ?? source;
+  };
+  const messageNode = inPageLanguage(message);
+  const linkWords = linkLabel.length > 0 ? inPageLanguage(linkLabel) : t.readMore;
   const external = href.length > 0 && !isInternalHref(href);
 
   return (
@@ -282,7 +294,7 @@ export async function AnnouncementBar() {
         id={BAND_ID}
         data-announcement={stamp}
         role="region"
-        aria-label="Announcement"
+        aria-label={t.region}
         suppressHydrationWarning
         className={cn("relative", tone.band)}
       >
@@ -291,7 +303,11 @@ export async function AnnouncementBar() {
 
           <p className="min-w-0 flex-1 text-pretty text-sm leading-relaxed">
             {/* The word half of the signal. Colour never carries meaning alone (contract §11). */}
-            <span className="font-semibold">{tone.word}.</span> {message}
+            <span className="font-semibold">
+              {toneWord}
+              {t.toneMark}
+            </span>{" "}
+            {messageNode}
             {href.length > 0 ? (
               <>
                 {" "}
@@ -311,7 +327,7 @@ export async function AnnouncementBar() {
                   >
                     {linkWords}
                     {/* Announced, because focus landing in a new tab loses a reader their Back button. */}
-                    <span className="sr-only"> (opens in a new tab)</span>
+                    <span className="sr-only">{` ${chrome.opensInNewTab}`}</span>
                   </a>
                 ) : (
                   <Link
@@ -334,7 +350,7 @@ export async function AnnouncementBar() {
             <button
               type="button"
               id={DISMISS_ID}
-              aria-label="Dismiss this announcement"
+              aria-label={t.dismiss}
               className="-mr-1.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition hover:bg-black/5"
             >
               <X aria-hidden="true" className="h-4 w-4" />

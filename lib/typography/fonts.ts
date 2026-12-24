@@ -9,16 +9,20 @@
  * preview all read from here, so a face cannot be offered under two different names or two different
  * descriptions.
  *
- * All 12 faces in the fetcher's roster are present.
- * 10 have a true drawn italic and 2 do not; in those, an emphasis is
+ * All 14 faces in the fetcher's roster are present.
+ * 10 have a true drawn italic and 4 do not; in those, an emphasis is
  * a slant the browser invents, which on a serif shears the strokes instead of redrawing them.
  * `hasTrueItalic` is the field to check before letting a block set a book title.
  *
- * TOTAL SHIPPED WEIGHT: 880 KB across 22 files.
+ * TOTAL SHIPPED WEIGHT: 1102 KB across 24 files.
  * Nothing like that is downloaded per page: `app/layout.tsx` preloads only the three faces every page
  * is set in — Inter, Plus Jakarta Sans and Source Serif 4, the last because `houseTypesetSchema`
  * defaults the body face to it — and every other face is fetched by the browser when, and only when, a
  * glyph is actually painted with it. Declaring a CSS variable does not fetch a file.
+ *
+ * The `script` faces (Noto Sans Devanagari, Noto Sans Bengali) are in no picker. They enter a stack
+ * only under `:lang(hi)` / `:lang(bn)` in app/globals.css, and a `unicode-range` on each
+ * `@font-face` keeps the browser from fetching one until a character of that script is painted.
  *
  * Every face here is under a licence that permits self-hosting and redistribution inside a product.
  * The SIL Open Font License asks that its terms travel with the font FILES rather than appearing on
@@ -42,7 +46,7 @@
  */
 
 /** Which group a face sits in, in a picker. Not a judgement of quality — a shelf. */
-export type FontRole = "serif-text" | "serif-display" | "sans" | "condensed" | "mono";
+export type FontRole = "serif-text" | "serif-display" | "sans" | "condensed" | "mono" | "script";
 
 /**
  * What a face may be used FOR. The filter that stops a 68-character measure of body copy being set in
@@ -406,10 +410,63 @@ export const FONT_FACES: readonly FontFace[] = [
       { path: "fonts/jetbrains-mono-latin-var.woff2", style: "normal", bytes: 40404, sha256: "18be452724bfdc23" },
       { path: "fonts/jetbrains-mono-latin-var-italic.woff2", style: "italic", bytes: 42964, sha256: "a8afa085e9ca5e53" }
     ]
+  },
+  {
+    id: "noto-sans-devanagari",
+    family: "Noto Sans Devanagari",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-devanagari",
+    fontClass: "font-noto-devanagari",
+    tailwindKey: "noto-devanagari",
+    purpose: "The Devanagari for the Hindi pages. Not a choice anybody makes: it heads every stack under `:lang(hi)` in app/globals.css, and its `unicode-range` holds it to Devanagari, so Hindi text is drawn in it and the Latin letters around it stay in the face the block chose. A humanist sans that sits beside Plus Jakarta Sans without fighting it.",
+    cautions: "The file holds the Devanagari subset only — no Latin — and the weight axis only; the family's width axis is not in it. Its `@font-face` carries a `unicode-range`, so a page with no Devanagari on it never downloads it. Devanagari needs more line height than Latin for the marks above the headline and below the base, which is why globals.css loosens tight headings under `:lang(hi)`.",
+    licence: "OFL-1.1",
+    licenceUrl: "https://openfontlicense.org/open-font-license-official-text/",
+    upstream: "https://github.com/google/fonts",
+    version: "v33",
+    weightRange: "100 900",
+    weightMin: 100,
+    weightMax: 900,
+    hasTrueItalic: false,
+    preload: false,
+    bytes: 120056,
+    files: [
+      { path: "fonts/noto-sans-devanagari-devanagari-var.woff2", style: "normal", bytes: 120056, sha256: "6c354352c14e6c55" }
+    ]
+  },
+  {
+    id: "noto-sans-bengali",
+    family: "Noto Sans Bengali",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-bengali",
+    fontClass: "font-noto-bengali",
+    tailwindKey: "noto-bengali",
+    purpose: "The Bengali script for the Bengali pages. Not a choice anybody makes: it heads every stack under `:lang(bn)` in app/globals.css, and its `unicode-range` holds it to Bengali, so Bengali text is drawn in it and the Latin letters around it stay in the face the block chose.",
+    cautions: "The file holds the Bengali subset only — no Latin — and the weight axis only; the family's width axis is not in it. Its `@font-face` carries a `unicode-range`, so a page with no Bengali on it never downloads it. Bengali needs more line height than Latin for its vowel signs, which is why globals.css loosens tight headings under `:lang(bn)`.",
+    licence: "OFL-1.1",
+    licenceUrl: "https://openfontlicense.org/open-font-license-official-text/",
+    upstream: "https://github.com/google/fonts",
+    version: "v33",
+    weightRange: "100 900",
+    weightMin: 100,
+    weightMax: 900,
+    hasTrueItalic: false,
+    preload: false,
+    bytes: 107720,
+    files: [
+      { path: "fonts/noto-sans-bengali-bengali-var.woff2", style: "normal", bytes: 107720, sha256: "4ccdc6269af75817" }
+    ]
   }
 ];
 
-/** Render order for a grouped picker. Reading faces first, ornament last. */
+/**
+ * Render order for a grouped picker. Reading faces first, ornament last.
+ *
+ * `script` is deliberately absent: the Devanagari and Bengali faces are never chosen, only put at
+ * the head of the stacks for the Hindi and Bengali pages, so `facesByRole()` never shows them.
+ */
 export const FONT_ROLE_ORDER: readonly FontRole[] = [
   "serif-text",
   "serif-display",
@@ -424,7 +481,8 @@ export const FONT_ROLE_LABELS: Record<FontRole, string> = {
   "serif-display": "Serif — for headlines",
   sans: "Sans-serif",
   condensed: "Condensed",
-  mono: "Monospace"
+  mono: "Monospace",
+  script: "Script support — never offered in a picker"
 };
 
 export const FONT_USAGE_LABELS: Record<FontUsage, string> = {
@@ -595,4 +653,4 @@ export function pairingFaces(
 }
 
 /** Total bytes of every face in the library. Nothing loads all of it; this is the shelf, not the page. */
-export const TYPE_LIBRARY_BYTES = 900844;
+export const TYPE_LIBRARY_BYTES = 1128620;

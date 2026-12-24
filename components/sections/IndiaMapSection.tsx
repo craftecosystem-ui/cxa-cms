@@ -41,17 +41,22 @@ import { craftSheetFor } from "@/components/map/craftSheetFor";
 import { IndiaMapStage } from "@/components/sections/lazy-islands";
 import type { MapPoint } from "@/components/map/layout";
 import { Reveal } from "@/components/motion/Reveal";
+import { plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { prisma } from "@/lib/db";
 import { prerenderSafe } from "@/lib/prerender";
 import type { IndiaMapSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
 
 export interface IndiaMapSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: IndiaMapSectionData;
   section: PageSection;
 }
 
-export async function IndiaMapSection({ data, section }: IndiaMapSectionProps) {
+export async function IndiaMapSection({ data, section, locale = DEFAULT_LOCALE }: IndiaMapSectionProps) {
   /*
    * Guarded like every layout-adjacent read (lib/prerender.ts): this block sits on the homepage,
    * which is in the database-less Docker image build's path — an unguarded read here would fail
@@ -213,7 +218,7 @@ export async function IndiaMapSection({ data, section }: IndiaMapSectionProps) {
         ) : null}
 
         <Reveal className="mt-12 md:mt-16">
-          <IndiaMapStage points={points} hrefBase="/craft-explorer?region=" />
+          <IndiaMapStage points={points} hrefBase={localizeHref("/craft-explorer?region=", locale)} />
         </Reveal>
 
         {/*
@@ -224,9 +229,7 @@ export async function IndiaMapSection({ data, section }: IndiaMapSectionProps) {
         */}
         {unplacedTotal > 0 ? (
           <p className="sr-only">
-            {unplacedTotal === 1
-              ? "1 craft comes from a place that isn't shown on the map."
-              : `${unplacedTotal} crafts come from places that aren't shown on the map.`}
+            {plural(locale, messagesFor(locale).shared.blocks.mapUnplaced, unplacedTotal)}
           </p>
         ) : null}
       </div>

@@ -25,6 +25,9 @@ import { CardGrid } from "@/components/site/CardGrid";
 import { EntityCard } from "@/components/site/EntityCard";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import {
   pickShowcase,
@@ -36,6 +39,8 @@ import type { PeopleShowcaseSectionData } from "@/lib/sections/schema";
 import { safeHref } from "@/lib/safe-href";
 
 export interface PeopleShowcaseSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: PeopleShowcaseSectionData;
   section: PageSection;
   /** The whole batched read from `lib/sections/resolve.ts`; this block's rows are pulled out by id. */
@@ -46,28 +51,6 @@ export interface PeopleShowcaseSectionProps {
   droppedIds?: number;
 }
 
-/**
- * The plural an editor would say, for the empty state and the footnote.
- *
- * Lower case, because every use is mid-sentence — "No scientists to show yet", "Showing 6 of 11
- * scientists." A `Record` over the block's own kind union rather than over `PersonKind`, so it also
- * covers "" ("everyone").
- */
-const KIND_PLURAL: Record<PeopleShowcaseSectionData["kind"], string> = {
-  "": "people",
-  FACULTY: "faculty members",
-  SCIENTIST: "scientists",
-  RESEARCHER: "researchers",
-  STUDENT: "students",
-  STAFF: "staff",
-  VISITOR: "visitors",
-  ALUMNUS: "alumni",
-  // The one entry that keeps its capitals and takes a noun after it: "DC, Handicrafts" is a title, and
-  // both sentences this map feeds need something countable to follow it — "Showing 1 of 1 DC,
-  // Handicrafts." reads as a truncated sentence, "…1 of 1 DC, Handicrafts profiles." does not.
-  DC_HANDICRAFTS: "DC, Handicrafts profiles"
-};
-
 /** A portrait is taller than the card's default. See the header. */
 const PORTRAIT_ASPECT = "4 / 5";
 
@@ -77,8 +60,10 @@ export function PeopleShowcaseSection({
   resolved,
   rows: given,
   total: givenTotal,
-  droppedIds: givenDropped
+  droppedIds: givenDropped,
+  locale = DEFAULT_LOCALE
 }: PeopleShowcaseSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   const { rows, total: matched } = pickShowcase(resolved?.people, section.id, {
     rows: given,
     total: givenTotal,
@@ -94,14 +79,14 @@ export function PeopleShowcaseSection({
   const link = label && href ? { href, label } : undefined;
   const showsHeader = Boolean(heading || eyebrow || body || link);
 
-  const plural = KIND_PLURAL[data.kind];
+  const plural = data.kind ? text.peopleKinds[data.kind] : text.peopleKinds.all;
   const hidden = Math.max(0, matched - rows.length);
   const scrolling = data.layout === "row";
 
   const empty = {
     icon: Users,
-    title: `No ${plural} to show yet`,
-    description: "There are no people to show right now.",
+    title: fill(text.peopleEmptyTitle, { plural }),
+    description: text.peopleEmptyText,
     headingLevel: 3 as const
   };
 
@@ -140,6 +125,7 @@ export function PeopleShowcaseSection({
                       media={resolved?.media}
                       showRole={data.showRole}
                       sizes="16rem"
+                      locale={locale}
                     />
                   </Reveal>
                 </li>
@@ -157,6 +143,7 @@ export function PeopleShowcaseSection({
                   person={person}
                   media={resolved?.media}
                   showRole={data.showRole}
+                  locale={locale}
                 />
               ))}
             </CardGrid>
@@ -171,6 +158,7 @@ export function PeopleShowcaseSection({
          
           plural={plural}
           link={link}
+          note={text.peopleNote}
         />
 
         {/* The CTA's one copy when the heading is off screen — see the note beside `SectionHeading`. */}
@@ -190,7 +178,8 @@ function PersonCard({
   person,
   media,
   showRole,
-  sizes
+  sizes,
+  locale
 }: {
   person: PersonRow;
   /**
@@ -201,10 +190,11 @@ function PersonCard({
   media?: Record<string, MediaRow | undefined>;
   showRole: boolean;
   sizes?: string;
+  locale: Locale;
 }) {
   return (
     <EntityCard
-      href={`/people/${person.slug}`}
+      href={localizeHref(`/people/${person.slug}`, locale)}
       media={person.photo}
       /* The column is `Json?`, so its shape is a claim rather than a proof — safe because the resolver
          reads a framing defensively, which is what makes a hand-edited row degrade to no framing. */
@@ -231,12 +221,14 @@ function ShowcaseNote({
   hidden,
   matched,
   plural,
-  link
+  link,
+  note
 }: {
   hidden: number;
   matched: number;
   plural: string;
   link?: { href: string; label: string };
+  note: string;
 }) {
   if (hidden === 0) return null;
 
@@ -244,7 +236,7 @@ function ShowcaseNote({
     <p className="mt-8 text-sm text-ink-500">
       {hidden > 0 ? (
         <>
-          Showing {matched - hidden} of {matched} {plural}.{" "}
+          {fill(note, { shown: matched - hidden, matched, plural })}{" "}
           {link ? (
             <Link href={link.href} className="font-medium text-purple-700 hover:text-purple-800">
               {link.label}

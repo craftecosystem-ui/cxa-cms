@@ -27,7 +27,15 @@
 
 import type { ReactNode } from "react";
 
-import { FilterBar, type FilterGroup, type FilterOption } from "@/components/site/FilterBar";
+import {
+  FilterBar,
+  type FilterBarStrings,
+  type FilterGroup,
+  type FilterOption
+} from "@/components/site/FilterBar";
+import { plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
 import { cn } from "@/lib/utils";
 
 /**
@@ -65,10 +73,21 @@ export interface CraftFiltersProps {
    * archive that only records four materials (contract §1.6).
    */
   note?: ReactNode;
+  strings?: typeof craftExplorerEn.filters;
+  barStrings?: FilterBarStrings;
+  /** Chooses the one/other wording of the "not offered" sentence. */
+  locale?: Locale;
   className?: string;
 }
 
-export function CraftFilters({ facets, note, className }: CraftFiltersProps) {
+export function CraftFilters({
+  facets,
+  note,
+  strings = craftExplorerEn.filters,
+  barStrings,
+  locale = DEFAULT_LOCALE,
+  className
+}: CraftFiltersProps) {
   const groups: FilterGroup[] = [];
 
   // Region and school are single-value closed lists: a craft has one of each, so a multiple-choice
@@ -76,20 +95,20 @@ export function CraftFilters({ facets, note, className }: CraftFiltersProps) {
   if (facets.regions.length > 0) {
     groups.push({
       key: CRAFT_PARAMS.region,
-      label: "Region",
+      label: strings.region,
       options: facets.regions,
       control: "select",
-      placeholder: "Every region"
+      placeholder: strings.regionAll
     });
   }
 
   if (facets.schools.length > 0) {
     groups.push({
       key: CRAFT_PARAMS.school,
-      label: "School",
+      label: strings.school,
       options: facets.schools,
       control: "select",
-      placeholder: "Every school"
+      placeholder: strings.schoolAll
     });
   }
 
@@ -99,42 +118,43 @@ export function CraftFilters({ facets, note, className }: CraftFiltersProps) {
   if (facets.materials.length > 0) {
     groups.push({
       key: CRAFT_PARAMS.material,
-      label: "Material",
+      label: strings.material,
       options: facets.materials,
       multiple: true,
       control: "chips",
-      allLabel: "Any material"
+      allLabel: strings.materialAll
     });
   }
 
   if (facets.techniques.length > 0) {
     groups.push({
       key: CRAFT_PARAMS.technique,
-      label: "Technique",
+      label: strings.technique,
       options: facets.techniques,
       multiple: true,
       control: "chips",
-      allLabel: "Any technique"
+      allLabel: strings.techniqueAll
     });
   }
 
   const missing = [
-    facets.regions.length === 0 ? "region" : null,
-    facets.schools.length === 0 ? "school" : null,
-    facets.materials.length === 0 ? "material" : null,
-    facets.techniques.length === 0 ? "technique" : null
+    facets.regions.length === 0 ? strings.missingNames.region : null,
+    facets.schools.length === 0 ? strings.missingNames.school : null,
+    facets.materials.length === 0 ? strings.missingNames.material : null,
+    facets.techniques.length === 0 ? strings.missingNames.technique : null
   ].filter((entry): entry is string => entry !== null);
 
   return (
-    <section aria-label="Narrow the archive" className={cn("flex flex-col gap-4", className)}>
+    <section aria-label={strings.section} className={cn("flex flex-col gap-4", className)}>
       <FilterBar
-        label="Craft filters"
+        label={strings.bar}
+        strings={barStrings}
         search={{
           key: CRAFT_PARAMS.search,
           // A search box's only accessible name. "Search" alone would be true of six boxes on this
           // site and speakable as none of them.
-          label: "Search the craft archive",
-          placeholder: "A craft, a material, a place…"
+          label: strings.searchLabel,
+          placeholder: strings.searchPlaceholder
         }}
         groups={groups}
         /**
@@ -147,9 +167,9 @@ export function CraftFilters({ facets, note, className }: CraftFiltersProps) {
 
       {missing.length > 0 ? (
         <p className="text-sm leading-relaxed text-ink-500">
-          No {missing.join(", ")} {missing.length === 1 ? "has" : "have"} been recorded against any
-          published craft yet, so {missing.length === 1 ? "that filter is" : "those filters are"} not
-          offered.
+          {plural(locale, strings.missing, missing.length, {
+            list: missing.join(strings.missingSeparator)
+          })}
         </p>
       ) : null}
 

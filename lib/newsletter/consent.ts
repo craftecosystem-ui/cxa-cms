@@ -29,12 +29,15 @@
  * point `CURRENT_CONSENT_VERSION` at it. **Never edit an existing entry** — the old rows reference it,
  * and editing it rewrites their evidence, which is the exact defect this file is built to prevent. The
  * old entries stay for ever; they cost a few hundred bytes and they are the only thing that can
- * explain a five-year-old row.
+ * explain a five-year-old row. Each language of the site has its own versioned entry, so a Hindi or
+ * Bengali page posts, and the record stores, the sentence that page showed.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
  * No `server-only` here, on purpose: the public sign-up component renders `consentText()` as the label
  * of its consent checkbox, so the text has to cross to the browser. There is nothing secret in it.
  */
+
+import type { Locale } from "@/lib/i18n/locales";
 
 /**
  * The version identifier of the wording in force.
@@ -51,7 +54,7 @@ export const CURRENT_CONSENT_VERSION = "2026-08-14";
  * protection — nothing can stop a determined edit, so the rule is written down where it will be read.
  *
  * ⚠ NOT EXPORTED, DELIBERATELY, AND IT WAS. Nothing outside this file ever imported it: the form renders
- * `currentConsentText()` and the sign-up route calls `consentTextFor(version)`, which are the only two
+ * `currentConsentFor(locale)` and the sign-up route calls `consentTextFor(version)`, which are the only two
  * questions anybody has of this register — "what do I show?" and "what did they see?". Exporting the map
  * as well offered a third way to ask them, `CONSENT_TEXTS[someVersion]`, which returns `undefined` for an
  * unknown version instead of the `null` both accessors normalise to; a caller that reached for the map and
@@ -62,8 +65,31 @@ const CONSENT_TEXTS: Readonly<Record<string, string>> = {
   "2026-08-14":
     "I would like the Centre to email me its newsletter. I understand my address will be used " +
     "for that and nothing else, that it will not be given or sold to anyone, and that every " +
-    "message carries a one-click link to stop them — which works without signing in to anything."
+    "message carries a one-click link to stop them — which works without signing in to anything.",
+  "2026-12-24.hi":
+    "मेरी इच्छा है कि केंद्र मुझे अपना न्यूज़लेटर ईमेल से भेजे। मुझे ज्ञात है कि मेरे पते का उपयोग केवल इसी के " +
+    "लिए होगा और किसी अन्य काम के लिए नहीं, कि यह किसी को न दिया जाएगा और न बेचा जाएगा, और कि हर संदेश में " +
+    "उन्हें बंद करने का एक-क्लिक लिंक होगा — जो कहीं भी साइन इन किए बिना काम करता है।",
+  "2026-12-24.bn":
+    "আমি চাই, কেন্দ্র তার নিউজলেটার আমাকে ইমেলে পাঠাক। আমি জানি যে আমার ঠিকানা কেবল এই কাজেই ব্যবহার করা " +
+    "হবে, অন্য কিছুতে নয়; এটি কাউকে দেওয়া বা বিক্রি করা হবে না; এবং প্রতিটি বার্তায় সেগুলি বন্ধ করার এক-ক্লিকের " +
+    "একটি লিংক থাকবে — যা কোথাও সাইন ইন না করেই কাজ করে।"
 };
+
+/** The wording in force for each language of the site. English is `CURRENT_CONSENT_VERSION`. */
+const CONSENT_VERSION_BY_LOCALE: Readonly<Record<Locale, string>> = {
+  en: CURRENT_CONSENT_VERSION,
+  hi: "2026-12-24.hi",
+  bn: "2026-12-24.bn"
+};
+
+/** The version and wording a page in `locale` shows, so the form posts the one it displayed. */
+export function currentConsentFor(locale: Locale): { version: string; text: string } {
+  const version = CONSENT_VERSION_BY_LOCALE[locale];
+  const text = CONSENT_TEXTS[version];
+  if (!text) throw new Error(`No consent wording is registered for version "${version}".`);
+  return { version, text };
+}
 
 /**
  * The wording for a version, or `null` if this build has never heard of it.

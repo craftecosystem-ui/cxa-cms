@@ -33,6 +33,7 @@
  */
 
 import type { ComponentType } from "react";
+import Link from "next/link";
 import { Info, MousePointer2, TriangleAlert } from "lucide-react";
 import type { SectionType } from "@prisma/client";
 
@@ -182,6 +183,12 @@ export function SectionEditorPanel({
           <span className="tabular-nums">
             Block {index + 1} of {total}
           </span>
+          <Link
+            href={`/studio/translations?block=${encodeURIComponent(section.id)}#block-${section.id}`}
+            className="font-medium text-purple-700 underline-offset-2 hover:underline"
+          >
+            Translate this block
+          </Link>
         </span>
       }
       className={className}

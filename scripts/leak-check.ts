@@ -129,7 +129,13 @@ const PUBLIC_PATHS = [
   "/sitemap.xml",
   `/api/public/search?q=${MARKER}`,
   `/api/public/suggest?q=${MARKER}`,
-  "/api/public/stats"
+  "/api/public/stats",
+  // The same listings in Hindi and Bengali, which read the same records through the same filters.
+  ...["hi", "bn"].flatMap((locale) =>
+    ["", "/about", "/research", "/people", "/craft-explorer", "/projects", "/news", "/events"].map(
+      (path) => `/${locale}${path}`
+    )
+  )
 ];
 
 /** The search index row a fixture would have had, had it been saved through the studio. */

@@ -69,6 +69,10 @@ import {
 } from "@/lib/sections/resolve";
 import { parseSectionData, type SectionPayloads } from "@/lib/sections/schema";
 import { getSettingCached } from "@/lib/settings/service";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { localizeSections } from "@/lib/i18n/section-render";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import type { ContactSettings } from "@/lib/settings/schema";
 
 import { ActionStepsSection } from "@/components/sections/ActionStepsSection";
@@ -182,6 +186,8 @@ type ExtraPropsOf<T extends SectionType> = T extends keyof ShowcaseRowOf
 export type SectionRenderProps<T extends SectionType> = {
   data: SectionPayloads[T];
   section: PageSection;
+  /** The language the block is drawn in: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
 } & ExtraPropsOf<T>;
 
 type Renderer<T extends SectionType> = (props: SectionRenderProps<T>) => ReactNode;
@@ -256,6 +262,7 @@ interface ExtrasContext {
   sectionId: string;
   resolved: ResolvedSectionData;
   contact: ContactSettings | null;
+  locale: Locale;
 }
 
 /**
@@ -266,6 +273,11 @@ interface ExtrasContext {
  * beside text, timeline, quote) want, because their assets are keyed by ASSET id and not by block.
  */
 const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> = {
+  // The hero is a client component, so it is handed its words rather than reading them; English needs none.
+  HERO: ({ resolved, locale }) =>
+    locale === DEFAULT_LOCALE
+      ? { resolved }
+      : { resolved, strings: { ...messagesFor(locale).shared.hero, sheets: messagesFor(locale).shared.sheets } },
   RESEARCH_SHOWCASE: ({ resolved, sectionId }) => showcaseFor(resolved.research, sectionId),
   PROJECT_SHOWCASE: ({ resolved, sectionId }) => showcaseFor(resolved.projects, sectionId),
   PEOPLE_SHOWCASE: ({ resolved, sectionId }) => showcaseFor(resolved.people, sectionId),
@@ -290,7 +302,13 @@ const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> =
   // The rows, plus the batched read the album cards resolve their framing out of — see the GALLERY branch
   // of `ExtraPropsOf`. Handing the object over costs nothing; it is already built, and the rows still win.
   GALLERY: ({ resolved, sectionId }) => ({ ...galleryRowsFor(resolved, sectionId), resolved }),
-  CONTACT_FORM: ({ contact }) => ({ contact })
+  // Both are client components, handed their words. The Centre's contact details are settings with no
+  // translation, so beside a translated form they are marked English.
+  MAP: ({ locale }) => (locale === DEFAULT_LOCALE ? {} : { strings: messagesFor(locale).contact.map }),
+  CONTACT_FORM: ({ contact, locale }) =>
+    locale === DEFAULT_LOCALE
+      ? { contact }
+      : { contact, strings: messagesFor(locale).contact.form, locale, detailsLang: "en" }
 };
 
 /**
@@ -381,12 +399,32 @@ export async function SectionRenderer({ sections, resolved }: SectionRendererPro
   // renders nothing, and on a full page load it does nothing.
   const islands = islandsFor(ordered.filter((section) => section.isVisible).map(islandKeyOf));
 
+  // Null on an English render, which therefore costs nothing extra. On /hi and /bn: one lookup for
+  // the page, then each block whole in the language or whole in English (lib/i18n/section-render.ts).
+  const pageLocale = getRequestLocale();
+  const localized = await localizeSections(pageLocale, ordered, resolved);
+
   return (
     <>
       {islands.length > 0 ? <PreloadIslands names={islands} /> : null}
       {ordered.map((section) => {
-        const rendered = renderSection(section, resolved, contact);
-        if (rendered === null) return null;
+        const plan = localized?.get(section.id);
+        const translated = renderSection(
+          section,
+          plan?.resolved ?? resolved,
+          contact,
+          plan?.data,
+          plan?.translated ? pageLocale : DEFAULT_LOCALE
+        );
+        if (translated === null) return null;
+        const rendered =
+          plan && !plan.translated ? (
+            <div lang="en" data-lang-frame="" className="contents">
+              {translated}
+            </div>
+          ) : (
+            translated
+          );
 
         /**
          * A NAMED ANCHOR, so a menu entry can point at a passage rather than a page —
@@ -419,7 +457,9 @@ export async function SectionRenderer({ sections, resolved }: SectionRendererPro
 function renderSection(
   section: PageSection,
   resolved: ResolvedSectionData,
-  contact: ContactSettings | null
+  contact: ContactSettings | null,
+  localizedData?: unknown,
+  locale: Locale = DEFAULT_LOCALE
 ): ReactNode {
   // Hidden is not deleted: an editor turning a block off expects it gone from the page and still
   // there in the builder.
@@ -449,12 +489,12 @@ function renderSection(
 
   const buildExtras = EXTRAS[section.type];
   const extras = buildExtras
-    ? buildExtras({ sectionId: section.id, resolved, contact })
+    ? buildExtras({ sectionId: section.id, resolved, contact, locale })
     : // Everything not in the table reads named media assets out of `resolved.media`, keyed by asset
       // id. Handing the whole object over costs nothing — it is already built.
       { resolved };
 
-  return <Renderer data={parsed.data} section={section} {...extras} />;
+  return <Renderer data={localizedData ?? parsed.data} section={section} locale={locale} {...extras} />;
 }
 
 /**

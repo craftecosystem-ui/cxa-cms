@@ -8,6 +8,7 @@ import type { Page, PageSection, Prisma, SectionType } from "@prisma/client";
 import { livePublishableWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
 import { authEnv } from "@/lib/env";
+import { LOCALE_META, isPrefixedLocale } from "@/lib/i18n/locales";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
 import { safeRedirectDestination } from "@/lib/safe-href";
 import { sectionLabel } from "@/lib/sections/registry";
@@ -210,6 +211,10 @@ export function pageSlugConflict(slug: string): string | null {
 
   const segments = normalised.split("/");
   const first = segments[0] ?? "";
+
+  if (isPrefixedLocale(first)) {
+    return `Addresses beginning with “${first}” are the site's ${LOCALE_META[first].englishName} pages, so a page saved here would never be shown. Choose an address that does not start with “${first}”.`;
+  }
 
   if (segments.length > 1 && (DYNAMIC_CHILD_SEGMENTS as readonly string[]).includes(first)) {
     return `Addresses beginning with “${first}/” already belong to the ${first} section, which answers for everything beneath it — so a page saved here would never be shown. Choose an address that does not start with “${first}/”.`;

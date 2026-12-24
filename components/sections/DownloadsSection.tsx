@@ -42,12 +42,17 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pickShowcase, type FileRow, type ResolvedSectionData } from "@/lib/sections/resolve";
 import type { DownloadsSectionData } from "@/lib/sections/schema";
 import { formatBytes, truncateWords } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-href";
 
 export interface DownloadsSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: DownloadsSectionData;
   section: PageSection;
   /** The whole batched read from `lib/sections/resolve.ts`; this block's rows are pulled out by id. */
@@ -148,8 +153,10 @@ export function DownloadsSection({
   resolved,
   rows: given,
   total: givenTotal,
-  droppedIds: givenDropped
+  droppedIds: givenDropped,
+  locale = DEFAULT_LOCALE
 }: DownloadsSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   const { rows, total: matched } = pickShowcase(resolved?.files, section.id, {
     rows: given,
     total: givenTotal,
@@ -187,8 +194,8 @@ export function DownloadsSection({
           {rows.length === 0 ? (
             <EmptyState
               icon={Download}
-              title={category ? `No files in ${category} yet` : "No files to download yet"}
-              description="There are no files to show right now."
+              title={category ? fill(text.downloadsEmptyCategory, { category }) : text.downloadsEmpty}
+              description={text.downloadsEmptyText}
               headingLevel={3}
             />
           ) : (

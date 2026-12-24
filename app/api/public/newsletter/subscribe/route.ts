@@ -9,7 +9,10 @@ import {
   normaliseEmail,
   toNewsletterSource
 } from "@/lib/newsletter/address";
-import { STALE_CONSENT_MESSAGE, consentTextFor } from "@/lib/newsletter/consent";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, isLocale, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
+import { consentTextFor } from "@/lib/newsletter/consent";
 import {
   newConfirmationChallenge,
   sendAlreadySubscribedEmail,
@@ -113,8 +116,11 @@ import { postgresRateLimitStore } from "@/lib/ratelimit-postgres";
 
 export const dynamic = "force-dynamic";
 
-/** Where a browser with no JavaScript is sent back to, with a `?state=` code. */
-const BASE_PATH = NEWSLETTER_PATH;
+/** The language of the page the form was on, from `?locale=` on its action; English when absent. */
+function signupLocale(request: NextRequest): Locale {
+  const value = request.nextUrl.searchParams.get("locale");
+  return isLocale(value) ? value : DEFAULT_LOCALE;
+}
 
 /**
  * ⚠ EVERY FIELD IS A LENIENT STRING, AND THE CAPS ARE PROTECTION RATHER THAN VALIDATION.
@@ -162,15 +168,9 @@ const SubscribeBody = z.object({
  * — the version cannot arrive unless the box was ticked, because a browser sends neither otherwise.
  *
  * The name is shared with `NewsletterSignup` through this file only as a documented contract; the form
- * writes `name="consent"` and `value={CURRENT_CONSENT_VERSION}`.
+ * writes `name="consent"` and `value={currentConsentFor(locale).version}`.
  */
 const CONSENT_FIELD = "consent";
-
-/** The sentence every successful sign-up is answered with, whatever the address's real state was. */
-const CONFIRMATION_PROMISE =
-  "Thank you. If that address can receive mail, a message is on its way to it with a link to confirm — " +
-  "nothing will be sent to you until you open it. If nothing arrives within a few minutes, check the " +
-  "folder your mail programme files bulk mail in.";
 
 export const POST = route(async (request: NextRequest) => {
   /**
@@ -181,6 +181,9 @@ export const POST = route(async (request: NextRequest) => {
    * function `readNewsletterBody` uses, so the limiter and the handler cannot disagree about who asked.
    */
   const wantsJson = newsletterWantsJson(request);
+  const locale = signupLocale(request);
+  const text = messagesFor(locale).chrome.newsletterApi;
+  const basePath = localizeHref(NEWSLETTER_PATH, locale);
 
   const limited = await enforceNewsletterRateLimit({
     request,
@@ -188,11 +191,8 @@ export const POST = route(async (request: NextRequest) => {
     policy: NEWSLETTER_RATE_LIMITS.signup,
     store: postgresRateLimitStore,
     wantsJson,
-    basePath: BASE_PATH,
-    message: (phrase) =>
-      `This form has been used ${NEWSLETTER_RATE_LIMITS.signup.limit} times from your connection in the ` +
-      `last few minutes, so it is paused. Try again in ${phrase}. If you have already signed up, the ` +
-      "confirmation email is on its way and you do not need to send this again."
+    basePath,
+    message: (phrase) => fill(text.rateLimited, { limit: NEWSLETTER_RATE_LIMITS.signup.limit, phrase })
   });
   if (limited) return limited;
 
@@ -206,7 +206,7 @@ export const POST = route(async (request: NextRequest) => {
   assertSameOrigin(request);
 
   const body = await readNewsletterBody(request, SubscribeBody, {
-    basePath: BASE_PATH,
+    basePath,
     state: "invalid"
   });
   if (!body.ok) return body.response;
@@ -235,10 +235,7 @@ export const POST = route(async (request: NextRequest) => {
      * address exceeds the SMTP mailbox limit" is not something a reader can do anything with.
      */
     const sentence =
-      data.email.length === 0
-        ? "Enter the email address the newsletter should go to."
-        : `That does not look like an email address. Check for a missing @, a typo in the domain, or ` +
-          `whether it is longer than ${EMAIL_MAX_LENGTH} characters.`;
+      data.email.length === 0 ? text.emailMissing : fill(text.emailInvalid, { max: EMAIL_MAX_LENGTH });
 
     return refuse({
       wantsJson,
@@ -247,7 +244,7 @@ export const POST = route(async (request: NextRequest) => {
       // Keyed to the field the form renders, so `Field` can attach it to the right box.
       fieldErrors: { email: [sentence] },
       message: sentence,
-      basePath: BASE_PATH,
+      basePath,
       state: "invalid"
     });
   }
@@ -259,11 +256,9 @@ export const POST = route(async (request: NextRequest) => {
       wantsJson,
       status: 422,
       code: "consent_required",
-      fieldErrors: { consent: ["Tick the box to say you would like these emails."] },
-      message:
-        "Nothing has been saved, because the box saying you would like these emails was not ticked. " +
-        "The Centre only sends a newsletter to somebody who has asked for it in as many words.",
-      basePath: BASE_PATH,
+      fieldErrors: { consent: [text.consentField] },
+      message: text.consentMissing,
+      basePath,
       state: "consent"
     });
   }
@@ -282,8 +277,8 @@ export const POST = route(async (request: NextRequest) => {
       wantsJson,
       status: 409,
       code: "consent_stale",
-      message: STALE_CONSENT_MESSAGE,
-      basePath: BASE_PATH,
+      message: text.stale,
+      basePath,
       state: "stale"
     });
   }
@@ -354,8 +349,8 @@ export const POST = route(async (request: NextRequest) => {
 
     return succeed({
       wantsJson,
-      json: { received: true, message: CONFIRMATION_PROMISE },
-      basePath: BASE_PATH,
+      json: { received: true, message: text.confirmationPromise },
+      basePath,
       state: "sent"
     });
   }
@@ -568,8 +563,8 @@ export const POST = route(async (request: NextRequest) => {
 
   return succeed({
     wantsJson,
-    json: { received: true, message: CONFIRMATION_PROMISE },
-    basePath: BASE_PATH,
+    json: { received: true, message: text.confirmationPromise },
+    basePath,
     state: "sent"
   });
 });

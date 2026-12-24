@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Compass, Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { en } from "@/lib/i18n/messages/errors/en";
 
 /**
  * The 404.
@@ -35,14 +37,14 @@ import { cn } from "@/lib/utils";
 
 /** The places a reader who lost an address is most likely to be heading for. */
 const DESTINATIONS = [
-  { href: "/research", label: "Research areas" },
-  { href: "/projects", label: "Projects" },
-  { href: "/publications", label: "Publications" },
-  { href: "/people", label: "People" },
-  { href: "/craft-explorer", label: "Craft Explorer" },
-  { href: "/news", label: "Newsroom" },
-  { href: "/events", label: "Events" },
-  { href: "/contact", label: "Contact" }
+  { href: "/research", key: "research" },
+  { href: "/projects", key: "projects" },
+  { href: "/publications", key: "publications" },
+  { href: "/people", key: "people" },
+  { href: "/craft-explorer", key: "craftExplorer" },
+  { href: "/news", key: "news" },
+  { href: "/events", key: "events" },
+  { href: "/contact", key: "contact" }
 ] as const;
 
 /**
@@ -52,43 +54,49 @@ const DESTINATIONS = [
  * plain join and later classes do not win (contract §5), so it must only ever ADD a class that is not
  * already in the base — which is why the base carries no top padding at all.
  */
-export function NotFoundBody({ className }: { className?: string }) {
+export function NotFoundBody({
+  className,
+  locale = DEFAULT_LOCALE,
+  strings = en.notFound
+}: {
+  className?: string;
+  locale?: Locale;
+  strings?: typeof en.notFound;
+}) {
   return (
     <div className={cn("shell flex min-h-[70vh] flex-col justify-center pb-24", className)}>
       <div className="max-w-2xl">
-        <p className="eyebrow">Error 404</p>
+        <p className="eyebrow">{strings.eyebrow}</p>
         <h1 className="display-title mt-3 text-4xl md:text-5xl">
-          That page is not here any more
+          {strings.title}
         </h1>
         <p className="mt-4 max-w-prose text-base leading-7 text-ink-700">
-          The address may have changed since it was written down, or the item may have been retired.
-          Searching usually finds it — the content is almost always still on the site under a
-          different address.
+          {strings.body}
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/search" className="field-button">
+          <Link href={localizeHref("/search", locale)} className="field-button">
             <Search className="h-4 w-4" aria-hidden />
-            Search the site
+            {strings.search}
           </Link>
-          <Link href="/" className="field-button-secondary">
+          <Link href={localizeHref("/", locale)} className="field-button-secondary">
             <Compass className="h-4 w-4" aria-hidden />
-            Go to the home page
+            {strings.home}
           </Link>
         </div>
 
         <div className="mt-12 border-t border-line-200 pt-8">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-500">
-            The most-linked places
+            {strings.placesHeading}
           </h2>
           <ul className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
             {DESTINATIONS.map((entry) => (
               <li key={entry.href}>
                 <Link
-                  href={entry.href}
+                  href={localizeHref(entry.href, locale)}
                   className="inline-flex py-1 text-sm text-purple-700 underline decoration-purple-300 underline-offset-4 transition hover:decoration-purple-700"
                 >
-                  {entry.label}
+                  {strings.places[entry.key]}
                 </Link>
               </li>
             ))}

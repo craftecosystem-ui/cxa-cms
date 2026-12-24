@@ -45,8 +45,9 @@
  * type treatments.
  *
  * ⚠ TWO LISTS STILL NEED AN INSTITUTIONAL DECISION before launch, per the script's own notes: the
- * research themes (trim to the APPROVED scope) and — on the page section that follows — the six
- * audience commitments. Each is one array; each cut is one line.
+ * research themes (trim to the APPROVED scope, in `story.themes` of every language in
+ * lib/i18n/messages/home) and — on the page section that follows — the six audience commitments.
+ * Each is one array; each cut is one line per language.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -66,6 +67,8 @@ import { CineLine } from "@/components/sections/lazy-islands";
 import { CinematicScrollStage } from "@/components/sections/lazy-islands";
 import { PointerDrift } from "@/components/sections/lazy-islands";
 import { CraftPhoto } from "@/components/site/CraftPhoto";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { craftImage, type CraftImage } from "@/lib/media/craft-imagery";
 import { craftSheet, type CraftSheet } from "@/lib/media/craft-sheets";
 import { cn } from "@/lib/utils";
@@ -415,103 +418,53 @@ function CinePlateMount({
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// The copy, from the script.
+// Where the copy sits.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const KNOWING = ["A technique.", "A material.", "A pattern.", "A story.", "A way of knowing."];
-const TRANSMISSION = ["Learned.", "Practised.", "Adapted.", "Preserved."];
-const CHAIN = ["Artisan", "Craft", "Knowledge"];
-const APART = [
-  { word: "Research", rate: 26, seat: "left-[6%] top-[8%]" },
-  { word: "Design", rate: -20, seat: "right-[8%] top-[16%]" },
-  { word: "Technology", rate: 32, seat: "left-[12%] bottom-[12%]" },
-  { word: "Community", rate: -28, seat: "right-[10%] bottom-[8%]" }
+/*
+ * The story's words live in lib/i18n/messages/home; what stays here is where each drifting word sits and
+ * which motif marks each line. Each list below is read beside its words by position.
+ */
+const APART_SEATS = [
+  { rate: 26, seat: "left-[6%] top-[8%]" },
+  { rate: -20, seat: "right-[8%] top-[16%]" },
+  { rate: 32, seat: "left-[12%] bottom-[12%]" },
+  { rate: -28, seat: "right-[10%] bottom-[8%]" }
 ] as const;
-const WHAT_IFS = [
-  "What if traditional knowledge could be documented without losing the context in which it lives?",
-  "What if researchers could discover and work with this knowledge in new ways?",
-  "What if technology could help carry it forward rather than simply preserve it?"
-];
-const POSITIONING = [
-  "Not replacing traditional knowledge.",
-  "Not replacing the maker.",
-  "Extending what is already there."
-];
-const ECOSYSTEM = [
-  "Artisans",
-  "Communities",
-  "Researchers",
-  "Designers",
-  "Students",
-  "Institutions",
-  "Technology",
-  "AI",
-  "Craft knowledge",
-  "Cultural heritage"
-];
-const ENABLES = [
-  {
-    verb: "Preserve",
-    buti: "ambi" as const,
-    line: "Document and digitally preserve knowledge embedded in craft traditions."
-  },
-  {
-    verb: "Understand",
-    buti: "phool" as const,
-    line: "Bring structure and context to materials, techniques, processes, patterns and cultural knowledge."
-  },
-  {
-    verb: "Discover",
-    buti: "patti" as const,
-    line: "Make craft knowledge easier to explore, search and connect across disciplines and communities."
-  },
-  {
-    verb: "Create",
-    buti: "bindi" as const,
-    line: "Enable new forms of creative exploration through technology and AI."
-  },
-  {
-    verb: "Connect",
-    buti: "ambi" as const,
-    line: "Bring together artisans, researchers, designers, institutions and communities through a shared ecosystem."
-  }
-];
-const PRINCIPLES = [
-  { name: "Human-centred", line: "People and communities remain central to the ecosystem." },
-  { name: "Knowledge-driven", line: "Technology builds upon knowledge rather than obscuring it." },
-  { name: "Future-ready", line: "Traditional knowledge can evolve into new forms and new possibilities." }
-];
-/** ⚠ Trim to the approved research scope before launch — see the file header. */
-const RESEARCH_THEMES = [
-  "Artificial intelligence",
-  "Generative AI",
-  "Computer vision",
-  "Multimodal knowledge",
-  "Digital preservation",
-  "Knowledge systems",
-  "Computational design",
-  "Human–AI collaboration"
-];
-const IMPACT_CHAIN = ["Knowledge", "Research", "Technology", "Collaboration", "Impact"];
-const CONVERGING = [
-  { word: "Craft", seat: "left-[16%] top-[12%]", dx: "-14vw", dy: "-10vh", rot: -10 },
-  { word: "Knowledge", seat: "left-[44%] top-[6%]", dx: "0vw", dy: "-14vh", rot: 6 },
-  { word: "People", seat: "right-[16%] top-[12%]", dx: "14vw", dy: "-10vh", rot: 10 },
-  { word: "Research", seat: "left-[8%] top-[42%]", dx: "-18vw", dy: "0vh", rot: -8 },
-  { word: "Culture", seat: "right-[8%] top-[42%]", dx: "18vw", dy: "0vh", rot: 8 },
-  { word: "Design", seat: "left-[14%] bottom-[14%]", dx: "-14vw", dy: "10vh", rot: -7 },
-  { word: "Technology", seat: "left-[42%] bottom-[7%]", dx: "0vw", dy: "14vh", rot: 5 },
-  { word: "AI", seat: "right-[24%] bottom-[16%]", dx: "10vw", dy: "12vh", rot: 9 },
-  { word: "Community", seat: "right-[10%] bottom-[10%]", dx: "16vw", dy: "8vh", rot: -6 }
+const ENABLE_BUTIS: readonly ButiId[] = ["ambi", "phool", "patti", "bindi", "ambi"];
+const CONVERGING_SEATS = [
+  { seat: "left-[16%] top-[12%]", dx: "-14vw", dy: "-10vh", rot: -10 },
+  { seat: "left-[44%] top-[6%]", dx: "0vw", dy: "-14vh", rot: 6 },
+  { seat: "right-[16%] top-[12%]", dx: "14vw", dy: "-10vh", rot: 10 },
+  { seat: "left-[8%] top-[42%]", dx: "-18vw", dy: "0vh", rot: -8 },
+  { seat: "right-[8%] top-[42%]", dx: "18vw", dy: "0vh", rot: 8 },
+  { seat: "left-[14%] bottom-[14%]", dx: "-14vw", dy: "10vh", rot: -7 },
+  { seat: "left-[42%] bottom-[7%]", dx: "0vw", dy: "14vh", rot: 5 },
+  { seat: "right-[24%] bottom-[16%]", dx: "10vw", dy: "12vh", rot: 9 },
+  { seat: "right-[10%] bottom-[10%]", dx: "16vw", dy: "8vh", rot: -6 }
 ] as const;
-
-// ─────────────────────────────────────────────────────────────────────────────
 
 export interface CinematicScrollProps {
   section: PageSection;
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
 }
 
-export function CinematicScroll({ section }: CinematicScrollProps) {
+export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicScrollProps) {
+  const { story, orb } = messagesFor(locale).home;
+  const KNOWING = story.knowing;
+  const TRANSMISSION = story.transmission;
+  const CHAIN = story.chain;
+  const APART = APART_SEATS.map((field, index) => ({ ...field, word: story.apart[index] ?? "" }));
+  const WHAT_IFS = story.whatIfs;
+  const POSITIONING = story.positioning;
+  const ECOSYSTEM = story.ecosystem;
+  const ENABLES = story.enables.map((entry, index) => ({ ...entry, buti: ENABLE_BUTIS[index] ?? "ambi" }));
+  const PRINCIPLES = story.principles;
+  const RESEARCH_THEMES = story.themes;
+  const IMPACT_CHAIN = story.impact;
+  const CONVERGING = CONVERGING_SEATS.map((entry, index) => ({ ...entry, word: story.converging[index] ?? "" }));
+  const english = locale === DEFAULT_LOCALE ? undefined : "en";
   /*
    * Movement I's vitrine. Two plates, resolved from the row and then from `CINE_PLATES` — see that
    * constant's header for the order and for why nothing here is a slug typed into a component.
@@ -528,7 +481,7 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
       data-anchor=""
       // The splash cursor stands down over the night canvas — the story has its own weather.
       data-splash-off=""
-      aria-label="The story of the Centre"
+      aria-label={story.title}
       className="relative isolate overflow-hidden bg-purple-950 text-white"
     >
       {/*
@@ -701,16 +654,16 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
           <div className="shell grid items-center gap-12 py-20 md:py-28 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
             <div>
               <Reveal>
-                <p className={KICKER}>The story of the Centre</p>
+                <p className={KICKER}>{story.title}</p>
               </Reveal>
               <CineLine
                 as="h2"
-                text="Craft is more than what we make."
+                text={story.opening}
                 className={cn(BIG, "mt-5 max-w-[16ch]")}
               />
               <Reveal delay={0.1}>
                 <p className={cn(SUPPORT, "mt-6 max-w-[44ch]")}>
-                  It carries knowledge, memory, identity and generations of human experience.
+                  {story.carries}
                 </p>
               </Reveal>
 
@@ -774,8 +727,8 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
               </div>
 
               <CineLine
-                text="A living body of knowledge."
-                accent="A living body of knowledge."
+                text={story.livingBody}
+                accent={story.livingBody}
                 className={cn(HUGE, "mt-12")}
               />
             </div>
@@ -810,10 +763,9 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
         <div data-cine-movement="dispersed" className="relative">
           <div className="shell py-20 text-center md:py-24">
             <Reveal className="mx-auto max-w-3xl">
-              <CineLine as="h3" text="Behind every craft is knowledge." className={BIG} />
+              <CineLine as="h3" text={story.behind} className={BIG} />
               <p className={cn(SUPPORT, "mx-auto mt-6 max-w-[48ch]")}>
-                Passed from one generation to another, craft knowledge lives in the hands, minds and
-                communities of its makers.
+                {story.passed}
               </p>
             </Reveal>
 
@@ -857,19 +809,16 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
             {/* The constellation, said in words — the picture above is aria-hidden and absent on
                 phones, and the support copy does not happen to name all four drifting fields. */}
             <p className="sr-only">
-              Research, design, technology and community — all initially disconnected.
+              {story.apartNote}
             </p>
 
             <Reveal className="mx-auto mt-16 max-w-3xl">
-              <CineLine as="h3" text="Knowledge should not be fragmented." className={HUGE} />
+              <CineLine as="h3" text={story.fragmented} className={HUGE} />
               <p className={cn(SUPPORT, "mx-auto mt-6 max-w-[52ch]")}>
-                Craft knowledge exists across artisans, communities, researchers, designers,
-                institutions and cultural traditions. Much of it remains difficult to document,
-                connect, discover and carry forward into new contexts.
+                {story.exists}
               </p>
               <p className={cn(SUPPORT, "mx-auto mt-4 max-w-[52ch] text-white/50")}>
-                Yet much of this knowledge remains dispersed across people, places, practices and
-                generations.
+                {story.dispersed}
               </p>
             </Reveal>
           </div>
@@ -880,7 +829,7 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
           <DriftingButi id="patti" rate={-16} seat="right-[5%] top-[18%]" className="w-12 text-gold-300/30" />
 
           <div className="shell flex flex-col items-center gap-14 py-20 text-center md:gap-20 md:py-28">
-            <CineLine as="h3" text="What if we could connect it?" className={HUGE} />
+            <CineLine as="h3" text={story.connectIt} className={HUGE} />
 
             {/* ONE SEAT, THREE QUESTIONS, TURNED OVER BY THE READER'S OWN SCROLL. Printed as three
                 stacked paragraphs with this movement's `gap-14 md:gap-20` between them they cost
@@ -903,8 +852,8 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
               />
               <CineLine
                 as="h3"
-                text="What if AI could help build that connection?"
-                accent="What if AI could help build that connection?"
+                text={story.aiConnection}
+                accent={story.aiConnection}
                 className={HUGE}
               />
               <svg aria-hidden="true" viewBox="0 0 400 14" className="mx-auto mt-6 h-3.5 w-64 sm:w-96">
@@ -969,18 +918,16 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
             <div className="flex flex-col gap-20 text-left lg:order-1 lg:gap-28 lg:py-10">
               <div>
                 <Reveal>
-                  <p className={KICKER}>The Centre appears</p>
+                  <p className={KICKER}>{story.appears}</p>
                 </Reveal>
                 <CineLine
                   as="h3"
-                  text="This is where the Centre of Excellence begins."
+                  text={story.begins}
                   className={cn(BIG, "mt-5")}
                 />
                 <Reveal delay={0.08}>
                   <p className={cn(SUPPORT, "mt-6 max-w-[48ch]")}>
-                    A platform bringing together craft, cultural knowledge, research, design and
-                    artificial intelligence to create new ways of preserving, understanding and
-                    engaging with craft.
+                    {story.platform}
                   </p>
                 </Reveal>
               </div>
@@ -1004,27 +951,24 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
               </div>
 
               <div>
-                <CineLine as="h3" text="Connect what exists." className={BIG} />
+                <CineLine as="h3" text={story.connectExists} className={BIG} />
                 <CineLine
                   as="p"
-                  text="Discover what is possible."
-                  accent="Discover what is possible."
+                  text={story.discoverPossible}
+                  accent={story.discoverPossible}
                   className={cn(BIG, "mt-1")}
                 />
                 <Reveal delay={0.08}>
                   <p className={cn(SUPPORT, "mt-6 max-w-[48ch]")}>
-                    The Centre seeks to create an integrated ecosystem in which knowledge can move
-                    between people, disciplines and technologies — enabling craft to be documented,
-                    understood, explored and carried forward.
+                    {story.seeks}
                   </p>
                 </Reveal>
               </div>
 
               <Reveal>
                 <p className="font-display text-lg font-semibold text-white sm:text-xl">
-                  Artisans, communities, researchers, designers, students, institutions, technology,
-                  AI, craft knowledge and cultural heritage.{" "}
-                  <span className="text-gold-gradient">Many perspectives. One connected ecosystem.</span>
+                  {story.everyone}{" "}
+                  <span className="text-gold-gradient">{story.perspectives}</span>
                 </p>
               </Reveal>
             </div>
@@ -1080,38 +1024,35 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
                     it, and listens only when invited (AiOrb owns the microphone ethics and the
                     frame economy — see its header). */}
                 <Reveal>
-                  <AiOrb className="mx-auto" />
+                  <AiOrb className="mx-auto" {...(english ? { strings: orb } : {})} />
                 </Reveal>
                 <Reveal delay={0.06}>
-                  <p className={cn(KICKER, "mt-8")}>Craft × AI</p>
+                  <p className={cn(KICKER, "mt-8")}>{story.craftAi}</p>
                 </Reveal>
-                <CineLine as="h3" text="When craft meets intelligence." className={cn(BIG, "mt-5")} />
+                <CineLine as="h3" text={story.meets} className={cn(BIG, "mt-5")} />
                 <Reveal delay={0.08}>
                   <p className={cn(SUPPORT, "mx-auto mt-6 max-w-[48ch]")}>
-                    Artificial intelligence can help us work with complex forms of knowledge —
-                    across images, language, patterns, processes and cultural context.
+                    {story.complex}
                   </p>
                 </Reveal>
                 <Reveal delay={0.12}>
                   <p className="mt-6 text-base text-white/55 sm:text-lg">
-                    The opportunity is not simply to digitise craft.
+                    {story.opportunity}
                   </p>
                 </Reveal>
                 <CineLine
                   as="p"
-                  text="It is to make knowledge more connected."
-                  accent="It is to make knowledge more connected."
+                  text={story.connected}
+                  accent={story.connected}
                   className={cn(BIG, "mt-4")}
                 />
               </div>
 
               <div className="mt-20 text-center">
-                <CineLine as="h3" text="Technology serves the maker." className={BIG} />
+                <CineLine as="h3" text={story.serves} className={BIG} />
                 <Reveal delay={0.08}>
                   <p className={cn(SUPPORT, "mx-auto mt-6 max-w-[52ch]")}>
-                    The Centre places human knowledge at the heart of technological innovation,
-                    using AI and digital systems to support discovery, documentation, learning and
-                    creative exploration.
+                    {story.places}
                   </p>
                 </Reveal>
               </div>
@@ -1129,12 +1070,10 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
               </div>
 
               <div className="mt-20 text-center">
-                <CineLine as="h3" text="Where craft becomes a field of research." className={BIG} />
+                <CineLine as="h3" text={story.field} className={BIG} />
                 <Reveal delay={0.08}>
                   <p className={cn(SUPPORT, "mx-auto mt-6 max-w-[52ch]")}>
-                    The Centre brings together interdisciplinary research across artificial
-                    intelligence, digital technologies, craft, design, cultural knowledge and human
-                    creativity.
+                    {story.interdisciplinary}
                   </p>
                 </Reveal>
                 {/* The same arrival as the transmission verbs, at `tight`: eight chips on the same
@@ -1158,7 +1097,7 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
         {/* ════════════════════ MOVEMENT VI — One connected future ════════════════════ */}
         <div data-cine-movement="future" className="relative">
           <div className="shell py-20 text-center md:py-24">
-            <CineLine as="h3" text="From knowledge to possibility." className={cn(BIG, "mx-auto max-w-3xl")} />
+            <CineLine as="h3" text={story.possibility} className={cn(BIG, "mx-auto max-w-3xl")} />
             {/* An `<ol>` — the chain is a sequence, and "list, five items" is the point of it. */}
             <Reveal
               as="ol"
@@ -1193,9 +1132,7 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
             </Reveal>
             <Reveal className="mx-auto mt-8 max-w-3xl">
               <p className={cn(SUPPORT, "mx-auto max-w-[52ch]")}>
-                By connecting disciplines and communities, the Centre aims to create new
-                possibilities for how craft knowledge is preserved, studied, experienced and carried
-                forward.
+                {story.aims}
               </p>
             </Reveal>
 
@@ -1235,11 +1172,11 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
               </div>
 
               <div className="relative">
-                <CineLine as="h3" text="One ecosystem." className={HUGE} />
+                <CineLine as="h3" text={story.oneEcosystem} className={HUGE} />
                 <CineLine
                   as="p"
-                  text="One connected future."
-                  accent="One connected future."
+                  text={story.oneFuture}
+                  accent={story.oneFuture}
                   className={cn(HUGE, "mt-2")}
                 />
               </div>
@@ -1248,15 +1185,16 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
             {/* The identity lock — everything stripped back, the mark complete, the thread home. */}
             <Reveal className="mx-auto mt-24 max-w-3xl">
               <KolamMark cols={5} rows={3} className="mx-auto w-24 text-gold-300/70 sm:w-28" />
-              <p className={cn(KICKER, "mt-8")}>IIT Kharagpur</p>
-              <CineLine as="p" text="Centre of Excellence" className={cn(HUGE, "mt-4")} />
-              <p className="mt-4 font-display text-base font-semibold uppercase leading-relaxed tracking-[0.14em] text-white/75 sm:text-lg sm:leading-7">
-                For unified AI-enabled
-                <br />
-                craft ecosystem platform
-              </p>
+              <p className={cn(KICKER, "mt-8")}>{story.iit}</p>
+              {english ? (
+                <div lang={english} className="contents">
+                  <CentreName />
+                </div>
+              ) : (
+                <CentreName />
+              )}
               <p className="mt-7 font-display text-lg italic text-gold-300 sm:text-xl">
-                Where heritage meets intelligence.
+                {story.heritage}
               </p>
             </Reveal>
           </div>
@@ -1270,5 +1208,19 @@ export function CinematicScroll({ section }: CinematicScrollProps) {
         </div>
       </CinematicScrollStage>
     </section>
+  );
+}
+
+/** The Centre's name as the closing lockup sets it. A proper name, so it stays in English on every page. */
+function CentreName() {
+  return (
+    <>
+      <CineLine as="p" text="Centre of Excellence" className={cn(HUGE, "mt-4")} />
+      <p className="mt-4 font-display text-base font-semibold uppercase leading-relaxed tracking-[0.14em] text-white/75 sm:text-lg sm:leading-7">
+        For unified AI-enabled
+        <br />
+        craft ecosystem platform
+      </p>
+    </>
   );
 }

@@ -56,6 +56,12 @@ import {
 import { ResultSummary } from "@/components/site/ResultSummary";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { liveStatusWhere } from "@/lib/content";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill, plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { getMessages, type Messages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { prisma } from "@/lib/db";
 import { pageMetadata } from "@/lib/seo";
 import { cn, stableHash, truncateWords } from "@/lib/utils";
@@ -75,10 +81,10 @@ const GRAPH_PROJECT_LIMIT = 40;
 const GRAPH_COLLABORATORS_PER_PROJECT = 4;
 
 export async function generateMetadata(): Promise<Metadata> {
+  const text = getMessages().research;
   return pageMetadata({
-    title: "Research areas",
-    description:
-      "The areas the Centre works in, the projects running inside each, and the people who work across them.",
+    title: text.metaTitle,
+    description: text.metaDescription,
     path: "/research"
   });
 }
@@ -106,7 +112,11 @@ interface AreaCardRow {
   icon: string | null;
   accentColor: string | null;
   _count: { projects: number; publications: number };
+  /** Title and summary could not be shown in the page's language. */
+  inEnglish?: boolean;
 }
+
+type ResearchText = Messages["research"];
 
 /**
  * Refreshed every five minutes rather than frozen at build time.
@@ -120,8 +130,11 @@ export const revalidate = 300;
 
 export default async function ResearchIndexPage() {
   const live = liveStatusWhere();
+  const locale = getRequestLocale();
+  const messages = getMessages();
+  const text = messages.research;
 
-  const [areas, areaTotal, graphProjects, graphProjectTotal] = await prerenderSafe(
+  const [englishAreas, areaTotal, englishGraphProjects, graphProjectTotal] = await prerenderSafe(
     "research",
     () =>
       Promise.all([
@@ -173,6 +186,8 @@ export default async function ResearchIndexPage() {
       ]),
     [[], 0, [], 0]
   );
+
+  const [areas, graphProjects] = await localizeRecords(locale, englishAreas, englishGraphProjects);
 
   const areasTruncated = areaTotal > areas.length;
 
@@ -228,7 +243,7 @@ export default async function ResearchIndexPage() {
         collaboratorNodes.set(person.id, {
           id: person.id,
           label: person.name,
-          href: `/people/${person.slug}`,
+          href: localizeHref(`/people/${person.slug}`, locale),
           kind: "collaborator",
           weight: 1,
           detail: person.designation?.trim() || null
@@ -250,19 +265,22 @@ export default async function ResearchIndexPage() {
   const areaNodes: ResearchGraphNode[] = areas.map((area) => ({
     id: area.id,
     label: area.title,
-    href: `/research/${area.slug}`,
+    href: localizeHref(`/research/${area.slug}`, locale),
     kind: "area",
     accent: accentOf(area.accentColor),
     // Weight is what the DIAGRAM carries, not the area's whole corpus: the node's size has to be
     // honest about the lines drawn from it. The real corpus figures are in `detail` and on the card.
     weight: edgesByArea.get(area.id) ?? 0,
-    detail: `${countPhrase(area._count.projects, "project")}, ${countPhrase(area._count.publications, "publication")}`
+    detail: fill(text.areaDetail, {
+      projects: plural(locale, text.projectCount, area._count.projects),
+      publications: plural(locale, text.publicationCount, area._count.publications)
+    })
   }));
 
   /** Projects the diagram took in — those whose area survived `AREA_LIMIT`. Two sentences read it. */
   const projectsDrawn = graphProjects.length - projectsOutsideDrawnAreas;
 
-  const graphNote = buildGraphNote({
+  const graphNote = buildGraphNote(locale, text, {
     projectsDrawn,
     projectTotal: graphProjectTotal,
     collaboratorsOmitted,
@@ -290,12 +308,12 @@ export default async function ResearchIndexPage() {
   return (
     <>
       <PageHero
-        eyebrow="Research"
-        title="Research areas"
-        description="The strands the Centre's work is organised into. Each area gathers its own projects, publications and people; the diagram below shows where those strands meet."
+        eyebrow={text.eyebrow}
+        title={text.title}
+        description={text.description}
         breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "Research", href: "/research" }
+          { name: messages.common.home, href: "/" },
+          { name: text.crumb, href: "/research" }
         ]}
       />
 
@@ -307,7 +325,7 @@ export default async function ResearchIndexPage() {
           <ResultSummary
             shown={areas.length}
             total={areaTotal}
-            noun={{ singular: "research area", plural: "research areas" }}
+            noun={text.noun}
             truncated={areasTruncated}
             cap={areasTruncated ? AREA_LIMIT : undefined}
             omitted={areasTruncated ? areaTotal - areas.length : undefined}
@@ -323,12 +341,12 @@ export default async function ResearchIndexPage() {
             // The cards are the page's top-level content, so this heading sits directly under the
             // `<h1>` at level 2. Levels never skip (contract §11).
             headingLevel: 2,
-            title: "No research areas to show",
-            description: "There are no research areas to show right now."
+            title: text.emptyTitle,
+            description: text.emptyText
           }}
         >
           {areas.map((area) => (
-            <ResearchAreaCard key={area.id} area={area} />
+            <ResearchAreaCard key={area.id} area={area} locale={locale} text={text} />
           ))}
         </CardGrid>
       </section>
@@ -336,16 +354,16 @@ export default async function ResearchIndexPage() {
       <section className="shell py-16 md:py-24">
         <Reveal>
           <SectionHeading
-            eyebrow="The shape of the work"
-            title="How the areas connect"
+            eyebrow={text.graphEyebrow}
+            title={text.graphTitle}
             description={
               graphHasLines
-                ? "Every research area is a node; every line is a project, joining an area to one of the people working on it. A person sitting between two areas works across both — which is the fact this diagram exists to show."
+                ? text.graphLines
                 : // Deliberately makes no claim about WHY it is bare. There are two reasons (no project
                   // names one of these areas; the projects that do have nobody published on them), the
                   // note under the figure states whichever one is true, and a second guess here would
                   // be the same "caption outran the drawing" defect in a new place.
-                  "Every research area below is a node, and a line would be a project joining an area to one of the people working on it. Nothing joins them yet, so the areas are drawn on their own."
+                  text.graphBare
             }
             className="mb-10"
           />
@@ -357,8 +375,9 @@ export default async function ResearchIndexPage() {
           note={graphNote}
           // Only read when the figure draws no line, and built unconditionally because it is a couple
           // of string comparisons — cheaper than the branch that would avoid it.
-          emptyEdgesNote={buildNoLinesNote({ projectsDrawn, areasDrawn: areas.length })}
-          label="How the research areas connect"
+          emptyEdgesNote={buildNoLinesNote(locale, text, { projectsDrawn, areasDrawn: areas.length })}
+          label={text.graphLabel}
+          {...(locale === DEFAULT_LOCALE ? {} : { locale, strings: text.graph })}
         />
       </section>
     </>
@@ -366,8 +385,30 @@ export default async function ResearchIndexPage() {
 }
 
 /** "1 project" / "4 projects" — pluralised once, used in three places. */
-function countPhrase(count: number, noun: string): string {
-  return `${count} ${count === 1 ? noun : `${noun}s`}`;
+async function localizeRecords<A extends { title: string; summary: string | null }, P extends { members: { person: { designation: string | null } }[] }>(
+  locale: Locale,
+  areas: A[],
+  projects: P[]
+): Promise<[(A & { inEnglish?: boolean })[], P[]]> {
+  if (locale === DEFAULT_LOCALE) return [areas, projects];
+
+  const people = projects.flatMap((project) => project.members.map((member) => member.person));
+  const [areaRows, personRows] = await Promise.all([
+    translateRecords(locale, areas, RECORD_FIELDS.researchArea),
+    translateRecords(locale, people, ["designation"] as const)
+  ]);
+  const designations = new Map(people.map((person, index) => [person, personRows[index]?.value.designation ?? person.designation]));
+
+  return [
+    areaRows.map(({ value, translated }) => (translated ? value : { ...value, inEnglish: true })),
+    projects.map((project) => ({
+      ...project,
+      members: project.members.map((member) => ({
+        ...member,
+        person: { ...member.person, designation: designations.get(member.person) ?? member.person.designation }
+      }))
+    }))
+  ];
 }
 
 /**
@@ -377,42 +418,33 @@ function countPhrase(count: number, noun: string): string {
  * out — a permanent "this may be incomplete" disclaimer teaches a reader to ignore the one occasion it
  * matters.
  */
-function buildGraphNote(facts: {
-  projectsDrawn: number;
-  projectTotal: number;
-  collaboratorsOmitted: number;
-  projectsWithNoDrawnTeam: number;
-  areasDrawn: number;
-  areaTotal: number;
-}): string | null {
+function buildGraphNote(
+  locale: Locale,
+  text: ResearchText,
+  facts: {
+    projectsDrawn: number;
+    projectTotal: number;
+    collaboratorsOmitted: number;
+    projectsWithNoDrawnTeam: number;
+    areasDrawn: number;
+    areaTotal: number;
+  }
+): string | null {
   const sentences: string[] = [];
 
   if (facts.projectTotal > facts.projectsDrawn) {
-    sentences.push(
-      `The diagram draws ${facts.projectsDrawn} of ${facts.projectTotal} published projects that belong to an area, chosen featured-first and then most recently started. Every project is listed on the projects page.`
-    );
+    sentences.push(fill(text.notes.capped, { drawn: facts.projectsDrawn, total: facts.projectTotal }));
   }
-  /**
-   * ⚠ THE SENTENCE THAT KEEPS A NODE'S CAPTION FROM CONTRADICTING ITS LINES. A project with no
-   * published, visible team member is a project with nobody to draw a line to, so an area can show
-   * fewer connections than its own "N projects" caption claims — and unlike the cap above, nothing
-   * else on the page would account for it. Said here rather than left to be inferred (contract §1.6).
-   */
   if (facts.projectsWithNoDrawnTeam > 0) {
-    const one = facts.projectsWithNoDrawnTeam === 1;
-    sentences.push(
-      `${countPhrase(facts.projectsWithNoDrawnTeam, "project")} in this diagram ${one ? "has" : "have"} no published team member yet, so ${one ? "it draws" : "they draw"} no line — an area can therefore carry fewer connections here than the number of projects on its card.`
-    );
+    sentences.push(plural(locale, text.notes.noTeam, facts.projectsWithNoDrawnTeam));
   }
   if (facts.collaboratorsOmitted > 0) {
     sentences.push(
-      `Each project shows at most ${GRAPH_COLLABORATORS_PER_PROJECT} of its team, so ${countPhrase(facts.collaboratorsOmitted, "person")} working on these projects ${facts.collaboratorsOmitted === 1 ? "is" : "are"} not drawn. Each project page lists its full team.`
+      plural(locale, text.notes.peopleOmitted, facts.collaboratorsOmitted, { max: GRAPH_COLLABORATORS_PER_PROJECT })
     );
   }
   if (facts.areaTotal > facts.areasDrawn) {
-    sentences.push(
-      `${facts.areasDrawn} of ${facts.areaTotal} research areas are drawn.`
-    );
+    sentences.push(fill(text.notes.areasCapped, { drawn: facts.areasDrawn, total: facts.areaTotal }));
   }
 
   return sentences.length > 0 ? sentences.join(" ") : null;
@@ -432,15 +464,18 @@ function buildGraphNote(facts: {
  * no studio instructions; the editor's route to a line (a project's Research area and Team) is in the
  * studio's own help.
  */
-function buildNoLinesNote(facts: { projectsDrawn: number; areasDrawn: number }): string {
+function buildNoLinesNote(
+  locale: Locale,
+  text: ResearchText,
+  facts: { projectsDrawn: number; areasDrawn: number }
+): string {
   const oneArea = facts.areasDrawn === 1;
 
   if (facts.projectsDrawn === 0) {
-    return `No project is listed under ${oneArea ? "this research area" : "these research areas"}, so there are no links to draw.`;
+    return oneArea ? text.notes.noProjectsOneArea : text.notes.noProjectsAreas;
   }
 
-  const oneProject = facts.projectsDrawn === 1;
-  return `${countPhrase(facts.projectsDrawn, "published project")} ${oneProject ? "belongs" : "belong"} to ${oneArea ? "this area" : "these areas"}, but no published, visible person is on ${oneProject ? "its team" : "any of their teams"}, so there are no links to draw.`;
+  return plural(locale, oneArea ? text.notes.noTeamOneArea : text.notes.noTeamAreas, facts.projectsDrawn);
 }
 
 /**
@@ -452,7 +487,8 @@ function buildNoLinesNote(facts: { projectsDrawn: number; areasDrawn: number }):
  * OVERLAY, and the DOM ordering it depends on, are copied from it verbatim — the two obvious
  * alternatives (an `<a>` wrapping the card, or two links) are both wrong for the reasons set out there.
  */
-function ResearchAreaCard({ area }: { area: AreaCardRow }) {
+function ResearchAreaCard({ area, locale, text }: { area: AreaCardRow; locale: Locale; text: ResearchText }) {
+  const recordLang = area.inEnglish ? "en" : undefined;
   const accent = accentOf(area.accentColor);
   // A deterministic id: a Server Component has no `useId`, and `aria-labelledby` needs one.
   const titleId = `research-area-${stableHash(area.slug).toString(36)}`;
@@ -475,7 +511,7 @@ function ResearchAreaCard({ area }: { area: AreaCardRow }) {
       {/* THE ONE LINK, as an overlay. Declared after the rail and before the content: positioned
           elements paint in DOM order and nothing here carries a z-index (contract §6). */}
       <Link
-        href={`/research/${area.slug}`}
+        href={localizeHref(`/research/${area.slug}`, locale)}
         aria-labelledby={titleId}
         className="absolute inset-0 rounded-lg"
       />
@@ -487,6 +523,7 @@ function ResearchAreaCard({ area }: { area: AreaCardRow }) {
 
         <h2
           id={titleId}
+          lang={recordLang}
           className="display-title mt-5 text-balance text-lg leading-snug transition-colors group-hover:text-purple-700"
         >
           {area.title}
@@ -495,20 +532,20 @@ function ResearchAreaCard({ area }: { area: AreaCardRow }) {
         {area.summary ? (
           // Truncated on the SERVER. A CSS line clamp hides text from sighted readers while leaving it
           // in the accessibility tree, so the two disagree about what the card says.
-          <p className="mt-2 text-sm leading-relaxed text-ink-500">
+          <p lang={recordLang} className="mt-2 text-sm leading-relaxed text-ink-500">
             {truncateWords(area.summary, 160)}
           </p>
         ) : null}
 
         <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <div>
-            <dt className="field-label">Projects</dt>
+            <dt className="field-label">{text.card.projects}</dt>
             <dd className="mt-0.5 font-display text-lg font-semibold tabular-nums text-ink-900">
               {area._count.projects}
             </dd>
           </div>
           <div>
-            <dt className="field-label">Publications</dt>
+            <dt className="field-label">{text.card.publications}</dt>
             <dd className="mt-0.5 font-display text-lg font-semibold tabular-nums text-ink-900">
               {area._count.publications}
             </dd>
@@ -521,7 +558,7 @@ function ResearchAreaCard({ area }: { area: AreaCardRow }) {
             style={accent ? { backgroundColor: accent } : undefined}
             className={cn("h-2 w-2 shrink-0 rounded-full", accent ? undefined : "bg-purple-300")}
           />
-          Explore this area
+          {text.card.explore}
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </p>
       </div>

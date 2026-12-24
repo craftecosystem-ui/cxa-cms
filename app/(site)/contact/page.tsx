@@ -42,6 +42,11 @@ import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { livePublishableWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
 import type { ContactFormSectionData, MapSectionData } from "@/lib/sections/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -86,15 +91,20 @@ const loadContactPage = cache(async () =>
     })
 );
 
-const DEFAULT_DESCRIPTION =
-  "Where the Centre is, who to write to about what, and a form that reaches the right inbox.";
-
 export async function generateMetadata(): Promise<Metadata> {
+  const locale = getRequestLocale();
+  const t = getMessages().contact;
   const [page, settings] = await Promise.all([loadContactPage(), getSettingsCached()]);
 
+  // In Hindi or Bengali an editor's SEO wording is used only once it has been translated; the address
+  // line is English, so a translated page falls back to its own description instead.
+  const english = locale === DEFAULT_LOCALE;
+  const [translated] = page && !english ? await translateRecords(locale, [page], RECORD_FIELDS.page) : [];
+  const seo = english ? page : translated?.translated ? translated.value : null;
+
   return pageMetadata({
-    title: page?.seoTitle || page?.title || "Contact",
-    description: page?.seoDescription || settings.contact.addressLine1 || DEFAULT_DESCRIPTION,
+    title: seo?.seoTitle || seo?.title || t.meta.title,
+    description: seo?.seoDescription || (english ? settings.contact.addressLine1 : "") || t.meta.description,
     path: CONTACT_PATH,
     image: page?.seoImage,
     noIndex: page?.seoNoIndex === true
@@ -153,6 +163,10 @@ function addressLines(contact: ContactSettings): string[] {
 }
 
 export default async function ContactPage() {
+  const locale = getRequestLocale();
+  const { common, contact: t } = getMessages();
+  // Settings are written in English: on a translated page each line of them says so.
+  const english = locale === DEFAULT_LOCALE ? undefined : "en";
   const settings = await getSettingsCached();
   const { branding, contact, social, features } = settings;
 
@@ -164,10 +178,8 @@ export default async function ContactPage() {
 
   const formData: ContactFormSectionData = {
     eyebrow: "",
-    heading: "Send an enquiry",
-    body:
-      "Anything the list below does not cover. Messages reach the general enquiries inbox and are " +
-      "usually answered by email within three working days.",
+    heading: t.enquiry.heading,
+    body: t.enquiry.body,
     formKey: "general",
     submitLabel: "",
     successMessage: "",
@@ -181,8 +193,8 @@ export default async function ContactPage() {
   };
 
   const mapData: MapSectionData = {
-    heading: "Where to find us",
-    body: "The Centre's postal address, and the pin it corresponds to.",
+    heading: t.location.heading,
+    body: t.location.body,
     // 0/0 is how `MapSection` recognises "no position has been set", and `mapLatitude` is null until an
     // administrator fills it in — so null becomes 0 and the block shows the address with a note rather
     // than a map of the Atlantic. See the header of components/sections/MapSection.tsx.
@@ -201,12 +213,12 @@ export default async function ContactPage() {
   return (
     <>
       <PageHero
-        eyebrow="Contact"
-        title="Get in touch"
-        description={DEFAULT_DESCRIPTION}
+        eyebrow={t.hero.eyebrow}
+        title={t.hero.title}
+        description={t.meta.description}
         breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "Contact", href: CONTACT_PATH }
+          { name: common.home, href: "/" },
+          { name: t.hero.breadcrumb, href: CONTACT_PATH }
         ]}
       />
 
@@ -217,15 +229,14 @@ export default async function ContactPage() {
           // Null rather than the settings object: `showContactDetails` is false, so passing them would
           // hand a Client Component data it has been told not to render.
           contact={null}
+          strings={t.form}
+          locale={locale}
         />
       ) : (
         <section className="py-20 md:py-28">
           <div className="shell">
             <Reveal>
-              <SectionHeading
-                title="Write to the Centre"
-                description="Write to the address or the inbox below that fits your question."
-              />
+              <SectionHeading title={t.noForm.title} description={t.noForm.description} />
             </Reveal>
           </div>
         </section>
@@ -235,8 +246,8 @@ export default async function ContactPage() {
         <div className="shell">
           <Reveal>
             <SectionHeading
-              title="Who to write to"
-              description="Each inbox is read by the people it names. Sending an enquiry to the right one is the fastest way to an answer."
+              title={t.inboxes.title}
+              description={t.inboxes.description}
               className="mb-10"
             />
           </Reveal>
@@ -245,9 +256,9 @@ export default async function ContactPage() {
             {contact.email || contact.phone ? (
               <Reveal as="div" className="h-full">
                 <div className="flex h-full flex-col rounded-lg border border-line-200 bg-card p-6">
-                  <h3 className="display-title text-lg">General enquiries</h3>
+                  <h3 className="display-title text-lg">{t.inboxes.generalTitle}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-500">
-                    Anything without an inbox of its own.
+                    {t.inboxes.generalNote}
                   </p>
 
                   <ul className="mt-4 flex flex-col gap-2 text-sm">
@@ -291,10 +302,14 @@ export default async function ContactPage() {
                 className="h-full"
               >
                 <div className="flex h-full flex-col rounded-lg border border-line-200 bg-card p-6">
-                  <h3 className="display-title text-lg">{department.name}</h3>
+                  <h3 lang={english} className="display-title text-lg">
+                    {department.name}
+                  </h3>
 
                   {department.note ? (
-                    <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{department.note}</p>
+                    <p lang={english} className="mt-1.5 text-sm leading-relaxed text-ink-500">
+                      {department.note}
+                    </p>
                   ) : null}
 
                   {department.email || department.phone ? (
@@ -325,10 +340,7 @@ export default async function ContactPage() {
                       ) : null}
                     </ul>
                   ) : (
-                    <p className="mt-4 text-sm leading-relaxed text-ink-500">
-                      No address has been published for this department yet. Use the general enquiries
-                      inbox and ask for it by name.
-                    </p>
+                    <p className="mt-4 text-sm leading-relaxed text-ink-500">{t.inboxes.noAddress}</p>
                   )}
                 </div>
               </Reveal>
@@ -339,8 +351,7 @@ export default async function ContactPage() {
             // Not an empty grid. An administrator reading this knows where to fix it, and a visitor
             // knows the omission is not their browser.
             <p className="rounded-lg border border-dashed border-line-200 bg-surface-50 px-6 py-8 text-center text-sm leading-relaxed text-ink-500">
-              No email address, telephone number or department contact has been published yet. The
-              postal address below is the only route through at the moment.
+              {t.inboxes.empty}
             </p>
           ) : null}
         </div>
@@ -358,7 +369,12 @@ export default async function ContactPage() {
         (contract §7).
       */}
       <div id="map" data-anchor="">
-        <MapSection data={mapData} section={syntheticSection("contact-map", "MAP")} />
+        <MapSection
+          data={mapData}
+          section={syntheticSection("contact-map", "MAP")}
+          strings={t.map}
+          placeLang={english}
+        />
       </div>
 
       {socialLinks.length > 0 ? (
@@ -366,8 +382,8 @@ export default async function ContactPage() {
           <div className="shell">
             <Reveal>
               <SectionHeading
-                title="Elsewhere"
-                description="The Centre's own accounts. Anything published there is published here first."
+                title={t.elsewhere.title}
+                description={t.elsewhere.description}
                 className="mb-8"
               />
             </Reveal>
@@ -386,10 +402,10 @@ export default async function ContactPage() {
                       className="inline-flex min-h-10 items-center gap-2 rounded-md border border-line-200 bg-card px-4 py-2 text-sm font-medium text-ink-900 transition hover:border-purple-300 hover:bg-purple-50"
                     >
                       <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-purple-700" />
-                      {label}
+                      {english ? <span lang={english}>{label}</span> : label}
                       {/* A reader whose focus lands in a new tab with no warning has lost their place
                           and their Back button with it. */}
-                      <span className="sr-only"> (opens in a new tab)</span>
+                      <span className="sr-only">{` ${t.elsewhere.opensInNewTab}`}</span>
                     </a>
                   </li>
                 );

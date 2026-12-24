@@ -5,6 +5,7 @@ import {
   NEWSLETTER_UNSUBSCRIBE_PATH
 } from "@/lib/newsletter/paths";
 import { getSetting } from "@/lib/settings/service";
+import { PREFIXED_LOCALES } from "@/lib/i18n/locales";
 
 /**
  * robots.txt.
@@ -125,6 +126,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
           "/api/",
           // (b) A search results page is an infinite URL space and none of it is original content.
           "/search",
+          "/hi/search",
+          "/bn/search",
           // (c) Preview links carry a token and render unpublished drafts.
           "/preview",
           /*
@@ -147,7 +150,12 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
            * are actually served from.
            */
           NEWSLETTER_CONFIRM_PATH,
-          NEWSLETTER_UNSUBSCRIBE_PATH
+          NEWSLETTER_UNSUBSCRIBE_PATH,
+          // The same three in Hindi and Bengali (app/hi, app/bn).
+          ...PREFIXED_LOCALES.flatMap((locale) => [
+            `/${locale}${NEWSLETTER_CONFIRM_PATH}`,
+            `/${locale}${NEWSLETTER_UNSUBSCRIBE_PATH}`
+          ])
         ]
       }
     ],

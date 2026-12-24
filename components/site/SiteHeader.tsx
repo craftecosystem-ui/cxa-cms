@@ -112,6 +112,12 @@ import {
 import { AccessibilityMenu } from "@/components/ui/AccessibilityMenu";
 import { SiteBrand } from "@/components/site/SiteBrand";
 import { EXTERNAL_LINK_PROPS, NavSheet } from "@/components/site/NavSheet";
+import { LanguageMenu, type LanguageMenuProps } from "@/components/site/LanguageMenu";
+import { DEFAULT_LOCALE, localizeHref, stripLocale, type Locale } from "@/lib/i18n/locales";
+import { en as chromeEn } from "@/lib/i18n/messages/chrome/en";
+
+/** The words the header shows: the slice of the site frame's strings the layout hands it, and no more. */
+export type HeaderMessages = Pick<typeof chromeEn, "personKinds" | "opensInNewTab" | "header" | "navSheet" | "accessibility">;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The numbers
@@ -234,7 +240,7 @@ const PEOPLE_HREF = "/people";
 
 /** The path part of a nav href, with any query or fragment removed. */
 function baseOf(href: string): string {
-  return href.split("?")[0]?.split("#")[0] ?? "";
+  return stripLocale(href.split("?")[0]?.split("#")[0] ?? "");
 }
 
 function isHrefEnabled(href: string, features: FeaturesSettings): boolean {
@@ -356,7 +362,11 @@ function isContactEntry(node: NavNode): boolean {
  * claims `aria-current="page"`.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-function withSocialsUnderContact(nodes: NavNode[], links: readonly SocialLink[]): NavNode[] {
+function withSocialsUnderContact(
+  nodes: NavNode[],
+  links: readonly SocialLink[],
+  lang: string | undefined
+): NavNode[] {
   // A fresh install has no social links, and the overwhelming majority of renders take this line: the
   // identity of `nodes` is preserved, so the memo below returns the tree the strip is already showing.
   if (links.length === 0) return nodes;
@@ -365,7 +375,8 @@ function withSocialsUnderContact(nodes: NavNode[], links: readonly SocialLink[])
   const contact = index < 0 ? undefined : nodes[index];
   if (!contact) return nodes;
 
-  const grown: NavNode = { ...contact, children: [...contact.children, ...socialNavChildren(links)] };
+  const accounts = socialNavChildren(links).map((node) => (lang ? { ...node, lang } : node));
+  const grown: NavNode = { ...contact, children: [...contact.children, ...accounts] };
   return nodes.map((node, at) => (at === index ? grown : node));
 }
 
@@ -422,7 +433,12 @@ function isPeopleEntry(node: NavNode): boolean {
  * be read (lib/people/roster.ts falls back to an empty list rather than throwing in the site layout).
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-function withPeopleGroups(nodes: NavNode[], groups: readonly PersonGroupCount[]): NavNode[] {
+function withPeopleGroups(
+  nodes: NavNode[],
+  groups: readonly PersonGroupCount[],
+  labels: Readonly<Record<PersonGroupCount["kind"], string>>,
+  locale: Locale
+): NavNode[] {
   // The identity of `nodes` is preserved when there is nothing to add, so the memo below returns the
   // tree the strip is already showing rather than an equal one that re-renders it.
   if (groups.length === 0) return nodes;
@@ -433,7 +449,7 @@ function withPeopleGroups(nodes: NavNode[], groups: readonly PersonGroupCount[])
 
   const grown: NavNode = {
     ...people,
-    children: [...people.children, ...peopleGroupNavChildren(groups)]
+    children: [...people.children, ...peopleGroupNavChildren(groups, labels, locale)]
   };
   return nodes.map((node, at) => (at === index ? grown : node));
 }
@@ -506,6 +522,10 @@ export interface SiteHeaderProps {
    * group pages use, which is what stops the menu offering a group whose page turns out to be empty.
    */
   peopleGroups?: readonly PersonGroupCount[];
+  /** The page's language. The labels in `items` arrive already translated and their links localized. */
+  locale?: Locale;
+  messages?: HeaderMessages;
+  languageMenu?: LanguageMenuProps;
 }
 
 export function SiteHeader({
@@ -513,7 +533,10 @@ export function SiteHeader({
   items,
   features,
   social,
-  peopleGroups
+  peopleGroups,
+  languageMenu,
+  locale = DEFAULT_LOCALE,
+  messages = chromeEn
 }: SiteHeaderProps) {
   const pathname = usePathname();
   const reduce = useReducedMotionPreference();
@@ -537,8 +560,9 @@ export function SiteHeader({
    * than stopping at `/people` and marking the parent as the current page.
    */
   const groupedItems = useMemo(
-    () => withPeopleGroups(visibleItems, peopleGroups ?? NO_PEOPLE_GROUPS),
-    [visibleItems, peopleGroups]
+    () =>
+      withPeopleGroups(visibleItems, peopleGroups ?? NO_PEOPLE_GROUPS, messages.personKinds.plural, locale),
+    [visibleItems, peopleGroups, messages, locale]
   );
 
   const activeBase = useMemo(
@@ -564,8 +588,8 @@ export function SiteHeader({
    * `withPeopleGroups` and `withSocialsUnderContact` each carry the rest of their own argument.
    */
   const navItems = useMemo(
-    () => withSocialsUnderContact(groupedItems, socialLinks),
-    [groupedItems, socialLinks]
+    () => withSocialsUnderContact(groupedItems, socialLinks, locale === DEFAULT_LOCALE ? undefined : "en"),
+    [groupedItems, socialLinks, locale]
   );
 
   // See MAX_STRIP_ENTRIES: too many sections and the strip stands down at every width rather than
@@ -660,14 +684,14 @@ export function SiteHeader({
           transition={reduce ? { duration: 0 } : SPRING_ISLAND}
           className={cn(PILL_BASE, compact ? PILL_COMPACT : PILL_EXPANDED)}
         >
-          <SiteBrand branding={branding} variant="header" />
+          <SiteBrand branding={branding} variant="header" locale={locale} />
 
           {/*
             One navigation landmark holding the strip, the search route and the hamburger. The
             accessibility menu sits inside it too: a landmark that empties itself on scroll would
             appear and disappear from a screen reader's landmark list on every gesture.
           */}
-          <nav aria-label="Primary" className="flex min-w-0 items-center gap-1">
+          <nav aria-label={messages.header.primaryNav} className="flex min-w-0 items-center gap-1">
             {stripFits ? (
               // `initial={false}`: on the first paint the strip is simply present, at its animated
               // state. An entrance here would run on every prerendered page load, and `compact`
@@ -708,6 +732,7 @@ export function SiteHeader({
                           currentId={currentId}
                           openMenuId={openMenuId}
                           setOpenMenuId={setOpenMenuId}
+                          newTab={messages.opensInNewTab}
                         />
                       ))}
                     </ul>
@@ -716,10 +741,10 @@ export function SiteHeader({
               </AnimatePresence>
             ) : null}
 
-            <Link href="/search" className={CONTROL_BASE}>
+            <Link href={localizeHref("/search", locale)} className={CONTROL_BASE}>
               <Search aria-hidden="true" className="h-4 w-4" />
               {/* The icon is decorative, so this span IS the link's accessible name. */}
-              <span className="sr-only">Search this site</span>
+              <span className="sr-only">{messages.header.search}</span>
             </Link>
 
             {/*
@@ -737,7 +762,9 @@ export function SiteHeader({
               The socials now ride with About and Research rather than in a lane of their own, which is
               the entire point of the change.
             */}
-            <AccessibilityMenu side="bottom" align="end" />
+            {languageMenu ? <LanguageMenu {...languageMenu} /> : null}
+
+            <AccessibilityMenu side="bottom" align="end" strings={messages.accessibility} />
 
             <button
               ref={hamburgerRef}
@@ -757,7 +784,7 @@ export function SiteHeader({
               ) : (
                 <Menu aria-hidden="true" className="h-5 w-5" />
               )}
-              <span className="sr-only">{sheetOpen ? "Close menu" : "Open menu"}</span>
+              <span className="sr-only">{sheetOpen ? messages.header.closeMenu : messages.header.openMenu}</span>
             </button>
           </nav>
         </motion.div>
@@ -777,6 +804,7 @@ export function SiteHeader({
         onDismiss={dismissSheet}
         onNavigate={dismissSheet}
         returnFocusRef={hamburgerRef}
+        strings={{ ...messages.navSheet, opensInNewTab: messages.opensInNewTab }}
       />
     </>
   );
@@ -790,6 +818,7 @@ interface StripItemProps {
   currentId: string | null;
   openMenuId: string | null;
   setOpenMenuId: Dispatch<SetStateAction<string | null>>;
+  newTab: string;
 }
 
 /**
@@ -813,7 +842,7 @@ interface StripItemProps {
  * A child may carry an `icon` (`NavNode.icon`, lib/navigation.ts). Only the synthesised social rows do
  * today; every entry an editor typed leaves it undefined.
  */
-function StripItem({ node, activeBase, currentId, openMenuId, setOpenMenuId }: StripItemProps) {
+function StripItem({ node, activeBase, currentId, openMenuId, setOpenMenuId, newTab }: StripItemProps) {
   const reduce = useReducedMotionPreference();
   const panelId = useId();
 
@@ -848,11 +877,11 @@ function StripItem({ node, activeBase, currentId, openMenuId, setOpenMenuId }: S
 
   const label = (
     <>
-      <span>{node.label}</span>
+      <span lang={node.lang}>{node.label}</span>
       {node.isExternal ? (
         <>
           <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-          <span className="sr-only">(opens in a new tab)</span>
+          <span className="sr-only">{newTab}</span>
         </>
       ) : null}
       {hasChildren ? (
@@ -953,9 +982,11 @@ function StripItem({ node, activeBase, currentId, openMenuId, setOpenMenuId }: S
                           {ChildIcon ? (
                             <ChildIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
                           ) : null}
-                          <span className="min-w-0 flex-1 truncate">{child.label}</span>
+                          <span lang={child.lang} className="min-w-0 flex-1 truncate">
+                            {child.label}
+                          </span>
                           <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                          <span className="sr-only">(opens in a new tab)</span>
+                          <span className="sr-only">{newTab}</span>
                         </a>
                       ) : (
                         <Link
@@ -966,7 +997,9 @@ function StripItem({ node, activeBase, currentId, openMenuId, setOpenMenuId }: S
                           {ChildIcon ? (
                             <ChildIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
                           ) : null}
-                          <span className="min-w-0 flex-1 truncate">{child.label}</span>
+                          <span lang={child.lang} className="min-w-0 flex-1 truncate">
+                            {child.label}
+                          </span>
                         </Link>
                       )}
                     </li>

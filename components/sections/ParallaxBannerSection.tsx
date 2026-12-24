@@ -45,12 +45,16 @@ import { Reveal } from "@/components/motion/Reveal";
 import { ParallaxStage } from "@/components/sections/lazy-islands";
 import { StoryPicture } from "@/components/sections/story/StoryPicture";
 import { LinkButton } from "@/components/ui/Button";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap } from "@/lib/media/screens";
 import type { ResolvedSectionData } from "@/lib/sections/resolve";
 import type { ParallaxBannerSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
 
 export interface ParallaxBannerSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: ParallaxBannerSectionData;
   section: PageSection;
   /** The batched read from `lib/sections/resolve.ts`; `resolved.media` is keyed by ASSET id. */
@@ -121,7 +125,12 @@ const ALIGN_CLASS: Record<BannerAlign, string> = {
   right: "ml-auto items-end text-right"
 };
 
-export function ParallaxBannerSection({ data, section, resolved }: ParallaxBannerSectionProps) {
+export function ParallaxBannerSection({
+  data,
+  section,
+  resolved,
+  locale = DEFAULT_LOCALE
+}: ParallaxBannerSectionProps) {
   const eyebrow = data.eyebrow.trim();
   const heading = data.heading.trim();
   const body = data.body.trim();
@@ -237,7 +246,7 @@ export function ParallaxBannerSection({ data, section, resolved }: ParallaxBanne
               // constraints; the width has to be told, or CSS solves for it.
               "[&>div]:h-full [&>div]:w-full [&>div]:rounded-none! [&>div]:border-0! [&>div]:shadow-none!"
             )}
-            emptyLabel="No photograph has been chosen for this banner yet."
+            emptyLabel={messagesFor(locale).shared.blocks.bannerPictureMissing}
           />
         </div>
 

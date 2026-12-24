@@ -5,6 +5,9 @@ import Link from "next/link";
 import { RefreshCw, Home } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { fill } from "@/lib/i18n/format";
+import { en } from "@/lib/i18n/messages/errors/en";
 
 /**
  * The route-level error boundary.
@@ -47,8 +50,10 @@ export interface ErrorBoundaryProps {
 export function ErrorPanel({
   error,
   reset,
-  className
-}: ErrorBoundaryProps & { className?: string }) {
+  className,
+  locale = DEFAULT_LOCALE,
+  strings = en.error
+}: ErrorBoundaryProps & { className?: string; locale?: Locale; strings?: typeof en.error }) {
   useEffect(() => {
     // The server has already logged this. Logging it here too is what makes a client-side failure
     // visible in a browser console during support, where there is no server log to read.
@@ -58,27 +63,26 @@ export function ErrorPanel({
   return (
     <div className={cn("shell flex min-h-[70vh] flex-col justify-center pb-24", className)}>
       <div className="max-w-2xl">
-        <p className="eyebrow">Something went wrong</p>
-        <h1 className="display-title mt-3 text-4xl md:text-5xl">This page could not be loaded</h1>
+        <p className="eyebrow">{strings.eyebrow}</p>
+        <h1 className="display-title mt-3 text-4xl md:text-5xl">{strings.title}</h1>
         <p className="mt-4 max-w-prose text-base leading-7 text-ink-700">
-          The fault is on our side, not yours. Trying again often works — the underlying problem is
-          usually momentary.
+          {strings.body}
         </p>
 
         {error.digest ? (
           <p className="mt-6 rounded-md border border-line-200 bg-surface-50 px-4 py-3 font-mono text-sm text-ink-500">
-            Reference: {error.digest}
+            {fill(strings.reference, { digest: error.digest })}
           </p>
         ) : null}
 
         <div className="mt-8 flex flex-wrap gap-3">
           <button type="button" onClick={reset} className="field-button">
             <RefreshCw className="h-4 w-4" aria-hidden />
-            Try again
+            {strings.retry}
           </button>
-          <Link href="/" className="field-button-secondary">
+          <Link href={localizeHref("/", locale)} className="field-button-secondary">
             <Home className="h-4 w-4" aria-hidden />
-            Go to the home page
+            {strings.home}
           </Link>
         </div>
       </div>

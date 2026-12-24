@@ -49,6 +49,7 @@ import { useRef, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 import type { BrandingSettings } from "@/lib/settings/schema";
 
@@ -74,6 +75,10 @@ export interface SiteBrandProps {
   /** Footer only. Turns the wordmark into the seven-click studio door described above. */
   asStudioDoor?: boolean;
   className?: string;
+  /** The page's language: the link goes to that language's home, and the English name is marked. */
+  locale?: Locale;
+  /** `lang` for the tagline when it is still the English wording on another language's page. */
+  taglineLang?: string;
 }
 
 /**
@@ -122,7 +127,16 @@ export function BrandMark({ className }: { variant: SiteBrandVariant; className?
   );
 }
 
-export function SiteBrand({ branding, variant, asStudioDoor = false, className }: SiteBrandProps) {
+export function SiteBrand({
+  branding,
+  variant,
+  asStudioDoor = false,
+  className,
+  locale = DEFAULT_LOCALE,
+  taglineLang
+}: SiteBrandProps) {
+  const home = localizeHref("/", locale);
+  const nameLang = locale === DEFAULT_LOCALE ? undefined : "en";
   const router = useRouter();
   const pathname = usePathname();
 
@@ -150,7 +164,7 @@ export function SiteBrand({ branding, variant, asStudioDoor = false, className }
 
     // See the header: on the homepage the anchor has nowhere to go, so swallowing the click costs
     // nothing and is the only thing that lets a burst accumulate at all.
-    if (pathname === "/") event.preventDefault();
+    if (pathname === home) event.preventDefault();
 
     if (clicks.current < STUDIO_DOOR_CLICKS) return;
 
@@ -162,7 +176,7 @@ export function SiteBrand({ branding, variant, asStudioDoor = false, className }
 
   return (
     <Link
-      href="/"
+      href={home}
       onClick={asStudioDoor ? handleClick : undefined}
       className={cn(
         "inline-flex max-w-full items-center gap-2.5 rounded-full",
@@ -182,20 +196,28 @@ export function SiteBrand({ branding, variant, asStudioDoor = false, className }
               control, an accessibility menu and the hamburger; the full name does not fit there and
               `shortName` exists in the branding settings for exactly this.
             */}
-            <span className="truncate font-display text-[0.9375rem] font-semibold leading-tight tracking-tight sm:hidden">
+            <span
+              lang={nameLang}
+              className="truncate font-display text-[0.9375rem] font-semibold leading-tight tracking-tight sm:hidden"
+            >
               {branding.shortName || branding.siteName}
             </span>
-            <span className="hidden truncate font-display text-[0.9375rem] font-semibold leading-tight tracking-tight sm:inline">
+            <span
+              lang={nameLang}
+              className="hidden truncate font-display text-[0.9375rem] font-semibold leading-tight tracking-tight sm:inline"
+            >
               {branding.siteName}
             </span>
           </>
         ) : (
           <>
-            <span className="font-display text-lg font-semibold leading-tight tracking-tight">
+            <span lang={nameLang} className="font-display text-lg font-semibold leading-tight tracking-tight">
               {branding.siteName}
             </span>
             {branding.tagline ? (
-              <span className="mt-1 text-sm leading-snug text-white/60">{branding.tagline}</span>
+              <span lang={taglineLang} className="mt-1 text-sm leading-snug text-white/60">
+                {branding.tagline}
+              </span>
             ) : null}
           </>
         )}

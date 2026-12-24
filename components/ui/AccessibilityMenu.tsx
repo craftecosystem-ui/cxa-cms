@@ -36,6 +36,7 @@ import {
 } from "react";
 import { Accessibility, Monitor, Moon, Sun, X, type LucideIcon } from "lucide-react";
 
+import { en as chromeEn } from "@/lib/i18n/messages/chrome/en";
 import { cn } from "@/lib/utils";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import type { Preferences, ThemeChoice } from "@/lib/preferences";
@@ -48,6 +49,8 @@ export interface AccessibilityMenuProps {
   side?: "top" | "bottom";
   /** Show the word beside the icon. Off in a dense studio bar, on in the public footer. */
   showLabel?: boolean;
+  /** The menu's words in the page's language. English when absent, as in the studio. */
+  strings?: (typeof chromeEn)["accessibility"];
 }
 
 // Complete literal class strings — a name assembled by concatenation is purged (contract §5).
@@ -61,33 +64,17 @@ const ALIGN_CLASS: Record<"start" | "end", string> = {
   end: "right-0"
 };
 
-const THEME_OPTIONS: ReadonlyArray<{ value: ThemeChoice; label: string; icon: LucideIcon }> = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor }
+const THEME_OPTIONS: ReadonlyArray<{ value: ThemeChoice; icon: LucideIcon }> = [
+  { value: "light", icon: Sun },
+  { value: "dark", icon: Moon },
+  { value: "system", icon: Monitor }
 ];
 
 /** The three boolean modes, in the order they are most often wanted. */
-const SWITCHES: ReadonlyArray<{
-  key: Exclude<keyof Preferences, "theme">;
-  label: string;
-  description: string;
-}> = [
-  {
-    key: "reducedMotion",
-    label: "Reduced motion",
-    description: "Stops decorative animation, parallax and smooth scrolling across the site."
-  },
-  {
-    key: "largerText",
-    label: "Larger text",
-    description: "Raises the base text size from 16 to 18 pixels; the whole layout scales with it."
-  },
-  {
-    key: "highContrast",
-    label: "High contrast",
-    description: "Strengthens borders, muted text and the keyboard focus ring."
-  }
+const SWITCHES: ReadonlyArray<Exclude<keyof Preferences, "theme">> = [
+  "reducedMotion",
+  "largerText",
+  "highContrast"
 ];
 
 function focusableWithin(container: HTMLElement): HTMLElement[] {
@@ -102,7 +89,8 @@ export function AccessibilityMenu({
   className,
   align = "end",
   side = "bottom",
-  showLabel = false
+  showLabel = false,
+  strings = chromeEn.accessibility
 }: AccessibilityMenuProps) {
   const { preferences, setPreference, setTheme } = usePreferences();
   const [open, setOpen] = useState(false);
@@ -201,7 +189,7 @@ export function AccessibilityMenu({
         <Accessibility aria-hidden="true" className="h-4 w-4" />
         {/* The word is always in the accessible name; `showLabel` only decides whether eyes see it,
             so the name a voice control user speaks always matches any visible text. */}
-        <span className={showLabel ? undefined : "sr-only"}>Accessibility</span>
+        <span className={showLabel ? undefined : "sr-only"}>{strings.trigger}</span>
       </button>
 
       {open ? (
@@ -224,12 +212,12 @@ export function AccessibilityMenu({
             {/* A <p>, not an <h_>: this component is mounted in a footer and in a top bar, and there
                 is no heading level that is correct in both without skipping one (contract §11). */}
             <p id={titleId} className="text-sm font-semibold text-ink-900">
-              Display and accessibility
+              {strings.title}
             </p>
             <button
               type="button"
               onClick={close}
-              aria-label="Close display and accessibility settings"
+              aria-label={strings.close}
               className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-500 transition hover:bg-surface-100 hover:text-ink-900"
             >
               <X aria-hidden="true" className="h-4 w-4" />
@@ -238,10 +226,10 @@ export function AccessibilityMenu({
 
           <div className="mt-4">
             <p id={themeLabelId} className="field-label">
-              Theme
+              {strings.theme}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-ink-500">
-              System follows the light or dark setting of your device.
+              {strings.themeHelp}
             </p>
             {/*
               A group of toggle buttons rather than a `radiogroup`: a radiogroup owes the reader a
@@ -271,7 +259,7 @@ export function AccessibilityMenu({
                     )}
                   >
                     <OptionIcon aria-hidden="true" className="h-4 w-4" />
-                    {option.label}
+                    {strings.themes[option.value]}
                   </button>
                 );
               })}
@@ -279,19 +267,20 @@ export function AccessibilityMenu({
           </div>
 
           <div className="mt-4 space-y-3 border-t border-line-200 pt-3">
-            {SWITCHES.map((item) => (
+            {SWITCHES.map((key) => (
               <SwitchRow
-                key={item.key}
-                label={item.label}
-                description={item.description}
-                checked={preferences[item.key]}
-                onChange={(next) => setPreference(item.key, next)}
+                key={key}
+                label={strings[key].label}
+                description={strings[key].description}
+                stateWords={strings}
+                checked={preferences[key]}
+                onChange={(next) => setPreference(key, next)}
               />
             ))}
           </div>
 
           <p className="mt-4 text-xs leading-relaxed text-ink-500">
-            These settings are kept in this browser only and apply the moment you change them.
+            {strings.note}
           </p>
         </div>
       ) : null}
@@ -302,11 +291,12 @@ export function AccessibilityMenu({
 interface SwitchRowProps {
   label: string;
   description: string;
+  stateWords: { on: string; off: string };
   checked: boolean;
   onChange: (next: boolean) => void;
 }
 
-function SwitchRow({ label, description, checked, onChange }: SwitchRowProps) {
+function SwitchRow({ label, description, stateWords, checked, onChange }: SwitchRowProps) {
   const descriptionId = useId();
   return (
     <div>
@@ -330,7 +320,7 @@ function SwitchRow({ label, description, checked, onChange }: SwitchRowProps) {
             aria-hidden="true"
             className={cn("text-xs font-medium", checked ? "text-purple-700" : "text-ink-500")}
           >
-            {checked ? "On" : "Off"}
+            {checked ? stateWords.on : stateWords.off}
           </span>
           <span
             aria-hidden="true"

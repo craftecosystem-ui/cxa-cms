@@ -52,6 +52,9 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { sectionLabel } from "@/lib/sections/registry";
 import type { ActionStep, ActionStepsSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
@@ -60,12 +63,21 @@ import { isExternalHref, safeHref } from "@/lib/safe-href";
 /** See the header — the Centre's zone, and the one place it is decided for this block. */
 const CENTRE_TIME_ZONE = "Asia/Kolkata";
 
-const FMT_DEADLINE = new Intl.DateTimeFormat("en-GB", {
+const DEADLINE_STYLE = {
   day: "numeric",
   month: "long",
   year: "numeric",
   timeZone: CENTRE_TIME_ZONE
-});
+} as const;
+
+/** The date as each language writes it, always in Latin digits. English keeps its British order. */
+const FMT_DEADLINE: Record<Locale, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat("en-GB", DEADLINE_STYLE),
+  hi: new Intl.DateTimeFormat("hi-IN", { ...DEADLINE_STYLE, numberingSystem: "latn" }),
+  bn: new Intl.DateTimeFormat("bn-IN", { ...DEADLINE_STYLE, numberingSystem: "latn" })
+};
+
+type StepsText = ReturnType<typeof messagesFor>["shared"]["blocks"]["steps"];
 
 /** The calendar date in the Centre's zone, as `YYYY-MM-DD`. The basis of every day count below. */
 const FMT_CENTRE_DAY = new Intl.DateTimeFormat("en-CA", {
@@ -78,16 +90,14 @@ const FMT_CENTRE_DAY = new Intl.DateTimeFormat("en-CA", {
 /**
  * A status, as a word AND a glyph AND a tone — never a tone alone (contract §11).
  *
- * The words are the ones an applicant reads rather than the code words in the payload: "Not open yet"
- * says something actionable, where "coming" is a developer's abbreviation.
+ * The words, in `shared.blocks.steps` of lib/i18n/messages, are the ones an applicant reads rather than
+ * the code words in the payload: "Not open yet" says something actionable, where "coming" is a
+ * developer's abbreviation.
  */
-const STATUS: Record<
-  Exclude<ActionStep["status"], "">,
-  { label: string; icon: LucideIcon; tone: BadgeTone }
-> = {
-  open: { label: "Open now", icon: CircleCheck, tone: "success" },
-  closed: { label: "Closed", icon: CircleSlash, tone: "neutral" },
-  coming: { label: "Not open yet", icon: Clock, tone: "info" }
+const STATUS: Record<Exclude<ActionStep["status"], "">, { icon: LucideIcon; tone: BadgeTone }> = {
+  open: { icon: CircleCheck, tone: "success" },
+  closed: { icon: CircleSlash, tone: "neutral" },
+  coming: { icon: Clock, tone: "info" }
 };
 
 interface DeadlineFacts {
@@ -121,7 +131,7 @@ function dayIndex(isoDay: string): number | null {
  * AHEAD of UTC and therefore lands on the same calendar day. A full ISO instant is honoured as an
  * instant, which is what somebody who pasted one meant.
  */
-function describeDeadline(raw: string, now: Date): DeadlineFacts | null {
+function describeDeadline(raw: string, now: Date, locale: Locale, text: StepsText): DeadlineFacts | null {
   const trimmed = raw.trim();
   if (trimmed === "") return null;
 
@@ -131,7 +141,7 @@ function describeDeadline(raw: string, now: Date): DeadlineFacts | null {
   const isoDay = FMT_CENTRE_DAY.format(parsed);
   const deadlineIndex = dayIndex(isoDay);
   const todayIndex = dayIndex(FMT_CENTRE_DAY.format(now));
-  const date = FMT_DEADLINE.format(parsed);
+  const date = FMT_DEADLINE[locale].format(parsed);
 
   // No arithmetic possible: the date is still shown, without a relative clause. Saying nothing is
   // better than saying "closes in NaN days".
@@ -141,11 +151,11 @@ function describeDeadline(raw: string, now: Date): DeadlineFacts | null {
 
   const days = deadlineIndex - todayIndex;
 
-  if (days > 1) return { iso: isoDay, date, relative: `closes in ${days} days`, passed: false };
-  if (days === 1) return { iso: isoDay, date, relative: "closes tomorrow", passed: false };
-  if (days === 0) return { iso: isoDay, date, relative: "closes today", passed: false };
-  if (days === -1) return { iso: isoDay, date, relative: "this deadline passed yesterday", passed: true };
-  return { iso: isoDay, date, relative: `this deadline passed ${-days} days ago`, passed: true };
+  if (days > 1) return { iso: isoDay, date, relative: fill(text.closesIn, { count: days }), passed: false };
+  if (days === 1) return { iso: isoDay, date, relative: text.closesTomorrow, passed: false };
+  if (days === 0) return { iso: isoDay, date, relative: text.closesToday, passed: false };
+  if (days === -1) return { iso: isoDay, date, relative: text.passedYesterday, passed: true };
+  return { iso: isoDay, date, relative: fill(text.passedAgo, { count: -days }), passed: true };
 }
 
 /** Is there anything in this step at all, or is it a row an editor added and has not filled in? */
@@ -171,11 +181,14 @@ function leavesTheSite(href: string): boolean {
 const MAX_STAGGER_STEPS = 8;
 
 export interface ActionStepsSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: ActionStepsSectionData;
   section: PageSection;
 }
 
-export function ActionStepsSection({ data, section }: ActionStepsSectionProps) {
+export function ActionStepsSection({ data, section, locale = DEFAULT_LOCALE }: ActionStepsSectionProps) {
+  const text = messagesFor(locale).shared.blocks.steps;
   const steps = data.steps.filter(isFilledIn);
   // Consistent with `FeatureGridSection` and `TimelineSection`: a content block with nothing in it
   // renders nothing. A freshly added block is seeded with three steps, so an empty one is only reachable
@@ -197,8 +210,8 @@ export function ActionStepsSection({ data, section }: ActionStepsSectionProps) {
     // An href lib/safe-href.ts refuses is treated as no link, so the step shows no button at all.
     const href = safeHref(step.href) ?? "";
     const ctaLabel = step.ctaLabel.trim();
-    const deadline = describeDeadline(step.deadline, now);
-    const status = step.status === "" ? null : STATUS[step.status];
+    const deadline = describeDeadline(step.deadline, now, locale, text);
+    const status = step.status === "" ? null : { ...STATUS[step.status], label: text[step.status] };
     const newTab = leavesTheSite(href);
 
     return (
@@ -274,7 +287,7 @@ export function ActionStepsSection({ data, section }: ActionStepsSectionProps) {
                   <CalendarClock aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                 )}
                 <span>
-                  Closing date:{" "}
+                  {text.closingDate}{" "}
                   <time dateTime={deadline.iso} className="font-medium">
                     {deadline.date}
                   </time>
@@ -298,7 +311,7 @@ export function ActionStepsSection({ data, section }: ActionStepsSectionProps) {
               `rel="noopener noreferrer"` and a spoken "(opens in a new tab)".
             */}
             <LinkButton href={href} variant="secondary" newTab={newTab}>
-              {ctaLabel || "Open this step"}
+              {ctaLabel || text.openStep}
               {/* Several "Open this step" buttons on one page need distinguishable accessible names.
                   Added only when the editor left the label generic — a label they wrote is already
                   specific, and appending the title to it would read as a stutter. */}

@@ -136,6 +136,9 @@
     var(--font-archivo-narrow), var(--font-inter), ui-sans-serif, sans-serif;
   --font-jetbrains-mono:
     var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The two script faces. Never set on their own — see the `:lang(hi)` / `:lang(bn)` rules below `.page-top`. */
+  --font-noto-devanagari: var(--font-noto-devanagari), ui-sans-serif, sans-serif;
+  --font-noto-bengali: var(--font-noto-bengali), ui-sans-serif, sans-serif;
 
   --color-purple-50: oklch(0.977 0.013 305);
   --color-purple-100: oklch(0.946 0.03 305);
@@ -575,6 +578,142 @@
       --bleed-top: var(--nav-clearance);
     }
   }
+}
+
+@layer components {
+  /*
+   * The same two rules as `.page-top` above, one or two `data-lang-frame` wrappers down. A Hindi or
+   * Bengali page wraps a section it has no translation for in `<div lang="en" data-lang-frame
+   * class="contents">` (SectionRenderer), and `display: contents` takes the box away but not the
+   * element, so `> [data-bleed-top]:first-child` no longer sees the hero through it.
+   */
+  main.page-top:has(> [data-lang-frame]:first-child > [data-bleed-top]:first-child),
+  main.page-top:has(> [data-lang-frame]:first-child > [data-lang-frame]:first-child > [data-bleed-top]:first-child) {
+    padding-top: 0;
+  }
+
+  main.page-top > [data-lang-frame]:first-child > [data-bleed-top]:first-child,
+  main.page-top > [data-lang-frame]:first-child > [data-lang-frame]:first-child > [data-bleed-top]:first-child {
+    --bleed-top: var(--nav-clearance);
+  }
+}
+
+/*
+ * ── HINDI AND BENGALI ─────────────────────────────────────────────────────────────────────────────
+ *
+ * Every stack the site sets type in, again, with the script face at its head. FIRST, NOT LAST: each
+ * Latin face's variable ends in `sans-serif` or `serif` (its `fallback` in app/layout.tsx), and a
+ * generic family maps to a system font that may have Devanagari, so a face placed after it is never
+ * reached. The `unicode-range` in app/layout.tsx is what makes first safe: a Latin letter is outside
+ * it, so the Latin in a Hindi sentence still falls to the face its block chose. An English page never
+ * reaches these rules, so neither file is in any stack it computes; a Hindi page fetches only the
+ * Devanagari file and a Bengali page only the Bengali one.
+ *
+ * ⚠ OUTSIDE EVERY LAYER ON PURPOSE. Unlayered declarations beat every utility, which is what lets
+ * `letter-spacing: normal` overrule `tracking-tight` and the line heights below overrule
+ * `leading-none`; inside a layer the utilities would win and Devanagari would be set with Latin
+ * tracking, which breaks its conjuncts apart.
+ *
+ * ⚠ WHY `--latin-*`, AND WHY NOT ON `<html>`. `next/font` and the `@theme` keys share names:
+ * `--font-lora` is both the family `next/font` writes on `<html>` and the stack `font-lora` reads, and
+ * `--font-lora: var(--font-lora), …` on one element is a cycle that voids the declaration. So `<html>`
+ * copies each face's family into `--latin-<key>`, and the stacks are rebuilt only BELOW `<html>`,
+ * from the inherited copy. The boot script puts `lang` on `<html>` itself, which is why the selector
+ * is `:not(html)` — without it the rebuild would land on the element the copy is read from.
+ * `--font-mono` is left alone: it is undefined on purpose (see `@theme`).
+ */
+html {
+  --latin-source-serif: var(--font-source-serif);
+  --latin-newsreader: var(--font-newsreader);
+  --latin-lora: var(--font-lora);
+  --latin-crimson: var(--font-crimson);
+  --latin-fraunces: var(--font-fraunces);
+  --latin-playfair: var(--font-playfair);
+  --latin-work-sans: var(--font-work-sans);
+  --latin-figtree: var(--font-figtree);
+  --latin-archivo-narrow: var(--font-archivo-narrow);
+  --latin-jetbrains-mono: var(--font-jetbrains-mono);
+}
+
+:lang(hi):not(html) {
+  --font-sans:
+    var(--font-noto-devanagari), var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-noto-devanagari), var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-noto-devanagari), var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-source-serif: var(--font-noto-devanagari), var(--latin-source-serif), ui-serif, Georgia, Cambria, serif;
+  --font-newsreader: var(--font-noto-devanagari), var(--latin-newsreader), ui-serif, Georgia, Cambria, serif;
+  --font-lora: var(--font-noto-devanagari), var(--latin-lora), ui-serif, Georgia, Cambria, serif;
+  --font-crimson: var(--font-noto-devanagari), var(--latin-crimson), ui-serif, Georgia, Cambria, serif;
+  --font-fraunces: var(--font-noto-devanagari), var(--latin-fraunces), ui-serif, Georgia, Cambria, serif;
+  --font-playfair: var(--font-noto-devanagari), var(--latin-playfair), ui-serif, Georgia, Cambria, serif;
+  --font-work-sans: var(--font-noto-devanagari), var(--latin-work-sans), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-figtree: var(--font-noto-devanagari), var(--latin-figtree), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-archivo-narrow: var(--font-noto-devanagari), var(--latin-archivo-narrow), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-jetbrains-mono: var(--font-noto-devanagari), var(--latin-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:lang(bn):not(html) {
+  --font-sans:
+    var(--font-noto-bengali), var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-noto-bengali), var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-noto-bengali), var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-source-serif: var(--font-noto-bengali), var(--latin-source-serif), ui-serif, Georgia, Cambria, serif;
+  --font-newsreader: var(--font-noto-bengali), var(--latin-newsreader), ui-serif, Georgia, Cambria, serif;
+  --font-lora: var(--font-noto-bengali), var(--latin-lora), ui-serif, Georgia, Cambria, serif;
+  --font-crimson: var(--font-noto-bengali), var(--latin-crimson), ui-serif, Georgia, Cambria, serif;
+  --font-fraunces: var(--font-noto-bengali), var(--latin-fraunces), ui-serif, Georgia, Cambria, serif;
+  --font-playfair: var(--font-noto-bengali), var(--latin-playfair), ui-serif, Georgia, Cambria, serif;
+  --font-work-sans: var(--font-noto-bengali), var(--latin-work-sans), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-figtree: var(--font-noto-bengali), var(--latin-figtree), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-archivo-narrow: var(--font-noto-bengali), var(--latin-archivo-narrow), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-jetbrains-mono: var(--font-noto-bengali), var(--latin-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/*
+ * The default face. `<body>` is set in `font-sans`, and on a Hindi page the boot script has already
+ * made `<body>` Hindi, so it picks the rebuilt stack up and everything inherits it. Without the boot
+ * script `<body>` stays English and the frame directly under it is the first Hindi element, so it
+ * takes `font-sans` again. In `@layer base`, so any face a utility asks for still wins.
+ */
+@layer base {
+  body:lang(hi),
+  body:lang(bn),
+  body:not(:lang(hi)) > :lang(hi),
+  body:not(:lang(bn)) > :lang(bn) {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Tracking pulls a conjunct apart and leaves its marks behind; both scripts are set without it. */
+:lang(hi),
+:lang(bn) {
+  letter-spacing: normal;
+}
+
+/*
+ * Marks rise above the headline and hang below the base: at `leading-none` a two-line Hindi title
+ * runs one line's vowel signs into the next, and `overflow: hidden` crops them. 1.35 clears both.
+ */
+:is(h1, h2, h3, h4, .display-title):lang(hi),
+:is(h1, h2, h3, h4, .display-title):lang(bn) {
+  line-height: 1.35;
+}
+
+/*
+ * No drop cap in either script. `::first-letter` takes the first character, not the syllable, so it
+ * would float a consonant away from its vowel sign or split a conjunct. The paragraph reads as an
+ * ordinary paragraph instead.
+ */
+:lang(hi) p::first-letter,
+:lang(bn) p::first-letter {
+  float: none;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  font-family: inherit;
+  line-height: inherit;
+  color: inherit;
 }
 
 @layer components {

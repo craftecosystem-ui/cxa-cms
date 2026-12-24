@@ -203,7 +203,9 @@ const UNCHECKABLE_SECTIONS: ReadonlySet<string> = new Set([
   "events",
   "news",
   "craft-explorer",
-  "search"
+  "search",
+  "hi",
+  "bn"
 ]);
 
 type LinkVerdict = "internal-ok" | "internal-missing" | "internal-unchecked" | "external" | "other" | "empty";

@@ -170,7 +170,15 @@ const PUBLIC_OK = [
   "/search",
   "/robots.txt",
   "/sitemap.xml",
-  "/manifest.webmanifest"
+  "/manifest.webmanifest",
+  // The translated routes in Hindi and Bengali (app/hi, app/bn; docs/ARCHITECTURE.md §8), plus one
+  // route whose content stays English, so the frame around English content is exercised too. These
+  // sixteen paths add 32 checks to every total quoted in the notes above.
+  ...["hi", "bn"].flatMap((locale) =>
+    ["", "/about", "/research", "/people", "/contact", "/craft-explorer", "/newsletter", "/news"].map(
+      (path) => `/${locale}${path}`
+    )
+  )
 ];
 
 /**
@@ -307,7 +315,10 @@ const PUBLIC_404 = [
   `/projects/${MARKER}-none`,
   `/research/${MARKER}-none`,
   `/publications/${MARKER}-none`,
-  `/craft-explorer/${MARKER}-none`
+  `/craft-explorer/${MARKER}-none`,
+  // The same two failures in the language twins, which have their own not-found boundary (two more checks).
+  `/hi/${MARKER}-no-such-page`,
+  `/bn/news/${MARKER}-none`
 ];
 
 const STUDIO_SCREENS = [
@@ -344,7 +355,8 @@ const STUDIO_SCREENS = [
   // The newsletter: the issue list (added with issue sending) and the subscriber list, which had been
   // reachable only through the sidebar and was never fetched here.
   "/studio/newsletter",
-  "/studio/subscribers"
+  "/studio/subscribers",
+  "/studio/translations"
 ];
 
 /** Screens an AUTHOR must be refused. The assertion is 403 — emphatically not 500. */

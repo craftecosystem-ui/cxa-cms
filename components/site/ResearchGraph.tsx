@@ -87,6 +87,9 @@ import { Network } from "lucide-react";
 
 import { useReducedMotionPreference } from "@/components/motion";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { fill, plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { en as researchEn } from "@/lib/i18n/messages/research/en";
 import { clamp, cn, stableHash, truncateWords } from "@/lib/utils";
 
 export type ResearchGraphNodeKind = "area" | "collaborator";
@@ -146,7 +149,13 @@ export interface ResearchGraphProps {
   /** Names the figure — "How the research areas connect". */
   label?: string;
   className?: string;
+  /** The page's language, for counting words. */
+  locale?: Locale;
+  /** The figure's own words; English unless the page hands over its language. */
+  strings?: ResearchGraphStrings;
 }
+
+export type ResearchGraphStrings = typeof researchEn.graph;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The drawing surface
@@ -326,11 +335,6 @@ function readingOrder(nodes: readonly PlacedNode[]): PlacedNode[] {
   });
 }
 
-const KIND_WORD: Record<ResearchGraphNodeKind, string> = {
-  area: "research area",
-  collaborator: "collaborator"
-};
-
 /**
  * The brand fallback for an area with no stored accent — purple-700, written literally because it is
  * used as an SVG `fill` value alongside stored colours and the two must come from one place.
@@ -343,8 +347,11 @@ export function ResearchGraph({
   note,
   emptyEdgesNote,
   label,
-  className
+  className,
+  locale = DEFAULT_LOCALE,
+  strings = researchEn.graph
 }: ResearchGraphProps) {
+  const kindWord = strings.kinds;
   const reduce = useReducedMotionPreference();
 
   /** The node under the pointer or holding focus. Null means "nothing picked out". */
@@ -390,8 +397,8 @@ export function ResearchGraph({
       if (!area || !collaborator) continue;
 
       push(areasByCollaborator, edge.to, edge.from);
-      push(connections, edge.from, `${collaborator.label} on ${edge.label}`);
-      push(connections, edge.to, `${area.label} through ${edge.label}`);
+      push(connections, edge.from, fill(strings.onProject, { person: collaborator.label, project: edge.label }));
+      push(connections, edge.to, fill(strings.throughProject, { area: area.label, project: edge.label }));
       link(edge.from, edge.to);
       link(edge.to, edge.from);
     }
@@ -442,9 +449,9 @@ export function ResearchGraph({
       areaCount: areas.length,
       collaboratorCount: collaborators.length
     };
-  }, [nodes, edges]);
+  }, [nodes, edges, strings]);
 
-  const figureLabel = label ?? "Research areas and their collaborators";
+  const figureLabel = label ?? strings.defaultLabel;
 
   if (layout.areaCount === 0) {
     return (
@@ -452,8 +459,8 @@ export function ResearchGraph({
         <EmptyState
           icon={Network}
           headingLevel={3}
-          title="No research graph to show"
-          description="There are no research areas to show right now."
+          title={strings.emptyTitle}
+          description={strings.emptyText}
         />
       </div>
     );
@@ -539,7 +546,7 @@ export function ResearchGraph({
         the difference between a keyboard user who can drive the graph and one whose focus vanishes into
         a list they cannot see.
       */}
-      <ul aria-label={`${figureLabel} — every node as a list`} className="sr-only">
+      <ul aria-label={fill(strings.listLabel, { label: figureLabel })} className="sr-only">
         {layout.order.map((node) => {
           const links = layout.connections.get(node.id) ?? [];
           return (
@@ -549,11 +556,11 @@ export function ResearchGraph({
               <a href={node.href} tabIndex={-1}>
                 {node.label}
               </a>
-              {` — ${KIND_WORD[node.kind]}`}
-              {node.detail ? `, ${node.detail}` : ""}
+              {fill(strings.kindSuffix, { kind: kindWord[node.kind] })}
+              {node.detail ? fill(strings.detailSuffix, { detail: node.detail }) : ""}
               {links.length > 0
-                ? `. Connected to: ${links.join("; ")}.`
-                : ". Not connected to anything else in this graph."}
+                ? fill(strings.connected, { links: links.join(strings.linkSeparator) })
+                : strings.notConnected}
             </li>
           );
         })}
@@ -566,7 +573,7 @@ export function ResearchGraph({
       */}
       <div
         role="region"
-        aria-label={`${figureLabel} — scrollable diagram`}
+        aria-label={fill(strings.scrollLabel, { label: figureLabel })}
         tabIndex={0}
         className="overflow-x-auto rounded-lg border border-line-200 bg-card p-2 sm:p-4"
       >
@@ -611,9 +618,9 @@ export function ResearchGraph({
                 href={node.href}
                 // The whole sentence: a node announced as "Heritage AI, link" says nothing about what
                 // pressing it does or what this node is doing in the picture.
-                aria-label={`${node.label} — ${KIND_WORD[node.kind]}${
-                  node.detail ? `, ${node.detail}` : ""
-                }${links > 0 ? `, ${links} ${links === 1 ? "connection" : "connections"} in this graph` : ""}`}
+                aria-label={`${node.label}${fill(strings.kindSuffix, { kind: kindWord[node.kind] })}${
+                  node.detail ? fill(strings.detailSuffix, { detail: node.detail }) : ""
+                }${links > 0 ? plural(locale, strings.nodeConnections, links) : ""}`}
                 // The roving tab stop: exactly one node is reachable by Tab, and the arrows do the
                 // rest. No `outline-hidden` — the global `a:focus-visible` outline traces the node, and
                 // the purple ring below is the second, static half of the same signal.
@@ -687,10 +694,8 @@ export function ResearchGraph({
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-500">
         <span className="inline-flex items-center gap-2">
           <span aria-hidden="true" className="inline-block h-3 w-3 rounded-full bg-purple-700" />
-          {layout.areaCount} {layout.areaCount === 1 ? "research area" : "research areas"}
-          {hasEdges
-            ? ", sized by how many collaborations each carries"
-            : ", all drawn the same size because none has a connection yet"}
+          {plural(locale, strings.legendAreas, layout.areaCount)}
+          {hasEdges ? strings.legendSized : strings.legendSame}
         </span>
 
         {/* Withheld at zero rather than reading "0 collaborators" beside a swatch for a kind of node
@@ -699,9 +704,8 @@ export function ResearchGraph({
         {layout.collaboratorCount > 0 ? (
           <span className="inline-flex items-center gap-2">
             <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-surface-300" />
-            {layout.collaboratorCount}{" "}
-            {layout.collaboratorCount === 1 ? "collaborator" : "collaborators"}
-            {hasEdges ? "; every line is a project" : ""}
+            {plural(locale, strings.legendCollaborators, layout.collaboratorCount)}
+            {hasEdges ? strings.legendLines : ""}
           </span>
         ) : null}
 
@@ -710,7 +714,7 @@ export function ResearchGraph({
             arrow keys to move between nodes" beside a single node is an instruction that does nothing,
             and a reader who tries it learns to distrust the rest of the legend. */}
         {layout.order.length > 1 ? (
-          <span>Tab into the diagram, then use the arrow keys to move between nodes.</span>
+          <span>{strings.keyboardHint}</span>
         ) : null}
       </div>
 
@@ -725,7 +729,7 @@ export function ResearchGraph({
       */}
       {!hasEdges ? (
         <p className="text-sm text-ink-500">
-          {emptyEdgesNote ?? "Nothing in this data joins one node to another, so no line is drawn."}
+          {emptyEdgesNote ?? strings.noLines}
         </p>
       ) : null}
 

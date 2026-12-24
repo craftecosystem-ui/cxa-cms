@@ -221,7 +221,9 @@ const UNCHECKABLE_COLLECTIONS: ReadonlySet<string> = new Set([
   "events",
   "news",
   "craft-explorer",
-  "search"
+  "search",
+  "hi",
+  "bn"
 ]);
 
 // ─────────────────────────────────────────────────────────────────────────────

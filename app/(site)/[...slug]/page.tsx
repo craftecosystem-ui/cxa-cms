@@ -81,7 +81,10 @@ const RESERVED_PREFIXES = new Set([
   // CMS. `/console` is a redirect in next.config.ts; `/studio` is its own route tree.
   "studio",
   "console",
-  "api"
+  "api",
+  // The Hindi and Bengali twins of every route (app/hi, app/bn; docs/ARCHITECTURE.md §8).
+  "hi",
+  "bn"
 ]);
 
 /**

@@ -40,6 +40,8 @@ import { STAGGER } from "@/components/motion/constants";
 import { Reveal } from "@/components/motion/Reveal";
 import { FeatureIcon } from "@/components/sections/FeatureGridSection";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { sectionLabel } from "@/lib/sections/registry";
 import { isInternalHref, safeHref } from "@/lib/safe-href";
 import type { LinkGridItem, LinkGridSectionData } from "@/lib/sections/schema";
@@ -63,9 +65,13 @@ function isFilledIn(item: LinkGridItem): boolean {
 export interface LinkGridSectionProps {
   data: LinkGridSectionData;
   section: PageSection;
+  locale?: Locale;
 }
 
-export function LinkGridSection({ data, section }: LinkGridSectionProps) {
+type LinkCardStrings = Pick<ReturnType<typeof messagesFor>["shared"]["blocks"], "opensInNewTab" | "linkUnavailable">;
+
+export function LinkGridSection({ data, section, locale = DEFAULT_LOCALE }: LinkGridSectionProps) {
+  const strings: LinkCardStrings = messagesFor(locale).shared.blocks;
   const items = data.items.filter(isFilledIn);
   // Consistent with `FeatureGridSection`: a content block with nothing in it renders nothing. A freshly
   // added block is seeded with three cards, so an empty one is an editor saying "not this block".
@@ -103,7 +109,7 @@ export function LinkGridSection({ data, section }: LinkGridSectionProps) {
               delay={Math.min(index, MAX_STAGGER_STEPS) * STAGGER.cards}
               className="h-full"
             >
-              <LinkCard item={item} />
+              <LinkCard item={item} strings={strings} />
             </Reveal>
           ))}
         </ul>
@@ -125,7 +131,7 @@ export function LinkGridSection({ data, section }: LinkGridSectionProps) {
  * looks to everybody like a list that was always this length (contract §1.6). It is not a dead link
  * either — a control that looks pressable and does nothing is worse than no control (§1.8).
  */
-function LinkCard({ item }: { item: LinkGridItem }) {
+function LinkCard({ item, strings }: { item: LinkGridItem; strings: LinkCardStrings }) {
   const label = item.label.trim();
   const description = item.description.trim();
   // An href lib/safe-href.ts refuses (`javascript:`, `//evil.example`, `/\evil.example`) is treated as no
@@ -172,7 +178,7 @@ function LinkCard({ item }: { item: LinkGridItem }) {
         </span>
       ) : null}
 
-      {item.external && href ? <span className="sr-only"> (opens in a new tab)</span> : null}
+      {item.external && href ? <span className="sr-only">{strings.opensInNewTab}</span> : null}
     </>
   );
 
@@ -181,7 +187,7 @@ function LinkCard({ item }: { item: LinkGridItem }) {
       <div className={cn(frame, "border-dashed")}>
         {body}
         {/* Said on screen rather than logged: the person who can fix it is the one looking at the page. */}
-        <span className="mt-3 block text-xs text-ink-500">This link isn&rsquo;t available right now.</span>
+        <span className="mt-3 block text-xs text-ink-500">{strings.linkUnavailable}</span>
       </div>
     );
   }

@@ -88,6 +88,12 @@ Source Serif 4, Lora, Crimson Pro, Newsreader, Fraunces and Playfair Display; Wo
 Archivo Narrow; JetBrains Mono), ten of the twelve with a **true drawn italic**. Nothing was repointed.
 `font-jetbrains-mono` is the real monospace; `font-mono` is still the system stack.
 
+Two more faces are **script support, not choices**: Noto Sans Devanagari and Noto Sans Bengali, role
+`script`, empty `usage`, so no picker offers them. Each ships its own subset only, with a
+`unicode-range`, and app/globals.css puts it at the head of every stack under `:lang(hi)` or
+`:lang(bn)` — first, because each Latin face's variable ends in a generic family. An
+English page never has either in a stack, so it never fetches them.
+
 ⚠ **Emit `face.fontClass` verbatim. Never build `` `font-${key}` ``** — a class assembled at run time
 never appears in the source Tailwind scans, is purged, and silently does nothing (§5).
 
@@ -98,7 +104,7 @@ never appears in the source Tailwind scans, is purged, and silently does nothing
 layout puts a high-priority preload in the head of *every* route. Only Inter and Jakarta are preloaded,
 because every page is set in them; every added face is `preload: false` and is fetched by the browser
 only when a glyph is actually painted with it. Declaring a CSS variable costs a few bytes and fetches
-nothing — which is what makes 880 KB on disk cost nothing per page.
+nothing — which is what makes 1.1 MB on disk cost nothing per page.
 
 ⚠ **A face's licence must ship with its files.** OFL-1.1 §2 permits redistribution "provided that each
 copy contains the above copyright notice and this license" — a *name and a URL in the manifest is not

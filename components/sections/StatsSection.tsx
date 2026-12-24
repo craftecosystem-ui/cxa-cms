@@ -78,12 +78,16 @@ import { STAGGER } from "@/components/motion/constants";
 import { CountUp } from "@/components/sections/lazy-islands";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { sectionLabel } from "@/lib/sections/registry";
 import { censusFigure, type ResolvedSectionData } from "@/lib/sections/resolve";
 import type { StatsSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
 
 export interface StatsSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: StatsSectionData;
   section: PageSection;
   /**
@@ -168,10 +172,10 @@ const MAX_STAGGER_STEPS = 6;
  * The wording states a fact about the page and claims nothing on the institution's behalf — it is not a
  * placeholder, and it cannot become false, because it renders only while the switch is on AND while this
  * block has a suspended count to account for. The administrator's own note always wins over it: they can
- * say WHY, and this cannot.
+ * say WHY, and this cannot. The sentence itself is `shared.blocks.statsSuspended` in lib/i18n/messages,
+ * in each of the site's languages, read inside the component as `SUSPENDED_WITHOUT_NOTE`.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-const SUSPENDED_WITHOUT_NOTE = "These figures are not being shown at present.";
 
 /**
  * A counted figure as it should read.
@@ -196,7 +200,8 @@ interface RenderableFigure {
   description: string;
 }
 
-export function StatsSection({ data, section, resolved }: StatsSectionProps) {
+export function StatsSection({ data, section, resolved, locale = DEFAULT_LOCALE }: StatsSectionProps) {
+  const SUSPENDED_WITHOUT_NOTE = messagesFor(locale).shared.blocks.statsSuspended;
   const figures: RenderableFigure[] = [];
   /** Authored figures that could not be shown. Counted for the log below, never for the page. */
   let dropped = 0;

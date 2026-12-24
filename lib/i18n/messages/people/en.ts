@@ -1,0 +1,37 @@
+/** The People page and its directory. */
+export const en = {
+  metaTitle: "People",
+  metaDescription:
+    "The faculty, scientists, researchers, students, staff, visitors and alumni of the Centre of Excellence, with their research interests and publications.",
+  eyebrow: "Directory",
+  title: "People",
+  description:
+    "The researchers, students and staff of the Centre, and the alumni who built what is here. Search by name, or narrow the list by role, department or research interest.",
+  directory: {
+    filterLabel: "Filter the directory",
+    searchLabel: "Search people by name, role, department or research interest",
+    searchPlaceholder: "Search people",
+    role: "Role",
+    allRoles: "All roles",
+    department: "Department",
+    allDepartments: "All departments",
+    interest: "Research interest",
+    allInterests: "All research interests",
+    kindOption: "{label} ({count})",
+    noneMatch: "No people match",
+    noneMatchFiltered: "No people match these filters",
+    matched: { one: "{matched} of {count} person match", other: "{matched} of {count} people match" },
+    everyone: { one: "{count} person", other: "{count} people" },
+    clearAll: "Clear all filters",
+    truncated: "This directory loads at most {cap} profiles at once. Search or filter to find someone who is missing.",
+    truncatedOmitted: {
+      one: "This directory loads at most {cap} profiles at once, so {count} further person is not listed here. Search or filter to find someone who is missing.",
+      other:
+        "This directory loads at most {cap} profiles at once, so {count} further people are not listed here. Search or filter to find someone who is missing."
+    },
+    emptyFiltered: "No people match these filters",
+    emptyFilteredText: "Try a shorter search, or clear the filters to see the whole directory.",
+    empty: "No profiles have been published yet",
+    emptyText: "People appear here as soon as their profiles are published."
+  }
+};

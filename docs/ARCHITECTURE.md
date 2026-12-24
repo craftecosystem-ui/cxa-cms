@@ -948,3 +948,162 @@ characters, so the CI value is genuine entropy.
 | Change who may sign in | `lib/auth/access.ts` · Studio → Studio access | `proxy.ts` — it decides routing, never authorisation |
 | Change a permission | `lib/permissions.ts` **only**, then use it on the client *and* in the handler (contract §7) | Any second hand-rolled rank test |
 | Add an upload type | The allow-list in **all three** of `lib/client/upload.ts`, `media/presign/route.ts`, `media/complete/route.ts` | Nothing — they are restated rather than imported because the client module is `"use client"` |
+| Add a public page, or translate one | Its English page, then its twins in `app/hi/` and `app/bn/` (§8.1); a key page also joins `TRANSLATED_ROUTES` in `lib/i18n/locales.ts`; its interface words go in `lib/i18n/messages/` | A `[locale]` segment or a rewrite in `proxy.ts` — English must keep its routes exactly as they are |
+
+---
+
+## 8. Languages: Hindi and Bengali
+
+The public site is in English, Hindi and Bengali. The studio is English only; it is where the
+translations are edited.
+
+### 8.1 Routes
+
+English stays at the bare paths, so no existing address, bookmark, search result or printed link
+changes. Hindi is under `/hi/...` and Bengali under `/bn/...`, with the same paths after the prefix
+(`/hi/about`, `/bn/people/group/faculty`).
+
+`app/hi/` and `app/bn/` are two literal folders of **thin twins**. Each `page.tsx` imports its English
+page from `app/(site)`, sets the request's locale (`lib/i18n/request.ts`, a `cache()` store read by the
+server components below it), renders the English page and copies the English segment config —
+`revalidate`, `dynamic`, `dynamicParams` — as literals, because Next reads those statically from each
+file. `tests/site/site-languages.test.ts` fails when an English page has no twin in either folder, or a
+twin caches differently from its English page. **Adding a page means adding its two twins** (copy a
+neighbour; the test names the missing file).
+
+Why twins and not a `[locale]` segment: moving `app/(site)` under a dynamic segment would change the
+static analysis and the file path of every existing route, and a rewrite in `proxy.ts` would put a
+locale decision in front of every request, English included. The twins leave the English routes
+byte-for-byte as they were and add nothing to any client bundle (contract §9).
+
+`app/hi/layout.tsx` renders the same `SiteLayout` with `locale="hi"`; each folder has its own
+`not-found.tsx` and `error.tsx` in its language. Page slugs may not start with `hi/` or `bn/`
+(`pageSlugConflict` in `lib/pages.ts`), and the catch-all page reserves both prefixes.
+
+### 8.2 Translated routes, and the rest
+
+`TRANSLATED_ROUTES` in `lib/i18n/locales.ts` lists the key pages: `/`, `/about`, `/research`,
+`/people`, `/contact`, `/craft-explorer` and `/newsletter`. Under `/hi` and `/bn` these carry translated
+content, their own canonical URL and the language alternates (§8.3).
+
+Every other page under `/hi` or `/bn` is the **English content inside a translated frame** — header,
+menus, footer, buttons and messages in the reader's language, the page body wrapped in `lang="en"` —
+with its canonical pointing at the English page and no sitemap entry. A reader who chose Hindi keeps
+Hindi navigation everywhere, and a search engine sees one page, not three copies of it. The body
+renders with the request locale left at English, so its hero, breadcrumb and blocks are the English
+page exactly and nothing inside the `lang="en"` wrapper prints Hindi or Bengali.
+
+### 8.3 Discovery
+
+- **Alternates.** `withLanguageAlternates` (`lib/seo.ts`) gives each translated route
+  `hreflang` links for `en`, `hi`, `bn` and `x-default` (the English), a self canonical in its own
+  language and Open Graph `og:locale` `en_IN` / `hi_IN` / `bn_IN` with the other two as alternates.
+- **Sitemap.** `app/sitemap.ts` adds the Hindi and Bengali URLs of the translated routes, each entry
+  carrying the same `alternates.languages`.
+- **Robots.** `/hi/search`, `/bn/search` and the localized newsletter confirm and unsubscribe pages are
+  disallowed, as their English originals are.
+- **`<html lang>`.** The root layout is shared, so it renders `lang="en"`. On `/hi` and `/bn` the
+  language boot script (`lib/i18n/boot.ts`, the first element of the site layout, so it never runs in
+  the studio) sets `lang` before first paint, and `LocaleFrame` keeps it right across client-side
+  navigation. The frame element itself carries `lang` too, so a crawler that runs no script still reads
+  the content's language from the markup.
+
+### 8.4 The language menu
+
+`LanguageMenu` sits in the header beside the display settings: a button with a language icon and the
+current code (`EN`, `HI`, `BN`) whose accessible name is "Language: English" in the page's language. It
+opens a small panel listing each language in its own script with its English name; each option is a
+link to the same page in that language, with `hreflang`, `lang` and `aria-current`. Escape and a click
+outside close it.
+
+The choice is remembered without a prompt: choosing a language stores it in `localStorage`
+(`cxa_language`), and on a later visit to an English address the boot script sends the reader to the
+same page in that language before anything paints. Search, the newsletter's confirm, unsubscribe and
+media addresses, and file downloads are never redirected. Choosing English stores that choice too,
+so the reader then stays on English addresses. There is no
+banner, no pop-up and no cookie.
+
+The options carry a **Beta** badge while `features.languagesBeta` is on (Studio → Settings →
+Features, "Mark Hindi and Bengali as Beta"). It defaults to on.
+
+### 8.5 Fonts
+
+Noto Sans Devanagari and Noto Sans Bengali are self-hosted subsets in `public/fonts/`, fetched by
+`scripts/fetch-fonts.ts` like every other face, with their OFL licence files beside them. They are
+declared next to the existing faces in `app/layout.tsx` with `preload: false` and a `unicode-range`
+for their script, and `globals.css` puts them first in the stacks only under `:lang(hi)` and
+`:lang(bn)`. An English page never downloads either; a Hindi page downloads only the Devanagari face,
+and only once it draws a Devanagari character. The existing Latin faces are untouched.
+
+### 8.6 What a language costs
+
+- **English: nothing.** Every translation helper returns before querying when the locale is `en`, so an
+  English render issues exactly the queries it did before. The HTML gains the boot script (about 1 KB)
+  and the language button; the option names render only when the menu is opened.
+- **Caching is the English caching.** Each twin has its English page's `revalidate`. Dynamic twins
+  return `[]` from `generateStaticParams`, so a Hindi or Bengali detail page is rendered on its first
+  request and then cached under ISR; the build does not grow.
+- **One publish refreshes all three.** `refreshPublicSite()` calls `revalidatePath("/", "layout")`,
+  which already covers `/hi/**` and `/bn/**`. Nothing new has to be called after a write, and saving a
+  translation in the studio refreshes the site like any other save. After a publish a page can cost up
+  to three renders instead of one — but only for the languages somebody actually opens.
+- **One query per render site.** A Hindi or Bengali render adds one indexed lookup on
+  `content_translations` per place that shows stored words: one for the frame (menus, footer, tagline,
+  announcement), one for all of a page's blocks, and one per list of records. Never one per string.
+
+### 8.7 The translation memory
+
+`ContentTranslation` (`content_translations`, [DATA-MODEL.md](./DATA-MODEL.md)) holds one row per
+language and English source. It is **add-only**: no existing column was renamed or dropped, and the
+English stays where it always was.
+
+The row is found by **what the English says**: `sourceHash` is the SHA-256 of the kind and the
+normalised English (plain text: Unicode-composed, whitespace collapsed; a rich-text document: its JSON
+with keys sorted). `lib/i18n/content.ts` is the one place that hashes, for the renderer, the studio and
+the data script alike. Two consequences follow, both deliberate:
+
+- **A translation can never describe words the page no longer says.** When an editor changes the
+  English, its hash changes, the lookup misses, and the English shows (marked `lang="en"`) until
+  somebody translates the new words. Nothing goes stale silently.
+- **The same English is translated once.** "Research" in the menu and in a button is one row.
+
+What is translatable is declared, not listed: every block field made with `text()` and the rich-text
+document in `lib/sections/schema.ts` tag themselves, and `lib/i18n/sections.ts` walks a block's schema
+beside its data to find them, so a block added later is covered the day it ships. `text(max, help,
+false)` opts a field out (a download category, a region slug). Records have a short list instead,
+`lib/i18n/fields.ts`: a person's designation and department (never the name), a research area's title
+and summary, a craft's name and summary, a region's name, a menu label and a page's title and
+description.
+
+### 8.8 Whole, or in English
+
+The unit is **a block, a record or a menu item**: it is shown wholly translated, or wholly in English
+with `lang="en"` on its element. Never blank, and never half of a card in each language.
+
+- A showcase of research areas or people is translated only when its rows are.
+- The craft explorer block stays English whole, because its cards carry schools, materials and dates
+  with no translated fields; so do the form and document embeds, whose notices are not translated.
+  The Craft explorer page itself is translated (§8.2).
+- A block listing news, events, publications, projects, files or albums stays English while it has
+  rows to show, because those records have no translated fields.
+- A block's site links (every `link()` field) point at the page's language, translated block or not:
+  `/about` becomes `/hi/about` on a Hindi page. Links inside rich text are left as written.
+- Interface text — buttons, labels, empty states, form messages, error pages, the newsletter sign-up —
+  lives in `lib/i18n/messages/<area>/{en,hi,bn}.ts`. The Hindi and Bengali files are typed
+  `Translation<typeof en>`, so a string missing from either fails `npm run typecheck`. Client
+  components receive their slice as a prop.
+- Numbers are written in Latin digits in all three languages (`formatCount`, `-u-nu-latn`).
+- The Centre's name stays in English everywhere; no Hindi or Bengali form appears on the Centre's or IIT
+  Kharagpur's own materials.
+
+### 8.9 Editing translations
+
+**Studio → Translations** (editor and above) lists every translatable string of the key pages, the
+menus, the tagline and footer, people's roles, research areas, crafts and regions, each with its English
+read-only beside a Hindi and a Bengali field, with coverage counts and a "missing only" filter. "Translate
+this block" in the page builder opens it at that block. Every save goes through `route()` and is
+audited like any other write.
+
+The first translations ship as a data script, `scripts/translate-content-2026-12-24.ts`, in the style of
+the other content scripts: it reads the English from the database, prints its plan, writes only with
+`--apply`, never overwrites a translation edited in the studio, and audits every row it adds.

@@ -51,12 +51,19 @@ import { Field } from "@/components/ui/Field";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { fill } from "@/lib/i18n/format";
+import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
 import { cn } from "@/lib/utils";
+
+/** The bar's own words, in the page's language. */
+export type FilterBarStrings = typeof craftExplorerEn.filterBar;
 
 export interface FilterOption {
   /** What goes in the query string. Keep it a slug — it is a public, quotable URL. */
   value: string;
   label: string;
+  /** The label's language when it is not the page's, as `lang` on the chips that print it. */
+  lang?: string;
 }
 
 export interface FilterGroup {
@@ -94,6 +101,7 @@ export interface FilterBarProps {
   debounceMs?: number;
   /** Names the region for a screen reader. */
   label?: string;
+  strings?: FilterBarStrings;
   /**
    * Render the bar as a real `<form method="get" action={formAction}>` instead of a `<section>`, so
    * the SEARCH BOX WORKS WITHOUT JAVASCRIPT: the input gets `name`, Enter submits the browser's way,
@@ -196,7 +204,8 @@ function FilterBarControls({
   groups = EMPTY_GROUPS,
   resetParams = DEFAULT_RESET_PARAMS,
   debounceMs = DEFAULT_DEBOUNCE_MS,
-  label = "Filters",
+  strings = craftExplorerEn.filterBar,
+  label = strings.label,
   formAction,
   className
 }: FilterBarProps) {
@@ -337,6 +346,7 @@ function FilterBarControls({
     id: string;
     groupLabel: string;
     label: string;
+    lang?: string;
     /** The search box, or one value of one group. */
     target: { kind: "search" } | { kind: "value"; group: FilterGroup; value: string };
   }
@@ -358,6 +368,7 @@ function FilterBarControls({
         groupLabel: group.label,
         // The raw value when no option matches — an unrecognised filter is still narrowing the list.
         label: option?.label ?? value,
+        lang: option?.lang,
         target: { kind: "value", group, value }
       });
     }
@@ -431,7 +442,7 @@ function FilterBarControls({
             <Field key={group.key} label={group.label} className="sm:w-56">
               <Select
                 options={group.options}
-                placeholder={group.placeholder ?? `All ${group.label.toLowerCase()}`}
+                placeholder={group.placeholder ?? fill(strings.selectAll, { label: group.label.toLowerCase() })}
                 value={state.values[group.key]?.[0] ?? ""}
                 onChange={onSelectChange(group)}
                 // As with the search box: named inside a form so a no-JavaScript submit carries it.
@@ -464,7 +475,7 @@ function FilterBarControls({
                 {selected.length === 0 ? (
                   <Check aria-hidden="true" className="h-3.5 w-3.5" />
                 ) : null}
-                {group.allLabel ?? "All"}
+                {group.allLabel ?? strings.chipsAll}
               </button>
 
               {group.options.map((option) => {
@@ -477,6 +488,7 @@ function FilterBarControls({
                     // it to anyone who cannot separate the fill from the border — colour never
                     // carries meaning alone (contract §11).
                     aria-pressed={on}
+                    lang={option.lang}
                     onClick={() => toggleValue(group, option.value)}
                     className={cn(CHIP_BASE, on ? CHIP_ON : CHIP_OFF)}
                   >
@@ -492,7 +504,7 @@ function FilterBarControls({
 
       {active.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2 border-t border-line-200 pt-4">
-          <p className="field-label mr-1">Filtering by</p>
+          <p className="field-label mr-1">{strings.active}</p>
 
           {active.map((filter) => (
             // THE WHOLE CHIP IS THE REMOVE CONTROL. A 20px × inside a chip is a target nobody hits
@@ -505,10 +517,11 @@ function FilterBarControls({
               className={cn(CHIP_BASE, CHIP_ACTIVE_FILTER)}
             >
               <span>
-                <span className="font-semibold">{filter.groupLabel}:</span> {filter.label}
+                <span className="font-semibold">{filter.groupLabel}:</span>{" "}
+                {filter.lang ? <span lang={filter.lang}>{filter.label}</span> : filter.label}
               </span>
               <X aria-hidden="true" className="h-3.5 w-3.5" />
-              <span className="sr-only"> — remove this filter</span>
+              <span className="sr-only">{` ${strings.remove}`}</span>
             </button>
           ))}
 
@@ -518,7 +531,7 @@ function FilterBarControls({
             className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-ink-700 transition hover:bg-surface-100 hover:text-ink-900"
           >
             <FilterX aria-hidden="true" className="h-3.5 w-3.5" />
-            Clear all
+            {strings.clearAll}
           </button>
         </div>
       ) : null}
@@ -562,7 +575,7 @@ export function FilterBar(props: FilterBarProps) {
     <Suspense
       fallback={
         <div className={cn("flex flex-col gap-4", props.className)}>
-          <Skeleton height="2.75rem" label="Loading filters…" />
+          <Skeleton height="2.75rem" label={(props.strings ?? craftExplorerEn.filterBar).loading} />
         </div>
       }
     >

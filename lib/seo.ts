@@ -3,6 +3,15 @@ import type { Metadata } from "next";
 import { siteName, siteUrl } from "@/lib/env";
 import { ogImageUrl, type MediaLike } from "@/lib/media/url";
 import { truncateWords } from "@/lib/utils";
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  LOCALE_META,
+  isTranslatedRoute,
+  localizeHref,
+  type Locale
+} from "@/lib/i18n/locales";
+import { getRequestLocale } from "@/lib/i18n/request";
 
 /**
  * Metadata construction, in one place.
@@ -50,7 +59,38 @@ export function absoluteUrl(path: string): string {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/**
+ * A translated route's metadata in `locale`: its own canonical URL, and the hreflang alternates that
+ * tie the three language versions together — on every one of them, English included, because Google
+ * ignores alternates that are not returned. `x-default` is the English page. Routes outside
+ * `TRANSLATED_ROUTES` get nothing here and keep the English canonical (docs/ARCHITECTURE.md §8).
+ */
+export function withLanguageAlternates(base: Metadata, englishPath: string, locale: Locale): Metadata {
+  if (!isTranslatedRoute(englishPath)) return base;
+  const languages: Record<string, string> = {};
+  for (const code of LOCALES) languages[code] = absoluteUrl(localizeHref(englishPath, code));
+  languages["x-default"] = absoluteUrl(englishPath);
+  const canonical =
+    locale === DEFAULT_LOCALE
+      ? (base.alternates?.canonical ?? absoluteUrl(englishPath))
+      : absoluteUrl(localizeHref(englishPath, locale));
+  return {
+    ...base,
+    alternates: { ...base.alternates, canonical, languages },
+    openGraph: {
+      ...base.openGraph,
+      ...(locale === DEFAULT_LOCALE ? {} : { url: absoluteUrl(localizeHref(englishPath, locale)) }),
+      locale: LOCALE_META[locale].ogLocale,
+      alternateLocale: LOCALES.filter((code) => code !== locale).map((code) => LOCALE_META[code].ogLocale)
+    }
+  };
+}
+
 export function pageMetadata(input: PageMetadataInput): Metadata {
+  return withLanguageAlternates(englishPageMetadata(input), input.path, getRequestLocale());
+}
+
+function englishPageMetadata(input: PageMetadataInput): Metadata {
   const canonical = input.canonicalOverride ?? absoluteUrl(input.path);
   const description = input.description
     ? truncateWords(input.description.replace(/\s+/g, " ").trim(), MAX_DESCRIPTION)

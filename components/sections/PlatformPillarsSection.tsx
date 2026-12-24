@@ -46,6 +46,8 @@ import { STAGGER } from "@/components/motion/constants";
 import { Reveal } from "@/components/motion/Reveal";
 import { PillarsStage } from "@/components/sections/lazy-islands";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { craftImage, type CraftImage } from "@/lib/media/craft-imagery";
 import { sectionLabel } from "@/lib/sections/registry";
 import type { PlatformPillarsSectionData } from "@/lib/sections/schema";
@@ -61,17 +63,8 @@ import { cn } from "@/lib/utils";
  * VISITOR can hold — the archive that keeps, the record that arrives, the layer that answers. The
  * drawings were composed for exactly these meanings, so only the words moved.
  */
-const PILLAR_TITLES = {
-  bases: "The living archive",
-  field: "The field record",
-  systems: "The intelligence layer"
-} as const;
-
-const PILLAR_LINES = {
-  bases: "Every material, technique and pattern the Centre holds, kept structured and queryable.",
-  field: "What fieldwork brings home — catalogued with the place, hands and context it came from.",
-  systems: "The layer that reasons over it all, connecting records to answer new questions."
-} as const;
+type Pillar = "bases" | "field" | "systems";
+type PillarWordsText = { pillars: Record<Pillar, string>; pillarLines: Record<Pillar, string> };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Pillar 1 — the record cards, and where each one starts its journey from.
@@ -283,23 +276,26 @@ function NetworkFigure() {
 const PANEL =
   "relative flex h-full flex-col overflow-hidden rounded-2xl bg-purple-950 p-6 shadow-xl ring-1 ring-purple-800/40";
 
-function PillarWords({ pillar }: { pillar: keyof typeof PILLAR_TITLES }) {
+function PillarWords({ pillar, text }: { pillar: Pillar; text: PillarWordsText }) {
   return (
     <>
       {/* A gold hairline leads the words in — the thread's own gesture, one panel wide. */}
       <span aria-hidden="true" className="mt-6 block h-px w-10 bg-linear-to-r from-gold-300/80 to-transparent" />
-      <h3 className="display-title mt-3 text-lg text-white">{PILLAR_TITLES[pillar]}</h3>
-      <p className="mt-2.5 text-sm leading-relaxed text-white/65">{PILLAR_LINES[pillar]}</p>
+      <h3 className="display-title mt-3 text-lg text-white">{text.pillars[pillar]}</h3>
+      <p className="mt-2.5 text-sm leading-relaxed text-white/65">{text.pillarLines[pillar]}</p>
     </>
   );
 }
 
 export interface PlatformPillarsSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: PlatformPillarsSectionData;
   section: PageSection;
 }
 
-export function PlatformPillarsSection({ data, section }: PlatformPillarsSectionProps) {
+export function PlatformPillarsSection({ data, section, locale = DEFAULT_LOCALE }: PlatformPillarsSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   const heading = data.heading.trim();
   const eyebrow = data.eyebrow.trim();
   const body = data.body.trim();
@@ -355,7 +351,7 @@ export function PlatformPillarsSection({ data, section }: PlatformPillarsSection
                     </div>
                   </div>
                 </div>
-                <PillarWords pillar="bases" />
+                <PillarWords pillar="bases" text={text} />
               </div>
             </Reveal>
 
@@ -396,7 +392,7 @@ export function PlatformPillarsSection({ data, section }: PlatformPillarsSection
                     </span>
                   ))}
                 </div>
-                <PillarWords pillar="field" />
+                <PillarWords pillar="field" text={text} />
               </div>
             </Reveal>
 
@@ -406,7 +402,7 @@ export function PlatformPillarsSection({ data, section }: PlatformPillarsSection
                 <div aria-hidden="true" className="relative h-52 p-2">
                   <NetworkFigure />
                 </div>
-                <PillarWords pillar="systems" />
+                <PillarWords pillar="systems" text={text} />
               </div>
             </Reveal>
           </div>

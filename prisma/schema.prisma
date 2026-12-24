@@ -1928,6 +1928,36 @@ model RateLimitBucket {
   @@map("rate_limit_buckets")
 }
 
+/// One translation of one piece of the public site's English, into Hindi or Bengali.
+///
+/// Keyed by WHAT THE ENGLISH SAYS — `sourceHash` is the SHA-256 of the kind and the normalised
+/// English — never by the block or record it came from. Navigation rows are recreated with new ids on
+/// every save and page blocks are deleted, copied and restored, so an id key would orphan its
+/// translations; and when the English changes the key stops matching, so a stale translation is never
+/// shown over new English: that piece falls back to English until somebody translates it again. One
+/// translation of "Professor" serves every profile that says it. `source` keeps the English it was
+/// written against, for the studio. lib/i18n/content.ts reads it; docs/ARCHITECTURE.md §8.
+model ContentTranslation {
+  id         String          @id @default(cuid())
+  locale     String          @db.VarChar(8)
+  kind       TranslationKind
+  sourceHash String          @db.VarChar(64)
+  source     String
+  text       String?
+  doc        Json?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@unique([locale, sourceHash])
+  @@map("content_translations")
+}
+
+/// What a `ContentTranslation` holds: one line of text, or a whole rich-text document.
+enum TranslationKind {
+  TEXT
+  DOC
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // The newsletter
 //

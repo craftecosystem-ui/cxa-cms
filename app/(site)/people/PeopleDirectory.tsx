@@ -27,13 +27,16 @@ import type { PersonKind } from "@prisma/client";
 import { FilterX, SearchX, TriangleAlert, Users } from "lucide-react";
 
 import { CardGrid } from "@/components/site/CardGrid";
-import { PersonCard, type PersonCardPerson } from "@/components/site/PersonCard";
+import { PersonCard, type PersonCardPerson, type PersonCardStrings } from "@/components/site/PersonCard";
 import { PERSON_KIND_GROUPS, PERSON_KIND_ORDER, personGroupPath } from "@/lib/people/groups";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
+import { fill, plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { en as peopleEn } from "@/lib/i18n/messages/people/en";
 import type { Picture } from "@/lib/media/screens";
 import { cn } from "@/lib/utils";
 
@@ -48,7 +51,11 @@ export interface DirectoryPerson extends PersonCardPerson {
    * and this component runs in the browser. Null for the overwhelming majority, who are unframed.
    */
   picture?: Picture | null;
+  /** Designation and department could not be shown in the page's language. */
+  roleInEnglish?: boolean;
 }
+
+export type PeopleDirectoryStrings = typeof peopleEn.directory;
 
 export interface PeopleDirectoryProps {
   /** The whole roster, already ordered. See the header. */
@@ -59,6 +66,11 @@ export interface PeopleDirectoryProps {
   cap: number;
   /** How many published profiles there are in total. Equal to `people.length` unless capped. */
   total: number;
+  locale?: Locale;
+  strings?: PeopleDirectoryStrings;
+  cardStrings?: PersonCardStrings;
+  /** Each role group's heading in the page's language. */
+  groupLabels?: Readonly<Record<PersonKind, string>>;
 }
 
 /**
@@ -91,8 +103,8 @@ function searchableText(person: DirectoryPerson): string {
 }
 
 /** Sort a facet's values the way a reader reads a list of names: alphabetically, case-insensitively. */
-function sortLabels(values: Iterable<string>): string[] {
-  return [...values].sort((a, b) => a.localeCompare(b, "en-GB", { sensitivity: "base" }));
+function sortLabels(values: Iterable<string>, collation: string): string[] {
+  return [...values].sort((a, b) => a.localeCompare(b, collation, { sensitivity: "base" }));
 }
 
 interface KindGroup {
@@ -101,7 +113,17 @@ interface KindGroup {
   people: DirectoryPerson[];
 }
 
-export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirectoryProps) {
+export function PeopleDirectory({
+  people,
+  truncated,
+  cap,
+  total,
+  locale = DEFAULT_LOCALE,
+  strings = peopleEn.directory,
+  cardStrings,
+  groupLabels = PERSON_KIND_GROUPS
+}: PeopleDirectoryProps) {
+  const collation = locale === DEFAULT_LOCALE ? "en-GB" : `${locale}-IN`;
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<string>("");
   const [department, setDepartment] = useState<string>("");
@@ -146,9 +168,10 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
           people
             .map((person) => person.department?.trim() ?? "")
             .filter((value) => value.length > 0)
-        )
+        ),
+        collation
       ),
-    [people]
+    [people, collation]
   );
 
   const interests = useMemo(
@@ -160,9 +183,10 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
               .map((value) => value.trim())
               .filter((value) => value.length > 0)
           )
-        )
+        ),
+        collation
       ),
-    [people]
+    [people, collation]
   );
 
   const kinds = useMemo(() => {
@@ -171,9 +195,9 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
     return PERSON_KIND_ORDER.filter((value) => (counts.get(value) ?? 0) > 0).map((value) => ({
       value,
       // The count is part of the label so a reader can see how big a group is before choosing it.
-      label: `${PERSON_KIND_GROUPS[value]} (${counts.get(value) ?? 0})`
+      label: fill(strings.kindOption, { label: groupLabels[value], count: counts.get(value) ?? 0 })
     }));
-  }, [people]);
+  }, [people, strings, groupLabels]);
 
   const matches = useMemo(() => {
     const needle = fold(query);
@@ -208,7 +232,7 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
     for (const value of PERSON_KIND_ORDER) {
       const bucket = byKind.get(value);
       if (bucket && bucket.length > 0) {
-        ordered.push({ kind: value, label: PERSON_KIND_GROUPS[value], people: bucket });
+        ordered.push({ kind: value, label: groupLabels[value], people: bucket });
         byKind.delete(value);
       }
     }
@@ -217,11 +241,11 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
     // maintained by hand, so a value added to the enum and to the label map but forgotten here would
     // otherwise make a whole group of people silently disappear from the roster.
     for (const [value, bucket] of byKind) {
-      ordered.push({ kind: value, label: PERSON_KIND_GROUPS[value], people: bucket });
+      ordered.push({ kind: value, label: groupLabels[value], people: bucket });
     }
 
     return ordered;
-  }, [matches]);
+  }, [matches, groupLabels]);
 
   const filtering =
     query.trim().length > 0 || kind.length > 0 || department.length > 0 || interest.length > 0;
@@ -237,11 +261,11 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
 
   return (
     <div className="flex flex-col gap-8">
-      <section aria-label="Filter the directory" className="flex flex-col gap-5">
+      <section aria-label={strings.filterLabel} className="flex flex-col gap-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
           <SearchInput
-            label="Search people by name, role, department or research interest"
-            placeholder="Search people"
+            label={strings.searchLabel}
+            placeholder={strings.searchPlaceholder}
             value={query}
             onValueChange={setQuery}
             className="sm:min-w-[18rem] sm:flex-1"
@@ -251,20 +275,20 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
             `Field` (a real <label>) is correct here and only here: each control is a NATIVE <select>,
             so there is no button inside to swallow the click a label forwards (Field.tsx).
           */}
-          <Field label="Role" className="sm:w-56">
+          <Field label={strings.role} className="sm:w-56">
             <Select
               options={kinds}
-              placeholder="All roles"
+              placeholder={strings.allRoles}
               value={kind}
               onChange={(event) => setKind(event.target.value)}
             />
           </Field>
 
           {departments.length > 0 ? (
-            <Field label="Department" className="sm:w-56">
+            <Field label={strings.department} className="sm:w-56">
               <Select
                 options={departments.map((value) => ({ value, label: value }))}
-                placeholder="All departments"
+                placeholder={strings.allDepartments}
                 value={department}
                 onChange={(event) => setDepartment(event.target.value)}
               />
@@ -272,10 +296,10 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
           ) : null}
 
           {interests.length > 0 ? (
-            <Field label="Research interest" className="sm:w-64">
+            <Field label={strings.interest} className="sm:w-64">
               <Select
                 options={interests.map((value) => ({ value, label: value }))}
-                placeholder="All research interests"
+                placeholder={strings.allInterests}
                 value={interest}
                 onChange={(event) => setInterest(event.target.value)}
               />
@@ -296,15 +320,17 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
           */}
           <p role="status" className="text-sm text-ink-500">
             {matches.length === 0
-              ? `No people match${filtering ? " these filters" : ""}`
+              ? filtering
+                ? strings.noneMatchFiltered
+                : strings.noneMatch
               : filtering
-                ? `${matches.length} of ${people.length} ${people.length === 1 ? "person" : "people"} match`
-                : `${people.length} ${people.length === 1 ? "person" : "people"}`}
+                ? plural(locale, strings.matched, people.length, { matched: matches.length })
+                : plural(locale, strings.everyone, people.length)}
           </p>
 
           {filtering ? (
             <Button variant="ghost" icon={FilterX} onClick={clearAll}>
-              Clear all filters
+              {strings.clearAll}
             </Button>
           ) : null}
         </div>
@@ -315,11 +341,9 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
           <p className="flex items-start gap-2.5 rounded-md border border-line-200 bg-surface-50 px-3.5 py-2.5 text-sm leading-relaxed text-ink-700">
             <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warn-800" />
             <span>
-              This directory loads at most {cap} profiles at once
               {omitted > 0
-                ? `, so ${omitted} further ${omitted === 1 ? "person is" : "people are"} not listed here`
-                : ""}
-              . Search or filter to find someone who is missing.
+                ? plural(locale, strings.truncatedOmitted, omitted, { cap })
+                : fill(strings.truncated, { cap })}
             </span>
           </p>
         ) : null}
@@ -330,16 +354,12 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
           icon={filtering ? SearchX : Users}
           // Level 2: this stands where the group headings would have been, under the page's `<h1>`.
           headingLevel={2}
-          title={filtering ? "No people match these filters" : "No profiles have been published yet"}
-          description={
-            filtering
-              ? "Try a shorter search, or clear the filters to see the whole directory."
-              : "People appear here as soon as their profiles are published."
-          }
+          title={filtering ? strings.emptyFiltered : strings.empty}
+          description={filtering ? strings.emptyFilteredText : strings.emptyText}
           action={
             filtering ? (
               <Button variant="secondary" icon={FilterX} onClick={clearAll}>
-                Clear all filters
+                {strings.clearAll}
               </Button>
             ) : undefined
           }
@@ -364,7 +384,7 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
                 whole group — so the link carries the name and never the count.
               */}
               <Link
-                href={personGroupPath(group.kind)}
+                href={localizeHref(personGroupPath(group.kind), locale)}
                 className="rounded-sm transition hover:text-ink-900"
               >
                 {group.label}
@@ -387,6 +407,9 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
                     person={person}
                     picture={person.picture ?? null}
                     headingLevel={3}
+                    locale={locale}
+                    strings={cardStrings}
+                    roleInEnglish={person.roleInEnglish}
                   />
                 ))}
               </CardGrid>

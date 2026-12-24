@@ -111,6 +111,8 @@ import { LinkButton } from "@/components/ui/Button";
 import { StoryInvite } from "@/components/site/story/StoryInvite";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { craftSheet, type CraftSheet } from "@/lib/media/craft-sheets";
+import { fill } from "@/lib/i18n/format";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { pictureFromMap } from "@/lib/media/screens";
 import { pickVariant, publicObjectUrl } from "@/lib/media/url";
 import type { MediaRow, ResolvedSectionData } from "@/lib/sections/resolve";
@@ -164,6 +166,17 @@ export interface HeroSectionProps {
    * list, so contract §1.6 does not apply. Three is as many as the row holds at 390px.
    */
   figures?: readonly HeroFigure[];
+  /** The hero's own words and the plates' names, in the page's language. English when absent. */
+  strings?: HeroStrings;
+}
+
+export type HeroStrings = typeof sharedEn.hero & { sheets: Readonly<Record<string, string>> };
+
+const ENGLISH_HERO: HeroStrings = { ...sharedEn.hero, sheets: sharedEn.sheets };
+
+/** A plate's name in the page's language; a name the dictionary does not hold stays as written. */
+function sheetName(strings: HeroStrings, title: string): string {
+  return strings.sheets[title] ?? title;
 }
 
 type Backdrop = HeroSectionData["backgroundKind"];
@@ -425,7 +438,7 @@ const PICTURE_SIZES = "120vw";
 const POINTER_WASH_GRADIENT =
   "radial-gradient(48rem 48rem at 50% 50%, oklch(0.7 0.145 80 / 0.17) 0%, oklch(0.56 0.205 305 / 0.14) 34%, transparent 68%)";
 
-export function HeroSection({ data, section, resolved, figures = [] }: HeroSectionProps) {
+export function HeroSection({ data, section, resolved, figures = [], strings = ENGLISH_HERO }: HeroSectionProps) {
   const reduce = useReducedMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -1062,7 +1075,7 @@ export function HeroSection({ data, section, resolved, figures = [] }: HeroSecti
                   (WCAG 1.4.3). At full gold and 70% white they clear it at 6.4:1 and 5.9:1. Small,
                   quiet type is exactly where a dimmed alpha is most tempting and least affordable.
                 */}
-                <span className="eyebrow text-gold-300">Pictured</span>
+                <span className="eyebrow text-gold-300">{strings.pictured}</span>
                 <span className="mt-2 block text-sm leading-relaxed text-white/70">
                   {/*
                     A category plate is named by itself — "Textile-based crafts" is already the whole
@@ -1074,8 +1087,8 @@ export function HeroSection({ data, section, resolved, figures = [] }: HeroSecti
                     .filter((sheet): sheet is CraftSheet => sheet !== null)
                     .map((sheet) =>
                       sheet.subcategoryId === null
-                        ? sheet.title
-                        : `${sheet.title} — ${sheet.category}`
+                        ? sheetName(strings, sheet.title)
+                        : `${sheetName(strings, sheet.title)} — ${sheetName(strings, sheet.category)}`
                     )
                     .join(" · ")}
                 </span>
@@ -1087,6 +1100,7 @@ export function HeroSection({ data, section, resolved, figures = [] }: HeroSecti
             <SheetPlates
               principal={plates.principal}
               inset={plates.inset}
+              strings={strings}
               // The half the words are not using. `center` never reaches here (see `plates` above), so
               // only the two side alignments have to be answered.
               side={align === "right" ? "left" : "right"}
@@ -1146,6 +1160,7 @@ interface SheetPlatesProps {
   side: keyof typeof PRINCIPAL_PULL;
   reduce: boolean;
   className?: string;
+  strings: HeroStrings;
 }
 
 /**
@@ -1170,11 +1185,13 @@ function SheetPlate({
   sheet,
   sizes,
   className,
-  fillet
+  fillet,
+  strings
 }: {
   sheet: CraftSheet;
   sizes: string;
   className?: string;
+  strings: HeroStrings;
   /** The gold hairline, for the plate the eye is meant to land on first. */
   fillet?: boolean;
 }) {
@@ -1218,7 +1235,7 @@ function SheetPlate({
           src={sheet.src}
           // Named as what it is. A sheet is a plate OF photographs, and calling it "Textile-based
           // crafts" alone would promise a screen-reader user one picture of one thing.
-          alt={`A plate of photographs of ${sheet.title.toLowerCase()}`}
+          alt={fill(strings.plateAlt, { title: sheetName(strings, sheet.title).toLowerCase() })}
           width={sheet.width}
           height={sheet.height}
           sizes={sizes}
@@ -1276,7 +1293,7 @@ function SheetPlate({
  * behind a plain wrapper. `data-reveal` is what the `<noscript>` rescue and the print stylesheet key
  * on, so the pictures are never trapped at `opacity: 0`.
  */
-function SheetPlates({ principal, inset, side, reduce, className }: SheetPlatesProps) {
+function SheetPlates({ principal, inset, side, reduce, className, strings }: SheetPlatesProps) {
   return (
     <motion.div
       data-reveal=""
@@ -1289,6 +1306,7 @@ function SheetPlates({ principal, inset, side, reduce, className }: SheetPlatesP
     >
       <SheetPlate
         sheet={principal}
+        strings={strings}
         fillet
         // 94% of a plate column that is itself about 40% of the viewport at `lg` and above.
         sizes="(min-width: 1024px) 38vw, 90vw"
@@ -1298,6 +1316,7 @@ function SheetPlates({ principal, inset, side, reduce, className }: SheetPlatesP
       {inset ? (
         <SheetPlate
           sheet={inset}
+          strings={strings}
           sizes="(min-width: 1024px) 25vw, 60vw"
           // Dropped ACROSS the principal's lower inner corner. Capped in the same two ways and in the
           // same proportion (62/94 of the principal), so the pair keeps its relationship when the

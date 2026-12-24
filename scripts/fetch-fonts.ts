@@ -54,6 +54,7 @@
  * WHAT IT WRITES
  *   fonts/<id>-latin-var.woff2           the roman
  *   fonts/<id>-latin-var-italic.woff2    the true italic, where the family has one
+ *   fonts/<id>-<subset>-var.woff2        a SCRIPT face: one non-Latin subset only (see below)
  *   fonts/licences/<id>.txt              THE FULL LICENCE TEXT AND COPYRIGHT NOTICE — see below
  *   fonts/licences/README.md             the index a person reads first
  *   lib/typography/fonts.ts              the generated manifest: what each face IS, and what it is FOR
@@ -61,6 +62,13 @@
  * WHAT IT CHECKS BUT DOES NOT WRITE
  *   app/layout.tsx — every face in the manifest must be declared there with the same CSS variable and
  *   the same weight range, or the picker offers a font that renders as a fallback. See `checkLayout`.
+ *
+ * SCRIPT FACES — NOTO SANS DEVANAGARI AND NOTO SANS BENGALI. The Hindi and Bengali pages need glyphs
+ * none of the Latin faces have. These two are fetched as their `devanagari` / `bengali` subset alone
+ * (`subset` on the roster entry), carry the `script` role, and have NO usage — so `facesForUsage()`
+ * and `facesByRole()` never offer them in a picker. Nobody chooses them: app/globals.css puts one at
+ * the head of every stack under `:lang(hi)` or `:lang(bn)`, and its `@font-face` carries a
+ * `unicode-range`, so it draws only its own script and the browser fetches it only to paint one.
  *
  * ⚠ THE MANIFEST IS GENERATED AND MUST NOT BE EDITED BY HAND. Its header says so too. The editorial
  * prose in it — the sentence an administrator reads in a picker — lives in `ROSTER` below, which is
@@ -134,7 +142,10 @@ const ACCEPTABLE_LICENCES = new Map<string, { url: string; attribution: boolean 
 // The roster — hand-authored. Everything a person decided lives here.
 // ─────────────────────────────────────────────────────────────────────────────
 
-type FontRole = "serif-text" | "serif-display" | "sans" | "condensed" | "mono";
+type FontRole = "serif-text" | "serif-display" | "sans" | "condensed" | "mono" | "script";
+
+/** The Fontsource subset a face is fetched as. Every picker face is `latin`; a script face is not. */
+type FontSubset = "latin" | "devanagari" | "bengali";
 type FontUsage = "heading" | "body" | "eyebrow" | "quote" | "caption" | "figures";
 
 interface Editorial {
@@ -182,10 +193,15 @@ interface Editorial {
 
 type RosterEntry = Editorial &
   (
-    | { origin: "fontsource" }
+    /**
+     * `subset` defaults to `latin`. A script face names its own subset and ships that subset ALONE —
+     * the Latin text around it is already set in the Latin faces, so a second copy of A–Z would be
+     * bytes for nothing.
+     */
+    | { origin: "fontsource"; subset?: FontSubset }
     /**
      * Already in `fonts/`, fetched by nobody, and therefore described by hand. The script still hashes
-     * and measures the files so the manifest describes all twelve faces identically — a picker cannot
+     * and measures the files so the manifest describes every face identically — a picker cannot
      * offer Inter if Inter is not in the manifest, and the manifest is the only place a face is
      * described.
      */
@@ -389,6 +405,38 @@ const ROSTER: readonly RosterEntry[] = [
     cautions:
       "⚠ The `font-mono` Tailwind key does NOT resolve to this face. It points at `--font-mono`, which nothing in the project defines, so `font-mono` renders as the reader's system monospace. Use `font-jetbrains-mono` to actually get this file. And it is a code face: at paragraph length it is tiring — set the figures and the identifiers in it, not the prose around them.",
     preload: false
+  },
+
+  // ── Script faces. Never offered; at the head of every stack on the Hindi and Bengali pages ──
+  {
+    origin: "fontsource",
+    subset: "devanagari",
+    id: "noto-sans-devanagari",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-devanagari",
+    fontClass: "font-noto-devanagari",
+    tailwindKey: "noto-devanagari",
+    purpose:
+      "The Devanagari for the Hindi pages. Not a choice anybody makes: it heads every stack under `:lang(hi)` in app/globals.css, and its `unicode-range` holds it to Devanagari, so Hindi text is drawn in it and the Latin letters around it stay in the face the block chose. A humanist sans that sits beside Plus Jakarta Sans without fighting it.",
+    cautions:
+      "The file holds the Devanagari subset only — no Latin — and the weight axis only; the family's width axis is not in it. Its `@font-face` carries a `unicode-range`, so a page with no Devanagari on it never downloads it. Devanagari needs more line height than Latin for the marks above the headline and below the base, which is why globals.css loosens tight headings under `:lang(hi)`.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "bengali",
+    id: "noto-sans-bengali",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-bengali",
+    fontClass: "font-noto-bengali",
+    tailwindKey: "noto-bengali",
+    purpose:
+      "The Bengali script for the Bengali pages. Not a choice anybody makes: it heads every stack under `:lang(bn)` in app/globals.css, and its `unicode-range` holds it to Bengali, so Bengali text is drawn in it and the Latin letters around it stay in the face the block chose.",
+    cautions:
+      "The file holds the Bengali subset only — no Latin — and the weight axis only; the family's width axis is not in it. Its `@font-face` carries a `unicode-range`, so a page with no Bengali on it never downloads it. Bengali needs more line height than Latin for its vowel signs, which is why globals.css loosens tight headings under `:lang(bn)`.",
+    preload: false
   }
 ];
 
@@ -560,10 +608,14 @@ async function fetchJson<T>(url: string): Promise<T> {
  *  2. **No variable build** — refused rather than downgraded to a static cut, because the manifest
  *     would then advertise a weight range the file cannot produce and every intermediate weight would
  *     be a synthetic smear. `ibm-plex-mono` and `barlow-condensed` both land here.
- *  3. **No Latin subset** — we only ever fetch `latin-*`, so a family without one would produce a
- *     404 two steps later, at download time, with a far less useful message.
+ *  3. **No such subset** — `latin` for every picker face, the script's own subset for a script face.
+ *     A family without it would produce a 404 two steps later, at download time, with a far less
+ *     useful message.
  */
-async function describe(id: string): Promise<{ meta: FontsourceMeta; weight: { min: number; max: number }; italic: boolean }> {
+async function describe(
+  id: string,
+  subset: FontSubset = "latin"
+): Promise<{ meta: FontsourceMeta; weight: { min: number; max: number }; italic: boolean }> {
   const meta = await fetchJson<FontsourceMeta>(`${FONTSOURCE_API}/fonts/${id}`);
 
   const licence = meta.license ?? "";
@@ -574,8 +626,8 @@ async function describe(id: string): Promise<{ meta: FontsourceMeta; weight: { m
     );
   }
 
-  if (!(meta.subsets ?? []).includes("latin")) {
-    throw new Error("no latin subset — this script only fetches latin-*.woff2");
+  if (!(meta.subsets ?? []).includes(subset)) {
+    throw new Error(`no ${subset} subset — this face is fetched as ${subset}-*.woff2`);
   }
 
   const variable = await fetchJson<VariableMeta>(`${FONTSOURCE_API}/variable/${id}`).catch(() => null);
@@ -600,8 +652,12 @@ async function describe(id: string): Promise<{ meta: FontsourceMeta; weight: { m
  * browser rather than here, where the message is useful. The first four bytes of every WOFF2 file are
  * the signature `wOF2`; anything else is not a font, whatever the status code said.
  */
-async function downloadFace(id: string, style: "normal" | "italic"): Promise<FaceFile> {
-  const url = `${JSDELIVR}/${id}:vf@latest/latin-wght-${style}.woff2`;
+async function downloadFace(
+  id: string,
+  style: "normal" | "italic",
+  subset: FontSubset = "latin"
+): Promise<FaceFile> {
+  const url = `${JSDELIVR}/${id}:vf@latest/${subset}-wght-${style}.woff2`;
   const response = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
   if (!response.ok) throw new Error(`${style}: ${url} → HTTP ${response.status}`);
 
@@ -613,7 +669,7 @@ async function downloadFace(id: string, style: "normal" | "italic"): Promise<Fac
     );
   }
 
-  const name = style === "italic" ? `${id}-latin-var-italic.woff2` : `${id}-latin-var.woff2`;
+  const name = style === "italic" ? `${id}-${subset}-var-italic.woff2` : `${id}-${subset}-var.woff2`;
   await writeFile(path.join(FONT_DIR, name), bytes);
   return {
     path: `fonts/${name}`,
@@ -747,7 +803,7 @@ async function runLicences(entries: readonly RosterEntry[]): Promise<string[]> {
   const rows: { entry: RosterEntry; notice: string | null; licence: string; family: string; upstream: string }[] = [];
 
   /*
-   * ⚠ `family` AND `upstream` LIVE ON THE MANIFEST, NOT ON THE ROSTER — for ten of the twelve faces.
+   * ⚠ `family` AND `upstream` LIVE ON THE MANIFEST, NOT ON THE ROSTER — for every face but the two bundled ones.
    * `RosterEntry` carries them only in its `origin: "bundled"` arm; for a Fontsource face they are
    * read from the API during the download, which has not happened yet at this point in the run. Taking
    * them off `entry` therefore yielded `undefined` for ten families and printed it into the index.
@@ -912,6 +968,10 @@ ${coverage}
  * defaults the body face to it — and every other face is fetched by the browser when, and only when, a
  * glyph is actually painted with it. Declaring a CSS variable does not fetch a file.
  *
+ * The \`script\` faces (Noto Sans Devanagari, Noto Sans Bengali) are in no picker. They enter a stack
+ * only under \`:lang(hi)\` / \`:lang(bn)\` in app/globals.css, and a \`unicode-range\` on each
+ * \`@font-face\` keeps the browser from fetching one until a character of that script is painted.
+ *
 ${LICENCE_NOTE.map((line) => ` * ${line}`).join("\n")}
  *
  * ⚠ EDIT THE SCRIPT, NOT THIS FILE. The prose lives in \`ROSTER\` in scripts/fetch-fonts.ts; the facts
@@ -925,7 +985,7 @@ ${LICENCE_NOTE.map((line) => ` * ${line}`).join("\n")}
  */
 
 /** Which group a face sits in, in a picker. Not a judgement of quality — a shelf. */
-export type FontRole = "serif-text" | "serif-display" | "sans" | "condensed" | "mono";
+export type FontRole = "serif-text" | "serif-display" | "sans" | "condensed" | "mono" | "script";
 
 /**
  * What a face may be used FOR. The filter that stops a 68-character measure of body copy being set in
@@ -992,7 +1052,12 @@ export const FONT_FACES: readonly FontFace[] = [
 ${rows.map((row) => faceLiteral(row.entry, row.facts)).join(",\n")}
 ];
 
-/** Render order for a grouped picker. Reading faces first, ornament last. */
+/**
+ * Render order for a grouped picker. Reading faces first, ornament last.
+ *
+ * \`script\` is deliberately absent: the Devanagari and Bengali faces are never chosen, only put at
+ * the head of the stacks for the Hindi and Bengali pages, so \`facesByRole()\` never shows them.
+ */
 export const FONT_ROLE_ORDER: readonly FontRole[] = [
   "serif-text",
   "serif-display",
@@ -1007,7 +1072,8 @@ export const FONT_ROLE_LABELS: Record<FontRole, string> = {
   "serif-display": "Serif — for headlines",
   sans: "Sans-serif",
   condensed: "Condensed",
-  mono: "Monospace"
+  mono: "Monospace",
+  script: "Script support — never offered in a picker"
 };
 
 export const FONT_USAGE_LABELS: Record<FontUsage, string> = {
@@ -1410,8 +1476,9 @@ async function main(): Promise<void> {
      *
      * NAMING A FACE ALWAYS RE-FETCHES IT: there would be no other way to ask.
      */
+    const subset = entry.subset ?? "latin";
     if (!force && only.length === 0 && facts.has(entry.id)) {
-      const roman = await stat(path.join(FONT_DIR, `${entry.id}-latin-var.woff2`)).catch(() => null);
+      const roman = await stat(path.join(FONT_DIR, `${entry.id}-${subset}-var.woff2`)).catch(() => null);
       if (roman?.isFile()) {
         skipped++;
         continue;
@@ -1420,9 +1487,9 @@ async function main(): Promise<void> {
 
     process.stdout.write(`· ${entry.id.padEnd(18)} `);
     try {
-      const { meta, weight, italic } = await describe(entry.id);
-      const files = [await downloadFace(entry.id, "normal")];
-      if (italic) files.push(await downloadFace(entry.id, "italic"));
+      const { meta, weight, italic } = await describe(entry.id, subset);
+      const files = [await downloadFace(entry.id, "normal", subset)];
+      if (italic) files.push(await downloadFace(entry.id, "italic", subset));
 
       facts.set(entry.id, {
         family: meta.family ?? entry.id,

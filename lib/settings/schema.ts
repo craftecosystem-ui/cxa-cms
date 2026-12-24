@@ -700,7 +700,8 @@ export const featuresSettingsSchema = z.object({
   publications: z.boolean().default(true),
   contactForm: z.boolean().default(true),
   eventRegistration: z.boolean().default(true),
-  analytics: z.boolean().default(true)
+  analytics: z.boolean().default(true),
+  languagesBeta: z.boolean().default(true)
 });
 
 export type FeaturesSettings = z.infer<typeof featuresSettingsSchema>;
@@ -757,6 +758,13 @@ export const FEATURE_FLAGS: readonly { key: FeatureFlag; label: string; descript
     description:
       "First-party page-view counting. No cookie and no visitor identifier is set either way; off " +
       "means the day/path/country counts are not written at all."
+  },
+  {
+    key: "languagesBeta",
+    label: "Mark Hindi and Bengali as Beta",
+    description:
+      "Shows a Beta badge beside हिन्दी and বাংলা in the language menu, with a line saying untranslated " +
+      "parts appear in English. Turn it off once a native speaker has checked the translations."
   }
 ];
 

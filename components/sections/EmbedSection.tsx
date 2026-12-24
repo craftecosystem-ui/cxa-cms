@@ -46,6 +46,8 @@ import { TriangleAlert } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { HostedVideoFrame } from "@/components/sections/lazy-islands";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { publicObjectUrl } from "@/lib/media/url";
 import { isCaptionsObjectKey } from "@/lib/media/video";
 import type { ResolvedSectionData } from "@/lib/sections/resolve";
@@ -81,6 +83,8 @@ const WIDTH_CLASS: Record<EmbedSectionData["aspectRatio"], string> = {
 const WIDTH_FOR: Partial<Record<string, string>> = WIDTH_CLASS;
 
 export interface EmbedSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: EmbedSectionData;
   /** The block's own row — the anchor id comes off it. */
   section: PageSection;
@@ -93,7 +97,7 @@ export interface EmbedSectionProps {
   resolved?: ResolvedSectionData;
 }
 
-export function EmbedSection({ data, section, resolved }: EmbedSectionProps) {
+export function EmbedSection({ data, section, resolved, locale = DEFAULT_LOCALE }: EmbedSectionProps) {
   const title = data.title.trim();
   const width = WIDTH_FOR[data.aspectRatio] ?? WIDTH_CLASS["16:9"];
 
@@ -102,7 +106,7 @@ export function EmbedSection({ data, section, resolved }: EmbedSectionProps) {
       <div className="shell">
         <Reveal as="figure" className={cn("mx-auto min-w-0", width)}>
           {data.provider === "upload" ? (
-            <UploadedFilm data={data} title={title} resolved={resolved} />
+            <UploadedFilm data={data} title={title} resolved={resolved} locale={locale} />
           ) : (
             <HostedVideoFrame
               provider={data.provider}
@@ -136,22 +140,18 @@ export function EmbedSection({ data, section, resolved }: EmbedSectionProps) {
 function UploadedFilm({
   data,
   title,
-  resolved
+  resolved,
+  locale
 }: {
   data: EmbedSectionData;
   title: string;
   resolved: ResolvedSectionData | undefined;
+  locale: Locale;
 }) {
   const asset = data.mediaId ? resolved?.media[data.mediaId] : undefined;
   if (!asset) {
     return (
-      <EmbedProblem
-        message={
-          data.mediaId
-            ? "This video isn't available right now."
-            : "This video isn't available right now."
-        }
-      />
+      <EmbedProblem message={messagesFor(locale).shared.blocks.videoMissing} />
     );
   }
 

@@ -269,7 +269,57 @@ const TYPE_LIBRARY = [
   jetbrainsMono
 ];
 
-const fontVariableClasses = TYPE_LIBRARY.map((face) => face.variable).join(" ");
+/**
+ * ── Script faces ─────────────────────────────────────────────────────────────────────────────
+ *
+ * The Devanagari and the Bengali for the Hindi and Bengali pages. They are not in `TYPE_LIBRARY`
+ * because nobody picks them: app/globals.css puts each at the head of every stack under `:lang(hi)`
+ * or `:lang(bn)`. First, not last: every Latin face's variable ends in `sans-serif` or `serif`, and a
+ * generic family maps to a system font that may well have Devanagari, so a script face placed after
+ * one would never be reached. Its `unicode-range` is what lets it go first — a Latin letter is outside
+ * it, so the Latin in a Hindi sentence still falls to the face its block chose.
+ *
+ * ⚠ THE `unicode-range` IS WHAT KEEPS AN ENGLISH PAGE FROM PAYING FOR THEM. The browser fetches a
+ * face only to paint a character inside its range, and English pages never put either face in a
+ * stack. Each range is Fontsource's own for the subset file less the rupee signs (U+20A8, U+20B9):
+ * a price sits among Latin figures, so it is drawn as it is on the English page. ZWJ and ZWNJ stay in,
+ * because a joiner drawn from another font splits the conjunct it was there to form.
+ * `adjustFontFallback` is off because the metric-matched fallback is built from Arial, which has no
+ * Devanagari or Bengali to stand in with.
+ */
+const notoDevanagari = localFont({
+  src: [{ path: "../fonts/noto-sans-devanagari-devanagari-var.woff2", weight: "100 900", style: "normal" }],
+  variable: "--font-noto-devanagari",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A"
+    }
+  ]
+});
+
+const notoBengali = localFont({
+  src: [{ path: "../fonts/noto-sans-bengali-bengali-var.woff2", weight: "100 900", style: "normal" }],
+  variable: "--font-noto-bengali",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+25CC, U+A8F1"
+    }
+  ]
+});
+
+const SCRIPT_FACES = [notoDevanagari, notoBengali];
+
+const fontVariableClasses = [...TYPE_LIBRARY, ...SCRIPT_FACES].map((face) => face.variable).join(" ");
 
 export function generateMetadata(): Metadata {
   const url = siteUrl();

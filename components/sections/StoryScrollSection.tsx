@@ -40,6 +40,8 @@ import { Reveal } from "@/components/motion/Reveal";
 import { CinematicScroll } from "@/components/sections/story/CinematicScroll";
 import { StoryPicture } from "@/components/sections/story/StoryPicture";
 import { StoryStage } from "@/components/sections/lazy-islands";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap } from "@/lib/media/screens";
 import type { ResolvedSectionData } from "@/lib/sections/resolve";
 import type { StoryScrollSectionData } from "@/lib/sections/schema";
@@ -47,6 +49,8 @@ import { cn } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-href";
 
 export interface StoryScrollSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: StoryScrollSectionData;
   section: PageSection;
   resolved?: ResolvedSectionData;
@@ -67,7 +71,7 @@ function paragraphsOf(body: string): string[] {
     .filter((paragraph) => paragraph.length > 0);
 }
 
-export function StoryScrollSection({ data, section, resolved }: StoryScrollSectionProps) {
+export function StoryScrollSection({ data, section, resolved, locale = DEFAULT_LOCALE }: StoryScrollSectionProps) {
   /*
    * The cinematic presentation replaces this block's whole rendering with the Centre's authored
    * scroll story — see the schema's `presentation` field and CinematicScroll's header for why its
@@ -75,7 +79,7 @@ export function StoryScrollSection({ data, section, resolved }: StoryScrollSecti
    * switching back in the studio restores the ordinary story exactly as it was.
    */
   if (data.presentation === "cinematic") {
-    return <CinematicScroll section={section} />;
+    return <CinematicScroll section={section} locale={locale} />;
   }
 
   const chapters = data.chapters;
@@ -200,7 +204,7 @@ export function StoryScrollSection({ data, section, resolved }: StoryScrollSecti
                             sizes="(min-width: 1024px) 36rem, 100vw"
                             caption={chapter.caption || undefined}
                             parallax
-                            emptyLabel="No photograph has been chosen for this chapter yet."
+                            emptyLabel={messagesFor(locale).shared.blocks.chapterPictureMissing}
                           />
                         </div>
                       </Reveal>

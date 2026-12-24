@@ -177,7 +177,9 @@ const UNCHECKABLE_COLLECTIONS: ReadonlySet<string> = new Set([
   "events",
   "news",
   "craft-explorer",
-  "search"
+  "search",
+  "hi",
+  "bn"
 ]);
 
 /** "3 pages" / "1 page". Written out because an English plural is not a suffix rule worth guessing. */
