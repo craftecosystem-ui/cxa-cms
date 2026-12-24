@@ -88,8 +88,17 @@ export interface NewsletterSignupProps {
    * that has its own `h1` and section `h2`s, this is an `h3`.
    */
   headingLevel?: 2 | 3;
+  /**
+   * `card` is the footer's and the newsletter page's form. `inline` is the short one placed where a
+   * reader has just finished something (an article, an event, a download, the craft archive): `blurb`
+   * as one line, then the address and the button on one row, then the same consent box. No heading,
+   * so it never disturbs the outline of the page it sits in. Same form, same route, same fields.
+   */
+  variant?: "card" | "inline";
   className?: string;
 }
+
+const INLINE_LINE = "The Centre's newsletter, a few times a year: what it has recorded, published and restored.";
 
 /**
  * What the server said, and enough to render it.
@@ -158,8 +167,10 @@ export function NewsletterSignup({
   heading = "The Centre's newsletter",
   blurb,
   headingLevel = 2,
+  variant = "card",
   className
 }: NewsletterSignupProps) {
+  const inline = variant === "inline";
   const formRef = useRef<HTMLFormElement | null>(null);
   const failureRef = useRef<HTMLDivElement | null>(null);
   const doneRef = useRef<HTMLDivElement | null>(null);
@@ -279,6 +290,26 @@ export function NewsletterSignup({
 
   // ── Done ──────────────────────────────────────────────────────────────────
 
+  if (done && inline) {
+    return (
+      <div
+        ref={doneRef}
+        tabIndex={-1}
+        role="status"
+        className={cn(
+          "rounded-lg border border-success-600/25 bg-card p-4 shadow-sm outline-hidden sm:p-5",
+          className
+        )}
+      >
+        <p className="flex items-start gap-2 text-sm font-semibold leading-snug text-success-600">
+          <CircleCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+          Nearly there — one more click
+        </p>
+        <p className="mt-1.5 text-sm leading-relaxed text-ink-700">{done}</p>
+      </div>
+    );
+  }
+
   if (done) {
     return (
       <div
@@ -335,6 +366,82 @@ export function NewsletterSignup({
         .filter(([key]) => key !== "email" && key !== "consent")
         .flatMap(([key, messages]) => messages.map((message) => `${key}: ${message}`))
     : [];
+
+  if (inline) {
+    const line = blurb ?? INLINE_LINE;
+    return (
+      <div className={cn("rounded-lg border border-line-200 bg-card p-4 shadow-sm sm:p-5", className)}>
+        <form
+          ref={formRef}
+          method="post"
+          action={NEWSLETTER_SUBSCRIBE_ENDPOINT}
+          onSubmit={onSubmit}
+          aria-label="Sign up for the Centre's newsletter"
+          aria-busy={submitting || undefined}
+          className={cn(
+            "flex flex-col gap-3 transition-opacity duration-200 ease-out",
+            submitting && "opacity-60"
+          )}
+        >
+          <input type="hidden" name="source" value={source} />
+          <input type="hidden" name="sourcePath" value={pathname} />
+
+          <p className="flex items-start gap-2 text-sm font-medium leading-snug text-ink-900">
+            <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-purple-700" />
+            <span>{line}</span>
+          </p>
+
+          {failure ? (
+            <div
+              ref={failureRef}
+              tabIndex={-1}
+              role="alert"
+              className="flex items-start gap-2 rounded-md border border-error-200 bg-error-100 px-3 py-2.5 text-sm leading-relaxed text-error-700 outline-hidden"
+            >
+              <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                {failure.message}
+                {unplaced.length > 0 ? <span className="mt-1.5 block">{unplaced.join(" ")}</span> : null}
+              </span>
+            </div>
+          ) : null}
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+            <Field label="Email address" hideLabel required error={emailError} className="min-w-0 sm:flex-1">
+              <Input
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                required
+                maxLength={EMAIL_MAX_LENGTH}
+                placeholder="you@example.org"
+              />
+            </Field>
+            <Button type="submit" isLoading={submitting} loadingLabel="Signing up…" icon={Mail} className="shrink-0">
+              Sign up
+            </Button>
+          </div>
+
+          <Checkbox
+            name="consent"
+            value={CURRENT_CONSENT_VERSION}
+            required
+            label={<span className="block text-xs leading-relaxed text-ink-500">{currentConsentText()}</span>}
+            className="items-start!"
+            aria-invalid={consentError ? true : undefined}
+          />
+
+          {consentError ? (
+            <p className="flex items-start gap-1.5 text-sm text-error-600">
+              <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{consentError}</span>
+            </p>
+          ) : null}
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className={cn("rounded-lg border border-line-200 bg-card p-5 shadow-sm sm:p-6", className)}>

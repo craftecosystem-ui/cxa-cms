@@ -65,6 +65,7 @@ import {
   MediaLightboxProvider,
   type LightboxItem
 } from "@/components/site/MediaLightbox";
+import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { PageHero } from "@/components/site/PageHero";
 import { ProseArticle } from "@/components/site/ProseArticle";
 import { SectionHeading } from "@/components/site/SectionHeading";
@@ -958,7 +959,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           </aside>
         </div>
 
-        <Reveal as="div" className="mt-16 flex flex-wrap gap-3">
+        <NewsletterSignup variant="inline" source="event" className="mt-16 max-w-2xl" />
+
+        <Reveal as="div" className="mt-10 flex flex-wrap gap-3">
           <LinkButton href="/events" variant="secondary" icon={ArrowLeft}>
             All events
           </LinkButton>

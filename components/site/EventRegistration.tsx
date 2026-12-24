@@ -46,20 +46,26 @@
  */
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   CalendarClock,
   CalendarX,
   CircleCheck,
   ExternalLink,
+  Mail,
   TriangleAlert,
   Users,
   type LucideIcon
 } from "lucide-react";
 
 import { Button, LinkButton } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { CURRENT_CONSENT_VERSION, currentConsentText } from "@/lib/newsletter/consent";
+import { NEWSLETTER_PATH, NEWSLETTER_SUBSCRIBE_ENDPOINT } from "@/lib/newsletter/paths";
 import { cn } from "@/lib/utils";
 
 export type RegistrationState = "not-open" | "open" | "full" | "closed" | "finished";
@@ -102,6 +108,35 @@ type RegistrationOutcome = "CONFIRMED" | "WAITLISTED" | "PENDING";
 interface SubmittedRegistration {
   email: string;
   outcome: RegistrationOutcome;
+  /**
+   * The newsletter, when the reader ticked the box: the sign-up route's own sentence, or null when that
+   * second request failed. Undefined when the box was left empty.
+   */
+  newsletter?: string | null;
+}
+
+/**
+ * The newsletter box on this form posts to the sign-up route as a SEPARATE request, after the
+ * registration has been accepted. The registration's own body, route and storage are untouched, and the
+ * newsletter keeps its double opt-in: this only asks for the confirmation message, exactly as the
+ * footer form does, with `source` "event" and the page as `sourcePath`.
+ */
+async function requestNewsletter(email: string, sourcePath: string): Promise<string | null> {
+  const body = new URLSearchParams({ email, consent: CURRENT_CONSENT_VERSION, source: "event", sourcePath });
+  try {
+    const response = await fetch(NEWSLETTER_SUBSCRIBE_ENDPOINT, {
+      method: "POST",
+      headers: { accept: "application/json" },
+      credentials: "same-origin",
+      body
+    });
+    if (!response.ok) return null;
+    const payload: unknown = await response.json().catch(() => null);
+    const { message } = readErrorBody(payload);
+    return message ?? "Check your inbox for a link to confirm the newsletter.";
+  } catch {
+    return null;
+  }
 }
 
 interface SubmitFailure {
@@ -177,6 +212,7 @@ export function EventRegistration({
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<SubmitFailure | null>(null);
   const [done, setDone] = useState<SubmittedRegistration | null>(null);
+  const pathname = usePathname();
 
   /**
    * A failed submit MOVES FOCUS. `Field` wires its message with `aria-describedby` and deliberately
@@ -212,6 +248,7 @@ export function EventRegistration({
       phone: String(data.get("phone") ?? "").trim(),
       notes: String(data.get("notes") ?? "").trim()
     };
+    const wantsNewsletter = data.get("newsletter") === CURRENT_CONSENT_VERSION;
 
     /**
      * The only checks done here are for EMPTINESS, and they exist to save a round trip on an obvious
@@ -260,7 +297,9 @@ export function EventRegistration({
         return;
       }
 
-      setDone({ email: payload.email, outcome: readOutcome(body) });
+      const outcome = readOutcome(body);
+      const newsletter = wantsNewsletter ? await requestNewsletter(payload.email, pathname) : undefined;
+      setDone({ email: payload.email, outcome, newsletter });
     } catch {
       // A network failure, an aborted request, an offline device. Nothing was recorded, and saying so
       // matters: a reader who thinks they have registered will not try again.
@@ -455,6 +494,30 @@ export function EventRegistration({
           If nothing arrives, write to the Centre using the contact page rather than registering a
           second time — a duplicate registration is refused, not doubled.
         </p>
+
+        {done.newsletter === undefined ? null : done.newsletter === null ? (
+          <p className="mt-4 flex items-start gap-2 border-t border-line-200 pt-4 text-sm leading-relaxed text-ink-700">
+            <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink-500" />
+            <span>
+              Your registration is safe, but the newsletter sign-up did not go through.{" "}
+              <Link
+                href={NEWSLETTER_PATH}
+                className="font-medium text-purple-700 underline decoration-purple-700/40 underline-offset-2 hover:decoration-purple-700"
+              >
+                Sign up on the newsletter page
+              </Link>
+              .
+            </span>
+          </p>
+        ) : (
+          <p className="mt-4 flex items-start gap-2 border-t border-line-200 pt-4 text-sm leading-relaxed text-ink-700">
+            <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-purple-700" />
+            <span>
+              <span className="font-medium text-ink-900">The newsletter: </span>
+              {done.newsletter}
+            </span>
+          </p>
+        )}
       </div>
     );
   }
@@ -569,6 +632,16 @@ export function EventRegistration({
         >
           <Textarea name="notes" rows={4} maxLength={1000} />
         </Field>
+
+        <div className="rounded-md border border-line-200 bg-card px-4 py-3">
+          <Checkbox
+            name="newsletter"
+            value={CURRENT_CONSENT_VERSION}
+            label={currentConsentText()}
+            description="Optional, and separate from your registration. A few times a year: what the Centre has recorded, published and restored."
+            className="items-start!"
+          />
+        </div>
 
         <div className="flex flex-wrap items-center gap-4">
           <Button

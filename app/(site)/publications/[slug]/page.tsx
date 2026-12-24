@@ -6,6 +6,7 @@ import type { Prisma } from "@prisma/client";
 import { BookOpen, ExternalLink, FileDown, Users } from "lucide-react";
 
 import { CitationBlock } from "@/components/site/CitationBlock";
+import { DownloadWithNewsletter } from "@/components/site/DownloadWithNewsletter";
 import {
   DefinitionList,
   hasVisibleDefinitions,
@@ -422,8 +423,9 @@ export default async function PublicationPage({
             {pdf ? (
               // A plain <a>, never `next/link` or `LinkButton`: the destination is an API route that
               // answers with a file and counts the download server-side. Routing it through the client
-              // router would ask for an RSC payload from something that returns a PDF.
-              <a href={`/api/public/files/${pdf.slug}`} className="field-button-secondary">
+              // router would ask for an RSC payload from something that returns a PDF. The island only
+              // adds the newsletter line after the click; the <a> it renders is this same link.
+              <DownloadWithNewsletter href={`/api/public/files/${pdf.slug}`} className="field-button-secondary">
                 <FileDown aria-hidden="true" className="h-4 w-4 shrink-0" />
                 {/*
                   THE WORDS CARRY THE SIZE, so nobody starts a 40 MB transfer on a phone by accident —
@@ -435,7 +437,7 @@ export default async function PublicationPage({
                   Download the full text
                   {pdfVersion ? ` (${formatBytes(pdfVersion.byteSize)})` : ""}
                 </span>
-              </a>
+              </DownloadWithNewsletter>
             ) : null}
           </>
         }

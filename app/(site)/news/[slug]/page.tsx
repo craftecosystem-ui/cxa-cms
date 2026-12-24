@@ -50,6 +50,7 @@ import {
   articleReadingMinutes
 } from "@/components/site/ArticleMeta";
 import { CardGrid } from "@/components/site/CardGrid";
+import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { PageHero } from "@/components/site/PageHero";
 import { ProseArticle } from "@/components/site/ProseArticle";
 import { SectionHeading } from "@/components/site/SectionHeading";
@@ -455,6 +456,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 label="Share this article"
               />
             </div>
+
+            <NewsletterSignup variant="inline" source="article" className="prose-measure mt-8" />
           </div>
 
           {/*
