@@ -899,7 +899,7 @@ async function main(): Promise<void> {
       });
       check(review.status === 200, "contributor sends their draft for review", `expected 200, got ${review.status}`);
 
-      const list = await request("/api/studio/projects?pageSize=200", { jar: contributor });
+      const list = await request("/api/studio/projects?pageSize=100", { jar: contributor });
       const slugs = ((list.json as { items?: { slug: string }[] } | null)?.items ?? []).map((item) => item.slug);
       check(
         list.status === 200 && slugs.includes(`${tag}-vertical-in-project`) && !slugs.includes(outsideProject.slug),
