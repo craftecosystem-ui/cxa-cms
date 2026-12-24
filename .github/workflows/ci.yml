@@ -142,6 +142,7 @@ jobs:
         run: npm run build
 
       - name: Start
+        id: start
         # Backgrounded, with the log kept so a failure below can be explained. `--wait-for` style
         # polling rather than a fixed sleep: a fixed sleep is either too short on a cold runner or
         # wasted time on a warm one.
@@ -167,13 +168,11 @@ jobs:
         run: tail -200 /tmp/next.log || true
 
       - name: Server errors
-        # Printed on a green run too, and never failing it. A query that throws on a screen smoke does
-        # not assert on still writes its error here, and a runtime error from the database client
-        # (Prisma 8 names its errors RUNTIME.*, ORM.*, CONTRACT.*, SqlQueryError, SqlConnectionError) is
-        # the kind a typecheck cannot see. The data is CI's own seeded rows.
-        if: always()
-        run: |
-          pattern='RUNTIME\.|ORM\.[A-Z]|CONTRACT\.|SqlQueryError|SqlConnectionError|PrismaClient|Error:|⨯'
-          count=$(grep -cE "$pattern" /tmp/next.log || true)
-          echo "server log lines naming an error: ${count:-0}"
-          grep -E "$pattern" /tmp/next.log | sort | uniq -c | sort -rn | head -60 || true
+        # FAILS the job when the server logged a database-client error (Prisma 8's RUNTIME.*, ORM.*,
+        # CONTRACT.*, SqlQueryError, SqlConnectionError; Prisma 7's PrismaClient…Error) while smoke and
+        # the leak check drove it. A query that throws on a screen smoke opens without asserting much is
+        # otherwise invisible on a green run. Errors a check provokes on purpose are allowed, one per line
+        # with the check named, in scripts/server-errors-allowed.txt. Each line is an ::error::
+        # annotation. Runs even when an earlier step failed, so the reason is on the run's summary.
+        if: always() && steps.start.outcome == 'success'
+        run: npx tsx scripts/server-errors.ts /tmp/next.log
