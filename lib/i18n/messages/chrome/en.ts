@@ -134,10 +134,10 @@ export const en = {
       "That does not look like an email address. Check for a missing @, a typo in the domain, or whether it is longer than {max} characters.",
     consentField: "Tick the box to say you would like these emails.",
     consentMissing:
-      "Nothing has been saved, because the box saying you would like these emails was not ticked. The Centre only sends a newsletter to somebody who has asked for it in as many words.",
+      "Nothing has been saved, because the box saying you would like these emails was not ticked. The Centre only sends a newsletter to somebody who has explicitly asked for it.",
     stale:
       "This page has been open since before the newsletter wording was last changed, so what you agreed to and what we would have recorded are not the same thing — and recording the wrong one would be worse than asking again. Reload the page and sign up once more; it takes a moment and nothing has been saved.",
     confirmationPromise:
-      "Thank you. If that address can receive mail, a message is on its way to it with a link to confirm — nothing will be sent to you until you open it. If nothing arrives within a few minutes, check the folder your mail programme files bulk mail in."
+      "Thank you. If that address can receive mail, a message is on its way to it with a link to confirm — nothing will be sent to you until you open it. If nothing arrives within a few minutes, check the folder your email app files bulk mail in."
   }
 };

@@ -53,7 +53,7 @@ export const en = {
   trouble: {
     heading: "If something is not working",
     arrival:
-      "If the confirmation message does not arrive, look in whichever folder your mail programme files bulk mail in, and check the address for a typo. Signing up a second time is safe: it never creates a second subscription, and it sends a fresh link.",
+      "If the confirmation message does not arrive, look in whichever folder your email app files bulk mail in, and check the address for a typo. Signing up a second time is safe: it never creates a second subscription, and it sends a fresh link.",
     stopBefore:
       "If you are trying to STOP the newsletter and the link in your copy will not work, the link at the foot of any newer message will do the same job — or",
     stopLink: "write to the Centre",
@@ -65,7 +65,7 @@ export const en = {
       body:
         "If that address can receive mail, a message is on its way to it with a link to confirm. Nothing " +
         "will be sent to you until you open that link, and the link works for three days. If nothing " +
-        "arrives within a few minutes, look in the folder your mail programme files bulk mail in."
+        "arrives within a few minutes, look in the folder your email app files bulk mail in."
     },
     invalid: {
       title: "That address could not be read",

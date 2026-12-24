@@ -110,7 +110,7 @@ export const en = {
     emailInvalid: "That does not look like an email address. Check for a missing @ or a typo in the domain.",
     messageTooShort:
       "Tell us a little more — a sentence or two is enough to route your message to the right person.",
-    messageTooLong: "Keep the message to 5 000 characters or fewer. Attach detail by email once we reply.",
+    messageTooLong: "Keep the message to 5,000 characters or fewer. Attach detail by email once we reply.",
     moreProblems: {
       one: "(and {count} other problem)",
       other: "(and {count} other problems)"

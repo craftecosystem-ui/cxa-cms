@@ -1515,6 +1515,18 @@ export function documentFormat(fileName: string, objectKey = ""): DocumentFormat
   };
 }
 
+export function documentFormatInSentence(label: string): string {
+  const first = label.split(" ")[0] ?? "";
+  const proper = /^[A-Z0-9]+$/.test(first) || /^(PowerPoint|Keynote|OpenDocument|Word|Excel)$/.test(first);
+  return proper ? label : label.charAt(0).toLowerCase() + label.slice(1);
+}
+
+export function documentFormatArticle(label: string): "a" | "an" {
+  const first = label.split(" ")[0] ?? "";
+  if (/^[A-Z0-9]+$/.test(first) && first !== "ZIP") return /^[AEFHILMNORSX]/.test(first) ? "an" : "a";
+  return /^[aeiou]/i.test(first) ? "an" : "a";
+}
+
 export const downloadsSectionSchema = showcase({
   plural: "files",
   latestMeaning: "most recently added first",

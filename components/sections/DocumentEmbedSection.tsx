@@ -73,6 +73,8 @@ import { sectionLabel } from "@/lib/sections/registry";
 import type { ResolvedSectionData } from "@/lib/sections/resolve";
 import {
   documentFormat,
+  documentFormatArticle,
+  documentFormatInSentence,
   type DocumentEmbedSectionData,
   type DocumentFormat
 } from "@/lib/sections/schema";
@@ -241,7 +243,7 @@ function DownloadCard({
 
           <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-500">
             {facts.isPresentation
-              ? `A ${facts.label.toLowerCase()} cannot be shown inside a web page — no browser can draw one — so it is offered here as a download. It opens in PowerPoint, Keynote, LibreOffice Impress or Google Slides.`
+              ? `${documentFormatArticle(facts.label) === "an" ? "An" : "A"} ${facts.label} cannot be shown inside a web page — no browser can draw one — so it is offered here as a download. It opens in PowerPoint, Keynote, LibreOffice Impress or Google Slides.`
               : `This format cannot be shown inside a web page, so it is offered here as a download. Only PDFs can be read on the page itself.`}
           </p>
 
@@ -262,7 +264,7 @@ function DownloadCard({
             >
               {/* The file's own glyph is above; the action here is the download. */}
               <Download aria-hidden="true" className="h-4 w-4 shrink-0" />
-              <span>{downloadLabel.trim() || `Download the ${facts.label.toLowerCase()}`}</span>
+              <span>{downloadLabel.trim() || `Download the ${documentFormatInSentence(facts.label)}`}</span>
               <span className="sr-only">
                 {" "}
                 — {facts.fileName}, {facts.size} (opens in a new tab)

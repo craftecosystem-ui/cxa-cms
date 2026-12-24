@@ -56,7 +56,7 @@ export const en = {
       "This link has been used {limit} times from your connection in the " +
       "last few minutes, so it is paused. Try again in {phrase} — your subscription is unaffected.",
     badLink:
-      "That confirmation link could not be read. Mail programmes sometimes break a long link across two " +
+      "That confirmation link could not be read. Email apps sometimes break a long link across two " +
       "lines, so copying the whole address from the message and pasting it into your browser often fixes it. " +
       "If it still will not work, sign up again and a fresh link will be sent — nothing has been lost.",
     expired:
@@ -89,7 +89,7 @@ export const en = {
       "last few minutes, so it is paused for {phrase}. If you have already unsubscribed, it worked — " +
       "nothing more will be sent to that address.",
     badLink:
-      "That unsubscribe link could not be read — mail programmes sometimes break a long link across " +
+      "That unsubscribe link could not be read — email apps sometimes break a long link across " +
       "two lines. Copying the whole address out of the message and pasting it into your browser " +
       "usually fixes it. Failing that, the link at the foot of any newer message will also work, or " +
       "write to the Centre using the contact page and your address will be removed by hand.",
@@ -173,7 +173,7 @@ export const en = {
       "bad-link": {
         title: "That confirmation link could not be used",
         body:
-          "Nothing has been changed. Mail programmes sometimes break a long link across two lines, so " +
+          "Nothing has been changed. Email apps sometimes break a long link across two lines, so " +
           "copying the whole address out of the message and pasting it into your browser often fixes it. It " +
           "will also have stopped working if a newer confirmation email has since been sent, or if this " +
           "address has been unsubscribed. Signing up again sends a fresh link."
@@ -237,7 +237,7 @@ export const en = {
         "with the address you want removed. Somebody will remove it by hand, and you will not be asked to " +
         "explain why.",
       junk:
-        "Marking a message as junk in your own mail programme stops it reaching you, but the Centre never " +
+        "Marking a message as junk in your own email app stops it reaching you, but the Centre never " +
         "finds out — so the address stays on the list. One of the two above is better for both sides."
     },
     notices: {
@@ -258,7 +258,7 @@ export const en = {
       "bad-link": {
         title: "That unsubscribe link could not be read",
         body:
-          "Nothing has been changed, and you have NOT been unsubscribed. Mail programmes sometimes break a " +
+          "Nothing has been changed, and you have NOT been unsubscribed. Email apps sometimes break a " +
           "long link across two lines, so copying the whole address out of the message and pasting it into " +
           "your browser usually fixes it. The link at the foot of any newer message will also work — or " +
           "write to the Centre using the contact page and your address will be removed by hand."
