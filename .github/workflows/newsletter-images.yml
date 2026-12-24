@@ -7,26 +7,20 @@
 # unless every picture loads through /newsletter/media, the refusals refuse, and the fonts load
 # cross-origin. The screenshots and report are uploaded as the `newsletter-images` artifact.
 #
-# scripts/newsletter-images-proof.ts has the details. It runs only when the pieces it proves change.
+# scripts/newsletter-images-proof.ts has the details. It is run by hand (Actions → Newsletter images →
+# Run workflow) after a change to the newsletter pictures, the picture route, the email fonts or
+# next.config.ts headers; it is not a pull-request check.
 
 name: Newsletter images
 
 on:
-  pull_request:
-    paths:
-      - "lib/newsletter/**"
-      - "app/(site)/newsletter/**"
-      - "public/email-fonts/**"
-      - "next.config.ts"
-      - "scripts/newsletter-images-proof.ts"
-      - ".github/workflows/newsletter-images.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: newsletter-images-${{ github.event.pull_request.number || github.ref }}
+  group: newsletter-images-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

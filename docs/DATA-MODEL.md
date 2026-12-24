@@ -740,7 +740,7 @@ sent issue (`lib/newsletter/email-media-access.ts`); a test copy's addresses car
 signature instead, because a draft's pictures are on neither. Anything else is a 404. The faces load from
 `/email-fonts/`, byte-for-byte copies of `fonts/` with their licences, which `scripts/font-check.ts`
 holds to that and `next.config.ts` serves with `Access-Control-Allow-Origin: *`. The **Newsletter images**
-workflow proves both against a production build and a private bucket.
+workflow, run by hand, proves both against a production build and a private bucket.
 
 ### `ContactSubmission.spamScore` scores rather than drops
 

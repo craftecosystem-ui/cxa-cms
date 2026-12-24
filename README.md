@@ -457,6 +457,7 @@ anywhere. Neither may ever be made `continue-on-error`.
 | `/api/cron/publish` | every 5 minutes requested | `keep-warm.yml` (Heartbeat) | moves due pages to `PUBLISHED` and expired ones to `ARCHIVED`, re-syncs search, and marks the cached public pages stale when anything changed |
 | Erase an account | by hand | `ops-erase-account.yml` | a master administrator's permanent delete: `check` counts only, `erase` needs the address typed twice |
 | Newsletter drain cron | by hand | `ops-newsletter-drain-cron.yml` | `check` reads the `pg_cron` job and the drain's last answers; `apply` creates or updates the job and its Vault secret; `remove` takes both away ([docs/OPERATIONS.md](docs/OPERATIONS.md) §3b) |
+| Newsletter images | by hand | `newsletter-images.yml` | builds and starts the site against Postgres and a private bucket, renders all six newsletter designs and a test copy, and fails unless Chrome loads every picture from `/newsletter/media` and the faces from `/email-fonts` on another origin; screenshots in the `newsletter-images` artifact |
 
 GitHub runs a five-minute schedule hours apart in practice, which is why publication is resolved at
 read time and the cron only tidies the status column ([docs/OUTSTANDING.md](docs/OUTSTANDING.md)).
