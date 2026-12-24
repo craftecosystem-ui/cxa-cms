@@ -1114,7 +1114,7 @@ the open menu, or the list on the Accessibility page.
 ### 8.11 Right to left
 
 Urdu, Kashmiri and Sindhi pages carry `dir="rtl"` on `<html>`. Nothing is written twice for them:
-`postcss-logical-rtl.cjs`, registered after Tailwind in `postcss.config.js`, rewrites the compiled CSS
+`postcss-logical-rtl.js`, registered after Tailwind in `postcss.config.js`, rewrites the compiled CSS
 so every physical left and right follows `dir` —
 
 - margin, padding, scroll-margin and scroll-padding `-left`/`-right` → `-inline-start`/`-end`; `left`

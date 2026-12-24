@@ -955,7 +955,7 @@ html[data-script] p:not(:lang(en))::first-letter {
  * ── RIGHT TO LEFT ────────────────────────────────────────────────────────────────────────────────
  *
  * Urdu, Kashmiri and Sindhi pages carry `dir="rtl"` on `<html>`, and nothing in the markup or in this
- * file is written twice for them: postcss-logical-rtl.cjs turns every left and right in the compiled
+ * file is written twice for them: postcss-logical-rtl.js turns every left and right in the compiled
  * CSS into its logical form (docs/ARCHITECTURE.md §8.11). What has no logical keyword it rewrites onto
  * these three properties — a translate is multiplied by the sign, a float and a gradient's `to left`
  * name the side — so a `dir` attribute is all it takes to flip them, and an LTR island inside an RTL
