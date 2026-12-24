@@ -170,6 +170,7 @@ const CODE_OWNED_PATHS = [
   "a-z",
   "accessibility",
   "credits",
+  "moved",
   "search",
   // The listing routes. Each renders its own records and never looks for a page of the same name.
   "craft-explorer",
@@ -537,9 +538,25 @@ export async function listPublishedPageSlugs(): Promise<string[]> {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface PageRedirect {
+  id: string;
   /** A site path, or an absolute URL for a destination genuinely off this origin. */
   destination: string;
   permanent: boolean;
+}
+
+/**
+ * The route a moved address is sent through on its way to its destination (app/moved/route.ts).
+ *
+ * The page render that finds a redirect is cached, so it cannot count anything; this route runs for
+ * every visit, counts it in `Redirect.hits` and sends the visitor on with the row's own 307 or 308. It
+ * sits outside `/api/`, which robots.txt closes to crawlers, so a search engine follows a permanent
+ * move all the way through. Only the old address travels in the query: the destination is read from
+ * the row again, so the route cannot be used to send anybody anywhere else.
+ */
+export const MOVED_PATH = "/moved";
+
+export function movedAddress(path: string): string {
+  return `${MOVED_PATH}?from=${encodeURIComponent(pagePath(path))}`;
 }
 
 /**
@@ -564,22 +581,6 @@ function normaliseRedirectDestination(raw: string): string | null {
 }
 
 /**
- * "This page moved" — the `Redirect` row for a slug, or null.
- *
- * THIS IS WHAT MAKES AN EDITOR'S "I MOVED THIS PAGE" NOT BREAK EVERY EXISTING CITATION. An
- * institutional URL is quoted in papers, syllabi and emails that outlive the page they point at, so a
- * moved page must keep answering its old address rather than 404.
- *
- * `Redirect.source` HAS NO ENFORCED SHAPE, so both are accepted: `/old-page` and `old-page`. The
- * leading-slash form wins when somehow both exist, because that is the form a URL is written in and
- * therefore the one an editor pasting an address will have produced. Accepting one shape only would
- * leave an editor staring at a redirect that is plainly saved and plainly not working.
- *
- * `hits` IS NOT INCREMENTED HERE, deliberately. This runs inside a render — including a build-time
- * prerender — and a counter incremented there counts deployments rather than readers, in a function
- * React is free to re-invoke. Counting belongs in a request-scoped writer, not in a page body.
- */
-/**
  * Whether a page's address has ever been public: it has been published, or it is live now (a SCHEDULED
  * page whose time has come before the publish cron has flipped it). Only such an address can be in
  * anybody's bookmarks, so only its change writes or removes a redirect.
@@ -593,6 +594,22 @@ export function pageRedirectSources(slug: string): string[] {
   return [pagePath(slug), slug];
 }
 
+/**
+ * "This page moved" — the `Redirect` row for a slug, or null.
+ *
+ * THIS IS WHAT MAKES AN EDITOR'S "I MOVED THIS PAGE" NOT BREAK EVERY EXISTING CITATION. An
+ * institutional URL is quoted in papers, syllabi and emails that outlive the page they point at, so a
+ * moved page must keep answering its old address rather than 404.
+ *
+ * `Redirect.source` HAS NO ENFORCED SHAPE, so both are accepted: `/old-page` and `old-page`. The
+ * leading-slash form wins when somehow both exist, because that is the form a URL is written in and
+ * therefore the one an editor pasting an address will have produced. Accepting one shape only would
+ * leave an editor staring at a redirect that is plainly saved and plainly not working.
+ *
+ * `hits` IS NOT INCREMENTED HERE, deliberately. This runs inside a render — including a build-time
+ * prerender — and a counter incremented there counts deployments rather than readers. The page sends
+ * the visitor through `MOVED_PATH`, which counts.
+ */
 export async function findPageRedirect(slug: string): Promise<PageRedirect | null> {
   const normalised = normalisePageSlug(slug);
   const withSlash = `/${normalised}`;
@@ -623,7 +640,7 @@ export async function findPageRedirect(slug: string): Promise<PageRedirect | nul
     return null;
   }
 
-  return { destination, permanent: row.permanent };
+  return { id: row.id, destination, permanent: row.permanent };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -9,6 +9,7 @@ import {
   findPageRedirect,
   getPublishedPage,
   listPublishedPageSlugs,
+  movedAddress,
   pageMetadataFor,
   slugFromSegments
 } from "@/lib/pages";
@@ -81,7 +82,9 @@ const RESERVED_PREFIXES = new Set([
   // CMS. `/console` is a redirect in next.config.ts; `/studio` is its own route tree.
   "studio",
   "console",
-  "api"
+  "api",
+  // app/moved/route.ts, the counted hop every page redirect goes through.
+  "moved"
 ]);
 
 /**
@@ -187,9 +190,10 @@ export default async function CmsPage({ params }: CmsPageProps) {
     if (moved) {
       // 308 for a permanent move so the new address replaces the old one in caches, bookmarks and
       // search indexes; 307 for a temporary one so it does not. Both preserve the method, which
-      // matters for anything that arrives here by POST.
-      if (moved.permanent) permanentRedirect(moved.destination);
-      redirect(moved.destination);
+      // matters for anything that arrives here by POST. Through `/moved`, which counts the visit and
+      // answers with the same status (lib/pages.ts, `MOVED_PATH`).
+      if (moved.permanent) permanentRedirect(movedAddress(path));
+      redirect(movedAddress(path));
     }
     notFound();
   }

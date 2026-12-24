@@ -118,16 +118,6 @@ measure them again:
    shows what is exactly what would one day miss an edit. Revisit if the site grows to thousands of pages
    or renders become expensive; the decision lives in one function (`refreshPublicSite`).
 
-### Gaps that the screens used to narrate, now recorded here instead — opened 2026-10-10
-
-The customer-facing copy sweep (2026-10-10) took every sentence off the public site and the studio that
-admitted a missing feature or a known defect. The facts did not go away; they are kept here, with the
-fix each one needs.
-
-- **The redirects screen's "Followed" count under-counts.** `findPageRedirect()` in `lib/pages.ts` runs
-  inside a render (prerender included) and deliberately does not write, so a working redirect can read
-  0. Fix: count on the way through, in the proxy or a route handler, never in a render.
-
 ### Prisma's `prisma-client-js` generator is deprecated in Prisma 7 — opened 2026-10-10
 
 Prisma 7 keeps `prisma-client-js` working but deprecated in favour of `prisma-client`, which generates

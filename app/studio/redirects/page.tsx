@@ -658,14 +658,10 @@ export default async function StudioRedirectsPage({
               </HelpText>
             ) : null}
 
-            {/*
-              HONEST ABOUT THE COUNTER. `findPageRedirect()` in lib/pages.ts deliberately does NOT increment
-              `hits`: it runs inside a render, including a build-time prerender, and a counter incremented
-              there would count deployments rather than readers. So a working redirect can legitimately
-              read 0, and nobody should conclude from that number that nobody is following it.
-            */}
+            {/* Counted by app/moved/route.ts on each visit, from December 2026 on. */}
             <HelpText>
-              “Followed” is a partial count. Don&rsquo;t remove a redirect because it shows 0.
+              “Followed” counts every visit to an old address since December 2026, search engines
+              included. A redirect older than that may be in use even while it shows 0.
             </HelpText>
           </>
         )}
