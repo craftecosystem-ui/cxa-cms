@@ -1,8 +1,10 @@
 import type { NextRequest } from "next/server";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { optionalFilters } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
 import { isExternalHref, richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
-import { Prisma, type PersonKind } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { PersonKind } from "@/lib/enums";
 import {
   assertSameOrigin,
   badRequest,
@@ -18,8 +20,9 @@ import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { canManageContent, canPublish } from "@/lib/permissions";
 import { indexDocument, searchDocFromPerson } from "@/lib/search/index";
-import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
+import { parseStudioJson, screenFramingField, textSearch } from "@/lib/studio/crud";
 import { unique } from "@/lib/utils";
+import type { Person } from "@/lib/models";
 
 /**
  * People: the list, and creating a profile.
@@ -144,26 +147,28 @@ const PersonBody = z.object({
 });
 
 /** The columns `searchDocFromPerson` reads, plus what the index row needs to resolve publication state. */
-const INDEX_SELECT = {
-  id: true,
-  slug: true,
-  name: true,
-  kind: true,
-  designation: true,
-  department: true,
-  bio: true,
-  bioRich: true,
-  researchInterests: true,
-  isVisible: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true
-} satisfies Prisma.PersonSelect;
+const INDEX_COLUMNS = [
+  "id",
+  "slug",
+  "name",
+  "kind",
+  "designation",
+  "department",
+  "bio",
+  "bioRich",
+  "researchInterests",
+  "isVisible",
+  "status",
+  "publishedAt",
+  "deletedAt"
+] as const;
 
-/** A nullable `Json` column takes `Prisma.JsonNull`, never a bare `null` (contract §14). */
-function jsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === null || value === undefined) return Prisma.JsonNull;
-  return value as Prisma.InputJsonValue;
+type IndexRow = Pick<Person, (typeof INDEX_COLUMNS)[number]>;
+
+/** A nullable `Json` column's value: `null`, which is SQL NULL, for nothing. */
+function jsonColumn(value: unknown): JsonValue | null {
+  if (value === null || value === undefined) return null;
+  return value as JsonValue;
 }
 
 function auditContext(request: NextRequest, actor: { id: string; email: string }): AuditContext {
@@ -209,46 +214,45 @@ export const GET = route(async (request: Request) => {
   const page = toInt(raw.page, 1);
   const pageSize = toInt(raw.pageSize, DEFAULT_PAGE_SIZE);
 
-  const where: Prisma.PersonWhereInput = { deletedAt: null };
-  if (raw.kind) where.kind = raw.kind;
-  if (raw.status) where.status = raw.status;
-  if (raw.q) {
-    where.OR = [
-      { name: { contains: raw.q, mode: "insensitive" } },
-      { designation: { contains: raw.q, mode: "insensitive" } },
-      { department: { contains: raw.q, mode: "insensitive" } },
-      { slug: { contains: raw.q, mode: "insensitive" } }
-    ];
-  }
+  const matching = db.orm.public.Person.where({ deletedAt: null })
+    .with(optionalFilters({ kind: raw.kind || undefined, status: raw.status || undefined }))
+    .where(textSearch(raw.q ?? "", ["name", "designation", "department", "slug"]));
 
-  const [items, total] = await Promise.all([
-    prisma.person.findMany({
-      where,
+  const [rows, total] = await Promise.all([
+    matching
       // The group, then the manual order inside it, then the name. Ties break on the name so the order is
       // TOTAL and stable — an unstable sort renders a different roster on every request (schema, `Person`).
-      orderBy: [{ kind: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        kind: true,
-        designation: true,
-        department: true,
-        photoId: true,
-        sortOrder: true,
-        isVisible: true,
-        status: true,
-        publishedAt: true,
-        startedOn: true,
-        endedOn: true,
-        updatedAt: true,
-        _count: { select: { projects: true, publications: true, events: true } }
-      }
-    }),
-    prisma.person.count({ where })
+      .orderBy([(person) => person.kind.asc(), (person) => person.sortOrder.asc(), (person) => person.name.asc()])
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .select(
+        "id",
+        "slug",
+        "name",
+        "kind",
+        "designation",
+        "department",
+        "photoId",
+        "sortOrder",
+        "isVisible",
+        "status",
+        "publishedAt",
+        "startedOn",
+        "endedOn",
+        "updatedAt"
+      )
+      .include("projects", (projects) => projects.count())
+      .include("publications", (publications) => publications.count())
+      .include("events", (events) => events.count())
+      .all(),
+    matching.aggregate((people) => ({ total: people.count() })).then(({ total }) => total)
   ]);
+
+  // The three counts as `_count`, as this list has always answered them.
+  const items = rows.map(({ projects, publications, events, ...row }) => ({
+    ...row,
+    _count: { projects, publications, events }
+  }));
 
   return ok({ items, total, page, pageSize });
 });
@@ -284,10 +288,7 @@ export const POST = route(async (request: NextRequest) => {
     throw badRequest("The leaving date is before the joining date. Check both before saving.");
   }
 
-  const taken = await prisma.person.findUnique({
-    where: { slug: body.slug },
-    select: { id: true, name: true, deletedAt: true }
-  });
+  const taken = await db.orm.public.Person.where({ slug: body.slug }).select("id", "name", "deletedAt").first();
   if (taken) {
     throw conflict(
       taken.deletedAt
@@ -297,52 +298,45 @@ export const POST = route(async (request: NextRequest) => {
   }
 
   if (body.photoId) {
-    const photo = await prisma.mediaAsset.findFirst({
-      where: { id: body.photoId, deletedAt: null },
-      select: { id: true }
-    });
+    const photo = await db.orm.public.MediaAsset.where({ id: body.photoId, deletedAt: null }).select("id").first();
     if (!photo) throw badRequest("The photograph is no longer in the media library. Choose another.");
   }
 
   const name = body.name;
   const slug = body.slug;
 
-  const created = await mutateWithHistory<Prisma.PersonGetPayload<{ select: typeof INDEX_SELECT }>>(
+  const created = await mutateWithHistory<IndexRow>(
     auditContext(request, { id: user.id, email: user.email }),
     { action: "CREATE", entityType: "Person", entityLabel: name, summary: "Created" },
     async (tx) => {
-      const row = await tx.person.create({
-        data: {
-          name,
-          slug,
-          kind: body.kind ?? "STAFF",
-          designation: body.designation?.trim() || null,
-          department: body.department?.trim() || null,
-          bio: body.bio?.trim() || null,
-          bioRich: jsonColumn(body.bioRich),
-          researchInterests: unique(
-            (body.researchInterests ?? []).map((interest) => interest.trim()).filter(Boolean)
-          ),
-          email: body.email?.trim().toLowerCase() || null,
-          phone: body.phone?.trim() || null,
-          website: body.website?.trim() || null,
-          linkedin: body.linkedin?.trim() || null,
-          googleScholar: body.googleScholar?.trim() || null,
-          orcid: body.orcid?.trim() || null,
-          github: body.github?.trim() || null,
-          photoId: body.photoId ?? null,
-          // Written through beside the id it frames. A `Json` column takes `Prisma.JsonNull` rather than a
-          // bare null (contract §14), which is what `jsonColumn` is for.
-          photoScreens: jsonColumn(body.photoScreens),
-          startedOn: body.startedOn ?? null,
-          endedOn: body.endedOn ?? null,
-          sortOrder: body.sortOrder ?? 0,
-          isVisible: body.isVisible ?? true,
-          status,
-          // Stamped by the server: it is a fact about the system, not about somebody's laptop clock.
-          publishedAt: status === "PUBLISHED" ? new Date() : null
-        },
-        select: INDEX_SELECT
+      const row = await tx.orm.public.Person.select(...INDEX_COLUMNS).create({
+        name,
+        slug,
+        kind: body.kind ?? "STAFF",
+        designation: body.designation?.trim() || null,
+        department: body.department?.trim() || null,
+        bio: body.bio?.trim() || null,
+        bioRich: jsonColumn(body.bioRich),
+        researchInterests: unique(
+          (body.researchInterests ?? []).map((interest) => interest.trim()).filter(Boolean)
+        ),
+        email: body.email?.trim().toLowerCase() || null,
+        phone: body.phone?.trim() || null,
+        website: body.website?.trim() || null,
+        linkedin: body.linkedin?.trim() || null,
+        googleScholar: body.googleScholar?.trim() || null,
+        orcid: body.orcid?.trim() || null,
+        github: body.github?.trim() || null,
+        photoId: body.photoId ?? null,
+        // Written through beside the id it frames, through `jsonColumn`.
+        photoScreens: jsonColumn(body.photoScreens),
+        startedOn: body.startedOn ?? null,
+        endedOn: body.endedOn ?? null,
+        sortOrder: body.sortOrder ?? 0,
+        isVisible: body.isVisible ?? true,
+        status,
+        // Stamped by the server: it is a fact about the system, not about somebody's laptop clock.
+        publishedAt: status === "PUBLISHED" ? new Date() : null
       });
 
       await indexDocument(tx, searchDocFromPerson(row));

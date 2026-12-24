@@ -1,10 +1,9 @@
 import { wrongTypeError, z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
-import { mutateWithHistory } from "@/lib/audit";
+import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageResearch } from "@/lib/permissions";
 import { buildAuditContext, fieldProblem, isUniqueViolation, parseStudioJson } from "@/lib/studio/crud";
 import { slugify } from "@/lib/utils";
@@ -37,15 +36,23 @@ import { slugify } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const SCHOOL_SELECT = {
-  id: true,
-  slug: true,
-  name: true,
-  description: true,
-  _count: { select: { crafts: true } }
-} as const satisfies Prisma.CraftSchoolSelect;
+/** A school with the number of crafts filed under it, recycled ones included. */
+const SCHOOL = db.orm.public.CraftSchool.fragment((schools) =>
+  schools.select("id", "slug", "name", "description").include("crafts", (crafts) => crafts.count())
+);
 
-type SchoolRow = Prisma.CraftSchoolGetPayload<{ select: typeof SCHOOL_SELECT }>;
+function readSchool(client: TxClient, id: string) {
+  return client.orm.public.CraftSchool.where({ id }).with(SCHOOL).firstOrThrow();
+}
+
+type CountedSchool = Awaited<ReturnType<typeof readSchool>>;
+
+type SchoolRow = Omit<CountedSchool, "crafts"> & { _count: { crafts: number } };
+
+/** The count answered as `_count.crafts`, the shape the screens and the audit entries have always had. */
+function withCount({ crafts, ...row }: CountedSchool): SchoolRow {
+  return { ...row, _count: { crafts } };
+}
 
 const createBody = z.object({
   name: z
@@ -82,10 +89,8 @@ export const GET = route(async () => {
     "Schools and traditions need researcher access or higher. An administrator can raise yours."
   );
 
-  const schools = await prisma.craftSchool.findMany({
-    orderBy: { name: "asc" },
-    select: SCHOOL_SELECT
-  });
+  const rows = await db.orm.public.CraftSchool.orderBy((school) => school.name.asc()).with(SCHOOL).all();
+  const schools = rows.map(withCount);
 
   return ok({ schools, total: schools.length });
 });
@@ -112,7 +117,7 @@ export const POST = route(async (request: Request) => {
     );
   }
 
-  const clash = await prisma.craftSchool.findUnique({ where: { slug }, select: { name: true } });
+  const clash = await db.orm.public.CraftSchool.where({ slug }).select("name").first();
   if (clash) {
     throw conflict(
       `“${clash.name}” already uses that address. Give this one a more specific name if they are genuinely different traditions.`
@@ -130,11 +135,14 @@ export const POST = route(async (request: Request) => {
         /** NO REVISION: a taxonomy row with no history screen, as with regions and news categories. */
         revise: false
       },
-      async (tx) =>
-        tx.craftSchool.create({
-          data: { slug, name: body.name, description: body.description },
-          select: SCHOOL_SELECT
-        })
+      async (tx) => {
+        const row = await tx.orm.public.CraftSchool.select("id").create({
+          slug,
+          name: body.name,
+          description: body.description
+        });
+        return withCount(await readSchool(tx, row.id));
+      }
     );
   } catch (error) {
     if (isUniqueViolation(error)) {

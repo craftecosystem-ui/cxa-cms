@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { MutationUpdateInput } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
-import { Prisma, type ContentStatus } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   badRequest,
@@ -17,12 +18,14 @@ import {
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
 import { requireCapability, type SessionUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import type { ContentStatus } from "@/lib/enums";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { canManageResearch, canPublish } from "@/lib/permissions";
 import { indexDocument, removeDocument, searchDocFromCraft, searchUrlFor } from "@/lib/search/index";
 import { isSafeObjectKey } from "@/lib/storage/keys";
 import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
 import { unique } from "@/lib/utils";
+import type { Contract } from "@/prisma/contract.d";
 
 /**
  * One craft: read it, save it, or move it to the recycle bin.
@@ -144,26 +147,36 @@ const PatchBody = z.object({
 
 type CraftInput = z.infer<typeof PatchBody>;
 
-const INDEX_SELECT = {
-  id: true,
-  slug: true,
-  name: true,
-  localName: true,
-  summary: true,
-  body: true,
-  originNote: true,
-  materials: true,
-  techniques: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true,
-  region: { select: { name: true } },
-  school: { select: { name: true } }
-} satisfies Prisma.CraftSelect;
+const CRAFT_INDEX = db.orm.public.Craft.fragment((crafts) =>
+  crafts
+    .select(
+      "id",
+      "slug",
+      "name",
+      "localName",
+      "summary",
+      "body",
+      "originNote",
+      "materials",
+      "techniques",
+      "status",
+      "publishedAt",
+      "deletedAt"
+    )
+    .include("region", (region) => region.select("name"))
+    .include("school", (school) => school.select("name"))
+);
 
-function jsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === null || value === undefined) return Prisma.JsonNull;
-  return value as Prisma.InputJsonValue;
+/** The row `CRAFT_INDEX` reads, inside the caller's transaction. */
+function indexRow(tx: TxClient, id: string) {
+  return tx.orm.public.Craft.where({ id }).with(CRAFT_INDEX).firstOrThrow();
+}
+
+type IndexRow = Awaited<ReturnType<typeof indexRow>>;
+
+function jsonColumn(value: unknown): JsonValue | null {
+  if (value === null || value === undefined) return null;
+  return value as JsonValue;
 }
 
 function auditContext(request: NextRequest, actor: { id: string; email: string }): AuditContext {
@@ -192,29 +205,25 @@ function assertModelKey(key: string | null): void {
 
 async function assertCraftReferences(body: CraftInput): Promise<void> {
   if (body.regionId) {
-    const region = await prisma.craftRegion.findUnique({ where: { id: body.regionId }, select: { id: true } });
+    const region = await db.orm.public.CraftRegion.where({ id: body.regionId }).select("id").first();
     if (!region) throw badRequest("The region this craft was filed under no longer exists. Choose another.");
   }
 
   if (body.schoolId) {
-    const school = await prisma.craftSchool.findUnique({ where: { id: body.schoolId }, select: { id: true } });
+    const school = await db.orm.public.CraftSchool.where({ id: body.schoolId }).select("id").first();
     if (!school) throw badRequest("The school this craft was filed under no longer exists. Choose another.");
   }
 
   if (body.coverId) {
-    const cover = await prisma.mediaAsset.findFirst({
-      where: { id: body.coverId, deletedAt: null },
-      select: { id: true }
-    });
+    const cover = await db.orm.public.MediaAsset.where({ id: body.coverId, deletedAt: null }).select("id").first();
     if (!cover) throw badRequest("The cover picture no longer exists in the media library. Choose another.");
   }
 
   const assetIds = unique((body.media ?? []).map((entry) => entry.assetId));
   if (assetIds.length > 0) {
-    const assets = await prisma.mediaAsset.findMany({
-      where: { id: { in: assetIds } },
-      select: { id: true, fileName: true, deletedAt: true }
-    });
+    const assets = await db.orm.public.MediaAsset.where((asset) => asset.id.in(assetIds))
+      .select("id", "fileName", "deletedAt")
+      .all();
     const byId = new Map(assets.map((asset) => [asset.id, asset]));
     const binned = assetIds.map((id) => byId.get(id)).filter((row) => row?.deletedAt);
     const missing = assetIds.filter((id) => !byId.has(id));
@@ -245,10 +254,10 @@ async function replaceCraftMedia(tx: TxClient, craftId: string, body: CraftInput
     return true;
   });
 
-  await tx.craftMedia.deleteMany({ where: { craftId } });
+  await tx.orm.public.CraftMedia.where({ craftId }).deleteAndCount();
   if (media.length > 0) {
-    await tx.craftMedia.createMany({
-      data: media.map((entry, position) => ({
+    await tx.orm.public.CraftMedia.createAndCount(
+      media.map((entry, position) => ({
         craftId,
         assetId: entry.assetId,
         caption: entry.caption?.trim() || null,
@@ -258,7 +267,7 @@ async function replaceCraftMedia(tx: TxClient, craftId: string, body: CraftInput
         assetScreens: jsonColumn(entry.assetScreens),
         position
       }))
-    });
+    );
   }
 }
 
@@ -285,23 +294,25 @@ async function recordRename(tx: TxClient, fromSlug: string, toSlug: string): Pro
   const destination = searchUrlFor("craft", toSlug);
   if (source === destination) return;
 
-  await tx.redirect.updateMany({ where: { destination: source }, data: { destination } });
-  await tx.redirect.upsert({
-    where: { source },
+  await tx.orm.public.Redirect.where({ destination: source }).updateAndCount({ destination });
+  await tx.orm.public.Redirect.upsert({
     create: { source, destination, permanent: true },
-    update: { destination }
+    update: { destination },
+    conflictOn: ["source"]
   });
-  await tx.redirect.deleteMany({ where: { source: destination } });
+  await tx.orm.public.Redirect.where({ source: destination }).deleteAndCount();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 // GET
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-const EDITOR_MEDIA_SELECT = {
-  // `fileName` on top of the shared list: the editor labels a swap control with the stored file name.
-  select: { ...MEDIA_IMAGE_SELECT_WITH_ID, fileName: true }
-};
+const EDITOR_MEDIA = db.orm.public.MediaAsset.fragment((asset) =>
+  asset
+    // `fileName` on top of the shared list: the editor labels a swap control with the stored file name.
+    .select("id", "fileName", ...MEDIA_IMAGE_COLUMNS)
+    .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
 export const GET = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
   await requireCapability(
@@ -311,28 +322,20 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
 
   const { id } = await context.params;
 
-  const craft = await prisma.craft.findFirst({
-    where: { id, deletedAt: null },
-    include: {
-      cover: EDITOR_MEDIA_SELECT,
-      region: { select: { id: true, name: true, level: true } },
-      school: { select: { id: true, name: true } },
-      // IN STORED ORDER. The order is what pairs a "before" with its "after", so the editor has to open on
-      // exactly the sequence the page will render.
-      media: {
-        orderBy: { position: "asc" },
-        select: {
-          assetId: true,
-          caption: true,
-          restorationPhase: true,
-          // The framing rides in the same select as the picture it frames, wherever the row is read.
-          assetScreens: true,
-          position: true,
-          asset: EDITOR_MEDIA_SELECT
-        }
-      }
-    }
-  });
+  const craft = await db.orm.public.Craft.where({ id, deletedAt: null })
+    .include("cover", (cover) => cover.with(EDITOR_MEDIA))
+    .include("region", (region) => region.select("id", "name", "level"))
+    .include("school", (school) => school.select("id", "name"))
+    // IN STORED ORDER. The order is what pairs a "before" with its "after", so the editor has to open on
+    // exactly the sequence the page will render.
+    .include("media", (media) =>
+      media
+        .orderBy((row) => row.position.asc())
+        // The framing rides in the same select as the picture it frames, wherever the row is read.
+        .select("assetId", "caption", "restorationPhase", "assetScreens", "position")
+        .include("asset", (asset) => asset.with(EDITOR_MEDIA))
+    )
+    .first();
 
   if (!craft) throw notFound("That craft");
   return ok(craft);
@@ -353,7 +356,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const { id } = await context.params;
   const body = await parseStudioJson(request, PatchBody);
 
-  const before = await prisma.craft.findFirst({ where: { id, deletedAt: null } });
+  const before = await db.orm.public.Craft.where({ id, deletedAt: null }).first();
   if (!before) throw notFound("That craft");
 
   assertMayChangeStatus(user, body.status, before);
@@ -368,10 +371,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   if ("modelObjectKey" in body) assertModelKey(body.modelObjectKey?.trim() || null);
 
   if (body.slug && body.slug !== before.slug) {
-    const taken = await prisma.craft.findUnique({
-      where: { slug: body.slug },
-      select: { id: true, name: true, deletedAt: true }
-    });
+    const taken = await db.orm.public.Craft.where({ slug: body.slug }).select("id", "name", "deletedAt").first();
     if (taken && taken.id !== id) {
       throw conflict(
         taken.deletedAt
@@ -383,8 +383,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
 
   await assertCraftReferences(body);
 
-  // The UNCHECKED variant: it is the one that exposes the raw `coverId`, `regionId` and `schoolId` columns.
-  const data: Prisma.CraftUncheckedUpdateInput = {};
+  const data: MutationUpdateInput<Contract, "Craft", "public"> = {};
   if (body.name !== undefined) data.name = body.name;
   if (body.slug !== undefined) data.slug = body.slug;
   if ("localName" in body) data.localName = nextLocalName;
@@ -417,7 +416,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const renamed = body.slug !== undefined && body.slug !== before.slug;
   const shouldRedirect = renamed && body.createRedirect !== false && isLive(before);
 
-  const updated = await mutateWithHistory<Prisma.CraftGetPayload<{ select: typeof INDEX_SELECT }>>(
+  const updated = await mutateWithHistory<IndexRow>(
     auditContext(request, { id: user.id, email: user.email }),
     {
       action:
@@ -432,11 +431,14 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
       summary: renamed ? `Address changed from ${before.slug}` : "Edited"
     },
     async (tx) => {
-      if (Object.keys(data).length > 0) await tx.craft.update({ where: { id }, data });
+      if (Object.keys(data).length > 0) {
+        const written = await tx.orm.public.Craft.where({ id }).select("id").updateFirst(data);
+        if (!written) throw new Error(`The craft ${id} disappeared while it was being saved.`);
+      }
       await replaceCraftMedia(tx, id, body);
       if (shouldRedirect) await recordRename(tx, before.slug, body.slug ?? before.slug);
 
-      const row = await tx.craft.findUniqueOrThrow({ where: { id }, select: INDEX_SELECT });
+      const row = await indexRow(tx, id);
       await indexDocument(tx, searchDocFromCraft(row));
       return row;
     }
@@ -469,17 +471,10 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
 
   const { id } = await context.params;
 
-  const craft = await prisma.craft.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      slug: true,
-      name: true,
-      status: true,
-      modelObjectKey: true,
-      _count: { select: { media: true } }
-    }
-  });
+  const craft = await db.orm.public.Craft.where({ id, deletedAt: null })
+    .select("id", "slug", "name", "status", "modelObjectKey")
+    .include("media", (media) => media.count())
+    .first();
   if (!craft) throw notFound("That craft");
 
   const wasLive = isLive({ status: craft.status, publishedAt: null });
@@ -494,11 +489,8 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
       revise: false
     },
     async (tx) => {
-      const row = await tx.craft.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-        select: { id: true }
-      });
+      const row = await tx.orm.public.Craft.where({ id }).select("id").updateFirst({ deletedAt: new Date() });
+      if (!row) throw new Error(`The craft ${id} disappeared while it was being moved to the recycle bin.`);
       /**
        * The picture list stays attached and the photographs themselves are untouched — they belong to the
        * media library, not to this record. The 3D model's bytes are untouched too: nothing here removes an
@@ -513,12 +505,12 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
     deleted: true,
     id: craft.id,
     name: craft.name,
-    picturesKept: craft._count.media,
+    picturesKept: craft.media,
     message:
       `“${craft.name}” is in the recycle bin and has gone from the craft explorer. ` +
       (wasLive ? `The address /craft-explorer/${craft.slug} now answers “not found”. ` : "") +
-      (craft._count.media > 0
-        ? `Its ${craft._count.media === 1 ? "photograph is" : `${craft._count.media} photographs are`} still in the ` +
+      (craft.media > 0
+        ? `Its ${craft.media === 1 ? "photograph is" : `${craft.media} photographs are`} still in the ` +
           "media library and are not affected. "
         : "") +
       (craft.modelObjectKey ? "The 3D model is kept in storage as well. " : "") +
