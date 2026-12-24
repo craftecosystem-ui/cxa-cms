@@ -29,6 +29,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 type LocalesModule = typeof import("../lib/i18n/locales");
+type PendingModule = typeof import("../lib/i18n/pending-keys");
 
 const ROOT = process.cwd();
 const MESSAGES = path.join(ROOT, "lib", "i18n", "messages");
@@ -37,6 +38,11 @@ const INDEX = path.join(MESSAGES, "index.ts");
 const { LANGUAGES, LOCALES, DEFAULT_LOCALE } = (await import(
   pathToFileURL(path.join(ROOT, "lib", "i18n", "locales.ts")).href
 )) as LocalesModule;
+
+const { PENDING_KEYS } = (await import(
+  pathToFileURL(path.join(ROOT, "lib", "i18n", "pending-keys.ts")).href
+)) as PendingModule;
+const pending: ReadonlySet<string> = new Set(PENDING_KEYS);
 
 const PLURAL_CATEGORIES: ReadonlySet<string> = new Set(["zero", "one", "two", "few", "many", "other"]);
 
@@ -123,7 +129,20 @@ function countKeys(english: unknown): number {
  * Walks the English beside the translation, adding each problem to `problems` as `key: reason`, and
  * returns how many of the English keys the translation fills correctly.
  */
+function leafKeys(english: unknown, key: string): string[] {
+  if (Array.isArray(english)) return english.flatMap((item, index) => leafKeys(item, `${key}.${index}`));
+  if (isObject(english) && !isPluralForms(english)) {
+    return Object.entries(english).flatMap(([name, value]) => leafKeys(value, `${key}.${name}`));
+  }
+  return [key];
+}
+
+function allPending(english: unknown, key: string): boolean {
+  return leafKeys(english, key).every((leaf) => pending.has(leaf));
+}
+
 function compare(english: unknown, translation: unknown, key: string, categories: readonly string[], problems: string[]): number {
+  if (translation === undefined && allPending(english, key)) return 0;
   if (typeof english === "string") {
     if (translation === undefined) return problem(problems, key, `missing`);
     if (typeof translation !== "string") return problem(problems, key, `should be text, like the English`);
@@ -236,6 +255,20 @@ for (const area of english.keys()) {
   }
 }
 
+const englishLeaves = new Set([...english].flatMap(([area, tree]) => leafKeys(tree, area)));
+for (const key of PENDING_KEYS) {
+  if (!englishLeaves.has(key)) failures.push(`pending ${key}: listed in lib/i18n/pending-keys.ts but not an English key`);
+}
+
+const building = process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || "";
+const into = process.env.GITHUB_BASE_REF ?? "";
+const shipping = building === "main" || building.startsWith("release/") || into === "main";
+if (PENDING_KEYS.length > 0 && shipping) {
+  failures.push(
+    `pending: ${PENDING_KEYS.length} key${PENDING_KEYS.length === 1 ? " is" : "s are"} still English only (lib/i18n/pending-keys.ts), and ${building} ships only complete languages${into === "main" && building !== "main" ? ` (this branch merges into main)` : ""}`
+  );
+}
+
 const lines: string[] = [];
 for (const code of Object.keys(LANGUAGES).sort()) {
   if (code === DEFAULT_LOCALE) continue;
@@ -250,6 +283,7 @@ for (const code of Object.keys(LANGUAGES).sort()) {
   for (const [area, tree] of english) {
     const file = path.join(MESSAGES, area, `${code}.ts`);
     if (!existsSync(file)) {
+      if (allPending(tree, area)) continue;
       problems.push(`${area}: lib/i18n/messages/${area}/${code}.ts is missing`);
       continue;
     }
@@ -266,14 +300,14 @@ for (const code of Object.keys(LANGUAGES).sort()) {
 
   const summary = `${code}: ${tally.done}/${tally.total} keys (${areasPresent.length} of ${english.size} areas, plural forms ${categories.join("/")})`;
   if (isRouted) {
-    lines.push(`${summary}${problems.length ? "" : " — served, complete"}`);
+    lines.push(`${summary}${problems.length ? "" : tally.done === tally.total ? " — served, complete" : " — served; the rest is pending and shows in English"}`);
     for (const problem of problems) failures.push(`${code} ${problem}`);
   } else {
     lines.push(`${summary} — not served yet${problems.length ? "" : "; complete, so it can join LOCALES"}`);
   }
 }
 
-console.log(`English: ${totalKeys} keys in ${english.size} areas.`);
+console.log(`English: ${totalKeys} keys in ${english.size} areas, ${PENDING_KEYS.length} pending translation.`);
 for (const line of lines) console.log(line);
 
 if (failures.length > 0) {

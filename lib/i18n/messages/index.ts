@@ -295,7 +295,7 @@ const ENGLISH = {
 export type Messages = typeof ENGLISH;
 
 /** One language's areas, each typed as a (partial) translation of the English. */
-type Catalogue = { [Area in keyof Messages]: Translation<Messages[Area]> };
+type Catalogue = { [Area in keyof Messages]?: Translation<Messages[Area]> };
 
 /**
  * Every language's catalogue, by code: each area's `<area>/<code>.ts`, registered here.
@@ -647,4 +647,15 @@ export function messagesFor(locale: Locale): Messages {
 /** The messages for the page being rendered (lib/i18n/request.ts). */
 export function getMessages(): Messages {
   return messagesFor(getRequestLocale());
+}
+
+export function englishFallback(locale: Locale, key: string): "en" | undefined {
+  if (locale === DEFAULT_LOCALE) return undefined;
+  let node: unknown = (CATALOGUES as Partial<Record<Locale, unknown>>)[locale];
+  for (const part of key.split(".")) {
+    node = node !== null && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined;
+  }
+  if (isFilled(node)) return undefined;
+  if (node !== null && typeof node === "object" && isPluralForms(node) && Object.values(node).every(isFilled)) return undefined;
+  return "en";
 }

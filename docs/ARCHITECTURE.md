@@ -1263,7 +1263,11 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
   (`scripts/messages-check.ts`, in CI after Lint) fails, naming the language and the key, on a missing
   key, an extra key, an empty string, placeholders that differ from English, or plural forms that are
   not the language's CLDR categories, for every served language; it lists every other language's
-  files with how complete they are. `Plural` has a form per CLDR category (`zero`, `one`, `two`,
+  files with how complete they are. A new key can wait for its translations by being listed in
+  `lib/i18n/pending-keys.ts`: the check then lets it fall back to English, and the page marks that text
+  `lang="en"` through `englishFallback(locale, key)`. The check fails while the list holds anything on a
+  build of `main` or `release/*`, or of a pull request into `main`, so English never ships in place of a
+  translation. `Plural` has a form per CLDR category (`zero`, `one`, `two`,
   `few`, `many`, `other`) and `plural()` picks one with `Intl.PluralRules` for the language's tag.
   Client components receive their slice as a prop.
 - Numbers are written in Latin digits in every language (`formatCount`, `-u-nu-latn`).
