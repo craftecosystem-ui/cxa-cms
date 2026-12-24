@@ -97,6 +97,8 @@ export interface EmailImageLinks {
   origin: string;
   /** A test copy: its addresses carry a preview signature (see lib/newsletter/email-image-url.ts). */
   preview: boolean;
+  /** Collects the id of every picture the email carries, for the drain to record on the issue. */
+  used?: Set<string>;
 }
 
 /** The picture for one slot, or null when there is none to send. */
@@ -123,6 +125,7 @@ export async function emailImage(
     return null;
   }
   const src = emailImageUrl(links.origin, { mediaId: media.id, box, cropTag }, { preview: links.preview });
+  links.used?.add(media.id);
   return { src, width: box.width, height: box.height, alt: altText };
 }
 

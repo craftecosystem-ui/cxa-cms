@@ -12,6 +12,11 @@
  * out folder served on PROOF_PAGES_URL (a different origin, as a mail program is), and CHROME. It writes
  * `<out>/<Design>.png` and `<out>/report.json`, and exits non-zero on the first thing that does not hold.
  *
+ * Each sent issue is rendered and recorded the way the drain does it (renderIssue with a `mediaIds` set,
+ * then recordIssueMedia). After Chrome has opened every email, `check` takes a craft's cover away and
+ * unpublishes it, and deletes the Announcement issue: the craft's old picture must still load from the
+ * Dispatch email, and the deleted issue's own picture must not.
+ *
  * The pictures are drawn here with sharp: flat colour and a label, nothing that could pass for a
  * photograph. Every record it makes has a `proof-` slug.
  */
@@ -27,6 +32,7 @@ import { prisma } from "@/lib/db";
 import { siteUrl, storageEnv } from "@/lib/env";
 import { EMAIL_FONTS_PATH, EMAIL_FONT_FACES } from "@/lib/newsletter/email-fonts";
 import { personaliseIssueEmail } from "@/lib/newsletter/email-layout";
+import { recordIssueMedia } from "@/lib/newsletter/email-media-access";
 import { renderIssue } from "@/lib/newsletter/issues";
 import { putObject } from "@/lib/storage/client";
 
@@ -108,6 +114,8 @@ async function render(): Promise<void> {
     pics.push(await picture(index, label, index >= 10 && index <= 12 ? { width: 800, height: 800 } : undefined));
   }
   const draftOnly = await picture(14, "A picture only a draft uses");
+  const glassCover = await picture(15, "Glass");
+  const deletedOnly = await picture(16, "A picture only a deleted issue uses");
 
   const admin = await prisma.user.findFirst({ where: { email: process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase() }, select: { id: true } });
   if (!admin) fail("the seeded administrator is missing; run npm run seed first");
@@ -129,6 +137,7 @@ async function render(): Promise<void> {
   const craft = (slug: string, name: string, cover: string) =>
     prisma.craft.upsert({ where: { slug }, update: {}, create: { slug, name, status: "PUBLISHED", coverId: cover, summary: `${name}, in one line.` }, select: { id: true } });
   const crafts = [await craft("proof-textile", "Textile", pics[6]!), await craft("proof-wood", "Wood", pics[8]!), await craft("proof-metal", "Metal", pics[9]!), await craft("proof-clay", "Clay", pics[7]!)];
+  const glass = await craft("proof-glass", "Glass", glassCover);
 
   const person = (slug: string, name: string, photo: string) =>
     prisma.person.upsert({ where: { slug }, update: {}, create: { slug, name, kind: "FACULTY", status: "PUBLISHED", photoId: photo, designation: "Professor" }, select: { id: true } });
@@ -169,7 +178,7 @@ async function render(): Promise<void> {
       stats: [{ value: "48", label: "new records" }, { value: "12", label: "crafts documented" }, { value: "9", label: "artisans recorded" }],
       storyIds: stories.map((row) => row.id),
       eventIds: [event.id],
-      craftIds: crafts.map((row) => row.id)
+      craftIds: [crafts[0]!.id, crafts[1]!.id, crafts[2]!.id, glass.id]
     },
     FIELD_NOTES: { issueNumber: "4", dateline: "December 2026", storyId: notes.id, heroId: pics[3]!, quote: "The pattern lives in the blocks.", quoteBy: "A printer", pairIds: [pics[6]!, pics[7]!], moreIds: [stories[0]!.id, stories[1]!.id] },
     SPOTLIGHT: {
@@ -185,10 +194,11 @@ async function render(): Promise<void> {
     },
     INVITATION: { eventId: event.id, eyebrow: "You are invited", language: "English and Bengali", note: "Seats in the room are limited." },
     RESEARCH: { period: "Winter", year: "2026", intro: "New papers from the Centre.", papers: papers.map((row) => ({ id: row.id, finding: "What it found, in plain words." })) },
-    ANNOUNCEMENT: { eyebrow: "Applications open", opensOn: "2026-12-26", closesOn: "2027-01-20", resultsOn: "2027-02-10", pictureIds: [pics[1]!, pics[2]!], lead: "The Centre invites artisan collectives to apply.", checklist: ["Working in a craft tradition"], callId: call.id }
+    ANNOUNCEMENT: { eyebrow: "Applications open", opensOn: "2026-12-26", closesOn: "2027-01-20", resultsOn: "2027-02-10", pictureIds: [pics[1]!, deletedOnly], lead: "The Centre invites artisan collectives to apply.", checklist: ["Working in a craft tradition"], callId: call.id }
   };
 
   const written: string[] = [];
+  const issueIds: Record<string, string> = {};
   const issueRow = async (name: string, template: NewsletterTemplate, status: "SENT" | "DRAFT", templateData: Prisma.InputJsonValue | null) => {
     const title = `Proof: ${name}`;
     const existing = await prisma.newsletterIssue.findFirst({ where: { title }, select: { id: true } });
@@ -200,7 +210,10 @@ async function render(): Promise<void> {
 
   for (const design of DESIGNS) {
     const issue = await issueRow(design.name, design.template, "SENT", data[design.template]);
-    const rendered = personaliseIssueEmail(await renderIssue(issue), `${siteUrl()}/newsletter/unsubscribe?token=proof`);
+    const mediaIds = new Set<string>();
+    const rendered = personaliseIssueEmail(await renderIssue(issue, { mediaIds }), `${siteUrl()}/newsletter/unsubscribe?token=proof`);
+    await recordIssueMedia(issue.id, mediaIds);
+    issueIds[design.name] = issue.id;
     writeFileSync(path.join(OUT, `${design.name}.html`), rendered.html);
     writeFileSync(path.join(OUT, `${design.name}.txt`), rendered.text);
     written.push(design.name);
@@ -209,7 +222,7 @@ async function render(): Promise<void> {
   const draft = await issueRow(DRAFT_NAME, "FIELD_NOTES", "DRAFT", { storyId: notes.id, heroId: draftOnly });
   const testCopy = personaliseIssueEmail(await renderIssue(draft, { isTest: true }), `${siteUrl()}/newsletter`);
   writeFileSync(path.join(OUT, `${DRAFT_NAME}.html`), testCopy.html);
-  writeFileSync(path.join(OUT, "fixtures.json"), JSON.stringify({ draftOnly, published: pics[0] }, null, 2));
+  writeFileSync(path.join(OUT, "fixtures.json"), JSON.stringify({ draftOnly, published: pics[0], glassId: glass.id, glassCover, deletedOnly, issueIds }, null, 2));
   console.log(`rendered ${written.join(", ")} and ${DRAFT_NAME} into ${OUT}`);
 }
 
@@ -302,7 +315,14 @@ frame.addEventListener("load", async () => {
     report[name] = { fetched: results, chrome: seen };
   }
 
-  const fixtures = JSON.parse(readFileSync(path.join(OUT, "fixtures.json"), "utf8")) as { draftOnly: string; published: string };
+  const fixtures = JSON.parse(readFileSync(path.join(OUT, "fixtures.json"), "utf8")) as {
+    draftOnly: string;
+    published: string;
+    glassId: string;
+    glassCover: string;
+    deletedOnly: string;
+    issueIds: Record<string, string>;
+  };
   const draftHtml = readFileSync(path.join(OUT, `${DRAFT_NAME}.html`), "utf8");
   const signed = imageSources(draftHtml).find((src) => src.includes(`/newsletter/media/${fixtures.draftOnly}/`));
   if (!signed) problems.push("the test copy does not carry the draft's picture");
@@ -319,6 +339,28 @@ frame.addEventListener("load", async () => {
   if (refusals.unknownSize.status !== 404) problems.push(`a size no design draws answered ${refusals.unknownSize.status}`);
   if (refusals.unknownMedia.status !== 404) problems.push(`an unknown picture answered ${refusals.unknownMedia.status}`);
   report.refusals = refusals;
+
+  const dispatch = await prisma.newsletterIssue.findUnique({ where: { id: fixtures.issueIds.Dispatch! }, select: { emailMediaIds: true } });
+  if (!dispatch?.emailMediaIds.includes(fixtures.glassCover)) problems.push("the Dispatch issue did not record the Glass craft's cover");
+  const glassSrc = imageSources(readFileSync(path.join(OUT, "Dispatch.html"), "utf8")).find((src) => src.includes(`/newsletter/media/${fixtures.glassCover}/`));
+  const deletedSrc = imageSources(readFileSync(path.join(OUT, "Announcement.html"), "utf8")).find((src) => src.includes(`/newsletter/media/${fixtures.deletedOnly}/`));
+  if (!glassSrc) problems.push("the Dispatch email does not carry the Glass craft's cover");
+  if (!deletedSrc) problems.push("the Announcement email does not carry its own picture");
+  await prisma.craft.update({ where: { id: fixtures.glassId }, data: { coverId: fixtures.published, status: "DRAFT" } });
+  await prisma.newsletterIssue.update({ where: { id: fixtures.issueIds.Announcement! }, data: { deletedAt: new Date() } });
+  const afterSending: Record<string, Fetched> = {};
+  if (glassSrc) {
+    afterSending.coverSwappedAndUnpublished = await fetched(glassSrc);
+    if (afterSending.coverSwappedAndUnpublished.status !== 200) {
+      problems.push(`a sent email's picture answered ${afterSending.coverSwappedAndUnpublished.status} after its craft's cover was swapped and the craft unpublished`);
+    }
+  }
+  if (deletedSrc) {
+    afterSending.issueDeleted = await fetched(deletedSrc);
+    if (afterSending.issueDeleted.status !== 404) problems.push(`a deleted issue's own picture answered ${afterSending.issueDeleted.status}`);
+  }
+  report.recorded = { Dispatch: dispatch?.emailMediaIds.length ?? 0 };
+  report.afterSending = afterSending;
 
   const fonts: Fetched[] = [];
   for (const face of EMAIL_FONT_FACES) {

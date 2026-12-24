@@ -12,7 +12,7 @@ import {
   type RenderedIssueEmail
 } from "@/lib/newsletter/email-layout";
 import { richTextToEmailHtml, richTextToEmailText } from "@/lib/newsletter/email-richtext";
-import { designedIssueProblem, renderDesignedIssue } from "@/lib/newsletter/template-resolve";
+import { designedIssueProblem, renderDesignedIssue, type RenderIssueOptions } from "@/lib/newsletter/template-resolve";
 import { listUnsubscribeHeaders } from "@/lib/newsletter/list-unsubscribe";
 import { issueSendProblem, type IssueSendProblem } from "@/lib/newsletter/issue-readiness";
 import { NEWSLETTER_PATH } from "@/lib/newsletter/paths";
@@ -78,7 +78,7 @@ interface IssueContent {
  * A CLASSIC issue renders exactly as every issue did before the designed templates; the others read
  * their chosen records first (lib/newsletter/template-resolve.ts), which is why this is async.
  */
-export async function renderIssue(issue: IssueContent, options: { isTest?: boolean } = {}): Promise<RenderedIssueEmail> {
+export async function renderIssue(issue: IssueContent, options: RenderIssueOptions = {}): Promise<RenderedIssueEmail> {
   if (issue.template !== "CLASSIC") {
     return renderDesignedIssue({ ...issue, template: issue.template }, options);
   }

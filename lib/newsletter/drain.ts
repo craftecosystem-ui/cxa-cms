@@ -12,6 +12,7 @@ import {
   type SendQuota
 } from "@/lib/newsletter/delivery";
 import type { RenderedIssueEmail } from "@/lib/newsletter/email-layout";
+import { recordIssueMedia } from "@/lib/newsletter/email-media-access";
 import {
   composeIssueMessage,
   enqueueDueIssues,
@@ -288,7 +289,9 @@ async function prepareMessages(rows: readonly ClaimedRow[]): Promise<Map<string,
       }
       let copy = rendered.get(issue.id);
       if (!copy) {
-        copy = await renderIssue(issue);
+        const mediaIds = new Set<string>();
+        copy = await renderIssue(issue, { mediaIds });
+        await recordIssueMedia(issue.id, mediaIds);
         rendered.set(issue.id, copy);
       }
       plans.set(row.id, {

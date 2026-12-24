@@ -2201,6 +2201,9 @@ model NewsletterIssue {
   /// The chosen template's own fields: record ids and short lines, validated per template by
   /// lib/newsletter/template-data.ts. Null for CLASSIC.
   templateData Json?
+  /// Every picture the issue's email carried, recorded by the drain as it renders the copy it sends, so
+  /// /newsletter/media keeps serving them after the records they came from change. Empty for CLASSIC.
+  emailMediaIds String[] @default([])
 
   scheduledAt   DateTime?
   sendStartedAt DateTime?

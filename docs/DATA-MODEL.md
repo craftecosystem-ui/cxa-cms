@@ -736,8 +736,10 @@ The email never points at storage. Each picture's address is on the site's own d
 `/newsletter/media/<media id>/<w>x<h>-<crop>.jpg` (`app/(site)/newsletter/media/[id]/[file]/route.ts`),
 which sends the stored cut with a year's cache lifetime. It sends only sizes some design draws
 (`lib/newsletter/email-slots.ts`) and only pictures on a published record or in a scheduled, sending or
-sent issue (`lib/newsletter/email-media-access.ts`); a test copy's addresses carry a 30-day preview
-signature instead, because a draft's pictures are on neither. Anything else is a 404. The faces load from
+sent issue that is not deleted (`lib/newsletter/email-media-access.ts`). As the drain renders the copy it
+sends, it adds every picture in it to `emailMediaIds`, so a sent email keeps its pictures after a story
+is unpublished or a cover is swapped. A test copy's addresses, and the studio preview's, carry a 30-day
+preview signature instead, because a draft's pictures are on neither list. Anything else is a 404. The faces load from
 `/email-fonts/`, byte-for-byte copies of `fonts/` with their licences, which `scripts/font-check.ts`
 holds to that and `next.config.ts` serves with `Access-Control-Allow-Origin: *`. The **Newsletter images**
 workflow, run by hand, proves both against a production build and a private bucket.

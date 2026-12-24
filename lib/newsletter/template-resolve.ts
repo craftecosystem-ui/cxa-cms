@@ -48,6 +48,15 @@ import { socialLabel } from "@/lib/socials";
  * reference row, so the email and the website cannot disagree about where the Centre is.
  */
 
+export interface RenderIssueOptions {
+  /** The test copy: a banner on top, and picture addresses with a preview signature. */
+  isTest?: boolean;
+  /** Picture addresses with a preview signature but no banner, for the studio preview of a draft. */
+  signImages?: boolean;
+  /** Filled with the id of every picture the email carries. */
+  mediaIds?: Set<string>;
+}
+
 export interface DesignedIssue {
   title: string;
   preheader: string | null;
@@ -505,7 +514,7 @@ export async function designedIssueProblem(issue: { template: NewsletterTemplate
 }
 
 /** The finished email for an issue in one of the designed templates. The unsubscribe URL stays a placeholder. */
-export async function renderDesignedIssue(issue: DesignedIssue, options: { isTest?: boolean } = {}): Promise<RenderedIssueEmail> {
+export async function renderDesignedIssue(issue: DesignedIssue, options: RenderIssueOptions = {}): Promise<RenderedIssueEmail> {
   const origin = siteUrl();
   const doc = parseRichText(issue.body);
   const ctx: EmailRenderContext = { siteOrigin: origin, prose: issue.template === "FIELD_NOTES" ? "serif" : "designed" };
@@ -517,7 +526,7 @@ export async function renderDesignedIssue(issue: DesignedIssue, options: { isTes
     bodyText: hasBody ? richTextToEmailText(doc, ctx) : ""
   };
   const { frame, contactEmail } = await emailFrame(origin, options.isTest === true);
-  const links: EmailImageLinks = { origin, preview: options.isTest === true };
+  const links: EmailImageLinks = { origin, preview: options.isTest === true || options.signImages === true, used: options.mediaIds };
 
   switch (issue.template) {
     case "DISPATCH":

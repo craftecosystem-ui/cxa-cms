@@ -32,14 +32,14 @@ export const dynamic = "force-dynamic";
 
 type Context = { params: Promise<{ id: string }> };
 
-const PREVIEW_POLICY = "default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline'; form-action 'none'";
+const PREVIEW_POLICY = "default-src 'none'; img-src https: http: data:; font-src https: http:; style-src 'unsafe-inline'; form-action 'none'";
 
 export const GET = route(async (request: NextRequest, context: Context) => {
   await requireCapability(canAuthor, "Previewing a newsletter issue needs author access or higher.");
   const { id } = await context.params;
   const issue = await loadIssue(id);
 
-  const rendered = personaliseIssueEmail(await renderIssue(issue), `${siteUrl()}${NEWSLETTER_UNSUBSCRIBE_PATH}`);
+  const rendered = personaliseIssueEmail(await renderIssue(issue, { signImages: true }), `${siteUrl()}${NEWSLETTER_UNSUBSCRIBE_PATH}`);
   const wantsText = new URL(request.url).searchParams.get("text") === "1";
 
   const html = rendered.html.replace(
