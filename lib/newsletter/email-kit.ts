@@ -172,7 +172,7 @@ export function statTiles(stats: readonly { value: string; label: string }[], da
   const width = Math.floor((536 - 12 * (stats.length - 1)) / stats.length) - 36;
   const cells = stats.map(
     (stat) =>
-      `<td width="${width}" valign="top" bgcolor="${background}" style="width:${width}px;padding:18px 18px 16px 18px;border-radius:12px;background-color:${background};"><p style="margin:0;${font(32, 36, `font-weight:800;letter-spacing:-0.02em;color:${number};`)}">${esc(stat.value)}</p>${spacer(4)}<p style="margin:0;${font(13, 18, `font-weight:600;color:${label};`)}">${esc(stat.label)}</p></td>`
+      `<td width="${width}" valign="top" bgcolor="${background}" class="cxa-stat" style="width:${width}px;padding:18px 18px 16px 18px;border-radius:12px;background-color:${background};"><p style="margin:0;${font(32, 36, `font-weight:800;letter-spacing:-0.02em;color:${number};`)}">${esc(stat.value)}</p>${spacer(4)}<p style="margin:0;${font(13, 18, `font-weight:600;color:${label};`)}">${esc(stat.label)}</p></td>`
   );
   return table(`<tr>${cells.join(`<td width="12" style="width:12px;font-size:1px;">&nbsp;</td>`)}</tr>`);
 }
@@ -194,7 +194,7 @@ export function lockup(origin: string, size: "lg" | "sm" = "lg"): string {
       `<td width="16" style="width:16px;font-size:1px;">&nbsp;</td>` +
       `<td width="1" bgcolor="${C.bandDivider}" style="width:1px;background-color:${C.bandDivider};font-size:1px;">&nbsp;</td>` +
       `<td width="16" style="width:16px;font-size:1px;">&nbsp;</td>` +
-      `<td valign="middle"><a href="${attr(`${origin}/`)}" style="${font(namePx, nameLh, "font-weight:700;color:#ffffff;text-decoration:none;")}">${esc(CENTRE_NAME).replace("AI-Enabled ", "AI-Enabled<br>")}</a>${spacer(6)}<p style="margin:0;${font(10, 14, `font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:${C.g300};`)}">${esc(INSTITUTE_NAME)}</p></td></tr>`
+      `<td valign="middle"><a href="${attr(`${origin}/`)}" style="${font(namePx, nameLh, "font-weight:700;color:#ffffff;text-decoration:none;")}">${esc(CENTRE_NAME).replace("AI-Enabled ", `<span style="white-space:nowrap;">AI-Enabled</span><br>`)}</a>${spacer(6)}<p style="margin:0;${font(10, 14, `font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:${C.g300};`)}">${esc(INSTITUTE_NAME)}</p></td></tr>`
   );
 }
 
@@ -299,7 +299,9 @@ const MOBILE_CSS = [
   ".cxa-img{width:100% !important;height:auto !important;}",
   ".cxa-half{display:inline-block !important;width:49% !important;height:auto !important;}",
   ".cxa-hide{display:none !important;}",
+  ".cxa-stat{width:auto !important;padding:14px 12px 12px 12px !important;}",
   ".cxa-thumb{width:112px !important;height:auto !important;}",
+  ".cxa-thumb-cell{width:112px !important;}",
   ".cxa-display{font-size:40px !important;line-height:44px !important;}",
   ".cxa-h1{font-size:30px !important;line-height:36px !important;}",
   ".cxa-xl{font-size:48px !important;line-height:52px !important;}"

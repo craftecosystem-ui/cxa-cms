@@ -75,7 +75,7 @@ export function storyItem(story: StoryCard, image: { width: number; height: numb
     `${story.text ? `${spacer(6)}${para(esc(story.text), 14, 22)}` : ""}${spacer(6)}${textLink("Read more", story.href)}`;
   if (!story.image) return table(`<tr><td valign="top">${text}</td></tr>`);
   return table(
-    `<tr><td width="${image.width}" valign="top" style="width:${image.width}px;"><a href="${attr(story.href)}">${picture(story.image, { radius: 10, className: "cxa-thumb", ...image })}</a></td><td width="${gap}" style="width:${gap}px;font-size:1px;">&nbsp;</td><td valign="top" style="padding-top:2px;">${text}</td></tr>`
+    `<tr><td width="${image.width}" valign="top" class="cxa-thumb-cell" style="width:${image.width}px;"><a href="${attr(story.href)}">${picture(story.image, { radius: 10, className: "cxa-thumb", ...image })}</a></td><td width="${gap}" style="width:${gap}px;font-size:1px;">&nbsp;</td><td valign="top" style="padding-top:2px;">${text}</td></tr>`
   );
 }
 
