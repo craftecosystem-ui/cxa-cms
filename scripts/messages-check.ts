@@ -194,9 +194,9 @@ function pluralCategories(code: string): string[] {
 
 async function load(file: string, name: string): Promise<{ value?: unknown; error?: string }> {
   try {
-    const module = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
-    if (!(name in module)) return { error: `does not export \`${name}\`` };
-    return { value: module[name] };
+    const loaded = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
+    if (!(name in loaded)) return { error: `does not export \`${name}\`` };
+    return { value: loaded[name] };
   } catch (thrown) {
     return { error: `could not be read: ${(thrown as Error).message.split("\n")[0]}` };
   }
