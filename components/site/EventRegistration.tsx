@@ -531,13 +531,29 @@ export function EventRegistration({
   const phoneError = failure ? firstError(failure.fieldErrors, "phone") : undefined;
   const notesError = failure ? firstError(failure.fieldErrors, "notes") : undefined;
 
-  // Errors the server reported against a field this form does not render. Shown with the summary
-  // rather than dropped — a refusal nobody can see is a form that appears to fail for no reason.
+  // Errors the server reported against a field this form does not render. Shown in the alert rather
+  // than dropped — a refusal nobody can see is a form that appears to fail for no reason.
   const unplacedErrors = failure
     ? Object.entries(failure.fieldErrors)
         .filter(([key]) => !["name", "email", "organisation", "phone", "notes"].includes(key))
-        .flatMap(([key, messages]) => messages.map((message) => `${key}: ${message}`))
+        .flatMap(([, messages]) => messages)
     : [];
+
+  /**
+   * EACH ERROR IS SHOWN ONCE. An error about a box sits under that box and nowhere else: the summary
+   * `message` restates the same refusal, so it is not repeated in the alert. The alert carries only
+   * what no box can: errors against fields this form does not render, or a refusal that names no field
+   * at all. With nothing for the alert, the focus effect lands on the first invalid box, whose
+   * `aria-describedby` reads its own message.
+   */
+  const fieldErrorShown = Boolean(nameError || emailError || organisationError || phoneError || notesError);
+  const alertText = !failure
+    ? null
+    : unplacedErrors.length > 0
+      ? unplacedErrors.join(" ")
+      : fieldErrorShown
+        ? null
+        : failure.message;
 
   return (
     <div className={cn(PANEL_BASE, className)}>
@@ -570,7 +586,7 @@ export function EventRegistration({
         )}
       </p>
 
-      {failure ? (
+      {alertText ? (
         <div
           ref={failureRef}
           tabIndex={-1}
@@ -578,12 +594,7 @@ export function EventRegistration({
           className="mt-5 flex items-start gap-2.5 rounded-md border border-error-200 bg-error-100 px-4 py-3 text-sm leading-relaxed text-error-700 outline-hidden"
         >
           <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            {failure.message}
-            {unplacedErrors.length > 0 ? (
-              <span className="mt-1.5 block">{unplacedErrors.join(" ")}</span>
-            ) : null}
-          </span>
+          <span>{alertText}</span>
         </div>
       ) : null}
 

@@ -365,7 +365,7 @@ export function NewsletterSignup({
   const unplaced = failure
     ? Object.entries(failure.fieldErrors)
         .filter(([key]) => key !== "email" && key !== "consent")
-        .flatMap(([key, messages]) => messages.map((message) => (key === "_form" ? message : `${key}: ${message}`)))
+        .flatMap(([, messages]) => messages)
     : [];
 
   /**
