@@ -1,4 +1,3 @@
-import type { Prisma } from "@prisma/client";
 import { or, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
 import type { NewsletterMailKind, NewsletterMailState, SubscriberStatus } from "@/lib/enums";
@@ -46,7 +45,9 @@ import type { Contract } from "@/prisma/contract.d";
  *
  * ⚠ WHILE BOTH CLIENTS ARE IN USE, A BUILDER WRITTEN IN PRISMA 7'S SYNTAX HAS A PRISMA 8 TWIN, `…Filter()`,
  * AND EACH PAIR MUST SAY THE SAME THING. `liveSubscriberWhere()` and `mailableSubscriberWhere()` are plain
- * equalities, which both clients' `where` takes as they are, so they have none.
+ * equalities, which both clients' `where` takes as they are, so they have none. The Prisma 7 builders are
+ * typed by their own shape rather than by Prisma 7's filter types, so this module no longer imports the
+ * Prisma 7 client; they go once nothing hands them to Prisma 7.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -141,7 +142,7 @@ export function isMailableSubscriber(row: {
  * one in `NOT`: the two must partition every row in the table, or the "withheld" count on the studio
  * screen would silently disagree with the list it is explaining.
  */
-export function liveDeliveryWhere(): Prisma.NewsletterDeliveryWhereInput {
+export function liveDeliveryWhere(): { subscriber: { is: { deletedAt: null } } } {
   return { subscriber: { is: { deletedAt: null } } };
 }
 
@@ -163,7 +164,9 @@ export function liveDeliveryFilter() {
  * one (contract §1.6), and the honest way to hide an erased person's address is to say that something
  * was hidden without saying whose it was.
  */
-export function erasedDeliveryWhere(): Prisma.NewsletterDeliveryWhereInput {
+export function erasedDeliveryWhere(): {
+  OR: [{ subscriberId: null }, { subscriber: { is: { deletedAt: { not: null } } } }];
+} {
   return {
     OR: [{ subscriberId: null }, { subscriber: { is: { deletedAt: { not: null } } } }]
   };
@@ -254,7 +257,9 @@ export const MAIL_STATE_LABELS: Record<NewsletterMailState, string> = {
  * subscriber whose stored spelling differs from the search only in case is exactly who somebody is
  * looking for when they paste an address out of an email.
  */
-export function subscriberSearchWhere(query: string): Prisma.NewsletterSubscriberWhereInput {
+export function subscriberSearchWhere(query: string): {
+  OR: ({ emailKey: { contains: string; mode: "insensitive" } } | { email: { contains: string; mode: "insensitive" } })[];
+} {
   return {
     OR: [
       { emailKey: { contains: query, mode: "insensitive" } },

@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "@/lib/zod";
 import { badRequest } from "@/lib/api";
 import { writeAudit, type AuditContext, type TxClient } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 
 export const AREA_MEMBER_ENTITY = "ResearchAreaMember";
 export const MAX_AREA_MEMBERS = 60;
@@ -34,10 +34,7 @@ function normalised(members: AreaMemberInput): { personId: string; role: string 
 export async function assertAreaMembersExist(members: AreaMemberInput | undefined): Promise<void> {
   if (!members || members.length === 0) return;
   const ids = [...new Set(members.map((member) => member.personId))];
-  const found = await prisma.person.findMany({
-    where: { id: { in: ids } },
-    select: { id: true, name: true, deletedAt: true }
-  });
+  const found = await db.orm.public.Person.where((person) => person.id.in(ids)).select("id", "name", "deletedAt").all();
   const missing = ids.filter((id) => !found.some((row) => row.id === id));
   if (missing.length > 0) {
     throw badRequest("One of the people chosen no longer exists. Remove them from the list and save again.");
@@ -55,21 +52,20 @@ export async function replaceAreaMembers(
   members: AreaMemberInput
 ): Promise<boolean> {
   const next = normalised(members);
-  const before = await tx.researchAreaMember.findMany({
-    where: { researchAreaId: area.id },
-    orderBy: { position: "asc" },
-    select: { personId: true, role: true }
-  });
+  const before = await tx.orm.public.ResearchAreaMember.where({ researchAreaId: area.id })
+    .orderBy((member) => member.position.asc())
+    .select("personId", "role")
+    .all();
   const unchanged =
     before.length === next.length &&
     before.every((row, index) => row.personId === next[index]?.personId && row.role === next[index]?.role);
   if (unchanged) return false;
 
-  await tx.researchAreaMember.deleteMany({ where: { researchAreaId: area.id } });
+  await tx.orm.public.ResearchAreaMember.where({ researchAreaId: area.id }).deleteAndCount();
   if (next.length > 0) {
-    await tx.researchAreaMember.createMany({
-      data: next.map((member, position) => ({ researchAreaId: area.id, ...member, position }))
-    });
+    await tx.orm.public.ResearchAreaMember.createAndCount(
+      next.map((member, position) => ({ researchAreaId: area.id, ...member, position }))
+    );
   }
   await writeAudit(tx, context, {
     action: "UPDATE",

@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 
 import { conflict, forbidden, notFound } from "@/lib/api";
 import type { SessionUser } from "@/lib/auth/current-user";
@@ -117,10 +117,10 @@ export const IssuePatchBody = z.object({
 });
 
 /** A body value as it should be stored: a parsed document, or null for an empty one. */
-export function storedBody(value: unknown): Prisma.InputJsonValue | null {
+export function storedBody(value: unknown): JsonValue | null {
   const doc = parseRichText(value ?? null);
   if (!doc || isEmptyRichText(doc)) return null;
-  return doc as unknown as Prisma.InputJsonValue;
+  return doc as unknown as JsonValue;
 }
 
 export async function loadIssue(id: string): Promise<IssueRow> {
