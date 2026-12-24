@@ -106,7 +106,7 @@ function titleFontSize(length: number): string {
  */
 const FOOTER_LIMIT = 86;
 /** Below this many characters of remainder, the fact is dropped instead of shortened. */
-const META_MINIMUM = 12;
+const META_MINIMUM = 24;
 
 function footerLine(name: string, meta: string | null): string {
   const institution = truncateWords(name, FOOTER_LIMIT);
@@ -114,6 +114,7 @@ function footerLine(name: string, meta: string | null): string {
 
   // 3 for the " · " that joins them.
   const room = FOOTER_LIMIT - institution.length - 3;
+  if (meta.length <= room) return `${institution} · ${meta}`;
   if (room < META_MINIMUM) return institution;
 
   // Joined here, in JavaScript, never interpolated in the JSX — see the Satori note in the header.
