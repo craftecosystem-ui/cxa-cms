@@ -67,6 +67,7 @@ import { CineLine } from "@/components/sections/lazy-islands";
 import { CinematicScrollStage } from "@/components/sections/lazy-islands";
 import { PointerDrift } from "@/components/sections/lazy-islands";
 import { CraftPhoto } from "@/components/site/CraftPhoto";
+import { fill } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { craftImage, type CraftImage } from "@/lib/media/craft-imagery";
@@ -338,7 +339,7 @@ const PLATE_SEATS = {
  * NO CREDIT OVERLAY, AND NOTHING IS BEING SKIPPED: these are the Centre's own pictures and owe no
  * attribution. `craftSheet` carries no licence fields to render even if one wanted to.
  */
-function CineSheetPlate({ sheet, className }: { sheet: CraftSheet; className?: string }) {
+function CineSheetPlate({ sheet, alt, className }: { sheet: CraftSheet; alt: string; className?: string }) {
   return (
     <div className={cn("rounded-lg bg-purple-950/70 p-2.5 shadow-2xl ring-1", className)}>
       {/* `rounded-sm` (8px) inside `rounded-lg` (16px) with 10px of padding: concentric radii want
@@ -349,7 +350,7 @@ function CineSheetPlate({ sheet, className }: { sheet: CraftSheet; className?: s
           src={sheet.src}
           // Named as what it is. A sheet is a plate OF photographs, and calling it "Wood crafts"
           // alone would promise a screen-reader user one picture of one thing.
-          alt={`A plate of photographs of ${sheet.title.toLowerCase()}`}
+          alt={alt}
           width={sheet.width}
           height={sheet.height}
           // The column is 0.9fr of a 84rem shell: about 40vw from `lg` up, and never rendered below
@@ -384,16 +385,22 @@ function CineSheetPlate({ sheet, className }: { sheet: CraftSheet; className?: s
  */
 function CinePlateMount({
   plate,
-  seat
+  seat,
+  locale
 }: {
   plate: CinePlate;
   seat: (typeof PLATE_SEATS)[keyof typeof PLATE_SEATS];
+  locale: Locale;
 }) {
   if (plate.kind === "sheet") {
+    const shared = messagesFor(locale).shared;
+    const sheets: Readonly<Record<string, string>> = shared.sheets;
+    const title = plate.sheet.title;
+    const alt = fill(shared.hero.plateAlt, { title: (sheets[title] ?? title).toLowerCase() });
     return (
       <div data-cine-drift={seat.drift}>
         <div className={seat.tilt}>
-          <CineSheetPlate sheet={plate.sheet} className={seat.mount} />
+          <CineSheetPlate sheet={plate.sheet} alt={alt} className={seat.mount} />
         </div>
       </div>
     );
@@ -465,6 +472,9 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicS
   const IMPACT_CHAIN = story.impact;
   const CONVERGING = CONVERGING_SEATS.map((entry, index) => ({ ...entry, word: story.converging[index] ?? "" }));
   const english = locale === DEFAULT_LOCALE ? undefined : "en";
+  /** The two widgets below that place by left offsets read left to right on a right-to-left page too. */
+  const physical = isRtl(locale) ? { dir: "ltr" as const } : {};
+  const reading = isRtl(locale) ? { dir: "rtl" as const } : {};
   /*
    * Movement I's vitrine. Two plates, resolved from the row and then from `CINE_PLATES` — see that
    * constant's header for the order and for why nothing here is a slug typed into a component.
@@ -631,6 +641,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicS
         <div
           aria-hidden="true"
           data-cine-shuttle=""
+          {...physical}
           className="pointer-events-none absolute -z-10 h-3 w-3 -ml-1.5 -mt-1.5 rounded-full"
           style={{
             left: "50%",
@@ -751,8 +762,8 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicS
             {principal ? (
               <PointerDrift depth={12} className="relative hidden lg:block">
                 <div className="flex flex-col gap-10">
-                  <CinePlateMount plate={principal} seat={PLATE_SEATS.principal} />
-                  {second ? <CinePlateMount plate={second} seat={PLATE_SEATS.second} /> : null}
+                  <CinePlateMount plate={principal} seat={PLATE_SEATS.principal} locale={locale} />
+                  {second ? <CinePlateMount plate={second} seat={PLATE_SEATS.second} locale={locale} /> : null}
                 </div>
               </PointerDrift>
             ) : null}
@@ -892,7 +903,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicS
                   <div data-cine-kolam className="w-56 text-gold-300/70 sm:w-72">
                     <KolamMark cols={7} rows={5} className="w-full" />
                   </div>
-                  <div data-cine-ringwheel="" aria-hidden="true" className="absolute inset-0 hidden sm:block">
+                  <div data-cine-ringwheel="" aria-hidden="true" {...physical} className="absolute inset-0 hidden sm:block">
                     {ECOSYSTEM.map((member, index) => {
                       const angle = (index / ECOSYSTEM.length) * Math.PI * 2 - Math.PI / 2;
                       const x = 50 + Math.cos(angle) * 46;
@@ -904,7 +915,9 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicS
                           style={{ left: `${x.toFixed(1)}%`, top: `${y.toFixed(1)}%` }}
                         >
                           <span data-cine-orbit={index} className="block">
-                            <span className={CHIP}>{member}</span>
+                            <span className={CHIP} {...reading}>
+                              {member}
+                            </span>
                           </span>
                         </span>
                       );
@@ -924,6 +937,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicS
                   as="h3"
                   text={story.begins}
                   className={cn(BIG, "mt-5")}
+                  {...(english ? { locale } : {})}
                 />
                 <Reveal delay={0.08}>
                   <p className={cn(SUPPORT, "mt-6 max-w-[48ch]")}>

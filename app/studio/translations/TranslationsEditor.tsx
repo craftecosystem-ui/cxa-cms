@@ -330,7 +330,12 @@ function TranslationRowEditor({
           const label = (
             <>
               {meta.englishName}{" "}
-              <span lang={localeTag(locale)} dir={localeDir(locale)} className="font-normal text-ink-500">
+              <span
+                lang={localeTag(locale)}
+                dir={localeDir(locale)}
+                data-language-name=""
+                className="font-normal text-ink-500"
+              >
                 {meta.nativeName}
               </span>
               <StateBadge dirty={dirty(locale)} translated={translated} />

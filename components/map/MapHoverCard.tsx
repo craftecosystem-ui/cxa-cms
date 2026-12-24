@@ -40,7 +40,7 @@ import { VIEW_BOX } from "@/components/map/projection";
 import { scaleIn } from "@/components/motion/variants";
 import { fillNodes } from "@/components/site/text-nodes";
 import { fill, plural } from "@/lib/i18n/format";
-import type { Locale } from "@/lib/i18n/locales";
+import { isRtl, type Locale } from "@/lib/i18n/locales";
 
 /**
  * The card's width in pixels, WRITTEN TWICE ON PURPOSE — as `w-96` in the class list below and as
@@ -110,10 +110,15 @@ export function MapHoverCard({ pin, ordinal, reduce, strings, locale }: MapHover
 
   const craft = point.craft;
   const sheet = craft?.sheet ?? null;
+  // Placed by a left offset over a map that does not mirror, so it is laid out left to right on a
+  // right-to-left page too, and its sentences read right to left inside it.
+  const rtl = isRtl(locale);
+  const reading = rtl ? "rtl" : undefined;
 
   return (
     <motion.div
       aria-hidden="true"
+      dir={rtl ? "ltr" : undefined}
       variants={scaleIn(reduce)}
       initial="hidden"
       animate="visible"
@@ -133,14 +138,18 @@ export function MapHoverCard({ pin, ordinal, reduce, strings, locale }: MapHover
       }
     >
       {craft ? (
-        <p lang={craft.lang} className="font-display text-base font-bold leading-tight text-ink-900">
+        <p
+          lang={craft.lang}
+          dir={craft.lang === "en" ? undefined : reading}
+          className="font-display text-base font-bold leading-tight text-ink-900"
+        >
           {craft.name}
         </p>
       ) : null}
 
       {/* The ordinal leads, exactly as the old SVG label did, so "3 · Kachchh" still means one thing
           in the picture and in the list. */}
-      <p className={craft ? "mt-1 text-xs text-ink-500" : "text-xs text-ink-500"}>
+      <p dir={reading} className={craft ? "mt-1 text-xs text-ink-500" : "text-xs text-ink-500"}>
         {ordinal ? (
           <span className="font-display font-bold tabular-nums text-purple-700">{ordinal} · </span>
         ) : null}
@@ -181,7 +190,7 @@ export function MapHoverCard({ pin, ordinal, reduce, strings, locale }: MapHover
             picture honest whether the plate was matched to this craft's technique or picked by the
             hash of its slug. See craftSheetFor.ts.
           */}
-          <figcaption className="mt-1.5 text-[11px] leading-snug text-ink-500">
+          <figcaption dir={reading} className="mt-1.5 text-[11px] leading-snug text-ink-500">
             {fillNodes(strings.contactSheet, { title: sheetName(strings, sheet.title) })}
           </figcaption>
         </figure>

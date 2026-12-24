@@ -107,7 +107,6 @@ import { STAGGER } from "@/components/motion/constants";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
-import { sectionLabel } from "@/lib/sections/registry";
 import { safeHref } from "@/lib/safe-href";
 import type { FeatureGridSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
@@ -319,9 +318,16 @@ export interface FeatureGridSectionProps {
    * icon picker, which should carry no language but English.
    */
   readMore?: string;
+  /** The heading it is given out of sight when the editor has left its own empty; handed in the same way. */
+  fallbackHeading?: string;
 }
 
-export function FeatureGridSection({ data, section, readMore = sharedEn.blocks.readMore }: FeatureGridSectionProps) {
+export function FeatureGridSection({
+  data,
+  section,
+  readMore = sharedEn.blocks.readMore,
+  fallbackHeading = sharedEn.blocks.fallbackHeadings.FEATURE_GRID
+}: FeatureGridSectionProps) {
   if (data.items.length === 0) return null;
 
   const heading = data.heading.trim();
@@ -341,13 +347,13 @@ export function FeatureGridSection({ data, section, readMore = sharedEn.blocks.r
           not sections of the page.
 
           A heading an editor cleared is taken OFF SCREEN rather than invented, and the fallback words
-          are the block's own name from `SECTION_REGISTRY` so they come from one place. The margin is
+          are the block's own name, in the page's language (`shared.blocks.fallbackHeadings`). The margin is
           gated on there being something to see, so a header that exists only for the outline does not
           leave 48px of empty space above the first card.
         */}
         <SectionHeading
           eyebrow={eyebrow || undefined}
-          title={heading || sectionLabel(section.type)}
+          title={heading || fallbackHeading}
           titleClassName={heading ? undefined : "sr-only"}
           description={body || undefined}
           className={showsHeader ? "mb-12" : undefined}

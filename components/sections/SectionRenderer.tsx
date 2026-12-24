@@ -264,6 +264,8 @@ interface ExtrasContext {
   resolved: ResolvedSectionData;
   contact: ContactSettings | null;
   locale: Locale;
+  /** The block's validated payload, as its renderer receives it. */
+  data: unknown;
 }
 
 /**
@@ -275,13 +277,22 @@ interface ExtrasContext {
  */
 const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> = {
   // The hero is a client component, so it is handed its words rather than reading them; English needs none.
-  HERO: ({ resolved, locale }) =>
-    locale === DEFAULT_LOCALE
-      ? { resolved }
-      : { resolved, strings: { ...messagesFor(locale).shared.hero, sheets: messagesFor(locale).shared.sheets } },
+  // The story's words travel only with the hero that invites to it.
+  HERO: ({ resolved, locale, data }) => {
+    if (locale === DEFAULT_LOCALE) return { resolved };
+    const messages = messagesFor(locale);
+    const story = (data as Partial<SectionPayloads["HERO"]>).showStory ? { story: messages.home.story } : {};
+    return { resolved, strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story } };
+  },
   // A server component, but this module is also the studio icon picker's, so its words are handed in.
   FEATURE_GRID: ({ resolved, locale }) =>
-    locale === DEFAULT_LOCALE ? { resolved } : { resolved, readMore: messagesFor(locale).shared.blocks.readMore },
+    locale === DEFAULT_LOCALE
+      ? { resolved }
+      : {
+          resolved,
+          readMore: messagesFor(locale).shared.blocks.readMore,
+          fallbackHeading: messagesFor(locale).shared.blocks.fallbackHeadings.FEATURE_GRID
+        },
   RESEARCH_SHOWCASE: ({ resolved, sectionId }) => showcaseFor(resolved.research, sectionId),
   PROJECT_SHOWCASE: ({ resolved, sectionId }) => showcaseFor(resolved.projects, sectionId),
   PEOPLE_SHOWCASE: ({ resolved, sectionId }) => showcaseFor(resolved.people, sectionId),
@@ -309,10 +320,13 @@ const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> =
   // Both are client components, handed their words. The Centre's contact details are settings with no
   // translation, so beside a translated form they are marked English.
   MAP: ({ locale }) => (locale === DEFAULT_LOCALE ? {} : { strings: messagesFor(locale).contact.map }),
-  CONTACT_FORM: ({ contact, locale }) =>
-    locale === DEFAULT_LOCALE
-      ? { contact }
-      : { contact, strings: messagesFor(locale).contact.form, locale, detailsLang: "en" }
+  // `pageDir` is the address's, which an English form on a right-to-left page sits in too.
+  CONTACT_FORM: ({ contact, locale }) => {
+    const page = isRtl(getFrameLocale()) ? { pageDir: "rtl" as const } : {};
+    return locale === DEFAULT_LOCALE
+      ? { contact, ...page }
+      : { contact, strings: messagesFor(locale).contact.form, locale, detailsLang: "en", ...page };
+  }
 };
 
 /**
@@ -515,14 +529,15 @@ function renderSection(
   const parsed = parseSectionData(section.type, section.data);
   if (!parsed.ok) return <SectionProblem section={section} reason={parsed.message} />;
 
+  const data = localizedData ?? parsed.data;
   const buildExtras = EXTRAS[section.type];
   const extras = buildExtras
-    ? buildExtras({ sectionId: section.id, resolved, contact, locale })
+    ? buildExtras({ sectionId: section.id, resolved, contact, locale, data })
     : // Everything not in the table reads named media assets out of `resolved.media`, keyed by asset
       // id. Handing the whole object over costs nothing — it is already built.
       { resolved };
 
-  return <Renderer data={localizedData ?? parsed.data} section={section} locale={locale} {...extras} />;
+  return <Renderer data={data} section={section} locale={locale} {...extras} />;
 }
 
 /**

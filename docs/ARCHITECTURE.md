@@ -1033,7 +1033,9 @@ reader's language (`components/site/EnglishNotice.tsx`): always on a route that 
 and on a translated one only while an English fallback is on screen. Every English block, record or
 frame inside a language page carries `data-lang-frame`, and CSS shows the line through `:has()`, so
 it needs no script and is right on a page cached under ISR. On the routes built from blocks
-SectionRenderer places it after a leading hero, which must stay first to bleed to the top of the page.
+SectionRenderer places it after a leading hero, which must stay first to bleed to the top of the page;
+where such a route has no blocks to render (the composed About page, the home page's index, a page
+with nothing on it yet) the page writes it itself, before its `PageHero`.
 
 The one exception is `PRIVATE_TRANSLATED_ROUTES`: the newsletter's confirm and unsubscribe pages render
 their whole body in the language (§8.10), but keep `noIndex`, the English canonical and no sitemap entry
@@ -1137,7 +1139,8 @@ The language picker names every language in its own script on every page, Englis
 names are set in "CxA Language Names" (`[data-language-name]`): plain `@font-face` rules in
 `globals.css` over twelve tiny files, one per script, cut by the fetcher to exactly the letters of the
 names in `lib/i18n/locales.ts` (24 KB in all). An English page fetches one only when it paints a name:
-the open menu, or the picker on the Accessibility page.
+the open menu, or the picker on the Accessibility page. The studio's Translations screen marks its
+names the same way.
 `npm run font-check` fails when a name changes and the files have not been cut again.
 
 ### 8.11 Right to left
@@ -1172,21 +1175,26 @@ like its surroundings; `mailto:` and `tel:` links, code, and email, phone and UR
 right, so a phone number's groups keep their order.
 
 **What does not mirror.** Inline styles and positions written by script are out of the plugin's reach.
-Some stay LTR, which is harmless; some half-flip, because a class around them flips while the script
-does not, and want `dir="ltr"` on the widget:
+Some stay LTR, which is harmless; the ones that would half-flip, because a class around them flips
+while the script does not, are kept left to right:
 
-- Half-flip: `MapHoverCard` (`style={{ left }}` beside flipped classes), `CinematicScroll` (inline
-  `left: 50%` / `left: x%` beads), `ArcCarousel` (framer `x` and `left: -CARD_WIDTH / 2`), `Popover`
-  (a measured inline `left`),
-  `BeforeAfterSlider` (inline `translate3d`, `clientX` maths and arrow keys), `PigmentDrift` (inline
-  `left: %`), the whole maplibre map.
+- `dir="ltr"` on the widget on an RTL page only, with `dir="rtl"` back on the sentences inside:
+  `MapHoverCard` (`style={{ left }}`), `CinematicScroll`'s shuttle bead and ring of chips (inline
+  `left: 50%` / `left: x%`), `ArcCarousel` (framer `x` and `left: -CARD_WIDTH / 2`), `PigmentDrift`
+  (inline `left: %`), the box maplibre draws in (`MapCanvas`, `CraftMap`) and `BeforeAfterSlider`'s
+  frame (inline `translate3d`, `clientX` maths and arrow keys; its one caller is a route shown in
+  English, already inside a left-to-right frame). Each reads the block's `locale`.
+- `Popover` (a measured inline `left`) is not an island, because its content is the caller's: `align`
+  is mirrored when the anchor reads right to left, and the panel takes the anchor's `dir` where it
+  differs from that of the element it is portalled to.
 - Stays LTR: inline `paddingRight: var(--scroll-gutter)` in `MediaLightbox`, `CinematicStory`, `Dialog`
   and `ToastProvider` (the gutter is on the wrong side only while an overlay is open); arrow-key
   navigation in `MediaLightbox`, `CinematicStory`, `ResearchGraph`, `Calendar` and `Tabs` (ArrowRight
   still means next); `CitationBlock`'s `area.style.left`; pointer effects (`PointerGlow`,
   `ParticleField`, `SplashCursor`), which follow the pointer and need nothing.
-- The contact form's honeypot in `ContactFormSection` sits at inline `left: -9999px`, which in RTL is
-  off the scrollable side and opens a sideways scroll; it wants `inset-inline-start` or `dir="ltr"`.
+- The contact form's honeypot in `ContactFormSection` sits at inline `left: -9999px`, and at `right:
+  -9999px` on an RTL page, where the left is the side that scrolls. The test is the page's direction,
+  not the form's: SectionRenderer hands an English form on an RTL page `pageDir`.
 
 Avoid Tailwind's `rtl:` and `ltr:` variants for anything the plugin already mirrors: they would flip it
 twice.

@@ -108,7 +108,27 @@ export const en = {
     oneEcosystem: "One ecosystem.",
     oneFuture: "One connected future.",
     iit: "IIT Kharagpur",
-    heritage: "Where heritage meets intelligence."
+    heritage: "Where heritage meets intelligence.",
+    /** The hero's invitation to the full-screen story (components/site/story) and its controls. */
+    invite: "Watch the story of the Centre",
+    /** ⚠ Coupled to the scene timings in CinematicStory.tsx, in every language alike. */
+    duration: "a minute and a half",
+    loadFailed: "The story could not load just now — check the connection and press it again.",
+    pause: "Pause",
+    resume: "Resume",
+    skip: "Skip the story",
+    apartLine: "Research. Design. Technology. Community. All initially disconnected.",
+    builtFor: "An ecosystem built for many perspectives.",
+    /** ⚠ Confirm these six against the Centre's actual commitments before launch, in all three languages alike. */
+    audiences: [
+      { name: "For artisans", line: "Making knowledge more visible, connected and discoverable." },
+      { name: "For communities", line: "Supporting the continuity of living cultural knowledge." },
+      { name: "For researchers", line: "Opening new avenues for interdisciplinary research." },
+      { name: "For designers", line: "Connecting contemporary creation with traditional knowledge." },
+      { name: "For students", line: "Creating new opportunities for learning and experimentation." },
+      { name: "For institutions", line: "Enabling collaboration across research, culture and technology." }
+    ],
+    beginExploring: "Begin exploring"
   },
   orb: {
     start: "Let it hear you",

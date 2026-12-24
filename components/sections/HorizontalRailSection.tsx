@@ -287,7 +287,7 @@ export function HorizontalRailSection({
             <Reveal>
               <ArcCarousel
                 items={cards}
-                {...(locale === DEFAULT_LOCALE ? {} : { strings: messagesFor(locale).shared.carousel })}
+                {...(locale === DEFAULT_LOCALE ? {} : { strings: messagesFor(locale).shared.carousel, locale })}
               />
               {credits.length > 0 ? (
                 // The licence lines for every manifest photograph on the fan — see `arcCardsOf` for

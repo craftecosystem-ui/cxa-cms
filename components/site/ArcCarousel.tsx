@@ -54,6 +54,7 @@ import {
 import { SPRING_SCROLL } from "@/components/motion/constants";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
 import { Button } from "@/components/ui/Button";
+import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { clamp } from "@/lib/utils";
 import { isInternalHref, safeHref } from "@/lib/safe-href";
@@ -74,6 +75,8 @@ export interface ArcCarouselProps {
   items: ArcCarouselItem[];
   /** The fan's words in the page's language. English when absent, which is what an English page passes. */
   strings?: ArcCarouselStrings;
+  /** The block's language. On a right-to-left page the fan keeps its left-to-right geometry. */
+  locale?: Locale;
 }
 
 export type ArcCarouselStrings = typeof sharedEn.carousel;
@@ -96,16 +99,16 @@ const CENTRE_TOP = 24 + CARD_HEIGHT / 2 + RADIUS;
 /** How far a finger travels to turn the fan one card. Shorter reads twitchy, longer reads stiff. */
 const DRAG_PER_STEP = 180;
 
-export function ArcCarousel({ items, strings = sharedEn.carousel }: ArcCarouselProps) {
+export function ArcCarousel({ items, strings = sharedEn.carousel, locale = DEFAULT_LOCALE }: ArcCarouselProps) {
   // Split from `ArcFan` so this guard sits before any hook rather than between them. The section
   // already states the empty case in words; a bare stage here would draw an empty box with two
   // working buttons — and hand framer inverted drag constraints (left 180, right 0).
   if (items.length === 0) return null;
 
-  return <ArcFan items={items} strings={strings} />;
+  return <ArcFan items={items} strings={strings} rtl={isRtl(locale)} />;
 }
 
-function ArcFan({ items, strings }: { items: ArcCarouselItem[]; strings: ArcCarouselStrings }) {
+function ArcFan({ items, strings, rtl }: { items: ArcCarouselItem[]; strings: ArcCarouselStrings; rtl: boolean }) {
   const reduce = useReducedMotionPreference();
   const lastIndex = items.length - 1;
 
@@ -200,7 +203,9 @@ function ArcFan({ items, strings }: { items: ArcCarouselItem[]; strings: ArcCaro
   const dragging = useRef(false);
 
   return (
-    <div>
+    // Turned by x offsets, a drag and `left` positions, so laid out left to right on a right-to-left
+    // page too; each card's words read right to left inside it.
+    <div dir={rtl ? "ltr" : undefined}>
       {/*
         The stage. `h-120` is the whole arc drawing: tall enough for the centred card plus the
         drop of its neighbours down the curve, and everything past the curve is clipped here.
@@ -269,6 +274,7 @@ function ArcFan({ items, strings }: { items: ArcCarouselItem[]; strings: ArcCaro
                   rotation={rotation}
                   onCentre={turnTo}
                   noPicture={strings.noPicture}
+                  rtl={rtl}
                 />
               ))}
             </motion.ol>
@@ -313,13 +319,15 @@ function ArcCard({
   index,
   rotation,
   onCentre,
-  noPicture
+  noPicture,
+  rtl
 }: {
   item: ArcCarouselItem;
   index: number;
   rotation: MotionValue<number>;
   onCentre: (index: number) => void;
   noPicture: string;
+  rtl: boolean;
 }) {
   /** Degrees between this card and the stage's centre line, always positive. */
   const offset = useTransform(rotation, (value) => Math.abs(value + index * STEP_DEGREES));
@@ -354,10 +362,12 @@ function ArcCard({
       ) : (
         // Stated rather than blank — an editor who can see the hole can fill it (contract §1.6).
         <div className="flex aspect-4/5 w-full items-center justify-center bg-surface-100 p-6">
-          <p className="text-center text-xs text-ink-500">{noPicture}</p>
+          <p dir={rtl ? "rtl" : undefined} className="text-center text-xs text-ink-500">
+            {noPicture}
+          </p>
         </div>
       )}
-      <span className="block px-4 pb-4 pt-3">
+      <span dir={rtl ? "rtl" : undefined} className="block px-4 pb-4 pt-3">
         {/*
           A real `<h3>`, exactly as the rail's cards carry — the section renders its own heading (or
           an `sr-only` fallback) partly so these do not hang off the `<h1>` with a level missing, and

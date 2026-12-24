@@ -48,6 +48,7 @@ import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent, t
 
 import { MediaImage } from "@/components/ui/MediaImage";
 import type { LightboxItem } from "@/components/site/MediaLightbox";
+import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { clamp, cn } from "@/lib/utils";
 
 /** Percentage moved by one arrow press, and by one Page Up/Down. */
@@ -68,6 +69,12 @@ export interface BeforeAfterSliderProps {
   /** `sizes` for both images. Pass the real column width; the default assumes a full-width block. */
   sizes?: string;
   className?: string;
+  /**
+   * The labels' language. On a right-to-left page the frame stays left to right, because the seam
+   * is measured from its left edge. Its one caller is on a route shown in English, inside a
+   * left-to-right frame already (lib/i18n/route.tsx), so nothing passes it yet.
+   */
+  locale?: Locale;
 }
 
 export function BeforeAfterSlider({
@@ -78,8 +85,11 @@ export function BeforeAfterSlider({
   caption,
   initialPosition = 50,
   sizes = "(min-width: 1024px) 60vw, 100vw",
-  className
+  className,
+  locale = DEFAULT_LOCALE
 }: BeforeAfterSliderProps) {
+  // The two labels inside are single words, so they read correctly in the left-to-right frame.
+  const rtl = isRtl(locale);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [position, setPosition] = useState(() => clamp(initialPosition, 0, 100));
   const [dragging, setDragging] = useState(false);
@@ -161,6 +171,7 @@ export function BeforeAfterSlider({
     <figure className={cn("min-w-0", className)}>
       <div
         ref={frameRef}
+        dir={rtl ? "ltr" : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}

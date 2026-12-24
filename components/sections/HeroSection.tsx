@@ -109,9 +109,11 @@ import { HeroStat, type HeroFigure } from "@/components/sections/hero/HeroStat";
 import { ScrollCue } from "@/components/sections/hero/ScrollCue";
 import { LinkButton } from "@/components/ui/Button";
 import { StoryInvite } from "@/components/site/story/StoryInvite";
+import type { StoryWords } from "@/components/site/story/storyShared";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { craftSheet, type CraftSheet } from "@/lib/media/craft-sheets";
 import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { pictureFromMap } from "@/lib/media/screens";
 import { pickVariant, publicObjectUrl } from "@/lib/media/url";
@@ -168,9 +170,12 @@ export interface HeroSectionProps {
   figures?: readonly HeroFigure[];
   /** The hero's own words and the plates' names, in the page's language. English when absent. */
   strings?: HeroStrings;
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
 }
 
-export type HeroStrings = typeof sharedEn.hero & { sheets: Readonly<Record<string, string>> };
+/** `story` is there only for a hero that invites to the story; the invitation reads English without it. */
+export type HeroStrings = typeof sharedEn.hero & { sheets: Readonly<Record<string, string>>; story?: StoryWords };
 
 const ENGLISH_HERO: HeroStrings = { ...sharedEn.hero, sheets: sharedEn.sheets };
 
@@ -438,7 +443,14 @@ const PICTURE_SIZES = "120vw";
 const POINTER_WASH_GRADIENT =
   "radial-gradient(48rem 48rem at 50% 50%, oklch(0.7 0.145 80 / 0.17) 0%, oklch(0.56 0.205 305 / 0.14) 34%, transparent 68%)";
 
-export function HeroSection({ data, section, resolved, figures = [], strings = ENGLISH_HERO }: HeroSectionProps) {
+export function HeroSection({
+  data,
+  section,
+  resolved,
+  figures = [],
+  strings = ENGLISH_HERO,
+  locale = DEFAULT_LOCALE
+}: HeroSectionProps) {
   const reduce = useReducedMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -848,6 +860,7 @@ export function HeroSection({ data, section, resolved, figures = [], strings = E
             intensity={editorial ? "quiet" : "full"}
             interactive={pointerFine && !reduce && !canvasAllowed}
             focus={align}
+            locale={locale}
             className="absolute inset-0"
           />
         </motion.div>
@@ -1010,7 +1023,7 @@ export function HeroSection({ data, section, resolved, figures = [], strings = E
                 this section (see StoryInvite).
               */
               <motion.div data-reveal="" variants={riseItem(reduce)} className="mt-6">
-                <StoryInvite />
+                <StoryInvite {...(strings.story ? { words: strings.story, locale } : {})} />
               </motion.div>
             ) : null}
 

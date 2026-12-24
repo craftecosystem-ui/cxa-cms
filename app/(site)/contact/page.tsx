@@ -374,6 +374,7 @@ export default async function ContactPage() {
           section={syntheticSection("contact-map", "MAP")}
           strings={t.map}
           placeLang={english}
+          {...(english ? { locale } : {})}
         />
       </div>
 

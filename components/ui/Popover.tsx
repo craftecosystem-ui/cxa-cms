@@ -35,6 +35,10 @@
  * IT DELIBERATELY DOES NOT TRAP FOCUS. A picker that swallows the keyboard is worse than the
  * `<select>` it replaces. Only the two ends of the tab order are intercepted: stepping off either end
  * closes the panel and returns focus to the anchor, so the reader continues from where they were.
+ *
+ * `align` FOLLOWS THE ANCHOR'S DIRECTION. The panel is placed by a measured `left`, so on a
+ * right-to-left page "start" is the anchor's right edge, and the panel takes the anchor's `dir` where
+ * it differs from where it is portalled: an English block on an Urdu page opens an English panel.
  */
 
 import {
@@ -112,6 +116,10 @@ interface Placement {
   width: number | undefined;
   maxHeight: number;
   side: PopoverSide;
+  /** `align` as an edge of the screen: "start" is the right edge for an anchor that reads right to left. */
+  edge: PopoverAlign;
+  /** The anchor's direction, only where it is not the portal target's. */
+  dir: "ltr" | "rtl" | undefined;
 }
 
 /**
@@ -127,6 +135,12 @@ const ORIGIN_X: Record<PopoverAlign, string> = {
   start: "left",
   center: "center",
   end: "right"
+};
+
+const MIRRORED: Record<PopoverAlign, PopoverAlign> = {
+  start: "end",
+  center: "center",
+  end: "start"
 };
 
 export function Popover({
@@ -198,14 +212,18 @@ export function Popover({
     const room = resolvedSide === "top" ? roomAbove : roomBelow;
     const maxHeight = Math.max(MIN_PANEL_HEIGHT, room);
 
+    const direction = getComputedStyle(anchor).direction === "rtl" ? "rtl" : "ltr";
+    const around = panel.parentElement ? getComputedStyle(panel.parentElement).direction : "ltr";
+    const edge = direction === "rtl" ? MIRRORED[align] : align;
+
     const top =
       resolvedSide === "top"
         ? Math.max(GUTTER, rect.top - GUTTER - Math.min(panelHeight, maxHeight))
         : rect.bottom + GUTTER;
 
     let left = rect.left;
-    if (align === "end") left = rect.right - panelWidth;
-    if (align === "center") left = rect.left + rect.width / 2 - panelWidth / 2;
+    if (edge === "end") left = rect.right - panelWidth;
+    if (edge === "center") left = rect.left + rect.width / 2 - panelWidth / 2;
     left = clamp(left, GUTTER, Math.max(GUTTER, viewportWidth - panelWidth - GUTTER));
 
     const next: Placement = {
@@ -215,7 +233,9 @@ export function Popover({
       left: Math.round(left),
       width: matchAnchorWidth ? Math.round(rect.width) : width,
       maxHeight: Math.round(maxHeight),
-      side: resolvedSide
+      side: resolvedSide,
+      edge,
+      dir: direction === around ? undefined : direction
     };
 
     setPlacement((current) =>
@@ -224,7 +244,9 @@ export function Popover({
       current.left === next.left &&
       current.width === next.width &&
       current.maxHeight === next.maxHeight &&
-      current.side === next.side
+      current.side === next.side &&
+      current.edge === next.edge &&
+      current.dir === next.dir
         ? current
         : next
     );
@@ -379,6 +401,7 @@ export function Popover({
           }}
           data-popover
           id={id}
+          dir={placement?.dir}
           role={role}
           aria-label={label}
           aria-labelledby={labelledBy}
@@ -399,7 +422,7 @@ export function Popover({
             maxHeight: placement?.maxHeight,
             zIndex,
             // Growing from the edge nearest the anchor is what makes the panel read as belonging to it.
-            transformOrigin: `${ORIGIN_X[align]} ${resolvedSide === "top" ? "bottom" : "top"}`
+            transformOrigin: `${ORIGIN_X[placement?.edge ?? align]} ${resolvedSide === "top" ? "bottom" : "top"}`
           }}
           className={cn(
             "overflow-y-auto overscroll-contain rounded-lg border border-line-200 bg-card p-1.5 shadow-panel outline-hidden",

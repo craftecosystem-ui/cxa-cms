@@ -89,6 +89,8 @@ export interface ContactFormSectionProps {
   locale?: Locale;
   /** The language of the contact details when it is not the page's, as `lang` on those lines. */
   detailsLang?: string;
+  /** The page's direction when it is right to left and `locale` does not say so: an English form there. */
+  pageDir?: "rtl";
 }
 
 export function ContactFormSection({
@@ -97,7 +99,8 @@ export function ContactFormSection({
   contact = null,
   strings = contactEn.form,
   locale = DEFAULT_LOCALE,
-  detailsLang
+  detailsLang,
+  pageDir
 }: ContactFormSectionProps) {
   const formRef = useRef<HTMLFormElement | null>(null);
   const confirmationRef = useRef<HTMLDivElement | null>(null);
@@ -356,10 +359,15 @@ export function ContactFormSection({
                   THE HONEYPOT. Off screen rather than `display: none`, because the cheapest scripts
                   skip hidden fields but fill everything that has a label. `aria-hidden` and
                   `tabIndex={-1}` together mean no keyboard and no screen reader can reach it.
+                  Off the right edge on a right-to-left page: there the left is where the page scrolls to.
                 */}
                 <div
                   aria-hidden="true"
-                  style={{ position: "absolute", left: "-9999px", top: 0 }}
+                  style={{
+                    position: "absolute",
+                    ...((pageDir ?? localeDir(locale)) === "rtl" ? { right: "-9999px" } : { left: "-9999px" }),
+                    top: 0
+                  }}
                   className="h-px w-px overflow-hidden"
                 >
                   <label htmlFor={`${HONEYPOT_FIELD}-field`}>{strings.honeypot}</label>

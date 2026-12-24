@@ -65,6 +65,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionRenderer, sectionsOwnPageTitle } from "@/components/sections/SectionRenderer";
 import { CardGrid } from "@/components/site/CardGrid";
 import { DefinitionList, type DefinitionItem } from "@/components/site/DefinitionList";
+import { EnglishNotice } from "@/components/site/EnglishNotice";
 import { EntityCard } from "@/components/site/EntityCard";
 import { PageHero } from "@/components/site/PageHero";
 import { BreadcrumbJsonLd } from "@/components/site/Breadcrumbs";
@@ -76,7 +77,7 @@ import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { getMessages } from "@/lib/i18n/messages";
-import { getRequestLocale } from "@/lib/i18n/request";
+import { getFrameLocale, getRequestLocale } from "@/lib/i18n/request";
 import { prisma } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
@@ -136,8 +137,29 @@ async function settingsBook(locale: Locale, values: readonly string[]): Promise<
   );
 }
 
-function inEnglish(value: string, locale: Locale) {
-  return locale === DEFAULT_LOCALE ? value : <span lang="en">{value}</span>;
+/**
+ * English on a language page. `fallback` is English shown for want of a translation, which the line
+ * at the top of the page then owns up to; the Centre's name and its address are English in every
+ * language, and are not.
+ */
+function inEnglish(value: string, locale: Locale, fallback = false) {
+  if (locale === DEFAULT_LOCALE) return value;
+  return fallback ? (
+    <span lang="en" data-lang-frame="">
+      {value}
+    </span>
+  ) : (
+    <span lang="en">{value}</span>
+  );
+}
+
+/** A page title with no translation, marked as such. */
+function titleInEnglish(title: string) {
+  return (
+    <span lang="en" data-lang-frame="">
+      {title}
+    </span>
+  );
 }
 
 /**
@@ -284,7 +306,7 @@ export default async function AboutPage() {
           <BreadcrumbJsonLd items={crumbs} />
         ) : (
           <PageHero
-            title={titleLang ? <span lang={titleLang}>{shownTitle}</span> : shownTitle}
+            title={titleLang ? titleInEnglish(shownTitle) : shownTitle}
             eyebrow={getMessages().about.heroEyebrow}
             breadcrumbs={crumbs}
           />
@@ -500,7 +522,7 @@ async function ComposedAboutPage({ title, titleLang }: { title: string | null; t
   const shownText = (value: string) => {
     if (!value) return "";
     const translated = book.text(value);
-    return translated ?? inEnglish(value, locale);
+    return translated ?? inEnglish(value, locale, true);
   };
   // The hero takes the tagline where there is one; the standfirst below then carries the longer
   // description. With only one of the two, it is used once and the other section is absent — the same
@@ -553,14 +575,28 @@ async function ComposedAboutPage({ title, titleLang }: { title: string | null; t
     }
   ];
 
+  const hero = (
+    <PageHero
+      eyebrow={inEnglish(branding.siteName, locale)}
+      title={title ? (titleLang ? titleInEnglish(title) : title) : text.titleFallback}
+      description={heroLede ? shownText(heroLede) : undefined}
+      breadcrumbs={aboutCrumbs()}
+    />
+  );
+  // No SectionRenderer here to write the line saying what is in English, so it is written here, first
+  // as on every other page. Shown only when something below carries `data-lang-frame`.
+  const frame = getFrameLocale();
+
   return (
     <>
-      <PageHero
-        eyebrow={inEnglish(branding.siteName, locale)}
-        title={title ? (titleLang ? <span lang={titleLang}>{title}</span> : title) : text.titleFallback}
-        description={heroLede ? shownText(heroLede) : undefined}
-        breadcrumbs={aboutCrumbs()}
-      />
+      {frame === DEFAULT_LOCALE ? (
+        hero
+      ) : (
+        <>
+          <EnglishNotice locale={frame} whole={false} />
+          {hero}
+        </>
+      )}
 
       {standfirst ? (
         <section className="shell pb-4">
@@ -747,5 +783,5 @@ async function ComposedAboutPage({ title, titleLang }: { title: string | null; t
 function roleText(value: string | null, translated: boolean, locale: Locale) {
   const trimmed = value?.trim();
   if (!trimmed) return undefined;
-  return translated ? trimmed : inEnglish(trimmed, locale);
+  return translated ? trimmed : inEnglish(trimmed, locale, true);
 }

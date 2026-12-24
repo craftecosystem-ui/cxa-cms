@@ -35,6 +35,10 @@
  * LOADED ONLY ON INVITATION. `StoryInvite` dynamic-imports this module on hover/press, so none of
  * it — scenes, kolam, choreography — is in any page's first-paint bundle (the same rule the GSAP
  * runtime follows).
+ *
+ * THE WORDS ARE `home.story` of lib/i18n/messages, handed in by the hero on a page in another
+ * language and English otherwise. Portalled out of the hero, the dialog states its own `lang` and
+ * `dir` whenever they differ from the document's — an English hero inside a Hindi page.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -45,8 +49,10 @@ import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
 import { useScrollLock } from "@/components/ui/useScrollLock";
+import { DEFAULT_LOCALE, localeDir, localeTag, type Locale } from "@/lib/i18n/locales";
+import { en as homeEn } from "@/lib/i18n/messages/home/en";
 import { announceTakeover, clearTakeover } from "@/lib/takeover";
-import { AMBIENT, EASE } from "@/components/site/story/storyShared";
+import { AMBIENT, EASE, type SceneProps, type StoryWords } from "@/components/site/story/storyShared";
 import {
   SceneCentre,
   SceneCraft,
@@ -81,9 +87,10 @@ interface SceneDef {
 }
 
 // The timed scenes sum to ~97s and the ending holds for the reader, so the invite says "a minute
-// and a half" — round and honest. If a scene's copy or delays change, re-sum this column and keep
-// the invite's spoken duration truthful. The review's reading-time rule is the floor everywhere: a
-// closing SENTENCE (not a chip or a single word) gets at least ~2.5s between landing and the cut.
+// and a half" (`story.duration`) — round and honest. If a scene's copy or delays change, re-sum this
+// column and keep the invite's spoken duration truthful in every language. The review's
+// reading-time rule is the floor everywhere: a closing SENTENCE (not a chip or a single word) gets at
+// least ~2.5s between landing and the cut.
 const SCENES: SceneDef[] = [
   { id: "craft", duration: 4200, focal: { x: "0vw", y: "0vh", o: 0.4 } },
   { id: "knowing", duration: 5800, focal: { x: "-6vw", y: "-6vh", o: 0.3 } },
@@ -130,46 +137,45 @@ function frameVariants(reduce: boolean): Variants {
 /** One scene, by id. A component so each gets its own element type and React reconciles the swap. */
 function Scene({
   id,
-  reduce,
-  onFinish
-}: {
+  onFinish,
+  ...scene
+}: SceneProps & {
   id: string;
-  reduce: boolean;
   onFinish: () => void;
 }) {
   switch (id) {
     case "craft":
-      return <SceneCraft reduce={reduce} />;
+      return <SceneCraft {...scene} />;
     case "knowing":
-      return <SceneKnowing reduce={reduce} />;
+      return <SceneKnowing {...scene} />;
     case "hands":
-      return <SceneHands reduce={reduce} />;
+      return <SceneHands {...scene} />;
     case "fragments":
-      return <SceneFragments reduce={reduce} />;
+      return <SceneFragments {...scene} />;
     case "question":
-      return <SceneQuestion reduce={reduce} />;
+      return <SceneQuestion {...scene} />;
     case "centre":
-      return <SceneCentre reduce={reduce} />;
+      return <SceneCentre {...scene} />;
     case "idea":
-      return <SceneIdea reduce={reduce} />;
+      return <SceneIdea {...scene} />;
     case "ecosystem":
-      return <SceneEcosystem reduce={reduce} />;
+      return <SceneEcosystem {...scene} />;
     case "enables":
-      return <SceneEnables reduce={reduce} />;
+      return <SceneEnables {...scene} />;
     case "ai":
-      return <SceneAi reduce={reduce} />;
+      return <SceneAi {...scene} />;
     case "maker":
-      return <SceneMaker reduce={reduce} />;
+      return <SceneMaker {...scene} />;
     case "research":
-      return <SceneResearch reduce={reduce} />;
+      return <SceneResearch {...scene} />;
     case "impact":
-      return <SceneImpact reduce={reduce} />;
+      return <SceneImpact {...scene} />;
     case "everyone":
-      return <SceneEveryone reduce={reduce} />;
+      return <SceneEveryone {...scene} />;
     case "convergence":
-      return <SceneConvergence reduce={reduce} />;
+      return <SceneConvergence {...scene} />;
     case "identity":
-      return <SceneIdentity reduce={reduce} onFinish={onFinish} />;
+      return <SceneIdentity {...scene} onFinish={onFinish} />;
     default:
       return null;
   }
@@ -199,10 +205,29 @@ function AmbientGlow({ focal, reduce }: { focal: SceneDef["focal"]; reduce: bool
 export interface CinematicStoryProps {
   /** Called when the story ends, however it ends. The caller unmounts this component in it. */
   onComplete: () => void;
+  /** The story's words in the page's language. English when absent. */
+  words?: StoryWords;
+  /** The language of `words`. */
+  locale?: Locale;
 }
 
-export default function CinematicStory({ onComplete }: CinematicStoryProps) {
+/**
+ * The dialog's own `lang` and `dir`, only where they differ from the document's. Read once on
+ * mount: this module never renders on the server.
+ */
+function ownLanguage(locale: Locale): { lang?: string; dir?: "ltr" | "rtl" } {
+  const root = document.documentElement;
+  const tag = localeTag(locale);
+  const dir = localeDir(locale);
+  return {
+    ...(root.lang === tag ? {} : { lang: tag }),
+    ...((root.dir || "ltr") === dir ? {} : { dir })
+  };
+}
+
+export default function CinematicStory({ onComplete, words = homeEn.story, locale = DEFAULT_LOCALE }: CinematicStoryProps) {
   const reduce = useReducedMotionPreference();
+  const [language] = useState(() => ownLanguage(locale));
 
   const [scene, setScene] = useState(0);
   const [leaving, setLeaving] = useState(false);
@@ -388,7 +413,8 @@ export default function CinematicStory({ onComplete }: CinematicStoryProps) {
       ref={overlayRef}
       role="dialog"
       aria-modal="true"
-      aria-label="The story of the Centre"
+      aria-label={words.title}
+      {...language}
       onClick={advance}
       initial={{ opacity: 0 }}
       animate={{ opacity: leaving ? 0 : 1 }}
@@ -430,7 +456,7 @@ export default function CinematicStory({ onComplete }: CinematicStoryProps) {
             exit="exit"
             className="absolute inset-0"
           >
-            <Scene id={current.id} reduce={reduce} onFinish={finish} />
+            <Scene id={current.id} reduce={reduce} words={words} locale={locale} onFinish={finish} />
           </motion.div>
         </AnimatePresence>
 
@@ -473,7 +499,7 @@ export default function CinematicStory({ onComplete }: CinematicStoryProps) {
             }}
             className="rounded-full px-4 py-2 font-display text-sm font-medium text-white/60 transition-colors hover:text-white focus-visible:outline-logo-cream!"
           >
-            {paused ? "Resume" : "Pause"}
+            {paused ? words.resume : words.pause}
           </button>
           <button
             ref={skipRef}
@@ -484,7 +510,8 @@ export default function CinematicStory({ onComplete }: CinematicStoryProps) {
             }}
             className="rounded-full px-4 py-2 font-display text-sm font-medium text-white/60 transition-colors hover:text-white focus-visible:outline-logo-cream!"
           >
-            Skip the story <span aria-hidden="true">→</span>
+            {`${words.skip} `}
+            <span aria-hidden="true">→</span>
           </button>
         </div>
       </div>

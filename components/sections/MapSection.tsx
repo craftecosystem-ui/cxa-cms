@@ -63,6 +63,7 @@ import { Reveal } from "@/components/motion";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
 import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { en as contactEn } from "@/lib/i18n/messages/contact/en";
 import type { MapSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
@@ -136,6 +137,8 @@ export interface MapCanvasProps {
   /** maplibre's control wording. Omitted, the library's English. */
   controls?: MapControlStrings;
   className?: string;
+  /** The page's language. maplibre places everything by x, so its box stays left to right. */
+  locale?: Locale;
 }
 
 /**
@@ -153,7 +156,8 @@ export function MapCanvas({
   label,
   failedText = contactEn.map.failed,
   controls,
-  className
+  className,
+  locale = DEFAULT_LOCALE
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState(false);
@@ -313,6 +317,7 @@ export function MapCanvas({
     >
       <div
         ref={containerRef}
+        dir={isRtl(locale) ? "ltr" : undefined}
         // `group` and NOT `img`. The obvious choice reads well — the map is a picture — but `img`
         // removes everything inside it from the accessibility tree, and inside it are the zoom
         // buttons. `group` names the area and leaves its controls reachable. Everything the map shows
@@ -361,6 +366,8 @@ export interface MapSectionProps {
   strings?: MapStrings;
   /** The language of the marker label and the address when it is not the page's, as `lang`. */
   placeLang?: string;
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
 }
 
 /**
@@ -373,7 +380,13 @@ function hasLocation(data: MapSectionData): boolean {
   return data.latitude !== 0 || data.longitude !== 0;
 }
 
-export function MapSection({ data, section, strings = contactEn.map, placeLang }: MapSectionProps) {
+export function MapSection({
+  data,
+  section,
+  strings = contactEn.map,
+  placeLang,
+  locale = DEFAULT_LOCALE
+}: MapSectionProps) {
   const located = hasLocation(data);
   const address = data.address.trim();
   const hasHeading = data.heading.trim().length > 0;
@@ -428,6 +441,7 @@ export function MapSection({ data, section, strings = contactEn.map, placeLang }
               }
               failedText={strings.failed}
               controls={strings.controls}
+              locale={locale}
             />
             <MapAttribution label={strings.attribution} creditLang={placeLang} />
           </Reveal>

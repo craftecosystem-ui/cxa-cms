@@ -55,7 +55,6 @@ import { LinkButton } from "@/components/ui/Button";
 import { fill, intlLocales } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
-import { sectionLabel } from "@/lib/sections/registry";
 import type { ActionStep, ActionStepsSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
 import { isExternalHref, safeHref } from "@/lib/safe-href";
@@ -196,7 +195,8 @@ export interface ActionStepsSectionProps {
 }
 
 export function ActionStepsSection({ data, section, locale = DEFAULT_LOCALE }: ActionStepsSectionProps) {
-  const text = messagesFor(locale).shared.blocks.steps;
+  const blocks = messagesFor(locale).shared.blocks;
+  const text = blocks.steps;
   const steps = data.steps.filter(isFilledIn);
   // Consistent with `FeatureGridSection` and `TimelineSection`: a content block with nothing in it
   // renders nothing. A freshly added block is seeded with three steps, so an empty one is only reachable
@@ -318,7 +318,7 @@ export function ActionStepsSection({ data, section, locale = DEFAULT_LOCALE }: A
               the same tab has lost the checklist they were working through. `LinkButton` pairs that with
               `rel="noopener noreferrer"` and a spoken "(opens in a new tab)".
             */}
-            <LinkButton href={href} variant="secondary" newTab={newTab}>
+            <LinkButton href={href} variant="secondary" newTab={newTab} newTabLabel={blocks.opensInNewTab}>
               {ctaLabel || text.openStep}
               {/* Several "Open this step" buttons on one page need distinguishable accessible names.
                   Added only when the editor left the label generic — a label they wrote is already
@@ -338,12 +338,12 @@ export function ActionStepsSection({ data, section, locale = DEFAULT_LOCALE }: A
           ALWAYS RENDERED. Every step's title is an `<h3>`, so a checklist with no `<h2>` of its own takes
           the page from `<h1>` straight to `<h3>` — a level missing from the outline a screen-reader user
           navigates by (contract §11). A heading an editor cleared is taken OFF SCREEN rather than
-          invented, and the fallback words are the block's own name from `SECTION_REGISTRY` so they come
-          from one place.
+          invented, and the fallback words are the block's own name, in the page's language
+          (`shared.blocks.fallbackHeadings`).
         */}
         <SectionHeading
           eyebrow={eyebrow || undefined}
-          title={heading || sectionLabel(section.type)}
+          title={heading || blocks.fallbackHeadings.ACTION_STEPS}
           titleClassName={heading ? undefined : "sr-only"}
           description={body || undefined}
           className={showsHeader ? "mb-12" : undefined}

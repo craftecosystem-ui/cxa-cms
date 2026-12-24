@@ -198,6 +198,8 @@ export interface CraftMapProps {
   /** The map credit is English; marked so when the page is not. */
   creditLang?: string;
   className?: string;
+  /** The page's language. maplibre places everything by x, so its box stays left to right. */
+  locale?: Locale;
 }
 
 interface MapEngine {
@@ -294,7 +296,8 @@ export function CraftMap({
   strings = craftExplorerEn.panes,
   controls = contactEn.map.controls,
   creditLang,
-  className
+  className,
+  locale = DEFAULT_LOCALE
 }: CraftMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [engine, setEngine] = useState<MapEngine | null>(null);
@@ -546,6 +549,7 @@ export function CraftMap({
       <div className="relative overflow-hidden rounded-lg border border-line-200 bg-surface-100">
         <div
           ref={containerRef}
+          dir={isRtl(locale) ? "ltr" : undefined}
           // `group` and NOT `img`: `img` removes everything inside it from the accessibility tree,
           // and inside it are the zoom buttons and every marker. Everything the map shows is repeated
           // as text in the list beside it, so nothing here is available only to someone who can see.
@@ -845,6 +849,7 @@ export function CraftExplorerPanes({
             strings={strings}
             controls={mapControls}
             creditLang={sourceLang}
+            locale={locale}
           />
         ) : (
           <div className="flex h-96 items-center justify-center rounded-lg border border-dashed border-line-200 bg-surface-50 p-6 sm:h-120">
