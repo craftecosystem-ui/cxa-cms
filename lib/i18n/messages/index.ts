@@ -41,6 +41,16 @@ import { bn as researchBn } from "@/lib/i18n/messages/research/bn";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { hi as sharedHi } from "@/lib/i18n/messages/shared/hi";
 import { bn as sharedBn } from "@/lib/i18n/messages/shared/bn";
+import { en as projectsEn } from "@/lib/i18n/messages/projects/en";
+import { en as publicationsEn } from "@/lib/i18n/messages/publications/en";
+import { en as newsEn } from "@/lib/i18n/messages/news/en";
+import { en as eventsEn } from "@/lib/i18n/messages/events/en";
+import { en as galleryEn } from "@/lib/i18n/messages/gallery/en";
+import { en as craftEn } from "@/lib/i18n/messages/craft/en";
+import { en as searchEn } from "@/lib/i18n/messages/search/en";
+import { en as azEn } from "@/lib/i18n/messages/az/en";
+import { en as accessibilityEn } from "@/lib/i18n/messages/accessibility/en";
+import { en as creditsEn } from "@/lib/i18n/messages/credits/en";
 import { as as aboutAs } from "@/lib/i18n/messages/about/as";
 import { as as chromeAs } from "@/lib/i18n/messages/chrome/as";
 import { as as commonAs } from "@/lib/i18n/messages/common/as";
@@ -290,7 +300,17 @@ const ENGLISH = {
   newsletterMail: newsletterMailEn,
   people: peopleEn,
   research: researchEn,
-  shared: sharedEn
+  shared: sharedEn,
+  projects: projectsEn,
+  publications: publicationsEn,
+  news: newsEn,
+  events: eventsEn,
+  gallery: galleryEn,
+  craft: craftEn,
+  search: searchEn,
+  az: azEn,
+  accessibility: accessibilityEn,
+  credits: creditsEn
 };
 
 export type Messages = typeof ENGLISH;
