@@ -42,6 +42,9 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import {
   pickShowcase,
@@ -55,6 +58,8 @@ import { isInternalHref, safeHref } from "@/lib/safe-href";
 import type { CSSProperties } from "react";
 
 export interface PartnerLogosSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: PartnerLogosSectionData;
   section: PageSection;
   /**
@@ -90,8 +95,12 @@ export function PartnerLogosSection({
   resolved,
   rows: given,
   total: givenTotal,
-  droppedIds: givenDropped
+  droppedIds: givenDropped,
+  locale = DEFAULT_LOCALE
 }: PartnerLogosSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
+  // Partners' names are proper names from the database and are never translated.
+  const nameLang = locale === DEFAULT_LOCALE ? undefined : "en";
   const { rows, total: matched } = pickShowcase(resolved?.partners, section.id, {
     rows: given,
     total: givenTotal,
@@ -115,7 +124,7 @@ export function PartnerLogosSection({
         <Reveal>
           <SectionHeading
             eyebrow={eyebrow || undefined}
-            title={heading || "Partners"}
+            title={heading || text.fallbackHeadings.PARTNER_LOGOS}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ Withheld when the heading is off screen: `SectionHeading` gates its trailing link on
@@ -131,13 +140,19 @@ export function PartnerLogosSection({
           <div className="shell">
             <EmptyState
               icon={Handshake}
-              title="No partners to show yet"
-              description="There are no partners to show right now."
+              title={text.partnersEmpty}
+              description={text.partnersEmptyText}
               headingLevel={3}
             />
           </div>
         ) : marquee ? (
-          <PartnerMarquee partners={rows} media={resolved?.media} monochrome={data.monochrome} />
+          <PartnerMarquee
+            partners={rows}
+            media={resolved?.media}
+            monochrome={data.monochrome}
+            newTab={text.opensInNewTab}
+            nameLang={nameLang}
+          />
         ) : (
           <div className="shell">
             <ul className={cn("grid items-center gap-4", COLUMN_CLASS[data.columns])}>
@@ -148,6 +163,8 @@ export function PartnerLogosSection({
                     media={resolved?.media}
                     monochrome={data.monochrome}
                     interactive
+                    newTab={text.opensInNewTab}
+                    nameLang={nameLang}
                   />
                 </li>
               ))}
@@ -157,7 +174,7 @@ export function PartnerLogosSection({
       </div>
 
       <div className="shell">
-        <ShowcaseNote hidden={hidden} matched={matched} link={link} />
+        <ShowcaseNote hidden={hidden} matched={matched} link={link} note={text.partnersNote} />
 
         {/* The CTA's one copy when the heading is off screen — see the note beside `SectionHeading`. */}
         {!heading && link ? (
@@ -175,11 +192,15 @@ export function PartnerLogosSection({
 function PartnerMarquee({
   partners,
   media,
-  monochrome
+  monochrome,
+  newTab,
+  nameLang
 }: {
   partners: PartnerRow[];
   media?: Record<string, MediaRow | undefined>;
   monochrome: boolean;
+  newTab: string;
+  nameLang?: string;
 }) {
   // The variable the `animate-ticker-track` keyframes read. Set inline because a class assembled from
   // a computed duration would be purged by the content scanner.
@@ -200,7 +221,14 @@ function PartnerMarquee({
         <ul className="flex shrink-0 items-center gap-12">
           {partners.map((partner) => (
             <li key={partner.id} className="w-36 shrink-0 sm:w-40">
-              <PartnerLogo partner={partner} media={media} monochrome={monochrome} interactive />
+              <PartnerLogo
+                partner={partner}
+                media={media}
+                monochrome={monochrome}
+                interactive
+                newTab={newTab}
+                nameLang={nameLang}
+              />
             </li>
           ))}
         </ul>
@@ -218,6 +246,8 @@ function PartnerMarquee({
                 media={media}
                 monochrome={monochrome}
                 interactive={false}
+                newTab={newTab}
+                nameLang={nameLang}
               />
             </li>
           ))}
@@ -231,7 +261,9 @@ function PartnerLogo({
   partner,
   media,
   monochrome,
-  interactive
+  interactive,
+  newTab,
+  nameLang
 }: {
   partner: PartnerRow;
   /**
@@ -243,12 +275,15 @@ function PartnerLogo({
   monochrome: boolean;
   /** False for the marquee's duplicate copy, which must hold nothing focusable. */
   interactive: boolean;
+  newTab: string;
+  /** `"en"` on a Hindi or Bengali page, where the name (and the logo's alt, which is the name) is English. */
+  nameLang?: string;
 }) {
   // lib/safe-href.ts: an address it refuses (`javascript:`, `//evil.example`, `/\evil.example`) is
   // treated as no website at all, so the mark is drawn as a statement rather than as a link.
   const external = safeHref(partner.url) ?? "";
 
-  const mark = partner.logo ? (
+  const drawn = partner.logo ? (
     <MediaImage
       media={partner.logo}
       /* The column is `Json?`, so its shape is a claim rather than a proof — safe because the resolver
@@ -283,6 +318,13 @@ function PartnerLogo({
       {partner.name}
     </span>
   );
+  const mark = nameLang ? (
+    <span lang={nameLang} className="contents">
+      {drawn}
+    </span>
+  ) : (
+    drawn
+  );
 
   const frame = "group flex h-20 items-center justify-center rounded-md";
 
@@ -313,7 +355,7 @@ function PartnerLogo({
       {mark}
       {/* A reader whose focus lands on another site with no warning has lost their place and their
           Back button with it. */}
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only">{newTab}</span>
     </a>
   );
 }
@@ -322,11 +364,13 @@ function PartnerLogo({
 function ShowcaseNote({
   hidden,
   matched,
-  link
+  link,
+  note
 }: {
   hidden: number;
   matched: number;
   link?: { href: string; label: string };
+  note: string;
 }) {
   if (hidden === 0) return null;
 
@@ -334,7 +378,7 @@ function ShowcaseNote({
     <p className="mt-8 text-sm text-ink-500">
       {hidden > 0 ? (
         <>
-          Showing {matched - hidden} of {matched} partners.{" "}
+          {fill(note, { shown: matched - hidden, matched })}{" "}
           {link ? (
             <Link href={link.href} className="font-medium text-purple-700 hover:text-purple-800">
               {link.label}

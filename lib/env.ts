@@ -1,5 +1,4 @@
 import "server-only";
-import { CENTRE_NAME } from "@/lib/newsletter/email-kit";
 import { auditIpKeySource, MIN_AUDIT_IP_SECRET_LENGTH } from "./audit-ip";
 import { clientIpConfigurationWarning } from "./request-ip";
 
@@ -274,10 +273,6 @@ function previewOrigin(): string | undefined {
   if (read("VERCEL_ENV") !== "preview") return undefined;
   const host = read("VERCEL_BRANCH_URL") ?? read("VERCEL_URL");
   return host ? `https://${host}` : undefined;
-}
-
-export function siteName(): string {
-  return CENTRE_NAME;
 }
 
 export function cdnBaseUrl(): string | undefined {

@@ -40,6 +40,7 @@ import {
   Images,
   Inbox,
   Image as ImageIcon,
+  Languages,
   LayoutDashboard,
   LayoutTemplate,
   Layers,
@@ -185,6 +186,15 @@ export const STUDIO_NAV: readonly StudioNavEntry[] = [
     icon: LayoutTemplate,
     // The same predicate as Pages, and necessarily so: using a template creates a page, and editing one
     // changes what every colleague's next page starts as.
+    can: canManageStructure,
+    group: "Content"
+  },
+  {
+    href: "/studio/translations",
+    label: "Translations",
+    description:
+      "The Hindi and Bengali for the menus, the footer, the translated pages, role titles, research areas and crafts, written beside the English.",
+    icon: Languages,
     can: canManageStructure,
     group: "Content"
   },

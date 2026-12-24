@@ -151,6 +151,8 @@ export interface LinkButtonProps
    * lost their place in the document and their Back button with it.
    */
   newTab?: boolean;
+  /** The spoken new-tab note in the page's language, with its leading space. */
+  newTabLabel?: string;
   children?: ReactNode;
 }
 
@@ -162,6 +164,7 @@ export function LinkButton({
   iconPosition = "start",
   fullWidth = false,
   newTab = false,
+  newTabLabel = " (opens in a new tab)",
   className,
   children,
   ...rest
@@ -174,7 +177,7 @@ export function LinkButton({
       {Icon && iconPosition === "start" ? <Icon aria-hidden="true" className={glyphClass} /> : null}
       <span>{children}</span>
       {Icon && iconPosition === "end" ? <Icon aria-hidden="true" className={glyphClass} /> : null}
-      {newTab ? <span className="sr-only"> (opens in a new tab)</span> : null}
+      {newTab ? <span className="sr-only">{newTabLabel}</span> : null}
     </>
   );
 

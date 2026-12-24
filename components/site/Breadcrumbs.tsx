@@ -23,6 +23,9 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
+import { localizeHref } from "@/lib/i18n/locales";
+import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -66,9 +69,10 @@ export function Breadcrumbs({ items, tone = "light", className }: BreadcrumbsPro
   if (items.length === 0) return null;
 
   const lastIndex = items.length - 1;
+  const locale = getRequestLocale();
 
   return (
-    <nav aria-label="Breadcrumb" className={className}>
+    <nav aria-label={getMessages().shared.breadcrumbs.label} className={className}>
       <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
         {items.map((item, index) => (
           // The href alone is not unique — a trail can legitimately repeat a path — so the index is
@@ -86,7 +90,7 @@ export function Breadcrumbs({ items, tone = "light", className }: BreadcrumbsPro
                 {item.name}
               </span>
             ) : (
-              <Link href={item.href} className={LINK_CLASS[tone]}>
+              <Link href={localizeHref(item.href, locale)} className={LINK_CLASS[tone]}>
                 {item.name}
               </Link>
             )}
@@ -104,7 +108,8 @@ export function Breadcrumbs({ items, tone = "light", className }: BreadcrumbsPro
  * a sticky sub-header, say) can still emit the structured data from the one array.
  */
 export function breadcrumbTrailJsonLd(items: readonly BreadcrumbItem[]): Record<string, unknown> {
-  return breadcrumbJsonLd(items.map((item) => ({ name: item.name, path: item.href })));
+  const locale = getRequestLocale();
+  return breadcrumbJsonLd(items.map((item) => ({ name: item.name, path: localizeHref(item.href, locale) })));
 }
 
 /**

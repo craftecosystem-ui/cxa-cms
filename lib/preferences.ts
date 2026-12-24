@@ -120,7 +120,7 @@ function toggleAttribute(element: HTMLElement, name: string, on: boolean): void 
 /**
  * The pre-hydration boot script.
  *
- * Rendered as the FIRST, BLOCKING child of `<body>` in app/layout.tsx. Without it every load flashes
+ * Rendered as the FIRST, BLOCKING child of `<body>` in app/root-document.tsx. Without it every load flashes
  * the light theme before React hydrates; without `suppressHydrationWarning` on `<html>` the
  * attributes it writes flood the console with hydration mismatches. Both are intentional and one
  * cannot be removed without the other.

@@ -5,13 +5,17 @@ import { MailX } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PageHero } from "@/components/site/PageHero";
 import { db } from "@/lib/db";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { getMessages, type Messages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { maskEmail } from "@/lib/newsletter/address";
 import {
   NEWSLETTER_PATH,
   NEWSLETTER_UNSUBSCRIBE_ENDPOINT,
-  NEWSLETTER_UNSUBSCRIBE_PATH
+  NEWSLETTER_UNSUBSCRIBE_PATH,
+  newsletterActionFor
 } from "@/lib/newsletter/paths";
-import { newsletterNotice } from "@/lib/newsletter/states";
+import { localizedNewsletterNotice } from "@/lib/newsletter/states";
 import { NEWSLETTER_TOKEN_QUERY_KEY, verifyNewsletterToken } from "@/lib/newsletter/tokens";
 import { pageMetadata } from "@/lib/seo";
 import { StateNotice } from "../StateNotice";
@@ -51,24 +55,27 @@ import { StateNotice } from "../StateNotice";
  *
  * ⚠ `noIndex`. The URL carries a signed token. A crawler that indexed it would publish a working
  * unsubscribe link for a real person's address in a search result — where anybody could use it.
+ *
+ * A non-English subscriber's own messages link to this page in that language
+ * (`/hi/newsletter/unsubscribe`, say), which renders it in that language
+ * (`PRIVATE_TRANSLATED_ROUTES` in lib/i18n/locales.ts) — still `noIndex`, with the English canonical and no
+ * sitemap entry. An issue is in English, so its link opens this English page; the form posts with
+ * `?locale=`, and once the handler finds the subscriber it answers on their own language's page.
  */
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const t = getMessages().newsletterMail.unsubscribePage;
   return pageMetadata({
-    title: "Unsubscribe from the newsletter",
-    description: "Stop the Centre's newsletter being sent to your address. One click, no account needed.",
+    title: t.meta.title,
+    description: t.meta.description,
     path: NEWSLETTER_UNSUBSCRIBE_PATH,
     noIndex: true
   });
 }
 
-const BREADCRUMBS = [
-  { name: "Home", href: "/" },
-  { name: "The newsletter", href: NEWSLETTER_PATH },
-  { name: "Unsubscribe", href: NEWSLETTER_UNSUBSCRIBE_PATH }
-] as const;
+type UnsubscribeText = Messages["newsletterMail"]["unsubscribePage"];
 
 const LINK = "underline decoration-purple-300 underline-offset-2 hover:decoration-purple-700";
 
@@ -82,6 +89,9 @@ export default async function NewsletterUnsubscribePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
+  const locale = getRequestLocale();
+  const t = getMessages().newsletterMail.unsubscribePage;
+  const words = locale === DEFAULT_LOCALE ? null : t.notices;
 
   /**
    * ⚠ A `?state=` CODE WINS OVER THE TOKEN. After the form is posted the handler answers `303` back to this
@@ -89,12 +99,12 @@ export default async function NewsletterUnsubscribePage({
    * whole job is to render the outcome. Verifying first would print "that link could not be read" over a
    * successful unsubscribe — which, on this page of all pages, is the worst possible thing to say.
    */
-  const notice = newsletterNotice("unsubscribe", params.state);
+  const notice = localizedNewsletterNotice("unsubscribe", params.state, words);
   if (notice) {
     return (
-      <UnsubscribeShell>
+      <UnsubscribeShell t={t}>
         <StateNotice notice={notice} />
-        <OtherWaysOut />
+        <OtherWaysOut t={t} locale={locale} />
       </UnsubscribeShell>
     );
   }
@@ -103,24 +113,19 @@ export default async function NewsletterUnsubscribePage({
 
   if (!token) {
     return (
-      <UnsubscribeShell>
+      <UnsubscribeShell t={t}>
         <div className="panel p-6 sm:p-8">
-          <h2 className="display-title text-lg">This page needs the link from a message</h2>
+          <h2 className="display-title text-lg">{t.noToken.heading}</h2>
+          <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">{t.noToken.body}</p>
           <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
-            Every newsletter the Centre sends carries a link at the foot of it that stops them. That link is
-            what identifies the address to remove — it means nobody has to sign in, and it also means nobody
-            else can unsubscribe you. Open any message from the newsletter and use the link inside it.
-          </p>
-          <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
-            If you no longer have a copy,{" "}
-            <Link href="/contact" className={LINK}>
-              write to the Centre
+            {t.noToken.contactBefore}{" "}
+            <Link href={localizeHref("/contact", locale)} className={LINK}>
+              {t.noToken.contactLink}
             </Link>{" "}
-            with the address you would like removed and somebody will remove it by hand. You will not be
-            asked to explain why.
+            {t.noToken.contactAfter}
           </p>
         </div>
-        <OtherWaysOut />
+        <OtherWaysOut t={t} locale={locale} />
       </UnsubscribeShell>
     );
   }
@@ -137,11 +142,11 @@ export default async function NewsletterUnsubscribePage({
      * collapsed because the only thing worth telling this reader is how to get out anyway — which the
      * sentence in lib/newsletter/states.ts does, and which `OtherWaysOut` below repeats in full.
      */
-    const failure = newsletterNotice("unsubscribe", "bad-link");
+    const failure = localizedNewsletterNotice("unsubscribe", "bad-link", words);
     return (
-      <UnsubscribeShell>
+      <UnsubscribeShell t={t}>
         {failure ? <StateNotice notice={failure} /> : null}
-        <OtherWaysOut />
+        <OtherWaysOut t={t} locale={locale} />
       </UnsubscribeShell>
     );
   }
@@ -153,9 +158,9 @@ export default async function NewsletterUnsubscribePage({
   const address = row && row.deletedAt === null ? maskEmail(row.emailKey) : null;
 
   return (
-    <UnsubscribeShell>
+    <UnsubscribeShell t={t}>
       <div className="panel p-6 sm:p-8">
-        <h2 className="display-title text-lg">Stop the newsletter</h2>
+        <h2 className="display-title text-lg">{t.form.heading}</h2>
 
         <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
           {/*
@@ -163,12 +168,12 @@ export default async function NewsletterUnsubscribePage({
             for — so the page proves it has the right address without printing it in full for whoever else
             received the message.
           */}
-          Press the button and{" "}
-          {address ? <strong className="font-semibold text-ink-900">{address}</strong> : "the address this link was sent to"} will be
-          removed from the newsletter immediately. Nothing further will be sent to it.
+          {t.form.addressBefore}{" "}
+          {address ? <strong className="font-semibold text-ink-900">{address}</strong> : t.form.addressFallback}
+          {` ${t.form.addressAfter}`}
         </p>
 
-        <form method="post" action={NEWSLETTER_UNSUBSCRIBE_ENDPOINT} className="mt-6">
+        <form method="post" action={newsletterActionFor(NEWSLETTER_UNSUBSCRIBE_ENDPOINT, locale)} className="mt-6">
           <input type="hidden" name={NEWSLETTER_TOKEN_QUERY_KEY} value={token} />
           {/*
             ⚠ `variant="danger"` WOULD BE WRONG HERE, and the choice is worth a line. Red is the colour this
@@ -178,29 +183,30 @@ export default async function NewsletterUnsubscribePage({
             neutral rather than error.
           */}
           <Button type="submit" icon={MailX}>
-            Unsubscribe this address
+            {t.form.submit}
           </Button>
         </form>
 
-        <p className="mt-4 text-xs leading-relaxed text-ink-500">
-          What is kept afterwards is a note that this address asked to stop, and nothing else. It is kept on
-          purpose: without it, a later import or a form filled in by somebody else could quietly put you back
-          on the list.
-        </p>
+        <p className="mt-4 text-xs leading-relaxed text-ink-500">{t.form.kept}</p>
       </div>
     </UnsubscribeShell>
   );
 }
 
 /** The frame, so every branch shares one layout and one heading structure. */
-function UnsubscribeShell({ children }: { children: React.ReactNode }) {
+function UnsubscribeShell({ t, children }: { t: UnsubscribeText; children: React.ReactNode }) {
+  const { common, newsletter } = getMessages();
   return (
     <>
       <PageHero
-        eyebrow="The newsletter"
-        title="Unsubscribe"
-        description="Stopping the newsletter takes one click and needs no account. Nobody will ask you why, and nothing else about you is kept."
-        breadcrumbs={BREADCRUMBS}
+        eyebrow={t.hero.eyebrow}
+        title={t.hero.title}
+        description={t.hero.description}
+        breadcrumbs={[
+          { name: common.home, href: "/" },
+          { name: newsletter.hero.breadcrumb, href: NEWSLETTER_PATH },
+          { name: t.breadcrumb, href: NEWSLETTER_UNSUBSCRIBE_PATH }
+        ]}
       />
       <section className="shell pb-24">
         <div className="shell-narrow flex flex-col gap-8 px-0">{children}</div>
@@ -216,26 +222,19 @@ function UnsubscribeShell({ children }: { children: React.ReactNode }) {
  * because the whole argument of this page is that no branch may be a dead end: a reader whose link will not
  * work has to leave this page knowing two things that still would.
  */
-function OtherWaysOut() {
+function OtherWaysOut({ t, locale }: { t: UnsubscribeText; locale: Locale }) {
   return (
     <div className="panel p-6 sm:p-8">
-      <h2 className="display-title text-lg">Other ways to stop it</h2>
+      <h2 className="display-title text-lg">{t.otherWays.heading}</h2>
       <ul className="prose-measure mt-3 flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed text-ink-700">
+        <li>{t.otherWays.newer}</li>
         <li>
-          The link at the foot of any newer message from the newsletter does the same job. Those links do not
-          expire, so the newest copy you have will work.
-        </li>
-        <li>
-          <Link href="/contact" className={LINK}>
-            Write to the Centre
+          <Link href={localizeHref("/contact", locale)} className={LINK}>
+            {t.otherWays.contactLink}
           </Link>{" "}
-          with the address you want removed. Somebody will remove it by hand, and you will not be asked to
-          explain why.
+          {t.otherWays.contactAfter}
         </li>
-        <li>
-          Marking a message as junk in your own email app stops it reaching you, but the Centre never
-          finds out — so the address stays on the list. One of the two above is better for both sides.
-        </li>
+        <li>{t.otherWays.junk}</li>
       </ul>
     </div>
   );

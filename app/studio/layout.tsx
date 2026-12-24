@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
+import { RootDocument, rootMetadata, rootViewport } from "@/app/root-document";
 import { currentUser } from "@/lib/auth/current-user";
+import { siteName } from "@/lib/site-name";
 import { UnsavedChangesProvider } from "@/components/studio/useUnsavedChanges";
 import { ConfirmProvider } from "@/components/ui/ConfirmProvider";
 import { StudioShell } from "@/components/studio/StudioShell";
@@ -42,7 +44,7 @@ import { StudioShell } from "@/components/studio/StudioShell";
  *
  * WHAT IS DELIBERATELY ABSENT:
  *
- *   • `ToastProvider` and `PreferencesProvider` — both are mounted once in `app/layout.tsx`. A nested
+ *   • `ToastProvider` and `PreferencesProvider` — both are mounted once in `RootDocument`. A nested
  *     `ToastProvider` renders a second `aria-live` region and a screen reader reads every notice twice;
  *     a nested `PreferencesProvider` shadows the real one, so the studio's theme toggle would stop
  *     moving the public site's theme.
@@ -65,13 +67,23 @@ import { StudioShell } from "@/components/studio/StudioShell";
  * confirm machinery has to be reachable from inside the guard's subtree, not the other way round.
  */
 
-export const metadata: Metadata = {
-  // Belt and braces. `next.config.ts` already sends `X-Robots-Tag: noindex` for `/studio/:path*` and
-  // the proxy repeats it on the redirects, but a header is invisible when you are reading the HTML
-  // and a crawler that only honours the meta tag is still a crawler.
-  robots: { index: false, follow: false },
-  title: { default: "Studio", template: "%s · Studio" }
-};
+/**
+ * A root layout (app/root-document.tsx), so the document metadata is declared here as well. The
+ * default title is written out as the site-wide template would have made it, "Studio · <site name>".
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const [root, name] = await Promise.all([rootMetadata(), siteName()]);
+  return {
+    ...root,
+    // Belt and braces. `next.config.ts` already sends `X-Robots-Tag: noindex` for `/studio/:path*` and
+    // the proxy repeats it on the redirects, but a header is invisible when you are reading the HTML
+    // and a crawler that only honours the meta tag is still a crawler.
+    robots: { index: false, follow: false },
+    title: { default: `Studio · ${name}`, template: "%s · Studio" }
+  };
+}
+
+export const viewport: Viewport = rootViewport;
 
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
@@ -79,13 +91,15 @@ export default async function StudioLayout({ children }: { children: React.React
   // See the header: the login screen is a child of this segment, so this branch is the one that keeps
   // it renderable. `currentUser()` returns null — not a stale user — when the row has since been
   // deactivated or soft-deleted, so a token outliving its account lands here too.
-  if (!user) return <>{children}</>;
+  if (!user) return <RootDocument lang="en">{children}</RootDocument>;
 
   return (
-    <StudioShell user={user}>
-      <UnsavedChangesProvider>
-        <ConfirmProvider>{children}</ConfirmProvider>
-      </UnsavedChangesProvider>
-    </StudioShell>
+    <RootDocument lang="en">
+      <StudioShell user={user}>
+        <UnsavedChangesProvider>
+          <ConfirmProvider>{children}</ConfirmProvider>
+        </UnsavedChangesProvider>
+      </StudioShell>
+    </RootDocument>
   );
 }

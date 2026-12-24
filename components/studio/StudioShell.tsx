@@ -16,7 +16,7 @@
  *      profile). An unguarded read here would throw during the shell's first effect and leave the
  *      whole CMS unrendered because somebody's browser will not remember a sidebar width.
  *   4. NO SmoothScroll, NO ToastProvider, NO PreferencesProvider. Lenis makes landing on a table row
- *      feel broken; the other two are mounted once in `app/layout.tsx`, and a nested copy shadows the
+ *      feel broken; the other two are mounted once in `app/root-document.tsx`, and a nested copy shadows the
  *      real one — a second toast viewport announces every notice twice and can open behind the first.
  *
  * THE SLIDE-OVER IS A REAL MODAL, SO IT CARRIES A REAL FOCUS TRAP. It declares `role="dialog"` and

@@ -3,6 +3,7 @@ import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Compass, Search } from "lucide-react";
 
 import { SectionRenderer, sectionsOwnPageTitle } from "@/components/sections/SectionRenderer";
+import { EnglishNotice } from "@/components/site/EnglishNotice";
 import { PageHero } from "@/components/site/PageHero";
 import { LinkButton } from "@/components/ui/Button";
 import {
@@ -15,6 +16,8 @@ import {
 } from "@/lib/pages";
 import { resolveSectionData } from "@/lib/sections/resolve";
 import { prerenderParams } from "@/lib/prerender";
+import { DEFAULT_LOCALE, LOCALE_SEGMENT, PREFIXED_LOCALES } from "@/lib/i18n/locales";
+import { getFrameLocale } from "@/lib/i18n/request";
 
 /**
  * Every CMS-driven page that is not the homepage.
@@ -84,7 +87,11 @@ const RESERVED_PREFIXES = new Set([
   "console",
   "api",
   // app/moved/route.ts, the counted hop every page redirect goes through.
-  "moved"
+  "moved",
+  // Every served language's address, and the folder they are all served from (app/locale/[lang],
+  // reached through the rewrite in next.config.ts; docs/ARCHITECTURE.md §8).
+  ...PREFIXED_LOCALES,
+  LOCALE_SEGMENT
 ]);
 
 /**
@@ -206,7 +213,7 @@ export default async function CmsPage({ params }: CmsPageProps) {
   // between a header and a footer reads as a site that has broken (contract §1.6). So it says what is
   // true, under the title the editor gave it, and offers the way onward that actually helps.
   if (!hasContent) {
-    return (
+    const empty = (
       <PageHero
         eyebrow="Nothing here yet"
         title={page.title}
@@ -224,6 +231,16 @@ export default async function CmsPage({ params }: CmsPageProps) {
           </>
         }
       />
+    );
+    // With no blocks there is no SectionRenderer to write the line saying the page is in English.
+    const frame = getFrameLocale();
+    return frame === DEFAULT_LOCALE ? (
+      empty
+    ) : (
+      <>
+        <EnglishNotice locale={frame} whole />
+        {empty}
+      </>
     );
   }
 

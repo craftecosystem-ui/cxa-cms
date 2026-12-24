@@ -44,11 +44,16 @@ import {
   type ResearchAreaRow,
   type ResolvedSectionData
 } from "@/lib/sections/resolve";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import type { ResearchShowcaseSectionData } from "@/lib/sections/schema";
 import { safeHref } from "@/lib/safe-href";
 import { cn, stableHash, truncateWords } from "@/lib/utils";
 
 export interface ResearchShowcaseSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: ResearchShowcaseSectionData;
   section: PageSection;
   /**
@@ -85,8 +90,10 @@ export function ResearchShowcaseSection({
   resolved,
   rows: given,
   total: givenTotal,
-  droppedIds: givenDropped
+  droppedIds: givenDropped,
+  locale = DEFAULT_LOCALE
 }: ResearchShowcaseSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   const { rows, total: matched } = pickShowcase(resolved?.research, section.id, {
     rows: given,
     total: givenTotal,
@@ -113,7 +120,7 @@ export function ResearchShowcaseSection({
             eyebrow={eyebrow || undefined}
             // An editor who cleared the heading wanted no heading ON SCREEN, not a list with no name
             // in the document outline. `sr-only` keeps the outline intact and the page as asked.
-            title={heading || "Research areas"}
+            title={heading || text.researchHeading}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ WITHHELD WHEN THE HEADING IS OFF SCREEN. `SectionHeading` gates its trailing link on
@@ -130,19 +137,18 @@ export function ResearchShowcaseSection({
             stagger
             empty={{
               icon: Microscope,
-              title: "No research areas to show yet",
-              description:
-                "There are no research areas to show right now.",
+              title: text.researchEmptyTitle,
+              description: text.researchEmptyText,
               headingLevel: 3
             }}
           >
             {rows.map((area) => (
-              <ResearchAreaCard key={area.id} area={area} />
+              <ResearchAreaCard key={area.id} area={area} exploreLabel={text.exploreArea} locale={locale} />
             ))}
           </CardGrid>
         </div>
 
-        <ShowcaseNote hidden={hidden} matched={matched} link={link} />
+        <ShowcaseNote hidden={hidden} matched={matched} link={link} note={text.researchNote} />
 
         {/* The CTA's ONE copy when the heading is off screen: the link was deliberately not handed
             to `SectionHeading` above, so the "see everything" route needs its own row rather than
@@ -159,7 +165,15 @@ export function ResearchShowcaseSection({
   );
 }
 
-function ResearchAreaCard({ area }: { area: ResearchAreaRow }) {
+function ResearchAreaCard({
+  area,
+  exploreLabel,
+  locale
+}: {
+  area: ResearchAreaRow;
+  exploreLabel: string;
+  locale: Locale;
+}) {
   const accent = accentOf(area.accentColor);
   // A deterministic id: a Server Component has no `useId`, and `aria-labelledby` needs one.
   const titleId = `research-area-${stableHash(area.slug).toString(36)}`;
@@ -185,7 +199,7 @@ function ResearchAreaCard({ area }: { area: ResearchAreaRow }) {
         See components/site/EntityCard.tsx for why the two obvious shapes are both wrong.
       */}
       <Link
-        href={`/research/${area.slug}`}
+        href={localizeHref(`/research/${area.slug}`, locale)}
         aria-labelledby={titleId}
         className="absolute inset-0 rounded-lg"
       />
@@ -216,7 +230,7 @@ function ResearchAreaCard({ area }: { area: ResearchAreaRow }) {
             style={accent ? { backgroundColor: accent } : undefined}
             className={cn("h-2 w-2 shrink-0 rounded-full", accent ? undefined : "bg-purple-300")}
           />
-          Explore this area
+          {exploreLabel}
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </p>
       </div>
@@ -234,11 +248,13 @@ function ResearchAreaCard({ area }: { area: ResearchAreaRow }) {
 function ShowcaseNote({
   hidden,
   matched,
-  link
+  link,
+  note
 }: {
   hidden: number;
   matched: number;
   link?: { href: string; label: string };
+  note: string;
 }) {
   if (hidden === 0) return null;
 
@@ -246,7 +262,7 @@ function ShowcaseNote({
     <p className="mt-8 text-sm text-ink-500">
       {hidden > 0 ? (
         <>
-          Showing {matched - hidden} of {matched} research areas.{" "}
+          {fill(note, { shown: matched - hidden, matched })}{" "}
           {link ? (
             <Link href={link.href} className="font-medium text-purple-700 hover:text-purple-800">
               {link.label}

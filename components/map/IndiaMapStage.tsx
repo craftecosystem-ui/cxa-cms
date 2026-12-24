@@ -20,15 +20,24 @@
 import { useState } from "react";
 
 import { IndiaMap } from "@/components/map/IndiaMap";
-import type { MapPoint } from "@/components/map/layout";
+import type { IndiaMapStrings, MapPoint } from "@/components/map/layout";
 import { MapPlaceList } from "@/components/map/MapPlaceList";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
+
+const ENGLISH: IndiaMapStrings = { ...sharedEn.indiaMap, plateAlt: sharedEn.hero.plateAlt, sheets: sharedEn.sheets };
 
 export function IndiaMapStage({
   points,
-  hrefBase
+  hrefBase,
+  strings = ENGLISH,
+  locale = DEFAULT_LOCALE
 }: {
   points: MapPoint[];
   hrefBase: string;
+  /** The map's words in the page's language. English when absent, which is what an English page passes. */
+  strings?: IndiaMapStrings;
+  locale?: Locale;
 }) {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [pinnedKey, setPinnedKey] = useState<string | null>(null);
@@ -37,6 +46,8 @@ export function IndiaMapStage({
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-12">
       <IndiaMap
         points={points}
+        strings={strings}
+        locale={locale}
         hoveredKey={hoveredKey}
         selectedKey={pinnedKey}
         onHover={setHoveredKey}
@@ -45,6 +56,8 @@ export function IndiaMapStage({
       <MapPlaceList
         points={points}
         hrefBase={hrefBase}
+        strings={strings}
+        locale={locale}
         hoveredKey={hoveredKey ?? pinnedKey}
         onHover={setHoveredKey}
         className="lg:max-h-136 lg:overflow-y-auto lg:overscroll-contain"

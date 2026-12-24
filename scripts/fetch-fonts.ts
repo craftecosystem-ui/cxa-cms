@@ -54,13 +54,40 @@
  * WHAT IT WRITES
  *   fonts/<id>-latin-var.woff2           the roman
  *   fonts/<id>-latin-var-italic.woff2    the true italic, where the family has one
+ *   fonts/<id>-<subset>-var.woff2        a SCRIPT face: one non-Latin subset only (see below)
+ *   fonts/<id>-names.woff2               a script face's LANGUAGE NAMES cut (see below)
  *   fonts/licences/<id>.txt              THE FULL LICENCE TEXT AND COPYRIGHT NOTICE — see below
  *   fonts/licences/README.md             the index a person reads first
  *   lib/typography/fonts.ts              the generated manifest: what each face IS, and what it is FOR
  *
  * WHAT IT CHECKS BUT DOES NOT WRITE
- *   app/layout.tsx — every face in the manifest must be declared there with the same CSS variable and
- *   the same weight range, or the picker offers a font that renders as a fallback. See `checkLayout`.
+ *   app/root-document.tsx and app/script-fonts.ts — every face in the manifest must be declared in one
+ *   of them with the same CSS variable and the same weight range, or the picker offers a font that
+ *   renders as a fallback. See `checkLayout`.
+ *
+ * SCRIPT FACES — ONE NOTO FAMILY PER SCRIPT OF THE TWENTY-TWO LANGUAGES. Their pages need glyphs none
+ * of the Latin faces have. Each is fetched as its own subset alone (`subset` on the roster entry),
+ * carries the `script` role and the ISO 15924 code it serves, and has NO usage — so `facesForUsage()`
+ * and `facesByRole()` never offer it in a picker. Nobody chooses them: app/script-fonts.ts declares
+ * them for the language pages only, app/globals.css puts the page's own at the head of every stack
+ * under `html[data-script]`, and each `@font-face` carries a `unicode-range`, so a face draws only its
+ * own script and the browser fetches it only to paint one. Arabic has two: Noto Naskh Arabic for
+ * Kashmiri and Sindhi, and Noto Nastaliq Urdu for Urdu, which is read in it.
+ *
+ * LANGUAGE NAMES. The language menu shows every language's name in its own script, on every page. A
+ * script face with `languageNames` also gets a second, tiny file holding only the letters of those
+ * names, taken from lib/i18n/locales.ts. Fontsource has no way to cut one, so it comes from the Google
+ * Fonts CSS API's `text=` subsetting, at weight 500 — a static cut, because the names are set in one
+ * weight and the variable cut of the same letters is twice the size. app/globals.css declares these
+ * as plain `@font-face` rules, so an English page carries no class for them; `npm run font-check` fails
+ * when a name in the registry no longer matches the names a file was cut from.
+ *
+ * The Devanagari cut is the exception to "as Google cuts it". `text=` keeps every conjunct the font can
+ * build from those letters (190 glyphs, 14.6 KB), so the committed file was reduced to the 37 glyphs
+ * HarfBuzz passes through while shaping each name in its own language (a fontTools subset with layout
+ * closure off), then checked by shaping every name in both files: the same glyphs at the same
+ * positions. A re-cut — a renamed Devanagari language, or `--force` — brings Google's full cut back,
+ * which is correct, only heavier; reduce it again the same way.
  *
  * ⚠ THE MANIFEST IS GENERATED AND MUST NOT BE EDITED BY HAND. Its header says so too. The editorial
  * prose in it — the sentence an administrator reads in a picker — lives in `ROSTER` below, which is
@@ -71,6 +98,8 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+
+import { LANGUAGES } from "../lib/i18n/locales";
 
 const FONTSOURCE_API = "https://api.fontsource.org/v1";
 const JSDELIVR = "https://cdn.jsdelivr.net/fontsource/fonts";
@@ -113,6 +142,16 @@ const USER_AGENT =
   "CxA-Portal-Fonts/1.0 (https://github.com/cxa-portal; ankit@chartmateapp.com) node-fetch";
 
 /**
+ * The language-names cuts (see the header). Google Fonts picks the format from the User-Agent and
+ * answers an unknown client with TrueType, so this request names a current browser to be sent WOFF2.
+ * The weight is the one the language menu sets its names in.
+ */
+const GOOGLE_FONTS_CSS = "https://fonts.googleapis.com/css2";
+const BROWSER_USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const NAMES_WEIGHT = 500;
+
+/**
  * The licences this site may ship a face under.
  *
  * AN ALLOWLIST. Both entries are licences that permit self-hosting and redistribution inside a product
@@ -134,7 +173,23 @@ const ACCEPTABLE_LICENCES = new Map<string, { url: string; attribution: boolean 
 // The roster — hand-authored. Everything a person decided lives here.
 // ─────────────────────────────────────────────────────────────────────────────
 
-type FontRole = "serif-text" | "serif-display" | "sans" | "condensed" | "mono";
+type FontRole = "serif-text" | "serif-display" | "sans" | "condensed" | "mono" | "script";
+
+/** The Fontsource subset a face is fetched as. Every picker face is `latin`; a script face is not. */
+type FontSubset =
+  | "latin"
+  | "devanagari"
+  | "bengali"
+  | "gujarati"
+  | "gurmukhi"
+  | "oriya"
+  | "tamil"
+  | "telugu"
+  | "kannada"
+  | "malayalam"
+  | "meetei-mayek"
+  | "ol-chiki"
+  | "arabic";
 type FontUsage = "heading" | "body" | "eyebrow" | "quote" | "caption" | "figures";
 
 interface Editorial {
@@ -173,7 +228,7 @@ interface Editorial {
    */
   cautions: string | null;
   /**
-   * Whether `app/layout.tsx` preloads it. See the cost note in that file: only the face every page's
+   * Whether `app/root-document.tsx` preloads it. See the cost note in that file: only the face every page's
    * text leads with is preloaded, because a preload for a face a page does not paint is bytes spent
    * for nothing.
    */
@@ -182,10 +237,18 @@ interface Editorial {
 
 type RosterEntry = Editorial &
   (
-    | { origin: "fontsource" }
+    /**
+     * `subset` defaults to `latin`. A script face names its own subset and ships that subset ALONE —
+     * the Latin text around it is already set in the Latin faces, so a second copy of A–Z would be
+     * bytes for nothing. It also names the ISO 15924 `script` it serves, as lib/i18n/locales.ts and
+     * `<html data-script>` spell it, and `languageNames` asks for the names cut of that script's
+     * languages (see the header). Of the two Arabic faces only Naskh has one: the menu is one file per
+     * script.
+     */
+    | { origin: "fontsource"; subset?: FontSubset; script?: string; languageNames?: boolean }
     /**
      * Already in `fonts/`, fetched by nobody, and therefore described by hand. The script still hashes
-     * and measures the files so the manifest describes all twelve faces identically — a picker cannot
+     * and measures the files so the manifest describes every face identically — a picker cannot
      * offer Inter if Inter is not in the manifest, and the manifest is the only place a face is
      * described.
      */
@@ -395,6 +458,220 @@ const ROSTER: readonly RosterEntry[] = [
     cautions:
       "A code face: use it for figures and identifiers, not for paragraphs.",
     preload: false
+  },
+
+  // ── Script faces. Never offered; at the head of every stack on the pages of their script ──
+  {
+    origin: "fontsource",
+    subset: "devanagari",
+    script: "Deva",
+    languageNames: true,
+    id: "noto-sans-devanagari",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-devanagari",
+    fontClass: "font-noto-devanagari",
+    tailwindKey: "noto-devanagari",
+    purpose:
+      "The Devanagari for the Hindi, Bodo, Dogri, Konkani, Maithili, Marathi, Nepali and Sanskrit pages. Not a choice anybody makes: app/globals.css puts it at the head of every stack under `html[data-script=\"Deva\"]`, and its `unicode-range` holds it to Devanagari, so the text is drawn in it and the Latin letters around it stay in the face the block chose. A humanist sans that sits beside Plus Jakarta Sans without fighting it.",
+    cautions:
+      "The file holds the Devanagari subset only — no Latin — and the weight axis only; the family's width axis is not in it. Its `@font-face` carries a `unicode-range`, so a page with no Devanagari on it never downloads it. Devanagari needs more line height than Latin for the marks above the headline and below the base, which is why globals.css loosens tight headings on these pages.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "bengali",
+    script: "Beng",
+    languageNames: true,
+    id: "noto-sans-bengali",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-bengali",
+    fontClass: "font-noto-bengali",
+    tailwindKey: "noto-bengali",
+    purpose:
+      "The Bengali script for the Bengali and Assamese pages — Assamese's ৰ and ৱ are in the same file. Not a choice anybody makes: it heads every stack under `html[data-script=\"Beng\"]` in app/globals.css, and its `unicode-range` holds it to the script, so the text is drawn in it and the Latin letters around it stay in the face the block chose.",
+    cautions:
+      "The file holds the Bengali subset only — no Latin — and the weight axis only; the family's width axis is not in it. Its `@font-face` carries a `unicode-range`, so a page with no Bengali script on it never downloads it. The script needs more line height than Latin for its vowel signs, which is why globals.css loosens tight headings on these pages.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "gujarati",
+    script: "Gujr",
+    languageNames: true,
+    id: "noto-sans-gujarati",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-gujarati",
+    fontClass: "font-noto-gujarati",
+    tailwindKey: "noto-gujarati",
+    purpose:
+      "The Gujarati for the Gujarati pages. Never chosen: it heads every stack under `html[data-script=\"Gujr\"]`, and its `unicode-range` keeps it to Gujarati.",
+    cautions: "Gujarati subset and weight axis only. Never downloaded by a page with no Gujarati on it.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "gurmukhi",
+    script: "Guru",
+    languageNames: true,
+    id: "noto-sans-gurmukhi",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-gurmukhi",
+    fontClass: "font-noto-gurmukhi",
+    tailwindKey: "noto-gurmukhi",
+    purpose:
+      "The Gurmukhi for the Punjabi pages. Never chosen: it heads every stack under `html[data-script=\"Guru\"]`, and its `unicode-range` keeps it to Gurmukhi.",
+    cautions: "Gurmukhi subset and weight axis only. Never downloaded by a page with no Gurmukhi on it.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "oriya",
+    script: "Orya",
+    languageNames: true,
+    id: "noto-sans-oriya",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-oriya",
+    fontClass: "font-noto-oriya",
+    tailwindKey: "noto-oriya",
+    purpose:
+      "The Odia for the Odia pages. Never chosen: it heads every stack under `html[data-script=\"Orya\"]`, and its `unicode-range` keeps it to Odia.",
+    cautions: "Odia subset and weight axis only. Never downloaded by a page with no Odia on it.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "tamil",
+    script: "Taml",
+    languageNames: true,
+    id: "noto-sans-tamil",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-tamil",
+    fontClass: "font-noto-tamil",
+    tailwindKey: "noto-tamil",
+    purpose:
+      "The Tamil for the Tamil pages. Never chosen: it heads every stack under `html[data-script=\"Taml\"]`, and its `unicode-range` keeps it to Tamil.",
+    cautions: "Tamil subset and weight axis only. Never downloaded by a page with no Tamil on it.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "telugu",
+    script: "Telu",
+    languageNames: true,
+    id: "noto-sans-telugu",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-telugu",
+    fontClass: "font-noto-telugu",
+    tailwindKey: "noto-telugu",
+    purpose:
+      "The Telugu for the Telugu pages. Never chosen: it heads every stack under `html[data-script=\"Telu\"]`, and its `unicode-range` keeps it to Telugu.",
+    cautions: "Telugu subset and weight axis only. Never downloaded by a page with no Telugu on it.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "kannada",
+    script: "Knda",
+    languageNames: true,
+    id: "noto-sans-kannada",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-kannada",
+    fontClass: "font-noto-kannada",
+    tailwindKey: "noto-kannada",
+    purpose:
+      "The Kannada for the Kannada pages. Never chosen: it heads every stack under `html[data-script=\"Knda\"]`, and its `unicode-range` keeps it to Kannada.",
+    cautions: "Kannada subset and weight axis only. Never downloaded by a page with no Kannada on it.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "malayalam",
+    script: "Mlym",
+    languageNames: true,
+    id: "noto-sans-malayalam",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-malayalam",
+    fontClass: "font-noto-malayalam",
+    tailwindKey: "noto-malayalam",
+    purpose:
+      "The Malayalam for the Malayalam pages. Never chosen: it heads every stack under `html[data-script=\"Mlym\"]`, and its `unicode-range` keeps it to Malayalam.",
+    cautions: "Malayalam subset and weight axis only. Never downloaded by a page with no Malayalam on it.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "meetei-mayek",
+    script: "Mtei",
+    languageNames: true,
+    id: "noto-sans-meetei-mayek",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-meetei-mayek",
+    fontClass: "font-noto-meetei-mayek",
+    tailwindKey: "noto-meetei-mayek",
+    purpose:
+      "Meetei Mayek for the Manipuri pages, which the site writes in that script rather than in Bengali. Never chosen: it heads every stack under `html[data-script=\"Mtei\"]`, and its `unicode-range` keeps it to Meetei Mayek.",
+    cautions: "Meetei Mayek subset and weight axis only. Never downloaded by a page with no Meetei Mayek on it.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "ol-chiki",
+    script: "Olck",
+    languageNames: true,
+    id: "noto-sans-ol-chiki",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-ol-chiki",
+    fontClass: "font-noto-ol-chiki",
+    tailwindKey: "noto-ol-chiki",
+    purpose:
+      "Ol Chiki for the Santali pages. Never chosen: it heads every stack under `html[data-script=\"Olck\"]`, and its `unicode-range` keeps it to Ol Chiki.",
+    cautions:
+      "Ol Chiki subset only, and its weight axis runs 400–700, so nothing lighter than regular or heavier than bold exists. Never downloaded by a page with no Ol Chiki on it.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "arabic",
+    script: "Arab",
+    languageNames: true,
+    id: "noto-naskh-arabic",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-naskh-arabic",
+    fontClass: "font-noto-naskh-arabic",
+    tailwindKey: "noto-naskh-arabic",
+    purpose:
+      "Naskh for the Kashmiri and Sindhi pages: it has every letter of both, Kashmiri's ٲ ٳ ۄ ۆ and Sindhi's ڄ ڃ ڇ ڌ ڏ ڙ ڪ ڱ ڻ ھ ۾. Never chosen: it heads every stack under `html[data-script=\"Arab\"]`, and on the Urdu pages it follows Nastaliq for any letter Nastaliq lacks.",
+    cautions:
+      "Arabic subset only, weight axis 400–700. Arabic marks need a deeper line than Latin, which is why globals.css raises the line heights of the Arabic-script pages. Never downloaded by a page with no Arabic script on it.",
+    preload: false
+  },
+  {
+    origin: "fontsource",
+    subset: "arabic",
+    script: "Arab",
+    id: "noto-nastaliq-urdu",
+    role: "script",
+    usage: [],
+    cssVariable: "--font-noto-nastaliq-urdu",
+    fontClass: "font-noto-nastaliq-urdu",
+    tailwindKey: "noto-nastaliq-urdu",
+    purpose:
+      "Nastaliq for the Urdu pages, the hand Urdu is read in. Never chosen: it heads every stack under `html[data-script=\"Arab\"]:lang(ur)`, ahead of Naskh.",
+    cautions:
+      "The largest script face by far (about 240 KB for the Arabic subset), and it lacks Sindhi's ڪ and ۾, which is why Kashmiri and Sindhi are set in Naskh. Its words step down from a raised start and its own line is 2.5 ems deep, so globals.css sets Urdu with the most generous line heights on the site. Weight axis 400–700.",
+    preload: false
   }
 ];
 
@@ -488,7 +765,11 @@ const DEFAULT_PAIRING_ID = "institutional";
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const FONT_DIR = path.join(REPO_ROOT, "fonts");
 const MANIFEST_PATH = path.join(REPO_ROOT, "lib", "typography", "fonts.ts");
-const LAYOUT_PATH = path.join(REPO_ROOT, "app", "layout.tsx");
+/** The two modules that declare faces: the root document for every page, app/script-fonts.ts for the language pages. */
+const LAYOUT_PATHS = [
+  path.join(REPO_ROOT, "app", "root-document.tsx"),
+  path.join(REPO_ROOT, "app", "script-fonts.ts")
+];
 
 /**
  * What the OFL asks to travel with the files. Written into the manifest header, once, for all faces.
@@ -534,6 +815,18 @@ interface Facts {
   weightMax: number;
   hasTrueItalic: boolean;
   files: FaceFile[];
+  /** The language-names cut, for a script face that has one. */
+  languageNames: NamesFile | null;
+}
+
+/** A names cut: which names it was cut from, and the `unicode-range` Google gave it. */
+interface NamesFile {
+  path: string;
+  weight: number;
+  unicodeRange: string;
+  text: string;
+  bytes: number;
+  sha256: string;
 }
 
 interface FontsourceMeta {
@@ -566,10 +859,14 @@ async function fetchJson<T>(url: string): Promise<T> {
  *  2. **No variable build** — refused rather than downgraded to a static cut, because the manifest
  *     would then advertise a weight range the file cannot produce and every intermediate weight would
  *     be a synthetic smear. `ibm-plex-mono` and `barlow-condensed` both land here.
- *  3. **No Latin subset** — we only ever fetch `latin-*`, so a family without one would produce a
- *     404 two steps later, at download time, with a far less useful message.
+ *  3. **No such subset** — `latin` for every picker face, the script's own subset for a script face.
+ *     A family without it would produce a 404 two steps later, at download time, with a far less
+ *     useful message.
  */
-async function describe(id: string): Promise<{ meta: FontsourceMeta; weight: { min: number; max: number }; italic: boolean }> {
+async function describe(
+  id: string,
+  subset: FontSubset = "latin"
+): Promise<{ meta: FontsourceMeta; weight: { min: number; max: number }; italic: boolean }> {
   const meta = await fetchJson<FontsourceMeta>(`${FONTSOURCE_API}/fonts/${id}`);
 
   const licence = meta.license ?? "";
@@ -580,8 +877,8 @@ async function describe(id: string): Promise<{ meta: FontsourceMeta; weight: { m
     );
   }
 
-  if (!(meta.subsets ?? []).includes("latin")) {
-    throw new Error("no latin subset — this script only fetches latin-*.woff2");
+  if (!(meta.subsets ?? []).includes(subset)) {
+    throw new Error(`no ${subset} subset — this face is fetched as ${subset}-*.woff2`);
   }
 
   const variable = await fetchJson<VariableMeta>(`${FONTSOURCE_API}/variable/${id}`).catch(() => null);
@@ -606,8 +903,12 @@ async function describe(id: string): Promise<{ meta: FontsourceMeta; weight: { m
  * browser rather than here, where the message is useful. The first four bytes of every WOFF2 file are
  * the signature `wOF2`; anything else is not a font, whatever the status code said.
  */
-async function downloadFace(id: string, style: "normal" | "italic"): Promise<FaceFile> {
-  const url = `${JSDELIVR}/${id}:vf@latest/latin-wght-${style}.woff2`;
+async function downloadFace(
+  id: string,
+  style: "normal" | "italic",
+  subset: FontSubset = "latin"
+): Promise<FaceFile> {
+  const url = `${JSDELIVR}/${id}:vf@latest/${subset}-wght-${style}.woff2`;
   const response = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
   if (!response.ok) throw new Error(`${style}: ${url} → HTTP ${response.status}`);
 
@@ -619,11 +920,67 @@ async function downloadFace(id: string, style: "normal" | "italic"): Promise<Fac
     );
   }
 
-  const name = style === "italic" ? `${id}-latin-var-italic.woff2` : `${id}-latin-var.woff2`;
+  const name = style === "italic" ? `${id}-${subset}-var-italic.woff2` : `${id}-${subset}-var.woff2`;
   await writeFile(path.join(FONT_DIR, name), bytes);
   return {
     path: `fonts/${name}`,
     style,
+    bytes: bytes.length,
+    sha256: createHash("sha256").update(bytes).digest("hex").slice(0, 16)
+  };
+}
+
+/**
+ * The names a script's cut must draw: every language in lib/i18n/locales.ts written in that script,
+ * in the registry's order. Listed is enough, served or not, because the menu will name each one the
+ * day it is switched on, and a name with a letter the file lacks would be drawn in two fonts.
+ */
+function languageNamesText(script: string): string {
+  return Object.values(LANGUAGES)
+    .filter((language) => language.script === script)
+    .map((language) => language.nativeName)
+    .join(" ");
+}
+
+/**
+ * Cut one script face down to the letters of its languages' names, through Google Fonts' `text=`.
+ *
+ * The answer is a stylesheet with exactly one `@font-face`, whose `src` is the cut file and whose
+ * `unicode-range` is the letters it holds. Both are kept: the range goes into the manifest, and
+ * `npm run font-check` requires app/globals.css to declare the file with that same range.
+ */
+async function downloadNames(id: string, family: string, script: string): Promise<NamesFile> {
+  const text = languageNamesText(script);
+  if (text === "") throw new Error(`names: no language in lib/i18n/locales.ts is written in ${script}`);
+  const letters = Array.from(new Set(Array.from(text.replace(/\s+/g, "")))).join("");
+  const url =
+    `${GOOGLE_FONTS_CSS}?family=${family.replace(/ /g, "+")}:wght@${NAMES_WEIGHT}` +
+    `&text=${encodeURIComponent(letters)}`;
+  const response = await fetch(url, { headers: { "User-Agent": BROWSER_USER_AGENT } });
+  if (!response.ok) throw new Error(`names: ${url} → HTTP ${response.status}`);
+  const css = await response.text();
+
+  const blocks = css.match(/@font-face\s*\{[^}]*\}/g) ?? [];
+  const src = blocks[0]?.match(/url\((https:[^)]+)\)\s*format\(['"]woff2['"]\)/)?.[1];
+  const unicodeRange = blocks[0]?.match(/unicode-range:\s*([^;]+);/)?.[1]?.trim();
+  if (blocks.length !== 1 || !src || !unicodeRange) {
+    throw new Error(`names: ${url} did not answer with one WOFF2 @font-face (${blocks.length} blocks)`);
+  }
+
+  const file = await fetch(src, { headers: { "User-Agent": BROWSER_USER_AGENT } });
+  if (!file.ok) throw new Error(`names: ${src} → HTTP ${file.status}`);
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (bytes.length < 200 || bytes.subarray(0, 4).toString("latin1") !== "wOF2") {
+    throw new Error(`names: ${src} did not return a WOFF2 file (${bytes.length} bytes)`);
+  }
+
+  const name = `${id}-names.woff2`;
+  await writeFile(path.join(FONT_DIR, name), bytes);
+  return {
+    path: `fonts/${name}`,
+    weight: NAMES_WEIGHT,
+    unicodeRange,
+    text,
     bytes: bytes.length,
     sha256: createHash("sha256").update(bytes).digest("hex").slice(0, 16)
   };
@@ -753,7 +1110,7 @@ async function runLicences(entries: readonly RosterEntry[]): Promise<string[]> {
   const rows: { entry: RosterEntry; notice: string | null; licence: string; family: string; upstream: string }[] = [];
 
   /*
-   * ⚠ `family` AND `upstream` LIVE ON THE MANIFEST, NOT ON THE ROSTER — for ten of the twelve faces.
+   * ⚠ `family` AND `upstream` LIVE ON THE MANIFEST, NOT ON THE ROSTER — for every face but the two bundled ones.
    * `RosterEntry` carries them only in its `origin: "bundled"` arm; for a Fontsource face they are
    * read from the API during the download, which has not happened yet at this point in the run. Taking
    * them off `entry` therefore yielded `undefined` for ten families and printed it into the index.
@@ -831,6 +1188,18 @@ function q(value: string): string {
   return JSON.stringify(value);
 }
 
+function namesLiteral(names: NamesFile | null): string {
+  if (!names) return "null";
+  return `{
+      path: ${q(names.path)},
+      weight: ${names.weight},
+      unicodeRange: ${q(names.unicodeRange)},
+      text: ${q(names.text)},
+      bytes: ${names.bytes},
+      sha256: ${q(names.sha256)}
+    }`;
+}
+
 function faceLiteral(entry: RosterEntry, facts: Facts): string {
   const files = facts.files
     .map(
@@ -858,6 +1227,8 @@ function faceLiteral(entry: RosterEntry, facts: Facts): string {
     weightMax: ${facts.weightMax},
     hasTrueItalic: ${facts.hasTrueItalic},
     preload: ${entry.preload},
+    script: ${entry.origin === "fontsource" && entry.script ? q(entry.script) : "null"},
+    languageNames: ${namesLiteral(facts.languageNames)},
     bytes: ${facts.files.reduce((total, file) => total + file.bytes, 0)},
     files: [
 ${files}
@@ -913,9 +1284,15 @@ ${coverage}
  * \`hasTrueItalic\` is the field to check before letting a block set a book title.
  *
  * TOTAL SHIPPED WEIGHT: ${(totalBytes / 1024).toFixed(0)} KB across ${rows.reduce((n, r) => n + r.facts.files.length, 0)} files.
- * Nothing like that is downloaded per page: \`app/layout.tsx\` preloads only Plus Jakarta Sans, the face
+ * Nothing like that is downloaded per page: \`app/root-document.tsx\` preloads only Plus Jakarta Sans, the face
  * every page's text leads with, and every other face is fetched by the browser when, and only when, a
  * glyph is actually painted with it. Declaring a CSS variable does not fetch a file.
+ *
+ * The \`script\` faces — one Noto family per script of the twenty-two languages — are in no picker.
+ * app/script-fonts.ts declares them for the language pages only; they enter a stack only under
+ * \`html[data-script]\` in app/globals.css, and a \`unicode-range\` on each \`@font-face\` keeps the
+ * browser from fetching one until a character of that script is painted. \`languageNames\` is the
+ * small second cut the language menu draws the names in, on every page.
  *
 ${LICENCE_NOTE.map((line) => ` * ${line}`).join("\n")}
  *
@@ -923,14 +1300,14 @@ ${LICENCE_NOTE.map((line) => ` * ${line}`).join("\n")}
  * come from the Fontsource API and from the bytes on disk. Editing here is how a description comes to
  * disagree with the face it describes.
  *
- * ⚠ A FACE HERE MUST ALSO BE DECLARED IN app/layout.tsx AND KEYED IN app/globals.css's \`@theme\`. Nothing in
- * TypeScript enforces that: \`fontClass\` is a string, and a class Tailwind never generated is a class
- * that silently does nothing. The fetcher cross-checks layout.tsx on every run and fails if a
- * \`cssVariable\` or \`weightRange\` is missing from it.
+ * ⚠ A FACE HERE MUST ALSO BE DECLARED IN app/root-document.tsx (a script face: app/script-fonts.ts) AND
+ * KEYED IN app/globals.css's \`@theme\`. Nothing in TypeScript enforces that: \`fontClass\` is a string,
+ * and a class Tailwind never generated is a class that silently does nothing. The fetcher cross-checks
+ * both modules on every run and fails if a \`cssVariable\` or \`weightRange\` is missing from them.
  */
 
 /** Which group a face sits in, in a picker. Not a judgement of quality — a shelf. */
-export type FontRole = "serif-text" | "serif-display" | "sans" | "condensed" | "mono";
+export type FontRole = "serif-text" | "serif-display" | "sans" | "condensed" | "mono" | "script";
 
 /**
  * What a face may be used FOR. The filter that stops a 68-character measure of body copy being set in
@@ -955,7 +1332,7 @@ export interface FontFace {
   family: string;
   role: FontRole;
   usage: readonly FontUsage[];
-  /** The custom property \`next/font/local\` writes in app/layout.tsx. */
+  /** The custom property \`next/font/local\` writes in app/root-document.tsx or app/script-fonts.ts. */
   cssVariable: string;
   /**
    * The COMPLETE, LITERAL Tailwind class that selects this face — emit it verbatim.
@@ -977,7 +1354,7 @@ export interface FontFace {
   upstream: string;
   /** The upstream release the file was built from, as Fontsource reports it. */
   version: string;
-  /** Exactly what app/layout.tsx must pass as \`weight\`, e.g. \`"200 900"\`. */
+  /** Exactly what the \`localFont()\` call must pass as \`weight\`, e.g. \`"200 900"\`. */
   weightRange: string;
   weightMin: number;
   weightMax: number;
@@ -986,18 +1363,39 @@ export interface FontFace {
    * serif is visibly wrong — the strokes shear instead of being redrawn.
    */
   hasTrueItalic: boolean;
-  /** Whether app/layout.tsx preloads it. False = fetched on first painted glyph. */
+  /** Whether its \`localFont()\` call preloads it. False = fetched on first painted glyph. */
   preload: boolean;
-  /** Total shipped bytes for this face, both styles. */
+  /** A script face's ISO 15924 code, as \`<html data-script>\` spells it. \`null\` for every Latin face. */
+  script: string | null;
+  /** The language menu's cut of a script face: only the letters of its languages' names. */
+  languageNames: FontNamesFile | null;
+  /** Total shipped bytes for this face, both styles. The names cut is counted on its own. */
   bytes: number;
   files: readonly FontFile[];
+}
+
+/** A names cut. app/globals.css declares it as a plain \`@font-face\`, with exactly this \`unicodeRange\`. */
+export interface FontNamesFile {
+  path: string;
+  /** The one weight it was cut at. */
+  weight: number;
+  unicodeRange: string;
+  /** The names it was cut from, as lib/i18n/locales.ts spells them. */
+  text: string;
+  bytes: number;
+  sha256: string;
 }
 
 export const FONT_FACES: readonly FontFace[] = [
 ${rows.map((row) => faceLiteral(row.entry, row.facts)).join(",\n")}
 ];
 
-/** Render order for a grouped picker. Reading faces first, ornament last. */
+/**
+ * Render order for a grouped picker. Reading faces first, ornament last.
+ *
+ * \`script\` is deliberately absent: the script faces are never chosen, only put at the head of the
+ * stacks on the pages of their script, so \`facesByRole()\` never shows them.
+ */
 export const FONT_ROLE_ORDER: readonly FontRole[] = [
   "serif-text",
   "serif-display",
@@ -1012,7 +1410,8 @@ export const FONT_ROLE_LABELS: Record<FontRole, string> = {
   "serif-display": "Serif — for headlines",
   sans: "Sans-serif",
   condensed: "Condensed",
-  mono: "Monospace"
+  mono: "Monospace",
+  script: "Script support — never offered in a picker"
 };
 
 export const FONT_USAGE_LABELS: Record<FontUsage, string> = {
@@ -1217,6 +1616,21 @@ async function existingFacts(): Promise<Map<string, Facts>> {
     if (!id || !family || !licence || !licenceUrl || !upstream || !version) continue;
     if (!weightRange || weightMin === null || weightMax === null || files.length === 0) continue;
 
+    // A names cut that does not parse completely is dropped, so the run cuts it again.
+    let languageNames: NamesFile | null = null;
+    const names = block.match(/languageNames: \{([\s\S]*?)\n {4}\}/)?.[1];
+    if (names) {
+      const namesPath = text(names, "path");
+      const unicodeRange = text(names, "unicodeRange");
+      const namesText = text(names, "text");
+      const sha256 = text(names, "sha256");
+      const weight = number(names, "weight");
+      const bytes = number(names, "bytes");
+      if (namesPath && unicodeRange && namesText && sha256 && weight !== null && bytes !== null) {
+        languageNames = { path: namesPath, weight, unicodeRange, text: namesText, bytes, sha256 };
+      }
+    }
+
     found.set(id, {
       family,
       licence,
@@ -1227,7 +1641,8 @@ async function existingFacts(): Promise<Map<string, Facts>> {
       weightMin,
       weightMax,
       hasTrueItalic: files.some((file) => file.style === "italic"),
-      files
+      files,
+      languageNames
     });
   }
 
@@ -1235,11 +1650,12 @@ async function existingFacts(): Promise<Map<string, Facts>> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// The cross-check against app/layout.tsx
+// The cross-check against app/root-document.tsx and app/script-fonts.ts
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * A face in the manifest that `app/layout.tsx` does not declare is the worst kind of broken.
+ * A face in the manifest that neither `app/root-document.tsx` nor `app/script-fonts.ts` declares is the
+ * worst kind of broken.
  *
  * `next/font/local` is what emits the `@font-face` rule and defines the custom property; the manifest
  * only *claims* a face exists. If the two disagree, a picker offers "Lora", an editor chooses it, the
@@ -1252,16 +1668,16 @@ async function existingFacts(): Promise<Map<string, Facts>> {
  * thing standing between "twice" and "differently".
  *
  * It runs on EVERY invocation, including one that downloads nothing, because the way this breaks is
- * somebody editing layout.tsx, not somebody running the fetcher. It is a substring check on the file,
+ * somebody editing root-document.tsx, not somebody running the fetcher. It is a substring check on the file,
  * not a parse: it proves the variable and the weight range are both mentioned, and cannot prove they
  * are mentioned in the same `localFont()` call.
  */
 async function checkLayout(rows: { entry: RosterEntry; facts: Facts }[]): Promise<string[]> {
   let layout: string;
   try {
-    layout = await readFile(LAYOUT_PATH, "utf8");
+    layout = (await Promise.all(LAYOUT_PATHS.map((file) => readFile(file, "utf8")))).join("\n");
   } catch {
-    return ["app/layout.tsx could not be read, so nothing was cross-checked"];
+    return ["app/root-document.tsx or app/script-fonts.ts could not be read, so nothing was cross-checked"];
   }
 
   const problems: string[] = [];
@@ -1270,7 +1686,8 @@ async function checkLayout(rows: { entry: RosterEntry; facts: Facts }[]): Promis
     const declaresWeight = layout.includes(`"${facts.weightRange}"`);
     if (!declaresVariable) {
       problems.push(
-        `${entry.id}: app/layout.tsx never declares ${entry.cssVariable}, so ${entry.fontClass} ` +
+        `${entry.id}: ${entry.role === "script" ? "app/script-fonts.ts" : "app/root-document.tsx"} never ` +
+          `declares ${entry.cssVariable}, so ${entry.fontClass} ` +
           `resolves to the fallback stack. Add:\n` +
           `      const ${entry.id.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase())} = localFont({\n` +
           `        src: [${facts.files
@@ -1281,7 +1698,7 @@ async function checkLayout(rows: { entry: RosterEntry; facts: Facts }[]): Promis
       );
     } else if (!declaresWeight) {
       problems.push(
-        `${entry.id}: app/layout.tsx declares ${entry.cssVariable} but the weight range ` +
+        `${entry.id}: ${entry.cssVariable} is declared but the weight range ` +
           `"${facts.weightRange}" appears nowhere in it. Every weight outside whatever it does declare ` +
           `will be clamped or synthesised.`
       );
@@ -1392,7 +1809,8 @@ async function main(): Promise<void> {
           weightMin: min ?? 400,
           weightMax: max ?? 400,
           hasTrueItalic: files.some((file) => file.style === "italic"),
-          files
+          files,
+          languageNames: null
         });
         fetched++;
         process.stdout.write(
@@ -1414,48 +1832,83 @@ async function main(): Promise<void> {
      * leaving the manifest advertising a face the browser cannot load.
      *
      * NAMING A FACE ALWAYS RE-FETCHES IT: there would be no other way to ask.
+     *
+     * The names cut is decided on its own, after: a face already here keeps its file, and only the cut
+     * is fetched again when it is missing or the names it was cut from have changed.
      */
+    const subset = entry.subset ?? "latin";
+    let present = false;
     if (!force && only.length === 0 && facts.has(entry.id)) {
-      const roman = await stat(path.join(FONT_DIR, `${entry.id}-latin-var.woff2`)).catch(() => null);
-      if (roman?.isFile()) {
-        skipped++;
-        continue;
-      }
+      const roman = await stat(path.join(FONT_DIR, `${entry.id}-${subset}-var.woff2`)).catch(() => null);
+      present = roman?.isFile() ?? false;
     }
 
-    process.stdout.write(`· ${entry.id.padEnd(18)} `);
+    if (present) {
+      skipped++;
+    } else {
+      process.stdout.write(`· ${entry.id.padEnd(18)} `);
+      try {
+        const { meta, weight, italic } = await describe(entry.id, subset);
+        const files = [await downloadFace(entry.id, "normal", subset)];
+        if (italic) files.push(await downloadFace(entry.id, "italic", subset));
+
+        facts.set(entry.id, {
+          family: meta.family ?? entry.id,
+          licence: meta.license ?? "",
+          licenceUrl: ACCEPTABLE_LICENCES.get(meta.license ?? "")?.url ?? "",
+          upstream: meta.source ?? "https://github.com/google/fonts",
+          version: meta.version ?? "unknown",
+          weightRange: `${weight.min} ${weight.max}`,
+          weightMin: weight.min,
+          weightMax: weight.max,
+          hasTrueItalic: italic,
+          files,
+          languageNames: facts.get(entry.id)?.languageNames ?? null
+        });
+        fetched++;
+
+        process.stdout.write(
+          `${(meta.family ?? entry.id).padEnd(19)} ${(meta.license ?? "?").padEnd(11)} ` +
+            `${`${weight.min}–${weight.max}`.padEnd(9)} ` +
+            `${(files.reduce((sum, file) => sum + file.bytes, 0) / 1024).toFixed(0).padStart(3)} KB  ` +
+            `${italic ? "roman + true italic" : "roman only — NO ITALIC"}\n`
+        );
+      } catch (error) {
+        failures.push(`${entry.id}: ${error instanceof Error ? error.message : String(error)}`);
+        process.stdout.write("refused or failed\n");
+      }
+
+      // Courtesy to a donated service. This script is not in a hurry.
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+
+    const current = facts.get(entry.id);
+    if (!current) continue;
+    if (!entry.languageNames || !entry.script) {
+      current.languageNames = null;
+      continue;
+    }
+    const namesOnDisk = current.languageNames
+      ? await stat(path.join(REPO_ROOT, current.languageNames.path)).catch(() => null)
+      : null;
+    const namesStale =
+      force ||
+      only.includes(entry.id) ||
+      !namesOnDisk?.isFile() ||
+      current.languageNames?.text !== languageNamesText(entry.script);
+    if (!namesStale) continue;
+
+    process.stdout.write(`· ${`${entry.id} names`.padEnd(18)} `);
     try {
-      const { meta, weight, italic } = await describe(entry.id);
-      const files = [await downloadFace(entry.id, "normal")];
-      if (italic) files.push(await downloadFace(entry.id, "italic"));
-
-      facts.set(entry.id, {
-        family: meta.family ?? entry.id,
-        licence: meta.license ?? "",
-        licenceUrl: ACCEPTABLE_LICENCES.get(meta.license ?? "")?.url ?? "",
-        upstream: meta.source ?? "https://github.com/google/fonts",
-        version: meta.version ?? "unknown",
-        weightRange: `${weight.min} ${weight.max}`,
-        weightMin: weight.min,
-        weightMax: weight.max,
-        hasTrueItalic: italic,
-        files
-      });
+      current.languageNames = await downloadNames(entry.id, current.family, entry.script);
       fetched++;
-
       process.stdout.write(
-        `${(meta.family ?? entry.id).padEnd(19)} ${(meta.license ?? "?").padEnd(11)} ` +
-          `${`${weight.min}–${weight.max}`.padEnd(9)} ` +
-          `${(files.reduce((sum, file) => sum + file.bytes, 0) / 1024).toFixed(0).padStart(3)} KB  ` +
-          `${italic ? "roman + true italic" : "roman only — NO ITALIC"}\n`
+        `${String(current.languageNames.bytes).padStart(6)} bytes  ${current.languageNames.unicodeRange}\n`
       );
     } catch (error) {
-      failures.push(`${entry.id}: ${error instanceof Error ? error.message : String(error)}`);
-      process.stdout.write("refused or failed\n");
+      failures.push(`${entry.id} names: ${error instanceof Error ? error.message : String(error)}`);
+      process.stdout.write("failed\n");
     }
-
-    // Courtesy to a donated service. This script is not in a hurry.
-    await new Promise((resolve) => setTimeout(resolve, 250));
   }
 
   /**
@@ -1485,13 +1938,13 @@ async function main(): Promise<void> {
     console.log(`\nNothing fetched — ${skipped} face(s) already present, manifest left alone.`);
   }
 
-  // Always, even when nothing was fetched: the way this breaks is an edit to layout.tsx.
+  // Always, even when nothing was fetched: the way this breaks is an edit to one of the two modules.
   const layoutProblems = await checkLayout(rows);
   if (layoutProblems.length > 0) {
-    console.error(`\napp/layout.tsx does not declare every face in the manifest:`);
+    console.error(`\napp/root-document.tsx and app/script-fonts.ts do not declare every face in the manifest:`);
     for (const problem of layoutProblems) console.error(`  ${problem}`);
   } else if (rows.length > 0) {
-    console.log(`app/layout.tsx declares all ${rows.length} faces with matching weight ranges.`);
+    console.log(`The two font modules declare all ${rows.length} faces with matching weight ranges.`);
   }
 
   if (missing.length > 0) {

@@ -1,3 +1,6 @@
+import type { Metadata, Viewport } from "next";
+
+import { RootDocument, rootMetadata, rootViewport } from "@/app/root-document";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -6,6 +9,11 @@ import { EmbroideryEdge } from "@/components/site/EmbroideryEdge";
 import { SplashCursorMount } from "@/components/site/SplashCursorMount";
 import { EditInStudio } from "@/components/site/EditInStudio";
 import { StudioDoorway } from "@/components/site/StudioDoorway";
+import { LocaleFrame, type ErrorStrings } from "@/components/site/LocaleFrame";
+import { LANGUAGE_BOOT_SCRIPT } from "@/lib/i18n/boot";
+import { localizeChrome } from "@/lib/i18n/chrome";
+import { DEFAULT_LOCALE, localeTag, stripLocale, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import type { NavNode } from "@/lib/navigation";
 import { organizationJsonLd, serializeJsonLd, webSiteJsonLd } from "@/lib/seo";
 import { getSettingsCached } from "@/lib/settings/service";
@@ -72,7 +80,7 @@ const FEATURE_ROUTES: ReadonlyArray<{ prefix: string; flag: FeatureFlag }> = [
 
 /** The path part of a href, with any query or fragment removed. */
 function baseOf(href: string): string {
-  return href.split("?")[0]?.split("#")[0] ?? "";
+  return stripLocale(href.split("?")[0]?.split("#")[0] ?? "");
 }
 
 function isHrefEnabled(href: string, features: FeaturesSettings): boolean {
@@ -166,7 +174,30 @@ function organizationNode(settings: SettingsMap): Record<string, unknown> {
   });
 }
 
-export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+const FRAME_CLASS = "relative flex min-h-screen flex-col bg-bg-0";
+
+/** A root layout (app/root-document.tsx), so the document metadata is declared here. */
+export async function generateMetadata(): Promise<Metadata> {
+  return rootMetadata();
+}
+
+export const viewport: Viewport = rootViewport;
+
+export default async function SiteLayout({
+  children,
+  locale = DEFAULT_LOCALE,
+  dir,
+  script,
+  htmlClassName
+}: {
+  children: React.ReactNode;
+  /** Set by app/locale/[lang]/layout.tsx; English when absent (docs/ARCHITECTURE.md §8). */
+  locale?: Locale;
+  /** `<html dir>`, `data-script` and the script faces' classes: the language root layout's, never English's. */
+  dir?: "ltr" | "rtl";
+  script?: string;
+  htmlClassName?: string;
+}) {
   /**
    * One round trip for all three, each deduped by React `cache()` if a child asks again in the same
    * request — which a group page does: it names its sibling groups from the same counts the header menu
@@ -182,9 +213,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     getNavigation(),
     listablePeopleByGroup()
   ]);
+  const chrome = await localizeChrome(locale, navigation, settings.footer, settings.branding);
+  const messages = messagesFor(locale);
 
   return (
-    <>
+    <RootDocument lang={localeTag(locale)} dir={dir} script={script} extraClassName={htmlClassName}>
+      {locale === DEFAULT_LOCALE ? <script dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOT_SCRIPT }} /> : null}
       {/*
         Escaped by `serializeJsonLd`, never a bare JSON.stringify — a `</script>` inside any settings
         string would end the element early and the rest would parse as HTML (lib/seo.ts). Two nodes as
@@ -204,14 +238,15 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
       <a
         href="#main-content"
+        lang={locale === DEFAULT_LOCALE ? undefined : localeTag(locale)}
         className="sr-only z-60 rounded-md bg-purple-700 px-4 py-2 text-sm font-medium text-white shadow-cta focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
-        Skip to content
+        {messages.common.skipToContent}
       </a>
 
       <SmoothScroll />
 
-      <div className="relative flex min-h-screen flex-col bg-bg-0">
+      <Frame locale={locale} errorStrings={messages.errors.error}>
         {/*
           `social` is handed down rather than read inside the header because SiteHeader is a Client
           Component and cannot open the settings document itself. This layout already holds the value
@@ -224,8 +259,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           nothing in it.
         */}
         <SiteHeader
-          branding={settings.branding}
-          items={navigation.header}
+          branding={chrome.branding}
+          items={chrome.navigation.header}
           features={settings.features}
           social={settings.social}
           /*
@@ -235,6 +270,15 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             (lib/navigation.ts). The header mints the nodes itself, beside the social ones.
           */
           peopleGroups={peopleGroups}
+          locale={locale}
+          messages={{
+            personKinds: messages.chrome.personKinds,
+            opensInNewTab: messages.chrome.opensInNewTab,
+            header: messages.chrome.header,
+            navSheet: messages.chrome.navSheet,
+            accessibility: messages.chrome.accessibility
+          }}
+          languagePicker={locale === DEFAULT_LOCALE ? undefined : messages.common.languagePicker}
         />
 
         {/*
@@ -257,16 +301,21 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
             It renders nothing at all when no announcement is live, which is the normal state.
           */}
-          <AnnouncementBar />
+          <AnnouncementBar locale={locale} />
           {children}
         </main>
 
         <SiteFooter
-          branding={settings.branding}
+          branding={chrome.branding}
           contact={settings.contact}
           social={settings.social}
-          footer={filterFooterColumns(settings.footer, settings.features)}
-          items={filterNavByFeatures(navigation.footer, settings.features)}
+          footer={filterFooterColumns(chrome.footer, settings.features)}
+          items={filterNavByFeatures(chrome.navigation.footer, settings.features)}
+          locale={locale}
+          messages={messages.chrome}
+          englishLabels={chrome.englishLabels}
+          taglineTranslated={chrome.taglineTranslated}
+          legalNoteTranslated={chrome.legalNoteTranslated}
         />
 
         {/*
@@ -297,10 +346,32 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <EmbroideryEdge />
 
         <SplashCursorMount />
-      </div>
+      </Frame>
 
       <StudioDoorway />
       <EditInStudio />
-    </>
+    </RootDocument>
+  );
+}
+
+/**
+ * English keeps exactly the element it always had. Every other language gets the client frame that
+ * carries `lang`, keeps links in the language and hands the error boundary its words
+ * (components/site/LocaleFrame.tsx).
+ */
+function Frame({
+  locale,
+  errorStrings,
+  children
+}: {
+  locale: Locale;
+  errorStrings: ErrorStrings;
+  children: React.ReactNode;
+}) {
+  if (locale === DEFAULT_LOCALE) return <div className={FRAME_CLASS}>{children}</div>;
+  return (
+    <LocaleFrame locale={locale} errorStrings={errorStrings} className={FRAME_CLASS}>
+      {children}
+    </LocaleFrame>
   );
 }

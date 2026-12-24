@@ -84,6 +84,8 @@ import { RichText } from "@/components/RichText";
 import { StoryPicture } from "@/components/sections/story/StoryPicture";
 import { houseTypeset } from "@/components/site/ProseArticle";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap } from "@/lib/media/screens";
 import { isEmptyRichText, isShortRichText, parseRichText } from "@/lib/richtext";
 import type { ResolvedSectionData } from "@/lib/sections/resolve";
@@ -99,6 +101,8 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface RichTextSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: RichTextSectionData;
   section: PageSection;
   /** The batched read from `lib/sections/resolve.ts`; `resolved.media` is keyed by ASSET id. Only the
@@ -113,7 +117,18 @@ const ALIGN_CLASS: Record<RichTextSectionData["alignment"], string> = {
   right: "text-right"
 };
 
-export async function RichTextSection({ data, section, resolved }: RichTextSectionProps) {
+export async function RichTextSection({ data, section, resolved, locale = DEFAULT_LOCALE }: RichTextSectionProps) {
+  const shared = messagesFor(locale).shared;
+  const pictureMissing = shared.blocks.pictureMissing;
+  // English needs nothing: RichText falls back to its own English words.
+  const strings =
+    locale === DEFAULT_LOCALE
+      ? undefined
+      : {
+          ...shared.richText,
+          opensInNewTab: shared.blocks.opensInNewTab,
+          video: { ...shared.video, opensInNewTab: shared.blocks.opensInNewTab }
+        };
   const doc = parseRichText(data.body);
   // A document holding one empty paragraph is what an untouched Tiptap field looks like, and
   // `isEmptyRichText` is the only thing that knows that (see lib/richtext.ts).
@@ -213,7 +228,7 @@ export async function RichTextSection({ data, section, resolved }: RichTextSecti
   const bodyFor = (className: string) =>
     hasBody ? (
       <div className={className}>
-        <RichText value={doc} />
+        <RichText value={doc} strings={strings} />
       </div>
     ) : null;
 
@@ -235,7 +250,7 @@ export async function RichTextSection({ data, section, resolved }: RichTextSecti
                 picture={picture}
                 sizes="(min-width: 1024px) 42rem, 100vw"
                 showRegion={false}
-                emptyLabel="The picture chosen for this passage is no longer available."
+                emptyLabel={pictureMissing}
               />
             </Reveal>
 
@@ -272,7 +287,7 @@ export async function RichTextSection({ data, section, resolved }: RichTextSecti
                 picture={picture}
                 sizes="(min-width: 1024px) 48rem, 100vw"
                 showRegion={false}
-                emptyLabel="The picture chosen for this passage is no longer available."
+                emptyLabel={pictureMissing}
               />
             </div>
             {bodyFor(

@@ -35,6 +35,8 @@ import { EntityCard } from "@/components/site/EntityCard";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { pickShowcase, type EventRow, type ResolvedSectionData } from "@/lib/sections/resolve";
 import type { EventShowcaseSectionData } from "@/lib/sections/schema";
@@ -42,6 +44,8 @@ import { cn, truncateWords } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-href";
 
 export interface EventShowcaseSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: EventShowcaseSectionData;
   section: PageSection;
   /** The whole batched read from `lib/sections/resolve.ts`; this block's rows are pulled out by id. */
@@ -211,8 +215,10 @@ export function EventShowcaseSection({
   resolved,
   rows: given,
   total: givenTotal,
-  droppedIds: givenDropped
+  droppedIds: givenDropped,
+  locale = DEFAULT_LOCALE
 }: EventShowcaseSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   const { rows, total: matched } = pickShowcase(resolved?.events, section.id, {
     rows: given,
     total: givenTotal,
@@ -257,12 +263,8 @@ export function EventShowcaseSection({
 
   const empty = {
     icon: CalendarDays,
-    title:
-      data.when === "past" ? "No past events to show yet" : "No upcoming events at the moment",
-    description:
-      data.when === "past"
-        ? "Events move here once they have finished."
-        : "There are no events to show right now.",
+    title: data.when === "past" ? text.eventsEmptyPast : text.eventsEmptyUpcoming,
+    description: data.when === "past" ? text.eventsEmptyPastText : text.eventsEmptyText,
     headingLevel: 3 as const
   };
 
@@ -272,7 +274,7 @@ export function EventShowcaseSection({
         <Reveal>
           <SectionHeading
             eyebrow={eyebrow || undefined}
-            title={heading || "Events"}
+            title={heading || text.fallbackHeadings.EVENT_SHOWCASE}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ Withheld when the heading is off screen: `SectionHeading` gates its trailing link on

@@ -106,7 +106,7 @@ import type { PageSection } from "@/lib/models";
 import { STAGGER } from "@/components/motion/constants";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { sectionLabel } from "@/lib/sections/registry";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { safeHref } from "@/lib/safe-href";
 import type { FeatureGridSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
@@ -312,9 +312,22 @@ const MAX_STAGGER_STEPS = 8;
 export interface FeatureGridSectionProps {
   data: FeatureGridSectionData;
   section: PageSection;
+  /**
+   * The cards' "read more", in the block's language; English when absent. Handed in by
+   * SectionRenderer rather than looked up here, because this module is also imported by the studio's
+   * icon picker, which should carry no language but English.
+   */
+  readMore?: string;
+  /** The heading it is given out of sight when the editor has left its own empty; handed in the same way. */
+  fallbackHeading?: string;
 }
 
-export function FeatureGridSection({ data, section }: FeatureGridSectionProps) {
+export function FeatureGridSection({
+  data,
+  section,
+  readMore = sharedEn.blocks.readMore,
+  fallbackHeading = sharedEn.blocks.fallbackHeadings.FEATURE_GRID
+}: FeatureGridSectionProps) {
   if (data.items.length === 0) return null;
 
   const heading = data.heading.trim();
@@ -334,13 +347,13 @@ export function FeatureGridSection({ data, section }: FeatureGridSectionProps) {
           not sections of the page.
 
           A heading an editor cleared is taken OFF SCREEN rather than invented, and the fallback words
-          are the block's own name from `SECTION_REGISTRY` so they come from one place. The margin is
+          are the block's own name, in the page's language (`shared.blocks.fallbackHeadings`). The margin is
           gated on there being something to see, so a header that exists only for the outline does not
           leave 48px of empty space above the first card.
         */}
         <SectionHeading
           eyebrow={eyebrow || undefined}
-          title={heading || sectionLabel(section.type)}
+          title={heading || fallbackHeading}
           titleClassName={heading ? undefined : "sr-only"}
           description={body || undefined}
           className={showsHeader ? "mb-12" : undefined}
@@ -374,7 +387,7 @@ export function FeatureGridSection({ data, section }: FeatureGridSectionProps) {
                   // The affordance is a static one — a word and an arrow that are always there. The
                   // hover treatment on the card is decoration on top of it (contract §1.4).
                   <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-purple-700">
-                    Read more
+                    {readMore}
                     <ArrowRight aria-hidden="true" className="h-4 w-4" />
                   </span>
                 ) : null}

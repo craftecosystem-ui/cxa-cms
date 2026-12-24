@@ -22,6 +22,7 @@
  */
 
 import { project, VIEW_BOX } from "@/components/map/projection";
+import type { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import type { CraftSheet } from "@/lib/media/craft-sheets";
 
 /**
@@ -39,6 +40,8 @@ import type { CraftSheet } from "@/lib/media/craft-sheets";
 export interface MapPointCraft {
   name: string;
   sheet: CraftSheet | null;
+  /** `"en"` when the name is shown untranslated on a Hindi or Bengali page; absent otherwise. */
+  lang?: string;
 }
 
 /**
@@ -60,7 +63,15 @@ export interface MapPoint {
    * empty frame.
    */
   craft?: MapPointCraft;
+  /** `"en"` when the place name is shown untranslated on a Hindi or Bengali page; absent otherwise. */
+  lang?: string;
 }
+
+/** The map's words and the plates' names, in the page's language (shared.indiaMap, shared.hero, shared.sheets). */
+export type IndiaMapStrings = typeof sharedEn.indiaMap & {
+  plateAlt: string;
+  sheets: Readonly<Record<string, string>>;
+};
 
 /**
  * Pin radii in SVG user space. Area grows with the count, so twice the pin is four times the work.

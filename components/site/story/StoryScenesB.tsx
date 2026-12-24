@@ -3,24 +3,28 @@
 /**
  * StoryScenesB — the second half of the cinematic story: chapters 09–16 of the owner's script.
  *
- * Same rules as StoryScenesA: the copy is the owner's verbatim, the capitals are a treatment, every
- * word is in the HTML from mount, and the factories in storyShared gate every displacement on
- * `reduce`. See StoryScenesA's header for the duration/choreography coupling with CinematicStory.
+ * Same rules as StoryScenesA: the copy is the owner's verbatim, in `home.story` of
+ * lib/i18n/messages, the capitals are a treatment, every word is in the HTML from mount, and the
+ * factories in storyShared gate every displacement on `reduce`. See StoryScenesA's header for the
+ * duration/choreography coupling with CinematicStory.
  *
  * ⚠ The research themes in SceneResearch are the eight the owner supplied, kept in full — their
  * script notes they must be trimmed to the Centre's APPROVED research scope before this is
  * publishable, and that trim is an institutional decision nobody at a keyboard can make for them.
- * The list is one array below; cutting it is a one-line edit.
+ * The list is `story.themes` in each language's file; cutting it is a one-line edit in each.
  */
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 import { KolamLattice } from "@/components/craft/KolamLattice";
+import { markEnglish } from "@/components/site/text-nodes";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 import {
   AMBIENT,
   BigLine,
+  CENTRE_NAME,
   Chip,
   EASE,
   FlowArrow,
@@ -28,45 +32,19 @@ import {
   phrase,
   quiet,
   Stage,
-  SupportLine
+  SupportLine,
+  type SceneProps
 } from "@/components/site/story/storyShared";
-
-interface SceneProps {
-  reduce: boolean;
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 09 · What the Centre enables — the five verbs
 // ─────────────────────────────────────────────────────────────────────────────
 
-const ENABLES = [
-  {
-    verb: "Preserve",
-    line: "Document and digitally preserve knowledge embedded in craft traditions."
-  },
-  {
-    verb: "Understand",
-    line: "Bring structure and context to materials, techniques, processes, patterns and cultural knowledge."
-  },
-  {
-    verb: "Discover",
-    line: "Make craft knowledge easier to explore, search and connect across disciplines and communities."
-  },
-  {
-    verb: "Create",
-    line: "Enable new forms of creative exploration through technology and AI."
-  },
-  {
-    verb: "Connect",
-    line: "Bring together artisans, researchers, designers, institutions and communities through a shared ecosystem."
-  }
-];
-
-export function SceneEnables({ reduce }: SceneProps) {
+export function SceneEnables({ reduce, words }: SceneProps) {
   return (
     <Stage>
       <dl className="flex w-full max-w-2xl flex-col items-stretch">
-        {ENABLES.map((entry, index) => (
+        {words.enables.map((entry, index) => (
           <motion.div
             key={entry.verb}
             variants={phrase(reduce, 0.4 + index * 1.05, 16)}
@@ -92,18 +70,15 @@ export function SceneEnables({ reduce }: SceneProps) {
 // 10 · Craft × AI
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function SceneAi({ reduce }: SceneProps) {
+export function SceneAi({ reduce, words }: SceneProps) {
   return (
     <Stage>
       <motion.div variants={phrase(reduce, 0.3)} initial="hidden" animate="visible">
-        <Kicker>Craft × AI</Kicker>
-        <BigLine as="h2" className="mt-4">When craft meets intelligence.</BigLine>
+        <Kicker>{words.craftAi}</Kicker>
+        <BigLine as="h2" className="mt-4">{words.meets}</BigLine>
       </motion.div>
       <motion.div variants={quiet(reduce, 1.7)} initial="hidden" animate="visible">
-        <SupportLine className="mt-6">
-          Artificial intelligence can help us work with complex forms of knowledge — across images,
-          language, patterns, processes and cultural context.
-        </SupportLine>
+        <SupportLine className="mt-6">{words.complex}</SupportLine>
       </motion.div>
       <motion.p
         variants={phrase(reduce, 3.4, 12)}
@@ -111,10 +86,10 @@ export function SceneAi({ reduce }: SceneProps) {
         animate="visible"
         className="mt-8 text-base text-white/60 sm:text-lg"
       >
-        The opportunity is not simply to digitise craft.
+        {words.opportunity}
       </motion.p>
       <motion.div variants={phrase(reduce, 4.4)} initial="hidden" animate="visible">
-        <BigLine className="mt-4 text-gold-300">It is to make knowledge more connected.</BigLine>
+        <BigLine className="mt-4 text-gold-300">{words.connected}</BigLine>
       </motion.div>
     </Stage>
   );
@@ -124,30 +99,18 @@ export function SceneAi({ reduce }: SceneProps) {
 // 11 · Human + AI positioning
 // ─────────────────────────────────────────────────────────────────────────────
 
-const PRINCIPLES = [
-  { name: "Human-centred", line: "People and communities remain central to the ecosystem." },
-  { name: "Knowledge-driven", line: "Technology builds upon knowledge rather than obscuring it." },
-  {
-    name: "Future-ready",
-    line: "Traditional knowledge can evolve into new forms and new possibilities."
-  }
-];
-
-export function SceneMaker({ reduce }: SceneProps) {
+export function SceneMaker({ reduce, words }: SceneProps) {
   return (
     <Stage>
       <motion.div variants={phrase(reduce, 0.3)} initial="hidden" animate="visible">
-        <BigLine as="h2">Technology serves the maker.</BigLine>
+        <BigLine as="h2">{words.serves}</BigLine>
       </motion.div>
       <motion.div variants={quiet(reduce, 1.6)} initial="hidden" animate="visible">
-        <SupportLine className="mt-6">
-          The Centre places human knowledge at the heart of technological innovation, using AI and
-          digital systems to support discovery, documentation, learning and creative exploration.
-        </SupportLine>
+        <SupportLine className="mt-6">{words.places}</SupportLine>
       </motion.div>
 
       <div className="mt-9 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
-        {PRINCIPLES.map((principle, index) => (
+        {words.principles.map((principle, index) => (
           <motion.div
             key={principle.name}
             variants={phrase(reduce, 3.2 + index * 0.5, 14)}
@@ -170,33 +133,19 @@ export function SceneMaker({ reduce }: SceneProps) {
 // 12 · Research
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** ⚠ Trim to the approved research scope before launch — see the file header. */
-const RESEARCH_THEMES = [
-  "Artificial intelligence",
-  "Generative AI",
-  "Computer vision",
-  "Multimodal knowledge",
-  "Digital preservation",
-  "Knowledge systems",
-  "Computational design",
-  "Human–AI collaboration"
-];
-
-export function SceneResearch({ reduce }: SceneProps) {
+export function SceneResearch({ reduce, words }: SceneProps) {
   return (
     <Stage>
       <motion.div variants={phrase(reduce, 0.3)} initial="hidden" animate="visible">
-        <BigLine as="h2">Where craft becomes a field of research.</BigLine>
+        <BigLine as="h2">{words.field}</BigLine>
       </motion.div>
       <motion.div variants={quiet(reduce, 1.6)} initial="hidden" animate="visible">
-        <SupportLine className="mt-6">
-          The Centre brings together interdisciplinary research across artificial intelligence,
-          digital technologies, craft, design, cultural knowledge and human creativity.
-        </SupportLine>
+        <SupportLine className="mt-6">{words.interdisciplinary}</SupportLine>
       </motion.div>
 
+      {/* ⚠ Trim to the approved research scope before launch — see the file header. */}
       <div className="mt-9 flex max-w-2xl flex-wrap items-center justify-center gap-2.5">
-        {RESEARCH_THEMES.map((theme, index) => (
+        {words.themes.map((theme, index) => (
           <motion.span
             key={theme}
             variants={phrase(reduce, 3.0 + index * 0.22, 10)}
@@ -215,13 +164,12 @@ export function SceneResearch({ reduce }: SceneProps) {
 // 13 · From knowledge to impact
 // ─────────────────────────────────────────────────────────────────────────────
 
-const IMPACT_CHAIN = ["Knowledge", "Research", "Technology", "Collaboration", "Impact"];
-
-export function SceneImpact({ reduce }: SceneProps) {
+export function SceneImpact({ reduce, words }: SceneProps) {
+  const IMPACT_CHAIN = words.impact;
   return (
     <Stage>
       <motion.div variants={phrase(reduce, 0.3)} initial="hidden" animate="visible">
-        <BigLine as="h2">From knowledge to possibility.</BigLine>
+        <BigLine as="h2">{words.possibility}</BigLine>
       </motion.div>
 
       <div className="mt-9 flex flex-col items-center">
@@ -243,10 +191,7 @@ export function SceneImpact({ reduce }: SceneProps) {
       </div>
 
       <motion.div variants={quiet(reduce, 4.6)} initial="hidden" animate="visible">
-        <SupportLine className="mt-8">
-          By connecting disciplines and communities, the Centre aims to create new possibilities for
-          how craft knowledge is preserved, studied, experienced and carried forward.
-        </SupportLine>
+        <SupportLine className="mt-8">{words.aims}</SupportLine>
       </motion.div>
     </Stage>
   );
@@ -256,28 +201,16 @@ export function SceneImpact({ reduce }: SceneProps) {
 // 14 · Who is it for?
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** ⚠ The owner's script: confirm these six against the Centre's actual commitments before launch. */
-const AUDIENCES = [
-  { name: "For artisans", line: "Making knowledge more visible, connected and discoverable." },
-  { name: "For communities", line: "Supporting the continuity of living cultural knowledge." },
-  { name: "For researchers", line: "Opening new avenues for interdisciplinary research." },
-  { name: "For designers", line: "Connecting contemporary creation with traditional knowledge." },
-  { name: "For students", line: "Creating new opportunities for learning and experimentation." },
-  {
-    name: "For institutions",
-    line: "Enabling collaboration across research, culture and technology."
-  }
-];
-
-export function SceneEveryone({ reduce }: SceneProps) {
+export function SceneEveryone({ reduce, words }: SceneProps) {
   return (
     <Stage>
       <motion.div variants={phrase(reduce, 0.3)} initial="hidden" animate="visible">
-        <BigLine as="h2">An ecosystem built for many perspectives.</BigLine>
+        <BigLine as="h2">{words.builtFor}</BigLine>
       </motion.div>
 
+      {/* ⚠ The owner's script: confirm these six against the Centre's actual commitments before launch. */}
       <div className="mt-9 grid w-full max-w-3xl grid-cols-1 gap-x-8 gap-y-4 text-left sm:grid-cols-2 lg:grid-cols-3">
-        {AUDIENCES.map((audience, index) => (
+        {words.audiences.map((audience, index) => (
           <motion.div
             key={audience.name}
             variants={phrase(reduce, 1.6 + index * 0.4, 12)}
@@ -299,36 +232,27 @@ export function SceneEveryone({ reduce }: SceneProps) {
 // 15 · The convergence — the climax
 // ─────────────────────────────────────────────────────────────────────────────
 
-const CONVERGING = [
-  "Craft",
-  "Knowledge",
-  "People",
-  "Research",
-  "Design",
-  "Technology",
-  "AI",
-  "Community",
-  "Culture"
-];
-
 /**
  * Where each word BEGINS, scattered wide — every seat from the fragments scene's family, plus
  * enough new ones for nine. They all travel to the centre and dim as the two closing statements
  * land over them: everything the story has shown, pulled into one point.
+ *
+ * `word` is the word's place in `story.converging`, which lists the nine in the scroll story's
+ * order; here Culture arrives last.
  */
 const CONVERGE_SEATS = [
-  { x: -34, y: -20 },
-  { x: 0, y: -26 },
-  { x: 34, y: -18 },
-  { x: -38, y: 0 },
-  { x: 38, y: 2 },
-  { x: -30, y: 18 },
-  { x: 12, y: 24 },
-  { x: 32, y: 20 },
-  { x: -10, y: 26 }
+  { word: 0, x: -34, y: -20 },
+  { word: 1, x: 0, y: -26 },
+  { word: 2, x: 34, y: -18 },
+  { word: 3, x: -38, y: 0 },
+  { word: 5, x: 38, y: 2 },
+  { word: 6, x: -30, y: 18 },
+  { word: 7, x: 12, y: 24 },
+  { word: 8, x: 32, y: 20 },
+  { word: 4, x: -10, y: 26 }
 ] as const;
 
-export function SceneConvergence({ reduce }: SceneProps) {
+export function SceneConvergence({ reduce, words }: SceneProps) {
   /**
    * ⚠ THE KOLAM MOUNTS AT ITS BEAT, NOT AT THE SCENE'S. `KolamLattice`'s hand-drawn line is a CSS
    * animation that starts the moment the SVG exists — mounted at 0s inside a wrapper that only
@@ -348,8 +272,8 @@ export function SceneConvergence({ reduce }: SceneProps) {
           so the layer is aria-hidden; under reduced motion the words simply appear near the centre
           already gathered, which is the same picture at rest. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden items-center justify-center sm:flex">
-        {CONVERGING.map((word, index) => {
-          const seat = CONVERGE_SEATS[index] ?? CONVERGE_SEATS[0];
+        {CONVERGE_SEATS.map((seat, index) => {
+          const word = words.converging[seat.word] ?? "";
           return (
             <motion.span
               key={word}
@@ -393,11 +317,11 @@ export function SceneConvergence({ reduce }: SceneProps) {
       </motion.div>
 
       <motion.div variants={phrase(reduce, 3.9)} initial="hidden" animate="visible" className="relative">
-        <BigLine as="h2">One ecosystem.</BigLine>
+        <BigLine as="h2">{words.oneEcosystem}</BigLine>
       </motion.div>
       {/* The pause the script asks for lives between these two delays. */}
       <motion.div variants={phrase(reduce, 5.4)} initial="hidden" animate="visible" className="relative">
-        <BigLine className="mt-3 text-gold-300">One connected future.</BigLine>
+        <BigLine className="mt-3 text-gold-300">{words.oneFuture}</BigLine>
       </motion.div>
     </Stage>
   );
@@ -409,6 +333,8 @@ export function SceneConvergence({ reduce }: SceneProps) {
 
 export function SceneIdentity({
   reduce,
+  words,
+  locale,
   onFinish
 }: SceneProps & {
   /** Wired to the close button — the one scene that ends on the reader's word, not a clock. */
@@ -426,17 +352,21 @@ export function SceneIdentity({
       </motion.div>
 
       <motion.div variants={phrase(reduce, 0.9)} initial="hidden" animate="visible">
-        <Kicker className="mt-8">IIT Kharagpur</Kicker>
+        <Kicker className="mt-8">{words.iit}</Kicker>
       </motion.div>
 
       <motion.div variants={phrase(reduce, 1.5)} initial="hidden" animate="visible">
         <BigLine as="h2" className="mt-4 md:text-6xl">
-          Centre of Excellence
+          {markEnglish(CENTRE_NAME, locale)}
         </BigLine>
       </motion.div>
 
+      {/* The rest of the Centre's name, in English in every language. */}
       <motion.div variants={phrase(reduce, 2.3)} initial="hidden" animate="visible">
-        <p className="mt-4 font-display text-base font-semibold uppercase leading-relaxed tracking-[0.14em] text-white/75 sm:text-lg sm:leading-7">
+        <p
+          lang={locale === DEFAULT_LOCALE ? undefined : "en"}
+          className="mt-4 font-display text-base font-semibold uppercase leading-relaxed tracking-[0.14em] text-white/75 sm:text-lg sm:leading-7"
+        >
           For unified AI-enabled
           <br />
           craft ecosystem platform
@@ -444,9 +374,7 @@ export function SceneIdentity({
       </motion.div>
 
       <motion.div variants={quiet(reduce, 3.3)} initial="hidden" animate="visible">
-        <p className="mt-7 font-display text-lg italic text-gold-300 sm:text-xl">
-          Where heritage meets intelligence.
-        </p>
+        <p className="mt-7 font-display text-lg italic text-gold-300 sm:text-xl">{words.heritage}</p>
       </motion.div>
 
       {/* The way out — the scene holds until the reader takes it (or Skip, or Escape; the
@@ -464,7 +392,7 @@ export function SceneIdentity({
           }}
           className="mt-10 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-300/40 bg-gold-300/10 px-6 font-display text-sm font-bold text-gold-200 transition hover:border-gold-300/70 hover:bg-gold-300/20 focus-visible:outline-logo-cream!"
         >
-          Begin exploring
+          {words.beginExploring}
           <span aria-hidden="true">→</span>
         </button>
       </motion.div>

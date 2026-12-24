@@ -59,6 +59,11 @@
  * sits at a fixed position in this tree with no key — so a filter change re-renders its contents
  * without remounting the wrapper, and `once` means the entrance plays on arrival and never again.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
+ *
+ * IN HINDI AND BENGALI, craft names and summaries and region names are read from their translations
+ * in one query; a record with none is printed in English and marked `lang="en"`. Schools, materials,
+ * techniques and origin notes have no translations, and are marked the same way. Search matches the
+ * English text. An English render makes no translation query.
  */
 
 import type { Metadata } from "next";
@@ -87,6 +92,12 @@ import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
+import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
+import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { kalaVigyanScienceHref } from "@/lib/kalavigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
@@ -137,11 +148,10 @@ export async function generateMetadata(): Promise<Metadata> {
    * indexed as this page rather than as a second page competing with it — the exact failure lib/seo.ts
    * exists to prevent.
    */
+  const t = getMessages().craftExplorer;
   return pageMetadata({
-    title: "Craft Explorer",
-    description:
-      "A living archive of craft traditions: where they are practised, the schools they belong to, " +
-      "the materials and techniques they use, and when they were first recorded.",
+    title: t.meta.title,
+    description: t.meta.description,
     path: EXPLORER_PATH
   });
 }
@@ -228,6 +238,11 @@ function tallyValues(rows: ReadonlyArray<readonly string[]>): ValueFacet {
 }
 
 /** Every stored spelling for the slugs the reader chose. Unrecognised slugs contribute nothing. */
+/** The same options, each marked as written in `lang` — or untouched when the page is English. */
+function marked(options: readonly FilterOption[], lang: string | undefined): FilterOption[] {
+  return lang ? options.map((option) => ({ ...option, lang })) : [...options];
+}
+
 function spellingsFor(facet: ValueFacet, slugs: readonly string[]): string[] {
   const out: string[] = [];
   for (const slug of slugs) {
@@ -274,6 +289,11 @@ export const revalidate = 300;
 
 export default async function CraftExplorerPage({ searchParams }: CraftExplorerPageProps) {
   const params = await searchParams;
+  const locale = getRequestLocale();
+  const { common, contact, craftExplorer: t, shared } = getMessages();
+  /** `lang` for text that has no translation, on a page that is not English. */
+  const english = locale === DEFAULT_LOCALE ? undefined : "en";
+  const explorerHref = localizeHref(EXPLORER_PATH, locale);
 
   const features = await getSettingCached("features");
   /**
@@ -328,13 +348,6 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
 
   const materialFacet = tallyValues(scan.map((row) => textValues(row.materials)));
   const techniqueFacet = tallyValues(scan.map((row) => textValues(row.techniques)));
-
-  const facets: CraftFilterFacets = {
-    regions: regionRows.map((row) => ({ value: row.slug, label: row.name })),
-    schools: schoolRows.map((row) => ({ value: row.slug, label: row.name })),
-    materials: materialFacet.options,
-    techniques: techniqueFacet.options
-  };
 
   const query = firstValue(params[CRAFT_PARAMS.search]);
   const regionSlug = firstValue(params[CRAFT_PARAMS.region]);
@@ -453,30 +466,61 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
    * common case and the reason this is not guarded by a condition (see lib/media/framing.ts).
    */
   const framings = rows.map((row) => (row.coverScreens ?? null) as unknown as ScreenFraming | null);
-  const alternates = await framingAssets(...framings);
+  const [alternates, book] = await Promise.all([
+    framingAssets(...framings),
+    loadTranslations(locale, [
+      ...recordSources(rows, RECORD_FIELDS.craft),
+      ...recordSources(
+        [...regionRows, ...rows.flatMap((row) => (row.region ? [row.region] : []))],
+        RECORD_FIELDS.craftRegion
+      )
+    ])
+  ]);
 
-  const crafts: CraftRowData[] = rows.map((row, index) => ({
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    localName: row.localName,
-    localNameLang: row.localNameLang,
-    summary: row.summary,
-    regionName: row.region?.name ?? null,
-    schoolName: row.school?.name ?? null,
-    originYear: row.originYear,
-    originNote: row.originNote,
-    materials: textValues(row.materials),
-    latitude: row.latitude,
-    longitude: row.longitude,
-    cover: row.cover,
-    picture: pictureFromMap(
-      row.coverId,
-      framings[index],
-      withBaseAsset(alternates, row.coverId, row.cover)
+  const regionOptions = regionRows.map((row) => {
+    const region = translateRecord(book, row, RECORD_FIELDS.craftRegion);
+    const option: FilterOption = { value: row.slug, label: region.value.name };
+    return region.translated || !english ? option : { ...option, lang: english };
+  });
+
+  const facets: CraftFilterFacets = {
+    regions: regionOptions,
+    schools: marked(
+      schoolRows.map((row) => ({ value: row.slug, label: row.name })),
+      english
     ),
-    scienceHref: kalaVigyanScienceHref(row)
-  }));
+    materials: marked(materialFacet.options, english),
+    techniques: marked(techniqueFacet.options, english)
+  };
+
+  const crafts: CraftRowData[] = rows.map((row, index) => {
+    const craft = translateRecord(book, row, RECORD_FIELDS.craft);
+    const region = row.region ? translateRecord(book, row.region, RECORD_FIELDS.craftRegion) : null;
+    return {
+      id: row.id,
+      slug: row.slug,
+      name: craft.value.name,
+      localName: row.localName,
+      localNameLang: row.localNameLang,
+      summary: craft.value.summary,
+      regionName: region?.value.name ?? null,
+      schoolName: row.school?.name ?? null,
+      originYear: row.originYear,
+      originNote: row.originNote,
+      materials: textValues(row.materials),
+      latitude: row.latitude,
+      longitude: row.longitude,
+      cover: row.cover,
+      picture: pictureFromMap(
+        row.coverId,
+        framings[index],
+        withBaseAsset(alternates, row.coverId, row.cover)
+      ),
+      scienceHref: kalaVigyanScienceHref(row),
+      ...(english && !craft.translated ? { lang: english } : {}),
+      ...(english && region && !region.translated ? { regionLang: english } : {})
+    };
+  });
 
   const truncated = matched > crafts.length;
   const filtering =
@@ -490,29 +534,35 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
   const facetNotes: string[] = [];
   if (scan.length >= FACET_SCAN && totalPublished > scan.length) {
     facetNotes.push(
-      `The material and technique lists are built from ${scan.length} of ${totalPublished} published crafts, so a value used only by the rest is not offered as a chip.`
+      fill(t.facetNotes.scanned, { scanned: String(scan.length), total: String(totalPublished) })
     );
   }
   if (materialFacet.distinct > materialFacet.options.length) {
     facetNotes.push(
-      `${materialFacet.options.length} of ${materialFacet.distinct} materials are shown, the most used first.`
+      fill(t.facetNotes.materials, {
+        shown: String(materialFacet.options.length),
+        distinct: String(materialFacet.distinct)
+      })
     );
   }
   if (techniqueFacet.distinct > techniqueFacet.options.length) {
     facetNotes.push(
-      `${techniqueFacet.options.length} of ${techniqueFacet.distinct} techniques are shown, the most used first.`
+      fill(t.facetNotes.techniques, {
+        shown: String(techniqueFacet.options.length),
+        distinct: String(techniqueFacet.distinct)
+      })
     );
   }
 
   return (
     <>
       <PageHero
-        eyebrow="Living archive"
-        title="Craft Explorer"
-        description="Every craft tradition the Centre has recorded, on a map and in a list. Pick a marker to find its entry; narrow the archive by region, school, material, technique or period."
+        eyebrow={t.hero.eyebrow}
+        title={t.hero.title}
+        description={t.hero.description}
         breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "Craft Explorer", href: EXPLORER_PATH }
+          { name: common.home, href: "/" },
+          { name: t.hero.breadcrumb, href: EXPLORER_PATH }
         ]}
       />
 
@@ -521,6 +571,10 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
         <Reveal as="div" className="flex flex-col gap-6">
           <CraftFilters
             facets={facets}
+            strings={t.filters}
+            barStrings={t.filterBar}
+            selectStrings={english ? shared.select : undefined}
+            locale={locale}
             note={
               facetNotes.length > 0 ? (
                 <div className="flex flex-col gap-1.5 text-sm leading-relaxed text-ink-500">
@@ -549,6 +603,8 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
             )}
             fromParam={CRAFT_PARAMS.from}
             toParam={CRAFT_PARAMS.to}
+            strings={t.timeline}
+            locale={locale}
           />
 
           {/*
@@ -559,28 +615,33 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
           <ResultSummary
             shown={crafts.length}
             total={matched}
-            noun={{ singular: "craft", plural: "crafts" }}
+            noun={t.summary.noun}
             truncated={truncated}
             cap={LIST_LIMIT}
             omitted={Math.max(0, matched - crafts.length)}
-            remedy="Narrow it by region, material or period to reach the rest."
+            remedy={t.summary.remedy}
           />
         </Reveal>
 
         <div className="mt-8">
           <CraftExplorerPanes
             crafts={crafts}
-            basePath={EXPLORER_PATH}
+            basePath={explorerHref}
+            strings={t.panes}
+            mapControls={contact.map.controls}
+            locale={locale}
+            sourceLang={english}
+            {...(english ? { moreTags: shared.tagList.more } : {})}
             empty={
               filtering ? (
                 <EmptyState
                   icon={SearchX}
                   headingLevel={2}
-                  title="No crafts match these filters"
-                  description="Nothing in the published archive answers all of them at once. Clearing one at a time usually shows which is doing the narrowing."
+                  title={t.noMatch.title}
+                  description={t.noMatch.description}
                   action={
-                    <LinkButton href={EXPLORER_PATH} variant="secondary">
-                      Clear every filter
+                    <LinkButton href={explorerHref} variant="secondary">
+                      {t.noMatch.action}
                     </LinkButton>
                   }
                 />
@@ -588,8 +649,8 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
                 <EmptyState
                   icon={Compass}
                   headingLevel={2}
-                  title="No crafts to show"
-                  description="There are no craft records to show right now."
+                  title={t.noCrafts.title}
+                  description={t.noCrafts.description}
                 />
               )
             }
@@ -599,13 +660,10 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
                 // where the list actually stops, which is where a reader scrolling the pane finds out.
                 // The summary above is read before they start.
                 <p className="text-sm leading-relaxed text-ink-500">
-                  That is the end of the first {crafts.length} crafts. {matched} match in all — narrow
-                  the filters or the period to reach the others.
+                  {fill(t.listEnd.truncated, { shown: String(crafts.length), total: String(matched) })}
                 </p>
               ) : (
-                <p className="text-sm leading-relaxed text-ink-500">
-                  That is every craft in this selection.
-                </p>
+                <p className="text-sm leading-relaxed text-ink-500">{t.listEnd.complete}</p>
               )
             }
           />

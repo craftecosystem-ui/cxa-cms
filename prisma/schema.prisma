@@ -2041,6 +2041,36 @@ model SearchReindexQueue {
   @@map("search_reindex_queue")
 }
 
+/// One translation of one piece of the public site's English, into Hindi or Bengali.
+///
+/// Keyed by WHAT THE ENGLISH SAYS — `sourceHash` is the SHA-256 of the kind and the normalised
+/// English — never by the block or record it came from. Navigation rows are recreated with new ids on
+/// every save and page blocks are deleted, copied and restored, so an id key would orphan its
+/// translations; and when the English changes the key stops matching, so a stale translation is never
+/// shown over new English: that piece falls back to English until somebody translates it again. One
+/// translation of "Professor" serves every profile that says it. `source` keeps the English it was
+/// written against, for the studio. lib/i18n/content.ts reads it; docs/ARCHITECTURE.md §8.
+model ContentTranslation {
+  id         String          @id @default(cuid())
+  locale     String          @db.VarChar(8)
+  kind       TranslationKind
+  sourceHash String          @db.VarChar(64)
+  source     String
+  text       String?
+  doc        Json?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@unique([locale, sourceHash])
+  @@map("content_translations")
+}
+
+/// What a `ContentTranslation` holds: one line of text, or a whole rich-text document.
+enum TranslationKind {
+  TEXT
+  DOC
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // The newsletter
 //
@@ -2198,6 +2228,11 @@ model NewsletterSubscriber {
   /// The exact path the form was on, when the surface knows it. Free text, because a form in the
   /// footer appears on every page and "which page were they reading" is the useful half of provenance.
   sourcePath String?
+  /// The language of the page they signed up on: a code from `LOCALES` in lib/i18n/locales.ts.
+  /// Their confirmation, welcome and receipts are written in it and link to that language's pages;
+  /// newsletter issues are English for everybody. Written only alongside a fresh confirmation link, so it
+  /// is always the language of the message they confirm from. Anything unknown is read as English.
+  locale     String  @default("en") @db.VarChar(8)
 
   /// ── The consent record ──────────────────────────────────────────────────────────────────────
   /// The sentence they agreed to, VERBATIM. Copied, never referenced — see fact 3 in the header.

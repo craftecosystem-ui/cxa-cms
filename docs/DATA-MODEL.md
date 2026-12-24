@@ -1,6 +1,6 @@
 # Data model
 
-64 models and 19 enums in `prisma/schema.prisma`, which is the authoritative document — every model
+65 models and 20 enums in `prisma/schema.prisma`, which is the authoritative document — every model
 there carries a `///` comment explaining itself, and this file exists to show the **shape between
 them** and to argue the handful of decisions that are not obvious from a single model in isolation.
 Where the two disagree, the schema is right.
@@ -548,6 +548,14 @@ erDiagram
         string entityId PK
         date   queuedAt
     }
+    ContentTranslation {
+        string locale "hi | bn; unique with sourceHash"
+        enum   kind "TEXT | DOC"
+        string sourceHash "SHA-256 of kind and normalised English"
+        string source "the English that was translated"
+        string text "a TEXT translation"
+        json   doc "a DOC translation, same shape as a block body"
+    }
 ```
 
 ### `SearchDocument.isPublished` is the one denormalisation that needs a job
@@ -583,6 +591,27 @@ that a large category cannot hold the write open. The rest are queued here in th
 each run of `/api/cron/publish` indexes up to 500, oldest first, in transactions of 100 and for at most 20 seconds, until the queue is empty; a record queued twice
 is held once (the key is the record). *Rebuild index* (`reindexAll`) empties the queue, because it
 rewrites everything. RLS is on with no policies, like `rate_limit_buckets`.
+
+### `ContentTranslation` is keyed by what the English says, not by where it is
+
+The Hindi and Bengali site (ARCHITECTURE.md §8) reads its stored words from one table,
+`content_translations`: `locale` (`hi` or `bn`), `kind` (`TEXT` or `DOC`), `sourceHash`, `source` (the
+English as it was translated), and either `text` or `doc` (a rich-text document of the same shape as a
+block's `body`). It is unique on `(locale, sourceHash)`, and that unique index is the only index the
+page reads need: every localized render asks for all its strings in one `sourceHash IN (…)` query.
+
+There is deliberately **no foreign key** to the block, record or setting the English came from.
+`sourceHash` is the SHA-256 of the kind and the normalised English (`lib/i18n/content.ts`), so:
+
+- a row cannot go stale — when the English is edited, its hash changes, the old row stops matching and
+  the page shows the new English, marked `lang="en"`, until it is translated;
+- the same English in two places ("Research" in a menu and on a button) is one row, translated once;
+- the content tables are untouched. Translations were added beside them, never as renamed or new
+  columns on them.
+
+The cost of that choice is that an orphaned row (its English edited away) is never deleted by itself.
+It is inert — nothing looks it up — and it is what lets an editor undo a change to the English and get
+the translation back. RLS is on with no policies, like every table here.
 
 ### `Redirect` exists because an institutional URL outlives an editor's filing decision
 
@@ -701,6 +730,7 @@ erDiagram
         enum   status "PENDING CONFIRMED UNSUBSCRIBED"
         string consentText "the sentence they actually read, COPIED not referenced"
         string consentVersion
+        string locale "a LOCALES code; the language of its own messages, never of an issue"
         date   deletedAt "erasure. NOT the same act as unsubscribing"
         date   bouncedAt "permanent SES bounce; cleared by a fresh confirmation"
         date   complainedAt "spam complaint; also unsubscribes"
@@ -752,6 +782,10 @@ erDiagram
    older than ten minutes and fails a row after five attempts (`lib/newsletter/outbox-store.ts`). With no
    sender configured every row simply waits as `RECORDED`. The row holds no link and no body; the drain
    recomposes both when it sends.
+
+`locale` (default `en`) is the language of the page they signed up on. It is written only with a fresh
+confirmation link, so it matches the message they confirm from, and the four transactional messages
+and their links follow it; issues are English for everybody ([ARCHITECTURE.md](./ARCHITECTURE.md) §8.10).
 
 ### A newsletter link names the subscriber's id, never the address
 
@@ -832,3 +866,4 @@ existed.
 | `NewsletterMailKind` / `NewsletterMailState` | the outbox's two axes | `lib/newsletter/outbox-store.ts` owns every state transition |
 | `NewsletterIssueStatus` | `DRAFT` `SCHEDULED` `SENDING` `SENT` `CANCELLED` | `lib/newsletter/issues.ts` |
 | `NewsletterTemplate` | `CLASSIC` `DISPATCH` `FIELD_NOTES` `SPOTLIGHT` `INVITATION` `RESEARCH` `ANNOUNCEMENT` | `lib/newsletter/template-data.ts` |
+| `TranslationKind` | `TEXT` `DOC` | `lib/i18n/content.ts` — how the English is normalised and hashed for each |

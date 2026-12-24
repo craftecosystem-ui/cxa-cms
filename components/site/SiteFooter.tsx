@@ -57,12 +57,24 @@ import type {
 import { AccessibilityMenu } from "@/components/ui/AccessibilityMenu";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { SiteBrand } from "@/components/site/SiteBrand";
+import { markEnglish } from "@/components/site/text-nodes";
+
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
+import type { en as chromeEn } from "@/lib/i18n/messages/chrome/en";
 
 export interface SiteFooterProps {
   branding: BrandingSettings;
   contact: ContactSettings;
   social: SocialSettings;
   footer: FooterSettings;
+  /** The page's language; labels and links in `footer` and `items` arrive already localized. */
+  locale?: Locale;
+  messages?: typeof chromeEn;
+  /** Column headings and link labels still in English on a Hindi or Bengali page, to mark `lang="en"`. */
+  englishLabels?: ReadonlySet<string>;
+  taglineTranslated?: boolean;
+  legalNoteTranslated?: boolean;
   /** The `footer` location of the navigation tree, from `getNavigation()`. */
   items: NavNode[];
 }
@@ -81,7 +93,18 @@ const COLUMN_HEADING = "text-xs font-semibold uppercase tracking-[0.14em] text-g
  * `/\evil.example` both start with a slash and lead to another host, and `next/link` would render them
  * as internal links. A destination it refuses is drawn as plain words rather than as a link.
  */
-function FooterColumnLink({ href: raw, label }: { href: string; label: string }) {
+function FooterColumnLink({
+  href: raw,
+  label: text,
+  lang,
+  newTab
+}: {
+  href: string;
+  label: string;
+  lang: string | undefined;
+  newTab: string;
+}) {
+  const label = lang ? <span lang={lang}>{text}</span> : text;
   const href = safeHref(raw);
   if (href === null) return <span className={FOOTER_LINK}>{label}</span>;
 
@@ -99,7 +122,7 @@ function FooterColumnLink({ href: raw, label }: { href: string; label: string })
   return (
     <a href={href} {...(web ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={FOOTER_LINK}>
       {label}
-      {web ? <span className="sr-only"> (opens in a new tab)</span> : null}
+      {web ? <span className="sr-only">{` ${newTab}`}</span> : null}
     </a>
   );
 }
@@ -112,10 +135,34 @@ function addressLines(contact: ContactSettings): string[] {
   );
 }
 
-export function SiteFooter({ branding, contact, social, footer, items }: SiteFooterProps) {
+export function SiteFooter({
+  branding,
+  contact,
+  social,
+  footer,
+  items,
+  locale = DEFAULT_LOCALE,
+  messages,
+  englishLabels,
+  taglineTranslated = true,
+  legalNoteTranslated = true
+}: SiteFooterProps) {
+  const t = messages ?? messagesFor(locale).chrome;
+  const english = locale === DEFAULT_LOCALE ? undefined : "en";
+  const untranslated = (label: string) => (english && englishLabels?.has(label) ? english : undefined);
+  const referenceLabels: Readonly<Record<string, string>> = t.footer.reference;
   const lines = addressLines(contact);
   const year = new Date().getFullYear();
-  const legal = footer.legalNote || `© ${year} ${branding.siteName}. All rights reserved.`;
+  const legal = footer.legalNote ? (
+    footer.legalNote
+  ) : english ? (
+    <>
+      © {year} <span lang={english}>{branding.siteName}</span>. {t.footer.allRightsReserved}
+    </>
+  ) : (
+    `© ${year} ${branding.siteName}. ${t.footer.allRightsReserved}`
+  );
+  const legalLang = footer.legalNote && !legalNoteTranslated ? english : undefined;
 
   return (
     /*
@@ -184,11 +231,11 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
         <Reveal className="flex flex-col items-start gap-8 border-b border-white/10 py-14 sm:py-16 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-300">
-              IIT Kharagpur · Centre of Excellence
+              {markEnglish(t.footer.kicker, locale)}
             </p>
             <p className="mt-4 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl md:text-[2.75rem] sm:leading-10">
-              Where heritage meets{" "}
-              <span className="text-gold-gradient">intelligence.</span>
+              {t.footer.resolveLead}{" "}
+              <span className="text-gold-gradient">{t.footer.resolveAccent}</span>
             </p>
           </div>
           {/* `KolamMark`, not `KolamLattice`: the mark is complete and still here, so it ships as
@@ -205,7 +252,13 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
               server-rendered columns, not siblings inside one client tree. */}
           <Reveal>
             {/* The door. It is an ordinary link to "/" for everyone who is not counting. */}
-            <SiteBrand branding={branding} variant="footer" asStudioDoor />
+            <SiteBrand
+              branding={branding}
+              variant="footer"
+              asStudioDoor
+              locale={locale}
+              taglineLang={taglineTranslated ? undefined : english}
+            />
 
             {/*
               ══════════════════════════════════════════════════════════════════════════════════════
@@ -242,7 +295,9 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
               // `h2`: the page's own `h1` is the only level above anything in this footer, so an `h2` can
               // never skip — the same reasoning as the column headings (contract §11).
               headingLevel={2}
-              blurb="A few times a year: what the Centre has recorded, published and restored. No more than that, and nothing else."
+              blurb={t.footer.newsletterBlurb}
+              strings={t.newsletterSignup}
+              locale={locale}
             />
 
             {social.links.length > 0 ? (
@@ -273,7 +328,10 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
                       >
                         <Icon aria-hidden="true" className="h-4 w-4" />
                         {/* The icon is decorative; this is the link's whole accessible name. */}
-                        <span className="sr-only">{name} (opens in a new tab)</span>
+                        <span className="sr-only">
+                          {english ? <span lang={english}>{name}</span> : name}
+                          {` ${t.opensInNewTab}`}
+                        </span>
                       </a>
                     </li>
                   );
@@ -284,18 +342,18 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
 
           <Reveal delay={0.12} className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
             {items.length > 0 ? (
-              <nav aria-label="Footer">
+              <nav aria-label={t.footer.navLabel}>
                 {/*
                   h2 throughout the footer. The page's own h1 is the only level above it, so an h2 can
                   never skip; an h3 would, on any page whose last section heading was an h2
                   (contract §11). The heading is fixed text because the navigation table stores a
                   location, not a column title.
                 */}
-                <h2 className={COLUMN_HEADING}>Explore</h2>
+                <h2 className={COLUMN_HEADING}>{t.footer.explore}</h2>
                 <ul className="mt-4 flex flex-col gap-1">
                   {items.map((item) => (
                     <li key={item.id}>
-                      <FooterNavLink node={item} />
+                      <FooterNavLink node={item} newTab={t.opensInNewTab} />
 
                       {item.children.length > 0 ? (
                         // Two levels are possible in the navigation tree, so both are rendered.
@@ -304,7 +362,7 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
                         <ul className="mb-1 ml-3 flex flex-col gap-1 border-l border-white/10 pl-3">
                           {item.children.map((child) => (
                             <li key={child.id}>
-                              <FooterNavLink node={child} />
+                              <FooterNavLink node={child} newTab={t.opensInNewTab} />
                             </li>
                           ))}
                         </ul>
@@ -317,11 +375,18 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
 
             {footer.columns.map((column, columnIndex) => (
               <div key={`${columnIndex}-${column.heading}`}>
-                <h2 className={COLUMN_HEADING}>{column.heading}</h2>
+                <h2 lang={untranslated(column.heading)} className={COLUMN_HEADING}>
+                  {column.heading}
+                </h2>
                 <ul className="mt-4 flex flex-col gap-1">
                   {column.links.map((link, linkIndex) => (
                     <li key={`${linkIndex}-${link.href}`}>
-                      <FooterColumnLink href={link.href} label={link.label} />
+                      <FooterColumnLink
+                        href={link.href}
+                        label={link.label}
+                        lang={untranslated(link.label)}
+                        newTab={t.opensInNewTab}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -330,12 +395,12 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
 
             {lines.length > 0 || contact.email || contact.phone ? (
               <div>
-                <h2 className={COLUMN_HEADING}>Contact</h2>
+                <h2 className={COLUMN_HEADING}>{t.footer.contact}</h2>
 
                 {lines.length > 0 ? (
                   <address className="mt-4 flex items-start gap-2 text-sm not-italic leading-relaxed text-white/70">
                     <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-white/40" />
-                    <span>
+                    <span lang={english}>
                       {lines.map((line) => (
                         <span key={line} className="block">
                           {line}
@@ -393,12 +458,12 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
           They are small and last on purpose: this is reference matter, not navigation, and it should
           not compete with the columns above it.
         */}
-        <nav aria-label="Reference" className="mt-12 border-t border-white/10 pt-6">
+        <nav aria-label={t.footer.referenceLabel} className="mt-12 border-t border-white/10 pt-6">
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {REFERENCE_LINKS.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className={FOOTER_LINK}>
-                  {link.label}
+                <Link href={localizeHref(link.href, locale)} className={FOOTER_LINK}>
+                  {referenceLabels[link.href] ?? link.label}
                 </Link>
               </li>
             ))}
@@ -407,11 +472,11 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
 
         <div className="mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-sm leading-relaxed text-white/50">
-            <p>{legal}</p>
+            <p lang={legalLang}>{legal}</p>
             {footer.showCredit ? (
               // Deliberately non-specific: the setting is a switch, not a text field, so this line
               // cannot name anybody without inventing an attribution the Centre never wrote.
-              <p className="mt-1">Built and maintained in-house.</p>
+              <p className="mt-1">{t.footer.builtInHouse}</p>
             ) : null}
           </div>
 
@@ -427,6 +492,7 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
             side="top"
             align="end"
             showLabel
+            strings={t.accessibility}
             className={cn(
               "shrink-0",
               "[&>button]:text-white! [&>button:hover]:bg-white/10! [&>button:hover]:text-white!"
@@ -440,11 +506,12 @@ export function SiteFooter({ branding, contact, social, footer, items }: SiteFoo
 }
 
 /** One navigation destination in the footer. Mirrors the header's external-link handling. */
-function FooterNavLink({ node }: { node: NavNode }) {
+function FooterNavLink({ node, newTab }: { node: NavNode; newTab: string }) {
+  const label = node.lang ? <span lang={node.lang}>{node.label}</span> : node.label;
   // `assembleNavigation()` (lib/navigation-server.ts) already leaves out a row lib/safe-href.ts refuses;
   // this is the same rule again at the anchor, so a node built anywhere else cannot reach `next/link` raw.
   const href = safeHref(node.href);
-  if (href === null) return <span className={FOOTER_LINK}>{node.label}</span>;
+  if (href === null) return <span className={FOOTER_LINK}>{label}</span>;
 
   if (node.isExternal) {
     return (
@@ -454,15 +521,15 @@ function FooterNavLink({ node }: { node: NavNode }) {
         rel="noopener noreferrer"
         className={FOOTER_LINK}
       >
-        {node.label}
-        <span className="sr-only"> (opens in a new tab)</span>
+        {label}
+        <span className="sr-only">{` ${newTab}`}</span>
       </a>
     );
   }
 
   return (
     <Link href={href} className={FOOTER_LINK}>
-      {node.label}
+      {label}
     </Link>
   );
 }

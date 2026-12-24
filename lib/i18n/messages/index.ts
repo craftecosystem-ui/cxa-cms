@@ -1,0 +1,650 @@
+import "server-only";
+
+import { DEFAULT_LOCALE, type LanguageCode, type Locale, type PrefixedLocale } from "@/lib/i18n/locales";
+import { getRequestLocale } from "@/lib/i18n/request";
+import type { Translation } from "@/lib/i18n/messages/types";
+
+import { en as aboutEn } from "@/lib/i18n/messages/about/en";
+import { hi as aboutHi } from "@/lib/i18n/messages/about/hi";
+import { bn as aboutBn } from "@/lib/i18n/messages/about/bn";
+import { en as chromeEn } from "@/lib/i18n/messages/chrome/en";
+import { hi as chromeHi } from "@/lib/i18n/messages/chrome/hi";
+import { bn as chromeBn } from "@/lib/i18n/messages/chrome/bn";
+import { en as commonEn } from "@/lib/i18n/messages/common/en";
+import { hi as commonHi } from "@/lib/i18n/messages/common/hi";
+import { bn as commonBn } from "@/lib/i18n/messages/common/bn";
+import { en as contactEn } from "@/lib/i18n/messages/contact/en";
+import { hi as contactHi } from "@/lib/i18n/messages/contact/hi";
+import { bn as contactBn } from "@/lib/i18n/messages/contact/bn";
+import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
+import { hi as craftExplorerHi } from "@/lib/i18n/messages/craftExplorer/hi";
+import { bn as craftExplorerBn } from "@/lib/i18n/messages/craftExplorer/bn";
+import { en as errorsEn } from "@/lib/i18n/messages/errors/en";
+import { hi as errorsHi } from "@/lib/i18n/messages/errors/hi";
+import { bn as errorsBn } from "@/lib/i18n/messages/errors/bn";
+import { en as homeEn } from "@/lib/i18n/messages/home/en";
+import { hi as homeHi } from "@/lib/i18n/messages/home/hi";
+import { bn as homeBn } from "@/lib/i18n/messages/home/bn";
+import { en as newsletterEn } from "@/lib/i18n/messages/newsletter/en";
+import { hi as newsletterHi } from "@/lib/i18n/messages/newsletter/hi";
+import { bn as newsletterBn } from "@/lib/i18n/messages/newsletter/bn";
+import { en as newsletterMailEn } from "@/lib/i18n/messages/newsletterMail/en";
+import { hi as newsletterMailHi } from "@/lib/i18n/messages/newsletterMail/hi";
+import { bn as newsletterMailBn } from "@/lib/i18n/messages/newsletterMail/bn";
+import { en as peopleEn } from "@/lib/i18n/messages/people/en";
+import { hi as peopleHi } from "@/lib/i18n/messages/people/hi";
+import { bn as peopleBn } from "@/lib/i18n/messages/people/bn";
+import { en as researchEn } from "@/lib/i18n/messages/research/en";
+import { hi as researchHi } from "@/lib/i18n/messages/research/hi";
+import { bn as researchBn } from "@/lib/i18n/messages/research/bn";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
+import { hi as sharedHi } from "@/lib/i18n/messages/shared/hi";
+import { bn as sharedBn } from "@/lib/i18n/messages/shared/bn";
+import { as as aboutAs } from "@/lib/i18n/messages/about/as";
+import { as as chromeAs } from "@/lib/i18n/messages/chrome/as";
+import { as as commonAs } from "@/lib/i18n/messages/common/as";
+import { as as contactAs } from "@/lib/i18n/messages/contact/as";
+import { as as craftExplorerAs } from "@/lib/i18n/messages/craftExplorer/as";
+import { as as errorsAs } from "@/lib/i18n/messages/errors/as";
+import { as as homeAs } from "@/lib/i18n/messages/home/as";
+import { as as newsletterAs } from "@/lib/i18n/messages/newsletter/as";
+import { as as newsletterMailAs } from "@/lib/i18n/messages/newsletterMail/as";
+import { as as peopleAs } from "@/lib/i18n/messages/people/as";
+import { as as researchAs } from "@/lib/i18n/messages/research/as";
+import { as as sharedAs } from "@/lib/i18n/messages/shared/as";
+import { or as aboutOr } from "@/lib/i18n/messages/about/or";
+import { or as chromeOr } from "@/lib/i18n/messages/chrome/or";
+import { or as commonOr } from "@/lib/i18n/messages/common/or";
+import { or as contactOr } from "@/lib/i18n/messages/contact/or";
+import { or as craftExplorerOr } from "@/lib/i18n/messages/craftExplorer/or";
+import { or as errorsOr } from "@/lib/i18n/messages/errors/or";
+import { or as homeOr } from "@/lib/i18n/messages/home/or";
+import { or as newsletterOr } from "@/lib/i18n/messages/newsletter/or";
+import { or as newsletterMailOr } from "@/lib/i18n/messages/newsletterMail/or";
+import { or as peopleOr } from "@/lib/i18n/messages/people/or";
+import { or as researchOr } from "@/lib/i18n/messages/research/or";
+import { or as sharedOr } from "@/lib/i18n/messages/shared/or";
+import { mni as aboutMni } from "@/lib/i18n/messages/about/mni";
+import { mni as chromeMni } from "@/lib/i18n/messages/chrome/mni";
+import { mni as commonMni } from "@/lib/i18n/messages/common/mni";
+import { mni as contactMni } from "@/lib/i18n/messages/contact/mni";
+import { mni as craftExplorerMni } from "@/lib/i18n/messages/craftExplorer/mni";
+import { mni as errorsMni } from "@/lib/i18n/messages/errors/mni";
+import { mni as homeMni } from "@/lib/i18n/messages/home/mni";
+import { mni as newsletterMni } from "@/lib/i18n/messages/newsletter/mni";
+import { mni as newsletterMailMni } from "@/lib/i18n/messages/newsletterMail/mni";
+import { mni as peopleMni } from "@/lib/i18n/messages/people/mni";
+import { mni as researchMni } from "@/lib/i18n/messages/research/mni";
+import { mni as sharedMni } from "@/lib/i18n/messages/shared/mni";
+import { ta as aboutTa } from "@/lib/i18n/messages/about/ta";
+import { ta as chromeTa } from "@/lib/i18n/messages/chrome/ta";
+import { ta as commonTa } from "@/lib/i18n/messages/common/ta";
+import { ta as contactTa } from "@/lib/i18n/messages/contact/ta";
+import { ta as craftExplorerTa } from "@/lib/i18n/messages/craftExplorer/ta";
+import { ta as errorsTa } from "@/lib/i18n/messages/errors/ta";
+import { ta as homeTa } from "@/lib/i18n/messages/home/ta";
+import { ta as newsletterTa } from "@/lib/i18n/messages/newsletter/ta";
+import { ta as newsletterMailTa } from "@/lib/i18n/messages/newsletterMail/ta";
+import { ta as peopleTa } from "@/lib/i18n/messages/people/ta";
+import { ta as researchTa } from "@/lib/i18n/messages/research/ta";
+import { ta as sharedTa } from "@/lib/i18n/messages/shared/ta";
+import { te as aboutTe } from "@/lib/i18n/messages/about/te";
+import { te as chromeTe } from "@/lib/i18n/messages/chrome/te";
+import { te as commonTe } from "@/lib/i18n/messages/common/te";
+import { te as contactTe } from "@/lib/i18n/messages/contact/te";
+import { te as craftExplorerTe } from "@/lib/i18n/messages/craftExplorer/te";
+import { te as errorsTe } from "@/lib/i18n/messages/errors/te";
+import { te as homeTe } from "@/lib/i18n/messages/home/te";
+import { te as newsletterTe } from "@/lib/i18n/messages/newsletter/te";
+import { te as newsletterMailTe } from "@/lib/i18n/messages/newsletterMail/te";
+import { te as peopleTe } from "@/lib/i18n/messages/people/te";
+import { te as researchTe } from "@/lib/i18n/messages/research/te";
+import { te as sharedTe } from "@/lib/i18n/messages/shared/te";
+import { kn as aboutKn } from "@/lib/i18n/messages/about/kn";
+import { kn as chromeKn } from "@/lib/i18n/messages/chrome/kn";
+import { kn as commonKn } from "@/lib/i18n/messages/common/kn";
+import { kn as contactKn } from "@/lib/i18n/messages/contact/kn";
+import { kn as craftExplorerKn } from "@/lib/i18n/messages/craftExplorer/kn";
+import { kn as errorsKn } from "@/lib/i18n/messages/errors/kn";
+import { kn as homeKn } from "@/lib/i18n/messages/home/kn";
+import { kn as newsletterKn } from "@/lib/i18n/messages/newsletter/kn";
+import { kn as newsletterMailKn } from "@/lib/i18n/messages/newsletterMail/kn";
+import { kn as peopleKn } from "@/lib/i18n/messages/people/kn";
+import { kn as researchKn } from "@/lib/i18n/messages/research/kn";
+import { kn as sharedKn } from "@/lib/i18n/messages/shared/kn";
+import { ml as aboutMl } from "@/lib/i18n/messages/about/ml";
+import { ml as chromeMl } from "@/lib/i18n/messages/chrome/ml";
+import { ml as commonMl } from "@/lib/i18n/messages/common/ml";
+import { ml as contactMl } from "@/lib/i18n/messages/contact/ml";
+import { ml as craftExplorerMl } from "@/lib/i18n/messages/craftExplorer/ml";
+import { ml as errorsMl } from "@/lib/i18n/messages/errors/ml";
+import { ml as homeMl } from "@/lib/i18n/messages/home/ml";
+import { ml as newsletterMl } from "@/lib/i18n/messages/newsletter/ml";
+import { ml as newsletterMailMl } from "@/lib/i18n/messages/newsletterMail/ml";
+import { ml as peopleMl } from "@/lib/i18n/messages/people/ml";
+import { ml as researchMl } from "@/lib/i18n/messages/research/ml";
+import { ml as sharedMl } from "@/lib/i18n/messages/shared/ml";
+import { mr as aboutMr } from "@/lib/i18n/messages/about/mr";
+import { mr as chromeMr } from "@/lib/i18n/messages/chrome/mr";
+import { mr as commonMr } from "@/lib/i18n/messages/common/mr";
+import { mr as contactMr } from "@/lib/i18n/messages/contact/mr";
+import { mr as craftExplorerMr } from "@/lib/i18n/messages/craftExplorer/mr";
+import { mr as errorsMr } from "@/lib/i18n/messages/errors/mr";
+import { mr as homeMr } from "@/lib/i18n/messages/home/mr";
+import { mr as newsletterMr } from "@/lib/i18n/messages/newsletter/mr";
+import { mr as newsletterMailMr } from "@/lib/i18n/messages/newsletterMail/mr";
+import { mr as peopleMr } from "@/lib/i18n/messages/people/mr";
+import { mr as researchMr } from "@/lib/i18n/messages/research/mr";
+import { mr as sharedMr } from "@/lib/i18n/messages/shared/mr";
+import { kok as aboutKok } from "@/lib/i18n/messages/about/kok";
+import { kok as chromeKok } from "@/lib/i18n/messages/chrome/kok";
+import { kok as commonKok } from "@/lib/i18n/messages/common/kok";
+import { kok as contactKok } from "@/lib/i18n/messages/contact/kok";
+import { kok as craftExplorerKok } from "@/lib/i18n/messages/craftExplorer/kok";
+import { kok as errorsKok } from "@/lib/i18n/messages/errors/kok";
+import { kok as homeKok } from "@/lib/i18n/messages/home/kok";
+import { kok as newsletterKok } from "@/lib/i18n/messages/newsletter/kok";
+import { kok as newsletterMailKok } from "@/lib/i18n/messages/newsletterMail/kok";
+import { kok as peopleKok } from "@/lib/i18n/messages/people/kok";
+import { kok as researchKok } from "@/lib/i18n/messages/research/kok";
+import { kok as sharedKok } from "@/lib/i18n/messages/shared/kok";
+import { ne as aboutNe } from "@/lib/i18n/messages/about/ne";
+import { ne as chromeNe } from "@/lib/i18n/messages/chrome/ne";
+import { ne as commonNe } from "@/lib/i18n/messages/common/ne";
+import { ne as contactNe } from "@/lib/i18n/messages/contact/ne";
+import { ne as craftExplorerNe } from "@/lib/i18n/messages/craftExplorer/ne";
+import { ne as errorsNe } from "@/lib/i18n/messages/errors/ne";
+import { ne as homeNe } from "@/lib/i18n/messages/home/ne";
+import { ne as newsletterNe } from "@/lib/i18n/messages/newsletter/ne";
+import { ne as newsletterMailNe } from "@/lib/i18n/messages/newsletterMail/ne";
+import { ne as peopleNe } from "@/lib/i18n/messages/people/ne";
+import { ne as researchNe } from "@/lib/i18n/messages/research/ne";
+import { ne as sharedNe } from "@/lib/i18n/messages/shared/ne";
+import { sa as aboutSa } from "@/lib/i18n/messages/about/sa";
+import { sa as chromeSa } from "@/lib/i18n/messages/chrome/sa";
+import { sa as commonSa } from "@/lib/i18n/messages/common/sa";
+import { sa as contactSa } from "@/lib/i18n/messages/contact/sa";
+import { sa as craftExplorerSa } from "@/lib/i18n/messages/craftExplorer/sa";
+import { sa as errorsSa } from "@/lib/i18n/messages/errors/sa";
+import { sa as homeSa } from "@/lib/i18n/messages/home/sa";
+import { sa as newsletterSa } from "@/lib/i18n/messages/newsletter/sa";
+import { sa as newsletterMailSa } from "@/lib/i18n/messages/newsletterMail/sa";
+import { sa as peopleSa } from "@/lib/i18n/messages/people/sa";
+import { sa as researchSa } from "@/lib/i18n/messages/research/sa";
+import { sa as sharedSa } from "@/lib/i18n/messages/shared/sa";
+import { gu as aboutGu } from "@/lib/i18n/messages/about/gu";
+import { gu as chromeGu } from "@/lib/i18n/messages/chrome/gu";
+import { gu as commonGu } from "@/lib/i18n/messages/common/gu";
+import { gu as contactGu } from "@/lib/i18n/messages/contact/gu";
+import { gu as craftExplorerGu } from "@/lib/i18n/messages/craftExplorer/gu";
+import { gu as errorsGu } from "@/lib/i18n/messages/errors/gu";
+import { gu as homeGu } from "@/lib/i18n/messages/home/gu";
+import { gu as newsletterGu } from "@/lib/i18n/messages/newsletter/gu";
+import { gu as newsletterMailGu } from "@/lib/i18n/messages/newsletterMail/gu";
+import { gu as peopleGu } from "@/lib/i18n/messages/people/gu";
+import { gu as researchGu } from "@/lib/i18n/messages/research/gu";
+import { gu as sharedGu } from "@/lib/i18n/messages/shared/gu";
+import { mai as aboutMai } from "@/lib/i18n/messages/about/mai";
+import { mai as chromeMai } from "@/lib/i18n/messages/chrome/mai";
+import { mai as commonMai } from "@/lib/i18n/messages/common/mai";
+import { mai as contactMai } from "@/lib/i18n/messages/contact/mai";
+import { mai as craftExplorerMai } from "@/lib/i18n/messages/craftExplorer/mai";
+import { mai as errorsMai } from "@/lib/i18n/messages/errors/mai";
+import { mai as homeMai } from "@/lib/i18n/messages/home/mai";
+import { mai as newsletterMai } from "@/lib/i18n/messages/newsletter/mai";
+import { mai as newsletterMailMai } from "@/lib/i18n/messages/newsletterMail/mai";
+import { mai as peopleMai } from "@/lib/i18n/messages/people/mai";
+import { mai as researchMai } from "@/lib/i18n/messages/research/mai";
+import { mai as sharedMai } from "@/lib/i18n/messages/shared/mai";
+import { doi as aboutDoi } from "@/lib/i18n/messages/about/doi";
+import { doi as chromeDoi } from "@/lib/i18n/messages/chrome/doi";
+import { doi as commonDoi } from "@/lib/i18n/messages/common/doi";
+import { doi as contactDoi } from "@/lib/i18n/messages/contact/doi";
+import { doi as craftExplorerDoi } from "@/lib/i18n/messages/craftExplorer/doi";
+import { doi as errorsDoi } from "@/lib/i18n/messages/errors/doi";
+import { doi as homeDoi } from "@/lib/i18n/messages/home/doi";
+import { doi as newsletterDoi } from "@/lib/i18n/messages/newsletter/doi";
+import { doi as newsletterMailDoi } from "@/lib/i18n/messages/newsletterMail/doi";
+import { doi as peopleDoi } from "@/lib/i18n/messages/people/doi";
+import { doi as researchDoi } from "@/lib/i18n/messages/research/doi";
+import { doi as sharedDoi } from "@/lib/i18n/messages/shared/doi";
+import { brx as aboutBrx } from "@/lib/i18n/messages/about/brx";
+import { brx as chromeBrx } from "@/lib/i18n/messages/chrome/brx";
+import { brx as commonBrx } from "@/lib/i18n/messages/common/brx";
+import { brx as contactBrx } from "@/lib/i18n/messages/contact/brx";
+import { brx as craftExplorerBrx } from "@/lib/i18n/messages/craftExplorer/brx";
+import { brx as errorsBrx } from "@/lib/i18n/messages/errors/brx";
+import { brx as homeBrx } from "@/lib/i18n/messages/home/brx";
+import { brx as newsletterBrx } from "@/lib/i18n/messages/newsletter/brx";
+import { brx as newsletterMailBrx } from "@/lib/i18n/messages/newsletterMail/brx";
+import { brx as peopleBrx } from "@/lib/i18n/messages/people/brx";
+import { brx as researchBrx } from "@/lib/i18n/messages/research/brx";
+import { brx as sharedBrx } from "@/lib/i18n/messages/shared/brx";
+import { ur as aboutUr } from "@/lib/i18n/messages/about/ur";
+import { ur as chromeUr } from "@/lib/i18n/messages/chrome/ur";
+import { ur as commonUr } from "@/lib/i18n/messages/common/ur";
+import { ur as contactUr } from "@/lib/i18n/messages/contact/ur";
+import { ur as craftExplorerUr } from "@/lib/i18n/messages/craftExplorer/ur";
+import { ur as errorsUr } from "@/lib/i18n/messages/errors/ur";
+import { ur as homeUr } from "@/lib/i18n/messages/home/ur";
+import { ur as newsletterUr } from "@/lib/i18n/messages/newsletter/ur";
+import { ur as newsletterMailUr } from "@/lib/i18n/messages/newsletterMail/ur";
+import { ur as peopleUr } from "@/lib/i18n/messages/people/ur";
+import { ur as researchUr } from "@/lib/i18n/messages/research/ur";
+import { ur as sharedUr } from "@/lib/i18n/messages/shared/ur";
+import { pa as aboutPa } from "@/lib/i18n/messages/about/pa";
+import { pa as chromePa } from "@/lib/i18n/messages/chrome/pa";
+import { pa as commonPa } from "@/lib/i18n/messages/common/pa";
+import { pa as contactPa } from "@/lib/i18n/messages/contact/pa";
+import { pa as craftExplorerPa } from "@/lib/i18n/messages/craftExplorer/pa";
+import { pa as errorsPa } from "@/lib/i18n/messages/errors/pa";
+import { pa as homePa } from "@/lib/i18n/messages/home/pa";
+import { pa as newsletterPa } from "@/lib/i18n/messages/newsletter/pa";
+import { pa as newsletterMailPa } from "@/lib/i18n/messages/newsletterMail/pa";
+import { pa as peoplePa } from "@/lib/i18n/messages/people/pa";
+import { pa as researchPa } from "@/lib/i18n/messages/research/pa";
+import { pa as sharedPa } from "@/lib/i18n/messages/shared/pa";
+import { ks as aboutKs } from "@/lib/i18n/messages/about/ks";
+import { ks as chromeKs } from "@/lib/i18n/messages/chrome/ks";
+import { ks as commonKs } from "@/lib/i18n/messages/common/ks";
+import { ks as contactKs } from "@/lib/i18n/messages/contact/ks";
+import { ks as craftExplorerKs } from "@/lib/i18n/messages/craftExplorer/ks";
+import { ks as errorsKs } from "@/lib/i18n/messages/errors/ks";
+import { ks as homeKs } from "@/lib/i18n/messages/home/ks";
+import { ks as newsletterKs } from "@/lib/i18n/messages/newsletter/ks";
+import { ks as newsletterMailKs } from "@/lib/i18n/messages/newsletterMail/ks";
+import { ks as peopleKs } from "@/lib/i18n/messages/people/ks";
+import { ks as researchKs } from "@/lib/i18n/messages/research/ks";
+import { ks as sharedKs } from "@/lib/i18n/messages/shared/ks";
+import { sd as aboutSd } from "@/lib/i18n/messages/about/sd";
+import { sd as chromeSd } from "@/lib/i18n/messages/chrome/sd";
+import { sd as commonSd } from "@/lib/i18n/messages/common/sd";
+import { sd as contactSd } from "@/lib/i18n/messages/contact/sd";
+import { sd as craftExplorerSd } from "@/lib/i18n/messages/craftExplorer/sd";
+import { sd as errorsSd } from "@/lib/i18n/messages/errors/sd";
+import { sd as homeSd } from "@/lib/i18n/messages/home/sd";
+import { sd as newsletterSd } from "@/lib/i18n/messages/newsletter/sd";
+import { sd as newsletterMailSd } from "@/lib/i18n/messages/newsletterMail/sd";
+import { sd as peopleSd } from "@/lib/i18n/messages/people/sd";
+import { sd as researchSd } from "@/lib/i18n/messages/research/sd";
+import { sd as sharedSd } from "@/lib/i18n/messages/shared/sd";
+
+/**
+ * The interface text of the public site, in every served language, for server code.
+ *
+ * Server components call `getMessages()` and read their area; a client component is handed the slice
+ * it needs as a prop. Nothing here may be imported by a client component — that would ship every
+ * dictionary in its bundle.
+ */
+
+const ENGLISH = {
+  about: aboutEn,
+  chrome: chromeEn,
+  common: commonEn,
+  contact: contactEn,
+  craftExplorer: craftExplorerEn,
+  errors: errorsEn,
+  home: homeEn,
+  newsletter: newsletterEn,
+  newsletterMail: newsletterMailEn,
+  people: peopleEn,
+  research: researchEn,
+  shared: sharedEn
+};
+
+export type Messages = typeof ENGLISH;
+
+/** One language's areas, each typed as a (partial) translation of the English. */
+type Catalogue = { [Area in keyof Messages]: Translation<Messages[Area]> };
+
+/**
+ * Every language's catalogue, by code: each area's `<area>/<code>.ts`, registered here.
+ *
+ * A served language MUST be here — the `satisfies` fails the typecheck the moment a code joins
+ * `LOCALES` in lib/i18n/locales.ts without its files — and a catalogue may be registered before its
+ * language is switched on. `npm run messages-check` checks the same registration from the files.
+ */
+const CATALOGUES = {
+  hi: {
+    about: aboutHi,
+    chrome: chromeHi,
+    common: commonHi,
+    contact: contactHi,
+    craftExplorer: craftExplorerHi,
+    errors: errorsHi,
+    home: homeHi,
+    newsletter: newsletterHi,
+    newsletterMail: newsletterMailHi,
+    people: peopleHi,
+    research: researchHi,
+    shared: sharedHi
+  },
+  bn: {
+    about: aboutBn,
+    chrome: chromeBn,
+    common: commonBn,
+    contact: contactBn,
+    craftExplorer: craftExplorerBn,
+    errors: errorsBn,
+    home: homeBn,
+    newsletter: newsletterBn,
+    newsletterMail: newsletterMailBn,
+    people: peopleBn,
+    research: researchBn,
+    shared: sharedBn
+  },
+  mr: {
+    about: aboutMr,
+    chrome: chromeMr,
+    common: commonMr,
+    contact: contactMr,
+    craftExplorer: craftExplorerMr,
+    errors: errorsMr,
+    home: homeMr,
+    newsletter: newsletterMr,
+    newsletterMail: newsletterMailMr,
+    people: peopleMr,
+    research: researchMr,
+    shared: sharedMr
+  },
+  kok: {
+    about: aboutKok,
+    chrome: chromeKok,
+    common: commonKok,
+    contact: contactKok,
+    craftExplorer: craftExplorerKok,
+    errors: errorsKok,
+    home: homeKok,
+    newsletter: newsletterKok,
+    newsletterMail: newsletterMailKok,
+    people: peopleKok,
+    research: researchKok,
+    shared: sharedKok
+  },
+  ne: {
+    about: aboutNe,
+    chrome: chromeNe,
+    common: commonNe,
+    contact: contactNe,
+    craftExplorer: craftExplorerNe,
+    errors: errorsNe,
+    home: homeNe,
+    newsletter: newsletterNe,
+    newsletterMail: newsletterMailNe,
+    people: peopleNe,
+    research: researchNe,
+    shared: sharedNe
+  },
+  sa: {
+    about: aboutSa,
+    chrome: chromeSa,
+    common: commonSa,
+    contact: contactSa,
+    craftExplorer: craftExplorerSa,
+    errors: errorsSa,
+    home: homeSa,
+    newsletter: newsletterSa,
+    newsletterMail: newsletterMailSa,
+    people: peopleSa,
+    research: researchSa,
+    shared: sharedSa
+  },
+  gu: {
+    about: aboutGu,
+    chrome: chromeGu,
+    common: commonGu,
+    contact: contactGu,
+    craftExplorer: craftExplorerGu,
+    errors: errorsGu,
+    home: homeGu,
+    newsletter: newsletterGu,
+    newsletterMail: newsletterMailGu,
+    people: peopleGu,
+    research: researchGu,
+    shared: sharedGu
+  },
+  mai: {
+    about: aboutMai,
+    chrome: chromeMai,
+    common: commonMai,
+    contact: contactMai,
+    craftExplorer: craftExplorerMai,
+    errors: errorsMai,
+    home: homeMai,
+    newsletter: newsletterMai,
+    newsletterMail: newsletterMailMai,
+    people: peopleMai,
+    research: researchMai,
+    shared: sharedMai
+  },
+  doi: {
+    about: aboutDoi,
+    chrome: chromeDoi,
+    common: commonDoi,
+    contact: contactDoi,
+    craftExplorer: craftExplorerDoi,
+    errors: errorsDoi,
+    home: homeDoi,
+    newsletter: newsletterDoi,
+    newsletterMail: newsletterMailDoi,
+    people: peopleDoi,
+    research: researchDoi,
+    shared: sharedDoi
+  },
+  brx: {
+    about: aboutBrx,
+    chrome: chromeBrx,
+    common: commonBrx,
+    contact: contactBrx,
+    craftExplorer: craftExplorerBrx,
+    errors: errorsBrx,
+    home: homeBrx,
+    newsletter: newsletterBrx,
+    newsletterMail: newsletterMailBrx,
+    people: peopleBrx,
+    research: researchBrx,
+    shared: sharedBrx
+  },
+  ur: {
+    about: aboutUr,
+    chrome: chromeUr,
+    common: commonUr,
+    contact: contactUr,
+    craftExplorer: craftExplorerUr,
+    errors: errorsUr,
+    home: homeUr,
+    newsletter: newsletterUr,
+    newsletterMail: newsletterMailUr,
+    people: peopleUr,
+    research: researchUr,
+    shared: sharedUr
+  },
+  pa: {
+    about: aboutPa,
+    chrome: chromePa,
+    common: commonPa,
+    contact: contactPa,
+    craftExplorer: craftExplorerPa,
+    errors: errorsPa,
+    home: homePa,
+    newsletter: newsletterPa,
+    newsletterMail: newsletterMailPa,
+    people: peoplePa,
+    research: researchPa,
+    shared: sharedPa
+  },
+  ks: {
+    about: aboutKs,
+    chrome: chromeKs,
+    common: commonKs,
+    contact: contactKs,
+    craftExplorer: craftExplorerKs,
+    errors: errorsKs,
+    home: homeKs,
+    newsletter: newsletterKs,
+    newsletterMail: newsletterMailKs,
+    people: peopleKs,
+    research: researchKs,
+    shared: sharedKs
+  },
+  sd: {
+    about: aboutSd,
+    chrome: chromeSd,
+    common: commonSd,
+    contact: contactSd,
+    craftExplorer: craftExplorerSd,
+    errors: errorsSd,
+    home: homeSd,
+    newsletter: newsletterSd,
+    newsletterMail: newsletterMailSd,
+    people: peopleSd,
+    research: researchSd,
+    shared: sharedSd
+  },
+  ta: {
+    about: aboutTa,
+    chrome: chromeTa,
+    common: commonTa,
+    contact: contactTa,
+    craftExplorer: craftExplorerTa,
+    errors: errorsTa,
+    home: homeTa,
+    newsletter: newsletterTa,
+    newsletterMail: newsletterMailTa,
+    people: peopleTa,
+    research: researchTa,
+    shared: sharedTa
+  },
+  te: {
+    about: aboutTe,
+    chrome: chromeTe,
+    common: commonTe,
+    contact: contactTe,
+    craftExplorer: craftExplorerTe,
+    errors: errorsTe,
+    home: homeTe,
+    newsletter: newsletterTe,
+    newsletterMail: newsletterMailTe,
+    people: peopleTe,
+    research: researchTe,
+    shared: sharedTe
+  },
+  kn: {
+    about: aboutKn,
+    chrome: chromeKn,
+    common: commonKn,
+    contact: contactKn,
+    craftExplorer: craftExplorerKn,
+    errors: errorsKn,
+    home: homeKn,
+    newsletter: newsletterKn,
+    newsletterMail: newsletterMailKn,
+    people: peopleKn,
+    research: researchKn,
+    shared: sharedKn
+  },
+  ml: {
+    about: aboutMl,
+    chrome: chromeMl,
+    common: commonMl,
+    contact: contactMl,
+    craftExplorer: craftExplorerMl,
+    errors: errorsMl,
+    home: homeMl,
+    newsletter: newsletterMl,
+    newsletterMail: newsletterMailMl,
+    people: peopleMl,
+    research: researchMl,
+    shared: sharedMl
+  },
+  as: {
+    about: aboutAs,
+    chrome: chromeAs,
+    common: commonAs,
+    contact: contactAs,
+    craftExplorer: craftExplorerAs,
+    errors: errorsAs,
+    home: homeAs,
+    newsletter: newsletterAs,
+    newsletterMail: newsletterMailAs,
+    people: peopleAs,
+    research: researchAs,
+    shared: sharedAs
+  },
+  or: {
+    about: aboutOr,
+    chrome: chromeOr,
+    common: commonOr,
+    contact: contactOr,
+    craftExplorer: craftExplorerOr,
+    errors: errorsOr,
+    home: homeOr,
+    newsletter: newsletterOr,
+    newsletterMail: newsletterMailOr,
+    people: peopleOr,
+    research: researchOr,
+    shared: sharedOr
+  },
+  mni: {
+    about: aboutMni,
+    chrome: chromeMni,
+    common: commonMni,
+    contact: contactMni,
+    craftExplorer: craftExplorerMni,
+    errors: errorsMni,
+    home: homeMni,
+    newsletter: newsletterMni,
+    newsletterMail: newsletterMailMni,
+    people: peopleMni,
+    research: researchMni,
+    shared: sharedMni
+  }
+} satisfies Record<PrefixedLocale, Catalogue> & Partial<Record<Exclude<LanguageCode, "en">, Catalogue>>;
+
+const PLURAL_CATEGORIES: ReadonlySet<string> = new Set(["zero", "one", "two", "few", "many", "other"]);
+
+/** An English plural object (`{ one, other }`): a leaf, replaced whole, because languages differ in their forms. */
+function isPluralForms(value: object): boolean {
+  const keys = Object.keys(value);
+  return keys.includes("other") && keys.every((key) => PLURAL_CATEGORIES.has(key));
+}
+
+function isFilled(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+/**
+ * The English with the translation laid over it: every string the translation has, and the English
+ * for every one it lacks. A catalogue that passes `messages-check` comes back exactly as written.
+ */
+function complete(english: unknown, translation: unknown): unknown {
+  if (typeof english === "string") return isFilled(translation) ? translation : english;
+  if (english === null || typeof english !== "object") return english;
+  if (Array.isArray(english)) {
+    if (!Array.isArray(translation) || translation.length !== english.length) return english;
+    return english.map((item, index) => complete(item, translation[index]));
+  }
+  if (isPluralForms(english)) {
+    const forms = translation !== null && typeof translation === "object" ? (translation as Record<string, unknown>) : null;
+    return forms && isFilled(forms.other) && Object.values(forms).every(isFilled) ? forms : english;
+  }
+  const own = translation !== null && typeof translation === "object" ? (translation as Record<string, unknown>) : {};
+  return Object.fromEntries(Object.entries(english).map(([key, value]) => [key, complete(value, own[key])]));
+}
+
+const completed = new Map<Locale, Messages>();
+
+export function messagesFor(locale: Locale): Messages {
+  if (locale === DEFAULT_LOCALE) return ENGLISH;
+  let messages = completed.get(locale);
+  if (!messages) {
+    messages = complete(ENGLISH, CATALOGUES[locale]) as Messages;
+    completed.set(locale, messages);
+  }
+  return messages;
+}
+
+/** The messages for the page being rendered (lib/i18n/request.ts). */
+export function getMessages(): Messages {
+  return messagesFor(getRequestLocale());
+}

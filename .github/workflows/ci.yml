@@ -109,6 +109,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Interface text in every served language
+        run: npm run messages-check
+
       - name: Route coverage
         run: npm run route-check
 

@@ -4,6 +4,16 @@ import { siteUrl } from "@/lib/env";
 import { siteName } from "@/lib/site-name";
 import { ogImageUrl, type MediaLike } from "@/lib/media/url";
 import { truncateWords } from "@/lib/utils";
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  LOCALE_META,
+  isTranslatedRoute,
+  localeTag,
+  localizeHref,
+  type Locale
+} from "@/lib/i18n/locales";
+import { getRequestLocale } from "@/lib/i18n/request";
 
 /**
  * Metadata construction, in one place.
@@ -48,7 +58,39 @@ export function absoluteUrl(path: string): string {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/**
+ * A translated route's metadata in `locale`: its own canonical URL, and the hreflang alternates that
+ * tie every served language's version together (`LOCALES`, by BCP 47 tag) — on every one of them,
+ * English included, because Google ignores alternates that are not returned. `x-default` is the
+ * English page. Routes outside
+ * `TRANSLATED_ROUTES` get nothing here and keep the English canonical (docs/ARCHITECTURE.md §8).
+ */
+export function withLanguageAlternates(base: Metadata, englishPath: string, locale: Locale): Metadata {
+  if (!isTranslatedRoute(englishPath)) return base;
+  const languages: Record<string, string> = {};
+  for (const code of LOCALES) languages[localeTag(code)] = absoluteUrl(localizeHref(englishPath, code));
+  languages["x-default"] = absoluteUrl(englishPath);
+  const canonical =
+    locale === DEFAULT_LOCALE
+      ? (base.alternates?.canonical ?? absoluteUrl(englishPath))
+      : absoluteUrl(localizeHref(englishPath, locale));
+  return {
+    ...base,
+    alternates: { ...base.alternates, canonical, languages },
+    openGraph: {
+      ...base.openGraph,
+      ...(locale === DEFAULT_LOCALE ? {} : { url: absoluteUrl(localizeHref(englishPath, locale)) }),
+      locale: LOCALE_META[locale].ogLocale,
+      alternateLocale: LOCALES.filter((code) => code !== locale).map((code) => LOCALE_META[code].ogLocale)
+    }
+  };
+}
+
 export async function pageMetadata(input: PageMetadataInput): Promise<Metadata> {
+  return withLanguageAlternates(await englishPageMetadata(input), input.path, getRequestLocale());
+}
+
+async function englishPageMetadata(input: PageMetadataInput): Promise<Metadata> {
   const name = await siteName();
   const canonical = input.canonicalOverride ?? absoluteUrl(input.path);
   const description = input.description

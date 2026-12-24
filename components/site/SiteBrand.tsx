@@ -49,6 +49,7 @@ import { useRef, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
+import { DEFAULT_LOCALE, localizeHref, publicPathname, type Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 import type { BrandingSettings } from "@/lib/settings/schema";
 
@@ -74,6 +75,10 @@ export interface SiteBrandProps {
   /** Footer only. Turns the wordmark into the seven-click studio door described above. */
   asStudioDoor?: boolean;
   className?: string;
+  /** The page's language: the link goes to that language's home, and the English name is marked. */
+  locale?: Locale;
+  /** `lang` for the tagline when it is still the English wording on another language's page. */
+  taglineLang?: string;
 }
 
 /**
@@ -134,9 +139,18 @@ function wordmark(name: string) {
   );
 }
 
-export function SiteBrand({ branding, variant, asStudioDoor = false, className }: SiteBrandProps) {
+export function SiteBrand({
+  branding,
+  variant,
+  asStudioDoor = false,
+  className,
+  locale = DEFAULT_LOCALE,
+  taglineLang
+}: SiteBrandProps) {
+  const home = localizeHref("/", locale);
+  const nameLang = locale === DEFAULT_LOCALE ? undefined : "en";
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
 
   // Refs, not state: the count is read and written inside one event handler and rendered nowhere, so
   // storing it in state would re-render the footer six times on the way to opening a door.
@@ -162,7 +176,7 @@ export function SiteBrand({ branding, variant, asStudioDoor = false, className }
 
     // See the header: on the homepage the anchor has nowhere to go, so swallowing the click costs
     // nothing and is the only thing that lets a burst accumulate at all.
-    if (pathname === "/") event.preventDefault();
+    if (pathname === home) event.preventDefault();
 
     if (clicks.current < STUDIO_DOOR_CLICKS) return;
 
@@ -174,7 +188,7 @@ export function SiteBrand({ branding, variant, asStudioDoor = false, className }
 
   return (
     <Link
-      href="/"
+      href={home}
       onClick={asStudioDoor ? handleClick : undefined}
       className={cn(
         "inline-flex min-w-0 max-w-full shrink-[100] items-center gap-2.5 rounded-full",
@@ -186,16 +200,18 @@ export function SiteBrand({ branding, variant, asStudioDoor = false, className }
 
       <span className="flex min-w-0 flex-col">
         {variant === "header" ? (
-          <span className="font-display text-[clamp(0.65625rem,2.95vw,0.8125rem)] font-semibold leading-[1.15] tracking-tight [text-wrap:balance] sm:text-[0.9375rem] sm:leading-tight">
+          <span lang={nameLang} className="font-display text-[clamp(0.65625rem,2.95vw,0.8125rem)] font-semibold leading-[1.15] tracking-tight [text-wrap:balance] sm:text-[0.9375rem] sm:leading-tight">
             {wordmark(branding.siteName)}
           </span>
         ) : (
           <>
-            <span className="font-display text-lg font-semibold leading-tight tracking-tight">
+            <span lang={nameLang} className="font-display text-lg font-semibold leading-tight tracking-tight">
               {branding.siteName}
             </span>
             {branding.tagline ? (
-              <span className="mt-1 text-sm leading-snug text-white/60">{branding.tagline}</span>
+              <span lang={taglineLang} className="mt-1 text-sm leading-snug text-white/60">
+                {branding.tagline}
+              </span>
             ) : null}
           </>
         )}

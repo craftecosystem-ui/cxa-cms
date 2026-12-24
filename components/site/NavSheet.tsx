@@ -52,6 +52,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 
+import { en as chromeEn } from "@/lib/i18n/messages/chrome/en";
 import { cn } from "@/lib/utils";
 import { isActiveHref, type NavNode } from "@/lib/navigation";
 import { DURATION, EASE_OUT, SPRING_ISLAND, useReducedMotionPreference } from "@/components/motion";
@@ -71,6 +72,11 @@ import { focusableWithin } from "@/components/ui/Dialog";
  */
 export const EXTERNAL_LINK_PROPS = { target: "_blank", rel: "noopener noreferrer" } as const;
 
+/** The sheet's words in the page's language. */
+export type NavSheetStrings = (typeof chromeEn)["navSheet"] & Pick<typeof chromeEn, "opensInNewTab">;
+
+const ENGLISH_STRINGS: NavSheetStrings = { ...chromeEn.navSheet, opensInNewTab: chromeEn.opensInNewTab };
+
 export interface NavSheetProps {
   open: boolean;
   /** The panel's DOM id, so the hamburger can point `aria-controls` at it while it is mounted. */
@@ -87,6 +93,8 @@ export interface NavSheetProps {
   onNavigate: () => void;
   /** Focused when the sheet is dismissed. The hamburger. */
   returnFocusRef: RefObject<HTMLElement | null>;
+  /** English when absent. */
+  strings?: NavSheetStrings;
 }
 
 export function NavSheet(props: NavSheetProps) {
@@ -104,7 +112,8 @@ function NavSheetSurface({
   currentId,
   onDismiss,
   onNavigate,
-  returnFocusRef
+  returnFocusRef,
+  strings = ENGLISH_STRINGS
 }: NavSheetProps) {
   const reduce = useReducedMotionPreference();
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -226,7 +235,7 @@ function NavSheetSurface({
         id={id}
         role="dialog"
         aria-modal="true"
-        aria-label="Navigation"
+        aria-label={strings.label}
         tabIndex={-1}
         // The `initial` state does NOT branch on the motion preference. On a prerendered public page
         // an initial that differs between the server and the first client render flashes; reduction
@@ -250,6 +259,7 @@ function NavSheetSurface({
                 activeBase={activeBase}
                 currentId={currentId}
                 onNavigate={navigate}
+                newTab={strings.opensInNewTab}
               />
 
               {item.children.length > 0 ? (
@@ -265,6 +275,7 @@ function NavSheetSurface({
                         activeBase={activeBase}
                         currentId={currentId}
                         onNavigate={navigate}
+                        newTab={strings.opensInNewTab}
                       />
                     </li>
                   ))}
@@ -288,7 +299,7 @@ function NavSheetSurface({
           className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-line-200 bg-surface-50 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-100 hover:text-ink-900"
         >
           <X aria-hidden="true" className="h-4 w-4" />
-          Close menu
+          {strings.close}
         </button>
       </motion.div>
     </motion.div>
@@ -301,6 +312,7 @@ interface SheetLinkProps {
   activeBase: string | null;
   currentId: string | null;
   onNavigate: () => void;
+  newTab: string;
 }
 
 /** Complete literal class strings — a name assembled by concatenation is purged (contract §5). */
@@ -312,7 +324,7 @@ const SHEET_LINK_LEVEL: Record<"parent" | "child", string> = {
   child: "text-sm"
 };
 
-function SheetLink({ node, level, activeBase, currentId, onNavigate }: SheetLinkProps) {
+function SheetLink({ node, level, activeBase, currentId, onNavigate, newTab }: SheetLinkProps) {
   const active = isActiveHref(node.href, activeBase);
 
   const className = cn(
@@ -340,11 +352,13 @@ function SheetLink({ node, level, activeBase, currentId, onNavigate }: SheetLink
   const body = (
     <>
       {Icon ? <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-500" /> : null}
-      <span className="min-w-0 flex-1 truncate">{node.label}</span>
+      <span lang={node.lang} className="min-w-0 flex-1 truncate">
+        {node.label}
+      </span>
       {node.isExternal ? (
         <>
           <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-500" />
-          <span className="sr-only">(opens in a new tab)</span>
+          <span className="sr-only">{newTab}</span>
         </>
       ) : null}
     </>
