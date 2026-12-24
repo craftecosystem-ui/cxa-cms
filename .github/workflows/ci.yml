@@ -30,7 +30,8 @@ permissions:
 
 concurrency:
   # One run per branch. A push that supersedes another wastes a database container to say the same thing.
-  group: ci-${{ github.ref }}
+  # A rehearsal of the handover is its own group, so dispatching one never cancels the checks.
+  group: ci-${{ github.ref }}${{ inputs.rehearse_handover && '-rehearsal' || '' }}
   cancel-in-progress: true
 
 jobs:
