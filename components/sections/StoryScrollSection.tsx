@@ -55,6 +55,7 @@ export interface StoryScrollSectionProps {
   data: StoryScrollSectionData;
   section: PageSection;
   resolved?: ResolvedSectionData;
+  kolam?: boolean;
 }
 
 /**
@@ -72,7 +73,13 @@ function paragraphsOf(body: string): string[] {
     .filter((paragraph) => paragraph.length > 0);
 }
 
-export function StoryScrollSection({ data, section, resolved, locale = DEFAULT_LOCALE }: StoryScrollSectionProps) {
+export function StoryScrollSection({
+  data,
+  section,
+  resolved,
+  locale = DEFAULT_LOCALE,
+  kolam = false
+}: StoryScrollSectionProps) {
   /*
    * The cinematic presentation replaces this block's whole rendering with the Centre's authored
    * scroll story — see the schema's `presentation` field and CinematicScroll's header for why its
@@ -80,7 +87,7 @@ export function StoryScrollSection({ data, section, resolved, locale = DEFAULT_L
    * switching back in the studio restores the ordinary story exactly as it was.
    */
   if (data.presentation === "cinematic") {
-    return <CinematicScroll section={section} locale={locale} />;
+    return <CinematicScroll section={section} locale={locale} kolam={kolam} />;
   }
 
   const chapters = data.chapters;

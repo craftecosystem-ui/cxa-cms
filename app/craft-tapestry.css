@@ -149,9 +149,23 @@
  * fit the hero in a phone's budget and were never affected, keep every loop exactly as before. The same
  * query is written in app/cinematic-story.css and as TABLET_TOUCH_QUERY in components/motion/gsap/runtime.ts.
  */
+@keyframes cxa-loom-weave {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(0, 48px);
+  }
+}
+
+.cxa-loom-cloth--weave {
+  animation: cxa-loom-weave 72s linear infinite;
+}
+
 @media (pointer: coarse) and (min-width: 768px) and (min-height: 600px) {
   .cxa-jaali-light--shimmer,
-  .cxa-pigment-grain--drift {
+  .cxa-pigment-grain--drift,
+  .cxa-loom-cloth--weave {
     animation: none;
   }
 }

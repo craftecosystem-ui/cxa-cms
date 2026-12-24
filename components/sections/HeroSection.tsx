@@ -173,6 +173,7 @@ export interface HeroSectionProps {
   strings?: HeroStrings;
   /** The block's language: the page's when the block is translated, English otherwise. */
   locale?: Locale;
+  loom?: boolean;
 }
 
 /** `story` is there only for a hero that invites to the story; the invitation reads English without it. */
@@ -447,7 +448,8 @@ export function HeroSection({
   resolved,
   figures = [],
   strings = ENGLISH_HERO,
-  locale = DEFAULT_LOCALE
+  locale = DEFAULT_LOCALE,
+  loom = false
 }: HeroSectionProps) {
   const reduce = useReducedMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
@@ -871,6 +873,7 @@ export function HeroSection({
             interactive={pointerFine && !reduce && !canvasAllowed}
             focus={align}
             locale={locale}
+            weave={loom ? "loom" : "stone"}
             className="absolute inset-0"
           />
         </motion.div>

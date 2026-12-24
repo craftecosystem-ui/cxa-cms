@@ -57,6 +57,7 @@ import Image from "next/image";
 import type { PageSection } from "@/lib/models";
 
 import { KolamMark } from "@/components/craft/KolamMark";
+import { STORY_KOLAM } from "@/components/craft/storyKolam";
 import { BUTI_BOX, BUTI_BY_ID, jaaliTile, NATURAL_DYES, type ButiId } from "@/components/craft/motifs";
 import { STAGGER } from "@/components/motion/constants";
 import { Reveal } from "@/components/motion/Reveal";
@@ -185,6 +186,29 @@ function JaaliLight({ className }: { className?: string }) {
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#cine-jaali)" />
+      </svg>
+    </div>
+  );
+}
+
+function StoryKolam() {
+  return (
+    <div
+      aria-hidden="true"
+      className="cxa-cine-jaali pointer-events-none absolute inset-0 flex items-center justify-center"
+    >
+      <svg viewBox="-208 -208 416 416" className="block h-auto w-full max-w-104" role="presentation">
+        <path
+          data-cine-kolam-line=""
+          d={STORY_KOLAM.d}
+          pathLength={1000}
+          className="cxa-kolam-cine"
+          stroke="oklch(0.85 0.11 86 / 0.24)"
+          strokeWidth={2}
+        />
+        {STORY_KOLAM.dots.map(([x, y]) => (
+          <circle key={`${x} ${y}`} cx={x} cy={y} r={2.6} fill="oklch(0.85 0.11 86 / 0.34)" />
+        ))}
       </svg>
     </div>
   );
@@ -433,10 +457,10 @@ function CinePlateMount({
  * which motif marks each line. Each list below is read beside its words by position.
  */
 const APART_SEATS = [
-  { rate: 26, seat: "left-[6%] top-[8%]" },
-  { rate: -20, seat: "right-[8%] top-[16%]" },
-  { rate: 32, seat: "left-[12%] bottom-[12%]" },
-  { rate: -28, seat: "right-[10%] bottom-[8%]" }
+  { rate: 26, seat: "left-0 top-0 sm:left-[6%] sm:top-[8%]" },
+  { rate: -20, seat: "right-0 top-0 sm:right-[8%] sm:top-[16%]" },
+  { rate: 32, seat: "bottom-0 left-0 sm:bottom-[12%] sm:left-[12%]" },
+  { rate: -28, seat: "bottom-0 right-0 sm:bottom-[8%] sm:right-[10%]" }
 ] as const;
 const ENABLE_BUTIS: readonly ButiId[] = ["ambi", "phool", "patti", "bindi", "ambi"];
 const CONVERGING_SEATS = [
@@ -455,9 +479,10 @@ export interface CinematicScrollProps {
   section: PageSection;
   /** The block's language: the page's when the block is translated, English otherwise. */
   locale?: Locale;
+  kolam?: boolean;
 }
 
-export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicScrollProps) {
+export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = false }: CinematicScrollProps) {
   const { story, orb } = messagesFor(locale).home;
   const KNOWING = story.knowing;
   const TRANSMISSION = story.transmission;
@@ -791,14 +816,8 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicS
               className="mt-8"
             />
 
-            {/* The constellation, in light broken through the jaali: the one chain that exists,
-                and the four fields adrift around it at their own drift rates. The names repeat in
-                the paragraph below for every reader the picture cannot reach. */}
-            <div
-              className="relative mx-auto mt-20 hidden h-104 max-w-4xl sm:block"
-              aria-hidden="true"
-            >
-              <JaaliLight className="inset-0" />
+            <div className="relative mx-auto mt-16 h-96 max-w-4xl sm:mt-20 sm:h-104" aria-hidden="true">
+              {kolam ? <StoryKolam /> : <JaaliLight className="inset-0" />}
               <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
                 {CHAIN.map((word, index) => (
                   <div key={word} className="flex flex-col items-center">
@@ -816,8 +835,6 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicS
               ))}
             </div>
 
-            {/* The constellation, said in words — the picture above is aria-hidden and absent on
-                phones, and the support copy does not happen to name all four drifting fields. */}
             <p className="sr-only">
               {story.apartNote}
             </p>

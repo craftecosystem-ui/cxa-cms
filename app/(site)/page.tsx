@@ -152,7 +152,7 @@ export default async function HomePage() {
           {title}
         </h1>
       ) : null}
-      <SectionRenderer sections={sections} resolved={resolved} />
+      <SectionRenderer sections={sections} resolved={resolved} home />
 
       {/* LAST, and not by taste — see LandingCornerMarks: it is out of flow, but `:first-child` is a
           DOM test, so an element before this one stops the hero bleeding to the top of the page. */}
