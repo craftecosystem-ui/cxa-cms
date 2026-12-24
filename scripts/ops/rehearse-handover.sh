@@ -104,6 +104,10 @@ snapshot() {
   local name="$1"
   pgtool pg_dump "$LOCAL_SUPER" --schema-only --no-owner --quote-all-identifiers -f "/work/$name.sql"
   pgtool pg_dump "$LOCAL_SUPER" --data-only --schema=prisma --quote-all-identifiers -f "/work/$name.prisma-data.sql" 2>/dev/null || true
+  # pg_dump 17.6 and later fence a dump with `\restrict <key>` and `\unrestrict <key>`, a random key per
+  # run; two dumps of the same database differ only there, so the snapshots leave those two lines out.
+  sed -i -E '/^\\(un)?restrict /d' "$W/$name.sql"
+  [ -f "$W/$name.prisma-data.sql" ] && sed -i -E '/^\\(un)?restrict /d' "$W/$name.prisma-data.sql"
   catalogue "$LOCAL_SUPER" "$(other_schemas)" "$name.catalogue"
   pgtool psql "$LOCAL_SUPER" -X -q -At -v ON_ERROR_STOP=1 -c \
     "SELECT format('extension | %s | %s', extname, extnamespace::regnamespace) FROM pg_extension ORDER BY 1" > "$W/$name.extensions"
