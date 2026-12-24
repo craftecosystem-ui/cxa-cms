@@ -154,6 +154,8 @@ export interface PageEditorProps {
   initialSections: BuilderSection[];
   /** True when `isSystem` — the page's route is referenced by the site's own code. */
   isSystem: boolean;
+  /** False while the page has never been public, so a change of address writes no redirect. */
+  addressWasPublic?: boolean;
   /** The preview address COMPLETE with its token, built on the server. Null in create mode. */
   previewUrl: string | null;
   /** The site's own origin, no trailing slash. */
@@ -359,6 +361,7 @@ export function PageEditor({
   initialSeoImage,
   initialSections,
   isSystem,
+  addressWasPublic = true,
   previewUrl,
   siteOrigin,
   siteName,
@@ -669,6 +672,7 @@ export function PageEditor({
           siteUrl={siteOrigin}
           originalValue={mode === "edit" ? initial.slug : undefined}
           isPublished={isPublic}
+          neverPublished={mode === "edit" && !addressWasPublic && value.publishedAt === null}
           // Only offered when there is an old address to redirect FROM.
           redirect={
             mode === "edit" && initial.slug.length > 0

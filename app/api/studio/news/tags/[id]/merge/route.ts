@@ -6,6 +6,7 @@ import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { canManageContent } from "@/lib/permissions";
+import { REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
 import {
   buildAuditContext,
   fieldProblem,
@@ -52,15 +53,6 @@ import {
  */
 
 export const dynamic = "force-dynamic";
-
-/**
- * How much is re-indexed inside the transaction, per kind of record.
- *
- * ⚠ THE MOVE IS NEVER CAPPED — every link is re-pointed, whatever the number. This bounds only the search
- * work, so merging a tag used thousands of times cannot hold one write transaction open for the length of a
- * full re-index. When it bites it is reported with the remedy (contract §1.6).
- */
-const REINDEX_LIMIT = 500;
 
 const mergeBody = z.object({
   /** The tag everything ends up on. The screen calls this "Move the articles to". */
@@ -294,6 +286,8 @@ export const POST = route(async (request: Request, context: RouteContext) => {
         livePostIds.slice(0, REINDEX_LIMIT),
         liveEventIds.slice(0, REINDEX_LIMIT)
       );
+      await queueReindex(tx, "post", livePostIds.slice(REINDEX_LIMIT));
+      await queueReindex(tx, "event", liveEventIds.slice(REINDEX_LIMIT));
       reindexedPosts = result.posts;
       reindexedEvents = result.events;
 
@@ -333,7 +327,7 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   parts.push(`“${source.name}” has been removed, and /news/tag/${source.slug} no longer exists.`);
   if (reindexTruncated) {
     parts.push(
-      `The site's own search has been brought up to date for the first ${REINDEX_LIMIT} records; the rest follow shortly, and can still be found by their own words meanwhile.`
+      `The site's own search has been brought up to date for the first ${REINDEX_LIMIT} records; the rest are queued, and the publish job indexes them 500 at a time. They can still be found by their own words meanwhile.`
     );
   }
 

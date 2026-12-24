@@ -937,7 +937,7 @@ export async function resolveSectionData(
   }
 }
 
-async function resolveSectionDataOrThrow(
+export async function resolveSectionDataOrThrow(
   sections: readonly PageSection[]
 ): Promise<ResolvedSectionData> {
   const out = emptyResolved();

@@ -10,7 +10,7 @@
 export const EMAIL_FONTS_PATH = "/email-fonts";
 
 export const EMAIL_FONT_FACES = [
-  { family: "Plus Jakarta Sans", file: "jakarta-latin-var.woff2", style: "normal", weight: "200 800" },
+  { family: "Plus Jakarta Sans", file: "jakarta-latin-var.woff2", style: "normal", weight: "400 800" },
   { family: "Fraunces", file: "fraunces-latin-var.woff2", style: "normal", weight: "100 900" },
   { family: "Fraunces", file: "fraunces-latin-var-italic.woff2", style: "italic", weight: "100 900" }
 ] as const;

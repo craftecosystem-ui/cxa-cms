@@ -1,0 +1,60 @@
+# Watches the certificate chain the database's pooler presents, against the roots the application trusts.
+#
+# lib/prisma-adapter.ts verifies the pooler's certificate with one bundled root, Supabase Root 2021 CA.
+# Supabase also has a 2025 root, under the same name with a different key, that no pooler presented on
+# 2026-12-24. A pooler that moves to it refuses every query from the site, so this check turns red, naming
+# the issuer and its fingerprint, as soon as the chain stops verifying, and before an editor finds out.
+# docs/DEPLOYMENT.md §1.4 has the procedure for bundling the new root.
+#
+# It reads only the host of DATABASE_URL, prints neither the host nor the URL, and never logs in: it asks
+# for TLS, checks the chain, and hangs up. No npm install; plain `node` runs the script.
+#
+# ⚠ GITHUB DISABLES SCHEDULED WORKFLOWS IN A REPOSITORY WITH NO ACTIVITY FOR 60 DAYS, quietly.
+# `workflow_dispatch` restarts it without a commit.
+
+name: DB certificate watch
+
+on:
+  schedule:
+    - cron: "41 2 * * *"
+
+  workflow_dispatch:
+
+  pull_request:
+    paths:
+      - lib/prisma-adapter.ts
+      - scripts/ops/check-db-ca.ts
+      - .github/workflows/db-ca-watch.yml
+
+concurrency:
+  group: db-ca-watch-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  chain:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            package.json
+            lib/prisma-adapter.ts
+            scripts/ops/check-db-ca.ts
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          # The `packageManager` field turns npm caching on, and caching needs the lock file, which
+          # the sparse checkout leaves out: nothing is installed.
+          package-manager-cache: false
+
+      - name: Check the pooler's chain verifies
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ops/check-db-ca.ts

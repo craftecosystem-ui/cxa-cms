@@ -60,6 +60,12 @@ answers:
   Gate the *duration and displacement*, never the initial state, and never make an element's
   **existence** depend on `reduce`.
 - **Inside `/studio`**, nothing is prerendered for an anonymous reader, so branching `initial` is fine.
+- **An entrance that must not hide prerendered content** (the hero: eyebrow, headline, description,
+  actions, plates) branches `initial` on how the component arrived, never on `reduce`:
+  `const hydrated = useHydrated(); const [arrivedAsHtml] = useState(() => !hydrated);`, then
+  `initial={arrivedAsHtml ? false : "hidden"}`.
+  The server and the hydrating render both read `false`, so they agree, the first frame of a page load is
+  the finished content, and the entrance plays only on a client-navigation mount, at `reduce`'s durations.
 
 **Do not copy either pattern across the boundary.** Anything using `motion.*` or these hooks needs
 `"use client"`.

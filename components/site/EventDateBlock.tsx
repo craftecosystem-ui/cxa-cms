@@ -246,6 +246,8 @@ export interface EventDateBlockProps {
   endsAt?: Date | null;
   /** Computed by the page from one `now`, so every date-dependent statement on it agrees. */
   phase?: EventPhase;
+  /** Whether the page draws an agenda below, which the zone line then points to. */
+  hasAgenda?: boolean;
   className?: string;
 }
 
@@ -256,7 +258,7 @@ export interface EventDateBlockProps {
  * machine-readable `<time>`; announcing "6 dash 9 Aug 2026" first as three loose fragments would be
  * noise rather than information.
  */
-export function EventDateBlock({ startsAt, endsAt, phase, className }: EventDateBlockProps) {
+export function EventDateBlock({ startsAt, endsAt, phase, hasAgenda = false, className }: EventDateBlockProps) {
   const dates = describeEventDates(startsAt, endsAt);
   const badge = phase ? PHASE_BADGE[phase] : null;
   const zoneLong = centreZoneName(startsAt, "long");
@@ -305,7 +307,7 @@ export function EventDateBlock({ startsAt, endsAt, phase, className }: EventDate
         {/* The zone, spelled out once in full. Every time above already carries its abbreviation; this
             is the line that tells a reader in another country what that abbreviation means. */}
         <p className="mt-2 text-xs leading-relaxed text-ink-500">
-          {dates.multiDay
+          {dates.multiDay && hasAgenda && phase === "upcoming"
             ? `Session times are on the agenda below, and are given in ${zoneLong}${zoneShort ? ` (${zoneShort})` : ""}.`
             : `Given in ${zoneLong}${zoneShort ? ` (${zoneShort})` : ""} — the Centre's own time, not your device's.`}
         </p>

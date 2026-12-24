@@ -23,7 +23,7 @@ import { forbidden, unauthorized } from "@/lib/api";
  * request outright, rather than ignoring the parameter, is what makes a misconfigured scheduler turn
  * red the same night instead of leaking the secret quietly for a year. The value is never compared
  * and never logged; the server log says only that the form was used. A scheduler that cannot send a
- * header must call through something that can (a GitHub Actions step, as both workflows do).
+ * header must call through something that can (`pg_net` from Supabase Cron, or a GitHub Actions step).
  */
 
 /** The name of the retired query parameter. Exported for the tests, which pin its refusal. */
@@ -104,7 +104,7 @@ export function assertCronAuthorised(request: Request): void {
 
 /**
  * Throws (403 when unconfigured, 401 otherwise) unless the request carries the newsletter drain's
- * bearer — `NEWSLETTER_DRAIN_SECRET` (the GitHub Actions schedule) or `CRON_SECRET` (Vercel's own cron,
+ * bearer — `NEWSLETTER_DRAIN_SECRET` (Supabase Cron and the GitHub Actions schedule) or `CRON_SECRET` (Vercel's own cron,
  * which can only present that one).
  *
  * Header only, like `assertCronAuthorised`, with the same 403-unconfigured / 401-not-presented split and

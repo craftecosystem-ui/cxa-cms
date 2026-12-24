@@ -196,6 +196,16 @@ export async function generateDerivatives(input: {
 }
 
 /** Image MIME types the derivative pipeline can actually read. */
+/**
+ * Above this many bytes no smaller versions are made, on upload, on replacement or on request.
+ *
+ * sharp holds the decoded bitmap in memory, and decoding a 100 MB TIFF can exceed even a generous
+ * limit — and an out-of-memory kill takes the whole request with it, so an upload would land in storage
+ * with no row at all. Skipping is reported in the answer and the detail panel already says "none have
+ * been made yet", which is recoverable; losing the upload is not.
+ */
+export const DERIVE_MAX_BYTES = 80 * 1024 * 1024;
+
 export const DERIVABLE_MIME_TYPES = new Set([
   "image/jpeg",
   "image/png",

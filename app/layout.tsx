@@ -49,11 +49,10 @@ import { siteName, siteUrl } from "@/lib/env";
  *    high-priority font fetches, ~880 KB, in the head of every page, competing with the LCP image, for
  *    faces most pages never paint. **So every added face is `preload: false`.**
  *
- *  • **Inter and Jakarta stay `preload: true`.** Every page sets its body in Inter (`font-sans` on
- *    `<body>`) and its headings in Jakarta (`.display-title`), so those two files are on the critical
- *    path of every route and preloading them removes a round trip from first text. Flipping them to
- *    `false` to "save bytes" would save nothing and make every page paint its body copy in the fallback
- *    first — the one regression this whole arrangement exists to avoid.
+ *  • **Jakarta alone is `preload: true`.** `font-sans` and `font-display` both lead with it and the
+ *    house reading face defaults to it, so it is the one file every page paints first text in. Inter
+ *    sits behind it in those stacks and is fetched only for a glyph Jakarta lacks; a crawl of the live
+ *    site on 2026-12-24 found no page painting Inter or Source Serif 4, so neither is preloaded.
  *
  *  • **What `preload: false` costs** is one round trip after CSS is applied, during which `swap` shows
  *    the metric-adjusted fallback. On an editorial face chosen for one block, that is the right trade.
@@ -78,13 +77,13 @@ import { siteName, siteUrl } from "@/lib/env";
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-/* The two faces that were here first — the institutional voice, and the only two preloaded. */
+/* The two faces that were here first. Both files carry weights 400 and up (scripts/fetch-fonts.ts). */
 const inter = localFont({
   src: "../fonts/inter-latin-var.woff2",
   variable: "--font-inter",
   display: "swap",
-  weight: "100 900",
-  preload: true,
+  weight: "400 900",
+  preload: false,
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"]
 });
 
@@ -92,7 +91,7 @@ const jakarta = localFont({
   src: "../fonts/jakarta-latin-var.woff2",
   variable: "--font-jakarta",
   display: "swap",
-  weight: "200 800",
+  weight: "400 800",
   preload: true,
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"]
 });
@@ -112,14 +111,10 @@ const sourceSerif = localFont({
   variable: "--font-source-serif",
   display: "swap",
   /*
-   * ⚠ THE ONLY ADDED FACE THAT IS PRELOADED, AND IT EARNED IT BY BECOMING THE DEFAULT BODY FACE.
-   * The rule below still holds for the other nine: an opt-in face is fetched when a glyph is painted
-   * with it, and preloading one a page does not use is bytes spent for nothing. But `houseTypesetSchema`
-   * now defaults `bodyFace` to `source-serif-4`, so every page's running text is set in this file —
-   * which is the exact condition that earns Inter and Jakarta their preloads. Leaving it `false` would
-   * swap the body face of every page after first paint, on the primary reading surface.
+   * Not preloaded since `houseTypesetSchema` moved the default reading face to Jakarta. An installation
+   * that picks it as the house face gets it on the first painted glyph, like the other opt-in faces.
    */
-  preload: true,
+  preload: false,
   adjustFontFallback: "Times New Roman",
   fallback: ["ui-serif", "Georgia", "Cambria", "serif"]
 });
@@ -227,13 +222,7 @@ const archivoNarrow = localFont({
 /**
  * ── Monospace ────────────────────────────────────────────────────────────────────────────────
  *
- * ⚠ This does NOT become `font-mono`. That key points at `--font-mono`, which nothing in the project
- * defines, so `font-mono` has always resolved to the face around it (an unresolvable var() voids the
- * declaration) — not a monospace at all — and 83 places across
- * 40 files are set that way today, nearly all of them studio identifiers and JSON diffs. Defining
- * `--font-mono` here would restyle every one of them in a commit about adding fonts, and would change
- * the metrics of the audit log's `<pre>` blocks and the recovery-code inputs at the same time. So the
- * real face gets its own key, `font-jetbrains-mono`, and a screen opts in. See `--font-mono` in app/globals.css.
+ * `font-mono` and `font-jetbrains-mono` both resolve to it (`--font-mono` in app/globals.css).
  */
 const jetbrainsMono = localFont({
   src: [

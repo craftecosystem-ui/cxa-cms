@@ -6,6 +6,7 @@ import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { canManageContent } from "@/lib/permissions";
+import { REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
 import {
   assertSlugAvailable,
   buildAuditContext,
@@ -47,15 +48,6 @@ export const dynamic = "force-dynamic";
 
 /** ⚠ The same cap as `NAME_MAX` in `app/studio/news/taxonomy/TaxonomyManager.tsx`. */
 const NAME_MAX = 80;
-
-/**
- * How much one rename re-indexes inside its transaction, per kind of record.
- *
- * The rename itself is never capped — it is one row. This bounds only the search work, so a tag on thousands
- * of articles cannot hold a write transaction open for the length of a full re-index. When it bites it is
- * reported with the remedy (contract §1.6).
- */
-const REINDEX_LIMIT = 500;
 
 const patchBody = z.object({
   name: requiredText(NAME_MAX, "A tag needs a name.").optional(),
@@ -114,18 +106,18 @@ async function reindexCarriers(
 ): Promise<{ posts: number; events: number; truncated: boolean }> {
   const postLinks = await tx.postTag.findMany({
     where: { tagId, post: { deletedAt: null } },
-    select: { postId: true },
-    take: REINDEX_LIMIT + 1
+    select: { postId: true }
   });
   const eventLinks = await tx.eventTag.findMany({
     where: { tagId, event: { deletedAt: null } },
-    select: { eventId: true },
-    take: REINDEX_LIMIT + 1
+    select: { eventId: true }
   });
 
   const truncated = postLinks.length > REINDEX_LIMIT || eventLinks.length > REINDEX_LIMIT;
   const postIds = postLinks.slice(0, REINDEX_LIMIT).map((link) => link.postId);
   const eventIds = eventLinks.slice(0, REINDEX_LIMIT).map((link) => link.eventId);
+  await queueReindex(tx, "post", postLinks.slice(REINDEX_LIMIT).map((link) => link.postId));
+  await queueReindex(tx, "event", eventLinks.slice(REINDEX_LIMIT).map((link) => link.eventId));
 
   const now = new Date();
 
@@ -284,7 +276,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
     }
     if (reindexTruncated) {
       parts.push(
-        `The site's own search has been brought up to date for the first ${REINDEX_LIMIT} records; more than that carry this tag, and the rest follow shortly. They can still be found by their own words meanwhile.`
+        `The site's own search has been brought up to date for the first ${REINDEX_LIMIT} records; more than that carry this tag, and the rest are queued, and the publish job indexes them 500 at a time. They can still be found by their own words meanwhile.`
       );
     }
 

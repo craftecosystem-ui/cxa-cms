@@ -1928,6 +1928,18 @@ model RateLimitBucket {
   @@map("rate_limit_buckets")
 }
 
+/// Search records a category or tag rename or merge left for the publish cron to re-index, past the
+/// first `REINDEX_LIMIT` it indexes inside its own transaction (lib/search/reindex-queue.ts).
+model SearchReindexQueue {
+  entityType String
+  entityId   String
+  queuedAt   DateTime @default(now())
+
+  @@id([entityType, entityId])
+  @@index([queuedAt])
+  @@map("search_reindex_queue")
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // The newsletter
 //

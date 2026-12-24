@@ -243,6 +243,7 @@ export function MediaDetailPanel({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [replacing, setReplacing] = useState(false);
   const [replaceError, setReplaceError] = useState<string | null>(null);
+  const [deriving, setDeriving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   /** The framing dialog. Its own "Use this crop" is the commit — see the header. */
   const [framingOpen, setFramingOpen] = useState(false);
@@ -565,6 +566,30 @@ export function MediaDetailPanel({
       setReplacing(false);
     }
   };
+
+  const makeSizesAgain = async () => {
+    if (!data) return;
+    setDeriving(true);
+    try {
+      const updated = await post<StudioMediaAsset & { derivatives?: { generated: number; failed: unknown[] } }>(
+        MEDIA_ENDPOINTS.derive(data.id)
+      );
+      onSaved(updated);
+      await detail.refresh();
+      const failed = updated.derivatives?.failed.length ?? 0;
+      toast({
+        tone: failed > 0 ? "warn" : "success",
+        title: failed > 0 ? `Smaller versions made, ${failed} could not be` : "Smaller versions made again",
+        description: `${updated.derivatives?.generated ?? 0} smaller versions are stored. Pages show them from their next visit.`
+      });
+    } catch (thrown) {
+      toast({ tone: "error", title: "No smaller versions were made", description: asApiClientError(thrown).message });
+    } finally {
+      setDeriving(false);
+    }
+  };
+
+  const canMakeSizes = storageReady && hasPicture(data?.kind ?? "DOCUMENT") && data?.mimeType !== "image/svg+xml";
 
   return (
     <section
@@ -967,7 +992,7 @@ export function MediaDetailPanel({
               {data.variants.length === 0 ? (
                 <p className="mt-2 text-xs leading-relaxed text-ink-500">
                   {hasPicture(data.kind)
-                    ? "None have been made yet. Replacing the file, or asking an administrator to run the media job again, will create them."
+                    ? "None have been made yet, so visitors are sent the full-size file."
                     : "This kind of file does not have smaller versions."}
                 </p>
               ) : (
@@ -988,6 +1013,20 @@ export function MediaDetailPanel({
                   ))}
                 </ul>
               )}
+
+              {canMakeSizes ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={Layers}
+                  className="mt-3"
+                  isLoading={deriving}
+                  loadingLabel="making sizes"
+                  onClick={() => void makeSizesAgain()}
+                >
+                  Make sizes again
+                </Button>
+              ) : null}
             </div>
 
             {/* ── Facts ────────────────────────────────────────────────────────────────── */}

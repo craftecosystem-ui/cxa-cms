@@ -1,6 +1,6 @@
 # Data model
 
-56 models and 17 enums in `prisma/schema.prisma`, which is the authoritative document — every model
+60 models and 19 enums in `prisma/schema.prisma`, which is the authoritative document — every model
 there carries a `///` comment explaining itself, and this file exists to show the **shape between
 them** and to argue the handful of decisions that are not obvious from a single model in isolation.
 Where the two disagree, the schema is right.
@@ -499,6 +499,11 @@ erDiagram
         date   refilledAt
         date   expiresAt "the purge cron deletes rows past it"
     }
+    SearchReindexQueue {
+        string entityType PK "post or event"
+        string entityId PK
+        date   queuedAt
+    }
 ```
 
 ### `SearchDocument.isPublished` is the one denormalisation that needs a job
@@ -525,6 +530,15 @@ secret, so the table holds no IP address. RLS is on and there are no policies (t
 as the owner). `/api/cron/purge` deletes rows whose `expiresAt` has passed; a deleted row reads as a full
 bucket, which is what it would have refilled to. If the query fails, that request is counted in the
 in-process bucket instead and the failure is logged.
+
+### `SearchReindexQueue` holds what a rename could not re-index in its own transaction
+
+A category or tag rename or merge changes the words of every article and event filed under it, and
+re-indexes the first 500 (`REINDEX_LIMIT` in lib/search/reindex-queue.ts) inside its own transaction so
+that a large category cannot hold the write open. The rest are queued here in the same transaction, and
+each run of `/api/cron/publish` indexes up to 500, oldest first, in transactions of 100 and for at most 20 seconds, until the queue is empty; a record queued twice
+is held once (the key is the record). *Rebuild index* (`reindexAll`) empties the queue, because it
+rewrites everything. RLS is on with no policies, like `rate_limit_buckets`.
 
 ### `Redirect` exists because an institutional URL outlives an editor's filing decision
 

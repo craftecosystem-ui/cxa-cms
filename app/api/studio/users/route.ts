@@ -3,13 +3,16 @@ import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 import type { Prisma, Role } from "@prisma/client";
 import { assertSameOrigin, badRequest, conflict, forbidden, ok, route } from "@/lib/api";
+import { activeAuthMailer, renderInvitationEmail } from "@/lib/auth/auth-mail";
 import { requireCapability } from "@/lib/auth/current-user";
-import { mutateWithHistory } from "@/lib/audit";
+import { sendFailureSentence } from "@/lib/auth/password-reset";
+import { mutateWithHistory, recordEvent } from "@/lib/audit";
+import { MailSendError } from "@/lib/newsletter/mail-errors";
 import { prisma } from "@/lib/db";
 // `authEnv` is re-exported by lib/env.ts so everything that is not the proxy has ONE import site for the
 // token settings — its own header says so.
 import { authEnv, siteUrl } from "@/lib/env";
-import { ROLES_DESCENDING, canAssignRole, canManageUsers } from "@/lib/permissions";
+import { ROLES_DESCENDING, ROLE_LABELS, canAssignRole, canManageUsers } from "@/lib/permissions";
 import { buildAuditContext, parseStudioJson, parseStudioQuery } from "@/lib/studio/crud";
 
 /**
@@ -471,13 +474,51 @@ export const POST = route(async (request: NextRequest) => {
   });
 
   /**
-   * NO MAIL TRANSPORT IS CONFIGURED ON THIS INSTALLATION — there is nothing for one in `lib/env.ts`, and
-   * `app/studio/users/page.tsx` hands the screen `canSendEmail = false` to match. So the link comes back
-   * for an administrator to pass on by a means they trust, and the screen says exactly that.
-   *
-   * ⚠ When a transport is added, this route sends the link and stops returning it. The response keeps its
-   * shape either way: `emailed` says which happened, so the client's copy is already correct for both.
+   * WITH ACCOUNT MAIL SET UP (lib/auth/auth-mail.ts), THE LINK IS EMAILED AND NOT RETURNED: only the person
+   * at the address ever holds it. Without it, or when the send fails, the link comes back for the
+   * administrator to pass on by a means they trust, and `emailed` says which happened. A failed send does
+   * not undo the account, which is already made and audited; it is recorded, and the answer says why.
    */
+  const mailer = activeAuthMailer();
+  let failure: string | null = null;
+  if (mailer) {
+    const invitation = renderInvitationEmail({
+      name: created.name,
+      link,
+      ttlHours: INVITE_TTL_HOURS,
+      roleLabel: ROLE_LABELS[created.role]
+    });
+    try {
+      await mailer.send({
+        to: created.email,
+        subject: invitation.subject,
+        bodyText: invitation.text,
+        bodyHtml: invitation.html,
+        tag: "invitation"
+      });
+      return ok({
+        id: created.id,
+        email: created.email,
+        name: created.name,
+        role: created.role,
+        emailed: true,
+        expiresAt,
+        message:
+          `An invitation has been emailed to ${created.email}. Its link is good for ${INVITE_TTL_HOURS} hours and ` +
+          "works once. Nobody here has seen or chosen their password."
+      });
+    } catch (error) {
+      failure = sendFailureSentence(error);
+      await recordEvent(context, {
+        action: "PERMISSION_CHANGE",
+        entityType: "User",
+        entityId: created.id,
+        entityLabel: `${created.name} <${created.email}>`,
+        after: { event: "invitation-email-failed", error: error instanceof MailSendError ? error.code : "unknown" }
+      });
+    }
+  }
+
   return ok({
     id: created.id,
     email: created.email,
@@ -488,6 +529,7 @@ export const POST = route(async (request: NextRequest) => {
     token,
     expiresAt,
     message:
+      (failure ? `The invitation could not be emailed to ${created.email}. ${failure} ` : "") +
       `${created.name} has an account but no password yet. The link is good for ${INVITE_TTL_HOURS} hours and ` +
       "works once — it stops working the moment a password is set. Nobody here has seen or chosen their password."
   });

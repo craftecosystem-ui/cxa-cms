@@ -12,8 +12,10 @@ import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
 import {
   describePublishBlockers,
   normalisePageSlug,
+  pageAddressWasPublic,
   pagePath,
   pagePublishBlockers,
+  pageRedirectSources,
   pageSlugConflict
 } from "@/lib/pages";
 import { canAccessStudio, canManageStructure } from "@/lib/permissions";
@@ -56,6 +58,11 @@ import {
  *
  * All three are inside the same transaction as the page's own update: a redirect that exists without the
  * move (or the reverse) is worse than neither.
+ *
+ * A page that has NEVER BEEN PUBLIC skips all three: nobody holds its old address, and deleting a
+ * redirect at its new one would break a link readers do use, for a page they cannot see yet. It takes
+ * over its address (3 alone) the first time it goes live — here, at creation (`pages/route.ts`), or in
+ * the publish cron.
  *
  * A SYSTEM PAGE CANNOT BE DELETED. `isSystem` marks a page whose route the site's own code renders and
  * links to; deleting it would 404 a link the site draws itself. It CAN be renamed, which is why the
@@ -307,9 +314,13 @@ export const PATCH = route(async (request: Request, context: { params: Promise<{
   const oldPath = pagePath(existing.slug);
   const newPath = pagePath(slug);
   // A redirect is only worth writing when there is an old address to redirect FROM. The homepage's slug is
-  // the empty string, and "/" cannot redirect to a child page without taking the whole site with it.
-  const redirecting =
-    slug !== existing.slug && existing.slug.length > 0 && body.createRedirect !== false;
+  // the empty string, and "/" cannot redirect to a child page without taking the whole site with it. A
+  // page that has never been public has no old address anybody holds, so its renames touch no redirect;
+  // the first time it goes live it takes over its address instead (`goingLive`).
+  const addressWasPublic = pageAddressWasPublic(existing);
+  const addressMoved = slug !== existing.slug && addressWasPublic;
+  const redirecting = addressMoved && existing.slug.length > 0 && body.createRedirect !== false;
+  const goingLive = !addressWasPublic && transition.publishedAt !== undefined;
 
   const context_ = buildAuditContext(request, user);
 
@@ -347,7 +358,7 @@ export const PATCH = route(async (request: Request, context: { params: Promise<{
           select: PAGE_EDITABLE_SELECT
         });
 
-        if (slug !== existing.slug) {
+        if (addressMoved || goingLive) {
           // A changed address rewrites redirects, and redirects are read by every public page that could
           // be one — so this save reaches the public site even when the page itself is a draft. Declared,
           // so the draft-save rule in lib/public-reach.ts cannot stand the refresh down.
@@ -355,7 +366,7 @@ export const PATCH = route(async (request: Request, context: { params: Promise<{
 
           // The page must win its own address. A leftover redirect from this path would send every reader
           // straight off it, and the page would look broken with nothing on screen to explain why.
-          await tx.redirect.deleteMany({ where: { source: { in: [newPath, slug] } } });
+          await tx.redirect.deleteMany({ where: { source: { in: pageRedirectSources(slug) } } });
 
           if (redirecting) {
             await tx.redirect.upsert({

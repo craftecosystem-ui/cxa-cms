@@ -75,6 +75,7 @@ import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
+import { authMailInfo } from "@/lib/auth/auth-mail";
 import { liveStatusWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
 import { eventCalendarHref } from "@/lib/ical";
@@ -353,17 +354,12 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       : 0;
 
   /**
-   * Whether the copy in the registration panel may promise an email — decided HERE, because the client
-   * component must never guess.
-   *
-   * ⚠ FALSE, AND NO LONGER READ FROM THE NEWSLETTER'S SENDER. It used to be `mailerConfigured()` from
-   * lib/newsletter/delivery.ts, which made the panel promise "joining instructions go to {email}" the
-   * moment the NEWSLETTER could send — but no code composes or sends an event registration message, so
-   * that promise would have been about mail nobody sends. The wording for `false` is accurate: the
-   * registration is recorded and the Centre's team confirms it. When registration mail is built, this
-   * becomes the check for THAT sender.
+   * Whether the registration panel may say a receipt is emailed — decided HERE, because the client
+   * component must never guess. The register route sends one through the account mailer
+   * (lib/events/registration-mail.ts), so this is that mailer's check. The receipt is all it sends:
+   * confirmations still come from the Centre's team, and the copy says so either way.
    */
-  const canSendEmail = false;
+  const canSendEmail = authMailInfo().configured;
 
   let registrationState: RegistrationState = "open";
   let waitlist = false;
@@ -490,7 +486,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       term: "Capacity",
       // `0` would be a value, not an absence, which is why DefinitionList tests for null rather than
       // falsiness — a capacity of 0 is a data error worth seeing rather than hiding.
-      value: event.capacity !== null ? `${event.capacity} places` : null,
+      value: event.capacity !== null ? `${event.capacity} ${event.capacity === 1 ? "place" : "places"}` : null,
       note:
         event.capacity !== null && phase !== "finished"
           ? `${taken} taken as of the last update to this page`
@@ -589,7 +585,12 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               page, which is how a control ends up never being seen.
             */}
             <div className="flex flex-col gap-4">
-              <EventDateBlock startsAt={event.startsAt} endsAt={event.endsAt} phase={phase} />
+              <EventDateBlock
+                startsAt={event.startsAt}
+                endsAt={event.endsAt}
+                phase={phase}
+                hasAgenda={event.agenda.length > 0}
+              />
 
               <div>
                 {/*
@@ -926,7 +927,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 </div>
               ) : null}
 
-              {event.address?.trim() && event.mode !== "ONLINE" ? (
+              {phase === "upcoming" && event.address?.trim() && event.mode !== "ONLINE" ? (
                 <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-ink-500">
                   <MapPin aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>

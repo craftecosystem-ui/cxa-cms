@@ -5,7 +5,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import type { Page, PageSection, Prisma, SectionType } from "@prisma/client";
 
-import { livePublishableWhere } from "@/lib/content";
+import { isLive, livePublishableWhere, type PublishableFields } from "@/lib/content";
 import { prisma } from "@/lib/db";
 import { authEnv } from "@/lib/env";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
@@ -170,6 +170,7 @@ const CODE_OWNED_PATHS = [
   "a-z",
   "accessibility",
   "credits",
+  "moved",
   "search",
   // The listing routes. Each renders its own records and never looks for a page of the same name.
   "craft-explorer",
@@ -537,9 +538,25 @@ export async function listPublishedPageSlugs(): Promise<string[]> {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface PageRedirect {
+  id: string;
   /** A site path, or an absolute URL for a destination genuinely off this origin. */
   destination: string;
   permanent: boolean;
+}
+
+/**
+ * The route a moved address is sent through on its way to its destination (app/moved/route.ts).
+ *
+ * The page render that finds a redirect is cached, so it cannot count anything; this route runs for
+ * every visit, counts it in `Redirect.hits` and sends the visitor on with the row's own 307 or 308. It
+ * sits outside `/api/`, which robots.txt closes to crawlers, so a search engine follows a permanent
+ * move all the way through. Only the old address travels in the query: the destination is read from
+ * the row again, so the route cannot be used to send anybody anywhere else.
+ */
+export const MOVED_PATH = "/moved";
+
+export function movedAddress(path: string): string {
+  return `${MOVED_PATH}?from=${encodeURIComponent(pagePath(path))}`;
 }
 
 /**
@@ -564,6 +581,20 @@ function normaliseRedirectDestination(raw: string): string | null {
 }
 
 /**
+ * Whether a page's address has ever been public: it has been published, or it is live now (a SCHEDULED
+ * page whose time has come before the publish cron has flipped it). Only such an address can be in
+ * anybody's bookmarks, so only its change writes or removes a redirect.
+ */
+export function pageAddressWasPublic(page: PublishableFields, now: Date = new Date()): boolean {
+  return Boolean(page.publishedAt) || isLive(page, now);
+}
+
+/** The redirect sources a page at `slug` takes over: its path, and the slug as stored by older rows. */
+export function pageRedirectSources(slug: string): string[] {
+  return [pagePath(slug), slug];
+}
+
+/**
  * "This page moved" — the `Redirect` row for a slug, or null.
  *
  * THIS IS WHAT MAKES AN EDITOR'S "I MOVED THIS PAGE" NOT BREAK EVERY EXISTING CITATION. An
@@ -576,8 +607,8 @@ function normaliseRedirectDestination(raw: string): string | null {
  * leave an editor staring at a redirect that is plainly saved and plainly not working.
  *
  * `hits` IS NOT INCREMENTED HERE, deliberately. This runs inside a render — including a build-time
- * prerender — and a counter incremented there counts deployments rather than readers, in a function
- * React is free to re-invoke. Counting belongs in a request-scoped writer, not in a page body.
+ * prerender — and a counter incremented there counts deployments rather than readers. The page sends
+ * the visitor through `MOVED_PATH`, which counts.
  */
 export async function findPageRedirect(slug: string): Promise<PageRedirect | null> {
   const normalised = normalisePageSlug(slug);
@@ -609,7 +640,7 @@ export async function findPageRedirect(slug: string): Promise<PageRedirect | nul
     return null;
   }
 
-  return { destination, permanent: row.permanent };
+  return { id: row.id, destination, permanent: row.permanent };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

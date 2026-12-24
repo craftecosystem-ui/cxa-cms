@@ -15,25 +15,6 @@ written to catch.
 
 ## Open
 
-### Scheduled publishing lands hours after its time, until the owner chooses a scheduler — opened 2026-10-09
-
-`/api/cron/publish` is what moves a SCHEDULED page to PUBLISHED, records that in the audit log and
-re-syncs the search index's published flags. It runs from the `*/5` schedule in
-`.github/workflows/keep-warm.yml`, not from `vercel.json`, because the Vercel Hobby plan refuses any
-cron that fires more than once a day. GitHub's scheduler is best-effort: over the 100 runs from
-2026-09-20 to 2026-10-08 the gap between runs had a **median of 263 minutes** (longest 529). So a page
-an editor schedules for 10:00 stays SCHEDULED in the studio's status column, and keeps its old
-published flag in the search index, for hours. Public pages compare `publishAt` and `unpublishAt`
-with the clock on every read (`livePublishableWhere()` and `isLive()` in `lib/content.ts`), so nothing
-goes live early or stays up late; what lags is the studio and search. (A cached page compares with the
-clock when it is rendered, so it shows a due page within its five-minute window; since 2026-11-23 a
-cron run that flips anything also marks every cached page stale.)
-
-The fix is a scheduler that keeps time — **Supabase Cron** (`pg_cron` with `pg_net`, `CRON_SECRET` in
-Supabase Vault) or **Vercel Pro** with the publish job back in `vercel.json` — and choosing between
-them is the owner's decision, open as of 2026-10-09. Either way the publish step then comes out of
-`keep-warm.yml`. Both options are in `DEPLOYMENT.md` §1.7; the long version is `ARCHITECTURE.md` §3.2.
-
 ### Content an editor should look at — opened 2026-11-23
 
 A crawl of the live site on 2026-11-23 (113 URLs, 1,785 internal links, 91 images) found the technical
@@ -86,18 +67,6 @@ Still open, for the owner:
    November 2026" on a "yet-to-be-specified craft tradition", and its dates have passed. Either it took
    place (write what happened) or the dates need changing.
 
-### A draft page's address change rewrites live redirects — opened 2026-11-23
-
-Renaming the slug of a page that is still a DRAFT runs the same redirect bookkeeping as renaming a live
-one (`app/api/studio/pages/[id]/route.ts`): it deletes any redirect whose source is the new address, and
-with "keep the old address working" ticked it writes a redirect from the old address and re-points
-chains. For a page that was never public, the old address was never shared, so the redirect is
-pointless. Worse, the delete can remove a redirect a reader relies on, if the draft takes over an
-address that used to redirect elsewhere. Since 23 Nov 2026 the save at least refreshes the public site,
-so what it does to redirects shows at once. The fix is to skip both halves while the page has never been
-published (no `publishedAt`), and to do the bookkeeping when it first goes live. That needs a decision
-on what "keep the old address working" means for a draft.
-
 ### Performance: what was measured and deliberately left — opened 2026-11-23
 
 The November 2026 performance pass shipped: zod off every public page (~30% less JavaScript), draft
@@ -106,25 +75,17 @@ a client-side navigation fetching them together), the stitched edges' mask as on
 story bead's lookup table. These were measured and NOT done, each for a stated reason, so nobody has to
 measure them again:
 
-1. **Fonts (175 KB on every page).** Four latin-subset variable files: Source Serif 4 (50 KB) and its
-   italic (51 KB), Inter (47 KB), Plus Jakarta Sans (27 KB), all preloaded. Two invisible savings remain:
-   narrowing each variable font's weight axis to the weights the CSS uses (~35–70 KB, glyphs unchanged),
-   and not preloading the italic. The second needs a check of where italic text appears above the fold
-   first, or that text could draw a frame in the fallback face.
-2. **framer-motion's `LazyMotion`.** Same library, same behaviour, but the header's layout animation
+1. **framer-motion's `LazyMotion`.** Same library, same behaviour, but the header's layout animation
    needs the `domMax` feature bundle, so loading features up front saves only ~5–10 KB; loading them
    later would delay entrance animations, which is a visible change. Left as it is.
-3. **The RSC payload.** 177 KB uncompressed on the homepage, 37% of the HTML, and it is the React tree
+2. **The RSC payload.** 177 KB uncompressed on the homepage, 37% of the HTML, and it is the React tree
    itself — 723 `className` strings and the element structure hydration needs. No oversized data rides
    in it (blur placeholders 0.5 KB, image keys 0.9 KB, JSON-LD 2.7 KB), so there is nothing to trim
    without changing the markup.
-4. **Cold starts on the remaining dynamic routes** (the listings, studio, APIs): Vercel's Fluid
+3. **Cold starts on the remaining dynamic routes** (the listings, studio, APIs): Vercel's Fluid
    compute, the platform's answer to them, is already on for the project (`resourceConfig.fluid`,
    checked 2026-11-23). Nothing further on the application side.
-5. **The hero headline is invisible until its animation script loads.** On a slow phone that delays the
-   page's largest paint; fixing it changes the first frame of the entrance animation, so it is a design
-   decision, not an invisible optimisation.
-6. **The seven listings still render per request** (news, events, publications, projects, gallery,
+4. **The seven listings still render per request** (news, events, publications, projects, gallery,
    craft explorer, search: 0.28–0.35 s to first byte, cold starts up to 2.4 s, against ~0.15–0.2 s for
    a cached page). They read their filters from the query string, which makes a page dynamic. A split
    was built and REVERTED before shipping: the bare URL as a static page, with filtered URLs rewritten to
@@ -155,40 +116,11 @@ measure them again:
      `Math.random()`, which fail a prerender outright.
 
    Revisit only if the listings grow slow in a way people notice.
-7. **Per-page targeting of the cache refresh** (refreshing only the pages a record appears on, as the
+5. **Per-page targeting of the cache refresh** (refreshing only the pages a record appears on, as the
    KalaVigyan frontend does). Not worth it at this size: every page's header reads shared data and blocks
    can show any collection, so most publishes touch most pages anyway, and a hand-kept map of which page
    shows what is exactly what would one day miss an edit. Revisit if the site grows to thousands of pages
    or renders become expensive; the decision lives in one function (`refreshPublicSite`).
-
-### Gaps that the screens used to narrate, now recorded here instead — opened 2026-10-10
-
-The customer-facing copy sweep (2026-10-10) took every sentence off the public site and the studio that
-admitted a missing feature or a known defect. The facts did not go away; they are kept here, with the
-fix each one needs.
-
-- **Invitation links are still handed to the administrator to pass on.** Password links are emailed
-  since 2026-10-11 ("Forgot your password?" and **Users → Email them a password link**, through
-  `lib/auth/auth-mail.ts`), but a new account's invitation is not: `app/studio/users/page.tsx` still sets
-  `canSendEmail = false` for invitations and `app/api/studio/users/route.ts` returns the link instead of
-  sending it. Fix: send the invitation through the same transactional mailer, then flip that flag.
-  Event registrations are in the same position (`app/(site)/events/[slug]/page.tsx`).
-- **The redirects screen's "Followed" count under-counts.** `findPageRedirect()` in `lib/pages.ts` runs
-  inside a render (prerender included) and deliberately does not write, so a working redirect can read
-  0. Fix: count on the way through, in the proxy or a route handler, never in a render.
-- **Smaller image sizes are never regenerated.** A picture above `DERIVE_MAX_BYTES`, or one whose sizes
-  failed, keeps serving the full-size file; the only remedy is replacing it. Fix: a "make sizes again"
-  action on the media item.
-- **`font-mono` is not a monospace.** It points at a variable nothing defines, so it inherits the face
-  around it (as it always has — app/globals.css says why); `font-jetbrains-mono` is the working key. Fix:
-  point `--font-mono` at JetBrains Mono, and check the 83 places that use it.
-- **A category or tag rename reindexes at most `REINDEX_LIMIT` articles at once.** The rest keep their
-  old label in the site search until the next *Rebuild index*. Fix: queue the remainder.
-- **Plain-markdown images in an MDX article render nothing.** The public page no longer explains this
-  to visitors, and the studio does not warn on save. Fix: flag `![…](…)` in the MDX field.
-- **Showcase blocks leave out chosen items that are no longer published, silently.** The public footnote
-  that counted them was editor information and is gone; the block's studio form does not show the
-  count. Fix: show `droppedIds` in the studio form.
 
 ### Prisma's `prisma-client-js` generator is deprecated in Prisma 7 — opened 2026-10-10
 
@@ -197,7 +129,7 @@ the client into the source tree. Moving means an `output` in the schema's genera
 the ~150 `from "@prisma/client"` imports to that path (and the Dockerfile's two explicit client copies).
 It was left out of the Prisma 7 upgrade to keep that change reviewable on its own; nothing else blocks it.
 
-### Newsletter delivery — built 2026-10-10; one thing finishes it
+### Newsletter delivery and scheduled publishing — one workflow run finishes them
 
 Newsletter mail goes out through Amazon SES (`lib/newsletter/mailer-ses.ts`): the four transactional
 messages inline, and issues composed in Studio → Newsletter issues through the outbox drain
@@ -212,22 +144,15 @@ messages inline, and issues composed in Studio → Newsletter issues through the
   Production sends the newsletter as `newsletter@aicraft.iitkgp.ac.in` and password links as
   `studio@aicraft.iitkgp.ac.in` (`DEPLOYMENT.md` §1.9).
 
-Decided 2026-12-24: **the drain's five-minute trigger is a Supabase `pg_cron` job** (`OPERATIONS.md`
-§3b), with GitHub's schedule and the daily `vercel.json` run kept as fallbacks. It is live once the
-`Ops - newsletter drain cron` workflow has run in `apply` mode; until then a scheduled issue goes out
-at the first GitHub drain after its time, which on GitHub's record can be hours, or at 03:53 UTC. The
-publish cron's scheduler, in the entry above, is a separate decision.
-
-### Prisma's `sslmode=require` does not verify the database's certificate — opened 2026-10-09
-
-Both database URLs carry `sslmode=require` (`DEPLOYMENT.md` §1.4). That encrypts the connection, but
-the server's certificate is not verified in that mode (Prisma 7's adapter keeps Prisma 6's meaning on
-purpose, `lib/prisma-adapter.ts`), so a function accepts whatever
-certificate the far end presents. Somebody on the path between a function and the Supabase pooler
-could therefore stand in the middle of the connection without the function noticing. That path runs
-inside the cloud providers' networks, which is why this is a known gap rather than an emergency — but
-nothing checks the peer. Verifying it needs Supabase's CA certificate shipped with the functions and
-verification switched on, and as of 2026-10-09 neither is done.
+Decided 2026-12-24: **the drain's and the publish cron's five-minute triggers are Supabase `pg_cron`
+jobs** (`OPERATIONS.md` §3b). The drain keeps GitHub's schedule and its daily `vercel.json` run as
+fallbacks; publishing keeps a daily `vercel.json` run (03:29 UTC), and its step in `keep-warm.yml`,
+which GitHub ran a median of 263 minutes apart, is gone. Both are live once the `Ops - Supabase cron`
+workflow has run in `apply` mode (run `check` first). Until then a scheduled issue goes out at the first
+GitHub drain after its time, which on GitHub's record can be hours, or at 03:53 UTC, and a scheduled
+page moves to PUBLISHED in the studio and the search index at 03:29 UTC. Public pages compare
+`publishAt` and `unpublishAt` with the clock on every read, so nothing goes live early or stays up
+late meanwhile; only the studio, search and the cached pages lag.
 
 ---
 

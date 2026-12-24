@@ -312,15 +312,11 @@ export interface UserManagerProps {
    * only the answer is re-read after a role change.
    */
   activeMasterAdmins?: number;
-  /** True when a mail transport is configured, so an invitation can actually be delivered. */
+  /** True when an invitation is emailed (account mail is set up); false when its link is shown here. */
   canSendEmail: boolean;
   /**
    * True when Amazon SES is set up for ACCOUNT mail (`authMailInfo()` in lib/auth/auth-mail.ts), so
-   * "Email them a password link" can work.
-   *
-   * ⚠ SEPARATE FROM `canSendEmail` ON PURPOSE. That one still describes INVITATIONS, which are not emailed
-   * by anything yet, and all its copy ("a one-time link is shown here") stays true. Folding the two
-   * together would have made the invitation form promise an email nobody sends.
+   * "Email them a password link" can work. "Make a password link" always shows its link, whatever this is.
    */
   canEmailPasswordLinks: boolean;
 }
@@ -481,6 +477,11 @@ export function UserManager({
         onInvited={async (result) => {
           if (result.link) {
             setHandoverLink({ label: `Invitation link for ${result.email}`, url: result.link });
+          }
+          if (result.emailed) {
+            toast({ tone: "success", title: `An invitation has been emailed to ${result.email}` });
+          } else if (canSendEmail && result.message) {
+            toast({ tone: "error", title: "The invitation was not emailed", description: result.message });
           }
 
           /**
@@ -768,7 +769,6 @@ export function UserManager({
                 currentUser={currentUser}
                 activeAdministrators={administrators}
                 activeMasterAdmins={masterAdmins}
-                canSendEmail={canSendEmail}
                 canEmailPasswordLinks={canEmailPasswordLinks}
                 onClose={() => setActiveId(null)}
                 // Both halves again, for the reason set out beside the invitation: a role change or a
@@ -832,8 +832,10 @@ function SignInSummary({ row }: { row: StudioUserRow }) {
 interface InviteResult {
   id: string;
   email: string;
-  /** Present only when the server could not send an email. See the note beside it on screen. */
+  /** Present only when the server did not email the invitation. See the note beside it on screen. */
   link?: string;
+  emailed: boolean;
+  message?: string;
 }
 
 /** What the create endpoint answers. `email` is optional because the form already knows it. */
@@ -841,6 +843,8 @@ interface InviteResponse {
   id: string;
   email?: string;
   link?: string;
+  emailed?: boolean;
+  message?: string;
 }
 
 function InviteForm({
@@ -884,7 +888,13 @@ function InviteForm({
       setRole("VIEWER");
       setOpen(false);
       // The address the form typed is the fallback: the response is only asked for the id and the link.
-      await onInvited({ id: created.id, email: created.email ?? typedEmail, ...(created.link ? { link: created.link } : {}) });
+      await onInvited({
+        id: created.id,
+        email: created.email ?? typedEmail,
+        emailed: created.emailed === true,
+        ...(created.link ? { link: created.link } : {}),
+        ...(created.message ? { message: created.message } : {})
+      });
     } catch (thrown) {
       onFailed(thrown);
     } finally {
@@ -965,11 +975,16 @@ function InviteForm({
         somebody does not need is a tier they can make a mistake at.
       </HelpText>
 
-      {!canSendEmail ? (
+      {canSendEmail ? (
+        <HelpText>
+          The invitation is emailed to them. If it cannot be sent, its link is shown here instead, once, for
+          you to pass on.
+        </HelpText>
+      ) : (
         <HelpText tone="warn">
           A one-time link is shown here, once, for you to pass on in a way you trust.
         </HelpText>
-      ) : null}
+      )}
     </FormSection>
   );
 }
@@ -984,7 +999,6 @@ interface UserPanelProps {
   activeAdministrators: number;
   /** `null` when no answer has carried the count. Nothing is assumed from it — see `UserManagerProps`. */
   activeMasterAdmins: number | null;
-  canSendEmail: boolean;
   /** See `UserManagerProps.canEmailPasswordLinks`. */
   canEmailPasswordLinks: boolean;
   onClose: () => void;
@@ -1000,7 +1014,6 @@ function UserPanel({
   currentUser,
   activeAdministrators,
   activeMasterAdmins,
-  canSendEmail,
   canEmailPasswordLinks,
   onClose,
   onChanged,
@@ -1205,9 +1218,8 @@ function UserPanel({
       body: (
         <>
           <p>
-            {canSendEmail
-              ? `A link is emailed to ${user.email}. Their current password keeps working until they use it.`
-              : `A one-time link is shown to you here, once. Pass it on in a way you trust. Their current password keeps working until it is used.`}
+            A one-time link is shown to you here, once. Pass it on in a way you trust. Their current password
+            keeps working until it is used.
           </p>
           <p className="mt-2">
             Nobody in this studio can see or set somebody else&rsquo;s password. This is the only way to
@@ -1215,7 +1227,7 @@ function UserPanel({
           </p>
         </>
       ),
-      confirmLabel: canSendEmail ? "Send the link" : "Make a link",
+      confirmLabel: "Make a link",
       cancelLabel: "Not now",
       tone: "default"
     });
@@ -1231,10 +1243,10 @@ function UserPanel({
           onHandoverLink({ label: `Password link for ${user.email}`, url: result.link });
         }
       },
-      canSendEmail ? `A link has been sent to ${user.email}` : "A one-off link has been made",
+      "A one-off link has been made",
       "No link has been made"
     );
-  }, [canSendEmail, confirm, onHandoverLink, run, user.email, user.id, user.name]);
+  }, [confirm, onHandoverLink, run, user.email, user.id, user.name]);
 
   /**
    * "Email them a password link" — the same act as the button above, delivered by Amazon SES to the
@@ -1723,12 +1735,12 @@ function UserPanel({
           <Button
             variant="secondary"
             size="sm"
-            icon={canSendEmail ? Mail : KeyRound}
+            icon={KeyRound}
             isLoading={busy === "password"}
             loadingLabel="working"
             onClick={() => void resetPassword()}
           >
-            {canSendEmail ? "Email a password link" : "Make a password link"}
+            Make a password link
           </Button>
 
           {canEmailPasswordLinks ? (

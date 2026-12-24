@@ -91,12 +91,11 @@ export interface EventRegistrationProps {
   /** One extra sentence for the closed state — "Registration is switched off across the site." */
   note?: string | null;
   /**
-   * True when a mail transport is configured, so the copy may promise an email.
+   * True when account mail is set up, so a receipt is emailed when somebody registers.
    *
-   * Decided by the server page from `mailerConfigured()` (lib/newsletter/delivery.ts) — the same
-   * threading as `canSendEmail` on app/studio/users/page.tsx, and like the five states above it is
-   * never something this component works out. When false, every sentence here says the registration
-   * is RECORDED and the Centre's team confirms it; none names an inbox nothing is going to write to.
+   * Decided by the server page from `authMailInfo()` (lib/auth/auth-mail.ts), and like the five states
+   * above never something this component works out. The receipt is the only message any code sends:
+   * either way every sentence says the registration is RECORDED and the Centre's team confirms it.
    */
   canSendEmail: boolean;
   className?: string;
@@ -113,6 +112,8 @@ interface SubmittedRegistration {
    * second request failed. Undefined when the box was left empty.
    */
   newsletter?: string | null;
+  /** True when the server says the receipt went to `email`. */
+  emailed: boolean;
 }
 
 /**
@@ -298,8 +299,9 @@ export function EventRegistration({
       }
 
       const outcome = readOutcome(body);
+      const emailed = typeof body === "object" && body !== null && (body as Record<string, unknown>).emailed === true;
       const newsletter = wantsNewsletter ? await requestNewsletter(payload.email, pathname) : undefined;
-      setDone({ email: payload.email, outcome, newsletter });
+      setDone({ email: payload.email, outcome, newsletter, emailed });
     } catch {
       // A network failure, an aborted request, an offline device. Nothing was recorded, and saying so
       // matters: a reader who thinks they have registered will not try again.
@@ -375,7 +377,12 @@ export function EventRegistration({
         body={
           <>
             {eventTitle} is full
-            {typeof capacity === "number" ? ` — all ${capacity} places are booked` : ""}, and no waiting
+            {typeof capacity === "number"
+              ? capacity === 1
+                ? " — its one place is booked"
+                : ` — all ${capacity} places are booked`
+              : ""}
+            , and no waiting
             list is being kept for it.
           </>
         }
@@ -443,51 +450,29 @@ export function EventRegistration({
           WHAT HAPPENS NEXT, not "thank you". A confirmation that does not say what to expect leaves a
           reader refreshing their inbox with no idea whether they should be.
 
-          ⚠ AND NO EMAIL IS PROMISED THAT NOTHING CAN SEND. Every branch here has a `canSendEmail`
-          variant, because on a deployment with no mail transport "instructions go to {email}" is a
-          promise about a message no code path can produce — the reader it strands is the one who
-          checks that inbox for days. The degraded sentences say what is actually true: the
-          registration is recorded, and the Centre's team confirms it.
+          ⚠ AND NO EMAIL IS PROMISED THAT NOTHING SENDS. The receipt is the only message code sends, and
+          it is named only when the server says it went; confirmations come from the Centre's team.
         */}
         <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
           {done.outcome === "WAITLISTED" ? (
-            canSendEmail ? (
-              <>
-                {eventTitle} is full, so your name has been added to the waiting list. If a place frees
-                up the Centre will write to {done.email}. You do not need to register again.
-              </>
-            ) : (
-              <>
-                {eventTitle} is full, so your name has been recorded on the waiting list. If a place
-                frees up the Centre&rsquo;s team will be in touch. You do not need to register again.
-              </>
-            )
-          ) : done.outcome === "CONFIRMED" ? (
-            canSendEmail ? (
-              <>
-                A place at {eventTitle} is held in your name. Details of the venue and the joining
-                instructions go to {done.email}. Bring the confirmation email with you.
-              </>
-            ) : (
-              <>
-                A place at {eventTitle} is held in your name and your registration has been recorded.
-                The Centre&rsquo;s team will confirm the details of the venue and the joining
-                arrangements with you.
-              </>
-            )
-          ) : canSendEmail ? (
             <>
-              Your registration for {eventTitle} has been recorded and is waiting for the organisers to
-              confirm it. They will write to {done.email} — usually within a few working days. There is
-              nothing else to do in the meantime.
+              {eventTitle} is full, so your name has been recorded on the waiting list. If a place frees up,
+              the Centre&rsquo;s team will be in touch. You do not need to register again.
+            </>
+          ) : done.outcome === "CONFIRMED" ? (
+            <>
+              A place at {eventTitle} is held in your name and your registration has been recorded. The
+              Centre&rsquo;s team will confirm the details of the venue and the joining arrangements with
+              you.
             </>
           ) : (
             <>
               Your registration for {eventTitle} has been recorded and is waiting for the organisers to
-              confirm it. The Centre&rsquo;s team handles confirmations, so there is nothing else to do
-              in the meantime.
+              confirm it. The Centre&rsquo;s team handles confirmations, so there is nothing else to do in
+              the meantime.
             </>
           )}
+          {done.emailed ? <> A copy has been emailed to {done.email}.</> : null}
         </p>
 
         <p className="mt-3 text-sm leading-relaxed text-ink-700">
@@ -561,25 +546,22 @@ export function EventRegistration({
         {joiningWaitlist ? "Join the waiting list" : "Register for this event"}
       </h3>
 
-      {/* The same `canSendEmail` gate as the confirmation above: "will write" and "by email" are
-          promises only a deployment with a mail transport may make. */}
       <p className="prose-measure mt-2 text-sm leading-relaxed text-ink-700">
         {joiningWaitlist ? (
           <>
             Every place at {eventTitle} is booked
-            {typeof capacity === "number" ? ` — all ${capacity} of them` : ""}. Leave your details and
-            {canSendEmail
-              ? " the Centre will write if one frees up."
-              : " the Centre's team will be in touch if one frees up."}{" "}
-            Nothing is held for you until it does.
+            {typeof capacity === "number" && capacity > 1 ? ` — all ${capacity} of them` : ""}. Leave your details and the
+            Centre&rsquo;s team will be in touch if one frees up. Nothing is held for you until it does.
           </>
         ) : (
           <>
             {canSendEmail
-              ? "Leave your details and the Centre will confirm your place by email."
+              ? "Leave your details — your registration is recorded straight away, a copy is emailed to you, and the Centre's team will confirm your place."
               : "Leave your details — your registration is recorded straight away, and the Centre's team will confirm your place."}
             {typeof placesLeft === "number" && placesLeft > 0 && placesLeft <= 20
-              ? ` ${placesLeft} ${placesLeft === 1 ? "place" : "places"} remain.`
+              ? placesLeft === 1
+                ? " 1 place remains."
+                : ` ${placesLeft} places remain.`
               : ""}
             {closesOn ? ` Registration closes on ${closesOn}.` : ""}
           </>
@@ -619,7 +601,7 @@ export function EventRegistration({
           error={emailError}
           help={
             canSendEmail
-              ? "Where the confirmation and the joining instructions are sent."
+              ? "Where a copy of your registration is sent, and how the Centre's team reaches you about your place."
               : "How the Centre's team reaches you about your place."
           }
         >

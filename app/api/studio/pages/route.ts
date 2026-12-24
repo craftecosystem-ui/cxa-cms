@@ -6,7 +6,7 @@ import { assertSameOrigin, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
-import { normalisePageSlug, pagePath, pageSlugConflict } from "@/lib/pages";
+import { normalisePageSlug, pagePath, pageRedirectSources, pageSlugConflict } from "@/lib/pages";
 import { canAccessStudio, canManageStructure } from "@/lib/permissions";
 import {
   assertMediaAvailable,
@@ -276,6 +276,11 @@ export const POST = route(async (request: Request) => {
           },
           select: PAGE_EDITABLE_SELECT
         });
+
+        // Created live, it takes over its address, as a page does the first time it goes live.
+        if (transition.publishedAt) {
+          await tx.redirect.deleteMany({ where: { source: { in: pageRedirectSources(row.slug) } } });
+        }
 
         // A new page has no blocks, so its indexed text is the title and description alone. Indexing it
         // now rather than on first save means a draft is already findable in the studio's own search, and

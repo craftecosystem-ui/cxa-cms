@@ -8,8 +8,10 @@ import { prisma } from "@/lib/db";
 import {
   describePublishBlockers,
   normalisePageSlug,
+  pageAddressWasPublic,
   pagePath,
-  pagePublishBlockers
+  pagePublishBlockers,
+  pageRedirectSources
 } from "@/lib/pages";
 import { canManageStructure } from "@/lib/permissions";
 import { isSectionType, parseSectionData } from "@/lib/sections/schema";
@@ -436,7 +438,8 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   const newPath = pagePath(slug);
   // A redirect is only worth writing when there is an old address to redirect FROM. The homepage's slug is
   // the empty string, and "/" cannot redirect to a child page without taking the whole site with it.
-  const redirecting = slug !== existing.slug && existing.slug.length > 0;
+  const addressMoved = slug !== existing.slug && pageAddressWasPublic(existing);
+  const redirecting = addressMoved && existing.slug.length > 0;
 
   try {
     const row = await mutateWithHistory<PageRow>(
@@ -460,10 +463,10 @@ export const POST = route(async (request: Request, context: RouteContext) => {
           select: PAGE_SELECT
         });
 
-        if (slug !== existing.slug) {
+        if (addressMoved) {
           // The page must win the address it claims. A leftover redirect from this path would send every
           // reader straight off it, and the page would look broken with nothing to explain why.
-          await tx.redirect.deleteMany({ where: { source: { in: [newPath, slug] } } });
+          await tx.redirect.deleteMany({ where: { source: { in: pageRedirectSources(slug) } } });
 
           if (redirecting) {
             await tx.redirect.upsert({

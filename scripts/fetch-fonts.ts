@@ -173,9 +173,9 @@ interface Editorial {
    */
   cautions: string | null;
   /**
-   * Whether `app/layout.tsx` preloads it. See the cost note in that file: the two original faces are
-   * preloaded because every page is set in them; every added face is `preload: false` because it is
-   * opt-in per block, and a preload for a face a page does not use is bytes spent for nothing.
+   * Whether `app/layout.tsx` preloads it. See the cost note in that file: only the face every page's
+   * text leads with is preloaded, because a preload for a face a page does not paint is bytes spent
+   * for nothing.
    */
   preload: boolean;
 }
@@ -202,13 +202,16 @@ type RosterEntry = Editorial &
 
 const ROSTER: readonly RosterEntry[] = [
   // ── The two faces that were already here ──────────────────────────────────
+  // Both files are narrowed to the weights the site and the emails use, glyphs untouched, with
+  // fontTools: `fonttools varLib.instancer <file> wght=400:<max> -o <file>` (Inter 400:900, Jakarta
+  // 400:800). Jakarta's is copied byte for byte to public/email-fonts, which font-check holds equal.
   {
     origin: "bundled",
     id: "inter",
     family: "Inter",
     licence: "OFL-1.1",
     upstream: "https://github.com/rsms/inter",
-    weightRange: "100 900",
+    weightRange: "400 900",
     romanFile: "inter-latin-var.woff2",
     italicFile: null,
     role: "sans",
@@ -220,7 +223,7 @@ const ROSTER: readonly RosterEntry[] = [
       "The default voice of the whole site: a neutral screen sans with a tall x-height that is still legible at 13px in a table cell. Choose it when the type should not be noticed.",
     cautions:
       "No italic file ships for Inter, so an emphasis inside an Inter passage is a slant the browser invents rather than a drawn italic. A passage that has to set book titles, ship names or species names should be set in a serif that has a true italic.",
-    preload: true
+    preload: false
   },
   {
     origin: "bundled",
@@ -228,18 +231,21 @@ const ROSTER: readonly RosterEntry[] = [
     family: "Plus Jakarta Sans",
     licence: "OFL-1.1",
     upstream: "https://github.com/tokotype/PlusJakartaSans",
-    weightRange: "200 800",
+    weightRange: "400 800",
     romanFile: "jakarta-latin-var.woff2",
     italicFile: null,
     role: "sans",
-    usage: ["heading", "eyebrow"],
+    // `body` and `caption` were added when the owner made Jakarta the site's ONE voice — it now
+    // carries the interface (`font-sans` is Jakarta-first), the default reading face, and the
+    // headings it always carried.
+    usage: ["body", "caption", "heading", "eyebrow"],
     cssVariable: "--font-jakarta",
     fontClass: "font-display",
     tailwindKey: "display",
     purpose:
-      "The heading face of the institutional voice — geometric, a little narrower than Inter, so a headline reads as a headline without a change of colour or weight. This is what `.display-title` sets.",
+      "The voice of the whole site by the owner's decision — geometric, a little narrower than Inter, carrying the interface, the default reading face and every headline, so a page speaks in one hand from masthead to footnote. `.display-title` and `font-sans` both resolve to it.",
     cautions:
-      "The Tailwind key `font-serif` is an alias of THIS face and is not a serif at all — a legacy slot kept so existing markup keeps working (CONTRACT.md §14). Never reach for `font-serif` expecting a serif; name one of the serif faces below. Like Inter, it ships without an italic.",
+      "No true italic; emphasis is slanted by the browser. An essay-heavy site may prefer a serif as its reading face.",
     preload: true
   },
 
@@ -256,7 +262,7 @@ const ROSTER: readonly RosterEntry[] = [
       "A text serif with a large x-height and open counters — the most comfortable of these for a long passage on a screen, and the safest choice when a page should read as a document rather than as an interface.",
     cautions:
       "The file shipped here carries the weight axis only; Source Serif's optical-size axis is not in it, so a 48px heading does not automatically get the finer, higher-contrast drawing the family has for display sizes.",
-    preload: true
+    preload: false
   },
   {
     origin: "fontsource",
@@ -312,7 +318,7 @@ const ROSTER: readonly RosterEntry[] = [
     purpose:
       "A display serif with real character — soft, slightly wonky forms that carry an institutional identity without looking corporate. Use it for a page title or a section opener; never for a paragraph.",
     cautions:
-      "Fraunces' SOFT, WONK and optical-size axes are NOT in the file shipped here — the Fontsource variable build exposes weight only — so `font-variation-settings` for them does nothing at all. What you get is the weight axis at the family's default softness.",
+      "Only the weight can be adjusted.",
     preload: false
   },
   {
@@ -371,7 +377,7 @@ const ROSTER: readonly RosterEntry[] = [
     purpose:
       "A condensed grotesque for eyebrows, small uppercase labels, table headers and captions: it fits a long label into a narrow column without shrinking the type. Pair it with wide letter-spacing when setting uppercase.",
     cautions:
-      "It has no drawn small-caps set, so `font-variant-caps: small-caps` is synthesised from shrunken capitals and looks uneven at any size. Set uppercase with tracking instead — that is what `.eyebrow` already does.",
+      "No small capitals; use spaced uppercase instead.",
     preload: false
   },
 
@@ -387,7 +393,7 @@ const ROSTER: readonly RosterEntry[] = [
     purpose:
       "A monospace with tabular figures, for citations, DOIs, accession numbers, file paths, code and any column of numbers that has to line up. Every figure is the same width at every weight, so a total does not shift when a row is emphasised.",
     cautions:
-      "⚠ The `font-mono` Tailwind key does NOT resolve to this face. It points at `--font-mono`, which nothing in the project defines, so `font-mono` renders as the reader's system monospace. Use `font-jetbrains-mono` to actually get this file. And it is a code face: at paragraph length it is tiring — set the figures and the identifiers in it, not the prose around them.",
+      "A code face: use it for figures and identifiers, not for paragraphs.",
     preload: false
   }
 ];
@@ -907,9 +913,8 @@ ${coverage}
  * \`hasTrueItalic\` is the field to check before letting a block set a book title.
  *
  * TOTAL SHIPPED WEIGHT: ${(totalBytes / 1024).toFixed(0)} KB across ${rows.reduce((n, r) => n + r.facts.files.length, 0)} files.
- * Nothing like that is downloaded per page: \`app/layout.tsx\` preloads only the three faces every page
- * is set in — Inter, Plus Jakarta Sans and Source Serif 4, the last because \`houseTypesetSchema\`
- * defaults the body face to it — and every other face is fetched by the browser when, and only when, a
+ * Nothing like that is downloaded per page: \`app/layout.tsx\` preloads only Plus Jakarta Sans, the face
+ * every page's text leads with, and every other face is fetched by the browser when, and only when, a
  * glyph is actually painted with it. Declaring a CSS variable does not fetch a file.
  *
 ${LICENCE_NOTE.map((line) => ` * ${line}`).join("\n")}

@@ -68,7 +68,7 @@ Set these for **Production**, **Preview** and **Development** unless a row says 
 | `NEWSLETTER_FROM_ADDRESS` | runtime | The From address — an identity verified in SES. ⚠ See §1.9 on why it should be on a domain the Centre controls. |
 | `NEWSLETTER_FROM_NAME` | runtime | Optional. The From display name; defaults to `NEXT_PUBLIC_SITE_NAME`. |
 | `SES_CONFIGURATION_SET` | runtime | Optional. An SES configuration set to send through. |
-| `AUTH_EMAIL_FROM_ADDRESS`, `AUTH_EMAIL_FROM_NAME` | runtime | Optional. The From line for **password-reset email** (“Forgot your password?” and Users → “Email them a password link”); each falls back to `NEWSLETTER_FROM_ADDRESS` / `NEWSLETTER_FROM_NAME`. Same SES keys and region. §1.9. |
+| `AUTH_EMAIL_FROM_ADDRESS`, `AUTH_EMAIL_FROM_NAME` | runtime | Optional. The From line for **account mail**: password links (“Forgot your password?” and Users → “Email them a password link”), invitations to new studio accounts, and event registration receipts; each falls back to `NEWSLETTER_FROM_ADDRESS` / `NEWSLETTER_FROM_NAME`. Same SES keys and region. §1.9. |
 | `NEWSLETTER_DRAIN_SECRET` | runtime | **Secret.** The bearer the GitHub Actions drain schedule presents to `/api/cron/newsletter-drain` (Vercel's daily fallback cron presents `CRON_SECRET`). The same value goes in the repository secret of the same name. §1.7. |
 | `SES_FEEDBACK_TOPIC_ARNS` | runtime | Optional, comma-separated. The SNS topics whose bounce/complaint notifications are accepted; defaults to `arn:aws:sns:ap-south-1:626159998512:ses-feedback`. §1.9. |
 | `MEDIA_PURGE_AFTER_DAYS` | runtime | Defaults to 30. |
@@ -177,10 +177,48 @@ Every part of the first one is load-bearing:
 - **`pool_timeout=30`** is how many seconds a query waits for a free connection from that pool before
   failing (default 10; `lib/audit.ts` still tells the editor what `P2024` used to). Builds run in Washington (`iad1`) against a database in Mumbai, so
   every connection there is slow to open and slow to give back.
-- **`sslmode=require`** encrypts the connection without verifying the server certificate — libpq's and
-  Prisma 6's meaning. node-postgres would read it as `verify-full` and refuse Supabase's certificate, so
-  `lib/prisma-adapter.ts` translates it; verifying needs Supabase's CA shipped with the functions, which
-  is not done.
+- **`sslmode=require`** encrypts the connection **and verifies the server's certificate and host name**.
+  Node's own CA list does not hold the root Supabase's pooler chains to, so `lib/prisma-adapter.ts`
+  carries that root, **Supabase Root 2021 CA**, and trusts it alongside Node's list. The pooler presents
+  `*.pooler.supabase.com` (also `*.pooler.supabase.co`), issued by Supabase Intermediate 2021 CA (valid
+  to 2033-10-21), issued by the root (valid to **2031-04-26**). The root is the dashboard's download
+  (Project Settings → Database → SSL Configuration, `prod-ca-2021.crt`), SHA-256
+  `80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA`,
+  and the copy the Supabase CLI ships (`supabase/cli`,
+  `apps/cli/src/command-internal/supabase-ca-templates/prod-ca-2021.ts`) is byte-identical. On
+  2026-12-24 ports 6543 and 5432 of `aws-0-` and `aws-1-ap-south-1.pooler.supabase.com` all verified
+  against it, and the same chain without it was refused. `verify-full` means the same; `verify-ca`
+  verifies the chain but not the host name. ⚠ **If Supabase moves the project to a chain this root does
+  not sign, every query fails with a certificate error.** The one-step way back is
+  `&sslaccept=accept_invalid_certs` on `DATABASE_URL` (Vercel, and the repository secret for the ops
+  workflows): encrypted, not verified, as before; then bundle the new root as below.
+  The CLI also ships a `prod-ca-2025.crt`, a different key under the same name, which no pooler
+  presented on that date and which is not bundled. `prisma migrate deploy` runs in Prisma's own engine,
+  which does not use the adapter: `DIRECT_DATABASE_URL` stays encrypted and unverified. CI's and
+  Docker's URLs carry no `sslmode` and connect in plain text, as before.
+- **The `DB certificate watch` workflow** (`db-ca-watch.yml`, 02:41 UTC daily, and on any pull request
+  that touches `lib/prisma-adapter.ts`) opens TLS to the host of `DATABASE_URL` on its port and on 5432,
+  never logging in, and verifies the chain against the same roots the adapter trusts, read from that
+  file. Red means the pooler now presents a chain the site refuses; the annotation names the issuer,
+  and the log lists every certificate's SHA-256. By hand: `node scripts/ops/check-db-ca.ts
+  aws-1-ap-south-1.pooler.supabase.com:6543`.
+
+  **Bundling the 2025 root**, before a move if Supabase announces one, or at once if the watch turns
+  red:
+
+  1. Download the root from the dashboard (Project Settings → Database → SSL Configuration). Take its
+     SHA-256 with `openssl x509 -in prod-ca-2025.crt -noout -fingerprint -sha256` and check it against a
+     second source: the CLI's copy (`supabase/cli`,
+     `apps/cli/src/command-internal/supabase-ca-templates/prod-ca-2025.ts`) and, once it is served, the
+     root the watch's log lists. The CLI's copy on 2026-12-24 was
+     `5F:9B:77:95:1A:7A:A1:30:3F:9B:58:EE:A9:BF:A8:9E:35:8C:FD:C1:5F:97:86:FF:10:D4:93:0A:72:2C:9A:E2`,
+     valid 2025-09-03 to 2035-09-01. Both roots are named `Supabase Root 2021 CA`; only the fingerprint
+     tells them apart.
+  2. In `lib/prisma-adapter.ts`, add `SUPABASE_ROOT_2025_CA` beside the 2021 constant, in the same
+     form (one string per PEM line, `.join("\n")`, with the fingerprint and expiry in its comment), and
+     put it in `DATABASE_TRUST` ahead of Node's list. Keep the 2021 root until no pooler presents it.
+  3. The pull request runs the watch against the live pooler with both roots; it must stay green.
+     Deploy, then take `sslaccept=accept_invalid_certs` back off `DATABASE_URL` if it was set.
 
 The second URL is the **session pooler on port 5432 of the same host**, one server connection for the
 whole session, which is what `prisma migrate deploy` needs. It is not the "direct connection" Supabase
@@ -235,9 +273,11 @@ The file is strict JSON and cannot carry comments, so the reasons live here. Eve
 | `crons` | §1.7. |
 | `functions["app/api/studio/media/complete/route.ts"]` | `memory: 2048`, `maxDuration: 300` — 2048 MB is the Hobby plan's ceiling, and the original 3009 was refused at deploy. This route pulls the uploaded object into memory and runs `sharp` over it to make every derivative. A 40-megapixel heritage scan decodes to a bitmap of several hundred megabytes, and the pipeline runs the sizes **sequentially** for exactly this reason. At the default memory the function is killed part-way: the object is already in the bucket, so the file exists with no row and no error anybody sees. |
 | `functions["app/api/studio/media/[id]/replace/route.ts"]` | The same two values, because it does the same work — replacing the bytes behind an asset re-runs the whole derivative pipeline. It previously had **no entry**, and the route's own header says so; without it a large replacement is killed and the asset keeps pointing at the old file with nothing on screen to explain why. |
+| `functions["app/api/studio/media/[id]/derive/route.ts"]` | The same two values again: **Make sizes again** on a media item re-runs the derivative pipeline over the stored original. |
 | `functions["app/api/studio/files/route.ts"]` | `maxDuration: 60`, memory left at the default. Registering a document reads the whole object back to fingerprint it, up to a stated 128 MB cap. That is a large download plus a SHA-256, and it does not reliably finish inside the default ten-to-fifteen seconds. A 128 MB buffer fits the default memory comfortably, so only the clock needed raising. |
 | `functions["app/api/studio/files/[id]/versions/route.ts"]` | The same, for the same reason — it is the new-version half of the same flow and carries the same 128 MB cap. |
 | `functions["app/api/cron/newsletter-drain/route.ts"]` | `maxDuration: 60`. The drain spaces its sends at Amazon SES's per-second rate and stops starting new ones after 40 seconds, so it needs more than the default clock and never more than this. |
+| `functions["app/api/cron/publish/route.ts"]` | `maxDuration: 60`. Besides the publication flips, each run re-indexes search records a category or tag rename queued, for at most 20 seconds, and `pg_cron`'s call waits 55 seconds for the answer. |
 | `functions["app/api/studio/newsletter/issues/[id]/send/route.ts"]` | `maxDuration: 60`. Pressing Send queues the issue and then runs a first drain batch after the response (`after()`), inside the same invocation. |
 
 Notes on that block:
@@ -262,30 +302,42 @@ Notes on that block:
 
 ```json
 { "path": "/api/cron/purge",            "schedule": "17 3 * * *" }
+{ "path": "/api/cron/publish",          "schedule": "29 3 * * *" }
 { "path": "/api/cron/logs-archive",     "schedule": "41 3 * * *" }
 { "path": "/api/cron/newsletter-drain", "schedule": "53 3 * * *" }
 ```
 
-**That is the whole `crons` array, and there is a fourth cron route that is not in it.**
-`/api/cron/publish` is scheduled every five minutes from **`.github/workflows/keep-warm.yml`**, not
-from here — the Hobby plan rejects the deploy outright with `Hobby accounts are limited to daily cron
-jobs` for any schedule that fires more than once a day, so the ten-minute job had to move somewhere
-else and the two daily slots went to the jobs that cannot be run any other way. ⚠ **Scheduled is not
-run.** GitHub's scheduler is best-effort, and over 100 runs from 2026-09-20 to 2026-10-08 it left a
-median of 263 minutes between them (longest 529), so a scheduled page reaches the studio's status
-column and the search index hours late. `ARCHITECTURE.md` §3.2 is the long version. Confirmed against
-`vercel.json`, that workflow, and the routes that exist. What each job does is in `OPERATIONS.md` §3.
+**That is the whole `crons` array, and two of its jobs run far more often than it says.** The Hobby
+plan rejects the deploy outright with `Hobby accounts are limited to daily cron jobs` for any schedule
+that fires more than once a day, and a daily run fires somewhere inside the stated hour rather than on
+the minute. So the two jobs that have to keep time run from **Supabase Cron**: `pg_cron` jobs in the
+cxa-cms Supabase project call them every five minutes through `pg_net`, with each bearer kept in
+Supabase Vault (`OPERATIONS.md` §3b). The daily entries here are their fallbacks. `ARCHITECTURE.md`
+§3.2 is the long version; what each job does is in `OPERATIONS.md` §3.
 
-- **The newsletter drain runs from three schedules.** A Supabase `pg_cron` job calls it every five
-  minutes through `pg_net`, with the bearer in Vault (`OPERATIONS.md` §3b); it is the one that keeps
-  time. `.github/workflows/newsletter-drain.yml` POSTs to
-  `/api/cron/newsletter-drain` every five minutes (best-effort, like every GitHub schedule) with
-  `Authorization: Bearer $NEWSLETTER_DRAIN_SECRET`, reading the origin from the repository **variable**
-  `NEWSLETTER_SITE_URL` and the bearer from the repository **secret** `NEWSLETTER_DRAIN_SECRET`; the
-  daily entry above is the fallback and presents `CRON_SECRET`. Neither is the main trigger:
-  transactional mail is sent inline by the request that causes it, and pressing Send on an issue starts
-  the first batch straight away. The endpoint accepts either bearer, compared in constant time, and is
-  safe to call concurrently and as often as anybody likes. Running the workflow by hand drains at once.
+- **Publishing runs from two schedules.** The `pg_cron` job `cxa-publish` sends
+  `GET /api/cron/publish` with `Authorization: Bearer <CRON_SECRET>` every five minutes; the daily
+  `03:29` entry above is the fallback. It used to run from `.github/workflows/keep-warm.yml`, and
+  GitHub's best-effort scheduler left a median of 263 minutes between runs (100 runs, 2026-09-20 to
+  2026-10-08, longest 529), so a scheduled page reached the studio's status column and the search index
+  hours late; that workflow now only checks the database. ⚠ **Until the `Ops - Supabase cron` workflow
+  has run in `apply` mode, the only trigger is the daily fallback.** A rotated `CRON_SECRET` has to be
+  set on Vercel, in the repository secret, and then in Vault by running that workflow again.
+- **The newsletter drain runs from three schedules.** The `pg_cron` job `cxa-newsletter-drain` POSTs to
+  `/api/cron/newsletter-drain` every five minutes with `NEWSLETTER_DRAIN_SECRET` from Vault; it is the
+  one that keeps time. `.github/workflows/newsletter-drain.yml` POSTs to the same endpoint every five
+  minutes (best-effort, like every GitHub schedule) with `Authorization: Bearer $NEWSLETTER_DRAIN_SECRET`,
+  reading the origin from the repository **variable** `NEWSLETTER_SITE_URL` and the bearer from the
+  repository **secret** `NEWSLETTER_DRAIN_SECRET`; the daily entry above is the last fallback and
+  presents `CRON_SECRET`. None is the main trigger: transactional mail is sent inline by the request
+  that causes it, and pressing Send on an issue starts the first batch straight away. The endpoint
+  accepts either bearer, compared in constant time, and is safe to call concurrently and as often as
+  anybody likes. Running the workflow by hand drains at once.
+- **Both `pg_cron` jobs are managed by one workflow**, `Ops - Supabase cron`
+  (`.github/workflows/ops-newsletter-drain-cron.yml`, script `scripts/ops/newsletter-drain-cron.ts`):
+  `check` reads, `apply` creates or updates, `remove` takes them away. Neither job is best-effort, and
+  neither is switched off by 60 days of repository inactivity. On Vercel Pro, the alternative is
+  `"*/5 * * * *"` on the two entries above and `remove`.
 - **`CRON_SECRET` must be set as an environment variable.** Vercel Cron then sends
   `Authorization: Bearer <CRON_SECRET>`, which is exactly what `assertCronAuthorised` expects. Without
   it the endpoints refuse every request and log why — the safe direction.
@@ -303,22 +355,10 @@ column and the search index hours late. `ARCHITECTURE.md` §3.2 is the long vers
   prefix, with no shorter bucket-wide rule applying to it. Without the first the job archives nothing,
   nightly, while returning 200. Without the second the bucket deletes the evidence on its own schedule
   and the job still reports success. Both are in `OPERATIONS.md` §3 and in `.env.example`.
-- **The times are deliberately `03:17` and `03:41`, not `03:00`.** Schedules are in **UTC**; that is
-  mid-morning in India, which is fine for a job that deletes bytes already past their retention window
-  and for one that copies closed days. The odd minutes keep them off the hour, where every other
-  scheduled job on the platform queues up, and apart from each other.
-- ⚠ **A ten-minute schedule needs a scheduler that keeps time, and GitHub's does not.** Vercel's free
-  tier allows roughly one cron invocation per day, which is why `publish` is not in the array. Two
-  schedulers would keep time, and which one to use is an open decision; neither is set up:
-  - **Supabase Cron**, in the cxa-cms Supabase project: enable `pg_cron` and `pg_net`, keep
-    `CRON_SECRET` in Supabase Vault, and schedule a `net.http_get` of `/api/cron/publish` with the
-    bearer header every ten minutes. Free on the current plan; a rotated `CRON_SECRET` then has to be
-    changed in Vault as well as on Vercel.
-  - **Vercel Pro**: add `{ "path": "/api/cron/publish", "schedule": "*/10 * * * *" }` back to this
-    array.
-
-  Either way, drop the publish step from `keep-warm.yml` afterwards. Neither is best-effort, and
-  neither is switched off by 60 days of repository inactivity.
+- **The times are deliberately `03:17`, `03:29`, `03:41` and `03:53`, not `03:00`.** Schedules are in
+  **UTC**; that is mid-morning in India, which is fine for a job that deletes bytes already past their
+  retention window, for one that copies closed days, and for two fallbacks. The odd minutes keep them
+  off the hour, where every other scheduled job on the platform queues up, and apart from each other.
 
 ### 1.8 First deployment
 
@@ -378,6 +418,15 @@ send it **immediately** through `createSesTransactionalMailer` (`lib/auth/auth-m
 newsletter outbox, never subject to newsletter consent, bounce state or unsubscribe, with no
 `List-Unsubscribe` header, no tracking pixel and the link written verbatim. The link's origin is always
 `NEXT_PUBLIC_SITE_URL`, never the request's `Host`.
+
+**Invitations and registration receipts (added 2026-12-24)** go the same way. **Users → Invite somebody**
+emails the new account its 72-hour set-password link (`renderInvitationEmail`), and returns the link to
+the administrator only when account mail is not set up or the send fails, which the screen then says. A
+public event registration emails a receipt to the address given (`lib/events/registration-mail.ts`):
+the event, its day and whether the address is registered or waitlisted, and nothing the visitor typed, so
+the open form cannot be used to send chosen words to a stranger; a failed receipt leaves the
+registration saved. Both are signed with the Centre's full name. Neither is sent when
+`AUTH_EMAIL_*`/`NEWSLETTER_FROM_*` and the SES keys are absent, and the screens then promise no email.
 
 - **From line.** `AUTH_EMAIL_FROM_ADDRESS` / `AUTH_EMAIL_FROM_NAME` are optional overrides (e.g.
   `studio@aicraft.iitkgp.ac.in`); unset, the newsletter's From line is used. The address must be on a

@@ -6,6 +6,7 @@ import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { canManageContent } from "@/lib/permissions";
+import { REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
 import {
   buildAuditContext,
   fieldProblem,
@@ -42,15 +43,6 @@ import {
  */
 
 export const dynamic = "force-dynamic";
-
-/**
- * How many moved articles are re-indexed inside the transaction.
- *
- * ⚠ THE MOVE IS NEVER CAPPED — every article is re-filed, whatever the number. This bounds only the search
- * work, so merging a category holding thousands of articles cannot hold one write transaction open for the
- * length of a full re-index. When it bites it is reported with the remedy (contract §1.6).
- */
-const REINDEX_LIMIT = 500;
 
 const mergeBody = z.object({
   /** The category the articles end up in. The screen calls this "Move the articles to". */
@@ -197,6 +189,7 @@ export const POST = route(async (request: Request, context: RouteContext) => {
         tx,
         live.slice(0, REINDEX_LIMIT).map((post) => post.id)
       );
+      await queueReindex(tx, "post", live.slice(REINDEX_LIMIT).map((post) => post.id));
 
       return {
         id: source.id,
@@ -226,7 +219,7 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   }
   if (reindexTruncated) {
     parts.push(
-      `The site's own search has been brought up to date for the first ${articles(reindexed)}; the rest follow shortly, and can still be found by their own words meanwhile.`
+      `The site's own search has been brought up to date for the first ${articles(reindexed)}; the rest are queued, and the publish job indexes them 500 at a time. They can still be found by their own words meanwhile.`
     );
   }
 

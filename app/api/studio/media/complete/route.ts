@@ -17,7 +17,13 @@ import { requireCapability } from "@/lib/auth/current-user";
 import { canManageMedia } from "@/lib/permissions";
 import { confirmUploadedObject, deleteObjects, getObjectBytes, requireStorage } from "@/lib/storage/client";
 import { isSafeObjectKey } from "@/lib/storage/keys";
-import { DERIVABLE_MIME_TYPES, generateDerivatives, isSvg, probeImage } from "@/lib/storage/derivatives";
+import {
+  DERIVABLE_MIME_TYPES,
+  DERIVE_MAX_BYTES,
+  generateDerivatives,
+  isSvg,
+  probeImage
+} from "@/lib/storage/derivatives";
 import { UploadTicketField, verifyUploadTicket } from "@/lib/storage/upload-ticket";
 import { sha256Hex } from "@/lib/storage/upload-limits";
 import { formatBytes } from "@/lib/utils";
@@ -64,16 +70,6 @@ import { formatBytes } from "@/lib/utils";
  */
 
 export const dynamic = "force-dynamic";
-
-/**
- * Above this, the derivative pipeline is not run.
- *
- * sharp holds the decoded bitmap in memory, and decoding a 100 MB TIFF can exceed even a generous
- * limit — and an out-of-memory kill takes the whole request with it, so the file would land in storage
- * with no row at all. Skipping is reported in the answer and the detail panel already says "none have
- * been made yet", which is recoverable; losing the upload is not.
- */
-const DERIVE_MAX_BYTES = 80 * 1024 * 1024;
 
 /**
  * Above this, an image the pipeline cannot resize is not downloaded just to read its dimensions.

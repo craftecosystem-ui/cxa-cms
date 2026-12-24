@@ -17,6 +17,7 @@ import {
   userAgent
 } from "@/lib/api";
 import { recordEvent, type AuditContext, type TxClient } from "@/lib/audit";
+import { sendRegistrationReceipt } from "@/lib/events/registration-mail";
 import { liveStatusWhere } from "@/lib/content";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/ratelimit";
 import { getSetting } from "@/lib/settings/service";
@@ -440,6 +441,16 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
     }
   }
 
+  // A receipt to the address given, through the account mailer (lib/auth/auth-mail.ts). The registration
+  // is already saved, so a send that fails is logged and reported as `emailed: false`, never an error.
+  const emailed = await sendRegistrationReceipt(email, {
+    eventTitle: event.title,
+    eventDay: formatDay(event.startsAt),
+    eventPath: `/events/${slug}`,
+    state: outcome.state
+  });
+  const receipt = emailed ? ` A copy has been emailed to ${email}.` : "";
+
   // The capacity and the number of places held are in the payload as well as in the sentence, so the
   // page can state the cap rather than leaving a waiting list looking like a malfunction (contract
   // §1.6 — a limit that is not said on screen is indistinguishable from a bug).
@@ -448,12 +459,12 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
       state: outcome.state,
       capacity: outcome.capacity,
       placesTaken: outcome.placesTaken,
+      emailed,
       message: waitlisted
-        ? `${event.title} has reached its capacity of ${outcome.capacity ?? 0} places, so you are on the ` +
-          "waiting list. The organisers will write to you if a place comes free — you do not need to do " +
-          "anything else."
-        : "Your place is reserved. It stays provisional until the organisers confirm it, and the " +
-          "confirmation goes to the address you gave."
+        ? `${event.title} has reached its capacity of ${outcome.capacity ?? 0} ${outcome.capacity === 1 ? "place" : "places"}, so you are on the ` +
+          "waiting list. The Centre's team will be in touch if a place comes free — you do not need to do " +
+          `anything else.${receipt}`
+        : "Your place is reserved. It stays provisional until the Centre's team confirms it with you." + receipt
     },
     { status: 201 }
   );

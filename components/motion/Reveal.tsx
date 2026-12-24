@@ -27,15 +27,11 @@
  * into the SERVER-RENDERED markup as an inline style, and `whileInView` — the only thing that ever
  * clears it — needs the client bundle. With scripting off, or with the bundle blocked, a page whose
  * sections are all wrapped in a reveal is structurally complete in the DOM and visually blank. So the
- * element carries `data-reveal` and every reveal ships the `<noscript>` rescue below, exactly as
- * hero/HeroHeadline.tsx does for its words.
+ * element carries `data-reveal` and every reveal ships the `<noscript>` rescue below.
  *
- * ⚠ THIS RESCUE NEEDS `!important` AND HEROHEADLINE'S DELIBERATELY DOES NOT, and the difference is
- * the whole reason to read both. There the words' `opacity: 0` comes from a Tailwind CLASS, so a
- * later rule of equal specificity beats it and an important one would also override the GSAP tween.
- * Here the zero is an INLINE style, which no normal declaration can touch. Nothing is overridden by
- * force, because the contents of a `<noscript>` are only ever parsed where nothing is going to
- * animate at all.
+ * ⚠ THIS RESCUE NEEDS `!important`: the zero is an INLINE style, which no normal declaration can
+ * touch. Nothing is overridden by force, because the contents of a `<noscript>` are only ever parsed
+ * where nothing is going to animate at all.
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
