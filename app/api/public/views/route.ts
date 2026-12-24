@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { assertSameOrigin, noContent, parseJson, route } from "@/lib/api";
-import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/ratelimit";
 import { getSetting } from "@/lib/settings/service";
 
@@ -138,9 +139,12 @@ const ViewBody = z.object({
     })
 });
 
-/** UTC midnight for the day bucket. Local midnight gives two rows for one day whenever the server moves. */
-function utcDay(at: Date): Date {
-  return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
+/**
+ * The UTC day for the bucket. Local midnight gives two rows for one day whenever the server moves. A
+ * `@db.Date` column, which Prisma 8 reads and writes as `"YYYY-MM-DD"`.
+ */
+function utcDay(at: Date): string {
+  return at.toISOString().slice(0, 10);
 }
 
 /**
@@ -190,60 +194,38 @@ async function resolvePath(path: string): Promise<Resolution> {
       case "news": {
         // `Post` has publishAt/unpublishAt, so it takes the publishable filter — and it is the one
         // section whose row also carries a view counter.
-        const post = await prisma.post.findFirst({
-          where: { slug: second, ...livePublishableWhere() },
-          select: { id: true }
-        });
+        const post = await db.orm.public.Post.where({ slug: second }).where(livePublishable()).select("id").first();
         return post ? { countable: true, postId: post.id } : NOT_COUNTABLE;
       }
       case "events": {
-        const found = await prisma.coeEvent.findFirst({
-          where: { slug: second, ...liveStatusWhere() },
-          select: { id: true }
-        });
+        const found = await db.orm.public.CoeEvent.where({ slug: second, ...liveStatusWhere() }).select("id").first();
         return found ? { countable: true } : NOT_COUNTABLE;
       }
       case "projects": {
-        const found = await prisma.project.findFirst({
-          where: { slug: second, ...liveStatusWhere() },
-          select: { id: true }
-        });
+        const found = await db.orm.public.Project.where({ slug: second, ...liveStatusWhere() }).select("id").first();
         return found ? { countable: true } : NOT_COUNTABLE;
       }
       case "publications": {
-        const found = await prisma.publication.findFirst({
-          where: { slug: second, ...liveStatusWhere() },
-          select: { id: true }
-        });
+        const found = await db.orm.public.Publication.where({ slug: second, ...liveStatusWhere() }).select("id").first();
         return found ? { countable: true } : NOT_COUNTABLE;
       }
       case "people": {
-        const found = await prisma.person.findFirst({
-          // `isVisible` hides a person from every public surface, so their page is not a public page.
-          where: { slug: second, isVisible: true, ...liveStatusWhere() },
-          select: { id: true }
-        });
+        // `isVisible` hides a person from every public surface, so their page is not a public page.
+        const found = await db.orm.public.Person.where({ slug: second, isVisible: true, ...liveStatusWhere() })
+          .select("id")
+          .first();
         return found ? { countable: true } : NOT_COUNTABLE;
       }
       case "gallery": {
-        const found = await prisma.galleryAlbum.findFirst({
-          where: { slug: second, ...liveStatusWhere() },
-          select: { id: true }
-        });
+        const found = await db.orm.public.GalleryAlbum.where({ slug: second, ...liveStatusWhere() }).select("id").first();
         return found ? { countable: true } : NOT_COUNTABLE;
       }
       case "craft-explorer": {
-        const found = await prisma.craft.findFirst({
-          where: { slug: second, ...liveStatusWhere() },
-          select: { id: true }
-        });
+        const found = await db.orm.public.Craft.where({ slug: second, ...liveStatusWhere() }).select("id").first();
         return found ? { countable: true } : NOT_COUNTABLE;
       }
       case "research": {
-        const found = await prisma.researchArea.findFirst({
-          where: { slug: second, ...liveStatusWhere() },
-          select: { id: true }
-        });
+        const found = await db.orm.public.ResearchArea.where({ slug: second, ...liveStatusWhere() }).select("id").first();
         return found ? { countable: true } : NOT_COUNTABLE;
       }
       default:
@@ -253,20 +235,18 @@ async function resolvePath(path: string): Promise<Resolution> {
 
   // Anything else must be a CMS page. `Page.slug` is the full path WITHOUT its leading slash, so
   // "/about/history" is the row "about/history".
-  const page = await prisma.page.findFirst({
-    where: { slug: path.slice(1), ...livePublishableWhere() },
-    select: { id: true }
-  });
+  const page = await db.orm.public.Page.where({ slug: path.slice(1) }).where(livePublishable()).select("id").first();
   return page ? { countable: true } : NOT_COUNTABLE;
 }
 
 /**
  * Add one to today's bucket.
  *
- * `updateMany` first, then `create`, rather than `upsert`. The reason is a real trap: Postgres treats
+ * `updateAndCount` first, then `create`, rather than `upsert`. The reason is a real trap: Postgres treats
  * NULLs as DISTINCT in a unique index, so the (day, path, NULL) rows that an unknown country produces
  * are not actually protected by `@@unique([day, path, country])` — an upsert's ON CONFLICT can never
- * match them. `updateMany` generates `country IS NULL` and therefore does find them.
+ * match them. The shorthand `where` writes `country IS NULL` for a null and therefore does find them.
+ * The increment is one `UPDATE … SET "views" = "views" + 1`, never a read and a write.
  *
  * The residual race: two first-views of the same path in the same instant can both create a row. The
  * counts SUM correctly, so nothing is lost, and the analytics screen has to group by (day, path) and
@@ -276,22 +256,20 @@ async function resolvePath(path: string): Promise<Resolution> {
 async function countView(path: string, country: string | null): Promise<void> {
   const day = utcDay(new Date());
 
-  const updated = await prisma.pageViewDaily.updateMany({
-    where: { day, path, country },
-    data: { views: { increment: 1 } }
-  });
-  if (updated.count > 0) return;
+  const updated = await db.orm.public.PageViewDaily.where({ day, path, country }).updateAndCount((row, { fns }) => ({
+    views: fns.add(row.views, 1)
+  }));
+  if (updated > 0) return;
 
   try {
     // `uniques` is left at its default of 0 — see the header. It is not written here and must not be
     // read as a visitor count.
-    await prisma.pageViewDaily.create({ data: { day, path, country, views: 1 } });
+    await db.orm.public.PageViewDaily.create({ day, path, country, views: 1 });
   } catch {
     // Somebody else created the row between the update and the create. Add to theirs.
-    await prisma.pageViewDaily.updateMany({
-      where: { day, path, country },
-      data: { views: { increment: 1 } }
-    });
+    await db.orm.public.PageViewDaily.where({ day, path, country }).updateAndCount((row, { fns }) => ({
+      views: fns.add(row.views, 1)
+    }));
   }
 }
 
@@ -327,10 +305,11 @@ export const POST = route(async (request: NextRequest) => {
       // Denormalised onto the article so "most read" needs no aggregation over the daily table. It can
       // drift from the sum of the buckets — a purge of old rows, a day the beacon was blocked — so it
       // is a popularity signal and not a total anybody should publish as one.
-      await prisma.post.update({
-        where: { id: resolution.postId },
-        data: { viewCount: { increment: 1 } }
-      });
+      const counted = await db.orm.public.Post.where({ id: resolution.postId }).updateAndCount((post, { fns }) => ({
+        viewCount: fns.add(post.viewCount, 1)
+      }));
+      // Deleted for good since it was resolved: logged below, as it was when the update threw.
+      if (counted === 0) throw new Error(`The article ${resolution.postId} is no longer there to count.`);
     }
   } catch (error) {
     // Swallowed on purpose. A counter that fails must not turn a page that rendered into an error in

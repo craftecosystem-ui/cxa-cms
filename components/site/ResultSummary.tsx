@@ -10,7 +10,7 @@
  *
  * The honest pattern at the call site is to fetch one more row than the page needs:
  *
- *     const rows = await prisma.publication.findMany({ ...where, take: PAGE_SIZE + 1 });
+ *     const rows = await query.limit(PAGE_SIZE + 1).all();
  *     const truncated = rows.length > PAGE_SIZE;
  *
  * Then `truncated` is a fact rather than a guess.

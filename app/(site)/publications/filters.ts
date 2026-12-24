@@ -8,9 +8,8 @@
  * one of them gained a filter, and the failure is silent: the reader narrows to one year, presses
  * download, and gets a bibliography of the whole corpus. A citation error is not a cosmetic bug.
  *
- * So both import from here, and both build their query from this module — the listing from
- * `publicationQuery()`, the export route from `publicationWhere()` until it moves to Prisma 8 and takes
- * `publicationQuery()` too — given the same parsed object.
+ * So both import from here, and both build their query from this module's `publicationQuery()`, given
+ * the same parsed object.
  *
  * It is colocated inside `app/(site)/publications/` rather than in `lib/` because nothing outside
  * these three files (the listing, the publication page, the export route) has any business knowing
@@ -24,7 +23,6 @@
  * needs the kind labels keeps its own copy (see `PUBLICATION_KIND_LABELS`).
  */
 
-import type { Prisma } from "@prisma/client";
 import { or, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
 import { formatCitation, type CitablePublication, type CitationStyle } from "@/lib/citation";
@@ -174,8 +172,7 @@ export interface PublicationFilters {
    * ⚠ LOAD-BEARING. `?kind=BANANA` parses to zero recognised kinds, and a `where` that simply omitted
    * the filter would answer with the whole corpus while the filter chip on screen still said
    * "Type: BANANA" — the list and its own summary disagreeing. With this flag the filter becomes
-   * `kind.in([])` (`kind: { in: [] }` in Prisma 7), a false predicate, so an unrecognised filter matches
-   * nothing. That is the honest reading: no publication is a BANANA.
+   * `kind.in([])`, a false predicate, so an unrecognised filter matches nothing. That is the honest reading: no publication is a BANANA.
    */
   kindRequested: boolean;
   /** At most one, because the control is a single-value `<select>` — see `GROUP_LIMITS`. */
@@ -301,65 +298,22 @@ export function hasPublicationFilters(filters: PublicationFilters): boolean {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * The Prisma `where` for a filter set.
+ * The live publications a filter set matches, as a collection — the one query both the listing and the
+ * export read. The caller adds the order, the window and the columns.
  *
- * ⚠ THE SEARCH GOES UNDER `AND`, NEVER AT THE TOP LEVEL AS `OR`. `liveStatusWhere()` happens to
- * return only `{ deletedAt, status }` today, so assigning `where.OR` would work — but its sibling
- * `livePublishableWhere()` DOES return an `OR`, and the day this model gains scheduling columns a
- * top-level `where.OR = […]` would silently overwrite the publication-state filter and publish every
- * draft to the search box. Nesting costs nothing and cannot do that.
- */
-export function publicationWhere(filters: PublicationFilters): Prisma.PublicationWhereInput {
-  const where: Prisma.PublicationWhereInput = { ...liveStatusWhere() };
-
-  // `in: []` compiles to a false predicate, which is what an unrecognised value must mean. See
-  // `kindRequested`.
-  if (filters.kindRequested) where.kind = { in: filters.kinds };
-  if (filters.yearRequested) where.year = { in: filters.years };
-  if (filters.areas.length > 0) where.researchArea = { slug: { in: filters.areas } };
-
-  if (filters.authors.length > 0) {
-    // `PublicationAuthor` links only the Centre's own people, which is exactly the right join for an
-    // author facet: the facet is built from published people, so a name in the list is a person with
-    // a profile. External co-authors are not filterable and cannot be — they exist only inside the
-    // `authorLine` string (prisma/schema.prisma).
-    where.authors = { some: { person: { slug: { in: filters.authors } } } };
-  }
-
-  if (filters.q.length > 0) {
-    /**
-     * A case-insensitive substring match over the title and the abstract.
-     *
-     * ⚠ NOT Prisma's `search`. That operator needs the `fullTextSearch` preview feature switched on in
-     * the generator block plus a tsvector index per column, neither of which this schema has — and a
-     * query written against a feature that is not enabled is a runtime error, not a type error. The
-     * global search box (`lib/search/query.ts`) is where ranked full-text lives, over the denormalised
-     * `SearchDocument` table built for it; this box is a narrowing filter on a list, where substring
-     * behaviour is what a reader hunting for a remembered word in a title actually expects.
-     */
-    where.AND = [
-      {
-        OR: [
-          { title: { contains: filters.q, mode: "insensitive" } },
-          { abstract: { contains: filters.q, mode: "insensitive" } }
-        ]
-      }
-    ];
-  }
-
-  return where;
-}
-
-/**
- * The live publications a filter set matches, as a Prisma 8 collection — `publicationWhere()` in
- * Prisma 8's spelling, and the one the listing reads. The caller adds the order, the window and the
- * columns.
+ * It starts from `liveStatusWhere()`, and `in([])` matches nothing, so an unrecognised kind or year
+ * narrows to nothing (see `kindRequested`).
  *
- * Every rule above holds here: it starts from `liveStatusWhere()`; `in([])` matches nothing, so an
- * unrecognised kind or year narrows to nothing (see `kindRequested`); each condition is its own
- * `.where()`, and chained `.where()` calls AND together, so the search's `or` cannot widen the
- * publication-state filter. `contains()` escapes the reader's `%` and `_`, as Prisma 7's `contains`
- * did, and `ilike` is the case-insensitive match `mode: "insensitive"` asked for.
+ * ⚠ THE SEARCH'S `or` IS ITS OWN `.where()`, AND IT MUST STAY ONE. Chained `.where()` calls AND
+ * together, so the `or` can only narrow what the publication-state filter allows. `liveStatusWhere()`
+ * is two equalities today, but its sibling `livePublishable()` holds an `or` of its own, and the day this
+ * model gains scheduling columns a search folded in as one more branch of that `or` would publish every
+ * draft to the search box. A separate `.where()` costs nothing and cannot do that.
+ *
+ * ⚠ NOT a full-text search. The global search box (`lib/search/query.ts`) is where ranked full-text
+ * lives, over the denormalised `SearchDocument` table built for it; this box is a narrowing filter on a
+ * list, where substring behaviour is what a reader hunting for a remembered word in a title actually
+ * expects. `contains()` escapes the reader's `%` and `_`, and `ilike` makes the match case-insensitive.
  */
 export function publicationQuery(filters: PublicationFilters) {
   const pattern = contains(filters.q);
@@ -392,7 +346,14 @@ const byYearAsc = (row: PublicationColumns) => row.year.asc();
 const byTitle = (row: PublicationColumns) => row.title.asc();
 const byId = (row: PublicationColumns) => row.id.asc();
 
-/** `publicationOrderBy()` in Prisma 8's spelling — the same keys, the same total order. */
+/**
+ * A TOTAL order for every sort.
+ *
+ * The final `id` key is not decoration: two publications in the same year with the same title are
+ * ordinary in a proceedings volume, and without a unique tiebreaker Postgres may return them in
+ * either order on either request — which pages a row into two adjacent pages and drops another
+ * entirely. The reader sees a list that shuffles itself and a duplicate that only appears sometimes.
+ */
 export function publicationOrder(sort: PublicationSort) {
   switch (sort) {
     case "year-asc":
@@ -402,28 +363,6 @@ export function publicationOrder(sort: PublicationSort) {
     case "year-desc":
     default:
       return [byYearDesc, byTitle, byId];
-  }
-}
-
-/**
- * A TOTAL order for every sort.
- *
- * The final `id` key is not decoration: two publications in the same year with the same title are
- * ordinary in a proceedings volume, and without a unique tiebreaker Postgres may return them in
- * either order on either request — which pages a row into two adjacent pages and drops another
- * entirely. The reader sees a list that shuffles itself and a duplicate that only appears sometimes.
- */
-export function publicationOrderBy(
-  sort: PublicationSort
-): Prisma.PublicationOrderByWithRelationInput[] {
-  switch (sort) {
-    case "year-asc":
-      return [{ year: "asc" }, { title: "asc" }, { id: "asc" }];
-    case "title":
-      return [{ title: "asc" }, { year: "desc" }, { id: "asc" }];
-    case "year-desc":
-    default:
-      return [{ year: "desc" }, { title: "asc" }, { id: "asc" }];
   }
 }
 

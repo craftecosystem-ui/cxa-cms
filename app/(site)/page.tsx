@@ -54,7 +54,7 @@ import type { NavNode } from "@/lib/navigation";
  */
 export const revalidate = 300;
 
-/** The homepage's stored slug. `""`, not `"home"` — see `Page.slug` in prisma/schema.prisma. */
+/** The homepage's stored slug. `""`, not `"home"` — see `Page.slug` in the schema (prisma/schema.prisma). */
 const HOME_SLUG = "";
 
 /** Used when neither the SEO settings nor a page row have said anything. Specific beats generic. */

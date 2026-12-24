@@ -3,7 +3,7 @@
  *
  * THE SCHEMA HAS NO CATEGORY COLUMN, and that is the whole difficulty this file exists to solve.
  * `lib/media/craft-sheets.ts` is organised by the Centre's own nine-category document — forty-three
- * plates, nine of them a category and the rest a subcategory — but `prisma.craft` stores a name, a
+ * plates, nine of them a category and the rest a subcategory — but the `Craft` model stores a name, a
  * region, `materials[]` and `techniques[]` and nothing that says "this is a textile". So the category
  * is INFERRED from the two fields that actually carry it, and where it cannot be inferred a plate is
  * chosen by a stable hash rather than left out: one pin with no picture beside forty that have one

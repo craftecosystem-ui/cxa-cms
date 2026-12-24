@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 
 import { assertSameOrigin, clientIp, route, userAgent } from "@/lib/api";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   EMAIL_MAX_LENGTH,
   displayEmail,
@@ -313,13 +313,12 @@ export const POST = route(async (request: NextRequest) => {
     userAgent: agent
   };
 
-  const existing = await prisma.newsletterSubscriber.findUnique({
-    where: { emailKey },
-    select: {
-      id: true,
-      email: true,
-      status: true,
-      confirmationSentAt: true,
+  const existing = await db.orm.public.NewsletterSubscriber.where({ emailKey })
+    .select(
+      "id",
+      "email",
+      "status",
+      "confirmationSentAt",
       /**
        * ⚠ BOTH HALVES OF THE OUTSTANDING CHALLENGE ARE READ, and they are not decoration.
        *
@@ -328,11 +327,11 @@ export const POST = route(async (request: NextRequest) => {
        * may have been cleared by an unsubscribe, or the expiry may have passed. Selecting only the date
        * is what produced the stranded-subscriber bug described there.
        */
-      confirmationToken: true,
-      confirmationExpiresAt: true,
-      deletedAt: true
-    }
-  });
+      "confirmationToken",
+      "confirmationExpiresAt",
+      "deletedAt"
+    )
+    .first();
 
   // ── 3. Already subscribed ─────────────────────────────────────────────────
 
@@ -493,16 +492,21 @@ export const POST = route(async (request: NextRequest) => {
    * The obvious shape is `if (existing) update else create`, which is what this route did first. It has a
    * defect that only shows under concurrency: `emailKey` is `@unique`, so two submissions of the SAME
    * address arriving together both read `existing === null`, both attempt `create`, and the loser gets a
-   * `P2002` unique violation — which `route()` turns into a 500 and an alarming "something went wrong" for
-   * somebody whose sign-up in fact succeeded. `upsert` resolves that inside the database.
+   * unique violation — which `route()` turns into a 500 and an alarming "something went wrong" for
+   * somebody whose sign-up in fact succeeded. `upsert` resolves that inside the database: it is one
+   * `INSERT … ON CONFLICT ("emailKey") DO UPDATE`, so the second of two racing writes updates the row the
+   * first one inserted.
    *
    * ⚠ The COOLDOWN decision is still made from the row as it was READ, so in that same race both
    * requests may send a confirmation. That is the correct direction to be wrong in — the alternative is a
    * reader who is told a message is coming and never gets one — and it is self-limiting, because the
    * second write leaves one live nonce and a fresh `confirmationSentAt`.
    *
-   * `select: { id: true }` because the id is all that is wanted, and it also keeps the address out of the
+   * `.select("id")` because the id is all that is wanted, and it also keeps the address out of the
    * value this handler carries around after the write.
+   *
+   * `updatedAt` is written on the update side by hand: Prisma 7 moved it on every update of its own
+   * accord, and nothing has shown that Prisma 8's upsert does.
    *
    * ══════════════════════════════════════════════════════════════════════════════════════════════
    * ██  ⚠ THE CONSENT BLOCK AND THE CHALLENGE TRAVEL TOGETHER. ALWAYS. NEVER ONE WITHOUT THE OTHER.  ██
@@ -542,11 +546,12 @@ export const POST = route(async (request: NextRequest) => {
    * is exactly and only the `create` branch. There is no third case to forget.
    * ══════════════════════════════════════════════════════════════════════════════════════════════
    */
-  const row = await prisma.newsletterSubscriber.upsert({
-    where: { emailKey },
+  const row = await db.orm.public.NewsletterSubscriber.select("id").upsert({
     create: { ...thisSignup, emailKey, ...consent, ...freshChallenge },
-    update: withinCooldown ? thisSignup : { ...thisSignup, ...consent, ...freshChallenge },
-    select: { id: true }
+    update: withinCooldown
+      ? { ...thisSignup, updatedAt: new Date() }
+      : { ...thisSignup, ...consent, ...freshChallenge, updatedAt: new Date() },
+    conflictOn: ["emailKey"]
   });
   const subscriberId = row.id;
 
@@ -596,14 +601,10 @@ async function notifyAlreadySubscribed(input: {
 }): Promise<void> {
   const since = new Date(input.now.getTime() - CONFIRMATION_RESEND_COOLDOWN_MINUTES * 60_000);
 
-  const recent = await prisma.newsletterDelivery.findFirst({
-    where: {
-      emailKey: input.emailKey,
-      kind: "ALREADY_SUBSCRIBED",
-      createdAt: { gt: since }
-    },
-    select: { id: true }
-  });
+  const recent = await db.orm.public.NewsletterDelivery.where({ emailKey: input.emailKey, kind: "ALREADY_SUBSCRIBED" })
+    .where((delivery) => delivery.createdAt.gt(since))
+    .select("id")
+    .first();
 
   if (recent) return;
 

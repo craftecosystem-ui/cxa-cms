@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { clientIpFromHeaders } from "@/lib/request-ip";
 import { redirect as navigate } from "next/navigation";
 import { TriangleAlert, WandSparkles } from "lucide-react";
-import type { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { z } from "@/lib/zod";
 
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
@@ -291,8 +291,8 @@ async function createFromTemplate(formData: FormData): Promise<void> {
    *
    * The candidates are read in ONE query and the winner chosen in memory, rather than asking the database
    * fifty times. It is a CHECK and not a guarantee — two people creating "Annual report" in the same second
-   * both pass it — which is why the unique index on `Page.slug` is the backstop and P2002 below is answered
-   * as a refusal the reader can act on.
+   * both pass it — which is why the unique index on `Page.slug` is the backstop and a unique violation
+   * below is answered as a refusal the reader can act on.
    */
   const taken = new Set(
     (
@@ -326,31 +326,29 @@ async function createFromTemplate(formData: FormData): Promise<void> {
         summary: `Created from the “${template.name}” template`
       },
       async (tx) => {
-        const page = await tx.page.create({
+        // The whole row rather than the id alone: `mutateWithHistory` writes this as the first
+        // revision, and a version history whose first entry holds nothing but an identifier gives an
+        // editor nothing to compare a later change against.
+        const page = await tx.orm.public.Page.select(
+          "id",
+          "title",
+          "slug",
+          "status",
+          "navLabel",
+          "seoTitle",
+          "seoDescription",
+          "seoNoIndex",
+          "sortOrder",
+          "createdAt"
+        )
           // DRAFT, and no `publishedAt`. See the file header: a template is full of prompt text.
-          data: { title, slug, status: "DRAFT" },
-          // The whole row rather than the id alone: `mutateWithHistory` writes this as the first
-          // revision, and a version history whose first entry holds nothing but an identifier gives an
-          // editor nothing to compare a later change against.
-          select: {
-            id: true,
-            title: true,
-            slug: true,
-            status: true,
-            navLabel: true,
-            seoTitle: true,
-            seoDescription: true,
-            seoNoIndex: true,
-            sortOrder: true,
-            createdAt: true
-          }
-        });
+          .create({ title, slug, status: "DRAFT" });
 
         // `position` is dense and 0-based from `templateSections`, and this page has no other blocks, so
         // there is nothing for `@@unique([pageId, position])` to collide with and no reorder to do. One
         // multi-row INSERT for every block rather than one per block.
-        await tx.pageSection.createMany({
-          data: sections.map((block) => ({
+        await tx.orm.public.PageSection.createAndCount(
+          sections.map((block) => ({
             pageId: page.id,
             type: block.type,
             position: block.position,
@@ -359,10 +357,10 @@ async function createFromTemplate(formData: FormData): Promise<void> {
             // the renderer would have to show as an error card. The cast is the same one the sections
             // route makes: a value that came out of Zod is JSON by construction, and TypeScript cannot
             // see that from `unknown`.
-            data: block.data as Prisma.InputJsonValue,
+            data: block.data as JsonValue,
             isVisible: true
           }))
-        });
+        );
 
         // The page's searchable text is built from the words in its blocks, so it is indexed AFTER they
         // exist and inside the same transaction — an index that can disagree with the data eventually does.

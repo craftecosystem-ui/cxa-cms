@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { ok, route } from "@/lib/api";
 import { assertCronAuthorised, runCronJob } from "@/lib/cron";
 import { mediaPurgeAfterDays } from "@/lib/env";
@@ -60,14 +60,16 @@ export const GET = route(async (request: Request) => {
       return { processed, skipped, failed };
     }
 
-    const expired = await prisma.mediaAsset.findMany({
-      where: { deletedAt: { lt: cutoff } },
-      select: { id: true, objectKey: true, fileName: true, variants: { select: { objectKey: true } } },
-      take: MAX_ASSETS_PER_RUN,
-      orderBy: { deletedAt: "asc" }
-    });
+    const expired = await db.orm.public.MediaAsset.where((asset) => asset.deletedAt.lt(cutoff))
+      .select("id", "objectKey", "fileName")
+      .include("variants", (variants) => variants.select("objectKey"))
+      .orderBy((asset) => asset.deletedAt.asc())
+      .limit(MAX_ASSETS_PER_RUN)
+      .all();
 
-    const totalExpired = await prisma.mediaAsset.count({ where: { deletedAt: { lt: cutoff } } });
+    const { totalExpired } = await db.orm.public.MediaAsset.where((asset) => asset.deletedAt.lt(cutoff)).aggregate(
+      (assets) => ({ totalExpired: assets.count() })
+    );
     if (totalExpired > expired.length) {
       // Say what was left behind. A capped job that reports only its successes looks identical to a
       // job that finished the queue.
@@ -129,7 +131,10 @@ export const GET = route(async (request: Request) => {
 
       try {
         // The variant rows cascade from the asset row, so this one delete removes both.
-        await prisma.mediaAsset.delete({ where: { id: asset.id } });
+        const purged = await db.orm.public.MediaAsset.where({ id: asset.id }).deleteFirst();
+        // Gone since the read above (another run got there first): this run deleted no row, so it
+        // records no purge and lands on the report below, as it did when the delete threw.
+        if (!purged) throw new Error(`The media asset ${asset.id} was no longer there to delete.`);
         await recordEvent(
           { actor: null },
           {
@@ -154,21 +159,17 @@ export const GET = route(async (request: Request) => {
     }
 
     // Files use the same window and the same ordering rule.
-    const expiredFiles = await prisma.fileAsset.findMany({
-      where: { deletedAt: { lt: cutoff } },
-      select: {
-        id: true,
-        title: true,
-        // ⚠ `previewObjectKey` AS WELL, OR THE PDF RENDITION IS ORPHANED FOR EVER. A converted preview is
-        // a second object belonging to a version (app/api/studio/files/[id]/preview/route.ts), and the
-        // version rows are the only record of either — so a purge that collected the original alone would
-        // drop the row and leave the preview in the bucket with nothing anywhere pointing at it, which is
-        // precisely the orphan this whole route exists to prevent.
-        versions: { select: { objectKey: true, previewObjectKey: true } }
-      },
-      take: MAX_ASSETS_PER_RUN,
-      orderBy: { deletedAt: "asc" }
-    });
+    const expiredFiles = await db.orm.public.FileAsset.where((file) => file.deletedAt.lt(cutoff))
+      .select("id", "title")
+      // ⚠ `previewObjectKey` AS WELL, OR THE PDF RENDITION IS ORPHANED FOR EVER. A converted preview is
+      // a second object belonging to a version (app/api/studio/files/[id]/preview/route.ts), and the
+      // version rows are the only record of either — so a purge that collected the original alone would
+      // drop the row and leave the preview in the bucket with nothing anywhere pointing at it, which is
+      // precisely the orphan this whole route exists to prevent.
+      .include("versions", (versions) => versions.select("objectKey", "previewObjectKey"))
+      .orderBy((file) => file.deletedAt.asc())
+      .limit(MAX_ASSETS_PER_RUN)
+      .all();
 
     for (const file of expiredFiles) {
       const keys = file.versions.flatMap((version) =>
@@ -186,7 +187,8 @@ export const GET = route(async (request: Request) => {
       }
 
       try {
-        await prisma.fileAsset.delete({ where: { id: file.id } });
+        const purged = await db.orm.public.FileAsset.where({ id: file.id }).deleteFirst();
+        if (!purged) throw new Error(`The file ${file.id} was no longer there to delete.`);
         await recordEvent(
           { actor: null },
           {

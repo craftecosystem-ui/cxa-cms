@@ -694,7 +694,7 @@ export interface ArticleViewBeaconProps {
  * Counts one read of an article, from the browser, after the reader has actually stayed.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * WHY THIS IS NOT A `prisma.post.update` IN THE PAGE.
+ * WHY THIS IS NOT AN UPDATE OF `Post.viewCount` IN THE PAGE.
  *
  * A PAGE RENDER IS NOT A VIEW. A Next.js `<Link>` prefetches on hover, a crawler renders, and ISR
  * re-renders the page on a timer with nobody reading it — each of those would count. And a write
