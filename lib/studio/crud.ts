@@ -163,14 +163,32 @@ export function prismaErrorCode(error: unknown): string | null {
   return typeof code === "string" ? code : null;
 }
 
-/** P2002 — a unique index refused the write. */
-export function isUniqueViolation(error: unknown): boolean {
-  return prismaErrorCode(error) === "P2002";
+/**
+ * The SQLSTATE of a Prisma 8 database error, read the same structural way, through any `cause` it is
+ * wrapped in: a failure at COMMIT reaches the caller as `RUNTIME.TRANSACTION_COMMIT_FAILED` with the
+ * driver's error underneath.
+ */
+export function sqlState(error: unknown): string | null {
+  for (let current = error, depth = 0; typeof current === "object" && current !== null && depth < 5; depth += 1) {
+    const state = (current as { sqlState?: unknown }).sqlState;
+    if (typeof state === "string") return state;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return null;
 }
 
-/** P2034 — a write conflict or deadlock. Retryable exactly once; see the registrations route. */
+/** A unique index refused the write: `P2002` from Prisma 7, SQLSTATE 23505 from Prisma 8. */
+export function isUniqueViolation(error: unknown): boolean {
+  return prismaErrorCode(error) === "P2002" || sqlState(error) === "23505";
+}
+
+/**
+ * A write conflict or deadlock: `P2034` from Prisma 7, SQLSTATE 40001 (serialization failure) or 40P01
+ * (deadlock) from Prisma 8. Retryable exactly once; see the registrations route.
+ */
 export function isWriteConflict(error: unknown): boolean {
-  return prismaErrorCode(error) === "P2034";
+  const state = sqlState(error);
+  return prismaErrorCode(error) === "P2034" || state === "40001" || state === "40P01";
 }
 
 /**
