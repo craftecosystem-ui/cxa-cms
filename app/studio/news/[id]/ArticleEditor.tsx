@@ -48,7 +48,7 @@ import {
   X,
   type LucideIcon
 } from "lucide-react";
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 
 import { asApiClientError, patch, post } from "@/lib/client/fetcher";
 import type { ScreenFraming } from "@/lib/media/screens";

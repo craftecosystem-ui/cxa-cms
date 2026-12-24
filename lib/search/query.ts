@@ -1,11 +1,12 @@
 import "server-only";
-// `Prisma` is imported as a VALUE: `Prisma.sql`, `Prisma.join` and `Prisma.empty` are the tagged
-// template helpers, and they are the ONLY way a user's words reach this file's SQL. Nothing here
-// ever concatenates a query string — see the note above SEARCH_VECTOR.
-import { Prisma } from "@prisma/client";
+import { generateId } from "@prisma/orm-framework/ids/runtime";
 import { clientIp } from "@/lib/api";
 import { rateLimitSubject } from "@/lib/request-ip";
-import { prisma } from "@/lib/db";
+// `db.raw.sql` and `textList` are the tagged template helpers, and they are the ONLY way a user's words
+// reach this file's SQL: every interpolated value is a bound parameter. Nothing here ever concatenates a
+// query string — see the note above SEARCH_VECTOR.
+import { db } from "@/lib/db";
+import { textList } from "@/lib/sql";
 import { consumeRateLimit, RATE_LIMITS } from "@/lib/ratelimit";
 import { clamp } from "@/lib/utils";
 import { isSearchEntityType, searchTypeLabel, type SearchEntityType } from "@/lib/search/index";
@@ -75,7 +76,10 @@ import { isSearchEntityType, searchTypeLabel, type SearchEntityType } from "@/li
  * rather than raising anything. If ranking ever needs to weight titles above bodies, the change is a
  * `setweight(...) || setweight(...)` vector here AND in the index, in the same commit.
  */
-const SEARCH_VECTOR = Prisma.sql`to_tsvector('english', coalesce(title, '') || ' ' || coalesce(summary, '') || ' ' || coalesce(body, ''))`;
+const SEARCH_VECTOR = db.raw.sql`to_tsvector('english', coalesce(title, '') || ' ' || coalesce(summary, '') || ' ' || coalesce(body, ''))`.returns("pg/text@1");
+
+/** A piece of SQL composed into a statement: it renders in place, with its own values still bound. */
+type SqlPiece = Parameters<typeof db.raw.sql>[1];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shapes
@@ -181,10 +185,12 @@ function resolveTypes(types: readonly string[] | undefined): SearchEntityType[] 
   return types.filter(isSearchEntityType);
 }
 
-function typeFilterSql(types: SearchEntityType[] | null): Prisma.Sql {
-  if (!types || types.length === 0) return Prisma.empty;
-  return Prisma.sql`AND "entityType" IN (${Prisma.join(types)})`;
+function typeFilterSql(types: SearchEntityType[] | null): SqlPiece {
+  if (!types || types.length === 0) return db.raw.sql`TRUE`.returns("pg/bool@1");
+  return db.raw.sql`"entityType" = ANY(${textList(types)})`.returns("pg/bool@1");
 }
+
+const documents = db.sql.public.search_documents.columns;
 
 function toResult(row: RankedRow): SearchResult {
   return {
@@ -195,7 +201,8 @@ function toResult(row: RankedRow): SearchResult {
     title: row.title,
     summary: row.summary,
     url: row.url,
-    keywords: row.keywords,
+    // `String[] @default([])`, so never null in a stored row; the raw row's type says a list column may be.
+    keywords: (row.keywords ?? []) as string[],
     rank: row.rank
   };
 }
@@ -207,14 +214,8 @@ interface RankedRow {
   title: string;
   summary: string | null;
   url: string;
-  keywords: string[];
+  keywords: readonly (string | null)[] | null;
   rank: number;
-}
-
-/** `count(*)` is `bigint`, which Prisma hands back as a `BigInt` that `JSON.stringify` throws on. Cast it. */
-interface FacetRow {
-  entityType: string;
-  count: number;
 }
 
 function emptyOutcome(query: string, mode: SearchMode): SearchOutcome {
@@ -226,9 +227,9 @@ function emptyOutcome(query: string, mode: SearchMode): SearchOutcome {
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function runSearch(
-  predicate: Prisma.Sql,
-  ranking: Prisma.Sql,
-  rank: Prisma.Sql,
+  predicate: SqlPiece,
+  ranking: SqlPiece,
+  rank: SqlPiece,
   types: SearchEntityType[] | null,
   limit: number,
   offset: number,
@@ -241,7 +242,8 @@ async function runSearch(
   // different type would give, and one that only ever counts the current selection can never offer
   // anything else.
   const [rows, facets] = await Promise.all([
-    prisma.$queryRaw<RankedRow[]>(Prisma.sql`
+    db.query(
+      db.raw.sql`
       SELECT id,
              "entityType",
              "entityId",
@@ -251,16 +253,33 @@ async function runSearch(
              keywords,
              ${rank} AS "rank"
         FROM "search_documents"
-       WHERE ${predicate} ${typeFilter}
+       WHERE ${predicate} AND ${typeFilter}
        ORDER BY ${ranking}
        LIMIT ${limit} OFFSET ${offset}
-    `),
-    prisma.$queryRaw<FacetRow[]>(Prisma.sql`
+    `
+        .returnsRow({
+          id: documents.id,
+          entityType: documents.entityType,
+          entityId: documents.entityId,
+          title: documents.title,
+          summary: documents.summary,
+          url: documents.url,
+          keywords: documents.keywords,
+          rank: "pg/float8@1"
+        })
+        .build()
+    ),
+    // `count(*)` is `bigint`, which would arrive as a `BigInt` that `JSON.stringify` throws on. Cast it.
+    db.query(
+      db.raw.sql`
       SELECT "entityType", count(*)::int AS "count"
         FROM "search_documents"
        WHERE ${predicate}
        GROUP BY "entityType"
-    `)
+    `
+        .returnsRow({ entityType: documents.entityType, count: "pg/int4@1" })
+        .build()
+    )
   ]);
 
   const byType: Record<string, number> = {};
@@ -290,14 +309,14 @@ function runFulltext(
   limit: number,
   offset: number
 ): Promise<SearchOutcome> {
-  const tsquery = Prisma.sql`websearch_to_tsquery('english', ${q})`;
+  const tsquery = db.raw.sql`websearch_to_tsquery('english', ${q})`.returns("pg/tsquery@1");
   return runSearch(
-    Prisma.sql`"isPublished" = true AND ${SEARCH_VECTOR} @@ ${tsquery}`,
+    db.raw.sql`"isPublished" = true AND ${SEARCH_VECTOR} @@ ${tsquery}`.returns("pg/bool@1"),
     // `id` is the final tiebreak so the ordering is TOTAL. Without it two rows of equal rank and
     // equal `updatedAt` can swap between pages, which shows up as a result appearing twice.
-    Prisma.sql`"rank" DESC, "updatedAt" DESC, id ASC`,
+    db.raw.sql`"rank" DESC, "updatedAt" DESC, id ASC`.returns("pg/text@1"),
     // float4 out of ts_rank, cast to float8 so it arrives as a plain number.
-    Prisma.sql`ts_rank(${SEARCH_VECTOR}, ${tsquery})::float8`,
+    db.raw.sql`ts_rank(${SEARCH_VECTOR}, ${tsquery})::float8`.returns("pg/float8@1"),
     types,
     limit,
     offset,
@@ -317,13 +336,13 @@ function runPrefix(
   const contains = `%${escaped}%`;
 
   return runSearch(
-    Prisma.sql`"isPublished" = true AND title ILIKE ${contains}`,
+    db.raw.sql`"isPublished" = true AND title ILIKE ${contains}`.returns("pg/bool@1"),
     // True sorts above false in Postgres, so a genuine prefix match leads, then the shortest title —
     // "Bagru" before "Bagru block printing in the western districts".
-    Prisma.sql`(title ILIKE ${starts}) DESC, char_length(title) ASC, title ASC, id ASC`,
+    db.raw.sql`(title ILIKE ${starts}) DESC, char_length(title) ASC, title ASC, id ASC`.returns("pg/text@1"),
     // No relevance score exists in this branch. Zero rather than a fabricated number, so a UI that
     // renders the rank cannot imply a precision that is not there.
-    Prisma.sql`0::float8`,
+    db.raw.sql`0::float8`.returns("pg/float8@1"),
     types,
     limit,
     offset,
@@ -364,8 +383,9 @@ export async function search(input: SearchInput): Promise<SearchOutcome> {
  * Title-prefix suggestions for the command palette.
  *
  * Deliberately not `search()`: a palette fires on every keystroke, and it needs a handful of titles
- * rather than ranking, facets and a total. Written as raw SQL rather than Prisma's `startsWith`
- * because that helper does not escape `%` and `_` in the value.
+ * rather than ranking, facets and a total. Written as raw SQL rather than the query builder because
+ * the order leads with an expression (`title ILIKE … DESC`), which a column ordering cannot say, and
+ * because it is the same statement `runPrefix` sends, so the two cannot disagree about a match.
  */
 export async function suggest(prefix: string, limit = 8): Promise<SearchSuggestion[]> {
   const q = cleanQuery(prefix);
@@ -376,15 +396,22 @@ export async function suggest(prefix: string, limit = 8): Promise<SearchSuggesti
   const starts = `${escaped}%`;
   const contains = `%${escaped}%`;
 
-  const rows = await prisma.$queryRaw<
-    Array<{ entityType: string; entityId: string; title: string; url: string }>
-  >(Prisma.sql`
+  const rows = await db.query(
+    db.raw.sql`
     SELECT "entityType", "entityId", title, url
       FROM "search_documents"
      WHERE "isPublished" = true AND title ILIKE ${contains}
      ORDER BY (title ILIKE ${starts}) DESC, char_length(title) ASC, title ASC, id ASC
      LIMIT ${take}
-  `);
+  `
+      .returnsRow({
+        entityType: documents.entityType,
+        entityId: documents.entityId,
+        title: documents.title,
+        url: documents.url
+      })
+      .build()
+  );
 
   return rows.map((row) => ({
     entityType: row.entityType,
@@ -395,9 +422,12 @@ export async function suggest(prefix: string, limit = 8): Promise<SearchSuggesti
   }));
 }
 
-/** The UTC midnight for a day bucket. Local midnight would give two rows for one day whenever the server moves. */
-function utcDay(at: Date): Date {
-  return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
+/**
+ * The UTC calendar day for a day bucket, as the `YYYY-MM-DD` a `@db.Date` column takes. The local day
+ * would give two rows for one day whenever the server moves.
+ */
+function utcDay(at: Date): string {
+  return at.toISOString().slice(0, 10);
 }
 
 /**
@@ -414,6 +444,11 @@ function utcDay(at: Date): Date {
  * A query longer than 200 characters is dropped rather than truncated. It is a paste, not something
  * anybody will act on, and a truncated version would sit in the "top searches" list as a phrase no
  * reader ever typed.
+ *
+ * ONE STATEMENT, `INSERT … ON CONFLICT ("day", "query") DO UPDATE`, because the count is incremented in
+ * the database: a read and a write would let two searches in the same instant both read 4 and both
+ * write 5. The ORM's upsert takes plain values on its update side, so it cannot say `count + 1`. A new
+ * row's id is a cuid2 from the same generator the ORM's create uses (the column has no default).
  *
  * THE WRITE IS RATE-CAPPED, per (IP, query). This upsert is reachable by any unauthenticated GET,
  * and (day, query) is a unique key over an attacker-controlled string — left unguarded it is an
@@ -447,11 +482,16 @@ export async function logSearch(query: string, hits: number, request?: Request):
     const day = utcDay(new Date());
     const safeHits = Number.isFinite(hits) ? Math.max(0, Math.floor(hits)) : 0;
 
-    await prisma.searchQueryLog.upsert({
-      where: { day_query: { day, query: normalised } },
-      create: { day, query: normalised, hits: safeHits, count: 1 },
-      update: { hits: safeHits, count: { increment: 1 } }
-    });
+    await db.execute(
+      db.raw.sql`
+      INSERT INTO "search_query_logs" ("id", "day", "query", "hits", "count")
+      VALUES (${generateId({ id: "cuid2" })}, ${day}::date, ${normalised}, ${safeHits}::int, 1)
+      ON CONFLICT ("day", "query") DO UPDATE
+        SET "hits" = EXCLUDED."hits", "count" = "search_query_logs"."count" + 1
+    `
+        .affectedCount()
+        .build()
+    );
   } catch (error) {
     console.error("[search] could not log query", error);
   }

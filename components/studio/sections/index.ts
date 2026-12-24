@@ -66,7 +66,7 @@
  */
 
 import type { ReactNode } from "react";
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 
 import type { SectionPayloads } from "@/lib/sections/schema";
 

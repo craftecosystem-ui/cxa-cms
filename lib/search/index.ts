@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db, prisma } from "@/lib/db";
 import type { TxClient } from "@/lib/audit";
 import { isLive, type PublishableFields } from "@/lib/content";
 import { richTextToPlainText } from "@/lib/richtext";
@@ -169,6 +169,16 @@ function collapse(text: string): string {
 /** Join the parts of a body/summary that exist, dropping the ones that do not. */
 function joinParts(parts: ReadonlyArray<string | null | undefined>, separator = " "): string {
   return collapse(parts.filter((part): part is string => Boolean(part && part.trim())).join(separator));
+}
+
+/**
+ * A list column as either client reads it. Prisma 8 types one as nullable with nullable members, where
+ * Prisma 7 typed neither; a missing list or member is simply no keyword.
+ */
+type TextList = readonly (string | null)[] | null;
+
+function listText(values: TextList | undefined): string[] {
+  return (values ?? []).map((value) => value ?? "");
 }
 
 function cleanKeywords(values: readonly string[] | undefined): string[] {
@@ -408,7 +418,7 @@ export interface IndexablePerson extends PublishableFields {
   department?: string | null;
   bio?: string | null;
   bioRich?: unknown;
-  researchInterests?: readonly string[];
+  researchInterests?: TextList;
   isVisible?: boolean;
 }
 
@@ -423,7 +433,7 @@ export function searchDocFromPerson(
     summary: joinParts([person.designation, person.department], ", "),
     body: joinParts([person.designation, person.department, person.bio, plainText(person.bioRich)]),
     url: searchUrlFor("person", person.slug),
-    keywords: [...(person.researchInterests ?? []), humaniseEnum(person.kind) ?? ""],
+    keywords: [...listText(person.researchInterests), humaniseEnum(person.kind) ?? ""],
     // `isVisible` hides a person from every public listing; search is a public listing.
     isPublished: isLive(person, now) && person.isVisible !== false
   };
@@ -497,7 +507,7 @@ export interface IndexablePublication extends PublishableFields {
   year: number;
   doi?: string | null;
   arxivId?: string | null;
-  keywords?: readonly string[];
+  keywords?: TextList;
   researchArea?: { title: string } | null;
 }
 
@@ -516,7 +526,7 @@ export function searchDocFromPublication(
     body: joinParts([publication.abstract, publication.authorLine, venue]),
     url: searchUrlFor("publication", publication.slug),
     keywords: [
-      ...(publication.keywords ?? []),
+      ...listText(publication.keywords),
       humaniseEnum(publication.kind) ?? "",
       publication.doi ?? "",
       publication.arxivId ?? "",
@@ -535,7 +545,7 @@ export interface IndexablePost extends PublishableFields {
   body?: unknown;
   mdx?: string | null;
   category?: { name: string } | null;
-  tags?: ReadonlyArray<{ tag: { name: string } }> | null;
+  tags?: ReadonlyArray<{ tag: { name: string } | null }> | null;
 }
 
 export function searchDocFromPost(post: IndexablePost, now: Date = new Date()): SearchDocumentInput {
@@ -550,7 +560,7 @@ export function searchDocFromPost(post: IndexablePost, now: Date = new Date()): 
     url: searchUrlFor("post", post.slug),
     keywords: [
       post.category?.name ?? "",
-      ...(post.tags ?? []).map((link) => link.tag.name)
+      ...(post.tags ?? []).map((link) => link.tag?.name ?? "")
     ],
     isPublished: isLive(post, now)
   };
@@ -566,7 +576,7 @@ export interface IndexableEvent extends PublishableFields {
   mode?: string | null;
   venue?: string | null;
   address?: string | null;
-  tags?: ReadonlyArray<{ tag: { name: string } }> | null;
+  tags?: ReadonlyArray<{ tag: { name: string } | null }> | null;
 }
 
 export function searchDocFromEvent(
@@ -589,7 +599,7 @@ export function searchDocFromEvent(
     keywords: [
       humaniseEnum(event.mode) ?? "",
       event.venue ?? "",
-      ...(event.tags ?? []).map((link) => link.tag.name)
+      ...(event.tags ?? []).map((link) => link.tag?.name ?? "")
     ],
     isPublished: isLive(event, now)
   };
@@ -603,8 +613,8 @@ export interface IndexableCraft extends PublishableFields {
   summary?: string | null;
   body?: unknown;
   originNote?: string | null;
-  materials?: readonly string[];
-  techniques?: readonly string[];
+  materials?: TextList;
+  techniques?: TextList;
   region?: { name: string } | null;
   school?: { name: string } | null;
 }
@@ -631,8 +641,8 @@ export function searchDocFromCraft(
     url: searchUrlFor("craft", craft.slug),
     keywords: [
       craft.localName ?? "",
-      ...(craft.materials ?? []),
-      ...(craft.techniques ?? []),
+      ...listText(craft.materials),
+      ...listText(craft.techniques),
       craft.region?.name ?? "",
       craft.school?.name ?? ""
     ],
@@ -648,7 +658,7 @@ export interface IndexableAlbum extends PublishableFields {
   category?: string | null;
   location?: string | null;
   credit?: string | null;
-  tags?: readonly string[];
+  tags?: TextList;
   items?: ReadonlyArray<{ caption?: string | null }> | null;
 }
 
@@ -670,7 +680,7 @@ export function searchDocFromAlbum(
       ...(album.items ?? []).map((item) => item.caption ?? "")
     ]),
     url: searchUrlFor("album", album.slug),
-    keywords: [...(album.tags ?? []), album.category ?? "", album.location ?? ""],
+    keywords: [...listText(album.tags), album.category ?? "", album.location ?? ""],
     isPublished: isLive(album, now)
   };
 }
@@ -776,254 +786,233 @@ async function indexSource<T extends { id: string }>(source: IndexSource<T>): Pr
 }
 
 /**
- * `take`/`cursor` in the shape every source's `findMany` wants.
- *
- * ONE object shape, with `cursor: undefined` for the first page rather than a branch that omits the
- * key: Prisma infers its argument type exactly, and a union of two shapes does not satisfy that
- * inference — the call fails to type-check even though both halves are individually valid.
+ * Each source is keyset-paginated on `id`: ordered by it, the rows after `cursor` (none on the first page),
+ * `take` at a time. `cursor()` skips the cursor row itself, which is what Prisma 7's `skip: 1` did.
  */
-function pageArgs(cursor: string | null, take: number) {
-  return {
-    take,
-    orderBy: { id: "asc" as const },
-    cursor: cursor ? { id: cursor } : undefined,
-    // `skip: 1` steps past the cursor row itself. Zero on the first page, where there is none.
-    skip: cursor ? 1 : 0
-  };
-}
-
 function buildSources(now: Date): ErasedSource[] {
   return [
     defineSource({
       type: "page",
       page: (cursor, take) =>
-        prisma.page.findMany({
-          ...pageArgs(cursor, take),
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            navLabel: true,
-            seoDescription: true,
-            seoNoIndex: true,
-            status: true,
-            publishedAt: true,
-            publishAt: true,
-            unpublishAt: true,
-            deletedAt: true,
-            sections: { select: { isVisible: true, data: true } }
-          }
-        }),
+        db.orm.public.Page.where({ deletedAt: null }).orderBy((row) => row.id.asc())
+          .with((rows) => cursor !== null && rows.cursor({ id: cursor }))
+          .limit(take)
+          .select(
+            "id",
+            "slug",
+            "title",
+            "navLabel",
+            "seoDescription",
+            "seoNoIndex",
+            "status",
+            "publishedAt",
+            "publishAt",
+            "unpublishAt",
+            "deletedAt"
+          )
+          .include("sections", (sections) => sections.select("isVisible", "data"))
+          .all()
+          .toArray(),
       toDocument: (row) => searchDocFromPage(row, now)
     }),
     defineSource({
       type: "person",
       page: (cursor, take) =>
-        prisma.person.findMany({
-          ...pageArgs(cursor, take),
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            name: true,
-            kind: true,
-            designation: true,
-            department: true,
-            bio: true,
-            bioRich: true,
-            researchInterests: true,
-            isVisible: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true
-          }
-        }),
+        db.orm.public.Person.where({ deletedAt: null }).orderBy((row) => row.id.asc())
+          .with((rows) => cursor !== null && rows.cursor({ id: cursor }))
+          .limit(take)
+          .select(
+            "id",
+            "slug",
+            "name",
+            "kind",
+            "designation",
+            "department",
+            "bio",
+            "bioRich",
+            "researchInterests",
+            "isVisible",
+            "status",
+            "publishedAt",
+            "deletedAt"
+          )
+          .all()
+          .toArray(),
       toDocument: (row) => searchDocFromPerson(row, now)
     }),
     defineSource({
       type: "research-area",
       page: (cursor, take) =>
-        prisma.researchArea.findMany({
-          ...pageArgs(cursor, take),
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            summary: true,
-            body: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true
-          }
-        }),
+        db.orm.public.ResearchArea.where({ deletedAt: null }).orderBy((row) => row.id.asc())
+          .with((rows) => cursor !== null && rows.cursor({ id: cursor }))
+          .limit(take)
+          .select("id", "slug", "title", "summary", "body", "status", "publishedAt", "deletedAt")
+          .all()
+          .toArray(),
       toDocument: (row) => searchDocFromResearchArea(row, now)
     }),
     defineSource({
       type: "project",
       page: (cursor, take) =>
-        prisma.project.findMany({
-          ...pageArgs(cursor, take),
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            tagline: true,
-            summary: true,
-            body: true,
-            state: true,
-            fundingBody: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true,
-            researchArea: { select: { title: true } }
-          }
-        }),
+        db.orm.public.Project.where({ deletedAt: null }).orderBy((row) => row.id.asc())
+          .with((rows) => cursor !== null && rows.cursor({ id: cursor }))
+          .limit(take)
+          .select(
+            "id",
+            "slug",
+            "title",
+            "tagline",
+            "summary",
+            "body",
+            "state",
+            "fundingBody",
+            "status",
+            "publishedAt",
+            "deletedAt"
+          )
+          .include("researchArea", (area) => area.select("title"))
+          .all()
+          .toArray(),
       toDocument: (row) => searchDocFromProject(row, now)
     }),
     defineSource({
       type: "publication",
       page: (cursor, take) =>
-        prisma.publication.findMany({
-          ...pageArgs(cursor, take),
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            kind: true,
-            abstract: true,
-            authorLine: true,
-            venue: true,
-            publisher: true,
-            year: true,
-            doi: true,
-            arxivId: true,
-            keywords: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true,
-            researchArea: { select: { title: true } }
-          }
-        }),
+        db.orm.public.Publication.where({ deletedAt: null }).orderBy((row) => row.id.asc())
+          .with((rows) => cursor !== null && rows.cursor({ id: cursor }))
+          .limit(take)
+          .select(
+            "id",
+            "slug",
+            "title",
+            "kind",
+            "abstract",
+            "authorLine",
+            "venue",
+            "publisher",
+            "year",
+            "doi",
+            "arxivId",
+            "keywords",
+            "status",
+            "publishedAt",
+            "deletedAt"
+          )
+          .include("researchArea", (area) => area.select("title"))
+          .all()
+          .toArray(),
       toDocument: (row) => searchDocFromPublication(row, now)
     }),
     defineSource({
       type: "post",
       page: (cursor, take) =>
-        prisma.post.findMany({
-          ...pageArgs(cursor, take),
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            subtitle: true,
-            excerpt: true,
-            body: true,
-            mdx: true,
-            status: true,
-            publishedAt: true,
-            publishAt: true,
-            unpublishAt: true,
-            deletedAt: true,
-            category: { select: { name: true } },
-            tags: { select: { tag: { select: { name: true } } } }
-          }
-        }),
+        db.orm.public.Post.where({ deletedAt: null }).orderBy((row) => row.id.asc())
+          .with((rows) => cursor !== null && rows.cursor({ id: cursor }))
+          .limit(take)
+          .select(
+            "id",
+            "slug",
+            "title",
+            "subtitle",
+            "excerpt",
+            "body",
+            "mdx",
+            "status",
+            "publishedAt",
+            "publishAt",
+            "unpublishAt",
+            "deletedAt"
+          )
+          .include("category", (category) => category.select("name"))
+          .include("tags", (tags) => tags.include("tag", (tag) => tag.select("name")))
+          .all()
+          .toArray(),
       toDocument: (row) => searchDocFromPost(row, now)
     }),
     defineSource({
       type: "event",
       page: (cursor, take) =>
-        prisma.coeEvent.findMany({
-          ...pageArgs(cursor, take),
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            subtitle: true,
-            summary: true,
-            body: true,
-            mode: true,
-            venue: true,
-            address: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true,
-            tags: { select: { tag: { select: { name: true } } } }
-          }
-        }),
+        db.orm.public.CoeEvent.where({ deletedAt: null }).orderBy((row) => row.id.asc())
+          .with((rows) => cursor !== null && rows.cursor({ id: cursor }))
+          .limit(take)
+          .select(
+            "id",
+            "slug",
+            "title",
+            "subtitle",
+            "summary",
+            "body",
+            "mode",
+            "venue",
+            "address",
+            "status",
+            "publishedAt",
+            "deletedAt"
+          )
+          .include("tags", (tags) => tags.include("tag", (tag) => tag.select("name")))
+          .all()
+          .toArray(),
       toDocument: (row) => searchDocFromEvent(row, now)
     }),
     defineSource({
       type: "craft",
       page: (cursor, take) =>
-        prisma.craft.findMany({
-          ...pageArgs(cursor, take),
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            name: true,
-            localName: true,
-            summary: true,
-            body: true,
-            originNote: true,
-            materials: true,
-            techniques: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true,
-            region: { select: { name: true } },
-            school: { select: { name: true } }
-          }
-        }),
+        db.orm.public.Craft.where({ deletedAt: null }).orderBy((row) => row.id.asc())
+          .with((rows) => cursor !== null && rows.cursor({ id: cursor }))
+          .limit(take)
+          .select(
+            "id",
+            "slug",
+            "name",
+            "localName",
+            "summary",
+            "body",
+            "originNote",
+            "materials",
+            "techniques",
+            "status",
+            "publishedAt",
+            "deletedAt"
+          )
+          .include("region", (region) => region.select("name"))
+          .include("school", (school) => school.select("name"))
+          .all()
+          .toArray(),
       toDocument: (row) => searchDocFromCraft(row, now)
     }),
     defineSource({
       type: "album",
       page: (cursor, take) =>
-        prisma.galleryAlbum.findMany({
-          ...pageArgs(cursor, take),
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            description: true,
-            category: true,
-            location: true,
-            credit: true,
-            tags: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true,
-            items: { select: { caption: true } }
-          }
-        }),
+        db.orm.public.GalleryAlbum.where({ deletedAt: null }).orderBy((row) => row.id.asc())
+          .with((rows) => cursor !== null && rows.cursor({ id: cursor }))
+          .limit(take)
+          .select(
+            "id",
+            "slug",
+            "title",
+            "description",
+            "category",
+            "location",
+            "credit",
+            "tags",
+            "status",
+            "publishedAt",
+            "deletedAt"
+          )
+          .include("items", (items) => items.select("caption"))
+          .all()
+          .toArray(),
       toDocument: (row) => searchDocFromAlbum(row, now)
     }),
     defineSource({
       type: "file",
       page: (cursor, take) =>
-        prisma.fileAsset.findMany({
-          ...pageArgs(cursor, take),
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            description: true,
-            category: true,
-            isPublic: true,
-            expiresAt: true,
-            deletedAt: true
-          }
-        }),
+        db.orm.public.FileAsset.where({ deletedAt: null }).orderBy((row) => row.id.asc())
+          .with((rows) => cursor !== null && rows.cursor({ id: cursor }))
+          .limit(take)
+          .select("id", "slug", "title", "description", "category", "isPublic", "expiresAt", "deletedAt")
+          .all()
+          .toArray(),
       toDocument: (row) => searchDocFromFile(row, now)
     })
   ];
@@ -1053,8 +1042,8 @@ export async function reindexAll(): Promise<{ indexed: number; byType: Record<st
     indexed += count;
   }
 
-  await prisma.searchDocument.deleteMany({ where: { updatedAt: { lt: startedAt } } });
-  await prisma.searchReindexQueue.deleteMany({ where: { queuedAt: { lt: startedAt } } });
+  await db.orm.public.SearchDocument.where((document) => document.updatedAt.lt(startedAt)).deleteAndCount();
+  await db.orm.public.SearchReindexQueue.where((entry) => entry.queuedAt.lt(startedAt)).deleteAndCount();
 
   return { indexed, byType };
 }
@@ -1095,28 +1084,16 @@ export async function resyncPublishedFlags(
   const [pages, posts, files, documents] = await Promise.all([
     // `seoNoIndex` is selected because `pageIsPublished` reads it. Recomputing from `isLive` alone here
     // would contradict what the save path wrote and republish every noindex page into the search box.
-    prisma.page.findMany({
-      select: {
-        id: true,
-        status: true,
-        publishedAt: true,
-        publishAt: true,
-        unpublishAt: true,
-        deletedAt: true,
-        seoNoIndex: true
-      }
-    }),
-    prisma.post.findMany({
-      select: { id: true, status: true, publishedAt: true, publishAt: true, unpublishAt: true, deletedAt: true }
-    }),
+    db.orm.public.Page.select("id", "status", "publishedAt", "publishAt", "unpublishAt", "deletedAt", "seoNoIndex")
+      .all()
+      .toArray(),
+    db.orm.public.Post.select("id", "status", "publishedAt", "publishAt", "unpublishAt", "deletedAt").all().toArray(),
     // Three columns, because `fileIsPublished` reads three. A file has no status and no schedule.
-    prisma.fileAsset.findMany({
-      select: { id: true, isPublic: true, expiresAt: true, deletedAt: true }
-    }),
-    prisma.searchDocument.findMany({
-      where: { entityType: { in: ["page", "post", "file"] } },
-      select: { id: true, entityType: true, entityId: true, isPublished: true }
-    })
+    db.orm.public.FileAsset.select("id", "isPublic", "expiresAt", "deletedAt").all().toArray(),
+    db.orm.public.SearchDocument.where((document) => document.entityType.in(["page", "post", "file"]))
+      .select("id", "entityType", "entityId", "isPublished")
+      .all()
+      .toArray()
   ]);
 
   const liveById = new Map<string, boolean>();
@@ -1141,18 +1118,16 @@ export async function resyncPublishedFlags(
     (live ? shouldBeTrue : shouldBeFalse).push(document.id);
   }
 
-  // Two statements rather than one per row. `updateMany` with an `in` list is a single round trip, and
+  // Two statements rather than one per row. An update with an `in` list is a single round trip, and
   // the flag is the only column being written.
   if (shouldBeTrue.length > 0) {
-    await prisma.searchDocument.updateMany({
-      where: { id: { in: shouldBeTrue } },
-      data: { isPublished: true }
+    await db.orm.public.SearchDocument.where((document) => document.id.in(shouldBeTrue)).updateAndCount({
+      isPublished: true
     });
   }
   if (shouldBeFalse.length > 0) {
-    await prisma.searchDocument.updateMany({
-      where: { id: { in: shouldBeFalse } },
-      data: { isPublished: false }
+    await db.orm.public.SearchDocument.where((document) => document.id.in(shouldBeFalse)).updateAndCount({
+      isPublished: false
     });
   }
 

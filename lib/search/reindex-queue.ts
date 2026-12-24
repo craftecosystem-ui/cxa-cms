@@ -3,7 +3,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 
 import type { TxClient } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db, prisma } from "@/lib/db";
 import { syncSearchDocument } from "@/lib/studio/crud";
 
 /**
@@ -76,11 +76,11 @@ export async function drainReindexQueue(): Promise<{ indexed: number; remaining:
   let indexed = 0;
 
   while (indexed < DRAIN_BATCH && Date.now() - startedAt < DRAIN_BUDGET_MS) {
-    const chunk = await prisma.searchReindexQueue.findMany({
-      orderBy: { queuedAt: "asc" },
-      take: CHUNK,
-      select: { entityType: true, entityId: true }
-    });
+    const chunk = await db.orm.public.SearchReindexQueue.orderBy((entry) => entry.queuedAt.asc())
+      .limit(CHUNK)
+      .select("entityType", "entityId")
+      .all()
+      .toArray();
     if (chunk.length === 0) break;
 
     const postIds = chunk.filter((row) => row.entityType === "post").map((row) => row.entityId);
@@ -103,6 +103,7 @@ export async function drainReindexQueue(): Promise<{ indexed: number; remaining:
     indexed += chunk.length;
   }
 
-  const remaining = indexed === 0 ? 0 : await prisma.searchReindexQueue.count();
+  const remaining =
+    indexed === 0 ? 0 : (await db.orm.public.SearchReindexQueue.aggregate((count) => ({ n: count.count() }))).n;
   return { indexed, remaining };
 }

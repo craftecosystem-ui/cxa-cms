@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { not } from "@prisma/orm-postgres/orm-client";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { cdnBaseUrl, mediaPurgeAfterDays, storageConfigured } from "@/lib/env";
+import { MEDIA_VARIANTS } from "@/lib/media/select";
 import { canManageMedia, canUseMediaLibrary } from "@/lib/permissions";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import {
@@ -28,7 +30,7 @@ import { MediaLibrary } from "./MediaLibrary";
  * refused an anonymous request to this path, so this is the second of the two guards rather than the
  * only one.
  *
- * A SERVER COMPONENT READING PRISMA DIRECTLY, IN ONE BATCH, so the first paint has the folder tree, the
+ * A SERVER COMPONENT READING THE DATABASE DIRECTLY, IN ONE BATCH, so the first paint has the folder tree, the
  * first page of files, the tag list and the accessibility counts already in it. Everything after that
  * — every filter, every page, every save — goes over HTTP through `lib/client/fetcher.ts`, because it
  * is reacting to a click rather than to a navigation.
@@ -80,7 +82,8 @@ interface AssetRow {
   caption: string | null;
   credit: string | null;
   copyright: string | null;
-  tags: string[];
+  /** The column is nullable to Postgres, and so to Prisma 8; the browser is handed a plain list. */
+  tags: readonly (string | null)[] | null;
   folderId: string | null;
   uploaderId: string | null;
   createdAt: Date;
@@ -125,7 +128,7 @@ function toStudioAsset(row: AssetRow): StudioMediaAsset {
     caption: row.caption,
     credit: row.credit,
     copyright: row.copyright,
-    tags: row.tags,
+    tags: (row.tags ?? []).filter((tag): tag is string => tag !== null),
     folderId: row.folderId,
     uploaderId: row.uploaderId,
     createdAt: row.createdAt.toISOString(),
@@ -147,58 +150,47 @@ export default async function StudioMediaPage({
   const filters = readMediaFilters(await searchParams);
   const seedFirstPage = mediaFiltersAreDefault(filters);
 
-  const variantSelect = {
-    select: { label: true, format: true, objectKey: true, width: true },
-    orderBy: { width: "asc" as const }
-  };
+  const assets = db.orm.public.MediaAsset;
+  const describable = assets.where({ deletedAt: null }).where((asset) => asset.kind.in(["IMAGE", "PANORAMA"]));
 
-  const [folderRows, assetRows, totalAssets, altMissing, altDecorative, tagRows] =
-    await prisma.$transaction([
+  const [folderRows, assetRows, { totalAssets }, { altMissing }, { altDecorative }, tagRows] =
+    await Promise.all([
       // The asset count comes back with each folder as a FILTERED relation count, so a tree twenty
       // folders deep is one query rather than twenty round trips for twenty small integers — and the
       // filter is what keeps files in the recycle bin out of the number beside a folder name.
-      prisma.mediaFolder.findMany({
-        select: {
-          id: true,
-          name: true,
-          parentId: true,
-          path: true,
-          _count: { select: { assets: { where: { deletedAt: null } } } }
-        },
-        orderBy: { path: "asc" }
-      }),
+      db.orm.public.MediaFolder.select("id", "name", "parentId", "path")
+        .include("assets", (folderAssets) => folderAssets.where({ deletedAt: null }).count())
+        .orderBy((folder) => folder.path.asc())
+        .all(),
 
       // The recycle bin is filtered out everywhere. A soft-deleted asset belongs to /studio/recycle-bin,
       // and a library that showed it would offer a file that no longer appears on the site.
       // Read unconditionally, used conditionally. Making the batch's shape depend on the URL would make
       // the returned tuple's type depend on it too, which TypeScript cannot follow — and one page of
-      // rows inside a transaction that was happening anyway is cheaper than a second round trip.
-      prisma.mediaAsset.findMany({
-        where: { deletedAt: null },
-        orderBy: { createdAt: "desc" },
-        take: MEDIA_PAGE_SIZE,
-        include: { variants: variantSelect }
-      }),
+      // rows inside a batch that was happening anyway is cheaper than a second round trip.
+      assets
+        .where({ deletedAt: null })
+        .orderBy((asset) => asset.createdAt.desc())
+        .limit(MEDIA_PAGE_SIZE)
+        .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+        .all(),
 
-      prisma.mediaAsset.count({ where: { deletedAt: null } }),
+      assets.where({ deletedAt: null }).aggregate((a) => ({ totalAssets: a.count() })),
 
       // ⚠ THE TWO ALT-TEXT COUNTS ARE SEPARATE QUERIES BECAUSE THEY ARE SEPARATE FACTS. `altText IS
       // NULL` means nobody has written a description; `altText = ''` means somebody decided the picture
       // is decorative, which is a real answer in HTML and counts as finished. Collapsing them into one
       // number is what makes an accessibility backlog impossible to clear.
-      prisma.mediaAsset.count({
-        where: { deletedAt: null, kind: { in: ["IMAGE", "PANORAMA"] }, altText: null }
-      }),
-      prisma.mediaAsset.count({
-        where: { deletedAt: null, kind: { in: ["IMAGE", "PANORAMA"] }, altText: "" }
-      }),
+      describable.where({ altText: null }).aggregate((a) => ({ altMissing: a.count() })),
+      describable.where({ altText: "" }).aggregate((a) => ({ altDecorative: a.count() })),
 
-      prisma.mediaAsset.findMany({
-        where: { deletedAt: null, NOT: { tags: { isEmpty: true } } },
-        select: { tags: true },
-        orderBy: { createdAt: "desc" },
-        take: TAG_SCAN_LIMIT
-      })
+      assets
+        .where({ deletedAt: null })
+        .where((asset, { fns }) => not(fns.raw`cardinality(${asset.tags}) = 0`.returns("pg/bool@1")))
+        .select("tags")
+        .orderBy((asset) => asset.createdAt.desc())
+        .limit(TAG_SCAN_LIMIT)
+        .all()
     ]);
 
   const folders: MediaFolderNode[] = folderRows.map((folder) => ({
@@ -206,12 +198,13 @@ export default async function StudioMediaPage({
     name: folder.name,
     parentId: folder.parentId,
     path: folder.path,
-    assetCount: folder._count.assets
+    assetCount: folder.assets
   }));
 
   const tagCounts = new Map<string, number>();
   for (const row of tagRows) {
-    for (const tag of row.tags) {
+    for (const tag of row.tags ?? []) {
+      if (tag === null) continue;
       const trimmed = tag.trim();
       if (trimmed.length === 0) continue;
       tagCounts.set(trimmed, (tagCounts.get(trimmed) ?? 0) + 1);

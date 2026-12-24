@@ -44,7 +44,7 @@
  * when the timezone becomes a setting.
  */
 
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 import { CalendarClock, CircleAlert, CircleCheck, CircleSlash, Clock, type LucideIcon } from "lucide-react";
 
 import { STAGGER } from "@/components/motion/constants";

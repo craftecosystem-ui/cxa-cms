@@ -7,9 +7,10 @@
  *
  * Four routes render a list of articles — /news, /news/category/[slug], /news/tag/[slug] and the
  * "read next" rail on an article. Each one needs the same columns, in the same shape, with the same
- * fallbacks. `articleCardSelect` and `ArticleCard` are therefore defined together, so the card cannot
- * start reading a column the query stopped selecting: a card is only as honest as its `select`, and
- * four hand-copied selects drift the first time one of them gains a field.
+ * fallbacks. `articleCardSelect` (a query fragment, taken with `.with(articleCardSelect)`) and
+ * `ArticleCard` are therefore defined together, so the card cannot start reading a column the query
+ * stopped selecting: a card is only as honest as its `select`, and four hand-copied selects drift the
+ * first time one of them gains a field.
  *
  * ⚠ THE SELECT PULLS `body` AND `mdx` INTO A LIST QUERY, WHICH IS NOT FREE — a page of twelve cards
  * carries twelve Tiptap documents it never renders. It is deliberate: `Post.readingMinutes` is a
@@ -42,17 +43,20 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import type { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { CollectionRowOf, ModelAccessor } from "@prisma/orm-postgres/orm-client";
 import { Clock } from "lucide-react";
 
 import { EntityCard } from "@/components/site/EntityCard";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { db } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import type { MediaLike } from "@/lib/media/url";
 import { parseRichText, richTextToPlainText } from "@/lib/richtext";
 import { cn, readingMinutes, truncateWords } from "@/lib/utils";
+import type { Contract } from "@/prisma/contract.d";
 
 /**
  * Everything `<MediaImage>` needs and nothing else — structurally identical to `MediaLike`.
@@ -60,38 +64,41 @@ import { cn, readingMinutes, truncateWords } from "@/lib/utils";
  * `variants` is not optional: without it `pickVariant` has nothing to choose from and every cover on
  * the page falls back to the full-size ORIGINAL, i.e. a 6 MB photograph inside a 400px card. The list
  * now comes from lib/media/select.ts, which is also where the crop columns arrive from — the
- * hand-written copy this replaced omitted them, so every article cover rendered uncropped. The name is
- * kept because four routes import it.
+ * hand-written copy this replaced omitted them, so every article cover rendered uncropped. The article
+ * page takes it for its cover and its author's photograph as well as the cards.
  */
-export const ARTICLE_MEDIA_SELECT = MEDIA_IMAGE_SELECT;
+export const ARTICLE_MEDIA = MEDIA_IMAGE;
 
 /** The columns an article card renders, plus the two the reading-time fallback measures. */
-export const articleCardSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  excerpt: true,
-  publishedAt: true,
-  publishAt: true,
-  readingMinutes: true,
-  body: true,
-  mdx: true,
-  /**
-   * The cover, its per-screen framing, and its ID — and the id is the part that looks redundant.
-   *
-   * `pictureFromMap` resolves the BASE photograph out of the media map by id, exactly like a bucket that
-   * names an alternate (lib/media/screens.ts), so a row carrying the relation but not the id could not be
-   * framed at all. Selecting the framing beside the picture it belongs to is the whole rule the header of
-   * scripts/media-select-check.ts exists to state.
-   */
-  coverId: true,
-  coverScreens: true,
-  cover: { select: ARTICLE_MEDIA_SELECT },
-  category: { select: { slug: true, name: true } }
-} satisfies Prisma.PostSelect;
+export const articleCardSelect = db.orm.public.Post.fragment((posts) =>
+  posts
+    .select(
+      "id",
+      "slug",
+      "title",
+      "subtitle",
+      "excerpt",
+      "publishedAt",
+      "publishAt",
+      "readingMinutes",
+      "body",
+      "mdx",
+      /**
+       * The cover, its per-screen framing, and its ID — and the id is the part that looks redundant.
+       *
+       * `pictureFromMap` resolves the BASE photograph out of the media map by id, exactly like a bucket
+       * that names an alternate (lib/media/screens.ts), so a row carrying the relation but not the id
+       * could not be framed at all. Selecting the framing beside the picture it belongs to is the whole
+       * rule the header of scripts/media-select-check.ts exists to state.
+       */
+      "coverId",
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(ARTICLE_MEDIA))
+    .include("category", (category) => category.select("slug", "name"))
+);
 
-export type ArticleCardPost = Prisma.PostGetPayload<{ select: typeof articleCardSelect }>;
+export type ArticleCardPost = CollectionRowOf<ReturnType<typeof articleCardSelect>>;
 
 /**
  * The stored framing, typed.
@@ -105,7 +112,7 @@ export type ArticleCardPost = Prisma.PostGetPayload<{ select: typeof articleCard
  * does and both need this one answer.
  */
 export function articleCoverFraming(post: {
-  coverScreens: Prisma.JsonValue;
+  coverScreens: JsonValue;
 }): ScreenFraming | null {
   return (post.coverScreens ?? null) as unknown as ScreenFraming | null;
 }
@@ -139,12 +146,16 @@ export async function articleCardAssets(
  * piece that is live on its `publishAt` but has not been stamped `publishedAt` yet would jump to the
  * top of the newsroom ahead of everything carrying a real date. It lives here, beside the select, so the
  * four routes that render this list cannot each answer the question differently.
+ *
+ * `db.orm.public.Post.orderBy(ARTICLE_ORDER)`, or the same inside an `include` refinement.
  */
-export const ARTICLE_LIST_ORDER: Prisma.PostOrderByWithRelationInput[] = [
-  { publishedAt: { sort: "desc", nulls: "last" } },
-  { publishAt: { sort: "desc", nulls: "last" } },
-  { createdAt: "desc" }
-];
+type PostColumns = ModelAccessor<Contract, "Post", "public">;
+
+export const ARTICLE_ORDER = [
+  (post: PostColumns) => post.publishedAt.desc({ nulls: "last" }),
+  (post: PostColumns) => post.publishAt.desc({ nulls: "last" }),
+  (post: PostColumns) => post.createdAt.desc()
+] as const;
 
 const ARTICLE_DATE = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",

@@ -1,8 +1,9 @@
 import "server-only";
 
-import type { NewsletterIssueStatus, NewsletterMailState, NewsletterTemplate, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
-import { prisma } from "@/lib/db";
+import { db, prisma } from "@/lib/db";
+import type { NewsletterIssueStatus, NewsletterMailState, NewsletterTemplate } from "@/lib/enums";
 import { siteUrl } from "@/lib/env";
 import { siteName } from "@/lib/site-name";
 import { parseRichText } from "@/lib/richtext";
@@ -63,14 +64,15 @@ export const ISSUE_STATUS_TONES: Record<NewsletterIssueStatus, "neutral" | "info
   CANCELLED: "neutral"
 };
 
+/** The two JSON columns are `unknown`: rows come from either client, and both are parsed before use. */
 interface IssueContent {
   id: string;
   title: string;
   subject: string;
   preheader: string | null;
-  body: Prisma.JsonValue | null;
+  body: unknown;
   template: NewsletterTemplate;
-  templateData: Prisma.JsonValue | null;
+  templateData: unknown;
 }
 
 /**
@@ -123,8 +125,11 @@ export function composeIssueMessage(
 }
 
 /** How many people a send would go to right now. */
-export function countIssueAudience(): Promise<number> {
-  return prisma.newsletterSubscriber.count({ where: mailableSubscriberWhere() });
+export async function countIssueAudience(): Promise<number> {
+  const { n } = await db.orm.public.NewsletterSubscriber.where(mailableSubscriberWhere()).aggregate((count) => ({
+    n: count.count()
+  }));
+  return n;
 }
 
 /** Rows are inserted in slices this size, so one statement never carries an unbounded parameter list. */
@@ -247,13 +252,11 @@ export interface IssueDeliveryCounts {
 
 /** Live counts for one issue, from the outbox. Test copies are not counted. */
 export async function issueDeliveryCounts(issueId: string): Promise<IssueDeliveryCounts> {
-  const groups = await prisma.newsletterDelivery.groupBy({
-    by: ["state"],
-    where: { issueId, kind: "ISSUE" },
-    _count: true
-  });
+  const groups = await db.orm.public.NewsletterDelivery.where({ issueId, kind: "ISSUE" })
+    .groupBy("state")
+    .aggregate((count) => ({ count: count.count() }));
   const by = (states: NewsletterMailState[]) =>
-    groups.filter((group) => states.includes(group.state)).reduce((sum, group) => sum + group._count, 0);
+    groups.filter((group) => states.includes(group.state)).reduce((sum, group) => sum + group.count, 0);
   return {
     queued: by(["RECORDED", "SENDING"]),
     sent: by(["SENT"]),
@@ -271,34 +274,35 @@ export async function issueDeliveryCounts(issueId: string): Promise<IssueDeliver
  */
 export async function refreshIssue(issueId: string): Promise<void> {
   const counts = await issueDeliveryCounts(issueId);
-  await prisma.newsletterIssue.update({
-    where: { id: issueId },
-    data: { sentCount: counts.sent, failedCount: counts.failed, suppressedCount: counts.suppressed }
+  const updated = await db.orm.public.NewsletterIssue.where({ id: issueId }).updateAndCount({
+    sentCount: counts.sent,
+    failedCount: counts.failed,
+    suppressedCount: counts.suppressed
   });
+  // Issues are tombstoned, never deleted; a missing row failed here before, and still does.
+  if (updated === 0) throw new Error(`Newsletter issue ${issueId} does not exist.`);
   if (counts.queued === 0) {
-    await prisma.newsletterIssue.updateMany({
-      where: { id: issueId, status: "SENDING" },
-      data: { status: "SENT", sentAt: new Date() }
+    await db.orm.public.NewsletterIssue.where({ id: issueId, status: "SENDING" }).updateAndCount({
+      status: "SENT",
+      sentAt: new Date()
     });
   }
 }
 
 /** Every issue still SENDING — refreshed by the drain after each batch. */
 export async function refreshSendingIssues(): Promise<number> {
-  const sending = await prisma.newsletterIssue.findMany({
-    where: { status: "SENDING", deletedAt: null },
-    select: { id: true }
-  });
+  const sending = await db.orm.public.NewsletterIssue.where({ status: "SENDING", deletedAt: null }).select("id").all().toArray();
   for (const issue of sending) await refreshIssue(issue.id);
   return sending.length;
 }
 
 /** Queue every SCHEDULED issue whose time has come. Returns how many this call queued and how many are on hold. */
 export async function enqueueDueIssues(now: Date = new Date()): Promise<{ queued: number; held: number }> {
-  const due = await prisma.newsletterIssue.findMany({
-    where: { status: "SCHEDULED", deletedAt: null, scheduledAt: { lte: now } },
-    select: { id: true, sentById: true }
-  });
+  const due = await db.orm.public.NewsletterIssue.where({ status: "SCHEDULED", deletedAt: null })
+    .where((issue) => issue.scheduledAt.lte(now))
+    .select("id", "sentById")
+    .all()
+    .toArray();
   let queued = 0;
   let held = 0;
   for (const issue of due) {

@@ -1,4 +1,4 @@
-import type { AuditAction } from "@prisma/client";
+import type { AuditAction } from "@/lib/enums";
 import { DELETED_ACTOR_LABEL } from "@/lib/audit-actor";
 import { auditEmailHashCandidates, hashAuditEmail, type AuditIpEnv } from "@/lib/audit-ip";
 

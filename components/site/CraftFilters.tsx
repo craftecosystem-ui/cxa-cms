@@ -147,7 +147,7 @@ export function CraftFilters({ facets, note, className }: CraftFiltersProps) {
 
       {missing.length > 0 ? (
         <p className="text-sm leading-relaxed text-ink-500">
-          No {missing.join(", ")} {missing.length === 1 ? "has" : "have"} been recorded against any
+          No {missing.length > 1 ? `${missing.slice(0, -1).join(", ")} or ${missing[missing.length - 1]}` : missing[0]} has been recorded against any
           published craft yet, so {missing.length === 1 ? "that filter is" : "those filters are"} not
           offered.
         </p>

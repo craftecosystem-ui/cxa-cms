@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { Prisma } from "@prisma/client";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { CENTRE_TIME_ZONE } from "@/components/site/EventDateBlock";
 import { PageHero } from "@/components/site/PageHero";
 import { ResultSummary } from "@/components/site/ResultSummary";
-import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
 import { prerenderSafe } from "@/lib/prerender";
 import { pageMetadata } from "@/lib/seo";
 import type { FeatureFlag, FeaturesSettings } from "@/lib/settings/schema";
@@ -28,9 +28,10 @@ import { getSettingCached } from "@/lib/settings/service";
  * FIVE DECISIONS WORTH KNOWING:
  *
  *   1. **ONE BATCHED READ, not seven sequential ones.** Every list on this page comes out of a single
- *      `prisma.$transaction([...])`, following lib/sections/resolve.ts. That is one round trip AND one
- *      consistent snapshot — so a record published between two statements cannot appear under its
- *      letter while the count above the list says it is not there.
+ *      `Promise.all([...])`, so the seven statements run side by side rather than one after another.
+ *      Each takes its own snapshot, as each statement of the read-only transaction this replaced did
+ *      under Postgres's default READ COMMITTED; the count above the list is the length of the lists
+ *      themselves, so the two cannot disagree.
  *   2. **THERE IS NO CAP, deliberately.** Contract §1.6 says a list that stops must say so; the better
  *      answer here is not to stop. This page's whole value is being COMPLETE — a directory that
  *      silently ends at 200 entries is worse than no directory, because a reader who cannot find a
@@ -165,15 +166,19 @@ interface AzEntry extends AzSource {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * One statement in the transaction, plus what to do with its answer.
+ * One statement in the batch, plus what to do with its answer.
  *
- * The `unknown` is the price of building the array at runtime — `$transaction` infers a tuple only
- * from a literal tuple, and this array's length depends on the feature flags. The single cast lives
- * inside `read`, three lines from the query that guarantees it, exactly as resolve.ts arranges it.
+ * The `unknown` is the price of building the array at runtime — `Promise.all` infers a tuple only from
+ * a literal tuple, and this array's length depends on the feature flags. The single cast lives inside
+ * `read`, three lines from the query that guarantees it, exactly as resolve.ts arranges it.
+ *
+ * `query` is a function rather than a query already started, so nothing reaches the database until the
+ * batch runs inside `prerenderSafe` — a statement started while the array is being built would throw
+ * outside the guard.
  */
 interface IndexRead {
   kind: EntryKind;
-  query: Prisma.PrismaPromise<unknown>;
+  query: () => PromiseLike<unknown>;
   collect(result: unknown): AzEntry[];
 }
 
@@ -187,7 +192,7 @@ interface IndexRead {
  */
 function read<R>(
   kind: EntryKind,
-  query: Prisma.PrismaPromise<R[]>,
+  query: () => PromiseLike<readonly R[]>,
   toEntry: (row: R) => AzSource
 ): IndexRead {
   return {
@@ -213,9 +218,9 @@ const EVENT_DATE = new Intl.DateTimeFormat("en-GB", {
  * Every list this page is built from, as one array of statements.
  *
  * ⚠ THE PUBLISH FILTERS ARE THE SAME TWO THE PAGES THEMSELVES USE. `Page` carries publishAt /
- * unpublishAt and therefore needs `livePublishableWhere()`; the other six carry only `status` and need
- * `liveStatusWhere()`. Reaching for the wrong one is a Prisma runtime error in one direction and a
- * leaked embargo in the other (contract §9) — which on this page would mean a draft's TITLE published
+ * unpublishAt and therefore needs `livePublishable()`; the other six carry only `status` and need
+ * `liveStatusWhere()`. Reaching for the wrong one is a type error in one direction and a leaked
+ * embargo in the other (contract §9) — which on this page would mean a draft's TITLE published
  * to the one screen designed to be read alphabetically.
  *
  * `Person.isVisible` is the second, editor-facing switch beside publication state: a person can be
@@ -230,10 +235,11 @@ function buildReads(features: FeaturesSettings, now: Date): IndexRead[] {
     reads.push(
       read(
         "craft",
-        prisma.craft.findMany({
-          where: live,
-          select: { slug: true, name: true, region: { select: { name: true } } }
-        }),
+        () =>
+          db.orm.public.Craft.where(live)
+            .select("slug", "name")
+            .include("region", (region) => region.select("name"))
+            .all(),
         (row) => ({
           name: row.name,
           detail: row.region?.name ?? null,
@@ -246,7 +252,7 @@ function buildReads(features: FeaturesSettings, now: Date): IndexRead[] {
   reads.push(
     read(
       "research",
-      prisma.researchArea.findMany({ where: live, select: { slug: true, title: true } }),
+      () => db.orm.public.ResearchArea.where(live).select("slug", "title").all(),
       (row) => ({ name: row.title, detail: null, href: `/research/${row.slug}` })
     )
   );
@@ -254,7 +260,7 @@ function buildReads(features: FeaturesSettings, now: Date): IndexRead[] {
   reads.push(
     read(
       "project",
-      prisma.project.findMany({ where: live, select: { slug: true, title: true } }),
+      () => db.orm.public.Project.where(live).select("slug", "title").all(),
       (row) => ({ name: row.title, detail: null, href: `/projects/${row.slug}` })
     )
   );
@@ -262,10 +268,7 @@ function buildReads(features: FeaturesSettings, now: Date): IndexRead[] {
   reads.push(
     read(
       "person",
-      prisma.person.findMany({
-        where: { ...live, isVisible: true },
-        select: { slug: true, name: true, designation: true }
-      }),
+      () => db.orm.public.Person.where({ ...live, isVisible: true }).select("slug", "name", "designation").all(),
       (row) => ({
         name: row.name,
         detail: row.designation?.trim() || null,
@@ -278,7 +281,7 @@ function buildReads(features: FeaturesSettings, now: Date): IndexRead[] {
     reads.push(
       read(
         "publication",
-        prisma.publication.findMany({ where: live, select: { slug: true, title: true, year: true } }),
+        () => db.orm.public.Publication.where(live).select("slug", "title", "year").all(),
         (row) => ({
           // The year is the one thing that tells two similarly-titled papers apart at a glance, and
           // it is a required column, so there is no "undated paper" branch to write.
@@ -294,7 +297,7 @@ function buildReads(features: FeaturesSettings, now: Date): IndexRead[] {
     reads.push(
       read(
         "event",
-        prisma.coeEvent.findMany({ where: live, select: { slug: true, title: true, startsAt: true } }),
+        () => db.orm.public.CoeEvent.where(live).select("slug", "title", "startsAt").all(),
         (row) => ({
           name: row.title,
           detail: EVENT_DATE.format(row.startsAt),
@@ -307,7 +310,7 @@ function buildReads(features: FeaturesSettings, now: Date): IndexRead[] {
   reads.push(
     read(
       "page",
-      prisma.page.findMany({
+      () =>
         // The only model here with a schedule, so the only one filtered on time. `now` is the page's
         // single clock, shared with nothing else because nothing else needs one.
         //
@@ -320,9 +323,7 @@ function buildReads(features: FeaturesSettings, now: Date): IndexRead[] {
         // not-a-destination would undo that decision on the one screen built to be read straight
         // through. The coverage note below says the index does this, so a filtered row is a STATED
         // omission rather than a silent one.
-        where: { ...livePublishableWhere(now), seoNoIndex: false },
-        select: { slug: true, title: true }
-      }),
+        db.orm.public.Page.where(livePublishable(now)).where({ seoNoIndex: false }).select("slug", "title").all(),
       (row) => ({
         name: row.title,
         // The path, because somebody who half-remembers a URL is exactly the reader this page serves.
@@ -534,7 +535,7 @@ export default async function AzIndexPage() {
 
   const results = await prerenderSafe<unknown[]>(
     "a-z",
-    () => prisma.$transaction(reads.map((read) => read.query)),
+    () => Promise.all(reads.map((read) => read.query())),
     []
   );
 
@@ -546,7 +547,7 @@ export default async function AzIndexPage() {
    * to cover seven kinds of record, with nothing on screen to say the rest is missing. That is the
    * "quietly stops" defect wearing its worst disguise, because the page still looks finished.
    *
-   * `$transaction` returns exactly one result per statement, so a short array IS the failure and the
+   * `Promise.all` returns exactly one result per statement, so a short array IS the failure and the
    * page can say so. It repairs itself at the next revalidation; the note below says that too.
    */
   const readFailed = results.length !== reads.length;

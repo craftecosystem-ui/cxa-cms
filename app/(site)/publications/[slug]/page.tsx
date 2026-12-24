@@ -2,7 +2,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { Prisma } from "@prisma/client";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { BookOpen, ExternalLink, FileDown, Users } from "lucide-react";
 
 import { CitationBlock } from "@/components/site/CitationBlock";
@@ -20,7 +20,7 @@ import { TagList } from "@/components/site/TagList";
 import { LinkButton } from "@/components/ui/Button";
 import { publicationDisplayVenue, resolveBibtex } from "@/lib/citation";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { pageMetadata, scholarlyArticleJsonLd, serializeJsonLd } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
 import { typesetClassName, typesetFaceClassName } from "@/lib/typography/typeset";
@@ -73,63 +73,74 @@ export const revalidate = 300;
 /** How many related publications are offered. Enough to be useful, few enough to scan. */
 const RELATED_CAP = 6;
 
-const publicationSelect = {
-  id: true,
-  slug: true,
-  kind: true,
-  title: true,
-  abstract: true,
-  authorLine: true,
-  venue: true,
-  publisher: true,
-  volume: true,
-  issue: true,
-  pages: true,
-  year: true,
-  month: true,
-  doi: true,
-  isbn: true,
-  issn: true,
-  patentNumber: true,
-  arxivId: true,
-  url: true,
-  bibtex: true,
-  keywords: true,
-  pdfFileId: true,
-  researchAreaId: true,
-  publishedAt: true,
-  updatedAt: true,
-  researchArea: { select: { slug: true, title: true } },
-  // Only projects that are themselves published: a fact panel that links to a 404 is worse than one
-  // that leaves the row out.
-  projects: {
-    where: liveStatusWhere(),
-    orderBy: { title: "asc" },
-    select: { slug: true, title: true }
-  },
-  /**
-   * The Centre's own authors, in printed order.
-   *
-   * Filtered to profiles that are live AND visible, because these become links: an author whose profile
-   * is a draft stays in the `authorLine` above (which is the record of who wrote the paper) but is not
-   * offered as a destination that would 404.
-   */
-  authors: {
-    where: { person: { ...liveStatusWhere(), isVisible: true } },
-    orderBy: { position: "asc" },
-    select: {
-      position: true,
-      person: { select: { slug: true, name: true, designation: true } }
-    }
-  }
-} satisfies Prisma.PublicationSelect;
+const publicationSelect = db.orm.public.Publication.fragment((publications) =>
+  publications
+    .select(
+      "id",
+      "slug",
+      "kind",
+      "title",
+      "abstract",
+      "authorLine",
+      "venue",
+      "publisher",
+      "volume",
+      "issue",
+      "pages",
+      "year",
+      "month",
+      "doi",
+      "isbn",
+      "issn",
+      "patentNumber",
+      "arxivId",
+      "url",
+      "bibtex",
+      "keywords",
+      "pdfFileId",
+      "researchAreaId",
+      "publishedAt",
+      "updatedAt"
+    )
+    .include("researchArea", (area) => area.select("slug", "title"))
+    // Only projects that are themselves published: a fact panel that links to a 404 is worse than one
+    // that leaves the row out.
+    .include("projects", (projects) =>
+      projects
+        .where(liveStatusWhere())
+        .orderBy((project) => project.title.asc())
+        .select("slug", "title")
+    )
+    /**
+     * The Centre's own authors, in printed order.
+     *
+     * Filtered to profiles that are live AND visible, because these become links: an author whose
+     * profile is a draft stays in the `authorLine` above (which is the record of who wrote the paper) but
+     * is not offered as a destination that would 404.
+     */
+    .include("authors", (authors) =>
+      authors
+        .where((author) => author.person.some({ ...liveStatusWhere(), isVisible: true }))
+        .orderBy((author) => author.position.asc())
+        .select("position")
+        .include("person", (person) => person.select("slug", "name", "designation"))
+    )
+);
 
 /** Memoised for ONE request, so `generateMetadata` and the page body share a single query. */
 const loadPublication = cache(async (slug: string) => {
-  return prisma.publication.findFirst({
-    where: { ...liveStatusWhere(), slug },
-    select: publicationSelect
-  });
+  const publication = await db.orm.public.Publication.where({ ...liveStatusWhere(), slug })
+    .with(publicationSelect)
+    .first();
+  if (!publication) return null;
+  return {
+    ...publication,
+    // A `String[]` column as Prisma 8 types it (the list and each member nullable), as the list it holds.
+    keywords: (publication.keywords ?? []).filter((keyword): keyword is string => keyword !== null),
+    // A to-one include is typed as possibly null. `PublicationAuthor.person` is a required relation (a
+    // non-null foreign key), so no such row exists; one is dropped rather than asserted.
+    authors: publication.authors.flatMap((author) => (author.person ? [{ ...author, person: author.person }] : []))
+  };
 });
 
 /** Month names, so "March 2024" reads as a date rather than as "2024-03". */
@@ -202,13 +213,13 @@ export default async function PublicationPage({
   const publication = await loadPublication(slug);
   if (!publication) notFound();
 
-  const relatedWhere: Prisma.PublicationWhereInput | null = publication.researchAreaId
-    ? {
-        ...liveStatusWhere(),
-        researchAreaId: publication.researchAreaId,
-        id: { not: publication.id }
-      }
+  const { researchAreaId } = publication;
+  const relatedWhere = researchAreaId
+    ? db.orm.public.Publication.where({ ...liveStatusWhere(), researchAreaId }).where((row) =>
+        row.id.neq(publication.id)
+      )
     : null;
+  const { pdfFileId } = publication;
 
   const now = new Date();
 
@@ -216,56 +227,50 @@ export default async function PublicationPage({
     // `Publication.pdfFileId` is a bare `String?` with no `@relation`, so it cannot be joined. The
     // predicate here is the same one `/api/public/files/[slug]` enforces — hiding the link is not the
     // access control (contract §1.7), it only stops the page offering a download that would be refused.
-    publication.pdfFileId
-      ? prisma.fileAsset.findFirst({
-          where: {
-            id: publication.pdfFileId,
-            deletedAt: null,
-            isPublic: true,
-            OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
-          },
-          select: {
-            slug: true,
-            title: true,
-            /**
-             * The latest version, so the page can say whether a browser can DRAW this document.
-             *
-             * `mimeType` answers it for a PDF; `previewObjectKey` answers it for a `.docx` or a `.pptx`
-             * somebody has converted (app/api/studio/files/[id]/preview/route.ts). Either one means the
-             * document is framed below; neither means it stays a download, which is still offered in
-             * both cases. `byteSize` is what the download link's own words carry, so nobody starts a
-             * 40 MB transfer on a phone by accident.
-             */
-            versions: {
-              orderBy: { version: "desc" },
-              take: 1,
-              select: { mimeType: true, byteSize: true, previewObjectKey: true, previewByteSize: true }
-            }
-          }
-        })
+    pdfFileId
+      ? db.orm.public.FileAsset.where({ id: pdfFileId, deletedAt: null, isPublic: true })
+          .where((file) => or(file.expiresAt.isNull(), file.expiresAt.gt(now)))
+          .select("slug", "title")
+          /**
+           * The latest version, so the page can say whether a browser can DRAW this document.
+           *
+           * `mimeType` answers it for a PDF; `previewObjectKey` answers it for a `.docx` or a `.pptx`
+           * somebody has converted (app/api/studio/files/[id]/preview/route.ts). Either one means the
+           * document is framed below; neither means it stays a download, which is still offered in both
+           * cases. `byteSize` is what the download link's own words carry, so nobody starts a 40 MB
+           * transfer on a phone by accident.
+           */
+          .include("versions", (versions) =>
+            versions
+              .orderBy((version) => version.version.desc())
+              .limit(1)
+              .select("mimeType", "byteSize", "previewObjectKey", "previewByteSize")
+          )
+          .first()
       : Promise.resolve(null),
     relatedWhere
-      ? prisma.publication.findMany({
-          where: relatedWhere,
-          orderBy: [{ year: "desc" }, { title: "asc" }, { id: "asc" }],
-          take: RELATED_CAP,
-          select: {
-            id: true,
-            slug: true,
-            kind: true,
-            title: true,
-            authorLine: true,
-            venue: true,
-            publisher: true,
-            volume: true,
-            issue: true,
-            year: true,
-            patentNumber: true,
-            arxivId: true
-          }
-        })
+      ? relatedWhere
+          .orderBy([(row) => row.year.desc(), (row) => row.title.asc(), (row) => row.id.asc()])
+          .limit(RELATED_CAP)
+          .select(
+            "id",
+            "slug",
+            "kind",
+            "title",
+            "authorLine",
+            "venue",
+            "publisher",
+            "volume",
+            "issue",
+            "year",
+            "patentNumber",
+            "arxivId"
+          )
+          .all()
       : Promise.resolve([]),
-    relatedWhere ? prisma.publication.count({ where: relatedWhere }) : Promise.resolve(0)
+    relatedWhere
+      ? relatedWhere.aggregate((rows) => ({ n: rows.count() })).then(({ n }) => n)
+      : Promise.resolve(0)
   ]);
 
   const doi = doiUrl(publication.doi);

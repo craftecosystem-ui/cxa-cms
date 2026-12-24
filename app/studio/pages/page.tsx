@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { FilePlus2 } from "lucide-react";
-import type { ContentStatus, Prisma } from "@prisma/client";
+import { and, or, orderByField } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus } from "@/lib/enums";
 import { requestSiteUrl } from "@/lib/request-origin";
 import { pagePath } from "@/lib/pages";
 import { canManageStructure } from "@/lib/permissions";
+import { contains } from "@/lib/sql";
 import { LinkButton } from "@/components/ui/Button";
 // The single declared home of the Centre's time zone (see its header). A second copy of the constant
 // here is how the studio starts printing a different hour from the site.
@@ -31,7 +33,7 @@ import { PagesTable, type StudioPageRow } from "./PagesTable";
  * "WHO EDITED IT LAST" TAKES TWO QUERIES, AND THAT IS THE CHEAP WAY. `Page` has no author column, so
  * the answer lives in the polymorphic `Revision` table — and "the newest revision for each of these
  * twenty-five pages" is a per-group maximum. `groupBy` asks for the version numbers and a second
- * `findMany` fetches exactly those rows. The alternatives are worse: `distinct` on a polymorphic table
+ * query fetches exactly those rows. The alternatives are worse: `distinct` on a polymorphic table
  * relies on the connector pushing DISTINCT ON down, and fetching every revision for twenty-five pages
  * to reduce in memory reads thousands of rows to print twenty-five names.
  *
@@ -65,7 +67,7 @@ const STATUSES: readonly ContentStatus[] = [
 ];
 
 /** Which column a `?sort=` value orders by. Anything else falls back to the newest edit. */
-const SORT_COLUMNS: Record<string, keyof Prisma.PageOrderByWithRelationInput> = {
+const SORT_COLUMNS: Record<string, "title" | "slug" | "status" | "updatedAt"> = {
   title: "title",
   slug: "slug",
   status: "status",
@@ -101,54 +103,48 @@ export default async function StudioPagesPage({
    * `/studio/recycle-bin`; listing it here would offer an editor a page that no longer answers.
    *
    * The search covers the TITLE AND THE ADDRESS, because an administrator hunting for a page knows one
-   * or the other and rarely both — and `mode: "insensitive"` because nobody types their own page titles
-   * back in the same case they wrote them.
+   * or the other and rarely both — and case-insensitive (`ilike`) because nobody types their own page
+   * titles back in the same case they wrote them.
    */
-  const where: Prisma.PageWhereInput = {
-    deletedAt: null,
-    ...(status ? { status } : {}),
-    ...(query.length > 0
-      ? {
-          OR: [
-            { title: { contains: query, mode: "insensitive" as const } },
-            { slug: { contains: query, mode: "insensitive" as const } },
-            { navLabel: { contains: query, mode: "insensitive" as const } }
-          ]
-        }
-      : {})
-  };
+  const matching = db.orm.public.Page.where({ deletedAt: null })
+    .with((pages) => status !== null && pages.where({ status }))
+    .with(
+      (pages) =>
+        query.length > 0 &&
+        pages.where((page) =>
+          or(page.title.ilike(contains(query)), page.slug.ilike(contains(query)), page.navLabel.ilike(contains(query)))
+        )
+    );
 
   const column = SORT_COLUMNS[sortKey] ?? "updatedAt";
-  const orderBy: Prisma.PageOrderByWithRelationInput[] =
-    // A second key, always, so the order is TOTAL. Two pages sharing a status would otherwise come back
-    // in whatever order the planner chose, and a list that reshuffles between requests looks like data
-    // changing under the reader.
-    column === "updatedAt"
-      ? [{ updatedAt: direction }, { slug: "asc" }]
-      : [{ [column]: direction } as Prisma.PageOrderByWithRelationInput, { slug: "asc" }];
 
-  const [total, pageRows] = await prisma.$transaction([
-    prisma.page.count({ where }),
-    prisma.page.findMany({
-      where,
-      orderBy,
-      skip: (currentPage - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        navLabel: true,
-        status: true,
-        publishedAt: true,
-        publishAt: true,
-        unpublishAt: true,
-        deletedAt: true,
-        isSystem: true,
-        updatedAt: true,
-        _count: { select: { sections: true } }
-      }
-    })
+  const [{ total }, pageRows] = await Promise.all([
+    matching.aggregate((pages) => ({ total: pages.count() })),
+    matching
+      // A second key, always, so the order is TOTAL. Two pages sharing a status would otherwise come back
+      // in whatever order the planner chose, and a list that reshuffles between requests looks like data
+      // changing under the reader.
+      .orderBy([
+        orderByField(db.orm.public.Page, column, direction, ["title", "slug", "status", "updatedAt"]),
+        (page) => page.slug.asc()
+      ])
+      .offset((currentPage - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .select(
+        "id",
+        "title",
+        "slug",
+        "navLabel",
+        "status",
+        "publishedAt",
+        "publishAt",
+        "unpublishAt",
+        "deletedAt",
+        "isSystem",
+        "updatedAt"
+      )
+      .include("sections", (sections) => sections.count())
+      .all()
   ]);
 
   // ── Who edited each of these last ────────────────────────────────────────
@@ -157,23 +153,25 @@ export default async function StudioPagesPage({
   const newestVersions =
     pageIds.length === 0
       ? []
-      : await prisma.revision.groupBy({
-          by: ["entityId"],
-          where: { entityType: "Page", entityId: { in: pageIds } },
-          _max: { version: true }
-        });
+      : await db.orm.public.Revision.where({ entityType: "Page" })
+          .where((revision) => revision.entityId.in(pageIds))
+          .groupBy("entityId")
+          .aggregate((revisions) => ({ version: revisions.max("version") }));
 
   const newestPairs = newestVersions.flatMap((entry) =>
-    entry._max.version === null ? [] : [{ entityId: entry.entityId, version: entry._max.version }]
+    entry.version === null ? [] : [{ entityId: entry.entityId, version: entry.version }]
   );
 
   const newestRevisions =
     newestPairs.length === 0
       ? []
-      : await prisma.revision.findMany({
-          where: { entityType: "Page", OR: newestPairs },
-          select: { entityId: true, author: { select: { name: true } } }
-        });
+      : await db.orm.public.Revision.where({ entityType: "Page" })
+          .where((revision) =>
+            or(...newestPairs.map((pair) => and(revision.entityId.eq(pair.entityId), revision.version.eq(pair.version))))
+          )
+          .select("entityId")
+          .include("author", (author) => author.select("name"))
+          .all();
 
   const editorNames = new Map<string, string>();
   for (const revision of newestRevisions) {
@@ -205,7 +203,7 @@ export default async function StudioPagesPage({
     // The status column alone would call a page whose `unpublishAt` has passed "Published".
     isLive: isLive(row, now),
     isSystem: row.isSystem,
-    sectionCount: row._count.sections,
+    sectionCount: row.sections,
     updatedLabel: dateFormatter.format(row.updatedAt),
     lastEditedBy: editorNames.get(row.id) ?? null
   }));

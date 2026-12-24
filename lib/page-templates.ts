@@ -1,4 +1,4 @@
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 
 import { SECTION_REGISTRY, sectionMeta, type SectionMeta } from "@/lib/sections/registry";
 import { defaultSectionData, parseSectionData } from "@/lib/sections/schema";
@@ -1250,8 +1250,8 @@ export interface PageTemplateListResponse {
  * copies of "remember to call `.toISOString()`" is three chances to send a `Date` down a JSON wire and
  * have it arrive as something the screen renders as "[object Object]".
  *
- * The parameter is STRUCTURAL rather than `Prisma.PageTemplateGetPayload<…>`, which keeps this module
- * free of any dependency on the generated client beyond the `SectionType` enum it already imports.
+ * The parameter is STRUCTURAL rather than a query's row type, which keeps this module free of any
+ * dependency on the database client; its one schema import is the `SectionType` type from lib/enums.ts.
  */
 export function storedTemplateFromRow(row: {
   id: string;

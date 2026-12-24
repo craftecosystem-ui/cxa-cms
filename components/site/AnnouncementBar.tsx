@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { CircleAlert, CircleCheck, Info, Megaphone, TriangleAlert, X, type LucideIcon } from "lucide-react";
-import type { AnnouncementTone } from "@prisma/client";
+import type { AnnouncementTone } from "@/lib/enums";
 
-import { activeAnnouncementWhere } from "@/lib/announcements";
-import { prisma } from "@/lib/db";
+import { or } from "@prisma/orm-postgres/orm-client";
+
+import { db } from "@/lib/db";
 import { isInternalHref, safeHref } from "@/lib/safe-href";
 import { prerenderSafe } from "@/lib/prerender";
 import { cn } from "@/lib/utils";
@@ -15,15 +16,15 @@ import { cn } from "@/lib/utils";
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * VISIBILITY IS RESOLVED AT READ TIME, NEVER FROM `isActive` ALONE.
  *
- * `activeAnnouncementWhere(now)` ANDs the switch, the soft-delete filter and both ends of the window
- * against this request's clock — exactly as `livePublishableWhere()` does for pages, and for the reason
- * `prisma/schema.prisma` gives on the model: a banner that outlived its deadline because a scheduled job
- * did not run is worse than no banner, because it is the Centre stating something untrue on every page of
- * its own site. There is no cron in this path at all, and the filter is imported rather than restated so
- * there is no second version of the question to get wrong.
+ * The read ANDs the switch, the soft-delete filter and both ends of the window against this request's
+ * clock — exactly as `livePublishable()` does for pages, and for the reason `prisma/schema.prisma` gives
+ * on the model: a banner that outlived its deadline because a scheduled job did not run is worse than no
+ * banner, because it is the Centre stating something untrue on every page of its own site. There is no
+ * cron in this path at all. The four clauses are `activeAnnouncementWhere(now)` (lib/announcements.ts) in
+ * Prisma 8's spelling, and must say exactly what it says until that module carries the Prisma 8 form.
  *
  * ⚠ ONLY ONE BAND IS EVER DRAWN, AND THE RULE IS "THE MOST RECENTLY WRITTEN ONE WINS" — `orderBy:
- * createdAt desc`, `take: 1` by virtue of `findFirst`. Two bands stacked above a header is two things
+ * createdAt desc`, one row by virtue of `first()`. Two bands stacked above a header is two things
  * nobody reads. THE SAME RULE IS RESTATED CLIENT-SIDE in app/studio/announcements/AnnouncementManager.tsx,
  * which is what lets that screen say "live, but hidden behind …" and warn before a second one is switched
  * on. It has to be duplicated — one half is a database ordering and the other is a screen — and the two
@@ -192,7 +193,7 @@ const DISMISS_SCRIPT = `(function () {
  * `force-static`. A statically exported page has no "render it on request instead" to fall back on, so
  * an unreachable database here does not degrade one band: it throws inside the export and **fails the
  * entire build**, naming whichever page happened to be exporting at the time. That is exactly what it
- * did — `docker compose build` died on `/credits` with `prisma.announcement.findFirst()` in the stack,
+ * did — `docker compose build` died on `/credits` with Prisma 7's `announcement.findFirst()` in the stack,
  * on a page that reads no database of its own and never had anything to do with announcements.
  *
  * It is worth being clear that this is not the Dockerfile being misconfigured. It sets a `DATABASE_URL`
@@ -215,26 +216,28 @@ const DISMISS_SCRIPT = `(function () {
  * a page with no band; it does not introduce the staleness.
  */
 export async function AnnouncementBar() {
+  const now = new Date();
   const announcement = await prerenderSafe(
     "AnnouncementBar",
     () =>
-      prisma.announcement.findFirst({
-        where: activeAnnouncementWhere(new Date()),
+      db.orm.public.Announcement.where({ deletedAt: null, isActive: true })
+        .where((row) => or(row.startsAt.isNull(), row.startsAt.lte(now)))
+        .where((row) => or(row.endsAt.isNull(), row.endsAt.gt(now)))
         // See the header: the most recently written live announcement is the one readers see, and the
         // studio says so in those words.
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          message: true,
-          href: true,
-          linkLabel: true,
-          tone: true,
-          dismissible: true,
+        .orderBy((row) => row.createdAt.desc())
+        .select(
+          "id",
+          "message",
+          "href",
+          "linkLabel",
+          "tone",
+          "dismissible",
           // Part of the dismissal key, not display. An edit to the wording must reach somebody who
           // dismissed the version before it — see the header.
-          updatedAt: true
-        }
-      }),
+          "updatedAt"
+        )
+        .first(),
     null
   );
 

@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EyeOff, ImageOff, Images, Plus, SearchX } from "lucide-react";
-import type { ContentStatus, Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { or, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus } from "@/lib/enums";
 import { albumCategoryOptions } from "@/lib/studio/distinct-values";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { canManageContent } from "@/lib/permissions";
 import { describeStatus } from "@/lib/content";
 import { getSettingCached } from "@/lib/settings/service";
+import { contains } from "@/lib/sql";
+import type { Contract } from "@/prisma/contract.d";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/Button";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -65,13 +69,15 @@ const PAGE_SIZE = 25;
  */
 const CATEGORY_LIMIT = 40;
 
-/** The orders this list offers, and the Prisma clause each one means. */
+type AlbumFields = ModelAccessor<Contract, "GalleryAlbum", "public">;
+
+/** The orders this list offers, and the sort each one means. */
 const SORTS = {
-  updated: { updatedAt: "desc" as const },
-  happened: { happenedOn: "desc" as const },
-  title: { title: "asc" as const },
-  order: { sortOrder: "asc" as const }
-} satisfies Record<string, Prisma.GalleryAlbumOrderByWithRelationInput>;
+  updated: (album: AlbumFields) => album.updatedAt.desc(),
+  happened: (album: AlbumFields) => album.happenedOn.desc(),
+  title: (album: AlbumFields) => album.title.asc(),
+  order: (album: AlbumFields) => album.sortOrder.asc()
+};
 
 type SortKey = keyof typeof SORTS;
 
@@ -82,12 +88,12 @@ function isSortKey(value: string): value is SortKey {
 /**
  * A cover's stored framing, out of its JSONB column.
  *
- * A cast rather than a parse. `Prisma.JsonValue` carries no shape, and the render side is built to
+ * A cast rather than a parse. A `JsonValue` carries no shape, and the render side is built to
  * tolerate that: every member of every bucket is read through optional access and `storedCrop`, so a
  * hand-edited row degrades to "nothing framed" rather than drawing a broken frame (lib/media/screens.ts).
  * The Zod schema on `/api/studio/gallery` is what keeps a row this studio wrote honest.
  */
-function coverFraming(value: Prisma.JsonValue | null | undefined): ScreenFraming | null {
+function coverFraming(value: JsonValue | null | undefined): ScreenFraming | null {
   return (value ?? null) as unknown as ScreenFraming | null;
 }
 
@@ -138,46 +144,44 @@ export default async function StudioGalleryPage({
    * The recycle bin is filtered out everywhere. A soft-deleted album belongs to /studio/recycle-bin,
    * and listing it here would offer an album that no longer appears on the site.
    */
-  const where: Prisma.GalleryAlbumWhereInput = {
-    deletedAt: null,
-    ...(isStatus(statusFilter) ? { status: statusFilter } : {}),
-    ...(categoryFilter.length > 0 ? { category: categoryFilter } : {}),
-    ...(q.length > 0
-      ? {
-          OR: [
-            { title: { contains: q, mode: "insensitive" } },
-            { description: { contains: q, mode: "insensitive" } },
-            { location: { contains: q, mode: "insensitive" } },
-            { credit: { contains: q, mode: "insensitive" } },
-            { slug: { contains: q, mode: "insensitive" } },
-            { tags: { has: q } }
-          ]
-        }
-      : {})
-  };
+  const matching = db.orm.public.GalleryAlbum.where({ deletedAt: null })
+    .with((albums) => isStatus(statusFilter) && albums.where({ status: statusFilter }))
+    .with((albums) => categoryFilter.length > 0 && albums.where({ category: categoryFilter }))
+    .with(
+      (albums) =>
+        q.length > 0 &&
+        albums.where((album, { fns }) =>
+          or(
+            album.title.ilike(contains(q)),
+            album.description.ilike(contains(q)),
+            album.location.ilike(contains(q)),
+            album.credit.ilike(contains(q)),
+            album.slug.ilike(contains(q)),
+            fns.raw`${q} = ANY(${album.tags})`.returns("pg/bool@1")
+          )
+        )
+    );
 
   // One batch rather than three awaited queries: sequentially each pays a full round trip, and on a
   // pooled connection over a network that is most of a second of blank screen for three small answers.
-  const [albums, total, categoryRows] = await prisma.$transaction([
-    prisma.galleryAlbum.findMany({
-      where,
+  const [albums, { total }, categoryRows] = await Promise.all([
+    matching
       // A SECOND ORDERING KEY on every sort, so the order is total and stable. An unstable sort renders
       // a different list on each request and reads as data changing under the reader.
-      orderBy: [SORTS[sort], { title: "asc" }],
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        category: true,
-        location: true,
-        happenedOn: true,
-        status: true,
-        publishedAt: true,
-        updatedAt: true,
-        tags: true,
-        cover: { select: MEDIA_IMAGE_SELECT },
+      .orderBy([SORTS[sort], (album) => album.title.asc()])
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "category",
+        "location",
+        "happenedOn",
+        "status",
+        "publishedAt",
+        "updatedAt",
+        "tags",
         /**
          * The cover's id and its per-screen framing, fetched WITH the cover.
          *
@@ -186,12 +190,13 @@ export default async function StudioGalleryPage({
          * truth about what the site draws at the width they are looking at it from. `coverId` comes too
          * because a framing resolves by id (lib/media/screens.ts).
          */
-        coverId: true,
-        coverScreens: true,
-        _count: { select: { items: true } }
-      }
-    }),
-    prisma.galleryAlbum.count({ where }),
+        "coverId",
+        "coverScreens"
+      )
+      .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+      .include("items", (items) => items.count())
+      .all(),
+    matching.aggregate((a) => ({ total: a.count() })),
     // One more than the cap, so "there are more than this" is a fact rather than a guess.
     albumCategoryOptions(CATEGORY_LIMIT + 1)
   ]);
@@ -421,7 +426,7 @@ export default async function StudioGalleryPage({
                     </td>
 
                     <td className="px-3 py-2.5 text-right align-middle tabular-nums text-ink-700">
-                      {album._count.items}
+                      {album.items}
                     </td>
 
                     <td className="hidden px-3 py-2.5 align-middle text-ink-700 lg:table-cell">

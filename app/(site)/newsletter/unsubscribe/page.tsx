@@ -4,7 +4,7 @@ import { MailX } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { PageHero } from "@/components/site/PageHero";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { maskEmail } from "@/lib/newsletter/address";
 import {
   NEWSLETTER_PATH,
@@ -146,8 +146,9 @@ export default async function NewsletterUnsubscribePage({
     );
   }
 
-  const row = await prisma.newsletterSubscriber
-    .findUnique({ where: verified.subscriber, select: { emailKey: true, deletedAt: true } })
+  const row = await db.orm.public.NewsletterSubscriber.where(verified.subscriber)
+    .select("emailKey", "deletedAt")
+    .first()
     .catch(() => null);
   const address = row && row.deletedAt === null ? maskEmail(row.emailKey) : null;
 
@@ -232,7 +233,7 @@ function OtherWaysOut() {
           explain why.
         </li>
         <li>
-          Marking a message as junk in your own mail programme stops it reaching you, but the Centre never
+          Marking a message as junk in your own email app stops it reaching you, but the Centre never
           finds out — so the address stays on the list. One of the two above is better for both sides.
         </li>
       </ul>

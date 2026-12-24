@@ -1,8 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import type { Prisma } from "@prisma/client";
 import sharp from "sharp";
+import { db } from "@/lib/db";
 import { storedCrop } from "@/lib/media/crop";
+import { MEDIA_FIGURE_COLUMNS } from "@/lib/media/select";
+import type { MediaAsset } from "@/lib/models";
 import { emailImageUrl } from "@/lib/newsletter/email-image-url";
 import type { EmailImage } from "@/lib/newsletter/email-kit";
 import { getObjectBytes, headObject, putObject, storageAvailable } from "@/lib/storage/client";
@@ -39,9 +41,18 @@ export const EMAIL_MEDIA_SELECT = {
   cropY: true,
   cropWidth: true,
   cropHeight: true
-} as const satisfies Prisma.MediaAssetSelect;
+} as const;
 
-export type EmailMediaRow = Prisma.MediaAssetGetPayload<{ select: typeof EMAIL_MEDIA_SELECT }>;
+/**
+ * `EMAIL_MEDIA_SELECT` on Prisma 8. The picture columns come from lib/media/select.ts, so `blurDataUrl`
+ * arrives with them; nothing here reads it.
+ */
+export const EMAIL_MEDIA = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.select("id", "kind", "mimeType", ...MEDIA_FIGURE_COLUMNS)
+);
+
+/** The columns an email picture is cut from, as either client reads them. */
+export type EmailMediaRow = Pick<MediaAsset, keyof typeof EMAIL_MEDIA_SELECT>;
 
 export interface ImageBox {
   width: number;

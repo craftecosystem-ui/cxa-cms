@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canUseMediaLibrary } from "@/lib/permissions";
 
@@ -49,10 +49,7 @@ export default async function StudioFilePage({ params }: { params: Promise<{ id:
 
   // The narrowest possible read: this route renders nothing, so it needs to know one thing only — does a
   // live row with this id exist.
-  const file = await prisma.fileAsset.findFirst({
-    where: { id, deletedAt: null },
-    select: { id: true }
-  });
+  const file = await db.orm.public.FileAsset.where({ id, deletedAt: null }).select("id").first();
 
   if (!file) notFound();
 

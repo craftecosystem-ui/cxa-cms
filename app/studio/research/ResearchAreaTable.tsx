@@ -26,7 +26,7 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 import { ExternalLink, EyeOff, Microscope, PencilLine, Plus, SearchX, Trash2 } from "lucide-react";
 
 import { asApiClientError, del, patch } from "@/lib/client/fetcher";

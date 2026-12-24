@@ -1,8 +1,7 @@
 import "server-only";
 
-import type { NewsletterMailKind } from "@prisma/client";
-
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { NewsletterMailKind } from "@/lib/enums";
 import { sesConfigured, sesEnv, siteName, siteUrl } from "@/lib/env";
 import type { MailHeader } from "@/lib/newsletter/list-unsubscribe";
 import { listUnsubscribeHeaders } from "@/lib/newsletter/list-unsubscribe";
@@ -197,10 +196,9 @@ function recipientRef(message: NewsletterMessage): string {
  */
 async function suppressionReason(message: NewsletterMessage): Promise<string | null> {
   if (message.kind === "CONFIRMATION" || !message.subscriberId) return null;
-  const row = await prisma.newsletterSubscriber.findUnique({
-    where: { id: message.subscriberId },
-    select: { bouncedAt: true, complainedAt: true, deletedAt: true }
-  });
+  const row = await db.orm.public.NewsletterSubscriber.where({ id: message.subscriberId })
+    .select("bouncedAt", "complainedAt", "deletedAt")
+    .first();
   if (!row || row.deletedAt) return "The subscriber record has been erased.";
   if (row.complainedAt) return "This address reported a previous message as spam.";
   if (row.bouncedAt) return "Mail to this address bounced permanently.";
@@ -220,31 +218,27 @@ export async function deliverNewsletterMail(
   try {
     const suppressed = await suppressionReason(message);
     if (suppressed) {
-      await prisma.newsletterDelivery.create({
-        data: {
-          subscriberId: message.subscriberId,
-          emailKey: message.emailKey,
-          kind: message.kind,
-          subject: message.subject,
-          issueId: options.issueId ?? null,
-          state: "SUPPRESSED",
-          error: suppressed
-        }
+      await db.orm.public.NewsletterDelivery.select("id").create({
+        subscriberId: message.subscriberId,
+        emailKey: message.emailKey,
+        kind: message.kind,
+        subject: message.subject,
+        issueId: options.issueId ?? null,
+        state: "SUPPRESSED",
+        error: suppressed
       });
       return "suppressed";
     }
 
     const mailer = activeNewsletterMailer();
     if (!mailer) {
-      await prisma.newsletterDelivery.create({
-        data: {
-          subscriberId: message.subscriberId,
-          emailKey: message.emailKey,
-          kind: message.kind,
-          subject: message.subject,
-          issueId: options.issueId ?? null,
-          state: "RECORDED"
-        }
+      await db.orm.public.NewsletterDelivery.select("id").create({
+        subscriberId: message.subscriberId,
+        emailKey: message.emailKey,
+        kind: message.kind,
+        subject: message.subject,
+        issueId: options.issueId ?? null,
+        state: "RECORDED"
       });
       return "queued";
     }
@@ -518,20 +512,19 @@ export async function recomposeTransactional(row: {
   }
   if (!row.subscriberId) return { suppress: "The subscriber record has been erased." };
 
-  const subscriber = await prisma.newsletterSubscriber.findUnique({
-    where: { id: row.subscriberId },
-    select: {
-      id: true,
-      email: true,
-      emailKey: true,
-      status: true,
-      deletedAt: true,
-      bouncedAt: true,
-      complainedAt: true,
-      confirmationToken: true,
-      confirmationExpiresAt: true
-    }
-  });
+  const subscriber = await db.orm.public.NewsletterSubscriber.where({ id: row.subscriberId })
+    .select(
+      "id",
+      "email",
+      "emailKey",
+      "status",
+      "deletedAt",
+      "bouncedAt",
+      "complainedAt",
+      "confirmationToken",
+      "confirmationExpiresAt"
+    )
+    .first();
   if (!subscriber || subscriber.deletedAt) return { suppress: "The subscriber record has been erased." };
 
   const recipient = { to: subscriber.email, emailKey: subscriber.emailKey, subscriberId: subscriber.id };
@@ -560,15 +553,16 @@ export async function recomposeTransactional(row: {
         };
       }
       const challenge = newConfirmationChallenge();
-      const refreshed = await prisma.newsletterSubscriber.updateMany({
-        where: { id: subscriber.id, status: "PENDING", deletedAt: null },
-        data: {
-          confirmationToken: challenge.nonce,
-          confirmationExpiresAt: challenge.expiresAt,
-          confirmationSentAt: new Date()
-        }
+      const refreshed = await db.orm.public.NewsletterSubscriber.where({
+        id: subscriber.id,
+        status: "PENDING",
+        deletedAt: null
+      }).updateAndCount({
+        confirmationToken: challenge.nonce,
+        confirmationExpiresAt: challenge.expiresAt,
+        confirmationSentAt: new Date()
       });
-      if (refreshed.count === 0) return { suppress: "The address changed state before this was sent." };
+      if (refreshed === 0) return { suppress: "The address changed state before this was sent." };
       return { message: composeConfirmation({ ...recipient, ...challenge }) };
     }
     case "WELCOME":

@@ -206,7 +206,7 @@ describe("what an anonymous request leaves behind", () => {
 
   it("counts the per-address limit only for an account that would be mailed", () => {
     const body = requestSource();
-    const lookup = body.indexOf("prisma.user.findUnique");
+    const lookup = body.indexOf("db.orm.public.User.where({ email })");
     const consume = body.indexOf("consumeRateLimitAsync(addressBucket(email)");
     assert.ok(lookup > 0 && consume > lookup, "the bucket is consumed after the account is looked up");
     assert.ok(body.indexOf('outcome = "no-password"') < consume, "…and after the not-mailable outcomes");

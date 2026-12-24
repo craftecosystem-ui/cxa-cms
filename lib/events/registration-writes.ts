@@ -1,8 +1,9 @@
-import { Prisma, type RegistrationStatus } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 
 import { conflict } from "@/lib/api";
 import { writeAuditMany, type AuditContext, type AuditInput, type TxClient } from "@/lib/audit";
 import { prisma } from "@/lib/db";
+import type { RegistrationStatus } from "@/lib/enums";
 import { found } from "@/lib/studio/crud";
 
 /**

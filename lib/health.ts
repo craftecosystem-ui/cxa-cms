@@ -1,9 +1,11 @@
 import "server-only";
 
-import type { SectionType } from "@prisma/client";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 
-import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
+import type { SectionType } from "@/lib/enums";
 import { pagePath } from "@/lib/pages";
 import {
   canAuthor,
@@ -417,43 +419,48 @@ const NOT_CHECKED: readonly string[] = [
 /**
  * Run every check and return what is wrong.
  *
- * ONE `$transaction`, like the dashboard's: sequentially each of these would pay a full round trip to the
- * database, and on a pooled connection that is most of a second of blank screen for a page made almost
- * entirely of small integers. The rendering is filtered by the reader's permissions afterwards; the
- * QUERIES are unconditional, because building the batch from a set of predicates would make the returned
- * tuple's shape depend on who is looking, which TypeScript cannot follow.
+ * ONE `Promise.all`, like the dashboard's: awaited one after another each of these would pay a full round
+ * trip to the database, and on a pooled connection that is most of a second of blank screen for a page
+ * made almost entirely of small integers. The rendering is filtered by the reader's permissions
+ * afterwards; the QUERIES are unconditional, because building the batch from a set of predicates would
+ * make the returned tuple's shape depend on who is looking, which TypeScript cannot follow.
  */
 export async function buildHealthReport(now: Date = new Date()): Promise<HealthReport> {
   const staleBefore = new Date(now.getTime() - STALE_DRAFT_DAYS * 24 * 60 * 60 * 1000);
   const yearCeiling = now.getUTCFullYear() + YEARS_AHEAD_ALLOWED;
 
   /**
-   * ⚠ `livePublishableWhere()` ALREADY CONTAINS AN `OR`, so a second one may never be spread beside it —
-   * the later key wins and the publication filter silently vanishes (lib/studio/crud.ts says the same
-   * about `textSearchWhere`). Both conditions are therefore nested under `AND`.
+   * ⚠ `livePublishable()` CARRIES AN `or` (the PUBLISHED/SCHEDULED pair), so every other condition is a
+   * `.where()` of its own, which ANDs — never a clause or-ed in beside it, which would widen the
+   * publication filter until it let drafts through.
    */
-  const liveWithoutSeoDescription = {
-    AND: [
-      livePublishableWhere(now),
-      { seoNoIndex: false },
-      { OR: [{ seoDescription: null }, { seoDescription: "" }] }
-    ]
-  };
+  const liveWithoutSeoDescription = () =>
+    db.orm.public.Page.where(livePublishable(now))
+      .where({ seoNoIndex: false })
+      .where((page) => or(page.seoDescription.isNull(), page.seoDescription.eq("")));
 
   /** A published event that has finished. `endsAt` decides it where there is one; otherwise the start. */
-  const finishedEvent = {
-    ...liveStatusWhere(),
-    isRegistrationOpen: true,
-    OR: [{ endsAt: { lt: now } }, { endsAt: null, startsAt: { lt: now } }]
-  };
+  const finishedEvent = () =>
+    db.orm.public.CoeEvent.where({ ...liveStatusWhere(), isRegistrationOpen: true }).where((event) =>
+      or(event.endsAt.lt(now), and(event.endsAt.isNull(), event.startsAt.lt(now)))
+    );
 
-  const implausibleYear = {
-    deletedAt: null,
-    OR: [{ year: { lt: EARLIEST_PLAUSIBLE_YEAR } }, { year: { gt: yearCeiling } }]
-  };
+  const implausibleYear = () =>
+    db.orm.public.Publication.where({ deletedAt: null }).where((publication) =>
+      or(publication.year.lt(EARLIEST_PLAUSIBLE_YEAR), publication.year.gt(yearCeiling))
+    );
 
   /** Visible blocks on pages a visitor can reach. Hidden blocks render nothing, so they cannot be wrong. */
-  const visibleBlocksOnLivePages = { isVisible: true, page: livePublishableWhere(now) };
+  const visibleBlocksOnLivePages = () =>
+    db.orm.public.PageSection.where({ isVisible: true }).where((section) => section.page.some(livePublishable(now)));
+
+  const imagesMissingAlt = () => db.orm.public.MediaAsset.where({ deletedAt: null, kind: "IMAGE", altText: null });
+  const scheduledNoDatePages = () =>
+    db.orm.public.Page.where({ deletedAt: null, status: "SCHEDULED", publishAt: null });
+  const scheduledNoDatePosts = () =>
+    db.orm.public.Post.where({ deletedAt: null, status: "SCHEDULED", publishAt: null });
+  const peopleMissingPhoto = () => db.orm.public.Person.where({ ...liveStatusWhere(), photoId: null });
+  const staleDraft = { deletedAt: null, status: "DRAFT" as const };
 
   const [
     // ── Media ───────────────────────────────────────────────────────────────
@@ -504,22 +511,24 @@ export async function buildHealthReport(now: Date = new Date()): Promise<HealthR
     staleDraftProjects,
     staleDraftPublications,
     staleDraftCrafts
-  ] = await prisma.$transaction([
-    prisma.mediaAsset.count({ where: { deletedAt: null, kind: "IMAGE", altText: null } }),
-    prisma.mediaAsset.findMany({
-      where: { deletedAt: null, kind: "IMAGE", altText: null },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: NAMED_EXAMPLES,
-      select: { fileName: true }
-    }),
+  ] = await Promise.all([
+    imagesMissingAlt()
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    imagesMissingAlt()
+      .orderBy([(asset) => asset.createdAt.desc(), (asset) => asset.id.desc()])
+      .limit(NAMED_EXAMPLES)
+      .select("fileName")
+      .all(),
 
-    prisma.page.count({ where: liveWithoutSeoDescription }),
-    prisma.page.findMany({
-      where: liveWithoutSeoDescription,
-      orderBy: [{ slug: "asc" }],
-      take: NAMED_EXAMPLES,
-      select: { title: true, slug: true }
-    }),
+    liveWithoutSeoDescription()
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    liveWithoutSeoDescription()
+      .orderBy((page) => page.slug.asc())
+      .limit(NAMED_EXAMPLES)
+      .select("title", "slug")
+      .all(),
 
     /**
      * A SCHEDULED row with no date will never publish: `isLive()` treats a missing `publishAt` as not
@@ -528,114 +537,125 @@ export async function buildHealthReport(now: Date = new Date()): Promise<HealthR
      * Counted AND named, in two queries each, rather than counting the names: a finding whose total was
      * the length of a capped list of examples would report five when there were forty (contract §1.6).
      */
-    prisma.page.count({ where: { deletedAt: null, status: "SCHEDULED", publishAt: null } }),
-    prisma.page.findMany({
-      where: { deletedAt: null, status: "SCHEDULED", publishAt: null },
-      orderBy: [{ slug: "asc" }],
-      take: NAMED_EXAMPLES,
-      select: { title: true, slug: true }
-    }),
-    prisma.post.count({ where: { deletedAt: null, status: "SCHEDULED", publishAt: null } }),
-    prisma.post.findMany({
-      where: { deletedAt: null, status: "SCHEDULED", publishAt: null },
-      orderBy: [{ title: "asc" }],
-      take: NAMED_EXAMPLES,
-      select: { title: true }
-    }),
+    scheduledNoDatePages()
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    scheduledNoDatePages()
+      .orderBy((page) => page.slug.asc())
+      .limit(NAMED_EXAMPLES)
+      .select("title", "slug")
+      .all(),
+    scheduledNoDatePosts()
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    scheduledNoDatePosts()
+      .orderBy((post) => post.title.asc())
+      .limit(NAMED_EXAMPLES)
+      .select("title")
+      .all(),
 
-    prisma.page.count({
-      where: { deletedAt: null, status: "SCHEDULED", publishAt: { lte: now } }
-    }),
-    prisma.post.count({
-      where: { deletedAt: null, status: "SCHEDULED", publishAt: { lte: now } }
-    }),
+    db.orm.public.Page.where({ deletedAt: null, status: "SCHEDULED" })
+      .where((page) => page.publishAt.lte(now))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.Post.where({ deletedAt: null, status: "SCHEDULED" })
+      .where((post) => post.publishAt.lte(now))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
 
-    prisma.coeEvent.count({ where: finishedEvent }),
-    prisma.coeEvent.findMany({
-      where: finishedEvent,
-      orderBy: [{ startsAt: "desc" }],
-      take: NAMED_EXAMPLES,
-      select: { title: true, startsAt: true }
-    }),
+    finishedEvent()
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    finishedEvent()
+      .orderBy((event) => event.startsAt.desc())
+      .limit(NAMED_EXAMPLES)
+      .select("title", "startsAt")
+      .all(),
 
-    prisma.publication.count({ where: implausibleYear }),
-    prisma.publication.findMany({
-      where: implausibleYear,
-      orderBy: [{ title: "asc" }],
-      take: NAMED_EXAMPLES,
-      select: { title: true, year: true }
-    }),
+    implausibleYear()
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    implausibleYear()
+      .orderBy((publication) => publication.title.asc())
+      .limit(NAMED_EXAMPLES)
+      .select("title", "year")
+      .all(),
 
-    prisma.person.count({ where: { ...liveStatusWhere(), photoId: null } }),
-    prisma.person.findMany({
-      where: { ...liveStatusWhere(), photoId: null },
-      orderBy: [{ name: "asc" }],
-      take: NAMED_EXAMPLES,
-      select: { name: true }
-    }),
+    peopleMissingPhoto()
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    peopleMissingPhoto()
+      .orderBy((person) => person.name.asc())
+      .limit(NAMED_EXAMPLES)
+      .select("name")
+      .all(),
 
     /**
      * Every page a visitor can reach, with one bit of extra information: does it have at least one
      * VISIBLE block?
      *
-     * `take: 1` rather than a count, because the question is "any" and because a count taken here would
+     * `limit(1)` rather than a count, because the question is "any" and because a count taken here would
      * include hidden blocks — a page whose only three blocks are switched off renders nothing at all, and
      * a count of three would hide exactly that.
      */
-    prisma.page.findMany({
-      where: livePublishableWhere(now),
-      orderBy: [{ slug: "asc" }],
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        isSystem: true,
-        sections: { where: { isVisible: true }, take: 1, select: { id: true } }
-      }
-    }),
+    db.orm.public.Page.where(livePublishable(now))
+      .orderBy((page) => page.slug.asc())
+      .select("id", "slug", "title", "isSystem")
+      .include("sections", (sections) => sections.where({ isVisible: true }).limit(1).select("id"))
+      .all(),
 
-    prisma.navigationItem.findMany({
-      where: { isVisible: true, isExternal: false },
-      select: { label: true, href: true, location: true }
-    }),
+    db.orm.public.NavigationItem.where({ isVisible: true, isExternal: false })
+      .select("label", "href", "location")
+      .all(),
 
-    prisma.pageSection.findMany({
-      where: visibleBlocksOnLivePages,
+    visibleBlocksOnLivePages()
       // A total ordering, so the cap always cuts the same place and two runs a minute apart do not
       // disagree about which blocks were looked at.
-      orderBy: [{ pageId: "asc" }, { position: "asc" }],
-      take: MAX_SECTIONS_SCANNED,
-      select: { type: true, data: true, page: { select: { title: true, slug: true } } }
-    }),
-    prisma.pageSection.count({ where: visibleBlocksOnLivePages }),
+      .orderBy([(section) => section.pageId.asc(), (section) => section.position.asc()])
+      .limit(MAX_SECTIONS_SCANNED)
+      .select("type", "data")
+      .include("page", (page) => page.select("title", "slug"))
+      .all(),
+    visibleBlocksOnLivePages()
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
 
-    prisma.page.count({
-      where: { deletedAt: null, status: "DRAFT", updatedAt: { lt: staleBefore } }
-    }),
-    prisma.post.count({
-      where: { deletedAt: null, status: "DRAFT", updatedAt: { lt: staleBefore } }
-    }),
-    prisma.person.count({
-      where: { deletedAt: null, status: "DRAFT", updatedAt: { lt: staleBefore } }
-    }),
-    prisma.coeEvent.count({
-      where: { deletedAt: null, status: "DRAFT", updatedAt: { lt: staleBefore } }
-    }),
-    prisma.galleryAlbum.count({
-      where: { deletedAt: null, status: "DRAFT", updatedAt: { lt: staleBefore } }
-    }),
-    prisma.researchArea.count({
-      where: { deletedAt: null, status: "DRAFT", updatedAt: { lt: staleBefore } }
-    }),
-    prisma.project.count({
-      where: { deletedAt: null, status: "DRAFT", updatedAt: { lt: staleBefore } }
-    }),
-    prisma.publication.count({
-      where: { deletedAt: null, status: "DRAFT", updatedAt: { lt: staleBefore } }
-    }),
-    prisma.craft.count({
-      where: { deletedAt: null, status: "DRAFT", updatedAt: { lt: staleBefore } }
-    })
+    db.orm.public.Page.where(staleDraft)
+      .where((row) => row.updatedAt.lt(staleBefore))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.Post.where(staleDraft)
+      .where((row) => row.updatedAt.lt(staleBefore))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.Person.where(staleDraft)
+      .where((row) => row.updatedAt.lt(staleBefore))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.CoeEvent.where(staleDraft)
+      .where((row) => row.updatedAt.lt(staleBefore))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.GalleryAlbum.where(staleDraft)
+      .where((row) => row.updatedAt.lt(staleBefore))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.ResearchArea.where(staleDraft)
+      .where((row) => row.updatedAt.lt(staleBefore))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.Project.where(staleDraft)
+      .where((row) => row.updatedAt.lt(staleBefore))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.Publication.where(staleDraft)
+      .where((row) => row.updatedAt.lt(staleBefore))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.Craft.where(staleDraft)
+      .where((row) => row.updatedAt.lt(staleBefore))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n)
   ]);
 
   /**
@@ -673,6 +693,8 @@ export async function buildHealthReport(now: Date = new Date()): Promise<HealthR
   const judgements = new Map<SectionType, SectionJudgement | null>();
 
   for (const block of blockRows) {
+    // A required relation, so always there; the query builder types every to-one include as nullable.
+    if (!block.page) continue;
     const blockName = `${block.page.title} — ${sectionLabel(block.type)}`;
 
     for (const raw of collectLinks(block.data)) {

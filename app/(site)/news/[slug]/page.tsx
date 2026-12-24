@@ -34,13 +34,12 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { Prisma } from "@prisma/client";
 import { ArrowLeft } from "lucide-react";
 
 import { Reveal } from "@/components/motion";
 import {
-  ARTICLE_LIST_ORDER,
-  ARTICLE_MEDIA_SELECT,
+  ARTICLE_MEDIA,
+  ARTICLE_ORDER,
   ArticleCard,
   ArticleMeta,
   articleCardAssets,
@@ -59,8 +58,9 @@ import { TableOfContents } from "@/components/site/TableOfContents";
 import { TagList } from "@/components/site/TagList";
 import { ArticleViewBeacon } from "@/components/site/EventRegistration";
 import { LinkButton } from "@/components/ui/Button";
-import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap } from "@/lib/media/screens";
 import { ogImageUrl } from "@/lib/media/url";
@@ -94,64 +94,68 @@ const PRERENDER_LIMIT = 200;
 /**
  * ⚠ A FUNCTION, NOT A CONSTANT, BECAUSE IT CLOSES OVER `now`.
  *
- * `livePublishableWhere()` compares against an instant. Frozen into a module-level object it would be
+ * `livePublishable()` compares against an instant. Frozen into a module-level fragment it would be
  * evaluated once when the server started and every "read next" pick would then be filtered against a
  * clock that stopped at boot — a scheduled article would never appear in the rail, and an expired one
  * would never leave it.
  */
 function postSelect(now: Date) {
-  return {
-    id: true,
-    slug: true,
-    title: true,
-    subtitle: true,
-    excerpt: true,
-    body: true,
-    mdx: true,
-    readingMinutes: true,
-    publishedAt: true,
-    publishAt: true,
-    updatedAt: true,
-    /**
-     * The cover, its framing, and its id — `pictureFromMap` resolves the base photograph out of the media
-     * map by id like any other bucket, so the relation alone cannot be framed. Same trio as
-     * `articleCardSelect`.
-     */
-    coverId: true,
-    coverScreens: true,
-    cover: { select: ARTICLE_MEDIA_SELECT },
-    author: { select: { name: true, title: true, avatar: { select: ARTICLE_MEDIA_SELECT } } },
-    category: { select: { slug: true, name: true } },
-    tags: {
-      orderBy: { tag: { name: "asc" } },
-      select: { tag: { select: { slug: true, name: true } } }
-    },
-    /**
-     * The editor's own "read next" picks, filtered to the ones that are still public.
-     *
-     * NO `take`: these are hand-chosen and there are never many. Taking the whole list is what lets the
-     * footnote below say how many were DROPPED, which a `take` would make indistinguishable from a cap.
-     */
-    relatedTo: {
-      where: livePublishableWhere(now),
-      orderBy: ARTICLE_LIST_ORDER,
-      select: articleCardSelect
-    },
-    /** How many were CHOSEN, live or not — the other half of the honest footnote. */
-    _count: { select: { relatedTo: true } }
-  } satisfies Prisma.PostSelect;
+  return db.orm.public.Post.fragment((posts) =>
+    posts
+      .select(
+        "id",
+        "slug",
+        "title",
+        "subtitle",
+        "excerpt",
+        "body",
+        "mdx",
+        "readingMinutes",
+        "publishedAt",
+        "publishAt",
+        "updatedAt",
+        /**
+         * The cover, its framing, and its id — `pictureFromMap` resolves the base photograph out of the
+         * media map by id like any other bucket, so the relation alone cannot be framed. Same trio as
+         * `articleCardSelect`.
+         */
+        "coverId",
+        "coverScreens"
+      )
+      .include("cover", (cover) => cover.with(ARTICLE_MEDIA))
+      .include("author", (author) =>
+        author.select("name", "title").include("avatar", (avatar) => avatar.with(ARTICLE_MEDIA))
+      )
+      .include("category", (category) => category.select("slug", "name"))
+      .include("tags", (tags) =>
+        tags.orderBy((link) => link.tag.name.asc()).include("tag", (tag) => tag.select("slug", "name"))
+      )
+      .include("relatedTo", (relatedTo) =>
+        relatedTo.combine({
+          /**
+           * The editor's own "read next" picks, filtered to the ones that are still public.
+           *
+           * NO `limit`: these are hand-chosen and there are never many. Taking the whole list is what lets
+           * the footnote below say how many were DROPPED, which a `limit` would make indistinguishable from
+           * a cap.
+           */
+          picks: relatedTo.where(livePublishable(now)).orderBy(ARTICLE_ORDER).with(articleCardSelect),
+          /** How many were CHOSEN, live or not — the other half of the honest footnote. */
+          chosen: relatedTo.count()
+        })
+      )
+  );
 }
 
 export async function generateStaticParams() {
   // Wrapped so an unreachable database at BUILD time does not fail the deploy — see
   // lib/prerender.ts for why an empty list is a complete fallback here and not a swallowed error.
   return prerenderParams("news/[slug]", async () => {
-    const posts = await prisma.post.findMany({
-      where: livePublishableWhere(),
-      orderBy: ARTICLE_LIST_ORDER,
-      take: PRERENDER_LIMIT,
-      select: { slug: true }
-    });
+    const posts = await db.orm.public.Post.where(livePublishable())
+      .orderBy(ARTICLE_ORDER)
+      .limit(PRERENDER_LIMIT)
+      .select("slug")
+      .all();
     return posts.map((post) => ({ slug: post.slug }));
   });
 }
@@ -163,23 +167,23 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
 
-  const post = await prisma.post.findFirst({
-    where: { slug, ...livePublishableWhere() },
-    select: {
-      title: true,
-      subtitle: true,
-      excerpt: true,
-      body: true,
-      seoTitle: true,
-      seoDescription: true,
-      seoNoIndex: true,
-      publishedAt: true,
-      publishAt: true,
-      updatedAt: true,
-      cover: { select: ARTICLE_MEDIA_SELECT },
-      author: { select: { name: true } }
-    }
-  });
+  const post = await db.orm.public.Post.where({ slug })
+    .where(livePublishable())
+    .select(
+      "title",
+      "subtitle",
+      "excerpt",
+      "body",
+      "seoTitle",
+      "seoDescription",
+      "seoNoIndex",
+      "publishedAt",
+      "publishAt",
+      "updatedAt"
+    )
+    .include("cover", (cover) => cover.with(ARTICLE_MEDIA))
+    .include("author", (author) => author.select("name"))
+    .first();
 
   // The page itself calls `notFound()`, which replaces this metadata with the 404's. Emitting a
   // `noIndex` title here means the brief window in which a crawler could see anything at all sees the
@@ -214,10 +218,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   // to the same instant, or a piece can be live enough to read and not live enough to be linked from.
   const now = new Date();
 
-  const post = await prisma.post.findFirst({
-    where: { slug, ...livePublishableWhere(now) },
-    select: postSelect(now)
-  });
+  const post = await db.orm.public.Post.where({ slug }).where(livePublishable(now)).with(postSelect(now)).first();
 
   // A missing row and an unpublished one are the same answer to a reader: this address holds nothing.
   // Distinguishing them would tell an outsider that a draft exists at a URL they guessed.
@@ -249,40 +250,36 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
    * a surname, and a byline pointing at the wrong person is worse than a byline pointing nowhere. No
    * match means the name renders as plain text.
    */
+  const category = post.category;
   const [person, sameCategory] = await Promise.all([
     post.author?.name
-      ? prisma.person.findFirst({
-          where: { name: post.author.name, isVisible: true, ...liveStatusWhere() },
-          select: { slug: true }
-        })
+      ? db.orm.public.Person.where({ name: post.author.name, isVisible: true, ...liveStatusWhere() })
+          .select("slug")
+          .first()
       : Promise.resolve(null),
     // The fallback rail. Only fetched when the editor named nothing — an editorial choice always wins
     // over a category match, and querying for both would spend a round trip on a list that is discarded.
-    post.relatedTo.length === 0 && post.category
-      ? prisma.post.findMany({
-          // Composed with `AND` rather than by spreading: `livePublishableWhere()` already owns a
-          // top-level `OR`, and a second one beside it would replace the publication filter outright.
-          where: {
-            AND: [
-              livePublishableWhere(now),
-              { category: { slug: post.category.slug } },
-              { id: { not: post.id } }
-            ]
-          },
-          orderBy: ARTICLE_LIST_ORDER,
-          take: RELATED_SHOWN,
-          select: articleCardSelect
-        })
+    post.relatedTo.picks.length === 0 && category
+      ? db.orm.public.Post
+          // Three `where()` calls, which AND together: the publication filter is one condition of its
+          // own, so no clause beside it can replace it.
+          .where(livePublishable(now))
+          .where((row) => row.category.some((link) => link.slug.eq(category.slug)))
+          .where((row) => row.id.neq(post.id))
+          .orderBy(ARTICLE_ORDER)
+          .limit(RELATED_SHOWN)
+          .with(articleCardSelect)
+          .all()
       : Promise.resolve([])
   ]);
 
-  const editorialPicks = post.relatedTo;
+  const editorialPicks = post.relatedTo.picks;
   const related = editorialPicks.length > 0 ? editorialPicks.slice(0, RELATED_SHOWN) : sameCategory;
   const relatedIsEditorial = editorialPicks.length > 0;
   // Two separate facts, and both belong on screen (contract §1.6): picks that no longer resolve, and
   // picks held back because three is the most this rail shows.
   const relatedDropped = relatedIsEditorial
-    ? Math.max(0, post._count.relatedTo - editorialPicks.length)
+    ? Math.max(0, post.relatedTo.chosen - editorialPicks.length)
     : 0;
   const relatedHeld = relatedIsEditorial ? Math.max(0, editorialPicks.length - RELATED_SHOWN) : 0;
 
@@ -304,10 +301,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   // The "read next" rail's own covers, on the same terms and in one query for the whole rail.
   const relatedAssets = await articleCardAssets(related);
 
-  const tags = post.tags.map((link) => ({
-    label: link.tag.name,
-    href: `/news/tag/${link.tag.slug}`
-  }));
+  const tags = post.tags.flatMap((link) =>
+    link.tag ? [{ label: link.tag.name, href: `/news/tag/${link.tag.slug}` }] : []
+  );
 
   const jsonLd = articleJsonLd({
     title: post.title,

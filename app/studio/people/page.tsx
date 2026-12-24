@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import type { ContentStatus, Prisma } from "@prisma/client";
 import { Plus } from "lucide-react";
+import { or } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus } from "@/lib/enums";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { canManageContent, canPublish } from "@/lib/permissions";
+import { contains } from "@/lib/sql";
 import { LinkButton } from "@/components/ui/Button";
 import { PERSON_KIND_GROUPS, PERSON_KIND_ORDER } from "@/lib/people/groups";
 import { FilterToolbar } from "@/components/studio/FilterToolbar";
@@ -80,54 +82,47 @@ export default async function StudioPeoplePage({
     ? (kindValue as (typeof PERSON_KIND_ORDER)[number])
     : null;
 
-  const where: Prisma.PersonWhereInput = {
-    deletedAt: null,
-    ...(status ? { status } : {}),
-    ...(kind ? { kind } : {}),
-    ...(query.length > 0
-      ? {
-          OR: [
-            { name: { contains: query, mode: "insensitive" } },
-            { designation: { contains: query, mode: "insensitive" } },
-            { department: { contains: query, mode: "insensitive" } },
-            { email: { contains: query, mode: "insensitive" } },
-            { slug: { contains: query, mode: "insensitive" } }
-          ]
-        }
-      : {})
-  };
-
-  const rows = await prisma.person.findMany({
-    where,
+  const rows = await db.orm.public.Person.where({ deletedAt: null })
+    .with((people) => status !== null && people.where({ status }))
+    .with((people) => kind !== null && people.where({ kind }))
+    .with(
+      (people) =>
+        query.length > 0 &&
+        people.where((person) =>
+          or(
+            person.name.ilike(contains(query)),
+            person.designation.ilike(contains(query)),
+            person.department.ilike(contains(query)),
+            person.email.ilike(contains(query)),
+            person.slug.ilike(contains(query))
+          )
+        )
+    )
     // `sortOrder` then `name`, so the order is TOTAL and stable. Grouping by kind happens in the board,
     // from the shared order array, rather than in SQL — a migration that adds a `PersonKind` value in
     // the middle of the enum would otherwise silently reorder every group.
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    take: PEOPLE_LIMIT + 1,
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      kind: true,
-      designation: true,
-      department: true,
-      isVisible: true,
-      sortOrder: true,
-      status: true,
+    .orderBy([(person) => person.sortOrder.asc(), (person) => person.name.asc()])
+    .limit(PEOPLE_LIMIT + 1)
+    .select(
+      "id",
+      "name",
+      "slug",
+      "kind",
+      "designation",
+      "department",
+      "isVisible",
+      "sortOrder",
+      "status",
       // The portrait's id and its framing beside the photograph. `photoId` because a framing resolves the
       // base photograph BY ID (lib/media/screens.ts), and `photoScreens` because a list that fetched the
       // picture without its framing would show this editor's own portrait unframed on this screen alone.
-      photoId: true,
-      photoScreens: true,
-      photo: { select: MEDIA_IMAGE_SELECT },
-      _count: {
-        select: {
-          projects: true,
-          publications: true
-        }
-      }
-    }
-  });
+      "photoId",
+      "photoScreens"
+    )
+    .include("photo", (photo) => photo.with(MEDIA_IMAGE))
+    .include("projects", (projects) => projects.count())
+    .include("publications", (publications) => publications.count())
+    .all();
 
   const truncated = rows.length > PEOPLE_LIMIT;
   const shown = rows.slice(0, PEOPLE_LIMIT);
@@ -140,7 +135,7 @@ export default async function StudioPeoplePage({
    * unconditional, because it costs NO query at all when nobody has framed a portrait, which is the common
    * case — guarding it per row is how one row ends up guarded wrongly (lib/media/framing.ts).
    *
-   * The cast is deliberate: `Prisma.JsonValue` carries no shape, this studio's own route validates the
+   * The cast is deliberate: `JsonValue` carries no shape, this studio's own route validates the
    * value with `screenFramingField()` on the way in, and the resolver reads every bucket defensively.
    */
   const framings = shown.map(
@@ -158,8 +153,8 @@ export default async function StudioPeoplePage({
     isVisible: row.isVisible,
     sortOrder: row.sortOrder,
     status: row.status,
-    projectCount: row._count.projects,
-    publicationCount: row._count.publications,
+    projectCount: row.projects,
+    publicationCount: row.publications,
     photo: row.photo,
     // One band when nobody framed this portrait, which `MediaImage` ignores — so an unframed avatar draws
     // exactly as it did before the column existed.

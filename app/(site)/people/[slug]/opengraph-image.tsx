@@ -11,8 +11,8 @@
  * one clause here would publish the name of somebody who asked not to be listed, in an image no HTML
  * grep can see (`npm run leak-check` cannot read a PNG — see lib/og/card.tsx).
  *
- * `liveStatusWhere()`, not `livePublishableWhere()`: `Person` carries only `status`, and naming a
- * `publishAt` column it does not have is a Prisma runtime error rather than a type error.
+ * `liveStatusWhere()`, not `livePublishable()`: `Person` carries only `status`, and `livePublishable()`
+ * names a `publishAt` column it does not have, so it would not compile here.
  *
  * NO PHOTOGRAPH ON THE CARD. `next/og` would have to fetch, decode and re-encode the portrait on every
  * crawler request, and a card that half-loads a face is worse than one that never promised it. When an
@@ -30,7 +30,7 @@
 import { ImageResponse } from "next/og";
 
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { siteName } from "@/lib/site-name";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 
@@ -59,11 +59,11 @@ export default async function PersonSocialCard({ params }: CardProps) {
   const { slug } = await params;
 
   const person = await loadCardRecord("person", () =>
-    prisma.person.findFirst({
+    db.orm.public.Person
       // The page's filter, clause for clause. See the header.
-      where: { ...liveStatusWhere(), isVisible: true, slug },
-      select: { name: true, designation: true, department: true }
-    })
+      .where({ ...liveStatusWhere(), isVisible: true, slug })
+      .select("name", "designation", "department")
+      .first()
   );
 
   /**

@@ -51,11 +51,12 @@ import {
   type SearchSuggestionGroup,
   type SearchSuggestionItem
 } from "@/components/site/SearchResults";
-import { liveStatusWhere, livePublishableWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { searchUrlFor } from "@/lib/search/index";
 import { search } from "@/lib/search/query";
 import { pageMetadata } from "@/lib/seo";
@@ -83,9 +84,6 @@ type SearchParams = Record<string, string | string[] | undefined>;
 interface SearchPageProps {
   searchParams: Promise<SearchParams>;
 }
-
-/** The media columns a suggestion card needs, from the one shared fragment (crop included). */
-const MEDIA_SELECT = MEDIA_IMAGE_SELECT;
 
 function firstValue(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return (value[0] ?? "").trim();
@@ -133,52 +131,56 @@ function formatDate(date: Date): string {
  * What to offer a reader who has not asked for anything, or who asked for something the archive does
  * not hold: the newest news and the Centre's featured work.
  *
- * `livePublishableWhere()` for posts, which carry `publishAt`/`unpublishAt`, and `liveStatusWhere()`
- * for projects, which do not. The two are separate functions because referencing a column a model does
- * not have is a runtime error, not a type error (lib/content.ts).
+ * `livePublishable()` for posts, which carry `publishAt`/`unpublishAt`, and `liveStatusWhere()`
+ * for projects, which do not. The two are separate functions because a filter must not reference a
+ * column the model does not have (lib/content-live.ts).
  */
 async function loadSuggestions(): Promise<SearchSuggestionGroup[]> {
   const [posts, projects] = await Promise.all([
-    prisma.post.findMany({
-      where: livePublishableWhere(),
+    db.orm.public.Post.where(livePublishable())
       // `nulls: "last"` is load-bearing: Postgres sorts NULLs FIRST on a descending order, so a
       // SCHEDULED post with no `publishedAt` yet would otherwise lead the newest-first list.
-      orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
-      take: SUGGESTION_LIMIT,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        subtitle: true,
-        excerpt: true,
-        publishedAt: true,
-        cover: { select: MEDIA_SELECT },
+      .orderBy([(post) => post.publishedAt.desc({ nulls: "last" }), (post) => post.createdAt.desc()])
+      .limit(SUGGESTION_LIMIT)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "subtitle",
+        "excerpt",
+        "publishedAt",
         // The cover's id and its per-screen framing, for the same reason they are on the project select
         // below: without them a framed article would draw unframed in these suggestions alone.
-        coverId: true,
-        coverScreens: true
-      }
-    }),
-    prisma.project.findMany({
-      where: liveStatusWhere(),
-      // Featured first, then the editor's own order, then a total tiebreak on the unique slug.
-      orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }, { title: "asc" }, { slug: "asc" }],
-      take: SUGGESTION_LIMIT,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        tagline: true,
-        summary: true,
-        state: true,
-        cover: { select: MEDIA_SELECT },
+        "coverId",
+        "coverScreens"
+      )
+      .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+      .all(),
+    db.orm.public.Project.where(liveStatusWhere())
+      // Featured first, then the editor's own order, then a total tiebreak on the unique slug. A boolean
+      // has no order of its own in Prisma 8, so `isFeatured` is ordered as 0/1.
+      .orderBy([
+        (project, { fns }) => fns.raw`${project.isFeatured}::int`.returns("pg/int4@1").desc(),
+        (project) => project.sortOrder.asc(),
+        (project) => project.title.asc(),
+        (project) => project.slug.asc()
+      ])
+      .limit(SUGGESTION_LIMIT)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "tagline",
+        "summary",
+        "state",
         // The cover's id and its per-screen framing. `coverId` as well as the joined row because
         // `pictureFromMap` looks the base photograph up by id like any other (lib/media/framing.ts);
         // without `coverScreens` a framed project would draw unframed in these suggestions alone.
-        coverId: true,
-        coverScreens: true
-      }
-    })
+        "coverId",
+        "coverScreens"
+      )
+      .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+      .all()
   ]);
 
   /**
@@ -186,7 +188,7 @@ async function loadSuggestions(): Promise<SearchSuggestionGroup[]> {
    *
    * Those ids sit in a JSONB column no relation can join, so they are fetched here for the whole row of
    * suggestions. Called unconditionally because it costs NO query when nothing is framed, which is nearly
-   * always (lib/media/framing.ts). The cast is deliberate: `Prisma.JsonValue` carries no shape, the
+   * always (lib/media/framing.ts). The cast is deliberate: `JsonValue` carries no shape, the
    * studio's route validates it with `screenFramingField()` on the way in, and the resolver reads every
    * bucket defensively.
    */

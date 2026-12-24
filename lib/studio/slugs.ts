@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { slugify } from "@/lib/utils";
 
 /**
@@ -34,10 +34,9 @@ export async function freeFileSlug(title: string): Promise<string> {
 
   const taken = new Set(
     (
-      await prisma.fileAsset.findMany({
-        where: { slug: { in: candidates } },
-        select: { slug: true }
-      })
+      await db.orm.public.FileAsset.where((file) => file.slug.in(candidates))
+        .select("slug")
+        .all()
     ).map((row) => row.slug)
   );
 

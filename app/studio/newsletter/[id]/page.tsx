@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { storageConfigured } from "@/lib/env";
 import { newsletterMailerInfo } from "@/lib/newsletter/delivery";
+import { ISSUE_COLUMNS } from "@/lib/newsletter/issue-studio";
 import {
   ISSUE_PREHEADER_MAX,
   ISSUE_STATUS_LABELS,
@@ -13,7 +14,6 @@ import {
   countIssueAudience,
   issueDeliveryCounts
 } from "@/lib/newsletter/issues";
-import { ISSUE_SELECT } from "@/lib/newsletter/issue-studio";
 import { designedIssueProblem } from "@/lib/newsletter/template-resolve";
 import { canAuthor, canEditRecord, canPublish } from "@/lib/permissions";
 import { CENTRE_TIME_ZONE, centreZoneName } from "@/components/site/EventDateBlock";
@@ -32,6 +32,12 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Newsletter issue" };
 
+/**
+ * `designedIssueProblem` still takes Prisma 7's `JsonValue`, whose arrays are mutable; a Prisma 8 row types
+ * the same JSON as readonly. The cast changes nothing at runtime and goes when that signature moves.
+ */
+type DesignedIssue = Parameters<typeof designedIssueProblem>[0];
+
 export default async function StudioNewsletterIssuePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireStudioCapability(
     canAuthor,
@@ -39,13 +45,18 @@ export default async function StudioNewsletterIssuePage({ params }: { params: Pr
   );
   const { id } = await params;
 
-  const issue = await prisma.newsletterIssue.findFirst({ where: { id, deletedAt: null }, select: ISSUE_SELECT });
+  const issue = await db.orm.public.NewsletterIssue.where({ id, deletedAt: null }).select(...ISSUE_COLUMNS).first();
   if (!issue) notFound();
 
   const [counts, audience, heldByRecords] = await Promise.all([
     issueDeliveryCounts(id),
     countIssueAudience(),
-    issue.status === "SCHEDULED" ? designedIssueProblem(issue) : null
+    issue.status === "SCHEDULED"
+      ? designedIssueProblem({
+          template: issue.template,
+          templateData: issue.templateData as DesignedIssue["templateData"]
+        })
+      : null
   ]);
 
   // Built on the server: `Intl`'s zone names depend on the runtime's ICU data and must not differ across

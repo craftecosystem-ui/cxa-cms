@@ -3,7 +3,7 @@ import { forbidden, notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { requestSiteUrl } from "@/lib/request-origin";
 import {
   belongsToVertical,
@@ -14,6 +14,8 @@ import {
   verticalScope
 } from "@/lib/permissions";
 import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { attachedFileIds, fileOpeningNote, filesOpenedOnPublish } from "@/lib/verticals";
+import { HelpText } from "@/components/studio/HelpText";
 import { heldText, ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -109,43 +111,43 @@ export default async function StudioPublicationPage({
 
   const publication = isNew
     ? null
-    : await prisma.publication.findFirst({
-        where: { id, deletedAt: null },
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          kind: true,
-          abstract: true,
-          authorLine: true,
-          venue: true,
-          publisher: true,
-          volume: true,
-          issue: true,
-          pages: true,
-          year: true,
-          month: true,
-          doi: true,
-          isbn: true,
-          issn: true,
-          patentNumber: true,
-          arxivId: true,
-          url: true,
-          bibtex: true,
-          pdfFileId: true,
-          keywords: true,
-          researchAreaId: true,
-          isFeatured: true,
-          status: true,
-          publishedAt: true,
-          authors: { select: { personId: true }, orderBy: { position: "asc" } },
-          projects: {
-            where: { deletedAt: null },
-            select: { id: true, title: true },
-            orderBy: { title: "asc" }
-          }
-        }
-      });
+    : await db.orm.public.Publication.where({ id, deletedAt: null })
+        .select(
+          "id",
+          "title",
+          "slug",
+          "kind",
+          "abstract",
+          "authorLine",
+          "venue",
+          "publisher",
+          "volume",
+          "issue",
+          "pages",
+          "year",
+          "month",
+          "doi",
+          "isbn",
+          "issn",
+          "patentNumber",
+          "arxivId",
+          "url",
+          "bibtex",
+          "pdfFileId",
+          "keywords",
+          "researchAreaId",
+          "isFeatured",
+          "status",
+          "publishedAt"
+        )
+        .include("authors", (authors) => authors.orderBy((author) => author.position.asc()).select("personId"))
+        .include("projects", (projects) =>
+          projects
+            .where({ deletedAt: null })
+            .orderBy((project) => project.title.asc())
+            .select("id", "title")
+        )
+        .first();
 
   if (!isNew && !publication) notFound();
   const scope = verticalScope(user, "publication") ?? { all: false, areaIds: [] };
@@ -154,6 +156,10 @@ export default async function StudioPublicationPage({
   const holdForReview = publication ? holdsLiveEditForReview(user, "publication", publication) : false;
   const pending = publication ? await pendingEditFor("publication", publication.id, user.id) : null;
   const held = publication && holdForReview ? await ownHeldChanges("publication", publication.id, user.id) : null;
+  const publishNote =
+    publication && publication.status !== "PUBLISHED" && canPublish(user)
+      ? fileOpeningNote((await filesOpenedOnPublish(await attachedFileIds("publication", publication.id))).map((file) => file.title))
+      : null;
 
   const initialValue: PublicationFormValue = publication
     ? withHeldValues<PublicationFormValue>({
@@ -177,7 +183,8 @@ export default async function StudioPublicationPage({
         url: publication.url ?? "",
         bibtex: publication.bibtex ?? "",
         // One per line, which is how the field asks for them and how it shows them back.
-        keywordsText: publication.keywords.join("\n"),
+        // The column is a nullable `text[]`; Prisma 8 says so where Prisma 7 typed it as never null.
+        keywordsText: (publication.keywords ?? []).join("\n"),
         pdfFileIds: publication.pdfFileId ? [publication.pdfFileId] : [],
         researchAreaIds: publication.researchAreaId ? [publication.researchAreaId] : [],
         authorPersonIds: publication.authors.map((author) => author.personId),
@@ -224,6 +231,8 @@ export default async function StudioPublicationPage({
           formShowsHeld={held !== null}
         />
       ) : null}
+
+      {publishNote ? <HelpText className="mb-6">{publishNote}</HelpText> : null}
 
       <PublicationEditor
         holdForReview={holdForReview}

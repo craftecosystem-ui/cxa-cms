@@ -47,7 +47,7 @@ import {
   TriangleAlert,
   UserRound
 } from "lucide-react";
-import type { SubmissionStatus } from "@prisma/client";
+import type { SubmissionStatus } from "@/lib/enums";
 
 import { asApiClientError, buildQuery, patch, post } from "@/lib/client/fetcher";
 import { useDebouncedValue, useResource } from "@/lib/client/useResource";
@@ -854,7 +854,7 @@ function InquiryPanel({ inquiry, assignees, currentUserId, onClose, onChange }: 
         </div>
 
         <HelpText>
-          The reply is written and sent in your own mail program, so this studio cannot see that it went.
+          The reply is written and sent in your own email app, so this studio cannot see that it went.
           Mark the enquiry as replied yourself once you have sent it — otherwise the next person to open
           the inbox will answer it again.
         </HelpText>

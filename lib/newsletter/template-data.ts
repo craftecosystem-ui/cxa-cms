@@ -85,7 +85,7 @@ export const TEMPLATE_CATALOGUE: Record<NewsletterTemplateName, TemplateMeta> = 
     body: "none",
     bodyLabel: "",
     bodyHelp: "",
-    titleHelp: "The name of this digest in the studio and in the reader's mail program."
+    titleHelp: "The name of this digest in the studio and in the reader's email app."
   },
   ANNOUNCEMENT: {
     label: "Announcement",

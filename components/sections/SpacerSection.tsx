@@ -14,7 +14,7 @@
  * in the accessibility tree is a thing a screen reader stops on for no reason.
  */
 
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import type { SpacerSectionData } from "@/lib/sections/schema";
 

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
-import type { AuditAction } from "@prisma/client";
 import {
   ArrowRight,
   BookMarked,
@@ -25,7 +24,10 @@ import {
   type LucideIcon
 } from "lucide-react";
 
-import { prisma } from "@/lib/db";
+import { and } from "@prisma/orm-postgres/orm-client";
+
+import { db } from "@/lib/db";
+import type { AuditAction } from "@/lib/enums";
 import {
   LOG_ARCHIVE_ENTITY_TYPES,
   SCHEDULED_JOB_LABEL,
@@ -34,14 +36,14 @@ import {
 } from "@/lib/audit-actor";
 import { accountLabel } from "@/lib/audit-subject";
 import { requireUser } from "@/lib/auth/current-user";
-import { livePublishableWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
 import { pagePath } from "@/lib/pages";
 import {
   collapseScheduledRows,
   collapsedCount,
   isScheduledProblem,
-  recentActivityWhere,
-  scheduledProblemWhere,
+  recentActivityCondition,
+  scheduledProblemCondition,
   summariseRecentActivity
 } from "@/lib/studio/recent-activity";
 import {
@@ -71,8 +73,8 @@ import { GettingStarted } from "@/components/studio/GettingStarted";
  * The studio dashboard — "what needs me, and what has changed".
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * A SERVER COMPONENT READING PRISMA DIRECTLY, IN ONE BATCH. Twenty questions in one
- * `prisma.$transaction([...])` rather than sixteen awaited queries: sequentially each one pays a full
+ * A SERVER COMPONENT READING THE DATABASE DIRECTLY, IN ONE BATCH. Twenty questions sent at once with
+ * `Promise.all([...])` rather than sixteen awaited queries: sequentially each one pays a full
  * round trip to the database, and on a pooled connection over a network that is most of a second of
  * blank screen for numbers that are all small integers.
  *
@@ -87,7 +89,7 @@ import { GettingStarted } from "@/components/studio/GettingStarted";
  *
  * THE QUERIES ARE UNCONDITIONAL; THE RENDERING IS GATED. Building the batch from a set of predicates
  * would make the returned tuple's shape depend on the reader's role, which TypeScript cannot follow.
- * Counting rows a reader may not see costs one integer inside a transaction that was happening anyway,
+ * Counting rows a reader may not see costs one integer inside a batch that was happening anyway,
  * and nothing leaves the server unless its predicate passes.
  *
  * THE FILTER LINKS DEGRADE GRACEFULLY. `?status=IN_REVIEW` and friends are what the list screens read;
@@ -266,21 +268,23 @@ interface ActivityEntry {
   actor: { name: string; email: string } | null;
 }
 
-/** The audit columns both activity queries read: enough to name the actor and recognise a cron's row. */
-const ACTIVITY_SELECT = {
-  id: true,
-  action: true,
-  entityType: true,
-  entityId: true,
-  entityLabel: true,
-  after: true,
-  actorId: true,
-  actorEmail: true,
-  ipAddress: true,
-  ipHash: true,
-  createdAt: true,
-  actor: { select: { name: true, email: true } }
-} as const;
+const ACTIVITY = db.orm.public.AuditLog.fragment((log) =>
+  log
+    .select(
+      "id",
+      "action",
+      "entityType",
+      "entityId",
+      "entityLabel",
+      "after",
+      "actorId",
+      "actorEmail",
+      "ipAddress",
+      "ipHash",
+      "createdAt"
+    )
+    .include("actor", (actor) => actor.select("name", "email"))
+);
 
 /** One sentence per audit entry: who, what, and what it was called. No enum names, ever. */
 function describeActivity(entry: ActivityEntry): string {
@@ -373,57 +377,57 @@ export default async function StudioDashboardPage() {
   const problemWindowOpened = new Date(now.getTime() - SCHEDULED_PROBLEM_DAYS * 24 * 60 * 60 * 1000);
 
   const [
-    pagesInReview,
-    postsInReview,
-    peopleInReview,
-    projectsInReview,
-    publicationsInReview,
-    eventsInReview,
-    craftsInReview,
-    albumsInReview,
-    areasInReview,
-    pagesPublishingSoon,
-    postsPublishingSoon,
-    newEnquiries,
-    imagesMissingAlt,
+    { n: pagesInReview },
+    { n: postsInReview },
+    { n: peopleInReview },
+    { n: projectsInReview },
+    { n: publicationsInReview },
+    { n: eventsInReview },
+    { n: craftsInReview },
+    { n: albumsInReview },
+    { n: areasInReview },
+    { n: pagesPublishingSoon },
+    { n: postsPublishingSoon },
+    { n: newEnquiries },
+    { n: imagesMissingAlt },
     recentActivityRows,
     scheduledProblemRows,
     navigationLinks,
     livePageSlugs,
-    accessGrants,
-    grantsNeverUsed,
-    failedSignIns,
-    privilegedWithoutTwoFactor
-  ] = await prisma.$transaction([
+    { n: accessGrants },
+    { n: grantsNeverUsed },
+    { n: failedSignIns },
+    { n: privilegedWithoutTwoFactor }
+  ] = await Promise.all([
     // Every count filters soft deletes. A row in the recycle bin is not waiting for anybody.
-    prisma.page.count({ where: { deletedAt: null, status: "IN_REVIEW" } }),
-    prisma.post.count({ where: { deletedAt: null, status: "IN_REVIEW" } }),
-    prisma.person.count({ where: { deletedAt: null, status: "IN_REVIEW" } }),
-    prisma.project.count({ where: { deletedAt: null, status: "IN_REVIEW" } }),
-    prisma.publication.count({ where: { deletedAt: null, status: "IN_REVIEW" } }),
-    prisma.coeEvent.count({ where: { deletedAt: null, status: "IN_REVIEW" } }),
-    prisma.craft.count({ where: { deletedAt: null, status: "IN_REVIEW" } }),
-    prisma.galleryAlbum.count({ where: { deletedAt: null, status: "IN_REVIEW" } }),
-    prisma.researchArea.count({ where: { deletedAt: null, status: "IN_REVIEW" } }),
+    db.orm.public.Page.where({ deletedAt: null, status: "IN_REVIEW" }).aggregate((a) => ({ n: a.count() })),
+    db.orm.public.Post.where({ deletedAt: null, status: "IN_REVIEW" }).aggregate((a) => ({ n: a.count() })),
+    db.orm.public.Person.where({ deletedAt: null, status: "IN_REVIEW" }).aggregate((a) => ({ n: a.count() })),
+    db.orm.public.Project.where({ deletedAt: null, status: "IN_REVIEW" }).aggregate((a) => ({ n: a.count() })),
+    db.orm.public.Publication.where({ deletedAt: null, status: "IN_REVIEW" }).aggregate((a) => ({
+      n: a.count()
+    })),
+    db.orm.public.CoeEvent.where({ deletedAt: null, status: "IN_REVIEW" }).aggregate((a) => ({ n: a.count() })),
+    db.orm.public.Craft.where({ deletedAt: null, status: "IN_REVIEW" }).aggregate((a) => ({ n: a.count() })),
+    db.orm.public.GalleryAlbum.where({ deletedAt: null, status: "IN_REVIEW" }).aggregate((a) => ({
+      n: a.count()
+    })),
+    db.orm.public.ResearchArea.where({ deletedAt: null, status: "IN_REVIEW" }).aggregate((a) => ({
+      n: a.count()
+    })),
 
     // Only `Page` and `Post` carry `publishAt` — the other models have `status` alone, and asking them
-    // for a column they do not have is a Prisma runtime error, not a type error (lib/content.ts).
-    prisma.page.count({
-      where: {
-        deletedAt: null,
-        status: "SCHEDULED",
-        publishAt: { gte: now, lte: soon }
-      }
-    }),
-    prisma.post.count({
-      where: {
-        deletedAt: null,
-        status: "SCHEDULED",
-        publishAt: { gte: now, lte: soon }
-      }
-    }),
+    // for a column they do not have is a type error (lib/content.ts).
+    db.orm.public.Page.where({ deletedAt: null, status: "SCHEDULED" })
+      .where((page) => and(page.publishAt.gte(now), page.publishAt.lte(soon)))
+      .aggregate((a) => ({ n: a.count() })),
+    db.orm.public.Post.where({ deletedAt: null, status: "SCHEDULED" })
+      .where((post) => and(post.publishAt.gte(now), post.publishAt.lte(soon)))
+      .aggregate((a) => ({ n: a.count() })),
 
-    prisma.contactSubmission.count({ where: { deletedAt: null, state: "NEW" } }),
+    db.orm.public.ContactSubmission.where({ deletedAt: null, state: "NEW" }).aggregate((a) => ({
+      n: a.count()
+    })),
 
     /**
      * ⚠ `null` ONLY. An empty string is NOT a missing description, and counting it here is a real defect
@@ -440,61 +444,55 @@ export default async function StudioDashboardPage() {
      * figure that never reaches zero however much work is done is a figure people stop reading, which
      * costs the genuine gaps their only prompt.
      */
-    prisma.mediaAsset.count({
-      where: { deletedAt: null, kind: "IMAGE", altText: null }
-    }),
+    db.orm.public.MediaAsset.where({ deletedAt: null, kind: "IMAGE", altText: null }).aggregate((a) => ({
+      n: a.count()
+    })),
 
     // The log archive's own rows are excluded in the query (lib/studio/recent-activity.ts says why);
     // its problems are read by the next one, for the block above the panel.
-    prisma.auditLog.findMany({
-      take: RECENT_ACTIVITY_SCAN,
-      where: recentActivityWhere(),
-      orderBy: { createdAt: "desc" },
-      select: ACTIVITY_SELECT
-    }),
-    prisma.auditLog.findMany({
-      take: SCHEDULED_PROBLEM_SCAN,
-      where: scheduledProblemWhere(problemWindowOpened),
-      orderBy: { createdAt: "desc" },
-      select: ACTIVITY_SELECT
-    }),
+    db.orm.public.AuditLog.where(recentActivityCondition())
+      .orderBy((log) => log.createdAt.desc())
+      .limit(RECENT_ACTIVITY_SCAN)
+      .with(ACTIVITY)
+      .all(),
+    db.orm.public.AuditLog.where(scheduledProblemCondition(problemWindowOpened))
+      .orderBy((log) => log.createdAt.desc())
+      .limit(SCHEDULED_PROBLEM_SCAN)
+      .with(ACTIVITY)
+      .all(),
 
     // The cheap half of a link check: the menus are one small table, and the published pages are the
     // only destinations that can be verified without a query per collection.
-    prisma.navigationItem.findMany({
-      where: { isVisible: true, isExternal: false },
-      select: { id: true, label: true, href: true, location: true }
-    }),
-    prisma.page.findMany({ where: livePublishableWhere(now), select: { slug: true } }),
+    db.orm.public.NavigationItem.where({ isVisible: true, isExternal: false })
+      .select("id", "label", "href", "location")
+      .all(),
+    db.orm.public.Page.where(livePublishable(now)).select("slug").all(),
 
     /**
      * The four master-administrator figures.
      *
      * They are asked UNCONDITIONALLY, like everything above, because building the batch from the
      * reader's role would make the returned tuple's shape depend on it and TypeScript cannot follow
-     * that. Four integers cost nothing inside a transaction that was happening anyway, and none of them
+     * that. Four integers cost nothing inside a batch that was happening anyway, and none of them
      * leaves the server unless `isMasterAdmin` passes.
      */
 
     // Live grants. A revoked row is kept so the record of who was once allowed in survives
     // (prisma/schema.prisma), so "can sign in" is the ones without a revocation.
-    prisma.studioAccess.count({ where: { revokedAt: null } }),
+    db.orm.public.StudioAccess.where({ revokedAt: null }).aggregate((a) => ({ n: a.count() })),
     // A grant nobody has ever used. The single most useful figure on the access screen: an access list
     // that cannot be pruned is one that only ever grows.
-    prisma.studioAccess.count({ where: { revokedAt: null, lastSignInAt: null } }),
-    prisma.auditLog.count({
-      where: { action: "LOGIN_FAILED", createdAt: { gte: signInWindowOpened } }
-    }),
+    db.orm.public.StudioAccess.where({ revokedAt: null, lastSignInAt: null }).aggregate((a) => ({
+      n: a.count()
+    })),
+    db.orm.public.AuditLog.where({ action: "LOGIN_FAILED" })
+      .where((log) => log.createdAt.gte(signInWindowOpened))
+      .aggregate((a) => ({ n: a.count() })),
     // Both top tiers, counted together: what matters is that the accounts which can change who gets in,
     // or what everybody may do, are behind more than a password.
-    prisma.user.count({
-      where: {
-        deletedAt: null,
-        isActive: true,
-        twoFactorEnabled: false,
-        role: { in: ["ADMINISTRATOR", "MASTER_ADMIN"] }
-      }
-    })
+    db.orm.public.User.where({ deletedAt: null, isActive: true, twoFactorEnabled: false })
+      .where((account) => account.role.in(["ADMINISTRATOR", "MASTER_ADMIN"]))
+      .aggregate((a) => ({ n: a.count() }))
   ]);
 
   const livePagePaths = new Set(livePageSlugs.map((row) => pagePath(row.slug)));

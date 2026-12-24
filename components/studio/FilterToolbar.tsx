@@ -52,7 +52,7 @@ import {
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FilterX, X } from "lucide-react";
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 
 import { STATUS_LABELS } from "@/lib/content";
 import { cn } from "@/lib/utils";

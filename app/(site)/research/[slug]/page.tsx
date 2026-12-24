@@ -36,7 +36,8 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { Prisma, ProjectStatus, PublicationKind } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { and, type CollectionRowOf, type Condition } from "@prisma/orm-postgres/orm-client";
 import {
   ArrowRight,
   BookOpen,
@@ -63,15 +64,17 @@ import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { publicationDisplayVenue } from "@/lib/citation";
 import { liveStatusWhere } from "@/lib/content";
+import { db } from "@/lib/db";
+import type { ProjectStatus, PublicationKind } from "@/lib/enums";
 import { listablePersonWhere } from "@/lib/people/roster";
-import { prisma } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import type { MediaLike } from "@/lib/media/url";
 import { parseRichText, richTextExcerpt } from "@/lib/richtext";
 import { pageMetadata } from "@/lib/seo";
 import { truncateWords } from "@/lib/utils";
+import type { Contract } from "@/prisma/contract.d";
 
 /** Five minutes. Long enough to be worth caching, short enough that a correction is not a mystery. */
 export const revalidate = 300;
@@ -95,41 +98,44 @@ const RELATED_LIMIT = 6;
  * come from the one shared fragment in lib/media/select.ts; the local copy this alias replaced omitted
  * the crop and silently rendered every image uncropped.
  */
-const mediaSelect = MEDIA_IMAGE_SELECT;
+const mediaSelect = MEDIA_IMAGE;
 
-const projectCardSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  tagline: true,
-  summary: true,
-  state: true,
-  progress: true,
-  startedOn: true,
-  endedOn: true,
-  cover: { select: mediaSelect },
-  /**
-   * The cover's id and its per-screen framing, fetched WITH the cover.
-   *
-   * `coverId` as well as the joined row because `pictureFromMap` looks the base photograph up by id like
-   * any other — see `withBaseAsset` in lib/media/framing.ts. Omitting `coverScreens` would leave a project
-   * somebody has framed rendering unframed on THIS page only while the projects index drew it correctly,
-   * which is the failure the header of scripts/media-select-check.ts describes.
-   */
-  coverId: true,
-  coverScreens: true
-} satisfies Prisma.ProjectSelect;
+const projectCardSelect = db.orm.public.Project.fragment((projects) =>
+  projects
+    .select(
+      "id",
+      "slug",
+      "title",
+      "tagline",
+      "summary",
+      "state",
+      "progress",
+      "startedOn",
+      "endedOn",
+      /**
+       * The cover's id and its per-screen framing, fetched WITH the cover.
+       *
+       * `coverId` as well as the joined row because `pictureFromMap` looks the base photograph up by id
+       * like any other — see `withBaseAsset` in lib/media/framing.ts. Omitting `coverScreens` would leave
+       * a project somebody has framed rendering unframed on THIS page only while the projects index drew
+       * it correctly, which is the failure the header of scripts/media-select-check.ts describes.
+       */
+      "coverId",
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(mediaSelect))
+);
 
-type ProjectCardRow = Prisma.ProjectGetPayload<{ select: typeof projectCardSelect }>;
+type ProjectCardRow = CollectionRowOf<ReturnType<typeof projectCardSelect>>;
 
 /**
  * A project cover's stored framing, out of its JSONB column.
  *
- * A cast rather than a parse. `Prisma.JsonValue` carries no shape, and the render side is built to
+ * A cast rather than a parse. `JsonValue` carries no shape, and the render side is built to
  * tolerate that: every bucket is read through optional access and `storedCrop`, so a hand-edited row
  * degrades to "nothing framed" rather than drawing a broken frame (lib/media/screens.ts).
  */
-function coverFraming(value: Prisma.JsonValue | null | undefined): ScreenFraming | null {
+function coverFraming(value: JsonValue | null | undefined): ScreenFraming | null {
   return (value ?? null) as unknown as ScreenFraming | null;
 }
 
@@ -138,44 +144,62 @@ function coverFraming(value: Prisma.JsonValue | null | undefined): ScreenFraming
  * identifier columns to punctuate one line correctly. Trimming this to "what is visible" would
  * silently degrade every reference on the page.
  */
-const publicationRowSelect = {
-  id: true,
-  slug: true,
-  kind: true,
-  title: true,
-  authorLine: true,
-  venue: true,
-  publisher: true,
-  volume: true,
-  issue: true,
-  pages: true,
-  year: true,
-  month: true,
-  doi: true,
-  isbn: true,
-  issn: true,
-  patentNumber: true,
-  arxivId: true,
-  url: true
-} satisfies Prisma.PublicationSelect;
+const publicationRowSelect = db.orm.public.Publication.fragment((publications) =>
+  publications.select(
+    "id",
+    "slug",
+    "kind",
+    "title",
+    "authorLine",
+    "venue",
+    "publisher",
+    "volume",
+    "issue",
+    "pages",
+    "year",
+    "month",
+    "doi",
+    "isbn",
+    "issn",
+    "patentNumber",
+    "arxivId",
+    "url"
+  )
+);
 
-type PublicationRow = Prisma.PublicationGetPayload<{ select: typeof publicationRowSelect }>;
+type PublicationRow = CollectionRowOf<ReturnType<typeof publicationRowSelect>>;
 
-const personCardSelect = {
-  id: true,
-  slug: true,
-  name: true,
-  designation: true,
-  department: true,
-  // The portrait's id and its framing, for the reason `coverId`/`coverScreens` are on the project select
-  // above: the cards below draw these as 4:5 portraits, and a select that omits the framing renders a
-  // framed portrait unframed on this page alone — silently, which is the whole failure mode.
-  photoId: true,
-  photoScreens: true,
-  photo: { select: mediaSelect }
-} satisfies Prisma.PersonSelect;
+const personCardSelect = db.orm.public.Person.fragment((people) =>
+  people
+    .select(
+      "id",
+      "slug",
+      "name",
+      "designation",
+      "department",
+      // The portrait's id and its framing, for the reason `coverId`/`coverScreens` are on the project
+      // select above: the cards below draw these as 4:5 portraits, and a select that omits the framing
+      // renders a framed portrait unframed on this page alone — silently, which is the whole failure mode.
+      "photoId",
+      "photoScreens"
+    )
+    .include("photo", (photo) => photo.with(mediaSelect))
+);
 
-type PersonCardRow = Prisma.PersonGetPayload<{ select: typeof personCardSelect }>;
+type PersonCardRow = CollectionRowOf<ReturnType<typeof personCardSelect>>;
+
+interface StatusColumns {
+  readonly deletedAt: { isNull(): Condition<Contract> };
+  readonly status: { eq(value: "PUBLISHED"): Condition<Contract> };
+}
+
+/**
+ * `liveStatusWhere()` as a condition, for the one place a plain object cannot go: inside an `and` beside
+ * a relation filter, where the publication state and the relation must hold for the SAME row.
+ */
+function liveStatus(row: StatusColumns) {
+  return and(row.deletedAt.isNull(), row.status.eq("PUBLISHED"));
+}
 
 /**
  * The stage, as a word, a glyph and a tone — in that order of importance. Colour never carries the
@@ -216,32 +240,33 @@ const KIND_LABEL: Record<PublicationKind, string> = {
  */
 const loadArea = cache(async (slug: string) => {
   const live = liveStatusWhere();
-  return prisma.researchArea.findFirst({
+  return db.orm.public.ResearchArea
     // The publication filter is not optional and is never hand-rolled (contract §9). A draft area must
     // 404 rather than be readable by anyone who guesses its slug.
-    where: { ...live, slug },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      summary: true,
-      body: true,
-      accentColor: true,
-      publishedAt: true,
-      updatedAt: true,
-      cover: { select: mediaSelect },
+    .where({ ...live, slug })
+    .select(
+      "id",
+      "slug",
+      "title",
+      "summary",
+      "body",
+      "accentColor",
+      "publishedAt",
+      "updatedAt",
       /**
        * The cover's id and its per-screen framing, for the reason they are on `projectCardSelect` above —
-       * and this is the surface the feature exists for: `PageHero`'s dark tone draws the cover full-bleed,
-       * so one rectangle would have to serve a frame running from roughly 0.5:1 on a phone to 2.5:1 on a
-       * wide desktop.
+       * and this is the surface the feature exists for: `PageHero`'s dark tone draws the cover
+       * full-bleed, so one rectangle would have to serve a frame running from roughly 0.5:1 on a phone to
+       * 2.5:1 on a wide desktop.
        */
-      coverId: true,
-      coverScreens: true,
-      // Filtered counts, so the figures agree with the lists below and no draft is advertised.
-      _count: { select: { projects: { where: live }, publications: { where: live } } }
-    }
-  });
+      "coverId",
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(mediaSelect))
+    // Filtered counts, so the figures agree with the lists below and no draft is advertised.
+    .include("projects", (projects) => projects.where(live).count())
+    .include("publications", (publications) => publications.where(live).count())
+    .first();
 });
 
 interface AreaPageProps {
@@ -283,74 +308,93 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
 
   const live = liveStatusWhere();
 
-  const [projects, publications, memberships, sharingAreas, otherAreas, areaMembers] = await Promise.all([
-    prisma.project.findMany({
-      where: { ...live, researchAreaId: area.id },
+  const inThisArea = { ...live, researchAreaId: area.id };
+  const otherLiveAreas = db.orm.public.ResearchArea.where(live).where((other) => other.id.neq(area.id));
+
+  const [projects, publications, membershipRows, sharingAreas, otherAreas, areaMemberRows] = await Promise.all([
+    db.orm.public.Project.where(inThisArea)
       // Featured first, then most recently started — the same ordering the projects index uses, so a
       // project does not change position between the two pages. `nulls: "last"` is load-bearing:
       // Postgres sorts NULLs FIRST on a DESC order, so a project with no start date would otherwise
-      // head a list ordered by recency.
-      orderBy: [
-        { isFeatured: "desc" },
-        { startedOn: { sort: "desc", nulls: "last" } },
-        { id: "asc" }
-      ],
-      take: PROJECT_LIMIT,
-      select: projectCardSelect
-    }),
-    prisma.publication.findMany({
-      where: { ...live, researchAreaId: area.id },
-      orderBy: [{ year: "desc" }, { month: { sort: "desc", nulls: "last" } }, { title: "asc" }],
-      take: PUBLICATION_LIMIT,
-      select: publicationRowSelect
-    }),
-    prisma.projectMember.findMany({
+      // head a list ordered by recency. A boolean has no order of its own in Prisma 8, so `isFeatured`
+      // is ordered as 0/1.
+      .orderBy([
+        (project, { fns }) => fns.raw`${project.isFeatured}::int`.returns("pg/int4@1").desc(),
+        (project) => project.startedOn.desc({ nulls: "last" }),
+        (project) => project.id.asc()
+      ])
+      .limit(PROJECT_LIMIT)
+      .with(projectCardSelect)
+      .all(),
+    db.orm.public.Publication.where(inThisArea)
+      .orderBy([
+        (publication) => publication.year.desc(),
+        (publication) => publication.month.desc({ nulls: "last" }),
+        (publication) => publication.title.asc()
+      ])
+      .limit(PUBLICATION_LIMIT)
+      .with(publicationRowSelect)
+      .all(),
+    db.orm.public.ProjectMember
       // A person is in this list because a PUBLISHED project of theirs sits in this area and their own
       // record is published and visible. `isVisible` is a second, editor-facing switch beside
       // publication state: somebody can have a citable page and still be kept out of every listing.
-      where: {
-        project: { ...live, researchAreaId: area.id },
-        person: { ...live, isVisible: true }
-      },
-      orderBy: [{ person: { sortOrder: "asc" } }, { person: { name: "asc" } }, { personId: "asc" }],
+      .where((member) => member.project.some(inThisArea))
+      .where((member) => member.person.some({ ...live, isVisible: true }))
+      .orderBy([
+        (member) => member.person.sortOrder.asc(),
+        (member) => member.person.name.asc(),
+        (member) => member.personId.asc()
+      ])
       // One more than the cap, so "did this scan stop early?" is a fact rather than a guess.
-      take: MEMBERSHIP_SCAN_LIMIT + 1,
-      select: { personId: true, person: { select: personCardSelect } }
-    }),
+      .limit(MEMBERSHIP_SCAN_LIMIT + 1)
+      .select("personId")
+      .include("person", (person) => person.with(personCardSelect))
+      .all(),
     // Areas that share at least one researcher with this one, through published projects on both
     // sides. A real relationship, computed — see the header.
-    prisma.researchArea.findMany({
-      where: {
-        ...live,
-        id: { not: area.id },
-        projects: {
-          some: {
-            ...live,
-            members: {
-              some: { person: { ...live, isVisible: true, projects: { some: { project: { ...live, researchAreaId: area.id } } } } }
-            }
-          }
-        }
-      },
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }, { id: "asc" }],
+    otherLiveAreas
+      .where((other) =>
+        other.projects.some((project) =>
+          and(
+            liveStatus(project),
+            project.members.some((member) =>
+              member.person.some((person) =>
+                and(
+                  liveStatus(person),
+                  person.isVisible.eq(true),
+                  person.projects.some((membership) => membership.project.some(inThisArea))
+                )
+              )
+            )
+          )
+        )
+      )
+      .orderBy([(other) => other.sortOrder.asc(), (other) => other.title.asc(), (other) => other.id.asc()])
       // One more than the cap, so "are there more of these?" is a fact rather than a guess.
-      take: RELATED_LIMIT + 1,
-      select: { id: true, slug: true, title: true, summary: true }
-    }),
+      .limit(RELATED_LIMIT + 1)
+      .select("id", "slug", "title", "summary")
+      .all(),
     // The fallback row. Fetched unconditionally so both possibilities cost ONE round trip together;
     // it is discarded when the computed row above found anything.
-    prisma.researchArea.findMany({
-      where: { ...live, id: { not: area.id } },
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }, { id: "asc" }],
-      take: RELATED_LIMIT + 1,
-      select: { id: true, slug: true, title: true, summary: true }
-    }),
-    prisma.researchAreaMember.findMany({
-      where: { researchAreaId: area.id, person: listablePersonWhere() },
-      orderBy: [{ position: "asc" }, { personId: "asc" }],
-      select: { personId: true, role: true, person: { select: personCardSelect } }
-    })
+    otherLiveAreas
+      .orderBy([(other) => other.sortOrder.asc(), (other) => other.title.asc(), (other) => other.id.asc()])
+      .limit(RELATED_LIMIT + 1)
+      .select("id", "slug", "title", "summary")
+      .all(),
+    // The people an editor named on the area, in their order and with their role (see the header).
+    db.orm.public.ResearchAreaMember.where({ researchAreaId: area.id })
+      .where((member) => member.person.some(listablePersonWhere()))
+      .orderBy([(member) => member.position.asc(), (member) => member.personId.asc()])
+      .select("personId", "role")
+      .include("person", (person) => person.with(personCardSelect))
+      .all()
   ]);
+
+  // A to-one include is typed as possibly null. `ProjectMember.person` is a required relation (a
+  // non-null foreign key), so no such row exists; one is dropped rather than asserted.
+  const memberships = membershipRows.flatMap((row) => (row.person ? [{ ...row, person: row.person }] : []));
+  const areaMembers = areaMemberRows.flatMap((row) => (row.person ? [{ ...row, person: row.person }] : []));
 
   /**
    * Every framing this page draws, gathered before a single query is issued.
@@ -408,8 +452,8 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
     withBaseAsset(framingMedia, area.coverId, area.cover)
   );
 
-  const projectTotal = area._count.projects;
-  const publicationTotal = area._count.publications;
+  const projectTotal = area.projects;
+  const publicationTotal = area.publications;
   const projectsHidden = Math.max(0, projectTotal - projects.length);
   const publicationsHidden = Math.max(0, publicationTotal - publications.length);
 

@@ -18,8 +18,8 @@
  * "48,00,000" and "500 000" are all things an editor may legitimately have typed, and all three survive
  * this page unchanged.
  *
- * EVERY NESTED LIST IS CAPPED AND EVERY CAP IS STATED. The counts come from filtered `_count`
- * aggregates in the same query, so the sentence is "showing 12 of 27" rather than "there may be more" —
+ * EVERY NESTED LIST IS CAPPED AND EVERY CAP IS STATED. The counts come from filtered counts
+ * (`combine`) in the same query, so the sentence is "showing 12 of 27" rather than "there may be more" —
  * a list that quietly stops is indistinguishable from a project with twelve people on it (contract
  * §1.6). The counts carry the same publication filters as the lists, so no figure advertises a draft.
  *
@@ -42,7 +42,12 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { MediaKind, Prisma, ProjectStatus, PublicationKind } from "@prisma/client";
+import {
+  and,
+  or,
+  type Condition,
+  type ModelAccessor
+} from "@prisma/orm-postgres/orm-client";
 import {
   Building2,
   CalendarClock,
@@ -62,6 +67,7 @@ import {
   type LucideIcon
 } from "lucide-react";
 
+import type { MediaKind, ProjectStatus, PublicationKind } from "@/lib/enums";
 import { Reveal } from "@/components/motion/Reveal";
 import { CardGrid } from "@/components/site/CardGrid";
 import { DefinitionList, type DefinitionItem } from "@/components/site/DefinitionList";
@@ -82,16 +88,17 @@ import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { publicationDisplayVenue } from "@/lib/citation";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_FIGURE_COLUMNS, MEDIA_IMAGE, MEDIA_VARIANTS } from "@/lib/media/select";
 import { publicObjectUrl } from "@/lib/media/url";
 import { attachedFilmSettings } from "@/lib/media/video";
 import { parseRichText, richTextExcerpt } from "@/lib/richtext";
 import { pageMetadata } from "@/lib/seo";
 import { formatBytes, truncateWords } from "@/lib/utils";
 import { safeExternalHref } from "@/lib/safe-href";
+import type { Contract } from "@/prisma/contract.d";
 
 /** Five minutes. Long enough to be worth caching, short enough that a correction is not a mystery. */
 export const revalidate = 300;
@@ -133,7 +140,7 @@ function formatDate(value: Date | null): string | null {
  * `variants` is not optional: without it `pickVariant` has nothing to choose from and every image falls
  * back to the full-size ORIGINAL — a 6 MB photograph inside a 320px card.
  */
-const mediaSelect = MEDIA_IMAGE_SELECT;
+const mediaSelect = MEDIA_IMAGE;
 
 const STAGE: Record<ProjectStatus, { label: string; tone: BadgeTone; icon: LucideIcon }> = {
   PROPOSED: { label: "Proposed", tone: "neutral", icon: Lightbulb },
@@ -206,36 +213,32 @@ const loadProject = cache(async (slug: string) => {
   const live = liveStatusWhere();
   const now = new Date();
   /** The download gate, written once and used by both the list and its count. */
-  const publicFile: Prisma.FileAssetWhereInput = {
-    deletedAt: null,
-    isPublic: true,
-    OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
-  };
-  const publishedPerson: Prisma.PersonWhereInput = { ...live, isVisible: true };
-  const visiblePartner: Prisma.PartnerWhereInput = { deletedAt: null, isVisible: true };
-  const presentAsset: Prisma.MediaAssetWhereInput = { deletedAt: null };
+  const publicFile = (file: ModelAccessor<Contract, "FileAsset", "public">) =>
+    and(file.deletedAt.isNull(), file.isPublic.eq(true), or(file.expiresAt.isNull(), file.expiresAt.gt(now)));
+  const publishedPerson = { ...live, isVisible: true };
+  const visiblePartner = { deletedAt: null, isVisible: true };
+  const presentAsset = { deletedAt: null };
 
-  return prisma.project.findFirst({
+  const row = await db.orm.public.Project
     // Never hand-rolled (contract §9). A draft project must 404 rather than be readable by anyone who
     // guesses its address.
-    where: { ...live, slug },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      tagline: true,
-      summary: true,
-      body: true,
-      state: true,
-      progress: true,
-      fundingBody: true,
-      fundingAmount: true,
-      fundingCurrency: true,
-      startedOn: true,
-      endedOn: true,
-      publishedAt: true,
-      updatedAt: true,
-      cover: { select: mediaSelect },
+    .where({ ...live, slug })
+    .select(
+      "id",
+      "slug",
+      "title",
+      "tagline",
+      "summary",
+      "body",
+      "state",
+      "progress",
+      "fundingBody",
+      "fundingAmount",
+      "fundingCurrency",
+      "startedOn",
+      "endedOn",
+      "publishedAt",
+      "updatedAt",
       /**
        * The cover's id and its per-screen framing.
        *
@@ -244,165 +247,209 @@ const loadProject = cache(async (slug: string) => {
        * feature exists for: `PageHero`'s dark tone draws the cover full-bleed, so one rectangle has to
        * serve a frame running from roughly 0.5:1 on a phone to 2.5:1 on a wide desktop.
        */
-      coverId: true,
-      coverScreens: true,
+      "coverId",
+      "coverScreens",
       // The id as well as the relation: the related block filters other projects by it, and a filter
-      // written as `researchArea: { slug }` would join the areas table again to reach a column this
-      // row already carries.
-      researchAreaId: true,
-      researchArea: { select: { slug: true, title: true } },
+      // written through `researchArea` would join the areas table again to reach a column this row
+      // already carries.
+      "researchAreaId"
+    )
+    .include("cover", (cover) => cover.with(mediaSelect))
+    .include("researchArea", (area) => area.select("slug", "title"))
 
-      members: {
-        where: { person: publishedPerson },
-        orderBy: [{ position: "asc" }, { personId: "asc" }],
-        take: TEAM_LIMIT,
-        select: {
-          role: true,
-          person: {
-            select: {
-              id: true,
-              slug: true,
-              name: true,
-              designation: true,
-              // The portrait's id and framing, for the same reason the cover's are selected above: the
-              // team cards draw these photographs as 4:5 portraits, and a select that omits the framing
-              // renders them unframed on this page alone — silently, which is the whole failure mode.
-              photoId: true,
-              photoScreens: true,
-              photo: { select: mediaSelect }
-            }
-          }
-        }
-      },
+    // Each list is fetched with its FILTERED count beside it (`combine`), the count carrying the
+    // identical predicate to the list, so "showing 12 of 27" counts the same 27 rows the list is drawn
+    // from and never advertises a draft or a private file.
+    .include("members", (members) => {
+      const shown = members.where((member) => member.person.some(publishedPerson));
+      return members.combine({
+        items: shown
+          .orderBy([(member) => member.position.asc(), (member) => member.personId.asc()])
+          .limit(TEAM_LIMIT)
+          .select("role")
+          .include("person", (person) =>
+            person
+              .select(
+                "id",
+                "slug",
+                "name",
+                "designation",
+                // The portrait's id and framing, for the same reason the cover's are selected above: the
+                // team cards draw these photographs as 4:5 portraits, and a select that omits the framing
+                // renders them unframed on this page alone — silently, which is the whole failure mode.
+                "photoId",
+                "photoScreens"
+              )
+              .include("photo", (photo) => photo.with(mediaSelect))
+          ),
+        total: shown.count()
+      });
+    })
 
-      milestones: {
-        orderBy: [{ position: "asc" }, { id: "asc" }],
-        take: MILESTONE_LIMIT,
-        select: { id: true, title: true, detail: true, dueOn: true, completedOn: true }
-      },
+    .include("milestones", (milestones) =>
+      milestones.combine({
+        items: milestones
+          .orderBy([(milestone) => milestone.position.asc(), (milestone) => milestone.id.asc()])
+          .limit(MILESTONE_LIMIT)
+          .select("id", "title", "detail", "dueOn", "completedOn"),
+        total: milestones.count()
+      })
+    )
 
-      media: {
-        where: { asset: presentAsset },
-        orderBy: [{ position: "asc" }, { assetId: "asc" }],
-        take: MEDIA_LIMIT,
-        select: {
-          caption: true,
-          /**
-           * This ROW's per-screen framing, in the same select as the photograph it frames — the pairing
-           * rule the header of scripts/media-select-check.ts exists to enforce. It is on the join row
-           * rather than on the file because the same photograph is framed one way in this gallery and
-           * another in an album. The base id comes from `asset.id` below, which this select already asks
-           * for, so there is no second copy of it here.
-           */
-          assetScreens: true,
-          asset: {
-            select: {
-              id: true,
-              kind: true,
-              // The stored type, so a `<source>` element can declare it. Without it the browser has to
-              // sniff the container, and a codec it cannot play is discovered only after the fetch.
-              mimeType: true,
-              caption: true,
-              credit: true,
-              ...mediaSelect
-            }
-          }
-        }
-      },
+    .include("media", (media) => {
+      const shown = media.where((placement) => placement.asset.some(presentAsset));
+      return media.combine({
+        items: shown
+          .orderBy([(placement) => placement.position.asc(), (placement) => placement.assetId.asc()])
+          .limit(MEDIA_LIMIT)
+          .select(
+            "caption",
+            /**
+             * This ROW's per-screen framing, in the same select as the photograph it frames — the pairing
+             * rule the header of scripts/media-select-check.ts exists to enforce. It is on the join row
+             * rather than on the file because the same photograph is framed one way in this gallery and
+             * another in an album. The base id comes from `asset.id` below, which this select already asks
+             * for, so there is no second copy of it here.
+             */
+            "assetScreens"
+          )
+          .include("asset", (asset) =>
+            asset
+              .select(
+                "id",
+                "kind",
+                // The stored type, so a `<source>` element can declare it. Without it the browser has to
+                // sniff the container, and a codec it cannot play is discovered only after the fetch.
+                "mimeType",
+                ...MEDIA_FIGURE_COLUMNS
+              )
+              .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+          ),
+        total: shown.count()
+      });
+    })
 
-      files: {
-        where: { file: publicFile },
-        orderBy: [{ position: "asc" }, { fileId: "asc" }],
-        take: FILE_LIMIT,
-        select: {
-          file: {
-            select: {
-              id: true,
-              title: true,
-              slug: true,
-              description: true,
-              category: true,
+    .include("files", (files) => {
+      const shown = files.where((attachment) => attachment.file.some(publicFile));
+      return files.combine({
+        items: shown
+          .orderBy([(attachment) => attachment.position.asc(), (attachment) => attachment.fileId.asc()])
+          .limit(FILE_LIMIT)
+          .select("fileId")
+          .include("file", (file) =>
+            file
+              .select("id", "title", "slug", "description", "category")
               // The NEWEST version only: a downloads list shows what you would get if you pressed it,
               // and the download route resolves the newest version too.
-              versions: {
-                orderBy: { version: "desc" },
-                take: 1,
-                select: { version: true, fileName: true, byteSize: true }
-              }
-            }
-          }
-        }
-      },
+              .include("versions", (versions) =>
+                versions
+                  .orderBy((version) => version.version.desc())
+                  .limit(1)
+                  .select("version", "fileName", "byteSize")
+              )
+          ),
+        total: shown.count()
+      });
+    })
 
-      publications: {
-        where: live,
-        orderBy: [{ year: "desc" }, { month: { sort: "desc", nulls: "last" } }, { title: "asc" }],
-        take: PUBLICATION_LIMIT,
-        select: {
-          id: true,
-          slug: true,
-          kind: true,
-          title: true,
-          authorLine: true,
-          venue: true,
-          publisher: true,
-          volume: true,
-          issue: true,
-          pages: true,
-          year: true,
-          month: true,
-          doi: true,
-          isbn: true,
-          issn: true,
-          patentNumber: true,
-          arxivId: true,
-          url: true
-        }
-      },
+    .include("publications", (publications) => {
+      const shown = publications.where(live);
+      return publications.combine({
+        items: shown
+          .orderBy([
+            (publication) => publication.year.desc(),
+            (publication) => publication.month.desc({ nulls: "last" }),
+            (publication) => publication.title.asc()
+          ])
+          .limit(PUBLICATION_LIMIT)
+          .select(
+            "id",
+            "slug",
+            "kind",
+            "title",
+            "authorLine",
+            "venue",
+            "publisher",
+            "volume",
+            "issue",
+            "pages",
+            "year",
+            "month",
+            "doi",
+            "isbn",
+            "issn",
+            "patentNumber",
+            "arxivId",
+            "url"
+          ),
+        total: shown.count()
+      });
+    })
 
-      partners: {
-        where: { partner: visiblePartner },
-        orderBy: [{ position: "asc" }, { partnerId: "asc" }],
-        take: PARTNER_LIMIT,
-        select: {
-          partner: {
-            select: {
-              id: true,
-              name: true,
-              url: true,
-              category: true,
-              // The logo's id and framing, for the same reason the portrait's are selected above: this
-              // wall draws the marks as 3:2 images, and a select that omits the framing renders them
-              // unframed on this page alone — silently, which is the whole failure mode.
-              logoId: true,
-              logoScreens: true,
-              logo: { select: mediaSelect }
-            }
-          }
-        }
-      },
+    .include("partners", (partners) => {
+      const shown = partners.where((link) => link.partner.some(visiblePartner));
+      return partners.combine({
+        items: shown
+          .orderBy([(link) => link.position.asc(), (link) => link.partnerId.asc()])
+          .limit(PARTNER_LIMIT)
+          .select("partnerId")
+          .include("partner", (partner) =>
+            partner
+              .select(
+                "id",
+                "name",
+                "url",
+                "category",
+                // The logo's id and framing, for the same reason the portrait's are selected above: this
+                // wall draws the marks as 3:2 images, and a select that omits the framing renders them
+                // unframed on this page alone — silently, which is the whole failure mode.
+                "logoId",
+                "logoScreens"
+              )
+              .include("logo", (logo) => logo.with(mediaSelect))
+          ),
+        total: shown.count()
+      });
+    })
 
-      faqs: {
-        orderBy: [{ position: "asc" }, { id: "asc" }],
-        take: FAQ_LIMIT,
-        select: { id: true, question: true, answer: true }
-      },
+    .include("faqs", (faqs) =>
+      faqs.combine({
+        items: faqs
+          .orderBy([(faq) => faq.position.asc(), (faq) => faq.id.asc()])
+          .limit(FAQ_LIMIT)
+          .select("id", "question", "answer"),
+        total: faqs.count()
+      })
+    )
+    .first();
 
-      // FILTERED counts, carrying the identical predicates to the lists above, so "showing 12 of 27"
-      // counts the same 27 rows the list is drawn from and never advertises a draft or a private file.
-      _count: {
-        select: {
-          members: { where: { person: publishedPerson } },
-          milestones: true,
-          media: { where: { asset: presentAsset } },
-          files: { where: { file: publicFile } },
-          publications: { where: live },
-          partners: { where: { partner: visiblePartner } },
-          faqs: true
-        }
-      }
+  if (!row) return null;
+
+  /**
+   * The lists as the page reads them, with their counts under `counts`.
+   *
+   * A to-one include is typed as possibly null. Every join row here has a required relation (a non-null
+   * foreign key, cascading on delete), so no such row exists; one is dropped rather than asserted.
+   */
+  return {
+    ...row,
+    members: row.members.items.flatMap((member) => (member.person ? [{ ...member, person: member.person }] : [])),
+    milestones: row.milestones.items,
+    media: row.media.items.flatMap((placement) => (placement.asset ? [{ ...placement, asset: placement.asset }] : [])),
+    files: row.files.items.flatMap((attachment) => (attachment.file ? [{ ...attachment, file: attachment.file }] : [])),
+    publications: row.publications.items,
+    partners: row.partners.items.flatMap((link) => (link.partner ? [{ ...link, partner: link.partner }] : [])),
+    faqs: row.faqs.items,
+    counts: {
+      members: row.members.total,
+      milestones: row.milestones.total,
+      media: row.media.total,
+      files: row.files.total,
+      publications: row.publications.total,
+      partners: row.partners.total,
+      faqs: row.faqs.total
     }
-  });
+  };
 });
 
 type ProjectRow = NonNullable<Awaited<ReturnType<typeof loadProject>>>;
@@ -456,7 +503,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
    * fetches only the alternate photographs a framing NAMES, and costs no query at all when nothing is
    * framed, which is the overwhelmingly common case (lib/media/framing.ts).
    *
-   * The cast is deliberate: `Prisma.JsonValue` carries no shape, the studio's route validates it with
+   * The cast is deliberate: `JsonValue` carries no shape, the studio's route validates it with
    * `screenFramingField()` on the way in, and the resolver reads every bucket defensively — a
    * hand-edited row degrades to "nothing framed" rather than drawing a broken frame.
    */
@@ -504,37 +551,41 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
    * otherwise one — which is the way this feature usually gets built and the reason it usually has to
    * be taken out again.
    *
-   * ⚠ THE CLAUSES ARE AN EXPLICIT ARRAY. `{}` inside an `OR` matches every published project, so a
-   * project with neither an area nor a team would relate itself to the whole Centre; `OR: []` is the
-   * opposite and matches nothing, which is why the query is SKIPPED rather than run empty.
+   * ⚠ THE CLAUSES ARE AN EXPLICIT ARRAY. An empty condition inside an `or` matches every published
+   * project, so a project with neither an area nor a team would relate itself to the whole Centre; an
+   * empty `or` is no condition at all, which is why the query is SKIPPED rather than run empty.
    *
-   * ⚠ `id: { not: project.id }` — a project listed under its own "related work" heading is the classic
+   * ⚠ `id.neq(project.id)` — a project listed under its own "related work" heading is the classic
    * version of this bug, and it is invisible on a test database with one project in it.
    */
   const teamIds = project.members.map((member) => member.person.id);
 
-  const relatedClauses: Prisma.ProjectWhereInput[] = [];
-  if (project.researchAreaId) relatedClauses.push({ researchAreaId: project.researchAreaId });
-  if (teamIds.length > 0) relatedClauses.push({ members: { some: { personId: { in: teamIds } } } });
+  const { researchAreaId } = project;
+  const relatedClauses: ((row: ModelAccessor<Contract, "Project", "public">) => Condition<Contract>)[] = [];
+  if (researchAreaId) relatedClauses.push((row) => row.researchAreaId.eq(researchAreaId));
+  if (teamIds.length > 0) relatedClauses.push((row) => row.members.some((member) => member.personId.in(teamIds)));
 
   const relatedPool =
     relatedClauses.length > 0
-      ? await prisma.project.findMany({
+      ? await db.orm.public.Project
           // The same filter this project was loaded with, never a hand-rolled one: a draft project
           // must not become readable by sharing a researcher with a published one.
-          where: { ...liveStatusWhere(), id: { not: project.id }, OR: relatedClauses },
+          .where(liveStatusWhere())
+          .where((row) => row.id.neq(project.id))
+          .where((row) => or(...relatedClauses.map((clause) => clause(row))))
           // The projects index's ordering, so a project does not sit in a different place on the two
           // pages. `nulls: "last"` is load-bearing: Postgres sorts NULLs FIRST on a DESC order, so a
-          // project with no start date would otherwise head a list ordered by recency.
-          orderBy: [
-            { isFeatured: "desc" },
-            { startedOn: { sort: "desc", nulls: "last" } },
-            { id: "asc" }
-          ],
+          // project with no start date would otherwise head a list ordered by recency. A boolean has no
+          // order of its own in Prisma 8, so `isFeatured` is ordered as 0/1.
+          .orderBy([
+            (row, { fns }) => fns.raw`${row.isFeatured}::int`.returns("pg/int4@1").desc(),
+            (row) => row.startedOn.desc({ nulls: "last" }),
+            (row) => row.id.asc()
+          ])
           // One MORE than the cap. See RELATED_LIMIT.
-          take: RELATED_LIMIT + 1,
-          select: { slug: true, title: true, tagline: true, summary: true }
-        })
+          .limit(RELATED_LIMIT + 1)
+          .select("slug", "title", "tagline", "summary")
+          .all()
       : [];
 
   const relatedTruncated = relatedPool.length > RELATED_LIMIT;
@@ -580,7 +631,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const gallery = project.media.filter((row) => GALLERY_KINDS.includes(row.asset.kind));
   const videos = project.media.filter((row) => row.asset.kind === "VIDEO");
   const otherAttachments = project.media.length - gallery.length - videos.length;
-  const mediaHidden = Math.max(0, project._count.media - project.media.length);
+  const mediaHidden = Math.max(0, project.counts.media - project.media.length);
 
   /**
    * The gallery's framings, in ONE query for the whole wall.
@@ -767,9 +818,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             ))}
           </ol>
 
-          {project._count.milestones > project.milestones.length ? (
+          {project.counts.milestones > project.milestones.length ? (
             <p className="mt-8 text-sm text-ink-500">
-              Showing the first {project.milestones.length} of {project._count.milestones} milestones
+              Showing the first {project.milestones.length} of {project.counts.milestones} milestones
               recorded against this project.
             </p>
           ) : null}
@@ -818,9 +869,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           ))}
         </CardGrid>
 
-        {project._count.members > project.members.length ? (
+        {project.counts.members > project.members.length ? (
           <p className="mt-8 text-sm text-ink-500">
-            Showing {project.members.length} of {project._count.members} people on this project.
+            Showing {project.members.length} of {project.counts.members} people on this project.
           </p>
         ) : null}
       </section>
@@ -948,7 +999,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <div className="shell">
           <p className="text-sm text-ink-500">
             {mediaHidden > 0
-              ? `This page shows the first ${project.media.length} of ${project._count.media} attachments on this project. `
+              ? `This page shows the first ${project.media.length} of ${project.counts.media} attachments on this project. `
               : null}
             {otherAttachments > 0
               ? `${otherAttachments} ${otherAttachments === 1 ? "attachment is" : "attachments are"} of a kind this page cannot display — an audio file, a document or a 3D model — and ${otherAttachments === 1 ? "is" : "are"} not shown above.`
@@ -971,7 +1022,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           <ul className="grid gap-3">
             {project.files.map((row) => {
               const file = row.file;
-              // `take: 1` on a descending version order, so index 0 is the version a press would
+              // `limit(1)` on a descending version order, so index 0 is the version a press would
               // fetch. Under `noUncheckedIndexedAccess` this is `| undefined`, which is also the real
               // state of a file whose upload never completed.
               const latest = file.versions[0];
@@ -1032,9 +1083,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             })}
           </ul>
 
-          {project._count.files > project.files.length ? (
+          {project.counts.files > project.files.length ? (
             <p className="mt-6 text-sm text-ink-500">
-              Showing {project.files.length} of {project._count.files} published files attached to this
+              Showing {project.files.length} of {project.counts.files} published files attached to this
               project.
             </p>
           ) : null}
@@ -1059,10 +1110,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             ))}
           </ul>
 
-          {project._count.publications > project.publications.length ? (
+          {project.counts.publications > project.publications.length ? (
             <p className="mt-6 text-sm text-ink-500">
               Showing the {project.publications.length} most recent of{" "}
-              {project._count.publications} publications from this project.{" "}
+              {project.counts.publications} publications from this project.{" "}
               <Link href="/publications" className="font-medium text-purple-700 hover:text-purple-800">
                 Search the full bibliography
               </Link>
@@ -1145,9 +1196,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             })}
           </ul>
 
-          {project._count.partners > project.partners.length ? (
+          {project.counts.partners > project.partners.length ? (
             <p className="mt-6 text-sm text-ink-500">
-              Showing {project.partners.length} of {project._count.partners} partners on this project.
+              Showing {project.partners.length} of {project.counts.partners} partners on this project.
             </p>
           ) : null}
         </section>
@@ -1172,9 +1223,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             ))}
           </Accordion>
 
-          {project._count.faqs > project.faqs.length ? (
+          {project.counts.faqs > project.faqs.length ? (
             <p className="mt-6 text-sm text-ink-500">
-              Showing {project.faqs.length} of {project._count.faqs} questions recorded for this
+              Showing {project.faqs.length} of {project.counts.faqs} questions recorded for this
               project.
             </p>
           ) : null}

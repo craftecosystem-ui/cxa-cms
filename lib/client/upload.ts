@@ -43,6 +43,7 @@
 
 import { sha256Base64 } from "@/lib/client/checksum";
 import { asApiClientError, post } from "@/lib/client/fetcher";
+import type { MediaKind } from "@/lib/enums";
 import type { MediaLike } from "@/lib/media/url";
 import { ABSOLUTE_MAX_UPLOAD_BYTES, mediaMaxBytes } from "@/lib/storage/upload-limits";
 import { clamp, formatBytes } from "@/lib/utils";
@@ -71,13 +72,12 @@ export const FINALISE_TIMEOUT_MS = 5 * 60_000;
 export const UPLOAD_CONCURRENCY = 3;
 
 /**
- * `MediaKind` from the Prisma schema, restated as a string union.
+ * `MediaKind` from the Prisma schema, under the name this module's callers use.
  *
- * Deliberately NOT imported from `@prisma/client`: that import pulls the generated client — and the
- * engine bindings it references — into the browser bundle. The two lists must be kept in step by
- * hand, which is cheap because the enum only changes when a new kind of thing can be stored.
+ * A TYPE import from lib/enums.ts, which is client-safe: nothing of the database client reaches the
+ * browser bundle, and the list cannot drift from the schema's.
  */
-export type MediaKindName = "IMAGE" | "VIDEO" | "AUDIO" | "DOCUMENT" | "MODEL_3D" | "PANORAMA";
+export type MediaKindName = MediaKind;
 
 /**
  * The allow-list, and the kind each type implies.

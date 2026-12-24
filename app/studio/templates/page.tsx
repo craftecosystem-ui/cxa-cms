@@ -8,7 +8,7 @@ import { z } from "@/lib/zod";
 
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   findPageTemplate,
   mergePageTemplates,
@@ -23,6 +23,7 @@ import {
 } from "@/lib/page-templates";
 import { canManageStructure } from "@/lib/permissions";
 import { reindexPage } from "@/lib/studio/crud";
+import { startsWith } from "@/lib/sql";
 import { slugify } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -166,20 +167,21 @@ const REMOVED_LIMIT = 25;
  * must not trust an id that was decided when the page was drawn.
  */
 async function readTemplateList(): Promise<PageTemplateListResponse> {
-  const [rows, rowCount, removedRows, removedTotal] = await Promise.all([
-    prisma.pageTemplate.findMany({
-      where: { deletedAt: null },
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      take: ROW_LIMIT
-    }),
-    prisma.pageTemplate.count({ where: { deletedAt: null } }),
-    prisma.pageTemplate.findMany({
-      where: { deletedAt: { not: null } },
-      orderBy: { deletedAt: "desc" },
-      take: REMOVED_LIMIT,
-      select: { id: true, key: true, name: true, blocks: true, deletedAt: true }
-    }),
-    prisma.pageTemplate.count({ where: { deletedAt: { not: null } } })
+  const live = db.orm.public.PageTemplate.where({ deletedAt: null });
+  const binned = db.orm.public.PageTemplate.where((template) => template.deletedAt.isNotNull());
+
+  const [rows, { rowCount }, removedRows, { removedTotal }] = await Promise.all([
+    live
+      .orderBy([(template) => template.sortOrder.asc(), (template) => template.name.asc()])
+      .limit(ROW_LIMIT)
+      .all(),
+    live.aggregate((templates) => ({ rowCount: templates.count() })),
+    binned
+      .orderBy((template) => template.deletedAt.desc())
+      .limit(REMOVED_LIMIT)
+      .select("id", "key", "name", "blocks", "deletedAt")
+      .all(),
+    binned.aggregate((templates) => ({ removedTotal: templates.count() }))
   ]);
 
   const removed: RemovedPageTemplate[] = removedRows.map((row) => ({
@@ -294,10 +296,9 @@ async function createFromTemplate(formData: FormData): Promise<void> {
    */
   const taken = new Set(
     (
-      await prisma.page.findMany({
-        where: { slug: { startsWith: base } },
-        select: { slug: true }
-      })
+      await db.orm.public.Page.where((page) => page.slug.like(startsWith(base)))
+        .select("slug")
+        .all()
     ).map((row) => row.slug)
   );
 

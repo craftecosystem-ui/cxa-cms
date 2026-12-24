@@ -27,7 +27,7 @@ import { useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ExternalLink, Newspaper, Pencil, SearchX, Star, Trash2 } from "lucide-react";
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 
 import { asApiClientError, del } from "@/lib/client/fetcher";
 import type { MediaLike } from "@/lib/media/url";

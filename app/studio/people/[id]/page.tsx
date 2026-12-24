@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { canManageContent, canPublish } from "@/lib/permissions";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -88,45 +88,55 @@ export default async function StudioPersonPage({
 
   const person = isNew
     ? null
-    : await prisma.person.findFirst({
-        where: { id, deletedAt: null },
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          kind: true,
-          designation: true,
-          department: true,
-          bio: true,
-          bioRich: true,
-          researchInterests: true,
-          email: true,
-          phone: true,
-          website: true,
-          linkedin: true,
-          googleScholar: true,
-          orcid: true,
-          github: true,
-          startedOn: true,
-          endedOn: true,
-          sortOrder: true,
-          isVisible: true,
-          status: true,
-          publishedAt: true,
+    : await db.orm.public.Person.where({ id, deletedAt: null })
+        .select(
+          "id",
+          "name",
+          "slug",
+          "kind",
+          "designation",
+          "department",
+          "bio",
+          "bioRich",
+          "researchInterests",
+          "email",
+          "phone",
+          "website",
+          "linkedin",
+          "googleScholar",
+          "orcid",
+          "github",
+          "startedOn",
+          "endedOn",
+          "sortOrder",
+          "isVisible",
+          "status",
+          "publishedAt",
           // The portrait's per-screen framing, so the panel opens on what is actually stored. Fetched with
           // the photograph it frames — a form handed the picture and not the framing would show an empty
           // panel over a framed portrait and invite an editor to set it again.
-          photoScreens: true,
-          // `fileName` on top of the shared fragment: the media picker shows it beside the thumbnail.
-          photo: { select: { ...MEDIA_IMAGE_SELECT_WITH_ID, fileName: true } },
-          _count: { select: { projects: true, publications: true, events: true } },
-          verticals: {
-            where: { researchArea: { deletedAt: null } },
-            orderBy: [{ researchArea: { sortOrder: "asc" } }, { researchArea: { title: "asc" } }],
-            select: { role: true, researchArea: { select: { id: true, title: true } } }
-          }
-        }
-      });
+          "photoScreens"
+        )
+        // `fileName` on top of the shared columns: the media picker shows it beside the thumbnail.
+        .include("photo", (photo) =>
+          photo
+            .select("id", "fileName", ...MEDIA_IMAGE_COLUMNS)
+            .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+        )
+        .include("projects", (projects) => projects.count())
+        .include("publications", (publications) => publications.count())
+        .include("events", (events) => events.count())
+        .include("verticals", (verticals) =>
+          verticals
+            .where((vertical) => vertical.researchArea.some({ deletedAt: null }))
+            .orderBy([
+              (vertical) => vertical.researchArea.sortOrder.asc(),
+              (vertical) => vertical.researchArea.title.asc()
+            ])
+            .select("role")
+            .include("researchArea", (area) => area.select("id", "title"))
+        )
+        .first();
 
   if (!isNew && !person) notFound();
 
@@ -144,7 +154,8 @@ export default async function StudioPersonPage({
         bio: person.bio ?? "",
         bioRich: person.bioRich,
         // One per line, which is how the field asks for them and shows them back.
-        interestsText: person.researchInterests.join("\n"),
+        // The column is a nullable `text[]`; Prisma 8 says so where Prisma 7 typed it as never null.
+        interestsText: (person.researchInterests ?? []).join("\n"),
         email: person.email ?? "",
         phone: person.phone ?? "",
         website: person.website ?? "",
@@ -171,7 +182,14 @@ export default async function StudioPersonPage({
       }
     : blankValue();
 
-  const attached = person ? person._count.projects + person._count.publications : 0;
+  const attached = person ? person.projects + person.publications : 0;
+
+  // A refined to-one include is typed nullable; the `where` above already requires the area to exist.
+  const verticals = person
+    ? person.verticals.flatMap((vertical) =>
+        vertical.researchArea ? [{ role: vertical.role, researchArea: vertical.researchArea }] : []
+      )
+    : [];
 
   return (
     <div className="mx-auto w-full max-w-6xl">
@@ -219,7 +237,7 @@ export default async function StudioPersonPage({
           description="The research areas whose pages show this person. Change the list from each area's screen."
           className="mb-6"
         >
-          {person.verticals.length === 0 ? (
+          {verticals.length === 0 ? (
             <p className="text-sm text-ink-500">
               Not shown on any research area yet.{" "}
               <Link href="/studio/research" className="font-medium text-purple-700 underline-offset-4 hover:underline">
@@ -228,7 +246,7 @@ export default async function StudioPersonPage({
             </p>
           ) : (
             <ul className="flex flex-wrap gap-2">
-              {person.verticals.map((vertical) => (
+              {verticals.map((vertical) => (
                 <li key={vertical.researchArea.id}>
                   <Link
                     href={`/studio/research/${encodeURIComponent(vertical.researchArea.id)}`}

@@ -3,12 +3,14 @@ import "server-only";
 import { badRequest, forbidden } from "@/lib/api";
 import { writeAuditMany, type AuditContext, type TxClient } from "@/lib/audit";
 import { prisma } from "@/lib/db";
+import { indexDocument, searchDocFromFile } from "@/lib/search/index";
 import { Prisma, type ContentStatus } from "@prisma/client";
 import {
   ROLE_LABELS,
   belongsToVertical,
   canManageMedia,
   canPublish,
+  canSetFileVisibility,
   canWriteVerticalRecord,
   contributesToVertical,
   inVertical,
@@ -434,3 +436,70 @@ export async function assertOwnFileChange(subject: PermissionSubject, fileId: st
   if (reason) throw forbidden(reason);
 }
 
+const OPENED_FILE_SELECT = {
+  id: true,
+  slug: true,
+  title: true,
+  description: true,
+  category: true,
+  isPublic: true,
+  expiresAt: true,
+  deletedAt: true,
+  uploader: { select: { id: true, role: true, canPublish: true, canManageMedia: true } }
+} as const;
+
+export async function attachedFileIds(kind: VerticalKind, recordId: string, client: TxClient = prisma): Promise<string[]> {
+  if (kind === "project") {
+    return (await client.projectFile.findMany({ where: { projectId: recordId }, select: { fileId: true } })).map(
+      (entry) => entry.fileId
+    );
+  }
+  if (kind === "publication") {
+    const paper = await client.publication.findUnique({ where: { id: recordId }, select: { pdfFileId: true } });
+    return paper?.pdfFileId ? [paper.pdfFileId] : [];
+  }
+  return [];
+}
+
+export async function filesOpenedOnPublish(ids: readonly string[], client: TxClient = prisma) {
+  const unique = [...new Set(ids)].filter((id) => id.length > 0);
+  if (unique.length === 0) return [];
+  const rows = await client.fileAsset.findMany({
+    where: { id: { in: unique }, deletedAt: null, isPublic: false, uploaderId: { not: null } },
+    select: OPENED_FILE_SELECT,
+    orderBy: { title: "asc" }
+  });
+  return rows.filter((row) => row.uploader !== null && !canSetFileVisibility(row.uploader));
+}
+
+export async function openFilesOnPublish(
+  tx: TxClient,
+  context: AuditContext,
+  ids: readonly string[]
+): Promise<number> {
+  const rows = await filesOpenedOnPublish(ids, tx);
+  for (const row of rows) {
+    await tx.fileAsset.update({ where: { id: row.id }, data: { isPublic: true } });
+    await indexDocument(tx, searchDocFromFile({ ...row, isPublic: true }));
+  }
+  await writeAuditMany(
+    tx,
+    context,
+    rows.map((row) => ({
+      action: "UPDATE" as const,
+      entityType: "FileAsset",
+      entityId: row.id,
+      entityLabel: row.title,
+      before: { isPublic: false },
+      after: { isPublic: true }
+    }))
+  );
+  return rows.length;
+}
+
+export function fileOpeningNote(titles: readonly string[]): string | null {
+  if (titles.length === 0) return null;
+  const named = titles.map((title) => `“${title}”`);
+  const list = named.length === 1 ? named[0] : `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`;
+  return `Publishing also makes ${list} downloadable from the site.`;
+}

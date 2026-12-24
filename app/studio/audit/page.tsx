@@ -4,15 +4,17 @@ import { clientIpFromHeaders } from "@/lib/request-ip";
 import { redirect as navigate } from "next/navigation";
 import Link from "next/link";
 import { FilterX, RotateCcw, ScrollText, Search, TriangleAlert } from "lucide-react";
-import { Prisma, type AuditAction } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { AuditAction } from "@/lib/enums";
 import { auditEntityTypeOptions } from "@/lib/studio/distinct-values";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canRestoreDeleted, canViewAuditLog } from "@/lib/permissions";
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
 import { auditActorLabel } from "@/lib/audit-actor";
-import { accountsForAuditRows, auditTextSearch, lockHoldersForAuditRows } from "@/lib/audit-accounts";
+import { accountsForAuditRows, auditTextSearchCondition, lockHoldersForAuditRows } from "@/lib/audit-accounts";
 import { accountLabel, withLockHolderNames } from "@/lib/audit-subject";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -221,7 +223,7 @@ const ROLLBACKABLE_ACTIONS: readonly AuditAction[] = [
 // Reading a stored snapshot
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-function asRecord(value: Prisma.JsonValue | null): Record<string, unknown> | null {
+function asRecord(value: JsonValue | null): Record<string, unknown> | null {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
   return value as Record<string, unknown>;
 }
@@ -458,7 +460,7 @@ async function rollback(formData: FormData): Promise<void> {
   const typed = String(formData.get("confirmName") ?? "").trim();
   if (entryId.length === 0) backWith({ problem: "not_found" });
 
-  const entry = await prisma.auditLog.findUnique({ where: { id: entryId } });
+  const entry = await db.orm.public.AuditLog.whereUnique({ id: entryId }).first();
   if (!entry || !entry.entityId) backWith({ problem: "not_found" });
 
   const snapshot = asRecord(entry.before);
@@ -589,40 +591,34 @@ export default async function StudioAuditPage({
   const problem = PROBLEMS[first(params.problem)] ?? null;
   const notice = NOTICES[first(params.notice)] ?? null;
 
-  const createdAt: Prisma.DateTimeFilter = {};
   const fromDate = dayStart(from);
   const toDate = dayEnd(to);
-  if (fromDate) createdAt.gte = fromDate;
-  if (toDate) createdAt.lte = toDate;
 
   // Label, entity id, actor email, an exact IP address, and the account joins — lib/audit-accounts.ts.
-  const searchClauses = q.length > 0 ? await auditTextSearch(q) : [];
+  const search = q.length > 0 ? await auditTextSearchCondition(q) : null;
 
-  const where: Prisma.AuditLogWhereInput = {
-    ...(actorId.length > 0 ? { actorId } : {}),
-    ...(isAction(actionParam) ? { action: actionParam } : {}),
-    ...(entityType.length > 0 ? { entityType } : {}),
-    ...(fromDate || toDate ? { createdAt } : {}),
-    ...(q.length > 0 ? { OR: searchClauses } : {})
-  };
+  const matching = db.orm.public.AuditLog.with((logs) => actorId.length > 0 && logs.where({ actorId }))
+    .with((logs) => isAction(actionParam) && logs.where({ action: actionParam }))
+    .with((logs) => entityType.length > 0 && logs.where({ entityType }))
+    .with((logs) => fromDate !== null && logs.where((log) => log.createdAt.gte(fromDate)))
+    .with((logs) => toDate !== null && logs.where((log) => log.createdAt.lte(toDate)))
+    .with((logs) => search !== null && logs.where(search));
 
-  const [entries, total, actorRows, typeRows] = await prisma.$transaction([
-    prisma.auditLog.findMany({
-      where,
+  const [entries, { total }, actorRows, typeRows] = await Promise.all([
+    matching
       // Newest first, with the id as the tiebreak so two entries written in the same millisecond keep a
       // stable order between requests.
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      include: { actor: { select: { id: true, name: true, email: true } } }
-    }),
-    prisma.auditLog.count({ where }),
-    prisma.user.findMany({
-      where: { deletedAt: null },
-      select: { id: true, name: true, email: true },
-      orderBy: [{ name: "asc" }, { email: "asc" }],
-      take: FILTER_OPTION_LIMIT
-    }),
+      .orderBy([(log) => log.createdAt.desc(), (log) => log.id.desc()])
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .include("actor", (actor) => actor.select("id", "name", "email"))
+      .all(),
+    matching.aggregate((a) => ({ total: a.count() })),
+    db.orm.public.User.where({ deletedAt: null })
+      .select("id", "name", "email")
+      .orderBy([(account) => account.name.asc(), (account) => account.email.asc()])
+      .limit(FILTER_OPTION_LIMIT)
+      .all(),
     auditEntityTypeOptions(FILTER_OPTION_LIMIT)
   ]);
 

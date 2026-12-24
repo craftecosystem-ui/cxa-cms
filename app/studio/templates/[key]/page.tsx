@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   findPageTemplate,
   mergePageTemplates,
@@ -59,10 +59,9 @@ export const metadata: Metadata = {
 };
 
 async function readTemplate(key: string): Promise<ResolvedPageTemplate | null> {
-  const rows = await prisma.pageTemplate.findMany({
-    where: { deletedAt: null },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }]
-  });
+  const rows = await db.orm.public.PageTemplate.where({ deletedAt: null })
+    .orderBy([(template) => template.sortOrder.asc(), (template) => template.name.asc()])
+    .all();
   return findPageTemplate(mergePageTemplates(rows.map(storedTemplateFromRow)), key);
 }
 

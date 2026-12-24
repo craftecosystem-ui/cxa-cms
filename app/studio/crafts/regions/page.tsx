@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageResearch } from "@/lib/permissions";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { RegionCreateForm } from "./RegionCreateForm";
@@ -67,43 +67,42 @@ export default async function StudioCraftRegionsPage() {
     "Placing regions on the map needs researcher access or higher. An administrator can raise yours."
   );
 
-  const rows = await prisma.craftRegion.findMany({
-    select: {
-      id: true,
-      slug: true,
-      name: true,
-      level: true,
-      parentId: true,
-      latitude: true,
-      longitude: true,
-      // Published only, because that is the number the homepage map counts. The archive list linked
-      // from each row is filtered the same way, so the number can be checked against it.
-      _count: { select: { crafts: { where: { status: "PUBLISHED", deletedAt: null } } } }
-    },
-    orderBy: { name: "asc" },
-    take: REGION_LIMIT + 1
-  });
+  const rows = await db.orm.public.CraftRegion.select(
+    "id",
+    "slug",
+    "name",
+    "level",
+    "parentId",
+    "latitude",
+    "longitude"
+  )
+    // Published only, because that is the number the homepage map counts. The archive list linked
+    // from each row is filtered the same way, so the number can be checked against it.
+    .include("crafts", (crafts) => crafts.where({ status: "PUBLISHED", deletedAt: null }).count())
+    .orderBy((region) => region.name.asc())
+    .limit(REGION_LIMIT + 1)
+    .all();
 
   /**
    * Live crafts per region, in one round trip.
    *
-   * ⚠ A SECOND COUNT, AND NOT A DUPLICATE OF THE ONE ABOVE. The `_count` in the select is PUBLISHED crafts,
+   * ⚠ A SECOND COUNT, AND NOT A DUPLICATE OF THE ONE ABOVE. The count included above is PUBLISHED crafts,
    * because that is the number the homepage map pins and the number each row prints. What a DELETE would
    * un-file is every live craft, drafts included — so a row that says "nothing published here" can still be
    * one the removal is refused for. Two different questions need two different numbers, and offering a
    * delete against the published count would be a menu that disagrees with the route it calls
    * (app/api/studio/crafts/regions/[id]/route.ts counts exactly this set).
    *
-   * `groupBy` rather than a filtered `_count` beside the first: Prisma takes one `_count` block per query,
-   * and two filters on the same relation cannot live in it.
+   * A `groupBy` of its own rather than a second filtered count beside the first, which is how it was
+   * written when Prisma 7 took one `_count` block per query. The two numbers stay two queries over the
+   * same rows they always counted.
    */
-  const liveCraftRows = await prisma.craft.groupBy({
-    by: ["regionId"],
-    where: { deletedAt: null, regionId: { not: null } },
-    _count: { _all: true }
-  });
+  const liveCraftRows = await db.orm.public.Craft.where({ deletedAt: null })
+    .where((craft) => craft.regionId.isNotNull())
+    .groupBy("regionId")
+    .aggregate((a) => ({ crafts: a.count() }));
   const liveCrafts = new Map<string, number>(
-    liveCraftRows.flatMap((row) => (row.regionId === null ? [] : [[row.regionId, row._count._all]]))
+    liveCraftRows.flatMap((row) => (row.regionId === null ? [] : [[row.regionId, row.crafts]]))
   );
 
   const truncated = rows.length > REGION_LIMIT;
@@ -149,7 +148,7 @@ export default async function StudioCraftRegionsPage() {
     name: region.name,
     level: region.level,
     parentName: region.parentId === null ? null : (byId.get(region.parentId)?.name ?? null),
-    craftCount: region._count.crafts,
+    craftCount: region.crafts,
     liveCraftCount: liveCrafts.get(region.id) ?? 0,
     childCount: childCounts.get(region.id) ?? 0,
     // Text, so the inputs can hold a half-typed value; "" is "not set".

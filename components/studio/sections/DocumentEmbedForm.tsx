@@ -34,6 +34,8 @@ import { useMemo } from "react";
 import {
   documentEmbedSectionSchema,
   documentFormat,
+  documentFormatArticle,
+  documentFormatInSentence,
   type DocumentEmbedSectionData,
   type DocumentFormat
 } from "@/lib/sections/schema";
@@ -249,7 +251,7 @@ function Verdict({
   if (format.previewable) {
     return (
       <HelpText>
-        This is a {format.label}, so it is shown on the page itself, in a frame the reader can scroll,
+        This is {documentFormatArticle(format.label)} {format.label}, so it is shown on the page itself, in a frame the reader can scroll,
         with a link under it for anyone who would rather download it.
       </HelpText>
     );
@@ -257,7 +259,8 @@ function Verdict({
 
   return (
     <HelpText tone="warn">
-      <span className="font-semibold">{fileName}</span> is a {format.label.toLowerCase()}, and no
+      <span className="font-semibold">{fileName}</span> is {documentFormatArticle(format.label)}{" "}
+      {documentFormatInSentence(format.label)}, and no
       browser can draw one inside a page. The block will show a card naming the file, its type and its
       size, with a download button — not a preview. If it has to be read on the page, export it as a
       PDF and choose that instead. ⚠ The Centre&rsquo;s documents are deliberately not routed through

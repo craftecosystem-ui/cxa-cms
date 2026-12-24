@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageContent, canRestoreDeleted } from "@/lib/permissions";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { AnnouncementManager } from "./AnnouncementManager";
@@ -52,7 +52,9 @@ export default async function StudioAnnouncementsPage() {
   );
 
   // Removed rows are excluded: the header's figure has to mean the same thing as the list beneath it.
-  const total = await prisma.announcement.count({ where: { deletedAt: null } });
+  const { total } = await db.orm.public.Announcement.where({ deletedAt: null }).aggregate((a) => ({
+    total: a.count()
+  }));
 
   return (
     <div className="mx-auto w-full max-w-336 space-y-6">

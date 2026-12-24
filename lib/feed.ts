@@ -1,8 +1,8 @@
 import "server-only";
 
-import { ARTICLE_LIST_ORDER, articlePublishedOn } from "@/components/site/ArticleMeta";
-import { livePublishableWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { ARTICLE_ORDER, articlePublishedOn } from "@/components/site/ArticleMeta";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
 import { publicObjectUrl } from "@/lib/media/url";
 import { absoluteUrl } from "@/lib/seo";
 import { truncateWords } from "@/lib/utils";
@@ -293,12 +293,11 @@ function coverEnclosure(cover: FeedCover | null): FeedEnclosure | null {
 /**
  * The articles both feeds carry.
  *
- * ⚠ THE PUBLICATION FILTER IS `livePublishableWhere()`, THE SAME ONE `/news` USES, and it is passed as
- * the whole `where` rather than spread into a larger object. That helper already carries a top-level
- * `OR` (the PUBLISHED/SCHEDULED pair); a second `OR` spread beside it silently REPLACES the
- * publication filter, which is how drafts and embargoed pieces reach the public. If a clause is ever
- * added here it must be `{ AND: [livePublishableWhere(now), …] }` — see the same warning over
- * `newsWhere()` in app/(site)/news/page.tsx.
+ * ⚠ THE PUBLICATION FILTER IS `livePublishable()`, THE SAME ONE `/news` USES, and it is its own
+ * `.where()` rather than merged into a larger condition. It carries an `or` (the PUBLISHED/SCHEDULED
+ * pair), and a clause or-ed beside it instead of and-ed would widen the publication filter, which is how
+ * drafts and embargoed pieces reach the public. If a clause is ever added here it goes in a second
+ * `.where()`, which ANDs — see the same warning over `newsWhere()` in app/(site)/news/page.tsx.
  *
  * `seoNoIndex` IS DELIBERATELY NOT FILTERED, even though `app/sitemap.ts` filters it. The two surfaces
  * answer different questions: a sitemap advertises URLs to crawlers, so listing one that asks not to be
@@ -310,8 +309,7 @@ function coverEnclosure(cover: FeedCover | null): FeedEnclosure | null {
  * else cannot answer to two different instants.
  */
 export async function readNewsFeedItems(now: Date = new Date()): Promise<FeedItem[]> {
-  const rows = await prisma.post.findMany({
-    where: livePublishableWhere(now),
+  const rows = await db.orm.public.Post.where(livePublishable(now))
     // The newsroom's own order, imported rather than restated. Its `nulls: "last"` is the load-bearing
     // part: without it a piece live on `publishAt` but not yet stamped `publishedAt` sorts to the TOP
     // in Postgres, and the feed's "newest first" would disagree with the page's.
@@ -319,28 +317,17 @@ export async function readNewsFeedItems(now: Date = new Date()): Promise<FeedIte
     // ⚠ A lib module importing from components/ inverts the usual direction. It is deliberate and it is
     // narrow: only the ORDER and the date resolver come across, never `articleCardSelect`, which drags
     // every article's Tiptap body along for a reading time no feed renders.
-    orderBy: ARTICLE_LIST_ORDER,
-    take: FEED_ITEM_LIMIT,
-    select: {
-      slug: true,
-      title: true,
-      subtitle: true,
-      excerpt: true,
-      publishedAt: true,
-      publishAt: true,
-      updatedAt: true,
-      author: { select: { name: true } },
-      category: { select: { slug: true, name: true } },
-      cover: {
-        select: {
-          objectKey: true,
-          mimeType: true,
-          byteSize: true,
-          variants: { select: { label: true, format: true, objectKey: true, byteSize: true } }
-        }
-      }
-    }
-  });
+    .orderBy([...ARTICLE_ORDER])
+    .limit(FEED_ITEM_LIMIT)
+    .select("slug", "title", "subtitle", "excerpt", "publishedAt", "publishAt", "updatedAt")
+    .include("author", (author) => author.select("name"))
+    .include("category", (category) => category.select("slug", "name"))
+    .include("cover", (cover) =>
+      cover
+        .select("objectKey", "mimeType", "byteSize")
+        .include("variants", (variants) => variants.select("label", "format", "objectKey", "byteSize"))
+    )
+    .all();
 
   return rows.map((row) => {
     const summary = (row.excerpt ?? row.subtitle ?? "").replace(/\s+/g, " ").trim();

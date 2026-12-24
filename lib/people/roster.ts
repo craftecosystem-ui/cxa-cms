@@ -1,12 +1,13 @@
 import "server-only";
 import { cache } from "react";
-import type { Prisma, PersonKind } from "@prisma/client";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { PersonKind } from "@/lib/enums";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { PERSON_KIND_ORDER, type PersonGroupCount } from "@/lib/people/groups";
 import { prerenderSafe } from "@/lib/prerender";
 
@@ -53,9 +54,11 @@ export const ROSTER_CAP = 400;
  * publication state: a profile can be published — so its own page resolves, and citations of it keep
  * working — while being kept off every roster. Both conditions, everywhere, or the switch means
  * nothing.
+ *
+ * Plain equalities, so either client takes it as it is: Prisma 7's `where:` and Prisma 8's `.where()`.
  */
-export function listablePersonWhere(): Prisma.PersonWhereInput {
-  return { ...liveStatusWhere(), isVisible: true };
+export function listablePersonWhere() {
+  return { ...liveStatusWhere(), isVisible: true as const };
 }
 
 /**
@@ -63,28 +66,38 @@ export function listablePersonWhere(): Prisma.PersonWhereInput {
  *
  * `photoId` looks redundant next to the relation and is not: `pictureFromMap` resolves the base
  * photograph out of a media map BY ID, exactly like a bucket that names an alternate — so a row
- * carrying the relation but not the id cannot be framed at all (lib/media/screens.ts). `MEDIA_IMAGE_SELECT`
+ * carrying the relation but not the id cannot be framed at all (lib/media/screens.ts). `MEDIA_IMAGE`
  * carries the `variants`; without them `pickVariant` has nothing to choose from and every portrait falls
  * back to the full-size original inside a 320px card.
  */
-export const ROSTER_SELECT = {
-  id: true,
-  slug: true,
-  name: true,
-  kind: true,
-  designation: true,
-  department: true,
-  // Read for the filter facet as well as the card, so the two cannot offer an interest nobody has.
-  researchInterests: true,
-  startedOn: true,
-  endedOn: true,
-  photoId: true,
-  photoScreens: true,
-  photo: { select: MEDIA_IMAGE_SELECT }
-} satisfies Prisma.PersonSelect;
+export const ROSTER_SELECT = db.orm.public.Person.fragment((person) =>
+  person
+    .select(
+      "id",
+      "slug",
+      "name",
+      "kind",
+      "designation",
+      "department",
+      // Read for the filter facet as well as the card, so the two cannot offer an interest nobody has.
+      "researchInterests",
+      "startedOn",
+      "endedOn",
+      "photoId",
+      "photoScreens"
+    )
+    .include("photo", (photo) => photo.with(MEDIA_IMAGE))
+);
+
+type RosterRow = CollectionRowOf<ReturnType<typeof ROSTER_SELECT>>;
 
 /** One roster row, with its portrait's per-screen framing already resolved on the server. */
-export type RosterPerson = Prisma.PersonGetPayload<{ select: typeof ROSTER_SELECT }> & {
+export type RosterPerson = Omit<RosterRow, "researchInterests"> & {
+  /**
+   * `String[] @default([])`, so never null in a stored row. Prisma 8 types every list column as nullable
+   * with nullable elements, which the directory's filter facet and the cards do not accept.
+   */
+  researchInterests: string[];
   /**
    * The portrait, resolved HERE rather than in the browser: the alternate photographs a framing names
    * are ids in a JSONB column that no relation joins, so only a server query can fetch them. Null for
@@ -118,21 +131,21 @@ export interface Roster {
  * a revalidation window that snapshot is served until the next deploy.
  */
 export async function loadRoster(kind?: PersonKind): Promise<Roster> {
-  const where: Prisma.PersonWhereInput = kind
-    ? { ...listablePersonWhere(), kind }
-    : listablePersonWhere();
+  const listed = () =>
+    db.orm.public.Person.where(listablePersonWhere()).with((people) => (kind ? people.where({ kind }) : undefined));
 
   const [rows, total] = await prerenderSafe(
     kind ? `people/group/${kind}` : "people",
     () =>
       Promise.all([
-        prisma.person.findMany({
-          where,
-          orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }],
-          take: ROSTER_CAP,
-          select: ROSTER_SELECT
-        }),
-        prisma.person.count({ where })
+        listed()
+          .orderBy([(person) => person.sortOrder.asc(), (person) => person.name.asc(), (person) => person.id.asc()])
+          .limit(ROSTER_CAP)
+          .with(ROSTER_SELECT)
+          .all(),
+        listed()
+          .aggregate((people) => ({ n: people.count() }))
+          .then((counted) => counted.n)
       ]),
     [[], 0]
   );
@@ -159,6 +172,7 @@ export async function loadRoster(kind?: PersonKind): Promise<Roster> {
     const framing = (person.photoScreens ?? null) as unknown as ScreenFraming | null;
     return {
       ...person,
+      researchInterests: (person.researchInterests ?? []) as string[],
       picture: pictureFromMap(
         person.photoId,
         framing,
@@ -192,22 +206,21 @@ export async function loadRoster(kind?: PersonKind): Promise<Roster> {
  * to hide.
  */
 export const listablePeopleByGroup = cache(async (): Promise<PersonGroupCount[]> => {
-  const rows = await prisma.person
-    .groupBy({
-      by: ["kind"],
-      where: listablePersonWhere(),
-      _count: { _all: true }
-    })
-    .catch((error: unknown) => {
-      console.error(
-        "[people] the group counts could not be read, so the header menu will show no groups. " +
-          `Reason: ${error instanceof Error ? error.message : String(error)}`
-      );
-      return [] as { kind: PersonKind; _count: { _all: number } }[];
-    });
+  let rows: readonly { kind: PersonKind; count: number }[];
+  try {
+    rows = await db.orm.public.Person.where(listablePersonWhere())
+      .groupBy("kind")
+      .aggregate((people) => ({ count: people.count() }));
+  } catch (error) {
+    console.error(
+      "[people] the group counts could not be read, so the header menu will show no groups. " +
+        `Reason: ${error instanceof Error ? error.message : String(error)}`
+    );
+    rows = [];
+  }
 
   const counts = new Map<PersonKind, number>();
-  for (const row of rows) counts.set(row.kind, row._count._all);
+  for (const row of rows) counts.set(row.kind, row.count);
 
   // Ordered from `PERSON_KIND_ORDER` rather than from the query: Postgres returns groups in whatever
   // order it pleases, and the menu must list them the way every other roster on the site does.

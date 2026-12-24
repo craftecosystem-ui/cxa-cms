@@ -1,5 +1,6 @@
 import "server-only";
-import { prisma } from "@/lib/db";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
 import {
   ACCESS_LOG_RETENTION_DEFAULT_DAYS,
   accessLogRetentionDays,
@@ -80,7 +81,7 @@ export function retentionFloorCutoff(now: Date = new Date()): Date {
  * remember. Call it with the cutoff you are about to delete before:
  *
  *   assertRetentionFloor(cutoff, "audit_logs");
- *   await prisma.auditLog.deleteMany({ where: { createdAt: { lt: cutoff } } });
+ *   await db.orm.public.AuditLog.where((log) => log.createdAt.lt(cutoff)).deleteAndCount();
  *
  * It throws rather than clamping. A silently clamped cutoff would let a job that believes it prunes
  * at 30 days run for months looking healthy — and the disagreement would surface only when somebody
@@ -273,14 +274,19 @@ const HEAD_CONCURRENCY = 10;
 /**
  * One archivable table.
  *
- * Deliberately closures rather than a Prisma delegate type. The delegates are heavily overloaded
- * generics that do not satisfy a hand-written structural interface, and casting one into shape
- * would silently accept a model whose timestamp column is called something else — producing an
+ * Deliberately closures rather than a generic over the model collections. The collections are heavily
+ * overloaded generics that do not satisfy a hand-written structural interface, and casting one into
+ * shape would silently accept a model whose timestamp column is called something else — producing an
  * archive that is empty, or a day short, with a manifest claiming otherwise.
  *
  * ⚠ `page` must return rows `JSON.stringify` can encode. That is every column type these tables
  * use; a `BigInt` would THROW and a `Decimal` would serialise as an opaque object, so a source over
  * a table with either must convert inside its own closure.
+ *
+ * ⚠ AND IT BUILDS EACH ROW KEY BY KEY, IN THE SCHEMA'S COLUMN ORDER. `JSON.stringify` writes keys in
+ * the order the object holds them, so that order is part of the archive's bytes, and a retried day
+ * overwrites its parts with identical bytes only while it holds. Prisma 7 returned the schema's order;
+ * Prisma 8 returns the contract's, so the order is written out here rather than left to the client.
  */
 export interface LogArchiveSource {
   /** Key segment and manifest identity. Changing it once archives exist orphans every one of them. */
@@ -330,22 +336,37 @@ export const auditLogSource: LogArchiveSource = {
   table: "audit_logs",
   timestampColumn: "createdAt",
   async earliestAt() {
-    const row = await prisma.auditLog.findFirst({
-      orderBy: { createdAt: "asc" },
-      select: { createdAt: true }
-    });
+    const row = await db.orm.public.AuditLog.orderBy((log) => log.createdAt.asc())
+      .select("createdAt")
+      .first();
     return row?.createdAt ?? null;
   },
   async count({ from, to }) {
-    return prisma.auditLog.count({ where: { createdAt: { gte: from, lt: to } } });
+    const { n } = await db.orm.public.AuditLog.where((log) => and(log.createdAt.gte(from), log.createdAt.lt(to)))
+      .aggregate((rows) => ({ n: rows.count() }));
+    return n;
   },
   async page({ from, to, skip, take }) {
-    return prisma.auditLog.findMany({
-      where: { createdAt: { gte: from, lt: to } },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      skip,
-      take
-    });
+    const rows = await db.orm.public.AuditLog.where((log) => and(log.createdAt.gte(from), log.createdAt.lt(to)))
+      .orderBy([(log) => log.createdAt.asc(), (log) => log.id.asc()])
+      .limit(take)
+      .offset(skip)
+      .all();
+    return rows.map((row) => ({
+      id: row.id,
+      actorId: row.actorId,
+      actorEmail: row.actorEmail,
+      action: row.action,
+      entityType: row.entityType,
+      entityId: row.entityId,
+      entityLabel: row.entityLabel,
+      before: row.before,
+      after: row.after,
+      ipAddress: row.ipAddress,
+      ipHash: row.ipHash,
+      userAgent: row.userAgent,
+      createdAt: row.createdAt
+    }));
   }
 };
 
@@ -371,22 +392,36 @@ export const requestLogSource: LogArchiveSource = {
   table: "access_logs",
   timestampColumn: "at",
   async earliestAt() {
-    const row = await prisma.accessLog.findFirst({
-      orderBy: { at: "asc" },
-      select: { at: true }
-    });
+    const row = await db.orm.public.AccessLog.orderBy((log) => log.at.asc())
+      .select("at")
+      .first();
     return row?.at ?? null;
   },
   async count({ from, to }) {
-    return prisma.accessLog.count({ where: { at: { gte: from, lt: to } } });
+    const { n } = await db.orm.public.AccessLog.where((log) => and(log.at.gte(from), log.at.lt(to)))
+      .aggregate((rows) => ({ n: rows.count() }));
+    return n;
   },
   async page({ from, to, skip, take }) {
-    return prisma.accessLog.findMany({
-      where: { at: { gte: from, lt: to } },
-      orderBy: [{ at: "asc" }, { id: "asc" }],
-      skip,
-      take
-    });
+    const rows = await db.orm.public.AccessLog.where((log) => and(log.at.gte(from), log.at.lt(to)))
+      .orderBy([(log) => log.at.asc(), (log) => log.id.asc()])
+      .limit(take)
+      .offset(skip)
+      .all();
+    return rows.map((row) => ({
+      id: row.id,
+      at: row.at,
+      method: row.method,
+      path: row.path,
+      query: row.query,
+      status: row.status,
+      errorCode: row.errorCode,
+      durationMs: row.durationMs,
+      actorId: row.actorId,
+      actorEmail: row.actorEmail,
+      ipAddress: row.ipAddress,
+      userAgent: row.userAgent
+    }));
   }
 };
 

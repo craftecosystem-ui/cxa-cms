@@ -77,7 +77,7 @@
  * invented here would either repeat the document's own first line or add a rung nothing corresponds to.
  */
 
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { RichText } from "@/components/RichText";

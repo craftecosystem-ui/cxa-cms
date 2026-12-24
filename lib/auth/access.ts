@@ -1,6 +1,7 @@
 import "server-only";
-import type { AccessKind, AuthProvider, Role, StudioAccess, User } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db, type DbClient } from "@/lib/db";
+import type { AccessKind, AuthProvider, Role } from "@/lib/enums";
+import type { StudioAccess as StudioAccessRow, User } from "@/lib/models";
 import { ROLE_RANK } from "@/lib/permissions";
 
 /**
@@ -219,6 +220,20 @@ export function parseAccessSubject(raw: string): AccessSubject {
   return { ok: true, kind: "DOMAIN", value };
 }
 
+/**
+ * A grant as both clients hand it over. Prisma 8 types a list column as nullable with nullable members,
+ * where Prisma 7 typed it `AuthProvider[]`; the routes given a decision read it as the latter, so a
+ * Prisma 8 row is passed through `asGrant` first.
+ */
+export type StudioAccess = Omit<StudioAccessRow, "allowedProviders"> & { allowedProviders: AuthProvider[] };
+
+function asGrant(row: StudioAccessRow): StudioAccess {
+  return {
+    ...row,
+    allowedProviders: (row.allowedProviders ?? []).filter((provider) => provider !== null)
+  };
+}
+
 export type AccessDecision =
   | { ok: true; grant: StudioAccess | null; viaGrace: boolean }
   | { ok: false; reason: "not-listed" | "revoked" | "provider-not-allowed" };
@@ -280,18 +295,18 @@ export async function resolveAccess(input: {
   const email = normaliseEmail(input.email);
 
   // ── 1. The exact address ───────────────────────────────────────────────────────────────────────
-  const exact = await prisma.studioAccess.findUnique({ where: { email } });
-  if (exact && exact.kind === "EMAIL") return decideOnGrant(exact, input.provider);
+  const exact = await db.orm.public.StudioAccess.where({ email }).first();
+  if (exact && exact.kind === "EMAIL") return decideOnGrant(asGrant(exact), input.provider);
 
   // ── 2. The domain ──────────────────────────────────────────────────────────────────────────────
   // `domainKeyOf` returns the key a domain grant is STORED under, "@" and all, so this is the same
   // unique index and an exact equality — never a `LIKE`, a suffix scan or a second normalisation.
   const domainKey = domainKeyOf(email);
   const domainGrant =
-    domainKey === null ? null : await prisma.studioAccess.findUnique({ where: { email: domainKey } });
+    domainKey === null ? null : await db.orm.public.StudioAccess.where({ email: domainKey }).first();
 
   if (domainGrant && domainGrant.kind === "DOMAIN") {
-    return decideOnGrant(domainGrant, input.provider);
+    return decideOnGrant(asGrant(domainGrant), input.provider);
   }
 
   // ── 3. The grace path ──────────────────────────────────────────────────────────────────────────
@@ -317,7 +332,7 @@ export async function resolveAccess(input: {
    * "@iitkgp.ac.in" has configured its allow-list, and grace would otherwise keep admitting the accounts
    * that domain was written to stop admitting.
    */
-  const grantsInUse = await prisma.studioAccess.count();
+  const grantsInUse = (await db.orm.public.StudioAccess.aggregate((count) => ({ n: count.count() }))).n;
 
   if (
     grantsInUse === 0 &&
@@ -387,10 +402,12 @@ export function describeRefusal(reason: Exclude<AccessDecision, { ok: true }>["r
  */
 export async function markGrantUsed(grantId: string, provider: AuthProvider): Promise<void> {
   try {
-    await prisma.studioAccess.update({
-      where: { id: grantId },
-      data: { lastSignInAt: new Date(), lastProvider: provider, signInCount: { increment: 1 } }
-    });
+    const used = await db.orm.public.StudioAccess.where({ id: grantId }).updateAndCount((grant, { fns }) => ({
+      lastSignInAt: new Date(),
+      lastProvider: provider,
+      signInCount: fns.add(grant.signInCount, 1)
+    }));
+    if (used === 0) console.error("[access] could not record grant usage", grantId, "no such grant");
   } catch (error) {
     console.error("[access] could not record grant usage", grantId, error);
   }
@@ -431,4 +448,15 @@ export async function countActiveByRole(
   role: Role
 ): Promise<number> {
   return client.user.count({ where: { deletedAt: null, isActive: true, role } } as never);
+}
+
+/**
+ * The same count on Prisma 8, for `db` or a Prisma 8 transaction's `tx`. The Prisma 7 transactions still
+ * call `countActiveByRole`; both must count exactly the same accounts.
+ */
+export async function countActiveWithRole(client: DbClient, role: Role): Promise<number> {
+  const { n } = await client.orm.public.User.where({ deletedAt: null, isActive: true, role }).aggregate((count) => ({
+    n: count.count()
+  }));
+  return n;
 }

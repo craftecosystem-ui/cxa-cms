@@ -16,7 +16,7 @@
  * gap where a status should be is a bug that ships.
  */
 
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 import {
   Archive,
   CalendarClock,

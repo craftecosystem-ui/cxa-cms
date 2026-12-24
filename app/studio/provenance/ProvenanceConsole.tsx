@@ -74,7 +74,7 @@ import {
   Users
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { AuditAction } from "@prisma/client";
+import type { AuditAction } from "@/lib/enums";
 
 import { buildQuery } from "@/lib/client/fetcher";
 import { useDebouncedValue, useResource } from "@/lib/client/useResource";

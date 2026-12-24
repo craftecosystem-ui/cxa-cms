@@ -29,7 +29,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import type { PublicationKind } from "@prisma/client";
+import type { PublicationKind } from "@/lib/enums";
 import {
   CircleCheck,
   CircleSlash,

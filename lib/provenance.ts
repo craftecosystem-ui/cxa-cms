@@ -1,11 +1,12 @@
 import "server-only";
-// `Prisma` is imported as a VALUE, not merely as a type: `Prisma.sql` is the tagged template
-// `$queryRaw` needs for the two day-bucket queries below, and `Prisma.JsonValue` is a type from the
-// same namespace. Same pattern as app/api/public/events/[slug]/register/route.ts.
-import { Prisma, type AuditAction, type AuthProvider, type Role } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { and, or, type Condition, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
+import type { AuditAction, AuthProvider, Role } from "@/lib/enums";
+import { contains, likeLiteral, textList, timestamp } from "@/lib/sql";
+import type { Contract } from "@/prisma/contract.d";
 import { SCHEDULED_JOB_LABEL, isScheduledJobRow } from "@/lib/audit-actor";
-import { auditIpSearchClauses, displayIpFingerprint, fingerprintSearchHex } from "@/lib/audit-ip";
+import { auditIpSearchConditions, displayIpFingerprint, fingerprintSearchHex } from "@/lib/audit-ip";
 import {
   attemptedFromPayload,
   displayFieldNames,
@@ -214,7 +215,16 @@ function actorRef(row: ActorColumns, entityType: string): ActorRef {
   };
 }
 
-const ACTOR_SELECT = { select: { id: true, name: true, email: true } } as const;
+/** The account named on a row: its id, current name and current address. */
+const ACCOUNT = db.orm.public.User.fragment((user) => user.select("id", "name", "email"));
+
+type AuditLogFields = ModelAccessor<Contract, "AuditLog", "public">;
+type AuditLogCondition = (log: AuditLogFields) => Condition<Contract>;
+
+/** A piece of SQL composed into a statement: it renders in place, with its own values still bound. */
+type SqlPiece = Parameters<typeof db.raw.sql>[1];
+
+const auditLogColumns = db.sql.public.audit_logs.columns;
 
 /**
  * The network a row came from, as it is shown: the client IP address the row recorded. A row written on
@@ -227,17 +237,19 @@ function shownNetwork(row: { ipAddress: string | null }): string | null {
 
 /**
  * A network search. A whole IP address matches the stored address exactly, and the fingerprint-only
- * rows through every fingerprint it may have been stored under (`auditIpSearchClauses`). Anything shaped
+ * rows through every fingerprint it may have been stored under (`auditIpSearchConditions`). Anything shaped
  * like a displayed fingerprint (`net·…`) is matched by prefix of the hex part (the stored form is
  * `<keyId>:<hex>`, and the key id has no colon, so `:<hex>` can only match at the start). Anything else
  * is part of an address, matched as a substring of the stored one.
  */
-function networkFilter(filter: string): Prisma.AuditLogWhereInput {
-  const exact = auditIpSearchClauses(filter);
-  if (exact.length > 0) return { OR: exact };
+function networkFilter(filter: string): AuditLogCondition {
+  const exact = auditIpSearchConditions(filter);
+  if (exact.length > 0) return (log) => or(...exact.map((clause) => clause(log)));
   const hex = fingerprintSearchHex(filter);
-  if (hex) return { OR: [{ ipHash: { contains: `:${hex}` } }, { ipAddress: { contains: filter.trim() } }] };
-  return { ipAddress: { contains: filter.trim() } };
+  if (hex) {
+    return (log) => or(log.ipHash.like(contains(`:${hex}`)), log.ipAddress.like(contains(filter.trim())));
+  }
+  return (log) => log.ipAddress.like(contains(filter.trim()));
 }
 
 /** One network in a "where from" list: the shown form, how often, and when. */
@@ -261,43 +273,61 @@ interface NetworkGroup {
  * Taking the top `take` of EACH and merging is exact for the top `take` of the union. The merge cannot
  * tell that an address and a fingerprint are the same network (that needs the key, which the database
  * never holds), so a network seen on both sides appears twice for a window that straddles the change.
+ *
+ * RAW SQL, because the question is "the busiest networks": the groups are ordered by their size, which
+ * the query builder's `groupBy` cannot do. `where` is a SQL condition on `audit_logs`.
  */
-async function groupByNetwork(where: Prisma.AuditLogWhereInput, take: number): Promise<NetworkGroup[]> {
-  // Each awaited on its own — the array form of `$transaction` erases `_count`. See `recordProvenance`.
-  const hashed = await prisma.auditLog.groupBy({
-    by: ["ipHash"],
-    where: { AND: [where, { ipAddress: null }, { ipHash: { not: null } }] },
-    orderBy: { _count: { ipHash: "desc" } },
-    take,
-    _count: { _all: true },
-    _min: { createdAt: true },
-    _max: { createdAt: true }
-  });
-  const byAddress = await prisma.auditLog.groupBy({
-    by: ["ipAddress"],
-    where: { AND: [where, { ipAddress: { not: null } }] },
-    orderBy: { _count: { ipAddress: "desc" } },
-    take,
-    _count: { _all: true },
-    _min: { createdAt: true },
-    _max: { createdAt: true }
-  });
+async function groupByNetwork(where: SqlPiece, take: number): Promise<NetworkGroup[]> {
+  const hashed = await db.query(
+    db.raw.sql`
+      SELECT "ipHash", count(*)::int AS "count", min("createdAt") AS "firstSeen", max("createdAt") AS "lastSeen"
+      FROM "audit_logs"
+      WHERE (${where}) AND "ipAddress" IS NULL AND "ipHash" IS NOT NULL
+      GROUP BY "ipHash"
+      ORDER BY count("ipHash") DESC
+      LIMIT ${take}
+    `
+      .returnsRow({
+        ipHash: auditLogColumns.ipHash,
+        count: "pg/int4@1",
+        firstSeen: auditLogColumns.createdAt,
+        lastSeen: auditLogColumns.createdAt
+      })
+      .build()
+  );
+  const byAddress = await db.query(
+    db.raw.sql`
+      SELECT "ipAddress", count(*)::int AS "count", min("createdAt") AS "firstSeen", max("createdAt") AS "lastSeen"
+      FROM "audit_logs"
+      WHERE (${where}) AND "ipAddress" IS NOT NULL
+      GROUP BY "ipAddress"
+      ORDER BY count("ipAddress") DESC
+      LIMIT ${take}
+    `
+      .returnsRow({
+        ipAddress: auditLogColumns.ipAddress,
+        count: "pg/int4@1",
+        firstSeen: auditLogColumns.createdAt,
+        lastSeen: auditLogColumns.createdAt
+      })
+      .build()
+  );
 
   const groups: NetworkGroup[] = [];
   for (const row of hashed) {
-    // The `not: null` filter already excludes nulls; the narrowing is for TypeScript, which cannot know
-    // that a `where` clause constrains a grouped key.
+    // The `IS NOT NULL` condition already excludes nulls; the narrowing is for TypeScript, which cannot
+    // know that a `WHERE` clause constrains a grouped key.
     const address = displayIpFingerprint(row.ipHash);
     if (address === null) continue;
-    groups.push({ address, count: row._count._all, firstSeen: row._min.createdAt, lastSeen: row._max.createdAt });
+    groups.push({ address, count: row.count, firstSeen: row.firstSeen, lastSeen: row.lastSeen });
   }
   for (const row of byAddress) {
     if (row.ipAddress === null) continue;
     groups.push({
       address: row.ipAddress,
-      count: row._count._all,
-      firstSeen: row._min.createdAt,
-      lastSeen: row._max.createdAt
+      count: row.count,
+      firstSeen: row.firstSeen,
+      lastSeen: row.lastSeen
     });
   }
   return mergeNetworkGroups(groups, take);
@@ -402,7 +432,7 @@ export function resolveRange(from: Date | null, to: Date | null): ResolvedWindow
 // Reading a stored snapshot
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-function asRecord(value: Prisma.JsonValue | null): Record<string, unknown> | null {
+function asRecord(value: JsonValue | null): Record<string, unknown> | null {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
   return value as Record<string, unknown>;
 }
@@ -620,88 +650,60 @@ export async function recordProvenance(
 ): Promise<RecordProvenance> {
   const type = entityType.trim();
   const id = entityId.trim();
-  const where: Prisma.AuditLogWhereInput = { entityType: type, entityId: id };
+  const where = { entityType: type, entityId: id };
+  const logs = () => db.orm.public.AuditLog.where(where);
 
-  const [creation, oldest, newest, entries, totalEvents, revisionRows, revisionTotal, lockRow, restoredFromBin] =
-    await prisma.$transaction([
-      prisma.auditLog.findFirst({
-        where: { ...where, action: "CREATE" },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: {
-          createdAt: true,
-          action: true,
-          actorId: true,
-          actorEmail: true,
-          ipAddress: true,
-          ipHash: true,
-          actor: ACTOR_SELECT
-        }
-      }),
-      prisma.auditLog.findFirst({
-        where,
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { createdAt: true, entityLabel: true }
-      }),
-      prisma.auditLog.findFirst({
-        where,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        select: { createdAt: true, entityLabel: true }
-      }),
-      prisma.auditLog.findMany({
-        where,
+  const [creation, oldest, newest, entries, totalEvents, revisionRows, revisionTotal, lockRow, restoredFromBin, grouped] =
+    await Promise.all([
+      db.orm.public.AuditLog.where({ ...where, action: "CREATE" })
+        .orderBy([(log) => log.createdAt.asc(), (log) => log.id.asc()])
+        .select("createdAt", "action", "actorId", "actorEmail", "ipAddress", "ipHash")
+        .include("actor", (actor) => actor.with(ACCOUNT))
+        .first(),
+      logs()
+        .orderBy([(log) => log.createdAt.asc(), (log) => log.id.asc()])
+        .select("createdAt", "entityLabel")
+        .first(),
+      logs()
+        .orderBy([(log) => log.createdAt.desc(), (log) => log.id.desc()])
+        .select("createdAt", "entityLabel")
+        .first(),
+      logs()
         // Newest first, with the id as the tiebreak so two entries written in the same millisecond keep
         // a stable order between requests.
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take: PROVENANCE_CAPS.timeline,
-        select: {
-          id: true,
-          action: true,
-          createdAt: true,
-          actorId: true,
-          actorEmail: true,
-          // Only to recognise a scheduled job's row (`actorRef`); never returned — see the header on addresses.
-          ipAddress: true,
-          ipHash: true,
-          actor: ACTOR_SELECT,
-          before: true,
-          after: true
-        }
-      }),
-      prisma.auditLog.count({ where }),
-      prisma.revision.findMany({
-        where: { entityType: type, entityId: id },
-        orderBy: { version: "desc" },
-        take: PROVENANCE_CAPS.revisions,
+        .orderBy([(log) => log.createdAt.desc(), (log) => log.id.desc()])
+        .limit(PROVENANCE_CAPS.timeline)
+        // `ipAddress` and `ipHash` only to recognise a scheduled job's row (`actorRef`); never returned —
+        // see the header on addresses.
+        .select("id", "action", "createdAt", "actorId", "actorEmail", "ipAddress", "ipHash", "before", "after")
+        .include("actor", (actor) => actor.with(ACCOUNT))
+        .all(),
+      logs()
+        .aggregate((rows) => ({ n: rows.count() }))
+        .then(({ n }) => n),
+      db.orm.public.Revision.where({ entityType: type, entityId: id })
+        .orderBy((revision) => revision.version.desc())
+        .limit(PROVENANCE_CAPS.revisions)
         // `data` is deliberately not selected. A revision list needs versions and authors; the payload
         // is read only when two of them are actually compared, by `diffRevisions`.
-        select: {
-          id: true,
-          version: true,
-          summary: true,
-          createdAt: true,
-          authorId: true,
-          author: ACTOR_SELECT
-        }
-      }),
-      prisma.revision.count({ where: { entityType: type, entityId: id } }),
-      prisma.contentLock.findUnique({
-        where: { entityType_entityId: { entityType: type, entityId: id } },
-        select: { acquiredAt: true, expiresAt: true, user: ACTOR_SELECT }
-      }),
-      prisma.auditLog.count({ where: { ...where, action: "RESTORE" } })
+        .select("id", "version", "summary", "createdAt", "authorId")
+        .include("author", (author) => author.with(ACCOUNT))
+        .all(),
+      db.orm.public.Revision.where({ entityType: type, entityId: id })
+        .aggregate((rows) => ({ n: rows.count() }))
+        .then(({ n }) => n),
+      db.orm.public.ContentLock.where({ entityType: type, entityId: id })
+        .select("acquiredAt", "expiresAt")
+        .include("user", (user) => user.with(ACCOUNT))
+        .first(),
+      db.orm.public.AuditLog.where({ ...where, action: "RESTORE" })
+        .aggregate((rows) => ({ n: rows.count() }))
+        .then(({ n }) => n),
+      logs()
+        .groupBy("action")
+        .orderBy((group) => group.action.asc())
+        .aggregate((rows) => ({ count: rows.count() }))
     ]);
-
-  /**
-   * Run on its own rather than inside the array above, because the array form of `$transaction` erases
-   * `groupBy`'s return type — `_count` comes back as the INPUT type and `_count._all` stops existing.
-   * (Same note as app/api/studio/events/[id]/registrations/route.ts.)
-   */
-  const grouped = await prisma.auditLog.groupBy({
-    by: ["action"],
-    where,
-    orderBy: { action: "asc" },
-    _count: { _all: true }
-  });
 
   const label = newest?.entityLabel ?? oldest?.entityLabel ?? null;
   const now = Date.now();
@@ -717,7 +719,7 @@ export async function recordProvenance(
     firstSeenAt: oldest ? oldest.createdAt.toISOString() : null,
     lastChangeAt: newest ? newest.createdAt.toISOString() : null,
     totalEvents,
-    byAction: grouped.map((row) => ({ action: row.action, count: row._count._all })),
+    byAction: grouped.map((row) => ({ action: row.action, count: row.count })),
     timeline: capped(
       entries.map((entry): RecordEvent => {
         const before = asRecord(entry.before);
@@ -754,7 +756,9 @@ export async function recordProvenance(
       PROVENANCE_CAPS.revisions,
       revisionTotal
     ),
-    lock: lockRow
+    // A lock's holder is a required relation, so a lock row always has one; the query builder types
+    // every to-one include as nullable.
+    lock: lockRow?.user
       ? {
           holderName: lockRow.user.name,
           holderEmail: lockRow.user.email,
@@ -824,7 +828,7 @@ export interface ActorProvenance {
  * are used as they stand, so a reason written by a newer deploy than this file still reads properly
  * instead of rendering as a bare word nobody outside the codebase knows.
  */
-function refusalDetail(after: Prisma.JsonValue | null): {
+function refusalDetail(after: JsonValue | null): {
   reason: string;
   provider: string | null;
   email: string | null;
@@ -862,12 +866,22 @@ function refusalDetail(after: Prisma.JsonValue | null): {
 }
 
 /**
- * The three actions that are about getting in rather than about content.
- *
- * A MUTABLE array on purpose: Prisma's generated `in` / `notIn` filters take `AuditAction[]`, and a
- * `readonly` one is not assignable to it. Nothing reassigns it.
+ * The three actions that are about getting in rather than about content. Typed `AuditAction[]` so the
+ * `in` / `notIn` filters below take it as it is. Nothing reassigns it.
  */
 const SIGN_IN_ACTIONS: AuditAction[] = ["LOGIN", "LOGIN_FAILED", "LOGOUT"];
+
+/** `SIGN_IN_ACTIONS` for raw SQL: `"action"::text = ANY(...)`, since the column is an enum. */
+const signInActionList = () => textList(SIGN_IN_ACTIONS);
+
+/** `"createdAt"` inside the window, as a condition and as SQL. */
+function inWindow(fromDate: Date, toDate: Date): AuditLogCondition {
+  return (log) => and(log.createdAt.gte(fromDate), log.createdAt.lte(toDate));
+}
+
+function inWindowSql(fromDate: Date, toDate: Date): SqlPiece {
+  return db.raw.sql`"createdAt" >= ${timestamp(fromDate)} AND "createdAt" <= ${timestamp(toDate)}`.returns("pg/bool@1");
+}
 
 /**
  * Everything one person has done, and the addresses they did it from.
@@ -885,21 +899,11 @@ export async function actorProvenance(
 ): Promise<ActorProvenance> {
   const id = userId.trim();
   const { fromDate, toDate, range } = window;
-  const inRange: Prisma.DateTimeFilter = { gte: fromDate, lte: toDate };
+  const inRange = inWindow(fromDate, toDate);
 
-  const person = await prisma.user.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      isActive: true,
-      twoFactorEnabled: true,
-      lastLoginAt: true,
-      createdAt: true
-    }
-  });
+  const person = await db.orm.public.User.where({ id })
+    .select("id", "name", "email", "role", "isActive", "twoFactorEnabled", "lastLoginAt", "createdAt")
+    .first();
 
   if (!person) {
     return {
@@ -915,54 +919,68 @@ export async function actorProvenance(
   }
 
   /** Anything this person is named in, whether as the actor or as the account somebody tried. */
-  const namedIn: Prisma.AuditLogWhereInput = {
-    OR: [{ actorId: id }, { entityType: "User", entityId: id, action: { in: SIGN_IN_ACTIONS } }]
-  };
+  const namedIn: AuditLogCondition = (log) =>
+    or(log.actorId.eq(id), and(log.entityType.eq("User"), log.entityId.eq(id), log.action.in(SIGN_IN_ACTIONS)));
+  const namedInSql = db.raw.sql`("actorId" = ${id} OR ("entityType" = 'User' AND "entityId" = ${id} AND "action"::text = ANY(${signInActionList()})))`.returns("pg/bool@1");
+  const signIns = () =>
+    db.orm.public.AuditLog.where(namedIn)
+      .where((log) => log.action.in(SIGN_IN_ACTIONS))
+      .where(inRange);
 
-  const [totalActions, totalEver, signInRows, signInTotal] = await prisma.$transaction([
-    prisma.auditLog.count({ where: { actorId: id, createdAt: inRange } }),
-    prisma.auditLog.count({ where: { actorId: id } }),
-    prisma.auditLog.findMany({
-      where: { AND: [namedIn, { action: { in: SIGN_IN_ACTIONS } }, { createdAt: inRange }] },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: PROVENANCE_CAPS.signIns,
-      select: { id: true, action: true, createdAt: true, ipAddress: true, ipHash: true, after: true }
-    }),
-    prisma.auditLog.count({
-      where: { AND: [namedIn, { action: { in: SIGN_IN_ACTIONS } }, { createdAt: inRange }] }
-    })
+  const [totalActions, totalEver, signInRows, signInTotal] = await Promise.all([
+    db.orm.public.AuditLog.where({ actorId: id })
+      .where(inRange)
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.AuditLog.where({ actorId: id })
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    signIns()
+      .orderBy([(log) => log.createdAt.desc(), (log) => log.id.desc()])
+      .limit(PROVENANCE_CAPS.signIns)
+      .select("id", "action", "createdAt", "ipAddress", "ipHash", "after")
+      .all(),
+    signIns()
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n)
   ]);
 
-  // Two `groupBy` calls, each awaited on its own — see the note in `recordProvenance`.
-  const byType = await prisma.auditLog.groupBy({
-    by: ["entityType"],
-    where: { actorId: id, createdAt: inRange },
-    orderBy: { _count: { entityType: "desc" } },
-    take: PROVENANCE_CAPS.entityTypes + 1,
-    _count: { _all: true }
-  });
+  // Raw SQL, as in `groupByNetwork`: the entity types are ordered by how many rows each has.
+  const byType = await db.query(
+    db.raw.sql`
+      SELECT "entityType", count(*)::int AS "count"
+      FROM "audit_logs"
+      WHERE "actorId" = ${id} AND ${inWindowSql(fromDate, toDate)}
+      GROUP BY "entityType"
+      ORDER BY count("entityType") DESC
+      LIMIT ${PROVENANCE_CAPS.entityTypes + 1}
+    `
+      .returnsRow({ entityType: auditLogColumns.entityType, count: "pg/int4@1" })
+      .build()
+  );
 
   // Fingerprinted rows and pre-migration rows alike — see `groupByNetwork`.
   const byAddress = await groupByNetwork(
-    { AND: [namedIn, { createdAt: inRange }] },
+    db.raw.sql`${namedInSql} AND ${inWindowSql(fromDate, toDate)}`.returns("pg/bool@1"),
     PROVENANCE_CAPS.addresses + 1
   );
 
-  const dailyRows = await prisma.$queryRaw<{ day: Date; count: number }[]>(
+  const dailyRows = await db.query(
     /**
-     * ⚠ `count(*)::int`, NOT `count(*)`. Postgres counts as `bigint`, Prisma maps that to a JavaScript
+     * ⚠ `count(*)::int`, NOT `count(*)`. Postgres counts as `bigint`, which arrives as a JavaScript
      * `BigInt`, and `JSON.stringify` THROWS on a BigInt — so the cast is what stops this endpoint
-     * answering 500 for a person with any activity at all. `date_trunc` is used because Prisma's
-     * `groupBy` can only group on a whole column, and grouping on an instant is one bucket per
-     * millisecond.
+     * answering 500 for a person with any activity at all. `date_trunc` is used because a `groupBy` can
+     * only group on a whole column, and grouping on an instant is one bucket per millisecond.
      */
-    Prisma.sql`
+    db.raw.sql`
       SELECT date_trunc('day', "createdAt") AS day, count(*)::int AS count
       FROM "audit_logs"
-      WHERE "actorId" = ${id} AND "createdAt" >= ${fromDate} AND "createdAt" <= ${toDate}
+      WHERE "actorId" = ${id} AND "createdAt" >= ${timestamp(fromDate)} AND "createdAt" <= ${timestamp(toDate)}
       GROUP BY 1
       ORDER BY 1
     `
+      .returnsRow({ day: "pg/timestamp-date@1", count: "pg/int4@1" })
+      .build()
   );
 
   const perDay = new Map<string, number>();
@@ -983,7 +1001,7 @@ export async function actorProvenance(
     totalActions,
     actionsOutsideRange: Math.max(0, totalEver - totalActions),
     byEntityType: cappedByProbe(
-      byType.map((row) => ({ entityType: row.entityType, count: row._count._all })),
+      byType.map((row) => ({ entityType: row.entityType, count: row.count })),
       PROVENANCE_CAPS.entityTypes
     ),
     byDay: denseDays(fromDate, range.days, (key) => ({ count: perDay.get(key) ?? 0 })),
@@ -1121,110 +1139,116 @@ export async function installationProvenance(
   options: { addressFilter?: string } = {}
 ): Promise<InstallationProvenance> {
   const { fromDate, toDate, range } = window;
-  const inRange: Prisma.DateTimeFilter = { gte: fromDate, lte: toDate };
+  const inRange = inWindow(fromDate, toDate);
   const addressFilter = (options.addressFilter ?? "").trim();
 
-  const refusalWhere: Prisma.AuditLogWhereInput = {
-    action: "LOGIN_FAILED",
-    createdAt: inRange,
-    ...(addressFilter.length > 0 ? networkFilter(addressFilter) : {})
-  };
+  const refusals = () =>
+    db.orm.public.AuditLog.where({ action: "LOGIN_FAILED" })
+      .where(inRange)
+      .with((query) => (addressFilter.length > 0 ? query.where(networkFilter(addressFilter)) : undefined));
+  const unusedGrants = () => db.orm.public.StudioAccess.where({ revokedAt: null, lastSignInAt: null });
+  const withoutSecondFactor = () =>
+    db.orm.public.User.where({ deletedAt: null, isActive: true, twoFactorEnabled: false });
 
   const [signIns, refused, changes, refusalRows, refusalTotal, grantRows, grantTotal, weakRows, weakTotal] =
-    await prisma.$transaction([
-      prisma.auditLog.count({ where: { action: "LOGIN", createdAt: inRange } }),
-      prisma.auditLog.count({ where: { action: "LOGIN_FAILED", createdAt: inRange } }),
-      prisma.auditLog.count({
-        where: { createdAt: inRange, action: { notIn: SIGN_IN_ACTIONS } }
-      }),
-      prisma.auditLog.findMany({
-        where: refusalWhere,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take: PROVENANCE_CAPS.refusals,
-        select: {
-          id: true,
-          createdAt: true,
-          entityId: true,
-          entityLabel: true,
-          ipAddress: true,
-          ipHash: true,
-          after: true
-        }
-      }),
-      prisma.auditLog.count({ where: refusalWhere }),
-      prisma.studioAccess.findMany({
-        // A grant that has never been used AND has not been revoked. A revoked one is a decision
-        // somebody made; this list is the one that makes an access list prunable.
-        where: { revokedAt: null, lastSignInAt: null },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        take: PROVENANCE_CAPS.unusedGrants,
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          grantedRole: true,
-          note: true,
-          allowedProviders: true,
-          createdAt: true,
-          addedBy: { select: { name: true } }
-        }
-      }),
-      prisma.studioAccess.count({ where: { revokedAt: null, lastSignInAt: null } }),
-      prisma.user.findMany({
-        where: { deletedAt: null, isActive: true, twoFactorEnabled: false },
+    await Promise.all([
+      db.orm.public.AuditLog.where({ action: "LOGIN" })
+        .where(inRange)
+        .aggregate((rows) => ({ n: rows.count() }))
+        .then(({ n }) => n),
+      db.orm.public.AuditLog.where({ action: "LOGIN_FAILED" })
+        .where(inRange)
+        .aggregate((rows) => ({ n: rows.count() }))
+        .then(({ n }) => n),
+      db.orm.public.AuditLog.where(inRange)
+        .where((log) => log.action.notIn(SIGN_IN_ACTIONS))
+        .aggregate((rows) => ({ n: rows.count() }))
+        .then(({ n }) => n),
+      refusals()
+        .orderBy([(log) => log.createdAt.desc(), (log) => log.id.desc()])
+        .limit(PROVENANCE_CAPS.refusals)
+        .select("id", "createdAt", "entityId", "entityLabel", "ipAddress", "ipHash", "after")
+        .all(),
+      refusals()
+        .aggregate((rows) => ({ n: rows.count() }))
+        .then(({ n }) => n),
+      // A grant that has never been used AND has not been revoked. A revoked one is a decision
+      // somebody made; this list is the one that makes an access list prunable.
+      unusedGrants()
+        .orderBy([(grant) => grant.createdAt.asc(), (grant) => grant.id.asc()])
+        .limit(PROVENANCE_CAPS.unusedGrants)
+        .select("id", "email", "name", "grantedRole", "note", "allowedProviders", "createdAt")
+        .include("addedBy", (account) => account.select("name"))
+        .all(),
+      unusedGrants()
+        .aggregate((rows) => ({ n: rows.count() }))
+        .then(({ n }) => n),
+      withoutSecondFactor()
         // Role descending puts the consequential accounts first: an administrator with no second
         // factor is a different size of problem from a viewer with none.
-        orderBy: [{ role: "desc" }, { name: "asc" }],
-        take: PROVENANCE_CAPS.withoutTwoFactor,
-        select: { id: true, name: true, email: true, role: true, lastLoginAt: true }
-      }),
-      prisma.user.count({ where: { deletedAt: null, isActive: true, twoFactorEnabled: false } })
+        .orderBy([(user) => user.role.desc(), (user) => user.name.asc()])
+        .limit(PROVENANCE_CAPS.withoutTwoFactor)
+        .select("id", "name", "email", "role", "lastLoginAt")
+        .all(),
+      withoutSecondFactor()
+        .aggregate((rows) => ({ n: rows.count() }))
+        .then(({ n }) => n)
     ]);
 
-  // Each `groupBy` on its own — the array form of `$transaction` erases `_count`. See `recordProvenance`.
-  const signedInGroups = await prisma.auditLog.groupBy({
-    by: ["actorId"],
-    where: { action: "LOGIN", createdAt: inRange, actorId: { not: null } },
-    orderBy: { _count: { actorId: "desc" } },
-    take: PROVENANCE_CAPS.people + 1,
-    _count: { _all: true }
-  });
+  // Raw SQL, as in `groupByNetwork`: the people are ordered by how many rows each has.
+  const signedInGroups = await db.query(
+    db.raw.sql`
+      SELECT "actorId", count(*)::int AS "count"
+      FROM "audit_logs"
+      WHERE "action" = 'LOGIN' AND ${inWindowSql(fromDate, toDate)} AND "actorId" IS NOT NULL
+      GROUP BY "actorId"
+      ORDER BY count("actorId") DESC
+      LIMIT ${PROVENANCE_CAPS.people + 1}
+    `
+      .returnsRow({ actorId: auditLogColumns.actorId, count: "pg/int4@1" })
+      .build()
+  );
 
-  const activeGroups = await prisma.auditLog.groupBy({
-    by: ["actorId"],
-    where: {
-      createdAt: inRange,
-      actorId: { not: null },
-      action: { notIn: SIGN_IN_ACTIONS }
-    },
-    orderBy: { _count: { actorId: "desc" } },
-    take: PROVENANCE_CAPS.people + 1,
-    _count: { _all: true }
-  });
+  const activeGroups = await db.query(
+    db.raw.sql`
+      SELECT "actorId", count(*)::int AS "count"
+      FROM "audit_logs"
+      WHERE ${inWindowSql(fromDate, toDate)}
+        AND "actorId" IS NOT NULL
+        AND NOT ("action"::text = ANY(${signInActionList()}))
+      GROUP BY "actorId"
+      ORDER BY count("actorId") DESC
+      LIMIT ${PROVENANCE_CAPS.people + 1}
+    `
+      .returnsRow({ actorId: auditLogColumns.actorId, count: "pg/int4@1" })
+      .build()
+  );
 
   // Fingerprinted rows and pre-migration rows alike — see `groupByNetwork`.
   const sourceGroups = await groupByNetwork(
-    { action: "LOGIN_FAILED", createdAt: inRange },
+    db.raw.sql`"action" = 'LOGIN_FAILED' AND ${inWindowSql(fromDate, toDate)}`.returns("pg/bool@1"),
     PROVENANCE_CAPS.refusalSources + 1
   );
 
-  const dailyRows = await prisma.$queryRaw<{ day: Date; signIns: number; refused: number }[]>(
+  const dailyRows = await db.query(
     // `::int` for the same reason as in `actorProvenance`: a `bigint` count reaches JSON as a BigInt
     // and `JSON.stringify` throws on one. `FILTER` gets both numbers from one pass over the range, and
     // each aggregate is PARENTHESISED before the cast so there is no question about what `::int`
     // applies to. The two aliases are quoted, or Postgres would fold them to lower case and the rows
     // would arrive with keys this file does not read.
-    Prisma.sql`
+    db.raw.sql`
       SELECT date_trunc('day', "createdAt") AS day,
              (count(*) FILTER (WHERE "action" = 'LOGIN'))::int AS "signIns",
              (count(*) FILTER (WHERE "action" = 'LOGIN_FAILED'))::int AS "refused"
       FROM "audit_logs"
-      WHERE "createdAt" >= ${fromDate}
-        AND "createdAt" <= ${toDate}
+      WHERE "createdAt" >= ${timestamp(fromDate)}
+        AND "createdAt" <= ${timestamp(toDate)}
         AND "action" IN ('LOGIN', 'LOGIN_FAILED')
       GROUP BY 1
       ORDER BY 1
     `
+      .returnsRow({ day: "pg/timestamp-date@1", signIns: "pg/int4@1", refused: "pg/int4@1" })
+      .build()
   );
 
   const perDay = new Map<string, { signIns: number; refused: number }>();
@@ -1240,16 +1264,11 @@ export async function installationProvenance(
   ];
   const actorRows =
     actorIds.length > 0
-      ? await prisma.user.findMany({
-          where: { id: { in: actorIds } },
-          select: { id: true, name: true, email: true, role: true }
-        })
+      ? await db.orm.public.User.where((user) => user.id.in(actorIds)).select("id", "name", "email", "role").all()
       : [];
   const actorsById = new Map(actorRows.map((row) => [row.id, row]));
 
-  function toPeople(
-    groups: { actorId: string | null; _count: { _all: number } }[]
-  ): InstallationPerson[] {
+  function toPeople(groups: readonly { actorId: string | null; count: number }[]): InstallationPerson[] {
     return groups.flatMap((row) => {
       if (!row.actorId) return [];
       const found = actorsById.get(row.actorId);
@@ -1262,7 +1281,7 @@ export async function installationProvenance(
           name: found?.name ?? "An account that has since been deleted",
           email: found?.email ?? "",
           role: found?.role ?? "VIEWER",
-          count: row._count._all
+          count: row.count
         }
       ];
     });
@@ -1287,9 +1306,15 @@ export async function installationProvenance(
   const typedAddresses = [...new Set(refusalParts.flatMap(({ typed }) => (typed ? [typed] : [])))];
   const known = new Set<string>();
   if (typedAddresses.length > 0) {
-    const [knownUsers, knownGrants] = await prisma.$transaction([
-      prisma.user.findMany({ where: { email: { in: typedAddresses, mode: "insensitive" } }, select: { email: true } }),
-      prisma.studioAccess.findMany({ where: { email: { in: typedAddresses, mode: "insensitive" } }, select: { email: true } })
+    const [knownUsers, knownGrants] = await Promise.all([
+      db.orm.public.User.where((user) => or(...typedAddresses.map((address) => user.email.ilike(likeLiteral(address)))))
+        .select("email")
+        .all(),
+      db.orm.public.StudioAccess.where((grant) =>
+        or(...typedAddresses.map((address) => grant.email.ilike(likeLiteral(address))))
+      )
+        .select("email")
+        .all()
     ]);
     for (const row of knownUsers) known.add(row.email.toLowerCase());
     for (const row of knownGrants) known.add(row.email.toLowerCase());
@@ -1300,14 +1325,14 @@ export async function installationProvenance(
   const subjectIds = [...new Set(fingerprintOnly.flatMap(({ row }) => (row.entityId ? [row.entityId] : [])))];
   const subjects =
     subjectIds.length > 0
-      ? await prisma.user.findMany({ where: { id: { in: subjectIds } }, select: { id: true, email: true } })
+      ? await db.orm.public.User.where((user) => user.id.in(subjectIds)).select("id", "email").all()
       : [];
   const subjectEmail = new Map(subjects.map((row) => [row.id, row.email.toLowerCase()]));
   let byFingerprint = new Map<string, string>();
   if (fingerprintOnly.some(({ row, attempted }) => attempted.emailHash && !(row.entityId && subjectEmail.has(row.entityId)))) {
-    const [allUsers, allGrants] = await prisma.$transaction([
-      prisma.user.findMany({ select: { email: true }, take: RECOGNITION_LIMIT }),
-      prisma.studioAccess.findMany({ select: { email: true }, take: RECOGNITION_LIMIT })
+    const [allUsers, allGrants] = await Promise.all([
+      db.orm.public.User.select("email").limit(RECOGNITION_LIMIT).all(),
+      db.orm.public.StudioAccess.select("email").limit(RECOGNITION_LIMIT).all()
     ]);
     byFingerprint = recogniseAttemptedAddresses([...allUsers, ...allGrants].map((row) => row.email));
   }
@@ -1356,7 +1381,9 @@ export async function installationProvenance(
         name: row.name,
         grantedRole: row.grantedRole,
         note: row.note,
-        allowedProviders: row.allowedProviders,
+        // `AuthProvider[] @default([])`, so never null in a stored row; the query builder types every
+        // list column as nullable.
+        allowedProviders: (row.allowedProviders ?? []) as AuthProvider[],
         addedAt: row.createdAt.toISOString(),
         addedByName: row.addedBy?.name ?? null
       })),
@@ -1441,19 +1468,10 @@ export async function diffRevisions(a: string, b: string): Promise<RevisionDiffR
   if (leftId.length === 0 || rightId.length === 0) return { ok: false, reason: "missing" };
   if (leftId === rightId) return { ok: false, reason: "same" };
 
-  const rows = await prisma.revision.findMany({
-    where: { id: { in: [leftId, rightId] } },
-    select: {
-      id: true,
-      entityType: true,
-      entityId: true,
-      version: true,
-      summary: true,
-      createdAt: true,
-      data: true,
-      author: { select: { name: true } }
-    }
-  });
+  const rows = await db.orm.public.Revision.where((revision) => revision.id.in([leftId, rightId]))
+    .select("id", "entityType", "entityId", "version", "summary", "createdAt", "data")
+    .include("author", (author) => author.select("name"))
+    .all();
 
   const left = rows.find((row) => row.id === leftId);
   const right = rows.find((row) => row.id === rightId);
@@ -1559,11 +1577,11 @@ export interface RecordSearchHit {
  * has a history, and a history is exactly what somebody looking for it wants. The alternative —
  * searching fifteen content tables — would find only what still exists.
  *
- * DE-DUPLICATION IS DONE IN MEMORY, over the most recent `searchScan` matching entries. Prisma's
- * `distinct` is only pushed into SQL when the `orderBy` leads with the distinct columns, and here the
- * order that matters is "most recently touched" — so asking the database for `take: 25` distinct pairs
- * would silently return fewer than 25. `scanned` says how deep the search looked, so a reader who
- * cannot find something old knows to narrow the words rather than concluding it was never there.
+ * DE-DUPLICATION IS DONE IN MEMORY, over the most recent `searchScan` matching entries. `DISTINCT ON`
+ * the pair has to lead its `ORDER BY` with the pair, and here the order that matters is "most recently
+ * touched" (Prisma 7's `distinct` had the same limit and silently returned fewer than the `take` asked
+ * for). `scanned` says how deep the search looked, so a reader who cannot find something old knows to
+ * narrow the words rather than concluding it was never there.
  */
 export async function searchRecords(
   q: string
@@ -1577,25 +1595,16 @@ export async function searchRecords(
     };
   }
 
-  const rows = await prisma.auditLog.findMany({
-    where: {
-      entityId: { not: null },
-      OR: [
-        { entityLabel: { contains: term, mode: "insensitive" } },
-        { entityId: term },
-        { entityType: { contains: term, mode: "insensitive" } }
-      ]
-    },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: PROVENANCE_CAPS.searchScan,
-    select: {
-      action: true,
-      entityType: true,
-      entityId: true,
-      entityLabel: true,
-      createdAt: true
-    }
-  });
+  const rows = await db.orm.public.AuditLog.where((log) =>
+    and(
+      log.entityId.isNotNull(),
+      or(log.entityLabel.ilike(contains(term)), log.entityId.eq(term), log.entityType.ilike(contains(term)))
+    )
+  )
+    .orderBy([(log) => log.createdAt.desc(), (log) => log.id.desc()])
+    .limit(PROVENANCE_CAPS.searchScan)
+    .select("action", "entityType", "entityId", "entityLabel", "createdAt")
+    .all();
 
   const seen = new Set<string>();
   const hits: RecordSearchHit[] = [];
@@ -1642,33 +1651,23 @@ export async function searchPeople(
   q: string
 ): Promise<{ results: CappedList<PersonSearchHit> }> {
   const term = q.trim();
-  const where: Prisma.UserWhereInput =
-    term.length > 0
-      ? {
-          OR: [
-            { name: { contains: term, mode: "insensitive" } },
-            { email: { contains: term, mode: "insensitive" } }
-          ]
-        }
-      : {};
+  const matching = () =>
+    db.orm.public.User.with((query) =>
+      term.length > 0
+        ? query.where((user) => or(user.name.ilike(contains(term)), user.email.ilike(contains(term))))
+        : undefined
+    );
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.user.findMany({
-      where,
+  const [rows, total] = await Promise.all([
+    matching()
       // A total ordering, so the list never reshuffles between requests and reads as data changing.
-      orderBy: [{ name: "asc" }, { email: "asc" }],
-      take: PROVENANCE_CAPS.searchResults,
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        isActive: true,
-        twoFactorEnabled: true,
-        lastLoginAt: true
-      }
-    }),
-    prisma.user.count({ where })
+      .orderBy([(user) => user.name.asc(), (user) => user.email.asc()])
+      .limit(PROVENANCE_CAPS.searchResults)
+      .select("id", "name", "email", "role", "isActive", "twoFactorEnabled", "lastLoginAt")
+      .all(),
+    matching()
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n)
   ]);
 
   return {

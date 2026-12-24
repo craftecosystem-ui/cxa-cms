@@ -1,10 +1,15 @@
 import "server-only";
 
-import type { PageSection, Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { and, or, type CollectionRowOf, type Condition, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
-import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
+import type { SectionType } from "@/lib/enums";
+import { MEDIA_FIGURE_COLUMNS, MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
+import { likeLiteral } from "@/lib/sql";
+import type { Contract } from "@/prisma/contract.d";
 import { screenFramingMediaIds, type ScreenFraming } from "@/lib/media/screens";
 import { videoSettingsMediaIds } from "@/lib/media/video";
 import { getSettingCached } from "@/lib/settings/service";
@@ -70,12 +75,13 @@ import {
  * (contract §1.6). A renderer cannot keep that promise without knowing how many rows matched, so
  * every automatic group runs a `count` beside its `findMany`.
  *
- * ONE ROUND TRIP, NOT ONE QUERY PER BLOCK
+ * ONE BATCH, NOT ONE QUERY PER BLOCK
  *
  * Blocks with identical criteria share a query (deduplicated by `groupKey`, taking the largest limit
  * and slicing per block); blocks with different criteria genuinely need different SQL. All of it is
- * then issued inside a single `prisma.$transaction([...])`, which is one round trip AND one
- * consistent snapshot — so two blocks on the same page can never disagree about what is published.
+ * then issued together in a single `Promise.all`, so the page waits for the slowest statement rather
+ * than for the sum of them. Every statement compares against the ONE `now` the resolver computes, so
+ * two blocks on the same page cannot disagree about what is published because of the time each asked.
  *
  * MANUAL MODE IGNORES THE AUXILIARY FILTERS (a project block's `state`, a people block's `kind`) but
  * never the publication filters. An editor who hand-picked a completed project into an "Active work"
@@ -189,90 +195,112 @@ export function pickShowcase<T>(
  * extension is what an editor actually named the file.
  */
 /**
- * ⚠ THE IMAGE COLUMNS COME FROM `MEDIA_IMAGE_SELECT`, NOT FROM A LIST WRITTEN OUT HERE. This module used
+ * ⚠ THE IMAGE COLUMNS COME FROM `MEDIA_IMAGE_COLUMNS`, NOT FROM A LIST WRITTEN OUT HERE. This module used
  * to spell them out, as forty-three other queries did, and when the crop columns were added to
  * `MediaAsset` not one of those lists learned about them — so every crop an editor drew was fetched by
  * nothing. `MediaLike` makes every field optional, so every one of them still typechecked. Only
  * `fileName` and `byteSize` are local, because only the document block needs them (see the note above).
  */
-const mediaSelect = {
-  ...MEDIA_IMAGE_SELECT,
-  fileName: true,
-  byteSize: true
-} satisfies Prisma.MediaAssetSelect;
+const mediaSelect = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.select(...MEDIA_IMAGE_COLUMNS, "fileName", "byteSize").include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
-export type MediaRow = Prisma.MediaAssetGetPayload<{ select: typeof mediaSelect }>;
+/** The same columns plus the row id, for the reads that key the media map by it. */
+const mediaWithIdSelect = db.orm.public.MediaAsset.fragment((asset) =>
+  asset
+    .select("id", ...MEDIA_IMAGE_COLUMNS, "fileName", "byteSize")
+    .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
-const researchAreaSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  summary: true,
-  icon: true,
-  accentColor: true,
-  sortOrder: true,
-  cover: { select: mediaSelect },
-  /**
-   * The cover's id and its per-screen framing, carried for the reason they are on `projectSelect` below.
-   *
-   * ⚠ AND DELIBERATELY WITHOUT AN `attachResearchFraming` BESIDE THEM. `ResearchShowcaseSection` draws
-   * the area's lucide ICON, not its cover — so a pass that fetched the alternates a framing names would
-   * issue a query for rows nothing on the page reads. The columns ride along so that a card which one day
-   * does draw the cover starts from a row that already carries the framing; the pass to go with it belongs
-   * beside `attachPersonFraming` at that point.
-   */
-  coverId: true,
-  coverScreens: true
-} satisfies Prisma.ResearchAreaSelect;
+export type MediaRow = CollectionRowOf<ReturnType<typeof mediaSelect>>;
 
-export type ResearchAreaRow = Prisma.ResearchAreaGetPayload<{ select: typeof researchAreaSelect }>;
+/**
+ * A stored list column (`String[] @default([])`) as the rows here carry it. Never null in a stored row;
+ * the query builder types every list column as nullable, with nullable elements, which no renderer takes.
+ */
+function storedList(value: readonly (string | null)[] | null): string[] {
+  return (value ?? []) as string[];
+}
 
-const projectSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  tagline: true,
-  summary: true,
-  state: true,
-  progress: true,
-  startedOn: true,
-  endedOn: true,
-  cover: { select: mediaSelect },
-  /**
-   * The cover's id and its per-screen framing.
-   *
-   * `coverId` as well as the joined row because the framing resolver looks the BASE photograph up by id
-   * in the same map it looks an alternate up in (`pictureFromMap`). `coverScreens` because a select that
-   * omits it renders a framed cover unframed — silently, and on this surface only, which is the failure
-   * the header of scripts/media-select-check.ts describes at length.
-   */
-  coverId: true,
-  coverScreens: true,
-  researchArea: { select: { slug: true, title: true } }
-} satisfies Prisma.ProjectSelect;
+const researchAreaSelect = db.orm.public.ResearchArea.fragment((area) =>
+  area
+    .select(
+      "id",
+      "slug",
+      "title",
+      "summary",
+      "icon",
+      "accentColor",
+      "sortOrder",
+      /**
+       * The cover's id and its per-screen framing, carried for the reason they are on `projectSelect` below.
+       *
+       * ⚠ AND DELIBERATELY WITHOUT AN `attachResearchFraming` BESIDE THEM. `ResearchShowcaseSection` draws
+       * the area's lucide ICON, not its cover — so a pass that fetched the alternates a framing names would
+       * issue a query for rows nothing on the page reads. The columns ride along so that a card which one day
+       * does draw the cover starts from a row that already carries the framing; the pass to go with it belongs
+       * beside `attachPersonFraming` at that point.
+       */
+      "coverId",
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(mediaSelect))
+);
 
-export type ProjectRow = Prisma.ProjectGetPayload<{ select: typeof projectSelect }>;
+export type ResearchAreaRow = CollectionRowOf<ReturnType<typeof researchAreaSelect>>;
 
-const personSelect = {
-  id: true,
-  slug: true,
-  name: true,
-  kind: true,
-  designation: true,
-  department: true,
-  /**
-   * The portrait, its per-screen framing, and — the part that looks redundant and is not — its ID.
-   *
-   * `pictureFromMap` resolves the BASE photograph out of the media map by id, exactly like a band that
-   * names an alternate (screens.ts), so a row carrying the relation but not the id cannot be framed at
-   * all. `attachPersonFraming` below is what puts both the portrait and its alternates into that map.
-   */
-  photoId: true,
-  photoScreens: true,
-  photo: { select: mediaSelect }
-} satisfies Prisma.PersonSelect;
+const projectSelect = db.orm.public.Project.fragment((project) =>
+  project
+    .select(
+      "id",
+      "slug",
+      "title",
+      "tagline",
+      "summary",
+      "state",
+      "progress",
+      "startedOn",
+      "endedOn",
+      /**
+       * The cover's id and its per-screen framing.
+       *
+       * `coverId` as well as the joined row because the framing resolver looks the BASE photograph up by id
+       * in the same map it looks an alternate up in (`pictureFromMap`). `coverScreens` because a select that
+       * omits it renders a framed cover unframed — silently, and on this surface only, which is the failure
+       * the header of scripts/media-select-check.ts describes at length.
+       */
+      "coverId",
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(mediaSelect))
+    .include("researchArea", (area) => area.select("slug", "title"))
+);
 
-export type PersonRow = Prisma.PersonGetPayload<{ select: typeof personSelect }>;
+export type ProjectRow = CollectionRowOf<ReturnType<typeof projectSelect>>;
+
+const personSelect = db.orm.public.Person.fragment((person) =>
+  person
+    .select(
+      "id",
+      "slug",
+      "name",
+      "kind",
+      "designation",
+      "department",
+      /**
+       * The portrait, its per-screen framing, and — the part that looks redundant and is not — its ID.
+       *
+       * `pictureFromMap` resolves the BASE photograph out of the media map by id, exactly like a band that
+       * names an alternate (screens.ts), so a row carrying the relation but not the id cannot be framed at
+       * all. `attachPersonFraming` below is what puts both the portrait and its alternates into that map.
+       */
+      "photoId",
+      "photoScreens"
+    )
+    .include("photo", (photo) => photo.with(mediaSelect))
+);
+
+export type PersonRow = CollectionRowOf<ReturnType<typeof personSelect>>;
 
 /**
  * The publication columns a citation needs.
@@ -281,31 +309,33 @@ export type PersonRow = Prisma.PersonGetPayload<{ select: typeof personSelect }>
  * read volume, issue, pages, publisher and the identifier columns to punctuate one line correctly.
  * Trimming this to "what is visible" would silently degrade every reference on the page.
  */
-const publicationSelect = {
-  id: true,
-  slug: true,
-  kind: true,
-  title: true,
-  abstract: true,
-  authorLine: true,
-  venue: true,
-  publisher: true,
-  volume: true,
-  issue: true,
-  pages: true,
-  year: true,
-  month: true,
-  doi: true,
-  isbn: true,
-  issn: true,
-  patentNumber: true,
-  arxivId: true,
-  url: true,
-  pdfFileId: true,
-  keywords: true
-} satisfies Prisma.PublicationSelect;
+const publicationSelect = db.orm.public.Publication.fragment((publication) =>
+  publication.select(
+    "id",
+    "slug",
+    "kind",
+    "title",
+    "abstract",
+    "authorLine",
+    "venue",
+    "publisher",
+    "volume",
+    "issue",
+    "pages",
+    "year",
+    "month",
+    "doi",
+    "isbn",
+    "issn",
+    "patentNumber",
+    "arxivId",
+    "url",
+    "pdfFileId",
+    "keywords"
+  )
+);
 
-type PublicationPayload = Prisma.PublicationGetPayload<{ select: typeof publicationSelect }>;
+type PublicationPayload = CollectionRowOf<ReturnType<typeof publicationSelect>>;
 
 /**
  * A publication plus the SLUG of its PDF, which is not a Prisma relation.
@@ -314,154 +344,172 @@ type PublicationPayload = Prisma.PublicationGetPayload<{ select: typeof publicat
  * joined. It is filled in by one follow-up query (`attachPublicationPdfs`) rather than left out — a
  * publications list whose PDF links are all missing looks like a Centre that publishes no PDFs.
  */
-export type PublicationRow = PublicationPayload & {
+export type PublicationRow = Omit<PublicationPayload, "keywords"> & {
+  keywords: string[];
   /** Feeds `/api/public/files/[slug]`, so the download is counted server-side. Null when not public. */
   pdfSlug: string | null;
 };
 
-const postSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  excerpt: true,
-  publishedAt: true,
-  publishAt: true,
-  readingMinutes: true,
-  /**
-   * The cover, its per-screen framing, and its id — the same trio, for the same reason, as the portrait
-   * on `personSelect` above. `attachNewsFraming` is what puts the cover and its alternates into the
-   * media map `pictureFromMap` reads.
-   */
-  coverId: true,
-  coverScreens: true,
-  cover: { select: mediaSelect },
-  category: { select: { slug: true, name: true } }
-} satisfies Prisma.PostSelect;
+const postSelect = db.orm.public.Post.fragment((post) =>
+  post
+    .select(
+      "id",
+      "slug",
+      "title",
+      "subtitle",
+      "excerpt",
+      "publishedAt",
+      "publishAt",
+      "readingMinutes",
+      /**
+       * The cover, its per-screen framing, and its id — the same trio, for the same reason, as the
+       * portrait on `personSelect` above. `attachNewsFraming` is what puts the cover and its alternates
+       * into the media map `pictureFromMap` reads.
+       */
+      "coverId",
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(mediaSelect))
+    .include("category", (category) => category.select("slug", "name"))
+);
 
-export type PostRow = Prisma.PostGetPayload<{ select: typeof postSelect }>;
+export type PostRow = CollectionRowOf<ReturnType<typeof postSelect>>;
 
-const eventSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  summary: true,
-  mode: true,
-  venue: true,
-  onlineUrl: true,
-  startsAt: true,
-  endsAt: true,
-  registrationUrl: true,
-  isRegistrationOpen: true,
-  /**
-   * The cover, its id and its per-screen framing — the same trio, for the same reason, as `postSelect`
-   * above. `attachEventFraming` is what puts the cover and its alternates into the media map
-   * `pictureFromMap` reads.
-   */
-  coverId: true,
-  coverScreens: true,
-  cover: { select: mediaSelect }
-} satisfies Prisma.CoeEventSelect;
+const eventSelect = db.orm.public.CoeEvent.fragment((event) =>
+  event
+    .select(
+      "id",
+      "slug",
+      "title",
+      "subtitle",
+      "summary",
+      "mode",
+      "venue",
+      "onlineUrl",
+      "startsAt",
+      "endsAt",
+      "registrationUrl",
+      "isRegistrationOpen",
+      /**
+       * The cover, its id and its per-screen framing — the same trio, for the same reason, as
+       * `postSelect` above. `attachEventFraming` is what puts the cover and its alternates into the media
+       * map `pictureFromMap` reads.
+       */
+      "coverId",
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(mediaSelect))
+);
 
-export type EventRow = Prisma.CoeEventGetPayload<{ select: typeof eventSelect }>;
+export type EventRow = CollectionRowOf<ReturnType<typeof eventSelect>>;
 
-const partnerSelect = {
-  id: true,
-  slug: true,
-  name: true,
-  url: true,
-  category: true,
-  /**
-   * The logo, its id and its per-screen framing — the same trio, for the same reason, as the cover on
-   * `postSelect` above. `attachPartnerFraming` is what puts the logo and its alternates into the media
-   * map `pictureFromMap` reads.
-   *
-   * A logo is drawn `object-contain` and must not be trimmed, so the useful half here is the ALTERNATE
-   * PHOTOGRAPH: a full wordmark on a wide screen, a compact monogram in a 3:2 slot two columns wide.
-   */
-  logoId: true,
-  logoScreens: true,
-  logo: { select: mediaSelect }
-} satisfies Prisma.PartnerSelect;
+const partnerSelect = db.orm.public.Partner.fragment((partner) =>
+  partner
+    .select(
+      "id",
+      "slug",
+      "name",
+      "url",
+      "category",
+      /**
+       * The logo, its id and its per-screen framing — the same trio, for the same reason, as the cover
+       * on `postSelect` above. `attachPartnerFraming` is what puts the logo and its alternates into the
+       * media map `pictureFromMap` reads.
+       *
+       * A logo is drawn `object-contain` and must not be trimmed, so the useful half here is the
+       * ALTERNATE PHOTOGRAPH: a full wordmark on a wide screen, a compact monogram in a 3:2 slot two
+       * columns wide.
+       */
+      "logoId",
+      "logoScreens"
+    )
+    .include("logo", (logo) => logo.with(mediaSelect))
+);
 
-export type PartnerRow = Prisma.PartnerGetPayload<{ select: typeof partnerSelect }>;
+export type PartnerRow = CollectionRowOf<ReturnType<typeof partnerSelect>>;
 
 /**
  * A downloadable file with ONLY its newest version.
  *
- * `take: 1` over a descending version order, because a downloads block shows what you would get if
+ * `limit(1)` over a descending version order, because a downloads block shows what you would get if
  * you clicked, and the download route resolves the newest version too. Older versions stay reachable
  * by citation — that is what `FileVersion` is for — but they are not what this block is about.
  */
-const fileSelect = {
-  id: true,
-  title: true,
-  slug: true,
-  description: true,
-  category: true,
-  updatedAt: true,
-  createdAt: true,
-  versions: {
-    orderBy: { version: "desc" },
-    take: 1,
-    select: { version: true, fileName: true, mimeType: true, byteSize: true, createdAt: true }
-  }
-} satisfies Prisma.FileAssetSelect;
+const fileSelect = db.orm.public.FileAsset.fragment((file) =>
+  file
+    .select("id", "title", "slug", "description", "category", "updatedAt", "createdAt")
+    .include("versions", (versions) =>
+      versions
+        .orderBy((version) => version.version.desc())
+        .limit(1)
+        .select("version", "fileName", "mimeType", "byteSize", "createdAt")
+    )
+);
 
-export type FileRow = Prisma.FileAssetGetPayload<{ select: typeof fileSelect }>;
+export type FileRow = CollectionRowOf<ReturnType<typeof fileSelect>>;
 
-const albumSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  description: true,
-  category: true,
-  location: true,
-  happenedOn: true,
-  cover: { select: mediaSelect },
-  /**
-   * The cover's id and its per-screen framing, fetched WITH the cover.
-   *
-   * `coverId` as well as the joined row because a framing is resolved by ID — `pictureFromMap` looks the
-   * base photograph up in the same map as the alternates (lib/media/screens.ts). Selecting the framing
-   * beside the picture it belongs to is the rule the header of scripts/media-select-check.ts exists to
-   * enforce: a query that fetches one and not the other renders an album an editor has framed unframed,
-   * silently, on whichever surface reads this row.
-   */
-  coverId: true,
-  coverScreens: true,
-  _count: { select: { items: true } }
-} satisfies Prisma.GalleryAlbumSelect;
+const albumSelect = db.orm.public.GalleryAlbum.fragment((album) =>
+  album
+    .select(
+      "id",
+      "slug",
+      "title",
+      "description",
+      "category",
+      "location",
+      "happenedOn",
+      /**
+       * The cover's id and its per-screen framing, fetched WITH the cover.
+       *
+       * `coverId` as well as the joined row because a framing is resolved by ID — `pictureFromMap` looks the
+       * base photograph up in the same map as the alternates (lib/media/screens.ts). Selecting the framing
+       * beside the picture it belongs to is the rule the header of scripts/media-select-check.ts exists to
+       * enforce: a query that fetches one and not the other renders an album an editor has framed unframed,
+       * silently, on whichever surface reads this row.
+       */
+      "coverId",
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(mediaSelect))
+    .include("items", (items) => items.count())
+);
 
-type AlbumPayload = Prisma.GalleryAlbumGetPayload<{ select: typeof albumSelect }>;
+/** The album as read: its picture count arrives as a number under the relation's name, `items`. */
+type AlbumPayload = CollectionRowOf<ReturnType<typeof albumSelect>>;
 
-/** `itemCount` is flattened out of `_count` so a card reads `album.itemCount` rather than reaching
- *  into a Prisma-shaped aggregate that means nothing to a renderer. */
-export type AlbumRow = AlbumPayload & { itemCount: number };
+/** `itemCount` is the count a card reads, so it never reaches into an aggregate that means nothing to a
+ *  renderer. `_count.items` carries the same number in the shape the row had under Prisma 7. */
+export type AlbumRow = Omit<AlbumPayload, "items"> & { _count: { items: number }; itemCount: number };
 
-const galleryItemSelect = {
-  id: true,
-  caption: true,
-  presentation: true,
-  position: true,
-  /**
-   * The picture's id and this ROW's per-screen framing, fetched with the photograph they belong to.
-   *
-   * `assetId` as well as the joined row because a framing resolves by ID — `pictureFromMap` looks the base
-   * photograph up in the same map as the alternates (screens.ts), and `id` above is the GalleryItem's own.
-   * The framing belongs to the PLACEMENT rather than to the file: the same photograph is framed one way in
-   * an album and another on a project page, which is why the column is on the join row.
-   */
-  assetId: true,
-  assetScreens: true,
-  // `credit` beyond the shared media select: a lightbox names the photographer under the picture,
-  // and an uncredited photograph in an archive is a rights problem as much as a courtesy one.
-  asset: { select: { ...mediaSelect, caption: true, credit: true } },
-  album: { select: { slug: true, title: true } }
-} satisfies Prisma.GalleryItemSelect;
+const galleryItemSelect = db.orm.public.GalleryItem.fragment((item) =>
+  item
+    .select(
+      "id",
+      "caption",
+      "presentation",
+      "position",
+      /**
+       * The picture's id and this ROW's per-screen framing, fetched with the photograph they belong to.
+       *
+       * `assetId` as well as the joined row because a framing resolves by ID — `pictureFromMap` looks the base
+       * photograph up in the same map as the alternates (screens.ts), and `id` above is the GalleryItem's own.
+       * The framing belongs to the PLACEMENT rather than to the file: the same photograph is framed one way in
+       * an album and another on a project page, which is why the column is on the join row.
+       */
+      "assetId",
+      "assetScreens"
+    )
+    // `credit` beyond the shared media columns: a lightbox names the photographer under the picture,
+    // and an uncredited photograph in an archive is a rights problem as much as a courtesy one.
+    .include("asset", (asset) =>
+      asset
+        .select(...MEDIA_FIGURE_COLUMNS, "fileName", "byteSize")
+        .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+    )
+    .include("album", (album) => album.select("slug", "title"))
+);
 
-type GalleryItemPayload = Prisma.GalleryItemGetPayload<{ select: typeof galleryItemSelect }>;
+type GalleryItemPayload = CollectionRowOf<ReturnType<typeof galleryItemSelect>>;
 
 /**
  * One picture, FLATTENED onto its asset.
@@ -480,7 +528,7 @@ export interface GalleryImageRow extends MediaRow {
    */
   assetId: string;
   /** This placement's per-screen framing, as stored. `Json?`, so a renderer casts — see `coverPicture`. */
-  assetScreens: Prisma.JsonValue | null;
+  assetScreens: JsonValue | null;
   caption: string | null;
   credit: string | null;
   /** How the item is PRESENTED — "image" | "video" | "panorama" | "tour" — which is not always what
@@ -490,34 +538,39 @@ export interface GalleryImageRow extends MediaRow {
   albumTitle: string;
 }
 
-const craftSelect = {
-  id: true,
-  slug: true,
-  name: true,
-  localName: true,
-  localNameLang: true,
-  summary: true,
-  originYear: true,
-  originNote: true,
-  materials: true,
-  techniques: true,
-  latitude: true,
-  longitude: true,
-  /**
-   * The cover, its per-screen framing, and — the part that looks redundant and is not — its ID.
-   *
-   * `pictureFromMap` resolves the BASE photograph out of the media map by id, exactly like a band that
-   * names an alternate (screens.ts), so a row carrying the relation but not the id cannot be framed at
-   * all. `attachCraftFraming` below is what puts both the cover and its alternates into that map.
-   */
-  coverId: true,
-  coverScreens: true,
-  cover: { select: mediaSelect },
-  region: { select: { slug: true, name: true, level: true } },
-  school: { select: { slug: true, name: true } }
-} satisfies Prisma.CraftSelect;
+const craftSelect = db.orm.public.Craft.fragment((craft) =>
+  craft
+    .select(
+      "id",
+      "slug",
+      "name",
+      "localName",
+      "localNameLang",
+      "summary",
+      "originYear",
+      "originNote",
+      "materials",
+      "techniques",
+      "latitude",
+      "longitude",
+      /**
+       * The cover, its per-screen framing, and — the part that looks redundant and is not — its ID.
+       *
+       * `pictureFromMap` resolves the BASE photograph out of the media map by id, exactly like a band that
+       * names an alternate (screens.ts), so a row carrying the relation but not the id cannot be framed at
+       * all. `attachCraftFraming` below is what puts both the cover and its alternates into that map.
+       */
+      "coverId",
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(mediaSelect))
+    .include("region", (region) => region.select("slug", "name", "level"))
+    .include("school", (school) => school.select("slug", "name"))
+);
 
-export type CraftRow = Prisma.CraftGetPayload<{ select: typeof craftSelect }>;
+type CraftPayload = CollectionRowOf<ReturnType<typeof craftSelect>>;
+
+export type CraftRow = Omit<CraftPayload, "materials" | "techniques"> & { materials: string[]; techniques: string[] };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The result
@@ -776,14 +829,15 @@ function manualShowcase<T extends { id: string }>(
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * One statement in the transaction, plus what to do with its answer.
+ * One statement in the batch, plus what to do with its answer.
  *
- * The `unknown` and the cast inside each `receive` are the price of building the array at runtime:
- * `$transaction` infers a tuple only from a literal tuple. Every cast sits three lines below the
- * query that guarantees it, so it restates a fact rather than assuming one.
+ * `run` is a function rather than a query already built, so nothing is sent until the whole batch is
+ * started together. The `unknown` and the cast inside each `receive` are the price of building the
+ * array at runtime: `Promise.all` infers a tuple only from a literal tuple. Every cast sits three lines
+ * below the query that guarantees it, so it restates a fact rather than assuming one.
  */
 interface BatchJob {
-  query: Prisma.PrismaPromise<unknown>;
+  run(): PromiseLike<unknown>;
   receive(result: unknown): void;
 }
 
@@ -795,11 +849,19 @@ interface BatchJob {
  * schema's help text quietly stops being kept. Only the plumbing is shared.
  */
 interface EntitySource<F, R, T extends { id: string }> {
-  findAuto(filter: F, mode: AutoMode, take: number): Prisma.PrismaPromise<R[]>;
-  countAuto(filter: F, mode: AutoMode): Prisma.PrismaPromise<number>;
-  findManual(ids: string[]): Prisma.PrismaPromise<R[]>;
-  /** Raw row → exported row. Identity for everything but publications, which gain `pdfSlug`. */
+  findAuto(filter: F, mode: AutoMode, take: number): PromiseLike<readonly R[]>;
+  countAuto(filter: F, mode: AutoMode): PromiseLike<number>;
+  findManual(ids: string[]): PromiseLike<readonly R[]>;
+  /**
+   * Raw row → exported row. Identity for most; publications gain `pdfSlug`, and the rows with a list
+   * column or a count carry them in the exported shape.
+   */
   hydrate(raw: R): T;
+}
+
+/** The number a `count` aggregate answers with. */
+function counted(query: PromiseLike<{ n: number }>): PromiseLike<number> {
+  return query.then(({ n }) => n);
 }
 
 function identity<T>(row: T): T {
@@ -861,13 +923,13 @@ function addShowcaseJobs<F, R, T extends { id: string }>(
 
   for (const group of groups.values()) {
     jobs.push({
-      query: source.findAuto(group.filter, group.mode, group.take),
+      run: () => source.findAuto(group.filter, group.mode, group.take),
       receive: (result) => {
         group.rows = (result as R[]).map(source.hydrate);
       }
     });
     jobs.push({
-      query: source.countAuto(group.filter, group.mode),
+      run: () => source.countAuto(group.filter, group.mode),
       receive: (result) => {
         group.total = result as number;
       }
@@ -886,7 +948,7 @@ function addShowcaseJobs<F, R, T extends { id: string }>(
   if (manualIds.size > 0) {
     let pool: T[] = [];
     jobs.push({
-      query: source.findManual([...manualIds]),
+      run: () => source.findManual([...manualIds]),
       receive: (result) => {
         pool = (result as R[]).map(source.hydrate);
       }
@@ -907,8 +969,18 @@ function addShowcaseJobs<F, R, T extends { id: string }>(
  * payload fails to parse is skipped here and rendered as an editor-only error card by the page
  * renderer; it never becomes a blank gap.
  */
+/**
+ * The columns of a `PageSection` the resolver reads. Structural, so a stored row from either client,
+ * a draft being previewed and the studio's one-block probe all satisfy it as they are.
+ */
+export interface ResolvableSection {
+  id: string;
+  type: SectionType;
+  data: unknown;
+}
+
 export async function resolveSectionData(
-  sections: readonly PageSection[]
+  sections: readonly ResolvableSection[]
 ): Promise<ResolvedSectionData> {
   /**
    * An unreachable database resolves to EMPTY rather than throwing.
@@ -938,7 +1010,7 @@ export async function resolveSectionData(
 }
 
 export async function resolveSectionDataOrThrow(
-  sections: readonly PageSection[]
+  sections: readonly ResolvableSection[]
 ): Promise<ResolvedSectionData> {
   const out = emptyResolved();
   if (sections.length === 0) return out;
@@ -998,7 +1070,7 @@ export async function resolveSectionDataOrThrow(
          * ⚠ THE ONE BLOCK WHOSE CURATION CANNOT BE PLANNED FROM ITS OWN PAYLOAD. "Follow the Centre's
          * leadership list" names people who are recorded in a SETTING, so the ids are not in `data` and
          * cannot be until that row has been read. Planning it here would need an `await` inside a loop
-         * that is deliberately synchronous — one pass over the page, then one batched transaction — so
+         * that is deliberately synchronous — one pass over the page, then one batch of queries — so
          * the block is set aside and planned below, after a single settings read shared by all of them.
          *
          * `data.mode` is narrowed by this `break` for the line beneath it, which is what lets the payload
@@ -1285,7 +1357,7 @@ export async function resolveSectionDataOrThrow(
 
   if (jobs.length === 0) return out;
 
-  const results = await prisma.$transaction(jobs.map((job) => job.query));
+  const results = await Promise.all(jobs.map((job) => job.run()));
   results.forEach((result, index) => {
     jobs[index]?.receive(result);
   });
@@ -1324,31 +1396,58 @@ export async function resolveSectionDataOrThrow(
 // Per-record-type sources
 // ─────────────────────────────────────────────────────────────────────────────
 
+type ResearchAreaFields = ModelAccessor<Contract, "ResearchArea", "public">;
+type ProjectFields = ModelAccessor<Contract, "Project", "public">;
+type PersonFields = ModelAccessor<Contract, "Person", "public">;
+type PublicationFields = ModelAccessor<Contract, "Publication", "public">;
+type PostFields = ModelAccessor<Contract, "Post", "public">;
+type CoeEventFields = ModelAccessor<Contract, "CoeEvent", "public">;
+type PartnerFields = ModelAccessor<Contract, "Partner", "public">;
+type FileAssetFields = ModelAccessor<Contract, "FileAsset", "public">;
+type GalleryAlbumFields = ModelAccessor<Contract, "GalleryAlbum", "public">;
+type GalleryItemFields = ModelAccessor<Contract, "GalleryItem", "public">;
+type CraftFields = ModelAccessor<Contract, "Craft", "public">;
+
+/** The media assets named, outside the recycle bin, with the columns the media map holds. */
+function liveMedia(ids: string[]) {
+  return db.orm.public.MediaAsset.where({ deletedAt: null })
+    .where((asset) => asset.id.in(ids))
+    .with(mediaWithIdSelect);
+}
+
+/**
+ * A required relation's row. The query builder types every to-one include as nullable; a foreign key
+ * with `onDelete: Cascade` makes the missing case impossible, so meeting one is a fault, not a state.
+ */
+function required<T>(row: T | null, what: string): T {
+  if (row === null) throw new Error(`[sections] a gallery item came back without its ${what}.`);
+  return row;
+}
+
 type EmptyFilter = Record<string, never>;
 type ResearchFilter = EmptyFilter;
 
 function researchSource(): EntitySource<ResearchFilter, ResearchAreaRow, ResearchAreaRow> {
   // "most recently published first", then the curated order, then id so the sort is TOTAL — an
   // unstable sort renders a different list on every request, which reads as data changing by itself.
-  const orderBy: Prisma.ResearchAreaOrderByWithRelationInput[] = [
-    { publishedAt: { sort: "desc", nulls: "last" } },
-    { sortOrder: "asc" },
-    { id: "asc" }
+  const orderBy = [
+    (area: ResearchAreaFields) => area.publishedAt.desc({ nulls: "last" }),
+    (area: ResearchAreaFields) => area.sortOrder.asc(),
+    (area: ResearchAreaFields) => area.id.asc()
   ];
   // ResearchArea has no `isFeatured` column, so `featured` resolves to the curated order — which is
   // the order an editor arranged on the research screen, and therefore already their answer to
   // "which areas matter most".
-  const where = (): Prisma.ResearchAreaWhereInput => ({ ...liveStatusWhere() });
+  const live = () => db.orm.public.ResearchArea.where(liveStatusWhere());
 
   return {
-    findAuto: (_filter, _mode, take) =>
-      prisma.researchArea.findMany({ where: where(), orderBy, take, select: researchAreaSelect }),
-    countAuto: () => prisma.researchArea.count({ where: where() }),
+    findAuto: (_filter, _mode, take) => live().orderBy(orderBy).limit(take).with(researchAreaSelect).all(),
+    countAuto: () => counted(live().aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
-      prisma.researchArea.findMany({
-        where: { ...where(), id: { in: ids } },
-        select: researchAreaSelect
-      }),
+      live()
+        .where((area) => area.id.in(ids))
+        .with(researchAreaSelect)
+        .all(),
     hydrate: identity
   };
 }
@@ -1362,33 +1461,31 @@ function projectSource(): EntitySource<ProjectFilter, ProjectRow, ProjectRow> {
   // "most recently started first" — the promise in the schema's help text. `nulls: "last"` is
   // load-bearing: Postgres sorts NULLs FIRST on a DESC order, so a project with no start date would
   // otherwise head a list titled "most recently started".
-  const orderBy: Prisma.ProjectOrderByWithRelationInput[] = [
-    { startedOn: { sort: "desc", nulls: "last" } },
-    { publishedAt: { sort: "desc", nulls: "last" } },
-    { id: "asc" }
+  const orderBy = [
+    (project: ProjectFields) => project.startedOn.desc({ nulls: "last" }),
+    (project: ProjectFields) => project.publishedAt.desc({ nulls: "last" }),
+    (project: ProjectFields) => project.id.asc()
   ];
-  const where = (filter: ProjectFilter, mode: AutoMode): Prisma.ProjectWhereInput => ({
-    ...liveStatusWhere(),
-    ...(filter.state ? { state: filter.state } : {}),
-    ...(mode === "featured" ? { isFeatured: true } : {})
-  });
+  const where = (filter: ProjectFilter, mode: AutoMode) =>
+    db.orm.public.Project.where(liveStatusWhere())
+      .with((query) => (filter.state ? query.where({ state: filter.state }) : undefined))
+      .with((query) => (mode === "featured" ? query.where({ isFeatured: true }) : undefined));
 
   return {
     findAuto: (filter, mode, take) =>
-      prisma.project.findMany({
-        where: where(filter, mode),
+      where(filter, mode)
         // A featured block leads with the editor's own arrangement; a latest block never does,
         // because `sortOrder` there would override the recency the block is named for.
-        orderBy: mode === "featured" ? [{ sortOrder: "asc" }, ...orderBy] : orderBy,
-        take,
-        select: projectSelect
-      }),
-    countAuto: (filter, mode) => prisma.project.count({ where: where(filter, mode) }),
+        .orderBy(mode === "featured" ? [(project: ProjectFields) => project.sortOrder.asc(), ...orderBy] : orderBy)
+        .limit(take)
+        .with(projectSelect)
+        .all(),
+    countAuto: (filter, mode) => counted(where(filter, mode).aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
-      prisma.project.findMany({
-        where: { ...liveStatusWhere(), id: { in: ids } },
-        select: projectSelect
-      }),
+      db.orm.public.Project.where(liveStatusWhere())
+        .where((project) => project.id.in(ids))
+        .with(projectSelect)
+        .all(),
     hydrate: identity
   };
 }
@@ -1410,29 +1507,26 @@ interface PersonFilter {
 function personSource(): EntitySource<PersonFilter, PersonRow, PersonRow> {
   // "in the order set on the people page" — `sortOrder`, ties broken on name exactly as the comment
   // on `Person.sortOrder` in the schema requires, so the ordering is total.
-  const orderBy: Prisma.PersonOrderByWithRelationInput[] = [
-    { sortOrder: "asc" },
-    { name: "asc" },
-    { id: "asc" }
+  const orderBy = [
+    (person: PersonFields) => person.sortOrder.asc(),
+    (person: PersonFields) => person.name.asc(),
+    (person: PersonFields) => person.id.asc()
   ];
   // `isVisible` is a second, editor-facing switch beside publication state: a person can be published
   // — so their page exists and is citable — and still be deliberately absent from every listing.
   // Person has no `isFeatured`, so `featured` is the top of that same curated order.
-  const where = (filter: PersonFilter): Prisma.PersonWhereInput => ({
-    ...liveStatusWhere(),
-    isVisible: true,
-    ...(filter.kind ? { kind: filter.kind } : {})
-  });
+  const listed = () => db.orm.public.Person.where({ ...liveStatusWhere(), isVisible: true });
+  const where = (filter: PersonFilter) =>
+    listed().with((query) => (filter.kind ? query.where({ kind: filter.kind }) : undefined));
 
   return {
-    findAuto: (filter, _mode, take) =>
-      prisma.person.findMany({ where: where(filter), orderBy, take, select: personSelect }),
-    countAuto: (filter) => prisma.person.count({ where: where(filter) }),
+    findAuto: (filter, _mode, take) => where(filter).orderBy(orderBy).limit(take).with(personSelect).all(),
+    countAuto: (filter) => counted(where(filter).aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
-      prisma.person.findMany({
-        where: { ...liveStatusWhere(), isVisible: true, id: { in: ids } },
-        select: personSelect
-      }),
+      listed()
+        .where((person) => person.id.in(ids))
+        .with(personSelect)
+        .all(),
     hydrate: identity
   };
 }
@@ -1480,10 +1574,7 @@ async function attachPersonFraming(
 
   if (wanted.size === 0) return;
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: [...wanted] }, deletedAt: null },
-    select: { id: true, ...mediaSelect }
-  });
+  const rows = await liveMedia([...wanted]).all();
   for (const row of rows) media[row.id] = row;
 }
 
@@ -1508,29 +1599,27 @@ interface PublicationFilter {
 function publicationSource(): EntitySource<PublicationFilter, PublicationPayload, PublicationRow> {
   // "newest year first". Month is the secondary key so two papers from one year are not ordered by
   // insertion, and title is the tiebreaker so the list is identical between two requests.
-  const orderBy: Prisma.PublicationOrderByWithRelationInput[] = [
-    { year: "desc" },
-    { month: { sort: "desc", nulls: "last" } },
-    { title: "asc" }
+  const orderBy = [
+    (publication: PublicationFields) => publication.year.desc(),
+    (publication: PublicationFields) => publication.month.desc({ nulls: "last" }),
+    (publication: PublicationFields) => publication.title.asc()
   ];
-  const where = (filter: PublicationFilter, mode: AutoMode): Prisma.PublicationWhereInput => ({
-    ...liveStatusWhere(),
-    ...(filter.kind ? { kind: filter.kind } : {}),
-    ...(mode === "featured" ? { isFeatured: true } : {})
-  });
+  const where = (filter: PublicationFilter, mode: AutoMode) =>
+    db.orm.public.Publication.where(liveStatusWhere())
+      .with((query) => (filter.kind ? query.where({ kind: filter.kind }) : undefined))
+      .with((query) => (mode === "featured" ? query.where({ isFeatured: true }) : undefined));
 
   return {
-    findAuto: (filter, mode, take) =>
-      prisma.publication.findMany({ where: where(filter, mode), orderBy, take, select: publicationSelect }),
-    countAuto: (filter, mode) => prisma.publication.count({ where: where(filter, mode) }),
+    findAuto: (filter, mode, take) => where(filter, mode).orderBy(orderBy).limit(take).with(publicationSelect).all(),
+    countAuto: (filter, mode) => counted(where(filter, mode).aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
-      prisma.publication.findMany({
-        where: { ...liveStatusWhere(), id: { in: ids } },
-        select: publicationSelect
-      }),
-    // Null until `attachPublicationPdfs` runs. Declared rather than left absent so the property
-    // always exists — an `undefined` here would read as "not looked up yet" everywhere downstream.
-    hydrate: (raw) => ({ ...raw, pdfSlug: null })
+      db.orm.public.Publication.where(liveStatusWhere())
+        .where((publication) => publication.id.in(ids))
+        .with(publicationSelect)
+        .all(),
+    // `pdfSlug` is null until `attachPublicationPdfs` runs. Declared rather than left absent so the
+    // property always exists — an `undefined` here would read as "not looked up yet" everywhere downstream.
+    hydrate: (raw) => ({ ...raw, keywords: storedList(raw.keywords), pdfSlug: null })
   };
 }
 
@@ -1555,15 +1644,10 @@ async function attachPublicationPdfs(
   }
   if (wanted.size === 0) return;
 
-  const files = await prisma.fileAsset.findMany({
-    where: {
-      id: { in: [...wanted] },
-      deletedAt: null,
-      isPublic: true,
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
-    },
-    select: { id: true, slug: true }
-  });
+  const files = await db.orm.public.FileAsset.where({ deletedAt: null, isPublic: true })
+    .where((file) => and(file.id.in([...wanted]), or(file.expiresAt.isNull(), file.expiresAt.gt(now))))
+    .select("id", "slug")
+    .all();
 
   const slugById = new Map(files.map((file) => [file.id, file.slug]));
   for (const showcase of showcases.values()) {
@@ -1574,7 +1658,7 @@ async function attachPublicationPdfs(
 }
 
 function postSource(now: Date): EntitySource<EmptyFilter, PostRow, PostRow> {
-  // `Post` is the one record type here with publishAt/unpublishAt, so it needs `livePublishableWhere`
+  // `Post` is the one record type here with publishAt/unpublishAt, so it needs `livePublishable`
   // and NOT `liveStatusWhere`. Getting that backwards is a Prisma runtime error in one direction and
   // a leaked embargo in the other (contract §9).
   //
@@ -1582,25 +1666,23 @@ function postSource(now: Date): EntitySource<EmptyFilter, PostRow, PostRow> {
   // cron that stamps it is a convenience, not the mechanism — so `publishAt` is the second sort key.
   // Without it, a newly live piece would sit at the bottom of "most recently published first" until
   // the job next ran.
-  const orderBy: Prisma.PostOrderByWithRelationInput[] = [
-    { publishedAt: { sort: "desc", nulls: "last" } },
-    { publishAt: { sort: "desc", nulls: "last" } },
-    { id: "asc" }
+  const orderBy = [
+    (post: PostFields) => post.publishedAt.desc({ nulls: "last" }),
+    (post: PostFields) => post.publishAt.desc({ nulls: "last" }),
+    (post: PostFields) => post.id.asc()
   ];
-  const where = (mode: AutoMode): Prisma.PostWhereInput => ({
-    ...livePublishableWhere(now),
-    ...(mode === "featured" ? { isFeatured: true } : {})
-  });
+  const live = () => db.orm.public.Post.where(livePublishable(now));
+  const where = (mode: AutoMode) =>
+    live().with((query) => (mode === "featured" ? query.where({ isFeatured: true }) : undefined));
 
   return {
-    findAuto: (_filter, mode, take) =>
-      prisma.post.findMany({ where: where(mode), orderBy, take, select: postSelect }),
-    countAuto: (_filter, mode) => prisma.post.count({ where: where(mode) }),
+    findAuto: (_filter, mode, take) => where(mode).orderBy(orderBy).limit(take).with(postSelect).all(),
+    countAuto: (_filter, mode) => counted(where(mode).aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
-      prisma.post.findMany({
-        where: { ...livePublishableWhere(now), id: { in: ids } },
-        select: postSelect
-      }),
+      live()
+        .where((post) => post.id.in(ids))
+        .with(postSelect)
+        .all(),
     hydrate: identity
   };
 }
@@ -1629,10 +1711,7 @@ async function attachNewsFraming(
 
   if (wanted.size === 0) return;
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: [...wanted] }, deletedAt: null },
-    select: { id: true, ...mediaSelect }
-  });
+  const rows = await liveMedia([...wanted]).all();
   for (const row of rows) media[row.id] = row;
 }
 
@@ -1670,10 +1749,7 @@ async function attachProjectFraming(
 
   if (wanted.size === 0) return;
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: [...wanted] }, deletedAt: null },
-    select: { id: true, ...mediaSelect }
-  });
+  const rows = await liveMedia([...wanted]).all();
   for (const row of rows) media[row.id] = row;
 }
 
@@ -1701,10 +1777,7 @@ async function attachEventFraming(
 
   if (wanted.size === 0) return;
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: [...wanted] }, deletedAt: null },
-    select: { id: true, ...mediaSelect }
-  });
+  const rows = await liveMedia([...wanted]).all();
   for (const row of rows) media[row.id] = row;
 }
 
@@ -1718,12 +1791,12 @@ interface EventFilter {
  * A three-day conference on its second morning is upcoming for every reader who might still attend;
  * comparing only `startsAt` would move it into the archive the moment it began.
  */
-function upcomingWhere(now: Date): Prisma.CoeEventWhereInput {
-  return { OR: [{ endsAt: { gte: now } }, { endsAt: null, startsAt: { gte: now } }] };
+function upcomingWhere(now: Date): (event: CoeEventFields) => Condition<Contract> {
+  return (event) => or(event.endsAt.gte(now), and(event.endsAt.isNull(), event.startsAt.gte(now)));
 }
 
-function pastWhere(now: Date): Prisma.CoeEventWhereInput {
-  return { OR: [{ endsAt: { lt: now } }, { endsAt: null, startsAt: { lt: now } }] };
+function pastWhere(now: Date): (event: CoeEventFields) => Condition<Contract> {
+  return (event) => or(event.endsAt.lt(now), and(event.endsAt.isNull(), event.startsAt.lt(now)));
 }
 
 /**
@@ -1732,7 +1805,7 @@ function pastWhere(now: Date): Prisma.CoeEventWhereInput {
  * "Latest" points in two directions here: upcoming counts FORWARD from today and past counts
  * BACKWARDS from it, so a block set to "all" needs both halves in opposite orders. There is no
  * ORDER BY that expresses "nearest to now, in either direction", so it is two statements — in the
- * same batch, so still one round trip.
+ * same batch, so they run together with everything else.
  */
 function addEventJobs(
   jobs: BatchJob[],
@@ -1744,12 +1817,17 @@ function addEventJobs(
   if (plans.length === 0) return;
 
   interface Slice {
-    where: Prisma.CoeEventWhereInput;
-    orderBy: Prisma.CoeEventOrderByWithRelationInput[];
+    direction: "upcoming" | "past";
+    featured: boolean;
     take: number;
     rows: EventRow[];
     total: number;
   }
+
+  const sliceWhere = (slice: Slice) =>
+    db.orm.public.CoeEvent.where(liveStatusWhere())
+      .where(slice.direction === "upcoming" ? upcomingWhere(now) : pastWhere(now))
+      .with((query) => (slice.featured ? query.where({ isFeatured: true }) : undefined));
   const slices = new Map<string, Slice>();
 
   const needSlice = (direction: "upcoming" | "past", featured: boolean, take: number): Slice => {
@@ -1759,17 +1837,7 @@ function addEventJobs(
       existing.take = Math.max(existing.take, take);
       return existing;
     }
-    const slice: Slice = {
-      where: {
-        ...liveStatusWhere(),
-        ...(direction === "upcoming" ? upcomingWhere(now) : pastWhere(now)),
-        ...(featured ? { isFeatured: true } : {})
-      },
-      orderBy: [{ startsAt: direction === "upcoming" ? "asc" : "desc" }, { id: "asc" }],
-      take,
-      rows: [],
-      total: 0
-    };
+    const slice: Slice = { direction, featured, take, rows: [], total: 0 };
     slices.set(key, slice);
     return slice;
   };
@@ -1795,18 +1863,21 @@ function addEventJobs(
 
   for (const slice of slices.values()) {
     jobs.push({
-      query: prisma.coeEvent.findMany({
-        where: slice.where,
-        orderBy: slice.orderBy,
-        take: slice.take,
-        select: eventSelect
-      }),
+      run: () =>
+        sliceWhere(slice)
+          .orderBy([
+            (event) => (slice.direction === "upcoming" ? event.startsAt.asc() : event.startsAt.desc()),
+            (event) => event.id.asc()
+          ])
+          .limit(slice.take)
+          .with(eventSelect)
+          .all(),
       receive: (result) => {
         slice.rows = result as EventRow[];
       }
     });
     jobs.push({
-      query: prisma.coeEvent.count({ where: slice.where }),
+      run: () => counted(sliceWhere(slice).aggregate((rows) => ({ n: rows.count() }))),
       receive: (result) => {
         slice.total = result as number;
       }
@@ -1833,10 +1904,11 @@ function addEventJobs(
   if (manualIds.size > 0) {
     let pool: EventRow[] = [];
     jobs.push({
-      query: prisma.coeEvent.findMany({
-        where: { ...liveStatusWhere(), id: { in: [...manualIds] } },
-        select: eventSelect
-      }),
+      run: () =>
+        db.orm.public.CoeEvent.where(liveStatusWhere())
+          .where((event) => event.id.in([...manualIds]))
+          .with(eventSelect)
+          .all(),
       receive: (result) => {
         pool = result as EventRow[];
       }
@@ -1854,19 +1926,21 @@ function partnerSource(): EntitySource<EmptyFilter, PartnerRow, PartnerRow> {
   // It has no `isFeatured` either, so `featured` resolves to the same curated order as `latest` —
   // the order an administrator arranged on the partners screen, which is already their answer to
   // "which of these come first".
-  const where = (): Prisma.PartnerWhereInput => ({ deletedAt: null, isVisible: true });
-  const orderBy: Prisma.PartnerOrderByWithRelationInput[] = [
-    { sortOrder: "asc" },
-    { name: "asc" },
-    { id: "asc" }
+  const visible = () => db.orm.public.Partner.where({ deletedAt: null, isVisible: true });
+  const orderBy = [
+    (partner: PartnerFields) => partner.sortOrder.asc(),
+    (partner: PartnerFields) => partner.name.asc(),
+    (partner: PartnerFields) => partner.id.asc()
   ];
 
   return {
-    findAuto: (_filter, _mode, take) =>
-      prisma.partner.findMany({ where: where(), orderBy, take, select: partnerSelect }),
-    countAuto: () => prisma.partner.count({ where: where() }),
+    findAuto: (_filter, _mode, take) => visible().orderBy(orderBy).limit(take).with(partnerSelect).all(),
+    countAuto: () => counted(visible().aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
-      prisma.partner.findMany({ where: { ...where(), id: { in: ids } }, select: partnerSelect }),
+      visible()
+        .where((partner) => partner.id.in(ids))
+        .with(partnerSelect)
+        .all(),
     hydrate: identity
   };
 }
@@ -1897,10 +1971,7 @@ async function attachPartnerFraming(
 
   if (wanted.size === 0) return;
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: [...wanted] }, deletedAt: null },
-    select: { id: true, ...mediaSelect }
-  });
+  const rows = await liveMedia([...wanted]).all();
   for (const row of rows) media[row.id] = row;
 }
 
@@ -1913,46 +1984,49 @@ function fileSource(now: Date): EntitySource<FileFilter, FileRow, FileRow> {
   // ⚠ FileAsset has NO `status` column either. `isPublic` is the gate and `expiresAt` is an embargo
   // compared at READ time — the cron is a convenience, the filter is the mechanism. The download
   // route enforces the identical predicate; this only decides what is OFFERED.
-  const base = (): Prisma.FileAssetWhereInput => ({
-    deletedAt: null,
-    isPublic: true,
-    OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
-  });
-  const orderBy: Prisma.FileAssetOrderByWithRelationInput[] = [{ createdAt: "desc" }, { id: "asc" }];
-  const where = (filter: FileFilter): Prisma.FileAssetWhereInput => ({
-    ...base(),
-    // Case-insensitive equality: an editor typing "Datasets" into the block must match a file filed
-    // under "datasets". Exact matching produces an empty block with no visible cause, and FileAsset
-    // has no `isFeatured`, so `featured` is simply the newest-first order.
-    ...(filter.category ? { category: { equals: filter.category, mode: "insensitive" } } : {})
-  });
+  const base = () =>
+    db.orm.public.FileAsset.where({ deletedAt: null, isPublic: true }).where((file) =>
+      or(file.expiresAt.isNull(), file.expiresAt.gt(now))
+    );
+  const orderBy = [(file: FileAssetFields) => file.createdAt.desc(), (file: FileAssetFields) => file.id.asc()];
+  const where = (filter: FileFilter) =>
+    base().with((query) =>
+      // Case-insensitive equality: an editor typing "Datasets" into the block must match a file filed
+      // under "datasets". Exact matching produces an empty block with no visible cause, and FileAsset
+      // has no `isFeatured`, so `featured` is simply the newest-first order.
+      filter.category ? query.where((file) => file.category.ilike(likeLiteral(filter.category))) : undefined
+    );
 
   return {
-    findAuto: (filter, _mode, take) =>
-      prisma.fileAsset.findMany({ where: where(filter), orderBy, take, select: fileSelect }),
-    countAuto: (filter) => prisma.fileAsset.count({ where: where(filter) }),
+    findAuto: (filter, _mode, take) => where(filter).orderBy(orderBy).limit(take).with(fileSelect).all(),
+    countAuto: (filter) => counted(where(filter).aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
-      prisma.fileAsset.findMany({ where: { ...base(), id: { in: ids } }, select: fileSelect }),
+      base()
+        .where((file) => file.id.in(ids))
+        .with(fileSelect)
+        .all(),
     hydrate: identity
   };
 }
 
 function albumSource(): EntitySource<EmptyFilter, AlbumPayload, AlbumRow> {
   // GalleryAlbum has no `isFeatured`; `featured` falls back to the curated order.
-  const where = (): Prisma.GalleryAlbumWhereInput => ({ ...liveStatusWhere() });
-  const orderBy: Prisma.GalleryAlbumOrderByWithRelationInput[] = [
-    { publishedAt: { sort: "desc", nulls: "last" } },
-    { sortOrder: "asc" },
-    { id: "asc" }
+  const live = () => db.orm.public.GalleryAlbum.where(liveStatusWhere());
+  const orderBy = [
+    (album: GalleryAlbumFields) => album.publishedAt.desc({ nulls: "last" }),
+    (album: GalleryAlbumFields) => album.sortOrder.asc(),
+    (album: GalleryAlbumFields) => album.id.asc()
   ];
 
   return {
-    findAuto: (_filter, _mode, take) =>
-      prisma.galleryAlbum.findMany({ where: where(), orderBy, take, select: albumSelect }),
-    countAuto: () => prisma.galleryAlbum.count({ where: where() }),
+    findAuto: (_filter, _mode, take) => live().orderBy(orderBy).limit(take).with(albumSelect).all(),
+    countAuto: () => counted(live().aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
-      prisma.galleryAlbum.findMany({ where: { ...where(), id: { in: ids } }, select: albumSelect }),
-    hydrate: (raw) => ({ ...raw, itemCount: raw._count.items })
+      live()
+        .where((album) => album.id.in(ids))
+        .with(albumSelect)
+        .all(),
+    hydrate: ({ items, ...album }) => ({ ...album, _count: { items }, itemCount: items })
   };
 }
 
@@ -1983,10 +2057,7 @@ async function attachAlbumFraming(
 
   if (wanted.size === 0) return;
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: [...wanted] }, deletedAt: null },
-    select: { id: true, ...mediaSelect }
-  });
+  const rows = await liveMedia([...wanted]).all();
   for (const row of rows) media[row.id] = row;
 }
 
@@ -2017,68 +2088,67 @@ async function attachGalleryImageFraming(
 
   if (wanted.size === 0) return;
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: [...wanted] }, deletedAt: null },
-    select: { id: true, ...mediaSelect }
-  });
+  const rows = await liveMedia([...wanted]).all();
   for (const row of rows) media[row.id] = row;
 }
 
 function galleryImageSource(): EntitySource<EmptyFilter, GalleryItemPayload, GalleryImageRow> {
   // A picture is public because its ALBUM is: `GalleryItem` carries no status of its own, so the
   // filter has to reach through the relation or every draft album's photographs would be readable.
-  const where = (): Prisma.GalleryItemWhereInput => ({ album: liveStatusWhere() });
-  const orderBy: Prisma.GalleryItemOrderByWithRelationInput[] = [
-    { album: { publishedAt: "desc" } },
-    { position: "asc" },
-    { id: "asc" }
+  const visible = () => db.orm.public.GalleryItem.where((item) => item.album.some(liveStatusWhere()));
+  const orderBy = [
+    (item: GalleryItemFields) => item.album.publishedAt.desc(),
+    (item: GalleryItemFields) => item.position.asc(),
+    (item: GalleryItemFields) => item.id.asc()
   ];
 
   return {
-    findAuto: (_filter, _mode, take) =>
-      prisma.galleryItem.findMany({ where: where(), orderBy, take, select: galleryItemSelect }),
-    countAuto: () => prisma.galleryItem.count({ where: where() }),
+    findAuto: (_filter, _mode, take) => visible().orderBy(orderBy).limit(take).with(galleryItemSelect).all(),
+    countAuto: () => counted(visible().aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
-      prisma.galleryItem.findMany({
-        where: { ...where(), id: { in: ids } },
-        select: galleryItemSelect
-      }),
+      visible()
+        .where((item) => item.id.in(ids))
+        .with(galleryItemSelect)
+        .all(),
     // The item's own caption wins over the asset's: the same photograph legitimately says something
     // different in two albums, and the asset caption is the fallback rather than the authority.
-    hydrate: (raw) => ({
-      objectKey: raw.asset.objectKey,
-      // `fileName` and `byteSize` are flattened through even though no gallery surface prints them.
-      // `GalleryImageRow extends MediaRow`, and `mediaSelect` gained both when the document block
-      // started needing them (see the note at mediaSelect) — so omitting them here is not "leaving
-      // out what we do not use", it is failing to satisfy the type this row claims to be. They are
-      // already in the payload; this only carries them across the flattening.
-      fileName: raw.asset.fileName,
-      byteSize: raw.asset.byteSize,
-      width: raw.asset.width,
-      height: raw.asset.height,
-      altText: raw.asset.altText,
-      blurDataUrl: raw.asset.blurDataUrl,
-      // ⚠ THE CROP HAS TO BE CARRIED ACROSS THE FLATTENING TOO. Selecting the four columns is only half
-      // the job: this hydrate rebuilds a row by hand, and a field not named here is a field
-      // `MediaImage` never sees — so a gallery image would go back to being trimmed from the centre
-      // while every other surface honoured its crop. Anywhere else that assembles a `MediaLike` by hand
-      // has the same obligation.
-      cropX: raw.asset.cropX,
-      cropY: raw.asset.cropY,
-      cropWidth: raw.asset.cropWidth,
-      cropHeight: raw.asset.cropHeight,
-      variants: raw.asset.variants,
-      id: raw.id,
-      // The framing rides across the flattening beside the crop, and for the same reason: a column
-      // selected but not carried here is a column the renderer never sees.
-      assetId: raw.assetId,
-      assetScreens: raw.assetScreens,
-      caption: raw.caption ?? raw.asset.caption,
-      credit: raw.asset.credit,
-      presentation: raw.presentation,
-      albumSlug: raw.album.slug,
-      albumTitle: raw.album.title
-    })
+    hydrate: (row) => {
+      const raw = { ...row, asset: required(row.asset, "photograph"), album: required(row.album, "album") };
+      return {
+        objectKey: raw.asset.objectKey,
+        // `fileName` and `byteSize` are flattened through even though no gallery surface prints them.
+        // `GalleryImageRow extends MediaRow`, and `mediaSelect` gained both when the document block
+        // started needing them (see the note at mediaSelect) — so omitting them here is not "leaving
+        // out what we do not use", it is failing to satisfy the type this row claims to be. They are
+        // already in the payload; this only carries them across the flattening.
+        fileName: raw.asset.fileName,
+        byteSize: raw.asset.byteSize,
+        width: raw.asset.width,
+        height: raw.asset.height,
+        altText: raw.asset.altText,
+        blurDataUrl: raw.asset.blurDataUrl,
+        // ⚠ THE CROP HAS TO BE CARRIED ACROSS THE FLATTENING TOO. Selecting the four columns is only half
+        // the job: this hydrate rebuilds a row by hand, and a field not named here is a field
+        // `MediaImage` never sees — so a gallery image would go back to being trimmed from the centre
+        // while every other surface honoured its crop. Anywhere else that assembles a `MediaLike` by hand
+        // has the same obligation.
+        cropX: raw.asset.cropX,
+        cropY: raw.asset.cropY,
+        cropWidth: raw.asset.cropWidth,
+        cropHeight: raw.asset.cropHeight,
+        variants: raw.asset.variants,
+        id: raw.id,
+        // The framing rides across the flattening beside the crop, and for the same reason: a column
+        // selected but not carried here is a column the renderer never sees.
+        assetId: raw.assetId,
+        assetScreens: raw.assetScreens,
+        caption: raw.caption ?? raw.asset.caption,
+        credit: raw.asset.credit,
+        presentation: raw.presentation,
+        albumSlug: raw.album.slug,
+        albumTitle: raw.album.title
+      };
+    }
   };
 }
 
@@ -2087,32 +2157,30 @@ interface CraftFilter {
   datedOnly: boolean;
 }
 
-function craftSource(): EntitySource<CraftFilter, CraftRow, CraftRow> {
-  const where = (filter: CraftFilter, mode: AutoMode): Prisma.CraftWhereInput => ({
-    ...liveStatusWhere(),
-    ...(filter.regionSlug ? { region: { slug: filter.regionSlug } } : {}),
-    ...(filter.datedOnly ? { originYear: { not: null } } : {}),
-    ...(mode === "featured" ? { isFeatured: true } : {})
-  });
+function craftSource(): EntitySource<CraftFilter, CraftPayload, CraftRow> {
+  const where = (filter: CraftFilter, mode: AutoMode) =>
+    db.orm.public.Craft.where(liveStatusWhere())
+      .with((query) =>
+        filter.regionSlug ? query.where((craft) => craft.region.some({ slug: filter.regionSlug })) : undefined
+      )
+      .with((query) => (filter.datedOnly ? query.where((craft) => craft.originYear.isNotNull()) : undefined))
+      .with((query) => (mode === "featured" ? query.where({ isFeatured: true }) : undefined));
   // A timeline reads forward through history; every other view reads newest-first like the rest of
   // the site.
-  const order = (filter: CraftFilter): Prisma.CraftOrderByWithRelationInput[] =>
+  const order = (filter: CraftFilter) =>
     filter.datedOnly
-      ? [{ originYear: { sort: "asc", nulls: "last" } }, { name: "asc" }]
-      : [{ publishedAt: { sort: "desc", nulls: "last" } }, { name: "asc" }];
+      ? [(craft: CraftFields) => craft.originYear.asc({ nulls: "last" }), (craft: CraftFields) => craft.name.asc()]
+      : [(craft: CraftFields) => craft.publishedAt.desc({ nulls: "last" }), (craft: CraftFields) => craft.name.asc()];
 
   return {
-    findAuto: (filter, mode, take) =>
-      prisma.craft.findMany({
-        where: where(filter, mode),
-        orderBy: order(filter),
-        take,
-        select: craftSelect
-      }),
-    countAuto: (filter, mode) => prisma.craft.count({ where: where(filter, mode) }),
+    findAuto: (filter, mode, take) => where(filter, mode).orderBy(order(filter)).limit(take).with(craftSelect).all(),
+    countAuto: (filter, mode) => counted(where(filter, mode).aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
-      prisma.craft.findMany({ where: { ...liveStatusWhere(), id: { in: ids } }, select: craftSelect }),
-    hydrate: identity
+      db.orm.public.Craft.where(liveStatusWhere())
+        .where((craft) => craft.id.in(ids))
+        .with(craftSelect)
+        .all(),
+    hydrate: (raw) => ({ ...raw, materials: storedList(raw.materials), techniques: storedList(raw.techniques) })
   };
 }
 
@@ -2143,10 +2211,7 @@ async function attachCraftFraming(
 
   if (wanted.size === 0) return;
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: [...wanted] }, deletedAt: null },
-    select: { id: true, ...mediaSelect }
-  });
+  const rows = await liveMedia([...wanted]).all();
   for (const row of rows) media[row.id] = row;
 }
 
@@ -2183,29 +2248,37 @@ async function attachCraftFraming(
  * `Post` is deliberately absent. News is the one collection carrying `publishAt`/`unpublishAt`, so a
  * "news items" figure would be true for a window rather than for a date and would tick DOWN on its
  * own as items retired. A figure that falls with nobody touching it reads as a fault; if it is ever
- * wanted it needs `livePublishableWhere(now)` and a note saying so.
+ * wanted it needs `livePublishable(now)` and a note saying so.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-function censusCount(metric: CensusMetric): Prisma.PrismaPromise<number> {
+function censusCount(metric: CensusMetric): PromiseLike<number> {
   switch (metric) {
     case "crafts":
-      return prisma.craft.count({ where: liveStatusWhere() });
+      return counted(db.orm.public.Craft.where(liveStatusWhere()).aggregate((rows) => ({ n: rows.count() })));
     case "people":
-      return prisma.person.count({ where: { ...liveStatusWhere(), isVisible: true } });
+      return counted(
+        db.orm.public.Person.where({ ...liveStatusWhere(), isVisible: true }).aggregate((rows) => ({ n: rows.count() }))
+      );
     case "projects":
-      return prisma.project.count({ where: liveStatusWhere() });
+      return counted(db.orm.public.Project.where(liveStatusWhere()).aggregate((rows) => ({ n: rows.count() })));
     case "research":
-      return prisma.researchArea.count({ where: liveStatusWhere() });
+      return counted(db.orm.public.ResearchArea.where(liveStatusWhere()).aggregate((rows) => ({ n: rows.count() })));
     case "publications":
-      return prisma.publication.count({ where: liveStatusWhere() });
+      return counted(db.orm.public.Publication.where(liveStatusWhere()).aggregate((rows) => ({ n: rows.count() })));
     case "events":
-      return prisma.coeEvent.count({ where: liveStatusWhere() });
+      return counted(db.orm.public.CoeEvent.where(liveStatusWhere()).aggregate((rows) => ({ n: rows.count() })));
     case "albums":
-      return prisma.galleryAlbum.count({ where: liveStatusWhere() });
+      return counted(db.orm.public.GalleryAlbum.where(liveStatusWhere()).aggregate((rows) => ({ n: rows.count() })));
     case "galleryItems":
-      return prisma.galleryItem.count({ where: { album: liveStatusWhere() } });
+      return counted(
+        db.orm.public.GalleryItem.where((item) => item.album.some(liveStatusWhere())).aggregate((rows) => ({
+          n: rows.count()
+        }))
+      );
     case "partners":
-      return prisma.partner.count({ where: { deletedAt: null, isVisible: true } });
+      return counted(
+        db.orm.public.Partner.where({ deletedAt: null, isVisible: true }).aggregate((rows) => ({ n: rows.count() }))
+      );
     default:
       /*
        * Unreachable while `CENSUS_METRICS` and this switch agree — and TypeScript PROVES they do, which
@@ -2225,10 +2298,9 @@ function exhaustiveCensus(metric: never): never {
  * Count only what this page's blocks actually asked for.
  *
  * A page with one stats block naming three metrics runs three `count`s, never all nine. They join the
- * SAME `$transaction` as every showcase on the page, which buys three things at once: one round trip
- * rather than one per figure; one consistent snapshot, so a crafts figure can never disagree with a
- * craft showcase two blocks below it; and the page's own `revalidate` window as the cache policy, with
- * no second policy to keep in step.
+ * SAME batch as every showcase on the page, which buys two things at once: the page waits for one
+ * round of statements rather than one per figure, and the page's own `revalidate` window is the cache
+ * policy, with no second policy to keep in step.
  */
 function addCensusJobs(
   jobs: BatchJob[],
@@ -2241,7 +2313,7 @@ function addCensusJobs(
   for (const metric of CENSUS_METRICS) {
     if (!metrics.has(metric)) continue;
     jobs.push({
-      query: censusCount(metric),
+      run: () => censusCount(metric),
       receive: (result) => {
         figures[metric] = result as number;
       }
@@ -2258,10 +2330,7 @@ function addCensusJobs(
 function addMediaJob(jobs: BatchJob[], out: ResolvedSectionData, ids: readonly string[]): void {
   if (ids.length === 0) return;
   jobs.push({
-    query: prisma.mediaAsset.findMany({
-      where: { id: { in: [...ids] }, deletedAt: null },
-      select: { id: true, ...mediaSelect }
-    }),
+    run: () => liveMedia([...ids]).all(),
     receive: (result) => {
       for (const row of result as (MediaRow & { id: string })[]) out.media[row.id] = row;
     }

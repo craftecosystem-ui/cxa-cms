@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageResearch } from "@/lib/permissions";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { SchoolManager, type SchoolRowData } from "./SchoolManager";
@@ -48,24 +48,18 @@ export default async function StudioCraftSchoolsPage() {
     "Recording schools and traditions needs researcher access or higher. An administrator can raise yours."
   );
 
-  const rows = await prisma.craftSchool.findMany({
-    orderBy: { name: "asc" },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      description: true,
-      // Drafts included, recycled excluded — this number is a promise about what a delete would un-file.
-      _count: { select: { crafts: { where: { deletedAt: null } } } }
-    }
-  });
+  const rows = await db.orm.public.CraftSchool.orderBy((school) => school.name.asc())
+    .select("id", "name", "slug", "description")
+    // Drafts included, recycled excluded — this number is a promise about what a delete would un-file.
+    .include("crafts", (crafts) => crafts.where({ deletedAt: null }).count())
+    .all();
 
   const schools: SchoolRowData[] = rows.map((school) => ({
     id: school.id,
     name: school.name,
     slug: school.slug,
     description: school.description,
-    craftCount: school._count.crafts
+    craftCount: school.crafts
   }));
 
   const filed = schools.filter((school) => school.craftCount > 0).length;

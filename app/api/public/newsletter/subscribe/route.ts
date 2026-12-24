@@ -170,7 +170,7 @@ const CONSENT_FIELD = "consent";
 const CONFIRMATION_PROMISE =
   "Thank you. If that address can receive mail, a message is on its way to it with a link to confirm — " +
   "nothing will be sent to you until you open it. If nothing arrives within a few minutes, check the " +
-  "folder your mail programme files bulk mail in.";
+  "folder your email app files bulk mail in.";
 
 export const POST = route(async (request: NextRequest) => {
   /**
@@ -262,7 +262,7 @@ export const POST = route(async (request: NextRequest) => {
       fieldErrors: { consent: ["Tick the box to say you would like these emails."] },
       message:
         "Nothing has been saved, because the box saying you would like these emails was not ticked. " +
-        "The Centre only sends a newsletter to somebody who has asked for it in as many words.",
+        "The Centre only sends a newsletter to somebody who has explicitly asked for it.",
       basePath: BASE_PATH,
       state: "consent"
     });

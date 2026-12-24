@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import type { Prisma, RegistrationStatus } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db, prisma } from "@/lib/db";
+import type { RegistrationStatus } from "@/lib/enums";
 import { canManageContent } from "@/lib/permissions";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CENTRE_TIME_ZONE, centreZoneName, describeEventDates } from "@/components/site/EventDateBlock";
@@ -64,19 +65,9 @@ function firstValue(raw: string | string[] | undefined): string {
 
 /** `cache()` so `generateMetadata` and the page body cost one query rather than two. */
 const loadEvent = cache(async (id: string) => {
-  return prisma.coeEvent.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      status: true,
-      startsAt: true,
-      endsAt: true,
-      capacity: true,
-      isRegistrationOpen: true
-    }
-  });
+  return db.orm.public.CoeEvent.where({ id, deletedAt: null })
+    .select("id", "title", "slug", "status", "startsAt", "endsAt", "capacity", "isRegistrationOpen")
+    .first();
 });
 
 export async function generateMetadata({

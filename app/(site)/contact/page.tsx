@@ -32,7 +32,7 @@
 
 import type { Metadata } from "next";
 import { cache } from "react";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 import { Mail, Phone } from "lucide-react";
 
 import { Reveal } from "@/components/motion";
@@ -40,9 +40,9 @@ import { ContactFormSection } from "@/components/sections/ContactFormSection";
 import { MapSection } from "@/components/sections/MapSection";
 import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { livePublishableWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import type { ContactFormSectionData, MapSectionData } from "@/lib/sections/schema";
 import { pageMetadata } from "@/lib/seo";
 import { socialIcon, socialLabel } from "@/lib/socials";
@@ -57,26 +57,20 @@ export const revalidate = 300;
 /**
  * The `Page` row behind this route, for its SEO fields only.
  *
- * `livePublishableWhere()` and NOT `liveStatusWhere()`: `Page` carries `publishAt`/`unpublishAt`, and
+ * `livePublishable()` and NOT `liveStatusWhere()`: `Page` carries `publishAt`/`unpublishAt`, and
  * the two helpers are separate functions precisely so a filter cannot reference a column the model
- * does not have (lib/content.ts). An unpublished row simply means no editor-supplied metadata — the
+ * does not have (lib/content-live.ts). An unpublished row simply means no editor-supplied metadata — the
  * route itself is structural and is never hidden by it.
  */
 const loadContactPage = cache(async () =>
   // An unreachable database answers `null`, the same as "no such page" — and this page already
   // composes a complete default when the row is absent. `next build` renders it, so a throw here
   // would fail the deploy; see lib/prerender.ts for the argument at length.
-  prisma.page
-    .findFirst({
-    where: { ...livePublishableWhere(), slug: "contact" },
-    select: {
-      title: true,
-      seoTitle: true,
-      seoDescription: true,
-      seoNoIndex: true,
-      seoImage: { select: MEDIA_IMAGE_SELECT }
-    }
-    })
+  db.orm.public.Page.where(livePublishable())
+    .where({ slug: "contact" })
+    .select("title", "seoTitle", "seoDescription", "seoNoIndex")
+    .include("seoImage", (image) => image.with(MEDIA_IMAGE))
+    .first()
     .catch((error: unknown) => {
       console.error(
         `[contact] the page could not be read, so the built-in default is being shown. ` +

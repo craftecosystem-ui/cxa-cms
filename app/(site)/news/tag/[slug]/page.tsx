@@ -6,7 +6,7 @@
  * therefore carries its own title, its own description and its own canonical URL, and /news
  * canonicalises a single-tag view here (see app/(site)/news/page.tsx).
  *
- * ⚠ `Tag` IS SHARED WITH EVENTS. One tag row can be attached to posts and to events (prisma.schema:
+ * ⚠ `Tag` IS SHARED WITH EVENTS. One tag row can be attached to posts and to events (prisma/schema.prisma:
  * `Tag.posts` / `Tag.events`), so a topic can legitimately have articles here and events at
  * /events?tag=… . This page counts and lists ARTICLES only, and says so in its own words rather than
  * implying the tag holds nothing when the newsroom happens not to have used it.
@@ -21,7 +21,7 @@ import { ArrowLeft, CalendarDays, Newspaper, SearchX } from "lucide-react";
 
 import { Reveal } from "@/components/motion";
 import {
-  ARTICLE_LIST_ORDER,
+  ARTICLE_ORDER,
   ArticleCard,
   articleCardAssets,
   articleCardSelect
@@ -32,8 +32,9 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
-import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
 import { pageMetadata } from "@/lib/seo";
 
 const PAGE_SIZE = 12;
@@ -58,7 +59,7 @@ export async function generateMetadata({
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const page = pageFrom(query.page);
 
-  const tag = await prisma.tag.findUnique({ where: { slug }, select: { name: true } });
+  const tag = await db.orm.public.Tag.where({ slug }).select("name").first();
   if (!tag) {
     return pageMetadata({ title: "Topic not found", path: `/news/tag/${slug}`, noIndex: true });
   }
@@ -81,27 +82,31 @@ export default async function NewsTagPage({
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const page = pageFrom(query.page);
 
-  const tag = await prisma.tag.findUnique({ where: { slug }, select: { slug: true, name: true } });
+  const tag = await db.orm.public.Tag.where({ slug }).select("slug", "name").first();
   if (!tag) notFound();
 
   // ONE `now`, so the count and the rows cannot answer to two different instants.
   const now = new Date();
-  // Composed with `AND`: `livePublishableWhere()` owns a top-level `OR`, and spreading a second filter
-  // beside it would replace the publication test outright.
-  const where = { AND: [livePublishableWhere(now), { tags: { some: { tag: { slug } } } }] };
+  // Two `where()` calls, which AND together: the publication test is a condition of its own, so the
+  // tag clause beside it cannot replace it.
+  const listed = db.orm.public.Post.where(livePublishable(now)).where((post) =>
+    post.tags.some((link) => link.tag.some((row) => row.slug.eq(slug)))
+  );
 
   const [total, rows, eventCount] = await Promise.all([
-    prisma.post.count({ where }),
-    prisma.post.findMany({
-      where,
-      orderBy: ARTICLE_LIST_ORDER,
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: articleCardSelect
-    }),
+    listed.aggregate((posts) => ({ n: posts.count() })).then(({ n }) => n),
+    listed
+      .orderBy(ARTICLE_ORDER)
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .with(articleCardSelect)
+      .all(),
     // The same tag can carry events. Counted so this page can point at them instead of implying the
     // topic is empty when it is only empty of articles.
-    prisma.coeEvent.count({ where: { ...liveStatusWhere(), tags: { some: { tag: { slug } } } } })
+    db.orm.public.CoeEvent.where(liveStatusWhere())
+      .where((event) => event.tags.some((link) => link.tag.some((row) => row.slug.eq(slug))))
+      .aggregate((events) => ({ n: events.count() }))
+      .then(({ n }) => n)
   ]);
 
   // The photographs this page's covers need to be framed, in one query. No query at all when nothing

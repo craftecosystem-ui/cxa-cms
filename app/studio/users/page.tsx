@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { authMailInfo } from "@/lib/auth/auth-mail";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canManageUsers } from "@/lib/permissions";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -70,10 +70,14 @@ export default async function StudioUsersPage() {
    * `GET /api/studio/users` does not return this number either; when it does, the client already prefers
    * the answer over this prop and will pick it up with no change here.
    */
-  const [activeAdministrators, activeMasterAdmins, total] = await prisma.$transaction([
-    prisma.user.count({ where: { deletedAt: null, isActive: true, role: "ADMINISTRATOR" } }),
-    prisma.user.count({ where: { deletedAt: null, isActive: true, role: "MASTER_ADMIN" } }),
-    prisma.user.count({ where: { deletedAt: null } })
+  const [{ activeAdministrators }, { activeMasterAdmins }, { total }] = await Promise.all([
+    db.orm.public.User.where({ deletedAt: null, isActive: true, role: "ADMINISTRATOR" }).aggregate((users) => ({
+      activeAdministrators: users.count()
+    })),
+    db.orm.public.User.where({ deletedAt: null, isActive: true, role: "MASTER_ADMIN" }).aggregate((users) => ({
+      activeMasterAdmins: users.count()
+    })),
+    db.orm.public.User.where({ deletedAt: null }).aggregate((users) => ({ total: users.count() }))
   ]);
 
   /**

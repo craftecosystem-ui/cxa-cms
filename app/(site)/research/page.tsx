@@ -5,13 +5,13 @@
  * `Reveal` and `ResearchGraph`.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * THE COUNTS ARE `_count` WITH A FILTER, NOT A LOADED RELATION.
+ * THE COUNTS ARE COUNTS WITH A FILTER (`include(…count())`), NOT A LOADED RELATION.
  *
  * Every card states how many projects and publications its area carries. Loading the relations to
  * count them would fetch every project and every paper on the page — hundreds of rows to render two
  * numbers — so the counts are aggregated in the database.
  *
- * And they are FILTERED counts. A bare `_count: { projects: true }` counts drafts, rows in the recycle
+ * And they are FILTERED counts. A bare `projects.count()` counts drafts, rows in the recycle
  * bin and embargoed papers, so a public page would advertise work that is not public: a number that
  * disagrees with the list it sits above, and a small disclosure of what is in the studio. Every count
  * here carries the same `liveStatusWhere()` the listings use.
@@ -56,7 +56,7 @@ import {
 import { ResultSummary } from "@/components/site/ResultSummary";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { listablePersonWhere } from "@/lib/people/roster";
 import { pageMetadata } from "@/lib/seo";
 import { cn, stableHash, truncateWords } from "@/lib/utils";
@@ -107,7 +107,9 @@ interface AreaCardRow {
   summary: string | null;
   icon: string | null;
   accentColor: string | null;
-  _count: { projects: number; publications: number };
+  /** The live projects and publications filed under the area — filtered counts, see the header. */
+  projects: number;
+  publications: number;
 }
 
 /**
@@ -122,65 +124,76 @@ export const revalidate = 300;
 
 export default async function ResearchIndexPage() {
   const live = liveStatusWhere();
+  // A project with no area cannot be an edge between one and its collaborators, so it is not part of
+  // the graph. It is still on /projects, which is where the note below points.
+  const filedProjects = db.orm.public.Project.where(live).where((project) => project.researchAreaId.isNotNull());
 
   const [areas, areaTotal, graphProjects, graphProjectTotal, areaMembers] = await prerenderSafe(
     "research",
     () =>
       Promise.all([
-        prisma.researchArea.findMany({
-          where: live,
+        db.orm.public.ResearchArea.where(live)
           // The editor's curated order, with a total tiebreak so the page is identical between two
           // requests — an unstable sort reads as data changing by itself.
-          orderBy: [{ sortOrder: "asc" }, { title: "asc" }, { id: "asc" }],
-          take: AREA_LIMIT,
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            summary: true,
-            icon: true,
-            accentColor: true,
-            _count: { select: { projects: { where: live }, publications: { where: live } } }
-          }
-        }),
-        prisma.researchArea.count({ where: live }),
-        prisma.project.findMany({
-          // A project with no area cannot be an edge between one and its collaborators, so it is not part
-          // of this picture. It is still on /projects, which is where the note below points.
-          where: { ...live, researchAreaId: { not: null } },
-          orderBy: [
-            { isFeatured: "desc" },
-            { startedOn: { sort: "desc", nulls: "last" } },
-            { id: "asc" }
-          ],
-          take: GRAPH_PROJECT_LIMIT,
-          select: {
-            id: true,
-            title: true,
-            researchAreaId: true,
-            members: {
-              where: { person: { ...live, isVisible: true } },
-              orderBy: [{ position: "asc" }, { personId: "asc" }],
-              take: GRAPH_COLLABORATORS_PER_PROJECT,
-              select: {
-                person: { select: { id: true, slug: true, name: true, designation: true } }
-              }
-            },
-            // How many people the project ACTUALLY has, so the per-project cap can be stated rather than
-            // guessed at. Filtered to the same people the nodes are drawn from.
-            _count: { select: { members: { where: { person: { ...live, isVisible: true } } } } }
-          }
-        }),
-        prisma.project.count({ where: { ...live, researchAreaId: { not: null } } }),
-        prisma.researchAreaMember.findMany({
-          where: { researchArea: live, person: listablePersonWhere() },
-          orderBy: [{ researchAreaId: "asc" }, { position: "asc" }, { personId: "asc" }],
-          select: {
-            researchAreaId: true,
-            role: true,
-            person: { select: { id: true, slug: true, name: true, designation: true } }
-          }
-        })
+          .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc(), (area) => area.id.asc()])
+          .limit(AREA_LIMIT)
+          .select("id", "slug", "title", "summary", "icon", "accentColor")
+          .include("projects", (projects) => projects.where(live).count())
+          .include("publications", (publications) => publications.where(live).count())
+          .all(),
+        db.orm.public.ResearchArea.where(live)
+          .aggregate((rows) => ({ n: rows.count() }))
+          .then(({ n }) => n),
+        filedProjects
+          // A boolean has no order of its own in Prisma 8, so `isFeatured` is ordered as 0/1.
+          .orderBy([
+            (project, { fns }) => fns.raw`${project.isFeatured}::int`.returns("pg/int4@1").desc(),
+            (project) => project.startedOn.desc({ nulls: "last" }),
+            (project) => project.id.asc()
+          ])
+          .limit(GRAPH_PROJECT_LIMIT)
+          .select("id", "title", "researchAreaId")
+          .include("members", (members) => {
+            const shown = members.where((member) => member.person.some({ ...live, isVisible: true }));
+            return members.combine({
+              items: shown
+                .orderBy([(member) => member.position.asc(), (member) => member.personId.asc()])
+                .limit(GRAPH_COLLABORATORS_PER_PROJECT)
+                .select("personId")
+                .include("person", (person) => person.select("id", "slug", "name", "designation")),
+              // How many people the project ACTUALLY has, so the per-project cap can be stated rather
+              // than guessed at. Filtered to the same people the nodes are drawn from.
+              total: shown.count()
+            });
+          })
+          .all()
+          .then((rows) =>
+            rows.map((project) => ({
+              ...project,
+              // A to-one include is typed as possibly null. `ProjectMember.person` is a required relation
+              // (a non-null foreign key), so no such row exists; one is dropped rather than asserted.
+              members: project.members.items.flatMap((member) =>
+                member.person ? [{ ...member, person: member.person }] : []
+              ),
+              memberTotal: project.members.total
+            }))
+          ),
+        filedProjects.aggregate((rows) => ({ n: rows.count() })).then(({ n }) => n),
+        db.orm.public.ResearchAreaMember.where((member) => member.researchArea.some(live))
+          .where((member) => member.person.some(listablePersonWhere()))
+          .orderBy([
+            (member) => member.researchAreaId.asc(),
+            (member) => member.position.asc(),
+            (member) => member.personId.asc()
+          ])
+          .select("researchAreaId", "role")
+          .include("person", (person) => person.select("id", "slug", "name", "designation"))
+          .all()
+          .then((rows) =>
+            // `ResearchAreaMember.person` is a required relation, so the possibly-null include is
+            // dropped rather than asserted, as the project members above are.
+            rows.flatMap((member) => (member.person ? [{ ...member, person: member.person }] : []))
+          )
       ]),
     [[], 0, [], 0, []]
   );
@@ -214,7 +227,7 @@ export default async function ResearchIndexPage() {
    * `GRAPH_PROJECT_LIMIT`; without this counter nothing explains one caused by an empty team, and a
    * reader is left to conclude the diagram is broken (contract §1.6).
    *
-   * `members.length === 0` is equivalent to `_count.members === 0` here — both sides apply the same
+   * `members.length === 0` is equivalent to `memberTotal === 0` here — both sides apply the same
    * person filter and `take` is 4, so a project with any published visible member returns at least one
    * row. The length is used because it is the value the edges are actually built from.
    */
@@ -227,7 +240,7 @@ export default async function ResearchIndexPage() {
       continue;
     }
 
-    collaboratorsOmitted += Math.max(0, project._count.members - project.members.length);
+    collaboratorsOmitted += Math.max(0, project.memberTotal - project.members.length);
     if (project.members.length === 0) projectsWithNoDrawnTeam += 1;
 
     for (const member of project.members) {
@@ -303,7 +316,7 @@ export default async function ResearchIndexPage() {
     // Weight is what the DIAGRAM carries, not the area's whole corpus: the node's size has to be
     // honest about the lines drawn from it. The real corpus figures are in `detail` and on the card.
     weight: edgesByArea.get(area.id) ?? 0,
-    detail: `${countPhrase(area._count.projects, "project")}, ${countPhrase(area._count.publications, "publication")}`
+    detail: `${countPhrase(area.projects, "project")}, ${countPhrase(area.publications, "publication")}`
   }));
 
   /** Projects the diagram took in — those whose area survived `AREA_LIMIT`. Two sentences read it. */
@@ -558,13 +571,13 @@ function ResearchAreaCard({ area }: { area: AreaCardRow }) {
           <div>
             <dt className="field-label">Projects</dt>
             <dd className="mt-0.5 font-display text-lg font-semibold tabular-nums text-ink-900">
-              {area._count.projects}
+              {area.projects}
             </dd>
           </div>
           <div>
             <dt className="field-label">Publications</dt>
             <dd className="mt-0.5 font-display text-lg font-semibold tabular-nums text-ink-900">
-              {area._count.publications}
+              {area.publications}
             </dd>
           </div>
         </dl>

@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import { and, not, type Condition, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
 import {
   LOG_ARCHIVE_ENTITY_TYPES,
@@ -6,6 +6,7 @@ import {
   isScheduledJobRow,
   type AuditActorColumns
 } from "@/lib/audit-actor";
+import type { Contract } from "@/prisma/contract.d";
 
 /**
  * What the dashboard's "Recent activity" panel shows, and what it lifts out of it.
@@ -126,18 +127,39 @@ export function summariseRecentActivity<T extends ActivityRow>(
  * let them crowd out the very activity the panel exists to show. Those entity types are written only by
  * the cron route, so "no actorId and no actorEmail" is a belt rather than the rule.
  */
-export function recentActivityWhere(): Prisma.AuditLogWhereInput {
+export function recentActivityWhere() {
   return { NOT: { entityType: { in: [...LOG_ARCHIVE_ENTITY_TYPES] }, actorId: null, actorEmail: null } };
 }
 
 /** The "Scheduled jobs need attention" block's query: log-archive problems since `since`. */
-export function scheduledProblemWhere(since: Date): Prisma.AuditLogWhereInput {
+export function scheduledProblemWhere(since: Date) {
   return {
     entityType: { in: [...LOG_ARCHIVE_PROBLEM_TYPES] },
     actorId: null,
     actorEmail: null,
     createdAt: { gte: since }
   };
+}
+
+type AuditLogFields = ModelAccessor<Contract, "AuditLog", "public">;
+
+/**
+ * `recentActivityWhere()` and `scheduledProblemWhere(since)` as Prisma 8 conditions. The two above are
+ * the Prisma 7 `where` objects, kept until the last Prisma 7 query reading them has moved.
+ */
+export function recentActivityCondition(): (log: AuditLogFields) => Condition<Contract> {
+  return (log) =>
+    not(and(log.entityType.in([...LOG_ARCHIVE_ENTITY_TYPES]), log.actorId.isNull(), log.actorEmail.isNull()));
+}
+
+export function scheduledProblemCondition(since: Date): (log: AuditLogFields) => Condition<Contract> {
+  return (log) =>
+    and(
+      log.entityType.in([...LOG_ARCHIVE_PROBLEM_TYPES]),
+      log.actorId.isNull(),
+      log.actorEmail.isNull(),
+      log.createdAt.gte(since)
+    );
 }
 
 /** "×8" after a collapsed line; nothing after a single one. */

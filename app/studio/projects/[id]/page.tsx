@@ -3,11 +3,11 @@ import { forbidden, notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import {
   belongsToVertical,
   canManageResearch,
@@ -17,6 +17,8 @@ import {
   verticalScope
 } from "@/lib/permissions";
 import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { attachedFileIds, fileOpeningNote, filesOpenedOnPublish } from "@/lib/verticals";
+import { HelpText } from "@/components/studio/HelpText";
 import { heldText, ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -58,10 +60,9 @@ export const metadata: Metadata = {
 };
 
 /** The shared image columns plus `fileName`, which the picker prints beside the thumbnail. */
-const MEDIA_SELECT = {
-  ...MEDIA_IMAGE_SELECT_WITH_ID,
-  fileName: true
-} as const;
+const MEDIA = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.select("id", "fileName", ...MEDIA_IMAGE_COLUMNS).include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
 /** A day as a `<input type="date">` wants it. UTC throughout — see the header. */
 function toDateInput(value: Date | null): string {
@@ -118,7 +119,10 @@ async function heldProjectFields(held: Record<string, unknown>) {
   ].filter((id) => id.length > 0);
   const assets = new Map(
     (assetIds.length > 0
-      ? await prisma.mediaAsset.findMany({ where: { id: { in: assetIds }, deletedAt: null }, select: MEDIA_SELECT })
+      ? await db.orm.public.MediaAsset.where({ deletedAt: null })
+          .where((asset) => asset.id.in(assetIds))
+          .with(MEDIA)
+          .all()
       : []
     ).map((asset) => [asset.id, asset])
   );
@@ -179,56 +183,58 @@ export default async function StudioProjectPage({
 
   const project = isNew
     ? null
-    : await prisma.project.findFirst({
-        where: { id, deletedAt: null },
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          tagline: true,
-          summary: true,
-          body: true,
-          state: true,
-          researchAreaId: true,
-          fundingBody: true,
-          fundingAmount: true,
-          fundingCurrency: true,
-          startedOn: true,
-          endedOn: true,
-          progress: true,
-          isFeatured: true,
-          sortOrder: true,
-          status: true,
-          publishedAt: true,
-          cover: { select: MEDIA_SELECT },
+    : await db.orm.public.Project.where({ id, deletedAt: null })
+        .select(
+          "id",
+          "title",
+          "slug",
+          "tagline",
+          "summary",
+          "body",
+          "state",
+          "researchAreaId",
+          "fundingBody",
+          "fundingAmount",
+          "fundingCurrency",
+          "startedOn",
+          "endedOn",
+          "progress",
+          "isFeatured",
+          "sortOrder",
+          "status",
+          "publishedAt",
           // The stored framing, so the panel opens on what is in force rather than on six empty rows.
-          coverScreens: true,
-          members: {
-            select: { personId: true, role: true },
-            orderBy: { position: "asc" }
-          },
-          milestones: {
-            select: { title: true, detail: true, dueOn: true, completedOn: true },
-            orderBy: { position: "asc" }
-          },
-          media: {
+          "coverScreens"
+        )
+        .include("cover", (cover) => cover.with(MEDIA))
+        .include("members", (members) =>
+          members.orderBy((member) => member.position.asc()).select("personId", "role")
+        )
+        .include("milestones", (milestones) =>
+          milestones
+            .orderBy((milestone) => milestone.position.asc())
+            .select("title", "detail", "dueOn", "completedOn")
+        )
+        .include("media", (media) =>
+          media
+            .orderBy((entry) => entry.position.asc())
             // Each row's own framing beside its picture, for the same reason `coverScreens` is above: the
             // panel has to open on what is stored, or the next save posts null back and clears it.
-            select: { caption: true, assetScreens: true, asset: { select: MEDIA_SELECT } },
-            orderBy: { position: "asc" }
-          },
-          files: { select: { fileId: true }, orderBy: { position: "asc" } },
-          partners: { select: { partnerId: true }, orderBy: { position: "asc" } },
-          faqs: { select: { question: true, answer: true }, orderBy: { position: "asc" } },
-          // The implicit many-to-many has no position column of its own, so the order here is the
-          // publication's own — newest first, which is the order a reader expects to see them in.
-          publications: {
-            where: { deletedAt: null },
-            select: { id: true },
-            orderBy: [{ year: "desc" }, { title: "asc" }]
-          }
-        }
-      });
+            .select("caption", "assetScreens")
+            .include("asset", (asset) => asset.with(MEDIA))
+        )
+        .include("files", (files) => files.orderBy((entry) => entry.position.asc()).select("fileId"))
+        .include("partners", (partners) => partners.orderBy((entry) => entry.position.asc()).select("partnerId"))
+        .include("faqs", (faqs) => faqs.orderBy((faq) => faq.position.asc()).select("question", "answer"))
+        // The implicit many-to-many has no position column of its own, so the order here is the
+        // publication's own — newest first, which is the order a reader expects to see them in.
+        .include("publications", (publications) =>
+          publications
+            .where({ deletedAt: null })
+            .orderBy([(publication) => publication.year.desc(), (publication) => publication.title.asc()])
+            .select("id")
+        )
+        .first();
 
   if (!isNew && !project) notFound();
   const scope = verticalScope(user, "project") ?? { all: false, areaIds: [] };
@@ -237,6 +243,10 @@ export default async function StudioProjectPage({
   const holdForReview = project ? holdsLiveEditForReview(user, "project", project) : false;
   const pending = project ? await pendingEditFor("project", project.id, user.id) : null;
   const held = project && holdForReview ? await ownHeldChanges("project", project.id, user.id) : null;
+  const publishNote =
+    project && project.status !== "PUBLISHED" && canPublish(user)
+      ? fileOpeningNote((await filesOpenedOnPublish(await attachedFileIds("project", project.id))).map((file) => file.title))
+      : null;
   const heldFields = held ? await heldProjectFields(held) : undefined;
 
   const cover: EditorMedia | null = project?.cover
@@ -278,12 +288,19 @@ export default async function StudioProjectPage({
           dueOn: toDateInput(milestone.dueOn),
           completedOn: toDateInput(milestone.completedOn)
         })),
-        gallery: project.media.map((entry) => ({
-          asset: { ...entry.asset, variants: entry.asset.variants },
-          caption: entry.caption ?? "",
-          // A cast rather than a parse, on the same terms as `coverScreens` below it.
-          assetScreens: (entry.assetScreens ?? null) as unknown as ScreenFraming | null
-        })),
+        // A refined to-one include is typed nullable; a gallery row's asset always exists (its foreign key).
+        gallery: project.media.flatMap((entry) =>
+          entry.asset
+            ? [
+                {
+                  asset: { ...entry.asset, variants: entry.asset.variants },
+                  caption: entry.caption ?? "",
+                  // A cast rather than a parse, on the same terms as `coverScreens` below it.
+                  assetScreens: (entry.assetScreens ?? null) as unknown as ScreenFraming | null
+                }
+              ]
+            : []
+        ),
         fileIds: project.files.map((entry) => entry.fileId),
         publicationIds: project.publications.map((entry) => entry.id),
         partnerIds: project.partners.map((entry) => entry.partnerId),
@@ -332,6 +349,8 @@ export default async function StudioProjectPage({
           formShowsHeld={held !== null}
         />
       ) : null}
+
+      {publishNote ? <HelpText className="mb-6">{publishNote}</HelpText> : null}
 
       <ProjectEditor
         holdForReview={holdForReview}

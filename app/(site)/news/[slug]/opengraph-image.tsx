@@ -5,13 +5,13 @@
  * the whole reason somebody clicks. This card carries the headline, the standfirst and the category.
  * The design lives in `lib/og/card.tsx`; this file is the query and the three choices below.
  *
- * ⚠ `livePublishableWhere()`, NOT `liveStatusWhere()`. `Post` is the scheduled model — it has
+ * ⚠ `livePublishable()`, NOT `liveStatusWhere()`. `Post` is the scheduled model — it has
  * `publishAt` and `unpublishAt` — so this is the one card of the five whose filter compares against the
  * clock. A crawler that asks for the card of an embargoed piece, or one whose `unpublishAt` has passed,
  * must get the institutional card and not its headline: the filter is what enforces the embargo (see
  * lib/content.ts), and a card is a public surface with no HTML for `npm run leak-check` to grep.
  *
- * ⚠ IT IS CALLED FRESH ON EVERY REQUEST, never hoisted to a module constant. `livePublishableWhere()`
+ * ⚠ IT IS CALLED FRESH ON EVERY REQUEST, never hoisted to a module constant. `livePublishable()`
  * closes over `new Date()`; frozen at module scope it would filter every card against the instant the
  * server booted — the same trap `page.tsx` documents above `postSelect`.
  *
@@ -31,8 +31,8 @@
 
 import { ImageResponse } from "next/og";
 
-import { livePublishableWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
 import { siteName } from "@/lib/site-name";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 
@@ -61,18 +61,12 @@ export default async function ArticleSocialCard({ params }: CardProps) {
   const { slug } = await params;
 
   const post = await loadCardRecord("article", () =>
-    prisma.post.findFirst({
+    db.orm.public.Post.where({ slug })
       // Evaluated here, per request. See the header.
-      where: { slug, ...livePublishableWhere() },
-      select: {
-        title: true,
-        subtitle: true,
-        excerpt: true,
-        seoTitle: true,
-        seoDescription: true,
-        category: { select: { name: true } }
-      }
-    })
+      .where(livePublishable())
+      .select("title", "subtitle", "excerpt", "seoTitle", "seoDescription")
+      .include("category", (category) => category.select("name"))
+      .first()
   );
 
   return new ImageResponse(

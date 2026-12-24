@@ -3,8 +3,9 @@ import { headers } from "next/headers";
 import { clientIpFromHeaders } from "@/lib/request-ip";
 import { redirect as navigate } from "next/navigation";
 import { ArrowRight, ArrowRightLeft, Link2Off, Plus, Search, Trash2, TriangleAlert } from "lucide-react";
+import { or } from "@prisma/orm-postgres/orm-client";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canManageStructure } from "@/lib/permissions";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
@@ -12,6 +13,7 @@ import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { refreshPublicSite } from "@/lib/public-refresh";
 import { requestSiteUrl } from "@/lib/request-origin";
 import { isStorableHref, safeRedirectDestination } from "@/lib/safe-href";
+import { contains } from "@/lib/sql";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -225,9 +227,7 @@ async function saveRedirect(formData: FormData): Promise<void> {
   }
   if (destination === source) backWith({ problem: "same" });
 
-  const existing = await prisma.redirect.findMany({
-    select: { id: true, source: true, destination: true }
-  });
+  const existing = await db.orm.public.Redirect.select("id", "source", "destination").all();
 
   const bySource = new Map<string, string>();
   for (const row of existing) {
@@ -262,7 +262,7 @@ async function saveRedirect(formData: FormData): Promise<void> {
     backWith({ notice: "created" });
   }
 
-  const before = await prisma.redirect.findUnique({ where: { id } });
+  const before = await db.orm.public.Redirect.whereUnique({ id }).first();
   if (!before) backWith({ problem: "not_found" });
 
   await mutateWithHistory(
@@ -291,7 +291,7 @@ async function deleteRedirect(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "").trim();
   if (id.length === 0) backWith({ problem: "not_found" });
 
-  const before = await prisma.redirect.findUnique({ where: { id } });
+  const before = await db.orm.public.Redirect.whereUnique({ id }).first();
   if (!before) backWith({ problem: "not_found" });
 
   const context = await auditContext({ id: user.id, email: user.email });
@@ -338,25 +338,21 @@ export default async function StudioRedirectsPage({
   const problem = PROBLEMS[first(params.problem)] ?? null;
   const notice = NOTICES[first(params.notice)] ?? null;
 
-  const where = q.length > 0
-    ? {
-        OR: [
-          { source: { contains: q, mode: "insensitive" as const } },
-          { destination: { contains: q, mode: "insensitive" as const } }
-        ]
-      }
-    : {};
+  const matching = db.orm.public.Redirect.with(
+    (redirects) =>
+      q.length > 0 &&
+      redirects.where((redirect) => or(redirect.source.ilike(contains(q)), redirect.destination.ilike(contains(q))))
+  );
 
-  const [rows, total, allRows] = await prisma.$transaction([
-    prisma.redirect.findMany({
-      where,
-      orderBy: [{ hits: "desc" }, { source: "asc" }],
-      take: LIST_LIMIT
-    }),
-    prisma.redirect.count({ where }),
+  const [rows, { total }, allRows] = await Promise.all([
+    matching
+      .orderBy([(redirect) => redirect.hits.desc(), (redirect) => redirect.source.asc()])
+      .limit(LIST_LIMIT)
+      .all(),
+    matching.aggregate((redirects) => ({ total: redirects.count() })),
     // The whole table, narrowly, for the chain check. It is two short strings per row; a table big enough
     // for this to matter is a table with a different problem.
-    prisma.redirect.findMany({ select: { source: true, destination: true } })
+    db.orm.public.Redirect.select("source", "destination").all()
   ]);
 
   /**

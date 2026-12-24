@@ -86,7 +86,7 @@ import {
   useSortable
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 
 import { del, patch, post } from "@/lib/client/fetcher";
 import type { ScreenFraming } from "@/lib/media/screens";

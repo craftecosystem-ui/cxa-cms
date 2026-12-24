@@ -1,4 +1,4 @@
-import type { Role } from "@prisma/client";
+import type { Role } from "@/lib/enums";
 
 /**
  * The permission ladder — the SINGLE source of comparison for "is this person allowed to".

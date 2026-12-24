@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { parseEmailImagePath, previewAllows } from "@/lib/newsletter/email-image-url";
-import { EMAIL_MEDIA_SELECT, storedEmailImage } from "@/lib/newsletter/email-images";
+import { EMAIL_MEDIA, storedEmailImage } from "@/lib/newsletter/email-images";
 import { newsletterMayServe } from "@/lib/newsletter/email-media-access";
 import { isEmailImageBox } from "@/lib/newsletter/email-slots";
 import { storageAvailable } from "@/lib/storage/client";
@@ -18,6 +18,11 @@ import { storageAvailable } from "@/lib/storage/client";
  * issue. A test copy's addresses carry a preview signature instead. Everything else is a 404, cached for
  * a minute so a picture that has just been published is not refused for long.
  *
+ * THE ALLOWANCE IS DECIDED BEFORE STORAGE IS CONSULTED. A picture the route may send, on a deployment with
+ * no object storage (CI, a preview without a bucket), is a 503: storage being absent is a deployment state,
+ * as `requireStorage` treats it, not a refusal. So the 404 always means the allowance said no, and the
+ * smoke run (scripts/smoke.ts, "newsletter pictures") can tell a draft's refused cover from a live one's.
+ *
  * CACHING. One address always means the same bytes (the size and crop are in the name), so a success is
  * cacheable for a year, by mail programs' image proxies and by Vercel's edge alike. `s-maxage` is what
  * the edge reads.
@@ -26,6 +31,10 @@ import { storageAvailable } from "@/lib/storage/client";
 export const dynamic = "force-dynamic";
 
 const YEAR = 31_536_000;
+
+function unavailable(): Response {
+  return new Response("Picture unavailable", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+}
 
 function refused(): Response {
   return new Response("Not found", {
@@ -39,13 +48,16 @@ type Context = { params: Promise<{ id: string; file: string }> };
 export async function GET(request: NextRequest, context: Context): Promise<Response> {
   const { id, file } = await context.params;
   const wanted = parseEmailImagePath(id, file);
-  if (!wanted || !isEmailImageBox(wanted.box) || !storageAvailable()) return refused();
+  if (!wanted || !isEmailImageBox(wanted.box)) return refused();
 
-  const media = await prisma.mediaAsset.findFirst({ where: { id: wanted.mediaId, deletedAt: null, kind: "IMAGE" }, select: EMAIL_MEDIA_SELECT });
+  const media = await db.orm.public.MediaAsset.where({ id: wanted.mediaId, deletedAt: null, kind: "IMAGE" })
+    .with(EMAIL_MEDIA)
+    .first();
   if (!media) return refused();
 
   const preview = previewAllows(wanted, request.nextUrl.searchParams.get("preview"));
   if (!preview && !(await newsletterMayServe(media.id))) return refused();
+  if (!storageAvailable()) return unavailable();
 
   let bytes: Buffer | null;
   try {
@@ -55,7 +67,7 @@ export async function GET(request: NextRequest, context: Context): Promise<Respo
       mediaId: media.id,
       error: error instanceof Error ? error.message : String(error)
     });
-    return new Response("Picture unavailable", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+    return unavailable();
   }
   if (!bytes) return refused();
 

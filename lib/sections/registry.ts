@@ -1,4 +1,4 @@
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 
 /**
  * What each block type IS, in the words the person adding it uses.

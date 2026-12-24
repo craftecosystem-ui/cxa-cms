@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/lib/enums";
 import { authEnv } from "./config";
 
 /**

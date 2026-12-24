@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageContent } from "@/lib/permissions";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { TaxonomyManager, type TaxonomyTerm } from "./TaxonomyManager";
@@ -42,31 +42,21 @@ export default async function StudioNewsTaxonomyPage() {
     "Renaming, merging and removing categories and tags needs editor access, because it changes what every author sees. An administrator can raise yours."
   );
 
-  const [categoryRows, tagRows, tagTotal] = await prisma.$transaction([
-    prisma.category.findMany({
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        description: true,
-        // Drafts included, recycled excluded — this number is a promise about what a merge will move.
-        _count: { select: { posts: { where: { deletedAt: null } } } }
-      }
-    }),
-    prisma.tag.findMany({
+  const [categoryRows, tagRows, { tagTotal }] = await Promise.all([
+    db.orm.public.Category.orderBy([(category) => category.sortOrder.asc(), (category) => category.name.asc()])
+      .select("id", "name", "slug", "description")
+      // Drafts included, recycled excluded — this number is a promise about what a merge will move.
+      .include("posts", (posts) => posts.where({ deletedAt: null }).count())
+      .all(),
+    db.orm.public.Tag
       // Most used first, so the tags worth tidying are the ones on screen.
-      orderBy: [{ posts: { _count: "desc" } }, { name: "asc" }],
-      take: TAG_LIMIT,
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        // `posts` on a tag is the join table, so the filter reaches through it to the article itself.
-        _count: { select: { posts: { where: { post: { deletedAt: null } } } } }
-      }
-    }),
-    prisma.tag.count()
+      .orderBy([(tag) => tag.posts.count().desc(), (tag) => tag.name.asc()])
+      .limit(TAG_LIMIT)
+      .select("id", "name", "slug")
+      // `posts` on a tag is the join table, so the filter reaches through it to the article itself.
+      .include("posts", (posts) => posts.where((link) => link.post.some({ deletedAt: null })).count())
+      .all(),
+    db.orm.public.Tag.aggregate((tags) => ({ tagTotal: tags.count() }))
   ]);
 
   const categories: TaxonomyTerm[] = categoryRows.map((row) => ({
@@ -74,7 +64,7 @@ export default async function StudioNewsTaxonomyPage() {
     name: row.name,
     slug: row.slug,
     description: row.description,
-    articleCount: row._count.posts
+    articleCount: row.posts
   }));
 
   const tags: TaxonomyTerm[] = tagRows.map((row) => ({
@@ -84,7 +74,7 @@ export default async function StudioNewsTaxonomyPage() {
     // Tags have no description column. `null` rather than `""` so the list renders nothing at all rather
     // than an empty line under every tag.
     description: null,
-    articleCount: row._count.posts
+    articleCount: row.posts
   }));
 
   return (

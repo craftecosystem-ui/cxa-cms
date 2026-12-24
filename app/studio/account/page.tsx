@@ -12,7 +12,7 @@ import {
   UserRound
 } from "lucide-react";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { hasPassword } from "@/lib/auth/has-password";
 import { requireStudioUser, requireUser } from "@/lib/auth/current-user";
 import { ACCESS_COOKIE, REFRESH_COOKIE, SESSION_HINT_COOKIE } from "@/lib/auth/cookies";
@@ -30,7 +30,7 @@ import { totpQrDrawing } from "@/lib/auth/totp-qr";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { isProduction } from "@/lib/env";
 import { siteName } from "@/lib/site-name";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/permissions";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonClasses } from "@/components/ui/Button";
@@ -216,10 +216,7 @@ async function saveProfile(formData: FormData): Promise<void> {
 
   if (name.length === 0) backWith({ problem: "name_missing" });
 
-  const before = await prisma.user.findUnique({
-    where: { id: user.id },
-    select: { name: true, title: true, avatarId: true }
-  });
+  const before = await db.orm.public.User.whereUnique({ id: user.id }).select("name", "title", "avatarId").first();
 
   const context = await auditContext({ id: user.id, email: user.email });
 
@@ -264,13 +261,13 @@ async function changeEmail(formData: FormData): Promise<void> {
   // somebody's only way back into the studio.
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) backWith({ problem: "email_invalid" });
 
-  const row = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
+  const row = await db.orm.public.User.whereUnique({ id: user.id }).select("passwordHash").first();
   // The password, because this changes what the account SIGNS IN WITH. A session is not proof of presence.
   if (!(await verifyPassword(password, row?.passwordHash ?? null))) {
     backWith({ problem: "password_wrong" });
   }
 
-  const clash = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+  const clash = await db.orm.public.User.where({ email }).select("id").first();
   if (clash && clash.id !== user.id) backWith({ problem: "email_taken" });
 
   const context = await auditContext({ id: user.id, email: user.email });
@@ -299,7 +296,7 @@ async function changePassword(formData: FormData): Promise<void> {
   const next = String(formData.get("next") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
 
-  const row = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
+  const row = await db.orm.public.User.whereUnique({ id: user.id }).select("passwordHash").first();
   if (!(await verifyPassword(current, row?.passwordHash ?? null))) {
     backWith({ problem: "password_wrong" });
   }
@@ -451,7 +448,7 @@ async function disableTwoFactor(formData: FormData): Promise<void> {
   const user = await requireUser();
 
   const password = String(formData.get("password") ?? "");
-  const row = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
+  const row = await db.orm.public.User.whereUnique({ id: user.id }).select("passwordHash").first();
   // THE PASSWORD, ALWAYS. A session is not proof of presence: somebody at an unlocked laptop must not be
   // able to remove the control that exists to stop them.
   if (!(await verifyPassword(password, row?.passwordHash ?? null))) {
@@ -515,23 +512,22 @@ export default async function StudioAccountPage({
     .map((entry) => entry.trim())
     .filter((entry) => entry.length > 0);
 
-  const [user, avatarChoices, activeSessions] = await prisma.$transaction([
-    prisma.user.findUniqueOrThrow({
-      where: { id: session.id },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        title: true,
-        role: true,
-        avatarId: true,
-        twoFactorEnabled: true,
-        twoFactorRecoveryCodes: true,
-        lastLoginAt: true,
-        createdAt: true,
-        avatar: { select: MEDIA_IMAGE_SELECT }
-      }
-    }),
+  const [user, avatarChoices, { activeSessions }] = await Promise.all([
+    db.orm.public.User.whereUnique({ id: session.id })
+      .select(
+        "id",
+        "name",
+        "email",
+        "title",
+        "role",
+        "avatarId",
+        "twoFactorEnabled",
+        "twoFactorRecoveryCodes",
+        "lastLoginAt",
+        "createdAt"
+      )
+      .include("avatar", (avatar) => avatar.with(MEDIA_IMAGE))
+      .firstOrThrow(),
     /**
      * The pictures the avatar chooser offers.
      *
@@ -539,18 +535,17 @@ export default async function StudioAccountPage({
      * component, and this screen is deliberately a Server Component so that the second-factor secret never
      * reaches JavaScript. A dropdown of file names is a smaller tool, and it is the one that fits.
      */
-    prisma.mediaAsset.findMany({
-      where: { deletedAt: null, kind: "IMAGE" },
-      select: { id: true, fileName: true },
-      orderBy: { createdAt: "desc" },
-      take: AVATAR_CHOICES
-    }),
-    prisma.session.count({
-      where: { userId: session.id, revokedAt: null, expiresAt: { gt: new Date() } }
-    })
+    db.orm.public.MediaAsset.where({ deletedAt: null, kind: "IMAGE" })
+      .select("id", "fileName")
+      .orderBy((asset) => asset.createdAt.desc())
+      .limit(AVATAR_CHOICES)
+      .all(),
+    db.orm.public.Session.where({ userId: session.id, revokedAt: null })
+      .where((row) => row.expiresAt.gt(new Date()))
+      .aggregate((a) => ({ activeSessions: a.count() }))
   ]);
 
-  const codesLeft = user.twoFactorRecoveryCodes.length;
+  const codesLeft = (user.twoFactorRecoveryCodes ?? []).length;
   const site = await siteName();
   const uri =
     pendingSecret.length > 0

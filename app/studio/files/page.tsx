@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { fileCategoryOptions } from "@/lib/studio/distinct-values";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canManageContent, canSetFileVisibility, canUseMediaLibrary } from "@/lib/permissions";
@@ -58,16 +58,18 @@ export default async function StudioFilesPage() {
     "The file store needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
-  const [categoryRows, total, withoutBytes] = await prisma.$transaction([
+  const [categoryRows, { total }, { withoutBytes }] = await Promise.all([
     // The recycle bin is filtered out everywhere: a soft-deleted file belongs to /studio/recycle-bin, and
     // listing its category here would offer a filter that matches nothing.
     // One more than the cap, so "there are more than this" is a fact rather than a guess.
     fileCategoryOptions(CATEGORY_LIMIT + 1),
-    prisma.fileAsset.count({ where: { deletedAt: null } }),
+    db.orm.public.FileAsset.where({ deletedAt: null }).aggregate((a) => ({ total: a.count() })),
     // A catalogue entry with no version is a real state — the row was created and the upload never
     // finished — and it is worth saying out loud, because the public download route answers a specific
     // 404 for it that nobody would otherwise connect to this screen.
-    prisma.fileAsset.count({ where: { deletedAt: null, versions: { none: {} } } })
+    db.orm.public.FileAsset.where({ deletedAt: null })
+      .where((file) => file.versions.none())
+      .aggregate((a) => ({ withoutBytes: a.count() }))
   ]);
 
   const categories = categoryRows

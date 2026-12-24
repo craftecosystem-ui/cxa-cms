@@ -30,7 +30,13 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { Prisma } from "@prisma/client";
+import {
+  and,
+  or,
+  type CollectionRowOf,
+  type Condition,
+  type ModelAccessor
+} from "@prisma/orm-postgres/orm-client";
 import { CalendarDays, SearchX } from "lucide-react";
 
 import { Reveal } from "@/components/motion";
@@ -52,15 +58,16 @@ import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import type { MediaLike } from "@/lib/media/url";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
 import { truncateWords, unique } from "@/lib/utils";
 import { prerenderSafe } from "@/lib/prerender";
+import type { Contract } from "@/prisma/contract.d";
 
 /** How many of the events still to come are listed before the page says it has stopped. */
 const UPCOMING_CAP = 24;
@@ -75,31 +82,36 @@ const DESCRIPTION =
 
 /**
  * `CoeEvent` carries only `status` (no publishAt/unpublishAt columns), so the publication filter is
- * `liveStatusWhere()`. They are two functions on purpose: referencing a column a model does not have is
- * a Prisma runtime error, not a type error (lib/content.ts).
+ * `liveStatusWhere()`. They are two functions on purpose: a filter must not reference a column the model
+ * does not have, and `livePublishable()` names two (lib/content-live.ts).
  */
-const eventCardSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  summary: true,
-  mode: true,
-  venue: true,
-  startsAt: true,
-  endsAt: true,
-  coverId: true,
-  // The framing rides in the same select as the relation it frames. A query that fetched one without the
-  // other is how the single stored crop came to be rendered by nothing — scripts/media-select-check.ts.
-  coverScreens: true,
-  // `isRegistrationOpen` is deliberately NOT selected. A "Registration open" chip on a card would be
-  // read as "there is a place for me", and this query has not counted the registrations — a full event
-  // would advertise itself as available. Whether a place exists is answered on the event's own page,
-  // where the count is.
-  cover: { select: MEDIA_IMAGE_SELECT }
-} satisfies Prisma.CoeEventSelect;
+const eventCardSelect = db.orm.public.CoeEvent.fragment((events) =>
+  events
+    .select(
+      "id",
+      "slug",
+      "title",
+      "subtitle",
+      "summary",
+      "mode",
+      "venue",
+      "startsAt",
+      "endsAt",
+      "coverId",
+      // The framing rides in the same select as the relation it frames. A query that fetched one without
+      // the other is how the single stored crop came to be rendered by nothing — scripts/media-select-check.ts.
+      "coverScreens"
+      // `isRegistrationOpen` is deliberately NOT selected. A "Registration open" chip on a card would be
+      // read as "there is a place for me", and this query has not counted the registrations — a full
+      // event would advertise itself as available. Whether a place exists is answered on the event's own
+      // page, where the count is.
+    )
+    .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+);
 
-type EventCardRow = Prisma.CoeEventGetPayload<{ select: typeof eventCardSelect }>;
+type EventCardRow = CollectionRowOf<ReturnType<typeof eventCardSelect>>;
+
+type EventColumns = ModelAccessor<Contract, "CoeEvent", "public">;
 
 /**
  * The stored framing, typed.
@@ -203,10 +215,7 @@ export default async function EventsIndexPage({
    * Filtering by id makes the option and the filter the same computation by construction. The query is
    * one narrow column over a table with hundreds of rows, not millions.
    */
-  const calendar = await prisma.coeEvent.findMany({
-    where: liveStatusWhere(),
-    select: { id: true, startsAt: true }
-  });
+  const calendar = await db.orm.public.CoeEvent.where(liveStatusWhere()).select("id", "startsAt").all();
 
   // Newest year first: an archive is read backwards.
   const years = unique(calendar.map((entry) => centreYear(entry.startsAt))).sort().reverse();
@@ -214,49 +223,48 @@ export default async function EventsIndexPage({
     ? calendar.filter((entry) => centreYear(entry.startsAt) === year).map((entry) => entry.id)
     : null;
 
-  const base: Prisma.CoeEventWhereInput[] = [liveStatusWhere()];
-  // ANY of the chosen topics, not all of them — a reader ticking two tags is widening the net.
-  if (tags.length > 0) base.push({ tags: { some: { tag: { slug: { in: tags } } } } });
-  // An empty id list is a real answer ("no events that year"), not a missing filter.
-  if (yearIds) base.push({ id: { in: yearIds } });
+  const filters = (event: EventColumns): Condition<Contract>[] => {
+    const clauses: Condition<Contract>[] = [];
+    // ANY of the chosen topics, not all of them — a reader ticking two tags is widening the net.
+    if (tags.length > 0) clauses.push(event.tags.some((link) => link.tag.some((tag) => tag.slug.in(tags))));
+    // An empty id list is a real answer ("no events that year"), not a missing filter.
+    if (yearIds) clauses.push(event.id.in(yearIds));
+    return clauses;
+  };
 
   /** Not yet finished. The null branch is for an event with no end time, where the start is the end. */
-  const notFinished: Prisma.CoeEventWhereInput = {
-    OR: [{ endsAt: { gte: now } }, { endsAt: null, startsAt: { gte: now } }]
-  };
-  const finished: Prisma.CoeEventWhereInput = {
-    OR: [{ endsAt: { lt: now } }, { endsAt: null, startsAt: { lt: now } }]
-  };
+  const notFinished = (event: EventColumns) =>
+    or(event.endsAt.gte(now), and(event.endsAt.isNull(), event.startsAt.gte(now)));
+  const finished = (event: EventColumns) =>
+    or(event.endsAt.lt(now), and(event.endsAt.isNull(), event.startsAt.lt(now)));
 
-  const upcomingWhere: Prisma.CoeEventWhereInput = { AND: [...base, notFinished] };
-  const pastWhere: Prisma.CoeEventWhereInput = { AND: [...base, finished] };
+  const live = db.orm.public.CoeEvent.where(liveStatusWhere());
+  const upcomingRows = live.where((event) => and(...filters(event), notFinished(event)));
+  const pastRows = live.where((event) => and(...filters(event), finished(event)));
 
   const [upcomingTotal, upcoming, pastTotal, past, tagRows] = await prerenderSafe(
     "events",
     () =>
       Promise.all([
-          prisma.coeEvent.count({ where: upcomingWhere }),
-          prisma.coeEvent.findMany({
-            where: upcomingWhere,
+          upcomingRows.aggregate((events) => ({ n: events.count() })).then(({ n }) => n),
+          upcomingRows
             // Soonest first: the next thing a reader could attend is the thing they came for.
-            orderBy: { startsAt: "asc" },
-            take: UPCOMING_CAP,
-            select: eventCardSelect
-          }),
-          prisma.coeEvent.count({ where: pastWhere }),
-          prisma.coeEvent.findMany({
-            where: pastWhere,
-            orderBy: { startsAt: "desc" },
-            skip: (page - 1) * PAST_PAGE_SIZE,
-            take: PAST_PAGE_SIZE,
-            select: eventCardSelect
-          }),
+            .orderBy((event) => event.startsAt.asc())
+            .limit(UPCOMING_CAP)
+            .with(eventCardSelect)
+            .all(),
+          pastRows.aggregate((events) => ({ n: events.count() })).then(({ n }) => n),
+          pastRows
+            .orderBy((event) => event.startsAt.desc())
+            .offset((page - 1) * PAST_PAGE_SIZE)
+            .limit(PAST_PAGE_SIZE)
+            .with(eventCardSelect)
+            .all(),
           // Only topics that are on a live event. A chip that returns nothing is a dead control.
-          prisma.tag.findMany({
-            where: { events: { some: { event: liveStatusWhere() } } },
-            orderBy: { name: "asc" },
-            select: { slug: true, name: true }
-          })
+          db.orm.public.Tag.where((tag) => tag.events.some((link) => link.event.some(liveStatusWhere())))
+            .orderBy((tag) => tag.name.asc())
+            .select("slug", "name")
+            .all()
       ]),
     [0, [], 0, [], []]
   );

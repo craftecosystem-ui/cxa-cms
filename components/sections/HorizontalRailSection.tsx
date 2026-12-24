@@ -41,7 +41,7 @@
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { RailStage } from "@/components/sections/lazy-islands";

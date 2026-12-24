@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import type { ContentStatus, Prisma, ProjectStatus } from "@prisma/client";
 import { Plus } from "lucide-react";
+import { and, or, type ModelAccessor, type Orderable } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus, ProjectStatus } from "@/lib/enums";
 import { canManageResearch, canPublish, canWorkOnProjects, verticalScope } from "@/lib/permissions";
-import { verticalWhere } from "@/lib/verticals";
+import { contains } from "@/lib/sql";
 import { unique } from "@/lib/utils";
+import type { Contract } from "@/prisma/contract.d";
 import { LinkButton } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { FilterToolbar } from "@/components/studio/FilterToolbar";
@@ -93,26 +95,25 @@ function readSort(raw: Record<string, string | string[] | undefined>): {
   };
 }
 
-function orderBy(sort: {
-  key: SortKey;
-  direction: "asc" | "desc";
-}): Prisma.ProjectOrderByWithRelationInput[] {
+type ProjectOrder = (project: ModelAccessor<Contract, "Project", "public">) => ReturnType<Orderable["asc"]>;
+
+function orderBy(sort: { key: SortKey; direction: "asc" | "desc" }): ProjectOrder[] {
   const dir = sort.direction;
   switch (sort.key) {
     case "title":
-      return [{ title: dir }];
+      return [(project) => project.title[dir]()];
     case "stage":
       // Ties break on title so the order is total and never reshuffles between two requests.
-      return [{ state: dir }, { title: "asc" }];
+      return [(project) => project.state[dir](), (project) => project.title.asc()];
     case "started":
       // `nulls: "last"` — a project with no start date belongs at the end of a date order, not at the
       // top of it where it reads as the newest thing the Centre has done.
-      return [{ startedOn: { sort: dir, nulls: "last" } }, { title: "asc" }];
+      return [(project) => project.startedOn[dir]({ nulls: "last" }), (project) => project.title.asc()];
     case "progress":
-      return [{ progress: dir }, { title: "asc" }];
+      return [(project) => project.progress[dir](), (project) => project.title.asc()];
     case "updated":
     default:
-      return [{ updatedAt: dir }, { title: "asc" }];
+      return [(project) => project.updatedAt[dir](), (project) => project.title.asc()];
   }
 }
 
@@ -145,7 +146,6 @@ export default async function StudioProjectsPage({
     "Projects need researcher access or higher, or a research area you contribute to."
   );
   const scope = verticalScope(user, "project") ?? { all: false, areaIds: [] };
-  const scoped = verticalWhere(scope);
 
   const raw = await searchParams;
   const query = one(raw.q).trim();
@@ -163,18 +163,20 @@ export default async function StudioProjectsPage({
   const page = Number.isFinite(pageNumber) && pageNumber > 1 ? pageNumber : 1;
 
   const [areaRows, yearScan] = await Promise.all([
-    prisma.researchArea.findMany({
-      where: { deletedAt: null, ...(scope.all ? {} : { id: { in: [...scope.areaIds] } }) },
-      select: { slug: true, title: true },
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-      take: AREA_OPTION_LIMIT + 1
-    }),
-    prisma.project.findMany({
-      where: { deletedAt: null, startedOn: { not: null }, ...scoped },
-      select: { startedOn: true },
-      orderBy: { startedOn: "desc" },
-      take: YEAR_SCAN_LIMIT + 1
-    })
+    db.orm.public.ResearchArea.where({ deletedAt: null })
+      .with((areas) => !scope.all && areas.where((area) => area.id.in([...scope.areaIds])))
+      .select("slug", "title")
+      .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc()])
+      .limit(AREA_OPTION_LIMIT + 1)
+      .all(),
+    db.orm.public.Project.where({ deletedAt: null })
+      .where((project) => project.startedOn.isNotNull())
+      // `verticalWhere(scope)` (lib/verticals.ts) on Prisma 8: a contributor sees only their areas' projects.
+      .with((projects) => !scope.all && projects.where((project) => project.researchAreaId.in([...scope.areaIds])))
+      .select("startedOn")
+      .orderBy((project) => project.startedOn.desc())
+      .limit(YEAR_SCAN_LIMIT + 1)
+      .all()
   ]);
 
   const areasTruncated = areaRows.length > AREA_OPTION_LIMIT;
@@ -191,61 +193,63 @@ export default async function StudioProjectsPage({
   const parsedYear = Number.parseInt(one(raw.year), 10);
   const year = Number.isFinite(parsedYear) && years.includes(parsedYear) ? parsedYear : null;
 
-  const where: Prisma.ProjectWhereInput = {
-    deletedAt: null,
-    AND: [scoped],
-    ...(status ? { status } : {}),
-    ...(stage ? { state: stage } : {}),
-    ...(areaValue === "none"
-      ? { researchAreaId: null }
-      : areaValue.length > 0
-        ? { researchArea: { slug: areaValue } }
-        : {}),
-    ...(year !== null
-      ? {
-          startedOn: {
-            gte: new Date(Date.UTC(year, 0, 1)),
-            lt: new Date(Date.UTC(year + 1, 0, 1))
-          }
-        }
-      : {}),
-    ...(query.length > 0
-      ? {
-          OR: [
-            { title: { contains: query, mode: "insensitive" } },
-            { tagline: { contains: query, mode: "insensitive" } },
-            { summary: { contains: query, mode: "insensitive" } },
-            { fundingBody: { contains: query, mode: "insensitive" } },
-            { slug: { contains: query, mode: "insensitive" } }
-          ]
-        }
-      : {})
-  };
+  const matching = db.orm.public.Project.where({ deletedAt: null })
+    .with((projects) => !scope.all && projects.where((project) => project.researchAreaId.in([...scope.areaIds])))
+    .with((projects) => status !== null && projects.where({ status }))
+    .with((projects) => stage !== null && projects.where({ state: stage }))
+    .with((projects) =>
+      areaValue === "none"
+        ? projects.where({ researchAreaId: null })
+        : areaValue.length > 0 && projects.where((project) => project.researchArea.some({ slug: areaValue }))
+    )
+    .with(
+      (projects) =>
+        year !== null &&
+        projects.where((project) =>
+          and(
+            project.startedOn.gte(new Date(Date.UTC(year, 0, 1))),
+            project.startedOn.lt(new Date(Date.UTC(year + 1, 0, 1)))
+          )
+        )
+    )
+    .with(
+      (projects) =>
+        query.length > 0 &&
+        projects.where((project) =>
+          or(
+            project.title.ilike(contains(query)),
+            project.tagline.ilike(contains(query)),
+            project.summary.ilike(contains(query)),
+            project.fundingBody.ilike(contains(query)),
+            project.slug.ilike(contains(query))
+          )
+        )
+    );
 
-  const [rows, totalItems] = await prisma.$transaction([
-    prisma.project.findMany({
-      where,
-      orderBy: orderBy(sort),
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        state: true,
-        status: true,
-        progress: true,
-        startedOn: true,
-        endedOn: true,
-        fundingBody: true,
-        fundingAmount: true,
-        fundingCurrency: true,
-        updatedAt: true,
-        researchArea: { select: { title: true } },
-        _count: { select: { members: true, milestones: true } }
-      }
-    }),
-    prisma.project.count({ where })
+  const [rows, { totalItems }] = await Promise.all([
+    matching
+      .orderBy(orderBy(sort))
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .select(
+        "id",
+        "title",
+        "slug",
+        "state",
+        "status",
+        "progress",
+        "startedOn",
+        "endedOn",
+        "fundingBody",
+        "fundingAmount",
+        "fundingCurrency",
+        "updatedAt"
+      )
+      .include("researchArea", (area) => area.select("title"))
+      .include("members", (members) => members.count())
+      .include("milestones", (milestones) => milestones.count())
+      .all(),
+    matching.aggregate((projects) => ({ totalItems: projects.count() }))
   ]);
 
   const tableRows: ProjectRow[] = rows.map((row) => ({
@@ -263,8 +267,8 @@ export default async function StudioProjectsPage({
       row.fundingAmount && row.fundingAmount.trim().length > 0
         ? [row.fundingCurrency?.trim(), row.fundingAmount.trim()].filter(Boolean).join(" ")
         : null,
-    memberCount: row._count.members,
-    milestoneCount: row._count.milestones,
+    memberCount: row.members,
+    milestoneCount: row.milestones,
     updatedLabel: shortDate(row.updatedAt)
   }));
 

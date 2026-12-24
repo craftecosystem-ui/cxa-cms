@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { Prisma } from "@prisma/client";
+import { or, type CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { BookOpen, ExternalLink, FileDown, SearchX } from "lucide-react";
 
 import { Reveal } from "@/components/motion";
@@ -16,7 +16,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { publicationDisplayVenue, resolveBibtex } from "@/lib/citation";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
 import { cn, truncateWords } from "@/lib/utils";
@@ -34,9 +34,9 @@ import {
   PUBLICATION_SORTS,
   PUBLICATIONS_PAGE_SIZE,
   PUBLICATIONS_RESULT_CAP,
-  publicationOrderBy,
+  publicationOrder,
+  publicationQuery,
   publicationsHref,
-  publicationWhere,
   type PublicationFilters
 } from "./filters";
 
@@ -54,7 +54,7 @@ import {
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * THE EXPORT AND THE PAGE CANNOT DISAGREE. Both parse the query string with
- * `parsePublicationFilters` and build their query with `publicationWhere` from
+ * `parsePublicationFilters` and build their query from the one filter module,
  * `app/(site)/publications/filters.ts`. The button says how many entries the file will contain,
  * computed from the same count the summary above the list is computed from. Exporting the whole corpus
  * to a reader who has narrowed to one year is the failure this arrangement exists to prevent.
@@ -130,33 +130,37 @@ const ABSTRACT_CHARS = 260;
  * pages, publisher and every identifier column to punctuate one line correctly (lib/citation.ts).
  * `bibtex` is here so `resolveBibtex` can prefer the record's own canonical entry.
  */
-const listSelect = {
-  id: true,
-  slug: true,
-  kind: true,
-  title: true,
-  abstract: true,
-  authorLine: true,
-  venue: true,
-  publisher: true,
-  volume: true,
-  issue: true,
-  pages: true,
-  year: true,
-  month: true,
-  doi: true,
-  isbn: true,
-  issn: true,
-  patentNumber: true,
-  arxivId: true,
-  url: true,
-  bibtex: true,
-  keywords: true,
-  pdfFileId: true,
-  researchArea: { select: { slug: true, title: true } }
-} satisfies Prisma.PublicationSelect;
+const listSelect = db.orm.public.Publication.fragment((publications) =>
+  publications
+    .select(
+      "id",
+      "slug",
+      "kind",
+      "title",
+      "abstract",
+      "authorLine",
+      "venue",
+      "publisher",
+      "volume",
+      "issue",
+      "pages",
+      "year",
+      "month",
+      "doi",
+      "isbn",
+      "issn",
+      "patentNumber",
+      "arxivId",
+      "url",
+      "bibtex",
+      "keywords",
+      "pdfFileId"
+    )
+    .include("researchArea", (area) => area.select("slug", "title"))
+);
 
-type ListRow = Prisma.PublicationGetPayload<{ select: typeof listSelect }>;
+/** A row as the page reads it: `keywords` as the list it holds (Prisma 8 types each member nullable). */
+type ListRow = Omit<CollectionRowOf<ReturnType<typeof listSelect>>, "keywords"> & { keywords: string[] };
 
 export async function generateMetadata(): Promise<Metadata> {
   /**
@@ -208,7 +212,7 @@ export default async function PublicationsPage({
   if (!features.publications) notFound();
 
   const filters = parsePublicationFilters(await searchParams);
-  const where = publicationWhere(filters);
+  const where = publicationQuery(filters);
   const filtering = hasPublicationFilters(filters);
 
   /**
@@ -222,14 +226,19 @@ export default async function PublicationsPage({
   const inRange = filters.page <= maxPage;
   const skip = inRange ? (filters.page - 1) * PUBLICATIONS_PAGE_SIZE : 0;
 
-  const rowsPromise: Promise<ListRow[]> = inRange
-    ? prisma.publication.findMany({
-        where,
-        orderBy: publicationOrderBy(filters.sort),
-        skip,
-        take: PUBLICATIONS_PAGE_SIZE,
-        select: listSelect
-      })
+  const rowsPromise: PromiseLike<ListRow[]> = inRange
+    ? where
+        .orderBy(publicationOrder(filters.sort))
+        .offset(skip)
+        .limit(PUBLICATIONS_PAGE_SIZE)
+        .with(listSelect)
+        .all()
+        .then((found) =>
+          found.map((row) => ({
+            ...row,
+            keywords: (row.keywords ?? []).filter((keyword): keyword is string => keyword !== null)
+          }))
+        )
     : Promise.resolve([]);
 
   /**
@@ -241,39 +250,32 @@ export default async function PublicationsPage({
    * reason: they answer "how much is there of this", which does not change when a different filter
    * moves.
    */
-  const corpus = liveStatusWhere();
-  const authorFacetWhere: Prisma.PersonWhereInput = {
-    ...liveStatusWhere(),
-    isVisible: true,
-    publications: { some: { publication: liveStatusWhere() } }
-  };
+  const corpus = db.orm.public.Publication.where(liveStatusWhere());
+  const authorFacet = db.orm.public.Person.where({ ...liveStatusWhere(), isVisible: true }).where((person) =>
+    person.publications.some((link) => link.publication.some(liveStatusWhere()))
+  );
 
   const [matched, years, kinds, areas, authors, authorTotal, rows] = await Promise.all([
-    prisma.publication.count({ where }),
-    prisma.publication.groupBy({
-      by: ["year"],
-      where: corpus,
-      _count: { _all: true },
-      orderBy: { year: "desc" }
-    }),
-    prisma.publication.groupBy({
-      by: ["kind"],
-      where: corpus,
-      _count: { _all: true },
-      orderBy: { kind: "asc" }
-    }),
-    prisma.researchArea.findMany({
-      where: { ...liveStatusWhere(), publications: { some: liveStatusWhere() } },
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }, { id: "asc" }],
-      select: { slug: true, title: true }
-    }),
-    prisma.person.findMany({
-      where: authorFacetWhere,
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      take: AUTHOR_FACET_CAP,
-      select: { slug: true, name: true }
-    }),
-    prisma.person.count({ where: authorFacetWhere }),
+    where.aggregate((publications) => ({ n: publications.count() })).then(({ n }) => n),
+    corpus
+      .groupBy("year")
+      .orderBy((row) => row.year.desc())
+      .aggregate((publications) => ({ count: publications.count() })),
+    corpus
+      .groupBy("kind")
+      .orderBy((row) => row.kind.asc())
+      .aggregate((publications) => ({ count: publications.count() })),
+    db.orm.public.ResearchArea.where(liveStatusWhere())
+      .where((area) => area.publications.some(liveStatusWhere()))
+      .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc(), (area) => area.id.asc()])
+      .select("slug", "title")
+      .all(),
+    authorFacet
+      .orderBy([(person) => person.name.asc(), (person) => person.id.asc()])
+      .limit(AUTHOR_FACET_CAP)
+      .select("slug", "name")
+      .all(),
+    authorFacet.aggregate((people) => ({ n: people.count() })).then(({ n }) => n),
     rowsPromise
   ]);
 
@@ -288,15 +290,11 @@ export default async function PublicationsPage({
   const pdfSlugs = new Map<string, string>();
   if (wantedFiles.length > 0) {
     const now = new Date();
-    const files = await prisma.fileAsset.findMany({
-      where: {
-        id: { in: wantedFiles },
-        deletedAt: null,
-        isPublic: true,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
-      },
-      select: { id: true, slug: true }
-    });
+    const files = await db.orm.public.FileAsset.where({ deletedAt: null, isPublic: true })
+      .where((file) => file.id.in(wantedFiles))
+      .where((file) => or(file.expiresAt.isNull(), file.expiresAt.gt(now)))
+      .select("id", "slug")
+      .all();
     for (const file of files) pdfSlugs.set(file.id, file.slug);
   }
 
@@ -309,11 +307,11 @@ export default async function PublicationsPage({
 
   const kindOptions: FilterOption[] = kinds.map((row) => ({
     value: row.kind,
-    label: `${PUBLICATION_KIND_LABELS[row.kind]} (${row._count._all})`
+    label: `${PUBLICATION_KIND_LABELS[row.kind]} (${row.count})`
   }));
   const yearOptions: FilterOption[] = years.map((row) => ({
     value: String(row.year),
-    label: `${row.year} (${row._count._all})`
+    label: `${row.year} (${row.count})`
   }));
   const areaOptions: FilterOption[] = areas.map((area) => ({ value: area.slug, label: area.title }));
   const authorOptions: FilterOption[] = authors.map((author) => ({

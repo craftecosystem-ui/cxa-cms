@@ -1,6 +1,6 @@
 import "server-only";
 import { after } from "next/server";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { accessLogEnabled } from "@/lib/env";
 import { rateLimitSubject } from "@/lib/request-ip";
 import { ACCESS_COOKIE } from "@/lib/auth/cookies";
@@ -654,20 +654,18 @@ export function recordAccess(record: AccessRecord): void {
           return;
         }
 
-        await prisma.accessLog.create({
-          data: {
-            at,
-            method,
-            path,
-            query: scrubQuery(search, redact),
-            status: record.status,
-            errorCode: clip(record.errorCode, MAX.ERROR_CODE),
-            durationMs,
-            actorId: actor?.id ?? null,
-            actorEmail: actor?.email ?? null,
-            ipAddress,
-            userAgent: clip(record.userAgent, MAX.USER_AGENT)
-          }
+        await db.orm.public.AccessLog.select("id").create({
+          at,
+          method,
+          path,
+          query: scrubQuery(search, redact),
+          status: record.status,
+          errorCode: clip(record.errorCode, MAX.ERROR_CODE),
+          durationMs,
+          actorId: actor?.id ?? null,
+          actorEmail: actor?.email ?? null,
+          ipAddress,
+          userAgent: clip(record.userAgent, MAX.USER_AGENT)
         });
       } catch (error) {
         // The request is long since answered, so there is nobody left to tell but the console. One

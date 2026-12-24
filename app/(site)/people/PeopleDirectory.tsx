@@ -23,7 +23,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { PersonKind } from "@prisma/client";
+import type { PersonKind } from "@/lib/enums";
 import { FilterX, SearchX, TriangleAlert, Users } from "lucide-react";
 
 import { CardGrid } from "@/components/site/CardGrid";
@@ -298,7 +298,7 @@ export function PeopleDirectory({ people, truncated, cap, total }: PeopleDirecto
             {matches.length === 0
               ? `No people match${filtering ? " these filters" : ""}`
               : filtering
-                ? `${matches.length} of ${people.length} ${people.length === 1 ? "person" : "people"} match`
+                ? `${matches.length} of ${people.length} ${people.length === 1 ? "person" : "people"} ${matches.length === 1 ? "matches" : "match"}`
                 : `${people.length} ${people.length === 1 ? "person" : "people"}`}
           </p>
 

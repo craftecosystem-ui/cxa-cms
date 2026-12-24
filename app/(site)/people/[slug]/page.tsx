@@ -2,7 +2,6 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { Prisma } from "@prisma/client";
 import {
   BookOpen,
   CalendarDays,
@@ -30,11 +29,11 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { personInitials } from "@/components/site/PersonCard";
 import { liveStatusWhere } from "@/lib/content";
 import { PERSON_KIND_LABELS } from "@/lib/people/groups";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { publicationDisplayVenue } from "@/lib/citation";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { ogImageUrl } from "@/lib/media/url";
 import { parseRichText, richTextExcerpt } from "@/lib/richtext";
 import { absoluteUrl, pageMetadata, serializeJsonLd } from "@/lib/seo";
@@ -83,23 +82,25 @@ const EVENT_CAP = 12;
  * and the arXiv id to punctuate ONE line correctly (lib/citation.ts). Trimming this to "what is
  * visible" silently degrades every reference on the page.
  */
-const publicationSelect = {
-  id: true,
-  slug: true,
-  kind: true,
-  title: true,
-  authorLine: true,
-  venue: true,
-  publisher: true,
-  volume: true,
-  issue: true,
-  pages: true,
-  year: true,
-  patentNumber: true,
-  arxivId: true,
-  doi: true,
-  url: true
-} satisfies Prisma.PublicationSelect;
+const publicationSelect = db.orm.public.Publication.fragment((publications) =>
+  publications.select(
+    "id",
+    "slug",
+    "kind",
+    "title",
+    "authorLine",
+    "venue",
+    "publisher",
+    "volume",
+    "issue",
+    "pages",
+    "year",
+    "patentNumber",
+    "arxivId",
+    "doi",
+    "url"
+  )
+);
 
 /**
  * The person, memoised for ONE request.
@@ -108,31 +109,31 @@ const publicationSelect = {
  * single query instead of asking twice for the same profile on every request.
  */
 const loadPerson = cache(async (slug: string) => {
-  return prisma.person.findFirst({
+  const person = await db.orm.public.Person
     // `isVisible` is checked here as well as on the roster: a profile the editor has hidden must not be
     // reachable by guessing its URL, and hiding it from the listing alone is not a guard.
-    where: { ...liveStatusWhere(), isVisible: true, slug },
-    select: {
-      id: true,
-      slug: true,
-      name: true,
-      kind: true,
-      designation: true,
-      department: true,
-      bio: true,
-      bioRich: true,
-      email: true,
-      phone: true,
-      website: true,
-      linkedin: true,
-      googleScholar: true,
-      orcid: true,
-      github: true,
-      researchInterests: true,
-      startedOn: true,
-      endedOn: true,
-      updatedAt: true,
-      publishedAt: true,
+    .where({ ...liveStatusWhere(), isVisible: true, slug })
+    .select(
+      "id",
+      "slug",
+      "name",
+      "kind",
+      "designation",
+      "department",
+      "bio",
+      "bioRich",
+      "email",
+      "phone",
+      "website",
+      "linkedin",
+      "googleScholar",
+      "orcid",
+      "github",
+      "researchInterests",
+      "startedOn",
+      "endedOn",
+      "updatedAt",
+      "publishedAt",
       /**
        * The portrait, its id and its per-screen framing.
        *
@@ -140,11 +141,17 @@ const loadPerson = cache(async (slug: string) => {
        * the media map by id, exactly like a bucket that names an alternate (lib/media/screens.ts) — and
        * without `photoScreens` the 4:5 portrait below would draw unframed on the one page it is largest.
        */
-      photoId: true,
-      photoScreens: true,
-      photo: { select: MEDIA_IMAGE_SELECT }
-    }
-  });
+      "photoId",
+      "photoScreens"
+    )
+    .include("photo", (photo) => photo.with(MEDIA_IMAGE))
+    .first();
+  if (!person) return null;
+  // A `String[]` column as Prisma 8 types it (the list and each member nullable), as the list it holds.
+  const researchInterests = (person.researchInterests ?? []).filter(
+    (interest): interest is string => interest !== null
+  );
+  return { ...person, researchInterests };
 });
 
 type PersonRecord = NonNullable<Awaited<ReturnType<typeof loadPerson>>>;
@@ -366,18 +373,15 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
   const person = await loadPerson(slug);
   if (!person) notFound();
 
-  const authored: Prisma.PublicationWhereInput = {
-    ...liveStatusWhere(),
-    authors: { some: { personId: person.id } }
-  };
-  const memberOf: Prisma.ProjectWhereInput = {
-    ...liveStatusWhere(),
-    members: { some: { personId: person.id } }
-  };
-  const spokeAt: Prisma.CoeEventWhereInput = {
-    ...liveStatusWhere(),
-    speakers: { some: { personId: person.id } }
-  };
+  const authored = db.orm.public.Publication.where(liveStatusWhere()).where((publication) =>
+    publication.authors.some({ personId: person.id })
+  );
+  const memberOf = db.orm.public.Project.where(liveStatusWhere()).where((project) =>
+    project.members.some({ personId: person.id })
+  );
+  const spokeAt = db.orm.public.CoeEvent.where(liveStatusWhere()).where((event) =>
+    event.speakers.some({ personId: person.id })
+  );
 
   const [
     branding,
@@ -389,56 +393,52 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
     eventCount
   ] = await Promise.all([
     getSettingCached("branding"),
-    prisma.publication.findMany({
-      where: authored,
+    authored
       // Newest first, with a TOTAL order: `id` last so two papers from the same year with the same
       // title cannot swap places between requests.
-      orderBy: [{ year: "desc" }, { title: "asc" }, { id: "asc" }],
-      take: PUBLICATION_CAP,
-      select: publicationSelect
-    }),
-    prisma.publication.count({ where: authored }),
-    prisma.project.findMany({
-      where: memberOf,
+      .orderBy([
+        (publication) => publication.year.desc(),
+        (publication) => publication.title.asc(),
+        (publication) => publication.id.asc()
+      ])
+      .limit(PUBLICATION_CAP)
+      .with(publicationSelect)
+      .all(),
+    authored.aggregate((publications) => ({ n: publications.count() })).then(({ n }) => n),
+    memberOf
       // `nulls: "last"` is load-bearing: Postgres sorts NULLs FIRST on a DESC order, so a project with
       // no start date would otherwise lead the list.
-      orderBy: [{ startedOn: { sort: "desc", nulls: "last" } }, { title: "asc" }, { id: "asc" }],
-      take: PROJECT_CAP,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        tagline: true,
-        summary: true,
-        startedOn: true,
-        endedOn: true,
-        cover: { select: MEDIA_IMAGE_SELECT },
+      .orderBy([
+        (project) => project.startedOn.desc({ nulls: "last" }),
+        (project) => project.title.asc(),
+        (project) => project.id.asc()
+      ])
+      .limit(PROJECT_CAP)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "tagline",
+        "summary",
+        "startedOn",
+        "endedOn",
         // The cover's id and its per-screen framing. `coverId` as well as the joined row because
         // `pictureFromMap` looks the base photograph up by id like any other (lib/media/framing.ts);
         // without `coverScreens` a framed project would draw unframed on this page alone.
-        coverId: true,
-        coverScreens: true,
-        researchArea: { select: { title: true } }
-      }
-    }),
-    prisma.project.count({ where: memberOf }),
-    prisma.coeEvent.findMany({
-      where: spokeAt,
-      orderBy: [{ startsAt: "desc" }, { id: "asc" }],
-      take: EVENT_CAP,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        startsAt: true,
-        venue: true,
-        speakers: {
-          where: { personId: person.id },
-          select: { role: true }
-        }
-      }
-    }),
-    prisma.coeEvent.count({ where: spokeAt })
+        "coverId",
+        "coverScreens"
+      )
+      .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+      .include("researchArea", (area) => area.select("title"))
+      .all(),
+    memberOf.aggregate((projects) => ({ n: projects.count() })).then(({ n }) => n),
+    spokeAt
+      .orderBy([(event) => event.startsAt.desc(), (event) => event.id.asc()])
+      .limit(EVENT_CAP)
+      .select("id", "slug", "title", "startsAt", "venue")
+      .include("speakers", (speakers) => speakers.where({ personId: person.id }).select("role"))
+      .all(),
+    spokeAt.aggregate((events) => ({ n: events.count() })).then(({ n }) => n)
   ]);
 
   /**
@@ -448,7 +448,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
    * unconditionally because it costs NO query when nothing is framed, which is nearly always — guarding
    * it per project is how one project ends up guarded wrongly (lib/media/framing.ts).
    *
-   * The cast is deliberate: `Prisma.JsonValue` carries no shape, the studio's route validates the value
+   * The cast is deliberate: `JsonValue` carries no shape, the studio's route validates the value
    * with `screenFramingField()` on the way in, and the resolver reads every bucket defensively.
    */
   const projectFramings = projects.map(

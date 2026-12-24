@@ -69,9 +69,9 @@ import {
   TriangleAlert,
   type LucideIcon
 } from "lucide-react";
-// A TYPE-only import, so nothing of the Prisma client reaches the browser bundle — types are erased.
+// A TYPE-only import, so nothing of it reaches the browser bundle — types are erased.
 // It also makes the tone maps below exhaustive: adding a tone to the schema is a compile error here.
-import type { AnnouncementTone } from "@prisma/client";
+import type { AnnouncementTone } from "@/lib/enums";
 
 import { asApiClientError, del, patch, post } from "@/lib/client/fetcher";
 import { useResource } from "@/lib/client/useResource";

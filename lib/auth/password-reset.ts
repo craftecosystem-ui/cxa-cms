@@ -1,7 +1,6 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { after } from "next/server";
-import type { Role } from "@prisma/client";
 
 import { ApiError, conflict, forbidden } from "@/lib/api";
 import { mutateWithHistory, recordEvent, type AuditContext } from "@/lib/audit";
@@ -10,7 +9,8 @@ import { activeAuthMailer, renderPasswordResetEmail } from "@/lib/auth/auth-mail
 import { authEnv } from "@/lib/auth/config";
 import { RESET_TTL_HOURS, issueCredentialLink } from "@/lib/auth/credential-token";
 import { revokeAllSessionsForUser } from "@/lib/auth/session";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { Role } from "@/lib/enums";
 import { MailSendError } from "@/lib/newsletter/mail-errors";
 import { canManageUser, type PermissionSubject } from "@/lib/permissions";
 import { RATE_LIMITS, consumeRateLimitAsync } from "@/lib/ratelimit";
@@ -69,18 +69,9 @@ export interface ResetTarget {
  */
 export async function loadResetTarget(id: string): Promise<ResetTarget> {
   return found(
-    await prisma.user.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        isActive: true,
-        deletedAt: true,
-        passwordHash: true
-      }
-    }),
+    await db.orm.public.User.where({ id })
+      .select("id", "name", "email", "role", "isActive", "deletedAt", "passwordHash")
+      .first(),
     "That account"
   );
 }
@@ -133,9 +124,10 @@ export function resetRefusal(
 }
 
 async function countActiveSessions(userId: string): Promise<number> {
-  return prisma.session.count({
-    where: { userId, revokedAt: null, expiresAt: { gt: new Date() } }
-  });
+  const { n } = await db.orm.public.Session.where({ userId, revokedAt: null })
+    .where((session) => session.expiresAt.gt(new Date()))
+    .aggregate((count) => ({ n: count.count() }));
+  return n;
 }
 
 /**
@@ -398,10 +390,9 @@ export async function requestPasswordReset(input: {
   let errorCode: string | null = null;
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { email },
-      select: { id: true, name: true, email: true, isActive: true, deletedAt: true, passwordHash: true }
-    });
+    const user = await db.orm.public.User.where({ email })
+      .select("id", "name", "email", "isActive", "deletedAt", "passwordHash")
+      .first();
     userId = user?.id ?? null;
 
     if (!user || user.deletedAt) {

@@ -4,7 +4,7 @@ import { MailCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { PageHero } from "@/components/site/PageHero";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { maskEmail } from "@/lib/newsletter/address";
 import {
   NEWSLETTER_CONFIRM_ENDPOINT,
@@ -160,10 +160,9 @@ export default async function NewsletterConfirmPage({
    * `deletedAt` is included because every read path filters on it — an erased row must read as absent here
    * too, or this page would offer to confirm a subscription the handler will correctly refuse.
    */
-  const row = await prisma.newsletterSubscriber.findUnique({
-    where: verified.subscriber,
-    select: { emailKey: true, status: true, deletedAt: true }
-  });
+  const row = await db.orm.public.NewsletterSubscriber.where(verified.subscriber)
+    .select("emailKey", "status", "deletedAt")
+    .first();
   const address = row && row.deletedAt === null ? maskEmail(row.emailKey) : null;
 
   if (row && row.deletedAt === null && row.status === "CONFIRMED") {

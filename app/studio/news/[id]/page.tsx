@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { forbidden, notFound } from "next/navigation";
 import { cache } from "react";
 import { ExternalLink } from "lucide-react";
-import type { Role } from "@prisma/client";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { Role } from "@/lib/enums";
 import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import {
   ROLES_DESCENDING,
   canPublish,
@@ -59,41 +60,40 @@ const TAG_SUGGESTION_LIMIT = 60;
 
 /** `cache()` so `generateMetadata` and the page body cost one query rather than two. */
 const loadPost = cache(async (id: string) => {
-  return prisma.post.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      subtitle: true,
-      excerpt: true,
-      body: true,
-      mdx: true,
-      coverId: true,
+  return db.orm.public.Post.where({ id, deletedAt: null })
+    .select(
+      "id",
+      "title",
+      "slug",
+      "subtitle",
+      "excerpt",
+      "body",
+      "mdx",
+      "coverId",
       // The framing is fetched with the cover it frames: the panel opens on what is stored, and a form
       // handed nothing would silently offer to overwrite a framing already in force.
-      coverScreens: true,
-      authorId: true,
-      categoryId: true,
-      researchAreaId: true,
-      status: true,
-      publishedAt: true,
-      publishAt: true,
-      unpublishAt: true,
-      deletedAt: true,
-      isFeatured: true,
-      seoTitle: true,
-      seoDescription: true,
-      seoNoIndex: true,
-      readingMinutes: true,
-      author: { select: { id: true, name: true } },
-      cover: { select: MEDIA_IMAGE_SELECT },
-      tags: { select: { tag: { select: { name: true } } } },
-      // The editorial picks this article makes, not the ones made about it. `relatedFrom` is the other
-      // direction and belongs to those articles' own editors.
-      relatedTo: { select: { id: true } }
-    }
-  });
+      "coverScreens",
+      "authorId",
+      "categoryId",
+      "researchAreaId",
+      "status",
+      "publishedAt",
+      "publishAt",
+      "unpublishAt",
+      "deletedAt",
+      "isFeatured",
+      "seoTitle",
+      "seoDescription",
+      "seoNoIndex",
+      "readingMinutes"
+    )
+    .include("author", (author) => author.select("id", "name"))
+    .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+    .include("tags", (tags) => tags.select("tagId").include("tag", (tag) => tag.select("name")))
+    // The editorial picks this article makes, not the ones made about it. `relatedFrom` is the other
+    // direction and belongs to those articles' own editors.
+    .include("relatedTo", (related) => related.select("id"))
+    .first();
 });
 
 export async function generateMetadata({
@@ -138,29 +138,26 @@ export default async function StudioArticlePage({
     hasRank({ id: "role-probe", role }, "AUTHOR")
   );
 
-  const [categories, tagRows, authorRows] = await prisma.$transaction([
-    prisma.category.findMany({
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true }
-    }),
+  const [categories, tagRows, authorRows] = await Promise.all([
+    db.orm.public.Category.orderBy([(category) => category.sortOrder.asc(), (category) => category.name.asc()])
+      .select("id", "name")
+      .all(),
     // Most used first, so the suggestions are the tags the newsroom actually files under.
-    prisma.tag.findMany({
-      orderBy: [{ posts: { _count: "desc" } }, { name: "asc" }],
-      take: TAG_SUGGESTION_LIMIT + 1,
-      select: { name: true }
-    }),
-    prisma.user.findMany({
-      where: {
-        deletedAt: null,
-        OR: [
-          { isActive: true, role: { in: authoringRoles } },
+    db.orm.public.Tag.orderBy([(tag) => tag.posts.count().desc(), (tag) => tag.name.asc()])
+      .limit(TAG_SUGGESTION_LIMIT + 1)
+      .select("name")
+      .all(),
+    db.orm.public.User.where({ deletedAt: null })
+      .where((candidate) =>
+        or(
+          and(candidate.isActive.eq(true), candidate.role.in(authoringRoles)),
           // The current author, whatever their role is now — see the header.
-          ...(post.authorId ? [{ id: post.authorId }] : [])
-        ]
-      },
-      orderBy: { name: "asc" },
-      select: { id: true, name: true }
-    })
+          ...(post.authorId ? [candidate.id.eq(post.authorId)] : [])
+        )
+      )
+      .orderBy((candidate) => candidate.name.asc())
+      .select("id", "name")
+      .all()
   ]);
 
   const initial: ArticleValue = withHeldValues<ArticleValue>({
@@ -179,7 +176,8 @@ export default async function StudioArticlePage({
     authorId: post.authorId,
     categoryId: post.categoryId,
     researchAreaId: post.researchAreaId,
-    tags: post.tags.map((entry) => entry.tag.name),
+    // A refined to-one include is typed nullable; the join row's tag always exists (its foreign key).
+    tags: post.tags.flatMap((entry) => (entry.tag ? [entry.tag.name] : [])),
     relatedIds: post.relatedTo.map((related) => related.id),
     isFeatured: post.isFeatured,
     status: post.status,

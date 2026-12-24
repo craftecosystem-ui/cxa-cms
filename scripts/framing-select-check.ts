@@ -29,6 +29,15 @@
  *     against: either the relation, or `<relation>Id`, which is the key `pictureFromMap` actually resolves
  *     by. Neither means a framing that resolves to nothing whatever the editor set.
  *
+ * BOTH CLIENTS' SPELLINGS ARE CHECKED while the queries move from Prisma 7 to Prisma 8. Prisma 8 writes a
+ * relation as `.include("cover", …)` and its columns as `.select("id", "coverScreens", …)` on the same
+ * chain, so rule 1 there reads: a chain that includes a framed relation and narrows its columns with
+ * `.select(...)` must name the framing column in one of them. A chain with no `.select(...)` returns every
+ * column, as Prisma 7's `include:` did. A `.with(FRAGMENT)` on the chain counts as a select when the
+ * fragment is declared in the same file; its `.select(...)` columns are read from there. Rule 2 reads: a
+ * `.select(...)` naming `"coverScreens"` must name `"coverId"` too, or sit on a chain that includes
+ * `"cover"`.
+ *
  * ⚠ THE FIRST VERSION OF THIS SCRIPT FAILED ON EVERYTHING, and the reason is worth keeping: a check that
  * reports every correct select looks exactly like a check that has found something, and the difference is
  * only visible if you read the code it accuses. Four separate blind spots did it — an off-by-one-level in
@@ -389,6 +398,116 @@ function blankNonCode(source: string): string {
 }
 
 /** The index of the `}` closing the `{` at `open`, or -1 if the file is unbalanced. */
+/** Comments blanked, strings kept, every index unchanged: Prisma 8 names relations and columns in strings. */
+function blankComments(source: string): string {
+  const out = source.split("");
+  let index = 0;
+  const blank = (from: number, to: number) => {
+    for (let cursor = from; cursor < to && cursor < source.length; cursor += 1) {
+      if (source[cursor] !== "\n") out[cursor] = " ";
+    }
+  };
+  while (index < source.length) {
+    const char = source[index];
+    const next = source[index + 1];
+    if (char === "/" && next === "/") {
+      const end = source.indexOf("\n", index);
+      const stop = end === -1 ? source.length : end;
+      blank(index, stop);
+      index = stop;
+    } else if (char === "/" && next === "*") {
+      const end = source.indexOf("*/", index + 2);
+      const stop = end === -1 ? source.length : end + 2;
+      blank(index, stop);
+      index = stop;
+    } else if (char === '"' || char === "'" || char === "`") {
+      let cursor = index + 1;
+      while (cursor < source.length && source[cursor] !== char) cursor += source[cursor] === "\\" ? 2 : 1;
+      index = cursor + 1;
+    } else {
+      index += 1;
+    }
+  }
+  return out.join("");
+}
+
+const OPENERS = "([{";
+const CLOSERS = ")]}";
+
+/**
+ * The method chain an index sits on, as [start, end): back to the `=`, `;`, `,`, `return` or unbalanced
+ * opener that begins the expression, forward to the `;`, `,` or unbalanced closer that ends it. Depth is
+ * counted on `code`, where strings and comments are blank, so a parenthesis in a string cannot move it.
+ */
+function chainAround(code: string, index: number): [number, number] {
+  let depth = 0;
+  let start = index;
+  for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
+    const char = code[cursor] ?? "";
+    if (CLOSERS.includes(char)) depth += 1;
+    else if (OPENERS.includes(char)) {
+      if (depth === 0) break;
+      depth -= 1;
+    } else if (depth === 0 && (char === ";" || char === "," || char === "=" || char === ":")) break;
+    start = cursor;
+  }
+  depth = 0;
+  let end = index;
+  for (let cursor = index; cursor < code.length; cursor += 1) {
+    const char = code[cursor] ?? "";
+    if (OPENERS.includes(char)) depth += 1;
+    else if (CLOSERS.includes(char)) {
+      if (depth === 0) break;
+      depth -= 1;
+    } else if (depth === 0 && (char === ";" || char === ",")) break;
+    end = cursor + 1;
+  }
+  return [start, end];
+}
+
+/** The calls `.<method>(…)` made at the chain's own level, with their argument text (strings kept). */
+function chainCalls(code: string, kept: string, [start, end]: [number, number], method: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  for (let cursor = start; cursor < end; cursor += 1) {
+    const char = code[cursor] ?? "";
+    if (depth === 0 && code.startsWith(`.${method}(`, cursor)) {
+      const open = cursor + method.length + 1;
+      let inner = 0;
+      for (let close = open; close < end; close += 1) {
+        const c = code[close] ?? "";
+        if (c === "(") inner += 1;
+        else if (c === ")") {
+          inner -= 1;
+          if (inner === 0) {
+            out.push(kept.slice(open + 1, close));
+            break;
+          }
+        }
+      }
+    }
+    if (OPENERS.includes(char)) depth += 1;
+    else if (CLOSERS.includes(char)) depth -= 1;
+  }
+  return out;
+}
+
+/** The `.select(...)` columns of a fragment declared in this file, or null when it is not declared here. */
+function fragmentSelects(code: string, kept: string, name: string): string[] | null {
+  const declaration = new RegExp(`\\bconst\\s+${name}\\s*(?::[^=]*)?=`).exec(code);
+  if (!declaration) return null;
+  const at = declaration.index + declaration[0].length;
+  const body = chainAround(code, at + 1);
+  const selects: string[] = [];
+  for (let cursor = body[0]; cursor < body[1]; cursor += 1) {
+    if (code.startsWith(".select(", cursor)) {
+      const inner = chainAround(code, cursor);
+      selects.push(...chainCalls(code, kept, inner, "select"));
+    }
+  }
+  return [...new Set(selects)];
+}
+
 function matchBrace(code: string, open: number): number {
   let depth = 0;
   for (let cursor = open; cursor < code.length; cursor += 1) {
@@ -614,6 +733,85 @@ for (const file of files) {
         `(and \`${relation}Id: true\`, which \`pictureFromMap\` resolves the base photograph by) to this same ` +
         `select. If this surface genuinely cannot use a framing, say so in EXEMPTIONS with the reason.`
     });
+  }
+
+  /** 1, in Prisma 8's spelling: `.include("cover", …)` on a chain whose `.select(...)` names the framing. */
+  const kept = blankComments(source);
+  const includes = kept.matchAll(new RegExp(`\\.include\\(\\s*["'\`](${RELATIONS.join("|")})["'\`]`, "g"));
+  for (const match of includes) {
+    if (code[match.index] !== ".") continue;
+    const relation = group(match, 1, "a Prisma 8 relation include");
+    relationSelects += 1;
+    const chain = chainAround(code, match.index);
+    const selects = chainCalls(code, kept, chain, "select");
+    let narrowed = selects.length > 0;
+    for (const withArgs of chainCalls(code, kept, chain, "with")) {
+      const name = /^\s*([A-Za-z_$][\w$]*)\s*$/.exec(withArgs)?.[1];
+      if (!name) continue;
+      const fromFragment = fragmentSelects(code, kept, name);
+      if (fromFragment && fromFragment.length > 0) {
+        narrowed = true;
+        selects.push(...fromFragment);
+      }
+    }
+    const column = `${relation}Screens`;
+    if (!narrowed || selects.some((args) => new RegExp(`["'\`]${column}["'\`]`).test(args))) {
+      framedSelects += 1;
+      continue;
+    }
+    const exemption = exemptionFor(rel, relation, "framing-not-selected");
+    if (exemption) {
+      usedExemptions.add(exemption);
+      continue;
+    }
+    const models = triples
+      .filter((triple) => triple.relation === relation)
+      .map((triple) => triple.model)
+      .join(", ");
+    findings.push({
+      file: rel,
+      line: lineOf(match.index),
+      rule: "framing-not-selected",
+      snippet: textOf(match.index),
+      detail:
+        `This includes the \`${relation}\` picture on a chain whose .select(...) does not name "${column}". ` +
+        `On ${models} that column is the per-screen framing, so whatever this query feeds draws every framed ` +
+        `picture unframed. Add "${column}" (and "${relation}Id") to the select. If this surface genuinely ` +
+        `cannot use a framing, say so in EXEMPTIONS with the reason.`
+    });
+  }
+
+  /** 2, in Prisma 8's spelling: a `.select(...)` naming the framing names the id too, or the chain includes the relation. */
+  if (COLUMNS.length > 0) {
+    for (const call of kept.matchAll(/\.select\(/g)) {
+      if (code[call.index] !== ".") continue;
+      const chain = chainAround(code, call.index);
+      const own = chainCalls(code, kept, [call.index, chain[1]], "select")[0] ?? "";
+      for (const named of own.matchAll(new RegExp(`["'\`](${COLUMNS.join("|")})["'\`]`, "g"))) {
+        framingColumnSelects += 1;
+        const column = group(named, 1, "a Prisma 8 framing column select");
+        const relation = column.slice(0, -"Screens".length);
+        if (new RegExp(`["'\`]${relation}Id["'\`]`).test(own)) continue;
+        const included = chainCalls(code, kept, chain, "include").some((args) =>
+          new RegExp(`^\\s*["'\`]${relation}["'\`]`).test(args)
+        );
+        if (included) continue;
+        const exemption = exemptionFor(rel, relation, "framing-without-picture");
+        if (exemption) {
+          usedExemptions.add(exemption);
+          continue;
+        }
+        findings.push({
+          file: rel,
+          line: lineOf(call.index),
+          rule: "framing-without-picture",
+          snippet: textOf(call.index),
+          detail:
+            `This selects "${column}" with neither "${relation}Id" in the same select nor .include("${relation}", …) ` +
+            `on the chain, so the framing arrives with nothing to resolve it against. Add "${relation}Id".`
+        });
+      }
+    }
   }
 
   /**

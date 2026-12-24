@@ -1,4 +1,9 @@
-import type { NewsletterMailKind, NewsletterMailState, Prisma, SubscriberStatus } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+import { or, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
+
+import type { NewsletterMailKind, NewsletterMailState, SubscriberStatus } from "@/lib/enums";
+import { contains } from "@/lib/sql";
+import type { Contract } from "@/prisma/contract.d";
 
 /**
  * The reading vocabulary for newsletter records: the filter every read path uses, and the plain words
@@ -38,6 +43,10 @@ import type { NewsletterMailKind, NewsletterMailState, Prisma, SubscriberStatus 
  * and never confirmed, and including people who have explicitly asked to stop. That is the single most
  * expensive mistake available in this part of the product, so the two are named apart and the
  * dangerous one does not exist.
+ *
+ * ⚠ WHILE BOTH CLIENTS ARE IN USE, A BUILDER WRITTEN IN PRISMA 7'S SYNTAX HAS A PRISMA 8 TWIN, `…Filter()`,
+ * AND EACH PAIR MUST SAY THE SAME THING. `liveSubscriberWhere()` and `mailableSubscriberWhere()` are plain
+ * equalities, which both clients' `where` takes as they are, so they have none.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -48,8 +57,8 @@ import type { NewsletterMailKind, NewsletterMailState, Prisma, SubscriberStatus 
  * not a deletion (see the header of the model in prisma/schema.prisma). A studio list that hid them
  * would make "did this person unsubscribe or were they never here?" unanswerable.
  */
-export function liveSubscriberWhere(): Prisma.NewsletterSubscriberWhereInput {
-  return { deletedAt: null };
+export function liveSubscriberWhere() {
+  return { deletedAt: null } as const;
 }
 
 /**
@@ -57,7 +66,7 @@ export function liveSubscriberWhere(): Prisma.NewsletterSubscriberWhereInput {
  *
  * Named, and NOT exported, so that the `where` builder and the row-level test below are the only two
  * things in the repository that read it — and so that a call site cannot import the bare status and
- * re-implement the question a third time. `satisfies` keeps the literal type, which is what Prisma's
+ * re-implement the question a third time. `satisfies` keeps the literal type, which is what both clients'
  * `where` needs.
  */
 const MAILABLE_STATUS = "CONFIRMED" satisfies SubscriberStatus;
@@ -69,9 +78,9 @@ const MAILABLE_STATUS = "CONFIRMED" satisfies SubscriberStatus;
  * to spread into it wrongly, so that the day something is actually sent there is no version of this
  * question that a call site can get subtly wrong.
  */
-export function mailableSubscriberWhere(): Prisma.NewsletterSubscriberWhereInput {
+export function mailableSubscriberWhere() {
   // A permanent bounce or a spam complaint stops mail too (app/api/public/newsletter/ses-feedback).
-  return { deletedAt: null, status: MAILABLE_STATUS, bouncedAt: null, complainedAt: null };
+  return { deletedAt: null, status: MAILABLE_STATUS, bouncedAt: null, complainedAt: null } as const;
 }
 
 /**
@@ -136,6 +145,14 @@ export function liveDeliveryWhere(): Prisma.NewsletterDeliveryWhereInput {
   return { subscriber: { is: { deletedAt: null } } };
 }
 
+type DeliveryRow = ModelAccessor<Contract, "NewsletterDelivery", "public">;
+type SubscriberRow = ModelAccessor<Contract, "NewsletterSubscriber", "public">;
+
+/** `liveDeliveryWhere()` on Prisma 8. `some` on a to-one relation is Prisma 7's `is`: a row exists and matches. */
+export function liveDeliveryFilter() {
+  return (delivery: DeliveryRow) => delivery.subscriber.some((subscriber) => subscriber.deletedAt.isNull());
+}
+
 /**
  * The exact complement of `liveDeliveryWhere()`: a message composed for a record that has since been
  * erased, or for one that is no longer there at all (`onDelete: SetNull`, which nothing in this
@@ -150,6 +167,15 @@ export function erasedDeliveryWhere(): Prisma.NewsletterDeliveryWhereInput {
   return {
     OR: [{ subscriberId: null }, { subscriber: { is: { deletedAt: { not: null } } } }]
   };
+}
+
+/** `erasedDeliveryWhere()` on Prisma 8, its exact complement in the same two branches. */
+export function erasedDeliveryFilter() {
+  return (delivery: DeliveryRow) =>
+    or(
+      delivery.subscriberId.isNull(),
+      delivery.subscriber.some((subscriber) => subscriber.deletedAt.isNotNull())
+    );
 }
 
 /** Every status, in the order the studio counts them. A total tuple, so a new status is a build error. */
@@ -235,4 +261,10 @@ export function subscriberSearchWhere(query: string): Prisma.NewsletterSubscribe
       { email: { contains: query, mode: "insensitive" } }
     ]
   };
+}
+
+/** `subscriberSearchWhere()` on Prisma 8: the same two columns, the typed text matched literally. */
+export function subscriberSearchFilter(query: string) {
+  return (subscriber: SubscriberRow) =>
+    or(subscriber.emailKey.ilike(contains(query)), subscriber.email.ilike(contains(query)));
 }

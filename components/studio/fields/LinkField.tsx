@@ -393,7 +393,7 @@ function LinkExplanation({
   if (shape === "email") {
     return (
       <HelpText className="mt-2" icon={Mail}>
-        Opens the reader&rsquo;s email program with a new message to this address.
+        Opens the reader&rsquo;s email app with a new message to this address.
       </HelpText>
     );
   }

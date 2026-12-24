@@ -7,11 +7,11 @@ import { listRevisions } from "@/lib/audit";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { buildQuery } from "@/lib/client/fetcher";
 import { isLive } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { storageConfigured } from "@/lib/env";
 import { siteName } from "@/lib/site-name";
 import { requestSiteUrl } from "@/lib/request-origin";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { PAGE_PREVIEW_QUERY_KEY, pageAddressWasPublic, pagePath, pagePreviewToken } from "@/lib/pages";
 import { canManageStructure } from "@/lib/permissions";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -50,34 +50,34 @@ export const dynamic = "force-dynamic";
  * browser-tab title.
  */
 const loadPage = cache(async (id: string) => {
-  return prisma.page.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      navLabel: true,
-      status: true,
-      publishedAt: true,
-      publishAt: true,
-      unpublishAt: true,
-      deletedAt: true,
-      seoTitle: true,
-      seoDescription: true,
-      seoImageId: true,
-      seoNoIndex: true,
-      canonicalUrl: true,
-      isSystem: true,
-      sortOrder: true,
-      seoImage: { select: MEDIA_IMAGE_SELECT },
-      sections: {
+  return db.orm.public.Page.where({ id, deletedAt: null })
+    .select(
+      "id",
+      "title",
+      "slug",
+      "navLabel",
+      "status",
+      "publishedAt",
+      "publishAt",
+      "unpublishAt",
+      "deletedAt",
+      "seoTitle",
+      "seoDescription",
+      "seoImageId",
+      "seoNoIndex",
+      "canonicalUrl",
+      "isSystem",
+      "sortOrder"
+    )
+    .include("seoImage", (image) => image.with(MEDIA_IMAGE))
+    .include("sections", (sections) =>
+      sections
         // Ordered in SQL. `PageSection` has `@@unique([pageId, position])` and a dense 0-based ordering
         // maintained by the builder, so this is total.
-        orderBy: { position: "asc" },
-        select: { id: true, type: true, position: true, label: true, data: true, isVisible: true }
-      }
-    }
-  });
+        .orderBy((section) => section.position.asc())
+        .select("id", "type", "position", "label", "data", "isVisible")
+    )
+    .first();
 });
 
 export async function generateMetadata({

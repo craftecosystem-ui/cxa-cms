@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { RegistrationStatus } from "@prisma/client";
+import type { RegistrationStatus } from "@/lib/enums";
 
 import { activeAuthMailer, type RenderedAccountEmail } from "@/lib/auth/auth-mail";
 import { siteUrl } from "@/lib/env";

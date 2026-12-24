@@ -38,7 +38,7 @@
 import "@/app/platform-pillars.css";
 
 import Image from "next/image";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import { jaaliTile } from "@/components/craft/motifs";
 import { KolamMark } from "@/components/craft/KolamMark";

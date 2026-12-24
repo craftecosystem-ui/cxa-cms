@@ -29,12 +29,12 @@
  */
 
 import type { Metadata } from "next";
-import type { Prisma } from "@prisma/client";
+import { and, type Condition, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 import { Newspaper, Rss, SearchX } from "lucide-react";
 
 import { Reveal } from "@/components/motion";
 import {
-  ARTICLE_LIST_ORDER,
+  ARTICLE_ORDER,
   ArticleCard,
   articleCardAssets,
   articleCardSelect
@@ -46,8 +46,8 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { buttonClasses, LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
-import { livePublishableWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
 import {
   ATOM_MEDIA_TYPE,
   FEED_ITEM_LIMIT,
@@ -56,6 +56,7 @@ import {
 } from "@/lib/feed";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { prerenderSafe } from "@/lib/prerender";
+import type { Contract } from "@/prisma/contract.d";
 
 /** Twelve fills a three-column grid four rows deep, which is as far as anyone scrolls a listing. */
 const PAGE_SIZE = 12;
@@ -95,31 +96,36 @@ function readFilters(params: SearchParams): Filters {
   return { category: one(params.category), tags: many(params.tag) };
 }
 
+type PostColumns = ModelAccessor<Contract, "Post", "public">;
+
 /**
  * The `where` for the listing.
  *
- * ⚠ COMPOSED WITH `AND`, NOT BY SPREADING. `livePublishableWhere()` returns an object that already
- * carries a top-level `OR` (the PUBLISHED/SCHEDULED pair). Spreading a second `OR` beside it would
- * silently REPLACE the publication filter and put drafts on the public site — the one mistake this
- * whole listing must not make.
+ * ⚠ COMPOSED WITH `and(...)`. `livePublishable()` is the publication filter (the PUBLISHED/SCHEDULED
+ * pair, itself an `or`), and every other clause is ANDed beside it. A clause ORed with it instead would
+ * silently widen the publication filter and put drafts on the public site — the one mistake this whole
+ * listing must not make.
  */
-function newsWhere(filters: Filters, now: Date, excludeId: string | null): Prisma.PostWhereInput {
-  const clauses: Prisma.PostWhereInput[] = [livePublishableWhere(now)];
+function newsWhere(filters: Filters, now: Date, excludeId: string | null) {
+  return (post: PostColumns) => {
+    const clauses: Condition<Contract>[] = [livePublishable(now)(post)];
 
-  // The featured lead is pinned above the archive, so it is taken OUT of the paged list — on every page,
-  // not only on the first. Excluding it on page one alone would shift the window by one row and the same
-  // article would reappear halfway down page two.
-  if (excludeId) clauses.push({ id: { not: excludeId } });
+    // The featured lead is pinned above the archive, so it is taken OUT of the paged list — on every
+    // page, not only on the first. Excluding it on page one alone would shift the window by one row and
+    // the same article would reappear halfway down page two.
+    if (excludeId) clauses.push(post.id.neq(excludeId));
 
-  if (filters.category) clauses.push({ category: { slug: filters.category } });
+    const category = filters.category;
+    if (category) clauses.push(post.category.some((row) => row.slug.eq(category)));
 
-  // ANY of the chosen tags, not all of them. A reader ticking two tags is widening the net; an
-  // intersection would return nothing for most pairs and look like a broken filter.
-  if (filters.tags.length > 0) {
-    clauses.push({ tags: { some: { tag: { slug: { in: filters.tags } } } } });
-  }
+    // ANY of the chosen tags, not all of them. A reader ticking two tags is widening the net; an
+    // intersection would return nothing for most pairs and look like a broken filter.
+    if (filters.tags.length > 0) {
+      clauses.push(post.tags.some((link) => link.tag.some((tag) => tag.slug.in(filters.tags))));
+    }
 
-  return { AND: clauses };
+    return and(...clauses);
+  };
 }
 
 /** The listing path carrying the current filters, for `Pagination` to hang `?page=` off. */
@@ -218,7 +224,7 @@ export default async function NewsIndexPage({
   // ONE `now` for the whole render, so the count and the rows cannot answer to two different instants
   // and disagree about how many articles there are.
   const now = new Date();
-  const live = livePublishableWhere(now);
+  const live = livePublishable(now);
 
   /**
    * THE LEAD IS THE EDITOR'S PICK WHEN THERE IS ONE.
@@ -234,11 +240,11 @@ export default async function NewsIndexPage({
    */
   const featured = filtered
     ? null
-    : await prisma.post.findFirst({
-        where: { AND: [live, { isFeatured: true }] },
-        orderBy: ARTICLE_LIST_ORDER,
-        select: articleCardSelect
-      });
+    : await db.orm.public.Post.where(live)
+        .where({ isFeatured: true })
+        .orderBy(ARTICLE_ORDER)
+        .with(articleCardSelect)
+        .first();
 
   const where = newsWhere(filters, now, featured?.id ?? null);
 
@@ -246,26 +252,25 @@ export default async function NewsIndexPage({
     "news",
     () =>
       Promise.all([
-          prisma.post.count({ where }),
-          prisma.post.findMany({
-            where,
-            orderBy: ARTICLE_LIST_ORDER,
-            skip: (page - 1) * PAGE_SIZE,
-            take: PAGE_SIZE,
-            select: articleCardSelect
-          }),
+          db.orm.public.Post.where(where)
+            .aggregate((posts) => ({ n: posts.count() }))
+            .then(({ n }) => n),
+          db.orm.public.Post.where(where)
+            .orderBy(ARTICLE_ORDER)
+            .offset((page - 1) * PAGE_SIZE)
+            .limit(PAGE_SIZE)
+            .with(articleCardSelect)
+            .all(),
           // Only categories and tags that actually hold a live article. A filter chip that returns nothing
           // is a dead control, and pressing it looks exactly like a broken page.
-          prisma.category.findMany({
-            where: { posts: { some: live } },
-            orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-            select: { slug: true, name: true }
-          }),
-          prisma.tag.findMany({
-            where: { posts: { some: { post: live } } },
-            orderBy: { name: "asc" },
-            select: { slug: true, name: true }
-          })
+          db.orm.public.Category.where((category) => category.posts.some(live))
+            .orderBy([(category) => category.sortOrder.asc(), (category) => category.name.asc()])
+            .select("slug", "name")
+            .all(),
+          db.orm.public.Tag.where((tag) => tag.posts.some((link) => link.post.some(live)))
+            .orderBy((tag) => tag.name.asc())
+            .select("slug", "name")
+            .all()
       ]),
     [0, [], [], []]
   );
@@ -344,7 +349,7 @@ export default async function NewsIndexPage({
             headingLevel={2}
             icon={SearchX}
             title="That page is past the end of the list"
-            description={`There are ${total} ${total === 1 ? NOUN.singular : NOUN.plural} in this view, which is fewer than page ${page} would need.`}
+            description={`There ${total === 1 ? "is" : "are"} ${total} ${total === 1 ? NOUN.singular : NOUN.plural} in this view, which is fewer than page ${page} would need.`}
             action={
               <LinkButton href={listHref(filters)} variant="secondary">
                 Back to the first page

@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { CalendarPlus } from "lucide-react";
-import type { ContentStatus, EventMode, Prisma, RegistrationStatus } from "@prisma/client";
+import { and, or, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus, EventMode, RegistrationStatus } from "@/lib/enums";
 import { requestSiteUrl } from "@/lib/request-origin";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { canManageContent, canPublish, canWorkOnEvents, canWriteVerticalRecord, verticalScope } from "@/lib/permissions";
-import { areaFilterOptions, verticalWhere } from "@/lib/verticals";
+import { contains } from "@/lib/sql";
+import { areaFilterOptions } from "@/lib/verticals";
+import type { Contract } from "@/prisma/contract.d";
 import { LinkButton } from "@/components/ui/Button";
 import { CENTRE_TIME_ZONE, centreZoneName, describeEventDates, eventPhase } from "@/components/site/EventDateBlock";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -57,7 +60,9 @@ const STATUSES: readonly ContentStatus[] = [
 
 const MODES: readonly EventMode[] = ["IN_PERSON", "ONLINE", "HYBRID"];
 
-const SORT_COLUMNS: Record<string, keyof Prisma.CoeEventOrderByWithRelationInput> = {
+type EventFields = ModelAccessor<Contract, "CoeEvent", "public">;
+
+const SORT_COLUMNS: Record<string, "title" | "status" | "startsAt"> = {
   title: "title",
   status: "status",
   starts: "startsAt"
@@ -98,77 +103,81 @@ export default async function StudioEventsPage({
   const now = new Date();
 
   /**
-   * "Not yet finished" and its exact negation, spelled out rather than written as a `NOT`.
+   * "Not yet finished" and its exact negation, spelled out rather than written as a `not()`.
    *
    * An event with no `endsAt` finishes when it starts, so both halves need the null case. Writing one of
-   * them as `NOT` of the other would leave rows with a null `endsAt` matching neither filter, and an event
+   * them as `not()` of the other would leave rows with a null `endsAt` matching neither filter, and an event
    * would vanish from both lists with nothing on screen to explain it.
    */
-  const unfinished: Prisma.CoeEventWhereInput = {
-    OR: [{ endsAt: { gte: now } }, { endsAt: null, startsAt: { gte: now } }]
-  };
-  const finished: Prisma.CoeEventWhereInput = {
-    OR: [{ endsAt: { lt: now } }, { endsAt: null, startsAt: { lt: now } }]
-  };
+  const unfinished = (event: EventFields) =>
+    or(event.endsAt.gte(now), and(event.endsAt.isNull(), event.startsAt.gte(now)));
+  const finished = (event: EventFields) =>
+    or(event.endsAt.lt(now), and(event.endsAt.isNull(), event.startsAt.lt(now)));
 
-  const where: Prisma.CoeEventWhereInput = {
-    deletedAt: null,
-    AND: [verticalWhere(scope)],
-    ...(status ? { status } : {}),
-    ...(mode ? { mode } : {}),
-    ...(when === "upcoming" ? unfinished : when === "past" ? finished : {}),
-    ...(areaFilter.length > 0 ? { researchArea: { slug: areaFilter } } : {}),
-    ...(query.length > 0
-      ? {
-          OR: [
-            { title: { contains: query, mode: "insensitive" as const } },
-            { subtitle: { contains: query, mode: "insensitive" as const } },
-            { venue: { contains: query, mode: "insensitive" as const } },
-            { address: { contains: query, mode: "insensitive" as const } },
-            { slug: { contains: query, mode: "insensitive" as const } }
-          ]
-        }
-      : {})
-  };
+  const scopedAreaIds = scope.all ? null : [...scope.areaIds];
+
+  const matching = db.orm.public.CoeEvent.where({ deletedAt: null })
+    // `verticalWhere(scope)` (lib/verticals.ts): a contributor sees only the events of their own research
+    // areas, and an empty list of areas matches nothing.
+    .with((events) => scopedAreaIds !== null && events.where((event) => event.researchAreaId.in(scopedAreaIds)))
+    .with((events) => status !== null && events.where({ status }))
+    .with((events) => mode !== null && events.where({ mode }))
+    .with(
+      (events) =>
+        when === "upcoming" ? events.where(unfinished) : when === "past" && events.where(finished)
+    )
+    .with(
+      (events) =>
+        areaFilter.length > 0 && events.where((event) => event.researchArea.some({ slug: areaFilter }))
+    )
+    .with(
+      (events) =>
+        query.length > 0 &&
+        events.where((event) =>
+          or(
+            event.title.ilike(contains(query)),
+            event.subtitle.ilike(contains(query)),
+            event.venue.ilike(contains(query)),
+            event.address.ilike(contains(query)),
+            event.slug.ilike(contains(query))
+          )
+        )
+    );
 
   const column = SORT_COLUMNS[sortKey] ?? "startsAt";
-  // A second key so the order is total — two events on the same day would otherwise come back in whatever
-  // order the planner chose, and a list that reshuffles between requests looks like data changing.
-  const orderBy: Prisma.CoeEventOrderByWithRelationInput[] = [
-    { [column]: direction } as Prisma.CoeEventOrderByWithRelationInput,
-    { title: "asc" }
-  ];
 
-  const [total, eventRows] = await prisma.$transaction([
-    prisma.coeEvent.count({ where }),
-    prisma.coeEvent.findMany({
-      where,
-      orderBy,
-      skip: (currentPage - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        researchAreaId: true,
-        status: true,
-        publishedAt: true,
-        deletedAt: true,
-        isFeatured: true,
-        mode: true,
-        venue: true,
-        startsAt: true,
-        endsAt: true,
-        capacity: true,
-        isRegistrationOpen: true,
+  const [{ total }, eventRows] = await Promise.all([
+    matching.aggregate((a) => ({ total: a.count() })),
+    matching
+      // A second key so the order is total — two events on the same day would otherwise come back in
+      // whatever order the planner chose, and a list that reshuffles between requests looks like data
+      // changing.
+      .orderBy([(event) => event[column][direction](), (event) => event.title.asc()])
+      .offset((currentPage - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .select(
+        "id",
+        "title",
+        "slug",
+        "researchAreaId",
+        "status",
+        "publishedAt",
+        "deletedAt",
+        "isFeatured",
+        "mode",
+        "venue",
+        "startsAt",
+        "endsAt",
+        "capacity",
+        "isRegistrationOpen",
         // The cover's id and its framing beside the photograph. `coverId` because a framing resolves the
         // base picture BY ID (lib/media/screens.ts), and `coverScreens` because a list that fetched the
         // picture without its framing would show every framed cover unframed on this screen alone.
-        coverId: true,
-        coverScreens: true,
-        cover: { select: MEDIA_IMAGE_SELECT }
-      }
-    })
+        "coverId",
+        "coverScreens"
+      )
+      .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+      .all()
   ]);
 
   const eventIds = eventRows.map((row) => row.id);
@@ -176,16 +185,14 @@ export default async function StudioEventsPage({
   const registrationCounts =
     eventIds.length === 0
       ? []
-      : await prisma.eventRegistration.groupBy({
-          by: ["eventId", "state"],
-          where: { eventId: { in: eventIds } },
-          _count: { _all: true }
-        });
+      : await db.orm.public.EventRegistration.where((registration) => registration.eventId.in(eventIds))
+          .groupBy("eventId", "state")
+          .aggregate((a) => ({ count: a.count() }));
 
   const tally = new Map<string, { all: number; holding: number; waiting: number }>();
   for (const entry of registrationCounts) {
     const current = tally.get(entry.eventId) ?? { all: 0, holding: 0, waiting: 0 };
-    const count = entry._count._all;
+    const count = entry.count;
     current.all += count;
     if (HOLDING_STATES.includes(entry.state)) current.holding += count;
     if (entry.state === "WAITLISTED") current.waiting += count;
@@ -199,7 +206,7 @@ export default async function StudioEventsPage({
    *
    * Unconditional, because it costs NO query at all when nobody has framed a cover, which is the common
    * case — guarding it per row is how one row ends up guarded wrongly (lib/media/framing.ts). The cast is
-   * deliberate: `Prisma.JsonValue` carries no shape, this studio's own route validates the value with
+   * deliberate: a `Json` column's value carries no shape, this studio's own route validates the value with
    * `screenFramingField()` on the way in, and the resolver reads every bucket defensively.
    */
   const framings = eventRows.map((row) => (row.coverScreens ?? null) as unknown as ScreenFraming | null);

@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { canManageResearch, canPublish } from "@/lib/permissions";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -43,14 +43,15 @@ const REGION_LIMIT = 200;
 const SCHOOL_LIMIT = 200;
 
 /**
- * The shared image columns plus the file name, which the editor prints beside each picture. The rest of
- * the list — including the crop — comes from `MEDIA_IMAGE_SELECT_WITH_ID` so a column added there is
- * fetched here too.
+ * The shared image columns plus the id and the file name, which the editor prints beside each picture. The
+ * rest of the list — including the crop — comes from `MEDIA_IMAGE_COLUMNS` and `MEDIA_VARIANTS` so a column
+ * added there is fetched here too.
  */
-const MEDIA_SELECT = {
-  ...MEDIA_IMAGE_SELECT_WITH_ID,
-  fileName: true
-} as const;
+const MEDIA = db.orm.public.MediaAsset.fragment((asset) =>
+  asset
+    .select("id", "fileName", ...MEDIA_IMAGE_COLUMNS)
+    .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
 /** `restorationPhase` is a nullable string rather than an enum, so "Before" must read as "before". */
 function toPhase(value: string | null): "" | "before" | "after" {
@@ -105,53 +106,47 @@ export default async function StudioCraftPage({
   const [craft, regionRows, schoolRows] = await Promise.all([
     isNew
       ? null
-      : prisma.craft.findFirst({
-          where: { id, deletedAt: null },
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            localName: true,
-            localNameLang: true,
-            summary: true,
-            body: true,
-            regionId: true,
-            schoolId: true,
-            originYear: true,
-            originNote: true,
-            materials: true,
-            techniques: true,
-            latitude: true,
-            longitude: true,
-            modelObjectKey: true,
-            isFeatured: true,
-            status: true,
-            publishedAt: true,
-            cover: { select: MEDIA_SELECT },
-            coverScreens: true,
-            media: {
+      : db.orm.public.Craft.where({ id, deletedAt: null })
+          .select(
+            "id",
+            "name",
+            "slug",
+            "localName",
+            "localNameLang",
+            "summary",
+            "body",
+            "regionId",
+            "schoolId",
+            "originYear",
+            "originNote",
+            "materials",
+            "techniques",
+            "latitude",
+            "longitude",
+            "modelObjectKey",
+            "isFeatured",
+            "status",
+            "publishedAt",
+            "coverScreens"
+          )
+          .include("cover", (cover) => cover.with(MEDIA))
+          .include("media", (media) =>
+            media
               // Each row's own framing beside its picture, for the same reason `coverScreens` is above:
               // the panel has to open on what is stored, or the next save posts null back and clears it.
-              select: {
-                caption: true,
-                restorationPhase: true,
-                assetScreens: true,
-                asset: { select: MEDIA_SELECT }
-              },
-              orderBy: { position: "asc" }
-            }
-          }
-        }),
-    prisma.craftRegion.findMany({
-      select: { id: true, name: true, level: true },
-      orderBy: { name: "asc" },
-      take: REGION_LIMIT + 1
-    }),
-    prisma.craftSchool.findMany({
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-      take: SCHOOL_LIMIT + 1
-    })
+              .select("caption", "restorationPhase", "assetScreens")
+              .include("asset", (asset) => asset.with(MEDIA))
+              .orderBy((entry) => entry.position.asc())
+          )
+          .first(),
+    db.orm.public.CraftRegion.select("id", "name", "level")
+      .orderBy((region) => region.name.asc())
+      .limit(REGION_LIMIT + 1)
+      .all(),
+    db.orm.public.CraftSchool.select("id", "name")
+      .orderBy((school) => school.name.asc())
+      .limit(SCHOOL_LIMIT + 1)
+      .all()
   ]);
 
   if (!isNew && !craft) notFound();
@@ -176,8 +171,8 @@ export default async function StudioCraftPage({
         // Text, so a lone minus sign — the first keystroke of every BCE year — survives being typed.
         originYear: craft.originYear === null ? "" : String(craft.originYear),
         originNote: craft.originNote ?? "",
-        materialsText: craft.materials.join("\n"),
-        techniquesText: craft.techniques.join("\n"),
+        materialsText: (craft.materials ?? []).join("\n"),
+        techniquesText: (craft.techniques ?? []).join("\n"),
         latitude: craft.latitude === null ? "" : String(craft.latitude),
         longitude: craft.longitude === null ? "" : String(craft.longitude),
         cover,
@@ -187,13 +182,21 @@ export default async function StudioCraftPage({
          * defensively — a rectangle it cannot use shows as "not set" rather than as a broken row.
          */
         coverScreens: (craft.coverScreens ?? null) as unknown as ScreenFraming | null,
-        media: craft.media.map((entry) => ({
-          asset: { ...entry.asset, variants: entry.asset.variants },
-          caption: entry.caption ?? "",
-          phase: toPhase(entry.restorationPhase),
-          // A cast rather than a parse, on the same terms as `coverScreens` above it.
-          assetScreens: (entry.assetScreens ?? null) as unknown as ScreenFraming | null
-        })),
+        // A row's picture is never missing — its foreign key is required and cascades — but a to-one
+        // include is typed nullable, so the guard is for the type rather than for a real case.
+        media: craft.media.flatMap((entry) =>
+          entry.asset
+            ? [
+                {
+                  asset: { ...entry.asset, variants: entry.asset.variants },
+                  caption: entry.caption ?? "",
+                  phase: toPhase(entry.restorationPhase),
+                  // A cast rather than a parse, on the same terms as `coverScreens` above it.
+                  assetScreens: (entry.assetScreens ?? null) as unknown as ScreenFraming | null
+                }
+              ]
+            : []
+        ),
         modelObjectKey: craft.modelObjectKey ?? "",
         isFeatured: craft.isFeatured,
         status: craft.status,

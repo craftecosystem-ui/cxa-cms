@@ -1,7 +1,9 @@
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import type { Prisma, User } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { Prisma } from "@prisma/client";
+import { or } from "@prisma/orm-postgres/orm-client";
+import { db, prisma } from "@/lib/db";
+import type { User as UserRow } from "@/lib/models";
 import { authEnv } from "./config";
 import { verifyPassword } from "./password";
 
@@ -64,18 +66,27 @@ export async function createSession(input: {
   const expiresAt = new Date(Date.now() + refreshTtlDays * 24 * 60 * 60 * 1000);
   const familyId = input.familyId ?? randomBytes(16).toString("hex");
 
-  const session = await prisma.session.create({
-    data: {
-      userId: input.userId,
-      refreshTokenHash: hashToken(token),
-      familyId,
-      userAgent: input.userAgent?.slice(0, 512) ?? null,
-      ipAddress: input.ipAddress ?? null,
-      expiresAt
-    }
+  const session = await db.orm.public.Session.select("id").create({
+    userId: input.userId,
+    refreshTokenHash: hashToken(token),
+    familyId,
+    userAgent: input.userAgent?.slice(0, 512) ?? null,
+    ipAddress: input.ipAddress ?? null,
+    expiresAt
   });
 
   return { sessionId: session.id, familyId, refreshToken: token, expiresAt };
+}
+
+/**
+ * An account as both clients hand it over. Prisma 8 types a list column as nullable with nullable
+ * members, where Prisma 7 typed it `string[]`; the routes given this row read the recovery codes as the
+ * latter, so a Prisma 8 row is passed through `asUser` first.
+ */
+export type User = Omit<UserRow, "twoFactorRecoveryCodes"> & { twoFactorRecoveryCodes: string[] };
+
+function asUser(row: UserRow): User {
+  return { ...row, twoFactorRecoveryCodes: (row.twoFactorRecoveryCodes ?? []).filter((code) => code !== null) };
 }
 
 export type RotateResult =
@@ -284,7 +295,7 @@ export async function rotateSession(input: {
   };
 }
 
-/** The revocation itself, so it can run on the request's transaction or on its own. */
+/** The revocation on the rotation's transaction. `revokeFamily` below is the same write on its own. */
 async function revokeFamilyOn(client: SessionWriter, familyId: string): Promise<void> {
   await client.session.updateMany({
     where: { familyId, revokedAt: null },
@@ -294,32 +305,28 @@ async function revokeFamilyOn(client: SessionWriter, familyId: string): Promise<
 
 /** Revoke one chain. Idempotent — a second call on an already-revoked family is a no-op. */
 export async function revokeFamily(familyId: string, _reason?: string): Promise<void> {
-  await revokeFamilyOn(prisma, familyId);
+  await db.orm.public.Session.where({ familyId, revokedAt: null }).updateAndCount({ revokedAt: new Date() });
 }
 
 export async function revokeSessionByToken(refreshToken: string): Promise<void> {
   const hash = hashToken(refreshToken);
-  const session = await prisma.session.findUnique({ where: { refreshTokenHash: hash } });
+  const session = await db.orm.public.Session.where({ refreshTokenHash: hash }).select("id").first();
   if (!session) return;
   // Sign out THIS device only: logging out of one laptop must not sign the user out of their phone.
-  await prisma.session.updateMany({
-    where: { id: session.id, revokedAt: null },
-    data: { revokedAt: new Date() }
-  });
+  await db.orm.public.Session.where({ id: session.id, revokedAt: null }).updateAndCount({ revokedAt: new Date() });
 }
 
 /** Every device. Used on password change, on demotion, and from the CMS's "sign out everywhere". */
 export async function revokeAllSessionsForUser(userId: string): Promise<void> {
-  await prisma.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+  await db.orm.public.Session.where({ userId, revokedAt: null }).updateAndCount({ revokedAt: new Date() });
 }
 
 /** Housekeeping. Expired-and-revoked rows carry no security value and grow without bound. */
 export async function pruneExpiredSessions(): Promise<number> {
   const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  const { count } = await prisma.session.deleteMany({
-    where: { OR: [{ expiresAt: { lt: cutoff } }, { revokedAt: { lt: cutoff } }] }
-  });
-  return count;
+  return db.orm.public.Session.where((session) =>
+    or(session.expiresAt.lt(cutoff), session.revokedAt.lt(cutoff))
+  ).deleteAndCount();
 }
 
 export type LoginResult =
@@ -336,7 +343,7 @@ export type LoginResult =
  */
 export async function verifyCredentials(email: string, password: string): Promise<LoginResult> {
   const normalised = email.trim().toLowerCase();
-  const user = await prisma.user.findUnique({ where: { email: normalised } });
+  const user = await db.orm.public.User.where({ email: normalised }).first();
 
   if (!user) {
     // Still pay the hashing cost, then refuse.
@@ -371,15 +378,12 @@ export async function verifyCredentials(email: string, password: string): Promis
      * not left behind to be read as a lock that was never lifted.
      */
     const failedLogins = (user.lockedUntil ? 0 : user.failedLogins) + 1;
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        failedLogins,
-        lockedUntil:
-          failedLogins >= MAX_FAILED_LOGINS
-            ? new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000)
-            : null
-      }
+    await db.orm.public.User.where({ id: user.id }).updateAndCount({
+      failedLogins,
+      lockedUntil:
+        failedLogins >= MAX_FAILED_LOGINS
+          ? new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000)
+          : null
     });
     return { ok: false, reason: "invalid" };
   }
@@ -401,12 +405,12 @@ export async function verifyCredentials(email: string, password: string): Promis
    * whoever investigates a suspected compromise reads a timestamp that describes an attempt rather than
    * an entry. `markSignedIn()` below is called by the login route once a session genuinely exists.
    */
-  const refreshed = await prisma.user.update({
-    where: { id: user.id },
-    data: { failedLogins: 0, lockedUntil: null }
-  });
+  const refreshed = await db.orm.public.User.where({ id: user.id }).updateFirst({ failedLogins: 0, lockedUntil: null });
+  // Accounts are tombstoned, never deleted, so the row read above is still there. Failing loudly, as a
+  // missing row always did, rather than signing in somebody whose row cannot be read back.
+  if (!refreshed) throw new Error("The account was removed while it was being signed in.");
 
-  return { ok: true, user: refreshed };
+  return { ok: true, user: asUser(refreshed) };
 }
 
 /**
@@ -418,7 +422,8 @@ export async function verifyCredentials(email: string, password: string): Promis
  */
 export async function markSignedIn(userId: string): Promise<void> {
   try {
-    await prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
+    const stamped = await db.orm.public.User.where({ id: userId }).updateAndCount({ lastLoginAt: new Date() });
+    if (stamped === 0) console.error("[auth] could not record lastLoginAt", userId, "no such account");
   } catch (error) {
     console.error("[auth] could not record lastLoginAt", userId, error);
   }

@@ -3,11 +3,11 @@ import Link from "next/link";
 import { MailWarning, Send } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { newsletterMailerInfo } from "@/lib/newsletter/delivery";
+import { ISSUE_COLUMNS } from "@/lib/newsletter/issue-studio";
 import { ISSUE_STATUS_LABELS, ISSUE_STATUS_TONES, countIssueAudience } from "@/lib/newsletter/issues";
 import { ISSUE_ON_HOLD_PREFIX, issueSendProblem, type IssueSendProblem } from "@/lib/newsletter/issue-readiness";
-import { ISSUE_SELECT } from "@/lib/newsletter/issue-studio";
 import { designedIssueProblem } from "@/lib/newsletter/template-resolve";
 import { canAuthor, canManageInquiries } from "@/lib/permissions";
 import { Badge } from "@/components/ui/Badge";
@@ -31,26 +31,42 @@ export const metadata: Metadata = { title: "Newsletter issues" };
 
 const LIST_LIMIT = 100;
 
+/**
+ * `designedIssueProblem` still takes Prisma 7's `JsonValue`, whose arrays are mutable; a Prisma 8 row types
+ * the same JSON as readonly. The cast changes nothing at runtime and goes when that signature moves.
+ */
+type DesignedIssue = Parameters<typeof designedIssueProblem>[0];
+
 export default async function StudioNewsletterPage() {
   const user = await requireStudioCapability(
     canAuthor,
     "Newsletter issues need author access or higher. An administrator can raise yours."
   );
 
-  const [issues, total, audience] = await Promise.all([
-    prisma.newsletterIssue.findMany({
-      where: { deletedAt: null },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: LIST_LIMIT,
-      select: ISSUE_SELECT
-    }),
-    prisma.newsletterIssue.count({ where: { deletedAt: null } }),
+  const [issues, { total }, audience] = await Promise.all([
+    db.orm.public.NewsletterIssue.where({ deletedAt: null })
+      .orderBy([(issue) => issue.createdAt.desc(), (issue) => issue.id.desc()])
+      .limit(LIST_LIMIT)
+      .select(...ISSUE_COLUMNS)
+      .all(),
+    db.orm.public.NewsletterIssue.where({ deletedAt: null }).aggregate((issues) => ({ total: issues.count() })),
     countIssueAudience()
   ]);
 
   const heldByRecords = new Map(
     await Promise.all(
-      issues.filter((issue) => issue.status === "SCHEDULED").map(async (issue) => [issue.id, await designedIssueProblem(issue)] as const)
+      issues
+        .filter((issue) => issue.status === "SCHEDULED")
+        .map(
+          async (issue) =>
+            [
+              issue.id,
+              await designedIssueProblem({
+                template: issue.template,
+                templateData: issue.templateData as DesignedIssue["templateData"]
+              })
+            ] as const
+        )
     )
   );
 

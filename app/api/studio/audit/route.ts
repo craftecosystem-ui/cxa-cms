@@ -299,7 +299,7 @@ export const GET = route(async (request: NextRequest) => {
     ...(q.length > 0 ? { OR: searchClauses } : {})
   };
 
-  const [entries, total, actorRows, typeRows] = await prisma.$transaction([
+  const [entries, total, actorRows, typeRows] = await Promise.all([
     prisma.auditLog.findMany({
       where,
       // Newest first, with the id as the tiebreak so two entries written in the same millisecond keep a

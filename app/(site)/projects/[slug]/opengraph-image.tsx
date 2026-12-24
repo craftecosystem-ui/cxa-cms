@@ -5,9 +5,9 @@
  * the tagline and which research area it belongs to. The design lives in `lib/og/card.tsx`; this file is
  * the query and the two choices below.
  *
- * THE PUBLICATION FILTER IS THE PAGE'S OWN, SPREAD UNCHANGED — `liveStatusWhere()` and `findFirst`, as
- * `loadProject` does it. `Project` carries only `status`, so `livePublishableWhere()` would name columns
- * this model does not have and throw at request time. A draft project's title rasterised into a PNG is a
+ * THE PUBLICATION FILTER IS THE PAGE'S OWN, SPREAD UNCHANGED — `liveStatusWhere()` and `first()`, as
+ * `loadProject` does it. `Project` carries only `status`, so `livePublishable()` would name columns
+ * this model does not have and would not compile here. A draft project's title rasterised into a PNG is a
  * leak that `npm run leak-check` cannot grep for (see lib/og/card.tsx).
  *
  * NEITHER THE STATE NOR THE PROGRESS IS ON THE CARD. "Active, 40%" is true at the moment the crawler
@@ -22,7 +22,7 @@
 import { ImageResponse } from "next/og";
 
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { siteName } from "@/lib/site-name";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 
@@ -51,15 +51,10 @@ export default async function ProjectSocialCard({ params }: CardProps) {
   const { slug } = await params;
 
   const project = await loadCardRecord("project", () =>
-    prisma.project.findFirst({
-      where: { ...liveStatusWhere(), slug },
-      select: {
-        title: true,
-        tagline: true,
-        summary: true,
-        researchArea: { select: { title: true } }
-      }
-    })
+    db.orm.public.Project.where({ ...liveStatusWhere(), slug })
+      .select("title", "tagline", "summary")
+      .include("researchArea", (area) => area.select("title"))
+      .first()
   );
 
   return new ImageResponse(

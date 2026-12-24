@@ -6,9 +6,9 @@
  * design is not here — `lib/og/card.tsx` owns it, and this file is only the query and the choices
  * below.
  *
- * THE PUBLICATION FILTER IS THE PAGE'S OWN, SPREAD UNCHANGED. `liveStatusWhere()` and `findFirst`,
+ * THE PUBLICATION FILTER IS THE PAGE'S OWN, SPREAD UNCHANGED. `liveStatusWhere()` and `first()`,
  * exactly as `page.tsx` loads the record: `Craft` has no `publishAt`/`unpublishAt` columns, so
- * `livePublishableWhere()` would reference a column the model does not have and throw at request time.
+ * `livePublishable()` would reference a column the model does not have and would not compile here.
  * A card is a public surface — a draft craft's name rasterised into a PNG is a leak with no HTML for
  * `npm run leak-check` to grep (see the note in lib/og/card.tsx).
  *
@@ -25,7 +25,7 @@
 import { ImageResponse } from "next/og";
 
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { siteName } from "@/lib/site-name";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 import { getSettingCached } from "@/lib/settings/service";
@@ -62,17 +62,13 @@ export default async function CraftSocialCard({ params }: CardProps) {
 
   const craft = features.craftExplorer
     ? await loadCardRecord("craft", () =>
-        prisma.craft.findFirst({
-          where: { ...liveStatusWhere(), slug },
+        db.orm.public.Craft.where({ ...liveStatusWhere(), slug })
           // Four fields, because this runs once per crawler request per shared link. No cover, no
           // body, no media placements: none of them can appear on a typographic card.
-          select: {
-            name: true,
-            summary: true,
-            region: { select: { name: true } },
-            school: { select: { name: true } }
-          }
-        })
+          .select("name", "summary")
+          .include("region", (region) => region.select("name"))
+          .include("school", (school) => school.select("name"))
+          .first()
       )
     : null;
 

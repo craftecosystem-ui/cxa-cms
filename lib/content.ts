@@ -1,4 +1,4 @@
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 
 /**
  * Publication state, resolved at READ time.
@@ -58,9 +58,10 @@ export function isLive(entity: PublishableFields, now: Date = new Date()): boole
 }
 
 /**
- * The Prisma `where` fragment for "publicly visible", for models that support scheduling.
+ * The Prisma 7 `where` fragment for "publicly visible", for models that support scheduling.
  *
- * Spread into a query: `where: { ...livePublishableWhere(), slug }`.
+ * Spread into a query: `where: { ...livePublishableWhere(), slug }`. Prisma 8 queries use its twin,
+ * `livePublishable(now)` in lib/content-live.ts; this one goes when the last Prisma 7 query has moved.
  */
 export function livePublishableWhere(now: Date = new Date()) {
   return {

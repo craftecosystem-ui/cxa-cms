@@ -97,7 +97,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import { CraftTapestry } from "@/components/craft/CraftTapestry";
 import { SPRING_POINTER, STAGGER } from "@/components/motion/constants";

@@ -8,6 +8,7 @@ import { canPublish, canWriteVerticalRecord, type VerticalKind } from "@/lib/per
 import { PENDING_KINDS, kindOfEntity, liveRecord } from "@/lib/pending-edits";
 import { declarePublicReach } from "@/lib/public-reach";
 import { buildAuditContext } from "@/lib/studio/crud";
+import { attachedFileIds, openFilesOnPublish } from "@/lib/verticals";
 import { PATCH as patchProject } from "@/app/api/studio/projects/[id]/route";
 import { PATCH as patchPublication } from "@/app/api/studio/publications/[id]/route";
 import { PATCH as patchPost } from "@/app/api/studio/news/[id]/route";
@@ -58,6 +59,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
     throw forbidden(`Publishing changes to a ${meta.noun} needs an editor who may edit it.`);
   }
 
+  const filesBefore = await attachedFileIds(kind, pending.entityId);
   const headers = new Headers(request.headers);
   headers.set("content-type", "application/json");
   headers.delete("content-length");
@@ -69,11 +71,16 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   const response = await PATCH_ROUTES[kind](replay, { params: Promise.resolve({ id: pending.entityId }) });
   if (!response.ok) return response as ReturnType<typeof ok>;
 
-  declarePublicReach(false);
   const fields = Object.keys((pending.changes as Record<string, unknown> | null) ?? {});
-  await prisma.$transaction(async (tx) => {
+  const audit = buildAuditContext(request, user);
+  const published = (await liveRecord(kind, pending.entityId))?.status === "PUBLISHED";
+  const added = published
+    ? (await attachedFileIds(kind, pending.entityId)).filter((fileId) => !filesBefore.includes(fileId))
+    : [];
+  const opened = await prisma.$transaction(async (tx) => {
     await tx.pendingEdit.deleteMany({ where: { id, updatedAt: pending.updatedAt } });
-    await writeAudit(tx, buildAuditContext(request, user), {
+    const count = await openFilesOnPublish(tx, audit, added);
+    await writeAudit(tx, audit, {
       action: "PUBLISH",
       entityType: meta.entityType,
       entityId: pending.entityId,
@@ -81,7 +88,9 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
       before: null,
       after: { fields }
     });
+    return count;
   });
+  declarePublicReach(opened > 0);
 
   return ok({
     published: true,

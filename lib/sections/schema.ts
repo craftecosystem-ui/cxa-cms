@@ -2,7 +2,7 @@ import { z } from "@/lib/zod";
 
 import { screenFramingPayload } from "@/lib/media/framing-schema";
 import { EMBED_ASPECT_RATIOS, EMBED_PROVIDERS, videoSettingsSchema } from "@/lib/media/video";
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 
 import { blockTypesetSchema } from "@/lib/typography/typeset";
 import { isStorableHref, richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
@@ -276,9 +276,9 @@ const alignment = (fallback: "left" | "center" | "right", help: string) =>
 
 // Filter vocabularies mirrored from `prisma/schema.prisma`.
 //
-// Hardcoded rather than `z.enum(PersonKind)` because handing Zod the enum needs a VALUE import from
-// `@prisma/client`, and this module is imported by studio client components — that import would drag
-// the Prisma client into the browser bundle. Adding a kind to the schema means adding it here too;
+// Hardcoded rather than `z.enum(PersonKind)`: written when the enum's values could only come from the
+// generated client, which this module cannot import because studio client components import it (lib/enums.ts
+// now has them, client-safe). Adding a kind to the schema means adding it here too;
 // the empty string is "no filter", so the payload stays flat and a cleared picker is expressible.
 //
 // ⚠ THE MIRRORING IS NOT CHECKED BY ANYTHING. There is no `satisfies` to hang these off, because the
@@ -1485,6 +1485,18 @@ export function documentFormat(fileName: string, objectKey = ""): DocumentFormat
     previewable: extension === "pdf",
     isPresentation: PRESENTATION_EXTENSIONS.has(extension)
   };
+}
+
+export function documentFormatInSentence(label: string): string {
+  const first = label.split(" ")[0] ?? "";
+  const proper = /^[A-Z0-9]+$/.test(first) || /^(PowerPoint|Keynote|OpenDocument|Word|Excel)$/.test(first);
+  return proper ? label : label.charAt(0).toLowerCase() + label.slice(1);
+}
+
+export function documentFormatArticle(label: string): "a" | "an" {
+  const first = label.split(" ")[0] ?? "";
+  if (/^[A-Z0-9]+$/.test(first) && first !== "ZIP") return /^[AEFHILMNORSX]/.test(first) ? "an" : "a";
+  return /^[aeiou]/i.test(first) ? "an" : "a";
 }
 
 export const downloadsSectionSchema = showcase({

@@ -91,7 +91,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Columns2, ExternalLink, LayoutList, Monitor, Plus } from "lucide-react";
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 
 import { ApiClientError, apiFetch, asApiClientError, del, patch, post } from "@/lib/client/fetcher";
 import { canManageStructure, type PermissionSubject } from "@/lib/permissions";

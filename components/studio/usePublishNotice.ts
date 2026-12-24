@@ -30,7 +30,7 @@
  */
 
 import { useCallback, useRef } from "react";
-import type { ContentStatus } from "@prisma/client";
+import type { ContentStatus } from "@/lib/enums";
 
 import { isLive } from "@/lib/content";
 import { useToast } from "@/components/ui/ToastProvider";

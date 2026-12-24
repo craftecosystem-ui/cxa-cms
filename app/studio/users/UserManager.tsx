@@ -70,7 +70,7 @@ import {
   UserPlus,
   Users
 } from "lucide-react";
-import type { AuthProvider, Role } from "@prisma/client";
+import type { AuthProvider, Role } from "@/lib/enums";
 
 import { apiFetch, asApiClientError, buildQuery, patch, post } from "@/lib/client/fetcher";
 import { useDebouncedValue, useResource } from "@/lib/client/useResource";

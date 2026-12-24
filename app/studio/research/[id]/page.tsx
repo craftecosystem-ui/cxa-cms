@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { canManageResearch, canManageVerticalContributors, canPublish } from "@/lib/permissions";
 import { listContributors } from "@/lib/verticals";
 import { LinkButton } from "@/components/ui/Button";
@@ -88,36 +88,38 @@ export default async function StudioResearchAreaPage({
 
   const area = isNew
     ? null
-    : await prisma.researchArea.findFirst({
+    : await db.orm.public.ResearchArea
         // `deletedAt: null` in the WHERE, not checked afterwards: a row in the recycle bin is not
         // editable here, and the recycle-bin screen is where it can be restored from.
-        where: { id, deletedAt: null },
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          summary: true,
-          body: true,
-          icon: true,
-          accentColor: true,
-          sortOrder: true,
-          status: true,
-          publishedAt: true,
-          // The shared image columns — variants smallest first, so `pickVariant` can walk up — plus
-          // `fileName`, which the preview thumbnail prints beside the picture.
-          cover: { select: { ...MEDIA_IMAGE_SELECT_WITH_ID, fileName: true } },
+        .where({ id, deletedAt: null })
+        .select(
+          "id",
+          "title",
+          "slug",
+          "summary",
+          "body",
+          "icon",
+          "accentColor",
+          "sortOrder",
+          "status",
+          "publishedAt",
           // The framing beside the picture it frames, so the panel reopens on what is stored rather than
           // on six empty buckets.
-          coverScreens: true,
-          members: { orderBy: { position: "asc" }, select: { personId: true, role: true } },
-          _count: {
-            select: {
-              projects: { where: { deletedAt: null } },
-              publications: { where: { deletedAt: null } }
-            }
-          }
-        }
-      });
+          "coverScreens"
+        )
+        // The shared image columns — variants smallest first, so `pickVariant` can walk up — plus
+        // `fileName`, which the preview thumbnail prints beside the picture.
+        .include("cover", (cover) =>
+          cover
+            .select("id", "fileName", ...MEDIA_IMAGE_COLUMNS)
+            .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+        )
+        .include("projects", (projects) => projects.where({ deletedAt: null }).count())
+        .include("publications", (publications) => publications.where({ deletedAt: null }).count())
+        .include("members", (members) =>
+          members.orderBy((member) => member.position.asc()).select("personId", "role")
+        )
+        .first();
 
   if (!isNew && !area) notFound();
 
@@ -148,7 +150,7 @@ export default async function StudioResearchAreaPage({
         icon: area.icon ?? "",
         accentColor: area.accentColor ?? "",
         cover,
-        // A cast, not a parse: `Prisma.JsonValue` carries no shape, the route validates what goes in, and
+        // A cast, not a parse: `JsonValue` carries no shape, the route validates what goes in, and
         // the panel reads every bucket defensively (lib/media/screens.ts).
         coverScreens: (area.coverScreens ?? null) as unknown as ScreenFraming | null,
         sortOrder: String(area.sortOrder),
@@ -160,7 +162,7 @@ export default async function StudioResearchAreaPage({
       }
     : blankValue();
 
-  const filedUnder = area ? area._count.projects + area._count.publications : 0;
+  const filedUnder = area ? area.projects + area.publications : 0;
 
   return (
     <div className="mx-auto w-full max-w-6xl">

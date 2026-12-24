@@ -1,8 +1,7 @@
 import "server-only";
 
-import type { Prisma } from "@prisma/client";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   activeNewsletterMailer,
   recomposeTransactional,
@@ -100,24 +99,15 @@ async function currentQuota(mailer: NewsletterMailer): Promise<SendQuota | null>
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 async function issueIsSending(issueId: string): Promise<boolean> {
-  const issue = await prisma.newsletterIssue.findFirst({
-    where: { id: issueId, status: "SENDING", deletedAt: null },
-    select: { id: true }
-  });
+  const issue = await db.orm.public.NewsletterIssue.where({ id: issueId, status: "SENDING", deletedAt: null })
+    .select("id")
+    .first();
   return issue !== null;
 }
 
-const SUBSCRIBER_SELECT = {
-  id: true,
-  email: true,
-  emailKey: true,
-  status: true,
-  deletedAt: true,
-  bouncedAt: true,
-  complainedAt: true
-} satisfies Prisma.NewsletterSubscriberSelect;
-
-type SubscriberRow = Prisma.NewsletterSubscriberGetPayload<{ select: typeof SUBSCRIBER_SELECT }>;
+const SUBSCRIBER_SELECT = db.orm.public.NewsletterSubscriber.fragment((subscribers) =>
+  subscribers.select("id", "email", "emailKey", "status", "deletedAt", "bouncedAt", "complainedAt")
+);
 
 type Prepared = { message: NewsletterMessage } | { suppress: string };
 
@@ -241,10 +231,10 @@ async function prepareMessages(rows: readonly ClaimedRow[]): Promise<Map<string,
 
   const issueIds = [...new Set(rows.filter((row) => row.kind === "ISSUE" || row.kind === "ISSUE_TEST").map((row) => row.issueId).filter((id): id is string => Boolean(id)))];
   const issues = issueIds.length
-    ? await prisma.newsletterIssue.findMany({
-        where: { id: { in: issueIds } },
-        select: { id: true, title: true, subject: true, preheader: true, body: true, template: true, templateData: true, status: true, deletedAt: true }
-      })
+    ? await db.orm.public.NewsletterIssue.where((issue) => issue.id.in(issueIds))
+        .select("id", "title", "subject", "preheader", "body", "template", "templateData", "status", "deletedAt")
+        .all()
+        .toArray()
     : [];
   const issueById = new Map(issues.map((issue) => [issue.id, issue]));
   const rendered = new Map<string, RenderedIssueEmail>();
@@ -252,9 +242,12 @@ async function prepareMessages(rows: readonly ClaimedRow[]): Promise<Map<string,
 
   const subscriberIds = [...new Set(rows.filter((row) => row.kind === "ISSUE").map((row) => row.subscriberId).filter((id): id is string => Boolean(id)))];
   const subscribers = subscriberIds.length
-    ? await prisma.newsletterSubscriber.findMany({ where: { id: { in: subscriberIds } }, select: SUBSCRIBER_SELECT })
+    ? await db.orm.public.NewsletterSubscriber.where((subscriber) => subscriber.id.in(subscriberIds))
+        .with(SUBSCRIBER_SELECT)
+        .all()
+        .toArray()
     : [];
-  const subscriberById = new Map<string, SubscriberRow>(subscribers.map((row) => [row.id, row]));
+  const subscriberById = new Map(subscribers.map((row) => [row.id, row]));
 
   for (const row of rows) {
     if (row.kind === "ISSUE" || row.kind === "ISSUE_TEST") {

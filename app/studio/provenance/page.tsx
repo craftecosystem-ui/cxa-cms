@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Eye } from "lucide-react";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canViewProvenance } from "@/lib/permissions";
 import { PROVENANCE_NOTICE } from "@/lib/provenance";
@@ -64,18 +64,19 @@ export default async function StudioProvenancePage() {
     "The provenance console needs master administrator access. The audit log, which answers what happened to a particular page, is open to administrators."
   );
 
-  const [entryCount, revisionCount, peopleRecorded, oldest] = await prisma.$transaction([
-    prisma.auditLog.count(),
-    prisma.revision.count(),
+  const [{ entryCount }, { revisionCount }, { peopleRecorded }, oldest] = await Promise.all([
+    db.orm.public.AuditLog.aggregate((entries) => ({ entryCount: entries.count() })),
+    db.orm.public.Revision.aggregate((revisions) => ({ revisionCount: revisions.count() })),
     /**
      * People with at least one recorded action — a relation filter rather than a `distinct` over the
      * whole log, which would read every row to count the names in it.
      */
-    prisma.user.count({ where: { auditLogs: { some: {} } } }),
-    prisma.auditLog.findFirst({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { createdAt: true }
-    })
+    db.orm.public.User.where((user) => user.auditLogs.some()).aggregate((users) => ({
+      peopleRecorded: users.count()
+    })),
+    db.orm.public.AuditLog.orderBy([(entry) => entry.createdAt.asc(), (entry) => entry.id.asc()])
+      .select("createdAt")
+      .first()
   ]);
 
   return (

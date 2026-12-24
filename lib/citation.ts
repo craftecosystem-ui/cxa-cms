@@ -1,4 +1,4 @@
-import type { PublicationKind } from "@prisma/client";
+import type { PublicationKind } from "@/lib/enums";
 
 /**
  * Publication citations — BibTeX generation, a stable citation key, four house styles, and the one

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import type { Role } from "@prisma/client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { Role } from "@/lib/enums";
 import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import { ROLES_DESCENDING, canWorkOnNews, hasRank, verticalScope } from "@/lib/permissions";
@@ -44,21 +44,19 @@ export default async function StudioNewArticlePage() {
     hasRank({ id: "role-probe", role }, "AUTHOR")
   );
 
-  const [categories, tagRows, authorRows] = await prisma.$transaction([
-    prisma.category.findMany({
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true }
-    }),
-    prisma.tag.findMany({
-      orderBy: [{ posts: { _count: "desc" } }, { name: "asc" }],
-      take: TAG_SUGGESTION_LIMIT + 1,
-      select: { name: true }
-    }),
-    prisma.user.findMany({
-      where: { deletedAt: null, isActive: true, role: { in: authoringRoles } },
-      orderBy: { name: "asc" },
-      select: { id: true, name: true }
-    })
+  const [categories, tagRows, authorRows] = await Promise.all([
+    db.orm.public.Category.orderBy([(category) => category.sortOrder.asc(), (category) => category.name.asc()])
+      .select("id", "name")
+      .all(),
+    db.orm.public.Tag.orderBy([(tag) => tag.posts.count().desc(), (tag) => tag.name.asc()])
+      .limit(TAG_SUGGESTION_LIMIT + 1)
+      .select("name")
+      .all(),
+    db.orm.public.User.where({ deletedAt: null, isActive: true })
+      .where((candidate) => candidate.role.in(authoringRoles))
+      .orderBy((candidate) => candidate.name.asc())
+      .select("id", "name")
+      .all()
   ]);
 
   const blank: ArticleValue = {

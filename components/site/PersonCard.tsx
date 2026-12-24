@@ -20,7 +20,7 @@
  * reserved before the bytes arrive and nothing below the row moves as the photographs load.
  */
 
-import type { PersonKind } from "@prisma/client";
+import type { PersonKind } from "@/lib/enums";
 
 import { EntityCard, type EntityCardHeadingLevel } from "@/components/site/EntityCard";
 import { TagList } from "@/components/site/TagList";

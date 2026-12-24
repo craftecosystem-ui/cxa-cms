@@ -53,7 +53,7 @@
 import "@/app/cinematic-story.css";
 
 import Image from "next/image";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import { KolamMark } from "@/components/craft/KolamMark";
 import { BUTI_BOX, BUTI_BY_ID, jaaliTile, NATURAL_DYES, type ButiId } from "@/components/craft/motifs";

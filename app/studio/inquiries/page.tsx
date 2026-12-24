@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { inquiryFormKeyOptions } from "@/lib/studio/distinct-values";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { ROLES_DESCENDING, canManageInquiries } from "@/lib/permissions";
@@ -59,15 +59,17 @@ export default async function StudioInquiriesPage() {
    */
   const assignableRoles = ROLES_DESCENDING.filter((role) => canManageInquiries({ id: "", role }));
 
-  const [assigneeRows, formRows, newCount] = await prisma.$transaction([
-    prisma.user.findMany({
-      where: { deletedAt: null, isActive: true, role: { in: assignableRoles } },
-      select: { id: true, name: true, email: true },
+  const [assigneeRows, formRows, { newCount }] = await Promise.all([
+    db.orm.public.User.where({ deletedAt: null, isActive: true })
+      .where((account) => account.role.in(assignableRoles))
+      .select("id", "name", "email")
       // A total ordering, so the list never reshuffles between requests and reads as data changing.
-      orderBy: [{ name: "asc" }, { email: "asc" }]
-    }),
+      .orderBy([(account) => account.name.asc(), (account) => account.email.asc()])
+      .all(),
     inquiryFormKeyOptions(FORM_KEY_LIMIT),
-    prisma.contactSubmission.count({ where: { deletedAt: null, state: "NEW" } })
+    db.orm.public.ContactSubmission.where({ deletedAt: null, state: "NEW" }).aggregate((a) => ({
+      newCount: a.count()
+    }))
   ]);
 
   /**

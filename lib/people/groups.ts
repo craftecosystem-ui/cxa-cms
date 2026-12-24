@@ -26,7 +26,7 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-import type { PersonKind } from "@prisma/client";
+import type { PersonKind } from "@/lib/enums";
 
 import type { NavNode } from "@/lib/navigation";
 

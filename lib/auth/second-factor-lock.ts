@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@/lib/db";
+import { db, prisma } from "@/lib/db";
 import { writeAudit, type AuditContext, type AuditInput, type TxClient } from "@/lib/audit";
 
 export const SECOND_FACTOR_ACCOUNT_LIMIT = 10;
@@ -17,8 +17,17 @@ function failureWhere(userId: string, since: Date) {
   };
 }
 
-const countFromAuditLog: FailureCounter = (userId, since) =>
-  prisma.auditLog.count({ where: failureWhere(userId, since) });
+/**
+ * `failureWhere` on Prisma 8, for the count outside the transaction. The same five conditions; the JSON
+ * path test is written in SQL, because Prisma 8 has no filter inside a JSON value.
+ */
+const countFromAuditLog: FailureCounter = async (userId, since) =>
+  (
+    await db.orm.public.AuditLog.where({ action: "LOGIN_FAILED", entityType: "User", entityId: userId })
+      .where((log) => log.createdAt.gte(since))
+      .where((log, { fns }) => fns.raw`${log.after} -> 'reason' = '"second-factor"'::jsonb`.returns("pg/bool@1"))
+      .aggregate((count) => ({ n: count.count() }))
+  ).n;
 
 function windowStart(now: Date): Date {
   return new Date(now.getTime() - SECOND_FACTOR_ACCOUNT_WINDOW_MINUTES * 60_000);
