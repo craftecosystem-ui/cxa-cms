@@ -177,7 +177,7 @@ export default async function NewsletterPage({
             <div className="panel p-6 sm:p-8">
               <h2 className="display-title text-lg">If something is not working</h2>
               <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
-                If the confirmation message does not arrive, look in whichever folder your mail programme
+                If the confirmation message does not arrive, look in whichever folder your email app
                 files bulk mail in, and check the address for a typo. Signing up a second time is safe: it
                 never creates a second subscription, and it sends a fresh link.
               </p>

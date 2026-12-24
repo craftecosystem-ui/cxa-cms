@@ -126,7 +126,7 @@ function explain(state: Exclude<Outcome["state"], "ready">): Explanation {
         icon: CircleAlert,
         title: "This page needs a link",
         body: [
-          "The address you have opened has no link code in it, so there is nothing for this page to check. Almost always this means the address was cut short somewhere between being sent and being opened — an email program that wrapped it onto two lines is the usual culprit.",
+          "The address you have opened has no link code in it, so there is nothing for this page to check. Almost always this means the address was cut short somewhere between being sent and being opened — an email app that wrapped it onto two lines is the usual culprit.",
           "Ask whoever sent it to send the whole address again, and open it in one piece."
         ]
       };

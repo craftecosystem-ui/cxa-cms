@@ -150,7 +150,7 @@ export const POST = route(async (request: NextRequest) => {
       status: 422,
       code: "token_invalid",
       message:
-        "That unsubscribe link could not be read — mail programmes sometimes break a long link across " +
+        "That unsubscribe link could not be read — email apps sometimes break a long link across " +
         "two lines. Copying the whole address out of the message and pasting it into your browser " +
         "usually fixes it. Failing that, the link at the foot of any newer message will also work, or " +
         "write to the Centre using the contact page and your address will be removed by hand.",

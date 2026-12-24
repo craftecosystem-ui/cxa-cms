@@ -72,6 +72,21 @@ const KIND_LABEL: Record<PublicationKind, string> = {
   BOOKLET: "Booklet"
 };
 
+const KIND_PLURAL: Record<PublicationKind, string> = {
+  JOURNAL_ARTICLE: "journal articles",
+  CONFERENCE_PAPER: "conference papers",
+  BOOK: "books",
+  BOOK_CHAPTER: "book chapters",
+  PATENT: "patents",
+  DATASET: "datasets",
+  SOFTWARE: "software",
+  PREPRINT: "preprints",
+  THESIS: "theses",
+  REPORT: "reports",
+  FLYER: "flyers",
+  BOOKLET: "booklets"
+};
+
 /** Above this many rows the year labels are worth sticking. See the header. */
 const STICKY_THRESHOLD = 12;
 
@@ -165,7 +180,7 @@ export function PublicationListSection({
               icon={BookOpen}
               title={
                 data.kind
-                  ? `No ${KIND_LABEL[data.kind].toLowerCase()}s to show yet`
+                  ? `No ${KIND_PLURAL[data.kind]} to show yet`
                   : "No publications to show yet"
               }
               description="There are no publications to show right now."

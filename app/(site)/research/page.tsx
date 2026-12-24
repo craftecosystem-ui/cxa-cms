@@ -366,8 +366,8 @@ export default async function ResearchIndexPage() {
 }
 
 /** "1 project" / "4 projects" — pluralised once, used in three places. */
-function countPhrase(count: number, noun: string): string {
-  return `${count} ${count === 1 ? noun : `${noun}s`}`;
+function countPhrase(count: number, noun: string, plural = `${noun}s`): string {
+  return `${count} ${count === 1 ? noun : plural}`;
 }
 
 /**
@@ -406,7 +406,7 @@ function buildGraphNote(facts: {
   }
   if (facts.collaboratorsOmitted > 0) {
     sentences.push(
-      `Each project shows at most ${GRAPH_COLLABORATORS_PER_PROJECT} of its team, so ${countPhrase(facts.collaboratorsOmitted, "person")} working on these projects ${facts.collaboratorsOmitted === 1 ? "is" : "are"} not drawn. Each project page lists its full team.`
+      `Each project shows at most ${GRAPH_COLLABORATORS_PER_PROJECT} of its team, so ${countPhrase(facts.collaboratorsOmitted, "person", "people")} working on these projects ${facts.collaboratorsOmitted === 1 ? "is" : "are"} not drawn. Each project page lists its full team.`
     );
   }
   if (facts.areaTotal > facts.areasDrawn) {

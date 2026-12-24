@@ -468,7 +468,7 @@ export function IssueEditor({
         </Field>
         <Field
           label="Preview line"
-          help="Optional. The grey text most mail programs show after the subject."
+          help="Optional. The grey text most email apps show after the subject."
           error={firstError("preheader")}
           maxLength={preheaderMax}
           value={draft.preheader}

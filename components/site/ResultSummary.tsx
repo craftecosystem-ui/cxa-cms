@@ -85,7 +85,9 @@ export function ResultSummary({
       ? `No ${noun.plural} to show`
       : safeShown === safeTotal && first === 1
         ? // No paging happened, so a range would be "1–137 of 137" — a number said twice.
-          `Showing all ${totalText} ${word}`
+          safeTotal === 1 && !totalIsLowerBound
+            ? `Showing 1 ${word}`
+            : `Showing all ${totalText} ${word}`
         : `Showing ${first}–${last} of ${totalText} ${word}`;
 
   // The cap sentence, assembled from whatever the caller could actually establish. Every branch says
@@ -94,8 +96,8 @@ export function ResultSummary({
     if (typeof omitted === "number" && omitted > 0) {
       const left = omitted === 1 ? noun.singular : noun.plural;
       return typeof cap === "number"
-        ? `This list stops at ${cap} ${noun.plural}. A further ${omitted} ${left} match and are not shown.`
-        : `A further ${omitted} ${left} match and are not shown.`;
+        ? `This list stops at ${cap} ${noun.plural}. A further ${omitted} ${left} ${omitted === 1 ? "matches and is" : "match and are"} not shown.`
+        : `A further ${omitted} ${left} ${omitted === 1 ? "matches and is" : "match and are"} not shown.`;
     }
     if (typeof cap === "number") {
       return `This list stops at ${cap} ${noun.plural}. There are more matches that are not shown.`;
