@@ -2,9 +2,9 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import type { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
 /**
@@ -118,17 +118,17 @@ export async function loadTranslations(locale: Locale, sources: readonly SourceR
   }
   if (hashes.size === 0) return new TranslationBook(locale, new Map());
 
-  const rows = await prisma.contentTranslation
-    .findMany({
-      where: { locale, sourceHash: { in: [...hashes] } },
-      select: { sourceHash: true, text: true, doc: true }
-    })
+  const rows = await db.orm.public.ContentTranslation.where({ locale })
+    .where((row) => row.sourceHash.in([...hashes]))
+    .select("sourceHash", "text", "doc")
+    .all()
+    .toArray()
     .catch((error: unknown) => {
       console.error(
         `[i18n] the ${locale} translations could not be read, so this page is shown in English. ` +
           `Reason: ${error instanceof Error ? error.message : String(error)}`
       );
-      return [] as { sourceHash: string; text: string | null; doc: Prisma.JsonValue }[];
+      return [] as { sourceHash: string; text: string | null; doc: JsonValue | null }[];
     });
 
   return new TranslationBook(locale, new Map(rows.map((row) => [row.sourceHash, { text: row.text, doc: row.doc }])));
