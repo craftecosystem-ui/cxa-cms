@@ -508,6 +508,36 @@ function fragmentSelects(code: string, kept: string, name: string): string[] | n
   return [...new Set(selects)];
 }
 
+/**
+ * A `.select(...)` argument list with every same-file `...COLUMNS` spread of an array literal pasted in.
+ *
+ * A route that reads the same columns from several handlers names them once, `const EVENT_COLUMNS = [
+ * "id", …, "coverScreens", … ] as const`, and selects `.select(...EVENT_COLUMNS)`. Reading only the
+ * literal arguments sees a spread and no framing column, and calls a framed query unframed. Same file and
+ * one level only, as `expandSpreads` is, for the same reasons.
+ */
+function withArraySpreads(code: string, kept: string, args: string): string {
+  let out = args;
+  for (const spread of args.matchAll(/\.\.\.([A-Za-z_$][\w$]*)/g)) {
+    const declaration = new RegExp(`\\bconst\\s+${spread[1]}\\s*(?::[^=]*)?=\\s*\\[`).exec(code);
+    if (!declaration) continue;
+    const open = declaration.index + declaration[0].length - 1;
+    let depth = 0;
+    for (let close = open; close < code.length; close += 1) {
+      const char = code[close];
+      if (char === "[") depth += 1;
+      else if (char === "]") {
+        depth -= 1;
+        if (depth === 0) {
+          out += `, ${kept.slice(open + 1, close)}`;
+          break;
+        }
+      }
+    }
+  }
+  return out;
+}
+
 function matchBrace(code: string, open: number): number {
   let depth = 0;
   for (let cursor = open; cursor < code.length; cursor += 1) {
@@ -743,7 +773,7 @@ for (const file of files) {
     const relation = group(match, 1, "a Prisma 8 relation include");
     relationSelects += 1;
     const chain = chainAround(code, match.index);
-    const selects = chainCalls(code, kept, chain, "select");
+    const selects = chainCalls(code, kept, chain, "select").map((args) => withArraySpreads(code, kept, args));
     let narrowed = selects.length > 0;
     for (const withArgs of chainCalls(code, kept, chain, "with")) {
       const name = /^\s*([A-Za-z_$][\w$]*)\s*$/.exec(withArgs)?.[1];
