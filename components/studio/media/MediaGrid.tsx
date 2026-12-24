@@ -252,6 +252,7 @@ export const MEDIA_ENDPOINTS = {
   detail: (id: string) => `/api/studio/media/${encodeURIComponent(id)}`,
   presign: "/api/studio/media/presign",
   replace: (id: string) => `/api/studio/media/${encodeURIComponent(id)}/replace`,
+  derive: (id: string) => `/api/studio/media/${encodeURIComponent(id)}/derive`,
   duplicates: "/api/studio/media/duplicates",
   tags: "/api/studio/media/tags",
   folders: "/api/studio/media/folders",

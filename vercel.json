@@ -32,6 +32,10 @@
       "memory": 2048,
       "maxDuration": 300
     },
+    "app/api/studio/media/[id]/derive/route.ts": {
+      "memory": 2048,
+      "maxDuration": 300
+    },
     "app/api/studio/files/route.ts": {
       "maxDuration": 60
     },

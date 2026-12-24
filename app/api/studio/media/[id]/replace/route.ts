@@ -28,6 +28,7 @@ import { sha256Hex } from "@/lib/storage/upload-limits";
 import { UploadTicketField, verifyUploadTicket } from "@/lib/storage/upload-ticket";
 import {
   DERIVABLE_MIME_TYPES,
+  DERIVE_MAX_BYTES,
   generateDerivatives,
   isSvg,
   probeImage
@@ -87,8 +88,6 @@ import { formatBytes } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-/** ⚠ Mirrors `DERIVE_MAX_BYTES` in media/complete. Above this, no smaller versions are made. */
-const DERIVE_MAX_BYTES = 80 * 1024 * 1024;
 
 /** ⚠ Mirrors `PROBE_MAX_BYTES` in media/complete. Above this, a non-derivable image is not probed. */
 const PROBE_MAX_BYTES = 128 * 1024 * 1024;

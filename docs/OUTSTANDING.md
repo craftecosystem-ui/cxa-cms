@@ -127,9 +127,6 @@ fix each one needs.
 - **The redirects screen's "Followed" count under-counts.** `findPageRedirect()` in `lib/pages.ts` runs
   inside a render (prerender included) and deliberately does not write, so a working redirect can read
   0. Fix: count on the way through, in the proxy or a route handler, never in a render.
-- **Smaller image sizes are never regenerated.** A picture above `DERIVE_MAX_BYTES`, or one whose sizes
-  failed, keeps serving the full-size file; the only remedy is replacing it. Fix: a "make sizes again"
-  action on the media item.
 - **A category or tag rename reindexes at most `REINDEX_LIMIT` articles at once.** The rest keep their
   old label in the site search until the next *Rebuild index*. Fix: queue the remainder.
 
