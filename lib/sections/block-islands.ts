@@ -24,7 +24,7 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 
 /** The cinematic presentation of the story block renders a different set of pieces from the plain one. */
 export const CINEMATIC_STORY_KEY = "STORY_SCROLL_CINEMATIC";

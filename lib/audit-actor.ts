@@ -1,5 +1,3 @@
-import type { Prisma } from "@prisma/client";
-
 /**
  * Naming the person behind an audit row.
  *
@@ -101,11 +99,19 @@ export function auditActorLabel(row: AuditActorColumns, fallback: string = DELET
   return name || email || (isScheduledJobRow(row) ? SCHEDULED_JOB_LABEL : fallback);
 }
 
+/** A case-insensitive substring match, in the Prisma 7 `where` spelling. */
+type InsensitiveContains = { contains: string; mode: "insensitive" };
+
 /**
  * The search clause for "rows by somebody whose address contains q": the recorded column, and the join
  * for the rows that do not have one.
+ *
+ * Plain Prisma 7 `where` data, for the audit queries still on Prisma 7. The Prisma 8 condition is
+ * `auditActorEmailSearchConditions` in lib/audit-accounts.ts, which is server-only.
  */
-export function auditActorEmailSearch(q: string): Prisma.AuditLogWhereInput[] {
+export function auditActorEmailSearch(
+  q: string
+): [{ actorEmail: InsensitiveContains }, { actor: { is: { email: InsensitiveContains } } }] {
   return [
     { actorEmail: { contains: q, mode: "insensitive" } },
     { actor: { is: { email: { contains: q, mode: "insensitive" } } } }

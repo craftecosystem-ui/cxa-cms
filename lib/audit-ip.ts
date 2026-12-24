@@ -1,6 +1,7 @@
 import { createHash, createHmac, hkdfSync } from "node:crypto";
-import type { Prisma } from "@prisma/client";
+import type { Condition, ModelAccessor } from "@prisma/orm-postgres/orm-client";
 import { normaliseIp } from "@/lib/request-ip";
+import type { Contract } from "@/prisma/contract.d";
 
 /**
  * The audit log's network fingerprint: a keyed hash of the client address, stored BESIDE the address.
@@ -220,13 +221,26 @@ export function fingerprintSearchHex(input: string): string | null {
  * have been stored under. Empty when `q` is not a whole IP address: part of an address is not searched
  * as one (it would still match `entityLabel` / `entityId` through the ordinary text search).
  */
-export function auditIpSearchClauses(q: string, env: AuditIpEnv = process.env): Prisma.AuditLogWhereInput[] {
+export function auditIpSearchClauses(q: string, env: AuditIpEnv = process.env): AuditIpClause[] {
   const typed = q.trim();
   const address = normaliseIp(typed);
   if (!address) return [];
-  const clauses: Prisma.AuditLogWhereInput[] = [{ ipAddress: address }];
+  const clauses: AuditIpClause[] = [{ ipAddress: address }];
   if (typed !== address) clauses.push({ ipAddress: typed });
   const candidates = auditIpHashCandidates(address, env);
   if (candidates.length > 0) clauses.push({ ipHash: { in: candidates } });
   return clauses;
+}
+
+/** One of `auditIpSearchClauses`' clauses: plain data, which Prisma 7's `where` takes as it is. */
+export type AuditIpClause = { ipAddress: string } | { ipHash: { in: string[] } };
+
+/** The same clauses as Prisma 8 conditions on `AuditLog`, to be combined with `or(...)`. */
+export function auditIpSearchConditions(
+  q: string,
+  env: AuditIpEnv = process.env
+): Array<(log: ModelAccessor<Contract, "AuditLog", "public">) => Condition<Contract>> {
+  return auditIpSearchClauses(q, env).map((clause) =>
+    "ipAddress" in clause ? (log) => log.ipAddress.eq(clause.ipAddress) : (log) => log.ipHash.in(clause.ipHash.in)
+  );
 }

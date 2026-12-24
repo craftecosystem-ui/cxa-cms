@@ -1,10 +1,11 @@
 import "server-only";
-import { Prisma, type Role } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 
 import { conflict, forbidden } from "@/lib/api";
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
-import { countActiveByRole, domainKeyOf, normaliseEmail } from "@/lib/auth/access";
-import { prisma } from "@/lib/db";
+import { countActiveByRole, countActiveWithRole, domainKeyOf, normaliseEmail } from "@/lib/auth/access";
+import { db } from "@/lib/db";
+import type { Role } from "@/lib/enums";
 import { canEraseAccount, type PermissionSubject } from "@/lib/permissions";
 import { found } from "@/lib/studio/crud";
 
@@ -69,36 +70,36 @@ const RACE =
   "Somebody else changed an administrator's account at the same moment. Nothing has been deleted — " +
   "reload the screen and try again.";
 
-const targetSelect = {
-  id: true,
-  name: true,
-  email: true,
-  title: true,
-  role: true,
-  isActive: true,
-  avatarId: true,
-  twoFactorEnabled: true,
-  lastLoginAt: true,
-  createdAt: true,
-  deletedAt: true,
-  erasedAt: true,
-  _count: {
-    select: {
-      sessions: true,
-      oauthAccounts: true,
-      locks: true,
-      authoredPosts: true,
-      revisions: true,
-      uploadedMedia: true,
-      uploadedFiles: true,
-      announcements: true,
-      assignedInquiries: true,
-      auditLogs: true,
-      accessGrantsAdded: true,
-      accessGrantsRevoked: true
-    }
-  }
-} as const satisfies Prisma.UserSelect;
+/** The account and how much points at it. Each relation comes back as its count. */
+const targetSelect = db.orm.public.User.fragment((user) =>
+  user
+    .select(
+      "id",
+      "name",
+      "email",
+      "title",
+      "role",
+      "isActive",
+      "avatarId",
+      "twoFactorEnabled",
+      "lastLoginAt",
+      "createdAt",
+      "deletedAt",
+      "erasedAt"
+    )
+    .include("sessions", (rows) => rows.count())
+    .include("oauthAccounts", (rows) => rows.count())
+    .include("locks", (rows) => rows.count())
+    .include("authoredPosts", (rows) => rows.count())
+    .include("revisions", (rows) => rows.count())
+    .include("uploadedMedia", (rows) => rows.count())
+    .include("uploadedFiles", (rows) => rows.count())
+    .include("announcements", (rows) => rows.count())
+    .include("assignedInquiries", (rows) => rows.count())
+    .include("auditLogs", (rows) => rows.count())
+    .include("accessGrantsAdded", (rows) => rows.count())
+    .include("accessGrantsRevoked", (rows) => rows.count())
+);
 
 export interface EraseAccountInput {
   context: AuditContext;
@@ -167,10 +168,7 @@ export async function eraseAccount(input: EraseAccountInput): Promise<EraseAccou
     );
   }
 
-  const target = found(
-    await prisma.user.findUnique({ where: { id: targetId }, select: targetSelect }),
-    "That account"
-  );
+  const target = found(await db.orm.public.User.where({ id: targetId }).with(targetSelect).first(), "That account");
   if (target.erasedAt) throw conflict("That account has already been deleted permanently.");
 
   const email = normaliseEmail(target.email);
@@ -186,28 +184,38 @@ export async function eraseAccount(input: EraseAccountInput): Promise<EraseAccou
   const removesMasterAdmin = counted && target.role === "MASTER_ADMIN";
 
   // The early answers, for a readable refusal. The guards that hold are inside the transaction.
-  if (removesMasterAdmin && (await countActiveByRole(prisma as never, "MASTER_ADMIN")) <= 1) {
+  if (removesMasterAdmin && (await countActiveWithRole(db, "MASTER_ADMIN")) <= 1) {
     throw conflict(LAST_MASTER_ADMIN_ERASE);
   }
-  if (removesAdministrator && (await countActiveByRole(prisma as never, "ADMINISTRATOR")) <= 1) {
+  if (removesAdministrator && (await countActiveWithRole(db, "ADMINISTRATOR")) <= 1) {
     throw conflict(LAST_ADMINISTRATOR_ERASE);
   }
 
-  const ownGrants = await prisma.studioAccess.findMany({
-    where: { email, kind: "EMAIL" },
-    select: { id: true, grantedRole: true, revokedAt: true }
-  });
+  const ownGrants = await db.orm.public.StudioAccess.where({ email, kind: "EMAIL" })
+    .select("id", "grantedRole", "revokedAt")
+    .all();
   const holdsMasterGrant = ownGrants.some((grant) => grant.grantedRole === "MASTER_ADMIN" && grant.revokedAt === null);
 
   const domainKey = domainKeyOf(email);
   const domainEntry = domainKey
-    ? await prisma.studioAccess.findFirst({
-        where: { email: domainKey, kind: "DOMAIN", revokedAt: null },
-        select: { email: true }
-      })
+    ? await db.orm.public.StudioAccess.where({ email: domainKey, kind: "DOMAIN", revokedAt: null }).select("email").first()
     : null;
 
-  const counts = target._count;
+  // The same twelve keys, in the same order, as the `_count` this used to be: the audit row keeps them.
+  const counts = {
+    sessions: target.sessions,
+    oauthAccounts: target.oauthAccounts,
+    locks: target.locks,
+    authoredPosts: target.authoredPosts,
+    revisions: target.revisions,
+    uploadedMedia: target.uploadedMedia,
+    uploadedFiles: target.uploadedFiles,
+    announcements: target.announcements,
+    assignedInquiries: target.assignedInquiries,
+    auditLogs: target.auditLogs,
+    accessGrantsAdded: target.accessGrantsAdded,
+    accessGrantsRevoked: target.accessGrantsRevoked
+  };
   const contentKept =
     counts.authoredPosts +
     counts.revisions +

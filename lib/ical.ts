@@ -68,7 +68,7 @@
  * the path is exported rather than typed out in two places.
  */
 
-import type { EventMode } from "@prisma/client";
+import type { EventMode } from "@/lib/enums";
 
 import {
   CENTRE_TIME_ZONE,
@@ -252,7 +252,7 @@ function uriProp(name: string, value: string | null | undefined): string[] {
 }
 
 /** Exactly what a VEVENT needs. Deliberately a plain shape, so the route's `select` is the only place
- *  that knows about Prisma. */
+ *  that knows about the database. */
 export interface CalendarEvent {
   id: string;
   slug: string;

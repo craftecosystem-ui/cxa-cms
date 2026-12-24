@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { prisma } from "@/lib/db";
-import { assembleNavigation, type SiteNavigation } from "@/lib/navigation";
+import { db } from "@/lib/db";
+import { assembleNavigation, type NavigationRow, type SiteNavigation } from "@/lib/navigation";
 
 /**
  * Reading the navigation tree out of the database.
@@ -34,18 +34,18 @@ export const getNavigation = cache(async (): Promise<SiteNavigation> => {
    * ⚠ IT DOES NOT MASK A RUNTIME OUTAGE. A page that also reads content still fails on that query and
    * returns a 500 as it should; this only stops the MENU from being what decides it.
    */
-  const rows = await prisma.navigationItem
-    .findMany({
-      where: { isVisible: true },
-      orderBy: [{ position: "asc" }, { label: "asc" }]
-    })
-    .catch((error: unknown) => {
-      console.error(
-        "[navigation] the menu could not be read, so the shipped default is being used. " +
-          `Reason: ${error instanceof Error ? error.message : String(error)}`
-      );
-      return [] as Awaited<ReturnType<typeof prisma.navigationItem.findMany>>;
-    });
+  let rows: readonly NavigationRow[];
+  try {
+    rows = await db.orm.public.NavigationItem.where({ isVisible: true })
+      .orderBy([(item) => item.position.asc(), (item) => item.label.asc()])
+      .all();
+  } catch (error) {
+    console.error(
+      "[navigation] the menu could not be read, so the shipped default is being used. " +
+        `Reason: ${error instanceof Error ? error.message : String(error)}`
+    );
+    rows = [];
+  }
 
   return assembleNavigation(rows);
 });

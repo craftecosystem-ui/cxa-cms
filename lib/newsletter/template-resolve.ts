@@ -1,9 +1,11 @@
 import "server-only";
-import type { NewsletterTemplate, Prisma } from "@prisma/client";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { PUBLICATION_KIND_LABELS, doiUrl } from "@/app/(site)/publications/filters";
 import { CENTRE_TIME_ZONE, EVENT_MODES, centreYear, centreZoneName, describeEventDates, eventIsUpcoming, formatCentreTime } from "@/components/site/EventDateBlock";
-import { liveStatusWhere, livePublishableWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
+import type { NewsletterTemplate } from "@/lib/enums";
 import { siteUrl } from "@/lib/env";
 import { eventCalendarHref } from "@/lib/ical";
 import { getNavigation } from "@/lib/navigation-server";
@@ -11,7 +13,7 @@ import { REFERENCE_LINKS } from "@/lib/navigation";
 import { renderAnnouncementEmail, ANNOUNCEMENT_PICTURE, ANNOUNCEMENT_PICTURE_SINGLE } from "@/lib/newsletter/email-announcement";
 import { DISPATCH_CRAFT_IMAGE, DISPATCH_MOSAIC, DISPATCH_STORY_IMAGE, renderDispatchEmail } from "@/lib/newsletter/email-dispatch";
 import { FIELD_NOTES_AVATAR, FIELD_NOTES_HERO, FIELD_NOTES_MORE, FIELD_NOTES_PAIR, FIELD_NOTES_PAIR_SINGLE, renderFieldNotesEmail } from "@/lib/newsletter/email-field-notes";
-import { EMAIL_MEDIA_SELECT, emailImage, type EmailImageLinks, type EmailMediaRow, type ImageBox } from "@/lib/newsletter/email-images";
+import { EMAIL_MEDIA, emailImage, type EmailImageLinks, type EmailMediaRow, type ImageBox } from "@/lib/newsletter/email-images";
 import { INVITATION_BANNER, INVITATION_SPEAKER, renderInvitationEmail } from "@/lib/newsletter/email-invitation";
 import { mosaicSlots, type EmailFrame, type EmailImage, type EmailLink, type TemplateIssue } from "@/lib/newsletter/email-kit";
 import type { RenderedIssueEmail } from "@/lib/newsletter/email-layout";
@@ -57,72 +59,68 @@ export interface RenderIssueOptions {
   mediaIds?: Set<string>;
 }
 
+/** The two JSON columns are `unknown`: the issue comes from either client, and both are parsed before use. */
 export interface DesignedIssue {
   title: string;
   preheader: string | null;
-  body: Prisma.JsonValue | null;
+  body: unknown;
   template: DesignedTemplate;
-  templateData: Prisma.JsonValue | null;
+  templateData: unknown;
 }
 
-const POST_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  excerpt: true,
-  readingMinutes: true,
-  cover: { select: EMAIL_MEDIA_SELECT },
-  category: { select: { name: true } },
-  author: { select: { name: true, avatar: { select: EMAIL_MEDIA_SELECT } } }
-} as const satisfies Prisma.PostSelect;
+const POST_SELECT = db.orm.public.Post.fragment((post) =>
+  post
+    .select("id", "slug", "title", "subtitle", "excerpt", "readingMinutes")
+    .include("cover", (cover) => cover.with(EMAIL_MEDIA))
+    .include("category", (category) => category.select("name"))
+    .include("author", (author) => author.select("name").include("avatar", (avatar) => avatar.with(EMAIL_MEDIA)))
+);
 
-const EVENT_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  summary: true,
-  mode: true,
-  venue: true,
-  address: true,
-  startsAt: true,
-  endsAt: true,
-  registrationUrl: true,
-  isRegistrationOpen: true,
-  registrationOpensAt: true,
-  registrationClosesAt: true,
-  capacity: true,
-  cover: { select: EMAIL_MEDIA_SELECT },
-  agenda: { orderBy: { position: "asc" }, select: { title: true, speaker: true, startsAt: true } },
-  speakers: {
-    orderBy: { position: "asc" },
-    where: { person: liveStatusWhere() },
-    select: { role: true, person: { select: { name: true, designation: true, department: true, photo: { select: EMAIL_MEDIA_SELECT } } } }
-  }
-} as const satisfies Prisma.CoeEventSelect;
+const EVENT_SELECT = db.orm.public.CoeEvent.fragment((event) =>
+  event
+    .select(
+      "id",
+      "slug",
+      "title",
+      "summary",
+      "mode",
+      "venue",
+      "address",
+      "startsAt",
+      "endsAt",
+      "registrationUrl",
+      "isRegistrationOpen",
+      "registrationOpensAt",
+      "registrationClosesAt",
+      "capacity"
+    )
+    .include("cover", (cover) => cover.with(EMAIL_MEDIA))
+    .include("agenda", (agenda) => agenda.orderBy((item) => item.position.asc()).select("title", "speaker", "startsAt"))
+    .include("speakers", (speakers) =>
+      speakers
+        .where((speaker) => speaker.person.some(liveStatusWhere()))
+        .orderBy((speaker) => speaker.position.asc())
+        .select("role")
+        .include("person", (person) =>
+          person.select("name", "designation", "department").include("photo", (photo) => photo.with(EMAIL_MEDIA))
+        )
+    )
+);
 
-const CRAFT_SELECT = {
-  id: true,
-  slug: true,
-  name: true,
-  summary: true,
-  cover: { select: EMAIL_MEDIA_SELECT }
-} as const satisfies Prisma.CraftSelect;
+const CRAFT_SELECT = db.orm.public.Craft.fragment((craft) =>
+  craft.select("id", "slug", "name", "summary").include("cover", (cover) => cover.with(EMAIL_MEDIA))
+);
 
-const PUBLICATION_SELECT = {
-  id: true,
-  slug: true,
-  kind: true,
-  title: true,
-  authorLine: true,
-  venue: true,
-  year: true,
-  doi: true
-} as const satisfies Prisma.PublicationSelect;
+const PUBLICATION_SELECT = db.orm.public.Publication.fragment((publication) =>
+  publication.select("id", "slug", "kind", "title", "authorLine", "venue", "year", "doi")
+);
 
-type PostRow = Prisma.PostGetPayload<{ select: typeof POST_SELECT }>;
-type EventRow = Prisma.CoeEventGetPayload<{ select: typeof EVENT_SELECT }>;
-type CraftRow = Prisma.CraftGetPayload<{ select: typeof CRAFT_SELECT }>;
+type PostRow = CollectionRowOf<ReturnType<typeof POST_SELECT>>;
+type EventRead = CollectionRowOf<ReturnType<typeof EVENT_SELECT>>;
+type SpeakerRead = EventRead["speakers"][number];
+type SpeakerRow = SpeakerRead & { person: NonNullable<SpeakerRead["person"]> };
+type EventRow = Omit<EventRead, "speakers"> & { speakers: SpeakerRow[] };
+type CraftRow = CollectionRowOf<ReturnType<typeof CRAFT_SELECT>>;
 
 function inOrder<T extends { id: string }>(ids: readonly string[], rows: readonly T[]): T[] {
   const byId = new Map(rows.map((row) => [row.id, row]));
@@ -131,25 +129,49 @@ function inOrder<T extends { id: string }>(ids: readonly string[], rows: readonl
 
 async function posts(ids: readonly string[]): Promise<PostRow[]> {
   if (ids.length === 0) return [];
-  const rows = await prisma.post.findMany({ where: { id: { in: [...ids] }, ...livePublishableWhere() }, select: POST_SELECT });
+  const rows = await db.orm.public.Post.where((post) => post.id.in(ids))
+    .where(livePublishable())
+    .with(POST_SELECT)
+    .all()
+    .toArray();
   return inOrder(ids, rows);
 }
 
 async function events(ids: readonly string[]): Promise<EventRow[]> {
   if (ids.length === 0) return [];
-  const rows = await prisma.coeEvent.findMany({ where: { id: { in: [...ids] }, ...liveStatusWhere() }, select: EVENT_SELECT });
-  return inOrder(ids, rows);
+  const rows = await db.orm.public.CoeEvent.where((event) => event.id.in(ids))
+    .where(liveStatusWhere())
+    .with(EVENT_SELECT)
+    .all()
+    .toArray();
+  // Every speaker read has a person: the include keeps only those whose person is live. The filter says
+  // so to the compiler, which types an included relation as possibly missing.
+  return inOrder(
+    ids,
+    rows.map((event) => ({
+      ...event,
+      speakers: event.speakers.filter((speaker): speaker is SpeakerRow => speaker.person !== null)
+    }))
+  );
 }
 
 async function crafts(ids: readonly string[]): Promise<CraftRow[]> {
   if (ids.length === 0) return [];
-  const rows = await prisma.craft.findMany({ where: { id: { in: [...ids] }, ...liveStatusWhere() }, select: CRAFT_SELECT });
+  const rows = await db.orm.public.Craft.where((craft) => craft.id.in(ids))
+    .where(liveStatusWhere())
+    .with(CRAFT_SELECT)
+    .all()
+    .toArray();
   return inOrder(ids, rows);
 }
 
 async function media(ids: readonly string[]): Promise<EmailMediaRow[]> {
   if (ids.length === 0) return [];
-  const rows = await prisma.mediaAsset.findMany({ where: { id: { in: [...ids] }, deletedAt: null }, select: EMAIL_MEDIA_SELECT });
+  const rows = await db.orm.public.MediaAsset.where((asset) => asset.id.in(ids))
+    .where({ deletedAt: null })
+    .with(EMAIL_MEDIA)
+    .all()
+    .toArray();
   return inOrder(ids, rows);
 }
 
@@ -437,7 +459,14 @@ async function research(data: ResearchData, origin: string) {
   const rows =
     ids.length === 0
       ? []
-      : inOrder(ids, await prisma.publication.findMany({ where: { id: { in: ids }, ...liveStatusWhere() }, select: PUBLICATION_SELECT }));
+      : inOrder(
+          ids,
+          await db.orm.public.Publication.where((publication) => publication.id.in(ids))
+            .where(liveStatusWhere())
+            .with(PUBLICATION_SELECT)
+            .all()
+            .toArray()
+        );
   const findings = new Map(data.papers.map((paper) => [paper.id, paper.finding]));
   const dataHref = data.dataHref ? absolute(origin, data.dataHref) : null;
   return {
@@ -491,21 +520,29 @@ async function announcement(data: AnnouncementData, origin: string, contactEmail
  * built round (the lead story, the event, the papers) is no longer published. The readiness check in
  * lib/newsletter/issue-readiness.ts only sees ids, so the enqueue and the studio's held reasons ask this too.
  */
-export async function designedIssueProblem(issue: { template: NewsletterTemplate; templateData: Prisma.JsonValue | null }): Promise<IssueSendProblem | null> {
+export async function designedIssueProblem(issue: { template: NewsletterTemplate; templateData: unknown }): Promise<IssueSendProblem | null> {
   switch (issue.template) {
     case "DISPATCH": {
       const { leadId } = readTemplateData("DISPATCH", issue.templateData);
-      if (!leadId || (await prisma.post.count({ where: { id: leadId, ...livePublishableWhere() } })) > 0) return null;
+      if (!leadId || (await db.orm.public.Post.where({ id: leadId }).where(livePublishable()).aggregate((count) => ({ n: count.count() }))).n > 0) return null;
       return { field: "templateData.leadId", message: "The lead story is not published. Publish it or choose another." };
     }
     case "INVITATION": {
       const { eventId } = readTemplateData("INVITATION", issue.templateData);
-      if (!eventId || (await prisma.coeEvent.count({ where: { id: eventId, ...liveStatusWhere() } })) > 0) return null;
+      if (!eventId || (await db.orm.public.CoeEvent.where({ id: eventId, ...liveStatusWhere() }).aggregate((count) => ({ n: count.count() }))).n > 0) return null;
       return { field: "templateData.eventId", message: "The event is not published. Publish it or choose another." };
     }
     case "RESEARCH": {
       const ids = readTemplateData("RESEARCH", issue.templateData).papers.map((paper) => paper.id);
-      if (ids.length === 0 || (await prisma.publication.count({ where: { id: { in: ids }, ...liveStatusWhere() } })) > 0) return null;
+      if (
+        ids.length === 0 ||
+        (
+          await db.orm.public.Publication.where((publication) => publication.id.in(ids))
+            .where(liveStatusWhere())
+            .aggregate((count) => ({ n: count.count() }))
+        ).n > 0
+      )
+        return null;
       return { field: "templateData.papers", message: "None of the chosen papers is published. Publish one or choose others." };
     }
     default:

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { sendUnsubscribeReceipt } from "@/lib/newsletter/delivery";
 import type { NewsletterTokenSubscriber } from "@/lib/newsletter/tokens";
 
@@ -35,35 +35,32 @@ export async function unsubscribeAddress(
     receipt: boolean;
   }
 ): Promise<UnsubscribeOutcome> {
-  const row = await prisma.newsletterSubscriber.findUnique({
-    where: subscriber,
-    select: { id: true, email: true, emailKey: true, status: true, deletedAt: true }
-  });
+  const row = await db.orm.public.NewsletterSubscriber.where(subscriber)
+    .select("id", "email", "emailKey", "status", "deletedAt")
+    .first();
 
   if (!row || row.deletedAt !== null) return "not-found";
   if (row.status === "UNSUBSCRIBED") return "already";
 
-  const changed = await prisma.newsletterSubscriber.updateMany({
-    where: { id: row.id, status: { in: ["PENDING", "CONFIRMED"] }, deletedAt: null },
-    data: {
+  const changed = await db.orm.public.NewsletterSubscriber.where({ id: row.id, deletedAt: null })
+    .where((candidate) => candidate.status.in(["PENDING", "CONFIRMED"]))
+    .updateAndCount({
       status: "UNSUBSCRIBED",
       unsubscribedAt: new Date(),
       // ⚠ Security-relevant: an unspent confirmation link must not be able to put them back.
       confirmationToken: null,
       confirmationExpiresAt: null
-    }
-  });
+    });
 
-  if (changed.count === 0) return "already";
+  if (changed === 0) return "already";
 
   /**
    * Anything still queued for this address is now addressed to somebody who asked to stop. The drain
    * would suppress each row when it reached it; doing it here means the studio's counts say so at once.
    */
-  await prisma.newsletterDelivery.updateMany({
-    where: { subscriberId: row.id, state: "RECORDED", kind: { in: ["ISSUE", "WELCOME", "ALREADY_SUBSCRIBED"] } },
-    data: { state: "SUPPRESSED", error: "The subscriber unsubscribed before this was sent." }
-  });
+  await db.orm.public.NewsletterDelivery.where({ subscriberId: row.id, state: "RECORDED" })
+    .where((delivery) => delivery.kind.in(["ISSUE", "WELCOME", "ALREADY_SUBSCRIBED"]))
+    .updateAndCount({ state: "SUPPRESSED", error: "The subscriber unsubscribed before this was sent." });
 
   if (options.receipt && row.status === "CONFIRMED") {
     await sendUnsubscribeReceipt({ to: row.email, emailKey: row.emailKey, subscriberId: row.id });

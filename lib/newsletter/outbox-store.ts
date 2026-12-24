@@ -1,9 +1,9 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
-import { Prisma, type NewsletterMailKind } from "@prisma/client";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { NewsletterMailKind } from "@/lib/enums";
 import type { SendDisposition } from "@/lib/newsletter/mail-errors";
 
 /**
@@ -82,7 +82,9 @@ export interface ClaimedRow {
  */
 export async function claimDueRows(limit: number, token: string): Promise<ClaimedRow[]> {
   if (limit <= 0) return [];
-  return prisma.$queryRaw<ClaimedRow[]>(Prisma.sql`
+  const deliveries = db.sql.public.newsletter_deliveries.columns;
+  return db.query(
+    db.raw.sql`
     WITH picked AS (
       SELECT id
       FROM newsletter_deliveries
@@ -100,7 +102,18 @@ export async function claimDueRows(limit: number, token: string): Promise<Claime
     FROM picked
     WHERE d.id = picked.id
     RETURNING d.id, d.kind, d."emailKey", d."subscriberId", d."issueId", d.attempts, d."createdAt"
-  `);
+  `
+      .returnsRow({
+        id: deliveries.id,
+        kind: deliveries.kind,
+        emailKey: deliveries.emailKey,
+        subscriberId: deliveries.subscriberId,
+        issueId: deliveries.issueId,
+        attempts: deliveries.attempts,
+        createdAt: deliveries.createdAt
+      })
+      .build()
+  );
 }
 
 /**
@@ -112,27 +125,26 @@ export async function claimDueRows(limit: number, token: string): Promise<Claime
 export async function releaseStaleClaims(now: Date = new Date()): Promise<{ released: number; abandoned: number }> {
   const cutoff = new Date(now.getTime() - STALE_CLAIM_MS);
 
-  const abandoned = await prisma.newsletterDelivery.updateMany({
-    where: { state: "SENDING", claimedAt: { lt: cutoff }, attempts: { gte: MAX_SEND_ATTEMPTS } },
-    data: {
+  const abandoned = await db.orm.public.NewsletterDelivery.where({ state: "SENDING" })
+    .where((delivery) => delivery.claimedAt.lt(cutoff))
+    .where((delivery) => delivery.attempts.gte(MAX_SEND_ATTEMPTS))
+    .updateAndCount({
       state: "FAILED",
       claimToken: null,
       claimedAt: null,
       error: "The send did not finish after the maximum number of attempts, so it was given up."
-    }
-  });
+    });
 
-  const released = await prisma.newsletterDelivery.updateMany({
-    where: { state: "SENDING", claimedAt: { lt: cutoff } },
-    data: { state: "RECORDED", claimToken: null, claimedAt: null, nextAttemptAt: now }
-  });
+  const released = await db.orm.public.NewsletterDelivery.where({ state: "SENDING" })
+    .where((delivery) => delivery.claimedAt.lt(cutoff))
+    .updateAndCount({ state: "RECORDED", claimToken: null, claimedAt: null, nextAttemptAt: now });
 
-  return { released: released.count, abandoned: abandoned.count };
+  return { released, abandoned };
 }
 
 /** Guard every settle on the claim, so a slow run cannot overwrite a fast one. See the header. */
-function claimed(id: string, token: string): Prisma.NewsletterDeliveryWhereInput {
-  return { id, claimToken: token, state: "SENDING" };
+function claimed(id: string, token: string) {
+  return db.orm.public.NewsletterDelivery.where({ id, claimToken: token, state: "SENDING" });
 }
 
 export async function markSent(
@@ -141,29 +153,28 @@ export async function markSent(
   provider: string,
   providerMessageId: string | null
 ): Promise<boolean> {
-  const result = await prisma.newsletterDelivery.updateMany({
-    where: claimed(id, token),
-    data: {
-      state: "SENT",
-      provider,
-      providerMessageId,
-      sentAt: new Date(),
-      error: null,
-      claimToken: null,
-      claimedAt: null,
-      nextAttemptAt: null
-    }
+  const settled = await claimed(id, token).updateAndCount({
+    state: "SENT",
+    provider,
+    providerMessageId,
+    sentAt: new Date(),
+    error: null,
+    claimToken: null,
+    claimedAt: null,
+    nextAttemptAt: null
   });
-  return result.count === 1;
+  return settled === 1;
 }
 
 /** Not sent, on purpose — the recipient can no longer be written to. */
 export async function markSuppressed(id: string, token: string, reason: string): Promise<boolean> {
-  const result = await prisma.newsletterDelivery.updateMany({
-    where: claimed(id, token),
-    data: { state: "SUPPRESSED", error: reason.slice(0, 1000), claimToken: null, claimedAt: null }
+  const settled = await claimed(id, token).updateAndCount({
+    state: "SUPPRESSED",
+    error: reason.slice(0, 1000),
+    claimToken: null,
+    claimedAt: null
   });
-  return result.count === 1;
+  return settled === 1;
 }
 
 /**
@@ -186,25 +197,21 @@ export async function markAttemptFailed(input: {
 
   if (input.disposition === "halt") {
     // Not the message's fault: the attempt is handed back so a configuration mistake cannot exhaust it.
-    const result = await prisma.newsletterDelivery.updateMany({
-      where: claimed(input.id, input.token),
-      data: {
-        state: "RECORDED",
-        provider: input.provider,
-        error,
-        attempts: { decrement: 1 },
-        nextAttemptAt: new Date(now.getTime() + HALT_PAUSE_MS),
-        claimToken: null,
-        claimedAt: null
-      }
-    });
-    return result.count === 1 ? "RECORDED" : null;
+    const settled = await claimed(input.id, input.token).updateAndCount((delivery, { fns }) => ({
+      state: "RECORDED",
+      provider: input.provider,
+      error,
+      attempts: fns.subtract(delivery.attempts, 1),
+      nextAttemptAt: new Date(now.getTime() + HALT_PAUSE_MS),
+      claimToken: null,
+      claimedAt: null
+    }));
+    return settled === 1 ? "RECORDED" : null;
   }
 
   const final = input.disposition === "reject" || input.attempts >= MAX_SEND_ATTEMPTS;
-  const result = await prisma.newsletterDelivery.updateMany({
-    where: claimed(input.id, input.token),
-    data: final
+  const settled = await claimed(input.id, input.token).updateAndCount(
+    final
       ? { state: "FAILED", provider: input.provider, error, claimToken: null, claimedAt: null, nextAttemptAt: null }
       : {
           state: "RECORDED",
@@ -214,8 +221,8 @@ export async function markAttemptFailed(input: {
           claimToken: null,
           claimedAt: null
         }
-  });
-  if (result.count !== 1) return null;
+  );
+  if (settled !== 1) return null;
   return final ? "FAILED" : "RECORDED";
 }
 
@@ -225,11 +232,14 @@ export async function markAttemptFailed(input: {
  */
 export async function releaseUnattempted(ids: readonly string[], token: string): Promise<number> {
   if (ids.length === 0) return 0;
-  const result = await prisma.newsletterDelivery.updateMany({
-    where: { id: { in: [...ids] }, claimToken: token, state: "SENDING" },
-    data: { state: "RECORDED", claimToken: null, claimedAt: null, attempts: { decrement: 1 } }
-  });
-  return result.count;
+  return db.orm.public.NewsletterDelivery.where((delivery) => delivery.id.in(ids))
+    .where({ claimToken: token, state: "SENDING" })
+    .updateAndCount((delivery, { fns }) => ({
+      state: "RECORDED",
+      claimToken: null,
+      claimedAt: null,
+      attempts: fns.subtract(delivery.attempts, 1)
+    }));
 }
 
 /**
@@ -248,19 +258,15 @@ export async function createClaimedRow(input: {
   issueId?: string | null;
   token: string;
 }): Promise<{ id: string; attempts: number }> {
-  const row = await prisma.newsletterDelivery.create({
-    data: {
-      subscriberId: input.subscriberId,
-      emailKey: input.emailKey,
-      kind: input.kind,
-      subject: input.subject,
-      issueId: input.issueId ?? null,
-      state: "SENDING",
-      claimToken: input.token,
-      claimedAt: new Date(),
-      attempts: 1
-    },
-    select: { id: true, attempts: true }
+  return db.orm.public.NewsletterDelivery.select("id", "attempts").create({
+    subscriberId: input.subscriberId,
+    emailKey: input.emailKey,
+    kind: input.kind,
+    subject: input.subject,
+    issueId: input.issueId ?? null,
+    state: "SENDING",
+    claimToken: input.token,
+    claimedAt: new Date(),
+    attempts: 1
   });
-  return row;
 }

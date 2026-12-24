@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 
 /**
  * The distinct values a studio filter offers — entity types in the audit log, enquiry forms, file and album
@@ -16,54 +16,59 @@ import { prisma } from "@/lib/db";
  * where `ORDER BY` puts it, exactly as it was one distinct value before.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
- * Each returns the query unawaited, so it can sit inside the callers' `prisma.$transaction([...])` batches.
+ * Each returns the query unawaited, so it can sit inside the callers' `Promise.all([...])` batches.
+ *
+ * ⚠ `aggregate()` needs one selector, so each counts its groups and the count is dropped: the callers read
+ * `{ <field> }[]`, which is what the `groupBy` with no aggregate gave them before.
  */
 
 /** The audit log's entity types, alphabetically, at most `take`. */
-export function auditEntityTypeOptions(take: number) {
-  return prisma.auditLog.groupBy({
-    by: ["entityType"],
-    orderBy: { entityType: "asc" },
-    take
-  });
+export async function auditEntityTypeOptions(take: number): Promise<{ entityType: string }[]> {
+  const groups = await db.orm.public.AuditLog.groupBy("entityType")
+    .orderBy((group) => group.entityType.asc())
+    .limit(take)
+    .aggregate((rows) => ({ n: rows.count() }));
+  return groups.map(({ entityType }) => ({ entityType }));
 }
 
 /** The forms enquiries in the inbox arrived through, alphabetically, at most `take`. */
-export function inquiryFormKeyOptions(take: number) {
-  return prisma.contactSubmission.groupBy({
-    by: ["formKey"],
-    where: { deletedAt: null },
-    orderBy: { formKey: "asc" },
-    take
-  });
+export async function inquiryFormKeyOptions(take: number): Promise<{ formKey: string }[]> {
+  const groups = await db.orm.public.ContactSubmission.where({ deletedAt: null })
+    .groupBy("formKey")
+    .orderBy((group) => group.formKey.asc())
+    .limit(take)
+    .aggregate((rows) => ({ n: rows.count() }));
+  return groups.map(({ formKey }) => ({ formKey }));
 }
 
 /** Categories used by files outside the recycle bin, alphabetically, at most `take`. */
-export function fileCategoryOptions(take: number) {
-  return prisma.fileAsset.groupBy({
-    by: ["category"],
-    where: { deletedAt: null, NOT: { category: null } },
-    orderBy: { category: "asc" },
-    take
-  });
+export async function fileCategoryOptions(take: number): Promise<{ category: string | null }[]> {
+  const groups = await db.orm.public.FileAsset.where({ deletedAt: null })
+    .where((file) => file.category.isNotNull())
+    .groupBy("category")
+    .orderBy((group) => group.category.asc())
+    .limit(take)
+    .aggregate((rows) => ({ n: rows.count() }));
+  return groups.map(({ category }) => ({ category }));
 }
 
 /** Categories used by albums outside the recycle bin, alphabetically, at most `take`. */
-export function albumCategoryOptions(take: number) {
-  return prisma.galleryAlbum.groupBy({
-    by: ["category"],
-    where: { deletedAt: null, NOT: { category: null } },
-    orderBy: { category: "asc" },
-    take
-  });
+export async function albumCategoryOptions(take: number): Promise<{ category: string | null }[]> {
+  const groups = await db.orm.public.GalleryAlbum.where({ deletedAt: null })
+    .where((album) => album.category.isNotNull())
+    .groupBy("category")
+    .orderBy((group) => group.category.asc())
+    .limit(take)
+    .aggregate((rows) => ({ n: rows.count() }));
+  return groups.map(({ category }) => ({ category }));
 }
 
 /** The years publications outside the recycle bin carry, newest first, at most `take`. */
-export function publicationYearOptions(take: number) {
-  return prisma.publication.groupBy({
-    by: ["year"],
-    where: { deletedAt: null },
-    orderBy: { year: "desc" },
-    take
-  });
+export async function publicationYearOptions(take: number): Promise<{ year: number }[]> {
+  const groups = await db.orm.public.Publication.where({ deletedAt: null })
+    .groupBy("year")
+    .orderBy((group) => group.year.desc())
+    .limit(take)
+    .aggregate((rows) => ({ n: rows.count() }));
+  return groups.map(({ year }) => ({ year }));
 }

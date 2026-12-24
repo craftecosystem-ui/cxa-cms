@@ -1,9 +1,11 @@
 import "server-only";
-import type { Prisma } from "@prisma/client";
+import { and, or, type Condition, type ModelAccessor, type ModelCallbackTools } from "@prisma/orm-postgres/orm-client";
 import { auditActorEmailSearch } from "@/lib/audit-actor";
-import { auditEmailHashCandidates, auditIpSearchClauses } from "@/lib/audit-ip";
+import { auditEmailHashCandidates, auditIpSearchClauses, auditIpSearchConditions } from "@/lib/audit-ip";
 import { describesAnAccount, lockHolderIds, type AccountRef, type AccountRowColumns } from "@/lib/audit-subject";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import { contains } from "@/lib/sql";
+import type { Contract } from "@/prisma/contract.d";
 
 /**
  * The database half of lib/audit-subject.ts: the joins that name the account an audit row is about by
@@ -29,11 +31,28 @@ export async function accountsForAuditRows(
     ...new Set(rows.flatMap((row) => (describesAnAccount(row) && row.entityId ? [row.entityId] : [])))
   ];
   if (ids.length === 0) return new Map();
-  const users = await prisma.user.findMany({
-    where: { id: { in: ids } },
-    select: { id: true, name: true, email: true }
-  });
+  const users = await db.orm.public.User.where((user) => user.id.in(ids)).select("id", "name", "email").all();
   return new Map(users.map((user) => [user.id, { name: user.name, email: user.email }]));
+}
+
+/** One clause of the audit text search in the Prisma 7 `where` spelling, for the queries still on it. */
+type AuditAccountClause =
+  | { entityType: "User"; entityId: { in: string[] } }
+  | { after: { path: string[]; equals: string } };
+
+/** One clause of the audit text search as a Prisma 8 condition on `AuditLog`. */
+export type AuditLogClause = (
+  log: ModelAccessor<Contract, "AuditLog", "public">,
+  tools: ModelCallbackTools<Contract, "AuditLog", "public">
+) => Condition<Contract>;
+
+/** The accounts whose current address contains `term`, at most `ACCOUNT_SEARCH_LIMIT`. */
+async function accountIdsMatching(term: string): Promise<string[]> {
+  const users = await db.orm.public.User.where((user) => user.email.ilike(contains(term)))
+    .select("id")
+    .limit(ACCOUNT_SEARCH_LIMIT)
+    .all();
+  return users.map((user) => user.id);
 }
 
 /**
@@ -41,18 +60,14 @@ export async function accountsForAuditRows(
  * hold one: rows about an account whose current address contains `q`, and — when `q` is a whole
  * address — refused sign-ins whose typed address fingerprints to it under any search key.
  */
-export async function auditAccountSearch(q: string): Promise<Prisma.AuditLogWhereInput[]> {
+export async function auditAccountSearch(q: string): Promise<AuditAccountClause[]> {
   const term = q.trim();
   if (term.length === 0) return [];
-  const clauses: Prisma.AuditLogWhereInput[] = [];
+  const clauses: AuditAccountClause[] = [];
 
-  const users = await prisma.user.findMany({
-    where: { email: { contains: term, mode: "insensitive" } },
-    select: { id: true },
-    take: ACCOUNT_SEARCH_LIMIT
-  });
-  if (users.length > 0) {
-    clauses.push({ entityType: "User", entityId: { in: users.map((user) => user.id) } });
+  const ids = await accountIdsMatching(term);
+  if (ids.length > 0) {
+    clauses.push({ entityType: "User", entityId: { in: ids } });
   }
 
   const fingerprints = term.includes("@") ? auditEmailHashCandidates(term) : [];
@@ -60,6 +75,37 @@ export async function auditAccountSearch(q: string): Promise<Prisma.AuditLogWher
     clauses.push({ after: { path: ["emailHash"], equals: candidate } });
   }
   return clauses;
+}
+
+/**
+ * `auditAccountSearch` as Prisma 8 conditions. The fingerprint clause compares the JSON value at
+ * `after.emailHash` with the candidate as a JSON string, which is what Prisma 7's `path` + `equals` sent.
+ */
+export async function auditAccountSearchConditions(q: string): Promise<AuditLogClause[]> {
+  const term = q.trim();
+  if (term.length === 0) return [];
+  const clauses: AuditLogClause[] = [];
+
+  const ids = await accountIdsMatching(term);
+  if (ids.length > 0) {
+    clauses.push((log) => and(log.entityType.eq("User"), log.entityId.in(ids)));
+  }
+
+  const fingerprints = term.includes("@") ? auditEmailHashCandidates(term) : [];
+  for (const candidate of fingerprints) {
+    clauses.push(
+      (log, { fns }) => fns.raw`${log.after} #> '{emailHash}' = to_jsonb(${candidate}::text)`.returns("pg/bool@1")
+    );
+  }
+  return clauses;
+}
+
+/** `auditActorEmailSearch` (lib/audit-actor.ts) as Prisma 8 conditions. */
+export function auditActorEmailSearchConditions(q: string): AuditLogClause[] {
+  return [
+    (log) => log.actorEmail.ilike(contains(q)),
+    (log) => log.actor.some((actor) => actor.email.ilike(contains(q)))
+  ];
 }
 
 /**
@@ -72,10 +118,7 @@ export async function lockHoldersForAuditRows(
 ): Promise<Map<string, AccountRef>> {
   const ids = lockHolderIds(rows);
   if (ids.length === 0) return new Map();
-  const users = await prisma.user.findMany({
-    where: { id: { in: ids } },
-    select: { id: true, name: true, email: true }
-  });
+  const users = await db.orm.public.User.where((user) => user.id.in(ids)).select("id", "name", "email").all();
   return new Map(users.map((user) => [user.id, { name: user.name, email: user.email }]));
 }
 
@@ -84,12 +127,27 @@ export async function lockHoldersForAuditRows(
  * the label and entity id, the actor's address (recorded, or joined), the account clauses above, and —
  * when `q` is a whole IP address — the rows from that address, exactly (`auditIpSearchClauses`).
  */
-export async function auditTextSearch(q: string): Promise<Prisma.AuditLogWhereInput[]> {
+export async function auditTextSearch(q: string) {
   return [
-    { entityLabel: { contains: q, mode: "insensitive" } },
-    { entityId: { contains: q, mode: "insensitive" } },
+    { entityLabel: { contains: q, mode: "insensitive" as const } },
+    { entityId: { contains: q, mode: "insensitive" as const } },
     ...auditActorEmailSearch(q),
     ...auditIpSearchClauses(q),
     ...(await auditAccountSearch(q))
   ];
+}
+
+/**
+ * `auditTextSearch` as ONE Prisma 8 condition: every clause above, OR-ed, which is how both audit screens
+ * use the list. `.where(await auditTextSearchCondition(q))`.
+ */
+export async function auditTextSearchCondition(q: string): Promise<AuditLogClause> {
+  const clauses: AuditLogClause[] = [
+    (log) => log.entityLabel.ilike(contains(q)),
+    (log) => log.entityId.ilike(contains(q)),
+    ...auditActorEmailSearchConditions(q),
+    ...auditIpSearchConditions(q),
+    ...(await auditAccountSearchConditions(q))
+  ];
+  return (log, tools) => or(...clauses.map((clause) => clause(log, tools)));
 }

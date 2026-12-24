@@ -4,8 +4,9 @@ import { cookies } from "next/headers";
 // `requireStudioCapability` below for why a page cannot simply throw the way a route handler does.
 import { forbidden as renderForbidden, redirect } from "next/navigation";
 import { cache } from "react";
-import type { Role, User } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { Role } from "@/lib/enums";
+import type { User } from "@/lib/models";
 import { forbidden, unauthorized } from "@/lib/api";
 import { ACCESS_COOKIE } from "./cookies";
 import { verifyAccessToken } from "./tokens";
@@ -70,16 +71,14 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
   const claims = await currentClaims();
   if (!claims) return null;
 
-  const user = await prisma.user.findUnique({
-    where: { id: claims.sub },
-    include: {
-      verticalGrants: {
-        where: { researchArea: { deletedAt: null } },
-        select: { researchAreaId: true },
-        orderBy: { researchAreaId: "asc" }
-      }
-    }
-  });
+  const user = await db.orm.public.User.where({ id: claims.sub })
+    .include("verticalGrants", (grants) =>
+      grants
+        .where((grant) => grant.researchArea.some({ deletedAt: null }))
+        .select("researchAreaId")
+        .orderBy((grant) => grant.researchAreaId.asc())
+    )
+    .first();
   if (!user || !user.isActive || user.deletedAt) return null;
 
   return toSessionUser(

@@ -1,6 +1,9 @@
 import "server-only";
 
-import type { PageSection, Prisma, SectionType } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+
+import type { SectionType } from "@/lib/enums";
+import type { PageSection } from "@/lib/models";
 
 /**
  * The LIVE PREVIEW DRAFT — one editor's unsaved blocks, held server-side just long enough for the
@@ -371,8 +374,8 @@ export function previewDraftSections(
       label: entry.label,
       // The one cast in this module. `data` is `unknown` on the wire because it is a JSON column and
       // nothing may assume its shape; the route has already parsed it against the schema for its type,
-      // which is the only guarantee `Prisma.JsonValue` was ever going to carry.
-      data: entry.data as Prisma.JsonValue,
+      // which is the only guarantee `JsonValue` was ever going to carry.
+      data: entry.data as JsonValue,
       isVisible: entry.isVisible
     });
   }

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { normaliseEmail } from "@/lib/newsletter/address";
 
 /**
@@ -63,12 +63,11 @@ export async function applySesFeedback(rawMessage: string, now: Date = new Date(
     const keys = addressesOf(bounce.bouncedRecipients);
     if (keys.length === 0) return { kind: "bounce", marked: 0 };
 
-    const marked = await prisma.newsletterSubscriber.updateMany({
-      where: { emailKey: { in: keys }, bouncedAt: null },
-      data: { bouncedAt: now }
-    });
+    const marked = await db.orm.public.NewsletterSubscriber.where((subscriber) => subscriber.emailKey.in(keys))
+      .where({ bouncedAt: null })
+      .updateAndCount({ bouncedAt: now });
     await suppressQueued(keys, "Mail to this address bounced permanently.");
-    return { kind: "bounce", marked: marked.count };
+    return { kind: "bounce", marked };
   }
 
   if (type === "Complaint") {
@@ -76,17 +75,15 @@ export async function applySesFeedback(rawMessage: string, now: Date = new Date(
     const keys = addressesOf(complaint.complainedRecipients);
     if (keys.length === 0) return { kind: "complaint", marked: 0 };
 
-    const marked = await prisma.newsletterSubscriber.updateMany({
-      where: { emailKey: { in: keys }, complainedAt: null },
-      data: { complainedAt: now }
-    });
+    const marked = await db.orm.public.NewsletterSubscriber.where((subscriber) => subscriber.emailKey.in(keys))
+      .where({ complainedAt: null })
+      .updateAndCount({ complainedAt: now });
     // The unsubscribe half, guarded so an existing unsubscribe date is not overwritten.
-    await prisma.newsletterSubscriber.updateMany({
-      where: { emailKey: { in: keys }, status: { in: ["PENDING", "CONFIRMED"] } },
-      data: { status: "UNSUBSCRIBED", unsubscribedAt: now, confirmationToken: null, confirmationExpiresAt: null }
-    });
+    await db.orm.public.NewsletterSubscriber.where((subscriber) => subscriber.emailKey.in(keys))
+      .where((subscriber) => subscriber.status.in(["PENDING", "CONFIRMED"]))
+      .updateAndCount({ status: "UNSUBSCRIBED", unsubscribedAt: now, confirmationToken: null, confirmationExpiresAt: null });
     await suppressQueued(keys, "This address reported a previous message as spam.");
-    return { kind: "complaint", marked: marked.count };
+    return { kind: "complaint", marked };
   }
 
   return { kind: "ignored", marked: 0 };
@@ -94,8 +91,8 @@ export async function applySesFeedback(rawMessage: string, now: Date = new Date(
 
 /** Anything still waiting for these addresses is suppressed at once, so the studio's counts say so. */
 async function suppressQueued(keys: string[], reason: string): Promise<void> {
-  await prisma.newsletterDelivery.updateMany({
-    where: { emailKey: { in: keys }, state: "RECORDED", kind: { not: "CONFIRMATION" } },
-    data: { state: "SUPPRESSED", error: reason }
-  });
+  await db.orm.public.NewsletterDelivery.where((delivery) => delivery.emailKey.in(keys))
+    .where({ state: "RECORDED" })
+    .where((delivery) => delivery.kind.neq("CONFIRMATION"))
+    .updateAndCount({ state: "SUPPRESSED", error: reason });
 }

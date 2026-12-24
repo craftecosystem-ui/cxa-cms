@@ -13,9 +13,9 @@ import type { Contract } from "@/prisma/contract.d";
  *
  * A row is live when it is not in the recycle bin, and either PUBLISHED, or SCHEDULED with its
  * `publishAt` reached, and in both cases its `unpublishAt` not yet reached. Every model with those four
- * fields takes it (Post, Page, Project, Publication, ResearchArea…): the filter names the fields it reads
- * rather than a model, so one function serves them all and a model without one of the fields is a type
- * error at the call.
+ * fields takes it, which in this schema is Post and Page: the filter names the fields it reads rather
+ * than a model, so one function serves both, and a model without the publishing window (a project, a
+ * publication, a research area, which use `liveStatusWhere()`) is a type error at the call.
  *
  * Its own module, not lib/content.ts, because client components import lib/content.ts for the status
  * labels, and this one brings the query builder with it. `liveStatusWhere()` in lib/content.ts needs no

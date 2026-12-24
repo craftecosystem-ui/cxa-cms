@@ -3,12 +3,15 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cache } from "react";
 import type { Metadata } from "next";
-import type { Page, PageSection, Prisma, SectionType } from "@prisma/client";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
-import { isLive, livePublishableWhere, type PublishableFields } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { isLive, type PublishableFields } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
+import type { SectionType } from "@/lib/enums";
 import { authEnv } from "@/lib/env";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
+import type { Page, PageSection } from "@/lib/models";
 import { safeRedirectDestination } from "@/lib/safe-href";
 import { sectionLabel } from "@/lib/sections/registry";
 import { placeholderPromptsIn } from "@/lib/sections/schema";
@@ -26,10 +29,10 @@ import { pageMetadata } from "@/lib/seo";
  * the three would drift: one would forget the soft-delete filter, another would forget that an
  * `unpublishAt` in the past retires a row whatever the status column says, and the homepage would
  * quietly disagree with the sitemap about whether a page is live. So the filter is written once here,
- * on top of `livePublishableWhere()` from lib/content.ts, and nothing else hand-rolls it.
+ * on top of `livePublishable()` from lib/content-live.ts, and nothing else hand-rolls it.
  *
  * SECTIONS ARE ORDERED IN SQL, not by the caller. `PageSection` has a `@@unique([pageId, position])`
- * and a dense 0-based ordering maintained by the builder, so `orderBy: { position: "asc" }` is total.
+ * and a dense 0-based ordering maintained by the builder, so ordering on `position` ascending is total.
  * `SectionRenderer` sorts again defensively; that is belt and braces, not the mechanism.
  *
  * HIDDEN SECTIONS ARE RETURNED. `isVisible: false` is an editor turning a block OFF, not deleting it,
@@ -57,7 +60,7 @@ import { pageMetadata } from "@/lib/seo";
 //   • `PageMetadataSource`, `PublishableSection` and `PagePublishBlocker` are STRUCTURAL parameter types,
 //     which is the point their own headers argue: a caller that selected four columns satisfies them by
 //     shape, so needing to import the name would defeat the reason they are interfaces rather than
-//     `Pick<Page, …>`. `pagePublishBlockers()` is handed a Prisma `findMany` result by `pages/[id]`'s PATCH
+//     `Pick<Page, …>`. `pagePublishBlockers()` is handed a query result by `pages/[id]`'s PATCH
 //     and a locally built `PlannedSection[]` by the restore route; both satisfy `PublishableSection` by
 //     shape and neither imports it, which is the type doing exactly the job it was written for.
 //   • `PagePublishBlocker` is the return of one exported function and the parameter of the next, so
@@ -84,9 +87,7 @@ import { pageMetadata } from "@/lib/seo";
  * nothing and rendered by nothing. `MediaLike` makes every field optional, so all forty-four still
  * typechecked. The list now lives once, in lib/media/select.ts.
  */
-const seoImageSelect = MEDIA_IMAGE_SELECT;
-
-export type PageSeoImage = Prisma.MediaAssetGetPayload<{ select: typeof seoImageSelect }>;
+export type PageSeoImage = CollectionRowOf<ReturnType<typeof MEDIA_IMAGE>>;
 
 /** A `Page` row with everything a route needs to render and describe it. */
 export interface PageWithSections extends Page {
@@ -95,10 +96,11 @@ export interface PageWithSections extends Page {
   seoImage: PageSeoImage | null;
 }
 
-const pageInclude = {
-  sections: { orderBy: { position: "asc" } },
-  seoImage: { select: seoImageSelect }
-} satisfies Prisma.PageInclude;
+const PAGE_WITH_SECTIONS = db.orm.public.Page.fragment((page) =>
+  page
+    .include("sections", (sections) => sections.orderBy((section) => section.position.asc()))
+    .include("seoImage", (image) => image.with(MEDIA_IMAGE))
+);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Slugs
@@ -368,7 +370,7 @@ export interface PagePublishBlocker {
  * That divergence is CLOSED; the two can no longer disagree about which words count.
  *
  * ⚠ But do not tell a refused editor to go and read the report, because their block will not be on it. That
- * finding reads `visibleBlocksOnLivePages` — `livePublishableWhere()`, i.e. PUBLISHED or a SCHEDULED page
+ * finding reads `visibleBlocksOnLivePages` — `livePublishable()`, i.e. PUBLISHED or a SCHEDULED page
  * whose moment has come — and its title says so out loud ("blocks on published pages have not been filled
  * in"). A page the PATCH refuses did NOT cross, so it is still DRAFT, IN_REVIEW or ARCHIVED and no query in
  * that report can see it. The report covers the OTHER population: pages already live, grandfathered past
@@ -476,9 +478,10 @@ export function slugFromSegments(segments: readonly string[] | undefined): strin
  * memo every CMS page would issue the identical query twice — once to build a `<title>` and once to
  * render the body.
  *
- * `findFirst`, not `findUnique`, because the publication filter is part of the question. `slug` is
- * unique, so at most one row can match either way; asking `findUnique` and then testing `isLive()` in
- * JavaScript would work and is precisely the hand-rolled filter this module exists to prevent.
+ * One filtered `first()`, not a read by slug alone, because the publication filter is part of the
+ * question. `slug` is unique, so at most one row can match either way; reading the row by slug and then
+ * testing `isLive()` in JavaScript would work and is precisely the hand-rolled filter this module exists
+ * to prevent.
  */
 export const getPublishedPage = cache(async (slug: string): Promise<PageWithSections | null> => {
   /**
@@ -492,18 +495,18 @@ export const getPublishedPage = cache(async (slug: string): Promise<PageWithSect
    * a reason unrelated to the change being shipped — the same argument lib/prerender.ts makes at length.
    * Each of those pages carries a `revalidate` window, so a degraded prerender repairs itself.
    */
-  return prisma.page
-    .findFirst({
-      where: { ...livePublishableWhere(), slug: normalisePageSlug(slug) },
-      include: pageInclude
-    })
-    .catch((error: unknown) => {
-      console.error(
-        `[pages] "${slug}" could not be read, so it is being treated as absent. ` +
-          `Reason: ${error instanceof Error ? error.message : String(error)}`
-      );
-      return null;
-    });
+  try {
+    return await db.orm.public.Page.where(livePublishable())
+      .where({ slug: normalisePageSlug(slug) })
+      .with(PAGE_WITH_SECTIONS)
+      .first();
+  } catch (error) {
+    console.error(
+      `[pages] "${slug}" could not be read, so it is being treated as absent. ` +
+        `Reason: ${error instanceof Error ? error.message : String(error)}`
+    );
+    return null;
+  }
 });
 
 /**
@@ -522,13 +525,13 @@ export const getPublishedPage = cache(async (slug: string): Promise<PageWithSect
  * head start, never the set of pages that exist.
  */
 export async function listPublishedPageSlugs(): Promise<string[]> {
-  const rows = await prisma.page.findMany({
-    where: { ...livePublishableWhere(), isSystem: false },
-    select: { slug: true },
+  const rows = await db.orm.public.Page.where(livePublishable())
+    .where({ isSystem: false })
     // A total ordering, so two builds of the same commit prerender in the same order and a diff of
     // the build output is about the change under test.
-    orderBy: [{ sortOrder: "asc" }, { slug: "asc" }]
-  });
+    .orderBy([(page) => page.sortOrder.asc(), (page) => page.slug.asc()])
+    .select("slug")
+    .all();
 
   return rows.map((row) => row.slug).filter((slug) => normalisePageSlug(slug).length > 0);
 }
@@ -615,7 +618,7 @@ export async function findPageRedirect(slug: string): Promise<PageRedirect | nul
   const withSlash = `/${normalised}`;
   const candidates = normalised ? [withSlash, normalised] : ["/"];
 
-  const rows = await prisma.redirect.findMany({ where: { source: { in: candidates } } });
+  const rows = await db.orm.public.Redirect.where((redirect) => redirect.source.in(candidates)).all();
   if (rows.length === 0) return null;
 
   const row = rows.find((candidate) => candidate.source === candidates[0]) ?? rows[0];
@@ -732,10 +735,7 @@ export async function getPageForPreview(
   const normalised = normalisePageSlug(slug);
   if (!previewTokenMatches(normalised, token)) return null;
 
-  return prisma.page.findFirst({
-    where: { slug: normalised, deletedAt: null },
-    include: pageInclude
-  });
+  return db.orm.public.Page.where({ slug: normalised, deletedAt: null }).with(PAGE_WITH_SECTIONS).first();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -1,10 +1,12 @@
 import "server-only";
 
-import type { NewsletterIssueStatus, NewsletterTemplate, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
 import { conflict, forbidden, notFound } from "@/lib/api";
 import type { SessionUser } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { NewsletterIssueStatus, NewsletterTemplate } from "@/lib/enums";
+import type { NewsletterIssue } from "@/lib/models";
 import { canEditRecord, canPublish } from "@/lib/permissions";
 import { isEmptyRichText, parseRichText } from "@/lib/richtext";
 import { SCHEDULED_EDIT_NEEDS_PUBLISHING, issueSendProblem } from "@/lib/newsletter/issue-readiness";
@@ -34,30 +36,47 @@ import {
  * to draw (contract §1.7).
  */
 
-export const ISSUE_SELECT = {
-  id: true,
-  title: true,
-  subject: true,
-  preheader: true,
-  body: true,
-  template: true,
-  templateData: true,
-  status: true,
-  scheduledAt: true,
-  sendStartedAt: true,
-  sentAt: true,
-  cancelledAt: true,
-  recipientCount: true,
-  sentCount: true,
-  failedCount: true,
-  suppressedCount: true,
-  createdById: true,
-  sentById: true,
-  createdAt: true,
-  updatedAt: true
-} satisfies Prisma.NewsletterIssueSelect;
+/** The columns the studio's issue screens read: `.select(...ISSUE_COLUMNS)` or `.with(ISSUE)` on Prisma 8. */
+export const ISSUE_COLUMNS = [
+  "id",
+  "title",
+  "subject",
+  "preheader",
+  "body",
+  "template",
+  "templateData",
+  "status",
+  "scheduledAt",
+  "sendStartedAt",
+  "sentAt",
+  "cancelledAt",
+  "recipientCount",
+  "sentCount",
+  "failedCount",
+  "suppressedCount",
+  "createdById",
+  "sentById",
+  "createdAt",
+  "updatedAt"
+] as const;
 
-export type IssueRow = Prisma.NewsletterIssueGetPayload<{ select: typeof ISSUE_SELECT }>;
+type IssueColumn = (typeof ISSUE_COLUMNS)[number];
+
+export const ISSUE = db.orm.public.NewsletterIssue.fragment((issues) => issues.select(...ISSUE_COLUMNS));
+
+/** The same columns as a Prisma 7 `select`, built from the one list so the two cannot differ. */
+export const ISSUE_SELECT = Object.fromEntries(ISSUE_COLUMNS.map((column) => [column, true])) as {
+  readonly [Column in IssueColumn]: true;
+};
+
+/**
+ * An issue as the screens read it, from either client. The two JSON columns are `unknown` because the
+ * clients type JSON differently, and everything that reads them takes `unknown` and parses it.
+ */
+export type IssueRow = Omit<Pick<NewsletterIssue, IssueColumn>, "body" | "templateData"> & {
+  body: unknown;
+  templateData: unknown;
+};
 
 const LINE_BREAKS = /[\r\n\v\f\u0085\u2028\u2029]+/g;
 
@@ -105,7 +124,7 @@ export function storedBody(value: unknown): Prisma.InputJsonValue | null {
 }
 
 export async function loadIssue(id: string): Promise<IssueRow> {
-  const issue = await prisma.newsletterIssue.findFirst({ where: { id, deletedAt: null }, select: ISSUE_SELECT });
+  const issue = await db.orm.public.NewsletterIssue.where({ id, deletedAt: null }).with(ISSUE).first();
   if (!issue) throw notFound("That newsletter issue");
   return issue;
 }
@@ -143,9 +162,9 @@ export function assertEditable(status: NewsletterIssueStatus): void {
  */
 export function assertSendable(issue: {
   subject: string;
-  body: Prisma.JsonValue | null;
+  body: unknown;
   template: NewsletterTemplate;
-  templateData: Prisma.JsonValue | null;
+  templateData: unknown;
 }): void {
   const problem = issueSendProblem(issue);
   if (problem) throw fieldProblem(problem.field, problem.message);

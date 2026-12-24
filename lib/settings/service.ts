@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db, prisma } from "@/lib/db";
 import { ApiError, describeZodError } from "@/lib/api";
 import { writeAudit, writeRevision, type AuditContext } from "@/lib/audit";
 import {
@@ -130,7 +130,7 @@ export async function getSetting<K extends SettingsGroup>(key: K): Promise<Setti
  */
 async function readRow(key: SettingsGroup): Promise<{ value: unknown } | null> {
   try {
-    return await prisma.setting.findUnique({ where: { key } });
+    return await db.orm.public.Setting.where({ key }).first();
   } catch (error) {
     console.error(
       `[settings] "${key}" could not be read, so its defaults are being used. ` +
@@ -149,15 +149,16 @@ async function readRow(key: SettingsGroup): Promise<{ value: unknown } | null> {
 export async function getSettings(): Promise<SettingsMap> {
   // Same tolerance as `readRow`, and for the same reason: this is called by the site layout, which the
   // build renders. An unreachable database yields every group's defaults rather than a failed build.
-  const rows = await prisma.setting
-    .findMany({ where: { key: { in: [...SETTINGS_GROUP_KEYS] } } })
-    .catch((error: unknown) => {
-      console.error(
-        "[settings] the settings could not be read, so every group is using its defaults. " +
-          `Reason: ${error instanceof Error ? error.message : String(error)}`
-      );
-      return [] as { key: string; value: unknown }[];
-    });
+  let rows: readonly { key: string; value: unknown }[];
+  try {
+    rows = await db.orm.public.Setting.where((setting) => setting.key.in([...SETTINGS_GROUP_KEYS])).all();
+  } catch (error) {
+    console.error(
+      "[settings] the settings could not be read, so every group is using its defaults. " +
+        `Reason: ${error instanceof Error ? error.message : String(error)}`
+    );
+    rows = [];
+  }
   const stored = new Map(rows.map((row) => [row.key, row.value]));
 
   const settings = {} as SettingsMap;

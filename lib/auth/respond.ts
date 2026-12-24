@@ -1,6 +1,6 @@
 import "server-only";
 import type { NextResponse } from "next/server";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/lib/enums";
 import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
