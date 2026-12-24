@@ -1830,6 +1830,7 @@ html[data-script] p:not(:lang(en))::first-letter {
     --foreground: rgb(var(--ink-900));
 
     /* Raw brand values for handwritten CSS (a Tailwind class cannot be used inside @keyframes). */
+    --purple-300: oklch(0.828 0.1 305);
     --purple-500: oklch(0.648 0.19 305);
     --purple-600: oklch(0.56 0.205 305);
     --purple-700: oklch(0.47 0.198 305);

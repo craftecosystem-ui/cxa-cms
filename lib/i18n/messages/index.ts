@@ -51,6 +51,7 @@ import { en as searchEn } from "@/lib/i18n/messages/search/en";
 import { en as azEn } from "@/lib/i18n/messages/az/en";
 import { en as accessibilityEn } from "@/lib/i18n/messages/accessibility/en";
 import { en as creditsEn } from "@/lib/i18n/messages/credits/en";
+import { en as drawingsEn } from "@/lib/i18n/messages/drawings/en";
 import { as as aboutAs } from "@/lib/i18n/messages/about/as";
 import { as as chromeAs } from "@/lib/i18n/messages/chrome/as";
 import { as as commonAs } from "@/lib/i18n/messages/common/as";
@@ -310,7 +311,8 @@ const ENGLISH = {
   search: searchEn,
   az: azEn,
   accessibility: accessibilityEn,
-  credits: creditsEn
+  credits: creditsEn,
+  drawings: drawingsEn
 };
 
 export type Messages = typeof ENGLISH;
