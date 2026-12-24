@@ -11,18 +11,32 @@ import pg from "pg";
  *
  * Installed once, on import, and inert until `countStatements` is running. The test runner gives every test
  * FILE its own process, and the tests inside one run in sequence, so there is never a second caller.
+ *
+ * PRISMA 8'S CONNECTION HOUSEKEEPING IS NOT COUNTED. Its driver (`@prisma/orm-target-postgres`) sends two
+ * statements of its own on a pooled client, neither of them the code under test:
+ *   • `SELECT set_config($1, $2, false)`, which puts the session's DateStyle to ISO, the first time it
+ *     uses a client and again after a transaction has had the client to itself; and
+ *   • an empty statement, its liveness check, on a client that sat idle for a second or more.
+ * Both are per connection, not per call, so counting them would make a test's number depend on which
+ * pooled client it happened to get and how long that client had waited. They are still sent; they are
+ * only left out of the list.
  */
 
 type QueryArgument = string | { text?: string } | undefined;
 
 let recording: string[] | null = null;
 
+function isConnectionHousekeeping(text: string): boolean {
+  return text.trim() === "" || /^SELECT set_config\(\$1, \$2, false\)/.test(text);
+}
+
 const prototype = pg.Client.prototype as unknown as { query: (...args: unknown[]) => unknown };
 const original = prototype.query;
 prototype.query = function query(this: unknown, ...args: unknown[]) {
   if (recording) {
     const first = args[0] as QueryArgument;
-    recording.push(typeof first === "string" ? first : (first?.text ?? "<unknown>"));
+    const text = typeof first === "string" ? first : (first?.text ?? "<unknown>");
+    if (!isConnectionHousekeeping(text)) recording.push(text);
   }
   return original.apply(this, args);
 };
