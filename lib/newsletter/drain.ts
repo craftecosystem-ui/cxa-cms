@@ -62,6 +62,7 @@ export interface DrainResult {
   released: number;
   abandoned: number;
   issuesQueued: number;
+  issuesHeld: number;
   claimed: number;
   sent: number;
   failed: number;
@@ -127,6 +128,7 @@ export async function drainOutbox(options: DrainOptions = {}): Promise<DrainResu
     released: 0,
     abandoned: 0,
     issuesQueued: 0,
+    issuesHeld: 0,
     claimed: 0,
     sent: 0,
     failed: 0,
@@ -143,7 +145,9 @@ export async function drainOutbox(options: DrainOptions = {}): Promise<DrainResu
 
   // Scheduled issues are queued even with no sender, so the studio shows them as sending and the rows
   // are ready the moment there is one.
-  result.issuesQueued = await enqueueDueIssues();
+  const due = await enqueueDueIssues();
+  result.issuesQueued = due.queued;
+  result.issuesHeld = due.held;
 
   const mailer = activeNewsletterMailer();
   if (!mailer) {

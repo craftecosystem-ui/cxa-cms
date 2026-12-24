@@ -7,7 +7,7 @@ import { drainOutbox } from "@/lib/newsletter/drain";
 import { enqueueIssue } from "@/lib/newsletter/issues";
 import { assertMaySend, assertSendable, loadIssue } from "@/lib/newsletter/issue-studio";
 import { canAuthor } from "@/lib/permissions";
-import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
+import { buildAuditContext, fieldProblem, parseStudioJson } from "@/lib/studio/crud";
 import { z } from "@/lib/zod";
 
 /**
@@ -52,6 +52,7 @@ export const POST = route(async (request: NextRequest, context: Context) => {
 
   const outcome = await enqueueIssue(id, user.id);
   if (!outcome.queued) {
+    if (outcome.problem) throw fieldProblem(outcome.problem.field, outcome.problem.message);
     if (outcome.status === "SENDING" || outcome.status === "SENT") {
       const current = await loadIssue(id);
       return ok({ status: current.status, recipients: current.recipientCount, alreadyQueued: true });

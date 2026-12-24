@@ -9,7 +9,9 @@ import {
   ISSUE_SELECT,
   IssuePatchBody,
   assertEditable,
+  assertMayChangeScheduled,
   assertMayEdit,
+  issueStatusesEditableBy,
   loadIssue,
   storedBody,
   type IssueRow
@@ -45,6 +47,7 @@ export const PATCH = route(async (request: NextRequest, context: Context) => {
   const before = await loadIssue(id);
   assertMayEdit(user, before);
   assertEditable(before.status);
+  assertMayChangeScheduled(user, before.status);
 
   if (body.expectedUpdatedAt && body.expectedUpdatedAt !== before.updatedAt.toISOString()) {
     throw conflict(
@@ -66,11 +69,11 @@ export const PATCH = route(async (request: NextRequest, context: Context) => {
     async (tx) => {
       // Guarded on the status, so a save that races a Send cannot change the words after they were queued.
       const changed = await tx.newsletterIssue.updateMany({
-        where: { id, deletedAt: null, status: { in: ["DRAFT", "SCHEDULED"] } },
+        where: { id, deletedAt: null, status: { in: issueStatusesEditableBy(user) } },
         data: data as Prisma.NewsletterIssueUpdateManyMutationInput
       });
       if (changed.count === 0) {
-        throw conflict("This issue was sent or cancelled while you were editing it, so the change was not saved.");
+        throw conflict("This issue was scheduled, sent or cancelled while you were editing it, so the change was not saved.");
       }
       return tx.newsletterIssue.findUniqueOrThrow({ where: { id }, select: ISSUE_SELECT });
     }

@@ -26,10 +26,13 @@ async function handle(request: Request) {
     const drained = await drainOutbox();
     if (!drained.configured) notes.push("Email sending is not set up; messages stay queued.");
     if (drained.halted) notes.push(drained.halted);
+    if (drained.issuesHeld > 0) {
+      notes.push(`${drained.issuesHeld} scheduled issue(s) are on hold because they have no subject or no body.`);
+    }
     notes.push(
       `claimed ${drained.claimed}, sent ${drained.sent}, requeued ${drained.requeued}, failed ${drained.failed}, ` +
         `suppressed ${drained.suppressed}, unattempted ${drained.unattempted}, stale released ${drained.released}, ` +
-        `abandoned ${drained.abandoned}, issues queued ${drained.issuesQueued}, rate ${drained.ratePerSecond}/s`
+        `abandoned ${drained.abandoned}, issues queued ${drained.issuesQueued}, issues held ${drained.issuesHeld}, rate ${drained.ratePerSecond}/s`
     );
     return {
       processed: drained.sent,

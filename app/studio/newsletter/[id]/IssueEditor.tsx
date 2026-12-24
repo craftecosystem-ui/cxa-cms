@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CalendarClock, CircleStop, Eye, Save, Send, SendHorizontal, Trash2, Undo2 } from "lucide-react";
 
 import { asApiClientError, del, get, patch, post } from "@/lib/client/fetcher";
+import { ISSUE_ON_HOLD_PREFIX, SCHEDULED_EDIT_NEEDS_PUBLISHING, issueSendProblem } from "@/lib/newsletter/issue-readiness";
 import type { RichTextDoc } from "@/lib/richtext";
 import { fromZonedInput, toZonedInput } from "@/lib/zoned-time";
 import { Badge } from "@/components/ui/Badge";
@@ -127,7 +128,8 @@ export function IssueEditor({
   const [scheduleAt, setScheduleAt] = useState<string | null>(initial.scheduledAt);
   const [previewKey, setPreviewKey] = useState(0);
 
-  const editable = mayEdit && (issue.status === "DRAFT" || issue.status === "SCHEDULED");
+  const editable = mayEdit && (issue.status === "DRAFT" || (issue.status === "SCHEDULED" && maySend));
+  const held = issue.status === "SCHEDULED" ? issueSendProblem(issue) : null;
 
   useLeaveGuard(dirty);
 
@@ -374,7 +376,11 @@ export function IssueEditor({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone={STATUS_TONE[issue.status]}>{statusLabels[issue.status]}</Badge>
-        {issue.status === "SCHEDULED" && issue.scheduledAt ? (
+        {held ? (
+          <span className="text-sm font-medium text-amber-800">
+            {ISSUE_ON_HOLD_PREFIX} {held.message}
+          </span>
+        ) : issue.status === "SCHEDULED" && issue.scheduledAt ? (
           <span className="text-sm text-ink-700">Goes out shortly after {formatter.format(new Date(issue.scheduledAt))} ({timeZoneLabel}).</span>
         ) : null}
         {issue.status === "SENT" && issue.sentAt ? (
@@ -396,6 +402,7 @@ export function IssueEditor({
         <HelpText>This issue has been sent or cancelled, so its words are fixed as they went out.</HelpText>
       ) : null}
       {!mayEdit ? <HelpText>Only the issue&rsquo;s author or an editor can change it.</HelpText> : null}
+      {mayEdit && !maySend && issue.status === "SCHEDULED" ? <HelpText>{SCHEDULED_EDIT_NEEDS_PUBLISHING}</HelpText> : null}
 
       <FormSection title="The message" description="The subject and the grey line after it are what a reader sees in their inbox before opening anything.">
         <Field label="Title" required help="The heading at the top of the email." error={firstError("title")} maxLength={titleMax} value={draft.title}>

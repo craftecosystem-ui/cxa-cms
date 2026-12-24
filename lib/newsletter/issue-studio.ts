@@ -7,6 +7,7 @@ import type { SessionUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { canEditRecord, canPublish } from "@/lib/permissions";
 import { isEmptyRichText, parseRichText } from "@/lib/richtext";
+import { SCHEDULED_EDIT_NEEDS_PUBLISHING, issueSendProblem } from "@/lib/newsletter/issue-readiness";
 import { fieldProblem, optionalText, requiredText } from "@/lib/studio/crud";
 import { z } from "@/lib/zod";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
@@ -120,6 +121,14 @@ export function assertMaySend(user: SessionUser): void {
   }
 }
 
+export function assertMayChangeScheduled(user: SessionUser, status: NewsletterIssueStatus): void {
+  if (status === "SCHEDULED" && !canPublish(user)) throw forbidden(SCHEDULED_EDIT_NEEDS_PUBLISHING);
+}
+
+export function issueStatusesEditableBy(user: SessionUser): NewsletterIssueStatus[] {
+  return canPublish(user) ? [...EDITABLE_ISSUE_STATUSES] : ["DRAFT"];
+}
+
 export function assertEditable(status: NewsletterIssueStatus): void {
   if (!EDITABLE_ISSUE_STATUSES.includes(status)) {
     throw conflict("This issue has already been sent or cancelled, so its words are fixed as they went out.");
@@ -128,11 +137,6 @@ export function assertEditable(status: NewsletterIssueStatus): void {
 
 /** An issue must have something to say before it can be sent anywhere, including to a test inbox. */
 export function assertSendable(issue: { subject: string; body: Prisma.JsonValue | null }): void {
-  if (issue.subject.trim().length === 0) {
-    throw fieldProblem("subject", "Give the issue a subject line before sending it.");
-  }
-  const doc = parseRichText(issue.body);
-  if (!doc || isEmptyRichText(doc)) {
-    throw fieldProblem("body", "The issue has no body yet. Write something before sending it.");
-  }
+  const problem = issueSendProblem(issue);
+  if (problem) throw fieldProblem(problem.field, problem.message);
 }

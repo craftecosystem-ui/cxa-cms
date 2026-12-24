@@ -6,6 +6,7 @@ import { requireStudioCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { newsletterMailerInfo } from "@/lib/newsletter/delivery";
 import { ISSUE_STATUS_LABELS, ISSUE_STATUS_TONES, countIssueAudience } from "@/lib/newsletter/issues";
+import { ISSUE_ON_HOLD_PREFIX, issueSendProblem } from "@/lib/newsletter/issue-readiness";
 import { ISSUE_SELECT } from "@/lib/newsletter/issue-studio";
 import { canAuthor, canManageInquiries } from "@/lib/permissions";
 import { Badge } from "@/components/ui/Badge";
@@ -106,6 +107,7 @@ export default async function StudioNewsletterPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-ink-500">Subject: {issue.subject}</p>
+                {issue.status === "SCHEDULED" ? <HeldReason issue={issue} /> : null}
                 {issue.status === "SENDING" || issue.status === "SENT" || issue.status === "CANCELLED" ? (
                   <p className="mt-1.5 text-xs tabular-nums text-ink-700">
                     {issue.recipientCount} recipients · {issue.sentCount} sent · {issue.failedCount} not
@@ -133,5 +135,15 @@ export default async function StudioNewsletterPage() {
         </HelpText>
       ) : null}
     </div>
+  );
+}
+
+function HeldReason({ issue }: { issue: { subject: string; body: unknown } }) {
+  const problem = issueSendProblem(issue);
+  if (!problem) return null;
+  return (
+    <HelpText tone="warn" className="mt-1.5">
+      {ISSUE_ON_HOLD_PREFIX} {problem.message}
+    </HelpText>
   );
 }

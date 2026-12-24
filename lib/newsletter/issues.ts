@@ -13,6 +13,7 @@ import {
 } from "@/lib/newsletter/email-layout";
 import { richTextToEmailHtml, richTextToEmailText } from "@/lib/newsletter/email-richtext";
 import { listUnsubscribeHeaders } from "@/lib/newsletter/list-unsubscribe";
+import { issueSendProblem, type IssueSendProblem } from "@/lib/newsletter/issue-readiness";
 import { mailableSubscriberWhere } from "@/lib/newsletter/subscribers";
 import { oneClickUnsubscribeUrlFor, unsubscribeUrlFor } from "@/lib/newsletter/tokens";
 
@@ -116,7 +117,7 @@ const ENQUEUE_SLICE = 1000;
 export type EnqueueOutcome =
   | { queued: true; recipients: number }
   /** Somebody else already queued it, or it is no longer a draft or scheduled. */
-  | { queued: false; status: NewsletterIssueStatus | null };
+  | { queued: false; status: NewsletterIssueStatus | null; problem?: IssueSendProblem };
 
 /**
  * Queue an issue for every mailable subscriber. Safe to call any number of times — see the header.
@@ -131,11 +132,13 @@ export async function enqueueIssue(
 ): Promise<EnqueueOutcome> {
   return prisma.$transaction(
     async (tx) => {
-      const issue = await tx.newsletterIssue.findUnique({
-        where: { id: issueId },
-        select: { id: true, subject: true, status: true, deletedAt: true }
-      });
+      const [issue] = await tx.$queryRaw<
+        { subject: string; body: Prisma.JsonValue | null; status: NewsletterIssueStatus; deletedAt: Date | null }[]
+      >`SELECT "subject", "body", "status", "deletedAt" FROM "newsletter_issues" WHERE "id" = ${issueId} FOR UPDATE`;
       if (!issue || issue.deletedAt) return { queued: false, status: null } as const;
+      if (!allowFrom.includes(issue.status)) return { queued: false, status: issue.status } as const;
+      const problem = issueSendProblem(issue);
+      if (problem) return { queued: false, status: issue.status, problem } as const;
 
       const now = new Date();
       const moved = await tx.newsletterIssue.updateMany({
@@ -267,18 +270,20 @@ export async function refreshSendingIssues(): Promise<number> {
   return sending.length;
 }
 
-/** Queue every SCHEDULED issue whose time has come. Returns how many were queued by this call. */
-export async function enqueueDueIssues(now: Date = new Date()): Promise<number> {
+/** Queue every SCHEDULED issue whose time has come. Returns how many this call queued and how many are on hold. */
+export async function enqueueDueIssues(now: Date = new Date()): Promise<{ queued: number; held: number }> {
   const due = await prisma.newsletterIssue.findMany({
     where: { status: "SCHEDULED", deletedAt: null, scheduledAt: { lte: now } },
     select: { id: true, sentById: true }
   });
   let queued = 0;
+  let held = 0;
   for (const issue of due) {
     const outcome = await enqueueIssue(issue.id, issue.sentById, ["SCHEDULED"]);
     if (outcome.queued) queued += 1;
+    else if (outcome.problem) held += 1;
   }
-  return queued;
+  return { queued, held };
 }
 
 /**
