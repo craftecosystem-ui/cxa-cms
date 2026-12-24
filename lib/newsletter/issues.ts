@@ -12,7 +12,7 @@ import {
   type RenderedIssueEmail
 } from "@/lib/newsletter/email-layout";
 import { richTextToEmailHtml, richTextToEmailText } from "@/lib/newsletter/email-richtext";
-import { renderDesignedIssue } from "@/lib/newsletter/template-resolve";
+import { designedIssueProblem, renderDesignedIssue } from "@/lib/newsletter/template-resolve";
 import { listUnsubscribeHeaders } from "@/lib/newsletter/list-unsubscribe";
 import { issueSendProblem, type IssueSendProblem } from "@/lib/newsletter/issue-readiness";
 import { NEWSLETTER_PATH } from "@/lib/newsletter/paths";
@@ -159,7 +159,7 @@ export async function enqueueIssue(
       >`SELECT "subject", "body", "template", "templateData", "status", "deletedAt" FROM "newsletter_issues" WHERE "id" = ${issueId} FOR UPDATE`;
       if (!issue || issue.deletedAt) return { queued: false, status: null } as const;
       if (!allowFrom.includes(issue.status)) return { queued: false, status: issue.status } as const;
-      const problem = issueSendProblem(issue);
+      const problem = issueSendProblem(issue) ?? (await designedIssueProblem(issue));
       if (problem) return { queued: false, status: issue.status, problem } as const;
 
       const now = new Date();

@@ -1,5 +1,5 @@
 import "server-only";
-import type { Prisma } from "@prisma/client";
+import type { NewsletterTemplate, Prisma } from "@prisma/client";
 import { PUBLICATION_KIND_LABELS, doiUrl } from "@/app/(site)/publications/filters";
 import { CENTRE_TIME_ZONE, EVENT_MODES, centreYear, centreZoneName, describeEventDates, eventIsUpcoming, formatCentreTime } from "@/components/site/EventDateBlock";
 import { liveStatusWhere, livePublishableWhere } from "@/lib/content";
@@ -15,6 +15,7 @@ import { EMAIL_MEDIA_SELECT, emailImage, type EmailMediaRow, type ImageBox } fro
 import { INVITATION_BANNER, INVITATION_SPEAKER, renderInvitationEmail } from "@/lib/newsletter/email-invitation";
 import { mosaicSlots, type EmailFrame, type EmailImage, type EmailLink, type TemplateIssue } from "@/lib/newsletter/email-kit";
 import type { RenderedIssueEmail } from "@/lib/newsletter/email-layout";
+import type { IssueSendProblem } from "@/lib/newsletter/issue-readiness";
 import { renderResearchEmail } from "@/lib/newsletter/email-research";
 import { richTextToEmailHtml, richTextToEmailText, type EmailRenderContext } from "@/lib/newsletter/email-richtext";
 import { SPOTLIGHT_ARCHIVE_IMAGE, SPOTLIGHT_MOSAIC, SPOTLIGHT_RELATED_IMAGE, renderSpotlightEmail } from "@/lib/newsletter/email-spotlight";
@@ -474,6 +475,33 @@ async function announcement(data: AnnouncementData, origin: string, contactEmail
     contactEmail,
     questions: data.questions
   };
+}
+
+/**
+ * What stops a designed issue going to the whole list once its records are read: the record its design is
+ * built round (the lead story, the event, the papers) is no longer published. The readiness check in
+ * lib/newsletter/issue-readiness.ts only sees ids, so the enqueue and the studio's held reasons ask this too.
+ */
+export async function designedIssueProblem(issue: { template: NewsletterTemplate; templateData: Prisma.JsonValue | null }): Promise<IssueSendProblem | null> {
+  switch (issue.template) {
+    case "DISPATCH": {
+      const { leadId } = readTemplateData("DISPATCH", issue.templateData);
+      if (!leadId || (await prisma.post.count({ where: { id: leadId, ...livePublishableWhere() } })) > 0) return null;
+      return { field: "templateData.leadId", message: "The lead story is not published. Publish it or choose another." };
+    }
+    case "INVITATION": {
+      const { eventId } = readTemplateData("INVITATION", issue.templateData);
+      if (!eventId || (await prisma.coeEvent.count({ where: { id: eventId, ...liveStatusWhere() } })) > 0) return null;
+      return { field: "templateData.eventId", message: "The event is not published. Publish it or choose another." };
+    }
+    case "RESEARCH": {
+      const ids = readTemplateData("RESEARCH", issue.templateData).papers.map((paper) => paper.id);
+      if (ids.length === 0 || (await prisma.publication.count({ where: { id: { in: ids }, ...liveStatusWhere() } })) > 0) return null;
+      return { field: "templateData.papers", message: "None of the chosen papers is published. Publish one or choose others." };
+    }
+    default:
+      return null;
+  }
 }
 
 /** The finished email for an issue in one of the designed templates. The unsubscribe URL stays a placeholder. */

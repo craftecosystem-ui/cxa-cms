@@ -14,6 +14,7 @@ import {
   issueDeliveryCounts
 } from "@/lib/newsletter/issues";
 import { ISSUE_SELECT } from "@/lib/newsletter/issue-studio";
+import { designedIssueProblem } from "@/lib/newsletter/template-resolve";
 import { canAuthor, canEditRecord, canPublish } from "@/lib/permissions";
 import { CENTRE_TIME_ZONE, centreZoneName } from "@/components/site/EventDateBlock";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -41,7 +42,11 @@ export default async function StudioNewsletterIssuePage({ params }: { params: Pr
   const issue = await prisma.newsletterIssue.findFirst({ where: { id, deletedAt: null }, select: ISSUE_SELECT });
   if (!issue) notFound();
 
-  const [counts, audience] = await Promise.all([issueDeliveryCounts(id), countIssueAudience()]);
+  const [counts, audience, heldByRecords] = await Promise.all([
+    issueDeliveryCounts(id),
+    countIssueAudience(),
+    issue.status === "SCHEDULED" ? designedIssueProblem(issue) : null
+  ]);
 
   // Built on the server: `Intl`'s zone names depend on the runtime's ICU data and must not differ across
   // hydration (the events editor makes the same argument).
@@ -72,6 +77,7 @@ export default async function StudioNewsletterIssuePage({ params }: { params: Pr
           updatedAt: issue.updatedAt.toISOString()
         }}
         initialCounts={counts}
+        heldByRecords={heldByRecords}
         statusLabels={ISSUE_STATUS_LABELS}
         audience={audience}
         mayEdit={canEditRecord(user, issue.createdById)}

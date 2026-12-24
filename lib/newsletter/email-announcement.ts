@@ -52,7 +52,7 @@ export function renderAnnouncementEmail(issue: TemplateIssue, view: Announcement
   rows.push(
     masthead(
       frame.siteOrigin,
-      `${eyebrow(view.eyebrow || "Announcement", C.g300)}${spacer(12)}<h1 class="cxa-h1" style="margin:0;${font(40, 46, "font-weight:800;letter-spacing:-0.03em;color:#ffffff;")}">${esc(issue.title)}</h1>`
+      `${eyebrow(view.eyebrow || "Announcement", C.g300)}${spacer(12)}<h1 class="cxa-h1" style="margin:0;${font(40, 46, "font-weight:800;letter-spacing:-0.03em;color:#ffffff;text-wrap:balance;")}">${esc(issue.title)}</h1>`
     )
   );
 

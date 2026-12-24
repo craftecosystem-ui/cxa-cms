@@ -714,9 +714,11 @@ live. The model has no foreign key to `users` (`createdById`/`sentById` are plai
 touches no existing table but the outbox. Test copies are `ISSUE_TEST` rows with no subscriber and are
 never counted; their unsubscribe link points at `/newsletter` and they carry no `List-Unsubscribe`.
 
-A `SCHEDULED` issue with no subject, or without what its design needs (a body for `CLASSIC`, the
-pieces `lib/newsletter/template-data.ts` names for the others), is **held**: `enqueueIssue` locks the
-row, finds nothing to send, and leaves it `SCHEDULED`, so the scheduler and Send never queue an empty mailing. The studio
+A `SCHEDULED` issue with no subject, or without what its design needs, is **held**. `CLASSIC` needs a
+body; the other designs need the pieces `lib/newsletter/template-data.ts` names, and the lead story,
+event or papers among them must still be published when the issue is due (`designedIssueProblem` in
+`lib/newsletter/template-resolve.ts`). `enqueueIssue` locks the row, finds nothing to send, and leaves
+it `SCHEDULED`, so the scheduler and Send never queue an empty mailing. The studio
 shows the reason beside the issue (`lib/newsletter/issue-readiness.ts`), and the drain's response
 counts held issues. Changing a `SCHEDULED` issue needs publishing access; an author without it can edit
 only drafts.

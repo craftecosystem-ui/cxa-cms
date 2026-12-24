@@ -83,9 +83,10 @@ export function eventItem(event: EventLine): string {
   const tile = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td width="64" height="70" align="center" valign="middle" bgcolor="${C.p950}" style="width:64px;height:70px;border-radius:10px;background-color:${C.p950};"><p style="margin:0;${font(11, 14, `font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:${C.g300};`)}">${esc(event.month)}</p>${spacer(2)}<p style="margin:0;${font(26, 28, "font-weight:800;color:#ffffff;")}">${esc(event.day)}</p></td></tr></table>`;
   return table(
     `<tr><td style="padding:14px 0;border-top:1px solid ${C.line};">${table(
-      `<tr><td width="64" valign="middle" style="width:64px;">${tile}</td><td width="18" style="width:18px;font-size:1px;">&nbsp;</td>` +
-        `<td valign="middle"><p style="margin:0;${font(16, 22, `font-weight:800;color:${C.p950};`)}">${esc(event.title)}</p>${spacer(3)}<p style="margin:0;${font(14, 20, `color:${C.muted};`)}">${esc(event.where)}</p></td>` +
-        `<td valign="middle" align="right" class="cxa-stack cxa-left cxa-gap-top" style="padding-left:16px;white-space:nowrap;">${textLink(event.primary.label, event.primary.href)}${spacer(4)}<a href="${attr(event.calendarHref)}" style="${font(13, 18, `color:${C.muted};text-decoration:underline;`)}">Add to calendar</a></td></tr>`
+      `<tr><td width="64" valign="middle" style="width:64px;">${tile}</td><td width="18" style="width:18px;font-size:1px;">&nbsp;</td><td valign="middle">${table(
+        `<tr><td valign="middle" class="cxa-stack"><p style="margin:0;${font(16, 22, `font-weight:800;color:${C.p950};`)}">${esc(event.title)}</p>${spacer(3)}<p style="margin:0;${font(14, 20, `color:${C.muted};`)}">${esc(event.where)}</p></td>` +
+          `<td valign="middle" align="right" class="cxa-stack cxa-left cxa-gap-top" style="padding-left:16px;white-space:nowrap;">${textLink(event.primary.label, event.primary.href)}${spacer(4)}<a href="${attr(event.calendarHref)}" style="${font(13, 18, `color:${C.muted};text-decoration:underline;`)}">Add to calendar</a></td></tr>`
+      )}</td></tr>`
     )}</td></tr>`
   );
 }

@@ -297,7 +297,8 @@ const MOBILE_CSS = [
   ".cxa-gap-top{padding-top:14px !important;}",
   ".cxa-left{text-align:left !important;}",
   ".cxa-img{width:100% !important;height:auto !important;}",
-  ".cxa-half{display:inline-block !important;width:49% !important;height:auto !important;}",
+  ".cxa-half{display:inline-block !important;vertical-align:top;width:49.2% !important;height:auto !important;}",
+  ".cxa-half-gap{display:inline-block !important;vertical-align:top;width:1.6% !important;height:1px !important;}",
   ".cxa-hide{display:none !important;}",
   ".cxa-stat{width:auto !important;padding:14px 12px 12px 12px !important;}",
   ".cxa-thumb{width:112px !important;height:auto !important;}",
@@ -372,8 +373,11 @@ export function mosaic(pictures: readonly EmailImage[], bigWidth: number, height
   const [big, first, second] = pictures;
   if (!first) return bleed(picture(big!, { className: "cxa-img" }));
   const smallWidth = 600 - bigWidth - 8;
-  const small = (image: EmailImage) => picture(image, { className: "cxa-half", width: smallWidth, height: second ? Math.floor((height - 8) / 2) : height });
-  const right = second ? `${small(first)}<div class="cxa-hide" style="height:8px;line-height:8px;font-size:1px;">&nbsp;</div>${small(second)}` : small(first);
+  const small = (image: EmailImage) =>
+    picture(image, { className: second ? "cxa-half" : "cxa-img", width: smallWidth, height: second ? Math.floor((height - 8) / 2) : height });
+  const right = second
+    ? `${small(first)}<div class="cxa-half-gap" style="height:8px;line-height:8px;font-size:1px;">&nbsp;</div>${small(second)}`
+    : small(first);
   return bleed(
     table(
       `<tr><td width="${bigWidth}" valign="top" class="cxa-stack" style="width:${bigWidth}px;">${picture(big!, { className: "cxa-img", width: bigWidth, height })}</td><td width="8" class="cxa-hide" style="width:8px;font-size:1px;">&nbsp;</td><td width="${smallWidth}" valign="top" class="cxa-stack" style="width:${smallWidth}px;padding-top:0;">${right}</td></tr>`

@@ -57,7 +57,7 @@ export function renderInvitationEmail(issue: TemplateIssue, view: InvitationView
     `${eyebrow(view.eyebrow || "You are invited", C.g300)}${spacer(8)}` +
     `${view.bigDate ? `<p class="cxa-xl" style="margin:0;${font(66, 68, "font-weight:800;letter-spacing:-0.04em;color:#ffffff;")}">${esc(view.bigDate)}</p>${spacer(8)}` : ""}` +
     `${view.whenLine ? `<p style="margin:0;${font(15, 22, `font-weight:600;color:${C.p200};`)}">${esc(view.whenLine)}</p>${spacer(18)}` : ""}` +
-    `<h1 style="margin:0;${font(28, 35, "font-weight:800;letter-spacing:-0.02em;color:#ffffff;")}">${esc(issue.title)}</h1>`;
+    `<h1 style="margin:0;${font(28, 35, "font-weight:800;letter-spacing:-0.02em;color:#ffffff;text-wrap:balance;")}">${esc(issue.title)}</h1>`;
   rows.push(masthead(frame.siteOrigin, title));
 
   if (view.banner) rows.push(bleed(picture(view.banner, { className: "cxa-img", ...INVITATION_BANNER })));

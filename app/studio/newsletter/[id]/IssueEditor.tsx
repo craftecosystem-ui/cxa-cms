@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation";
 import { CalendarClock, CircleStop, Eye, Save, Send, SendHorizontal, Trash2, Undo2 } from "lucide-react";
 
 import { asApiClientError, del, get, patch, post } from "@/lib/client/fetcher";
-import { ISSUE_ON_HOLD_PREFIX, SCHEDULED_EDIT_NEEDS_PUBLISHING, issueSendProblem } from "@/lib/newsletter/issue-readiness";
+import {
+  ISSUE_ON_HOLD_PREFIX,
+  SCHEDULED_EDIT_NEEDS_PUBLISHING,
+  issueSendProblem,
+  type IssueSendProblem
+} from "@/lib/newsletter/issue-readiness";
 import {
   TEMPLATE_CATALOGUE,
   emptyTemplateData,
@@ -82,6 +87,8 @@ export interface IssueCounts {
 export interface IssueEditorProps {
   initial: IssueValue;
   initialCounts: IssueCounts;
+  /** Why a scheduled issue is held because a record its design needs is unpublished, read when the page loaded. */
+  heldByRecords: IssueSendProblem | null;
   statusLabels: Record<IssueStatusName, string>;
   audience: number;
   mayEdit: boolean;
@@ -110,6 +117,7 @@ const NUDGE_MS = 50_000;
 export function IssueEditor({
   initial,
   initialCounts,
+  heldByRecords,
   statusLabels,
   audience,
   mayEdit,
@@ -148,7 +156,10 @@ export function IssueEditor({
   const [previewKey, setPreviewKey] = useState(0);
 
   const editable = mayEdit && (issue.status === "DRAFT" || (issue.status === "SCHEDULED" && maySend));
-  const held = issue.status === "SCHEDULED" ? issueSendProblem(issue) : null;
+  const held =
+    issue.status === "SCHEDULED"
+      ? (issueSendProblem(issue) ?? (issue.templateData === initial.templateData ? heldByRecords : null))
+      : null;
 
   useLeaveGuard(dirty);
 

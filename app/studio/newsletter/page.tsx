@@ -6,8 +6,9 @@ import { requireStudioCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { newsletterMailerInfo } from "@/lib/newsletter/delivery";
 import { ISSUE_STATUS_LABELS, ISSUE_STATUS_TONES, countIssueAudience } from "@/lib/newsletter/issues";
-import { ISSUE_ON_HOLD_PREFIX, issueSendProblem } from "@/lib/newsletter/issue-readiness";
+import { ISSUE_ON_HOLD_PREFIX, issueSendProblem, type IssueSendProblem } from "@/lib/newsletter/issue-readiness";
 import { ISSUE_SELECT } from "@/lib/newsletter/issue-studio";
+import { designedIssueProblem } from "@/lib/newsletter/template-resolve";
 import { canAuthor, canManageInquiries } from "@/lib/permissions";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -46,6 +47,12 @@ export default async function StudioNewsletterPage() {
     prisma.newsletterIssue.count({ where: { deletedAt: null } }),
     countIssueAudience()
   ]);
+
+  const heldByRecords = new Map(
+    await Promise.all(
+      issues.filter((issue) => issue.status === "SCHEDULED").map(async (issue) => [issue.id, await designedIssueProblem(issue)] as const)
+    )
+  );
 
   const mailer = newsletterMailerInfo();
   const formatter = new Intl.DateTimeFormat("en-GB", {
@@ -107,7 +114,7 @@ export default async function StudioNewsletterPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-ink-500">Subject: {issue.subject}</p>
-                {issue.status === "SCHEDULED" ? <HeldReason issue={issue} /> : null}
+                {issue.status === "SCHEDULED" ? <HeldReason problem={issueSendProblem(issue) ?? heldByRecords.get(issue.id) ?? null} /> : null}
                 {issue.status === "SENDING" || issue.status === "SENT" || issue.status === "CANCELLED" ? (
                   <p className="mt-1.5 text-xs tabular-nums text-ink-700">
                     {issue.recipientCount} recipients · {issue.sentCount} sent · {issue.failedCount} not
@@ -138,8 +145,7 @@ export default async function StudioNewsletterPage() {
   );
 }
 
-function HeldReason({ issue }: { issue: Parameters<typeof issueSendProblem>[0] }) {
-  const problem = issueSendProblem(issue);
+function HeldReason({ problem }: { problem: IssueSendProblem | null }) {
   if (!problem) return null;
   return (
     <HelpText tone="warn" className="mt-1.5">
