@@ -56,19 +56,38 @@ export const ISSUE_SELECT = {
 
 export type IssueRow = Prisma.NewsletterIssueGetPayload<{ select: typeof ISSUE_SELECT }>;
 
+const LINE_BREAKS = /[\r\n\v\f\u0085\u2028\u2029]+/g;
+
+function oneLine(value: string): string {
+  return value.replace(LINE_BREAKS, " ").trim();
+}
+
+function oneLineOrNull(value: string | null): string | null {
+  if (value === null) return null;
+  const line = oneLine(value);
+  return line.length > 0 ? line : null;
+}
+
 export const IssueCreateBody = z.object({
-  title: requiredText(ISSUE_TITLE_MAX, "Give the issue a title. It is the heading readers see at the top."),
-  subject: optionalText(ISSUE_SUBJECT_MAX),
-  preheader: optionalText(ISSUE_PREHEADER_MAX),
+  title: requiredText(ISSUE_TITLE_MAX, "Give the issue a title. It is the heading readers see at the top.").transform(oneLine),
+  subject: optionalText(ISSUE_SUBJECT_MAX).transform(oneLineOrNull),
+  preheader: optionalText(ISSUE_PREHEADER_MAX).transform(oneLineOrNull),
   body: z.unknown().refine(richTextLinksAreSafe, { message: UNSAFE_RICH_TEXT_LINK_MESSAGE }).optional()
 });
 
 export const IssuePatchBody = z.object({
-  title: requiredText(ISSUE_TITLE_MAX, "Give the issue a title. It is the heading readers see at the top.").optional(),
-  subject: requiredText(ISSUE_SUBJECT_MAX, "Give the issue a subject line. It is what readers see in their inbox.").optional(),
+  title: requiredText(ISSUE_TITLE_MAX, "Give the issue a title. It is the heading readers see at the top.")
+    .transform(oneLine)
+    .optional(),
+  subject: requiredText(ISSUE_SUBJECT_MAX, "Give the issue a subject line. It is what readers see in their inbox.")
+    .transform(oneLine)
+    .optional(),
   // Not `optionalText(...)`: its `.default(null)` would turn an ABSENT key into "clear the preheader".
   preheader: z
-    .union([z.string().trim().max(ISSUE_PREHEADER_MAX, `Keep this to ${ISSUE_PREHEADER_MAX} characters or fewer.`), z.null()])
+    .union([
+      z.string().trim().max(ISSUE_PREHEADER_MAX, `Keep this to ${ISSUE_PREHEADER_MAX} characters or fewer.`).transform(oneLine),
+      z.null()
+    ])
     .optional(),
   body: z.unknown().refine(richTextLinksAreSafe, { message: UNSAFE_RICH_TEXT_LINK_MESSAGE }).optional(),
   /** The `updatedAt` the editor loaded, so two people saving the same draft cannot silently overwrite. */
