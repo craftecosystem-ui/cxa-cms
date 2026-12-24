@@ -59,7 +59,6 @@ export const bn: Translation<typeof en> = {
       material: "উপকরণ",
       technique: "কৌশল"
     },
-    missingSeparator: ", ",
     missing: {
       one: "কোনো প্রকাশিত কারুশিল্পের জন্য এখনও {list} নথিভুক্ত হয়নি, তাই এই ফিল্টারটি দেখানো হচ্ছে না।",
       other: "কোনো প্রকাশিত কারুশিল্পের জন্য এখনও {list} নথিভুক্ত হয়নি, তাই এই ফিল্টারগুলি দেখানো হচ্ছে না।"

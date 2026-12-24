@@ -4,7 +4,7 @@ import type { en } from "@/lib/i18n/messages/people/en";
 export const bn: Translation<typeof en> = {
   metaTitle: "ব্যক্তিবর্গ",
   metaDescription:
-    "উৎকর্ষ কেন্দ্রের অধ্যাপক, বিজ্ঞানী, গবেষক, শিক্ষার্থী, কর্মী, অতিথি ও প্রাক্তন সদস্যরা, তাঁদের গবেষণার আগ্রহ ও প্রকাশনা-সহ।",
+    "Centre of Excellence-এর অধ্যাপক, বিজ্ঞানী, গবেষক, শিক্ষার্থী, কর্মী, অতিথি ও প্রাক্তন সদস্যরা, তাঁদের গবেষণার আগ্রহ ও প্রকাশনা-সহ।",
   eyebrow: "নির্দেশিকা",
   title: "ব্যক্তিবর্গ",
   description:
@@ -22,7 +22,7 @@ export const bn: Translation<typeof en> = {
     kindOption: "{label} ({count})",
     noneMatch: "কারও সঙ্গে মিলল না",
     noneMatchFiltered: "এই ফিল্টারগুলির সঙ্গে কারও মিল নেই",
-    matched: { one: "{count} জনের মধ্যে {matched} জনের সঙ্গে মিলেছে", other: "{count} জনের মধ্যে {matched} জনের সঙ্গে মিলেছে" },
+    matched: { one: "{total} জনের মধ্যে {count} জনের সঙ্গে মিলেছে", other: "{total} জনের মধ্যে {count} জনের সঙ্গে মিলেছে" },
     everyone: { one: "{count} জন", other: "{count} জন" },
     clearAll: "সব ফিল্টার সরান",
     truncated:

@@ -26,8 +26,9 @@
 
 import { TriangleAlert } from "lucide-react";
 
-import { fill } from "@/lib/i18n/format";
+import { fill, plural } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { cn } from "@/lib/utils";
 
 export interface ResultNoun {
@@ -79,6 +80,7 @@ export function ResultSummary({
   const first = Math.max(1, Math.floor(from));
   const last = safeShown > 0 ? first + safeShown - 1 : 0;
 
+  const locale = getRequestLocale();
   const text = getMessages().shared.resultSummary;
   const nouns = { singular: noun.singular, plural: noun.plural };
   const word = safeTotal === 1 ? noun.singular : noun.plural;
@@ -89,15 +91,15 @@ export function ResultSummary({
       ? fill(text.none, nouns)
       : safeShown === safeTotal && first === 1
         ? // No paging happened, so a range would be "1–137 of 137" — a number said twice.
-          fill(text.all, { ...nouns, total: totalText, noun: word })
+          plural(locale, text.all, safeTotal, { ...nouns, total: totalText, noun: word })
         : fill(text.range, { ...nouns, first, last, total: totalText, noun: word });
 
   const capSentence = (() => {
     if (typeof omitted === "number" && omitted > 0) {
       const left = omitted === 1 ? noun.singular : noun.plural;
       return typeof cap === "number"
-        ? fill(text.capOmitted, { ...nouns, cap, omitted, left })
-        : fill(text.omitted, { ...nouns, omitted, left });
+        ? plural(locale, text.capOmitted, omitted, { ...nouns, cap, omitted, left })
+        : plural(locale, text.omitted, omitted, { ...nouns, omitted, left });
     }
     if (typeof cap === "number") {
       return fill(text.capOnly, { ...nouns, cap });

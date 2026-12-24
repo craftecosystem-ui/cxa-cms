@@ -10,11 +10,17 @@ export const bn: Translation<typeof en> = {
   },
   resultSummary: {
     none: "দেখানোর মতো কোনও {singular} নেই",
-    all: "সব মিলিয়ে {total}টি {noun} দেখানো হচ্ছে",
+    all: { one: "{total}টি {noun} দেখানো হচ্ছে", other: "সব মিলিয়ে {total}টি {noun} দেখানো হচ্ছে" },
     range: "মোট {total}টি {noun}, দেখানো হচ্ছে {first}–{last}",
     atLeast: "অন্তত {count}",
-    capOmitted: "এই তালিকায় সর্বাধিক {cap}টি {plural} দেখানো হয়। মিলে যাওয়া আরও {omitted}টি {left} এখানে দেখানো হয়নি।",
-    omitted: "মিলে যাওয়া আরও {omitted}টি {left} এখানে দেখানো হয়নি।",
+    capOmitted: {
+      one: "এই তালিকায় সর্বাধিক {cap}টি {plural} দেখানো হয়। মিলে যাওয়া আরও {omitted}টি {left} এখানে দেখানো হয়নি।",
+      other: "এই তালিকায় সর্বাধিক {cap}টি {plural} দেখানো হয়। মিলে যাওয়া আরও {omitted}টি {left} এখানে দেখানো হয়নি।"
+    },
+    omitted: {
+      one: "মিলে যাওয়া আরও {omitted}টি {left} এখানে দেখানো হয়নি।",
+      other: "মিলে যাওয়া আরও {omitted}টি {left} এখানে দেখানো হয়নি।"
+    },
     capOnly: "এই তালিকায় সর্বাধিক {cap}টি {plural} দেখানো হয়। আরও মিল আছে, যা এখানে দেখানো হয়নি।",
     cut: "এই তালিকাটি মাঝপথে থামানো হয়েছে। এখানে যা দেখানো হয়েছে, তার চেয়েও বেশি {plural} আছে।"
   },
@@ -130,7 +136,7 @@ export const bn: Translation<typeof en> = {
     publicationsEmptyKind: "{kind}: এখনও দেখানোর মতো কিছু নেই",
     publicationsEmpty: "এখনও দেখানোর মতো কোনও প্রকাশনা নেই",
     publicationsEmptyText: "এই মুহূর্তে দেখানোর মতো কোনও প্রকাশনা নেই।",
-    publicationKinds: {
+    publicationKindPlurals: {
       JOURNAL_ARTICLE: "জার্নাল প্রবন্ধ",
       CONFERENCE_PAPER: "সম্মেলনের গবেষণাপত্র",
       BOOK: "বই",

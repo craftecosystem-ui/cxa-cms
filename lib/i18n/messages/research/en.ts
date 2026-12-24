@@ -32,7 +32,7 @@ export const en = {
     peopleOmitted: {
       one: "Each project shows at most {max} of its team, so {count} person working on these projects is not drawn. Each project page lists its full team.",
       other:
-        "Each project shows at most {max} of its team, so {count} persons working on these projects are not drawn. Each project page lists its full team."
+        "Each project shows at most {max} of its team, so {count} people working on these projects are not drawn. Each project page lists its full team."
     },
     areasCapped: "{drawn} of {total} research areas are drawn.",
     noProjectsOneArea: "No project is listed under this research area, so there are no links to draw.",

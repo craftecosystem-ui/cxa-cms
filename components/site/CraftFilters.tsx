@@ -168,7 +168,7 @@ export function CraftFilters({
       {missing.length > 0 ? (
         <p className="text-sm leading-relaxed text-ink-500">
           {plural(locale, strings.missing, missing.length, {
-            list: missing.join(strings.missingSeparator)
+            list: new Intl.ListFormat(`${locale}-IN`, { type: "disjunction" }).format(missing)
           })}
         </p>
       ) : null}

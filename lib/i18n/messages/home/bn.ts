@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const bn: Translation<typeof en> = {
-  fallbackDescription: "উৎকর্ষ কেন্দ্রের গবেষণা, মানুষজন, প্রকাশনা ও জীবন্ত সংগ্রহ।",
+  fallbackDescription: "Centre of Excellence-এর গবেষণা, মানুষজন, প্রকাশনা ও জীবন্ত সংগ্রহ।",
   exploreResearch: "গবেষণা দেখুন",
   contactCentre: "কেন্দ্রের সঙ্গে যোগাযোগ করুন",
   whereToBegin: "কোথা থেকে শুরু করবেন",
@@ -47,7 +47,7 @@ export const bn: Translation<typeof en> = {
       "সাংস্কৃতিক ঐতিহ্য"
     ],
     appears: "কেন্দ্রের আবির্ভাব",
-    begins: "এখান থেকেই উৎকর্ষ কেন্দ্রের শুরু।",
+    begins: "এখান থেকেই Centre of Excellence-এর শুরু।",
     platform:
       "এমন এক মঞ্চ, যা কারুশিল্প, সাংস্কৃতিক জ্ঞান, গবেষণা, নকশা ও কৃত্রিম বুদ্ধিমত্তাকে একত্র করে কারুশিল্পকে সংরক্ষণ, উপলব্ধি ও তার সঙ্গে যুক্ত হওয়ার নতুন পথ তৈরি করে।",
     positioning: ["প্রথাগত জ্ঞানের বিকল্প নয়।", "কারিগরের বিকল্প নয়।", "যা আছে, তাকেই আরও প্রসারিত করা।"],

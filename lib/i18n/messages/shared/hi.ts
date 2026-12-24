@@ -10,11 +10,17 @@ export const hi: Translation<typeof en> = {
   },
   resultSummary: {
     none: "दिखाने के लिए कोई {singular} नहीं है",
-    all: "यहाँ सभी {total} {noun} हैं",
+    all: { one: "यहाँ {total} {noun} है", other: "यहाँ सभी {total} {noun} हैं" },
     range: "{noun}: कुल {total} में से {first}–{last} यहाँ हैं",
     atLeast: "कम से कम {count}",
-    capOmitted: "इस सूची की सीमा: {cap} {plural}। {left}: {omitted} और परिणाम इसमें शामिल नहीं हैं।",
-    omitted: "{left}: {omitted} और परिणाम इसमें शामिल नहीं हैं।",
+    capOmitted: {
+      one: "इस सूची की सीमा: {cap} {plural}। {left}: {omitted} और परिणाम इसमें शामिल नहीं है।",
+      other: "इस सूची की सीमा: {cap} {plural}। {left}: {omitted} और परिणाम इसमें शामिल नहीं हैं।"
+    },
+    omitted: {
+      one: "{left}: {omitted} और परिणाम इसमें शामिल नहीं है।",
+      other: "{left}: {omitted} और परिणाम इसमें शामिल नहीं हैं।"
+    },
     capOnly: "इस सूची की सीमा: {cap} {plural}। खोज से मेल खाते और परिणाम भी हैं, जो इसमें शामिल नहीं हैं।",
     cut: "यह सूची बीच में ही रोक दी गई है। यहाँ जितने हैं, उनसे अधिक {plural} मौजूद हैं।"
   },
@@ -130,7 +136,7 @@ export const hi: Translation<typeof en> = {
     publicationsEmptyKind: "{kind}: अभी दिखाने के लिए कुछ नहीं है",
     publicationsEmpty: "अभी दिखाने के लिए कोई प्रकाशन नहीं है",
     publicationsEmptyText: "इस समय दिखाने के लिए कोई प्रकाशन नहीं है।",
-    publicationKinds: {
+    publicationKindPlurals: {
       JOURNAL_ARTICLE: "शोध-पत्रिका लेख",
       CONFERENCE_PAPER: "सम्मेलन शोध-पत्र",
       BOOK: "पुस्तकें",

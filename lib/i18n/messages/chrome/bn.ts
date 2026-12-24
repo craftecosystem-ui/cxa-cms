@@ -63,7 +63,7 @@ export const bn: Translation<typeof en> = {
     note: "এই সেটিংগুলি শুধু এই ব্রাউজারেই রাখা থাকে এবং বদলানোর সঙ্গে সঙ্গে কার্যকর হয়।"
   },
   footer: {
-    kicker: "আইআইটি খড়্গপুর · উৎকর্ষ কেন্দ্র",
+    kicker: "আইআইটি খড়্গপুর · Centre of Excellence",
     resolveLead: "ঐতিহ্য যেখানে মেশে",
     resolveAccent: "বুদ্ধিমত্তার সঙ্গে।",
     newsletterBlurb:

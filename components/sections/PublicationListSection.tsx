@@ -172,7 +172,7 @@ export function PublicationListSection({
               icon={BookOpen}
               title={
                 data.kind
-                  ? fill(text.publicationsEmptyKind, { kind: text.publicationKinds[data.kind] })
+                  ? fill(text.publicationsEmptyKind, { kind: text.publicationKindPlurals[data.kind] })
                   : text.publicationsEmpty
               }
               description={text.publicationsEmptyText}

@@ -59,7 +59,6 @@ export const hi: Translation<typeof en> = {
       material: "सामग्री",
       technique: "तकनीक"
     },
-    missingSeparator: ", ",
     missing: {
       one: "किसी भी प्रकाशित शिल्प के लिए अभी तक {list} दर्ज नहीं है, इसलिए यह फ़िल्टर नहीं दिखाया गया है।",
       other: "किसी भी प्रकाशित शिल्प के लिए अभी तक {list} दर्ज नहीं है, इसलिए ये फ़िल्टर नहीं दिखाए गए हैं।"

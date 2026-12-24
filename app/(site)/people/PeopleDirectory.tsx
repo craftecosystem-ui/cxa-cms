@@ -34,7 +34,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
-import { fill, plural } from "@/lib/i18n/format";
+import { fill, formatCount, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { en as peopleEn } from "@/lib/i18n/messages/people/en";
 import type { Picture } from "@/lib/media/screens";
@@ -324,7 +324,10 @@ export function PeopleDirectory({
                 ? strings.noneMatchFiltered
                 : strings.noneMatch
               : filtering
-                ? plural(locale, strings.matched, people.length, { matched: matches.length })
+                ? plural(locale, strings.matched, matches.length, {
+                    total: formatCount(locale, people.length),
+                    people: plural(locale, strings.everyone, people.length)
+                  })
                 : plural(locale, strings.everyone, people.length)}
           </p>
 

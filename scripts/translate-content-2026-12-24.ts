@@ -90,8 +90,8 @@ const ENTRIES: readonly Entry[] = [
   // ── Pages: titles and descriptions ────────────────────────────────────────
   [
     "The research, people, publications and living archive of the Centre of Excellence.",
-    "उत्कृष्टता केंद्र का अनुसंधान, लोग, प्रकाशन और जीवंत संग्रह।",
-    "উৎকর্ষ কেন্দ্রের গবেষণা, ব্যক্তিবর্গ, প্রকাশনা ও জীবন্ত সংগ্রহ।"
+    "Centre of Excellence का अनुसंधान, लोग, प्रकाशन और जीवंत संग्रह।",
+    "Centre of Excellence-এর গবেষণা, ব্যক্তিবর্গ, প্রকাশনা ও জীবন্ত সংগ্রহ।"
   ],
   ["About the Centre", "केंद्र का परिचय", "কেন্দ্রের পরিচিতি"],
   [
@@ -106,7 +106,7 @@ const ENTRIES: readonly Entry[] = [
   ],
 
   // ── Home: the opening ─────────────────────────────────────────────────────
-  ["IIT Kharagpur · Centre of Excellence", "आईआईटी खड़गपुर · उत्कृष्टता केंद्र", "আইআইটি খড়্গপুর · উৎকর্ষ কেন্দ্র"],
+  ["IIT Kharagpur · Centre of Excellence", "आईआईटी खड़गपुर · Centre of Excellence", "আইআইটি খড়্গপুর · Centre of Excellence"],
   keep("Centre of Excellence for unified AI-enabled craft ecosystem platform"),
   keep("for unified AI-enabled craft ecosystem platform"),
   [

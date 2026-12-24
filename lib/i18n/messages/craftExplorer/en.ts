@@ -66,10 +66,9 @@ export const en = {
       material: "material",
       technique: "technique"
     },
-    missingSeparator: ", ",
     missing: {
       one: "No {list} has been recorded against any published craft yet, so that filter is not offered.",
-      other: "No {list} have been recorded against any published craft yet, so those filters are not offered."
+      other: "No {list} has been recorded against any published craft yet, so those filters are not offered."
     }
   },
   filterBar: {

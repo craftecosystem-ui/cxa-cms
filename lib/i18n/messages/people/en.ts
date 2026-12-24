@@ -20,7 +20,7 @@ export const en = {
     kindOption: "{label} ({count})",
     noneMatch: "No people match",
     noneMatchFiltered: "No people match these filters",
-    matched: { one: "{matched} of {count} person match", other: "{matched} of {count} people match" },
+    matched: { one: "{count} of {people} matches", other: "{count} of {people} match" },
     everyone: { one: "{count} person", other: "{count} people" },
     clearAll: "Clear all filters",
     truncated: "This directory loads at most {cap} profiles at once. Search or filter to find someone who is missing.",

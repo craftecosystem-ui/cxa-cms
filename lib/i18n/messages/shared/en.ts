@@ -8,11 +8,17 @@ export const en = {
   },
   resultSummary: {
     none: "No {plural} to show",
-    all: "Showing all {total} {noun}",
+    all: { one: "Showing {total} {noun}", other: "Showing all {total} {noun}" },
     range: "Showing {first}–{last} of {total} {noun}",
     atLeast: "at least {count}",
-    capOmitted: "This list stops at {cap} {plural}. A further {omitted} {left} match and are not shown.",
-    omitted: "A further {omitted} {left} match and are not shown.",
+    capOmitted: {
+      one: "This list stops at {cap} {plural}. A further {omitted} {left} matches and is not shown.",
+      other: "This list stops at {cap} {plural}. A further {omitted} {left} match and are not shown."
+    },
+    omitted: {
+      one: "A further {omitted} {left} matches and is not shown.",
+      other: "A further {omitted} {left} match and are not shown."
+    },
     capOnly: "This list stops at {cap} {plural}. There are more matches that are not shown.",
     cut: "This list was cut short. There are more {plural} than are shown here."
   },
@@ -125,22 +131,22 @@ export const en = {
     downloadsEmptyCategory: "No files in {category} yet",
     downloadsEmpty: "No files to download yet",
     downloadsEmptyText: "There are no files to show right now.",
-    publicationsEmptyKind: "No {kind}s to show yet",
+    publicationsEmptyKind: "No {kind} to show yet",
     publicationsEmpty: "No publications to show yet",
     publicationsEmptyText: "There are no publications to show right now.",
-    publicationKinds: {
-      JOURNAL_ARTICLE: "journal article",
-      CONFERENCE_PAPER: "conference paper",
-      BOOK: "book",
-      BOOK_CHAPTER: "book chapter",
-      PATENT: "patent",
-      DATASET: "dataset",
+    publicationKindPlurals: {
+      JOURNAL_ARTICLE: "journal articles",
+      CONFERENCE_PAPER: "conference papers",
+      BOOK: "books",
+      BOOK_CHAPTER: "book chapters",
+      PATENT: "patents",
+      DATASET: "datasets",
       SOFTWARE: "software",
-      PREPRINT: "preprint",
-      THESIS: "thesis",
-      REPORT: "report",
-      FLYER: "flyer",
-      BOOKLET: "booklet"
+      PREPRINT: "preprints",
+      THESIS: "theses",
+      REPORT: "reports",
+      FLYER: "flyers",
+      BOOKLET: "booklets"
     },
     videoMissing: "This video isn't available right now.",
     steps: {
