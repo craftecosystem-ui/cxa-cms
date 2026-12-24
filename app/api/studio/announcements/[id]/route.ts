@@ -1,12 +1,14 @@
 import type { NextRequest } from "next/server";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { patchOf, z } from "@/lib/zod";
 // A VALUE import for the tone enum — see the sibling collection route.
-import { AnnouncementTone, type Prisma } from "@prisma/client";
+import { AnnouncementTone } from "@/lib/enums";
+import type { Announcement } from "@/lib/models";
 
 import { assertSameOrigin, badRequest, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   ANNOUNCEMENT_HREF_MAX,
   ANNOUNCEMENT_HREF_MESSAGE,
@@ -71,22 +73,34 @@ const MESSAGE_MAX = 240;
 const LINK_LABEL_MAX = 48;
 // The third cap, the link's (500), is `ANNOUNCEMENT_HREF_MAX` in lib/studio/link-fields.ts.
 
-const LIST_SELECT = {
-  id: true,
-  message: true,
-  href: true,
-  linkLabel: true,
-  tone: true,
-  startsAt: true,
-  endsAt: true,
-  isActive: true,
-  dismissible: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} satisfies Prisma.AnnouncementSelect;
+const LIST = db.orm.public.Announcement.fragment((announcement) =>
+  announcement.select(
+    "id",
+    "message",
+    "href",
+    "linkLabel",
+    "tone",
+    "startsAt",
+    "endsAt",
+    "isActive",
+    "dismissible",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+  )
+);
 
-type AnnouncementRow = Prisma.AnnouncementGetPayload<{ select: typeof LIST_SELECT }>;
+type AnnouncementRow = CollectionRowOf<ReturnType<typeof LIST>>;
+
+/**
+ * The row a write inside the transaction touched. None is the race Prisma 7 threw on (the announcement
+ * was deleted outright between the read above and the write), and it still throws, so the audit entry
+ * rolls back with it and the answer is the same 500.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The announcement disappeared while it was being changed.");
+  return row;
+}
 
 // `patchOf`: Zod 4 lets an `optionalText` field's `.default(null)` answer for a key the request left out,
 // even under `.optional()`, which would clear every field a PATCH did not mention. See lib/zod.ts.
@@ -148,10 +162,7 @@ export const PATCH = route(
           "Changing an announcement needs editor access or higher. An administrator can raise yours."
         );
 
-    const before = found(
-      await prisma.announcement.findUnique({ where: { id }, select: LIST_SELECT }),
-      "That announcement"
-    );
+    const before = found(await db.orm.public.Announcement.where({ id }).with(LIST).first(), "That announcement");
 
     if (body.restore) {
       if (before.deletedAt === null) {
@@ -170,12 +181,12 @@ export const PATCH = route(
           before
         },
         async (tx) =>
-          tx.announcement.update({
-            where: { id },
-            // Switched off on the way back in — see the header.
-            data: { deletedAt: null, isActive: false },
-            select: LIST_SELECT
-          })
+          written(
+            await tx.orm.public.Announcement.with(LIST)
+              .where({ id })
+              // Switched off on the way back in — see the header.
+              .updateFirst({ deletedAt: null, isActive: false })
+          )
       );
 
       return ok({
@@ -199,7 +210,12 @@ export const PATCH = route(
     const endsAt = body.endsAt !== undefined ? body.endsAt : before.endsAt;
     assertWindowOrder(startsAt, endsAt);
 
-    const data: Prisma.AnnouncementUncheckedUpdateInput = {};
+    const data: Partial<
+      Pick<
+        Announcement,
+        "message" | "href" | "linkLabel" | "tone" | "startsAt" | "endsAt" | "isActive" | "dismissible"
+      >
+    > = {};
     if (body.message !== undefined) data.message = body.message;
     if (body.href !== undefined) data.href = body.href;
     if (body.linkLabel !== undefined) data.linkLabel = body.linkLabel;
@@ -210,9 +226,9 @@ export const PATCH = route(
     if (body.dismissible !== undefined) data.dismissible = body.dismissible;
 
     // An empty patch is answered with the row as it stands rather than with a write. It happens: the
-    // screen sends a save for a panel nobody changed, and an UPDATE with no columns would still bump
-    // `updatedAt` — which is half the dismissal key, so it would show a dismissed banner to everybody
-    // again for no reason at all — and file an audit entry recording that nothing happened.
+    // screen sends a save for a panel nobody changed, and the write would file an audit entry recording
+    // that nothing happened. `updatedAt` must not move for it either — it is half the dismissal key, so
+    // moving it would show a dismissed banner to everybody again for no reason at all.
     if (Object.keys(data).length === 0) return ok({ announcement: before, changed: false });
 
     const switchedOn = body.isActive === true && !before.isActive;
@@ -230,7 +246,7 @@ export const PATCH = route(
         revise: false,
         before
       },
-      async (tx) => tx.announcement.update({ where: { id }, data, select: LIST_SELECT })
+      async (tx) => written(await tx.orm.public.Announcement.with(LIST).where({ id }).updateFirst(data))
     );
 
     return ok({
@@ -262,10 +278,7 @@ export const DELETE = route(
 
     const { id } = await context.params;
 
-    const before = found(
-      await prisma.announcement.findUnique({ where: { id }, select: LIST_SELECT }),
-      "That announcement"
-    );
+    const before = found(await db.orm.public.Announcement.where({ id }).with(LIST).first(), "That announcement");
 
     // Already gone. Answered as done rather than as an error: two editors on one screen is ordinary, and
     // "it was already removed" is not a fault either of them can act on.
@@ -288,11 +301,7 @@ export const DELETE = route(
       },
       // SOFT — `deletedAt`, never a real DELETE. See the header for where it can be seen afterwards.
       async (tx) =>
-        tx.announcement.update({
-          where: { id },
-          data: { deletedAt: new Date() },
-          select: { id: true }
-        })
+        written(await tx.orm.public.Announcement.select("id").where({ id }).updateFirst({ deletedAt: new Date() }))
     );
 
     return ok({
