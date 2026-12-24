@@ -283,6 +283,45 @@ describe("newsletter outbox (database)", { skip }, () => {
     assert.equal(current.status, "CANCELLED");
   });
 
+  it("stops a batch it has already claimed as soon as the issue is cancelled", async () => {
+    await emptyNewsletterTables();
+    await subscriber();
+    await subscriber();
+    await subscriber();
+    const draft = await issue();
+    await enqueueIssue(draft.id, null);
+
+    const quotaCache = globalThis as unknown as { __cxaNewsletterQuota?: unknown };
+    quotaCache.__cxaNewsletterQuota = undefined;
+    const sent: NewsletterMessage[] = [];
+    setNewsletterMailer({
+      name: "Test provider",
+      async send(message) {
+        sent.push(message);
+        if (sent.length === 1) assert.equal(await cancelIssue(draft.id), true);
+        return { providerMessageId: `msg-${sent.length}` };
+      },
+      async quota() {
+        return { maxPerSecond: 1, remainingToday: null, sendingEnabled: true };
+      }
+    });
+
+    try {
+      const result = await drainOutbox({ budgetMs: 20_000 });
+      assert.equal(result.claimed, 3);
+      assert.equal(result.sent, 1);
+      assert.equal(result.suppressed, 2);
+      assert.equal(sent.length, 1);
+      assert.equal(
+        await prisma.newsletterDelivery.count({ where: { issueId: draft.id, state: { in: ["RECORDED", "SENDING"] } } }),
+        0
+      );
+      assert.equal((await prisma.newsletterIssue.findUniqueOrThrow({ where: { id: draft.id } })).status, "CANCELLED");
+    } finally {
+      quotaCache.__cxaNewsletterQuota = undefined;
+    }
+  });
+
   it("marks an issue SENT once nothing is left in its queue", async () => {
     await emptyNewsletterTables();
     await subscriber();

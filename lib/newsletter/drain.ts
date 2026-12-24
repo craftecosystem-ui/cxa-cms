@@ -78,6 +78,7 @@ const DEFAULT_MAX_MESSAGES = 500;
 const MAX_CONCURRENCY = 10;
 const QUOTA_TTL_MS = 10 * 60 * 1000;
 const FALLBACK_RATE = 1;
+const CANCELLED_REASON = "The issue was cancelled before this was sent.";
 
 interface QuotaCache {
   at: number;
@@ -95,6 +96,14 @@ async function currentQuota(mailer: NewsletterMailer): Promise<SendQuota | null>
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function issueIsSending(issueId: string): Promise<boolean> {
+  const issue = await prisma.newsletterIssue.findFirst({
+    where: { id: issueId, status: "SENDING", deletedAt: null },
+    select: { id: true }
+  });
+  return issue !== null;
+}
 
 const SUBSCRIBER_SELECT = {
   id: true,
@@ -192,6 +201,11 @@ export async function drainOutbox(options: DrainOptions = {}): Promise<DrainResu
     if (wait > 0) await sleep(wait);
     while (inFlight.size >= concurrency) await Promise.race(inFlight);
 
+    if (row.kind === "ISSUE" && row.issueId && !(await issueIsSending(row.issueId))) {
+      if (await markSuppressed(row.id, token, CANCELLED_REASON)) result.suppressed += 1;
+      continue;
+    }
+
     const task = (async () => {
       const outcome = await sendClaimed(mailer, plan.message, { id: row.id, token, attempts: row.attempts });
       if (outcome === "sent") result.sent += 1;
@@ -258,7 +272,7 @@ async function prepareMessages(rows: readonly ClaimedRow[]): Promise<Map<string,
       }
 
       if (issue.status !== "SENDING") {
-        plans.set(row.id, { suppress: "The issue was cancelled before this was sent." });
+        plans.set(row.id, { suppress: CANCELLED_REASON });
         continue;
       }
       const subscriber = row.subscriberId ? subscriberById.get(row.subscriberId) : undefined;
