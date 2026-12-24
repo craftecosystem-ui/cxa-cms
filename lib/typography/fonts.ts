@@ -473,10 +473,10 @@ export const FONT_FACES: readonly FontFace[] = [
     languageNames: {
       path: "fonts/noto-sans-devanagari-names.woff2",
       weight: 500,
-      unicodeRange: "U+902, U+915, U+917, U+920-921, U+923-926, U+928-92a, U+92c, U+92e, U+930-932, U+938-939, U+93c, U+93e-940, U+943, U+947-948, U+94b, U+94d",
-      text: "बड़ो डोगरी हिन्दी कोंकणी मैथिली मराठी नेपाली संस्कृतम्",
-      bytes: 14592,
-      sha256: "a041429fe13e9157"
+      unicodeRange: "U+902, U+915, U+917, U+920-921, U+923-926, U+928, U+92a, U+92c-92e, U+930, U+932, U+937-939, U+93e-940, U+943, U+947-948, U+94b, U+94d, U+2019",
+      text: "बर’ डोगरी हिन्दी कोंकणी मैथिली मराठी नेपाली संस्कृत भाषा",
+      bytes: 3828,
+      sha256: "74e090ef64bfe998"
     },
     bytes: 120056,
     files: [

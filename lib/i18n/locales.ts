@@ -32,7 +32,7 @@ export interface LocaleMeta {
 export const LANGUAGES = {
   as: { tag: "as", nativeName: "অসমীয়া", englishName: "Assamese", ogLocale: "as_IN", dir: "ltr", script: "Beng" },
   bn: { tag: "bn", nativeName: "বাংলা", englishName: "Bengali", ogLocale: "bn_IN", dir: "ltr", script: "Beng" },
-  brx: { tag: "brx", nativeName: "बड़ो", englishName: "Bodo", ogLocale: "brx_IN", dir: "ltr", script: "Deva" },
+  brx: { tag: "brx", nativeName: "बर’", englishName: "Bodo", ogLocale: "brx_IN", dir: "ltr", script: "Deva" },
   doi: { tag: "doi", nativeName: "डोगरी", englishName: "Dogri", ogLocale: "doi_IN", dir: "ltr", script: "Deva" },
   en: { tag: "en", nativeName: "English", englishName: "English", ogLocale: "en_IN", dir: "ltr", script: "Latn" },
   gu: { tag: "gu", nativeName: "ગુજરાતી", englishName: "Gujarati", ogLocale: "gu_IN", dir: "ltr", script: "Gujr" },
@@ -47,7 +47,7 @@ export const LANGUAGES = {
   ne: { tag: "ne", nativeName: "नेपाली", englishName: "Nepali", ogLocale: "ne_IN", dir: "ltr", script: "Deva" },
   or: { tag: "or", nativeName: "ଓଡ଼ିଆ", englishName: "Odia", ogLocale: "or_IN", dir: "ltr", script: "Orya" },
   pa: { tag: "pa", nativeName: "ਪੰਜਾਬੀ", englishName: "Punjabi", ogLocale: "pa_IN", dir: "ltr", script: "Guru" },
-  sa: { tag: "sa", nativeName: "संस्कृतम्", englishName: "Sanskrit", ogLocale: "sa_IN", dir: "ltr", script: "Deva" },
+  sa: { tag: "sa", nativeName: "संस्कृत भाषा", englishName: "Sanskrit", ogLocale: "sa_IN", dir: "ltr", script: "Deva" },
   sat: { tag: "sat", nativeName: "ᱥᱟᱱᱛᱟᱲᱤ", englishName: "Santali", ogLocale: "sat_IN", dir: "ltr", script: "Olck" },
   sd: { tag: "sd-Arab", nativeName: "سنڌي", englishName: "Sindhi", ogLocale: "sd_IN", dir: "rtl", script: "Arab" },
   ta: { tag: "ta", nativeName: "தமிழ்", englishName: "Tamil", ogLocale: "ta_IN", dir: "ltr", script: "Taml" },

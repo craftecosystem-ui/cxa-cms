@@ -100,9 +100,9 @@ under `html[data-script]`, every other script face after it — first, because e
 variable ends in a generic family. An English page has no `data-script`, so it never has one in a stack
 and never fetches one.
 
-The language menu's names are the exception that reaches English pages: elements marked
+The language picker's names are the exception that reaches English pages: elements marked
 `data-language-name` are set in **"CxA Language Names"**, plain `@font-face` rules in app/globals.css
-over one tiny file per script cut to the letters of the names (about 35 KB for all twelve), fetched
+over one tiny file per script cut to the letters of the names (about 24 KB for all twelve), fetched
 only when a name is painted. Changing a name in lib/i18n/locales.ts means cutting them again
 (`npx tsx scripts/fetch-fonts.ts`); `npm run font-check` fails until it is done.
 

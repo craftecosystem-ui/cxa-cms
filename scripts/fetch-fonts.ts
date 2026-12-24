@@ -82,6 +82,13 @@
  * as plain `@font-face` rules, so an English page carries no class for them; `npm run font-check` fails
  * when a name in the registry no longer matches the names a file was cut from.
  *
+ * The Devanagari cut is the exception to "as Google cuts it". `text=` keeps every conjunct the font can
+ * build from those letters (190 glyphs, 14.6 KB), so the committed file was reduced to the 37 glyphs
+ * HarfBuzz passes through while shaping each name in its own language (a fontTools subset with layout
+ * closure off), then checked by shaping every name in both files: the same glyphs at the same
+ * positions. A re-cut — a renamed Devanagari language, or `--force` — brings Google's full cut back,
+ * which is correct, only heavier; reduce it again the same way.
+ *
  * ⚠ THE MANIFEST IS GENERATED AND MUST NOT BE EDITED BY HAND. Its header says so too. The editorial
  * prose in it — the sentence an administrator reads in a picker — lives in `ROSTER` below, which is
  * the file to edit when a description is wrong.

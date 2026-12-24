@@ -838,7 +838,7 @@ html[data-script] p:not(:lang(en))::first-letter {
  * The language menu writes each language's name in its own script, on every page, English included.
  * Twenty-two names in twelve scripts would be twelve full faces, nearly 1 MB, to open one menu. So
  * each script has a second file cut to exactly the letters of its names (scripts/fetch-fonts.ts,
- * `languageNames`), about 35 KB for all twelve, declared here as one family with a `unicode-range`
+ * `languageNames`), about 24 KB for all twelve, declared here as one family with a `unicode-range`
  * per file so the menu fetches only the scripts it shows. Not through `next/font`, because that would
  * add a class to `<html>` on English pages.
  *
@@ -855,7 +855,7 @@ html[data-script] p:not(:lang(en))::first-letter {
   src: url("../fonts/noto-sans-devanagari-names.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
-  unicode-range: U+902, U+915, U+917, U+920-921, U+923-926, U+928-92a, U+92c, U+92e, U+930-932, U+938-939, U+93c, U+93e-940, U+943, U+947-948, U+94b, U+94d;
+  unicode-range: U+902, U+915, U+917, U+920-921, U+923-926, U+928, U+92a, U+92c-92e, U+930, U+932, U+937-939, U+93e-940, U+943, U+947-948, U+94b, U+94d, U+2019;
 }
 
 @font-face {
