@@ -19,6 +19,7 @@ import { annotate, identityOf, libpqEnvFile, pgTool, pgToolOutput, refuse, sessi
  *
  *   npx tsx scripts/ops/backup-database.ts take   --prefix production --receipt <file>
  *   npx tsx scripts/ops/backup-database.ts verify --receipt <file> --scratch <url of an empty local database>
+ *   npx tsx scripts/ops/backup-database.ts open   --sealed <downloaded file> --out <dump file>
  *
  * Run by .github/workflows/ops-prisma8-handover.yml against production, and by CI's rehearse-handover
  * job against its copy, with the same commands.
@@ -36,6 +37,9 @@ import { annotate, identityOf, libpqEnvFile, pgTool, pgToolOutput, refuse, sessi
  * every table with the receipt's. Only then does it mark the receipt verified — and
  * scripts/ops/migrate-database.ts signs an existing database only with a verified receipt for it, taken
  * within the hour.
+ *
+ * OPEN: turns a downloaded sealed file back into the pg_dump file, for a real restore (docs/OPERATIONS.md
+ * §12 says how, and where). It refuses a file that was altered or sealed under another key.
  *
  * Schema `public` is the whole of the site: it uses Supabase only as Postgres (no auth, storage or
  * realtime schema of Supabase's holds anything of it). Restoring the backup: docs/OPERATIONS.md §12.
@@ -325,11 +329,22 @@ async function verify(): Promise<void> {
   }
 }
 
+async function openSealed(): Promise<void> {
+  const sealed = required("sealed");
+  const out = required("out");
+  const { key, fingerprint } = backupKey();
+  const opened = await unseal(sealed, out, key);
+  console.log(`✓ opened ${sealed} with the key ${fingerprint} into ${out} (sha256 ${opened}): a pg_dump custom-format file.`);
+}
+
 async function main(): Promise<void> {
   const command = process.argv[2];
   if (command === "take") return take();
   if (command === "verify") return verify();
-  refuse("usage: backup-database.ts take --prefix production|rehearsal --receipt <file> | verify --receipt <file> --scratch <url>");
+  if (command === "open") return openSealed();
+  refuse(
+    "usage: backup-database.ts take --prefix production|rehearsal --receipt <file> | verify --receipt <file> --scratch <url> | open --sealed <file> --out <file>"
+  );
 }
 
 main().catch((error: unknown) => {
