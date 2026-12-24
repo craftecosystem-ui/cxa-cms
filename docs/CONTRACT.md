@@ -98,7 +98,7 @@ never appears in the source Tailwind scans, is purged, and silently does nothing
 layout puts a high-priority preload in the head of *every* route. Only Jakarta is preloaded, because
 every page's text leads with it; every other face, Inter included, is `preload: false` and is fetched by
 the browser only when a glyph is actually painted with it. Declaring a CSS variable costs a few bytes and
-fetches nothing — which is what makes 870 KB on disk cost nothing per page.
+fetches nothing — which is what makes the library on disk cost nothing per page.
 
 ⚠ **A face's licence must ship with its files.** OFL-1.1 §2 permits redistribution "provided that each
 copy contains the above copyright notice and this license" — a *name and a URL in the manifest is not

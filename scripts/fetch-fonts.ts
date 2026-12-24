@@ -202,8 +202,9 @@ type RosterEntry = Editorial &
 
 const ROSTER: readonly RosterEntry[] = [
   // ── The two faces that were already here ──────────────────────────────────
-  // Inter's file is narrowed to the weights the site uses, glyphs untouched, with fontTools:
-  // `fonttools varLib.instancer <file> wght=400:900 -o <file>`.
+  // Both files are narrowed to the weights the site and the emails use, glyphs untouched, with
+  // fontTools: `fonttools varLib.instancer <file> wght=400:<max> -o <file>` (Inter 400:900, Jakarta
+  // 400:800). Jakarta's is copied byte for byte to public/email-fonts, which font-check holds equal.
   {
     origin: "bundled",
     id: "inter",
@@ -230,7 +231,7 @@ const ROSTER: readonly RosterEntry[] = [
     family: "Plus Jakarta Sans",
     licence: "OFL-1.1",
     upstream: "https://github.com/tokotype/PlusJakartaSans",
-    weightRange: "200 800",
+    weightRange: "400 800",
     romanFile: "jakarta-latin-var.woff2",
     italicFile: null,
     role: "sans",

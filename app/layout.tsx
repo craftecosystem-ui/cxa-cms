@@ -77,7 +77,7 @@ import { siteName, siteUrl } from "@/lib/env";
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-/* The two faces that were here first. Inter's file carries weights 400 and up (scripts/fetch-fonts.ts). */
+/* The two faces that were here first. Both files carry weights 400 and up (scripts/fetch-fonts.ts). */
 const inter = localFont({
   src: "../fonts/inter-latin-var.woff2",
   variable: "--font-inter",
@@ -91,7 +91,7 @@ const jakarta = localFont({
   src: "../fonts/jakarta-latin-var.woff2",
   variable: "--font-jakarta",
   display: "swap",
-  weight: "200 800",
+  weight: "400 800",
   preload: true,
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"]
 });
