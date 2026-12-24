@@ -26,6 +26,8 @@ import {
 } from "@/lib/newsletter/email-kit";
 
 export const ANNOUNCEMENT_PICTURE = { width: 296, height: 210 } as const;
+/** The picture band when only one picture is chosen. */
+export const ANNOUNCEMENT_PICTURE_SINGLE = { width: 600, height: 300 } as const;
 
 export interface AnnouncementView {
   eyebrow: string;

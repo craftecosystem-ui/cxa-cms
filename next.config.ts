@@ -299,6 +299,19 @@ const nextConfig: NextConfig = {
       // HSTS is appended below, in production only — see `strictTransportSecurityRule`.
       ...strictTransportSecurityRule(),
       {
+        /**
+         * The newsletter's fonts (lib/newsletter/email-kit.ts) are loaded by mail programs and webmail on
+         * other origins, and a browser refuses a cross-origin font without CORS. The files are public by
+         * design, so any origin may read them; CORP says the same to a page isolated with COEP.
+         */
+        source: "/email-fonts/:file*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+          { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }
+        ]
+      },
+      {
         // The CMS must never be indexed, cached by a shared proxy, or embedded.
         source: "/studio/:path*",
         headers: [

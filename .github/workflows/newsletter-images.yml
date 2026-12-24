@@ -1,0 +1,147 @@
+# The designed newsletters' pictures and fonts, loaded from a running production build.
+#
+# A green unit test cannot show that a picture in a sent email will load: that needs the route, the
+# database, storage and a browser. This job builds the site, starts it with `next start`, puts the
+# pictures in a PRIVATE bucket (no anonymous read, no NEXT_PUBLIC_CDN_URL), renders all six designs plus a
+# test copy of a draft, and opens each in Chrome from a second origin, as a mail program would. It fails
+# unless every picture loads through /newsletter/media, the refusals refuse, and the fonts load
+# cross-origin. The screenshots and report are uploaded as the `newsletter-images` artifact.
+#
+# scripts/newsletter-images-proof.ts has the details. It runs only when the pieces it proves change.
+
+name: Newsletter images
+
+on:
+  pull_request:
+    paths:
+      - "lib/newsletter/**"
+      - "app/(site)/newsletter/**"
+      - "public/email-fonts/**"
+      - "next.config.ts"
+      - "scripts/newsletter-images-proof.ts"
+      - ".github/workflows/newsletter-images.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newsletter-images-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    name: Newsletter images
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cxa_proof
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cxa_proof?schema=public
+      DIRECT_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cxa_proof?schema=public
+      JWT_SECRET: ci-only-4f8a2b9d1e7c3a6058f4b2d9e1c7a3506f8b2d4e9c1a7350
+      JWT_ALGORITHM: HS256
+      CRON_SECRET: ci-only-cron-secret-3f9a2b8d1e7c
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_SITE_NAME: Centre of Excellence
+      SEED_ADMIN_EMAIL: ci-admin@example.invalid
+      SEED_ADMIN_PASSWORD: ci-only-administrator-passphrase
+      S3_BUCKET: cxa-proof
+      S3_REGION: us-east-1
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_FORCE_PATH_STYLE: "true"
+      S3_ACCESS_KEY_ID: proofadmin
+      S3_SECRET_ACCESS_KEY: ci-only-storage-secret-8d2f
+      PROOF_OUT: ${{ github.workspace }}/newsletter-proof
+      PROOF_PAGES_URL: http://127.0.0.1:8080
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: npm 12
+        run: npm install -g npm@12.2.3 && npm -v
+
+      - name: Install
+        run: npm ci
+
+      - name: Private object storage
+        # The same silo image docker-compose.yml runs, with no anonymous policy: nothing in it is public.
+        run: |
+          docker run -d --name proof-storage -p 9000:9000 \
+            -e MINIO_ROOT_USER="$S3_ACCESS_KEY_ID" -e MINIO_ROOT_PASSWORD="$S3_SECRET_ACCESS_KEY" \
+            docker.io/pgsty/silo:RELEASE.2026-10-26T00-00-00Z server /data
+          for i in $(seq 1 60); do
+            if curl -s -o /dev/null http://127.0.0.1:9000/; then echo "storage up after ${i}s"; exit 0; fi
+            sleep 1
+          done
+          docker logs proof-storage; exit 1
+
+      - name: Migrate and seed
+        run: npx prisma migrate deploy && npm run seed
+
+      - name: Build
+        run: npm run build
+
+      - name: Start
+        run: |
+          npx next start -p 3000 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:3000/; then echo "up after ${i}s"; exit 0; fi
+            sleep 1
+          done
+          echo "the server did not start:"; cat /tmp/next.log; exit 1
+
+      - name: Render the six designs and a test copy
+        run: npx tsx scripts/newsletter-images-proof.ts render "$PROOF_OUT"
+
+      - name: A private bucket answers nothing anonymously
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:9000/$S3_BUCKET/media/2026/12/0000000000000001-proof-1.jpg")
+          echo "anonymous GET from storage: $code"
+          test "$code" = "403"
+
+      - name: Chrome
+        run: |
+          if command -v google-chrome >/dev/null; then
+            echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx --yes @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/chrome" > "$RUNNER_TEMP/chrome.txt"
+            echo "CHROME=$(awk '{print $2}' "$RUNNER_TEMP/chrome.txt" | tail -1)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Open every email in Chrome from another origin
+        run: |
+          (cd "$PROOF_OUT" && python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/pages.log 2>&1 &)
+          sleep 1
+          npx tsx scripts/newsletter-images-proof.ts check "$PROOF_OUT"
+
+      - name: Server log
+        if: failure()
+        run: tail -200 /tmp/next.log || true
+
+      - name: Upload the renders
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: newsletter-images
+          path: newsletter-proof/
+          retention-days: 30

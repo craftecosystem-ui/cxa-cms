@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import sharp from "sharp";
 import { storedCrop } from "@/lib/media/crop";
-import { publicObjectUrl } from "@/lib/media/url";
+import { emailImageUrl } from "@/lib/newsletter/email-image-url";
 import type { EmailImage } from "@/lib/newsletter/email-kit";
 import { getObjectBytes, headObject, putObject, storageAvailable } from "@/lib/storage/client";
 import { buildVariantKey } from "@/lib/storage/keys";
@@ -17,10 +17,12 @@ import { buildVariantKey } from "@/lib/storage/keys";
  * under its variant folder: `<original without extension>/email-<w>x<h>-<crop>.jpg`. The purge sweeps
  * that folder with the asset, so nothing outlives the picture it came from.
  *
- * The next render of the same picture in the same slot finds the file with one HEAD request. A picture
- * that cannot be cut (no storage, a format sharp cannot read, a network error) falls back to the
- * original when that is a JPEG, PNG or GIF, and to nothing otherwise: the slot is left out of the email
- * instead of drawing a picture most readers cannot see. Nothing here throws.
+ * The email does not point at storage. It points at the site's own picture route
+ * (lib/newsletter/email-image-url.ts), which reads the same stored cut, so every picture has an https
+ * address on the site's domain whether or not the bucket has a public base. The cut is made while the
+ * issue renders, so the route only has to read it; a cut that cannot be made (no storage, a format sharp
+ * cannot read, a network error) leaves the slot out of the email instead of sending an address that
+ * would not load. Nothing here throws.
  */
 
 export const EMAIL_MEDIA_SELECT = {
@@ -46,17 +48,25 @@ export interface ImageBox {
   height: number;
 }
 
-const MAIL_SAFE = new Set(["image/jpeg", "image/png", "image/gif"]);
 const DENSITY = 2;
-const cut = new Map<string, string>();
+const stored = new Set<string>();
 
-function cropTag(media: EmailMediaRow): string {
+/** What names the crop in a picture's address: `full`, or a short hash of the stored crop rectangle. */
+export function emailCropTag(media: EmailMediaRow): string {
   const rect = storedCrop(media);
   if (!rect) return "full";
   return createHash("sha1").update(`${rect.x},${rect.y},${rect.width},${rect.height}`).digest("hex").slice(0, 10);
 }
 
-async function cutToBox(media: EmailMediaRow, box: ImageBox, key: string): Promise<void> {
+function emailCutKey(media: EmailMediaRow, box: ImageBox, cropTag: string): string {
+  return buildVariantKey({
+    originalKey: media.objectKey,
+    label: `email-${box.width * DENSITY}x${box.height * DENSITY}-${cropTag}`,
+    format: "jpg"
+  });
+}
+
+async function cutToBox(media: EmailMediaRow, box: ImageBox, key: string): Promise<Buffer> {
   const bytes = await getObjectBytes(media.objectKey);
   const upright = await sharp(bytes, { failOn: "none" }).rotate().toBuffer({ resolveWithObject: true });
   let pipeline = sharp(upright.data, { failOn: "none" });
@@ -79,36 +89,51 @@ async function cutToBox(media: EmailMediaRow, box: ImageBox, key: string): Promi
     .jpeg({ quality: 80, mozjpeg: true, progressive: true })
     .toBuffer();
   await putObject({ key, body, contentType: "image/jpeg" });
+  return body;
 }
 
-/** The picture for one slot, or null when there is none a mail program can draw. */
-export async function emailImage(media: EmailMediaRow | null | undefined, box: ImageBox, alt?: string): Promise<EmailImage | null> {
-  if (!media || media.kind !== "IMAGE") return null;
+export interface EmailImageLinks {
+  /** `https://example.org`, no trailing slash. */
+  origin: string;
+  /** A test copy: its addresses carry a preview signature (see lib/newsletter/email-image-url.ts). */
+  preview: boolean;
+}
+
+/** The picture for one slot, or null when there is none to send. */
+export async function emailImage(
+  media: EmailMediaRow | null | undefined,
+  box: ImageBox,
+  links: EmailImageLinks,
+  alt?: string
+): Promise<EmailImage | null> {
+  if (!media || media.kind !== "IMAGE" || !storageAvailable()) return null;
   const altText = (alt ?? media.altText ?? "").trim();
-  const original = publicObjectUrl(media.objectKey);
-  if (!original) return null;
-  const fallback = MAIL_SAFE.has(media.mimeType) ? { src: original, width: box.width, height: box.height, alt: altText } : null;
-  if (!storageAvailable()) return fallback;
-
-  const key = buildVariantKey({
-    originalKey: media.objectKey,
-    label: `email-${box.width * DENSITY}x${box.height * DENSITY}-${cropTag(media)}`,
-    format: "jpg"
-  });
-  const known = cut.get(key);
-  if (known) return { src: known, width: box.width, height: box.height, alt: altText };
-
+  const cropTag = emailCropTag(media);
+  const key = emailCutKey(media, box, cropTag);
   try {
-    if (!(await headObject(key))) await cutToBox(media, box, key);
-    const src = publicObjectUrl(key);
-    if (!src) return fallback;
-    cut.set(key, src);
-    return { src, width: box.width, height: box.height, alt: altText };
+    if (!stored.has(key)) {
+      if (!(await headObject(key))) await cutToBox(media, box, key);
+      stored.add(key);
+    }
   } catch (error) {
-    console.warn("[newsletter] could not cut an email picture; using the original where it is mail-safe", {
+    console.warn("[newsletter] could not cut an email picture; the slot is left out", {
       mediaId: media.id,
       error: error instanceof Error ? error.message : String(error)
     });
-    return fallback;
+    return null;
   }
+  const src = emailImageUrl(links.origin, { mediaId: media.id, box, cropTag }, { preview: links.preview });
+  return { src, width: box.width, height: box.height, alt: altText };
+}
+
+/**
+ * The bytes the picture route sends: the stored cut for that box and crop, or, when it is missing and
+ * the crop is still the asset's current one, a fresh cut. A crop since replaced is served only while its
+ * cut is still in storage. Null when there is nothing to send.
+ */
+export async function storedEmailImage(media: EmailMediaRow, box: ImageBox, cropTag: string): Promise<Buffer | null> {
+  const key = emailCutKey(media, box, cropTag);
+  if (await headObject(key)) return getObjectBytes(key);
+  if (cropTag !== emailCropTag(media)) return null;
+  return cutToBox(media, box, key);
 }

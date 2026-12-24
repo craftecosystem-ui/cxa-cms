@@ -1,4 +1,5 @@
 import { UNSUBSCRIBE_PLACEHOLDER, preheaderBlock, TEST_COPY_LINE, TEST_COPY_TEXT, type RenderedIssueEmail } from "@/lib/newsletter/email-layout";
+import { EMAIL_FONTS_PATH, EMAIL_FONT_FACES } from "@/lib/newsletter/email-fonts";
 import { escapeAttr, escapeHtml } from "@/lib/newsletter/email-richtext";
 
 /**
@@ -53,6 +54,15 @@ export const C = {
   paper: "#fffdf8",
   serifInk: "#2c2940"
 } as const;
+
+/** The @font-face rules, hidden from Outlook for Windows, which falls back to Times New Roman on any web font. */
+export function emailFontFaces(origin: string): string {
+  const rules = EMAIL_FONT_FACES.map(
+    (face) =>
+      `@font-face{font-family:'${face.family}';font-style:${face.style};font-weight:${face.weight};font-display:swap;src:url('${origin}${EMAIL_FONTS_PATH}/${face.file}') format('woff2');}`
+  ).join("\n");
+  return `<!--[if !mso]><!--><style>\n${rules}\n</style><!--<![endif]-->`;
+}
 
 export const SANS = "'Plus Jakarta Sans','Segoe UI',Helvetica,Arial,sans-serif";
 export const SERIF = "'Fraunces',Georgia,'Times New Roman',serif";
@@ -335,6 +345,7 @@ export function emailDocument(input: DocumentInput): string {
 <title>${esc(input.issue.title)}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
 <!--[if mso]><style>table,td,h1,h2,h3,p,a,span{font-family:Arial,sans-serif !important;}</style><![endif]-->
+${emailFontFaces(input.frame.siteOrigin)}
 <style>
 @media only screen and (max-width:620px){${MOBILE_CSS}}
 </style>

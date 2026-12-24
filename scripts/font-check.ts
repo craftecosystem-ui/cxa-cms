@@ -38,6 +38,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { FONT_FACES, TYPE_LIBRARY_BYTES } from "../lib/typography/fonts";
+import { EMAIL_FONT_FACES } from "../lib/newsletter/email-fonts";
 
 const ROOT = process.cwd();
 const FONT_DIR = path.join(ROOT, "fonts");
@@ -263,6 +264,47 @@ for (const face of FONT_FACES) {
       `${face.id}: --font-${face.tailwindKey} is absent from the @theme block in app/globals.css — "${face.fontClass}" compiles to nothing`
     );
   }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 6. The newsletter's public copies (public/email-fonts)
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// The designed newsletters load their faces from a fixed public address, because next/font's URLs change
+// with every build. Those copies are redistributed to every reader's mail program, so they must be the
+// SAME bytes as the files declared above, and the licence of each face must sit beside them (OFL-1.1 §2
+// again: each copy carries the notice). A copy left behind after fonts/ is refreshed fails here.
+
+const EMAIL_FONT_DIR = path.join(ROOT, "public", "email-fonts");
+const emailFaceIds = new Set<string>();
+for (const face of EMAIL_FONT_FACES) {
+  const declaredFace = FONT_FACES.find((candidate) => candidate.files.some((entry) => path.basename(entry.path) === face.file));
+  check(declaredFace !== undefined, `public/email-fonts/${face.file} is used by the newsletter but no face in the manifest declares fonts/${face.file}`);
+  if (!declaredFace) continue;
+  emailFaceIds.add(declaredFace.id);
+  let copy: Buffer | null = null;
+  let source: Buffer | null = null;
+  try {
+    copy = readFileSync(path.join(EMAIL_FONT_DIR, face.file));
+    source = readFileSync(path.join(FONT_DIR, face.file));
+  } catch {
+    check(false, `public/email-fonts/${face.file} or fonts/${face.file} is missing`);
+    continue;
+  }
+  check(copy.equals(source), `public/email-fonts/${face.file} differs from fonts/${face.file}; copy it again`);
+}
+for (const id of emailFaceIds) {
+  const copy = readIfPresent(path.join(EMAIL_FONT_DIR, `${id}.txt`));
+  const source = readIfPresent(path.join(LICENCE_DIR, `${id}.txt`));
+  check(copy !== null && copy === source, `public/email-fonts/${id}.txt must be a copy of fonts/licences/${id}.txt`);
+}
+try {
+  for (const name of readdirSync(EMAIL_FONT_DIR)) {
+    const known = EMAIL_FONT_FACES.some((face) => face.file === name) || emailFaceIds.has(name.replace(/\.txt$/, ""));
+    check(known, `public/email-fonts/${name} is not a face the newsletter uses or its licence`);
+  }
+} catch {
+  check(false, "public/email-fonts/ does not exist");
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -32,6 +32,8 @@ import {
 
 export const FIELD_NOTES_HERO = { width: 536, height: 400 } as const;
 export const FIELD_NOTES_PAIR = { width: 262, height: 200 } as const;
+/** The pair's slot when only one of its two pictures is chosen. */
+export const FIELD_NOTES_PAIR_SINGLE = { width: 536, height: 300 } as const;
 export const FIELD_NOTES_MORE = { width: 96, height: 96 } as const;
 export const FIELD_NOTES_AVATAR = { width: 40, height: 40 } as const;
 

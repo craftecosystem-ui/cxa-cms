@@ -8,10 +8,10 @@ import { siteUrl } from "@/lib/env";
 import { eventCalendarHref } from "@/lib/ical";
 import { getNavigation } from "@/lib/navigation-server";
 import { REFERENCE_LINKS } from "@/lib/navigation";
-import { renderAnnouncementEmail, ANNOUNCEMENT_PICTURE } from "@/lib/newsletter/email-announcement";
+import { renderAnnouncementEmail, ANNOUNCEMENT_PICTURE, ANNOUNCEMENT_PICTURE_SINGLE } from "@/lib/newsletter/email-announcement";
 import { DISPATCH_CRAFT_IMAGE, DISPATCH_MOSAIC, DISPATCH_STORY_IMAGE, renderDispatchEmail } from "@/lib/newsletter/email-dispatch";
-import { FIELD_NOTES_AVATAR, FIELD_NOTES_HERO, FIELD_NOTES_MORE, FIELD_NOTES_PAIR, renderFieldNotesEmail } from "@/lib/newsletter/email-field-notes";
-import { EMAIL_MEDIA_SELECT, emailImage, type EmailMediaRow, type ImageBox } from "@/lib/newsletter/email-images";
+import { FIELD_NOTES_AVATAR, FIELD_NOTES_HERO, FIELD_NOTES_MORE, FIELD_NOTES_PAIR, FIELD_NOTES_PAIR_SINGLE, renderFieldNotesEmail } from "@/lib/newsletter/email-field-notes";
+import { EMAIL_MEDIA_SELECT, emailImage, type EmailImageLinks, type EmailMediaRow, type ImageBox } from "@/lib/newsletter/email-images";
 import { INVITATION_BANNER, INVITATION_SPEAKER, renderInvitationEmail } from "@/lib/newsletter/email-invitation";
 import { mosaicSlots, type EmailFrame, type EmailImage, type EmailLink, type TemplateIssue } from "@/lib/newsletter/email-kit";
 import type { RenderedIssueEmail } from "@/lib/newsletter/email-layout";
@@ -145,11 +145,11 @@ async function media(ids: readonly string[]): Promise<EmailMediaRow[]> {
 }
 
 /** Cut a set of pictures whose slot sizes depend on how many there are, and recut once if any drop out. */
-async function pictureSet(rows: readonly EmailMediaRow[], boxesFor: (count: number) => ImageBox[]): Promise<EmailImage[]> {
+async function pictureSet(links: EmailImageLinks, rows: readonly EmailMediaRow[], boxesFor: (count: number) => ImageBox[]): Promise<EmailImage[]> {
   let kept = [...rows];
   for (let pass = 0; pass < 2; pass += 1) {
     const boxes = boxesFor(kept.length);
-    const images = await Promise.all(kept.map((row, index) => emailImage(row, boxes[index] ?? boxes[boxes.length - 1]!)));
+    const images = await Promise.all(kept.map((row, index) => emailImage(row, boxes[index] ?? boxes[boxes.length - 1]!, links)));
     if (images.every((image) => image !== null)) return images as EmailImage[];
     kept = kept.filter((_, index) => images[index] !== null);
     if (kept.length === 0) return [];
@@ -248,7 +248,7 @@ async function emailFrame(origin: string, isTest: boolean): Promise<{ frame: Ema
   };
 }
 
-async function dispatch(data: DispatchData, origin: string) {
+async function dispatch(data: DispatchData, origin: string, links: EmailImageLinks) {
   const now = new Date();
   const [pictureRows, [lead], stories, coming, families] = await Promise.all([
     media(data.pictureIds),
@@ -258,9 +258,9 @@ async function dispatch(data: DispatchData, origin: string) {
     crafts(data.craftIds)
   ]);
   const [pictures, storyImages, craftImages] = await Promise.all([
-    pictureSet(pictureRows, (count) => mosaicSlots(count, DISPATCH_MOSAIC.bigWidth, DISPATCH_MOSAIC.height)),
-    Promise.all(stories.map((story) => emailImage(story.cover, DISPATCH_STORY_IMAGE))),
-    Promise.all(families.map((craft) => emailImage(craft.cover, DISPATCH_CRAFT_IMAGE, craft.name)))
+    pictureSet(links, pictureRows, (count) => mosaicSlots(count, DISPATCH_MOSAIC.bigWidth, DISPATCH_MOSAIC.height)),
+    Promise.all(stories.map((story) => emailImage(story.cover, DISPATCH_STORY_IMAGE, links))),
+    Promise.all(families.map((craft) => emailImage(craft.cover, DISPATCH_CRAFT_IMAGE, links, craft.name)))
   ]);
   return {
     issueNumber: data.issueNumber,
@@ -304,7 +304,7 @@ async function dispatch(data: DispatchData, origin: string) {
   };
 }
 
-async function fieldNotes(data: FieldNotesData, origin: string) {
+async function fieldNotes(data: FieldNotesData, origin: string, links: EmailImageLinks) {
   const [[story], heroRows, pairRows, more] = await Promise.all([
     posts(data.storyId ? [data.storyId] : []),
     media(data.heroId ? [data.heroId] : []),
@@ -313,10 +313,10 @@ async function fieldNotes(data: FieldNotesData, origin: string) {
   ]);
   const heroRow = heroRows[0] ?? story?.cover ?? null;
   const [hero, avatar, pair, moreImages] = await Promise.all([
-    emailImage(heroRow, FIELD_NOTES_HERO),
-    story?.author ? emailImage(story.author.avatar, FIELD_NOTES_AVATAR, story.author.name) : Promise.resolve(null),
-    pictureSet(pairRows, (count) => (count === 1 ? [{ width: 536, height: 300 }] : [FIELD_NOTES_PAIR, FIELD_NOTES_PAIR])),
-    Promise.all(more.map((item) => emailImage(item.cover, FIELD_NOTES_MORE)))
+    emailImage(heroRow, FIELD_NOTES_HERO, links),
+    story?.author ? emailImage(story.author.avatar, FIELD_NOTES_AVATAR, links, story.author.name) : Promise.resolve(null),
+    pictureSet(links, pairRows, (count) => (count === 1 ? [FIELD_NOTES_PAIR_SINGLE] : [FIELD_NOTES_PAIR, FIELD_NOTES_PAIR])),
+    Promise.all(more.map((item) => emailImage(item.cover, FIELD_NOTES_MORE, links)))
   ]);
   return {
     issueNumber: data.issueNumber,
@@ -343,12 +343,12 @@ async function fieldNotes(data: FieldNotesData, origin: string) {
   };
 }
 
-async function spotlight(data: SpotlightData, origin: string) {
+async function spotlight(data: SpotlightData, origin: string, links: EmailImageLinks) {
   const [pictureRows, archiveRows, related] = await Promise.all([media(data.pictureIds), media(data.archiveIds), crafts(data.relatedIds)]);
   const [pictures, archive, relatedImages] = await Promise.all([
-    pictureSet(pictureRows, (count) => mosaicSlots(count, SPOTLIGHT_MOSAIC.bigWidth, SPOTLIGHT_MOSAIC.height)),
-    Promise.all(archiveRows.map((row) => emailImage(row, SPOTLIGHT_ARCHIVE_IMAGE))),
-    Promise.all(related.map((craft) => emailImage(craft.cover, SPOTLIGHT_RELATED_IMAGE, craft.name)))
+    pictureSet(links, pictureRows, (count) => mosaicSlots(count, SPOTLIGHT_MOSAIC.bigWidth, SPOTLIGHT_MOSAIC.height)),
+    Promise.all(archiveRows.map((row) => emailImage(row, SPOTLIGHT_ARCHIVE_IMAGE, links))),
+    Promise.all(related.map((craft) => emailImage(craft.cover, SPOTLIGHT_RELATED_IMAGE, links, craft.name)))
   ]);
   const ctaHref = data.buttonHref ? absolute(origin, data.buttonHref) : null;
   return {
@@ -375,13 +375,13 @@ async function spotlight(data: SpotlightData, origin: string) {
   };
 }
 
-async function invitation(data: InvitationData, origin: string) {
+async function invitation(data: InvitationData, origin: string, links: EmailImageLinks) {
   const now = new Date();
   const [[event], bannerRows] = await Promise.all([events(data.eventId ? [data.eventId] : []), media(data.bannerId ? [data.bannerId] : [])]);
   const bannerRow = bannerRows[0] ?? event?.cover ?? null;
   const [banner, photos] = await Promise.all([
-    emailImage(bannerRow, INVITATION_BANNER),
-    Promise.all((event?.speakers ?? []).map((speaker) => emailImage(speaker.person.photo, INVITATION_SPEAKER, speaker.person.name)))
+    emailImage(bannerRow, INVITATION_BANNER, links),
+    Promise.all((event?.speakers ?? []).map((speaker) => emailImage(speaker.person.photo, INVITATION_SPEAKER, links, speaker.person.name)))
   ]);
   if (!event) {
     return { eyebrow: data.eyebrow, bigDate: "", whenLine: "", banner, intro: "", details: [], speakers: [], programme: [], register: null, calendarHref: null, note: data.note };
@@ -453,9 +453,9 @@ async function research(data: ResearchData, origin: string) {
   };
 }
 
-async function announcement(data: AnnouncementData, origin: string, contactEmail: string | null) {
+async function announcement(data: AnnouncementData, origin: string, contactEmail: string | null, links: EmailImageLinks) {
   const [pictureRows, [call]] = await Promise.all([media(data.pictureIds), posts(data.callId ? [data.callId] : [])]);
-  const pictures = await pictureSet(pictureRows, (count) => (count === 1 ? [{ width: 600, height: 300 }] : [ANNOUNCEMENT_PICTURE, ANNOUNCEMENT_PICTURE]));
+  const pictures = await pictureSet(links, pictureRows, (count) => (count === 1 ? [ANNOUNCEMENT_PICTURE_SINGLE] : [ANNOUNCEMENT_PICTURE, ANNOUNCEMENT_PICTURE]));
   const callHref = call ? `${origin}/news/${call.slug}` : null;
   const applyHref = data.applyHref ? absolute(origin, data.applyHref) : callHref;
   return {
@@ -517,19 +517,20 @@ export async function renderDesignedIssue(issue: DesignedIssue, options: { isTes
     bodyText: hasBody ? richTextToEmailText(doc, ctx) : ""
   };
   const { frame, contactEmail } = await emailFrame(origin, options.isTest === true);
+  const links: EmailImageLinks = { origin, preview: options.isTest === true };
 
   switch (issue.template) {
     case "DISPATCH":
-      return renderDispatchEmail(content, await dispatch(readTemplateData("DISPATCH", issue.templateData), origin), frame);
+      return renderDispatchEmail(content, await dispatch(readTemplateData("DISPATCH", issue.templateData), origin, links), frame);
     case "FIELD_NOTES":
-      return renderFieldNotesEmail(content, await fieldNotes(readTemplateData("FIELD_NOTES", issue.templateData), origin), frame);
+      return renderFieldNotesEmail(content, await fieldNotes(readTemplateData("FIELD_NOTES", issue.templateData), origin, links), frame);
     case "SPOTLIGHT":
-      return renderSpotlightEmail(content, await spotlight(readTemplateData("SPOTLIGHT", issue.templateData), origin), frame);
+      return renderSpotlightEmail(content, await spotlight(readTemplateData("SPOTLIGHT", issue.templateData), origin, links), frame);
     case "INVITATION":
-      return renderInvitationEmail(content, await invitation(readTemplateData("INVITATION", issue.templateData), origin), frame);
+      return renderInvitationEmail(content, await invitation(readTemplateData("INVITATION", issue.templateData), origin, links), frame);
     case "RESEARCH":
       return renderResearchEmail(content, await research(readTemplateData("RESEARCH", issue.templateData), origin), frame);
     case "ANNOUNCEMENT":
-      return renderAnnouncementEmail(content, await announcement(readTemplateData("ANNOUNCEMENT", issue.templateData), origin, contactEmail), frame);
+      return renderAnnouncementEmail(content, await announcement(readTemplateData("ANNOUNCEMENT", issue.templateData), origin, contactEmail, links), frame);
   }
 }

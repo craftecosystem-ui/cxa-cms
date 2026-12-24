@@ -265,6 +265,46 @@ export function readTemplateData<T extends DesignedTemplate>(template: T, raw: u
   return (parsed.success ? parsed.data : emptyTemplateData(template)) as TemplateDataMap[T];
 }
 
+/**
+ * What a design's stored fields point at, for the public picture route: the media chosen directly, and
+ * the stories, events and crafts whose covers, photos and avatars the email draws.
+ */
+export interface TemplateReferences {
+  mediaIds: string[];
+  postIds: string[];
+  eventIds: string[];
+  craftIds: string[];
+}
+
+export function templateReferences(template: NewsletterTemplateName, raw: unknown): TemplateReferences {
+  const none: TemplateReferences = { mediaIds: [], postIds: [], eventIds: [], craftIds: [] };
+  const present = (ids: readonly string[]) => ids.filter(Boolean);
+  switch (template) {
+    case "DISPATCH": {
+      const data = readTemplateData(template, raw);
+      return { ...none, mediaIds: data.pictureIds, postIds: present([data.leadId, ...data.storyIds]), eventIds: data.eventIds, craftIds: data.craftIds };
+    }
+    case "FIELD_NOTES": {
+      const data = readTemplateData(template, raw);
+      return { ...none, mediaIds: present([data.heroId, ...data.pairIds]), postIds: present([data.storyId, ...data.moreIds]) };
+    }
+    case "SPOTLIGHT": {
+      const data = readTemplateData(template, raw);
+      return { ...none, mediaIds: [...data.pictureIds, ...data.archiveIds], craftIds: data.relatedIds };
+    }
+    case "INVITATION": {
+      const data = readTemplateData(template, raw);
+      return { ...none, mediaIds: present([data.bannerId]), eventIds: present([data.eventId]) };
+    }
+    case "ANNOUNCEMENT": {
+      const data = readTemplateData(template, raw);
+      return { ...none, mediaIds: data.pictureIds, postIds: present([data.callId]) };
+    }
+    default:
+      return none;
+  }
+}
+
 export interface TemplateProblem {
   field: string;
   message: string;
