@@ -1759,7 +1759,12 @@ async function applyFix(fix: Fix): Promise<Outcome> {
         pending.push(change);
       }
     }
-    if (pending.length === 0) return "done";
+    const authors = fix.entityType === "Publication" ? await publicationAuthorOrder(tx, fix.key, model.id(row)) : null;
+    if (authors?.problem) {
+      console.log(`  SKIPPED   ${fix.entityType} ${fix.key}: ${authors.problem} — edited since; record left alone`);
+      return "conflict";
+    }
+    if (pending.length === 0 && !authors?.moves.length) return "done";
     const added = pending.flatMap((change) => {
       if (change.kind !== "set" || !change.to || typeof change.to !== "object" || !("type" in change.to)) return [];
       const before = new Set(change.from && typeof change.from === "object" && "type" in change.from ? linksOf(change.from as DocNode) : []);
@@ -1772,20 +1777,29 @@ async function applyFix(fix: Fix): Promise<Outcome> {
     }
     console.log(`  ${APPLY ? "CHANGED" : "WOULD CHANGE"} ${fix.entityType} ${fix.key} (${model.label(row)}):`);
     for (const change of pending) console.log(`      ${describe(change)}`);
+    if (authors?.moves.length) {
+      console.log(`      Centre authors, in the order the feature prints them\n        ${authors.before.join(", ")}\n     -> ${PUBLICATION_AUTHORS.join(", ")}`);
+    }
     if (!APPLY) return "changed";
     const data: Row = {};
     for (const [field, value] of Object.entries(values)) {
       data[field] = value === null && typeof row[field] === "object" ? Prisma.JsonNull : value;
     }
-    const after = (await model.update(tx, row, data)) as Row;
+    const after = pending.length > 0 ? ((await model.update(tx, row, data)) as Row) : row;
+    for (const move of authors?.moves ?? []) {
+      await tx.publicationAuthor.update({
+        where: { publicationId_personId: { publicationId: model.id(row), personId: move.personId } },
+        data: { position: move.position }
+      });
+    }
     await tx.auditLog.create({
       data: {
         action: "UPDATE",
         entityType: fix.entityType,
         entityId: model.id(row),
         entityLabel: model.label(after),
-        before: snapshot(row),
-        after: snapshot(after),
+        before: snapshot(authors ? { ...row, centreAuthors: authors.before } : row),
+        after: snapshot(authors ? { ...after, centreAuthors: PUBLICATION_AUTHORS } : after),
         userAgent: USER_AGENT
       }
     });
@@ -2158,7 +2172,7 @@ const FIXES: readonly Fix[] = [
 const PUBLICATION = "craft-as-art-knowledge-and-livelihood-a-collection-of-essays-interviews-and-photo-features";
 
 /** The contributors with a profile on this site, in the order of the feature's contents (museindia.com, Issue 130). */
-const PUBLICATION_AUTHORS = [
+const PUBLICATION_AUTHORS: readonly string[] = [
   "priyadarshi-patnaik",
   "ankit-kumar",
   "saurav-kumar",
@@ -2171,48 +2185,34 @@ const PUBLICATION_AUTHORS = [
   "madhur-singh-pradhan",
   "sayoni-mondal",
   "meenakshi-samanta"
-] as const;
+];
 
-async function orderPublicationAuthors(): Promise<Outcome> {
-  return prisma.$transaction(async (tx) => {
-    const publication = await tx.publication.findFirst({
-      where: { slug: PUBLICATION, deletedAt: null },
-      select: { id: true, title: true, authors: { select: { personId: true, position: true, person: { select: { slug: true } } } } }
-    });
-    if (!publication) {
-      console.log(`  MISSING   publication ${PUBLICATION}`);
-      return "missing";
-    }
-    const wanted: readonly string[] = PUBLICATION_AUTHORS;
-    const linked = [...publication.authors].sort((a, b) => a.position - b.position).map((entry) => entry.person.slug);
-    if (linked.length !== wanted.length || !wanted.every((slug) => linked.includes(slug))) {
-      console.log(`  SKIPPED   publication ${PUBLICATION}: its Centre authors are ${linked.join(", ") || "none"}, not the twelve this orders; left alone`);
-      return "conflict";
-    }
-    const moves = publication.authors.filter((entry) => entry.position !== wanted.indexOf(entry.person.slug));
-    if (moves.length === 0) return "done";
-    console.log(`  ${APPLY ? "CHANGED" : "WOULD CHANGE"} publication ${PUBLICATION} (${publication.title}):`);
-    console.log(`      Centre authors, in the order the feature prints them\n        ${linked.join(", ")}\n     -> ${wanted.join(", ")}`);
-    if (!APPLY) return "changed";
-    for (const entry of moves) {
-      await tx.publicationAuthor.update({
-        where: { publicationId_personId: { publicationId: publication.id, personId: entry.personId } },
-        data: { position: wanted.indexOf(entry.person.slug) }
-      });
-    }
-    await tx.auditLog.create({
-      data: {
-        action: "UPDATE",
-        entityType: "Publication",
-        entityId: publication.id,
-        entityLabel: publication.title,
-        before: snapshot({ centreAuthors: linked }),
-        after: snapshot({ centreAuthors: wanted }),
-        userAgent: USER_AGENT
-      }
-    });
-    return "changed";
+interface AuthorOrder {
+  problem: string | null;
+  before: string[];
+  moves: { personId: string; position: number }[];
+}
+
+/**
+ * Where the publication's linked Centre authors stand against the printed order. Applied with the
+ * publication's own fields, in its transaction and under its one audit entry; any other set of links
+ * means they were edited since this was written, and the record is left alone.
+ */
+async function publicationAuthorOrder(tx: Tx, key: string, publicationId: string): Promise<AuthorOrder | null> {
+  if (key !== PUBLICATION) return null;
+  const links = await tx.publicationAuthor.findMany({
+    where: { publicationId },
+    select: { personId: true, position: true, person: { select: { slug: true } } },
+    orderBy: { position: "asc" }
   });
+  const before = links.map((link) => link.person.slug);
+  if (before.length !== PUBLICATION_AUTHORS.length || !PUBLICATION_AUTHORS.every((slug) => before.includes(slug))) {
+    return { problem: `its Centre authors are ${before.join(", ") || "none"}, not the twelve the feature prints`, before, moves: [] };
+  }
+  const moves = links
+    .filter((link) => link.position !== PUBLICATION_AUTHORS.indexOf(link.person.slug))
+    .map((link) => ({ personId: link.personId, position: PUBLICATION_AUTHORS.indexOf(link.person.slug) }));
+  return { problem: null, before, moves };
 }
 
 async function main(): Promise<void> {
@@ -2254,9 +2254,6 @@ async function main(): Promise<void> {
 
   console.log("\n6 and 7. Event details, and the grammar and copy pass");
   for (const fix of FIXES) record(await applyFix(fix));
-
-  console.log("\n8. The publication's Centre authors");
-  record(await orderPublicationAuthors());
 
   console.log(`\nrecords: ${JSON.stringify(tally)}`);
 
