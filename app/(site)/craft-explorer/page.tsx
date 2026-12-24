@@ -577,7 +577,7 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
           <NewsletterSignup
             variant="inline"
             source="other"
-            blurb="What the Centre records next, from the field and the workshop: its newsletter, a few times a year."
+            blurb="What the Centre records next, in its newsletter a few times a year."
             className="mt-12 max-w-2xl"
           />
         </div>

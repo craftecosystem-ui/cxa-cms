@@ -28,11 +28,12 @@ export function DownloadWithNewsletter({ href, className, children }: DownloadWi
         {children}
       </a>
       {taken ? (
-        <div className="w-full max-w-xl basis-full">
+        <div className="w-full basis-full">
           <NewsletterSignup
             variant="inline"
             source="other"
-            blurb="When the Centre publishes again, its newsletter says so. A few times a year, nothing else."
+            blurb="When the Centre publishes again, its newsletter says so."
+            className="max-w-xl"
           />
         </div>
       ) : null}

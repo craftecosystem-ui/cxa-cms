@@ -418,7 +418,7 @@ export function NewsletterSignup({
                 placeholder="you@example.org"
               />
             </Field>
-            <Button type="submit" isLoading={submitting} loadingLabel="Signing up…" icon={Mail} className="shrink-0">
+            <Button type="submit" isLoading={submitting} loadingLabel="Signing up…" icon={Mail} className="shrink-0 sm:mt-2">
               Sign up
             </Button>
           </div>

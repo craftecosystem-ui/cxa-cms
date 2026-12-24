@@ -637,8 +637,8 @@ export function EventRegistration({
           <Checkbox
             name="newsletter"
             value={CURRENT_CONSENT_VERSION}
-            label={currentConsentText()}
-            description="Optional, and separate from your registration. A few times a year: what the Centre has recorded, published and restored."
+            label="Also send me the Centre's newsletter, a few times a year"
+            description={`Optional, and separate from your registration. ${currentConsentText()}`}
             className="items-start!"
           />
         </div>
