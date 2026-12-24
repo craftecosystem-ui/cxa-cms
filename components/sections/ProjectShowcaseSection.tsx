@@ -179,7 +179,7 @@ export async function ProjectShowcaseSection({
           <SectionHeading
             eyebrow={eyebrow || undefined}
             // A cleared heading means no heading ON SCREEN, not a nameless region in the outline.
-            title={heading || "Projects"}
+            title={heading || text.fallbackHeadings.PROJECT_SHOWCASE}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ Withheld when the heading is off screen: `SectionHeading` gates its trailing link on

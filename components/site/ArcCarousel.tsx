@@ -54,6 +54,7 @@ import {
 import { SPRING_SCROLL } from "@/components/motion/constants";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
 import { Button } from "@/components/ui/Button";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { clamp } from "@/lib/utils";
 import { isInternalHref, safeHref } from "@/lib/safe-href";
 
@@ -71,7 +72,11 @@ export interface ArcCarouselItem {
 
 export interface ArcCarouselProps {
   items: ArcCarouselItem[];
+  /** The fan's words in the page's language. English when absent, which is what an English page passes. */
+  strings?: ArcCarouselStrings;
 }
+
+export type ArcCarouselStrings = typeof sharedEn.carousel;
 
 /**
  * The circle, in numbers. All in pixels because they are geometry, not theme: they feed inline
@@ -91,16 +96,16 @@ const CENTRE_TOP = 24 + CARD_HEIGHT / 2 + RADIUS;
 /** How far a finger travels to turn the fan one card. Shorter reads twitchy, longer reads stiff. */
 const DRAG_PER_STEP = 180;
 
-export function ArcCarousel({ items }: ArcCarouselProps) {
+export function ArcCarousel({ items, strings = sharedEn.carousel }: ArcCarouselProps) {
   // Split from `ArcFan` so this guard sits before any hook rather than between them. The section
   // already states the empty case in words; a bare stage here would draw an empty box with two
   // working buttons — and hand framer inverted drag constraints (left 180, right 0).
   if (items.length === 0) return null;
 
-  return <ArcFan items={items} />;
+  return <ArcFan items={items} strings={strings} />;
 }
 
-function ArcFan({ items }: ArcCarouselProps) {
+function ArcFan({ items, strings }: { items: ArcCarouselItem[]; strings: ArcCarouselStrings }) {
   const reduce = useReducedMotionPreference();
   const lastIndex = items.length - 1;
 
@@ -263,6 +268,7 @@ function ArcFan({ items }: ArcCarouselProps) {
                   index={index}
                   rotation={rotation}
                   onCentre={turnTo}
+                  noPicture={strings.noPicture}
                 />
               ))}
             </motion.ol>
@@ -280,13 +286,13 @@ function ArcFan({ items }: ArcCarouselProps) {
         <Button
           variant="ghost"
           icon={ArrowLeft}
-          aria-label="Turn the carousel left"
+          aria-label={strings.turnLeft}
           onClick={() => turnTo(nearestIndex() - 1)}
         />
         <Button
           variant="ghost"
           icon={ArrowRight}
-          aria-label="Turn the carousel right"
+          aria-label={strings.turnRight}
           onClick={() => turnTo(nearestIndex() + 1)}
         />
       </div>
@@ -306,12 +312,14 @@ function ArcCard({
   item,
   index,
   rotation,
-  onCentre
+  onCentre,
+  noPicture
 }: {
   item: ArcCarouselItem;
   index: number;
   rotation: MotionValue<number>;
   onCentre: (index: number) => void;
+  noPicture: string;
 }) {
   /** Degrees between this card and the stage's centre line, always positive. */
   const offset = useTransform(rotation, (value) => Math.abs(value + index * STEP_DEGREES));
@@ -346,7 +354,7 @@ function ArcCard({
       ) : (
         // Stated rather than blank — an editor who can see the hole can fill it (contract §1.6).
         <div className="flex aspect-4/5 w-full items-center justify-center bg-surface-100 p-6">
-          <p className="text-center text-xs text-ink-500">No photograph has been chosen for this card.</p>
+          <p className="text-center text-xs text-ink-500">{noPicture}</p>
         </div>
       )}
       <span className="block px-4 pb-4 pt-3">

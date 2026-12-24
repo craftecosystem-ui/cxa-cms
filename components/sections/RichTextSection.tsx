@@ -118,7 +118,17 @@ const ALIGN_CLASS: Record<RichTextSectionData["alignment"], string> = {
 };
 
 export async function RichTextSection({ data, section, resolved, locale = DEFAULT_LOCALE }: RichTextSectionProps) {
-  const pictureMissing = messagesFor(locale).shared.blocks.pictureMissing;
+  const shared = messagesFor(locale).shared;
+  const pictureMissing = shared.blocks.pictureMissing;
+  // English needs nothing: RichText falls back to its own English words.
+  const strings =
+    locale === DEFAULT_LOCALE
+      ? undefined
+      : {
+          ...shared.richText,
+          opensInNewTab: shared.blocks.opensInNewTab,
+          video: { ...shared.video, opensInNewTab: shared.blocks.opensInNewTab }
+        };
   const doc = parseRichText(data.body);
   // A document holding one empty paragraph is what an untouched Tiptap field looks like, and
   // `isEmptyRichText` is the only thing that knows that (see lib/richtext.ts).
@@ -218,7 +228,7 @@ export async function RichTextSection({ data, section, resolved, locale = DEFAUL
   const bodyFor = (className: string) =>
     hasBody ? (
       <div className={className}>
-        <RichText value={doc} />
+        <RichText value={doc} strings={strings} />
       </div>
     ) : null;
 

@@ -61,15 +61,17 @@ export interface PersonCardPerson {
  * A person with no `endedOn` is CURRENT and shows no end date — that is the schema's convention
  * (prisma/schema.prisma) and the reason an alumnus's years read as a closed range.
  */
-/** The card's own words; English unless the caller hands over the page's language. */
-export type PersonCardStrings = typeof sharedEn.personCard;
+/** The card's own words (shared.personCard and shared.tagList); English unless the caller hands over the page's language. */
+export type PersonCardStrings = typeof sharedEn.personCard & { moreTags: string };
+
+const ENGLISH: PersonCardStrings = { ...sharedEn.personCard, moreTags: sharedEn.tagList.more };
 
 export function personTenure(
   person: {
     startedOn?: Date | null;
     endedOn?: Date | null;
   },
-  strings: PersonCardStrings = sharedEn.personCard
+  strings: Pick<PersonCardStrings, "since" | "until"> = sharedEn.personCard
 ): string | null {
   const from = person.startedOn ? person.startedOn.getUTCFullYear() : null;
   const to = person.endedOn ? person.endedOn.getUTCFullYear() : null;
@@ -170,7 +172,7 @@ export function PersonCard({
   priority = false,
   className,
   locale = DEFAULT_LOCALE,
-  strings = sharedEn.personCard,
+  strings = ENGLISH,
   kindLabel,
   roleInEnglish = false
 }: PersonCardProps) {
@@ -183,10 +185,16 @@ export function PersonCard({
   const tagList = (
     <TagList
       tags={interests}
-      label="Research interests"
+      label={strings.interests}
       max={INTEREST_LIMIT}
       moreHref={profileHref}
       size="sm"
+      moreLabel={strings.moreTags}
+      // Interests are database text, recorded in English; on another language's page the chips say
+      // so, while the list's own words are the page's.
+      {...(locale === DEFAULT_LOCALE
+        ? {}
+        : { tagLang: { lang: "en", frame: true, ...(isRtl(locale) ? { dir: "ltr" as const } : {}) } })}
     />
   );
 
@@ -240,13 +248,7 @@ export function PersonCard({
           // `max` truncates OUT LOUD: the overflow is a visible "+N more" that links to the profile
           // where the rest are listed. A list that quietly stops at three is indistinguishable from a
           // person with exactly three interests (contract §1.6).
-          locale === DEFAULT_LOCALE ? (
-            tagList
-          ) : (
-            <div lang="en" dir={isRtl(locale) ? "ltr" : undefined} data-lang-frame="" className="contents">
-              {tagList}
-            </div>
-          )
+          tagList
         ) : undefined
       }
       className={className}

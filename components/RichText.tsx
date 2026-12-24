@@ -75,6 +75,9 @@ import { mediaAlt, mediaSrc, publicObjectUrl } from "@/lib/media/url";
 import { isCaptionsObjectKey, readVideoSettings } from "@/lib/media/video";
 import { HostedVideoFrame } from "@/components/sections/lazy-islands";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
+import { fillNodes } from "@/components/site/text-nodes";
+import type { VideoPlayerStrings } from "@/components/site/VideoPlayer";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import {
   calloutToneOf,
   cellSpansOf,
@@ -115,7 +118,18 @@ export interface RichTextProps {
   /** Spacing and type scale only. It never changes which elements are produced. */
   variant?: RichTextVariant;
   className?: string;
+  /** The renderer's own words in the page's language. English when absent, which is what an English page passes. */
+  strings?: RichTextStrings;
 }
+
+/** shared.richText, the new-tab note and the film player's words, in one language. */
+export type RichTextStrings = typeof sharedEn.richText & { opensInNewTab: string; video: VideoPlayerStrings };
+
+const ENGLISH: RichTextStrings = {
+  ...sharedEn.richText,
+  opensInNewTab: sharedEn.blocks.opensInNewTab,
+  video: { ...sharedEn.video, opensInNewTab: sharedEn.blocks.opensInNewTab }
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Scale
@@ -376,7 +390,6 @@ const LINK_CLASSES =
 
 interface CalloutStyle {
   icon: LucideIcon;
-  label: string;
   /** Both halves are literal colours. See the note on the highlight mark below. */
   chip: string;
 }
@@ -391,10 +404,10 @@ interface CalloutStyle {
  * as pale grey on pale cream in dark mode.
  */
 const CALLOUT_STYLES: Record<CalloutTone, CalloutStyle> = {
-  note: { icon: Info, label: "Note", chip: "bg-purple-100 text-purple-700" },
-  tip: { icon: Lightbulb, label: "Tip", chip: "bg-success-100 text-success-600" },
-  warning: { icon: TriangleAlert, label: "Warning", chip: "bg-warn-100 text-warn-800" },
-  danger: { icon: OctagonAlert, label: "Important", chip: "bg-error-100 text-error-700" }
+  note: { icon: Info, chip: "bg-purple-100 text-purple-700" },
+  tip: { icon: Lightbulb, chip: "bg-success-100 text-success-600" },
+  warning: { icon: TriangleAlert, chip: "bg-warn-100 text-warn-800" },
+  danger: { icon: OctagonAlert, chip: "bg-error-100 text-error-700" }
 };
 
 /**
@@ -454,6 +467,9 @@ interface RenderContext {
   /** Keyed by node identity, so the anchor the renderer writes is the one `richTextHeadings()` says. */
   headingIds: Map<RichTextNode, string>;
   footnotes: Map<RichTextNode, FootnoteEntry>;
+  strings: RichTextStrings;
+  /** Whether the words were handed in, so the film players are given them only then. */
+  translated: boolean;
 }
 
 interface FootnoteEntry {
@@ -501,7 +517,7 @@ function collectFootnotes(doc: RichTextDoc): {
  * out plain. Hence `textColour` goes on before `bold` — inside it — and `code`, which owns its own
  * colour on purpose, goes on before that.
  */
-function renderText(node: RichTextNode, key: string): ReactNode {
+function renderText(node: RichTextNode, key: string, ctx: RenderContext): ReactNode {
   const marks = node.marks ?? [];
   const has = (type: string) => marks.some((mark) => mark.type === type);
 
@@ -557,12 +573,12 @@ function renderText(node: RichTextNode, key: string): ReactNode {
   }
 
   const link = marks.find((mark) => mark.type === "link");
-  if (link) content = renderLink(link, content);
+  if (link) content = renderLink(link, content, ctx);
 
   return <Fragment key={key}>{content}</Fragment>;
 }
 
-function renderLink(mark: RichTextMark, children: ReactNode): ReactNode {
+function renderLink(mark: RichTextMark, children: ReactNode, ctx: RenderContext): ReactNode {
   const { href, title } = linkAttrsOf(mark);
   if (!href) return children;
 
@@ -596,7 +612,7 @@ function renderLink(mark: RichTextMark, children: ReactNode): ReactNode {
       {children}
       {/* Sighted readers get the new tab as a surprise they can undo; a screen-reader user gets no
           cue at all unless the destination says so before it is followed. */}
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only">{ctx.strings.opensInNewTab}</span>
     </a>
   );
 }
@@ -617,7 +633,7 @@ function renderNode(node: RichTextNode, key: string, ctx: RenderContext): ReactN
 
   switch (node.type) {
     case "text":
-      return renderText(node, key);
+      return renderText(node, key, ctx);
 
     case "paragraph": {
       const align = textAlignOf(node);
@@ -860,7 +876,7 @@ function renderHeading(node: RichTextNode, key: string, ctx: RenderContext): Rea
           className="ml-2 inline-flex align-middle text-ink-300 opacity-0 transition-opacity hover:text-purple-700 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:text-purple-300"
         >
           <Hash className="h-[0.7em] w-[0.7em]" aria-hidden="true" />
-          <span className="sr-only">Link to this section</span>
+          <span className="sr-only">{ctx.strings.linkToSection}</span>
         </a>
       ) : null}
     </Tag>
@@ -914,7 +930,7 @@ function renderFigure(node: RichTextNode, key: string, ctx: RenderContext): Reac
 
   return (
     <figure key={key} className={ctx.scale.figure}>
-      {picture ? renderPicture(picture, ctx) : renderUnavailablePicture()}
+      {picture ? renderPicture(picture, ctx) : renderUnavailablePicture(ctx)}
       {captionContent.length > 0 ? (
         <figcaption className={ctx.scale.caption}>{renderNodes(captionContent, ctx)}</figcaption>
       ) : null}
@@ -927,11 +943,11 @@ function renderFigure(node: RichTextNode, key: string, ctx: RenderContext): Reac
  * article is indistinguishable from an article that never had one, and the editor who could fix it is
  * the person least likely to notice.
  */
-function renderUnavailablePicture(): ReactNode {
+function renderUnavailablePicture(ctx: RenderContext): ReactNode {
   return (
     <div className="flex items-center gap-3 rounded-md border border-dashed border-line-200 bg-surface-50 px-4 py-6 text-sm text-ink-500">
       <ImageOff className="h-5 w-5 shrink-0" aria-hidden="true" />
-      <span>This image is not available. Its file may have been moved or removed.</span>
+      <span>{ctx.strings.imageMissing}</span>
     </div>
   );
 }
@@ -973,7 +989,7 @@ function renderPicture(node: RichTextNode, ctx: RenderContext): ReactNode {
   const src = asset ? mediaSrc(asset, 1600) : image.src;
   const alt = mediaAlt({ altText: image.altText });
 
-  if (!src) return renderUnavailablePicture();
+  if (!src) return renderUnavailablePicture(ctx);
 
   // Dimensions are recorded at upload. When a document predates that, a 3:2 placeholder reserves
   // roughly the right space: `h-auto` means the browser corrects the height from the real image once
@@ -1029,7 +1045,7 @@ function renderVideoEmbed(node: RichTextNode, key: string, ctx: RenderContext): 
         // The player's only description, and it must never be empty — a `<video>` with no accessible
         // name is announced as "video" and nothing else. The caption is the next best sentence the
         // node carries; "Video" is the last resort rather than the first.
-        title={video.title || caption || "Video"}
+        title={video.title || caption || ctx.strings.video.untitled}
         poster={publicObjectUrl(video.posterObjectKey)}
         // WebVTT or nothing: a browser handed anything else as a caption track fails in silence. The
         // same guard the two blocks make, made again here because a node's attributes are not
@@ -1041,6 +1057,7 @@ function renderVideoEmbed(node: RichTextNode, key: string, ctx: RenderContext): 
         }
         captionsLabel={settings.captionsLabel}
         settings={settings}
+        {...(ctx.translated ? { strings: ctx.strings.video } : {})}
       />
     ) : (
       <HostedVideoFrame
@@ -1049,6 +1066,7 @@ function renderVideoEmbed(node: RichTextNode, key: string, ctx: RenderContext): 
         title={video.title || caption}
         aspectRatio={video.aspectRatio}
         settings={settings}
+        {...(ctx.translated ? { strings: ctx.strings.video } : {})}
       />
     );
 
@@ -1100,7 +1118,7 @@ function renderTable(node: RichTextNode, key: string, ctx: RenderContext): React
       // section on the page into a sideways-scrolling one. The region is focusable because a
       // scrollable area that only a mouse can reach is not keyboard operable.
       role="region"
-      aria-label="Table"
+      aria-label={ctx.strings.table}
       tabIndex={0}
     >
       <table className="w-full border-collapse text-left">
@@ -1173,7 +1191,7 @@ function renderCallout(node: RichTextNode, key: string, ctx: RenderContext): Rea
           <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         </span>
         <span className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-          {style.label}
+          {ctx.strings.callouts[tone]}
         </span>
       </p>
       <div className={ctx.scale.calloutBody}>{renderNodes(node.content ?? [], ctx)}</div>
@@ -1195,7 +1213,7 @@ function renderFootnoteMarker(node: RichTextNode, key: string, ctx: RenderContex
       {entry.listed ? (
         <a href={`#footnote-${entry.index}`} className="no-underline hover:underline">
           {entry.index}
-          <span className="sr-only"> — see footnote {entry.index}</span>
+          <span className="sr-only">{fillNodes(ctx.strings.seeFootnote, { index: entry.index })}</span>
         </a>
       ) : (
         entry.index
@@ -1229,7 +1247,7 @@ function renderUnknown(node: RichTextNode, key: string): ReactNode {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function RichText({ value, variant = "article", className }: RichTextProps): ReactNode {
+export function RichText({ value, variant = "article", className, strings }: RichTextProps): ReactNode {
   const doc = parseRichText(value);
 
   // Nothing at all for an empty document, not an empty styled container: a `<div>` carrying the
@@ -1239,14 +1257,20 @@ export function RichText({ value, variant = "article", className }: RichTextProp
 
   const scale = SCALES[variant];
   const { map: footnotes, listed } = collectFootnotes(doc);
-  const ctx: RenderContext = { scale, headingIds: richTextHeadingIds(doc), footnotes };
+  const ctx: RenderContext = {
+    scale,
+    headingIds: richTextHeadingIds(doc),
+    footnotes,
+    strings: strings ?? ENGLISH,
+    translated: strings !== undefined
+  };
 
   return (
     <div className={cn(scale.root, className)}>
       {renderNodes(doc.content, ctx)}
 
       {listed.length > 0 ? (
-        <section aria-label="Footnotes" className={scale.footnotes}>
+        <section aria-label={ctx.strings.footnotes} className={scale.footnotes}>
           <ol className="list-decimal pl-5">
             {listed.map((item) => (
               <li
@@ -1265,7 +1289,9 @@ export function RichText({ value, variant = "article", className }: RichTextProp
                   className="ml-1.5 inline-flex align-middle text-ink-300 transition-colors hover:text-purple-700 dark:hover:text-purple-300"
                 >
                   <CornerDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="sr-only">Back to footnote {item.index} in the text</span>
+                  <span className="sr-only">
+                    {fillNodes(ctx.strings.backToFootnote, { index: item.index })}
+                  </span>
                 </a>
               </li>
             ))}

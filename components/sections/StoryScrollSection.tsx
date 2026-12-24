@@ -40,6 +40,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { CinematicScroll } from "@/components/sections/story/CinematicScroll";
 import { StoryPicture } from "@/components/sections/story/StoryPicture";
 import { StoryStage } from "@/components/sections/lazy-islands";
+import { fillNodes } from "@/components/site/text-nodes";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap } from "@/lib/media/screens";
@@ -222,7 +223,10 @@ export function StoryScrollSection({ data, section, resolved, locale = DEFAULT_L
                           sees motion still needs to know where they are in the story.
                         */}
                         <p className="text-xs font-medium uppercase tracking-[0.14em] text-ink-500">
-                          Chapter {index + 1} of {chapters.length}
+                          {fillNodes(messagesFor(locale).shared.blocks.chapterOf, {
+                            index: index + 1,
+                            total: chapters.length
+                          })}
                           {chapter.kicker ? (
                             <>
                               <span aria-hidden="true"> · </span>

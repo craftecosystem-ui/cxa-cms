@@ -26,7 +26,8 @@ export const bn: Translation<typeof en> = {
   },
   personCard: {
     since: "{from} থেকে",
-    until: "{to} পর্যন্ত"
+    until: "{to} পর্যন্ত",
+    interests: "গবেষণার আগ্রহ"
   },
   hero: {
     pictured: "ছবিতে",
@@ -172,6 +173,77 @@ export const bn: Translation<typeof en> = {
       bases: "কেন্দ্রের কাছে থাকা প্রতিটি উপকরণ, কৌশল ও নকশা — সুসংগঠিত, অনুসন্ধানযোগ্য।",
       field: "ক্ষেত্রসমীক্ষা যা নিয়ে আসে — যে জায়গা, যে হাত আর যে প্রেক্ষাপট থেকে তা এসেছে, তা-সহ তালিকাভুক্ত।",
       systems: "যে স্তর এই সবকিছু নিয়ে ভাবে এবং নথিগুলিকে জুড়ে নতুন প্রশ্নের উত্তর দেয়।"
-    }
+    },
+    fallbackHeadings: {
+      DOWNLOADS: "ডাউনলোড",
+      EVENT_SHOWCASE: "অনুষ্ঠান",
+      GALLERY: "গ্যালারি",
+      NEWS_SHOWCASE: "সংবাদ",
+      PARTNER_LOGOS: "সহযোগী প্রতিষ্ঠান",
+      PEOPLE_SHOWCASE: "ব্যক্তিবর্গ",
+      PROJECT_SHOWCASE: "প্রকল্প",
+      PUBLICATION_LIST: "প্রকাশনা",
+      FAQ: "প্রশ্ন ও উত্তর",
+      LINK_GRID: "লিংক",
+      PLATFORM_PILLARS: "প্ল্যাটফর্মের স্তম্ভ",
+      PROCESS_STEPS: "এটি কীভাবে তৈরি হয়",
+      STATS: "প্রধান পরিসংখ্যান",
+      TIMELINE: "সময়রেখা",
+      HORIZONTAL_RAIL: "কার্ডের সারি",
+      ACTION_STEPS: "অনুসরণ করার ধাপ",
+      FEATURE_GRID: "প্রধান বৈশিষ্ট্য"
+    },
+    timelineLabel: "{heading} — সময়রেখা",
+    chapterOf: "{total}টির মধ্যে অধ্যায় {index}"
+  },
+  indiaMap: {
+    crafts: { one: "{count}টি কারুশিল্প", other: "{count}টি কারুশিল্প" },
+    including: ", যার মধ্যে আছে {name}",
+    contactSheet: "কন্ট্যাক্ট শিট: {title}"
+  },
+  video: {
+    untitled: "ভিডিও",
+    frameUntitled: "এমবেড করা মিডিয়া",
+    play: "চালান: ",
+    watch: "এই ভিডিওটি দেখুন",
+    loadsFrom: "এটি চালালে প্লেয়ারটি {host} থেকে লোড হয়।",
+    unavailable: "এই ভিডিওটি এই মুহূর্তে পাওয়া যাচ্ছে না।",
+    stopDocked: "{title} থামান এবং কোণের প্লেয়ারটি বন্ধ করুন",
+    captions: "ক্যাপশন",
+    cannotPlay: "এই ভিডিওটি এই ব্রাউজারে চালানো যাচ্ছে না।",
+    downloadInstead: "তার বদলে ফাইলটি ডাউনলোড করুন",
+    speed: "গতি",
+    normalSpeed: "স্বাভাবিক",
+    openFile: "ভিডিও ফাইলটি খুলুন",
+    docked: "এই ভিডিওটি স্ক্রিনের কোণে চলছে। এটিকে আবার এখানে আনতে স্ক্রোল করে এই জায়গায় ফিরে আসুন।"
+  },
+  richText: {
+    callouts: { note: "টীকা", tip: "পরামর্শ", warning: "সতর্কতা", danger: "গুরুত্বপূর্ণ" },
+    linkToSection: "এই অংশের লিংক",
+    imageMissing: "এই ছবিটি পাওয়া যাচ্ছে না। এর ফাইলটি হয়তো সরানো বা মুছে ফেলা হয়েছে।",
+    table: "সারণি",
+    seeFootnote: " — পাদটীকা {index} দেখুন",
+    footnotes: "পাদটীকা",
+    backToFootnote: "লেখায় পাদটীকা {index}-এ ফিরে যান"
+  },
+  carousel: {
+    turnLeft: "কার্ডগুলি বাঁ দিকে ঘোরান",
+    turnRight: "কার্ডগুলি ডান দিকে ঘোরান",
+    noPicture: "এই কার্ডের জন্য এখনও কোনও ছবি বেছে নেওয়া হয়নি।"
+  },
+  select: {
+    options: "বিকল্প",
+    optionsNamed: "{label}: বিকল্প",
+    filter: "বিকল্প ছাঁকুন",
+    filterNamed: "{label}: বিকল্প ছাঁকুন",
+    filterPlaceholder: "ছাঁকতে লিখুন",
+    noMatches: "কোনও মিল পাওয়া যায়নি",
+    count: "{count}টি বিকল্প",
+    matching: "{total}টির মধ্যে {count}টি বিকল্প “{query}”-এর সঙ্গে মেলে",
+    capped: "{total}টির মধ্যে প্রথম {shown}টি দেখানো হচ্ছে। তালিকা ছোট করতে লিখতে থাকুন।",
+    clearSearch: "খোঁজ মুছুন"
+  },
+  tagList: {
+    more: "+{count}টি আরও"
   }
 };

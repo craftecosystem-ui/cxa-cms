@@ -156,7 +156,7 @@ export function PublicationListSection({
         <Reveal>
           <SectionHeading
             eyebrow={eyebrow || undefined}
-            title={heading || "Publications"}
+            title={heading || text.fallbackHeadings.PUBLICATION_LIST}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ Withheld when the heading is off screen: `SectionHeading` gates its trailing link on

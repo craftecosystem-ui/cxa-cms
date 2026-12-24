@@ -24,7 +24,8 @@ export const en = {
   },
   personCard: {
     since: "Since {from}",
-    until: "Until {to}"
+    until: "Until {to}",
+    interests: "Research interests"
   },
   hero: {
     pictured: "Pictured",
@@ -170,6 +171,79 @@ export const en = {
       bases: "Every material, technique and pattern the Centre holds, kept structured and queryable.",
       field: "What fieldwork brings home — catalogued with the place, hands and context it came from.",
       systems: "The layer that reasons over it all, connecting records to answer new questions."
-    }
+    },
+    // The heading a block is given out of sight when an editor has left its own heading empty.
+    fallbackHeadings: {
+      DOWNLOADS: "Downloads",
+      EVENT_SHOWCASE: "Events",
+      GALLERY: "Gallery",
+      NEWS_SHOWCASE: "News",
+      PARTNER_LOGOS: "Partners",
+      PEOPLE_SHOWCASE: "People",
+      PROJECT_SHOWCASE: "Projects",
+      PUBLICATION_LIST: "Publications",
+      FAQ: "Questions and answers",
+      LINK_GRID: "Link grid",
+      PLATFORM_PILLARS: "Platform pillars",
+      PROCESS_STEPS: "How it is made",
+      STATS: "Key figures",
+      TIMELINE: "Timeline",
+      HORIZONTAL_RAIL: "Sideways rail",
+      ACTION_STEPS: "Steps to follow",
+      FEATURE_GRID: "Feature grid"
+    },
+    timelineLabel: "{heading} — timeline",
+    chapterOf: "Chapter {index} of {total}"
+  },
+  indiaMap: {
+    crafts: { one: "{count} craft", other: "{count} crafts" },
+    including: ", including {name}",
+    contactSheet: "Contact sheet: {title}"
+  },
+  video: {
+    untitled: "Video",
+    frameUntitled: "Embedded media",
+    play: "Play ",
+    watch: "Watch this video",
+    loadsFrom: "Playing this loads the player from {host}.",
+    unavailable: "This video isn’t available right now.",
+    stopDocked: "Stop {title} and close the corner player",
+    captions: "Captions",
+    cannotPlay: "This video cannot be played in this browser.",
+    downloadInstead: "Download the file instead",
+    speed: "Speed",
+    normalSpeed: "Normal",
+    openFile: "Open the video file",
+    docked: "This video is playing in the corner of the screen. Scroll back to it to put it here again."
+  },
+  richText: {
+    callouts: { note: "Note", tip: "Tip", warning: "Warning", danger: "Important" },
+    linkToSection: "Link to this section",
+    imageMissing: "This image is not available. Its file may have been moved or removed.",
+    table: "Table",
+    seeFootnote: " — see footnote {index}",
+    footnotes: "Footnotes",
+    backToFootnote: "Back to footnote {index} in the text"
+  },
+  carousel: {
+    turnLeft: "Turn the carousel left",
+    turnRight: "Turn the carousel right",
+    noPicture: "No photograph has been chosen for this card."
+  },
+  select: {
+    options: "Options",
+    optionsNamed: "{label} options",
+    filter: "Filter options",
+    filterNamed: "Filter {label}",
+    filterPlaceholder: "Type to filter",
+    noMatches: "No matches",
+    count: "{count} options",
+    matching: "{count} of {total} options match {query}",
+    capped: "Showing the first {shown} of {total}. Keep typing to narrow the list.",
+    clearSearch: "Clear search"
+  },
+  // The overflow chip at the end of a shortened list of tags.
+  tagList: {
+    more: "+{count} more"
   }
 };

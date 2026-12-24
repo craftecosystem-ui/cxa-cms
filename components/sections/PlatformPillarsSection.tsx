@@ -49,7 +49,6 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { craftImage, type CraftImage } from "@/lib/media/craft-imagery";
-import { sectionLabel } from "@/lib/sections/registry";
 import type { PlatformPillarsSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
 
@@ -319,7 +318,7 @@ export function PlatformPillarsSection({ data, section, locale = DEFAULT_LOCALE 
         */}
         <SectionHeading
           eyebrow={eyebrow || undefined}
-          title={heading || sectionLabel(section.type)}
+          title={heading || text.fallbackHeadings.PLATFORM_PILLARS}
           titleClassName={heading ? undefined : "sr-only"}
           description={body || undefined}
           className={showsHeader ? "mb-12" : undefined}

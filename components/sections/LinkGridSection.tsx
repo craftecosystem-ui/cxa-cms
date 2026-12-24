@@ -42,7 +42,6 @@ import { FeatureIcon } from "@/components/sections/FeatureGridSection";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
-import { sectionLabel } from "@/lib/sections/registry";
 import { isInternalHref, safeHref } from "@/lib/safe-href";
 import type { LinkGridItem, LinkGridSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
@@ -95,7 +94,7 @@ export function LinkGridSection({ data, section, locale = DEFAULT_LOCALE }: Link
         */}
         <SectionHeading
           eyebrow={eyebrow || undefined}
-          title={heading || sectionLabel(section.type)}
+          title={heading || messagesFor(locale).shared.blocks.fallbackHeadings.LINK_GRID}
           titleClassName={heading ? undefined : "sr-only"}
           description={body || undefined}
           className={showsHeader ? "mb-10" : undefined}

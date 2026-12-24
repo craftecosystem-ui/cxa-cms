@@ -114,6 +114,7 @@ export function EmbedSection({ data, section, resolved, locale = DEFAULT_LOCALE 
               title={title}
               aspectRatio={data.aspectRatio}
               settings={data.videoSettings}
+              {...(locale === DEFAULT_LOCALE ? {} : { strings: messagesFor(locale).shared.video })}
             />
           )}
 
@@ -155,6 +156,7 @@ function UploadedFilm({
     );
   }
 
+  const shared = messagesFor(locale).shared;
   const settings = data.videoSettings;
   const posterAsset = settings.posterMediaId ? resolved?.media[settings.posterMediaId] : undefined;
   const captionsAsset = settings.captionsMediaId
@@ -164,7 +166,7 @@ function UploadedFilm({
   return (
     <VideoPlayer
       src={publicObjectUrl(asset.objectKey)}
-      title={title || "Video"}
+      title={title || shared.video.untitled}
       poster={posterAsset ? publicObjectUrl(posterAsset.objectKey) : null}
       /**
        * ⚠ THE CAPTION FILE IS CHECKED BY ITS NAME BEFORE IT IS OFFERED AS ONE. `<track>` accepts
@@ -181,6 +183,9 @@ function UploadedFilm({
       captionsLabel={settings.captionsLabel}
       settings={settings}
       downloadName={asset.fileName}
+      {...(locale === DEFAULT_LOCALE
+        ? {}
+        : { strings: { ...shared.video, opensInNewTab: shared.blocks.opensInNewTab } })}
     />
   );
 }

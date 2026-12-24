@@ -492,7 +492,13 @@ function MapLinks({
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-3">
       {directionsHref ? (
-        <LinkButton href={directionsHref} variant="secondary" newTab icon={ExternalLink}>
+        <LinkButton
+          href={directionsHref}
+          variant="secondary"
+          newTab
+          newTabLabel={` ${strings.opensInNewTab}`}
+          icon={ExternalLink}
+        >
           {strings.directions}
         </LinkButton>
       ) : null}

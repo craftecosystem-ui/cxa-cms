@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { SectionRenderer, sectionsOwnPageTitle } from "@/components/sections/SectionRenderer";
 import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { markEnglish } from "@/components/site/text-nodes";
 import { LinkButton } from "@/components/ui/Button";
 import { localizeChrome } from "@/lib/i18n/chrome";
 import { loadTranslations, translateRecords } from "@/lib/i18n/content";
@@ -201,7 +202,11 @@ async function HomeIndex() {
       <PageHero
         title={english(branding.siteName)}
         description={
-          tagline ? (chrome && !chrome.taglineTranslated ? english(tagline) : tagline) : text.fallbackDescription
+          tagline
+            ? chrome && !chrome.taglineTranslated
+              ? english(tagline)
+              : tagline
+            : markEnglish(text.fallbackDescription, locale)
         }
         actions={
           <>
@@ -487,6 +492,7 @@ const SEAL_MASK_STYLE: CSSProperties = {
  * selector that does not depend on document order.
  */
 function LandingCornerMarks() {
+  const locale = getRequestLocale();
   const text = getMessages().home;
   return (
     <nav
@@ -521,7 +527,9 @@ function LandingCornerMarks() {
         </span>
         {/* The name lives HERE and the image keeps `alt=""`, rather than the name going in the `alt`:
             the link needs an accessible name, and one mark must not be announced twice. */}
-        <span className="sr-only">{fill(text.markLink, { name: text.dcName, host: "handicrafts.nic.in" })}</span>
+        <span className="sr-only">
+          {markEnglish(fill(text.markLink, { name: text.dcName, host: "handicrafts.nic.in" }), locale)}
+        </span>
       </a>
       {/* TOP-RIGHT — the IIT Kharagpur seal, white, on the dark plate the header above measures. */}
       <a
@@ -539,7 +547,9 @@ function LandingCornerMarks() {
               1.5 × the `h-9` this box carried before — the header above has the whole of that sum. */}
           <span aria-hidden className="block aspect-268/300 h-13.5" style={SEAL_MASK_STYLE} />
         </span>
-        <span className="sr-only">{fill(text.markLink, { name: text.iitName, host: "iitkgp.ac.in" })}</span>
+        <span className="sr-only">
+          {markEnglish(fill(text.markLink, { name: text.iitName, host: "iitkgp.ac.in" }), locale)}
+        </span>
       </a>
     </nav>
   );

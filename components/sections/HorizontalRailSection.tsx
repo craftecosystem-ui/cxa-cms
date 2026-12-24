@@ -57,7 +57,6 @@ import { craftImage, type CraftImage } from "@/lib/media/craft-imagery";
 import { CRAFT_CATEGORY_SHEETS, craftSheet, type CraftSheet } from "@/lib/media/craft-sheets";
 import { pictureFromMap } from "@/lib/media/screens";
 import { mediaAlt, mediaSrc } from "@/lib/media/url";
-import { sectionLabel } from "@/lib/sections/registry";
 import { isInternalHref, safeHref } from "@/lib/safe-href";
 import type { ResolvedSectionData } from "@/lib/sections/resolve";
 import type { HorizontalRailItem, HorizontalRailSectionData } from "@/lib/sections/schema";
@@ -239,7 +238,7 @@ export function HorizontalRailSection({
    * as one thing and headed as another. The fallback is the block's own name from `SECTION_REGISTRY`
    * — an editor who cleared the heading has taken it off screen, not left the landmark anonymous.
    */
-  const railName = heading || sectionLabel(section.type);
+  const railName = heading || text.fallbackHeadings.HORIZONTAL_RAIL;
 
   /*
     ALWAYS RENDERED, in both drawings. Every card title is an `<h3>`, so a block with no `<h2>` of
@@ -286,7 +285,10 @@ export function HorizontalRailSection({
             emptyNotice
           ) : (
             <Reveal>
-              <ArcCarousel items={cards} />
+              <ArcCarousel
+                items={cards}
+                {...(locale === DEFAULT_LOCALE ? {} : { strings: messagesFor(locale).shared.carousel })}
+              />
               {credits.length > 0 ? (
                 // The licence lines for every manifest photograph on the fan — see `arcCardsOf` for
                 // why they sit here rather than under each picture.

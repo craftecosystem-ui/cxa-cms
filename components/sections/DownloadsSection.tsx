@@ -180,7 +180,7 @@ export function DownloadsSection({
         <Reveal>
           <SectionHeading
             eyebrow={eyebrow || undefined}
-            title={heading || "Downloads"}
+            title={heading || text.fallbackHeadings.DOWNLOADS}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ Withheld when the heading is off screen: `SectionHeading` gates its trailing link on

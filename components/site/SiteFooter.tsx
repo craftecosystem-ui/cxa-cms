@@ -57,6 +57,7 @@ import type {
 import { AccessibilityMenu } from "@/components/ui/AccessibilityMenu";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { SiteBrand } from "@/components/site/SiteBrand";
+import { markEnglish } from "@/components/site/text-nodes";
 
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
@@ -230,7 +231,7 @@ export function SiteFooter({
         <Reveal className="flex flex-col items-start gap-8 border-b border-white/10 py-14 sm:py-16 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-300">
-              {t.footer.kicker}
+              {markEnglish(t.footer.kicker, locale)}
             </p>
             <p className="mt-4 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl md:text-[2.75rem] sm:leading-10">
               {t.footer.resolveLead}{" "}

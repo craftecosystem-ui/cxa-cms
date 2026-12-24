@@ -99,6 +99,8 @@ export function PartnerLogosSection({
   locale = DEFAULT_LOCALE
 }: PartnerLogosSectionProps) {
   const text = messagesFor(locale).shared.blocks;
+  // Partners' names are proper names from the database and are never translated.
+  const nameLang = locale === DEFAULT_LOCALE ? undefined : "en";
   const { rows, total: matched } = pickShowcase(resolved?.partners, section.id, {
     rows: given,
     total: givenTotal,
@@ -122,7 +124,7 @@ export function PartnerLogosSection({
         <Reveal>
           <SectionHeading
             eyebrow={eyebrow || undefined}
-            title={heading || "Partners"}
+            title={heading || text.fallbackHeadings.PARTNER_LOGOS}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ Withheld when the heading is off screen: `SectionHeading` gates its trailing link on
@@ -149,6 +151,7 @@ export function PartnerLogosSection({
             media={resolved?.media}
             monochrome={data.monochrome}
             newTab={text.opensInNewTab}
+            nameLang={nameLang}
           />
         ) : (
           <div className="shell">
@@ -161,6 +164,7 @@ export function PartnerLogosSection({
                     monochrome={data.monochrome}
                     interactive
                     newTab={text.opensInNewTab}
+                    nameLang={nameLang}
                   />
                 </li>
               ))}
@@ -189,12 +193,14 @@ function PartnerMarquee({
   partners,
   media,
   monochrome,
-  newTab
+  newTab,
+  nameLang
 }: {
   partners: PartnerRow[];
   media?: Record<string, MediaRow | undefined>;
   monochrome: boolean;
   newTab: string;
+  nameLang?: string;
 }) {
   // The variable the `animate-ticker-track` keyframes read. Set inline because a class assembled from
   // a computed duration would be purged by the content scanner.
@@ -215,7 +221,14 @@ function PartnerMarquee({
         <ul className="flex shrink-0 items-center gap-12">
           {partners.map((partner) => (
             <li key={partner.id} className="w-36 shrink-0 sm:w-40">
-              <PartnerLogo partner={partner} media={media} monochrome={monochrome} interactive newTab={newTab} />
+              <PartnerLogo
+                partner={partner}
+                media={media}
+                monochrome={monochrome}
+                interactive
+                newTab={newTab}
+                nameLang={nameLang}
+              />
             </li>
           ))}
         </ul>
@@ -234,6 +247,7 @@ function PartnerMarquee({
                 monochrome={monochrome}
                 interactive={false}
                 newTab={newTab}
+                nameLang={nameLang}
               />
             </li>
           ))}
@@ -248,7 +262,8 @@ function PartnerLogo({
   media,
   monochrome,
   interactive,
-  newTab
+  newTab,
+  nameLang
 }: {
   partner: PartnerRow;
   /**
@@ -261,12 +276,14 @@ function PartnerLogo({
   /** False for the marquee's duplicate copy, which must hold nothing focusable. */
   interactive: boolean;
   newTab: string;
+  /** `"en"` on a Hindi or Bengali page, where the name (and the logo's alt, which is the name) is English. */
+  nameLang?: string;
 }) {
   // lib/safe-href.ts: an address it refuses (`javascript:`, `//evil.example`, `/\evil.example`) is
   // treated as no website at all, so the mark is drawn as a statement rather than as a link.
   const external = safeHref(partner.url) ?? "";
 
-  const mark = partner.logo ? (
+  const drawn = partner.logo ? (
     <MediaImage
       media={partner.logo}
       /* The column is `Json?`, so its shape is a claim rather than a proof — safe because the resolver
@@ -300,6 +317,13 @@ function PartnerLogo({
     <span className="flex h-full min-h-16 items-center justify-center px-2 text-center text-sm font-medium text-ink-700">
       {partner.name}
     </span>
+  );
+  const mark = nameLang ? (
+    <span lang={nameLang} className="contents">
+      {drawn}
+    </span>
+  ) : (
+    drawn
   );
 
   const frame = "group flex h-20 items-center justify-center rounded-md";

@@ -27,13 +27,17 @@ import { Reveal } from "@/components/motion/Reveal";
 import { TimelineSpine } from "@/components/sections/lazy-islands";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap } from "@/lib/media/screens";
-import { sectionLabel } from "@/lib/sections/registry";
 import type { ResolvedSectionData } from "@/lib/sections/resolve";
 import type { TimelineSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
 
 export interface TimelineSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: TimelineSectionData;
   section: PageSection;
   /** The batched read from `lib/sections/resolve.ts`; `resolved.media` is keyed by ASSET id. */
@@ -43,7 +47,8 @@ export interface TimelineSectionProps {
 /** Long chronologies stop gaining delay here; the fortieth entry must not arrive two seconds late. */
 const MAX_STAGGER_STEPS = 8;
 
-export function TimelineSection({ data, section, resolved }: TimelineSectionProps) {
+export function TimelineSection({ data, section, resolved, locale = DEFAULT_LOCALE }: TimelineSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   // An entry with nothing in any of its three fields is a row an editor added and has not filled in.
   const entries = data.entries.filter(
     (entry) => entry.year.length > 0 || entry.title.length > 0 || entry.body.length > 0
@@ -126,13 +131,13 @@ export function TimelineSection({ data, section, resolved }: TimelineSectionProp
           screen-reader user navigates by (contract §11).
 
           A heading an editor cleared is taken OFF SCREEN rather than invented, and the fallback words
-          are the block's own name from `SECTION_REGISTRY` so they come from one place. The margin is
+          are the block's own name from `SECTION_REGISTRY`, in the page's language. The margin is
           gated on there being something to see, so a header that exists only for the outline does not
           leave 56px of empty space above the first entry.
         */}
         <SectionHeading
           eyebrow={eyebrow || undefined}
-          title={heading || sectionLabel(section.type)}
+          title={heading || text.fallbackHeadings.TIMELINE}
           titleClassName={heading ? undefined : "sr-only"}
           description={body || undefined}
           className={showsHeader ? "mb-14" : undefined}
@@ -146,7 +151,7 @@ export function TimelineSection({ data, section, resolved }: TimelineSectionProp
             tabIndex={0}
             // The trimmed heading, so a heading of nothing but spaces does not name the rail
             // " — timeline".
-            aria-label={heading ? `${heading} — timeline` : "Timeline"}
+            aria-label={heading ? fill(text.timelineLabel, { heading }) : text.fallbackHeadings.TIMELINE}
             className="mask-edges-x -mx-5 snap-x snap-mandatory overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8"
           >
             {list}

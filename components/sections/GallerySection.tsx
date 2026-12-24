@@ -191,7 +191,7 @@ export function GallerySection({
           <Reveal>
             <SectionHeading
               eyebrow={eyebrow || undefined}
-              title={heading || "Gallery"}
+              title={heading || text.fallbackHeadings.GALLERY}
               description={body || undefined}
               link={link}
               className="mb-10"

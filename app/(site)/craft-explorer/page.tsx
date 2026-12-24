@@ -270,7 +270,7 @@ export const revalidate = 300;
 export default async function CraftExplorerPage({ searchParams }: CraftExplorerPageProps) {
   const params = await searchParams;
   const locale = getRequestLocale();
-  const { common, contact, craftExplorer: t } = getMessages();
+  const { common, contact, craftExplorer: t, shared } = getMessages();
   /** `lang` for text that has no translation, on a page that is not English. */
   const english = locale === DEFAULT_LOCALE ? undefined : "en";
   const explorerHref = localizeHref(EXPLORER_PATH, locale);
@@ -534,6 +534,7 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
             facets={facets}
             strings={t.filters}
             barStrings={t.filterBar}
+            selectStrings={english ? shared.select : undefined}
             locale={locale}
             note={
               facetNotes.length > 0 ? (
@@ -591,6 +592,7 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
             mapControls={contact.map.controls}
             locale={locale}
             sourceLang={english}
+            {...(english ? { moreTags: shared.tagList.more } : {})}
             empty={
               filtering ? (
                 <EmptyState

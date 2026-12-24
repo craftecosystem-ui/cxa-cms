@@ -87,8 +87,9 @@ export default async function PeoplePage() {
             : {
                 locale,
                 strings: text.directory,
-                cardStrings: messages.shared.personCard,
-                groupLabels: messages.chrome.personKinds.plural
+                cardStrings: { ...messages.shared.personCard, moreTags: messages.shared.tagList.more },
+                groupLabels: messages.chrome.personKinds.plural,
+                selectStrings: messages.shared.select
               })}
         />
       </section>

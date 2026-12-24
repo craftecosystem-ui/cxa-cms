@@ -146,7 +146,7 @@ export function NewsShowcaseSection({
         <Reveal>
           <SectionHeading
             eyebrow={eyebrow || undefined}
-            title={heading || "News"}
+            title={heading || text.fallbackHeadings.NEWS_SHOWCASE}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ Withheld when the heading is off screen: `SectionHeading` gates its trailing link on

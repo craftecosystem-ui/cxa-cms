@@ -33,6 +33,7 @@ import {
   type FilterGroup,
   type FilterOption
 } from "@/components/site/FilterBar";
+import type { SelectStrings } from "@/components/ui/Select";
 import { plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
@@ -75,6 +76,8 @@ export interface CraftFiltersProps {
   note?: ReactNode;
   strings?: typeof craftExplorerEn.filters;
   barStrings?: FilterBarStrings;
+  /** The select controls' own words; given only on a page that is not English. */
+  selectStrings?: SelectStrings;
   /** Chooses the one/other wording of the "not offered" sentence. */
   locale?: Locale;
   className?: string;
@@ -85,6 +88,7 @@ export function CraftFilters({
   note,
   strings = craftExplorerEn.filters,
   barStrings,
+  selectStrings,
   locale = DEFAULT_LOCALE,
   className
 }: CraftFiltersProps) {
@@ -149,6 +153,7 @@ export function CraftFilters({
       <FilterBar
         label={strings.bar}
         strings={barStrings}
+        {...(selectStrings ? { selectStrings } : {})}
         search={{
           key: CRAFT_PARAMS.search,
           // A search box's only accessible name. "Search" alone would be true of six boxes on this

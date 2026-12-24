@@ -78,7 +78,7 @@ import { Badge } from "@/components/ui/Badge";
 import { CraftPlate } from "@/components/craft/CraftPlate";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { fill, plural } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { en as contactEn } from "@/lib/i18n/messages/contact/en";
 import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
 import type { Picture } from "@/lib/media/screens";
@@ -715,6 +715,8 @@ export interface CraftExplorerPanesProps {
   locale?: Locale;
   /** The language untranslated archive text is written in, when it is not the page's, as `lang`. */
   sourceLang?: string;
+  /** The materials list's overflow chip in the page's language (shared.tagList.more). */
+  moreTags?: string;
 }
 
 /**
@@ -736,7 +738,8 @@ export function CraftExplorerPanes({
   strings = craftExplorerEn.panes,
   mapControls,
   locale = DEFAULT_LOCALE,
-  sourceLang
+  sourceLang,
+  moreTags
 }: CraftExplorerPanesProps) {
   const reduce = useReducedMotionPreference();
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -883,10 +886,15 @@ export function CraftExplorerPanes({
               craft.materials.length > 0 ? (
                 <TagList
                   tags={craft.materials}
-                  label={sourceLang ? craftExplorerEn.panes.materials : strings.materials}
+                  label={strings.materials}
                   size="sm"
                   max={3}
                   moreHref={`${basePath}/${craft.slug}`}
+                  {...(moreTags ? { moreLabel: moreTags } : {})}
+                  // Materials are recorded in English; the list's own words are the page's.
+                  {...(sourceLang
+                    ? { tagLang: { lang: sourceLang, ...(isRtl(locale) ? { dir: "ltr" as const } : {}) } }
+                    : {})}
                 />
               ) : null;
 
@@ -988,14 +996,7 @@ export function CraftExplorerPanes({
                   ) : null}
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {materials && sourceLang ? (
-                      // Materials are recorded in English, and TagList's "+N more" is English too.
-                      <div lang={sourceLang} className="contents">
-                        {materials}
-                      </div>
-                    ) : (
-                      materials
-                    )}
+                    {materials}
 
                     {/* The word beside the outline: colour never carries meaning alone (§11). */}
                     {isSelected ? (

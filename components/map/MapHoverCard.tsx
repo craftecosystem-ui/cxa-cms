@@ -35,9 +35,12 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 
-import type { PlacedPin } from "@/components/map/layout";
+import type { IndiaMapStrings, PlacedPin } from "@/components/map/layout";
 import { VIEW_BOX } from "@/components/map/projection";
 import { scaleIn } from "@/components/motion/variants";
+import { fillNodes } from "@/components/site/text-nodes";
+import { fill, plural } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locales";
 
 /**
  * The card's width in pixels, WRITTEN TWICE ON PURPOSE — as `w-96` in the class list below and as
@@ -73,9 +76,16 @@ export interface MapHoverCardProps {
   /** The number this place carries in the list beside the map. See `IndiaMap`'s `ordinals`. */
   ordinal?: number;
   reduce: boolean;
+  strings: IndiaMapStrings;
+  locale: Locale;
 }
 
-export function MapHoverCard({ pin, ordinal, reduce }: MapHoverCardProps) {
+/** A plate's name in the page's language; a name the dictionary does not hold stays as written. */
+function sheetName(strings: IndiaMapStrings, title: string): string {
+  return strings.sheets[title] ?? title;
+}
+
+export function MapHoverCard({ pin, ordinal, reduce, strings, locale }: MapHoverCardProps) {
   const { point } = pin;
   const above = pin.y > VIEW_BOX.height * FLIP_AT;
 
@@ -123,7 +133,9 @@ export function MapHoverCard({ pin, ordinal, reduce }: MapHoverCardProps) {
       }
     >
       {craft ? (
-        <p className="font-display text-base font-bold leading-tight text-ink-900">{craft.name}</p>
+        <p lang={craft.lang} className="font-display text-base font-bold leading-tight text-ink-900">
+          {craft.name}
+        </p>
       ) : null}
 
       {/* The ordinal leads, exactly as the old SVG label did, so "3 · Kachchh" still means one thing
@@ -132,10 +144,8 @@ export function MapHoverCard({ pin, ordinal, reduce }: MapHoverCardProps) {
         {ordinal ? (
           <span className="font-display font-bold tabular-nums text-purple-700">{ordinal} · </span>
         ) : null}
-        {point.name} ·{" "}
-        <span className="tabular-nums">
-          {point.total === 1 ? "1 craft" : `${point.total} crafts`}
-        </span>
+        {point.lang ? <span lang={point.lang}>{point.name}</span> : point.name} ·{" "}
+        <span className="tabular-nums">{plural(locale, strings.crafts, point.total)}</span>
       </p>
 
       {sheet ? (
@@ -157,7 +167,7 @@ export function MapHoverCard({ pin, ordinal, reduce }: MapHoverCardProps) {
               src={sheet.src}
               // Named as what it is — a plate OF photographs. `aria-hidden` above means no screen
               // reader will read this; it is here for the reader whose images fail to load.
-              alt={`A plate of photographs of ${sheet.title.toLowerCase()}`}
+              alt={fill(strings.plateAlt, { title: sheetName(strings, sheet.title).toLowerCase() })}
               width={sheet.width}
               height={sheet.height}
               sizes="(max-width: 420px) 90vw, 360px"
@@ -172,7 +182,7 @@ export function MapHoverCard({ pin, ordinal, reduce }: MapHoverCardProps) {
             hash of its slug. See craftSheetFor.ts.
           */}
           <figcaption className="mt-1.5 text-[11px] leading-snug text-ink-500">
-            Contact sheet: {sheet.title}
+            {fillNodes(strings.contactSheet, { title: sheetName(strings, sheet.title) })}
           </figcaption>
         </figure>
       ) : null}

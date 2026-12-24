@@ -47,7 +47,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { asApiClientError, post } from "@/lib/client/fetcher";
 import { fill } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, localeDir, type Locale } from "@/lib/i18n/locales";
 import { en as contactEn } from "@/lib/i18n/messages/contact/en";
 import type { ContactFormSectionData } from "@/lib/sections/schema";
 import type { ContactSettings } from "@/lib/settings/schema";
@@ -394,7 +394,12 @@ export function ContactFormSection({
           </Reveal>
 
           {showAside && contact ? (
-            <ContactDetails contact={contact} title={strings.detailsTitle} lang={detailsLang} />
+            <ContactDetails
+              contact={contact}
+              title={strings.detailsTitle}
+              lang={detailsLang}
+              numberDir={localeDir(locale) === "rtl" ? "ltr" : undefined}
+            />
           ) : null}
         </div>
       </div>
@@ -405,11 +410,14 @@ export function ContactFormSection({
 function ContactDetails({
   contact,
   title,
-  lang
+  lang,
+  numberDir
 }: {
   contact: ContactSettings;
   title: string;
   lang?: string;
+  /** `"ltr"` on a right-to-left page, so a telephone number keeps its `+` and digits in order. */
+  numberDir?: "ltr";
 }) {
   const addressLines = [
     contact.addressLine1,
@@ -466,6 +474,7 @@ function ContactDetails({
                   // A telephone number is a link on every device that can dial and harmless on the
                   // ones that cannot.
                   href={`tel:${contact.phone.replace(/\s+/g, "")}`}
+                  dir={numberDir}
                   className="font-medium text-purple-700 transition-colors hover:text-purple-800"
                 >
                   {contact.phone}
@@ -491,7 +500,7 @@ function ContactDetails({
                     </a>
                   ) : null}
                   {department.email && department.phone ? <span> · </span> : null}
-                  {department.phone ? <span>{department.phone}</span> : null}
+                  {department.phone ? <span dir={numberDir}>{department.phone}</span> : null}
                 </dd>
               </div>
             ))}

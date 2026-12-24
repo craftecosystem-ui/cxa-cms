@@ -33,7 +33,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { Select } from "@/components/ui/Select";
+import { Select, type SelectStrings } from "@/components/ui/Select";
 import { fill, formatCount, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { en as peopleEn } from "@/lib/i18n/messages/people/en";
@@ -71,6 +71,8 @@ export interface PeopleDirectoryProps {
   cardStrings?: PersonCardStrings;
   /** Each role group's heading in the page's language. */
   groupLabels?: Readonly<Record<PersonKind, string>>;
+  /** The filter controls' own words in the page's language. */
+  selectStrings?: SelectStrings;
 }
 
 /**
@@ -121,9 +123,13 @@ export function PeopleDirectory({
   locale = DEFAULT_LOCALE,
   strings = peopleEn.directory,
   cardStrings,
-  groupLabels = PERSON_KIND_GROUPS
+  groupLabels = PERSON_KIND_GROUPS,
+  selectStrings
 }: PeopleDirectoryProps) {
   const collation = locale === DEFAULT_LOCALE ? "en-GB" : `${locale}-IN`;
+  // Departments and interests are database text; on a Hindi or Bengali page an untranslated one is
+  // marked English, the same as on the cards.
+  const english = locale === DEFAULT_LOCALE ? undefined : "en";
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<string>("");
   const [department, setDepartment] = useState<string>("");
@@ -172,6 +178,17 @@ export function PeopleDirectory({
         collation
       ),
     [people, collation]
+  );
+
+  const englishDepartments = useMemo(
+    () =>
+      new Set(
+        people
+          .filter((person) => person.roleInEnglish)
+          .map((person) => person.department?.trim() ?? "")
+          .filter((value) => value.length > 0)
+      ),
+    [people]
   );
 
   const interests = useMemo(
@@ -266,6 +283,7 @@ export function PeopleDirectory({
           <SearchInput
             label={strings.searchLabel}
             placeholder={strings.searchPlaceholder}
+            clearLabel={selectStrings?.clearSearch}
             value={query}
             onValueChange={setQuery}
             className="sm:min-w-[18rem] sm:flex-1"
@@ -278,6 +296,7 @@ export function PeopleDirectory({
           <Field label={strings.role} className="sm:w-56">
             <Select
               options={kinds}
+              strings={selectStrings}
               placeholder={strings.allRoles}
               value={kind}
               onChange={(event) => setKind(event.target.value)}
@@ -287,7 +306,12 @@ export function PeopleDirectory({
           {departments.length > 0 ? (
             <Field label={strings.department} className="sm:w-56">
               <Select
-                options={departments.map((value) => ({ value, label: value }))}
+                options={departments.map((value) => ({
+                  value,
+                  label: value,
+                  lang: englishDepartments.has(value) ? english : undefined
+                }))}
+                strings={selectStrings}
                 placeholder={strings.allDepartments}
                 value={department}
                 onChange={(event) => setDepartment(event.target.value)}
@@ -298,7 +322,8 @@ export function PeopleDirectory({
           {interests.length > 0 ? (
             <Field label={strings.interest} className="sm:w-64">
               <Select
-                options={interests.map((value) => ({ value, label: value }))}
+                options={interests.map((value) => ({ value, label: value, lang: english }))}
+                strings={selectStrings}
                 placeholder={strings.allInterests}
                 value={interest}
                 onChange={(event) => setInterest(event.target.value)}

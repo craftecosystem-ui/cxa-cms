@@ -44,7 +44,6 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap } from "@/lib/media/screens";
-import { sectionLabel } from "@/lib/sections/registry";
 import type { ResolvedSectionData } from "@/lib/sections/resolve";
 import type { ProcessStep, ProcessStepsSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
@@ -325,7 +324,7 @@ export function ProcessStepsSection({
         */}
         <SectionHeading
           eyebrow={eyebrow || undefined}
-          title={heading || sectionLabel(section.type)}
+          title={heading || messagesFor(locale).shared.blocks.fallbackHeadings.PROCESS_STEPS}
           titleClassName={heading ? undefined : "sr-only"}
           description={body || undefined}
           className={showsHeader ? "mb-14" : undefined}

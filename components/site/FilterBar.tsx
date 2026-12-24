@@ -49,7 +49,7 @@ import { Check, FilterX, X } from "lucide-react";
 
 import { Field } from "@/components/ui/Field";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { Select } from "@/components/ui/Select";
+import { Select, type SelectStrings } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { fill } from "@/lib/i18n/format";
 import { publicPathname } from "@/lib/i18n/locales";
@@ -114,6 +114,8 @@ export interface FilterBarProps {
    */
   formAction?: string;
   className?: string;
+  /** The select controls' and search box's own words in the page's language. */
+  selectStrings?: SelectStrings;
 }
 
 interface FilterState {
@@ -208,7 +210,8 @@ function FilterBarControls({
   strings = craftExplorerEn.filterBar,
   label = strings.label,
   formAction,
-  className
+  className,
+  selectStrings
 }: FilterBarProps) {
   const router = useRouter();
   /**
@@ -429,6 +432,7 @@ function FilterBarControls({
             <SearchInput
               label={search.label}
               placeholder={search.placeholder}
+              clearLabel={selectStrings?.clearSearch}
               value={state.q}
               onValueChange={setSearch}
               // Named only inside a form: that is what a no-JavaScript GET submission carries.
@@ -443,6 +447,7 @@ function FilterBarControls({
             <Field key={group.key} label={group.label} className="sm:w-56">
               <Select
                 options={group.options}
+                strings={selectStrings}
                 placeholder={group.placeholder ?? fill(strings.selectAll, { label: group.label.toLowerCase() })}
                 value={state.values[group.key]?.[0] ?? ""}
                 onChange={onSelectChange(group)}

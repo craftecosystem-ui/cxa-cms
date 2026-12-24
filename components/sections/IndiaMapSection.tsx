@@ -41,6 +41,8 @@ import { craftSheetFor } from "@/components/map/craftSheetFor";
 import { IndiaMapStage } from "@/components/sections/lazy-islands";
 import type { MapPoint } from "@/components/map/layout";
 import { Reveal } from "@/components/motion/Reveal";
+import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
@@ -54,6 +56,31 @@ export interface IndiaMapSectionProps {
   locale?: Locale;
   data: IndiaMapSectionData;
   section: PageSection;
+}
+
+/** A craft's name is the one field of it the map shows. */
+const CRAFT_NAME = ["name"] as const;
+
+/**
+ * The places and crafts in the page's language: one lookup for the whole map, each name translated or
+ * left in English and marked `lang="en"`, as the craft explorer marks them. Only a Hindi or Bengali
+ * render calls this, so an English map issues exactly the query it always did.
+ */
+async function inLanguage(locale: Locale, points: readonly MapPoint[]): Promise<MapPoint[]> {
+  const crafts = points.flatMap((point) => (point.craft ? [point.craft] : []));
+  const book = await loadTranslations(locale, [
+    ...recordSources(points, RECORD_FIELDS.craftRegion),
+    ...recordSources(crafts, CRAFT_NAME)
+  ]);
+  return points.map((point) => {
+    const place = translateRecord(book, point, RECORD_FIELDS.craftRegion);
+    const craft = point.craft ? translateRecord(book, point.craft, CRAFT_NAME) : null;
+    return {
+      ...place.value,
+      ...(place.translated ? {} : { lang: "en" }),
+      ...(craft ? { craft: { ...craft.value, ...(craft.translated ? {} : { lang: "en" }) } } : {})
+    };
+  });
 }
 
 export async function IndiaMapSection({ data, section, locale = DEFAULT_LOCALE }: IndiaMapSectionProps) {
@@ -200,6 +227,16 @@ export async function IndiaMapSection({ data, section, locale = DEFAULT_LOCALE }
   // sentence about a map that is not on the page.
   if (points.length === 0) return null;
 
+  const shared = messagesFor(locale).shared;
+  const stage =
+    locale === DEFAULT_LOCALE
+      ? { points }
+      : {
+          points: await inLanguage(locale, points),
+          locale,
+          strings: { ...shared.indiaMap, plateAlt: shared.hero.plateAlt, sheets: shared.sheets }
+        };
+
   return (
     <section id={`s-${section.id}`} data-anchor="" className="py-20 md:py-28">
       <div className="shell">
@@ -218,7 +255,7 @@ export async function IndiaMapSection({ data, section, locale = DEFAULT_LOCALE }
         ) : null}
 
         <Reveal className="mt-12 md:mt-16">
-          <IndiaMapStage points={points} hrefBase={localizeHref("/craft-explorer?region=", locale)} />
+          <IndiaMapStage {...stage} hrefBase={localizeHref("/craft-explorer?region=", locale)} />
         </Reveal>
 
         {/*
@@ -229,7 +266,7 @@ export async function IndiaMapSection({ data, section, locale = DEFAULT_LOCALE }
         */}
         {unplacedTotal > 0 ? (
           <p className="sr-only">
-            {plural(locale, messagesFor(locale).shared.blocks.mapUnplaced, unplacedTotal)}
+            {plural(locale, shared.blocks.mapUnplaced, unplacedTotal)}
           </p>
         ) : null}
       </div>

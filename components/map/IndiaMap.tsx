@@ -37,20 +37,24 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-import { memo, useId, useMemo } from "react";
+import { memo, useId, useMemo, type ReactNode } from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 
-import { layoutPins, type MapPoint, type PlacedPin } from "@/components/map/layout";
+import { layoutPins, type IndiaMapStrings, type MapPoint, type PlacedPin } from "@/components/map/layout";
 import { MapHoverCard } from "@/components/map/MapHoverCard";
 import { indiaOutlinePath, unitsPerKilometre, VIEW_BOX } from "@/components/map/projection";
 import { DURATION, EASE_OUT, SPRING_PRESS, STAGGER } from "@/components/motion/constants";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
+import { formatCount, intlLocales } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
 export type { MapPoint } from "@/components/map/layout";
 
 export interface IndiaMapProps {
   points: MapPoint[];
+  strings: IndiaMapStrings;
+  locale: Locale;
   selectedKey?: string | null;
   hoveredKey?: string | null;
   onSelect?: (key: string) => void;
@@ -193,6 +197,8 @@ const Coastline = memo(function Coastline() {
 
 export function IndiaMap({
   points,
+  strings,
+  locale,
   selectedKey = null,
   hoveredKey = null,
   onSelect,
@@ -295,7 +301,7 @@ export function IndiaMap({
           />
         ))}
 
-        <ScaleBar />
+        <ScaleBar locale={locale} />
       </motion.svg>
 
       {/* Keyed by place, so moving from one pin to another swaps one card for another rather than
@@ -307,6 +313,8 @@ export function IndiaMap({
             pin={active}
             ordinal={ordinals.get(active.point.key)}
             reduce={reduce}
+            strings={strings}
+            locale={locale}
           />
         ) : null}
       </AnimatePresence>
@@ -398,8 +406,27 @@ function Pin({
   );
 }
 
+/**
+ * "500 km" in the page's language, with Latin digits as `formatCount` writes them. The number and the
+ * unit stay two text nodes, as they were when the label was written `{kilometres} km`.
+ */
+function scaleLabel(locale: Locale, kilometres: number): ReactNode {
+  const label = new Intl.NumberFormat(intlLocales(locale, "-u-nu-latn"), { style: "unit", unit: "kilometer" }).format(
+    kilometres
+  );
+  const number = formatCount(locale, kilometres);
+  return label.startsWith(number) ? (
+    <>
+      {number}
+      {label.slice(number.length)}
+    </>
+  ) : (
+    label
+  );
+}
+
 /** Without one, nobody can tell whether two pins are 20 km apart or 200. */
-function ScaleBar() {
+function ScaleBar({ locale }: { locale: Locale }) {
   const kilometres = 500;
   const length = kilometres * unitsPerKilometre();
   const x = 26;
@@ -417,7 +444,7 @@ function ScaleBar() {
         strokeWidth={2}
       />
       <text x={x} y={y + 22} className="fill-ink-500 font-sans text-[15px]">
-        {kilometres} km
+        {scaleLabel(locale, kilometres)}
       </text>
     </g>
   );

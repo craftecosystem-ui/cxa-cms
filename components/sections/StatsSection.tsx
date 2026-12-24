@@ -80,7 +80,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
-import { sectionLabel } from "@/lib/sections/registry";
 import { censusFigure, type ResolvedSectionData } from "@/lib/sections/resolve";
 import type { StatsSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
@@ -360,7 +359,7 @@ export function StatsSection({ data, section, resolved, locale = DEFAULT_LOCALE 
         */}
         <SectionHeading
           eyebrow={eyebrow || undefined}
-          title={heading || sectionLabel(section.type)}
+          title={heading || messagesFor(locale).shared.blocks.fallbackHeadings.STATS}
           titleClassName={heading ? undefined : "sr-only"}
           className={showsHeader ? "mb-12" : undefined}
         />

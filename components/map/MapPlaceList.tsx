@@ -19,13 +19,18 @@
 
 import Link from "next/link";
 
-import type { MapPoint } from "@/components/map/layout";
+import type { IndiaMapStrings, MapPoint } from "@/components/map/layout";
+import { fillNodes } from "@/components/site/text-nodes";
+import { plural } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
 export interface MapPlaceListProps {
   points: MapPoint[];
   /** The explorer path with the region filter, e.g. `/craft-explorer?region=`. */
   hrefBase: string;
+  strings: IndiaMapStrings;
+  locale: Locale;
   hoveredKey?: string | null;
   onHover?: (key: string | null) => void;
   className?: string;
@@ -34,6 +39,8 @@ export interface MapPlaceListProps {
 export function MapPlaceList({
   points,
   hrefBase,
+  strings,
+  locale,
   hoveredKey = null,
   onHover,
   className
@@ -58,11 +65,11 @@ export function MapPlaceList({
               <span className="w-6 shrink-0 text-right font-display text-sm font-bold tabular-nums text-purple-700">
                 {index + 1}
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink-900">
+              <span lang={point.lang} className="min-w-0 flex-1 truncate text-sm font-medium text-ink-900">
                 {point.name}
               </span>
               <span className="shrink-0 text-xs tabular-nums text-ink-500">
-                {point.total === 1 ? "1 craft" : `${point.total} crafts`}
+                {plural(locale, strings.crafts, point.total)}
               </span>
               {/*
                 The one craft the map's hover card shows a picture of, said in words.
@@ -77,7 +84,15 @@ export function MapPlaceList({
                 row above it.
               */}
               {point.craft ? (
-                <span className="sr-only">, including {point.craft.name}</span>
+                <span className="sr-only">
+                  {fillNodes(strings.including, {
+                    name: point.craft.lang ? (
+                      <span lang={point.craft.lang}>{point.craft.name}</span>
+                    ) : (
+                      point.craft.name
+                    )
+                  })}
+                </span>
               ) : null}
             </Link>
           </li>

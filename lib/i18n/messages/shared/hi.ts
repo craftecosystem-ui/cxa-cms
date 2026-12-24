@@ -26,7 +26,8 @@ export const hi: Translation<typeof en> = {
   },
   personCard: {
     since: "{from} से",
-    until: "{to} तक"
+    until: "{to} तक",
+    interests: "अनुसंधान रुचियाँ"
   },
   hero: {
     pictured: "चित्र में",
@@ -172,6 +173,77 @@ export const hi: Translation<typeof en> = {
       bases: "केंद्र के पास मौजूद हर सामग्री, तकनीक और नमूना — संरचित रूप में, खोजने योग्य।",
       field: "क्षेत्र-कार्य से जो कुछ आता है — उस स्थान, उन हाथों और उस संदर्भ के साथ सूचीबद्ध, जहाँ से वह आया।",
       systems: "वह परत जो इन सब पर विचार करती है और अभिलेखों को जोड़कर नए प्रश्नों के उत्तर देती है।"
-    }
+    },
+    fallbackHeadings: {
+      DOWNLOADS: "डाउनलोड",
+      EVENT_SHOWCASE: "कार्यक्रम",
+      GALLERY: "गैलरी",
+      NEWS_SHOWCASE: "समाचार",
+      PARTNER_LOGOS: "सहयोगी संस्थाएँ",
+      PEOPLE_SHOWCASE: "लोग",
+      PROJECT_SHOWCASE: "परियोजनाएँ",
+      PUBLICATION_LIST: "प्रकाशन",
+      FAQ: "प्रश्न और उत्तर",
+      LINK_GRID: "लिंक",
+      PLATFORM_PILLARS: "प्लेटफ़ॉर्म के स्तंभ",
+      PROCESS_STEPS: "यह कैसे बनता है",
+      STATS: "प्रमुख आँकड़े",
+      TIMELINE: "समयरेखा",
+      HORIZONTAL_RAIL: "कार्डों की पंक्ति",
+      ACTION_STEPS: "पालन करने के चरण",
+      FEATURE_GRID: "मुख्य विशेषताएँ"
+    },
+    timelineLabel: "{heading} — समयरेखा",
+    chapterOf: "{total} में से अध्याय {index}"
+  },
+  indiaMap: {
+    crafts: { one: "{count} शिल्प", other: "{count} शिल्प" },
+    including: ", जिनमें {name} भी है",
+    contactSheet: "कॉन्टैक्ट शीट: {title}"
+  },
+  video: {
+    untitled: "वीडियो",
+    frameUntitled: "एम्बेड किया गया मीडिया",
+    play: "चलाएँ: ",
+    watch: "यह वीडियो देखें",
+    loadsFrom: "इसे चलाने पर प्लेयर {host} से लोड होता है।",
+    unavailable: "यह वीडियो इस समय उपलब्ध नहीं है।",
+    stopDocked: "{title} रोकें और कोने का प्लेयर बंद करें",
+    captions: "कैप्शन",
+    cannotPlay: "यह वीडियो इस ब्राउज़र में नहीं चल सकता।",
+    downloadInstead: "इसके बजाय फ़ाइल डाउनलोड करें",
+    speed: "गति",
+    normalSpeed: "सामान्य",
+    openFile: "वीडियो फ़ाइल खोलें",
+    docked: "यह वीडियो स्क्रीन के कोने में चल रहा है। इसे फिर यहाँ लाने के लिए स्क्रॉल करके इस स्थान पर लौटें।"
+  },
+  richText: {
+    callouts: { note: "टिप्पणी", tip: "सुझाव", warning: "चेतावनी", danger: "महत्वपूर्ण" },
+    linkToSection: "इस खंड का लिंक",
+    imageMissing: "यह चित्र उपलब्ध नहीं है। इसकी फ़ाइल हटा दी गई होगी या कहीं और रख दी गई होगी।",
+    table: "तालिका",
+    seeFootnote: " — पाद-टिप्पणी {index} देखें",
+    footnotes: "पाद-टिप्पणियाँ",
+    backToFootnote: "पाठ में पाद-टिप्पणी {index} पर लौटें"
+  },
+  carousel: {
+    turnLeft: "कार्डों को बाईं ओर घुमाएँ",
+    turnRight: "कार्डों को दाईं ओर घुमाएँ",
+    noPicture: "इस कार्ड के लिए अभी कोई तस्वीर नहीं चुनी गई है।"
+  },
+  select: {
+    options: "विकल्प",
+    optionsNamed: "{label}: विकल्प",
+    filter: "विकल्प छाँटें",
+    filterNamed: "{label}: विकल्प छाँटें",
+    filterPlaceholder: "छाँटने के लिए लिखें",
+    noMatches: "कोई मेल नहीं मिला",
+    count: "{count} विकल्प",
+    matching: "{total} में से {count} विकल्प “{query}” से मेल खाते हैं",
+    capped: "{total} में से पहले {shown} दिखाए जा रहे हैं। सूची छोटी करने के लिए लिखते रहें।",
+    clearSearch: "खोज साफ़ करें"
+  },
+  tagList: {
+    more: "+{count} और"
   }
 };
