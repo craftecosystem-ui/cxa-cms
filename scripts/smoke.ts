@@ -1080,6 +1080,80 @@ async function main(): Promise<void> {
         check(status === 403, what, `expected 403, got ${status}`);
       }
 
+      const editorId = (await prisma.user.findUnique({ where: { email: adminEmail }, select: { id: true } }))?.id ?? null;
+      const [paperPdf, heldPdf, projectDownload, editorDownload] = await Promise.all(
+        (["paper", "held", "project", "editor"] as const).map((which) =>
+          prisma.fileAsset.create({
+            data: {
+              title: `${MARKER} ${which} file`,
+              slug: `${tag}-vertical-${which}-file`,
+              isPublic: false,
+              uploaderId: which === "editor" ? editorId : (verticalUserIds[0] ?? null)
+            },
+            select: { id: true }
+          })
+        )
+      );
+      const OPENING_NOTE = "Publishing also makes";
+      const attachDownloads = await request(`/api/studio/projects/${ownId}`, {
+        method: "PATCH",
+        jar: contributor,
+        body: { fileIds: [projectDownload?.id ?? "", editorDownload?.id ?? ""] }
+      });
+      const contributorScreen = await request(`/studio/projects/${ownId}`, { jar: contributor });
+      const projectReview = await request(`/studio/projects/${ownId}`, { jar: admin });
+      const publishProject = await request(`/api/studio/projects/${ownId}`, {
+        method: "PATCH",
+        jar: admin,
+        body: { status: "PUBLISHED" }
+      });
+      const downloadsAfter = await prisma.fileAsset.findMany({
+        where: { id: { in: [projectDownload?.id ?? "", editorDownload?.id ?? ""] } },
+        select: { id: true, isPublic: true }
+      });
+      const opened = downloadsAfter.find((file) => file.id === projectDownload?.id)?.isPublic;
+      const keptPrivate = downloadsAfter.find((file) => file.id === editorDownload?.id)?.isPublic === false;
+      const noteNamesOnlyTheirs =
+        projectReview.text.includes(OPENING_NOTE) &&
+        projectReview.text.includes(`${MARKER} project file`) &&
+        !projectReview.text.includes(`${MARKER} editor file`);
+      check(
+        attachDownloads.status === 200 &&
+          noteNamesOnlyTheirs &&
+          !contributorScreen.text.includes(OPENING_NOTE) &&
+          publishProject.status === 200 &&
+          opened === true &&
+          keptPrivate,
+        "an editor publishing a contributor's project opens their downloads and leaves the editor's own private file alone",
+        `attach ${attachDownloads.status}, editor note ${noteNamesOnlyTheirs}, contributor sees note ${contributorScreen.text.includes(OPENING_NOTE)}, publish ${publishProject.status}, theirs public ${String(opened)}, editor's private ${keptPrivate}`
+      );
+      const closeAgain = await request(`/api/studio/files/${projectDownload?.id ?? ""}`, {
+        method: "PATCH",
+        jar: contributor,
+        body: { isPublic: false }
+      });
+      check(closeAgain.status === 403, "a contributor still cannot change who may download their file once it is open", `expected 403, got ${closeAgain.status}`);
+      const attachPdf = await request(`/api/studio/publications/${paperId}`, {
+        method: "PATCH",
+        jar: contributor,
+        body: { pdfFileId: paperPdf?.id ?? null }
+      });
+      const reviewScreen = await request(`/studio/publications/${paperId}`, { jar: admin });
+      const publishPaper = await request(`/api/studio/publications/${paperId}`, {
+        method: "PATCH",
+        jar: admin,
+        body: { status: "PUBLISHED" }
+      });
+      const paperPdfAfter = await prisma.fileAsset.findUnique({ where: { id: paperPdf?.id ?? "" }, select: { isPublic: true } });
+      check(
+        attachPdf.status === 200 &&
+          reviewScreen.text.includes(OPENING_NOTE) &&
+          publishPaper.status === 200 &&
+          paperPdfAfter?.isPublic === true,
+        "an editor publishing a contributor's publication opens the full text they attached",
+        `attach ${attachPdf.status}, note shown ${reviewScreen.text.includes(OPENING_NOTE)}, publish ${publishPaper.status}, public ${String(paperPdfAfter?.isPublic)}`
+      );
+
       const liveSlug = `${tag}-vertical-live-project`;
       const liveTitle = `${MARKER} live project`;
       const heldTitle = `${MARKER} live project, revised`;
@@ -1227,7 +1301,7 @@ async function main(): Promise<void> {
         const hold = await request(`/api/studio/${live.path}/${live.id}`, {
           method: "PATCH",
           jar: contributor,
-          body: live.noun === "publication" ? { title: revised, venue: heldVenue } : { title: revised }
+          body: live.noun === "publication" ? { title: revised, venue: heldVenue, pdfFileId: heldPdf?.id ?? null } : { title: revised }
         });
         const holdId = (hold.json as { id?: string } | null)?.id ?? "";
         const unchanged = (await live.title(live.id)) !== revised;
@@ -1240,12 +1314,21 @@ async function main(): Promise<void> {
           `a contributor reopening a live ${live.noun} sees their held values`,
           `got ${screen.status}, title shown ${screen.text.includes(revised)}`
         );
+        const editorView = live.noun === "publication" ? await request(`/studio/${live.path}/${live.id}`, { jar: admin }) : null;
         const release = await request(`/api/studio/pending-edits/${holdId}`, { method: "POST", jar: admin });
         check(
           hold.status === 202 && unchanged && release.status === 200 && (await live.title(live.id)) === revised,
           `a contributor's edit to a live ${live.noun} waits for an editor, who publishes it`,
           `held ${hold.status} (${hold.text.slice(0, 120)}), live untouched ${unchanged}, publish ${release.status} (${release.text.slice(0, 120)})`
         );
+        if (editorView) {
+          const heldPdfAfter = await prisma.fileAsset.findUnique({ where: { id: heldPdf?.id ?? "" }, select: { isPublic: true } });
+          check(
+            editorView.text.includes(OPENING_NOTE) && heldPdfAfter?.isPublic === true,
+            "publishing a contributor's held change opens the full text it attaches",
+            `note shown ${editorView.text.includes(OPENING_NOTE)}, public ${String(heldPdfAfter?.isPublic)}`
+          );
+        }
       }
 
       const contributorId = verticalUserIds[0] ?? "";

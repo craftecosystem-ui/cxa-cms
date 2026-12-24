@@ -28,6 +28,8 @@ import {
   assertPublicationsInScope,
   assertScopedRemoval,
   assertVerticalWrite,
+  attachedFileIds,
+  openFilesOnPublish,
   requireVerticalScope
 } from "@/lib/verticals";
 
@@ -562,8 +564,10 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const renamed = body.slug !== undefined && body.slug !== before.slug;
   const shouldRedirect = renamed && body.createRedirect !== false && isLive(before);
 
+  const audit = auditContext(request, { id: user.id, email: user.email });
+  const goesLive = body.status === "PUBLISHED" && before.status !== "PUBLISHED";
   const updated = await mutateWithHistory<Prisma.ProjectGetPayload<{ select: typeof PROJECT_INDEX_SELECT }>>(
-    auditContext(request, { id: user.id, email: user.email }),
+    audit,
     {
       action:
         body.status === "PUBLISHED" && before.status !== "PUBLISHED"
@@ -580,6 +584,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
       if (Object.keys(data).length > 0) await tx.project.update({ where: { id }, data });
       await replaceProjectSets(tx, id, body);
       if (shouldRedirect) await recordRename(tx, before.slug, body.slug ?? before.slug);
+      if (goesLive) await openFilesOnPublish(tx, audit, await attachedFileIds("project", id, tx));
 
       const row = await tx.project.findUniqueOrThrow({ where: { id }, select: PROJECT_INDEX_SELECT });
       await indexDocument(tx, searchDocFromProject(row));
