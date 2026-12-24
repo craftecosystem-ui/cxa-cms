@@ -1,8 +1,20 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 import { prisma } from "@/lib/db";
-import { ApiError, assertSameOrigin, clientIp, ok, parseJson, route, userAgent } from "@/lib/api";
+import {
+  ApiError,
+  assertSameOrigin,
+  clientIp,
+  describeZodError,
+  ok,
+  parseJson,
+  route,
+  userAgent
+} from "@/lib/api";
 import { recordEvent, type AuditContext } from "@/lib/audit";
+import { fill, plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, isLocale, localeOfPath, type Locale } from "@/lib/i18n/locales";
+import { messagesFor, type Messages } from "@/lib/i18n/messages";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/ratelimit";
 import { isLikelySpam, scoreSubmission, spamReasonText } from "@/lib/spam";
 import { getSetting } from "@/lib/settings/service";
@@ -41,42 +53,49 @@ import { getSetting } from "@/lib/settings/service";
  * as though it were submitted instantly, which is half of a spam score. `renderedAt` is still read
  * when no duration arrives, for a page cached from an older release — it is the weaker of the two and
  * only ever the fallback.
+ *
+ * THE ANSWER IS IN THE FORM'S LANGUAGE. The form posts an optional `locale`; anything that is not one
+ * of the site's languages means English, and an English request is parsed exactly as it always was.
+ * The rate limit answers before the body is read, so that one refusal takes its language from the
+ * page the request came from instead.
  */
 
 export const dynamic = "force-dynamic";
 
+type ApiText = Messages["contact"]["api"];
+
 /** `""` and "absent" mean the same thing for an optional box; folded here so nothing downstream cares. */
-const optionalText = (max: number) =>
+const optionalText = (max: number, text: ApiText) =>
   z
     .string()
     .trim()
-    .max(max, `Keep this to ${max} characters or fewer.`)
+    .max(max, fill(text.tooLong, { max: String(max) }))
     .optional()
     .transform((value) => (value && value.length > 0 ? value : undefined));
 
 /** The four forms on the site, matching `ContactSubmission.formKey` in the schema. */
 const FORM_KEYS = ["general", "admissions", "collaboration", "media"] as const;
 
-const ContactBody = z.object({
+const contactBody = (text: ApiText) => z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Enter your name so we know who is writing.")
-    .max(120, "Keep the name to 120 characters or fewer."),
+    .min(1, text.nameRequired)
+    .max(120, text.nameTooLong),
   email: z
     .string()
     .trim()
-    .min(1, "Enter your email address — it is the only way we can reply.")
+    .min(1, text.emailRequired)
     .max(254)
-    .email("That does not look like an email address. Check for a missing @ or a typo in the domain."),
-  organisation: optionalText(160),
-  phone: optionalText(40),
-  subject: optionalText(200),
+    .email(text.emailInvalid),
+  organisation: optionalText(160, text),
+  phone: optionalText(40, text),
+  subject: optionalText(200, text),
   message: z
     .string()
     .trim()
-    .min(10, "Tell us a little more — a sentence or two is enough to route your message to the right person.")
-    .max(5000, "Keep the message to 5,000 characters or fewer. Attach detail by email once we reply."),
+    .min(10, text.messageTooShort)
+    .max(5000, text.messageTooLong),
   formKey: z.enum(FORM_KEYS).default("general"),
   /**
    * The honeypot, under all three names it has been given. See the header.
@@ -94,43 +113,74 @@ const ContactBody = z.object({
   renderedAt: z.union([z.number().int(), z.string().trim().max(64)]).nullish()
 });
 
+type ContactBody = z.infer<ReturnType<typeof contactBody>>;
+
+/** The language of the page that posted, read from the `Referer` path; English when there is none. */
+function refererLocale(request: NextRequest): Locale {
+  const referer = request.headers.get("referer");
+  if (!referer) return DEFAULT_LOCALE;
+  try {
+    return localeOfPath(new URL(referer).pathname);
+  } catch {
+    return DEFAULT_LOCALE;
+  }
+}
+
+/** The `locale` the form posted, or English. Never a reason to refuse a submission. */
+function bodyLocale(raw: unknown): Locale {
+  if (typeof raw !== "object" || raw === null) return DEFAULT_LOCALE;
+  const value = (raw as { locale?: unknown }).locale;
+  return isLocale(value) ? value : DEFAULT_LOCALE;
+}
+
 /**
- * The neutral confirmation. Returned VERBATIM for a clean submission and for a flagged one.
- *
- * It promises a reply and says nothing about a queue position, a reference number or a state, because
- * every one of those would be a channel through which the two cases could be told apart.
+ * The same 422 as `parseJson`, worded in the visitor's language: the first problem, then how many
+ * more. `describeZodError` would prefix the English field name, so only its field map is reused.
  */
-const CONFIRMATION =
-  "Thank you — your message has reached the Centre. Somebody will read it and reply to the address you gave.";
+function parseTranslated(raw: unknown, locale: Locale, text: ApiText): ContactBody {
+  const result = contactBody(text).safeParse(raw);
+  if (result.success) return result.data;
+  const { fieldErrors } = describeZodError(result.error);
+  const extra = result.error.issues.length - 1;
+  const first = result.error.issues[0]?.message ?? "";
+  const message = extra > 0 ? `${first} ${plural(locale, text.moreProblems, extra)}` : first;
+  throw new ApiError(422, message, { code: "validation_failed", fieldErrors });
+}
 
 export const POST = route(async (request: NextRequest) => {
   assertSameOrigin(request);
 
   // Before the body is parsed: a refusal should cost as little as possible, and a script sending
   // megabytes of JSON should not have it read.
+  const pageText = messagesFor(refererLocale(request)).contact.api;
   const limited = enforceRateLimit(
     request,
     "contact",
     RATE_LIMITS.contact,
-    (phrase) =>
-      `This form has been submitted ${RATE_LIMITS.contact.limit} times from your connection in the ` +
-      `last few minutes, so it is paused. Try again in ${phrase} — nothing you have already sent has been lost.`
+    // The wait is worded by lib/ratelimit.ts in English, so the translations say "a few minutes".
+    (phrase) => fill(pageText.rateLimited, { limit: String(RATE_LIMITS.contact.limit), wait: phrase })
   );
   if (limited) return limited;
+
+  // A copy, so an English request below is parsed from the untouched original exactly as before.
+  const raw: unknown = await request
+    .clone()
+    .json()
+    .catch(() => null);
+  const locale = bodyLocale(raw);
+  const text = messagesFor(locale).contact.api;
 
   // The feature flag gates the ROUTE, not only the form. A switch that hides the form but leaves the
   // endpoint accepting submissions means messages arriving in a queue nobody has been told to watch.
   const features = await getSetting("features");
   if (!features.contactForm) {
-    throw new ApiError(
-      503,
-      "The contact form is switched off on this site at the moment. The contact page lists the " +
-        "Centre's postal address, email address and telephone number, all of which still reach us.",
-      { code: "feature_disabled" }
-    );
+    throw new ApiError(503, text.formOff, { code: "feature_disabled" });
   }
 
-  const body = await parseJson(request, ContactBody);
+  const body =
+    locale === DEFAULT_LOCALE
+      ? await parseJson(request, contactBody(text))
+      : parseTranslated(raw, locale, text);
 
   const email = body.email.toLowerCase();
   const ipAddress = clientIp(request);
@@ -197,5 +247,7 @@ export const POST = route(async (request: NextRequest) => {
   });
 
   // One answer, both paths. Do not add a field here that differs between them.
-  return ok({ received: true, message: CONFIRMATION });
+  // The neutral confirmation, VERBATIM for a clean submission and for a flagged one. It promises a reply
+  // and names no queue position, reference or state: each would tell the two cases apart.
+  return ok({ received: true, message: text.received });
 });

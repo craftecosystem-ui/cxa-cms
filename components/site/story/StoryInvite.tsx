@@ -13,9 +13,12 @@
  * A PLAY GLYPH AND A SPOKEN DURATION. The circled triangle says "this is a watching thing, not a
  * navigation" before a word is read, and the spoken duration is the honest contract for the
  * reader's time — an unlabelled cinematic is the kind of surprise people close on reflex.
- * ⚠ "A minute and a half" is COUPLED to the SCENES table in CinematicStory.tsx (~97s timed + a
- * held ending); the review caught the first draft promising 90 seconds over a 100-second table.
- * Retime the scenes and this label moves with them.
+ * ⚠ "A minute and a half" (`story.duration`, in every language) is COUPLED to the SCENES table in
+ * CinematicStory.tsx (~97s timed + a held ending); the review caught the first draft promising 90
+ * seconds over a 100-second table. Retime the scenes and this label moves with them.
+ *
+ * THE WORDS ARE `home.story` of lib/i18n/messages: handed in by the hero on a page in another
+ * language, English otherwise, and passed on to the story when it opens.
  *
  * FOCUS COMES BACK HERE. `CinematicStory` records `document.activeElement` on mount and restores
  * it when the lights come up; because the press leaves focus on this button, the reader lands
@@ -30,11 +33,21 @@ import { useCallback, useRef, useState, type ComponentType } from "react";
 import { Play } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { en as homeEn } from "@/lib/i18n/messages/home/en";
 import type { CinematicStoryProps } from "@/components/site/story/CinematicStory";
+import type { StoryWords } from "@/components/site/story/storyShared";
 
 type StoryModule = { default: ComponentType<CinematicStoryProps> };
 
-export function StoryInvite({ className }: { className?: string }) {
+export interface StoryInviteProps {
+  className?: string;
+  /** The story's words in the page's language. English when absent. */
+  words?: StoryWords;
+  locale?: Locale;
+}
+
+export function StoryInvite({ className, words = homeEn.story, locale = DEFAULT_LOCALE }: StoryInviteProps) {
   const [Story, setStory] = useState<ComponentType<CinematicStoryProps> | null>(null);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -94,17 +107,17 @@ export function StoryInvite({ className }: { className?: string }) {
         >
           <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
         </span>
-        Watch the story of the Centre
-        <span className="text-sm font-medium text-white/50">a minute and a half</span>
+        {words.invite}
+        <span className="text-sm font-medium text-white/50">{words.duration}</span>
       </button>
 
       {failed ? (
         <p className="mt-2 text-sm text-white/60" role="status">
-          The story could not load just now — check the connection and press it again.
+          {words.loadFailed}
         </p>
       ) : null}
 
-      {open && Story ? <Story onComplete={() => setOpen(false)} /> : null}
+      {open && Story ? <Story onComplete={() => setOpen(false)} words={words} locale={locale} /> : null}
     </div>
   );
 }

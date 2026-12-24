@@ -65,6 +65,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionRenderer, sectionsOwnPageTitle } from "@/components/sections/SectionRenderer";
 import { CardGrid } from "@/components/site/CardGrid";
 import { DefinitionList, type DefinitionItem } from "@/components/site/DefinitionList";
+import { EnglishNotice } from "@/components/site/EnglishNotice";
 import { EntityCard } from "@/components/site/EntityCard";
 import { PageHero } from "@/components/site/PageHero";
 import { BreadcrumbJsonLd } from "@/components/site/Breadcrumbs";
@@ -73,6 +74,12 @@ import { LinkButton } from "@/components/ui/Button";
 import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
+import { loadTranslations, translateRecords, type TranslationBook } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { getMessages } from "@/lib/i18n/messages";
+import { getFrameLocale, getRequestLocale } from "@/lib/i18n/request";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
@@ -117,10 +124,45 @@ const LEADERSHIP_LIMIT = 8;
  */
 export const revalidate = 300;
 
-const BREADCRUMBS = [
-  { name: "Home", href: "/" },
-  { name: "About", href: "/about" }
-] as const;
+function aboutCrumbs() {
+  const messages = getMessages();
+  return [
+    { name: messages.common.home, href: "/" },
+    { name: messages.about.crumb, href: "/about" }
+  ];
+}
+
+async function settingsBook(locale: Locale, values: readonly string[]): Promise<TranslationBook> {
+  return loadTranslations(
+    locale,
+    values.filter((value) => value.trim().length > 0).map((value) => ({ kind: "TEXT" as const, value }))
+  );
+}
+
+/**
+ * English on a language page. `fallback` is English shown for want of a translation, which the line
+ * at the top of the page then owns up to; the Centre's name and its address are English in every
+ * language, and are not.
+ */
+function inEnglish(value: string, locale: Locale, fallback = false) {
+  if (locale === DEFAULT_LOCALE) return value;
+  return fallback ? (
+    <span lang="en" data-lang-frame="">
+      {value}
+    </span>
+  ) : (
+    <span lang="en">{value}</span>
+  );
+}
+
+/** A page title with no translation, marked as such. */
+function titleInEnglish(title: string) {
+  return (
+    <span lang="en" data-lang-frame="">
+      {title}
+    </span>
+  );
+}
 
 /**
  * The shared media column list, named locally because both the SEO image and the faculty photo use it.
@@ -197,12 +239,16 @@ function visibleSections(sections: readonly PageSection[]): PageSection[] {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  const locale = getRequestLocale();
+  const text = getMessages().about;
   const [page, settings] = await Promise.all([loadAboutPage(), getSettingsCached()]);
+  const book = await settingsBook(locale, [settings.branding.tagline, settings.seo.defaultDescription]);
 
   if (page) {
+    const shown = (await translateRecords(locale, [page], RECORD_FIELDS.page))[0]?.value ?? page;
     return pageMetadata({
-      title: page.seoTitle?.trim() || page.title,
-      description: page.seoDescription?.trim() || settings.branding.tagline || null,
+      title: shown.seoTitle?.trim() || shown.title,
+      description: shown.seoDescription?.trim() || book.textOr(settings.branding.tagline) || null,
       path: "/about",
       image: page.seoImage,
       noIndex: page.seoNoIndex,
@@ -216,17 +262,22 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return pageMetadata({
-    title: "About",
+    title: text.metaTitle,
     description:
-      settings.branding.tagline ||
-      settings.seo.defaultDescription ||
-      `${settings.branding.siteName} — its research areas, people and published work.`,
+      book.textOr(settings.branding.tagline) ||
+      book.textOr(settings.seo.defaultDescription) ||
+      fill(text.metaDescription, { siteName: settings.branding.siteName }),
     path: "/about"
   });
 }
 
 export default async function AboutPage() {
+  const locale = getRequestLocale();
   const page = await loadAboutPage();
+  const row = page ? (await translateRecords(locale, [page], RECORD_FIELDS.page))[0] : undefined;
+  const shownTitle = row?.value.title ?? page?.title ?? "";
+  const titleLang = row && !row.translated ? "en" : undefined;
+  const crumbs = aboutCrumbs();
   const sections = page ? visibleSections(page.sections) : [];
 
   // The builder owns the page whenever it has anything to say. A row that exists with no visible blocks
@@ -239,7 +290,7 @@ export default async function AboutPage() {
     // hero an editor switched off correctly counts as no hero at all.
     const hasHero = sections.some((section) => section.type === "HERO");
     const ownsTitle = sectionsOwnPageTitle(sections);
-    const title = page.title.trim();
+    const title = shownTitle.trim();
 
     return (
       <>
@@ -247,9 +298,13 @@ export default async function AboutPage() {
             no trail, so the structured data is emitted on its own here — otherwise /about was the one
             page on the site without a BreadcrumbList. Never both: PageHero's note forbids a second copy. */}
         {hasHero ? (
-          <BreadcrumbJsonLd items={BREADCRUMBS} />
+          <BreadcrumbJsonLd items={crumbs} />
         ) : (
-          <PageHero title={page.title} eyebrow="About" breadcrumbs={BREADCRUMBS} />
+          <PageHero
+            title={titleLang ? titleInEnglish(shownTitle) : shownTitle}
+            eyebrow={getMessages().about.heroEyebrow}
+            breadcrumbs={crumbs}
+          />
         )}
 
         {/*
@@ -259,7 +314,9 @@ export default async function AboutPage() {
           the outline with nothing on it, which is no better than the missing rung it would replace.
         */}
         {hasHero && !ownsTitle && title.length > 0 ? (
-          <h1 className="sr-only">{title}</h1>
+          <h1 className="sr-only" lang={titleLang}>
+            {title}
+          </h1>
         ) : null}
 
         <SectionRenderer sections={sections} resolved={resolved} />
@@ -267,7 +324,7 @@ export default async function AboutPage() {
     );
   }
 
-  return <ComposedAboutPage title={page?.title?.trim() || null} />;
+  return <ComposedAboutPage title={shownTitle.trim() || null} titleLang={titleLang} />;
 }
 
 /**
@@ -323,8 +380,10 @@ async function loadCuratedLeadership(
  * Split out as its own async component so the builder path above reads as one decision, and so the reads
  * below are not issued at all on a route the studio has taken over.
  */
-async function ComposedAboutPage({ title }: { title: string | null }) {
+async function ComposedAboutPage({ title, titleLang }: { title: string | null; titleLang?: "en" }) {
   const live = liveStatusWhere();
+  const locale = getRequestLocale();
+  const text = getMessages().about;
 
   /**
    * Guarded, because `next build` renders this page and an unreachable database would fail the whole
@@ -397,9 +456,11 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
    * the control is for — and it would do it without a word on the page or a line in a log.
    */
   const curated = leadership.personIds.length > 0;
-  const shownPeople: LeadershipPerson[] = curated
+  const englishPeople: LeadershipPerson[] = curated
     ? curatedLeadership
     : faculty.slice(0, LEADERSHIP_LIMIT);
+  const peopleRows = await translateRecords(locale, englishPeople, RECORD_FIELDS.person);
+  const shownPeople = peopleRows.map((row) => row.value);
   // Only the automatic list can stop early — the configured one is taken whole — so the sentence below is
   // false on the curated path and is not reachable from it. Contract §1.6 cuts both ways: a list that
   // quietly stops must say so, and a list that did not stop must not claim it did.
@@ -430,11 +491,9 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
    * one thing that is true of any list an administrator can produce.
    * ══════════════════════════════════════════════════════════════════════════════════════════════
    */
-  const leadershipTitle = curated ? "Leadership" : "Leadership and faculty";
+  const leadershipTitle = curated ? text.leadership : text.leadershipFaculty;
 
-  const leadershipBlurb = curated
-    ? "The people the Centre lists as its leadership. Every member of the Centre, including students, staff and visiting researchers, is listed on the people page."
-    : "The Centre's faculty and scientists. Every member of the Centre, including students, staff and visiting researchers, is listed on the people page.";
+  const leadershipBlurb = curated ? text.leadershipCurated : text.leadershipAuto;
 
   /**
    * The alternate photographs the shown portraits' framings name, in one query.
@@ -457,6 +516,12 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
 
   const tagline = branding.tagline.trim();
   const description = seo.defaultDescription.trim();
+  const book = await settingsBook(locale, [tagline, description]);
+  const shownText = (value: string) => {
+    if (!value) return "";
+    const translated = book.text(value);
+    return translated ?? inEnglish(value, locale, true);
+  };
   // The hero takes the tagline where there is one; the standfirst below then carries the longer
   // description. With only one of the two, it is used once and the other section is absent — the same
   // sentence twice, 200px apart, reads as a mistake.
@@ -465,10 +530,10 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
 
   /** Only the figures that are actually non-zero. See `numbers` below. */
   const numbers = [
-    { label: "Research areas", value: areaCount, href: "/research" },
-    { label: "Projects", value: projectCount, href: "/projects" },
-    { label: "Publications", value: publicationCount, href: "/publications" },
-    { label: "People", value: peopleCount, href: "/people" }
+    { label: text.areas, browse: text.browseAreas, value: areaCount, href: "/research" },
+    { label: text.projects, browse: text.browseProjects, value: projectCount, href: "/projects" },
+    { label: text.publications, browse: text.browsePublications, value: publicationCount, href: "/publications" },
+    { label: text.people, browse: text.browsePeople, value: peopleCount, href: "/people" }
   ].filter((entry) => entry.value > 0);
 
   const address = [
@@ -481,7 +546,7 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
 
   const contactFacts: DefinitionItem[] = [
     {
-      term: "Address",
+      term: text.address,
       value:
         address.length > 0 ? (
           // A `<br>`-separated address would be one string to a screen reader; block spans keep the
@@ -489,7 +554,7 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
           <>
             {address.map((line, index) => (
               // The lines are assembled here and never reordered, so the index is a stable key.
-              <span key={`${line}-${index}`} className="block">
+              <span key={`${line}-${index}`} lang={locale === DEFAULT_LOCALE ? undefined : "en"} className="block">
                 {line}
               </span>
             ))}
@@ -497,30 +562,44 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
         ) : undefined
     },
     {
-      term: "Email",
+      term: text.email,
       value: contact.email.trim() || undefined,
       href: contact.email.trim() ? `mailto:${contact.email.trim()}` : undefined
     },
     {
-      term: "Telephone",
+      term: text.telephone,
       value: contact.phone.trim() || undefined,
       href: contact.phone.trim() ? `tel:${contact.phone.trim().replace(/\s+/g, "")}` : undefined
     }
   ];
 
+  const hero = (
+    <PageHero
+      eyebrow={inEnglish(branding.siteName, locale)}
+      title={title ? (titleLang ? titleInEnglish(title) : title) : text.titleFallback}
+      description={heroLede ? shownText(heroLede) : undefined}
+      breadcrumbs={aboutCrumbs()}
+    />
+  );
+  // No SectionRenderer here to write the line saying what is in English, so it is written here, first
+  // as on every other page. Shown only when something below carries `data-lang-frame`.
+  const frame = getFrameLocale();
+
   return (
     <>
-      <PageHero
-        eyebrow={branding.siteName}
-        title={title || "About the Centre"}
-        description={heroLede || undefined}
-        breadcrumbs={BREADCRUMBS}
-      />
+      {frame === DEFAULT_LOCALE ? (
+        hero
+      ) : (
+        <>
+          <EnglishNotice locale={frame} whole={false} />
+          {hero}
+        </>
+      )}
 
       {standfirst ? (
         <section className="shell pb-4">
           <Reveal>
-            <p className="prose-measure text-lg leading-relaxed text-ink-700">{standfirst}</p>
+            <p className="prose-measure text-lg leading-relaxed text-ink-700">{shownText(standfirst)}</p>
           </Reveal>
         </section>
       ) : null}
@@ -532,9 +611,9 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
         <section className="shell py-12">
           <Reveal>
             <SectionHeading
-              eyebrow="Where things stand"
-              title="The Centre in numbers"
-              description="Counted from the records published on this site, so these figures move as the work does."
+              eyebrow={text.numbersEyebrow}
+              title={text.numbersTitle}
+              description={text.numbersText}
               className="mb-10"
             />
           </Reveal>
@@ -558,10 +637,10 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
                     className="display-title text-3xl sm:text-4xl"
                   />
                   <Link
-                    href={entry.href}
+                    href={localizeHref(entry.href, locale)}
                     className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 transition-colors hover:text-purple-800"
                   >
-                    Browse {entry.label.toLowerCase()}
+                    {entry.browse}
                     <ArrowRight aria-hidden="true" className="h-4 w-4" />
                   </Link>
                 </dd>
@@ -574,10 +653,10 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
       <section id="leadership" data-anchor="" className="shell py-16 md:py-24">
         <Reveal>
           <SectionHeading
-            eyebrow="Who we are"
+            eyebrow={text.whoWeAre}
             title={leadershipTitle}
             description={leadershipBlurb}
-            link={{ href: "/people", label: "All people at the Centre" }}
+            link={{ href: localizeHref("/people", locale), label: text.allPeople }}
             className="mb-10"
           />
         </Reveal>
@@ -595,16 +674,14 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
               Telling a reader of the second that "names appear here once a faculty record is published"
               describes a Centre that does not exist and a task nobody needs to do.
             */
-            title: curated ? "Nobody in this section is published" : "No faculty are listed yet",
-            description: curated
-              ? "The people this section lists have no published profile at the moment."
-              : "There are no faculty profiles to show right now."
+            title: curated ? text.emptyCurated : text.emptyFaculty,
+            description: curated ? text.emptyCuratedText : text.emptyFacultyText
           }}
         >
           {shownPeople.map((person, index) => (
             <EntityCard
               key={person.id}
-              href={`/people/${person.slug}`}
+              href={localizeHref(`/people/${person.slug}`, locale)}
               media={person.photo}
               /* A bucket naming a photograph the map does not hold INHERITS rather than blanking the
                  portrait — the rule `pictureFromMap` owns so no call site writes its own `assetOf`.
@@ -615,7 +692,7 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
                 withBaseAsset(shownFramingMedia, person.photoId, person.photo)
               )}
               variant="portrait"
-              eyebrow={person.designation?.trim() || undefined}
+              eyebrow={roleText(person.designation, peopleRows[index]?.translated !== false, locale)}
               title={person.name}
               /*
                 Printed whole. This slot cut the department to ninety characters for a long time, with
@@ -624,16 +701,13 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
                 which reads as a rendering fault rather than as a placing. Every other people card on
                 the site prints the value as stored; this one now agrees with them.
               */
-              description={person.department?.trim() || undefined}
+              description={roleText(person.department, peopleRows[index]?.translated !== false, locale)}
             />
           ))}
         </CardGrid>
 
         {facultyTruncated ? (
-          <p className="mt-8 text-sm text-ink-500">
-            Showing {LEADERSHIP_LIMIT} of the Centre’s faculty and scientists. The people page lists
-            everyone.
-          </p>
+          <p className="mt-8 text-sm text-ink-500">{fill(text.facultyTruncated, { count: LEADERSHIP_LIMIT })}</p>
         ) : null}
       </section>
 
@@ -642,9 +716,9 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
           <div>
             <Reveal>
               <SectionHeading
-                eyebrow="Find us"
-                title="Where the Centre is"
-                description="For anything the pages here do not answer, the contact form reaches the right desk directly."
+                eyebrow={text.findEyebrow}
+                title={text.findTitle}
+                description={text.findText}
                 className="mb-8"
               />
             </Reveal>
@@ -654,12 +728,12 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
             <DefinitionList items={contactFacts} />
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <LinkButton href="/contact" icon={Mail}>
-                Get in touch
+              <LinkButton href={localizeHref("/contact", locale)} icon={Mail}>
+                {text.getInTouch}
               </LinkButton>
               {contact.city.trim() ? (
-                <LinkButton href="/contact#map" variant="secondary" icon={MapPin}>
-                  See the map
+                <LinkButton href={localizeHref("/contact#map", locale)} variant="secondary" icon={MapPin}>
+                  {text.seeMap}
                 </LinkButton>
               ) : null}
             </div>
@@ -672,18 +746,18 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
           */}
           <nav aria-labelledby="explore-heading" className="section-band p-8 sm:p-10">
             <h2 id="explore-heading" className="display-title text-xl">
-              Explore the Centre
+              {text.explore}
             </h2>
             <ul className="mt-6 grid gap-3">
               {[
-                { href: "/research", label: "Research areas", icon: Microscope },
-                { href: "/projects", label: "Projects", icon: FolderKanban },
-                { href: "/publications", label: "Publications", icon: BookOpen },
-                { href: "/people", label: "People", icon: Users }
+                { href: "/research", label: text.areas, icon: Microscope },
+                { href: "/projects", label: text.projects, icon: FolderKanban },
+                { href: "/publications", label: text.publications, icon: BookOpen },
+                { href: "/people", label: text.people, icon: Users }
               ].map((item) => (
                 <li key={item.href}>
                   <Link
-                    href={item.href}
+                    href={localizeHref(item.href, locale)}
                     className="group flex items-center gap-3 rounded-md border border-line-200 bg-card px-4 py-3 text-sm font-medium text-ink-900 transition duration-200 ease-out hover:border-purple-200 hover:text-purple-700"
                   >
                     <item.icon aria-hidden="true" className="h-4 w-4 shrink-0 text-purple-700" />
@@ -701,4 +775,11 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
       </section>
     </>
   );
+}
+
+/** A person's designation or department, marked as English when the record has no translation. */
+function roleText(value: string | null, translated: boolean, locale: Locale) {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+  return translated ? trimmed : inEnglish(trimmed, locale, true);
 }

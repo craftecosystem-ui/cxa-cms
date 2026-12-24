@@ -62,6 +62,9 @@ import { ExternalLink, MapPin } from "lucide-react";
 import { Reveal } from "@/components/motion";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
+import { en as contactEn } from "@/lib/i18n/messages/contact/en";
 import type { MapSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
 
@@ -90,6 +93,22 @@ const PIN_FILL = "#772cb1";
 
 export type MapHeight = "sm" | "md" | "lg";
 
+/** Every word the map block prints, in the page's language. */
+export type MapStrings = typeof contactEn.map;
+export type MapControlStrings = MapStrings["controls"];
+
+/** maplibre's `locale` option: the words it draws on its own controls and gesture hint. */
+export function maplibreLocale(controls: MapControlStrings): Record<string, string> {
+  return {
+    "Map.Title": controls.title,
+    "NavigationControl.ZoomIn": controls.zoomIn,
+    "NavigationControl.ZoomOut": controls.zoomOut,
+    "CooperativeGesturesHandler.WindowsHelpText": controls.gestureWindows,
+    "CooperativeGesturesHandler.MacHelpText": controls.gestureMac,
+    "CooperativeGesturesHandler.MobileHelpText": controls.gestureMobile
+  };
+}
+
 /** Complete literal class strings — a height built by concatenation is purged (contract §5). */
 const HEIGHT_CLASS: Record<MapHeight, string> = {
   sm: "h-64",
@@ -113,7 +132,13 @@ export interface MapCanvasProps {
   height?: MapHeight;
   /** Names the map for a screen reader — "Map of the Centre", "Map of craft regions". */
   label: string;
+  /** Shown over the frame when the map cannot be drawn. */
+  failedText?: string;
+  /** maplibre's control wording. Omitted, the library's English. */
+  controls?: MapControlStrings;
   className?: string;
+  /** The page's language. maplibre places everything by x, so its box stays left to right. */
+  locale?: Locale;
 }
 
 /**
@@ -129,7 +154,10 @@ export function MapCanvas({
   zoom = 13,
   height = "md",
   label,
-  className
+  failedText = contactEn.map.failed,
+  controls,
+  className,
+  locale = DEFAULT_LOCALE
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState(false);
@@ -145,6 +173,7 @@ export function MapCanvas({
   const pointsJson = JSON.stringify(points.map((point) => [point.longitude, point.latitude]));
   const centreLng = center?.longitude ?? null;
   const centreLat = center?.latitude ?? null;
+  const controlsJson = controls ? JSON.stringify(controls) : null;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -209,7 +238,10 @@ export function MapCanvas({
           attributionControl: false,
           // A page-scroll gesture over a map must scroll the page. Without this, a reader swiping
           // past the map on a phone zooms it instead and loses their place in the article.
-          cooperativeGestures: true
+          cooperativeGestures: true,
+          ...(controlsJson
+            ? { locale: maplibreLocale(JSON.parse(controlsJson) as MapControlStrings) }
+            : {})
         });
       } catch {
         if (!cancelled) setFailed(true);
@@ -273,7 +305,7 @@ export function MapCanvas({
       map?.remove();
       map = null;
     };
-  }, [centreLat, centreLng, pointsJson, zoom]);
+  }, [centreLat, centreLng, controlsJson, pointsJson, zoom]);
 
   return (
     <div
@@ -285,6 +317,7 @@ export function MapCanvas({
     >
       <div
         ref={containerRef}
+        dir={isRtl(locale) ? "ltr" : undefined}
         // `group` and NOT `img`. The obvious choice reads well — the map is a picture — but `img`
         // removes everything inside it from the accessibility tree, and inside it are the zoom
         // buttons. `group` names the area and leaves its controls reachable. Everything the map shows
@@ -296,7 +329,7 @@ export function MapCanvas({
 
       {failed ? (
         <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-ink-500">
-          The map could not be loaded. The address and links below still work.
+          {failedText}
         </p>
       ) : null}
     </div>
@@ -304,7 +337,17 @@ export function MapCanvas({
 }
 
 /** The attribution line. Real HTML rather than maplibre's control — see `attributionControl` above. */
-export function MapAttribution({ className }: { className?: string }) {
+export function MapAttribution({
+  className,
+  label = contactEn.map.attribution,
+  creditLang
+}: {
+  className?: string;
+  label?: string;
+  /** The credit is always English; marked so when the page is not. */
+  creditLang?: string;
+}) {
+  const credit = basemapAttribution();
   return (
     <p className={cn("mt-2 text-xs text-ink-500", className)}>
       {/*
@@ -312,7 +355,7 @@ export function MapAttribution({ className }: { className?: string }) {
         named; the raster fallback credits OpenStreetMap alone. `basemapAttribution()` returns the line
         for whichever is actually in force, so this cannot print one while the canvas draws the other.
       */}
-      Map data {basemapAttribution()}
+      {label} {creditLang ? <span lang={creditLang}>{credit}</span> : credit}
     </p>
   );
 }
@@ -320,6 +363,11 @@ export function MapAttribution({ className }: { className?: string }) {
 export interface MapSectionProps {
   data: MapSectionData;
   section: PageSection;
+  strings?: MapStrings;
+  /** The language of the marker label and the address when it is not the page's, as `lang`. */
+  placeLang?: string;
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
 }
 
 /**
@@ -332,7 +380,13 @@ function hasLocation(data: MapSectionData): boolean {
   return data.latitude !== 0 || data.longitude !== 0;
 }
 
-export function MapSection({ data, section }: MapSectionProps) {
+export function MapSection({
+  data,
+  section,
+  strings = contactEn.map,
+  placeLang,
+  locale = DEFAULT_LOCALE
+}: MapSectionProps) {
   const located = hasLocation(data);
   const address = data.address.trim();
   const hasHeading = data.heading.trim().length > 0;
@@ -347,7 +401,7 @@ export function MapSection({ data, section }: MapSectionProps) {
           id: "primary",
           latitude: data.latitude,
           longitude: data.longitude,
-          label: data.markerLabel || address || "This location"
+          label: data.markerLabel || address || strings.pointFallback
         }
       ]
     : [];
@@ -365,7 +419,7 @@ export function MapSection({ data, section }: MapSectionProps) {
         {hasHeading || data.body ? (
           <Reveal>
             <SectionHeading
-              title={hasHeading ? data.heading : "Find us"}
+              title={hasHeading ? data.heading : strings.headingFallback}
               description={data.body || undefined}
               className="mb-10"
               titleClassName={hasHeading ? undefined : "sr-only"}
@@ -382,11 +436,14 @@ export function MapSection({ data, section }: MapSectionProps) {
               height={data.height}
               label={
                 data.markerLabel
-                  ? `Map showing ${data.markerLabel}`
-                  : "Map showing this location"
+                  ? fill(strings.canvasLabel, { place: data.markerLabel })
+                  : strings.canvasLabelFallback
               }
+              failedText={strings.failed}
+              controls={strings.controls}
+              locale={locale}
             />
-            <MapAttribution />
+            <MapAttribution label={strings.attribution} creditLang={placeLang} />
           </Reveal>
         ) : null}
 
@@ -401,7 +458,7 @@ export function MapSection({ data, section }: MapSectionProps) {
             <MapPin aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-purple-700" />
             <div className="min-w-0">
               {data.markerLabel ? (
-                <p className="font-display text-base font-semibold text-ink-900">
+                <p lang={placeLang} className="font-display text-base font-semibold text-ink-900">
                   {data.markerLabel}
                 </p>
               ) : null}
@@ -410,6 +467,7 @@ export function MapSection({ data, section }: MapSectionProps) {
                 // `whitespace-pre-line` keeps the line breaks an administrator typed. An address is
                 // written on several lines by everyone who has ever written one.
                 <address
+                  lang={placeLang}
                   className={cn(
                     "whitespace-pre-line text-sm not-italic leading-relaxed text-ink-700",
                     data.markerLabel ? "mt-1" : undefined
@@ -418,20 +476,16 @@ export function MapSection({ data, section }: MapSectionProps) {
                   {address}
                 </address>
               ) : (
-                <p className="text-sm leading-relaxed text-ink-500">
-                  No address is listed.
-                </p>
+                <p className="text-sm leading-relaxed text-ink-500">{strings.noAddress}</p>
               )}
 
               {!located ? (
-                <p className="mt-2 text-sm text-ink-500">
-                  No map position has been set for this address yet.
-                </p>
+                <p className="mt-2 text-sm text-ink-500">{strings.noPosition}</p>
               ) : null}
             </div>
           </div>
 
-          <MapLinks directionsHref={data.directionsHref} osmHref={osmHref} />
+          <MapLinks directionsHref={data.directionsHref} osmHref={osmHref} strings={strings} />
         </Reveal>
       </div>
     </section>
@@ -440,18 +494,26 @@ export function MapSection({ data, section }: MapSectionProps) {
 
 function MapLinks({
   directionsHref,
-  osmHref
+  osmHref,
+  strings
 }: {
   directionsHref: string;
   osmHref: string | null;
+  strings: MapStrings;
 }): ReactNode {
   if (!directionsHref && !osmHref) return null;
 
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-3">
       {directionsHref ? (
-        <LinkButton href={directionsHref} variant="secondary" newTab icon={ExternalLink}>
-          Get directions
+        <LinkButton
+          href={directionsHref}
+          variant="secondary"
+          newTab
+          newTabLabel={` ${strings.opensInNewTab}`}
+          icon={ExternalLink}
+        >
+          {strings.directions}
         </LinkButton>
       ) : null}
 
@@ -462,9 +524,9 @@ function MapLinks({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-purple-700 transition-colors hover:text-purple-800"
         >
-          Open in OpenStreetMap
+          {strings.openStreetMap}
           <ExternalLink aria-hidden="true" className="h-4 w-4" />
-          <span className="sr-only"> (opens in a new tab)</span>
+          <span className="sr-only">{` ${strings.opensInNewTab}`}</span>
         </a>
       ) : null}
     </div>

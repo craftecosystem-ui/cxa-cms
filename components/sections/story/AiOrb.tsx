@@ -30,6 +30,7 @@ import type { VoicePoweredOrbProps } from "@/components/ui/voice-powered-orb";
 import { MandalaOrb } from "@/components/sections/story/MandalaOrb";
 import { prefersLessMotionNow } from "@/components/motion/gsap/runtime";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
+import { en as homeEn } from "@/lib/i18n/messages/home/en";
 import { pageIsCovered, TAKEOVER_EVENT } from "@/lib/takeover";
 import { cn } from "@/lib/utils";
 
@@ -70,7 +71,10 @@ function stopRecogniser(ref: { current: MinimalSpeechRecognition | null }): void
   }
 }
 
-export function AiOrb({ className }: { className?: string }) {
+/** The orb's own words, and the language the recogniser listens for. English unless the page hands its own. */
+export type AiOrbStrings = typeof homeEn.orb;
+
+export function AiOrb({ className, strings = homeEn.orb }: { className?: string; strings?: AiOrbStrings }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotionPreference();
 
@@ -115,9 +119,9 @@ export function AiOrb({ className }: { className?: string }) {
     recognitionRef.current = recognition;
     recognition.continuous = true;
     recognition.interimResults = true;
-    // English default; the recogniser auto-adapts poorly, but a wrong guess still shows the
+    // The page's language; the recogniser auto-adapts poorly, but a wrong guess still shows the
     // reader that it is LISTENING, which is the interaction being demonstrated.
-    recognition.lang = "en-IN";
+    recognition.lang = strings.speechLang;
 
     recognition.onresult = (event) => {
       const last = event.results[event.results.length - 1]?.[0];
@@ -372,12 +376,12 @@ export function AiOrb({ className }: { className?: string }) {
           {listening ? (
             <>
               <MicOff aria-hidden="true" className="h-4 w-4" />
-              Stop listening
+              {strings.stop}
             </>
           ) : (
             <>
               <Mic aria-hidden="true" className="h-4 w-4" />
-              Let it hear you
+              {strings.start}
             </>
           )}
         </button>
@@ -393,14 +397,14 @@ export function AiOrb({ className }: { className?: string }) {
             speaking/quiet readout mean anything.
           */}
           {mic === "asking"
-            ? "Waiting for you to allow the microphone…"
+            ? strings.asking
             : mic === "denied"
-              ? "The microphone was not allowed, so it cannot hear anything. Your browser's address bar has the switch."
+              ? strings.denied
               : mic === "unavailable"
-                ? "No microphone is available to this page."
+                ? strings.unavailable
                 : speaking
-                  ? "It hears you — watch it turn."
-                  : "Listening. Say something."}
+                  ? strings.hearing
+                  : strings.listening}
         </p>
       ) : null}
 
@@ -431,9 +435,7 @@ export function AiOrb({ className }: { className?: string }) {
       */}
       {listening && transcript === null ? (
         <p className="mt-3 flex min-h-10 max-w-md items-center justify-center px-4 text-center text-xs leading-snug text-white/50">
-          It is listening and the orb is turning, but this browser has no speech recogniser, so the
-          words cannot be shown. Firefox has never had one, and Brave removes it deliberately rather
-          than send your microphone to Google. Chrome, Edge or Safari will show them.
+          {strings.noRecogniser}
         </p>
       ) : null}
     </div>

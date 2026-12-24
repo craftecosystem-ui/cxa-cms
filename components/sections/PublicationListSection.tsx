@@ -36,6 +36,9 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { formatCitation, publicationDisplayVenue } from "@/lib/citation";
 import {
   pickShowcase,
@@ -47,6 +50,8 @@ import { safeExternalHref, safeHref } from "@/lib/safe-href";
 import { cn, truncateWords } from "@/lib/utils";
 
 export interface PublicationListSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: PublicationListSectionData;
   section: PageSection;
   /** The whole batched read from `lib/sections/resolve.ts`; this block's rows are pulled out by id. */
@@ -71,21 +76,6 @@ const KIND_LABEL: Record<PublicationKind, string> = {
   REPORT: "Report",
   FLYER: "Flyer",
   BOOKLET: "Booklet"
-};
-
-const KIND_PLURAL: Record<PublicationKind, string> = {
-  JOURNAL_ARTICLE: "journal articles",
-  CONFERENCE_PAPER: "conference papers",
-  BOOK: "books",
-  BOOK_CHAPTER: "book chapters",
-  PATENT: "patents",
-  DATASET: "datasets",
-  SOFTWARE: "software",
-  PREPRINT: "preprints",
-  THESIS: "theses",
-  REPORT: "reports",
-  FLYER: "flyers",
-  BOOKLET: "booklets"
 };
 
 /** Above this many rows the year labels are worth sticking. See the header. */
@@ -134,8 +124,10 @@ export function PublicationListSection({
   resolved,
   rows: given,
   total: givenTotal,
-  droppedIds: givenDropped
+  droppedIds: givenDropped,
+  locale = DEFAULT_LOCALE
 }: PublicationListSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   const { rows, total: matched } = pickShowcase(resolved?.publications, section.id, {
     rows: given,
     total: givenTotal,
@@ -165,7 +157,7 @@ export function PublicationListSection({
         <Reveal>
           <SectionHeading
             eyebrow={eyebrow || undefined}
-            title={heading || "Publications"}
+            title={heading || text.fallbackHeadings.PUBLICATION_LIST}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ Withheld when the heading is off screen: `SectionHeading` gates its trailing link on
@@ -181,10 +173,10 @@ export function PublicationListSection({
               icon={BookOpen}
               title={
                 data.kind
-                  ? `No ${KIND_PLURAL[data.kind]} to show yet`
-                  : "No publications to show yet"
+                  ? fill(text.publicationsEmptyKind, { kind: text.publicationKindPlurals[data.kind] })
+                  : text.publicationsEmpty
               }
-              description="There are no publications to show right now."
+              description={text.publicationsEmptyText}
               headingLevel={3}
             />
           ) : grouped ? (

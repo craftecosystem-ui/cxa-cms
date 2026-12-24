@@ -31,9 +31,13 @@
 import { useState } from "react";
 import { Play, TriangleAlert } from "lucide-react";
 
+import { fillNodes } from "@/components/site/text-nodes";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { resolveEmbedTarget, type EmbedAspectRatio } from "@/lib/media/video-embed";
 import type { VideoSettings } from "@/lib/media/video";
 import { cn } from "@/lib/utils";
+
+export type HostedVideoStrings = typeof sharedEn.video;
 
 /** Complete literal class strings — an `aspect-[${r}]` built from data is purged (contract §5). */
 const ASPECT_CLASS: Record<EmbedAspectRatio, string> = {
@@ -77,6 +81,8 @@ export interface HostedVideoFrameProps {
    */
   settings?: VideoSettings | null;
   className?: string;
+  /** The frame's words in the page's language. English when absent, which is what an English page passes. */
+  strings?: HostedVideoStrings;
 }
 
 export function HostedVideoFrame({
@@ -85,7 +91,8 @@ export function HostedVideoFrame({
   title,
   aspectRatio,
   settings,
-  className
+  className,
+  strings = sharedEn.video
 }: HostedVideoFrameProps) {
   const [playing, setPlaying] = useState(false);
 
@@ -106,9 +113,7 @@ export function HostedVideoFrame({
         )}
       >
         <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink-500" />
-        <p className="text-sm leading-relaxed text-ink-500">
-          This video isn&rsquo;t available right now.
-        </p>
+        <p className="text-sm leading-relaxed text-ink-500">{strings.unavailable}</p>
       </div>
     );
   }
@@ -126,7 +131,7 @@ export function HostedVideoFrame({
         <iframe
           src={target.src}
           // The frame's only description. Never "Video" — see the header.
-          title={title || "Embedded media"}
+          title={title || strings.frameUntitled}
           loading="lazy"
           allow={target.allow}
           allowFullScreen
@@ -151,9 +156,9 @@ export function HostedVideoFrame({
             </span>
             {/* "Play" is spoken, not printed: the visible title is already the label, and a button
                 captioned "Play <title>" reads as clutter beside a play glyph. */}
-            <span className="sr-only">Play </span>
+            <span className="sr-only">{strings.play}</span>
             <span className="display-title text-balance text-lg text-white sm:text-xl">
-              {title || "Watch this video"}
+              {title || strings.watch}
             </span>
           </button>
 
@@ -163,7 +168,7 @@ export function HostedVideoFrame({
             press on it falls through to the button underneath.
           */}
           <p className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-4 text-center text-xs leading-relaxed text-white/70">
-            Playing this loads the player from {target.host}.
+            {fillNodes(strings.loadsFrom, { host: target.host })}
           </p>
         </>
       )}

@@ -5,8 +5,12 @@ import { MailX, ShieldCheck, Timer } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { PageHero } from "@/components/site/PageHero";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
+import { getMessages, type Messages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { CONFIRMATION_TTL_HOURS } from "@/lib/newsletter/tokens";
-import { newsletterNotice } from "@/lib/newsletter/states";
+import { newsletterNotice, type NewsletterNotice } from "@/lib/newsletter/states";
 import { NEWSLETTER_PATH } from "@/lib/newsletter/paths";
 import { pageMetadata } from "@/lib/seo";
 import { StateNotice } from "./StateNotice";
@@ -40,21 +44,21 @@ import { StateNotice } from "./StateNotice";
  * outcome banner to the next. It also means the consent wording rendered into the form is always the
  * CURRENT one, which matters: a statically cached form would post a version the register may have moved
  * past, and every submission from it would be refused as stale.
+ *
+ * In every other language the outcome banner keeps the tone `newsletterNotice()` chose and takes its words
+ * from the newsletter messages, looked up by the same code.
  */
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = pageMetadata({
-  title: "The Centre's newsletter",
-  description:
-    "A few times a year: what the Centre has recorded, published and restored. Sign up with your email address — it is used for nothing else, and every message carries a one-click link to stop them.",
-  path: NEWSLETTER_PATH
-});
-
-const BREADCRUMBS = [
-  { name: "Home", href: "/" },
-  { name: "The newsletter", href: NEWSLETTER_PATH }
-] as const;
+export async function generateMetadata(): Promise<Metadata> {
+  const t = getMessages().newsletter;
+  return pageMetadata({
+    title: t.meta.title,
+    description: t.meta.description,
+    path: NEWSLETTER_PATH
+  });
+}
 
 /**
  * The three promises, each one a fact about the implementation rather than a sentiment.
@@ -65,39 +69,24 @@ const BREADCRUMBS = [
  * deployment without a sender it is queued and sent by the drain once there is one — so the promise below
  * is true in both cases, and a public page has no business describing the operator's configuration.
  */
-const PROMISES: ReadonlyArray<{
-  icon: typeof ShieldCheck;
-  title: string;
-  body: string;
-}> = [
-    {
-      icon: Timer,
-      title: "It takes two steps, on purpose",
-      body:
-        "Signing up records nothing but a pending entry and sends one message to the address you gave. " +
-        `That message carries a link, valid for ${CONFIRMATION_TTL_HOURS} hours, and until somebody opens ` +
-        "it no newsletter is ever sent. It means nobody can subscribe you by typing your address into this " +
-        "form, and it means the Centre never writes to an address that has not asked for it."
-    },
-    {
-      icon: MailX,
-      title: "Leaving takes one click, for ever",
-      body:
-        "Every message carries a link that stops them immediately. It needs no account and no password, it " +
-        "does not expire, and it still works if you find the message in an archive years later. What is " +
-        "kept afterwards is a note that you asked to stop — and nothing else — so that a later import " +
-        "cannot put you back on the list by accident."
-    },
-    {
-      icon: ShieldCheck,
-      title: "The address is used for this and nothing else",
-      body:
-        "It is not passed to anybody, not sold, and not used to write to you about anything other than the " +
-        "newsletter. Alongside it the Centre keeps the exact wording you agreed to, so that what you " +
-        "consented to can be answered years later with the sentence you actually read rather than with " +
-        "whatever the wording has become."
-    }
-  ];
+const PROMISES = [
+  { key: "twoSteps", icon: Timer },
+  { key: "leaving", icon: MailX },
+  { key: "address", icon: ShieldCheck }
+] as const;
+
+type NoticeText = Messages["newsletter"]["notices"];
+
+/** The notice in the page's words: the English one, or its translation by the same code. */
+function translatedNotice(
+  notice: NewsletterNotice | null,
+  state: string | string[] | undefined,
+  notices: NoticeText | null
+): NewsletterNotice | null {
+  const code = Array.isArray(state) ? state[0] : state;
+  if (!notice || !notices || typeof code !== "string" || !Object.hasOwn(notices, code)) return notice;
+  return { ...notice, ...notices[code as keyof NoticeText] };
+}
 
 export default async function NewsletterPage({
   searchParams
@@ -105,17 +94,31 @@ export default async function NewsletterPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const notice = newsletterNotice("signup", params.state);
+  const locale = getRequestLocale();
+  const { common, chrome, newsletter: t } = getMessages();
+  const notice = translatedNotice(
+    newsletterNotice("signup", params.state),
+    params.state,
+    locale === DEFAULT_LOCALE ? null : t.notices
+  );
 
-  const promises = PROMISES;
+  const promises = PROMISES.map(({ key, icon }) => ({
+    key,
+    icon,
+    title: t.promises[key].title,
+    body: fill(t.promises[key].body, { hours: String(CONFIRMATION_TTL_HOURS) })
+  }));
 
   return (
     <>
       <PageHero
-        eyebrow="Keep in touch"
-        title="The Centre's newsletter"
-        description="A few times a year, an account of what the Centre has recorded, published and restored — the crafts documented, the field records opened, the work of the artisans it is written with. No more than that, and nothing else."
-        breadcrumbs={BREADCRUMBS}
+        eyebrow={t.hero.eyebrow}
+        title={t.hero.title}
+        description={t.hero.description}
+        breadcrumbs={[
+          { name: common.home, href: "/" },
+          { name: t.hero.breadcrumb, href: NEWSLETTER_PATH }
+        ]}
       />
 
       <section className="shell pb-24">
@@ -139,19 +142,21 @@ export default async function NewsletterPage({
             <NewsletterSignup
               source="newsletter-page"
               headingLevel={2}
-              heading="Sign up"
-              blurb="Enter the address it should go to. You will be sent one message with a link to confirm, and nothing else until you open it."
+              heading={t.signup.heading}
+              blurb={t.signup.blurb}
+              strings={chrome.newsletterSignup}
+              locale={locale}
             />
           </Reveal>
 
           <Reveal className="mt-12">
-            <h2 className="display-title text-xl">What you are agreeing to</h2>
+            <h2 className="display-title text-xl">{t.promises.heading}</h2>
 
             <ul className="mt-6 flex flex-col gap-6">
               {promises.map((promise) => {
                 const Icon = promise.icon;
                 return (
-                  <li key={promise.title} className="flex items-start gap-4">
+                  <li key={promise.key} className="flex items-start gap-4">
                     <span
                       aria-hidden="true"
                       className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-200 bg-surface-50 text-purple-700"
@@ -175,19 +180,17 @@ export default async function NewsletterPage({
 
           <Reveal className="mt-12">
             <div className="panel p-6 sm:p-8">
-              <h2 className="display-title text-lg">If something is not working</h2>
+              <h2 className="display-title text-lg">{t.trouble.heading}</h2>
+              <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">{t.trouble.arrival}</p>
               <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
-                If the confirmation message does not arrive, look in whichever folder your email app
-                files bulk mail in, and check the address for a typo. Signing up a second time is safe: it
-                never creates a second subscription, and it sends a fresh link.
-              </p>
-              <p className="prose-measure mt-3 text-sm leading-relaxed text-ink-700">
-                If you are trying to STOP the newsletter and the link in your copy will not work, the link
-                at the foot of any newer message will do the same job — or{" "}
-                <Link href="/contact" className="underline decoration-purple-300 underline-offset-2 hover:decoration-purple-700">
-                  write to the Centre
+                {t.trouble.stopBefore}{" "}
+                <Link
+                  href={localizeHref("/contact", locale)}
+                  className="underline decoration-purple-300 underline-offset-2 hover:decoration-purple-700"
+                >
+                  {t.trouble.stopLink}
                 </Link>{" "}
-                and the address will be removed by hand. Nobody should have to ask twice.
+                {t.trouble.stopAfter}
               </p>
             </div>
           </Reveal>

@@ -10,6 +10,7 @@ import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
 import type { SectionType } from "@/lib/enums";
 import { authEnv } from "@/lib/env";
+import { LANGUAGES, LOCALE_SEGMENT, isLanguageCode, isPrefixedLocale } from "@/lib/i18n/locales";
 import { MEDIA_IMAGE } from "@/lib/media/select";
 import type { Page, PageSection } from "@/lib/models";
 import { safeRedirectDestination } from "@/lib/safe-href";
@@ -213,6 +214,18 @@ export function pageSlugConflict(slug: string): string | null {
 
   const segments = normalised.split("/");
   const first = segments[0] ?? "";
+
+  // Every language in the registry, served or not: switching one on must not take a page away.
+  if (isLanguageCode(first) && first !== "en") {
+    const language = LANGUAGES[first].englishName;
+    return isPrefixedLocale(first)
+      ? `Addresses beginning with “${first}” are the site's ${language} pages, so a page saved here would never be shown. Choose an address that does not start with “${first}”.`
+      : `Addresses beginning with “${first}” are kept for the site's ${language} pages, so a page saved here would stop being shown once they open. Choose an address that does not start with “${first}”.`;
+  }
+
+  if (first === LOCALE_SEGMENT) {
+    return `Addresses beginning with “${first}” belong to the site's pages in other languages, so a page saved here would never be shown. Choose an address that does not start with “${first}”.`;
+  }
 
   if (segments.length > 1 && (DYNAMIC_CHILD_SEGMENTS as readonly string[]).includes(first)) {
     return `Addresses beginning with “${first}/” already belong to the ${first} section, which answers for everything beneath it — so a page saved here would never be shown. Choose an address that does not start with “${first}/”.`;

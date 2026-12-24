@@ -162,6 +162,8 @@ import {
 import { Check, ChevronDown, Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { fill } from "@/lib/i18n/format";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { FIELD_INVALID_CLASS, useFieldContext } from "@/components/ui/Field";
 import { Popover } from "@/components/ui/Popover";
 
@@ -169,7 +171,12 @@ export interface SelectOption {
   value: string;
   label: string;
   disabled?: boolean;
+  /** The label's language when it is not the page's: `"en"` for a database name on a Hindi page. */
+  lang?: string;
 }
+
+/** The control's own words (shared.select). English when a caller passes none. */
+export type SelectStrings = typeof sharedEn.select;
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 // Which body of the control the reader gets
@@ -223,6 +230,8 @@ export interface SelectProps extends Omit<ComponentPropsWithRef<"select">, "chil
   invalid?: boolean;
   /** `<optgroup>`s, or extra options appended after `options`. ⚠ Pins this call site to the native control. */
   children?: ReactNode;
+  /** The desktop control's words in the page's language. */
+  strings?: SelectStrings;
 }
 
 /**
@@ -270,6 +279,7 @@ function NativeSelect({
   children,
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
+  strings: _strings,
   ...rest
 }: SelectProps) {
   const field = useFieldContext();
@@ -292,7 +302,7 @@ function NativeSelect({
       >
         {placeholder ? <option value="">{placeholder}</option> : null}
         {options?.map((option) => (
-          <option key={option.value} value={option.value} disabled={option.disabled}>
+          <option key={option.value} value={option.value} disabled={option.disabled} lang={option.lang}>
             {option.label}
           </option>
         ))}
@@ -342,6 +352,7 @@ function EnhancedSelect({
   onChange,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
+  strings,
   ...rest
 }: SelectProps & { options: readonly SelectOption[] }) {
   const field = useFieldContext();
@@ -422,7 +433,7 @@ function EnhancedSelect({
       >
         {placeholder ? <option value="">{placeholder}</option> : null}
         {options.map((option) => (
-          <option key={option.value} value={option.value} disabled={option.disabled}>
+          <option key={option.value} value={option.value} disabled={option.disabled} lang={option.lang}>
             {option.label}
           </option>
         ))}
@@ -440,6 +451,7 @@ function EnhancedSelect({
         searchable={searchable}
         ariaLabel={ariaLabel}
         describedBy={ariaDescribedBy}
+        strings={strings}
       />
     </span>
   );
@@ -678,6 +690,7 @@ function SearchRow({
   onQueryChange,
   onKeyDown,
   label,
+  placeholder,
   trailing
 }: {
   inputRef: (node: HTMLInputElement | null) => void;
@@ -688,6 +701,7 @@ function SearchRow({
   onQueryChange: (value: string) => void;
   onKeyDown: (event: ReactKeyboardEvent<HTMLInputElement>) => void;
   label: string;
+  placeholder: string;
   trailing?: ReactNode;
 }) {
   return (
@@ -710,7 +724,7 @@ function SearchRow({
           autoComplete="off"
           spellCheck={false}
           value={query}
-          placeholder="Type to filter"
+          placeholder={placeholder}
           onChange={(event) => onQueryChange(event.target.value)}
           onKeyDown={onKeyDown}
           className="w-full rounded-sm border border-line-200 bg-card py-1.5 pl-8 pr-2 text-sm text-ink-900 outline-hidden transition placeholder:text-ink-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-600/15"
@@ -727,10 +741,10 @@ function SearchRow({
  * A list that quietly stops at eighty is indistinguishable from a list of eighty (contract §6), so
  * the remainder is counted out loud.
  */
-function CapNotice({ shown, total }: { shown: number; total: number }) {
+function CapNotice({ shown, total, text }: { shown: number; total: number; text: string }) {
   return (
     <p className="shrink-0 border-t border-line-200 bg-surface-50 px-3.5 py-2 text-xs leading-4 text-ink-500">
-      Showing the first {shown} of {total}. Keep typing to narrow the list.
+      {fill(text, { shown, total })}
     </p>
   );
 }
@@ -800,6 +814,8 @@ export interface SearchableSelectProps {
    * however many entries it grows.
    */
   searchable?: boolean;
+  /** The panel's words in the page's language. */
+  strings?: SelectStrings;
 }
 
 export function SearchableSelect({
@@ -814,7 +830,8 @@ export function SearchableSelect({
   invalid,
   ariaLabel,
   describedBy,
-  searchable
+  searchable,
+  strings = sharedEn.select
 }: SearchableSelectProps) {
   const field = useFieldContext();
   const [open, setOpen] = useState(false);
@@ -945,8 +962,8 @@ export function SearchableSelect({
 
   const announcement =
     withSearch && query.trim()
-      ? `${filtered.length} of ${options.length} options match ${query.trim()}`
-      : `${options.length} options`;
+      ? fill(strings.matching, { count: filtered.length, total: options.length, query: query.trim() })
+      : fill(strings.count, { count: options.length });
 
   return (
     // `min-w-0` is load-bearing, not tidying. A grid or flex item defaults to `min-width: auto`, which
@@ -987,6 +1004,7 @@ export function SearchableSelect({
           it is asking is carried by it.
         */}
         <span
+          lang={answered ? selected?.lang : undefined}
           className={cn("min-w-0 truncate", answered ? undefined : "text-ink-500")}
           title={answered ? selected?.label : undefined}
         >
@@ -1005,7 +1023,7 @@ export function SearchableSelect({
         // either end of the panel, and a `<span>` cannot take focus.
         anchorRef={triggerRef}
         role="group"
-        label={ariaLabel ? `${ariaLabel} options` : "Options"}
+        label={ariaLabel ? fill(strings.optionsNamed, { label: ariaLabel }) : strings.options}
         matchAnchorWidth
         className={PANEL_CLASS}
       >
@@ -1019,19 +1037,20 @@ export function SearchableSelect({
               query={query}
               onQueryChange={onQueryChange}
               onKeyDown={navigate}
-              label={ariaLabel ? `Filter ${ariaLabel}` : "Filter options"}
+              label={ariaLabel ? fill(strings.filterNamed, { label: ariaLabel }) : strings.filter}
+              placeholder={strings.filterPlaceholder}
             />
           ) : null}
 
           <ul
             id={listboxId}
             role="listbox"
-            aria-label={ariaLabel ?? "Options"}
+            aria-label={ariaLabel ?? strings.options}
             className="min-h-0 max-h-72 shrink overflow-y-auto overscroll-contain py-1"
           >
             {rendered.length === 0 ? (
               <li className="px-3.5 py-2 text-sm text-ink-500">
-                {query.trim() ? "No matches" : emptyLabel}
+                {query.trim() ? strings.noMatches : emptyLabel}
               </li>
             ) : null}
             {rendered.map((option, index) => {
@@ -1053,7 +1072,9 @@ export function SearchableSelect({
                   onClick={() => choose(index)}
                   className={optionClass(option, index === safeHighlight, active)}
                 >
-                  <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                  <span lang={option.lang} className="min-w-0 flex-1 truncate">
+                    {option.label}
+                  </span>
                   {active ? (
                     <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-purple-700 dark:text-purple-300" />
                   ) : null}
@@ -1062,7 +1083,7 @@ export function SearchableSelect({
             })}
           </ul>
 
-          {capped > 0 ? <CapNotice shown={rendered.length} total={filtered.length} /> : null}
+          {capped > 0 ? <CapNotice shown={rendered.length} total={filtered.length} text={strings.capped} /> : null}
           <p className="sr-only" role="status">
             {announcement}
           </p>
@@ -1097,6 +1118,8 @@ export interface SearchableMultiSelectProps {
    */
   confirmOnSelect?: boolean;
   confirmLabel?: string;
+  /** The panel's words in the page's language. */
+  strings?: SelectStrings;
 }
 
 export function SearchableMultiSelect({
@@ -1113,7 +1136,8 @@ export function SearchableMultiSelect({
   describedBy,
   searchable,
   confirmOnSelect = true,
-  confirmLabel = "Confirm"
+  confirmLabel = "Confirm",
+  strings = sharedEn.select
 }: SearchableMultiSelectProps) {
   const field = useFieldContext();
   const [open, setOpen] = useState(false);
@@ -1342,7 +1366,7 @@ export function SearchableMultiSelect({
         onClose={close}
         anchorRef={triggerRef}
         role="group"
-        label={ariaLabel ? `${ariaLabel} options` : "Options"}
+        label={ariaLabel ? fill(strings.optionsNamed, { label: ariaLabel }) : strings.options}
         matchAnchorWidth
         className={PANEL_CLASS}
       >
@@ -1356,7 +1380,8 @@ export function SearchableMultiSelect({
               query={query}
               onQueryChange={onQueryChange}
               onKeyDown={navigate}
-              label={ariaLabel ? `Filter ${ariaLabel}` : "Filter options"}
+              label={ariaLabel ? fill(strings.filterNamed, { label: ariaLabel }) : strings.filter}
+              placeholder={strings.filterPlaceholder}
               trailing={bulkButton}
             />
           ) : bulkButton ? (
@@ -1369,12 +1394,12 @@ export function SearchableMultiSelect({
             id={listboxId}
             role="listbox"
             aria-multiselectable
-            aria-label={ariaLabel ?? "Options"}
+            aria-label={ariaLabel ?? strings.options}
             className="min-h-0 max-h-72 shrink overflow-y-auto overscroll-contain py-1"
           >
             {rendered.length === 0 ? (
               <li className="px-3.5 py-2 text-sm text-ink-500">
-                {query.trim() ? "No matches" : emptyLabel}
+                {query.trim() ? strings.noMatches : emptyLabel}
               </li>
             ) : null}
             {rendered.map((option, index) => {
@@ -1405,13 +1430,15 @@ export function SearchableMultiSelect({
                   >
                     {checked ? <Check className="h-3 w-3" /> : null}
                   </span>
-                  <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                  <span lang={option.lang} className="min-w-0 flex-1 truncate">
+                    {option.label}
+                  </span>
                 </li>
               );
             })}
           </ul>
 
-          {capped > 0 ? <CapNotice shown={rendered.length} total={filtered.length} /> : null}
+          {capped > 0 ? <CapNotice shown={rendered.length} total={filtered.length} text={strings.capped} /> : null}
 
           {confirmOnSelect && values.length > 0 ? (
             <div className="shrink-0 border-t border-line-200 bg-card p-2">

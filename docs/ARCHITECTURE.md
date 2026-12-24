@@ -950,3 +950,377 @@ characters, so the CI value is genuine entropy.
 | Change who may sign in | `lib/auth/access.ts` · Studio → Studio access | `proxy.ts` — it decides routing, never authorisation |
 | Change a permission | `lib/permissions.ts` **only**, then use it on the client *and* in the handler (contract §7) | Any second hand-rolled rank test |
 | Add an upload type | The allow-list in **all three** of `lib/client/upload.ts`, `media/presign/route.ts`, `media/complete/route.ts` | Nothing — they are restated rather than imported because the client module is `"use client"` |
+| Add a public page, or translate one | Its English page, then its language page in `app/locale/[lang]/` (§8.1); a key page also joins `TRANSLATED_ROUTES` in `lib/i18n/locales.ts`; its interface words go in `lib/i18n/messages/` | A `[lang]` segment at the top of `app/` or a rewrite in `proxy.ts` — English must keep its routes exactly as they are |
+| Switch a language on | Its code in `LOCALES` (`lib/i18n/locales.ts`) and its catalogue files in `lib/i18n/messages/index.ts`, once `npm run messages-check` lists them as complete | Any list of languages elsewhere — the routes, hreflang, sitemap, robots, language picker and studio all read `LOCALES` |
+
+---
+
+## 8. Languages
+
+The public site is in English and in each language switched on in `LOCALES`: all 22 languages of the
+Eighth Schedule. The studio is English only; it is where the translations are edited.
+
+`lib/i18n/locales.ts` is the one registry, and imports nothing, so client components and
+`next.config.ts` read it too. `LANGUAGES` holds the 22 languages of the Eighth Schedule and English,
+each with its code, its BCP 47 tag (with a script subtag where the language's likely script is not
+the one used: `mni-Mtei`, `sd-Arab`), its name in its own script and in English, its Open Graph
+locale, its direction and its ISO 15924 script. `LOCALES` is the explicit list of those served, and
+`PREFIXED_LOCALES` is the same without English. Everything that lists languages reads it: the
+routes, hreflang, the sitemap, robots, the boot script, the language picker, the studio's Translations
+screen and its API, and the smoke and leak checks.
+
+### 8.1 Routes
+
+English stays at the bare paths, so no existing address, bookmark, search result or printed link
+changes. Every other language is under its code, with the same paths after the prefix (`/hi/about`,
+`/bn/people/group/faculty`).
+
+All of them are served by **one route tree**, `app/locale/[lang]/`. `next.config.ts` rewrites
+`/<code>` and `/<code>/…` to `/locale/<code>/…` as `beforeFiles` rewrites, for the served codes only
+(built from `PREFIXED_LOCALES`), and sends a request for `/locale/<code>/…` itself to the public
+address with a permanent redirect, so no page has two addresses. The redirect never sees a rewritten
+request: Next checks redirects before `beforeFiles` rewrites, in one pass that does not go back.
+
+Each `page.tsx` in the tree imports its English page from `app/(site)`, wraps it with `localizedPage`
+and `localizedMetadata` (`lib/i18n/route.tsx`) naming the English route (`"/people/[slug]"`), and
+copies the English segment config — `revalidate`, `dynamic`, `dynamicParams` — as literals, because
+Next reads those statically from each file. `localizedPage` reads the language from `params.lang`,
+sets the request's locale and hands the English page its params without `lang`.
+`tests/site/site-languages.test.ts` fails when an English page has no language page, when one names
+the wrong route or caches differently from its English page, or when the tree has a page English
+does not. **Adding a page means adding one language page** (copy a neighbour; the test names the
+missing file).
+
+Why a literal `locale` folder and a rewrite: a dynamic first segment (`app/[lang]`) would outrank
+`app/(site)/[...slug]` and take bare CMS addresses from it, and a rewrite in `proxy.ts` would put a
+locale decision in front of every request, English included. The rewrite matches only the served
+codes, so the English routes are byte-for-byte as they were and nothing is added to any client bundle
+(contract §9). On the server, and in a page cached under ISR, `usePathname()` reports the internal
+`/locale/<code>/…` address; anything that prints or compares a pathname reads it through
+`publicPathname`, and `stripLocale` and `localeOfPath` accept both forms.
+
+`lib/i18n/request.ts` (a `cache()` store) holds two values: the address's language, which the frame
+and the 404 are drawn in, and the language of the page's content, which stays English on a route
+that is not translated (§8.2). The layout sets only the first, because a layout and its page may
+render in either order; the page and its metadata set both.
+
+`app/locale/[lang]/layout.tsx` is a **root layout** of its own; so are `app/(site)/layout.tsx` and
+`app/studio/layout.tsx`. It answers a code that is not served with `notFound()` and renders the same
+`SiteLayout` in the address's language. There is no `app/layout.tsx`: each root layout renders
+`RootDocument` (`app/root-document.tsx`, the fonts, the theme boot and the two global providers), so
+`<html lang>` (the BCP 47 tag), `dir` (`rtl` for Urdu, Kashmiri and Sindhi) and `data-script` (the
+ISO 15924 code) are right in the HTML the server sends; an English page's `<html>` has neither `dir`
+nor `data-script`. An English fallback inside a right-to-left page is set `dir="ltr"`. Moving between
+two root layouts is a full page load, which is how a change between English and another language
+reaches `<html>`; it also applies between the site and the studio. The tree has its own
+`not-found.tsx` and `error.tsx`, in the address's language, and the studio has its own two. Page slugs
+may not start with any language code in the registry, served or not, or with `locale`
+(`pageSlugConflict` in `lib/pages.ts`), and the catch-all page reserves the served codes and `locale`.
+
+### 8.2 Translated routes, and the rest
+
+`TRANSLATED_ROUTES` in `lib/i18n/locales.ts` lists the key pages: `/`, `/about`, `/research`,
+`/people`, `/contact`, `/craft-explorer` and `/newsletter`. In every other language these carry
+translated content, their own canonical URL and the language alternates (§8.3).
+
+Every other page in another language is the **English content inside a translated frame** — header,
+menus, footer, buttons and messages in the reader's language, the page body wrapped in `lang="en"` —
+with its canonical pointing at the English page and no sitemap entry. A reader who chose Hindi keeps
+Hindi navigation everywhere, and a search engine sees one page, not a copy of it per language. The body
+renders with the request locale left at English, so its hero, breadcrumb and blocks are the English
+page exactly and nothing inside the `lang="en"` wrapper prints another language.
+
+Where any of a page's text is in English, one quiet line at the top of the page body says so in the
+reader's language (`components/site/EnglishNotice.tsx`): always on a route that is not translated,
+and on a translated one only while an English fallback is on screen. Every English block, record or
+frame inside a language page carries `data-lang-frame`, and CSS shows the line through `:has()`, so
+it needs no script and is right on a page cached under ISR. On the routes built from blocks
+SectionRenderer places it after a leading hero, which must stay first to bleed to the top of the page;
+where such a route has no blocks to render (the composed About page, the home page's index, a page
+with nothing on it yet) the page writes it itself, before its `PageHero`.
+
+The one exception is `PRIVATE_TRANSLATED_ROUTES`: the newsletter's confirm and unsubscribe pages render
+their whole body in the language (§8.10), but keep `noIndex`, the English canonical and no sitemap entry
+or alternates, because their address carries a token.
+
+### 8.3 Discovery
+
+- **Alternates.** `withLanguageAlternates` (`lib/seo.ts`) gives each translated route `hreflang`
+  links for every served language, by BCP 47 tag, and `x-default` (the English), a self canonical in
+  its own language and Open Graph `og:locale` from the registry (`en_IN`, `hi_IN`, `bn_IN`) with the
+  others as alternates.
+- **Sitemap.** `app/sitemap.ts` adds every served language's URLs of the translated routes, each entry
+  carrying the same `alternates.languages`.
+- **Robots.** `/<code>/search` for every served code and the localized newsletter confirm and
+  unsubscribe pages are disallowed, as their English originals are.
+- **`<html lang>`.** Served as the language's tag by the page's own root layout (§8.1), with `dir` and
+  `data-script` outside English, and no script involved. The language boot script (`lib/i18n/boot.ts`) is rendered on English pages only, where it
+  does nothing but the remembered-language redirect (§8.4).
+
+### 8.4 The language picker
+
+The language is chosen in the header's accessibility menu, not a control of its own: `SiteHeader`
+hands `AccessibilityMenu` a `language` section, which renders `LanguagePicker`
+(components/site/LanguagePicker.tsx) as the panel's first section, above the theme. That header menu is
+the only one with it. The footer's copy of the menu and the studio's (English only) pass no
+`language`. Like the rest of the panel, the section is drawn only while the menu is open, so a closed
+menu adds nothing to a page's HTML. It is built to the approved board ("Accessibility menu, with
+Language"). On a desktop the panel is 288px wide under its button; on a phone it spans the screen,
+16px from either edge, and scrolls inside it (`max-h-[calc(100dvh-6rem)]`). The panel cannot be
+`fixed` there, because the header pill's `backdrop-filter` makes the pill the containing block, so
+`AccessibilityMenu` sets its left and width from the button's box every frame while it is open on a
+phone, following the pill as it springs between its two widths.
+
+The section is a label, "Language", a line of help, a search box and the list, in the panel's own type
+and field recipes. The search box (`role="combobox"`, `aria-autocomplete="list"`,
+`aria-activedescendant`) has a search icon and, once something is typed, a clear button. A visually
+hidden polite live region reads "23 languages", or "4 of 23 languages" while a search is narrowing.
+
+- The list is one fixed order: English, Hindi and Bengali, then every other served language A to Z by
+  English name. The current language keeps its place and is marked by a tint and a tick.
+- A search keeps the languages whose own name, English name or code begins with what was typed, in
+  either script: "ma" finds Maithili, Malayalam, Manipuri and Marathi; "தமி" finds Tamil.
+- When nothing matches, the list gives way to "No language matches …" and a button that shows them
+  all again.
+
+Each option is the language's name in its own script, with `lang`, `dir` for right-to-left and
+`data-language-name`, and its English name beside it in smaller type (none beside English itself).
+The current option has `aria-selected="true"`. Focus stays in the box while you navigate:
+
+- the arrow keys, Home and End move through the options;
+- Enter chooses;
+- Escape first clears a search, and only then closes the menu, which returns focus to its button.
+
+Choosing stores the language and opens the same page in it (`router.push`). The picker lists
+`LOCALES`, so a language appears in it the moment it is served, and nothing in it assumes a number.
+The Accessibility page shows the same picker in its Languages section, with the page's English words
+and a line saying untranslated pages stay in English.
+
+The picker's words are `common.languagePicker`, with the clear button's label from
+`shared.select.clearSearch`. On a language page the layout hands them to the header in that language.
+On an English page it hands nothing, and the picker reads its English default from the English files,
+so an English page's payload carries none of them.
+
+The choice is remembered without a prompt. Choosing a language stores it in `localStorage` and in the
+`cxa_language` cookie (a year, `SameSite=Lax`). A later request for an English address from a reader
+whose cookie names a served language is redirected, temporarily, to the same page in that language by
+a `redirects()` rule with a `has` cookie condition in next.config.ts: it is answered by the routing
+layer before any page or function runs, so an English page costs nothing more and no cached page
+varies by cookie. The boot script still sends a reader whose choice is only in `localStorage` there
+before anything paints, and writes the cookie as it does. Search, the newsletter's confirm,
+unsubscribe and media addresses, the studio, the API and file downloads are never redirected.
+Choosing English stores "en", which no rule matches, so the reader then stays on English addresses.
+There is no banner and no pop-up.
+
+### 8.5 Fonts
+
+One Noto family per script, self-hosted in `fonts/` as that script's subset alone, fetched by
+`scripts/fetch-fonts.ts` like every other face, with its OFL licence in `fonts/licences/`:
+
+| Script (`data-script`) | Languages | Face | woff2 |
+|---|---|---|---|
+| `Deva` | brx doi hi kok mai mr ne sa | Noto Sans Devanagari | 117 KB |
+| `Beng` | as bn | Noto Sans Bengali (has Assamese's ৰ ৱ) | 105 KB |
+| `Gujr` | gu | Noto Sans Gujarati | 110 KB |
+| `Guru` | pa | Noto Sans Gurmukhi | 33 KB |
+| `Knda` | kn | Noto Sans Kannada | 89 KB |
+| `Mlym` | ml | Noto Sans Malayalam | 87 KB |
+| `Mtei` | mni | Noto Sans Meetei Mayek | 21 KB |
+| `Orya` | or | Noto Sans Oriya | 97 KB |
+| `Olck` | sat | Noto Sans Ol Chiki | 15 KB |
+| `Taml` | ta | Noto Sans Tamil | 49 KB |
+| `Telu` | te | Noto Sans Telugu | 121 KB |
+| `Arab` | sd | Noto Naskh Arabic | 92 KB |
+| `Arab` + `:lang(ur)`, `:lang(ks)` | ur ks | Noto Nastaliq Urdu | 233 KB |
+
+Urdu and Kashmiri are read in Nastaliq, so they get it, at more than twice the size of Naskh; it has
+Kashmiri's ٲ ٳ ۄ ۆ. Sindhi cannot have it: Nastaliq lacks ڪ and ۾, and Sindhi is printed in Naskh.
+
+They are declared in `app/script-fonts.ts`, which only the language root layout imports, with
+`preload: false` and a `unicode-range` for their script, so an English page carries none of their
+`@font-face` rules or classes. That layout puts `data-script` and `scriptFontClass(script)` — the
+classes of all thirteen — on `<html>`, and `globals.css` rebuilds every stack on `<body>` under
+`html[data-script]` with the page's own face first and the other twelve after it, so a name in another
+script is drawn in its own face. A page downloads a face only once it draws a character of its script.
+Under `html[data-script]`, text that is not `lang="en"` loses its tracking and its drop cap, headings
+get 1.35 line height, and the Arabic-script pages get a deeper type scale (Urdu and Kashmiri, in Nastaliq, the deepest).
+
+The language picker names every language in its own script on every page, English included. Those
+names are set in "CxA Language Names" (`[data-language-name]`): plain `@font-face` rules in
+`globals.css` over twelve tiny files, one per script, cut by the fetcher to exactly the letters of the
+names in `lib/i18n/locales.ts`, and a thirteenth, from Nastaliq, for the names of Urdu and Kashmiri,
+under "CxA Language Names Nastaliq" (27 KB in all). An English page fetches one only when it paints a name:
+the open menu, or the picker on the Accessibility page. The studio's Translations screen marks its
+names the same way.
+`npm run font-check` fails when a name changes and the files have not been cut again.
+
+### 8.11 Right to left
+
+Urdu, Kashmiri and Sindhi pages carry `dir="rtl"` on `<html>`. Nothing is written twice for them:
+`postcss-logical-rtl.js`, registered after Tailwind in `postcss.config.js`, rewrites the compiled CSS
+so every physical left and right follows `dir` —
+
+- margin, padding, scroll-margin and scroll-padding `-left`/`-right` → `-inline-start`/`-end`; `left`
+  and `right` → `inset-inline-start`/`-end`; `border-left*`/`border-right*` → `border-inline-*`; the
+  four corner radii → `border-start-start-radius` and the rest; `text-align: left/right` →
+  `start/end`; a four-value shorthand that differs left to right → its block and inline halves;
+- what has no logical keyword at the site's browser floor (Chrome 111) onto three properties that
+  `globals.css` sets on every `[dir]` element: translates (`--tw-translate-x`, `translate`, and
+  `translate()`, `translateX()`, `translate3d()` in `transform`, keyframes included) are multiplied
+  by `--rtl-sign`; `float` and `clear` name `--rtl-start-side`/`--rtl-end-side`; and so does a
+  gradient's `to left`/`to right`, which covers `bg-linear-to-l/r`.
+
+In a left-to-right page every rewrite computes to what was written, so English renders exactly as
+before; only its stylesheet's bytes differ. A `dir="ltr"` island inside an RTL page resets the three
+properties for itself. A rule that must stay physical carries `--rtl-mirror: none` (the plugin removes
+it): `.cxa-crop` places a crop measured from the photograph's left edge. CSS from `node_modules`
+(maplibre) is not touched. The scroll-lock gutter mirrors with everything else, on the expectation that
+the browser draws an RTL document's scrollbar on the left (not checked in a browser; an engine that
+keeps it on the right puts the gutter on the wrong side while an overlay is open). The two embroidered
+edge strips swap their mirror in RTL.
+
+Also under `[dir="rtl"]`: directional lucide icons are flipped (arrows, chevrons, the arrow-up-right of
+a link, send, log in and out, undo and redo; never the external-link mark, quotation marks or anything
+clock-like); `lang="en"` text without a `dir` of its own runs left to right in an isolated box aligned
+like its surroundings; `mailto:` and `tel:` links, code, and email, phone and URL inputs run left to
+right, so a phone number's groups keep their order.
+
+**What does not mirror.** Inline styles and positions written by script are out of the plugin's reach.
+Some stay LTR, which is harmless; the ones that would half-flip, because a class around them flips
+while the script does not, are kept left to right:
+
+- `dir="ltr"` on the widget on an RTL page only, with `dir="rtl"` back on the sentences inside:
+  `MapHoverCard` (`style={{ left }}`), `CinematicScroll`'s shuttle bead and ring of chips (inline
+  `left: 50%` / `left: x%`), `ArcCarousel` (framer `x` and `left: -CARD_WIDTH / 2`), `PigmentDrift`
+  (inline `left: %`), the box maplibre draws in (`MapCanvas`, `CraftMap`) and `BeforeAfterSlider`'s
+  frame (inline `translate3d`, `clientX` maths and arrow keys; its one caller is a route shown in
+  English, already inside a left-to-right frame). Each reads the block's `locale`.
+- `Popover` (a measured inline `left`) is not an island, because its content is the caller's: `align`
+  is mirrored when the anchor reads right to left, and the panel takes the anchor's `dir` where it
+  differs from that of the element it is portalled to.
+- Stays LTR: inline `paddingRight: var(--scroll-gutter)` in `MediaLightbox`, `CinematicStory`, `Dialog`
+  and `ToastProvider` (the gutter is on the wrong side only while an overlay is open); arrow-key
+  navigation in `MediaLightbox`, `CinematicStory`, `ResearchGraph`, `Calendar` and `Tabs` (ArrowRight
+  still means next); `CitationBlock`'s `area.style.left`; pointer effects (`PointerGlow`,
+  `ParticleField`, `SplashCursor`), which follow the pointer and need nothing.
+- The contact form's honeypot in `ContactFormSection` sits at inline `left: -9999px`, and at `right:
+  -9999px` on an RTL page, where the left is the side that scrolls. The test is the page's direction,
+  not the form's: SectionRenderer hands an English form on an RTL page `pageDir`.
+
+Avoid Tailwind's `rtl:` and `ltr:` variants for anything the plugin already mirrors: they would flip it
+twice.
+
+### 8.6 What a language costs
+
+- **English: nothing.** Every translation helper returns before querying when the locale is `en`, so an
+  English render issues exactly the queries it did before. The English HTML gains the boot script (about
+  1 KB) and nothing else: the language picker renders only when the accessibility menu is opened, and
+  in the Accessibility page's Languages section.
+- **Caching is the English caching.** Each language page has its English page's `revalidate`. The
+  language layout and every dynamic language page return `[]` from `generateStaticParams`, so a page
+  in another language is rendered on its first request and then cached under ISR; the build does not
+  grow, however many languages are switched on.
+- **One publish refreshes every language.** `refreshPublicSite()` calls `revalidatePath("/",
+  "layout")`, which already covers the language tree. Nothing new has to be called after a write, and
+  saving a translation in the studio refreshes the site like any other save. After a publish a page
+  can cost one render per language instead of one — but only for the languages somebody actually
+  opens.
+- **One query per render site.** A render in another language adds one indexed lookup on
+  `content_translations` per place that shows stored words: one for the frame (menus, footer, tagline,
+  announcement), one for all of a page's blocks, and one per list of records. Never one per string.
+
+### 8.7 The translation memory
+
+`ContentTranslation` (`content_translations`, [DATA-MODEL.md](./DATA-MODEL.md)) holds one row per
+language and English source. It is **add-only**: no existing column was renamed or dropped, and the
+English stays where it always was.
+
+The row is found by **what the English says**: `sourceHash` is the SHA-256 of the kind and the
+normalised English (plain text: Unicode-composed, whitespace collapsed; a rich-text document: its JSON
+with keys sorted). `lib/i18n/content.ts` is the one place that hashes, for the renderer, the studio and
+the data script alike. Two consequences follow, both deliberate:
+
+- **A translation can never describe words the page no longer says.** When an editor changes the
+  English, its hash changes, the lookup misses, and the English shows (marked `lang="en"`) until
+  somebody translates the new words. Nothing goes stale silently.
+- **The same English is translated once.** "Research" in the menu and in a button is one row.
+
+What is translatable is declared, not listed: every block field made with `text()` and the rich-text
+document in `lib/sections/schema.ts` tag themselves, and `lib/i18n/sections.ts` walks a block's schema
+beside its data to find them, so a block added later is covered the day it ships. `text(max, help,
+false)` opts a field out (a download category, a region slug). Records have a short list instead,
+`lib/i18n/fields.ts`: a person's designation and department (never the name), a research area's title
+and summary, a craft's name and summary, a region's name, a menu label and a page's title and
+description.
+
+### 8.8 Whole, or in English
+
+The unit is **a block, a record or a menu item**: it is shown wholly translated, or wholly in English
+with `lang="en"` on its element. Never blank, and never half of a card in each language.
+
+- A showcase of research areas or people is translated only when its rows are.
+- The craft explorer block stays English whole, because its cards carry schools, materials and dates
+  with no translated fields; so do the form and document embeds, whose notices are not translated.
+  The Craft explorer page itself is translated (§8.2).
+- A block listing news, events, publications, projects, files or albums stays English while it has
+  rows to show, because those records have no translated fields.
+- A block's site links (every `link()` field) point at the page's language, translated block or not:
+  `/about` becomes `/hi/about` on a Hindi page. Links inside rich text are left as written.
+- Interface text — buttons, labels, empty states, form messages, error pages, the newsletter sign-up —
+  lives in `lib/i18n/messages/<area>/<code>.ts`. Each language's file is typed
+  `Translation<typeof en>`, a deep partial of the English, so a key English does not have fails
+  `npm run typecheck`, and `messagesFor` fills any gap from English. `npm run messages-check`
+  (`scripts/messages-check.ts`, in CI after Lint) fails, naming the language and the key, on a missing
+  key, an extra key, an empty string, placeholders that differ from English, or plural forms that are
+  not the language's CLDR categories, for every served language; it lists every other language's
+  files with how complete they are. `Plural` has a form per CLDR category (`zero`, `one`, `two`,
+  `few`, `many`, `other`) and `plural()` picks one with `Intl.PluralRules` for the language's tag.
+  Client components receive their slice as a prop.
+- Numbers are written in Latin digits in every language (`formatCount`, `-u-nu-latn`).
+- The Centre's name stays in English in every language; no Hindi or Bengali form appears on the
+  Centre's or IIT Kharagpur's own materials.
+
+### 8.9 Editing translations
+
+**Studio → Translations** (editor and above) lists every translatable string of the key pages, the
+menus, the tagline and footer, people's roles, research areas, crafts and regions, each with its English
+read-only beside a field for each served language, with coverage counts per language and a "missing
+only" filter. "Translate this block" in the page builder opens it at that block. Every save goes through
+`route()` and is audited like any other write.
+
+The first translations ship as a data script, `scripts/translate-content-2026-12-24.ts`, in the style of
+the other content scripts: it reads the English from the database, prints its plan, writes only with
+`--apply`, never overwrites a translation edited in the studio, and audits every row it adds. It holds two
+tables: `ENTRIES`, in Hindi and Bengali, covering the key pages' blocks, the people's roles, the research
+areas, the menus and the tagline; and `NAVIGATION`, in the other twenty languages, covering the navigation
+strings only (the menus, the tagline and the pages' titles and descriptions), generated from the
+translators' files. A string `NAVIGATION` does not cover is shown in English in those twenty languages,
+marked `lang="en"`, until it is translated in the studio.
+
+### 8.10 Subscriber language
+
+`NewsletterSubscriber.locale` (a `LOCALES` code, default `en`) is the language of the page somebody
+signed up on, taken from `?locale=` on the form's action. It is written only together with a fresh
+confirmation link, like the consent record, so it is always the language of the message they confirm
+from; a sign-up after an unsubscribe or an expired link takes the new page's language, while a repeat
+sign-up for a confirmed address, or one inside the resend cooldown, changes nothing.
+
+The consent sentence beside the sign-up's checkbox is in the page's language too. Each language has its
+own versioned wording, `2026-12-24.<code>` in `lib/newsletter/consent.ts`, and the consent record
+stores the version and the sentence that page showed ([DATA-MODEL.md](./DATA-MODEL.md)).
+
+- **What follows it.** The confirmation, welcome, already-subscribed and unsubscribe-receipt messages
+  (subject, body, footer address) are written in it, from `lib/i18n/messages/newsletterMail`, and link
+  to that language's pages: `/hi/newsletter/confirm`, `/hi/newsletter/unsubscribe`, `/hi/newsletter`.
+  A `List-Unsubscribe` URL names no language; opened in a browser, it reads the subscriber's and
+  lands on that language's unsubscribe page. The messages are plain text, so there is no HTML
+  `lang` or `dir` to set; `localeDir()` in lib/i18n/locales.ts gives the `dir` for any markup that
+  carries a `lang`.
+- **The pages.** The confirm and unsubscribe pages render wholly in the address's
+  language (§8.2). Their forms post with `?locale=`, so the handler answers in that language until
+  it has found the subscriber; from then on their own language decides the sentence and the page
+  it redirects to, so a Hindi subscriber who unsubscribes from an English issue lands on the Hindi
+  page. English subscribers keep the bare English addresses.
+- **What stays English.** Newsletter issues: their content is written in English, every template
+  carries `<html lang="en">`, and their unsubscribe link opens the English page (the answer after
+  the button follows the subscriber's language). The studio. The Centre's name in every message.

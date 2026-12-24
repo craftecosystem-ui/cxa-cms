@@ -41,13 +41,16 @@ import { Reveal } from "@/components/motion/Reveal";
 import { ProcessStage } from "@/components/sections/lazy-islands";
 import { StoryPicture } from "@/components/sections/story/StoryPicture";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap } from "@/lib/media/screens";
-import { sectionLabel } from "@/lib/sections/registry";
 import type { ResolvedSectionData } from "@/lib/sections/resolve";
 import type { ProcessStep, ProcessStepsSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
 
 export interface ProcessStepsSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: ProcessStepsSectionData;
   section: PageSection;
   /** The batched read from `lib/sections/resolve.ts`; `resolved.media` is keyed by ASSET id. */
@@ -182,7 +185,12 @@ function isFilledIn(step: ProcessStep): boolean {
  * comment at the markup below.
  */
 
-export function ProcessStepsSection({ data, section, resolved }: ProcessStepsSectionProps) {
+export function ProcessStepsSection({
+  data,
+  section,
+  resolved,
+  locale = DEFAULT_LOCALE
+}: ProcessStepsSectionProps) {
   const stages = data.steps.filter(isFilledIn);
 
   const heading = data.heading.trim();
@@ -279,7 +287,7 @@ export function ProcessStepsSection({ data, section, resolved }: ProcessStepsSec
               aspect="3 / 2"
               sizes={PICTURE_SIZES[layout]}
               parallax
-              emptyLabel="No photograph has been chosen for this stage yet."
+              emptyLabel={messagesFor(locale).shared.blocks.stagePictureMissing}
             />
           </div>
 
@@ -316,7 +324,7 @@ export function ProcessStepsSection({ data, section, resolved }: ProcessStepsSec
         */}
         <SectionHeading
           eyebrow={eyebrow || undefined}
-          title={heading || sectionLabel(section.type)}
+          title={heading || messagesFor(locale).shared.blocks.fallbackHeadings.PROCESS_STEPS}
           titleClassName={heading ? undefined : "sr-only"}
           description={body || undefined}
           className={showsHeader ? "mb-14" : undefined}

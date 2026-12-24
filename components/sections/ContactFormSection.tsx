@@ -46,20 +46,15 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { asApiClientError, post } from "@/lib/client/fetcher";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localeDir, type Locale } from "@/lib/i18n/locales";
+import { en as contactEn } from "@/lib/i18n/messages/contact/en";
 import type { ContactFormSectionData } from "@/lib/sections/schema";
 import type { ContactSettings } from "@/lib/settings/schema";
 import { cn } from "@/lib/utils";
 
 /** The name of the field no human will ever see. Plausible enough that a script fills it in. */
 const HONEYPOT_FIELD = "website";
-
-/** Which inbox, in the words the confirmation uses. Mirrors `ContactSubmission.formKey`. */
-const INBOX_LABELS: Record<ContactFormSectionData["formKey"], string> = {
-  general: "general enquiries",
-  admissions: "admissions",
-  collaboration: "collaboration",
-  media: "press and media"
-};
 
 /**
  * A shape test, not a validator.
@@ -75,6 +70,9 @@ const MAX_MESSAGE = 4000;
 
 type FieldName = "name" | "email" | "organisation" | "phone" | "subject" | "message";
 
+/** Every word the form prints, in the page's language. `inboxes` mirrors `ContactSubmission.formKey`. */
+export type ContactFormStrings = typeof contactEn.form;
+
 export interface ContactFormSectionProps {
   data: ContactFormSectionData;
   section: PageSection;
@@ -86,9 +84,24 @@ export interface ContactFormSectionProps {
    * available", and the details column is then simply absent rather than empty.
    */
   contact?: ContactSettings | null;
+  strings?: ContactFormStrings;
+  /** Posted with the enquiry, so the route answers in the language the form is shown in. */
+  locale?: Locale;
+  /** The language of the contact details when it is not the page's, as `lang` on those lines. */
+  detailsLang?: string;
+  /** The page's direction when it is right to left and `locale` does not say so: an English form there. */
+  pageDir?: "rtl";
 }
 
-export function ContactFormSection({ data, section, contact = null }: ContactFormSectionProps) {
+export function ContactFormSection({
+  data,
+  section,
+  contact = null,
+  strings = contactEn.form,
+  locale = DEFAULT_LOCALE,
+  detailsLang,
+  pageDir
+}: ContactFormSectionProps) {
   const formRef = useRef<HTMLFormElement | null>(null);
   const confirmationRef = useRef<HTMLDivElement | null>(null);
   const formErrorRef = useRef<HTMLParagraphElement | null>(null);
@@ -159,16 +172,16 @@ export function ContactFormSection({ data, section, contact = null }: ContactFor
     };
 
     const nextErrors: Partial<Record<FieldName, string>> = {};
-    if (values.name.length === 0) nextErrors.name = "Tell us who you are.";
+    if (values.name.length === 0) nextErrors.name = strings.errors.nameRequired;
     if (values.email.length === 0) {
-      nextErrors.email = "We need an email address to reply to.";
+      nextErrors.email = strings.errors.emailRequired;
     } else if (!EMAIL_SHAPE.test(values.email)) {
-      nextErrors.email = "Enter a complete email address, such as name@example.ac.in.";
+      nextErrors.email = strings.errors.emailShape;
     }
     if (values.message.length === 0) {
-      nextErrors.message = "Write your message before sending it.";
+      nextErrors.message = strings.errors.messageRequired;
     } else if (values.message.length > MAX_MESSAGE) {
-      nextErrors.message = `Keep the message to ${MAX_MESSAGE} characters or fewer.`;
+      nextErrors.message = fill(strings.errors.messageTooLong, { max: String(MAX_MESSAGE) });
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -188,6 +201,7 @@ export function ContactFormSection({ data, section, contact = null }: ContactFor
       await post("/api/public/contact", {
         ...values,
         formKey: data.formKey,
+        locale,
         // Carried, never judged here. See the header.
         [HONEYPOT_FIELD]: String(entries.get(HONEYPOT_FIELD) ?? ""),
         elapsedMs: shownAt === null ? null : Math.max(0, Date.now() - shownAt),
@@ -245,7 +259,7 @@ export function ContactFormSection({ data, section, contact = null }: ContactFor
         <Reveal>
           <SectionHeading
             eyebrow={data.eyebrow || undefined}
-            title={hasHeading ? data.heading : "Get in touch"}
+            title={hasHeading ? data.heading : strings.fallbackTitle}
             description={data.body || undefined}
             className={showsHeader ? "mb-10" : undefined}
             titleClassName={hasHeading ? undefined : "sr-only"}
@@ -269,16 +283,14 @@ export function ContactFormSection({ data, section, contact = null }: ContactFor
                   <CheckCircle2 aria-hidden="true" className="h-5 w-5" />
                 </span>
 
-                <h3 className="display-title mt-4 text-xl">Your message has been sent</h3>
+                <h3 className="display-title mt-4 text-xl">{strings.sentTitle}</h3>
 
                 <p className="prose-measure mt-2 text-sm leading-relaxed text-ink-700">
-                  {data.successMessage ||
-                    "Thank you. Your message has reached the Centre and someone will reply by email, usually within three working days."}
+                  {data.successMessage || strings.sentBody}
                 </p>
 
                 <p className="mt-4 text-xs text-ink-500">
-                  It has gone to the {INBOX_LABELS[data.formKey]} inbox. Nothing else is needed from
-                  you.
+                  {fill(strings.sentInbox, { inbox: strings.inboxes[data.formKey] })}
                 </p>
               </div>
             ) : (
@@ -298,45 +310,47 @@ export function ContactFormSection({ data, section, contact = null }: ContactFor
                 ) : null}
 
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <Field label="Your name" required error={errors.name}>
+                  <Field label={strings.name} required requiredLabel={strings.required} error={errors.name}>
                     <Input name="name" autoComplete="name" maxLength={120} />
                   </Field>
 
                   <Field
-                    label="Email address"
+                    label={strings.email}
                     required
+                    requiredLabel={strings.required}
                     error={errors.email}
-                    help="Where the reply will go."
+                    help={strings.emailHelp}
                   >
                     <Input name="email" type="email" autoComplete="email" maxLength={254} />
                   </Field>
 
                   {data.showOrganisationField ? (
-                    <Field label="Organisation" error={errors.organisation}>
+                    <Field label={strings.organisation} error={errors.organisation}>
                       <Input name="organisation" autoComplete="organization" maxLength={160} />
                     </Field>
                   ) : null}
 
                   {data.showPhoneField ? (
                     <Field
-                      label="Telephone"
+                      label={strings.phone}
                       error={errors.phone}
-                      help="Only if you would rather be telephoned than emailed."
+                      help={strings.phoneHelp}
                     >
                       <Input name="phone" type="tel" autoComplete="tel" maxLength={40} />
                     </Field>
                   ) : null}
                 </div>
 
-                <Field label="Subject" error={errors.subject}>
+                <Field label={strings.subject} error={errors.subject}>
                   <Input name="subject" maxLength={200} />
                 </Field>
 
                 <Field
-                  label="Message"
+                  label={strings.message}
                   required
+                  requiredLabel={strings.required}
                   error={errors.message}
-                  help="Say what you need and roughly when you need it."
+                  help={strings.messageHelp}
                 >
                   <Textarea name="message" rows={7} maxLength={MAX_MESSAGE} />
                 </Field>
@@ -345,13 +359,18 @@ export function ContactFormSection({ data, section, contact = null }: ContactFor
                   THE HONEYPOT. Off screen rather than `display: none`, because the cheapest scripts
                   skip hidden fields but fill everything that has a label. `aria-hidden` and
                   `tabIndex={-1}` together mean no keyboard and no screen reader can reach it.
+                  Off the right edge on a right-to-left page: there the left is where the page scrolls to.
                 */}
                 <div
                   aria-hidden="true"
-                  style={{ position: "absolute", left: "-9999px", top: 0 }}
+                  style={{
+                    position: "absolute",
+                    ...((pageDir ?? localeDir(locale)) === "rtl" ? { right: "-9999px" } : { left: "-9999px" }),
+                    top: 0
+                  }}
                   className="h-px w-px overflow-hidden"
                 >
-                  <label htmlFor={`${HONEYPOT_FIELD}-field`}>Leave this field empty</label>
+                  <label htmlFor={`${HONEYPOT_FIELD}-field`}>{strings.honeypot}</label>
                   <input
                     id={`${HONEYPOT_FIELD}-field`}
                     name={HONEYPOT_FIELD}
@@ -373,25 +392,41 @@ export function ContactFormSection({ data, section, contact = null }: ContactFor
                     aria-busy={sending || undefined}
                     icon={sending ? undefined : Send}
                   >
-                    {sending ? "Sending…" : data.submitLabel || "Send message"}
+                    {sending ? strings.sending : data.submitLabel || strings.submit}
                   </Button>
 
-                  <p className="text-xs leading-relaxed text-ink-500">
-                    Your details are used to answer this enquiry and nothing else.
-                  </p>
+                  <p className="text-xs leading-relaxed text-ink-500">{strings.privacy}</p>
                 </div>
               </form>
             )}
           </Reveal>
 
-          {showAside && contact ? <ContactDetails contact={contact} /> : null}
+          {showAside && contact ? (
+            <ContactDetails
+              contact={contact}
+              title={strings.detailsTitle}
+              lang={detailsLang}
+              numberDir={localeDir(locale) === "rtl" ? "ltr" : undefined}
+            />
+          ) : null}
         </div>
       </div>
     </section>
   );
 }
 
-function ContactDetails({ contact }: { contact: ContactSettings }) {
+function ContactDetails({
+  contact,
+  title,
+  lang,
+  numberDir
+}: {
+  contact: ContactSettings;
+  title: string;
+  lang?: string;
+  /** `"ltr"` on a right-to-left page, so a telephone number keeps its `+` and digits in order. */
+  numberDir?: "ltr";
+}) {
   const addressLines = [
     contact.addressLine1,
     contact.addressLine2,
@@ -417,10 +452,10 @@ function ContactDetails({ contact }: { contact: ContactSettings }) {
   return (
     <Reveal as="aside" delay={0.08} className="min-w-0">
       <div className="rounded-lg border border-line-200 bg-surface-50 p-6">
-        <h3 className="field-label">Contact details</h3>
+        <h3 className="field-label">{title}</h3>
 
         {addressLines.length > 0 ? (
-          <address className="mt-3 text-sm not-italic leading-relaxed text-ink-700">
+          <address lang={lang} className="mt-3 text-sm not-italic leading-relaxed text-ink-700">
             {addressLines.map((line) => (
               <span key={line} className="block">
                 {line}
@@ -447,6 +482,7 @@ function ContactDetails({ contact }: { contact: ContactSettings }) {
                   // A telephone number is a link on every device that can dial and harmless on the
                   // ones that cannot.
                   href={`tel:${contact.phone.replace(/\s+/g, "")}`}
+                  dir={numberDir}
                   className="font-medium text-purple-700 transition-colors hover:text-purple-800"
                 >
                   {contact.phone}
@@ -457,7 +493,7 @@ function ContactDetails({ contact }: { contact: ContactSettings }) {
         ) : null}
 
         {departments.length > 0 ? (
-          <dl className="mt-5 flex flex-col gap-4 border-t border-line-200 pt-5">
+          <dl lang={lang} className="mt-5 flex flex-col gap-4 border-t border-line-200 pt-5">
             {departments.map((department) => (
               <div key={department.name}>
                 <dt className="text-sm font-semibold text-ink-900">{department.name}</dt>
@@ -472,7 +508,7 @@ function ContactDetails({ contact }: { contact: ContactSettings }) {
                     </a>
                   ) : null}
                   {department.email && department.phone ? <span> · </span> : null}
-                  {department.phone ? <span>{department.phone}</span> : null}
+                  {department.phone ? <span dir={numberDir}>{department.phone}</span> : null}
                 </dd>
               </div>
             ))}

@@ -32,6 +32,8 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+
 // ─────────────────────────────────────────────────────────────────────────────
 // The pages a reader can be looking at
 // ─────────────────────────────────────────────────────────────────────────────
@@ -80,6 +82,18 @@ export const NEWSLETTER_UNSUBSCRIBE_ENDPOINT = "/api/public/newsletter/unsubscri
  * answered with a redirect to `NEWSLETTER_UNSUBSCRIBE_PATH`, where a person confirms with a button.
  */
 export const NEWSLETTER_ONE_CLICK_ENDPOINT = "/api/public/newsletter/one-click";
+
+/**
+ * The query parameter that names the language of the page a form was posted from, so the handler
+ * answers in it and redirects back to that language's page until it knows the subscriber. Read
+ * by `newsletterRequestLocale()` in lib/newsletter/http.ts; English is the absence of it.
+ */
+export const NEWSLETTER_LOCALE_QUERY_KEY = "locale";
+
+/** A handler's address as a page in `locale` posts to it: the bare endpoint in English. */
+export function newsletterActionFor(endpoint: string, locale: Locale): string {
+  return locale === DEFAULT_LOCALE ? endpoint : `${endpoint}?${NEWSLETTER_LOCALE_QUERY_KEY}=${locale}`;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Where the reader's attention has to go afterwards

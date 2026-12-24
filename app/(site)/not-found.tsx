@@ -1,4 +1,4 @@
-import { NotFoundBody } from "@/app/not-found";
+import { NotFoundBody } from "@/components/site/NotFoundBody";
 
 /**
  * The 404 FOR THE PUBLIC SITE.
@@ -10,9 +10,9 @@ import { NotFoundBody } from "@/app/not-found";
  * with the Centre's address, and no skip link. A reader arriving on a dead citation was shown a page
  * with no way into the site except the links written into the body.
  *
- * The words are `NotFoundBody`, shared with `app/not-found.tsx` so the two cannot drift. It is
- * rendered WITHOUT `page-top`: `<main class="page-top">` in the site layout has already paid
- * `--nav-clearance`, and paying it twice is exactly the drift contract §7 exists to stop.
+ * The words are `NotFoundBody` (components/site/NotFoundBody.tsx), shared with every 404 so they
+ * cannot drift. It is rendered WITHOUT `page-top`: `<main class="page-top">` in the site layout has
+ * already paid `--nav-clearance`, and paying it twice is exactly the drift contract §7 exists to stop.
  */
 export default function SiteNotFound() {
   return <NotFoundBody />;

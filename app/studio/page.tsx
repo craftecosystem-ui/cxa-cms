@@ -68,6 +68,7 @@ import { contributedAreas, contributorReviewQueues } from "@/lib/verticals";
 import { pendingEditQueue } from "@/lib/pending-edits";
 import { LinkButton } from "@/components/ui/Button";
 import { GettingStarted } from "@/components/studio/GettingStarted";
+import { PREFIXED_LOCALES } from "@/lib/i18n/locales";
 
 /**
  * The studio dashboard — "what needs me, and what has changed".
@@ -186,7 +187,8 @@ const UNCHECKABLE_COLLECTIONS: ReadonlySet<string> = new Set([
   "events",
   "news",
   "craft-explorer",
-  "search"
+  "search",
+  ...PREFIXED_LOCALES
 ]);
 
 /** "3 pages" / "1 page". Written out because an English plural is not a suffix rule worth guessing. */

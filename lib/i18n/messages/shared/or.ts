@@ -1,0 +1,249 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/shared/en";
+
+export const or: Translation<typeof en> = {
+  pageHero: {
+    coverAlt: "ମଲାଟ ଚିତ୍ର: {title}"
+  },
+  breadcrumbs: {
+    label: "ପଥ-ନିର୍ଦ୍ଦେଶିକା"
+  },
+  resultSummary: {
+    none: "ଦେଖାଇବା ପାଇଁ କୌଣସି {singular} ନାହିଁ",
+    all: { one: "ଦେଖାଯାଉଛି — {noun}: {total}", other: "ସମସ୍ତ ଦେଖାଯାଉଛି — {noun}: ମୋଟ {total}" },
+    range: "{noun}: ମୋଟ {total} ମଧ୍ୟରୁ {first}–{last} ଦେଖାଯାଉଛି",
+    atLeast: "ଅନ୍ତତଃ {count}",
+    capOmitted: {
+      one: "ଏହି ତାଲିକାର ସୀମା: {cap} {plural}। {left}: ମେଳ ଖାଉଥିବା ଆଉ {omitted}ଟି ଫଳାଫଳ ଏଠାରେ ଦେଖାଯାଉନାହିଁ।",
+      other: "ଏହି ତାଲିକାର ସୀମା: {cap} {plural}। {left}: ମେଳ ଖାଉଥିବା ଆଉ {omitted}ଟି ଫଳାଫଳ ଏଠାରେ ଦେଖାଯାଉନାହିଁ।"
+    },
+    omitted: {
+      one: "{left}: ମେଳ ଖାଉଥିବା ଆଉ {omitted}ଟି ଫଳାଫଳ ଏଠାରେ ଦେଖାଯାଉନାହିଁ।",
+      other: "{left}: ମେଳ ଖାଉଥିବା ଆଉ {omitted}ଟି ଫଳାଫଳ ଏଠାରେ ଦେଖାଯାଉନାହିଁ।"
+    },
+    capOnly: "ଏହି ତାଲିକାର ସୀମା: {cap} {plural}। ମେଳ ଖାଉଥିବା ଆହୁରି ଫଳାଫଳ ଅଛି, ଯାହା ଏଠାରେ ଦେଖାଯାଉନାହିଁ।",
+    cut: "ଏହି ତାଲିକା ମଝିରେ ଅଟକାଯାଇଛି। ଏଠାରେ ଦେଖାଯାଉଥିବାଠାରୁ ଅଧିକ {plural} ଅଛି।"
+  },
+  personCard: {
+    since: "{from}ରୁ",
+    until: "{to} ପର୍ଯ୍ୟନ୍ତ",
+    interests: "ଗବେଷଣା ଆଗ୍ରହ"
+  },
+  hero: {
+    pictured: "ଚିତ୍ରରେ",
+    plateAlt: "ଆଲୋକଚିତ୍ରର ସଂକଳନ: {title}"
+  },
+  sheets: {
+    "Textile-based crafts": "ବସ୍ତ୍ର-ଆଧାରିତ କାରୁଶିଳ୍ପ",
+    "Metal crafts": "ଧାତୁ କାରୁଶିଳ୍ପ",
+    "Stone crafts": "ପଥର କାରୁଶିଳ୍ପ",
+    "Wood crafts": "କାଠ କାରୁଶିଳ୍ପ",
+    "Leather crafts": "ଚମଡ଼ା କାରୁଶିଳ୍ପ",
+    "Natural fibre and grass crafts": "ପ୍ରାକୃତିକ ତନ୍ତୁ ଏବଂ ଘାସ କାରୁଶିଳ୍ପ",
+    "Mud-based crafts": "ମାଟି-ଆଧାରିତ କାରୁଶିଳ୍ପ",
+    "Paper crafts": "କାଗଜ କାରୁଶିଳ୍ପ",
+    "Miscellaneous crafts": "ବିବିଧ କାରୁଶିଳ୍ପ",
+    Embroidery: "ସୂଚୀକର୍ମ",
+    "Hand block printing": "ହାତ ବ୍ଲକ ଛପା",
+    "Carpets, rugs and durries": "କାର୍ପେଟ, ଗାଲିଚା ଏବଂ ଦରି",
+    "Other textile-based crafts": "ଅନ୍ୟାନ୍ୟ ବସ୍ତ୍ର-ଆଧାରିତ କାରୁଶିଳ୍ପ",
+    Silver: "ରୂପା",
+    Gold: "ସୁନା",
+    Bronze: "କଂସା",
+    Brass: "ପିତ୍ତଳ",
+    Iron: "ଲୁହା",
+    Copper: "ତମ୍ବା",
+    "Other metal crafts": "ଅନ୍ୟାନ୍ୟ ଧାତୁ କାରୁଶିଳ୍ପ",
+    "Stone carving": "ପଥର ଖୋଦେଇ",
+    "Stone inlay": "ପଥର ଜଡ଼ାଉ କାମ",
+    "Other stone crafts": "ଅନ୍ୟାନ୍ୟ ପଥର କାରୁଶିଳ୍ପ",
+    "Wooden artwares": "କାଠର କଳାସାମଗ୍ରୀ",
+    "Wood carving": "କାଠ ଖୋଦେଇ",
+    "Wood inlay and marquetry": "କାଠ ଜଡ଼ାଉ କାମ ଏବଂ ମାର୍କେଟ୍ରି",
+    "Wood turning and lacquer ware": "କାଠ କୁନ୍ଦା ଏବଂ ଲାଖ ସାମଗ୍ରୀ",
+    "Wooden furniture": "କାଠ ଆସବାବପତ୍ର",
+    "Leather footwear": "ଚମଡ଼ା ଜୋତା",
+    "Other leather articles": "ଅନ୍ୟାନ୍ୟ ଚମଡ଼ା ସାମଗ୍ରୀ",
+    "Natural fibre": "ପ୍ରାକୃତିକ ତନ୍ତୁ",
+    "Cane and bamboo": "ବେତ ଏବଂ ବାଉଁଶ",
+    "Grass work": "ଘାସ କାମ",
+    "Leaf, reed and rattan": "ପତ୍ର, ନଳ ଏବଂ ବେତ",
+    "Terracotta and pottery": "ପୋଡ଼ାମାଟି ଏବଂ ମୃତ୍ତିକା ଶିଳ୍ପ",
+    "Other mud-based crafts": "ଅନ୍ୟାନ୍ୟ ମାଟି-ଆଧାରିତ କାରୁଶିଳ୍ପ",
+    "Folk painting": "ଲୋକଚିତ୍ରକଳା",
+    Jewellery: "ଅଳଙ୍କାର",
+    "Bone, horn and shell": "ହାଡ଼, ଶିଙ୍ଗ ଏବଂ ଶାମୁକା",
+    "Lac and wax": "ଲାଖ ଏବଂ ମହମ",
+    "Figurines and toys": "ମୂର୍ତ୍ତି ଏବଂ ଖେଳଣା",
+    "Musical instruments": "ବାଦ୍ୟଯନ୍ତ୍ର",
+    "Glass and beads": "କାଚ ଏବଂ ମାଳି"
+  },
+  blocks: {
+    researchHeading: "ଗବେଷଣା କ୍ଷେତ୍ର",
+    researchEmptyTitle: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ଗବେଷଣା କ୍ଷେତ୍ର ନାହିଁ",
+    researchEmptyText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ଗବେଷଣା କ୍ଷେତ୍ର ନାହିଁ।",
+    exploreArea: "ଏହି କ୍ଷେତ୍ର ଦେଖନ୍ତୁ",
+    peopleEmptyTitle: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି {plural} ନାହାନ୍ତି",
+    peopleEmptyText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ବ୍ୟକ୍ତି ନାହାନ୍ତି।",
+    projectsEmptyStage: "ଏହି ପର୍ଯ୍ୟାୟରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ପ୍ରକଳ୍ପ ନାହିଁ",
+    projectsEmpty: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ପ୍ରକଳ୍ପ ନାହିଁ",
+    projectsEmptyStageText: "ଏହି ସମୟରେ ଏହି ପର୍ଯ୍ୟାୟର ଦେଖାଇବା ପାଇଁ କୌଣସି ପ୍ରକଳ୍ପ ନାହିଁ।",
+    projectsEmptyText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ପ୍ରକଳ୍ପ ନାହିଁ।",
+    newsEmpty: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ସମାଚାର ନାହିଁ",
+    newsEmptyText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ସମାଚାର ନାହିଁ।",
+    eventsEmptyPast: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ପୂର୍ବ କାର୍ଯ୍ୟକ୍ରମ ନାହିଁ",
+    eventsEmptyUpcoming: "ଏହି ସମୟରେ କୌଣସି ଆଗାମୀ କାର୍ଯ୍ୟକ୍ରମ ନାହିଁ",
+    eventsEmptyPastText: "କାର୍ଯ୍ୟକ୍ରମ ଶେଷ ହେବା ପରେ ଏଠାକୁ ଆସେ।",
+    eventsEmptyText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି କାର୍ଯ୍ୟକ୍ରମ ନାହିଁ।",
+    partnersEmpty: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ସହଯୋଗୀ ସଂସ୍ଥା ନାହିଁ",
+    partnersEmptyText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ସହଯୋଗୀ ସଂସ୍ଥା ନାହିଁ।",
+    readMore: "ଅଧିକ ପଢ଼ନ୍ତୁ",
+    statsSuspended: "ଏହି ସଂଖ୍ୟାଗୁଡ଼ିକ ବର୍ତ୍ତମାନ ଦେଖାଯାଉନାହିଁ।",
+    pictureMissing: "ଏହି ଅଂଶ ପାଇଁ ବଛାଯାଇଥିବା ଚିତ୍ରଟି ଆଉ ଉପଲବ୍ଧ ନାହିଁ।",
+    chapterPictureMissing: "ଏହି ଅଧ୍ୟାୟ ପାଇଁ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଆଲୋକଚିତ୍ର ବଛାଯାଇନାହିଁ।",
+    researchNote: "{matched}ଟି ଗବେଷଣା କ୍ଷେତ୍ର ମଧ୍ୟରୁ {shown}ଟି ଦେଖାଯାଉଛି।",
+    peopleNote: "{plural}: ମୋଟ {matched} ଜଣଙ୍କ ମଧ୍ୟରୁ {shown} ଜଣ ଦେଖାଯାଉଛନ୍ତି।",
+    partnersNote: "{matched}ଟି ସହଯୋଗୀ ସଂସ୍ଥା ମଧ୍ୟରୁ {shown}ଟି ଦେଖାଯାଉଛି।",
+    opensInNewTab: " (ନୂଆ ଟ୍ୟାବରେ ଖୋଲେ)",
+    linkUnavailable: "ଏହି ଲିଙ୍କ ଏହି ସମୟରେ ଉପଲବ୍ଧ ନାହିଁ।",
+    peopleKinds: {
+      all: "ବ୍ୟକ୍ତି",
+      FACULTY: "ଅଧ୍ୟାପକ",
+      SCIENTIST: "ବୈଜ୍ଞାନିକ",
+      RESEARCHER: "ଗବେଷକ",
+      STUDENT: "ଛାତ୍ରଛାତ୍ରୀ",
+      STAFF: "କର୍ମଚାରୀ",
+      VISITOR: "ଅତିଥି",
+      ALUMNUS: "ପୂର୍ବତନ ସଦସ୍ୟ",
+      DC_HANDICRAFTS: "ଉନ୍ନୟନ କମିଶନର (ହସ୍ତଶିଳ୍ପ)ଙ୍କ ପ୍ରୋଫାଇଲ"
+    },
+    bannerPictureMissing: "ଏହି ବ୍ୟାନର ପାଇଁ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଆଲୋକଚିତ୍ର ବଛାଯାଇନାହିଁ।",
+    stagePictureMissing: "ଏହି ପର୍ଯ୍ୟାୟ ପାଇଁ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଆଲୋକଚିତ୍ର ବଛାଯାଇନାହିଁ।",
+    cardPictureMissing: "ଏହି କାର୍ଡ ପାଇଁ ବଛାଯାଇଥିବା ଆଲୋକଚିତ୍ରଟି ଆଉ ଉପଲବ୍ଧ ନାହିଁ।",
+    railEmpty: "ଏହି ଧାଡ଼ିରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି କାର୍ଡ ଯୋଡ଼ାଯାଇନାହିଁ।",
+    railLabel: "{name} — ସ୍କ୍ରୋଲ୍ କରିହେଉଥିବା ଧାଡ଼ି",
+    railCardNoTitle: "ଏହି କାର୍ଡରେ ଲିଙ୍କ ଅଛି କିନ୍ତୁ ଶୀର୍ଷକ ନାହିଁ, ତେଣୁ ଏହାକୁ ଲିଙ୍କ ଭାବରେ ଦେଖାଯାଉନାହିଁ।",
+    mapUnplaced: {
+      one: "{count}ଟି କାରୁଶିଳ୍ପ ଏଭଳି ସ୍ଥାନରୁ ଆସିଛି, ଯାହା ମାନଚିତ୍ରରେ ଦେଖାଯାଉନାହିଁ।",
+      other: "{count}ଟି କାରୁଶିଳ୍ପ ଏଭଳି ସ୍ଥାନରୁ ଆସିଛି, ଯେଉଁଗୁଡ଼ିକ ମାନଚିତ୍ରରେ ଦେଖାଯାଉନାହିଁ।"
+    },
+    galleryEmptyAlbums: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ଆଲବମ୍ ନାହିଁ",
+    galleryEmptyPictures: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ଚିତ୍ର ନାହିଁ",
+    galleryEmptyAlbumsText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ଆଲବମ୍ ନାହିଁ।",
+    galleryEmptyPicturesText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ଚିତ୍ର ନାହିଁ।",
+    downloadsEmptyCategory: "{category}: ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଫାଇଲ ନାହିଁ",
+    downloadsEmpty: "ଏପର୍ଯ୍ୟନ୍ତ ଡାଉନଲୋଡ୍ ପାଇଁ କୌଣସି ଫାଇଲ ନାହିଁ",
+    downloadsEmptyText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ଫାଇଲ ନାହିଁ।",
+    publicationsEmptyKind: "{kind}: ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କିଛି ନାହିଁ",
+    publicationsEmpty: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ପ୍ରକାଶନ ନାହିଁ",
+    publicationsEmptyText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ପ୍ରକାଶନ ନାହିଁ।",
+    publicationKindPlurals: {
+      JOURNAL_ARTICLE: "ପତ୍ରିକା ପ୍ରବନ୍ଧ",
+      CONFERENCE_PAPER: "ସମ୍ମିଳନୀ ଗବେଷଣାପତ୍ର",
+      BOOK: "ପୁସ୍ତକ",
+      BOOK_CHAPTER: "ପୁସ୍ତକର ଅଧ୍ୟାୟ",
+      PATENT: "ପେଟେଣ୍ଟ",
+      DATASET: "ଡାଟାସେଟ୍",
+      SOFTWARE: "ସଫ୍ଟୱେୟାର",
+      PREPRINT: "ପ୍ରିପ୍ରିଣ୍ଟ",
+      THESIS: "ଗବେଷଣା ନିବନ୍ଧ",
+      REPORT: "ପ୍ରତିବେଦନ",
+      FLYER: "ପ୍ରଚାରପତ୍ର",
+      BOOKLET: "ପୁସ୍ତିକା"
+    },
+    videoMissing: "ଏହି ଭିଡିଓ ଏହି ସମୟରେ ଉପଲବ୍ଧ ନାହିଁ।",
+    steps: {
+      open: "ବର୍ତ୍ତମାନ ଖୋଲା",
+      closed: "ବନ୍ଦ",
+      coming: "ଏପର୍ଯ୍ୟନ୍ତ ଖୋଲିନାହିଁ",
+      closingDate: "ଶେଷ ତାରିଖ:",
+      closesIn: "{count} ଦିନରେ ବନ୍ଦ ହେବ",
+      closesTomorrow: "ଆସନ୍ତାକାଲି ବନ୍ଦ ହେବ",
+      closesToday: "ଆଜି ବନ୍ଦ ହେବ",
+      passedYesterday: "ଏହି ସମୟସୀମା ଗତକାଲି ଶେଷ ହେଲା",
+      passedAgo: "ଏହି ସମୟସୀମା {count} ଦିନ ପୂର୍ବରୁ ଶେଷ ହେଲା",
+      openStep: "ଏହି ପଦକ୍ଷେପ ଖୋଲନ୍ତୁ"
+    },
+    pillars: {
+      bases: "ଜୀବନ୍ତ ସଂଗ୍ରହ",
+      field: "କ୍ଷେତ୍ର-ଅଭିଲେଖ",
+      systems: "ବୁଦ୍ଧିମତ୍ତାର ସ୍ତର"
+    },
+    pillarLines: {
+      bases: "କେନ୍ଦ୍ର ପାଖରେ ଥିବା ପ୍ରତ୍ୟେକ ସାମଗ୍ରୀ, କୌଶଳ ଏବଂ ନକ୍ସା — ସଂରଚିତ ରୂପରେ ରଖାଯାଇଛି, ସନ୍ଧାନଯୋଗ୍ୟ।",
+      field: "କ୍ଷେତ୍ର-ଅଧ୍ୟୟନ ଯାହା ନେଇ ଆସେ — ଯେଉଁ ସ୍ଥାନ, ଯେଉଁ ହାତ ଏବଂ ଯେଉଁ ପ୍ରସଙ୍ଗରୁ ଆସିଛି, ତାହା ସହିତ ତାଲିକାଭୁକ୍ତ।",
+      systems: "ସେହି ସ୍ତର, ଯାହା ଏ ସମସ୍ତ ଉପରେ ବିଚାର କରେ ଏବଂ ଅଭିଲେଖଗୁଡ଼ିକୁ ଯୋଡ଼ି ନୂଆ ପ୍ରଶ୍ନର ଉତ୍ତର ଦିଏ।"
+    },
+    fallbackHeadings: {
+      DOWNLOADS: "ଡାଉନଲୋଡ୍",
+      EVENT_SHOWCASE: "କାର୍ଯ୍ୟକ୍ରମ",
+      GALLERY: "ଗ୍ୟାଲେରୀ",
+      NEWS_SHOWCASE: "ସମାଚାର",
+      PARTNER_LOGOS: "ସହଯୋଗୀ ସଂସ୍ଥା",
+      PEOPLE_SHOWCASE: "ବ୍ୟକ୍ତିବର୍ଗ",
+      PROJECT_SHOWCASE: "ପ୍ରକଳ୍ପ",
+      PUBLICATION_LIST: "ପ୍ରକାଶନ",
+      FAQ: "ପ୍ରଶ୍ନ ଏବଂ ଉତ୍ତର",
+      LINK_GRID: "ଲିଙ୍କ",
+      PLATFORM_PILLARS: "ମଞ୍ଚର ସ୍ତମ୍ଭ",
+      PROCESS_STEPS: "ଏହା କିପରି ତିଆରି ହୁଏ",
+      STATS: "ମୁଖ୍ୟ ପରିସଂଖ୍ୟାନ",
+      TIMELINE: "ସମୟରେଖା",
+      HORIZONTAL_RAIL: "କାର୍ଡର ଧାଡ଼ି",
+      ACTION_STEPS: "ଅନୁସରଣ କରିବାକୁ ଥିବା ପଦକ୍ଷେପ",
+      FEATURE_GRID: "ମୁଖ୍ୟ ବୈଶିଷ୍ଟ୍ୟ"
+    },
+    timelineLabel: "{heading} — ସମୟରେଖା",
+    chapterOf: "{total}ଟି ଅଧ୍ୟାୟ ମଧ୍ୟରୁ ଅଧ୍ୟାୟ {index}"
+  },
+  indiaMap: {
+    crafts: { one: "{count}ଟି କାରୁଶିଳ୍ପ", other: "{count}ଟି କାରୁଶିଳ୍ପ" },
+    including: ", ଯେଉଁଥିରେ {name} ମଧ୍ୟ ଅଛି",
+    contactSheet: "କଣ୍ଟାକ୍ଟ ସିଟ୍: {title}"
+  },
+  video: {
+    untitled: "ଭିଡିଓ",
+    frameUntitled: "ସଂଯୋଜିତ ମାଧ୍ୟମ",
+    play: "ଚଲାନ୍ତୁ: ",
+    watch: "ଏହି ଭିଡିଓ ଦେଖନ୍ତୁ",
+    loadsFrom: "ଏହାକୁ ଚଲାଇଲେ ପ୍ଲେୟାର {host}ରୁ ଲୋଡ୍ ହୁଏ।",
+    unavailable: "ଏହି ଭିଡିଓ ଏହି ସମୟରେ ଉପଲବ୍ଧ ନାହିଁ।",
+    stopDocked: "{title} ବନ୍ଦ କରନ୍ତୁ ଏବଂ କୋଣର ପ୍ଲେୟାର ବନ୍ଦ କରନ୍ତୁ",
+    captions: "ଉପଶୀର୍ଷକ",
+    cannotPlay: "ଏହି ଭିଡିଓ ଏହି ବ୍ରାଉଜରରେ ଚଲାଯାଇପାରିବ ନାହିଁ।",
+    downloadInstead: "ଏହା ବଦଳରେ ଫାଇଲଟି ଡାଉନଲୋଡ୍ କରନ୍ତୁ",
+    speed: "ଗତି",
+    normalSpeed: "ସାଧାରଣ",
+    openFile: "ଭିଡିଓ ଫାଇଲ ଖୋଲନ୍ତୁ",
+    docked: "ଏହି ଭିଡିଓ ସ୍କ୍ରିନର କୋଣରେ ଚାଲୁଛି। ଏହାକୁ ପୁଣି ଏଠାକୁ ଆଣିବା ପାଇଁ ସ୍କ୍ରୋଲ୍ କରି ଏହି ସ୍ଥାନକୁ ଫେରନ୍ତୁ।"
+  },
+  richText: {
+    callouts: { note: "ଟିପ୍ପଣୀ", tip: "ପରାମର୍ଶ", warning: "ସତର୍କତା", danger: "ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ" },
+    linkToSection: "ଏହି ଅଂଶର ଲିଙ୍କ",
+    imageMissing: "ଏହି ଚିତ୍ର ଉପଲବ୍ଧ ନାହିଁ। ଏହାର ଫାଇଲ ହୁଏତ ଅନ୍ୟତ୍ର ନିଆଯାଇଛି ବା ହଟାଇ ଦିଆଯାଇଛି।",
+    table: "ସାରଣୀ",
+    seeFootnote: " — ପାଦଟୀକା {index} ଦେଖନ୍ତୁ",
+    footnotes: "ପାଦଟୀକା",
+    backToFootnote: "ପାଠରେ ପାଦଟୀକା {index}କୁ ଫେରନ୍ତୁ"
+  },
+  carousel: {
+    turnLeft: "କାର୍ଡଗୁଡ଼ିକୁ ବାମକୁ ଘୁରାନ୍ତୁ",
+    turnRight: "କାର୍ଡଗୁଡ଼ିକୁ ଡାହାଣକୁ ଘୁରାନ୍ତୁ",
+    noPicture: "ଏହି କାର୍ଡ ପାଇଁ କୌଣସି ଆଲୋକଚିତ୍ର ବଛାଯାଇନାହିଁ।"
+  },
+  select: {
+    options: "ବିକଳ୍ପ",
+    optionsNamed: "{label}: ବିକଳ୍ପ",
+    filter: "ବିକଳ୍ପ ଫିଲ୍ଟର କରନ୍ତୁ",
+    filterNamed: "{label}: ବିକଳ୍ପ ଫିଲ୍ଟର କରନ୍ତୁ",
+    filterPlaceholder: "ଫିଲ୍ଟର କରିବା ପାଇଁ ଲେଖନ୍ତୁ",
+    noMatches: "କୌଣସି ମେଳ ମିଳିଲା ନାହିଁ",
+    count: "{count}ଟି ବିକଳ୍ପ",
+    matching: "{total}ଟି ବିକଳ୍ପ ମଧ୍ୟରୁ {count}ଟି “{query}” ସହିତ ମେଳ ଖାଏ",
+    capped: "{total}ଟି ମଧ୍ୟରୁ ପ୍ରଥମ {shown}ଟି ଦେଖାଯାଉଛି। ତାଲିକା ଛୋଟ କରିବା ପାଇଁ ଲେଖିଚାଲନ୍ତୁ।",
+    clearSearch: "ସନ୍ଧାନ ହଟାନ୍ତୁ"
+  },
+  tagList: {
+    more: "+ଆଉ {count}ଟି"
+  }
+};

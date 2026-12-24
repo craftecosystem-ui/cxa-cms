@@ -45,7 +45,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { History, RotateCcw } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/Skeleton";
+import { fill, plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, publicPathname, type Locale } from "@/lib/i18n/locales";
+import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
 import { clamp, cn } from "@/lib/utils";
+
+type TimelineStrings = typeof craftExplorerEn.timeline;
 
 /** One bar of the distribution strip. */
 export interface CraftTimelineBucket {
@@ -74,6 +79,9 @@ export interface CraftTimelineProps {
   /** Query keys. Must match what the page reads. */
   fromParam?: string;
   toParam?: string;
+  strings?: TimelineStrings;
+  /** Chooses the one/other wording of each count sentence. */
+  locale?: Locale;
   className?: string;
 }
 
@@ -94,9 +102,9 @@ interface YearWindow {
  * earliest record is 1740, "1740 CE" is pedantry, and on one that starts at 2600 BCE a bare "400" is
  * ambiguous.
  */
-function formatYear(year: number, spansBce: boolean): string {
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return spansBce ? `${year} CE` : String(year);
+function formatYear(year: number, spansBce: boolean, strings: TimelineStrings): string {
+  if (year < 0) return fill(strings.bce, { year: String(Math.abs(year)) });
+  return spansBce ? fill(strings.ce, { year: String(year) }) : String(year);
 }
 
 /** Compare two query strings by MEANING: the keys are deleted and re-appended, so order shifts. */
@@ -120,10 +128,12 @@ function CraftTimelineControls({
   buckets = [],
   fromParam = "from",
   toParam = "to",
+  strings = craftExplorerEn.timeline,
+  locale = DEFAULT_LOCALE,
   className
 }: CraftTimelineProps) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
   const params = useSearchParams();
   const uid = useId();
 
@@ -222,23 +232,13 @@ function CraftTimelineControls({
    * window is narrowed these crafts have been EXCLUDED, and while it is not they are simply in the list
    * without a place on the timeline. One sentence covering both would have to be vague about which.
    */
+  const year = (value: number) => formatYear(value, spansBce, strings);
   const undatedSentence =
-    undatedCount > 0 ? (
-      narrowed ? (
-        <>
-          {undatedCount} {undatedCount === 1 ? "craft" : "crafts"} matching the other filters{" "}
-          {undatedCount === 1 ? "has" : "have"} no recorded origin year, so{" "}
-          {undatedCount === 1 ? "it is" : "they are"} not shown while the timeline is narrowed — a
-          craft with no date cannot honestly be placed inside a window.
-        </>
-      ) : (
-        <>
-          {undatedCount} {undatedCount === 1 ? "craft" : "crafts"} in this selection{" "}
-          {undatedCount === 1 ? "has" : "have"} no recorded origin year.{" "}
-          {undatedCount === 1 ? "It is" : "They are"} in the list, and not on this timeline.
-        </>
-      )
-    ) : null;
+    undatedCount > 0
+      ? plural(locale, narrowed ? strings.undatedHidden : strings.undatedListed, undatedCount, {
+          n: String(undatedCount)
+        })
+      : null;
 
   return (
     <section
@@ -249,14 +249,18 @@ function CraftTimelineControls({
         <div className="min-w-0">
           <p id={groupLabelId} className="field-label flex items-center gap-1.5">
             <History aria-hidden="true" className="h-3.5 w-3.5" />
-            Period
+            {strings.heading}
           </p>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-700">
             {datedCount === 0
-              ? "No published craft has a recorded origin year yet, so there is nothing to place on a timeline."
+              ? strings.noDates
               : narrowed
-                ? `Showing crafts dated between ${formatYear(active.from, spansBce)} and ${formatYear(active.to, spansBce)}.`
-                : `${datedCount} dated ${datedCount === 1 ? "craft" : "crafts"}, from ${formatYear(min, spansBce)} to ${formatYear(max, spansBce)}.`}
+                ? fill(strings.window, { from: year(active.from), to: year(active.to) })
+                : plural(locale, strings.span, datedCount, {
+                    n: String(datedCount),
+                    from: year(min),
+                    to: year(max)
+                  })}
           </p>
         </div>
 
@@ -267,7 +271,7 @@ function CraftTimelineControls({
             className="field-button-ghost"
           >
             <RotateCcw aria-hidden="true" className="h-4 w-4 shrink-0" />
-            Whole period
+            {strings.reset}
           </button>
         ) : null}
       </div>
@@ -281,7 +285,7 @@ function CraftTimelineControls({
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor={earliestId} className="field-label block">
-                Earliest year
+                {strings.earliest}
               </label>
               <input
                 id={earliestId}
@@ -293,17 +297,17 @@ function CraftTimelineControls({
                 step={1}
                 value={active.from}
                 onChange={onEarliestChange}
-                aria-valuetext={formatYear(active.from, spansBce)}
+                aria-valuetext={year(active.from)}
                 className="mt-2 w-full accent-purple-700"
               />
               <p aria-hidden="true" className="mt-1 text-sm font-medium tabular-nums text-ink-900">
-                {formatYear(active.from, spansBce)}
+                {year(active.from)}
               </p>
             </div>
 
             <div>
               <label htmlFor={latestId} className="field-label block">
-                Latest year
+                {strings.latest}
               </label>
               <input
                 id={latestId}
@@ -313,11 +317,11 @@ function CraftTimelineControls({
                 step={1}
                 value={active.to}
                 onChange={onLatestChange}
-                aria-valuetext={formatYear(active.to, spansBce)}
+                aria-valuetext={year(active.to)}
                 className="mt-2 w-full accent-purple-700"
               />
               <p aria-hidden="true" className="mt-1 text-sm font-medium tabular-nums text-ink-900">
-                {formatYear(active.to, spansBce)}
+                {year(active.to)}
               </p>
             </div>
           </div>
@@ -327,10 +331,7 @@ function CraftTimelineControls({
       {undatedSentence || excludedByWindow > 0 ? (
         <div className="mt-4 flex flex-col gap-2 border-t border-line-200 pt-4 text-sm leading-relaxed text-ink-500">
           {excludedByWindow > 0 ? (
-            <p>
-              {excludedByWindow} dated {excludedByWindow === 1 ? "craft falls" : "crafts fall"} outside
-              this window and {excludedByWindow === 1 ? "is" : "are"} not listed.
-            </p>
+            <p>{plural(locale, strings.outside, excludedByWindow, { n: String(excludedByWindow) })}</p>
           ) : null}
           {undatedSentence ? <p>{undatedSentence}</p> : null}
         </div>
@@ -391,7 +392,7 @@ export function CraftTimeline(props: CraftTimelineProps) {
     <Suspense
       fallback={
         <div className={cn("rounded-lg border border-line-200 bg-surface-50 p-5", props.className)}>
-          <Skeleton lines={2} label="Loading the period control…" />
+          <Skeleton lines={2} label={(props.strings ?? craftExplorerEn.timeline).loading} />
         </div>
       }
     >

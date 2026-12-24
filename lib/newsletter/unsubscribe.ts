@@ -1,7 +1,8 @@
 import "server-only";
 
 import { db } from "@/lib/db";
-import { sendUnsubscribeReceipt } from "@/lib/newsletter/delivery";
+import type { Locale } from "@/lib/i18n/locales";
+import { sendUnsubscribeReceipt, subscriberLocale } from "@/lib/newsletter/delivery";
 import type { NewsletterTokenSubscriber } from "@/lib/newsletter/tokens";
 
 /**
@@ -22,6 +23,24 @@ export type UnsubscribeOutcome =
   /** This call moved it to UNSUBSCRIBED. */
   | "unsubscribed";
 
+/**
+ * The outcome, with the subscriber's stored language when there is a subscriber: the page that answers
+ * is in that language, whichever language's page the button was pressed on. `null` exactly when there is
+ * no row to read it from.
+ */
+export type UnsubscribeResult =
+  | { outcome: "not-found"; locale: null }
+  | { outcome: "already" | "unsubscribed"; locale: Locale };
+
+/**
+ * The stored language of the subscriber a token names, for the one-click GET's redirect; `null` for no
+ * row or an erased one. Only reads, so a link scanner's fetch changes nothing.
+ */
+export async function subscriberLanguage(subscriber: NewsletterTokenSubscriber): Promise<Locale | null> {
+  const row = await db.orm.public.NewsletterSubscriber.where(subscriber).select("locale", "deletedAt").first();
+  return row && row.deletedAt === null ? subscriberLocale(row.locale) : null;
+}
+
 export async function unsubscribeAddress(
   subscriber: NewsletterTokenSubscriber,
   options: {
@@ -34,13 +53,14 @@ export async function unsubscribeAddress(
      */
     receipt: boolean;
   }
-): Promise<UnsubscribeOutcome> {
+): Promise<UnsubscribeResult> {
   const row = await db.orm.public.NewsletterSubscriber.where(subscriber)
-    .select("id", "email", "emailKey", "status", "deletedAt")
+    .select("id", "email", "emailKey", "status", "deletedAt", "locale")
     .first();
 
-  if (!row || row.deletedAt !== null) return "not-found";
-  if (row.status === "UNSUBSCRIBED") return "already";
+  if (!row || row.deletedAt !== null) return { outcome: "not-found", locale: null };
+  const locale = subscriberLocale(row.locale);
+  if (row.status === "UNSUBSCRIBED") return { outcome: "already", locale };
 
   const changed = await db.orm.public.NewsletterSubscriber.where({ id: row.id, deletedAt: null })
     .where((candidate) => candidate.status.in(["PENDING", "CONFIRMED"]))
@@ -52,7 +72,7 @@ export async function unsubscribeAddress(
       confirmationExpiresAt: null
     });
 
-  if (changed === 0) return "already";
+  if (changed === 0) return { outcome: "already", locale };
 
   /**
    * Anything still queued for this address is now addressed to somebody who asked to stop. The drain
@@ -63,8 +83,8 @@ export async function unsubscribeAddress(
     .updateAndCount({ state: "SUPPRESSED", error: "The subscriber unsubscribed before this was sent." });
 
   if (options.receipt && row.status === "CONFIRMED") {
-    await sendUnsubscribeReceipt({ to: row.email, emailKey: row.emailKey, subscriberId: row.id });
+    await sendUnsubscribeReceipt({ to: row.email, emailKey: row.emailKey, subscriberId: row.id, locale });
   }
 
-  return "unsubscribed";
+  return { outcome: "unsubscribed", locale };
 }
