@@ -1,9 +1,9 @@
 import "server-only";
 
-import type { Prisma } from "@prisma/client";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 
 import type { TxClient } from "@/lib/audit";
-import { db, prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { syncSearchDocument } from "@/lib/studio/crud";
 
 /**
@@ -22,48 +22,53 @@ const DRAIN_BUDGET_MS = 20_000;
 export type QueuedEntityType = "post" | "event";
 
 /** A twin of the select in `news/[id]/route.ts`. A column missing here loses a field from the index. */
-const POST_INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  excerpt: true,
-  body: true,
-  mdx: true,
-  status: true,
-  publishedAt: true,
-  publishAt: true,
-  unpublishAt: true,
-  deletedAt: true,
-  category: { select: { name: true } },
-  tags: { select: { tag: { select: { name: true } } } }
-} as const satisfies Prisma.PostSelect;
+export const POST_INDEX = db.orm.public.Post.fragment((posts) =>
+  posts
+    .select(
+      "id",
+      "slug",
+      "title",
+      "subtitle",
+      "excerpt",
+      "body",
+      "mdx",
+      "status",
+      "publishedAt",
+      "publishAt",
+      "unpublishAt",
+      "deletedAt"
+    )
+    .include("category", (category) => category.select("name"))
+    .include("tags", (tags) => tags.select("tagId").include("tag", (tag) => tag.select("name")))
+);
 
 /** A twin of the select in `news/tags/[id]/route.ts`: the columns `searchDocFromEvent` reads. */
-const EVENT_INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  summary: true,
-  body: true,
-  mode: true,
-  venue: true,
-  address: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true,
-  tags: { select: { tag: { select: { name: true } } } }
-} as const satisfies Prisma.CoeEventSelect;
+export const EVENT_INDEX = db.orm.public.CoeEvent.fragment((events) =>
+  events
+    .select(
+      "id",
+      "slug",
+      "title",
+      "subtitle",
+      "summary",
+      "body",
+      "mode",
+      "venue",
+      "address",
+      "status",
+      "publishedAt",
+      "deletedAt"
+    )
+    .include("tags", (tags) => tags.select("tagId").include("tag", (tag) => tag.select("name")))
+);
 
 /** Queue records for the cron to re-index. A record already queued stays queued once. */
 export async function queueReindex(tx: TxClient, entityType: QueuedEntityType, ids: readonly string[]): Promise<number> {
   if (ids.length === 0) return 0;
-  const queued = await tx.searchReindexQueue.createMany({
-    data: ids.map((entityId) => ({ entityType, entityId })),
-    skipDuplicates: true
-  });
-  return queued.count;
+  return tx.orm.public.SearchReindexQueue.createAndCount(
+    ids.map((entityId) => ({ entityType, entityId })),
+    { onConflict: "skip" }
+  );
 }
 
 /**
@@ -86,19 +91,19 @@ export async function drainReindexQueue(): Promise<{ indexed: number; remaining:
     const postIds = chunk.filter((row) => row.entityType === "post").map((row) => row.entityId);
     const eventIds = chunk.filter((row) => row.entityType === "event").map((row) => row.entityId);
 
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       const now = new Date();
       if (postIds.length > 0) {
-        const rows = await tx.post.findMany({ where: { id: { in: postIds } }, select: POST_INDEX_SELECT });
+        const rows = await tx.orm.public.Post.where((post) => post.id.in(postIds)).with(POST_INDEX).all();
         for (const row of rows) await syncSearchDocument(tx, "post", row, now);
       }
       if (eventIds.length > 0) {
-        const rows = await tx.coeEvent.findMany({ where: { id: { in: eventIds } }, select: EVENT_INDEX_SELECT });
+        const rows = await tx.orm.public.CoeEvent.where((event) => event.id.in(eventIds)).with(EVENT_INDEX).all();
         for (const row of rows) await syncSearchDocument(tx, "event", row, now);
       }
-      await tx.searchReindexQueue.deleteMany({
-        where: { OR: chunk.map((row) => ({ entityType: row.entityType, entityId: row.entityId })) }
-      });
+      await tx.orm.public.SearchReindexQueue.where((entry) =>
+        or(...chunk.map((row) => and(entry.entityType.eq(row.entityType), entry.entityId.eq(row.entityId))))
+      ).deleteAndCount();
     });
     indexed += chunk.length;
   }

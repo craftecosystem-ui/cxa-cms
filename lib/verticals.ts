@@ -3,6 +3,8 @@ import "server-only";
 import { badRequest, forbidden } from "@/lib/api";
 import { writeAuditMany, type AuditContext, type TxClient } from "@/lib/audit";
 import { prisma } from "@/lib/db";
+import { all, type Condition } from "@prisma/orm-postgres/orm-client";
+import type { Contract } from "@/prisma/contract.d";
 import { indexDocument, searchDocFromFile } from "@/lib/search/index";
 import { Prisma, type ContentStatus } from "@prisma/client";
 import {
@@ -32,6 +34,17 @@ const KIND_NOUNS: Record<VerticalKind, { plural: string; base: string }> = {
 
 export function verticalWhere(scope: VerticalScope): { researchAreaId?: { in: string[] } } {
   return scope.all ? {} : { researchAreaId: { in: [...scope.areaIds] } };
+}
+
+/**
+ * `verticalWhere` for Prisma 8, as one condition for `.where(...)`: a contributor sees only the records
+ * of their own research areas. An empty list of areas matches nothing (`in` of no values is FALSE), and
+ * a record filed under no area is excluded. Everybody else matches every row.
+ */
+export function verticalFilter(scope: VerticalScope) {
+  const areaIds = scope.all ? null : [...scope.areaIds];
+  return (row: { readonly researchAreaId: { in(values: string[]): Condition<Contract> } }) =>
+    areaIds === null ? all() : row.researchAreaId.in(areaIds);
 }
 
 export function requireVerticalScope(subject: PermissionSubject, kind: VerticalKind): VerticalScope {

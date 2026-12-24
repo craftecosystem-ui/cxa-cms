@@ -1,6 +1,5 @@
 import "server-only";
-import type { Prisma } from "@prisma/client";
-import { db, prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import type { TxClient } from "@/lib/audit";
 import { isLive, type PublishableFields } from "@/lib/content";
 import { richTextToPlainText } from "@/lib/richtext";
@@ -29,7 +28,7 @@ import { truncateWords, unique } from "@/lib/utils";
  *
  *  3. **Every writer takes a `TxClient`.** Indexing joins the same transaction as the write it
  *     describes, so a rolled-back save cannot leave a search result pointing at content that does
- *     not exist. `prisma` itself satisfies `TxClient`, so a caller with no transaction can pass it
+ *     not exist. `db` itself satisfies `TxClient`, so a caller with no transaction can pass it
  *     directly.
  *
  * Soft-deleted rows are never indexed: `reindexAll` skips them and a delete route calls
@@ -302,12 +301,17 @@ export function plainTextFromMdx(mdx: string | null | undefined): string {
 }
 
 /**
- * The row Prisma writes, built once so `indexDocument` and `reindexAll` cannot drift apart.
+ * The upsert that writes one document, built once so `indexDocument` and `reindexAll` cannot drift apart.
+ *
+ * `updatedAt` is written on BOTH sides, by hand. `reindexAll`'s sweep deletes every document whose
+ * `updatedAt` is older than the run, so an upsert that left it alone would delete what it had just
+ * re-indexed. Prisma 7's `@updatedAt` set it on every upsert; this does not depend on Prisma 8 doing the
+ * same for the conflict branch.
  *
  * `body` is the concatenation the full-text expression in lib/search/query.ts reads — see decision 2
  * in the header for why the keywords are in it.
  */
-function upsertArgs(input: SearchDocumentInput): Prisma.SearchDocumentUpsertArgs {
+function upsertArgs(input: SearchDocumentInput) {
   const keywords = cleanKeywords(input.keywords);
   const title = collapse(input.title) || `Untitled ${SEARCH_TYPE_LABELS[input.entityType].toLowerCase()}`;
   const summary = collapse(input.summary ?? "");
@@ -319,13 +323,14 @@ function upsertArgs(input: SearchDocumentInput): Prisma.SearchDocumentUpsertArgs
     body: merged.length > MAX_BODY_CHARS ? merged.slice(0, MAX_BODY_CHARS) : merged,
     url: input.url,
     keywords,
-    isPublished: input.isPublished
+    isPublished: input.isPublished,
+    updatedAt: new Date()
   };
 
   return {
-    where: { entityType_entityId: { entityType: input.entityType, entityId: input.entityId } },
     create: { entityType: input.entityType, entityId: input.entityId, ...fields },
-    update: fields
+    update: fields,
+    conflictOn: ["entityType", "entityId"] as const
   };
 }
 
@@ -336,22 +341,22 @@ function upsertArgs(input: SearchDocumentInput): Prisma.SearchDocumentUpsertArgs
  * checked for existence first would race with a concurrent save on the same entity.
  */
 export async function indexDocument(client: TxClient, input: SearchDocumentInput): Promise<void> {
-  await client.searchDocument.upsert(upsertArgs(input));
+  await client.orm.public.SearchDocument.upsert(upsertArgs(input));
 }
 
 /**
  * Drop a document.
  *
- * `deleteMany`, not `delete`: deleting a row that was never indexed must be a no-op. `delete` throws
- * P2025 when nothing matches, which inside a transaction would roll back the deletion of the entity
- * itself — the content would survive because its search row did not.
+ * A counted delete: deleting a row that was never indexed must be a no-op. (Prisma 7's `delete` threw
+ * P2025 when nothing matched, which inside a transaction would have rolled back the deletion of the
+ * entity itself — the content would survive because its search row did not.)
  */
 export async function removeDocument(
   client: TxClient,
   entityType: SearchEntityType,
   entityId: string
 ): Promise<void> {
-  await client.searchDocument.deleteMany({ where: { entityType, entityId } });
+  await client.orm.public.SearchDocument.where({ entityType, entityId }).deleteAndCount();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -772,7 +777,11 @@ async function indexSource<T extends { id: string }>(source: IndexSource<T>): Pr
     const rows = await source.page(cursor, REINDEX_BATCH);
     if (rows.length === 0) break;
 
-    await prisma.$transaction(rows.map((row) => prisma.searchDocument.upsert(upsertArgs(source.toDocument(row)))));
+    // One transaction per batch, its upserts awaited one after another: a transaction runs one
+    // statement at a time.
+    await db.transaction(async (tx) => {
+      for (const row of rows) await tx.orm.public.SearchDocument.upsert(upsertArgs(source.toDocument(row)));
+    });
     count += rows.length;
 
     // The bound is proved by the length check above, but `noUncheckedIndexedAccess` cannot see that,
@@ -1022,8 +1031,8 @@ function buildSources(now: Date): ErasedSource[] {
  * Rebuild the whole index, for the studio's maintenance panel.
  *
  * The sweep at the end is the subtle part. Stale rows — entities deleted while the index was stale,
- * or types that have been retired — are identified by `updatedAt < startedAt`: Prisma's `@updatedAt`
- * bumps on every upsert whether or not a value changed, so anything this run touched has a newer
+ * or types that have been retired — are identified by `updatedAt < startedAt`: `upsertArgs` writes
+ * `updatedAt` on every upsert whether or not a value changed, so anything this run touched has a newer
  * timestamp and anything it did not is by definition no longer indexable. That is bounded and needs
  * no giant `NOT IN` list. It also does the right thing under concurrency — a save that lands
  * mid-rebuild writes `now` and survives the sweep.
