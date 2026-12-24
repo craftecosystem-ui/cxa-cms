@@ -14,7 +14,7 @@ import {
 
 import { Reveal } from "@/components/motion/Reveal";
 import { PageHero } from "@/components/site/PageHero";
-import { LanguageLinks } from "@/components/site/LanguageMenu";
+import { LanguagePicker } from "@/components/site/LanguagePicker";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { PREFIXED_LOCALES, languageList } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/seo";
@@ -204,8 +204,11 @@ export default function AccessibilityPage() {
               That opens the panel. The same control sits in the floating bar at the top of every page,
               immediately after the search icon; up there it is the icon alone, with no visible word,
               though it is still named &ldquo;Accessibility&rdquo; for a screen reader or voice control.
-              Both open the identical set of controls; there is no separate settings screen and nothing
-              to sign in to.
+              Both open the identical set of controls, and the one at the top also holds the site&rsquo;s{" "}
+              <a href="#languages" className={ANCHOR_LINK}>
+                language
+              </a>
+              ; there is no separate settings screen and nothing to sign in to.
             </p>
 
             <dl className="mt-6 divide-y divide-line-200 border-y border-line-200">
@@ -420,14 +423,15 @@ export default function AccessibilityPage() {
 
           <div className="shell-narrow mt-6 px-0">
             <p className="prose-measure text-base leading-relaxed text-ink-700">
-              The languages control in the floating bar at the top of every page, beside search, opens
-              the same page in another language, and so do the links below. The choice is kept in this
-              browser, so an English address you visit later opens in that language; choosing English
-              ends that. Text not yet translated is shown in English, and a line at the top of the page
-              says so.
+              The <strong>Accessibility</strong> control in the floating bar at the top of every page
+              opens with a Language section: type a language&rsquo;s name, in English or in its own
+              script, and choose it to open the same page in that language. The list below is the same
+              one. The choice is kept in this browser, so an English address you visit later opens in
+              that language; choosing English ends that. Text not yet translated is shown in English, and
+              a line at the top of the page says so.
             </p>
-            {/* The menu's own list, so both offer the same languages and both remember the choice. */}
-            <LanguageLinks className="mt-6 max-w-sm" />
+            {/* The menu's own picker, so both offer the same languages and both remember the choice. */}
+            <LanguagePicker className="mt-6 max-w-md" />
           </div>
         </Reveal>
 

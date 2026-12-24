@@ -3,9 +3,11 @@
 /**
  * AccessibilityMenu — the popover that flips theme, reduced motion, larger text and high contrast.
  *
- * It appears twice: in the public footer (opening upwards) and in the studio top bar (opening
- * downwards). Both mount the same component; `side` and `align` are the only difference, because two
- * copies of these four controls would drift the moment one gained a fifth.
+ * It appears in the public header (opening downwards, with the site's language picker as its first
+ * section), in the public footer (opening upwards) and in the studio top bar. All three mount the same
+ * component; `side`, `align` and the optional `language` section are the only difference, because two
+ * copies of these four controls would drift the moment one gained a fifth. The studio passes no
+ * `language`: it is English only.
  *
  * THE CONTROLS ARE REAL `<button role="switch" aria-checked>` ELEMENTS WITH VISIBLE LABELS. A styled
  * `<div>` with a click handler is invisible to a screen reader and unreachable by keyboard; a switch
@@ -32,7 +34,8 @@ import {
   useId,
   useRef,
   useState,
-  type KeyboardEvent as ReactKeyboardEvent
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode
 } from "react";
 import { Accessibility, Monitor, Moon, Sun, X, type LucideIcon } from "lucide-react";
 
@@ -51,6 +54,11 @@ export interface AccessibilityMenuProps {
   showLabel?: boolean;
   /** The menu's words in the page's language. English when absent, as in the studio. */
   strings?: (typeof chromeEn)["accessibility"];
+  /**
+   * A first section, drawn only while the panel is open and handed the function that closes it: the
+   * site's language picker, in the header. Absent in the footer and the studio.
+   */
+  language?: (close: () => void) => ReactNode;
 }
 
 // Complete literal class strings — a name assembled by concatenation is purged (contract §5).
@@ -90,7 +98,8 @@ export function AccessibilityMenu({
   align = "end",
   side = "bottom",
   showLabel = false,
-  strings = chromeEn.accessibility
+  strings = chromeEn.accessibility,
+  language
 }: AccessibilityMenuProps) {
   const { preferences, setPreference, setTheme } = usePreferences();
   const [open, setOpen] = useState(false);
@@ -204,6 +213,9 @@ export function AccessibilityMenu({
           tabIndex={-1}
           className={cn(
             "absolute z-70 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-line-200 bg-card p-4 shadow-panel",
+            // With the language list the panel can be taller than a phone's screen, so it scrolls
+            // inside the screen rather than running off it; the header it opens from is fixed.
+            language && "max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain sm:w-80",
             SIDE_CLASS[side],
             ALIGN_CLASS[align]
           )}
@@ -224,7 +236,9 @@ export function AccessibilityMenu({
             </button>
           </div>
 
-          <div className="mt-4">
+          {language ? <div className="mt-4">{language(close)}</div> : null}
+
+          <div className={cn("mt-4", language && "border-t border-line-200 pt-4")}>
             <p id={themeLabelId} className="field-label">
               {strings.theme}
             </p>

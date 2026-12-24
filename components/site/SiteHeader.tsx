@@ -112,7 +112,7 @@ import {
 import { AccessibilityMenu } from "@/components/ui/AccessibilityMenu";
 import { SiteBrand } from "@/components/site/SiteBrand";
 import { EXTERNAL_LINK_PROPS, NavSheet } from "@/components/site/NavSheet";
-import { LanguageMenu, type LanguageMenuProps } from "@/components/site/LanguageMenu";
+import { LanguagePicker, type LanguagePickerStrings } from "@/components/site/LanguagePicker";
 import { DEFAULT_LOCALE, localizeHref, publicPathname, stripLocale, type Locale } from "@/lib/i18n/locales";
 import { en as chromeEn } from "@/lib/i18n/messages/chrome/en";
 
@@ -525,7 +525,12 @@ export interface SiteHeaderProps {
   /** The page's language. The labels in `items` arrive already translated and their links localized. */
   locale?: Locale;
   messages?: HeaderMessages;
-  languageMenu?: LanguageMenuProps;
+  /**
+   * The language picker's words in the page's language, for the Language section of the accessibility
+   * menu. Absent on English pages, where the picker reads its English default, so an English page's
+   * payload carries no picker words at all.
+   */
+  languagePicker?: LanguagePickerStrings;
 }
 
 export function SiteHeader({
@@ -534,7 +539,7 @@ export function SiteHeader({
   features,
   social,
   peopleGroups,
-  languageMenu,
+  languagePicker,
   locale = DEFAULT_LOCALE,
   messages = chromeEn
 }: SiteHeaderProps) {
@@ -762,9 +767,13 @@ export function SiteHeader({
               The socials now ride with About and Research rather than in a lane of their own, which is
               the entire point of the change.
             */}
-            {languageMenu ? <LanguageMenu {...languageMenu} /> : null}
-
-            <AccessibilityMenu side="bottom" align="end" strings={messages.accessibility} />
+            {/* The site's language is the first section of this menu, drawn only while it is open. */}
+            <AccessibilityMenu
+              side="bottom"
+              align="end"
+              strings={messages.accessibility}
+              language={(close) => <LanguagePicker heading strings={languagePicker} onChosen={close} />}
+            />
 
             <button
               ref={hamburgerRef}

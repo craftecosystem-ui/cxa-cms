@@ -277,7 +277,7 @@ export default async function SiteLayout({
             navSheet: messages.chrome.navSheet,
             accessibility: messages.chrome.accessibility
           }}
-          languageMenu={{ strings: messages.common.languageMenu }}
+          languagePicker={locale === DEFAULT_LOCALE ? undefined : messages.common.languagePicker}
         />
 
         {/*

@@ -8,11 +8,18 @@ export const en = {
   home: "Home",
   opensInNewTab: "(opens in a new tab)",
   skipToContent: "Skip to content",
-  languageMenu: {
-    trigger: "Language",
-    title: "Language of this site",
-    close: "Close language settings",
-    remembered: "Your choice is kept in this browser."
+  languagePicker: {
+    title: "Language",
+    find: "Find a language",
+    placeholder: "Find a language, in any script",
+    count: { one: "{count} language", other: "{count} languages" },
+    noMatches: "No matches",
+    noLanguageMatches: "No language matches “{query}”.",
+    showAll: "Show all {count}",
+    suggested: "Suggested",
+    all: "All languages",
+    list: "Languages",
+    untranslated: "Pages not yet translated stay in English."
   },
   inEnglish: {
     some: "Some of this page's text is in English.",

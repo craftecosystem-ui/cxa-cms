@@ -1053,16 +1053,45 @@ or alternates, because their address carries a token.
   `data-script` outside English, and no script involved. The language boot script (`lib/i18n/boot.ts`) is rendered on English pages only, where it
   does nothing but the remembered-language redirect (§8.4).
 
-### 8.4 The language menu
+### 8.4 The language picker
 
-`LanguageMenu` sits in the header beside the display settings: a button with a language icon and the
-current code in capitals (`EN`, `HI`, `BN`) whose accessible name is "Language: English" in the page's
-language. It opens a small panel listing every served language, its name in its own script and
-direction (marked `data-language-name`) with its English name beneath; each option is a link to the
-same page in that language, with `hreflang`, `lang` and `aria-current`. The list scrolls once it is
-taller than the panel allows; the arrow keys, Home and End move between its options, and Escape and a
-click outside close it. The Accessibility page offers the same list (`LanguageLinks`), which
-remembers the choice the same way.
+The language is chosen in the header's accessibility menu, not a control of its own: `SiteHeader`
+hands `AccessibilityMenu` a `language` section, which renders `LanguagePicker`
+(components/site/LanguagePicker.tsx) as the panel's first section, above the theme. That header menu is
+the only one with it. The footer's copy of the menu and the studio's (English only) pass no
+`language`. Like the rest of the panel, the section is drawn only while the menu is open, so a closed
+menu adds nothing to a page's HTML. On a phone the panel scrolls inside the screen
+(`max-h-[calc(100dvh-6rem)]`) and so does the list.
+
+The picker is a search box (`role="combobox"`, `aria-autocomplete="list"`, `aria-activedescendant`)
+over a `role="listbox"`. A polite live count above the box reads "3 languages", or the number a
+search leaves, in the page's plural forms.
+
+- With no search, the list has two groups. "Suggested" holds the current language first, then the
+  others of English, Hindi and Bengali. "All languages" holds every other served language, A to Z by
+  English name.
+- A search lists what it matches as one A-to-Z list, with the matched letters marked. It matches a
+  language's own name, its English name, its code and tag, its name in the page's language
+  (`Intl.DisplayNames`), and its script's name in either language, so "Devanagari" finds every
+  language written in it.
+- When nothing matches, the list gives way to "No language matches …" and a button that shows them
+  all again.
+
+Each option is the language's name in its own script, with `lang`, `dir` for right-to-left and
+`data-language-name`, and its English name beside it. The current option has `aria-selected="true"`
+and a tick. Focus stays in the box while you navigate:
+
+- the arrow keys, Home and End move through the options;
+- Enter chooses;
+- Escape first clears a search, and only then closes the menu, which returns focus to its button.
+
+Choosing stores the language and opens the same page in it (`router.push`). The picker lists
+`LOCALES`, so a language appears in it the moment it is served, and nothing in it assumes three.
+The Accessibility page shows the same picker in its Languages section, with the page's English words.
+
+The picker's words are `common.languagePicker`. On a language page the layout hands them to the header
+in that language. On an English page it hands nothing, and the picker reads its English default from
+`common/en.ts`, so an English page's payload carries none of them.
 
 The choice is remembered without a prompt: choosing a language stores it in `localStorage`
 (`cxa_language`), and on a later visit to an English address the boot script sends the reader to the
@@ -1102,13 +1131,13 @@ classes of all thirteen — on `<html>`, and `globals.css` rebuilds every stack 
 `html[data-script]` with the page's own face first and the other twelve after it, so a name in another
 script is drawn in its own face. A page downloads a face only once it draws a character of its script.
 Under `html[data-script]`, text that is not `lang="en"` loses its tracking and its drop cap, headings
-get 1.35 line height, and the Arabic-script pages get a deeper type scale (Urdu the deepest).
+get 1.35 line height, and the Arabic-script pages get a deeper type scale (Urdu and Kashmiri, in Nastaliq, the deepest).
 
-The language menu names every language in its own script on every page, English included. Those
+The language picker names every language in its own script on every page, English included. Those
 names are set in "CxA Language Names" (`[data-language-name]`): plain `@font-face` rules in
 `globals.css` over twelve tiny files, one per script, cut by the fetcher to exactly the letters of the
-names in `lib/i18n/locales.ts` (35 KB in all). An English page fetches one only when it paints a name:
-the open menu, or the list on the Accessibility page.
+names in `lib/i18n/locales.ts` (24 KB in all). An English page fetches one only when it paints a name:
+the open menu, or the picker on the Accessibility page.
 `npm run font-check` fails when a name changes and the files have not been cut again.
 
 ### 8.11 Right to left

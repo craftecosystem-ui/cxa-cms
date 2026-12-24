@@ -4,7 +4,7 @@ import { LANGUAGE_STORAGE_KEY, PREFIXED_LOCALES } from "@/lib/i18n/locales";
  * Runs before first paint, as the English site layout's first element (so never in the studio, and
  * never on a language page, whose `<html lang>` is rendered by its own root layout).
  *
- * On an English address, a reader who chose another language in the switcher is sent to the same page
+ * On an English address, a reader who chose another language in the picker is sent to the same page
  * in that language — the remembered choice, with no prompt. Any served language: the list is
  * `PREFIXED_LOCALES`, so a code stored for a language that is not (or no longer) served is ignored. Nothing is stored unless the reader picked a
  * language, so a crawler, a first visit and anyone who chose English are never redirected. Search

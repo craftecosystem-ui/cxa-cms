@@ -5,11 +5,18 @@ export const bn: Translation<typeof en> = {
   home: "মূল পাতা",
   opensInNewTab: "(নতুন ট্যাবে খোলে)",
   skipToContent: "মূল বিষয়বস্তুতে যান",
-  languageMenu: {
-    trigger: "ভাষা",
-    title: "এই সাইটের ভাষা",
-    close: "ভাষার সেটিং বন্ধ করুন",
-    remembered: "আপনার পছন্দ এই ব্রাউজারেই রাখা থাকে।"
+  languagePicker: {
+    title: "ভাষা",
+    find: "ভাষা খুঁজুন",
+    placeholder: "যেকোনো লিপিতে ভাষা খুঁজুন",
+    count: { one: "{count}টি ভাষা", other: "{count}টি ভাষা" },
+    noMatches: "কোনো ফল নেই",
+    noLanguageMatches: "“{query}”-এর সঙ্গে মেলে এমন কোনো ভাষা পাওয়া যায়নি।",
+    showAll: "সব {count}টি দেখান",
+    suggested: "প্রস্তাবিত",
+    all: "সব ভাষা",
+    list: "ভাষাসমূহ",
+    untranslated: "যে পাতাগুলি এখনও অনুবাদ হয়নি, সেগুলি ইংরেজিতেই থাকে।"
   },
   inEnglish: {
     some: "এই পাতার কিছু লেখা ইংরেজিতে রয়েছে।",

@@ -15,7 +15,7 @@ import { en as errorsEn } from "@/lib/i18n/messages/errors/en";
  * internal page link is rewritten to its `/hi` (or other language's) address once it is on screen — so hovering,
  * copying and opening in a new tab all give the localized URL — and a plain click is routed there
  * too, because `next/link` navigates to the href it was given rather than the one in the DOM. A link
- * carrying `hreflang` (the language switcher) is left exactly as written. The navigation, footer and
+ * carrying `hreflang` is left exactly as written. The navigation, footer and
  * key pages are rendered with localized hrefs on the server already; this is the safety net under
  * everything else.
  *
