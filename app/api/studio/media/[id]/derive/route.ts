@@ -69,6 +69,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
     throw badRequest("None of the smaller versions could be written to storage, so nothing was changed. Try again in a minute.");
   }
   const made = result.variants.map((variant) => variant.objectKey);
+  const { blurDataUrl } = result;
 
   const auditContext: AuditContext = {
     actor: { id: user.id, email: user.email },
@@ -103,7 +104,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
         data: {
           width: result.width,
           height: result.height,
-          ...(result.blurDataUrl ? { blurDataUrl: result.blurDataUrl } : {})
+          ...(blurDataUrl ? { blurDataUrl } : {})
         }
       });
       await tx.mediaVariant.createMany({
