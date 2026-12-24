@@ -19,4 +19,16 @@ export const ur: Translation<typeof en> = {
     publications: "مطبوعات",
     explore: "یہ میدان دیکھیں"
   },
+  index: {
+    titleThree: "ہر دستکاری کو سمجھنے کے تین طریقے۔",
+    deck: "ہر میدان اپنے پروجیکٹس، مطبوعات اور افراد کو یکجا کرتا ہے۔",
+    area: "میدان {number}",
+    projects: { one: "پروجیکٹ", other: "پروجیکٹس" },
+    publications: { one: "اشاعت", other: "مطبوعات" },
+    projectsLabel: { one: "اس میدان میں {count} پروجیکٹ", other: "اس میدان میں {count} پروجیکٹس" },
+    publicationsLabel: { one: "اس میدان میں {count} اشاعت", other: "اس میدان میں {count} مطبوعات" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "دستکاری کی سائنس",
+    scienceText: "ہر مواد کیا کرتا ہے اور کیوں، یہ KalaVigyan پر پڑھیں۔"
+  }
 };

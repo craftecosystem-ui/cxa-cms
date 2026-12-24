@@ -19,4 +19,16 @@ export const ta: Translation<typeof en> = {
     publications: "வெளியீடுகள்",
     explore: "இந்தப் பகுதியை ஆராய்க"
   },
+  index: {
+    titleThree: "ஒவ்வொரு கைவினையையும் அறிய மூன்று வழிகள்.",
+    deck: "ஒவ்வொரு பகுதியும் அதன் சொந்தத் திட்டங்களையும் வெளியீடுகளையும் நபர்களையும் ஒன்றிணைக்கிறது.",
+    area: "பகுதி {number}",
+    projects: { one: "திட்டம்", other: "திட்டங்கள்" },
+    publications: { one: "வெளியீடு", other: "வெளியீடுகள்" },
+    projectsLabel: { one: "இந்தப் பகுதியில் {count} திட்டம்", other: "இந்தப் பகுதியில் {count} திட்டங்கள்" },
+    publicationsLabel: { one: "இந்தப் பகுதியில் {count} வெளியீடு", other: "இந்தப் பகுதியில் {count} வெளியீடுகள்" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "கைவினையின் அறிவியல்",
+    scienceText: "ஒவ்வொரு மூலப்பொருளும் என்ன செய்கிறது, ஏன் என்பதை KalaVigyan தளத்தில் வாசிக்கலாம்."
+  }
 };

@@ -78,7 +78,19 @@ export const brx: Translation<typeof en> = {
       "/credits": "सावगारिनि साबायखर"
     },
     allRightsReserved: "गासैबो मोन्थायानो बेंजानाय।",
-    builtInHouse: "मिरुनि गेजेरावनो बानायनाय आरो सम्भालनाय।"
+    builtInHouse: "मिरुनि गेजेरावनो बानायनाय आरो सम्भालनाय।",
+    newsletterEyebrow: "खौरां लाइजाम",
+    newsletterTitle: "बोसोरआव माखासे लाइजाम।",
+    newsletterNote: "मिरुआ मा रेबगान्थि खालामबाय, मा दिहुनबाय आरो मा फिन मोजां खालामबाय। गुबुन जेबो नङा।",
+    newsletterQuiet: "फोगोमनो थाखाय मोनसे इमेइल। जायखि लाइजामआव खौरां लाइजाम बन्द खालामनो मोनसे क्लिक।",
+    subscribe: "मुं थिसन",
+    write: "मिरुनो लिर",
+    socialLabel: "गुबुन जायगायाव मिरु",
+    partnersHeading: "बाहागोदार",
+    partnerName: "जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’",
+    partnerLine: "जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’, जि-जोम बिफान, भारत सोरखार",
+    copyright: "© {year} {name}, आइआइटि खरगपुर।",
+    homeLabel: "{name}, गाहाय बिलाइ"
   },
   announcement: {
     region: "मिथिसारहोनाय",

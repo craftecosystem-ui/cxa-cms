@@ -19,4 +19,16 @@ export const brx: Translation<typeof en> = {
     publications: "दिहुन्नायफोर",
     explore: "बे बिथिंखौ नायसं"
   },
+  index: {
+    titleThree: "जायखि सिल्पखौ बुजिनायनि मोनथाम राहा।",
+    deck: "जायखि बिथिंआ गावनि सानखांखिफोर, दिहुन्नायफोर आरो सुबुंफोरखौ लोगोसे लाबोयो।",
+    area: "बिथिं {number}",
+    projects: { one: "सानखांखि", other: "सानखांखि" },
+    publications: { one: "दिहुन्नाय", other: "दिहुन्नाय" },
+    projectsLabel: { one: "बे बिथिंआव {count} सानखांखि", other: "बे बिथिंआव {count} सानखांखि" },
+    publicationsLabel: { one: "बे बिथिंआव {count} दिहुन्नाय", other: "बे बिथिंआव {count} दिहुन्नाय" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "सिल्पनि बिगियान",
+    scienceText: "जायखि मुवाआ मा मावो आरो मानो, बेखौ KalaVigyan आव फरा।"
+  }
 };
