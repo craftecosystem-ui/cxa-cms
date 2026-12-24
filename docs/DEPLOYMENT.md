@@ -191,11 +191,34 @@ Every part of the first one is load-bearing:
   verifies the chain but not the host name. ⚠ **If Supabase moves the project to a chain this root does
   not sign, every query fails with a certificate error.** The one-step way back is
   `&sslaccept=accept_invalid_certs` on `DATABASE_URL` (Vercel, and the repository secret for the ops
-  workflows): encrypted, not verified, as before; then add the new root to `lib/prisma-adapter.ts`.
+  workflows): encrypted, not verified, as before; then bundle the new root as below.
   The CLI also ships a `prod-ca-2025.crt`, a different key under the same name, which no pooler
   presented on that date and which is not bundled. `prisma migrate deploy` runs in Prisma's own engine,
   which does not use the adapter: `DIRECT_DATABASE_URL` stays encrypted and unverified. CI's and
   Docker's URLs carry no `sslmode` and connect in plain text, as before.
+- **The `DB certificate watch` workflow** (`db-ca-watch.yml`, 02:41 UTC daily, and on any pull request
+  that touches `lib/prisma-adapter.ts`) opens TLS to the host of `DATABASE_URL` on its port and on 5432,
+  never logging in, and verifies the chain against the same roots the adapter trusts, read from that
+  file. Red means the pooler now presents a chain the site refuses; the annotation names the issuer,
+  and the log lists every certificate's SHA-256. By hand: `node scripts/ops/check-db-ca.ts
+  aws-1-ap-south-1.pooler.supabase.com:6543`.
+
+  **Bundling the 2025 root**, before a move if Supabase announces one, or at once if the watch turns
+  red:
+
+  1. Download the root from the dashboard (Project Settings → Database → SSL Configuration). Take its
+     SHA-256 with `openssl x509 -in prod-ca-2025.crt -noout -fingerprint -sha256` and check it against a
+     second source: the CLI's copy (`supabase/cli`,
+     `apps/cli/src/command-internal/supabase-ca-templates/prod-ca-2025.ts`) and, once it is served, the
+     root the watch's log lists. The CLI's copy on 2026-12-24 was
+     `5F:9B:77:95:1A:7A:A1:30:3F:9B:58:EE:A9:BF:A8:9E:35:8C:FD:C1:5F:97:86:FF:10:D4:93:0A:72:2C:9A:E2`,
+     valid 2025-09-03 to 2035-09-01. Both roots are named `Supabase Root 2021 CA`; only the fingerprint
+     tells them apart.
+  2. In `lib/prisma-adapter.ts`, add `SUPABASE_ROOT_2025_CA` beside the 2021 constant, in the same
+     form (one string per PEM line, `.join("\n")`, with the fingerprint and expiry in its comment), and
+     put it in `DATABASE_TRUST` ahead of Node's list. Keep the 2021 root until no pooler presents it.
+  3. The pull request runs the watch against the live pooler with both roots; it must stay green.
+     Deploy, then take `sslaccept=accept_invalid_certs` back off `DATABASE_URL` if it was set.
 
 The second URL is the **session pooler on port 5432 of the same host**, one server connection for the
 whole session, which is what `prisma migrate deploy` needs. It is not the "direct connection" Supabase
