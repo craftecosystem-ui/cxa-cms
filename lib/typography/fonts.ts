@@ -14,10 +14,9 @@
  * a slant the browser invents, which on a serif shears the strokes instead of redrawing them.
  * `hasTrueItalic` is the field to check before letting a block set a book title.
  *
- * TOTAL SHIPPED WEIGHT: 880 KB across 22 files.
- * Nothing like that is downloaded per page: `app/layout.tsx` preloads only the three faces every page
- * is set in — Inter, Plus Jakarta Sans and Source Serif 4, the last because `houseTypesetSchema`
- * defaults the body face to it — and every other face is fetched by the browser when, and only when, a
+ * TOTAL SHIPPED WEIGHT: 870 KB across 22 files.
+ * Nothing like that is downloaded per page: `app/layout.tsx` preloads only Plus Jakarta Sans, the face
+ * every page's text leads with, and every other face is fetched by the browser when, and only when, a
  * glyph is actually painted with it. Declaring a CSS variable does not fetch a file.
  *
  * Every face here is under a licence that permits self-hosting and redistribution inside a product.
@@ -120,23 +119,20 @@ export const FONT_FACES: readonly FontFace[] = [
     licenceUrl: "https://openfontlicense.org/open-font-license-official-text/",
     upstream: "https://github.com/rsms/inter",
     version: "bundled",
-    weightRange: "100 900",
-    weightMin: 100,
+    weightRange: "400 900",
+    weightMin: 400,
     weightMax: 900,
     hasTrueItalic: false,
-    preload: true,
-    bytes: 48256,
+    preload: false,
+    bytes: 37960,
     files: [
-      { path: "fonts/inter-latin-var.woff2", style: "normal", bytes: 48256, sha256: "3100e775e8616cd2" }
+      { path: "fonts/inter-latin-var.woff2", style: "normal", bytes: 37960, sha256: "cda75376220bec36" }
     ]
   },
   {
     id: "jakarta",
     family: "Plus Jakarta Sans",
     role: "sans",
-    // `body` and `caption` were added when the owner made Jakarta the site's ONE voice — it now
-    // carries the interface (`font-sans` is Jakarta-first), the default reading face, and the
-    // headings it always carried.
     usage: ["body", "caption", "heading", "eyebrow"],
     cssVariable: "--font-jakarta",
     fontClass: "font-display",
@@ -175,7 +171,7 @@ export const FONT_FACES: readonly FontFace[] = [
     weightMin: 200,
     weightMax: 900,
     hasTrueItalic: true,
-    preload: true,
+    preload: false,
     bytes: 102340,
     files: [
       { path: "fonts/source-serif-4-latin-var.woff2", style: "normal", bytes: 50824, sha256: "c1df4596be502923" },
@@ -595,4 +591,4 @@ export function pairingFaces(
 }
 
 /** Total bytes of every face in the library. Nothing loads all of it; this is the shelf, not the page. */
-export const TYPE_LIBRARY_BYTES = 900844;
+export const TYPE_LIBRARY_BYTES = 890548;

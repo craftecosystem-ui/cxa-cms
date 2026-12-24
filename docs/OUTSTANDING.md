@@ -63,25 +63,17 @@ a client-side navigation fetching them together), the stitched edges' mask as on
 story bead's lookup table. These were measured and NOT done, each for a stated reason, so nobody has to
 measure them again:
 
-1. **Fonts (175 KB on every page).** Four latin-subset variable files: Source Serif 4 (50 KB) and its
-   italic (51 KB), Inter (47 KB), Plus Jakarta Sans (27 KB), all preloaded. Two invisible savings remain:
-   narrowing each variable font's weight axis to the weights the CSS uses (~35–70 KB, glyphs unchanged),
-   and not preloading the italic. The second needs a check of where italic text appears above the fold
-   first, or that text could draw a frame in the fallback face.
-2. **framer-motion's `LazyMotion`.** Same library, same behaviour, but the header's layout animation
+1. **framer-motion's `LazyMotion`.** Same library, same behaviour, but the header's layout animation
    needs the `domMax` feature bundle, so loading features up front saves only ~5–10 KB; loading them
    later would delay entrance animations, which is a visible change. Left as it is.
-3. **The RSC payload.** 177 KB uncompressed on the homepage, 37% of the HTML, and it is the React tree
+2. **The RSC payload.** 177 KB uncompressed on the homepage, 37% of the HTML, and it is the React tree
    itself — 723 `className` strings and the element structure hydration needs. No oversized data rides
    in it (blur placeholders 0.5 KB, image keys 0.9 KB, JSON-LD 2.7 KB), so there is nothing to trim
    without changing the markup.
-4. **Cold starts on the remaining dynamic routes** (the listings, studio, APIs): Vercel's Fluid
+3. **Cold starts on the remaining dynamic routes** (the listings, studio, APIs): Vercel's Fluid
    compute, the platform's answer to them, is already on for the project (`resourceConfig.fluid`,
    checked 2026-11-23). Nothing further on the application side.
-5. **The hero headline is invisible until its animation script loads.** On a slow phone that delays the
-   page's largest paint; fixing it changes the first frame of the entrance animation, so it is a design
-   decision, not an invisible optimisation.
-6. **The seven listings still render per request** (news, events, publications, projects, gallery,
+4. **The seven listings still render per request** (news, events, publications, projects, gallery,
    craft explorer, search: 0.28–0.35 s to first byte, cold starts up to 2.4 s, against ~0.15–0.2 s for
    a cached page). They read their filters from the query string, which makes a page dynamic. A split
    was built and REVERTED before shipping: the bare URL as a static page, with filtered URLs rewritten to
@@ -112,7 +104,7 @@ measure them again:
      `Math.random()`, which fail a prerender outright.
 
    Revisit only if the listings grow slow in a way people notice.
-7. **Per-page targeting of the cache refresh** (refreshing only the pages a record appears on, as the
+5. **Per-page targeting of the cache refresh** (refreshing only the pages a record appears on, as the
    KalaVigyan frontend does). Not worth it at this size: every page's header reads shared data and blocks
    can show any collection, so most publishes touch most pages anyway, and a hand-kept map of which page
    shows what is exactly what would one day miss an edit. Revisit if the site grows to thousands of pages
