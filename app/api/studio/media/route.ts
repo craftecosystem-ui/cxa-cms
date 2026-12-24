@@ -1,10 +1,19 @@
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import {
+  and,
+  or,
+  type Condition,
+  type ModelAccessor,
+  type ModelCallbackTools
+} from "@prisma/orm-postgres/orm-client";
+import type { Contract } from "@/prisma/contract.d";
+import { db } from "@/lib/db";
 import { ok, parseQuery, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { withMediaLocks } from "@/lib/verticals";
+import { MEDIA_VARIANTS } from "@/lib/media/select";
 import { canUseMediaLibrary } from "@/lib/permissions";
+import { contains } from "@/lib/sql";
 
 /**
  * The media library's list.
@@ -130,73 +139,76 @@ function readFilters(request: Request): MediaListFilters {
   };
 }
 
-/** Every relation that can point at an asset. `{ none: {} }` on all of them is "referenced by nothing". */
-const UNREFERENCED: Prisma.MediaAssetWhereInput = {
-  userAvatars: { none: {} },
-  pageSeoImages: { none: {} },
-  personPhotos: { none: {} },
-  projectCovers: { none: {} },
-  projectGallery: { none: {} },
-  postCovers: { none: {} },
-  eventCovers: { none: {} },
-  eventGallery: { none: {} },
-  partnerLogos: { none: {} },
-  craftImages: { none: {} },
-  craftCovers: { none: {} },
-  albumCovers: { none: {} },
-  albumItems: { none: {} },
-  researchAreaCovers: { none: {} },
-  collections: { none: {} }
-};
+/** One condition of the list's filter. Every one of them must hold. */
+type AssetClause = (
+  asset: ModelAccessor<Contract, "MediaAsset", "public">,
+  tools: ModelCallbackTools<Contract, "MediaAsset", "public">
+) => Condition<Contract>;
 
-const VARIANT_SELECT = {
-  select: { label: true, format: true, objectKey: true, width: true },
-  orderBy: { width: "asc" as const }
-};
+/** Every relation that can point at an asset. `none()` on all of them is "referenced by nothing". */
+const UNREFERENCED: AssetClause = (asset) =>
+  and(
+    asset.userAvatars.none(),
+    asset.pageSeoImages.none(),
+    asset.personPhotos.none(),
+    asset.projectCovers.none(),
+    asset.projectGallery.none(),
+    asset.postCovers.none(),
+    asset.eventCovers.none(),
+    asset.eventGallery.none(),
+    asset.partnerLogos.none(),
+    asset.craftImages.none(),
+    asset.craftCovers.none(),
+    asset.albumCovers.none(),
+    asset.albumItems.none(),
+    asset.researchAreaCovers.none(),
+    asset.collections.none()
+  );
 
-function buildWhere(query: MediaListFilters): Prisma.MediaAssetWhereInput {
-  // The recycle bin is filtered out everywhere. A soft-deleted asset belongs to /studio/recycle-bin,
-  // and a library that offered it would be offering a file that no longer appears on the site.
-  const where: Prisma.MediaAssetWhereInput = { deletedAt: null };
-  const and: Prisma.MediaAssetWhereInput[] = [];
+/** The list's filter: the live library, narrowed by every condition the query asks for. */
+function matchingAssets(query: MediaListFilters) {
+  const clauses: AssetClause[] = [];
 
-  if (query.kind) where.kind = query.kind;
+  const { kind, folder, tag, q } = query;
 
-  if (query.folder === NO_FOLDER) where.folderId = null;
-  else if (query.folder) where.folderId = query.folder;
+  if (kind) clauses.push((asset) => asset.kind.eq(kind));
 
-  if (query.tag) where.tags = { has: query.tag };
+  if (folder === NO_FOLDER) clauses.push((asset) => asset.folderId.isNull());
+  else if (folder) clauses.push((asset) => asset.folderId.eq(folder));
 
-  if (query.q && query.q.length > 0) {
+  if (tag) clauses.push((asset, { fns }) => fns.raw`${tag} = ANY(${asset.tags})`.returns("pg/bool@1"));
+
+  if (q && q.length > 0) {
     // The filename first, because that is what somebody who uploaded it remembers. The description and
     // caption are searched too — an editor looking for "the indigo dyeing photograph" typed the
     // description, not "IMG_0421.jpg".
-    and.push({
-      OR: [
-        { fileName: { contains: query.q, mode: "insensitive" } },
-        { altText: { contains: query.q, mode: "insensitive" } },
-        { caption: { contains: query.q, mode: "insensitive" } },
-        { credit: { contains: query.q, mode: "insensitive" } },
-        { tags: { has: query.q } }
-      ]
-    });
+    clauses.push((asset, { fns }) =>
+      or(
+        asset.fileName.ilike(contains(q)),
+        asset.altText.ilike(contains(q)),
+        asset.caption.ilike(contains(q)),
+        asset.credit.ilike(contains(q)),
+        fns.raw`${q} = ANY(${asset.tags})`.returns("pg/bool@1")
+      )
+    );
   }
 
   if (query.alt === "missing") {
-    where.altText = null;
+    clauses.push((asset) => asset.altText.isNull());
   } else if (query.alt === "decorative") {
-    where.altText = "";
+    clauses.push((asset) => asset.altText.eq(""));
   } else if (query.alt === "described") {
     // Spelled out as two conditions rather than one `not`. On a nullable column a single `<> ''`
     // comparison is NULL-unsafe, and which way it falls is a fact about the driver rather than about
     // the intent — so the intent is written down.
-    and.push({ altText: { not: null } }, { altText: { not: "" } });
+    clauses.push((asset) => and(asset.altText.isNotNull(), asset.altText.neq("")));
   }
 
-  if (query.unused) Object.assign(where, UNREFERENCED);
+  if (query.unused) clauses.push(UNREFERENCED);
 
-  if (and.length > 0) where.AND = and;
-  return where;
+  // The recycle bin is filtered out everywhere. A soft-deleted asset belongs to /studio/recycle-bin,
+  // and a library that offered it would be offering a file that no longer appears on the site.
+  return clauses.reduce((assets, clause) => assets.where(clause), db.orm.public.MediaAsset.where({ deletedAt: null }));
 }
 
 export const GET = route(async (request: Request) => {
@@ -208,48 +220,39 @@ export const GET = route(async (request: Request) => {
   );
 
   const query = readFilters(request);
-  const where = buildWhere(query);
+  const matching = matchingAssets(query);
 
-  const orderBy: Prisma.MediaAssetOrderByWithRelationInput[] =
-    query.sort === "name"
-      ? [{ fileName: query.dir }, { id: "asc" }]
-      : query.sort === "size"
-        ? [{ byteSize: query.dir }, { id: "asc" }]
-        : [{ createdAt: query.dir }, { id: "asc" }];
+  // The chosen column, then `id` ascending whatever the direction, so the order is total.
+  const column = query.sort === "name" ? "fileName" : query.sort === "size" ? "byteSize" : "createdAt";
+  const direction = query.dir;
 
-  const items = await prisma.mediaAsset.findMany({
-    where,
-    orderBy,
-    skip: (query.page - 1) * query.pageSize,
-    take: query.pageSize,
-    include: { variants: VARIANT_SELECT }
-  });
+  const items = await matching
+    .orderBy([(asset) => asset[column][direction](), (asset) => asset.id.asc()])
+    .offset((query.page - 1) * query.pageSize)
+    .limit(query.pageSize)
+    .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+    .all();
 
   // The count. For the ordinary filters a plain `count` is cheap; for `unused` it is a dozen subqueries
   // over the whole table, so it is bounded and the bound is declared.
   let total: number;
   let totalIsLowerBound = false;
   if (query.unused) {
-    const ids = await prisma.mediaAsset.findMany({
-      where,
-      select: { id: true },
-      take: UNUSED_COUNT_CAP + 1
-    });
+    const ids = await matching.select("id").limit(UNUSED_COUNT_CAP + 1).all();
     totalIsLowerBound = ids.length > UNUSED_COUNT_CAP;
     total = totalIsLowerBound ? UNUSED_COUNT_CAP : ids.length;
   } else {
-    total = await prisma.mediaAsset.count({ where });
+    total = (await matching.aggregate((count) => ({ n: count.count() }))).n;
   }
 
   // Two counts, not one. See the header.
-  const backlogWhere = {
-    deletedAt: null,
-    kind: { in: ["IMAGE", "PANORAMA"] as const }
-  } satisfies Prisma.MediaAssetWhereInput;
+  const backlog = db.orm.public.MediaAsset.where({ deletedAt: null }).where((asset) =>
+    asset.kind.in(["IMAGE", "PANORAMA"])
+  );
 
-  const [missing, decorative] = await Promise.all([
-    prisma.mediaAsset.count({ where: { ...backlogWhere, altText: null } }),
-    prisma.mediaAsset.count({ where: { ...backlogWhere, altText: "" } })
+  const [{ missing }, { decorative }] = await Promise.all([
+    backlog.where({ altText: null }).aggregate((count) => ({ missing: count.count() })),
+    backlog.where({ altText: "" }).aggregate((count) => ({ decorative: count.count() }))
   ]);
 
   return ok({

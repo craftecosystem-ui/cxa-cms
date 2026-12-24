@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import type { MediaKind, Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import type { MediaKind } from "@/lib/enums";
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   badRequest,
@@ -16,7 +17,7 @@ import {
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { assertOwnMediaChange } from "@/lib/verticals";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { canUseMediaLibrary } from "@/lib/permissions";
 import {
   confirmUploadedObject,
@@ -157,10 +158,12 @@ const KIND_LABELS: Record<MediaKind, string> = {
   PANORAMA: "a panorama"
 };
 
-const VARIANT_SELECT = {
-  select: { label: true, format: true, objectKey: true, width: true },
-  orderBy: { width: "asc" as const }
-};
+/** Every column of the asset and its variants, smallest first: the `StudioMediaAsset` the grid holds. */
+const WITH_VARIANTS = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
+
+type AssetWithVariants = CollectionRowOf<ReturnType<typeof WITH_VARIANTS>>;
 
 const ReplaceBody = z.object({
   objectKey: z.string().trim().min(1).max(1024),
@@ -255,25 +258,26 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
     );
   }
 
-  const asset = await prisma.mediaAsset.findFirst({
-    // The recycle bin is out of scope: replacing the file behind a deleted row would put new bytes
-    // somewhere nothing on the site can see, and the restore would then bring back a different picture.
-    where: { id, deletedAt: null },
-    select: {
-      // The image columns come from the one shared media select (lib/media/select.ts) rather than a
+  // The recycle bin is out of scope: replacing the file behind a deleted row would put new bytes
+  // somewhere nothing on the site can see, and the restore would then bring back a different picture.
+  const asset = await db.orm.public.MediaAsset.where({ id, deletedAt: null })
+    .select(
+      "id",
+      // The image columns come from the one shared media list (lib/media/select.ts) rather than a
       // hand-written copy, so this read cannot fall behind the next column added to a renderable image.
-      ...MEDIA_IMAGE_SELECT_WITH_ID,
+      ...MEDIA_IMAGE_COLUMNS,
       // The file's own bookkeeping, which the audit `before` records so a mistaken replacement is
-      // recoverable. `variants` is narrowed to the rows themselves: their keys are the objects this
-      // replacement abandons, and nothing here renders them.
-      kind: true,
-      fileName: true,
-      mimeType: true,
-      byteSize: true,
-      checksum: true,
-      variants: { select: { id: true, objectKey: true } }
-    }
-  });
+      // recoverable.
+      "kind",
+      "fileName",
+      "mimeType",
+      "byteSize",
+      "checksum"
+    )
+    // `variants` is narrowed to the rows themselves, in no particular order: their keys are the objects
+    // this replacement abandons, and nothing here renders them.
+    .include("variants", (variants) => variants.select("id", "objectKey"))
+    .first();
   if (!asset) throw notFound("That file");
 
   const problem = checkReplacement(contentType, asset.kind);
@@ -285,12 +289,12 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
     );
   }
 
-  // Already spoken for? The unique index on `objectKey` would refuse the write anyway, but a P2002
-  // reaches the reader as "something went wrong" and this reaches them as an explanation. The recycle bin
-  // is deliberately NOT excluded: a soft-deleted row still owns its bytes until the purge runs.
+  // Already spoken for? The unique index on `objectKey` would refuse the write anyway, but a unique
+  // violation reaches the reader as "something went wrong" and this reaches them as an explanation. The
+  // recycle bin is deliberately NOT excluded: a soft-deleted row still owns its bytes until the purge runs.
   const [takenByAsset, takenByVariant] = await Promise.all([
-    prisma.mediaAsset.findUnique({ where: { objectKey }, select: { id: true, deletedAt: true } }),
-    prisma.mediaVariant.findUnique({ where: { objectKey }, select: { assetId: true } })
+    db.orm.public.MediaAsset.where({ objectKey }).select("id", "deletedAt").first(),
+    db.orm.public.MediaVariant.where({ objectKey }).select("assetId").first()
   ]);
   if (takenByAsset) {
     throw conflict(
@@ -392,9 +396,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   // ── The row, its variants, its revision and the audit entry: one transaction ────────────────────
   let updated;
   try {
-    updated = await mutateWithHistory<
-      Prisma.MediaAssetGetPayload<{ include: { variants: typeof VARIANT_SELECT } }>
-    >(
+    updated = await mutateWithHistory<AssetWithVariants>(
       auditContext,
       {
         action: "UPDATE",
@@ -420,11 +422,11 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
       async (tx) => {
         // The old rows first. They describe derivatives of a key this asset is about to stop pointing at,
         // and `pickVariant` prefers a variant over the original — see the header.
-        await tx.mediaVariant.deleteMany({ where: { assetId: asset.id } });
+        await tx.orm.public.MediaVariant.where({ assetId: asset.id }).deleteAndCount();
 
-        await tx.mediaAsset.update({
-          where: { id: asset.id },
-          data: {
+        const moved = await tx.orm.public.MediaAsset.where({ id: asset.id })
+          .select("id")
+          .updateFirst({
             objectKey,
             fileName: body.fileName,
             mimeType: contentType,
@@ -441,26 +443,25 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
             duration: null
             /**
              * ⚠ `kind`, `altText`, `caption`, `credit`, `copyright`, `tags` and `folderId` are absent on
-             * purpose. An omitted key in a Prisma `update` leaves the column alone, and every one of
-             * those describes the SLOT rather than the bytes — the whole reason somebody replaces a file
+             * purpose. An omitted key in an update leaves the column alone, and every one of those
+             * describes the SLOT rather than the bytes — the whole reason somebody replaces a file
              * instead of uploading a new one is to keep them. `kind` is additionally guaranteed
              * unchanged by `checkReplacement` above.
              */
-          }
-        });
+          });
+        // None is the race Prisma 7's `update` threw on: the asset went while the bytes were being
+        // confirmed. It still throws, so the transaction rolls back and the derivatives are cleaned up.
+        if (moved === null) throw new Error("The file disappeared while it was being replaced.");
 
         if (variants.length > 0) {
           // Only the derivatives that actually reached storage get a row. A variant row for an object
           // that does not exist is a broken image with a healthy database.
-          await tx.mediaVariant.createMany({
-            data: variants.map((variant) => ({ assetId: asset.id, ...variant }))
-          });
+          await tx.orm.public.MediaVariant.createAndCount(
+            variants.map((variant) => ({ assetId: asset.id, ...variant }))
+          );
         }
 
-        return tx.mediaAsset.findUniqueOrThrow({
-          where: { id: asset.id },
-          include: { variants: VARIANT_SELECT }
-        });
+        return tx.orm.public.MediaAsset.where({ id: asset.id }).with(WITH_VARIANTS).firstOrThrow();
       }
     );
   } catch (error) {

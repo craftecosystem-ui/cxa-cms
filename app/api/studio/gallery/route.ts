@@ -1,16 +1,17 @@
 import { z } from "@/lib/zod";
-import { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { db } from "@/lib/db";
+import { MEDIA_IMAGE_WITH_ID } from "@/lib/media/select";
 import { canAccessStudio, canManageContent } from "@/lib/permissions";
 import {
   assertMediaAvailable,
   assertSlugAvailable,
-  binWhere,
+  binFilter,
   boundedInt,
   buildAuditContext,
   fieldProblem,
@@ -25,13 +26,13 @@ import {
   parseStudioQuery,
   publishTransition,
   requiredText,
-  resolveSort,
   screenFramingField,
   slugFromTitle,
   slugSchema,
+  sortBy,
   statusSchema,
   syncSearchDocument,
-  textSearchWhere
+  textSearch
 } from "@/lib/studio/crud";
 
 /**
@@ -130,45 +131,49 @@ const albumBodySchema = z.object({
     .default([])
 });
 
-const ALBUM_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  description: true,
-  category: true,
-  location: true,
-  credit: true,
-  happenedOn: true,
-  coverId: true,
-  // In the snapshot, for the reason written out at length on `ALBUM_SELECT` in ./[id]/route.ts: the
-  // "a rollback would hand Prisma a bare null" objection does not hold — `redact()` turns every null into
-  // `undefined` and `ownColumns()` skips those — and leaving it out meant a cover's framing appeared in no
-  // audit diff and survived a rollback that claimed to have replaced everything.
-  coverScreens: true,
-  // Both spine columns are in the snapshot, for the reason the cover's framing is: a column absent from
-  // the audit snapshot appears in no diff and survives a rollback that claimed to have replaced
-  // everything.
-  spineId: true,
-  spineScreens: true,
-  sortOrder: true,
-  status: true,
-  publishedAt: true,
-  tags: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} as const;
+const ALBUM = db.orm.public.GalleryAlbum.fragment((album) =>
+  album.select(
+    "id",
+    "slug",
+    "title",
+    "description",
+    "category",
+    "location",
+    "credit",
+    "happenedOn",
+    "coverId",
+    // In the snapshot, for the reason written out at length on `ALBUM` in ./[id]/route.ts: the "a
+    // rollback would hand the client a bare null" objection does not hold — `redact()` turns every null
+    // into `undefined` and `ownColumns()` skips those — and leaving it out meant a cover's framing appeared
+    // in no audit diff and survived a rollback that claimed to have replaced everything.
+    "coverScreens",
+    // Both spine columns are in the snapshot, for the reason the cover's framing is: a column absent from
+    // the audit snapshot appears in no diff and survives a rollback that claimed to have replaced
+    // everything.
+    "spineId",
+    "spineScreens",
+    "sortOrder",
+    "status",
+    "publishedAt",
+    "tags",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+  )
+);
 
-type AlbumRow = Prisma.GalleryAlbumGetPayload<{ select: typeof ALBUM_SELECT }>;
+type AlbumRow = CollectionRowOf<ReturnType<typeof ALBUM>>;
 
 /**
- * A nullable `Json` column takes `Prisma.JsonNull`, never a bare `null` — Prisma refuses to guess between
- * "the JSON value null" and "no value" (contract §14). An album created with nothing framed is the
- * ordinary case, so this is the path almost every create takes.
+ * A nullable `Json` column's value: `null` for nothing, which is stored as SQL NULL. An album created
+ * with nothing framed is the ordinary case, so this is the path almost every create takes.
+ *
+ * ⚠ Prisma 7 wrote the JSON value `null` here and this writes SQL NULL. Both read back as `null` through
+ * the client; only SQL that tests `IS NULL` on the column tells them apart.
  */
-function jsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === null || value === undefined) return Prisma.JsonNull;
-  return value as Prisma.InputJsonValue;
+function jsonColumn(value: unknown): JsonValue | null {
+  if (value === null || value === undefined) return null;
+  return value as JsonValue;
 }
 
 export const GET = route(async (request: Request) => {
@@ -177,48 +182,50 @@ export const GET = route(async (request: Request) => {
   const query = parseStudioQuery(request, listSchema);
   const { page, pageSize, skip, take } = pageWindow(query);
 
-  const where: Record<string, unknown> = {
-    ...binWhere(query.bin),
-    ...(query.status === "" ? {} : { status: query.status }),
-    ...(query.category === "" ? {} : { category: query.category }),
-    ...textSearchWhere(query.q, ["title", "description", "location", "credit"])
-  };
+  const status = query.status;
+  const category = query.category;
+  const matching = db.orm.public.GalleryAlbum.where(binFilter(query.bin))
+    .with((albums) => status !== "" && albums.where({ status }))
+    .with((albums) => category !== "" && albums.where({ category }))
+    .where(textSearch(query.q, ["title", "description", "location", "credit"]));
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.galleryAlbum.findMany({
-      where,
-      orderBy: resolveSort(query, SORTABLE, "updatedAt"),
-      skip,
-      take,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        description: true,
-        category: true,
-        location: true,
-        happenedOn: true,
-        sortOrder: true,
-        status: true,
-        publishedAt: true,
-        tags: true,
-        createdAt: true,
-        updatedAt: true,
-        deletedAt: true,
-        cover: { select: MEDIA_IMAGE_SELECT_WITH_ID },
+  // Two reads, each its own statement, as they were inside Prisma 7's array transaction: at READ
+  // COMMITTED each took its own snapshot there too.
+  const [rows, { total }] = await Promise.all([
+    matching
+      .orderBy(sortBy(query, SORTABLE, "updatedAt"))
+      .offset(skip)
+      .limit(take)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "description",
+        "category",
+        "location",
+        "happenedOn",
+        "sortOrder",
+        "status",
+        "publishedAt",
+        "tags",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
         // The cover's framing travels with the cover. A caller drawing these rows without it would draw
         // every framed album unframed, which is a fault nothing about the response would reveal.
-        coverId: true,
-        coverScreens: true,
-        _count: { select: { items: true } }
-      }
-    }),
-    prisma.galleryAlbum.count({ where })
+        "coverId",
+        "coverScreens"
+      )
+      .include("cover", (cover) => cover.with(MEDIA_IMAGE_WITH_ID))
+      // The number of pictures, which lands on the row as `items`.
+      .include("items", (items) => items.count())
+      .all(),
+    matching.aggregate((count) => ({ total: count.count() }))
   ]);
 
   return ok(
     paginated(
-      rows.map(({ _count, ...row }) => ({ ...row, itemCount: _count.items })),
+      rows.map(({ items, ...row }) => ({ ...row, itemCount: items })),
       total,
       page,
       pageSize
@@ -244,10 +251,10 @@ export const POST = route(async (request: Request) => {
   }
 
   await assertSlugAvailable("album", slug);
-  await assertMediaAvailable(prisma, body.coverId, { field: "coverId", what: "cover picture" });
+  await assertMediaAvailable(db, body.coverId, { field: "coverId", what: "cover picture" });
   // Checked separately rather than alongside the cover: the two are different pictures, and an error
   // naming the wrong field sends an editor to the wrong control.
-  await assertMediaAvailable(prisma, body.spineId, { field: "spineId", what: "spine picture" });
+  await assertMediaAvailable(db, body.spineId, { field: "spineId", what: "spine picture" });
 
   // `GalleryAlbum` has no publishAt column, so it cannot be scheduled — `publishTransition` refuses
   // SCHEDULED and says what to choose instead.
@@ -268,31 +275,28 @@ export const POST = route(async (request: Request) => {
         summary: "Created"
       },
       async (tx) => {
-        const row = await tx.galleryAlbum.create({
-          data: {
-            title: body.title,
-            slug,
-            description: body.description,
-            category: body.category,
-            location: body.location,
-            credit: body.credit,
-            happenedOn: body.happenedOn,
-            coverId: body.coverId,
-            // Written beside the id it frames, so an album created with a cover already framed keeps it.
-            coverScreens: jsonColumn(body.coverScreens),
-            spineId: body.spineId,
-            spineScreens: jsonColumn(body.spineScreens),
-            sortOrder: body.sortOrder,
-            tags: cleanTags(body.tags),
-            status: transition.status,
-            ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {})
-          },
-          select: ALBUM_SELECT
+        const row = await tx.orm.public.GalleryAlbum.with(ALBUM).create({
+          title: body.title,
+          slug,
+          description: body.description,
+          category: body.category,
+          location: body.location,
+          credit: body.credit,
+          happenedOn: body.happenedOn,
+          coverId: body.coverId,
+          // Written beside the id it frames, so an album created with a cover already framed keeps it.
+          coverScreens: jsonColumn(body.coverScreens),
+          spineId: body.spineId,
+          spineScreens: jsonColumn(body.spineScreens),
+          sortOrder: body.sortOrder,
+          tags: cleanTags(body.tags),
+          status: transition.status,
+          ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {})
         });
 
         if (items.length > 0) {
-          await tx.galleryItem.createMany({
-            data: items.map((item, index) => ({
+          await tx.orm.public.GalleryItem.createAndCount(
+            items.map((item, index) => ({
               albumId: row.id,
               assetId: item.assetId,
               caption: item.caption,
@@ -302,30 +306,29 @@ export const POST = route(async (request: Request) => {
               assetScreens: jsonColumn(item.assetScreens),
               position: index
             })),
-            // The same picture twice in one album is a duplicate the unique index refuses; skipping is
-            // kinder than failing a save over a double-click in the picker.
-            skipDuplicates: true
-          });
+            // The same picture twice in one album is a duplicate the unique index refuses; skipping
+            // (`ON CONFLICT DO NOTHING`) is kinder than failing a save over a double-click in the picker.
+            { onConflict: "skip" }
+          );
         }
 
         // Captions are often the only prose an album has, so they are part of what it can be found by.
-        const indexable = await tx.galleryAlbum.findUnique({
-          where: { id: row.id },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            description: true,
-            category: true,
-            location: true,
-            credit: true,
-            tags: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true,
-            items: { select: { caption: true } }
-          }
-        });
+        const indexable = await tx.orm.public.GalleryAlbum.where({ id: row.id })
+          .select(
+            "id",
+            "slug",
+            "title",
+            "description",
+            "category",
+            "location",
+            "credit",
+            "tags",
+            "status",
+            "publishedAt",
+            "deletedAt"
+          )
+          .include("items", (rows) => rows.select("caption"))
+          .first();
         if (indexable) await syncSearchDocument(tx, "album", indexable);
 
         return row;
@@ -355,9 +358,9 @@ function cleanTags(tags: readonly string[]): string[] {
 async function liveAssetIds(ids: readonly string[]): Promise<Set<string>> {
   const wanted = [...new Set(ids.filter((id) => id.length > 0))];
   if (wanted.length === 0) return new Set();
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: wanted }, deletedAt: null },
-    select: { id: true }
-  });
+  const rows = await db.orm.public.MediaAsset.where({ deletedAt: null })
+    .where((asset) => asset.id.in(wanted))
+    .select("id")
+    .all();
   return new Set(rows.map((row) => row.id));
 }

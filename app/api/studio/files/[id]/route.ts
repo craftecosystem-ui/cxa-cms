@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   clientIp,
@@ -54,49 +54,71 @@ import { indexDocument, removeDocument, searchDocFromFile } from "@/lib/search/i
 
 export const dynamic = "force-dynamic";
 
-const VERSION_SELECT = {
-  select: {
-    id: true,
-    version: true,
-    fileName: true,
-    mimeType: true,
-    byteSize: true,
-    checksum: true,
-    notes: true,
-    createdAt: true,
-    /**
-     * The PDF rendition, so the studio can say whether this document will be SHOWN on a page or only
-     * offered as a download — and, when the last attempt failed, why.
-     *
-     * ⚠ THE KEY ITSELF IS NOT SENT, only whether there is one. It is an internal storage address; the
-     * public route that serves the preview looks it up server-side, and a studio screen has no use for
-     * it. `previewByteSize` is sent because it is what the frame actually fetches.
-     */
-    previewByteSize: true,
-    previewAttemptedAt: true,
-    previewFailedReason: true
-  },
-  orderBy: { version: "desc" as const }
-};
+const VERSION_COLUMNS = [
+  "id",
+  "version",
+  "fileName",
+  "mimeType",
+  "byteSize",
+  "checksum",
+  "notes",
+  "createdAt",
+  /**
+   * The PDF rendition, so the studio can say whether this document will be SHOWN on a page or only
+   * offered as a download — and, when the last attempt failed, why.
+   *
+   * ⚠ THE KEY ITSELF IS NOT SENT, only whether there is one. It is an internal storage address; the
+   * public route that serves the preview looks it up server-side, and a studio screen has no use for
+   * it. `previewByteSize` is sent because it is what the frame actually fetches.
+   */
+  "previewByteSize",
+  "previewAttemptedAt",
+  "previewFailedReason"
+] as const;
 
-const DETAIL_SELECT = {
-  id: true,
-  title: true,
-  slug: true,
-  description: true,
-  category: true,
-  isPublic: true,
-  expiresAt: true,
-  downloadCount: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true,
-  uploader: { select: { id: true, name: true } },
-  versions: VERSION_SELECT,
-  _count: { select: { versions: true } }
-} satisfies Prisma.FileAssetSelect;
+/** The entry, who added it, and every version, newest first. */
+const DETAIL = db.orm.public.FileAsset.fragment((file) =>
+  file
+    .select(
+      "id",
+      "title",
+      "slug",
+      "description",
+      "category",
+      "isPublic",
+      "expiresAt",
+      "downloadCount",
+      "createdAt",
+      "updatedAt",
+      "deletedAt"
+    )
+    .include("uploader", (uploader) => uploader.select("id", "name"))
+    .include("versions", (versions) =>
+      versions.select(...VERSION_COLUMNS).orderBy((version) => version.version.desc())
+    )
+);
 
-type FileDetail = Prisma.FileAssetGetPayload<{ select: typeof DETAIL_SELECT }>;
+/**
+ * The row in the shape it has always had, `_count.versions` included.
+ *
+ * ⚠ IT IS STORED, NOT ONLY SENT: the `before` of a change and the row a change returns are the audit
+ * entry's two snapshots and the revision's data, so they keep the shape every earlier entry has. Every
+ * version is read, so their number is the length of the list.
+ */
+function asDetail(row: CollectionRowOf<ReturnType<typeof DETAIL>>) {
+  return { ...row, _count: { versions: row.versions.length } };
+}
+
+type FileDetail = ReturnType<typeof asDetail>;
+
+/**
+ * The row an update inside the write returned. None is the race Prisma 7's `update` threw on, and it
+ * still throws, so the index write and the audit entry roll back with it and the answer is the same 500.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The file disappeared while it was being changed.");
+  return row;
+}
 
 function toDetail(row: FileDetail) {
   return {
@@ -133,13 +155,10 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
 
   const { id } = await context.params;
 
-  const file = await prisma.fileAsset.findFirst({
-    where: { id, deletedAt: null },
-    select: DETAIL_SELECT
-  });
+  const file = await db.orm.public.FileAsset.where({ id, deletedAt: null }).with(DETAIL).first();
   if (!file) throw notFound("That file");
 
-  const [detail] = await withFileLocks(viewer, [toDetail(file)]);
+  const [detail] = await withFileLocks(viewer, [toDetail(asDetail(file))]);
   return ok(detail);
 });
 
@@ -181,8 +200,9 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   await assertOwnFileChange(user, id);
   const body = await parseJson(request, PatchBody);
 
-  const before = await prisma.fileAsset.findFirst({ where: { id, deletedAt: null }, select: DETAIL_SELECT });
-  if (!before) throw notFound("That file");
+  const read = await db.orm.public.FileAsset.where({ id, deletedAt: null }).with(DETAIL).first();
+  if (!read) throw notFound("That file");
+  const before = asDetail(read);
   const visibilityChanged =
     (body.isPublic !== undefined && body.isPublic !== before.isPublic) ||
     ("expiresAt" in body && (body.expiresAt?.getTime() ?? null) !== (before.expiresAt?.getTime() ?? null));
@@ -190,7 +210,13 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
 
   // Built from what was SENT. `in` rather than `!== undefined`, because an explicit `null` is a real
   // value for three of these fields and `undefined` is what an absent key looks like after Zod.
-  const data: Prisma.FileAssetUpdateInput = {};
+  const data: {
+    title?: string;
+    description?: string | null;
+    category?: string | null;
+    isPublic?: boolean;
+    expiresAt?: Date | null;
+  } = {};
   if (body.title !== undefined) data.title = body.title;
   if ("description" in body) data.description = body.description?.trim() || null;
   if ("category" in body) data.category = body.category?.trim() || null;
@@ -215,7 +241,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
             : "Taken off the public site"
     },
     async (tx) => {
-      const row = await tx.fileAsset.update({ where: { id }, data, select: DETAIL_SELECT });
+      const row = asDetail(written(await tx.orm.public.FileAsset.with(DETAIL).where({ id }).updateFirst(data)));
       // The index carries `isPublic` AND the expiry — see the header.
       await indexDocument(tx, searchDocFromFile(row));
       return row;
@@ -240,18 +266,14 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
   const { id } = await context.params;
   await assertOwnFileChange(user, id);
 
-  const file = await prisma.fileAsset.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      downloadCount: true,
-      isPublic: true,
-      _count: { select: { versions: true, projects: true } }
-    }
-  });
-  if (!file) throw notFound("That file");
+  const read = await db.orm.public.FileAsset.where({ id, deletedAt: null })
+    .select("id", "title", "slug", "downloadCount", "isPublic")
+    .include("versions", (versions) => versions.count())
+    .include("projects", (projects) => projects.count())
+    .first();
+  if (!read) throw notFound("That file");
+  const { versions, projects, ...counted } = read;
+  const file = { ...counted, _count: { versions, projects } };
 
   await mutateWithHistory<{ id: string }>(
     auditContext(request, { id: user.id, email: user.email }),
@@ -263,11 +285,9 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
       revise: false
     },
     async (tx) => {
-      const row = await tx.fileAsset.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-        select: { id: true }
-      });
+      const row = written(
+        await tx.orm.public.FileAsset.where({ id }).select("id").updateFirst({ deletedAt: new Date() })
+      );
       // Out of search immediately. The bytes stay, but the entry must stop being findable the moment it
       // stops being downloadable, or a result leads to a 404.
       await removeDocument(tx, "file", id);

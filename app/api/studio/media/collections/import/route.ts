@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
 import {
   ApiError,
   assertSameOrigin,
@@ -34,6 +34,7 @@ import {
   normaliseSourceId,
   type OpenCollectionSource
 } from "@/lib/media/open-collections";
+import { MEDIA_VARIANTS } from "@/lib/media/select";
 import { formatBytes } from "@/lib/utils";
 
 /**
@@ -119,13 +120,15 @@ const ImportBody = z.object({
   folderId: z.string().trim().min(1).max(64).nullable().optional()
 });
 
-/** The variant columns `MediaLike` and the media grid both read. In step with the upload path. */
-const VARIANT_SELECT = {
-  select: { label: true, format: true, objectKey: true, width: true },
-  orderBy: { width: "asc" as const }
-};
+/**
+ * Every column of the asset, with the variant columns `MediaLike` and the media grid both read. In step
+ * with the upload path.
+ */
+const WITH_VARIANTS = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
-type ImportedAsset = Prisma.MediaAssetGetPayload<{ include: { variants: typeof VARIANT_SELECT } }>;
+type ImportedAsset = CollectionRowOf<ReturnType<typeof WITH_VARIANTS>>;
 
 /** The row shape the picker hands straight to the media grid, plus what happened to it. */
 function existingAnswer(asset: ImportedAsset, reason: string) {
@@ -179,10 +182,7 @@ export const POST = route(async (request: NextRequest) => {
   }
 
   if (body.folderId) {
-    const folder = await prisma.mediaFolder.findUnique({
-      where: { id: body.folderId },
-      select: { id: true }
-    });
+    const folder = await db.orm.public.MediaFolder.where({ id: body.folderId }).select("id").first();
     if (!folder) {
       throw badRequest(
         "The folder this was being filed into no longer exists. Reload the media library and try the import again."
@@ -194,12 +194,13 @@ export const POST = route(async (request: NextRequest) => {
   // Before the download, so importing the same object twice costs one indexed query rather than thirty
   // megabytes. The recycle bin is included: a soft-deleted row still owns those bytes until the purge.
   const identityTag = openCollectionIdentityTag(source, sourceId);
-  const alreadyHere = await prisma.mediaAsset.findMany({
-    where: { tags: { has: identityTag } },
-    include: { variants: VARIANT_SELECT },
-    orderBy: { createdAt: "asc" },
-    take: 2
-  });
+  const alreadyHere = await db.orm.public.MediaAsset.where((asset, { fns }) =>
+    fns.raw`${identityTag} = ANY(${asset.tags})`.returns("pg/bool@1")
+  )
+    .with(WITH_VARIANTS)
+    .orderBy((asset) => asset.createdAt.asc())
+    .limit(2)
+    .all();
   const liveMatch = alreadyHere.find((asset) => asset.deletedAt === null);
   if (liveMatch) {
     return existingAnswer(
@@ -256,11 +257,10 @@ export const POST = route(async (request: NextRequest) => {
 
   // ── Rule 2, second half: the same photograph reached by another route ─────────────────────────
   const checksum = createHash("sha256").update(bytes).digest("hex");
-  const byChecksum = await prisma.mediaAsset.findFirst({
-    where: { checksum, deletedAt: null },
-    include: { variants: VARIANT_SELECT },
-    orderBy: { createdAt: "asc" }
-  });
+  const byChecksum = await db.orm.public.MediaAsset.where({ checksum, deletedAt: null })
+    .with(WITH_VARIANTS)
+    .orderBy((asset) => asset.createdAt.asc())
+    .first();
   if (byChecksum) {
     // Nothing has been written to storage yet, so there is nothing to clean up — which is exactly why
     // the checksum is computed before the upload rather than after it.
@@ -316,41 +316,36 @@ export const POST = route(async (request: NextRequest) => {
         summary: `Imported from ${sourceLabel}`
       },
       async (tx) => {
-        const asset = await tx.mediaAsset.create({
-          data: {
-            kind: "IMAGE",
-            objectKey,
-            fileName,
-            mimeType,
-            byteSize: bytes.byteLength,
-            width: derived.width > 0 ? derived.width : probe.width,
-            height: derived.height > 0 ? derived.height : probe.height,
-            checksum,
-            blurDataUrl: derived.blurDataUrl,
-            // Rule 5. `null`, never `""` — see the header.
-            altText: null,
-            // Left for an editor. A URL is not a caption, and this one is published.
-            caption: null,
-            credit: record.attribution,
-            copyright: record.licenceUrl ? `${record.licence} — ${record.licenceUrl}` : record.licence,
-            tags,
-            folderId: body.folderId ?? null,
-            uploaderId: user.id
-          }
+        const asset = await tx.orm.public.MediaAsset.select("id").create({
+          kind: "IMAGE",
+          objectKey,
+          fileName,
+          mimeType,
+          byteSize: bytes.byteLength,
+          width: derived.width > 0 ? derived.width : probe.width,
+          height: derived.height > 0 ? derived.height : probe.height,
+          checksum,
+          blurDataUrl: derived.blurDataUrl,
+          // Rule 5. `null`, never `""` — see the header.
+          altText: null,
+          // Left for an editor. A URL is not a caption, and this one is published.
+          caption: null,
+          credit: record.attribution,
+          copyright: record.licenceUrl ? `${record.licence} — ${record.licenceUrl}` : record.licence,
+          tags,
+          folderId: body.folderId ?? null,
+          uploaderId: user.id
         });
 
         if (derived.variants.length > 0) {
           // Only the derivatives that actually reached storage get a row: a variant row for an object
           // that does not exist is a broken image with a healthy database.
-          await tx.mediaVariant.createMany({
-            data: derived.variants.map((variant) => ({ assetId: asset.id, ...variant }))
-          });
+          await tx.orm.public.MediaVariant.createAndCount(
+            derived.variants.map((variant) => ({ assetId: asset.id, ...variant }))
+          );
         }
 
-        return tx.mediaAsset.findUniqueOrThrow({
-          where: { id: asset.id },
-          include: { variants: VARIANT_SELECT }
-        });
+        return tx.orm.public.MediaAsset.where({ id: asset.id }).with(WITH_VARIANTS).firstOrThrow();
       }
     );
   } catch (error) {
@@ -374,12 +369,13 @@ export const POST = route(async (request: NextRequest) => {
   // Byte-identical files already in the library, REPORTED rather than merged — the same courtesy the
   // ordinary upload path offers. Nothing here matched on the checksum (that path returned above), so
   // this can only be non-empty if something landed between the two queries.
-  const duplicates = await prisma.mediaAsset.findMany({
-    where: { checksum, deletedAt: null, id: { not: created.id } },
-    select: { id: true, fileName: true, createdAt: true },
-    orderBy: { createdAt: "asc" },
-    take: DUPLICATE_LIMIT
-  });
+  const createdId = created.id;
+  const duplicates = await db.orm.public.MediaAsset.where({ checksum, deletedAt: null })
+    .where((asset) => asset.id.neq(createdId))
+    .select("id", "fileName", "createdAt")
+    .orderBy((asset) => asset.createdAt.asc())
+    .limit(DUPLICATE_LIMIT)
+    .all();
 
   return ok({
     status: "imported" as const,
