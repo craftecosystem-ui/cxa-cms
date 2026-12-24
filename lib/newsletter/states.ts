@@ -72,8 +72,8 @@ const SIGNUP: Partial<Record<NewsletterStateCode, NewsletterNotice>> = {
     tone: "problem",
     title: "The consent box was not ticked",
     body:
-      "Nothing has been saved. The Centre only sends its newsletter to somebody who has asked for it in " +
-      "as many words, so the box below has to be ticked before an address can be recorded."
+      "Nothing has been saved. The Centre only sends its newsletter to somebody who has explicitly asked " +
+      "for it, so the box below has to be ticked before an address can be recorded."
   },
   /** ← `subscribe` route, `consentTextFor()` did not recognise the version the page posted. */
   stale: {

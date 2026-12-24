@@ -433,7 +433,7 @@ export default function AccessibilityPage() {
               a line at the top of the page says so.
             </p>
             {/* The menu's own picker, so both offer the same languages and both remember the choice. */}
-            <LanguagePicker className="mt-6 max-w-md" />
+            <LanguagePicker note className="mt-6 max-w-md" />
           </div>
         </Reveal>
 

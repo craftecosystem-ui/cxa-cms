@@ -8,13 +8,12 @@ export const mai: Translation<typeof en> = {
   languagePicker: {
     title: "भाषा",
     find: "भाषा ताकू",
-    placeholder: "कोनो लिपिमे भाषा ताकू",
+    hint: "भाषाक नाम अंग्रेजीमे वा ओकर अपन लिपिमे लिखू।",
+    found: "{total}मेसँ {count} भाषा",
     count: { one: "{count} भाषा", other: "{count} भाषा" },
     noMatches: "कोनो मेल नहि भेटल",
     noLanguageMatches: "“{query}”सँ कोनो भाषा मेल नहि खाइत अछि।",
     showAll: "सभ {count} भाषा देखाउ",
-    suggested: "सुझाओल भाषा",
-    all: "सभ भाषा",
     list: "भाषा सभ",
     untranslated: "जे पृष्ठ एखन धरि अनूदित नहि भेल अछि, से अंग्रेजीमे रहैत अछि।"
   },

@@ -8,13 +8,12 @@ export const or: Translation<typeof en> = {
   languagePicker: {
     title: "ଭାଷା",
     find: "ଭାଷା ଖୋଜନ୍ତୁ",
-    placeholder: "ଯେକୌଣସି ଲିପିରେ ଭାଷା ଖୋଜନ୍ତୁ",
+    hint: "ଭାଷାର ନାମ ଇଂରାଜୀରେ କିମ୍ବା ତାହାର ନିଜ ଲିପିରେ ଲେଖନ୍ତୁ।",
+    found: "{total}ଟି ଭାଷା ମଧ୍ୟରୁ {count}ଟି",
     count: { one: "{count}ଟି ଭାଷା", other: "{count}ଟି ଭାଷା" },
     noMatches: "କୌଣସି ମେଳ ମିଳିଲା ନାହିଁ",
     noLanguageMatches: "“{query}” ସହିତ ମେଳ ଖାଉଥିବା କୌଣସି ଭାଷା ମିଳିଲା ନାହିଁ।",
     showAll: "ସମସ୍ତ {count}ଟି ଦେଖାନ୍ତୁ",
-    suggested: "ପରାମର୍ଶିତ ଭାଷା",
-    all: "ସମସ୍ତ ଭାଷା",
     list: "ଭାଷାଗୁଡ଼ିକ",
     untranslated: "ଯେଉଁ ପୃଷ୍ଠାଗୁଡ଼ିକର ଅନୁବାଦ ଏପର୍ଯ୍ୟନ୍ତ ହୋଇନାହିଁ, ସେଗୁଡ଼ିକ ଇଂରାଜୀରେ ହିଁ ରହେ।"
   },

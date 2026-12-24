@@ -8,13 +8,12 @@ export const sd: Translation<typeof en> = {
   languagePicker: {
     title: "ٻولي",
     find: "ٻولي ڳوليو",
-    placeholder: "ڪنهن به لپيءَ ۾ ٻولي ڳوليو",
+    hint: "ٻوليءَ جو نالو انگريزي ۾ يا ان جي پنهنجي لپيءَ ۾ ٽائيپ ڪريو.",
+    found: "{total} ٻولين مان {count}",
     count: { one: "{count} ٻولي", other: "{count} ٻوليون" },
     noMatches: "ڪجھ به نه مليو",
     noLanguageMatches: "“{query}” سان ڪا به ٻولي نٿي ملي.",
     showAll: "سڀ {count} ڏيکاريو",
-    suggested: "تجويز ڪيل",
-    all: "سڀ ٻوليون",
     list: "ٻوليون",
     untranslated: "جن صفحن جو اڃا ترجمو نه ٿيو آهي، اهي انگريزي ۾ ئي رهن ٿا."
   },

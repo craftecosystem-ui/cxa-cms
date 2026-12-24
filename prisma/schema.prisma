@@ -2041,7 +2041,7 @@ model SearchReindexQueue {
   @@map("search_reindex_queue")
 }
 
-/// One translation of one piece of the public site's English, into Hindi or Bengali.
+/// One translation of one piece of the public site's English, into one of its other languages (lib/i18n/locales.ts).
 ///
 /// Keyed by WHAT THE ENGLISH SAYS — `sourceHash` is the SHA-256 of the kind and the normalised
 /// English — never by the block or record it came from. Navigation rows are recreated with new ids on

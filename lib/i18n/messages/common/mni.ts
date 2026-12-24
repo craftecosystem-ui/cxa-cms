@@ -8,13 +8,12 @@ export const mni: Translation<typeof en> = {
   languagePicker: {
     title: "ꯂꯣꯟ",
     find: "ꯂꯣꯟ ꯑꯃꯥ ꯊꯤꯕꯤꯌꯨ",
-    placeholder: "ꯀꯔꯤꯒꯨꯝꯕꯥ ꯃꯌꯦꯛ ꯑꯃꯗꯥ ꯂꯣꯟ ꯑꯃꯥ ꯊꯤꯕꯤꯌꯨ",
+    hint: "ꯂꯣꯟꯒꯤ ꯃꯃꯤꯡ ꯏꯪꯂꯤꯁꯇꯥ ꯅꯠꯇ꯭ꯔꯒꯥ ꯃꯁꯥꯒꯤ ꯃꯌꯦꯛꯇꯥ ꯇꯥꯢꯞ ꯇꯧꯕꯤꯌꯨ꯫",
+    found: "ꯂꯣꯟ {total}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ {count}",
     count: { one: "ꯂꯣꯟ {count}", other: "ꯂꯣꯟ {count}" },
     noMatches: "ꯃꯥꯟꯅꯕꯥ ꯀꯔꯤꯁꯨ ꯂꯩꯇꯦ",
     noLanguageMatches: "“{query}”ꯒꯥ ꯃꯥꯟꯅꯕꯥ ꯂꯣꯟ ꯑꯃꯠꯇꯥ ꯂꯩꯇꯦ꯫",
     showAll: "ꯄꯨꯝꯅꯃꯛ {count} ꯎꯠꯄꯤꯌꯨ",
-    suggested: "ꯄꯥꯎꯇꯥꯛ ꯄꯤꯔꯤꯕꯁꯤꯡ",
-    all: "ꯂꯣꯟ ꯄꯨꯝꯅꯃꯛ",
     list: "ꯂꯣꯟꯁꯤꯡ",
     untranslated: "ꯍꯧꯖꯤꯛ ꯐꯥꯑꯣꯕꯥ ꯍꯟꯊꯣꯛꯇ꯭ꯔꯤꯕꯥ ꯂꯃꯥꯢꯁꯤꯡ ꯏꯪꯂꯤꯁꯇꯥ ꯂꯩꯔꯤ꯫"
   },

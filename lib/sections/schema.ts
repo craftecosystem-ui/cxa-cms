@@ -95,7 +95,7 @@ function text(max: number, help: string, translatable = true) {
 }
 
 /**
- * Which fields a visitor reads, for the Hindi and Bengali pages (lib/i18n/sections.ts). Every `text()`
+ * Which fields a visitor reads, for the pages in other languages (lib/i18n/sections.ts). Every `text()`
  * is one unless it is a filter value rather than words on the page; the rich-text document is the
  * other kind. Tagged here, where the fields are declared, so a new block is translatable the day it
  * is added.
@@ -109,7 +109,7 @@ export function translatableKind(schema: z.ZodType): "TEXT" | "DOC" | null {
   return null;
 }
 
-/** Every `link()` field, so a Hindi or Bengali page can point a block's site links at its own language. */
+/** Every `link()` field, so a page in another language can point a block's site links at its own language. */
 const LINK_FIELDS = new WeakSet<z.ZodType>();
 
 export function isLinkField(schema: z.ZodType): boolean {

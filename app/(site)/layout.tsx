@@ -278,7 +278,11 @@ export default async function SiteLayout({
             navSheet: messages.chrome.navSheet,
             accessibility: messages.chrome.accessibility
           }}
-          languagePicker={locale === DEFAULT_LOCALE ? undefined : messages.common.languagePicker}
+          languagePicker={
+            locale === DEFAULT_LOCALE
+              ? undefined
+              : { ...messages.common.languagePicker, clear: messages.shared.select.clearSearch }
+          }
         />
 
         {/*

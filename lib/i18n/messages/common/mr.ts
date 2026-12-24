@@ -8,13 +8,12 @@ export const mr: Translation<typeof en> = {
   languagePicker: {
     title: "भाषा",
     find: "भाषा शोधा",
-    placeholder: "कोणत्याही लिपीत भाषा शोधा",
+    hint: "भाषेचे नाव इंग्रजीत किंवा तिच्या स्वतःच्या लिपीत टाइप करा.",
+    found: "{total} पैकी {count} भाषा",
     count: { one: "{count} भाषा", other: "{count} भाषा" },
     noMatches: "काहीही जुळत नाही",
     noLanguageMatches: "“{query}” शी जुळणारी कोणतीही भाषा नाही.",
     showAll: "सर्व {count} दाखवा",
-    suggested: "सुचवलेल्या भाषा",
-    all: "सर्व भाषा",
     list: "भाषांची यादी",
     untranslated: "अद्याप अनुवादित न झालेली पाने इंग्रजीतच राहतात."
   },

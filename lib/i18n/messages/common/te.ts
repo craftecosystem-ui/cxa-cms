@@ -8,13 +8,12 @@ export const te: Translation<typeof en> = {
   languagePicker: {
     title: "భాష",
     find: "భాష కోసం వెతకండి",
-    placeholder: "ఏ లిపిలోనైనా భాష కోసం వెతకండి",
+    hint: "భాష పేరును ఆంగ్లంలో లేదా ఆ భాష సొంత లిపిలో టైప్ చేయండి.",
+    found: "{total} భాషలలో {count}",
     count: { one: "{count} భాష", other: "{count} భాషలు" },
     noMatches: "సరిపోలేవి ఏవీ లేవు",
     noLanguageMatches: "“{query}” అనే పదానికి సరిపోలే భాష ఏదీ లేదు.",
     showAll: "మొత్తం {count} భాషలనూ చూపించండి",
-    suggested: "సూచించినవి",
-    all: "అన్ని భాషలు",
     list: "భాషలు",
     untranslated: "ఇంకా అనువదించని పేజీలు ఆంగ్లంలోనే ఉంటాయి."
   },

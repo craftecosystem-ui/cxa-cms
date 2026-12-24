@@ -29,8 +29,8 @@
  * point `CURRENT_CONSENT_VERSION` at it. **Never edit an existing entry** — the old rows reference it,
  * and editing it rewrites their evidence, which is the exact defect this file is built to prevent. The
  * old entries stay for ever; they cost a few hundred bytes and they are the only thing that can
- * explain a five-year-old row. Each language of the site has its own versioned entry, so a Hindi or
- * Bengali page posts, and the record stores, the sentence that page showed.
+ * explain a five-year-old row. Each language of the site has its own versioned entry (`2026-12-24.<code>`),
+ * so a page in any language posts, and the record stores, the sentence that page showed.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
  * No `server-only` here, on purpose: the public sign-up component renders `consentText()` as the label
@@ -144,10 +144,10 @@ const CONSENT_TEXTS: Readonly<Record<string, string>> = {
     "प्रत्येकस्मिन् सन्देशे च तान् सन्देशान् स्थगयितुम् एक-क्लिक-लिङ्कं भविष्यति — यत् कुत्रापि प्रवेशं " +
     "विना कार्यं करोति।",
   "2026-12-24.sat":
-    "ᱤᱧ ᱥᱟᱱᱟᱭ ᱮᱫᱟ ᱡᱮ ᱥᱮᱱᱴᱟᱨ ᱫᱚ ᱟᱡᱟᱜ ᱠᱷᱚᱵᱚᱨ ᱥᱟᱠᱟᱢ ᱤᱧ ᱴᱷᱮᱱ ᱤᱢᱮᱞ ᱛᱮ ᱠᱩᱞᱟᱭ᱾ ᱤᱧ ᱵᱩᱡᱷᱟᱹᱣ ᱮᱫᱟ ᱡᱮ ᱤᱧᱟᱹᱜ ᱴᱷᱤᱠᱟᱹᱱᱟ " +
-    "ᱫᱚ ᱳᱱᱟ ᱞᱟᱹᱜᱤᱫ ᱜᱮ ᱵᱮᱵᱷᱟᱨᱚᱜ-ᱟ, ᱮᱴᱟᱜ ᱪᱮᱫ ᱞᱟᱹᱜᱤᱫ ᱦᱚᱸ ᱵᱟᱝ, ᱳᱱᱟ ᱫᱚ ᱡᱟᱸᱦᱟᱸ ᱴᱷᱮᱱ ᱦᱚᱸ ᱵᱟᱝ ᱮᱢᱚᱜ-ᱟ ᱥᱮᱹ ᱵᱟᱝ " +
-    "ᱟᱹᱠᱷᱨᱤᱧᱚᱜ-ᱟ, ᱟᱨ ᱡᱚᱛᱚ ᱠᱷᱚᱵᱚᱨ ᱨᱮ ᱳᱱᱟᱠᱳ ᱵᱚᱸᱫᱚ ᱞᱟᱹᱜᱤᱫ ᱢᱤᱫ ᱠᱞᱤᱠ ᱨᱮᱭᱟᱜ ᱡᱚᱱᱚᱲ ᱛᱟᱦᱮᱸᱱᱟ — ᱡᱟᱸᱦᱟᱸ ᱨᱮ ᱦᱚᱸ ᱵᱚᱞᱚᱜ " +
-    "ᱵᱟᱝ ᱠᱟᱛᱮ ᱜᱮ ᱳᱱᱟ ᱪᱟᱞᱟᱜ-ᱟ᱾",
+    "ᱤᱧ ᱥᱟᱱᱟᱭ ᱮᱫᱟ ᱡᱮ ᱥᱮᱱᱴᱟᱨ ᱫᱚ ᱟᱡᱟᱜ ᱠᱷᱚᱵᱚᱨ ᱥᱟᱠᱟᱢ ᱤᱧ ᱴᱷᱮᱱ ᱤᱢᱮᱞ ᱛᱮ ᱠᱩᱞᱟ᱾ ᱤᱧ ᱵᱩᱡᱷᱟᱹᱣ ᱮᱫᱟ ᱡᱮ ᱤᱧᱟᱹᱜ ᱴᱷᱤᱠᱟᱹᱱᱟ " +
+    "ᱫᱚ ᱳᱱᱟ ᱞᱟᱹᱜᱤᱫ ᱜᱮ ᱵᱮᱵᱷᱟᱨᱚᱜ-ᱟ, ᱮᱴᱟᱜ ᱪᱮᱫ ᱞᱟᱹᱜᱤᱫ ᱦᱚᱸ ᱵᱟᱝ, ᱤᱧᱟᱹᱜ ᱴᱷᱤᱠᱟᱹᱱᱟ ᱫᱚ ᱡᱟᱸᱦᱟᱸᱭ ᱴᱷᱮᱱ ᱦᱚᱸ ᱵᱟᱝ ᱮᱢᱚᱜ-ᱟ " +
+    "ᱟᱨ ᱡᱟᱸᱦᱟᱸᱭ ᱴᱷᱮᱱ ᱦᱚᱸ ᱵᱟᱝ ᱟᱹᱠᱷᱨᱤᱧᱚᱜ-ᱟ, ᱟᱨ ᱡᱚᱛᱚ ᱤᱢᱮᱞ ᱨᱮ ᱢᱤᱫ ᱠᱞᱤᱠ ᱛᱮ ᱱᱳᱣᱟ ᱤᱢᱮᱞᱠᱳ ᱵᱚᱸᱫᱚ ᱞᱟᱹᱜᱤᱫ ᱡᱚᱱᱚᱲ " +
+    "ᱢᱮᱱᱟᱜ-ᱟ — ᱳᱱᱟ ᱡᱚᱱᱚᱲ ᱫᱚ ᱡᱟᱸᱦᱟᱸ ᱨᱮ ᱦᱚᱸ ᱵᱚᱞᱚᱜ ᱵᱮᱜᱚᱨ ᱪᱟᱞᱟᱜ-ᱟ᱾",
   "2026-12-24.sd":
     "منهنجي خواهش آهي ته مرڪز مون کي پنهنجو نيوز ليٽر اي ميل وسيلي موڪلي. مون کي خبر آهي ته منهنجو پتو " +
     "رڳو ان ڪم لاءِ استعمال ٿيندو، ٻئي ڪنهن ڪم لاءِ نه؛ ته اهو ڪنهن کي به نه ڏنو ويندو ۽ نه وڪرو ڪيو " +

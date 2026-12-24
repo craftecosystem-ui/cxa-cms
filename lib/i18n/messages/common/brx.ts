@@ -8,13 +8,12 @@ export const brx: Translation<typeof en> = {
   languagePicker: {
     title: "राव",
     find: "राव नागिर",
-    placeholder: "जेबो लिपियाव राव नागिर",
+    hint: "रावनि मुं इंराजि रावआव एबा बेनि गावनि लिपियाव लिर।",
+    found: "{total} रावनि गेजेरनिफ्राय {count}",
     count: { one: "{count} राव", other: "{count} राव" },
     noMatches: "जेबो गोरोबा",
     noLanguageMatches: "“{query}” जों जेबो राव गोरोबा।",
     showAll: "गासै {count} रावखौ दिन्थि",
-    suggested: "नोंथांनि थाखाय राव",
-    all: "गासै राव",
     list: "रावफोर",
     untranslated: "जाय बिलाइफोरखौ दाबो राव सोलायनाय जायाखै, बेफोरा इंराजि रावआवनो थायो।"
   },

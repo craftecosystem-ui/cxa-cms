@@ -45,7 +45,7 @@ import { StateNotice } from "./StateNotice";
  * CURRENT one, which matters: a statically cached form would post a version the register may have moved
  * past, and every submission from it would be refused as stale.
  *
- * In Hindi and Bengali the outcome banner keeps the tone `newsletterNotice()` chose and takes its words
+ * In every other language the outcome banner keeps the tone `newsletterNotice()` chose and takes its words
  * from the newsletter messages, looked up by the same code.
  */
 

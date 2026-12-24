@@ -52,6 +52,18 @@ import { en as azEn } from "@/lib/i18n/messages/az/en";
 import { en as accessibilityEn } from "@/lib/i18n/messages/accessibility/en";
 import { en as creditsEn } from "@/lib/i18n/messages/credits/en";
 import { en as drawingsEn } from "@/lib/i18n/messages/drawings/en";
+import { sat as aboutSat } from "@/lib/i18n/messages/about/sat";
+import { sat as chromeSat } from "@/lib/i18n/messages/chrome/sat";
+import { sat as commonSat } from "@/lib/i18n/messages/common/sat";
+import { sat as contactSat } from "@/lib/i18n/messages/contact/sat";
+import { sat as craftExplorerSat } from "@/lib/i18n/messages/craftExplorer/sat";
+import { sat as errorsSat } from "@/lib/i18n/messages/errors/sat";
+import { sat as homeSat } from "@/lib/i18n/messages/home/sat";
+import { sat as newsletterSat } from "@/lib/i18n/messages/newsletter/sat";
+import { sat as newsletterMailSat } from "@/lib/i18n/messages/newsletterMail/sat";
+import { sat as peopleSat } from "@/lib/i18n/messages/people/sat";
+import { sat as researchSat } from "@/lib/i18n/messages/research/sat";
+import { sat as sharedSat } from "@/lib/i18n/messages/shared/sat";
 import { as as aboutAs } from "@/lib/i18n/messages/about/as";
 import { as as chromeAs } from "@/lib/i18n/messages/chrome/as";
 import { as as commonAs } from "@/lib/i18n/messages/common/as";
@@ -631,6 +643,20 @@ const CATALOGUES = {
     people: peopleMni,
     research: researchMni,
     shared: sharedMni
+  },
+  sat: {
+    about: aboutSat,
+    chrome: chromeSat,
+    common: commonSat,
+    contact: contactSat,
+    craftExplorer: craftExplorerSat,
+    errors: errorsSat,
+    home: homeSat,
+    newsletter: newsletterSat,
+    newsletterMail: newsletterMailSat,
+    people: peopleSat,
+    research: researchSat,
+    shared: sharedSat
   }
 } satisfies Record<PrefixedLocale, Catalogue> & Partial<Record<Exclude<LanguageCode, "en">, Catalogue>>;
 

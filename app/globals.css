@@ -594,8 +594,8 @@
 
 @layer components {
   /*
-   * The same two rules as `.page-top` above, one or two `data-lang-frame` wrappers down. A Hindi or
-   * Bengali page wraps a section it has no translation for in `<div lang="en" data-lang-frame
+   * The same two rules as `.page-top` above, one or two `data-lang-frame` wrappers down. A page in
+   * another language wraps a section it has no translation for in `<div lang="en" data-lang-frame
    * class="contents">` (SectionRenderer), and `display: contents` takes the box away but not the
    * element, so `> [data-bleed-top]:first-child` no longer sees the hero through it.
    */
@@ -835,19 +835,22 @@ html[data-script] p:not(:lang(en))::first-letter {
 /*
  * ── LANGUAGE NAMES ───────────────────────────────────────────────────────────────────────────────
  *
- * The language menu writes each language's name in its own script, on every page, English included.
- * Twenty-two names in twelve scripts would be twelve full faces, nearly 1 MB, to open one menu. So
+ * The language picker writes each language's name in its own script, on every page, English included.
+ * Twenty-two names in twelve scripts would be thirteen full faces, over 1 MB, to open one menu. So
  * each script has a second file cut to exactly the letters of its names (scripts/fetch-fonts.ts,
- * `languageNames`), about 24 KB for all twelve, declared here as one family with a `unicode-range`
- * per file so the menu fetches only the scripts it shows. Not through `next/font`, because that would
+ * `languageNames`), 27 KB for all thirteen, declared here as one family with a `unicode-range`
+ * per file so the picker fetches only the scripts it shows. Not through `next/font`, because that would
  * add a class to `<html>` on English pages.
  *
- * Applied to any element marked `data-language-name` — the menu's names and the list on the
- * accessibility page. On a language page the page's own full face goes first, already loaded.
+ * Applied to any element marked `data-language-name` — the picker's names, in the accessibility menu
+ * and on the Accessibility page. On a language page the page's own full face goes first, already loaded.
  *
- * Weight 500 only, declared across the whole range so the browser never fakes a bolder cut. Kashmiri,
- * Sindhi and Urdu share the Naskh file. ⚠ CHANGE A NAME IN lib/i18n/locales.ts AND THESE FILES MUST
- * BE CUT AGAIN: `npm run font-check` compares the names each file was cut from with the registry, and
+ * Weight 500 only, declared across the whole range so the browser never fakes a bolder cut. Kashmiri
+ * and Urdu are read in Nastaliq, so their two names have a Nastaliq file of their own under a second
+ * family, which their names ask for first; the Naskh file draws Sindhi's, and theirs if it fails. Its
+ * ascent and descent are overridden, because Nastaliq's own are 2.5 ems deep and would sit the names
+ * low in the picker's 20px line: these centre the ink of both names. ⚠ CHANGE A NAME IN
+ * lib/i18n/locales.ts AND THESE FILES MUST BE CUT AGAIN: `npm run font-check` compares the names each file was cut from with the registry, and
  * each `unicode-range` below with the one the fetcher recorded.
  */
 @font-face {
@@ -946,9 +949,41 @@ html[data-script] p:not(:lang(en))::first-letter {
   unicode-range: U+627, U+62f, U+631, U+633-634, U+646, U+648, U+64a, U+64f, U+672, U+68c, U+6a9;
 }
 
+@font-face {
+  font-family: "CxA Language Names Nastaliq";
+  src: url("../fonts/noto-nastaliq-urdu-names.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  ascent-override: 125%;
+  descent-override: 44%;
+  line-gap-override: 0%;
+  unicode-range: U+627, U+62f, U+631, U+634, U+648, U+64f, U+672, U+6a9;
+}
+
+/*
+ * A name lines up with its row, not with its own direction: "English" on an Urdu page and "اردو" on an
+ * English one start where the row starts. Chrome drops the plain `match-parent` and keeps the prefixed
+ * one, so the prefixed one sits in a rule of its own, where a minifier cannot fold the two into one.
+ */
 [data-language-name] {
   font-family: var(--script-face, "CxA Language Names"), "CxA Language Names", var(--font-sans);
   letter-spacing: normal;
+  text-align: match-parent;
+}
+
+@supports (text-align: -webkit-match-parent) {
+  [data-language-name] {
+    text-align: -webkit-match-parent;
+  }
+}
+
+[data-language-name]:is(:lang(ur), :lang(ks)) {
+  font-family: "CxA Language Names Nastaliq", "CxA Language Names", var(--font-sans);
+}
+
+/* The picker's search box: a name typed in its own script on an English page is drawn from the same cuts. */
+[data-language-search] {
+  font-family: var(--font-sans), "CxA Language Names";
 }
 
 /*
@@ -1007,6 +1042,14 @@ html[data-script] p:not(:lang(en))::first-letter {
   [dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]) {
     direction: ltr;
     text-align: match-parent;
+  }
+
+  /* Chrome's name for `match-parent`, in a rule of its own as for the language names. */
+  @supports (text-align: -webkit-match-parent) {
+    [dir="rtl"] [lang|="en"]:not([dir]),
+    [dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]) {
+      text-align: -webkit-match-parent;
+    }
   }
 }
 

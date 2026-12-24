@@ -142,7 +142,7 @@ export function translateSectionData<T>(
 /**
  * The block's site links pointed at `locale`: `/about` becomes `/hi/about`. External links, anchors,
  * files and non-page routes are left as typed (lib/i18n/locales.ts `localizeHref`). Run on every block
- * of a Hindi or Bengali page, translated or not, so a reader who follows a link stays in the language.
+ * of a page in another language, translated or not, so a reader who follows a link stays in the language.
  */
 export function localizeSectionLinks<T>(type: SectionType, data: T, locale: Locale): T {
   const schema: z.ZodType | undefined = SECTION_SCHEMAS[type];

@@ -60,7 +60,7 @@
  * without remounting the wrapper, and `once` means the entrance plays on arrival and never again.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
- * IN HINDI AND BENGALI, craft names and summaries and region names are read from their translations
+ * IN EVERY OTHER LANGUAGE, craft names and summaries and region names are read from their translations
  * in one query; a record with none is printed in English and marked `lang="en"`. Schools, materials,
  * techniques and origin notes have no translations, and are marked the same way. Search matches the
  * English text. An English render makes no translation query.

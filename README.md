@@ -45,8 +45,8 @@ is decided when a page is read, not when a cron last ran.
 
 | Surface | Route | What it is |
 |---|---|---|
-| **Public site** | `/` and `app/(site)/**` | Research areas, people, projects, publications, news, events, the craft explorer and India map, the gallery, the A–Z index, site search, feeds and the newsletter sign-up. In English, and in Hindi (`/hi`) and Bengali (`/bn`) from `app/hi/**` and `app/bn/**`. Prerendered and revalidated; a studio save refreshes it at once. |
-| **Studio** | `/studio` and `app/studio/**` | Pages and their sections, every content type, the media library and files, navigation, redirects, page templates, announcements, inquiries, subscribers and newsletter issues, Hindi and Bengali translations, users and the studio access list, the audit trail, the recycle bin, analytics and health. |
+| **Public site** | `/` and `app/(site)/**` | Research areas, people, projects, publications, news, events, the craft explorer and India map, the gallery, the A–Z index, site search, feeds and the newsletter sign-up. In English, and in each of the 22 languages of the Eighth Schedule under its code (`/hi`, `/ta`, `/ur` …), from one route tree, `app/locale/[lang]/**`. Prerendered and revalidated; a studio save refreshes it at once. |
+| **Studio** | `/studio` and `app/studio/**` | Pages and their sections, every content type, the media library and files, navigation, redirects, page templates, announcements, inquiries, subscribers and newsletter issues, translations into every served language, users and the studio access list, the audit trail, the recycle bin, analytics and health. |
 | **Preview** | `/preview/[[...slug]]` | A page as it will look before publication, inside the real site layout, gated by an HMAC of its slug so the link can be forwarded. |
 | **Syndication** | `/news/feed.xml`, `/news/atom.xml`, `/events/calendar.ics` | RSS 2.0, Atom 1.0 and iCalendar, from published records only. |
 
@@ -547,7 +547,7 @@ statement is at `/accessibility`.
 | 22 Oct 2026 | Batched per-row writes and studio filters pushed into SQL, pinned by query-count tests |
 | 1 Nov 2026 | Node 26 LTS and the latest stable dependencies; a master administrator can delete an account permanently |
 | 23 Nov 2026 | Tablets paint the whole homepage; publishing is immediate and drafts no longer touch the cache; zod off every page and each page loads only its own blocks' code (homepage 415 → 271 KB of JavaScript); sitemap, breadcrumb, structured-data and alt-text fixes; the open menu covers the page's cards; Next 16.4.6 and effect 3.22 (all eight security alerts closed); Google Search Console verified and the sitemap submitted; content fixes on 36 records |
-| 24 Dec 2026 | Hindi and Bengali versions of the public site: a language menu that remembers the choice, translated key pages, self-hosted Noto Devanagari and Bengali, and a Translations screen in the studio |
+| 24 Dec 2026 | The public site in all 22 languages of the Eighth Schedule: a language picker in the accessibility menu that remembers the choice, translated key pages, a self-hosted Noto face for each script, Urdu, Kashmiri and Sindhi read right to left, and a Translations screen in the studio |
 
 Production runs `main` at the head of this history. Open items and known limits are in
 [docs/OUTSTANDING.md](docs/OUTSTANDING.md).

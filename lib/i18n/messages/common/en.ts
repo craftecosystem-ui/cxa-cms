@@ -11,13 +11,12 @@ export const en = {
   languagePicker: {
     title: "Language",
     find: "Find a language",
-    placeholder: "Find a language, in any script",
+    hint: "Type a name in English or in its own script.",
+    found: "{count} of {total} languages",
     count: { one: "{count} language", other: "{count} languages" },
     noMatches: "No matches",
     noLanguageMatches: "No language matches “{query}”.",
     showAll: "Show all {count}",
-    suggested: "Suggested",
-    all: "All languages",
     list: "Languages",
     untranslated: "Pages not yet translated stay in English."
   },

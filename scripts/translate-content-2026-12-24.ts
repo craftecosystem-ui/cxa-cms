@@ -1565,7 +1565,7 @@ async function main(): Promise<void> {
     { timeout: 120_000, maxWait: 10_000 }
   );
   console.log(
-    `\n${written} translations written, each with its audit entry. The Hindi and Bengali pages pick them up ` +
+    `\n${written} translations written, each with its audit entry. The language pages pick them up ` +
       "within five minutes (their revalidate window), or at once after any save in the studio."
   );
   console.log(

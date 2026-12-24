@@ -8,13 +8,12 @@ export const ks: Translation<typeof en> = {
   languagePicker: {
     title: "زبان",
     find: "زبان کٔرِو تلاش",
-    placeholder: "کُنہِ تہِ رسم الخطس منٛز کٔرِو زبان تلاش",
+    hint: "زبانہِ ہُنٛد ناو انگریٖزی منٛز یا تمہِ زبانہِ ہٕنٛدِس پنٕنِس رسم الخطس منٛز ٹائپ کٔرِو۔",
+    found: "{total} زبانن منٛزٕ {count}",
     count: { one: "{count} زبان", other: "{count} زبانہٕ" },
     noMatches: "کانٛہہ مطٲبق نتیجہٕ نہٕ",
     noLanguageMatches: "“{query}” سٟتؠ چھےٚ نہٕ کانٛہہ زبان مطٲبق۔",
     showAll: "سٲری {count} ہٲوِو",
-    suggested: "تجویز شُدہ",
-    all: "سٲری زبانہٕ",
     list: "زبانہٕ",
     untranslated: "یِمن صفن ہُنٛد ترجمہٕ وُنی چھُنہٕ کرنہٕ آمُت، تِم چھِ انگریٖزی منٛز روزان۔"
   },

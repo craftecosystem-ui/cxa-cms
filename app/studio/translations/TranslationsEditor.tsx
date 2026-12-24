@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Field, FieldBlock } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -20,8 +21,9 @@ import { cn } from "@/lib/utils";
 /**
  * The Translations screen's editor (app/studio/translations/page.tsx renders the rows).
  *
- * Each row is one piece of English with a field per served language beside it (`PREFIXED_LOCALES`) and
- * its own Save, which sends one `PUT /api/studio/translations` per language that changed. Saved translations live in one map
+ * Each row is one piece of English with the chosen language's field beside it, one language of
+ * `PREFIXED_LOCALES` at a time, and its own Save, which sends one `PUT /api/studio/translations` per
+ * language that changed (a draft typed before switching language is kept and saved with it). Saved translations live in one map
  * keyed by language and English, so a line that appears in two places on the screen (a menu label that
  * is also a page title) shows the same state in both the moment either is saved.
  */
@@ -72,6 +74,7 @@ function isTranslated(store: SavedTranslations, locale: PrefixedLocale, hash: st
 export function TranslationsEditor({ groups, saved }: { groups: TranslationGroup[]; saved: SavedTranslations }) {
   const [store, setStore] = useState<SavedTranslations>(saved);
   const [missingOnly, setMissingOnly] = useState(false);
+  const [language, setLanguage] = useState<PrefixedLocale>(PREFIXED_LOCALES[0]);
   const [dirtyRows, setDirtyRows] = useState<ReadonlySet<string>>(() => new Set());
 
   useLeaveGuard(dirtyRows.size > 0);
@@ -105,10 +108,27 @@ export function TranslationsEditor({ groups, saved }: { groups: TranslationGroup
     [groups, store]
   );
 
-  const isComplete = (hash: string) => PREFIXED_LOCALES.every((locale) => isTranslated(store, locale, hash));
+  const languageName = LOCALE_META[language].englishName;
+  const lineCount = coverage.reduce((sum, group) => sum + group.total, 0);
+  const languageOptions = PREFIXED_LOCALES.map((locale) => ({
+    value: locale,
+    label: `${LOCALE_META[locale].englishName} · ${coverage.reduce((sum, group) => sum + group.done[locale], 0)} of ${lineCount}`
+  }));
 
   return (
     <div className="mt-6 space-y-6">
+      <Field label="Language" className="max-w-sm">
+        <Select
+          value={language}
+          options={languageOptions}
+          onChange={(event) => {
+            const next = event.target.value;
+            const chosen = PREFIXED_LOCALES.find((locale) => locale === next);
+            if (chosen) setLanguage(chosen);
+          }}
+        />
+      </Field>
+
       <nav aria-label="Groups on this screen" className="flex flex-wrap gap-2">
         {coverage.map((group) => (
           <a
@@ -118,7 +138,7 @@ export function TranslationsEditor({ groups, saved }: { groups: TranslationGroup
           >
             <span>{group.title}</span>
             <span className="text-ink-500 tabular-nums">
-              {PREFIXED_LOCALES.map((locale) => `${group.done[locale]}/${group.total}`).join(" · ")}
+              {group.done[language]}/{group.total}
             </span>
           </a>
         ))}
@@ -126,7 +146,7 @@ export function TranslationsEditor({ groups, saved }: { groups: TranslationGroup
 
       <Switch
         label="Show only lines that still need a translation"
-        description={`A line counts as done once it has its ${languageList(PREFIXED_LOCALES)}.`}
+        description={`A line counts as done once it has its ${languageName}.`}
         checked={missingOnly}
         onCheckedChange={setMissingOnly}
       />
@@ -136,7 +156,7 @@ export function TranslationsEditor({ groups, saved }: { groups: TranslationGroup
         const sections = group.sections
           .map((section) => ({
             ...section,
-            rows: missingOnly ? section.rows.filter((row) => !isComplete(row.entry.hash)) : section.rows
+            rows: missingOnly ? section.rows.filter((row) => !isTranslated(store, language, row.entry.hash)) : section.rows
           }))
           .filter((section) => section.rows.length > 0 || section.anchor !== null);
         const visible = sections.reduce((sum, section) => sum + section.rows.length, 0);
@@ -150,18 +170,14 @@ export function TranslationsEditor({ groups, saved }: { groups: TranslationGroup
             className="scroll-mt-24"
             actions={
               <span className="text-xs text-ink-500 tabular-nums">
-                {stats
-                  ? PREFIXED_LOCALES.map(
-                      (locale) => `${LOCALE_META[locale].englishName} ${stats.done[locale]} of ${stats.total}`
-                    ).join(" · ")
-                  : null}
+                {stats ? `${languageName} ${stats.done[language]} of ${stats.total}` : null}
               </span>
             }
           >
             {stats?.total === 0 ? (
               <p className="text-sm text-ink-500">Nothing here has English to translate yet.</p>
             ) : visible === 0 && missingOnly ? (
-              <p className="text-sm text-ink-500">Every line here is translated into {languageList(PREFIXED_LOCALES)}.</p>
+              <p className="text-sm text-ink-500">Every line here is translated into {languageName}.</p>
             ) : (
               <div className="space-y-6">
                 {sections.map((section, sectionIndex) => (
@@ -179,12 +195,13 @@ export function TranslationsEditor({ groups, saved }: { groups: TranslationGroup
                       </h3>
                     ) : null}
                     {section.rows.length === 0 ? (
-                      <p className="text-sm text-ink-500">Every line in this block is translated.</p>
+                      <p className="text-sm text-ink-500">Every line in this block is translated into {languageName}.</p>
                     ) : (
                       section.rows.map((row) => (
                         <TranslationRowEditor
                           key={row.key}
                           row={row}
+                          language={language}
                           store={store}
                           onSaved={onSaved}
                           onDirtyChange={onDirtyChange}
@@ -215,11 +232,13 @@ function savedDoc(store: SavedTranslations, locale: PrefixedLocale, hash: string
 
 function TranslationRowEditor({
   row,
+  language,
   store,
   onSaved,
   onDirtyChange
 }: {
   row: TranslationRow;
+  language: PrefixedLocale;
   store: SavedTranslations;
   onSaved: (locale: PrefixedLocale, hash: string, value: StoredTranslation | null) => void;
   onDirtyChange: (key: string, dirty: boolean) => void;
@@ -259,6 +278,7 @@ function TranslationRowEditor({
   const dirty = (locale: PrefixedLocale) =>
     entry.kind === "TEXT" ? texts[locale].trim() !== savedText(store, locale, entry.hash).trim() : docDirty[locale];
   const anyDirty = PREFIXED_LOCALES.some(dirty);
+  const otherDrafts = PREFIXED_LOCALES.filter((locale) => locale !== language && dirty(locale));
 
   useEffect(() => {
     onDirtyChange(row.key, anyDirty);
@@ -296,7 +316,7 @@ function TranslationRowEditor({
         else setDocDirty((current) => ({ ...current, [locale]: false }));
         if (changed.length === 1) toast({ tone: "success", title: result.message });
       }
-      if (changed.length > 1) toast({ tone: "success", title: `The ${languageList(changed)} are saved.` });
+      if (changed.length > 1) toast({ tone: "success", title: `The ${languageList(changed)} translations are saved.` });
     } catch (thrown) {
       toast({ tone: "error", title: "That translation was not saved", description: asApiClientError(thrown).message });
     } finally {
@@ -306,9 +326,85 @@ function TranslationRowEditor({
 
   const long = entry.kind === "TEXT" && (entry.english.length > 90 || entry.english.includes("\n"));
 
+  const field = (locale: PrefixedLocale) => {
+    const meta = LOCALE_META[locale];
+    const translated = isTranslated(store, locale, entry.hash);
+    const label = (
+      <>
+        {meta.englishName}{" "}
+        <span
+          lang={localeTag(locale)}
+          dir={localeDir(locale)}
+          data-language-name=""
+          className="font-normal text-ink-500"
+        >
+          {meta.nativeName}
+        </span>
+        <StateBadge dirty={dirty(locale)} translated={translated} />
+      </>
+    );
+    if (entry.kind === "DOC") {
+      return (
+        <FieldBlock key={locale} label={label} className="min-w-0">
+          <div lang={localeTag(locale)} dir={localeDir(locale)}>
+            <RichTextEditor
+              key={`${locale}-${revision}`}
+              value={docs[locale]}
+              onChange={(doc) => setDocs((current) => ({ ...current, [locale]: doc }))}
+              onDirty={() => setDocDirty((current) => ({ ...current, [locale]: true }))}
+              editable={!saving}
+              minHeight={120}
+              label={`${meta.englishName} · ${row.label}`}
+            />
+          </div>
+          {!translated && !docDirty[locale] ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="mt-2"
+              disabled={saving}
+              onClick={() => startFromEnglish(locale)}
+            >
+              Start from the English
+            </Button>
+          ) : null}
+        </FieldBlock>
+      );
+    }
+    return (
+      <Field key={locale} label={label} className="min-w-0">
+        {long ? (
+          <Textarea
+            lang={localeTag(locale)}
+            dir={localeDir(locale)}
+            rows={3}
+            value={texts[locale]}
+            disabled={saving}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              setTexts((current) => ({ ...current, [locale]: value }));
+            }}
+          />
+        ) : (
+          <Input
+            lang={localeTag(locale)}
+            dir={localeDir(locale)}
+            value={texts[locale]}
+            disabled={saving}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              setTexts((current) => ({ ...current, [locale]: value }));
+            }}
+          />
+        )}
+      </Field>
+    );
+  };
+
   return (
     <div className="rounded-xl border border-line-200 p-4">
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0">
           <p className="field-label">
             English <span className="font-normal text-ink-500">· {row.label}</span>
@@ -324,84 +420,13 @@ function TranslationRowEditor({
           )}
         </div>
 
-        {PREFIXED_LOCALES.map((locale) => {
-          const meta = LOCALE_META[locale];
-          const translated = isTranslated(store, locale, entry.hash);
-          const label = (
-            <>
-              {meta.englishName}{" "}
-              <span
-                lang={localeTag(locale)}
-                dir={localeDir(locale)}
-                data-language-name=""
-                className="font-normal text-ink-500"
-              >
-                {meta.nativeName}
-              </span>
-              <StateBadge dirty={dirty(locale)} translated={translated} />
-            </>
-          );
-          if (entry.kind === "DOC") {
-            return (
-              <FieldBlock key={locale} label={label} className="min-w-0">
-                <div lang={localeTag(locale)} dir={localeDir(locale)}>
-                  <RichTextEditor
-                    key={`${locale}-${revision}`}
-                    value={docs[locale]}
-                    onChange={(doc) => setDocs((current) => ({ ...current, [locale]: doc }))}
-                    onDirty={() => setDocDirty((current) => ({ ...current, [locale]: true }))}
-                    editable={!saving}
-                    minHeight={120}
-                    label={`${meta.englishName} · ${row.label}`}
-                  />
-                </div>
-                {!translated && !docDirty[locale] ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="mt-2"
-                    disabled={saving}
-                    onClick={() => startFromEnglish(locale)}
-                  >
-                    Start from the English
-                  </Button>
-                ) : null}
-              </FieldBlock>
-            );
-          }
-          return (
-            <Field key={locale} label={label} className="min-w-0">
-              {long ? (
-                <Textarea
-                  lang={localeTag(locale)}
-                  dir={localeDir(locale)}
-                  rows={3}
-                  value={texts[locale]}
-                  disabled={saving}
-                  onChange={(event) => {
-                    const value = event.currentTarget.value;
-                    setTexts((current) => ({ ...current, [locale]: value }));
-                  }}
-                />
-              ) : (
-                <Input
-                  lang={localeTag(locale)}
-                  dir={localeDir(locale)}
-                  value={texts[locale]}
-                  disabled={saving}
-                  onChange={(event) => {
-                    const value = event.currentTarget.value;
-                    setTexts((current) => ({ ...current, [locale]: value }));
-                  }}
-                />
-              )}
-            </Field>
-          );
-        })}
+        {field(language)}
       </div>
 
       <div className="mt-4 flex items-center justify-end gap-2">
+        {otherDrafts.length > 0 ? (
+          <p className="mr-auto text-xs text-ink-500">Also not saved: {languageList(otherDrafts)}</p>
+        ) : null}
         {anyDirty ? (
           <Button type="button" variant="ghost" size="sm" onClick={discard} disabled={saving}>
             Discard

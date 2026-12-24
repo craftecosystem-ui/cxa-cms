@@ -8,13 +8,12 @@ export const ur: Translation<typeof en> = {
   languagePicker: {
     title: "زبان",
     find: "زبان تلاش کریں",
-    placeholder: "کسی بھی رسم الخط میں زبان تلاش کریں",
+    hint: "زبان کا نام انگریزی میں یا اس کے اپنے رسم الخط میں لکھیں۔",
+    found: "{total} زبانوں میں سے {count}",
     count: { one: "{count} زبان", other: "{count} زبانیں" },
     noMatches: "کوئی میل نہیں ملا",
     noLanguageMatches: "”{query}“ سے کوئی زبان میل نہیں کھاتی۔",
     showAll: "تمام {count} دکھائیں",
-    suggested: "تجویز کردہ",
-    all: "تمام زبانیں",
     list: "زبانیں",
     untranslated: "جن صفحات کا ابھی ترجمہ نہیں ہوا، وہ انگریزی میں ہی رہتے ہیں۔"
   },

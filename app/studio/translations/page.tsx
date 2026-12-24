@@ -6,7 +6,7 @@ import { canManageStructure } from "@/lib/permissions";
 import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
 import { pagePath } from "@/lib/pages";
 import { docText, isRichDoc, needsTranslation, sourceKey, type SourceKind } from "@/lib/i18n/content";
-import { PREFIXED_LOCALES, TRANSLATED_ROUTES, languageList } from "@/lib/i18n/locales";
+import { PREFIXED_LOCALES, TRANSLATED_ROUTES } from "@/lib/i18n/locales";
 import { sectionStrings } from "@/lib/i18n/sections";
 import { parseSectionData } from "@/lib/sections/schema";
 import { sectionLabel } from "@/lib/sections/registry";
@@ -35,10 +35,6 @@ import {
  */
 
 export const dynamic = "force-dynamic";
-
-/** The served languages, named in a sentence: "Hindi or Bengali", "Hindi and Bengali". */
-const IN_EITHER = languageList(PREFIXED_LOCALES, "or");
-const IN_EACH = languageList(PREFIXED_LOCALES);
 
 export const metadata: Metadata = {
   title: "Translations"
@@ -224,7 +220,7 @@ export default async function StudioTranslationsPage({
       id: `page-${page.id}`,
       title: `${ROUTE_TITLES[route] ?? page.title} · ${route}`,
       description:
-        `A block shows in ${IN_EITHER} only once every line in it is translated; until then the whole block is shown in English.`,
+        "A block shows in a language only once every line in it is translated into that language; until then the whole block is shown in English.",
       sections
     });
   }
@@ -238,7 +234,7 @@ export default async function StudioTranslationsPage({
     id: "people",
     title: "People · role titles",
     description:
-      `Each designation and department once, however many people share it. Names are never translated. A profile card shows in ${IN_EITHER} once both of its lines are translated.`,
+      "Each designation and department once, however many people share it. Names are never translated. A profile card shows in a language once both of its lines are translated into it.",
     sections: [{ heading: null, anchor: null, rows: roles.rows }]
   });
 
@@ -250,7 +246,7 @@ export default async function StudioTranslationsPage({
   groups.push({
     id: "research",
     title: "Research areas",
-    description: `An area's card shows in ${IN_EITHER} once its title and summary are both translated.`,
+    description: "An area's card shows in a language once its title and summary are both translated into it.",
     sections: [{ heading: null, anchor: null, rows: research.rows }]
   });
 
@@ -263,7 +259,7 @@ export default async function StudioTranslationsPage({
     id: "crafts",
     title: "Crafts",
     description:
-      `Use the craft's established name in ${IN_EITHER} where it has one, rather than a word-for-word translation.`,
+      "Use the craft's established name in each language where it has one, rather than a word-for-word translation.",
     sections: [{ heading: null, anchor: null, rows: craftRows.rows }]
   });
 
@@ -296,7 +292,7 @@ export default async function StudioTranslationsPage({
     <div className="mx-auto w-full max-w-336">
       <StudioPageHeader
         title="Translations"
-        description={`The ${IN_EACH} for every piece of English the translated pages show, written beside the English. A translation is matched to its English word for word: when the English changes, that line goes back to English on the ${IN_EACH} pages until it is translated again.`}
+        description="Every piece of English the translated pages show, with its translation into the language you choose written beside it. A translation is matched to its English word for word: when the English changes, that line goes back to English in every language until it is translated again."
       />
       {focusNote ? (
         <HelpText className="mt-5" tone={focusNote.tone}>
@@ -337,6 +333,6 @@ function describeFocus(
   }
   return {
     tone: "neutral",
-    text: `That block is on “${focus.page.title}” (${path}), which the ${IN_EACH} sites show in English. The pages translated so far are ${pages}, and their blocks are listed below.`
+    text: `That block is on “${focus.page.title}” (${path}), which every language shows in English. The pages translated so far are ${pages}, and their blocks are listed below.`
   };
 }

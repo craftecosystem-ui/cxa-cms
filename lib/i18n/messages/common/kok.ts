@@ -8,13 +8,12 @@ export const kok: Translation<typeof en> = {
   languagePicker: {
     title: "भास",
     find: "भास सोदात",
-    placeholder: "खंयच्याय लिपींत भास सोदात",
+    hint: "भाशेचें नांव इंग्लीश भाशेंत वा तिच्याच लिपींत टायप करात.",
+    found: "{total} पैकीं {count} भासो",
     count: { one: "{count} भास", other: "{count} भासो" },
     noMatches: "कांयच जुळना",
     noLanguageMatches: "“{query}” ह्या सोदाक खंयचीच भास जुळना.",
     showAll: "सगळ्यो {count} दाखयात",
-    suggested: "सुचयिल्ल्यो भासो",
-    all: "सगळ्यो भासो",
     list: "भासांची वळेरी",
     untranslated: "अजून अणकार जावंक नाशिल्लीं पानां इंग्लीश भाशेंतूच उरतात."
   },

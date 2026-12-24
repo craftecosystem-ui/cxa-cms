@@ -90,7 +90,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = getMessages().contact;
   const [page, settings] = await Promise.all([loadContactPage(), getSettingsCached()]);
 
-  // In Hindi or Bengali an editor's SEO wording is used only once it has been translated; the address
+  // In another language an editor's SEO wording is used only once it has been translated; the address
   // line is English, so a translated page falls back to its own description instead.
   const english = locale === DEFAULT_LOCALE;
   const [translated] = page && !english ? await translateRecords(locale, [page], RECORD_FIELDS.page) : [];

@@ -279,7 +279,7 @@ for (const face of FONT_FACES) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6. Every script has its face, and the language menu its names
+// 6. Every script has its face, and the language picker its names
 // ─────────────────────────────────────────────────────────────────────────────
 //
 // A language whose script has no face is a page drawn in whatever the reader's system has, which is
@@ -292,14 +292,19 @@ for (const script of scripts) {
   const faces = FONT_FACES.filter((face) => face.script === script);
   check(faces.length > 0, `no face in the manifest is for the ${script} script, which lib/i18n/locales.ts uses`);
   const cuts = faces.filter((face) => face.languageNames !== null);
-  check(cuts.length === 1, `the ${script} script has ${cuts.length} language-names cuts; it needs exactly one`);
-  const names = Object.values(LANGUAGES)
-    .filter((language) => language.script === script)
-    .map((language) => language.nativeName)
-    .join(" ");
+  const whole = cuts.filter((face) => face.languageNames?.languages === undefined);
+  check(
+    whole.length === 1,
+    `the ${script} script has ${whole.length} language-names cuts for all its languages; it needs exactly one`
+  );
   for (const face of cuts) {
     const cut = face.languageNames;
     if (!cut) continue;
+    const only = cut.languages;
+    const names = Object.entries(LANGUAGES)
+      .filter(([code, language]) => language.script === script && (!only || only.includes(code)))
+      .map(([, language]) => language.nativeName)
+      .join(" ");
     check(
       cut.text === names,
       `${face.id}: its names cut holds "${cut.text}" but lib/i18n/locales.ts names "${names}"; run "npx tsx scripts/fetch-fonts.ts"`

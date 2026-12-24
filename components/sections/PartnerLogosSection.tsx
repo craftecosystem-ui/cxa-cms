@@ -276,7 +276,7 @@ function PartnerLogo({
   /** False for the marquee's duplicate copy, which must hold nothing focusable. */
   interactive: boolean;
   newTab: string;
-  /** `"en"` on a Hindi or Bengali page, where the name (and the logo's alt, which is the name) is English. */
+  /** `"en"` on a page in another language, where the name (and the logo's alt, which is the name) is English. */
   nameLang?: string;
 }) {
   // lib/safe-href.ts: an address it refuses (`javascript:`, `//evil.example`, `/\evil.example`) is

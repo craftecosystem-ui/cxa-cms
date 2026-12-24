@@ -13,7 +13,7 @@ export interface LocaleMeta {
    * Bengali script, `sd-IN` Devanagari), which is where the script subtag is added.
    */
   tag: string;
-  /** The language's name in its own script, as the switcher shows it. */
+  /** The language's name in its own script, as the language picker shows it. */
   nativeName: string;
   /** The name in English, for the studio and for a screen reader announcing the option. */
   englishName: string;
@@ -58,13 +58,15 @@ export const LANGUAGES = {
 export type LanguageCode = keyof typeof LANGUAGES;
 
 /**
- * The languages the site serves, in the order the switcher lists them. English first, always.
+ * The languages the site serves, English first, always. hreflang, the sitemap and the studio's
+ * Translations screen list them in this order; the language picker orders its own list (the page's
+ * language and English, Hindi and Bengali first, then A to Z by English name).
  *
  * Switching a language on is adding its code here, once its catalogue is complete:
  * `npm run messages-check` says when it is, and the typecheck then names the one other place that
  * must list it (the catalogue registry in lib/i18n/messages/index.ts).
  */
-export const LOCALES = ["en", "hi", "bn", "as", "brx", "doi", "gu", "kn", "kok", "ks", "mai", "ml", "mni", "mr", "ne", "or", "pa", "sa", "sd", "ta", "te", "ur"] as const satisfies readonly LanguageCode[];
+export const LOCALES = ["en", "hi", "bn", "as", "brx", "doi", "gu", "kn", "kok", "ks", "mai", "ml", "mni", "mr", "ne", "or", "pa", "sa", "sat", "sd", "ta", "te", "ur"] as const satisfies readonly LanguageCode[];
 export type Locale = (typeof LOCALES)[number];
 
 /** Every served language but English: the ones with a URL prefix. A tuple, so `z.enum` takes it. */
@@ -77,6 +79,9 @@ export const LOCALE_META: Readonly<Record<Locale, LocaleMeta>> = LANGUAGES;
 
 /** The visitor's saved choice. Its own key, because `parsePreferences` drops keys it does not know. */
 export const LANGUAGE_STORAGE_KEY = "cxa_language";
+
+/** The same choice as a cookie, which next.config.ts reads to send an English address to the chosen language. */
+export const LANGUAGE_COOKIE = "cxa_language";
 
 /**
  * The folder every prefixed language is served from: `/hi/about` is rewritten to `/locale/hi/about`

@@ -8,13 +8,12 @@ export const ml: Translation<typeof en> = {
   languagePicker: {
     title: "ഭാഷ",
     find: "ഭാഷ തിരയുക",
-    placeholder: "ഏതു ലിപിയിലും ഭാഷ തിരയുക",
+    hint: "ഭാഷയുടെ പേര് ഇംഗ്ലീഷിലോ ആ ഭാഷയുടെ സ്വന്തം ലിപിയിലോ ടൈപ്പ് ചെയ്യുക.",
+    found: "{total} ഭാഷകളിൽ {count} എണ്ണം",
     count: { one: "{count} ഭാഷ", other: "{count} ഭാഷകൾ" },
     noMatches: "പൊരുത്തങ്ങളൊന്നുമില്ല",
     noLanguageMatches: "“{query}” എന്നതുമായി പൊരുത്തപ്പെടുന്ന ഭാഷയൊന്നുമില്ല.",
     showAll: "എല്ലാ {count} ഭാഷകളും കാണിക്കുക",
-    suggested: "നിർദേശിച്ചവ",
-    all: "എല്ലാ ഭാഷകളും",
     list: "ഭാഷകൾ",
     untranslated: "ഇതുവരെ വിവർത്തനം ചെയ്യാത്ത പേജുകൾ ഇംഗ്ലീഷിൽത്തന്നെ തുടരും."
   },

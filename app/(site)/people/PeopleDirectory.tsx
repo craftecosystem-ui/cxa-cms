@@ -127,7 +127,7 @@ export function PeopleDirectory({
   selectStrings
 }: PeopleDirectoryProps) {
   const collation = locale === DEFAULT_LOCALE ? "en-GB" : `${locale}-IN`;
-  // Departments and interests are database text; on a Hindi or Bengali page an untranslated one is
+  // Departments and interests are database text; on a page in another language an untranslated one is
   // marked English, the same as on the cards.
   const english = locale === DEFAULT_LOCALE ? undefined : "en";
   const [query, setQuery] = useState("");
