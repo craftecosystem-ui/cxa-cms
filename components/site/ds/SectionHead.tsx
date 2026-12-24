@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export interface SectionHeadProps {
-  eyebrow?: string;
+  eyebrow?: ReactNode;
   title: ReactNode;
   titleId?: string;
   level?: 2 | 3;

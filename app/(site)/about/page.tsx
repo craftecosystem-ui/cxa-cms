@@ -76,7 +76,7 @@ import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
 import { loadTranslations, translateRecords, type TranslationBook } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
-import { fill } from "@/lib/i18n/format";
+import { fill, formatCount } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { getFrameLocale, getRequestLocale } from "@/lib/i18n/request";
@@ -89,6 +89,14 @@ import { pageMetadata } from "@/lib/seo";
 import { getSettingCached, getSettingsCached } from "@/lib/settings/service";
 import { prerenderSafe } from "@/lib/prerender";
 import { SETTINGS_DEFAULTS } from "@/lib/settings/schema";
+import { and, or } from "@prisma/orm-postgres/orm-client";
+import { aboutSkin, type AboutSkinContext } from "@/components/site/about/aboutSkin";
+import { CentreRings } from "@/components/site/ds/drawings/CentreRings";
+import { ringsDrawing } from "@/components/site/ds/drawings/words";
+import { pickHeroPlates } from "@/lib/media/hero-plates";
+import { CENTRE_NAME } from "@/lib/newsletter/email-kit";
+import { listablePersonWhere } from "@/lib/people/roster";
+import { siteName } from "@/lib/site-name";
 
 /**
  * How many faculty the AUTOMATIC list shows. Stated on screen when it bites.
@@ -292,6 +300,11 @@ export default async function AboutPage() {
     const ownsTitle = sectionsOwnPageTitle(sections);
     const title = shownTitle.trim();
 
+    if (ownsTitle) {
+      const skin = aboutSkin(await aboutContext(locale, crumbs));
+      return <SectionRenderer sections={sections} resolved={resolved} skin={skin} />;
+    }
+
     return (
       <>
         {/* PageHero emits the breadcrumb trail AND its JSON-LD. A hero block replaces PageHero and draws
@@ -349,6 +362,44 @@ export default async function AboutPage() {
  * `getSettingsCached` memo the caller below already awaits, so the two see one settings query between them
  * and, being one memo, they cannot disagree halfway down the page about which list is in force.
  */
+async function aboutContext(locale: Locale, crumbs: ReturnType<typeof aboutCrumbs>): Promise<AboutSkinContext> {
+  const live = liveStatusWhere();
+  const now = new Date();
+  const [name, areas, people, events] = await prerenderSafe(
+    "about",
+    () =>
+      Promise.all([
+        siteName(),
+        db.orm.public.ResearchArea.where(live).aggregate((rows) => ({ n: rows.count() })).then(({ n }) => n),
+        db.orm.public.Person.where(listablePersonWhere())
+          .aggregate((rows) => ({ n: rows.count() }))
+          .then(({ n }) => n),
+        db.orm.public.CoeEvent.where(live)
+          .where((event) => or(event.endsAt.lt(now), and(event.endsAt.isNull(), event.startsAt.lt(now))))
+          .aggregate((rows) => ({ n: rows.count() }))
+          .then(({ n }) => n)
+      ]),
+    [CENTRE_NAME, 0, 0, 0] as const
+  );
+  const text = getMessages().about;
+  const counted: [number, string][] = [
+    [areas, text.areas],
+    [people, text.page.factPeople],
+    [events, text.page.factEvents]
+  ];
+  const facts = counted
+    .filter(([count]) => count > 0)
+    .map(([count, label]) => ({ label, value: formatCount(locale, count) }));
+  return {
+    locale,
+    crumbs,
+    drawing: <CentreRings {...ringsDrawing(locale, name)} />,
+    facts,
+    plates: pickHeroPlates(),
+    peopleCount: people
+  };
+}
+
 async function loadCuratedLeadership(
   live: ReturnType<typeof liveStatusWhere>
 ): Promise<LeadershipPerson[]> {

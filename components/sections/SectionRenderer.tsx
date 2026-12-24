@@ -386,6 +386,33 @@ export interface SectionRendererProps {
   sections: readonly PageSection[];
   /** The batched read from `lib/sections/resolve.ts` for THESE sections. */
   resolved: ResolvedSectionData;
+  skin?: SectionSkin;
+}
+
+export interface SkinBlock {
+  type: SectionType;
+  section: PageSection;
+  localized: unknown;
+  english: boolean;
+  resolved: ResolvedSectionData;
+  locale: Locale;
+  anchor: string | null;
+  node: ReactNode;
+}
+
+export interface SkinnedBlock {
+  type: SectionType;
+  node: ReactNode;
+}
+
+export type SectionSkin = (blocks: readonly SkinBlock[]) => SkinnedBlock[];
+
+export function blockFrame(block: SkinBlock): { lang?: "en"; dir?: "ltr"; "data-lang-frame"?: "" } {
+  return block.english ? { lang: "en", dir: isRtl(getFrameLocale()) ? "ltr" : undefined, "data-lang-frame": "" } : {};
+}
+
+export function blockAnchor(block: SkinBlock): { id?: string; "data-anchor"?: "" } {
+  return block.anchor ? { id: block.anchor, "data-anchor": "" } : {};
 }
 
 /**
@@ -400,7 +427,7 @@ function islandKeyOf(section: PageSection): IslandKey {
   return section.type;
 }
 
-export async function SectionRenderer({ sections, resolved }: SectionRendererProps) {
+export async function SectionRenderer({ sections, resolved, skin }: SectionRendererProps) {
   // Copied before sorting: `sections` is a prop, and sorting it in place would mutate the caller's
   // array. The query that produced it is already ordered; this makes the guarantee local rather than
   // distributed across every page that renders a page body.
@@ -427,15 +454,11 @@ export async function SectionRenderer({ sections, resolved }: SectionRendererPro
   const frameLocale = getFrameLocale();
   const frameDir = isRtl(frameLocale) ? "ltr" : undefined;
 
-  const blocks = ordered.flatMap((section) => {
+  const prepared = ordered.flatMap((section): SkinBlock[] => {
     const plan = localized?.get(section.id);
-    const translated = renderSection(
-      section,
-      plan?.resolved ?? resolved,
-      contact,
-      plan?.data,
-      plan?.translated ? pageLocale : DEFAULT_LOCALE
-    );
+    const blockLocale = plan?.translated ? pageLocale : DEFAULT_LOCALE;
+    const blockResolved = plan?.resolved ?? resolved;
+    const translated = renderSection(section, blockResolved, contact, plan?.data, blockLocale);
     if (translated === null) return [];
     const rendered =
       plan && !plan.translated ? (
@@ -465,6 +488,12 @@ export async function SectionRenderer({ sections, resolved }: SectionRendererPro
     return [
       {
         type: section.type,
+        section,
+        localized: plan?.data,
+        english: Boolean(plan && !plan.translated),
+        resolved: blockResolved,
+        locale: blockLocale,
+        anchor,
         node: anchor ? (
           <div key={section.id} id={anchor} data-anchor="">
             {rendered}
@@ -475,6 +504,7 @@ export async function SectionRenderer({ sections, resolved }: SectionRendererPro
       }
     ];
   });
+  const blocks: SkinnedBlock[] = skin ? skin(prepared) : prepared;
 
   /**
    * On a language page, the one line saying its text is partly or wholly English

@@ -45,7 +45,7 @@ export type StageTitleSize = "display" | "h1" | "long";
 export interface StageHeroProps {
   crumbs?: readonly BreadcrumbItem[];
   crumbsLabel: string;
-  eyebrow?: string;
+  eyebrow?: ReactNode;
   title: ReactNode;
   titleId?: string;
   titleSize?: StageTitleSize;

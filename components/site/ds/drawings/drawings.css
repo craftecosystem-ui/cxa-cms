@@ -264,7 +264,7 @@
     transform: translateX(212px);
   }
   .ds-drw-loom .lo-cloth {
-    transform: translateY(120px);
+    transform: translateY(504px);
   }
 
   .ds-drw-kolam .ko-line {
@@ -341,7 +341,7 @@
       animation-name: ds-lo-pickp;
     }
     :root:not([data-reduced-motion="true"]) .ds-drw-loom .lo-cloth {
-      animation: ds-lo-cloth 76.8s linear infinite;
+      animation: ds-lo-cloth 153.6s linear infinite;
     }
     :root:not([data-reduced-motion="true"]) .ds-drw-loom .fl {
       display: inline;
@@ -423,7 +423,7 @@
       transform: translateY(0);
     }
     to {
-      transform: translateY(384px);
+      transform: translateY(768px);
     }
   }
   @keyframes ds-lo-flow {
@@ -475,7 +475,7 @@
     }
   }
 
-  .ds-ph-media.is-drawing {
+  .ds-ph-media:has(> .ds-drw) {
     display: flex;
     justify-content: center;
   }

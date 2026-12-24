@@ -37,5 +37,12 @@ export const en = {
   telephone: "Telephone",
   getInTouch: "Get in touch",
   seeMap: "See the map",
-  explore: "Explore the Centre"
+  explore: "Explore the Centre",
+  page: {
+    platesTitle: "Crafts in the archive",
+    platesCta: "Open the Craft Explorer",
+    factPeople: "People at the Centre",
+    factEvents: "Events held",
+    everyone: "{label} · {count}"
+  }
 };

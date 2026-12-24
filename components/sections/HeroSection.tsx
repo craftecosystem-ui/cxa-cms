@@ -112,6 +112,7 @@ import type { StoryWords } from "@/components/site/story/storyShared";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useHydrated } from "@/lib/client/useHydrated";
 import { craftSheet, type CraftSheet } from "@/lib/media/craft-sheets";
+import { HERO_PLATES } from "@/lib/media/hero-plates";
 import { fill } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
@@ -375,10 +376,7 @@ const PLATES_ORDER: Record<Alignment, string> = {
  * composition a centred hero already uses and is still a finished one.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-const CURATED = {
-  principal: ["textile", "metal", "wood"],
-  inset: ["mud-terracotta", "textile-embroidery", "metal-brass", "fibre-cane-bamboo"]
-} as const;
+const CURATED = HERO_PLATES;
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════

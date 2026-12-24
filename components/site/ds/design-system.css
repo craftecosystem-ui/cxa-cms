@@ -1541,6 +1541,9 @@
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 36px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .ds-pgrid.is-five {
@@ -1619,6 +1622,44 @@
 
   .ds-group-h .ds-n {
     font: 800 0.9375rem/1 var(--ds-sans);
+    color: var(--ds-muted);
+  }
+
+  .ds-accent {
+    color: var(--ds-gold);
+  }
+
+  .ds-plates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .ds-plate {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+  }
+
+  .ds-plate .ds-media {
+    border-radius: 20px;
+    box-shadow: var(--ds-shade);
+  }
+
+  .ds-plate figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ds-plate figcaption b {
+    font: 700 1.0625rem/1.4 var(--ds-sans);
+    color: var(--ds-ink);
+  }
+
+  .ds-plate figcaption span {
+    font: 500 0.875rem/1.5 var(--ds-sans);
     color: var(--ds-muted);
   }
 
@@ -3770,6 +3811,11 @@
 
     .ds-limits {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ds-plates {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
     }
 
     .ds-dchrow {
