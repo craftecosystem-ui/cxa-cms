@@ -43,12 +43,12 @@
  *
  * ══ THE CONSENT CHECKBOX CARRIES THE WORDING VERSION AS ITS `value` ══
  *
- * `value={CURRENT_CONSENT_VERSION}`, and the sign-up route reads that one field as both "did they tick
+ * `value={consent.version}` (the wording of the page's language), and the sign-up route reads that one field as both "did they tick
  * it" and "which wording did they read". A browser sends neither the name nor the value of an unticked
  * checkbox, so it is unrepresentable for a version to arrive without agreement — which a separate hidden
  * `consentVersion` field would have allowed, recording consent to a sentence nobody saw.
  *
- * The label is `currentConsentText()` VERBATIM. It must be: `lib/newsletter/consent.ts` exists to
+ * The label is `currentConsentFor(locale).text` VERBATIM, and the value its `version`. It must be: `lib/newsletter/consent.ts` exists to
  * guarantee that the sentence shown is the sentence stored, and paraphrasing it here would break that
  * guarantee in the one direction that matters — the stored evidence would no longer match the screen.
  */
@@ -62,8 +62,10 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { DEFAULT_LOCALE, isRtl, localizeHref, publicPathname, stripLocale, type Locale } from "@/lib/i18n/locales";
+import { en as chromeEn } from "@/lib/i18n/messages/chrome/en";
 import { EMAIL_MAX_LENGTH, type NewsletterSource } from "@/lib/newsletter/address";
-import { CURRENT_CONSENT_VERSION, currentConsentText } from "@/lib/newsletter/consent";
+import { currentConsentFor } from "@/lib/newsletter/consent";
 import { NEWSLETTER_PATH, NEWSLETTER_SUBSCRIBE_ENDPOINT } from "@/lib/newsletter/paths";
 import { cn } from "@/lib/utils";
 
@@ -96,9 +98,12 @@ export interface NewsletterSignupProps {
    */
   variant?: "card" | "inline";
   className?: string;
+  /** The card's words in the page's language. English when absent. */
+  strings?: (typeof chromeEn)["newsletterSignup"];
+  /** The page's language: picks the consent wording and tells the route which language to answer in. */
+  locale?: Locale;
 }
 
-const INLINE_LINE = "The Centre's newsletter, a few times a year: what it has recorded, published and restored.";
 
 /**
  * What the server said, and enough to render it.
@@ -152,25 +157,20 @@ function readBody(body: unknown): { message: string | null; fieldErrors: Record<
   return { message, fieldErrors };
 }
 
-/** The sentence shown when the handler answered but said nothing this form could read. */
-const OPAQUE_FAILURE =
-  "Your sign-up could not be completed. Please try again in a moment — nothing has been saved, so " +
-  "nothing has been half-done.";
-
-/** A connection that never got there. Says explicitly that nothing was recorded. */
-const OFFLINE_FAILURE =
-  "Your sign-up could not be sent — the connection failed, and nothing has been recorded. Check your " +
-  "connection and try again.";
-
 export function NewsletterSignup({
   source,
-  heading = "The Centre's newsletter",
+  heading,
   blurb,
   headingLevel = 2,
   variant = "card",
-  className
+  className,
+  strings = chromeEn.newsletterSignup,
+  locale = DEFAULT_LOCALE
 }: NewsletterSignupProps) {
   const inline = variant === "inline";
+  const consent = currentConsentFor(locale);
+  const endpoint =
+    locale === DEFAULT_LOCALE ? NEWSLETTER_SUBSCRIBE_ENDPOINT : `${NEWSLETTER_SUBSCRIBE_ENDPOINT}?locale=${locale}`;
   const formRef = useRef<HTMLFormElement | null>(null);
   const failureRef = useRef<HTMLDivElement | null>(null);
   const doneRef = useRef<HTMLDivElement | null>(null);
@@ -186,9 +186,10 @@ export function NewsletterSignup({
    * `usePathname()` runs during the server render of this client component, so the attribute is already
    * in the HTML the reader receives — a value computed in `onSubmit` would be present for one path and
    * silently absent for the other, and "which page were they reading" is the useful half of provenance
-   * for a form that appears on every page of the site.
+   * for a form that appears on every page of the site. Read as the public address: a language page is
+   * rendered under its internal `/locale/<code>/…` path (next.config.ts), never what the reader saw.
    */
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
   const consentErrorId = useId();
 
   /**
@@ -238,7 +239,7 @@ export function NewsletterSignup({
     setFailure(null);
 
     try {
-      const response = await fetch(NEWSLETTER_SUBSCRIBE_ENDPOINT, {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           /**
@@ -266,7 +267,7 @@ export function NewsletterSignup({
       if (!response.ok) {
         // ⚠ A FRESH OBJECT, NEVER A MUTATION OF THE PREVIOUS ONE. Its identity is what re-fires the focus
         // effect above on a second identical refusal — the reason the updater form and its counter went.
-        setFailure({ message: message ?? OPAQUE_FAILURE, fieldErrors });
+        setFailure({ message: message ?? strings.opaqueFailure, fieldErrors });
         return;
       }
 
@@ -279,9 +280,9 @@ export function NewsletterSignup({
        * newsletter. Composing a different confirmation here from the status code would reopen exactly
        * that hole from the client side.
        */
-      setDone(message ?? "Thank you. Check your inbox for a link to confirm.");
+      setDone(message ?? strings.doneDefault);
     } catch {
-      setFailure({ message: OFFLINE_FAILURE, fieldErrors: {} });
+      setFailure({ message: strings.offlineFailure, fieldErrors: {} });
     } finally {
       setSubmitting(false);
     }
@@ -333,7 +334,7 @@ export function NewsletterSignup({
       >
         <Heading className="flex items-start gap-2.5 font-display text-base font-semibold leading-snug text-success-600">
           <CircleCheck aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" />
-          Nearly there — one more click
+          {strings.doneHeading}
         </Heading>
 
         <p className="mt-3 text-sm leading-relaxed text-ink-700">{done}</p>
@@ -344,8 +345,7 @@ export function NewsletterSignup({
           and signs up again — which is why the sentence names the step instead of thanking them twice.
         */}
         <p className="mt-2 text-sm leading-relaxed text-ink-500">
-          Nothing will be sent to you until you open that link, and the link works for three days. If it
-          does not arrive, signing up again is safe — it never creates a second subscription.
+          {strings.doneNote}
         </p>
       </div>
     );
@@ -384,15 +384,15 @@ export function NewsletterSignup({
         : failure.message;
 
   if (inline) {
-    const line = blurb ?? INLINE_LINE;
+    const line = blurb ?? strings.inline.line;
     return (
       <div className={cn("rounded-lg border border-line-200 bg-card p-4 shadow-sm sm:p-5", className)}>
         <form
           ref={formRef}
           method="post"
-          action={NEWSLETTER_SUBSCRIBE_ENDPOINT}
+          action={endpoint}
           onSubmit={onSubmit}
-          aria-label="Sign up for the Centre's newsletter"
+          aria-label={strings.inline.formLabel}
           aria-busy={submitting || undefined}
           className={cn(
             "flex flex-col gap-3 transition-opacity duration-200 ease-out",
@@ -420,7 +420,7 @@ export function NewsletterSignup({
           ) : null}
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-            <Field label="Email address" hideLabel required error={emailError} className="min-w-0 sm:flex-1">
+            <Field label={strings.emailLabel} hideLabel required error={emailError} className="min-w-0 sm:flex-1">
               <Input
                 name="email"
                 type="email"
@@ -428,19 +428,28 @@ export function NewsletterSignup({
                 autoComplete="email"
                 required
                 maxLength={EMAIL_MAX_LENGTH}
-                placeholder="you@example.org"
+                placeholder={strings.emailPlaceholder}
               />
             </Field>
-            <Button type="submit" isLoading={submitting} loadingLabel="Signing up…" icon={Mail} className="shrink-0 sm:mt-2">
-              Sign up
+            <Button type="submit" isLoading={submitting} loadingLabel={strings.submitting} icon={Mail} className="shrink-0 sm:mt-2">
+              {strings.inline.submit}
             </Button>
           </div>
 
           <Checkbox
             name="consent"
-            value={CURRENT_CONSENT_VERSION}
+            value={consent.version}
             required
-            label={<span className="block text-xs leading-relaxed text-ink-500">{currentConsentText()}</span>}
+            label={
+              <span
+                lang={consent.locale === locale ? undefined : "en"}
+                dir={consent.locale === locale || !isRtl(locale) ? undefined : "ltr"}
+                data-lang-frame={consent.locale === locale ? undefined : ""}
+                className="block text-xs leading-relaxed text-ink-500"
+              >
+                {consent.text}
+              </span>
+            }
             className="items-start!"
             aria-invalid={consentError ? true : undefined}
             aria-describedby={consentError ? consentErrorId : undefined}
@@ -461,7 +470,7 @@ export function NewsletterSignup({
     <div className={cn("rounded-lg border border-line-200 bg-card p-5 shadow-sm sm:p-6", className)}>
       <Heading className="flex items-start gap-2.5 font-display text-base font-semibold leading-snug text-ink-900">
         <Mail aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-purple-700" />
-        {heading}
+        {heading ?? strings.heading}
       </Heading>
 
       {blurb ? <p className="mt-2 text-sm leading-relaxed text-ink-500">{blurb}</p> : null}
@@ -488,7 +497,7 @@ export function NewsletterSignup({
          * reader whose scripts have not loaded, with no error anywhere to say so.
          */
         method="post"
-        action={NEWSLETTER_SUBSCRIBE_ENDPOINT}
+        action={endpoint}
         onSubmit={onSubmit}
         /**
          * ⚠ NO `noValidate`, UNLIKE `EventRegistration`. That form does its own emptiness checks and
@@ -511,10 +520,11 @@ export function NewsletterSignup({
         <input type="hidden" name="sourcePath" value={pathname} />
 
         <Field
-          label="Email address"
+          label={strings.emailLabel}
           required
+          requiredLabel={strings.required}
           error={emailError}
-          help="The only thing it is used for. It is not passed to anybody."
+          help={strings.emailHelp}
         >
           <Input
             name="email"
@@ -523,7 +533,7 @@ export function NewsletterSignup({
             autoComplete="email"
             required
             maxLength={EMAIL_MAX_LENGTH}
-            placeholder="you@example.org"
+            placeholder={strings.emailPlaceholder}
             /*
               ⚠ NO `invalid` PROP. `Input` reads `field.invalid` off `useFieldContext()` (Input.tsx line
               83), so passing `error` to the `Field` above already produces `aria-invalid="true"` here —
@@ -542,9 +552,17 @@ export function NewsletterSignup({
         */}
         <Checkbox
           name="consent"
-          value={CURRENT_CONSENT_VERSION}
+          value={consent.version}
           required
-          label={currentConsentText()}
+          label={
+            consent.locale === locale ? (
+              consent.text
+            ) : (
+              <span lang="en" dir={isRtl(locale) ? "ltr" : undefined} data-lang-frame="">
+                {consent.text}
+              </span>
+            )
+          }
           /**
            * ⚠ `items-start!` WITH THE BANG, AND IT IS NOT OPTIONAL.
            *
@@ -572,11 +590,11 @@ export function NewsletterSignup({
           <Button
             type="submit"
             isLoading={submitting}
-            loadingLabel="Signing up…"
+            loadingLabel={strings.submitting}
             icon={Mail}
             fullWidth
           >
-            Send me the newsletter
+            {strings.submit}
           </Button>
         </div>
       </form>
@@ -631,13 +649,13 @@ export function NewsletterSignup({
         for `sourcePath`, so this costs nothing extra.
         ══════════════════════════════════════════════════════════════════════════════════════════
       */}
-      {pathname !== NEWSLETTER_PATH ? (
+      {stripLocale(pathname) !== NEWSLETTER_PATH ? (
         <p className="mt-4 border-t border-line-200 pt-3 text-xs leading-relaxed text-ink-500">
           <Link
-            href={NEWSLETTER_PATH}
+            href={localizeHref(NEWSLETTER_PATH, locale)}
             className="underline decoration-line-200 underline-offset-2 transition-colors hover:text-purple-700 hover:decoration-purple-700"
           >
-            What the newsletter is, and what you are agreeing to
+            {strings.learnMore}
           </Link>
         </p>
       ) : null}

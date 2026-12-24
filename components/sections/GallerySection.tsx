@@ -40,6 +40,8 @@ import { LightboxTrigger, MediaLightboxProvider } from "@/components/sections/la
 import type { LightboxItem } from "@/components/site/MediaLightbox";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import type { AlbumRow, GalleryImageRow, ResolvedSectionData } from "@/lib/sections/resolve";
 import type { GallerySectionData } from "@/lib/sections/schema";
@@ -47,6 +49,8 @@ import { cn, truncateWords } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-href";
 
 export interface GallerySectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: GallerySectionData;
   section: PageSection;
   /**
@@ -157,8 +161,10 @@ export function GallerySection({
   albums,
   images,
   resolved,
-  total
+  total,
+  locale = DEFAULT_LOCALE
 }: GallerySectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   const heading = data.heading.trim();
   const eyebrow = data.eyebrow.trim();
   const body = data.body.trim();
@@ -185,7 +191,7 @@ export function GallerySection({
           <Reveal>
             <SectionHeading
               eyebrow={eyebrow || undefined}
-              title={heading || "Gallery"}
+              title={heading || text.fallbackHeadings.GALLERY}
               description={body || undefined}
               link={link}
               className="mb-10"
@@ -201,12 +207,8 @@ export function GallerySection({
           <EmptyState
             icon={Images}
             headingLevel={cardHeadingLevel}
-            title={showingAlbums ? "No albums to show yet" : "No pictures to show yet"}
-            description={
-              showingAlbums
-                ? "There are no albums to show right now."
-                : "There are no pictures to show right now."
-            }
+            title={showingAlbums ? text.galleryEmptyAlbums : text.galleryEmptyPictures}
+            description={showingAlbums ? text.galleryEmptyAlbumsText : text.galleryEmptyPicturesText}
           />
         ) : showingAlbums ? (
           <AlbumGrid

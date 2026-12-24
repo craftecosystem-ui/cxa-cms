@@ -4,7 +4,7 @@
   "regions": ["bom1"],
   "installCommand": "npm install -g npm@12.2.3 && npm ci",
   "buildCommand": "prisma7 generate && prisma contract emit && if [ \"$VERCEL_ENV\" = \"production\" ]; then prisma7 migrate deploy; fi && next build",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':!*.md' ':!docs'",
+  "ignoreCommand": "bash scripts/vercel-ignore-build.sh",
   "crons": [
     {
       "path": "/api/cron/purge",

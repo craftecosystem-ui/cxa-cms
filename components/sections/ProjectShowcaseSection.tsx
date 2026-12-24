@@ -51,6 +51,8 @@ import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { pickShowcase, type ProjectRow, type ResolvedSectionData } from "@/lib/sections/resolve";
@@ -59,6 +61,8 @@ import { safeHref } from "@/lib/safe-href";
 import { truncateWords } from "@/lib/utils";
 
 export interface ProjectShowcaseSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: ProjectShowcaseSectionData;
   section: PageSection;
   /** The whole batched read from `lib/sections/resolve.ts`; this block's rows are pulled out by id. */
@@ -116,8 +120,10 @@ export async function ProjectShowcaseSection({
   resolved,
   rows: given,
   total: givenTotal,
-  droppedIds: givenDropped
+  droppedIds: givenDropped,
+  locale = DEFAULT_LOCALE
 }: ProjectShowcaseSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   const { rows, total: matched } = pickShowcase(resolved?.projects, section.id, {
     rows: given,
     total: givenTotal,
@@ -162,10 +168,8 @@ export async function ProjectShowcaseSection({
 
   const empty = {
     icon: FolderKanban,
-    title: data.state ? "No projects at this stage yet" : "No projects to show yet",
-    description: data.state
-      ? "There are no projects at this stage to show right now."
-      : "There are no projects to show right now.",
+    title: data.state ? text.projectsEmptyStage : text.projectsEmpty,
+    description: data.state ? text.projectsEmptyStageText : text.projectsEmptyText,
     headingLevel: 3 as const
   };
 
@@ -176,7 +180,7 @@ export async function ProjectShowcaseSection({
           <SectionHeading
             eyebrow={eyebrow || undefined}
             // A cleared heading means no heading ON SCREEN, not a nameless region in the outline.
-            title={heading || "Projects"}
+            title={heading || text.fallbackHeadings.PROJECT_SHOWCASE}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             // ⚠ Withheld when the heading is off screen: `SectionHeading` gates its trailing link on

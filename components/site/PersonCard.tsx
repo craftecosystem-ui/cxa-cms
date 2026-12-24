@@ -24,6 +24,9 @@ import type { PersonKind } from "@/lib/enums";
 
 import { EntityCard, type EntityCardHeadingLevel } from "@/components/site/EntityCard";
 import { TagList } from "@/components/site/TagList";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, isRtl, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { PERSON_KIND_LABELS } from "@/lib/people/groups";
 import type { Picture } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
@@ -58,18 +61,26 @@ export interface PersonCardPerson {
  * A person with no `endedOn` is CURRENT and shows no end date — that is the schema's convention
  * (prisma/schema.prisma) and the reason an alumnus's years read as a closed range.
  */
-export function personTenure(person: {
-  startedOn?: Date | null;
-  endedOn?: Date | null;
-}): string | null {
+/** The card's own words (shared.personCard and shared.tagList); English unless the caller hands over the page's language. */
+export type PersonCardStrings = typeof sharedEn.personCard & { moreTags: string };
+
+const ENGLISH: PersonCardStrings = { ...sharedEn.personCard, moreTags: sharedEn.tagList.more };
+
+export function personTenure(
+  person: {
+    startedOn?: Date | null;
+    endedOn?: Date | null;
+  },
+  strings: Pick<PersonCardStrings, "since" | "until"> = sharedEn.personCard
+): string | null {
   const from = person.startedOn ? person.startedOn.getUTCFullYear() : null;
   const to = person.endedOn ? person.endedOn.getUTCFullYear() : null;
 
   if (to !== null) {
     // An en dash for a range of years, which is what a date range takes in British typography.
-    return from !== null ? (from === to ? `${from}` : `${from}–${to}`) : `Until ${to}`;
+    return from !== null ? (from === to ? `${from}` : `${from}–${to}`) : fill(strings.until, { to });
   }
-  return from !== null ? `Since ${from}` : null;
+  return from !== null ? fill(strings.since, { from }) : null;
 }
 
 /** How many interests fit on a card before the honest "+N more" chip takes over. */
@@ -120,6 +131,13 @@ export interface PersonCardProps {
   /** Only for a card ABOVE THE FOLD. */
   priority?: boolean;
   className?: string;
+  /** The page's language, for the card's links. */
+  locale?: Locale;
+  strings?: PersonCardStrings;
+  /** The role-group word in the page's language, in place of the English one. */
+  kindLabel?: string;
+  /** Designation and department are still in English, so they are marked as such. */
+  roleInEnglish?: boolean;
 }
 
 /** A portrait is taller than the card's default. See the header. */
@@ -152,16 +170,37 @@ export function PersonCard({
   headingLevel = 3,
   sizes,
   priority = false,
-  className
+  className,
+  locale = DEFAULT_LOCALE,
+  strings = ENGLISH,
+  kindLabel,
+  roleInEnglish = false
 }: PersonCardProps) {
-  const tenure = personTenure(person);
+  const tenure = personTenure(person, strings);
+  const roleLang = roleInEnglish ? "en" : undefined;
+  const profileHref = localizeHref(`/people/${person.slug}`, locale);
   const interests = showInterests
     ? (person.researchInterests ?? []).filter((interest) => interest.trim().length > 0)
     : [];
+  const tagList = (
+    <TagList
+      tags={interests}
+      label={strings.interests}
+      max={INTEREST_LIMIT}
+      moreHref={profileHref}
+      size="sm"
+      moreLabel={strings.moreTags}
+      // Interests are database text, recorded in English; on another language's page the chips say
+      // so, while the list's own words are the page's.
+      {...(locale === DEFAULT_LOCALE
+        ? {}
+        : { tagLang: { lang: "en", frame: true, ...(isRtl(locale) ? { dir: "ltr" as const } : {}) } })}
+    />
+  );
 
   return (
     <EntityCard
-      href={`/people/${person.slug}`}
+      href={profileHref}
       media={person.photo ?? null}
       picture={picture ?? null}
       /*
@@ -185,15 +224,21 @@ export function PersonCard({
       sizes={sizes}
       priority={priority}
       headingLevel={headingLevel}
-      eyebrow={showKind ? PERSON_KIND_LABELS[person.kind] : undefined}
+      eyebrow={showKind ? (kindLabel ?? PERSON_KIND_LABELS[person.kind]) : undefined}
       title={person.name}
       // The designation is what a reader looks for immediately after the name; the department places
       // them, and the years say whether they are still here.
-      description={person.designation ?? undefined}
+      description={
+        person.designation && roleLang ? (
+          <span lang={roleLang}>{person.designation}</span>
+        ) : (
+          (person.designation ?? undefined)
+        )
+      }
       meta={
         person.department || tenure ? (
           <>
-            {person.department ? <span>{person.department}</span> : null}
+            {person.department ? <span lang={roleLang}>{person.department}</span> : null}
             {tenure ? <span className="tabular-nums">{tenure}</span> : null}
           </>
         ) : undefined
@@ -203,13 +248,7 @@ export function PersonCard({
           // `max` truncates OUT LOUD: the overflow is a visible "+N more" that links to the profile
           // where the rest are listed. A list that quietly stops at three is indistinguishable from a
           // person with exactly three interests (contract §1.6).
-          <TagList
-            tags={interests}
-            label="Research interests"
-            max={INTEREST_LIMIT}
-            moreHref={`/people/${person.slug}`}
-            size="sm"
-          />
+          tagList
         ) : undefined
       }
       className={className}

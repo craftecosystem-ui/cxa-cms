@@ -68,12 +68,20 @@ import { maplibreWorkerUrl } from "@/lib/geo/maplibreWorker";
 import { Layers, MapPin } from "lucide-react";
 
 import { useReducedMotionPreference } from "@/components/motion";
-import { MapAttribution } from "@/components/sections/MapSection";
+import {
+  MapAttribution,
+  maplibreLocale,
+  type MapControlStrings
+} from "@/components/sections/MapSection";
 import { CraftScienceLink } from "@/components/site/CraftScienceLink";
 import { TagList } from "@/components/site/TagList";
 import { Badge } from "@/components/ui/Badge";
 import { CraftPlate } from "@/components/craft/CraftPlate";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { fill, plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
+import { en as contactEn } from "@/lib/i18n/messages/contact/en";
+import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
 import type { Picture } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
 import { cn, truncateWords } from "@/lib/utils";
@@ -136,6 +144,9 @@ const REVEAL_SLACK_PX = 24;
  * would change as markers were nudged — so the shared name for a craft across the two views is fixed
  * before either view is rendered.
  */
+/** Every word the map and the list print, in the page's language. */
+export type CraftPanesStrings = typeof craftExplorerEn.panes;
+
 export interface CraftMapPoint {
   id: string;
   ordinal: number;
@@ -171,6 +182,10 @@ export interface CraftRowData {
   picture: Picture | null;
   /** The craft's page on KalaVigyan when it has the science written (lib/kalavigyan.ts), else null. */
   scienceHref: string | null;
+  /** The language of `name` and `summary` when they are not in the page's — an untranslated record. */
+  lang?: string;
+  /** The same, for `regionName`. */
+  regionLang?: string;
 }
 
 export interface CraftMapProps {
@@ -180,7 +195,14 @@ export interface CraftMapProps {
   onSelect: (id: string) => void;
   /** Names the map region for a screen reader — "Map of where these crafts are practised". */
   label: string;
+  strings?: CraftPanesStrings;
+  /** maplibre's control wording, read once when the map is built. */
+  controls?: MapControlStrings;
+  /** The map credit is English; marked so when the page is not. */
+  creditLang?: string;
   className?: string;
+  /** The page's language. maplibre places everything by x, so its box stays left to right. */
+  locale?: Locale;
 }
 
 interface MapEngine {
@@ -269,7 +291,17 @@ function clusterPoints(map: MapLibreMap, points: readonly CraftMapPoint[]): Craf
 // The map
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function CraftMap({ points, selectedId, onSelect, label, className }: CraftMapProps) {
+export function CraftMap({
+  points,
+  selectedId,
+  onSelect,
+  label,
+  strings = craftExplorerEn.panes,
+  controls = contactEn.map.controls,
+  creditLang,
+  className,
+  locale = DEFAULT_LOCALE
+}: CraftMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [engine, setEngine] = useState<MapEngine | null>(null);
   const [failed, setFailed] = useState(false);
@@ -283,6 +315,7 @@ export function CraftMap({ points, selectedId, onSelect, label, className }: Cra
    * whether a fit is animated. In a dependency array it would re-fit the bounds — throwing the
    * reader's viewport away — because they turned a switch on.
    */
+  const controlsRef = useRef(controls);
   const reduceRef = useRef(reduce);
   useEffect(() => {
     reduceRef.current = reduce;
@@ -357,7 +390,8 @@ export function CraftMap({ points, selectedId, onSelect, label, className }: Cra
           attributionControl: false,
           // A page-scroll gesture over a map must scroll the page. Without this a reader swiping past
           // the map on a phone zooms it instead and loses their place.
-          cooperativeGestures: true
+          cooperativeGestures: true,
+          locale: maplibreLocale(controlsRef.current)
         });
       } catch {
         if (!cancelled) setFailed(true);
@@ -518,6 +552,7 @@ export function CraftMap({ points, selectedId, onSelect, label, className }: Cra
       <div className="relative overflow-hidden rounded-lg border border-line-200 bg-surface-100">
         <div
           ref={containerRef}
+          dir={isRtl(locale) ? "ltr" : undefined}
           // `group` and NOT `img`: `img` removes everything inside it from the accessibility tree,
           // and inside it are the zoom buttons and every marker. Everything the map shows is repeated
           // as text in the list beside it, so nothing here is available only to someone who can see.
@@ -528,7 +563,7 @@ export function CraftMap({ points, selectedId, onSelect, label, className }: Cra
 
         {failed ? (
           <p className="absolute inset-0 flex items-center justify-center bg-surface-100 p-6 text-center text-sm text-ink-500">
-            The map could not be loaded. Every craft is listed beside it, with its region.
+            {strings.mapFailed}
           </p>
         ) : null}
 
@@ -544,6 +579,7 @@ export function CraftMap({ points, selectedId, onSelect, label, className }: Cra
               selectedId={selectedId}
               onSelect={onSelect}
               onExpand={expand}
+              strings={strings}
             />,
             view.container,
             view.key
@@ -551,7 +587,7 @@ export function CraftMap({ points, selectedId, onSelect, label, className }: Cra
         )}
       </div>
 
-      <MapAttribution />
+      <MapAttribution label={strings.attribution} creditLang={creditLang} />
     </div>
   );
 }
@@ -570,12 +606,14 @@ function CraftMarker({
   cluster,
   selectedId,
   onSelect,
-  onExpand
+  onExpand,
+  strings
 }: {
   cluster: CraftCluster;
   selectedId: string | null;
   onSelect: (id: string) => void;
   onExpand: (cluster: CraftCluster) => void;
+  strings: CraftPanesStrings;
 }) {
   const members = cluster.members;
   const single = members.length === 1 ? members[0] : null;
@@ -593,11 +631,19 @@ function CraftMarker({
    * A cluster whose members share one set of coordinates cannot be separated by zooming, however many
    * times the reader tries — so it reveals its first craft in the list instead, and says so.
    */
+  const more = unnamed > 0 ? fill(strings.clusterMore, { n: String(unnamed) }) : "";
   const description = single
-    ? `Craft ${single.ordinal}, ${single.name}${single.regionName ? `, ${single.regionName}` : ""} — show it in the list${holdsSelection ? ", currently shown" : ""}`
-    : cluster.expandable
-      ? `${members.length} crafts in this area: ${names}${unnamed > 0 ? `, and ${unnamed} more` : ""} — zoom in to separate them`
-      : `${members.length} crafts recorded at the same place: ${names}${unnamed > 0 ? `, and ${unnamed} more` : ""} — show the first in the list`;
+    ? fill(strings.marker, {
+        ordinal: String(single.ordinal),
+        name: single.name,
+        region: single.regionName ? fill(strings.markerRegion, { region: single.regionName }) : "",
+        current: holdsSelection ? strings.markerCurrent : ""
+      })
+    : fill(cluster.expandable ? strings.clusterArea : strings.clusterPlace, {
+        n: String(members.length),
+        names,
+        more
+      });
 
   const activate = () => {
     if (single) {
@@ -650,7 +696,7 @@ function CraftMarker({
             ) : null}
           </>
         ) : (
-          `${members.length} crafts`
+          fill(strings.clusterCount, { n: String(members.length) })
         )}
       </span>
     </button>
@@ -670,6 +716,14 @@ export interface CraftExplorerPanesProps {
   note?: ReactNode;
   /** Where a row links to. */
   basePath?: string;
+  strings?: CraftPanesStrings;
+  mapControls?: MapControlStrings;
+  /** Chooses the one/other wording of the count sentences. */
+  locale?: Locale;
+  /** The language untranslated archive text is written in, when it is not the page's, as `lang`. */
+  sourceLang?: string;
+  /** The materials list's overflow chip in the page's language (shared.tagList.more). */
+  moreTags?: string;
 }
 
 /**
@@ -679,15 +733,20 @@ export interface CraftExplorerPanesProps {
  * Identical to the helper in components/sections/CraftExplorerSection.tsx on purpose — the preview
  * block and the explorer must not spell a date two ways.
  */
-function formatOriginYear(year: number): string {
-  return year < 0 ? `${Math.abs(year)} BCE` : String(year);
+function formatOriginYear(year: number, strings: CraftPanesStrings): string {
+  return year < 0 ? fill(strings.bce, { year: String(Math.abs(year)) }) : String(year);
 }
 
 export function CraftExplorerPanes({
   crafts,
   empty,
   note,
-  basePath = "/craft-explorer"
+  basePath = "/craft-explorer",
+  strings = craftExplorerEn.panes,
+  mapControls,
+  locale = DEFAULT_LOCALE,
+  sourceLang,
+  moreTags
 }: CraftExplorerPanesProps) {
   const reduce = useReducedMotionPreference();
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -782,34 +841,39 @@ export function CraftExplorerPanes({
           exist. Neither heading is worth screen space: a map with a map in it and a list beside it are
           self-evident to anybody who can see them, and this is exactly what `sr-only` is for.
         */}
-        <h2 className="sr-only">Where these crafts are practised</h2>
+        <h2 className="sr-only">{strings.mapHeading}</h2>
 
         {points.length > 0 ? (
           <CraftMap
             points={points}
             selectedId={selectedId}
             onSelect={select}
-            label="Map of where these crafts are practised"
+            label={strings.mapLabel}
+            strings={strings}
+            controls={mapControls}
+            creditLang={sourceLang}
+            locale={locale}
           />
         ) : (
           <div className="flex h-96 items-center justify-center rounded-lg border border-dashed border-line-200 bg-surface-50 p-6 sm:h-120">
             <p className="prose-measure text-center text-sm leading-relaxed text-ink-500">
-              None of the crafts in this selection has a recorded location, so there is nothing to
-              place on a map. They are all listed beside it.
+              {strings.noLocations}
             </p>
           </div>
         )}
 
         {unlocated > 0 && points.length > 0 ? (
           <p className="mt-3 text-sm leading-relaxed text-ink-500">
-            {unlocated} of these {unlocated === 1 ? "crafts has" : "crafts have"} no recorded location
-            and {unlocated === 1 ? "is" : "are"} not on the map. All {crafts.length} are in the list.
+            {plural(locale, strings.unlocated, unlocated, {
+              n: String(unlocated),
+              total: String(crafts.length)
+            })}
           </p>
         ) : null}
       </div>
 
       <div ref={listRef} className={cn("min-w-0", PANE_SCROLL)}>
-        <h2 className="sr-only">The crafts in this selection</h2>
+        <h2 className="sr-only">{strings.listHeading}</h2>
 
         {/*
           Mounted from the first render, so the region is registered before its content ever changes.
@@ -818,7 +882,7 @@ export function CraftExplorerPanes({
         */}
         <p role="status" className="sr-only">
           {selected && selectedIndex >= 0
-            ? `${selectedIndex + 1} · ${selected.name} is highlighted in the list.`
+            ? fill(strings.highlighted, { ordinal: String(selectedIndex + 1), name: selected.name })
             : ""}
         </p>
 
@@ -826,6 +890,21 @@ export function CraftExplorerPanes({
           {crafts.map((craft, index) => {
             const ordinal = index + 1;
             const isSelected = craft.id === selectedId;
+            const materials =
+              craft.materials.length > 0 ? (
+                <TagList
+                  tags={craft.materials}
+                  label={strings.materials}
+                  size="sm"
+                  max={3}
+                  moreHref={`${basePath}/${craft.slug}`}
+                  {...(moreTags ? { moreLabel: moreTags } : {})}
+                  // Materials are recorded in English; the list's own words are the page's.
+                  {...(sourceLang
+                    ? { tagLang: { lang: sourceLang, ...(isRtl(locale) ? { dir: "ltr" as const } : {}) } }
+                    : {})}
+                />
+              ) : null;
 
             return (
               <li
@@ -891,6 +970,7 @@ export function CraftExplorerPanes({
                   <h3 className="display-title text-base leading-snug">
                     <Link
                       href={`${basePath}/${craft.slug}`}
+                      lang={craft.lang}
                       className="rounded transition-colors hover:text-purple-700"
                     >
                       {craft.name}
@@ -906,44 +986,36 @@ export function CraftExplorerPanes({
                   </h3>
 
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-500">
-                    {craft.regionName ? <span>{craft.regionName}</span> : null}
-                    {craft.schoolName ? <span>· {craft.schoolName}</span> : null}
+                    {craft.regionName ? <span lang={craft.regionLang}>{craft.regionName}</span> : null}
+                    {craft.schoolName ? <span lang={sourceLang}>· {craft.schoolName}</span> : null}
                     {craft.originYear !== null ? (
-                      <span>· {formatOriginYear(craft.originYear)}</span>
+                      <span>· {formatOriginYear(craft.originYear, strings)}</span>
                     ) : craft.originNote ? (
-                      <span>· {craft.originNote}</span>
+                      <span lang={sourceLang}>· {craft.originNote}</span>
                     ) : null}
                   </p>
 
                   {craft.summary ? (
                     // Truncated on the server-rendered value rather than clamped in CSS: a line clamp
                     // hides text from sighted readers and leaves it in the accessibility tree.
-                    <p className="mt-2 text-sm leading-relaxed text-ink-500">
+                    <p lang={craft.lang} className="mt-2 text-sm leading-relaxed text-ink-500">
                       {truncateWords(craft.summary, 150)}
                     </p>
                   ) : null}
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {craft.materials.length > 0 ? (
-                      <TagList
-                        tags={craft.materials}
-                        label="Materials"
-                        size="sm"
-                        max={3}
-                        moreHref={`${basePath}/${craft.slug}`}
-                      />
-                    ) : null}
+                    {materials}
 
                     {/* The word beside the outline: colour never carries meaning alone (§11). */}
                     {isSelected ? (
                       <Badge tone="info" size="sm" icon={MapPin}>
-                        Picked on the map
+                        {strings.picked}
                       </Badge>
                     ) : null}
 
                     {craft.latitude === null || craft.longitude === null ? (
                       <Badge tone="neutral" size="sm" icon={Layers}>
-                        No recorded location
+                        {strings.noLocation}
                       </Badge>
                     ) : null}
                   </div>

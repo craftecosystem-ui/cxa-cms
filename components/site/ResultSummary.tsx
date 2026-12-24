@@ -26,6 +26,9 @@
 
 import { TriangleAlert } from "lucide-react";
 
+import { fill, plural } from "@/lib/i18n/format";
+import { getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { cn } from "@/lib/utils";
 
 export interface ResultNoun {
@@ -77,32 +80,31 @@ export function ResultSummary({
   const first = Math.max(1, Math.floor(from));
   const last = safeShown > 0 ? first + safeShown - 1 : 0;
 
+  const locale = getRequestLocale();
+  const text = getMessages().shared.resultSummary;
+  const nouns = { singular: noun.singular, plural: noun.plural };
   const word = safeTotal === 1 ? noun.singular : noun.plural;
-  const totalText = totalIsLowerBound ? `at least ${safeTotal}` : `${safeTotal}`;
+  const totalText = totalIsLowerBound ? fill(text.atLeast, { count: safeTotal }) : `${safeTotal}`;
 
   const range =
     safeShown === 0
-      ? `No ${noun.plural} to show`
+      ? fill(text.none, nouns)
       : safeShown === safeTotal && first === 1
         ? // No paging happened, so a range would be "1–137 of 137" — a number said twice.
-          safeTotal === 1 && !totalIsLowerBound
-            ? `Showing 1 ${word}`
-            : `Showing all ${totalText} ${word}`
-        : `Showing ${first}–${last} of ${totalText} ${word}`;
+          plural(locale, text.all, safeTotal, { ...nouns, total: totalText, noun: word })
+        : fill(text.range, { ...nouns, first, last, total: totalText, noun: word });
 
-  // The cap sentence, assembled from whatever the caller could actually establish. Every branch says
-  // that the list stopped; the better-informed branches also say by how much.
   const capSentence = (() => {
     if (typeof omitted === "number" && omitted > 0) {
       const left = omitted === 1 ? noun.singular : noun.plural;
       return typeof cap === "number"
-        ? `This list stops at ${cap} ${noun.plural}. A further ${omitted} ${left} ${omitted === 1 ? "matches and is" : "match and are"} not shown.`
-        : `A further ${omitted} ${left} ${omitted === 1 ? "matches and is" : "match and are"} not shown.`;
+        ? plural(locale, text.capOmitted, omitted, { ...nouns, cap, omitted, left })
+        : plural(locale, text.omitted, omitted, { ...nouns, omitted, left });
     }
     if (typeof cap === "number") {
-      return `This list stops at ${cap} ${noun.plural}. There are more matches that are not shown.`;
+      return fill(text.capOnly, { ...nouns, cap });
     }
-    return `This list was cut short. There are more ${noun.plural} than are shown here.`;
+    return fill(text.cut, nouns);
   })();
 
   return (

@@ -4,9 +4,18 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { SectionRenderer, sectionsOwnPageTitle } from "@/components/sections/SectionRenderer";
+import { EnglishNotice } from "@/components/site/EnglishNotice";
 import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { markEnglish } from "@/components/site/text-nodes";
 import { LinkButton } from "@/components/ui/Button";
+import { localizeChrome } from "@/lib/i18n/chrome";
+import { loadTranslations, translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { getMessages } from "@/lib/i18n/messages";
+import { getFrameLocale, getRequestLocale } from "@/lib/i18n/request";
 import { getNavigation } from "@/lib/navigation-server";
 import { getPublishedPage, pageMetadataFor } from "@/lib/pages";
 import { resolveSectionData } from "@/lib/sections/resolve";
@@ -57,27 +66,36 @@ export const revalidate = 300;
 /** The homepage's stored slug. `""`, not `"home"` — see `Page.slug` in the schema (prisma/schema.prisma). */
 const HOME_SLUG = "";
 
-/** Used when neither the SEO settings nor a page row have said anything. Specific beats generic. */
-const FALLBACK_DESCRIPTION =
-  "The research, people, publications and living archive of the Centre of Excellence.";
+/** The page row in the visitor's language: title and SEO fields together, or all of it in English. */
+async function pageInLanguage<T extends { title: string; seoTitle: string | null; seoDescription: string | null }>(
+  locale: Locale,
+  page: T
+): Promise<{ page: T; translated: boolean }> {
+  if (locale === DEFAULT_LOCALE) return { page, translated: true };
+  const [row] = await translateRecords(locale, [page], RECORD_FIELDS.page);
+  return { page: row?.value ?? page, translated: row?.translated ?? false };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublishedPage(HOME_SLUG);
 
   // `absoluteTitle` escapes the root layout's `%s · <site name>` template. The homepage's title is
   // almost always the institution's own name, and the template would print it twice.
-  if (page) return pageMetadataFor(page, { absoluteTitle: true });
+  const locale = getRequestLocale();
+  if (page) return pageMetadataFor((await pageInLanguage(locale, page)).page, { absoluteTitle: true });
 
   const [branding, seo] = await Promise.all([
     getSettingCached("branding"),
     getSettingCached("seo")
   ]);
   const title = seo.defaultTitle.trim() || branding.siteName;
+  const written = seo.defaultDescription.trim() || branding.tagline.trim();
+  const book = await loadTranslations(locale, written ? [{ kind: "TEXT", value: written }] : []);
 
   return {
     ...pageMetadata({
       title,
-      description: seo.defaultDescription.trim() || branding.tagline.trim() || FALLBACK_DESCRIPTION,
+      description: (written && (book.text(written) ?? written)) || getMessages().home.fallbackDescription,
       path: "/"
     }),
     title: { absolute: title }
@@ -108,6 +126,7 @@ export default async function HomePage() {
   // ONE batched pass for every block on the page (lib/sections/resolve.ts). The renderers are pure and
   // never query for themselves, so a four-showcase homepage is one round trip rather than four.
   const resolved = await resolveSectionData(sections);
+  const shown = page ? await pageInLanguage(getRequestLocale(), page) : null;
 
   /**
    * THE HOME PAGE MUST STILL HAVE AN `<h1>` WHEN ITS HERO HAS NO HEADLINE.
@@ -123,12 +142,16 @@ export default async function HomePage() {
    * overruling the builder, which is the one thing it exists not to do. A blank title is left alone,
    * because an empty `<h1>` is a rung in the outline with nothing on it.
    */
-  const title = page?.title.trim() ?? "";
+  const title = shown?.page.title.trim() ?? "";
   const needsTitle = title.length > 0 && !sectionsOwnPageTitle(sections);
 
   return (
     <>
-      {needsTitle ? <h1 className="sr-only">{title}</h1> : null}
+      {needsTitle ? (
+        <h1 className="sr-only" lang={shown?.translated === false ? "en" : undefined}>
+          {title}
+        </h1>
+      ) : null}
       <SectionRenderer sections={sections} resolved={resolved} />
 
       {/* LAST, and not by taste — see LandingCornerMarks: it is out of flow, but `:first-child` is a
@@ -163,46 +186,82 @@ export default async function HomePage() {
  * on a homepage is asking yet.
  */
 async function HomeIndex() {
+  const locale = getRequestLocale();
+  const messages = getMessages();
+  const text = messages.home;
   const [branding, navigation] = await Promise.all([getSettingCached("branding"), getNavigation()]);
-  const destinations = navigation.header;
+  const chrome =
+    locale === DEFAULT_LOCALE
+      ? null
+      : await localizeChrome(locale, navigation, await getSettingCached("footer"), branding);
+  const destinations = chrome?.navigation.header ?? navigation.header;
+  const tagline = (chrome?.branding.tagline ?? branding.tagline).trim();
+  const english = (value: string) => (chrome ? <span lang="en">{value}</span> : value);
+  // No SectionRenderer here to write the line saying what is in English, so it is written here, first
+  // as on every other page. Shown only when something below carries `data-lang-frame`: the tagline or
+  // a menu entry with no translation.
+  const frame = getFrameLocale();
+
+  const hero = (
+    <PageHero
+      title={english(branding.siteName)}
+      description={
+        tagline ? (
+          chrome && !chrome.taglineTranslated ? (
+            <span lang="en" data-lang-frame="">
+              {tagline}
+            </span>
+          ) : (
+            tagline
+          )
+        ) : (
+          markEnglish(text.fallbackDescription, locale)
+        )
+      }
+      actions={
+        <>
+          <LinkButton href={localizeHref("/research", locale)} icon={ArrowRight} iconPosition="end">
+            {text.exploreResearch}
+          </LinkButton>
+          <LinkButton href={localizeHref("/contact", locale)} variant="secondary">
+            {text.contactCentre}
+          </LinkButton>
+        </>
+      }
+    />
+  );
 
   return (
     <>
-      <PageHero
-        title={branding.siteName}
-        description={branding.tagline.trim() || FALLBACK_DESCRIPTION}
-        actions={
-          <>
-            <LinkButton href="/research" icon={ArrowRight} iconPosition="end">
-              Explore the research
-            </LinkButton>
-            <LinkButton href="/contact" variant="secondary">
-              Contact the Centre
-            </LinkButton>
-          </>
-        }
-      />
+      {frame === DEFAULT_LOCALE ? (
+        hero
+      ) : (
+        <>
+          <EnglishNotice locale={frame} whole={false} />
+          {hero}
+        </>
+      )}
 
       <section className="shell pb-24">
         {/* Level 2: PageHero above owns the page's one <h1> (contract §11). */}
         <SectionHeading
           level={2}
-          title="Where to begin"
-          description="The main sections of the site."
+          title={text.whereToBegin}
+          description={text.mainSections}
         />
 
         <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {destinations.map((node) => (
             <li key={node.id} className="panel p-5">
               <h3 className="font-display text-base font-semibold text-ink-900">
-                <NavDestination node={node} />
+                <NavDestination node={node} opensInNewTab={messages.common.opensInNewTab} />
               </h3>
 
               {node.children.length > 0 ? (
                 <ul className="mt-3 space-y-1.5">
                   {node.children.map((child) => (
                     <li key={child.id}>
-                      <NavDestination node={child} muted />
+                      <NavDestination node={child} muted opensInNewTab={messages.common.opensInNewTab} />
                     </li>
                   ))}
                 </ul>
@@ -223,22 +282,43 @@ async function HomeIndex() {
  * `rel` pair and the spoken suffix (contract §11). `next/link` is for internal paths only; routing an
  * absolute URL through the client router adds prefetching for a page it cannot prefetch.
  */
-function NavDestination({ node, muted = false }: { node: NavNode; muted?: boolean }) {
+function NavDestination({
+  node,
+  muted = false,
+  opensInNewTab
+}: {
+  node: NavNode;
+  muted?: boolean;
+  opensInNewTab: string;
+}) {
   const className = muted
     ? "text-sm text-ink-500 underline decoration-line-200 underline-offset-4 transition hover:text-purple-700 hover:decoration-purple-700"
     : "text-purple-700 underline decoration-purple-300 underline-offset-4 transition hover:decoration-purple-700";
 
+  // A menu entry with no translation is English for want of one, which the line above the index says.
+  const fallback = node.lang ? { "data-lang-frame": "" } : {};
+
   if (node.isExternal) {
     return (
-      <a href={node.href} className={className} target="_blank" rel="noopener noreferrer">
+      <a
+        href={node.href}
+        lang={node.lang}
+        {...fallback}
+        className={className}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {node.label}
-        <span className="sr-only"> (opens in a new tab)</span>
+        <span className="sr-only">
+          {" "}
+          {opensInNewTab}
+        </span>
       </a>
     );
   }
 
   return (
-    <Link href={node.href} className={className}>
+    <Link href={node.href} lang={node.lang} {...fallback} className={className}>
       {node.label}
     </Link>
   );
@@ -274,7 +354,6 @@ function NavDestination({ node, muted = false }: { node: NavNode; muted?: boolea
  * ever places it. Deleting them saves nothing and loses the only identification these files have.
  */
 const DC_HANDICRAFTS = {
-  name: "Office of the Development Commissioner (Handicrafts)",
   href: "https://handicrafts.nic.in/",
   src: "/logos/dc-handicrafts.png",
   // Intrinsic dimensions. `w-auto` on the tag is what makes the rendered width follow from `h-7`.
@@ -283,7 +362,6 @@ const DC_HANDICRAFTS = {
 };
 
 const IIT_KHARAGPUR = {
-  name: "Indian Institute of Technology Kharagpur",
   href: "https://www.iitkgp.ac.in/",
   src: "/logos/iit-kharagpur.svg",
   width: 268,
@@ -446,9 +524,11 @@ const SEAL_MASK_STYLE: CSSProperties = {
  * selector that does not depend on document order.
  */
 function LandingCornerMarks() {
+  const locale = getRequestLocale();
+  const text = getMessages().home;
   return (
     <nav
-      aria-label="Institutional affiliations"
+      aria-label={text.affiliations}
       className="pointer-events-none absolute inset-x-0 top-3 hidden h-14 items-center justify-between px-8 2xl:flex"
     >
       {/* TOP-LEFT — the DC Handicrafts mark in its own colours, on the cream plate its red wordmark
@@ -479,7 +559,9 @@ function LandingCornerMarks() {
         </span>
         {/* The name lives HERE and the image keeps `alt=""`, rather than the name going in the `alt`:
             the link needs an accessible name, and one mark must not be announced twice. */}
-        <span className="sr-only">{DC_HANDICRAFTS.name} — handicrafts.nic.in (opens in a new tab)</span>
+        <span className="sr-only">
+          {markEnglish(fill(text.markLink, { name: text.dcName, host: "handicrafts.nic.in" }), locale)}
+        </span>
       </a>
       {/* TOP-RIGHT — the IIT Kharagpur seal, white, on the dark plate the header above measures. */}
       <a
@@ -497,7 +579,9 @@ function LandingCornerMarks() {
               1.5 × the `h-9` this box carried before — the header above has the whole of that sum. */}
           <span aria-hidden className="block aspect-268/300 h-13.5" style={SEAL_MASK_STYLE} />
         </span>
-        <span className="sr-only">{IIT_KHARAGPUR.name} — iitkgp.ac.in (opens in a new tab)</span>
+        <span className="sr-only">
+          {markEnglish(fill(text.markLink, { name: text.iitName, host: "iitkgp.ac.in" }), locale)}
+        </span>
       </a>
     </nav>
   );

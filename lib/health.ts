@@ -22,6 +22,7 @@ import { sectionLabel } from "@/lib/sections/registry";
 import { parseSectionData, sectionPlaceholderPrompts } from "@/lib/sections/schema";
 import { getSetting } from "@/lib/settings/service";
 import { stableJson } from "@/lib/utils";
+import { PREFIXED_LOCALES } from "@/lib/i18n/locales";
 // The single declared home of the Centre's time zone (see its header). A date printed here in UTC could
 // name the day before the one the site shows, which on this screen would look like a second fault.
 import { formatCentreDate } from "@/components/site/EventDateBlock";
@@ -223,7 +224,8 @@ const UNCHECKABLE_COLLECTIONS: ReadonlySet<string> = new Set([
   "events",
   "news",
   "craft-explorer",
-  "search"
+  "search",
+  ...PREFIXED_LOCALES
 ]);
 
 // ─────────────────────────────────────────────────────────────────────────────

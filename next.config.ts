@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { LANGUAGE_COOKIE, LOCALE_SEGMENT, PREFIXED_LOCALES } from "./lib/i18n/locales";
+
 /**
  * Storage host allowlist for next/image.
  *
@@ -121,6 +123,85 @@ function isLocalHostname(hostname: string): boolean {
 }
 
 type HeaderRule = Awaited<ReturnType<NonNullable<NextConfig["headers"]>>>[number];
+type Redirect = Awaited<ReturnType<NonNullable<NextConfig["redirects"]>>>[number];
+
+/**
+ * THE LANGUAGE ADDRESSES (docs/ARCHITECTURE.md §8.1).
+ *
+ * Every language but English is served by ONE route tree, `app/locale/[lang]`, under a literal folder
+ * rather than a top-level `app/[lang]`: a dynamic first segment would outrank `app/(site)/[...slug]`
+ * and take every bare CMS address (`/some-page`, `/a/b`) away from it. So `/hi/about` is rewritten to
+ * `/locale/hi/about` here, before the filesystem is checked, and only for the served codes — a path
+ * whose first segment is anything else, English included, never meets a rewrite at all. The list is
+ * `PREFIXED_LOCALES`, so switching a language on in lib/i18n/locales.ts routes it.
+ *
+ * A request for the internal address itself is sent, permanently, to the public one, so no page is
+ * served at two addresses. That cannot catch the rewritten request: Next checks headers, then
+ * redirects, then the proxy, then the `beforeFiles` rewrites, in one pass that never goes back to an
+ * earlier step (the order in the `rewrites` documentation; `resolve-routes.ts` in Next's router), so a
+ * redirect only ever sees the address the browser asked for. Both name only the served codes: any
+ * other path under `/locale` reaches the language tree as it is, whose layout answers it with a 404.
+ */
+const LANGUAGE_CODES = PREFIXED_LOCALES.join("|");
+
+function languageRewrites(): { source: string; destination: string }[] {
+  if (LANGUAGE_CODES.length === 0) return [];
+  return [
+    { source: `/:lang(${LANGUAGE_CODES})`, destination: `/${LOCALE_SEGMENT}/:lang` },
+    { source: `/:lang(${LANGUAGE_CODES})/:path*`, destination: `/${LOCALE_SEGMENT}/:lang/:path*` }
+  ];
+}
+
+function languageRedirects(): { source: string; destination: string; permanent: true }[] {
+  if (LANGUAGE_CODES.length === 0) return [];
+  return [
+    { source: `/${LOCALE_SEGMENT}/:lang(${LANGUAGE_CODES})`, destination: "/:lang", permanent: true },
+    { source: `/${LOCALE_SEGMENT}/:lang(${LANGUAGE_CODES})/:path*`, destination: "/:lang/:path*", permanent: true }
+  ];
+}
+
+/**
+ * THE REMEMBERED LANGUAGE. A reader who chose another served language in the picker carries it in the
+ * `cxa_language` cookie (components/site/LanguagePicker.tsx), and a request of theirs for an English
+ * address is sent, temporarily, to the same page in that language. A redirect with a `has` condition is
+ * answered by the routing layer before any page or function runs, so an English page costs nothing more
+ * and no cached page varies by cookie. Choosing English writes "en", which no rule matches.
+ *
+ * Left alone, as the boot script leaves them (lib/i18n/boot.ts): the language addresses themselves, the
+ * studio and its old door, the API, Next's and Vercel's own files, the draft preview, search, the
+ * newsletter's confirm, unsubscribe and media links, anything whose last segment has a file extension
+ * (`robots.txt`, `manifest.webmanifest`, the feeds), and the generated icons and share images, at the
+ * root or under a page (`/news/<slug>/opengraph-image`).
+ */
+const COOKIE_REDIRECT_SKIP = [
+  LANGUAGE_CODES,
+  LOCALE_SEGMENT,
+  "studio",
+  "console",
+  "api",
+  "_next",
+  "_vercel",
+  "\\.well-known",
+  "preview",
+  "search",
+  "newsletter/(?:confirm|unsubscribe|media)"
+].join("|");
+
+const GENERATED_FILES = ["opengraph-image", "twitter-image", "apple-icon", "icon"].join("|");
+
+function languageCookieRedirects(): Redirect[] {
+  if (LANGUAGE_CODES.length === 0) return [];
+  const has: Redirect["has"] = [{ type: "cookie", key: LANGUAGE_COOKIE, value: `(?<lang>${LANGUAGE_CODES})` }];
+  return [
+    { source: "/", has, destination: "/:lang", permanent: false },
+    {
+      source: `/:path((?!(?:${COOKIE_REDIRECT_SKIP})(?:/|$))(?!.*\\.[A-Za-z0-9]+$)(?!(?:.*/)?(?:${GENERATED_FILES})(?:-[^/]*)?$).+)`,
+      has,
+      destination: "/:lang/:path",
+      permanent: false
+    }
+  ];
+}
 
 /**
  * HSTS — production builds only, returned as a zero-or-one-element array so it can be spread.
@@ -331,8 +412,15 @@ const nextConfig: NextConfig = {
       // /console is the second documented door to the CMS. It is a redirect rather than a duplicate
       // route tree so there is exactly one set of pages to secure.
       { source: "/console", destination: "/studio", permanent: false },
-      { source: "/console/:path*", destination: "/studio/:path*", permanent: false }
+      { source: "/console/:path*", destination: "/studio/:path*", permanent: false },
+      // The language tree's internal address, never served as itself — see `languageRewrites`.
+      ...languageRedirects(),
+      ...languageCookieRedirects()
     ];
+  },
+
+  async rewrites() {
+    return { beforeFiles: languageRewrites(), afterFiles: [], fallback: [] };
   }
 };
 

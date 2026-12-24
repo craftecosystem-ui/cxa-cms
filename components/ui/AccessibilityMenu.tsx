@@ -3,9 +3,11 @@
 /**
  * AccessibilityMenu — the popover that flips theme, reduced motion, larger text and high contrast.
  *
- * It appears twice: in the public footer (opening upwards) and in the studio top bar (opening
- * downwards). Both mount the same component; `side` and `align` are the only difference, because two
- * copies of these four controls would drift the moment one gained a fifth.
+ * It appears in the public header (opening downwards, with the site's language picker as its first
+ * section), in the public footer (opening upwards) and in the studio top bar. All three mount the same
+ * component; `side`, `align` and the optional `language` section are the only difference, because two
+ * copies of these four controls would drift the moment one gained a fifth. The studio passes no
+ * `language`: it is English only.
  *
  * THE CONTROLS ARE REAL `<button role="switch" aria-checked>` ELEMENTS WITH VISIBLE LABELS. A styled
  * `<div>` with a click handler is invisible to a screen reader and unreachable by keyboard; a switch
@@ -19,6 +21,10 @@
  * the button: text inside a `<button>` becomes part of its accessible name, so an explanation placed
  * there would be read out on every focus as though it were the label.
  *
+ * ON A PHONE THE PANEL SPANS THE SCREEN, 16px from either edge, and scrolls inside itself. Anchored to
+ * its button it opened past the left edge of a narrow screen, because the button is not at the right
+ * edge; `placeOnPhone` sets the panel's left and width from the button's box while it is open.
+ *
  * NO POPOVER LIBRARY AND NO ENTRANCE ANIMATION. A focus trap, Escape, click-outside and focus
  * restoration are the whole contract of a popover, and they are ~40 lines. The panel appears
  * instantly: CSS cannot transition a mount without a two-frame dance, and pulling framer-motion in
@@ -27,15 +33,19 @@
  */
 
 import {
+  createContext,
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
-  type KeyboardEvent as ReactKeyboardEvent
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode
 } from "react";
 import { Accessibility, Monitor, Moon, Sun, X, type LucideIcon } from "lucide-react";
 
+import { en as chromeEn } from "@/lib/i18n/messages/chrome/en";
 import { cn } from "@/lib/utils";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import type { Preferences, ThemeChoice } from "@/lib/preferences";
@@ -48,7 +58,18 @@ export interface AccessibilityMenuProps {
   side?: "top" | "bottom";
   /** Show the word beside the icon. Off in a dense studio bar, on in the public footer. */
   showLabel?: boolean;
+  /** The menu's words in the page's language. English when absent, as in the studio. */
+  strings?: (typeof chromeEn)["accessibility"];
+  /**
+   * A first section, drawn only while the panel is open: the site's language picker, in the header.
+   * It reaches the function that closes the panel through `AccessibilityMenuClose`. Absent in the
+   * footer and the studio.
+   */
+  language?: ReactNode;
 }
+
+/** The open panel's close, for a section drawn inside it (`language`): null outside the panel. */
+export const AccessibilityMenuClose = createContext<(() => void) | null>(null);
 
 // Complete literal class strings — a name assembled by concatenation is purged (contract §5).
 const SIDE_CLASS: Record<"top" | "bottom", string> = {
@@ -61,34 +82,46 @@ const ALIGN_CLASS: Record<"start" | "end", string> = {
   end: "right-0"
 };
 
-const THEME_OPTIONS: ReadonlyArray<{ value: ThemeChoice; label: string; icon: LucideIcon }> = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor }
+const THEME_OPTIONS: ReadonlyArray<{ value: ThemeChoice; icon: LucideIcon }> = [
+  { value: "light", icon: Sun },
+  { value: "dark", icon: Moon },
+  { value: "system", icon: Monitor }
 ];
 
 /** The three boolean modes, in the order they are most often wanted. */
-const SWITCHES: ReadonlyArray<{
-  key: Exclude<keyof Preferences, "theme">;
-  label: string;
-  description: string;
-}> = [
-  {
-    key: "reducedMotion",
-    label: "Reduced motion",
-    description: "Stops decorative animation, parallax and smooth scrolling across the site."
-  },
-  {
-    key: "largerText",
-    label: "Larger text",
-    description: "Raises the base text size from 16 to 18 pixels; the whole layout scales with it."
-  },
-  {
-    key: "highContrast",
-    label: "High contrast",
-    description: "Strengthens borders, muted text and the keyboard focus ring."
-  }
+const SWITCHES: ReadonlyArray<Exclude<keyof Preferences, "theme">> = [
+  "reducedMotion",
+  "largerText",
+  "highContrast"
 ];
+
+/** Below Tailwind's `sm`: the widths at which the panel spans the screen. */
+const PHONE_QUERY = "(max-width: 39.99rem)";
+
+/** The gap the panel leaves on either side of a phone screen, in CSS pixels. */
+const PHONE_EDGE = 16;
+
+/**
+ * Lines the open panel up with the screen on a phone, or hands it back to its classes. Written to the
+ * element rather than kept in state: it is layout, measured from the DOM. Writes only what changed.
+ */
+function placeOnPhone(root: HTMLElement, panel: HTMLElement, phone: boolean) {
+  const style = panel.style;
+  if (!phone) {
+    if (style.width === "") return;
+    style.removeProperty("left");
+    style.removeProperty("right");
+    style.removeProperty("width");
+    style.removeProperty("max-width");
+    return;
+  }
+  const left = `${PHONE_EDGE - root.getBoundingClientRect().left}px`;
+  const width = `${document.documentElement.clientWidth - 2 * PHONE_EDGE}px`;
+  if (style.left !== left) style.left = left;
+  if (style.width !== width) style.width = width;
+  if (style.right !== "auto") style.right = "auto";
+  if (style.maxWidth !== "none") style.maxWidth = "none";
+}
 
 function focusableWithin(container: HTMLElement): HTMLElement[] {
   return Array.from(
@@ -102,10 +135,13 @@ export function AccessibilityMenu({
   className,
   align = "end",
   side = "bottom",
-  showLabel = false
+  showLabel = false,
+  strings = chromeEn.accessibility,
+  language
 }: AccessibilityMenuProps) {
   const { preferences, setPreference, setTheme } = usePreferences();
   const [open, setOpen] = useState(false);
+  const hasLanguage = language !== undefined && language !== null && language !== false;
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -133,6 +169,30 @@ export function AccessibilityMenu({
     if (!panel) return;
     const first = focusableWithin(panel)[0];
     (first ?? panel).focus();
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const root = rootRef.current;
+    const panel = panelRef.current;
+    if (!root || !panel) return;
+    // On a phone it follows the button every frame while open: the header pill springs between two
+    // widths as the page scrolls, and nothing fires while it does. Off a phone it is placed once.
+    const phone = window.matchMedia(PHONE_QUERY);
+    let frame = 0;
+    const place = () => {
+      placeOnPhone(root, panel, phone.matches);
+      frame = phone.matches ? window.requestAnimationFrame(place) : 0;
+    };
+    const onChange = () => {
+      if (frame === 0) place();
+    };
+    place();
+    phone.addEventListener("change", onChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      phone.removeEventListener("change", onChange);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -201,7 +261,7 @@ export function AccessibilityMenu({
         <Accessibility aria-hidden="true" className="h-4 w-4" />
         {/* The word is always in the accessible name; `showLabel` only decides whether eyes see it,
             so the name a voice control user speaks always matches any visible text. */}
-        <span className={showLabel ? undefined : "sr-only"}>Accessibility</span>
+        <span className={showLabel ? undefined : "sr-only"}>{strings.trigger}</span>
       </button>
 
       {open ? (
@@ -216,6 +276,9 @@ export function AccessibilityMenu({
           tabIndex={-1}
           className={cn(
             "absolute z-70 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-line-200 bg-card p-4 shadow-panel",
+            // With the language section the panel can be taller than a phone's screen, so it scrolls
+            // inside the screen rather than running off it; the header it opens from is fixed.
+            hasLanguage && "max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain",
             SIDE_CLASS[side],
             ALIGN_CLASS[align]
           )}
@@ -224,24 +287,30 @@ export function AccessibilityMenu({
             {/* A <p>, not an <h_>: this component is mounted in a footer and in a top bar, and there
                 is no heading level that is correct in both without skipping one (contract §11). */}
             <p id={titleId} className="text-sm font-semibold text-ink-900">
-              Display and accessibility
+              {strings.title}
             </p>
             <button
               type="button"
               onClick={close}
-              aria-label="Close display and accessibility settings"
+              aria-label={strings.close}
               className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-500 transition hover:bg-surface-100 hover:text-ink-900"
             >
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="mt-4">
+          {hasLanguage ? (
+            <div className="mt-4">
+              <AccessibilityMenuClose.Provider value={close}>{language}</AccessibilityMenuClose.Provider>
+            </div>
+          ) : null}
+
+          <div className={cn("mt-4", hasLanguage && "border-t border-line-200 pt-4")}>
             <p id={themeLabelId} className="field-label">
-              Theme
+              {strings.theme}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-ink-500">
-              System follows the light or dark setting of your device.
+              {strings.themeHelp}
             </p>
             {/*
               A group of toggle buttons rather than a `radiogroup`: a radiogroup owes the reader a
@@ -271,7 +340,7 @@ export function AccessibilityMenu({
                     )}
                   >
                     <OptionIcon aria-hidden="true" className="h-4 w-4" />
-                    {option.label}
+                    {strings.themes[option.value]}
                   </button>
                 );
               })}
@@ -279,19 +348,20 @@ export function AccessibilityMenu({
           </div>
 
           <div className="mt-4 space-y-3 border-t border-line-200 pt-3">
-            {SWITCHES.map((item) => (
+            {SWITCHES.map((key) => (
               <SwitchRow
-                key={item.key}
-                label={item.label}
-                description={item.description}
-                checked={preferences[item.key]}
-                onChange={(next) => setPreference(item.key, next)}
+                key={key}
+                label={strings[key].label}
+                description={strings[key].description}
+                stateWords={strings}
+                checked={preferences[key]}
+                onChange={(next) => setPreference(key, next)}
               />
             ))}
           </div>
 
           <p className="mt-4 text-xs leading-relaxed text-ink-500">
-            These settings are kept in this browser only and apply the moment you change them.
+            {strings.note}
           </p>
         </div>
       ) : null}
@@ -302,11 +372,12 @@ export function AccessibilityMenu({
 interface SwitchRowProps {
   label: string;
   description: string;
+  stateWords: { on: string; off: string };
   checked: boolean;
   onChange: (next: boolean) => void;
 }
 
-function SwitchRow({ label, description, checked, onChange }: SwitchRowProps) {
+function SwitchRow({ label, description, stateWords, checked, onChange }: SwitchRowProps) {
   const descriptionId = useId();
   return (
     <div>
@@ -330,7 +401,7 @@ function SwitchRow({ label, description, checked, onChange }: SwitchRowProps) {
             aria-hidden="true"
             className={cn("text-xs font-medium", checked ? "text-purple-700" : "text-ink-500")}
           >
-            {checked ? "On" : "Off"}
+            {checked ? stateWords.on : stateWords.off}
           </span>
           <span
             aria-hidden="true"

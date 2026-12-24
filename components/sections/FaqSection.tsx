@@ -39,16 +39,19 @@ import type { PageSection } from "@/lib/models";
 import { Reveal } from "@/components/motion/Reveal";
 import { FaqList } from "@/components/sections/lazy-islands";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { sectionLabel } from "@/lib/sections/registry";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import type { FaqSectionData } from "@/lib/sections/schema";
 import { serializeJsonLd } from "@/lib/seo";
 
 export interface FaqSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: FaqSectionData;
   section: PageSection;
 }
 
-export function FaqSection({ data, section }: FaqSectionProps) {
+export function FaqSection({ data, section, locale = DEFAULT_LOCALE }: FaqSectionProps) {
   // A question with no wording cannot be a trigger — there would be nothing to press or announce.
   const items = data.items.filter((item) => item.question.length > 0);
   if (items.length === 0) return null;
@@ -88,9 +91,8 @@ export function FaqSection({ data, section }: FaqSectionProps) {
         */}
         <Reveal amount="some">
           {/*
-            `sectionLabel` is the block's own name from `SECTION_REGISTRY` — "Questions and answers" —
-            so the fallback comes from the one place that names a block and follows it if it is ever
-            renamed. `sr-only` is what honours the editor's decision: they wanted no heading ON THE
+            The fallback is the block's own name — "Questions and answers", its `SECTION_REGISTRY`
+            label — in the page's language (`shared.blocks.fallbackHeadings`). `sr-only` is what honours the editor's decision: they wanted no heading ON THE
             PAGE, and putting visible copy there that nobody wrote is the worse of the two failures.
 
             The margin is gated on there being something to see, so a header that exists only for the
@@ -98,7 +100,7 @@ export function FaqSection({ data, section }: FaqSectionProps) {
           */}
           <SectionHeading
             eyebrow={eyebrow || undefined}
-            title={heading || sectionLabel(section.type)}
+            title={heading || messagesFor(locale).shared.blocks.fallbackHeadings.FAQ}
             titleClassName={heading ? undefined : "sr-only"}
             description={body || undefined}
             className={showsHeader ? "mb-10" : undefined}

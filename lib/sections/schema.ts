@@ -83,13 +83,37 @@ import { isStorableHref, richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } f
  * Trimmed before the length check, so trailing spaces from a paste never cost a character and never
  * reach the page (a trailing space inside a gold-gradient span renders as a visible gap).
  */
-function text(max: number, help: string) {
-  return z
+function text(max: number, help: string, translatable = true) {
+  const schema = z
     .string()
     .trim()
     .max(max, `Keep this to ${max} characters or fewer.`)
     .default("")
     .describe(help);
+  if (translatable) TRANSLATABLE_TEXT.add(schema);
+  return schema;
+}
+
+/**
+ * Which fields a visitor reads, for the pages in other languages (lib/i18n/sections.ts). Every `text()`
+ * is one unless it is a filter value rather than words on the page; the rich-text document is the
+ * other kind. Tagged here, where the fields are declared, so a new block is translatable the day it
+ * is added.
+ */
+const TRANSLATABLE_TEXT = new WeakSet<z.ZodType>();
+const TRANSLATABLE_DOC = new WeakSet<z.ZodType>();
+
+export function translatableKind(schema: z.ZodType): "TEXT" | "DOC" | null {
+  if (TRANSLATABLE_TEXT.has(schema)) return "TEXT";
+  if (TRANSLATABLE_DOC.has(schema)) return "DOC";
+  return null;
+}
+
+/** Every `link()` field, so a page in another language can point a block's site links at its own language. */
+const LINK_FIELDS = new WeakSet<z.ZodType>();
+
+export function isLinkField(schema: z.ZodType): boolean {
+  return LINK_FIELDS.has(schema);
 }
 
 /**
@@ -105,7 +129,7 @@ function text(max: number, help: string) {
  * internal links.
  */
 function link(help: string) {
-  return z
+  const schema = z
     .string()
     .trim()
     .max(500, "That link is too long to be right. Check it and paste it again.")
@@ -115,6 +139,8 @@ function link(help: string) {
     })
     .default("")
     .describe(help);
+  LINK_FIELDS.add(schema);
+  return schema;
 }
 
 /**
@@ -522,6 +548,8 @@ const richTextDocumentSchema = z
   // The one exception to "tightening adds no protection": a link mark's href is refused on save by the
   // same rule the renderer applies, so a `javascript:` or `//evil.example` link never reaches the row.
   .refine(richTextLinksAreSafe, { message: UNSAFE_RICH_TEXT_LINK_MESSAGE });
+
+TRANSLATABLE_DOC.add(richTextDocumentSchema);
 
 export const richTextSectionSchema = z.object({
   eyebrow: text(60, "The small line above the heading. Optional."),
@@ -1505,7 +1533,7 @@ export const downloadsSectionSchema = showcase({
   fallbackLimit: 6,
   maxLimit: 40
 }).extend({
-  category: text(60, "Show only files in one category. Leave it empty to show every category."),
+  category: text(60, "Show only files in one category. Leave it empty to show every category.", false),
   showFileSize: flag(
     true,
     "Shows the type and size beside each file, so nobody starts a 40 MB download on a phone by accident."
@@ -1527,7 +1555,8 @@ export const craftExplorerSectionSchema = showcase({
     ),
   regionSlug: text(
     120,
-    "Show only crafts from one region, by its short name. Leave it empty for every region."
+    "Show only crafts from one region, by its short name. Leave it empty for every region.",
+    false
   ),
   showFilters: flag(
     true,

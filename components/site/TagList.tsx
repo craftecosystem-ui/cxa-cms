@@ -19,6 +19,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { fillNodes } from "@/components/site/text-nodes";
 import { cn } from "@/lib/utils";
 
 export interface TagObject {
@@ -51,6 +52,22 @@ export interface TagListProps {
   /** Rendered before the first chip — a small icon, the word "Tagged". */
   prefix?: ReactNode;
   className?: string;
+  /** The overflow chip, `{count}` filled: "+{count} more" in the page's language. */
+  moreLabel?: string;
+  /**
+   * The tags' own language when it is not the page's — database words in English on a Hindi page.
+   * Each chip, and the hidden names read out after the overflow chip, carries it; the list's own
+   * words stay in the page's language.
+   */
+  tagLang?: TagLanguage;
+}
+
+export interface TagLanguage {
+  lang: string;
+  /** `"ltr"` on a right-to-left page. */
+  dir?: "ltr";
+  /** Mark each chip `data-lang-frame`, so the page's note about English content shows. */
+  frame?: boolean;
 }
 
 /** Complete literal class strings — a name assembled by concatenation is purged (contract §5). */
@@ -84,14 +101,20 @@ export function TagList({
   tone = "light",
   size = "md",
   prefix,
-  className
+  className,
+  moreLabel = "+{count} more",
+  tagLang
 }: TagListProps) {
   const items = tags.map(normalise).filter((tag) => tag.label.trim().length > 0);
   if (items.length === 0) return null;
+  const frame = tagLang
+    ? { lang: tagLang.lang, dir: tagLang.dir, ...(tagLang.frame ? { "data-lang-frame": "" } : {}) }
+    : undefined;
 
   const limit = typeof max === "number" && max > 0 ? Math.floor(max) : items.length;
   const shown = items.slice(0, limit);
   const hidden = items.slice(limit);
+  const hiddenNames = hidden.map((tag) => tag.label).join(", ");
 
   const chipClass = (interactive: boolean) =>
     cn(BASE, SIZE_CLASS[size], interactive ? LINK_CLASS[tone] : STATIC_CLASS[tone]);
@@ -109,11 +132,11 @@ export function TagList({
         // merge — so the index is part of the key. The list is rendered whole and never reordered.
         <li key={`${tag.label}-${index}`}>
           {tag.href ? (
-            <Link href={tag.href} title={tag.title} className={chipClass(true)}>
+            <Link href={tag.href} title={tag.title} className={chipClass(true)} {...frame}>
               {tag.label}
             </Link>
           ) : (
-            <span title={tag.title} className={chipClass(false)}>
+            <span title={tag.title} className={chipClass(false)} {...frame}>
               {tag.label}
             </span>
           )}
@@ -126,23 +149,23 @@ export function TagList({
             <Link href={moreHref} className={chipClass(true)}>
               {/* The count is spoken as part of the link, and the names of what was hidden are in
                   the title for a pointer. Neither is a substitute for the destination itself. */}
-              +{hidden.length} more
+              {fillNodes(moreLabel, { count: hidden.length })}
               <span className="sr-only">
                 {" "}
-                {label.toLowerCase()}: {hidden.map((tag) => tag.label).join(", ")}
+                {label.toLowerCase()}: {frame ? <span {...frame}>{hiddenNames}</span> : hiddenNames}
               </span>
             </Link>
           ) : (
             <span
               // No destination was given, so this is a statement rather than a link. It still says
               // exactly how many were dropped, and names them on hover — never a silent stop.
-              title={hidden.map((tag) => tag.label).join(", ")}
+              title={hiddenNames}
               className={chipClass(false)}
             >
-              +{hidden.length} more
+              {fillNodes(moreLabel, { count: hidden.length })}
               <span className="sr-only">
                 {" "}
-                {label.toLowerCase()}: {hidden.map((tag) => tag.label).join(", ")}
+                {label.toLowerCase()}: {frame ? <span {...frame}>{hiddenNames}</span> : hiddenNames}
               </span>
             </span>
           )}

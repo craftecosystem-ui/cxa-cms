@@ -20,6 +20,8 @@ import { Reveal } from "@/components/motion/Reveal";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
 import { LinkButton } from "@/components/ui/Button";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { pictureFromMap } from "@/lib/media/screens";
 import { publicObjectUrl } from "@/lib/media/url";
 import { isCaptionsObjectKey, isVideoObjectKey } from "@/lib/media/video";
@@ -28,13 +30,16 @@ import type { MediaSplitSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
 
 export interface MediaSplitSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: MediaSplitSectionData;
   section: PageSection;
   /** The batched read from `lib/sections/resolve.ts`; `resolved.media` is keyed by ASSET id. */
   resolved?: ResolvedSectionData;
 }
 
-export function MediaSplitSection({ data, section, resolved }: MediaSplitSectionProps) {
+export function MediaSplitSection({ data, section, resolved, locale = DEFAULT_LOCALE }: MediaSplitSectionProps) {
+  const shared = messagesFor(locale).shared;
   const asset = data.mediaId ? resolved?.media[data.mediaId] : undefined;
   const primary = data.primaryCta.label && data.primaryCta.href ? data.primaryCta : null;
   const secondary = data.secondaryCta.label && data.secondaryCta.href ? data.secondaryCta : null;
@@ -91,7 +96,7 @@ export function MediaSplitSection({ data, section, resolved }: MediaSplitSection
                   */
                   <VideoPlayer
                     src={videoSrc}
-                    title={data.caption.trim() || data.heading.trim() || "Video"}
+                    title={data.caption.trim() || data.heading.trim() || shared.video.untitled}
                     poster={posterAsset ? publicObjectUrl(posterAsset.objectKey) : null}
                     // WebVTT or nothing: a browser handed anything else as a caption track fails in
                     // silence. See the same guard in `EmbedSection`.
@@ -103,6 +108,9 @@ export function MediaSplitSection({ data, section, resolved }: MediaSplitSection
                     captionsLabel={settings.captionsLabel}
                     settings={settings}
                     downloadName={asset.fileName}
+                    {...(locale === DEFAULT_LOCALE
+                      ? {}
+                      : { strings: { ...shared.video, opensInNewTab: shared.blocks.opensInNewTab } })}
                   />
                 ) : (
                   <MediaImage

@@ -70,8 +70,13 @@ import {
 } from "@/lib/sections/resolve";
 import { parseSectionData, type SectionPayloads } from "@/lib/sections/schema";
 import { getSettingCached } from "@/lib/settings/service";
+import { getFrameLocale, getRequestLocale } from "@/lib/i18n/request";
+import { localizeSections } from "@/lib/i18n/section-render";
+import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import type { ContactSettings } from "@/lib/settings/schema";
 
+import { EnglishNotice } from "@/components/site/EnglishNotice";
 import { ActionStepsSection } from "@/components/sections/ActionStepsSection";
 import { CraftExplorerSection } from "@/components/sections/CraftExplorerSection";
 import { CtaSection } from "@/components/sections/CtaSection";
@@ -183,6 +188,8 @@ type ExtraPropsOf<T extends SectionType> = T extends keyof ShowcaseRowOf
 export type SectionRenderProps<T extends SectionType> = {
   data: SectionPayloads[T];
   section: PageSection;
+  /** The language the block is drawn in: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
 } & ExtraPropsOf<T>;
 
 type Renderer<T extends SectionType> = (props: SectionRenderProps<T>) => ReactNode;
@@ -257,6 +264,9 @@ interface ExtrasContext {
   sectionId: string;
   resolved: ResolvedSectionData;
   contact: ContactSettings | null;
+  locale: Locale;
+  /** The block's validated payload, as its renderer receives it. */
+  data: unknown;
 }
 
 /**
@@ -267,6 +277,23 @@ interface ExtrasContext {
  * beside text, timeline, quote) want, because their assets are keyed by ASSET id and not by block.
  */
 const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> = {
+  // The hero is a client component, so it is handed its words rather than reading them; English needs none.
+  // The story's words travel only with the hero that invites to it.
+  HERO: ({ resolved, locale, data }) => {
+    if (locale === DEFAULT_LOCALE) return { resolved };
+    const messages = messagesFor(locale);
+    const story = (data as Partial<SectionPayloads["HERO"]>).showStory ? { story: messages.home.story } : {};
+    return { resolved, strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story } };
+  },
+  // A server component, but this module is also the studio icon picker's, so its words are handed in.
+  FEATURE_GRID: ({ resolved, locale }) =>
+    locale === DEFAULT_LOCALE
+      ? { resolved }
+      : {
+          resolved,
+          readMore: messagesFor(locale).shared.blocks.readMore,
+          fallbackHeading: messagesFor(locale).shared.blocks.fallbackHeadings.FEATURE_GRID
+        },
   RESEARCH_SHOWCASE: ({ resolved, sectionId }) => showcaseFor(resolved.research, sectionId),
   PROJECT_SHOWCASE: ({ resolved, sectionId }) => showcaseFor(resolved.projects, sectionId),
   PEOPLE_SHOWCASE: ({ resolved, sectionId }) => showcaseFor(resolved.people, sectionId),
@@ -291,7 +318,16 @@ const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> =
   // The rows, plus the batched read the album cards resolve their framing out of — see the GALLERY branch
   // of `ExtraPropsOf`. Handing the object over costs nothing; it is already built, and the rows still win.
   GALLERY: ({ resolved, sectionId }) => ({ ...galleryRowsFor(resolved, sectionId), resolved }),
-  CONTACT_FORM: ({ contact }) => ({ contact })
+  // Both are client components, handed their words. The Centre's contact details are settings with no
+  // translation, so beside a translated form they are marked English.
+  MAP: ({ locale }) => (locale === DEFAULT_LOCALE ? {} : { strings: messagesFor(locale).contact.map }),
+  // `pageDir` is the address's, which an English form on a right-to-left page sits in too.
+  CONTACT_FORM: ({ contact, locale }) => {
+    const page = isRtl(getFrameLocale()) ? { pageDir: "rtl" as const } : {};
+    return locale === DEFAULT_LOCALE
+      ? { contact, ...page }
+      : { contact, strings: messagesFor(locale).contact.form, locale, detailsLang: "en", ...page };
+  }
 };
 
 /**
@@ -382,37 +418,81 @@ export async function SectionRenderer({ sections, resolved }: SectionRendererPro
   // renders nothing, and on a full page load it does nothing.
   const islands = islandsFor(ordered.filter((section) => section.isVisible).map(islandKeyOf));
 
-  return (
-    <>
-      {islands.length > 0 ? <PreloadIslands names={islands} /> : null}
-      {ordered.map((section) => {
-        const rendered = renderSection(section, resolved, contact);
-        if (rendered === null) return null;
+  // Null on an English render, which therefore costs nothing extra. On a language page: one lookup for
+  // the page, then each block whole in the language or whole in English (lib/i18n/section-render.ts).
+  const pageLocale = getRequestLocale();
+  const localized = await localizeSections(pageLocale, ordered, resolved);
+  // The address's language, which a block shown in English sits inside: on a right-to-left page it is
+  // set left to right within its `lang="en"` frame.
+  const frameLocale = getFrameLocale();
+  const frameDir = isRtl(frameLocale) ? "ltr" : undefined;
 
-        /**
-         * A NAMED ANCHOR, so a menu entry can point at a passage rather than a page —
-         * `/about#history` is exactly what the shipped default navigation does.
-         *
-         * Read off the RAW `data` (see lib/sections/anchor.ts): the anchor is addressing rather than
-         * content, so it lives outside the validated payload and a block whose content failed
-         * validation is still reachable by its anchor. A link that lands and a block that shows an
-         * editor an error beats a link that goes nowhere.
-         *
-         * The wrapper is a plain `<div>` and NOT a `<section>`: every renderer already emits its own
-         * `<section>` with its own vertical rhythm, and nesting one inside another would add a second
-         * landmark to the accessibility tree for one visual band. `scroll-margin-top` comes from
-         * globals.css's `[id][data-anchor]` rule, so the header clearance is not restated here.
-         */
-        const anchor = sectionAnchor(section.data);
+  const blocks = ordered.flatMap((section) => {
+    const plan = localized?.get(section.id);
+    const translated = renderSection(
+      section,
+      plan?.resolved ?? resolved,
+      contact,
+      plan?.data,
+      plan?.translated ? pageLocale : DEFAULT_LOCALE
+    );
+    if (translated === null) return [];
+    const rendered =
+      plan && !plan.translated ? (
+        <div lang="en" dir={frameDir} data-lang-frame="" className="contents">
+          {translated}
+        </div>
+      ) : (
+        translated
+      );
 
-        return anchor ? (
+    /**
+     * A NAMED ANCHOR, so a menu entry can point at a passage rather than a page —
+     * `/about#history` is exactly what the shipped default navigation does.
+     *
+     * Read off the RAW `data` (see lib/sections/anchor.ts): the anchor is addressing rather than
+     * content, so it lives outside the validated payload and a block whose content failed
+     * validation is still reachable by its anchor. A link that lands and a block that shows an
+     * editor an error beats a link that goes nowhere.
+     *
+     * The wrapper is a plain `<div>` and NOT a `<section>`: every renderer already emits its own
+     * `<section>` with its own vertical rhythm, and nesting one inside another would add a second
+     * landmark to the accessibility tree for one visual band. `scroll-margin-top` comes from
+     * globals.css's `[id][data-anchor]` rule, so the header clearance is not restated here.
+     */
+    const anchor = sectionAnchor(section.data);
+
+    return [
+      {
+        type: section.type,
+        node: anchor ? (
           <div key={section.id} id={anchor} data-anchor="">
             {rendered}
           </div>
         ) : (
           <Fragment key={section.id}>{rendered}</Fragment>
-        );
-      })}
+        )
+      }
+    ];
+  });
+
+  /**
+   * On a language page, the one line saying its text is partly or wholly English
+   * (components/site/EnglishNotice.tsx): before the first block, or after it when that is a hero, which
+   * must stay the first thing on the page to bleed to its top. Nothing on an English page.
+   */
+  const noticeAt = blocks[0]?.type === "HERO" ? 1 : 0;
+  const notice =
+    frameLocale === DEFAULT_LOCALE ? null : (
+      <EnglishNotice key="english-notice" locale={frameLocale} whole={pageLocale === DEFAULT_LOCALE} />
+    );
+
+  return (
+    <>
+      {islands.length > 0 ? <PreloadIslands names={islands} /> : null}
+      {blocks.slice(0, noticeAt).map((block) => block.node)}
+      {notice}
+      {blocks.slice(noticeAt).map((block) => block.node)}
     </>
   );
 }
@@ -420,7 +500,9 @@ export async function SectionRenderer({ sections, resolved }: SectionRendererPro
 function renderSection(
   section: PageSection,
   resolved: ResolvedSectionData,
-  contact: ContactSettings | null
+  contact: ContactSettings | null,
+  localizedData?: unknown,
+  locale: Locale = DEFAULT_LOCALE
 ): ReactNode {
   // Hidden is not deleted: an editor turning a block off expects it gone from the page and still
   // there in the builder.
@@ -448,14 +530,15 @@ function renderSection(
   const parsed = parseSectionData(section.type, section.data);
   if (!parsed.ok) return <SectionProblem section={section} reason={parsed.message} />;
 
+  const data = localizedData ?? parsed.data;
   const buildExtras = EXTRAS[section.type];
   const extras = buildExtras
-    ? buildExtras({ sectionId: section.id, resolved, contact })
+    ? buildExtras({ sectionId: section.id, resolved, contact, locale, data })
     : // Everything not in the table reads named media assets out of `resolved.media`, keyed by asset
       // id. Handing the whole object over costs nothing — it is already built.
       { resolved };
 
-  return <Renderer data={parsed.data} section={section} {...extras} />;
+  return <Renderer data={data} section={section} locale={locale} {...extras} />;
 }
 
 /**

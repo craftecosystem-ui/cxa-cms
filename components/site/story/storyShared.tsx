@@ -31,10 +31,25 @@ import { motion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
 
 import { EASE_OUT } from "@/components/motion/constants";
+import type { Locale } from "@/lib/i18n/locales";
+import type { en as homeEn } from "@/lib/i18n/messages/home/en";
 import { cn } from "@/lib/utils";
 
 /** Re-exported so the scenes never import a curve from anywhere else. */
 export const EASE = EASE_OUT;
+
+/** The story's words in the page's language: `home.story` in lib/i18n/messages. */
+export type StoryWords = typeof homeEn.story;
+
+/** What every scene is handed. */
+export interface SceneProps {
+  reduce: boolean;
+  words: StoryWords;
+  locale: Locale;
+}
+
+/** The Centre's name, which stays in English in every language (docs/ARCHITECTURE.md §8.8). */
+export const CENTRE_NAME = "Centre of Excellence";
 
 /**
  * THE CINEMATIC'S AMBIENT TIER — the four durations its ornament layers move on, named here so no

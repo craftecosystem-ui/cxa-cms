@@ -57,9 +57,16 @@ import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from 
 import { Download, Minimize2, X } from "lucide-react";
 
 import { useReducedMotionPreference } from "@/components/motion";
+import { fill } from "@/lib/i18n/format";
+import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { VIDEO_SPEEDS } from "@/lib/media/video-embed";
 import type { VideoSettings } from "@/lib/media/video";
 import { cn } from "@/lib/utils";
+
+/** The player's words in the page's language (shared.video, and shared.blocks' new-tab note). */
+export type VideoPlayerStrings = typeof sharedEn.video & { opensInNewTab: string };
+
+const ENGLISH: VideoPlayerStrings = { ...sharedEn.video, opensInNewTab: sharedEn.blocks.opensInNewTab };
 
 export interface VideoPlayerProps {
   /** The file, already resolved through `publicObjectUrl`. Null when no public base is configured. */
@@ -90,6 +97,8 @@ export interface VideoPlayerProps {
   downloadName?: string | null;
   /** Classes for the frame. The player is always full width of whatever it is given. */
   className?: string;
+  /** The player's words in the page's language. English when absent, which is what an English page passes. */
+  strings?: VideoPlayerStrings;
 }
 
 /**
@@ -213,8 +222,8 @@ function stopEveryOtherPlayer(current: HTMLVideoElement): void {
   }
 }
 
-function formatSpeed(rate: number): string {
-  return rate === 1 ? "Normal" : `${rate}×`;
+function formatSpeed(rate: number, strings: VideoPlayerStrings): string {
+  return rate === 1 ? strings.normalSpeed : `${rate}×`;
 }
 
 export function VideoPlayer({
@@ -226,7 +235,8 @@ export function VideoPlayer({
   captionsLabel,
   settings,
   downloadName,
-  className
+  className,
+  strings = ENGLISH
 }: VideoPlayerProps) {
   const reduce = useReducedMotionPreference();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -489,7 +499,7 @@ export function VideoPlayer({
           className
         )}
       >
-        This video isn&rsquo;t available right now.
+        {strings.unavailable}
       </p>
     );
   }
@@ -542,7 +552,7 @@ export function VideoPlayer({
                   stoppedByReaderRef.current = true;
                   undock();
                 }}
-                aria-label={`Stop ${title} and close the corner player`}
+                aria-label={fill(strings.stopDocked, { title })}
                 className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-500 transition hover:bg-purple-50 hover:text-purple-700 dark:hover:bg-purple-950 dark:hover:text-purple-200"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
@@ -636,15 +646,15 @@ export function VideoPlayer({
             {captionsSrc ? (
               // `default` so captions are ON without the reader hunting for the menu. A caption file
               // exists because somebody made one; hiding it behind two clicks wastes that work.
-              <track kind="captions" src={captionsSrc} label={captionsLabel || "Captions"} default />
+              <track kind="captions" src={captionsSrc} label={captionsLabel || strings.captions} default />
             ) : null}
 
             {/* The last resort in a browser that cannot play the container. It is a real sentence,
                 because "your browser does not support video" tells a reader nothing they can act on. */}
             <p className="p-4 text-sm text-white">
-              This video cannot be played in this browser.{" "}
+              {strings.cannotPlay}{" "}
               <a href={src} className="underline">
-                Download the file instead
+                {strings.downloadInstead}
               </a>
               .
             </p>
@@ -666,7 +676,7 @@ export function VideoPlayer({
                 understands, and this is one setting rather than a form.
               */}
               <label htmlFor={speedLabelId} className="text-xs font-medium text-ink-500">
-                Speed
+                {strings.speed}
               </label>
               <select
                 id={speedLabelId}
@@ -676,7 +686,7 @@ export function VideoPlayer({
               >
                 {VIDEO_SPEEDS.map((rate) => (
                   <option key={rate} value={rate}>
-                    {formatSpeed(rate)}
+                    {formatSpeed(rate, strings)}
                   </option>
                 ))}
               </select>
@@ -706,10 +716,10 @@ export function VideoPlayer({
               className="inline-flex items-center gap-1.5 text-xs font-medium text-purple-700 underline-offset-2 hover:underline dark:text-purple-300"
             >
               <Download aria-hidden="true" className="h-3.5 w-3.5" />
-              Open the video file
+              {strings.openFile}
               {/* Sighted readers get the new tab as a surprise they can undo; a screen-reader user gets
                   no cue at all unless the destination says so before it is followed. */}
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className="sr-only">{strings.opensInNewTab}</span>
             </a>
           ) : null}
         </div>
@@ -727,7 +737,7 @@ export function VideoPlayer({
         */
         <p className="mt-2 flex items-center gap-1.5 text-xs leading-relaxed text-ink-500">
           <Minimize2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-          This video is playing in the corner of the screen. Scroll back to it to put it here again.
+          {strings.docked}
         </p>
       ) : null}
     </>

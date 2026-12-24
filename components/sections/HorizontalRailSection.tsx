@@ -50,17 +50,21 @@ import { ArcCarousel } from "@/components/sections/lazy-islands";
 import type { ArcCarouselItem } from "@/components/site/ArcCarousel";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { hashUnit } from "@/components/craft/motifs";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
 import { craftImage, type CraftImage } from "@/lib/media/craft-imagery";
 import { CRAFT_CATEGORY_SHEETS, craftSheet, type CraftSheet } from "@/lib/media/craft-sheets";
 import { pictureFromMap } from "@/lib/media/screens";
 import { mediaAlt, mediaSrc } from "@/lib/media/url";
-import { sectionLabel } from "@/lib/sections/registry";
 import { isInternalHref, safeHref } from "@/lib/safe-href";
 import type { ResolvedSectionData } from "@/lib/sections/resolve";
 import type { HorizontalRailItem, HorizontalRailSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
 
 export interface HorizontalRailSectionProps {
+  /** The block's language: the page's when the block is translated, English otherwise. */
+  locale?: Locale;
   data: HorizontalRailSectionData;
   section: PageSection;
   /** The batched read from `lib/sections/resolve.ts`; `resolved.media` is keyed by ASSET id. */
@@ -207,7 +211,13 @@ function arcCardsOf(
   return { cards, credits };
 }
 
-export function HorizontalRailSection({ data, section, resolved }: HorizontalRailSectionProps) {
+export function HorizontalRailSection({
+  data,
+  section,
+  resolved,
+  locale = DEFAULT_LOCALE
+}: HorizontalRailSectionProps) {
+  const text = messagesFor(locale).shared.blocks;
   const items = data.items.filter(isFilledIn);
 
   const heading = data.heading.trim();
@@ -228,7 +238,7 @@ export function HorizontalRailSection({ data, section, resolved }: HorizontalRai
    * as one thing and headed as another. The fallback is the block's own name from `SECTION_REGISTRY`
    * — an editor who cleared the heading has taken it off screen, not left the landmark anonymous.
    */
-  const railName = heading || sectionLabel(section.type);
+  const railName = heading || text.fallbackHeadings.HORIZONTAL_RAIL;
 
   /*
     ALWAYS RENDERED, in both drawings. Every card title is an `<h3>`, so a block with no `<h2>` of
@@ -253,7 +263,7 @@ export function HorizontalRailSection({ data, section, resolved }: HorizontalRai
   */
   const emptyNotice = (
     <p className="rounded-lg border border-dashed border-line-200 bg-surface-100 p-6 text-center text-sm text-ink-500">
-      No cards have been added to this rail yet.
+      {text.railEmpty}
     </p>
   );
 
@@ -275,7 +285,10 @@ export function HorizontalRailSection({ data, section, resolved }: HorizontalRai
             emptyNotice
           ) : (
             <Reveal>
-              <ArcCarousel items={cards} />
+              <ArcCarousel
+                items={cards}
+                {...(locale === DEFAULT_LOCALE ? {} : { strings: messagesFor(locale).shared.carousel, locale })}
+              />
               {credits.length > 0 ? (
                 // The licence lines for every manifest photograph on the fan — see `arcCardsOf` for
                 // why they sit here rather than under each picture.
@@ -329,7 +342,7 @@ export function HorizontalRailSection({ data, section, resolved }: HorizontalRai
                 data-rail-viewport
                 role="region"
                 tabIndex={0}
-                aria-label={`${railName} — scrollable rail`}
+                aria-label={fill(text.railLabel, { name: railName })}
                 className={cn(
                   "-mx-5 snap-x snap-mandatory scroll-pl-5 overflow-x-auto overscroll-x-contain px-5 pb-4 sm:-mx-8 sm:scroll-pl-8 sm:px-8",
                   "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-700"
@@ -351,6 +364,7 @@ export function HorizontalRailSection({ data, section, resolved }: HorizontalRai
                       item={item}
                       resolved={resolved}
                       width={width}
+                      text={text}
                     />
                   ))}
                 </ol>
@@ -375,11 +389,13 @@ export function HorizontalRailSection({ data, section, resolved }: HorizontalRai
 function RailCard({
   item,
   resolved,
-  width
+  width,
+  text
 }: {
   item: HorizontalRailItem;
   resolved: ResolvedSectionData | undefined;
   width: { frame: string; sizes: string };
+  text: { cardPictureMissing: string; railCardNoTitle: string };
 }) {
   const title = item.title.trim();
   const meta = item.meta.trim();
@@ -441,7 +457,7 @@ function RailCard({
             // proportions the photographs arrived in.
             aspect="4 / 3"
             sizes={width.sizes}
-            emptyLabel="The photograph chosen for this card is no longer available."
+            emptyLabel={text.cardPictureMissing}
           />
         </div>
       ) : null}
@@ -468,7 +484,7 @@ function RailCard({
       {href && !title ? (
         // Said on screen rather than logged: the person who can fix it is the one looking at the page.
         <p className="mt-2.5 text-xs text-ink-500">
-          This card has a link but no title, so it is not shown as one.
+          {text.railCardNoTitle}
         </p>
       ) : null}
     </li>

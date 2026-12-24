@@ -9,7 +9,10 @@ import {
   normaliseEmail,
   toNewsletterSource
 } from "@/lib/newsletter/address";
-import { STALE_CONSENT_MESSAGE, consentTextFor } from "@/lib/newsletter/consent";
+import { fill } from "@/lib/i18n/format";
+import { localizeHref } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
+import { consentTextFor } from "@/lib/newsletter/consent";
 import {
   newConfirmationChallenge,
   sendAlreadySubscribedEmail,
@@ -19,6 +22,7 @@ import {
   CONFIRMATION_RESEND_COOLDOWN_MINUTES,
   NEWSLETTER_RATE_LIMITS,
   enforceNewsletterRateLimit,
+  newsletterRequestLocale,
   newsletterWantsJson,
   readNewsletterBody,
   refuse,
@@ -113,9 +117,6 @@ import { postgresRateLimitStore } from "@/lib/ratelimit-postgres";
 
 export const dynamic = "force-dynamic";
 
-/** Where a browser with no JavaScript is sent back to, with a `?state=` code. */
-const BASE_PATH = NEWSLETTER_PATH;
-
 /**
  * ⚠ EVERY FIELD IS A LENIENT STRING, AND THE CAPS ARE PROTECTION RATHER THAN VALIDATION.
  *
@@ -162,15 +163,9 @@ const SubscribeBody = z.object({
  * — the version cannot arrive unless the box was ticked, because a browser sends neither otherwise.
  *
  * The name is shared with `NewsletterSignup` through this file only as a documented contract; the form
- * writes `name="consent"` and `value={CURRENT_CONSENT_VERSION}`.
+ * writes `name="consent"` and `value={currentConsentFor(locale).version}`.
  */
 const CONSENT_FIELD = "consent";
-
-/** The sentence every successful sign-up is answered with, whatever the address's real state was. */
-const CONFIRMATION_PROMISE =
-  "Thank you. If that address can receive mail, a message is on its way to it with a link to confirm — " +
-  "nothing will be sent to you until you open it. If nothing arrives within a few minutes, check the " +
-  "folder your email app files bulk mail in.";
 
 export const POST = route(async (request: NextRequest) => {
   /**
@@ -181,6 +176,14 @@ export const POST = route(async (request: NextRequest) => {
    * function `readNewsletterBody` uses, so the limiter and the handler cannot disagree about who asked.
    */
   const wantsJson = newsletterWantsJson(request);
+  /**
+   * The language of the page the form was on, from `?locale=` on its action; English when absent or not
+   * one of `LOCALES`. It decides this answer's words and redirect, and it is stored on the row as the
+   * language of every message about this subscription — see `language` at the `upsert`.
+   */
+  const locale = newsletterRequestLocale(request);
+  const text = messagesFor(locale).chrome.newsletterApi;
+  const basePath = localizeHref(NEWSLETTER_PATH, locale);
 
   const limited = await enforceNewsletterRateLimit({
     request,
@@ -188,11 +191,8 @@ export const POST = route(async (request: NextRequest) => {
     policy: NEWSLETTER_RATE_LIMITS.signup,
     store: postgresRateLimitStore,
     wantsJson,
-    basePath: BASE_PATH,
-    message: (phrase) =>
-      `This form has been used ${NEWSLETTER_RATE_LIMITS.signup.limit} times from your connection in the ` +
-      `last few minutes, so it is paused. Try again in ${phrase}. If you have already signed up, the ` +
-      "confirmation email is on its way and you do not need to send this again."
+    basePath,
+    message: (phrase) => fill(text.rateLimited, { limit: NEWSLETTER_RATE_LIMITS.signup.limit, phrase })
   });
   if (limited) return limited;
 
@@ -206,7 +206,7 @@ export const POST = route(async (request: NextRequest) => {
   assertSameOrigin(request);
 
   const body = await readNewsletterBody(request, SubscribeBody, {
-    basePath: BASE_PATH,
+    basePath,
     state: "invalid"
   });
   if (!body.ok) return body.response;
@@ -235,10 +235,7 @@ export const POST = route(async (request: NextRequest) => {
      * address exceeds the SMTP mailbox limit" is not something a reader can do anything with.
      */
     const sentence =
-      data.email.length === 0
-        ? "Enter the email address the newsletter should go to."
-        : `That does not look like an email address. Check for a missing @, a typo in the domain, or ` +
-          `whether it is longer than ${EMAIL_MAX_LENGTH} characters.`;
+      data.email.length === 0 ? text.emailMissing : fill(text.emailInvalid, { max: EMAIL_MAX_LENGTH });
 
     return refuse({
       wantsJson,
@@ -247,7 +244,7 @@ export const POST = route(async (request: NextRequest) => {
       // Keyed to the field the form renders, so `Field` can attach it to the right box.
       fieldErrors: { email: [sentence] },
       message: sentence,
-      basePath: BASE_PATH,
+      basePath,
       state: "invalid"
     });
   }
@@ -259,11 +256,9 @@ export const POST = route(async (request: NextRequest) => {
       wantsJson,
       status: 422,
       code: "consent_required",
-      fieldErrors: { consent: ["Tick the box to say you would like these emails."] },
-      message:
-        "Nothing has been saved, because the box saying you would like these emails was not ticked. " +
-        "The Centre only sends a newsletter to somebody who has explicitly asked for it.",
-      basePath: BASE_PATH,
+      fieldErrors: { consent: [text.consentField] },
+      message: text.consentMissing,
+      basePath,
       state: "consent"
     });
   }
@@ -282,8 +277,8 @@ export const POST = route(async (request: NextRequest) => {
       wantsJson,
       status: 409,
       code: "consent_stale",
-      message: STALE_CONSENT_MESSAGE,
-      basePath: BASE_PATH,
+      message: text.stale,
+      basePath,
       state: "stale"
     });
   }
@@ -329,7 +324,9 @@ export const POST = route(async (request: NextRequest) => {
        */
       "confirmationToken",
       "confirmationExpiresAt",
-      "deletedAt"
+      "deletedAt",
+      // The language of the subscription as it stands, for the "already subscribed" message.
+      "locale"
     )
     .first();
 
@@ -343,18 +340,23 @@ export const POST = route(async (request: NextRequest) => {
      * record with the details of a submission that may have been typed by somebody else would replace
      * good evidence with worse — the stored `consentAt`/`ipAddress` would then describe a stranger's
      * keystrokes rather than the act that actually created the subscription.
+     *
+     * ⚠ THE LANGUAGE IS NOT CHANGED EITHER, for the same reason: a stranger typing the address into the
+     * Hindi form must not be able to switch somebody's subscription to Hindi. The message goes in the
+     * language they subscribed in.
      */
     await notifyAlreadySubscribed({
       emailKey,
       to: existing.email,
       subscriberId: existing.id,
+      locale: existing.locale,
       now
     });
 
     return succeed({
       wantsJson,
-      json: { received: true, message: CONFIRMATION_PROMISE },
-      basePath: BASE_PATH,
+      json: { received: true, message: text.confirmationPromise },
+      basePath,
       state: "sent"
     });
   }
@@ -487,6 +489,18 @@ export const POST = route(async (request: NextRequest) => {
   } as const;
 
   /**
+   * The language of the page this submission came from, stored as the subscription's language.
+   *
+   * ⚠ WRITTEN ONLY WHERE `...freshChallenge` IS, like the consent block and for the same reason: it has to
+   * describe the message whose link will be clicked. The confirmation sent below is in this language, so
+   * the welcome that follows the click, and every receipt after it, are too. On a cooldown-suppressed
+   * submission no message goes out, the reader confirms from the earlier one, and the language of that one
+   * must stand — otherwise a stranger could switch the language of somebody else's welcome. A sign-up
+   * after an unsubscribe, or after an expired link, issues a fresh link and so takes this page's language.
+   */
+  const language = { locale } as const;
+
+  /**
    * ⚠ `upsert` RATHER THAN A READ-THEN-BRANCH, AND IT IS THE RACE THAT DECIDES IT.
    *
    * The obvious shape is `if (existing) update else create`, which is what this route did first. It has a
@@ -547,10 +561,10 @@ export const POST = route(async (request: NextRequest) => {
    * ══════════════════════════════════════════════════════════════════════════════════════════════
    */
   const row = await db.orm.public.NewsletterSubscriber.select("id").upsert({
-    create: { ...thisSignup, emailKey, ...consent, ...freshChallenge },
+    create: { ...thisSignup, emailKey, ...consent, ...freshChallenge, ...language },
     update: withinCooldown
       ? { ...thisSignup, updatedAt: new Date() }
-      : { ...thisSignup, ...consent, ...freshChallenge, updatedAt: new Date() },
+      : { ...thisSignup, ...consent, ...freshChallenge, ...language, updatedAt: new Date() },
     conflictOn: ["emailKey"]
   });
   const subscriberId = row.id;
@@ -567,14 +581,15 @@ export const POST = route(async (request: NextRequest) => {
       emailKey,
       subscriberId,
       nonce: challenge.nonce,
-      expiresAt: challenge.expiresAt
+      expiresAt: challenge.expiresAt,
+      locale
     });
   }
 
   return succeed({
     wantsJson,
-    json: { received: true, message: CONFIRMATION_PROMISE },
-    basePath: BASE_PATH,
+    json: { received: true, message: text.confirmationPromise },
+    basePath,
     state: "sent"
   });
 });
@@ -597,6 +612,8 @@ async function notifyAlreadySubscribed(input: {
   emailKey: string;
   to: string;
   subscriberId: string;
+  /** The row's stored language, never this submission's — see the CONFIRMED branch. */
+  locale: string;
   now: Date;
 }): Promise<void> {
   const since = new Date(input.now.getTime() - CONFIRMATION_RESEND_COOLDOWN_MINUTES * 60_000);
@@ -611,6 +628,7 @@ async function notifyAlreadySubscribed(input: {
   await sendAlreadySubscribedEmail({
     to: input.to,
     emailKey: input.emailKey,
-    subscriberId: input.subscriberId
+    subscriberId: input.subscriberId,
+    locale: input.locale
   });
 }
