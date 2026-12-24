@@ -5,7 +5,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import type { Page, PageSection, Prisma, SectionType } from "@prisma/client";
 
-import { livePublishableWhere } from "@/lib/content";
+import { isLive, livePublishableWhere, type PublishableFields } from "@/lib/content";
 import { prisma } from "@/lib/db";
 import { authEnv } from "@/lib/env";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
@@ -579,6 +579,20 @@ function normaliseRedirectDestination(raw: string): string | null {
  * prerender — and a counter incremented there counts deployments rather than readers, in a function
  * React is free to re-invoke. Counting belongs in a request-scoped writer, not in a page body.
  */
+/**
+ * Whether a page's address has ever been public: it has been published, or it is live now (a SCHEDULED
+ * page whose time has come before the publish cron has flipped it). Only such an address can be in
+ * anybody's bookmarks, so only its change writes or removes a redirect.
+ */
+export function pageAddressWasPublic(page: PublishableFields, now: Date = new Date()): boolean {
+  return Boolean(page.publishedAt) || isLive(page, now);
+}
+
+/** The redirect sources a page at `slug` takes over: its path, and the slug as stored by older rows. */
+export function pageRedirectSources(slug: string): string[] {
+  return [pagePath(slug), slug];
+}
+
 export async function findPageRedirect(slug: string): Promise<PageRedirect | null> {
   const normalised = normalisePageSlug(slug);
   const withSlash = `/${normalised}`;

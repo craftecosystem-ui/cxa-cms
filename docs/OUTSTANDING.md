@@ -55,18 +55,6 @@ What is left needs an editor's judgement, so none of it was changed:
 4. **"The 4th Toolkit Workshop" still says "Upcoming event"** as its subtitle, and its date
    (16 November 2026) has passed. Either the subtitle or the date needs changing.
 
-### A draft page's address change rewrites live redirects — opened 2026-11-23
-
-Renaming the slug of a page that is still a DRAFT runs the same redirect bookkeeping as renaming a live
-one (`app/api/studio/pages/[id]/route.ts`): it deletes any redirect whose source is the new address, and
-with "keep the old address working" ticked it writes a redirect from the old address and re-points
-chains. For a page that was never public, the old address was never shared, so the redirect is
-pointless. Worse, the delete can remove a redirect a reader relies on, if the draft takes over an
-address that used to redirect elsewhere. Since 23 Nov 2026 the save at least refreshes the public site,
-so what it does to redirects shows at once. The fix is to skip both halves while the page has never been
-published (no `publishedAt`), and to do the bookkeeping when it first goes live. That needs a decision
-on what "keep the old address working" means for a draft.
-
 ### Performance: what was measured and deliberately left — opened 2026-11-23
 
 The November 2026 performance pass shipped: zod off every public page (~30% less JavaScript), draft

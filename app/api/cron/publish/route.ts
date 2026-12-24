@@ -4,6 +4,7 @@ import { assertCronAuthorised, runCronJob } from "@/lib/cron";
 import { recordEvent } from "@/lib/audit";
 import { resyncPublishedFlags } from "@/lib/search/index";
 import { refreshPublicSite } from "@/lib/public-refresh";
+import { pageRedirectSources } from "@/lib/pages";
 
 /**
  * Scheduled publishing and automatic retirement.
@@ -35,15 +36,22 @@ export const GET = route(async (request: Request) => {
     // was published must not drift by however late the job happened to run.
     const duePages = await prisma.page.findMany({
       where: { status: "SCHEDULED", deletedAt: null, publishAt: { lte: now } },
-      select: { id: true, slug: true, title: true, publishAt: true }
+      select: { id: true, slug: true, title: true, publishAt: true, publishedAt: true }
     });
 
     for (const page of duePages) {
       try {
-        await prisma.page.update({
-          where: { id: page.id },
-          data: { status: "PUBLISHED", publishedAt: page.publishAt ?? now }
-        });
+        // A page going live for the first time takes over its address: a redirect left at that path
+        // would come back the day the page is withdrawn. Its earlier renames, as a draft, wrote none.
+        await prisma.$transaction([
+          prisma.page.update({
+            where: { id: page.id },
+            data: { status: "PUBLISHED", publishedAt: page.publishAt ?? now }
+          }),
+          ...(page.publishedAt === null
+            ? [prisma.redirect.deleteMany({ where: { source: { in: pageRedirectSources(page.slug) } } })]
+            : [])
+        ]);
         await recordEvent(
           { actor: null },
           {

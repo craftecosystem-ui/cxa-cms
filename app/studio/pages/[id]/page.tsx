@@ -11,7 +11,7 @@ import { prisma } from "@/lib/db";
 import { siteName, storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
-import { PAGE_PREVIEW_QUERY_KEY, pagePath, pagePreviewToken } from "@/lib/pages";
+import { PAGE_PREVIEW_QUERY_KEY, pageAddressWasPublic, pagePath, pagePreviewToken } from "@/lib/pages";
 import { canManageStructure } from "@/lib/permissions";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 // The single declared home of the Centre's zone — see its header. Every date this screen prints uses it.
@@ -210,6 +210,7 @@ export default async function StudioPageEditorPage({
         initialSeoImage={page.seoImage}
         initialSections={sections}
         isSystem={page.isSystem}
+        addressWasPublic={pageAddressWasPublic(page)}
         previewUrl={previewUrl}
         siteOrigin={origin}
         siteName={siteName()}

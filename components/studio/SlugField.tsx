@@ -86,6 +86,11 @@ export interface SlugFieldProps {
   /** Omit to hide the redirect offer — for a model with no redirect support. */
   redirect?: SlugRedirectOffer;
   /**
+   * True when the item has never been public, so nobody holds its old address: a change neither warns
+   * nor offers a redirect, and says so instead.
+   */
+  neverPublished?: boolean;
+  /**
    * Forces the derive-from-title behaviour on (`true`) or off (`false`). Left undefined, it is on
    * while the field starts empty and off otherwise — see the header.
    */
@@ -133,6 +138,7 @@ export function SlugField({
   originalValue,
   isPublished = false,
   redirect,
+  neverPublished = false,
   autoDerive,
   allowSlashes = false,
   allowEmpty = false,
@@ -205,7 +211,8 @@ export function SlugField({
 
   const addressChanged =
     originalValue !== undefined && originalValue.length > 0 && value !== originalValue;
-  const warnAboutLinks = isPublished && addressChanged;
+  const warnAboutLinks = isPublished && addressChanged && !neverPublished;
+  const explainNoRedirect = Boolean(redirect) && addressChanged && neverPublished;
 
   const isEmpty = value.trim().length === 0;
 
@@ -303,6 +310,13 @@ export function SlugField({
             />
           ) : null}
         </div>
+      ) : null}
+
+      {explainNoRedirect ? (
+        <HelpText className="mt-3">
+          This page has never been published, so nobody has its old address and nothing is redirected. It
+          takes over its address the first time it goes live.
+        </HelpText>
       ) : null}
 
       {isEmpty && !allowEmpty ? (
