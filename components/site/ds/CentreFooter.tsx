@@ -53,13 +53,27 @@ export interface CentreFooterProps {
 
 const CREST = { src: "/logos/iit-kharagpur-white.png", width: 132, height: 148 };
 
+function KeepCompounds({ text }: { text: string }) {
+  return text.split(/(\S+-\S+)/).map((part, index) =>
+    index % 2 === 1 ? (
+      <span key={index} className="ds-nw">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
+
 export function CentreLockup({ name, institute }: { name: string; institute: string }) {
   return (
     <>
       <Image src={CREST.src} width={CREST.width} height={CREST.height} alt="" unoptimized className="ds-ftr-crest" />
       <span aria-hidden="true" className="ds-lockup-div" />
       <span className="ds-lockup-name">
-        <b>{name}</b>
+        <b>
+          <KeepCompounds text={name} />
+        </b>
         <span>{institute}</span>
       </span>
     </>
