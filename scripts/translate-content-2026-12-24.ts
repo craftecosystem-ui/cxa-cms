@@ -1,13 +1,21 @@
 /**
- * The first Hindi and Bengali translations of the site's stored words — the key pages' blocks, the
- * people's roles, the research areas, the menus and the tagline — written into the translation memory
- * (`content_translations`, docs/ARCHITECTURE.md §8) on 2026-12-24.
+ * The first translations of the site's stored words, written into the translation memory
+ * (`content_translations`, docs/ARCHITECTURE.md §8) on 2026-12-24, from two tables:
+ *
+ *   • ENTRIES, in Hindi and Bengali: the key pages' blocks, the people's roles, the research areas, the
+ *     menus and the tagline.
+ *   • NAVIGATION, in the other twenty languages: the navigation strings only — the menus, the tagline and
+ *     the pages' titles and descriptions, the first entries of ENTRIES, keyed by the same English. It is
+ *     generated from the translators' files between the two GENERATED NAVIGATION markers: regenerate it,
+ *     never edit it by hand. Each of the twenty is planned whether or not it is served yet; its rows wait
+ *     in the table until the language is switched on.
  *
  *   npx tsx scripts/translate-content-2026-12-24.ts            # preview: prints the plan, writes nothing
  *   npx tsx scripts/translate-content-2026-12-24.ts --apply    # writes the rows and their audit entries
  *
- * Reads DATABASE_URL from the environment. ⚠ `.env` here is the LOCAL database; pass production's URL
- * on the command line to write there.
+ * WE NEVER RUN THIS AGAINST PRODUCTION. It reads DATABASE_URL from the environment, and `.env` here is
+ * the LOCAL database: run it there, or against a throwaway copy. Production is the owner's to write —
+ * the preview read first, then `--apply` with production's URL passed on the command line.
  *
  * IT READS THE ENGLISH FROM THE DATABASE, NOT FROM THIS FILE. Every block on the key pages is parsed
  * and walked exactly as the public renderer walks it (lib/i18n/sections.ts), and each English string
@@ -18,6 +26,11 @@
  * NOTHING IS OVERWRITTEN. A translation already stored with the same words is DONE, so a second run
  * writes nothing; one stored with different words was edited in the studio and is SKIPPED. Every row
  * written gets an audit entry (before: none, after: the row), all in one transaction.
+ *
+ * IN THE OTHER TWENTY LANGUAGES, A STRING THE NAVIGATION TABLE DOES NOT COVER IS NOT MISSING. Each
+ * language gets one line counting those sources, which show in English until translated in the studio.
+ * MISSING is reported for Hindi and Bengali, as before: the English has changed, or it is not in
+ * ENTRIES at all.
  *
  * RUN scripts/content-2026-12-24-workshops-and-copy.ts FIRST. Five English sources below are the words
  * that script leaves: the tagline, the About overview and DCH paragraphs (the Centre's name without "a"),
@@ -40,7 +53,7 @@ import {
   type RichDoc,
   type SourceKind
 } from "../lib/i18n/content";
-import { LOCALE_META, type PrefixedLocale } from "../lib/i18n/locales";
+import { LANGUAGES, type LanguageCode, type PrefixedLocale } from "../lib/i18n/locales";
 import { sectionStrings } from "../lib/i18n/sections";
 import { parseSectionData } from "../lib/sections/schema";
 import { brandingSettingsSchema, footerSettingsSchema } from "../lib/settings/schema";
@@ -58,12 +71,37 @@ const CENTRE = "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Plat
 type Db = Prisma.TransactionClient;
 
 /**
- * The two languages this script's table is written in. Fixed here rather than read from
- * `PREFIXED_LOCALES`, so switching another language on neither breaks the table nor makes this script
- * plan rows it has no words for; a later language gets its own script or the studio.
+ * The two languages ENTRIES is written in. Fixed here rather than read from `PREFIXED_LOCALES`, so
+ * switching another language on neither breaks the table nor makes this script plan rows it has no
+ * words for.
  */
 const SCRIPT_LOCALES = ["hi", "bn"] as const satisfies readonly PrefixedLocale[];
 type ScriptLocale = (typeof SCRIPT_LOCALES)[number];
+
+const NAVIGATION_LOCALES = [
+  "as",
+  "brx",
+  "doi",
+  "gu",
+  "kn",
+  "kok",
+  "ks",
+  "mai",
+  "ml",
+  "mni",
+  "mr",
+  "ne",
+  "or",
+  "pa",
+  "sa",
+  "sat",
+  "sd",
+  "ta",
+  "te",
+  "ur"
+] as const satisfies readonly Exclude<LanguageCode, "en" | ScriptLocale>[];
+type NavigationLocale = (typeof NAVIGATION_LOCALES)[number];
+type TableLocale = ScriptLocale | NavigationLocale;
 
 type Entry = readonly [english: string, hi: string, bn: string];
 
@@ -547,6 +585,531 @@ const ENTRIES: readonly Entry[] = [
   keep(CENTRE)
 ];
 
+// BEGIN GENERATED NAVIGATION — written by the generator from the translators' navigation files; do not edit by hand.
+const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, string>>>> = {
+  "Home": {
+    as: "মূল পৃষ্ঠা",
+    brx: "गाहाय बिलाइ",
+    doi: "मुक्ख सफा",
+    gu: "મુખપૃષ્ઠ",
+    kn: "ಮುಖಪುಟ",
+    kok: "मुखेल पान",
+    ks: "اہم صفہٕ",
+    mai: "मुख्य पृष्ठ",
+    ml: "ഹോം",
+    mni: "ꯃꯔꯨꯑꯣꯢꯕꯥ ꯂꯃꯥꯢ",
+    mr: "मुख्यपृष्ठ",
+    ne: "मुख्य पृष्ठ",
+    or: "ମୁଖ୍ୟ ପୃଷ୍ଠା",
+    pa: "ਮੁੱਖ ਪੰਨਾ",
+    sa: "मुख्यपृष्ठम्",
+    ta: "முகப்பு",
+    te: "హోమ్",
+    ur: "ہوم"
+  },
+  "About": {
+    as: "আমাৰ বিষয়ে",
+    brx: "जोंनि सोमोन्दै",
+    doi: "साढ़े बारै",
+    gu: "અમારા વિશે",
+    kn: "ನಮ್ಮ ಬಗ್ಗೆ",
+    kok: "आमचे विशीं",
+    ks: "اسہِ متعلق",
+    mai: "हमरा सभक बारेमे",
+    ml: "ഞങ്ങളെക്കുറിച്ച്",
+    mni: "ꯑꯩꯈꯣꯢꯒꯤ ꯃꯔꯝꯗꯥ",
+    mr: "आमच्याविषयी",
+    ne: "हाम्रो बारेमा",
+    or: "ଆମ ବିଷୟରେ",
+    pa: "ਸਾਡੇ ਬਾਰੇ",
+    sa: "अस्माकं विषये",
+    ta: "எங்களைப் பற்றி",
+    te: "మా గురించి",
+    ur: "ہمارے بارے میں"
+  },
+  "Vision and mission": {
+    as: "দৃষ্টিভংগী আৰু লক্ষ্য",
+    brx: "नुथाय आरो थांखि",
+    doi: "दृष्टि ते उद्देश",
+    gu: "દૃષ્ટિ અને ધ્યેય",
+    kn: "ಮುನ್ನೋಟ ಮತ್ತು ಧ್ಯೇಯ",
+    kok: "दृश्टी आनी ध्येय",
+    ks: "نظریہٕ تہٕ مشن",
+    mai: "दृष्टि आ लक्ष्य",
+    ml: "കാഴ്ചപ്പാടും ദൗത്യവും",
+    mni: "ꯃꯤꯠꯌꯦꯡ ꯑꯃꯁꯨꯡ ꯄꯥꯟꯗꯝ",
+    mr: "दृष्टी आणि ध्येय",
+    ne: "दृष्टि र लक्ष्य",
+    or: "ଦର୍ଶନ ଏବଂ ଲକ୍ଷ୍ୟ",
+    pa: "ਦ੍ਰਿਸ਼ਟੀ ਅਤੇ ਮਿਸ਼ਨ",
+    sa: "दृष्टिः लक्ष्यं च",
+    ta: "தொலைநோக்கு மற்றும் நோக்கம்",
+    te: "దార్శనికత మరియు లక్ష్యం",
+    ur: "وژن اور مشن"
+  },
+  "Leadership": {
+    as: "নেতৃত্ব",
+    brx: "दैदेननाय",
+    doi: "अगुआई",
+    gu: "નેતૃત્વ",
+    kn: "ನಾಯಕತ್ವ",
+    kok: "फुडारपण",
+    ks: "قیادت",
+    mai: "नेतृत्व",
+    ml: "നേതൃത്വം",
+    mni: "ꯂꯨꯆꯤꯡꯕꯁꯤꯡ",
+    mr: "नेतृत्व",
+    ne: "नेतृत्व",
+    or: "ନେତୃତ୍ୱ",
+    pa: "ਅਗਵਾਈ",
+    sa: "नेतृत्वम्",
+    ta: "தலைமை",
+    te: "నాయకత్వం",
+    ur: "قیادت"
+  },
+  "History": {
+    as: "ইতিহাস",
+    brx: "जारिमिन",
+    doi: "इतिहास",
+    gu: "ઇતિહાસ",
+    kn: "ಇತಿಹಾಸ",
+    kok: "इतिहास",
+    ks: "توٲریخ",
+    mai: "इतिहास",
+    ml: "ചരിത്രം",
+    mni: "ꯄꯨꯋꯥꯔꯤ",
+    mr: "इतिहास",
+    ne: "इतिहास",
+    or: "ଇତିହାସ",
+    pa: "ਇਤਿਹਾਸ",
+    sa: "इतिहासः",
+    ta: "வரலாறு",
+    te: "చరిత్ర",
+    ur: "تاریخ"
+  },
+  "Research": {
+    as: "গৱেষণা",
+    brx: "बिजिरसंनाय",
+    doi: "शोध",
+    gu: "સંશોધન",
+    kn: "ಸಂಶೋಧನೆ",
+    kok: "संशोधन",
+    ks: "تحقیق",
+    mai: "अनुसंधान",
+    ml: "ഗവേഷണം",
+    mni: "ꯊꯤꯖꯤꯟꯕꯥ",
+    mr: "संशोधन",
+    ne: "अनुसन्धान",
+    or: "ଗବେଷଣା",
+    pa: "ਖੋਜ",
+    sa: "अनुसन्धानम्",
+    ta: "ஆராய்ச்சி",
+    te: "పరిశోధన",
+    ur: "تحقیق"
+  },
+  "Research areas": {
+    as: "গৱেষণাৰ ক্ষেত্ৰ",
+    brx: "बिजिरसंनायनि बिथिंफोर",
+    doi: "शोध खेत्तर",
+    gu: "સંશોધન ક્ષેત્રો",
+    kn: "ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರಗಳು",
+    kok: "संशोधन क्षेत्रां",
+    ks: "تحقیقی میدان",
+    mai: "अनुसंधान क्षेत्र",
+    ml: "ഗവേഷണ മേഖലകൾ",
+    mni: "ꯊꯤꯖꯤꯟꯕꯒꯤ ꯂꯝꯁꯤꯡ",
+    mr: "संशोधन क्षेत्रे",
+    ne: "अनुसन्धान क्षेत्रहरू",
+    or: "ଗବେଷଣା କ୍ଷେତ୍ର",
+    pa: "ਖੋਜ ਖੇਤਰ",
+    sa: "अनुसन्धानक्षेत्राणि",
+    ta: "ஆராய்ச்சிப் பகுதிகள்",
+    te: "పరిశోధన రంగాలు",
+    ur: "تحقیقی میدان"
+  },
+  "Projects": {
+    as: "প্ৰকল্প",
+    brx: "सानखांखिफोर",
+    doi: "परियोजनां",
+    gu: "પરિયોજનાઓ",
+    kn: "ಯೋಜನೆಗಳು",
+    kok: "प्रकल्प",
+    ks: "پروجیکٹ",
+    mai: "परियोजना सभ",
+    ml: "പദ്ധതികൾ",
+    mni: "ꯄ꯭ꯔꯣꯖꯦꯛꯇꯁꯤꯡ",
+    mr: "प्रकल्प",
+    ne: "परियोजनाहरू",
+    or: "ପ୍ରକଳ୍ପ",
+    pa: "ਪ੍ਰੋਜੈਕਟ",
+    sa: "परियोजनाः",
+    ta: "திட்டங்கள்",
+    te: "ప్రాజెక్టులు",
+    ur: "پروجیکٹس"
+  },
+  "Publications": {
+    as: "প্ৰকাশন",
+    brx: "दिहुन्नायफोर",
+    doi: "प्रकाशन",
+    gu: "પ્રકાશનો",
+    kn: "ಪ್ರಕಟಣೆಗಳು",
+    kok: "प्रकाशनां",
+    ks: "مطبوعات",
+    mai: "प्रकाशन",
+    ml: "പ്രസിദ്ധീകരണങ്ങൾ",
+    mni: "ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟꯁꯤꯡ",
+    mr: "प्रकाशने",
+    ne: "प्रकाशनहरू",
+    or: "ପ୍ରକାଶନ",
+    pa: "ਪ੍ਰਕਾਸ਼ਨ",
+    sa: "प्रकाशनानि",
+    ta: "வெளியீடுகள்",
+    te: "ప్రచురణలు",
+    ur: "مطبوعات"
+  },
+  "People": {
+    as: "ব্যক্তিসকল",
+    brx: "सुबुंफोर",
+    doi: "लोक",
+    gu: "લોકો",
+    kn: "ವ್ಯಕ್ತಿಗಳು",
+    kok: "मनशां",
+    ks: "افراد",
+    mai: "लोक",
+    ml: "വ്യക്തികൾ",
+    mni: "ꯃꯤꯑꯣꯢꯁꯤꯡ",
+    mr: "व्यक्ती",
+    ne: "व्यक्तिहरू",
+    or: "ବ୍ୟକ୍ତିବର୍ଗ",
+    pa: "ਲੋਕ",
+    sa: "जनाः",
+    ta: "நபர்கள்",
+    te: "వ్యక్తులు",
+    ur: "افراد"
+  },
+  "Archive": {
+    as: "সংগ্ৰহ",
+    brx: "बुथुमनाय",
+    doi: "संग्रह",
+    gu: "સંગ્રહ",
+    kn: "ಸಂಗ್ರಹ",
+    kok: "संग्रह",
+    ks: "ذخیرٕ",
+    mai: "संग्रह",
+    ml: "ശേഖരം",
+    mni: "ꯈꯣꯝꯖꯤꯟꯕꯥ",
+    mr: "संग्रह",
+    ne: "संग्रह",
+    or: "ସଂଗ୍ରହ",
+    pa: "ਪੁਰਾਲੇਖ",
+    sa: "संग्रहः",
+    ta: "களஞ்சியம்",
+    te: "భాండాగారం",
+    ur: "ذخیرہ"
+  },
+  "Craft Explorer": {
+    as: "কাৰুশিল্প অন্বেষণ",
+    brx: "सिल्प नायसंग्रा",
+    doi: "शिल्प खोजी",
+    gu: "હસ્તકલા અન્વેષણ",
+    kn: "ಕರಕುಶಲ ಅನ್ವೇಷಣೆ",
+    kok: "हस्तकला अन्वेशक",
+    ks: "دستکٲری دریافت",
+    mai: "शिल्प अन्वेषक",
+    ml: "കരകൗശല പര്യവേക്ഷണം",
+    mni: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯥ ꯌꯦꯡꯁꯤꯟꯕꯥ",
+    mr: "हस्तकला अन्वेषक",
+    ne: "हस्तकला अन्वेषक",
+    or: "କାରୁଶିଳ୍ପ ଅନ୍ୱେଷଣ",
+    pa: "ਦਸਤਕਾਰੀ ਦੀ ਪੜਚੋਲ",
+    sa: "हस्तकला-अन्वेषकः",
+    ta: "கைவினை ஆராய்வு",
+    te: "హస్తకళల అన్వేషణ",
+    ur: "دستکاری کی دریافت"
+  },
+  "Gallery": {
+    as: "গেলেৰী",
+    brx: "सावगारिफोर",
+    doi: "गैलरी",
+    gu: "ગેલેરી",
+    kn: "ಗ್ಯಾಲರಿ",
+    kok: "गॅलरी",
+    ks: "گیلری",
+    mai: "गैलरी",
+    ml: "ഗാലറി",
+    mni: "ꯒꯦꯂꯔꯤ",
+    mr: "दालन",
+    ne: "ग्यालरी",
+    or: "ଗ୍ୟାଲେରୀ",
+    pa: "ਗੈਲਰੀ",
+    sa: "चित्रवीथिका",
+    ta: "படத்தொகுப்பு",
+    te: "గ్యాలరీ",
+    ur: "گیلری"
+  },
+  "News and events": {
+    as: "বাতৰি আৰু অনুষ্ঠান",
+    brx: "खौरां आरो हाबाफारिफोर",
+    doi: "खबरां ते कार्यक्रम",
+    gu: "સમાચાર અને કાર્યક્રમો",
+    kn: "ಸುದ್ದಿ ಮತ್ತು ಕಾರ್ಯಕ್ರಮಗಳು",
+    kok: "खबरो आनी कार्यक्रम",
+    ks: "خبرہٕ تہٕ تقریبات",
+    mai: "समाचार आ कार्यक्रम",
+    ml: "വാർത്തകളും പരിപാടികളും",
+    mni: "ꯄꯥꯎꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯊꯧꯔꯝꯁꯤꯡ",
+    mr: "बातम्या आणि कार्यक्रम",
+    ne: "समाचार र कार्यक्रमहरू",
+    or: "ସମାଚାର ଏବଂ କାର୍ଯ୍ୟକ୍ରମ",
+    pa: "ਖ਼ਬਰਾਂ ਅਤੇ ਸਮਾਗਮ",
+    sa: "वार्ताः कार्यक्रमाः च",
+    ta: "செய்திகள் மற்றும் நிகழ்வுகள்",
+    te: "వార్తలు మరియు కార్యక్రమాలు",
+    ur: "خبریں اور تقریبات"
+  },
+  "Newsroom": {
+    as: "বাতৰি",
+    brx: "खौरांफोर",
+    doi: "खबरां",
+    gu: "સમાચાર",
+    kn: "ಸುದ್ದಿ",
+    kok: "खबरो",
+    ks: "خبرہٕ",
+    mai: "समाचार",
+    ml: "വാർത്തകൾ",
+    mni: "ꯄꯥꯎꯁꯤꯡ",
+    mr: "बातम्या",
+    ne: "समाचार",
+    or: "ସମାଚାର",
+    pa: "ਖ਼ਬਰਾਂ",
+    sa: "वार्ताः",
+    ta: "செய்திகள்",
+    te: "వార్తలు",
+    ur: "خبریں"
+  },
+  "Events": {
+    as: "অনুষ্ঠান",
+    brx: "हाबाफारिफोर",
+    doi: "कार्यक्रम",
+    gu: "કાર્યક્રમો",
+    kn: "ಕಾರ್ಯಕ್ರಮಗಳು",
+    kok: "कार्यक्रम",
+    ks: "تقریبات",
+    mai: "कार्यक्रम",
+    ml: "പരിപാടികൾ",
+    mni: "ꯊꯧꯔꯝꯁꯤꯡ",
+    mr: "कार्यक्रम",
+    ne: "कार्यक्रमहरू",
+    or: "କାର୍ଯ୍ୟକ୍ରମ",
+    pa: "ਸਮਾਗਮ",
+    sa: "कार्यक्रमाः",
+    ta: "நிகழ்வுகள்",
+    te: "కార్యక్రమాలు",
+    ur: "تقریبات"
+  },
+  "Contact": {
+    as: "যোগাযোগ",
+    brx: "फोनांजाब",
+    doi: "राबता",
+    gu: "સંપર્ક",
+    kn: "ಸಂಪರ್ಕ",
+    kok: "संपर्क",
+    ks: "رٲبطہٕ",
+    mai: "संपर्क",
+    ml: "ബന്ധപ്പെടുക",
+    mni: "ꯄꯥꯎ ꯐꯥꯎꯅꯕꯥ",
+    mr: "संपर्क",
+    ne: "सम्पर्क",
+    or: "ଯୋଗାଯୋଗ",
+    pa: "ਸੰਪਰਕ",
+    sa: "सम्पर्कः",
+    ta: "தொடர்பு கொள்ள",
+    te: "సంప్రదించండి",
+    ur: "رابطہ"
+  },
+  "Accessibility": {
+    as: "সুগম্যতা",
+    brx: "बाहायनो गोरलैथि",
+    doi: "सुगमता",
+    gu: "સુલભતા",
+    kn: "ಸುಗಮ್ಯತೆ",
+    kok: "सुलभताय",
+    ks: "رسٲئی",
+    mai: "सुगम्यता",
+    ml: "പ്രവേശനക്ഷമത",
+    mni: "ꯑꯦꯛꯁꯦꯁꯤꯕꯤꯂꯤꯇꯤ",
+    mr: "वापरसुलभता",
+    ne: "पहुँचयोग्यता",
+    or: "ସୁଗମ୍ୟତା",
+    pa: "ਪਹੁੰਚਯੋਗਤਾ",
+    sa: "सुगम्यता",
+    ta: "அணுகல்தன்மை",
+    te: "ప్రాప్యత",
+    ur: "رسائی"
+  },
+  "A–Z index": {
+    as: "A–Z সূচী",
+    brx: "A–Z फारि",
+    doi: "A–Z सूची",
+    gu: "A–Z સૂચિ",
+    kn: "A–Z ಸೂಚಿ",
+    kok: "A–Z सुची",
+    ks: "A–Z فہرست",
+    mai: "A–Z सूची",
+    ml: "A–Z സൂചിക",
+    mni: "A–Z ꯄꯔꯦꯡ",
+    mr: "A–Z सूची",
+    ne: "A–Z सूची",
+    or: "A–Z ସୂଚୀ",
+    pa: "A–Z ਸੂਚੀ",
+    sa: "A–Z सूची",
+    ta: "A–Z அட்டவணை",
+    te: "A–Z సూచిక",
+    ur: "A–Z فہرست"
+  },
+  "Photography credits": {
+    as: "আলোকচিত্ৰৰ সৌজন্য",
+    brx: "सावगारिनि साबायखर",
+    doi: "फोटुएं दा आभार",
+    gu: "તસવીર સૌજન્ય",
+    kn: "ಛಾಯಾಚಿತ್ರ ಕೃಪೆ",
+    kok: "छायाचित्र श्रेय",
+    ks: "تصویرن ہُنٛد اعتراف",
+    mai: "छायाचित्र साभार",
+    ml: "ഛായാഗ്രഹണ കടപ്പാട്",
+    mni: "ꯐꯣꯇꯣꯒꯤ ꯀ꯭ꯔꯦꯗꯤꯠ",
+    mr: "छायाचित्र श्रेय",
+    ne: "फोटो श्रेय",
+    or: "ଆଲୋକଚିତ୍ର ସୌଜନ୍ୟ",
+    pa: "ਤਸਵੀਰਾਂ ਦਾ ਸਿਹਰਾ",
+    sa: "छायाचित्र-श्रेयः",
+    ta: "புகைப்பட நன்றி",
+    te: "ఛాయాచిత్ర సౌజన్యం",
+    ur: "تصاویر بشکریہ"
+  },
+  "Newsletter": {
+    as: "নিউজলেটাৰ",
+    brx: "खौरां लाइजाम",
+    doi: "न्यूजलैटर",
+    gu: "ન્યૂઝલેટર",
+    kn: "ಸುದ್ದಿಪತ್ರ",
+    kok: "न्यूजलेटर",
+    ks: "نیوز لیٹر",
+    mai: "न्यूजलेटर",
+    ml: "വാർത്താപത്രിക",
+    mni: "ꯅ꯭ꯌꯨꯖꯂꯦꯇꯔ",
+    mr: "न्यूजलेटर",
+    ne: "न्यूजलेटर",
+    or: "ନ୍ୟୁଜଲେଟର",
+    pa: "ਨਿਊਜ਼ਲੈਟਰ",
+    sa: "वार्तापत्रम्",
+    ta: "செய்தி மடல்",
+    te: "వార్తాలేఖ",
+    ur: "نیوز لیٹر"
+  },
+  "Documenting and disseminating craft information and solving artisan problems using a human-driven approach, grounded technology and AI-driven solutions.": {
+    as: "মানৱ-চালিত দৃষ্টিভংগী, বাস্তৱভিত্তিক প্ৰযুক্তি আৰু এআই-চালিত সমাধানৰ জৰিয়তে কাৰুশিল্পৰ তথ্য নথিভুক্ত আৰু প্ৰচাৰ কৰা, আৰু শিল্পীসকলৰ সমস্যাৰ সমাধান কৰা।",
+    brx: "मानसिजों दैदेनजानाय राहा, हानि सायाव थानाय बिरोंदामिन आरो एआइजों दैदेनजानाय बोस्त्रांनाय राहाफोरनि गेजेरजों सिल्पनि खौरांखौ रेबगान्थि खालामनाय आरो फोसावनाय, आरो सिल्पगिरिफोरनि जेंनाफोरखौ बोस्त्रांनाय।",
+    doi: "मनुक्खें दी अगुआई आह्ली पहुंच, जमीन कन्नै जुड़ी दी प्रौद्योगिकी ते एआई-अधारत हल्लें दे राहें शिल्प दी जानकारी दा प्रलेखन ते प्रसार, ते कारीगरें दे मसलें दा हल।",
+    gu: "માનવ-સંચાલિત અભિગમ, વાસ્તવિક ધરાતલ પર આધારિત ટેકનોલોજી અને એઆઈ-સંચાલિત ઉકેલો દ્વારા હસ્તકલાની માહિતીનું દસ્તાવેજીકરણ અને પ્રસાર, તથા કારીગરોની સમસ્યાઓનું નિરાકરણ.",
+    kn: "ಮಾನವ ಕೇಂದ್ರಿತ ವಿಧಾನ, ವಾಸ್ತವಕ್ಕೆ ನೆಲೆಗೊಂಡ ತಂತ್ರಜ್ಞಾನ ಮತ್ತು ಎಐ ಆಧಾರಿತ ಪರಿಹಾರಗಳ ಮೂಲಕ ಕರಕುಶಲ ಮಾಹಿತಿಯನ್ನು ದಾಖಲಿಸಿ ಪ್ರಸಾರ ಮಾಡುವುದು ಮತ್ತು ಕುಶಲಕರ್ಮಿಗಳ ಸಮಸ್ಯೆಗಳನ್ನು ಪರಿಹರಿಸುವುದು.",
+    kok: "मनशांनी चलयल्ली पद्दत, वास्तवाचेर आदारीत तंत्रगिन्यान आनी एआयचेर आदारीत उपाय हांचे वरवीं हस्तकलेच्या म्हायतीचें दस्तावेजीकरण आनी प्रसार, आनी कारागिरांच्या समस्यांचें निवारण.",
+    ks: "انسان مرکزی طریقہٕ، زمینی حقیقتن سٟتؠ جُڑِتھ ٹیکنالوجی تہٕ اے آئی پؠٹھ مبنی حلن ہٕنٛدِ ذریعہٕ دستکٲری متعلق معلوماتن ہٕنٛز دستاویز بندی تہٕ ترسیل، تہٕ دستکارن ہٕندین مسئلن ہُنٛد حل۔",
+    mai: "मानव-संचालित दृष्टिकोण, जमीनसँ जुड़ल प्रौद्योगिकी आ एआई-संचालित समाधानक माध्यमसँ शिल्प संबंधी जानकारीक प्रलेखन आ प्रसार, तथा कारीगर सभक समस्याक समाधान।",
+    ml: "മനുഷ്യകേന്ദ്രിത സമീപനം, യാഥാർഥ്യത്തിൽ വേരൂന്നിയ സാങ്കേതികവിദ്യ, എഐ അധിഷ്ഠിത പരിഹാരങ്ങൾ എന്നിവയിലൂടെ കരകൗശല വിവരങ്ങൾ രേഖപ്പെടുത്തി പ്രചരിപ്പിക്കുകയും കരകൗശല കലാകാരന്മാരുടെ പ്രശ്നങ്ങൾ പരിഹരിക്കുകയും ചെയ്യുക.",
+    mni: "ꯃꯤꯑꯣꯢꯕꯅꯥ ꯂꯝꯖꯤꯡꯕꯥ ꯂꯝꯕꯤ, ꯑꯁꯦꯡꯕꯥ ꯐꯤꯚꯝꯗꯥ ꯌꯨꯝꯐꯝ ꯑꯣꯢꯕꯥ ꯇꯦꯛꯅꯣꯂꯣꯖꯤ ꯑꯃꯁꯨꯡ ꯑꯦꯑꯥꯢꯅꯥ ꯂꯝꯖꯤꯡꯕꯥ ꯁꯣꯜꯌꯨꯁꯟꯁꯤꯡ ꯁꯤꯖꯤꯟꯅꯗꯨꯅꯥ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯒꯤ ꯃꯔꯣꯜꯁꯤꯡ ꯗꯣꯀꯨꯃꯦꯟꯠ ꯇꯧꯕꯥ ꯑꯃꯁꯨꯡ ꯁꯟꯗꯣꯛꯄꯥ, ꯑꯃꯁꯨꯡ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯥ ꯃꯤꯑꯣꯢꯁꯤꯡꯒꯤ ꯑꯋꯥꯕꯁꯤꯡ ꯂꯣꯢꯍꯟꯕꯥ꯫",
+    mr: "मानवचालित दृष्टिकोन, वास्तवाधारित तंत्रज्ञान आणि एआय-आधारित उपाय यांच्या साहाय्याने हस्तकलेच्या माहितीचे दस्तऐवजीकरण व प्रसार, आणि कारागिरांच्या समस्यांचे निराकरण.",
+    ne: "मानवचालित दृष्टिकोण, यथार्थमा आधारित प्रविधि र एआईमा आधारित समाधानमार्फत हस्तकलासम्बन्धी जानकारीको अभिलेखीकरण र प्रसार, र कारीगरहरूका समस्याको समाधान।",
+    or: "ମାନବ-ଚାଳିତ ଦୃଷ୍ଟିକୋଣ, ବାସ୍ତବଭିତ୍ତିକ ପ୍ରଯୁକ୍ତି ଏବଂ ଏଆଇ-ଚାଳିତ ସମାଧାନ ମାଧ୍ୟମରେ କାରୁଶିଳ୍ପ ସମ୍ବନ୍ଧୀୟ ତଥ୍ୟର ଲିପିବଦ୍ଧକରଣ ଓ ପ୍ରସାର, ଏବଂ କାରିଗରମାନଙ୍କ ସମସ୍ୟାର ସମାଧାନ।",
+    pa: "ਮਨੁੱਖ-ਸੰਚਾਲਿਤ ਪਹੁੰਚ, ਜ਼ਮੀਨੀ ਹਕੀਕਤਾਂ ਨਾਲ ਜੁੜੀ ਟੈਕਨੋਲੋਜੀ ਅਤੇ ਏਆਈ-ਆਧਾਰਿਤ ਹੱਲਾਂ ਰਾਹੀਂ ਦਸਤਕਾਰੀ ਸਬੰਧੀ ਜਾਣਕਾਰੀ ਦਾ ਦਸਤਾਵੇਜ਼ੀਕਰਨ ਅਤੇ ਪਸਾਰ, ਅਤੇ ਕਾਰੀਗਰਾਂ ਦੀਆਂ ਸਮੱਸਿਆਵਾਂ ਦਾ ਹੱਲ।",
+    sa: "मानवचालितेन दृष्टिकोणेन, यथार्थाधारितया प्रौद्योगिक्या, एआई-आधारितैः समाधानैः च हस्तकला-सूचनायाः प्रलेखनं प्रसारणं च, शिल्पिनां समस्यानां समाधानं च।",
+    ta: "மனிதரை மையமாகக் கொண்ட அணுகுமுறை, நடைமுறைக்கு உகந்த தொழில்நுட்பம், செயற்கை நுண்ணறிவு சார்ந்த தீர்வுகள் ஆகியவற்றின் மூலம் கைவினைத் தகவல்களை ஆவணப்படுத்திப் பரப்புதலும், கைவினைஞர்களின் சிக்கல்களுக்குத் தீர்வு காணுதலும்.",
+    te: "మానవ కేంద్రిత విధానం, క్షేత్రస్థాయికి అనువైన సాంకేతికత, ఏఐ ఆధారిత పరిష్కారాల ద్వారా హస్తకళల సమాచారాన్ని నమోదు చేసి వ్యాప్తి చేయడం, హస్తకళాకారుల సమస్యలను పరిష్కరించడం.",
+    ur: "انسان پر مبنی نقطۂ نظر، زمینی حقائق سے جڑی ٹیکنالوجی اور اے آئی پر مبنی حل کے ذریعے دستکاری سے متعلق معلومات کی دستاویز بندی اور ترسیل، اور کاریگروں کے مسائل کا حل۔"
+  },
+  "The research, people, publications and living archive of the Centre of Excellence.": {
+    as: "Centre of Excellence-ৰ গৱেষণা, ব্যক্তিসকল, প্ৰকাশন আৰু জীৱন্ত সংগ্ৰহ।",
+    brx: "Centre of Excellence नि बिजिरसंनाय, सुबुंफोर, दिहुन्नायफोर आरो जिउ गोनां बुथुमनाय।",
+    doi: "Centre of Excellence दा शोध, लोक, प्रकाशन ते जींदा संग्रह।",
+    gu: "Centre of Excellence નું સંશોધન, લોકો, પ્રકાશનો અને જીવંત સંગ્રહ.",
+    kn: "Centre of Excellence ಕೇಂದ್ರದ ಸಂಶೋಧನೆ, ವ್ಯಕ್ತಿಗಳು, ಪ್ರಕಟಣೆಗಳು ಮತ್ತು ಜೀವಂತ ಸಂಗ್ರಹ.",
+    kok: "Centre of Excellence चें संशोधन, मनशां, प्रकाशनां आनी जिवो संग्रह.",
+    ks: "Centre of Excellence: تحقیق، افراد، مطبوعات تہٕ زِندٕ ذخیرٕ۔",
+    mai: "Centre of Excellence क अनुसंधान, लोक, प्रकाशन आ जीवंत संग्रह।",
+    ml: "Centre of Excellence കേന്ദ്രത്തിന്റെ ഗവേഷണം, വ്യക്തികൾ, പ്രസിദ്ധീകരണങ്ങൾ, സജീവ ശേഖരം.",
+    mni: "Centre of Excellence-ꯒꯤ ꯊꯤꯖꯤꯟꯕꯥ, ꯃꯤꯑꯣꯢꯁꯤꯡ, ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯍꯤꯡꯂꯤꯕꯥ ꯈꯣꯝꯖꯤꯟꯕꯥ꯫",
+    mr: "Centre of Excellence चे संशोधन, व्यक्ती, प्रकाशने आणि जिवंत संग्रह.",
+    ne: "Centre of Excellence को अनुसन्धान, व्यक्तिहरू, प्रकाशनहरू र जीवित संग्रह।",
+    or: "Centre of Excellence-ର ଗବେଷଣା, ବ୍ୟକ୍ତିବର୍ଗ, ପ୍ରକାଶନ ଏବଂ ଜୀବନ୍ତ ସଂଗ୍ରହ।",
+    pa: "Centre of Excellence ਦੀ ਖੋਜ, ਲੋਕ, ਪ੍ਰਕਾਸ਼ਨ ਅਤੇ ਜੀਵੰਤ ਪੁਰਾਲੇਖ।",
+    sa: "Centre of Excellence इत्यस्य अनुसन्धानं, जनाः, प्रकाशनानि, जीवन्तः संग्रहः च।",
+    ta: "Centre of Excellence மையத்தின் ஆராய்ச்சி, நபர்கள், வெளியீடுகள் மற்றும் உயிர்ப்புள்ள களஞ்சியம்.",
+    te: "Centre of Excellence కేంద్రం పరిశోధన, వ్యక్తులు, ప్రచురణలు మరియు సజీవ భాండాగారం.",
+    ur: "Centre of Excellence کی تحقیق، افراد، مطبوعات اور زندہ ذخیرہ۔"
+  },
+  "About the Centre": {
+    as: "কেন্দ্ৰৰ বিষয়ে",
+    brx: "मिरुनि सोमोन्दै",
+    doi: "केंदर बारै",
+    gu: "કેન્દ્ર વિશે",
+    kn: "ಕೇಂದ್ರದ ಬಗ್ಗೆ",
+    kok: "केंद्रा विशीं",
+    ks: "مرکزس متعلق",
+    mai: "केंद्रक बारेमे",
+    ml: "കേന്ദ്രത്തെക്കുറിച്ച്",
+    mni: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯃꯔꯝꯗꯥ",
+    mr: "केंद्राविषयी",
+    ne: "केन्द्रको बारेमा",
+    or: "କେନ୍ଦ୍ର ବିଷୟରେ",
+    pa: "ਕੇਂਦਰ ਬਾਰੇ",
+    sa: "केन्द्रविषये",
+    ta: "மையத்தைப் பற்றி",
+    te: "కేంద్రం గురించి",
+    ur: "مرکز کے بارے میں"
+  },
+  "The Centre's vision, mission, history, leadership and organisation.": {
+    as: "কেন্দ্ৰৰ দৃষ্টিভংগী, লক্ষ্য, ইতিহাস, নেতৃত্ব আৰু সাংগঠনিক গাঁথনি।",
+    brx: "मिरुनि नुथाय, थांखि, जारिमिन, दैदेननाय आरो गौथुम।",
+    doi: "केंदर दी दृष्टि, उद्देश, इतिहास, अगुआई ते संगठन।",
+    gu: "કેન્દ્રની દૃષ્ટિ, ધ્યેય, ઇતિહાસ, નેતૃત્વ અને સંગઠન.",
+    kn: "ಕೇಂದ್ರದ ಮುನ್ನೋಟ, ಧ್ಯೇಯ, ಇತಿಹಾಸ, ನಾಯಕತ್ವ ಮತ್ತು ಸಂಘಟನೆ.",
+    kok: "केंद्राची दृश्टी, ध्येय, इतिहास, फुडारपण आनी संघटना.",
+    ks: "مرکزُک نظریہٕ، مشن، توٲریخ، قیادت تہٕ تنظیم۔",
+    mai: "केंद्रक दृष्टि, लक्ष्य, इतिहास, नेतृत्व आ संगठन।",
+    ml: "കേന്ദ്രത്തിന്റെ കാഴ്ചപ്പാട്, ദൗത്യം, ചരിത്രം, നേതൃത്വം, സംഘടന.",
+    mni: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯃꯤꯠꯌꯦꯡ, ꯄꯥꯟꯗꯝ, ꯄꯨꯋꯥꯔꯤ, ꯂꯨꯆꯤꯡꯕꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯁꯦꯝꯖꯤꯟ ꯁꯥꯖꯤꯟ꯫",
+    mr: "केंद्राची दृष्टी, ध्येय, इतिहास, नेतृत्व आणि संघटना.",
+    ne: "केन्द्रको दृष्टि, लक्ष्य, इतिहास, नेतृत्व र सङ्गठन।",
+    or: "କେନ୍ଦ୍ରର ଦର୍ଶନ, ଲକ୍ଷ୍ୟ, ଇତିହାସ, ନେତୃତ୍ୱ ଏବଂ ସାଂଗଠନିକ ଗଠନ।",
+    pa: "ਕੇਂਦਰ ਦੀ ਦ੍ਰਿਸ਼ਟੀ, ਮਿਸ਼ਨ, ਇਤਿਹਾਸ, ਅਗਵਾਈ ਅਤੇ ਸੰਗਠਨ।",
+    sa: "केन्द्रस्य दृष्टिः, लक्ष्यम्, इतिहासः, नेतृत्वं, संघटनं च।",
+    ta: "மையத்தின் தொலைநோக்கு, நோக்கம், வரலாறு, தலைமை மற்றும் அமைப்பு.",
+    te: "కేంద్రం దార్శనికత, లక్ష్యం, చరిత్ర, నాయకత్వం మరియు వ్యవస్థాగత నిర్మాణం.",
+    ur: "مرکز کا وژن، مشن، تاریخ، قیادت اور تنظیم۔"
+  },
+  "How to reach the Centre, its departments and its people.": {
+    as: "কেন্দ্ৰ, ইয়াৰ বিভাগসমূহ আৰু ইয়াৰ ব্যক্তিসকলৰ সৈতে কেনেকৈ যোগাযোগ কৰিব।",
+    brx: "मिरु, बेनि बिफानफोर आरो बेनि सुबुंफोरनिसिम माबोरै थांफोनो।",
+    doi: "केंदर, उसदे विभागें ते उसदे लोकें तगर कि’यां पुज्जो।",
+    gu: "કેન્દ્ર, તેના વિભાગો અને તેના લોકો સુધી કેવી રીતે પહોંચવું.",
+    kn: "ಕೇಂದ್ರವನ್ನು, ಅದರ ವಿಭಾಗಗಳನ್ನು ಮತ್ತು ಅದರ ವ್ಯಕ್ತಿಗಳನ್ನು ಸಂಪರ್ಕಿಸುವ ಮಾರ್ಗಗಳು.",
+    kok: "केंद्र, ताचे विभाग आनी थंयच्या मनशां कडेन संपर्क कसो सादचो.",
+    ks: "مرکز، امہِ کین شعبن تہٕ افرادن تام واتنُک طریقہٕ۔",
+    mai: "केंद्र, ओकर विभाग आ ओकर लोक धरि कोना पहुँची।",
+    ml: "കേന്ദ്രത്തെയും അതിന്റെ വകുപ്പുകളെയും വ്യക്തികളെയും ബന്ധപ്പെടാനുള്ള വഴികൾ.",
+    mni: "ꯀꯦꯟꯗ꯭ꯔ, ꯃꯁꯤꯒꯤ ꯗꯤꯄꯥꯔꯠꯃꯦꯟꯠꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯃꯁꯤꯒꯤ ꯃꯤꯑꯣꯢꯁꯤꯡꯒꯥ ꯀꯔꯝꯅꯥ ꯄꯥꯎ ꯐꯥꯎꯅꯒꯗꯒꯦ꯫",
+    mr: "केंद्र, त्याचे विभाग आणि तेथील व्यक्तींशी संपर्क कसा साधावा.",
+    ne: "केन्द्र, यसका विभाग र यहाँका व्यक्तिहरूसँग कसरी सम्पर्क गर्ने।",
+    or: "କେନ୍ଦ୍ର, ଏହାର ବିଭାଗଗୁଡ଼ିକ ଏବଂ ଏହାର ବ୍ୟକ୍ତିବର୍ଗଙ୍କ ସହିତ କିପରି ଯୋଗାଯୋଗ କରିବେ।",
+    pa: "ਕੇਂਦਰ, ਇਸ ਦੇ ਵਿਭਾਗਾਂ ਅਤੇ ਇਸ ਦੇ ਲੋਕਾਂ ਤੱਕ ਕਿਵੇਂ ਪਹੁੰਚੀਏ।",
+    sa: "केन्द्रेण, तस्य विभागैः, तत्रत्यैः जनैः च सह कथं सम्पर्कः करणीयः।",
+    ta: "மையத்தையும், அதன் துறைகளையும், அதன் நபர்களையும் தொடர்பு கொள்ளும் வழிகள்.",
+    te: "కేంద్రాన్ని, దాని విభాగాలను, దాని వ్యక్తులను సంప్రదించే మార్గాలు.",
+    ur: "مرکز، اس کے شعبوں اور اس کے افراد تک کیسے پہنچیں۔"
+  }
+};
+// END GENERATED NAVIGATION
+
 /** How a stored string is matched to the table: as the site hashes it, with quotes and dashes folded. */
 function matchKey(text: string): string {
   return normaliseText(text).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "—");
@@ -557,6 +1120,13 @@ for (const [english, hi, bn] of ENTRIES) {
   const key = matchKey(english);
   if (TABLE.has(key)) throw new Error(`"${english}" is written twice in the table.`);
   TABLE.set(key, { hi, bn });
+}
+const NAVIGATION_TABLE = new Map<string, Partial<Record<NavigationLocale, string>>>();
+for (const [english, translations] of Object.entries(NAVIGATION)) {
+  const key = matchKey(english);
+  if (!TABLE.has(key)) throw new Error(`"${english}" is in the navigation table but not in ENTRIES.`);
+  if (NAVIGATION_TABLE.has(key)) throw new Error(`"${english}" is written twice in the navigation table.`);
+  NAVIGATION_TABLE.set(key, translations);
 }
 const used = new Set<string>();
 
@@ -758,16 +1328,28 @@ type Outcome = "ADD" | "DONE" | "SKIPPED" | "MISSING";
 
 interface Step {
   source: Source;
-  locale: ScriptLocale;
+  locale: TableLocale;
   outcome: Outcome;
   text: string | null;
   doc: unknown;
 }
 
-async function plan(db: Db): Promise<{ steps: Step[]; units: Unit[] }> {
+interface Outside {
+  english: number;
+  studio: number;
+}
+
+interface Plan {
+  steps: Step[];
+  navigation: Step[];
+  outside: Record<NavigationLocale, Outside>;
+  units: Unit[];
+}
+
+async function plan(db: Db): Promise<Plan> {
   const { sources, units } = await collect(db);
   const stored = await db.contentTranslation.findMany({
-    where: { locale: { in: [...SCRIPT_LOCALES] }, sourceHash: { in: [...sources.keys()] } },
+    where: { locale: { in: [...SCRIPT_LOCALES, ...NAVIGATION_LOCALES] }, sourceHash: { in: [...sources.keys()] } },
     select: { locale: true, sourceHash: true, text: true, doc: true }
   });
   const existing = new Map(stored.map((row) => [`${row.locale}:${row.sourceHash}`, row]));
@@ -793,10 +1375,34 @@ async function plan(db: Db): Promise<{ steps: Step[]; units: Unit[] }> {
       steps.push({ source, locale, outcome: same ? "DONE" : "SKIPPED", text, doc });
     }
   }
-  return { steps, units };
+
+  const navigation: Step[] = [];
+  const outside = Object.fromEntries(NAVIGATION_LOCALES.map((locale) => [locale, { english: 0, studio: 0 }])) as Record<
+    NavigationLocale,
+    Outside
+  >;
+  for (const source of sources.values()) {
+    const entry = source.kind === "TEXT" ? NAVIGATION_TABLE.get(matchKey(source.value as string)) : undefined;
+    for (const locale of NAVIGATION_LOCALES) {
+      const text = entry?.[locale] ?? null;
+      const row = existing.get(`${locale}:${source.hash}`);
+      if (text === null) {
+        if (row) outside[locale].studio += 1;
+        else outside[locale].english += 1;
+        continue;
+      }
+      if (!row) {
+        navigation.push({ source, locale, outcome: "ADD", text, doc: null });
+        continue;
+      }
+      const same = (row.text ?? "").trim() === text.trim();
+      navigation.push({ source, locale, outcome: same ? "DONE" : "SKIPPED", text, doc: null });
+    }
+  }
+  return { steps, navigation, outside, units };
 }
 
-function report(steps: readonly Step[], units: readonly Unit[]): void {
+function printSteps(steps: readonly Step[]): void {
   for (const step of steps) {
     const where = step.source.places[0] + (step.source.places.length > 1 ? ` (and ${step.source.places.length - 1} more)` : "");
     if (step.outcome === "ADD") {
@@ -808,6 +1414,10 @@ function report(steps: readonly Step[], units: readonly Unit[]): void {
       console.log(`  ${step.locale} MISSING   ${where}: no translation written for ${preview(step.source)} — stays English`);
     }
   }
+}
+
+function report(steps: readonly Step[], units: readonly Unit[]): void {
+  printSteps(steps);
 
   const tally: Record<string, number> = {};
   for (const step of steps) tally[`${step.locale} ${step.outcome}`] = (tally[`${step.locale} ${step.outcome}`] ?? 0) + 1;
@@ -835,6 +1445,22 @@ function report(steps: readonly Step[], units: readonly Unit[]): void {
   }
 }
 
+function reportNavigation(steps: readonly Step[], outside: Readonly<Record<NavigationLocale, Outside>>): void {
+  console.log(`\nThe other languages, for the ${NAVIGATION_TABLE.size} navigation strings in NAVIGATION only:`);
+  printSteps(steps);
+  console.log("");
+  for (const locale of NAVIGATION_LOCALES) {
+    const own = steps.filter((step) => step.locale === locale);
+    const count = (outcome: Outcome): number => own.filter((step) => step.outcome === outcome).length;
+    const planned =
+      own.length > 0
+        ? `${count("ADD")} ${APPLY ? "added" : "to add"}, ${count("DONE")} done, ${count("SKIPPED")} skipped`
+        : "nothing in NAVIGATION yet";
+    const studio = outside[locale].studio > 0 ? `, and ${outside[locale].studio} more already translated in the studio` : "";
+    console.log(`${locale}: ${planned}; ${outside[locale].english} sources outside this table, shown in English${studio}.`);
+  }
+}
+
 async function write(db: Db, steps: readonly Step[]): Promise<number> {
   const rows: Prisma.ContentTranslationCreateManyInput[] = steps
     .filter((step) => step.outcome === "ADD")
@@ -851,9 +1477,9 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
     steps.map((step) => [step.source.hash, step.source.kind === "TEXT" ? (step.source.value as string) : docText(step.source.value)])
   );
   // The same label the studio's Translations screen writes, so both read alike in the audit log.
-  const label = (locale: ScriptLocale, hash: string): string => {
+  const label = (locale: TableLocale, hash: string): string => {
     const line = normaliseText(english.get(hash) ?? "");
-    return `${LOCALE_META[locale].englishName}: ${line.length > 80 ? `${line.slice(0, 79)}…` : line}`;
+    return `${LANGUAGES[locale].englishName}: ${line.length > 80 ? `${line.slice(0, 79)}…` : line}`;
   };
   const created = await db.contentTranslation.createManyAndReturn({ data: rows, skipDuplicates: true });
   await db.auditLog.createMany({
@@ -861,7 +1487,7 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
       action: "CREATE" as const,
       entityType: "ContentTranslation",
       entityId: row.id,
-      entityLabel: label(row.locale as ScriptLocale, row.sourceHash),
+      entityLabel: label(row.locale as TableLocale, row.sourceHash),
       after: JSON.parse(JSON.stringify(row)) as Prisma.InputJsonValue,
       userAgent: USER_AGENT
     }))
@@ -872,21 +1498,27 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
 async function main(): Promise<void> {
   console.log(APPLY ? "Applying:" : "Preview (nothing is written; pass --apply to write):");
   if (!APPLY) {
-    const { steps, units } = await plan(prisma);
+    const { steps, navigation, outside, units } = await plan(prisma);
     report(steps, units);
+    reportNavigation(navigation, outside);
     return;
   }
-  const written = await prisma.$transaction(
+  const [written, writtenNavigation] = await prisma.$transaction(
     async (tx) => {
-      const { steps, units } = await plan(tx);
+      const { steps, navigation, outside, units } = await plan(tx);
       report(steps, units);
-      return write(tx, steps);
+      reportNavigation(navigation, outside);
+      return [await write(tx, steps), await write(tx, navigation)] as const;
     },
     { timeout: 120_000, maxWait: 10_000 }
   );
   console.log(
     `\n${written} translations written, each with its audit entry. The Hindi and Bengali pages pick them up ` +
       "within five minutes (their revalidate window), or at once after any save in the studio."
+  );
+  console.log(
+    `${writtenNavigation} navigation translations written in the other languages, each with its audit entry. ` +
+      "A language's pages show them once it is served (LOCALES in lib/i18n/locales.ts)."
   );
 }
 
