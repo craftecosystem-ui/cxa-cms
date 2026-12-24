@@ -1,6 +1,6 @@
 import "server-only";
 
-import { authEmailConfigured, authEmailEnv, siteName, siteUrl } from "@/lib/env";
+import { authEmailConfigured, authEmailEnv, siteUrl } from "@/lib/env";
 import { CENTRE_NAME } from "@/lib/newsletter/email-kit";
 import { renderAccountEmail } from "@/lib/newsletter/email-layout";
 import { createSesTransactionalMailer, type TransactionalMailer } from "@/lib/newsletter/mailer-ses";
@@ -100,7 +100,6 @@ export function renderPasswordResetEmail(input: {
   ttlHours: number;
   requestedBy: "self" | "administrator";
 }): RenderedAccountEmail {
-  const site = siteName();
   const origin = siteUrl();
   const hours = `${input.ttlHours} hour${input.ttlHours === 1 ? "" : "s"}`;
   const who =
@@ -124,12 +123,16 @@ export function renderPasswordResetEmail(input: {
       "If your account uses two-step verification, you will still be asked for a code from your authenticator app when you sign in.",
       "Nobody from the Centre will ever ask you for your password."
     ],
-    reason: `Sent because a password link was requested for your ${site} studio account.`,
-    siteName: site,
+    reason: `Sent because a password link was requested for your studio account on the ${CENTRE_NAME} website.`,
+    siteName: CENTRE_NAME,
     siteOrigin: origin
   });
 
-  return { subject: `Set a new password for the ${site} studio`, text: rendered.text, html: rendered.html };
+  return {
+    subject: `Set a new password for your studio account on the ${CENTRE_NAME} website`,
+    text: rendered.text,
+    html: rendered.html
+  };
 }
 
 /** The invitation a new studio account receives: one link, to choose a password. */
