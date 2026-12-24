@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { personGroupPath } from "@/lib/people/groups";
 import { listablePeopleByGroup, listablePersonWhere } from "@/lib/people/roster";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
-import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
 import type { FeatureFlag } from "@/lib/settings/schema";
 import { getSetting } from "@/lib/settings/service";
 
@@ -16,7 +17,7 @@ import { getSetting } from "@/lib/settings/service";
  *
  * FIVE DECISIONS WORTH KNOWING:
  *
- *   1. **It reuses the SAME publish filters the pages use** (`livePublishableWhere` /
+ *   1. **It reuses the SAME publish filters the pages use** (`livePublishable` /
  *      `liveStatusWhere`). A sitemap built from its own idea of "published" is how an embargoed
  *      dataset gets announced to Google the day before its release.
  *   2. **It respects the editor's indexing switch**, and returns only the homepage when indexing is
@@ -78,11 +79,9 @@ async function readCollections(): Promise<{
   crafts: SlugRow[];
   albums: SlugRow[];
 }> {
-  const select = { slug: true, updatedAt: true } as const;
-
   const [pages, noIndexPages, people, areas, projects, publications, posts, events, crafts, albums] =
     await Promise.all([
-      prisma.page.findMany({ where: { ...livePublishableWhere(), seoNoIndex: false }, select }),
+      db.orm.public.Page.where(livePublishable()).where({ seoNoIndex: false }).select("slug", "updatedAt").all(),
       /**
        * The other half of the same question, and the reason it has to be asked.
        *
@@ -93,24 +92,21 @@ async function readCollections(): Promise<{
        * the route renders its documented defaults and is genuinely indexable), so the suppression has
        * to be read positively: rows that are LIVE and marked `seoNoIndex`.
        */
-      prisma.page.findMany({
-        where: { ...livePublishableWhere(), seoNoIndex: true },
-        select: { slug: true }
-      }),
+      db.orm.public.Page.where(livePublishable()).where({ seoNoIndex: true }).select("slug").all(),
       /*
        * `listablePersonWhere()` rather than the pair written out, which is what this line used to hold —
        * and the comment on app/(site)/people/page.tsx used to say "app/sitemap.ts applies the identical
        * pair", which is a promise kept by hand until somebody edits one of them. It is one function now
        * (lib/people/roster.ts), and the group counts above read the same one.
        */
-      prisma.person.findMany({ where: listablePersonWhere(), select }),
-      prisma.researchArea.findMany({ where: liveStatusWhere(), select }),
-      prisma.project.findMany({ where: liveStatusWhere(), select }),
-      prisma.publication.findMany({ where: liveStatusWhere(), select }),
-      prisma.post.findMany({ where: { ...livePublishableWhere(), seoNoIndex: false }, select }),
-      prisma.coeEvent.findMany({ where: liveStatusWhere(), select }),
-      prisma.craft.findMany({ where: liveStatusWhere(), select }),
-      prisma.galleryAlbum.findMany({ where: liveStatusWhere(), select })
+      db.orm.public.Person.where(listablePersonWhere()).select("slug", "updatedAt").all(),
+      db.orm.public.ResearchArea.where(liveStatusWhere()).select("slug", "updatedAt").all(),
+      db.orm.public.Project.where(liveStatusWhere()).select("slug", "updatedAt").all(),
+      db.orm.public.Publication.where(liveStatusWhere()).select("slug", "updatedAt").all(),
+      db.orm.public.Post.where(livePublishable()).where({ seoNoIndex: false }).select("slug", "updatedAt").all(),
+      db.orm.public.CoeEvent.where(liveStatusWhere()).select("slug", "updatedAt").all(),
+      db.orm.public.Craft.where(liveStatusWhere()).select("slug", "updatedAt").all(),
+      db.orm.public.GalleryAlbum.where(liveStatusWhere()).select("slug", "updatedAt").all()
     ]);
 
   return {

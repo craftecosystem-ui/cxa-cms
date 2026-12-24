@@ -46,7 +46,8 @@
  */
 
 import { Fragment, type ReactNode } from "react";
-import type { PageSection, SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
+import type { PageSection } from "@/lib/models";
 
 import { sectionAnchor } from "@/lib/sections/anchor";
 import { CINEMATIC_STORY_KEY, islandsFor, type IslandKey } from "@/lib/sections/block-islands";

@@ -24,7 +24,7 @@
  */
 
 import Link from "next/link";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 import {
   ArrowRight,
   Download,
@@ -127,7 +127,7 @@ interface FileFacts {
 }
 
 function factsOf(file: FileRow): FileFacts {
-  // The resolver selects only the NEWEST version (`take: 1` on a descending order), so index 0 is
+  // The resolver selects only the NEWEST version (`limit(1)` on a descending order), so index 0 is
   // the one a click would fetch. Under `noUncheckedIndexedAccess` this is `| undefined`, which is
   // also the real state of a file whose upload never completed.
   const latest = file.versions[0];

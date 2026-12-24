@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { parseEmailImagePath, previewAllows } from "@/lib/newsletter/email-image-url";
-import { EMAIL_MEDIA_SELECT, storedEmailImage } from "@/lib/newsletter/email-images";
+import { EMAIL_MEDIA, storedEmailImage } from "@/lib/newsletter/email-images";
 import { newsletterMayServe } from "@/lib/newsletter/email-media-access";
 import { isEmailImageBox } from "@/lib/newsletter/email-slots";
 import { storageAvailable } from "@/lib/storage/client";
@@ -41,7 +41,9 @@ export async function GET(request: NextRequest, context: Context): Promise<Respo
   const wanted = parseEmailImagePath(id, file);
   if (!wanted || !isEmailImageBox(wanted.box) || !storageAvailable()) return refused();
 
-  const media = await prisma.mediaAsset.findFirst({ where: { id: wanted.mediaId, deletedAt: null, kind: "IMAGE" }, select: EMAIL_MEDIA_SELECT });
+  const media = await db.orm.public.MediaAsset.where({ id: wanted.mediaId, deletedAt: null, kind: "IMAGE" })
+    .with(EMAIL_MEDIA)
+    .first();
   if (!media) return refused();
 
   const preview = previewAllows(wanted, request.nextUrl.searchParams.get("preview"));

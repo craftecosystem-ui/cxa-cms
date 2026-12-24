@@ -20,7 +20,7 @@
  */
 
 import { ArrowRight } from "lucide-react";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { PointerGlow } from "@/components/sections/lazy-islands";

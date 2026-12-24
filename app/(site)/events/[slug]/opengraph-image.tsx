@@ -15,8 +15,8 @@
  * with no date on it.
  *
  * THE PUBLICATION FILTER IS THE PAGE'S OWN, SPREAD UNCHANGED — `liveStatusWhere()`. `CoeEvent` carries
- * only `status`, so `livePublishableWhere()` would name columns this model does not have and throw at
- * request time (contract §9). A draft event's title rasterised into a PNG is a leak
+ * only `status`, so `livePublishable()` would name columns this model does not have and would not
+ * compile here (contract §9). A draft event's title rasterised into a PNG is a leak
  * `npm run leak-check` cannot grep for, because it greps HTML and this returns an image.
  *
  * NO VENUE ON THE CARD, though the page shows it. The `meta` line holds one fact and the date is the
@@ -28,7 +28,7 @@ import { ImageResponse } from "next/og";
 
 import { describeEventDates } from "@/components/site/EventDateBlock";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { siteName } from "@/lib/env";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 
@@ -56,12 +56,11 @@ export default async function EventSocialCard({ params }: CardProps) {
   const { slug } = await params;
 
   const event = await loadCardRecord("event", () =>
-    prisma.coeEvent.findFirst({
-      where: { ...liveStatusWhere(), slug },
+    db.orm.public.CoeEvent.where({ ...liveStatusWhere(), slug })
       // Four columns. `subtitle` is preferred over `summary` for the strap because it is the line the
       // page sets under the title; `summary` is a paragraph and would be cut mid-thought at this size.
-      select: { title: true, subtitle: true, summary: true, startsAt: true, endsAt: true }
-    })
+      .select("title", "subtitle", "summary", "startsAt", "endsAt")
+      .first()
   );
 
   return new ImageResponse(

@@ -1,6 +1,6 @@
 import { after, type NextRequest } from "next/server";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { findPageRedirect } from "@/lib/pages";
 
 /**
@@ -47,7 +47,9 @@ async function follow(request: NextRequest, count: boolean): Promise<Response> {
   if (count && !isSpeculative(request)) {
     after(async () => {
       try {
-        await prisma.redirect.updateMany({ where: { id: moved.id }, data: { hits: { increment: 1 } } });
+        await db.orm.public.Redirect.where({ id: moved.id }).updateAndCount((redirect, { fns }) => ({
+          hits: fns.add(redirect.hits, 1)
+        }));
       } catch (error) {
         console.error("[moved] the visit was not counted:", error instanceof Error ? error.message : String(error));
       }

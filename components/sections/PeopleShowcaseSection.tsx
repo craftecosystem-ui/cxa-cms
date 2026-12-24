@@ -16,7 +16,7 @@
  */
 
 import Link from "next/link";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 import { ArrowRight, Users } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";

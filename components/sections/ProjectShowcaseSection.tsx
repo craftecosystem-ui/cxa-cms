@@ -31,7 +31,8 @@
  */
 
 import Link from "next/link";
-import type { PageSection, ProjectStatus } from "@prisma/client";
+import type { ProjectStatus } from "@/lib/enums";
+import type { PageSection } from "@/lib/models";
 import {
   ArrowRight,
   CircleCheckBig,
@@ -92,7 +93,7 @@ function yearOf(value: Date | null): string | null {
 /**
  * A cover's stored framing, out of its JSONB column.
  *
- * A cast rather than a parse. `Prisma.JsonValue` carries no shape, and the render side is built to
+ * A cast rather than a parse. `JsonValue` carries no shape, and the render side is built to
  * tolerate that: every bucket is read through optional access and `storedCrop`, so a hand-edited row
  * degrades to "nothing framed" rather than drawing a broken frame (lib/media/screens.ts). The studio's
  * route is what keeps a row this site wrote honest, with `screenFramingField()`.

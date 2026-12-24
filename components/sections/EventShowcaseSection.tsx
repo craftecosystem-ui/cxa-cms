@@ -24,7 +24,8 @@
  */
 
 import Link from "next/link";
-import type { EventMode, PageSection } from "@prisma/client";
+import type { EventMode } from "@/lib/enums";
+import type { PageSection } from "@/lib/models";
 import { ArrowRight, CalendarDays, ExternalLink, Globe, MapPin, Video, type LucideIcon } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";

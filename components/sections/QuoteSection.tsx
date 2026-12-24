@@ -17,7 +17,7 @@
  */
 
 import { Quote } from "lucide-react";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { MediaImage } from "@/components/ui/MediaImage";

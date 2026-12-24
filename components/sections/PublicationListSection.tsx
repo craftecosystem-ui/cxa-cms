@@ -27,7 +27,8 @@
  */
 
 import Link from "next/link";
-import type { PageSection, PublicationKind } from "@prisma/client";
+import type { PublicationKind } from "@/lib/enums";
+import type { PageSection } from "@/lib/models";
 import { ArrowRight, BookOpen, ExternalLink, FileDown } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";

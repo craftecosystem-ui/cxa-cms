@@ -41,7 +41,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { ArrowLeft, CalendarPlus, Images, MapPin, Video } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";
@@ -77,13 +77,13 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
 import { authMailInfo } from "@/lib/auth/auth-mail";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { eventCalendarHref } from "@/lib/ical";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { publicObjectUrl } from "@/lib/media/url";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { attachedFilmSettings, isVideoObjectKey } from "@/lib/media/video";
-import { MEDIA_FIGURE_SELECT, MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_FIGURE, MEDIA_IMAGE } from "@/lib/media/select";
 import { ogImageUrl } from "@/lib/media/url";
 import { richTextExcerpt, parseRichText } from "@/lib/richtext";
 import { absoluteUrl, eventJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
@@ -104,90 +104,95 @@ const PRERENDER_LIMIT = 300;
  * itself comes from lib/media/select.ts — a hand-written copy is how the crop columns came to be stored
  * and never rendered. `variants` is not optional — see components/ui/MediaImage.tsx.
  */
-const MEDIA_SELECT = MEDIA_IMAGE_SELECT satisfies Prisma.MediaAssetSelect;
+const MEDIA_SELECT = MEDIA_IMAGE;
 
-const eventSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  summary: true,
-  body: true,
-  mode: true,
-  venue: true,
-  address: true,
-  latitude: true,
-  longitude: true,
-  onlineUrl: true,
-  startsAt: true,
-  endsAt: true,
-  registrationUrl: true,
-  registrationOpensAt: true,
-  registrationClosesAt: true,
-  capacity: true,
-  isRegistrationOpen: true,
-  publishedAt: true,
-  updatedAt: true,
-  coverId: true,
-  cover: { select: MEDIA_SELECT },
-  // The per-screen framing rides in the same select as the relation it frames. A query that fetched one
-  // without the other is exactly how a stored crop came to be rendered by nothing — see the header of
-  // scripts/media-select-check.ts.
-  coverScreens: true,
-  agenda: {
-    // `position` is what the editor arranged; `startsAt` only breaks ties, so a programme with no times
-    // still keeps the order somebody dragged it into.
-    orderBy: [{ position: "asc" }, { startsAt: "asc" }],
-    select: { id: true, title: true, detail: true, speaker: true, startsAt: true, endsAt: true }
-  },
-  speakers: {
-    orderBy: { position: "asc" },
-    select: {
-      role: true,
-      /**
-       * `status` and `isVisible` come along so the page can decide whether to LINK a speaker rather
-       * than whether to SHOW them. A speaker whose `Person` row is unpublished is still a fact about
-       * the event — dropping the name would make the programme quietly incomplete — but linking to a
-       * page that 404s is worse than not linking at all.
-       */
-      person: {
-        select: {
-          slug: true,
-          name: true,
-          designation: true,
-          department: true,
-          status: true,
-          isVisible: true,
-          deletedAt: true,
-          // The portrait's id and framing ride along with the relation, exactly as the cover's do above:
-          // a speaker somebody has framed would otherwise draw unframed on this page while their own
-          // profile drew them correctly, which is the divergence media-select-check exists to prevent.
-          photoId: true,
-          photoScreens: true,
-          photo: { select: MEDIA_SELECT }
-        }
-      }
-    }
-  },
-  media: {
-    orderBy: { position: "asc" },
-    select: {
-      assetId: true,
-      caption: true,
-      /**
-       * This ROW's per-screen framing, in the same select as the photograph it frames. On the row rather
-       * than the file because the same photograph is framed one way in this gallery and another in an
-       * album; `assetId` above is what resolves it, exactly as `coverId` resolves the banner's.
-       */
-      assetScreens: true,
-      asset: { select: MEDIA_FIGURE_SELECT }
-    }
-  },
-  tags: {
-    orderBy: { tag: { name: "asc" } },
-    select: { tag: { select: { slug: true, name: true } } }
-  }
-} satisfies Prisma.CoeEventSelect;
+const eventSelect = db.orm.public.CoeEvent.fragment((events) =>
+  events
+    .select(
+      "id",
+      "slug",
+      "title",
+      "subtitle",
+      "summary",
+      "body",
+      "mode",
+      "venue",
+      "address",
+      "latitude",
+      "longitude",
+      "onlineUrl",
+      "startsAt",
+      "endsAt",
+      "registrationUrl",
+      "registrationOpensAt",
+      "registrationClosesAt",
+      "capacity",
+      "isRegistrationOpen",
+      "publishedAt",
+      "updatedAt",
+      "coverId",
+      // The per-screen framing rides in the same select as the relation it frames. A query that fetched
+      // one without the other is exactly how a stored crop came to be rendered by nothing — see the header
+      // of scripts/media-select-check.ts.
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(MEDIA_SELECT))
+    .include("agenda", (agenda) =>
+      agenda
+        // `position` is what the editor arranged; `startsAt` only breaks ties, so a programme with no
+        // times still keeps the order somebody dragged it into.
+        .orderBy([(item) => item.position.asc(), (item) => item.startsAt.asc()])
+        .select("id", "title", "detail", "speaker", "startsAt", "endsAt")
+    )
+    .include("speakers", (speakers) =>
+      speakers
+        .orderBy((entry) => entry.position.asc())
+        .select("role")
+        /**
+         * `status` and `isVisible` come along so the page can decide whether to LINK a speaker rather
+         * than whether to SHOW them. A speaker whose `Person` row is unpublished is still a fact about
+         * the event — dropping the name would make the programme quietly incomplete — but linking to a
+         * page that 404s is worse than not linking at all.
+         */
+        .include("person", (person) =>
+          person
+            .select(
+              "slug",
+              "name",
+              "designation",
+              "department",
+              "status",
+              "isVisible",
+              "deletedAt",
+              // The portrait's id and framing ride along with the relation, exactly as the cover's do
+              // above: a speaker somebody has framed would otherwise draw unframed on this page while
+              // their own profile drew them correctly, which is the divergence media-select-check exists
+              // to prevent.
+              "photoId",
+              "photoScreens"
+            )
+            .include("photo", (photo) => photo.with(MEDIA_SELECT))
+        )
+    )
+    .include("media", (media) =>
+      media
+        .orderBy((item) => item.position.asc())
+        .select(
+          "assetId",
+          "caption",
+          /**
+           * This ROW's per-screen framing, in the same select as the photograph it frames. On the row
+           * rather than the file because the same photograph is framed one way in this gallery and another
+           * in an album; `assetId` above is what resolves it, exactly as `coverId` resolves the banner's.
+           */
+          "assetScreens"
+        )
+        .include("asset", (asset) => asset.with(MEDIA_FIGURE))
+    )
+    .include("tags", (tags) =>
+      tags.orderBy((link) => link.tag.name.asc()).include("tag", (tag) => tag.select("slug", "name"))
+    )
+);
 
 /**
  * The stored framing, typed.
@@ -197,7 +202,7 @@ const eventSelect = {
  * defensively and an unusable rectangle degrades to "no crop", which is what makes a hand-edited row a
  * plain photograph rather than a broken frame.
  */
-function coverFraming(row: { coverScreens: Prisma.JsonValue | null }): ScreenFraming | null {
+function coverFraming(row: { coverScreens: JsonValue | null }): ScreenFraming | null {
   return (row.coverScreens ?? null) as unknown as ScreenFraming | null;
 }
 
@@ -209,12 +214,11 @@ export async function generateStaticParams() {
   // Wrapped so an unreachable database at BUILD time does not fail the deploy — see
   // lib/prerender.ts for why an empty list is a complete fallback here and not a swallowed error.
   return prerenderParams("events/[slug]", async () => {
-    const events = await prisma.coeEvent.findMany({
-      where: liveStatusWhere(),
-      orderBy: { startsAt: "desc" },
-      take: PRERENDER_LIMIT,
-      select: { slug: true }
-    });
+    const events = await db.orm.public.CoeEvent.where(liveStatusWhere())
+      .orderBy((event) => event.startsAt.desc())
+      .limit(PRERENDER_LIMIT)
+      .select("slug")
+      .all();
     return events.map((event) => ({ slug: event.slug }));
   });
 }
@@ -226,21 +230,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
 
-  const event = await prisma.coeEvent.findFirst({
-    where: { slug, ...liveStatusWhere() },
-    select: {
-      title: true,
-      subtitle: true,
-      summary: true,
-      body: true,
-      startsAt: true,
-      endsAt: true,
-      venue: true,
-      publishedAt: true,
-      updatedAt: true,
-      cover: { select: MEDIA_SELECT }
-    }
-  });
+  const event = await db.orm.public.CoeEvent.where({ slug, ...liveStatusWhere() })
+    .select("title", "subtitle", "summary", "body", "startsAt", "endsAt", "venue", "publishedAt", "updatedAt")
+    .include("cover", (cover) => cover.with(MEDIA_SELECT))
+    .first();
 
   if (!event) {
     return pageMetadata({ title: "Event not found", path: `/events/${slug}`, noIndex: true });
@@ -275,13 +268,19 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   ]);
   if (!features.events) notFound();
 
-  const event = await prisma.coeEvent.findFirst({
-    where: { slug, ...liveStatusWhere() },
-    select: eventSelect
-  });
+  const found = await db.orm.public.CoeEvent.where({ slug, ...liveStatusWhere() }).with(eventSelect).first();
 
   // A missing row and an unpublished one are the same answer to a reader: this address holds nothing.
-  if (!event) notFound();
+  if (!found) notFound();
+
+  // A to-one include is typed as possibly null. These three are required relations (a non-null foreign
+  // key each), so no such row exists; one is dropped rather than asserted.
+  const event = {
+    ...found,
+    speakers: found.speakers.flatMap((entry) => (entry.person ? [{ ...entry, person: entry.person }] : [])),
+    media: found.media.flatMap((item) => (item.asset ? [{ ...item, asset: item.asset }] : [])),
+    tags: found.tags.flatMap((link) => (link.tag ? [{ ...link, tag: link.tag }] : []))
+  };
 
   /**
    * ONE `now` for every date-dependent statement on the page — the phase badge, the registration state,
@@ -348,9 +347,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   // event can be in and the query would be a round trip for a number nothing reads.
   const taken =
     offersRegistration && event.capacity !== null
-      ? await prisma.eventRegistration.count({
-          where: { eventId: event.id, state: { in: [...OCCUPYING_STATES] } }
-        })
+      ? (
+          await db.orm.public.EventRegistration.where({ eventId: event.id })
+            .where((registration) => registration.state.in([...OCCUPYING_STATES]))
+            .aggregate((registrations) => ({ n: registrations.count() }))
+        ).n
       : 0;
 
   /**
@@ -412,7 +413,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
    * film to be attached here.
    *
    * The test is the OBJECT KEY, not the asset kind: `MediaLike` carries no kind and the shared media
-   * select fetches no `mimeType`, deliberately (see `MEDIA_IMAGE_SELECT`). It is the same verdict
+   * select fetches no `mimeType`, deliberately (see `MEDIA_IMAGE`). It is the same verdict
    * `MediaSplitSection` and the album grid reach, through the same function.
    *
    * Splitting BEFORE the framings are resolved is what keeps the three arrays below aligned: they are

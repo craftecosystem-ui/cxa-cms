@@ -4,7 +4,7 @@ import { MailX } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { PageHero } from "@/components/site/PageHero";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { maskEmail } from "@/lib/newsletter/address";
 import {
   NEWSLETTER_PATH,
@@ -144,8 +144,9 @@ export default async function NewsletterUnsubscribePage({
     );
   }
 
-  const row = await prisma.newsletterSubscriber
-    .findUnique({ where: verified.subscriber, select: { emailKey: true, deletedAt: true } })
+  const row = await db.orm.public.NewsletterSubscriber.where(verified.subscriber)
+    .select("emailKey", "deletedAt")
+    .first()
     .catch(() => null);
   const address = row && row.deletedAt === null ? maskEmail(row.emailKey) : null;
 

@@ -26,7 +26,7 @@ import { ArrowLeft, Newspaper, SearchX } from "lucide-react";
 
 import { Reveal } from "@/components/motion";
 import {
-  ARTICLE_LIST_ORDER,
+  ARTICLE_ORDER,
   ArticleCard,
   articleCardAssets,
   articleCardSelect
@@ -37,8 +37,8 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
-import { livePublishableWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
 import { pageMetadata } from "@/lib/seo";
 
 const PAGE_SIZE = 12;
@@ -70,10 +70,7 @@ export async function generateMetadata({
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const page = pageFrom(query.page);
 
-  const category = await prisma.category.findUnique({
-    where: { slug },
-    select: { name: true, description: true }
-  });
+  const category = await db.orm.public.Category.where({ slug }).select("name", "description").first();
 
   if (!category) {
     return pageMetadata({ title: "Category not found", path: `/news/category/${slug}`, noIndex: true });
@@ -98,28 +95,26 @@ export default async function NewsCategoryPage({
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const page = pageFrom(query.page);
 
-  const category = await prisma.category.findUnique({
-    where: { slug },
-    select: { slug: true, name: true, description: true }
-  });
+  const category = await db.orm.public.Category.where({ slug }).select("slug", "name", "description").first();
 
   if (!category) notFound();
 
   // ONE `now`, so the count and the rows cannot answer to two different instants.
   const now = new Date();
-  // Composed with `AND`: `livePublishableWhere()` owns a top-level `OR` and spreading a second filter
-  // beside it would replace the publication test outright.
-  const where = { AND: [livePublishableWhere(now), { category: { slug } }] };
+  // Two `where()` calls, which AND together: the publication test is a condition of its own, so the
+  // category clause beside it cannot replace it.
+  const listed = db.orm.public.Post.where(livePublishable(now)).where((post) =>
+    post.category.some((row) => row.slug.eq(slug))
+  );
 
   const [total, rows] = await Promise.all([
-    prisma.post.count({ where }),
-    prisma.post.findMany({
-      where,
-      orderBy: ARTICLE_LIST_ORDER,
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: articleCardSelect
-    })
+    listed.aggregate((posts) => ({ n: posts.count() })).then(({ n }) => n),
+    listed
+      .orderBy(ARTICLE_ORDER)
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .with(articleCardSelect)
+      .all()
   ]);
 
   // The photographs this page's covers need to be framed, in one query. No query at all when nothing

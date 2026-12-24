@@ -28,7 +28,7 @@
  * A Server Component. Nothing here is interactive, so nothing here ships JavaScript.
  */
 
-import type { EventMode } from "@prisma/client";
+import type { EventMode } from "@/lib/enums";
 import { CalendarDays, Clock, Globe, MapPin, Video, type LucideIcon } from "lucide-react";
 
 import { Badge, type BadgeTone } from "@/components/ui/Badge";

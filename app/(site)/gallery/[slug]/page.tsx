@@ -29,7 +29,6 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { Prisma } from "@prisma/client";
 import { ArrowLeft, Compass, Globe, Images, Info, Video, type LucideIcon } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";
@@ -49,10 +48,10 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_FIGURE_SELECT, MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_FIGURE, MEDIA_IMAGE } from "@/lib/media/select";
 import { attachedFilmSettings, isVideoObjectKey } from "@/lib/media/video";
 import { publicObjectUrl } from "@/lib/media/url";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
@@ -73,47 +72,52 @@ const ALBUM_DATE = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC"
 });
 
-const albumSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  description: true,
-  category: true,
-  location: true,
-  credit: true,
-  happenedOn: true,
-  tags: true,
-  publishedAt: true,
-  updatedAt: true,
-  cover: { select: MEDIA_IMAGE_SELECT },
-  /**
-   * The cover's per-screen framing, fetched with the cover it belongs to.
-   *
-   * ⚠ NOTHING ON THIS PAGE DRAWS THE COVER — the hero deliberately carries no image (see the `PageHero`
-   * below), and the tiles are the album's own items. The column is selected anyway because the query that
-   * fetches a picture and the query that fetches its framing must never be allowed to drift apart: a
-   * cover drawn here later without it would render unframed, silently, on this page alone.
-   */
-  coverScreens: true,
-  items: {
-    orderBy: { position: "asc" },
-    select: {
-      id: true,
-      caption: true,
-      presentation: true,
+const albumSelect = db.orm.public.GalleryAlbum.fragment((albums) =>
+  albums
+    .select(
+      "id",
+      "slug",
+      "title",
+      "description",
+      "category",
+      "location",
+      "credit",
+      "happenedOn",
+      "tags",
+      "publishedAt",
+      "updatedAt",
       /**
-       * The picture's id and THIS ROW's per-screen framing, in the same select as the photograph they
-       * frame. `assetId` because a framing resolves by id (`pictureFromMap`) and `id` above is the row's
-       * own; the framing is on the row rather than on the file because the same photograph is framed one
-       * way in this album and another on a project page.
+       * The cover's per-screen framing, fetched with the cover it belongs to.
+       *
+       * ⚠ NOTHING ON THIS PAGE DRAWS THE COVER — the hero deliberately carries no image (see the
+       * `PageHero` below), and the tiles are the album's own items. The column is selected anyway because
+       * the query that fetches a picture and the query that fetches its framing must never be allowed to
+       * drift apart: a cover drawn here later without it would render unframed, silently, on this page
+       * alone.
        */
-      assetId: true,
-      assetScreens: true,
-      // The figure variant: `caption` and `credit` are printed under each photograph here.
-      asset: { select: MEDIA_FIGURE_SELECT }
-    }
-  }
-} satisfies Prisma.GalleryAlbumSelect;
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+    .include("items", (items) =>
+      items
+        .orderBy((item) => item.position.asc())
+        .select(
+          "id",
+          "caption",
+          "presentation",
+          /**
+           * The picture's id and THIS ROW's per-screen framing, in the same select as the photograph they
+           * frame. `assetId` because a framing resolves by id (`pictureFromMap`) and `id` above is the
+           * row's own; the framing is on the row rather than on the file because the same photograph is
+           * framed one way in this album and another on a project page.
+           */
+          "assetId",
+          "assetScreens"
+        )
+        // The figure variant: `caption` and `credit` are printed under each photograph here.
+        .include("asset", (asset) => asset.with(MEDIA_FIGURE))
+    )
+);
 
 interface PresentationSpec {
   label: string;
@@ -156,12 +160,11 @@ export async function generateStaticParams() {
   // Wrapped so an unreachable database at BUILD time does not fail the deploy — see
   // lib/prerender.ts for why an empty list is a complete fallback here and not a swallowed error.
   return prerenderParams("gallery/[slug]", async () => {
-    const albums = await prisma.galleryAlbum.findMany({
-      where: liveStatusWhere(),
-      orderBy: [{ happenedOn: { sort: "desc", nulls: "last" } }, { title: "asc" }],
-      take: PRERENDER_LIMIT,
-      select: { slug: true }
-    });
+    const albums = await db.orm.public.GalleryAlbum.where(liveStatusWhere())
+      .orderBy([(album) => album.happenedOn.desc({ nulls: "last" }), (album) => album.title.asc()])
+      .limit(PRERENDER_LIMIT)
+      .select("slug")
+      .all();
     return albums.map((album) => ({ slug: album.slug }));
   });
 }
@@ -173,32 +176,31 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
 
-  const album = await prisma.galleryAlbum.findFirst({
-    where: { slug, ...liveStatusWhere() },
-    select: {
-      title: true,
-      description: true,
-      location: true,
-      happenedOn: true,
-      publishedAt: true,
-      updatedAt: true,
-      cover: { select: MEDIA_IMAGE_SELECT },
+  const album = await db.orm.public.GalleryAlbum.where({ slug, ...liveStatusWhere() })
+    .select(
+      "title",
+      "description",
+      "location",
+      "happenedOn",
+      "publishedAt",
+      "updatedAt",
       // Carried for the same reason as in `albumSelect` above. A share card is one fixed-size image with
       // no screen to vary by, so no band of the framing can apply to it — but a select that fetches a
       // picture and leaves its framing behind is the shape of the bug, wherever the row ends up going.
-      coverScreens: true,
-      // The object keys, not just a count, so films are counted as films: an album of three videos
-      // was described as "3 photographs". An album is a few dozen rows at most.
-      items: { select: { asset: { select: { objectKey: true } } } }
-    }
-  });
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+    // The object keys, not just a count, so films are counted as films: an album of three videos
+    // was described as "3 photographs". An album is a few dozen rows at most.
+    .include("items", (items) => items.select("id").include("asset", (asset) => asset.select("objectKey")))
+    .first();
 
   if (!album) {
     return pageMetadata({ title: "Album not found", path: `/gallery/${slug}`, noIndex: true });
   }
 
   const when = albumDate(album.happenedOn);
-  const films = album.items.filter((item) => isVideoObjectKey(item.asset.objectKey)).length;
+  const films = album.items.filter((item) => item.asset !== null && isVideoObjectKey(item.asset.objectKey)).length;
   const stills = album.items.length - films;
   const counted = [
     stills > 0 ? `${stills} ${stills === 1 ? "photograph" : "photographs"}` : null,
@@ -240,13 +242,19 @@ export default async function GalleryAlbumPage({
   const features = await getSettingCached("features");
   if (!features.gallery) notFound();
 
-  const album = await prisma.galleryAlbum.findFirst({
-    where: { slug, ...liveStatusWhere() },
-    select: albumSelect
-  });
+  const found = await db.orm.public.GalleryAlbum.where({ slug, ...liveStatusWhere() }).with(albumSelect).first();
 
   // A missing row and an unpublished one are the same answer to a reader: this address holds nothing.
-  if (!album) notFound();
+  if (!found) notFound();
+
+  const album = {
+    ...found,
+    // A `String[]` column as Prisma 8 types it (the list and each member nullable), as the list it holds.
+    tags: (found.tags ?? []).filter((tag): tag is string => tag !== null),
+    // A to-one include is typed as possibly null. `GalleryItem.asset` is a required relation (a non-null
+    // foreign key), so no such row exists; one is dropped rather than asserted.
+    items: found.items.flatMap((item) => (item.asset ? [{ ...item, asset: item.asset }] : []))
+  };
 
   const when = albumDate(album.happenedOn);
   const path = `/gallery/${album.slug}`;

@@ -27,8 +27,13 @@
 
 import type { Metadata } from "next";
 import { cache } from "react";
-import type { Prisma } from "@prisma/client";
 import { notFound } from "next/navigation";
+import {
+  or,
+  type Condition,
+  type ModelAccessor,
+  type ModelCallbackTools
+} from "@prisma/orm-postgres/orm-client";
 import { FlaskConical, Layers, MapPin } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";
@@ -53,17 +58,19 @@ import { LinkButton } from "@/components/ui/Button";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { kalaVigyanScienceHref } from "@/lib/kalavigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_FIGURE_SELECT } from "@/lib/media/select";
+import { MEDIA_FIGURE_WITH_ID } from "@/lib/media/select";
 import { mediaAlt, publicObjectUrl } from "@/lib/media/url";
 import { attachedFilmSettings, isVideoObjectKey } from "@/lib/media/video";
 import { isEmptyRichText, parseRichText } from "@/lib/richtext";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
+import { textList } from "@/lib/sql";
 import { slugify, truncateWords } from "@/lib/utils";
+import type { Contract } from "@/prisma/contract.d";
 
 const EXPLORER_PATH = "/craft-explorer";
 
@@ -89,7 +96,12 @@ interface CraftPageProps {
  * columns came to be stored and never rendered. The figure variant for the caption and credit lines
  * printed under the gallery pictures, plus `id`, which keys the gallery.
  */
-const MEDIA_SELECT = { ...MEDIA_FIGURE_SELECT, id: true } as const;
+const MEDIA_SELECT = MEDIA_FIGURE_WITH_ID;
+
+/** A `String[]` column as Prisma 8 types it (the list and each member nullable), as the list it holds. */
+function textValues(values: readonly (string | null)[] | null): string[] {
+  return (values ?? []).filter((value): value is string => value !== null);
+}
 
 /**
  * One query, memoised for the duration of one request.
@@ -97,34 +109,45 @@ const MEDIA_SELECT = { ...MEDIA_FIGURE_SELECT, id: true } as const;
  * React's `cache()` is per-render, which is exactly right here: `generateMetadata` and the component
  * both need the whole row, and neither should pay for it twice.
  */
-const loadCraft = cache(async (slug: string) =>
-  prisma.craft.findFirst({
-    // `findFirst` and not `findUnique`: the publication filter is not part of the unique key, and a
-    // `findUnique` on the slug alone would happily return a draft.
-    where: { ...liveStatusWhere(), slug },
-    include: {
-      region: { select: { slug: true, name: true, level: true } },
-      school: { select: { slug: true, name: true, description: true } },
-      cover: { select: MEDIA_SELECT },
-      media: {
-        orderBy: { position: "asc" },
-        select: {
-          position: true,
-          caption: true,
-          restorationPhase: true,
+const loadCraft = cache(async (slug: string) => {
+  const craft = await db.orm.public.Craft
+    // A filter, not a unique lookup: the publication filter is not part of the unique key, and a lookup
+    // on the slug alone would happily return a draft.
+    .where({ ...liveStatusWhere(), slug })
+    .include("region", (region) => region.select("slug", "name", "level"))
+    .include("school", (school) => school.select("slug", "name", "description"))
+    .include("cover", (cover) => cover.with(MEDIA_SELECT))
+    .include("media", (media) =>
+      media
+        .orderBy((placement) => placement.position.asc())
+        .select(
+          "position",
+          "caption",
+          "restorationPhase",
           /**
            * This ROW's per-screen framing, in the same select as the photograph it frames — the pairing
-           * the header of scripts/media-select-check.ts exists to enforce. On the row rather than the file
-           * because the same photograph is framed one way in this gallery and another in an album. The
-           * base id comes from `asset.id`, which `MEDIA_SELECT` already carries.
+           * the header of scripts/media-select-check.ts exists to enforce. On the row rather than the
+           * file because the same photograph is framed one way in this gallery and another in an album.
+           * The base id comes from `asset.id`, which `MEDIA_SELECT` already carries.
            */
-          assetScreens: true,
-          asset: { select: MEDIA_SELECT }
-        }
-      }
-    }
-  })
-);
+          "assetScreens"
+        )
+        .include("asset", (asset) => asset.with(MEDIA_SELECT))
+    )
+    .first();
+  if (!craft) return null;
+  return {
+    ...craft,
+    materials: textValues(craft.materials),
+    techniques: textValues(craft.techniques),
+    // A to-one include is typed as possibly null. `CraftMedia.asset` is a required relation (a non-null
+    // foreign key), so no such row exists; one is dropped rather than asserted.
+    media: craft.media.flatMap((placement) => (placement.asset ? [{ ...placement, asset: placement.asset }] : []))
+  };
+});
+
+type CraftColumns = ModelAccessor<Contract, "Craft", "public">;
+type CraftClause = (row: CraftColumns, tools: ModelCallbackTools<Contract, "Craft", "public">) => Condition<Contract>;
 
 export async function generateMetadata({ params }: CraftPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -328,7 +351,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
    * the editor's ordering exactly as they arranged it.
    *
    * The test is the OBJECT KEY, not the asset kind: `MediaLike` carries no kind and the shared media
-   * select fetches no `mimeType`, deliberately (see `MEDIA_IMAGE_SELECT`).
+   * select fetches no `mimeType`, deliberately (see `MEDIA_IMAGE`).
    * ══════════════════════════════════════════════════════════════════════════════════════════════
    */
   const films = placements.filter((placement) => isVideoObjectKey(placement.item.objectKey));
@@ -367,43 +390,43 @@ export default async function CraftPage({ params }: CraftPageProps) {
    * "are there others?" — for the price of a row rather than a second round trip to the database, on
    * every craft page, for a block at the foot of it.
    *
-   * ⚠ THE CLAUSES ARE AN EXPLICIT ARRAY, NOT A LIST OF CONDITIONALS WITH GAPS IN IT. `{}` inside an
-   * `OR` matches every published craft, so a craft with no region would quietly relate to the entire
-   * archive; `hasSome: []` is the opposite trap and matches nothing, which is why the two array clauses
-   * are guarded rather than left to fall through.
+   * ⚠ THE CLAUSES ARE AN EXPLICIT ARRAY, NOT A LIST OF CONDITIONALS WITH GAPS IN IT. An empty condition
+   * inside an `or` would match every published craft, so a craft with no region would quietly relate to
+   * the entire archive; an overlap (`&&`) with an empty list is the opposite trap and matches nothing,
+   * which is why the two array clauses are guarded rather than left to fall through.
    *
-   * ⚠ `id: { not: craft.id }` is the point of the whole block. A record listed under its own "related"
+   * ⚠ `id.neq(craft.id)` is the point of the whole block. A record listed under its own "related"
    * heading is the classic version of this bug, and it is invisible in testing on an archive of one.
    */
-  const relatedClauses: Prisma.CraftWhereInput[] = [];
-  if (craft.region) relatedClauses.push({ region: { slug: craft.region.slug } });
-  if (craft.school) relatedClauses.push({ school: { slug: craft.school.slug } });
-  if (craft.materials.length > 0) relatedClauses.push({ materials: { hasSome: craft.materials } });
-  if (craft.techniques.length > 0) {
-    relatedClauses.push({ techniques: { hasSome: craft.techniques } });
+  const { region, school, materials, techniques } = craft;
+  const relatedClauses: CraftClause[] = [];
+  if (region) relatedClauses.push((row) => row.region.some((related) => related.slug.eq(region.slug)));
+  if (school) relatedClauses.push((row) => row.school.some((related) => related.slug.eq(school.slug)));
+  if (materials.length > 0) {
+    relatedClauses.push((row, { fns }) => fns.raw`${row.materials} && ${textList(materials)}`.returns("pg/bool@1"));
+  }
+  if (techniques.length > 0) {
+    relatedClauses.push((row, { fns }) => fns.raw`${row.techniques} && ${textList(techniques)}`.returns("pg/bool@1"));
   }
 
   const relatedPool =
     relatedClauses.length > 0
-      ? await prisma.craft.findMany({
+      ? await db.orm.public.Craft
           // The same filter the record itself was loaded with, never a hand-rolled one: a draft craft
           // must not become readable by being related to a published one.
-          where: {
-            ...liveStatusWhere(),
-            id: { not: craft.id },
-            OR: relatedClauses
-          },
-          orderBy: [{ isFeatured: "desc" }, { name: "asc" }, { slug: "asc" }],
+          .where({ ...liveStatusWhere() })
+          .where((row) => row.id.neq(craft.id))
+          .where((row, tools) => or(...relatedClauses.map((clause) => clause(row, tools))))
+          // A boolean has no order of its own in Prisma 8, so `isFeatured` is ordered as 0/1.
+          .orderBy([
+            (row, { fns }) => fns.raw`${row.isFeatured}::int`.returns("pg/int4@1").desc(),
+            (row) => row.name.asc(),
+            (row) => row.slug.asc()
+          ])
           // One MORE than the cap. See RELATED_LIMIT.
-          take: RELATED_LIMIT + 1,
-          select: {
-            slug: true,
-            name: true,
-            localName: true,
-            localNameLang: true,
-            summary: true
-          }
-        })
+          .limit(RELATED_LIMIT + 1)
+          .select("slug", "name", "localName", "localNameLang", "summary")
+          .all()
       : [];
 
   const relatedTruncated = relatedPool.length > RELATED_LIMIT;

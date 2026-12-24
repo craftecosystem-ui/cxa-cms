@@ -23,7 +23,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { PersonKind } from "@prisma/client";
+import type { PersonKind } from "@/lib/enums";
 import { FilterX, SearchX, TriangleAlert, Users } from "lucide-react";
 
 import { CardGrid } from "@/components/site/CardGrid";

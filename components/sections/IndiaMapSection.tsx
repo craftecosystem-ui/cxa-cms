@@ -17,7 +17,7 @@
  * sr-only sentence under the map (contract §1.6 — the honest absence).
  *
  * EACH PIN ALSO CARRIES ONE CRAFT AND A PICTURE OF THAT KIND OF WORK, which is what the hover card
- * over the map shows. The craft is read alongside the count (`take: 1` per region, featured first)
+ * over the map shows. The craft is read alongside the count (`limit(1)` per region, featured first)
  * and rolled up on the same chain, so the pin that stands for the most work is never the pin with
  * nothing to show. The picture is one of the Centre's own contact sheets, matched to the craft's
  * technique where the record allows and picked by a stable hash of its slug where it does not — see
@@ -35,13 +35,13 @@
  * provenance and the warning against substituting any Western dataset. Do not "optimise" it away.
  */
 
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import { craftSheetFor } from "@/components/map/craftSheetFor";
 import { IndiaMapStage } from "@/components/sections/lazy-islands";
 import type { MapPoint } from "@/components/map/layout";
 import { Reveal } from "@/components/motion/Reveal";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { prerenderSafe } from "@/lib/prerender";
 import type { IndiaMapSectionData } from "@/lib/sections/schema";
 import { cn } from "@/lib/utils";
@@ -61,41 +61,40 @@ export async function IndiaMapSection({ data, section }: IndiaMapSectionProps) {
    *
    * ALL regions are fetched, not only the placed or counted ones: a counted region's anchor can be
    * any ancestor, and an ancestor with no crafts of its own would be missing from a query filtered
-   * by `crafts: { some: … }` — which would break the very chain the roll-up walks.
+   * by `crafts.some(…)` — which would break the very chain the roll-up walks.
    */
   const regions = await prerenderSafe(
     "IndiaMapSection",
-    () =>
-      prisma.craftRegion.findMany({
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          parentId: true,
-          latitude: true,
-          longitude: true,
-          _count: { select: { crafts: { where: { status: "PUBLISHED", deletedAt: null } } } },
-          /*
-           * ONE craft per region, to stand for the work at its pin in the map's hover card.
-           *
-           * ⚠ `take: 1` IS WHAT MAKES THIS AFFORDABLE, and the ordering is what makes it stable. The
-           * alternative — reading every published craft and grouping in JavaScript — pulls the whole
-           * archive into the homepage's render to use one row of it. Featured first, because "the one
-           * an editor chose to feature" is the best answer available to "which craft stands for this
-           * place"; then by name, so the pick never depends on insertion order and the same reader
-           * sees the same craft on every visit.
-           *
-           * ⚠ THE `where` MUST MATCH `_count`'s EXACTLY. If the two ever drift, a region can report a
-           * count with no craft to show for it — a pin whose card is a name and a blank.
-           */
-          crafts: {
-            where: { status: "PUBLISHED", deletedAt: null },
-            orderBy: [{ isFeatured: "desc" }, { name: "asc" }],
-            take: 1,
-            select: { slug: true, name: true, materials: true, techniques: true }
-          }
-        }
-      }),
+    async () =>
+      db.orm.public.CraftRegion.select("id", "slug", "name", "parentId", "latitude", "longitude")
+        .include("crafts", (crafts) =>
+          crafts.combine({
+            total: crafts.where({ status: "PUBLISHED", deletedAt: null }).count(),
+            /*
+             * ONE craft per region, to stand for the work at its pin in the map's hover card.
+             *
+             * ⚠ `limit(1)` IS WHAT MAKES THIS AFFORDABLE, and the ordering is what makes it stable. The
+             * alternative — reading every published craft and grouping in JavaScript — pulls the whole
+             * archive into the homepage's render to use one row of it. Featured first, because "the one
+             * an editor chose to feature" is the best answer available to "which craft stands for this
+             * place"; then by name, so the pick never depends on insertion order and the same reader
+             * sees the same craft on every visit. A boolean has no order of its own in Prisma 8, so
+             * `isFeatured` is ordered as 0/1.
+             *
+             * ⚠ THE `where` MUST MATCH `total`'s EXACTLY. If the two ever drift, a region can report a
+             * count with no craft to show for it — a pin whose card is a name and a blank.
+             */
+            exemplar: crafts
+              .where({ status: "PUBLISHED", deletedAt: null })
+              .orderBy([
+                (craft, { fns }) => fns.raw`${craft.isFeatured}::int`.returns("pg/int4@1").desc(),
+                (craft) => craft.name.asc()
+              ])
+              .limit(1)
+              .select("slug", "name", "materials", "techniques")
+          })
+        )
+        .all(),
     []
   );
 
@@ -125,11 +124,11 @@ export async function IndiaMapSection({ data, section }: IndiaMapSectionProps) {
    * wins, ties broken by slug — a total order that does not depend on the order rows came back in, so
    * the same archive always produces the same forty pictures.
    */
-  type Claim = { count: number; slug: string; craft: Region["crafts"][number] };
+  type Claim = { count: number; slug: string; craft: Region["crafts"]["exemplar"][number] };
   const exemplars = new Map<Region, Claim>();
 
   for (const region of regions) {
-    const count = region._count.crafts;
+    const count = region.crafts.total;
     if (count === 0) continue;
 
     let anchor: Region | null = null;
@@ -151,9 +150,9 @@ export async function IndiaMapSection({ data, section }: IndiaMapSectionProps) {
 
     totals.set(anchor, (totals.get(anchor) ?? 0) + count);
 
-    // `crafts` is a `take: 1` list, so this is the region's exemplar or nothing —
+    // `exemplar` is a `limit(1)` list, so this is the region's exemplar or nothing —
     // `noUncheckedIndexedAccess` is right that a first element is not a promise the type can make.
-    const craft = region.crafts[0];
+    const craft = region.crafts.exemplar[0];
     if (craft === undefined) continue;
 
     const held = exemplars.get(anchor);
@@ -182,7 +181,16 @@ export async function IndiaMapSection({ data, section }: IndiaMapSectionProps) {
          * put all of it in the bundle to look one slug up. See components/map/layout.ts.
          */
         craft: exemplar
-          ? { name: exemplar.craft.name, sheet: craftSheetFor(exemplar.craft) }
+          ? {
+              name: exemplar.craft.name,
+              // `String[]` columns as Prisma 8 types them (the list and each member nullable), as the
+              // lists they hold.
+              sheet: craftSheetFor({
+                slug: exemplar.craft.slug,
+                materials: (exemplar.craft.materials ?? []).filter((value): value is string => value !== null),
+                techniques: (exemplar.craft.techniques ?? []).filter((value): value is string => value !== null)
+              })
+            }
           : undefined
       };
     })

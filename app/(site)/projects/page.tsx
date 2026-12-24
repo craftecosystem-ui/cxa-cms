@@ -36,7 +36,8 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { Prisma, ProjectStatus } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { and, or, type CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import {
   CircleCheckBig,
   CirclePause,
@@ -57,12 +58,14 @@ import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ProjectStatus } from "@/lib/enums";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import type { MediaLike } from "@/lib/media/url";
 import { pageMetadata } from "@/lib/seo";
+import { contains } from "@/lib/sql";
 import { truncateWords, unique } from "@/lib/utils";
 import { prerenderSafe } from "@/lib/prerender";
 
@@ -107,42 +110,45 @@ function isProjectStatus(value: string): value is ProjectStatus {
   return (STAGE_ORDER as readonly string[]).includes(value);
 }
 
-const projectCardSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  tagline: true,
-  summary: true,
-  state: true,
-  progress: true,
-  startedOn: true,
-  endedOn: true,
-  isFeatured: true,
-  cover: { select: MEDIA_IMAGE_SELECT },
-  /**
-   * The cover's id and its per-screen framing, fetched WITH the cover.
-   *
-   * `coverId` as well as the joined row because `pictureFromMap` looks the base photograph up by id like
-   * any other — see `withBaseAsset` in lib/media/framing.ts. Omitting `coverScreens` would leave a
-   * project somebody has framed rendering unframed, silently and only on this page, which is the failure
-   * the header of scripts/media-select-check.ts describes.
-   */
-  coverId: true,
-  coverScreens: true,
-  researchArea: { select: { slug: true, title: true } }
-} satisfies Prisma.ProjectSelect;
+const projectCardSelect = db.orm.public.Project.fragment((projects) =>
+  projects
+    .select(
+      "id",
+      "slug",
+      "title",
+      "tagline",
+      "summary",
+      "state",
+      "progress",
+      "startedOn",
+      "endedOn",
+      "isFeatured",
+      /**
+       * The cover's id and its per-screen framing, fetched WITH the cover.
+       *
+       * `coverId` as well as the joined row because `pictureFromMap` looks the base photograph up by id
+       * like any other — see `withBaseAsset` in lib/media/framing.ts. Omitting `coverScreens` would leave
+       * a project somebody has framed rendering unframed, silently and only on this page, which is the
+       * failure the header of scripts/media-select-check.ts describes.
+       */
+      "coverId",
+      "coverScreens"
+    )
+    .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+    .include("researchArea", (area) => area.select("slug", "title"))
+);
 
-type ProjectCardRow = Prisma.ProjectGetPayload<{ select: typeof projectCardSelect }>;
+type ProjectCardRow = CollectionRowOf<ReturnType<typeof projectCardSelect>>;
 
 /**
  * The stored framing, out of its JSONB column.
  *
- * A cast rather than a parse. `Prisma.JsonValue` carries no shape, and the render side is built to
+ * A cast rather than a parse. `JsonValue` carries no shape, and the render side is built to
  * tolerate that: every bucket is read through optional access and `storedCrop`, so a hand-edited row
  * degrades to "nothing framed" rather than drawing a broken frame (lib/media/screens.ts). The Zod schema
  * at the studio's write boundary is what keeps a row this site wrote honest.
  */
-function coverFraming(value: Prisma.JsonValue | null | undefined): ScreenFraming | null {
+function coverFraming(value: JsonValue | null | undefined): ScreenFraming | null {
   return (value ?? null) as unknown as ScreenFraming | null;
 }
 
@@ -189,19 +195,18 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
     "projects facets",
     () =>
       Promise.all([
-          prisma.researchArea.findMany({
-            where: live,
-            orderBy: [{ sortOrder: "asc" }, { title: "asc" }, { id: "asc" }],
+          db.orm.public.ResearchArea.where(live)
+            .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc(), (area) => area.id.asc()])
             // One more than the cap, so the note below is a fact rather than a guess.
-            take: AREA_OPTION_LIMIT + 1,
-            select: { slug: true, title: true }
-          }),
-          prisma.project.findMany({
-            where: { ...live, startedOn: { not: null } },
-            orderBy: [{ startedOn: "desc" }, { id: "asc" }],
-            take: YEAR_SCAN_LIMIT + 1,
-            select: { startedOn: true }
-          })
+            .limit(AREA_OPTION_LIMIT + 1)
+            .select("slug", "title")
+            .all(),
+          db.orm.public.Project.where(live)
+            .where((project) => project.startedOn.isNotNull())
+            .orderBy([(project) => project.startedOn.desc(), (project) => project.id.asc()])
+            .limit(YEAR_SCAN_LIMIT + 1)
+            .select("startedOn")
+            .all()
       ]),
     [[], []]
   );
@@ -248,51 +253,53 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
 
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
-  const where: Prisma.ProjectWhereInput = {
-    ...live,
-    ...(state ? { state } : {}),
-    ...(areaSlug ? { researchArea: { slug: areaSlug } } : {}),
-    ...(year !== null
-      ? {
-          startedOn: {
-            gte: new Date(Date.UTC(year, 0, 1)),
-            lt: new Date(Date.UTC(year + 1, 0, 1))
-          }
-        }
-      : {}),
-    ...(query
-      ? {
-          // Three columns, because a reader searching "Bagru" may be remembering the tagline rather
-          // than the title. `liveStatusWhere()` contributes no `OR`, so this one cannot collide with it.
-          OR: [
-            { title: { contains: query, mode: "insensitive" } },
-            { tagline: { contains: query, mode: "insensitive" } },
-            { summary: { contains: query, mode: "insensitive" } }
-          ]
-        }
-      : {})
-  };
+  const pattern = contains(query);
+  const where = db.orm.public.Project.where(live)
+    .with((projects) => state !== null && projects.where({ state }))
+    .with(
+      (projects) =>
+        areaSlug !== null && projects.where((project) => project.researchArea.some((area) => area.slug.eq(areaSlug)))
+    )
+    .with(
+      (projects) =>
+        year !== null &&
+        projects.where((project) =>
+          and(
+            project.startedOn.gte(new Date(Date.UTC(year, 0, 1))),
+            project.startedOn.lt(new Date(Date.UTC(year + 1, 0, 1)))
+          )
+        )
+    )
+    // Three columns, because a reader searching "Bagru" may be remembering the tagline rather than the
+    // title. A `.where()` of its own, so this `or` ANDs with the publication filter and cannot widen it.
+    .with(
+      (projects) =>
+        query.length > 0 &&
+        projects.where((project) =>
+          or(project.title.ilike(pattern), project.tagline.ilike(pattern), project.summary.ilike(pattern))
+        )
+    );
 
   const [total, projects] = await prerenderSafe(
     "projects",
     () =>
       Promise.all([
-          prisma.project.count({ where }),
-          prisma.project.findMany({
-            where,
+          where.aggregate((rows) => ({ n: rows.count() })).then(({ n }) => n),
+          where
             // Featured first, then most recently started. `nulls: "last"` is load-bearing: Postgres sorts
             // NULLs FIRST on a DESC order, so a project with no start date would otherwise head a list
             // ordered by recency. `id` last makes the sort TOTAL, so page 2 never repeats a row from page 1.
-            orderBy: [
-              { isFeatured: "desc" },
-              { startedOn: { sort: "desc", nulls: "last" } },
-              { publishedAt: { sort: "desc", nulls: "last" } },
-              { id: "asc" }
-            ],
-            skip: (page - 1) * PAGE_SIZE,
-            take: PAGE_SIZE,
-            select: projectCardSelect
-          })
+            // A boolean has no order of its own in Prisma 8, so `isFeatured` is ordered as 0/1.
+            .orderBy([
+              (project, { fns }) => fns.raw`${project.isFeatured}::int`.returns("pg/int4@1").desc(),
+              (project) => project.startedOn.desc({ nulls: "last" }),
+              (project) => project.publishedAt.desc({ nulls: "last" }),
+              (project) => project.id.asc()
+            ])
+            .offset((page - 1) * PAGE_SIZE)
+            .limit(PAGE_SIZE)
+            .with(projectCardSelect)
+            .all()
       ]),
     [0, []]
   );

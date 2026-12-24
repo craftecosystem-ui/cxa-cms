@@ -4,8 +4,8 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * A CARD SAYS HOW MANY PICTURES ARE IN THE ALBUM. That count is the difference between a link somebody
  * follows and a link somebody ignores — "Convocation 2026 · 84 pictures" is a promise, and an unlabelled
- * cover is a gamble. It comes from `_count` on the relation rather than from `items.length`, so no album
- * has to be loaded in full to be listed.
+ * cover is a gamble. It comes from a count of the relation (`items.count()`) rather than from
+ * `items.length`, so no album has to be loaded in full to be listed.
  *
  * DATES ARE FORMATTED IN UTC, DELIBERATELY. `GalleryAlbum.happenedOn` is a CALENDAR DATE, not an
  * instant: it records the day something happened. Formatting a midnight date in the server's local zone
@@ -35,7 +35,8 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { and } from "@prisma/orm-postgres/orm-client";
 import { Images, SearchX } from "lucide-react";
 
 import { Reveal } from "@/components/motion";
@@ -47,10 +48,10 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ExpandOnHover, type ExpandOnHoverItem } from "@/components/ui/expand-on-hover";
 import { Pagination } from "@/components/ui/Pagination";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { mediaAlt, mediaSrc } from "@/lib/media/url";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
@@ -96,51 +97,54 @@ function albumMonth(value: Date | null): string | null {
   return ALBUM_MONTH.format(value);
 }
 
-const albumCardSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  description: true,
-  category: true,
-  location: true,
-  happenedOn: true,
-  cover: { select: MEDIA_IMAGE_SELECT },
-  /**
-   * The cover's id and its per-screen framing, fetched WITH the cover.
-   *
-   * `coverId` is needed as well as the joined row because `pictureFromMap` looks the base photograph up
-   * by id like any other — see `withBaseAsset` in lib/media/framing.ts. Omitting `coverScreens` here
-   * would leave a card an editor has framed rendering unframed, silently and only on this page, which is
-   * the failure the header of scripts/media-select-check.ts describes.
-   */
-  coverId: true,
-  coverScreens: true,
-  /**
-   * The SPINE — the picture the collapsed card shows — and its own framing, fetched the same way and for
-   * the same reasons as the cover above.
-   *
-   * Null on nearly every album, which is the resting state: the shelf then draws the cover in both
-   * states, exactly as it did before this column existed (see `GalleryAlbum.spineId` in the schema).
-   * Fetching it unconditionally costs one nullable join on a page that is already joining the cover;
-   * fetching it only for albums that have one is not expressible in a single query and would cost a
-   * second round trip to save nothing.
-   */
-  spineId: true,
-  spineScreens: true,
-  spine: { select: MEDIA_IMAGE_SELECT },
-  /** The count, not the rows. An album of 300 pictures costs the same to list as one of three. */
-  _count: { select: { items: true } }
-} satisfies Prisma.GalleryAlbumSelect;
+const albumCardSelect = db.orm.public.GalleryAlbum.fragment((albums) =>
+  albums
+    .select(
+      "id",
+      "slug",
+      "title",
+      "description",
+      "category",
+      "location",
+      "happenedOn",
+      /**
+       * The cover's id and its per-screen framing, fetched WITH the cover.
+       *
+       * `coverId` is needed as well as the joined row because `pictureFromMap` looks the base photograph
+       * up by id like any other — see `withBaseAsset` in lib/media/framing.ts. Omitting `coverScreens`
+       * here would leave a card an editor has framed rendering unframed, silently and only on this page,
+       * which is the failure the header of scripts/media-select-check.ts describes.
+       */
+      "coverId",
+      "coverScreens",
+      /**
+       * The SPINE — the picture the collapsed card shows — and its own framing, fetched the same way and
+       * for the same reasons as the cover above.
+       *
+       * Null on nearly every album, which is the resting state: the shelf then draws the cover in both
+       * states, exactly as it did before this column existed (see `GalleryAlbum.spineId` in the schema).
+       * Fetching it unconditionally costs one nullable join on a page that is already joining the cover;
+       * fetching it only for albums that have one is not expressible in a single query and would cost a
+       * second round trip to save nothing.
+       */
+      "spineId",
+      "spineScreens"
+    )
+    .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+    .include("spine", (spine) => spine.with(MEDIA_IMAGE))
+    /** The count, not the rows. An album of 300 pictures costs the same to list as one of three. */
+    .include("items", (items) => items.count())
+);
 
 /**
  * The stored framing of one of an album's two pictures, out of its JSONB column.
  *
- * A cast rather than a parse. `Prisma.JsonValue` carries no shape, and the render side is built to
+ * A cast rather than a parse. `JsonValue` carries no shape, and the render side is built to
  * tolerate that: every member of every bucket is read through optional access and `storedCrop`, so a
  * hand-edited row degrades to "nothing framed" rather than drawing a broken frame (lib/media/screens.ts).
  * The Zod schema at the studio's write boundary is what keeps a row this site wrote honest.
  */
-function albumFraming(value: Prisma.JsonValue | null | undefined): ScreenFraming | null {
+function albumFraming(value: JsonValue | null | undefined): ScreenFraming | null {
   return (value ?? null) as unknown as ScreenFraming | null;
 }
 
@@ -201,27 +205,26 @@ export default async function GalleryIndexPage({
   const features = await getSettingCached("features");
   if (!features.gallery) notFound();
 
-  const clauses: Prisma.GalleryAlbumWhereInput[] = [liveStatusWhere()];
-  if (category) clauses.push({ category });
-
   const yearNumber = year ? Number.parseInt(year, 10) : Number.NaN;
-  if (Number.isFinite(yearNumber)) {
+
+  const listed = db.orm.public.GalleryAlbum.where(liveStatusWhere())
+    .with((albums) => category !== null && albums.where({ category }))
     // A UTC range, matching how the year is DERIVED for the dropdown. Mixing a local-zone range with a
     // UTC-derived option list would drop the albums dated 1 January from the year that offers them.
-    clauses.push({
-      happenedOn: {
-        gte: new Date(Date.UTC(yearNumber, 0, 1)),
-        lt: new Date(Date.UTC(yearNumber + 1, 0, 1))
-      }
-    });
-  }
-
-  const where: Prisma.GalleryAlbumWhereInput = { AND: clauses };
+    .with(
+      (albums) =>
+        Number.isFinite(yearNumber) &&
+        albums.where((album) =>
+          and(
+            album.happenedOn.gte(new Date(Date.UTC(yearNumber, 0, 1))),
+            album.happenedOn.lt(new Date(Date.UTC(yearNumber + 1, 0, 1)))
+          )
+        )
+    );
 
   const [total, albums, calendar] = await Promise.all([
-    prisma.galleryAlbum.count({ where }),
-    prisma.galleryAlbum.findMany({
-      where,
+    listed.aggregate((rows) => ({ n: rows.count() })).then(({ n }) => n),
+    listed
       /**
        * Most recent first, then the editor's own order, then the title.
        *
@@ -230,22 +233,19 @@ export default async function GalleryIndexPage({
        * TOTAL — an unstable sort renders a different page on every request and reads as data changing
        * underneath the reader.
        */
-      orderBy: [
-        { happenedOn: { sort: "desc", nulls: "last" } },
-        { sortOrder: "asc" },
-        { title: "asc" }
-      ],
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: albumCardSelect
-    }),
+      .orderBy([
+        (album) => album.happenedOn.desc({ nulls: "last" }),
+        (album) => album.sortOrder.asc(),
+        (album) => album.title.asc()
+      ])
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .with(albumCardSelect)
+      .all(),
     // The filter options, from every live album rather than from the current page — two narrow columns.
     // Independent of the current filters on purpose: a dropdown that removed the other years as soon as
     // one was chosen would be a control that locks itself.
-    prisma.galleryAlbum.findMany({
-      where: liveStatusWhere(),
-      select: { category: true, happenedOn: true }
-    })
+    db.orm.public.GalleryAlbum.where(liveStatusWhere()).select("category", "happenedOn").all()
   ]);
 
   /**
@@ -315,7 +315,7 @@ export default async function GalleryIndexPage({
    */
   const shelfItems: ExpandOnHoverItem[] = albums.map((album, index) => {
     const when = albumMonth(album.happenedOn);
-    const count = album._count.items;
+    const count = album.items;
     const meta = [
       when,
       album.location?.trim() || null,
@@ -359,14 +359,14 @@ export default async function GalleryIndexPage({
     const face = (
       asset: typeof album.cover,
       id: string | null,
-      screens: Prisma.JsonValue | null
+      screens: JsonValue | null
     ) => ({
       imageSrc: mediaSrc(asset, 1080),
       alt: mediaAlt(asset),
       /**
        * The blur, carried through so the shelf's plain branch can draw it.
        *
-       * It is already on the row — `MEDIA_IMAGE_SELECT` fetches `blurDataUrl` for every picture — and
+       * It is already on the row — `MEDIA_IMAGE` fetches `blurDataUrl` for every picture — and
        * every other photograph on the site fades up from it. The shelf's hand-rolled `<Image>` was the
        * one place that dropped it, so covers arrived onto an empty grey card instead of onto a
        * recognisable smudge of themselves. See `blurDataUrl` on `ExpandOnHoverFace`.

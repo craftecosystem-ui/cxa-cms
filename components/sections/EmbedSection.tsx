@@ -40,7 +40,7 @@
  * an uploaded film whose asset has since been deleted from the library.
  */
 
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 import { TriangleAlert } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";

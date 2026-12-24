@@ -35,7 +35,7 @@
  * pair of 160px columns and the "opposite side of the line" reads as nothing at all.
  */
 
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { ProcessStage } from "@/components/sections/lazy-islands";

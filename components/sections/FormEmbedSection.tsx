@@ -42,7 +42,7 @@
  */
 
 import { useState } from "react";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 import { ExternalLink, FileInput, TriangleAlert } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";

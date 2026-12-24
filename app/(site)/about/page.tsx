@@ -57,7 +57,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { PageSection, Prisma } from "@prisma/client";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { ArrowRight, BookOpen, FolderKanban, Mail, MapPin, Microscope, Users } from "lucide-react";
 
 import { CountUp } from "@/components/motion/CountUp";
@@ -70,11 +70,13 @@ import { PageHero } from "@/components/site/PageHero";
 import { BreadcrumbJsonLd } from "@/components/site/Breadcrumbs";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
-import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
+import type { PageSection } from "@/lib/models";
 import { resolveSectionData } from "@/lib/sections/resolve";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached, getSettingsCached } from "@/lib/settings/service";
@@ -125,7 +127,7 @@ const BREADCRUMBS = [
  * It MUST come from lib/media/select.ts: a hand-written copy is how the crop columns came to be stored
  * and never rendered.
  */
-const mediaSelect = MEDIA_IMAGE_SELECT satisfies Prisma.MediaAssetSelect;
+const mediaSelect = MEDIA_IMAGE;
 
 /**
  * The columns a leadership card needs — written ONCE, because two different queries now feed the same
@@ -138,22 +140,25 @@ const mediaSelect = MEDIA_IMAGE_SELECT satisfies Prisma.MediaAssetSelect;
  * administrator who cared enough to configure it. It also keeps the two row types identical, which is what
  * lets `shownPeople` below be either of them without a cast.
  */
-const personSelect = {
-  id: true,
-  slug: true,
-  name: true,
-  designation: true,
-  department: true,
-  // The portrait's id and its framing beside the joined row: `pictureFromMap` resolves the base
-  // photograph out of the media map BY ID, like any bucket that names an alternate, so a row
-  // with the relation and no id cannot be framed at all (lib/media/screens.ts).
-  photoId: true,
-  photoScreens: true,
-  photo: { select: mediaSelect }
-} satisfies Prisma.PersonSelect;
+const personSelect = db.orm.public.Person.fragment((people) =>
+  people
+    .select(
+      "id",
+      "slug",
+      "name",
+      "designation",
+      "department",
+      // The portrait's id and its framing beside the joined row: `pictureFromMap` resolves the base
+      // photograph out of the media map BY ID, like any bucket that names an alternate, so a row
+      // with the relation and no id cannot be framed at all (lib/media/screens.ts).
+      "photoId",
+      "photoScreens"
+    )
+    .include("photo", (photo) => photo.with(mediaSelect))
+);
 
 /** One card's worth of a person, whichever of the two lists it arrived in. */
-type LeadershipPerson = Prisma.PersonGetPayload<{ select: typeof personSelect }>;
+type LeadershipPerson = CollectionRowOf<ReturnType<typeof personSelect>>;
 
 /**
  * The `Page` row, memoised for the duration of ONE request.
@@ -161,32 +166,22 @@ type LeadershipPerson = Prisma.PersonGetPayload<{ select: typeof personSelect }>
  * `generateMetadata` and the page component both need it, and React's `cache()` is what makes that one
  * query rather than two.
  *
- * `livePublishableWhere()` and NOT `liveStatusWhere()`: `Page` carries publishAt/unpublishAt, and using
- * the wrong one of the two is a leaked embargo in one direction and a Prisma runtime error in the other
+ * `livePublishable()` and NOT `liveStatusWhere()`: `Page` carries publishAt/unpublishAt, and using
+ * the wrong one of the two is a leaked embargo in one direction and a type error in the other
  * (contract §9).
  */
 const loadAboutPage = cache(async () =>
   // An unreachable database answers `null`, the same as "no such page" — and this page already
   // composes a complete default when the row is absent. `next build` renders it, so a throw here
   // would fail the deploy; see lib/prerender.ts for the argument at length.
-  prisma.page
-    .findFirst({
-    where: { ...livePublishableWhere(), slug: "about" },
-    select: {
-      id: true,
-      title: true,
-      seoTitle: true,
-      seoDescription: true,
-      seoNoIndex: true,
-      canonicalUrl: true,
-      publishedAt: true,
-      updatedAt: true,
-      seoImage: { select: mediaSelect },
-      // Full rows: `SectionRenderer` and `resolveSectionData` both take `PageSection` as it comes out
-      // of the database, payload included.
-      sections: { orderBy: { position: "asc" } }
-    }
-    })
+  db.orm.public.Page.where(livePublishable())
+    .where({ slug: "about" })
+    .select("id", "title", "seoTitle", "seoDescription", "seoNoIndex", "canonicalUrl", "publishedAt", "updatedAt")
+    .include("seoImage", (image) => image.with(mediaSelect))
+    // Full rows: `SectionRenderer` and `resolveSectionData` both take `PageSection` as it comes out
+    // of the database, payload included.
+    .include("sections", (sections) => sections.orderBy((section) => section.position.asc()))
+    .first()
     .catch((error: unknown) => {
       console.error(
         `[about] the page could not be read, so the built-in default is being shown. ` +
@@ -305,10 +300,10 @@ async function loadCuratedLeadership(
   // known: an empty `in` list matches nothing.
   if (personIds.length === 0) return [];
 
-  const people = await prisma.person.findMany({
-    where: { ...live, isVisible: true, id: { in: personIds } },
-    select: personSelect
-  });
+  const people = await db.orm.public.Person.where({ ...live, isVisible: true })
+    .where((person) => person.id.in(personIds))
+    .with(personSelect)
+    .all();
 
   // Built from the SETTING rather than from the rows, so an id that resolved to nothing costs a gap in the
   // numbering and nothing else — the people either side of a deleted colleague keep their places.
@@ -358,7 +353,7 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
         // to save one query on the installations that have curated a list. Both are issued instead, and on
         // a curated site the nine rows the automatic query returns are simply thrown away.
         loadCuratedLeadership(live),
-        prisma.person.findMany({
+        db.orm.public.Person
           // The FALLBACK list, in force only while nobody has configured one. FACULTY and SCIENTIST, which
           // is what "leadership" means in a research centre — and `leadershipBlurb` below says exactly
           // that, in so many words, whenever this list is the one on screen, so the SENTENCE under the
@@ -366,20 +361,23 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
           // heading itself is fixed on both paths; only the sentence beneath it branches.) `isVisible` is
           // a second, editor-facing switch beside publication state: somebody can have a citable page and
           // still be kept out of listings.
-          where: { ...live, isVisible: true, kind: { in: ["FACULTY", "SCIENTIST"] } },
+          .where({ ...live, isVisible: true })
+          .where((person) => person.kind.in(["FACULTY", "SCIENTIST"]))
           // The editors' own order (`Person.sortOrder`), ties broken on name exactly as that column
           // requires, so the ordering is TOTAL and the row does not reshuffle between requests. It has
           // nothing to do with the configured order above, which is a different question answered in a
           // different place.
-          orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }],
+          .orderBy([(person) => person.sortOrder.asc(), (person) => person.name.asc(), (person) => person.id.asc()])
           // One more than the cap, so "did this list stop early?" is a fact rather than a guess.
-          take: LEADERSHIP_LIMIT + 1,
-          select: personSelect
-        }),
-        prisma.researchArea.count({ where: live }),
-        prisma.project.count({ where: live }),
-        prisma.publication.count({ where: live }),
-        prisma.person.count({ where: { ...live, isVisible: true } })
+          .limit(LEADERSHIP_LIMIT + 1)
+          .with(personSelect)
+          .all(),
+        db.orm.public.ResearchArea.where(live).aggregate((rows) => ({ n: rows.count() })).then(({ n }) => n),
+        db.orm.public.Project.where(live).aggregate((rows) => ({ n: rows.count() })).then(({ n }) => n),
+        db.orm.public.Publication.where(live).aggregate((rows) => ({ n: rows.count() })).then(({ n }) => n),
+        db.orm.public.Person.where({ ...live, isVisible: true })
+          .aggregate((rows) => ({ n: rows.count() }))
+          .then(({ n }) => n)
       ]),
     // Positionally matched to the reads above: the shipped defaults, neither leadership list, and zero for
     // every count. `SETTINGS_DEFAULTS` carries an EMPTY `leadership.personIds`, so a build that fell back
@@ -449,7 +447,7 @@ async function ComposedAboutPage({ title }: { title: string | null }) {
    * It reads `shownPeople`, never either list by name, which is what makes it right for whichever of the
    * two is in force — the configured one included, where every row IS drawn and nothing is spare.
    *
-   * The cast is deliberate: `Prisma.JsonValue` carries no shape, the studio's route validates the value
+   * The cast is deliberate: `JsonValue` carries no shape, the studio's route validates the value
    * with `screenFramingField()` on the way in, and the resolver reads every bucket defensively.
    */
   const shownFramings = shownPeople.map(

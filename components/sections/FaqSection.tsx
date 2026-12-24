@@ -34,7 +34,7 @@
  * A heading an editor cleared is taken OFF SCREEN rather than invented; see the comment on it below.
  */
 
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { FaqList } from "@/components/sections/lazy-islands";

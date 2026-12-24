@@ -52,7 +52,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
 
 import { basemapAttribution, mapTilerStyleUrl, rasterBasemapStyle } from "@/lib/geo/basemap";

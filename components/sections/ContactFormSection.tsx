@@ -36,7 +36,7 @@
  */
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 import { CheckCircle2, Send, TriangleAlert } from "lucide-react";
 
 import { Reveal } from "@/components/motion";

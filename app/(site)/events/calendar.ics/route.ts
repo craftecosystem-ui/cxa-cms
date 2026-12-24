@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 
 import { notFound, parseQuery, route } from "@/lib/api";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   ICS_CONTENT_TYPE,
   buildEventCalendar,
@@ -80,23 +79,25 @@ const querySchema = z.object({
 });
 
 /** Every column `CalendarEvent` needs, and no more. `body` is only read when there is no summary. */
-const calendarSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  summary: true,
-  body: true,
-  mode: true,
-  venue: true,
-  address: true,
-  latitude: true,
-  longitude: true,
-  onlineUrl: true,
-  startsAt: true,
-  endsAt: true,
-  updatedAt: true
-} satisfies Prisma.CoeEventSelect;
+const calendarSelect = db.orm.public.CoeEvent.fragment((events) =>
+  events.select(
+    "id",
+    "slug",
+    "title",
+    "subtitle",
+    "summary",
+    "body",
+    "mode",
+    "venue",
+    "address",
+    "latitude",
+    "longitude",
+    "onlineUrl",
+    "startsAt",
+    "endsAt",
+    "updatedAt"
+  )
+);
 
 function icsResponse(body: string, filename: string): NextResponse {
   return new NextResponse(body, {
@@ -128,10 +129,7 @@ export const GET = route(async (request: Request) => {
   const now = new Date();
 
   if (slug) {
-    const event = await prisma.coeEvent.findFirst({
-      where: { slug, ...liveStatusWhere() },
-      select: calendarSelect
-    });
+    const event = await db.orm.public.CoeEvent.where({ slug, ...liveStatusWhere() }).with(calendarSelect).first();
 
     // The same answer the event page gives an unknown or unpublished slug: this address holds nothing.
     if (!event) {
@@ -147,17 +145,18 @@ export const GET = route(async (request: Request) => {
     return icsResponse(body, icsFileName(event.slug));
   }
 
-  // Two queries rather than `take: FEED_LIMIT + 1`: the second only proves there is more, and the name
+  // Two queries rather than `limit(FEED_LIMIT + 1)`: the second only proves there is more, and the name
   // of the calendar is owed the real number of events that did not fit.
   const [total, events] = await Promise.all([
-    prisma.coeEvent.count({ where: liveStatusWhere() }),
-    prisma.coeEvent.findMany({
-      where: liveStatusWhere(),
+    db.orm.public.CoeEvent.where(liveStatusWhere())
+      .aggregate((events) => ({ n: events.count() }))
+      .then(({ n }) => n),
+    db.orm.public.CoeEvent.where(liveStatusWhere())
       // Newest first, so the cap below drops the oldest. See the header.
-      orderBy: { startsAt: "desc" },
-      take: FEED_LIMIT,
-      select: calendarSelect
-    })
+      .orderBy((event) => event.startsAt.desc())
+      .limit(FEED_LIMIT)
+      .with(calendarSelect)
+      .all()
   ]);
 
   const omitted = Math.max(0, total - events.length);

@@ -62,8 +62,14 @@
  */
 
 import type { Metadata } from "next";
-import type { Prisma } from "@prisma/client";
 import { notFound } from "next/navigation";
+import {
+  and,
+  or,
+  type Condition,
+  type ModelAccessor,
+  type ModelCallbackTools
+} from "@prisma/orm-postgres/orm-client";
 import { Compass, SearchX } from "lucide-react";
 
 import { Reveal } from "@/components/motion";
@@ -80,15 +86,17 @@ import { ResultSummary } from "@/components/site/ResultSummary";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { kalaVigyanScienceHref } from "@/lib/kalavigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { MEDIA_IMAGE } from "@/lib/media/select";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
+import { contains, textList } from "@/lib/sql";
 import { clamp, slugify } from "@/lib/utils";
 import { prerenderSafe } from "@/lib/prerender";
+import type { Contract } from "@/prisma/contract.d";
 
 const EXPLORER_PATH = "/craft-explorer";
 
@@ -115,6 +123,11 @@ interface CraftExplorerPageProps {
   /** A Promise in Next 15: `searchParams` is awaited, never read synchronously. */
   searchParams: Promise<SearchParams>;
 }
+
+type CraftClause = (
+  craft: ModelAccessor<Contract, "Craft", "public">,
+  tools: ModelCallbackTools<Contract, "Craft", "public">
+) => Condition<Contract>;
 
 export async function generateMetadata(): Promise<Metadata> {
   /**
@@ -160,10 +173,15 @@ function intValue(value: string | string[] | undefined): number | null {
 
 interface ValueFacet {
   options: FilterOption[];
-  /** Slug → every stored spelling that slugs to it. This is what the `hasSome` filter is built from. */
+  /** Slug → every stored spelling that slugs to it. This is what the overlap (`&&`) filter is built from. */
   spellings: Map<string, string[]>;
   /** How many distinct values exist in total, so a capped option list can say what it left out. */
   distinct: number;
+}
+
+/** A `String[]` column as Prisma 8 types it (the list and each member nullable), as the list it holds. */
+function textValues(values: readonly (string | null)[] | null): string[] {
+  return (values ?? []).filter((value): value is string => value !== null);
 }
 
 function tallyValues(rows: ReadonlyArray<readonly string[]>): ValueFacet {
@@ -268,48 +286,48 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
   if (!features.craftExplorer) notFound();
 
   const live = liveStatusWhere();
+  const published = db.orm.public.Craft.where(live);
 
   const [totalPublished, datedCount, extremes, scan, regionRows, schoolRows] = await prerenderSafe(
     "craft-explorer facets",
     () =>
       Promise.all([
-          prisma.craft.count({ where: live }),
-          prisma.craft.count({ where: { ...live, originYear: { not: null } } }),
+          published.aggregate((crafts) => ({ n: crafts.count() })).then(({ n }) => n),
+          published
+            .where((craft) => craft.originYear.isNotNull())
+            .aggregate((crafts) => ({ n: crafts.count() }))
+            .then(({ n }) => n),
           // Exact bounds, rather than the bounds of the capped scan below: the scrubber's ends must be the
           // real ends of the archive or a craft becomes unreachable by year.
-          prisma.craft.aggregate({
-            where: live,
-            _min: { originYear: true },
-            _max: { originYear: true }
-          }),
-          prisma.craft.findMany({
-            where: live,
+          published.aggregate((crafts) => ({
+            min: crafts.min("originYear"),
+            max: crafts.max("originYear")
+          })),
+          published
             // Narrow on purpose: this is a scan of the whole corpus and it must not pull bodies or media.
-            select: { materials: true, techniques: true, originYear: true },
-            orderBy: { slug: "asc" },
-            take: FACET_SCAN
-          }),
+            .select("materials", "techniques", "originYear")
+            .orderBy((craft) => craft.slug.asc())
+            .limit(FACET_SCAN)
+            .all(),
           // Taxonomy tables, filtered to the entries that actually hold something published — a region with
           // nothing in it is an option that can only ever produce an empty list.
-          prisma.craftRegion.findMany({
-            where: { crafts: { some: live } },
-            select: { slug: true, name: true },
-            orderBy: { name: "asc" }
-          }),
-          prisma.craftSchool.findMany({
-            where: { crafts: { some: live } },
-            select: { slug: true, name: true },
-            orderBy: { name: "asc" }
-          })
+          db.orm.public.CraftRegion.where((region) => region.crafts.some(live))
+            .select("slug", "name")
+            .orderBy((region) => region.name.asc())
+            .all(),
+          db.orm.public.CraftSchool.where((school) => school.crafts.some(live))
+            .select("slug", "name")
+            .orderBy((school) => school.name.asc())
+            .all()
       ]),
-    // `extremes` is an aggregate, and its EMPTY shape is `{ _min: {…null}, _max: {…null} }` rather than
-  // `null` — the same answer Prisma gives for a table with no rows, which is exactly the state a
-  // fallback should imitate.
-  [0, 0, { _min: { originYear: null }, _max: { originYear: null } }, [], [], []]
+    // `extremes` is an aggregate, and its EMPTY shape is `{ min: null, max: null }` rather than `null` —
+    // the same answer an aggregate gives for a table with no rows, which is exactly the state a fallback
+    // should imitate.
+    [0, 0, { min: null, max: null }, [], [], []]
   );
 
-  const materialFacet = tallyValues(scan.map((row) => row.materials));
-  const techniqueFacet = tallyValues(scan.map((row) => row.techniques));
+  const materialFacet = tallyValues(scan.map((row) => textValues(row.materials)));
+  const techniqueFacet = tallyValues(scan.map((row) => textValues(row.techniques)));
 
   const facets: CraftFilterFacets = {
     regions: regionRows.map((row) => ({ value: row.slug, label: row.name })),
@@ -324,8 +342,8 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
   const materialSlugs = allValues(params[CRAFT_PARAMS.material]);
   const techniqueSlugs = allValues(params[CRAFT_PARAMS.technique]);
 
-  const corpusMin = extremes._min.originYear ?? 0;
-  const corpusMax = extremes._max.originYear ?? 0;
+  const corpusMin = extremes.min ?? 0;
+  const corpusMax = extremes.max ?? 0;
   const requestedFrom = intValue(params[CRAFT_PARAMS.from]);
   const requestedTo = intValue(params[CRAFT_PARAMS.to]);
   const boundedFrom = requestedFrom === null ? corpusMin : clamp(requestedFrom, corpusMin, corpusMax);
@@ -336,72 +354,90 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
   const narrowedByYear = datedCount > 0 && (windowFrom > corpusMin || windowTo < corpusMax);
 
   // Everything except the year window, so the counts below can say what the window itself excluded.
-  const baseWhere: Prisma.CraftWhereInput = { ...live };
-  if (regionSlug) baseWhere.region = { slug: regionSlug };
-  if (schoolSlug) baseWhere.school = { slug: schoolSlug };
+  const clauses: CraftClause[] = [];
+  if (regionSlug) clauses.push((craft) => craft.region.some((region) => region.slug.eq(regionSlug)));
+  if (schoolSlug) clauses.push((craft) => craft.school.some((school) => school.slug.eq(schoolSlug)));
 
   const materialSpellings = spellingsFor(materialFacet, materialSlugs);
-  if (materialSpellings.length > 0) baseWhere.materials = { hasSome: materialSpellings };
+  if (materialSpellings.length > 0) {
+    clauses.push((craft, { fns }) => fns.raw`${craft.materials} && ${textList(materialSpellings)}`.returns("pg/bool@1"));
+  }
   const techniqueSpellings = spellingsFor(techniqueFacet, techniqueSlugs);
-  if (techniqueSpellings.length > 0) baseWhere.techniques = { hasSome: techniqueSpellings };
-
-  if (query.length > 0) {
-    // `mode: "insensitive"` on every leg: a reader typing "bagru" must find "Bagru". The local-language
-    // name is included, so somebody who knows the craft by its own name finds it.
-    baseWhere.OR = [
-      { name: { contains: query, mode: "insensitive" } },
-      { localName: { contains: query, mode: "insensitive" } },
-      { summary: { contains: query, mode: "insensitive" } },
-      { originNote: { contains: query, mode: "insensitive" } },
-      { region: { name: { contains: query, mode: "insensitive" } } },
-      { school: { name: { contains: query, mode: "insensitive" } } }
-    ];
+  if (techniqueSpellings.length > 0) {
+    clauses.push((craft, { fns }) => fns.raw`${craft.techniques} && ${textList(techniqueSpellings)}`.returns("pg/bool@1"));
   }
 
-  const where: Prisma.CraftWhereInput = narrowedByYear
-    ? { ...baseWhere, originYear: { gte: windowFrom, lte: windowTo } }
+  if (query.length > 0) {
+    // `ilike` on every leg: a reader typing "bagru" must find "Bagru". The local-language name is
+    // included, so somebody who knows the craft by its own name finds it.
+    const pattern = contains(query);
+    clauses.push((craft) =>
+      or(
+        craft.name.ilike(pattern),
+        craft.localName.ilike(pattern),
+        craft.summary.ilike(pattern),
+        craft.originNote.ilike(pattern),
+        craft.region.some((region) => region.name.ilike(pattern)),
+        craft.school.some((school) => school.name.ilike(pattern))
+      )
+    );
+  }
+
+  const baseWhere = clauses.reduce((crafts, clause) => crafts.where(clause), published);
+
+  const where = narrowedByYear
+    ? baseWhere.where((craft) => and(craft.originYear.gte(windowFrom), craft.originYear.lte(windowTo)))
     : baseWhere;
 
   const [matched, rows, datedBeforeWindow, undatedDropped] = await prerenderSafe(
     "craft-explorer results",
     () =>
       Promise.all([
-          prisma.craft.count({ where }),
-          prisma.craft.findMany({
-            where,
+          where.aggregate((crafts) => ({ n: crafts.count() })).then(({ n }) => n),
+          where
             // Total and stable: region, then name, then the unique slug. The ordinals depend on it.
-            orderBy: [{ region: { name: "asc" } }, { name: "asc" }, { slug: "asc" }],
-            take: LIST_LIMIT,
-            select: {
-              id: true,
-              slug: true,
-              name: true,
-              localName: true,
-              localNameLang: true,
-              summary: true,
-              originYear: true,
-              originNote: true,
-              materials: true,
-              latitude: true,
-              longitude: true,
-              region: { select: { name: true } },
-              school: { select: { name: true } },
+            .orderBy([
+              (craft) => craft.region.name.asc(),
+              (craft) => craft.name.asc(),
+              (craft) => craft.slug.asc()
+            ])
+            .limit(LIST_LIMIT)
+            .select(
+              "id",
+              "slug",
+              "name",
+              "localName",
+              "localNameLang",
+              "summary",
+              "originYear",
+              "originNote",
+              "materials",
+              "latitude",
+              "longitude",
               // `coverId` beside the row itself, because the framing resolver looks the base photograph
               // up by id in the same map it looks an alternate up in — see `pictureFromMap`.
-              coverId: true,
-              coverScreens: true,
-              cover: { select: MEDIA_IMAGE_SELECT }
-            }
-          }),
+              "coverId",
+              "coverScreens"
+            )
+            .include("region", (region) => region.select("name"))
+            .include("school", (school) => school.select("name"))
+            .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+            .all(),
           // How many DATED crafts the other filters matched, so the difference from `matched` is exactly what
           // the year window excluded. Only worth asking when a window is in force.
           narrowedByYear
-            ? prisma.craft.count({ where: { ...baseWhere, originYear: { not: null } } })
+            ? baseWhere
+                .where((craft) => craft.originYear.isNotNull())
+                .aggregate((crafts) => ({ n: crafts.count() }))
+                .then(({ n }) => n)
             : Promise.resolve(0),
           // Asked ALWAYS, and against `baseWhere` rather than the corpus: the scrubber's sentence is about the
           // crafts these filters matched, not about the archive as a whole, and a number that silently
           // switched between those two meanings would be worse than no number.
-          prisma.craft.count({ where: { ...baseWhere, originYear: null } })
+          baseWhere
+            .where({ originYear: null })
+            .aggregate((crafts) => ({ n: crafts.count() }))
+            .then(({ n }) => n)
       ]),
     [0, [], 0, 0]
   );
@@ -430,7 +466,7 @@ export default async function CraftExplorerPage({ searchParams }: CraftExplorerP
     schoolName: row.school?.name ?? null,
     originYear: row.originYear,
     originNote: row.originNote,
-    materials: row.materials,
+    materials: textValues(row.materials),
     latitude: row.latitude,
     longitude: row.longitude,
     cover: row.cover,

@@ -60,7 +60,7 @@
  * download on a phone by accident — the same rule `DownloadsSection` states for the file store.
  */
 
-import type { PageSection } from "@prisma/client";
+import type { PageSection } from "@/lib/models";
 import { Download, FileText, Presentation, TriangleAlert, type LucideIcon } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";

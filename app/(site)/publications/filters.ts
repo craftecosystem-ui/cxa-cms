@@ -8,8 +8,9 @@
  * one of them gained a filter, and the failure is silent: the reader narrows to one year, presses
  * download, and gets a bibliography of the whole corpus. A citation error is not a cosmetic bug.
  *
- * So both import from here, and the export route builds its query from `publicationWhere()` — the
- * same function, given the same parsed object.
+ * So both import from here, and both build their query from this module — the listing from
+ * `publicationQuery()`, the export route from `publicationWhere()` until it moves to Prisma 8 and takes
+ * `publicationQuery()` too — given the same parsed object.
  *
  * It is colocated inside `app/(site)/publications/` rather than in `lib/` because nothing outside
  * these three files (the listing, the publication page, the export route) has any business knowing
@@ -17,17 +18,22 @@
  * directory as routes, so a plain module here is just a module.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
- * NO `server-only`, and no Prisma VALUE import — only types, which are erased. That is deliberate:
- * this module is imported by Server Components and by a route handler, and keeping it free of a
- * runtime dependency on the Prisma client means a mistake in an import graph produces a type error
- * rather than a bundling one.
+ * NO `server-only`, but SERVER CODE ONLY: `publicationQuery()` reads through the database client, so
+ * this module must never be imported by a client component. It is imported by Server Components, by a
+ * route handler and by the newsletter's server-side resolver, and nothing else. A client screen that
+ * needs the kind labels keeps its own copy (see `PUBLICATION_KIND_LABELS`).
  */
 
-import type { Prisma, PublicationKind } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+import { or, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
 import { formatCitation, type CitablePublication, type CitationStyle } from "@/lib/citation";
 import { liveStatusWhere } from "@/lib/content";
+import { db } from "@/lib/db";
+import type { PublicationKind } from "@/lib/enums";
+import { contains } from "@/lib/sql";
 import { slugify } from "@/lib/utils";
+import type { Contract } from "@/prisma/contract.d";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Vocabulary
@@ -64,7 +70,7 @@ export const PUBLICATION_KIND_LABELS: Record<PublicationKind, string> = {
  * appended them last for a migration's convenience, not a reader's.
  *
  * ⚠ NOTHING CONSUMES THIS TODAY, so keeping it complete is a discipline rather than a behaviour. The
- * listing's kind chips are built from a `groupBy(["kind"])` with `orderBy: { kind: "asc" }`
+ * listing's kind chips are built from a `groupBy("kind")` ordered by `kind.asc()`
  * (app/(site)/publications/page.tsx), which sorts by the Postgres enum's DECLARATION order and omits
  * kinds nothing is filed under — so a new kind reaches the chips on its own, at the end of the row,
  * the moment one publication uses it. This array is the answer to "what order SHOULD they be in", kept
@@ -167,8 +173,8 @@ export interface PublicationFilters {
    *
    * ⚠ LOAD-BEARING. `?kind=BANANA` parses to zero recognised kinds, and a `where` that simply omitted
    * the filter would answer with the whole corpus while the filter chip on screen still said
-   * "Type: BANANA" — the list and its own summary disagreeing. With this flag the `where` becomes
-   * `kind: { in: [] }`, which Prisma compiles to a false predicate, so an unrecognised filter matches
+   * "Type: BANANA" — the list and its own summary disagreeing. With this flag the filter becomes
+   * `kind.in([])` (`kind: { in: [] }` in Prisma 7), a false predicate, so an unrecognised filter matches
    * nothing. That is the honest reading: no publication is a BANANA.
    */
   kindRequested: boolean;
@@ -342,6 +348,61 @@ export function publicationWhere(filters: PublicationFilters): Prisma.Publicatio
   }
 
   return where;
+}
+
+/**
+ * The live publications a filter set matches, as a Prisma 8 collection — `publicationWhere()` in
+ * Prisma 8's spelling, and the one the listing reads. The caller adds the order, the window and the
+ * columns.
+ *
+ * Every rule above holds here: it starts from `liveStatusWhere()`; `in([])` matches nothing, so an
+ * unrecognised kind or year narrows to nothing (see `kindRequested`); each condition is its own
+ * `.where()`, and chained `.where()` calls AND together, so the search's `or` cannot widen the
+ * publication-state filter. `contains()` escapes the reader's `%` and `_`, as Prisma 7's `contains`
+ * did, and `ilike` is the case-insensitive match `mode: "insensitive"` asked for.
+ */
+export function publicationQuery(filters: PublicationFilters) {
+  const pattern = contains(filters.q);
+  return db.orm.public.Publication.where(liveStatusWhere())
+    .with((rows) => filters.kindRequested && rows.where((row) => row.kind.in(filters.kinds)))
+    .with((rows) => filters.yearRequested && rows.where((row) => row.year.in(filters.years)))
+    .with(
+      (rows) =>
+        filters.areas.length > 0 &&
+        rows.where((row) => row.researchArea.some((area) => area.slug.in(filters.areas)))
+    )
+    .with(
+      (rows) =>
+        filters.authors.length > 0 &&
+        rows.where((row) =>
+          row.authors.some((link) => link.person.some((person) => person.slug.in(filters.authors)))
+        )
+    )
+    .with(
+      (rows) =>
+        filters.q.length > 0 &&
+        rows.where((row) => or(row.title.ilike(pattern), row.abstract.ilike(pattern)))
+    );
+}
+
+type PublicationColumns = ModelAccessor<Contract, "Publication", "public">;
+
+const byYearDesc = (row: PublicationColumns) => row.year.desc();
+const byYearAsc = (row: PublicationColumns) => row.year.asc();
+const byTitle = (row: PublicationColumns) => row.title.asc();
+const byId = (row: PublicationColumns) => row.id.asc();
+
+/** `publicationOrderBy()` in Prisma 8's spelling — the same keys, the same total order. */
+export function publicationOrder(sort: PublicationSort) {
+  switch (sort) {
+    case "year-asc":
+      return [byYearAsc, byTitle, byId];
+    case "title":
+      return [byTitle, byYearDesc, byId];
+    case "year-desc":
+    default:
+      return [byYearDesc, byTitle, byId];
+  }
 }
 
 /**

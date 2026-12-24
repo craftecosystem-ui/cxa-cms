@@ -14,8 +14,8 @@
  * venue then go in the `meta` line, which is the slot the design gives to one qualifying fact.
  *
  * THE PUBLICATION FILTER IS THE PAGE'S OWN, SPREAD UNCHANGED — `liveStatusWhere()`. `Publication`
- * carries only `status`, so `livePublishableWhere()` would name columns this model does not have and
- * throw at request time (contract §9). A draft publication's title rasterised into a PNG is a leak
+ * carries only `status`, so `livePublishable()` would name columns this model does not have and would
+ * not compile here (contract §9). A draft publication's title rasterised into a PNG is a leak
  * `npm run leak-check` cannot grep for, because it greps HTML and this returns an image.
  *
  * NO DOI ON THE CARD. It is the one string on this record a reader must be able to copy exactly, and a
@@ -27,7 +27,7 @@ import { ImageResponse } from "next/og";
 
 import { PUBLICATION_KIND_LABELS } from "../filters";
 import { liveStatusWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { siteName } from "@/lib/env";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, loadCardRecord, recordCard } from "@/lib/og/card";
 
@@ -68,10 +68,9 @@ export default async function PublicationSocialCard({ params }: CardProps) {
   const { slug } = await params;
 
   const publication = await loadCardRecord("publication", () =>
-    prisma.publication.findFirst({
-      where: { ...liveStatusWhere(), slug },
-      select: { kind: true, title: true, authorLine: true, venue: true, year: true }
-    })
+    db.orm.public.Publication.where({ ...liveStatusWhere(), slug })
+      .select("kind", "title", "authorLine", "venue", "year")
+      .first()
   );
 
   return new ImageResponse(
