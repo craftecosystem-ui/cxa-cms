@@ -64,7 +64,7 @@ export type LanguageCode = keyof typeof LANGUAGES;
  * `npm run messages-check` says when it is, and the typecheck then names the one other place that
  * must list it (the catalogue registry in lib/i18n/messages/index.ts).
  */
-export const LOCALES = ["en", "hi", "bn"] as const satisfies readonly LanguageCode[];
+export const LOCALES = ["en", "hi", "bn", "brx", "doi", "gu", "kn", "kok", "ks", "mai", "ml", "mr", "ne", "pa", "sa", "sd", "ta", "te", "ur"] as const satisfies readonly LanguageCode[];
 export type Locale = (typeof LOCALES)[number];
 
 /** Every served language but English: the ones with a URL prefix. A tuple, so `z.enum` takes it. */
