@@ -69,7 +69,20 @@ const INVERTING = [
   "surface-200",
   "surface-300",
   "bg-0",
-  "card"
+  "card",
+  "action",
+  "action-hover",
+  "action-ink",
+  "brow",
+  "field-border",
+  "wash",
+  "chip",
+  "chip-ink",
+  "stitch",
+  "ok",
+  "ok-bg",
+  "err",
+  "err-bg"
 ] as const;
 
 /**
@@ -261,7 +274,7 @@ function checkTokenList(): string[] {
   );
 
   // Gradients and shadows are not colours a class can pair with text, so they are not our business.
-  const IGNORED = new Set(["grad-mesh"]);
+  const IGNORED = new Set(["grad-mesh", "ds-shadow", "stitch-alpha"]);
   const known = new Set<string>(INVERTING);
 
   for (const token of declared) {

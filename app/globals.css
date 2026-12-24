@@ -185,6 +185,12 @@
 
   --color-bg-0: rgb(var(--bg-0));
 
+  --color-action: rgb(var(--action));
+  --color-action-hover: rgb(var(--action-hover));
+  --color-action-ink: rgb(var(--action-ink));
+  --color-brow: rgb(var(--brow));
+  --color-field-border: rgb(var(--field-border));
+
   --color-field-50: rgb(var(--surface-50));
   --color-field-100: rgb(var(--surface-100));
   --color-field-200: rgb(var(--surface-200));
@@ -1338,6 +1344,22 @@
     --ink-500: 97 93 122; /* #615d7a */
     --ink-300: 167 163 188; /* #a7a3bc */
 
+    --action: 118 44 177;
+    --action-hover: 95 28 147;
+    --action-ink: 255 255 255;
+    --brow: 138 86 0;
+    --field-border: 132 127 155;
+    --wash: 249 245 255;
+    --chip: 242 233 254;
+    --chip-ink: 95 28 147;
+    --stitch: 227 207 154;
+    --stitch-alpha: 1;
+    --ok: 21 128 61;
+    --ok-bg: 220 252 231;
+    --err: 185 28 28;
+    --err-bg: 254 226 226;
+    --ds-shadow: 0 1px 2px rgba(46, 16, 101, 0.06), 0 8px 32px rgba(46, 16, 101, 0.08);
+
     /* Derived aliases — they follow the triplets into whichever theme is active. */
     --background: rgb(var(--bg-0));
     --foreground: rgb(var(--ink-900));
@@ -1424,6 +1446,22 @@
     --ink-700: 208 203 223; /* #d0cbdf */
     --ink-500: 158 152 178; /* #9e98b2 */
     --ink-300: 110 104 132; /* #6e6884 */
+
+    --action: 214 182 251;
+    --action-hover: 231 213 254;
+    --action-ink: 47 13 75;
+    --brow: 238 201 118;
+    --field-border: 138 131 163;
+    --wash: 30 21 48;
+    --chip: 44 33 66;
+    --chip-ink: 231 213 254;
+    --stitch: 238 201 118;
+    --stitch-alpha: 0.32;
+    --ok: 134 239 172;
+    --ok-bg: 18 48 31;
+    --err: 252 165 165;
+    --err-bg: 58 20 24;
+    --ds-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 32px rgba(0, 0, 0, 0.35);
 
     /* The mesh backdrop needs more punch to read against a dark canvas. */
     --grad-mesh:
