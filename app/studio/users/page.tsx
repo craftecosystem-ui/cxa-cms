@@ -77,14 +77,10 @@ export default async function StudioUsersPage() {
   ]);
 
   /**
-   * Whether an INVITATION can be delivered by email.
-   *
-   * Still `false`: `app/api/studio/users/route.ts` does not send invitations, so the screen offers a
-   * one-off link to pass on by hand. A screen that promised an email nobody would receive would leave a
-   * colleague waiting for days. ⚠ When that route starts sending through lib/auth/auth-mail.ts, this is
-   * the line to change.
+   * Whether an INVITATION is delivered by email: `app/api/studio/users/route.ts` sends it through
+   * lib/auth/auth-mail.ts when account mail is set up, and hands the link back when it is not.
    */
-  const canSendEmail = false;
+  const canSendEmail = authMailInfo().configured;
 
   /**
    * Whether a PASSWORD LINK can be emailed — Amazon SES set up for account mail (lib/auth/auth-mail.ts).

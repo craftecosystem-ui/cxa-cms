@@ -1,6 +1,7 @@
 import "server-only";
 
 import { authEmailConfigured, authEmailEnv, siteName, siteUrl } from "@/lib/env";
+import { CENTRE_NAME } from "@/lib/newsletter/email-kit";
 import { renderAccountEmail } from "@/lib/newsletter/email-layout";
 import { createSesTransactionalMailer, type TransactionalMailer } from "@/lib/newsletter/mailer-ses";
 
@@ -129,4 +130,35 @@ export function renderPasswordResetEmail(input: {
   });
 
   return { subject: `Set a new password for the ${site} studio`, text: rendered.text, html: rendered.html };
+}
+
+/** The invitation a new studio account receives: one link, to choose a password. */
+export function renderInvitationEmail(input: {
+  name: string;
+  link: string;
+  ttlHours: number;
+  roleLabel: string;
+}): RenderedAccountEmail {
+  const origin = siteUrl();
+  const hours = `${input.ttlHours} hour${input.ttlHours === 1 ? "" : "s"}`;
+
+  const rendered = renderAccountEmail({
+    title: "Choose a password for your studio account",
+    preheader: `The link works once and stops working after ${hours}.`,
+    intro: [
+      `Hello ${input.name},`,
+      `An administrator has made you an account on the studio of the ${CENTRE_NAME} website, as ${/^[aeiou]/i.test(input.roleLabel) ? "an" : "a"} ${input.roleLabel.toLowerCase()}. The studio is where the Centre's pages, news and events are edited.`,
+      `Choose a password using the button below. The link works once, and stops working after ${hours} or as soon as a password is set, whichever comes first. You sign in with this email address.`
+    ],
+    action: { label: "Choose a password", url: input.link },
+    outro: [
+      "If you were not expecting this, you can ignore this email. Nobody can sign in to the account until a password is chosen through this link.",
+      "Nobody from the Centre will ever ask you for your password."
+    ],
+    reason: `Sent because an administrator made a studio account for this address on the ${CENTRE_NAME} website.`,
+    siteName: CENTRE_NAME,
+    siteOrigin: origin
+  });
+
+  return { subject: `Your studio account for the ${CENTRE_NAME} website`, text: rendered.text, html: rendered.html };
 }

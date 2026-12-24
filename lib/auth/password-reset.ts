@@ -189,7 +189,7 @@ export async function recordAdminReset(
 }
 
 /** Why an email was not sent, as a sentence an administrator can act on. Never contains an address. */
-function sendFailureSentence(error: unknown): string {
+export function sendFailureSentence(error: unknown): string {
   if (error instanceof MailSendError && error.disposition === "halt") {
     return (
       `Amazon SES refused to send it (${error.code}) — usually the sending address is not verified yet, or ` +

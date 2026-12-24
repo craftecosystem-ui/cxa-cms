@@ -124,12 +124,6 @@ The customer-facing copy sweep (2026-10-10) took every sentence off the public s
 admitted a missing feature or a known defect. The facts did not go away; they are kept here, with the
 fix each one needs.
 
-- **Invitation links are still handed to the administrator to pass on.** Password links are emailed
-  since 2026-10-11 ("Forgot your password?" and **Users → Email them a password link**, through
-  `lib/auth/auth-mail.ts`), but a new account's invitation is not: `app/studio/users/page.tsx` still sets
-  `canSendEmail = false` for invitations and `app/api/studio/users/route.ts` returns the link instead of
-  sending it. Fix: send the invitation through the same transactional mailer, then flip that flag.
-  Event registrations are in the same position (`app/(site)/events/[slug]/page.tsx`).
 - **The redirects screen's "Followed" count under-counts.** `findPageRedirect()` in `lib/pages.ts` runs
   inside a render (prerender included) and deliberately does not write, so a working redirect can read
   0. Fix: count on the way through, in the proxy or a route handler, never in a render.

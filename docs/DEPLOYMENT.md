@@ -68,7 +68,7 @@ Set these for **Production**, **Preview** and **Development** unless a row says 
 | `NEWSLETTER_FROM_ADDRESS` | runtime | The From address — an identity verified in SES. ⚠ See §1.9 on why it should be on a domain the Centre controls. |
 | `NEWSLETTER_FROM_NAME` | runtime | Optional. The From display name; defaults to `NEXT_PUBLIC_SITE_NAME`. |
 | `SES_CONFIGURATION_SET` | runtime | Optional. An SES configuration set to send through. |
-| `AUTH_EMAIL_FROM_ADDRESS`, `AUTH_EMAIL_FROM_NAME` | runtime | Optional. The From line for **password-reset email** (“Forgot your password?” and Users → “Email them a password link”); each falls back to `NEWSLETTER_FROM_ADDRESS` / `NEWSLETTER_FROM_NAME`. Same SES keys and region. §1.9. |
+| `AUTH_EMAIL_FROM_ADDRESS`, `AUTH_EMAIL_FROM_NAME` | runtime | Optional. The From line for **account mail**: password links (“Forgot your password?” and Users → “Email them a password link”), invitations to new studio accounts, and event registration receipts; each falls back to `NEWSLETTER_FROM_ADDRESS` / `NEWSLETTER_FROM_NAME`. Same SES keys and region. §1.9. |
 | `NEWSLETTER_DRAIN_SECRET` | runtime | **Secret.** The bearer the GitHub Actions drain schedule presents to `/api/cron/newsletter-drain` (Vercel's daily fallback cron presents `CRON_SECRET`). The same value goes in the repository secret of the same name. §1.7. |
 | `SES_FEEDBACK_TOPIC_ARNS` | runtime | Optional, comma-separated. The SNS topics whose bounce/complaint notifications are accepted; defaults to `arn:aws:sns:ap-south-1:626159998512:ses-feedback`. §1.9. |
 | `MEDIA_PURGE_AFTER_DAYS` | runtime | Defaults to 30. |
@@ -393,6 +393,15 @@ send it **immediately** through `createSesTransactionalMailer` (`lib/auth/auth-m
 newsletter outbox, never subject to newsletter consent, bounce state or unsubscribe, with no
 `List-Unsubscribe` header, no tracking pixel and the link written verbatim. The link's origin is always
 `NEXT_PUBLIC_SITE_URL`, never the request's `Host`.
+
+**Invitations and registration receipts (added 2026-12-24)** go the same way. **Users → Invite somebody**
+emails the new account its 72-hour set-password link (`renderInvitationEmail`), and returns the link to
+the administrator only when account mail is not set up or the send fails, which the screen then says. A
+public event registration emails a receipt to the address given (`lib/events/registration-mail.ts`):
+the event, its day and whether the address is registered or waitlisted, and nothing the visitor typed, so
+the open form cannot be used to send chosen words to a stranger; a failed receipt leaves the
+registration saved. Both are signed with the Centre's full name. Neither is sent when
+`AUTH_EMAIL_*`/`NEWSLETTER_FROM_*` and the SES keys are absent, and the screens then promise no email.
 
 - **From line.** `AUTH_EMAIL_FROM_ADDRESS` / `AUTH_EMAIL_FROM_NAME` are optional overrides (e.g.
   `studio@aicraft.iitkgp.ac.in`); unset, the newsletter's From line is used. The address must be on a

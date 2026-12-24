@@ -74,6 +74,7 @@ import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
+import { authMailInfo } from "@/lib/auth/auth-mail";
 import { liveStatusWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
 import { eventCalendarHref } from "@/lib/ical";
@@ -352,17 +353,12 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       : 0;
 
   /**
-   * Whether the copy in the registration panel may promise an email — decided HERE, because the client
-   * component must never guess.
-   *
-   * ⚠ FALSE, AND NO LONGER READ FROM THE NEWSLETTER'S SENDER. It used to be `mailerConfigured()` from
-   * lib/newsletter/delivery.ts, which made the panel promise "joining instructions go to {email}" the
-   * moment the NEWSLETTER could send — but no code composes or sends an event registration message, so
-   * that promise would have been about mail nobody sends. The wording for `false` is accurate: the
-   * registration is recorded and the Centre's team confirms it. When registration mail is built, this
-   * becomes the check for THAT sender.
+   * Whether the registration panel may say a receipt is emailed — decided HERE, because the client
+   * component must never guess. The register route sends one through the account mailer
+   * (lib/events/registration-mail.ts), so this is that mailer's check. The receipt is all it sends:
+   * confirmations still come from the Centre's team, and the copy says so either way.
    */
-  const canSendEmail = false;
+  const canSendEmail = authMailInfo().configured;
 
   let registrationState: RegistrationState = "open";
   let waitlist = false;
