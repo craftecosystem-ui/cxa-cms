@@ -63,7 +63,7 @@ export const POST = route(async (request: NextRequest) => {
     });
   }
 
-  await unsubscribeAddress(verified.emailKey, { receipt: false });
+  await unsubscribeAddress(verified.subscriber, { receipt: false });
 
   return new NextResponse("Unsubscribed.", {
     status: 200,

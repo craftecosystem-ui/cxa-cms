@@ -14,6 +14,7 @@ import {
 import { richTextToEmailHtml, richTextToEmailText } from "@/lib/newsletter/email-richtext";
 import { listUnsubscribeHeaders } from "@/lib/newsletter/list-unsubscribe";
 import { issueSendProblem, type IssueSendProblem } from "@/lib/newsletter/issue-readiness";
+import { NEWSLETTER_PATH } from "@/lib/newsletter/paths";
 import { mailableSubscriberWhere } from "@/lib/newsletter/subscribers";
 import { oneClickUnsubscribeUrlFor, unsubscribeUrlFor } from "@/lib/newsletter/tokens";
 
@@ -92,7 +93,10 @@ export function composeIssueMessage(
 ): NewsletterMessage {
   // The visible link opens the unsubscribe PAGE (a person confirms with a button); the header carries the
   // one-click endpoint a mail client POSTs to. Both are the same signed, non-expiring token.
-  const personal = personaliseIssueEmail(rendered, unsubscribeUrlFor(recipient.emailKey));
+  const personal = personaliseIssueEmail(
+    rendered,
+    recipient.subscriberId ? unsubscribeUrlFor(recipient.subscriberId) : `${siteUrl()}${NEWSLETTER_PATH}`
+  );
   return {
     to: recipient.to,
     emailKey: recipient.emailKey,
@@ -101,7 +105,7 @@ export function composeIssueMessage(
     subject: kind === "ISSUE_TEST" ? `[Test] ${issue.subject}` : issue.subject,
     bodyText: personal.text,
     bodyHtml: personal.html,
-    headers: listUnsubscribeHeaders(oneClickUnsubscribeUrlFor(recipient.emailKey)),
+    headers: recipient.subscriberId ? listUnsubscribeHeaders(oneClickUnsubscribeUrlFor(recipient.subscriberId)) : [],
     actionUrl: null
   };
 }

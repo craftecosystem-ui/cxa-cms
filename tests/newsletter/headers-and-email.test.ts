@@ -30,12 +30,12 @@ describe("List-Unsubscribe headers (RFC 2369 / RFC 8058)", () => {
   });
 
   it("builds the one-click URL on the site's origin with a verifiable, non-expiring unsubscribe token", () => {
-    const url = new URL(oneClickUnsubscribeUrlFor("reader@example.org"));
+    const url = new URL(oneClickUnsubscribeUrlFor("subscriber-1"));
     assert.equal(url.origin, new URL(process.env.NEXT_PUBLIC_SITE_URL as string).origin);
     assert.equal(url.pathname, NEWSLETTER_ONE_CLICK_ENDPOINT);
     const verified = verifyNewsletterToken("unsubscribe", url.searchParams.get("token"));
     assert.ok(verified.ok);
-    assert.equal(verified.ok && verified.emailKey, "reader@example.org");
+    assert.deepEqual(verified.ok && verified.subscriber, { id: "subscriber-1" });
     assert.equal(verified.ok && verified.expiresAt, null);
     // A confirm-purpose check must refuse it: the purpose is inside the signature.
     assert.equal(verifyNewsletterToken("confirm", url.searchParams.get("token")).ok, false);

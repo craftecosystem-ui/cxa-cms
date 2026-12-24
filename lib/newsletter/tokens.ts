@@ -22,7 +22,7 @@ import {
  * things to rotate, two things to audit, and one of them will be the one nobody remembers.
  *
  * ⚠ DOMAIN SEPARATION IS NOT DECORATION. The same secret signs session tokens (lib/auth/tokens.ts)
- * and page-preview tokens. Without `newsletter:v1:<purpose>:` at the front of the signed message, a
+ * and page-preview tokens. Without `newsletter:<version>:<purpose>:` at the front of the signed message, a
  * signature produced by one construction could be presented to another — and an unsubscribe
  * signature that also confirms a subscription is a real, if narrow, bug. The purpose is INSIDE the
  * signature, not merely beside it in the URL, so it cannot be swapped.
@@ -48,13 +48,12 @@ import {
  * has rotted is worse than one that is guessable: the worst case for a leaked unsubscribe link is
  * that a reader stops receiving something they can sign up for again in ten seconds, and the worst
  * case for an expired one is a person who cannot make the mail stop. So it is derived purely from the
- * address — stable, stateless, and identical every time it is built. (This is also what RFC 8058
+ * subscriber's id — stable, stateless, and identical every time it is built. (This is also what RFC 8058
  * one-click unsubscribe assumes, so the same token can serve a `List-Unsubscribe` header later.)
  *
- * ⚠ THE TOKEN IS NOT SECRET FROM ITS HOLDER. The address is in the payload in plain base64url,
- * because the unsubscribe PAGE has to be able to say which address it is about before anything is
- * written. Base64url is an encoding, not encryption, and nothing here pretends otherwise — the
- * signature is what makes the token unforgeable, not the encoding.
+ * ⚠ A v2 TOKEN CARRIES THE SUBSCRIBER'S ROW ID, NEVER THE ADDRESS. A link is forwarded, logged by proxies
+ * and kept in archives, so the pages look the address up from the id. v1 tokens carried the address; they
+ * are still verified, never minted, so a link already in a mailbox keeps working.
  */
 
 /** The two things a newsletter link can prove. Part of the signed message — see the header. */
@@ -99,22 +98,25 @@ const SIGNATURE_HEX_LENGTH = 32;
 const FIELD_SEPARATOR = "\n";
 
 /** The token format's own version, first in every signed message so a future format cannot be replayed. */
-const TOKEN_VERSION = "v1";
+const TOKEN_VERSION = "v2";
+
+const ADDRESS_TOKEN_VERSION = "v1";
 
 export interface NewsletterTokenInput {
   purpose: NewsletterTokenPurpose;
-  /** The NORMALISED address — `normaliseEmail()`'s output. Never the address as typed. */
-  emailKey: string;
+  subscriberId: string;
   /** Required for `confirm`, ignored for `unsubscribe`. See the header. */
   nonce?: string | null;
   /** Required for `confirm`, ignored for `unsubscribe`. */
   expiresAt?: Date | null;
 }
 
+export type NewsletterTokenSubscriber = { id: string } | { emailKey: string };
+
 export type NewsletterTokenResult =
   | {
       ok: true;
-      emailKey: string;
+      subscriber: NewsletterTokenSubscriber;
       /** `""` for an unsubscribe token, which carries none. */
       nonce: string;
       /** `null` for a token that does not expire. */
@@ -146,16 +148,16 @@ export function confirmationExpiryFrom(now: Date = new Date()): Date {
  * Built in one place so the signer and the verifier cannot assemble the fields in different orders,
  * which is the classic way a signature scheme is broken by an ordinary refactor.
  */
-function payloadString(emailKey: string, nonce: string, expiresAtMs: number): string {
-  return [emailKey, nonce, String(expiresAtMs)].join(FIELD_SEPARATOR);
+function payloadString(subject: string, nonce: string, expiresAtMs: number): string {
+  return [subject, nonce, String(expiresAtMs)].join(FIELD_SEPARATOR);
 }
 
-function sign(purpose: NewsletterTokenPurpose, payload: string): string {
+function sign(version: string, purpose: NewsletterTokenPurpose, payload: string): string {
   // `authEnv()` THROWS on a missing or weak secret (lib/auth/config.ts). That is correct here: a
   // deployment with no signing secret must not be quietly issuing links that anybody can forge, and
   // the sign-up route turns the throw into an honest 500 rather than a subscription nobody can trust.
   return createHmac("sha256", authEnv().secret)
-    .update(`newsletter:${TOKEN_VERSION}:${purpose}:${payload}`)
+    .update(`newsletter:${version}:${purpose}:${payload}`)
     .digest("hex")
     .slice(0, SIGNATURE_HEX_LENGTH);
 }
@@ -164,7 +166,7 @@ function sign(purpose: NewsletterTokenPurpose, payload: string): string {
  * The token for a link.
  *
  * For `unsubscribe` the nonce and expiry arguments are IGNORED rather than rejected, which is what
- * makes the token stable: two calls a year apart produce the same string, so the same address always
+ * makes the token stable: two calls a year apart produce the same string, so the same subscriber always
  * has the same unsubscribe link and an old message keeps working.
  */
 export function signNewsletterToken(input: NewsletterTokenInput): string {
@@ -172,9 +174,9 @@ export function signNewsletterToken(input: NewsletterTokenInput): string {
   const expiresAtMs =
     input.purpose === "confirm" && input.expiresAt ? input.expiresAt.getTime() : 0;
 
-  const payload = payloadString(input.emailKey, nonce, expiresAtMs);
+  const payload = payloadString(input.subscriberId, nonce, expiresAtMs);
   const encoded = Buffer.from(payload, "utf8").toString("base64url");
-  return `${TOKEN_VERSION}.${encoded}.${sign(input.purpose, payload)}`;
+  return `${TOKEN_VERSION}.${encoded}.${sign(TOKEN_VERSION, input.purpose, payload)}`;
 }
 
 /**
@@ -216,7 +218,9 @@ export function verifyNewsletterToken(
   if (parts.length !== 3) return { ok: false, reason: "malformed" };
 
   const [version, encoded, signature] = parts;
-  if (version !== TOKEN_VERSION || !encoded || !signature) return { ok: false, reason: "malformed" };
+  if ((version !== TOKEN_VERSION && version !== ADDRESS_TOKEN_VERSION) || !encoded || !signature) {
+    return { ok: false, reason: "malformed" };
+  }
 
   let payload: string;
   try {
@@ -228,15 +232,15 @@ export function verifyNewsletterToken(
   const fields = payload.split(FIELD_SEPARATOR);
   if (fields.length !== 3) return { ok: false, reason: "malformed" };
 
-  const [emailKey = "", nonce = "", expiresRaw = ""] = fields;
+  const [subject = "", nonce = "", expiresRaw = ""] = fields;
   const expiresAtMs = Number.parseInt(expiresRaw, 10);
-  if (emailKey.length === 0 || !Number.isFinite(expiresAtMs) || expiresAtMs < 0) {
+  if (subject.length === 0 || !Number.isFinite(expiresAtMs) || expiresAtMs < 0) {
     return { ok: false, reason: "malformed" };
   }
 
   // ⚠ Re-signed from the DECODED payload, not from `encoded`. Signing the transport encoding would
   // let two different encodings of the same bytes carry the same signature and diverge afterwards.
-  if (!signatureMatches(sign(purpose, payloadString(emailKey, nonce, expiresAtMs)), signature)) {
+  if (!signatureMatches(sign(version, purpose, payloadString(subject, nonce, expiresAtMs)), signature)) {
     return { ok: false, reason: "forged" };
   }
 
@@ -246,7 +250,7 @@ export function verifyNewsletterToken(
 
   return {
     ok: true,
-    emailKey,
+    subscriber: version === TOKEN_VERSION ? { id: subject } : { emailKey: subject },
     nonce,
     expiresAt: expiresAtMs > 0 ? new Date(expiresAtMs) : null
   };
@@ -309,11 +313,10 @@ export function newsletterConfirmUrl(token: string): string {
  *
  * `newsletterConfirmUrl` is exported because `sendConfirmationEmail` genuinely has a token in its hand and
  * needs the URL for it. This one is NOT exported, because no caller ever should: composing an unsubscribe
- * link means signing a fresh token from the address, which is `unsubscribeUrlFor(emailKey)` immediately
- * below and is the only shape any caller has wanted. An exported URL-builder that takes a token invites a
- * call site to sign one itself — and the two mistakes available there are signing it with the WRONG purpose
- * (`confirm`, which the unsubscribe route then refuses as forged) and signing over `email` rather than
- * `emailKey` (which produces a link that verifies and then matches no row). Both would present as "the
+ * link means signing a fresh token from the subscriber's id, which is `unsubscribeUrlFor(subscriberId)`
+ * immediately below and is the only shape any caller has wanted. An exported URL-builder that takes a token
+ * invites a call site to sign one itself — and the mistake available there is signing it with the WRONG
+ * purpose (`confirm`, which the unsubscribe route then refuses as forged). It would present as "the
  * unsubscribe link does not work", which is the one failure this feature must never have.
  *
  * It stays a named function rather than being inlined so the two builders still read as a pair.
@@ -323,24 +326,24 @@ function newsletterUnsubscribeUrl(token: string): string {
 }
 
 /**
- * The unsubscribe link for an address, built from the address alone.
+ * The unsubscribe link for a subscriber, built from the row id alone.
  *
- * This is the function a mailing composes its footer with, and it needs nothing but the key — no row,
- * no query, no state. That is the practical payoff of the derived design described in the header.
+ * This is the function a mailing composes its footer with, and it needs nothing but the id — no query,
+ * no state. That is the practical payoff of the derived design described in the header.
  */
-export function unsubscribeUrlFor(emailKey: string): string {
-  return newsletterUnsubscribeUrl(signNewsletterToken({ purpose: "unsubscribe", emailKey }));
+export function unsubscribeUrlFor(subscriberId: string): string {
+  return newsletterUnsubscribeUrl(signNewsletterToken({ purpose: "unsubscribe", subscriberId }));
 }
 
 /**
- * The RFC 8058 one-click URL for an address — what the `List-Unsubscribe` header carries.
+ * The RFC 8058 one-click URL for a subscriber — what the `List-Unsubscribe` header carries.
  *
  * ⚠ THE SAME `unsubscribe` TOKEN AS THE VISIBLE LINK, signed the same way, never expiring. RFC 8058 needs
  * the header URL to keep working for as long as the message exists, which is exactly the property the
  * unsubscribe token was designed with (see the header of this file). A separate purpose would be a second
  * thing to rotate for no gain: the one-click endpoint does exactly what the unsubscribe form does.
  */
-export function oneClickUnsubscribeUrlFor(emailKey: string): string {
-  const token = signNewsletterToken({ purpose: "unsubscribe", emailKey });
+export function oneClickUnsubscribeUrlFor(subscriberId: string): string {
+  const token = signNewsletterToken({ purpose: "unsubscribe", subscriberId });
   return `${siteUrl()}${NEWSLETTER_ONE_CLICK_ENDPOINT}?${NEWSLETTER_TOKEN_QUERY_KEY}=${encodeURIComponent(token)}`;
 }

@@ -74,7 +74,7 @@ import {
 export interface NewsletterMessage {
   /** The envelope address — the capitals the person typed. ⚠ Not `emailKey`. */
   to: string;
-  /** The normalised identity, for the outbox row and the unsubscribe links. */
+  /** The normalised identity, for the outbox row. */
   emailKey: string;
   /** Null for a studio test copy, or when the subscriber row has since been erased. */
   subscriberId: string | null;
@@ -344,7 +344,7 @@ export interface ConfirmationRequest extends Recipient {
 export function composeConfirmation(request: ConfirmationRequest): NewsletterMessage {
   const token = signNewsletterToken({
     purpose: "confirm",
-    emailKey: request.emailKey,
+    subscriberId: request.subscriberId,
     nonce: request.nonce,
     expiresAt: request.expiresAt
   });
@@ -382,7 +382,7 @@ export async function sendConfirmationEmail(request: ConfirmationRequest): Promi
  * to the one place only its owner can read: their inbox.
  */
 export function composeAlreadySubscribed(request: Recipient): NewsletterMessage {
-  const unsubscribeUrl = unsubscribeUrlFor(request.emailKey);
+  const unsubscribeUrl = unsubscribeUrlFor(request.subscriberId);
   return {
     to: request.to,
     emailKey: request.emailKey,
@@ -391,7 +391,7 @@ export function composeAlreadySubscribed(request: Recipient): NewsletterMessage 
     subject: `You are already subscribed — ${siteName()}`,
     actionUrl: unsubscribeUrl,
     bodyHtml: null,
-    headers: listUnsubscribeHeaders(oneClickUnsubscribeUrlFor(request.emailKey)),
+    headers: listUnsubscribeHeaders(oneClickUnsubscribeUrlFor(request.subscriberId)),
     bodyText:
       `Somebody just signed this address up for the ${siteName()} newsletter, but it is already ` +
       "subscribed — so nothing has changed and you will not receive it twice.\n\n" +
@@ -408,7 +408,7 @@ export async function sendAlreadySubscribedEmail(request: Recipient): Promise<vo
 
 /** Sent once, after a confirmation succeeds, so the first thing that arrives is not silence. */
 export function composeWelcome(request: Recipient): NewsletterMessage {
-  const unsubscribeUrl = unsubscribeUrlFor(request.emailKey);
+  const unsubscribeUrl = unsubscribeUrlFor(request.subscriberId);
   return {
     to: request.to,
     emailKey: request.emailKey,
@@ -417,7 +417,7 @@ export function composeWelcome(request: Recipient): NewsletterMessage {
     subject: `Your subscription is confirmed — ${siteName()}`,
     actionUrl: unsubscribeUrl,
     bodyHtml: null,
-    headers: listUnsubscribeHeaders(oneClickUnsubscribeUrlFor(request.emailKey)),
+    headers: listUnsubscribeHeaders(oneClickUnsubscribeUrlFor(request.subscriberId)),
     bodyText:
       `Your subscription to the ${siteName()} newsletter is confirmed. This address will receive it ` +
       "from the next issue onwards, and nothing else — it is not used for anything else and it is not " +

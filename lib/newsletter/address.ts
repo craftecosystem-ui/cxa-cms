@@ -137,9 +137,8 @@ export function toNewsletterSource(value: string | null | undefined): Newsletter
  * without printing that address in full: the unsubscribe page is reachable from a link that may have
  * been forwarded, and a forwarded link should not hand the whole address to whoever received it.
  *
- * ⚠ NOT a security control. It is a courtesy, and anybody holding the token could reconstruct the
- * address from the token's own payload if they wanted to. It exists so a shoulder-surfer or a
- * screenshot does not carry the address, not to keep a secret from the person holding the link.
+ * ⚠ NOT a security control. It is a courtesy: it exists so a shoulder-surfer or a screenshot does not
+ * carry the address, not to keep a secret from the person holding the link.
  */
 export function maskEmail(address: string): string {
   const at = address.lastIndexOf("@");

@@ -159,9 +159,10 @@ export default async function NewsletterConfirmPage({
    * too, or this page would offer to confirm a subscription the handler will correctly refuse.
    */
   const row = await prisma.newsletterSubscriber.findUnique({
-    where: { emailKey: verified.emailKey },
-    select: { status: true, deletedAt: true }
+    where: verified.subscriber,
+    select: { emailKey: true, status: true, deletedAt: true }
   });
+  const address = row && row.deletedAt === null ? maskEmail(row.emailKey) : null;
 
   if (row && row.deletedAt === null && row.status === "CONFIRMED") {
     const already = newsletterNotice("confirm", "already-confirmed");
@@ -183,11 +184,10 @@ export default async function NewsletterConfirmPage({
             ⚠ THE ADDRESS IS MASKED. This link may have been forwarded, and a forwarded link should not hand
             the whole address to whoever received it. `maskEmail` keeps the first character and the domain so
             the reader can recognise their own address — see its header, which is also clear that this is a
-            courtesy and not a security control: anybody holding the token could read the address out of its
-            payload.
+            courtesy and not a security control.
           */}
           The Centre will send its newsletter to{" "}
-          <strong className="font-semibold text-ink-900">{maskEmail(verified.emailKey)}</strong> once you
+          {address ? <strong className="font-semibold text-ink-900">{address}</strong> : "the address this link was sent to"} once you
           confirm below. Nothing has been sent to that address so far except the message you are reading
           this from, and nothing will be until you press the button.
         </p>

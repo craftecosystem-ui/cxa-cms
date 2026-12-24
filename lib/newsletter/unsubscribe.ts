@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/db";
 import { sendUnsubscribeReceipt } from "@/lib/newsletter/delivery";
+import type { NewsletterTokenSubscriber } from "@/lib/newsletter/tokens";
 
 /**
  * The unsubscribe write, shared by the two ways in: the form on the unsubscribe page
@@ -22,7 +23,7 @@ export type UnsubscribeOutcome =
   | "unsubscribed";
 
 export async function unsubscribeAddress(
-  emailKey: string,
+  subscriber: NewsletterTokenSubscriber,
   options: {
     /**
      * Send the "you have been unsubscribed" receipt on a CONFIRMED → UNSUBSCRIBED transition.
@@ -35,8 +36,8 @@ export async function unsubscribeAddress(
   }
 ): Promise<UnsubscribeOutcome> {
   const row = await prisma.newsletterSubscriber.findUnique({
-    where: { emailKey },
-    select: { id: true, email: true, status: true, deletedAt: true }
+    where: subscriber,
+    select: { id: true, email: true, emailKey: true, status: true, deletedAt: true }
   });
 
   if (!row || row.deletedAt !== null) return "not-found";
@@ -65,7 +66,7 @@ export async function unsubscribeAddress(
   });
 
   if (options.receipt && row.status === "CONFIRMED") {
-    await sendUnsubscribeReceipt({ to: row.email, emailKey, subscriberId: row.id });
+    await sendUnsubscribeReceipt({ to: row.email, emailKey: row.emailKey, subscriberId: row.id });
   }
 
   return "unsubscribed";

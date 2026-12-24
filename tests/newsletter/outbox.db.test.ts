@@ -374,7 +374,7 @@ describe("newsletter outbox (database)", { skip }, () => {
     const draft = await issue();
     await enqueueIssue(draft.id, null);
 
-    const url = oneClickUnsubscribeUrlFor(reader.emailKey);
+    const url = oneClickUnsubscribeUrlFor(reader.id);
 
     // A link scanner's GET: redirected to the page, nothing written.
     const scanned = await GET(new NextRequest(url, { method: "GET" }));

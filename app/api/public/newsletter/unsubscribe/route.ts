@@ -27,8 +27,8 @@ import { unsubscribeAddress } from "@/lib/newsletter/unsubscribe";
  * out:
  *
  *   • **The token never expires.** `unsubscribe` tokens carry no expiry and no nonce; they are derived
- *     from the address alone, so the same address always has the same link and a message dug out of a
- *     three-year-old archive still works. lib/newsletter/tokens.ts sets out the trade: the worst case for
+ *     from the subscriber's id alone, so the same subscriber always has the same link and a message dug out
+ *     of a three-year-old archive still works. lib/newsletter/tokens.ts sets out the trade: the worst case for
  *     a leaked unsubscribe link is that somebody stops receiving something they can sign up for again in
  *     ten seconds, and the worst case for an expired one is a person who cannot make the mail stop.
  *   • **The rate limit is the loosest of the three** (`NEWSLETTER_RATE_LIMITS.unsubscribe`). A shared
@@ -165,7 +165,7 @@ export const POST = route(async (request: NextRequest) => {
    * one of two simultaneous clicks owns the transition, and the receipt goes out only on a
    * CONFIRMED → UNSUBSCRIBED change — a PENDING address was never subscribed and must not be mailed.
    */
-  const outcome = await unsubscribeAddress(verified.emailKey, { receipt: true });
+  const outcome = await unsubscribeAddress(verified.subscriber, { receipt: true });
 
   /**
    * No row, or an erased one: answered as a SUCCESS state rather than an error. The reader's intent — not

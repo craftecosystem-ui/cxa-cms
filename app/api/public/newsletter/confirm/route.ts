@@ -165,10 +165,11 @@ export const POST = route(async (request: NextRequest) => {
   // ── The row ───────────────────────────────────────────────────────────────
 
   const row = await prisma.newsletterSubscriber.findUnique({
-    where: { emailKey: verified.emailKey },
+    where: verified.subscriber,
     select: {
       id: true,
       email: true,
+      emailKey: true,
       status: true,
       confirmationToken: true,
       confirmationExpiresAt: true,
@@ -307,7 +308,7 @@ export const POST = route(async (request: NextRequest) => {
    * somebody they are subscribed when they are not, and it carries their unsubscribe link, which would
    * then be the only trace of a subscription that does not exist.
    */
-  await sendWelcomeEmail({ to: row.email, emailKey: verified.emailKey, subscriberId: row.id });
+  await sendWelcomeEmail({ to: row.email, emailKey: row.emailKey, subscriberId: row.id });
 
   return succeed({
     wantsJson,

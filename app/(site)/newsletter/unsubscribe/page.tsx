@@ -4,6 +4,7 @@ import { MailX } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { PageHero } from "@/components/site/PageHero";
+import { prisma } from "@/lib/db";
 import { maskEmail } from "@/lib/newsletter/address";
 import {
   NEWSLETTER_PATH,
@@ -43,11 +44,10 @@ import { StateNotice } from "../StateNotice";
  * work. No scanner performs a POST.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
- * ⚠ THIS PAGE ASKS THE DATABASE NOTHING, UNLIKE THE CONFIRMATION PAGE — deliberately. The confirmation page
- * reads one row so that a second click is not offered a pointless button. Here, showing the button
- * unconditionally is the SAFER answer: if the row is already UNSUBSCRIBED the handler says so idempotently,
- * and if a read were to fail or a status were misread the reader would be shown a page that appears to
- * refuse them. There is no state in which this page should decline to offer the button.
+ * ⚠ THIS PAGE READS THE ROW ONLY TO NAME THE ADDRESS, AND NOTHING IT READS CAN TAKE THE BUTTON AWAY. Showing
+ * the button unconditionally is the SAFER answer: if the row is already UNSUBSCRIBED the handler says so
+ * idempotently, and a failed read only leaves the address unnamed. There is no state in which this page
+ * should decline to offer the button.
  *
  * ⚠ `noIndex`. The URL carries a signed token. A crawler that indexed it would publish a working
  * unsubscribe link for a real person's address in a search result — where anybody could use it.
@@ -144,6 +144,11 @@ export default async function NewsletterUnsubscribePage({
     );
   }
 
+  const row = await prisma.newsletterSubscriber
+    .findUnique({ where: verified.subscriber, select: { emailKey: true, deletedAt: true } })
+    .catch(() => null);
+  const address = row && row.deletedAt === null ? maskEmail(row.emailKey) : null;
+
   return (
     <UnsubscribeShell>
       <div className="panel p-6 sm:p-8">
@@ -156,7 +161,7 @@ export default async function NewsletterUnsubscribePage({
             received the message.
           */}
           Press the button and{" "}
-          <strong className="font-semibold text-ink-900">{maskEmail(verified.emailKey)}</strong> will be
+          {address ? <strong className="font-semibold text-ink-900">{address}</strong> : "the address this link was sent to"} will be
           removed from the newsletter immediately. Nothing further will be sent to it.
         </p>
 
