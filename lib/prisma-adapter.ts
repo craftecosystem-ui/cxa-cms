@@ -1,3 +1,5 @@
+import { rootCertificates } from "node:tls";
+
 import { PrismaPg } from "@prisma/adapter-pg";
 
 /**
@@ -24,13 +26,15 @@ import { PrismaPg } from "@prisma/adapter-pg";
  *     prepared statements behind a transaction pooler; the adapter names none unless it is handed a
  *     `statementNameGenerator`, and this file hands it none.
  *   • `schema` → the adapter's own `schema` option.
- *   • `sslmode=require` → TLS WITHOUT verifying the certificate — exactly what Prisma 6 and libpq do.
- *     ⚠ node-postgres treats `require` as `verify-full` and checks the certificate against Node's own CA
- *     list, which does not hold the CA Supabase's pooler presents its certificate from: left to
- *     node-postgres, every production query would fail with "self-signed certificate in certificate
- *     chain". `verify-ca` and `verify-full` keep verification; `disable` turns TLS off; `prefer` and
- *     `allow` mean "TLS if offered", which node-postgres cannot do, so they connect in plain text — what a
- *     local Postgres without TLS needs. Prisma's `sslaccept=accept_invalid_certs|strict` is honoured too.
+ *   • `sslmode=require`, `verify-full` → TLS, and the server's certificate and host name are VERIFIED
+ *     against `DATABASE_TRUST`: Supabase's root CA, shipped in this file, plus Node's own CA list.
+ *     `verify-ca` verifies the chain but not the host name. Node's list alone does not hold the CA
+ *     Supabase's pooler presents its certificate from, which is why the root travels with the code
+ *     (docs/DEPLOYMENT.md §1.4 has its fingerprint and where it came from). `disable` turns TLS off;
+ *     `prefer` and `allow` mean "TLS if offered", which node-postgres cannot do, so they connect in plain
+ *     text — what a local Postgres without TLS needs, and why CI's and Docker's URLs, which carry no
+ *     `sslmode` at all, are untouched. Prisma's `sslaccept=accept_invalid_certs` is the explicit way to
+ *     connect encrypted WITHOUT verifying, and `sslaccept=strict` forces verification.
  *
  * Everything else in the URL — host, port, user, password, database, `application_name`, `options` — is
  * node-postgres's own and goes through untouched.
@@ -67,7 +71,7 @@ interface TranslatedUrl {
   pool: {
     max?: number;
     connectionTimeoutMillis: number;
-    ssl?: boolean | { rejectUnauthorized: boolean };
+    ssl?: false | TlsOptions;
   };
   schema: string | undefined;
 }
@@ -104,23 +108,67 @@ export function translateDatabaseUrl(databaseUrl: string | undefined): Translate
   };
 }
 
-function sslFor(
-  sslmode: string | undefined,
-  sslaccept: string | undefined
-): boolean | { rejectUnauthorized: boolean } | undefined {
+/**
+ * Supabase Root 2021 CA, from the dashboard's SSL Configuration download (prod-ca-2021.crt).
+ * SHA-256 80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA,
+ * valid until 2031-04-26; docs/DEPLOYMENT.md §1.4 records how it was checked.
+ */
+const SUPABASE_ROOT_2021_CA = [
+  "-----BEGIN CERTIFICATE-----",
+  "MIIDxDCCAqygAwIBAgIUbLxMod62P2ktCiAkxnKJwtE9VPYwDQYJKoZIhvcNAQEL",
+  "BQAwazELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5l",
+  "dyBDYXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJh",
+  "c2UgUm9vdCAyMDIxIENBMB4XDTIxMDQyODEwNTY1M1oXDTMxMDQyNjEwNTY1M1ow",
+  "azELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5ldyBD",
+  "YXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJhc2Ug",
+  "Um9vdCAyMDIxIENBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqQXW",
+  "QyHOB+qR2GJobCq/CBmQ40G0oDmCC3mzVnn8sv4XNeWtE5XcEL0uVih7Jo4Dkx1Q",
+  "DmGHBH1zDfgs2qXiLb6xpw/CKQPypZW1JssOTMIfQppNQ87K75Ya0p25Y3ePS2t2",
+  "GtvHxNjUV6kjOZjEn2yWEcBdpOVCUYBVFBNMB4YBHkNRDa/+S4uywAoaTWnCJLUi",
+  "cvTlHmMw6xSQQn1UfRQHk50DMCEJ7Cy1RxrZJrkXXRP3LqQL2ijJ6F4yMfh+Gyb4",
+  "O4XajoVj/+R4GwywKYrrS8PrSNtwxr5StlQO8zIQUSMiq26wM8mgELFlS/32Uclt",
+  "NaQ1xBRizkzpZct9DwIDAQABo2AwXjALBgNVHQ8EBAMCAQYwHQYDVR0OBBYEFKjX",
+  "uXY32CztkhImng4yJNUtaUYsMB8GA1UdIwQYMBaAFKjXuXY32CztkhImng4yJNUt",
+  "aUYsMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBAB8spzNn+4VU",
+  "tVxbdMaX+39Z50sc7uATmus16jmmHjhIHz+l/9GlJ5KqAMOx26mPZgfzG7oneL2b",
+  "VW+WgYUkTT3XEPFWnTp2RJwQao8/tYPXWEJDc0WVQHrpmnWOFKU/d3MqBgBm5y+6",
+  "jB81TU/RG2rVerPDWP+1MMcNNy0491CTL5XQZ7JfDJJ9CCmXSdtTl4uUQnSuv/Qx",
+  "Cea13BX2ZgJc7Au30vihLhub52De4P/4gonKsNHYdbWjg7OWKwNv/zitGDVDB9Y2",
+  "CMTyZKG3XEu5Ghl1LEnI3QmEKsqaCLv12BnVjbkSeZsMnevJPs1Ye6TjjJwdik5P",
+  "o/bKiIz+Fq8=",
+  "-----END CERTIFICATE-----"
+].join("\n");
+
+const DATABASE_TRUST: readonly string[] = [SUPABASE_ROOT_2021_CA, ...rootCertificates];
+
+interface TlsOptions {
+  rejectUnauthorized: boolean;
+  ca?: string[];
+  checkServerIdentity?: () => undefined;
+}
+
+function sslFor(sslmode: string | undefined, sslaccept: string | undefined): false | TlsOptions | undefined {
   const verify =
     sslaccept === "accept_invalid_certs" ? false : sslaccept === "strict" ? true : undefined;
   switch (sslmode) {
     case "require":
-      return { rejectUnauthorized: verify ?? false };
-    case "verify-ca":
     case "verify-full":
-      return { rejectUnauthorized: verify ?? true };
+      return verify === false ? { rejectUnauthorized: false } : verified(true);
+    case "verify-ca":
+      return verify === false ? { rejectUnauthorized: false } : verified(false);
     case "disable":
     case "prefer":
     case "allow":
       return false;
     default:
-      return verify === undefined ? undefined : { rejectUnauthorized: verify };
+      return verify === undefined ? undefined : verify ? verified(true) : { rejectUnauthorized: false };
   }
+}
+
+function verified(checkHostName: boolean): TlsOptions {
+  return {
+    rejectUnauthorized: true,
+    ca: [...DATABASE_TRUST],
+    ...(checkHostName ? {} : { checkServerIdentity: () => undefined })
+  };
 }

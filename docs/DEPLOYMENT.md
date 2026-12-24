@@ -177,10 +177,25 @@ Every part of the first one is load-bearing:
 - **`pool_timeout=30`** is how many seconds a query waits for a free connection from that pool before
   failing (default 10; `lib/audit.ts` still tells the editor what `P2024` used to). Builds run in Washington (`iad1`) against a database in Mumbai, so
   every connection there is slow to open and slow to give back.
-- **`sslmode=require`** encrypts the connection without verifying the server certificate — libpq's and
-  Prisma 6's meaning. node-postgres would read it as `verify-full` and refuse Supabase's certificate, so
-  `lib/prisma-adapter.ts` translates it; verifying needs Supabase's CA shipped with the functions, which
-  is not done.
+- **`sslmode=require`** encrypts the connection **and verifies the server's certificate and host name**.
+  Node's own CA list does not hold the root Supabase's pooler chains to, so `lib/prisma-adapter.ts`
+  carries that root, **Supabase Root 2021 CA**, and trusts it alongside Node's list. The pooler presents
+  `*.pooler.supabase.com` (also `*.pooler.supabase.co`), issued by Supabase Intermediate 2021 CA (valid
+  to 2033-10-21), issued by the root (valid to **2031-04-26**). The root is the dashboard's download
+  (Project Settings → Database → SSL Configuration, `prod-ca-2021.crt`), SHA-256
+  `80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA`,
+  and the copy the Supabase CLI ships (`supabase/cli`,
+  `apps/cli/src/command-internal/supabase-ca-templates/prod-ca-2021.ts`) is byte-identical. On
+  2026-12-24 ports 6543 and 5432 of `aws-0-` and `aws-1-ap-south-1.pooler.supabase.com` all verified
+  against it, and the same chain without it was refused. `verify-full` means the same; `verify-ca`
+  verifies the chain but not the host name. ⚠ **If Supabase moves the project to a chain this root does
+  not sign, every query fails with a certificate error.** The one-step way back is
+  `&sslaccept=accept_invalid_certs` on `DATABASE_URL` (Vercel, and the repository secret for the ops
+  workflows): encrypted, not verified, as before; then add the new root to `lib/prisma-adapter.ts`.
+  The CLI also ships a `prod-ca-2025.crt`, a different key under the same name, which no pooler
+  presented on that date and which is not bundled. `prisma migrate deploy` runs in Prisma's own engine,
+  which does not use the adapter: `DIRECT_DATABASE_URL` stays encrypted and unverified. CI's and
+  Docker's URLs carry no `sslmode` and connect in plain text, as before.
 
 The second URL is the **session pooler on port 5432 of the same host**, one server connection for the
 whole session, which is what `prisma migrate deploy` needs. It is not the "direct connection" Supabase

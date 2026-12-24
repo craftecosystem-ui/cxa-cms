@@ -206,17 +206,6 @@ Decided 2026-12-24: **the drain's five-minute trigger is a Supabase `pg_cron` jo
 at the first GitHub drain after its time, which on GitHub's record can be hours, or at 03:53 UTC. The
 publish cron's scheduler, in the entry above, is a separate decision.
 
-### Prisma's `sslmode=require` does not verify the database's certificate — opened 2026-10-09
-
-Both database URLs carry `sslmode=require` (`DEPLOYMENT.md` §1.4). That encrypts the connection, but
-the server's certificate is not verified in that mode (Prisma 7's adapter keeps Prisma 6's meaning on
-purpose, `lib/prisma-adapter.ts`), so a function accepts whatever
-certificate the far end presents. Somebody on the path between a function and the Supabase pooler
-could therefore stand in the middle of the connection without the function noticing. That path runs
-inside the cloud providers' networks, which is why this is a known gap rather than an emergency — but
-nothing checks the peer. Verifying it needs Supabase's CA certificate shipped with the functions and
-verification switched on, and as of 2026-10-09 neither is done.
-
 ---
 
 ## What was wrong, and what now prevents it recurring
