@@ -22,6 +22,7 @@ import {
 } from "@/lib/newsletter/outbox-store";
 import { mailableSubscriberWhere } from "@/lib/newsletter/subscribers";
 import { oneClickUnsubscribeUrlFor } from "@/lib/newsletter/tokens";
+import { postgresRateLimitStore } from "@/lib/ratelimit-postgres";
 
 /**
  * The outbox against a real PostgreSQL: idempotent queueing, atomic claims, stale-claim release, the
@@ -411,5 +412,14 @@ describe("newsletter outbox (database)", { skip }, () => {
       new NextRequest(url.replace(/token=[^&]+/, "token=v1.bm9wZQ.0000"), { method: "POST", body: "List-Unsubscribe=One-Click" })
     );
     assert.equal(forged.status, 400);
+  });
+
+  it("counts sign-ups in Postgres, so six parallel requests from one connection get exactly five through", async () => {
+    const key = `newsletter-signup:test-${Date.now()}`;
+    const policy = { limit: 5, windowSeconds: 15 * 60 };
+    const verdicts = await Promise.all(Array.from({ length: 6 }, () => postgresRateLimitStore.consume(key, policy)));
+    assert.equal(verdicts.filter((verdict) => verdict.ok).length, 5);
+    const refused = verdicts.find((verdict) => !verdict.ok);
+    assert.ok(refused && refused.retryAfterSeconds >= 1 && refused.retryAfterSeconds <= 180);
   });
 });

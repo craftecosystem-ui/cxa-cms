@@ -6,6 +6,7 @@ import { deleteObjects, listObjectKeys, storageAvailable } from "@/lib/storage/c
 import { variantPrefix } from "@/lib/storage/keys";
 import { recordEvent } from "@/lib/audit";
 import { pruneExpiredSessions } from "@/lib/auth/session";
+import { pruneExpiredRateLimitBuckets } from "@/lib/ratelimit-postgres";
 
 /**
  * The recycle-bin purge, and session housekeeping.
@@ -45,6 +46,11 @@ export const GET = route(async (request: Request) => {
     const prunedSessions = await pruneExpiredSessions();
     if (prunedSessions > 0) {
       notes.push(`Removed ${prunedSessions} expired or long-revoked session row(s).`);
+    }
+
+    const prunedBuckets = await pruneExpiredRateLimitBuckets();
+    if (prunedBuckets > 0) {
+      notes.push(`Removed ${prunedBuckets} expired rate-limit row(s).`);
     }
 
     if (!storageAvailable()) {

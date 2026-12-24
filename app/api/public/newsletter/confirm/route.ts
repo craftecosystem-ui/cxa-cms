@@ -100,7 +100,7 @@ const BAD_LINK_MESSAGE =
 export const POST = route(async (request: NextRequest) => {
   const wantsJson = newsletterWantsJson(request);
 
-  const limited = enforceNewsletterRateLimit({
+  const limited = await enforceNewsletterRateLimit({
     request,
     // ⚠ Its own bucket. A namespace shared with the sign-up form would let one abused endpoint disable
     // the other, and being unable to CONFIRM is the more damaging of the two: the reader has already done

@@ -102,7 +102,7 @@ const NOT_ON_LIST_MESSAGE =
 export const POST = route(async (request: NextRequest) => {
   const wantsJson = newsletterWantsJson(request);
 
-  const limited = enforceNewsletterRateLimit({
+  const limited = await enforceNewsletterRateLimit({
     request,
     bucket: "newsletter-unsubscribe",
     policy: NEWSLETTER_RATE_LIMITS.unsubscribe,

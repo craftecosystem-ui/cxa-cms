@@ -25,6 +25,7 @@ import {
   succeed
 } from "@/lib/newsletter/http";
 import { NEWSLETTER_PATH } from "@/lib/newsletter/paths";
+import { postgresRateLimitStore } from "@/lib/ratelimit-postgres";
 
 /**
  * Sign up for the newsletter — the first half of a double opt-in.
@@ -181,10 +182,11 @@ export const POST = route(async (request: NextRequest) => {
    */
   const wantsJson = newsletterWantsJson(request);
 
-  const limited = enforceNewsletterRateLimit({
+  const limited = await enforceNewsletterRateLimit({
     request,
     bucket: "newsletter-signup",
     policy: NEWSLETTER_RATE_LIMITS.signup,
+    store: postgresRateLimitStore,
     wantsJson,
     basePath: BASE_PATH,
     message: (phrase) =>

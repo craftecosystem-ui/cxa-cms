@@ -7,9 +7,11 @@ import { ApiError, badRequest, describeZodError, toErrorResponse } from "@/lib/a
 import { NEWSLETTER_OUTCOME_ID } from "@/lib/newsletter/paths";
 import {
   checkRateLimit,
+  checkRateLimitIn,
   rateLimitResponse,
   retryAfterPhrase,
-  type RateLimitPolicy
+  type RateLimitPolicy,
+  type RateLimitStore
 } from "@/lib/ratelimit";
 
 /**
@@ -391,17 +393,20 @@ export function succeed(options: {
  *
  * Returns `null` when the request may proceed, matching the house one-liner.
  */
-export function enforceNewsletterRateLimit(options: {
+export async function enforceNewsletterRateLimit(options: {
   request: Request;
   /** The bucket name. Namespaced per route so one abused endpoint does not disable the others. */
   bucket: string;
   policy: RateLimitPolicy;
+  store?: RateLimitStore;
   wantsJson: boolean;
   basePath: string;
   /** A complete sentence about THIS endpoint, given the back-off phrase. */
   message: (phrase: string) => string;
-}): NextResponse | null {
-  const verdict = checkRateLimit(options.request, options.bucket, options.policy);
+}): Promise<NextResponse | null> {
+  const verdict = options.store
+    ? await checkRateLimitIn(options.store, options.request, options.bucket, options.policy)
+    : checkRateLimit(options.request, options.bucket, options.policy);
   if (verdict.ok) return null;
 
   const seconds = Math.max(1, Math.ceil(verdict.retryAfterSeconds));

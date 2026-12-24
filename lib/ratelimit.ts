@@ -501,6 +501,10 @@ export async function consumeRateLimitAsync(
 ): Promise<RateLimitVerdict> {
   const store = state.store;
   if (!store) return consumeInMemory(key, policy);
+  return consumeWith(store, key, policy);
+}
+
+async function consumeWith(store: RateLimitStore, key: string, policy: RateLimitPolicy): Promise<RateLimitVerdict> {
   try {
     return await store.consume(key, policy);
   } catch (error) {
@@ -553,6 +557,15 @@ export function checkRateLimitAsync(
   policy: RateLimitPolicy
 ): Promise<RateLimitVerdict> {
   return consumeRateLimitAsync(bucketKey(request, route), policy);
+}
+
+export function checkRateLimitIn(
+  store: RateLimitStore,
+  request: Request,
+  route: string,
+  policy: RateLimitPolicy
+): Promise<RateLimitVerdict> {
+  return consumeWith(store, bucketKey(request, route), policy);
 }
 
 /**
