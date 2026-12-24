@@ -47,8 +47,8 @@ function code(error: Error): string {
 
 function bundledRoots(): Array<{ name: string; pem: string }> {
   const source = readFileSync(ADAPTER, "utf8");
-  const roots = [...source.matchAll(/const (SUPABASE_ROOT_\d{4}_CA) = (\[[\s\S]*?\])\.join\("\\n"\);/g)].map(
-    ([, name, lines]) => ({ name, pem: (JSON.parse(lines) as string[]).join("\n") })
+  const roots = [...source.matchAll(/const (SUPABASE_ROOT_\d{4}_CA) = (\[[\s\S]*?\])\.join\("\\n"\);/g)].flatMap(
+    ([, name, lines]) => (name && lines ? [{ name, pem: (JSON.parse(lines) as string[]).join("\n") }] : [])
   );
   if (roots.length === 0) {
     throw new Error("No SUPABASE_ROOT_<year>_CA constant found in lib/prisma-adapter.ts; this check reads them from there.");
@@ -89,9 +89,10 @@ function startTls(target: Target, trust: string[]): Promise<TLSSocket> {
     tcp.setTimeout(TIMEOUT_MS, () => fail(new Unreachable(`no answer within ${TIMEOUT_MS / 1000} s`)));
     tcp.once("error", (error) => fail(new Unreachable(code(error))));
     tcp.once("connect", () => tcp.write(SSL_REQUEST));
-    tcp.once("data", (reply) => {
-      if (reply[0] !== 0x53) {
-        fail(new Error(`the server refused TLS (answered ${JSON.stringify(String.fromCharCode(reply[0]))} to SSLRequest)`));
+    tcp.once("data", (reply: Buffer | string) => {
+      const answer = typeof reply === "string" ? reply.charAt(0) : String.fromCharCode(reply[0] ?? 0);
+      if (answer !== "S") {
+        fail(new Error(`the server refused TLS (answered ${JSON.stringify(answer)} to SSLRequest)`));
         return;
       }
       tcp.setTimeout(0);

@@ -50,6 +50,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: package.json
+          # The `packageManager` field turns npm caching on, and caching needs the lock file, which
+          # the sparse checkout leaves out: nothing is installed.
+          package-manager-cache: false
 
       - name: Check the pooler's chain verifies
         env:
