@@ -94,8 +94,14 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Generate the Prisma client
-        run: npx prisma generate
+      # Prisma 7's client (`prisma7 generate`) and Prisma 8's contract (`prisma contract emit`). The
+      # contract is committed, so the second step fails here when prisma/schema.prisma changed and
+      # prisma/contract.json and prisma/contract.d.ts were not emitted again.
+      - name: Generate the Prisma clients
+        run: npm run prisma:generate
+
+      - name: Contract is current
+        run: git diff --exit-code --stat -- prisma/contract.json prisma/contract.d.ts
 
       # ── Static: fails in ~2 minutes, needs no database and no build ────────
       - name: Typecheck
@@ -107,9 +113,21 @@ jobs:
       - name: Route coverage
         run: npm run route-check
 
+      # The other eight checks of `npm run check` (docs/ARCHITECTURE.md §6.5): offline, a few seconds each.
+      - name: Static checks
+        run: |
+          npm run media-select-check
+          npm run screens-check
+          npm run media-render-check
+          npm run framing-select-check
+          npm run video-check
+          npm run font-check
+          npm run theme-check
+          npm run site-url-check
+
       # ── Runtime: needs the database, the build and a server ────────────────
       - name: Migrate
-        run: npx prisma migrate deploy
+        run: npx prisma7 migrate deploy
 
       - name: Seed
         run: npm run seed

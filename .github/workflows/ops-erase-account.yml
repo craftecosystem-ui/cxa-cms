@@ -50,8 +50,8 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Generate the Prisma client
-        run: npx prisma generate
+      - name: Generate the Prisma clients
+        run: npm run prisma:generate
 
       - name: Confirm
         if: ${{ inputs.mode == 'erase' }}

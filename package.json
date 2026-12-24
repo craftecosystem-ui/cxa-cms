@@ -15,15 +15,15 @@
   "scripts": {
     "dev": "next dev",
     "dev:webpack": "next dev --webpack",
-    "build": "prisma generate && next build",
+    "build": "prisma7 generate && prisma contract emit && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test --env-file-if-exists=.env \"tests/**/*.test.ts\"",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:deploy": "prisma migrate deploy",
-    "prisma:studio": "prisma studio",
+    "prisma:generate": "prisma7 generate && prisma contract emit",
+    "prisma:migrate": "prisma7 migrate dev && prisma contract emit",
+    "prisma:deploy": "prisma7 migrate deploy",
+    "prisma:studio": "prisma7 studio",
     "seed": "tsx prisma/seed.ts",
     "check": "npm run typecheck && npm run lint && npm run route-check && npm run media-select-check && npm run screens-check && npm run media-render-check && npm run framing-select-check && npm run video-check && npm run font-check && npm run theme-check && npm run site-url-check",
     "build-craft-sheets": "tsx scripts/build-craft-sheets.ts",
@@ -50,6 +50,12 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@prisma/orm-family-sql": "^8.0.1",
+    "@prisma/orm-framework": "^8.0.1",
+    "@prisma/orm-postgres": "^8.0.1",
+    "@prisma/orm-target-postgres": "^8.0.1",
+    "@prisma/orm-toolchain": "^8.0.1",
+    "@prisma/prisma7": "^7.10.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@tiptap/extension-highlight": "^3.35.3",
@@ -80,17 +86,20 @@
     "next": "^16.5.3",
     "next-mdx-remote": "^6.0.0",
     "ogl": "^1.0.11",
-    "prisma": "^7.10.1",
+    "pg": "^8.23.1",
+    "prisma": "^8.0.1",
     "qr": "0.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remark-gfm": "^4.0.1",
     "sharp": "^0.35.6",
+    "temporal-polyfill": "^1.0.9",
     "three": "^0.188.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/pg": "^8.23.1",
     "@types/three": "^0.188.0",
     "@typescript/native": "npm:typescript@^7.1.2",
     "eslint": "^10.17.0",
@@ -103,8 +112,10 @@
   },
   "overrides": {
     "minimatch@^10.0.0": "^11.0.22",
-    "effect": "^3.22.6",
-    "mysql2": "^3.27.0"
+    "mysql2": "^3.27.0",
+    "@prisma/config": {
+      "effect": "^3.22.6"
+    }
   },
   "allowScripts": {
     "@prisma/engines": true,
