@@ -11,6 +11,7 @@ import { declarePublicReach } from "@/lib/public-reach";
 import { richTextToPlainText } from "@/lib/richtext";
 import { buildAuditContext } from "@/lib/studio/crud";
 import { truncateWords } from "@/lib/utils";
+import { attachedFileIds, fileOpeningNote, filesOpenedOnPublish } from "@/lib/verticals";
 
 /**
  * A contributor's change to a live record, held until an editor publishes it.
@@ -268,6 +269,15 @@ export interface PendingEditView {
   authorIsViewer: boolean;
   updatedAt: string;
   liveMovedOn: boolean;
+  fileNote: string | null;
+}
+
+function filesInChanges(kind: VerticalKind, changes: Record<string, unknown>): string[] {
+  if (kind === "publication") return typeof changes.pdfFileId === "string" ? [changes.pdfFileId] : [];
+  if (kind === "project" && Array.isArray(changes.fileIds)) {
+    return changes.fileIds.filter((id): id is string => typeof id === "string");
+  }
+  return [];
 }
 
 async function namesFor(ids: readonly string[]): Promise<Map<string, string>> {
@@ -351,6 +361,11 @@ export async function pendingEditFor(
     }
   }
   const names = await namesFor(referenced);
+  const attached = await attachedFileIds(kind, recordId);
+  const opening =
+    live.status === "PUBLISHED"
+      ? await filesOpenedOnPublish(filesInChanges(kind, changes).filter((id) => !attached.includes(id)))
+      : [];
 
   return {
     id: pending.id,
@@ -364,7 +379,8 @@ export async function pendingEditFor(
     authorName: pending.author?.name ?? null,
     authorIsViewer: pending.authorId === viewerId,
     updatedAt: pending.updatedAt.toISOString(),
-    liveMovedOn: live.updatedAt.getTime() > pending.baseUpdatedAt.getTime()
+    liveMovedOn: live.updatedAt.getTime() > pending.baseUpdatedAt.getTime(),
+    fileNote: fileOpeningNote(opening.map((file) => file.title))
   };
 }
 

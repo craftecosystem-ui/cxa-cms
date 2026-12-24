@@ -130,6 +130,7 @@ export function PendingEditPanel({
       description={`${who} changed ${count} on ${dateFormatter.format(new Date(view.updatedAt))}. The site shows the published ${view.noun} until an editor publishes them.`}
       actions={<Badge tone="warn">For review</Badge>}
     >
+      {view.fileNote && canDecide ? <HelpText className="mb-3">{view.fileNote}</HelpText> : null}
       {view.liveMovedOn ? (
         <HelpText tone="warn" className="mb-3">
           {`The published ${view.noun} has been saved since. Publishing writes these fields over it.`}

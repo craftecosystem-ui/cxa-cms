@@ -14,6 +14,8 @@ import {
   verticalScope
 } from "@/lib/permissions";
 import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { attachedFileIds, fileOpeningNote, filesOpenedOnPublish } from "@/lib/verticals";
+import { HelpText } from "@/components/studio/HelpText";
 import { heldText, ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -154,6 +156,10 @@ export default async function StudioPublicationPage({
   const holdForReview = publication ? holdsLiveEditForReview(user, "publication", publication) : false;
   const pending = publication ? await pendingEditFor("publication", publication.id, user.id) : null;
   const held = publication && holdForReview ? await ownHeldChanges("publication", publication.id, user.id) : null;
+  const publishNote =
+    publication && publication.status !== "PUBLISHED" && canPublish(user)
+      ? fileOpeningNote((await filesOpenedOnPublish(await attachedFileIds("publication", publication.id))).map((file) => file.title))
+      : null;
 
   const initialValue: PublicationFormValue = publication
     ? withHeldValues<PublicationFormValue>({
@@ -224,6 +230,8 @@ export default async function StudioPublicationPage({
           formShowsHeld={held !== null}
         />
       ) : null}
+
+      {publishNote ? <HelpText className="mb-6">{publishNote}</HelpText> : null}
 
       <PublicationEditor
         holdForReview={holdForReview}

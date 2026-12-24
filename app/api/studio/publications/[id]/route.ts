@@ -20,7 +20,14 @@ import { requireUser, type SessionUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
 import { canPublish, holdsLiveEditForReview } from "@/lib/permissions";
 import { holdLiveEdit } from "@/lib/pending-edits";
-import { assertInScope, assertScopedRemoval, assertVerticalWrite, requireVerticalScope } from "@/lib/verticals";
+import {
+  assertInScope,
+  assertScopedRemoval,
+  assertVerticalWrite,
+  attachedFileIds,
+  openFilesOnPublish,
+  requireVerticalScope
+} from "@/lib/verticals";
 import { indexDocument, removeDocument, searchDocFromPublication, searchUrlFor } from "@/lib/search/index";
 import { unique } from "@/lib/utils";
 
@@ -372,8 +379,10 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const shouldRedirect = renamed && body.createRedirect !== false && isLive(before);
   const authorIds = body.authorIds ? unique(body.authorIds) : null;
 
+  const audit = auditContext(request, { id: user.id, email: user.email });
+  const goesLive = body.status === "PUBLISHED" && before.status !== "PUBLISHED";
   const updated = await mutateWithHistory<Prisma.PublicationGetPayload<{ select: typeof INDEX_SELECT }>>(
-    auditContext(request, { id: user.id, email: user.email }),
+    audit,
     {
       action:
         body.status === "PUBLISHED" && before.status !== "PUBLISHED"
@@ -401,6 +410,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
       }
 
       if (shouldRedirect) await recordRename(tx, before.slug, body.slug ?? before.slug);
+      if (goesLive) await openFilesOnPublish(tx, audit, await attachedFileIds("publication", id, tx));
 
       const row = await tx.publication.findUniqueOrThrow({ where: { id }, select: INDEX_SELECT });
       await indexDocument(tx, searchDocFromPublication(row));

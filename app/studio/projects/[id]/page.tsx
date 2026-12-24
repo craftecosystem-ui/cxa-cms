@@ -17,6 +17,8 @@ import {
   verticalScope
 } from "@/lib/permissions";
 import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { attachedFileIds, fileOpeningNote, filesOpenedOnPublish } from "@/lib/verticals";
+import { HelpText } from "@/components/studio/HelpText";
 import { heldText, ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -237,6 +239,10 @@ export default async function StudioProjectPage({
   const holdForReview = project ? holdsLiveEditForReview(user, "project", project) : false;
   const pending = project ? await pendingEditFor("project", project.id, user.id) : null;
   const held = project && holdForReview ? await ownHeldChanges("project", project.id, user.id) : null;
+  const publishNote =
+    project && project.status !== "PUBLISHED" && canPublish(user)
+      ? fileOpeningNote((await filesOpenedOnPublish(await attachedFileIds("project", project.id))).map((file) => file.title))
+      : null;
   const heldFields = held ? await heldProjectFields(held) : undefined;
 
   const cover: EditorMedia | null = project?.cover
@@ -332,6 +338,8 @@ export default async function StudioProjectPage({
           formShowsHeld={held !== null}
         />
       ) : null}
+
+      {publishNote ? <HelpText className="mb-6">{publishNote}</HelpText> : null}
 
       <ProjectEditor
         holdForReview={holdForReview}

@@ -564,7 +564,10 @@ once a live record shows it, anything outside their areas uses it, or a file can
 the public site, it stays with a media manager.
 The library and the file store show such a file read-only, with the reason, and bulk actions stay
 off while one is selected. They see the whole library, cannot create or move folders, and cannot
-change who may download a file or until when: an editor or a media manager decides that.
+change who may download a file or until when: an editor or a media manager decides that. Publishing
+decides it for the files a contributor attached: when an editor publishes a contributor's project or
+publication, or publishes their held changes, the private files the contributor uploaded and attached
+become downloadable in the same act. The screen names them in one line before **Publish**.
 
 **People shown on this vertical** (the area's own editor screen) is a different list: the people its
 public page shows, with an optional role. It grants nothing in the studio.

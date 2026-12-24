@@ -391,6 +391,9 @@ before shipping it; blank regions in the capture are dropped tiles.
   the routes refuse with the reason they give, and the list and detail answers carry it as
   `lockedReason`, so the screens disable the same actions with the same sentence. Who may download a
   file, and until when, is `canSetFileVisibility()` (a media role), on the route and the screen alike.
+  An editor's publish decides it for a contributor's files: taking a project or publication live, or
+  publishing held changes, opens the private files it attaches whose uploader may not open them
+  (`openFilesOnPublish()`), audited per file, and the review screen names them (`fileOpeningNote()`).
   Folders stay with a media role. A contributor reopening a live record they have changes held on sees
   those values in the form (`ownHeldChanges()`, `withHeldValues()` in `lib/pending-edits.ts`).
   Lists, lookups and editor screens are narrowed with `verticalWhere()`; anything else a contributor
