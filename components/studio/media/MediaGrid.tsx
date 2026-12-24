@@ -87,6 +87,8 @@ export interface MediaVariantSummary {
  */
 export interface StudioMediaAsset extends MediaLike {
   id: string;
+  /** Why the viewer may use this file but not change or remove it (lib/verticals.ts). Absent or null: they may. */
+  lockedReason?: string | null;
   kind: MediaKindName;
   objectKey: string;
   fileName: string;
@@ -143,8 +145,6 @@ export interface MediaUsage {
 export interface MediaAssetDetail extends StudioMediaAsset {
   folder: { id: string; name: string; path: string } | null;
   uploader: { id: string; name: string } | null;
-  /** False for a research area contributor looking at a file they may use but not change. */
-  mayChange?: boolean;
   variants: MediaVariantSummary[];
   /** Every place this asset appears, computed across all the relations that point at it. */
   usage: MediaUsage[];

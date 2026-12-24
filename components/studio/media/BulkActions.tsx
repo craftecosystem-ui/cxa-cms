@@ -113,6 +113,15 @@ export function BulkActions({
 }: BulkActionsProps) {
   const confirm = useConfirm();
   const reduce = useReducedMotionPreference();
+  const locked = selected.filter((asset) => asset.lockedReason);
+  const lockedNote =
+    locked.length === 0
+      ? null
+      : selected.length === 1
+        ? (locked[0]?.lockedReason ?? null)
+        : locked.length === selected.length
+          ? `Only a media manager can change these ${selected.length} files.`
+          : `${locked.length} of the ${selected.length} selected files can only be changed by a media manager. Unselect ${locked.length === 1 ? "it" : "them"} to change the rest.`;
 
   const [job, setJob] = useState<Job>(null);
   const [folderId, setFolderId] = useState("");
@@ -337,7 +346,7 @@ export function BulkActions({
                   size="sm"
                   variant="secondary"
                   icon={FolderInput}
-                  disabled={running !== null}
+                  disabled={running !== null || locked.length > 0}
                   onClick={() => setJob({ kind: "move" })}
                 >
                   Move to folder
@@ -346,7 +355,7 @@ export function BulkActions({
                   size="sm"
                   variant="secondary"
                   icon={Tags}
-                  disabled={running !== null}
+                  disabled={running !== null || locked.length > 0}
                   onClick={() => setJob({ kind: "tags" })}
                 >
                   Tags
@@ -355,7 +364,7 @@ export function BulkActions({
                   size="sm"
                   variant="secondary"
                   icon={Pencil}
-                  disabled={running !== null}
+                  disabled={running !== null || locked.length > 0}
                   onClick={() => setJob({ kind: "credit" })}
                 >
                   Set credit
@@ -364,7 +373,7 @@ export function BulkActions({
                   size="sm"
                   variant="danger"
                   icon={Trash2}
-                  disabled={running !== null}
+                  disabled={running !== null || locked.length > 0}
                   onClick={() => void applyDelete()}
                 >
                   Delete
@@ -379,6 +388,8 @@ export function BulkActions({
                 </Button>
               </div>
             </div>
+
+            {lockedNote ? <p className="mt-2 text-xs leading-relaxed text-purple-700">{lockedNote}</p> : null}
 
             {running !== null ? (
               <div className="mt-3">

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { fileCategoryOptions } from "@/lib/studio/distinct-values";
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { canUseMediaLibrary } from "@/lib/permissions";
+import { canManageContent, canSetFileVisibility, canUseMediaLibrary } from "@/lib/permissions";
 import { storageConfigured } from "@/lib/env";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { FileManager } from "./FileManager";
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
 const CATEGORY_LIMIT = 40;
 
 export default async function StudioFilesPage() {
-  await requireStudioCapability(
+  const user = await requireStudioCapability(
     canUseMediaLibrary,
     "The file store needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
@@ -93,6 +93,8 @@ export default async function StudioFilesPage() {
         categories={categories.slice(0, CATEGORY_LIMIT)}
         categoriesTruncated={categories.length > CATEGORY_LIMIT}
         storageReady={storageConfigured()}
+        canSetVisibility={canSetFileVisibility(user)}
+        canMakePreview={canManageContent(user)}
       />
     </div>
   );

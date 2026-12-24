@@ -1107,6 +1107,12 @@ async function main(): Promise<void> {
         "the public page does not show held changes",
         `got ${publicBefore.status}`
       );
+      const reopened = await request(`/studio/projects/${liveProject.id}`, { jar: contributor });
+      check(
+        reopened.status === 200 && reopened.text.includes(heldTitle) && reopened.text.includes("Your changes are waiting for an editor."),
+        "a contributor reopening a live project sees their held values and that they wait for an editor",
+        `got ${reopened.status}, held title shown ${reopened.text.includes(heldTitle)}`
+      );
       for (const [what, body] of [
         ["contributor renames a live project", { slug: `${liveSlug}-renamed` }],
         ["contributor features a live project", { isFeatured: true }],
@@ -1265,8 +1271,49 @@ async function main(): Promise<void> {
       const mentioned = await request(`/api/studio/media/${ownAsset.id}`, { method: "PATCH", jar: contributor, body: { altText: "Named in a framing" } });
       check(mentioned.status === 403, "contributor cannot change their picture while another area's record names it", `expected 403, got ${mentioned.status}`);
       await prisma.project.update({ where: { id: outsideProject.id }, data: { coverScreens: Prisma.DbNull } });
+      const library2 = await request(`/api/studio/media?q=${encodeURIComponent(tag)}&pageSize=100`, { jar: contributor });
+      const lockOf = (id: string) =>
+        ((library2.json as { items?: { id: string; lockedReason?: string | null }[] } | null)?.items ?? []).find((item) => item.id === id)
+          ?.lockedReason;
+      const othersDetail = await request(`/api/studio/media/${othersAsset.id}`, { jar: contributor });
+      check(
+        library2.status === 200 &&
+          typeof lockOf(othersAsset.id) === "string" &&
+          lockOf(ownAsset.id) === null &&
+          typeof (othersDetail.json as { lockedReason?: unknown } | null)?.lockedReason === "string",
+        "the library does not offer changing a picture the contributor may not change",
+        `list ${library2.status}, others ${String(lockOf(othersAsset.id))}, own ${String(lockOf(ownAsset.id))}, detail ${othersDetail.status}`
+      );
+
       const ownRemoval = await request(`/api/studio/media/${ownAsset.id}`, { method: "DELETE", jar: contributor });
       check(ownRemoval.status === 200, "contributor removes a picture only their area used", `expected 200, got ${ownRemoval.status}`);
+
+      const [ownFile, othersFile] = await Promise.all([
+        prisma.fileAsset.create({
+          data: { title: `${MARKER} own file`, slug: `${tag}-vertical-own-file`, uploaderId: contributorId },
+          select: { id: true }
+        }),
+        prisma.fileAsset.create({
+          data: { title: `${MARKER} others file`, slug: `${tag}-vertical-others-file` },
+          select: { id: true }
+        })
+      ]);
+      const othersFileDetail = await request(`/api/studio/files/${othersFile.id}`, { jar: contributor });
+      const ownFileDetail = await request(`/api/studio/files/${ownFile.id}`, { jar: contributor });
+      check(
+        typeof (othersFileDetail.json as { lockedReason?: unknown } | null)?.lockedReason === "string" &&
+          (ownFileDetail.json as { lockedReason?: unknown } | null)?.lockedReason === null,
+        "the file store does not offer changing a file the contributor may not change",
+        `others ${othersFileDetail.status}, own ${ownFileDetail.status}`
+      );
+      for (const [what, id, body, expected] of [
+        ["contributor renames a file they uploaded", ownFile.id, { title: `${MARKER} own file, renamed` }, 200],
+        ["contributor makes their file public", ownFile.id, { isPublic: true }, 403],
+        ["contributor renames somebody else's file", othersFile.id, { title: `${MARKER} not mine` }, 403]
+      ] as const) {
+        const { status } = await request(`/api/studio/files/${id}`, { method: "PATCH", jar: contributor, body });
+        check(status === expected, what, `expected ${expected}, got ${status}`);
+      }
 
       const claimInvite = await request(contributorsPath, { method: "POST", jar: admin, body: { email: CLAIM_EMAIL } });
       check(
@@ -1500,6 +1547,7 @@ async function main(): Promise<void> {
     await prisma.coeEvent.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
     await prisma.publication.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
     await prisma.mediaAsset.deleteMany({ where: { objectKey: { startsWith: `${MARKER.toLowerCase()}/vertical-` } } });
+    await prisma.fileAsset.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
     await prisma.pendingEdit.deleteMany({ where: { authorId: { in: verticalUserIds } } });
     for (const entry of created) {
       try {

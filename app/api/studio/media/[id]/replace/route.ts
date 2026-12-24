@@ -233,7 +233,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   requireStorage();
 
   const { id } = await context.params;
-  await assertOwnMediaChange(user, id, "replace");
+  await assertOwnMediaChange(user, id);
   const body = await parseJson(request, ReplaceBody);
   const objectKey = body.objectKey;
   const contentType = body.contentType.toLowerCase();

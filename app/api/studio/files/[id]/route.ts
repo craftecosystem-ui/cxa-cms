@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import {
   assertSameOrigin,
   clientIp,
+  forbidden,
   notFound,
   ok,
   parseJson,
@@ -13,8 +14,8 @@ import {
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { assertOwnFileChange } from "@/lib/verticals";
-import { canUseMediaLibrary } from "@/lib/permissions";
+import { assertOwnFileChange, withFileLocks } from "@/lib/verticals";
+import { canUseMediaLibrary, FILE_VISIBILITY_REASON, canSetFileVisibility } from "@/lib/permissions";
 import { indexDocument, removeDocument, searchDocFromFile } from "@/lib/search/index";
 
 /**
@@ -125,7 +126,7 @@ function auditContext(request: NextRequest, actor: { id: string; email: string }
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const GET = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
-  await requireCapability(
+  const viewer = await requireCapability(
     canUseMediaLibrary,
     "The file store needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
@@ -138,7 +139,8 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
   });
   if (!file) throw notFound("That file");
 
-  return ok(toDetail(file));
+  const [detail] = await withFileLocks(viewer, [toDetail(file)]);
+  return ok(detail);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -176,11 +178,15 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   );
 
   const { id } = await context.params;
-  await assertOwnFileChange(user, id, "change");
+  await assertOwnFileChange(user, id);
   const body = await parseJson(request, PatchBody);
 
   const before = await prisma.fileAsset.findFirst({ where: { id, deletedAt: null }, select: DETAIL_SELECT });
   if (!before) throw notFound("That file");
+  const visibilityChanged =
+    (body.isPublic !== undefined && body.isPublic !== before.isPublic) ||
+    ("expiresAt" in body && (body.expiresAt?.getTime() ?? null) !== (before.expiresAt?.getTime() ?? null));
+  if (visibilityChanged && !canSetFileVisibility(user)) throw forbidden(FILE_VISIBILITY_REASON);
 
   // Built from what was SENT. `in` rather than `!== undefined`, because an explicit `null` is a real
   // value for three of these fields and `undefined` is what an absent key looks like after Zod.
@@ -232,7 +238,7 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
   );
 
   const { id } = await context.params;
-  await assertOwnFileChange(user, id, "remove");
+  await assertOwnFileChange(user, id);
 
   const file = await prisma.fileAsset.findFirst({
     where: { id, deletedAt: null },

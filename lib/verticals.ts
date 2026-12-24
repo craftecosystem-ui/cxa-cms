@@ -296,18 +296,18 @@ const OTHER_JSON: readonly [string, readonly string[]][] = [
 ];
 
 /**
- * Documents, screen framings, page sections, settings and sent newsletters name a picture by its id
- * inside JSON rather than through a relation, so they are searched as text. A mention in one of the
- * subject's own unpublished projects, articles or events is theirs; every other mention holds it.
+ * Documents, screen framings, page sections, settings and sent newsletters name a picture or a file by
+ * its id inside JSON rather than through a relation, so they are searched as text. A mention in one of
+ * the subject's own unpublished projects, articles or events is theirs; every other mention holds it.
  */
-async function mentionedBeyondOwnDrafts(subject: PermissionSubject, id: string): Promise<boolean> {
-  const needle = `%${id}%`;
+async function mentionedBeyondOwnDrafts(subject: PermissionSubject, ids: readonly string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
   const areas = [...(subject.verticalAreaIds ?? [])];
   const unpublished = canPublish(subject) ? Prisma.empty : Prisma.sql` AND "status" NOT IN ('PUBLISHED', 'SCHEDULED')`;
   const ownDraft = Prisma.sql`COALESCE("researchAreaId" = ANY(${areas}::text[])${unpublished}, false)`;
   const mentions = (columns: readonly string[]) =>
     Prisma.join(
-      columns.map((column) => Prisma.sql`${Prisma.raw(`"${column}"`)}::text LIKE ${needle}`),
+      columns.map((column) => Prisma.sql`${Prisma.raw(`"${column}"`)}::text LIKE '%' || "candidate" || '%'`),
       " OR "
     );
   const probes = [
@@ -317,31 +317,33 @@ async function mentionedBeyondOwnDrafts(subject: PermissionSubject, id: string):
     ),
     ...OTHER_JSON.map(([table, columns]) => Prisma.sql`SELECT 1 FROM ${Prisma.raw(`"${table}"`)} WHERE ${mentions(columns)}`)
   ];
-  const rows = await prisma.$queryRaw<{ found: boolean }[]>(
-    Prisma.sql`SELECT EXISTS (${Prisma.join(probes, " UNION ALL ")}) AS "found"`
+  const rows = await prisma.$queryRaw<{ candidate: string }[]>(
+    Prisma.sql`SELECT "candidate" FROM unnest(${[...ids]}::text[]) AS "candidate"
+               WHERE EXISTS (${Prisma.join(probes, " UNION ALL ")})`
   );
-  return rows[0]?.found === true;
+  return new Set(rows.map((row) => row.candidate));
 }
 
-const HELD_ELSEWHERE = (verb: string) =>
-  `This is on the public site or used outside your research areas, so only a media manager can ${verb} it.`;
+export const ASSET_LOCK_REASONS = {
+  notYours: "Someone else uploaded this, so only a media manager can change or remove it.",
+  heldElsewhere: "This is on the public site or used outside your research areas, so only a media manager can change or remove it."
+} as const;
 
 /**
- * A contributor changes or removes only a picture they uploaded that nothing beyond their own unpublished
- * work uses: a live record shows it to the public, and a person's photograph, a page, an album, a
- * newsletter or another area's record hold it for somebody else. A media role keeps its own rule. Fails
- * closed: a record with no area counts as somebody else's.
+ * Which of these pictures the subject may not change or remove, and why. A contributor changes only a
+ * picture they uploaded that nothing beyond their own unpublished work uses: a live record shows it to
+ * the public, and a person's photograph, a page, an album, a newsletter or another area's record hold it
+ * for somebody else. A media role keeps its own rule. Fails closed: a record with no area counts as
+ * somebody else's. The routes refuse with these reasons and the screens show them, so one rule decides both.
  */
-export async function assertOwnMediaChange(
-  subject: PermissionSubject,
-  assetId: string,
-  verb: "change" | "remove" | "replace"
-): Promise<void> {
-  if (canManageMedia(subject)) return;
+export async function mediaLocks(subject: PermissionSubject, ids: readonly string[]): Promise<Map<string, string>> {
+  const locks = new Map<string, string>();
+  if (canManageMedia(subject) || ids.length === 0) return locks;
   const beyond = beyondOwnDrafts(subject);
-  const asset = await prisma.mediaAsset.findFirst({
-    where: { id: assetId, deletedAt: null },
+  const rows = await prisma.mediaAsset.findMany({
+    where: { id: { in: [...ids] }, deletedAt: null },
     select: {
+      id: true,
       uploaderId: true,
       _count: {
         select: {
@@ -365,42 +367,65 @@ export async function assertOwnMediaChange(
       }
     }
   });
-  if (!asset) return;
-  if (asset.uploaderId !== subject.id) {
-    throw forbidden(`You can ${verb} only pictures and files you uploaded. A media manager can ${verb} this one.`);
+  const unused: string[] = [];
+  for (const row of rows) {
+    if (row.uploaderId !== subject.id) locks.set(row.id, ASSET_LOCK_REASONS.notYours);
+    else if (Object.values(row._count).some((count) => count > 0)) locks.set(row.id, ASSET_LOCK_REASONS.heldElsewhere);
+    else unused.push(row.id);
   }
-  if (Object.values(asset._count).some((count) => count > 0) || (await mentionedBeyondOwnDrafts(subject, assetId))) {
-    throw forbidden(HELD_ELSEWHERE(verb));
-  }
-}
-
-export async function mayChangeOwnMedia(subject: PermissionSubject, assetId: string): Promise<boolean> {
-  try {
-    await assertOwnMediaChange(subject, assetId, "change");
-    return true;
-  } catch {
-    return false;
-  }
+  for (const id of await mentionedBeyondOwnDrafts(subject, unused)) locks.set(id, ASSET_LOCK_REASONS.heldElsewhere);
+  return locks;
 }
 
 /** The same rule for the file store: their own upload, attached to nothing beyond their own unpublished work. */
-export async function assertOwnFileChange(
-  subject: PermissionSubject,
-  fileId: string,
-  verb: "change" | "remove" | "replace"
-): Promise<void> {
-  if (canManageMedia(subject)) return;
+export async function fileLocks(subject: PermissionSubject, ids: readonly string[]): Promise<Map<string, string>> {
+  const locks = new Map<string, string>();
+  if (canManageMedia(subject) || ids.length === 0) return locks;
   const beyond = beyondOwnDrafts(subject);
-  const file = await prisma.fileAsset.findFirst({
-    where: { id: fileId, deletedAt: null },
-    select: { uploaderId: true, _count: { select: { projects: { where: { project: beyond } } } } }
-  });
-  if (!file) return;
-  if (file.uploaderId !== subject.id) {
-    throw forbidden(`You can ${verb} only files you uploaded. A media manager can ${verb} this one.`);
+  const [rows, papers] = await Promise.all([
+    prisma.fileAsset.findMany({
+      where: { id: { in: [...ids] }, deletedAt: null },
+      select: { id: true, uploaderId: true, _count: { select: { projects: { where: { project: beyond } } } } }
+    }),
+    prisma.publication.findMany({
+      where: { pdfFileId: { in: [...ids] }, ...beyond },
+      select: { pdfFileId: true }
+    })
+  ]);
+  const attached = new Set(papers.map((paper) => paper.pdfFileId));
+  const unused: string[] = [];
+  for (const row of rows) {
+    if (row.uploaderId !== subject.id) locks.set(row.id, ASSET_LOCK_REASONS.notYours);
+    else if (row._count.projects > 0 || attached.has(row.id)) locks.set(row.id, ASSET_LOCK_REASONS.heldElsewhere);
+    else unused.push(row.id);
   }
-  const papers = await prisma.publication.count({ where: { pdfFileId: fileId, ...beyond } });
-  if (file._count.projects > 0 || papers > 0 || (await mentionedBeyondOwnDrafts(subject, fileId))) {
-    throw forbidden(HELD_ELSEWHERE(verb));
-  }
+  for (const id of await mentionedBeyondOwnDrafts(subject, unused)) locks.set(id, ASSET_LOCK_REASONS.heldElsewhere);
+  return locks;
 }
+
+export async function withMediaLocks<T extends { id: string }>(
+  subject: PermissionSubject,
+  rows: readonly T[]
+): Promise<(T & { lockedReason: string | null })[]> {
+  const locks = await mediaLocks(subject, rows.map((row) => row.id));
+  return rows.map((row) => ({ ...row, lockedReason: locks.get(row.id) ?? null }));
+}
+
+export async function withFileLocks<T extends { id: string }>(
+  subject: PermissionSubject,
+  rows: readonly T[]
+): Promise<(T & { lockedReason: string | null })[]> {
+  const locks = await fileLocks(subject, rows.map((row) => row.id));
+  return rows.map((row) => ({ ...row, lockedReason: locks.get(row.id) ?? null }));
+}
+
+export async function assertOwnMediaChange(subject: PermissionSubject, assetId: string): Promise<void> {
+  const reason = (await mediaLocks(subject, [assetId])).get(assetId);
+  if (reason) throw forbidden(reason);
+}
+
+export async function assertOwnFileChange(subject: PermissionSubject, fileId: string): Promise<void> {
+  const reason = (await fileLocks(subject, [fileId])).get(fileId);
+  if (reason) throw forbidden(reason);
+}
+

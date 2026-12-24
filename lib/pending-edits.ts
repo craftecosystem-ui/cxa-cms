@@ -288,6 +288,46 @@ async function namesFor(ids: readonly string[]): Promise<Map<string, string>> {
 }
 
 /** What the record's screen shows about its held changes, or null when there are none. */
+/** The held changes, as sent, when the viewer is the contributor who made them; otherwise null. */
+export async function ownHeldChanges(
+  kind: VerticalKind,
+  recordId: string,
+  viewerId: string
+): Promise<Record<string, unknown> | null> {
+  const pending = await prisma.pendingEdit.findUnique({
+    where: { entityType_entityId: { entityType: PENDING_KINDS[kind].entityType, entityId: recordId } },
+    select: { authorId: true, changes: true }
+  });
+  if (!pending || pending.authorId !== viewerId) return null;
+  return (pending.changes as Record<string, unknown> | null) ?? null;
+}
+
+/** A held value for a form field that edits text: null becomes empty, a number its digits. */
+export function heldText<K extends string>(key: K) {
+  return (sent: unknown) => ({ [key]: sent === null || sent === undefined ? "" : String(sent) }) as { [P in K]: string };
+}
+
+/**
+ * The form value with the held changes laid over it, so a contributor reopening their record sees what
+ * they sent. A key the form holds under the same name is copied; `fields` converts the rest from the
+ * shape the API takes back into the shape the form edits. Anything else is left at its published value.
+ */
+export function withHeldValues<T extends object>(
+  value: T,
+  held: Record<string, unknown> | null,
+  fields: Partial<Record<string, (sent: unknown) => Partial<T>>> = {}
+): T {
+  if (!held) return value;
+  let next: T = { ...value };
+  for (const [key, sent] of Object.entries(held)) {
+    if (key in EDITOR_ONLY) continue;
+    const convert = fields[key];
+    if (convert) next = { ...next, ...convert(sent) };
+    else if (key in value) next = { ...next, [key]: sent };
+  }
+  return next;
+}
+
 export async function pendingEditFor(
   kind: VerticalKind,
   recordId: string,

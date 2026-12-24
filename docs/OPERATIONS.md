@@ -553,14 +553,17 @@ contributors**, and every list screen filters by research area.
 **A contributor's change to something already live waits for an editor.** The site keeps showing the
 published version. The record's screen shows **Changes waiting for you** to an editor, field by field
 with the published value beside the new one, with **Publish changes** and **Discard**; the dashboard
-lists every record with changes waiting. The contributor sees the same panel and can withdraw their
-changes. Renaming a live record's address, featuring it, and publishing or taking it down stay with
+lists every record with changes waiting. The contributor who made the changes sees them in the form
+when they reopen the record, with one line saying they are waiting for an editor and a **Withdraw**
+button; saving again adds to the same changes. Renaming a live record's address, featuring it, and publishing or taking it down stay with
 an editor.
 
 Contributors can upload pictures and files for their area's records. They can change or remove only
 what they uploaded themselves, and only while it is used by nothing but their own unpublished work:
 once a live record shows it, or anything outside their areas uses it, it stays with a media manager.
-They see the whole library, and cannot create or move folders.
+The library and the file store show such a file read-only, with the reason, and bulk actions stay
+off while one is selected. They see the whole library, cannot create or move folders, and cannot
+change who may download a file or until when: an editor or a media manager decides that.
 
 **People shown on this vertical** (the area's own editor screen) is a different list: the people its
 public page shows, with an optional role. It grants nothing in the studio.

@@ -14,7 +14,7 @@ import {
 import { parseStudioJson } from "@/lib/studio/crud";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { assertOwnMediaChange, mayChangeOwnMedia } from "@/lib/verticals";
+import { assertOwnMediaChange, mediaLocks } from "@/lib/verticals";
 import { mediaPurgeAfterDays } from "@/lib/env";
 import { canUseMediaLibrary } from "@/lib/permissions";
 import { unique } from "@/lib/utils";
@@ -395,7 +395,7 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
     usageTruncated: truncated,
     duplicates,
     recoveryDays: mediaPurgeAfterDays(),
-    mayChange: await mayChangeOwnMedia(viewer, id)
+    lockedReason: (await mediaLocks(viewer, [id])).get(id) ?? null
   });
 });
 
@@ -539,7 +539,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   );
 
   const { id } = await context.params;
-  await assertOwnMediaChange(user, id, "change");
+  await assertOwnMediaChange(user, id);
   const body = await parseStudioJson(request, PatchBody);
 
   const before = await prisma.mediaAsset.findFirst({ where: { id, deletedAt: null } });
@@ -653,7 +653,7 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
   );
 
   const { id } = await context.params;
-  await assertOwnMediaChange(user, id, "remove");
+  await assertOwnMediaChange(user, id);
 
   const asset = await prisma.mediaAsset.findFirst({
     where: { id, deletedAt: null },

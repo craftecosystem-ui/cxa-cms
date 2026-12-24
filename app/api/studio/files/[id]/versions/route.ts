@@ -191,7 +191,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   requireStorage();
 
   const { id } = await context.params;
-  await assertOwnFileChange(user, id, "replace");
+  await assertOwnFileChange(user, id);
   const body = await parseJson(request, VersionBody);
   const objectKey = body.objectKey;
   // One of the two is present and, if both are, they agree — both proved by the schema above.

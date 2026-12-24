@@ -551,9 +551,11 @@ export function MediaPicker({
                       {asset.fileName}
                     </span>
                     <span className="mt-0.5 block text-xs text-ink-500">
-                      {kept === null
-                        ? "The whole picture is shown, trimmed from the middle to fit."
-                        : `Keeping ${kept}% of the picture.`}
+                      {asset.lockedReason
+                        ? asset.lockedReason
+                        : kept === null
+                          ? "The whole picture is shown, trimmed from the middle to fit."
+                          : `Keeping ${kept}% of the picture.`}
                     </span>
                   </span>
 
@@ -561,6 +563,7 @@ export function MediaPicker({
                     size="sm"
                     variant={crop ? "ghost" : "secondary"}
                     icon={Crop}
+                    disabled={Boolean(asset.lockedReason)}
                     onClick={() => setCropping(asset.id)}
                   >
                     {crop ? "Change what is shown" : "Choose what is shown"}

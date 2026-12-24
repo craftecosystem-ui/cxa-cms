@@ -17,7 +17,7 @@ import {
   verticalScope
 } from "@/lib/permissions";
 import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
-import { pendingEditFor } from "@/lib/pending-edits";
+import { heldText, ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -106,6 +106,64 @@ function blankValue(): ProjectFormValue {
   };
 }
 
+type HeldRow = Record<string, unknown>;
+const rows = (sent: unknown): HeldRow[] =>
+  Array.isArray(sent) ? sent.filter((row): row is HeldRow => typeof row === "object" && row !== null) : [];
+const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
+
+async function heldProjectFields(held: Record<string, unknown>) {
+  const assetIds = [
+    ...(typeof held.coverId === "string" ? [held.coverId] : []),
+    ...rows(held.media).map((entry) => textOf(entry.assetId))
+  ].filter((id) => id.length > 0);
+  const assets = new Map(
+    (assetIds.length > 0
+      ? await prisma.mediaAsset.findMany({ where: { id: { in: assetIds }, deletedAt: null }, select: MEDIA_SELECT })
+      : []
+    ).map((asset) => [asset.id, asset])
+  );
+  return {
+    ...Object.fromEntries(
+      (["tagline", "summary", "fundingBody", "fundingAmount", "fundingCurrency", "startedOn", "endedOn", "progress", "sortOrder"] as const).map(
+        (key) => [key, heldText(key)]
+      )
+    ),
+    researchAreaId: (sent: unknown) => ({ researchAreaIds: typeof sent === "string" ? [sent] : [] }),
+    coverId: (sent: unknown): Partial<ProjectFormValue> => {
+      const asset = typeof sent === "string" ? assets.get(sent) : undefined;
+      return { cover: asset ? { ...asset, variants: asset.variants } : null };
+    },
+    members: (sent: unknown): Partial<ProjectFormValue> => ({
+      members: rows(sent).map((member) => ({ personId: textOf(member.personId), role: textOf(member.role) }))
+    }),
+    milestones: (sent: unknown): Partial<ProjectFormValue> => ({
+      milestones: rows(sent).map((milestone) => ({
+        title: textOf(milestone.title),
+        detail: textOf(milestone.detail),
+        dueOn: textOf(milestone.dueOn),
+        completedOn: textOf(milestone.completedOn)
+      }))
+    }),
+    media: (sent: unknown): Partial<ProjectFormValue> => ({
+      gallery: rows(sent).flatMap((entry) => {
+        const asset = assets.get(textOf(entry.assetId));
+        return asset
+          ? [
+              {
+                asset: { ...asset, variants: asset.variants },
+                caption: textOf(entry.caption),
+                assetScreens: (entry.assetScreens ?? null) as unknown as ScreenFraming | null
+              }
+            ]
+          : [];
+      })
+    }),
+    faqs: (sent: unknown): Partial<ProjectFormValue> => ({
+      faqs: rows(sent).map((faq) => ({ question: textOf(faq.question), answer: textOf(faq.answer) }))
+    })
+  };
+}
+
 export default async function StudioProjectPage({
   params
 }: {
@@ -178,13 +236,15 @@ export default async function StudioProjectPage({
   const live = project?.status === "PUBLISHED" || project?.status === "SCHEDULED";
   const holdForReview = project ? holdsLiveEditForReview(user, "project", project) : false;
   const pending = project ? await pendingEditFor("project", project.id, user.id) : null;
+  const held = project && holdForReview ? await ownHeldChanges("project", project.id, user.id) : null;
+  const heldFields = held ? await heldProjectFields(held) : undefined;
 
   const cover: EditorMedia | null = project?.cover
     ? { ...project.cover, variants: project.cover.variants }
     : null;
 
   const initialValue: ProjectFormValue = project
-    ? {
+    ? withHeldValues<ProjectFormValue>({
         title: project.title,
         slug: project.slug,
         tagline: project.tagline ?? "",
@@ -233,7 +293,7 @@ export default async function StudioProjectPage({
         status: project.status,
         publishedAt: project.publishedAt?.toISOString() ?? null,
         createRedirect: true
-      }
+      }, held, heldFields)
     : { ...blankValue(), researchAreaIds: scope.all ? [] : scope.areaIds.slice(0, 1) };
 
   return (

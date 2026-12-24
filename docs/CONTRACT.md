@@ -387,8 +387,12 @@ before shipping it; blank regions in the capture are dropped tiles.
   media library and the file store (`canUseMediaLibrary`): a contributor uploads, and changes or
   removes only what they uploaded and nothing beyond their own unpublished work uses: no live record,
   no record outside their areas, and no other kind of record, counted through the relations and
-  through ids named inside JSON (`assertOwnMediaChange`, `assertOwnFileChange`). Folders stay with a
-  media role.
+  through ids named inside JSON. `mediaLocks()` and `fileLocks()` in `lib/verticals.ts` are that rule:
+  the routes refuse with the reason they give, and the list and detail answers carry it as
+  `lockedReason`, so the screens disable the same actions with the same sentence. Who may download a
+  file, and until when, is `canSetFileVisibility()` (a media role), on the route and the screen alike.
+  Folders stay with a media role. A contributor reopening a live record they have changes held on sees
+  those values in the form (`ownHeldChanges()`, `withHeldValues()` in `lib/pending-edits.ts`).
   Lists, lookups and editor screens are narrowed with `verticalWhere()`; anything else a contributor
   reaches is refused with a 403.
 - **List pages guard their fetch races.** A generation counter for lists (ignore the late answer), a

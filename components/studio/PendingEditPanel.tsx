@@ -11,6 +11,9 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { FormSection } from "@/components/studio/FormSection";
 import { HelpText } from "@/components/studio/HelpText";
 
+export const OWN_HELD_NOTICE =
+  "Your changes are waiting for an editor. The form shows them; the site keeps the published version until an editor publishes them.";
+
 export const REVIEW_HOLD_NOTICE =
   "This is published, so Save sends your changes to an editor. The site keeps showing the published version until they publish them.";
 
@@ -84,6 +87,31 @@ export function PendingEditPanel({ view, canDecide }: { view: PendingEditView; c
       setError(asApiClientError(thrown).message);
       setBusy(null);
     }
+  }
+
+  if (withdraws) {
+    return (
+      <div id="pending-changes" className="mb-6 rounded-md border border-line-200 bg-surface-50 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="min-w-0 text-sm text-ink-700">{OWN_HELD_NOTICE}</p>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={Undo2}
+            isLoading={busy === "discard"}
+            disabled={busy !== null}
+            onClick={() => void discard()}
+          >
+            Withdraw
+          </Button>
+        </div>
+        {error ? (
+          <HelpText tone="error" className="mt-2">
+            {error}
+          </HelpText>
+        ) : null}
+      </div>
+    );
   }
 
   return (

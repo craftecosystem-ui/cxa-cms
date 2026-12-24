@@ -371,6 +371,16 @@ export function holdsLiveEditForReview(
   return !baseWrites(subject, kind, record);
 }
 
+/**
+ * Who may download a file is a publishing decision: a contributor's upload stays inside the studio until
+ * an editor or a media manager opens it to the public.
+ */
+export function canSetFileVisibility(subject: PermissionSubject | null | undefined): boolean {
+  return canManageMedia(subject);
+}
+
+export const FILE_VISIBILITY_REASON = "An editor or a media manager decides who may download a file, and until when.";
+
 /** The media library and the file store: a media role, or a vertical grant, so a contributor can add pictures and files to their area's records. */
 export function canUseMediaLibrary(subject: PermissionSubject | null | undefined): boolean {
   return canManageMedia(subject) || contributesToVertical(subject);

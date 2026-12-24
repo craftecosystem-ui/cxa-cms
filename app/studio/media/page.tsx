@@ -15,6 +15,7 @@ import {
   type MediaTagsResponse,
   type StudioMediaAsset
 } from "@/components/studio/media/MediaGrid";
+import { withMediaLocks } from "@/lib/verticals";
 import { MediaLibrary } from "./MediaLibrary";
 
 /**
@@ -229,7 +230,7 @@ export default async function StudioMediaPage({
 
   const initialAssets: MediaListResponse | null = seedFirstPage
     ? {
-        items: assetRows.map(toStudioAsset),
+        items: await withMediaLocks(user, assetRows.map(toStudioAsset)),
         total: totalAssets,
         page: 1,
         pageSize: MEDIA_PAGE_SIZE,

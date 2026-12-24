@@ -20,7 +20,7 @@ import {
   holdsLiveEditForReview
 } from "@/lib/permissions";
 import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
-import { pendingEditFor } from "@/lib/pending-edits";
+import { ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { ArticleEditor, type ArticleValue } from "./ArticleEditor";
@@ -131,6 +131,7 @@ export default async function StudioArticlePage({
 
   const holdForReview = holdsLiveEditForReview(user, "post", post);
   const pending = await pendingEditFor("post", post.id, user.id);
+  const held = holdForReview ? await ownHeldChanges("post", post.id, user.id) : null;
 
   /** Roles that may be named as an author, derived through the one rank comparison. */
   const authoringRoles: Role[] = ROLES_DESCENDING.filter((role) =>
@@ -162,7 +163,7 @@ export default async function StudioArticlePage({
     })
   ]);
 
-  const initial: ArticleValue = {
+  const initial: ArticleValue = withHeldValues<ArticleValue>({
     title: post.title,
     slug: post.slug,
     // Nullable columns arrive as `""`: a controlled input handed null switches to uncontrolled and React
@@ -190,7 +191,7 @@ export default async function StudioArticlePage({
     seoNoIndex: post.seoNoIndex,
     // Recomputed by the editor from what is actually written; this is only the starting value.
     readingMinutes: post.readingMinutes ?? 0
-  };
+  }, held);
 
   const origin = (await requestSiteUrl()).replace(/\/+$/, "");
   const live = isLive(post);

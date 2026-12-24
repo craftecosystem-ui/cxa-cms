@@ -12,7 +12,7 @@ import type { ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
 import { belongsToVertical, canPublish, canWorkOnEvents, holdsLiveEditForReview, verticalScope } from "@/lib/permissions";
 import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
-import { pendingEditFor } from "@/lib/pending-edits";
+import { ownHeldChanges, pendingEditFor, withHeldValues } from "@/lib/pending-edits";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CENTRE_TIME_ZONE, centreZoneName } from "@/components/site/EventDateBlock";
 import { HelpText } from "@/components/studio/HelpText";
@@ -175,6 +175,7 @@ export default async function StudioEventPage({
   if (event && !scope.all && !belongsToVertical(event, scope.areaIds)) forbidden();
   const holdForReview = event ? holdsLiveEditForReview(user, "event", event) : false;
   const pending = event ? await pendingEditFor("event", event.id, user.id) : null;
+  const held = event && holdForReview ? await ownHeldChanges("event", event.id, user.id) : null;
 
   const tagRows = await prisma.tag.findMany({
     // Most used first, so the suggestions are the labels the site actually files under.
@@ -184,7 +185,7 @@ export default async function StudioEventPage({
   });
 
   const initial: EventValue = event
-    ? {
+    ? withHeldValues<EventValue>({
         title: event.title,
         slug: event.slug,
         // Nullable columns arrive as `""`: a controlled input handed null switches to uncontrolled, and it
@@ -234,7 +235,7 @@ export default async function StudioEventPage({
         status: event.status,
         publishedAt: event.publishedAt?.toISOString() ?? null,
         isFeatured: event.isFeatured
-      }
+      }, held)
     : { ...blankEvent(), researchAreaId: scope.all ? null : (scope.areaIds[0] ?? null) };
 
   const origin = (await requestSiteUrl()).replace(/\/+$/, "");
