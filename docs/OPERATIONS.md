@@ -558,8 +558,9 @@ changes. Renaming a live record's address, featuring it, and publishing or takin
 an editor.
 
 Contributors can upload pictures and files for their area's records. They can change or remove only
-what they uploaded themselves, and only while nothing outside their areas uses it; anything else
-stays with a media manager. They see the whole library, and cannot create or move folders.
+what they uploaded themselves, and only while it is used by nothing but their own unpublished work:
+once a live record shows it, or anything outside their areas uses it, it stays with a media manager.
+They see the whole library, and cannot create or move folders.
 
 **People shown on this vertical** (the area's own editor screen) is a different list: the people its
 public page shows, with an optional role. It grants nothing in the studio.

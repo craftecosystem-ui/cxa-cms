@@ -385,8 +385,10 @@ before shipping it; blank regions in the capture are dropped tiles.
   the editor, so there is one write path and not two. The address, featuring, status and publication
   dates of a live record stay editor decisions and are refused with a 403. The grant also opens the
   media library and the file store (`canUseMediaLibrary`): a contributor uploads, and changes or
-  removes only what they uploaded and nothing outside their areas uses (`assertOwnMediaChange`,
-  `assertOwnFileChange`). Folders stay with a media role.
+  removes only what they uploaded and nothing beyond their own unpublished work uses: no live record,
+  no record outside their areas, and no other kind of record, counted through the relations and
+  through ids named inside JSON (`assertOwnMediaChange`, `assertOwnFileChange`). Folders stay with a
+  media role.
   Lists, lookups and editor screens are narrowed with `verticalWhere()`; anything else a contributor
   reaches is refused with a 403.
 - **List pages guard their fetch races.** A generation counter for lists (ignore the late answer), a

@@ -46,6 +46,7 @@
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
 import { createScriptClient } from "./db";
 import bcrypt from "bcryptjs";
+import { Prisma } from "@prisma/client";
 
 import { pagePreviewToken } from "../lib/pages";
 import { allPlaceholderPrompts } from "../lib/sections/schema";
@@ -1114,6 +1115,8 @@ async function main(): Promise<void> {
         const { status } = await request(`/api/studio/projects/${liveProject.id}`, { method: "PATCH", jar: contributor, body });
         check(status === 403, what, `expected 403, got ${status}`);
       }
+      const liveDelete = await request(`/api/studio/projects/${liveProject.id}`, { method: "DELETE", jar: contributor });
+      check(liveDelete.status === 403, "contributor deletes a live project", `expected 403, got ${liveDelete.status}`);
       const selfPublish = await request(`/api/studio/pending-edits/${heldId}`, { method: "POST", jar: contributor });
       check(selfPublish.status === 403, "a contributor cannot publish their own held changes", `expected 403, got ${selfPublish.status}`);
       const editorScreen = await request(`/studio/projects/${liveProject.id}`, { jar: admin });
@@ -1161,6 +1164,70 @@ async function main(): Promise<void> {
         `held ${second.status}, discard ${discarded.status}`
       );
 
+      const liveOthers = [
+        {
+          noun: "publication",
+          path: "publications",
+          id: (
+            await prisma.publication.create({
+              data: {
+                slug: `${tag}-vertical-live-paper`,
+                title: `${MARKER} live paper`,
+                kind: "JOURNAL_ARTICLE",
+                authorLine: "Smoke",
+                year: 2026,
+                researchAreaId: inside.id,
+                status: "PUBLISHED",
+                publishedAt: new Date()
+              },
+              select: { id: true }
+            })
+          ).id,
+          title: async (id: string) => (await prisma.publication.findUnique({ where: { id }, select: { title: true } }))?.title
+        },
+        {
+          noun: "article",
+          path: "news",
+          id: (
+            await prisma.post.create({
+              data: { slug: `${tag}-vertical-live-post`, title: `${MARKER} live post`, researchAreaId: inside.id, status: "PUBLISHED", publishedAt: new Date() },
+              select: { id: true }
+            })
+          ).id,
+          title: async (id: string) => (await prisma.post.findUnique({ where: { id }, select: { title: true } }))?.title
+        },
+        {
+          noun: "event",
+          path: "events",
+          id: (
+            await prisma.coeEvent.create({
+              data: {
+                slug: `${tag}-vertical-live-event`,
+                title: `${MARKER} live event`,
+                startsAt: new Date(Date.now() + 30 * 86_400_000),
+                researchAreaId: inside.id,
+                status: "PUBLISHED",
+                publishedAt: new Date()
+              },
+              select: { id: true }
+            })
+          ).id,
+          title: async (id: string) => (await prisma.coeEvent.findUnique({ where: { id }, select: { title: true } }))?.title
+        }
+      ];
+      for (const live of liveOthers) {
+        const revised = `${MARKER} live ${live.noun}, revised`;
+        const hold = await request(`/api/studio/${live.path}/${live.id}`, { method: "PATCH", jar: contributor, body: { title: revised } });
+        const holdId = (hold.json as { id?: string } | null)?.id ?? "";
+        const unchanged = (await live.title(live.id)) !== revised;
+        const release = await request(`/api/studio/pending-edits/${holdId}`, { method: "POST", jar: admin });
+        check(
+          hold.status === 202 && unchanged && release.status === 200 && (await live.title(live.id)) === revised,
+          `a contributor's edit to a live ${live.noun} waits for an editor, who publishes it`,
+          `held ${hold.status} (${hold.text.slice(0, 120)}), live untouched ${unchanged}, publish ${release.status} (${release.text.slice(0, 120)})`
+        );
+      }
+
       const contributorId = verticalUserIds[0] ?? "";
       const [ownAsset, othersAsset] = await Promise.all([
         prisma.mediaAsset.create({
@@ -1190,6 +1257,14 @@ async function main(): Promise<void> {
       const usedElsewhere = await request(`/api/studio/media/${ownAsset.id}`, { method: "DELETE", jar: contributor });
       check(usedElsewhere.status === 403, "contributor cannot remove their picture once another area uses it", `expected 403, got ${usedElsewhere.status}`);
       await prisma.project.update({ where: { id: outsideProject.id }, data: { coverId: null } });
+      await prisma.project.update({ where: { id: liveProject.id }, data: { coverId: ownAsset.id } });
+      const onLive = await request(`/api/studio/media/${ownAsset.id}`, { method: "PATCH", jar: contributor, body: { altText: "Changed on the live site" } });
+      check(onLive.status === 403, "contributor cannot change their picture while a live record in their area shows it", `expected 403, got ${onLive.status}`);
+      await prisma.project.update({ where: { id: liveProject.id }, data: { coverId: null } });
+      await prisma.project.update({ where: { id: outsideProject.id }, data: { coverScreens: { wide: { photoId: ownAsset.id } } } });
+      const mentioned = await request(`/api/studio/media/${ownAsset.id}`, { method: "PATCH", jar: contributor, body: { altText: "Named in a framing" } });
+      check(mentioned.status === 403, "contributor cannot change their picture while another area's record names it", `expected 403, got ${mentioned.status}`);
+      await prisma.project.update({ where: { id: outsideProject.id }, data: { coverScreens: Prisma.DbNull } });
       const ownRemoval = await request(`/api/studio/media/${ownAsset.id}`, { method: "DELETE", jar: contributor });
       check(ownRemoval.status === 200, "contributor removes a picture only their area used", `expected 200, got ${ownRemoval.status}`);
 

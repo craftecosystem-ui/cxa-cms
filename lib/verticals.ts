@@ -3,7 +3,7 @@ import "server-only";
 import { badRequest, forbidden } from "@/lib/api";
 import { writeAuditMany, type AuditContext, type TxClient } from "@/lib/audit";
 import { prisma } from "@/lib/db";
-import type { ContentStatus } from "@prisma/client";
+import { Prisma, type ContentStatus } from "@prisma/client";
 import {
   ROLE_LABELS,
   belongsToVertical,
@@ -260,14 +260,77 @@ export async function areaFilterOptions(scope: VerticalScope): Promise<{ value: 
   return areas.map((area) => ({ value: area.slug, label: area.title }));
 }
 
-function outsideAreas(subject: PermissionSubject) {
-  return { OR: [{ researchAreaId: null }, { researchAreaId: { notIn: [...(subject.verticalAreaIds ?? [])] } }] };
+const LIVE_STATUSES: ContentStatus[] = ["PUBLISHED", "SCHEDULED"];
+
+function beyondOwnDrafts(subject: PermissionSubject) {
+  const areas = [...(subject.verticalAreaIds ?? [])];
+  return {
+    OR: [
+      { researchAreaId: null },
+      { researchAreaId: { notIn: areas } },
+      ...(canPublish(subject) ? [] : [{ status: { in: LIVE_STATUSES } }])
+    ]
+  };
 }
 
+const AREA_RECORD_JSON: readonly [string, readonly string[]][] = [
+  ["projects", ["body", "coverScreens"]],
+  ["posts", ["body", "coverScreens"]],
+  ["events", ["body", "coverScreens"]]
+];
+
+const OTHER_JSON: readonly [string, readonly string[]][] = [
+  ["research_areas", ["body", "coverScreens"]],
+  ["people", ["bioRich", "photoScreens"]],
+  ["crafts", ["body", "coverScreens"]],
+  ["craft_media", ["assetScreens"]],
+  ["project_media", ["assetScreens"]],
+  ["event_media", ["assetScreens"]],
+  ["gallery_albums", ["coverScreens", "spineScreens"]],
+  ["gallery_items", ["assetScreens"]],
+  ["partners", ["logoScreens"]],
+  ["page_sections", ["data"]],
+  ["page_templates", ["blocks"]],
+  ["newsletter_issues", ["body", "templateData", "emailMediaIds"]],
+  ["settings", ["value"]]
+];
+
 /**
- * A contributor changes or removes only a picture they uploaded that nothing outside their research
- * areas uses: a person's photograph, a page, an album, or another area's record all hold it for
- * somebody else. A media role keeps its own rule. Fails closed: a record with no area counts as outside.
+ * Documents, screen framings, page sections, settings and sent newsletters name a picture by its id
+ * inside JSON rather than through a relation, so they are searched as text. A mention in one of the
+ * subject's own unpublished projects, articles or events is theirs; every other mention holds it.
+ */
+async function mentionedBeyondOwnDrafts(subject: PermissionSubject, id: string): Promise<boolean> {
+  const needle = `%${id}%`;
+  const areas = [...(subject.verticalAreaIds ?? [])];
+  const unpublished = canPublish(subject) ? Prisma.empty : Prisma.sql` AND "status" NOT IN ('PUBLISHED', 'SCHEDULED')`;
+  const ownDraft = Prisma.sql`COALESCE("researchAreaId" = ANY(${areas}::text[])${unpublished}, false)`;
+  const mentions = (columns: readonly string[]) =>
+    Prisma.join(
+      columns.map((column) => Prisma.sql`${Prisma.raw(`"${column}"`)}::text LIKE ${needle}`),
+      " OR "
+    );
+  const probes = [
+    ...AREA_RECORD_JSON.map(
+      ([table, columns]) =>
+        Prisma.sql`SELECT 1 FROM ${Prisma.raw(`"${table}"`)} WHERE (${mentions(columns)}) AND NOT ${ownDraft}`
+    ),
+    ...OTHER_JSON.map(([table, columns]) => Prisma.sql`SELECT 1 FROM ${Prisma.raw(`"${table}"`)} WHERE ${mentions(columns)}`)
+  ];
+  const rows = await prisma.$queryRaw<{ found: boolean }[]>(
+    Prisma.sql`SELECT EXISTS (${Prisma.join(probes, " UNION ALL ")}) AS "found"`
+  );
+  return rows[0]?.found === true;
+}
+
+const HELD_ELSEWHERE = (verb: string) =>
+  `This is on the public site or used outside your research areas, so only a media manager can ${verb} it.`;
+
+/**
+ * A contributor changes or removes only a picture they uploaded that nothing beyond their own unpublished
+ * work uses: a live record shows it to the public, and a person's photograph, a page, an album, a
+ * newsletter or another area's record hold it for somebody else. A media role keeps its own rule. Fails
+ * closed: a record with no area counts as somebody else's.
  */
 export async function assertOwnMediaChange(
   subject: PermissionSubject,
@@ -275,7 +338,7 @@ export async function assertOwnMediaChange(
   verb: "change" | "remove" | "replace"
 ): Promise<void> {
   if (canManageMedia(subject)) return;
-  const outside = outsideAreas(subject);
+  const beyond = beyondOwnDrafts(subject);
   const asset = await prisma.mediaAsset.findFirst({
     where: { id: assetId, deletedAt: null },
     select: {
@@ -293,11 +356,11 @@ export async function assertOwnMediaChange(
           albumItems: true,
           researchAreaCovers: true,
           collections: true,
-          projectCovers: { where: outside },
-          postCovers: { where: outside },
-          eventCovers: { where: outside },
-          projectGallery: { where: { project: outside } },
-          eventGallery: { where: { event: outside } }
+          projectCovers: { where: beyond },
+          postCovers: { where: beyond },
+          eventCovers: { where: beyond },
+          projectGallery: { where: { project: beyond } },
+          eventGallery: { where: { event: beyond } }
         }
       }
     }
@@ -306,8 +369,8 @@ export async function assertOwnMediaChange(
   if (asset.uploaderId !== subject.id) {
     throw forbidden(`You can ${verb} only pictures and files you uploaded. A media manager can ${verb} this one.`);
   }
-  if (Object.values(asset._count).some((count) => count > 0)) {
-    throw forbidden(`This is also used outside your research areas, so only a media manager can ${verb} it.`);
+  if (Object.values(asset._count).some((count) => count > 0) || (await mentionedBeyondOwnDrafts(subject, assetId))) {
+    throw forbidden(HELD_ELSEWHERE(verb));
   }
 }
 
@@ -320,23 +383,24 @@ export async function mayChangeOwnMedia(subject: PermissionSubject, assetId: str
   }
 }
 
-/** The same rule for the file store: their own upload, attached to no project or publication outside their areas. */
+/** The same rule for the file store: their own upload, attached to nothing beyond their own unpublished work. */
 export async function assertOwnFileChange(
   subject: PermissionSubject,
   fileId: string,
   verb: "change" | "remove" | "replace"
 ): Promise<void> {
   if (canManageMedia(subject)) return;
+  const beyond = beyondOwnDrafts(subject);
   const file = await prisma.fileAsset.findFirst({
     where: { id: fileId, deletedAt: null },
-    select: { uploaderId: true, _count: { select: { projects: { where: { project: outsideAreas(subject) } } } } }
+    select: { uploaderId: true, _count: { select: { projects: { where: { project: beyond } } } } }
   });
   if (!file) return;
   if (file.uploaderId !== subject.id) {
     throw forbidden(`You can ${verb} only files you uploaded. A media manager can ${verb} this one.`);
   }
-  const papers = await prisma.publication.count({ where: { pdfFileId: fileId, ...outsideAreas(subject) } });
-  if (file._count.projects > 0 || papers > 0) {
-    throw forbidden(`This file is also attached to a record outside your research areas, so only a media manager can ${verb} it.`);
+  const papers = await prisma.publication.count({ where: { pdfFileId: fileId, ...beyond } });
+  if (file._count.projects > 0 || papers > 0 || (await mentionedBeyondOwnDrafts(subject, fileId))) {
+    throw forbidden(HELD_ELSEWHERE(verb));
   }
 }
