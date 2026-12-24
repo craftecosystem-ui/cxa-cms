@@ -15,11 +15,17 @@ import {
   userAgent
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
-import { requireCapability } from "@/lib/auth/current-user";
-import { canManageResearch, canPublish } from "@/lib/permissions";
+import { requireUser } from "@/lib/auth/current-user";
+import { canPublish } from "@/lib/permissions";
 import { indexDocument, searchDocFromProject } from "@/lib/search/index";
 import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
 import { clamp } from "@/lib/utils";
+import {
+  assertPublicationsInScope,
+  assertVerticalWrite,
+  requireVerticalScope,
+  verticalWhere
+} from "@/lib/verticals";
 
 /**
  * Projects: the list, and creating one.
@@ -427,16 +433,14 @@ const ListQuery = z.object({
 });
 
 export const GET = route(async (request: Request) => {
-  await requireCapability(
-    canManageResearch,
-    "Projects need researcher access or higher. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  const scope = requireVerticalScope(user, "project");
 
   const raw = parseQuery(request, ListQuery);
   const page = toInt(raw.page, 1);
   const pageSize = toInt(raw.pageSize, DEFAULT_PAGE_SIZE);
 
-  const where: Prisma.ProjectWhereInput = { deletedAt: null };
+  const where: Prisma.ProjectWhereInput = { deletedAt: null, AND: [verticalWhere(scope)] };
   if (raw.status) where.status = raw.status;
   if (raw.state) where.state = raw.state;
   if (raw.area) where.researchAreaId = raw.area;
@@ -491,12 +495,14 @@ export const GET = route(async (request: Request) => {
 export const POST = route(async (request: NextRequest) => {
   assertSameOrigin(request);
 
-  const user = await requireCapability(
-    canManageResearch,
-    "Creating a project needs researcher access or higher. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  const scope = requireVerticalScope(user, "project");
 
   const body = await parseStudioJson(request, ProjectBody);
+  assertVerticalWrite(user, "project", null, body.researchAreaId ?? null);
+  if (!scope.all && body.publicationIds && body.publicationIds.length > 0) {
+    await assertPublicationsInScope(body.publicationIds, scope.areaIds, []);
+  }
 
   // Required on create even though the schema is partial for `PATCH`'s sake. Spelled out rather than
   // split into two schemas, so the two paths cannot drift on a field's rules.

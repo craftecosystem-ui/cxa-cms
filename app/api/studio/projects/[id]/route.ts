@@ -15,13 +15,20 @@ import {
   userAgent
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
-import { requireCapability, type SessionUser } from "@/lib/auth/current-user";
+import { requireUser, type SessionUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
-import { canManageResearch, canPublish } from "@/lib/permissions";
+import { canPublish } from "@/lib/permissions";
 import { indexDocument, removeDocument, searchDocFromProject, searchUrlFor } from "@/lib/search/index";
 import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
 import { clamp } from "@/lib/utils";
+import {
+  assertInScope,
+  assertPublicationsInScope,
+  assertScopedRemoval,
+  assertVerticalWrite,
+  requireVerticalScope
+} from "@/lib/verticals";
 
 /**
  * One project: read it, save it, or move it to the recycle bin.
@@ -416,10 +423,8 @@ const EDITOR_MEDIA_SELECT = {
 };
 
 export const GET = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
-  await requireCapability(
-    canManageResearch,
-    "Projects need researcher access or higher. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  const scope = requireVerticalScope(user, "project");
 
   const { id } = await context.params;
 
@@ -460,6 +465,7 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
   });
 
   if (!project) throw notFound("That project");
+  assertInScope(scope, project);
   return ok(project);
 });
 
@@ -470,16 +476,26 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
 export const PATCH = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
   assertSameOrigin(request);
 
-  const user = await requireCapability(
-    canManageResearch,
-    "Editing a project needs researcher access or higher. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  const scope = requireVerticalScope(user, "project");
 
   const { id } = await context.params;
   const body = await parseStudioJson(request, PatchBody);
 
   const before = await prisma.project.findFirst({ where: { id, deletedAt: null } });
   if (!before) throw notFound("That project");
+  assertVerticalWrite(user, "project", before, "researchAreaId" in body ? (body.researchAreaId ?? null) : undefined);
+  if (!scope.all && body.publicationIds && body.publicationIds.length > 0) {
+    const linked = await prisma.publication.findMany({
+      where: { projects: { some: { id } } },
+      select: { id: true }
+    });
+    await assertPublicationsInScope(
+      body.publicationIds,
+      scope.areaIds,
+      linked.map((row) => row.id)
+    );
+  }
 
   assertMayChangeStatus(user, body.status, before);
 
@@ -585,10 +601,8 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
 export const DELETE = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
   assertSameOrigin(request);
 
-  const user = await requireCapability(
-    canManageResearch,
-    "Removing a project needs researcher access or higher. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  const scope = requireVerticalScope(user, "project");
 
   const { id } = await context.params;
 
@@ -599,10 +613,13 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
       slug: true,
       title: true,
       status: true,
+      researchAreaId: true,
       _count: { select: { members: true, publications: true, media: true, files: true } }
     }
   });
   if (!project) throw notFound("That project");
+  assertVerticalWrite(user, "project", project);
+  assertScopedRemoval(user, scope, project);
 
   await mutateWithHistory<{ id: string }>(
     auditContext(request, { id: user.id, email: user.email }),

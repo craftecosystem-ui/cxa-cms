@@ -10,7 +10,8 @@ import { requestSiteUrl } from "@/lib/request-origin";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { canAuthor, canEditRecord, canManageContent, canPublish } from "@/lib/permissions";
+import { canManageContent, canPublish, canWorkOnNews, canWriteVerticalRecord, verticalScope } from "@/lib/permissions";
+import { areaFilterOptions, verticalWhere } from "@/lib/verticals";
 import { LinkButton } from "@/components/ui/Button";
 import { CENTRE_TIME_ZONE, centreZoneName } from "@/components/site/EventDateBlock";
 import type { FilterToolbarOption } from "@/components/studio/FilterToolbar";
@@ -81,9 +82,10 @@ export default async function StudioNewsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requireStudioCapability(
-    canAuthor,
-    "The newsroom needs author access or higher. An administrator can raise yours."
+    canWorkOnNews,
+    "The newsroom needs author access or higher, or a research area you contribute to."
   );
+  const scope = verticalScope(user, "post") ?? { all: false, areaIds: [] };
 
   const raw = await searchParams;
   const query = firstValue(raw.q).trim();
@@ -91,6 +93,7 @@ export default async function StudioNewsPage({
   const status = STATUSES.find((value) => value === statusRaw) ?? null;
   const categoryFilter = firstValue(raw.category);
   const tagFilter = firstValue(raw.tag);
+  const areaFilter = firstValue(raw.area);
   const sortKey = firstValue(raw.sort);
   const direction = firstValue(raw.dir) === "asc" ? "asc" : "desc";
   const requestedPage = Number.parseInt(firstValue(raw.page), 10);
@@ -98,6 +101,7 @@ export default async function StudioNewsPage({
 
   const where: Prisma.PostWhereInput = {
     deletedAt: null,
+    AND: [verticalWhere(scope)],
     ...(status ? { status } : {}),
     ...(categoryFilter === NO_CATEGORY
       ? { categoryId: null }
@@ -107,6 +111,7 @@ export default async function StudioNewsPage({
     // A tag filter is a filter on the join table. `some` rather than `every`, because an article tagged
     // "textiles" and "Bagru" must match a search for either.
     ...(tagFilter.length > 0 ? { tags: { some: { tag: { slug: tagFilter } } } } : {}),
+    ...(areaFilter.length > 0 ? { researchArea: { slug: areaFilter } } : {}),
     ...(query.length > 0
       ? {
           OR: [
@@ -150,6 +155,7 @@ export default async function StudioNewsPage({
         isFeatured: true,
         readingMinutes: true,
         authorId: true,
+        researchAreaId: true,
         updatedAt: true,
         // Selected deliberately; `body` is not. See the header.
         mdx: true,
@@ -232,9 +238,9 @@ export default async function StudioNewsPage({
       writingMode: (row.mdx ?? "").trim().length > 0 ? "mdx" : "formatted",
       publishedLabel: row.publishedAt ? dateFormatter.format(row.publishedAt) : null,
       updatedLabel: dateFormatter.format(row.updatedAt),
-      canEdit: canEditRecord(user, row.authorId),
+      canEdit: canWriteVerticalRecord(user, "post", row),
       // Deleting is stricter than editing, and taking something off the public site is a publishing act.
-      canDelete: canEditRecord(user, row.authorId) && (!live || mayPublish)
+      canDelete: canWriteVerticalRecord(user, "post", row) && (!live || mayPublish)
     };
   });
 
@@ -278,8 +284,13 @@ export default async function StudioNewsPage({
         pageSize={PAGE_SIZE}
         siteOrigin={(await requestSiteUrl()).replace(/\/+$/, "")}
         filtersActive={
-          query.length > 0 || status !== null || categoryFilter.length > 0 || tagFilter.length > 0
+          query.length > 0 ||
+          status !== null ||
+          categoryFilter.length > 0 ||
+          tagFilter.length > 0 ||
+          areaFilter.length > 0
         }
+        areaOptions={await areaFilterOptions(scope)}
         categoryOptions={categoryOptions}
         tagOptions={tagOptions}
         tagsTruncated={tagsTruncated}

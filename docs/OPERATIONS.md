@@ -273,6 +273,10 @@ There is no visible link, by design. Four equivalent doors:
 - <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> on any public page
 - the footer wordmark, clicked seven times
 
+A signed-in studio user also sees **Edit in studio** in the bottom-left corner of a public page they may
+edit, or **Open the studio** on a page that shows no record. Visitors never see it, and it is not in
+the cached HTML (CONTRACT.md §0).
+
 `proxy.ts` refuses every `/studio/*` path but the login screen without a live session, and sends
 `X-Robots-Tag: noindex` on all of them. `robots.txt` disallows `/studio`, `/console`, `/api/`, `/search`
 and `/preview` — but robots.txt is a **request, not an access control**, and none of it substitutes for
@@ -526,3 +530,25 @@ only, counts only), then `erase` with the address repeated in `confirm`. `erase`
 rows into `_bak_<yyyymmdd>_erase_*` tables in the same database, calls the same function, and also
 removes the address from the newsletter. It stops by itself for a master administrator or the only
 administrator. Drop the `_bak_` tables once nobody needs them.
+
+## 11. Adding a contributor to a research area
+
+A contributor drafts and edits one research area's projects, publications, news and events, and
+sends them for review. An editor publishes them. Their own role is left as it is (normally Viewer or
+Author); the grant only widens it, inside that area.
+
+1. Research areas → open the area → **Studio contributors** (editors and above see this panel).
+2. Type the address they sign in with and choose **Add contributor**.
+   - An existing account is added at once.
+   - An address with no account yet is listed as **Invited**. It becomes a contributor the moment
+     their account is made, at first sign-in or when an administrator creates it under Users.
+     Signing in still needs a place on the studio access list, which only a master administrator
+     can give.
+3. **Remove** takes the grant away on their next request. Nothing they wrote changes.
+
+Every add and remove is in the audit log as a permission change on a research area contributor.
+Their drafts waiting for review show on an editor's dashboard under **From research area
+contributors**, and every list screen filters by research area.
+
+**People shown on this vertical** (the area's own editor screen) is a different list: the people its
+public page shows, with an optional role. It grants nothing in the studio.

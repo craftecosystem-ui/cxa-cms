@@ -8,11 +8,10 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * THE PEOPLE ROW IS DERIVED, AND THE PAGE SAYS SO.
  *
- * `ResearchArea` has no people relation, because a person does not belong to an area — they belong to
- * projects, and projects belong to areas. So this list is assembled from project membership and
- * de-duplicated, and each card says how many projects in this area that person is on. A page that
- * presented a derived list as a roster would be inventing an affiliation the Centre never recorded, so
- * the section's description states where the list comes from.
+ * The people an editor named on the area come first, in their order and with their role. After them
+ * comes everybody on the area's published projects, de-duplicated, and each card says how many
+ * projects in this area that person is on. Nobody is listed because of a label the Centre never
+ * recorded, and the section's description states where the list comes from.
  *
  * THE MEMBERSHIP SCAN IS CAPPED AND THE CAP IS STATED. De-duplication happens in this process, so the
  * only honest thing a capped scan can say is how many membership rows it read (contract §1.6).
@@ -64,6 +63,7 @@ import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { publicationDisplayVenue } from "@/lib/citation";
 import { liveStatusWhere } from "@/lib/content";
+import { listablePersonWhere } from "@/lib/people/roster";
 import { prisma } from "@/lib/db";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
@@ -283,7 +283,7 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
 
   const live = liveStatusWhere();
 
-  const [projects, publications, memberships, sharingAreas, otherAreas] = await Promise.all([
+  const [projects, publications, memberships, sharingAreas, otherAreas, areaMembers] = await Promise.all([
     prisma.project.findMany({
       where: { ...live, researchAreaId: area.id },
       // Featured first, then most recently started — the same ordering the projects index uses, so a
@@ -344,6 +344,11 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
       orderBy: [{ sortOrder: "asc" }, { title: "asc" }, { id: "asc" }],
       take: RELATED_LIMIT + 1,
       select: { id: true, slug: true, title: true, summary: true }
+    }),
+    prisma.researchAreaMember.findMany({
+      where: { researchAreaId: area.id, person: listablePersonWhere() },
+      orderBy: [{ position: "asc" }, { personId: "asc" }],
+      select: { personId: true, role: true, person: { select: personCardSelect } }
     })
   ]);
 
@@ -365,11 +370,14 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
 
   // De-duplicate to people, counting how many projects in THIS area each one is on. First-seen order
   // is the query's order, which is the curated people order.
-  const peopleById = new Map<string, { person: PersonCardRow; projectCount: number }>();
+  const peopleById = new Map<string, { person: PersonCardRow; projectCount: number; role: string | null }>();
+  for (const row of areaMembers) {
+    peopleById.set(row.personId, { person: row.person, projectCount: 0, role: row.role });
+  }
   for (const row of scanned) {
     const existing = peopleById.get(row.personId);
     if (existing) existing.projectCount += 1;
-    else peopleById.set(row.personId, { person: row.person, projectCount: 1 });
+    else peopleById.set(row.personId, { person: row.person, projectCount: 1, role: null });
   }
   const people = [...peopleById.values()];
 
@@ -552,7 +560,7 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
             title="People working in this area"
             // Says where the list comes from, because it is derived rather than recorded — see the
             // header. A reader who knows how it was built can tell what its absences mean.
-            description="Drawn from the teams of the published projects above, so somebody appears here because of the work they are on rather than a label attached to them."
+            description="The people who lead and work in this area, then the teams of its published projects."
             className="mb-10"
           />
         </Reveal>
@@ -565,10 +573,10 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
             headingLevel: 3,
             title: "No people are listed against this area yet",
             description:
-              "Names appear here once a published project in this area has a published team member on it."
+              "Names appear here once the area lists its people, or a published project in it has a published team member."
           }}
         >
-          {people.map(({ person, projectCount }, index) => (
+          {people.map(({ person, projectCount, role }, index) => (
             <EntityCard
               key={person.id}
               href={`/people/${person.slug}`}
@@ -586,7 +594,14 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
               description={person.department?.trim() || undefined}
               meta={
                 <span className="tabular-nums">
-                  {projectCount} {projectCount === 1 ? "project" : "projects"} in this area
+                  {[
+                    role,
+                    projectCount > 0
+                      ? `${projectCount} ${projectCount === 1 ? "project" : "projects"} in this area`
+                      : null
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || "Works in this area"}
                 </span>
               }
             />

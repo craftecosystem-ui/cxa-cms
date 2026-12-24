@@ -57,6 +57,7 @@ import { ResultSummary } from "@/components/site/ResultSummary";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { liveStatusWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
+import { listablePersonWhere } from "@/lib/people/roster";
 import { pageMetadata } from "@/lib/seo";
 import { cn, stableHash, truncateWords } from "@/lib/utils";
 import { prerenderSafe } from "@/lib/prerender";
@@ -73,6 +74,7 @@ const AREA_LIMIT = 48;
 const GRAPH_PROJECT_LIMIT = 40;
 /** How many people of one project become nodes. A twelve-author project would otherwise be a fan. */
 const GRAPH_COLLABORATORS_PER_PROJECT = 4;
+const GRAPH_AREA_MEMBER_LIMIT = 120;
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
@@ -121,7 +123,7 @@ export const revalidate = 300;
 export default async function ResearchIndexPage() {
   const live = liveStatusWhere();
 
-  const [areas, areaTotal, graphProjects, graphProjectTotal] = await prerenderSafe(
+  const [areas, areaTotal, graphProjects, graphProjectTotal, areaMembers] = await prerenderSafe(
     "research",
     () =>
       Promise.all([
@@ -169,9 +171,19 @@ export default async function ResearchIndexPage() {
             _count: { select: { members: { where: { person: { ...live, isVisible: true } } } } }
           }
         }),
-        prisma.project.count({ where: { ...live, researchAreaId: { not: null } } })
+        prisma.project.count({ where: { ...live, researchAreaId: { not: null } } }),
+        prisma.researchAreaMember.findMany({
+          where: { researchArea: live, person: listablePersonWhere() },
+          orderBy: [{ researchAreaId: "asc" }, { position: "asc" }, { personId: "asc" }],
+          take: GRAPH_AREA_MEMBER_LIMIT,
+          select: {
+            researchAreaId: true,
+            role: true,
+            person: { select: { id: true, slug: true, name: true, designation: true } }
+          }
+        })
       ]),
-    [[], 0, [], 0]
+    [[], 0, [], 0, []]
   );
 
   const areasTruncated = areaTotal > areas.length;
@@ -245,6 +257,34 @@ export default async function ResearchIndexPage() {
       });
       edgesByArea.set(areaId, (edgesByArea.get(areaId) ?? 0) + 1);
     }
+  }
+
+  const joined = new Set(edges.map((edge) => `${edge.from}:${edge.to}`));
+  for (const member of areaMembers) {
+    const areaId = member.researchAreaId;
+    const person = member.person;
+    if (!areaIds.has(areaId) || joined.has(`${areaId}:${person.id}`)) continue;
+    joined.add(`${areaId}:${person.id}`);
+    const existing = collaboratorNodes.get(person.id);
+    if (existing) {
+      existing.weight += 1;
+    } else {
+      collaboratorNodes.set(person.id, {
+        id: person.id,
+        label: person.name,
+        href: `/people/${person.slug}`,
+        kind: "collaborator",
+        weight: 1,
+        detail: person.designation?.trim() || null
+      });
+    }
+    edges.push({
+      id: `area:${areaId}:${person.id}`,
+      from: areaId,
+      to: person.id,
+      label: member.role?.trim() || "Named on this area"
+    });
+    edgesByArea.set(areaId, (edgesByArea.get(areaId) ?? 0) + 1);
   }
 
   const areaNodes: ResearchGraphNode[] = areas.map((area) => ({
@@ -340,12 +380,12 @@ export default async function ResearchIndexPage() {
             title="How the areas connect"
             description={
               graphHasLines
-                ? "Every research area is a node; every line is a project, joining an area to one of the people working on it. A person sitting between two areas works across both — which is the fact this diagram exists to show."
+                ? "Every research area is a node; every line joins an area to one of its people, through a project or as someone the area names. A person sitting between two areas works across both — which is the fact this diagram exists to show."
                 : // Deliberately makes no claim about WHY it is bare. There are two reasons (no project
                   // names one of these areas; the projects that do have nobody published on them), the
                   // note under the figure states whichever one is true, and a second guess here would
                   // be the same "caption outran the drawing" defect in a new place.
-                  "Every research area below is a node, and a line would be a project joining an area to one of the people working on it. Nothing joins them yet, so the areas are drawn on their own."
+                  "Every research area below is a node, and a line would join an area to one of its people. Nothing joins them yet, so the areas are drawn on their own."
             }
             className="mb-10"
           />

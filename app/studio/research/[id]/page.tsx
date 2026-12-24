@@ -8,7 +8,8 @@ import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
-import { canManageResearch, canPublish } from "@/lib/permissions";
+import { canManageResearch, canManageVerticalContributors, canPublish } from "@/lib/permissions";
+import { listContributors } from "@/lib/verticals";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -17,6 +18,7 @@ import {
   type ResearchAreaFormValue,
   type EditorMedia
 } from "./ResearchAreaEditor";
+import { ContributorsPanel } from "./ContributorsPanel";
 
 /**
  * One research area — the editor's shell.
@@ -62,6 +64,7 @@ function blankValue(): ResearchAreaFormValue {
     // Text, not a number: the editor holds every numeric field as typed so a half-typed value — an
     // empty box, a lone minus sign — survives the keystroke it was typed in.
     sortOrder: "0",
+    members: [],
     status: "DRAFT",
     publishedAt: null,
     // On by default: a broken link is worse than an unnecessary redirect, and the server only acts on
@@ -106,6 +109,7 @@ export default async function StudioResearchAreaPage({
           // The framing beside the picture it frames, so the panel reopens on what is stored rather than
           // on six empty buckets.
           coverScreens: true,
+          members: { orderBy: { position: "asc" }, select: { personId: true, role: true } },
           _count: {
             select: {
               projects: { where: { deletedAt: null } },
@@ -148,6 +152,7 @@ export default async function StudioResearchAreaPage({
         // the panel reads every bucket defensively (lib/media/screens.ts).
         coverScreens: (area.coverScreens ?? null) as unknown as ScreenFraming | null,
         sortOrder: String(area.sortOrder),
+        members: area.members.map((member) => ({ personId: member.personId, role: member.role ?? "" })),
         status: area.status,
         // An ISO string, because that is what crosses the wire and what StatusControl reads.
         publishedAt: area.publishedAt?.toISOString() ?? null,
@@ -207,6 +212,10 @@ export default async function StudioResearchAreaPage({
         canPublish={canPublish(user)}
         canDelete={canManageResearch(user)}
       />
+
+      {area && canManageVerticalContributors(user) ? (
+        <ContributorsPanel areaId={area.id} areaTitle={area.title} initialItems={await listContributors(area.id)} />
+      ) : null}
     </div>
   );
 }

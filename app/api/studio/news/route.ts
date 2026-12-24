@@ -5,10 +5,10 @@ import { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, forbidden, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
-import { requireCapability } from "@/lib/auth/current-user";
+import { requireCapability, requireUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
-import { canAccessStudio, canAuthor, canEditOthersContent } from "@/lib/permissions";
+import { canAccessStudio, canEditOthersContent, canWorkOnNews } from "@/lib/permissions";
 import { isEmptyRichText, parseRichText, richTextToPlainText } from "@/lib/richtext";
 import { plainTextFromMdx } from "@/lib/search/index";
 import {
@@ -39,6 +39,7 @@ import {
   textSearchWhere
 } from "@/lib/studio/crud";
 import { readingMinutes } from "@/lib/utils";
+import { assertPostWrite, assertResearchAreaExists } from "@/lib/verticals";
 
 /**
  * The newsroom — the list, and writing a new article.
@@ -110,6 +111,7 @@ const articleBodySchema = z.object({
   coverScreens: screenFramingField(),
   authorId: optionalId(),
   categoryId: optionalId(),
+  researchAreaId: optionalId(),
   tags: z
     .array(z.string().trim().max(40))
     .max(TAG_LIMIT, `Use at most ${TAG_LIMIT} tags. A longer list is a filing system nobody maintains.`)
@@ -145,6 +147,7 @@ const POST_SELECT = {
   coverScreens: true,
   authorId: true,
   categoryId: true,
+  researchAreaId: true,
   isFeatured: true,
   status: true,
   publishedAt: true,
@@ -254,12 +257,14 @@ export const GET = route(async (request: Request) => {
 
 export const POST = route(async (request: Request) => {
   assertSameOrigin(request);
-  const user = await requireCapability(
-    canAuthor,
-    "Writing an article needs author access. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  if (!canWorkOnNews(user)) {
+    throw forbidden("Writing an article needs author access, or a research area you contribute to. An administrator can raise yours.");
+  }
 
   const body = await parseStudioJson(request, articleBodySchema);
+  assertPostWrite(user, null, body.researchAreaId ?? null, () => undefined);
+  await assertResearchAreaExists(body.researchAreaId);
 
   // An empty address is not offered for an article, so a create that arrives without one takes it from the
   // title. A title of nothing but punctuation slugifies to "" and is refused by name rather than saved
@@ -346,6 +351,7 @@ export const POST = route(async (request: Request) => {
               : Prisma.JsonNull,
             authorId,
             categoryId: body.categoryId,
+            researchAreaId: body.researchAreaId ?? null,
             isFeatured: body.isFeatured,
             status: transition.status,
             publishAt: transition.publishAt === null ? null : body.publishAt,

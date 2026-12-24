@@ -48,7 +48,7 @@ import type { ContentStatus, EventMode } from "@prisma/client";
 import { asApiClientError, patch, post } from "@/lib/client/fetcher";
 import type { ScreenFraming } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
-import { canPublish as canPublishPredicate, type PermissionSubject } from "@/lib/permissions";
+import { canManageContent, canPublish as canPublishPredicate, type PermissionSubject } from "@/lib/permissions";
 import type { RichTextDoc } from "@/lib/richtext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -284,6 +284,7 @@ export interface EventValue {
   /** Tag NAMES, as in the newsroom editor: a tag that does not exist yet is created on save. */
   tags: string[];
   agenda: AgendaItemValue[];
+  researchAreaId: string | null;
   status: ContentStatus;
   publishedAt: string | null;
   isFeatured: boolean;
@@ -991,7 +992,7 @@ export function EventEditor({
               />
             </Field>
 
-            {mode === "edit" && eventId !== null ? (
+            {mode === "edit" && eventId !== null && canManageContent(user) ? (
               <Link
                 href={`/studio/events/${encodeURIComponent(eventId)}/registrations`}
                 className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line-200 bg-card px-3 py-1.5 text-xs font-medium text-ink-700 transition hover:border-purple-300 hover:text-purple-700"
@@ -1000,6 +1001,19 @@ export function EventEditor({
                 Who has registered
               </Link>
             ) : null}
+          </FormSection>
+
+          <FormSection
+            title="Research area"
+            description="The research area this event belongs to. Its contributors can edit it, and an editor publishes it."
+          >
+            <EntityPicker
+              kind="research"
+              label="Research area"
+              ids={value.researchAreaId ? [value.researchAreaId] : []}
+              onChange={(ids) => setValue((current) => ({ ...current, researchAreaId: ids[0] ?? null }))}
+              max={1}
+            />
           </FormSection>
 
           <FormSection

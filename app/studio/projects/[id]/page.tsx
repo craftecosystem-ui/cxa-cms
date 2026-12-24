@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
@@ -8,7 +8,7 @@ import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
-import { canManageResearch, canPublish } from "@/lib/permissions";
+import { belongsToVertical, canManageResearch, canPublish, canWorkOnProjects, verticalScope } from "@/lib/permissions";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -103,7 +103,7 @@ export default async function StudioProjectPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await requireStudioCapability(
-    canManageResearch,
+    canWorkOnProjects,
     "Projects need researcher access or higher. An administrator can raise yours."
   );
 
@@ -164,6 +164,9 @@ export default async function StudioProjectPage({
       });
 
   if (!isNew && !project) notFound();
+  const scope = verticalScope(user, "project") ?? { all: false, areaIds: [] };
+  if (project && !scope.all && !belongsToVertical(project, scope.areaIds)) forbidden();
+  const live = project?.status === "PUBLISHED" || project?.status === "SCHEDULED";
 
   const cover: EditorMedia | null = project?.cover
     ? { ...project.cover, variants: project.cover.variants }
@@ -220,7 +223,7 @@ export default async function StudioProjectPage({
         publishedAt: project.publishedAt?.toISOString() ?? null,
         createRedirect: true
       }
-    : blankValue();
+    : { ...blankValue(), researchAreaIds: scope.all ? [] : scope.areaIds.slice(0, 1) };
 
   return (
     <div className="mx-auto w-full max-w-304">
@@ -257,7 +260,7 @@ export default async function StudioProjectPage({
         siteUrl={await requestSiteUrl()}
         storageReady={storageConfigured()}
         canPublish={canPublish(user)}
-        canDelete={canManageResearch(user)}
+        canDelete={scope.all ? canManageResearch(user) : !live || canPublish(user)}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
@@ -11,6 +12,7 @@ import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
 import { canManageContent, canPublish } from "@/lib/permissions";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { FormSection } from "@/components/studio/FormSection";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { PersonEditor, type EditorMedia, type PersonFormValue } from "./PersonEditor";
 
@@ -117,7 +119,12 @@ export default async function StudioPersonPage({
           photoScreens: true,
           // `fileName` on top of the shared fragment: the media picker shows it beside the thumbnail.
           photo: { select: { ...MEDIA_IMAGE_SELECT_WITH_ID, fileName: true } },
-          _count: { select: { projects: true, publications: true, events: true } }
+          _count: { select: { projects: true, publications: true, events: true } },
+          verticals: {
+            where: { researchArea: { deletedAt: null } },
+            orderBy: [{ researchArea: { sortOrder: "asc" } }, { researchArea: { title: "asc" } }],
+            select: { role: true, researchArea: { select: { id: true, title: true } } }
+          }
         }
       });
 
@@ -205,6 +212,37 @@ export default async function StudioPersonPage({
           ) : null
         }
       />
+
+      {person ? (
+        <FormSection
+          title="Verticals"
+          description="The research areas whose pages show this person. Change the list from each area's screen."
+          className="mb-6"
+        >
+          {person.verticals.length === 0 ? (
+            <p className="text-sm text-ink-500">
+              Not shown on any research area yet.{" "}
+              <Link href="/studio/research" className="font-medium text-purple-700 underline-offset-4 hover:underline">
+                Open research areas
+              </Link>
+            </p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {person.verticals.map((vertical) => (
+                <li key={vertical.researchArea.id}>
+                  <Link
+                    href={`/studio/research/${encodeURIComponent(vertical.researchArea.id)}`}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50 px-3 py-1.5 text-sm font-medium text-purple-700 transition hover:border-purple-300 hover:bg-purple-100"
+                  >
+                    {vertical.researchArea.title}
+                    {vertical.role ? <span className="font-normal text-purple-600">· {vertical.role}</span> : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </FormSection>
+      ) : null}
 
       <PersonEditor
         personId={person?.id ?? null}

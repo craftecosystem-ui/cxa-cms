@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { requestSiteUrl } from "@/lib/request-origin";
-import { canManageResearch, canPublish } from "@/lib/permissions";
+import { belongsToVertical, canManageResearch, canPublish, canWorkOnPublications, verticalScope } from "@/lib/permissions";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -77,7 +77,7 @@ export default async function StudioPublicationPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await requireStudioCapability(
-    canManageResearch,
+    canWorkOnPublications,
     "Publications need researcher access or higher. An administrator can raise yours."
   );
 
@@ -125,6 +125,9 @@ export default async function StudioPublicationPage({
       });
 
   if (!isNew && !publication) notFound();
+  const scope = verticalScope(user, "publication") ?? { all: false, areaIds: [] };
+  if (publication && !scope.all && !belongsToVertical(publication, scope.areaIds)) forbidden();
+  const live = publication?.status === "PUBLISHED" || publication?.status === "SCHEDULED";
 
   const initialValue: PublicationFormValue = publication
     ? {
@@ -157,7 +160,7 @@ export default async function StudioPublicationPage({
         publishedAt: publication.publishedAt?.toISOString() ?? null,
         createRedirect: true
       }
-    : blankValue();
+    : { ...blankValue(), researchAreaIds: scope.all ? [] : scope.areaIds.slice(0, 1) };
 
   return (
     <div className="mx-auto w-full max-w-304">
@@ -194,7 +197,7 @@ export default async function StudioPublicationPage({
         siteUrl={await requestSiteUrl()}
         projects={publication?.projects ?? []}
         canPublish={canPublish(user)}
-        canDelete={canManageResearch(user)}
+        canDelete={scope.all ? canManageResearch(user) : !live || canPublish(user)}
       />
     </div>
   );

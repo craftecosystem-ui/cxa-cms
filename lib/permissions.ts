@@ -68,6 +68,7 @@ export interface PermissionSubject {
   role: Role;
   canPublish?: boolean | null;
   canManageMedia?: boolean | null;
+  verticalAreaIds?: readonly string[] | null;
 }
 
 /** Rank of a subject or a bare role string. An unknown role ranks LOWEST, never highest. */
@@ -265,4 +266,95 @@ export function canEraseAccount(
 ): boolean {
   if (!actor || !isMasterAdmin(actor)) return false;
   return target.id !== actor.id;
+}
+
+export type VerticalKind = "project" | "publication" | "post" | "event";
+
+export interface VerticalRecord {
+  researchAreaId: string | null;
+  authorId?: string | null;
+}
+
+export type VerticalScope = { readonly all: true } | { readonly all: false; readonly areaIds: readonly string[] };
+
+export function belongsToVertical(
+  record: { researchAreaId?: string | null } | null | undefined,
+  areaIds: readonly string[] | null | undefined
+): boolean {
+  const areaId = record?.researchAreaId;
+  if (!areaId || !areaIds || areaIds.length === 0) return false;
+  return areaIds.includes(areaId);
+}
+
+export function contributesToVertical(subject: PermissionSubject | null | undefined): boolean {
+  return canAccessStudio(subject) && (subject?.verticalAreaIds?.length ?? 0) > 0;
+}
+
+export function inVertical(subject: PermissionSubject | null | undefined, areaId: string | null | undefined): boolean {
+  if (!canAccessStudio(subject)) return false;
+  return belongsToVertical({ researchAreaId: areaId }, subject?.verticalAreaIds);
+}
+
+function baseOpens(subject: PermissionSubject | null | undefined, kind: VerticalKind): boolean {
+  switch (kind) {
+    case "project":
+    case "publication":
+      return canManageResearch(subject);
+    case "event":
+      return canManageContent(subject);
+    case "post":
+      return canAuthor(subject);
+  }
+}
+
+function baseWrites(
+  subject: PermissionSubject | null | undefined,
+  kind: VerticalKind,
+  before: VerticalRecord | null
+): boolean {
+  if (kind === "post") return before ? canEditRecord(subject, before.authorId) : canAuthor(subject);
+  return baseOpens(subject, kind);
+}
+
+export function verticalScope(subject: PermissionSubject | null | undefined, kind: VerticalKind): VerticalScope | null {
+  if (baseOpens(subject, kind)) return { all: true };
+  if (!contributesToVertical(subject)) return null;
+  return { all: false, areaIds: [...(subject?.verticalAreaIds ?? [])] };
+}
+
+export function canWriteVerticalRecord(
+  subject: PermissionSubject | null | undefined,
+  kind: VerticalKind,
+  before: VerticalRecord | null,
+  nextAreaId?: string | null
+): boolean {
+  if (!subject) return false;
+  if (baseWrites(subject, kind, before)) return true;
+  if (before && !inVertical(subject, before.researchAreaId)) return false;
+  const target = nextAreaId === undefined ? (before?.researchAreaId ?? null) : nextAreaId;
+  return inVertical(subject, target);
+}
+
+export function canWorkOnProjects(subject: PermissionSubject | null | undefined): boolean {
+  return verticalScope(subject, "project") !== null;
+}
+
+export function canWorkOnPublications(subject: PermissionSubject | null | undefined): boolean {
+  return verticalScope(subject, "publication") !== null;
+}
+
+export function canWorkOnEvents(subject: PermissionSubject | null | undefined): boolean {
+  return verticalScope(subject, "event") !== null;
+}
+
+export function canWorkOnNews(subject: PermissionSubject | null | undefined): boolean {
+  return verticalScope(subject, "post") !== null;
+}
+
+export function canDraftContent(subject: PermissionSubject | null | undefined): boolean {
+  return canAuthor(subject) || contributesToVertical(subject);
+}
+
+export function canManageVerticalContributors(subject: PermissionSubject | null | undefined): boolean {
+  return hasRank(subject, "EDITOR");
 }

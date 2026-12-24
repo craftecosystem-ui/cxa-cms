@@ -93,6 +93,7 @@ export interface NewsTableProps {
   tagOptions: readonly FilterToolbarOption[];
   tagsTruncated: boolean;
   timeZoneLabel: string;
+  areaOptions: readonly FilterToolbarOption[];
 }
 
 export function NewsTable({
@@ -105,7 +106,8 @@ export function NewsTable({
   categoryOptions,
   tagOptions,
   tagsTruncated,
-  timeZoneLabel
+  timeZoneLabel,
+  areaOptions
 }: NewsTableProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -302,7 +304,8 @@ export function NewsTable({
             label: "Category",
             options: [{ value: "none", label: "Not filed in any category" }, ...categoryOptions]
           },
-          { key: "tag", label: "Tag", options: tagOptions }
+          { key: "tag", label: "Tag", options: tagOptions },
+          ...(areaOptions.length > 0 ? [{ key: "area", label: "Research area", options: areaOptions }] : [])
         ]}
       />
 

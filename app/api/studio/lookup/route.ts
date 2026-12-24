@@ -6,7 +6,13 @@ import { requireCapability } from "@/lib/auth/current-user";
 import { livePublishableWhere } from "@/lib/content";
 import { prisma } from "@/lib/db";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
-import { canAuthor } from "@/lib/permissions";
+import {
+  canAuthor,
+  canDraftContent,
+  canManageResearch,
+  verticalScope,
+  type PermissionSubject
+} from "@/lib/permissions";
 import { searchUrlFor } from "@/lib/search/index";
 import { formatBytes, truncateWords, unique } from "@/lib/utils";
 import type {
@@ -371,8 +377,12 @@ interface LookupSource<Where> {
 }
 
 interface Lookup {
-  search: (term: string, take: number) => Promise<LookupResponse>;
-  resolve: (ids: readonly string[]) => Promise<LookupItem[]>;
+  search: (term: string, take: number, narrow?: object) => Promise<LookupResponse>;
+  resolve: (ids: readonly string[], narrow?: object) => Promise<LookupItem[]>;
+}
+
+function narrowed<Where>(where: Where, narrow?: object): Where {
+  return narrow ? ({ AND: [where, narrow] } as Where) : where;
 }
 
 /**
@@ -383,20 +393,20 @@ interface Lookup {
  */
 function defineLookup<Where>(source: LookupSource<Where>): Lookup {
   return {
-    search: async (term, take) => {
-      const where = source.where(term, null);
+    search: async (term, take, narrow) => {
+      const where = narrowed(source.where(term, null), narrow);
       // The count runs against the SAME `where` as the rows, so `total` cannot describe a different
       // question from the one the list answered.
       const [items, total] = await Promise.all([source.list(where, take), source.count(where)]);
       return { items, total };
     },
-    resolve: async (ids) => {
+    resolve: async (ids, narrow) => {
       if (ids.length === 0) return [];
       // The window is the number of ids, and `?limit=` is deliberately ignored here. The client sends
       // `limit=<ids.length>` on this form, and honouring a smaller number would hand back fewer rows
       // than were asked about — every id left out is then drawn as "deleted, take it out", which
       // invites an editor to tidy away picks that are perfectly fine.
-      const found = await source.list(source.where("", ids), ids.length);
+      const found = await source.list(narrowed(source.where("", ids), narrow), ids.length);
       const byId = new Map(found.map((item) => [item.id, item]));
 
       // RULE 4. Walking the requested ids rather than the rows is what preserves the editor's
@@ -987,11 +997,23 @@ function answer(payload: LookupResponse) {
   return ok(payload, { headers: { "cache-control": "private, no-store" } });
 }
 
+function lookupNarrowing(user: PermissionSubject, type: LookupKind): object | undefined {
+  if (canAuthor(user)) return undefined;
+  if (type === "project" || type === "publication") {
+    const scope = verticalScope(user, type);
+    return scope && !scope.all ? { researchAreaId: { in: [...scope.areaIds] } } : undefined;
+  }
+  if (type === "research" && !canManageResearch(user)) {
+    return { id: { in: [...(user.verticalAreaIds ?? [])] } };
+  }
+  return undefined;
+}
+
 export const GET = route(async (request: Request) => {
   // No `assertSameOrigin`: this is a read, and it changes nothing (contract §9).
-  await requireCapability(
-    canAuthor,
-    "Choosing which records to show needs author access or higher. An administrator can raise yours."
+  const user = await requireCapability(
+    canDraftContent,
+    "Choosing which records to show needs author access or higher, or a research area you contribute to."
   );
 
   const query = parseQuery(request, LookupQuery);
@@ -1000,6 +1022,7 @@ export const GET = route(async (request: Request) => {
     throw badRequest(`There is no kind of record called “${query.type}” to look up.`);
   }
   const lookup = LOOKUPS[query.type];
+  const narrow = lookupNarrowing(user, query.type);
 
   // ── The address question ──────────────────────────────────────────────────
   // Tested on PRESENCE, not on emptiness: `""` is the homepage's own address, and `buildQuery` in
@@ -1017,7 +1040,7 @@ export const GET = route(async (request: Request) => {
   // ── The chosen-ids question ───────────────────────────────────────────────
   if (query.ids !== undefined) {
     const ids = readIdList(query.ids);
-    const items = await lookup.resolve(ids);
+    const items = await lookup.resolve(ids, narrow);
     // `total` is what was FOUND, which is at most what was asked for: the resolve form takes exactly
     // the ids it was given, so there is nothing beyond the answer for a truncation notice to report.
     return answer({ items, total: items.length });
@@ -1035,5 +1058,5 @@ export const GET = route(async (request: Request) => {
   // nothing still gets the twenty it has always been given.
   const ceiling = term.length === 0 ? MAX_BROWSE_LIMIT : MAX_SEARCH_LIMIT;
   const take = Math.min(toInt(query.limit, DEFAULT_LIMIT), ceiling);
-  return answer(await lookup.search(term, take));
+  return answer(await lookup.search(term, take, narrow));
 });

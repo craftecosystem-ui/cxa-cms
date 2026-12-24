@@ -701,7 +701,7 @@ export function ResearchGraph({
             <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-surface-300" />
             {layout.collaboratorCount}{" "}
             {layout.collaboratorCount === 1 ? "collaborator" : "collaborators"}
-            {hasEdges ? "; every line is a project" : ""}
+            {hasEdges ? "; every line is a project or an area's own team" : ""}
           </span>
         ) : null}
 

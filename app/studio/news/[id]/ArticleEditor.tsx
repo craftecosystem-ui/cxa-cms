@@ -139,6 +139,7 @@ export interface ArticleValue {
   coverScreens: ScreenFraming | null;
   authorId: string | null;
   categoryId: string | null;
+  researchAreaId: string | null;
   /** Tag NAMES, not ids — see the note on the tag field. */
   tags: string[];
   relatedIds: string[];
@@ -802,6 +803,15 @@ export function ArticleEditor({
                 }
               />
             </Field>
+
+            <EntityPicker
+              kind="research"
+              label="Research area"
+              ids={value.researchAreaId ? [value.researchAreaId] : []}
+              onChange={(ids) => setValue((current) => ({ ...current, researchAreaId: ids[0] ?? null }))}
+              max={1}
+              help="The research area this article belongs to. Its contributors can edit it, and an editor publishes it."
+            />
 
             {/* `FieldBlock`, not `Field`: there is a button in here, and a `<label>` wrapped round a
                 button forwards stray clicks into it and folds its text into the input's name. */}

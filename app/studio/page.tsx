@@ -11,6 +11,7 @@ import {
   Eye,
   FileStack,
   Fingerprint,
+  FlaskConical,
   ImageOff,
   TriangleAlert,
   Inbox,
@@ -54,9 +55,14 @@ import {
   canManageStructure,
   canPublish,
   canViewAuditLog,
+  canWorkOnEvents,
+  canWorkOnNews,
+  canWorkOnProjects,
+  canWorkOnPublications,
   isMasterAdmin,
   type PermissionSubject
 } from "@/lib/permissions";
+import { contributedAreas, contributorReviewQueues } from "@/lib/verticals";
 import { LinkButton } from "@/components/ui/Button";
 import { GettingStarted } from "@/components/studio/GettingStarted";
 
@@ -221,6 +227,8 @@ const ENTITY_NOUNS: Record<string, string> = {
   Project: "a project",
   Publication: "a publication",
   ResearchArea: "a research area",
+  ResearchAreaContributor: "a research area's contributors",
+  ResearchAreaMember: "the people on a research area",
   CoeEvent: "an event",
   Craft: "a craft record",
   GalleryAlbum: "a gallery album",
@@ -341,13 +349,14 @@ interface QuickCreate {
 
 const QUICK_CREATE: readonly QuickCreate[] = [
   { href: "/studio/pages/new", label: "New page", icon: FileStack, can: canManageStructure },
-  { href: "/studio/news/new", label: "New news article", icon: Newspaper, can: canAuthor },
-  { href: "/studio/events/new", label: "New event", icon: CalendarDays, can: canManageContent },
+  { href: "/studio/news/new", label: "New news article", icon: Newspaper, can: canWorkOnNews },
+  { href: "/studio/events/new", label: "New event", icon: CalendarDays, can: canWorkOnEvents },
+  { href: "/studio/projects/new", label: "New project", icon: FlaskConical, can: canWorkOnProjects },
   {
     href: "/studio/publications/new",
     label: "New publication",
     icon: BookMarked,
-    can: canManageResearch
+    can: canWorkOnPublications
   },
   { href: "/studio/media", label: "Upload media", icon: Upload, can: canManageMedia }
 ];
@@ -651,6 +660,19 @@ export default async function StudioDashboardPage() {
     }
   ];
 
+  const [contributedTo, reviewQueues] = await Promise.all([
+    contributedAreas(user.verticalAreaIds),
+    mayReview ? contributorReviewQueues() : Promise.resolve([])
+  ]);
+  const queueLinks = (queue: (typeof reviewQueues)[number]) =>
+    [
+      { kind: "projects", count: queue.projects, noun: ["project", "projects"], show: canWorkOnProjects(user) },
+      { kind: "publications", count: queue.publications, noun: ["publication", "publications"], show: canWorkOnPublications(user) },
+      { kind: "news", count: queue.posts, noun: ["article", "articles"], show: canWorkOnNews(user) },
+      { kind: "events", count: queue.events, noun: ["event", "events"], show: canWorkOnEvents(user) }
+    ].filter((link) => link.show && link.count > 0);
+  const visibleQueues = reviewQueues.filter((queue) => queueLinks(queue).length > 0);
+
   const applicable = attention.filter((row) => row.applies);
   const outstanding = applicable.filter((row) => row.count > 0);
   const quickCreate = QUICK_CREATE.filter((item) => item.can(user));
@@ -721,6 +743,20 @@ export default async function StudioDashboardPage() {
           Signed in as {user.name} — {ROLE_LABELS[user.role].toLowerCase()}.{" "}
           {ROLE_DESCRIPTIONS[user.role]}
         </p>
+        {contributedTo.length > 0 ? (
+          <p className="mt-3 flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-ink-700">
+            <span className="font-medium text-ink-900">You contribute to:</span>
+            {contributedTo.map((area) => (
+              <Link
+                key={area.id}
+                href={`/studio/projects?area=${encodeURIComponent(area.slug)}`}
+                className="inline-flex min-h-8 items-center rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700 transition hover:border-purple-300 hover:bg-purple-100"
+              >
+                {area.title}
+              </Link>
+            ))}
+          </p>
+        ) : null}
       </header>
 
       {/*
@@ -781,6 +817,36 @@ export default async function StudioDashboardPage() {
           </ul>
         )}
       </section>
+
+      {visibleQueues.length > 0 ? (
+        <section aria-labelledby="vertical-review-heading">
+          <h2 id="vertical-review-heading" className="font-display text-lg font-semibold text-ink-900">
+            From research area contributors
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-500">
+            In review in areas with studio contributors. They cannot publish, so these wait for you.
+          </p>
+          <ul className="panel mt-3 divide-y divide-line-200">
+            {visibleQueues.map((queue) => (
+              <li key={queue.slug} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <span className="text-sm font-semibold text-ink-900">{queue.title}</span>
+                <span className="flex flex-wrap gap-2">
+                  {queueLinks(queue).map((link) => (
+                    <Link
+                      key={link.kind}
+                      href={`/studio/${link.kind}?status=IN_REVIEW&area=${encodeURIComponent(queue.slug)}`}
+                      className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line-200 bg-card px-3 py-1 text-xs font-medium text-ink-700 transition hover:border-purple-300 hover:text-purple-700"
+                    >
+                      <Eye aria-hidden="true" className="h-3.5 w-3.5" />
+                      {link.count} {link.count === 1 ? link.noun[0] : link.noun[1]}
+                    </Link>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {quickCreate.length > 0 ? (
         <section aria-labelledby="create-heading">

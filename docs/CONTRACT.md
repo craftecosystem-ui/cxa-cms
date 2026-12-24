@@ -22,8 +22,15 @@ behind it. Two audiences, two completely different experiences:
 | Public site | `app/(site)/**` | Cinematic. Depth, motion that means something, huge whitespace. |
 | Studio (CMS) | `app/studio/**` | Calm, dense, obvious. As simple as editing a presentation. |
 
-**No visible link ever points from the public site to the studio.** The studio is reached by typing
-`/studio` or `/console`, by `Ctrl+Shift+A`, or by clicking the footer wordmark seven times.
+**No visible link points from the public site to the studio for a visitor.** The studio is reached by
+typing `/studio` or `/console`, by `Ctrl+Shift+A`, or by clicking the footer wordmark seven times.
+
+One exception, for signed-in studio users only: `components/site/EditInStudio.tsx`. After the page has
+loaded, and only when the non-HttpOnly `cxa_session_hint` cookie is present, it asks
+`GET /api/studio/edit-link?path=…` once. That route re-reads the session and answers with the editor of
+the record the page shows, if this user may edit it, or the studio home on a page that shows no record.
+The link is drawn by the browser alone. The server HTML never contains it, so a cached page is the same
+for everybody, and a visitor with no hint cookie makes no request at all.
 
 ---
 
@@ -363,6 +370,16 @@ before shipping it; blank regions in the capture are dropped tiles.
   (`components/sections/island-registry.ts`). A missing entry still loads, one round trip after the
   pieces before it. `tests/site/block-islands.test.ts` follows every renderer's imports and checks every
   `dynamic()` registers under its own name.
+- **Vertical contributors widen a base role inside one research area, never outside it and never to
+  publishing.** `ResearchAreaContributor` rows are read onto the subject by `currentUser()` as
+  `verticalAreaIds`. A project, publication, news article or event belongs to a vertical when its own
+  `researchAreaId` is one of those ids: `belongsToVertical()` in `lib/permissions.ts` is that rule, and
+  every route and screen goes through `verticalScope()` / `canWriteVerticalRecord()` (with the helpers in
+  `lib/verticals.ts`) rather than testing the column itself. A write is checked against the record's
+  area before the change and the area it would be filed under after it, so re-filing is not a way out.
+  The grant never confers `canPublish`, so the existing publish checks refuse a contributor unchanged.
+  Lists, lookups and editor screens are narrowed with `verticalWhere()`; anything else a contributor
+  reaches is refused with a 403.
 - **List pages guard their fetch races.** A generation counter for lists (ignore the late answer), a
   `cancelled` flag for one-shot effects, an `AbortSignal` where the fetch accepts one.
 - **`items === null` vs `items === []` is a deliberate distinction**: null renders "Loading…", `[]`

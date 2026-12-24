@@ -21,6 +21,7 @@ import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
 import { canManageResearch, canPublish } from "@/lib/permissions";
 import { indexDocument, removeDocument, searchDocFromResearchArea, searchUrlFor } from "@/lib/search/index";
 import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
+import { areaMembersField, assertAreaMembersExist, replaceAreaMembers } from "@/lib/research-members";
 
 /**
  * One research area: read it, save it, or move it to the recycle bin.
@@ -102,7 +103,8 @@ const PatchBody = z.object({
   sortOrder: z.number().int().min(-9999).max(9999).optional(),
   status: z.enum(["DRAFT", "IN_REVIEW", "SCHEDULED", "PUBLISHED", "ARCHIVED"]).optional(),
   /** Defaults to true where it applies: leaving a link broken is never the safer default. */
-  createRedirect: z.boolean().optional()
+  createRedirect: z.boolean().optional(),
+  members: areaMembersField
 });
 
 const INDEX_SELECT = {
@@ -257,15 +259,17 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
     if (body.status === "PUBLISHED" && before.publishedAt === null) data.publishedAt = new Date();
   }
 
-  if (Object.keys(data).length === 0) return ok(before);
+  await assertAreaMembersExist(body.members);
+  if (Object.keys(data).length === 0 && !body.members) return ok(before);
 
   const renamed = body.slug !== undefined && body.slug !== before.slug;
   // A draft has never had a public address, so there is nothing to redirect from. `createRedirect`
   // defaults to true because leaving a citation broken is never the safer default.
   const shouldRedirect = renamed && body.createRedirect !== false && isLive(before);
 
+  const audit = auditContext(request, { id: user.id, email: user.email });
   const updated = await mutateWithHistory<Prisma.ResearchAreaGetPayload<{ select: typeof INDEX_SELECT }>>(
-    auditContext(request, { id: user.id, email: user.email }),
+    audit,
     {
       action:
         body.status === "PUBLISHED" && before.status !== "PUBLISHED"
@@ -279,7 +283,11 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
       summary: renamed ? `Address changed from ${before.slug}` : "Edited"
     },
     async (tx) => {
-      const row = await tx.researchArea.update({ where: { id }, data, select: INDEX_SELECT });
+      const row =
+        Object.keys(data).length > 0
+          ? await tx.researchArea.update({ where: { id }, data, select: INDEX_SELECT })
+          : await tx.researchArea.findUniqueOrThrow({ where: { id }, select: INDEX_SELECT });
+      if (body.members) await replaceAreaMembers(tx, audit, row, body.members);
       if (shouldRedirect) await recordRename(tx, before.slug, row.slug);
       await indexDocument(tx, searchDocFromResearchArea(row));
       return row;

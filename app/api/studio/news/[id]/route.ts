@@ -5,11 +5,11 @@ import { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, forbidden, noContent, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
-import { requireCapability } from "@/lib/auth/current-user";
+import { requireCapability, requireUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
 import { prisma } from "@/lib/db";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
-import { canAccessStudio, canAuthor, canEditOthersContent, canPublish } from "@/lib/permissions";
+import { canAccessStudio, canEditOthersContent, canPublish, canWorkOnNews } from "@/lib/permissions";
 import { isEmptyRichText, parseRichText, richTextToPlainText } from "@/lib/richtext";
 import { plainTextFromMdx } from "@/lib/search/index";
 import {
@@ -34,6 +34,7 @@ import {
   syncSearchDocument
 } from "@/lib/studio/crud";
 import { readingMinutes } from "@/lib/utils";
+import { assertPostWrite, assertResearchAreaExists } from "@/lib/verticals";
 
 /**
  * One news article: read it, save it, put it in the recycle bin.
@@ -82,6 +83,7 @@ const articleBodySchema = z.object({
   coverScreens: screenFramingField(),
   authorId: optionalId(),
   categoryId: optionalId(),
+  researchAreaId: optionalId(),
   tags: z
     .array(z.string().trim().max(40))
     .max(TAG_LIMIT, `Use at most ${TAG_LIMIT} tags. A longer list is a filing system nobody maintains.`),
@@ -114,6 +116,7 @@ const POST_SELECT = {
   coverScreens: true,
   authorId: true,
   categoryId: true,
+  researchAreaId: true,
   isFeatured: true,
   status: true,
   publishedAt: true,
@@ -191,10 +194,10 @@ export const GET = route(async (request: Request, context: RouteContext) => {
 
 export const PATCH = route(async (request: Request, context: RouteContext) => {
   assertSameOrigin(request);
-  const user = await requireCapability(
-    canAuthor,
-    "Editing an article needs author access. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  if (!canWorkOnNews(user)) {
+    throw forbidden("Editing an article needs author access, or a research area you contribute to. An administrator can raise yours.");
+  }
   const { id } = await context.params;
 
   const body = await parseStudioJson(request, patchOf(articleBodySchema));
@@ -204,7 +207,8 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
     "That article"
   );
 
-  assertCanEdit(user, existing, "this article");
+  assertPostWrite(user, existing, body.researchAreaId, () => assertCanEdit(user, existing, "this article"));
+  await assertResearchAreaExists(body.researchAreaId);
 
   // An empty address arrives when somebody clears the field. Read as "leave it alone": an article cannot
   // have an empty address, and refusing the whole save mid-edit would block the autosave.
@@ -300,6 +304,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
               : {}),
             ...(body.authorId !== undefined ? { authorId: body.authorId } : {}),
             ...(body.categoryId !== undefined ? { categoryId: body.categoryId } : {}),
+            ...(body.researchAreaId !== undefined ? { researchAreaId: body.researchAreaId } : {}),
             ...(body.isFeatured !== undefined ? { isFeatured: body.isFeatured } : {}),
             ...(body.seoTitle !== undefined ? { seoTitle: body.seoTitle } : {}),
             ...(body.seoDescription !== undefined ? { seoDescription: body.seoDescription } : {}),
@@ -373,10 +378,10 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
 
 export const DELETE = route(async (request: Request, context: RouteContext) => {
   assertSameOrigin(request);
-  const user = await requireCapability(
-    canAuthor,
-    "Deleting an article needs author access. An administrator can raise yours."
-  );
+  const user = await requireUser();
+  if (!canWorkOnNews(user)) {
+    throw forbidden("Deleting an article needs author access, or a research area you contribute to. An administrator can raise yours.");
+  }
   const { id } = await context.params;
 
   const existing = found(
@@ -389,6 +394,7 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
         title: true,
         slug: true,
         authorId: true,
+        researchAreaId: true,
         status: true,
         publishedAt: true,
         publishAt: true,
@@ -399,7 +405,7 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
     "That article"
   );
 
-  assertCanEdit(user, existing, "this article");
+  assertPostWrite(user, existing, undefined, () => assertCanEdit(user, existing, "this article"));
 
   // Already in the recycle bin: the reader asked for it to be gone and it is gone. A second click on a slow
   // connection must not produce an error.

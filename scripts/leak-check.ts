@@ -132,6 +132,8 @@ const PUBLIC_PATHS = [
   "/api/public/stats"
 ];
 
+const AREA_PAGE_PATHS: string[] = [];
+
 /** The search index row a fixture would have had, had it been saved through the studio. */
 interface IndexRow {
   entityType: string;
@@ -164,6 +166,7 @@ function leakSignatures(fixture: Fixture): string[] {
 
 async function createFixtures(): Promise<Fixture[]> {
   const fixtures: Fixture[] = [];
+  const markedPeople: string[] = [];
   const draftSlug = `${MARKER.toLowerCase()}-draft`;
   const deletedSlug = `${MARKER.toLowerCase()}-deleted`;
 
@@ -290,6 +293,7 @@ async function createFixtures(): Promise<Fixture[]> {
         deletedAt
       }
     });
+    markedPeople.push(person.id);
     record({
       label: `Person (${state})`,
       entityType: "person",
@@ -400,6 +404,17 @@ async function createFixtures(): Promise<Fixture[]> {
       detailPath: `/${page.slug}`,
       remove: () => prisma.page.delete({ where: { id: page.id } })
     });
+  }
+
+  const liveArea = await prisma.researchArea.findFirst({
+    where: { status: "PUBLISHED", deletedAt: null },
+    select: { id: true, slug: true }
+  });
+  if (liveArea) {
+    await prisma.researchAreaMember.createMany({
+      data: markedPeople.map((personId, position) => ({ researchAreaId: liveArea.id, personId, position }))
+    });
+    AREA_PAGE_PATHS.push(`/research/${liveArea.slug}`);
   }
 
   return fixtures;
@@ -685,7 +700,7 @@ async function main(): Promise<void> {
     await probeSearchSurfaces(failures);
 
     // 1. No listing, feed, search result or sitemap entry may contain the marker.
-    for (const path of PUBLIC_PATHS) {
+    for (const path of [...PUBLIC_PATHS, ...AREA_PAGE_PATHS]) {
       const { status, body } = await fetchText(path);
 
       // A search surface echoes what was typed, and the marker IS what was typed, so the marker alone

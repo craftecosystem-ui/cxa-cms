@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { canAuthor } from "@/lib/permissions";
+import { canDraftContent } from "@/lib/permissions";
 import {
   LOCK_TTL_MS,
   acquireLock,
@@ -106,7 +106,7 @@ function heldFor(since: Date, now: Date): string {
 }
 
 export const GET = route(async (request: NextRequest) => {
-  const user = await requireCapability(canAuthor, "Editing needs author access or higher.");
+  const user = await requireCapability(canDraftContent, "Editing needs author access or higher, or a research area you contribute to.");
 
   const query = parseStudioQuery(request, LockQuery);
   const state = await readLock(query.entityType, query.entityId, user);
@@ -117,7 +117,7 @@ export const GET = route(async (request: NextRequest) => {
 export const POST = route(async (request: NextRequest) => {
   assertSameOrigin(request);
 
-  const user = await requireCapability(canAuthor, "Editing needs author access or higher.");
+  const user = await requireCapability(canDraftContent, "Editing needs author access or higher, or a research area you contribute to.");
 
   const body = await parseStudioJson(request, LockBody);
   const now = new Date();
@@ -168,7 +168,7 @@ export const POST = route(async (request: NextRequest) => {
 export const DELETE = route(async (request: NextRequest) => {
   assertSameOrigin(request);
 
-  const user = await requireCapability(canAuthor, "Editing needs author access or higher.");
+  const user = await requireCapability(canDraftContent, "Editing needs author access or higher, or a research area you contribute to.");
 
   const query = parseStudioQuery(request, LockQuery);
 

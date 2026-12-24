@@ -1,6 +1,6 @@
 # Data model
 
-56 models and 17 enums in `prisma/schema.prisma`, which is the authoritative document — every model
+62 models and 19 enums in `prisma/schema.prisma`, which is the authoritative document — every model
 there carries a `///` comment explaining itself, and this file exists to show the **shape between
 them** and to argue the handful of decisions that are not obvious from a single model in isolation.
 Where the two disagree, the schema is right.
@@ -66,6 +66,9 @@ erDiagram
     User ||--o{ Revision : "authored"
     User ||--o{ ContentLock : "holds"
     User ||--o{ StudioAccess : "added / revoked"
+    User ||--o{ ResearchAreaContributor : "contributes to"
+    ResearchArea ||--o{ ResearchAreaContributor : "studio contributors"
+    ResearchArea ||--o{ ResearchAreaContributorInvite : "waiting for an account"
     User }o--o| MediaAsset : "avatar"
 
     StudioAccess {
@@ -145,6 +148,20 @@ agree with the shape before honouring a domain match — a hand-edited row fails
 
 `grantedRole` applies **once**, at account creation on first sign-in. Re-reading it later would
 silently undo an administrator's promotion or demotion on the user's next visit.
+
+### `ResearchAreaContributor` — a grant that widens one research area
+
+A row lets one studio user draft and edit one research area's projects, publications, news articles
+and events. It never narrows the user's role and never confers publishing, which stays `canPublish`.
+An editor or above adds and removes rows from the area's studio screen; every add and remove writes a
+`PERMISSION_CHANGE` audit entry with entity type `ResearchAreaContributor`.
+
+`ResearchAreaContributorInvite` is the same grant for an address with no account yet, keyed on the
+lower-cased email. The transaction that creates the account turns each invite into a contributor row
+(`claimVerticalInvites()` in `lib/verticals.ts`) and deletes it. It is a table of its own, not a column
+on `StudioAccess`, for three reasons: an editor cannot write the access list (master administrator only),
+an address admitted by a domain grant has no `StudioAccess` row to hang it on, and an invite must never
+widen who may sign in. Signing in still needs a place on the access list.
 
 ⚠ There is deliberately **no index on `kind`**. Every lookup that matters goes through the unique
 index on `email`, because a domain is stored as a key rather than derived at query time. A two-value
@@ -253,6 +270,10 @@ These are the tables the showcase blocks read, and the reason they are relationa
 erDiagram
     ResearchArea ||--o{ Project : ""
     ResearchArea ||--o{ Publication : ""
+    ResearchArea ||--o{ Post : "vertical"
+    ResearchArea ||--o{ CoeEvent : "vertical"
+    ResearchArea ||--o{ ResearchAreaMember : "people shown"
+    Person ||--o{ ResearchAreaMember : ""
     Project }o--o{ Publication : "ProjectPublications"
     Project ||--o{ ProjectMember : ""
     Person   ||--o{ ProjectMember : ""
@@ -286,6 +307,15 @@ erDiagram
 
     GalleryAlbum ||--o{ GalleryItem : ""
 ```
+
+### A research area is a vertical
+
+Projects and publications have always been filed under one area. `Post.researchAreaId` and
+`CoeEvent.researchAreaId` (nullable, `SET NULL` when the area is removed) do the same for news and
+events, so all four kinds belong to a vertical in the same way: by their own column, and nothing
+inferred through a project. `ResearchAreaMember` is the ordered list of people an area's public page
+shows first, each with an optional role ("Lead"); people on the area's published projects follow,
+de-duplicated.
 
 ### The columns that decide what a showcase can do
 

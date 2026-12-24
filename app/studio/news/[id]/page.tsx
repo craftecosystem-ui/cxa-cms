@@ -11,7 +11,7 @@ import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
-import { ROLES_DESCENDING, canAuthor, canEditRecord, hasRank } from "@/lib/permissions";
+import { ROLES_DESCENDING, canWorkOnNews, canWriteVerticalRecord, hasRank } from "@/lib/permissions";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { ArticleEditor, type ArticleValue } from "./ArticleEditor";
@@ -66,6 +66,7 @@ const loadPost = cache(async (id: string) => {
       coverScreens: true,
       authorId: true,
       categoryId: true,
+      researchAreaId: true,
       status: true,
       publishedAt: true,
       publishAt: true,
@@ -102,7 +103,7 @@ export default async function StudioArticlePage({
   params: Promise<{ id: string }>;
 }) {
   const user = await requireStudioCapability(
-    canAuthor,
+    canWorkOnNews,
     "Editing a news article needs author access or higher. An administrator can raise yours."
   );
 
@@ -110,7 +111,7 @@ export default async function StudioArticlePage({
   const post = await loadPost(id);
   if (!post) notFound();
 
-  if (!canEditRecord(user, post.authorId)) {
+  if (!canWriteVerticalRecord(user, "post", post)) {
     // NEXT'S `forbidden()`, not the `ApiError` helper of the same name from `@/lib/api` (contract §1.9).
     // This is a Server Component: there is no `route()` wrapper to catch a throw, so an `ApiError` here
     // becomes an unhandled server error and the author is shown `app/error.tsx`'s "something went wrong
@@ -164,6 +165,7 @@ export default async function StudioArticlePage({
     coverScreens: (post.coverScreens ?? null) as unknown as ScreenFraming | null,
     authorId: post.authorId,
     categoryId: post.categoryId,
+    researchAreaId: post.researchAreaId,
     tags: post.tags.map((entry) => entry.tag.name),
     relatedIds: post.relatedTo.map((related) => related.id),
     isFeatured: post.isFeatured,

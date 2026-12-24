@@ -128,6 +128,9 @@ model User {
   uploadedFiles       FileAsset[]         @relation("FileUploader")
   assignedInquiries   ContactSubmission[] @relation("InquiryAssignee")
   oauthAccounts       OAuthAccount[]
+  verticalGrants      ResearchAreaContributor[] @relation("VerticalContributor")
+  verticalGrantsAdded ResearchAreaContributor[] @relation("VerticalContributorAddedBy")
+  verticalInvitesAdded ResearchAreaContributorInvite[] @relation("VerticalInviteAddedBy")
   accessGrantsAdded   StudioAccess[]      @relation("AccessAddedBy")
   accessGrantsRevoked StudioAccess[]      @relation("AccessRevokedBy")
   announcements       Announcement[]      @relation("AnnouncementAuthor")
@@ -889,6 +892,7 @@ model Person {
   projects     ProjectMember[]
   publications PublicationAuthor[]
   events       EventSpeaker[]
+  verticals    ResearchAreaMember[]
 
   @@index([kind, sortOrder])
   @@index([status])
@@ -932,10 +936,72 @@ model ResearchArea {
   cover        MediaAsset?   @relation("ResearchAreaCover", fields: [coverId], references: [id], onDelete: SetNull)
   projects     Project[]
   publications Publication[]
+  posts        Post[]
+  events       CoeEvent[]
+  members      ResearchAreaMember[]
+  contributors ResearchAreaContributor[]
+  invites      ResearchAreaContributorInvite[]
 
   @@index([status])
   @@index([deletedAt])
   @@map("research_areas")
+}
+
+/// A person shown on a research area's public page as part of its team, in the order the editor set,
+/// with an optional role such as "Lead". Separate from the people who reach the area through a project's
+/// team, and from `ResearchAreaContributor`, which is a studio account and never shown on the site.
+model ResearchAreaMember {
+  researchAreaId String
+  personId       String
+  role           String?
+  position       Int     @default(0)
+
+  researchArea ResearchArea @relation(fields: [researchAreaId], references: [id], onDelete: Cascade)
+  person       Person       @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([researchAreaId, personId])
+  @@index([researchAreaId, position])
+  @@index([personId])
+  @@map("research_area_members")
+}
+
+/// A studio account that may draft and edit one research area's projects, publications, news and
+/// events. It widens the account's role inside that area only and never confers publishing
+/// (lib/permissions.ts `verticalScope`). Added and removed by an editor or administrator; every add and
+/// remove is audited.
+model ResearchAreaContributor {
+  id             String   @id @default(cuid())
+  researchAreaId String
+  userId         String
+  addedById      String?
+  addedAt        DateTime @default(now())
+
+  researchArea ResearchArea @relation(fields: [researchAreaId], references: [id], onDelete: Cascade)
+  user         User         @relation("VerticalContributor", fields: [userId], references: [id], onDelete: Cascade)
+  addedBy      User?        @relation("VerticalContributorAddedBy", fields: [addedById], references: [id], onDelete: SetNull)
+
+  @@unique([researchAreaId, userId])
+  @@index([userId])
+  @@map("research_area_contributors")
+}
+
+/// A contributor grant for an address with no studio account yet. Turned into a
+/// `ResearchAreaContributor` in the transaction that creates the account, the path `grantedRole` takes
+/// (lib/verticals.ts `claimVerticalInvites`). It never lets anybody sign in: that is still
+/// `StudioAccess`.
+model ResearchAreaContributorInvite {
+  id             String   @id @default(cuid())
+  researchAreaId String
+  email          String
+  addedById      String?
+  addedAt        DateTime @default(now())
+
+  researchArea ResearchArea @relation(fields: [researchAreaId], references: [id], onDelete: Cascade)
+  addedBy      User?        @relation("VerticalInviteAddedBy", fields: [addedById], references: [id], onDelete: SetNull)
+
+  @@unique([researchAreaId, email])
+  @@index([email])
+  @@map("research_area_contributor_invites")
 }
 
 enum ProjectStatus {
@@ -1240,6 +1306,9 @@ model Post {
   coverScreens Json?
   authorId     String?
   categoryId   String?
+  /// The research area this article belongs to, if any. Decides whether the area's contributors may
+  /// edit it (lib/permissions.ts `verticalScope`).
+  researchAreaId String?
 
   status      ContentStatus @default(DRAFT)
   publishedAt DateTime?
@@ -1261,6 +1330,7 @@ model Post {
   cover    MediaAsset? @relation("PostCover", fields: [coverId], references: [id], onDelete: SetNull)
   author   User?       @relation("PostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   category Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  researchArea ResearchArea? @relation(fields: [researchAreaId], references: [id], onDelete: SetNull)
   tags     PostTag[]
 
   /// Explicit editorial "read next" picks. Self-relation, so a post can name related posts without a
@@ -1270,6 +1340,7 @@ model Post {
 
   @@index([status, publishedAt])
   @@index([categoryId])
+  @@index([researchAreaId])
   @@index([deletedAt])
   @@map("posts")
 }
@@ -1332,6 +1403,10 @@ model CoeEvent {
   /// crop" at render rather than surface to an editor as "something went wrong".
   coverScreens Json?
 
+  /// The research area this event belongs to, if any. Decides whether the area's contributors may edit
+  /// it (lib/permissions.ts `verticalScope`).
+  researchAreaId String?
+
   status      ContentStatus @default(DRAFT)
   publishedAt DateTime?
   isFeatured  Boolean       @default(false)
@@ -1341,6 +1416,7 @@ model CoeEvent {
   deletedAt DateTime?
 
   cover         MediaAsset?         @relation("EventCover", fields: [coverId], references: [id], onDelete: SetNull)
+  researchArea  ResearchArea?       @relation(fields: [researchAreaId], references: [id], onDelete: SetNull)
   agenda        EventAgendaItem[]
   speakers      EventSpeaker[]
   media         EventMedia[]
@@ -1349,6 +1425,7 @@ model CoeEvent {
 
   @@index([startsAt])
   @@index([status])
+  @@index([researchAreaId])
   @@index([deletedAt])
   @@map("events")
 }

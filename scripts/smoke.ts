@@ -61,6 +61,9 @@ const LOW_EMAIL = `${MARKER.toLowerCase()}-author@cxa.local`;
 const LOW_PASSWORD = "correct-horse-battery-staple-smoke";
 /** A second master administrator, created here and then deleted permanently through the studio's own route. */
 const ERASE_EMAIL = `${MARKER.toLowerCase()}-erase@cxa.local`;
+const VERTICAL_EMAIL = `${MARKER.toLowerCase()}-contributor@cxa.local`;
+const VIEWER_EMAIL = `${MARKER.toLowerCase()}-viewer@cxa.local`;
+const INVITE_EMAIL = `${MARKER.toLowerCase()}-invited@cxa.local`;
 
 interface Failure {
   what: string;
@@ -414,7 +417,8 @@ const STUDIO_GET_ENDPOINTS = [
   "/api/studio/templates",
   // Added with newsletter issues. `issues/[id]` would swallow a missing collection route, so only a
   // request proves this one exists.
-  "/api/studio/newsletter/issues"
+  "/api/studio/newsletter/issues",
+  "/api/studio/edit-link?path=%2F"
 ];
 
 /**
@@ -448,6 +452,7 @@ async function main(): Promise<void> {
 
   let lowUserId: string | null = null;
   let eraseUserId: string | null = null;
+  const verticalUserIds: string[] = [];
   const created: { model: "researchArea"; id: string }[] = [];
 
   try {
@@ -797,6 +802,196 @@ async function main(): Promise<void> {
       await prisma.page.deleteMany({ where: { slug: `${MARKER.toLowerCase()}-ordinary-page` } });
     }
 
+    // ── 6v. A vertical contributor works inside one research area and nowhere else ──
+    {
+      const tag = MARKER.toLowerCase();
+      const [inside, outside] = await Promise.all([
+        prisma.researchArea.create({
+          data: { slug: `${tag}-vertical-in`, title: `${MARKER} vertical inside` },
+          select: { id: true }
+        }),
+        prisma.researchArea.create({
+          data: { slug: `${tag}-vertical-out`, title: `${MARKER} vertical outside` },
+          select: { id: true }
+        })
+      ]);
+      created.push({ model: "researchArea", id: inside.id }, { model: "researchArea", id: outside.id });
+      const outsideProject = await prisma.project.create({
+        data: { slug: `${tag}-vertical-out-project`, title: `${MARKER} outside project`, researchAreaId: outside.id },
+        select: { id: true, slug: true }
+      });
+
+      const passwordHash = await bcrypt.hash(LOW_PASSWORD, 12);
+      for (const [email, name] of [
+        [VERTICAL_EMAIL, "Smoke Contributor"],
+        [VIEWER_EMAIL, "Smoke Viewer"]
+      ] as const) {
+        const account = await prisma.user.upsert({
+          where: { email },
+          update: { role: "VIEWER", isActive: true },
+          create: { email, name, role: "VIEWER", passwordHash }
+        });
+        verticalUserIds.push(account.id);
+        await prisma.studioAccess.upsert({
+          where: { email },
+          update: { grantedRole: "VIEWER", revokedAt: null, allowedProviders: [] },
+          create: {
+            email,
+            name,
+            grantedRole: "VIEWER",
+            allowedProviders: [],
+            note: "Created by scripts/smoke.ts. Removed again when the run finishes."
+          }
+        });
+      }
+
+      const contributorsPath = `/api/studio/research/${inside.id}/contributors`;
+      const added = await request(contributorsPath, { method: "POST", jar: admin, body: { email: VERTICAL_EMAIL } });
+      check(added.status === 201, "admin adds a vertical contributor", `expected 201, got ${added.status}`);
+      const invited = await request(contributorsPath, { method: "POST", jar: admin, body: { email: INVITE_EMAIL } });
+      check(
+        invited.status === 201 && (invited.json as { kind?: string } | null)?.kind === "invite",
+        "admin invites an address with no account",
+        `expected 201 and an invite, got ${invited.status}`
+      );
+      const again = await request(contributorsPath, { method: "POST", jar: admin, body: { email: VERTICAL_EMAIL } });
+      check(again.status === 409, "adding the same contributor twice", `expected 409, got ${again.status}`);
+      const listed = await request(contributorsPath, { jar: admin });
+      const entries = ((listed.json as { items?: { id: string; email: string }[] } | null)?.items ?? []);
+      check(
+        listed.status === 200 && entries.length === 2,
+        "admin lists contributors",
+        `expected 200 with 2 entries, got ${listed.status} with ${entries.length}`
+      );
+
+      const areaScreen = await request(`/studio/research/${inside.id}`, { jar: admin });
+      check(
+        areaScreen.status === 200 && areaScreen.text.includes("Studio contributors"),
+        "admin opens a research area with its contributors panel",
+        `expected 200 with the panel, got ${areaScreen.status}`
+      );
+
+      const contributor = new Jar();
+      const signIn = await request("/api/auth/login", {
+        method: "POST",
+        jar: contributor,
+        body: { email: VERTICAL_EMAIL, password: LOW_PASSWORD }
+      });
+      check(signIn.status === 200, "contributor sign-in", `expected 200, got ${signIn.status}`);
+
+      for (const path of ["/studio/projects", "/studio/publications", "/studio/news", "/studio/events", "/studio/projects/new"]) {
+        const { status } = await request(path, { jar: contributor });
+        check(status === 200, `contributor GET ${path}`, `expected 200, got ${status}`);
+      }
+
+      const list = await request("/api/studio/projects?pageSize=50", { jar: contributor });
+      const slugs = ((list.json as { items?: { slug: string }[] } | null)?.items ?? []).map((item) => item.slug);
+      check(
+        list.status === 200 && !slugs.includes(outsideProject.slug),
+        "contributor's project list is scoped to their area",
+        `expected 200 without ${outsideProject.slug}, got ${list.status} with ${slugs.length} items`
+      );
+
+      const own = await request("/api/studio/projects", {
+        method: "POST",
+        jar: contributor,
+        body: { title: `${MARKER} contributed project`, slug: `${tag}-vertical-in-project`, researchAreaId: inside.id }
+      });
+      const ownId = (own.json as { id?: string } | null)?.id ?? "";
+      check(own.status === 201 && ownId.length > 0, "contributor creates inside their area", `expected 201, got ${own.status}`);
+
+      const review = await request(`/api/studio/projects/${ownId}`, {
+        method: "PATCH",
+        jar: contributor,
+        body: { status: "IN_REVIEW" }
+      });
+      check(review.status === 200, "contributor sends their draft for review", `expected 200, got ${review.status}`);
+
+      const refusals: [string, Promise<{ status: number }>][] = [
+        [
+          "contributor publishes",
+          request(`/api/studio/projects/${ownId}`, { method: "PATCH", jar: contributor, body: { status: "PUBLISHED" } })
+        ],
+        [
+          "contributor re-files their project outside their area",
+          request(`/api/studio/projects/${ownId}`, { method: "PATCH", jar: contributor, body: { researchAreaId: outside.id } })
+        ],
+        [
+          "contributor creates in another area",
+          request("/api/studio/projects", {
+            method: "POST",
+            jar: contributor,
+            body: { title: `${MARKER} stray`, slug: `${tag}-vertical-stray`, researchAreaId: outside.id }
+          })
+        ],
+        [
+          "contributor creates with no area",
+          request("/api/studio/projects", {
+            method: "POST",
+            jar: contributor,
+            body: { title: `${MARKER} unfiled`, slug: `${tag}-vertical-unfiled` }
+          })
+        ],
+        ["contributor reads another area's project", request(`/api/studio/projects/${outsideProject.id}`, { jar: contributor })],
+        [
+          "contributor edits another area's project",
+          request(`/api/studio/projects/${outsideProject.id}`, { method: "PATCH", jar: contributor, body: { title: "x" } })
+        ],
+        [
+          "contributor deletes another area's project",
+          request(`/api/studio/projects/${outsideProject.id}`, { method: "DELETE", jar: contributor })
+        ],
+        ["contributor opens another area's project screen", request(`/studio/projects/${outsideProject.id}`, { jar: contributor })],
+        ["contributor lists the area's contributors", request(contributorsPath, { jar: contributor })],
+        ["contributor opens the research areas screen", request("/studio/research", { jar: contributor })]
+      ];
+      for (const [what, pending] of refusals) {
+        const { status } = await pending;
+        check(status === 403, what, `expected 403, got ${status}`);
+      }
+
+      const editLink = await request(`/api/studio/edit-link?path=${encodeURIComponent(`/projects/${tag}-vertical-in-project`)}`, {
+        jar: contributor
+      });
+      check(
+        editLink.status === 200 && (editLink.json as { href?: string } | null)?.href === `/studio/projects/${ownId}`,
+        "edit link resolves the contributor's own project",
+        `got ${editLink.status} ${editLink.text.slice(0, 120)}`
+      );
+      const outsideLink = await request(`/api/studio/edit-link?path=${encodeURIComponent(`/projects/${outsideProject.slug}`)}`, {
+        jar: contributor
+      });
+      check(
+        outsideLink.status === 200 && (outsideLink.json as { href?: unknown } | null)?.href === null,
+        "edit link withheld outside the contributor's area",
+        `got ${outsideLink.status} ${outsideLink.text.slice(0, 120)}`
+      );
+      const anonymousLink = await request("/api/studio/edit-link?path=%2F");
+      check(anonymousLink.status === 401, "edit link needs a session", `expected 401, got ${anonymousLink.status}`);
+
+      const viewer = new Jar();
+      await request("/api/auth/login", { method: "POST", jar: viewer, body: { email: VIEWER_EMAIL, password: LOW_PASSWORD } });
+      for (const [what, path, method] of [
+        ["viewer opens projects", "/studio/projects", "GET"],
+        ["viewer lists projects", "/api/studio/projects", "GET"],
+        ["viewer creates a project", "/api/studio/projects", "POST"]
+      ] as const) {
+        const { status } = await request(path, {
+          method,
+          jar: viewer,
+          body: method === "POST" ? { title: `${MARKER} viewer`, slug: `${tag}-vertical-viewer`, researchAreaId: inside.id } : undefined
+        });
+        check(status === 403, what, `expected 403, got ${status}`);
+      }
+
+      for (const entry of entries) {
+        const removed = await request(`${contributorsPath}/${entry.id}`, { method: "DELETE", jar: admin });
+        check(removed.status === 200, `admin removes ${entry.email}`, `expected 200, got ${removed.status}`);
+      }
+      const afterRemoval = await request("/api/studio/projects", { jar: contributor });
+      check(afterRemoval.status === 403, "a removed contributor is refused", `expected 403, got ${afterRemoval.status}`);
+    }
+
     // ── 7. A full content lifecycle ─────────────────────────────────────────
     const slug = `${MARKER.toLowerCase()}-area`;
     {
@@ -966,6 +1161,7 @@ async function main(): Promise<void> {
     }
   } finally {
     // Always. A failed run must not leave a fixture behind for the next one to trip over.
+    await prisma.project.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
     for (const entry of created) {
       try {
         await prisma.researchArea.delete({ where: { id: entry.id } });
@@ -977,7 +1173,14 @@ async function main(): Promise<void> {
     // The grant is keyed on the email rather than the id, so it is removed whether or not the user row
     // was found — a fixture left behind would make the NEXT run's refusal assertion pass for the wrong
     // reason.
-    await prisma.studioAccess.deleteMany({ where: { email: { in: [LOW_EMAIL, ERASE_EMAIL] } } });
+    await prisma.studioAccess.deleteMany({
+      where: { email: { in: [LOW_EMAIL, ERASE_EMAIL, VERTICAL_EMAIL, VIEWER_EMAIL] } }
+    });
+    for (const id of verticalUserIds) {
+      await prisma.session.deleteMany({ where: { userId: id } });
+      await prisma.auditLog.deleteMany({ where: { actorId: id } });
+      await prisma.user.delete({ where: { id } }).catch(() => undefined);
+    }
     if (eraseUserId) {
       await prisma.auditLog.deleteMany({ where: { entityId: eraseUserId } });
       await prisma.user.delete({ where: { id: eraseUserId } }).catch(() => undefined);
