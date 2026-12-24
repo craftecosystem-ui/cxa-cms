@@ -378,6 +378,15 @@ before shipping it; blank regions in the capture are dropped tiles.
   `lib/verticals.ts`) rather than testing the column itself. A write is checked against the record's
   area before the change and the area it would be filed under after it, so re-filing is not a way out.
   The grant never confers `canPublish`, so the existing publish checks refuse a contributor unchanged.
+  A contributor's save of a LIVE record (published or scheduled) is never written to it:
+  `holdsLiveEditForReview()` sends the four PATCH routes to `holdLiveEdit()` in `lib/pending-edits.ts`,
+  after every check of the route's own has passed, and the change waits as a `PendingEdit` until an editor
+  publishes or discards it. Publishing replays the held body through the record's own PATCH route as
+  the editor, so there is one write path and not two. The address, featuring, status and publication
+  dates of a live record stay editor decisions and are refused with a 403. The grant also opens the
+  media library and the file store (`canUseMediaLibrary`): a contributor uploads, and changes or
+  removes only what they uploaded and nothing outside their areas uses (`assertOwnMediaChange`,
+  `assertOwnFileChange`). Folders stay with a media role.
   Lists, lookups and editor screens are narrowed with `verticalWhere()`; anything else a contributor
   reaches is refused with a 403.
 - **List pages guard their fetch races.** A generation counter for lists (ignore the late answer), a

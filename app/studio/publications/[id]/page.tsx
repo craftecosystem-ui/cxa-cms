@@ -5,7 +5,16 @@ import { ExternalLink } from "lucide-react";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { requestSiteUrl } from "@/lib/request-origin";
-import { belongsToVertical, canManageResearch, canPublish, canWorkOnPublications, verticalScope } from "@/lib/permissions";
+import {
+  belongsToVertical,
+  canManageResearch,
+  canPublish,
+  canWorkOnPublications,
+  holdsLiveEditForReview,
+  verticalScope
+} from "@/lib/permissions";
+import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { pendingEditFor } from "@/lib/pending-edits";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -128,6 +137,8 @@ export default async function StudioPublicationPage({
   const scope = verticalScope(user, "publication") ?? { all: false, areaIds: [] };
   if (publication && !scope.all && !belongsToVertical(publication, scope.areaIds)) forbidden();
   const live = publication?.status === "PUBLISHED" || publication?.status === "SCHEDULED";
+  const holdForReview = publication ? holdsLiveEditForReview(user, "publication", publication) : false;
+  const pending = publication ? await pendingEditFor("publication", publication.id, user.id) : null;
 
   const initialValue: PublicationFormValue = publication
     ? {
@@ -191,7 +202,10 @@ export default async function StudioPublicationPage({
         }
       />
 
+      {pending ? <PendingEditPanel view={pending} canDecide={canPublish(user)} /> : null}
+
       <PublicationEditor
+        holdForReview={holdForReview}
         publicationId={publication?.id ?? null}
         initialValue={initialValue}
         siteUrl={await requestSiteUrl()}

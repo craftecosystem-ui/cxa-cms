@@ -18,7 +18,8 @@ import {
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
 import { requireUser, type SessionUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { canPublish } from "@/lib/permissions";
+import { canPublish, holdsLiveEditForReview } from "@/lib/permissions";
+import { holdLiveEdit } from "@/lib/pending-edits";
 import { assertInScope, assertScopedRemoval, assertVerticalWrite, requireVerticalScope } from "@/lib/verticals";
 import { indexDocument, removeDocument, searchDocFromPublication, searchUrlFor } from "@/lib/search/index";
 import { unique } from "@/lib/utils";
@@ -288,6 +289,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   requireVerticalScope(user, "publication");
 
   const { id } = await context.params;
+  const rawRequest = request.clone();
   const body = await parseJson(request, PatchBody);
 
   const before = await prisma.publication.findFirst({ where: { id, deletedAt: null } });
@@ -327,6 +329,10 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   }
 
   // The UNCHECKED variant: it is the one that exposes the raw `researchAreaId` and `pdfFileId` columns.
+  if (holdsLiveEditForReview(user, "publication", before)) {
+    return holdLiveEdit({ request, rawRequest, user, kind: "publication", recordId: id, parsed: body });
+  }
+
   const data: Prisma.PublicationUncheckedUpdateInput = {};
   if (body.title !== undefined) data.title = body.title;
   if (body.slug !== undefined) data.slug = body.slug;

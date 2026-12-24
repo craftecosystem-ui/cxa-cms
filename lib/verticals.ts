@@ -7,6 +7,7 @@ import type { ContentStatus } from "@prisma/client";
 import {
   ROLE_LABELS,
   belongsToVertical,
+  canManageMedia,
   canPublish,
   canWriteVerticalRecord,
   contributesToVertical,
@@ -257,4 +258,85 @@ export async function areaFilterOptions(scope: VerticalScope): Promise<{ value: 
     take: 100
   });
   return areas.map((area) => ({ value: area.slug, label: area.title }));
+}
+
+function outsideAreas(subject: PermissionSubject) {
+  return { OR: [{ researchAreaId: null }, { researchAreaId: { notIn: [...(subject.verticalAreaIds ?? [])] } }] };
+}
+
+/**
+ * A contributor changes or removes only a picture they uploaded that nothing outside their research
+ * areas uses: a person's photograph, a page, an album, or another area's record all hold it for
+ * somebody else. A media role keeps its own rule. Fails closed: a record with no area counts as outside.
+ */
+export async function assertOwnMediaChange(
+  subject: PermissionSubject,
+  assetId: string,
+  verb: "change" | "remove" | "replace"
+): Promise<void> {
+  if (canManageMedia(subject)) return;
+  const outside = outsideAreas(subject);
+  const asset = await prisma.mediaAsset.findFirst({
+    where: { id: assetId, deletedAt: null },
+    select: {
+      uploaderId: true,
+      _count: {
+        select: {
+          userAvatars: true,
+          pageSeoImages: true,
+          personPhotos: true,
+          partnerLogos: true,
+          craftImages: true,
+          craftCovers: true,
+          albumCovers: true,
+          albumSpines: true,
+          albumItems: true,
+          researchAreaCovers: true,
+          collections: true,
+          projectCovers: { where: outside },
+          postCovers: { where: outside },
+          eventCovers: { where: outside },
+          projectGallery: { where: { project: outside } },
+          eventGallery: { where: { event: outside } }
+        }
+      }
+    }
+  });
+  if (!asset) return;
+  if (asset.uploaderId !== subject.id) {
+    throw forbidden(`You can ${verb} only pictures and files you uploaded. A media manager can ${verb} this one.`);
+  }
+  if (Object.values(asset._count).some((count) => count > 0)) {
+    throw forbidden(`This is also used outside your research areas, so only a media manager can ${verb} it.`);
+  }
+}
+
+export async function mayChangeOwnMedia(subject: PermissionSubject, assetId: string): Promise<boolean> {
+  try {
+    await assertOwnMediaChange(subject, assetId, "change");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The same rule for the file store: their own upload, attached to no project or publication outside their areas. */
+export async function assertOwnFileChange(
+  subject: PermissionSubject,
+  fileId: string,
+  verb: "change" | "remove" | "replace"
+): Promise<void> {
+  if (canManageMedia(subject)) return;
+  const file = await prisma.fileAsset.findFirst({
+    where: { id: fileId, deletedAt: null },
+    select: { uploaderId: true, _count: { select: { projects: { where: { project: outsideAreas(subject) } } } } }
+  });
+  if (!file) return;
+  if (file.uploaderId !== subject.id) {
+    throw forbidden(`You can ${verb} only files you uploaded. A media manager can ${verb} this one.`);
+  }
+  const papers = await prisma.publication.count({ where: { pdfFileId: fileId, ...outsideAreas(subject) } });
+  if (file._count.projects > 0 || papers > 0) {
+    throw forbidden(`This file is also attached to a record outside your research areas, so only a media manager can ${verb} it.`);
+  }
 }

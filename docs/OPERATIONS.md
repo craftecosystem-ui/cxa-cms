@@ -550,5 +550,16 @@ Every add and remove is in the audit log as a permission change on a research ar
 Their drafts waiting for review show on an editor's dashboard under **From research area
 contributors**, and every list screen filters by research area.
 
+**A contributor's change to something already live waits for an editor.** The site keeps showing the
+published version. The record's screen shows **Changes waiting for you** to an editor, field by field
+with the published value beside the new one, with **Publish changes** and **Discard**; the dashboard
+lists every record with changes waiting. The contributor sees the same panel and can withdraw their
+changes. Renaming a live record's address, featuring it, and publishing or taking it down stay with
+an editor.
+
+Contributors can upload pictures and files for their area's records. They can change or remove only
+what they uploaded themselves, and only while nothing outside their areas uses it; anything else
+stays with a media manager. They see the whole library, and cannot create or move folders.
+
 **People shown on this vertical** (the area's own editor screen) is a different list: the people its
 public page shows, with an optional role. It grants nothing in the studio.

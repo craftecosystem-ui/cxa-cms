@@ -15,8 +15,9 @@ import {
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
+import { assertOwnMediaChange } from "@/lib/verticals";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
-import { canManageMedia } from "@/lib/permissions";
+import { canUseMediaLibrary } from "@/lib/permissions";
 import {
   confirmUploadedObject,
   deleteObjects,
@@ -225,13 +226,14 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   assertSameOrigin(request);
 
   const user = await requireCapability(
-    canManageMedia,
-    "Replacing a file needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "Replacing a file needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
   // A 503 rather than a 500: unconfigured storage is a deployment state, not a bug.
   requireStorage();
 
   const { id } = await context.params;
+  await assertOwnMediaChange(user, id, "replace");
   const body = await parseJson(request, ReplaceBody);
   const objectKey = body.objectKey;
   const contentType = body.contentType.toLowerCase();

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { cdnBaseUrl, mediaPurgeAfterDays, storageConfigured } from "@/lib/env";
-import { canManageMedia } from "@/lib/permissions";
+import { canManageMedia, canUseMediaLibrary } from "@/lib/permissions";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import {
   MEDIA_PAGE_SIZE,
@@ -21,7 +21,7 @@ import { MediaLibrary } from "./MediaLibrary";
  * The media library.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * `requireStudioCapability(canManageMedia)` IS THE FIRST STATEMENT, and it is the same predicate the
+ * `requireStudioCapability(canUseMediaLibrary)` IS THE FIRST STATEMENT, and it is the same predicate the
  * `/api/studio/media/*` handlers call. It THROWS rather than rendering: a failing permission check
  * renders nothing at all, never a screen of disabled controls (contract §1.8). The proxy has already
  * refused an anonymous request to this path, so this is the second of the two guards rather than the
@@ -138,9 +138,9 @@ export default async function StudioMediaPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireStudioCapability(
-    canManageMedia,
-    "The media library needs media manager access or higher. An administrator can raise yours."
+  const user = await requireStudioCapability(
+    canUseMediaLibrary,
+    "The media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const filters = readMediaFilters(await searchParams);
@@ -268,6 +268,7 @@ export default async function StudioMediaPage({
       />
 
       <MediaLibrary
+        canManageFolders={canManageMedia(user)}
         initialFilters={filters}
         initialAssets={initialAssets}
         initialFolders={folders}

@@ -75,7 +75,7 @@ import {
   canAuthor,
   canManageContent,
   canManageInquiries,
-  canManageMedia,
+  canUseMediaLibrary,
   canManageResearch,
   canManageSettings,
   canManageStructure,
@@ -286,7 +286,7 @@ export const STUDIO_NAV: readonly StudioNavEntry[] = [
     label: "Media",
     description: "Every photograph, video and audio recording, with its caption and credit.",
     icon: ImageIcon,
-    can: canManageMedia,
+    can: canUseMediaLibrary,
     group: "Library"
   },
   {
@@ -295,7 +295,7 @@ export const STUDIO_NAV: readonly StudioNavEntry[] = [
     description:
       "Documents, datasets and slide decks people download, each keeping its earlier versions.",
     icon: Paperclip,
-    can: canManageMedia,
+    can: canUseMediaLibrary,
     group: "Library"
   },
 

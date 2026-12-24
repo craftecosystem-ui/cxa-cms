@@ -64,6 +64,7 @@ const ERASE_EMAIL = `${MARKER.toLowerCase()}-erase@cxa.local`;
 const VERTICAL_EMAIL = `${MARKER.toLowerCase()}-contributor@cxa.local`;
 const VIEWER_EMAIL = `${MARKER.toLowerCase()}-viewer@cxa.local`;
 const INVITE_EMAIL = `${MARKER.toLowerCase()}-invited@cxa.local`;
+const CLAIM_EMAIL = `${MARKER.toLowerCase()}-claimed@cxa.local`;
 
 interface Failure {
   what: string;
@@ -1037,7 +1038,212 @@ async function main(): Promise<void> {
         check(status === 403, what, `expected 403, got ${status}`);
       }
 
-      for (const entry of entries) {
+      const paper = await request("/api/studio/publications", {
+        method: "POST",
+        jar: contributor,
+        body: {
+          title: `${MARKER} contributed paper`,
+          slug: `${tag}-vertical-in-paper`,
+          authorLine: "Smoke Contributor",
+          year: 2026,
+          researchAreaId: inside.id
+        }
+      });
+      const paperId = (paper.json as { id?: string } | null)?.id ?? "";
+      check(
+        paper.status === 201 && paperId.length > 0,
+        "contributor writes a publication inside their area",
+        `expected 201, got ${paper.status}: ${paper.text.slice(0, 160)}`
+      );
+      const paperReview = await request(`/api/studio/publications/${paperId}`, {
+        method: "PATCH",
+        jar: contributor,
+        body: { status: "IN_REVIEW" }
+      });
+      check(paperReview.status === 200, "contributor sends their publication for review", `expected 200, got ${paperReview.status}`);
+      for (const [what, pending] of [
+        [
+          "contributor publishes a publication",
+          request(`/api/studio/publications/${paperId}`, { method: "PATCH", jar: contributor, body: { status: "PUBLISHED" } })
+        ],
+        [
+          "contributor writes a publication in another area",
+          request("/api/studio/publications", {
+            method: "POST",
+            jar: contributor,
+            body: { title: `${MARKER} stray paper`, slug: `${tag}-vertical-stray-paper`, authorLine: "Smoke", year: 2026, researchAreaId: outside.id }
+          })
+        ]
+      ] as const) {
+        const { status } = await pending;
+        check(status === 403, what, `expected 403, got ${status}`);
+      }
+
+      const liveSlug = `${tag}-vertical-live-project`;
+      const liveTitle = `${MARKER} live project`;
+      const heldTitle = `${MARKER} live project, revised`;
+      const liveProject = await prisma.project.create({
+        data: { slug: liveSlug, title: liveTitle, researchAreaId: inside.id, status: "PUBLISHED", publishedAt: new Date() },
+        select: { id: true }
+      });
+      const held = await request(`/api/studio/projects/${liveProject.id}`, {
+        method: "PATCH",
+        jar: contributor,
+        body: { title: heldTitle }
+      });
+      const heldBody = held.json as { id?: string; pending?: boolean } | null;
+      const heldId = heldBody?.id ?? "";
+      check(
+        held.status === 202 && heldBody?.pending === true && heldId.length > 0,
+        "a contributor's edit to a live project is held for an editor",
+        `expected 202 and a held change, got ${held.status}: ${held.text.slice(0, 160)}`
+      );
+      const untouched = await prisma.project.findUnique({ where: { id: liveProject.id }, select: { title: true } });
+      check(untouched?.title === liveTitle, "the live project keeps its published title", `the title is now ${untouched?.title}`);
+      const publicBefore = await request(`/projects/${liveSlug}`);
+      check(
+        publicBefore.status === 200 && publicBefore.text.includes(liveTitle) && !publicBefore.text.includes(heldTitle),
+        "the public page does not show held changes",
+        `got ${publicBefore.status}`
+      );
+      for (const [what, body] of [
+        ["contributor renames a live project", { slug: `${liveSlug}-renamed` }],
+        ["contributor features a live project", { isFeatured: true }],
+        ["contributor takes a live project off the site", { status: "DRAFT" }]
+      ] as const) {
+        const { status } = await request(`/api/studio/projects/${liveProject.id}`, { method: "PATCH", jar: contributor, body });
+        check(status === 403, what, `expected 403, got ${status}`);
+      }
+      const selfPublish = await request(`/api/studio/pending-edits/${heldId}`, { method: "POST", jar: contributor });
+      check(selfPublish.status === 403, "a contributor cannot publish their own held changes", `expected 403, got ${selfPublish.status}`);
+      const editorScreen = await request(`/studio/projects/${liveProject.id}`, { jar: admin });
+      check(
+        editorScreen.status === 200 && editorScreen.text.includes("Changes waiting for you"),
+        "the editor sees the held changes on the project's screen",
+        `expected 200 with the panel, got ${editorScreen.status}`
+      );
+      const dashboard = await request("/studio", { jar: admin });
+      check(
+        dashboard.status === 200 && dashboard.text.includes('aria-label="Changes to live records"') && dashboard.text.includes(liveTitle),
+        "the editor's dashboard lists the held changes",
+        `expected the dashboard to name ${liveTitle}`
+      );
+      const publishedHeld = await request(`/api/studio/pending-edits/${heldId}`, { method: "POST", jar: admin });
+      check(
+        publishedHeld.status === 200,
+        "an editor publishes the held changes",
+        `expected 200, got ${publishedHeld.status}: ${publishedHeld.text.slice(0, 160)}`
+      );
+      const afterPublish = await prisma.project.findUnique({ where: { id: liveProject.id }, select: { title: true } });
+      const heldLeft = await prisma.pendingEdit.count({ where: { entityType: "Project", entityId: liveProject.id } });
+      check(
+        afterPublish?.title === heldTitle && heldLeft === 0,
+        "publishing writes the change and clears what was held",
+        `title ${afterPublish?.title}, ${heldLeft} held left`
+      );
+      const publicAfter = await request(`/projects/${liveSlug}`);
+      check(
+        publicAfter.status === 200 && publicAfter.text.includes(heldTitle),
+        "the public page shows the change once an editor publishes it",
+        `got ${publicAfter.status}`
+      );
+      const second = await request(`/api/studio/projects/${liveProject.id}`, {
+        method: "PATCH",
+        jar: contributor,
+        body: { tagline: `${MARKER} held tagline` }
+      });
+      const secondId = (second.json as { id?: string } | null)?.id ?? "";
+      const discarded = await request(`/api/studio/pending-edits/${secondId}`, { method: "DELETE", jar: admin });
+      const afterDiscard = await prisma.project.findUnique({ where: { id: liveProject.id }, select: { tagline: true } });
+      check(
+        second.status === 202 && discarded.status === 200 && afterDiscard?.tagline !== `${MARKER} held tagline`,
+        "an editor discards held changes and the live project is untouched",
+        `held ${second.status}, discard ${discarded.status}`
+      );
+
+      const contributorId = verticalUserIds[0] ?? "";
+      const [ownAsset, othersAsset] = await Promise.all([
+        prisma.mediaAsset.create({
+          data: { kind: "IMAGE", objectKey: `${tag}/vertical-own.png`, fileName: `${tag}-own.png`, mimeType: "image/png", byteSize: 10, uploaderId: contributorId },
+          select: { id: true }
+        }),
+        prisma.mediaAsset.create({
+          data: { kind: "IMAGE", objectKey: `${tag}/vertical-others.png`, fileName: `${tag}-others.png`, mimeType: "image/png", byteSize: 10 },
+          select: { id: true }
+        })
+      ]);
+      const library = await request("/api/studio/media", { jar: contributor });
+      check(library.status === 200, "contributor opens the media library", `expected 200, got ${library.status}`);
+      const viewerLibrary = await request("/api/studio/media", { jar: viewer });
+      check(viewerLibrary.status === 403, "a viewer without a grant is kept out of the media library", `expected 403, got ${viewerLibrary.status}`);
+      const ticket = await request("/api/studio/media/presign", {
+        method: "POST",
+        jar: contributor,
+        body: { fileName: `${tag}-upload.png`, contentType: "image/png", byteSize: 10, kind: "IMAGE" }
+      });
+      check(ticket.status !== 401 && ticket.status !== 403, "contributor may upload", `got ${ticket.status}`);
+      const ownEdit = await request(`/api/studio/media/${ownAsset.id}`, { method: "PATCH", jar: contributor, body: { altText: "A dye vat" } });
+      check(ownEdit.status === 200, "contributor edits a picture they uploaded", `expected 200, got ${ownEdit.status}: ${ownEdit.text.slice(0, 160)}`);
+      const othersEdit = await request(`/api/studio/media/${othersAsset.id}`, { method: "PATCH", jar: contributor, body: { altText: "Not mine" } });
+      check(othersEdit.status === 403, "contributor cannot edit somebody else's picture", `expected 403, got ${othersEdit.status}`);
+      await prisma.project.update({ where: { id: outsideProject.id }, data: { coverId: ownAsset.id } });
+      const usedElsewhere = await request(`/api/studio/media/${ownAsset.id}`, { method: "DELETE", jar: contributor });
+      check(usedElsewhere.status === 403, "contributor cannot remove their picture once another area uses it", `expected 403, got ${usedElsewhere.status}`);
+      await prisma.project.update({ where: { id: outsideProject.id }, data: { coverId: null } });
+      const ownRemoval = await request(`/api/studio/media/${ownAsset.id}`, { method: "DELETE", jar: contributor });
+      check(ownRemoval.status === 200, "contributor removes a picture only their area used", `expected 200, got ${ownRemoval.status}`);
+
+      const claimInvite = await request(contributorsPath, { method: "POST", jar: admin, body: { email: CLAIM_EMAIL } });
+      check(
+        claimInvite.status === 201 && (claimInvite.json as { kind?: string } | null)?.kind === "invite",
+        "admin invites an address that has no account yet",
+        `expected 201 and an invite, got ${claimInvite.status}`
+      );
+      const account = await request("/api/studio/users", {
+        method: "POST",
+        jar: admin,
+        body: { name: "Smoke Claimed", email: CLAIM_EMAIL, role: "VIEWER" }
+      });
+      check(
+        account.status === 200 || account.status === 201,
+        "admin creates the invited person's account",
+        `expected 200/201, got ${account.status}: ${account.text.slice(0, 160)}`
+      );
+      const claimedAccount = await prisma.user.findUnique({ where: { email: CLAIM_EMAIL }, select: { id: true } });
+      if (claimedAccount) verticalUserIds.push(claimedAccount.id);
+      const afterClaim = await request(contributorsPath, { jar: admin });
+      const claimedRow = ((afterClaim.json as { items?: { email: string; kind: string }[] } | null)?.items ?? []).find(
+        (row) => row.email === CLAIM_EMAIL
+      );
+      check(
+        claimedRow?.kind === "contributor",
+        "the invite becomes a contributor when the account is made",
+        `found ${claimedRow?.kind ?? "nothing"} for ${CLAIM_EMAIL}`
+      );
+      const claimToken = (account.json as { token?: string } | null)?.token;
+      if (claimToken) {
+        const claimPassword = `Kx9!${MARKER}-claimed-vT4q-${Date.now()}`;
+        const setPassword = await request("/api/auth/set-password", {
+          method: "POST",
+          body: { token: claimToken, password: claimPassword }
+        });
+        check(setPassword.status === 200, "the invited person sets a password", `expected 200, got ${setPassword.status}: ${setPassword.text.slice(0, 160)}`);
+        const claimed = new Jar();
+        const firstSignIn = await request("/api/auth/login", {
+          method: "POST",
+          jar: claimed,
+          body: { email: CLAIM_EMAIL, password: claimPassword }
+        });
+        const claimedProjects = await request("/studio/projects", { jar: claimed });
+        check(
+          firstSignIn.status === 200 && claimedProjects.status === 200,
+          "at first sign-in the claimed contributor works in their area",
+          `sign-in ${firstSignIn.status}, projects ${claimedProjects.status}`
+        );
+      }
+
+      const remaining = await request(contributorsPath, { jar: admin });
+      for (const entry of (remaining.json as { items?: { id: string; email: string }[] } | null)?.items ?? []) {
         const removed = await request(`${contributorsPath}/${entry.id}`, { method: "DELETE", jar: admin });
         check(removed.status === 200, `admin removes ${entry.email}`, `expected 200, got ${removed.status}`);
       }
@@ -1217,6 +1423,9 @@ async function main(): Promise<void> {
     await prisma.project.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
     await prisma.post.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
     await prisma.coeEvent.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
+    await prisma.publication.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
+    await prisma.mediaAsset.deleteMany({ where: { objectKey: { startsWith: `${MARKER.toLowerCase()}/vertical-` } } });
+    await prisma.pendingEdit.deleteMany({ where: { authorId: { in: verticalUserIds } } });
     for (const entry of created) {
       try {
         await prisma.researchArea.delete({ where: { id: entry.id } });
@@ -1229,7 +1438,7 @@ async function main(): Promise<void> {
     // was found — a fixture left behind would make the NEXT run's refusal assertion pass for the wrong
     // reason.
     await prisma.studioAccess.deleteMany({
-      where: { email: { in: [LOW_EMAIL, ERASE_EMAIL, VERTICAL_EMAIL, VIEWER_EMAIL] } }
+      where: { email: { in: [LOW_EMAIL, ERASE_EMAIL, VERTICAL_EMAIL, VIEWER_EMAIL, CLAIM_EMAIL] } }
     });
     for (const id of verticalUserIds) {
       await prisma.session.deleteMany({ where: { userId: id } });

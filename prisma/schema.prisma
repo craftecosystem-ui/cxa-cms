@@ -131,6 +131,7 @@ model User {
   verticalGrants      ResearchAreaContributor[] @relation("VerticalContributor")
   verticalGrantsAdded ResearchAreaContributor[] @relation("VerticalContributorAddedBy")
   verticalInvitesAdded ResearchAreaContributorInvite[] @relation("VerticalInviteAddedBy")
+  pendingEdits         PendingEdit[]                   @relation("PendingEditAuthor")
   accessGrantsAdded   StudioAccess[]      @relation("AccessAddedBy")
   accessGrantsRevoked StudioAccess[]      @relation("AccessRevokedBy")
   announcements       Announcement[]      @relation("AnnouncementAuthor")
@@ -983,6 +984,29 @@ model ResearchAreaContributor {
   @@unique([researchAreaId, userId])
   @@index([userId])
   @@map("research_area_contributors")
+}
+
+/// A contributor's change to a live project, publication, article or event, held until an editor
+/// publishes or discards it (lib/pending-edits.ts). One per record: a second save merges into it.
+/// `changes` is the request body as the contributor sent it, so publishing replays it through the
+/// record's own PATCH route as the editor. `baseUpdatedAt` is the live row's `updatedAt` when the
+/// changes were first held, so the editor is told when the live record moved on since.
+model PendingEdit {
+  id             String   @id @default(cuid())
+  entityType     String
+  entityId       String
+  researchAreaId String?
+  changes        Json
+  authorId       String?
+  baseUpdatedAt  DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  author User? @relation("PendingEditAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@unique([entityType, entityId])
+  @@index([researchAreaId])
+  @@map("pending_edits")
 }
 
 /// A contributor grant for an address with no studio account yet. Turned into a

@@ -143,6 +143,8 @@ export interface MediaUsage {
 export interface MediaAssetDetail extends StudioMediaAsset {
   folder: { id: string; name: string; path: string } | null;
   uploader: { id: string; name: string } | null;
+  /** False for a research area contributor looking at a file they may use but not change. */
+  mayChange?: boolean;
   variants: MediaVariantSummary[];
   /** Every place this asset appears, computed across all the relations that point at it. */
   usage: MediaUsage[];

@@ -78,6 +78,7 @@ import { SaveBar } from "@/components/studio/SaveBar";
 import { SlugField } from "@/components/studio/SlugField";
 import { StatusControl, statusProblems, type StatusControlValue } from "@/components/studio/StatusControl";
 import { PUBLISHED_AUTOSAVE_NOTICE, useAutosave } from "@/components/studio/useAutosave";
+import { REVIEW_HOLD_NOTICE, changedFields } from "@/components/studio/PendingEditPanel";
 import { usePublishNotice } from "@/components/studio/usePublishNotice";
 import { useLeaveGuard } from "@/components/studio/useUnsavedChanges";
 import { EntityPicker } from "@/components/studio/fields/EntityPicker";
@@ -176,6 +177,7 @@ export interface ArticleEditorProps {
   user: PermissionSubject;
   storageReady: boolean;
   siteOrigin: string;
+  holdForReview?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -268,7 +270,8 @@ export function ArticleEditor({
   authorName,
   user,
   storageReady,
-  siteOrigin
+  siteOrigin,
+  holdForReview = false
 }: ArticleEditorProps) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -363,6 +366,7 @@ export function ArticleEditor({
     }),
     [value, minutes, writingMode]
   );
+  const lastSent = useRef<Record<string, unknown>>(payload as unknown as Record<string, unknown>);
 
   // ── Saving ───────────────────────────────────────────────────────────────
 
@@ -378,14 +382,16 @@ export function ArticleEditor({
           return;
         }
         if (postId === null) return;
-        await patch<ArticleResponse>(`/api/studio/news/${encodeURIComponent(postId)}`, data);
+        const body = holdForReview ? changedFields(lastSent.current, data as unknown as Record<string, unknown>) : data;
+        if (Object.keys(body).length > 0) await patch<ArticleResponse>(`/api/studio/news/${encodeURIComponent(postId)}`, body);
+        lastSent.current = data as unknown as Record<string, unknown>;
       } catch (thrown) {
         const failure = asApiClientError(thrown);
         setFieldErrors(failure.fieldErrors ?? null);
         throw failure;
       }
     },
-    [mode, postId, router]
+    [mode, postId, router, holdForReview]
   );
 
   /**
@@ -1110,7 +1116,9 @@ export function ArticleEditor({
                   Not saving. Your last change was not stored. Press Save to try again.
                 </span>
               : isPublic
-                ? PUBLISHED_AUTOSAVE_NOTICE
+                ? holdForReview
+                  ? REVIEW_HOLD_NOTICE
+                  : PUBLISHED_AUTOSAVE_NOTICE
                 : "This article is not published, so it is saved on its own a few seconds after you stop typing."
         }
       >

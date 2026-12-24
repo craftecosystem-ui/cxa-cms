@@ -249,7 +249,7 @@ sequenceDiagram
 | `EDITOR` | 50 | publish anything, edit anyone's content |
 | `ADMINISTRATOR` | 60 | users, settings, navigation, restore and purge |
 | `MASTER_ADMIN` | 70 | who may enter the studio at all, the provenance console, permanent account deletion |
-| Vertical contributor | grant | draft and edit one research area's projects, publications, news and events, and send them for review; never publish |
+| Vertical contributor | grant | draft and edit one research area's projects, publications, news and events, and send them for review; changes to a live one wait for an editor; upload pictures and files; never publish |
 
 The master administrator sits above the administrator so the account used every day, and so most
 likely to be phished, cannot widen the circle of people who can sign in. `canPublish` and

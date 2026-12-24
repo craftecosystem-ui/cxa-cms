@@ -18,7 +18,8 @@ import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit
 import { requireUser, type SessionUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
-import { canPublish } from "@/lib/permissions";
+import { canPublish, holdsLiveEditForReview } from "@/lib/permissions";
+import { holdLiveEdit } from "@/lib/pending-edits";
 import { indexDocument, removeDocument, searchDocFromProject, searchUrlFor } from "@/lib/search/index";
 import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
 import { clamp } from "@/lib/utils";
@@ -480,6 +481,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const scope = requireVerticalScope(user, "project");
 
   const { id } = await context.params;
+  const rawRequest = request.clone();
   const body = await parseStudioJson(request, PatchBody);
 
   const before = await prisma.project.findFirst({ where: { id, deletedAt: null } });
@@ -524,6 +526,10 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   await assertProjectReferences(body);
 
   // The UNCHECKED variant: it is the one that exposes the raw `coverId` and `researchAreaId` columns.
+  if (holdsLiveEditForReview(user, "project", before)) {
+    return holdLiveEdit({ request, rawRequest, user, kind: "project", recordId: id, parsed: body });
+  }
+
   const data: Prisma.ProjectUncheckedUpdateInput = {};
   if (body.title !== undefined) data.title = body.title;
   if (body.slug !== undefined) data.slug = body.slug;

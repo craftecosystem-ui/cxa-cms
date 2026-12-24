@@ -13,7 +13,7 @@ import {
 import { parseStudioJson } from "@/lib/studio/crud";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { canManageMedia, canUseMediaLibrary } from "@/lib/permissions";
 import { slugify } from "@/lib/utils";
 
 /**
@@ -62,8 +62,8 @@ function auditContext(request: NextRequest, actor: { id: string; email: string }
 
 export const GET = route(async () => {
   await requireCapability(
-    canManageMedia,
-    "The media library needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "The media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const rows = await prisma.mediaFolder.findMany({

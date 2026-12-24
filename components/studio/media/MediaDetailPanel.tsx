@@ -731,178 +731,180 @@ export function MediaDetailPanel({
               </div>
             ) : null}
 
-            {/* ── The description ───────────────────────────────────────────────────────── */}
-            {hasPicture(data.kind) ? (
-              <div className="mt-4">
-                <h3 className="font-display text-sm font-semibold text-ink-900">Description</h3>
+            <fieldset disabled={data.mayChange === false} className="m-0 min-w-0 border-0 p-0">
+              {/* ── The description ───────────────────────────────────────────────────────── */}
+              {hasPicture(data.kind) ? (
+                <div className="mt-4">
+                  <h3 className="font-display text-sm font-semibold text-ink-900">Description</h3>
 
-                <div className="mt-2 rounded-md border border-purple-200 bg-purple-50 px-3 py-2.5 text-xs leading-relaxed text-ink-700">
-                  <p>
-                    This is what somebody who cannot see the picture is told instead of it — through a
-                    screen reader, or when the image fails to load. It is also what a search engine
-                    reads.
-                  </p>
-                  <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
-                    <li>Say what is in the picture, in one plain sentence.</li>
-                    <li>
-                      Name the people, the place or the craft if they are the point — “Two artisans
-                      block-printing indigo cloth at Bagru”.
-                    </li>
-                    <li>Do not begin with “Image of” — that part is already announced.</li>
-                    <li>If the caption underneath already says it all, mark the image decorative.</li>
-                  </ul>
-                </div>
-
-                <div className="mt-3">
-                  <Field
-                    label="What is in this picture?"
-                    maxLength={ALT_MAX_LENGTH}
-                    value={form.altText}
-                    help={
-                      form.decorative
-                        ? "Not needed while the image is marked decorative."
-                        : "One sentence. It is read out in place of the picture."
-                    }
-                  >
-                    <Textarea
-                      ref={altRef}
-                      rows={3}
-                      value={form.decorative ? "" : form.altText}
-                      disabled={form.decorative}
-                      onChange={(event) => update({ altText: event.target.value })}
-                    />
-                  </Field>
-                </div>
-
-                <div className="mt-1">
-                  <Checkbox
-                    checked={form.decorative}
-                    onCheckedChange={(checked) => {
-                      // Ticking it is a DECISION and it is stored as one: the empty string, which tells
-                      // a screen reader to skip the image. Unticking restores whatever was typed before,
-                      // so the box is not a trap.
-                      update({ decorative: checked });
-                      if (!checked) window.setTimeout(() => altRef.current?.focus(), 0);
-                    }}
-                    label="This image is decorative"
-                    description="Tick this when the picture adds nothing a reader would miss — a background texture, a divider, or a photograph whose caption already describes it. Screen readers will skip it entirely, which is the right outcome and is not the same as leaving the description blank."
-                  />
-                </div>
-
-                {state === "missing" && !form.decorative && form.altText.trim().length === 0 ? (
-                  <HelpText tone="warn" className="mt-1.5">
-                    Nobody has written a description for this image yet. Either write one above or tick
-                    the decorative box — leaving it blank is the one option that helps nobody.
-                  </HelpText>
-                ) : null}
-                {state === "decorative" && form.decorative ? (
-                  <HelpText className="mt-1.5" icon={ScanEye}>
-                    Marked as decorative. Screen readers skip this image, which is a deliberate choice
-                    and counts as finished.
-                  </HelpText>
-                ) : null}
-              </div>
-            ) : null}
-
-            {/* ── The rest of the details ───────────────────────────────────────────────── */}
-            <div className="mt-5 space-y-3">
-              <Field
-                label="Caption"
-                maxLength={CAPTION_MAX_LENGTH}
-                value={form.caption}
-                help="Shown under the picture on the site, where one is shown. Visible to everybody."
-              >
-                <Textarea
-                  rows={2}
-                  value={form.caption}
-                  onChange={(event) => update({ caption: event.target.value })}
-                />
-              </Field>
-
-              <Field
-                label="Credit"
-                value={form.credit}
-                maxLength={160}
-                help="Who took or made this — “Photograph: R. Menon”. Printed beside the image."
-              >
-                <Input
-                  value={form.credit}
-                  onChange={(event) => update({ credit: event.target.value })}
-                />
-              </Field>
-
-              <Field
-                label="Copyright"
-                value={form.copyright}
-                maxLength={160}
-                help="Who owns it, and any conditions on using it. Kept for the record even where it is not printed."
-              >
-                <Input
-                  value={form.copyright}
-                  onChange={(event) => update({ copyright: event.target.value })}
-                />
-              </Field>
-
-              {/* A `FieldBlock` — a `<div>` with `htmlFor` — because this control contains buttons. A
-                  real `<label>` around them would forward stray clicks into the input and fold every
-                  tag's name into the input's own name (Field.tsx). */}
-              <FieldBlock
-                label="Tags"
-                help="Words you will search for later — a place, an occasion, a craft. Press Enter after each one."
-              >
-                <div className="flex gap-2">
-                  <Input
-                    value={tagDraft}
-                    onChange={(event) => setTagDraft(event.target.value)}
-                    onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-                      if (event.key !== "Enter") return;
-                      // Otherwise Enter submits whatever form this panel happens to sit inside.
-                      event.preventDefault();
-                      addTag();
-                    }}
-                    placeholder="Add a tag"
-                  />
-                  <Button variant="secondary" onClick={addTag} disabled={tagDraft.trim().length === 0}>
-                    Add
-                  </Button>
-                </div>
-
-                {form.tags.length > 0 ? (
-                  <ul className="mt-2 flex flex-wrap gap-1.5">
-                    {form.tags.map((tag) => (
-                      <li key={tag}>
-                        {/* THE WHOLE CHIP REMOVES THE TAG. A 20px × inside a chip is a target nobody
-                            hits on a trackpad, and two controls per tag is twice the tab stops for one
-                            decision. */}
-                        <button
-                          type="button"
-                          onClick={() => update({ tags: form.tags.filter((entry) => entry !== tag) })}
-                          className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50 px-2.5 py-1 text-xs font-medium text-purple-700 transition hover:border-purple-300 hover:bg-purple-100"
-                        >
-                          {tag}
-                          <X aria-hidden="true" className="h-3 w-3" />
-                          <span className="sr-only"> — remove this tag</span>
-                        </button>
+                  <div className="mt-2 rounded-md border border-purple-200 bg-purple-50 px-3 py-2.5 text-xs leading-relaxed text-ink-700">
+                    <p>
+                      This is what somebody who cannot see the picture is told instead of it — through a
+                      screen reader, or when the image fails to load. It is also what a search engine
+                      reads.
+                    </p>
+                    <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
+                      <li>Say what is in the picture, in one plain sentence.</li>
+                      <li>
+                        Name the people, the place or the craft if they are the point — “Two artisans
+                        block-printing indigo cloth at Bagru”.
                       </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-2 text-xs text-ink-500">No tags yet.</p>
-                )}
-              </FieldBlock>
+                      <li>Do not begin with “Image of” — that part is already announced.</li>
+                      <li>If the caption underneath already says it all, mark the image decorative.</li>
+                    </ul>
+                  </div>
 
-              <Field
-                label="Folder"
-                help="Only for finding things in this library. It makes no difference to the website."
-              >
-                <Select
-                  value={form.folderId}
-                  onChange={(event) => update({ folderId: event.target.value })}
-                  placeholder="Not in a folder"
-                  options={folderOptions}
-                />
-              </Field>
-            </div>
+                  <div className="mt-3">
+                    <Field
+                      label="What is in this picture?"
+                      maxLength={ALT_MAX_LENGTH}
+                      value={form.altText}
+                      help={
+                        form.decorative
+                          ? "Not needed while the image is marked decorative."
+                          : "One sentence. It is read out in place of the picture."
+                      }
+                    >
+                      <Textarea
+                        ref={altRef}
+                        rows={3}
+                        value={form.decorative ? "" : form.altText}
+                        disabled={form.decorative}
+                        onChange={(event) => update({ altText: event.target.value })}
+                      />
+                    </Field>
+                  </div>
+
+                  <div className="mt-1">
+                    <Checkbox
+                      checked={form.decorative}
+                      onCheckedChange={(checked) => {
+                        // Ticking it is a DECISION and it is stored as one: the empty string, which tells
+                        // a screen reader to skip the image. Unticking restores whatever was typed before,
+                        // so the box is not a trap.
+                        update({ decorative: checked });
+                        if (!checked) window.setTimeout(() => altRef.current?.focus(), 0);
+                      }}
+                      label="This image is decorative"
+                      description="Tick this when the picture adds nothing a reader would miss — a background texture, a divider, or a photograph whose caption already describes it. Screen readers will skip it entirely, which is the right outcome and is not the same as leaving the description blank."
+                    />
+                  </div>
+
+                  {state === "missing" && !form.decorative && form.altText.trim().length === 0 ? (
+                    <HelpText tone="warn" className="mt-1.5">
+                      Nobody has written a description for this image yet. Either write one above or tick
+                      the decorative box — leaving it blank is the one option that helps nobody.
+                    </HelpText>
+                  ) : null}
+                  {state === "decorative" && form.decorative ? (
+                    <HelpText className="mt-1.5" icon={ScanEye}>
+                      Marked as decorative. Screen readers skip this image, which is a deliberate choice
+                      and counts as finished.
+                    </HelpText>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {/* ── The rest of the details ───────────────────────────────────────────────── */}
+              <div className="mt-5 space-y-3">
+                <Field
+                  label="Caption"
+                  maxLength={CAPTION_MAX_LENGTH}
+                  value={form.caption}
+                  help="Shown under the picture on the site, where one is shown. Visible to everybody."
+                >
+                  <Textarea
+                    rows={2}
+                    value={form.caption}
+                    onChange={(event) => update({ caption: event.target.value })}
+                  />
+                </Field>
+
+                <Field
+                  label="Credit"
+                  value={form.credit}
+                  maxLength={160}
+                  help="Who took or made this — “Photograph: R. Menon”. Printed beside the image."
+                >
+                  <Input
+                    value={form.credit}
+                    onChange={(event) => update({ credit: event.target.value })}
+                  />
+                </Field>
+
+                <Field
+                  label="Copyright"
+                  value={form.copyright}
+                  maxLength={160}
+                  help="Who owns it, and any conditions on using it. Kept for the record even where it is not printed."
+                >
+                  <Input
+                    value={form.copyright}
+                    onChange={(event) => update({ copyright: event.target.value })}
+                  />
+                </Field>
+
+                {/* A `FieldBlock` — a `<div>` with `htmlFor` — because this control contains buttons. A
+                    real `<label>` around them would forward stray clicks into the input and fold every
+                    tag's name into the input's own name (Field.tsx). */}
+                <FieldBlock
+                  label="Tags"
+                  help="Words you will search for later — a place, an occasion, a craft. Press Enter after each one."
+                >
+                  <div className="flex gap-2">
+                    <Input
+                      value={tagDraft}
+                      onChange={(event) => setTagDraft(event.target.value)}
+                      onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+                        if (event.key !== "Enter") return;
+                        // Otherwise Enter submits whatever form this panel happens to sit inside.
+                        event.preventDefault();
+                        addTag();
+                      }}
+                      placeholder="Add a tag"
+                    />
+                    <Button variant="secondary" onClick={addTag} disabled={tagDraft.trim().length === 0}>
+                      Add
+                    </Button>
+                  </div>
+
+                  {form.tags.length > 0 ? (
+                    <ul className="mt-2 flex flex-wrap gap-1.5">
+                      {form.tags.map((tag) => (
+                        <li key={tag}>
+                          {/* THE WHOLE CHIP REMOVES THE TAG. A 20px × inside a chip is a target nobody
+                              hits on a trackpad, and two controls per tag is twice the tab stops for one
+                              decision. */}
+                          <button
+                            type="button"
+                            onClick={() => update({ tags: form.tags.filter((entry) => entry !== tag) })}
+                            className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50 px-2.5 py-1 text-xs font-medium text-purple-700 transition hover:border-purple-300 hover:bg-purple-100"
+                          >
+                            {tag}
+                            <X aria-hidden="true" className="h-3 w-3" />
+                            <span className="sr-only"> — remove this tag</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-xs text-ink-500">No tags yet.</p>
+                  )}
+                </FieldBlock>
+
+                <Field
+                  label="Folder"
+                  help="Only for finding things in this library. It makes no difference to the website."
+                >
+                  <Select
+                    value={form.folderId}
+                    onChange={(event) => update({ folderId: event.target.value })}
+                    placeholder="Not in a folder"
+                    options={folderOptions}
+                  />
+                </Field>
+              </div>
+            </fieldset>
 
             {/* ── Where it is used ─────────────────────────────────────────────────────── */}
             <div className="mt-6">
@@ -1048,7 +1050,7 @@ export function MediaDetailPanel({
                   </Button>
                 ) : null}
 
-                {storageReady ? (
+                {storageReady && data.mayChange !== false ? (
                   <>
                     <Button
                       size="sm"
@@ -1115,7 +1117,7 @@ export function MediaDetailPanel({
                 </p>
               ) : null}
 
-              <div className="mt-4">
+              <div className={cn("mt-4", data.mayChange === false && "hidden")}>
                 <Button
                   size="sm"
                   variant="danger"
@@ -1137,13 +1139,15 @@ export function MediaDetailPanel({
       {form !== null && data !== null ? (
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line-200 bg-surface-50 px-4 py-3">
           <p className="min-w-0 text-xs text-ink-500">
-            {saving
-              ? "Saving…"
-              : dirty
-                ? "Unsaved changes"
-                : "Everything here is saved."}
+            {data.mayChange === false
+              ? "You can use this file. Only the person who uploaded it, or a media manager, can change it."
+              : saving
+                ? "Saving…"
+                : dirty
+                  ? "Unsaved changes"
+                  : "Everything here is saved."}
           </p>
-          <div className="flex shrink-0 flex-wrap gap-2">
+          <div className={cn("flex shrink-0 flex-wrap gap-2", data.mayChange === false && "hidden")}>
             {dirty ? (
               <Button size="sm" variant="ghost" onClick={discard}>
                 Discard

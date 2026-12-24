@@ -10,7 +10,9 @@ import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
-import { belongsToVertical, canWorkOnEvents, verticalScope } from "@/lib/permissions";
+import { belongsToVertical, canPublish, canWorkOnEvents, holdsLiveEditForReview, verticalScope } from "@/lib/permissions";
+import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { pendingEditFor } from "@/lib/pending-edits";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CENTRE_TIME_ZONE, centreZoneName } from "@/components/site/EventDateBlock";
 import { HelpText } from "@/components/studio/HelpText";
@@ -171,6 +173,8 @@ export default async function StudioEventPage({
   const event = await loadEvent(id);
   if (!creating && !event) notFound();
   if (event && !scope.all && !belongsToVertical(event, scope.areaIds)) forbidden();
+  const holdForReview = event ? holdsLiveEditForReview(user, "event", event) : false;
+  const pending = event ? await pendingEditFor("event", event.id, user.id) : null;
 
   const tagRows = await prisma.tag.findMany({
     // Most used first, so the suggestions are the labels the site actually files under.
@@ -286,7 +290,10 @@ export default async function StudioEventPage({
         </HelpText>
       ) : null}
 
+      {pending ? <PendingEditPanel view={pending} canDecide={canPublish(user)} /> : null}
+
       <EventEditor
+        holdForReview={holdForReview}
         mode={creating ? "create" : "edit"}
         eventId={event?.id ?? null}
         initial={initial}

@@ -9,7 +9,8 @@ import { requireCapability, requireUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
 import { prisma } from "@/lib/db";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
-import { canAccessStudio, canEditOthersContent, canPublish, canWorkOnNews } from "@/lib/permissions";
+import { canAccessStudio, canEditOthersContent, canPublish, canWorkOnNews, holdsLiveEditForReview } from "@/lib/permissions";
+import { holdLiveEdit } from "@/lib/pending-edits";
 import { isEmptyRichText, parseRichText, richTextToPlainText } from "@/lib/richtext";
 import { plainTextFromMdx } from "@/lib/search/index";
 import {
@@ -200,6 +201,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   }
   const { id } = await context.params;
 
+  const rawRequest = request.clone();
   const body = await parseStudioJson(request, patchOf(articleBodySchema));
 
   const existing = found(
@@ -264,6 +266,10 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   const transition = publishTransition(existing, { status: body.status, publishAt: body.publishAt }, user, {
     schedulable: true
   });
+
+  if (holdsLiveEditForReview(user, "post", existing)) {
+    return holdLiveEdit({ request, rawRequest, user, kind: "post", recordId: id, parsed: body });
+  }
 
   // A "read next" list is only touched when the request carries one. Missing ids are dropped rather than
   // refused — see `liveRelatedIds`.

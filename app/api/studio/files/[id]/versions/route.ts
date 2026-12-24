@@ -16,7 +16,8 @@ import {
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { assertOwnFileChange } from "@/lib/verticals";
+import { canUseMediaLibrary } from "@/lib/permissions";
 import { indexDocument, searchDocFromFile } from "@/lib/search/index";
 import { isUniqueViolation } from "@/lib/studio/crud";
 import { confirmUploadedObject, requireStorage } from "@/lib/storage/client";
@@ -183,13 +184,14 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   assertSameOrigin(request);
 
   const user = await requireCapability(
-    canManageMedia,
-    "Adding a new version needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "Adding a new version needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
   // A 503 rather than a 500: unconfigured storage is a deployment state, not a bug.
   requireStorage();
 
   const { id } = await context.params;
+  await assertOwnFileChange(user, id, "replace");
   const body = await parseJson(request, VersionBody);
   const objectKey = body.objectKey;
   // One of the two is present and, if both are, they agree — both proved by the schema above.

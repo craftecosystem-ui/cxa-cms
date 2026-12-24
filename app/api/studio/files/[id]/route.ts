@@ -13,7 +13,8 @@ import {
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { assertOwnFileChange } from "@/lib/verticals";
+import { canUseMediaLibrary } from "@/lib/permissions";
 import { indexDocument, removeDocument, searchDocFromFile } from "@/lib/search/index";
 
 /**
@@ -125,8 +126,8 @@ function auditContext(request: NextRequest, actor: { id: string; email: string }
 
 export const GET = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
   await requireCapability(
-    canManageMedia,
-    "The file store needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "The file store needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const { id } = await context.params;
@@ -170,11 +171,12 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   assertSameOrigin(request);
 
   const user = await requireCapability(
-    canManageMedia,
-    "Changing a file needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "Changing a file needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const { id } = await context.params;
+  await assertOwnFileChange(user, id, "change");
   const body = await parseJson(request, PatchBody);
 
   const before = await prisma.fileAsset.findFirst({ where: { id, deletedAt: null }, select: DETAIL_SELECT });
@@ -225,11 +227,12 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
   assertSameOrigin(request);
 
   const user = await requireCapability(
-    canManageMedia,
-    "Removing a file needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "Removing a file needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const { id } = await context.params;
+  await assertOwnFileChange(user, id, "remove");
 
   const file = await prisma.fileAsset.findFirst({
     where: { id, deletedAt: null },

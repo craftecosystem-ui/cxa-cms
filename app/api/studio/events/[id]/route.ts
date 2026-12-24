@@ -8,7 +8,8 @@ import { requireCapability, requireUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
 import { replaceEventMedia, replaceEventSpeakers } from "@/lib/studio/ordered-links";
-import { canAccessStudio } from "@/lib/permissions";
+import { canAccessStudio, holdsLiveEditForReview } from "@/lib/permissions";
+import { holdLiveEdit } from "@/lib/pending-edits";
 import {
   assertResearchAreaExists,
   assertScopedRemoval,
@@ -278,6 +279,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   requireVerticalScope(user, "event");
   const { id } = await context.params;
 
+  const rawRequest = request.clone();
   const body = await parseStudioJson(request, patchOf(eventBodySchema));
 
   const existing = found(
@@ -316,6 +318,10 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
 
   // No `schedulable`: `CoeEvent` has no publishAt column, so SCHEDULED is refused with an explanation.
   const transition = publishTransition(existing, { status: body.status }, user);
+
+  if (holdsLiveEditForReview(user, "event", existing)) {
+    return holdLiveEdit({ request, rawRequest, user, kind: "event", recordId: id, parsed: body });
+  }
 
   const doc = body.body !== undefined ? parseRichText(body.body ?? null) : undefined;
 

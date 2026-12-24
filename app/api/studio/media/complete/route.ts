@@ -14,7 +14,7 @@ import {
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { canUseMediaLibrary } from "@/lib/permissions";
 import { confirmUploadedObject, deleteObjects, getObjectBytes, requireStorage } from "@/lib/storage/client";
 import { isSafeObjectKey } from "@/lib/storage/keys";
 import { DERIVABLE_MIME_TYPES, generateDerivatives, isSvg, probeImage } from "@/lib/storage/derivatives";
@@ -180,8 +180,8 @@ export const POST = route(async (request: NextRequest) => {
   assertSameOrigin(request);
 
   const user = await requireCapability(
-    canManageMedia,
-    "Adding to the media library needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "Adding to the media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
   requireStorage();
 

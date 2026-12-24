@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { canUseMediaLibrary } from "@/lib/permissions";
 
 /**
  * The media library's tag vocabulary, with a usage count for each one.
@@ -53,8 +53,8 @@ export const GET = route(async () => {
   // A read, so no same-origin assertion. It is still gated: the vocabulary names work that has not been
   // published, and the media screen's own guard is not the boundary (contract §1.7).
   await requireCapability(
-    canManageMedia,
-    "The media library needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "The media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   /**

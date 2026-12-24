@@ -11,7 +11,16 @@ import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
-import { ROLES_DESCENDING, canWorkOnNews, canWriteVerticalRecord, hasRank } from "@/lib/permissions";
+import {
+  ROLES_DESCENDING,
+  canPublish,
+  canWorkOnNews,
+  canWriteVerticalRecord,
+  hasRank,
+  holdsLiveEditForReview
+} from "@/lib/permissions";
+import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { pendingEditFor } from "@/lib/pending-edits";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { ArticleEditor, type ArticleValue } from "./ArticleEditor";
@@ -120,6 +129,9 @@ export default async function StudioArticlePage({
     forbidden();
   }
 
+  const holdForReview = holdsLiveEditForReview(user, "post", post);
+  const pending = await pendingEditFor("post", post.id, user.id);
+
   /** Roles that may be named as an author, derived through the one rank comparison. */
   const authoringRoles: Role[] = ROLES_DESCENDING.filter((role) =>
     hasRank({ id: "role-probe", role }, "AUTHOR")
@@ -209,7 +221,10 @@ export default async function StudioArticlePage({
         }
       />
 
+      {pending ? <PendingEditPanel view={pending} canDecide={canPublish(user)} /> : null}
+
       <ArticleEditor
+        holdForReview={holdForReview}
         mode="edit"
         postId={post.id}
         initial={initial}

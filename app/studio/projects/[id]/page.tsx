@@ -8,7 +8,16 @@ import { storageConfigured } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/request-origin";
 import type { ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
-import { belongsToVertical, canManageResearch, canPublish, canWorkOnProjects, verticalScope } from "@/lib/permissions";
+import {
+  belongsToVertical,
+  canManageResearch,
+  canPublish,
+  canWorkOnProjects,
+  holdsLiveEditForReview,
+  verticalScope
+} from "@/lib/permissions";
+import { PendingEditPanel } from "@/components/studio/PendingEditPanel";
+import { pendingEditFor } from "@/lib/pending-edits";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -167,6 +176,8 @@ export default async function StudioProjectPage({
   const scope = verticalScope(user, "project") ?? { all: false, areaIds: [] };
   if (project && !scope.all && !belongsToVertical(project, scope.areaIds)) forbidden();
   const live = project?.status === "PUBLISHED" || project?.status === "SCHEDULED";
+  const holdForReview = project ? holdsLiveEditForReview(user, "project", project) : false;
+  const pending = project ? await pendingEditFor("project", project.id, user.id) : null;
 
   const cover: EditorMedia | null = project?.cover
     ? { ...project.cover, variants: project.cover.variants }
@@ -254,7 +265,10 @@ export default async function StudioProjectPage({
         }
       />
 
+      {pending ? <PendingEditPanel view={pending} canDecide={canPublish(user)} /> : null}
+
       <ProjectEditor
+        holdForReview={holdForReview}
         projectId={project?.id ?? null}
         initialValue={initialValue}
         siteUrl={await requestSiteUrl()}

@@ -355,6 +355,27 @@ export function canDraftContent(subject: PermissionSubject | null | undefined): 
   return canAuthor(subject) || contributesToVertical(subject);
 }
 
+/**
+ * Whether this save of a live record is held for an editor instead of written. True only for somebody
+ * whose right to edit the record comes from a vertical grant alone and who cannot publish: the live
+ * version stays as it is until an editor publishes the change (lib/pending-edits.ts).
+ */
+export function holdsLiveEditForReview(
+  subject: PermissionSubject | null | undefined,
+  kind: VerticalKind,
+  record: VerticalRecord & { status: string }
+): boolean {
+  if (!subject) return false;
+  if (record.status !== "PUBLISHED" && record.status !== "SCHEDULED") return false;
+  if (canPublish(subject)) return false;
+  return !baseWrites(subject, kind, record);
+}
+
+/** The media library and the file store: a media role, or a vertical grant, so a contributor can add pictures and files to their area's records. */
+export function canUseMediaLibrary(subject: PermissionSubject | null | undefined): boolean {
+  return canManageMedia(subject) || contributesToVertical(subject);
+}
+
 export function canManageVerticalContributors(subject: PermissionSubject | null | undefined): boolean {
   return hasRank(subject, "EDITOR");
 }

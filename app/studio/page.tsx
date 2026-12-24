@@ -63,6 +63,7 @@ import {
   type PermissionSubject
 } from "@/lib/permissions";
 import { contributedAreas, contributorReviewQueues } from "@/lib/verticals";
+import { pendingEditQueue } from "@/lib/pending-edits";
 import { LinkButton } from "@/components/ui/Button";
 import { GettingStarted } from "@/components/studio/GettingStarted";
 
@@ -660,9 +661,10 @@ export default async function StudioDashboardPage() {
     }
   ];
 
-  const [contributedTo, reviewQueues] = await Promise.all([
+  const [contributedTo, reviewQueues, heldEdits] = await Promise.all([
     contributedAreas(user.verticalAreaIds),
-    mayReview ? contributorReviewQueues() : Promise.resolve([])
+    mayReview ? contributorReviewQueues() : Promise.resolve([]),
+    mayReview ? pendingEditQueue() : Promise.resolve({ rows: [], total: 0 })
   ]);
   const queueLinks = (queue: (typeof reviewQueues)[number]) =>
     [
@@ -822,14 +824,43 @@ export default async function StudioDashboardPage() {
         )}
       </section>
 
-      {visibleQueues.length > 0 ? (
+      {visibleQueues.length > 0 || heldEdits.rows.length > 0 ? (
         <section aria-labelledby="vertical-review-heading">
           <h2 id="vertical-review-heading" className="font-display text-lg font-semibold text-ink-900">
             From research area contributors
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-500">
-            In review in areas with studio contributors. They cannot publish, so these wait for you.
+            Drafts in review and changes to live records. Contributors cannot publish, so these wait for you.
           </p>
+          {heldEdits.rows.length > 0 ? (
+            <ul className="panel mt-3 divide-y divide-line-200" aria-label="Changes to live records">
+              {heldEdits.rows.map((row) => (
+                <li key={row.id}>
+                  <Link
+                    href={`${row.href}#pending-changes`}
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 transition hover:bg-surface-50"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-ink-900 wrap-anywhere">{row.title}</span>
+                      <span className="block text-xs text-ink-500">
+                        {`Live ${row.noun} · ${row.fieldCount === 1 ? "1 field" : `${row.fieldCount} fields`} changed by ${row.authorName ?? "a contributor"} · ${formatDistanceToNow(new Date(row.updatedAt), { addSuffix: true })}`}
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-purple-700">
+                      Review
+                      <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {heldEdits.total > heldEdits.rows.length ? (
+            <p className="mt-2 text-xs text-ink-500">
+              {`Showing the ${heldEdits.rows.length} most recent of ${heldEdits.total} sets of changes. Each record's screen shows its own.`}
+            </p>
+          ) : null}
+          {visibleQueues.length > 0 ? (
           <ul className="panel mt-3 divide-y divide-line-200">
             {visibleQueues.map((queue) => (
               <li key={queue.slug} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
@@ -849,6 +880,7 @@ export default async function StudioDashboardPage() {
               </li>
             ))}
           </ul>
+          ) : null}
         </section>
       ) : null}
 

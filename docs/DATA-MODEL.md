@@ -1,6 +1,6 @@
 # Data model
 
-62 models and 19 enums in `prisma/schema.prisma`, which is the authoritative document — every model
+63 models and 19 enums in `prisma/schema.prisma`, which is the authoritative document — every model
 there carries a `///` comment explaining itself, and this file exists to show the **shape between
 them** and to argue the handful of decisions that are not obvious from a single model in isolation.
 Where the two disagree, the schema is right.
@@ -162,6 +162,20 @@ lower-cased email. The transaction that creates the account turns each invite in
 on `StudioAccess`, for three reasons: an editor cannot write the access list (master administrator only),
 an address admitted by a domain grant has no `StudioAccess` row to hang it on, and an invite must never
 widen who may sign in. Signing in still needs a place on the access list.
+
+### `PendingEdit` — a contributor's change to a live record, held for an editor
+
+An editor publishes, so a contributor's save of a published or scheduled project, publication, article
+or event does not touch the row the site reads. It is kept here, one row per record (`entityType`,
+`entityId` unique, like `Revision`'s polymorphic key), and a second save merges into it; a field set
+back to its published value drops out, and a row with nothing left is deleted. `changes` is the request
+body as the contributor sent it, so publishing replays it through the record's own PATCH route as the
+editor (`app/api/studio/pending-edits/[id]`) and every check, side table, search update, revision and
+audit entry is the one that route always writes. `baseUpdatedAt` is the live row's `updatedAt` when the
+changes were first held: when the record has been saved since, the editor is told that publishing
+writes these fields over it. Holding, publishing, discarding and withdrawing are all audited on the
+record. There is no foreign key to the record, because the key is polymorphic; the dashboard queue and
+the publish route skip, and the publish route deletes, a row whose record has gone.
 
 ⚠ There is deliberately **no index on `kind`**. Every lookup that matters goes through the unique
 index on `email`, because a domain is stored as a key rather than derived at query time. A two-value

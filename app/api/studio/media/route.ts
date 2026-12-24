@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { ok, parseQuery, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { canManageMedia } from "@/lib/permissions";
+import { canUseMediaLibrary } from "@/lib/permissions";
 
 /**
  * The media library's list.
@@ -202,8 +202,8 @@ export const GET = route(async (request: Request) => {
   // A read, so no same-origin assertion — but the answer names unpublished work and files that are not
   // public, which is not public information. The capability is the same one the media screen calls.
   await requireCapability(
-    canManageMedia,
-    "The media library needs media manager access or higher. An administrator can raise yours."
+    canUseMediaLibrary,
+    "The media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
   const query = readFilters(request);

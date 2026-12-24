@@ -98,6 +98,7 @@ const DEBOUNCE_MS = 250;
 const FLASH_MS = 1200;
 
 export interface MediaLibraryProps {
+  canManageFolders: boolean;
   /** Read from the URL by the server component, so a link with filters lands filtered. */
   initialFilters: MediaFilters;
   /**
@@ -124,6 +125,7 @@ export interface MediaLibraryProps {
 }
 
 export function MediaLibrary({
+  canManageFolders,
   initialFilters,
   initialAssets,
   initialFolders,
@@ -665,10 +667,9 @@ export function MediaLibrary({
             folders={folderList}
             value={filters.folder}
             onChange={(value) => narrow({ folder: value })}
-            // Always true on this screen: the page above calls `requireStudioCapability(canManageMedia)`
-            // before rendering anything, so a reader who is here may manage the filing. It stays a prop
-            // because the tree is also usable from a picker one day, where that may not hold.
-            canEdit
+            // A research area contributor reaches this screen to upload and find pictures, not to file
+            // the library: folders stay with a media role (app/api/studio/media/folders).
+            canEdit={canManageFolders}
             // Folders do not need object storage — they are rows, not bytes.
             onFoldersChanged={async () => {
               await folders.refresh();
