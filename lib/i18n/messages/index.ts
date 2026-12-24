@@ -2,6 +2,7 @@ import "server-only";
 
 import { DEFAULT_LOCALE, type LanguageCode, type Locale, type PrefixedLocale } from "@/lib/i18n/locales";
 import { getRequestLocale } from "@/lib/i18n/request";
+import type { Plural } from "@/lib/i18n/format";
 import type { Translation } from "@/lib/i18n/messages/types";
 
 import { en as aboutEn } from "@/lib/i18n/messages/about/en";
@@ -293,6 +294,16 @@ const ENGLISH = {
 };
 
 export type Messages = typeof ENGLISH;
+
+type Leaves<T, Prefix extends string> = {
+  [K in keyof T & string]: T[K] extends string | Plural
+    ? `${Prefix}${K}`
+    : T[K] extends readonly unknown[]
+      ? never
+      : Leaves<T[K], `${Prefix}${K}.`>;
+}[keyof T & string];
+
+export type MessageKey = Leaves<Messages, "">;
 
 /** One language's areas, each typed as a (partial) translation of the English. */
 type Catalogue = { [Area in keyof Messages]?: Translation<Messages[Area]> };
@@ -649,7 +660,7 @@ export function getMessages(): Messages {
   return messagesFor(getRequestLocale());
 }
 
-export function englishFallback(locale: Locale, key: string): "en" | undefined {
+export function englishFallback(locale: Locale, key: MessageKey): "en" | undefined {
   if (locale === DEFAULT_LOCALE) return undefined;
   let node: unknown = (CATALOGUES as Partial<Record<Locale, unknown>>)[locale];
   for (const part of key.split(".")) {
