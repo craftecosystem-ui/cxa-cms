@@ -82,16 +82,19 @@ export function isPrefixedLocale(value: unknown): value is PrefixedLocale {
 }
 
 /** The locale a path is in: its first segment when that is `hi` or `bn`, English otherwise. */
-export function localeOfPath(pathname: string): Locale {
-  const first = pathname.split("/")[1] ?? "";
+// Both take `null`, which is what `usePathname()` gives outside the App Router (a component rendered
+// on its own, as the tests do), and read it as the English home page.
+export function localeOfPath(pathname: string | null): Locale {
+  const first = (pathname ?? "/").split("/")[1] ?? "";
   return isPrefixedLocale(first) ? first : DEFAULT_LOCALE;
 }
 
 /** `/hi/about` → `/about`, `/bn` → `/`. An English path comes back unchanged. */
-export function stripLocale(pathname: string): string {
-  const first = pathname.split("/")[1] ?? "";
-  if (!isPrefixedLocale(first)) return pathname || "/";
-  const rest = pathname.slice(first.length + 1);
+export function stripLocale(pathname: string | null): string {
+  const path = pathname ?? "/";
+  const first = path.split("/")[1] ?? "";
+  if (!isPrefixedLocale(first)) return path || "/";
+  const rest = path.slice(first.length + 1);
   return rest.length > 0 ? rest : "/";
 }
 

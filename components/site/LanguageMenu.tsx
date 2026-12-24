@@ -102,7 +102,7 @@ export function LanguageMenu({ strings, betaLabel, showBeta }: LanguageMenuProps
           {CODE[current]}
         </span>
         <span className="sr-only">
-          {strings.trigger}: {LOCALE_META[current].englishName}
+          {strings.trigger}: <span lang={current}>{LOCALE_META[current].nativeName}</span>
         </span>
       </button>
 

@@ -28,6 +28,7 @@ import { createScriptClient } from "./db";
 import type { Prisma, SectionType } from "@prisma/client";
 import {
   canonicalJson,
+  docText,
   isRichDoc,
   needsTranslation,
   normaliseText,
@@ -834,13 +835,21 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
       ...(step.source.kind === "DOC" ? { doc: step.doc as Prisma.InputJsonValue } : {})
     }));
   if (rows.length === 0) return 0;
+  const english = new Map(
+    steps.map((step) => [step.source.hash, step.source.kind === "TEXT" ? (step.source.value as string) : docText(step.source.value)])
+  );
+  // The same label the studio's Translations screen writes, so both read alike in the audit log.
+  const label = (locale: PrefixedLocale, hash: string): string => {
+    const line = normaliseText(english.get(hash) ?? "");
+    return `${LOCALE_META[locale].englishName}: ${line.length > 80 ? `${line.slice(0, 79)}…` : line}`;
+  };
   const created = await db.contentTranslation.createManyAndReturn({ data: rows, skipDuplicates: true });
   await db.auditLog.createMany({
     data: created.map((row) => ({
       action: "CREATE" as const,
       entityType: "ContentTranslation",
       entityId: row.id,
-      entityLabel: `${LOCALE_META[row.locale as PrefixedLocale].englishName}: ${row.source.slice(0, 80)}`,
+      entityLabel: label(row.locale as PrefixedLocale, row.sourceHash),
       after: JSON.parse(JSON.stringify(row)) as Prisma.InputJsonValue,
       userAgent: USER_AGENT
     }))
