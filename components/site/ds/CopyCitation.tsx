@@ -28,11 +28,10 @@ export function CopyCitation({ copy }: { copy: CopyCitationCopy }) {
   const onCopy = async () => {
     const root = button.current?.closest<HTMLElement>("[data-citer]");
     if (!root) return;
-    const inputs = Array.from(root.querySelectorAll<HTMLInputElement>("input[type='radio']"));
-    const checked = inputs.find((input) => input.checked) ?? inputs[0];
-    const panel = checked
-      ? root.querySelector<HTMLElement>(`[data-cite="${CSS.escape(checked.value)}"]`)
-      : null;
+    const chosen = root.querySelector<HTMLSelectElement>("select[data-cite-select]")?.value;
+    const panel = chosen
+      ? root.querySelector<HTMLElement>(`[data-cite="${CSS.escape(chosen)}"]`)
+      : root.querySelector<HTMLElement>("[data-cite]");
     const text = panel?.textContent ?? "";
     if (!text) return;
     setState((await copyText(text)) ? "done" : "failed");
@@ -45,7 +44,7 @@ export function CopyCitation({ copy }: { copy: CopyCitationCopy }) {
         type="button"
         hidden={!ready}
         onClick={onCopy}
-        className="ds-btn is-gho is-sm"
+        className="ds-btn is-gho"
       >
         {state === "done" ? <Check aria-hidden="true" className="ds-ic is-sm" /> : <Copy aria-hidden="true" className="ds-ic is-sm" />}
         {copy.label}

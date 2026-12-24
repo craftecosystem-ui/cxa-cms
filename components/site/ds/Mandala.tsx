@@ -1,3 +1,5 @@
+import "@/components/site/ds/design-system.css";
+
 import { cn } from "@/lib/utils";
 
 export interface MandalaProps {

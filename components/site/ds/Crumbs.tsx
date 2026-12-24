@@ -1,3 +1,5 @@
+import "@/components/site/ds/design-system.css";
+
 import Link from "next/link";
 
 import type { BreadcrumbItem } from "@/components/site/Breadcrumbs";
