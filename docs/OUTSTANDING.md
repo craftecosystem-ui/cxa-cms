@@ -58,21 +58,33 @@ verification**. Its owners are the owner's Google account and the service accoun
 project, which the owner's account can act as (`roles/iam.serviceAccountTokenCreator`) to use the Search
 Console API from `gcloud` without a browser sign-in. The sitemap is submitted there.
 
-What is left needs an editor's judgement, so none of it was changed:
+**`scripts/fix-content-2026-12-24.ts` settles three of the four editor items once it is run** (preview
+first, then `--apply`; it records each old and new value in the script and in the audit log, and a second
+run does nothing):
 
-1. **Show or delete the FAQ block on About.** Added HIDDEN, with six questions answered only from what
-   the site already says (`FAQ` in the script above). Read it in the page builder and switch it on, or
-   delete it. Expect little from it in search: Google has shown FAQ rich results only for well-known
-   government and health sites since August 2023.
-2. **Two pictures are in the wrong album.** The third workshop's poster (September 2026, mud-based
-   crafts) is photo 13 of the first workshop's album, and `Picture11.jpg` (carved wooden utensils from the
-   first workshop) is photo 7 of the second workshop's album (cane, bamboo, block printing).
-3. **Pictures worth replacing.** In the first workshop's album: `Picture14.png` has a white rectangle
-   pasted across it, `Picture13.jpg` and `Picture12.jpg` are blurred and dark, `Picture6.jpg` repeats the
-   right half of `Picture5.png`, and most of the `PictureN` images are 280–320 px wide, cut from a
-   document. Higher-resolution originals would serve the album's lightbox far better.
-4. **"The 4th Toolkit Workshop" still says "Upcoming event"** as its subtitle, and its date
-   (16 November 2026) has passed. Either the subtitle or the date needs changing.
+- **The FAQ block on About is switched on**, after each answer was read against the live site on
+  2026-12-24. The answer on *Shristi O Anusandhan* is dropped (it says all three workshops were held; the
+  site announces the third only in the future tense, and now lists a fourth), and the contact answer loses
+  "the links are under Contact in the site's menu", which is not true. Expect little from it in search:
+  Google has shown FAQ rich results only for well-known government and health sites since August 2023.
+- **Four pictures leave their album.** The third workshop's poster leaves the first workshop's album;
+  `Picture11.jpg` leaves the second workshop's album (the first already holds it); `Picture14.png` (the
+  white box) and `Picture6.jpg` (a repeat of `Picture5.png`'s right half) leave the first workshop's
+  album, which keeps ten. Nothing is deleted from the media library.
+- **"The 4th Toolkit Workshop" loses the subtitle "Upcoming event".**
+
+Still open, for the owner:
+
+1. **A third-workshop album.** None exists, so the poster now belongs to no album; it is still the cover
+   of the third workshop's article. Create the album, with the workshop's photographs, to give it a home.
+2. **Pictures worth replacing.** In the first workshop's album, `Picture4`, `Picture7`, `Picture8`,
+   `Picture9`, `Picture11`, `Picture12` and `Picture13` are 280–320 px wide (`12` and `13` blurred and
+   dark), and `Picture5.png` and `Picture10.png` are collages cut from a document. Higher-resolution
+   originals would serve the album's lightbox far better; the originals of the removed `Picture6` and
+   `Picture14` are wanted too.
+3. **The fourth workshop's own words.** Its summary and body still say it "is scheduled to take place in
+   November 2026" on a "yet-to-be-specified craft tradition", and its dates have passed. Either it took
+   place (write what happened) or the dates need changing.
 
 ### A draft page's address change rewrites live redirects — opened 2026-11-23
 
