@@ -1,0 +1,7 @@
+# Database-client errors the server may log while CI's smoke and leak checks run, because a check
+# provokes them on purpose. Read by scripts/server-errors.ts, which fails CI on any other.
+#
+# One per line:   <the smoke check that provokes it> | <a regular expression the log line matches>
+#
+# Keep it short, and remove an entry with the check that needed it: an entry whose error does not
+# appear in a run is reported as a warning.
