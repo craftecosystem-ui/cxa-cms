@@ -1054,6 +1054,7 @@ export async function reindexAll(): Promise<{ indexed: number; byType: Record<st
   }
 
   await prisma.searchDocument.deleteMany({ where: { updatedAt: { lt: startedAt } } });
+  await prisma.searchReindexQueue.deleteMany({ where: { queuedAt: { lt: startedAt } } });
 
   return { indexed, byType };
 }

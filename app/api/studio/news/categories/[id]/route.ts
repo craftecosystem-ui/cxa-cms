@@ -6,6 +6,7 @@ import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { canManageContent } from "@/lib/permissions";
+import { REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
 import {
   assertSlugAvailable,
   buildAuditContext,
@@ -60,15 +61,6 @@ export const dynamic = "force-dynamic";
 const NAME_MAX = 80;
 const DESCRIPTION_MAX = 240;
 
-/**
- * How many articles one rename will re-index inside its transaction.
- *
- * The rename itself is never capped — it is one row. This bounds only the search work, so a category
- * holding thousands of articles cannot hold a write transaction open for the length of a full re-index.
- * When it bites it is REPORTED, with the remedy (contract §1.6): the rest of the index catches up on the
- * next rebuild from Settings, and until then those articles are still findable by their own words.
- */
-const REINDEX_LIMIT = 500;
 
 // `patchOf`: Zod 4 lets an `optionalText` field's `.default(null)` answer for a key the request left out,
 // even under `.optional()`, which would clear every field a PATCH did not mention. See lib/zod.ts.
@@ -215,6 +207,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
 
   let reindexed = 0;
   let reindexTruncated = false;
+  let queued = 0;
 
   try {
     const updated = await mutateWithHistory<CategoryRow>(
@@ -244,14 +237,16 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
           // re-indexing it would put a recycled article into search results.
           const ids = await tx.post.findMany({
             where: { categoryId: id, deletedAt: null },
-            select: { id: true },
-            take: REINDEX_LIMIT + 1
+            select: { id: true }
           });
           reindexTruncated = ids.length > REINDEX_LIMIT;
           reindexed = await reindexPosts(
             tx,
             ids.slice(0, REINDEX_LIMIT).map((post) => post.id)
           );
+          const rest = ids.slice(REINDEX_LIMIT).map((post) => post.id);
+          await queueReindex(tx, "post", rest);
+          queued = rest.length;
         }
 
         return row;
@@ -280,7 +275,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
     }
     if (reindexTruncated) {
       parts.push(
-        `The site's own search has been brought up to date for ${articles(reindexed)}; there are more than that in this category, and the rest follow shortly. They can still be found by their own words meanwhile.`
+        `The site's own search has been brought up to date for ${articles(reindexed)}; the other ${articles(queued)} in this category are queued and follow within a few minutes. They can still be found by their own words meanwhile.`
       );
     }
 

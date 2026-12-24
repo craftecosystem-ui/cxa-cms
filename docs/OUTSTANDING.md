@@ -127,8 +127,6 @@ fix each one needs.
 - **The redirects screen's "Followed" count under-counts.** `findPageRedirect()` in `lib/pages.ts` runs
   inside a render (prerender included) and deliberately does not write, so a working redirect can read
   0. Fix: count on the way through, in the proxy or a route handler, never in a render.
-- **A category or tag rename reindexes at most `REINDEX_LIMIT` articles at once.** The rest keep their
-  old label in the site search until the next *Rebuild index*. Fix: queue the remainder.
 
 ### Prisma's `prisma-client-js` generator is deprecated in Prisma 7 — opened 2026-10-10
 

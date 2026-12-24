@@ -3,6 +3,7 @@ import { ok, route } from "@/lib/api";
 import { assertCronAuthorised, runCronJob } from "@/lib/cron";
 import { recordEvent } from "@/lib/audit";
 import { resyncPublishedFlags } from "@/lib/search/index";
+import { drainReindexQueue } from "@/lib/search/reindex-queue";
 import { refreshPublicSite } from "@/lib/public-refresh";
 import { pageRedirectSources } from "@/lib/pages";
 
@@ -150,11 +151,21 @@ export const GET = route(async (request: Request) => {
       );
     }
 
+    // What a category or tag rename left queued past its first 500 (lib/search/reindex-queue.ts).
+    try {
+      const queue = await drainReindexQueue();
+      if (queue.indexed > 0) {
+        notes.push(`Re-indexed ${queue.indexed} record(s) a rename left queued; ${queue.remaining} still queued.`);
+      }
+    } catch (error) {
+      failed.push({ id: "search-reindex-queue", reason: error instanceof Error ? error.message : String(error) });
+    }
+
     // Something went live or came down, so mark the cached pages stale the way a studio save does
     // (lib/public-refresh.ts). A small gain, stated as such: publication is resolved when a page
     // RENDERS, and a cached page re-renders on the first visit after its five-minute window (that one
     // visit is still served the previous render — stale-while-revalidate), so a due article reaches the
-    // site without this job, which runs from GitHub, often hours late. Marking the pages stale here only
+    // site without this job. Marking the pages stale here only
     // makes the next visit render fresh rather than the one after. `resync.corrected` counts too: it
     // means publication changed with the clock, whether or not this pass flipped it.
     if (processed > 0 || resync.corrected > 0) {
