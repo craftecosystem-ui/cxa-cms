@@ -129,6 +129,21 @@ the client into the source tree. Moving means an `output` in the schema's genera
 the ~150 `from "@prisma/client"` imports to that path (and the Dockerfile's two explicit client copies).
 It was left out of the Prisma 7 upgrade to keep that change reviewable on its own; nothing else blocks it.
 
+### Prisma 8 is a new ORM, so `prisma`, `@prisma/client` and `@prisma/adapter-pg` stay on 7.10.1 — opened 2026-12-24
+
+`prisma` 8.0.1 came out on 2026-12-22 and is npm's `latest`; `@prisma/client` and `@prisma/adapter-pg`
+end at 7.10.1. Prisma 8 replaces them with the `@prisma/orm-*` packages: it reads `schema.prisma`
+through `prisma7Schema(...)`, but every query is rewritten, in one pass or route by route with both
+versions installed, and each database is signed at the deploy that moves
+([upgrade guides](https://www.prisma.io/docs/guides/upgrade-prisma-orm)). Prisma 7 receives fixes
+for 18 months from that release. The 2026-12-24 dependency upgrade kept all three on 7.10.1, the
+newest Prisma 7, and with them two overrides for exact versions inside `prisma` 7.10.1: `effect` stays
+on 3.x (`@prisma/config` pins 3.20.0 and was not built for `effect` 4) and `mysql2` is lifted from 3.24.4 to
+3.27.0 for GHSA-f763-mv98-7rv9 (first patched in 3.25.0; this site runs no MySQL). Clears it: the
+PostgreSQL guide, which also drops both overrides. The guide does not need the generator move above
+first. It replaces the generated client and, at its last step, removes `@prisma/client` and the adapter,
+so plan the two moves together.
+
 ### Newsletter delivery and scheduled publishing — one workflow run finishes them
 
 Newsletter mail goes out through Amazon SES (`lib/newsletter/mailer-ses.ts`): the four transactional
