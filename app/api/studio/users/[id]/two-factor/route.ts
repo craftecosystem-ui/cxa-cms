@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { assertSameOrigin, conflict, forbidden, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageUser, canManageUsers } from "@/lib/permissions";
 import { buildAuditContext, found } from "@/lib/studio/crud";
 
@@ -63,18 +63,9 @@ export const DELETE = route(
      * `twoFactorSecret` is not selected at all.
      */
     const target = found(
-      await prisma.user.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          role: true,
-          deletedAt: true,
-          twoFactorEnabled: true,
-          twoFactorRecoveryCodes: true
-        }
-      }),
+      await db.orm.public.User.where({ id })
+        .select("id", "name", "email", "role", "deletedAt", "twoFactorEnabled", "twoFactorRecoveryCodes")
+        .first(),
       "That account"
     );
 
@@ -109,7 +100,7 @@ export const DELETE = route(
       );
     }
 
-    const recoveryCodesDestroyed = target.twoFactorRecoveryCodes.length;
+    const recoveryCodesDestroyed = (target.twoFactorRecoveryCodes ?? []).length;
 
     await mutateWithHistory<{ id: string }>(
       buildAuditContext(request, actor),
@@ -122,17 +113,19 @@ export const DELETE = route(
         revise: false,
         before: { twoFactorEnabled: true, recoveryCodesLeft: recoveryCodesDestroyed }
       },
-      async (tx) =>
-        tx.user.update({
-          where: { id: target.id },
-          data: {
+      async (tx) => {
+        const cleared = await tx.orm.public.User.where({ id: target.id })
+          .select("id")
+          .updateFirst({
             twoFactorEnabled: false,
             twoFactorSecret: null,
             // ⚠ Cleared WITH the secret. See the header.
             twoFactorRecoveryCodes: []
-          },
-          select: { id: true }
-        })
+          });
+        // No row is the case Prisma 7's `update` threw on, rolling the audit entry back with it; it still does.
+        if (!cleared) throw new Error("The account disappeared while its two-step verification was being switched off.");
+        return cleared;
+      }
     );
 
     return ok({

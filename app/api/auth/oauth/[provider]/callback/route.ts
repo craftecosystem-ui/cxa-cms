@@ -1,16 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
-import type { Role, StudioAccess } from "@prisma/client";
 import { z } from "@/lib/zod";
 import { clientIp, notFound, route, userAgent } from "@/lib/api";
 import { mutateWithHistory, recordEvent, type AuditContext } from "@/lib/audit";
 import { attemptedAddress } from "@/lib/audit-subject";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { Role } from "@/lib/enums";
 import {
   describeRefusal,
   initialRoleFor,
   markGrantUsed,
   normaliseEmail,
-  resolveAccess
+  resolveAccess,
+  type StudioAccess
 } from "@/lib/auth/access";
 import {
   exchangeCode,
@@ -108,6 +109,9 @@ const DECLINED = new Set([
   "user_cancelled_login"
 ]);
 
+/** The account columns this callback reads, for a linked identity and for a merge candidate alike. */
+const ACCOUNT_COLUMNS = ["id", "email", "name", "role", "isActive", "deletedAt", "twoFactorEnabled"] as const;
+
 /** Exactly the columns a session needs. Never the whole row — see rule 2 in app/api/studio/users/route.ts. */
 interface SignedInUser {
   id: string;
@@ -144,7 +148,8 @@ function displayName(
  */
 async function touchLinkedAccount(id: string): Promise<void> {
   try {
-    await prisma.oAuthAccount.update({ where: { id }, data: { lastUsedAt: new Date() } });
+    const touched = await db.orm.public.OAuthAccount.where({ id }).updateAndCount({ lastUsedAt: new Date() });
+    if (touched === 0) console.error("[oauth] could not record when the linked account was last used", id, "no such link");
   } catch (error) {
     console.error("[oauth] could not record when the linked account was last used", id, error);
   }
@@ -283,40 +288,21 @@ export const GET = route(
     // ── 6. Find the link by the provider's subject, never by email ──────────────────────────────
     // An address is reassignable inside an organisation — a leaver's mailbox becomes a shared inbox,
     // and matching on it would hand their CMS account to whoever holds it next. `sub` is not.
-    const account = await prisma.oAuthAccount.findUnique({
-      where: { provider_providerAccountId: { provider, providerAccountId: identity.subject } },
-      select: {
-        id: true,
-        user: {
-          select: {
-            id: true,
-            email: true,
-            name: true,
-            role: true,
-            isActive: true,
-            deletedAt: true,
-            twoFactorEnabled: true
-          }
-        }
-      }
-    });
+    const link = await db.orm.public.OAuthAccount.where({ provider, providerAccountId: identity.subject })
+      .select("id")
+      .include("user", (user) => user.select(...ACCOUNT_COLUMNS))
+      .first();
+    // The schema requires a link's account and deletes the link with it, so a link with none is not a state
+    // this can reach. If it ever is, it fails loudly rather than being read as "no link yet" — which would
+    // send it to the merge-by-email path this step exists to keep it away from.
+    if (link && !link.user) throw new Error("A linked sign-in has no account behind it.");
+    const account = link?.user ? { id: link.id, user: link.user } : null;
 
     // Only looked up when there is no link yet, and only ever used for the merge at step 8 — never as a
     // way of finding an account for somebody who already has one.
     const linkCandidate = account
       ? null
-      : await prisma.user.findUnique({
-          where: { email },
-          select: {
-            id: true,
-            email: true,
-            name: true,
-            role: true,
-            isActive: true,
-            deletedAt: true,
-            twoFactorEnabled: true
-          }
-        });
+      : await db.orm.public.User.where({ email }).select(...ACCOUNT_COLUMNS).first();
 
     const existingUser = account?.user ?? linkCandidate;
 
@@ -411,13 +397,11 @@ export const GET = route(
           revise: false
         },
         async (tx) => {
-          await tx.oAuthAccount.create({
-            data: {
-              provider,
-              providerAccountId: identity.subject,
-              userId: existingUser.id,
-              email
-            }
+          await tx.orm.public.OAuthAccount.select("id").create({
+            provider,
+            providerAccountId: identity.subject,
+            userId: existingUser.id,
+            email
           });
           return {
             id: existingUser.id,
@@ -452,18 +436,19 @@ export const GET = route(
           revise: false
         },
         async (tx) => {
-          const created = await tx.user.create({
-            data: { email, name, role, passwordHash: null, isActive: true },
-            // Explicit, so nothing secret reaches the audit payload or this function's result.
-            select: { id: true, email: true, name: true, role: true }
+          // Explicit, so nothing secret reaches the audit payload or this function's result.
+          const created = await tx.orm.public.User.select("id", "email", "name", "role").create({
+            email,
+            name,
+            role,
+            passwordHash: null,
+            isActive: true
           });
-          await tx.oAuthAccount.create({
-            data: {
-              provider,
-              providerAccountId: identity.subject,
-              userId: created.id,
-              email
-            }
+          await tx.orm.public.OAuthAccount.select("id").create({
+            provider,
+            providerAccountId: identity.subject,
+            userId: created.id,
+            email
           });
           await claimVerticalInvites(tx, auditContext, created);
           return { ...created, createdVia: provider };

@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 import { ApiError, assertSameOrigin, badRequest, conflict, ok, route } from "@/lib/api";
 import { requireUser } from "@/lib/auth/current-user";
 import { REFRESH_COOKIE } from "@/lib/auth/cookies";
 import { hashPassword, passwordProblems, verifyPassword } from "@/lib/auth/password";
 import { revokeAllSessionsForUser } from "@/lib/auth/session";
 import { mutateWithHistory } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { User } from "@/lib/models";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/permissions";
 import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
 
@@ -59,23 +59,32 @@ import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
 export const dynamic = "force-dynamic";
 
 /** ⚠ Never `passwordHash`, never `twoFactorSecret`, never `twoFactorRecoveryCodes`. */
-const accountSelect = {
-  id: true,
-  name: true,
-  email: true,
-  title: true,
-  role: true,
-  avatarId: true,
-  canPublish: true,
-  canManageMedia: true,
-  twoFactorEnabled: true,
-  twoFactorRecoveryCodes: true,
-  lastLoginAt: true,
-  createdAt: true,
-  updatedAt: true
-} as const;
+const ACCOUNT_COLUMNS = [
+  "id",
+  "name",
+  "email",
+  "title",
+  "role",
+  "avatarId",
+  "canPublish",
+  "canManageMedia",
+  "twoFactorEnabled",
+  "twoFactorRecoveryCodes",
+  "lastLoginAt",
+  "createdAt",
+  "updatedAt"
+] as const;
 
-type AccountRow = Prisma.UserGetPayload<{ select: typeof accountSelect }>;
+type AccountRow = Pick<User, (typeof ACCOUNT_COLUMNS)[number]>;
+
+/**
+ * The row an update inside the write returned. None is the race Prisma 7's `update` threw on, and it
+ * still throws, so the audit entry rolls back with it and the answer is the same 500.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The account disappeared while it was being changed.");
+  return row;
+}
 
 /**
  * The codes become a count and the array is destructured away, so the compiler is what keeps it out of the
@@ -85,7 +94,7 @@ function toAccount(row: AccountRow, activeSessions: number) {
   const { twoFactorRecoveryCodes, ...rest } = row;
   return {
     ...rest,
-    recoveryCodesLeft: twoFactorRecoveryCodes.length,
+    recoveryCodesLeft: (twoFactorRecoveryCodes ?? []).length,
     activeSessions,
     roleLabel: ROLE_LABELS[row.role],
     roleDescription: ROLE_DESCRIPTIONS[row.role]
@@ -102,10 +111,7 @@ async function currentSessionId(request: NextRequest, userId: string): Promise<s
   const token = request.cookies.get(REFRESH_COOKIE)?.value;
   if (!token) return null;
   const hash = createHash("sha256").update(token).digest("hex");
-  const session = await prisma.session.findUnique({
-    where: { refreshTokenHash: hash },
-    select: { id: true, userId: true, revokedAt: true }
-  });
+  const session = await db.orm.public.Session.where({ refreshTokenHash: hash }).select("id", "userId", "revokedAt").first();
   // The `userId` check is belt and braces: a cookie belonging to another account must never be treated as
   // this request's session, whatever else has gone wrong upstream.
   if (!session || session.userId !== userId || session.revokedAt !== null) return null;
@@ -114,11 +120,9 @@ async function currentSessionId(request: NextRequest, userId: string): Promise<s
 
 /** Revoke every session EXCEPT one. Returns how many were ended. */
 async function revokeOtherSessions(userId: string, keepSessionId: string): Promise<number> {
-  const { count } = await prisma.session.updateMany({
-    where: { userId, revokedAt: null, id: { not: keepSessionId } },
-    data: { revokedAt: new Date() }
-  });
-  return count;
+  return db.orm.public.Session.where({ userId, revokedAt: null })
+    .where((session) => session.id.neq(keepSessionId))
+    .updateAndCount({ revokedAt: new Date() });
 }
 
 const REVOCATION_NOTE =
@@ -127,7 +131,10 @@ const REVOCATION_NOTE =
   "account as it is now.";
 
 async function countActiveSessions(userId: string): Promise<number> {
-  return prisma.session.count({ where: { userId, revokedAt: null, expiresAt: { gt: new Date() } } });
+  const { n } = await db.orm.public.Session.where({ userId, revokedAt: null })
+    .where((session) => session.expiresAt.gt(new Date()))
+    .aggregate((count) => ({ n: count.count() }));
+  return n;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -137,7 +144,7 @@ async function countActiveSessions(userId: string): Promise<number> {
 export const GET = route(async () => {
   const session = await requireUser();
 
-  const row = await prisma.user.findUnique({ where: { id: session.id }, select: accountSelect });
+  const row = await db.orm.public.User.where({ id: session.id }).select(...ACCOUNT_COLUMNS).first();
   if (!row) {
     // `requireUser()` already refuses a deleted or deactivated account, so this is the race where it went
     // between the two reads. Reported as an ended session, which is what it is.
@@ -199,10 +206,7 @@ export const PATCH = route(async (request: NextRequest) => {
   const session = await requireUser();
   const body = await parseStudioJson(request, PatchBody);
 
-  const stored = await prisma.user.findUnique({
-    where: { id: session.id },
-    select: { ...accountSelect, passwordHash: true }
-  });
+  const stored = await db.orm.public.User.where({ id: session.id }).select(...ACCOUNT_COLUMNS, "passwordHash").first();
   if (!stored) {
     throw new ApiError(401, "Your session has ended. Please sign in again.", { code: "unauthenticated" });
   }
@@ -227,10 +231,7 @@ export const PATCH = route(async (request: NextRequest) => {
        * image beside everything the person changes, and `onDelete: SetNull` only covers a real deletion — a
        * soft delete leaves the reference intact.
        */
-      const asset = await prisma.mediaAsset.findFirst({
-        where: { id: body.avatarId, deletedAt: null },
-        select: { id: true }
-      });
+      const asset = await db.orm.public.MediaAsset.where({ id: body.avatarId, deletedAt: null }).select("id").first();
       if (!asset) {
         throw badRequest(
           "That picture is not in the media library any more, so nothing has been changed. Choose another one."
@@ -249,16 +250,16 @@ export const PATCH = route(async (request: NextRequest) => {
         before: { name: row.name, title: row.title, avatarId: row.avatarId }
       },
       async (tx) =>
-        tx.user.update({
-          where: { id: row.id },
-          data: {
-            name: body.name,
-            title: body.title && body.title.length > 0 ? body.title : null,
-            // `""` from a cleared picker means NO picture, which is null.
-            avatarId: body.avatarId && body.avatarId.length > 0 ? body.avatarId : null
-          },
-          select: accountSelect
-        })
+        written(
+          await tx.orm.public.User.where({ id: row.id })
+            .select(...ACCOUNT_COLUMNS)
+            .updateFirst({
+              name: body.name,
+              title: body.title && body.title.length > 0 ? body.title : null,
+              // `""` from a cleared picker means NO picture, which is null.
+              avatarId: body.avatarId && body.avatarId.length > 0 ? body.avatarId : null
+            })
+        )
     );
 
     return ok({
@@ -285,7 +286,7 @@ export const PATCH = route(async (request: NextRequest) => {
       });
     }
 
-    const clash = await prisma.user.findUnique({ where: { email: body.email }, select: { id: true } });
+    const clash = await db.orm.public.User.where({ email: body.email }).select("id").first();
     if (clash && clash.id !== row.id) {
       throw conflict("Another account already uses that address. Nothing has been changed.");
     }
@@ -300,7 +301,7 @@ export const PATCH = route(async (request: NextRequest) => {
         before: { email: row.email }
       },
       async (tx) =>
-        tx.user.update({ where: { id: row.id }, data: { email: body.email }, select: accountSelect })
+        written(await tx.orm.public.User.where({ id: row.id }).select(...ACCOUNT_COLUMNS).updateFirst({ email: body.email }))
     );
 
     return ok({
@@ -373,11 +374,7 @@ export const PATCH = route(async (request: NextRequest) => {
       summary: "The account holder changed their own password"
     },
     async (tx) =>
-      tx.user.update({
-        where: { id: row.id },
-        data: { passwordHash: nextPasswordHash },
-        select: { id: true }
-      })
+      written(await tx.orm.public.User.where({ id: row.id }).select("id").updateFirst({ passwordHash: nextPasswordHash }))
   );
 
   /**
@@ -457,11 +454,9 @@ export const DELETE = route(async (request: NextRequest) => {
     // The row is touched so the log entry and a real change are written in one transaction, which is the
     // property lib/audit.ts exists to provide.
     async (tx) =>
-      tx.user.update({
-        where: { id: session.id },
-        data: { failedLogins: 0, lockedUntil: null },
-        select: { id: true }
-      })
+      written(
+        await tx.orm.public.User.where({ id: session.id }).select("id").updateFirst({ failedLogins: 0, lockedUntil: null })
+      )
   );
 
   await revokeAllSessionsForUser(session.id);

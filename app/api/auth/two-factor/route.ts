@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   badRequest,
@@ -66,6 +66,15 @@ const NEEDS_PASSWORD =
 const ALREADY_ON =
   "Two-step verification is already switched on for this account. Turn it off first if you need to move it to a new device.";
 
+/**
+ * The row an update inside the write returned. None is the race Prisma 7's `update` threw on, and it
+ * still throws, so the audit entry rolls back with it and the answer is the same 500.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The account disappeared while its two-step verification was being changed.");
+  return row;
+}
+
 export const POST = route(async (request: NextRequest) => {
   assertSameOrigin(request);
   const user = await requireUser();
@@ -122,16 +131,15 @@ export const POST = route(async (request: NextRequest) => {
         before: { twoFactorEnabled: false }
       },
       async (tx) =>
-        tx.user.update({
-          where: { id: user.id },
-          data: {
+        written(
+          await tx.orm.public.User.where({ id: user.id }).updateFirst({
             twoFactorEnabled: true,
             // Encrypted at rest — a plaintext shared secret means one database read is a complete
             // account takeover, which is the one thing a second factor is bought to prevent.
             twoFactorSecret: encryptSecret(body.secret),
             twoFactorRecoveryCodes: hashedCodes
-          }
-        })
+          })
+        )
     );
 
     // The only time the plain codes exist outside the reader's hands. They are never recoverable
@@ -140,10 +148,7 @@ export const POST = route(async (request: NextRequest) => {
   }
 
   // ── disable ────────────────────────────────────────────────────────────────
-  const row = await prisma.user.findUnique({
-    where: { id: user.id },
-    select: { passwordHash: true }
-  });
+  const row = await db.orm.public.User.where({ id: user.id }).select("passwordHash").first();
 
   // 403, not 401. A 401 would send the browser client off to refresh a session that is perfectly
   // valid and then replay this request — charging the reader two password checks for one wrong
@@ -166,16 +171,15 @@ export const POST = route(async (request: NextRequest) => {
       before: { twoFactorEnabled: true }
     },
     async (tx) =>
-      tx.user.update({
-        where: { id: user.id },
-        data: {
+      written(
+        await tx.orm.public.User.where({ id: user.id }).updateFirst({
           twoFactorEnabled: false,
           twoFactorSecret: null,
           // Cleared with the secret. Codes left behind would still open the account, so a "disabled"
           // second factor would go on holding ten live credentials nobody remembers exist.
           twoFactorRecoveryCodes: []
-        }
-      })
+        })
+      )
   );
 
   return ok({ enabled: false });

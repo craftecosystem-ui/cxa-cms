@@ -1,15 +1,16 @@
 import type { NextRequest } from "next/server";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
-// `Prisma` is imported as a VALUE, not merely as a type: `Prisma.sql` is the tagged template
-// `$queryRaw` needs for the master-admin lock. See `lockMasterAdminGrants`.
-import { Prisma, type AccessKind, type AuthProvider, type Role } from "@prisma/client";
 import { assertSameOrigin, badRequest, conflict, forbidden, ok, route } from "@/lib/api";
 import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { normaliseEmail } from "@/lib/auth/access";
 import { requireCapability } from "@/lib/auth/current-user";
 import { revokeAllSessionsForUser } from "@/lib/auth/session";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { AccessKind, AuthProvider, Role } from "@/lib/enums";
+import type { StudioAccess } from "@/lib/models";
 import { ROLE_LABELS, canManageStudioAccess } from "@/lib/permissions";
+import { endsWith } from "@/lib/sql";
 import { buildAuditContext, found, parseStudioJson, parseStudioQuery } from "@/lib/studio/crud";
 
 /**
@@ -105,25 +106,45 @@ function sameProviders(a: readonly AuthProvider[], b: readonly AuthProvider[]): 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** ⚠ Written out, and it must stay identical to the one in the collection route: one screen reads both. */
-const grantSelect = {
-  id: true,
-  email: true,
-  kind: true,
-  name: true,
-  grantedRole: true,
-  note: true,
-  allowedProviders: true,
-  createdAt: true,
-  updatedAt: true,
-  revokedAt: true,
-  lastSignInAt: true,
-  lastProvider: true,
-  signInCount: true,
-  addedBy: { select: { id: true, name: true, email: true } },
-  revokedBy: { select: { id: true, name: true, email: true } }
-} as const;
+const GRANT = db.orm.public.StudioAccess.fragment((grant) =>
+  grant
+    .select(
+      "id",
+      "email",
+      "kind",
+      "name",
+      "grantedRole",
+      "note",
+      "allowedProviders",
+      "createdAt",
+      "updatedAt",
+      "revokedAt",
+      "lastSignInAt",
+      "lastProvider",
+      "signInCount"
+    )
+    .include("addedBy", (user) => user.select("id", "name", "email"))
+    .include("revokedBy", (user) => user.select("id", "name", "email"))
+);
 
-type GrantRow = Prisma.StudioAccessGetPayload<{ select: typeof grantSelect }>;
+/**
+ * A grant as the screen and the audit trail read it. Prisma 8 types a list column as nullable with
+ * nullable members, where Prisma 7 typed it `AuthProvider[]`, so a row is passed through `asGrantRow`.
+ */
+type GrantRow = Omit<CollectionRowOf<ReturnType<typeof GRANT>>, "allowedProviders"> & { allowedProviders: AuthProvider[] };
+
+function asGrantRow(row: CollectionRowOf<ReturnType<typeof GRANT>>): GrantRow {
+  return { ...row, allowedProviders: (row.allowedProviders ?? []).filter((provider) => provider !== null) };
+}
+
+/**
+ * The row an update or delete inside the write touched. None is the race Prisma 7 threw on, and it still
+ * throws, so the audit entry rolls back with it and the answer is the same 500.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The access list entry disappeared while it was being changed.");
+  return row;
+}
 
 /** The subset the guards read. Kept narrow so the in-transaction re-read is cheap. */
 interface GuardState {
@@ -133,8 +154,8 @@ interface GuardState {
   revokedAt: Date | null;
 }
 
-/** The columns `GuardState` needs, as a Prisma `select`, so the two re-reads cannot drift from it. */
-const guardSelect = { email: true, kind: true, grantedRole: true, revokedAt: true } as const;
+/** The columns `GuardState` needs, as a select, so the two re-reads cannot drift from it. */
+const GUARD_COLUMNS = ["email", "kind", "grantedRole", "revokedAt"] as const;
 
 /** What the request is trying to do to this entry, as far as the guards are concerned. */
 interface Intent {
@@ -162,7 +183,10 @@ function leavesMasterAdminSet(row: GuardState, intent: Intent): boolean {
  * `countActiveByRole()` in app/api/studio/users/[id]/route.ts; this guard is about the list.
  */
 async function countMasterAdminGrants(): Promise<number> {
-  return prisma.studioAccess.count({ where: { revokedAt: null, grantedRole: "MASTER_ADMIN" } });
+  const { n } = await db.orm.public.StudioAccess.where({ revokedAt: null, grantedRole: "MASTER_ADMIN" }).aggregate(
+    (count) => ({ n: count.count() })
+  );
+  return n;
 }
 
 /**
@@ -196,10 +220,7 @@ async function coversActor(
 
   if (!actorEmail.endsWith(row.email)) return false;
 
-  const own = await client.studioAccess.findUnique({
-    where: { email: actorEmail },
-    select: { kind: true }
-  });
+  const own = await client.orm.public.StudioAccess.where({ email: actorEmail }).select("kind").first();
   // No entry of their own — or one that is somehow not an address, which cannot be theirs — means this
   // domain is what admits them.
   return own === null || own.kind !== "EMAIL";
@@ -230,11 +251,13 @@ async function coversActor(
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 async function lockMasterAdminGrants(tx: TxClient): Promise<number> {
-  const rows = await tx.$queryRaw<{ id: string }[]>(
-    Prisma.sql`SELECT "id" FROM "studio_access"
+  const rows = await tx.query(
+    tx.raw.sql`SELECT "id" FROM "studio_access"
                WHERE "grantedRole" = 'MASTER_ADMIN' AND "revokedAt" IS NULL
                ORDER BY "id"
                FOR UPDATE`
+      .returnsRow({ id: tx.sql.public.studio_access.columns.id })
+      .build()
   );
   return rows.length;
 }
@@ -322,8 +345,9 @@ const REVOCATION_GAP =
  * reports success and does nothing, at the moment somebody is trying to close a breach.
  *
  * The suffix match is exact because the stored key carries its "@": `endsWith("@iitkgp.ac.in")` cannot
- * reach `ada@evil-iitkgp.ac.in`, which a bare `iitkgp.ac.in` would have swept in. Prisma's `endsWith` is
- * case-sensitive and both sides are stored lower-cased.
+ * reach `ada@evil-iitkgp.ac.in`, which a bare `iitkgp.ac.in` would have swept in. `like(endsWith(key))`
+ * is case-sensitive, matches the key literally (lib/sql.ts escapes its wildcards, as Prisma 7's
+ * `endsWith` did), and both sides are stored lower-cased.
  *
  * ⚠ IT SIGNS OUT PEOPLE THIS ENTRY MAY NOT BE THE ONLY WAY IN FOR. Somebody at the domain who also has an
  * entry of their own is still admitted at their next sign-in — `resolveAccess` matches the address first
@@ -340,18 +364,19 @@ async function endSessionsFor(row: { email: string; kind: AccessKind }): Promise
 
   const accounts =
     row.kind === "DOMAIN"
-      ? await prisma.user.findMany({ where: { email: { endsWith: key } }, select: { id: true } })
-      : await prisma.user.findMany({ where: { email: key }, select: { id: true } });
+      ? await db.orm.public.User.where((user) => user.email.like(endsWith(key))).select("id").all()
+      : await db.orm.public.User.where({ email: key }).select("id").all();
 
   if (accounts.length === 0) return 0;
 
   const ids = accounts.map((account) => account.id);
-  const live = await prisma.session.count({
-    where: { userId: { in: ids }, revokedAt: null, expiresAt: { gt: new Date() } }
-  });
+  const { n: live } = await db.orm.public.Session.where((session) => session.userId.in(ids))
+    .where({ revokedAt: null })
+    .where((session) => session.expiresAt.gt(new Date()))
+    .aggregate((count) => ({ n: count.count() }));
 
   // One at a time, because `revokeAllSessionsForUser` is what also clears whatever else hangs off a
-  // sign-out (lib/auth/session.ts). A hand-rolled `updateMany` here would be a second implementation of
+  // sign-out (lib/auth/session.ts). A hand-rolled bulk update here would be a second implementation of
   // "sign somebody out", and the day the first one gains a step this one would silently skip it. The loop
   // is bounded by the number of ACCOUNTS at the domain — people who have actually signed in through it,
   // not everybody it would admit — which is tens in the installation this was written for.
@@ -438,9 +463,8 @@ export const PATCH = route(
     const { id } = await params;
     const body = await parseStudioJson(request, PatchBody);
 
-    const grant = found(
-      await prisma.studioAccess.findUnique({ where: { id }, select: grantSelect }),
-      "That access list entry"
+    const grant = asGrantRow(
+      found(await db.orm.public.StudioAccess.where({ id }).with(GRANT).first(), "That access list entry")
     );
 
     // The actor's own address, normalised on both sides so the comparison cannot fail on capitalisation.
@@ -448,9 +472,11 @@ export const PATCH = route(
     // naming them anywhere. See its comment; the answer is used for the early refusal only, and the one
     // that holds the rule is taken again inside the transaction.
     const actorEmail = normaliseEmail(actor.email);
-    const isOwnEntry = await coversActor(prisma, grant, actorEmail);
+    const isOwnEntry = await coversActor(db, grant, actorEmail);
 
-    const changes: Prisma.StudioAccessUpdateInput = {};
+    const changes: Partial<
+      Pick<StudioAccess, "grantedRole" | "name" | "note" | "allowedProviders" | "revokedAt" | "revokedById">
+    > = {};
     const reasons: string[] = [];
 
     let nextRole: Role | undefined;
@@ -512,7 +538,7 @@ export const PATCH = route(
     if (body.revoked === true && grant.revokedAt === null) {
       revoking = true;
       changes.revokedAt = new Date();
-      changes.revokedBy = { connect: { id: actor.id } };
+      changes.revokedById = actor.id;
       /**
        * A SOFT FLAG, never a delete. The record of who was once allowed in — and who let them in — is
        * what makes this list auditable at all, and a revocation that erased it would remove the only
@@ -522,7 +548,7 @@ export const PATCH = route(
     } else if (body.revoked === false && grant.revokedAt !== null) {
       restoring = true;
       changes.revokedAt = null;
-      changes.revokedBy = { disconnect: true };
+      changes.revokedById = null;
       reasons.push(`${label(grant)} can sign in again.`);
     }
 
@@ -597,7 +623,7 @@ export const PATCH = route(
          * revocations old.
          */
         const current = found(
-          await tx.studioAccess.findUnique({ where: { id }, select: guardSelect }),
+          await tx.orm.public.StudioAccess.where({ id }).select(...GUARD_COLUMNS).first(),
           "That access list entry"
         );
 
@@ -618,7 +644,7 @@ export const PATCH = route(
           throw conflict(LAST_MASTER_ADMIN_RACE);
         }
 
-        return tx.studioAccess.update({ where: { id }, data: changes, select: grantSelect });
+        return asGrantRow(written(await tx.orm.public.StudioAccess.with(GRANT).where({ id }).updateFirst(changes)));
       }
     );
 
@@ -672,13 +698,12 @@ export const DELETE = route(
     const { id } = await params;
     const query = parseStudioQuery(request, DeleteQuery);
 
-    const grant = found(
-      await prisma.studioAccess.findUnique({ where: { id }, select: grantSelect }),
-      "That access list entry"
+    const grant = asGrantRow(
+      found(await db.orm.public.StudioAccess.where({ id }).with(GRANT).first(), "That access list entry")
     );
 
     const actorEmail = normaliseEmail(actor.email);
-    if (await coversActor(prisma, grant, actorEmail)) {
+    if (await coversActor(db, grant, actorEmail)) {
       throw forbidden(grant.kind === "DOMAIN" ? SELF_REMOVAL_BY_DOMAIN : SELF_REMOVAL);
     }
 
@@ -701,7 +726,7 @@ export const DELETE = route(
         // ⚠ THE REAL GUARDS, for the same reason as in PATCH: a delete and a revocation running together
         // would otherwise each see two master-admin entries and leave none.
         const current = found(
-          await tx.studioAccess.findUnique({ where: { id }, select: guardSelect }),
+          await tx.orm.public.StudioAccess.where({ id }).select(...GUARD_COLUMNS).first(),
           "That access list entry"
         );
 
@@ -712,7 +737,7 @@ export const DELETE = route(
           throw conflict(LAST_MASTER_ADMIN_RACE);
         }
 
-        await tx.studioAccess.delete({ where: { id } });
+        written(await tx.orm.public.StudioAccess.where({ id }).select("id").deleteFirst());
         /**
          * The audit entry's `after` is built from what this returns, and the row is gone — so it says so
          * rather than echoing the deleted values back as though they were still there. `before` above
