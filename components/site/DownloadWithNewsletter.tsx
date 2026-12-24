@@ -31,7 +31,7 @@ export function DownloadWithNewsletter({ href, className, children }: DownloadWi
         <div className="w-full basis-full">
           <NewsletterSignup
             variant="inline"
-            source="other"
+            source="publication"
             blurb="When the Centre publishes again, its newsletter says so."
             className="max-w-xl"
           />

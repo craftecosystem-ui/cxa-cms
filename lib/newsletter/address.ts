@@ -108,7 +108,15 @@ export function displayEmail(raw: string): string {
  * recorded as `"other"` rather than refused — losing a subscriber over a mislabelled form would be
  * absurd — but the list is what the filter offers.
  */
-export const NEWSLETTER_SOURCES = ["newsletter-page", "footer", "article", "event", "other"] as const;
+export const NEWSLETTER_SOURCES = [
+  "newsletter-page",
+  "footer",
+  "article",
+  "event",
+  "publication",
+  "explorer",
+  "other"
+] as const;
 
 export type NewsletterSource = (typeof NEWSLETTER_SOURCES)[number];
 
@@ -118,6 +126,8 @@ export const NEWSLETTER_SOURCE_LABELS: Record<NewsletterSource, string> = {
   footer: "The footer of a page",
   article: "The foot of an article",
   event: "An event page",
+  publication: "After a publication download",
+  explorer: "The Craft Explorer",
   other: "Somewhere else"
 };
 
