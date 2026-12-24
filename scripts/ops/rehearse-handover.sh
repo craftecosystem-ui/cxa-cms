@@ -59,7 +59,7 @@ SELECT line FROM (
   SELECT format('index | %s.%s | %s', schemaname, indexname, indexdef)
     FROM pg_indexes WHERE schemaname = ANY(:'schemas'::text[])
   UNION ALL
-  SELECT format('rls | %s.%s | %s | %s', n.nspname, c.relname, c.relrowsecurity, c.relforcerowsecurity)
+  SELECT format('rls | %s.%s | %s | %s', n.nspname, c.relname, c.relrowsecurity::text, c.relforcerowsecurity::text)
     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
    WHERE c.relkind IN ('r', 'p') AND n.nspname = ANY(:'schemas'::text[])
   UNION ALL
@@ -133,6 +133,9 @@ case "$phase" in
     prodsql() { prod psql -X -q -At -v ON_ERROR_STOP=1 -c "BEGIN TRANSACTION READ ONLY; $1; COMMIT"; }
 
     echo "production: PostgreSQL $(prodsql 'SHOW server_version'), connecting as $(prodsql 'SELECT current_user')"
+    # Whether the site's role bypasses row-level security; `deployer` is given the same.
+    prodsql "SELECT CASE WHEN rolbypassrls THEN 'BYPASSRLS' ELSE 'NOBYPASSRLS' END FROM pg_roles WHERE rolname = current_user" > "$W/prod.role"
+    echo "the site's role: $(cat "$W/prod.role"), superuser $(prodsql 'SELECT rolsuper FROM pg_roles WHERE rolname = current_user')"
     prodsql "SELECT format('extension | %s | %s', extname, extnamespace::regnamespace) FROM pg_extension ORDER BY 1" > "$W/prod.extensions"
     echo "extensions:"; sed 's/^/  /' "$W/prod.extensions"
 
@@ -202,7 +205,7 @@ case "$phase" in
     # Supabase's roles, the site's role, and any other role production's grants name.
     roles=$( { cat "$W/prod-public.sql" "$W/prod.default-acl.sql"; } \
       | grep -oE '(TO|FROM) "[A-Za-z_][A-Za-z0-9_$]*"' | sed -E 's/^(TO|FROM) "//; s/"$//' | sort -u)
-    psql_super -c "CREATE ROLE deployer LOGIN PASSWORD 'deployer' NOSUPERUSER NOCREATEROLE"
+    psql_super -c "CREATE ROLE deployer LOGIN PASSWORD 'deployer' NOSUPERUSER NOCREATEROLE $(cat "$W/prod.role")"
     for role in anon authenticated service_role $roles; do
       case "$role" in deployer|postgres|PUBLIC|'{{DEPLOYER}}') continue ;; esac
       psql_super -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '$role') THEN CREATE ROLE \"$role\" NOLOGIN; END IF; END \$\$"
@@ -223,7 +226,10 @@ case "$phase" in
       fi
     done < "$W/prod.extensions"
 
-    sed 's/{{DEPLOYER}}/deployer/g' "$W/prod.default-acl.sql" > "$W/default-acl.sql"
+    # The global defaults and schema public's: the copy has no `storage`, `graphql` or `realtime`.
+    grep -vE ' IN SCHEMA ' "$W/prod.default-acl.sql" | sed 's/{{DEPLOYER}}/deployer/g' > "$W/default-acl.sql"
+    grep -E ' IN SCHEMA "?public"? ' "$W/prod.default-acl.sql" | sed 's/{{DEPLOYER}}/deployer/g' >> "$W/default-acl.sql"
+    echo "default privileges reproduced for deployer: $(wc -l < "$W/default-acl.sql") of $(wc -l < "$W/prod.default-acl.sql") (the rest are for Supabase's own schemas)"
     psql_super -f /work/default-acl.sql
     # Restored by the superuser, which pg_dump's grants by other grantors need, then handed to
     # `deployer` object by object, as production's objects belong to the site's role. (REASSIGN OWNED
