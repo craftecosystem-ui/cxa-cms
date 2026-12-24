@@ -11,6 +11,11 @@ import { describe, it } from "node:test";
  * address that 404s in every other language; one whose `revalidate` drifts is a page that goes stale,
  * or costs a render, on a schedule English does not. The route each one names is the English route it
  * stands for, which decides whether its content is translated.
+ *
+ * One addition: an English page that reads `searchParams` is rendered on every request already, but
+ * its language page sits under a layout that returns `[]` from `generateStaticParams`, which makes the
+ * route static, so reading `searchParams` there fails the render. Those language pages say
+ * `dynamic = "force-dynamic"`, which is how the English page is served anyway.
  */
 
 const ROOT = process.cwd();
@@ -30,6 +35,13 @@ function pageDirs(dir: string, rel = ""): string[] {
 
 function config(file: string): string[] {
   return [...readFileSync(file, "utf8").matchAll(CONFIG)].map(([, name, value]) => `${name} = ${value}`).sort();
+}
+
+function languageConfig(englishFile: string): string[] {
+  const english = config(englishFile);
+  const readsSearchParams = readFileSync(englishFile, "utf8").includes("searchParams");
+  if (!readsSearchParams || english.some((entry) => entry.startsWith("dynamic = "))) return english;
+  return [...english, 'dynamic = "force-dynamic"'].sort();
 }
 
 const ENGLISH = pageDirs(SITE).filter((rel) => !rel.startsWith("preview"));
@@ -52,7 +64,7 @@ describe("site languages", () => {
       assert.ok(source.includes(`localizedMetadata("${route}"`), `${shown} does not describe the route ${route}`);
       assert.deepEqual(
         config(page),
-        config(path.join(SITE, ...rel.split("/").filter(Boolean), "page.tsx")),
+        languageConfig(path.join(SITE, ...rel.split("/").filter(Boolean), "page.tsx")),
         `${shown} caches differently from its English page`
       );
     }
