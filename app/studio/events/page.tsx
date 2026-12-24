@@ -116,11 +116,6 @@ export default async function StudioEventsPage({
 
   const scopedAreaIds = scope.all ? null : [...scope.areaIds];
 
-  /**
-   * ⚠ THE PERIOD FILTER STANDS DOWN WHILE A SEARCH IS TYPED. Under Prisma 7 both were an `OR` key of one
-   * spread `where` object, so the search's `OR` replaced the period's and a search covered both periods.
-   * That is kept as it was here, and reported rather than changed in the move.
-   */
   const matching = db.orm.public.CoeEvent.where({ deletedAt: null })
     // `verticalWhere(scope)` (lib/verticals.ts): a contributor sees only the events of their own research
     // areas, and an empty list of areas matches nothing.
@@ -129,8 +124,7 @@ export default async function StudioEventsPage({
     .with((events) => mode !== null && events.where({ mode }))
     .with(
       (events) =>
-        query.length === 0 &&
-        (when === "upcoming" ? events.where(unfinished) : when === "past" && events.where(finished))
+        when === "upcoming" ? events.where(unfinished) : when === "past" && events.where(finished)
     )
     .with(
       (events) =>
