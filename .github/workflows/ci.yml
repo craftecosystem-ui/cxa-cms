@@ -120,7 +120,9 @@ jobs:
       - name: Route coverage
         run: npm run route-check
 
-      # The other eight checks of `npm run check` (docs/ARCHITECTURE.md §6.5): offline, a few seconds each.
+      # The other ten checks of `npm run check` (docs/ARCHITECTURE.md §6.5): offline. The last regenerates
+      # prisma/contract.prisma from prisma/schema.prisma and proves the two contracts differ only by
+      # row-level security (scripts/contract-schema.ts), so it takes a minute or two.
       - name: Static checks
         run: |
           npm run media-select-check
@@ -131,6 +133,8 @@ jobs:
           npm run font-check
           npm run theme-check
           npm run site-url-check
+          npm run rls-check
+          npm run contract-schema-check
 
       # ── Runtime: needs the database, the build and a server ────────────────
       # The deploy step production runs (scripts/ops/migrate-database.ts). On CI's empty database the

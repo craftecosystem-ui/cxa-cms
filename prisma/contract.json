@@ -11080,6 +11080,338 @@
               "typeName": "SubscriberStatus"
             }
           },
+          "rls": {
+            "_ProjectPublications": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "_ProjectPublications"
+            },
+            "_RelatedPosts": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "_RelatedPosts"
+            },
+            "access_logs": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "access_logs"
+            },
+            "announcements": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "announcements"
+            },
+            "audit_logs": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "audit_logs"
+            },
+            "categories": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "categories"
+            },
+            "contact_submissions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "contact_submissions"
+            },
+            "content_locks": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "content_locks"
+            },
+            "craft_media": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "craft_media"
+            },
+            "craft_regions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "craft_regions"
+            },
+            "craft_schools": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "craft_schools"
+            },
+            "crafts": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "crafts"
+            },
+            "download_events": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "download_events"
+            },
+            "event_agenda_items": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "event_agenda_items"
+            },
+            "event_media": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "event_media"
+            },
+            "event_registrations": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "event_registrations"
+            },
+            "event_speakers": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "event_speakers"
+            },
+            "event_tags": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "event_tags"
+            },
+            "events": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "events"
+            },
+            "file_assets": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "file_assets"
+            },
+            "file_versions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "file_versions"
+            },
+            "gallery_albums": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "gallery_albums"
+            },
+            "gallery_items": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "gallery_items"
+            },
+            "media_assets": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "media_assets"
+            },
+            "media_collection_items": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "media_collection_items"
+            },
+            "media_collections": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "media_collections"
+            },
+            "media_folders": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "media_folders"
+            },
+            "media_variants": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "media_variants"
+            },
+            "navigation_items": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "navigation_items"
+            },
+            "newsletter_deliveries": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "newsletter_deliveries"
+            },
+            "newsletter_issues": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "newsletter_issues"
+            },
+            "newsletter_subscribers": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "newsletter_subscribers"
+            },
+            "oauth_accounts": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "oauth_accounts"
+            },
+            "page_sections": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "page_sections"
+            },
+            "page_templates": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "page_templates"
+            },
+            "page_views_daily": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "page_views_daily"
+            },
+            "pages": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "pages"
+            },
+            "partners": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "partners"
+            },
+            "pending_edits": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "pending_edits"
+            },
+            "people": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "people"
+            },
+            "post_tags": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "post_tags"
+            },
+            "posts": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "posts"
+            },
+            "project_faqs": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "project_faqs"
+            },
+            "project_files": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "project_files"
+            },
+            "project_media": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "project_media"
+            },
+            "project_members": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "project_members"
+            },
+            "project_milestones": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "project_milestones"
+            },
+            "project_partners": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "project_partners"
+            },
+            "projects": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "projects"
+            },
+            "publication_authors": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "publication_authors"
+            },
+            "publications": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "publications"
+            },
+            "rate_limit_buckets": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "rate_limit_buckets"
+            },
+            "redirects": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "redirects"
+            },
+            "research_area_contributor_invites": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "research_area_contributor_invites"
+            },
+            "research_area_contributors": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "research_area_contributors"
+            },
+            "research_area_members": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "research_area_members"
+            },
+            "research_areas": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "research_areas"
+            },
+            "revisions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "revisions"
+            },
+            "search_documents": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "search_documents"
+            },
+            "search_query_logs": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "search_query_logs"
+            },
+            "search_reindex_queue": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "search_reindex_queue"
+            },
+            "sessions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "sessions"
+            },
+            "settings": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "settings"
+            },
+            "studio_access": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "studio_access"
+            },
+            "tags": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "tags"
+            },
+            "users": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "users"
+            }
+          },
           "table": {
             "_ProjectPublications": {
               "columns": {
@@ -19435,7 +19767,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d1575b7fe2a06091818b88daa9f3dc3732da0baa900155988dfb6e7ead374a85"
+    "storageHash": "b3d62f8f4ee9350768f1ec10052eef6afc8299748457e218f08eb60f5ad8eaa0"
   },
   "execution": {
     "executionHash": "8dd5a26e65c9e792b0789ed6c2f8c8c2dcb9fb6f6c58a4895aec330df470b4e7",
