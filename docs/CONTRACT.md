@@ -201,17 +201,19 @@ away and fixed chrome cannot inherit the body padding that pays it back. Use `.n
 ## 7. Layout and the page frame
 
 ```
-app/root-document.tsx     RootDocument: html[lang][suppressHydrationWarning] > body > BOOT SCRIPT
-                          PreferencesProvider > ToastProvider > children
+app/root-document.tsx     RootDocument: html[lang][dir][data-script][suppressHydrationWarning] > body >
+                          BOOT SCRIPT > PreferencesProvider > ToastProvider > children
 app/(site)/layout.tsx     root layout: RootDocument > SmoothScroll > SkipLink > SiteHeader >
                           main#main-content > SiteFooter + StudioDoorway (keyboard shortcut listener)
-app/hi, app/bn layout     root layouts: the (site) layout with locale="hi" / "bn"
+app/locale/[lang]/layout  root layout for every language but English: the (site) layout with the
+                          language from params.lang (reached through a rewrite in next.config.ts)
 app/studio/layout.tsx     root layout: RootDocument > requireUser() > StudioShell (sidebar + top bar) >
                           ConfirmProvider > UnsavedChangesProvider > children
 ```
 
 There is no `app/layout.tsx`: each root layout renders `RootDocument` with its language, so
-`<html lang>` is right in the served HTML. Moving between two root layouts is a full page load.
+`<html lang>` (and outside English `dir` and `data-script`) is right in the served HTML. Moving
+between two root layouts is a full page load.
 
 - **`--nav-clearance` (6rem) is the header clearance contract.** Pay it with the `.page-top` class.
   Never add your own top padding for the header, and never reduce it.
@@ -421,10 +423,11 @@ before shipping it; blank regions in the capture are dropped tiles.
 app/
   root-document.tsx          the document: fonts, boot script, the two global providers
   (site)/                    public website (a root layout)
-  hi/  bn/                   the Hindi and Bengali twins (root layouts; docs/ARCHITECTURE.md §8)
     layout.tsx  page.tsx  about/  research/  publications/  projects/
     gallery/  events/  news/  craft-explorer/  contact/  search/  [...slug]/
     people/                  page.tsx · [slug]/ · group/[group]/ — see below
+  locale/[lang]/             every other language: one page per English page (a root layout;
+                             /hi/… is rewritten here in next.config.ts; docs/ARCHITECTURE.md §8)
   studio/                    the CMS (noindex, no public link; a root layout)
     layout.tsx  login/  page.tsx  pages/  people/  research/  projects/
     publications/  news/  events/  gallery/  crafts/  media/  files/
@@ -446,7 +449,8 @@ and `UNCHECKABLE_COLLECTIONS` in `app/studio/page.tsx`, their twins in
 `app/studio/navigation/NavigationEditor.tsx`, and the pair in `lib/health.ts`. Each says in its own
 header that it is kept in step with this listing by hand, because **nothing in Next can enumerate a
 route tree at run time** — there is no import that would keep them honest, so this block is what they
-are copied from.
+are copied from. The language prefixes are the exception: each set spreads `PREFIXED_LOCALES` from
+`lib/i18n/locales.ts` rather than copying the codes.
 
 Every one of those sets compares **first segments**, so a route one segment deeper is invisible to all
 of them. `/people` is already a section whose children are database-backed (`/people/a-sharma`), which

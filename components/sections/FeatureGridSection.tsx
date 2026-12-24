@@ -106,10 +106,7 @@ import type { PageSection } from "@prisma/client";
 import { STAGGER } from "@/components/motion/constants";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
-import { bn as sharedBn } from "@/lib/i18n/messages/shared/bn";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
-import { hi as sharedHi } from "@/lib/i18n/messages/shared/hi";
 import { sectionLabel } from "@/lib/sections/registry";
 import { safeHref } from "@/lib/safe-href";
 import type { FeatureGridSectionData } from "@/lib/sections/schema";
@@ -314,20 +311,17 @@ const COLUMN_CLASS: Record<FeatureGridSectionData["columns"], string> = {
 const MAX_STAGGER_STEPS = 8;
 
 export interface FeatureGridSectionProps {
-  /** The block's language: the page's when the block is translated, English otherwise. */
-  locale?: Locale;
   data: FeatureGridSectionData;
   section: PageSection;
+  /**
+   * The cards' "read more", in the block's language; English when absent. Handed in by
+   * SectionRenderer rather than looked up here, because this module is also imported by the studio's
+   * icon picker, which should carry no language but English.
+   */
+  readMore?: string;
 }
 
-/** This module is also imported by the studio's icon picker, so it reads the one shared area rather than every area. */
-const READ_MORE: Record<Locale, string> = {
-  en: sharedEn.blocks.readMore,
-  hi: sharedHi.blocks.readMore,
-  bn: sharedBn.blocks.readMore
-};
-
-export function FeatureGridSection({ data, section, locale = DEFAULT_LOCALE }: FeatureGridSectionProps) {
+export function FeatureGridSection({ data, section, readMore = sharedEn.blocks.readMore }: FeatureGridSectionProps) {
   if (data.items.length === 0) return null;
 
   const heading = data.heading.trim();
@@ -387,7 +381,7 @@ export function FeatureGridSection({ data, section, locale = DEFAULT_LOCALE }: F
                   // The affordance is a static one — a word and an arrow that are always there. The
                   // hover treatment on the card is decoration on top of it (contract §1.4).
                   <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-purple-700">
-                    {READ_MORE[locale]}
+                    {readMore}
                     <ArrowRight aria-hidden="true" className="h-4 w-4" />
                   </span>
                 ) : null}

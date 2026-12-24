@@ -40,7 +40,7 @@ import {
   type RichDoc,
   type SourceKind
 } from "../lib/i18n/content";
-import { LOCALE_META, PREFIXED_LOCALES, type PrefixedLocale } from "../lib/i18n/locales";
+import { LOCALE_META, type PrefixedLocale } from "../lib/i18n/locales";
 import { sectionStrings } from "../lib/i18n/sections";
 import { parseSectionData } from "../lib/sections/schema";
 import { brandingSettingsSchema, footerSettingsSchema } from "../lib/settings/schema";
@@ -56,6 +56,15 @@ const LIVE = { deletedAt: null, status: "PUBLISHED" as const };
 const CENTRE = "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform";
 
 type Db = Prisma.TransactionClient;
+
+/**
+ * The two languages this script's table is written in. Fixed here rather than read from
+ * `PREFIXED_LOCALES`, so switching another language on neither breaks the table nor makes this script
+ * plan rows it has no words for; a later language gets its own script or the studio.
+ */
+const SCRIPT_LOCALES = ["hi", "bn"] as const satisfies readonly PrefixedLocale[];
+type ScriptLocale = (typeof SCRIPT_LOCALES)[number];
+
 type Entry = readonly [english: string, hi: string, bn: string];
 
 /** A name kept in English in both languages: the Centre's own, and an institution with no official Hindi or Bengali form. */
@@ -543,7 +552,7 @@ function matchKey(text: string): string {
   return normaliseText(text).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "—");
 }
 
-const TABLE = new Map<string, Record<PrefixedLocale, string>>();
+const TABLE = new Map<string, Record<ScriptLocale, string>>();
 for (const [english, hi, bn] of ENTRIES) {
   const key = matchKey(english);
   if (TABLE.has(key)) throw new Error(`"${english}" is written twice in the table.`);
@@ -551,7 +560,7 @@ for (const [english, hi, bn] of ENTRIES) {
 }
 const used = new Set<string>();
 
-function lookup(english: string, locale: PrefixedLocale): string | null {
+function lookup(english: string, locale: ScriptLocale): string | null {
   const key = matchKey(english);
   const hit = TABLE.get(key);
   if (!hit) return null;
@@ -560,7 +569,7 @@ function lookup(english: string, locale: PrefixedLocale): string | null {
 }
 
 /** A rich-text document with every text node translated, or null when any one has no translation. */
-function translateDoc(node: unknown, locale: PrefixedLocale): unknown {
+function translateDoc(node: unknown, locale: ScriptLocale): unknown {
   if (Array.isArray(node)) {
     const out: unknown[] = [];
     for (const child of node) {
@@ -749,7 +758,7 @@ type Outcome = "ADD" | "DONE" | "SKIPPED" | "MISSING";
 
 interface Step {
   source: Source;
-  locale: PrefixedLocale;
+  locale: ScriptLocale;
   outcome: Outcome;
   text: string | null;
   doc: unknown;
@@ -758,14 +767,14 @@ interface Step {
 async function plan(db: Db): Promise<{ steps: Step[]; units: Unit[] }> {
   const { sources, units } = await collect(db);
   const stored = await db.contentTranslation.findMany({
-    where: { locale: { in: [...PREFIXED_LOCALES] }, sourceHash: { in: [...sources.keys()] } },
+    where: { locale: { in: [...SCRIPT_LOCALES] }, sourceHash: { in: [...sources.keys()] } },
     select: { locale: true, sourceHash: true, text: true, doc: true }
   });
   const existing = new Map(stored.map((row) => [`${row.locale}:${row.sourceHash}`, row]));
 
   const steps: Step[] = [];
   for (const source of sources.values()) {
-    for (const locale of PREFIXED_LOCALES) {
+    for (const locale of SCRIPT_LOCALES) {
       const text = source.kind === "TEXT" ? lookup(source.value as string, locale) : null;
       const doc = source.kind === "DOC" ? translateDoc(source.value, locale) : null;
       const row = existing.get(`${locale}:${source.hash}`);
@@ -804,7 +813,7 @@ function report(steps: readonly Step[], units: readonly Unit[]): void {
   for (const step of steps) tally[`${step.locale} ${step.outcome}`] = (tally[`${step.locale} ${step.outcome}`] ?? 0) + 1;
   console.log(`\nstrings: ${JSON.stringify(tally)}`);
 
-  for (const locale of PREFIXED_LOCALES) {
+  for (const locale of SCRIPT_LOCALES) {
     const ready = new Set(
       steps.filter((step) => step.locale === locale && step.outcome !== "MISSING").map((step) => step.source.hash)
     );
@@ -842,7 +851,7 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
     steps.map((step) => [step.source.hash, step.source.kind === "TEXT" ? (step.source.value as string) : docText(step.source.value)])
   );
   // The same label the studio's Translations screen writes, so both read alike in the audit log.
-  const label = (locale: PrefixedLocale, hash: string): string => {
+  const label = (locale: ScriptLocale, hash: string): string => {
     const line = normaliseText(english.get(hash) ?? "");
     return `${LOCALE_META[locale].englishName}: ${line.length > 80 ? `${line.slice(0, 79)}…` : line}`;
   };
@@ -852,7 +861,7 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
       action: "CREATE" as const,
       entityType: "ContentTranslation",
       entityId: row.id,
-      entityLabel: label(row.locale as PrefixedLocale, row.sourceHash),
+      entityLabel: label(row.locale as ScriptLocale, row.sourceHash),
       after: JSON.parse(JSON.stringify(row)) as Prisma.InputJsonValue,
       userAgent: USER_AGENT
     }))

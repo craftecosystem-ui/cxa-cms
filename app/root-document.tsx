@@ -5,7 +5,6 @@ import { PREFERENCES_BOOT_SCRIPT, THEME_COLOR } from "@/lib/preferences";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { siteName, siteUrl } from "@/lib/env";
-import type { Locale } from "@/lib/i18n/locales";
 
 /**
  * The document every page is drawn in: `<html>`, `<body>` and what sits directly inside them.
@@ -15,10 +14,11 @@ import type { Locale } from "@/lib/i18n/locales";
  * Everything visual — the header, the footer, the smooth-scroll rig — belongs to `app/(site)/layout`
  * so the studio can opt out of all of it.
  *
- * It is not a layout itself. There are four root layouts — `app/(site)`, `app/hi`, `app/bn` and
- * `app/studio` — so that `<html lang>` is rendered in the page's language on the server; each one
- * renders `RootDocument` and re-exports `rootMetadata` and `rootViewport` (docs/ARCHITECTURE.md §8.2).
- * Moving between two of them is a full page load, which is how a change of language reaches `<html>`.
+ * It is not a layout itself. There are three root layouts — `app/(site)`, `app/locale/[lang]` (every
+ * language but English) and `app/studio` — so that `<html lang>` is rendered in the page's language on
+ * the server; each one renders `RootDocument` and re-exports `rootMetadata` and `rootViewport`
+ * (docs/ARCHITECTURE.md §8.1). Moving between two of them is a full page load, which is how a change of
+ * language reaches `<html>`.
  *
  * ⚠ MOUNT APP-WIDE PROVIDERS ONCE. A nested `ToastProvider` renders a second `aria-live` region and
  * a screen reader announces every toast twice; a nested `PreferencesProvider` shadows the real one,
@@ -324,7 +324,6 @@ const notoBengali = localFont({
 });
 
 const SCRIPT_FACES = [notoDevanagari, notoBengali];
-
 const fontVariableClasses = [...TYPE_LIBRARY, ...SCRIPT_FACES].map((face) => face.variable).join(" ");
 
 export function rootMetadata(): Metadata {
@@ -363,7 +362,23 @@ export const rootViewport: Viewport = {
   colorScheme: "light dark"
 };
 
-export function RootDocument({ lang, children }: { lang: Locale; children: React.ReactNode }) {
+export function RootDocument({
+  lang,
+  dir,
+  script,
+  extraClassName,
+  children
+}: {
+  /** The page's BCP 47 tag (lib/i18n/locales.ts `localeTag`). */
+  lang: string;
+  /** Given on language pages only, so an English page's `<html>` is exactly what it was. */
+  dir?: "ltr" | "rtl";
+  /** The language's ISO 15924 script, as `data-script`, for its fonts. Language pages only. */
+  script?: string;
+  /** Classes added after the font variables: a language page's script faces. */
+  extraClassName?: string;
+  children: React.ReactNode;
+}) {
   return (
     // `suppressHydrationWarning` is INTENTIONAL: the boot script writes attributes React did not
     // render. Removing it floods the console; removing the script flashes the light theme on every
@@ -375,9 +390,11 @@ export function RootDocument({ lang, children }: { lang: Locale; children: React
     // link click animates a scroll back to the top of the new page.
     <html
       lang={lang}
+      dir={dir}
+      data-script={script}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={fontVariableClasses}
+      className={fontVariableClasses + (extraClassName ? " " + extraClassName : "")}
     >
       <body className="min-h-screen bg-bg-0 font-sans text-ink-900 antialiased">
         {/*

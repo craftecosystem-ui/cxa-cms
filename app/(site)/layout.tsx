@@ -8,10 +8,10 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { EmbroideryEdge } from "@/components/site/EmbroideryEdge";
 import { SplashCursorMount } from "@/components/site/SplashCursorMount";
 import { StudioDoorway } from "@/components/site/StudioDoorway";
-import { LocaleFrame } from "@/components/site/LocaleFrame";
+import { LocaleFrame, type ErrorStrings } from "@/components/site/LocaleFrame";
 import { LANGUAGE_BOOT_SCRIPT } from "@/lib/i18n/boot";
 import { localizeChrome } from "@/lib/i18n/chrome";
-import { DEFAULT_LOCALE, stripLocale, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, localeTag, stripLocale, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { NavNode } from "@/lib/navigation";
 import { organizationJsonLd, serializeJsonLd, webSiteJsonLd } from "@/lib/seo";
@@ -184,11 +184,18 @@ export const viewport: Viewport = rootViewport;
 
 export default async function SiteLayout({
   children,
-  locale = DEFAULT_LOCALE
+  locale = DEFAULT_LOCALE,
+  dir,
+  script,
+  htmlClassName
 }: {
   children: React.ReactNode;
-  /** Set by app/hi/layout.tsx and app/bn/layout.tsx; English when absent (docs/ARCHITECTURE.md §8). */
+  /** Set by app/locale/[lang]/layout.tsx; English when absent (docs/ARCHITECTURE.md §8). */
   locale?: Locale;
+  /** `<html dir>`, `data-script` and the script faces' classes: the language root layout's, never English's. */
+  dir?: "ltr" | "rtl";
+  script?: string;
+  htmlClassName?: string;
 }) {
   /**
    * One round trip for all three, each deduped by React `cache()` if a child asks again in the same
@@ -209,7 +216,7 @@ export default async function SiteLayout({
   const messages = messagesFor(locale);
 
   return (
-    <RootDocument lang={locale}>
+    <RootDocument lang={localeTag(locale)} dir={dir} script={script} extraClassName={htmlClassName}>
       {locale === DEFAULT_LOCALE ? <script dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOT_SCRIPT }} /> : null}
       {/*
         Escaped by `serializeJsonLd`, never a bare JSON.stringify — a `</script>` inside any settings
@@ -230,7 +237,7 @@ export default async function SiteLayout({
 
       <a
         href="#main-content"
-        lang={locale === DEFAULT_LOCALE ? undefined : locale}
+        lang={locale === DEFAULT_LOCALE ? undefined : localeTag(locale)}
         className="sr-only z-60 rounded-md bg-purple-700 px-4 py-2 text-sm font-medium text-white shadow-cta focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         {messages.common.skipToContent}
@@ -238,7 +245,7 @@ export default async function SiteLayout({
 
       <SmoothScroll />
 
-      <Frame locale={locale}>
+      <Frame locale={locale} errorStrings={messages.errors.error}>
         {/*
           `social` is handed down rather than read inside the header because SiteHeader is a Client
           Component and cannot open the settings document itself. This layout already holds the value
@@ -346,13 +353,22 @@ export default async function SiteLayout({
 }
 
 /**
- * English keeps exactly the element it always had. Hindi and Bengali get the client frame that carries
- * `lang` and keeps links in the language (components/site/LocaleFrame.tsx).
+ * English keeps exactly the element it always had. Every other language gets the client frame that
+ * carries `lang`, keeps links in the language and hands the error boundary its words
+ * (components/site/LocaleFrame.tsx).
  */
-function Frame({ locale, children }: { locale: Locale; children: React.ReactNode }) {
+function Frame({
+  locale,
+  errorStrings,
+  children
+}: {
+  locale: Locale;
+  errorStrings: ErrorStrings;
+  children: React.ReactNode;
+}) {
   if (locale === DEFAULT_LOCALE) return <div className={FRAME_CLASS}>{children}</div>;
   return (
-    <LocaleFrame locale={locale} className={FRAME_CLASS}>
+    <LocaleFrame locale={locale} errorStrings={errorStrings} className={FRAME_CLASS}>
       {children}
     </LocaleFrame>
   );

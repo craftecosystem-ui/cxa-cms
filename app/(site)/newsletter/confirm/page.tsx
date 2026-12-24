@@ -53,8 +53,8 @@ import { StateNotice } from "../StateNotice";
  * ⚠ `force-dynamic`. The page is a function of a token in the query string and of one database row.
  * Anything cached here would be one reader's outcome served to the next.
  *
- * A non-English subscriber's confirmation email links to that language's twin of this page
- * (`/hi/newsletter/confirm`, say), and the twins render it in that language (`PRIVATE_TRANSLATED_ROUTES`
+ * A non-English subscriber's confirmation email links to this page in that language
+ * (`/hi/newsletter/confirm`, say), which renders it in that language (`PRIVATE_TRANSLATED_ROUTES`
  * in lib/i18n/locales.ts) — still `noIndex`, still with the English canonical and no sitemap entry. The
  * words are in lib/i18n/messages/newsletterMail; the outcome banner keeps the tone `newsletterNotice()`
  * chose. The form posts with `?locale=`, so the handler answers on the same language's page.

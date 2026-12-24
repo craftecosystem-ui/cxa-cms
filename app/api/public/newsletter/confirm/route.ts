@@ -83,7 +83,7 @@ export const dynamic = "force-dynamic";
  *
  * Until the row is read that is the language of the page that posted (`?locale=` on the form's action);
  * once it is, the subscriber's own, which is the language their confirmation email and its link were
- * in — so the reader lands on their language's page whichever twin they confirmed from. An erased or
+ * in — so the reader lands on their language's page whichever language's page they confirmed from. An erased or
  * missing row stays in the page's language: an erased record's language is not this route's to reveal.
  */
 function answersIn(locale: Locale) {

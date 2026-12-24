@@ -113,7 +113,7 @@ import { AccessibilityMenu } from "@/components/ui/AccessibilityMenu";
 import { SiteBrand } from "@/components/site/SiteBrand";
 import { EXTERNAL_LINK_PROPS, NavSheet } from "@/components/site/NavSheet";
 import { LanguageMenu, type LanguageMenuProps } from "@/components/site/LanguageMenu";
-import { DEFAULT_LOCALE, localizeHref, stripLocale, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, localizeHref, publicPathname, stripLocale, type Locale } from "@/lib/i18n/locales";
 import { en as chromeEn } from "@/lib/i18n/messages/chrome/en";
 
 /** The words the header shows: the slice of the site frame's strings the layout hands it, and no more. */
@@ -538,7 +538,7 @@ export function SiteHeader({
   locale = DEFAULT_LOCALE,
   messages = chromeEn
 }: SiteHeaderProps) {
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
   const reduce = useReducedMotionPreference();
 
   const [compact, setCompact] = useState(false);

@@ -22,8 +22,8 @@ import { en } from "@/lib/i18n/messages/errors/en";
  * than reloading the document), and gives a way out.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * ⚠ EACH ROOT LAYOUT HAS ITS OWN BOUNDARY: `app/(site)/error.tsx`, `app/hi/error.tsx`,
- * `app/bn/error.tsx` and `app/studio/error.tsx`.
+ * ⚠ EACH ROOT LAYOUT HAS ITS OWN BOUNDARY: `app/(site)/error.tsx`, `app/locale/[lang]/error.tsx` (every
+ * language but English) and `app/studio/error.tsx`.
  *
  * Next inserts the error boundary at the SEGMENT THAT OWNS THE FILE, inside that segment's layout, so
  * each renders within its own frame. There is no app-wide root layout (app/root-document.tsx), so a

@@ -1,7 +1,8 @@
 import "server-only";
 
-import type { Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, type LanguageCode, type Locale, type PrefixedLocale } from "@/lib/i18n/locales";
 import { getRequestLocale } from "@/lib/i18n/request";
+import type { Translation } from "@/lib/i18n/messages/types";
 
 import { en as aboutEn } from "@/lib/i18n/messages/about/en";
 import { hi as aboutHi } from "@/lib/i18n/messages/about/hi";
@@ -41,28 +42,41 @@ import { hi as sharedHi } from "@/lib/i18n/messages/shared/hi";
 import { bn as sharedBn } from "@/lib/i18n/messages/shared/bn";
 
 /**
- * The interface text of the public site, in all three languages, for server code.
+ * The interface text of the public site, in every served language, for server code.
  *
  * Server components call `getMessages()` and read their area; a client component is handed the slice
- * it needs as a prop. Nothing here may be imported by a client component — that would ship all three
- * dictionaries in its bundle.
+ * it needs as a prop. Nothing here may be imported by a client component — that would ship every
+ * dictionary in its bundle.
  */
 
-const MESSAGES = {
-  en: {
-    about: aboutEn,
-    chrome: chromeEn,
-    common: commonEn,
-    contact: contactEn,
-    craftExplorer: craftExplorerEn,
-    errors: errorsEn,
-    home: homeEn,
-    newsletter: newsletterEn,
-    newsletterMail: newsletterMailEn,
-    people: peopleEn,
-    research: researchEn,
-    shared: sharedEn
-  },
+const ENGLISH = {
+  about: aboutEn,
+  chrome: chromeEn,
+  common: commonEn,
+  contact: contactEn,
+  craftExplorer: craftExplorerEn,
+  errors: errorsEn,
+  home: homeEn,
+  newsletter: newsletterEn,
+  newsletterMail: newsletterMailEn,
+  people: peopleEn,
+  research: researchEn,
+  shared: sharedEn
+};
+
+export type Messages = typeof ENGLISH;
+
+/** One language's areas, each typed as a (partial) translation of the English. */
+type Catalogue = { [Area in keyof Messages]: Translation<Messages[Area]> };
+
+/**
+ * Every language's catalogue, by code: each area's `<area>/<code>.ts`, registered here.
+ *
+ * A served language MUST be here — the `satisfies` fails the typecheck the moment a code joins
+ * `LOCALES` in lib/i18n/locales.ts without its files — and a catalogue may be registered before its
+ * language is switched on. `npm run messages-check` checks the same registration from the files.
+ */
+const CATALOGUES = {
   hi: {
     about: aboutHi,
     chrome: chromeHi,
@@ -91,15 +105,52 @@ const MESSAGES = {
     research: researchBn,
     shared: sharedBn
   }
-} satisfies Record<Locale, unknown>;
+} satisfies Record<PrefixedLocale, Catalogue> & Partial<Record<Exclude<LanguageCode, "en">, Catalogue>>;
 
-export type Messages = (typeof MESSAGES)["en"];
+const PLURAL_CATEGORIES: ReadonlySet<string> = new Set(["zero", "one", "two", "few", "many", "other"]);
+
+/** An English plural object (`{ one, other }`): a leaf, replaced whole, because languages differ in their forms. */
+function isPluralForms(value: object): boolean {
+  const keys = Object.keys(value);
+  return keys.includes("other") && keys.every((key) => PLURAL_CATEGORIES.has(key));
+}
+
+function isFilled(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+/**
+ * The English with the translation laid over it: every string the translation has, and the English
+ * for every one it lacks. A catalogue that passes `messages-check` comes back exactly as written.
+ */
+function complete(english: unknown, translation: unknown): unknown {
+  if (typeof english === "string") return isFilled(translation) ? translation : english;
+  if (english === null || typeof english !== "object") return english;
+  if (Array.isArray(english)) {
+    if (!Array.isArray(translation) || translation.length !== english.length) return english;
+    return english.map((item, index) => complete(item, translation[index]));
+  }
+  if (isPluralForms(english)) {
+    const forms = translation !== null && typeof translation === "object" ? (translation as Record<string, unknown>) : null;
+    return forms && isFilled(forms.other) && Object.values(forms).every(isFilled) ? forms : english;
+  }
+  const own = translation !== null && typeof translation === "object" ? (translation as Record<string, unknown>) : {};
+  return Object.fromEntries(Object.entries(english).map(([key, value]) => [key, complete(value, own[key])]));
+}
+
+const completed = new Map<Locale, Messages>();
 
 export function messagesFor(locale: Locale): Messages {
-  return MESSAGES[locale];
+  if (locale === DEFAULT_LOCALE) return ENGLISH;
+  let messages = completed.get(locale);
+  if (!messages) {
+    messages = complete(ENGLISH, CATALOGUES[locale]) as Messages;
+    completed.set(locale, messages);
+  }
+  return messages;
 }
 
 /** The messages for the page being rendered (lib/i18n/request.ts). */
 export function getMessages(): Messages {
-  return MESSAGES[getRequestLocale()];
+  return messagesFor(getRequestLocale());
 }

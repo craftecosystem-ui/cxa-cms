@@ -62,7 +62,7 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
-import { DEFAULT_LOCALE, localizeHref, stripLocale, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, isRtl, localizeHref, publicPathname, stripLocale, type Locale } from "@/lib/i18n/locales";
 import { en as chromeEn } from "@/lib/i18n/messages/chrome/en";
 import { EMAIL_MAX_LENGTH, type NewsletterSource } from "@/lib/newsletter/address";
 import { currentConsentFor } from "@/lib/newsletter/consent";
@@ -176,9 +176,10 @@ export function NewsletterSignup({
    * `usePathname()` runs during the server render of this client component, so the attribute is already
    * in the HTML the reader receives — a value computed in `onSubmit` would be present for one path and
    * silently absent for the other, and "which page were they reading" is the useful half of provenance
-   * for a form that appears on every page of the site.
+   * for a form that appears on every page of the site. Read as the public address: a language page is
+   * rendered under its internal `/locale/<code>/…` path (next.config.ts), never what the reader saw.
    */
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
 
   /**
    * A failed submit MOVES FOCUS. `Field` wires its message with `aria-describedby` and deliberately
@@ -427,7 +428,15 @@ export function NewsletterSignup({
           name="consent"
           value={consent.version}
           required
-          label={consent.text}
+          label={
+            consent.locale === locale ? (
+              consent.text
+            ) : (
+              <span lang="en" dir={isRtl(locale) ? "ltr" : undefined} data-lang-frame="">
+                {consent.text}
+              </span>
+            )
+          }
           /**
            * ⚠ `items-start!` WITH THE BANG, AND IT IS NOT OPTIONAL.
            *

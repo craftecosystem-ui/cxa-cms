@@ -14,7 +14,9 @@ import {
 
 import { Reveal } from "@/components/motion/Reveal";
 import { PageHero } from "@/components/site/PageHero";
+import { LanguageLinks } from "@/components/site/LanguageMenu";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { PREFIXED_LOCALES, languageList } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -125,6 +127,7 @@ const SECTIONS = [
   { id: "controls", title: "The reading controls, and where they are" },
   { id: "motion", title: "Motion, and the two switches over it" },
   { id: "keyboard", title: "Keyboard and screen readers" },
+  { id: "languages", title: "Reading the site in another language" },
   { id: "images", title: "Colour, and the descriptions on images" },
   { id: "print", title: "Printing a page" },
   { id: "claims", title: "What this statement does not claim" },
@@ -403,6 +406,28 @@ export default function AccessibilityPage() {
                 </div>
               </li>
             </ul>
+          </div>
+        </Reveal>
+
+        {/* ── Languages ─────────────────────────────────────────────────────────────────────── */}
+        <Reveal as="section" className="mt-14">
+          <SectionHeading
+            level={2}
+            id="languages"
+            title={titleOf("languages")}
+            description={`The site is also published in ${languageList(PREFIXED_LOCALES)}.`}
+          />
+
+          <div className="shell-narrow mt-6 px-0">
+            <p className="prose-measure text-base leading-relaxed text-ink-700">
+              The languages control in the floating bar at the top of every page, beside search, opens
+              the same page in another language, and so do the links below. The choice is kept in this
+              browser, so an English address you visit later opens in that language; choosing English
+              ends that. Text not yet translated is shown in English, and a line at the top of the page
+              says so.
+            </p>
+            {/* The menu's own list, so both offer the same languages and both remember the choice. */}
+            <LanguageLinks className="mt-6 max-w-sm" />
           </div>
         </Reveal>
 

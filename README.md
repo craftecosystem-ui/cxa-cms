@@ -480,7 +480,7 @@ read time and the cron only tidies the status column ([docs/OUTSTANDING.md](docs
 |---|---|
 | What are the design rules, tokens, motion and traps for UI work? | [docs/CONTRACT.md](docs/CONTRACT.md) |
 | How does the system fit together? | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| How do the Hindi and Bengali pages work, and where are they translated? | [docs/ARCHITECTURE.md §8](docs/ARCHITECTURE.md#8-languages-hindi-and-bengali) |
+| How do the pages in other languages work, and where are they translated? | [docs/ARCHITECTURE.md §8](docs/ARCHITECTURE.md#8-languages) |
 | What happens on a page request, a studio save and an upload? | [docs/REQUEST-LIFECYCLE.md](docs/REQUEST-LIFECYCLE.md) |
 | What is stored, and why is it shaped that way? | [docs/DATA-MODEL.md](docs/DATA-MODEL.md) |
 | Who can sign in, and how is a provider set up? | [docs/SIGN-IN.md](docs/SIGN-IN.md) |

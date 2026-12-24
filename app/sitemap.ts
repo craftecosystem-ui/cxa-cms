@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/env";
 import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
 import type { FeatureFlag } from "@/lib/settings/schema";
 import { getSetting } from "@/lib/settings/service";
-import { LOCALES, PREFIXED_LOCALES, isTranslatedRoute, localizeHref } from "@/lib/i18n/locales";
+import { LOCALES, PREFIXED_LOCALES, isTranslatedRoute, localeTag, localizeHref } from "@/lib/i18n/locales";
 
 /**
  * sitemap.xml.
@@ -450,11 +450,11 @@ function datedListings(entries: Entry[], base: string, listingPaths: readonly st
 }
 
 /**
- * The Hindi and Bengali versions of the translated routes, each listed beside its English page with
- * the hreflang alternates that tie the three together (docs/ARCHITECTURE.md §8). Run last, so a route
- * the rules above left out — a disabled feature, an empty listing, a no-indexed page — is left out in
- * every language. Every other route's `/hi` and `/bn` twin shows English content and names the English
- * page as canonical, so it is not listed.
+ * Every served language's version of the translated routes, each listed beside its English page with
+ * the hreflang alternates that tie them together (`LOCALES`, by BCP 47 tag; docs/ARCHITECTURE.md §8).
+ * Run last, so a route the rules above left out — a disabled feature, an empty listing, a no-indexed
+ * page — is left out in every language. Every other route's language pages show English content and
+ * name the English page as canonical, so they are not listed.
  */
 function withLanguageVersions(entries: Entry[], base: string): void {
   const added: Entry[] = [];
@@ -462,11 +462,11 @@ function withLanguageVersions(entries: Entry[], base: string): void {
     const path = entry.url === base ? "/" : entry.url.slice(base.length);
     if (!isTranslatedRoute(path)) continue;
     const languages: Record<string, string> = {};
-    for (const code of LOCALES) languages[code] = `${base}${localizeHref(path, code) === "/" ? "" : localizeHref(path, code)}`;
+    for (const code of LOCALES) languages[localeTag(code)] = `${base}${localizeHref(path, code) === "/" ? "" : localizeHref(path, code)}`;
     languages["x-default"] = entry.url;
     entries[index] = { ...entry, alternates: { languages } };
     for (const code of PREFIXED_LOCALES) {
-      added.push({ ...entry, url: languages[code] ?? entry.url, alternates: { languages } });
+      added.push({ ...entry, url: languages[localeTag(code)] ?? entry.url, alternates: { languages } });
     }
   }
   entries.push(...added);

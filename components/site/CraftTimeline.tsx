@@ -46,7 +46,7 @@ import { History, RotateCcw } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/Skeleton";
 import { fill, plural } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, publicPathname, type Locale } from "@/lib/i18n/locales";
 import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
 import { clamp, cn } from "@/lib/utils";
 
@@ -133,7 +133,7 @@ function CraftTimelineControls({
   className
 }: CraftTimelineProps) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
   const params = useSearchParams();
   const uid = useId();
 

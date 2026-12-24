@@ -14,14 +14,14 @@ import { FormSection } from "@/components/studio/FormSection";
 import { RichTextEditor } from "@/components/studio/editor/RichTextEditor";
 import { useLeaveGuard } from "@/components/studio/useUnsavedChanges";
 import { apiFetch, asApiClientError } from "@/lib/client/fetcher";
-import { LOCALE_META, PREFIXED_LOCALES, type PrefixedLocale } from "@/lib/i18n/locales";
+import { LOCALE_META, PREFIXED_LOCALES, languageList, localeDir, localeTag, type PrefixedLocale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
 /**
  * The Translations screen's editor (app/studio/translations/page.tsx renders the rows).
  *
- * Each row is one piece of English with its Hindi and Bengali beside it and its own Save, which sends
- * one `PUT /api/studio/translations` per language that changed. Saved translations live in one map
+ * Each row is one piece of English with a field per served language beside it (`PREFIXED_LOCALES`) and
+ * its own Save, which sends one `PUT /api/studio/translations` per language that changed. Saved translations live in one map
  * keyed by language and English, so a line that appears in two places on the screen (a menu label that
  * is also a page title) shows the same state in both the moment either is saved.
  */
@@ -59,6 +59,11 @@ interface SaveResponse {
 
 const storeKey = (locale: PrefixedLocale, hash: string) => `${locale}:${hash}`;
 
+/** One value per served language. */
+function perLocale<T>(value: (locale: PrefixedLocale) => T): Record<PrefixedLocale, T> {
+  return Object.fromEntries(PREFIXED_LOCALES.map((locale) => [locale, value(locale)])) as Record<PrefixedLocale, T>;
+}
+
 function isTranslated(store: SavedTranslations, locale: PrefixedLocale, hash: string): boolean {
   const saved = store[storeKey(locale, hash)];
   return Boolean(saved && (saved.text?.trim() || saved.doc));
@@ -94,12 +99,7 @@ export function TranslationsEditor({ groups, saved }: { groups: TranslationGroup
     () =>
       groups.map((group) => {
         const rows = group.sections.flatMap((section) => section.rows);
-        const done = Object.fromEntries(
-          PREFIXED_LOCALES.map((locale) => [
-            locale,
-            rows.filter((row) => isTranslated(store, locale, row.entry.hash)).length
-          ])
-        ) as Record<PrefixedLocale, number>;
+        const done = perLocale((locale) => rows.filter((row) => isTranslated(store, locale, row.entry.hash)).length);
         return { id: group.id, title: group.title, total: rows.length, done };
       }),
     [groups, store]
@@ -126,7 +126,7 @@ export function TranslationsEditor({ groups, saved }: { groups: TranslationGroup
 
       <Switch
         label="Show only lines that still need a translation"
-        description="A line counts as done once it has both its Hindi and its Bengali."
+        description={`A line counts as done once it has its ${languageList(PREFIXED_LOCALES)}.`}
         checked={missingOnly}
         onCheckedChange={setMissingOnly}
       />
@@ -161,7 +161,7 @@ export function TranslationsEditor({ groups, saved }: { groups: TranslationGroup
             {stats?.total === 0 ? (
               <p className="text-sm text-ink-500">Nothing here has English to translate yet.</p>
             ) : visible === 0 && missingOnly ? (
-              <p className="text-sm text-ink-500">Every line here is translated into Hindi and Bengali.</p>
+              <p className="text-sm text-ink-500">Every line here is translated into {languageList(PREFIXED_LOCALES)}.</p>
             ) : (
               <div className="space-y-6">
                 {sections.map((section, sectionIndex) => (
@@ -226,24 +226,15 @@ function TranslationRowEditor({
 }) {
   const { toast } = useToast();
   const { entry } = row;
-  const [texts, setTexts] = useState<Drafts>(() => ({
-    hi: savedText(store, "hi", entry.hash),
-    bn: savedText(store, "bn", entry.hash)
-  }));
-  const [docs, setDocs] = useState<DocDrafts>(() => ({
-    hi: savedDoc(store, "hi", entry.hash),
-    bn: savedDoc(store, "bn", entry.hash)
-  }));
-  const [docDirty, setDocDirty] = useState<Record<PrefixedLocale, boolean>>({ hi: false, bn: false });
+  const [texts, setTexts] = useState<Drafts>(() => perLocale((locale) => savedText(store, locale, entry.hash)));
+  const [docs, setDocs] = useState<DocDrafts>(() => perLocale((locale) => savedDoc(store, locale, entry.hash)));
+  const [docDirty, setDocDirty] = useState<Record<PrefixedLocale, boolean>>(() => perLocale(() => false));
   const [revision, setRevision] = useState(0);
   const [saving, setSaving] = useState(false);
 
-  const stored: Record<PrefixedLocale, StoredTranslation | undefined> = {
-    hi: store[storeKey("hi", entry.hash)],
-    bn: store[storeKey("bn", entry.hash)]
-  };
+  const stored: Record<PrefixedLocale, StoredTranslation | undefined> = perLocale((locale) => store[storeKey(locale, entry.hash)]);
   const [seen, setSeen] = useState(stored);
-  if (seen.hi !== stored.hi || seen.bn !== stored.bn) {
+  if (PREFIXED_LOCALES.some((locale) => seen[locale] !== stored[locale])) {
     setSeen(stored);
     setTexts((current) => {
       const next = { ...current };
@@ -276,9 +267,9 @@ function TranslationRowEditor({
   useEffect(() => () => onDirtyChange(row.key, false), [onDirtyChange, row.key]);
 
   const discard = () => {
-    setTexts({ hi: savedText(store, "hi", entry.hash), bn: savedText(store, "bn", entry.hash) });
-    setDocs({ hi: savedDoc(store, "hi", entry.hash), bn: savedDoc(store, "bn", entry.hash) });
-    setDocDirty({ hi: false, bn: false });
+    setTexts(perLocale((locale) => savedText(store, locale, entry.hash)));
+    setDocs(perLocale((locale) => savedDoc(store, locale, entry.hash)));
+    setDocDirty(perLocale(() => false));
     setRevision((value) => value + 1);
   };
 
@@ -305,7 +296,7 @@ function TranslationRowEditor({
         else setDocDirty((current) => ({ ...current, [locale]: false }));
         if (changed.length === 1) toast({ tone: "success", title: result.message });
       }
-      if (changed.length > 1) toast({ tone: "success", title: "The Hindi and Bengali are saved." });
+      if (changed.length > 1) toast({ tone: "success", title: `The ${languageList(changed)} are saved.` });
     } catch (thrown) {
       toast({ tone: "error", title: "That translation was not saved", description: asApiClientError(thrown).message });
     } finally {
@@ -339,7 +330,7 @@ function TranslationRowEditor({
           const label = (
             <>
               {meta.englishName}{" "}
-              <span lang={locale} className="font-normal text-ink-500">
+              <span lang={localeTag(locale)} dir={localeDir(locale)} className="font-normal text-ink-500">
                 {meta.nativeName}
               </span>
               <StateBadge dirty={dirty(locale)} translated={translated} />
@@ -348,7 +339,7 @@ function TranslationRowEditor({
           if (entry.kind === "DOC") {
             return (
               <FieldBlock key={locale} label={label} className="min-w-0">
-                <div lang={locale}>
+                <div lang={localeTag(locale)} dir={localeDir(locale)}>
                   <RichTextEditor
                     key={`${locale}-${revision}`}
                     value={docs[locale]}
@@ -378,7 +369,8 @@ function TranslationRowEditor({
             <Field key={locale} label={label} className="min-w-0">
               {long ? (
                 <Textarea
-                  lang={locale}
+                  lang={localeTag(locale)}
+                  dir={localeDir(locale)}
                   rows={3}
                   value={texts[locale]}
                   disabled={saving}
@@ -389,7 +381,8 @@ function TranslationRowEditor({
                 />
               ) : (
                 <Input
-                  lang={locale}
+                  lang={localeTag(locale)}
+                  dir={localeDir(locale)}
                   value={texts[locale]}
                   disabled={saving}
                   onChange={(event) => {

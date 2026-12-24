@@ -52,7 +52,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
-import { fill } from "@/lib/i18n/format";
+import { fill, intlLocales } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { sectionLabel } from "@/lib/sections/registry";
@@ -70,12 +70,20 @@ const DEADLINE_STYLE = {
   timeZone: CENTRE_TIME_ZONE
 } as const;
 
-/** The date as each language writes it, always in Latin digits. English keeps its British order. */
-const FMT_DEADLINE: Record<Locale, Intl.DateTimeFormat> = {
-  en: new Intl.DateTimeFormat("en-GB", DEADLINE_STYLE),
-  hi: new Intl.DateTimeFormat("hi-IN", { ...DEADLINE_STYLE, numberingSystem: "latn" }),
-  bn: new Intl.DateTimeFormat("bn-IN", { ...DEADLINE_STYLE, numberingSystem: "latn" })
-};
+/**
+ * The date as each language writes it, always in Latin digits. English keeps its British order. Built
+ * the first time a language needs one, from its tag in the registry (lib/i18n/format.ts).
+ */
+const FMT_DEADLINE = new Map<Locale, Intl.DateTimeFormat>([["en", new Intl.DateTimeFormat("en-GB", DEADLINE_STYLE)]]);
+
+function deadlineFormat(locale: Locale): Intl.DateTimeFormat {
+  let format = FMT_DEADLINE.get(locale);
+  if (!format) {
+    format = new Intl.DateTimeFormat(intlLocales(locale), { ...DEADLINE_STYLE, numberingSystem: "latn" });
+    FMT_DEADLINE.set(locale, format);
+  }
+  return format;
+}
 
 type StepsText = ReturnType<typeof messagesFor>["shared"]["blocks"]["steps"];
 
@@ -141,7 +149,7 @@ function describeDeadline(raw: string, now: Date, locale: Locale, text: StepsTex
   const isoDay = FMT_CENTRE_DAY.format(parsed);
   const deadlineIndex = dayIndex(isoDay);
   const todayIndex = dayIndex(FMT_CENTRE_DAY.format(now));
-  const date = FMT_DEADLINE[locale].format(parsed);
+  const date = deadlineFormat(locale).format(parsed);
 
   // No arithmetic possible: the date is still shown, without a relative clause. Saying nothing is
   // better than saying "closes in NaN days".

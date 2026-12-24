@@ -14,6 +14,7 @@ import {
 } from "@/lib/pages";
 import { resolveSectionData } from "@/lib/sections/resolve";
 import { prerenderParams } from "@/lib/prerender";
+import { LOCALE_SEGMENT, PREFIXED_LOCALES } from "@/lib/i18n/locales";
 
 /**
  * Every CMS-driven page that is not the homepage.
@@ -82,9 +83,10 @@ const RESERVED_PREFIXES = new Set([
   "studio",
   "console",
   "api",
-  // The Hindi and Bengali twins of every route (app/hi, app/bn; docs/ARCHITECTURE.md §8).
-  "hi",
-  "bn"
+  // Every served language's address, and the folder they are all served from (app/locale/[lang],
+  // reached through the rewrite in next.config.ts; docs/ARCHITECTURE.md §8).
+  ...PREFIXED_LOCALES,
+  LOCALE_SEGMENT
 ]);
 
 /**

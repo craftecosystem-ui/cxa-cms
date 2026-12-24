@@ -47,6 +47,7 @@
 import { createScriptClient } from "./db";
 import bcrypt from "bcryptjs";
 
+import { LOCALES, LOCALE_SEGMENT, PREFIXED_LOCALES, localeDir, localeTag } from "../lib/i18n/locales";
 import { pagePreviewToken } from "../lib/pages";
 import { allPlaceholderPrompts } from "../lib/sections/schema";
 
@@ -171,10 +172,11 @@ const PUBLIC_OK = [
   "/robots.txt",
   "/sitemap.xml",
   "/manifest.webmanifest",
-  // The translated routes in Hindi and Bengali (app/hi, app/bn; docs/ARCHITECTURE.md §8), plus one
-  // route whose content stays English, so the frame around English content is exercised too. These
-  // sixteen paths add 32 checks to every total quoted in the notes above.
-  ...["hi", "bn"].flatMap((locale) =>
+  // The translated routes in every served language (app/locale/[lang]; docs/ARCHITECTURE.md §8), plus
+  // one route whose content stays English, so the frame around English content is exercised too. Eight
+  // paths per language: with Hindi and Bengali, sixteen paths and 32 checks in every total quoted in the
+  // notes above, and 16 more for each language switched on.
+  ...PREFIXED_LOCALES.flatMap((locale) =>
     ["", "/about", "/research", "/people", "/contact", "/craft-explorer", "/newsletter", "/news"].map(
       (path) => `/${locale}${path}`
     )
@@ -316,9 +318,12 @@ const PUBLIC_404 = [
   `/research/${MARKER}-none`,
   `/publications/${MARKER}-none`,
   `/craft-explorer/${MARKER}-none`,
-  // The same two failures in the language twins, which have their own not-found boundary (two more checks).
-  `/hi/${MARKER}-no-such-page`,
-  `/bn/news/${MARKER}-none`
+  // The same two failures in the language pages, which have their own not-found boundary: a missing
+  // page in the first served language and a missing record in each other one (two checks with Hindi
+  // and Bengali).
+  ...PREFIXED_LOCALES.map((locale, index) =>
+    index === 0 ? `/${locale}/${MARKER}-no-such-page` : `/${locale}/news/${MARKER}-none`
+  )
 ];
 
 const STUDIO_SCREENS = [
@@ -499,6 +504,40 @@ async function main(): Promise<void> {
         status === 200
           ? "returned 200 — a SOFT-404: the page renders 404 content with a success status (contract §13a)"
           : `expected 404, got ${status}`
+      );
+    }
+
+    /*
+     * ── 1a. Every served language's document, and its one address ───────────
+     *
+     * Each language's home is served with its own `<html lang>` and direction, rendered by the server
+     * (English with no `dir` at all, as it always was), and the internal address a language page is
+     * rendered at (`/locale/<code>/…`, next.config.ts) sends a reader to the public one rather than
+     * serving the page twice. One check per language, plus one per language but English: five with
+     * English, Hindi and Bengali.
+     */
+    for (const locale of LOCALES) {
+      const path = locale === "en" ? "/" : `/${locale}`;
+      const { text } = await request(path);
+      const html = /<html\b[^>]*>/.exec(text)?.[0] ?? "";
+      const lang = /\slang="([^"]*)"/.exec(html)?.[1] ?? null;
+      const dir = /\sdir="([^"]*)"/.exec(html)?.[1] ?? null;
+      const wantDir = locale === "en" ? null : localeDir(locale);
+      check(
+        lang === localeTag(locale) && dir === wantDir,
+        `GET ${path} is drawn as ${localeTag(locale)}`,
+        `expected <html lang="${localeTag(locale)}"${wantDir ? ` dir="${wantDir}"` : ""}>, got ${html || "no <html> tag"}`
+      );
+    }
+    for (const locale of PREFIXED_LOCALES) {
+      const path = `/${LOCALE_SEGMENT}/${locale}/about`;
+      const response = await fetch(`${base}${path}`, { redirect: "manual" });
+      await response.body?.cancel();
+      const location = response.headers.get("location") ?? "";
+      check(
+        response.status === 308 && new URL(location, base).pathname === `/${locale}/about`,
+        `GET ${path} redirects to /${locale}/about`,
+        `expected a permanent redirect to /${locale}/about, got ${response.status}${location ? ` to ${location}` : ""}`
       );
     }
 

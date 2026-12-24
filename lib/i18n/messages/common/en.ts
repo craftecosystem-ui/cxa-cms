@@ -1,7 +1,8 @@
 /**
- * Words used across the whole site. Each message area is a folder of `en.ts`, `hi.ts` and `bn.ts`, so
- * a client component that needs the English default imports `en.ts` alone and the other two never
- * reach its bundle. `hi.ts` and `bn.ts` are typed against this file (lib/i18n/messages/types.ts).
+ * Words used across the whole site. Each message area is a folder of `en.ts` and one `<code>.ts` per
+ * language, so a client component that needs the English default imports `en.ts` alone and no other
+ * language reaches its bundle. Each translation is typed against this file (lib/i18n/messages/types.ts)
+ * and checked against it by `npm run messages-check`.
  */
 export const en = {
   home: "Home",
@@ -12,5 +13,9 @@ export const en = {
     title: "Language of this site",
     close: "Close language settings",
     remembered: "Your choice is kept in this browser."
+  },
+  inEnglish: {
+    some: "Some of this page's text is in English.",
+    all: "This page's text is in English."
   }
 };

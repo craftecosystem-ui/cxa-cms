@@ -67,7 +67,7 @@ import { CineLine } from "@/components/sections/lazy-islands";
 import { CinematicScrollStage } from "@/components/sections/lazy-islands";
 import { PointerDrift } from "@/components/sections/lazy-islands";
 import { CraftPhoto } from "@/components/site/CraftPhoto";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { craftImage, type CraftImage } from "@/lib/media/craft-imagery";
 import { craftSheet, type CraftSheet } from "@/lib/media/craft-sheets";
@@ -1187,7 +1187,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE }: CinematicS
               <KolamMark cols={5} rows={3} className="mx-auto w-24 text-gold-300/70 sm:w-28" />
               <p className={cn(KICKER, "mt-8")}>{story.iit}</p>
               {english ? (
-                <div lang={english} className="contents">
+                <div lang={english} dir={isRtl(locale) ? "ltr" : undefined} data-lang-frame="" className="contents">
                   <CentreName />
                 </div>
               ) : (

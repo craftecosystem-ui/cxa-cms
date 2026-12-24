@@ -1,26 +1,40 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
-import { localizeHref, type PrefixedLocale } from "@/lib/i18n/locales";
+import { localeTag, localizeHref, type PrefixedLocale } from "@/lib/i18n/locales";
+import { en as errorsEn } from "@/lib/i18n/messages/errors/en";
 
 /**
- * The frame of a Hindi or Bengali page: the element that carries `lang`, and the one place that
- * keeps a reader inside the language they chose.
+ * The frame of a page in any language but English: the element that carries `lang`, and the one place
+ * that keeps a reader inside the language they chose.
  *
  * Hundreds of links across the site are written as English paths (`/people/${slug}`), and threading
  * a locale through every one of them would touch every component. Instead, inside this frame, every
- * internal page link is rewritten to its `/hi` or `/bn` address once it is on screen — so hovering,
+ * internal page link is rewritten to its `/hi` (or other language's) address once it is on screen — so hovering,
  * copying and opening in a new tab all give the localized URL — and a plain click is routed there
  * too, because `next/link` navigates to the href it was given rather than the one in the DOM. A link
  * carrying `hreflang` (the language switcher) is left exactly as written. The navigation, footer and
  * key pages are rendered with localized hrefs on the server already; this is the safety net under
  * everything else.
  *
- * `<html lang>` is written by the boot script before first paint (lib/i18n/boot.ts); this keeps it
+ * `<html lang>` is rendered by the language root layout (app/locale/[lang]/layout.tsx); this keeps it
  * right across client-side navigation, and puts it back to English when the reader leaves.
+ *
+ * It also hands the error boundary its words. `app/locale/[lang]/error.tsx` is a Client Component that
+ * receives no params, and importing every language's catalogue into it would ship them all to every
+ * reader; it reads the frame's slice instead, which the server already rendered in the language.
  */
+
+export type ErrorStrings = typeof errorsEn.error;
+
+const ErrorStringsContext = createContext<ErrorStrings>(errorsEn.error);
+
+/** The error panel's words in the page's language; English outside a language frame. */
+export function useFrameErrorStrings(): ErrorStrings {
+  return useContext(ErrorStringsContext);
+}
 
 const REWRITTEN = "data-locale-href";
 
@@ -32,10 +46,12 @@ function eligible(anchor: HTMLAnchorElement): boolean {
 
 export function LocaleFrame({
   locale,
+  errorStrings,
   className,
   children
 }: {
   locale: PrefixedLocale;
+  errorStrings: ErrorStrings;
   className?: string;
   children: ReactNode;
 }) {
@@ -43,7 +59,7 @@ export function LocaleFrame({
   const router = useRouter();
 
   useEffect(() => {
-    document.documentElement.lang = locale;
+    document.documentElement.lang = localeTag(locale);
     return () => {
       document.documentElement.lang = "en";
     };
@@ -114,8 +130,8 @@ export function LocaleFrame({
   }, [locale, router]);
 
   return (
-    <div ref={ref} lang={locale} className={className}>
-      {children}
+    <div ref={ref} lang={localeTag(locale)} className={className}>
+      <ErrorStringsContext.Provider value={errorStrings}>{children}</ErrorStringsContext.Provider>
     </div>
   );
 }

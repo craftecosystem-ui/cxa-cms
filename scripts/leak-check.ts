@@ -71,6 +71,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { isLive, type PublishableFields } from "../lib/content";
+import { PREFIXED_LOCALES } from "../lib/i18n/locales";
 
 const prisma = createScriptClient();
 
@@ -130,8 +131,8 @@ const PUBLIC_PATHS = [
   `/api/public/search?q=${MARKER}`,
   `/api/public/suggest?q=${MARKER}`,
   "/api/public/stats",
-  // The same listings in Hindi and Bengali, which read the same records through the same filters.
-  ...["hi", "bn"].flatMap((locale) =>
+  // The same listings in every served language, which read the same records through the same filters.
+  ...PREFIXED_LOCALES.flatMap((locale) =>
     ["", "/about", "/research", "/people", "/craft-explorer", "/projects", "/news", "/events"].map(
       (path) => `/${locale}${path}`
     )

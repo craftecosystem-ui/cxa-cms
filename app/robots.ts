@@ -126,8 +126,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
           "/api/",
           // (b) A search results page is an infinite URL space and none of it is original content.
           "/search",
-          "/hi/search",
-          "/bn/search",
+          ...PREFIXED_LOCALES.map((locale) => `/${locale}/search`),
           // (c) Preview links carry a token and render unpublished drafts.
           "/preview",
           /*
@@ -151,7 +150,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
            */
           NEWSLETTER_CONFIRM_PATH,
           NEWSLETTER_UNSUBSCRIBE_PATH,
-          // The same three in Hindi and Bengali (app/hi, app/bn).
+          // The same two in every served language (app/locale/[lang]).
           ...PREFIXED_LOCALES.flatMap((locale) => [
             `/${locale}${NEWSLETTER_CONFIRM_PATH}`,
             `/${locale}${NEWSLETTER_UNSUBSCRIBE_PATH}`

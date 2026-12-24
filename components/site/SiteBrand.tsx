@@ -49,7 +49,7 @@ import { useRef, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, localizeHref, publicPathname, type Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 import type { BrandingSettings } from "@/lib/settings/schema";
 
@@ -138,7 +138,7 @@ export function SiteBrand({
   const home = localizeHref("/", locale);
   const nameLang = locale === DEFAULT_LOCALE ? undefined : "en";
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
 
   // Refs, not state: the count is read and written inside one event handler and rendered nowhere, so
   // storing it in state would re-render the footer six times on the way to opening a door.

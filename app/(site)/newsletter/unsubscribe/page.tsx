@@ -56,8 +56,8 @@ import { StateNotice } from "../StateNotice";
  * ⚠ `noIndex`. The URL carries a signed token. A crawler that indexed it would publish a working
  * unsubscribe link for a real person's address in a search result — where anybody could use it.
  *
- * A non-English subscriber's own messages link to that language's twin of this page
- * (`/hi/newsletter/unsubscribe`, say), and the twins render it in that language
+ * A non-English subscriber's own messages link to this page in that language
+ * (`/hi/newsletter/unsubscribe`, say), which renders it in that language
  * (`PRIVATE_TRANSLATED_ROUTES` in lib/i18n/locales.ts) — still `noIndex`, with the English canonical and no
  * sitemap entry. An issue is in English, so its link opens this English page; the form posts with
  * `?locale=`, and once the handler finds the subscriber it answers on their own language's page.

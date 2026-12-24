@@ -8,6 +8,7 @@ import {
   LOCALES,
   LOCALE_META,
   isTranslatedRoute,
+  localeTag,
   localizeHref,
   type Locale
 } from "@/lib/i18n/locales";
@@ -61,14 +62,15 @@ export function absoluteUrl(path: string): string {
 
 /**
  * A translated route's metadata in `locale`: its own canonical URL, and the hreflang alternates that
- * tie the three language versions together — on every one of them, English included, because Google
- * ignores alternates that are not returned. `x-default` is the English page. Routes outside
+ * tie every served language's version together (`LOCALES`, by BCP 47 tag) — on every one of them,
+ * English included, because Google ignores alternates that are not returned. `x-default` is the
+ * English page. Routes outside
  * `TRANSLATED_ROUTES` get nothing here and keep the English canonical (docs/ARCHITECTURE.md §8).
  */
 export function withLanguageAlternates(base: Metadata, englishPath: string, locale: Locale): Metadata {
   if (!isTranslatedRoute(englishPath)) return base;
   const languages: Record<string, string> = {};
-  for (const code of LOCALES) languages[code] = absoluteUrl(localizeHref(englishPath, code));
+  for (const code of LOCALES) languages[localeTag(code)] = absoluteUrl(localizeHref(englishPath, code));
   languages["x-default"] = absoluteUrl(englishPath);
   const canonical =
     locale === DEFAULT_LOCALE

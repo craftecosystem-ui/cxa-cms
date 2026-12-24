@@ -25,7 +25,7 @@ import type { PersonKind } from "@prisma/client";
 import { EntityCard, type EntityCardHeadingLevel } from "@/components/site/EntityCard";
 import { TagList } from "@/components/site/TagList";
 import { fill } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, isRtl, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { PERSON_KIND_LABELS } from "@/lib/people/groups";
 import type { Picture } from "@/lib/media/screens";
@@ -243,7 +243,7 @@ export function PersonCard({
           locale === DEFAULT_LOCALE ? (
             tagList
           ) : (
-            <div lang="en" className="contents">
+            <div lang="en" dir={isRtl(locale) ? "ltr" : undefined} data-lang-frame="" className="contents">
               {tagList}
             </div>
           )

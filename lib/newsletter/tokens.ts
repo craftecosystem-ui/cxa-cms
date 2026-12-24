@@ -305,8 +305,8 @@ export const NEWSLETTER_TOKEN_QUERY_KEY = "token";
  * One constant per address, imported by the page that answers it as well as by the builder that writes
  * it, is what makes the two impossible to move apart.
  *
- * `locale` is the subscriber's language: outside English the link opens that language's twin
- * of the page (`/hi/newsletter/confirm`). English, the default, is the address it always was.
+ * `locale` is the subscriber's language: outside English the link opens the page in that
+ * language (`/hi/newsletter/confirm`). English, the default, is the address it always was.
  */
 export function newsletterConfirmUrl(token: string, locale: Locale = DEFAULT_LOCALE): string {
   return `${siteUrl()}${localizeHref(NEWSLETTER_CONFIRM_PATH, locale)}?${NEWSLETTER_TOKEN_QUERY_KEY}=${encodeURIComponent(token)}`;

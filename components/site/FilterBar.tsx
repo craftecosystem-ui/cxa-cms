@@ -52,6 +52,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { fill } from "@/lib/i18n/format";
+import { publicPathname } from "@/lib/i18n/locales";
 import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
 import { cn } from "@/lib/utils";
 
@@ -223,7 +224,7 @@ function FilterBarControls({
    * quick, because the state simply never has time to be seen.
    */
   const [isNavigating, startNavigation] = useTransition();
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
   const params = useSearchParams();
   const uid = useId();
 

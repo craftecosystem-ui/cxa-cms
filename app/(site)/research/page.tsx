@@ -59,7 +59,7 @@ import { liveStatusWhere } from "@/lib/content";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, plural } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, isRtl, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { getMessages, type Messages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { prisma } from "@/lib/db";
@@ -489,6 +489,10 @@ function buildNoLinesNote(
  */
 function ResearchAreaCard({ area, locale, text }: { area: AreaCardRow; locale: Locale; text: ResearchText }) {
   const recordLang = area.inEnglish ? "en" : undefined;
+  // An English record on a language page: set left to right on a right-to-left one, and marked so the
+  // page's line about English text shows (components/site/EnglishNotice.tsx).
+  const recordDir = recordLang && isRtl(locale) ? "ltr" : undefined;
+  const recordFrame = recordLang ? "" : undefined;
   const accent = accentOf(area.accentColor);
   // A deterministic id: a Server Component has no `useId`, and `aria-labelledby` needs one.
   const titleId = `research-area-${stableHash(area.slug).toString(36)}`;
@@ -524,6 +528,8 @@ function ResearchAreaCard({ area, locale, text }: { area: AreaCardRow; locale: L
         <h2
           id={titleId}
           lang={recordLang}
+          dir={recordDir}
+          data-lang-frame={recordFrame}
           className="display-title mt-5 text-balance text-lg leading-snug transition-colors group-hover:text-purple-700"
         >
           {area.title}
@@ -532,7 +538,7 @@ function ResearchAreaCard({ area, locale, text }: { area: AreaCardRow; locale: L
         {area.summary ? (
           // Truncated on the SERVER. A CSS line clamp hides text from sighted readers while leaving it
           // in the accessibility tree, so the two disagree about what the card says.
-          <p lang={recordLang} className="mt-2 text-sm leading-relaxed text-ink-500">
+          <p lang={recordLang} dir={recordDir} data-lang-frame={recordFrame} className="mt-2 text-sm leading-relaxed text-ink-500">
             {truncateWords(area.summary, 160)}
           </p>
         ) : null}

@@ -7,13 +7,13 @@ import { requireCapability } from "@/lib/auth/current-user";
 import { mutateWithHistory } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { docText, isRichDoc, needsTranslation, normaliseText, sourceKey, type RichDoc } from "@/lib/i18n/content";
-import { LOCALE_META, PREFIXED_LOCALES } from "@/lib/i18n/locales";
+import { LOCALE_META, PREFIXED_LOCALES, type PrefixedLocale } from "@/lib/i18n/locales";
 import { canManageStructure } from "@/lib/permissions";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
 import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
 
 /**
- * One Hindi or Bengali translation of one piece of the site's English (`ContentTranslation`), saved
+ * One translation, in a served language, of one piece of the site's English (`ContentTranslation`), saved
  * from the studio's Translations screen (app/studio/translations).
  *
  * The client sends the English exactly as the screen showed it and this route derives the key with
@@ -45,7 +45,7 @@ const Body = z.object({
 
 const PERMISSION_MESSAGE = "Translating the site needs editor access or higher. An administrator can raise yours.";
 
-function labelFor(locale: "hi" | "bn", english: string): string {
+function labelFor(locale: PrefixedLocale, english: string): string {
   const line = normaliseText(english);
   return `${LOCALE_META[locale].englishName}: ${line.length > 80 ? `${line.slice(0, 79)}…` : line}`;
 }

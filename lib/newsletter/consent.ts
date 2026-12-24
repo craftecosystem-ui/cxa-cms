@@ -76,19 +76,30 @@ const CONSENT_TEXTS: Readonly<Record<string, string>> = {
     "বন্ধ করার একটি লিংক থাকবে — যা কোথাও সাইন ইন না করেই কাজ করে।"
 };
 
-/** The wording in force for each language of the site. English is `CURRENT_CONSENT_VERSION`. */
-const CONSENT_VERSION_BY_LOCALE: Readonly<Record<Locale, string>> = {
+/**
+ * The wording in force for each language of the site. English is `CURRENT_CONSENT_VERSION`.
+ *
+ * Partial, so switching a language on never waits on this file: a language with no wording of its own
+ * shows the English one, under `lang="en"`, and records the English version — what somebody agreed to
+ * is always exactly what they were shown. Add the language's wording (append-only, above) and its
+ * version here to change that.
+ */
+const CONSENT_VERSION_BY_LOCALE: Readonly<Partial<Record<Locale, string>>> = {
   en: CURRENT_CONSENT_VERSION,
   hi: "2026-12-24.hi",
   bn: "2026-12-24.bn"
 };
 
-/** The version and wording a page in `locale` shows, so the form posts the one it displayed. */
-export function currentConsentFor(locale: Locale): { version: string; text: string } {
-  const version = CONSENT_VERSION_BY_LOCALE[locale];
+/**
+ * The version and wording a page in `locale` shows, so the form posts the one it displayed, and the
+ * language that wording is in (`locale`, or English where the language has none yet).
+ */
+export function currentConsentFor(locale: Locale): { version: string; text: string; locale: Locale } {
+  const own = CONSENT_VERSION_BY_LOCALE[locale];
+  const version = own ?? CURRENT_CONSENT_VERSION;
   const text = CONSENT_TEXTS[version];
   if (!text) throw new Error(`No consent wording is registered for version "${version}".`);
-  return { version, text };
+  return { version, text, locale: own ? locale : "en" };
 }
 
 /**

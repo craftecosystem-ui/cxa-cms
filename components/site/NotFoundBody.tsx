@@ -24,7 +24,7 @@ import { en } from "@/lib/i18n/messages/errors/en";
  *
  * There is no app-wide root layout (app/root-document.tsx), and Next will not build a root
  * `app/not-found.tsx` without one, so the boundaries are `app/(site)/not-found.tsx`,
- * `app/hi/not-found.tsx`, `app/bn/not-found.tsx` and `app/studio/not-found.tsx`. Next inserts a
+ * `app/locale/[lang]/not-found.tsx` (every language but English) and `app/studio/not-found.tsx`. Next inserts a
  * not-found boundary at the SEGMENT THAT OWNS THE FILE, inside that segment's layout, so each renders
  * within its own frame. On the site `<main class="page-top">` above it has already paid
  * `--nav-clearance` (contract §7), and the studio has no floating header, so no copy adds `page-top`.
