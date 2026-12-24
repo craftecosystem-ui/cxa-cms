@@ -63,12 +63,12 @@
 export const EMAIL_MAX_LENGTH = 254;
 
 /**
- * A shape test, not a validator — the same permissive pattern the contact form uses, and for the
+ * A shape test, not a validator — the contact form's permissive pattern, less `<>()[]\,;:"`, and for the
  * same reason set out there: every stricter regular expression anybody writes rejects a real address
  * somewhere, and refusing a correct address is a worse failure than a bounced message. The authority
  * on whether an address is deliverable is the mail server, and nothing here can stand in for it.
  */
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_SHAPE = /^[^\s@<>()[\]\\,;:"\p{Cc}]+@[^\s@<>()[\]\\,;:"\p{Cc}]+\.[^\s@<>()[\]\\,;:"\p{Cc}]{2,}$/u;
 
 /**
  * The normalised identity for an address, or `null` when the input is not addressable at all.
