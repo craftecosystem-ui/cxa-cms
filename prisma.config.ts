@@ -3,6 +3,8 @@ import { existsSync } from "node:fs";
 import { defineConfig, postgres17, postgresDriver, prisma7Schema } from "@prisma/orm-postgres/config";
 import { definePrismaConfig } from "prisma/config";
 
+import { cliConnectionString } from "./lib/prisma-adapter";
+
 /**
  * The Prisma 8 CLI's configuration, read by `prisma`: which schema is the contract, where the emitted
  * contract goes, and which database `prisma db …` talks to.
@@ -19,6 +21,10 @@ import { definePrismaConfig } from "prisma/config";
  * environment wins. The CLI connects over `DIRECT_DATABASE_URL`, falling back to `DATABASE_URL`, for the
  * reason docs/DEPLOYMENT.md §1.4 gives. `contract emit` needs no database, so the connection is left out
  * when neither is set.
+ *
+ * THE CLI VERIFIES THE DATABASE'S CERTIFICATE AS THE APPLICATION DOES. The URL goes through
+ * `cliConnectionString` (lib/prisma-adapter.ts), which points node-postgres at a file holding the roots
+ * the application trusts, so `sslmode=require` means a verified connection here too.
  */
 if (existsSync(".env")) process.loadEnvFile(".env");
 
@@ -29,6 +35,6 @@ export default definePrismaConfig({
     contract: prisma7Schema("prisma/schema.prisma", {
       requiredCapabilities: [...postgres17, ...postgresDriver]
     }),
-    ...(url ? { db: { connection: url } } : {})
+    ...(url ? { db: { connection: cliConnectionString(url) } } : {})
   })
 });

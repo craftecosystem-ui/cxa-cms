@@ -1,0 +1,354 @@
+#!/usr/bin/env bash
+# The Prisma 7 → Prisma 8 migration handover, rehearsed on a throwaway copy of production's STRUCTURE.
+# Run by CI's `rehearse-handover` job (.github/workflows/ci.yml), one phase per step:
+#
+#   rehearse-handover.sh dump      read production's structure (needs PROD_DATABASE_URL; read-only)
+#   rehearse-handover.sh restore   rebuild it in the job's own Postgres 17
+#   rehearse-handover.sh handover  run the production sequence on it and check everything it must keep
+#
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+# NO VISITOR DATA LEAVES PRODUCTION, AND NOTHING IS WRITTEN TO IT. `dump` takes `pg_dump --schema-only`
+# of schema `public` (tables, indexes — the full-text and trigram ones included — functions, triggers,
+# row-level security and its policies, grants), the rows of `_prisma_migrations` and nothing else, plus
+# the extensions, the event triggers that are not Supabase's own, and the default privileges of the
+# role the site connects as, read from the catalogues. pg_dump reads in a READ ONLY transaction. The
+# files stay on the runner: nothing is uploaded and no SQL is printed, only names and counts. The
+# repository is public and so is this log.
+#
+# THE COPY CONNECTS AS A ROLE LIKE SUPABASE'S `postgres`: `deployer` is not a superuser, owns what it
+# restores, and is what the CLI and the application use, so row-level security and grants behave as they
+# do in production. `anon`, `authenticated` and `service_role` exist, as on Supabase.
+#
+# THE SEQUENCE IS PRODUCTION'S: `prisma7 migrate deploy` (this release's Prisma 7 migrations), then
+# scripts/ops/migrate-database.ts, which signs and migrates. On the way it checks:
+#   • the copy matches production (policies, indexes, row-level security, grants of schema public);
+#   • `prisma db migrate` straight after `prisma db sign` changes nothing;
+#   • backing out (DROP SCHEMA prisma) returns the database exactly to its state before signing;
+#   • the deploy script's whole effect is the new schema `prisma`, and its second run changes nothing;
+#   • every policy, index, extension and event trigger the release's migrations left is still there;
+#   • `anon`, `authenticated` and PUBLIC have no privilege on schema `prisma` or anything in it, every
+#     table there has row-level security, and `deployer` still reads and writes it.
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+set -euo pipefail
+
+phase="${1:?usage: rehearse-handover.sh dump|restore|handover}"
+W="${RUNNER_TEMP:?RUNNER_TEMP is not set}/rehearsal"
+IMAGE="postgres:17"
+LOCAL_SUPER="postgresql://postgres:postgres@127.0.0.1:5432/rehearsal"
+LOCAL_DEPLOYER="postgresql://deployer:deployer@127.0.0.1:5432/rehearsal"
+mkdir -p "$W"
+
+pgtool() {
+  docker run --rm --network host -v "$W:/work" -w /work "$IMAGE" "$@"
+}
+
+fail() {
+  echo "::error title=Handover rehearsal::$*"
+  exit 1
+}
+
+# The catalogue lines two databases are compared on: policies, indexes, row-level security and the
+# grants of every schema but `prisma` (and Postgres's own). Owner-independent, so production's and
+# the copy's lines match.
+CATALOGUE_SQL="
+SELECT line FROM (
+  SELECT format('policy | %s.%s | %s | %s | %s | %s | %s | %s', schemaname, tablename, policyname, permissive,
+                array_to_string(roles, ','), cmd, coalesce(qual, ''), coalesce(with_check, '')) AS line
+    FROM pg_policies WHERE schemaname = ANY(:'schemas'::text[])
+  UNION ALL
+  SELECT format('index | %s.%s | %s', schemaname, indexname, indexdef)
+    FROM pg_indexes WHERE schemaname = ANY(:'schemas'::text[])
+  UNION ALL
+  SELECT format('rls | %s.%s | %s | %s', n.nspname, c.relname, c.relrowsecurity, c.relforcerowsecurity)
+    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+   WHERE c.relkind IN ('r', 'p') AND n.nspname = ANY(:'schemas'::text[])
+  UNION ALL
+  SELECT format('grant | %s.%s | %s | %s', n.nspname, c.relname,
+                CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END, a.privilege_type)
+    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace, aclexplode(c.relacl) a
+   WHERE n.nspname = ANY(:'schemas'::text[]) AND a.grantee <> c.relowner
+  UNION ALL
+  SELECT format('schema grant | %s | %s | %s', n.nspname,
+                CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END, a.privilege_type)
+    FROM pg_namespace n, aclexplode(n.nspacl) a
+   WHERE n.nspname = ANY(:'schemas'::text[]) AND a.grantee <> n.nspowner
+) lines ORDER BY line"
+
+# psql interpolates `:'schemas'` only in a file, never in `-c`.
+printf '%s;\n' "$CATALOGUE_SQL" > "$W/catalogue.sql"
+
+catalogue() {
+  local url="$1" schemas="$2" out="$3"
+  pgtool psql "$url" -X -q -At -v ON_ERROR_STOP=1 -v schemas="$schemas" -f /work/catalogue.sql > "$W/$out"
+}
+
+# Every schema of the database except Postgres's own and `prisma`.
+other_schemas() {
+  pgtool psql "$LOCAL_SUPER" -X -q -At -v ON_ERROR_STOP=1 -c \
+    "SELECT '{' || string_agg(nspname, ',') || '}' FROM pg_namespace WHERE nspname NOT IN ('pg_catalog', 'information_schema', 'pg_toast', 'prisma') AND nspname NOT LIKE 'pg_temp%' AND nspname NOT LIKE 'pg_toast_temp%'"
+}
+
+snapshot() {
+  local name="$1"
+  pgtool pg_dump "$LOCAL_SUPER" --schema-only --no-owner --quote-all-identifiers -f "/work/$name.sql"
+  pgtool pg_dump "$LOCAL_SUPER" --data-only --schema=prisma --quote-all-identifiers -f "/work/$name.prisma-data.sql" 2>/dev/null || true
+  catalogue "$LOCAL_SUPER" "$(other_schemas)" "$name.catalogue"
+  pgtool psql "$LOCAL_SUPER" -X -q -At -v ON_ERROR_STOP=1 -c \
+    "SELECT format('extension | %s | %s', extname, extnamespace::regnamespace) FROM pg_extension ORDER BY 1" > "$W/$name.extensions"
+  pgtool psql "$LOCAL_SUPER" -X -q -At -v ON_ERROR_STOP=1 -c \
+    "SELECT format('event trigger | %s | %s | %s | %s', evtname, evtevent, evtenabled, evtfoid::regprocedure) FROM pg_event_trigger ORDER BY 1" > "$W/$name.event-triggers"
+  echo "snapshot $name: $(grep -c '^-- Name:' "$W/$name.sql") objects, $(wc -l < "$W/$name.catalogue") catalogue lines"
+}
+
+same() {
+  local a="$1" b="$2" what="$3"
+  if ! cmp -s "$W/$a" "$W/$b"; then
+    diff "$W/$a" "$W/$b" | sed -n '1,40p' | sed 's/^/    /' || true
+    fail "$what: $a and $b differ"
+  fi
+  echo "✓ $what"
+}
+
+case "$phase" in
+  dump)
+    : "${PROD_DATABASE_URL:?PROD_DATABASE_URL is not set}"
+    npx tsx -e 'import { DATABASE_TRUST } from "./lib/prisma-adapter"; process.stdout.write(DATABASE_TRUST.join("\n") + "\n")' > "$W/trust.pem"
+
+    # Production's session pooler (port 5432 of the same host: pg_dump needs one session), as libpq
+    # environment variables in a file only this phase reads. The user carries the project reference and
+    # is masked with the password.
+    W="$W" node -e '
+      const u = new URL(process.env.PROD_DATABASE_URL);
+      const user = decodeURIComponent(u.username), password = decodeURIComponent(u.password);
+      console.log(`::add-mask::${user}`);
+      console.log(`::add-mask::${password}`);
+      const env = { PGHOST: u.hostname, PGPORT: "5432", PGUSER: user, PGPASSWORD: password,
+        PGDATABASE: decodeURIComponent(u.pathname.slice(1)) || "postgres", PGSSLMODE: "verify-full",
+        PGSSLROOTCERT: "/work/trust.pem", PGAPPNAME: "cxa-handover-rehearsal" };
+      require("node:fs").writeFileSync(process.env.W + "/prod.env",
+        Object.entries(env).map(([k, v]) => `${k}=${v}`).join("\n") + "\n", { mode: 0o600 });
+    '
+    trap 'rm -f "$W/prod.env"' EXIT
+    prod() { docker run --rm --network host --env-file "$W/prod.env" -v "$W:/work" -w /work "$IMAGE" "$@"; }
+    prodsql() { prod psql -X -q -At -v ON_ERROR_STOP=1 -c "BEGIN TRANSACTION READ ONLY; $1; COMMIT"; }
+
+    echo "production: PostgreSQL $(prodsql 'SHOW server_version'), connecting as $(prodsql 'SELECT current_user')"
+    prodsql "SELECT format('extension | %s | %s', extname, extnamespace::regnamespace) FROM pg_extension ORDER BY 1" > "$W/prod.extensions"
+    echo "extensions:"; sed 's/^/  /' "$W/prod.extensions"
+
+    # Event triggers that are not Supabase's own, with their functions when those live outside schema
+    # public (pg_dump of public carries the rest).
+    prodsql "
+      SELECT format('event trigger | %s | %s | %s | %s | owner %s', e.evtname, e.evtevent, e.evtenabled, e.evtfoid::regprocedure, pg_get_userbyid(e.evtowner))
+        FROM pg_event_trigger e ORDER BY 1" > "$W/prod.event-triggers.all"
+    echo "event triggers:"; sed 's/^/  /' "$W/prod.event-triggers.all"
+    prodsql "
+      SELECT string_agg(stmt, E'\n' ORDER BY evtname) FROM (
+        SELECT e.evtname,
+               CASE WHEN n.nspname <> 'public'
+                    THEN format(E'CREATE SCHEMA IF NOT EXISTS %I;\n', n.nspname) || pg_get_functiondef(f.oid) || E';\n'
+                    ELSE '' END
+               || format(E'CREATE EVENT TRIGGER %I ON %s%s EXECUTE FUNCTION %s;\n', e.evtname, e.evtevent,
+                         CASE WHEN e.evttags IS NULL THEN ''
+                              ELSE format(' WHEN TAG IN (%s)', (SELECT string_agg(quote_literal(t), ', ') FROM unnest(e.evttags) t)) END,
+                         f.oid::regprocedure)
+               || CASE e.evtenabled WHEN 'D' THEN format(E'ALTER EVENT TRIGGER %I DISABLE;\n', e.evtname)
+                                    WHEN 'R' THEN format(E'ALTER EVENT TRIGGER %I ENABLE REPLICA;\n', e.evtname)
+                                    WHEN 'A' THEN format(E'ALTER EVENT TRIGGER %I ENABLE ALWAYS;\n', e.evtname)
+                                    ELSE '' END AS stmt
+          FROM pg_event_trigger e JOIN pg_proc f ON f.oid = e.evtfoid JOIN pg_namespace n ON n.oid = f.pronamespace
+         WHERE pg_get_userbyid(e.evtowner) <> 'supabase_admin') s" > "$W/prod.event-triggers.sql"
+
+    # The default privileges of the role the site connects as, with that role left as a placeholder:
+    # in the copy it is `deployer`. A global entry replaces Postgres's built-in default, so it starts
+    # by taking PUBLIC's away and then grants what the entry holds.
+    prodsql "
+      WITH d AS (
+        SELECT d.*, CASE d.defaclobjtype WHEN 'r' THEN 'TABLES' WHEN 'S' THEN 'SEQUENCES' WHEN 'f' THEN 'FUNCTIONS'
+                                         WHEN 'T' THEN 'TYPES' WHEN 'n' THEN 'SCHEMAS' END AS objects,
+               CASE WHEN d.defaclnamespace = 0 THEN '' ELSE ' IN SCHEMA ' || quote_ident(d.defaclnamespace::regnamespace::text) END AS scope
+          FROM pg_default_acl d WHERE d.defaclrole = (SELECT oid FROM pg_roles WHERE rolname = current_user))
+      SELECT format('ALTER DEFAULT PRIVILEGES FOR ROLE \"{{DEPLOYER}}\"%s REVOKE ALL ON %s FROM PUBLIC;', scope, objects)
+        FROM d WHERE defaclnamespace = 0
+      UNION ALL
+      SELECT format('ALTER DEFAULT PRIVILEGES FOR ROLE \"{{DEPLOYER}}\"%s GRANT %s ON %s TO %s;', scope, a.privilege_type, objects,
+                    CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(a.grantee)) END)
+        FROM d, aclexplode(d.defaclacl) a WHERE a.grantee <> d.defaclrole" > "$W/prod.default-acl.sql"
+    echo "default privileges of the site's role: $(wc -l < "$W/prod.default-acl.sql") statement(s)"
+
+    prod pg_dump --schema-only --no-owner --quote-all-identifiers --schema=public -f /work/prod-public.raw.sql
+    # Without the schema's default privileges: they name production's roles (`FOR ROLE "postgres"`), and
+    # the site's role's are reproduced for `deployer` from prod.default-acl.sql instead.
+    awk '
+      /^-- (Data for )?Name: .*; Type: DEFAULT ACL; / { held = ""; skip = 1; next }
+      /^-- (Data for )?Name: / { skip = 0 }
+      /^--$/ { if (held != "" && !skip) print held; held = $0; next }
+      { if (held != "") { if (!skip) print held; held = "" } if (!skip) print }
+      END { if (held != "" && !skip) print held }
+    ' "$W/prod-public.raw.sql" > "$W/prod-public.sql"
+    rm -f "$W/prod-public.raw.sql"
+    echo "default privileges left out of the schema dump: $(grep -c 'ALTER DEFAULT PRIVILEGES' "$W/prod-public.sql" || true) remain (must be 0)"
+    prod pg_dump --data-only --quote-all-identifiers --table=public._prisma_migrations -f /work/prod-prisma-migrations.sql
+    catalogue_prod() { prod psql -X -q -At -v ON_ERROR_STOP=1 -v schemas='{public}' -f /work/catalogue.sql; }
+    catalogue_prod > "$W/prod.catalogue"
+    echo "production schema public: $(grep -c '^-- Name:' "$W/prod-public.sql") objects; $(grep -c '^policy' "$W/prod.catalogue") policies, $(grep -c '^index' "$W/prod.catalogue") indexes ($(grep -c 'gin_trgm_ops' "$W/prod.catalogue") trigram, $(grep -ciE 'to_tsvector|tsvector' "$W/prod.catalogue") full-text), $(grep -c '| true |' <(grep '^rls' "$W/prod.catalogue")) tables with row-level security"
+    echo "_prisma_migrations rows: $(grep -c '^INSERT\|^[0-9a-f-]\{36\}' "$W/prod-prisma-migrations.sql" || true)"
+    ;;
+
+  restore)
+    psql_super() { pgtool psql "$LOCAL_SUPER" -X -q -v ON_ERROR_STOP=1 "$@"; }
+    psql_deployer() { pgtool psql "$LOCAL_DEPLOYER" -X -q -v ON_ERROR_STOP=1 "$@"; }
+
+    # Supabase's roles, the site's role, and any other role production's grants name.
+    roles=$( { cat "$W/prod-public.sql" "$W/prod.default-acl.sql"; } \
+      | grep -oE '(TO|FROM) "[A-Za-z_][A-Za-z0-9_$]*"' | sed -E 's/^(TO|FROM) "//; s/"$//' | sort -u)
+    psql_super -c "CREATE ROLE deployer LOGIN PASSWORD 'deployer' NOSUPERUSER NOCREATEROLE"
+    for role in anon authenticated service_role $roles; do
+      case "$role" in deployer|postgres|PUBLIC|'{{DEPLOYER}}') continue ;; esac
+      psql_super -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '$role') THEN CREATE ROLE \"$role\" NOLOGIN; END IF; END \$\$"
+    done
+    psql_super -c "GRANT CREATE ON DATABASE rehearsal TO deployer" -c "ALTER SCHEMA public OWNER TO deployer"
+
+    # Production's extensions, in their schemas, where this image has them. One the restore needs and
+    # the image lacks fails the restore below, loudly.
+    available=$(pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT name FROM pg_available_extensions")
+    while IFS='|' read -r _ name schema; do
+      name=$(echo "$name" | xargs); schema=$(echo "$schema" | xargs)
+      [ "$name" = "plpgsql" ] && continue
+      if grep -qx "$name" <<< "$available"; then
+        psql_super -c "CREATE SCHEMA IF NOT EXISTS \"$schema\"" -c "CREATE EXTENSION IF NOT EXISTS \"$name\" WITH SCHEMA \"$schema\""
+        echo "extension $name in $schema: created"
+      else
+        echo "extension $name in $schema: not in the postgres:17 image (Supabase's own); skipped"
+      fi
+    done < "$W/prod.extensions"
+
+    sed 's/{{DEPLOYER}}/deployer/g' "$W/prod.default-acl.sql" > "$W/default-acl.sql"
+    psql_super -f /work/default-acl.sql
+    # Restored by the superuser, which pg_dump's grants by other grantors need, then handed to
+    # `deployer` object by object, as production's objects belong to the site's role. (REASSIGN OWNED
+    # cannot move objects off the bootstrap superuser.) Extension members stay where they are.
+    psql_super -f /work/prod-public.sql
+    psql_super -f /work/prod-prisma-migrations.sql
+    psql_super -c "
+      DO \$\$
+      DECLARE r record;
+      BEGIN
+        FOR r IN SELECT c.oid::regclass AS o, c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                  WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
+                    AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e') LOOP
+          EXECUTE format('ALTER %s %s OWNER TO deployer',
+                         CASE r.relkind WHEN 'v' THEN 'VIEW' WHEN 'm' THEN 'MATERIALIZED VIEW' WHEN 'f' THEN 'FOREIGN TABLE' ELSE 'TABLE' END, r.o);
+        END LOOP;
+        FOR r IN SELECT c.oid::regclass AS o FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                  WHERE n.nspname = 'public' AND c.relkind = 'S' AND pg_get_userbyid(c.relowner) <> 'deployer'
+                    AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype IN ('a', 'i', 'e')) LOOP
+          EXECUTE format('ALTER SEQUENCE %s OWNER TO deployer', r.o);
+        END LOOP;
+        FOR r IN SELECT p.oid::regprocedure AS o, p.prokind FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                  WHERE n.nspname = 'public'
+                    AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e') LOOP
+          EXECUTE format('ALTER %s %s OWNER TO deployer', CASE r.prokind WHEN 'p' THEN 'PROCEDURE' WHEN 'a' THEN 'AGGREGATE' ELSE 'FUNCTION' END, r.o);
+        END LOOP;
+        FOR r IN SELECT t.oid::regtype AS o FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+                  WHERE n.nspname = 'public' AND t.typtype IN ('e', 'd', 'r')
+                    AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_type'::regclass AND d.objid = t.oid AND d.deptype = 'e') LOOP
+          EXECUTE format('ALTER TYPE %s OWNER TO deployer', r.o);
+        END LOOP;
+      END \$\$"
+    if [ -s "$W/prod.event-triggers.sql" ]; then psql_super -f /work/prod.event-triggers.sql; fi
+    echo "objects in schema public not owned by deployer (extension members): $(pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND pg_get_userbyid(c.relowner) <> 'deployer'")"
+
+    catalogue "$LOCAL_SUPER" '{public}' restored.catalogue
+    same prod.catalogue restored.catalogue "the copy has production's policies, indexes, row-level security and grants"
+    ;;
+
+  handover)
+    export DATABASE_URL="$LOCAL_DEPLOYER" DIRECT_DATABASE_URL="$LOCAL_DEPLOYER"
+    applied() { pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY 1"; }
+
+    snapshot S0
+    applied > "$W/S0.migrations"
+
+    echo "── prisma7 migrate deploy (this release's Prisma 7 migrations)"
+    npx --no-install prisma7 migrate deploy
+    snapshot S1
+    applied > "$W/S1.migrations"
+    echo "applied by this release:"; comm -13 "$W/S0.migrations" "$W/S1.migrations" | sed 's/^/  /'
+    echo "objects the release's migrations change (for review; not a failure):"
+    node scripts/ops/schema-diff.mjs "$W/S0.sql" "$W/S1.sql" | sed 's/^::error::/  release/' || true
+    removed=$(comm -23 <(sort "$W/S0.catalogue") <(sort "$W/S1.catalogue") || true)
+    if [ -n "$removed" ]; then echo "$removed" | sed 's/^/    /' | cut -c1-200; fail "this release's migrations removed or changed the catalogue lines above"; fi
+    echo "✓ the release's migrations removed no policy, index, row-level security flag or grant"
+
+    echo "── prisma db sign, then prisma db migrate, by hand"
+    npx --no-install prisma db sign --no-advance-ref
+    snapshot S1b
+    npx --no-install prisma db migrate --no-advance-ref
+    snapshot S1c
+    same S1b.sql S1c.sql "prisma db migrate straight after prisma db sign changes no schema"
+    cmp -s "$W/S1b.prisma-data.sql" "$W/S1c.prisma-data.sql" && echo "✓ … and no row in schema prisma" \
+      || echo "note: prisma db migrate rewrote rows in schema prisma (its bookkeeping); the schema is unchanged"
+    node scripts/ops/schema-diff.mjs "$W/S1.sql" "$W/S1b.sql" --only prisma
+
+    echo "── backing out: DROP SCHEMA prisma CASCADE"
+    pgtool psql "$LOCAL_DEPLOYER" -X -q -v ON_ERROR_STOP=1 -c "DROP SCHEMA prisma CASCADE"
+    snapshot S1d
+    same S1.sql S1d.sql "backing out returns the schema to its state before signing"
+    same S1.catalogue S1d.catalogue "… and its catalogue"
+
+    echo "── scripts/ops/migrate-database.ts, the production deploy step (unsigned path)"
+    npx tsx scripts/ops/migrate-database.ts | tee "$W/deploy-1.log"
+    grep -q "not signed by Prisma 8 yet" "$W/deploy-1.log" || fail "the first run did not take the unsigned path"
+    snapshot S2
+    node scripts/ops/schema-diff.mjs "$W/S1.sql" "$W/S2.sql" --only prisma
+    same S1.catalogue S2.catalogue "everything outside schema prisma is exactly as Prisma 7 left it"
+    same S1.extensions S2.extensions "every extension is still there"
+    same S1.event-triggers S2.event-triggers "every event trigger is still there, unchanged"
+    grep -q 'extension | pg_trgm' "$W/S2.extensions" || fail "pg_trgm is missing"
+    echo "✓ pg_trgm, $(grep -c 'gin_trgm_ops' "$W/S2.catalogue") trigram and $(grep -ciE 'tsvector' "$W/S2.catalogue") full-text index line(s), $(grep -c '^policy' "$W/S2.catalogue") policies kept"
+
+    echo "── scripts/ops/migrate-database.ts again (signed path)"
+    npx tsx scripts/ops/migrate-database.ts | tee "$W/deploy-2.log"
+    grep -q "signed by Prisma 8. Applying" "$W/deploy-2.log" || fail "the second run did not take the signed path"
+    snapshot S3
+    same S2.sql S3.sql "the second run changes no schema"
+
+    echo "── who may touch schema prisma"
+    pgtool psql "$LOCAL_SUPER" -X -q -At -v ON_ERROR_STOP=1 -c "
+      SELECT format('%s: usage %s, create %s', r, has_schema_privilege(r, 'prisma', 'USAGE'), has_schema_privilege(r, 'prisma', 'CREATE'))
+        FROM unnest(ARRAY['anon', 'authenticated', 'public', 'service_role', 'deployer']) r" | sed 's/^/  /'
+    leaks=$(pgtool psql "$LOCAL_SUPER" -X -q -At -v ON_ERROR_STOP=1 -c "
+      SELECT format('%s %s %s', r, p, c.oid::regclass)
+        FROM unnest(ARRAY['anon', 'authenticated', 'public']) r
+        CROSS JOIN pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) p
+       WHERE n.nspname = 'prisma' AND c.relkind IN ('r', 'p', 'v', 'm') AND has_table_privilege(r, c.oid, p)
+      UNION ALL
+      SELECT format('%s schema %s', r, p) FROM unnest(ARRAY['anon', 'authenticated', 'public']) r
+        CROSS JOIN unnest(ARRAY['USAGE', 'CREATE']) p WHERE has_schema_privilege(r, 'prisma', p)
+      UNION ALL
+      SELECT format('row-level security off on %s', c.oid::regclass) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname = 'prisma' AND c.relkind IN ('r', 'p') AND NOT c.relrowsecurity")
+    [ -z "$leaks" ] || { echo "$leaks" | sed 's/^/    /'; fail "schema prisma is open to a Data API role"; }
+    echo "✓ anon, authenticated and PUBLIC hold no privilege on schema prisma or its $(pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'prisma' AND c.relkind IN ('r','p')") table(s), each with row-level security"
+    for role in anon authenticated; do
+      if pgtool psql "$LOCAL_SUPER" -X -q -At -c "SET ROLE $role; SELECT count(*) FROM prisma.signatures" > /dev/null 2>&1; then
+        fail "$role can read prisma.signatures"
+      fi
+    done
+    echo "✓ reading prisma.signatures as anon or authenticated is refused"
+
+    echo "── the CLI role still reads and writes schema prisma"
+    pgtool psql "$LOCAL_DEPLOYER" -X -q -At -v ON_ERROR_STOP=1 -c "SELECT format('deployer reads %s signature row(s)', count(*)) FROM prisma.signatures"
+    npx --no-install prisma db sign --no-advance-ref
+    npx --no-install prisma db verify
+    echo "✓ deployer signs again (a write) and verifies (a read)"
+    echo "── tables Prisma 8 created"
+    pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT '  ' || c.oid::regclass FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'prisma' AND c.relkind IN ('r','p') ORDER BY 1"
+    ;;
+
+  *)
+    fail "unknown phase $phase"
+    ;;
+esac
