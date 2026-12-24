@@ -48,6 +48,12 @@
     --ds-shade: var(--ds-shadow);
   }
 
+  html[data-script] body {
+    --ds-sans: var(--font-sans);
+    --ds-serif: var(--font-fraunces);
+    --ds-mono: var(--font-jetbrains-mono);
+  }
+
   :where(.ds-page, .ds-band, .ds-night) {
     font-family: var(--ds-sans);
     font-size: 1.0625rem;
