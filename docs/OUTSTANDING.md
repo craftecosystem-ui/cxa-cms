@@ -196,7 +196,9 @@ for 18 months from that release. The 2026-12-24 dependency upgrade kept all thre
 newest Prisma 7, and with them two overrides for exact versions inside `prisma` 7.10.1: `effect` stays
 on 3.x (`@prisma/config` pins 3.20.0 and was not built for `effect` 4) and `mysql2` is lifted from 3.24.4 to
 3.27.0 for GHSA-f763-mv98-7rv9 (first patched in 3.25.0; this site runs no MySQL). Clears it: the
-generator move above, then the PostgreSQL guide, which drops both overrides.
+PostgreSQL guide, which also drops both overrides. The guide does not need the generator move above
+first. It replaces the generated client and, at its last step, removes `@prisma/client` and the adapter,
+so plan the two moves together.
 
 ### Newsletter delivery — built 2026-10-10; one thing finishes it
 
