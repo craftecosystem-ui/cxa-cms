@@ -68,7 +68,7 @@ describe("an account row as inserted", () => {
   it("a User change keeps `Name <address>` and the addresses in its payloads, unchanged", async () => {
     const inserts: Record<string, unknown>[] = [];
     const tx = {
-      auditLog: { create: async ({ data }: { data: Record<string, unknown> }) => void inserts.push(data) }
+      orm: { public: { AuditLog: { create: async (row: Record<string, unknown>) => void inserts.push(row) } } }
     } as unknown as TxClient;
     await writeAudit(tx, context, {
       action: "UPDATE",

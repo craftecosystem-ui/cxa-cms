@@ -28,10 +28,14 @@ const saved = process.env.AUDIT_IP_HASH_SECRET;
 function recordingTx() {
   const inserts: Record<string, unknown>[] = [];
   const tx = {
-    auditLog: {
-      create: async ({ data }: { data: Record<string, unknown> }) => {
-        inserts.push(data);
-        return data;
+    orm: {
+      public: {
+        AuditLog: {
+          create: async (row: Record<string, unknown>) => {
+            inserts.push(row);
+            return row;
+          }
+        }
       }
     }
   } as unknown as TxClient;

@@ -3,7 +3,7 @@ import { hasDatabase } from "../newsletter/setup";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { attemptSecondFactor, secondFactorLocked } from "@/lib/auth/second-factor-lock";
 
 const LOCAL = /@(127\.0\.0\.1|localhost|\[::1\]|postgres)(:\d+)?\//.test(process.env.DATABASE_URL ?? "");
@@ -40,24 +40,27 @@ describe("the per-account second-factor limit against a real database", { skip }
   }
 
   before(async () => {
-    target = await prisma.user.create({
-      data: { email: `${RUN}-target@cxa.example.org`, name: "Target", role: "EDITOR" },
-      select: { id: true, email: true }
+    target = await db.orm.public.User.select("id", "email").create({
+      email: `${RUN}-target@cxa.example.org`,
+      name: "Target",
+      role: "EDITOR"
     });
-    other = await prisma.user.create({
-      data: { email: `${RUN}-other@cxa.example.org`, name: "Other", role: "EDITOR" },
-      select: { id: true, email: true }
+    other = await db.orm.public.User.select("id", "email").create({
+      email: `${RUN}-other@cxa.example.org`,
+      name: "Other",
+      role: "EDITOR"
     });
-    parallel = await prisma.user.create({
-      data: { email: `${RUN}-parallel@cxa.example.org`, name: "Parallel", role: "EDITOR" },
-      select: { id: true, email: true }
+    parallel = await db.orm.public.User.select("id", "email").create({
+      email: `${RUN}-parallel@cxa.example.org`,
+      name: "Parallel",
+      role: "EDITOR"
     });
     ids.push(target.id, other.id, parallel.id);
   });
 
   after(async () => {
-    await prisma.auditLog.deleteMany({ where: { entityId: { in: ids } } });
-    await prisma.user.deleteMany({ where: { id: { in: ids } } });
+    await db.orm.public.AuditLog.where((log) => log.entityId.in(ids)).deleteAndCount();
+    await db.orm.public.User.where((user) => user.id.in(ids)).deleteAndCount();
   });
 
   it("locks one account after ten recorded failures, and only that account", async () => {
@@ -110,9 +113,8 @@ describe("the per-account second-factor limit against a real database", { skip }
   });
 
   it("forgets failures older than fifteen minutes", async () => {
-    await prisma.auditLog.updateMany({
-      where: { entityId: target.id },
-      data: { createdAt: new Date(Date.now() - 16 * 60_000) }
+    await db.orm.public.AuditLog.where({ entityId: target.id }).updateAndCount({
+      createdAt: new Date(Date.now() - 16 * 60_000)
     });
     assert.equal(await secondFactorLocked(target.id), false);
   });

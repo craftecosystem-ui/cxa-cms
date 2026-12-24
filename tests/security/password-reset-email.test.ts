@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import type { Role } from "@prisma/client";
+import type { Role } from "@/lib/enums";
 
 import { renderPasswordResetEmail } from "@/lib/auth/auth-mail";
 import { issueCredentialLink } from "@/lib/auth/credential-token";

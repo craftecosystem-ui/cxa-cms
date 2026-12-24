@@ -6,7 +6,7 @@ import { after, before, describe, it } from "node:test";
 import type { SessionUser } from "@/lib/auth/current-user";
 import { lockHoldersForAuditRows } from "@/lib/audit-accounts";
 import { withLockHolderNames } from "@/lib/audit-subject";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { recordProvenance } from "@/lib/provenance";
 import { acquireLock, takeOverLock } from "@/lib/studio/crud";
 
@@ -46,14 +46,16 @@ describe("a lock take-over in the audit log", { skip }, () => {
   let taker: { id: string; email: string; name: string };
 
   before(async () => {
-    holder = await prisma.user.create({
-      data: { email: HOLDER_EMAIL, name: "Lock Holder", role: "EDITOR" },
-      select: { id: true, email: true, name: true }
-    }) as { id: string; email: string; name: string };
-    taker = await prisma.user.create({
-      data: { email: TAKER_EMAIL, name: "Lock Taker", role: "EDITOR" },
-      select: { id: true, email: true, name: true }
-    }) as { id: string; email: string; name: string };
+    holder = await db.orm.public.User.select("id", "email", "name").create({
+      email: HOLDER_EMAIL,
+      name: "Lock Holder",
+      role: "EDITOR"
+    });
+    taker = await db.orm.public.User.select("id", "email", "name").create({
+      email: TAKER_EMAIL,
+      name: "Lock Taker",
+      role: "EDITOR"
+    });
     ids.push(holder.id, taker.id);
 
     await acquireLock(sessionUser(holder), "Page", ENTITY_ID);
@@ -61,15 +63,13 @@ describe("a lock take-over in the audit log", { skip }, () => {
   });
 
   after(async () => {
-    await prisma.auditLog.deleteMany({
-      where: { entityId: { in: [ENTITY_ID, GONE_ENTITY_ID] } }
-    });
-    await prisma.contentLock.deleteMany({ where: { entityId: { in: [ENTITY_ID, GONE_ENTITY_ID] } } });
-    await prisma.user.deleteMany({ where: { id: { in: ids } } });
+    await db.orm.public.AuditLog.where((log) => log.entityId.in([ENTITY_ID, GONE_ENTITY_ID])).deleteAndCount();
+    await db.orm.public.ContentLock.where((lock) => lock.entityId.in([ENTITY_ID, GONE_ENTITY_ID])).deleteAndCount();
+    await db.orm.public.User.where((user) => user.id.in(ids)).deleteAndCount();
   });
 
   it("stores the holders by address and by id, and the taker's email and IP", async () => {
-    const rows = await prisma.auditLog.findMany({ where: { entityType: "Page", entityId: ENTITY_ID } });
+    const rows = await db.orm.public.AuditLog.where({ entityType: "Page", entityId: ENTITY_ID }).all();
     assert.equal(rows.length, 1);
     const row = rows[0]!;
     assert.deepEqual(
@@ -92,16 +92,17 @@ describe("a lock take-over in the audit log", { skip }, () => {
 
   it("names a hard-deleted holder by the address recorded at the time", async () => {
     const goneEmail = `${RUN}-gone@cxa.example.org`;
-    const gone = (await prisma.user.create({
-      data: { email: goneEmail, name: "Gone Holder", role: "EDITOR" },
-      select: { id: true, email: true, name: true }
-    })) as { id: string; email: string; name: string };
+    const gone = await db.orm.public.User.select("id", "email", "name").create({
+      email: goneEmail,
+      name: "Gone Holder",
+      role: "EDITOR"
+    });
     ids.push(gone.id);
     await acquireLock(sessionUser(gone), "Page", GONE_ENTITY_ID);
     await takeOverLock({ actor: taker, ipAddress: "198.51.100.9" }, sessionUser(taker), "Page", GONE_ENTITY_ID, "Gone");
-    await prisma.user.delete({ where: { id: gone.id } });
+    assert.ok(await db.orm.public.User.where({ id: gone.id }).deleteFirst(), "the holder's account is deleted");
 
-    const rows = await prisma.auditLog.findMany({ where: { entityType: "Page", entityId: GONE_ENTITY_ID } });
+    const rows = await db.orm.public.AuditLog.where({ entityType: "Page", entityId: GONE_ENTITY_ID }).all();
     assert.equal(rows.length, 1);
     const holders = await lockHoldersForAuditRows(rows);
     assert.equal(holders.has(gone.id), false, "the account is gone");
