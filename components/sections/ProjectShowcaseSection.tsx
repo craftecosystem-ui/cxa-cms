@@ -51,8 +51,11 @@ import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
+import { voiceOf, type Voice } from "@/lib/i18n/voice";
 import { withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { pickShowcase, type ProjectRow, type ResolvedSectionData } from "@/lib/sections/resolve";
@@ -124,10 +127,28 @@ export async function ProjectShowcaseSection({
   locale = DEFAULT_LOCALE
 }: ProjectShowcaseSectionProps) {
   const text = messagesFor(locale).shared.blocks;
-  const { rows, total: matched } = pickShowcase(resolved?.projects, section.id, {
+  const { rows: englishRows, total: matched } = pickShowcase(resolved?.projects, section.id, {
     rows: given,
     total: givenTotal,
     droppedIds: givenDropped
+  });
+  const [translatedRows, translatedAreas] = await Promise.all([
+    translateRecords(locale, englishRows, RECORD_FIELDS.project),
+    translateRecords(
+      locale,
+      englishRows.map((project) => ({ title: project.researchArea?.title ?? "", summary: null as string | null })),
+      RECORD_FIELDS.researchArea
+    )
+  ]);
+  const rows = englishRows.map((project, index) => {
+    const row = translatedRows[index];
+    const area = translatedAreas[index];
+    return {
+      ...(row?.value ?? project),
+      voice: voiceOf(locale, row ? !row.translated : false),
+      areaTitle: project.researchArea ? (area?.value.title ?? project.researchArea.title) : null,
+      areaVoice: voiceOf(locale, area ? !area.translated : false)
+    };
   });
 
   /**
@@ -242,7 +263,7 @@ function ProjectCard({
   picture,
   dense = false
 }: {
-  project: ProjectRow;
+  project: ProjectRow & { voice: Voice; areaTitle: string | null; areaVoice: Voice };
   /** Already resolved by the section above — see the note there for why it is not computed per card. */
   picture?: Picture | null;
   dense?: boolean;
@@ -257,9 +278,9 @@ function ProjectCard({
       media={project.cover}
       picture={picture ?? null}
       variant={dense ? "compact" : "cover"}
-      eyebrow={project.researchArea?.title ?? undefined}
-      title={project.title}
-      description={summary ? truncateWords(summary, dense ? 140 : 180) : undefined}
+      eyebrow={project.areaTitle ? <span {...project.areaVoice}>{project.areaTitle}</span> : undefined}
+      title={<span {...project.voice}>{project.title}</span>}
+      description={summary ? <span {...project.voice}>{truncateWords(summary, dense ? 140 : 180)}</span> : undefined}
       meta={
         <>
           <Badge tone={stage.tone} icon={stage.icon} size="sm">
