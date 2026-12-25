@@ -1,10 +1,10 @@
 import { wrongTypeError, z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { CraftRegion } from "@/lib/models";
 import { canManageResearch } from "@/lib/permissions";
 import { buildAuditContext, fieldProblem, found, parseStudioJson } from "@/lib/studio/crud";
 
@@ -64,16 +64,9 @@ const patchBody = z.object({
     .nullable()
 });
 
-const REGION_SELECT = {
-  id: true,
-  slug: true,
-  name: true,
-  level: true,
-  latitude: true,
-  longitude: true
-} as const satisfies Prisma.CraftRegionSelect;
+const REGION_COLUMNS = ["id", "slug", "name", "level", "latitude", "longitude"] as const;
 
-type RegionRow = Prisma.CraftRegionGetPayload<{ select: typeof REGION_SELECT }>;
+type RegionRow = Pick<CraftRegion, (typeof REGION_COLUMNS)[number]>;
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -104,7 +97,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   }
 
   const existing = found(
-    await prisma.craftRegion.findUnique({ where: { id }, select: REGION_SELECT }),
+    await db.orm.public.CraftRegion.where({ id }).select(...REGION_COLUMNS).first(),
     "That region"
   );
 
@@ -137,12 +130,13 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
        */
       revise: false
     },
-    async (tx) =>
-      tx.craftRegion.update({
-        where: { id },
-        data: { latitude: body.latitude, longitude: body.longitude },
-        select: REGION_SELECT
-      })
+    async (tx) => {
+      const row = await tx.orm.public.CraftRegion.where({ id })
+        .select(...REGION_COLUMNS)
+        .updateFirst({ latitude: body.latitude, longitude: body.longitude });
+      if (!row) throw new Error(`The region ${id} disappeared while it was being placed.`);
+      return row;
+    }
   );
 
   // The message says what the MAP does now, because that is the reason anybody is on this screen.
@@ -196,32 +190,24 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
   const { id } = await context.params;
 
   const existing = found(
-    await prisma.craftRegion.findUnique({
-      where: { id },
-      select: {
-        ...REGION_SELECT,
-        parentId: true,
-        _count: {
-          select: {
-            // Live crafts only — a recycled one is not on the site and is counted separately below.
-            crafts: { where: { deletedAt: null } },
-            children: true
-          }
-        }
-      }
-    }),
+    await db.orm.public.CraftRegion.where({ id })
+      .select(...REGION_COLUMNS, "parentId")
+      // Live crafts only — a recycled one is not on the site and is counted separately below.
+      .include("crafts", (crafts) => crafts.where({ deletedAt: null }).count())
+      .include("children", (children) => children.count())
+      .first(),
     "That region"
   );
 
-  if (existing._count.children > 0) {
+  if (existing.children > 0) {
     throw conflict(
-      `“${existing.name}” cannot be removed while ${count("region", existing._count.children)} ${existing._count.children === 1 ? "sits" : "sit"} under it — ${existing._count.children === 1 ? "it" : "they"} would be promoted to the top of the tree and ${existing._count.children === 1 ? "its" : "their"} crafts would stop counting under this one on the map. Remove or re-file ${existing._count.children === 1 ? "it" : "them"} first.`
+      `“${existing.name}” cannot be removed while ${count("region", existing.children)} ${existing.children === 1 ? "sits" : "sit"} under it — ${existing.children === 1 ? "it" : "they"} would be promoted to the top of the tree and ${existing.children === 1 ? "its" : "their"} crafts would stop counting under this one on the map. Remove or re-file ${existing.children === 1 ? "it" : "them"} first.`
     );
   }
 
-  if (existing._count.crafts > 0) {
+  if (existing.crafts > 0) {
     throw conflict(
-      `“${existing.name}” cannot be removed while ${count("craft", existing._count.crafts)} ${existing._count.crafts === 1 ? "is" : "are"} filed under it — ${existing._count.crafts === 1 ? "it" : "they"} would be left with no region at all. Open ${existing._count.crafts === 1 ? "that craft" : "those crafts"} and change “Where it comes from”, then remove this region.`
+      `“${existing.name}” cannot be removed while ${count("craft", existing.crafts)} ${existing.crafts === 1 ? "is" : "are"} filed under it — ${existing.crafts === 1 ? "it" : "they"} would be left with no region at all. Open ${existing.crafts === 1 ? "that craft" : "those crafts"} and change “Where it comes from”, then remove this region.`
     );
   }
 
@@ -230,9 +216,9 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
    * changes. Restoring one afterwards would find its region cleared, and nobody can see these rows from
    * the regions screen — which is exactly why the answer states the number.
    */
-  const recycled = await prisma.craft.count({
-    where: { regionId: id, deletedAt: { not: null } }
-  });
+  const { recycled } = await db.orm.public.Craft.where({ regionId: id })
+    .where((craft) => craft.deletedAt.isNotNull())
+    .aggregate((crafts) => ({ recycled: crafts.count() }));
 
   await mutateWithHistory<{ id: string }>(
     buildAuditContext(request, user),
@@ -252,7 +238,8 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
       revise: false
     },
     async (tx) => {
-      await tx.craftRegion.delete({ where: { id } });
+      const removed = await tx.orm.public.CraftRegion.where({ id }).select("id").deleteFirst();
+      if (!removed) throw new Error(`The region ${id} disappeared while it was being removed.`);
       // Nothing to re-index: no live craft pointed at it.
       return { id };
     }

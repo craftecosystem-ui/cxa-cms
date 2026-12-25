@@ -5,9 +5,10 @@ import { after, before, describe, it } from "node:test";
 
 import { recordEvent } from "@/lib/audit";
 import { SCHEDULED_JOB_LABEL, auditActorLabel, isScheduledJobRow } from "@/lib/audit-actor";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { recordProvenance } from "@/lib/provenance";
-import { recentActivityWhere, scheduledProblemWhere } from "@/lib/studio/recent-activity";
+import { startsWith } from "@/lib/sql";
+import { recentActivityCondition, scheduledProblemCondition } from "@/lib/studio/recent-activity";
 
 /**
  * Scheduled-job rows against a real PostgreSQL, written through the REAL writer in the shapes the
@@ -22,7 +23,8 @@ const LOCAL = /@(127\.0\.0\.1|localhost|\[::1\]|postgres)(:\d+)?\//.test(process
 const skip = !hasDatabase ? "no DATABASE_URL" : !LOCAL ? "DATABASE_URL is not a local database" : false;
 
 const RUN = `sysrows-${Date.now()}`;
-const mine = { entityId: { startsWith: RUN } };
+/** This run's rows, and nobody else's. */
+const mine = () => db.orm.public.AuditLog.where((log) => log.entityId.like(startsWith(RUN)));
 
 describe("scheduled-job rows as the writers store them", { skip }, () => {
   before(async () => {
@@ -52,11 +54,13 @@ describe("scheduled-job rows as the writers store them", { skip }, () => {
   });
 
   after(async () => {
-    await prisma.auditLog.deleteMany({ where: mine });
+    await mine().deleteAndCount();
   });
 
   it("names the cron rows 'Scheduled job' and leaves the public row alone", async () => {
-    const rows = await prisma.auditLog.findMany({ where: mine, include: { actor: { select: { name: true, email: true } } } });
+    const rows = await mine()
+      .include("actor", (actor) => actor.select("name", "email"))
+      .all();
     const byId = new Map(rows.map((row) => [row.entityId, row]));
     for (const suffix of ["run", "gap", "day", "post"]) {
       const row = byId.get(`${RUN}:${suffix}`);
@@ -70,15 +74,17 @@ describe("scheduled-job rows as the writers store them", { skip }, () => {
   });
 
   it("the dashboard's queries split them: no log-archive rows in the panel, only its problems in the block", async () => {
-    const panel = await prisma.auditLog.findMany({ where: { AND: [mine, recentActivityWhere()] } });
+    const panel = await mine().where(recentActivityCondition()).all();
     assert.deepEqual(new Set(panel.map((row) => row.entityId)), new Set([`${RUN}:post`, `${RUN}:enquiry`]));
 
-    const problems = await prisma.auditLog.findMany({
-      where: { AND: [mine, scheduledProblemWhere(new Date(Date.now() - 60 * 60 * 1000))] }
-    });
+    const problems = await mine()
+      .where(scheduledProblemCondition(new Date(Date.now() - 60 * 60 * 1000)))
+      .all();
     assert.deepEqual(new Set(problems.map((row) => row.entityId)), new Set([`${RUN}:run`, `${RUN}:gap`]));
 
-    const none = await prisma.auditLog.count({ where: { AND: [mine, scheduledProblemWhere(new Date(Date.now() + 60 * 1000))] } });
+    const { none } = await mine()
+      .where(scheduledProblemCondition(new Date(Date.now() + 60 * 1000)))
+      .aggregate((rows) => ({ none: rows.count() }));
     assert.equal(none, 0, "the window is honoured");
   });
 

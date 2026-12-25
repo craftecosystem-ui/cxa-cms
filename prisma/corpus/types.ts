@@ -33,7 +33,7 @@
  * that points at nothing would give every card the "image unavailable" placeholder.
  */
 
-import type { ContentStatus, EventMode, PersonKind, ProjectStatus, PublicationKind } from "@prisma/client";
+import type { ContentStatus, EventMode, PersonKind, ProjectStatus, PublicationKind } from "../../lib/enums";
 
 /**
  * A slug from `lib/media/craft-imagery.ts` — one of the 26 bundled photographs.

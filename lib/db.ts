@@ -77,4 +77,15 @@ if (process.env.NODE_ENV !== "production") {
   globalForPrisma.pool = pool;
 }
 
+/**
+ * Ends `db` and then the pool under it, for an operator script that used the application's client (itself,
+ * or through a lib function such as `reindexAll` or `mutateWithHistory`) and must exit once it is done:
+ * `db.close()` leaves a pool it was given open (lib/database.ts), and Node waits on an open pool. The
+ * application never calls this. Call it once, at the very end.
+ */
+export async function closeDatabase(): Promise<void> {
+  await db.close();
+  await pool.end();
+}
+
 export type { Prisma } from "@prisma/client";

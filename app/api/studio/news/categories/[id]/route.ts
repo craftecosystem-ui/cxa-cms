@@ -1,12 +1,13 @@
 import { patchOf, z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageContent } from "@/lib/permissions";
-import { REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
+import { POST_INDEX, REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
+import { likeLiteral } from "@/lib/sql";
 import {
   assertSlugAvailable,
   buildAuditContext,
@@ -72,52 +73,34 @@ const patchBody = patchOf(
   })
 );
 
-const CATEGORY_SELECT = {
-  id: true,
-  name: true,
-  slug: true,
-  description: true,
-  sortOrder: true
-} as const satisfies Prisma.CategorySelect;
+const CATEGORY = db.orm.public.Category.fragment((category) =>
+  category.select("id", "name", "slug", "description", "sortOrder")
+);
 
-type CategoryRow = Prisma.CategoryGetPayload<{ select: typeof CATEGORY_SELECT }>;
+type CategoryRow = CollectionRowOf<ReturnType<typeof CATEGORY>>;
 
 /**
- * The columns `searchDocFromPost` reads, plus the four that resolve publication state.
- *
- * ⚠ A twin of the select in `news/[id]/route.ts` — a `route.ts` may export nothing but its handlers, so the
- * two are kept in step by hand. A column missing here is not a type error; it is a search document that
- * silently loses a field.
+ * The row a write inside the transaction touched. None is the race Prisma 7 threw on (the category was
+ * removed by somebody else between the read above and the write), and it still throws, so the audit entry
+ * rolls back with it and the answer is the same 500.
  */
-const POST_INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  excerpt: true,
-  body: true,
-  mdx: true,
-  status: true,
-  publishedAt: true,
-  publishAt: true,
-  unpublishAt: true,
-  deletedAt: true,
-  category: { select: { name: true } },
-  tags: { select: { tag: { select: { name: true } } } }
-} as const satisfies Prisma.PostSelect;
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The category disappeared while it was being changed.");
+  return row;
+}
 
 /**
- * Re-index articles, inside the caller's transaction.
+ * Re-index articles, inside the caller's transaction, with `POST_INDEX` (lib/search/reindex-queue.ts): the
+ * columns `searchDocFromPost` reads, plus the four that resolve publication state.
  *
  * ONE `now` for the whole batch, so a long run cannot resolve publication state against a drifting clock
  * and mark the first half live and the second half not.
  */
 async function reindexPosts(tx: TxClient, ids: readonly string[]): Promise<number> {
   if (ids.length === 0) return 0;
-  const rows = await tx.post.findMany({
-    where: { id: { in: [...ids] } },
-    select: POST_INDEX_SELECT
-  });
+  const rows = await tx.orm.public.Post.where((post) => post.id.in([...ids]))
+    .with(POST_INDEX)
+    .all();
   const now = new Date();
   for (const row of rows) await syncSearchDocument(tx, "post", row, now);
   return rows.length;
@@ -148,13 +131,10 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   const body = await parseStudioJson(request, patchBody);
 
   const existing = found(
-    await prisma.category.findUnique({
-      where: { id },
-      select: {
-        ...CATEGORY_SELECT,
-        _count: { select: { posts: { where: { deletedAt: null } } } }
-      }
-    }),
+    await db.orm.public.Category.where({ id })
+      .with(CATEGORY)
+      .include("posts", (posts) => posts.where({ deletedAt: null }).count())
+      .first(),
     "That category"
   );
 
@@ -166,15 +146,15 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   // sent value as a change would write the row and report a change for a dialog nobody altered.
   const descriptionChanged =
     body.description !== undefined && body.description !== existing.description;
-  const affected = existing._count.posts;
+  const affected = existing.posts;
 
   if (nameChanged) {
     // Same reasoning as the create: two categories with one name cannot be told apart in the editor's
-    // dropdown. `excludeId` is this row, so saving without changing the name is never a collision.
-    const sameName = await prisma.category.findFirst({
-      where: { name: { equals: nextName, mode: "insensitive" }, id: { not: id } },
-      select: { name: true, slug: true }
-    });
+    // dropdown. This row is excluded, so saving without changing the name is never a collision.
+    const sameName = await db.orm.public.Category.where((category) => category.name.ilike(likeLiteral(nextName)))
+      .where((category) => category.id.neq(id))
+      .select("name", "slug")
+      .first();
     if (sameName) {
       throw conflict(
         `There is already a category called “${sameName.name}”, at /news/category/${sameName.slug}. Two categories with the same name cannot be told apart when an author files an article, so choose a different name — or merge this one into that one.`
@@ -216,29 +196,26 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
         action: "UPDATE",
         entityType: "Category",
         entityLabel: nextName,
-        // The three columns only. `_count` is a derived number, not part of the row's state, and putting it
-        // in `before` would make a snapshot that cannot be written back.
+        // The three columns only. The article count is a derived number, not part of the row's state, and
+        // putting it in `before` would make a snapshot that cannot be written back.
         before: { name: existing.name, slug: existing.slug, description: existing.description },
         revise: false
       },
       async (tx) => {
-        const row = await tx.category.update({
-          where: { id },
-          data: {
-            ...(nameChanged ? { name: nextName } : {}),
-            ...(slugChanged ? { slug: nextSlug } : {}),
-            ...(descriptionChanged ? { description: body.description ?? null } : {})
-          },
-          select: CATEGORY_SELECT
-        });
+        const row = written(
+          await tx.orm.public.Category.with(CATEGORY)
+            .where({ id })
+            .updateFirst({
+              ...(nameChanged ? { name: nextName } : {}),
+              ...(slugChanged ? { slug: nextSlug } : {}),
+              ...(descriptionChanged ? { description: body.description ?? null } : {})
+            })
+        );
 
         if (nameChanged) {
           // Only the LIVE articles: a soft-deleted one is not in the index at all (lib/search/index.ts), so
           // re-indexing it would put a recycled article into search results.
-          const ids = await tx.post.findMany({
-            where: { categoryId: id, deletedAt: null },
-            select: { id: true }
-          });
+          const ids = await tx.orm.public.Post.where({ categoryId: id, deletedAt: null }).select("id").all();
           reindexTruncated = ids.length > REINDEX_LIMIT;
           reindexed = await reindexPosts(
             tx,
@@ -317,20 +294,17 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
   const { id } = await context.params;
 
   const existing = found(
-    await prisma.category.findUnique({
-      where: { id },
-      select: {
-        ...CATEGORY_SELECT,
-        _count: { select: { posts: { where: { deletedAt: null } } } }
-      }
-    }),
+    await db.orm.public.Category.where({ id })
+      .with(CATEGORY)
+      .include("posts", (posts) => posts.where({ deletedAt: null }).count())
+      .first(),
     "That category"
   );
 
-  const inUse = existing._count.posts;
-  const recycled = await prisma.post.count({
-    where: { categoryId: id, deletedAt: { not: null } }
-  });
+  const inUse = existing.posts;
+  const { recycled } = await db.orm.public.Post.where({ categoryId: id })
+    .where((post) => post.deletedAt.isNotNull())
+    .aggregate((count) => ({ recycled: count.count() }));
 
   if (inUse > 0) {
     /**
@@ -362,7 +336,7 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
       revise: false
     },
     async (tx) => {
-      await tx.category.delete({ where: { id } });
+      written(await tx.orm.public.Category.where({ id }).select("id").deleteFirst());
       // Nothing to re-index: no live article was filed under it, and a recycled article is not in the index
       // in the first place.
       return { id };

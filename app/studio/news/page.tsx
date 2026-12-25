@@ -13,7 +13,7 @@ import { MEDIA_IMAGE } from "@/lib/media/select";
 import { contains } from "@/lib/sql";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { canManageContent, canPublish, canWorkOnNews, canWriteVerticalRecord, verticalScope } from "@/lib/permissions";
-import { areaFilterOptions } from "@/lib/verticals";
+import { areaFilterOptions, verticalFilter } from "@/lib/verticals";
 import { LinkButton } from "@/components/ui/Button";
 import { CENTRE_TIME_ZONE, centreZoneName } from "@/components/site/EventDateBlock";
 import type { FilterToolbarOption } from "@/components/studio/FilterToolbar";
@@ -102,8 +102,8 @@ export default async function StudioNewsPage({
   const currentPage = Number.isFinite(requestedPage) && requestedPage > 1 ? requestedPage : 1;
 
   const matching = db.orm.public.Post.where({ deletedAt: null })
-    // `verticalWhere(scope)` (lib/verticals.ts) on Prisma 8: a contributor sees only their areas' articles.
-    .with((posts) => !scope.all && posts.where((post) => post.researchAreaId.in([...scope.areaIds])))
+    // A contributor sees only their areas' articles.
+    .where(verticalFilter(scope))
     .with((posts) => status !== null && posts.where({ status }))
     .with((posts) =>
       categoryFilter === NO_CATEGORY

@@ -2,9 +2,12 @@ import "server-only";
 
 import { badRequest, forbidden } from "@/lib/api";
 import { writeAuditMany, type AuditContext, type TxClient } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import { all, and, or, type Condition, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
+import type { Contract } from "@/prisma/contract.d";
+import type { ContentStatus } from "@/lib/enums";
 import { indexDocument, searchDocFromFile } from "@/lib/search/index";
-import { Prisma, type ContentStatus } from "@prisma/client";
+import { textList } from "@/lib/sql";
 import {
   ROLE_LABELS,
   belongsToVertical,
@@ -32,6 +35,17 @@ const KIND_NOUNS: Record<VerticalKind, { plural: string; base: string }> = {
 
 export function verticalWhere(scope: VerticalScope): { researchAreaId?: { in: string[] } } {
   return scope.all ? {} : { researchAreaId: { in: [...scope.areaIds] } };
+}
+
+/**
+ * `verticalWhere` for Prisma 8, as one condition for `.where(...)`: a contributor sees only the records
+ * of their own research areas. An empty list of areas matches nothing (`in` of no values is FALSE), and
+ * a record filed under no area is excluded. Everybody else matches every row.
+ */
+export function verticalFilter(scope: VerticalScope) {
+  const areaIds = scope.all ? null : [...scope.areaIds];
+  return (row: { readonly researchAreaId: { in(values: string[]): Condition<Contract> } }) =>
+    areaIds === null ? all() : row.researchAreaId.in(areaIds);
 }
 
 export function requireVerticalScope(subject: PermissionSubject, kind: VerticalKind): VerticalScope {
@@ -83,9 +97,9 @@ export async function assertPublicationsInScope(
 ): Promise<void> {
   const added = [...new Set(ids)].filter((id) => !alreadyLinked.includes(id));
   if (added.length === 0) return;
-  const inScope = await prisma.publication.count({
-    where: { id: { in: added }, researchAreaId: { in: [...areaIds] } }
-  });
+  const { inScope } = await db.orm.public.Publication.where((publication) => publication.id.in(added))
+    .where((publication) => publication.researchAreaId.in([...areaIds]))
+    .aggregate((publications) => ({ inScope: publications.count() }));
   if (inScope !== added.length) {
     throw forbidden("A project can only link publications from the research areas you contribute to.");
   }
@@ -93,7 +107,7 @@ export async function assertPublicationsInScope(
 
 export async function assertResearchAreaExists(areaId: string | null | undefined): Promise<void> {
   if (!areaId) return;
-  const area = await prisma.researchArea.findFirst({ where: { id: areaId, deletedAt: null }, select: { id: true } });
+  const area = await db.orm.public.ResearchArea.where({ id: areaId, deletedAt: null }).select("id").first();
   if (!area) throw badRequest("The research area this was filed under no longer exists. Choose another.");
 }
 
@@ -110,11 +124,11 @@ export function assertPostWrite(
 
 export async function contributedAreas(areaIds: readonly string[]) {
   if (areaIds.length === 0) return [];
-  return prisma.researchArea.findMany({
-    where: { id: { in: [...areaIds] }, deletedAt: null },
-    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-    select: { id: true, title: true, slug: true }
-  });
+  return db.orm.public.ResearchArea.where({ deletedAt: null })
+    .where((area) => area.id.in([...areaIds]))
+    .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc()])
+    .select("id", "title", "slug")
+    .all();
 }
 
 export function normaliseEmail(email: string): string {
@@ -127,21 +141,22 @@ export async function claimVerticalInvites(
   account: { id: string; email: string; name: string }
 ): Promise<number> {
   const email = normaliseEmail(account.email);
-  const invites = await tx.researchAreaContributorInvite.findMany({
-    where: { email, researchArea: { deletedAt: null } },
-    select: { id: true, researchAreaId: true, addedById: true, researchArea: { select: { title: true } } }
-  });
+  const invites = await tx.orm.public.ResearchAreaContributorInvite.where({ email })
+    .where((invite) => invite.researchArea.some((area) => area.deletedAt.isNull()))
+    .select("id", "researchAreaId", "addedById")
+    .include("researchArea", (area) => area.select("title"))
+    .all();
   if (invites.length === 0) return 0;
 
-  await tx.researchAreaContributor.createMany({
-    data: invites.map((invite) => ({
+  await tx.orm.public.ResearchAreaContributor.createAndCount(
+    invites.map((invite) => ({
       researchAreaId: invite.researchAreaId,
       userId: account.id,
       addedById: invite.addedById
     })),
-    skipDuplicates: true
-  });
-  await tx.researchAreaContributorInvite.deleteMany({ where: { email } });
+    { onConflict: "skip" }
+  );
+  await tx.orm.public.ResearchAreaContributorInvite.where({ email }).deleteAndCount();
 
   await writeAuditMany(
     tx,
@@ -150,7 +165,8 @@ export async function claimVerticalInvites(
       action: "PERMISSION_CHANGE" as const,
       entityType: CONTRIBUTOR_ENTITY,
       entityId: invite.researchAreaId,
-      entityLabel: `${account.name} <${email}> on ${invite.researchArea.title}`,
+      // Typed nullable as a refined to-one include; the filter above read only invites whose area is there.
+      entityLabel: `${account.name} <${email}> on ${invite.researchArea?.title ?? ""}`,
       before: { researchAreaId: invite.researchAreaId, email, state: "invited" },
       after: { researchAreaId: invite.researchAreaId, userId: account.id, email, state: "contributor" }
     }))
@@ -171,34 +187,38 @@ export interface ContributorRow {
 
 export async function listContributors(researchAreaId: string): Promise<ContributorRow[]> {
   const [contributors, invites] = await Promise.all([
-    prisma.researchAreaContributor.findMany({
-      where: { researchAreaId, user: { deletedAt: null, erasedAt: null } },
-      orderBy: { addedAt: "asc" },
-      select: {
-        id: true,
-        addedAt: true,
-        addedBy: { select: { name: true } },
-        user: { select: { name: true, email: true, role: true, isActive: true } }
-      }
-    }),
-    prisma.researchAreaContributorInvite.findMany({
-      where: { researchAreaId },
-      orderBy: { addedAt: "asc" },
-      select: { id: true, email: true, addedAt: true, addedBy: { select: { name: true } } }
-    })
+    db.orm.public.ResearchAreaContributor.where({ researchAreaId })
+      .where((contributor) => contributor.user.some((user) => and(user.deletedAt.isNull(), user.erasedAt.isNull())))
+      .orderBy((contributor) => contributor.addedAt.asc())
+      .select("id", "addedAt")
+      .include("addedBy", (addedBy) => addedBy.select("name"))
+      .include("user", (user) => user.select("name", "email", "role", "isActive"))
+      .all(),
+    db.orm.public.ResearchAreaContributorInvite.where({ researchAreaId })
+      .orderBy((invite) => invite.addedAt.asc())
+      .select("id", "email", "addedAt")
+      .include("addedBy", (addedBy) => addedBy.select("name"))
+      .all()
   ]);
 
   return [
-    ...contributors.map((row) => ({
-      id: row.id,
-      kind: "contributor" as const,
-      name: row.user.name,
-      email: row.user.email,
-      roleLabel: ROLE_LABELS[row.user.role],
-      active: row.user.isActive,
-      addedAt: row.addedAt.toISOString(),
-      addedBy: row.addedBy?.name ?? null
-    })),
+    // A refined to-one include is typed nullable; the filter above read only rows whose account is there.
+    ...contributors.flatMap(({ user, ...row }) =>
+      user
+        ? [
+            {
+              id: row.id,
+              kind: "contributor" as const,
+              name: user.name,
+              email: user.email,
+              roleLabel: ROLE_LABELS[user.role],
+              active: user.isActive,
+              addedAt: row.addedAt.toISOString(),
+              addedBy: row.addedBy?.name ?? null
+            }
+          ]
+        : []
+    ),
     ...invites.map((row) => ({
       id: row.id,
       kind: "invite" as const,
@@ -221,25 +241,37 @@ export interface AreaReviewQueue {
   events: number;
 }
 
+type AreaRow = ModelAccessor<Contract, "ResearchArea", "public">;
+
+/** A research area that is not in the recycle bin and has at least one contributor. */
+const contributedArea = (area: AreaRow) => and(area.deletedAt.isNull(), area.contributors.some());
+
 export async function contributorReviewQueues(): Promise<AreaReviewQueue[]> {
-  const where = {
-    deletedAt: null,
-    status: "IN_REVIEW" as const,
-    researchArea: { deletedAt: null, contributors: { some: {} } }
-  };
+  const inReview = { deletedAt: null, status: "IN_REVIEW" } as const;
   const [areas, projects, publications, posts, events] = await Promise.all([
-    prisma.researchArea.findMany({
-      where: { deletedAt: null, contributors: { some: {} } },
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-      select: { id: true, slug: true, title: true }
-    }),
-    prisma.project.groupBy({ by: ["researchAreaId"], where, _count: { _all: true } }),
-    prisma.publication.groupBy({ by: ["researchAreaId"], where, _count: { _all: true } }),
-    prisma.post.groupBy({ by: ["researchAreaId"], where, _count: { _all: true } }),
-    prisma.coeEvent.groupBy({ by: ["researchAreaId"], where, _count: { _all: true } })
+    db.orm.public.ResearchArea.where(contributedArea)
+      .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc()])
+      .select("id", "slug", "title")
+      .all(),
+    db.orm.public.Project.where(inReview)
+      .where((row) => row.researchArea.some(contributedArea))
+      .groupBy("researchAreaId")
+      .aggregate((rows) => ({ count: rows.count() })),
+    db.orm.public.Publication.where(inReview)
+      .where((row) => row.researchArea.some(contributedArea))
+      .groupBy("researchAreaId")
+      .aggregate((rows) => ({ count: rows.count() })),
+    db.orm.public.Post.where(inReview)
+      .where((row) => row.researchArea.some(contributedArea))
+      .groupBy("researchAreaId")
+      .aggregate((rows) => ({ count: rows.count() })),
+    db.orm.public.CoeEvent.where(inReview)
+      .where((row) => row.researchArea.some(contributedArea))
+      .groupBy("researchAreaId")
+      .aggregate((rows) => ({ count: rows.count() }))
   ]);
-  const tally = (rows: { researchAreaId: string | null; _count: { _all: number } }[], id: string) =>
-    rows.find((row) => row.researchAreaId === id)?._count._all ?? 0;
+  const tally = (rows: readonly { researchAreaId: string | null; count: number }[], id: string) =>
+    rows.find((row) => row.researchAreaId === id)?.count ?? 0;
   return areas
     .map((area) => ({
       slug: area.slug,
@@ -253,75 +285,91 @@ export async function contributorReviewQueues(): Promise<AreaReviewQueue[]> {
 }
 
 export async function areaFilterOptions(scope: VerticalScope): Promise<{ value: string; label: string }[]> {
-  const areas = await prisma.researchArea.findMany({
-    where: { deletedAt: null, ...(scope.all ? {} : { id: { in: [...scope.areaIds] } }) },
-    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-    select: { slug: true, title: true },
-    take: 100
-  });
+  const areas = await db.orm.public.ResearchArea.where({ deletedAt: null })
+    .where((area) => (scope.all ? all() : area.id.in([...scope.areaIds])))
+    .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc()])
+    .select("slug", "title")
+    .limit(100)
+    .all();
   return areas.map((area) => ({ value: area.slug, label: area.title }));
 }
 
 const LIVE_STATUSES: ContentStatus[] = ["PUBLISHED", "SCHEDULED"];
 
-function beyondOwnDrafts(subject: PermissionSubject) {
-  const areas = [...(subject.verticalAreaIds ?? [])];
-  return {
-    OR: [
-      { researchAreaId: null },
-      { researchAreaId: { notIn: areas } },
-      ...(canPublish(subject) ? [] : [{ status: { in: LIVE_STATUSES } }])
-    ]
-  };
+/** The columns `beyondOwnDrafts` reads, which a project, an article, an event and a publication all have. */
+interface AreaRecordColumns {
+  readonly researchAreaId: { isNull(): Condition<Contract>; notIn(values: string[]): Condition<Contract> };
+  readonly status: { in(values: ContentStatus[]): Condition<Contract> };
 }
 
-const AREA_RECORD_JSON: readonly [string, readonly string[]][] = [
-  ["projects", ["body", "coverScreens"]],
-  ["posts", ["body", "coverScreens"]],
-  ["events", ["body", "coverScreens"]]
-];
-
-const OTHER_JSON: readonly [string, readonly string[]][] = [
-  ["research_areas", ["body", "coverScreens"]],
-  ["people", ["bioRich", "photoScreens"]],
-  ["crafts", ["body", "coverScreens"]],
-  ["craft_media", ["assetScreens"]],
-  ["project_media", ["assetScreens"]],
-  ["event_media", ["assetScreens"]],
-  ["gallery_albums", ["coverScreens", "spineScreens"]],
-  ["gallery_items", ["assetScreens"]],
-  ["partners", ["logoScreens"]],
-  ["page_sections", ["data"]],
-  ["page_templates", ["blocks"]],
-  ["newsletter_issues", ["body", "templateData", "emailMediaIds"]],
-  ["settings", ["value"]]
-];
+function beyondOwnDrafts(subject: PermissionSubject) {
+  const areas = [...(subject.verticalAreaIds ?? [])];
+  const mayPublish = canPublish(subject);
+  return (row: AreaRecordColumns) =>
+    or(
+      row.researchAreaId.isNull(),
+      row.researchAreaId.notIn(areas),
+      ...(mayPublish ? [] : [row.status.in(LIVE_STATUSES)])
+    );
+}
 
 /**
  * Documents, screen framings, page sections, settings and sent newsletters name a picture or a file by
  * its id inside JSON rather than through a relation, so they are searched as text. A mention in one of
  * the subject's own unpublished projects, articles or events is theirs; every other mention holds it.
+ *
+ * Every table and JSON column searched is written out in the statement: an interpolated value is always a
+ * parameter, and a table or a column name cannot be one.
  */
 async function mentionedBeyondOwnDrafts(subject: PermissionSubject, ids: readonly string[]): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
   const areas = [...(subject.verticalAreaIds ?? [])];
-  const unpublished = canPublish(subject) ? Prisma.empty : Prisma.sql` AND "status" NOT IN ('PUBLISHED', 'SCHEDULED')`;
-  const ownDraft = Prisma.sql`COALESCE("researchAreaId" = ANY(${areas}::text[])${unpublished}, false)`;
-  const mentions = (columns: readonly string[]) =>
-    Prisma.join(
-      columns.map((column) => Prisma.sql`${Prisma.raw(`"${column}"`)}::text LIKE '%' || "candidate" || '%'`),
-      " OR "
-    );
-  const probes = [
-    ...AREA_RECORD_JSON.map(
-      ([table, columns]) =>
-        Prisma.sql`SELECT 1 FROM ${Prisma.raw(`"${table}"`)} WHERE (${mentions(columns)}) AND NOT ${ownDraft}`
-    ),
-    ...OTHER_JSON.map(([table, columns]) => Prisma.sql`SELECT 1 FROM ${Prisma.raw(`"${table}"`)} WHERE ${mentions(columns)}`)
-  ];
-  const rows = await prisma.$queryRaw<{ candidate: string }[]>(
-    Prisma.sql`SELECT "candidate" FROM unnest(${[...ids]}::text[]) AS "candidate"
-               WHERE EXISTS (${Prisma.join(probes, " UNION ALL ")})`
+  const mayPublish = canPublish(subject);
+  // Built anew for each of the three places it stands, so none depends on how a reused fragment's
+  // parameters are numbered.
+  const ownDraft = () =>
+    mayPublish
+      ? db.raw.sql`COALESCE("researchAreaId" = ANY(${textList(areas)}), false)`.returns("pg/bool@1")
+      : db.raw.sql`COALESCE("researchAreaId" = ANY(${textList(areas)}) AND "status" NOT IN ('PUBLISHED', 'SCHEDULED'), false)`.returns(
+          "pg/bool@1"
+        );
+  const rows = await db.query(
+    db.raw.sql`SELECT "candidate" FROM unnest(${textList([...ids])}) AS "candidate"
+               WHERE EXISTS (
+                 SELECT 1 FROM "projects" WHERE ("body"::text LIKE '%' || "candidate" || '%' OR "coverScreens"::text LIKE '%' || "candidate" || '%') AND NOT ${ownDraft()}
+                 UNION ALL
+                 SELECT 1 FROM "posts" WHERE ("body"::text LIKE '%' || "candidate" || '%' OR "coverScreens"::text LIKE '%' || "candidate" || '%') AND NOT ${ownDraft()}
+                 UNION ALL
+                 SELECT 1 FROM "events" WHERE ("body"::text LIKE '%' || "candidate" || '%' OR "coverScreens"::text LIKE '%' || "candidate" || '%') AND NOT ${ownDraft()}
+                 UNION ALL
+                 SELECT 1 FROM "research_areas" WHERE "body"::text LIKE '%' || "candidate" || '%' OR "coverScreens"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "people" WHERE "bioRich"::text LIKE '%' || "candidate" || '%' OR "photoScreens"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "crafts" WHERE "body"::text LIKE '%' || "candidate" || '%' OR "coverScreens"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "craft_media" WHERE "assetScreens"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "project_media" WHERE "assetScreens"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "event_media" WHERE "assetScreens"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "gallery_albums" WHERE "coverScreens"::text LIKE '%' || "candidate" || '%' OR "spineScreens"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "gallery_items" WHERE "assetScreens"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "partners" WHERE "logoScreens"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "page_sections" WHERE "data"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "page_templates" WHERE "blocks"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "newsletter_issues" WHERE "body"::text LIKE '%' || "candidate" || '%' OR "templateData"::text LIKE '%' || "candidate" || '%' OR "emailMediaIds"::text LIKE '%' || "candidate" || '%'
+                 UNION ALL
+                 SELECT 1 FROM "settings" WHERE "value"::text LIKE '%' || "candidate" || '%'
+               )`
+      .returnsRow({ candidate: "pg/text@1" })
+      .build()
   );
   return new Set(rows.map((row) => row.candidate));
 }
@@ -342,38 +390,32 @@ export async function mediaLocks(subject: PermissionSubject, ids: readonly strin
   const locks = new Map<string, string>();
   if (canManageMedia(subject) || ids.length === 0) return locks;
   const beyond = beyondOwnDrafts(subject);
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: [...ids] }, deletedAt: null },
-    select: {
-      id: true,
-      uploaderId: true,
-      _count: {
-        select: {
-          userAvatars: true,
-          pageSeoImages: true,
-          personPhotos: true,
-          partnerLogos: true,
-          craftImages: true,
-          craftCovers: true,
-          albumCovers: true,
-          albumSpines: true,
-          albumItems: true,
-          researchAreaCovers: true,
-          collections: true,
-          projectCovers: { where: beyond },
-          postCovers: { where: beyond },
-          eventCovers: { where: beyond },
-          projectGallery: { where: { project: beyond } },
-          eventGallery: { where: { event: beyond } }
-        }
-      }
-    }
-  });
+  const rows = await db.orm.public.MediaAsset.where({ deletedAt: null })
+    .where((asset) => asset.id.in([...ids]))
+    .select("id", "uploaderId")
+    .include("userAvatars", (uses) => uses.count())
+    .include("pageSeoImages", (uses) => uses.count())
+    .include("personPhotos", (uses) => uses.count())
+    .include("partnerLogos", (uses) => uses.count())
+    .include("craftImages", (uses) => uses.count())
+    .include("craftCovers", (uses) => uses.count())
+    .include("albumCovers", (uses) => uses.count())
+    .include("albumSpines", (uses) => uses.count())
+    .include("albumItems", (uses) => uses.count())
+    .include("researchAreaCovers", (uses) => uses.count())
+    .include("collections", (uses) => uses.count())
+    .include("projectCovers", (uses) => uses.where(beyond).count())
+    .include("postCovers", (uses) => uses.where(beyond).count())
+    .include("eventCovers", (uses) => uses.where(beyond).count())
+    .include("projectGallery", (uses) => uses.where((entry) => entry.project.some(beyond)).count())
+    .include("eventGallery", (uses) => uses.where((entry) => entry.event.some(beyond)).count())
+    .all();
   const unused: string[] = [];
-  for (const row of rows) {
-    if (row.uploaderId !== subject.id) locks.set(row.id, ASSET_LOCK_REASONS.notYours);
-    else if (Object.values(row._count).some((count) => count > 0)) locks.set(row.id, ASSET_LOCK_REASONS.heldElsewhere);
-    else unused.push(row.id);
+  // Each relation's count sits on the row beside the two columns read with it.
+  for (const { id, uploaderId, ...uses } of rows) {
+    if (uploaderId !== subject.id) locks.set(id, ASSET_LOCK_REASONS.notYours);
+    else if (Object.values(uses).some((count) => count > 0)) locks.set(id, ASSET_LOCK_REASONS.heldElsewhere);
+    else unused.push(id);
   }
   for (const id of await mentionedBeyondOwnDrafts(subject, unused)) locks.set(id, ASSET_LOCK_REASONS.heldElsewhere);
   return locks;
@@ -388,20 +430,21 @@ export async function fileLocks(subject: PermissionSubject, ids: readonly string
   if (canManageMedia(subject) || ids.length === 0) return locks;
   const beyond = beyondOwnDrafts(subject);
   const [rows, papers] = await Promise.all([
-    prisma.fileAsset.findMany({
-      where: { id: { in: [...ids] }, deletedAt: null },
-      select: { id: true, uploaderId: true, isPublic: true, _count: { select: { projects: { where: { project: beyond } } } } }
-    }),
-    prisma.publication.findMany({
-      where: { pdfFileId: { in: [...ids] }, ...beyond },
-      select: { pdfFileId: true }
-    })
+    db.orm.public.FileAsset.where({ deletedAt: null })
+      .where((file) => file.id.in([...ids]))
+      .select("id", "uploaderId", "isPublic")
+      .include("projects", (projects) => projects.where((entry) => entry.project.some(beyond)).count())
+      .all(),
+    db.orm.public.Publication.where((publication) => publication.pdfFileId.in([...ids]))
+      .where(beyond)
+      .select("pdfFileId")
+      .all()
   ]);
   const attached = new Set(papers.map((paper) => paper.pdfFileId));
   const unused: string[] = [];
   for (const row of rows) {
     if (row.uploaderId !== subject.id) locks.set(row.id, ASSET_LOCK_REASONS.notYours);
-    else if (row._count.projects > 0 || attached.has(row.id) || (row.isPublic && !canPublish(subject))) {
+    else if (row.projects > 0 || attached.has(row.id) || (row.isPublic && !canPublish(subject))) {
       locks.set(row.id, ASSET_LOCK_REASONS.heldElsewhere);
     }
     else unused.push(row.id);
@@ -436,39 +479,34 @@ export async function assertOwnFileChange(subject: PermissionSubject, fileId: st
   if (reason) throw forbidden(reason);
 }
 
-const OPENED_FILE_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  description: true,
-  category: true,
-  isPublic: true,
-  expiresAt: true,
-  deletedAt: true,
-  uploader: { select: { id: true, role: true, canPublish: true, canManageMedia: true } }
-} as const;
+const OPENED_FILE = db.orm.public.FileAsset.fragment((files) =>
+  files
+    .select("id", "slug", "title", "description", "category", "isPublic", "expiresAt", "deletedAt")
+    .include("uploader", (uploader) => uploader.select("id", "role", "canPublish", "canManageMedia"))
+);
 
-export async function attachedFileIds(kind: VerticalKind, recordId: string, client: TxClient = prisma): Promise<string[]> {
+export async function attachedFileIds(kind: VerticalKind, recordId: string, client: TxClient = db): Promise<string[]> {
   if (kind === "project") {
-    return (await client.projectFile.findMany({ where: { projectId: recordId }, select: { fileId: true } })).map(
+    return (await client.orm.public.ProjectFile.where({ projectId: recordId }).select("fileId").all()).map(
       (entry) => entry.fileId
     );
   }
   if (kind === "publication") {
-    const paper = await client.publication.findUnique({ where: { id: recordId }, select: { pdfFileId: true } });
+    const paper = await client.orm.public.Publication.where({ id: recordId }).select("pdfFileId").first();
     return paper?.pdfFileId ? [paper.pdfFileId] : [];
   }
   return [];
 }
 
-export async function filesOpenedOnPublish(ids: readonly string[], client: TxClient = prisma) {
+export async function filesOpenedOnPublish(ids: readonly string[], client: TxClient = db) {
   const unique = [...new Set(ids)].filter((id) => id.length > 0);
   if (unique.length === 0) return [];
-  const rows = await client.fileAsset.findMany({
-    where: { id: { in: unique }, deletedAt: null, isPublic: false, uploaderId: { not: null } },
-    select: OPENED_FILE_SELECT,
-    orderBy: { title: "asc" }
-  });
+  const rows = await client.orm.public.FileAsset.where({ deletedAt: null, isPublic: false })
+    .where((file) => file.id.in(unique))
+    .where((file) => file.uploaderId.isNotNull())
+    .with(OPENED_FILE)
+    .orderBy((file) => file.title.asc())
+    .all();
   return rows.filter((row) => row.uploader !== null && !canSetFileVisibility(row.uploader));
 }
 
@@ -479,7 +517,10 @@ export async function openFilesOnPublish(
 ): Promise<number> {
   const rows = await filesOpenedOnPublish(ids, tx);
   for (const row of rows) {
-    await tx.fileAsset.update({ where: { id: row.id }, data: { isPublic: true } });
+    const opened = await tx.orm.public.FileAsset.where({ id: row.id }).updateAndCount({ isPublic: true });
+    // Read a moment ago in this same transaction, so only a concurrent removal leaves nothing to open. The
+    // save fails and rolls back rather than indexing and logging a file that is not there.
+    if (opened === 0) throw new Error(`The file ${row.id} was removed while it was being made public.`);
     await indexDocument(tx, searchDocFromFile({ ...row, isPublic: true }));
   }
   await writeAuditMany(

@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import type { Prisma, SubmissionStatus } from "@prisma/client";
 import { badRequest, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { SubmissionStatus } from "@/lib/enums";
 import { canManageInquiries } from "@/lib/permissions";
-import { parseStudioQuery } from "@/lib/studio/crud";
+import { parseStudioQuery, textSearch } from "@/lib/studio/crud";
 import { truncateWords } from "@/lib/utils";
 
 /**
@@ -99,7 +99,7 @@ export const GET = route(async (request: NextRequest) => {
 
   const assignee = query.assignee ?? "";
   if (assignee.length > 0 && assignee !== UNASSIGNED) {
-    const exists = await prisma.user.findUnique({ where: { id: assignee }, select: { id: true } });
+    const exists = await db.orm.public.User.where({ id: assignee }).select("id").first();
     if (!exists) {
       // Refused rather than answered with nothing. An id that no longer names anybody would produce an
       // empty inbox, which reads as "there are no enquiries" rather than "that person has gone".
@@ -109,55 +109,44 @@ export const GET = route(async (request: NextRequest) => {
     }
   }
 
-  const where: Prisma.ContactSubmissionWhereInput = {
-    // The recycle bin is `deletedAt IS NOT NULL`, and a row in it is already invisible everywhere else.
-    deletedAt: null,
-    ...(query.state ? { state: query.state } : { state: { in: [...WORKING_STATES] } }),
-    ...(assignee === UNASSIGNED
-      ? { assigneeId: null }
-      : assignee.length > 0
-        ? { assigneeId: assignee }
-        : {}),
-    ...(query.formKey && query.formKey.length > 0 ? { formKey: query.formKey } : {}),
-    ...(q.length > 0
-      ? {
-          OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { email: { contains: q, mode: "insensitive" } },
-            { organisation: { contains: q, mode: "insensitive" } },
-            { subject: { contains: q, mode: "insensitive" } },
-            { message: { contains: q, mode: "insensitive" } }
-          ]
-        }
-      : {})
-  };
+  const formKey = query.formKey ?? "";
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.contactSubmission.findMany({
-      where,
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        organisation: true,
-        subject: true,
-        formKey: true,
-        state: true,
-        repliedAt: true,
-        spamScore: true,
-        spamReason: true,
-        internalNote: true,
-        message: true,
-        createdAt: true,
-        assignee: { select: { id: true, name: true } }
-      },
+  // The recycle bin is `deletedAt IS NOT NULL`, and a row in it is already invisible everywhere else.
+  const matching = db.orm.public.ContactSubmission.where({ deletedAt: null })
+    .where((row) => (query.state ? row.state.eq(query.state) : row.state.in([...WORKING_STATES])))
+    .with((rows) =>
+      assignee === UNASSIGNED
+        ? rows.where({ assigneeId: null })
+        : assignee.length > 0 && rows.where({ assigneeId: assignee })
+    )
+    .with((rows) => formKey.length > 0 && rows.where({ formKey }))
+    .where(textSearch(q, ["name", "email", "organisation", "subject", "message"]));
+
+  const [rows, total] = await Promise.all([
+    matching
+      .select(
+        "id",
+        "name",
+        "email",
+        "organisation",
+        "subject",
+        "formKey",
+        "state",
+        "repliedAt",
+        "spamScore",
+        "spamReason",
+        "internalNote",
+        "message",
+        "createdAt"
+      )
+      .include("assignee", (person) => person.select("id", "name"))
       // Newest first, with the id as the tiebreak so two enquiries that arrived in the same millisecond
       // keep a stable order between requests — an unstable sort shows a row twice across two pages.
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: (page - 1) * pageSize,
-      take: pageSize
-    }),
-    prisma.contactSubmission.count({ where })
+      .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .all(),
+    matching.aggregate((a) => ({ n: a.count() })).then((counted) => counted.n)
   ]);
 
   /**
@@ -166,21 +155,16 @@ export const GET = route(async (request: NextRequest) => {
    * A count that only ever describes the current selection can never tell the reader that there are twelve
    * messages they are not being shown. This is the number the spam sentence is built from.
    *
-   * ⚠ Read OUTSIDE the transaction above, and that is a type constraint rather than a preference: Prisma's
-   * `$transaction([…])` unifies the element types of its array, and a `groupBy`'s `_count` payload does not
-   * survive the unification — it comes back as a union nothing can read. Read on its own it is typed
-   * exactly. The cost is one extra round trip and a count that may be a moment newer than the page, which
-   * is invisible in a number rendered as "12 marked as spam".
+   * Read after the page rather than beside it, so the count may be a moment newer than the page, which is
+   * invisible in a number rendered as "12 marked as spam".
    */
-  const grouped = await prisma.contactSubmission.groupBy({
-    by: ["state"],
-    where: { deletedAt: null },
-    orderBy: { state: "asc" },
-    _count: { _all: true }
-  });
+  const grouped = await db.orm.public.ContactSubmission.where({ deletedAt: null })
+    .groupBy("state")
+    .orderBy((group) => group.state.asc())
+    .aggregate((a) => ({ count: a.count() }));
 
   const counts: Partial<Record<SubmissionStatus, number>> = {};
-  for (const entry of grouped) counts[entry.state] = entry._count._all;
+  for (const entry of grouped) counts[entry.state] = entry.count;
 
   return ok({
     items: rows.map((row) => {

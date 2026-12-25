@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { clientIpFromHeaders } from "@/lib/request-ip";
 import { redirect as navigate } from "next/navigation";
 import { CircleCheck, Trash2, TriangleAlert, Undo2 } from "lucide-react";
-import type { Condition, Orderable } from "@prisma/orm-postgres/orm-client";
+import type { Orderable } from "@prisma/orm-postgres/orm-client";
 
 import { db } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
@@ -16,7 +16,7 @@ import { formatBytes } from "@/lib/utils";
 // The bin's ONE list of kinds, and the ONE implementation of permanent deletion. The API route
 // (app/api/studio/recycle-bin/purge/route.ts) calls the same function with the same arguments, so this
 // screen and that endpoint cannot drift into two different ideas of what "delete for good" destroys.
-import { metaFor, type BinType, type BinTypeMeta } from "@/app/api/studio/recycle-bin/kinds";
+import { inTheBin, metaFor, type BinType, type BinTypeMeta } from "@/app/api/studio/recycle-bin/kinds";
 import { purgeRecord } from "@/app/api/studio/recycle-bin/purge-record";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -26,7 +26,6 @@ import { FormSection } from "@/components/studio/FormSection";
 import { HelpText } from "@/components/studio/HelpText";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { requestTime } from "@/lib/request-time";
-import type { Contract } from "@/prisma/contract.d";
 
 /**
  * The recycle bin — everything soft-deleted, and the two things that can be done with it.
@@ -89,16 +88,10 @@ const PER_TYPE_LIMIT = 25;
  * They used to be restated here, and in the listing route, and in the restore route. Four copies of one
  * list is four chances for a kind to be listed on this screen and then have no branch in the route that
  * has to act on it — with nothing to say so until an administrator pressed the button. `BinType` is what
- * makes a missing branch a compile error rather than a `default:` somebody's row quietly falls into.
+ * makes a missing branch a compile error rather than a `default:` somebody's row quietly falls into. The
+ * recycle bin's filter itself, `inTheBin`, comes from there too, so this screen and the listing route cannot
+ * disagree about what is in it.
  */
-
-/**
- * The recycle bin IS this filter: `deletedWhere` in `app/api/studio/recycle-bin/kinds.ts`, which still feeds
- * the Prisma 7 listing route, as a Prisma 8 condition for every model with a `deletedAt`.
- */
-function inTheBin(row: { readonly deletedAt: { isNotNull(): Condition<Contract> } }) {
-  return row.deletedAt.isNotNull();
-}
 
 function newestDeletedFirst(row: { readonly deletedAt: Orderable }) {
   return row.deletedAt.desc();
@@ -135,36 +128,49 @@ async function restoreRow(
   id: string
 ): Promise<({ id: string } & Record<string, unknown>) | null> {
   const data = { deletedAt: null };
+  const orm = tx.orm.public;
   switch (type) {
     case "Page":
-      return tx.page.update({ where: { id }, data });
+      return restored(type, id, await orm.Page.where({ id }).updateFirst(data));
     case "Post":
-      return tx.post.update({ where: { id }, data });
+      return restored(type, id, await orm.Post.where({ id }).updateFirst(data));
     case "Person":
-      return tx.person.update({ where: { id }, data });
+      return restored(type, id, await orm.Person.where({ id }).updateFirst(data));
     case "Project":
-      return tx.project.update({ where: { id }, data });
+      return restored(type, id, await orm.Project.where({ id }).updateFirst(data));
     case "Publication":
-      return tx.publication.update({ where: { id }, data });
+      return restored(type, id, await orm.Publication.where({ id }).updateFirst(data));
     case "ResearchArea":
-      return tx.researchArea.update({ where: { id }, data });
+      return restored(type, id, await orm.ResearchArea.where({ id }).updateFirst(data));
     case "CoeEvent":
-      return tx.coeEvent.update({ where: { id }, data });
+      return restored(type, id, await orm.CoeEvent.where({ id }).updateFirst(data));
     case "Craft":
-      return tx.craft.update({ where: { id }, data });
+      return restored(type, id, await orm.Craft.where({ id }).updateFirst(data));
     case "GalleryAlbum":
-      return tx.galleryAlbum.update({ where: { id }, data });
+      return restored(type, id, await orm.GalleryAlbum.where({ id }).updateFirst(data));
     case "Partner":
-      return tx.partner.update({ where: { id }, data });
+      return restored(type, id, await orm.Partner.where({ id }).updateFirst(data));
     case "MediaAsset":
-      return tx.mediaAsset.update({ where: { id }, data });
+      return restored(type, id, await orm.MediaAsset.where({ id }).updateFirst(data));
     case "FileAsset":
-      return tx.fileAsset.update({ where: { id }, data });
+      return restored(type, id, await orm.FileAsset.where({ id }).updateFirst(data));
     case "ContactSubmission":
-      return tx.contactSubmission.update({ where: { id }, data });
+      return restored(type, id, await orm.ContactSubmission.where({ id }).updateFirst(data));
     default:
       return null;
   }
+}
+
+/**
+ * The row `updateFirst` changed, or a throw when there was none to change.
+ *
+ * Prisma 7's `update` threw (P2025) for an id with no row; Prisma 8's `updateFirst` answers null. Throwing
+ * keeps that what it was: a restore that rolls its transaction back and lands on `restore_failed`, rather
+ * than an audit entry for a restore that never happened.
+ */
+function restored<Row extends { id: string }>(type: string, id: string, row: Row | null): Row {
+  if (row === null) throw new Error(`${type} ${id} was no longer there to restore.`);
+  return row;
 }
 
 /**

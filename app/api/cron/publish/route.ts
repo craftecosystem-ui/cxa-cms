@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { ok, route } from "@/lib/api";
 import { assertCronAuthorised, runCronJob } from "@/lib/cron";
 import { recordEvent } from "@/lib/audit";
@@ -10,7 +10,7 @@ import { pageRedirectSources } from "@/lib/pages";
 /**
  * Scheduled publishing and automatic retirement.
  *
- * THIS JOB IS A CONVENIENCE, NOT THE MECHANISM. `livePublishableWhere()` in lib/content.ts already
+ * THIS JOB IS A CONVENIENCE, NOT THE MECHANISM. `livePublishable()` in lib/content-live.ts already
  * compares `publishAt` / `unpublishAt` against `now` on every read, so:
  *
  *   • a scheduled article goes live at its minute even if this has not run since yesterday, and
@@ -35,24 +35,29 @@ export const GET = route(async (request: Request) => {
     // ── SCHEDULED → PUBLISHED ────────────────────────────────────────────────
     // `publishedAt` is set to the SCHEDULED time, not to `now`. The article's own claim about when it
     // was published must not drift by however late the job happened to run.
-    const duePages = await prisma.page.findMany({
-      where: { status: "SCHEDULED", deletedAt: null, publishAt: { lte: now } },
-      select: { id: true, slug: true, title: true, publishAt: true, publishedAt: true }
-    });
+    const duePages = await db.orm.public.Page.where({ status: "SCHEDULED", deletedAt: null })
+      .where((page) => page.publishAt.lte(now))
+      .select("id", "slug", "title", "publishAt", "publishedAt")
+      .all();
 
     for (const page of duePages) {
       try {
         // A page going live for the first time takes over its address: a redirect left at that path
         // would come back the day the page is withdrawn. Its earlier renames, as a draft, wrote none.
-        await prisma.$transaction([
-          prisma.page.update({
-            where: { id: page.id },
-            data: { status: "PUBLISHED", publishedAt: page.publishAt ?? now }
-          }),
-          ...(page.publishedAt === null
-            ? [prisma.redirect.deleteMany({ where: { source: { in: pageRedirectSources(page.slug) } } })]
-            : [])
-        ]);
+        await db.transaction(async (tx) => {
+          const published = await tx.orm.public.Page.where({ id: page.id }).updateFirst({
+            status: "PUBLISHED",
+            publishedAt: page.publishAt ?? now
+          });
+          // A page deleted for good since the read above: nothing to publish, so the pair rolls back and
+          // the page is reported as failed, as it was when the update threw.
+          if (!published) throw new Error(`The page ${page.id} is no longer there to publish.`);
+          if (page.publishedAt === null) {
+            await tx.orm.public.Redirect.where((redirect) =>
+              redirect.source.in(pageRedirectSources(page.slug))
+            ).deleteAndCount();
+          }
+        });
         await recordEvent(
           { actor: null },
           {
@@ -69,17 +74,18 @@ export const GET = route(async (request: Request) => {
       }
     }
 
-    const duePosts = await prisma.post.findMany({
-      where: { status: "SCHEDULED", deletedAt: null, publishAt: { lte: now } },
-      select: { id: true, slug: true, title: true, publishAt: true }
-    });
+    const duePosts = await db.orm.public.Post.where({ status: "SCHEDULED", deletedAt: null })
+      .where((post) => post.publishAt.lte(now))
+      .select("id", "slug", "title", "publishAt")
+      .all();
 
     for (const post of duePosts) {
       try {
-        await prisma.post.update({
-          where: { id: post.id },
-          data: { status: "PUBLISHED", publishedAt: post.publishAt ?? now }
+        const published = await db.orm.public.Post.where({ id: post.id }).updateFirst({
+          status: "PUBLISHED",
+          publishedAt: post.publishAt ?? now
         });
+        if (!published) throw new Error(`The article ${post.id} is no longer there to publish.`);
         await recordEvent(
           { actor: null },
           {
@@ -99,20 +105,18 @@ export const GET = route(async (request: Request) => {
     // ── PUBLISHED → ARCHIVED, at `unpublishAt` ───────────────────────────────
     // ARCHIVED rather than DRAFT: the piece WAS published and its history should say so. Sending it
     // back to draft would make the revision log read as though it had never gone out.
-    const expiredPages = await prisma.page.updateMany({
-      where: { status: "PUBLISHED", deletedAt: null, unpublishAt: { lte: now } },
-      data: { status: "ARCHIVED" }
-    });
-    const expiredPosts = await prisma.post.updateMany({
-      where: { status: "PUBLISHED", deletedAt: null, unpublishAt: { lte: now } },
-      data: { status: "ARCHIVED" }
-    });
+    const expiredPages = await db.orm.public.Page.where({ status: "PUBLISHED", deletedAt: null })
+      .where((page) => page.unpublishAt.lte(now))
+      .updateAndCount({ status: "ARCHIVED" });
+    const expiredPosts = await db.orm.public.Post.where({ status: "PUBLISHED", deletedAt: null })
+      .where((post) => post.unpublishAt.lte(now))
+      .updateAndCount({ status: "ARCHIVED" });
 
-    processed += expiredPages.count + expiredPosts.count;
+    processed += expiredPages + expiredPosts;
 
-    if (expiredPages.count + expiredPosts.count > 0) {
+    if (expiredPages + expiredPosts > 0) {
       notes.push(
-        `Retired ${expiredPages.count} page(s) and ${expiredPosts.count} article(s) that reached their unpublish date.`
+        `Retired ${expiredPages} page(s) and ${expiredPosts} article(s) that reached their unpublish date.`
       );
     }
 
@@ -120,9 +124,9 @@ export const GET = route(async (request: Request) => {
     // Events are NOT archived when they end. A past event is a record of what the Centre did, and the
     // /events page shows past events deliberately. This note exists so nobody adds that "missing"
     // behaviour later thinking it was an oversight.
-    const finished = await prisma.coeEvent.count({
-      where: { status: "PUBLISHED", deletedAt: null, endsAt: { lt: now } }
-    });
+    const { finished } = await db.orm.public.CoeEvent.where({ status: "PUBLISHED", deletedAt: null })
+      .where((event) => event.endsAt.lt(now))
+      .aggregate((events) => ({ finished: events.count() }));
     if (finished > 0) {
       notes.push(
         `${finished} event(s) have finished. They stay published on purpose — a past event is part of the record.`

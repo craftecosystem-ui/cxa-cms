@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
-import type { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 
 import { z } from "@/lib/zod";
 import { assertSameOrigin, badRequest, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { mutateWithHistory } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { docText, isRichDoc, needsTranslation, normaliseText, sourceKey, type RichDoc } from "@/lib/i18n/content";
 import { LOCALE_META, PREFIXED_LOCALES, type PrefixedLocale } from "@/lib/i18n/locales";
 import { canManageStructure } from "@/lib/permissions";
@@ -45,6 +45,12 @@ const Body = z.object({
 
 const PERMISSION_MESSAGE = "Translating the site needs editor access or higher. An administrator can raise yours.";
 
+/** A write's row, or a plain error when it vanished under the write: the transaction rolls back, as Prisma 7's P2025 made it. */
+function written<Row>(row: Row | null): Row {
+  if (row === null) throw new Error("The translation disappeared while it was being changed.");
+  return row;
+}
+
 function labelFor(locale: PrefixedLocale, english: string): string {
   const line = normaliseText(english);
   return `${LOCALE_META[locale].englishName}: ${line.length > 80 ? `${line.slice(0, 79)}…` : line}`;
@@ -72,8 +78,8 @@ export const PUT = route(async (request: NextRequest) => {
   const doc = body.kind === "DOC" && body.doc && docText(body.doc).trim().length > 0 ? body.doc : null;
   const empty = body.kind === "TEXT" ? text.length === 0 : doc === null;
 
-  const where = { locale_sourceHash: { locale: body.locale, sourceHash: key.hash } };
-  const before = await prisma.contentTranslation.findUnique({ where });
+  const where = { locale: body.locale, sourceHash: key.hash };
+  const before = await db.orm.public.ContentTranslation.where(where).first();
   const context = buildAuditContext(request, user);
   const entityLabel = labelFor(body.locale, englishText);
   const language = LOCALE_META[body.locale].englishName;
@@ -85,7 +91,7 @@ export const PUT = route(async (request: NextRequest) => {
     await mutateWithHistory<{ id: string }>(
       context,
       { action: "DELETE", entityType: "ContentTranslation", entityLabel, revise: false, before },
-      async (tx) => tx.contentTranslation.delete({ where })
+      async (tx) => written(await tx.orm.public.ContentTranslation.where(where).select("id").deleteFirst())
     );
     return ok({
       translation: null,
@@ -93,11 +99,12 @@ export const PUT = route(async (request: NextRequest) => {
     });
   }
 
+  // A line of text leaves `doc` as it is, as Prisma 7's `undefined` did; a passage writes it.
   const data = {
     kind: body.kind,
     source: key.source,
     text: body.kind === "TEXT" ? text : null,
-    doc: body.kind === "DOC" ? (doc as Prisma.InputJsonValue) : undefined
+    ...(body.kind === "DOC" ? { doc: doc as unknown as JsonValue } : {})
   };
 
   const saved = await mutateWithHistory<{
@@ -105,15 +112,15 @@ export const PUT = route(async (request: NextRequest) => {
     locale: string;
     sourceHash: string;
     text: string | null;
-    doc: Prisma.JsonValue;
+    doc: JsonValue | null;
   }>(
     context,
     { action: before ? "UPDATE" : "CREATE", entityType: "ContentTranslation", entityLabel, revise: false, before },
     async (tx) =>
-      tx.contentTranslation.upsert({
-        where,
+      tx.orm.public.ContentTranslation.select("id", "locale", "sourceHash", "text", "doc").upsert({
         create: { locale: body.locale, sourceHash: key.hash, ...data },
-        update: data
+        update: { ...data, updatedAt: new Date() },
+        conflictOn: ["locale", "sourceHash"]
       })
   );
 

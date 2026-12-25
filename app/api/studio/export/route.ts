@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
 import { siteName } from "@/lib/site-name";
 import { canManageSettings } from "@/lib/permissions";
@@ -84,9 +84,9 @@ const BATCH_SIZE = 500;
 /**
  * One exported table.
  *
- * `count` and `read` are CLOSURES over the Prisma delegate rather than a delegate looked up by name: a
- * delegate indexed by a string erases the type of everything it returns, and every one of these needs its
- * own ordering — the join tables have no `id` to order by.
+ * `count` and `read` are CLOSURES over the table's own collection rather than a collection looked up by name:
+ * one indexed by a string erases the type of everything it returns, and every one of these needs its own
+ * ordering — the join tables have no `id` to order by.
  */
 interface ExportTable {
   /** The key in the file. The database's own table name, so a reader can pair the two. */
@@ -97,372 +97,585 @@ interface ExportTable {
   read: (skip: number, take: number) => Promise<unknown[]>;
 }
 
+type ColumnOf<Row> = keyof Row & string;
+
+/** `unknown` when `Columns` names every column of `Row`; otherwise a shape no list matches, naming the gap. */
+type NamesEveryColumn<Row, Columns extends readonly string[]> = [
+  Exclude<ColumnOf<Row>, Columns[number]>
+] extends [never]
+  ? unknown
+  : { readonly missingColumns: Exclude<ColumnOf<Row>, Columns[number]> };
+
+/** The columns of `Row` that hold a list. */
+type ListColumnOf<Row> = {
+  [Column in ColumnOf<Row>]: NonNullable<Row[Column]> extends readonly unknown[] ? Column : never;
+}[ColumnOf<Row>];
+
+/** The values a few columns are written as, rather than as Prisma 8 reads them. */
+interface Rewrites<Row> {
+  /** `@db.Date` columns. */
+  calendarDays?: readonly ColumnOf<Row>[];
+  /** `String[]` columns, which the database allows to be NULL. */
+  lists?: readonly ListColumnOf<Row>[];
+}
+
+/** A `@db.Date` value as Prisma 8 reads it. */
+const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * ⚠ THE KEYS OF EVERY ROW ARE WRITTEN IN THE ORDER THE SCHEMA DECLARES THEM, as they always have been.
+ *
+ * Prisma 8 hands a row back with its keys in alphabetical order. Written as it arrives, every line of the
+ * file would reorder its keys from one release to the next, and a file that diffs as different on every
+ * line is no use to anybody comparing two exports. `.columns(...)` is that order, checked against the
+ * row's type: a column it leaves out, or one the row does not have, is a compile error. A key the list does
+ * not name is still written, after the others, so nothing can fall out of the file through this.
+ *
+ * Two kinds of value are written as the file has always carried them, rather than as Prisma 8 reads them:
+ *
+ *   • A `@db.Date` column (`calendarDays`). Prisma 8 reads one as `2026-03-04`; the file has always carried
+ *     the instant that starts that day, `2026-03-04T00:00:00.000Z`, which is also what its notes promise
+ *     ("ISO 8601 instants in UTC").
+ *   • A `String[]` column (`lists`). The database allows one to be NULL; Prisma 8 reads that as `null`, and
+ *     the file has always carried `[]`.
+ *
+ * Two calls rather than one object, so the row type is settled by `read` before the column list is
+ * checked against it.
+ */
+function exportTable<Row extends object>(table: {
+  name: string;
+  describes: string;
+  count: () => Promise<number>;
+  read: (skip: number, take: number) => PromiseLike<readonly Row[]>;
+}) {
+  return {
+    columns: <const Columns extends readonly ColumnOf<Row>[]>(
+      columns: Columns & NamesEveryColumn<Row, Columns>,
+      rewrites: Rewrites<Row> = {}
+    ): ExportTable => ({
+      name: table.name,
+      describes: table.describes,
+      count: table.count,
+      read: async (skip, take) =>
+        (await table.read(skip, take)).map((row) => inFileOrder(row, columns, rewrites))
+    })
+  };
+}
+
+function inFileOrder(
+  row: object,
+  columns: readonly string[],
+  { calendarDays = [], lists = [] }: { calendarDays?: readonly string[]; lists?: readonly string[] }
+): Record<string, unknown> {
+  const source = row as Record<string, unknown>;
+  const ordered: Record<string, unknown> = {};
+  for (const column of [...columns, ...Object.keys(source)]) {
+    if (Object.hasOwn(ordered, column) || !Object.hasOwn(source, column)) continue;
+    const value = source[column];
+    if (calendarDays.includes(column) && typeof value === "string" && CALENDAR_DAY.test(value)) {
+      ordered[column] = `${value}T00:00:00.000Z`;
+    } else if (lists.includes(column) && value === null) {
+      ordered[column] = [];
+    } else {
+      ordered[column] = value;
+    }
+  }
+  return ordered;
+}
+
 /**
  * Every content table, in a reading order rather than an alphabetical one: the site's pages first, then
  * its files, then the people and the research, then the newsroom and the calendar, then the archive, and
  * the records and settings last.
  *
- * A TOTAL ORDERING on every read, always. `skip` with no `orderBy` is undefined behaviour across batches:
+ * A TOTAL ORDERING on every read, always. `offset` with no `orderBy` is undefined behaviour across batches:
  * a row can appear in two of them and another in none, which in a backup is silent data loss.
  */
 const TABLES: readonly ExportTable[] = [
   // ── Pages and their blocks ────────────────────────────────────────────────
-  {
+  exportTable({
     name: "pages",
     describes:
       "Every page of the site, its web address, its publication state and its search-engine fields. Rows in the recycle bin are included and carry a deletedAt.",
-    count: () => prisma.page.count(),
-    read: (skip, take) => prisma.page.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.Page.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Page.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "slug", "title", "navLabel", "status", "publishedAt", "publishAt", "unpublishAt", "seoTitle",
+      "seoDescription", "seoImageId", "seoNoIndex", "canonicalUrl", "isSystem", "sortOrder", "createdAt",
+      "updatedAt", "deletedAt"
+    ]
+  ),
+  exportTable({
     name: "page_sections",
     describes:
       "The ordered blocks each page is built from. `data` is the block's own payload, whose shape depends on `type`.",
-    count: () => prisma.pageSection.count(),
-    read: (skip, take) => prisma.pageSection.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
+    count: async () => (await db.orm.public.PageSection.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.PageSection.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "pageId", "type", "position", "label", "data", "isVisible", "createdAt", "updatedAt"]),
 
   // ── Media and files ───────────────────────────────────────────────────────
-  {
+  exportTable({
     name: "media_folders",
     describes: "The folder tree the media library is organised into.",
-    count: () => prisma.mediaFolder.count(),
-    read: (skip, take) => prisma.mediaFolder.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.MediaFolder.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.MediaFolder.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "name", "parentId", "path", "createdAt"]),
+  exportTable({
     name: "media_assets",
     describes:
       "Every photograph, video and recording, with its description, caption, credit and copyright. `objectKey` names the file in object storage — the BYTES are not in this export, only the records that describe them.",
-    count: () => prisma.mediaAsset.count(),
-    read: (skip, take) => prisma.mediaAsset.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.MediaAsset.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.MediaAsset.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "kind", "objectKey", "fileName", "mimeType", "byteSize", "width", "height", "duration", "checksum",
+      "blurDataUrl", "cropX", "cropY", "cropWidth", "cropHeight", "cropAspect", "altText", "caption", "credit",
+      "copyright", "tags", "folderId", "uploaderId", "createdAt", "updatedAt", "deletedAt"
+    ], { lists: ["tags"] }
+  ),
+  exportTable({
     name: "media_variants",
     describes:
       "The generated sizes of each image. Rebuildable from the originals, and included so a move does not have to regenerate them.",
-    count: () => prisma.mediaVariant.count(),
-    read: (skip, take) => prisma.mediaVariant.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.MediaVariant.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.MediaVariant.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "assetId", "label", "format", "objectKey", "width", "height", "byteSize", "createdAt"]),
+  exportTable({
     name: "media_collections",
     describes: "Named groups of media, used to gather pictures across folders.",
-    count: () => prisma.mediaCollection.count(),
-    read: (skip, take) => prisma.mediaCollection.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.MediaCollection.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.MediaCollection.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "name", "slug", "description", "createdAt"]),
+  exportTable({
     name: "media_collection_items",
     describes: "Which media are in which collection, and in what order.",
-    count: () => prisma.mediaCollectionItem.count(),
+    count: async () => (await db.orm.public.MediaCollectionItem.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.mediaCollectionItem.findMany({
-        orderBy: [{ collectionId: "asc" }, { assetId: "asc" }],
-        skip,
-        take
-      })
-  },
-  {
+      db.orm.public.MediaCollectionItem.orderBy([(row) => row.collectionId.asc(), (row) => row.assetId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["collectionId", "assetId", "position"]),
+  exportTable({
     name: "file_assets",
     describes: "Documents, datasets and slide decks offered for download.",
-    count: () => prisma.fileAsset.count(),
-    read: (skip, take) => prisma.fileAsset.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.FileAsset.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.FileAsset.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "title", "slug", "description", "category", "isPublic", "expiresAt", "downloadCount", "uploaderId",
+      "createdAt", "updatedAt", "deletedAt"
+    ]
+  ),
+  exportTable({
     name: "file_versions",
-    describes:
-      "Each version of each file, so a citation of version 2 of a dataset still names the right bytes.",
-    count: () => prisma.fileVersion.count(),
-    read: (skip, take) => prisma.fileVersion.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
+    describes: "Each version of each file, so a citation of version 2 of a dataset still names the right bytes.",
+    count: async () => (await db.orm.public.FileVersion.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.FileVersion.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "fileId", "version", "objectKey", "fileName", "mimeType", "byteSize", "checksum", "notes",
+      "createdAt", "previewObjectKey", "previewByteSize", "previewAttemptedAt", "previewFailedReason"
+    ]
+  ),
 
   // ── People ────────────────────────────────────────────────────────────────
-  {
+  exportTable({
     name: "people",
     describes:
       "Everybody shown on the public site: faculty, scientists, students, staff, visitors and alumni, with their biographies and academic identifiers.",
-    count: () => prisma.person.count(),
-    read: (skip, take) => prisma.person.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
+    count: async () => (await db.orm.public.Person.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Person.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "slug", "name", "kind", "designation", "department", "bio", "bioRich", "email", "phone", "website",
+      "linkedin", "googleScholar", "orcid", "github", "researchInterests", "photoId", "photoScreens",
+      "sortOrder", "isVisible", "startedOn", "endedOn", "status", "publishedAt", "createdAt", "updatedAt",
+      "deletedAt"
+    ], { lists: ["researchInterests"] }
+  ),
 
   // ── Research, projects, publications ──────────────────────────────────────
-  {
+  exportTable({
     name: "research_areas",
     describes: "The themes the Centre works on. Projects and publications are filed under these.",
-    count: () => prisma.researchArea.count(),
-    read: (skip, take) => prisma.researchArea.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.ResearchArea.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.ResearchArea.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "slug", "title", "summary", "body", "icon", "accentColor", "coverId", "coverScreens", "sortOrder",
+      "status", "publishedAt", "createdAt", "updatedAt", "deletedAt"
+    ]
+  ),
+  exportTable({
     name: "projects",
     describes: "Funded work, its dates, its funding and how far along it is.",
-    count: () => prisma.project.count(),
-    read: (skip, take) => prisma.project.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.Project.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Project.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "slug", "title", "tagline", "summary", "body", "state", "researchAreaId", "fundingBody",
+      "fundingAmount", "fundingCurrency", "startedOn", "endedOn", "progress", "coverId", "coverScreens",
+      "status", "publishedAt", "isFeatured", "sortOrder", "createdAt", "updatedAt", "deletedAt"
+    ]
+  ),
+  exportTable({
     name: "project_members",
     describes: "Who is on which project, in what role and in what order.",
-    count: () => prisma.projectMember.count(),
+    count: async () => (await db.orm.public.ProjectMember.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.projectMember.findMany({
-        orderBy: [{ projectId: "asc" }, { personId: "asc" }],
-        skip,
-        take
-      })
-  },
-  {
+      db.orm.public.ProjectMember.orderBy([(row) => row.projectId.asc(), (row) => row.personId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["projectId", "personId", "role", "position"]),
+  exportTable({
     name: "project_milestones",
     describes: "The milestones of each project, with their due and completion dates.",
-    count: () => prisma.projectMilestone.count(),
-    read: (skip, take) => prisma.projectMilestone.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.ProjectMilestone.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.ProjectMilestone.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "projectId", "title", "detail", "dueOn", "completedOn", "position"]),
+  exportTable({
     name: "project_media",
     describes: "The photographs attached to each project, with their captions.",
-    count: () => prisma.projectMedia.count(),
+    count: async () => (await db.orm.public.ProjectMedia.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.projectMedia.findMany({ orderBy: [{ projectId: "asc" }, { assetId: "asc" }], skip, take })
-  },
-  {
+      db.orm.public.ProjectMedia.orderBy([(row) => row.projectId.asc(), (row) => row.assetId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["projectId", "assetId", "assetScreens", "position", "caption"]),
+  exportTable({
     name: "project_files",
     describes: "The downloadable files attached to each project.",
-    count: () => prisma.projectFile.count(),
+    count: async () => (await db.orm.public.ProjectFile.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.projectFile.findMany({ orderBy: [{ projectId: "asc" }, { fileId: "asc" }], skip, take })
-  },
-  {
+      db.orm.public.ProjectFile.orderBy([(row) => row.projectId.asc(), (row) => row.fileId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["projectId", "fileId", "position"]),
+  exportTable({
     name: "project_partners",
     describes: "Which partner organisations are on which project.",
-    count: () => prisma.projectPartner.count(),
+    count: async () => (await db.orm.public.ProjectPartner.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.projectPartner.findMany({
-        orderBy: [{ projectId: "asc" }, { partnerId: "asc" }],
-        skip,
-        take
-      })
-  },
-  {
+      db.orm.public.ProjectPartner.orderBy([(row) => row.projectId.asc(), (row) => row.partnerId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["projectId", "partnerId", "position"]),
+  exportTable({
     name: "project_faqs",
     describes: "Questions and answers attached to a project.",
-    count: () => prisma.projectFaq.count(),
-    read: (skip, take) => prisma.projectFaq.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.ProjectFaq.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.ProjectFaq.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "projectId", "question", "answer", "position"]),
+  exportTable({
     name: "publications",
     describes:
       "Papers, books, patents, datasets and software, with their citation details, identifiers and BibTeX.",
-    count: () => prisma.publication.count(),
-    read: (skip, take) => prisma.publication.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.Publication.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Publication.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "slug", "kind", "title", "abstract", "authorLine", "venue", "publisher", "volume", "issue", "pages",
+      "year", "month", "doi", "isbn", "issn", "patentNumber", "arxivId", "url", "bibtex", "pdfFileId",
+      "keywords", "researchAreaId", "isFeatured", "status", "publishedAt", "createdAt", "updatedAt",
+      "deletedAt"
+    ], { lists: ["keywords"] }
+  ),
+  exportTable({
     name: "publication_authors",
     describes:
       "Which Centre people are authors of which publication. The printed author line lives on the publication itself.",
-    count: () => prisma.publicationAuthor.count(),
+    count: async () => (await db.orm.public.PublicationAuthor.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.publicationAuthor.findMany({
-        orderBy: [{ publicationId: "asc" }, { personId: "asc" }],
-        skip,
-        take
-      })
-  },
+      db.orm.public.PublicationAuthor.orderBy([(row) => row.publicationId.asc(), (row) => row.personId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["publicationId", "personId", "position"]),
 
   // ── Newsroom ──────────────────────────────────────────────────────────────
-  {
+  exportTable({
     name: "categories",
     describes: "The newsroom's categories.",
-    count: () => prisma.category.count(),
-    read: (skip, take) => prisma.category.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.Category.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Category.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "slug", "name", "description", "sortOrder"]),
+  exportTable({
     name: "tags",
     describes: "Tags, shared between news articles and events.",
-    count: () => prisma.tag.count(),
-    read: (skip, take) => prisma.tag.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.Tag.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Tag.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "slug", "name"]),
+  exportTable({
     name: "posts",
     describes:
       "News articles and announcements. `body` is a structured document; `authorId` names an account that is NOT in this export.",
-    count: () => prisma.post.count(),
-    read: (skip, take) => prisma.post.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.Post.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Post.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "slug", "title", "subtitle", "excerpt", "body", "mdx", "coverId", "coverScreens", "authorId",
+      "categoryId", "researchAreaId", "status", "publishedAt", "publishAt", "unpublishAt", "isFeatured",
+      "seoTitle", "seoDescription", "seoNoIndex", "readingMinutes", "viewCount", "createdAt", "updatedAt",
+      "deletedAt"
+    ]
+  ),
+  exportTable({
     name: "post_tags",
     describes: "Which tags are on which news article.",
-    count: () => prisma.postTag.count(),
+    count: async () => (await db.orm.public.PostTag.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.postTag.findMany({ orderBy: [{ postId: "asc" }, { tagId: "asc" }], skip, take })
-  },
+      db.orm.public.PostTag.orderBy([(row) => row.postId.asc(), (row) => row.tagId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["postId", "tagId"]),
 
   // ── Events ────────────────────────────────────────────────────────────────
-  {
+  exportTable({
     name: "events",
     describes:
       "Seminars, workshops and conferences, with their times as absolute instants, their venues and their registration settings.",
-    count: () => prisma.coeEvent.count(),
-    read: (skip, take) => prisma.coeEvent.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.CoeEvent.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.CoeEvent.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "slug", "title", "subtitle", "summary", "body", "mode", "venue", "address", "latitude", "longitude",
+      "onlineUrl", "startsAt", "endsAt", "registrationUrl", "registrationOpensAt", "registrationClosesAt",
+      "capacity", "isRegistrationOpen", "coverId", "coverScreens", "researchAreaId", "status", "publishedAt",
+      "isFeatured", "createdAt", "updatedAt", "deletedAt"
+    ]
+  ),
+  exportTable({
     name: "event_agenda_items",
     describes: "The programme of each event.",
-    count: () => prisma.eventAgendaItem.count(),
-    read: (skip, take) => prisma.eventAgendaItem.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.EventAgendaItem.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.EventAgendaItem.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "eventId", "title", "detail", "speaker", "startsAt", "endsAt", "position"]),
+  exportTable({
     name: "event_speakers",
     describes: "Which people speak at which event.",
-    count: () => prisma.eventSpeaker.count(),
+    count: async () => (await db.orm.public.EventSpeaker.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.eventSpeaker.findMany({ orderBy: [{ eventId: "asc" }, { personId: "asc" }], skip, take })
-  },
-  {
+      db.orm.public.EventSpeaker.orderBy([(row) => row.eventId.asc(), (row) => row.personId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["eventId", "personId", "role", "position"]),
+  exportTable({
     name: "event_media",
     describes: "The photographs attached to each event.",
-    count: () => prisma.eventMedia.count(),
+    count: async () => (await db.orm.public.EventMedia.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.eventMedia.findMany({ orderBy: [{ eventId: "asc" }, { assetId: "asc" }], skip, take })
-  },
-  {
+      db.orm.public.EventMedia.orderBy([(row) => row.eventId.asc(), (row) => row.assetId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["eventId", "assetId", "assetScreens", "position", "caption"]),
+  exportTable({
     name: "event_tags",
     describes: "Which tags are on which event.",
-    count: () => prisma.eventTag.count(),
+    count: async () => (await db.orm.public.EventTag.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.eventTag.findMany({ orderBy: [{ eventId: "asc" }, { tagId: "asc" }], skip, take })
-  },
-  {
+      db.orm.public.EventTag.orderBy([(row) => row.eventId.asc(), (row) => row.tagId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["eventId", "tagId"]),
+  exportTable({
     name: "event_registrations",
     describes:
       "⚠ PERSONAL DATA. Who registered for each event: their name, email address, organisation, telephone number and any notes they left, with their attendance state and certificate code.",
-    count: () => prisma.eventRegistration.count(),
-    read: (skip, take) => prisma.eventRegistration.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
+    count: async () => (await db.orm.public.EventRegistration.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.EventRegistration.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "eventId", "name", "email", "organisation", "phone", "notes", "state", "certificateCode",
+      "certificateIssuedAt", "createdAt"
+    ]
+  ),
 
   // ── Craft archive ─────────────────────────────────────────────────────────
-  {
+  exportTable({
     name: "craft_regions",
     describes: "The places crafts are recorded against, as a tree from nation down to cluster.",
-    count: () => prisma.craftRegion.count(),
-    read: (skip, take) => prisma.craftRegion.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.CraftRegion.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.CraftRegion.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "slug", "name", "level", "parentId", "latitude", "longitude"]),
+  exportTable({
     name: "craft_schools",
     describes: "The traditions and schools crafts belong to.",
-    count: () => prisma.craftSchool.count(),
-    read: (skip, take) => prisma.craftSchool.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.CraftSchool.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.CraftSchool.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "slug", "name", "description"]),
+  exportTable({
     name: "crafts",
     describes:
       "The craft archive: local names in their own script, materials, techniques, origins and coordinates.",
-    count: () => prisma.craft.count(),
-    read: (skip, take) => prisma.craft.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.Craft.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Craft.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "slug", "name", "localName", "localNameLang", "summary", "body", "regionId", "schoolId",
+      "originYear", "originNote", "materials", "techniques", "latitude", "longitude", "coverId", "coverScreens",
+      "modelObjectKey", "status", "publishedAt", "isFeatured", "createdAt", "updatedAt", "deletedAt"
+    ], { lists: ["materials", "techniques"] }
+  ),
+  exportTable({
     name: "craft_media",
     describes: "The photographs of each craft, including the before-and-after restoration pairs.",
-    count: () => prisma.craftMedia.count(),
+    count: async () => (await db.orm.public.CraftMedia.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.craftMedia.findMany({ orderBy: [{ craftId: "asc" }, { assetId: "asc" }], skip, take })
-  },
+      db.orm.public.CraftMedia.orderBy([(row) => row.craftId.asc(), (row) => row.assetId.asc()])
+        .offset(skip)
+        .limit(take)
+        .all()
+  }).columns(["craftId", "assetId", "assetScreens", "position", "caption", "restorationPhase"]),
 
   // ── Gallery ───────────────────────────────────────────────────────────────
-  {
+  exportTable({
     name: "gallery_albums",
     describes: "Photo albums, grouped by occasion.",
-    count: () => prisma.galleryAlbum.count(),
-    read: (skip, take) => prisma.galleryAlbum.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.GalleryAlbum.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.GalleryAlbum.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "slug", "title", "description", "category", "location", "credit", "happenedOn", "coverId",
+      "coverScreens", "spineId", "spineScreens", "sortOrder", "status", "publishedAt", "createdAt", "updatedAt",
+      "deletedAt", "tags"
+    ], { lists: ["tags"] }
+  ),
+  exportTable({
     name: "gallery_items",
     describes: "The pictures in each album, in order, with how each one is presented.",
-    count: () => prisma.galleryItem.count(),
-    read: (skip, take) => prisma.galleryItem.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
+    count: async () => (await db.orm.public.GalleryItem.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.GalleryItem.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "albumId", "assetId", "assetScreens", "position", "caption", "presentation", "tourEntry"]),
 
   // ── The site's own furniture ──────────────────────────────────────────────
-  {
+  exportTable({
     name: "partners",
     describes: "Partner and funder organisations, with their logos and web addresses.",
-    count: () => prisma.partner.count(),
-    read: (skip, take) => prisma.partner.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.Partner.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Partner.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "slug", "name", "url", "category", "logoId", "logoScreens", "sortOrder", "isVisible", "createdAt",
+      "updatedAt", "deletedAt"
+    ]
+  ),
+  exportTable({
     name: "navigation_items",
     describes: "The menus: the header, the footer columns and the small top bar.",
-    count: () => prisma.navigationItem.count(),
-    read: (skip, take) => prisma.navigationItem.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.NavigationItem.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.NavigationItem.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "location", "label", "href", "parentId", "position", "isExternal", "isVisible"]),
+  exportTable({
     name: "announcements",
     describes: "The site-wide notice bands and the windows they appear in.",
-    count: () => prisma.announcement.count(),
-    read: (skip, take) => prisma.announcement.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.Announcement.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Announcement.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(
+    [
+      "id", "message", "href", "linkLabel", "tone", "startsAt", "endsAt", "isActive", "dismissible",
+      "createdAt", "updatedAt", "deletedAt", "createdById"
+    ]
+  ),
+  exportTable({
     name: "settings",
     describes:
       "Site settings, one JSON document per group: branding, contact, social, search and sharing, homepage, features and footer. No credentials of any kind are stored here.",
-    count: () => prisma.setting.count(),
-    read: (skip, take) => prisma.setting.findMany({ orderBy: { key: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.Setting.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Setting.orderBy((row) => row.key.asc()).offset(skip).limit(take).all()
+  }).columns(["key", "value", "updatedAt", "updatedBy"]),
+  exportTable({
     name: "redirects",
     describes: "Old web addresses and where they now send readers.",
-    count: () => prisma.redirect.count(),
-    read: (skip, take) => prisma.redirect.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
+    count: async () => (await db.orm.public.Redirect.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.Redirect.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "source", "destination", "permanent", "hits", "createdAt"]),
 
   // ── Records ───────────────────────────────────────────────────────────────
-  {
+  exportTable({
     name: "contact_submissions",
     describes:
       "⚠ PERSONAL DATA. Messages sent through the contact forms: name, email address, organisation, telephone number and the message itself, with how it was handled. The sender's IP address and browser string are deliberately NOT exported — they are anti-spam evidence rather than records of the Centre's work.",
-    count: () => prisma.contactSubmission.count(),
+    count: async () => (await db.orm.public.ContactSubmission.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
-      prisma.contactSubmission.findMany({
-        orderBy: { id: "asc" },
-        skip,
-        take,
+      db.orm.public.ContactSubmission.orderBy((row) => row.id.asc())
+        .offset(skip)
+        .limit(take)
         // An explicit list rather than the whole row: the two omissions above are the point, and a
         // `select` is the only way to be sure a column added later is not swept in with them.
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          organisation: true,
-          phone: true,
-          subject: true,
-          message: true,
-          formKey: true,
-          state: true,
-          assigneeId: true,
-          internalNote: true,
-          repliedAt: true,
-          spamScore: true,
-          spamReason: true,
-          createdAt: true,
-          updatedAt: true,
-          deletedAt: true
-        }
-      })
-  },
-  {
+        .select(
+          "id", "name", "email", "organisation", "phone", "subject", "message", "formKey", "state",
+          "assigneeId", "internalNote", "repliedAt", "spamScore", "spamReason", "createdAt", "updatedAt",
+          "deletedAt"
+        )
+        .all()
+  }).columns(
+    [
+      "id", "name", "email", "organisation", "phone", "subject", "message", "formKey", "state", "assigneeId",
+      "internalNote", "repliedAt", "spamScore", "spamReason", "createdAt", "updatedAt", "deletedAt"
+    ]
+  ),
+  exportTable({
     name: "page_views_daily",
     describes:
       "First-party page views, by day, path and country. Deliberately coarse: there is no cookie, no visitor identifier and nothing that can be traced to a person.",
-    count: () => prisma.pageViewDaily.count(),
-    read: (skip, take) => prisma.pageViewDaily.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.PageViewDaily.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.PageViewDaily.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "day", "path", "country", "views", "uniques"], { calendarDays: ["day"] }),
+  exportTable({
     name: "download_events",
     describes: "How many times each file, publication and dataset was downloaded, by day and country.",
-    count: () => prisma.downloadEvent.count(),
-    read: (skip, take) => prisma.downloadEvent.findMany({ orderBy: { id: "asc" }, skip, take })
-  },
-  {
+    count: async () => (await db.orm.public.DownloadEvent.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.DownloadEvent.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "entityType", "entityId", "day", "country", "count"], { calendarDays: ["day"] }),
+  exportTable({
     name: "search_query_logs",
     describes: "What visitors searched for, by day, and how many results each search found.",
-    count: () => prisma.searchQueryLog.count(),
-    read: (skip, take) => prisma.searchQueryLog.findMany({ orderBy: { id: "asc" }, skip, take })
-  }
+    count: async () => (await db.orm.public.SearchQueryLog.aggregate((rows) => ({ n: rows.count() }))).n,
+    read: (skip, take) =>
+      db.orm.public.SearchQueryLog.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
+  }).columns(["id", "day", "query", "hits", "count"], { calendarDays: ["day"] })
 ];
 
 /**

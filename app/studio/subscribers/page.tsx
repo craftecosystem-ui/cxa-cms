@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { clientIpFromHeaders } from "@/lib/request-ip";
 import { redirect as navigate } from "next/navigation";
-import type { Prisma } from "@prisma/client";
 import {
   Download,
   MailWarning,
@@ -15,7 +14,7 @@ import {
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { writeAudit, type AuditContext } from "@/lib/audit";
-import { db, prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import type { NewsletterMailState, SubscriberStatus } from "@/lib/enums";
 import {
   NEWSLETTER_SOURCES,
@@ -32,12 +31,12 @@ import {
   SUBSCRIBER_STATUS_DESCRIPTIONS,
   SUBSCRIBER_STATUS_LABELS,
   SUBSCRIBER_STATUS_TONES,
-  erasedDeliveryWhere,
+  erasedDeliveryFilter,
   isSubscriberStatus,
-  liveDeliveryWhere,
+  liveDeliveryFilter,
   liveSubscriberWhere,
   mailableSubscriberWhere,
-  subscriberSearchWhere
+  subscriberSearchFilter
 } from "@/lib/newsletter/subscribers";
 import { canManageInquiries, canPurge } from "@/lib/permissions";
 import { Badge } from "@/components/ui/Badge";
@@ -87,7 +86,7 @@ import { requestTime } from "@/lib/request-time";
  *      docs/DEPLOYMENT.md names the variables for whoever configures them.
  *   2. **WHAT IS WAITING.** Every `newsletter_deliveries` row in state RECORDED **whose subscriber has
  *      not been erased** is a message the next drain run will send (lib/newsletter/drain.ts). The oldest
- *      one's date is how long somebody has been waiting. ⚠ The scope is `liveDeliveryWhere()` and it is
+ *      one's date is how long somebody has been waiting. ⚠ The scope is `liveDeliveryFilter()` and it is
  *      load-bearing twice over: an erased person's address must not be printed on the screen that handles
  *      erasure requests, and a message composed for an erased record is suppressed by the drain rather
  *      than sent. What the scope hides is stated as a bare count beside the erased-record count.
@@ -178,7 +177,7 @@ const NOTICES: Record<string, string> = {
    *
    * It used to end "It is no longer listed, counted or exported here" while the outbox panels above went
    * on printing the erased address in full — the queries behind them had no reference to the subscriber
-   * at all. The queries were scoped rather than the sentence softened (see `liveDeliveryWhere()` in the
+   * at all. The queries were scoped rather than the sentence softened (see `liveDeliveryFilter()` in the
    * transaction below), so "here" now means the whole screen, which is what a reader takes it to mean.
    * The last clause is the one an administrator will not guess and is why the notice is this long.
    */
@@ -260,9 +259,10 @@ function auditLabel(emailKey: string): string {
  * in. So the write is silent, and the notice on screen tells the operator, in as many words, that they
  * must reply to the person themselves.
  *
- * ⚠ GUARDED `updateMany`, NOT `update`. The `where` repeats the status, so an address that is already
- * UNSUBSCRIBED is left completely alone — `update` would rewrite `unsubscribedAt` to today and destroy
- * the date the person actually asked to stop, which is the one fact this row exists to hold.
+ * ⚠ A GUARDED `updateAndCount`, NOT AN UPDATE BY ID ALONE. The `where` repeats the status, so an address
+ * that is already UNSUBSCRIBED is left completely alone — an update by id would rewrite `unsubscribedAt`
+ * to today and destroy the date the person actually asked to stop, which is the one fact this row exists
+ * to hold.
  *
  * ══ ⚠ THERE IS NO PARTNER ACTION THAT UNDOES THIS, AND THAT IS A DECISION RATHER THAN A GAP ══
  *
@@ -303,10 +303,10 @@ async function unsubscribeByHand(formData: FormData): Promise<void> {
 
   const context = await auditContext({ id: user.id, email: user.email });
 
-  const changed = await prisma.$transaction(async (tx) => {
-    const updated = await tx.newsletterSubscriber.updateMany({
-      where: { id: row.id, status: { in: ["PENDING", "CONFIRMED"] }, deletedAt: null },
-      data: {
+  const changed = await db.transaction(async (tx) => {
+    const updated = await tx.orm.public.NewsletterSubscriber.where({ id: row.id, deletedAt: null })
+      .where((subscriber) => subscriber.status.in(["PENDING", "CONFIRMED"]))
+      .updateAndCount({
         status: "UNSUBSCRIBED",
         unsubscribedAt: new Date(),
         /**
@@ -318,10 +318,9 @@ async function unsubscribeByHand(formData: FormData): Promise<void> {
          */
         confirmationToken: null,
         confirmationExpiresAt: null
-      }
-    });
+      });
 
-    if (updated.count === 0) return 0;
+    if (updated === 0) return 0;
 
     // Inside the transaction, so the row and the record of who changed it cannot come apart.
     await writeAudit(tx, context, {
@@ -332,7 +331,7 @@ async function unsubscribeByHand(formData: FormData): Promise<void> {
       // No `before`/`after`. See `auditLabel`.
     });
 
-    return updated.count;
+    return updated;
   });
 
   if (changed === 0) backWith({ problem: "already_out" });
@@ -378,25 +377,22 @@ async function eraseSubscriber(formData: FormData): Promise<void> {
 
   const context = await auditContext({ id: user.id, email: user.email });
 
-  const changed = await prisma.$transaction(async (tx) => {
+  const changed = await db.transaction(async (tx) => {
     // Guarded on `deletedAt: null` so two administrators clicking together cannot overwrite the first
     // erasure's date with the second's.
-    const updated = await tx.newsletterSubscriber.updateMany({
-      where: { id: row.id, deletedAt: null },
-      data: {
-        deletedAt: new Date(),
-        /**
-         * The nonce is the one column on this row that is a live credential, so an erasure should not
-         * leave one lying about. ⚠ It is belt-and-braces rather than the thing that closes the hole: the
-         * confirm route already refuses an erased row before it looks at the nonce at all. Said plainly
-         * so nobody later deletes the route's check believing this line covers it.
-         */
-        confirmationToken: null,
-        confirmationExpiresAt: null
-      }
+    const updated = await tx.orm.public.NewsletterSubscriber.where({ id: row.id, deletedAt: null }).updateAndCount({
+      deletedAt: new Date(),
+      /**
+       * The nonce is the one column on this row that is a live credential, so an erasure should not
+       * leave one lying about. ⚠ It is belt-and-braces rather than the thing that closes the hole: the
+       * confirm route already refuses an erased row before it looks at the nonce at all. Said plainly
+       * so nobody later deletes the route's check believing this line covers it.
+       */
+      confirmationToken: null,
+      confirmationExpiresAt: null
     });
 
-    if (updated.count === 0) return 0;
+    if (updated === 0) return 0;
 
     await writeAudit(tx, context, {
       action: "DELETE",
@@ -405,7 +401,7 @@ async function eraseSubscriber(formData: FormData): Promise<void> {
       entityLabel: auditLabel(row.emailKey)
     });
 
-    return updated.count;
+    return updated;
   });
 
   if (changed === 0) backWith({ problem: "not_found" });
@@ -478,26 +474,12 @@ export default async function StudioSubscribersPage({
   const notice = NOTICES[first(params.notice)] ?? null;
 
   /**
-   * ⚠ `liveSubscriberWhere()` FIRST, AND EVERY OTHER CLAUSE ON TOP OF IT. It is the "not erased" filter,
-   * and it is spread rather than restated so this screen cannot drift from the export and from the
-   * counts. `subscriberSearchWhere()` returns an `OR`, and nothing else here writes one — so spreading
-   * it is safe today. ⚠ If a second `OR` is ever added, both must move inside a single `AND` or the
-   * later spread silently replaces the earlier one and the search stops filtering.
-   */
-  const where: Prisma.NewsletterSubscriberWhereInput = {
-    ...liveSubscriberWhere(),
-    ...(status ? { status } : {}),
-    ...(source ? { source } : {}),
-    ...(q.length > 0 ? subscriberSearchWhere(q) : {})
-  };
-
-  /**
    * Everything in ONE transaction **AT `RepeatableRead`**, so the counts, the list and the outbox all
    * describe the same instant. A sign-up that lands between two of these queries would otherwise make
    * the tiles and the list disagree, which reads as a bug in the count rather than as a race.
    *
    * ⚠ THE ISOLATION LEVEL IS THE WHOLE GUARANTEE, AND A TRANSACTION ALONE IS NOT A SNAPSHOT. This
-   * paragraph previously claimed the consistency above while calling `$transaction` with no options,
+   * paragraph previously claimed the consistency above while opening the transaction with no options,
    * which runs at Postgres's default READ COMMITTED — where **every statement takes a fresh snapshot**.
    * Under that level a sign-up committing between `statusGroups` (the first statement) and `rows` (the
    * sixth) is invisible to the tiles and visible in the list, so the screen reads “PENDING 4 … 4 records
@@ -506,24 +488,21 @@ export default async function StudioSubscribersPage({
    * hunting for a bug in `groupBy`. `RepeatableRead` takes ONE snapshot for the whole transaction, which
    * is the property actually being described.
    *
-   * ⚠ `RepeatableRead` AND NOT `Serializable`, which is what the two write paths use
-   * (`app/api/public/events/[slug]/register/route.ts:251`,
-   * `app/api/studio/events/[id]/registrations/route.ts:608`). Those two READ-THEN-WRITE and need
+   * ⚠ `RepeatableRead` AND NOT `Serializable`, which is what the two write paths use (`register()` in
+   * app/api/public/events/[slug]/register/route.ts, and `applyRegistrationStates()` in
+   * lib/events/registration-writes.ts). Those two READ-THEN-WRITE and need
    * serialisable to make the check they perform binding. This block only reads, and on Postgres a
    * serialisable transaction can be aborted with a 40001 serialisation failure that a read-only
    * transaction has no business risking — a studio screen that occasionally throws instead of rendering
    * would be a worse defect than the one being fixed. `RepeatableRead` gives the single snapshot without
    * that exposure.
    *
-   * ⚠ THE INTERACTIVE FORM (a callback), NOT THE ARRAY FORM, and it is a TYPING constraint rather than a
-   * preference — `app/studio/events/[id]/registrations/page.tsx` documents it and it cost that author
-   * real time. `groupBy` has one of the most elaborate signatures Prisma generates, and inside
-   * `$transaction([...])` the array's contextual type erases the inference so `_count` comes back as
-   * `true | { … } | undefined` instead of a number. In a callback each call infers correctly.
+   * ⚠ EVERY STATEMENT GOES THROUGH `tx`, AWAITED ONE AFTER ANOTHER. A `db` call in here would run on
+   * another connection, outside the snapshot, and the statements share the transaction's one connection
+   * anyway, so the order written is the order they run in.
    *
-   * ⚠ `_count: true`, NOT `_count: { _all: true }`. The boolean form counts ROWS IN THE GROUP and types
-   * as a plain number; the nested form asks for a per-column object, which is not the figure any tile
-   * on this screen wants.
+   * ⚠ `count()` in each group's `aggregate` counts ROWS IN THE GROUP, as a plain number — the figure every
+   * tile on this screen wants.
    */
   const {
     statusGroups,
@@ -535,16 +514,14 @@ export default async function StudioSubscribersPage({
     refused,
     rows,
     matching
-  } = await prisma.$transaction(
+  } = await db.transaction(
     async (tx) => {
       // ⚠ The counts ignore the filters, deliberately. A tile that moved when somebody searched would be
       // answering a different question from the one it is labelled with — "how many are subscribed" is a
       // fact about the list, not about the current search.
-      const statusGroups = await tx.newsletterSubscriber.groupBy({
-        by: ["status"],
-        where: liveSubscriberWhere(),
-        _count: true
-      });
+      const statusGroups = await tx.orm.public.NewsletterSubscriber.where(liveSubscriberWhere())
+        .groupBy("status")
+        .aggregate((group) => ({ count: group.count() }));
 
       /**
        * ⚠ HOW MANY MAY ACTUALLY BE MAILED, ASKED WITH `mailableSubscriberWhere()` RATHER THAN INFERRED.
@@ -557,16 +534,18 @@ export default async function StudioSubscribersPage({
        * changes — the day a `BOUNCED` status or a suppression flag is added, this line must move with it
        * and the tile must not. Asking the shared filter is what makes that automatic.
        */
-      const mailable = await tx.newsletterSubscriber.count({ where: mailableSubscriberWhere() });
+      const { mailable } = await tx.orm.public.NewsletterSubscriber.where(mailableSubscriberWhere()).aggregate(
+        (subscribers) => ({ mailable: subscribers.count() })
+      );
 
       // Erased records are stated rather than allowed to vanish: this model is not in the recycle bin,
       // so this number is the only place the studio admits they exist at all.
-      const erasedCount = await tx.newsletterSubscriber.count({
-        where: { deletedAt: { not: null } }
-      });
+      const { erasedCount } = await tx.orm.public.NewsletterSubscriber.where((subscriber) =>
+        subscriber.deletedAt.isNotNull()
+      ).aggregate((subscribers) => ({ erasedCount: subscribers.count() }));
 
       /**
-       * ⚠ ALL THREE OUTBOX QUERIES ARE SCOPED THROUGH `liveDeliveryWhere()`, AND THAT IS A FIX, NOT A
+       * ⚠ ALL THREE OUTBOX QUERIES ARE SCOPED THROUGH `liveDeliveryFilter()`, AND THAT IS A FIX, NOT A
        * FLOURISH.
        *
        * `NewsletterDelivery.emailKey` is denormalised so a row stays readable after an erasure, and the
@@ -576,24 +555,21 @@ export default async function StudioSubscribersPage({
        * true, and it makes the RECORDED backlog equal to the set of messages that may lawfully still be
        * sent, which is the only number an operator should be given to replay.
        *
-       * ⚠ THE SHARED BUILDER FIRST AND THE STATE ON TOP, as everywhere else in this file.
-       * `liveDeliveryWhere()` writes no `OR`, and `erasedDeliveryWhere()` writes nothing BUT an `OR`, so
-       * neither spread can collide with `state` — if either ever grows a second `OR` these must move
-       * inside a single `AND` or the later spread silently replaces the earlier one.
+       * ⚠ THE SHARED FILTER FIRST AND THE STATE ON TOP, as everywhere else in this file, each its own
+       * `.where()`. Chained `.where()` calls AND together, so the `or` inside `erasedDeliveryFilter()`
+       * cannot swallow the `state` beside it.
        */
-      const deliveryGroups = await tx.newsletterDelivery.groupBy({
-        by: ["state"],
-        where: liveDeliveryWhere(),
-        _count: true
-      });
+      const deliveryGroups = await tx.orm.public.NewsletterDelivery.where(liveDeliveryFilter())
+        .groupBy("state")
+        .aggregate((group) => ({ count: group.count() }));
 
       // Oldest first: the first row is how long the person who has waited longest has been waiting.
-      const waiting = await tx.newsletterDelivery.findMany({
-        where: { ...liveDeliveryWhere(), state: "RECORDED" },
-        orderBy: { createdAt: "asc" },
-        take: OUTBOX_SAMPLE,
-        select: { id: true, emailKey: true, kind: true, subject: true, createdAt: true }
-      });
+      const waiting = await tx.orm.public.NewsletterDelivery.where(liveDeliveryFilter())
+        .where({ state: "RECORDED" })
+        .orderBy((delivery) => delivery.createdAt.asc())
+        .limit(OUTBOX_SAMPLE)
+        .select("id", "emailKey", "kind", "subject", "createdAt")
+        .all();
 
       /**
        * The messages the scope above hides, as a bare number and nothing else.
@@ -603,9 +579,9 @@ export default async function StudioSubscribersPage({
        * ARE READ HERE, deliberately: the entire point of the scope is that an erased person's address is
        * not on this screen, and a "withheld" panel that named them would put it straight back.
        */
-      const withheldWaiting = await tx.newsletterDelivery.count({
-        where: { ...erasedDeliveryWhere(), state: "RECORDED" }
-      });
+      const { withheldWaiting } = await tx.orm.public.NewsletterDelivery.where(erasedDeliveryFilter())
+        .where({ state: "RECORDED" })
+        .aggregate((deliveries) => ({ withheldWaiting: deliveries.count() }));
 
       /**
        * Refused messages, WITH the reason the provider gave.
@@ -616,41 +592,52 @@ export default async function StudioSubscribersPage({
        * this repository keeps producing. A count alone would tell an operator that something was
        * refused and not one word about why.
        */
-      const refused = await tx.newsletterDelivery.findMany({
-        where: { ...liveDeliveryWhere(), state: "FAILED" },
-        orderBy: { createdAt: "desc" },
-        take: FAILED_SAMPLE,
-        select: { id: true, emailKey: true, kind: true, provider: true, error: true, createdAt: true }
-      });
+      const refused = await tx.orm.public.NewsletterDelivery.where(liveDeliveryFilter())
+        .where({ state: "FAILED" })
+        .orderBy((delivery) => delivery.createdAt.desc())
+        .limit(FAILED_SAMPLE)
+        .select("id", "emailKey", "kind", "provider", "error", "createdAt")
+        .all();
 
-      const rows = await tx.newsletterSubscriber.findMany({
-        where,
+      /**
+       * ⚠ `liveSubscriberWhere()` FIRST, AND EVERY OTHER CLAUSE ON TOP OF IT. It is the "not erased"
+       * filter, and it is used rather than restated so this screen cannot drift from the export and from
+       * the counts. Each clause is its own `.where()`, and chained `.where()` calls AND together, so the
+       * search's `or` (`subscriberSearchFilter()`) can only narrow the list, never replace another clause.
+       * It is the same assembly as the export route's, which is what keeps the file matching the screen.
+       */
+      const listed = tx.orm.public.NewsletterSubscriber.where(liveSubscriberWhere())
+        .with((subscribers) => status !== null && subscribers.where({ status }))
+        .with((subscribers) => source !== null && subscribers.where({ source }))
+        .with((subscribers) => q.length > 0 && subscribers.where(subscriberSearchFilter(q)));
+
+      const rows = await listed
         // A TOTAL ordering — the id breaks the tie. Without it two rows created in the same millisecond
         // can swap places between requests, which reads as data changing under the reader.
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take: LIST_LIMIT,
-        select: {
-          id: true,
-          email: true,
-          emailKey: true,
-          status: true,
-          source: true,
-          sourcePath: true,
-          consentText: true,
-          consentVersion: true,
-          consentAt: true,
-          confirmationSentAt: true,
-          confirmationExpiresAt: true,
-          confirmedAt: true,
-          unsubscribedAt: true,
-          createdAt: true,
-          ipAddress: true,
-          userAgent: true,
-          _count: { select: { deliveries: true } }
-        }
-      });
+        .orderBy([(subscriber) => subscriber.createdAt.desc(), (subscriber) => subscriber.id.desc()])
+        .limit(LIST_LIMIT)
+        .select(
+          "id",
+          "email",
+          "emailKey",
+          "status",
+          "source",
+          "sourcePath",
+          "consentText",
+          "consentVersion",
+          "consentAt",
+          "confirmationSentAt",
+          "confirmationExpiresAt",
+          "confirmedAt",
+          "unsubscribedAt",
+          "createdAt",
+          "ipAddress",
+          "userAgent"
+        )
+        .include("deliveries", (deliveries) => deliveries.count())
+        .all();
 
-      const matching = await tx.newsletterSubscriber.count({ where });
+      const { matching } = await listed.aggregate((subscribers) => ({ matching: subscribers.count() }));
 
       return {
         statusGroups,
@@ -677,7 +664,7 @@ export default async function StudioSubscribersPage({
    * always be written, and a status added to the schema appears here without this file being touched.
    */
   const counts: Record<SubscriberStatus, number> = { PENDING: 0, CONFIRMED: 0, UNSUBSCRIBED: 0 };
-  for (const group of statusGroups) counts[group.status] = group._count;
+  for (const group of statusGroups) counts[group.status] = group.count;
 
   const liveTotal = SUBSCRIBER_STATUSES.reduce((sum, key) => sum + counts[key], 0);
 
@@ -689,7 +676,7 @@ export default async function StudioSubscribersPage({
     SUPPRESSED: 0,
     CANCELLED: 0
   };
-  for (const group of deliveryGroups) deliveryCounts[group.state] = group._count;
+  for (const group of deliveryGroups) deliveryCounts[group.state] = group.count;
 
   /**
    * ⚠ THIS REPORTS THE PROCESS THAT RENDERED THE PAGE.
@@ -1112,11 +1099,11 @@ export default async function StudioSubscribersPage({
                     <div className="flex gap-2">
                       <dt className="shrink-0 text-ink-500">Messages</dt>
                       <dd className="tabular-nums text-ink-700">
-                        {row._count.deliveries === 0
+                        {row.deliveries === 0
                           ? "none composed for this address"
-                          : row._count.deliveries === 1
+                          : row.deliveries === 1
                             ? "1 composed for this address"
-                            : `${row._count.deliveries} composed for this address`}
+                            : `${row.deliveries} composed for this address`}
                       </dd>
                     </div>
 

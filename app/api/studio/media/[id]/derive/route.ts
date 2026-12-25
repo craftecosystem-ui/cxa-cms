@@ -1,10 +1,11 @@
 import type { NextRequest } from "next/server";
-import type { Prisma } from "@prisma/client";
+import { and, or, type CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
 import { assertSameOrigin, badRequest, clientIp, notFound, ok, route, userAgent } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import { MEDIA_VARIANTS } from "@/lib/media/select";
 import { canManageMedia } from "@/lib/permissions";
 import { getObjectBytes, requireStorage } from "@/lib/storage/client";
 import { DERIVABLE_MIME_TYPES, DERIVE_MAX_BYTES, generateDerivatives } from "@/lib/storage/derivatives";
@@ -21,10 +22,12 @@ import { formatBytes } from "@/lib/utils";
  */
 export const dynamic = "force-dynamic";
 
-const VARIANT_SELECT = {
-  select: { label: true, format: true, objectKey: true, width: true },
-  orderBy: { width: "asc" as const }
-};
+/** Every column of the asset and its variants, smallest first: the `StudioMediaAsset` the panel reads. */
+const WITH_VARIANTS = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
+
+type AssetWithVariants = CollectionRowOf<ReturnType<typeof WITH_VARIANTS>>;
 
 export const POST = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
   assertSameOrigin(request);
@@ -35,19 +38,10 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   requireStorage();
 
   const { id } = await context.params;
-  const asset = await prisma.mediaAsset.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      objectKey: true,
-      fileName: true,
-      mimeType: true,
-      byteSize: true,
-      width: true,
-      height: true,
-      variants: { select: { objectKey: true } }
-    }
-  });
+  const asset = await db.orm.public.MediaAsset.where({ id, deletedAt: null })
+    .select("id", "objectKey", "fileName", "mimeType", "byteSize", "width", "height")
+    .include("variants", (variants) => variants.select("objectKey"))
+    .first();
   if (!asset) throw notFound("That file");
 
   if (!DERIVABLE_MIME_TYPES.has(asset.mimeType)) {
@@ -77,7 +71,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
     userAgent: userAgent(request)
   };
 
-  const updated = await mutateWithHistory<Prisma.MediaAssetGetPayload<{ include: { variants: typeof VARIANT_SELECT } }>>(
+  const updated = await mutateWithHistory<AssetWithVariants>(
     auditContext,
     {
       action: "UPDATE",
@@ -91,26 +85,28 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
       summary: "Smaller versions made again"
     },
     async (tx) => {
-      await tx.mediaVariant.deleteMany({
-        where: {
-          OR: [
-            { objectKey: { in: made } },
-            ...result.variants.map((variant) => ({ assetId: asset.id, label: variant.label, format: variant.format }))
-          ]
-        }
-      });
-      await tx.mediaAsset.update({
-        where: { id: asset.id },
-        data: {
+      await tx.orm.public.MediaVariant.where((row) =>
+        or(
+          row.objectKey.in(made),
+          ...result.variants.map((variant) =>
+            and(row.assetId.eq(asset.id), row.label.eq(variant.label), row.format.eq(variant.format))
+          )
+        )
+      ).deleteAndCount();
+      // None is the race Prisma 7's `update` threw on: the asset went while its sizes were being made. It
+      // still throws, so the swap and the audit entry roll back with it and the answer is the same 500.
+      const touched = await tx.orm.public.MediaAsset.where({ id: asset.id })
+        .select("id")
+        .updateFirst({
           width: result.width,
           height: result.height,
           ...(blurDataUrl ? { blurDataUrl } : {})
-        }
-      });
-      await tx.mediaVariant.createMany({
-        data: result.variants.map((variant) => ({ assetId: asset.id, ...variant }))
-      });
-      return tx.mediaAsset.findUniqueOrThrow({ where: { id: asset.id }, include: { variants: VARIANT_SELECT } });
+        });
+      if (touched === null) throw new Error("The picture disappeared while its smaller versions were being made.");
+      await tx.orm.public.MediaVariant.createAndCount(
+        result.variants.map((variant) => ({ assetId: asset.id, ...variant }))
+      );
+      return tx.orm.public.MediaAsset.where({ id: asset.id }).with(WITH_VARIANTS).firstOrThrow();
     }
   );
 

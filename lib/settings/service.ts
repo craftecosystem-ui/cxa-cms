@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import type { Prisma } from "@prisma/client";
-import { db, prisma } from "@/lib/db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { db } from "@/lib/db";
 import { ApiError, describeZodError } from "@/lib/api";
 import { writeAudit, writeRevision, type AuditContext } from "@/lib/audit";
 import {
@@ -218,20 +218,19 @@ export async function setSetting<K extends SettingsGroup>(
   const next = parsed.data;
   const meta = settingsGroupMeta(key);
 
-  // `Setting.value` is a NON-nullable Json column, so `Prisma.JsonNull` is not in play here — that
-  // sentinel is only needed for nullable Json fields. The cast is because TypeScript cannot see that
-  // an interface with only JSON-typed members satisfies `InputJsonValue`; Zod produced this object
-  // from parsed JSON, so it is one by construction.
-  const document = next as unknown as Prisma.InputJsonValue;
+  // `Setting.value` is a NON-nullable Json column, so no null is ever written here. The cast is because
+  // TypeScript cannot see that an interface with only JSON-typed members is a `JsonValue`; Zod produced
+  // this object from parsed JSON, so it is one by construction.
+  const document = next as unknown as JsonValue;
   const actorId = context.actor?.id ?? null;
 
-  await prisma.$transaction(async (tx) => {
-    const existing = await tx.setting.findUnique({ where: { key } });
+  await db.transaction(async (tx) => {
+    const existing = await tx.orm.public.Setting.where({ key }).first();
 
-    await tx.setting.upsert({
-      where: { key },
+    await tx.orm.public.Setting.upsert({
       create: { key, value: document, updatedBy: actorId },
-      update: { value: document, updatedBy: actorId }
+      update: { value: document, updatedBy: actorId, updatedAt: new Date() },
+      conflictOn: ["key"]
     });
 
     await writeRevision(tx, {

@@ -40,9 +40,9 @@ export interface CropRect {
 export const FULL_CROP: CropRect = { x: 0, y: 0, width: 1, height: 1 };
 
 /**
- * The five columns a crop occupies on a row, as they arrive from Prisma.
+ * The five columns a crop occupies on a row, as they arrive from the database.
  *
- * A structural type rather than a Prisma model type: the same five fields arrive on a `MediaAsset`
+ * A structural type rather than a model's row type: the same five fields arrive on a `MediaAsset`
  * select, on an upload response and on a placement override, and naming one of those here would tie
  * this module to whichever came first.
  */

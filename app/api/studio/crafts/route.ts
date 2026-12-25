@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { optionalFilters } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   badRequest,
@@ -19,7 +20,7 @@ import { requireCapability } from "@/lib/auth/current-user";
 import { canManageResearch, canPublish } from "@/lib/permissions";
 import { indexDocument, searchDocFromCraft } from "@/lib/search/index";
 import { isSafeObjectKey } from "@/lib/storage/keys";
-import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
+import { parseStudioJson, screenFramingField, textSearch } from "@/lib/studio/crud";
 import { unique } from "@/lib/utils";
 
 /**
@@ -145,26 +146,36 @@ const CraftBody = z.object({
 type CraftInput = z.infer<typeof CraftBody>;
 
 /** The columns `searchDocFromCraft` reads, plus the region and school names it folds into the keywords. */
-const INDEX_SELECT = {
-  id: true,
-  slug: true,
-  name: true,
-  localName: true,
-  summary: true,
-  body: true,
-  originNote: true,
-  materials: true,
-  techniques: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true,
-  region: { select: { name: true } },
-  school: { select: { name: true } }
-} satisfies Prisma.CraftSelect;
+const CRAFT_INDEX = db.orm.public.Craft.fragment((crafts) =>
+  crafts
+    .select(
+      "id",
+      "slug",
+      "name",
+      "localName",
+      "summary",
+      "body",
+      "originNote",
+      "materials",
+      "techniques",
+      "status",
+      "publishedAt",
+      "deletedAt"
+    )
+    .include("region", (region) => region.select("name"))
+    .include("school", (school) => school.select("name"))
+);
 
-function jsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === null || value === undefined) return Prisma.JsonNull;
-  return value as Prisma.InputJsonValue;
+/** The row `CRAFT_INDEX` reads, inside the caller's transaction. */
+function indexRow(tx: TxClient, id: string) {
+  return tx.orm.public.Craft.where({ id }).with(CRAFT_INDEX).firstOrThrow();
+}
+
+type IndexRow = Awaited<ReturnType<typeof indexRow>>;
+
+function jsonColumn(value: unknown): JsonValue | null {
+  if (value === null || value === undefined) return null;
+  return value as JsonValue;
 }
 
 function auditContext(request: NextRequest, actor: { id: string; email: string }): AuditContext {
@@ -201,35 +212,25 @@ function assertModelKey(key: string | null): void {
 
 async function assertCraftReferences(body: CraftInput): Promise<void> {
   if (body.regionId) {
-    const region = await prisma.craftRegion.findUnique({
-      where: { id: body.regionId },
-      select: { id: true }
-    });
+    const region = await db.orm.public.CraftRegion.where({ id: body.regionId }).select("id").first();
     if (!region) throw badRequest("The region this craft was filed under no longer exists. Choose another.");
   }
 
   if (body.schoolId) {
-    const school = await prisma.craftSchool.findUnique({
-      where: { id: body.schoolId },
-      select: { id: true }
-    });
+    const school = await db.orm.public.CraftSchool.where({ id: body.schoolId }).select("id").first();
     if (!school) throw badRequest("The school this craft was filed under no longer exists. Choose another.");
   }
 
   if (body.coverId) {
-    const cover = await prisma.mediaAsset.findFirst({
-      where: { id: body.coverId, deletedAt: null },
-      select: { id: true }
-    });
+    const cover = await db.orm.public.MediaAsset.where({ id: body.coverId, deletedAt: null }).select("id").first();
     if (!cover) throw badRequest("The cover picture no longer exists in the media library. Choose another.");
   }
 
   const assetIds = unique((body.media ?? []).map((entry) => entry.assetId));
   if (assetIds.length > 0) {
-    const assets = await prisma.mediaAsset.findMany({
-      where: { id: { in: assetIds } },
-      select: { id: true, fileName: true, deletedAt: true }
-    });
+    const assets = await db.orm.public.MediaAsset.where((asset) => asset.id.in(assetIds))
+      .select("id", "fileName", "deletedAt")
+      .all();
     const byId = new Map(assets.map((asset) => [asset.id, asset]));
     const binned = assetIds.map((id) => byId.get(id)).filter((row) => row?.deletedAt);
     const missing = assetIds.filter((id) => !byId.has(id));
@@ -269,10 +270,10 @@ async function replaceCraftMedia(tx: TxClient, craftId: string, body: CraftInput
     return true;
   });
 
-  await tx.craftMedia.deleteMany({ where: { craftId } });
+  await tx.orm.public.CraftMedia.where({ craftId }).deleteAndCount();
   if (media.length > 0) {
-    await tx.craftMedia.createMany({
-      data: media.map((entry, position) => ({
+    await tx.orm.public.CraftMedia.createAndCount(
+      media.map((entry, position) => ({
         craftId,
         assetId: entry.assetId,
         caption: entry.caption?.trim() || null,
@@ -282,7 +283,7 @@ async function replaceCraftMedia(tx: TxClient, craftId: string, body: CraftInput
         assetScreens: jsonColumn(entry.assetScreens),
         position
       }))
-    });
+    );
   }
 }
 
@@ -326,49 +327,52 @@ export const GET = route(async (request: Request) => {
   const page = toInt(raw.page, 1);
   const pageSize = toInt(raw.pageSize, DEFAULT_PAGE_SIZE);
 
-  const where: Prisma.CraftWhereInput = { deletedAt: null };
-  if (raw.status) where.status = raw.status;
-  if (raw.region) where.regionId = raw.region;
-  if (raw.school) where.schoolId = raw.school;
-  if (raw.q) {
-    where.OR = [
-      { name: { contains: raw.q, mode: "insensitive" } },
-      // The local name is searched AS WRITTEN, in its own script — somebody who types it should find the
-      // craft even though the English name is what the row shows.
-      { localName: { contains: raw.q, mode: "insensitive" } },
-      { summary: { contains: raw.q, mode: "insensitive" } },
-      { slug: { contains: raw.q, mode: "insensitive" } }
-    ];
-  }
+  const matching = db.orm.public.Craft.where({ deletedAt: null })
+    .with(
+      optionalFilters({
+        status: raw.status || undefined,
+        regionId: raw.region || undefined,
+        schoolId: raw.school || undefined
+      })
+    )
+    // The local name is searched AS WRITTEN, in its own script — somebody who types it should find the
+    // craft even though the English name is what the row shows.
+    .where(textSearch(raw.q ?? "", ["name", "localName", "summary", "slug"]));
 
-  const [items, total] = await Promise.all([
-    prisma.craft.findMany({
-      where,
-      // Featured first, then alphabetical. Total and stable, so the list never reshuffles.
-      orderBy: [{ isFeatured: "desc" }, { name: "asc" }],
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        localName: true,
-        localNameLang: true,
-        summary: true,
-        originYear: true,
-        coverId: true,
-        modelObjectKey: true,
-        isFeatured: true,
-        status: true,
-        publishedAt: true,
-        updatedAt: true,
-        region: { select: { id: true, name: true } },
-        school: { select: { id: true, name: true } },
-        _count: { select: { media: true } }
-      }
-    }),
-    prisma.craft.count({ where })
+  const [rows, total] = await Promise.all([
+    matching
+      // Featured first, then alphabetical. Total and stable, so the list never reshuffles. A boolean has no
+      // order of its own in Prisma 8, so `isFeatured` is ordered as 0/1.
+      .orderBy([
+        (craft, { fns }) => fns.raw`${craft.isFeatured}::int`.returns("pg/int4@1").desc(),
+        (craft) => craft.name.asc()
+      ])
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .select(
+        "id",
+        "slug",
+        "name",
+        "localName",
+        "localNameLang",
+        "summary",
+        "originYear",
+        "coverId",
+        "modelObjectKey",
+        "isFeatured",
+        "status",
+        "publishedAt",
+        "updatedAt"
+      )
+      .include("region", (region) => region.select("id", "name"))
+      .include("school", (school) => school.select("id", "name"))
+      .include("media", (media) => media.count())
+      .all(),
+    matching.aggregate((crafts) => ({ total: crafts.count() })).then(({ total }) => total)
   ]);
+
+  // `_count.media`, as this list has always answered it.
+  const items = rows.map(({ media, ...row }) => ({ ...row, _count: { media } }));
 
   return ok({ items, total, page, pageSize });
 });
@@ -401,10 +405,7 @@ export const POST = route(async (request: NextRequest) => {
   assertLocalNamePair(body.localName?.trim() || null, body.localNameLang ?? null);
   assertModelKey(body.modelObjectKey?.trim() || null);
 
-  const taken = await prisma.craft.findUnique({
-    where: { slug: body.slug },
-    select: { id: true, name: true, deletedAt: true }
-  });
+  const taken = await db.orm.public.Craft.where({ slug: body.slug }).select("id", "name", "deletedAt").first();
   if (taken) {
     throw conflict(
       taken.deletedAt
@@ -418,39 +419,36 @@ export const POST = route(async (request: NextRequest) => {
   const name = body.name;
   const slug = body.slug;
 
-  const created = await mutateWithHistory<Prisma.CraftGetPayload<{ select: typeof INDEX_SELECT }>>(
+  const created = await mutateWithHistory<IndexRow>(
     auditContext(request, { id: user.id, email: user.email }),
     { action: "CREATE", entityType: "Craft", entityLabel: name, summary: "Created" },
     async (tx) => {
-      const craft = await tx.craft.create({
-        data: {
-          name,
-          slug,
-          localName: body.localName?.trim() || null,
-          localNameLang: body.localNameLang ?? null,
-          summary: body.summary?.trim() || null,
-          body: jsonColumn(body.body),
-          regionId: body.regionId ?? null,
-          schoolId: body.schoolId ?? null,
-          originYear: body.originYear ?? null,
-          originNote: body.originNote?.trim() || null,
-          materials: unique((body.materials ?? []).map((entry) => entry.trim()).filter(Boolean)),
-          techniques: unique((body.techniques ?? []).map((entry) => entry.trim()).filter(Boolean)),
-          latitude: body.latitude ?? null,
-          longitude: body.longitude ?? null,
-          coverId: body.coverId ?? null,
-          coverScreens: jsonColumn(body.coverScreens),
-          modelObjectKey: body.modelObjectKey?.trim() || null,
-          isFeatured: body.isFeatured ?? false,
-          status,
-          publishedAt: status === "PUBLISHED" ? new Date() : null
-        },
-        select: { id: true }
+      const craft = await tx.orm.public.Craft.select("id").create({
+        name,
+        slug,
+        localName: body.localName?.trim() || null,
+        localNameLang: body.localNameLang ?? null,
+        summary: body.summary?.trim() || null,
+        body: jsonColumn(body.body),
+        regionId: body.regionId ?? null,
+        schoolId: body.schoolId ?? null,
+        originYear: body.originYear ?? null,
+        originNote: body.originNote?.trim() || null,
+        materials: unique((body.materials ?? []).map((entry) => entry.trim()).filter(Boolean)),
+        techniques: unique((body.techniques ?? []).map((entry) => entry.trim()).filter(Boolean)),
+        latitude: body.latitude ?? null,
+        longitude: body.longitude ?? null,
+        coverId: body.coverId ?? null,
+        coverScreens: jsonColumn(body.coverScreens),
+        modelObjectKey: body.modelObjectKey?.trim() || null,
+        isFeatured: body.isFeatured ?? false,
+        status,
+        publishedAt: status === "PUBLISHED" ? new Date() : null
       });
 
       await replaceCraftMedia(tx, craft.id, body);
 
-      const row = await tx.craft.findUniqueOrThrow({ where: { id: craft.id }, select: INDEX_SELECT });
+      const row = await indexRow(tx, craft.id);
       await indexDocument(tx, searchDocFromCraft(row));
       return row;
     }

@@ -1,14 +1,15 @@
 import type { NextRequest } from "next/server";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
 // `AnnouncementTone` is imported as a VALUE, not just a type: `z.enum` needs the runtime object,
-// and taking the vocabulary from Prisma rather than retyping it means a tone added to the schema cannot
-// be one the studio is unable to save.
-import { AnnouncementTone, type Prisma } from "@prisma/client";
+// and taking the vocabulary from lib/enums.ts, which is checked against the schema's enum, rather than
+// retyping it means a tone added to the schema cannot be one the studio is unable to save.
+import { AnnouncementTone } from "@/lib/enums";
 
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   ANNOUNCEMENT_HREF_MAX,
   ANNOUNCEMENT_HREF_MESSAGE,
@@ -85,7 +86,7 @@ const LINK_LABEL_MAX = 48;
 // The third cap, the link's (500), is `ANNOUNCEMENT_HREF_MAX` in lib/studio/link-fields.ts.
 
 /**
- * The tone, taken straight from the Prisma enum.
+ * The tone, taken straight from the schema's enum.
  *
  * The error map is not decoration: `lib/api.ts` guarantees `message` is a plain human sentence ready to
  * render, and Zod's own "Invalid enum value. Expected 'INFO' | 'SUCCESS' …" is not one.
@@ -98,23 +99,25 @@ const toneSchema = z.enum(AnnouncementTone, {
  * The columns the studio screen renders. Written out rather than taking the whole row, so a column added
  * later cannot start travelling to a browser nobody meant to send it to.
  */
-const LIST_SELECT = {
-  id: true,
-  message: true,
-  href: true,
-  linkLabel: true,
-  tone: true,
-  startsAt: true,
-  endsAt: true,
-  isActive: true,
-  dismissible: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} satisfies Prisma.AnnouncementSelect;
+const LIST = db.orm.public.Announcement.fragment((announcement) =>
+  announcement.select(
+    "id",
+    "message",
+    "href",
+    "linkLabel",
+    "tone",
+    "startsAt",
+    "endsAt",
+    "isActive",
+    "dismissible",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+  )
+);
 
 /** The row this route answers with, derived from the select so the two cannot disagree. */
-type AnnouncementRow = Prisma.AnnouncementGetPayload<{ select: typeof LIST_SELECT }>;
+type AnnouncementRow = CollectionRowOf<ReturnType<typeof LIST>>;
 
 const CreateBody = z.object({
   message: requiredText(
@@ -168,29 +171,25 @@ export const GET = route(async () => {
     "Announcements need editor access or higher. An administrator can raise yours."
   );
 
-  // `id` breaks the ties on both lists, so the order is TOTAL — two rows created in the same millisecond
-  // would otherwise arrive in a different order on every request, which reads as data moving on its own.
-  const orderBy: Prisma.AnnouncementOrderByWithRelationInput[] = [
-    { createdAt: "desc" },
-    { id: "desc" }
-  ];
+  const live = db.orm.public.Announcement.where({ deletedAt: null });
+  const gone = db.orm.public.Announcement.where((announcement) => announcement.deletedAt.isNotNull());
 
-  const [rows, total, removed, removedTotal] = await Promise.all([
-    prisma.announcement.findMany({
-      where: { deletedAt: null },
-      orderBy,
-      take: MAX_ROWS,
-      select: LIST_SELECT
-    }),
-    prisma.announcement.count({ where: { deletedAt: null } }),
-    prisma.announcement.findMany({
-      where: { deletedAt: { not: null } },
+  const [rows, { total }, removed, { removedTotal }] = await Promise.all([
+    live
+      // `id` breaks the ties on both lists, so the order is TOTAL — two rows created in the same millisecond
+      // would otherwise arrive in a different order on every request, which reads as data moving on its own.
+      .orderBy([(announcement) => announcement.createdAt.desc(), (announcement) => announcement.id.desc()])
+      .limit(MAX_ROWS)
+      .with(LIST)
+      .all(),
+    live.aggregate((count) => ({ total: count.count() })),
+    gone
       // Most recently removed first: a mistake somebody wants back is almost always the last one made.
-      orderBy: [{ deletedAt: "desc" }, { id: "desc" }],
-      take: MAX_ROWS,
-      select: LIST_SELECT
-    }),
-    prisma.announcement.count({ where: { deletedAt: { not: null } } })
+      .orderBy([(announcement) => announcement.deletedAt.desc(), (announcement) => announcement.id.desc()])
+      .limit(MAX_ROWS)
+      .with(LIST)
+      .all(),
+    gone.aggregate((count) => ({ removedTotal: count.count() }))
   ]);
 
   return ok({
@@ -231,19 +230,16 @@ export const POST = route(async (request: NextRequest) => {
       revise: false
     },
     async (tx) =>
-      tx.announcement.create({
-        data: {
-          message: body.message,
-          href: body.href,
-          linkLabel: body.linkLabel,
-          tone: body.tone,
-          startsAt: body.startsAt,
-          endsAt: body.endsAt,
-          isActive: body.isActive,
-          dismissible: body.dismissible,
-          createdById: user.id
-        },
-        select: LIST_SELECT
+      tx.orm.public.Announcement.with(LIST).create({
+        message: body.message,
+        href: body.href,
+        linkLabel: body.linkLabel,
+        tone: body.tone,
+        startsAt: body.startsAt,
+        endsAt: body.endsAt,
+        isActive: body.isActive,
+        dismissible: body.dismissible,
+        createdById: user.id
       })
   );
 

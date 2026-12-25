@@ -1,10 +1,10 @@
 import { wrongTypeError, z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, badRequest, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { CraftRegion } from "@/lib/models";
 import { canManageResearch } from "@/lib/permissions";
 import { buildAuditContext, fieldProblem, isUniqueViolation, parseStudioJson } from "@/lib/studio/crud";
 import { slugify } from "@/lib/utils";
@@ -27,7 +27,7 @@ import { slugify } from "@/lib/utils";
  *
  * ⚠ THE SLUG IS DERIVED, NEVER TYPED. Every other taxonomy in this studio does the same. A hand-typed
  * slug on a tree is how two "Kutch"es appear at different levels, and `slug` is unique — so the collision
- * would surface as a raw P2002 rather than as a sentence. It is checked here AND caught below, because a
+ * would surface as a raw unique violation rather than as a sentence. It is checked here AND caught below, because a
  * check is not a guarantee when two editors save at once.
  *
  * ⚠ THE COORDINATES ARE OPTIONAL ON CREATE, and that is not laziness. Naming a place and knowing where it
@@ -82,17 +82,9 @@ const createBody = z.object({
     .default(null)
 });
 
-const REGION_SELECT = {
-  id: true,
-  slug: true,
-  name: true,
-  level: true,
-  parentId: true,
-  latitude: true,
-  longitude: true
-} as const satisfies Prisma.CraftRegionSelect;
+const REGION_COLUMNS = ["id", "slug", "name", "level", "parentId", "latitude", "longitude"] as const;
 
-type RegionRow = Prisma.CraftRegionGetPayload<{ select: typeof REGION_SELECT }>;
+type RegionRow = Pick<CraftRegion, (typeof REGION_COLUMNS)[number]>;
 
 export const POST = route(async (request: Request) => {
   assertSameOrigin(request);
@@ -122,10 +114,7 @@ export const POST = route(async (request: Request) => {
   }
 
   if (body.parentId !== null) {
-    const parent = await prisma.craftRegion.findUnique({
-      where: { id: body.parentId },
-      select: { id: true, name: true, level: true }
-    });
+    const parent = await db.orm.public.CraftRegion.where({ id: body.parentId }).select("id", "name", "level").first();
     if (!parent) {
       throw fieldProblem(
         "parentId",
@@ -153,7 +142,7 @@ export const POST = route(async (request: Request) => {
     }
   }
 
-  const clash = await prisma.craftRegion.findUnique({ where: { slug }, select: { name: true, level: true } });
+  const clash = await db.orm.public.CraftRegion.where({ slug }).select("name", "level").first();
   if (clash) {
     throw conflict(
       `“${clash.name}” already uses that address (${clash.level.toLowerCase()}). Give this one a more specific name — "Kutch district" rather than "Kutch".`
@@ -172,16 +161,13 @@ export const POST = route(async (request: Request) => {
         revise: false
       },
       async (tx) =>
-        tx.craftRegion.create({
-          data: {
-            slug,
-            name: body.name,
-            level: body.level,
-            parentId: body.parentId,
-            latitude: body.latitude,
-            longitude: body.longitude
-          },
-          select: REGION_SELECT
+        tx.orm.public.CraftRegion.select(...REGION_COLUMNS).create({
+          slug,
+          name: body.name,
+          level: body.level,
+          parentId: body.parentId,
+          latitude: body.latitude,
+          longitude: body.longitude
         })
     );
   } catch (error) {

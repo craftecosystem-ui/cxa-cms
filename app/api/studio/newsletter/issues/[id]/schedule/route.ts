@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { recordEvent } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { assertMaySend, assertSendable, loadIssue } from "@/lib/newsletter/issue-studio";
 import { canAuthor } from "@/lib/permissions";
 import { buildAuditContext, fieldProblem, parseStudioJson, requiredDateTime } from "@/lib/studio/crud";
@@ -38,11 +38,10 @@ export const POST = route(async (request: NextRequest, context: Context) => {
     throw fieldProblem("scheduledAt", "Choose a time at least a minute from now, or send it now instead.");
   }
 
-  const changed = await prisma.newsletterIssue.updateMany({
-    where: { id, deletedAt: null, status: { in: ["DRAFT", "SCHEDULED"] } },
-    data: { status: "SCHEDULED", scheduledAt: body.scheduledAt, sentById: user.id, updatedById: user.id }
-  });
-  if (changed.count === 0) throw conflict("This issue has already been sent or cancelled.");
+  const changed = await db.orm.public.NewsletterIssue.where({ id, deletedAt: null })
+    .where((row) => row.status.in(["DRAFT", "SCHEDULED"]))
+    .updateAndCount({ status: "SCHEDULED", scheduledAt: body.scheduledAt, sentById: user.id, updatedById: user.id });
+  if (changed === 0) throw conflict("This issue has already been sent or cancelled.");
 
   await recordEvent(buildAuditContext(request, user), {
     action: "UPDATE",
@@ -63,11 +62,12 @@ export const DELETE = route(async (request: NextRequest, context: Context) => {
   const { id } = await context.params;
   const issue = await loadIssue(id);
 
-  const changed = await prisma.newsletterIssue.updateMany({
-    where: { id, deletedAt: null, status: "SCHEDULED" },
-    data: { status: "DRAFT", scheduledAt: null, updatedById: user.id }
+  const changed = await db.orm.public.NewsletterIssue.where({ id, deletedAt: null, status: "SCHEDULED" }).updateAndCount({
+    status: "DRAFT",
+    scheduledAt: null,
+    updatedById: user.id
   });
-  if (changed.count === 0) {
+  if (changed === 0) {
     throw conflict("This issue is no longer scheduled — it may have started sending. Reload to see where it stands.");
   }
 

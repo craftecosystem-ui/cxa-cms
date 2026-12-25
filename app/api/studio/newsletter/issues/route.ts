@@ -3,8 +3,8 @@ import type { NextRequest } from "next/server";
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
-import { ISSUE_SELECT, IssueCreateBody, storedBody, type IssueRow } from "@/lib/newsletter/issue-studio";
+import { db } from "@/lib/db";
+import { ISSUE, IssueCreateBody, storedBody, type IssueRow } from "@/lib/newsletter/issue-studio";
 import { canAuthor } from "@/lib/permissions";
 import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
 
@@ -24,13 +24,14 @@ export const GET = route(async () => {
   await requireCapability(canAuthor, "Newsletter issues need author access or higher.");
 
   const [items, total] = await Promise.all([
-    prisma.newsletterIssue.findMany({
-      where: { deletedAt: null },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_ROWS,
-      select: ISSUE_SELECT
-    }),
-    prisma.newsletterIssue.count({ where: { deletedAt: null } })
+    db.orm.public.NewsletterIssue.where({ deletedAt: null })
+      .orderBy([(issue) => issue.createdAt.desc(), (issue) => issue.id.desc()])
+      .limit(MAX_ROWS)
+      .with(ISSUE)
+      .all(),
+    db.orm.public.NewsletterIssue.where({ deletedAt: null })
+      .aggregate((a) => ({ n: a.count() }))
+      .then((counted) => counted.n)
   ]);
 
   return ok({ items, total, truncated: total > items.length, limit: MAX_ROWS });
@@ -45,17 +46,15 @@ export const POST = route(async (request: NextRequest) => {
     buildAuditContext(request, user),
     { action: "CREATE", entityType: "NewsletterIssue", entityLabel: body.title },
     async (tx) =>
-      tx.newsletterIssue.create({
-        data: {
-          title: body.title,
-          // The subject starts as the title; most issues keep it, and it is never empty.
-          subject: body.subject ?? body.title,
-          preheader: body.preheader,
-          body: storedBody(body.body) ?? undefined,
-          createdById: user.id,
-          updatedById: user.id
-        },
-        select: ISSUE_SELECT
+      tx.orm.public.NewsletterIssue.with(ISSUE).create({
+        title: body.title,
+        // The subject starts as the title; most issues keep it, and it is never empty.
+        subject: body.subject ?? body.title,
+        preheader: body.preheader,
+        // An empty body is stored as no body, SQL NULL, as the column's absent default was before.
+        body: storedBody(body.body),
+        createdById: user.id,
+        updatedById: user.id
       })
   );
 

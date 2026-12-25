@@ -1,4 +1,7 @@
-import { prisma } from "@/lib/db";
+import { param } from "@prisma/orm-postgres/runtime";
+
+import { closeDatabase, db } from "@/lib/db";
+import { textList } from "@/lib/sql";
 
 interface HttpJob {
   name: string;
@@ -115,7 +118,9 @@ function jobOfAnswer(content: string | null): string {
 }
 
 async function installed(extension: string): Promise<string | null> {
-  const rows = await prisma.$queryRaw<{ extversion: string }[]>`SELECT extversion FROM pg_extension WHERE extname = ${extension}`;
+  const rows = await db.query(
+    db.raw.sql`SELECT extversion FROM pg_extension WHERE extname = ${extension}`.returnsRow({ extversion: "pg/text@1" }).build()
+  );
   return rows[0]?.extversion ?? null;
 }
 
@@ -130,9 +135,13 @@ async function report(label: string, read: () => Promise<string[]>): Promise<voi
 }
 
 async function anonCanUseNet(): Promise<boolean | null> {
-  const rows = await prisma.$queryRaw<{ allowed: boolean | null }[]>`
+  const rows = await db.query(
+    db.raw.sql`
     SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon')
-                THEN has_schema_privilege('anon', 'net', 'USAGE') END AS allowed`;
+                THEN has_schema_privilege('anon', 'net', 'USAGE') END AS allowed`
+      .returnsRow({ allowed: { codecId: "pg/bool@1", nullable: true } })
+      .build()
+  );
   return rows[0]?.allowed ?? null;
 }
 
@@ -144,24 +153,39 @@ async function check(): Promise<void> {
 
   const secretNames = HTTP_JOBS.map((job) => job.secretName);
   await report("Vault secrets", async () => {
-    const rows = await prisma.$queryRaw<{ name: string; updated: Date }[]>`
-      SELECT name, updated_at AS updated FROM vault.secrets WHERE name = ANY(${secretNames}) ORDER BY name`;
+    const rows = await db.query(
+      db.raw.sql`
+      SELECT name, updated_at AS updated FROM vault.secrets WHERE name = ANY(${textList(secretNames)}) ORDER BY name`
+        .returnsRow({ name: "pg/text@1", updated: "pg/timestamptz-date@1" })
+        .build()
+    );
     return rows.map((row) => `${row.name}, last set ${row.updated.toISOString()}`);
   });
 
   if (cron) {
     await report("Jobs", async () => {
-      const rows = await prisma.$queryRaw<{ jobname: string; schedule: string; active: boolean }[]>`
-        SELECT jobname, schedule, active FROM cron.job WHERE jobname = ANY(${ALL_JOBS}) ORDER BY jobname`;
+      const rows = await db.query(
+        db.raw.sql`
+        SELECT jobname, schedule, active FROM cron.job WHERE jobname = ANY(${textList(ALL_JOBS)}) ORDER BY jobname`
+          .returnsRow({ jobname: "pg/text@1", schedule: "pg/text@1", active: "pg/bool@1" })
+          .build()
+      );
       return rows.map((row) => `${row.jobname}  "${row.schedule}"  ${row.active ? "active" : "INACTIVE"}`);
     });
     for (const job of HTTP_JOBS) {
       await report(`Last runs of ${job.name} (queued only; the HTTP answers are below)`, async () => {
-        const rows = await prisma.$queryRaw<{ status: string; started: Date | null }[]>`
+        const rows = await db.query(
+          db.raw.sql`
           SELECT d.status, d.start_time AS started
           FROM cron.job_run_details d JOIN cron.job j ON j.jobid = d.jobid
           WHERE j.jobname = ${job.name}
-          ORDER BY d.start_time DESC NULLS LAST LIMIT 6`;
+          ORDER BY d.start_time DESC NULLS LAST LIMIT 6`
+            .returnsRow({
+              status: { codecId: "pg/text@1", nullable: true },
+              started: { codecId: "pg/timestamptz-date@1", nullable: true }
+            })
+            .build()
+        );
         return rows.map((row) => `${row.started?.toISOString() ?? "not started"}  ${row.status}`);
       });
     }
@@ -169,11 +193,19 @@ async function check(): Promise<void> {
 
   if (net) {
     await report("Last HTTP answers (the job each came from, as the endpoint names itself)", async () => {
-      const rows = await prisma.$queryRaw<
-        { status: number | null; timedOut: boolean | null; error: string | null; content: string | null; created: Date }[]
-      >`
+      const rows = await db.query(
+        db.raw.sql`
         SELECT status_code AS status, timed_out AS "timedOut", error_msg AS error, content, created
-        FROM net._http_response ORDER BY created DESC LIMIT 12`;
+        FROM net._http_response ORDER BY created DESC LIMIT 12`
+          .returnsRow({
+            status: { codecId: "pg/int4@1", nullable: true },
+            timedOut: { codecId: "pg/bool@1", nullable: true },
+            error: { codecId: "pg/text@1", nullable: true },
+            content: { codecId: "pg/text@1", nullable: true },
+            created: "pg/timestamptz-date@1"
+          })
+          .build()
+      );
       return rows.map(
         (row) =>
           `${row.created.toISOString()}  ${row.status ?? "no answer"}  ${jobOfAnswer(row.content)}` +
@@ -186,25 +218,49 @@ async function check(): Promise<void> {
 }
 
 async function upsertSecret(job: HttpJob, secret: string): Promise<"created" | "updated"> {
-  const rows = await prisma.$queryRaw<{ id: string }[]>`SELECT id::text AS id FROM vault.secrets WHERE name = ${job.secretName}`;
+  const rows = await db.query(
+    db.raw.sql`SELECT id::text AS id FROM vault.secrets WHERE name = ${job.secretName}`.returnsRow({ id: "pg/text@1" }).build()
+  );
   const existing = rows[0];
   if (existing) {
-    await prisma.$executeRaw`SELECT vault.update_secret(${existing.id}::uuid, ${secret}::text)`;
+    await db.execute(db.raw.sql`SELECT vault.update_secret(${existing.id}::uuid, ${secret}::text)`.affectedCount().build());
     return "updated";
   }
-  await prisma.$executeRaw`SELECT vault.create_secret(${secret}::text, ${job.secretName}::text, ${job.secretDescription}::text)`;
+  await db.execute(
+    db.raw.sql`SELECT vault.create_secret(${secret}::text, ${job.secretName}::text, ${job.secretDescription}::text)`.affectedCount().build()
+  );
   return "created";
 }
 
+/**
+ * The test call runs the very expression the job is scheduled with, so it is sent as SQL text, as Prisma 7's
+ * `$queryRawUnsafe` sent it: the raw tag binds every string interpolated into it, and this text is the
+ * statement itself. The tag reads only `strings[i]`, so the text goes in as a template's one string. What
+ * the expression is made of is fixed above, except the origin, which `siteOrigin()` has checked.
+ */
+function asWritten(text: string): TemplateStringsArray {
+  return Object.assign([text], { raw: [text] });
+}
+
 async function callOnce(job: HttpJob, origin: string): Promise<number> {
-  const rows = await prisma.$queryRawUnsafe<{ id: bigint }[]>(`SELECT ${requestExpression(job, origin)} AS id`);
+  const rows = await db.query(
+    db.raw.sql(asWritten(`SELECT ${requestExpression(job, origin)} AS id`)).returnsRow({ id: "pg/int8@1" }).build()
+  );
   const id = rows[0]?.id;
   if (id === undefined) throw new Error(`pg_net did not queue the test call to ${job.path}.`);
 
   const deadline = Date.now() + ANSWER_WAIT_MS;
   while (Date.now() < deadline) {
-    const answers = await prisma.$queryRaw<{ status: number | null; timedOut: boolean | null; error: string | null }[]>`
-      SELECT status_code AS status, timed_out AS "timedOut", error_msg AS error FROM net._http_response WHERE id = ${id}`;
+    const answers = await db.query(
+      db.raw.sql`
+      SELECT status_code AS status, timed_out AS "timedOut", error_msg AS error FROM net._http_response WHERE id = ${id}`
+        .returnsRow({
+          status: { codecId: "pg/int4@1", nullable: true },
+          timedOut: { codecId: "pg/bool@1", nullable: true },
+          error: { codecId: "pg/text@1", nullable: true }
+        })
+        .build()
+    );
     const answer = answers[0];
     if (answer) {
       if (answer.status === null) {
@@ -227,11 +283,15 @@ async function waitForScheduledRuns(since: Date): Promise<void> {
   const pending = new Set(HTTP_JOBS.map((job) => job.name));
   const deadline = Date.now() + FIRST_RUN_WAIT_MS;
   while (pending.size > 0 && Date.now() < deadline) {
-    const rows = await prisma.$queryRaw<{ jobname: string; status: string }[]>`
+    const rows = await db.query(
+      db.raw.sql`
       SELECT DISTINCT ON (j.jobname) j.jobname, d.status
       FROM cron.job_run_details d JOIN cron.job j ON j.jobid = d.jobid
-      WHERE j.jobname = ANY(${[...pending]}) AND d.start_time >= ${since}
-      ORDER BY j.jobname, d.start_time DESC`;
+      WHERE j.jobname = ANY(${textList([...pending])}) AND d.start_time >= ${param(since, { codecId: "pg/timestamptz-date@1" })}
+      ORDER BY j.jobname, d.start_time DESC`
+        .returnsRow({ jobname: "pg/text@1", status: { codecId: "pg/text@1", nullable: true } })
+        .build()
+    );
     for (const row of rows) {
       if (row.status === "failed") throw new Error(`The first scheduled run of ${row.jobname} failed.`);
       if (row.status !== "succeeded") continue;
@@ -249,12 +309,12 @@ async function apply(): Promise<void> {
   const origin = siteOrigin();
   const secrets = new Map(HTTP_JOBS.map((job) => [job.name, secretFor(job)]));
 
-  await prisma.$executeRawUnsafe("CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog");
-  await prisma.$executeRawUnsafe("CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions");
+  await db.execute(db.raw.sql`CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog`.affectedCount().build());
+  await db.execute(db.raw.sql`CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions`.affectedCount().build());
   console.log(`pg_cron ${await installed("pg_cron")}, pg_net ${await installed("pg_net")}`);
 
   try {
-    await prisma.$executeRawUnsafe("REVOKE USAGE ON SCHEMA net FROM anon, authenticated");
+    await db.execute(db.raw.sql`REVOKE USAGE ON SCHEMA net FROM anon, authenticated`.affectedCount().build());
   } catch (error) {
     console.log(`The revoke on schema net was refused: ${firstLine(error)}`);
   }
@@ -266,19 +326,25 @@ async function apply(): Promise<void> {
     console.log(`Vault secret ${job.secretName}: ${await upsertSecret(job, secrets.get(job.name) ?? "")}`);
   }
 
-  const legacy = await prisma.$queryRaw<{ jobname: string }[]>`SELECT jobname FROM cron.job WHERE jobname = ${LEGACY_HISTORY_JOB}`;
+  const legacy = await db.query(
+    db.raw.sql`SELECT jobname FROM cron.job WHERE jobname = ${LEGACY_HISTORY_JOB}`.returnsRow({ jobname: "pg/text@1" }).build()
+  );
   if (legacy.length > 0) {
-    await prisma.$executeRaw`SELECT cron.unschedule(${LEGACY_HISTORY_JOB}::text)`;
+    await db.execute(db.raw.sql`SELECT cron.unschedule(${LEGACY_HISTORY_JOB}::text)`.affectedCount().build());
     console.log(`Unscheduled ${LEGACY_HISTORY_JOB}; ${HISTORY_JOB} replaces it`);
   }
 
-  const [{ now: since } = { now: new Date() }] = await prisma.$queryRaw<{ now: Date }[]>`SELECT now() AS now`;
+  const [{ now: since } = { now: new Date() }] = await db.query(
+    db.raw.sql`SELECT now() AS now`.returnsRow({ now: "pg/timestamptz-date@1" }).build()
+  );
   for (const job of HTTP_JOBS) {
     const command = `SELECT ${requestExpression(job, origin)}`;
-    await prisma.$executeRaw`SELECT cron.schedule(${job.name}::text, ${job.schedule}::text, ${command}::text)`;
+    await db.execute(db.raw.sql`SELECT cron.schedule(${job.name}::text, ${job.schedule}::text, ${command}::text)`.affectedCount().build());
     console.log(`Scheduled ${job.name} "${job.schedule}" -> ${job.method} ${origin}${job.path}`);
   }
-  await prisma.$executeRaw`SELECT cron.schedule(${HISTORY_JOB}::text, ${HISTORY_SCHEDULE}::text, ${historyCommand()}::text)`;
+  await db.execute(
+    db.raw.sql`SELECT cron.schedule(${HISTORY_JOB}::text, ${HISTORY_SCHEDULE}::text, ${historyCommand()}::text)`.affectedCount().build()
+  );
   console.log(`Scheduled ${HISTORY_JOB} "${HISTORY_SCHEDULE}"`);
 
   for (const job of HTTP_JOBS) {
@@ -291,10 +357,14 @@ async function apply(): Promise<void> {
 
 async function remove(): Promise<void> {
   if (await installed("pg_cron")) {
-    const removed = await prisma.$queryRaw<{ jobname: string }[]>`
-      SELECT jobname FROM cron.job WHERE jobname = ANY(${ALL_JOBS}) ORDER BY jobname`;
+    const removed = await db.query(
+      db.raw.sql`
+      SELECT jobname FROM cron.job WHERE jobname = ANY(${textList(ALL_JOBS)}) ORDER BY jobname`
+        .returnsRow({ jobname: "pg/text@1" })
+        .build()
+    );
     for (const job of removed) {
-      await prisma.$executeRaw`SELECT cron.unschedule(${job.jobname}::text)`;
+      await db.execute(db.raw.sql`SELECT cron.unschedule(${job.jobname}::text)`.affectedCount().build());
       console.log(`Unscheduled ${job.jobname}`);
     }
     if (removed.length === 0) console.log("No job to unschedule.");
@@ -302,7 +372,9 @@ async function remove(): Promise<void> {
     console.log("pg_cron is not installed, so there is no job to unschedule.");
   }
   for (const job of HTTP_JOBS) {
-    const deleted = await prisma.$executeRaw`DELETE FROM vault.secrets WHERE name = ${job.secretName}`;
+    const { affectedRows: deleted } = await db.execute(
+      db.raw.sql`DELETE FROM vault.secrets WHERE name = ${job.secretName}`.affectedCount().build()
+    );
     console.log(deleted > 0 ? `Deleted the Vault secret ${job.secretName}` : `No Vault secret ${job.secretName} to delete.`);
   }
   console.log(
@@ -321,4 +393,4 @@ main()
     console.error(`::error::${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   })
-  .finally(() => prisma.$disconnect());
+  .finally(() => closeDatabase());

@@ -1,11 +1,12 @@
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canAccessStudio, canManageContent } from "@/lib/permissions";
+import { likeLiteral } from "@/lib/sql";
 import {
   assertSlugAvailable,
   buildAuditContext,
@@ -14,7 +15,8 @@ import {
   parseStudioJson,
   parseStudioQuery,
   requiredText,
-  slugSchema
+  slugSchema,
+  textSearch
 } from "@/lib/studio/crud";
 import { slugify } from "@/lib/utils";
 
@@ -63,9 +65,9 @@ const createBody = z.object({
   slug: z.union([z.literal(""), slugSchema()]).optional()
 });
 
-const TAG_SELECT = { id: true, name: true, slug: true } as const satisfies Prisma.TagSelect;
+const TAG = db.orm.public.Tag.fragment((tag) => tag.select("id", "name", "slug"));
 
-type TagRow = Prisma.TagGetPayload<{ select: typeof TAG_SELECT }>;
+type TagRow = CollectionRowOf<ReturnType<typeof TAG>>;
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 // GET — every tag, with what uses it
@@ -77,35 +79,22 @@ export const GET = route(async (request: Request) => {
   const query = parseStudioQuery(request, listQuery);
   const term = query.q ?? "";
 
-  const where: Prisma.TagWhereInput =
-    term.length > 0
-      ? {
-          OR: [
-            { name: { contains: term, mode: "insensitive" } },
-            { slug: { contains: term, mode: "insensitive" } }
-          ]
-        }
-      : {};
+  // A case-insensitive "contains" on the name or the address; an empty search matches every tag.
+  const matching = db.orm.public.Tag.where(textSearch(term, ["name", "slug"]));
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.tag.findMany({
-      where,
-      // Most used first, then the name so the order is total and stable between requests.
-      orderBy: [{ posts: { _count: "desc" } }, { name: "asc" }],
-      take: LIST_LIMIT,
-      select: {
-        ...TAG_SELECT,
-        // `posts` and `events` are the JOIN tables, so each filter reaches through to the record itself.
-        // Drafts counted, recycled records not: this is the number a merge's promise is built from.
-        _count: {
-          select: {
-            posts: { where: { post: { deletedAt: null } } },
-            events: { where: { event: { deletedAt: null } } }
-          }
-        }
-      }
-    }),
-    prisma.tag.count({ where })
+  const [rows, { total }] = await Promise.all([
+    matching
+      // Most used first, then the name so the order is total and stable between requests. The ordering
+      // counts every article link, the recycle bin's included, as it always has; the counts below do not.
+      .orderBy([(tag) => tag.posts.count().desc(), (tag) => tag.name.asc()])
+      .limit(LIST_LIMIT)
+      .with(TAG)
+      // `posts` and `events` are the JOIN tables, so each filter reaches through to the record itself.
+      // Drafts counted, recycled records not: this is the number a merge's promise is built from.
+      .include("posts", (links) => links.where((link) => link.post.some((post) => post.deletedAt.isNull())).count())
+      .include("events", (links) => links.where((link) => link.event.some((event) => event.deletedAt.isNull())).count())
+      .all(),
+    matching.aggregate((count) => ({ total: count.count() }))
   ]);
 
   const items = rows.map((row) => ({
@@ -114,9 +103,9 @@ export const GET = route(async (request: Request) => {
     slug: row.slug,
     /** Tags have no description column. `null` so a caller can share one shape with categories. */
     description: null,
-    articleCount: row._count.posts,
+    articleCount: row.posts,
     /** Events carrying this tag. Not shown on the taxonomy screen, but it is what makes a delete refusable. */
-    eventCount: row._count.events
+    eventCount: row.events
   }));
 
   return ok({
@@ -155,10 +144,9 @@ export const POST = route(async (request: Request) => {
    * The address is derived from the name, so this only ever fires for a deliberately-supplied address — but
    * two tags reading "Handloom" in an author's suggestion list is a filing system nobody can use.
    */
-  const sameName = await prisma.tag.findFirst({
-    where: { name: { equals: body.name, mode: "insensitive" } },
-    select: { name: true, slug: true }
-  });
+  const sameName = await db.orm.public.Tag.where((tag) => tag.name.ilike(likeLiteral(body.name)))
+    .select("name", "slug")
+    .first();
   if (sameName) {
     throw conflict(
       `There is already a tag called “${sameName.name}”, at /news/tag/${sameName.slug}. Two tags with the same name cannot be told apart when an author is writing, so use that one or choose a different name.`
@@ -180,7 +168,7 @@ export const POST = route(async (request: Request) => {
          */
         revise: false
       },
-      async (tx) => tx.tag.create({ data: { name: body.name, slug }, select: TAG_SELECT })
+      async (tx) => tx.orm.public.Tag.with(TAG).create({ name: body.name, slug })
     );
 
     return ok(

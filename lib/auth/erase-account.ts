@@ -1,9 +1,8 @@
 import "server-only";
-import { Prisma } from "@prisma/client";
 
 import { conflict, forbidden } from "@/lib/api";
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
-import { countActiveByRole, countActiveWithRole, domainKeyOf, normaliseEmail } from "@/lib/auth/access";
+import { countActiveWithRole, domainKeyOf, normaliseEmail } from "@/lib/auth/access";
 import { db } from "@/lib/db";
 import type { Role } from "@/lib/enums";
 import { canEraseAccount, type PermissionSubject } from "@/lib/permissions";
@@ -127,32 +126,38 @@ export interface EraseAccountResult {
 
 /** Same SQL as the users route; see its notes. Locks every active administrator's row. */
 async function lockActiveAdministrators(tx: TxClient): Promise<number> {
-  await tx.$queryRaw<{ id: string }[]>(
-    Prisma.sql`SELECT "id" FROM "users"
+  await tx.query(
+    tx.raw.sql`SELECT "id" FROM "users"
                WHERE "role" = 'ADMINISTRATOR' AND "isActive" = true AND "deletedAt" IS NULL
                ORDER BY "id"
                FOR UPDATE`
+      .returnsRow({ id: tx.sql.public.users.columns.id })
+      .build()
   );
-  return countActiveByRole(tx as never, "ADMINISTRATOR");
+  return countActiveWithRole(tx, "ADMINISTRATOR");
 }
 
 async function lockActiveMasterAdmins(tx: TxClient): Promise<number> {
-  await tx.$queryRaw<{ id: string }[]>(
-    Prisma.sql`SELECT "id" FROM "users"
+  await tx.query(
+    tx.raw.sql`SELECT "id" FROM "users"
                WHERE "role" = 'MASTER_ADMIN' AND "isActive" = true AND "deletedAt" IS NULL
                ORDER BY "id"
                FOR UPDATE`
+      .returnsRow({ id: tx.sql.public.users.columns.id })
+      .build()
   );
-  return countActiveByRole(tx as never, "MASTER_ADMIN");
+  return countActiveWithRole(tx, "MASTER_ADMIN");
 }
 
 /** Unrevoked master-admin entries on the access list, other than `exceptEmail`'s, with the rows locked. */
 async function lockOtherMasterGrants(tx: TxClient, exceptEmail: string): Promise<number> {
-  const rows = await tx.$queryRaw<{ id: string }[]>(
-    Prisma.sql`SELECT "id" FROM "studio_access"
+  const rows = await tx.query(
+    tx.raw.sql`SELECT "id" FROM "studio_access"
                WHERE "grantedRole" = 'MASTER_ADMIN' AND "revokedAt" IS NULL AND "email" <> ${exceptEmail}
                ORDER BY "id"
                FOR UPDATE`
+      .returnsRow({ id: tx.sql.public.studio_access.columns.id })
+      .build()
   );
   return rows.length;
 }
@@ -262,33 +267,32 @@ export async function eraseAccount(input: EraseAccountInput): Promise<EraseAccou
       if (removesMasterAdmin && (await lockActiveMasterAdmins(tx)) <= 1) throw conflict(RACE);
       if (holdsMasterGrant && (await lockOtherMasterGrants(tx, email)) < 1) throw conflict(LAST_MASTER_GRANT_ERASE);
 
-      const sessions = await tx.session.deleteMany({ where: { userId: target.id } });
-      await tx.oAuthAccount.deleteMany({ where: { userId: target.id } });
-      await tx.contentLock.deleteMany({ where: { userId: target.id } });
-      const grants = await tx.studioAccess.deleteMany({ where: { email, kind: "EMAIL" } });
+      const sessionsEnded = await tx.orm.public.Session.where({ userId: target.id }).deleteAndCount();
+      await tx.orm.public.OAuthAccount.where({ userId: target.id }).deleteAndCount();
+      await tx.orm.public.ContentLock.where({ userId: target.id }).deleteAndCount();
+      const accessEntriesRemoved = await tx.orm.public.StudioAccess.where({ email, kind: "EMAIL" }).deleteAndCount();
 
-      await tx.user.update({
-        where: { id: target.id },
-        data: {
-          email: erasedEmailFor(target.id),
-          name: placeholderName,
-          title: null,
-          passwordHash: null,
-          avatarId: null,
-          role: "VIEWER",
-          isActive: false,
-          canPublish: false,
-          canManageMedia: false,
-          twoFactorEnabled: false,
-          twoFactorSecret: null,
-          twoFactorRecoveryCodes: [],
-          failedLogins: 0,
-          lockedUntil: null,
-          deletedAt: target.deletedAt ?? erasedAt,
-          erasedAt
-        },
-        select: { id: true }
+      const tombstone = await tx.orm.public.User.where({ id: target.id }).select("id").updateFirst({
+        email: erasedEmailFor(target.id),
+        name: placeholderName,
+        title: null,
+        passwordHash: null,
+        avatarId: null,
+        role: "VIEWER",
+        isActive: false,
+        canPublish: false,
+        canManageMedia: false,
+        twoFactorEnabled: false,
+        twoFactorSecret: null,
+        twoFactorRecoveryCodes: [],
+        failedLogins: 0,
+        lockedUntil: null,
+        deletedAt: target.deletedAt ?? erasedAt,
+        erasedAt
       });
+      // The row was read above and accounts are never hard-deleted, so this is the race Prisma 7 answered
+      // by throwing: the whole erasure rolls back.
+      if (!tombstone) throw new Error("The account disappeared while it was being deleted permanently.");
 
       // The audit row's `after`. Facts about what happened, and nothing personal.
       return {
@@ -296,8 +300,8 @@ export async function eraseAccount(input: EraseAccountInput): Promise<EraseAccou
         erased: true,
         erasedAt: erasedAt.toISOString(),
         placeholderName,
-        sessionsEnded: sessions.count,
-        accessEntriesRemoved: grants.count,
+        sessionsEnded,
+        accessEntriesRemoved,
         contentKept,
         ...(input.via ? { via: input.via } : {})
       };

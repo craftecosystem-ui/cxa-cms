@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 
-import { prisma } from "@/lib/db";
+import { or } from "@prisma/orm-postgres/orm-client";
+
+import { db } from "@/lib/db";
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { canManageStructure } from "@/lib/permissions";
-import { livePublishableWhere, liveStatusWhere } from "@/lib/content";
+import { liveStatusWhere } from "@/lib/content";
+import { livePublishable } from "@/lib/content-live";
 import { pagePath } from "@/lib/pages";
 import { docText, isRichDoc, needsTranslation, sourceKey, type SourceKind } from "@/lib/i18n/content";
 import { PREFIXED_LOCALES, TRANSLATED_ROUTES } from "@/lib/i18n/locales";
@@ -31,7 +34,7 @@ import {
  * marked translated here is translated on the site. A block on any other page is shown in English in
  * every other language, which is why only the translated pages are listed.
  *
- * Server-rendered from Prisma; edits go one row at a time to `PUT /api/studio/translations`.
+ * Server-rendered from the database; edits go one row at a time to `PUT /api/studio/translations`.
  */
 
 export const dynamic = "force-dynamic";
@@ -103,56 +106,50 @@ export default async function StudioTranslationsPage({
 
   const translatedSlugs = TRANSLATED_ROUTES.map((path) => (path === "/" ? "" : path.slice(1)));
 
-  const [settings, navigation, announcements, pages, people, areas, crafts, regions, focus] = await Promise.all([
+  const now = new Date();
+  const [settings, navigation, announcements, pages, people, areas, crafts, regions, focusRow] = await Promise.all([
     getSettings(),
-    prisma.navigationItem.findMany({
-      where: { isVisible: true },
-      select: { label: true, location: true },
-      orderBy: [{ location: "asc" }, { position: "asc" }, { label: "asc" }]
-    }),
-    prisma.announcement.findMany({
-      where: { deletedAt: null, isActive: true, OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] },
-      select: { message: true, linkLabel: true },
-      orderBy: [{ startsAt: "asc" }, { createdAt: "desc" }]
-    }),
-    prisma.page.findMany({
-      where: { ...livePublishableWhere(), slug: { in: translatedSlugs } },
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        seoTitle: true,
-        seoDescription: true,
-        sections: {
-          where: { isVisible: true },
-          orderBy: { position: "asc" },
-          select: { id: true, type: true, position: true, label: true, data: true }
-        }
-      }
-    }),
-    prisma.person.findMany({
-      where: { ...liveStatusWhere(), isVisible: true },
-      select: { designation: true, department: true },
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }]
-    }),
-    prisma.researchArea.findMany({
-      where: liveStatusWhere(),
-      select: { title: true, summary: true },
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }]
-    }),
-    prisma.craft.findMany({
-      where: liveStatusWhere(),
-      select: { name: true, summary: true },
-      orderBy: { name: "asc" }
-    }),
-    prisma.craftRegion.findMany({ select: { name: true }, orderBy: { name: "asc" } }),
+    db.orm.public.NavigationItem.where({ isVisible: true })
+      .orderBy([(item) => item.location.asc(), (item) => item.position.asc(), (item) => item.label.asc()])
+      .select("label", "location")
+      .all(),
+    db.orm.public.Announcement.where({ deletedAt: null, isActive: true })
+      .where((row) => or(row.endsAt.isNull(), row.endsAt.gt(now)))
+      .orderBy([(row) => row.startsAt.asc(), (row) => row.createdAt.desc()])
+      .select("message", "linkLabel")
+      .all(),
+    db.orm.public.Page.where(livePublishable(now))
+      .where((page) => page.slug.in(translatedSlugs))
+      .select("id", "slug", "title", "seoTitle", "seoDescription")
+      .include("sections", (sections) =>
+        sections
+          .where({ isVisible: true })
+          .orderBy((section) => section.position.asc())
+          .select("id", "type", "position", "label", "data")
+      )
+      .all(),
+    db.orm.public.Person.where({ ...liveStatusWhere(), isVisible: true })
+      .orderBy([(person) => person.sortOrder.asc(), (person) => person.name.asc()])
+      .select("designation", "department")
+      .all(),
+    db.orm.public.ResearchArea.where(liveStatusWhere())
+      .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc()])
+      .select("title", "summary")
+      .all(),
+    db.orm.public.Craft.where(liveStatusWhere())
+      .orderBy((craft) => craft.name.asc())
+      .select("name", "summary")
+      .all(),
+    db.orm.public.CraftRegion.orderBy((region) => region.name.asc()).select("name").all(),
     focusBlock
-      ? prisma.pageSection.findUnique({
-          where: { id: focusBlock },
-          select: { id: true, page: { select: { id: true, title: true, slug: true, deletedAt: true } } }
-        })
+      ? db.orm.public.PageSection.where({ id: focusBlock })
+          .select("id")
+          .include("page", (page) => page.select("id", "title", "slug", "deletedAt"))
+          .first()
       : Promise.resolve(null)
   ]);
+  // A section's page is a required relation; Prisma 8 types every to-one include as nullable.
+  const focus = focusRow?.page ? { id: focusRow.id, page: focusRow.page } : null;
 
   const groups: TranslationGroup[] = [];
 
@@ -278,10 +275,10 @@ export default async function StudioTranslationsPage({
   }
   const stored =
     hashes.size > 0
-      ? await prisma.contentTranslation.findMany({
-          where: { locale: { in: [...PREFIXED_LOCALES] }, sourceHash: { in: [...hashes] } },
-          select: { locale: true, sourceHash: true, text: true, doc: true }
-        })
+      ? await db.orm.public.ContentTranslation.where((row) => row.locale.in([...PREFIXED_LOCALES]))
+          .where((row) => row.sourceHash.in([...hashes]))
+          .select("locale", "sourceHash", "text", "doc")
+          .all()
       : [];
   const saved: SavedTranslations = {};
   for (const row of stored) saved[`${row.locale}:${row.sourceHash}`] = { text: row.text, doc: row.doc };

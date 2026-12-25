@@ -5,7 +5,9 @@ import { after, before, describe, it } from "node:test";
 
 import { NextRequest } from "next/server";
 
-import { prisma } from "@/lib/db";
+import { all } from "@prisma/orm-postgres/orm-client";
+
+import { db } from "@/lib/db";
 import { setNewsletterMailer, type NewsletterMailer, type NewsletterMessage } from "@/lib/newsletter/delivery";
 import { drainOutbox } from "@/lib/newsletter/drain";
 import { applySesFeedback } from "@/lib/newsletter/feedback";
@@ -41,9 +43,9 @@ const BODY = {
 };
 
 async function emptyNewsletterTables() {
-  await prisma.newsletterDelivery.deleteMany({});
-  await prisma.newsletterIssue.deleteMany({});
-  await prisma.newsletterSubscriber.deleteMany({});
+  await db.orm.public.NewsletterDelivery.where(all()).deleteAndCount();
+  await db.orm.public.NewsletterIssue.where(all()).deleteAndCount();
+  await db.orm.public.NewsletterSubscriber.where(all()).deleteAndCount();
 }
 
 let counter = 0;
@@ -53,21 +55,19 @@ async function subscriber(
 ) {
   counter += 1;
   const emailKey = `reader${counter}-${Date.now()}@example.org`;
-  return prisma.newsletterSubscriber.create({
-    data: {
-      email: emailKey,
-      emailKey,
-      status,
-      consentText: "test",
-      consentVersion: "2026-08-14",
-      consentAt: new Date(),
-      ...extra
-    }
+  return db.orm.public.NewsletterSubscriber.create({
+    email: emailKey,
+    emailKey,
+    status,
+    consentText: "test",
+    consentVersion: "2026-08-14",
+    consentAt: new Date(),
+    ...extra
   });
 }
 
 async function issue() {
-  return prisma.newsletterIssue.create({ data: { title: "Autumn", subject: "Autumn issue", body: BODY } });
+  return db.orm.public.NewsletterIssue.create({ title: "Autumn", subject: "Autumn issue", body: BODY });
 }
 
 /** A provider that records what it was given and can be told to fail for particular addresses. */
@@ -93,7 +93,7 @@ describe("newsletter outbox (database)", { skip }, () => {
   after(async () => {
     setNewsletterMailer(null);
     await emptyNewsletterTables();
-    await prisma.$disconnect();
+    await db.close();
   });
 
   it("queues an issue exactly once, to mailable subscribers only, however many times Send is pressed", async () => {
@@ -109,27 +109,29 @@ describe("newsletter outbox (database)", { skip }, () => {
     const outcomes = await Promise.all([enqueueIssue(draft.id, null), enqueueIssue(draft.id, null)]);
     assert.equal(outcomes.filter((outcome) => outcome.queued).length, 1);
 
-    const rows = await prisma.newsletterDelivery.findMany({ where: { issueId: draft.id } });
+    const rows = await db.orm.public.NewsletterDelivery.where({ issueId: draft.id }).all();
     assert.equal(rows.length, confirmed.length);
-    assert.equal(await prisma.newsletterSubscriber.count({ where: mailableSubscriberWhere() }), confirmed.length);
+    const { mailable } = await db.orm.public.NewsletterSubscriber.where(mailableSubscriberWhere())
+      .aggregate((subscribers) => ({ mailable: subscribers.count() }));
+    assert.equal(mailable, confirmed.length);
     assert.deepEqual(new Set(rows.map((row) => row.subscriberId)), new Set(confirmed.map((row) => row.id)));
 
     // A third press later, and a direct duplicate insert, both change nothing.
     const again = await enqueueIssue(draft.id, null);
     assert.equal(again.queued, false);
-    const duplicate = await prisma.newsletterDelivery.createMany({
-      data: confirmed.map((row) => ({
+    const duplicate = await db.orm.public.NewsletterDelivery.createAndCount(
+      confirmed.map((row) => ({
         subscriberId: row.id,
         emailKey: row.emailKey,
         kind: "ISSUE" as const,
         subject: "dup",
         issueId: draft.id
       })),
-      skipDuplicates: true
-    });
-    assert.equal(duplicate.count, 0);
+      { onConflict: "skip" }
+    );
+    assert.equal(duplicate, 0);
 
-    const queued = await prisma.newsletterIssue.findUniqueOrThrow({ where: { id: draft.id } });
+    const queued = await db.orm.public.NewsletterIssue.where({ id: draft.id }).firstOrThrow();
     assert.equal(queued.status, "SENDING");
     assert.equal(queued.recipientCount, confirmed.length);
   });
@@ -137,35 +139,37 @@ describe("newsletter outbox (database)", { skip }, () => {
   it("claims rows atomically: two concurrent runs never share a row", async () => {
     await emptyNewsletterTables();
     const reader = await subscriber();
-    await prisma.newsletterDelivery.createMany({
-      data: Array.from({ length: 12 }, () => ({
+    await db.orm.public.NewsletterDelivery.createAndCount(
+      Array.from({ length: 12 }, () => ({
         subscriberId: reader.id,
         emailKey: reader.emailKey,
         kind: "WELCOME" as const,
         subject: "Welcome"
       }))
-    });
+    );
 
     const [first, second] = await Promise.all([claimDueRows(7, newClaimToken()), claimDueRows(7, newClaimToken())]);
     const ids = [...first, ...second].map((row) => row.id);
     assert.equal(ids.length, 12);
     assert.equal(new Set(ids).size, 12);
     assert.ok([...first, ...second].every((row) => row.attempts === 1));
-    assert.equal(await prisma.newsletterDelivery.count({ where: { state: "SENDING" } }), 12);
+    const { sending } = await db.orm.public.NewsletterDelivery.where({ state: "SENDING" })
+      .aggregate((deliveries) => ({ sending: deliveries.count() }));
+    assert.equal(sending, 12);
     assert.equal((await claimDueRows(5, newClaimToken())).length, 0);
   });
 
   it("settles only under the claim that holds the row, and releases stale claims", async () => {
     await emptyNewsletterTables();
     const reader = await subscriber();
-    await prisma.newsletterDelivery.createMany({
-      data: Array.from({ length: 3 }, () => ({
+    await db.orm.public.NewsletterDelivery.createAndCount(
+      Array.from({ length: 3 }, () => ({
         subscriberId: reader.id,
         emailKey: reader.emailKey,
         kind: "WELCOME" as const,
         subject: "Welcome"
       }))
-    });
+    );
     const token = newClaimToken();
     const claimed = await claimDueRows(3, token);
     const [a, b, c] = claimed;
@@ -177,15 +181,14 @@ describe("newsletter outbox (database)", { skip }, () => {
 
     // Make the other two look like they belong to a run that died, one of them out of attempts.
     const longAgo = new Date(Date.now() - STALE_CLAIM_MS - 60_000);
-    await prisma.newsletterDelivery.update({ where: { id: b.id }, data: { claimedAt: longAgo } });
-    await prisma.newsletterDelivery.update({
-      where: { id: c.id },
-      data: { claimedAt: longAgo, attempts: MAX_SEND_ATTEMPTS }
-    });
+    assert.ok(await db.orm.public.NewsletterDelivery.where({ id: b.id }).updateFirst({ claimedAt: longAgo }));
+    assert.ok(
+      await db.orm.public.NewsletterDelivery.where({ id: c.id }).updateFirst({ claimedAt: longAgo, attempts: MAX_SEND_ATTEMPTS })
+    );
 
     const released = await releaseStaleClaims();
     assert.deepEqual(released, { released: 1, abandoned: 1 });
-    const after = await prisma.newsletterDelivery.findMany({ where: { id: { in: [a.id, b.id, c.id] } } });
+    const after = await db.orm.public.NewsletterDelivery.where((row) => row.id.in([a.id, b.id, c.id])).all();
     const state = Object.fromEntries(after.map((row) => [row.id, row.state]));
     assert.equal(state[a.id], "SENT");
     assert.equal(state[b.id], "RECORDED");
@@ -199,8 +202,11 @@ describe("newsletter outbox (database)", { skip }, () => {
     await emptyNewsletterTables();
     const reader = await subscriber();
     const make = () =>
-      prisma.newsletterDelivery.create({
-        data: { subscriberId: reader.id, emailKey: reader.emailKey, kind: "WELCOME", subject: "Welcome" }
+      db.orm.public.NewsletterDelivery.create({
+        subscriberId: reader.id,
+        emailKey: reader.emailKey,
+        kind: "WELCOME",
+        subject: "Welcome"
       });
     await make();
     await make();
@@ -234,9 +240,9 @@ describe("newsletter outbox (database)", { skip }, () => {
       "FAILED"
     );
 
-    const retried = await prisma.newsletterDelivery.findUniqueOrThrow({ where: { id: retry.id } });
+    const retried = await db.orm.public.NewsletterDelivery.where({ id: retry.id }).firstOrThrow();
     assert.ok(retried.nextAttemptAt && retried.nextAttemptAt.getTime() > Date.now());
-    const halted = await prisma.newsletterDelivery.findUniqueOrThrow({ where: { id: halt.id } });
+    const halted = await db.orm.public.NewsletterDelivery.where({ id: halt.id }).firstOrThrow();
     assert.equal(halted.attempts, 0);
     // Neither is due yet, so a run straight after claims nothing.
     assert.equal((await claimDueRows(10, newClaimToken())).length, 0);
@@ -249,10 +255,12 @@ describe("newsletter outbox (database)", { skip }, () => {
     await enqueueIssue(draft.id, null);
 
     // One leaves after the send was queued; one address is throttled by the provider.
-    await prisma.newsletterSubscriber.update({
-      where: { id: readers[0]!.id },
-      data: { status: "UNSUBSCRIBED", unsubscribedAt: new Date() }
-    });
+    assert.ok(
+      await db.orm.public.NewsletterSubscriber.where({ id: readers[0]!.id }).updateFirst({
+        status: "UNSUBSCRIBED",
+        unsubscribedAt: new Date()
+      })
+    );
     const throttled = readers[1]!.emailKey;
     const { mailer, sent } = fakeMailer(
       new Map([[throttled, new MailSendError("retry", "TooManyRequestsException", "slow down")]])
@@ -271,16 +279,16 @@ describe("newsletter outbox (database)", { skip }, () => {
       assert.ok(message.headers.some((header) => header.name === "List-Unsubscribe-Post"));
     }
 
-    let current = await prisma.newsletterIssue.findUniqueOrThrow({ where: { id: draft.id } });
+    let current = await db.orm.public.NewsletterIssue.where({ id: draft.id }).firstOrThrow();
     assert.equal(current.status, "SENDING");
     assert.equal(current.sentCount, 2);
     assert.equal(current.suppressedCount, 1);
 
     // Cancelling stops the copy still waiting; the issue's figures say so.
     assert.equal(await cancelIssue(draft.id), true);
-    const waiting = await prisma.newsletterDelivery.findFirstOrThrow({ where: { issueId: draft.id, emailKey: throttled } });
+    const waiting = await db.orm.public.NewsletterDelivery.where({ issueId: draft.id, emailKey: throttled }).firstOrThrow();
     assert.equal(waiting.state, "CANCELLED");
-    current = await prisma.newsletterIssue.findUniqueOrThrow({ where: { id: draft.id } });
+    current = await db.orm.public.NewsletterIssue.where({ id: draft.id }).firstOrThrow();
     assert.equal(current.status, "CANCELLED");
   });
 
@@ -313,11 +321,11 @@ describe("newsletter outbox (database)", { skip }, () => {
       assert.equal(result.sent, 1);
       assert.equal(result.suppressed, 2);
       assert.equal(sent.length, 1);
-      assert.equal(
-        await prisma.newsletterDelivery.count({ where: { issueId: draft.id, state: { in: ["RECORDED", "SENDING"] } } }),
-        0
-      );
-      assert.equal((await prisma.newsletterIssue.findUniqueOrThrow({ where: { id: draft.id } })).status, "CANCELLED");
+      const { unsettled } = await db.orm.public.NewsletterDelivery.where({ issueId: draft.id })
+        .where((row) => row.state.in(["RECORDED", "SENDING"]))
+        .aggregate((deliveries) => ({ unsettled: deliveries.count() }));
+      assert.equal(unsettled, 0);
+      assert.equal((await db.orm.public.NewsletterIssue.where({ id: draft.id }).firstOrThrow()).status, "CANCELLED");
     } finally {
       quotaCache.__cxaNewsletterQuota = undefined;
     }
@@ -333,7 +341,7 @@ describe("newsletter outbox (database)", { skip }, () => {
     setNewsletterMailer(mailer);
     await drainOutbox({ budgetMs: 20_000 });
     assert.equal(sent.length, 2);
-    const current = await prisma.newsletterIssue.findUniqueOrThrow({ where: { id: draft.id } });
+    const current = await db.orm.public.NewsletterIssue.where({ id: draft.id }).firstOrThrow();
     assert.equal(current.status, "SENT");
     assert.ok(current.sentAt);
   });
@@ -356,14 +364,14 @@ describe("newsletter outbox (database)", { skip }, () => {
       { kind: "complaint", marked: 1 }
     );
 
-    const rows = await prisma.newsletterSubscriber.findMany({ where: { id: { in: [bounced.id, transient.id, complained.id] } } });
+    const rows = await db.orm.public.NewsletterSubscriber.where((row) => row.id.in([bounced.id, transient.id, complained.id])).all();
     const byId = Object.fromEntries(rows.map((row) => [row.id, row]));
     assert.ok(byId[bounced.id]?.bouncedAt);
     assert.equal(byId[transient.id]?.bouncedAt, null);
     assert.equal(byId[complained.id]?.status, "UNSUBSCRIBED");
     assert.ok(byId[complained.id]?.complainedAt);
 
-    const mailable = await prisma.newsletterSubscriber.findMany({ where: mailableSubscriberWhere(), select: { id: true } });
+    const mailable = await db.orm.public.NewsletterSubscriber.where(mailableSubscriberWhere()).select("id").all();
     assert.deepEqual(mailable.map((row) => row.id), [transient.id]);
   });
 
@@ -381,7 +389,7 @@ describe("newsletter outbox (database)", { skip }, () => {
     const scanned = await GET(new NextRequest(url, { method: "GET" }));
     assert.equal(scanned.status, 303);
     assert.ok(scanned.headers.get("location")?.startsWith("/newsletter/unsubscribe?token="));
-    assert.equal((await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { id: reader.id } })).status, "CONFIRMED");
+    assert.equal((await db.orm.public.NewsletterSubscriber.where({ id: reader.id }).firstOrThrow()).status, "CONFIRMED");
 
     // The mail provider's POST, exactly as RFC 8058 describes it.
     const oneClick = () =>
@@ -394,18 +402,20 @@ describe("newsletter outbox (database)", { skip }, () => {
       );
     const response = await oneClick();
     assert.equal(response.status, 200);
-    const row = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { id: reader.id } });
+    const row = await db.orm.public.NewsletterSubscriber.where({ id: reader.id }).firstOrThrow();
     assert.equal(row.status, "UNSUBSCRIBED");
     assert.ok(row.unsubscribedAt);
 
     // No receipt was composed, and the queued issue copy is suppressed.
-    assert.equal(await prisma.newsletterDelivery.count({ where: { subscriberId: reader.id, kind: "UNSUBSCRIBE_RECEIPT" } }), 0);
-    const copy = await prisma.newsletterDelivery.findFirstOrThrow({ where: { subscriberId: reader.id, issueId: draft.id } });
+    const { receipts } = await db.orm.public.NewsletterDelivery.where({ subscriberId: reader.id, kind: "UNSUBSCRIBE_RECEIPT" })
+      .aggregate((deliveries) => ({ receipts: deliveries.count() }));
+    assert.equal(receipts, 0);
+    const copy = await db.orm.public.NewsletterDelivery.where({ subscriberId: reader.id, issueId: draft.id }).firstOrThrow();
     assert.equal(copy.state, "SUPPRESSED");
 
     // Again: still a success, and the first unsubscribe date stands.
     assert.equal((await oneClick()).status, 200);
-    const again = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { id: reader.id } });
+    const again = await db.orm.public.NewsletterSubscriber.where({ id: reader.id }).firstOrThrow();
     assert.equal(again.unsubscribedAt?.getTime(), row.unsubscribedAt?.getTime());
 
     const forged = await POST(

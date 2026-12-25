@@ -16,7 +16,7 @@ import {
 import { hashPassword, passwordProblems } from "@/lib/auth/password";
 import { applySession, clearSession } from "@/lib/auth/respond";
 import { createSession, markSignedIn, revokeAllSessionsForUser } from "@/lib/auth/session";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { RATE_LIMITS, enforceRateLimit } from "@/lib/ratelimit";
 
 /**
@@ -145,22 +145,12 @@ export const POST = route(async (request: NextRequest) => {
   const verdict = verifyCredentialToken(body.token);
   if (!verdict.ok) throw refused();
 
-  const user = await prisma.user.findUnique({
-    where: { id: verdict.payload.sub },
-    // Explicit, and short. `passwordHash` is here for the fingerprint comparison and for nothing else;
-    // `twoFactorSecret` and `twoFactorRecoveryCodes` are not selected at all, because this route has no
-    // business with either.
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      role: true,
-      isActive: true,
-      deletedAt: true,
-      passwordHash: true,
-      twoFactorEnabled: true
-    }
-  });
+  // Explicit, and short. `passwordHash` is here for the fingerprint comparison and for nothing else;
+  // `twoFactorSecret` and `twoFactorRecoveryCodes` are not selected at all, because this route has no
+  // business with either.
+  const user = await db.orm.public.User.where({ id: verdict.payload.sub })
+    .select("id", "email", "name", "role", "isActive", "deletedAt", "passwordHash", "twoFactorEnabled")
+    .first();
 
   // ⚠ ONE ANSWER for all four of these. See rule 2 — separating them would confirm which addresses on
   // a public staff list have accounts here, and which of those are switched off.
@@ -188,9 +178,9 @@ export const POST = route(async (request: NextRequest) => {
    * Counted before anything is revoked, so the answer can say how many devices this signed out. A reader
    * who is setting a password because they think somebody else has been in the account needs that number.
    */
-  const sessionsEnded = await prisma.session.count({
-    where: { userId: user.id, revokedAt: null, expiresAt: { gt: new Date() } }
-  });
+  const { n: sessionsEnded } = await db.orm.public.Session.where({ userId: user.id, revokedAt: null })
+    .where((session) => session.expiresAt.gt(new Date()))
+    .aggregate((count) => ({ n: count.count() }));
 
   // Rule 6: the person themselves. Nobody else was here.
   const context: AuditContext = {
@@ -219,18 +209,18 @@ export const POST = route(async (request: NextRequest) => {
         linkPurpose: verdict.payload.purpose
       }
     },
-    async (tx) =>
-      tx.user.update({
-        where: { id: user.id },
-        data: {
-          passwordHash,
-          // The throttle is cleared. Somebody arriving here has usually just failed to sign in several
-          // times, and a fifteen-minute lock would block the password they have this second chosen.
-          failedLogins: 0,
-          lockedUntil: null
-        },
-        select: { id: true }
-      })
+    async (tx) => {
+      const saved = await tx.orm.public.User.where({ id: user.id }).select("id").updateFirst({
+        passwordHash,
+        // The throttle is cleared. Somebody arriving here has usually just failed to sign in several
+        // times, and a fifteen-minute lock would block the password they have this second chosen.
+        failedLogins: 0,
+        lockedUntil: null
+      });
+      // No row is the case Prisma 7 threw on, rolling the audit entry back with it; it still does.
+      if (!saved) throw new Error("The account disappeared while its password was being set.");
+      return saved;
+    }
   );
 
   // ⚠ Rule 4, and it must happen before `createSession`.

@@ -18,6 +18,9 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
+import type { Condition } from "@prisma/orm-postgres/orm-client";
+import type { Contract } from "@/prisma/contract.d";
+
 /** The kinds the bin can list, restore and destroy. Each has a branch in every switch that dispatches on it. */
 export const BIN_TYPES = [
   "Page",
@@ -88,3 +91,6 @@ export function isBinType(value: string): value is BinType {
 
 /** The recycle bin IS this filter. Written once so no branch anywhere can forget it. */
 export const deletedWhere = { deletedAt: { not: null } } as const;
+
+/** `deletedWhere` for Prisma 8, as one condition for `.where(...)`. */
+export const inTheBin = (row: { readonly deletedAt: { isNotNull(): Condition<Contract> } }) => row.deletedAt.isNotNull();

@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   badRequest,
@@ -66,21 +66,15 @@ export const GET = route(async () => {
     "The media library needs media manager access, or a research area you contribute to. An administrator can raise yours."
   );
 
-  const rows = await prisma.mediaFolder.findMany({
-    select: {
-      id: true,
-      name: true,
-      parentId: true,
-      path: true,
-      // A FILTERED relation count, so a tree twenty folders deep is one query rather than twenty round
-      // trips for twenty small integers — and the filter is what keeps the recycle bin out of the
-      // number beside a folder name.
-      _count: { select: { assets: { where: { deletedAt: null } } } }
-    },
+  const rows = await db.orm.public.MediaFolder.select("id", "name", "parentId", "path")
+    // A FILTERED relation count, so a tree twenty folders deep is one query rather than twenty round
+    // trips for twenty small integers — and the filter is what keeps the recycle bin out of the
+    // number beside a folder name. The count lands on the row as `assets`, a number.
+    .include("assets", (assets) => assets.where({ deletedAt: null }).count())
     // The unique path is a total order, so the list never reshuffles between requests. An unstable sort
     // renders a different tree every time and reads as data changing under the reader.
-    orderBy: { path: "asc" }
-  });
+    .orderBy((folder) => folder.path.asc())
+    .all();
 
   return ok({
     items: rows.map((folder) => ({
@@ -88,7 +82,7 @@ export const GET = route(async () => {
       name: folder.name,
       parentId: folder.parentId,
       path: folder.path,
-      assetCount: folder._count.assets
+      assetCount: folder.assets
     }))
   });
 });
@@ -124,10 +118,7 @@ export const POST = route(async (request: NextRequest) => {
 
   let parentPath = "";
   if (parentId) {
-    const parent = await prisma.mediaFolder.findUnique({
-      where: { id: parentId },
-      select: { path: true }
-    });
+    const parent = await db.orm.public.MediaFolder.where({ id: parentId }).select("path").first();
     if (!parent) {
       throw badRequest(
         "The folder this was going inside no longer exists. Reload the media library and try again."
@@ -157,7 +148,7 @@ export const POST = route(async (request: NextRequest) => {
 
   const path = `${parentPath}/${segment}`;
 
-  const clash = await prisma.mediaFolder.findUnique({ where: { path }, select: { name: true } });
+  const clash = await db.orm.public.MediaFolder.where({ path }).select("name").first();
   if (clash) {
     throw conflict(
       `There is already a folder called “${clash.name}” in the same place. Give this one a different name.`
@@ -172,11 +163,7 @@ export const POST = route(async (request: NextRequest) => {
   }>(
     auditContext(request, { id: user.id, email: user.email }),
     { action: "CREATE", entityType: "MediaFolder", entityLabel: path, summary: "Folder created" },
-    async (tx) =>
-      tx.mediaFolder.create({
-        data: { name: body.name, parentId, path },
-        select: { id: true, name: true, parentId: true, path: true }
-      })
+    async (tx) => tx.orm.public.MediaFolder.select("id", "name", "parentId", "path").create({ name: body.name, parentId, path })
   );
 
   // A brand-new folder holds nothing, so the count is a known zero rather than a query.

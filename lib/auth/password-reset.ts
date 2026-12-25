@@ -165,14 +165,16 @@ export async function recordAdminReset(
         ...(details.emailed ? { emailed: true } : {})
       }
     },
-    async (tx) =>
-      tx.user.update({
-        where: { id: target.id },
-        // The sign-in throttle is cleared: a link is asked for because somebody cannot get in, and
-        // eight failed attempts followed by a fifteen-minute lock is usually why they asked.
-        data: { failedLogins: 0, lockedUntil: null },
-        select: { id: true }
-      })
+    async (tx) => {
+      // The sign-in throttle is cleared: a link is asked for because somebody cannot get in, and
+      // eight failed attempts followed by a fifteen-minute lock is usually why they asked.
+      const cleared = await tx.orm.public.User.where({ id: target.id })
+        .select("id")
+        .updateFirst({ failedLogins: 0, lockedUntil: null });
+      // No row is the case Prisma 7 threw on, rolling the audit entry back with it; it still does.
+      if (!cleared) throw new Error("The account disappeared while its password link was being recorded.");
+      return cleared;
+    }
   );
 
   // This is not tidying up; it is half of what a reset means. See the make-a-link route's header.

@@ -1,10 +1,12 @@
-import type { Prisma, SectionType } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 
 import { ApiError, assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { getRevision, mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { LIVE_STATUSES, STATUS_LABELS } from "@/lib/content";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { SectionType } from "@/lib/enums";
+import type { Page } from "@/lib/models";
 import {
   describePublishBlockers,
   normalisePageSlug,
@@ -119,37 +121,30 @@ type RestorableColumn =
   | "sortOrder";
 
 /** The shape the answer carries back, and the shape the new revision stores. Matches `pages/[id]`. */
-const PAGE_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  navLabel: true,
-  status: true,
-  publishedAt: true,
-  publishAt: true,
-  unpublishAt: true,
-  seoTitle: true,
-  seoDescription: true,
-  seoImageId: true,
-  seoNoIndex: true,
-  canonicalUrl: true,
-  isSystem: true,
-  sortOrder: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} as const;
+const PAGE_COLUMNS = [
+  "id",
+  "slug",
+  "title",
+  "navLabel",
+  "status",
+  "publishedAt",
+  "publishAt",
+  "unpublishAt",
+  "seoTitle",
+  "seoDescription",
+  "seoImageId",
+  "seoNoIndex",
+  "canonicalUrl",
+  "isSystem",
+  "sortOrder",
+  "createdAt",
+  "updatedAt",
+  "deletedAt"
+] as const;
 
-type PageRow = Prisma.PageGetPayload<{ select: typeof PAGE_SELECT }>;
+type PageRow = Pick<Page, (typeof PAGE_COLUMNS)[number]>;
 
-const SECTION_SELECT = {
-  id: true,
-  type: true,
-  position: true,
-  label: true,
-  data: true,
-  isVisible: true
-} as const;
+const SECTION_COLUMNS = ["id", "type", "position", "label", "data", "isVisible"] as const;
 
 interface RouteContext {
   params: Promise<{ id: string; version: string }>;
@@ -159,7 +154,7 @@ interface RouteContext {
 interface PlannedSection {
   type: SectionType;
   label: string | null;
-  data: Prisma.InputJsonValue;
+  data: JsonValue;
   isVisible: boolean;
 }
 
@@ -205,8 +200,8 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   const { id, version: rawVersion } = await context.params;
   const version = versionFrom(rawVersion);
 
-  const existing = found(
-    await prisma.page.findUnique({ where: { id }, select: PAGE_SELECT }),
+  const existing: PageRow = found(
+    await db.orm.public.Page.where({ id }).select(...PAGE_COLUMNS).first(),
     "That page"
   );
 
@@ -272,10 +267,7 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   const storedImageId = storedText(stored, "seoImageId");
   let seoImageId: string | null = storedImageId;
   if (storedImageId !== null) {
-    const asset = await prisma.mediaAsset.findFirst({
-      where: { id: storedImageId, deletedAt: null },
-      select: { id: true }
-    });
+    const asset = await db.orm.public.MediaAsset.where({ id: storedImageId, deletedAt: null }).select("id").first();
     if (!asset) {
       seoImageId = null;
       notes.push(
@@ -348,7 +340,7 @@ export const POST = route(async (request: Request, context: RouteContext) => {
       planned.push({
         type: entry.type,
         label: typeof entry.label === "string" && entry.label.trim().length > 0 ? entry.label.trim() : null,
-        data: parsed.data as Prisma.InputJsonValue,
+        data: parsed.data as JsonValue,
         isVisible: typeof entry.isVisible === "boolean" ? entry.isVisible : true
       });
     }
@@ -426,11 +418,10 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   const outgoingSections =
     plannedSections === null
       ? null
-      : await prisma.pageSection.findMany({
-          where: { pageId: existing.id },
-          orderBy: { position: "asc" },
-          select: SECTION_SELECT
-        });
+      : await db.orm.public.PageSection.where({ pageId: existing.id })
+          .orderBy((section) => section.position.asc())
+          .select(...SECTION_COLUMNS)
+          .all();
 
   // ── The write ──────────────────────────────────────────────────────────────────────────────────
 
@@ -457,31 +448,30 @@ export const POST = route(async (request: Request, context: RouteContext) => {
         summary: `Restored from version ${version}`
       },
       async (tx) => {
-        const updated = await tx.page.update({
-          where: { id: existing.id },
-          data: restored,
-          select: PAGE_SELECT
-        });
+        const updated: PageRow | null = await tx.orm.public.Page.where({ id: existing.id })
+          .select(...PAGE_COLUMNS)
+          .updateFirst(restored);
+        // Gone since it was read (a purge from the recycle bin): Prisma 7's update threw here (P2025), rolling
+        // the restore back with a 500, and this keeps that.
+        if (updated === null) throw new Error(`Page ${existing.id} disappeared while a version was being restored.`);
 
         if (addressMoved) {
           // The page must win the address it claims. A leftover redirect from this path would send every
           // reader straight off it, and the page would look broken with nothing to explain why.
-          await tx.redirect.deleteMany({ where: { source: { in: pageRedirectSources(slug) } } });
+          const sources = pageRedirectSources(slug);
+          await tx.orm.public.Redirect.where((redirect) => redirect.source.in(sources)).deleteAndCount();
 
           if (redirecting) {
-            await tx.redirect.upsert({
-              where: { source: oldPath },
+            await tx.orm.public.Redirect.upsert({
               create: { source: oldPath, destination: newPath, permanent: true },
               // An existing row for the same source was written by an earlier move of this same page; the
               // newest destination is the only correct one.
-              update: { destination: newPath, permanent: true }
+              update: { destination: newPath, permanent: true },
+              conflictOn: ["source"]
             });
 
             // Collapse chains, so a citation from two moves ago still arrives in one hop.
-            await tx.redirect.updateMany({
-              where: { destination: oldPath },
-              data: { destination: newPath }
-            });
+            await tx.orm.public.Redirect.where({ destination: oldPath }).updateAndCount({ destination: newPath });
           }
         }
 
@@ -499,12 +489,12 @@ export const POST = route(async (request: Request, context: RouteContext) => {
          * Emptying the page in ONE statement and then inserting at 0…n-1 cannot collide with anything: by
          * the time the insert runs, no position on this page is occupied.
          *
-         * ⚠ THE INSERT IS ONE `createMany`, NOT A LOOP OF `create`. Each `create` is a network round trip,
-         * they all sit inside one interactive transaction, and Prisma closes a transaction that outlives
-         * its timeout — `P2028`, which is not an `ApiError` and so reaches an editor as "Something went
-         * wrong on our side". A long page restored over a slow link is precisely the shape that made the
-         * people board unable to save an order at all (app/api/studio/people/reorder/route.ts). Two
-         * statements now, whatever the page holds. `createMany` returns no rows, and nothing here wants
+         * ⚠ THE INSERT IS ONE `createAndCount`, NOT A LOOP OF `create`. Each `create` is a network round
+         * trip, they all sit inside one interactive transaction, and a transaction that outlives its timeout
+         * is closed — `RUNTIME.TRANSACTION_TIMEOUT` (Prisma 7's `P2028`), which `asWriteFailure` can only
+         * translate into "try again". A long page restored over a slow link is precisely the shape that made
+         * the people board unable to save an order at all (app/api/studio/people/reorder/route.ts). Two
+         * statements now, whatever the page holds. `createAndCount` returns no rows, and nothing here wants
          * them — the blocks are re-read by `reindexPage` below.
          *
          * The recreated blocks are NEW rows. Nothing references a block's id, but each block's own version
@@ -512,10 +502,10 @@ export const POST = route(async (request: Request, context: RouteContext) => {
          * preserved whole in this change's audit entry.
          */
         if (plannedSections !== null) {
-          await tx.pageSection.deleteMany({ where: { pageId: existing.id } });
+          await tx.orm.public.PageSection.where({ pageId: existing.id }).deleteAndCount();
           if (plannedSections.length > 0) {
-            await tx.pageSection.createMany({
-              data: plannedSections.map((section, index) => ({
+            await tx.orm.public.PageSection.createAndCount(
+              plannedSections.map((section, index) => ({
                 pageId: existing.id,
                 type: section.type,
                 position: index,
@@ -523,7 +513,7 @@ export const POST = route(async (request: Request, context: RouteContext) => {
                 data: section.data,
                 isVisible: section.isVisible
               }))
-            });
+            );
           }
         }
 

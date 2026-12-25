@@ -3,7 +3,7 @@ import { hasDatabase } from "../newsletter/setup";
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 
-import type { Role } from "@prisma/client";
+import { or } from "@prisma/orm-postgres/orm-client";
 
 import { ApiError } from "@/lib/api";
 import type { AuditContext } from "@/lib/audit";
@@ -14,7 +14,9 @@ import {
   erasedEmailFor
 } from "@/lib/auth/erase-account";
 import { createSession } from "@/lib/auth/session";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { Role } from "@/lib/enums";
+import { startsWith } from "@/lib/sql";
 
 /**
  * Deleting an account permanently, against a real PostgreSQL (lib/auth/erase-account.ts).
@@ -34,9 +36,11 @@ const emails: string[] = [];
 
 async function makeUser(label: string, role: Role) {
   const email = `${RUN}-${label}@cxa.example.org`;
-  const user = await prisma.user.create({
-    data: { email, name: `Erase ${label}`, role, passwordHash: "not-a-real-hash" },
-    select: { id: true, email: true, name: true, role: true }
+  const user = await db.orm.public.User.select("id", "email", "name", "role").create({
+    email,
+    name: `Erase ${label}`,
+    role,
+    passwordHash: "not-a-real-hash"
   });
   ids.push(user.id);
   emails.push(email);
@@ -61,41 +65,37 @@ function refusedWith(status: number, message?: string) {
  * entry, when `grants` is set) is switched off, then put each one back exactly as it was.
  */
 async function aloneAsMaster(keep: string[], work: () => Promise<void>, grants = false) {
-  const others = await prisma.user.findMany({
-    where: { role: "MASTER_ADMIN", isActive: true, deletedAt: null, id: { notIn: keep } },
-    select: { id: true }
-  });
+  const others = await db.orm.public.User.where({ role: "MASTER_ADMIN", isActive: true, deletedAt: null })
+    .where((user) => user.id.notIn(keep))
+    .select("id")
+    .all();
   const otherGrants = grants
-    ? await prisma.studioAccess.findMany({
-        where: { grantedRole: "MASTER_ADMIN", revokedAt: null, email: { notIn: emails } },
-        select: { id: true }
-      })
+    ? await db.orm.public.StudioAccess.where({ grantedRole: "MASTER_ADMIN", revokedAt: null })
+        .where((grant) => grant.email.notIn(emails))
+        .select("id")
+        .all()
     : [];
+  const otherIds = others.map((row) => row.id);
+  const otherGrantIds = otherGrants.map((row) => row.id);
   try {
-    await prisma.user.updateMany({ where: { id: { in: others.map((row) => row.id) } }, data: { isActive: false } });
-    await prisma.studioAccess.updateMany({
-      where: { id: { in: otherGrants.map((row) => row.id) } },
-      data: { revokedAt: new Date() }
-    });
+    await db.orm.public.User.where((user) => user.id.in(otherIds)).updateAndCount({ isActive: false });
+    await db.orm.public.StudioAccess.where((grant) => grant.id.in(otherGrantIds)).updateAndCount({ revokedAt: new Date() });
     await work();
   } finally {
-    await prisma.user.updateMany({ where: { id: { in: others.map((row) => row.id) } }, data: { isActive: true } });
-    await prisma.studioAccess.updateMany({
-      where: { id: { in: otherGrants.map((row) => row.id) } },
-      data: { revokedAt: null }
-    });
+    await db.orm.public.User.where((user) => user.id.in(otherIds)).updateAndCount({ isActive: true });
+    await db.orm.public.StudioAccess.where((grant) => grant.id.in(otherGrantIds)).updateAndCount({ revokedAt: null });
   }
 }
 
 describe("deleting an account permanently", { skip }, () => {
   after(async () => {
-    await prisma.auditLog.deleteMany({ where: { OR: [{ entityId: { in: ids } }, { actorId: { in: ids } }] } });
-    await prisma.revision.deleteMany({ where: { entityId: { startsWith: RUN } } });
-    await prisma.contentLock.deleteMany({ where: { entityId: { startsWith: RUN } } });
-    await prisma.session.deleteMany({ where: { userId: { in: ids } } });
-    await prisma.oAuthAccount.deleteMany({ where: { userId: { in: ids } } });
-    await prisma.studioAccess.deleteMany({ where: { email: { in: emails } } });
-    await prisma.user.deleteMany({ where: { id: { in: ids } } });
+    await db.orm.public.AuditLog.where((log) => or(log.entityId.in(ids), log.actorId.in(ids))).deleteAndCount();
+    await db.orm.public.Revision.where((revision) => revision.entityId.like(startsWith(RUN))).deleteAndCount();
+    await db.orm.public.ContentLock.where((lock) => lock.entityId.like(startsWith(RUN))).deleteAndCount();
+    await db.orm.public.Session.where((session) => session.userId.in(ids)).deleteAndCount();
+    await db.orm.public.OAuthAccount.where((account) => account.userId.in(ids)).deleteAndCount();
+    await db.orm.public.StudioAccess.where((grant) => grant.email.in(emails)).deleteAndCount();
+    await db.orm.public.User.where((user) => user.id.in(ids)).deleteAndCount();
   });
 
   it("turns an administrator into a tombstone, keeps their content credited, and audits it once", async () => {
@@ -106,16 +106,25 @@ describe("deleting an account permanently", { skip }, () => {
 
     await createSession({ userId: target.id, userAgent: "phone", ipAddress: "203.0.113.5" });
     await createSession({ userId: target.id, userAgent: "laptop", ipAddress: "203.0.113.6" });
-    await prisma.oAuthAccount.create({
-      data: { provider: "GOOGLE", providerAccountId: `${RUN}-sub`, userId: target.id, email: target.email }
+    await db.orm.public.OAuthAccount.create({
+      provider: "GOOGLE",
+      providerAccountId: `${RUN}-sub`,
+      userId: target.id,
+      email: target.email
     });
-    await prisma.contentLock.create({
-      data: { entityType: "Page", entityId: `${RUN}-locked`, userId: target.id, expiresAt: new Date(Date.now() + 60_000) }
+    await db.orm.public.ContentLock.create({
+      entityType: "Page",
+      entityId: `${RUN}-locked`,
+      userId: target.id,
+      expiresAt: new Date(Date.now() + 60_000)
     });
-    await prisma.studioAccess.create({ data: { email: target.email, kind: "EMAIL", grantedRole: "ADMINISTRATOR" } });
-    const revision = await prisma.revision.create({
-      data: { entityType: "Page", entityId: `${RUN}-page`, version: 1, data: {}, authorId: target.id },
-      select: { id: true }
+    await db.orm.public.StudioAccess.create({ email: target.email, kind: "EMAIL", grantedRole: "ADMINISTRATOR" });
+    const revision = await db.orm.public.Revision.select("id").create({
+      entityType: "Page",
+      entityId: `${RUN}-page`,
+      version: 1,
+      data: {},
+      authorId: target.id
     });
 
     const result = await eraseAccount({
@@ -131,7 +140,7 @@ describe("deleting an account permanently", { skip }, () => {
     assert.equal(result.placeholderName, "Deleted admin");
     assert.ok(result.contentKept >= 1);
 
-    const tomb = await prisma.user.findUniqueOrThrow({ where: { id: target.id } });
+    const tomb = await db.orm.public.User.where({ id: target.id }).firstOrThrow();
     assert.equal(tomb.email, erasedEmailFor(target.id));
     assert.equal(tomb.name, "Deleted admin");
     assert.equal(tomb.passwordHash, null);
@@ -141,17 +150,25 @@ describe("deleting an account permanently", { skip }, () => {
     assert.ok(tomb.erasedAt);
     assert.ok(tomb.deletedAt);
 
-    assert.equal(await prisma.session.count({ where: { userId: target.id } }), 0);
-    assert.equal(await prisma.oAuthAccount.count({ where: { userId: target.id } }), 0);
-    assert.equal(await prisma.contentLock.count({ where: { userId: target.id } }), 0);
-    assert.equal(await prisma.studioAccess.count({ where: { email: target.email } }), 0);
-    assert.equal(await prisma.user.count({ where: { email: target.email } }), 0, "the address is gone from users");
+    const left = await Promise.all([
+      db.orm.public.Session.where({ userId: target.id }).aggregate((rows) => ({ n: rows.count() })),
+      db.orm.public.OAuthAccount.where({ userId: target.id }).aggregate((rows) => ({ n: rows.count() })),
+      db.orm.public.ContentLock.where({ userId: target.id }).aggregate((rows) => ({ n: rows.count() })),
+      db.orm.public.StudioAccess.where({ email: target.email }).aggregate((rows) => ({ n: rows.count() })),
+      db.orm.public.User.where({ email: target.email }).aggregate((rows) => ({ n: rows.count() }))
+    ]);
+    const [sessions, oauthAccounts, locks, accessEntries, usersWithAddress] = left.map((row) => row.n);
+    assert.equal(sessions, 0);
+    assert.equal(oauthAccounts, 0);
+    assert.equal(locks, 0);
+    assert.equal(accessEntries, 0);
+    assert.equal(usersWithAddress, 0, "the address is gone from users");
 
     // The content is still credited to the same row, now the placeholder.
-    const kept = await prisma.revision.findUniqueOrThrow({ where: { id: revision.id }, select: { authorId: true } });
+    const kept = await db.orm.public.Revision.where({ id: revision.id }).select("authorId").firstOrThrow();
     assert.equal(kept.authorId, target.id);
 
-    const audit = await prisma.auditLog.findMany({ where: { entityType: "User", entityId: target.id, action: "DELETE" } });
+    const audit = await db.orm.public.AuditLog.where({ entityType: "User", entityId: target.id, action: "DELETE" }).all();
     assert.equal(audit.length, 1);
     const row = audit[0]!;
     assert.equal(row.actorId, master.id);
@@ -187,10 +204,12 @@ describe("deleting an account permanently", { skip }, () => {
       refusedWith(409)
     );
 
-    const untouched = await prisma.user.findUniqueOrThrow({ where: { id: editor.id }, select: { email: true, erasedAt: true } });
+    const untouched = await db.orm.public.User.where({ id: editor.id }).select("email", "erasedAt").firstOrThrow();
     assert.equal(untouched.email, editor.email);
     assert.equal(untouched.erasedAt, null);
-    assert.equal(await prisma.auditLog.count({ where: { entityId: editor.id, action: "DELETE" } }), 0);
+    const { deletions } = await db.orm.public.AuditLog.where({ entityId: editor.id, action: "DELETE" })
+      .aggregate((rows) => ({ deletions: rows.count() }));
+    assert.equal(deletions, 0);
 
     // An editor is "Deleted account", not "Deleted admin".
     const done = await eraseAccount({
@@ -214,7 +233,7 @@ describe("deleting an account permanently", { skip }, () => {
       );
     });
 
-    const still = await prisma.user.findUniqueOrThrow({ where: { id: last.id }, select: { erasedAt: true, isActive: true } });
+    const still = await db.orm.public.User.where({ id: last.id }).select("erasedAt", "isActive").firstOrThrow();
     assert.equal(still.erasedAt, null);
     assert.equal(still.isActive, true);
   });
@@ -222,7 +241,7 @@ describe("deleting an account permanently", { skip }, () => {
   it("never removes the last master-administrator entry from the access list", async () => {
     const actor = await makeUser("grant-actor", "MASTER_ADMIN");
     const holder = await makeUser("grant-holder", "MASTER_ADMIN");
-    await prisma.studioAccess.create({ data: { email: holder.email, kind: "EMAIL", grantedRole: "MASTER_ADMIN" } });
+    await db.orm.public.StudioAccess.create({ email: holder.email, kind: "EMAIL", grantedRole: "MASTER_ADMIN" });
 
     await aloneAsMaster(
       [actor.id, holder.id],
@@ -236,9 +255,13 @@ describe("deleting an account permanently", { skip }, () => {
     );
 
     // Refused inside the transaction, so nothing at all was written.
-    const still = await prisma.user.findUniqueOrThrow({ where: { id: holder.id }, select: { email: true } });
+    const still = await db.orm.public.User.where({ id: holder.id }).select("email").firstOrThrow();
     assert.equal(still.email, holder.email);
-    assert.equal(await prisma.studioAccess.count({ where: { email: holder.email } }), 1);
-    assert.equal(await prisma.auditLog.count({ where: { entityId: holder.id, action: "DELETE" } }), 0);
+    const { entries } = await db.orm.public.StudioAccess.where({ email: holder.email })
+      .aggregate((rows) => ({ entries: rows.count() }));
+    assert.equal(entries, 1);
+    const { deletions } = await db.orm.public.AuditLog.where({ entityId: holder.id, action: "DELETE" })
+      .aggregate((rows) => ({ deletions: rows.count() }));
+    assert.equal(deletions, 0);
   });
 });

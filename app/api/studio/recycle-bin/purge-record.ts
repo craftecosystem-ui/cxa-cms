@@ -3,12 +3,12 @@ import "server-only";
 // is spelled out at `sweepDerivatives` below. It runs on that module's shared client via its exported
 // `s3()` / `bucket()`, so it still uses one connection pool and one credential resolver.
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { removeDocument, type SearchEntityType } from "@/lib/search/index";
 import { deleteObjects, listObjectKeys, storageAvailable } from "@/lib/storage/client";
 import { variantPrefix } from "@/lib/storage/keys";
 
-import { metaFor, type BinType } from "./kinds";
+import { inTheBin, metaFor, type BinType } from "./kinds";
 
 /**
  * PERMANENT DELETION — the one operation in this product that cannot be undone.
@@ -132,8 +132,6 @@ interface BinRowSnapshot {
   isSystem: boolean;
 }
 
-const binWhere = (id: string) => ({ id, deletedAt: { not: null } });
-
 /**
  * Read the row, and confirm it really is in the bin.
  *
@@ -142,63 +140,75 @@ const binWhere = (id: string) => ({ id, deletedAt: { not: null } });
  * nobody meant to include. This way a kind with no branch simply cannot be destroyed.
  */
 async function readBinRow(type: BinType, id: string): Promise<BinRowSnapshot | null> {
-  const where = binWhere(id);
+  const orm = db.orm.public;
   switch (type) {
     case "Page": {
-      const row = await prisma.page.findFirst({ where });
+      const row = await orm.Page.where({ id }).where(inTheBin).first();
       return row ? { label: row.title, row, isSystem: row.isSystem } : null;
     }
     case "Post": {
-      const row = await prisma.post.findFirst({ where });
+      const row = await orm.Post.where({ id }).where(inTheBin).first();
       return row ? { label: row.title, row, isSystem: false } : null;
     }
     case "Person": {
-      const row = await prisma.person.findFirst({ where });
+      const row = await orm.Person.where({ id }).where(inTheBin).first();
       return row ? { label: row.name, row, isSystem: false } : null;
     }
     case "Project": {
-      const row = await prisma.project.findFirst({ where });
+      const row = await orm.Project.where({ id }).where(inTheBin).first();
       return row ? { label: row.title, row, isSystem: false } : null;
     }
     case "Publication": {
-      const row = await prisma.publication.findFirst({ where });
+      const row = await orm.Publication.where({ id }).where(inTheBin).first();
       return row ? { label: row.title, row, isSystem: false } : null;
     }
     case "ResearchArea": {
-      const row = await prisma.researchArea.findFirst({ where });
+      const row = await orm.ResearchArea.where({ id }).where(inTheBin).first();
       return row ? { label: row.title, row, isSystem: false } : null;
     }
     case "CoeEvent": {
-      const row = await prisma.coeEvent.findFirst({ where });
+      const row = await orm.CoeEvent.where({ id }).where(inTheBin).first();
       return row ? { label: row.title, row, isSystem: false } : null;
     }
     case "Craft": {
-      const row = await prisma.craft.findFirst({ where });
+      const row = await orm.Craft.where({ id }).where(inTheBin).first();
       return row ? { label: row.name, row, isSystem: false } : null;
     }
     case "GalleryAlbum": {
-      const row = await prisma.galleryAlbum.findFirst({ where });
+      const row = await orm.GalleryAlbum.where({ id }).where(inTheBin).first();
       return row ? { label: row.title, row, isSystem: false } : null;
     }
     case "Partner": {
-      const row = await prisma.partner.findFirst({ where });
+      const row = await orm.Partner.where({ id }).where(inTheBin).first();
       return row ? { label: row.name, row, isSystem: false } : null;
     }
     case "MediaAsset": {
-      const row = await prisma.mediaAsset.findFirst({ where });
+      const row = await orm.MediaAsset.where({ id }).where(inTheBin).first();
       return row ? { label: row.fileName, row, isSystem: false } : null;
     }
     case "FileAsset": {
-      const row = await prisma.fileAsset.findFirst({ where });
+      const row = await orm.FileAsset.where({ id }).where(inTheBin).first();
       return row ? { label: row.title, row, isSystem: false } : null;
     }
     case "ContactSubmission": {
-      const row = await prisma.contactSubmission.findFirst({ where });
+      const row = await orm.ContactSubmission.where({ id }).where(inTheBin).first();
       return row ? { label: row.name, row, isSystem: false } : null;
     }
     default:
       return null;
   }
+}
+
+/**
+ * The row `deleteFirst` removed, or a throw when there was none to remove.
+ *
+ * Prisma 7's `delete` threw (P2025) for a row that had gone since `readBinRow` saw it; Prisma 8's
+ * `deleteFirst` answers null. Throwing keeps that what it was: a purge that rolls its transaction back and
+ * is reported as `failed`, rather than an audit entry for a deletion that never happened.
+ */
+function removed<Row extends { id: string }>(type: BinType, id: string, row: Row | null): Row {
+  if (row === null) throw new Error(`${type} ${id} was no longer there to delete.`);
+  return row;
 }
 
 /** A real DELETE. Same discipline as `readBinRow`. */
@@ -207,33 +217,34 @@ async function deleteRow(
   type: BinType,
   id: string
 ): Promise<({ id: string } & Record<string, unknown>) | null> {
+  const orm = tx.orm.public;
   switch (type) {
     case "Page":
-      return tx.page.delete({ where: { id } });
+      return removed(type, id, await orm.Page.where({ id }).deleteFirst());
     case "Post":
-      return tx.post.delete({ where: { id } });
+      return removed(type, id, await orm.Post.where({ id }).deleteFirst());
     case "Person":
-      return tx.person.delete({ where: { id } });
+      return removed(type, id, await orm.Person.where({ id }).deleteFirst());
     case "Project":
-      return tx.project.delete({ where: { id } });
+      return removed(type, id, await orm.Project.where({ id }).deleteFirst());
     case "Publication":
-      return tx.publication.delete({ where: { id } });
+      return removed(type, id, await orm.Publication.where({ id }).deleteFirst());
     case "ResearchArea":
-      return tx.researchArea.delete({ where: { id } });
+      return removed(type, id, await orm.ResearchArea.where({ id }).deleteFirst());
     case "CoeEvent":
-      return tx.coeEvent.delete({ where: { id } });
+      return removed(type, id, await orm.CoeEvent.where({ id }).deleteFirst());
     case "Craft":
-      return tx.craft.delete({ where: { id } });
+      return removed(type, id, await orm.Craft.where({ id }).deleteFirst());
     case "GalleryAlbum":
-      return tx.galleryAlbum.delete({ where: { id } });
+      return removed(type, id, await orm.GalleryAlbum.where({ id }).deleteFirst());
     case "Partner":
-      return tx.partner.delete({ where: { id } });
+      return removed(type, id, await orm.Partner.where({ id }).deleteFirst());
     case "MediaAsset":
-      return tx.mediaAsset.delete({ where: { id } });
+      return removed(type, id, await orm.MediaAsset.where({ id }).deleteFirst());
     case "FileAsset":
-      return tx.fileAsset.delete({ where: { id } });
+      return removed(type, id, await orm.FileAsset.where({ id }).deleteFirst());
     case "ContactSubmission":
-      return tx.contactSubmission.delete({ where: { id } });
+      return removed(type, id, await orm.ContactSubmission.where({ id }).deleteFirst());
     default:
       return null;
   }
@@ -295,7 +306,7 @@ interface Reference {
   role: string;
 }
 
-/** `findMany` results reduced to `Reference`s. A referring row whose own name is missing still counts. */
+/** The referring rows' names reduced to `Reference`s. A referring row whose own name is missing still counts. */
 function refs(role: string, rows: readonly (string | null | undefined)[]): Reference[] {
   return rows.map((label) => ({ role, label: label && label.length > 0 ? label : "(untitled)" }));
 }
@@ -351,6 +362,7 @@ function refs(role: string, rows: readonly (string | null | undefined)[]): Refer
 async function referencesTo(type: BinType, id: string): Promise<Reference[]> {
   const take = NAMED_REFERENCES + 1;
   const live = { deletedAt: null };
+  const orm = db.orm.public;
 
   switch (type) {
     case "MediaAsset": {
@@ -371,43 +383,47 @@ async function referencesTo(type: BinType, id: string): Promise<Reference[]> {
         craftGallery,
         collections
       ] = await Promise.all([
-        prisma.page.findMany({ where: { seoImageId: id, ...live }, take, select: { title: true } }),
-        prisma.person.findMany({ where: { photoId: id, ...live }, take, select: { name: true } }),
-        prisma.project.findMany({ where: { coverId: id, ...live }, take, select: { title: true } }),
-        prisma.post.findMany({ where: { coverId: id, ...live }, take, select: { title: true } }),
-        prisma.coeEvent.findMany({ where: { coverId: id, ...live }, take, select: { title: true } }),
-        prisma.craft.findMany({ where: { coverId: id, ...live }, take, select: { name: true } }),
-        prisma.galleryAlbum.findMany({ where: { coverId: id, ...live }, take, select: { title: true } }),
-        prisma.researchArea.findMany({ where: { coverId: id, ...live }, take, select: { title: true } }),
-        prisma.partner.findMany({ where: { logoId: id, ...live }, take, select: { name: true } }),
-        prisma.user.findMany({ where: { avatarId: id, ...live }, take, select: { email: true } }),
-        prisma.galleryItem.findMany({
-          where: { assetId: id, album: live },
-          take,
-          select: { album: { select: { title: true } } }
-        }),
-        prisma.projectMedia.findMany({
-          where: { assetId: id, project: live },
-          take,
-          select: { project: { select: { title: true } } }
-        }),
-        prisma.eventMedia.findMany({
-          where: { assetId: id, event: live },
-          take,
-          select: { event: { select: { title: true } } }
-        }),
-        prisma.craftMedia.findMany({
-          where: { assetId: id, craft: live },
-          take,
-          select: { craft: { select: { name: true } } }
-        }),
+        orm.Page.where({ seoImageId: id, ...live }).limit(take).select("title").all(),
+        orm.Person.where({ photoId: id, ...live }).limit(take).select("name").all(),
+        orm.Project.where({ coverId: id, ...live }).limit(take).select("title").all(),
+        orm.Post.where({ coverId: id, ...live }).limit(take).select("title").all(),
+        orm.CoeEvent.where({ coverId: id, ...live }).limit(take).select("title").all(),
+        orm.Craft.where({ coverId: id, ...live }).limit(take).select("name").all(),
+        orm.GalleryAlbum.where({ coverId: id, ...live }).limit(take).select("title").all(),
+        orm.ResearchArea.where({ coverId: id, ...live }).limit(take).select("title").all(),
+        orm.Partner.where({ logoId: id, ...live }).limit(take).select("name").all(),
+        orm.User.where({ avatarId: id, ...live }).limit(take).select("email").all(),
+        orm.GalleryItem.where({ assetId: id })
+          .where((item) => item.album.some(live))
+          .limit(take)
+          .select("assetId")
+          .include("album", (album) => album.select("title"))
+          .all(),
+        orm.ProjectMedia.where({ assetId: id })
+          .where((link) => link.project.some(live))
+          .limit(take)
+          .select("assetId")
+          .include("project", (project) => project.select("title"))
+          .all(),
+        orm.EventMedia.where({ assetId: id })
+          .where((link) => link.event.some(live))
+          .limit(take)
+          .select("assetId")
+          .include("event", (event) => event.select("title"))
+          .all(),
+        orm.CraftMedia.where({ assetId: id })
+          .where((link) => link.craft.some(live))
+          .limit(take)
+          .select("assetId")
+          .include("craft", (craft) => craft.select("name"))
+          .all(),
         // `MediaCollection` has no `deletedAt` — a collection cannot be soft-deleted, so every membership
         // row counts.
-        prisma.mediaCollectionItem.findMany({
-          where: { assetId: id },
-          take,
-          select: { collection: { select: { name: true } } }
-        })
+        orm.MediaCollectionItem.where({ assetId: id })
+          .limit(take)
+          .select("assetId")
+          .include("collection", (collection) => collection.select("name"))
+          .all()
       ]);
 
       return [
@@ -421,50 +437,54 @@ async function referencesTo(type: BinType, id: string): Promise<Reference[]> {
         ...refs("cover of a research area", areas.map((row) => row.title)),
         ...refs("logo of a partner", partners.map((row) => row.name)),
         ...refs("somebody's profile picture", users.map((row) => row.email)),
-        ...refs("picture in an album", albumItems.map((row) => row.album.title)),
-        ...refs("picture in a project's gallery", projectGallery.map((row) => row.project.title)),
-        ...refs("picture in an event's gallery", eventGallery.map((row) => row.event.title)),
-        ...refs("picture in a craft record's gallery", craftGallery.map((row) => row.craft.name)),
-        ...refs("member of a media collection", collections.map((row) => row.collection.name))
+        ...refs("picture in an album", albumItems.map((row) => row.album?.title)),
+        ...refs("picture in a project's gallery", projectGallery.map((row) => row.project?.title)),
+        ...refs("picture in an event's gallery", eventGallery.map((row) => row.event?.title)),
+        ...refs("picture in a craft record's gallery", craftGallery.map((row) => row.craft?.name)),
+        ...refs("member of a media collection", collections.map((row) => row.collection?.name))
       ];
     }
 
     case "FileAsset": {
       // `ProjectFile` cascades, so destroying the file would quietly take the download off a project
       // page. `FileVersion` also cascades but is OWNED by the file — it is counted in `alsoRemoved`.
-      const projectFiles = await prisma.projectFile.findMany({
-        where: { fileId: id, project: live },
-        take,
-        select: { project: { select: { title: true } } }
-      });
-      return refs("download listed on a project", projectFiles.map((row) => row.project.title));
+      const projectFiles = await orm.ProjectFile.where({ fileId: id })
+        .where((link) => link.project.some(live))
+        .limit(take)
+        .select("fileId")
+        .include("project", (project) => project.select("title"))
+        .all();
+      return refs("download listed on a project", projectFiles.map((row) => row.project?.title));
     }
 
     case "Person": {
       const [members, authors, speakers] = await Promise.all([
-        prisma.projectMember.findMany({
-          where: { personId: id, project: live },
-          take,
-          select: { project: { select: { title: true } } }
-        }),
-        prisma.publicationAuthor.findMany({
-          where: { personId: id, publication: live },
-          take,
-          select: { publication: { select: { title: true } } }
-        }),
-        prisma.eventSpeaker.findMany({
-          where: { personId: id, event: live },
-          take,
-          select: { event: { select: { title: true } } }
-        })
+        orm.ProjectMember.where({ personId: id })
+          .where((link) => link.project.some(live))
+          .limit(take)
+          .select("personId")
+          .include("project", (project) => project.select("title"))
+          .all(),
+        orm.PublicationAuthor.where({ personId: id })
+          .where((link) => link.publication.some(live))
+          .limit(take)
+          .select("personId")
+          .include("publication", (publication) => publication.select("title"))
+          .all(),
+        orm.EventSpeaker.where({ personId: id })
+          .where((link) => link.event.some(live))
+          .limit(take)
+          .select("personId")
+          .include("event", (event) => event.select("title"))
+          .all()
       ]);
       return [
-        ...refs("member of a project team", members.map((row) => row.project.title)),
+        ...refs("member of a project team", members.map((row) => row.project?.title)),
         // The publication's `authorLine` is a stored string and survives, so the CITATION would still
         // read correctly — but the link from the publication to this person would be gone, and with it
         // every "publications by" list.
-        ...refs("linked author of a publication", authors.map((row) => row.publication.title)),
-        ...refs("speaker at an event", speakers.map((row) => row.event.title))
+        ...refs("linked author of a publication", authors.map((row) => row.publication?.title)),
+        ...refs("speaker at an event", speakers.map((row) => row.event?.title))
       ];
     }
 
@@ -472,12 +492,8 @@ async function referencesTo(type: BinType, id: string): Promise<Reference[]> {
       // Both of these are `SetNull`: the project or publication survives, un-filed, with nothing on
       // screen to say which area it used to belong to.
       const [projects, publications] = await Promise.all([
-        prisma.project.findMany({ where: { researchAreaId: id, ...live }, take, select: { title: true } }),
-        prisma.publication.findMany({
-          where: { researchAreaId: id, ...live },
-          take,
-          select: { title: true }
-        })
+        orm.Project.where({ researchAreaId: id, ...live }).limit(take).select("title").all(),
+        orm.Publication.where({ researchAreaId: id, ...live }).limit(take).select("title").all()
       ]);
       return [
         ...refs("project filed under it", projects.map((row) => row.title)),
@@ -486,12 +502,13 @@ async function referencesTo(type: BinType, id: string): Promise<Reference[]> {
     }
 
     case "Partner": {
-      const partnerships = await prisma.projectPartner.findMany({
-        where: { partnerId: id, project: live },
-        take,
-        select: { project: { select: { title: true } } }
-      });
-      return refs("partner credited on a project", partnerships.map((row) => row.project.title));
+      const partnerships = await orm.ProjectPartner.where({ partnerId: id })
+        .where((link) => link.project.some(live))
+        .limit(take)
+        .select("partnerId")
+        .include("project", (project) => project.select("title"))
+        .all();
+      return refs("partner credited on a project", partnerships.map((row) => row.project?.title));
     }
 
     /**
@@ -555,16 +572,17 @@ function plural(count: number, one: string, many: string): string {
  * 3 blocks", and an album's captions are editorial writing that exists nowhere else.
  */
 async function ownedChildren(type: BinType, id: string): Promise<string[]> {
+  const orm = db.orm.public;
   switch (type) {
     case "Page": {
-      const blocks = await prisma.pageSection.count({ where: { pageId: id } });
+      const { n: blocks } = await orm.PageSection.where({ pageId: id }).aggregate((rows) => ({ n: rows.count() }));
       return blocks > 0 ? [plural(blocks, "block", "blocks")] : [];
     }
     case "Project": {
-      const [members, milestones, faqs] = await Promise.all([
-        prisma.projectMember.count({ where: { projectId: id } }),
-        prisma.projectMilestone.count({ where: { projectId: id } }),
-        prisma.projectFaq.count({ where: { projectId: id } })
+      const [{ n: members }, { n: milestones }, { n: faqs }] = await Promise.all([
+        orm.ProjectMember.where({ projectId: id }).aggregate((rows) => ({ n: rows.count() })),
+        orm.ProjectMilestone.where({ projectId: id }).aggregate((rows) => ({ n: rows.count() })),
+        orm.ProjectFaq.where({ projectId: id }).aggregate((rows) => ({ n: rows.count() }))
       ]);
       const parts: string[] = [];
       // The people, files, partners and publications on the far side of a project's links all survive —
@@ -575,16 +593,18 @@ async function ownedChildren(type: BinType, id: string): Promise<string[]> {
       return parts;
     }
     case "Publication": {
-      const authors = await prisma.publicationAuthor.count({ where: { publicationId: id } });
+      const { n: authors } = await orm.PublicationAuthor.where({ publicationId: id }).aggregate((rows) => ({
+        n: rows.count()
+      }));
       return authors > 0
         ? [`${plural(authors, "linked author", "linked authors")} (the people stay)`]
         : [];
     }
     case "CoeEvent": {
-      const [registrations, agenda, speakers] = await Promise.all([
-        prisma.eventRegistration.count({ where: { eventId: id } }),
-        prisma.eventAgendaItem.count({ where: { eventId: id } }),
-        prisma.eventSpeaker.count({ where: { eventId: id } })
+      const [{ n: registrations }, { n: agenda }, { n: speakers }] = await Promise.all([
+        orm.EventRegistration.where({ eventId: id }).aggregate((rows) => ({ n: rows.count() })),
+        orm.EventAgendaItem.where({ eventId: id }).aggregate((rows) => ({ n: rows.count() })),
+        orm.EventSpeaker.where({ eventId: id }).aggregate((rows) => ({ n: rows.count() }))
       ]);
       const parts: string[] = [];
       // ⚠ NAMED FIRST AND IN FULL. Registrations are people's names, email addresses and issued
@@ -600,7 +620,7 @@ async function ownedChildren(type: BinType, id: string): Promise<string[]> {
       return parts;
     }
     case "GalleryAlbum": {
-      const items = await prisma.galleryItem.count({ where: { albumId: id } });
+      const { n: items } = await orm.GalleryItem.where({ albumId: id }).aggregate((rows) => ({ n: rows.count() }));
       return items > 0
         ? [
             `${plural(items, "item", "items")} and their captions (the pictures themselves stay in the ` +
@@ -609,13 +629,13 @@ async function ownedChildren(type: BinType, id: string): Promise<string[]> {
         : [];
     }
     case "Craft": {
-      const images = await prisma.craftMedia.count({ where: { craftId: id } });
+      const { n: images } = await orm.CraftMedia.where({ craftId: id }).aggregate((rows) => ({ n: rows.count() }));
       return images > 0
         ? [`${plural(images, "gallery link", "gallery links")} (the pictures stay in the media library)`]
         : [];
     }
     case "FileAsset": {
-      const versions = await prisma.fileVersion.count({ where: { fileId: id } });
+      const { n: versions } = await orm.FileVersion.where({ fileId: id }).aggregate((rows) => ({ n: rows.count() }));
       return versions > 0 ? [plural(versions, "stored version", "stored versions")] : [];
     }
     case "MediaAsset": {
@@ -680,10 +700,10 @@ async function sweepDerivatives(originalKey: string): Promise<string[]> {
  */
 async function storageKeysFor(type: BinType, id: string): Promise<string[]> {
   if (type === "MediaAsset") {
-    const asset = await prisma.mediaAsset.findUnique({
-      where: { id },
-      select: { objectKey: true, variants: { select: { objectKey: true } } }
-    });
+    const asset = await db.orm.public.MediaAsset.where({ id })
+      .select("objectKey")
+      .include("variants", (variants) => variants.select("objectKey"))
+      .first();
     if (!asset) return [];
     const known = [asset.objectKey, ...asset.variants.map((variant) => variant.objectKey)];
     const swept = await sweepDerivatives(asset.objectKey);
@@ -703,10 +723,10 @@ async function storageKeysFor(type: BinType, id: string): Promise<string[]> {
      * convention: the preview's key is derived from the original's, so a prefix sweep would find it too,
      * but a purge must not depend on a naming scheme it does not own.
      */
-    const file = await prisma.fileAsset.findUnique({
-      where: { id },
-      select: { versions: { select: { objectKey: true, previewObjectKey: true } } }
-    });
+    const file = await db.orm.public.FileAsset.where({ id })
+      .select("id")
+      .include("versions", (versions) => versions.select("objectKey", "previewObjectKey"))
+      .first();
     if (!file) return [];
     return [
       ...new Set(

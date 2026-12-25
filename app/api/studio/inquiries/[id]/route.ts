@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
-import type { Prisma, SubmissionStatus } from "@prisma/client";
 import { assertSameOrigin, badRequest, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { mutateWithHistory } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { SubmissionStatus } from "@/lib/enums";
+import type { ContactSubmission } from "@/lib/models";
 import { canManageInquiries } from "@/lib/permissions";
-import { buildAuditContext, found, parseStudioJson, parseStudioQuery } from "@/lib/studio/crud";
+import { buildAuditContext, found, parseStudioJson, parseStudioQuery, textSearch } from "@/lib/studio/crud";
 
 /**
  * One enquiry — and the two collection-wide operations that share this address.
@@ -63,28 +65,31 @@ const UNASSIGNED = "none";
 
 const NOTE_MAX = 2000;
 
-const detailSelect = {
-  id: true,
-  name: true,
-  email: true,
-  organisation: true,
-  phone: true,
-  subject: true,
-  message: true,
-  formKey: true,
-  state: true,
-  internalNote: true,
-  repliedAt: true,
-  spamScore: true,
-  spamReason: true,
-  ipAddress: true,
-  userAgent: true,
-  createdAt: true,
-  updatedAt: true,
-  assignee: { select: { id: true, name: true } }
-} as const;
+const DETAIL = db.orm.public.ContactSubmission.fragment((submissions) =>
+  submissions
+    .select(
+      "id",
+      "name",
+      "email",
+      "organisation",
+      "phone",
+      "subject",
+      "message",
+      "formKey",
+      "state",
+      "internalNote",
+      "repliedAt",
+      "spamScore",
+      "spamReason",
+      "ipAddress",
+      "userAgent",
+      "createdAt",
+      "updatedAt"
+    )
+    .include("assignee", (person) => person.select("id", "name"))
+);
 
-type DetailRow = Prisma.ContactSubmissionGetPayload<{ select: typeof detailSelect }>;
+type DetailRow = CollectionRowOf<ReturnType<typeof DETAIL>>;
 
 function toDetail(row: DetailRow) {
   return { ...row, hasNote: (row.internalNote ?? "").trim().length > 0, preview: row.message };
@@ -151,50 +156,38 @@ const ExportQuery = z.object({
 });
 
 /**
- * ⚠ THE SAME `where` AS THE LIST IN `../route.ts`.
+ * ⚠ THE SAME FILTER AS THE LIST IN `../route.ts`.
  *
  * The export's whole promise is "this file holds exactly what these filters are showing", and the screen
  * prints the row count from the list before anybody presses the button. A filter that differed by one
  * clause would make that number a lie. If either changes, both change.
  */
-function whereFrom(query: z.infer<typeof ExportQuery>): Prisma.ContactSubmissionWhereInput {
+function matchingFrom(query: z.infer<typeof ExportQuery>) {
   const q = query.q ?? "";
   const assignee = query.assignee ?? "";
-  return {
-    deletedAt: null,
-    ...(query.state ? { state: query.state } : { state: { in: [...WORKING_STATES] } }),
-    ...(assignee === UNASSIGNED
-      ? { assigneeId: null }
-      : assignee.length > 0
-        ? { assigneeId: assignee }
-        : {}),
-    ...(query.formKey && query.formKey.length > 0 ? { formKey: query.formKey } : {}),
-    ...(q.length > 0
-      ? {
-          OR: [
-            { name: { contains: q, mode: "insensitive" as const } },
-            { email: { contains: q, mode: "insensitive" as const } },
-            { organisation: { contains: q, mode: "insensitive" as const } },
-            { subject: { contains: q, mode: "insensitive" as const } },
-            { message: { contains: q, mode: "insensitive" as const } }
-          ]
-        }
-      : {})
-  };
+  const formKey = query.formKey ?? "";
+  return db.orm.public.ContactSubmission.where({ deletedAt: null })
+    .where((row) => (query.state ? row.state.eq(query.state) : row.state.in([...WORKING_STATES])))
+    .with((rows) =>
+      assignee === UNASSIGNED
+        ? rows.where({ assigneeId: null })
+        : assignee.length > 0 && rows.where({ assigneeId: assignee })
+    )
+    .with((rows) => formKey.length > 0 && rows.where({ formKey }))
+    .where(textSearch(q, ["name", "email", "organisation", "subject", "message"]));
 }
 
 async function exportCsv(request: NextRequest): Promise<NextResponse> {
   const query = parseStudioQuery(request, ExportQuery);
-  const where = whereFrom(query);
+  const matching = matchingFrom(query);
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.contactSubmission.findMany({
-      where,
-      select: detailSelect,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_EXPORT_ROWS
-    }),
-    prisma.contactSubmission.count({ where })
+  const [rows, total] = await Promise.all([
+    matching
+      .with(DETAIL)
+      .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+      .limit(MAX_EXPORT_ROWS)
+      .all(),
+    matching.aggregate((a) => ({ n: a.count() })).then((counted) => counted.n)
   ]);
 
   const header = [
@@ -274,7 +267,7 @@ export const GET = route(
     if (id === EXPORT_ID) return exportCsv(request);
 
     const row = found(
-      await prisma.contactSubmission.findFirst({ where: { id, deletedAt: null }, select: detailSelect }),
+      await db.orm.public.ContactSubmission.where({ id, deletedAt: null }).with(DETAIL).first(),
       "That enquiry"
     );
 
@@ -314,16 +307,16 @@ export const PATCH = route(
     const body = await parseStudioJson(request, PatchBody);
 
     const before = found(
-      await prisma.contactSubmission.findFirst({ where: { id, deletedAt: null }, select: detailSelect }),
+      await db.orm.public.ContactSubmission.where({ id, deletedAt: null }).with(DETAIL).first(),
       "That enquiry"
     );
 
-    const changes: Prisma.ContactSubmissionUpdateInput = {};
+    const changes: Partial<Pick<ContactSubmission, "assigneeId" | "state" | "repliedAt" | "internalNote">> = {};
     const reasons: string[] = [];
 
     if (body.assigneeId !== undefined) {
       if (body.assigneeId === null || body.assigneeId.length === 0) {
-        changes.assignee = { disconnect: true };
+        changes.assigneeId = null;
         reasons.push("Nobody is handling it now.");
       } else {
         /**
@@ -333,10 +326,9 @@ export const PATCH = route(
          * list of tiers — handing an enquiry to a viewer would put it in a queue they cannot answer, and
          * the row would look attended to.
          */
-        const candidate = await prisma.user.findFirst({
-          where: { id: body.assigneeId, deletedAt: null, isActive: true },
-          select: { id: true, name: true, role: true, canPublish: true, canManageMedia: true }
-        });
+        const candidate = await db.orm.public.User.where({ id: body.assigneeId, deletedAt: null, isActive: true })
+          .select("id", "name", "role", "canPublish", "canManageMedia")
+          .first();
         if (!candidate) {
           throw badRequest(
             "That person does not have an account here, or their account has been switched off, so the enquiry has not been handed over."
@@ -347,7 +339,7 @@ export const PATCH = route(
             `${candidate.name} does not have access to the contact inbox, so they would never see this enquiry. Hand it to an editor or an administrator.`
           );
         }
-        changes.assignee = { connect: { id: candidate.id } };
+        changes.assigneeId = candidate.id;
         reasons.push(`${candidate.name} is handling it now.`);
       }
     }
@@ -414,8 +406,15 @@ export const PATCH = route(
           repliedAt: before.repliedAt
         }
       },
-      async (tx) =>
-        tx.contactSubmission.update({ where: { id: before.id }, data: changes, select: detailSelect })
+      async (tx) => {
+        const written = await tx.orm.public.ContactSubmission.where({ id: before.id }).select("id").updateFirst(changes);
+        // Gone since it was read: Prisma 7's update threw here (P2025), rolling the audit entry back with a
+        // 500, and this keeps that.
+        if (written === null) throw new Error(`Enquiry ${before.id} disappeared while it was being changed.`);
+        // A write cannot carry the assignee relation back, so the row is read again inside the same
+        // transaction: what Prisma 7's `update` with this select answered, the write included.
+        return tx.orm.public.ContactSubmission.where({ id: before.id }).with(DETAIL).firstOrThrow();
+      }
     );
 
     return ok({ ...toDetail(updated), changed: true, message: reasons.join(" ") });
@@ -460,10 +459,10 @@ export const POST = route(
     // archived once.
     const ids = [...new Set(body.ids)];
 
-    const rows = await prisma.contactSubmission.findMany({
-      where: { id: { in: ids }, deletedAt: null },
-      select: { id: true, name: true, email: true, state: true }
-    });
+    const rows = await db.orm.public.ContactSubmission.where((row) => row.id.in(ids))
+      .where({ deletedAt: null })
+      .select("id", "name", "email", "state")
+      .all();
 
     const found = new Set(rows.map((row) => row.id));
     const missing = ids.filter((candidate) => !found.has(candidate));
@@ -493,12 +492,14 @@ export const POST = route(
           revise: false,
           before: { state: row.state }
         },
-        async (tx) =>
-          tx.contactSubmission.update({
-            where: { id: row.id },
-            data: { state: "ARCHIVED" },
-            select: { id: true }
-          })
+        async (tx) => {
+          const archivedRow = await tx.orm.public.ContactSubmission.where({ id: row.id })
+            .select("id")
+            .updateFirst({ state: "ARCHIVED" });
+          // Gone since it was read: Prisma 7's update threw here (P2025), and this keeps the same 500.
+          if (archivedRow === null) throw new Error(`Enquiry ${row.id} disappeared while it was being archived.`);
+          return archivedRow;
+        }
       );
       archived += 1;
     }

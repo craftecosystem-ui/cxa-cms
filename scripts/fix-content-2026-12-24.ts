@@ -33,15 +33,15 @@
  */
 
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
-import { createScriptClient } from "./db";
-import type { Prisma } from "@prisma/client";
+import { createScriptDatabase } from "./db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { isDeepStrictEqual } from "node:util";
 import { faqSectionSchema } from "../lib/sections/schema";
 import { reindexAll } from "../lib/search/index";
 // The index is rebuilt through the app's own client (lib/db), a second pool to close at the end.
-import { prisma as appPrisma } from "../lib/db";
+import { closeDatabase as closeAppDatabase } from "../lib/db";
 
-const prisma = createScriptClient();
+const { db, close } = createScriptDatabase();
 const APPLY = process.argv.includes("--apply");
 const USER_AGENT = "scripts/fix-content-2026-12-24.ts (operator script)";
 
@@ -52,11 +52,21 @@ function show(value: unknown): string {
 }
 
 /**
- * A row as the studio's audit writer stores it (`redact` in lib/audit.ts): empty columns left out, so a
- * rollback from the audit page never hands Prisma a bare null for a `Json?` column.
+ * A row as the studio's audit writer stores it (`redact` in lib/audit.ts): empty columns left out, so the
+ * entry reads, and rolls back from the audit page, as the studio's own entries do.
  */
-function snapshot(value: unknown): Prisma.InputJsonValue {
-  return JSON.parse(JSON.stringify(value, (_key, entry: unknown) => (entry === null ? undefined : entry))) as Prisma.InputJsonValue;
+function snapshot(value: unknown): JsonValue {
+  return JSON.parse(JSON.stringify(value, (_key, entry: unknown) => (entry === null ? undefined : entry))) as JsonValue;
+}
+
+/**
+ * The row an update wrote. Prisma 7's `update` threw (P2025) for a row that had gone, which rolled the
+ * record's transaction back and stopped the run; Prisma 8's `updateFirst` answers null, so this throws in
+ * its place.
+ */
+function written<Row>(what: string, row: Row | null): Row {
+  if (row === null) throw new Error(`${what} is no longer there to update.`);
+  return row;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -71,7 +81,7 @@ interface StoredItem {
   caption: string | null;
   presentation: string;
   tourEntry: string | null;
-  assetScreens: Prisma.JsonValue | null;
+  assetScreens: JsonValue | null;
 }
 
 interface Removal {
@@ -165,11 +175,10 @@ function sameContent(stored: StoredItem, expected: StoredItem): boolean {
 }
 
 async function removeFromAlbum(slug: string, removals: readonly Removal[]): Promise<Outcome> {
-  return prisma.$transaction(async (tx) => {
-    const album = await tx.galleryAlbum.findFirst({
-      where: { slug, deletedAt: null },
-      include: { items: { orderBy: { position: "asc" } } }
-    });
+  return db.transaction(async (tx) => {
+    const album = await tx.orm.public.GalleryAlbum.where({ slug, deletedAt: null })
+      .include("items", (items) => items.orderBy((item) => item.position.asc()))
+      .first();
     if (!album) {
       console.log(`  MISSING   album ${slug}`);
       return "missing";
@@ -210,22 +219,22 @@ async function removeFromAlbum(slug: string, removals: readonly Removal[]): Prom
 
     if (!APPLY) return "changed";
 
-    await tx.galleryItem.deleteMany({ where: { albumId: album.id, id: { in: [...goingIds] } } });
+    await tx.orm.public.GalleryItem.where({ albumId: album.id })
+      .where((item) => item.id.in([...goingIds]))
+      .deleteAndCount();
     for (const item of moved) {
-      await tx.galleryItem.update({ where: { id: item.id }, data: { position: item.position } });
+      written(`picture ${item.id} of album ${slug}`, await tx.orm.public.GalleryItem.where({ id: item.id }).updateFirst({ position: item.position }));
     }
     const { items: _items, ...columns } = album;
-    const touched = await tx.galleryAlbum.update({ where: { id: album.id }, data: { updatedAt: new Date() } });
-    await tx.auditLog.create({
-      data: {
-        action: "UPDATE",
-        entityType: "GalleryAlbum",
-        entityId: album.id,
-        entityLabel: album.title,
-        before: snapshot({ ...columns, items: before }),
-        after: snapshot({ ...touched, items: after }),
-        userAgent: USER_AGENT
-      }
+    const touched = written(`album ${slug}`, await tx.orm.public.GalleryAlbum.where({ id: album.id }).updateFirst({ updatedAt: new Date() }));
+    await tx.orm.public.AuditLog.create({
+      action: "UPDATE",
+      entityType: "GalleryAlbum",
+      entityId: album.id,
+      entityLabel: album.title,
+      before: snapshot({ ...columns, items: before }),
+      after: snapshot({ ...touched, items: after }),
+      userAgent: USER_AGENT
     });
     return "changed";
   });
@@ -240,8 +249,8 @@ const SUBTITLE_BEFORE = "Upcoming event";
 const SUBTITLE_AFTER = null;
 
 async function fixSubtitle(): Promise<Outcome> {
-  return prisma.$transaction(async (tx) => {
-    const row = await tx.coeEvent.findFirst({ where: { slug: FOURTH_WORKSHOP, deletedAt: null } });
+  return db.transaction(async (tx) => {
+    const row = await tx.orm.public.CoeEvent.where({ slug: FOURTH_WORKSHOP, deletedAt: null }).first();
     if (!row) {
       console.log(`  MISSING   event ${FOURTH_WORKSHOP}`);
       return "missing";
@@ -257,17 +266,18 @@ async function fixSubtitle(): Promise<Outcome> {
       `  ${APPLY ? "CHANGED" : "WOULD SET"} event ${FOURTH_WORKSHOP}: subtitle\n      ${show(row.subtitle)}\n   -> ${show(SUBTITLE_AFTER)}`
     );
     if (!APPLY) return "changed";
-    const after = await tx.coeEvent.update({ where: { id: row.id }, data: { subtitle: SUBTITLE_AFTER } });
-    await tx.auditLog.create({
-      data: {
-        action: "UPDATE",
-        entityType: "CoeEvent",
-        entityId: row.id,
-        entityLabel: after.title,
-        before: snapshot(row),
-        after: snapshot(after),
-        userAgent: USER_AGENT
-      }
+    const after = written(
+      `event ${FOURTH_WORKSHOP}`,
+      await tx.orm.public.CoeEvent.where({ id: row.id }).updateFirst({ subtitle: SUBTITLE_AFTER })
+    );
+    await tx.orm.public.AuditLog.create({
+      action: "UPDATE",
+      entityType: "CoeEvent",
+      entityId: row.id,
+      entityLabel: after.title,
+      before: snapshot(row),
+      after: snapshot(after),
+      userAgent: USER_AGENT
     });
     return "changed";
   });
@@ -329,16 +339,16 @@ const FAQ_AFTER = {
   })
 };
 
-function faqState(section: { label: string | null; isVisible: boolean; data: Prisma.JsonValue }) {
+function faqState(section: { label: string | null; isVisible: boolean; data: JsonValue }) {
   return { label: section.label, isVisible: section.isVisible, data: section.data };
 }
 
 async function showFaq(): Promise<Outcome> {
-  return prisma.$transaction(async (tx) => {
-    const page = await tx.page.findFirst({
-      where: { slug: "about", deletedAt: null },
-      select: { title: true, sections: { where: { type: "FAQ" } } }
-    });
+  return db.transaction(async (tx) => {
+    const page = await tx.orm.public.Page.where({ slug: "about", deletedAt: null })
+      .select("title")
+      .include("sections", (sections) => sections.where({ type: "FAQ" }))
+      .first();
     const sections = page?.sections ?? [];
     const [section] = sections;
     if (!page || sections.length !== 1 || section === undefined) {
@@ -358,20 +368,22 @@ async function showFaq(): Promise<Outcome> {
     console.log(`      ${show(Q_CONTACT_BEFORE.question)}\n      ${show(Q_CONTACT_BEFORE.answer)}\n   -> ${show(Q_CONTACT_AFTER.answer)}`);
     console.log(`      ${FAQ_BEFORE.data.items.length} questions -> ${FAQ_AFTER.data.items.length}`);
     if (!APPLY) return "changed";
-    const after = await tx.pageSection.update({
-      where: { id: section.id },
-      data: { label: FAQ_AFTER.label, isVisible: FAQ_AFTER.isVisible, data: FAQ_AFTER.data as Prisma.InputJsonValue }
-    });
-    await tx.auditLog.create({
-      data: {
-        action: "UPDATE",
-        entityType: "PageSection",
-        entityId: section.id,
-        entityLabel: `${page.title} — ${FAQ_AFTER.label}`,
-        before: snapshot(section),
-        after: snapshot(after),
-        userAgent: USER_AGENT
-      }
+    const after = written(
+      `the FAQ block ${section.id}`,
+      await tx.orm.public.PageSection.where({ id: section.id }).updateFirst({
+        label: FAQ_AFTER.label,
+        isVisible: FAQ_AFTER.isVisible,
+        data: FAQ_AFTER.data as JsonValue
+      })
+    );
+    await tx.orm.public.AuditLog.create({
+      action: "UPDATE",
+      entityType: "PageSection",
+      entityId: section.id,
+      entityLabel: `${page.title} — ${FAQ_AFTER.label}`,
+      before: snapshot(section),
+      after: snapshot(after),
+      userAgent: USER_AGENT
     });
     return "changed";
   });
@@ -399,4 +411,4 @@ main()
     console.error(error);
     process.exitCode = 1;
   })
-  .finally(() => Promise.all([prisma.$disconnect(), appPrisma.$disconnect()]));
+  .finally(() => Promise.all([close(), closeAppDatabase()]));

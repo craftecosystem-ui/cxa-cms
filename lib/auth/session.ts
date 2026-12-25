@@ -1,8 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import type { Prisma } from "@prisma/client";
 import { or } from "@prisma/orm-postgres/orm-client";
-import { db, prisma } from "@/lib/db";
+import { db, type DbClient } from "@/lib/db";
 import type { User as UserRow } from "@/lib/models";
 import { authEnv } from "./config";
 import { verifyPassword } from "./password";
@@ -129,7 +128,7 @@ const ROTATION_GRACE_MS = 60_000;
  * ISSUED, which says nothing about when it was used.
  */
 async function isConcurrentRotation(
-  tx: Pick<Prisma.TransactionClient, "session">,
+  tx: DbClient,
   parent: { rotatedTo: string | null; revokedAt: Date | null }
 ): Promise<boolean> {
   if (!parent.rotatedTo) return false;
@@ -138,10 +137,7 @@ async function isConcurrentRotation(
   if (spentAt === undefined) return false;
   if (Date.now() - spentAt > ROTATION_GRACE_MS) return false;
 
-  const child = await tx.session.findUnique({
-    where: { id: parent.rotatedTo },
-    select: { revokedAt: true, expiresAt: true }
-  });
+  const child = await tx.orm.public.Session.where({ id: parent.rotatedTo }).select("revokedAt", "expiresAt").first();
   if (!child) return false;
 
   // A child that has itself been revoked means the chain was torn down deliberately — a sign-out, a
@@ -149,9 +145,6 @@ async function isConcurrentRotation(
   // would also stop reporting a state the reader should be told about.
   return child.revokedAt === null && child.expiresAt.getTime() > Date.now();
 }
-
-/** Only the session table is ever written through these helpers, and the type says so. */
-type SessionWriter = Pick<Prisma.TransactionClient, "session">;
 
 /** What the rotation transaction decided, before the caller-facing token is attached to it. */
 type RotationOutcome =
@@ -162,9 +155,9 @@ type RotationOutcome =
  * Thrown inside the rotation transaction when the guarded update finds the parent already spent.
  *
  * Throwing rather than returning is what undoes the child row created a moment earlier: Prisma rolls
- * an interactive transaction back on a throw, so the loser of the race leaves nothing behind. The
- * family is carried on the error because the revocation has to happen AFTER that rollback — a write
- * made inside the doomed transaction would be rolled back with it.
+ * a transaction back on a throw and rethrows the error itself, so the loser of the race leaves nothing
+ * behind and is still recognised below. The family is carried on the error because the revocation has to
+ * happen AFTER that rollback — a write made inside the doomed transaction would be rolled back with it.
  */
 class RotationRaceLost extends Error {
   constructor(readonly familyId: string) {
@@ -178,15 +171,15 @@ class RotationRaceLost extends Error {
  *
  * ⚠ THE READ AND THE ROTATION ARE ONE TRANSACTION, AND THE ROTATION IS A COMPARE-AND-SWAP. Both
  * halves matter, and an earlier version of this function had neither: it looked the row up outside
- * `$transaction` and then rotated it with an unconditional `update`, so two refreshes presenting the
+ * the transaction and then rotated it with an unconditional `update`, so two refreshes presenting the
  * same stolen token could both read `rotatedTo: null`, both pass the reuse test and both mint a live
  * child. Two chains from one parent means the reuse detector never fires again for that token and the
  * theft it exists to catch goes unnoticed.
  *
- * The lookup now happens on `tx`, and the parent is spent with an `updateMany` whose WHERE clause
+ * The lookup now happens on `tx`, and the parent is spent with a counted update whose WHERE clause
  * carries the precondition (`rotatedTo: null, revokedAt: null`). Under Postgres read-committed the
  * second transaction blocks on the row lock and then RE-EVALUATES that clause against the committed
- * row, so it matches nothing and reports `count: 0` — the database, not this code, is what makes a
+ * row, so it matches nothing and reports a count of 0 — the database, not this code, is what makes a
  * token spendable exactly once. Re-reading the row inside the transaction would not have been enough
  * on its own, because read-committed does not retro-validate a read.
  */
@@ -203,11 +196,8 @@ export async function rotateSession(input: {
   let outcome: RotationOutcome;
 
   try {
-    outcome = await prisma.$transaction(async (tx): Promise<RotationOutcome> => {
-      const existing = await tx.session.findUnique({
-        where: { refreshTokenHash: presentedHash },
-        include: { user: true }
-      });
+    outcome = await db.transaction(async (tx): Promise<RotationOutcome> => {
+      const existing = await tx.orm.public.Session.where({ refreshTokenHash: presentedHash }).include("user").first();
 
       if (!existing) return { ok: false, reason: "unknown" };
       // Re-compare in constant time. The unique-index lookup above already leaked nothing (the hash
@@ -242,27 +232,26 @@ export async function rotateSession(input: {
       }
 
       const now = new Date();
-      const next = await tx.session.create({
-        data: {
-          userId: existing.userId,
-          refreshTokenHash: hashToken(token),
-          familyId: existing.familyId,
-          userAgent: input.userAgent?.slice(0, 512) ?? existing.userAgent,
-          ipAddress: input.ipAddress ?? existing.ipAddress,
-          expiresAt
-        }
+      const next = await tx.orm.public.Session.select("id").create({
+        userId: existing.userId,
+        refreshTokenHash: hashToken(token),
+        familyId: existing.familyId,
+        userAgent: input.userAgent?.slice(0, 512) ?? existing.userAgent,
+        ipAddress: input.ipAddress ?? existing.ipAddress,
+        expiresAt
       });
 
-      const { count } = await tx.session.updateMany({
-        where: { id: existing.id, rotatedTo: null, revokedAt: null },
-        data: { rotatedTo: next.id, revokedAt: now, lastUsedAt: now }
+      const count = await tx.orm.public.Session.where({ id: existing.id, rotatedTo: null, revokedAt: null }).updateAndCount({
+        rotatedTo: next.id,
+        revokedAt: now,
+        lastUsedAt: now
       });
 
       // Nothing matched, so somebody else spent this parent while we were working. Identical to a
       // replay as far as this request can tell, and treated identically.
       if (count !== 1) throw new RotationRaceLost(existing.familyId);
 
-      return { ok: true, user: existing.user, sessionId: next.id, familyId: existing.familyId };
+      return { ok: true, user: asUser(existing.user), sessionId: next.id, familyId: existing.familyId };
     });
   } catch (error) {
     if (!(error instanceof RotationRaceLost)) throw error;
@@ -296,11 +285,8 @@ export async function rotateSession(input: {
 }
 
 /** The revocation on the rotation's transaction. `revokeFamily` below is the same write on its own. */
-async function revokeFamilyOn(client: SessionWriter, familyId: string): Promise<void> {
-  await client.session.updateMany({
-    where: { familyId, revokedAt: null },
-    data: { revokedAt: new Date() }
-  });
+async function revokeFamilyOn(tx: DbClient, familyId: string): Promise<void> {
+  await tx.orm.public.Session.where({ familyId, revokedAt: null }).updateAndCount({ revokedAt: new Date() });
 }
 
 /** Revoke one chain. Idempotent — a second call on an already-revoked family is a no-op. */

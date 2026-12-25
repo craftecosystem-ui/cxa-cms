@@ -75,13 +75,16 @@
  */
 
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
-import { createScriptClient } from "./db";
-import { Prisma } from "@prisma/client";
+import { createScriptDatabase } from "./db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { or, type MutationUpdateInput } from "@prisma/orm-postgres/orm-client";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import type { Contract } from "../prisma/contract.d";
 import { mutateWithHistory } from "../lib/audit";
+import type { DbClient } from "../lib/database";
 import { storageConfigured } from "../lib/env";
 import { parseRichText, richTextToPlainText } from "../lib/richtext";
 import { deleteObjects, putObject } from "../lib/storage/client";
@@ -90,13 +93,12 @@ import { buildObjectKey } from "../lib/storage/keys";
 import { readingMinutes } from "../lib/utils";
 import { reindexAll } from "../lib/search/index";
 // The index is rebuilt through the app's own client (lib/db), a second pool to close at the end.
-import { prisma as appPrisma } from "../lib/db";
+import { closeDatabase as closeAppDatabase } from "../lib/db";
 
-const prisma = createScriptClient();
+const { db, close } = createScriptDatabase();
 const APPLY = process.argv.includes("--apply");
 const USER_AGENT = "scripts/content-2026-12-24-workshops-and-copy.ts (operator script)";
 
-type Tx = Prisma.TransactionClient;
 type Outcome = "changed" | "done" | "conflict" | "missing";
 
 function show(value: unknown): string {
@@ -104,11 +106,21 @@ function show(value: unknown): string {
 }
 
 /**
- * A row as the studio's audit writer stores it (`redact` in lib/audit.ts): empty columns left out, so a
- * rollback from the audit page never hands Prisma a bare null for a `Json?` column.
+ * A row as the studio's audit writer stores it (`redact` in lib/audit.ts): empty columns left out, so the
+ * entry reads, and rolls back from the audit page, as the studio's own entries do.
  */
-function snapshot(value: unknown): Prisma.InputJsonValue {
-  return JSON.parse(JSON.stringify(value, (_key, entry: unknown) => (entry === null ? undefined : entry))) as Prisma.InputJsonValue;
+function snapshot(value: unknown): JsonValue {
+  return JSON.parse(JSON.stringify(value, (_key, entry: unknown) => (entry === null ? undefined : entry))) as JsonValue;
+}
+
+/**
+ * The row an update wrote. Prisma 7's `update` threw (P2025) for a row that had gone, which rolled the
+ * record's transaction back and stopped the run; Prisma 8's `updateFirst` answers null, so this throws in
+ * its place.
+ */
+function written<Row>(what: string, row: Row | null): Row {
+  if (row === null) throw new Error(`${what} is no longer there to update.`);
+  return row;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -448,7 +460,7 @@ function linksOf(node: DocNode, into: string[] = []): string[] {
   return into;
 }
 
-async function linkProblems(tx: Tx, hrefs: readonly string[]): Promise<string[]> {
+async function linkProblems(tx: DbClient, hrefs: readonly string[]): Promise<string[]> {
   const problems: string[] = [];
   for (const href of hrefs) {
     const [, section, slug] = href.split("/");
@@ -458,17 +470,18 @@ async function linkProblems(tx: Tx, hrefs: readonly string[]): Promise<string[]>
     }
     if (PLANNED.has(`${section}/${slug}`)) continue;
     const live = { slug, status: "PUBLISHED" as const, deletedAt: null };
+    const orm = tx.orm.public;
     const found =
       section === "events"
-        ? await tx.coeEvent.count({ where: live })
+        ? (await orm.CoeEvent.where(live).aggregate((rows) => ({ n: rows.count() }))).n
         : section === "gallery"
-          ? await tx.galleryAlbum.count({ where: live })
+          ? (await orm.GalleryAlbum.where(live).aggregate((rows) => ({ n: rows.count() }))).n
           : section === "publications"
-            ? await tx.publication.count({ where: live })
+            ? (await orm.Publication.where(live).aggregate((rows) => ({ n: rows.count() }))).n
             : section === "news"
-              ? await tx.post.count({ where: live })
+              ? (await orm.Post.where(live).aggregate((rows) => ({ n: rows.count() }))).n
               : section === "craft-explorer"
-                ? await tx.craft.count({ where: live })
+                ? (await orm.Craft.where(live).aggregate((rows) => ({ n: rows.count() }))).n
                 : 0;
     if (found !== 1) problems.push(href);
   }
@@ -627,23 +640,27 @@ function pictureNamed(file: string): Picture {
 }
 
 /** The library's copy of a photograph: by its identity tag, or by its bytes if it reached the library another way. */
-async function pictureAsset(db: Pick<Tx, "mediaAsset">, picture: Picture): Promise<string | null> {
-  const found = await db.mediaAsset.findFirst({
-    where: { deletedAt: null, OR: [{ tags: { has: pictureTag(picture.file) } }, { checksum: picture.sha256 }] },
-    select: { id: true },
-    orderBy: { createdAt: "asc" }
-  });
+async function pictureAsset(client: DbClient, picture: Picture): Promise<string | null> {
+  const found = await client.orm.public.MediaAsset.where({ deletedAt: null })
+    .where((asset, { fns }) =>
+      or(fns.raw`${pictureTag(picture.file)} = ANY(${asset.tags})`.returns("pg/bool@1"), asset.checksum.eq(picture.sha256))
+    )
+    .select("id")
+    .orderBy((asset) => asset.createdAt.asc())
+    .first();
   return found?.id ?? null;
 }
 
 /** A cover, resolved: its id, or null for a photograph a preview has not imported yet. */
-async function coverId(db: Tx, cover: CoverRef): Promise<{ id: string | null; problem: string | null }> {
+async function coverId(client: DbClient, cover: CoverRef): Promise<{ id: string | null; problem: string | null }> {
   if (cover === null) return { id: null, problem: null };
   if ("asset" in cover) {
-    const found = await db.mediaAsset.count({ where: { id: cover.asset, deletedAt: null } });
+    const { n: found } = await client.orm.public.MediaAsset.where({ id: cover.asset, deletedAt: null }).aggregate((rows) => ({
+      n: rows.count()
+    }));
     return found === 1 ? { id: cover.asset, problem: null } : { id: null, problem: `its cover ${cover.asset} is not in the media library` };
   }
-  const id = await pictureAsset(db, pictureNamed(cover.picture));
+  const id = await pictureAsset(client, pictureNamed(cover.picture));
   if (id === null && APPLY) return { id: null, problem: `its cover ${cover.picture} has not been imported` };
   return { id, problem: null };
 }
@@ -661,7 +678,7 @@ const PROBED_MIME_TYPES: Readonly<Record<string, string>> = { jpeg: "image/jpeg"
 async function importPictures(record: (outcome: Outcome) => void): Promise<boolean> {
   const missing: Picture[] = [];
   for (const picture of PICTURES) {
-    if (await pictureAsset(prisma, picture)) record("done");
+    if (await pictureAsset(db, picture)) record("done");
     else missing.push(picture);
   }
   console.log(`  ${PICTURES.length - missing.length} of ${PICTURES.length} photographs are already in the media library`);
@@ -720,27 +737,25 @@ async function importPictures(record: (outcome: Outcome) => void): Promise<boole
         { actor: null, userAgent: USER_AGENT },
         { action: "UPLOAD", entityType: "MediaAsset", entityLabel: picture.file, summary: "Imported from the Field Repository" },
         async (tx) => {
-          const asset = await tx.mediaAsset.create({
-            data: {
-              kind: "IMAGE",
-              objectKey,
-              fileName: picture.file,
-              mimeType,
-              byteSize: bytes.byteLength,
-              width: derived.width > 0 ? derived.width : width,
-              height: derived.height > 0 ? derived.height : height,
-              checksum: picture.sha256,
-              blurDataUrl: derived.blurDataUrl,
-              altText: picture.alt,
-              caption: picture.caption,
-              credit: PICTURE_CREDIT,
-              tags: [pictureTag(picture.file)],
-              folderId: null,
-              uploaderId: null
-            }
+          const asset = await tx.orm.public.MediaAsset.create({
+            kind: "IMAGE",
+            objectKey,
+            fileName: picture.file,
+            mimeType,
+            byteSize: bytes.byteLength,
+            width: derived.width > 0 ? derived.width : width,
+            height: derived.height > 0 ? derived.height : height,
+            checksum: picture.sha256,
+            blurDataUrl: derived.blurDataUrl,
+            altText: picture.alt,
+            caption: picture.caption,
+            credit: PICTURE_CREDIT,
+            tags: [pictureTag(picture.file)],
+            folderId: null,
+            uploaderId: null
           });
           if (derived.variants.length > 0) {
-            await tx.mediaVariant.createMany({ data: derived.variants.map((variant) => ({ assetId: asset.id, ...variant })) });
+            await tx.orm.public.MediaVariant.createAndCount(derived.variants.map((variant) => ({ assetId: asset.id, ...variant })));
           }
           return asset;
         }
@@ -876,7 +891,7 @@ const ALBUMS: readonly AlbumPlan[] = [
 ];
 
 /** What the album will hold: asset ids, or `picture:<file>` for a photograph a preview has not imported. */
-async function albumAfter(tx: Tx, plan: AlbumPlan): Promise<string[]> {
+async function albumAfter(tx: DbClient, plan: AlbumPlan): Promise<string[]> {
   const after = [...plan.keep];
   for (const picture of PICTURES.filter((entry) => entry.album === plan.key)) {
     after.push((await pictureAsset(tx, picture)) ?? `picture:${picture.file}`);
@@ -884,21 +899,20 @@ async function albumAfter(tx: Tx, plan: AlbumPlan): Promise<string[]> {
   return after;
 }
 
-async function albumCover(tx: Tx, plan: AlbumPlan): Promise<string | null> {
+async function albumCover(tx: DbClient, plan: AlbumPlan): Promise<string | null> {
   if (plan.cover === null) return null;
   return (await pictureAsset(tx, pictureNamed(plan.cover))) ?? `picture:${plan.cover}`;
 }
 
 async function applyAlbum(plan: AlbumPlan): Promise<Outcome> {
-  return prisma.$transaction(
+  return db.transaction(
     async (tx) => {
       const after = await albumAfter(tx, plan);
       const cover = await albumCover(tx, plan);
       const unimported = after.filter((id) => id.startsWith("picture:")).length;
-      const album = await tx.galleryAlbum.findUnique({
-        where: { slug: plan.slug },
-        include: { items: { orderBy: { position: "asc" }, select: { id: true, assetId: true, caption: true } } }
-      });
+      const album = await tx.orm.public.GalleryAlbum.where({ slug: plan.slug })
+        .include("items", (items) => items.orderBy((item) => item.position.asc()).select("id", "assetId", "caption"))
+        .first();
 
       if (plan.create) {
         if (album) {
@@ -919,31 +933,26 @@ async function applyAlbum(plan: AlbumPlan): Promise<Outcome> {
         console.log(`      ${plan.create.title}: ${after.length} pictures, cover ${cover ?? "(the first picture)"}`);
         PLANNED.add(`gallery/${plan.slug}`);
         if (!APPLY) return "changed";
-        const created = await tx.galleryAlbum.create({
-          data: {
-            slug: plan.slug,
-            title: plan.create.title,
-            description: plan.create.description,
-            category: plan.create.category,
-            location: plan.create.location,
-            credit: plan.credit,
-            happenedOn: new Date(plan.create.happenedOn),
-            coverId: cover,
-            status: "PUBLISHED",
-            publishedAt: new Date(),
-            items: { create: after.map((assetId, position) => ({ assetId, position, presentation: "image" })) }
-          },
-          include: { items: { orderBy: { position: "asc" } } }
+        const created = await tx.orm.public.GalleryAlbum.include("items", (items) => items.orderBy((item) => item.position.asc())).create({
+          slug: plan.slug,
+          title: plan.create.title,
+          description: plan.create.description,
+          category: plan.create.category,
+          location: plan.create.location,
+          credit: plan.credit,
+          happenedOn: new Date(plan.create.happenedOn),
+          coverId: cover,
+          status: "PUBLISHED",
+          publishedAt: new Date(),
+          items: (items) => items.create(after.map((assetId, position) => ({ assetId, position, presentation: "image" })))
         });
-        await tx.auditLog.create({
-          data: {
-            action: "PUBLISH",
-            entityType: "GalleryAlbum",
-            entityId: created.id,
-            entityLabel: created.title,
-            after: snapshot(created),
-            userAgent: USER_AGENT
-          }
+        await tx.orm.public.AuditLog.create({
+          action: "PUBLISH",
+          entityType: "GalleryAlbum",
+          entityId: created.id,
+          entityLabel: created.title,
+          after: snapshot(created),
+          userAgent: USER_AGENT
         });
         return "changed";
       }
@@ -971,32 +980,36 @@ async function applyAlbum(plan: AlbumPlan): Promise<Outcome> {
       if (!creditDone && album.credit === null) console.log(`      credit → ${show(plan.credit)}`);
       if (!APPLY) return "changed";
       const beforeRow = { ...album, items: album.items };
-      await tx.galleryItem.deleteMany({ where: { albumId: album.id, assetId: { in: leaving } } });
+      await tx.orm.public.GalleryItem.where({ albumId: album.id })
+        .where((item) => item.assetId.in(leaving))
+        .deleteAndCount();
       for (const [position, assetId] of after.entries()) {
-        await tx.galleryItem.upsert({
-          where: { albumId_assetId: { albumId: album.id, assetId } },
+        await tx.orm.public.GalleryItem.upsert({
           create: { albumId: album.id, assetId, position, presentation: "image" },
-          update: { position }
+          update: { position },
+          conflictOn: ["albumId", "assetId"]
         });
       }
-      const updated = await tx.galleryAlbum.update({
-        where: { id: album.id },
-        data: {
-          ...(cover === null ? {} : { coverId: cover }),
-          ...(plan.credit !== null && album.credit === null ? { credit: plan.credit } : {})
-        },
-        include: { items: { orderBy: { position: "asc" }, select: { id: true, assetId: true, caption: true } } }
-      });
-      await tx.auditLog.create({
-        data: {
-          action: "UPDATE",
-          entityType: "GalleryAlbum",
-          entityId: album.id,
-          entityLabel: album.title,
-          before: snapshot(beforeRow),
-          after: snapshot(updated),
-          userAgent: USER_AGENT
-        }
+      // The second album keeps its cover and credit, so this update has nothing to write to the album's own
+      // row and only reads it back with its pictures: as under Prisma 7, whose `@updatedAt` was set only when
+      // an update had data, its `updatedAt` stays where it was.
+      const updated = written(
+        `album ${plan.slug}`,
+        await tx.orm.public.GalleryAlbum.where({ id: album.id })
+          .include("items", (items) => items.orderBy((item) => item.position.asc()).select("id", "assetId", "caption"))
+          .updateFirst({
+            ...(cover === null ? {} : { coverId: cover }),
+            ...(plan.credit !== null && album.credit === null ? { credit: plan.credit } : {})
+          })
+      );
+      await tx.orm.public.AuditLog.create({
+        action: "UPDATE",
+        entityType: "GalleryAlbum",
+        entityId: album.id,
+        entityLabel: album.title,
+        before: snapshot(beforeRow),
+        after: snapshot(updated),
+        userAgent: USER_AGENT
       });
       return "changed";
     },
@@ -1047,8 +1060,8 @@ const EVENT_3_ROW = {
 };
 
 async function createThirdEvent(): Promise<Outcome> {
-  return prisma.$transaction(async (tx) => {
-    const existing = await tx.coeEvent.findUnique({ where: { slug: THIRD_WORKSHOP } });
+  return db.transaction(async (tx) => {
+    const existing = await tx.orm.public.CoeEvent.where({ slug: THIRD_WORKSHOP }).first();
     if (existing) {
       const same =
         existing.deletedAt === null &&
@@ -1067,7 +1080,10 @@ async function createThirdEvent(): Promise<Outcome> {
       console.log(`  SKIPPED   event ${THIRD_WORKSHOP}: it would link to ${broken.join(", ")}, which is not live`);
       return "missing";
     }
-    if ((await tx.mediaAsset.count({ where: { id: EVENT_3_ROW.coverId, deletedAt: null } })) !== 1) {
+    const { n: covers } = await tx.orm.public.MediaAsset.where({ id: EVENT_3_ROW.coverId, deletedAt: null }).aggregate((rows) => ({
+      n: rows.count()
+    }));
+    if (covers !== 1) {
       console.log(`  SKIPPED   event ${THIRD_WORKSHOP}: its cover, the workshop's poster, is not in the media library`);
       return "missing";
     }
@@ -1078,27 +1094,23 @@ async function createThirdEvent(): Promise<Outcome> {
     PLANNED.add(`events/${THIRD_WORKSHOP}`);
     if (!APPLY) return "changed";
     const { body, startsAt, endsAt, ...columns } = EVENT_3_ROW;
-    const created = await tx.coeEvent.create({
-      data: {
-        ...columns,
-        body: body as unknown as Prisma.InputJsonValue,
-        startsAt: new Date(startsAt),
-        endsAt: new Date(endsAt),
-        capacity: null,
-        isRegistrationOpen: false,
-        status: "PUBLISHED",
-        publishedAt: new Date()
-      }
+    const created = await tx.orm.public.CoeEvent.create({
+      ...columns,
+      body: body as unknown as JsonValue,
+      startsAt: new Date(startsAt),
+      endsAt: new Date(endsAt),
+      capacity: null,
+      isRegistrationOpen: false,
+      status: "PUBLISHED",
+      publishedAt: new Date()
     });
-    await tx.auditLog.create({
-      data: {
-        action: "PUBLISH",
-        entityType: "CoeEvent",
-        entityId: created.id,
-        entityLabel: created.title,
-        after: snapshot(created),
-        userAgent: USER_AGENT
-      }
+    await tx.orm.public.AuditLog.create({
+      action: "PUBLISH",
+      entityType: "CoeEvent",
+      entityId: created.id,
+      entityLabel: created.title,
+      after: snapshot(created),
+      userAgent: USER_AGENT
     });
     return "changed";
   });
@@ -1207,20 +1219,19 @@ function dabuState(row: Record<string, unknown>) {
 }
 
 async function publishDabu(): Promise<Outcome> {
-  return prisma.$transaction(
+  return db.transaction(
     async (tx) => {
-      const craft = await tx.craft.findFirst({
-        where: { slug: DABU_SLUG, deletedAt: null },
-        include: { media: { select: { assetId: true, caption: true, position: true } } }
-      });
+      const craft = await tx.orm.public.Craft.where({ slug: DABU_SLUG, deletedAt: null })
+        .include("media", (media) => media.select("assetId", "caption", "position"))
+        .first();
       if (!craft) {
         console.log(`  MISSING   craft ${DABU_SLUG}`);
         return "missing";
       }
-      const assets = await tx.mediaAsset.findMany({
-        where: { id: { in: DABU_MEDIA.map((entry) => entry.assetId) }, deletedAt: null },
-        select: { id: true, altText: true, credit: true, fileName: true }
-      });
+      const assets = await tx.orm.public.MediaAsset.where({ deletedAt: null })
+        .where((asset) => asset.id.in(DABU_MEDIA.map((entry) => entry.assetId)))
+        .select("id", "altText", "credit", "fileName")
+        .all();
       const state = dabuState(craft);
       const craftDone = isDeepStrictEqual(state, dabuState(DABU_AFTER));
       const craftFrom = isDeepStrictEqual(state, dabuState(DABU_BEFORE));
@@ -1263,55 +1274,52 @@ async function publishDabu(): Promise<Outcome> {
       PLANNED.add(`craft-explorer/${DABU_SLUG}`);
       if (!APPLY) return "changed";
       const before = { ...craft };
-      const updated = await tx.craft.update({
-        where: { id: craft.id },
-        data: {
+      const updated = written(
+        `craft ${DABU_SLUG}`,
+        await tx.orm.public.Craft.where({ id: craft.id }).updateFirst({
           localName: DABU_AFTER.localName,
           localNameLang: DABU_AFTER.localNameLang,
           summary: DABU_AFTER.summary,
-          body: DABU_AFTER.body as unknown as Prisma.InputJsonValue,
+          body: DABU_AFTER.body as unknown as JsonValue,
           materials: DABU_AFTER.materials,
           techniques: DABU_AFTER.techniques,
           coverId: DABU_AFTER.coverId,
           status: "PUBLISHED",
           publishedAt: craft.publishedAt ?? new Date()
-        }
-      });
+        })
+      );
       for (const { entry, asset } of changing) {
-        await tx.craftMedia.update({
-          where: { craftId_assetId: { craftId: craft.id, assetId: entry.assetId } },
-          data: { caption: entry.caption }
-        });
+        written(
+          `the Dabu picture ${entry.assetId}`,
+          await tx.orm.public.CraftMedia.where({ craftId: craft.id, assetId: entry.assetId }).updateFirst({ caption: entry.caption })
+        );
         if (asset && (asset.altText !== entry.alt || asset.credit !== PICTURE_CREDIT)) {
-          const after = await tx.mediaAsset.update({
-            where: { id: entry.assetId },
-            data: { altText: entry.alt, credit: PICTURE_CREDIT },
-            select: { id: true, altText: true, credit: true, fileName: true }
-          });
-          await tx.auditLog.create({
-            data: {
-              action: "UPDATE",
-              entityType: "MediaAsset",
-              entityId: entry.assetId,
-              entityLabel: asset.fileName,
-              before: snapshot(asset),
-              after: snapshot(after),
-              userAgent: USER_AGENT
-            }
+          const after = written(
+            `picture ${entry.assetId}`,
+            await tx.orm.public.MediaAsset.where({ id: entry.assetId })
+              .select("id", "altText", "credit", "fileName")
+              .updateFirst({ altText: entry.alt, credit: PICTURE_CREDIT })
+          );
+          await tx.orm.public.AuditLog.create({
+            action: "UPDATE",
+            entityType: "MediaAsset",
+            entityId: entry.assetId,
+            entityLabel: asset.fileName,
+            before: snapshot(asset),
+            after: snapshot(after),
+            userAgent: USER_AGENT
           });
         }
       }
-      const media2 = await tx.craftMedia.findMany({ where: { craftId: craft.id }, select: { assetId: true, caption: true, position: true } });
-      await tx.auditLog.create({
-        data: {
-          action: "PUBLISH",
-          entityType: "Craft",
-          entityId: craft.id,
-          entityLabel: craft.name,
-          before: snapshot(before),
-          after: snapshot({ ...updated, media: media2 }),
-          userAgent: USER_AGENT
-        }
+      const media2 = await tx.orm.public.CraftMedia.where({ craftId: craft.id }).select("assetId", "caption", "position").all();
+      await tx.orm.public.AuditLog.create({
+        action: "PUBLISH",
+        entityType: "Craft",
+        entityId: craft.id,
+        entityLabel: craft.name,
+        before: snapshot(before),
+        after: snapshot({ ...updated, media: media2 }),
+        userAgent: USER_AGENT
       });
       return "changed";
     },
@@ -1320,8 +1328,8 @@ async function publishDabu(): Promise<Outcome> {
 }
 
 async function publishArticle(article: Article, publishedAt: Date): Promise<Outcome> {
-  return prisma.$transaction(async (tx) => {
-    const existing = await tx.post.findUnique({ where: { slug: article.slug } });
+  return db.transaction(async (tx) => {
+    const existing = await tx.orm.public.Post.where({ slug: article.slug }).first();
     if (existing) {
       const same =
         existing.deletedAt === null &&
@@ -1354,27 +1362,23 @@ async function publishArticle(article: Article, publishedAt: Date): Promise<Outc
     for (const line of text.split("\n").filter((entry) => entry.trim().length > 0)) console.log(`        | ${line}`);
     PLANNED.add(`news/${article.slug}`);
     if (!APPLY) return "changed";
-    const created = await tx.post.create({
-      data: {
-        slug: article.slug,
-        title: article.title,
-        excerpt: article.excerpt,
-        body: article.body as unknown as Prisma.InputJsonValue,
-        coverId: cover.id,
-        status: "PUBLISHED",
-        publishedAt,
-        readingMinutes: readingMinutes(text)
-      }
+    const created = await tx.orm.public.Post.create({
+      slug: article.slug,
+      title: article.title,
+      excerpt: article.excerpt,
+      body: article.body as unknown as JsonValue,
+      coverId: cover.id,
+      status: "PUBLISHED",
+      publishedAt,
+      readingMinutes: readingMinutes(text)
     });
-    await tx.auditLog.create({
-      data: {
-        action: "PUBLISH",
-        entityType: "Post",
-        entityId: created.id,
-        entityLabel: created.title,
-        after: snapshot(created),
-        userAgent: USER_AGENT
-      }
+    await tx.orm.public.AuditLog.create({
+      action: "PUBLISH",
+      entityType: "Post",
+      entityId: created.id,
+      entityLabel: created.title,
+      after: snapshot(created),
+      userAgent: USER_AGENT
     });
     return "changed";
   });
@@ -1445,7 +1449,7 @@ function eventState(row: {
   title: string;
   subtitle: string | null;
   summary: string | null;
-  body: Prisma.JsonValue;
+  body: JsonValue | null;
   venue: string | null;
   address: string | null;
   latitude: number | null;
@@ -1470,8 +1474,8 @@ function eventState(row: {
 }
 
 async function rewriteFourthEvent(): Promise<Outcome> {
-  return prisma.$transaction(async (tx) => {
-    const row = await tx.coeEvent.findFirst({ where: { slug: FOURTH_WORKSHOP, deletedAt: null } });
+  return db.transaction(async (tx) => {
+    const row = await tx.orm.public.CoeEvent.where({ slug: FOURTH_WORKSHOP, deletedAt: null }).first();
     if (!row) {
       console.log(`  MISSING   event ${FOURTH_WORKSHOP}`);
       return "missing";
@@ -1510,12 +1514,12 @@ async function rewriteFourthEvent(): Promise<Outcome> {
     }
     if (row.coverId === null) console.log(`      coverId\n        (empty)\n     -> ${cover.id ?? `${EVENT_4_COVER?.name}, once imported`}`);
     if (!APPLY) return "changed";
-    const after = await tx.coeEvent.update({
-      where: { id: row.id },
-      data: {
+    const after = written(
+      `event ${FOURTH_WORKSHOP}`,
+      await tx.orm.public.CoeEvent.where({ id: row.id }).updateFirst({
         title: EVENT_4_AFTER.title,
         summary: EVENT_4_AFTER.summary,
-        body: EVENT_4_AFTER.body as unknown as Prisma.InputJsonValue,
+        body: EVENT_4_AFTER.body as unknown as JsonValue,
         venue: EVENT_4_AFTER.venue,
         address: EVENT_4_AFTER.address,
         latitude: EVENT_4_AFTER.latitude,
@@ -1524,18 +1528,16 @@ async function rewriteFourthEvent(): Promise<Outcome> {
         endsAt: new Date(EVENT_4_AFTER.endsAt),
         capacity: EVENT_4_AFTER.capacity,
         coverId: cover.id
-      }
-    });
-    await tx.auditLog.create({
-      data: {
-        action: "UPDATE",
-        entityType: "CoeEvent",
-        entityId: row.id,
-        entityLabel: after.title,
-        before: snapshot(row),
-        after: snapshot(after),
-        userAgent: USER_AGENT
-      }
+      })
+    );
+    await tx.orm.public.AuditLog.create({
+      action: "UPDATE",
+      entityType: "CoeEvent",
+      entityId: row.id,
+      entityLabel: after.title,
+      before: snapshot(row),
+      after: snapshot(after),
+      userAgent: USER_AGENT
     });
     return "changed";
   });
@@ -1574,63 +1576,85 @@ interface Fix {
 
 type Row = Record<string, unknown>;
 
+/** An update's data, cast the way the audit page's rollback casts a snapshot (app/studio/audit/page.tsx). */
+type UpdateOf<Model extends string> = MutationUpdateInput<Contract, Model, "public">;
+
 const MODELS = {
   CoeEvent: {
-    find: (tx: Tx, key: string) => tx.coeEvent.findFirst({ where: { slug: key, deletedAt: null } }),
-    update: (tx: Tx, row: Row, data: Row) => tx.coeEvent.update({ where: { id: row.id as string }, data: data as Prisma.CoeEventUpdateInput }),
+    find: (tx: DbClient, key: string) => tx.orm.public.CoeEvent.where({ slug: key, deletedAt: null }).first(),
+    update: async (tx: DbClient, row: Row, data: Row) =>
+      written(`CoeEvent ${row.id as string}`, await tx.orm.public.CoeEvent.where({ id: row.id as string }).updateFirst(data as UpdateOf<"CoeEvent">)),
     id: (row: Row) => row.id as string,
     label: (row: Row) => row.title as string
   },
   Person: {
-    find: (tx: Tx, key: string) => tx.person.findFirst({ where: { slug: key, deletedAt: null } }),
-    update: (tx: Tx, row: Row, data: Row) => tx.person.update({ where: { id: row.id as string }, data: data as Prisma.PersonUpdateInput }),
+    find: (tx: DbClient, key: string) => tx.orm.public.Person.where({ slug: key, deletedAt: null }).first(),
+    update: async (tx: DbClient, row: Row, data: Row) =>
+      written(`Person ${row.id as string}`, await tx.orm.public.Person.where({ id: row.id as string }).updateFirst(data as UpdateOf<"Person">)),
     id: (row: Row) => row.id as string,
     label: (row: Row) => row.name as string
   },
   ResearchArea: {
-    find: (tx: Tx, key: string) => tx.researchArea.findFirst({ where: { slug: key, deletedAt: null } }),
-    update: (tx: Tx, row: Row, data: Row) =>
-      tx.researchArea.update({ where: { id: row.id as string }, data: data as Prisma.ResearchAreaUpdateInput }),
+    find: (tx: DbClient, key: string) => tx.orm.public.ResearchArea.where({ slug: key, deletedAt: null }).first(),
+    update: async (tx: DbClient, row: Row, data: Row) =>
+      written(
+        `ResearchArea ${row.id as string}`,
+        await tx.orm.public.ResearchArea.where({ id: row.id as string }).updateFirst(data as UpdateOf<"ResearchArea">)
+      ),
     id: (row: Row) => row.id as string,
     label: (row: Row) => row.title as string
   },
   PageSection: {
-    find: (tx: Tx, key: string) => tx.pageSection.findUnique({ where: { id: key } }),
-    update: (tx: Tx, row: Row, data: Row) =>
-      tx.pageSection.update({ where: { id: row.id as string }, data: data as Prisma.PageSectionUpdateInput }),
+    find: (tx: DbClient, key: string) => tx.orm.public.PageSection.where({ id: key }).first(),
+    update: async (tx: DbClient, row: Row, data: Row) =>
+      written(
+        `PageSection ${row.id as string}`,
+        await tx.orm.public.PageSection.where({ id: row.id as string }).updateFirst(data as UpdateOf<"PageSection">)
+      ),
     id: (row: Row) => row.id as string,
     label: (row: Row) => (row.label as string | null) ?? (row.type as string)
   },
   Setting: {
-    find: (tx: Tx, key: string) => tx.setting.findUnique({ where: { key } }),
-    update: (tx: Tx, row: Row, data: Row) => tx.setting.update({ where: { key: row.key as string }, data: data as Prisma.SettingUpdateInput }),
+    find: (tx: DbClient, key: string) => tx.orm.public.Setting.where({ key }).first(),
+    update: async (tx: DbClient, row: Row, data: Row) =>
+      written(`Setting ${row.key as string}`, await tx.orm.public.Setting.where({ key: row.key as string }).updateFirst(data as UpdateOf<"Setting">)),
     id: (row: Row) => row.key as string,
     label: (row: Row) => `Settings — ${row.key as string}`
   },
   GalleryAlbum: {
-    find: (tx: Tx, key: string) => tx.galleryAlbum.findFirst({ where: { slug: key, deletedAt: null } }),
-    update: (tx: Tx, row: Row, data: Row) =>
-      tx.galleryAlbum.update({ where: { id: row.id as string }, data: data as Prisma.GalleryAlbumUpdateInput }),
+    find: (tx: DbClient, key: string) => tx.orm.public.GalleryAlbum.where({ slug: key, deletedAt: null }).first(),
+    update: async (tx: DbClient, row: Row, data: Row) =>
+      written(
+        `GalleryAlbum ${row.id as string}`,
+        await tx.orm.public.GalleryAlbum.where({ id: row.id as string }).updateFirst(data as UpdateOf<"GalleryAlbum">)
+      ),
     id: (row: Row) => row.id as string,
     label: (row: Row) => row.title as string
   },
   Post: {
-    find: (tx: Tx, key: string) => tx.post.findFirst({ where: { slug: key, deletedAt: null } }),
-    update: (tx: Tx, row: Row, data: Row) => tx.post.update({ where: { id: row.id as string }, data: data as Prisma.PostUpdateInput }),
+    find: (tx: DbClient, key: string) => tx.orm.public.Post.where({ slug: key, deletedAt: null }).first(),
+    update: async (tx: DbClient, row: Row, data: Row) =>
+      written(`Post ${row.id as string}`, await tx.orm.public.Post.where({ id: row.id as string }).updateFirst(data as UpdateOf<"Post">)),
     id: (row: Row) => row.id as string,
     label: (row: Row) => row.title as string
   },
   Publication: {
-    find: (tx: Tx, key: string) => tx.publication.findFirst({ where: { slug: key, deletedAt: null } }),
-    update: (tx: Tx, row: Row, data: Row) =>
-      tx.publication.update({ where: { id: row.id as string }, data: data as Prisma.PublicationUpdateInput }),
+    find: (tx: DbClient, key: string) => tx.orm.public.Publication.where({ slug: key, deletedAt: null }).first(),
+    update: async (tx: DbClient, row: Row, data: Row) =>
+      written(
+        `Publication ${row.id as string}`,
+        await tx.orm.public.Publication.where({ id: row.id as string }).updateFirst(data as UpdateOf<"Publication">)
+      ),
     id: (row: Row) => row.id as string,
     label: (row: Row) => row.title as string
   },
   MediaAsset: {
-    find: (tx: Tx, key: string) => tx.mediaAsset.findFirst({ where: { id: key, deletedAt: null } }),
-    update: (tx: Tx, row: Row, data: Row) =>
-      tx.mediaAsset.update({ where: { id: row.id as string }, data: data as Prisma.MediaAssetUpdateInput }),
+    find: (tx: DbClient, key: string) => tx.orm.public.MediaAsset.where({ id: key, deletedAt: null }).first(),
+    update: async (tx: DbClient, row: Row, data: Row) =>
+      written(
+        `MediaAsset ${row.id as string}`,
+        await tx.orm.public.MediaAsset.where({ id: row.id as string }).updateFirst(data as UpdateOf<"MediaAsset">)
+      ),
     id: (row: Row) => row.id as string,
     label: (row: Row) => row.fileName as string
   }
@@ -1739,7 +1763,7 @@ function describe(change: Change): string {
 
 async function applyFix(fix: Fix): Promise<Outcome> {
   const model = MODELS[fix.entityType];
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const row = (await model.find(tx, fix.key)) as Row | null;
     if (!row) {
       console.log(`  MISSING   ${fix.entityType} ${fix.key}`);
@@ -1781,27 +1805,27 @@ async function applyFix(fix: Fix): Promise<Outcome> {
       console.log(`      Centre authors, in the order the feature prints them\n        ${authors.before.join(", ")}\n     -> ${PUBLICATION_AUTHORS.join(", ")}`);
     }
     if (!APPLY) return "changed";
-    const data: Row = {};
-    for (const [field, value] of Object.entries(values)) {
-      data[field] = value === null && typeof row[field] === "object" ? Prisma.JsonNull : value;
-    }
+    // The values go as they are. Prisma 7 needed its JSON-null marker to empty a Json column; Prisma 8 has
+    // one null. No fix below empties a Json column: the five that set a field to null set a number or a
+    // text column, which both versions write as SQL NULL.
+    const data: Row = { ...values };
     const after = pending.length > 0 ? ((await model.update(tx, row, data)) as Row) : row;
     for (const move of authors?.moves ?? []) {
-      await tx.publicationAuthor.update({
-        where: { publicationId_personId: { publicationId: model.id(row), personId: move.personId } },
-        data: { position: move.position }
-      });
+      written(
+        `the author ${move.personId} of ${fix.key}`,
+        await tx.orm.public.PublicationAuthor.where({ publicationId: model.id(row), personId: move.personId }).updateFirst({
+          position: move.position
+        })
+      );
     }
-    await tx.auditLog.create({
-      data: {
-        action: "UPDATE",
-        entityType: fix.entityType,
-        entityId: model.id(row),
-        entityLabel: model.label(after),
-        before: snapshot(authors ? { ...row, centreAuthors: authors.before } : row),
-        after: snapshot(authors ? { ...after, centreAuthors: PUBLICATION_AUTHORS } : after),
-        userAgent: USER_AGENT
-      }
+    await tx.orm.public.AuditLog.create({
+      action: "UPDATE",
+      entityType: fix.entityType,
+      entityId: model.id(row),
+      entityLabel: model.label(after),
+      before: snapshot(authors ? { ...row, centreAuthors: authors.before } : row),
+      after: snapshot(authors ? { ...after, centreAuthors: PUBLICATION_AUTHORS } : after),
+      userAgent: USER_AGENT
     });
     return "changed";
   });
@@ -2198,13 +2222,16 @@ interface AuthorOrder {
  * publication's own fields, in its transaction and under its one audit entry; any other set of links
  * means they were edited since this was written, and the record is left alone.
  */
-async function publicationAuthorOrder(tx: Tx, key: string, publicationId: string): Promise<AuthorOrder | null> {
+async function publicationAuthorOrder(tx: DbClient, key: string, publicationId: string): Promise<AuthorOrder | null> {
   if (key !== PUBLICATION) return null;
-  const links = await tx.publicationAuthor.findMany({
-    where: { publicationId },
-    select: { personId: true, position: true, person: { select: { slug: true } } },
-    orderBy: { position: "asc" }
-  });
+  // The relation is required, so every link has its person; Prisma 8 types a to-one include as nullable.
+  const links = (
+    await tx.orm.public.PublicationAuthor.where({ publicationId })
+      .select("personId", "position")
+      .include("person", (person) => person.select("slug"))
+      .orderBy((link) => link.position.asc())
+      .all()
+  ).flatMap((link) => (link.person ? [{ ...link, person: link.person }] : []));
   const before = links.map((link) => link.person.slug);
   if (before.length !== PUBLICATION_AUTHORS.length || !PUBLICATION_AUTHORS.every((slug) => before.includes(slug))) {
     return { problem: `its Centre authors are ${before.join(", ") || "none"}, not the twelve the feature prints`, before, moves: [] };
@@ -2232,7 +2259,7 @@ async function main(): Promise<void> {
   // The 3rd workshop's event and its article link to each other, so the articles' addresses are claimed
   // before either is written: free, or already holding the article itself.
   for (const article of ARTICLES) {
-    const taken = await prisma.post.findUnique({ where: { slug: article.slug }, select: { id: true } });
+    const taken = await db.orm.public.Post.where({ slug: article.slug }).select("id").first();
     if (!taken) PLANNED.add(`news/${article.slug}`);
   }
 
@@ -2268,4 +2295,4 @@ main()
     console.error(error);
     process.exitCode = 1;
   })
-  .finally(() => Promise.all([prisma.$disconnect(), appPrisma.$disconnect()]));
+  .finally(() => Promise.all([close(), closeAppDatabase()]));

@@ -1,7 +1,15 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import {
+  and,
+  or,
+  type CollectionRowOf,
+  type Condition,
+  type ModelAccessor,
+  type ModelCallbackTools
+} from "@prisma/orm-postgres/orm-client";
+import type { Contract } from "@/prisma/contract.d";
+import { db } from "@/lib/db";
 import { freeFileSlug } from "@/lib/studio/slugs";
 import {
   ApiError,
@@ -22,6 +30,7 @@ import { confirmUploadedObject, requireStorage } from "@/lib/storage/client";
 import { isSafeObjectKey } from "@/lib/storage/keys";
 import { FILE_STORE_MAX_BYTES, sha256Hex } from "@/lib/storage/upload-limits";
 import { UploadTicketField, verifyUploadTicket } from "@/lib/storage/upload-ticket";
+import { contains } from "@/lib/sql";
 import { formatBytes } from "@/lib/utils";
 
 /**
@@ -74,49 +83,88 @@ const SIZE_SORT_CAP = 2000;
 /** The exact shape `buildObjectKey({ namespace: "files", … })` produces. */
 const ISSUED_FILE_KEY = /^files\/\d{4}\/\d{2}\/[0-9a-f]{16}-[a-z0-9-]+(?:\.[a-z0-9]+)?$/;
 
-const VERSION_SELECT = {
-  select: {
-    id: true,
-    version: true,
-    fileName: true,
-    mimeType: true,
-    byteSize: true,
-    checksum: true,
-    notes: true,
-    createdAt: true,
-    /**
-     * The PDF rendition, so the studio can say whether this document will be SHOWN on a page or only
-     * offered as a download — and, when the last attempt failed, why.
-     *
-     * ⚠ THE KEY ITSELF IS NOT SENT, only whether there is one. It is an internal storage address; the
-     * public route that serves the preview looks it up server-side, and a studio screen has no use for
-     * it. `previewByteSize` is sent because it is what the frame actually fetches.
-     */
-    previewByteSize: true,
-    previewAttemptedAt: true,
-    previewFailedReason: true
-  },
-  orderBy: { version: "desc" as const }
-};
+const VERSION_COLUMNS = [
+  "id",
+  "version",
+  "fileName",
+  "mimeType",
+  "byteSize",
+  "checksum",
+  "notes",
+  "createdAt",
+  /**
+   * The PDF rendition, so the studio can say whether this document will be SHOWN on a page or only
+   * offered as a download — and, when the last attempt failed, why.
+   *
+   * ⚠ THE KEY ITSELF IS NOT SENT, only whether there is one. It is an internal storage address; the
+   * public route that serves the preview looks it up server-side, and a studio screen has no use for
+   * it. `previewByteSize` is sent because it is what the frame actually fetches.
+   */
+  "previewByteSize",
+  "previewAttemptedAt",
+  "previewFailedReason"
+] as const;
 
-/** The row the list renders: the entry, its newest version, how many there are, and who added it. */
-const ROW_SELECT = {
-  id: true,
-  title: true,
-  slug: true,
-  description: true,
-  category: true,
-  isPublic: true,
-  expiresAt: true,
-  downloadCount: true,
-  createdAt: true,
-  updatedAt: true,
-  uploader: { select: { id: true, name: true } },
-  versions: { ...VERSION_SELECT, take: 1 },
-  _count: { select: { versions: true } }
-} satisfies Prisma.FileAssetSelect;
+const ROW_COLUMNS = [
+  "id",
+  "title",
+  "slug",
+  "description",
+  "category",
+  "isPublic",
+  "expiresAt",
+  "downloadCount",
+  "createdAt",
+  "updatedAt"
+] as const;
 
-type FileRow = Prisma.FileAssetGetPayload<{ select: typeof ROW_SELECT }>;
+/**
+ * The row the list renders: the entry, its newest version, how many there are, and who added it. The
+ * newest version and the count come from ONE read of the relation (`combine`), as `latest` and `total`.
+ */
+const ROW = db.orm.public.FileAsset.fragment((file) =>
+  file
+    .select(...ROW_COLUMNS)
+    .include("uploader", (uploader) => uploader.select("id", "name"))
+    .include("versions", (versions) =>
+      versions.combine({
+        latest: versions
+          .select(...VERSION_COLUMNS)
+          .orderBy((version) => version.version.desc())
+          .limit(1),
+        total: versions.count()
+      })
+    )
+);
+
+/**
+ * A new entry as the create answers it, and as its revision and audit entry record it: the row's
+ * columns, who added it, and every version, newest first.
+ */
+const CREATED = db.orm.public.FileAsset.fragment((file) =>
+  file
+    .select(...ROW_COLUMNS)
+    .include("uploader", (uploader) => uploader.select("id", "name"))
+    .include("versions", (versions) =>
+      versions.select(...VERSION_COLUMNS).orderBy((version) => version.version.desc())
+    )
+);
+
+/** The list row in the shape it has always had: `versions` holding the newest one, and `_count`. */
+function asFileRow(row: CollectionRowOf<ReturnType<typeof ROW>>) {
+  const { versions, ...rest } = row;
+  return { ...rest, versions: versions.latest, _count: { versions: versions.total } };
+}
+
+/**
+ * The created row in the shape it has always had, `_count.versions` included: it is the revision's data
+ * and the audit entry's `after`. Every version is read, so their number is the length of the list.
+ */
+function asCreatedRow(row: CollectionRowOf<ReturnType<typeof CREATED>>) {
+  return { ...row, _count: { versions: row.versions.length } };
+}
+
+type FileRow = ReturnType<typeof asFileRow>;
 
 /**
  * The wire row.
@@ -207,37 +255,42 @@ function readFilters(request: Request): FileListFilters {
   };
 }
 
-function buildWhere(query: FileListFilters, now: Date): Prisma.FileAssetWhereInput {
-  // The recycle bin belongs to /studio/recycle-bin. An entry listed here is one that can be downloaded.
-  const where: Prisma.FileAssetWhereInput = { deletedAt: null };
-  const and: Prisma.FileAssetWhereInput[] = [];
+/** One condition of the list's filter. Every one of them must hold. */
+type FileClause = (
+  file: ModelAccessor<Contract, "FileAsset", "public">,
+  tools: ModelCallbackTools<Contract, "FileAsset", "public">
+) => Condition<Contract>;
 
-  if (query.category) where.category = query.category;
+function matchingFiles(query: FileListFilters, now: Date) {
+  const clauses: FileClause[] = [];
+  const { category, q } = query;
 
-  if (query.q && query.q.length > 0) {
-    and.push({
-      OR: [
-        { title: { contains: query.q, mode: "insensitive" } },
-        { description: { contains: query.q, mode: "insensitive" } },
+  if (category) clauses.push((file) => file.category.eq(category));
+
+  if (q && q.length > 0) {
+    clauses.push((file) =>
+      or(
+        file.title.ilike(contains(q)),
+        file.description.ilike(contains(q)),
         // The stored filename too: somebody searching for "bagru-corpus-v2.csv" is searching for the
         // thing they downloaded, not for the title an editor gave it.
-        { versions: { some: { fileName: { contains: query.q, mode: "insensitive" } } } }
-      ]
-    });
+        file.versions.some((version) => version.fileName.ilike(contains(q)))
+      )
+    );
   }
 
   if (query.visibility === "public") {
     // "Anyone can download it" is BOTH conditions. A public file past its date is not public, and
     // listing it as though it were is how an embargo is believed to have lapsed when it has not.
-    and.push({ isPublic: true, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] });
+    clauses.push((file) => and(file.isPublic.eq(true), or(file.expiresAt.isNull(), file.expiresAt.gt(now))));
   } else if (query.visibility === "private") {
-    and.push({ isPublic: false });
+    clauses.push((file) => file.isPublic.eq(false));
   } else if (query.visibility === "expired") {
-    and.push({ expiresAt: { lte: now } });
+    clauses.push((file) => file.expiresAt.lte(now));
   }
 
-  if (and.length > 0) where.AND = and;
-  return where;
+  // The recycle bin belongs to /studio/recycle-bin. An entry listed here is one that can be downloaded.
+  return clauses.reduce((files, clause) => files.where(clause), db.orm.public.FileAsset.where({ deletedAt: null }));
 }
 
 export const GET = route(async (request: Request) => {
@@ -248,18 +301,23 @@ export const GET = route(async (request: Request) => {
 
   const query = readFilters(request);
   const now = new Date();
-  const where = buildWhere(query, now);
+  const matching = matchingFiles(query, now);
 
-  const total = await prisma.fileAsset.count({ where });
+  const { total } = await matching.aggregate((count) => ({ total: count.count() }));
 
   if (query.sort === "size") {
     // See SIZE_SORT_CAP. The ids are ordered here and the page is then read in that order.
-    const candidates = await prisma.fileAsset.findMany({
-      where,
-      select: { id: true, versions: { select: { byteSize: true }, orderBy: { version: "desc" }, take: 1 } },
-      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
-      take: SIZE_SORT_CAP
-    });
+    const candidates = await matching
+      .select("id")
+      .include("versions", (versions) =>
+        versions
+          .orderBy((version) => version.version.desc())
+          .limit(1)
+          .select("byteSize")
+      )
+      .orderBy([(file) => file.updatedAt.desc(), (file) => file.id.asc()])
+      .limit(SIZE_SORT_CAP)
+      .all();
 
     const ordered = candidates
       .map((entry) => ({ id: entry.id, byteSize: entry.versions[0]?.byteSize ?? 0 }))
@@ -274,11 +332,10 @@ export const GET = route(async (request: Request) => {
       )
       .slice((query.page - 1) * query.pageSize, query.page * query.pageSize);
 
-    const rows = await prisma.fileAsset.findMany({
-      where: { id: { in: ordered.map((entry) => entry.id) } },
-      select: ROW_SELECT
-    });
-    const byId = new Map(rows.map((row) => [row.id, row]));
+    const rows = await db.orm.public.FileAsset.where((file) => file.id.in(ordered.map((entry) => entry.id)))
+      .with(ROW)
+      .all();
+    const byId = new Map(rows.map((row) => [row.id, asFileRow(row)]));
 
     return ok({
       items: ordered
@@ -300,23 +357,19 @@ export const GET = route(async (request: Request) => {
     });
   }
 
-  const orderBy: Prisma.FileAssetOrderByWithRelationInput[] =
-    query.sort === "title"
-      ? [{ title: query.dir }, { id: "asc" }]
-      : query.sort === "downloads"
-        ? [{ downloadCount: query.dir }, { id: "asc" }]
-        : [{ updatedAt: query.dir }, { id: "asc" }];
+  // The chosen column, then `id` ascending whatever the direction, so the order is total.
+  const column = query.sort === "title" ? "title" : query.sort === "downloads" ? "downloadCount" : "updatedAt";
+  const direction = query.dir;
 
-  const rows = await prisma.fileAsset.findMany({
-    where,
-    orderBy,
-    skip: (query.page - 1) * query.pageSize,
-    take: query.pageSize,
-    select: ROW_SELECT
-  });
+  const rows = await matching
+    .orderBy([(file) => file[column][direction](), (file) => file.id.asc()])
+    .offset((query.page - 1) * query.pageSize)
+    .limit(query.pageSize)
+    .with(ROW)
+    .all();
 
   return ok({
-    items: rows.map(toRow),
+    items: rows.map((row) => toRow(asFileRow(row))),
     total,
     page: query.page,
     pageSize: query.pageSize,
@@ -380,10 +433,7 @@ export const POST = route(async (request: NextRequest) => {
     );
   }
 
-  const alreadyUsed = await prisma.fileVersion.findUnique({
-    where: { objectKey },
-    select: { fileId: true }
-  });
+  const alreadyUsed = await db.orm.public.FileVersion.where({ objectKey }).select("fileId").first();
   if (alreadyUsed) {
     throw badRequest("That upload has already been registered as a file. Reload the file store to see it.");
   }
@@ -400,9 +450,7 @@ export const POST = route(async (request: NextRequest) => {
 
   const slug = await freeFileSlug(body.title);
 
-  const created = await mutateWithHistory<
-    Prisma.FileAssetGetPayload<{ select: typeof ROW_SELECT & { versions: typeof VERSION_SELECT } }>
-  >(
+  const created = await mutateWithHistory<ReturnType<typeof asCreatedRow>>(
     auditContext(request, { id: user.id, email: user.email }),
     {
       action: "CREATE",
@@ -411,18 +459,18 @@ export const POST = route(async (request: NextRequest) => {
       summary: "Added to the file store"
     },
     async (tx) => {
-      const file = await tx.fileAsset.create({
-        data: {
-          title: body.title,
-          slug,
-          description: body.description?.trim() || null,
-          category: body.category?.trim() || null,
-          // PRIVATE until somebody says otherwise. A dataset that becomes public because that is the
-          // default is a disclosure nobody decided to make.
-          isPublic: false,
-          uploaderId: user.id,
-          versions: {
-            create: {
+      const entry = await tx.orm.public.FileAsset.select("id").create({
+        title: body.title,
+        slug,
+        description: body.description?.trim() || null,
+        category: body.category?.trim() || null,
+        // PRIVATE until somebody says otherwise. A dataset that becomes public because that is the
+        // default is a disclosure nobody decided to make.
+        isPublic: false,
+        uploaderId: user.id,
+        versions: (versions) =>
+          versions.create([
+            {
               version: 1,
               objectKey,
               fileName: body.fileName,
@@ -431,10 +479,10 @@ export const POST = route(async (request: NextRequest) => {
               checksum,
               notes: body.notes?.trim() || null
             }
-          }
-        },
-        select: { ...ROW_SELECT, versions: VERSION_SELECT }
+          ])
       });
+      // Read back inside the same transaction, which is the only place the new row exists yet.
+      const file = asCreatedRow(await tx.orm.public.FileAsset.where({ id: entry.id }).with(CREATED).firstOrThrow());
 
       // The index row joins the same transaction as the write it describes, so a rolled-back save cannot
       // leave a search result pointing at content that does not exist (lib/search/index.ts).

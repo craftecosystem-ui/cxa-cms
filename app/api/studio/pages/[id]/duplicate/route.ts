@@ -1,12 +1,13 @@
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { Page } from "@/lib/models";
 import { normalisePageSlug, pagePath } from "@/lib/pages";
 import { canManageStructure } from "@/lib/permissions";
+import { startsWith } from "@/lib/sql";
 import { buildAuditContext, found, isUniqueViolation, reindexPage } from "@/lib/studio/crud";
 import { slugify } from "@/lib/utils";
 
@@ -25,7 +26,7 @@ import { slugify } from "@/lib/utils";
  *     share one; and an address chosen by asking the reader would make "duplicate" a form rather than a
  *     button. `about` becomes `about-copy`, then `about-copy-2`. The check is a check and not a guarantee
  *     — two people duplicating the same page in the same second both pass it — which is why the unique
- *     index is the backstop and P2002 is answered as a sentence naming what to do.
+ *     index is the backstop and a unique violation is answered as a sentence naming what to do.
  *
  *  3. **ALL OF IT IS ONE TRANSACTION.** `PageSection.pageId` is a foreign key, so the blocks cannot exist
  *     before the page; and a page created without its blocks is the failure mode this endpoint exists to
@@ -97,40 +98,40 @@ const paramsSchema = z.object({
 });
 
 /** Everything the copy carries over, plus what the audit trail and the response need to read. */
-const SOURCE_SELECT = {
-  id: true,
-  title: true,
-  slug: true,
-  navLabel: true,
-  seoTitle: true,
-  seoDescription: true,
-  seoImageId: true,
-  seoNoIndex: true,
-  sortOrder: true
-} as const;
+const SOURCE_COLUMNS = [
+  "id",
+  "title",
+  "slug",
+  "navLabel",
+  "seoTitle",
+  "seoDescription",
+  "seoImageId",
+  "seoNoIndex",
+  "sortOrder"
+] as const;
 
-const COPY_SELECT = {
-  id: true,
-  title: true,
-  slug: true,
-  navLabel: true,
-  status: true,
-  publishedAt: true,
-  publishAt: true,
-  unpublishAt: true,
-  seoTitle: true,
-  seoDescription: true,
-  seoImageId: true,
-  seoNoIndex: true,
-  canonicalUrl: true,
-  isSystem: true,
-  sortOrder: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} as const;
+const COPY_COLUMNS = [
+  "id",
+  "title",
+  "slug",
+  "navLabel",
+  "status",
+  "publishedAt",
+  "publishAt",
+  "unpublishAt",
+  "seoTitle",
+  "seoDescription",
+  "seoImageId",
+  "seoNoIndex",
+  "canonicalUrl",
+  "isSystem",
+  "sortOrder",
+  "createdAt",
+  "updatedAt",
+  "deletedAt"
+] as const;
 
-type CopyRow = Prisma.PageGetPayload<{ select: typeof COPY_SELECT }>;
+type CopyRow = Pick<Page, (typeof COPY_COLUMNS)[number]>;
 
 /**
  * The address base a copy hangs off.
@@ -163,18 +164,16 @@ export const POST = route(async (request: Request, context: { params: Promise<{ 
    * nothing on either row to say where it came from. Restoring it first is one click and leaves a trail.
    */
   const source = found(
-    await prisma.page.findFirst({
-      where: { id, deletedAt: null },
-      select: {
-        ...SOURCE_SELECT,
-        sections: {
+    await db.orm.public.Page.where({ id, deletedAt: null })
+      .select(...SOURCE_COLUMNS)
+      .include("sections", (blocks) =>
+        blocks
           // Ordered in SQL. `position` is dense and unique per page, so this ordering is total — and the
           // copy has to come out in the same order or the new page reads as a different page.
-          orderBy: { position: "asc" },
-          select: { type: true, position: true, label: true, data: true, isVisible: true }
-        }
-      }
-    }),
+          .orderBy((block) => block.position.asc())
+          .select("type", "position", "label", "data", "isVisible")
+      )
+      .first(),
     "That page"
   );
 
@@ -186,16 +185,14 @@ export const POST = route(async (request: Request, context: { params: Promise<{ 
   /**
    * The candidate addresses, checked in ONE query.
    *
-   * `startsWith` rather than fifty round trips, and it deliberately catches soft-deleted pages too: a row
+   * One prefix match rather than fifty round trips, and it deliberately catches soft-deleted pages too: a row
    * in the recycle bin still holds its slug and the unique index still refuses a second one, so a candidate
    * that looks free because it is "deleted" would fail the insert with nothing on screen explaining it.
    */
   const taken = new Set(
     (
-      await prisma.page.findMany({
-        where: { slug: { startsWith: base } },
-        select: { slug: true }
-      })
+      // `startsWith` escapes `%` and `_`, as Prisma 7's `startsWith` did, so the prefix matches only itself.
+      await db.orm.public.Page.where((row) => row.slug.like(startsWith(base))).select("slug").all()
     ).map((row) => row.slug)
   );
 
@@ -228,35 +225,32 @@ export const POST = route(async (request: Request, context: { params: Promise<{ 
         summary: `Copied from “${page.title}” (${pagePath(page.slug)})`
       },
       async (tx) => {
-        const row = await tx.page.create({
-          data: {
-            title,
-            slug,
-            navLabel: page.navLabel,
-            // Promise 1. Written out rather than left to the column defaults, so the intent is legible at
-            // the one place it matters.
-            status: "DRAFT",
-            publishedAt: null,
-            publishAt: null,
-            unpublishAt: null,
-            seoTitle: page.seoTitle,
-            seoDescription: page.seoDescription,
-            seoImageId: page.seoImageId,
-            seoNoIndex: page.seoNoIndex,
-            // See the header: never carried over.
-            canonicalUrl: null,
-            isSystem: false,
-            sortOrder: page.sortOrder
-          },
-          select: COPY_SELECT
+        const row: CopyRow = await tx.orm.public.Page.select(...COPY_COLUMNS).create({
+          title,
+          slug,
+          navLabel: page.navLabel,
+          // Promise 1. Written out rather than left to the column defaults, so the intent is legible at
+          // the one place it matters.
+          status: "DRAFT",
+          publishedAt: null,
+          publishAt: null,
+          unpublishAt: null,
+          seoTitle: page.seoTitle,
+          seoDescription: page.seoDescription,
+          seoImageId: page.seoImageId,
+          seoNoIndex: page.seoNoIndex,
+          // See the header: never carried over.
+          canonicalUrl: null,
+          isSystem: false,
+          sortOrder: page.sortOrder
         });
 
         if (sections.length > 0) {
           // One statement for every block. The source's positions are dense and unique per page and this
           // page has no other blocks, so there is nothing for `@@unique([pageId, position])` to collide
           // with and no two-pass renumbering to do.
-          await tx.pageSection.createMany({
-            data: sections.map((block) => ({
+          await tx.orm.public.PageSection.createAndCount(
+            sections.map((block) => ({
               pageId: row.id,
               type: block.type,
               position: block.position,
@@ -264,10 +258,10 @@ export const POST = route(async (request: Request, context: { params: Promise<{ 
               // Copied verbatim. It was validated against its own schema when it was saved on the original,
               // and re-parsing it here would silently rewrite a payload an editor is looking at on the page
               // they asked to copy.
-              data: block.data as Prisma.InputJsonValue,
+              data: block.data,
               isVisible: block.isVisible
             }))
-          });
+          );
         }
 
         // A page's searchable text is built from the words in its blocks, so this runs after they exist and

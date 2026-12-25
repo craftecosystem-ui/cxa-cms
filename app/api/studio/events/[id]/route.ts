@@ -1,15 +1,17 @@
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { patchOf, z } from "@/lib/zod";
 import { isExternalHref, richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
-import { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, noContent, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability, requireUser } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { db } from "@/lib/db";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
+import type { CoeEvent } from "@/lib/models";
 import { replaceEventMedia, replaceEventSpeakers } from "@/lib/studio/ordered-links";
 import { canAccessStudio, holdsLiveEditForReview } from "@/lib/permissions";
 import { holdLiveEdit } from "@/lib/pending-edits";
+import { EVENT_INDEX } from "@/lib/search/reindex-queue";
 import {
   assertResearchAreaExists,
   assertScopedRemoval,
@@ -50,8 +52,9 @@ import {
  * "delete everything and re-create it" replacement would therefore quietly wipe every speaker's role and
  * every caption each time somebody re-ordered the list.
  *
- * So the replacement is: delete the rows that are no longer wanted, then UPSERT the ones that are, writing
- * only the position. A row that survives keeps its other columns.
+ * So the replacement is: delete the rows that are no longer wanted, then insert the new ones and write the
+ * position onto every one that is listed (lib/studio/ordered-links.ts). A row that survives keeps its other
+ * columns.
  *
  * THE AGENDA IS THE EXCEPTION, and it is deliberate: agenda lines have no identity of their own in the
  * editor (no id crosses the wire), so there is nothing to match an existing row against. They are replaced
@@ -167,47 +170,47 @@ const eventBodySchema = z.object({
   isFeatured: z.boolean()
 });
 
-const EVENT_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  summary: true,
-  body: true,
-  mode: true,
-  venue: true,
-  address: true,
-  latitude: true,
-  longitude: true,
-  onlineUrl: true,
-  startsAt: true,
-  endsAt: true,
-  registrationUrl: true,
-  registrationOpensAt: true,
-  registrationClosesAt: true,
-  capacity: true,
-  isRegistrationOpen: true,
-  coverId: true,
+const EVENT_COLUMNS = [
+  "id",
+  "slug",
+  "title",
+  "subtitle",
+  "summary",
+  "body",
+  "mode",
+  "venue",
+  "address",
+  "latitude",
+  "longitude",
+  "onlineUrl",
+  "startsAt",
+  "endsAt",
+  "registrationUrl",
+  "registrationOpensAt",
+  "registrationClosesAt",
+  "capacity",
+  "isRegistrationOpen",
+  "coverId",
   // Selected beside the cover it frames, so the editor reads back what it saved and a revision holds the
   // framing as well as the photograph.
-  coverScreens: true,
-  researchAreaId: true,
-  status: true,
-  publishedAt: true,
-  isFeatured: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} as const;
+  "coverScreens",
+  "researchAreaId",
+  "status",
+  "publishedAt",
+  "isFeatured",
+  "createdAt",
+  "updatedAt",
+  "deletedAt"
+] as const;
 
-type EventRow = Prisma.CoeEventGetPayload<{ select: typeof EVENT_SELECT }>;
+type EventRow = Pick<CoeEvent, (typeof EVENT_COLUMNS)[number]>;
 
 // The shared renderable list plus the two columns the studio picker shows beside the thumbnail.
-const MEDIA_SELECT = {
-  ...MEDIA_IMAGE_SELECT_WITH_ID,
-  kind: true,
-  fileName: true
-} as const;
+const MEDIA = db.orm.public.MediaAsset.fragment((asset) =>
+  asset
+    .select("id", "kind", "fileName", ...MEDIA_IMAGE_COLUMNS)
+    .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -218,57 +221,41 @@ export const GET = route(async (request: Request, context: RouteContext) => {
   const { id } = await context.params;
 
   const event = found(
-    await prisma.coeEvent.findUnique({
-      where: { id },
-      select: {
-        ...EVENT_SELECT,
-        cover: { select: MEDIA_SELECT },
-        agenda: {
-          orderBy: { position: "asc" },
-          select: {
-            id: true,
-            title: true,
-            detail: true,
-            speaker: true,
-            startsAt: true,
-            endsAt: true,
-            position: true
-          }
-        },
-        speakers: {
-          orderBy: { position: "asc" },
-          select: {
-            position: true,
-            role: true,
-            person: { select: { id: true, name: true, slug: true, designation: true } }
-          }
-        },
-        media: {
-          orderBy: { position: "asc" },
+    await db.orm.public.CoeEvent.where({ id })
+      .select(...EVENT_COLUMNS)
+      .include("cover", (cover) => cover.with(MEDIA))
+      .include("agenda", (agenda) =>
+        agenda
+          .orderBy((item) => item.position.asc())
+          .select("id", "title", "detail", "speaker", "startsAt", "endsAt", "position")
+      )
+      .include("speakers", (speakers) =>
+        speakers
+          .orderBy((speaker) => speaker.position.asc())
+          .select("position", "role")
+          .include("person", (person) => person.select("id", "name", "slug", "designation"))
+      )
+      .include("media", (media) =>
+        media
+          .orderBy((item) => item.position.asc())
           // The framing rides in the same select as the picture it frames, and `assetId` with it — a
           // framing is resolved by id, and this row has no other reference to the photograph.
-          select: {
-            position: true,
-            caption: true,
-            assetId: true,
-            assetScreens: true,
-            asset: { select: MEDIA_SELECT }
-          }
-        },
-        tags: { select: { tag: { select: { id: true, name: true, slug: true } } } },
-        _count: { select: { registrations: true } }
-      }
-    }),
+          .select("position", "caption", "assetId", "assetScreens")
+          .include("asset", (asset) => asset.with(MEDIA))
+      )
+      .include("tags", (tags) => tags.select("tagId").include("tag", (tag) => tag.select("id", "name", "slug")))
+      .include("registrations", (registrations) => registrations.count())
+      .first(),
     "That event"
   );
 
-  const { tags, _count, ...row } = event;
+  const { tags, registrations, ...row } = event;
 
   return ok({
     event: {
       ...row,
       tags: tags.map((link) => link.tag),
-      registrationCount: _count.registrations
+      registrationCount: registrations
     }
   });
 });
@@ -283,7 +270,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   const body = await parseStudioJson(request, patchOf(eventBodySchema));
 
   const existing = found(
-    await prisma.coeEvent.findFirst({ where: { id, deletedAt: null }, select: EVENT_SELECT }),
+    await db.orm.public.CoeEvent.where({ id, deletedAt: null }).select(...EVENT_COLUMNS).first(),
     "That event"
   );
   assertVerticalWrite(user, "event", existing, body.researchAreaId);
@@ -294,7 +281,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   if (slug !== existing.slug) await assertSlugAvailable("event", slug, id);
 
   if (body.coverId !== undefined) {
-    await assertMediaAvailable(prisma, body.coverId, { field: "coverId", what: "cover picture" });
+    await assertMediaAvailable(db, body.coverId, { field: "coverId", what: "cover picture" });
   }
 
   // Merged with what is stored: a PATCH that moves only the finishing time must still be checked against
@@ -339,15 +326,13 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
         summary: slug !== existing.slug ? `Address changed from /${existing.slug}` : null
       },
       async (tx) => {
-        const row = await tx.coeEvent.update({
-          where: { id },
-          data: {
+        const row = await tx.orm.public.CoeEvent.where({ id })
+          .select(...EVENT_COLUMNS)
+          .updateFirst({
             ...(body.title !== undefined ? { title: body.title } : {}),
             ...(body.subtitle !== undefined ? { subtitle: body.subtitle } : {}),
             ...(body.summary !== undefined ? { summary: body.summary } : {}),
-            ...(doc !== undefined
-              ? { body: doc === null ? Prisma.JsonNull : (doc as unknown as Prisma.InputJsonValue) }
-              : {}),
+            ...(doc !== undefined ? { body: doc === null ? null : (doc as unknown as JsonValue) } : {}),
             ...(body.mode !== undefined ? { mode: body.mode } : {}),
             ...(body.venue !== undefined ? { venue: body.venue } : {}),
             ...(body.address !== undefined ? { address: body.address } : {}),
@@ -371,33 +356,25 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
             ...(body.researchAreaId !== undefined ? { researchAreaId: body.researchAreaId } : {}),
             /**
              * Written through exactly like the picture id beside it. `undefined` is "the form did not send
-             * it, leave the column alone" and `null` is "the editor cleared it" — which in Prisma has to be
-             * `Prisma.JsonNull` rather than `null`, because on a Json column `null` means "ignore this
-             * field" and the framing would never clear.
+             * it, leave the column alone" and `null` is "the editor cleared it", stored as SQL NULL.
              */
             ...(body.coverScreens !== undefined
-              ? {
-                  coverScreens:
-                    body.coverScreens === null
-                      ? Prisma.JsonNull
-                      : (body.coverScreens as unknown as Prisma.InputJsonValue)
-                }
+              ? { coverScreens: body.coverScreens === null ? null : (body.coverScreens as unknown as JsonValue) }
               : {}),
             ...(body.isFeatured !== undefined ? { isFeatured: body.isFeatured } : {}),
             slug,
             status: transition.status,
             ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {})
-          },
-          select: EVENT_SELECT
-        });
+          });
+        if (!row) throw new Error(`The event ${id} disappeared while it was being saved.`);
 
         if (body.agenda !== undefined) {
           // Replaced outright: an agenda line carries no id, so there is nothing to match against — and it
           // holds nothing the editor did not send. See the header.
-          await tx.eventAgendaItem.deleteMany({ where: { eventId: id } });
+          await tx.orm.public.EventAgendaItem.where({ eventId: id }).deleteAndCount();
           if (body.agenda.length > 0) {
-            await tx.eventAgendaItem.createMany({
-              data: body.agenda.map((item, index) => ({
+            await tx.orm.public.EventAgendaItem.createAndCount(
+              body.agenda.map((item, index) => ({
                 eventId: id,
                 title: item.title,
                 detail: item.detail,
@@ -406,7 +383,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
                 endsAt: item.endsAt,
                 position: index
               }))
-            });
+            );
           }
         }
 
@@ -415,33 +392,16 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
 
         if (body.tags !== undefined) {
           const tagIds = await resolveTagIds(tx, body.tags);
-          await tx.eventTag.deleteMany({ where: { eventId: id } });
+          await tx.orm.public.EventTag.where({ eventId: id }).deleteAndCount();
           if (tagIds.length > 0) {
-            await tx.eventTag.createMany({
-              data: tagIds.map((tagId) => ({ eventId: id, tagId })),
-              skipDuplicates: true
-            });
+            await tx.orm.public.EventTag.createAndCount(
+              tagIds.map((tagId) => ({ eventId: id, tagId })),
+              { onConflict: "skip" }
+            );
           }
         }
 
-        const indexable = await tx.coeEvent.findUnique({
-          where: { id },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            subtitle: true,
-            summary: true,
-            body: true,
-            mode: true,
-            venue: true,
-            address: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true,
-            tags: { select: { tag: { select: { name: true } } } }
-          }
-        });
+        const indexable = await tx.orm.public.CoeEvent.where({ id }).with(EVENT_INDEX).first();
         if (indexable) await syncSearchDocument(tx, "event", indexable);
 
         return row;
@@ -462,10 +422,9 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
   const { id } = await context.params;
 
   const existing = found(
-    await prisma.coeEvent.findUnique({
-      where: { id },
-      select: { id: true, title: true, slug: true, startsAt: true, deletedAt: true, status: true, researchAreaId: true }
-    }),
+    await db.orm.public.CoeEvent.where({ id })
+      .select("id", "title", "slug", "startsAt", "deletedAt", "status", "researchAreaId")
+      .first(),
     "That event"
   );
 
@@ -483,14 +442,13 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
       revise: false
     },
     async (tx) => {
-      const row = await tx.coeEvent.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-        select: { id: true, title: true, deletedAt: true }
-      });
+      const row = await tx.orm.public.CoeEvent.where({ id })
+        .select("id", "title", "deletedAt")
+        .updateFirst({ deletedAt: new Date() });
+      if (!row) throw new Error(`The event ${id} disappeared while it was being moved to the recycle bin.`);
 
       await dropSearchDocument(tx, "event", id);
-      await tx.contentLock.deleteMany({ where: { entityType: "CoeEvent", entityId: id } });
+      await tx.orm.public.ContentLock.where({ entityType: "CoeEvent", entityId: id }).deleteAndCount();
 
       return row;
     }
@@ -502,10 +460,10 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
 async function livePersonIds(ids: readonly string[]): Promise<string[]> {
   const wanted = [...new Set(ids.filter((id) => id.length > 0))];
   if (wanted.length === 0) return [];
-  const rows = await prisma.person.findMany({
-    where: { id: { in: wanted }, deletedAt: null },
-    select: { id: true }
-  });
+  const rows = await db.orm.public.Person.where((person) => person.id.in(wanted))
+    .where({ deletedAt: null })
+    .select("id")
+    .all();
   const live = new Set(rows.map((row) => row.id));
   return wanted.filter((id) => live.has(id));
 }
@@ -513,10 +471,10 @@ async function livePersonIds(ids: readonly string[]): Promise<string[]> {
 async function liveAssetIds(ids: readonly string[]): Promise<string[]> {
   const wanted = [...new Set(ids.filter((id) => id.length > 0))];
   if (wanted.length === 0) return [];
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: wanted }, deletedAt: null },
-    select: { id: true }
-  });
+  const rows = await db.orm.public.MediaAsset.where((asset) => asset.id.in(wanted))
+    .where({ deletedAt: null })
+    .select("id")
+    .all();
   const live = new Set(rows.map((row) => row.id));
   return wanted.filter((id) => live.has(id));
 }

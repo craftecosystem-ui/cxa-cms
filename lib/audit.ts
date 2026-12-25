@@ -1,12 +1,14 @@
 import "server-only";
-// `Prisma` is imported as a VALUE, not just a type: `Prisma.JsonNull` is a runtime sentinel. A
-// nullable Json column cannot be set with a plain `null` — Prisma rejects it, because `null` is
-// ambiguous between "JSON null" and "SQL NULL" and it refuses to guess.
-import { Prisma, type AuditAction } from "@prisma/client";
+import { SqlConnectionError, SqlQueryError } from "@prisma/orm-family-sql/errors";
+import { isStructuredError } from "@prisma/orm-postgres/runtime";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { generateId } from "@prisma/orm-framework/ids/runtime";
+
 import { ApiError } from "@/lib/api";
 import { hashAuditIp } from "@/lib/audit-ip";
 import { normaliseIp } from "@/lib/request-ip";
-import { prisma } from "@/lib/db";
+import { db, type DbClient } from "@/lib/db";
+import type { AuditAction } from "@/lib/enums";
 import type { SessionUser } from "@/lib/auth/current-user";
 import { notePublicReach, saveReach } from "@/lib/public-reach";
 
@@ -33,7 +35,7 @@ const CAN_BE_PRIVATE: ReadonlySet<string> = new Set(["Post", "Page"]);
  * anyway — "restore version 4" reads `after` from version 4 and writes it back.
  */
 
-export type TxClient = Prisma.TransactionClient;
+export type TxClient = DbClient;
 
 /**
  * The subset of a request an audit entry needs. Assembled once per route.
@@ -110,14 +112,13 @@ export function redact(value: unknown, depth = 0): unknown {
 /**
  * Redact, then coerce to something a nullable Json column accepts.
  *
- * `Prisma.JsonNull` writes a JSON `null` into the column; a bare `null` is a TYPE ERROR in Prisma
- * because it cannot tell "the JSON value null" from "SQL NULL". Every write of a Json field in this
- * codebase goes through here so that distinction is made in exactly one place.
+ * Nothing to record is SQL NULL. (Under Prisma 7 it was the JSON value `null`, `Prisma.JsonNull`; Prisma 8
+ * has one null, and the audit views read both as "nothing".)
  */
-function toJsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
+function toJsonColumn(value: unknown): JsonValue | null {
   const redacted = redact(value);
-  if (redacted === undefined) return Prisma.JsonNull;
-  return redacted as Prisma.InputJsonValue;
+  if (redacted === undefined) return null;
+  return redacted as JsonValue;
 }
 
 export interface AuditInput {
@@ -150,16 +151,22 @@ export async function writeAudit(
   context: AuditContext,
   input: AuditInput
 ): Promise<void> {
-  await tx.auditLog.create({ data: auditRowData(context, input) });
+  await tx.orm.public.AuditLog.create(auditRowData(context, input));
 }
+
+/** Four base-36 digits of place in a batch: see writeAuditMany. */
+const AUDIT_BATCH_LIMIT = 36 ** 4;
 
 /**
  * Write several audit entries on an existing transaction, in ONE statement.
  *
  * For a batch that changes many rows at once: one entry per row is still written, because "who changed MY
  * record" is the question the log is read for, but as one multi-row INSERT rather than a round trip per
- * row inside a transaction that is holding locks. The entries keep the order given (their ids are minted
- * in that order), which is the order the audit screen's `createdAt, id` tiebreak shows them in.
+ * row inside a transaction that is holding locks. The entries keep the order given, which is the order
+ * the audit screen's `createdAt, id` tiebreak shows them in: they share one `createdAt`, so their ids
+ * must sort in that order. Prisma 8 mints a random cuid2 for each row, which does not, so the ids are
+ * minted here: one cuid2's first 21 characters for the batch, then the entry's place in four base-36
+ * digits. Twenty-five lower-case characters starting with a letter, as every id in this table is.
  */
 export async function writeAuditMany(
   tx: TxClient,
@@ -167,7 +174,11 @@ export async function writeAuditMany(
   inputs: readonly AuditInput[]
 ): Promise<void> {
   if (inputs.length === 0) return;
-  await tx.auditLog.createMany({ data: inputs.map((input) => auditRowData(context, input)) });
+  if (inputs.length > AUDIT_BATCH_LIMIT) throw new Error(`An audit batch holds at most ${AUDIT_BATCH_LIMIT} entries.`);
+  const batch = generateId({ id: "cuid2" }).slice(0, 21);
+  await tx.orm.public.AuditLog.createAndCount(
+    inputs.map((input, index) => ({ id: `${batch}${index.toString(36).padStart(4, "0")}`, ...auditRowData(context, input) }))
+  );
 }
 
 /**
@@ -179,7 +190,7 @@ export async function writeAuditMany(
  */
 export async function recordEvent(context: AuditContext, input: AuditInput): Promise<void> {
   try {
-    await prisma.auditLog.create({ data: auditRowData(context, input) });
+    await db.orm.public.AuditLog.create(auditRowData(context, input));
   } catch (error) {
     console.error("[audit] could not record event", input.action, input.entityType, error);
   }
@@ -203,28 +214,26 @@ export async function writeRevision(
     authorId?: string | null;
   }
 ): Promise<number> {
-  const latest = await tx.revision.aggregate({
-    where: { entityType: input.entityType, entityId: input.entityId },
-    _max: { version: true }
-  });
-  const version = (latest._max.version ?? 0) + 1;
+  const latest = await tx.orm.public.Revision.where({
+    entityType: input.entityType,
+    entityId: input.entityId
+  }).aggregate((revisions) => ({ version: revisions.max("version") }));
+  const version = (latest.version ?? 0) + 1;
 
-  await tx.revision.create({
-    data: {
-      entityType: input.entityType,
-      entityId: input.entityId,
-      version,
-      data: (redact(input.data) ?? {}) as Prisma.InputJsonValue,
-      summary: input.summary ?? null,
-      authorId: input.authorId ?? null
-    }
+  await tx.orm.public.Revision.create({
+    entityType: input.entityType,
+    entityId: input.entityId,
+    version,
+    data: (redact(input.data) ?? {}) as JsonValue,
+    summary: input.summary ?? null,
+    authorId: input.authorId ?? null
   });
 
   return version;
 }
 
 /**
- * The Prisma failures that mean "the database did not get to it", not "the change was rejected".
+ * The database failures that mean "the database did not get to it", not "the change was rejected".
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * WHY THIS EXISTS. `toErrorResponse` (lib/api.ts) treats anything that is not an `ApiError` as a BUG
@@ -234,51 +243,51 @@ export async function writeRevision(
  * an editor whose only fault was a slow database hunting for a fault that did not exist, and it hid a
  * real, reproducible failure of the people board behind a shrug.
  *
- * So the handful of codes that mean "transient infrastructure" are translated by NAME into sentences
+ * So the handful of failures that mean "transient infrastructure" are translated by KIND into sentences
  * that say what happened and what to do. Everything else is left exactly as it was and still becomes
  * the generic 500 — this widens what the reader is told, never what a stranger can learn.
  *
  * EVERY ONE OF THESE IS SAFE TO PROMISE "NOTHING HAS BEEN CHANGED". They all abort the transaction
- * before it commits, and Postgres rolls back what was already issued inside it.
+ * before it commits, and Postgres rolls back what was already issued inside it (a transaction that ran
+ * out of time has its connection destroyed, which rolls it back the same way).
  *
- * The codes are read STRUCTURALLY, the way `prismaErrorCode` in lib/studio/crud.ts does, so this does
- * not depend on `instanceof` against a class that fails silently when two copies of the client are
- * resolved.
+ * The kinds are read STRUCTURALLY — Prisma 8's error `code`, the SQLSTATE of a `SqlQueryError`, the
+ * `SqlConnectionError` class's own `is()` — not by `instanceof`, which fails silently when two copies of
+ * the runtime are resolved. Prisma 7's codes are kept beside each kind, since the logs and the incident
+ * notes before Prisma 8 name them.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-const TRANSIENT_WRITE_FAILURES: Record<string, { status: number; message: string }> = {
-  // The interactive transaction outlived its window, or was already closed when a statement reached it.
-  P2028: {
+type TransientKind = "timeout" | "busy" | "conflict" | "unreachable" | "slow" | "closed";
+
+const TRANSIENT_WRITE_FAILURES: Record<TransientKind, { status: number; message: string }> = {
+  // The transaction outlived its window, or was already closed when a statement reached it. (P2028)
+  timeout: {
     status: 503,
     message:
       "The database took too long to answer, so nothing has been changed. This usually clears within a moment — try again."
   },
-  // No connection could be taken from the pool in time.
-  P2024: {
+  // No connection could be taken from the pool in time. (P2024)
+  busy: {
     status: 503,
     message:
       "The database was busy and this change never reached it, so nothing has been changed. Try again in a moment."
   },
-  // Two writes touched the same rows at once and Postgres broke the tie.
-  P2034: {
+  // Two writes touched the same rows at once and Postgres broke the tie. (P2034)
+  conflict: {
     status: 409,
     message:
       "Somebody else was saving at the same moment, so nothing has been changed. Try again — it should go through this time."
   },
-  // The connection died mid-flight: unreachable, timed out, or closed by the server.
-  P1001: {
+  // The connection died mid-flight: unreachable, timed out, or closed by the server. (P1001, P1002, P1008, P1017)
+  unreachable: {
     status: 503,
     message: "The database could not be reached, so nothing has been changed. Try again in a moment."
   },
-  P1002: {
+  slow: {
     status: 503,
     message: "The database did not answer in time, so nothing has been changed. Try again in a moment."
   },
-  P1008: {
-    status: 503,
-    message: "The database did not answer in time, so nothing has been changed. Try again in a moment."
-  },
-  P1017: {
+  closed: {
     status: 503,
     message:
       "The connection to the database closed while this was being saved, so nothing has been changed. Try again in a moment."
@@ -286,12 +295,47 @@ const TRANSIENT_WRITE_FAILURES: Record<string, { status: number; message: string
 };
 
 /**
- * "No connection could be taken from the pool in time" — `P2024` in Prisma 6. Under Prisma 7 the pool is
- * node-postgres's (lib/prisma-adapter.ts), and it rejects with a plain `Error` carrying no code, only
- * this message — matched here so the reader still gets the P2024 sentence, not a generic 500.
+ * "No connection could be taken from the pool in time". The pool is node-postgres's (lib/prisma-adapter.ts),
+ * and it rejects with a plain `Error` carrying no code, only this message, which Prisma 8 keeps when it
+ * wraps it in a `SqlConnectionError` — matched here so the reader still gets the "busy" sentence.
  */
 function poolTimeout(error: object): boolean {
   return error instanceof Error && error.message.includes("timeout exceeded when trying to connect");
+}
+
+/** The network error codes under a failed connection that mean the server was never reached. */
+const UNREACHABLE_CAUSES = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH"]);
+
+function transientKind(error: object): TransientKind | null {
+  /*
+    The driver's error comes first, then whatever wraps it. A failure at COMMIT reaches the caller as
+    `RUNTIME.TRANSACTION_COMMIT_FAILED` with the SqlQueryError or SqlConnectionError as its `cause`, so the
+    wrapper is unwrapped before it is judged, and the SQL classes are tested before the structured
+    runtime codes: an error of one kind is classified by the most specific thing it says.
+  */
+  for (let current: unknown = error, depth = 0; typeof current === "object" && current !== null && depth < 5; depth += 1) {
+    if (poolTimeout(current)) return "busy";
+    if (SqlQueryError.is(current)) {
+      // serialization_failure and deadlock_detected: the database chose this write to give way.
+      if (current.sqlState === "40001" || current.sqlState === "40P01") return "conflict";
+      // query_canceled: a statement timeout on the server.
+      if (current.sqlState === "57014") return "slow";
+      return null;
+    }
+    if (SqlConnectionError.is(current)) {
+      if (poolTimeout(current.cause ?? {})) return "busy";
+      const cause = (current.cause as { code?: unknown } | undefined)?.code;
+      if (typeof cause === "string" && UNREACHABLE_CAUSES.has(cause)) return "unreachable";
+      if (cause === "ETIMEDOUT") return "slow";
+      return "closed";
+    }
+    if (isStructuredError(current)) {
+      if (current.code === "RUNTIME.TRANSACTION_TIMEOUT" || current.code === "RUNTIME.TRANSACTION_CLOSED") return "timeout";
+      if (current.code !== "RUNTIME.TRANSACTION_COMMIT_FAILED") return null;
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+  return null;
 }
 
 /**
@@ -302,15 +346,13 @@ export function asWriteFailure(error: unknown): unknown {
   if (error instanceof ApiError) return error;
   if (typeof error !== "object" || error === null) return error;
 
-  const code = poolTimeout(error) ? "P2024" : (error as { code?: unknown }).code;
-  if (typeof code !== "string") return error;
+  const kind = transientKind(error);
+  if (!kind) return error;
 
-  const known = TRANSIENT_WRITE_FAILURES[code];
-  if (!known) return error;
-
+  const known = TRANSIENT_WRITE_FAILURES[kind];
   // Still logged: "the database was slow" is a fact an operator wants to see accumulating, and the
   // reader's sentence deliberately carries none of the detail.
-  console.error(`[audit] transient write failure ${code}`, error);
+  console.error(`[audit] transient write failure ${kind}`, error);
   return new ApiError(known.status, known.message, { code: "write_failed", cause: error });
 }
 
@@ -337,7 +379,7 @@ export async function mutateWithHistory<T>(
   mutate: (tx: TxClient) => Promise<{ id: string } & Record<string, unknown>>
 ): Promise<T> {
   try {
-    return await prisma.$transaction(async (tx) => {
+    return await db.transaction(async (tx) => {
       const result = await mutate(tx);
 
       // Whether this save touched anything a visitor can see — a draft's autosave did not, and must not
@@ -377,22 +419,14 @@ export async function mutateWithHistory<T>(
 
 /** The revision list for an entity, newest first. `data` is omitted — a history list does not need it. */
 export async function listRevisions(entityType: string, entityId: string, take = 50) {
-  return prisma.revision.findMany({
-    where: { entityType, entityId },
-    orderBy: { version: "desc" },
-    take,
-    select: {
-      id: true,
-      version: true,
-      summary: true,
-      createdAt: true,
-      author: { select: { id: true, name: true, email: true } }
-    }
-  });
+  return db.orm.public.Revision.where({ entityType, entityId })
+    .select("id", "version", "summary", "createdAt")
+    .include("author", (author) => author.select("id", "name", "email"))
+    .orderBy((revision) => revision.version.desc())
+    .limit(take)
+    .all();
 }
 
 export async function getRevision(entityType: string, entityId: string, version: number) {
-  return prisma.revision.findUnique({
-    where: { entityType_entityId_version: { entityType, entityId, version } }
-  });
+  return db.orm.public.Revision.where({ entityType, entityId, version }).first();
 }

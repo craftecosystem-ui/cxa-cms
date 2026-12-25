@@ -1,12 +1,13 @@
 import type { NextRequest } from "next/server";
-import { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 
 import { ApiError, assertSameOrigin, conflict, describeZodError, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
+import type { NewsletterIssue } from "@/lib/models";
 import { issueDeliveryCounts } from "@/lib/newsletter/issues";
 import {
-  ISSUE_SELECT,
+  ISSUE,
   IssuePatchBody,
   assertEditable,
   assertMayChangeScheduled,
@@ -42,7 +43,7 @@ const IssueSaveBody = IssuePatchBody.extend({
 });
 
 /** A design's fields, checked against that design. A problem is reported against the field it is in. */
-function storedTemplateData(template: DesignedTemplate, raw: unknown): Prisma.InputJsonValue {
+function storedTemplateData(template: DesignedTemplate, raw: unknown): JsonValue {
   const parsed = TEMPLATE_DATA_SCHEMAS[template].safeParse(raw ?? {});
   if (!parsed.success) {
     const { message, fieldErrors } = describeZodError(parsed.error);
@@ -51,7 +52,7 @@ function storedTemplateData(template: DesignedTemplate, raw: unknown): Prisma.In
       fieldErrors: Object.fromEntries(Object.entries(fieldErrors).map(([field, messages]) => [`templateData.${field}`, messages]))
     });
   }
-  return parsed.data as Prisma.InputJsonValue;
+  return parsed.data as JsonValue;
 }
 
 type Context = { params: Promise<{ id: string }> };
@@ -81,19 +82,22 @@ export const PATCH = route(async (request: NextRequest, context: Context) => {
     );
   }
 
-  const data: Prisma.NewsletterIssueUpdateInput = { updatedById: user.id };
+  const data: Pick<NewsletterIssue, "updatedById"> &
+    Partial<Pick<NewsletterIssue, "title" | "subject" | "preheader" | "body" | "template" | "templateData">> = {
+    updatedById: user.id
+  };
   if (body.title !== undefined) data.title = body.title;
   if (body.subject !== undefined) data.subject = body.subject;
   if (body.preheader !== undefined) {
     data.preheader = body.preheader && body.preheader.length > 0 ? body.preheader : null;
   }
-  if (body.body !== undefined) data.body = storedBody(body.body) ?? Prisma.DbNull;
+  if (body.body !== undefined) data.body = storedBody(body.body);
   if (body.template !== undefined || body.templateData !== undefined) {
     const template = body.template ?? before.template;
     data.template = template;
     data.templateData = isDesignedTemplate(template)
       ? storedTemplateData(template, body.templateData ?? before.templateData)
-      : Prisma.DbNull;
+      : null;
   }
 
   const updated = await mutateWithHistory<IssueRow>(
@@ -101,14 +105,14 @@ export const PATCH = route(async (request: NextRequest, context: Context) => {
     { action: "UPDATE", entityType: "NewsletterIssue", entityLabel: body.title ?? before.title, before },
     async (tx) => {
       // Guarded on the status, so a save that races a Send cannot change the words after they were queued.
-      const changed = await tx.newsletterIssue.updateMany({
-        where: { id, deletedAt: null, status: { in: issueStatusesEditableBy(user) } },
-        data: data as Prisma.NewsletterIssueUpdateManyMutationInput
-      });
-      if (changed.count === 0) {
+      const editable = issueStatusesEditableBy(user);
+      const changed = await tx.orm.public.NewsletterIssue.where({ id, deletedAt: null })
+        .where((row) => row.status.in(editable))
+        .updateAndCount(data);
+      if (changed === 0) {
         throw conflict("This issue was scheduled, sent or cancelled while you were editing it, so the change was not saved.");
       }
-      return tx.newsletterIssue.findUniqueOrThrow({ where: { id }, select: ISSUE_SELECT });
+      return tx.orm.public.NewsletterIssue.where({ id }).with(ISSUE).firstOrThrow();
     }
   );
 
@@ -132,12 +136,12 @@ export const DELETE = route(async (request: NextRequest, context: Context) => {
     buildAuditContext(request, user),
     { action: "DELETE", entityType: "NewsletterIssue", entityLabel: before.title, before, revise: false },
     async (tx) => {
-      const changed = await tx.newsletterIssue.updateMany({
-        where: { id, deletedAt: null, status: "DRAFT" },
-        data: { deletedAt: new Date(), updatedById: user.id }
+      const changed = await tx.orm.public.NewsletterIssue.where({ id, deletedAt: null, status: "DRAFT" }).updateAndCount({
+        deletedAt: new Date(),
+        updatedById: user.id
       });
-      if (changed.count === 0) throw conflict("This issue changed while you were looking at it. Reload and try again.");
-      return tx.newsletterIssue.findUniqueOrThrow({ where: { id }, select: ISSUE_SELECT });
+      if (changed === 0) throw conflict("This issue changed while you were looking at it. Reload and try again.");
+      return tx.orm.public.NewsletterIssue.where({ id }).with(ISSUE).firstOrThrow();
     }
   );
 

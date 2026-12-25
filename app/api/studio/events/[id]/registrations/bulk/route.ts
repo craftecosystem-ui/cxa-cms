@@ -1,9 +1,9 @@
 import { z } from "@/lib/zod";
-import type { RegistrationStatus } from "@prisma/client";
 
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { RegistrationStatus } from "@/lib/enums";
 import { applyRegistrationBatch, STATE_WORDS, type BatchResult } from "@/lib/events/registration-writes";
 import { canManageContent } from "@/lib/permissions";
 import { buildAuditContext, fieldProblem, found, parseStudioJson } from "@/lib/studio/crud";
@@ -132,10 +132,7 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   const ids = [...new Set(body.ids)];
 
   const event = found(
-    await prisma.coeEvent.findUnique({
-      where: { id },
-      select: { id: true, title: true, capacity: true }
-    }),
+    await db.orm.public.CoeEvent.where({ id }).select("id", "title", "capacity").first(),
     "That event"
   );
 

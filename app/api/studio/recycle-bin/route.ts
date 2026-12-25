@@ -1,12 +1,13 @@
 import { ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import type { Orderable } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
 import { mediaPurgeAfterDays } from "@/lib/env";
 import { canRestoreDeleted } from "@/lib/permissions";
 import { storageAvailable } from "@/lib/storage/client";
 import { formatBytes } from "@/lib/utils";
 
-import { BIN_META, deletedWhere, metaFor, type BinType } from "./kinds";
+import { BIN_META, inTheBin, metaFor, type BinType } from "./kinds";
 
 /**
  * The recycle bin: everything soft-deleted, listed in one answer.
@@ -70,6 +71,10 @@ interface BinRow {
   daysLeft: number | null;
 }
 
+function newestDeletedFirst(row: { readonly deletedAt: Orderable }) {
+  return row.deletedAt.desc();
+}
+
 /** Whole days to the deadline, floored at 0. Rounded UP, so "1 day left" means "not yet gone". */
 function daysUntil(deadline: Date, now: number): number {
   return Math.max(0, Math.ceil((deadline.getTime() - now) / (24 * 60 * 60 * 1000)));
@@ -82,10 +87,10 @@ export const GET = route(async () => {
   );
 
   const take = PER_TYPE_LIMIT + 1;
-  const orderBy = { deletedAt: "desc" as const };
+  const orm = db.orm.public;
 
   /**
-   * THIRTEEN NARROW READS IN ONE BATCH.
+   * THIRTEEN NARROW READS, ISSUED TOGETHER.
    *
    * Sequentially each would pay a full round trip, and on a pooled connection that is several seconds for
    * thirteen short lists. Each `select` is written out rather than generated, because the column that NAMES
@@ -105,20 +110,20 @@ export const GET = route(async () => {
     media,
     files,
     enquiries
-  ] = await prisma.$transaction([
-    prisma.page.findMany({ where: deletedWhere, orderBy, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.post.findMany({ where: deletedWhere, orderBy, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.person.findMany({ where: deletedWhere, orderBy, take, select: { id: true, name: true, designation: true, deletedAt: true } }),
-    prisma.project.findMany({ where: deletedWhere, orderBy, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.publication.findMany({ where: deletedWhere, orderBy, take, select: { id: true, title: true, year: true, deletedAt: true } }),
-    prisma.researchArea.findMany({ where: deletedWhere, orderBy, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.coeEvent.findMany({ where: deletedWhere, orderBy, take, select: { id: true, title: true, startsAt: true, deletedAt: true } }),
-    prisma.craft.findMany({ where: deletedWhere, orderBy, take, select: { id: true, name: true, slug: true, deletedAt: true } }),
-    prisma.galleryAlbum.findMany({ where: deletedWhere, orderBy, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.partner.findMany({ where: deletedWhere, orderBy, take, select: { id: true, name: true, category: true, deletedAt: true } }),
-    prisma.mediaAsset.findMany({ where: deletedWhere, orderBy, take, select: { id: true, fileName: true, byteSize: true, deletedAt: true } }),
-    prisma.fileAsset.findMany({ where: deletedWhere, orderBy, take, select: { id: true, title: true, slug: true, deletedAt: true } }),
-    prisma.contactSubmission.findMany({ where: deletedWhere, orderBy, take, select: { id: true, name: true, email: true, deletedAt: true } })
+  ] = await Promise.all([
+    orm.Page.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.Post.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.Person.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "name", "designation", "deletedAt").all(),
+    orm.Project.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.Publication.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "year", "deletedAt").all(),
+    orm.ResearchArea.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.CoeEvent.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "startsAt", "deletedAt").all(),
+    orm.Craft.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "name", "slug", "deletedAt").all(),
+    orm.GalleryAlbum.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.Partner.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "name", "category", "deletedAt").all(),
+    orm.MediaAsset.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "fileName", "byteSize", "deletedAt").all(),
+    orm.FileAsset.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "title", "slug", "deletedAt").all(),
+    orm.ContactSubmission.where(inTheBin).orderBy(newestDeletedFirst).limit(take).select("id", "name", "email", "deletedAt").all()
   ]);
 
   const windowDays = mediaPurgeAfterDays();

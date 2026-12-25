@@ -1,12 +1,13 @@
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageContent } from "@/lib/permissions";
-import { REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
+import { EVENT_INDEX, POST_INDEX, REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
+import { likeLiteral } from "@/lib/sql";
 import {
   assertSlugAvailable,
   buildAuditContext,
@@ -54,47 +55,35 @@ const patchBody = z.object({
   slug: slugSchema().optional()
 });
 
-const TAG_SELECT = { id: true, name: true, slug: true } as const satisfies Prisma.TagSelect;
+const TAG = db.orm.public.Tag.fragment((tag) => tag.select("id", "name", "slug"));
 
-type TagRow = Prisma.TagGetPayload<{ select: typeof TAG_SELECT }>;
-
-/** ⚠ A twin of the select in `news/[id]/route.ts`. A column missing here loses a field from the index. */
-const POST_INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  excerpt: true,
-  body: true,
-  mdx: true,
-  status: true,
-  publishedAt: true,
-  publishAt: true,
-  unpublishAt: true,
-  deletedAt: true,
-  category: { select: { name: true } },
-  tags: { select: { tag: { select: { name: true } } } }
-} as const satisfies Prisma.PostSelect;
-
-/** The columns `searchDocFromEvent` reads. `CoeEvent` has no `publishAt`, so publication state is `status`. */
-const EVENT_INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  summary: true,
-  body: true,
-  mode: true,
-  venue: true,
-  address: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true,
-  tags: { select: { tag: { select: { name: true } } } }
-} as const satisfies Prisma.CoeEventSelect;
+type TagRow = CollectionRowOf<ReturnType<typeof TAG>>;
 
 /**
- * Re-index everything that carries this tag, inside the caller's transaction.
+ * The tag with what uses it. `posts` and `events` are the JOIN tables, so each filter reaches through to the
+ * record itself: drafts counted, recycled records not — the numbers the taxonomy screen prints.
+ */
+const TAG_WITH_USES = db.orm.public.Tag.fragment((tag) =>
+  tag
+    .select("id", "name", "slug")
+    .include("posts", (links) => links.where((link) => link.post.some((post) => post.deletedAt.isNull())).count())
+    .include("events", (links) => links.where((link) => link.event.some((event) => event.deletedAt.isNull())).count())
+);
+
+/**
+ * The row a write inside the transaction touched. None is the race Prisma 7 threw on (the tag was removed
+ * by somebody else between the read above and the write), and it still throws, so the audit entry rolls
+ * back with it and the answer is the same 500.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The tag disappeared while it was being changed.");
+  return row;
+}
+
+/**
+ * Re-index everything that carries this tag, inside the caller's transaction, with `POST_INDEX` and
+ * `EVENT_INDEX` (lib/search/reindex-queue.ts) — the columns `searchDocFromPost` and `searchDocFromEvent`
+ * read. `CoeEvent` has no `publishAt`, so its publication state is `status`.
  *
  * Only LIVE records: a soft-deleted one is not in the index at all (lib/search/index.ts), so re-indexing it
  * would put a recycled article into public search results. One `now` for the whole batch, so a long run
@@ -104,14 +93,14 @@ async function reindexCarriers(
   tx: TxClient,
   tagId: string
 ): Promise<{ posts: number; events: number; truncated: boolean }> {
-  const postLinks = await tx.postTag.findMany({
-    where: { tagId, post: { deletedAt: null } },
-    select: { postId: true }
-  });
-  const eventLinks = await tx.eventTag.findMany({
-    where: { tagId, event: { deletedAt: null } },
-    select: { eventId: true }
-  });
+  const postLinks = await tx.orm.public.PostTag.where({ tagId })
+    .where((link) => link.post.some((post) => post.deletedAt.isNull()))
+    .select("postId")
+    .all();
+  const eventLinks = await tx.orm.public.EventTag.where({ tagId })
+    .where((link) => link.event.some((event) => event.deletedAt.isNull()))
+    .select("eventId")
+    .all();
 
   const truncated = postLinks.length > REINDEX_LIMIT || eventLinks.length > REINDEX_LIMIT;
   const postIds = postLinks.slice(0, REINDEX_LIMIT).map((link) => link.postId);
@@ -123,17 +112,14 @@ async function reindexCarriers(
 
   let posts = 0;
   if (postIds.length > 0) {
-    const rows = await tx.post.findMany({ where: { id: { in: postIds } }, select: POST_INDEX_SELECT });
+    const rows = await tx.orm.public.Post.where((post) => post.id.in(postIds)).with(POST_INDEX).all();
     for (const row of rows) await syncSearchDocument(tx, "post", row, now);
     posts = rows.length;
   }
 
   let events = 0;
   if (eventIds.length > 0) {
-    const rows = await tx.coeEvent.findMany({
-      where: { id: { in: eventIds } },
-      select: EVENT_INDEX_SELECT
-    });
+    const rows = await tx.orm.public.CoeEvent.where((event) => event.id.in(eventIds)).with(EVENT_INDEX).all();
     for (const row of rows) await syncSearchDocument(tx, "event", row, now);
     events = rows.length;
   }
@@ -168,34 +154,20 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   const { id } = await context.params;
   const body = await parseStudioJson(request, patchBody);
 
-  const existing = found(
-    await prisma.tag.findUnique({
-      where: { id },
-      select: {
-        ...TAG_SELECT,
-        _count: {
-          select: {
-            posts: { where: { post: { deletedAt: null } } },
-            events: { where: { event: { deletedAt: null } } }
-          }
-        }
-      }
-    }),
-    "That tag"
-  );
+  const existing = found(await db.orm.public.Tag.where({ id }).with(TAG_WITH_USES).first(), "That tag");
 
   const nextName = body.name ?? existing.name;
   const nextSlug = body.slug ?? existing.slug;
   const nameChanged = nextName !== existing.name;
   const slugChanged = nextSlug !== existing.slug;
-  const affectedArticles = existing._count.posts;
-  const affectedEvents = existing._count.events;
+  const affectedArticles = existing.posts;
+  const affectedEvents = existing.events;
 
   if (nameChanged) {
-    const sameName = await prisma.tag.findFirst({
-      where: { name: { equals: nextName, mode: "insensitive" }, id: { not: id } },
-      select: { name: true, slug: true }
-    });
+    const sameName = await db.orm.public.Tag.where((tag) => tag.name.ilike(likeLiteral(nextName)))
+      .where((tag) => tag.id.neq(id))
+      .select("name", "slug")
+      .first();
     if (sameName) {
       throw conflict(
         `There is already a tag called “${sameName.name}”, at /news/tag/${sameName.slug}. Two tags with the same name cannot be told apart when an author is writing, so choose a different name — or merge this one into that one.`
@@ -243,14 +215,14 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
         revise: false
       },
       async (tx) => {
-        const row = await tx.tag.update({
-          where: { id },
-          data: {
-            ...(nameChanged ? { name: nextName } : {}),
-            ...(slugChanged ? { slug: nextSlug } : {})
-          },
-          select: TAG_SELECT
-        });
+        const row = written(
+          await tx.orm.public.Tag.with(TAG)
+            .where({ id })
+            .updateFirst({
+              ...(nameChanged ? { name: nextName } : {}),
+              ...(slugChanged ? { slug: nextSlug } : {})
+            })
+        );
 
         if (nameChanged) {
           const result = await reindexCarriers(tx, id);
@@ -319,24 +291,10 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
 
   const { id } = await context.params;
 
-  const existing = found(
-    await prisma.tag.findUnique({
-      where: { id },
-      select: {
-        ...TAG_SELECT,
-        _count: {
-          select: {
-            posts: { where: { post: { deletedAt: null } } },
-            events: { where: { event: { deletedAt: null } } }
-          }
-        }
-      }
-    }),
-    "That tag"
-  );
+  const existing = found(await db.orm.public.Tag.where({ id }).with(TAG_WITH_USES).first(), "That tag");
 
-  const inUseArticles = existing._count.posts;
-  const inUseEvents = existing._count.events;
+  const inUseArticles = existing.posts;
+  const inUseEvents = existing.events;
 
   /**
    * Records in the recycle bin, counted but not blocking.
@@ -346,9 +304,13 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
    * over: the screen decides whether to offer "Delete it" from the live count, and a server refusing over a
    * row nobody can see would refuse an action it had just been offered.
    */
-  const [recycledArticles, recycledEvents] = await prisma.$transaction([
-    prisma.postTag.count({ where: { tagId: id, post: { deletedAt: { not: null } } } }),
-    prisma.eventTag.count({ where: { tagId: id, event: { deletedAt: { not: null } } } })
+  const [{ recycledArticles }, { recycledEvents }] = await Promise.all([
+    db.orm.public.PostTag.where({ tagId: id })
+      .where((link) => link.post.some((post) => post.deletedAt.isNotNull()))
+      .aggregate((count) => ({ recycledArticles: count.count() })),
+    db.orm.public.EventTag.where({ tagId: id })
+      .where((link) => link.event.some((event) => event.deletedAt.isNotNull()))
+      .aggregate((count) => ({ recycledEvents: count.count() }))
   ]);
 
   if (inUseArticles > 0 || inUseEvents > 0) {
@@ -381,7 +343,7 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
       revise: false
     },
     async (tx) => {
-      await tx.tag.delete({ where: { id } });
+      written(await tx.orm.public.Tag.where({ id }).select("id").deleteFirst());
       // Nothing live carried it, and a recycled record is not in the search index, so there is nothing to
       // re-index.
       return { id };

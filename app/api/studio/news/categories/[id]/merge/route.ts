@@ -1,12 +1,11 @@
 import { wrongTypeError, z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageContent } from "@/lib/permissions";
-import { REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
+import { POST_INDEX, REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
 import {
   buildAuditContext,
   fieldProblem,
@@ -54,33 +53,25 @@ const mergeBody = z.object({
 });
 
 /**
- * ⚠ A twin of the select in `news/[id]/route.ts` and `../route.ts` — a `route.ts` may export nothing but its
- * handlers, so the copies are kept in step by hand. A column missing here is a search document that quietly
- * loses a field rather than a type error.
+ * The row a write inside the transaction touched. None is the race Prisma 7 threw on (somebody else removed
+ * the category between the read above and the delete), and it still throws, so the move, the re-index and
+ * the audit entry roll back with it and the answer is the same 500 — never "merged" for a merge that did
+ * nothing.
  */
-const POST_INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  excerpt: true,
-  body: true,
-  mdx: true,
-  status: true,
-  publishedAt: true,
-  publishAt: true,
-  unpublishAt: true,
-  deletedAt: true,
-  category: { select: { name: true } },
-  tags: { select: { tag: { select: { name: true } } } }
-} as const satisfies Prisma.PostSelect;
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The category disappeared while it was being merged.");
+  return row;
+}
 
+/**
+ * Re-index articles with `POST_INDEX` (lib/search/reindex-queue.ts), the one select every re-index of a post
+ * reads, so a column cannot go missing from one copy and quietly lose a field from the search document.
+ */
 async function reindexPosts(tx: TxClient, ids: readonly string[]): Promise<number> {
   if (ids.length === 0) return 0;
-  const rows = await tx.post.findMany({
-    where: { id: { in: [...ids] } },
-    select: POST_INDEX_SELECT
-  });
+  const rows = await tx.orm.public.Post.where((post) => post.id.in([...ids]))
+    .with(POST_INDEX)
+    .all();
   // One `now` for the batch, so publication state is resolved against a single instant.
   const now = new Date();
   for (const row of rows) await syncSearchDocument(tx, "post", row, now);
@@ -114,24 +105,15 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   }
 
   const source = found(
-    await prisma.category.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        description: true,
-        _count: { select: { posts: { where: { deletedAt: null } } } }
-      }
-    }),
+    await db.orm.public.Category.where({ id })
+      .select("id", "name", "slug", "description")
+      .include("posts", (posts) => posts.where({ deletedAt: null }).count())
+      .first(),
     "The category you are merging"
   );
 
   const target = found(
-    await prisma.category.findUnique({
-      where: { id: body.intoId },
-      select: { id: true, name: true, slug: true }
-    }),
+    await db.orm.public.Category.where({ id: body.intoId }).select("id", "name", "slug").first(),
     "The category you are merging into"
   );
 
@@ -155,32 +137,26 @@ export const POST = route(async (request: Request, context: RouteContext) => {
         name: source.name,
         slug: source.slug,
         description: source.description,
-        articles: source._count.posts
+        articles: source.posts
       },
       revise: false
     },
     async (tx) => {
       /**
-       * The ids first, because `updateMany` does not answer with them and the search index needs to know
-       * which articles changed. Read inside the transaction, so the set cannot shift between the read and
-       * the write.
+       * The ids first, because the move below answers with a count, not with them, and the search index
+       * needs to know which articles changed. Read inside the transaction, so the set cannot shift between
+       * the read and the write.
        */
-      const affected = await tx.post.findMany({
-        where: { categoryId: source.id },
-        select: { id: true, deletedAt: true }
-      });
+      const affected = await tx.orm.public.Post.where({ categoryId: source.id }).select("id", "deletedAt").all();
 
       const live = affected.filter((post) => post.deletedAt === null);
       moved = live.length;
       movedFromRecycleBin = affected.length - live.length;
 
       // One statement for every article, including the recycled ones — see the header.
-      await tx.post.updateMany({
-        where: { categoryId: source.id },
-        data: { categoryId: target.id }
-      });
+      await tx.orm.public.Post.where({ categoryId: source.id }).updateAndCount({ categoryId: target.id });
 
-      await tx.category.delete({ where: { id: source.id } });
+      written(await tx.orm.public.Category.where({ id: source.id }).select("id").deleteFirst());
 
       // Only the live ones: a soft-deleted article is not in the index at all, so re-indexing it would put a
       // recycled article into public search results.

@@ -12,7 +12,7 @@ import { MEDIA_IMAGE } from "@/lib/media/select";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { canManageContent, canPublish, canWorkOnEvents, canWriteVerticalRecord, verticalScope } from "@/lib/permissions";
 import { contains } from "@/lib/sql";
-import { areaFilterOptions } from "@/lib/verticals";
+import { areaFilterOptions, verticalFilter } from "@/lib/verticals";
 import type { Contract } from "@/prisma/contract.d";
 import { LinkButton } from "@/components/ui/Button";
 import { CENTRE_TIME_ZONE, centreZoneName, describeEventDates, eventPhase } from "@/components/site/EventDateBlock";
@@ -114,12 +114,9 @@ export default async function StudioEventsPage({
   const finished = (event: EventFields) =>
     or(event.endsAt.lt(now), and(event.endsAt.isNull(), event.startsAt.lt(now)));
 
-  const scopedAreaIds = scope.all ? null : [...scope.areaIds];
-
   const matching = db.orm.public.CoeEvent.where({ deletedAt: null })
-    // `verticalWhere(scope)` (lib/verticals.ts): a contributor sees only the events of their own research
-    // areas, and an empty list of areas matches nothing.
-    .with((events) => scopedAreaIds !== null && events.where((event) => event.researchAreaId.in(scopedAreaIds)))
+    // A contributor sees only the events of their own research areas.
+    .where(verticalFilter(scope))
     .with((events) => status !== null && events.where({ status }))
     .with((events) => mode !== null && events.where({ mode }))
     .with(

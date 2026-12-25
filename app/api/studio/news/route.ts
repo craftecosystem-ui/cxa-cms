@@ -1,20 +1,22 @@
 import { z } from "@/lib/zod";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
 import { mdxLinkProblems, unsafeMdxMessage } from "@/lib/mdx-links";
-import { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
 import { assertSameOrigin, forbidden, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability, requireUser } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { db } from "@/lib/db";
+import { MEDIA_IMAGE_WITH_ID } from "@/lib/media/select";
 import { canAccessStudio, canEditOthersContent, canWorkOnNews } from "@/lib/permissions";
 import { isEmptyRichText, parseRichText, richTextToPlainText } from "@/lib/richtext";
 import { plainTextFromMdx } from "@/lib/search/index";
+import { POST_INDEX } from "@/lib/search/reindex-queue";
 import {
   assertMediaAvailable,
   assertSlugAvailable,
-  binWhere,
+  binFilter,
   buildAuditContext,
   fieldProblem,
   found,
@@ -30,13 +32,13 @@ import {
   publishTransition,
   requiredText,
   resolveTagIds,
-  resolveSort,
   screenFramingField,
   slugFromTitle,
   slugSchema,
+  sortBy,
   statusSchema,
   syncSearchDocument,
-  textSearchWhere
+  textSearch
 } from "@/lib/studio/crud";
 import { readingMinutes } from "@/lib/utils";
 import { assertPostWrite, assertResearchAreaExists } from "@/lib/verticals";
@@ -134,36 +136,38 @@ const articleBodySchema = z.object({
   // derived, and `z.object()` strips what it does not know.
 });
 
-const POST_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  excerpt: true,
-  body: true,
-  mdx: true,
-  coverId: true,
-  // Selected beside the cover it frames, so the created row answers with the framing it was given.
-  coverScreens: true,
-  authorId: true,
-  categoryId: true,
-  researchAreaId: true,
-  isFeatured: true,
-  status: true,
-  publishedAt: true,
-  publishAt: true,
-  unpublishAt: true,
-  seoTitle: true,
-  seoDescription: true,
-  seoNoIndex: true,
-  readingMinutes: true,
-  viewCount: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} as const;
+const ARTICLE = db.orm.public.Post.fragment((post) =>
+  post.select(
+    "id",
+    "slug",
+    "title",
+    "subtitle",
+    "excerpt",
+    "body",
+    "mdx",
+    "coverId",
+    // Selected beside the cover it frames, so the created row answers with the framing it was given.
+    "coverScreens",
+    "authorId",
+    "categoryId",
+    "researchAreaId",
+    "isFeatured",
+    "status",
+    "publishedAt",
+    "publishAt",
+    "unpublishAt",
+    "seoTitle",
+    "seoDescription",
+    "seoNoIndex",
+    "readingMinutes",
+    "viewCount",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+  )
+);
 
-type PostRow = Prisma.PostGetPayload<{ select: typeof POST_SELECT }>;
+type PostRow = CollectionRowOf<ReturnType<typeof ARTICLE>>;
 
 /**
  * The reading time, from whichever body the article actually has.
@@ -199,50 +203,54 @@ export const GET = route(async (request: Request) => {
   const query = parseStudioQuery(request, listSchema);
   const { page, pageSize, skip, take } = pageWindow(query);
 
-  const where: Record<string, unknown> = {
-    ...binWhere(query.bin),
-    ...(query.status === "" ? {} : { status: query.status }),
-    ...(query.categoryId === "" ? {} : { categoryId: query.categoryId }),
-    ...(query.authorId === "" ? {} : { authorId: query.authorId }),
-    ...(query.scope === "mine" ? { authorId: user.id } : {}),
-    ...(query.featured === "" ? {} : { isFeatured: query.featured === "true" }),
-    ...(query.tag === "" ? {} : { tags: { some: { tag: { slug: query.tag } } } }),
-    ...textSearchWhere(query.q, ["title", "subtitle", "excerpt"])
-  };
+  // `mine` names the reader, and it wins over an `authorId` sent beside it, as it always has: one author
+  // filter, never both ANDed into a list that can only be empty.
+  const authorId = query.scope === "mine" ? user.id : query.authorId;
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.post.findMany({
-      where,
-      orderBy: resolveSort(query, SORTABLE, "updatedAt"),
-      skip,
-      take,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        subtitle: true,
-        excerpt: true,
-        status: true,
-        publishedAt: true,
-        publishAt: true,
-        unpublishAt: true,
-        isFeatured: true,
-        readingMinutes: true,
-        viewCount: true,
-        createdAt: true,
-        updatedAt: true,
-        deletedAt: true,
-        author: { select: { id: true, name: true, email: true } },
-        category: { select: { id: true, name: true, slug: true } },
+  const matching = db.orm.public.Post.where(binFilter(query.bin))
+    .with((posts) => query.status !== "" && posts.where({ status: query.status }))
+    .with((posts) => query.categoryId !== "" && posts.where({ categoryId: query.categoryId }))
+    .with((posts) => authorId !== "" && posts.where({ authorId }))
+    .with((posts) => query.featured !== "" && posts.where({ isFeatured: query.featured === "true" }))
+    .with(
+      (posts) =>
+        query.tag !== "" &&
+        posts.where((post) => post.tags.some((link) => link.tag.some((tag) => tag.slug.eq(query.tag))))
+    )
+    .where(textSearch(query.q, ["title", "subtitle", "excerpt"]));
+
+  const [rows, { total }] = await Promise.all([
+    matching
+      .orderBy(sortBy(query, SORTABLE, "updatedAt"))
+      .offset(skip)
+      .limit(take)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "subtitle",
+        "excerpt",
+        "status",
+        "publishedAt",
+        "publishAt",
+        "unpublishAt",
+        "isFeatured",
+        "readingMinutes",
+        "viewCount",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
         // Beside the picture, so a caller of this list can resolve the framing rather than
         // drawing every framed cover unframed. `coverId` is the key `pictureFromMap` resolves by.
-        coverId: true,
-        coverScreens: true,
-        cover: { select: MEDIA_IMAGE_SELECT_WITH_ID },
-        tags: { select: { tag: { select: { id: true, name: true, slug: true } } } }
-      }
-    }),
-    prisma.post.count({ where })
+        "coverId",
+        "coverScreens"
+      )
+      .include("author", (author) => author.select("id", "name", "email"))
+      .include("category", (category) => category.select("id", "name", "slug"))
+      .include("cover", (cover) => cover.with(MEDIA_IMAGE_WITH_ID))
+      .include("tags", (tags) => tags.select("tagId").include("tag", (tag) => tag.select("id", "name", "slug")))
+      .all(),
+    matching.aggregate((count) => ({ total: count.count() }))
   ]);
 
   return ok(
@@ -285,7 +293,7 @@ export const POST = route(async (request: Request) => {
   const mdxProblems = await mdxLinkProblems(body.mdx);
   if (mdxProblems.length > 0) throw fieldProblem("mdx", unsafeMdxMessage(mdxProblems));
   await assertSlugAvailable("post", slug);
-  await assertMediaAvailable(prisma, body.coverId, { field: "coverId", what: "cover picture" });
+  await assertMediaAvailable(db, body.coverId, { field: "coverId", what: "cover picture" });
 
   if (body.publishAt && body.unpublishAt && body.unpublishAt <= body.publishAt) {
     throw fieldProblem(
@@ -303,10 +311,7 @@ export const POST = route(async (request: Request) => {
   }
 
   if (body.categoryId) {
-    found(
-      await prisma.category.findUnique({ where: { id: body.categoryId }, select: { id: true } }),
-      "That category"
-    );
+    found(await db.orm.public.Category.where({ id: body.categoryId }).select("id").first(), "That category");
   }
 
   const relatedIds = await readableRelatedIds(body.relatedIds, null);
@@ -330,72 +335,59 @@ export const POST = route(async (request: Request) => {
         summary: "Created"
       },
       async (tx) => {
-        const row = await tx.post.create({
-          data: {
-            title: body.title,
-            slug,
-            subtitle: body.subtitle,
-            excerpt: body.excerpt,
-            // `Prisma.JsonNull`, never a bare null: Prisma refuses to guess between "the JSON value null"
-            // and "SQL NULL" on a nullable Json column.
-            body: doc === null ? Prisma.JsonNull : (doc as unknown as Prisma.InputJsonValue),
-            mdx: body.mdx,
-            coverId: body.coverId,
-            /*
-             * Absent and cleared are the same answer on a CREATE — there is no stored framing to leave
-             * alone — and both mean SQL NULL. `Prisma.JsonNull` rather than a bare `null`, because on a
-             * Json column `null` means "ignore this field" (contract §14).
-             */
-            coverScreens: body.coverScreens
-              ? (body.coverScreens as unknown as Prisma.InputJsonValue)
-              : Prisma.JsonNull,
-            authorId,
-            categoryId: body.categoryId,
-            researchAreaId: body.researchAreaId ?? null,
-            isFeatured: body.isFeatured,
-            status: transition.status,
-            publishAt: transition.publishAt === null ? null : body.publishAt,
-            unpublishAt: body.unpublishAt,
-            seoTitle: body.seoTitle,
-            seoDescription: body.seoDescription,
-            seoNoIndex: body.seoNoIndex,
-            readingMinutes: readingMinutesFor(doc, body.mdx),
-            ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {}),
-            ...(relatedIds.length > 0 ? { relatedTo: { connect: relatedIds.map((id) => ({ id })) } } : {})
-          },
-          select: POST_SELECT
+        const row = await tx.orm.public.Post.with(ARTICLE).create({
+          title: body.title,
+          slug,
+          subtitle: body.subtitle,
+          excerpt: body.excerpt,
+          // `null` is SQL NULL. Prisma 7 had to be told `Prisma.JsonNull` here, and stored the JSON value
+          // `null`; Prisma 8 has one null, and both read back as `null`.
+          body: doc === null ? null : (doc as unknown as JsonValue),
+          mdx: body.mdx,
+          coverId: body.coverId,
+          // Absent and cleared are the same answer on a CREATE — there is no stored framing to leave alone —
+          // and both mean SQL NULL.
+          coverScreens: body.coverScreens ? (body.coverScreens as unknown as JsonValue) : null,
+          authorId,
+          categoryId: body.categoryId,
+          researchAreaId: body.researchAreaId ?? null,
+          isFeatured: body.isFeatured,
+          status: transition.status,
+          publishAt: transition.publishAt === null ? null : body.publishAt,
+          unpublishAt: body.unpublishAt,
+          seoTitle: body.seoTitle,
+          seoDescription: body.seoDescription,
+          seoNoIndex: body.seoNoIndex,
+          readingMinutes: readingMinutesFor(doc, body.mdx),
+          ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {})
         });
+
+        /*
+         * The "read next" picks, written to the join table `Post.relatedTo` reads. Its direction comes from
+         * the contract (prisma/contract.d.ts, `relatedTo.through`): the article making the pick is `B`, the
+         * article picked is `A`. `onConflict: "skip"` is the `ON CONFLICT DO NOTHING` Prisma 7's `connect`
+         * wrote, so an id sent twice is linked once rather than failing the save.
+         */
+        if (relatedIds.length > 0) {
+          await tx.orm.public.RelatedPosts.createAndCount(
+            relatedIds.map((picked) => ({ A: picked, B: row.id })),
+            { onConflict: "skip" }
+          );
+        }
 
         const tagIds = await resolveTagIds(tx, body.tags);
         if (tagIds.length > 0) {
-          await tx.postTag.createMany({
-            data: tagIds.map((tagId) => ({ postId: row.id, tagId })),
-            skipDuplicates: true
-          });
+          await tx.orm.public.PostTag.createAndCount(
+            tagIds.map((tagId) => ({ postId: row.id, tagId })),
+            { onConflict: "skip" }
+          );
         }
 
         // The index is written with the tag and category NAMES, so the row is re-read with them attached
-        // rather than guessed at. Same transaction, so a rolled-back save cannot leave a search result
+        // rather than guessed at — through `POST_INDEX` (lib/search/reindex-queue.ts), the one select every
+        // re-index of a post reads. Same transaction, so a rolled-back save cannot leave a search result
         // pointing at an article that does not exist.
-        const indexable = await tx.post.findUnique({
-          where: { id: row.id },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            subtitle: true,
-            excerpt: true,
-            body: true,
-            mdx: true,
-            status: true,
-            publishedAt: true,
-            publishAt: true,
-            unpublishAt: true,
-            deletedAt: true,
-            category: { select: { name: true } },
-            tags: { select: { tag: { select: { name: true } } } }
-          }
-        });
+        const indexable = await tx.orm.public.Post.where({ id: row.id }).with(POST_INDEX).first();
         if (indexable) await syncSearchDocument(tx, "post", indexable);
 
         return row;
@@ -421,10 +413,10 @@ async function readableRelatedIds(ids: readonly string[], selfId: string | null)
   const wanted = ids.filter((id) => id.length > 0 && id !== selfId);
   if (wanted.length === 0) return [];
 
-  const rows = await prisma.post.findMany({
-    where: { id: { in: wanted }, deletedAt: null },
-    select: { id: true }
-  });
+  const rows = await db.orm.public.Post.where((post) => post.id.in(wanted))
+    .where({ deletedAt: null })
+    .select("id")
+    .all();
   const live = new Set(rows.map((row) => row.id));
   return wanted.filter((id) => live.has(id));
 }

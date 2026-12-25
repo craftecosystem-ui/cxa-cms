@@ -198,6 +198,16 @@ function backWith(params: Record<string, string>): never {
   navigate(`/studio/redirects${search.length > 0 ? `?${search}` : ""}`);
 }
 
+/**
+ * The row a write inside `mutateWithHistory` returned. None is the race Prisma 7's `update` and `delete`
+ * threw on (the redirect was deleted in another tab since it was read), and it still throws, so the audit
+ * entry rolls back with it and the form fails as it did then.
+ */
+function saved<T>(row: T | null): T {
+  if (row === null) throw new Error("The redirect disappeared while it was being changed.");
+  return row;
+}
+
 async function saveRedirect(formData: FormData): Promise<void> {
   "use server";
 
@@ -256,7 +266,7 @@ async function saveRedirect(formData: FormData): Promise<void> {
         // audit entry.
         revise: false
       },
-      async (tx) => tx.redirect.create({ data: { source, destination, permanent } })
+      async (tx) => tx.orm.public.Redirect.create({ source, destination, permanent })
     );
     refreshPublicSite();
     backWith({ notice: "created" });
@@ -274,7 +284,7 @@ async function saveRedirect(formData: FormData): Promise<void> {
       revise: false,
       before
     },
-    async (tx) => tx.redirect.update({ where: { id }, data: { source, destination, permanent } })
+    async (tx) => saved(await tx.orm.public.Redirect.where({ id }).updateFirst({ source, destination, permanent }))
   );
   refreshPublicSite();
   backWith({ notice: "saved" });
@@ -313,7 +323,7 @@ async function deleteRedirect(formData: FormData): Promise<void> {
       revise: false,
       before
     },
-    async (tx) => tx.redirect.delete({ where: { id } })
+    async (tx) => saved(await tx.orm.public.Redirect.where({ id }).deleteFirst())
   );
   refreshPublicSite();
   backWith({ notice: "deleted" });

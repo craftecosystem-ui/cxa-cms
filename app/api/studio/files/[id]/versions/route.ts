@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
 import {
   ApiError,
   assertSameOrigin,
@@ -81,50 +81,60 @@ const MAX_UPLOAD_BYTES = FILE_STORE_MAX_BYTES;
 const ISSUED_FILE_KEY = /^files\/\d{4}\/\d{2}\/[0-9a-f]{16}-[a-z0-9-]+(?:\.[a-z0-9]+)?$/;
 
 /** ⚠ In step with the same constant in files/route.ts and files/[id]/route.ts. */
-const VERSION_SELECT = {
-  select: {
-    id: true,
-    version: true,
-    fileName: true,
-    mimeType: true,
-    byteSize: true,
-    checksum: true,
-    notes: true,
-    createdAt: true,
-    /**
-     * The PDF rendition, so the studio can say whether this document will be SHOWN on a page or only
-     * offered as a download — and, when the last attempt failed, why.
-     *
-     * ⚠ THE KEY ITSELF IS NOT SENT, only whether there is one. It is an internal storage address; the
-     * public route that serves the preview looks it up server-side, and a studio screen has no use for
-     * it. `previewByteSize` is sent because it is what the frame actually fetches.
-     */
-    previewByteSize: true,
-    previewAttemptedAt: true,
-    previewFailedReason: true
-  },
-  orderBy: { version: "desc" as const }
-};
+const VERSION_COLUMNS = [
+  "id",
+  "version",
+  "fileName",
+  "mimeType",
+  "byteSize",
+  "checksum",
+  "notes",
+  "createdAt",
+  /**
+   * The PDF rendition, so the studio can say whether this document will be SHOWN on a page or only
+   * offered as a download — and, when the last attempt failed, why.
+   *
+   * ⚠ THE KEY ITSELF IS NOT SENT, only whether there is one. It is an internal storage address; the
+   * public route that serves the preview looks it up server-side, and a studio screen has no use for
+   * it. `previewByteSize` is sent because it is what the frame actually fetches.
+   */
+  "previewByteSize",
+  "previewAttemptedAt",
+  "previewFailedReason"
+] as const;
 
 /** ⚠ `StudioFileDetail` from app/studio/files/FileManager.tsx. In step with files/[id]/route.ts. */
-const DETAIL_SELECT = {
-  id: true,
-  title: true,
-  slug: true,
-  description: true,
-  category: true,
-  isPublic: true,
-  expiresAt: true,
-  downloadCount: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true,
-  uploader: { select: { id: true, name: true } },
-  versions: VERSION_SELECT,
-  _count: { select: { versions: true } }
-} satisfies Prisma.FileAssetSelect;
+const DETAIL = db.orm.public.FileAsset.fragment((file) =>
+  file
+    .select(
+      "id",
+      "title",
+      "slug",
+      "description",
+      "category",
+      "isPublic",
+      "expiresAt",
+      "downloadCount",
+      "createdAt",
+      "updatedAt",
+      "deletedAt"
+    )
+    .include("uploader", (uploader) => uploader.select("id", "name"))
+    .include("versions", (versions) =>
+      versions.select(...VERSION_COLUMNS).orderBy((version) => version.version.desc())
+    )
+);
 
-type FileDetail = Prisma.FileAssetGetPayload<{ select: typeof DETAIL_SELECT }>;
+/**
+ * The row in the shape it has always had, `_count.versions` included — it is the revision's data and
+ * the audit entry's `after`, so it keeps the shape every earlier entry has. Every version is read, so
+ * their number is the length of the list. In step with files/[id]/route.ts.
+ */
+function asDetail(row: CollectionRowOf<ReturnType<typeof DETAIL>>) {
+  return { ...row, _count: { versions: row.versions.length } };
+}
+
+type FileDetail = ReturnType<typeof asDetail>;
 
 function toDetail(row: FileDetail) {
   return {
@@ -220,20 +230,14 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
     );
   }
 
-  const file = await prisma.fileAsset.findFirst({
-    // The recycle bin is out of scope: adding a version to a deleted entry would store bytes nobody can
-    // reach, and the restore would then bring back a file the administrator never reviewed.
-    where: { id, deletedAt: null },
-    select: { id: true, title: true }
-  });
+  // The recycle bin is out of scope: adding a version to a deleted entry would store bytes nobody can
+  // reach, and the restore would then bring back a file the administrator never reviewed.
+  const file = await db.orm.public.FileAsset.where({ id, deletedAt: null }).select("id", "title").first();
   if (!file) throw notFound("That file");
 
   // `objectKey` is unique across every version of every entry. Checked here so the reader gets an
-  // explanation rather than a P2002 arriving as "something went wrong on our side".
-  const alreadyUsed = await prisma.fileVersion.findUnique({
-    where: { objectKey },
-    select: { fileId: true, version: true }
-  });
+  // explanation rather than a unique violation arriving as "something went wrong on our side".
+  const alreadyUsed = await db.orm.public.FileVersion.where({ objectKey }).select("fileId", "version").first();
   if (alreadyUsed) {
     throw badRequest(
       alreadyUsed.fileId === file.id
@@ -268,26 +272,23 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
       async (tx) => {
         /**
          * The number, from a `max` read INSIDE the transaction. See the header for why this is not a
-         * count. `aggregate` rather than `findFirst`, so the answer is one value from an index rather than
-         * a row this route has no other use for.
+         * count. `aggregate` rather than a row read, so the answer is one value from an index rather than
+         * a row this route has no other use for. `max` is `null` for an entry with no version yet.
          */
-        const highest = await tx.fileVersion.aggregate({
-          where: { fileId: file.id },
-          _max: { version: true }
-        });
-        const version = (highest._max.version ?? 0) + 1;
+        const highest = await tx.orm.public.FileVersion.where({ fileId: file.id }).aggregate((versions) => ({
+          version: versions.max("version")
+        }));
+        const version = (highest.version ?? 0) + 1;
 
-        await tx.fileVersion.create({
-          data: {
-            fileId: file.id,
-            version,
-            objectKey,
-            fileName: body.fileName,
-            mimeType,
-            byteSize: head.byteSize,
-            checksum,
-            notes: body.notes?.trim() || null
-          }
+        await tx.orm.public.FileVersion.select("id").create({
+          fileId: file.id,
+          version,
+          objectKey,
+          fileName: body.fileName,
+          mimeType,
+          byteSize: head.byteSize,
+          checksum,
+          notes: body.notes?.trim() || null
         });
 
         /**
@@ -295,13 +296,16 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
          *
          * Not cosmetic: the file list's default ordering is `updatedAt desc`, so without this a file that
          * has just been given a new version stays wherever it was and the person who uploaded it cannot
-         * find it. An empty `data` is enough — Prisma's `@updatedAt` writes the column on any update.
+         * find it. `updatedAt` is written explicitly, because an update with nothing in it writes nothing.
+         *
+         * None is the race Prisma 7's `update` threw on: the entry went while the version was being
+         * stored. It still throws, so the new version rolls back with it and the answer is the same 500.
          */
-        const row = await tx.fileAsset.update({
-          where: { id: file.id },
-          data: {},
-          select: DETAIL_SELECT
-        });
+        const touched = await tx.orm.public.FileAsset.with(DETAIL)
+          .where({ id: file.id })
+          .updateFirst({ updatedAt: new Date() });
+        if (touched === null) throw new Error("The file disappeared while a new version was being added.");
+        const row = asDetail(touched);
 
         // In the same transaction as the write it describes, so a rolled-back save cannot leave a search
         // result pointing at a state that never existed (lib/search/index.ts).

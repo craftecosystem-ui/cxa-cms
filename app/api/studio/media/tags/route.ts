@@ -1,7 +1,6 @@
-// `Prisma` is imported as a VALUE, not merely as a type: `Prisma.sql` is the tagged-template helper,
-// and it is the only way anything reaches this file's SQL. Nothing here concatenates a query string.
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+// `db.raw.sql` is a tagged template: every interpolated value is a bind parameter, and it is the only way
+// anything reaches this file's SQL. Nothing here concatenates a query string.
+import { db } from "@/lib/db";
 import { ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { canUseMediaLibrary } from "@/lib/permissions";
@@ -44,11 +43,6 @@ export const dynamic = "force-dynamic";
  */
 const TAG_LIMIT = 60;
 
-interface TagCountRow {
-  tag: string;
-  count: number;
-}
-
 export const GET = route(async () => {
   // A read, so no same-origin assertion. It is still gated: the vocabulary names work that has not been
   // published, and the media screen's own guard is not the boundary (contract §1.7).
@@ -64,13 +58,15 @@ export const GET = route(async () => {
    * the write path: `PATCH /api/studio/media/[id]` trims every tag before storing it, and a stray
    * whitespace-only entry from an older row must not appear in the filter as a nameless option.
    *
-   * `count(*)::int` — an un-cast `count(*)` is `bigint`, which Prisma hands back as a `BigInt` that
-   * `JSON.stringify` throws on, so the endpoint would 500 with a message about serialisation.
+   * `count(*)::int` — an un-cast `count(*)` is `bigint`, which would come back as a `BigInt` that
+   * `JSON.stringify` throws on, so the endpoint would 500 with a message about serialisation. The cast is
+   * what lets the row declare it `pg/int4@1`, a plain number.
    *
    * `LIMIT` is one MORE than the cap: getting the extra row is how "there are more than this" is known
    * without a second counting query.
    */
-  const rows = await prisma.$queryRaw<TagCountRow[]>(Prisma.sql`
+  const rows = await db.query(
+    db.raw.sql`
     SELECT btrim(t.tag) AS "tag",
            count(*)::int AS "count"
       FROM "media_assets" AS a,
@@ -80,7 +76,10 @@ export const GET = route(async () => {
      GROUP BY btrim(t.tag)
      ORDER BY count(*) DESC, btrim(t.tag) ASC
      LIMIT ${TAG_LIMIT + 1}
-  `);
+  `
+      .returnsRow({ tag: "pg/text@1", count: "pg/int4@1" })
+      .build()
+  );
 
   // Most used first, ties broken alphabetically — a total order, so the list never reshuffles between
   // requests. An unstable sort renders a different set of options every time and reads as data changing.

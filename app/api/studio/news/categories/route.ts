@@ -1,11 +1,12 @@
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canAccessStudio, canManageContent } from "@/lib/permissions";
+import { likeLiteral } from "@/lib/sql";
 import {
   assertSlugAvailable,
   buildAuditContext,
@@ -15,7 +16,8 @@ import {
   parseStudioJson,
   parseStudioQuery,
   requiredText,
-  slugSchema
+  slugSchema,
+  textSearch
 } from "@/lib/studio/crud";
 import { slugify } from "@/lib/utils";
 
@@ -31,8 +33,8 @@ import { slugify } from "@/lib/utils";
  * dynamic one (contract §13b), so the mere presence of this file re-points the whole path.
  *
  * Nothing under `news/[id]` can mistake a category id for an article id in the other direction either: every
- * lookup there is `prisma.post.findUnique({ where: { id } })` against the `posts` table, so a `Category` id
- * simply finds nothing and answers 404. There is no lookup by slug or by name anywhere in that file.
+ * lookup there is `Post.where({ id })` against the `posts` table, so a `Category` id simply finds nothing and
+ * answers 404. There is no lookup by slug or by name anywhere in that file.
  *
  * ⚠ WHY THE CATEGORY AND TAG HANDLERS ARE TWINS RATHER THAN ONE SHARED MODULE.
  *
@@ -46,7 +48,7 @@ import { slugify } from "@/lib/utils";
  *   • a category belongs to articles only; a TAG IS ALSO USED BY EVENTS, so every count and every move in
  *     the tag handlers covers `EventTag` as well.
  *
- * THE COUNT COMES FROM `_count`, WITH THE RECYCLE BIN FILTERED OUT. It is the number the screen prints in
+ * THE COUNT IS A COUNTED RELATION, WITH THE RECYCLE BIN FILTERED OUT. It is the number the screen prints in
  * the sentence "14 articles move to Craft", so it must mean exactly what `app/studio/news/taxonomy/page.tsx`
  * means by it — drafts included, deleted articles excluded. Loading the relations to count them would read
  * every article's body to produce one integer.
@@ -95,15 +97,11 @@ const createBody = z.object({
   description: optionalText(DESCRIPTION_MAX)
 });
 
-const CATEGORY_SELECT = {
-  id: true,
-  name: true,
-  slug: true,
-  description: true,
-  sortOrder: true
-} as const satisfies Prisma.CategorySelect;
+const CATEGORY = db.orm.public.Category.fragment((category) =>
+  category.select("id", "name", "slug", "description", "sortOrder")
+);
 
-type CategoryRow = Prisma.CategoryGetPayload<{ select: typeof CATEGORY_SELECT }>;
+type CategoryRow = CollectionRowOf<ReturnType<typeof CATEGORY>>;
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 // GET — every category, with the number of articles filed under each
@@ -115,30 +113,20 @@ export const GET = route(async (request: Request) => {
   const query = parseStudioQuery(request, listQuery);
   const term = query.q ?? "";
 
-  const where: Prisma.CategoryWhereInput =
-    term.length > 0
-      ? {
-          OR: [
-            { name: { contains: term, mode: "insensitive" } },
-            { slug: { contains: term, mode: "insensitive" } }
-          ]
-        }
-      : {};
+  // A case-insensitive "contains" on the name or the address; an empty search matches every category.
+  const matching = db.orm.public.Category.where(textSearch(term, ["name", "slug"]));
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.category.findMany({
-      where,
+  const [rows, { total }] = await Promise.all([
+    matching
       // The editorial order first, then the name, so the order is TOTAL and the list cannot reshuffle
       // between two requests — an unstable sort reads as data changing. Same order as the studio screen.
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      take: LIST_LIMIT,
-      select: {
-        ...CATEGORY_SELECT,
-        // Drafts counted, recycled articles not: see the header.
-        _count: { select: { posts: { where: { deletedAt: null } } } }
-      }
-    }),
-    prisma.category.count({ where })
+      .orderBy([(category) => category.sortOrder.asc(), (category) => category.name.asc()])
+      .limit(LIST_LIMIT)
+      .with(CATEGORY)
+      // Drafts counted, recycled articles not: see the header.
+      .include("posts", (posts) => posts.where({ deletedAt: null }).count())
+      .all(),
+    matching.aggregate((count) => ({ total: count.count() }))
   ]);
 
   const items = rows.map((row) => ({
@@ -146,7 +134,7 @@ export const GET = route(async (request: Request) => {
     name: row.name,
     slug: row.slug,
     description: row.description,
-    articleCount: row._count.posts
+    articleCount: row.posts
   }));
 
   return ok({
@@ -193,10 +181,9 @@ export const POST = route(async (request: Request) => {
    * at `/research` would give the article editor two identical entries in one dropdown and no way to tell
    * which is which.
    */
-  const sameName = await prisma.category.findFirst({
-    where: { name: { equals: body.name, mode: "insensitive" } },
-    select: { id: true, name: true, slug: true }
-  });
+  const sameName = await db.orm.public.Category.where((category) => category.name.ilike(likeLiteral(body.name)))
+    .select("id", "name", "slug")
+    .first();
   if (sameName) {
     throw conflict(
       `There is already a category called “${sameName.name}”, at /news/category/${sameName.slug}. Two categories with the same name cannot be told apart when an author files an article, so use that one or choose a different name.`
@@ -220,11 +207,7 @@ export const POST = route(async (request: Request) => {
          */
         revise: false
       },
-      async (tx) =>
-        tx.category.create({
-          data: { name: body.name, slug, description: body.description },
-          select: CATEGORY_SELECT
-        })
+      async (tx) => tx.orm.public.Category.with(CATEGORY).create({ name: body.name, slug, description: body.description })
     );
 
     return ok(

@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import type { Prisma } from "@prisma/client";
 
-import { prisma } from "@/lib/db";
 import { route } from "@/lib/api";
 import { citationKey, resolveBibtex } from "@/lib/citation";
 import { siteUrl } from "@/lib/env";
@@ -11,16 +9,16 @@ import {
   bibtexFileName,
   describePublicationFilters,
   parsePublicationFilters,
-  publicationOrderBy,
-  publicationWhere
+  publicationOrder,
+  publicationQuery
 } from "@/app/(site)/publications/filters";
 
 /**
  * GET /api/public/publications/export — the current filter set as a BibTeX file.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * IT PARSES THE QUERY STRING WITH THE SAME FUNCTION THE PAGE USES, and builds its `where` with the
- * same builder. That is the entire point of `app/(site)/publications/filters.ts`: a reader who has
+ * IT PARSES THE QUERY STRING WITH THE SAME FUNCTION THE PAGE USES, and builds its query with the
+ * same builder, `publicationQuery()`. That is the entire point of `app/(site)/publications/filters.ts`: a reader who has
  * narrowed to one year and presses "Download as BibTeX" must not receive the whole corpus, and two
  * independent parsers would eventually disagree about exactly that — silently, because nobody
  * proof-reads a .bib file against the page it came from.
@@ -41,7 +39,7 @@ import {
  *
  * No `assertSameOrigin`: this is a GET, it mutates nothing, and the origin check in lib/api.ts
  * returns early for safe methods in any case. Only published, non-deleted rows are ever readable —
- * `publicationWhere` starts from `liveStatusWhere()`.
+ * `publicationQuery` starts from `liveStatusWhere()`.
  */
 
 /**
@@ -57,26 +55,26 @@ export const dynamic = "force-dynamic";
  * prints" would silently degrade every generated entry: `formatPages`, the venue mapping and the
  * identifier fields all read columns a reader never sees.
  */
-const exportSelect = {
-  kind: true,
-  title: true,
-  authorLine: true,
-  venue: true,
-  publisher: true,
-  volume: true,
-  issue: true,
-  pages: true,
-  year: true,
-  month: true,
-  doi: true,
-  isbn: true,
-  issn: true,
-  patentNumber: true,
-  arxivId: true,
-  url: true,
-  bibtex: true,
-  keywords: true
-} satisfies Prisma.PublicationSelect;
+const EXPORT_COLUMNS = [
+  "kind",
+  "title",
+  "authorLine",
+  "venue",
+  "publisher",
+  "volume",
+  "issue",
+  "pages",
+  "year",
+  "month",
+  "doi",
+  "isbn",
+  "issn",
+  "patentNumber",
+  "arxivId",
+  "url",
+  "bibtex",
+  "keywords"
+] as const;
 
 /** One `%` comment line per input line, so a multi-line note cannot break out of the comment. */
 function comment(lines: readonly string[]): string[] {
@@ -85,20 +83,27 @@ function comment(lines: readonly string[]): string[] {
 
 export const GET = route(async (request: Request) => {
   const filters = parsePublicationFilters(new URL(request.url).searchParams);
-  const where = publicationWhere(filters);
+  const where = publicationQuery(filters);
   const now = new Date();
 
-  // The count and the page are two queries on purpose. `take: CAP + 1` would tell us only that there
+  // The count and the page are two queries on purpose. `limit(CAP + 1)` would tell us only that there
   // is at least one more; the reader is owed the real number of matches so the note can say how many
   // are missing rather than "there are more".
   const [matched, rows] = await Promise.all([
-    prisma.publication.count({ where }),
-    prisma.publication.findMany({
-      where,
-      orderBy: publicationOrderBy(filters.sort),
-      take: BIBTEX_EXPORT_CAP,
-      select: exportSelect
-    })
+    where.aggregate((publications) => ({ n: publications.count() })).then(({ n }) => n),
+    where
+      .orderBy(publicationOrder(filters.sort))
+      .limit(BIBTEX_EXPORT_CAP)
+      .select(...EXPORT_COLUMNS)
+      .all()
+      .then((found) =>
+        found.map((row) => ({
+          ...row,
+          // A `String[]` column is typed as a list that may hold nulls, and `CitablePublication` takes
+          // strings, so the nulls the type allows are dropped, as the listing does.
+          keywords: (row.keywords ?? []).filter((keyword): keyword is string => keyword !== null)
+        }))
+      )
   ]);
 
   const omitted = Math.max(0, matched - rows.length);

@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { assertSameOrigin, forbidden, notFound, ok, route } from "@/lib/api";
 import { writeAudit } from "@/lib/audit";
 import { requireUser } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canPublish, canWriteVerticalRecord, type VerticalKind } from "@/lib/permissions";
 import { PENDING_KINDS, kindOfEntity, liveRecord } from "@/lib/pending-edits";
 import { declarePublicReach } from "@/lib/public-reach";
@@ -34,10 +34,9 @@ const PATCH_ROUTES: Record<VerticalKind, (request: NextRequest, context: { param
 };
 
 async function loadHeld(id: string) {
-  const pending = await prisma.pendingEdit.findUnique({
-    where: { id },
-    include: { author: { select: { name: true } } }
-  });
+  const pending = await db.orm.public.PendingEdit.where({ id })
+    .include("author", (author) => author.select("name"))
+    .first();
   if (!pending) throw notFound("Those changes");
   const kind = kindOfEntity(pending.entityType);
   if (!kind) throw notFound("Those changes");
@@ -52,7 +51,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
 
   const live = await liveRecord(kind, pending.entityId);
   if (!live) {
-    await prisma.pendingEdit.delete({ where: { id } });
+    await db.orm.public.PendingEdit.where({ id }).deleteAndCount();
     throw notFound(`That ${meta.noun}`);
   }
   if (!canPublish(user) || !canWriteVerticalRecord(user, kind, { researchAreaId: live.researchAreaId, authorId: (live.authorId as string | null | undefined) ?? null })) {
@@ -77,8 +76,8 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   const added = published
     ? (await attachedFileIds(kind, pending.entityId)).filter((fileId) => !filesBefore.includes(fileId))
     : [];
-  const opened = await prisma.$transaction(async (tx) => {
-    await tx.pendingEdit.deleteMany({ where: { id, updatedAt: pending.updatedAt } });
+  const opened = await db.transaction(async (tx) => {
+    await tx.orm.public.PendingEdit.where({ id, updatedAt: pending.updatedAt }).deleteAndCount();
     const count = await openFilesOnPublish(tx, audit, added);
     await writeAudit(tx, audit, {
       action: "PUBLISH",
@@ -114,8 +113,11 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
   }
 
   declarePublicReach(false);
-  await prisma.$transaction(async (tx) => {
-    await tx.pendingEdit.delete({ where: { id } });
+  await db.transaction(async (tx) => {
+    // Published or discarded by somebody else since it was read: nothing is discarded twice, or logged.
+    if (!(await tx.orm.public.PendingEdit.where({ id }).deleteFirst())) {
+      throw new Error(`The held changes ${id} were removed while they were being discarded.`);
+    }
     await writeAudit(tx, buildAuditContext(request, user), {
       action: "UPDATE",
       entityType: meta.entityType,

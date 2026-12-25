@@ -1,10 +1,11 @@
 import { z } from "@/lib/zod";
-import type { Prisma, SubmissionStatus } from "@prisma/client";
 
 import { ApiError, assertSameOrigin, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { SubmissionStatus } from "@/lib/enums";
+import type { ContactSubmission } from "@/lib/models";
 import { canManageInquiries } from "@/lib/permissions";
 import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
 
@@ -60,7 +61,7 @@ const MAX_BULK = 200;
  *
  * A closed list of verbs rather than a raw state name, because "archive" is the word the inbox sends and the
  * word an editor uses. `satisfies` pins every value to a real `SubmissionStatus`, so a typo is a compile error
- * rather than a 500 from Prisma.
+ * rather than a 500 from the database.
  *
  * ⚠ NO `delete`. See the header.
  */
@@ -129,10 +130,10 @@ export const POST = route(async (request: Request) => {
   // archived once.
   const ids = [...new Set(body.ids)];
 
-  const rows = await prisma.contactSubmission.findMany({
-    where: { id: { in: ids }, deletedAt: null },
-    select: { id: true, name: true, email: true, state: true, repliedAt: true }
-  });
+  const rows = await db.orm.public.ContactSubmission.where((row) => row.id.in(ids))
+    .where({ deletedAt: null })
+    .select("id", "name", "email", "state", "repliedAt")
+    .all();
 
   const byId = new Map(rows.map((row) => [row.id, row]));
   /** Ids that are no longer in the inbox — moved to the recycle bin, or dealt with in another window. */
@@ -153,7 +154,9 @@ export const POST = route(async (request: Request) => {
       continue;
     }
 
-    const changes: Prisma.ContactSubmissionUpdateInput = { state: nextState };
+    const changes: Pick<ContactSubmission, "state"> & Partial<Pick<ContactSubmission, "repliedAt">> = {
+      state: nextState
+    };
 
     /**
      * `repliedAt` is stamped the first time an enquiry is marked as replied, and never cleared.
@@ -180,12 +183,13 @@ export const POST = route(async (request: Request) => {
           revise: false,
           before: { state: row.state, repliedAt: row.repliedAt }
         },
-        async (tx) =>
-          tx.contactSubmission.update({
-            where: { id: row.id },
-            data: changes,
-            select: { id: true }
-          })
+        async (tx) => {
+          const written = await tx.orm.public.ContactSubmission.where({ id: row.id }).select("id").updateFirst(changes);
+          // Gone since it was read: Prisma 7's update threw here (P2025), and the row is reported as failed
+          // exactly as it was then.
+          if (written === null) throw new Error(`Enquiry ${row.id} disappeared while it was being changed.`);
+          return written;
+        }
       );
       changed += 1;
     } catch (error) {

@@ -1,18 +1,21 @@
 import { createHash, createHmac } from "node:crypto";
 import type { NextRequest } from "next/server";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
-import type { Prisma, Role } from "@prisma/client";
 import { assertSameOrigin, badRequest, conflict, forbidden, ok, route } from "@/lib/api";
 import { activeAuthMailer, renderInvitationEmail } from "@/lib/auth/auth-mail";
 import { requireCapability } from "@/lib/auth/current-user";
 import { sendFailureSentence } from "@/lib/auth/password-reset";
 import { mutateWithHistory, recordEvent } from "@/lib/audit";
 import { MailSendError } from "@/lib/newsletter/mail-errors";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { Role } from "@/lib/enums";
+import type { User } from "@/lib/models";
 // `authEnv` is re-exported by lib/env.ts so everything that is not the proxy has ONE import site for the
 // token settings — its own header says so.
 import { authEnv, siteUrl } from "@/lib/env";
 import { ROLES_DESCENDING, ROLE_LABELS, canAssignRole, canManageUsers } from "@/lib/permissions";
+import { contains } from "@/lib/sql";
 import { buildAuditContext, parseStudioJson, parseStudioQuery } from "@/lib/studio/crud";
 import { claimVerticalInvites } from "@/lib/verticals";
 
@@ -30,7 +33,7 @@ import { claimVerticalInvites } from "@/lib/verticals";
  *
  * 2. NO SECRET COLUMN IS EVER SELECTED INTO A RESPONSE. `passwordHash`, `twoFactorSecret` and
  *    `twoFactorRecoveryCodes` are named nowhere in an answer. Every read uses an EXPLICIT `select`,
- *    because `select: undefined` hands back the whole row — which is how a bcrypt hash leaks out of a CMS
+ *    because a read with no `select` hands back the whole row — which is how a bcrypt hash leaks out of a CMS
  *    into a browser's network tab, a proxy log and somebody's screenshot. `recoveryCodesLeft` is a COUNT,
  *    computed from the array and then discarded.
  *
@@ -167,25 +170,25 @@ function issueCredentialLink(input: {
  * ⚠ WRITTEN OUT, EVERY TIME. `twoFactorRecoveryCodes` is here because the screen shows how many are LEFT,
  * and it is turned into a number before the row is returned — see `toRow`. Nothing else secret appears.
  */
-const listSelect = {
-  id: true,
-  name: true,
-  email: true,
-  title: true,
-  role: true,
-  isActive: true,
-  canPublish: true,
-  canManageMedia: true,
-  twoFactorEnabled: true,
-  twoFactorRecoveryCodes: true,
-  lastLoginAt: true,
-  failedLogins: true,
-  lockedUntil: true,
-  createdAt: true,
-  deletedAt: true
-} as const;
+const LIST_COLUMNS = [
+  "id",
+  "name",
+  "email",
+  "title",
+  "role",
+  "isActive",
+  "canPublish",
+  "canManageMedia",
+  "twoFactorEnabled",
+  "twoFactorRecoveryCodes",
+  "lastLoginAt",
+  "failedLogins",
+  "lockedUntil",
+  "createdAt",
+  "deletedAt"
+] as const;
 
-type ListRow = Prisma.UserGetPayload<{ select: typeof listSelect }>;
+type ListRow = Pick<User, (typeof LIST_COLUMNS)[number]>;
 
 /**
  * One row, with every secret turned into a fact about it.
@@ -198,7 +201,7 @@ function toRow(row: ListRow, activeSessions: number) {
   const { twoFactorRecoveryCodes, ...rest } = row;
   return {
     ...rest,
-    recoveryCodesLeft: twoFactorRecoveryCodes.length,
+    recoveryCodesLeft: (twoFactorRecoveryCodes ?? []).length,
     activeSessions
   };
 }
@@ -252,37 +255,37 @@ export const GET = route(async (request: NextRequest) => {
     );
   }
 
-  const where: Prisma.UserWhereInput = {
+  const matching = db.orm.public.User
     // A permanently deleted account is a tombstone that only keeps content credited (lib/auth/erase-account.ts).
     // It is nobody, so it is listed under no status.
-    erasedAt: null,
-    ...(query.status === "deleted" ? { deletedAt: { not: null } } : { deletedAt: null }),
-    ...(query.status === "active" ? { isActive: true } : {}),
-    ...(query.status === "inactive" ? { isActive: false } : {}),
-    ...(role.length > 0 ? { role: role as Role } : {}),
-    ...(q.length > 0
-      ? {
-          OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { email: { contains: q, mode: "insensitive" } },
-            { title: { contains: q, mode: "insensitive" } }
-          ]
-        }
-      : {})
-  };
+    .where({ erasedAt: null })
+    .where((user) => (query.status === "deleted" ? user.deletedAt.isNotNull() : user.deletedAt.isNull()))
+    .with((users) => query.status === "active" && users.where({ isActive: true }))
+    .with((users) => query.status === "inactive" && users.where({ isActive: false }))
+    .with((users) => role.length > 0 && users.where({ role: role as Role }))
+    .with(
+      (users) =>
+        q.length > 0 &&
+        users.where((user) =>
+          or(user.name.ilike(contains(q)), user.email.ilike(contains(q)), user.title.ilike(contains(q)))
+        )
+    );
 
-  const [rows, total, activeAdministrators] = await prisma.$transaction([
-    prisma.user.findMany({
-      where,
-      select: listSelect,
+  // Three reads, each its own statement, as they were inside Prisma 7's array transaction: at READ
+  // COMMITTED each took its own snapshot there too.
+  const [rows, total, activeAdministrators] = await Promise.all([
+    matching
+      .select(...LIST_COLUMNS)
       // A TOTAL order. `name` alone is not total — two people share one often enough — and an unstable
       // sort renders a different page 2 on every request, which reads as accounts moving on their own.
-      orderBy: [{ name: "asc" }, { email: "asc" }],
-      skip: (page - 1) * pageSize,
-      take: pageSize
-    }),
-    prisma.user.count({ where }),
-    prisma.user.count({ where: { deletedAt: null, isActive: true, role: "ADMINISTRATOR" } })
+      .orderBy([(user) => user.name.asc(), (user) => user.email.asc()])
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .all(),
+    matching.aggregate((count) => ({ n: count.count() })).then(({ n }) => n),
+    db.orm.public.User.where({ deletedAt: null, isActive: true, role: "ADMINISTRATOR" })
+      .aggregate((count) => ({ n: count.count() }))
+      .then(({ n }) => n)
   ]);
 
   /**
@@ -293,16 +296,13 @@ export const GET = route(async (request: NextRequest) => {
    */
   const sessionCounts = new Map<string, number>();
   if (rows.length > 0) {
-    const grouped = await prisma.session.groupBy({
-      by: ["userId"],
-      where: {
-        userId: { in: rows.map((row) => row.id) },
-        revokedAt: null,
-        expiresAt: { gt: new Date() }
-      },
-      _count: { _all: true }
-    });
-    for (const entry of grouped) sessionCounts.set(entry.userId, entry._count._all);
+    const ids = rows.map((row) => row.id);
+    const grouped = await db.orm.public.Session.where((session) => session.userId.in(ids))
+      .where({ revokedAt: null })
+      .where((session) => session.expiresAt.gt(new Date()))
+      .groupBy("userId")
+      .aggregate((count) => ({ count: count.count() }));
+    for (const entry of grouped) sessionCounts.set(entry.userId, entry.count);
   }
 
   return ok({
@@ -372,10 +372,7 @@ export const POST = route(async (request: NextRequest) => {
     );
   }
 
-  const existing = await prisma.user.findUnique({
-    where: { email: body.email },
-    select: { id: true, deletedAt: true, isActive: true }
-  });
+  const existing = await db.orm.public.User.where({ email: body.email }).select("id", "deletedAt", "isActive").first();
   if (existing) {
     throw conflict(
       existing.deletedAt
@@ -400,22 +397,19 @@ export const POST = route(async (request: NextRequest) => {
       revise: false
     },
     async (tx) => {
-      const user = await tx.user.create({
-        data: {
-          name: body.name,
-          email: body.email,
-          title: body.title && body.title.length > 0 ? body.title : null,
-          role: nextRole,
-          /**
-           * NO PASSWORD. Not a generated one, not a blank string — absent. `verifyPassword()` cannot
-           * authenticate against `null` (it pays the hashing cost against a dummy and refuses), so this
-           * account cannot be signed into until its owner sets one through the link below.
-           */
-          passwordHash: null,
-          isActive: true
-        },
-        // Explicit, so nothing secret is in the value this function returns OR in the audit payload.
-        select: { id: true, email: true, name: true, role: true }
+      // Explicit, so nothing secret is in the value this function returns OR in the audit payload.
+      const user = await tx.orm.public.User.select("id", "email", "name", "role").create({
+        name: body.name,
+        email: body.email,
+        title: body.title && body.title.length > 0 ? body.title : null,
+        role: nextRole,
+        /**
+         * NO PASSWORD. Not a generated one, not a blank string — absent. `verifyPassword()` cannot
+         * authenticate against `null` (it pays the hashing cost against a dummy and refuses), so this
+         * account cannot be signed into until its owner sets one through the link below.
+         */
+        passwordHash: null,
+        isActive: true
       });
 
       /**
@@ -444,11 +438,11 @@ export const POST = route(async (request: NextRequest) => {
        * `upsert`, not `create`: an address may already be on the list — invited earlier, revoked, or
        * added directly — and a unique-constraint failure here would roll back the user with it. On an
        * existing row this un-revokes and re-points the role, which is what "create this person as an
-       * editor" plainly means.
+       * editor" plainly means. `updatedAt` is written by hand on that side, as Prisma 7's `@updatedAt`
+       * did for it.
        * ══════════════════════════════════════════════════════════════════════════════════════════
        */
-      await tx.studioAccess.upsert({
-        where: { email: user.email },
+      await tx.orm.public.StudioAccess.upsert({
         create: {
           email: user.email,
           kind: "EMAIL",
@@ -460,8 +454,10 @@ export const POST = route(async (request: NextRequest) => {
         update: {
           grantedRole: nextRole,
           revokedAt: null,
-          note: "Re-granted when the account was created again."
-        }
+          note: "Re-granted when the account was created again.",
+          updatedAt: new Date()
+        },
+        conflictOn: ["email"]
       });
       await claimVerticalInvites(tx, context, user);
 

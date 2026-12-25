@@ -1,10 +1,8 @@
 import type { NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
-// `Prisma` is imported as a VALUE, not merely as a type: `Prisma.sql` is the tagged template `$queryRaw`
-// needs for the event row lock. See `lockEvent`.
-import { Prisma, type RegistrationStatus } from "@prisma/client";
 import { z } from "@/lib/zod";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { RegistrationStatus } from "@/lib/enums";
 import {
   ApiError,
   assertSameOrigin,
@@ -21,6 +19,7 @@ import { sendRegistrationReceipt } from "@/lib/events/registration-mail";
 import { liveStatusWhere } from "@/lib/content";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/ratelimit";
 import { getSetting } from "@/lib/settings/service";
+import { isUniqueViolation, isWriteConflict } from "@/lib/studio/crud";
 
 /**
  * Public registration for an event.
@@ -125,20 +124,6 @@ function alreadyRegisteredSentence(state: RegistrationStatus): string {
   }
 }
 
-/**
- * Prisma's error code, read structurally.
- *
- * A `instanceof Prisma.PrismaClientKnownRequestError` check would mean importing the client as a value
- * purely to name a class, and it fails silently if two copies of the client are ever resolved. The code
- * string is the stable part of the contract: P2002 is a unique-constraint violation and P2034 is a
- * write conflict or deadlock.
- */
-function prismaErrorCode(error: unknown): string | null {
-  if (typeof error !== "object" || error === null) return null;
-  const code = (error as { code?: unknown }).code;
-  return typeof code === "string" ? code : null;
-}
-
 interface RegistrationOutcome {
   id: string;
   state: RegistrationStatus;
@@ -157,18 +142,19 @@ interface RegistrationOutcome {
  * Hold the event row until this transaction ends, so every writer that changes the number of places held
  * queues behind whoever got there first.
  *
- * ⚠ A FOURTH VERBATIM COPY of the helper in the three studio registration handlers, rather than a shared
- * function, because a `route.ts` may only export its handlers and its route config — Next's generated type
- * check refuses anything else — so there is nowhere to put a shared helper without adding a module outside
- * these files. The copies must stay identical: one writer that does not take the lock removes the guarantee
- * for all of them.
+ * ⚠ THE SAME STATEMENT AS `lockEvent` in lib/events/registration-writes.ts, which every studio writer of a
+ * registration takes, and it must stay the same: one writer that does not take the lock removes the
+ * guarantee for all of them. A copy here and not an import because the refusal is a different sentence —
+ * that one tells an organiser to reload the events list, and this one answers a member of the public.
  *
  * `"events"` is `CoeEvent`'s table (`@@map`), and the model is named that way because `Event` is a DOM
  * global.
  */
 async function lockEvent(tx: TxClient, eventId: string): Promise<void> {
-  const locked = await tx.$queryRaw<{ id: string }[]>(
-    Prisma.sql`SELECT "id" FROM "events" WHERE "id" = ${eventId} FOR UPDATE`
+  const locked = await tx.query(
+    tx.raw.sql`SELECT "id" FROM "events" WHERE "id" = ${eventId} FOR UPDATE`
+      .returnsRow({ id: tx.sql.public.events.columns.id })
+      .build()
   );
   // `FOR UPDATE` on a row that is not there locks nothing and returns nothing. The only way that happens is
   // the event being deleted between the read above and this transaction, and a registration written against
@@ -209,7 +195,7 @@ async function register(input: {
   phone?: string | undefined;
   notes?: string | undefined;
 }): Promise<RegistrationOutcome> {
-  return prisma.$transaction(
+  return db.transaction(
     async (tx) => {
       await lockEvent(tx, input.eventId);
 
@@ -217,35 +203,29 @@ async function register(input: {
       // that decided this event was open, and the lock means it cannot change again before this commits.
       // Falls back to the value passed in only if the row has somehow gone, which `lockEvent` has just ruled
       // out.
-      const eventNow = await tx.coeEvent.findUnique({
-        where: { id: input.eventId },
-        select: { capacity: true }
-      });
+      const eventNow = await tx.orm.public.CoeEvent.where({ id: input.eventId }).select("capacity").first();
       const capacity = eventNow ? eventNow.capacity : input.capacity;
 
-      const placesTaken = await tx.eventRegistration.count({
-        where: { eventId: input.eventId, state: { in: PLACE_HOLDING_STATES } }
-      });
+      const { placesTaken } = await tx.orm.public.EventRegistration.where({ eventId: input.eventId })
+        .where((registration) => registration.state.in(PLACE_HOLDING_STATES))
+        .aggregate((registrations) => ({ placesTaken: registrations.count() }));
 
       // `capacity === null` means unlimited. `capacity === 0` means no places at all and everybody
       // waits — 0 is not a synonym for unlimited, and reading it as one would silently over-fill an
       // event whose editor typed a zero on purpose.
       const full = capacity !== null && placesTaken >= capacity;
 
-      const created = await tx.eventRegistration.create({
-        data: {
-          eventId: input.eventId,
-          name: input.name,
-          email: input.email,
-          organisation: input.organisation ?? null,
-          phone: input.phone ?? null,
-          notes: input.notes ?? null,
-          // PENDING, not CONFIRMED: the schema's default is PENDING because an organiser confirms
-          // attendance. The response says so, so nobody turns up on a provisional place believing it
-          // was final.
-          state: full ? "WAITLISTED" : "PENDING"
-        },
-        select: { id: true, state: true }
+      const created = await tx.orm.public.EventRegistration.select("id", "state").create({
+        eventId: input.eventId,
+        name: input.name,
+        email: input.email,
+        organisation: input.organisation ?? null,
+        phone: input.phone ?? null,
+        notes: input.notes ?? null,
+        // PENDING, not CONFIRMED: the schema's default is PENDING because an organiser confirms
+        // attendance. The response says so, so nobody turns up on a provisional place believing it
+        // was final.
+        state: full ? "WAITLISTED" : "PENDING"
       });
 
       return { id: created.id, state: created.state, placesTaken, capacity };
@@ -285,21 +265,20 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   const body = await parseJson(request, RegistrationBody);
 
   // `CoeEvent` carries `status` and `publishedAt` but no publishAt/unpublishAt, so `liveStatusWhere()`
-  // is the correct filter and `livePublishableWhere()` would be a Prisma runtime error (lib/content.ts
-  // splits them for exactly this reason).
-  const event = await prisma.coeEvent.findFirst({
-    where: { slug, ...liveStatusWhere() },
-    select: {
-      id: true,
-      title: true,
-      startsAt: true,
-      endsAt: true,
-      capacity: true,
-      isRegistrationOpen: true,
-      registrationOpensAt: true,
-      registrationClosesAt: true
-    }
-  });
+  // is the correct filter and `livePublishable()` would not compile against it (lib/content.ts and
+  // lib/content-live.ts keep the two apart for exactly this reason).
+  const event = await db.orm.public.CoeEvent.where({ slug, ...liveStatusWhere() })
+    .select(
+      "id",
+      "title",
+      "startsAt",
+      "endsAt",
+      "capacity",
+      "isRegistrationOpen",
+      "registrationOpensAt",
+      "registrationClosesAt"
+    )
+    .first();
 
   // An unpublished or deleted event is a 404, not a 403: confirming that a draft event exists at a
   // guessed slug is a leak of the Centre's unannounced programme.
@@ -343,10 +322,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
   // registrations for one person, and the duplicate check below would miss the second one.
   const email = body.email.toLowerCase();
 
-  const existing = await prisma.eventRegistration.findUnique({
-    where: { eventId_email: { eventId: event.id, email } },
-    select: { state: true }
-  });
+  const existing = await db.orm.public.EventRegistration.where({ eventId: event.id, email }).select("state").first();
   if (existing) throw conflict(alreadyRegisteredSentence(existing.state));
 
   let outcome: RegistrationOutcome;
@@ -361,16 +337,11 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
       notes: body.notes
     });
   } catch (error) {
-    const code = prismaErrorCode(error);
-
     // Somebody registered the same address in the gap between the check above and the insert. The
     // unique index caught it, which is the point of having one; the answer is the same 409 the
     // pre-check would have given, built from the row that actually won.
-    if (code === "P2002") {
-      const winner = await prisma.eventRegistration.findUnique({
-        where: { eventId_email: { eventId: event.id, email } },
-        select: { state: true }
-      });
+    if (isUniqueViolation(error)) {
+      const winner = await db.orm.public.EventRegistration.where({ eventId: event.id, email }).select("state").first();
       throw conflict(
         winner
           ? alreadyRegisteredSentence(winner.state)
@@ -378,9 +349,9 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
       );
     }
 
-    // A serialisation failure: two people took the last place at once and Postgres refused to let both
-    // through. One retry, after a short random pause so the two do not collide again in lockstep.
-    if (code === "P2034") {
+    // A serialisation failure (or a deadlock): two people took the last place at once and Postgres refused to
+    // let both through. One retry, after a short random pause so the two do not collide again in lockstep.
+    if (isWriteConflict(error)) {
       await new Promise((resolve) => setTimeout(resolve, 40 + Math.floor(Math.random() * 60)));
       try {
         outcome = await register({
@@ -393,7 +364,7 @@ export const POST = route(async (request: NextRequest, context: { params: Promis
           notes: body.notes
         });
       } catch (retryError) {
-        if (prismaErrorCode(retryError) === "P2002") {
+        if (isUniqueViolation(retryError)) {
           throw conflict("There is already a registration against this email address for this event.");
         }
         throw new ApiError(

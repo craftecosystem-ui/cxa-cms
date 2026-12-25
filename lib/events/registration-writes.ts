@@ -1,8 +1,6 @@
-import { Prisma } from "@prisma/client";
-
 import { conflict } from "@/lib/api";
 import { writeAuditMany, type AuditContext, type AuditInput, type TxClient } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import type { RegistrationStatus } from "@/lib/enums";
 import { found } from "@/lib/studio/crud";
 
@@ -55,8 +53,10 @@ export const STATE_WORDS: Record<RegistrationStatus, string> = {
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 export async function lockEvent(tx: TxClient, eventId: string): Promise<void> {
-  const locked = await tx.$queryRaw<{ id: string }[]>(
-    Prisma.sql`SELECT "id" FROM "events" WHERE "id" = ${eventId} FOR UPDATE`
+  const locked = await tx.query(
+    tx.raw.sql`SELECT "id" FROM "events" WHERE "id" = ${eventId} FOR UPDATE`
+      .returnsRow({ id: tx.sql.public.events.columns.id })
+      .build()
   );
   // `FOR UPDATE` on a row that is not there locks nothing and returns nothing. The only way that happens is
   // a concurrent delete of the whole event, and writing a registration to it would leave a row nobody can
@@ -72,13 +72,7 @@ export async function lockEvent(tx: TxClient, eventId: string): Promise<void> {
 // A batch moved to one state, row by row (the batch route)
 // ─────────────────────────────────────────────────────────────────────────────
 
-const REGISTRATION_SELECT = {
-  id: true,
-  name: true,
-  email: true,
-  state: true,
-  certificateCode: true
-} as const;
+const REGISTRATION_COLUMNS = ["id", "name", "email", "state", "certificateCode"] as const;
 
 export interface RowOutcome {
   id: string;
@@ -122,19 +116,19 @@ export async function applyRegistrationBatch(input: {
   const { event, ids, state, body } = input;
   const takesPlace = PLACE_HOLDING_STATES.includes(state);
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockEvent(tx, event.id);
 
-    const targets = await tx.eventRegistration.findMany({
-      where: { id: { in: [...ids] }, eventId: event.id },
-      select: REGISTRATION_SELECT
-    });
+    const targets = await tx.orm.public.EventRegistration.where({ eventId: event.id })
+      .where((registration) => registration.id.in([...ids]))
+      .select(...REGISTRATION_COLUMNS)
+      .all();
     const byId = new Map(targets.map((row) => [row.id, row]));
 
     /** How many places are held right now, across the whole event. Read under the lock. */
-    let placesTaken = await tx.eventRegistration.count({
-      where: { eventId: event.id, state: { in: [...PLACE_HOLDING_STATES] } }
-    });
+    let { placesTaken } = await tx.orm.public.EventRegistration.where({ eventId: event.id })
+      .where((registration) => registration.state.in([...PLACE_HOLDING_STATES]))
+      .aggregate((registrations) => ({ placesTaken: registrations.count() }));
 
     if (body.expectedPlacesTaken !== undefined && body.expectedPlacesTaken !== placesTaken) {
       throw conflict(
@@ -225,14 +219,13 @@ export async function applyRegistrationBatch(input: {
     }
 
     if (movedIds.length > 0) {
-      const moved = await tx.eventRegistration.updateMany({
-        where: { id: { in: movedIds }, eventId: event.id },
-        data: { state }
-      });
+      const moved = await tx.orm.public.EventRegistration.where({ eventId: event.id })
+        .where((registration) => registration.id.in(movedIds))
+        .updateAndCount({ state });
       // Every row was read inside this transaction, under the event lock that every writer of a registration
       // takes, so a shortfall means something bypassed the lock. Refused rather than reported as done:
       // throwing rolls the whole batch back, as the per-row update this replaces did.
-      if (moved.count !== movedIds.length) {
+      if (moved !== movedIds.length) {
         throw conflict(
           "Some of these registrations changed while this was being saved, so nothing has been changed. Reload the page and try again."
         );
@@ -309,7 +302,7 @@ export async function applyRegistrationStates(input: {
   const { event, ids, state } = input;
   const takesPlace = PLACE_HOLDING_STATES.includes(state);
 
-  return prisma.$transaction(
+  return db.transaction(
     async (tx) => {
       // First, and in the same order as every other writer, so two of them can never deadlock each other.
       await lockEvent(tx, event.id);
@@ -317,22 +310,13 @@ export async function applyRegistrationStates(input: {
       // The limit as it is NOW, read while the row is held, for the same reason the manual add re-reads it:
       // an organiser may have raised it since this request's first read, and every sentence below quotes the
       // number. `input.event.capacity` is deliberately not used past this point.
-      const eventNow = found(
-        await tx.coeEvent.findUnique({ where: { id: event.id }, select: { capacity: true } }),
-        "That event"
-      );
+      const eventNow = found(await tx.orm.public.CoeEvent.where({ id: event.id }).select("capacity").first(), "That event");
       const capacity = eventNow.capacity;
 
-      const targets = await tx.eventRegistration.findMany({
-        where: { id: { in: [...ids] }, eventId: event.id },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          state: true,
-          certificateCode: true
-        }
-      });
+      const targets = await tx.orm.public.EventRegistration.where({ eventId: event.id })
+        .where((registration) => registration.id.in([...ids]))
+        .select("id", "name", "email", "state", "certificateCode")
+        .all();
 
       // An id that is not on this event's list is a stale screen, and moving on regardless would report a
       // success for rows that were never touched.
@@ -342,9 +326,9 @@ export async function applyRegistrationStates(input: {
         );
       }
 
-      const heldNow = await tx.eventRegistration.count({
-        where: { eventId: event.id, state: { in: [...PLACE_HOLDING_STATES] } }
-      });
+      const { heldNow } = await tx.orm.public.EventRegistration.where({ eventId: event.id })
+        .where((registration) => registration.state.in([...PLACE_HOLDING_STATES]))
+        .aggregate((registrations) => ({ heldNow: registrations.count() }));
 
       if (input.expectedPlacesTaken !== undefined && input.expectedPlacesTaken !== heldNow) {
         throw conflict(
@@ -365,10 +349,9 @@ export async function applyRegistrationStates(input: {
         );
       }
 
-      const updated = await tx.eventRegistration.updateMany({
-        where: { id: { in: targets.map((row) => row.id) }, eventId: event.id },
-        data: { state }
-      });
+      const updated = await tx.orm.public.EventRegistration.where({ eventId: event.id })
+        .where((registration) => registration.id.in(targets.map((row) => row.id)))
+        .updateAndCount({ state });
 
       // ONE audit entry per registration, inside this transaction.
       //
@@ -421,7 +404,7 @@ export async function applyRegistrationStates(input: {
       }
 
       return {
-        changed: updated.count,
+        changed: updated,
         state,
         capacity,
         placesTaken: placesAfter,

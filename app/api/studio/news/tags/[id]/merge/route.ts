@@ -1,12 +1,11 @@
 import { wrongTypeError, z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageContent } from "@/lib/permissions";
-import { REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
+import { EVENT_INDEX, POST_INDEX, REINDEX_LIMIT, queueReindex } from "@/lib/search/reindex-queue";
 import {
   buildAuditContext,
   fieldProblem,
@@ -63,40 +62,15 @@ const mergeBody = z.object({
     .max(40, "That does not look like a reference to a tag.")
 });
 
-/** ⚠ A twin of the select in `news/[id]/route.ts`. A column missing here loses a field from the index. */
-const POST_INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  excerpt: true,
-  body: true,
-  mdx: true,
-  status: true,
-  publishedAt: true,
-  publishAt: true,
-  unpublishAt: true,
-  deletedAt: true,
-  category: { select: { name: true } },
-  tags: { select: { tag: { select: { name: true } } } }
-} as const satisfies Prisma.PostSelect;
-
-/** The columns `searchDocFromEvent` reads. `CoeEvent` has no `publishAt`, so publication state is `status`. */
-const EVENT_INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  summary: true,
-  body: true,
-  mode: true,
-  venue: true,
-  address: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true,
-  tags: { select: { tag: { select: { name: true } } } }
-} as const satisfies Prisma.CoeEventSelect;
+/**
+ * The row a write inside the transaction touched. None is the race Prisma 7 threw on (somebody else removed
+ * the tag between the read above and the delete), and it still throws, so every move, the re-index and the
+ * audit entry roll back with it and the answer is the same 500 — never "merged" for a merge that did nothing.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The tag disappeared while it was being merged.");
+  return row;
+}
 
 function articles(count: number): string {
   return count === 1 ? "1 article" : `${count} articles`;
@@ -107,7 +81,9 @@ function events(count: number): string {
 }
 
 /**
- * Re-index by id, inside the caller's transaction.
+ * Re-index by id, inside the caller's transaction, with `POST_INDEX` and `EVENT_INDEX`
+ * (lib/search/reindex-queue.ts) — the columns `searchDocFromPost` and `searchDocFromEvent` read. `CoeEvent`
+ * has no `publishAt`, so its publication state is `status`.
  *
  * The caller passes LIVE ids only: a soft-deleted record is not in the index at all (lib/search/index.ts), so
  * re-indexing one would put a recycled article into public search results. One `now` per call, so a batch
@@ -122,20 +98,18 @@ async function reindex(
 
   let posts = 0;
   if (postIds.length > 0) {
-    const rows = await tx.post.findMany({
-      where: { id: { in: [...postIds] } },
-      select: POST_INDEX_SELECT
-    });
+    const rows = await tx.orm.public.Post.where((post) => post.id.in([...postIds]))
+      .with(POST_INDEX)
+      .all();
     for (const row of rows) await syncSearchDocument(tx, "post", row, now);
     posts = rows.length;
   }
 
   let eventCount = 0;
   if (eventIds.length > 0) {
-    const rows = await tx.coeEvent.findMany({
-      where: { id: { in: [...eventIds] } },
-      select: EVENT_INDEX_SELECT
-    });
+    const rows = await tx.orm.public.CoeEvent.where((event) => event.id.in([...eventIds]))
+      .with(EVENT_INDEX)
+      .all();
     for (const row of rows) await syncSearchDocument(tx, "event", row, now);
     eventCount = rows.length;
   }
@@ -166,15 +140,12 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   }
 
   const source = found(
-    await prisma.tag.findUnique({ where: { id }, select: { id: true, name: true, slug: true } }),
+    await db.orm.public.Tag.where({ id }).select("id", "name", "slug").first(),
     "The tag you are merging"
   );
 
   const target = found(
-    await prisma.tag.findUnique({
-      where: { id: body.intoId },
-      select: { id: true, name: true, slug: true }
-    }),
+    await db.orm.public.Tag.where({ id: body.intoId }).select("id", "name", "slug").first(),
     "The tag you are merging into"
   );
 
@@ -205,14 +176,16 @@ export const POST = route(async (request: Request, context: RouteContext) => {
       // ── Articles ────────────────────────────────────────────────────────────────────────────────
       // Both link sets are read inside the transaction, so the set cannot shift between the read that decides
       // what to de-duplicate and the write that moves the rest.
-      const sourcePostLinks = await tx.postTag.findMany({
-        where: { tagId: source.id },
-        select: { postId: true, post: { select: { deletedAt: true } } }
-      });
-      const targetPostLinks = await tx.postTag.findMany({
-        where: { tagId: target.id },
-        select: { postId: true }
-      });
+      // `post` is a required relation (a non-null foreign key), so every link has one; the query builder types
+      // every to-one include as nullable, so a link without one, which cannot exist, is dropped rather than
+      // asserted. The same holds for `event` below.
+      const sourcePostLinks = (
+        await tx.orm.public.PostTag.where({ tagId: source.id })
+          .select("postId")
+          .include("post", (post) => post.select("deletedAt"))
+          .all()
+      ).flatMap(({ postId, post }) => (post ? [{ postId, post }] : []));
+      const targetPostLinks = await tx.orm.public.PostTag.where({ tagId: target.id }).select("postId").all();
 
       const postsWithTarget = new Set(targetPostLinks.map((link) => link.postId));
       const postsCarryingBoth = sourcePostLinks.filter((link) => postsWithTarget.has(link.postId));
@@ -228,24 +201,24 @@ export const POST = route(async (request: Request, context: RouteContext) => {
        * carries the target, so removing its link to the source loses nothing.
        */
       if (postsCarryingBoth.length > 0) {
-        await tx.postTag.deleteMany({
-          where: { tagId: source.id, postId: { in: postsCarryingBoth.map((link) => link.postId) } }
-        });
+        const duplicated = postsCarryingBoth.map((link) => link.postId);
+        await tx.orm.public.PostTag.where({ tagId: source.id })
+          .where((link) => link.postId.in(duplicated))
+          .deleteAndCount();
       }
 
       // ⚠ STEP 2 — now, and only now, the rest can be re-pointed in one statement.
-      await tx.postTag.updateMany({ where: { tagId: source.id }, data: { tagId: target.id } });
+      await tx.orm.public.PostTag.where({ tagId: source.id }).updateAndCount({ tagId: target.id });
 
       // ── Events ──────────────────────────────────────────────────────────────────────────────────
       // Identical treatment, because `EventTag` has the same composite key. See the header.
-      const sourceEventLinks = await tx.eventTag.findMany({
-        where: { tagId: source.id },
-        select: { eventId: true, event: { select: { deletedAt: true } } }
-      });
-      const targetEventLinks = await tx.eventTag.findMany({
-        where: { tagId: target.id },
-        select: { eventId: true }
-      });
+      const sourceEventLinks = (
+        await tx.orm.public.EventTag.where({ tagId: source.id })
+          .select("eventId")
+          .include("event", (event) => event.select("deletedAt"))
+          .all()
+      ).flatMap(({ eventId, event }) => (event ? [{ eventId, event }] : []));
+      const targetEventLinks = await tx.orm.public.EventTag.where({ tagId: target.id }).select("eventId").all();
 
       const eventsWithTarget = new Set(targetEventLinks.map((link) => link.eventId));
       const eventsCarryingBoth = sourceEventLinks.filter((link) => eventsWithTarget.has(link.eventId));
@@ -256,18 +229,19 @@ export const POST = route(async (request: Request, context: RouteContext) => {
       alreadyTaggedEvents = eventsCarryingBoth.filter((link) => link.event.deletedAt === null).length;
 
       if (eventsCarryingBoth.length > 0) {
-        await tx.eventTag.deleteMany({
-          where: { tagId: source.id, eventId: { in: eventsCarryingBoth.map((link) => link.eventId) } }
-        });
+        const duplicated = eventsCarryingBoth.map((link) => link.eventId);
+        await tx.orm.public.EventTag.where({ tagId: source.id })
+          .where((link) => link.eventId.in(duplicated))
+          .deleteAndCount();
       }
-      await tx.eventTag.updateMany({ where: { tagId: source.id }, data: { tagId: target.id } });
+      await tx.orm.public.EventTag.where({ tagId: source.id }).updateAndCount({ tagId: target.id });
 
       recycledLinks =
         sourcePostLinks.filter((link) => link.post.deletedAt !== null).length +
         sourceEventLinks.filter((link) => link.event.deletedAt !== null).length;
 
       // Nothing points at the source tag any more, so this deletes a row with no cascade left to do.
-      await tx.tag.delete({ where: { id: source.id } });
+      written(await tx.orm.public.Tag.where({ id: source.id }).select("id").deleteFirst());
 
       /**
        * EVERYTHING that carried the source tag is re-indexed — the moved records AND the de-duplicated ones,
