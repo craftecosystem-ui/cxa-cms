@@ -245,5 +245,12 @@ export const mai: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} आओर"
+  },
+  listing: {
+    apply: "लागू करू",
+    pages: "पृष्ठ",
+    previous: "पछिला",
+    next: "अगिला",
+    page: "पृष्ठ {page}"
   }
 };
