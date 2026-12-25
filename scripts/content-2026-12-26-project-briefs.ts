@@ -28,6 +28,15 @@ interface Brief {
   paragraphs: readonly (readonly Segment[])[];
 }
 
+interface Correction {
+  slug: string;
+  field: "summary";
+  what: string;
+  sources: string;
+  from: string;
+  to: string;
+}
+
 function link(text: string, href: string): Link {
   return { text, href };
 }
@@ -155,10 +164,10 @@ const BRIEFS: readonly Brief[] = [
   },
   {
     slug: "mughal-and-kangra-art-generator",
-    sources: "the image-generation-gateway repository's README (the two styles, the style phrase added to a prompt, 10 to 15 seconds an image, API Gateway and Lambda in Mumbai, FLUX.1-dev with the two LoRAs on fal.ai, the daily limit, the example paintings); Monthly Progress Report, December 2026, p. 9 (art generator live)",
+    sources: "the image-generation-gateway repository's README (the two styles; FLUX.1-dev with a Kangra and a Mughal LoRA; the style phrase added to a prompt, without which the LoRAs barely change the image; 10 to 15 seconds an image; the example paintings); Monthly Progress Report, December 2026, p. 9 (art generator live)",
     paragraphs: [
-      ["The generator paints a written prompt as a Kangra or a Mughal miniature. A prompt need not name its style: the generator adds it, because without it the fine-tuned models barely change the image. A painting usually takes 10 to 15 seconds."],
-      ["It runs as a service in Mumbai: a gateway on AWS hands each prompt to FLUX.1-dev with the Kangra or the Mughal LoRA, run on fal.ai, within a daily limit of images. Paintings it has made include a shepherd boy resting under a tree with his flock on a Himalayan hillside, in the Kangra style, and a royal hunting party on horseback in a forest, in the Mughal. The project is live and active, a study of how far a model can learn the style of a painting tradition."]
+      ["The generator paints a written prompt as a Kangra or a Mughal miniature. It is built on the FLUX.1-dev image model, fine-tuned with two LoRAs, small add-ons that teach it the Kangra and the Mughal style. A prompt need not name its style: the generator adds it, because without it the fine-tuned models barely change the image. A painting usually takes 10 to 15 seconds."],
+      ["Paintings it has made include a shepherd boy resting under a tree with his flock on a Himalayan hillside, in the Kangra style, and a royal hunting party on horseback in a forest, in the Mughal. The project is live and active, a study of how far a model can learn the style of a painting tradition."]
     ]
   },
   {
@@ -168,6 +177,17 @@ const BRIEFS: readonly Brief[] = [
       ["An image of a craft can be judged only once its art form is known, and naming the art form is the classifier's work. It is built to learn incrementally, taking on a new art form without being trained again from the start, so the forms it knows can grow one at a time."],
       ["It belongs to the Centre's validation work, beside the Style Workbench, a validator for Pattachitra now in its third version, and the image validator still being built. That work is to close its first year with five art forms and a consolidation report. A ", link("demo video", "https://youtu.be/u4Qz6Jqdy24"), " shows the classifier at work. The project is active."]
     ]
+  }
+];
+
+const CORRECTIONS: readonly Correction[] = [
+  {
+    slug: "toolkit-workshops",
+    field: "summary",
+    what: "the fourth workshop's dates and artisans, as its event and News article give them",
+    sources: "the 4th Toolkit Workshop's event and News article (12 to 23 November 2026; thirteen artisans of India's stone carving and inlay traditions), written from the Field Repository's records",
+    from: "The Toolkit Workshops, Shristi O Anusandhan, bring artisans to IIT Kharagpur to work through their tools with the Centre's researchers; four have been held. The fourth, on stone crafts (12–20 November 2026), brought 10 artisans from 5 traditions to discuss tools and challenges, tool improvements, ecology and waste, and livelihoods and markets, followed by an exhibition. In December it was written up for every tradition and turned into a toolkit recommendation; the fifth workshop follows in February 2027.",
+    to: "The Toolkit Workshops, Shristi O Anusandhan, bring artisans to IIT Kharagpur to work through their tools with the Centre's researchers; four have been held. The fourth, on stone crafts (12–23 November 2026), brought thirteen artisans of India's stone carving and inlay traditions to discuss tools and challenges, tool improvements, ecology and waste, and livelihoods and markets, followed by an exhibition. In December it was written up for every tradition and turned into a toolkit recommendation; the fifth workshop follows in February 2027."
   }
 ];
 
@@ -212,10 +232,29 @@ function describe(brief: Brief): string[] {
   );
 }
 
+function clip(text: string): string {
+  return text.length > 100 ? `${text.slice(0, 100)}…` : text;
+}
+
 function excerpt(value: unknown): string {
   const text = richTextToPlainText(parseRichText(value)).replace(/\s+/g, " ").trim();
-  const shown = text.length > 0 ? text : show(value);
-  return shown.length > 100 ? `${shown.slice(0, 100)}…` : shown;
+  return clip(text.length > 0 ? text : show(value));
+}
+
+function unavailable(row: { deletedAt: unknown; status: string } | null | undefined): string | null {
+  if (!row) return "no project has this address";
+  if (row.deletedAt !== null) return "in the recycle bin; left there";
+  if (row.status !== "PUBLISHED") return `not published (${row.status}); left alone`;
+  return null;
+}
+
+function strayText(text: string): string[] {
+  const problems: string[] = [];
+  if (text !== text.trim() || /\s{2}/.test(text)) problems.push("stray spaces");
+  if (text.normalize("NFC") !== text) problems.push("Unicode that is not in composed form, so its translations would be keyed to other text");
+  if (/\b(CxA|CoE)\b/i.test(text)) problems.push("the Centre named by an abbreviation");
+  if (text.includes("Centre of Excellence") && !text.includes(CENTRE)) problems.push(`the Centre not named in full as the ${CENTRE}`);
+  return problems;
 }
 
 function blank(value: unknown): boolean {
@@ -242,14 +281,13 @@ function checkData(): void {
     if (count < MIN_WORDS || count > MAX_WORDS) problems.push(`${brief.slug}: ${count} words, not ${MIN_WORDS} to ${MAX_WORDS}`);
     if (brief.sources.trim().length === 0) problems.push(`${brief.slug}: no sources named`);
     for (const text of plain(brief)) {
-      if (text !== text.trim() || /\s{2}/.test(text)) problems.push(`${brief.slug}: a paragraph with stray spaces`);
+      for (const problem of strayText(text)) problems.push(`${brief.slug}: a paragraph with ${problem}`);
       if (!/[.!?]$/.test(text)) problems.push(`${brief.slug}: a paragraph that does not end a sentence`);
-      if (/\b(CxA|CoE)\b/i.test(text)) problems.push(`${brief.slug}: the Centre named by an abbreviation`);
-      if (text.includes("Centre of Excellence") && !text.includes(CENTRE)) problems.push(`${brief.slug}: the Centre not named in full as the ${CENTRE}`);
     }
     for (const paragraph of brief.paragraphs) {
       for (const segment of paragraph) {
         if (typeof segment === "string") continue;
+        if (segment.href.normalize("NFC") !== segment.href) problems.push(`${brief.slug}: a link in Unicode that is not in composed form`);
         if (!/^(https:\/\/[a-z0-9.-]+\/|\/[a-z])/.test(segment.href)) problems.push(`${brief.slug}: ${segment.href} is neither a page here nor an https address`);
         if (segment.text.trim() !== segment.text || segment.text.length === 0) problems.push(`${brief.slug}: a link with stray spaces`);
       }
@@ -258,6 +296,11 @@ function checkData(): void {
     if (!richTextLinksAreSafe(doc)) problems.push(`${brief.slug}: a link the studio would refuse`);
     if (!isDeepStrictEqual(parseRichText(doc), doc)) problems.push(`${brief.slug}: the description does not read back as written`);
   }
+  for (const item of CORRECTIONS) {
+    if (item.from === item.to) problems.push(`${item.slug}: a correction that changes nothing`);
+    for (const problem of strayText(item.to)) problems.push(`${item.slug}: its corrected ${item.field} has ${problem}`);
+    if (item.to.length > 3000) problems.push(`${item.slug}: its corrected ${item.field} is longer than the studio accepts`);
+  }
   if (problems.length > 0) throw new Error(`The briefs break their rules; nothing was written:\n  ${problems.join("\n  ")}`);
 }
 
@@ -265,16 +308,9 @@ async function writeBrief(brief: Brief): Promise<Outcome> {
   const wanted = documentOf(brief);
   return db.transaction(async (tx) => {
     const row = await tx.orm.public.Project.where({ slug: brief.slug }).first();
-    if (!row) {
-      console.log(`  MISSING   project ${brief.slug}: no project has this address`);
-      return "missing";
-    }
-    if (row.deletedAt !== null) {
-      console.log(`  MISSING   project ${brief.slug}: in the recycle bin; left there`);
-      return "missing";
-    }
-    if (row.status !== "PUBLISHED") {
-      console.log(`  MISSING   project ${brief.slug}: not published (${row.status}); left alone`);
+    const reason = unavailable(row);
+    if (reason !== null || !row) {
+      console.log(`  MISSING   project ${brief.slug}: ${reason}`);
       return "missing";
     }
     if (isDeepStrictEqual(parseRichText(row.body), wanted)) {
@@ -308,15 +344,62 @@ async function writeBrief(brief: Brief): Promise<Outcome> {
   });
 }
 
+async function correct(item: Correction): Promise<Outcome> {
+  return db.transaction(async (tx) => {
+    const row = await tx.orm.public.Project.where({ slug: item.slug }).first();
+    const reason = unavailable(row);
+    if (reason !== null || !row) {
+      console.log(`  MISSING   project ${item.slug}: its ${item.field}: ${reason}`);
+      return "missing";
+    }
+    const current = row[item.field];
+    if (current === item.to) {
+      console.log(`  DONE      project ${item.slug}: its ${item.field}, corrected`);
+      return "done";
+    }
+    if (current !== item.from) {
+      console.log(`  SKIPPED   project ${item.slug}: its ${item.field} reads "${clip(current ?? "(empty)")}", written since; left alone`);
+      return "conflict";
+    }
+
+    console.log(`  ${APPLY ? "CORRECTED    " : "WOULD CORRECT"} project /projects/${item.slug} "${row.title}": its ${item.field}, ${item.what}`);
+    console.log(`      from: ${item.from}`);
+    console.log(`      to:   ${item.to}`);
+    console.log(`      sources: ${item.sources}`);
+    if (!APPLY) return "changed";
+
+    const after = written(
+      `Project ${row.id}`,
+      await tx.orm.public.Project.where({ id: row.id }).updateFirst({ summary: item.to })
+    );
+    await tx.orm.public.AuditLog.create({
+      action: "UPDATE",
+      entityType: "Project",
+      entityId: row.id,
+      entityLabel: row.title,
+      before: snapshot(row),
+      after: snapshot(after),
+      userAgent: USER_AGENT
+    });
+    return "changed";
+  });
+}
+
 async function main(): Promise<void> {
   checkData();
   console.log(APPLY ? "Applying:" : "Preview (nothing is written; pass --apply to write):");
   const counts = BRIEFS.map(words);
-  console.log(`${BRIEFS.length} project briefs, ${Math.min(...counts)} to ${Math.max(...counts)} words, each its project's description below the summary\n`);
+  console.log(
+    `${BRIEFS.length} project briefs, ${Math.min(...counts)} to ${Math.max(...counts)} words, each its project's description below the summary, and ${CORRECTIONS.length} correction\n`
+  );
 
   const tally: Partial<Record<Outcome, number>> = {};
   for (const brief of BRIEFS) {
     const outcome = await writeBrief(brief);
+    tally[outcome] = (tally[outcome] ?? 0) + 1;
+  }
+  for (const item of CORRECTIONS) {
+    const outcome = await correct(item);
     tally[outcome] = (tally[outcome] ?? 0) + 1;
   }
 

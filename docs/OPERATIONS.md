@@ -720,12 +720,16 @@ job changes the subject, and the role then refuses it.
   12. `npx tsx scripts/content-2026-12-26-project-briefs.ts`: a brief for each of the seventeen projects
       step 5 publishes, written as the project's description below its summary: 90 to 160 words on what
       the project is, why it matters, what it has done and where it stands, with its public link where it
-      has one. The preview prints every brief with the sources it is drawn from. It writes the description
-      (`body`) only, never a title, tagline, summary or picture, so the Hindi and Bengali step 10 wrote
-      for those still apply and step 10 need not run again; a description is shown in English in every
-      language. A description that is no longer empty is reported and left alone, and a project deleted
-      or unpublished since is counted as `missing`. It writes one audit entry per project and rebuilds
-      the search index. On production as released, the preview reads `records: {"changed":17}`.
+      has one. The preview prints every brief with the sources it is drawn from. It also corrects the
+      Toolkit Workshops summary, which gives the fourth workshop as 12–20 November with 10 artisans, to
+      12–23 November and thirteen artisans, as the workshop's event and News article have them; it
+      changes the summary only while it still reads as step 5 wrote it. It writes no title, tagline or
+      picture, and no other summary, so step 10 need not run again. Until their translations are
+      written, the briefs and the corrected summary show in English in the other languages, and with that
+      summary the whole Toolkit Workshops record. A description that is no longer empty is reported and
+      left alone, and a project deleted or unpublished since is counted as `missing`. It writes one audit
+      entry per change and rebuilds the search index. On production as released, the preview reads
+      `records: {"changed":18}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
