@@ -163,6 +163,9 @@ import { mni as newsMni } from "@/lib/i18n/messages/news/mni";
 import { mni as eventsMni } from "@/lib/i18n/messages/events/mni";
 import { mni as accessibilityMni } from "@/lib/i18n/messages/accessibility/mni";
 import { mni as galleryMni } from "@/lib/i18n/messages/gallery/mni";
+import { mni as azMni } from "@/lib/i18n/messages/az/mni";
+import { mni as craftMni } from "@/lib/i18n/messages/craft/mni";
+import { mni as creditsMni } from "@/lib/i18n/messages/credits/mni";
 import { ta as aboutTa } from "@/lib/i18n/messages/about/ta";
 import { ta as chromeTa } from "@/lib/i18n/messages/chrome/ta";
 import { ta as commonTa } from "@/lib/i18n/messages/common/ta";
@@ -436,6 +439,9 @@ import { brx as newsBrx } from "@/lib/i18n/messages/news/brx";
 import { brx as eventsBrx } from "@/lib/i18n/messages/events/brx";
 import { brx as accessibilityBrx } from "@/lib/i18n/messages/accessibility/brx";
 import { brx as galleryBrx } from "@/lib/i18n/messages/gallery/brx";
+import { brx as azBrx } from "@/lib/i18n/messages/az/brx";
+import { brx as craftBrx } from "@/lib/i18n/messages/craft/brx";
+import { brx as creditsBrx } from "@/lib/i18n/messages/credits/brx";
 import { ur as aboutUr } from "@/lib/i18n/messages/about/ur";
 import { ur as chromeUr } from "@/lib/i18n/messages/chrome/ur";
 import { ur as commonUr } from "@/lib/i18n/messages/common/ur";
@@ -831,7 +837,10 @@ const CATALOGUES = {
     news: newsBrx,
     events: eventsBrx,
     accessibility: accessibilityBrx,
-    gallery: galleryBrx
+    gallery: galleryBrx,
+    az: azBrx,
+    craft: craftBrx,
+    credits: creditsBrx
   },
   ur: {
     about: aboutUr,
@@ -1103,7 +1112,10 @@ const CATALOGUES = {
     news: newsMni,
     events: eventsMni,
     accessibility: accessibilityMni,
-    gallery: galleryMni
+    gallery: galleryMni,
+    az: azMni,
+    craft: craftMni,
+    credits: creditsMni
   },
   sat: {
     about: aboutSat,

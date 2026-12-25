@@ -11,6 +11,10 @@ export const brx: Translation<typeof en> = {
     title: "जोंजों फोनांजाब",
     breadcrumb: "फोनांजाब"
   },
+  page: {
+    title: "मिरुनो लिर।",
+    deck: "सरासनस्रायै खामानि सानथामनि गेजेराव इमेइलजों फिननाय होजायो।"
+  },
   enquiry: {
     heading: "सोंनाय हर",
     body:
@@ -18,6 +22,7 @@ export const brx: Translation<typeof en> = {
       "खामानि सानथामनि गेजेराव इमेइलजों बेफोरनि फिननाय होजायो।"
   },
   location: {
+    mapAlt: "{place} दिन्थिग्रा भारतनि मानसावगारि",
     heading: "जों जेराव दं",
     body: "मिरुनि डाक थं, आरो मानसावगारियाव बेनि चिन।"
   },
@@ -44,6 +49,9 @@ export const brx: Translation<typeof en> = {
   },
   form: {
     required: "(गोनां)",
+    optional: "(गोनां नङा)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "नोंथांनो मा गोनां आरो माब्लासिम गोनां, बेखौ बुं।",
     fallbackTitle: "जोंजों फोनांजाब",
     sentTitle: "नोंथांनि लाइजामखौ हरनाय जाबाय",
     sentBody:

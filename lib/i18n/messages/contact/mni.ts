@@ -11,6 +11,10 @@ export const mni: Translation<typeof en> = {
     title: "ꯑꯩꯈꯣꯏꯒ ꯄꯥꯎ ꯐꯥꯎꯅꯕꯤꯌꯨ",
     breadcrumb: "ꯄꯥꯎ ꯐꯥꯎꯅꯕ"
   },
+  page: {
+    title: "ꯀꯦꯟꯗ꯭ꯔꯗ ꯏꯕꯤꯌꯨ꯫",
+    deck: "ꯌꯥꯝꯅ ꯃꯇꯝꯗ ꯊꯕꯛ ꯇꯧꯕ ꯅꯨꯃꯤꯠ ꯍꯨꯝꯅꯤꯒꯤ ꯃꯅꯨꯡꯗ ꯏꯃꯦꯜꯗ ꯄꯥꯎꯈꯨꯝ ꯐꯪꯒꯅꯤ꯫"
+  },
   enquiry: {
     heading: "ꯋꯥꯍꯪ ꯑꯃꯥ ꯊꯥꯕꯤꯌꯨ",
     body:
@@ -18,6 +22,7 @@ export const mni: Translation<typeof en> = {
       "ꯊꯕꯛ ꯇꯧꯕ ꯅꯨꯃꯤꯠ ꯍꯨꯝꯅꯤꯒꯤ ꯃꯅꯨꯡꯗ ꯏꯃꯦꯜꯗ ꯄꯥꯎꯈꯨꯝ ꯄꯤꯏ꯫"
   },
   location: {
+    mapAlt: "{place} ꯄꯤꯟꯅ ꯎꯠꯂꯤꯕ ꯚꯥꯔꯠꯀꯤ ꯃꯦꯞ",
     heading: "ꯑꯩꯈꯣꯏꯕꯨ ꯊꯤꯕ ꯃꯐꯝ",
     body: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯄꯣꯁ꯭ꯇꯦꯜ ꯑꯦꯗ꯭ꯔꯦꯁ, ꯑꯃꯁꯨꯡ ꯃꯗꯨꯒ ꯃꯥꯟꯅꯕ ꯃꯦꯞꯀꯤ ꯄꯤꯟ꯫"
   },
@@ -45,6 +50,9 @@ export const mni: Translation<typeof en> = {
   },
   form: {
     required: "(ꯃꯊꯧ ꯇꯥꯕ)",
+    optional: "(ꯃꯊꯧ ꯇꯥꯗꯕ)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "ꯑꯗꯣꯝꯗ ꯀꯔꯤ ꯃꯊꯧ ꯇꯥꯕꯒꯦ, ꯑꯃꯁꯨꯡ ꯃꯇꯝ ꯀꯗꯥꯏꯗ ꯃꯊꯧ ꯇꯥꯕꯒꯦ ꯈꯔꯥ ꯍꯥꯏꯕꯤꯌꯨ꯫",
     fallbackTitle: "ꯑꯩꯈꯣꯏꯒ ꯄꯥꯎ ꯐꯥꯎꯅꯕꯤꯌꯨ",
     sentTitle: "ꯑꯗꯣꯝꯒꯤ ꯄꯥꯎꯖꯦꯜ ꯊꯥꯔꯦ",
     sentBody:
