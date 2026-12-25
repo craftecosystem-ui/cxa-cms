@@ -294,7 +294,10 @@ export function ResearchNetworkFigure({
       keep.push(boxOf(node, weightOf(key)));
       if (key.startsWith("a")) homes.push({ x: node.offsetLeft, y: node.offsetTop });
     }
-    canvas.querySelectorAll<HTMLElement>(".rn-alabel[data-lit]").forEach((node) => titles.push(boxOf(node, 1)));
+    canvas.querySelectorAll<HTMLElement>(".rn-alabel").forEach((node) => {
+      if (node.hasAttribute("data-lit")) titles.push(boxOf(node, 1));
+      else keep.push(boxOf(node, 3));
+    });
     const home = homes.length > 0 ? { x: homes.reduce((sum, point) => sum + point.x, 0) / homes.length, y: homes.reduce((sum, point) => sum + point.y, 0) / homes.length } : { x: cx, y: cy + 1 };
     const awayLength = Math.hypot(cx - home.x, cy - home.y);
     const away = awayLength < 1 ? { x: 0, y: -1 } : { x: (cx - home.x) / awayLength, y: (cy - home.y) / awayLength };
