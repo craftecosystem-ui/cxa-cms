@@ -3,7 +3,7 @@
  *
  * Written by `npx tsx scripts/fetch-kalavigyan.ts` from KalaVigyan's public catalogue, after reading
  * each page. Of 464 crafts in the catalogue, 464 have a page and 34 of those have the science
- * written. lib/kalavigyan.ts decides which crafts here link to one.
+ * written. scripts/build-craft-catalogue.ts reads it into lib/crafts/craft-catalogue.ts.
  */
 
 export interface KalaVigyanPage {

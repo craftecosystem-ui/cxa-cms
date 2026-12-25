@@ -25,7 +25,7 @@
  *
  * `kalaVigyan` is the craft's page on KalaVigyan when lib/kalavigyan-pages.ts (scripts/fetch-kalavigyan.ts)
  * lists that page as having its science written and the page's slug is the craft's own. Catch-all pages
- * are left out, as lib/kalavigyan.ts leaves them out of its matching.
+ * are left out.
  *
  * The output is in lib/ because the site reads it (a Craft page's KalaVigyan link); the scripts that use
  * it import it from there, and nothing in the site imports from scripts/.

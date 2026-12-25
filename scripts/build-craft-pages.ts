@@ -54,7 +54,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { matchKalaVigyan } from "../lib/kalavigyan";
 import { slugify } from "../lib/utils";
 import { CATALOGUE, FOLDED } from "../lib/crafts/craft-catalogue";
 
@@ -559,10 +558,6 @@ async function main(): Promise<void> {
     const entry = CATALOGUE.find((item) => item.slug === plan.fr);
     if (!entry) throw new Error(`${plan.fr} is not in lib/crafts/craft-catalogue.ts.`);
     const slug = entry.slug.toLowerCase();
-    const kv = matchKalaVigyan({ slug, name: entry.name });
-    if ((kv.linked ? kv.slug : null) !== entry.kalaVigyan) {
-      throw new Error(`${slug}: lib/kalavigyan.ts links ${kv.linked ? kv.slug : "nothing"}, the catalogue records ${entry.kalaVigyan ?? "nothing"}.`);
-    }
 
     const ids = frSlugs(entry.slug).map((frSlug) => idsBySlug.get(frSlug)).filter((id): id is string => Boolean(id));
     const homes = survey.districts.filter((row) => ids.includes(row.craftId));

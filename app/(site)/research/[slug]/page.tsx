@@ -23,7 +23,7 @@ import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { richTextStrings, voiceOf } from "@/lib/i18n/voice";
-import { kalaVigyanHref } from "@/lib/kalavigyan";
+import { kalaVigyanHref } from "@/lib/crafts/kala-vigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_FIGURE, MEDIA_IMAGE } from "@/lib/media/select";
