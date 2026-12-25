@@ -30,5 +30,19 @@ export const ks: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "دستکٲری ہٕنٛز سائنس",
     scienceText: "ہر مواد کیاہ چھُ کران تہٕ کیازِ، یہِ پرِو KalaVigyan پؠٹھ۔"
+  },
+  area: {
+    notFound: "تحقیقی میدان چھُنہٕ میلان",
+    eyebrow: "تحقیقی میدان {number}",
+    atAGlance: "خلاصہٕ",
+    scienceTitle: "دابوٗ چھانپ دستکٲری ہٕنٛز سائنس",
+    scienceText: "دابوٗ اندراج پٔرِو KalaVigyan پؠٹھ۔",
+    peopleEyebrow: "افراد",
+    peopleTitle: "یتھ میدانس منٛز کٲم کرن وٲلؠ افراد",
+    peopleMore: "یتھ میدانس منٛز چھےٚ ہر پروجیکٹ صفس پؠٹھ پوٗرٕ ٹیم درٕج۔",
+    othersEyebrow: "تحقیق",
+    othersTwo: "باقی زٕ میدان",
+    othersTitle: "باقی تحقیقی میدان",
+    allAreas: "سٲری تحقیقی میدان"
   }
 };

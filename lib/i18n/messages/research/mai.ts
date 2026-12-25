@@ -30,5 +30,19 @@ export const mai: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "शिल्पक विज्ञान",
     scienceText: "प्रत्येक सामग्री की करैत अछि आ किएक, से KalaVigyan पर पढ़ू।"
+  },
+  area: {
+    notFound: "अनुसंधान क्षेत्र नहि भेटल",
+    eyebrow: "अनुसंधान क्षेत्र {number}",
+    atAGlance: "एक नजरिमे",
+    scienceTitle: "दाबू छपाइक विज्ञान",
+    scienceText: "KalaVigyan पर दाबूक प्रविष्टि पढ़ू।",
+    peopleEyebrow: "लोक",
+    peopleTitle: "एहि क्षेत्रमे काज करएवला लोक",
+    peopleMore: "एहि क्षेत्रक प्रत्येक परियोजनाक पृष्ठ पर ओकर पूरा टीम देल गेल अछि।",
+    othersEyebrow: "अनुसंधान",
+    othersTwo: "आन दू क्षेत्र",
+    othersTitle: "आन अनुसंधान क्षेत्र",
+    allAreas: "सभ अनुसंधान क्षेत्र"
   }
 };

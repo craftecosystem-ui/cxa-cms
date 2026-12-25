@@ -30,5 +30,19 @@ export const doi: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "शिल्प दा विज्ञान",
     scienceText: "हर समग्गरी केह् करदी ऐ ते की, एह् KalaVigyan पर पढ़ो।"
+  },
+  area: {
+    notFound: "शोध खेत्तर नेईं लब्भा",
+    eyebrow: "शोध खेत्तर {number}",
+    atAGlance: "इक नजर च",
+    scienceTitle: "दाबू छपाई दा विज्ञान",
+    scienceText: "KalaVigyan पर दाबू दी प्रविश्टी पढ़ो।",
+    peopleEyebrow: "लोक",
+    peopleTitle: "इस खेत्तर च कम्म करने आह्ले लोक",
+    peopleMore: "इस खेत्तर दी हर परियोजना दे सफे पर उसदी पूरी टीम दित्ती दी ऐ।",
+    othersEyebrow: "शोध",
+    othersTwo: "दूए दो खेत्तर",
+    othersTitle: "होर शोध खेत्तर",
+    allAreas: "सारे शोध खेत्तर"
   }
 };

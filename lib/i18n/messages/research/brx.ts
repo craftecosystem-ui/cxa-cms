@@ -30,5 +30,19 @@ export const brx: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "सिल्पनि बिगियान",
     scienceText: "जायखि मुवाआ मा मावो आरो मानो, बेखौ KalaVigyan आव फरा।"
+  },
+  area: {
+    notFound: "बिजिरसंनायनि बिथिं मोनाखै",
+    eyebrow: "बिजिरसंनायनि बिथिं {number}",
+    atAGlance: "सुंद’यै",
+    scienceTitle: "दाबु छापानि बिगियान",
+    scienceText: "KalaVigyan आव दाबुनि बिलाइखौ फरा।",
+    peopleEyebrow: "सुबुंफोर",
+    peopleTitle: "बे बिथिंआव हाबा मावग्रा सुबुंफोर",
+    peopleMore: "बे बिथिंनि मोनफ्रोम मावथांखिनि बिलाइआव बेनि गासै हान्जाआ फारियाव दं।",
+    othersEyebrow: "बिजिरसंनाय",
+    othersTwo: "गुबुन बिथिं मोननै",
+    othersTitle: "बिजिरसंनायनि गुबुन बिथिंफोर",
+    allAreas: "बिजिरसंनायनि गासै बिथिंफोर"
   }
 };

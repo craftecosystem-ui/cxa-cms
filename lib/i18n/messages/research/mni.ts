@@ -30,5 +30,19 @@ export const mni: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯒꯤ ꯁꯥꯢꯟꯁ",
     scienceText: "ꯄꯣꯠꯂꯝ ꯈꯨꯗꯤꯡꯃꯛꯅꯥ ꯀꯔꯤ ꯇꯧꯕꯅꯣ ꯑꯃꯁꯨꯡ ꯀꯔꯤꯒꯤꯅꯣ, ꯃꯗꯨ KalaVigyan-ꯗꯥ ꯄꯥꯕꯤꯌꯨ꯫"
+  },
+  area: {
+    notFound: "ꯊꯤꯖꯤꯟꯕꯒꯤ ꯂꯝ ꯐꯪꯗꯦ",
+    eyebrow: "ꯊꯤꯖꯤꯟꯕꯒꯤ ꯂꯝ {number}",
+    atAGlance: "ꯑꯄꯤꯛꯄ ꯃꯔꯣꯜ",
+    scienceTitle: "ꯗꯥꯕꯨ ꯄ꯭ꯔꯤꯟꯇꯤꯡꯒꯤ ꯁꯥꯏꯟꯁ",
+    scienceText: "KalaVigyan-ꯗ ꯗꯥꯕꯨꯒꯤ ꯑꯦꯟꯇ꯭ꯔꯤ ꯄꯥꯕꯤꯌꯨ꯫",
+    peopleEyebrow: "ꯃꯤꯑꯣꯏꯁꯤꯡ",
+    peopleTitle: "ꯂꯝ ꯑꯁꯤꯗ ꯊꯕꯛ ꯇꯧꯔꯤꯕ ꯃꯤꯑꯣꯏꯁꯤꯡ",
+    peopleMore: "ꯂꯝ ꯑꯁꯤꯗ ꯂꯩꯕ ꯄ꯭ꯔꯣꯖꯦꯛꯇ ꯈꯨꯗꯤꯡꯃꯛꯀꯤ ꯂꯃꯥꯏꯗ ꯃꯁꯤꯒꯤ ꯇꯤꯝ ꯄꯨꯝꯅꯃꯛ ꯂꯩꯔꯤ꯫",
+    othersEyebrow: "ꯊꯤꯖꯤꯟꯕ",
+    othersTwo: "ꯑꯇꯣꯞꯄ ꯂꯝ ꯑꯅꯤ",
+    othersTitle: "ꯑꯇꯣꯞꯄ ꯊꯤꯖꯤꯟꯕꯒꯤ ꯂꯝꯁꯤꯡ",
+    allAreas: "ꯊꯤꯖꯤꯟꯕꯒꯤ ꯂꯝ ꯄꯨꯝꯅꯃꯛ"
   }
 };
