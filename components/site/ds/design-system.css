@@ -4202,7 +4202,7 @@
   }
 
   .ds-ftr-hook {
-    align-items: end;
+    align-items: stretch;
     padding-block: 96px 64px;
     border-block-end: 1px solid var(--ds-night-line);
   }
@@ -4321,6 +4321,10 @@
     width: 44px;
     height: 50px;
     flex: none;
+  }
+
+  .ds-ftr-meta {
+    margin-block-start: auto;
   }
 
   .ds-ftr-about {
@@ -4684,6 +4688,12 @@
     .ds-ftr-band {
       border-start-start-radius: 3rem;
       border-start-end-radius: 3rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ds-ftr-lead {
+      padding-block: 36px;
     }
   }
 
