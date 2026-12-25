@@ -1,0 +1,186 @@
+import "@/components/site/ds/design-system.css";
+import "@/components/site/ds/drawings/drawings.css";
+import "@/components/site/ds/drawings/network.css";
+
+import type { CSSProperties } from "react";
+import Image from "next/image";
+
+import { AreaMotif } from "@/components/site/ds/drawings/AreaMotif";
+import { SectionHead } from "@/components/site/ds/SectionHead";
+import { ResearchNetworkFigure, type NetworkText } from "@/components/site/ResearchNetworkFigure";
+import { isRtl } from "@/lib/i18n/locales";
+import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { pct } from "@/lib/media/crop";
+import { mediaSrc } from "@/lib/media/url";
+import { faceInitials, loadResearchNetwork, type NetworkFace } from "@/lib/research/network";
+
+const FACE_PX = 52;
+const HINT_ID = "research-network-hint";
+const TITLE_ID = "research-network-title";
+
+function textProps(value: NetworkText | null | undefined) {
+  if (!value) return {};
+  return { lang: value.lang, dir: value.dir };
+}
+
+function Face({ face }: { face: NetworkFace }) {
+  const { wide, tall } = face.frames;
+  const smallest = Math.min(wide.width, tall.width);
+  const src = face.media ? mediaSrc(face.media, Math.ceil((FACE_PX * 2) / smallest)) : null;
+  if (!face.media || !src) {
+    return (
+      <span className="rn-initials" aria-hidden="true">
+        {faceInitials(face.name)}
+      </span>
+    );
+  }
+  const vars = {
+    "--cw-wide": pct(100 / wide.width),
+    "--ch-wide": pct(100 / wide.height),
+    "--cx-wide": pct(-(wide.x / wide.width) * 100),
+    "--cy-wide": pct(-(wide.y / wide.height) * 100),
+    "--cw-tall": pct(100 / tall.width),
+    "--ch-tall": pct(100 / tall.height),
+    "--cx-tall": pct(-(tall.x / tall.width) * 100),
+    "--cy-tall": pct(-(tall.y / tall.height) * 100)
+  } as CSSProperties;
+  return (
+    <span className="rn-photo" aria-hidden="true">
+      <span className="rn-crop" style={vars}>
+        <Image
+          src={src}
+          alt=""
+          fill
+          sizes={`${Math.ceil(FACE_PX / smallest)}px`}
+          unoptimized={/\.svg(\?|$)/i.test(src)}
+          placeholder={face.media.blurDataUrl ? "blur" : "empty"}
+          blurDataURL={face.media.blurDataUrl ?? undefined}
+        />
+      </span>
+    </span>
+  );
+}
+
+export async function ResearchNetwork() {
+  const locale = getRequestLocale();
+  const view = await loadResearchNetwork(locale);
+  if (!view) return null;
+
+  const text = getMessages().research.network;
+  const rtl = isRtl(locale);
+  const said = (key: MessageKey, value: string): NetworkText => {
+    const lang = englishFallback(locale, key);
+    return lang ? { text: value, lang, dir: rtl ? "ltr" : undefined } : { text: value };
+  };
+  const label = said("research.network.label", text.label);
+  const hasTeam = view.list.team.length > 0;
+
+  const faces = Object.fromEntries(view.faces.map((face) => [face.key, <Face key={face.key} face={face} />]));
+  const medallions = Object.fromEntries(view.motifs.map((motif) => [motif.key, <AreaMotif key={motif.key} kind={motif.kind} />]));
+
+  return (
+    <section className="ds-band rn-band" id="research-network" aria-labelledby={TITLE_ID}>
+      <div className="ds-wrap">
+        <SectionHead
+          eyebrow={<span {...textProps(said("research.network.eyebrow", text.eyebrow))}>{text.eyebrow}</span>}
+          title={<span {...textProps(said("research.network.title", text.title))}>{text.title}</span>}
+          titleId={TITLE_ID}
+        >
+          <p className="ds-lead ds-measure" {...textProps(said("research.network.intro", text.intro))}>
+            {text.intro}
+          </p>
+        </SectionHead>
+
+        <ul className="sr-only" aria-label={label.text} lang={label.lang}>
+          {view.list.areas.map((area) => (
+            <li key={area.href}>
+              <a href={area.href} tabIndex={-1} {...textProps(area.title)}>
+                {area.title.text}
+              </a>
+              {text.separator}
+              {area.meta}
+              <ul>
+                {area.projects.map((project) => (
+                  <li key={project.href}>
+                    <a href={project.href} tabIndex={-1} {...textProps(project.title)}>
+                      {project.title.text}
+                    </a>
+                    {project.people.length > 0 ? (
+                      <ul>
+                        {project.people.map((person) => (
+                          <li key={person.href}>
+                            <a href={person.href} tabIndex={-1}>
+                              {person.name}
+                            </a>
+                            {person.detail ? (
+                              <>
+                                {text.separator}
+                                <span {...textProps(person.detail)}>{person.detail.text}</span>
+                              </>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+          {hasTeam ? (
+            <li>
+              <span {...textProps(said("research.network.ringLabel", text.ringLabel))}>{text.ringLabel}</span>
+              <ul>
+                {view.list.team.map((person) => (
+                  <li key={person.href}>
+                    <a href={person.href} tabIndex={-1}>
+                      {person.name}
+                    </a>
+                    {person.detail ? (
+                      <>
+                        {text.separator}
+                        <span {...textProps(person.detail)}>{person.detail.text}</span>
+                      </>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ) : null}
+        </ul>
+
+        <ResearchNetworkFigure {...view.figure} label={label} hintId={HINT_ID} faces={faces} medallions={medallions} />
+
+        <div className="rn-key" aria-hidden="true">
+          <span {...textProps(said("research.network.legendFaculty", text.legendFaculty))}>
+            <i className="rn-swatch is-senior" />
+            {text.legendFaculty}
+          </span>
+          <span {...textProps(said("research.network.legendScholars", text.legendScholars))}>
+            <i className="rn-swatch" />
+            {text.legendScholars}
+          </span>
+          <span {...textProps(said("research.network.legendProject", text.legendProject))}>
+            <i className="rn-swatch is-bead" />
+            {text.legendProject}
+          </span>
+        </div>
+        <p className="rn-hint" id={HINT_ID}>
+          <span className="is-pointer" {...textProps(said("research.network.hintPointer", text.hintPointer))}>
+            {text.hintPointer}
+          </span>
+          <span className="is-touch" {...textProps(said("research.network.hintTouch", text.hintTouch))}>
+            {text.hintTouch}
+          </span>{" "}
+          <span {...textProps(said("research.network.hintKeys", text.hintKeys))}>{text.hintKeys}</span>
+        </p>
+        {view.note ? (
+          <p className="rn-hint" {...textProps(said("research.network.capped", view.note))}>
+            {view.note}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}

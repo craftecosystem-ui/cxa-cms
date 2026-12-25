@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight, FlaskConical } from "lucide-react";
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { MediaFrame } from "@/components/site/ds/MediaFrame";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
+import { ResearchNetwork } from "@/components/site/ResearchNetwork";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import { translateRecords } from "@/lib/i18n/content";
@@ -115,8 +116,8 @@ export default async function ResearchIndexPage() {
   );
 }
 
-function ResearchNetworkSlot(): null {
-  return null;
+function ResearchNetworkSlot() {
+  return <ResearchNetwork />;
 }
 
 async function localizeAreas<A extends { title: string; summary: string | null }>(
