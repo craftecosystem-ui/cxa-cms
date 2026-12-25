@@ -18,7 +18,7 @@ import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isRtl, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, messagesFor, type MessageKey } from "@/lib/i18n/messages";
-import { pct, type CropRect } from "@/lib/media/crop";
+import type { CropRect } from "@/lib/media/crop";
 import type { Picture, ScreenBucketId } from "@/lib/media/screens";
 import { SCREEN_BUCKET_IDS } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
@@ -113,7 +113,11 @@ function faceFrame(media: MediaLike, crop: CropRect | null): CropRect {
 }
 
 function percent(value: number, total: number): string {
-  return pct((value / total) * 100);
+  return `${Number.parseFloat(((value / total) * 100).toFixed(2))}%`;
+}
+
+function tidy(d: string): string {
+  return d.replace(/-?\d+\.\d+/g, (value) => String(Math.round(Number(value))));
 }
 
 function initialsOf(name: string): string {
@@ -213,10 +217,14 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     ...roster.people.filter((person) => !projectsOfPerson.has(person.id) && !OFF_RING.has(person.kind) && !SENIOR.has(person.kind))
   ];
 
+  const shortIds = (ids: readonly string[], prefix: string) => new Map(ids.map((id, index) => [id, `${prefix}${index.toString(36)}`]));
+  const areaKeys = shortIds(areaRows.map((area) => area.id), "a");
+  const projectKeys = shortIds(projectList.map((project) => project.id), "p");
+  const personKeys = shortIds(roster.people.map((person) => person.id), "f");
   const key = {
-    area: (id: string) => `a:${id}`,
-    project: (id: string) => `p:${id}`,
-    person: (id: string) => `f:${id}`
+    area: (id: string) => areaKeys.get(id) ?? `a-${id}`,
+    project: (id: string) => projectKeys.get(id) ?? `p-${id}`,
+    person: (id: string) => personKeys.get(id) ?? `f-${id}`
   };
 
   const layoutInput = {
@@ -422,10 +430,10 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
       const view: NetworkLinesView = {
         width: layout.width,
         height: layout.height,
-        ring: layout.ring,
-        rings: layout.rings.map((ring) => ({ areaKey: key.area(ring.areaId), d: ring.d })),
-        spokes: layout.spokes.map((spoke) => ({ projectKey: key.project(spoke.projectId), areaKey: key.area(spoke.areaId), d: spoke.d })),
-        threads: layout.threads.map((thread) => ({ personKey: key.person(thread.personId), projectKey: key.project(thread.projectId), d: thread.d }))
+        ring: layout.ring ? tidy(layout.ring) : null,
+        rings: layout.rings.map((ring) => ({ areaKey: key.area(ring.areaId), d: tidy(ring.d) })),
+        spokes: layout.spokes.map((spoke) => ({ projectKey: key.project(spoke.projectId), areaKey: key.area(spoke.areaId), d: tidy(spoke.d) })),
+        threads: layout.threads.map((thread) => ({ personKey: key.person(thread.personId), projectKey: key.project(thread.projectId), d: tidy(thread.d) }))
       };
       return [mode, view];
     })

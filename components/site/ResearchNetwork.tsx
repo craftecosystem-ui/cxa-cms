@@ -27,7 +27,10 @@ function textProps(value: NetworkText | null | undefined) {
 function Face({ face }: { face: NetworkFace }) {
   const { wide, tall } = face.frames;
   const smallest = Math.min(wide.width, tall.width);
-  const src = face.media ? mediaSrc(face.media, Math.ceil((FACE_PX * 2) / smallest)) : null;
+  const boxWidth = Math.ceil(FACE_PX / smallest);
+  const media = face.media;
+  const boxHeight = media?.width && media.height ? Math.ceil((boxWidth * media.height) / media.width) : boxWidth;
+  const src = media ? mediaSrc(media, boxWidth * 2) : null;
   if (!face.media || !src) {
     return (
       <span className="rn-initials" aria-hidden="true">
@@ -51,8 +54,9 @@ function Face({ face }: { face: NetworkFace }) {
         <Image
           src={src}
           alt=""
-          fill
-          sizes={`${Math.ceil(FACE_PX / smallest)}px`}
+          width={boxWidth}
+          height={boxHeight}
+          loading="lazy"
           unoptimized={/\.svg(\?|$)/i.test(src)}
           placeholder={face.media.blurDataUrl ? "blur" : "empty"}
           blurDataURL={face.media.blurDataUrl ?? undefined}
