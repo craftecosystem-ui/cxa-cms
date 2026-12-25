@@ -245,5 +245,12 @@ export const mni: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} ꯍꯦꯟꯅ"
+  },
+  listing: {
+    apply: "ꯁꯤꯖꯤꯟꯅꯕꯤꯌꯨ",
+    pages: "ꯂꯃꯥꯏꯁꯤꯡ",
+    previous: "ꯃꯃꯥꯡꯒꯤ",
+    next: "ꯃꯊꯪꯒꯤ",
+    page: "ꯂꯃꯥꯏ {page}"
   }
 };

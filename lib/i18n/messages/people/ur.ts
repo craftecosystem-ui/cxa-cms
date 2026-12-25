@@ -36,5 +36,40 @@ export const ur: Translation<typeof en> = {
     emptyFilteredText: "مختصر لفظ تلاش کر کے دیکھیں، یا پوری ڈائرکٹری دیکھنے کے لیے فلٹر ہٹائیں۔",
     empty: "ابھی تک کوئی پروفائل شائع نہیں ہوئی ہے",
     emptyText: "پروفائل شائع ہوتے ہی افراد یہاں نظر آنے لگتے ہیں۔"
+  },
+  person: {
+    notFound: "پروفائل نہیں ملی",
+    notFoundText: "یہ پروفائل دستیاب نہیں ہے۔",
+    portrait: "{name} کی تصویر",
+    contacts: "{name} سے رابطہ اور ان کی پروفائلز",
+    email: "{name} کو ای میل کریں",
+    phone: "{name} کو ٹیلی فون کریں",
+    website: "{name} کی ذاتی ویب سائٹ",
+    linkedin: "{name} کی LinkedIn پروفائل",
+    scholar: "{name} کی Google Scholar پروفائل",
+    orcid: "{name} کا ORCID ریکارڈ",
+    github: "{name} کی GitHub پروفائل",
+    biography: "سوانحی خاکہ",
+    interests: "تحقیقی دلچسپیاں",
+    publications: "مطبوعات",
+    publicationsCount: {
+      one: "{count} اشاعت، جس کے مصنفین میں {name} شامل ہیں۔",
+      other: "{count} مطبوعات، جن کے مصنفین میں {name} شامل ہیں۔"
+    },
+    publicationsAll: { one: "مطبوعات کی فہرست میں واحد اندراج", other: "مطبوعات کی فہرست میں تمام {count}" },
+    publicationsShown: "اس فہرست میں {count} میں سے تازہ ترین {shown} دی گئی ہیں۔",
+    publicationsEvery: "{name} کی تمام مطبوعات دیکھیں",
+    view: "دیکھیں",
+    viewFor: "اشاعت: {title}",
+    projects: "پروجیکٹس",
+    projectsCount: {
+      one: "{count} پروجیکٹ، جس میں {name} شامل ہیں۔",
+      other: "{count} پروجیکٹس، جن میں {name} شامل ہیں۔"
+    },
+    projectsShown: "یہاں {count} پروجیکٹس میں سے {shown} ہیں۔",
+    projectsEvery: "تمام پروجیکٹس دیکھیں",
+    talks: "خطابات اور تقریبات",
+    talksText: "وہ تقریبات جن میں {name} نے خطاب کیا۔",
+    talksShown: "{count} تقریبات میں سے تازہ ترین {shown} دکھائی جا رہی ہیں۔"
   }
 };

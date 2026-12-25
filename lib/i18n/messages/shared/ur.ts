@@ -245,5 +245,12 @@ export const ur: Translation<typeof en> = {
   },
   tagList: {
     more: "⁦+{count}⁩ مزید"
+  },
+  listing: {
+    apply: "لاگو کریں",
+    pages: "صفحات",
+    previous: "پچھلا",
+    next: "اگلا",
+    page: "صفحہ {page}"
   }
 };

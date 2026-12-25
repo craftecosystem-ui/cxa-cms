@@ -246,5 +246,12 @@ export const ks: Translation<typeof en> = {
   },
   tagList: {
     more: "⁦+{count}⁩ مزید"
+  },
+  listing: {
+    apply: "لاگوٗ کٔرِو",
+    pages: "صفہٕ",
+    previous: "پٔتِم",
+    next: "برٛونٛہِم",
+    page: "صفہٕ {page}"
   }
 };

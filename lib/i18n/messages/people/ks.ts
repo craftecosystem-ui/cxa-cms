@@ -39,5 +39,37 @@ export const ks: Translation<typeof en> = {
     emptyFilteredText: "تلاشس منٛز کم لفظ لیٚکھِو، یا پوٗرٕ ڈائریکٹری وُچھنہٕ خٲطرٕ کٔرِو فلٹر صاف۔",
     empty: "وُنی چھُنہٕ کانٛہہ پروفائل شایع کرنہٕ آمُت",
     emptyText: "افراد چھِ یتہِ تمہِ وِزِ نظر یِوان ییٚلہِ تِہٕنٛدؠ پروفائل شایع گژھان چھِ۔"
+  },
+  person: {
+    notFound: "پروفائل چھُنہٕ میلان",
+    notFoundText: "یہِ پروفائل چھُنہٕ دستیاب۔",
+    portrait: "تصویر: {name}",
+    contacts: "رٲبطہٕ تہٕ پروفائل: {name}",
+    email: "ای میل: {name}",
+    phone: "ٹیلی فون: {name}",
+    website: "نِجی ویب سایٹ: {name}",
+    linkedin: "LinkedIn پروفائل: {name}",
+    scholar: "Google Scholar پروفائل: {name}",
+    orcid: "ORCID ریکارڈ: {name}",
+    github: "GitHub پروفائل: {name}",
+    biography: "تعارف",
+    interests: "تحقیقی دلچسپیہِ",
+    publications: "مطبوعات",
+    publicationsCount: { one: "{count} اشاعت، مصنفن منٛز {name}۔", other: "{count} مطبوعات، مصنفن منٛز {name}۔" },
+    publicationsAll: { one: "مطبوعات فہرستس منٛز واحد اندراج", other: "مطبوعات فہرستس منٛز سٲری {count}" },
+    publicationsShown: "یتھ فہرستس منٛز چھےٚ {count} منٛزٕ سارِوٕے کھوتہٕ نَوِ {shown} ہاونہٕ یِوان۔",
+    publicationsEvery: "سٲری مطبوعات وُچھِو، مصنفن منٛز {name}",
+    view: "وُچھِو",
+    viewFor: "اشاعت: {title}",
+    projects: "پروجیکٹ",
+    projectsCount: {
+      one: "{count} پروجیکٹ، یتھ پؠٹھ کٲم کرن وٲلین منٛز {name}۔",
+      other: "{count} پروجیکٹ، یِمن پؠٹھ کٲم کرن وٲلین منٛز {name}۔"
+    },
+    projectsShown: "{count} پروجیکٹن منٛزٕ چھِ {shown} ہاونہٕ یِوان۔",
+    projectsEvery: "ہر پروجیکٹ وُچھِو",
+    talks: "تقریرہٕ تہٕ شرکت",
+    talksText: "تقریبات، تقریر کرن وٲلین منٛز {name}۔",
+    talksShown: "{count} تقریباتن منٛزٕ چھےٚ سارِوٕے کھوتہٕ نَوِ {shown} ہاونہٕ یِوان۔"
   }
 };

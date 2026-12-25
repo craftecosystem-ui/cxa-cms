@@ -253,5 +253,12 @@ export const ml: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} കൂടി"
+  },
+  listing: {
+    apply: "പ്രയോഗിക്കുക",
+    pages: "പേജുകൾ",
+    previous: "മുമ്പത്തെ പേജ്",
+    next: "അടുത്ത പേജ്",
+    page: "പേജ് {page}"
   }
 };

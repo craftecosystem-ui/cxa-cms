@@ -258,5 +258,12 @@ export const sat: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} ᱟᱨᱦᱚᱸ"
+  },
+  listing: {
+    apply: "ᱞᱟᱹᱜᱩ ᱢᱮ",
+    pages: "ᱥᱟᱦᱴᱟᱠᱚ",
+    previous: "ᱞᱟᱦᱟᱛᱮᱱᱟᱜ",
+    next: "ᱛᱟᱭᱚᱢᱛᱮᱱᱟᱜ",
+    page: "ᱥᱟᱦᱴᱟ {page}"
   }
 };

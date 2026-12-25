@@ -245,5 +245,12 @@ export const brx: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} गुबुन"
+  },
+  listing: {
+    apply: "बाहाय",
+    pages: "बिलाइफोर",
+    previous: "सिगांनि बिलाइ",
+    next: "उननि बिलाइ",
+    page: "बिलाइ {page}"
   }
 };

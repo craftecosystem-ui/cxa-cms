@@ -49,5 +49,46 @@ export const sat: Translation<typeof en> = {
     emptyFilteredText: "ᱦᱩᱰᱤᱧ ᱥᱮᱸᱫᱽᱨᱟ ᱠᱩᱨᱩᱢᱩᱴᱩ ᱢᱮ, ᱥᱮ ᱥᱟᱱᱟᱢ ᱥᱩᱪᱤ ᱧᱮᱞ ᱞᱟᱹᱜᱤᱫ ᱠᱷᱟᱴᱚ ᱜᱮᱫ ᱜᱤᱰᱤ ᱢᱮ᱾",
     empty: "ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱦᱟᱸ ᱯᱨᱚᱯᱷᱟᱭᱤᱞ ᱵᱟᱝ ᱪᱷᱟᱯᱟ ᱟᱠᱟᱱᱟ",
     emptyText: "ᱦᱚᱲᱠᱚᱣᱟᱜ ᱯᱨᱚᱯᱷᱟᱭᱤᱞ ᱪᱷᱟᱯᱟ ᱦᱩᱭ ᱛᱟᱭᱚᱢ ᱜᱮ ᱩᱱᱠᱚ ᱱᱚᱸᱰᱮ ᱧᱮᱞᱚᱜᱼᱟᱠᱚ᱾"
+  },
+  person: {
+    notFound: "ᱯᱨᱚᱯᱷᱟᱭᱤᱞ ᱵᱟᱝ ᱧᱟᱢ ᱞᱮᱱᱟ",
+    notFoundText: "ᱱᱚᱣᱟ ᱯᱨᱚᱯᱷᱟᱭᱤᱞ ᱫᱚ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    portrait: "{name}: ᱪᱤᱛᱟᱹᱨ",
+    contacts: "{name}: ᱡᱚᱜᱟᱡᱚᱜᱽ ᱟᱨ ᱯᱨᱚᱯᱷᱟᱭᱤᱞᱠᱚ",
+    email: "{name} ᱴᱷᱮᱱ ᱤᱢᱮᱞ ᱠᱩᱞ ᱢᱮ",
+    phone: "{name} ᱥᱟᱶ ᱯᱷᱚᱱ ᱛᱮ ᱨᱚᱲ ᱢᱮ",
+    website: "{name}: ᱟᱡᱟᱜ ᱣᱮᱵᱥᱟᱭᱤᱴ",
+    linkedin: "{name}: LinkedIn ᱯᱨᱚᱯᱷᱟᱭᱤᱞ",
+    scholar: "{name}: Google Scholar ᱯᱨᱚᱯᱷᱟᱭᱤᱞ",
+    orcid: "{name}: ORCID ᱨᱮᱠᱟᱸᱰ",
+    github: "{name}: GitHub ᱯᱨᱚᱯᱷᱟᱭᱤᱞ",
+    biography: "ᱡᱤᱭᱚᱱ ᱠᱟᱹᱦᱱᱤ",
+    interests: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱨᱮᱭᱟᱜ ᱠᱩᱥᱤᱠᱚ",
+    publications: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱚ",
+    publicationsCount: {
+      one: "{count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱨᱮ {name} ᱚᱱᱚᱞᱤᱭᱟᱹ ᱠᱟᱱᱟᱭ᱾",
+      two: "{count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱨᱮ {name} ᱚᱱᱚᱞᱤᱭᱟᱹ ᱠᱟᱱᱟᱭ᱾",
+      other: "{count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱨᱮ {name} ᱚᱱᱚᱞᱤᱭᱟᱹ ᱠᱟᱱᱟᱭ᱾"
+    },
+    publicationsAll: {
+      one: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱥᱩᱪᱤ ᱨᱮ ᱮᱠᱮᱱ ᱢᱤᱫ ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ",
+      two: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱥᱩᱪᱤ ᱨᱮ ᱥᱟᱱᱟᱢ {count}",
+      other: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱥᱩᱪᱤ ᱨᱮ ᱥᱟᱱᱟᱢ {count}"
+    },
+    publicationsShown: "ᱱᱚᱣᱟ ᱥᱩᱪᱤ ᱨᱮ {count} ᱠᱷᱚᱱ ᱥᱟᱱᱟᱢ ᱠᱷᱚᱱ ᱱᱟᱣᱟ {shown} ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
+    publicationsEvery: "{name} ᱦᱚᱛᱮᱛᱮ ᱚᱞ ᱟᱠᱟᱱ ᱥᱟᱱᱟᱢ ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱚ ᱧᱮᱞ ᱢᱮ",
+    view: "ᱧᱮᱞ ᱢᱮ",
+    viewFor: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ: {title}",
+    projects: "ᱯᱨᱚᱡᱮᱠᱴᱠᱚ",
+    projectsCount: {
+      one: "{name} {count} ᱯᱨᱚᱡᱮᱠᱴ ᱨᱮ ᱠᱟᱹᱢᱤ ᱠᱟᱱᱟᱭ᱾",
+      two: "{name} {count} ᱯᱨᱚᱡᱮᱠᱴ ᱨᱮ ᱠᱟᱹᱢᱤ ᱠᱟᱱᱟᱭ᱾",
+      other: "{name} {count} ᱯᱨᱚᱡᱮᱠᱴ ᱨᱮ ᱠᱟᱹᱢᱤ ᱠᱟᱱᱟᱭ᱾"
+    },
+    projectsShown: "{count} ᱠᱷᱚᱱ {shown} ᱯᱨᱚᱡᱮᱠᱴ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
+    projectsEvery: "ᱥᱟᱱᱟᱢ ᱯᱨᱚᱡᱮᱠᱴᱠᱚ ᱧᱮᱞ ᱢᱮ",
+    talks: "ᱨᱚᱲ ᱟᱨ ᱜᱷᱚᱴᱚᱱᱟᱠᱚ",
+    talksText: "{name} ᱨᱚᱲ ᱟᱠᱟᱱ ᱜᱷᱚᱴᱚᱱᱟᱠᱚ᱾",
+    talksShown: "{count} ᱠᱷᱚᱱ ᱥᱟᱱᱟᱢ ᱠᱷᱚᱱ ᱱᱟᱣᱟ {shown} ᱜᱷᱚᱴᱚᱱᱟ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾"
   }
 };

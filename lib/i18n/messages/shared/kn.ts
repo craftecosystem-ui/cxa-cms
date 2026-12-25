@@ -253,5 +253,12 @@ export const kn: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} ಇನ್ನಷ್ಟು"
+  },
+  listing: {
+    apply: "ಅನ್ವಯಿಸಿ",
+    pages: "ಪುಟಗಳು",
+    previous: "ಹಿಂದಿನ ಪುಟ",
+    next: "ಮುಂದಿನ ಪುಟ",
+    page: "ಪುಟ {page}"
   }
 };

@@ -35,5 +35,37 @@ export const sd: Translation<typeof en> = {
     emptyFilteredText: "ننڍي ڳولا ڪري ڏسو، يا سڄي فهرست ڏسڻ لاءِ فلٽر صاف ڪريو.",
     empty: "اڃا ڪو به پروفائل شايع نه ٿيو آهي",
     emptyText: "ماڻهو تڏهن هتي ظاهر ٿيندا جڏهن سندن پروفائل شايع ٿيندا."
+  },
+  person: {
+    notFound: "پروفائل نه مليو",
+    notFoundText: "هي پروفائل موجود ناهي.",
+    portrait: "{name} جي تصوير",
+    contacts: "{name} سان رابطو ۽ سندن پروفائل",
+    email: "{name} کي اي ميل ڪريو",
+    phone: "{name} کي ٽيليفون ڪريو",
+    website: "{name} جي ذاتي ويب سائيٽ",
+    linkedin: "{name} جو LinkedIn پروفائل",
+    scholar: "{name} جو Google Scholar پروفائل",
+    orcid: "{name} جو ORCID رڪارڊ",
+    github: "{name} جو GitHub پروفائل",
+    biography: "سوانح عمري",
+    interests: "تحقيقي دلچسپيون",
+    publications: "اشاعتون",
+    publicationsCount: {
+      one: "{count} اشاعت، جنهن جي ليکڪن ۾ {name} شامل آهن.",
+      other: "{count} اشاعتون، جن جي ليکڪن ۾ {name} شامل آهن."
+    },
+    publicationsAll: { one: "اشاعتن جي فهرست ۾ واحد اندراج", other: "اشاعتن جي فهرست ۾ سڀ {count}" },
+    publicationsShown: "هن فهرست ۾ {count} مان سڀ کان تازيون {shown} ڏنل آهن.",
+    publicationsEvery: "{name} جون سڀ اشاعتون ڏسو",
+    view: "ڏسو",
+    viewFor: "اشاعت: {title}",
+    projects: "منصوبا",
+    projectsCount: { one: "{count} منصوبو، جنهن ۾ {name} شامل آهن.", other: "{count} منصوبا، جن ۾ {name} شامل آهن." },
+    projectsShown: "{count} منصوبن مان {shown} ڏيکاريا پيا وڃن.",
+    projectsEvery: "سڀ منصوبا ڏسو",
+    talks: "تقريرون ۽ تقريبون",
+    talksText: "اهي تقريبون جن ۾ {name} تقرير ڪئي.",
+    talksShown: "{count} تقريبن مان سڀ کان تازيون {shown} ڏيکاريون پيون وڃن."
   }
 };

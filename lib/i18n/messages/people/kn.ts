@@ -36,5 +36,40 @@ export const kn: Translation<typeof en> = {
     emptyFilteredText: "ಚಿಕ್ಕ ಪದದಿಂದ ಹುಡುಕಿ ನೋಡಿ, ಅಥವಾ ಸಂಪೂರ್ಣ ನಿರ್ದೇಶಿಕೆಯನ್ನು ನೋಡಲು ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ.",
     empty: "ಇನ್ನೂ ಯಾವುದೇ ಪ್ರೊಫೈಲ್ ಪ್ರಕಟವಾಗಿಲ್ಲ",
     emptyText: "ಪ್ರೊಫೈಲ್‌ಗಳು ಪ್ರಕಟವಾದ ತಕ್ಷಣ ವ್ಯಕ್ತಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತಾರೆ."
+  },
+  person: {
+    notFound: "ಪ್ರೊಫೈಲ್ ಕಂಡುಬಂದಿಲ್ಲ",
+    notFoundText: "ಈ ಪ್ರೊಫೈಲ್ ಲಭ್ಯವಿಲ್ಲ.",
+    portrait: "{name} ಅವರ ಭಾವಚಿತ್ರ",
+    contacts: "{name} ಅವರ ಸಂಪರ್ಕ ಮತ್ತು ಪ್ರೊಫೈಲ್‌ಗಳು",
+    email: "{name} ಅವರಿಗೆ ಇಮೇಲ್ ಮಾಡಿ",
+    phone: "{name} ಅವರಿಗೆ ದೂರವಾಣಿ ಕರೆ ಮಾಡಿ",
+    website: "{name} ಅವರ ವೈಯಕ್ತಿಕ ಜಾಲತಾಣ",
+    linkedin: "{name} ಅವರ LinkedIn ಪ್ರೊಫೈಲ್",
+    scholar: "{name} ಅವರ Google Scholar ಪ್ರೊಫೈಲ್",
+    orcid: "{name} ಅವರ ORCID ದಾಖಲೆ",
+    github: "{name} ಅವರ GitHub ಪ್ರೊಫೈಲ್",
+    biography: "ಜೀವನ ಪರಿಚಯ",
+    interests: "ಸಂಶೋಧನಾ ಆಸಕ್ತಿಗಳು",
+    publications: "ಪ್ರಕಟಣೆಗಳು",
+    publicationsCount: {
+      one: "{name} ಅವರು ಲೇಖಕರಾಗಿರುವ ಪ್ರಕಟಣೆಗಳು: {count}.",
+      other: "{name} ಅವರು ಲೇಖಕರಾಗಿರುವ {count} ಪ್ರಕಟಣೆಗಳು."
+    },
+    publicationsAll: { one: "ಪ್ರಕಟಣೆಗಳ ಸೂಚಿಯಲ್ಲಿರುವ ಏಕೈಕ ದಾಖಲೆ", other: "ಪ್ರಕಟಣೆಗಳ ಸೂಚಿಯಲ್ಲಿ ಎಲ್ಲ {count}" },
+    publicationsShown: "ಒಟ್ಟು {count} ಪ್ರಕಟಣೆಗಳಲ್ಲಿ ಇತ್ತೀಚಿನ {shown} ಈ ಪಟ್ಟಿಯಲ್ಲಿವೆ.",
+    publicationsEvery: "{name} ಅವರ ಎಲ್ಲ ಪ್ರಕಟಣೆಗಳನ್ನು ನೋಡಿ",
+    view: "ನೋಡಿ",
+    viewFor: "ಪ್ರಕಟಣೆ: {title}",
+    projects: "ಯೋಜನೆಗಳು",
+    projectsCount: {
+      one: "{name} ಅವರು ಕೆಲಸ ಮಾಡುತ್ತಿರುವ ಯೋಜನೆಗಳು: {count}.",
+      other: "{name} ಅವರು ಕೆಲಸ ಮಾಡುತ್ತಿರುವ {count} ಯೋಜನೆಗಳು."
+    },
+    projectsShown: "ಒಟ್ಟು {count} ಯೋಜನೆಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+    projectsEvery: "ಎಲ್ಲ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ",
+    talks: "ಉಪನ್ಯಾಸಗಳು ಮತ್ತು ಕಾರ್ಯಕ್ರಮಗಳು",
+    talksText: "{name} ಅವರು ಮಾತನಾಡಿದ ಕಾರ್ಯಕ್ರಮಗಳು.",
+    talksShown: "ಒಟ್ಟು {count} ಕಾರ್ಯಕ್ರಮಗಳಲ್ಲಿ ಇತ್ತೀಚಿನ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ."
   }
 };

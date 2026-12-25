@@ -36,5 +36,43 @@ export const ml: Translation<typeof en> = {
     emptyFilteredText: "ചെറിയൊരു വാക്ക് ഉപയോഗിച്ച് തിരഞ്ഞുനോക്കുക, അല്ലെങ്കിൽ മുഴുവൻ ഡയറക്ടറിയും കാണാൻ ഫിൽട്ടറുകൾ നീക്കുക.",
     empty: "ഇതുവരെ പ്രൊഫൈലുകളൊന്നും പ്രസിദ്ധീകരിച്ചിട്ടില്ല",
     emptyText: "പ്രൊഫൈലുകൾ പ്രസിദ്ധീകരിക്കുന്ന മുറയ്ക്ക് വ്യക്തികൾ ഇവിടെ പ്രത്യക്ഷപ്പെടും."
+  },
+  person: {
+    notFound: "പ്രൊഫൈൽ കണ്ടെത്തിയില്ല",
+    notFoundText: "ഈ പ്രൊഫൈൽ ലഭ്യമല്ല.",
+    portrait: "{name} — ഛായാചിത്രം",
+    contacts: "{name} — ബന്ധപ്പെടാനുള്ള വിവരങ്ങളും പ്രൊഫൈലുകളും",
+    email: "{name} — ഇമെയിൽ അയയ്ക്കുക",
+    phone: "{name} — ടെലിഫോണിൽ വിളിക്കുക",
+    website: "{name} — വ്യക്തിഗത വെബ്സൈറ്റ്",
+    linkedin: "{name} — LinkedIn പ്രൊഫൈൽ",
+    scholar: "{name} — Google Scholar പ്രൊഫൈൽ",
+    orcid: "{name} — ORCID രേഖ",
+    github: "{name} — GitHub പ്രൊഫൈൽ",
+    biography: "ജീവചരിത്രം",
+    interests: "ഗവേഷണ താൽപ്പര്യങ്ങൾ",
+    publications: "പ്രസിദ്ധീകരണങ്ങൾ",
+    publicationsCount: {
+      one: "രചയിതാക്കളിൽ {name} ഉൾപ്പെടുന്ന {count} പ്രസിദ്ധീകരണം.",
+      other: "രചയിതാക്കളിൽ {name} ഉൾപ്പെടുന്ന {count} പ്രസിദ്ധീകരണങ്ങൾ."
+    },
+    publicationsAll: {
+      one: "പ്രസിദ്ധീകരണ സൂചികയിലെ ഒരേയൊരു രേഖ കാണുക",
+      other: "പ്രസിദ്ധീകരണ സൂചികയിൽ എല്ലാ {count} എണ്ണവും കാണുക"
+    },
+    publicationsShown: "ഈ പട്ടികയിൽ ആകെ {count} എണ്ണത്തിൽ ഏറ്റവും പുതിയ {shown} എണ്ണം കാണിക്കുന്നു.",
+    publicationsEvery: "{name} രചിച്ച എല്ലാ പ്രസിദ്ധീകരണങ്ങളും കാണുക",
+    view: "കാണുക",
+    viewFor: "— {title} എന്ന പ്രസിദ്ധീകരണം",
+    projects: "പദ്ധതികൾ",
+    projectsCount: {
+      one: "{name} പ്രവർത്തിക്കുന്ന {count} പദ്ധതി.",
+      other: "{name} പ്രവർത്തിക്കുന്ന {count} പദ്ധതികൾ."
+    },
+    projectsShown: "ആകെ {count} പദ്ധതികളിൽ {shown} എണ്ണം കാണിക്കുന്നു.",
+    projectsEvery: "എല്ലാ പദ്ധതികളും കാണുക",
+    talks: "പ്രഭാഷണങ്ങളും പരിപാടികളും",
+    talksText: "{name} പ്രഭാഷണം നടത്തിയ പരിപാടികൾ.",
+    talksShown: "ആകെ {count} പരിപാടികളിൽ ഏറ്റവും പുതിയ {shown} എണ്ണം കാണിക്കുന്നു."
   }
 };

@@ -245,5 +245,12 @@ export const sd: Translation<typeof en> = {
   },
   tagList: {
     more: "⁦+{count}⁩ وڌيڪ"
+  },
+  listing: {
+    apply: "لاڳو ڪريو",
+    pages: "صفحا",
+    previous: "پويون",
+    next: "اڳيون",
+    page: "صفحو {page}"
   }
 };
