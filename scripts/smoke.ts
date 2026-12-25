@@ -44,15 +44,19 @@
  */
 
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
-import { createScriptClient } from "./db";
+import { createScriptDatabase } from "./db";
 import bcrypt from "bcryptjs";
-import { Prisma } from "@prisma/client";
 
+import type { DbClient } from "../lib/database";
+import type { ContentStatus } from "../lib/enums";
 import { LOCALES, LOCALE_SEGMENT, PREFIXED_LOCALES, localeDir, localeTag } from "../lib/i18n/locales";
 import { pagePreviewToken } from "../lib/pages";
 import { allPlaceholderPrompts } from "../lib/sections/schema";
+import { contains, startsWith } from "../lib/sql";
+// lib/pages imports the application's own client (lib/db), a second pool to close at the end.
+import { closeDatabase as closeAppDatabase } from "../lib/db";
 
-const prisma = createScriptClient();
+const { db, close } = createScriptDatabase();
 
 const base = (process.argv[2] ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 
@@ -72,9 +76,19 @@ const PICTURE_EMAILS = [`${PICTURES}-hidden@cxa.local`, `${PICTURES}-live@cxa.lo
 
 /** The newsletter-picture fixtures (section 1n), removed before the check, after it, and in `finally`. */
 async function removePictureFixtures(): Promise<void> {
-  await prisma.post.deleteMany({ where: { slug: { startsWith: PICTURES } } });
-  await prisma.user.deleteMany({ where: { email: { in: [...PICTURE_EMAILS] } } });
-  await prisma.mediaAsset.deleteMany({ where: { objectKey: { startsWith: `${MARKER.toLowerCase()}/pictures-` } } });
+  await db.orm.public.Post.where((post) => post.slug.like(startsWith(PICTURES))).deleteAndCount();
+  await db.orm.public.User.where((user) => user.email.in([...PICTURE_EMAILS])).deleteAndCount();
+  await db.orm.public.MediaAsset.where((asset) => asset.objectKey.like(startsWith(`${MARKER.toLowerCase()}/pictures-`))).deleteAndCount();
+}
+
+/**
+ * Prisma 7's `update` threw when its row had gone, which stopped the run ("could not complete"). Prisma 8's
+ * `updateFirst` answers `null` instead, so the fixture writes below stop the run here, as they did.
+ */
+async function updated<Row>(write: Promise<Row | null>, what: string): Promise<Row> {
+  const row = await write;
+  if (row === null) throw new Error(`Record to update not found: ${what}`);
+  return row;
 }
 
 interface Failure {
@@ -611,45 +625,50 @@ async function main(): Promise<void> {
       await removePictureFixtures();
       try {
         const asset = (name: string) =>
-          prisma.mediaAsset.create({
-            data: {
-              kind: "IMAGE",
-              objectKey: `${MARKER.toLowerCase()}/pictures-${name}.jpg`,
-              fileName: `${PICTURES}-${name}.jpg`,
-              mimeType: "image/jpeg",
-              byteSize: 10
-            },
-            select: { id: true }
+          db.orm.public.MediaAsset.select("id").create({
+            kind: "IMAGE",
+            objectKey: `${MARKER.toLowerCase()}/pictures-${name}.jpg`,
+            fileName: `${PICTURES}-${name}.jpg`,
+            mimeType: "image/jpeg",
+            byteSize: 10
           });
         const [draftCover, scheduledCover, withdrawnCover, liveCover, hiddenAvatar, liveAvatar] = await Promise.all(
           ["draft", "scheduled", "withdrawn", "live", "hidden-avatar", "live-avatar"].map(asset)
         );
         const [hiddenAuthor, liveAuthor] = await Promise.all([
-          prisma.user.create({
-            data: { email: PICTURE_EMAILS[0], name: "Smoke Pictures Hidden", role: "AUTHOR", avatarId: hiddenAvatar!.id },
-            select: { id: true }
+          db.orm.public.User.select("id").create({
+            email: PICTURE_EMAILS[0],
+            name: "Smoke Pictures Hidden",
+            role: "AUTHOR",
+            avatarId: hiddenAvatar!.id
           }),
-          prisma.user.create({
-            data: { email: PICTURE_EMAILS[1], name: "Smoke Pictures Live", role: "AUTHOR", avatarId: liveAvatar!.id },
-            select: { id: true }
+          db.orm.public.User.select("id").create({
+            email: PICTURE_EMAILS[1],
+            name: "Smoke Pictures Live",
+            role: "AUTHOR",
+            avatarId: liveAvatar!.id
           })
         ]);
         const day = 86_400_000;
         const now = Date.now();
-        const story = (name: string, coverId: string, authorId: string, timing: Prisma.PostCreateInput["status"], dates: object) =>
-          prisma.post.create({
-            data: { slug: `${PICTURES}-${name}`, title: `${MARKER} pictures ${name}`, status: timing, coverId, authorId, ...dates },
-            select: { id: true }
+        const story = (tx: DbClient, name: string, coverId: string, authorId: string, timing: ContentStatus, dates: object) =>
+          tx.orm.public.Post.select("id").create({
+            slug: `${PICTURES}-${name}`,
+            title: `${MARKER} pictures ${name}`,
+            status: timing,
+            coverId,
+            authorId,
+            ...dates
           });
-        await prisma.$transaction([
-          story("draft", draftCover!.id, hiddenAuthor.id, "DRAFT", {}),
-          story("scheduled", scheduledCover!.id, hiddenAuthor.id, "SCHEDULED", { publishAt: new Date(now + day) }),
-          story("withdrawn", withdrawnCover!.id, hiddenAuthor.id, "PUBLISHED", {
+        await db.transaction(async (tx) => {
+          await story(tx, "draft", draftCover!.id, hiddenAuthor.id, "DRAFT", {});
+          await story(tx, "scheduled", scheduledCover!.id, hiddenAuthor.id, "SCHEDULED", { publishAt: new Date(now + day) });
+          await story(tx, "withdrawn", withdrawnCover!.id, hiddenAuthor.id, "PUBLISHED", {
             publishedAt: new Date(now - 2 * day),
             unpublishAt: new Date(now - day)
-          }),
-          story("live", liveCover!.id, liveAuthor.id, "PUBLISHED", { publishedAt: new Date(now - day) })
-        ]);
+          });
+          await story(tx, "live", liveCover!.id, liveAuthor.id, "PUBLISHED", { publishedAt: new Date(now - day) });
+        });
 
         const picture = (id: string) => request(`/newsletter/media/${id}/536x400-full.jpg`);
         const controls = { "a live story's cover": liveCover!.id, "a live story's author's avatar": liveAvatar!.id };
@@ -782,15 +801,15 @@ async function main(): Promise<void> {
 
     // ── 6. A lower tier is REFUSED, not broken ──────────────────────────────
     {
-      const low = await prisma.user.upsert({
-        where: { email: LOW_EMAIL },
-        update: { role: "AUTHOR", isActive: true },
+      const low = await db.orm.public.User.upsert({
         create: {
           email: LOW_EMAIL,
           name: "Smoke Author",
           role: "AUTHOR",
           passwordHash: await bcrypt.hash(LOW_PASSWORD, 12)
-        }
+        },
+        update: { role: "AUTHOR", isActive: true, updatedAt: new Date() },
+        conflictOn: ["email"]
       });
       lowUserId = low.id;
 
@@ -806,16 +825,16 @@ async function main(): Promise<void> {
        * testing a path no person can take. When this was missing, the refusal assertion below failed with
        * 401 instead of 403: the sign-in never happened, so there was no session to refuse.
        */
-      await prisma.studioAccess.upsert({
-        where: { email: LOW_EMAIL },
-        update: { grantedRole: "AUTHOR", revokedAt: null, allowedProviders: [] },
+      await db.orm.public.StudioAccess.upsert({
         create: {
           email: LOW_EMAIL,
           name: "Smoke Author",
           grantedRole: "AUTHOR",
           allowedProviders: [],
           note: "Created by scripts/smoke.ts. Removed again when the run finishes."
-        }
+        },
+        update: { grantedRole: "AUTHOR", revokedAt: null, allowedProviders: [], updatedAt: new Date() },
+        conflictOn: ["email"]
       });
 
       const author = new Jar();
@@ -857,19 +876,17 @@ async function main(): Promise<void> {
        * tombstone whose personal fields are gone and whose entry is off the list.
        */
       {
-        const probe = await prisma.user.create({
-          data: { email: ERASE_EMAIL, name: "Smoke Erase", role: "MASTER_ADMIN" },
-          select: { id: true }
+        const probe = await db.orm.public.User.select("id").create({
+          email: ERASE_EMAIL,
+          name: "Smoke Erase",
+          role: "MASTER_ADMIN"
         });
         eraseUserId = probe.id;
-        const grant = await prisma.studioAccess.create({
-          data: {
-            email: ERASE_EMAIL,
-            name: "Smoke Erase",
-            grantedRole: "MASTER_ADMIN",
-            note: "Created by scripts/smoke.ts. Removed again when the run finishes."
-          },
-          select: { id: true }
+        const grant = await db.orm.public.StudioAccess.select("id").create({
+          email: ERASE_EMAIL,
+          name: "Smoke Erase",
+          grantedRole: "MASTER_ADMIN",
+          note: "Created by scripts/smoke.ts. Removed again when the run finishes."
         });
 
         const revoked = await request(`/api/studio/access/${grant.id}`, {
@@ -878,7 +895,7 @@ async function main(): Promise<void> {
           body: { revoked: true }
         });
         check(revoked.status === 200, "master admin revokes an access entry", `expected 200, got ${revoked.status}`);
-        const revokedRow = await prisma.studioAccess.findUnique({ where: { id: grant.id }, select: { revokedAt: true } });
+        const revokedRow = await db.orm.public.StudioAccess.where({ id: grant.id }).select("revokedAt").first();
         check(revokedRow?.revokedAt != null, "the revoked entry is marked revoked", "revokedAt is still empty");
 
         const eraseUrl = `/api/studio/users/${probe.id}/erase`;
@@ -895,18 +912,19 @@ async function main(): Promise<void> {
         const erased = await request(eraseUrl, { method: "POST", jar: admin, body: { confirmEmail: ERASE_EMAIL } });
         check(erased.status === 200, "master admin erases another master admin", `expected 200, got ${erased.status}`);
 
-        const tomb = await prisma.user.findUnique({
-          where: { id: probe.id },
-          select: { email: true, name: true, erasedAt: true, isActive: true }
-        });
+        const tomb = await db.orm.public.User.where({ id: probe.id }).select("email", "name", "erasedAt", "isActive").first();
         check(
           tomb !== null && tomb.erasedAt !== null && tomb.email !== ERASE_EMAIL && tomb.name === "Deleted admin" && !tomb.isActive,
           "the erased account is a tombstone",
           `got ${JSON.stringify(tomb)}`
         );
-        const leftOnList = await prisma.studioAccess.count({ where: { email: ERASE_EMAIL } });
+        const leftOnList = (await db.orm.public.StudioAccess.where({ email: ERASE_EMAIL }).aggregate((rows) => ({ n: rows.count() }))).n;
         check(leftOnList === 0, "the erased address is off the access list", `${leftOnList} entries remain`);
-        const audited = await prisma.auditLog.count({ where: { entityType: "User", entityId: probe.id, action: "DELETE" } });
+        const audited = (
+          await db.orm.public.AuditLog.where({ entityType: "User", entityId: probe.id, action: "DELETE" }).aggregate((rows) => ({
+            n: rows.count()
+          }))
+        ).n;
         check(audited === 1, "the erasure is audited once", `${audited} DELETE rows`);
       }
     }
@@ -950,26 +968,21 @@ async function main(): Promise<void> {
 
       // Removed immediately: this script leaves nothing behind, and a draft page named after the
       // marker would otherwise accumulate one row per run.
-      await prisma.page.deleteMany({ where: { slug: `${MARKER.toLowerCase()}-ordinary-page` } });
+      await db.orm.public.Page.where({ slug: `${MARKER.toLowerCase()}-ordinary-page` }).deleteAndCount();
     }
 
     // ── 6v. A vertical contributor works inside one research area and nowhere else ──
     {
       const tag = MARKER.toLowerCase();
       const [inside, outside] = await Promise.all([
-        prisma.researchArea.create({
-          data: { slug: `${tag}-vertical-in`, title: `${MARKER} vertical inside` },
-          select: { id: true }
-        }),
-        prisma.researchArea.create({
-          data: { slug: `${tag}-vertical-out`, title: `${MARKER} vertical outside` },
-          select: { id: true }
-        })
+        db.orm.public.ResearchArea.select("id").create({ slug: `${tag}-vertical-in`, title: `${MARKER} vertical inside` }),
+        db.orm.public.ResearchArea.select("id").create({ slug: `${tag}-vertical-out`, title: `${MARKER} vertical outside` })
       ]);
       created.push({ model: "researchArea", id: inside.id }, { model: "researchArea", id: outside.id });
-      const outsideProject = await prisma.project.create({
-        data: { slug: `${tag}-vertical-out-project`, title: `${MARKER} outside project`, researchAreaId: outside.id },
-        select: { id: true, slug: true }
+      const outsideProject = await db.orm.public.Project.select("id", "slug").create({
+        slug: `${tag}-vertical-out-project`,
+        title: `${MARKER} outside project`,
+        researchAreaId: outside.id
       });
 
       const passwordHash = await bcrypt.hash(LOW_PASSWORD, 12);
@@ -977,22 +990,22 @@ async function main(): Promise<void> {
         [VERTICAL_EMAIL, "Smoke Contributor"],
         [VIEWER_EMAIL, "Smoke Viewer"]
       ] as const) {
-        const account = await prisma.user.upsert({
-          where: { email },
-          update: { role: "VIEWER", isActive: true },
-          create: { email, name, role: "VIEWER", passwordHash }
+        const account = await db.orm.public.User.upsert({
+          create: { email, name, role: "VIEWER", passwordHash },
+          update: { role: "VIEWER", isActive: true, updatedAt: new Date() },
+          conflictOn: ["email"]
         });
         verticalUserIds.push(account.id);
-        await prisma.studioAccess.upsert({
-          where: { email },
-          update: { grantedRole: "VIEWER", revokedAt: null, allowedProviders: [] },
+        await db.orm.public.StudioAccess.upsert({
           create: {
             email,
             name,
             grantedRole: "VIEWER",
             allowedProviders: [],
             note: "Created by scripts/smoke.ts. Removed again when the run finishes."
-          }
+          },
+          update: { grantedRole: "VIEWER", revokedAt: null, allowedProviders: [], updatedAt: new Date() },
+          conflictOn: ["email"]
         });
       }
 
@@ -1229,17 +1242,14 @@ async function main(): Promise<void> {
         check(status === 403, what, `expected 403, got ${status}`);
       }
 
-      const editorId = (await prisma.user.findUnique({ where: { email: adminEmail }, select: { id: true } }))?.id ?? null;
+      const editorId = (await db.orm.public.User.where({ email: adminEmail }).select("id").first())?.id ?? null;
       const [paperPdf, heldPdf, projectDownload, editorDownload] = await Promise.all(
         (["paper", "held", "project", "editor"] as const).map((which) =>
-          prisma.fileAsset.create({
-            data: {
-              title: `${MARKER} ${which} file`,
-              slug: `${tag}-vertical-${which}-file`,
-              isPublic: false,
-              uploaderId: which === "editor" ? editorId : (verticalUserIds[0] ?? null)
-            },
-            select: { id: true }
+          db.orm.public.FileAsset.select("id").create({
+            title: `${MARKER} ${which} file`,
+            slug: `${tag}-vertical-${which}-file`,
+            isPublic: false,
+            uploaderId: which === "editor" ? editorId : (verticalUserIds[0] ?? null)
           })
         )
       );
@@ -1256,10 +1266,11 @@ async function main(): Promise<void> {
         jar: admin,
         body: { status: "PUBLISHED" }
       });
-      const downloadsAfter = await prisma.fileAsset.findMany({
-        where: { id: { in: [projectDownload?.id ?? "", editorDownload?.id ?? ""] } },
-        select: { id: true, isPublic: true }
-      });
+      const downloadsAfter = await db.orm.public.FileAsset.where((file) =>
+        file.id.in([projectDownload?.id ?? "", editorDownload?.id ?? ""])
+      )
+        .select("id", "isPublic")
+        .all();
       const opened = downloadsAfter.find((file) => file.id === projectDownload?.id)?.isPublic;
       const keptPrivate = downloadsAfter.find((file) => file.id === editorDownload?.id)?.isPublic === false;
       const noteNamesOnlyTheirs =
@@ -1293,7 +1304,7 @@ async function main(): Promise<void> {
         jar: admin,
         body: { status: "PUBLISHED" }
       });
-      const paperPdfAfter = await prisma.fileAsset.findUnique({ where: { id: paperPdf?.id ?? "" }, select: { isPublic: true } });
+      const paperPdfAfter = await db.orm.public.FileAsset.where({ id: paperPdf?.id ?? "" }).select("isPublic").first();
       check(
         attachPdf.status === 200 &&
           reviewScreen.text.includes(OPENING_NOTE) &&
@@ -1306,9 +1317,12 @@ async function main(): Promise<void> {
       const liveSlug = `${tag}-vertical-live-project`;
       const liveTitle = `${MARKER} live project`;
       const heldTitle = `${MARKER} live project, revised`;
-      const liveProject = await prisma.project.create({
-        data: { slug: liveSlug, title: liveTitle, researchAreaId: inside.id, status: "PUBLISHED", publishedAt: new Date() },
-        select: { id: true }
+      const liveProject = await db.orm.public.Project.select("id").create({
+        slug: liveSlug,
+        title: liveTitle,
+        researchAreaId: inside.id,
+        status: "PUBLISHED",
+        publishedAt: new Date()
       });
       const held = await request(`/api/studio/projects/${liveProject.id}`, {
         method: "PATCH",
@@ -1322,7 +1336,7 @@ async function main(): Promise<void> {
         "a contributor's edit to a live project is held for an editor",
         `expected 202 and a held change, got ${held.status}: ${held.text.slice(0, 160)}`
       );
-      const untouched = await prisma.project.findUnique({ where: { id: liveProject.id }, select: { title: true } });
+      const untouched = await db.orm.public.Project.where({ id: liveProject.id }).select("title").first();
       check(untouched?.title === liveTitle, "the live project keeps its published title", `the title is now ${untouched?.title}`);
       const publicBefore = await request(`/projects/${liveSlug}`);
       check(
@@ -1366,8 +1380,12 @@ async function main(): Promise<void> {
         "an editor publishes the held changes",
         `expected 200, got ${publishedHeld.status}: ${publishedHeld.text.slice(0, 160)}`
       );
-      const afterPublish = await prisma.project.findUnique({ where: { id: liveProject.id }, select: { title: true } });
-      const heldLeft = await prisma.pendingEdit.count({ where: { entityType: "Project", entityId: liveProject.id } });
+      const afterPublish = await db.orm.public.Project.where({ id: liveProject.id }).select("title").first();
+      const heldLeft = (
+        await db.orm.public.PendingEdit.where({ entityType: "Project", entityId: liveProject.id }).aggregate((rows) => ({
+          n: rows.count()
+        }))
+      ).n;
       check(
         afterPublish?.title === heldTitle && heldLeft === 0,
         "publishing writes the change and clears what was held",
@@ -1386,7 +1404,7 @@ async function main(): Promise<void> {
       });
       const secondId = (second.json as { id?: string } | null)?.id ?? "";
       const discarded = await request(`/api/studio/pending-edits/${secondId}`, { method: "DELETE", jar: admin });
-      const afterDiscard = await prisma.project.findUnique({ where: { id: liveProject.id }, select: { tagline: true } });
+      const afterDiscard = await db.orm.public.Project.where({ id: liveProject.id }).select("tagline").first();
       check(
         second.status === 202 && discarded.status === 200 && afterDiscard?.tagline !== `${MARKER} held tagline`,
         "an editor discards held changes and the live project is untouched",
@@ -1398,50 +1416,47 @@ async function main(): Promise<void> {
           noun: "publication",
           path: "publications",
           id: (
-            await prisma.publication.create({
-              data: {
-                slug: `${tag}-vertical-live-paper`,
-                title: `${MARKER} live paper`,
-                kind: "JOURNAL_ARTICLE",
-                authorLine: "Smoke",
-                year: 2026,
-                researchAreaId: inside.id,
-                status: "PUBLISHED",
-                publishedAt: new Date()
-              },
-              select: { id: true }
+            await db.orm.public.Publication.select("id").create({
+              slug: `${tag}-vertical-live-paper`,
+              title: `${MARKER} live paper`,
+              kind: "JOURNAL_ARTICLE",
+              authorLine: "Smoke",
+              year: 2026,
+              researchAreaId: inside.id,
+              status: "PUBLISHED",
+              publishedAt: new Date()
             })
           ).id,
-          title: async (id: string) => (await prisma.publication.findUnique({ where: { id }, select: { title: true } }))?.title
+          title: async (id: string) => (await db.orm.public.Publication.where({ id }).select("title").first())?.title
         },
         {
           noun: "article",
           path: "news",
           id: (
-            await prisma.post.create({
-              data: { slug: `${tag}-vertical-live-post`, title: `${MARKER} live post`, researchAreaId: inside.id, status: "PUBLISHED", publishedAt: new Date() },
-              select: { id: true }
+            await db.orm.public.Post.select("id").create({
+              slug: `${tag}-vertical-live-post`,
+              title: `${MARKER} live post`,
+              researchAreaId: inside.id,
+              status: "PUBLISHED",
+              publishedAt: new Date()
             })
           ).id,
-          title: async (id: string) => (await prisma.post.findUnique({ where: { id }, select: { title: true } }))?.title
+          title: async (id: string) => (await db.orm.public.Post.where({ id }).select("title").first())?.title
         },
         {
           noun: "event",
           path: "events",
           id: (
-            await prisma.coeEvent.create({
-              data: {
-                slug: `${tag}-vertical-live-event`,
-                title: `${MARKER} live event`,
-                startsAt: new Date(Date.now() + 30 * 86_400_000),
-                researchAreaId: inside.id,
-                status: "PUBLISHED",
-                publishedAt: new Date()
-              },
-              select: { id: true }
+            await db.orm.public.CoeEvent.select("id").create({
+              slug: `${tag}-vertical-live-event`,
+              title: `${MARKER} live event`,
+              startsAt: new Date(Date.now() + 30 * 86_400_000),
+              researchAreaId: inside.id,
+              status: "PUBLISHED",
+              publishedAt: new Date()
             })
           ).id,
-          title: async (id: string) => (await prisma.coeEvent.findUnique({ where: { id }, select: { title: true } }))?.title
+          title: async (id: string) => (await db.orm.public.CoeEvent.where({ id }).select("title").first())?.title
         }
       ];
       for (const live of liveOthers) {
@@ -1471,7 +1486,7 @@ async function main(): Promise<void> {
           `held ${hold.status} (${hold.text.slice(0, 120)}), live untouched ${unchanged}, publish ${release.status} (${release.text.slice(0, 120)})`
         );
         if (editorView) {
-          const heldPdfAfter = await prisma.fileAsset.findUnique({ where: { id: heldPdf?.id ?? "" }, select: { isPublic: true } });
+          const heldPdfAfter = await db.orm.public.FileAsset.where({ id: heldPdf?.id ?? "" }).select("isPublic").first();
           check(
             editorView.text.includes(OPENING_NOTE) && heldPdfAfter?.isPublic === true,
             "publishing a contributor's held change opens the full text it attaches",
@@ -1482,13 +1497,20 @@ async function main(): Promise<void> {
 
       const contributorId = verticalUserIds[0] ?? "";
       const [ownAsset, othersAsset] = await Promise.all([
-        prisma.mediaAsset.create({
-          data: { kind: "IMAGE", objectKey: `${tag}/vertical-own.png`, fileName: `${tag}-own.png`, mimeType: "image/png", byteSize: 10, uploaderId: contributorId },
-          select: { id: true }
+        db.orm.public.MediaAsset.select("id").create({
+          kind: "IMAGE",
+          objectKey: `${tag}/vertical-own.png`,
+          fileName: `${tag}-own.png`,
+          mimeType: "image/png",
+          byteSize: 10,
+          uploaderId: contributorId
         }),
-        prisma.mediaAsset.create({
-          data: { kind: "IMAGE", objectKey: `${tag}/vertical-others.png`, fileName: `${tag}-others.png`, mimeType: "image/png", byteSize: 10 },
-          select: { id: true }
+        db.orm.public.MediaAsset.select("id").create({
+          kind: "IMAGE",
+          objectKey: `${tag}/vertical-others.png`,
+          fileName: `${tag}-others.png`,
+          mimeType: "image/png",
+          byteSize: 10
         })
       ]);
       const library = await request("/api/studio/media", { jar: contributor });
@@ -1505,18 +1527,24 @@ async function main(): Promise<void> {
       check(ownEdit.status === 200, "contributor edits a picture they uploaded", `expected 200, got ${ownEdit.status}: ${ownEdit.text.slice(0, 160)}`);
       const othersEdit = await request(`/api/studio/media/${othersAsset.id}`, { method: "PATCH", jar: contributor, body: { altText: "Not mine" } });
       check(othersEdit.status === 403, "contributor cannot edit somebody else's picture", `expected 403, got ${othersEdit.status}`);
-      await prisma.project.update({ where: { id: outsideProject.id }, data: { coverId: ownAsset.id } });
+      const outsideWhat = `project ${outsideProject.id}`;
+      const liveWhat = `project ${liveProject.id}`;
+      await updated(db.orm.public.Project.where({ id: outsideProject.id }).updateFirst({ coverId: ownAsset.id }), outsideWhat);
       const usedElsewhere = await request(`/api/studio/media/${ownAsset.id}`, { method: "DELETE", jar: contributor });
       check(usedElsewhere.status === 403, "contributor cannot remove their picture once another area uses it", `expected 403, got ${usedElsewhere.status}`);
-      await prisma.project.update({ where: { id: outsideProject.id }, data: { coverId: null } });
-      await prisma.project.update({ where: { id: liveProject.id }, data: { coverId: ownAsset.id } });
+      await updated(db.orm.public.Project.where({ id: outsideProject.id }).updateFirst({ coverId: null }), outsideWhat);
+      await updated(db.orm.public.Project.where({ id: liveProject.id }).updateFirst({ coverId: ownAsset.id }), liveWhat);
       const onLive = await request(`/api/studio/media/${ownAsset.id}`, { method: "PATCH", jar: contributor, body: { altText: "Changed on the live site" } });
       check(onLive.status === 403, "contributor cannot change their picture while a live record in their area shows it", `expected 403, got ${onLive.status}`);
-      await prisma.project.update({ where: { id: liveProject.id }, data: { coverId: null } });
-      await prisma.project.update({ where: { id: outsideProject.id }, data: { coverScreens: { wide: { photoId: ownAsset.id } } } });
+      await updated(db.orm.public.Project.where({ id: liveProject.id }).updateFirst({ coverId: null }), liveWhat);
+      await updated(
+        db.orm.public.Project.where({ id: outsideProject.id }).updateFirst({ coverScreens: { wide: { photoId: ownAsset.id } } }),
+        outsideWhat
+      );
       const mentioned = await request(`/api/studio/media/${ownAsset.id}`, { method: "PATCH", jar: contributor, body: { altText: "Named in a framing" } });
       check(mentioned.status === 403, "contributor cannot change their picture while another area's record names it", `expected 403, got ${mentioned.status}`);
-      await prisma.project.update({ where: { id: outsideProject.id }, data: { coverScreens: Prisma.DbNull } });
+      // SQL NULL, which is what Prisma 7's `Prisma.DbNull` wrote: Prisma 8 has the one null.
+      await updated(db.orm.public.Project.where({ id: outsideProject.id }).updateFirst({ coverScreens: null }), outsideWhat);
       const library2 = await request(`/api/studio/media?q=${encodeURIComponent(tag)}&pageSize=100`, { jar: contributor });
       const lockOf = (id: string) =>
         ((library2.json as { items?: { id: string; lockedReason?: string | null }[] } | null)?.items ?? []).find((item) => item.id === id)
@@ -1535,14 +1563,12 @@ async function main(): Promise<void> {
       check(ownRemoval.status === 200, "contributor removes a picture only their area used", `expected 200, got ${ownRemoval.status}`);
 
       const [ownFile, othersFile] = await Promise.all([
-        prisma.fileAsset.create({
-          data: { title: `${MARKER} own file`, slug: `${tag}-vertical-own-file`, uploaderId: contributorId },
-          select: { id: true }
+        db.orm.public.FileAsset.select("id").create({
+          title: `${MARKER} own file`,
+          slug: `${tag}-vertical-own-file`,
+          uploaderId: contributorId
         }),
-        prisma.fileAsset.create({
-          data: { title: `${MARKER} others file`, slug: `${tag}-vertical-others-file` },
-          select: { id: true }
-        })
+        db.orm.public.FileAsset.select("id").create({ title: `${MARKER} others file`, slug: `${tag}-vertical-others-file` })
       ]);
       const othersFileDetail = await request(`/api/studio/files/${othersFile.id}`, { jar: contributor });
       const ownFileDetail = await request(`/api/studio/files/${ownFile.id}`, { jar: contributor });
@@ -1560,7 +1586,7 @@ async function main(): Promise<void> {
         const { status } = await request(`/api/studio/files/${id}`, { method: "PATCH", jar: contributor, body });
         check(status === expected, what, `expected ${expected}, got ${status}`);
       }
-      await prisma.fileAsset.update({ where: { id: ownFile.id }, data: { isPublic: true } });
+      await updated(db.orm.public.FileAsset.where({ id: ownFile.id }).updateFirst({ isPublic: true }), `file ${ownFile.id}`);
       const publicFile = await request(`/api/studio/files/${ownFile.id}`, { jar: contributor });
       const publicRename = await request(`/api/studio/files/${ownFile.id}`, {
         method: "PATCH",
@@ -1589,7 +1615,7 @@ async function main(): Promise<void> {
         "admin creates the invited person's account",
         `expected 200/201, got ${account.status}: ${account.text.slice(0, 160)}`
       );
-      const claimedAccount = await prisma.user.findUnique({ where: { email: CLAIM_EMAIL }, select: { id: true } });
+      const claimedAccount = await db.orm.public.User.where({ email: CLAIM_EMAIL }).select("id").first();
       if (claimedAccount) verticalUserIds.push(claimedAccount.id);
       const afterClaim = await request(contributorsPath, { jar: admin });
       const claimedRow = ((afterClaim.json as { items?: { email: string; kind: string }[] } | null)?.items ?? []).find(
@@ -1660,10 +1686,10 @@ async function main(): Promise<void> {
 
         // The write must have produced its audit entry, its revision and its index row — the three
         // things lib/audit.ts promises are written in one transaction with the row.
-        const [audit, revision, indexed] = await Promise.all([
-          prisma.auditLog.count({ where: { entityType: "ResearchArea", entityId: id } }),
-          prisma.revision.count({ where: { entityType: "ResearchArea", entityId: id } }),
-          prisma.searchDocument.count({ where: { entityType: "research-area", entityId: id } })
+        const [{ n: audit }, { n: revision }, { n: indexed }] = await Promise.all([
+          db.orm.public.AuditLog.where({ entityType: "ResearchArea", entityId: id }).aggregate((rows) => ({ n: rows.count() })),
+          db.orm.public.Revision.where({ entityType: "ResearchArea", entityId: id }).aggregate((rows) => ({ n: rows.count() })),
+          db.orm.public.SearchDocument.where({ entityType: "research-area", entityId: id }).aggregate((rows) => ({ n: rows.count() }))
         ]);
         check(audit > 0, "audit entry written", "the create left no audit trail");
         check(revision > 0, "revision written", "the create left no revision");
@@ -1691,7 +1717,7 @@ async function main(): Promise<void> {
           gone.status === 200 ? "still returns 200 after deletion" : `expected 404, got ${gone.status}`
         );
 
-        const row = await prisma.researchArea.findUnique({ where: { id }, select: { deletedAt: true } });
+        const row = await db.orm.public.ResearchArea.where({ id }).select("deletedAt").first();
         check(row?.deletedAt != null, "soft delete, not hard", "the row was removed rather than flagged");
       }
     }
@@ -1717,11 +1743,10 @@ async function main(): Promise<void> {
      */
     {
       const group = "FACULTY" as const;
-      const before = await prisma.person.findMany({
-        where: { kind: group, deletedAt: null },
-        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-        select: { id: true }
-      });
+      const before = await db.orm.public.Person.where({ kind: group, deletedAt: null })
+        .orderBy([(person) => person.sortOrder.asc(), (person) => person.name.asc()])
+        .select("id")
+        .all();
       const original = before.map((row) => row.id);
 
       if (original.length < 2) {
@@ -1743,11 +1768,10 @@ async function main(): Promise<void> {
         );
         check(moved.status === 200, "reorder saved", `expected 200, got ${moved.status}`);
 
-        const stored = await prisma.person.findMany({
-          where: { kind: group, deletedAt: null },
-          orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-          select: { id: true }
-        });
+        const stored = await db.orm.public.Person.where({ kind: group, deletedAt: null })
+          .orderBy([(person) => person.sortOrder.asc(), (person) => person.name.asc()])
+          .select("id")
+          .all();
         check(
           stored.map((row) => row.id).join() === reversed.join(),
           "reorder actually moved the rows",
@@ -1756,7 +1780,9 @@ async function main(): Promise<void> {
 
         // The order is a change like any other, so it leaves a trail. `entityId` is the GROUP: no one
         // profile is what changed.
-        const trail = await prisma.auditLog.count({ where: { entityType: "People", entityId: group } });
+        const trail = (
+          await db.orm.public.AuditLog.where({ entityType: "People", entityId: group }).aggregate((rows) => ({ n: rows.count() }))
+        ).n;
         check(trail > 0, "reorder left an audit entry", "the re-order wrote no audit trail");
 
         // A partial list is a refusal with an explanation, never a fault.
@@ -1778,11 +1804,10 @@ async function main(): Promise<void> {
         });
         check(restored.status === 200, "reorder restored", `expected 200, got ${restored.status}`);
 
-        const after = await prisma.person.findMany({
-          where: { kind: group, deletedAt: null },
-          orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-          select: { id: true }
-        });
+        const after = await db.orm.public.Person.where({ kind: group, deletedAt: null })
+          .orderBy([(person) => person.sortOrder.asc(), (person) => person.name.asc()])
+          .select("id")
+          .all();
         check(
           after.map((row) => row.id).join() === original.join(),
           "the roster was handed back as it was found",
@@ -1800,43 +1825,44 @@ async function main(): Promise<void> {
     }
   } finally {
     // Always. A failed run must not leave a fixture behind for the next one to trip over.
-    await prisma.project.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
-    await prisma.post.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
-    await prisma.coeEvent.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
-    await prisma.publication.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
-    await prisma.mediaAsset.deleteMany({ where: { objectKey: { startsWith: `${MARKER.toLowerCase()}/vertical-` } } });
-    await prisma.fileAsset.deleteMany({ where: { slug: { startsWith: `${MARKER.toLowerCase()}-vertical` } } });
-    await prisma.pendingEdit.deleteMany({ where: { authorId: { in: verticalUserIds } } });
+    const vertical = startsWith(`${MARKER.toLowerCase()}-vertical`);
+    await db.orm.public.Project.where((project) => project.slug.like(vertical)).deleteAndCount();
+    await db.orm.public.Post.where((post) => post.slug.like(vertical)).deleteAndCount();
+    await db.orm.public.CoeEvent.where((event) => event.slug.like(vertical)).deleteAndCount();
+    await db.orm.public.Publication.where((publication) => publication.slug.like(vertical)).deleteAndCount();
+    await db.orm.public.MediaAsset.where((asset) => asset.objectKey.like(startsWith(`${MARKER.toLowerCase()}/vertical-`))).deleteAndCount();
+    await db.orm.public.FileAsset.where((file) => file.slug.like(vertical)).deleteAndCount();
+    await db.orm.public.PendingEdit.where((edit) => edit.authorId.in(verticalUserIds)).deleteAndCount();
     for (const entry of created) {
       try {
-        await prisma.researchArea.delete({ where: { id: entry.id } });
+        await db.orm.public.ResearchArea.where({ id: entry.id }).deleteFirst();
       } catch {
-        // Already gone, or a relation holds it: reported by the next run rather than hidden here.
+        // A relation holds it: reported by the next run rather than hidden here. (A row already gone is a
+        // `null` from `deleteFirst`, not an error.)
       }
     }
     await removePictureFixtures();
-    await prisma.searchDocument.deleteMany({ where: { title: { contains: MARKER } } });
+    await db.orm.public.SearchDocument.where((document) => document.title.like(contains(MARKER))).deleteAndCount();
     // The grant is keyed on the email rather than the id, so it is removed whether or not the user row
     // was found — a fixture left behind would make the NEXT run's refusal assertion pass for the wrong
     // reason.
-    await prisma.studioAccess.deleteMany({
-      where: { email: { in: [LOW_EMAIL, ERASE_EMAIL, VERTICAL_EMAIL, VIEWER_EMAIL, CLAIM_EMAIL] } }
-    });
+    await db.orm.public.StudioAccess.where((access) =>
+      access.email.in([LOW_EMAIL, ERASE_EMAIL, VERTICAL_EMAIL, VIEWER_EMAIL, CLAIM_EMAIL])
+    ).deleteAndCount();
     for (const id of verticalUserIds) {
-      await prisma.session.deleteMany({ where: { userId: id } });
-      await prisma.auditLog.deleteMany({ where: { actorId: id } });
-      await prisma.user.delete({ where: { id } }).catch(() => undefined);
+      await db.orm.public.Session.where({ userId: id }).deleteAndCount();
+      await db.orm.public.AuditLog.where({ actorId: id }).deleteAndCount();
+      await db.orm.public.User.where({ id }).deleteFirst().catch(() => undefined);
     }
     if (eraseUserId) {
-      await prisma.auditLog.deleteMany({ where: { entityId: eraseUserId } });
-      await prisma.user.delete({ where: { id: eraseUserId } }).catch(() => undefined);
+      await db.orm.public.AuditLog.where({ entityId: eraseUserId }).deleteAndCount();
+      await db.orm.public.User.where({ id: eraseUserId }).deleteFirst().catch(() => undefined);
     }
     if (lowUserId) {
-      await prisma.session.deleteMany({ where: { userId: lowUserId } });
-      await prisma.auditLog.deleteMany({ where: { actorId: lowUserId } });
-      await prisma.user.delete({ where: { id: lowUserId } }).catch(() => undefined);
+      await db.orm.public.Session.where({ userId: lowUserId }).deleteAndCount();
+      await db.orm.public.AuditLog.where({ actorId: lowUserId }).deleteAndCount();
+      await db.orm.public.User.where({ id: lowUserId }).deleteFirst().catch(() => undefined);
     }
-    await prisma.$disconnect();
   }
 
   if (failures.length === 0) {
@@ -1851,8 +1877,9 @@ async function main(): Promise<void> {
   process.exitCode = 1;
 }
 
-main().catch(async (error) => {
-  console.error("\nSmoke test could not complete:\n", error, "\n");
-  await prisma.$disconnect();
-  process.exitCode = 1;
-});
+main()
+  .catch((error: unknown) => {
+    console.error("\nSmoke test could not complete:\n", error, "\n");
+    process.exitCode = 1;
+  })
+  .finally(() => Promise.all([close(), closeAppDatabase()]));
