@@ -45,10 +45,10 @@ export const sat: Translation<typeof en> = {
   seeMap: "ᱱᱚᱠᱥᱟ ᱧᱮᱞ ᱢᱮ",
   explore: "ᱥᱮᱱᱴᱟᱨ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ ᱢᱮ",
   page: {
-    platesTitle: "ᱥᱟᱸᱧᱪᱟᱣ ᱨᱮ ᱢᱮᱱᱟᱜ ᱠᱟᱹᱨᱤᱠᱳ",
+    platesTitle: "ᱥᱟᱧᱪᱟᱣ ᱨᱮ ᱢᱮᱱᱟᱜ ᱠᱟᱹᱨᱤᱠᱚ",
     platesCta: "“ᱠᱟᱹᱨᱤ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ” ᱡᱷᱤᱡᱽ ᱢᱮ",
     factPeople: "ᱥᱮᱱᱴᱟᱨ ᱨᱮᱱ ᱦᱚᱲ",
-    factEvents: "ᱞᱟᱦᱟᱨᱮᱭᱟᱜ ᱜᱷᱚᱴᱚᱱᱟᱠᱳ",
+    factEvents: "ᱞᱟᱦᱟᱨᱮᱭᱟᱜ ᱜᱷᱚᱴᱚᱱᱟᱠᱚ",
     everyone: "{label} · {count}"
   }
 };

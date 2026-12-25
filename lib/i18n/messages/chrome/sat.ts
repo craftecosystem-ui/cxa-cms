@@ -86,11 +86,11 @@ export const sat: Translation<typeof en> = {
     newsletterQuiet: "ᱥᱟᱹᱨᱤ ᱞᱟᱹᱜᱤᱫ ᱢᱤᱫ ᱤᱢᱮᱞ᱾ ᱠᱷᱚᱵᱚᱨ ᱥᱟᱠᱟᱢ ᱵᱚᱸᱫᱚ ᱞᱟᱹᱜᱤᱫ ᱢᱤᱫ ᱠᱞᱤᱠ, ᱡᱚᱛᱚ ᱪᱤᱴᱷᱤ ᱨᱮ᱾",
     subscribe: "ᱧᱩᱛᱩᱢ ᱚᱞ ᱢᱮ",
     write: "ᱥᱮᱱᱴᱟᱨ ᱴᱷᱮᱱ ᱚᱞ ᱢᱮ",
-    socialLabel: "ᱮᱴᱟᱜ ᱴᱷᱟᱸᱣ ᱨᱮ ᱥᱮᱱᱴᱟᱨ",
+    socialLabel: "ᱮᱴᱟᱜ ᱴᱷᱟᱶ ᱨᱮ ᱥᱮᱱᱴᱟᱨ",
     partnersHeading: "ᱥᱟᱹᱜᱟᱹᱭ ᱥᱚᱸᱥᱛᱷᱟ",
     partnerName: "ᱩᱛᱱᱟᱹᱣ ᱟᱭᱩᱠᱛ (ᱛᱤ ᱠᱟᱹᱨᱤ) ᱟᱹᱯᱷᱤᱥ",
     partnerLine: "ᱩᱛᱱᱟᱹᱣ ᱟᱭᱩᱠᱛ (ᱛᱤ ᱠᱟᱹᱨᱤ) ᱟᱹᱯᱷᱤᱥ, ᱠᱟᱯᱲᱟ ᱢᱚᱱᱛᱨᱟᱞᱚᱭ, ᱵᱷᱟᱨᱚᱛ ᱥᱚᱨᱠᱟᱨ",
-    copyright: "© {year} {name}, ᱟᱤᱟᱤᱴᱤ ᱠᱷᱚᱲᱚᱜᱽᱯᱩᱨ᱾",
+    copyright: "© {year} {name}, ᱟᱭᱤᱟᱭᱤᱴᱤ ᱠᱷᱚᱲᱚᱜᱽᱯᱩᱨ᱾",
     homeLabel: "{name}, ᱢᱩᱬᱩᱛ ᱥᱟᱦᱴᱟ"
   },
   announcement: {

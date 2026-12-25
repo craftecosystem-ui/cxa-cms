@@ -24,23 +24,23 @@ export const sat: Translation<typeof en> = {
   },
   index: {
     titleThree: "ᱡᱚᱛᱚ ᱠᱟᱹᱨᱤ ᱵᱩᱡᱷᱟᱹᱣ ᱞᱟᱹᱜᱤᱫ ᱯᱮ ᱦᱚᱨᱟ᱾",
-    deck: "ᱡᱚᱛᱚ ᱴᱳᱴᱷᱟ ᱨᱮᱭᱟᱜ ᱟᱡᱟᱜ ᱯᱨᱚᱡᱮᱠᱴᱠᱳ, ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱳ ᱟᱨ ᱦᱚᱲ, ᱢᱤᱫ ᱴᱷᱟᱸᱣ ᱨᱮ᱾",
-    area: "ᱴᱳᱴᱷᱟ {number}",
+    deck: "ᱡᱚᱛᱚ ᱴᱚᱴᱷᱟ ᱨᱮᱭᱟᱜ ᱟᱡᱟᱜ ᱯᱨᱚᱡᱮᱠᱴᱠᱚ, ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱚ ᱟᱨ ᱦᱚᱲ, ᱢᱤᱫ ᱴᱷᱟᱶ ᱨᱮ᱾",
+    area: "ᱴᱚᱴᱷᱟ {number}",
     projects: { one: "ᱯᱨᱚᱡᱮᱠᱴ", two: "ᱯᱨᱚᱡᱮᱠᱴ", other: "ᱯᱨᱚᱡᱮᱠᱴ" },
     publications: { one: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ", two: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ", other: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ" },
     projectsLabel: {
-      one: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱯᱨᱚᱡᱮᱠᱴ",
-      two: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱯᱨᱚᱡᱮᱠᱴ",
-      other: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱯᱨᱚᱡᱮᱠᱴ"
+      one: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱨᱮ {count} ᱯᱨᱚᱡᱮᱠᱴ",
+      two: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱨᱮ {count} ᱯᱨᱚᱡᱮᱠᱴ",
+      other: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱨᱮ {count} ᱯᱨᱚᱡᱮᱠᱴ"
     },
     publicationsLabel: {
-      one: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ",
-      two: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ",
-      other: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ"
+      one: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱨᱮ {count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ",
+      two: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱨᱮ {count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ",
+      other: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱨᱮ {count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ"
     },
     scienceName: "KalaVigyan",
-    scienceTitle: "ᱠᱟᱹᱨᱤ ᱨᱮᱭᱟᱜ ᱥᱟᱸᱲᱮᱥ",
-    scienceText: "ᱡᱚᱛᱚ ᱡᱤᱱᱤᱥ ᱨᱮᱭᱟᱜ ᱠᱟᱹᱢᱤ ᱟᱨ ᱳᱱᱟ ᱨᱮᱭᱟᱜ ᱠᱟᱨᱚᱱ KalaVigyan ᱨᱮ ᱯᱟᱲᱦᱟᱣ ᱢᱮ᱾"
+    scienceTitle: "ᱠᱟᱹᱨᱤ ᱨᱮᱭᱟᱜ ᱥᱟᱬᱮᱥ",
+    scienceText: "ᱡᱚᱛᱚ ᱡᱤᱱᱤᱥ ᱨᱮᱭᱟᱜ ᱠᱟᱹᱢᱤ ᱟᱨ ᱚᱱᱟ ᱨᱮᱭᱟᱜ ᱠᱟᱨᱚᱱ KalaVigyan ᱨᱮ ᱯᱟᱲᱦᱟᱣ ᱢᱮ᱾"
   },
   area: {
     notFound: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱝ ᱧᱟᱢ ᱞᱮᱱᱟ",

@@ -43,10 +43,10 @@ export const mni: Translation<typeof en> = {
   seeMap: "ꯃꯦꯞ ꯌꯦꯡꯕꯤꯌꯨ",
   explore: "ꯀꯦꯟꯗ꯭ꯔ ꯌꯦꯡꯁꯤꯟꯕꯤꯌꯨ",
   page: {
-    platesTitle: "ꯈꯣꯝꯖꯤꯟꯕꯗꯥ ꯂꯩꯕꯥ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯁꯤꯡ",
-    platesCta: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯥ ꯌꯦꯡꯁꯤꯟꯕꯥ ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ",
-    factPeople: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯃꯤꯑꯣꯢꯁꯤꯡ",
-    factEvents: "ꯄꯥꯡꯊꯣꯛꯂꯕꯥ ꯊꯧꯔꯝꯁꯤꯡ",
+    platesTitle: "ꯈꯣꯝꯖꯤꯟꯕꯗ ꯂꯩꯕ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯁꯤꯡ",
+    platesCta: "ꯈꯨꯠꯁꯥ ꯍꯩꯕ ꯌꯦꯡꯁꯤꯟꯕ ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ",
+    factPeople: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯃꯤꯑꯣꯏꯁꯤꯡ",
+    factEvents: "ꯄꯥꯡꯊꯣꯛꯂꯕ ꯊꯧꯔꯝꯁꯤꯡ",
     everyone: "{label} · {count}"
   }
 };
