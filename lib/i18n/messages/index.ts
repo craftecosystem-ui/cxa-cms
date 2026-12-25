@@ -180,6 +180,9 @@ import { ta as newsTa } from "@/lib/i18n/messages/news/ta";
 import { ta as eventsTa } from "@/lib/i18n/messages/events/ta";
 import { ta as accessibilityTa } from "@/lib/i18n/messages/accessibility/ta";
 import { ta as galleryTa } from "@/lib/i18n/messages/gallery/ta";
+import { ta as azTa } from "@/lib/i18n/messages/az/ta";
+import { ta as craftTa } from "@/lib/i18n/messages/craft/ta";
+import { ta as creditsTa } from "@/lib/i18n/messages/credits/ta";
 import { te as aboutTe } from "@/lib/i18n/messages/about/te";
 import { te as chromeTe } from "@/lib/i18n/messages/chrome/te";
 import { te as commonTe } from "@/lib/i18n/messages/common/te";
@@ -200,6 +203,9 @@ import { te as newsTe } from "@/lib/i18n/messages/news/te";
 import { te as eventsTe } from "@/lib/i18n/messages/events/te";
 import { te as accessibilityTe } from "@/lib/i18n/messages/accessibility/te";
 import { te as galleryTe } from "@/lib/i18n/messages/gallery/te";
+import { te as azTe } from "@/lib/i18n/messages/az/te";
+import { te as craftTe } from "@/lib/i18n/messages/craft/te";
+import { te as creditsTe } from "@/lib/i18n/messages/credits/te";
 import { kn as aboutKn } from "@/lib/i18n/messages/about/kn";
 import { kn as chromeKn } from "@/lib/i18n/messages/chrome/kn";
 import { kn as commonKn } from "@/lib/i18n/messages/common/kn";
@@ -908,7 +914,10 @@ const CATALOGUES = {
     news: newsTa,
     events: eventsTa,
     accessibility: accessibilityTa,
-    gallery: galleryTa
+    gallery: galleryTa,
+    az: azTa,
+    craft: craftTa,
+    credits: creditsTa
   },
   te: {
     about: aboutTe,
@@ -930,7 +939,10 @@ const CATALOGUES = {
     news: newsTe,
     events: eventsTe,
     accessibility: accessibilityTe,
-    gallery: galleryTe
+    gallery: galleryTe,
+    az: azTe,
+    craft: craftTe,
+    credits: creditsTe
   },
   kn: {
     about: aboutKn,
