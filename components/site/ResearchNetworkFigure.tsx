@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -82,25 +83,9 @@ function textProps(value: NetworkText | undefined) {
   return { lang: value.lang, dir: value.dir };
 }
 
-function Lines({
-  mode,
-  view,
-  lit,
-  litKey,
-  teamOn,
-  rtl
-}: {
-  mode: NetworkMode;
-  view: NetworkLinesView;
-  lit: ReadonlySet<string> | null;
-  litKey: string | null;
-  teamOn: boolean;
-  rtl: boolean;
-}) {
+const RestingLines = memo(function RestingLines({ mode, view, rtl }: { mode: NetworkMode; view: NetworkLinesView; rtl: boolean }) {
   const box = `0 0 ${view.width} ${view.height}`;
   const flip = rtl ? `matrix(-1 0 0 1 ${view.width} 0)` : undefined;
-  const both = (keys: string[]) => lit !== null && keys.every((key) => lit.has(key));
-  const litThreads = view.threads.filter((thread) => both([thread.personKey, thread.projectKey]));
   return (
     <>
       <svg className={`rn-lines rn-frame is-${mode}`} viewBox={box} aria-hidden="true" focusable="false">
@@ -121,29 +106,73 @@ function Lines({
           ))}
         </g>
       </svg>
-      {lit ? (
-        <svg key={litKey ?? ""} className={`rn-lines rn-lit is-${mode}`} viewBox={box} aria-hidden="true" focusable="false">
-          <g transform={flip}>
-            {teamOn && view.ring ? <path d={view.ring} className="rn-ring-line" /> : null}
-            {view.rings
-              .filter((ring) => lit.has(ring.areaKey))
-              .map((ring) => (
-                <path key={ring.areaKey} d={ring.d} className="rn-garland" />
-              ))}
-            {litThreads.map((thread) => (
-              <path key={`${thread.personKey}|${thread.projectKey}`} d={thread.d} className="rn-thread" data-lit="" />
-            ))}
-            {litThreads.map((thread) => (
-              <path key={`f${thread.personKey}|${thread.projectKey}`} d={thread.d} pathLength={100} className="rn-flowline" data-lit="" />
-            ))}
-            {view.spokes
-              .filter((spoke) => both([spoke.projectKey, spoke.areaKey]))
-              .map((spoke) => (
-                <path key={spoke.projectKey} d={spoke.d} className="rn-spoke" />
-              ))}
-          </g>
-        </svg>
-      ) : null}
+    </>
+  );
+});
+
+function LitLines({
+  mode,
+  view,
+  lit,
+  teamOn,
+  rtl
+}: {
+  mode: NetworkMode;
+  view: NetworkLinesView;
+  lit: ReadonlySet<string>;
+  teamOn: boolean;
+  rtl: boolean;
+}) {
+  const box = `0 0 ${view.width} ${view.height}`;
+  const flip = rtl ? `matrix(-1 0 0 1 ${view.width} 0)` : undefined;
+  const both = (keys: string[]) => keys.every((key) => lit.has(key));
+  const litThreads = view.threads.filter((thread) => both([thread.personKey, thread.projectKey]));
+  return (
+    <svg className={`rn-lines rn-lit is-${mode}`} viewBox={box} aria-hidden="true" focusable="false">
+      <g transform={flip}>
+        {teamOn && view.ring ? <path d={view.ring} className="rn-ring-line" /> : null}
+        {view.rings
+          .filter((ring) => lit.has(ring.areaKey))
+          .map((ring) => (
+            <path key={ring.areaKey} d={ring.d} className="rn-garland" />
+          ))}
+        {litThreads.map((thread) => (
+          <path key={`${thread.personKey}|${thread.projectKey}`} d={thread.d} className="rn-thread" data-lit="" />
+        ))}
+        {litThreads.map((thread) => (
+          <path key={`f${thread.personKey}|${thread.projectKey}`} d={thread.d} pathLength={100} className="rn-flowline" data-lit="" />
+        ))}
+        {view.spokes
+          .filter((spoke) => both([spoke.projectKey, spoke.areaKey]))
+          .map((spoke) => (
+            <path key={spoke.projectKey} d={spoke.d} className="rn-spoke" />
+          ))}
+      </g>
+    </svg>
+  );
+}
+
+function Lines({
+  mode,
+  current,
+  view,
+  lit,
+  litKey,
+  teamOn,
+  rtl
+}: {
+  mode: NetworkMode;
+  current: NetworkMode;
+  view: NetworkLinesView;
+  lit: ReadonlySet<string> | null;
+  litKey: string | null;
+  teamOn: boolean;
+  rtl: boolean;
+}) {
+  return (
+    <>
+      <RestingLines mode={mode} view={view} rtl={rtl} />
+      {lit && mode === current ? <LitLines key={litKey ?? ""} mode={mode} view={view} lit={lit} teamOn={teamOn} rtl={rtl} /> : null}
     </>
   );
 }
@@ -365,9 +394,9 @@ export function ResearchNetworkFigure({
           if (event.pointerType !== "touch" && !pinned) scheduleClose();
         }}
       >
-        <Lines mode="wide" view={lines.wide} lit={lit} litKey={active} teamOn={teamOn} rtl={rtl} />
-        <Lines mode="mid" view={lines.mid} lit={lit} litKey={active} teamOn={teamOn} rtl={rtl} />
-        <Lines mode="tall" view={lines.tall} lit={lit} litKey={active} teamOn={teamOn} rtl={rtl} />
+        <Lines mode="wide" current={mode} view={lines.wide} lit={lit} litKey={active} teamOn={teamOn} rtl={rtl} />
+        <Lines mode="mid" current={mode} view={lines.mid} lit={lit} litKey={active} teamOn={teamOn} rtl={rtl} />
+        <Lines mode="tall" current={mode} view={lines.tall} lit={lit} litKey={active} teamOn={teamOn} rtl={rtl} />
 
         {labels.map((entry) => (
           <span
