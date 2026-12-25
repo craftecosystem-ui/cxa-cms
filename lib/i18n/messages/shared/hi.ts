@@ -252,5 +252,29 @@ export const hi: Translation<typeof en> = {
     previous: "पिछला",
     next: "अगला",
     page: "पृष्ठ {page}"
+  },
+  share: {
+    heading: "साझा करें",
+    on: "{name} पर साझा करें (नए टैब में खुलता है)",
+    email: "ईमेल से साझा करें",
+    copy: "लिंक कॉपी करें",
+    copied: "लिंक कॉपी हो गया",
+    copyFailed: "लिंक कॉपी नहीं हो सका",
+    copyFailedText: "इसे पता बार से कॉपी करें: {url}",
+    native: "किसी ऐप से साझा करें"
+  },
+  lightbox: {
+    viewer: "पूरी स्क्रीन पर तस्वीरें",
+    viewerOf: "{label}: पूरी स्क्रीन पर तस्वीरें",
+    position: "{count} में से {n}",
+    announce: "{count} में से तस्वीर {n}",
+    close: "बंद करें",
+    previous: "पिछली तस्वीर",
+    next: "अगली तस्वीर"
+  },
+  retryAfter: {
+    seconds: { one: "{count} सेकंड", other: "{count} सेकंड" },
+    minutes: { one: "लगभग {count} मिनट", other: "लगभग {count} मिनट" },
+    hours: { one: "लगभग {count} घंटे", other: "लगभग {count} घंटे" }
   }
 };

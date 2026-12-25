@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const hi: Translation<typeof en> = {
+  metaTitle: "खोज",
+  metaTitleQuery: "खोज: {query}",
+  metaDescription: "केंद्र के अनुसंधान, प्रकाशनों, समाचारों, कार्यक्रमों, लोगों और शिल्प संग्रह में खोजें।",
+  metaDescriptionQuery: "साइट पर वह सब कुछ, जो “{query}” से मेल खाता है।",
+  crumb: "खोज",
+  eyebrow: "खोज",
+  title: "साइट में खोजें",
+  deck: "शिल्प, लोग, प्रकाशन, कार्यक्रम और पृष्ठ।",
+  label: "साइट में खोजें",
+  placeholder: "कोई शिल्प, व्यक्ति, प्रकाशन, स्थान…",
+  submit: "खोजें",
+  filterLabel: "परिणाम का प्रकार",
+  all: "सभी",
+  facets: {
+    page: "पृष्ठ",
+    person: "लोग",
+    researchArea: "अनुसंधान",
+    project: "परियोजनाएँ",
+    publication: "प्रकाशन",
+    post: "समाचार",
+    event: "कार्यक्रम",
+    craft: "शिल्प",
+    album: "एल्बम",
+    file: "फ़ाइलें",
+    content: "अन्य"
+  },
+  types: {
+    page: "पृष्ठ",
+    person: "व्यक्ति",
+    researchArea: "अनुसंधान क्षेत्र",
+    project: "परियोजना",
+    publication: "प्रकाशन",
+    post: "समाचार",
+    event: "कार्यक्रम",
+    craft: "शिल्प",
+    album: "एल्बम",
+    file: "फ़ाइल",
+    content: "सामग्री"
+  },
+  results: { one: "“{query}” के लिए {count} परिणाम", other: "“{query}” के लिए {count} परिणाम" },
+  resultsHeading: "परिणाम",
+  showingAll: { one: "यहाँ एकमात्र परिणाम है।", other: "यहाँ सभी {count} परिणाम हैं।" },
+  showingFirst: "{count} में से पहले {shown} दिखाए जा रहे हैं। खोज सीमित करने के लिए कोई और शब्द जोड़ें।",
+  notWhat: "जो चाहिए था, वह नहीं मिला?",
+  browseAz: "A–Z सूची देखें",
+  photographs: { one: "{count} तस्वीर", other: "{count} तस्वीरें" },
+  noneTitle: "“{query}” से कुछ भी मेल नहीं खाता",
+  noneText: "कोई दूसरा शब्द खोजकर देखें, या A–Z सूची देखें।",
+  noneTyped: "इस प्रकार का कुछ भी “{query}” से मेल नहीं खाता।",
+  allTypes: "सभी प्रकारों में खोजें",
+  latestNews: "नवीनतम समाचार",
+  featuredProjects: "चुनिंदा परियोजनाएँ"
+};

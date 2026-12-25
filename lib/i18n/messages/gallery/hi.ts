@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const hi: Translation<typeof en> = {
+  metaTitle: "गैलरी",
+  metaTitlePage: "गैलरी, पृष्ठ {page}",
+  metaTitleType: "{name}, गैलरी",
+  metaDescription: "केंद्र की कार्यशालाओं और क्षेत्र-कार्य की तस्वीरें और फ़िल्में, एल्बमों में संकलित।",
+  crumb: "गैलरी",
+  eyebrow: "मीडिया केंद्र",
+  title: "गैलरी",
+  deck: "केंद्र की कार्यशालाओं और क्षेत्र-कार्य की तस्वीरें और फ़िल्में।",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "एल्बम छाँटें",
+    type: "एल्बम का प्रकार",
+    all: "सभी एल्बम",
+    year: "वर्ष",
+    allYears: "सभी वर्ष"
+  },
+  listHeading: "एल्बम",
+  showingAll: { one: "यहाँ एकमात्र एल्बम है", other: "यहाँ सभी {count} एल्बम हैं" },
+  showingRange: "एल्बम: कुल {count} में से {first}–{last} यहाँ हैं",
+  photographs: { one: "{count} तस्वीर", other: "{count} तस्वीरें" },
+  films: { one: "{count} फ़िल्म", other: "{count} फ़िल्में" },
+  video: "वीडियो",
+  emptyTitle: "पहला एल्बम जल्द ही आ रहा है",
+  emptyText: "एल्बम प्रकाशित होते ही यहाँ दिखाई देंगे।",
+  noMatchTitle: "यहाँ अभी कोई एल्बम नहीं है",
+  noMatchText: "कोई दूसरा प्रकार या वर्ष चुनकर देखें।",
+  clear: "सभी एल्बम",
+  pastEndTitle: "पृष्ठ {page} मौजूद नहीं है",
+  firstPage: "पहले पृष्ठ पर लौटें",
+  creditsLine: "इस साइट की हर तस्वीर का साभार उल्लेख किया गया है।",
+  creditsAction: "छायाचित्र साभार",
+  album: {
+    notFound: "एल्बम नहीं मिला",
+    eyebrow: "एल्बम",
+    photographsOf: "{title} की तस्वीरें",
+    films: "फ़िल्म",
+    filmOne: "{title} की फ़िल्म",
+    filmOf: "{title} की {count} फ़िल्मों में से फ़िल्म {n}",
+    openImage: "{count} में से तस्वीर {n} खोलें",
+    openImageDescribed: "{count} में से तस्वीर {n} खोलें: {text}",
+    stillAlt: "{title} से {kind} का एक स्थिर चित्र",
+    photoAlt: "{title} की एक तस्वीर",
+    kinds: {
+      video: "वीडियो",
+      panorama: "360° पैनोरमा",
+      tour: "वर्चुअल भ्रमण"
+    },
+    emptyTitle: "तस्वीरें जल्द ही जोड़ी जाएँगी",
+    emptyText: "जोड़े जाते ही वे यहाँ दिखाई देंगी।",
+    about: "इस एल्बम के बारे में",
+    collection: "संकलन",
+    place: "स्थान",
+    date: "तिथि",
+    photographs: "तस्वीरें",
+    filmsCount: "फ़िल्में",
+    credit: "साभार",
+    tags: "विषय",
+    allAlbums: "सभी एल्बम",
+    metaDescription: "{title} से {counted}"
+  }
+};

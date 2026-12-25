@@ -43,10 +43,20 @@ import { hi as sharedHi } from "@/lib/i18n/messages/shared/hi";
 import { hi as drawingsHi } from "@/lib/i18n/messages/drawings/hi";
 import { hi as projectsHi } from "@/lib/i18n/messages/projects/hi";
 import { hi as publicationsHi } from "@/lib/i18n/messages/publications/hi";
+import { hi as searchHi } from "@/lib/i18n/messages/search/hi";
+import { hi as newsHi } from "@/lib/i18n/messages/news/hi";
+import { hi as eventsHi } from "@/lib/i18n/messages/events/hi";
+import { hi as accessibilityHi } from "@/lib/i18n/messages/accessibility/hi";
+import { hi as galleryHi } from "@/lib/i18n/messages/gallery/hi";
 import { bn as sharedBn } from "@/lib/i18n/messages/shared/bn";
 import { bn as drawingsBn } from "@/lib/i18n/messages/drawings/bn";
 import { bn as projectsBn } from "@/lib/i18n/messages/projects/bn";
 import { bn as publicationsBn } from "@/lib/i18n/messages/publications/bn";
+import { bn as searchBn } from "@/lib/i18n/messages/search/bn";
+import { bn as newsBn } from "@/lib/i18n/messages/news/bn";
+import { bn as eventsBn } from "@/lib/i18n/messages/events/bn";
+import { bn as accessibilityBn } from "@/lib/i18n/messages/accessibility/bn";
+import { bn as galleryBn } from "@/lib/i18n/messages/gallery/bn";
 import { en as projectsEn } from "@/lib/i18n/messages/projects/en";
 import { en as publicationsEn } from "@/lib/i18n/messages/publications/en";
 import { en as newsEn } from "@/lib/i18n/messages/news/en";
@@ -431,7 +441,12 @@ const CATALOGUES = {
     shared: sharedHi,
     drawings: drawingsHi,
     projects: projectsHi,
-    publications: publicationsHi
+    publications: publicationsHi,
+    search: searchHi,
+    news: newsHi,
+    events: eventsHi,
+    accessibility: accessibilityHi,
+    gallery: galleryHi
   },
   bn: {
     about: aboutBn,
@@ -448,7 +463,12 @@ const CATALOGUES = {
     shared: sharedBn,
     drawings: drawingsBn,
     projects: projectsBn,
-    publications: publicationsBn
+    publications: publicationsBn,
+    search: searchBn,
+    news: newsBn,
+    events: eventsBn,
+    accessibility: accessibilityBn,
+    gallery: galleryBn
   },
   mr: {
     about: aboutMr,

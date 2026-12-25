@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const hi: Translation<typeof en> = {
+  metaTitle: "कार्यक्रम",
+  metaTitleYear: "{year} के कार्यक्रम",
+  metaTitlePage: "कार्यक्रम, पृष्ठ {page}",
+  metaDescription: "केंद्र की कार्यशालाएँ, संगोष्ठियाँ और व्याख्यान: जो अभी होने वाले हैं, और जो हो चुके हैं।",
+  metaDescriptionYear: "{year} में केंद्र द्वारा आयोजित या नियोजित सब कुछ।",
+  crumb: "कार्यक्रम",
+  eyebrow: "डायरी",
+  title: "कार्यक्रम",
+  deck: "कार्यशालाएँ, संगोष्ठियाँ और व्याख्यान। सभी समय भारतीय मानक समय के अनुसार हैं।",
+  upcoming: "आगामी कार्यक्रम",
+  past: "पिछले कार्यक्रम",
+  albums: "तस्वीरों के एल्बम",
+  soonTitle: "अगली तिथि की घोषणा अभी नहीं हुई है।",
+  soonText: "तय होते ही वह यहाँ दिखाई देगी।",
+  soonAction: "न्यूज़लेटर पाएँ",
+  running: "अभी चल रहा है",
+  upcomingNoMatch: "कोई आगामी कार्यक्रम मेल नहीं खाता।",
+  upcomingCap: "{count} में से पहले {shown} दिखाए जा रहे हैं। बाकी देखने के लिए कोई वर्ष चुनें।",
+  showingAll: { one: "यहाँ एकमात्र पिछला कार्यक्रम है", other: "यहाँ सभी {count} पिछले कार्यक्रम हैं" },
+  showingRange: "पिछले कार्यक्रम: कुल {count} में से {first}–{last} यहाँ हैं",
+  pastEndTitle: "पृष्ठ {page} मौजूद नहीं है",
+  firstPage: "पहले पृष्ठ पर लौटें",
+  noMatchTitle: "कोई कार्यक्रम मेल नहीं खाता",
+  noMatchText: "कोई दूसरा वर्ष या विषय चुनकर देखें।",
+  clear: "फ़िल्टर हटाएँ",
+  event: {
+    notFound: "कार्यक्रम नहीं मिला",
+    eyebrow: "कार्यक्रम",
+    dateFact: "{year}, भारतीय मानक समय",
+    facts: {
+      speakers: { one: "वक्ता", other: "वक्ता" },
+      sessions: { one: "सत्र", other: "सत्र" },
+      photographs: { one: "तस्वीर", other: "तस्वीरें" }
+    },
+    programme: "कार्यसूची",
+    programmeNote: "सत्रों के समय भारतीय मानक समय के अनुसार हैं।",
+    timeTbc: "समय की पुष्टि होनी है",
+    speakers: "वक्ता",
+    videos: { one: "वीडियो", other: "वीडियो" },
+    videoTitle: "{title} का वीडियो",
+    finished: "समाप्त",
+    finishedTitle: "यह कार्यक्रम समाप्त हो चुका है।",
+    finishedText: "इसकी तस्वीरें नीचे हैं।",
+    photographs: "तस्वीरें",
+    calendar: "कैलेंडर में जोड़ें",
+    details: "विवरण",
+    format: "प्रारूप",
+    venue: "स्थल",
+    address: "पता",
+    map: "मानचित्र",
+    mapLink: "स्थान खोलें",
+    online: "जुड़ने का लिंक",
+    onlineLink: "ऑनलाइन कक्ष खोलें",
+    capacity: "क्षमता",
+    places: { one: "{count} सीट", other: "{count} सीटें" },
+    topics: "विषय",
+    fromEvent: "कार्यक्रम से",
+    pictures: "चित्र",
+    openImage: "{count} में से तस्वीर {n} पूरी स्क्रीन पर खोलें",
+    openImageDescribed: "{count} में से तस्वीर {n} पूरी स्क्रीन पर खोलें: {text}",
+    switchedOff: "इस समय पूरी साइट पर पंजीकरण बंद है।"
+  },
+  modes: {
+    IN_PERSON: "प्रत्यक्ष",
+    ONLINE: "ऑनलाइन",
+    HYBRID: "हाइब्रिड"
+  },
+  filters: {
+    label: "डायरी छाँटें",
+    year: "वर्ष",
+    allYears: "सभी वर्ष",
+    remove: "यह फ़िल्टर हटाएँ"
+  }
+};

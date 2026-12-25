@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const bn: Translation<typeof en> = {
+  metaTitle: "অনুসন্ধান",
+  metaTitleQuery: "অনুসন্ধান: {query}",
+  metaDescription: "কেন্দ্রের গবেষণা, প্রকাশনা, সংবাদ, অনুষ্ঠান, ব্যক্তিবর্গ ও কারুশিল্প সংগ্রহে খুঁজুন।",
+  metaDescriptionQuery: "সাইটে “{query}”-এর সঙ্গে মেলে এমন সবকিছু।",
+  crumb: "অনুসন্ধান",
+  eyebrow: "অনুসন্ধান",
+  title: "সাইটে খুঁজুন",
+  deck: "কারুশিল্প, ব্যক্তিবর্গ, প্রকাশনা, অনুষ্ঠান ও পাতা।",
+  label: "সাইটে খুঁজুন",
+  placeholder: "কোনও কারুশিল্প, ব্যক্তি, প্রকাশনা, স্থান…",
+  submit: "খুঁজুন",
+  filterLabel: "ফলাফলের ধরন",
+  all: "সব",
+  facets: {
+    page: "পাতা",
+    person: "ব্যক্তিবর্গ",
+    researchArea: "গবেষণা",
+    project: "প্রকল্প",
+    publication: "প্রকাশনা",
+    post: "সংবাদ",
+    event: "অনুষ্ঠান",
+    craft: "কারুশিল্প",
+    album: "অ্যালবাম",
+    file: "ফাইল",
+    content: "অন্যান্য"
+  },
+  types: {
+    page: "পাতা",
+    person: "ব্যক্তি",
+    researchArea: "গবেষণার ক্ষেত্র",
+    project: "প্রকল্প",
+    publication: "প্রকাশনা",
+    post: "সংবাদ",
+    event: "অনুষ্ঠান",
+    craft: "কারুশিল্প",
+    album: "অ্যালবাম",
+    file: "ফাইল",
+    content: "বিষয়বস্তু"
+  },
+  results: { one: "“{query}”-এর জন্য {count}টি ফলাফল", other: "“{query}”-এর জন্য {count}টি ফলাফল" },
+  resultsHeading: "ফলাফল",
+  showingAll: { one: "একটিমাত্র ফলাফল দেখানো হচ্ছে।", other: "সব মিলিয়ে {count}টি ফলাফল দেখানো হচ্ছে।" },
+  showingFirst: "মোট {count}টির মধ্যে প্রথম {shown}টি দেখানো হচ্ছে। তালিকা ছোট করতে আরও একটি শব্দ যোগ করুন।",
+  notWhat: "যা খুঁজছেন, তা পাননি?",
+  browseAz: "A–Z সূচি দেখুন",
+  photographs: { one: "{count}টি ছবি", other: "{count}টি ছবি" },
+  noneTitle: "“{query}”-এর সঙ্গে কিছুই মেলে না",
+  noneText: "অন্য কোনও শব্দ দিয়ে খুঁজে দেখুন, অথবা A–Z সূচি দেখুন।",
+  noneTyped: "এই ধরনের কিছুই “{query}”-এর সঙ্গে মেলে না।",
+  allTypes: "সব ধরনে খুঁজুন",
+  latestNews: "সাম্প্রতিক সংবাদ",
+  featuredProjects: "নির্বাচিত প্রকল্প"
+};

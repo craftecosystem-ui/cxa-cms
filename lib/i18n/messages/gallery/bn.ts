@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const bn: Translation<typeof en> = {
+  metaTitle: "গ্যালারি",
+  metaTitlePage: "গ্যালারি, পাতা {page}",
+  metaTitleType: "{name}, গ্যালারি",
+  metaDescription: "কেন্দ্রের কর্মশালা ও ক্ষেত্রসমীক্ষার ছবি ও ফিল্ম, অ্যালবামে সাজানো।",
+  crumb: "গ্যালারি",
+  eyebrow: "মিডিয়া কেন্দ্র",
+  title: "গ্যালারি",
+  deck: "কেন্দ্রের কর্মশালা ও ক্ষেত্রসমীক্ষার ছবি ও ফিল্ম।",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "অ্যালবাম ছেঁকে নিন",
+    type: "অ্যালবামের ধরন",
+    all: "সব অ্যালবাম",
+    year: "বছর",
+    allYears: "সব বছর"
+  },
+  listHeading: "অ্যালবাম",
+  showingAll: { one: "একটিমাত্র অ্যালবাম দেখানো হচ্ছে", other: "সব মিলিয়ে {count}টি অ্যালবাম দেখানো হচ্ছে" },
+  showingRange: "মোট {count}টি অ্যালবাম, দেখানো হচ্ছে {first}–{last}",
+  photographs: { one: "{count}টি ছবি", other: "{count}টি ছবি" },
+  films: { one: "{count}টি ফিল্ম", other: "{count}টি ফিল্ম" },
+  video: "ভিডিও",
+  emptyTitle: "প্রথম অ্যালবামটি শিগগিরই আসছে",
+  emptyText: "অ্যালবাম প্রকাশিত হলেই এখানে দেখা যাবে।",
+  noMatchTitle: "এখানে এখনও কোনও অ্যালবাম নেই",
+  noMatchText: "অন্য কোনও ধরন বা বছর বেছে দেখুন।",
+  clear: "সব অ্যালবাম",
+  pastEndTitle: "পাতা {page} নেই",
+  firstPage: "প্রথম পাতায় ফিরে যান",
+  creditsLine: "এই সাইটের প্রতিটি ছবির সৌজন্য উল্লেখ করা আছে।",
+  creditsAction: "আলোকচিত্র-সৌজন্য",
+  album: {
+    notFound: "অ্যালবাম পাওয়া যায়নি",
+    eyebrow: "অ্যালবাম",
+    photographsOf: "{title}-এর ছবি",
+    films: "ফিল্ম",
+    filmOne: "{title}-এর ফিল্ম",
+    filmOf: "{title}-এর {count}টি ফিল্মের মধ্যে ফিল্ম {n}",
+    openImage: "{count}টির মধ্যে ছবি {n} খুলুন",
+    openImageDescribed: "{count}টির মধ্যে ছবি {n} খুলুন: {text}",
+    stillAlt: "{title}-এর {kind} থেকে নেওয়া একটি স্থিরচিত্র",
+    photoAlt: "{title}-এর একটি ছবি",
+    kinds: {
+      video: "ভিডিও",
+      panorama: "360° প্যানোরামা",
+      tour: "ভার্চুয়াল ভ্রমণ"
+    },
+    emptyTitle: "ছবি শিগগিরই যোগ করা হবে",
+    emptyText: "যোগ করা হলেই সেগুলি এখানে দেখা যাবে।",
+    about: "এই অ্যালবাম সম্পর্কে",
+    collection: "সংকলন",
+    place: "স্থান",
+    date: "তারিখ",
+    photographs: "ছবি",
+    filmsCount: "ফিল্ম",
+    credit: "সৌজন্য",
+    tags: "বিষয়",
+    allAlbums: "সব অ্যালবাম",
+    metaDescription: "{title} থেকে {counted}"
+  }
+};
