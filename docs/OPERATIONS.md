@@ -643,20 +643,27 @@ job changes the subject, and the role then refuses it.
       5. it closes the `prisma` schema.
 2. **Then move `main` to the release.** Vercel's production build runs `migrate-database.ts` again.
    It finds the database signed and applies Prisma 8's planned migrations only, which is none.
-3. **Then write the release's content, in this order,** each script previewed first and then run with
-   `--apply`, from a checkout of `main` with production's `DATABASE_URL` (and, for the first, the
-   media library's `S3_*`) passed on the command line, never from `.env`. They run on Prisma 8, so
-   they come after signing; and each builds on what the one before it leaves.
-   1. `npx tsx scripts/content-2026-12-24-workshops-and-copy.ts --pictures <folder> --apply`: the four
-      Toolkit Workshops, their photographs, the Dabu craft and the copy pass. The photographs are not
-      in the repository; `<folder>` is where they were handed over. A second run reports every record
-      done and writes nothing.
-   2. `npx tsx scripts/content-2026-12-25-about-copy.ts --apply`: the About page's copy.
-   3. `npx tsx scripts/translate-content-2026-12-24.ts`, read through, then the same with `--apply`:
-      the translations of the English the first two scripts leave. Run earlier, it would translate
-      English that is about to change, and those rows would never be shown.
-   4. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
+3. **Then write the release's content, in this order.** Run each script first as a preview, without
+   `--apply`, and read it through, then run it again with `--apply`. Run them from a checkout of `main`,
+   with production's `DATABASE_URL` (and, for the second, the media library's `S3_*`) passed on the
+   command line, never from `.env`. They run on Prisma 8, so they come after signing, and each one
+   builds on what the one before it leaves.
+   1. `npx tsx scripts/fix-content-2026-12-24.ts`: the album, event-subtitle and About FAQ fixes.
+   2. `npx tsx scripts/content-2026-12-24-workshops-and-copy.ts --pictures <folder>`: the four Toolkit
+      Workshops, their photographs, the Dabu craft and the copy pass. The photographs are not in the
+      repository; `<folder>` is where they were handed over.
+   3. `npx tsx scripts/content-2026-12-25-about-copy.ts`: the About page's copy.
+   4. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations of the English the first three
+      leave. Run earlier, it would translate English that is about to change, and those rows would never
+      be shown.
+   5. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
       shows both jobs scheduled and answering 2xx.
+
+   The fix, workshops and translation scripts preview every change they would make (`WOULD …`). A
+   record already in its new state is counted as `done` in the closing tally (`records: {…}`, or
+   `strings: {…}` for the translations), so a second run, or an `--apply` after an interrupted one,
+   writes nothing it already wrote. A record edited since a script was written is reported (`SKIPPED`,
+   counted as `conflict`) and left alone.
 
 The site stays up and unchanged the whole time before step 2. The previous release runs on Prisma 7,
 which never reads the `prisma` schema, and this release's Prisma 7 migrations only add to the
