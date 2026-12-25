@@ -4573,6 +4573,10 @@
       animation: ds-sweep 14s linear 1.4s, ds-sweep-light 14s var(--ds-ease) 1.4s;
     }
 
+    :root[data-theme]:not([data-reduced-motion="true"]) .ds-ftr-band > .ds-thread::after {
+      animation: ds-sweep 14s linear 1.4s infinite, ds-sweep-light 14s var(--ds-ease) 1.4s infinite;
+    }
+
     :root[data-theme]:not([data-reduced-motion="true"]) :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri::before {
       animation: ds-sweep 7s linear 1.2s infinite, ds-sweep-light 7s var(--ds-ease) 1.2s infinite;
     }
