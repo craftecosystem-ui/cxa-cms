@@ -545,6 +545,299 @@ const ENTRIES: readonly Entry[] = [
   ],
   ["Find us", "हमारा पता", "আমাদের ঠিকানা"],
 
+  // ── The Privacy page (scripts/content-2026-12-26-privacy-page.ts runs first) ─
+  ["Privacy", "निजता", "গোপনীয়তা"],
+  [
+    "What the Centre's website collects, why, who handles it, how long it is kept and what you can ask.",
+    "केंद्र की वेबसाइट क्या एकत्र करती है, क्यों, उसे कौन सँभालता है, वह कितने समय तक रखा जाता है और आप क्या अनुरोध कर सकते हैं।",
+    "কেন্দ্রের ওয়েবসাইট কী সংগ্রহ করে, কেন, কে তা পরিচালনা করে, কত দিন রাখা হয় এবং আপনি কী অনুরোধ করতে পারেন।"
+  ],
+  ["What this site keeps, and why", "यह साइट क्या रखती है, और क्यों", "এই সাইট কী রাখে, এবং কেন"],
+  [
+    "This notice covers aicraft.iitkgp.ac.in, the website of the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur. It sets out what the site collects, why, who handles it, how long it is kept and what you can ask.",
+    "यह सूचना aicraft.iitkgp.ac.in पर लागू होती है, जो आईआईटी खड़गपुर स्थित Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform की वेबसाइट है। इसमें बताया गया है कि साइट क्या एकत्र करती है, क्यों, उसे कौन सँभालता है, वह कितने समय तक रखा जाता है और आप क्या अनुरोध कर सकते हैं।",
+    "এই বিজ্ঞপ্তি aicraft.iitkgp.ac.in-এর ক্ষেত্রে প্রযোজ্য, যা আইআইটি খড়্গপুরের Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform-এর ওয়েবসাইট। সাইটটি কী সংগ্রহ করে, কেন, কে তা পরিচালনা করে, কত দিন রাখা হয় এবং আপনি কী অনুরোধ করতে পারেন — তা এখানে বলা হয়েছে।"
+  ],
+  ["In short", "संक्षेप में", "সংক্ষেপে"],
+  [
+    "Reading the site needs no account, and what you read is not tied to you.",
+    "साइट पढ़ने के लिए किसी खाते की आवश्यकता नहीं है, और आप जो पढ़ते हैं वह आपसे जोड़ा नहीं जाता।",
+    "সাইট পড়তে কোনও অ্যাকাউন্ট লাগে না, আর আপনি যা পড়েন তা আপনার সঙ্গে যুক্ত করা হয় না।"
+  ],
+  [
+    "There is no advertising, no tracking across sites and no outside analytics service.",
+    "यहाँ कोई विज्ञापन नहीं है, एक साइट से दूसरी साइट तक कोई ट्रैकिंग नहीं है और कोई बाहरी एनालिटिक्स सेवा नहीं है।",
+    "এখানে কোনও বিজ্ঞাপন নেই, এক সাইট থেকে আরেক সাইটে কোনও ট্র্যাকিং নেই, এবং বাইরের কোনও অ্যানালিটিক্স পরিষেবা নেই।"
+  ],
+  [
+    "The site keeps what you give it — an email address for the newsletter, a message, an event registration — and, for security, a record of some of the requests made to it.",
+    "साइट वह रखती है जो आप उसे देते हैं — न्यूज़लेटर के लिए ईमेल पता, कोई संदेश, किसी कार्यक्रम का पंजीकरण — और सुरक्षा के लिए, साइट पर आए कुछ अनुरोधों का अभिलेख।",
+    "আপনি সাইটকে যা দেন, সাইট তা রাখে — নিউজলেটারের জন্য একটি ইমেল ঠিকানা, একটি বার্তা, কোনও অনুষ্ঠানের নিবন্ধন — এবং নিরাপত্তার জন্য, সাইটে আসা কিছু অনুরোধের নথি।"
+  ],
+  [
+    "None of it is sold. It is shared only with the companies that run the site for the Centre, listed below, and with IIT Kharagpur or the authorities where their rules or the law require it.",
+    "इसमें से कुछ भी बेचा नहीं जाता। यह केवल उन कंपनियों के साथ साझा किया जाता है जो केंद्र के लिए साइट चलाती हैं (नीचे सूचीबद्ध), और आईआईटी खड़गपुर या प्राधिकारियों के साथ, जहाँ उनके नियमों या कानून के तहत ऐसा करना आवश्यक हो।",
+    "এর কিছুই বিক্রি করা হয় না। এটি কেবল সেই সংস্থাগুলির সঙ্গে ভাগ করা হয়, যেগুলি কেন্দ্রের হয়ে সাইটটি চালায় (নিচে তাদের তালিকা দেওয়া হয়েছে), এবং আইআইটি খড়্গপুর বা কর্তৃপক্ষের সঙ্গে, যেখানে তাদের নিয়ম বা আইন অনুযায়ী তা আবশ্যক।"
+  ],
+  ["The newsletter", "न्यूज़लेटर", "নিউজলেটার"],
+  [
+    "Signing up stores your email address, the language and page you signed up from, the words you agreed to and when, and the internet address and browser you used.",
+    "सदस्यता लेने पर आपका ईमेल पता, जिस भाषा में और जिस पृष्ठ से आपने सदस्यता ली, जिन शब्दों पर आपने सहमति दी और कब दी, तथा आपके द्वारा उपयोग किया गया इंटरनेट पता और ब्राउज़र सहेजे जाते हैं।",
+    "সদস্য হলে আপনার ইমেল ঠিকানা, যে ভাষায় ও যে পাতা থেকে সদস্য হয়েছেন, যে বয়ানে সম্মতি দিয়েছেন ও কখন দিয়েছেন, এবং আপনার ব্যবহৃত ইন্টারনেট ঠিকানা ও ব্রাউজার সংরক্ষিত হয়।"
+  ],
+  [
+    "Nothing is sent until you confirm. You get one email with a link, which works once and expires after 72 hours.",
+    "जब तक आप पुष्टि नहीं करते, कुछ नहीं भेजा जाता। आपको एक ईमेल मिलता है, जिसमें एक लिंक होता है; वह लिंक एक बार काम करता है और 72 घंटे बाद उसकी अवधि समाप्त हो जाती है।",
+    "আপনি নিশ্চিত না করা পর্যন্ত কিছুই পাঠানো হয় না। আপনাকে একটি ইমেল পাঠানো হয়, তাতে একটি লিংক থাকে; লিংকটি একবার কাজ করে এবং 72 ঘণ্টা পরে তার মেয়াদ ফুরিয়ে যায়।"
+  ],
+  [
+    "Every issue has a link that stops them in one click, without signing in. You get one email confirming that you have left.",
+    "हर अंक में एक लिंक होता है, जो साइन इन किए बिना एक क्लिक में न्यूज़लेटर बंद कर देता है। आपको एक ईमेल मिलता है, जिसमें पुष्टि की जाती है कि आपके लिए न्यूज़लेटर बंद कर दिया गया है।",
+    "প্রতিটি সংখ্যায় একটি লিংক থাকে, যা সাইন ইন না করেই এক ক্লিকে নিউজলেটার বন্ধ করে দেয়। আপনাকে একটি ইমেল পাঠানো হয়, যাতে নিশ্চিত করা হয় যে আপনার জন্য নিউজলেটার বন্ধ করা হয়েছে।"
+  ],
+  [
+    "The newsletter is sent through Amazon's email service from newsletter@aicraft.iitkgp.ac.in. It carries no tracking images, and its links are not rewritten to count clicks. If mail to an address bounces for good, or is reported as spam, Amazon tells the site and nothing more is sent to it.",
+    "न्यूज़लेटर Amazon की ईमेल सेवा के माध्यम से newsletter@aicraft.iitkgp.ac.in से भेजा जाता है। इसमें कोई ट्रैकिंग चित्र नहीं होते, और क्लिक गिनने के लिए इसके लिंक बदले नहीं जाते। यदि किसी पते पर भेजी गई मेल स्थायी रूप से लौट आती है, या उसे स्पैम चिह्नित किया जाता है, तो Amazon साइट को सूचित करता है और उस पते पर आगे कुछ नहीं भेजा जाता।",
+    "নিউজলেটারটি Amazon-এর ইমেল পরিষেবার মাধ্যমে newsletter@aicraft.iitkgp.ac.in থেকে পাঠানো হয়। এতে কোনও ট্র্যাকিং ছবি থাকে না, এবং ক্লিক গোনার জন্য এর লিংক বদলানো হয় না। কোনও ঠিকানায় পাঠানো মেল স্থায়ীভাবে ফিরে এলে, বা সেটিকে স্প্যাম হিসেবে চিহ্নিত করা হলে, Amazon সাইটকে জানায় এবং সেই ঠিকানায় আর কিছু পাঠানো হয় না।"
+  ],
+  [
+    "When you leave, your record is kept, marked as left, so that you are not added back by mistake. At present it still holds the details above.",
+    "न्यूज़लेटर बंद करने पर आपका अभिलेख रखा जाता है और उस पर अंकित रहता है कि आपने न्यूज़लेटर बंद करने के लिए कहा था, ताकि आपको गलती से फिर सूची में न जोड़ा जाए। फ़िलहाल उसमें ऊपर बताए गए विवरण अब भी बने रहते हैं।",
+    "নিউজলেটার বন্ধ করলে আপনার নথি রেখে দেওয়া হয়, তাতে চিহ্নিত থাকে যে আপনি নিউজলেটার বন্ধ করতে বলেছিলেন, যাতে ভুল করে আপনাকে আবার তালিকায় জুড়ে দেওয়া না হয়। আপাতত তাতে ওপরের বিবরণগুলি এখনও থেকে যায়।"
+  ],
+  ["Messages and event registrations", "संदेश और कार्यक्रम पंजीकरण", "বার্তা ও অনুষ্ঠানের নিবন্ধন"],
+  [
+    "The contact form stores your name, email address and message, any organisation, phone number and subject you add, and the internet address and browser you used. An automatic check scores each message for spam. Messages are read by the Centre's editors in the site's own inbox; the form sends no email.",
+    "संपर्क फ़ॉर्म आपका नाम, ईमेल पता और संदेश, आपके द्वारा जोड़ी गई कोई संस्था, फ़ोन नंबर और विषय, तथा आपके द्वारा उपयोग किया गया इंटरनेट पता और ब्राउज़र सहेजता है। एक स्वचालित जाँच हर संदेश को स्पैम की दृष्टि से अंक देती है। संदेश केंद्र के संपादक साइट के अपने इनबॉक्स में पढ़ते हैं; फ़ॉर्म कोई ईमेल नहीं भेजता।",
+    "যোগাযোগ ফর্মের মাধ্যমে আপনার নাম, ইমেল ঠিকানা ও বার্তা, আপনি যোগ করলে প্রতিষ্ঠান, ফোন নম্বর ও বিষয়, এবং আপনার ব্যবহৃত ইন্টারনেট ঠিকানা ও ব্রাউজার সংরক্ষিত হয়। একটি স্বয়ংক্রিয় যাচাই প্রতিটি বার্তাকে স্প্যামের সম্ভাবনা অনুযায়ী নম্বর দেয়। কেন্দ্রের সম্পাদকেরা সাইটের নিজস্ব ইনবক্সে বার্তাগুলি পড়েন; ফর্মটি কোনও ইমেল পাঠায় না।"
+  ],
+  [
+    "Registering for an event stores your name and email address, the organisation, phone number and note the form asks for, and sends you one email confirming it. The Centre uses these to run the event and to issue certificates.",
+    "किसी कार्यक्रम के लिए पंजीकरण करने पर आपका नाम और ईमेल पता, तथा फ़ॉर्म में माँगी गई संस्था, फ़ोन नंबर और टिप्पणी सहेजे जाते हैं, और आपको इसकी पुष्टि का एक ईमेल भेजा जाता है। केंद्र इनका उपयोग कार्यक्रम चलाने और प्रमाणपत्र जारी करने के लिए करता है।",
+    "কোনও অনুষ্ঠানে নিবন্ধন করলে আপনার নাম ও ইমেল ঠিকানা, এবং ফর্মে চাওয়া প্রতিষ্ঠান, ফোন নম্বর ও মন্তব্য সংরক্ষিত হয়, আর আপনাকে তা নিশ্চিত করে একটি ইমেল পাঠানো হয়। কেন্দ্র এগুলি অনুষ্ঠান আয়োজন ও শংসাপত্র দেওয়ার জন্য ব্যবহার করে।"
+  ],
+  [
+    "A note of each message and each registration, with your name, email address, internet address and browser, also goes into the site's activity record, described below.",
+    "हर संदेश और हर पंजीकरण का एक नोट, आपके नाम, ईमेल पते, इंटरनेट पते और ब्राउज़र के साथ, साइट के गतिविधि अभिलेख में भी जाता है, जिसका वर्णन नीचे है।",
+    "প্রতিটি বার্তা ও প্রতিটি নিবন্ধনের একটি নোট, আপনার নাম, ইমেল ঠিকানা, ইন্টারনেট ঠিকানা ও ব্রাউজারসহ, সাইটের কার্যকলাপের নথিতেও যায়, যার বিবরণ নিচে আছে।"
+  ],
+  [
+    "If you email the Centre directly, your message is kept in its Gmail inbox, run by Google.",
+    "यदि आप केंद्र को सीधे ईमेल करते हैं, तो आपका संदेश उसके Gmail इनबॉक्स में रखा जाता है, जिसे Google चलाता है।",
+    "আপনি সরাসরি কেন্দ্রকে ইমেল করলে, আপনার বার্তা তার Gmail ইনবক্সে থাকে, যা Google চালায়।"
+  ],
+  ["Editors", "संपादक", "সম্পাদক"],
+  [
+    "People who edit the site sign in to its studio with a password, or with a Google, Microsoft or Yahoo account. The studio keeps their name, email address and role. A password is stored only as a one-way hash. Two-step sign-in, when turned on, keeps an encrypted secret and hashed recovery codes.",
+    "साइट का संपादन करने वाले लोग उसके स्टूडियो में पासवर्ड से, या Google, Microsoft या Yahoo खाते से साइन इन करते हैं। स्टूडियो उनका नाम, ईमेल पता और भूमिका रखता है। पासवर्ड केवल एकतरफ़ा हैश के रूप में सहेजा जाता है। दो-चरणीय साइन इन चालू होने पर एक एन्क्रिप्टेड गुप्त कुंजी और हैश किए गए रिकवरी कोड रखे जाते हैं।",
+    "যাঁরা সাইট সম্পাদনা করেন, তাঁরা পাসওয়ার্ড দিয়ে, অথবা Google, Microsoft বা Yahoo অ্যাকাউন্ট দিয়ে এর স্টুডিওতে সাইন ইন করেন। স্টুডিও তাঁদের নাম, ইমেল ঠিকানা ও ভূমিকা রাখে। পাসওয়ার্ড কেবল একমুখী হ্যাশ হিসেবে সংরক্ষিত হয়। দুই-ধাপের সাইন ইন চালু থাকলে একটি এনক্রিপ্ট করা গোপন চাবি এবং হ্যাশ করা পুনরুদ্ধার কোড রাখা হয়।"
+  ],
+  [
+    "Signing in with Google, Microsoft or Yahoo gives the site the account's email address and an account number from that company.",
+    "Google, Microsoft या Yahoo से साइन इन करने पर साइट को उस कंपनी से खाते का ईमेल पता और एक खाता संख्या मिलती है।",
+    "Google, Microsoft বা Yahoo দিয়ে সাইন ইন করলে সাইটটি সেই সংস্থার কাছ থেকে অ্যাকাউন্টের ইমেল ঠিকানা ও একটি অ্যাকাউন্ট নম্বর পায়।"
+  ],
+  [
+    "Each sign-in records the internet address and browser used, and is removed seven days after it ends. Every sign-in attempt, and every change an editor makes, also goes into the activity record, with the email address and internet address used.",
+    "हर साइन इन में उपयोग किया गया इंटरनेट पता और ब्राउज़र दर्ज होता है, और साइन इन समाप्त होने के सात दिन बाद उसे हटा दिया जाता है। साइन इन का हर प्रयास, और संपादक का हर बदलाव, उपयोग किए गए ईमेल पते और इंटरनेट पते के साथ, गतिविधि अभिलेख में भी जाता है।",
+    "প্রতিটি সাইন ইনে ব্যবহৃত ইন্টারনেট ঠিকানা ও ব্রাউজার নথিভুক্ত হয়, এবং সাইন ইন শেষ হওয়ার সাত দিন পরে তা মুছে ফেলা হয়। সাইন ইনের প্রতিটি চেষ্টা, এবং সম্পাদকের প্রতিটি পরিবর্তন, ব্যবহৃত ইমেল ঠিকানা ও ইন্টারনেট ঠিকানাসহ, কার্যকলাপের নথিতেও যায়।"
+  ],
+  [
+    "When an editor's account is erased, its personal details are cleared and its sign-ins ended. Its entries in the activity record remain.",
+    "किसी संपादक का खाता मिटाए जाने पर उसके व्यक्तिगत विवरण हटा दिए जाते हैं और उसके साइन इन समाप्त कर दिए जाते हैं। गतिविधि अभिलेख में उसकी प्रविष्टियाँ बनी रहती हैं।",
+    "কোনও সম্পাদকের অ্যাকাউন্ট মুছে ফেলা হলে তার ব্যক্তিগত বিবরণ সরিয়ে দেওয়া হয় এবং তার সাইন ইনগুলি শেষ করা হয়। কার্যকলাপের নথিতে তার এন্ট্রিগুলি থেকে যায়।"
+  ],
+  ["Security records and counts", "सुरक्षा अभिलेख और गिनती", "নিরাপত্তার নথি ও গণনা"],
+  [
+    "The activity record notes who signed in or changed what, and when, with the internet address and browser used, along with each contact message and event registration. The Centre keeps it so that it can always say who did what. At present nothing in it is deleted.",
+    "गतिविधि अभिलेख में दर्ज होता है कि किसने कब साइन इन किया या क्या बदला, उपयोग किए गए इंटरनेट पते और ब्राउज़र के साथ, और साथ ही हर संपर्क संदेश और कार्यक्रम पंजीकरण। केंद्र इसे इसलिए रखता है ताकि वह हमेशा बता सके कि किसने क्या किया। फ़िलहाल इसमें से कुछ भी हटाया नहीं जाता।",
+    "কার্যকলাপের নথিতে লেখা থাকে কে কখন সাইন ইন করেছেন বা কী বদলেছেন, ব্যবহৃত ইন্টারনেট ঠিকানা ও ব্রাউজারসহ, এবং সঙ্গে প্রতিটি যোগাযোগ-বার্তা ও অনুষ্ঠানের নিবন্ধন। কেন্দ্র এটি রাখে, যাতে সবসময় বলা যায় কে কী করেছেন। আপাতত এর কিছুই মোছা হয় না।"
+  ],
+  [
+    "The request log notes every request to the studio and to sign-in, and any request to the public site that fails or is refused: the time, the address requested, the result, the internet address and browser, and the account of a signed-in editor. These records are kept for at least 90 days, as IIT Kharagpur's hosting terms require. At present they are not deleted after that, and a copy is archived each night to the site's storage.",
+    "अनुरोध लॉग में स्टूडियो और साइन इन से जुड़ा हर अनुरोध, और सार्वजनिक साइट का हर वह अनुरोध दर्ज होता है जो विफल होता है या अस्वीकार किया जाता है: समय, माँगा गया पता, परिणाम, इंटरनेट पता और ब्राउज़र, और साइन इन किए हुए संपादक का खाता। ये अभिलेख कम से कम 90 दिन तक रखे जाते हैं, जैसा कि आईआईटी खड़गपुर की होस्टिंग शर्तों के तहत आवश्यक है। फ़िलहाल इसके बाद भी इन्हें हटाया नहीं जाता, और हर रात इनकी एक प्रति साइट के भंडारण में संग्रहीत की जाती है।",
+    "অনুরোধের লগে স্টুডিও ও সাইন ইনের প্রতিটি অনুরোধ, এবং সর্বজনীন সাইটে আসা যে কোনও অনুরোধ, যা ব্যর্থ হয় বা ফিরিয়ে দেওয়া হয়, নথিভুক্ত হয়: সময়, চাওয়া ঠিকানা, ফলাফল, ইন্টারনেট ঠিকানা ও ব্রাউজার, এবং সাইন ইন করা সম্পাদকের অ্যাকাউন্ট। আইআইটি খড়্গপুরের হোস্টিং শর্তে যেমন আবশ্যক, সেই অনুযায়ী এই নথিগুলি অন্তত 90 দিন রাখা হয়। আপাতত তার পরেও এগুলি মোছা হয় না, এবং প্রতি রাতে এগুলির একটি প্রতিলিপি সাইটের সংরক্ষণাগারে রাখা হয়।"
+  ],
+  [
+    "To slow down floods of requests, the site counts requests from each internet address for a short time. For the newsletter form the count is kept in the database under a one-way code, and old counts are cleared each night.",
+    "अनुरोधों की बाढ़ को धीमा करने के लिए साइट हर इंटरनेट पते से आए अनुरोधों को थोड़े समय तक गिनती है। न्यूज़लेटर फ़ॉर्म के लिए यह गिनती डेटाबेस में एक एकतरफ़ा कोड के अंतर्गत रखी जाती है, और पुरानी गिनतियाँ हर रात हटा दी जाती हैं।",
+    "অনুরোধের ঢল কমাতে সাইটটি অল্প সময়ের জন্য প্রতিটি ইন্টারনেট ঠিকানা থেকে আসা অনুরোধ গোনে। নিউজলেটার ফর্মের ক্ষেত্রে এই গণনা ডেটাবেসে একটি একমুখী কোডের অধীনে রাখা হয়, এবং পুরোনো গণনা প্রতি রাতে মুছে ফেলা হয়।"
+  ],
+  [
+    "The site counts views of news articles and downloads of files by day, page and country. The country comes from Vercel, which works it out from your internet address; the address itself is not kept, and no cookie is used. Searches are counted by day, with the words searched for and how many results they found, and nothing about who searched.",
+    "साइट समाचार लेखों के देखे जाने और फ़ाइलों के डाउनलोड को दिन, पृष्ठ और देश के अनुसार गिनती है। देश की जानकारी Vercel से आती है, जो उसे आपके इंटरनेट पते से निकालता है; पता स्वयं नहीं रखा जाता, और किसी कुकी का उपयोग नहीं होता। खोजों को दिन के अनुसार गिना जाता है, खोजे गए शब्दों और मिले परिणामों की संख्या के साथ, और खोजने वाले के बारे में कुछ भी दर्ज नहीं किया जाता।",
+    "সাইটটি সংবাদ-নিবন্ধ দেখার এবং ফাইল ডাউনলোডের সংখ্যা দিন, পাতা ও দেশ অনুযায়ী গোনে। দেশের তথ্য আসে Vercel থেকে, যা আপনার ইন্টারনেট ঠিকানা থেকে তা বের করে; ঠিকানাটি রাখা হয় না, এবং কোনও কুকি ব্যবহার করা হয় না। খোঁজগুলি দিন অনুযায়ী গোনা হয়, খোঁজা শব্দ ও কতগুলি ফল পাওয়া গেছে তার সঙ্গে, আর কে খুঁজেছেন সে বিষয়ে কিছুই রাখা হয় না।"
+  ],
+  ["Cookies and browser storage", "कुकी और ब्राउज़र भंडारण", "কুকি ও ব্রাউজারের সংরক্ষণ"],
+  [
+    "The site sets one cookie for visitors, and only if you choose a language: cxa_language, which remembers your choice for a year. Your browser sends it with each request, so that the site can show you that language.",
+    "साइट आगंतुकों के लिए एक कुकी सेट करती है, और वह भी तभी जब आप कोई भाषा चुनते हैं: cxa_language, जो आपकी पसंद एक वर्ष तक याद रखती है। आपका ब्राउज़र इसे हर अनुरोध के साथ भेजता है, ताकि साइट आपको वही भाषा दिखा सके।",
+    "সাইটটি দর্শকদের জন্য একটি কুকি সেট করে, তাও কেবল আপনি কোনও ভাষা বেছে নিলে: cxa_language, যা এক বছর আপনার পছন্দ মনে রাখে। আপনার ব্রাউজার প্রতিটি অনুরোধের সঙ্গে এটি পাঠায়, যাতে সাইটটি আপনাকে সেই ভাষায় দেখাতে পারে।"
+  ],
+  [
+    "Your browser also keeps these on your device:",
+    "आपका ब्राउज़र आपके उपकरण पर ये भी रखता है:",
+    "আপনার ব্রাউজার আপনার ডিভাইসে এগুলিও রাখে:"
+  ],
+  [
+    "cxa_language: the language you chose",
+    "cxa_language: आपके द्वारा चुनी गई भाषा",
+    "cxa_language: আপনার বেছে নেওয়া ভাষা"
+  ],
+  [
+    "cxa_preferences: your theme, motion, text size and contrast settings",
+    "cxa_preferences: आपकी थीम, एनिमेशन, टेक्स्ट के आकार और कंट्रास्ट की सेटिंग",
+    "cxa_preferences: আপনার থিম, অ্যানিমেশন, লেখার আকার ও কনট্রাস্টের সেটিং"
+  ],
+  [
+    "cxa.announcement.dismissed: that you closed the announcement bar",
+    "cxa.announcement.dismissed: कि आपने घोषणा पट्टी बंद कर दी",
+    "cxa.announcement.dismissed: যে আপনি ঘোষণার বারটি বন্ধ করেছেন"
+  ],
+  [
+    "cxa:video-position: where you stopped in each video",
+    "cxa:video-position: हर वीडियो में आप कहाँ रुके थे",
+    "cxa:video-position: প্রতিটি ভিডিওতে আপনি কোথায় থেমেছিলেন"
+  ],
+  [
+    "cxa:viewed: that an article was counted on this visit, until you close the tab",
+    "cxa:viewed: कि इस बार आने पर कोई लेख गिना जा चुका है, टैब बंद करने तक",
+    "cxa:viewed: যে এবার সাইটে আসার পর একটি নিবন্ধ গোনা হয়েছে, ট্যাব বন্ধ না করা পর্যন্ত"
+  ],
+  [
+    "Editors who sign in get cxa_access, cxa_refresh and cxa_session_hint, which keep them signed in; cxa_oauth, for ten minutes while signing in with another account; and two ten-minute cookies while setting up two-step sign-in. The studio also remembers its layout in the browser.",
+    "साइन इन करने वाले संपादकों को cxa_access, cxa_refresh और cxa_session_hint मिलती हैं, जो उन्हें साइन इन रखती हैं; किसी अन्य खाते से साइन इन करते समय दस मिनट के लिए cxa_oauth; और दो-चरणीय साइन इन सेट करते समय दस-दस मिनट की दो कुकी। स्टूडियो अपना लेआउट भी ब्राउज़र में याद रखता है।",
+    "সাইন ইন করা সম্পাদকেরা পান cxa_access, cxa_refresh ও cxa_session_hint, যা তাঁদের সাইন ইন রাখে; অন্য অ্যাকাউন্ট দিয়ে সাইন ইন করার সময় দশ মিনিটের জন্য cxa_oauth; এবং দুই-ধাপের সাইন ইন চালু করার সময় দশ মিনিটের দুটি কুকি। স্টুডিও তার বিন্যাসও ব্রাউজারে মনে রাখে।"
+  ],
+  [
+    "None of these is used for advertising or to follow you to other sites.",
+    "इनमें से किसी का भी उपयोग विज्ञापन के लिए या अन्य साइटों पर आपका पीछा करने के लिए नहीं होता।",
+    "এগুলির কোনওটিই বিজ্ঞাপনের জন্য বা অন্য সাইটে আপনাকে অনুসরণ করার জন্য ব্যবহার করা হয় না।"
+  ],
+  ["Maps, videos and the listening orb", "मानचित्र, वीडियो और सुनने वाला गोला", "মানচিত্র, ভিডিও ও শোনার গোলক"],
+  [
+    "Videos and embedded forms load only when you press to show them. Then the service that hosts them — YouTube in its no-cookie mode, Vimeo asked not to track, Google Drive, Google Forms, Microsoft Forms or Typeform — receives your request under its own privacy terms.",
+    "वीडियो और एम्बेड किए गए फ़ॉर्म तभी लोड होते हैं जब आप उन्हें दिखाने के लिए दबाते हैं। तब उन्हें होस्ट करने वाली सेवा — अपने नो-कुकी मोड में YouTube, ट्रैक न करने के अनुरोध के साथ Vimeo, Google Drive, Google Forms, Microsoft Forms या Typeform — अपनी निजता शर्तों के तहत आपका अनुरोध प्राप्त करती है।",
+    "ভিডিও ও এমবেড করা ফর্ম কেবল তখনই লোড হয়, যখন আপনি সেগুলি দেখানোর জন্য চাপ দেন। তখন যে পরিষেবা সেগুলি হোস্ট করে — নো-কুকি মোডে YouTube, ট্র্যাক না করার অনুরোধসহ Vimeo, Google Drive, Google Forms, Microsoft Forms বা Typeform — নিজের গোপনীয়তার শর্তে আপনার অনুরোধ পায়।"
+  ],
+  [
+    "Maps fetch their images from MapTiler as soon as a map is shown, which sends MapTiler your internet address and the area on screen.",
+    "कोई मानचित्र दिखाई देते ही वह अपने चित्र MapTiler से मँगाता है, जिससे MapTiler को आपका इंटरनेट पता और स्क्रीन पर दिख रहा क्षेत्र भेजा जाता है।",
+    "মানচিত্র দেখানো মাত্র মানচিত্রগুলি তাদের ছবি MapTiler থেকে আনে, ফলে MapTiler আপনার ইন্টারনেট ঠিকানা ও স্ক্রিনে দেখানো এলাকাটি জানতে পারে।"
+  ],
+  [
+    "The listening orb on the home page uses your microphone only after you press “Let it hear you” and allow it. The site sends nothing it hears anywhere; the words appear only on your screen. Some browsers, Chrome among them, turn speech into text on their maker's servers, so the sound may go to that company. Reading a page aloud also uses your browser's own voices.",
+    "मुखपृष्ठ पर सुनने वाला गोला आपके माइक्रोफ़ोन का उपयोग आपके “इसे अपनी आवाज़ सुनने दें” दबाने और अनुमति देने के बाद ही करता है। साइट जो कुछ सुनती है उसे कहीं नहीं भेजती; शब्द केवल आपकी स्क्रीन पर दिखते हैं। कुछ ब्राउज़र, जिनमें Chrome भी है, बोली को अपने निर्माता के सर्वरों पर पाठ में बदलते हैं, इसलिए आवाज़ उस कंपनी तक जा सकती है। किसी पृष्ठ को पढ़कर सुनाने में भी आपके ब्राउज़र की अपनी आवाज़ों का उपयोग होता है।",
+    "মূল পাতার শোনার গোলকটি আপনি “ওকে আপনার কথা শুনতে দিন” চাপার এবং অনুমতি দেওয়ার পরেই আপনার মাইক্রোফোন ব্যবহার করে। সাইটটি যা শোনে তা কোথাও পাঠায় না; শব্দগুলি কেবল আপনার স্ক্রিনে দেখা যায়। Chrome-সহ কিছু ব্রাউজার কথাকে তাদের নির্মাতার সার্ভারে লেখায় বদলায়, তাই আওয়াজ সেই সংস্থার কাছে যেতে পারে। পাতা পড়ে শোনানোর সময়ও আপনার ব্রাউজারের নিজস্ব কণ্ঠ ব্যবহার করা হয়।"
+  ],
+  [
+    "The site's fonts are served from the site itself.",
+    "साइट के फ़ॉन्ट साइट से ही आते हैं।",
+    "সাইটের ফন্ট সাইট থেকেই আসে।"
+  ],
+  ["Who handles it, and for how long", "इसे कौन सँभालता है, और कब तक", "কে এটি পরিচালনা করে, এবং কত দিন"],
+  [
+    "Vercel serves the site, and runs its code on servers in Mumbai.",
+    "Vercel साइट उपलब्ध कराता है, और उसका कोड मुंबई के सर्वरों पर चलाता है।",
+    "Vercel সাইটটি পরিবেশন করে, এবং এর কোড মুম্বইয়ের সার্ভারে চালায়।"
+  ],
+  [
+    "Supabase holds the database, in Mumbai, with daily backups.",
+    "Supabase डेटाबेस रखता है, मुंबई में, दैनिक बैकअप के साथ।",
+    "Supabase ডেটাবেস রাখে, মুম্বইয়ে, প্রতিদিনের ব্যাকআপসহ।"
+  ],
+  [
+    "Amazon Web Services stores files, database backups and archived records, and sends the site's email, in Mumbai.",
+    "Amazon Web Services मुंबई में फ़ाइलें, डेटाबेस बैकअप और संग्रहीत अभिलेख रखता है, और वहाँ से साइट के ईमेल भेजता है।",
+    "Amazon Web Services মুম্বইয়ে ফাইল, ডেটাবেসের ব্যাকআপ ও সংরক্ষণাগারের নথি রাখে, এবং সেখান থেকে সাইটের ইমেল পাঠায়।"
+  ],
+  [
+    "GitHub runs some of the site's scheduled jobs, including database backups.",
+    "GitHub साइट के कुछ निर्धारित काम चलाता है, जिनमें डेटाबेस बैकअप भी शामिल हैं।",
+    "GitHub সাইটের কিছু নির্ধারিত কাজ চালায়, ডেটাবেসের ব্যাকআপসহ।"
+  ],
+  ["MapTiler supplies the map images.", "MapTiler मानचित्र के चित्र देता है।", "MapTiler মানচিত্রের ছবি জোগায়।"],
+  [
+    "Google runs the Centre's email inbox. Google, Microsoft and Yahoo handle an editor's sign-in when they use one of those accounts.",
+    "Google केंद्र का ईमेल इनबॉक्स चलाता है। जब कोई संपादक Google, Microsoft या Yahoo खाते का उपयोग करता है, तो उसका साइन इन वही कंपनी सँभालती है।",
+    "Google কেন্দ্রের ইমেল ইনবক্স চালায়। কোনও সম্পাদক Google, Microsoft বা Yahoo অ্যাকাউন্ট ব্যবহার করলে, তাঁর সাইন ইন সেই সংস্থাই পরিচালনা করে।"
+  ],
+  [
+    "Some of these companies are based outside India.",
+    "इनमें से कुछ कंपनियाँ भारत के बाहर स्थित हैं।",
+    "এই সংস্থাগুলির মধ্যে কয়েকটি ভারতের বাইরে অবস্থিত।"
+  ],
+  [
+    "Sign-ins are removed seven days after they end. At present nothing else that identifies you is deleted on a schedule. Newsletter records stay after you leave; messages stay until the Centre deletes them; registrations stay as long as their event; and the activity record and the request log are kept. Copies can stay in backups for some time after a record is deleted.",
+    "साइन इन उनके समाप्त होने के सात दिन बाद हटा दिए जाते हैं। फ़िलहाल आपकी पहचान बताने वाला और कुछ भी किसी तय समय पर नहीं हटाया जाता। आपके न्यूज़लेटर बंद करने के बाद भी न्यूज़लेटर के अभिलेख बने रहते हैं; संदेश तब तक रहते हैं जब तक केंद्र उन्हें हटा न दे; पंजीकरण तब तक रहते हैं जब तक उनका कार्यक्रम रहता है; और गतिविधि अभिलेख तथा अनुरोध लॉग रखे जाते हैं। किसी अभिलेख के हटाए जाने के बाद भी उसकी प्रतियाँ कुछ समय तक बैकअप में रह सकती हैं।",
+    "সাইন ইনগুলি শেষ হওয়ার সাত দিন পরে মুছে ফেলা হয়। আপাতত আপনাকে চেনা যায় এমন আর কিছুই নির্ধারিত সময়ে মোছা হয় না। নিউজলেটার বন্ধ করার পরেও নিউজলেটারের নথি থেকে যায়; কেন্দ্র না মোছা পর্যন্ত বার্তা থাকে; অনুষ্ঠান যত দিন থাকে, নিবন্ধনও তত দিন থাকে; এবং কার্যকলাপের নথি ও অনুরোধের লগ রেখে দেওয়া হয়। কোনও নথি মোছার পরেও তার প্রতিলিপি কিছু সময় ব্যাকআপে থেকে যেতে পারে।"
+  ],
+  ["Your rights", "आपके अधिकार", "আপনার অধিকার"],
+  [
+    "The Centre handles personal data under India's Digital Personal Data Protection Act, 2023. The newsletter relies on your consent, which you can withdraw at any time with the link in any issue. Messages and registrations are used for the purpose you gave them for. Editors' details and the security records are kept for the Centre's work and to keep the site safe.",
+    "केंद्र वैयक्तिक डेटा को भारत के डिजिटल वैयक्तिक डाटा संरक्षण अधिनियम, 2023 के तहत सँभालता है। न्यूज़लेटर आपकी सहमति पर आधारित है, जिसे आप किसी भी अंक के लिंक से कभी भी वापस ले सकते हैं। संदेशों और पंजीकरणों का उपयोग उस उद्देश्य के लिए होता है जिसके लिए आपने उन्हें दिया था। संपादकों के विवरण और सुरक्षा अभिलेख केंद्र के काम के लिए और साइट को सुरक्षित रखने के लिए रखे जाते हैं।",
+    "কেন্দ্র ভারতের ডিজিটাল ব্যক্তিগত ডেটা সুরক্ষা আইন, 2023 (Digital Personal Data Protection Act, 2023) অনুযায়ী ব্যক্তিগত ডেটা পরিচালনা করে। নিউজলেটার আপনার সম্মতির ওপর নির্ভর করে, যা আপনি যে কোনও সংখ্যার লিংক দিয়ে যে কোনও সময় প্রত্যাহার করতে পারেন। বার্তা ও নিবন্ধন সেই উদ্দেশ্যে ব্যবহার করা হয়, যার জন্য আপনি সেগুলি দিয়েছিলেন। সম্পাদকদের বিবরণ ও নিরাপত্তার নথি কেন্দ্রের কাজের জন্য এবং সাইটটি নিরাপদ রাখতে রাখা হয়।"
+  ],
+  ["You can ask the Centre:", "आप केंद्र से अनुरोध कर सकते हैं:", "আপনি কেন্দ্রকে অনুরোধ করতে পারেন:"],
+  [
+    "for a summary of the personal data it holds about you, and what it does with it;",
+    "कि वह आपके बारे में अपने पास रखे वैयक्तिक डेटा का सारांश दे, और बताए कि वह उसके साथ क्या करता है;",
+    "আপনার সম্পর্কে তার কাছে থাকা ব্যক্তিগত ডেটার একটি সারাংশ দিতে, এবং কেন্দ্র তা দিয়ে কী করে, তা জানাতে;"
+  ],
+  [
+    "to correct, complete or update it;",
+    "कि वह उसे सुधारे, पूरा करे या अद्यतन करे;",
+    "তা সংশোধন, সম্পূর্ণ বা হালনাগাদ করতে;"
+  ],
+  [
+    "to erase it, where it no longer needs to be kept;",
+    "कि जहाँ उसे रखना अब आवश्यक न हो, वहाँ उसे मिटा दे;",
+    "যেখানে আর রাখার প্রয়োজন নেই, সেখানে তা মুছে ফেলতে;"
+  ],
+  [
+    "to stop using it where you gave consent;",
+    "कि जहाँ आपने सहमति दी थी, वहाँ उसका उपयोग बंद करे;",
+    "যেখানে আপনি সম্মতি দিয়েছিলেন, সেখানে তার ব্যবহার বন্ধ করতে;"
+  ],
+  [
+    "to let someone you name act for you if you die or can no longer act yourself.",
+    "कि आपकी मृत्यु होने पर या आपके स्वयं कार्य न कर पाने पर, आपके द्वारा नामित व्यक्ति को आपकी ओर से कार्य करने दे।",
+    "আপনার মৃত্যু হলে বা আপনি নিজে আর কাজ করতে না পারলে, আপনার মনোনীত কাউকে আপনার হয়ে কাজ করতে দিতে।"
+  ],
+  [
+    "Requests are handled by hand. Write from the email address concerned, so that the Centre can tell the request is yours. Some records, such as the activity record, are not deleted at present; if something cannot be erased, the Centre will tell you why.",
+    "अनुरोधों पर कार्रवाई हाथ से की जाती है। संबंधित ईमेल पते से लिखें, ताकि केंद्र जान सके कि अनुरोध आपका ही है। कुछ अभिलेख, जैसे गतिविधि अभिलेख, फ़िलहाल हटाए नहीं जाते; यदि कुछ मिटाया नहीं जा सकता, तो केंद्र आपको इसका कारण बताएगा।",
+    "অনুরোধগুলি হাতে নিষ্পত্তি করা হয়। সংশ্লিষ্ট ইমেল ঠিকানা থেকে লিখুন, যাতে কেন্দ্র বুঝতে পারে অনুরোধটি আপনারই। কিছু নথি, যেমন কার্যকলাপের নথি, আপাতত মোছা হয় না; কিছু মোছা না গেলে কেন্দ্র আপনাকে তার কারণ জানাবে।"
+  ],
+  [
+    "If you are under 18, please ask a parent or guardian before you sign up, write to the Centre or register for an event. The site does not ask anyone's age.",
+    "यदि आपकी आयु 18 वर्ष से कम है, तो सदस्यता लेने, केंद्र को लिखने या किसी कार्यक्रम के लिए पंजीकरण करने से पहले कृपया माता-पिता या अभिभावक से पूछें। साइट किसी की आयु नहीं पूछती।",
+    "আপনার বয়স 18 বছরের কম হলে, সদস্য হওয়ার, কেন্দ্রকে লেখার বা কোনও অনুষ্ঠানে নিবন্ধন করার আগে অনুগ্রহ করে মা-বাবা বা অভিভাবককে জিজ্ঞেস করুন। সাইটটি কারও বয়স জানতে চায় না।"
+  ],
+  ["Questions and complaints", "प्रश्न और शिकायतें", "প্রশ্ন ও অভিযোগ"],
+  [
+    "Write to the Centre with any question, request or complaint about your data:",
+    "अपने डेटा से जुड़े किसी भी प्रश्न, अनुरोध या शिकायत के लिए केंद्र को लिखें:",
+    "আপনার ডেটা নিয়ে যে কোনও প্রশ্ন, অনুরোধ বা অভিযোগ থাকলে কেন্দ্রকে লিখুন:"
+  ],
+  ["craftkgp.ai.coe@gmail.com", "craftkgp.ai.coe@gmail.com", "craftkgp.ai.coe@gmail.com"],
+  ["The contact form", "संपर्क फ़ॉर्म", "যোগাযোগ ফর্ম"],
+  [
+    "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, ABIF Building, IIT Kharagpur, Kharagpur, West Bengal 721302, India",
+    "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, एबीआईएफ भवन, आईआईटी खड़गपुर, खड़गपुर, पश्चिम बंगाल 721302, भारत",
+    "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, এবিআইএফ ভবন, আইআইটি খড়্গপুর, খড়্গপুর, পশ্চিমবঙ্গ 721302, ভারত"
+  ],
+  [
+    "If you are not satisfied with the Centre's answer, you can take the matter to the Data Protection Board of India.",
+    "यदि आप केंद्र के उत्तर से संतुष्ट नहीं हैं, तो आप यह मामला भारतीय डाटा संरक्षण बोर्ड के पास ले जा सकते हैं।",
+    "কেন্দ্রের উত্তরে সন্তুষ্ট না হলে, আপনি বিষয়টি ভারতীয় ডেটা সুরক্ষা বোর্ডের (Data Protection Board of India) কাছে নিয়ে যেতে পারেন।"
+  ],
+  [
+    "This page changes when the site changes what it collects. Last updated 26 December 2026.",
+    "जब साइट यह बदलती है कि वह क्या एकत्र करती है, तब यह पृष्ठ बदलता है। अंतिम अद्यतन 26 दिसंबर 2026।",
+    "সাইটটি কী সংগ্রহ করে তা বদলালে এই পাতা বদলায়। শেষ হালনাগাদ 26 ডিসেম্বর 2026।"
+  ],
+
   // ── Research areas ────────────────────────────────────────────────────────
   [
     "Science and Technology Behind Craft",
