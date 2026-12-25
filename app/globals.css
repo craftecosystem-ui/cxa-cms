@@ -3600,3 +3600,96 @@ html[data-script] p:not(:lang(en))::first-letter {
   z-index: 45;
 }
 } /* @layer utilities — opened above THE EMBROIDERED MARGIN */
+
+@property --cxa-ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: -120deg;
+}
+
+@property --cxa-ring-span {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 120deg;
+}
+
+@keyframes cxa-ring-lap {
+  from {
+    --cxa-ring-angle: -120deg;
+  }
+  to {
+    --cxa-ring-angle: 240deg;
+  }
+}
+
+.cxa-nav-ring {
+  --ring-0: rgb(150 100 0 / 0);
+  --ring-1: #a86f0a;
+  --ring-2: #c08519;
+  --ring-3: #9c6a0c;
+  --ring-4: rgb(112 64 190 / 0.45);
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--cxa-ring-angle),
+    var(--ring-0) 0deg,
+    var(--ring-1) calc(var(--cxa-ring-span) * 0.22),
+    var(--ring-2) calc(var(--cxa-ring-span) * 0.55),
+    var(--ring-3) calc(var(--cxa-ring-span) * 0.8),
+    var(--ring-4) var(--cxa-ring-span),
+    transparent var(--cxa-ring-span)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+:root[data-theme="dark"] .cxa-nav-ring {
+  --ring-0: rgb(205 146 0 / 0);
+  --ring-1: #e0af43;
+  --ring-2: #f4dca1;
+  --ring-3: #eec976;
+  --ring-4: rgb(192 144 245 / 0.25);
+}
+
+.cxa-nav-ring[data-state="loading"] {
+  opacity: 1;
+  transition: opacity 150ms ease-out;
+  animation: cxa-ring-lap 1.4s linear infinite;
+}
+
+.cxa-nav-ring[data-state="done"] {
+  --cxa-ring-span: 360deg;
+  opacity: 0;
+  transition:
+    --cxa-ring-span 250ms ease-out,
+    opacity 300ms ease-in 250ms;
+  animation: cxa-ring-lap 1.4s linear infinite paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cxa-nav-ring.cxa-nav-ring {
+    --cxa-ring-span: 360deg;
+    animation: none !important;
+    transition: opacity 200ms ease !important;
+  }
+
+  .cxa-nav-ring.cxa-nav-ring[data-state="loading"] {
+    opacity: 0.6;
+  }
+}
+
+:root[data-reduced-motion="true"] .cxa-nav-ring.cxa-nav-ring {
+  --cxa-ring-span: 360deg;
+  animation: none !important;
+  transition: opacity 200ms ease !important;
+}
+
+:root[data-reduced-motion="true"] .cxa-nav-ring.cxa-nav-ring[data-state="loading"] {
+  opacity: 0.6;
+}

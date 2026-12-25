@@ -111,6 +111,7 @@ import {
 } from "@/components/motion";
 import { AccessibilityMenu } from "@/components/ui/AccessibilityMenu";
 import { SiteBrand } from "@/components/site/SiteBrand";
+import { NavigationRing } from "@/components/site/NavigationRing";
 import { EXTERNAL_LINK_PROPS, NavSheet } from "@/components/site/NavSheet";
 import { LanguagePicker, type LanguagePickerStrings } from "@/components/site/LanguagePicker";
 import { DEFAULT_LOCALE, localizeHref, publicPathname, stripLocale, type Locale } from "@/lib/i18n/locales";
@@ -459,7 +460,7 @@ function withPeopleGroups(
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PILL_BASE =
-  "pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border border-line-200 bg-card/70 shadow-island backdrop-blur-xl";
+  "pointer-events-auto relative mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border border-line-200 bg-card/70 shadow-island backdrop-blur-xl";
 
 /**
  * The glass is `bg-card/70` + `backdrop-blur-xl` rather than the `.glass-card` utility: that recipe
@@ -796,6 +797,7 @@ export function SiteHeader({
               <span className="sr-only">{sheetOpen ? messages.header.closeMenu : messages.header.openMenu}</span>
             </button>
           </nav>
+          <NavigationRing />
         </motion.div>
       </header>
 
