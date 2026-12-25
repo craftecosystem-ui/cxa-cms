@@ -3538,6 +3538,18 @@
     min-width: 0;
   }
 
+  .ds-cms-col :is(.ds-prose, .ds-prose blockquote) {
+    margin-block: 0;
+  }
+
+  .ds-cms-col .ds-prose > :last-child {
+    margin-block-end: 0;
+  }
+
+  .ds-cms-col :is(h2, p) + .ds-cms-tl {
+    margin-block-start: 28px;
+  }
+
   .ds-qfig {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
