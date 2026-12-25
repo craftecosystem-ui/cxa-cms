@@ -5506,6 +5506,159 @@
     color: var(--ds-lav);
   }
 
+  .ds-call-in {
+    align-items: center;
+    text-align: center;
+  }
+
+  .ds-call-in.is-start {
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  .ds-call-in.is-end {
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .ds-call-in > .ds-h1 {
+    max-inline-size: 900px;
+  }
+
+  .ds-call-in > .ds-lead {
+    max-inline-size: 620px;
+  }
+
+  .ds-call-in > .ds-btn-row {
+    margin-block-start: 8px;
+  }
+
+  .ds-tl-lead {
+    max-inline-size: 470px;
+  }
+
+  .ds-tl {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--ds-tl-n, 4), minmax(0, 1fr));
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-tl-step {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .ds-tl-dot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font: 800 12px/1 var(--ds-sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ds-gold);
+  }
+
+  .ds-tl-dot::before {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--ds-gold);
+    border-radius: 50%;
+    background: var(--ds-night);
+  }
+
+  .ds-tl-step .ds-h4 {
+    font-size: 20px;
+  }
+
+  .ds-tl-step .ds-small {
+    color: var(--ds-lav);
+  }
+
+  .ds-poster {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 260px;
+    margin-block-end: 10px;
+    padding: 14px;
+    border: 1px solid var(--ds-night-edge);
+    border-radius: 14px;
+    background: #3d1663;
+  }
+
+  .ds-poster > .ds-media {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+  }
+
+  .ds-poster .ds-media img {
+    object-fit: contain;
+  }
+
+  .ds-poster.is-type {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 24px;
+    background: radial-gradient(120% 90% at 0% 0%, #5a2a86, #3d1663 60%);
+  }
+
+  .ds-yr {
+    font: 800 64px/1 var(--ds-sans);
+    letter-spacing: -0.04em;
+    color: #ffffff;
+  }
+
+  .ds-qfig-pic {
+    position: relative;
+    min-width: 0;
+  }
+
+  @media (max-width: 700px) {
+    .ds-tl {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline-start: 30px;
+    }
+
+    .ds-tl::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 6px;
+      inset-block: 6px;
+      border-inline-start: 2px dashed var(--ds-stitch);
+    }
+
+    .ds-tl-dot {
+      margin-inline-start: -30px;
+    }
+
+    .ds-poster {
+      height: 220px;
+    }
+
+    .ds-poster.is-type {
+      height: auto;
+      flex-direction: row;
+      align-items: baseline;
+      padding: 18px 20px;
+    }
+
+    .ds-yr {
+      font-size: 34px;
+    }
+  }
+
 }
 
 @layer utilities {

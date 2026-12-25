@@ -170,6 +170,7 @@ const fraunces = localFont({
   ],
   variable: "--font-fraunces",
   display: "swap",
+  declarations: [{ prop: "unicode-range", value: "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215" }],
   preload: false,
   adjustFontFallback: false,
   fallback: ["FrauncesFallback", "FrauncesFallbackNoto", "ui-serif", "Georgia", "Cambria", "serif"]
@@ -179,6 +180,7 @@ const frauncesItalic = localFont({
   src: [{ path: "../fonts/fraunces-latin-var-italic.woff2", weight: "100 900", style: "italic" }],
   variable: "--font-fraunces-italic",
   display: "swap",
+  declarations: [{ prop: "unicode-range", value: "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215" }],
   preload: false,
   adjustFontFallback: false,
   fallback: ["FrauncesFallback", "FrauncesFallbackNoto", "Georgia", "Cambria", "serif"]

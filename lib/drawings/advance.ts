@@ -43,6 +43,40 @@ for (const [start, widths] of BLOCKS) {
   });
 }
 
+const SHAPED: Readonly<Record<"nastaliq" | "naskh", ReadonlyMap<string, number>>> = {
+  nastaliq: new Map([
+    ["سنبھالیں", 3.35],
+    ["سمجھیں", 2.7],
+    ["کھوجیں", 3.13],
+    ["بنائیں", 2.02],
+    ["جوڑیں", 2.63],
+    ["تحفظ", 1.95],
+    ["تفہیم", 2.02],
+    ["دریافت", 3.15],
+    ["تخلیق", 2.11],
+    ["ربط", 1.68],
+    ["محفوظ تھٲوِو", 4.5],
+    ["سمجھِو", 2.19],
+    ["دریافت کٔرِو", 4.65],
+    ["تخلیق کٔرِو", 3.61],
+    ["جوڑِو", 1.88],
+    ["بچٲوِو", 2.02],
+    ["ژھٲنٛڈِو", 2.56],
+    ["بنٲوِو", 1.71]
+  ]),
+  naskh: new Map([
+    ["سانڍيو", 2.58],
+    ["سمجھو", 2.82],
+    ["ڳوليو", 2],
+    ["تخليق ڪريو", 4.58],
+    ["ڳنڍيو", 2.06],
+    ["ٺاهيو", 1.93]
+  ])
+};
+
+const ARABIC = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]/u;
+const UNSHAPED_ARABIC = 2;
+
 const ZERO = /[\p{Mn}\p{Me}\p{Cf}]/u;
 const SPACING_MARK = /\p{Mc}/u;
 const LATIN = /[A-Za-z\u00c0-\u024f]/;
@@ -59,6 +93,22 @@ function em(char: string): number {
   const code = char.codePointAt(0) ?? 0;
   for (const [from, to, width] of SCRIPT_EM) if (code >= from && code <= to) return width;
   return /\p{L}/u.test(char) ? 0.62 : 0.32;
+}
+
+export function shapedAdvance(text: string, lang?: string): number | undefined {
+  if (!ARABIC.test(text)) return undefined;
+  if (lang?.split("-")[0] === "sd") return SHAPED.naskh.get(text);
+  if (lang) return SHAPED.nastaliq.get(text);
+  const nastaliq = SHAPED.nastaliq.get(text);
+  const naskh = SHAPED.naskh.get(text);
+  if (nastaliq === undefined) return naskh;
+  return naskh === undefined ? nastaliq : Math.max(nastaliq, naskh);
+}
+
+export function labelAdvance(text: string, lang?: string): number {
+  const shaped = shapedAdvance(text, lang);
+  if (shaped !== undefined) return shaped;
+  return ARABIC.test(text) ? advance(text) * UNSHAPED_ARABIC : advance(text);
 }
 
 export function advance(text: string): number {

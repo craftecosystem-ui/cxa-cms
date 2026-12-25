@@ -213,6 +213,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 {
                   kind: "chips",
                   name: "type",
+                  unlabelled: true,
                   label: text.filterLabel,
                   labelLang: lang("search.filterLabel"),
                   allLabel: text.all,

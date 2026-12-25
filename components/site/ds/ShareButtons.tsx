@@ -66,6 +66,22 @@ export function ShareButtons({ url, title, text, strings, headingId }: ShareButt
       <div className="ds-share" role="group" aria-labelledby={headingId}>
         <a
           className="ds-icon-btn is-line"
+          href={url}
+          onClick={
+            canCopy
+              ? (event) => {
+                  event.preventDefault();
+                  void copy();
+                }
+              : undefined
+          }
+          aria-label={strings.copy}
+          lang={strings.lang}
+        >
+          <Link2 aria-hidden="true" className="ds-ic" />
+        </a>
+        <a
+          className="ds-icon-btn is-line"
           href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -87,11 +103,6 @@ export function ShareButtons({ url, title, text, strings, headingId }: ShareButt
         <a className="ds-icon-btn is-line" href={mail} aria-label={strings.email} lang={strings.lang}>
           <Mail aria-hidden="true" className="ds-ic" />
         </a>
-        {canCopy ? (
-          <button className="ds-icon-btn is-line" type="button" onClick={copy} aria-label={strings.copy} lang={strings.lang}>
-            <Link2 aria-hidden="true" className="ds-ic" />
-          </button>
-        ) : null}
         {canShare ? (
           <button className="ds-icon-btn is-line" type="button" onClick={share} aria-label={strings.native} lang={strings.lang}>
             <Share2 aria-hidden="true" className="ds-ic" />
