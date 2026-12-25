@@ -59,6 +59,7 @@ export const en = {
     project: "Project",
     people: { one: "{count} person", other: "{count} people" },
     withNames: "With {names}",
+    withMore: { one: "With {names} and {count} more", other: "With {names} and {count} more" },
     separator: ", ",
     pair: "{name}: {detail}",
     viewProfile: "View profile",

@@ -249,18 +249,24 @@ export function ResearchNetworkFigure({
       const translated = node.classList.contains("rn-alabel");
       keep.push({ x: node.offsetLeft - w / 2, y: translated ? node.offsetTop : node.offsetTop - h / 2, w, h, weight });
     };
+    const weightOf = (key: string) => (key === active ? 60 : key.startsWith("f") ? 3 : key.startsWith("p") ? 1.5 : 0.5);
     for (const key of lit ?? []) {
       const node = nodeRefs.current.get(key);
-      if (node) boxOf(node, key === active ? 50 : 1);
+      if (node) boxOf(node, weightOf(key));
     }
     canvas.querySelectorAll<HTMLElement>(".rn-alabel[data-lit]").forEach((node) => boxOf(node, 1));
     const clampX = (value: number) => Math.min(Math.max(value, 4), Math.max(4, width - cardWidth - 4));
     const clampY = (value: number) => Math.min(Math.max(value, 0), Math.max(0, height - cardHeight));
+    const near = reach * 0.72;
     const options = [
       { left: clampX(cx - cardWidth / 2), top: cy - reach - cardHeight },
       { left: clampX(cx - cardWidth / 2), top: cy + reach },
       { left: cx + reach, top: clampY(cy - cardHeight / 2) },
-      { left: cx - reach - cardWidth, top: clampY(cy - cardHeight / 2) }
+      { left: cx - reach - cardWidth, top: clampY(cy - cardHeight / 2) },
+      { left: cx + near, top: cy - near - cardHeight },
+      { left: cx - near - cardWidth, top: cy - near - cardHeight },
+      { left: cx + near, top: cy + near },
+      { left: cx - near - cardWidth, top: cy + near }
     ];
     let best = options[0]!;
     let bestCost = Number.POSITIVE_INFINITY;

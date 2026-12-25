@@ -30,6 +30,7 @@ const AREA_LIMIT = 12;
 const PROJECT_LIMIT = 120;
 const MEMBERSHIP_LIMIT = 1200;
 const FACE_PX = 52;
+const CARD_NAMES = 3;
 
 const SENIOR: ReadonlySet<PersonKind> = new Set<PersonKind>(["FACULTY", "SCIENTIST"]);
 const OFF_RING: ReadonlySet<PersonKind> = new Set<PersonKind>(["DC_HANDICRAFTS", "ALUMNUS"]);
@@ -346,12 +347,22 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
       title,
       lines: [area],
       muted:
-        members.length > 0
-          ? said(
-              "research.network.withNames",
-              fill(text.withNames, { names: members.map((id) => personById.get(id)!.name).join(text.separator) })
-            )
-          : undefined,
+        members.length === 0
+          ? undefined
+          : members.length <= CARD_NAMES + 1
+            ? said(
+                "research.network.withNames",
+                fill(text.withNames, { names: members.map((id) => personById.get(id)!.name).join(text.separator) })
+              )
+            : said(
+                "research.network.withMore",
+                plural(locale, text.withMore, members.length - CARD_NAMES, {
+                  names: members
+                    .slice(0, CARD_NAMES)
+                    .map((id) => personById.get(id)!.name)
+                    .join(text.separator)
+                })
+              ),
       action: said("research.network.viewProject", text.viewProject)
     };
     neighbours[nodeKey] = [key.area(project.researchAreaId!), ...members.map(key.person)];

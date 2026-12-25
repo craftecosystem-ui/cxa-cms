@@ -587,6 +587,10 @@
       display: block;
     }
 
+    .rn-web {
+      opacity: 0.7;
+    }
+
     .rn-n {
       left: var(--xt);
       top: var(--yt);

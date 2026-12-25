@@ -62,6 +62,7 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "research.network.project",
   "research.network.people",
   "research.network.withNames",
+  "research.network.withMore",
   "research.network.separator",
   "research.network.pair",
   "research.network.viewProfile",
