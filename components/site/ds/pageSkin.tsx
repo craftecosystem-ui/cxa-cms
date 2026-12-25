@@ -13,6 +13,7 @@ import { dataOf, linkHref, words } from "@/components/site/ds/skinParts";
 import type { Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { richTextStrings } from "@/lib/i18n/voice";
+import { pictureFromMap } from "@/lib/media/screens";
 import { mediaAlt } from "@/lib/media/url";
 import { isEmptyRichText, parseRichText } from "@/lib/richtext";
 import type { SectionPayloads } from "@/lib/sections/schema";
@@ -39,6 +40,7 @@ function Button({ block, cta, tone, small, locale }: { block: SkinBlock; cta: Ct
 function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayloads["HERO"]; context: PageSkinContext }) {
   const text = messagesFor(context.locale);
   const media = data.backgroundKind === "image" && data.backgroundMediaId.trim() ? (block.resolved.media[data.backgroundMediaId] ?? null) : null;
+  const picture = media ? pictureFromMap(data.backgroundMediaId, data.backgroundMediaScreens, block.resolved.media) : null;
   const primary = <Button block={block} cta={data.primaryCta} tone="pri" locale={context.locale} />;
   const secondary = <Button block={block} cta={data.secondaryCta} tone="gho" locale={context.locale} />;
   const accent = words(block, data.headlineAccent);
@@ -72,7 +74,7 @@ function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayl
         }
         media={
           media ? (
-            <MediaFrame media={media} ratio="a43" alt={mediaAlt(media)} sizes="(max-width: 700px) 100vw, 45vw" priority />
+            <MediaFrame media={media} picture={picture} ratio="a43" alt={mediaAlt(media)} sizes="(max-width: 700px) 100vw, 45vw" priority />
           ) : undefined
         }
         mandala="page"
@@ -87,7 +89,7 @@ function Prose({ block, data, locale }: { block: SkinBlock; data: SectionPayload
   const eyebrow = words(block, data.eyebrow);
   const heading = words(block, data.heading);
   return (
-    <div className="ds-c7 ds-stack ds-g16" {...blockAnchor(block)} {...blockFrame(block)}>
+    <div className={cn(data.width === "wide" ? "ds-c12" : "ds-c7", "ds-stack ds-g16")} {...blockAnchor(block)} {...blockFrame(block)}>
       {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
       {heading ? <h2 className="ds-h3">{heading}</h2> : null}
       {isEmptyRichText(doc) ? null : <RichText value={doc} variant="ds" strings={richTextStrings(locale, messagesFor(locale))} />}
@@ -108,6 +110,7 @@ function Quote({ block, data }: { block: SkinBlock; data: SectionPayloads["QUOTE
 
 function Callout({ block, data, locale }: { block: SkinBlock; data: SectionPayloads["CTA"]; locale: Locale }) {
   const Icon = /newsletter/.test(data.primaryCta.href) ? Mail : Compass;
+  const eyebrow = words(block, data.eyebrow);
   const body = words(block, data.body);
   return (
     <aside className="ds-c5 ds-side" {...blockAnchor(block)}>
@@ -116,6 +119,7 @@ function Callout({ block, data, locale }: { block: SkinBlock; data: SectionPaylo
           <Icon aria-hidden="true" className="ds-ic" />
         </span>
         <div className="ds-stack ds-g12">
+          {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
           <h2 className="ds-h4">{words(block, data.heading)}</h2>
           {body ? <p className="ds-p ds-muted">{body}</p> : null}
           <div className="ds-btn-row is-center">
@@ -140,11 +144,13 @@ function Actions({ block, data, locale }: { block: SkinBlock; data: SectionPaylo
 }
 
 function Timeline({ block, data }: { block: SkinBlock; data: SectionPayloads["TIMELINE"] }) {
+  const eyebrow = words(block, data.eyebrow);
   const heading = words(block, data.heading);
   const body = words(block, data.body);
   const entries = data.entries.filter((entry) => entry.title.trim() || entry.year.trim());
   return (
     <div className="ds-c7 ds-stack ds-g20" {...blockAnchor(block)} {...blockFrame(block)}>
+      {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
       {heading ? <h2 className="ds-h3">{heading}</h2> : null}
       {body ? <p className="ds-p ds-muted">{body}</p> : null}
       <ol className="ds-cms-tl">
@@ -165,24 +171,24 @@ function Timeline({ block, data }: { block: SkinBlock; data: SectionPayloads["TI
 function bandPiece(block: SkinBlock, locale: Locale, calloutUsed: boolean): { node: ReactNode; callout?: boolean } | null {
   if (block.type === "RICH_TEXT") {
     const data = dataOf(block, "RICH_TEXT");
-    if (!data || !["left", "right", "center"].includes(data.layout)) return null;
+    if (!data || data.layout !== "left" || data.alignment !== "left") return null;
     return { node: <Prose key={block.section.id} block={block} data={data} locale={locale} /> };
   }
   if (block.type === "QUOTE") {
     const data = dataOf(block, "QUOTE");
-    if (!data || !data.quote.trim() || data.portraitMediaId.trim()) return null;
+    if (!data || !data.quote.trim() || data.portraitMediaId.trim() || data.alignment === "right") return null;
     return { node: <Quote key={block.section.id} block={block} data={data} /> };
   }
   if (block.type === "TIMELINE") {
     const data = dataOf(block, "TIMELINE");
-    if (!data || data.orientation !== "vertical" || data.entries.length === 0) return null;
+    if (!data || data.orientation !== "vertical" || data.entries.length === 0 || data.entries.some((entry) => entry.mediaId.trim())) return null;
     return { node: <Timeline key={block.section.id} block={block} data={data} /> };
   }
   if (block.type === "CTA") {
     const data = dataOf(block, "CTA");
-    if (!data || !(data.primaryCta.label.trim() || data.secondaryCta.label.trim())) return null;
-    if (!data.heading.trim()) return { node: <Actions key={block.section.id} block={block} data={data} locale={locale} /> };
-    if (data.tone === "quiet" && !calloutUsed) {
+    if (!data || !(data.primaryCta.label.trim() || data.secondaryCta.label.trim()) || data.alignment === "right") return null;
+    if (!data.heading.trim() && !data.eyebrow.trim() && !data.body.trim() && data.alignment === "center") return { node: <Actions key={block.section.id} block={block} data={data} locale={locale} /> };
+    if (data.heading.trim() && data.tone === "quiet" && !calloutUsed) {
       return { node: <Callout key={block.section.id} block={block} data={data} locale={locale} />, callout: true };
     }
   }
@@ -211,7 +217,7 @@ export function pageSkin(context: PageSkinContext): SectionSkin {
     for (const block of blocks) {
       if (block.type === "HERO" && !opened) {
         const data = dataOf(block, "HERO");
-        if (data && data.headline.trim()) {
+        if (data && data.headline.trim() && data.backgroundKind !== "video" && !data.showStory) {
           opened = true;
           close();
           out.push({ type: block.type, node: <Opening key={block.section.id} block={block} data={data} context={context} /> });
