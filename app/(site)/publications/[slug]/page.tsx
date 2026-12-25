@@ -1,77 +1,47 @@
-import { cache } from "react";
+import "@/components/site/ds/design-system.css";
+
+import { cache, Fragment, type ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { or } from "@prisma/orm-postgres/orm-client";
-import { BookOpen, ExternalLink, FileDown, Users } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 
-import { CitationBlock } from "@/components/site/CitationBlock";
-import { DownloadWithNewsletter } from "@/components/site/DownloadWithNewsletter";
-import {
-  DefinitionList,
-  hasVisibleDefinitions,
-  type DefinitionItem
-} from "@/components/site/DefinitionList";
-import { PageHero } from "@/components/site/PageHero";
-import { houseProseTypeset } from "@/components/site/ProseArticle";
-import { SectionHeading } from "@/components/site/SectionHeading";
+import { CitationStyles } from "@/components/site/ds/CitationStyles";
+import { Crumbs } from "@/components/site/ds/Crumbs";
+import { PublicationRow } from "@/components/site/ds/PublicationRow";
+import { SectionHead } from "@/components/site/ds/SectionHead";
 import { DocumentFrame } from "@/components/site/DocumentFrame";
-import { TagList } from "@/components/site/TagList";
-import { LinkButton } from "@/components/ui/Button";
-import { publicationDisplayVenue, resolveBibtex } from "@/lib/citation";
+import { houseProseTypeset } from "@/components/site/ProseArticle";
+import { MediaImage } from "@/components/ui/MediaImage";
+import { publicationDisplayVenue } from "@/lib/citation";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill, formatCount, intlLocales } from "@/lib/i18n/format";
+import { localizeHref, type Locale } from "@/lib/i18n/locales";
+import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { voiceOf } from "@/lib/i18n/voice";
+import { framingAssets, withBaseAsset } from "@/lib/media/framing";
+import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
+import { MEDIA_IMAGE } from "@/lib/media/select";
+import { fullAuthorList } from "@/lib/publications/authors";
+import { citationEntries } from "@/lib/publications/citations";
+import { safeExternalHref } from "@/lib/safe-href";
 import { pageMetadata, scholarlyArticleJsonLd, serializeJsonLd } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
-import { typesetClassName, typesetFaceClassName } from "@/lib/typography/typeset";
+import { typesetClassName } from "@/lib/typography/typeset";
 import { cn, formatBytes, truncateWords } from "@/lib/utils";
-import { safeExternalHref } from "@/lib/safe-href";
 
-import {
-  bareDoi,
-  buildCitations,
-  doiUrl,
-  PUBLICATION_KIND_LABELS,
-  publicationsHref,
-  parsePublicationFilters
-} from "../filters";
+import { bareDoi, doiUrl } from "../filters";
+import { publicationRows, publicationRowSelect } from "../rows";
 
-/**
- * /publications/[slug] — one publication, in full.
- *
- * A SERVER COMPONENT. The only client piece is `CitationBlock`, and it receives four ready-made
- * strings rather than the row, so lib/citation.ts never reaches the browser (see the note there).
- *
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * THE AUTHOR LINE IS PRINTED VERBATIM AND THE CENTRE'S AUTHORS ARE LINKED SEPARATELY.
- *
- * `Publication.authorLine` is the authoritative author string, in order, exactly as printed;
- * `PublicationAuthor` links only the subset who are Centre people (prisma/schema.prisma). So the line
- * itself is rendered as text and is never rebuilt from the links — that would drop every external
- * co-author and misattribute the work — and the profiles are offered as their own list beside it.
- *
- * The tempting alternative, hyperlinking matched names inside the line, is a string-matching problem
- * with no safe answer: two researchers who share a surname, an initialised given name, or a name that
- * also appears in the title would all mislink, and a citation that credits the wrong person is worse
- * than one that credits nobody in particular.
- *
- * `features.publications` GATES THE WHOLE SURFACE — with it off, the index and every citation page are
- * 404, matching what the setting promises in lib/settings/schema.ts. The records themselves are
- * untouched.
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- *
- * `revalidate` IS SET DELIBERATELY. This page reads no request-scoped input, so without it Next would
- * render it once on first request and serve that copy for the life of the deployment — a retracted or
- * corrected reference would keep being cited from a page nobody could change. Publication state is
- * resolved at read time (lib/content.ts), so the window below is also the longest anything here can be
- * stale.
- */
-
-/** Five minutes. Long enough to be worth caching, short enough that a retraction takes effect. */
 export const revalidate = 300;
 
-/** How many related publications are offered. Enough to be useful, few enough to scan. */
-const RELATED_CAP = 6;
+const MORE_CAP = 3;
 
 const publicationSelect = db.orm.public.Publication.fragment((publications) =>
   publications
@@ -98,98 +68,80 @@ const publicationSelect = db.orm.public.Publication.fragment((publications) =>
       "bibtex",
       "keywords",
       "pdfFileId",
-      "researchAreaId",
       "publishedAt",
       "updatedAt"
     )
-    .include("researchArea", (area) => area.select("slug", "title"))
-    // Only projects that are themselves published: a fact panel that links to a 404 is worse than one
-    // that leaves the row out.
+    .include("researchArea", (area) => area.select("id", "slug", "title", "summary"))
     .include("projects", (projects) =>
       projects
         .where(liveStatusWhere())
         .orderBy((project) => project.title.asc())
-        .select("slug", "title")
+        .select("slug", "title", "tagline", "summary")
     )
-    /**
-     * The Centre's own authors, in printed order.
-     *
-     * Filtered to profiles that are live AND visible, because these become links: an author whose
-     * profile is a draft stays in the `authorLine` above (which is the record of who wrote the paper) but
-     * is not offered as a destination that would 404.
-     */
     .include("authors", (authors) =>
       authors
         .where((author) => author.person.some({ ...liveStatusWhere(), isVisible: true }))
         .orderBy((author) => author.position.asc())
         .select("position")
-        .include("person", (person) => person.select("slug", "name", "designation"))
+        .include("person", (person) =>
+          person.select("id", "slug", "name", "photoId", "photoScreens").include("photo", (photo) => photo.with(MEDIA_IMAGE))
+        )
     )
 );
 
-/** Memoised for ONE request, so `generateMetadata` and the page body share a single query. */
 const loadPublication = cache(async (slug: string) => {
-  const publication = await db.orm.public.Publication.where({ ...liveStatusWhere(), slug })
-    .with(publicationSelect)
-    .first();
+  const publication = await db.orm.public.Publication.where({ ...liveStatusWhere(), slug }).with(publicationSelect).first();
   if (!publication) return null;
   return {
     ...publication,
-    // A `String[]` column as Prisma 8 types it (the list and each member nullable), as the list it holds.
-    keywords: (publication.keywords ?? []).filter((keyword): keyword is string => keyword !== null),
-    // A to-one include is typed as possibly null. `PublicationAuthor.person` is a required relation (a
-    // non-null foreign key), so no such row exists; one is dropped rather than asserted.
-    authors: publication.authors.flatMap((author) => (author.person ? [{ ...author, person: author.person }] : []))
+    keywords: (publication.keywords ?? []).filter((keyword): keyword is string => keyword !== null && keyword.trim().length > 0),
+    centreAuthors: publication.authors.flatMap((author) => (author.person ? [author.person] : []))
   };
 });
 
-/** Month names, so "March 2024" reads as a date rather than as "2024-03". */
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December"
-] as const;
-
-/** "March 2024", or just the year. `month` is 1-based in the schema and may be absent or nonsense. */
-function publishedLabel(publication: { year: number; month: number | null }): string {
-  const index = typeof publication.month === "number" ? Math.trunc(publication.month) - 1 : -1;
-  const name = index >= 0 && index < MONTHS.length ? MONTHS[index] : undefined;
-  return name ? `${name} ${publication.year}` : String(publication.year);
+function framingOf(value: JsonValue | null | undefined): ScreenFraming | null {
+  return (value ?? null) as unknown as ScreenFraming | null;
 }
 
-export async function generateMetadata({
-  params
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+function publishedLabel(locale: Locale, year: number, month: number | null): string {
+  if (typeof month !== "number" || month < 1 || month > 12) return String(year);
+  return new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(Date.UTC(year, Math.trunc(month) - 1, 1))
+  );
+}
+
+function initialsOf(name: string): string {
+  const parts = name.split(/\s+/).filter((part) => /\p{L}/u.test(part));
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
+  return `${first}${last}`.toUpperCase();
+}
+
+function joinNames(locale: Locale, nodes: readonly ReactNode[]): ReactNode[] {
+  if (nodes.length <= 1) return [...nodes];
+  const parts = new Intl.ListFormat(intlLocales(locale), { type: "conjunction", style: "long" }).formatToParts(
+    nodes.map((_, index) => `\u0000${index}\u0000`)
+  );
+  return parts.map((part, index) => {
+    if (part.type === "literal") return <Fragment key={`l-${index}`}>{part.value}</Fragment>;
+    const at = Number(part.value.replace(/\u0000/g, ""));
+    return <Fragment key={`n-${index}`}>{nodes[at]}</Fragment>;
+  });
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const publication = await loadPublication(slug);
-
+  const text = getMessages().publications;
   if (!publication) {
-    // Not `notFound()`: this function only produces `<head>`, and throwing here would replace the
-    // page's own 404 with a metadata error.
-    return pageMetadata({
-      title: "Publication not found",
-      description: "This publication is not available.",
-      path: `/publications/${slug}`,
-      noIndex: true
-    });
+    return pageMetadata({ title: text.publication.notFound, path: `/publications/${slug}`, noIndex: true });
   }
-
+  const venue = publicationDisplayVenue(publication);
   return pageMetadata({
     title: publication.title,
     description: publication.abstract?.trim()
       ? publication.abstract
-      : `${publication.authorLine} (${publication.year}). ${publicationDisplayVenue(publication) ?? PUBLICATION_KIND_LABELS[publication.kind]}.`,
+      : `${publication.authorLine} (${publication.year}). ${venue ?? text.kinds[publication.kind]}.`,
     path: `/publications/${publication.slug}`,
     type: "article",
     publishedTime: publication.publishedAt,
@@ -199,506 +151,396 @@ export async function generateMetadata({
   });
 }
 
-export default async function PublicationPage({
-  params
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function PublicationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-
   const features = await getSettingCached("features");
-  // The flag gates the ROUTE, not merely the navigation entry — see the note on the index page.
   if (!features.publications) notFound();
 
   const publication = await loadPublication(slug);
   if (!publication) notFound();
 
-  const { researchAreaId } = publication;
-  const relatedWhere = researchAreaId
-    ? db.orm.public.Publication.where({ ...liveStatusWhere(), researchAreaId }).where((row) =>
-        row.id.neq(publication.id)
-      )
-    : null;
-  const { pdfFileId } = publication;
-
+  const locale = getRequestLocale();
+  const messages = getMessages();
+  const text = messages.publications;
+  const page = text.publication;
+  const lang = (key: MessageKey) => englishFallback(locale, key);
+  const record = voiceOf(locale, true);
   const now = new Date();
 
-  const [pdf, related, relatedTotal] = await Promise.all([
-    // `Publication.pdfFileId` is a bare `String?` with no `@relation`, so it cannot be joined. The
-    // predicate here is the same one `/api/public/files/[slug]` enforces — hiding the link is not the
-    // access control (contract §1.7), it only stops the page offering a download that would be refused.
-    pdfFileId
-      ? db.orm.public.FileAsset.where({ id: pdfFileId, deletedAt: null, isPublic: true })
+  const moreWhere = db.orm.public.Publication.where({ ...liveStatusWhere(), year: publication.year }).where((row) =>
+    row.id.neq(publication.id)
+  );
+
+  const [pdf, moreRows, typeset, branding, areaText, projectText] = await Promise.all([
+    publication.pdfFileId
+      ? db.orm.public.FileAsset.where({ id: publication.pdfFileId, deletedAt: null, isPublic: true })
           .where((file) => or(file.expiresAt.isNull(), file.expiresAt.gt(now)))
-          .select("slug", "title")
-          /**
-           * The latest version, so the page can say whether a browser can DRAW this document.
-           *
-           * `mimeType` answers it for a PDF; `previewObjectKey` answers it for a `.docx` or a `.pptx`
-           * somebody has converted (app/api/studio/files/[id]/preview/route.ts). Either one means the
-           * document is framed below; neither means it stays a download, which is still offered in both
-           * cases. `byteSize` is what the download link's own words carry, so nobody starts a 40 MB
-           * transfer on a phone by accident.
-           */
+          .select("slug")
           .include("versions", (versions) =>
             versions
               .orderBy((version) => version.version.desc())
               .limit(1)
-              .select("mimeType", "byteSize", "previewObjectKey", "previewByteSize")
+              .select("mimeType", "byteSize", "previewObjectKey")
           )
           .first()
       : Promise.resolve(null),
-    relatedWhere
-      ? relatedWhere
-          .orderBy([(row) => row.year.desc(), (row) => row.title.asc(), (row) => row.id.asc()])
-          .limit(RELATED_CAP)
-          .select(
-            "id",
-            "slug",
-            "kind",
-            "title",
-            "authorLine",
-            "venue",
-            "publisher",
-            "volume",
-            "issue",
-            "year",
-            "patentNumber",
-            "arxivId"
-          )
-          .all()
-      : Promise.resolve([]),
-    relatedWhere
-      ? relatedWhere.aggregate((rows) => ({ n: rows.count() })).then(({ n }) => n)
-      : Promise.resolve(0)
+    moreWhere
+      .orderBy([(row) => row.title.asc(), (row) => row.id.asc()])
+      .limit(MORE_CAP)
+      .with(publicationRowSelect)
+      .all(),
+    houseProseTypeset(),
+    getSettingCached("branding"),
+    publication.researchArea ? translateRecords(locale, [publication.researchArea], RECORD_FIELDS.researchArea) : Promise.resolve([]),
+    translateRecords(locale, publication.projects, RECORD_FIELDS.project)
   ]);
 
+  const framings = publication.centreAuthors.map((person) => framingOf(person.photoScreens));
+  const [more, framingMedia] = await Promise.all([publicationRows(locale, moreRows), framingAssets(...framings)]);
+
   const doi = doiUrl(publication.doi);
-  const arxiv = publication.arxivId?.trim().replace(/^arxiv:\s*/i, "") ?? "";
+  const external = doi ?? safeExternalHref(publication.url);
   const venue = publicationDisplayVenue(publication);
-  const citations = buildCitations(publication);
-  const bibtex = resolveBibtex(publication);
-  const keywords = publication.keywords.filter((keyword) => keyword.trim().length > 0);
-
-  /**
-   * THE HOUSE TYPESETTING, RESOLVED ONCE FOR THIS PAGE.
-   *
-   * `houseProseTypeset()` is the public site's ONE resolved reader of the `typography` settings group
-   * (components/site/ProseArticle.tsx). It is `cache()`-wrapped underneath, so reading it here costs no
-   * query on a page that has already read the group, and it is awaited once here rather than twice
-   * because the abstract below and the citation panel beside it must not be able to disagree about what
-   * the house reading face is.
-   *
-   * `width` is left at its `narrow` default: this page has a real reading column, not a full-bleed one.
-   */
-  const typeset = await houseProseTypeset();
-  const readingFace = typesetFaceClassName(typeset);
-  // `PublicationAuthor.person` is a required relation, and the `where` above already dropped every row
-  // whose person is not live and visible — so this is the ordered list of linkable Centre authors.
-  const centreAuthors = publication.authors.map((entry) => entry.person);
-
-  /**
-   * The filter set that shows everything in this research area.
-   *
-   * Built through `parsePublicationFilters` rather than by concatenating a query string by hand, so the
-   * link cannot drift from what the listing will actually read — the same reason the export route
-   * shares the parser.
-   */
-  const areaHref = publication.researchArea
-    ? publicationsHref(parsePublicationFilters({ area: publication.researchArea.slug }))
+  const published = publishedLabel(locale, publication.year, publication.month);
+  const kind = text.kinds[publication.kind];
+  const kindLang = lang(`publications.kinds.${publication.kind}`);
+  const area = publication.researchArea
+    ? {
+        slug: publication.researchArea.slug,
+        title: areaText[0]?.value.title ?? publication.researchArea.title,
+        voice: voiceOf(locale, areaText[0] ? !areaText[0].translated : false)
+      }
     : null;
-
-  const details: DefinitionItem[] = [
-    { term: "Type", value: PUBLICATION_KIND_LABELS[publication.kind] },
-    { term: "Published", value: publishedLabel(publication) },
-    { term: publication.kind === "BOOK_CHAPTER" ? "In" : "Venue", value: publication.venue },
-    { term: "Publisher", value: publication.publisher },
-    { term: "Volume", value: publication.volume },
-    { term: "Issue", value: publication.issue },
-    { term: "Pages", value: publication.pages },
-    { term: "DOI", value: bareDoi(publication.doi), href: doi ?? undefined },
-    {
-      term: "arXiv",
-      value: arxiv ? `arXiv:${arxiv}` : null,
-      href: arxiv ? `https://arxiv.org/abs/${arxiv}` : undefined
-    },
-    { term: "ISBN", value: publication.isbn },
-    { term: "ISSN", value: publication.issn },
-    { term: "Patent number", value: publication.patentNumber },
-    {
-      term: "Research area",
-      value: publication.researchArea?.title ?? null,
-      href: publication.researchArea ? `/research/${publication.researchArea.slug}` : undefined
-    },
-    {
-      term: publication.projects.length === 1 ? "Project" : "Projects",
-      value:
-        publication.projects.length > 0 ? (
-          <span className="flex flex-col gap-1">
-            {publication.projects.map((project) => (
-              <Link
-                key={project.slug}
-                href={`/projects/${project.slug}`}
-                className="rounded text-purple-700 underline decoration-purple-300 underline-offset-2 transition-colors hover:decoration-purple-700 dark:text-purple-300 dark:decoration-purple-300/50"
-              >
-                {project.title}
-              </Link>
-            ))}
-          </span>
-        ) : null
-    },
-    {
-      term: "Publisher link",
-      // Only when it is not already the DOI: two links to the same place is one link too many.
-      // Free text: only an absolute http(s) URL is shown as a link (lib/safe-href.ts).
-      value: !doi ? safeExternalHref(publication.url) : null,
-      href: !doi ? (safeExternalHref(publication.url) ?? undefined) : undefined
-    }
+  const projects = publication.projects.map((project, index) => ({
+    slug: project.slug,
+    title: projectText[index]?.value.title ?? project.title,
+    voice: voiceOf(locale, projectText[index] ? !projectText[index].translated : false)
+  }));
+  const { authors, unplaced } = fullAuthorList(publication.authorLine, publication.centreAuthors);
+  const listed = [
+    ...authors,
+    ...unplaced.map((person) => ({ name: person.name, person }))
   ];
+  const personIndex = new Map(publication.centreAuthors.map((person, index) => [person.id, index]));
+  const pdfVersion = pdf?.versions[0] ?? null;
+  const pdfFramable =
+    pdfVersion !== null && (pdfVersion.previewObjectKey !== null || pdfVersion.mimeType.toLowerCase() === "application/pdf");
+  const pdfHref = pdf ? `/api/public/files/${pdf.slug}` : null;
+  const abstract = publication.abstract?.trim() ?? "";
 
-  // The branding name, so an author entry that is the Centre itself is described as an Organization.
-  const branding = await getSettingCached("branding");
+  const authLine = joinNames(
+    locale,
+    listed.map((author, index) =>
+      author.person ? (
+        <Link key={`a-${index}`} href={localizeHref(`/people/${author.person.slug}`, locale)}>
+          {author.name}
+        </Link>
+      ) : (
+        <span key={`a-${index}`}>{author.name}</span>
+      )
+    )
+  );
+
+  const details: { term: string; termKey: MessageKey | null; value: ReactNode }[] = [];
+  const addDetail = (termKey: MessageKey | null, term: string, value: ReactNode | null | undefined) => {
+    if (value === null || value === undefined || value === "") return;
+    details.push({ term, termKey, value });
+  };
+  addDetail("publications.publication.type", page.type, <span lang={kindLang}>{kind}</span>);
+  const venueTerm = publication.kind === "BOOK_CHAPTER" ? page.chapterIn : page.publishedIn;
+  addDetail(
+    publication.kind === "BOOK_CHAPTER" ? "publications.publication.chapterIn" : "publications.publication.publishedIn",
+    venueTerm,
+    publication.venue?.trim() ? <i {...record}>{publication.venue.trim()}</i> : null
+  );
+  addDetail("publications.publication.publisherLabel", page.publisherLabel, publication.publisher?.trim() ? <span {...record}>{publication.publisher.trim()}</span> : null);
+  addDetail(
+    publication.month ? "publications.publication.published" : "publications.publication.year",
+    publication.month ? page.published : page.year,
+    published
+  );
+  addDetail("publications.publication.volume", page.volume, publication.volume?.trim());
+  addDetail("publications.publication.issue", page.issue, publication.issue?.trim());
+  addDetail("publications.publication.pages", page.pages, publication.pages?.trim());
+  addDetail(
+    "publications.doi",
+    text.doi,
+    doi ? (
+      <a className="ds-lnk" href={doi} target="_blank" rel="noopener noreferrer">
+        {bareDoi(publication.doi)}
+      </a>
+    ) : null
+  );
+  const arxiv = publication.arxivId?.trim().replace(/^arxiv:\s*/i, "") ?? "";
+  addDetail(
+    null,
+    "arXiv",
+    arxiv ? (
+      <a className="ds-lnk" href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer">
+        arXiv:{arxiv}
+      </a>
+    ) : null
+  );
+  addDetail("publications.publication.isbn", page.isbn, publication.isbn?.trim());
+  addDetail("publications.publication.issn", page.issn, publication.issn?.trim());
+  addDetail("publications.publication.patent", page.patent, publication.patentNumber?.trim());
+  addDetail(
+    "publications.publication.area",
+    page.area,
+    area ? (
+      <Link className="ds-lnk" href={localizeHref(`/research/${area.slug}`, locale)} {...area.voice}>
+        {area.title}
+      </Link>
+    ) : null
+  );
+  addDetail(
+    "publications.publication.project",
+    projects.length === 1 ? page.project.one : page.project.other,
+    projects.length > 0 ? (
+      <span className="ds-stack ds-g4">
+        {projects.map((project) => (
+          <Link key={project.slug} className="ds-lnk" href={localizeHref(`/projects/${project.slug}`, locale)} {...project.voice}>
+            {project.title}
+          </Link>
+        ))}
+      </span>
+    ) : null
+  );
+
   const jsonLd = scholarlyArticleJsonLd({
     organisationName: branding.siteName,
     title: publication.title,
     authorLine: publication.authorLine,
     year: publication.year,
     venue: publication.venue,
-    // The BARE identifier: the helper adds the `https://doi.org/` resolver itself, so passing a full
-    // URL here would produce `https://doi.org/https://doi.org/…` (lib/seo.ts).
     doi: bareDoi(publication.doi),
     path: `/publications/${publication.slug}`
   });
 
-  /**
-   * Can a browser DRAW this document, or only save it?
-   *
-   * ══════════════════════════════════════════════════════════════════════════════════════════════
-   * ⚠ THE PDF USED TO BE A LINK AND NOTHING ELSE, which is a strange thing to offer on the page whose
-   * whole subject is one document: a reader wanting to know whether this is the paper they need had to
-   * download it to find out. It is framed now when it can be, and the LINK IS STILL RENDERED IN EVERY
-   * CASE — for a reader whose PDF viewer is switched off, for one using a screen reader (for whom a
-   * document opened in its own tab is measurably better than one nested in a page), and for anyone who
-   * wants the file rather than a look at it.
-   *
-   * TWO WAYS TO BE DRAWABLE, and they are not the same fact. A PDF is drawable as it stands. Anything
-   * else — a `.docx` full text, a `.pptx` of slides — is drawable only if somebody has made a PDF
-   * preview of it in the studio, because no browser renders those. `previewByteSize` is what the frame
-   * would actually fetch, so it is what the reader is told about; `byteSize` is the original, which is
-   * what the DOWNLOAD gives them. Reporting one number for both would understate a 4 MB deck as its
-   * 600 KB preview or the reverse.
-   * ══════════════════════════════════════════════════════════════════════════════════════════════
-   */
-  const pdfVersion = pdf?.versions[0] ?? null;
-  const pdfFramable =
-    pdfVersion !== null &&
-    (pdfVersion.previewObjectKey !== null || pdfVersion.mimeType.toLowerCase() === "application/pdf");
-  const pdfIsConverted = pdfVersion?.previewObjectKey !== null && pdfVersion?.previewObjectKey !== undefined;
-
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+    <div className="ds-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
-      <PageHero
-        eyebrow={PUBLICATION_KIND_LABELS[publication.kind]}
-        title={publication.title}
-        // The authoritative author line, verbatim. See the header.
-        description={publication.authorLine}
-        meta={
-          <>
-            <span className="tabular-nums">{publishedLabel(publication)}</span>
-            {venue ? <span>{venue}</span> : null}
-          </>
-        }
-        actions={
-          <>
-            {doi ? (
-              <LinkButton href={doi} icon={ExternalLink} newTab>
-                View at the publisher
-              </LinkButton>
-            ) : safeExternalHref(publication.url) ? (
-              <LinkButton href={safeExternalHref(publication.url) ?? ""} icon={ExternalLink} newTab>
-                View at the publisher
-              </LinkButton>
+      <section className="ds-phero" aria-labelledby="publication-title">
+        <div className="ds-wrap">
+          <Crumbs
+            label={messages.shared.breadcrumbs.label}
+            items={[
+              { name: messages.common.home, href: "/" },
+              { name: text.crumb, href: "/publications" },
+              { name: truncateWords(publication.title, 60), href: `/publications/${publication.slug}` }
+            ]}
+          />
+          <div className="ds-stack ds-g20 ds-pub-head">
+            <div className="ds-row ds-g8 ds-wrapr">
+              <span className="ds-badge" lang={kindLang}>
+                {kind}
+              </span>
+              {area ? (
+                <Link className="ds-badge is-line" href={localizeHref(`/research/${area.slug}`, locale)} {...area.voice}>
+                  {area.title}
+                </Link>
+              ) : null}
+            </div>
+            <h1 id="publication-title" className="ds-h1 is-long" {...record}>
+              {publication.title}
+            </h1>
+            {listed.length > 0 ? (
+              <p className="ds-lead ds-authline" {...record}>
+                {authLine}
+              </p>
             ) : null}
+            <p className="ds-meta">
+              {venue ? (
+                <>
+                  <i {...record}>{venue}</i>
+                  <span aria-hidden="true"> · </span>
+                </>
+              ) : null}
+              {published}
+            </p>
+            <div className="ds-btn-row">
+              {external ? (
+                <a className="ds-btn is-pri" href={external} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink aria-hidden="true" className="ds-ic is-sm" />
+                  <span lang={lang("publications.publication.viewAtPublisher")}>{page.viewAtPublisher}</span>
+                  <span className="ds-sr" lang={lang("publications.opensInNewTab")}>
+                    {" "}
+                    {text.opensInNewTab}
+                  </span>
+                </a>
+              ) : null}
+              {pdfHref ? (
+                <a className={cn("ds-btn", external ? "is-gho" : "is-pri")} href={pdfHref}>
+                  <Download aria-hidden="true" className="ds-ic is-sm" />
+                  <span lang={lang(pdfVersion ? "publications.publication.downloadSize" : "publications.publication.download")}>
+                    {pdfVersion ? fill(page.downloadSize, { size: formatBytes(pdfVersion.byteSize) }) : page.download}
+                  </span>
+                </a>
+              ) : null}
+              <a className="ds-btn is-gho" href="#cite" lang={lang("publications.cite")}>
+                {text.cite}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            {pdf ? (
-              // A plain <a>, never `next/link` or `LinkButton`: the destination is an API route that
-              // answers with a file and counts the download server-side. Routing it through the client
-              // router would ask for an RSC payload from something that returns a PDF. The island only
-              // adds the newsletter line after the click; the <a> it renders is this same link.
-              <DownloadWithNewsletter href={`/api/public/files/${pdf.slug}`} className="field-button-secondary">
-                <FileDown aria-hidden="true" className="h-4 w-4 shrink-0" />
-                {/*
-                  THE WORDS CARRY THE SIZE, so nobody starts a 40 MB transfer on a phone by accident —
-                  the rule `DownloadsSection` states for the file store. It is the ORIGINAL's size, which
-                  is what this link gives, and deliberately not the preview's: the frame below reports
-                  its own.
-                */}
-                <span>
-                  Download the full text
-                  {pdfVersion ? ` (${formatBytes(pdfVersion.byteSize)})` : ""}
-                </span>
-              </DownloadWithNewsletter>
-            ) : null}
-          </>
-        }
-        breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "Publications", href: "/publications" },
-          { name: truncateWords(publication.title, 60), href: `/publications/${publication.slug}` }
-        ]}
-      />
-
-      <div className="shell grid gap-14 pb-24 sm:pb-32 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
-        <div className="flex flex-col gap-16">
-          {publication.abstract?.trim() ? (
-            <section>
-              <SectionHeading title="Abstract" level={2} />
-              {/*
-                ══════════════════════════════════════════════════════════════════════════════════
-                THE ABSTRACT IS THE LONGEST PASSAGE OF PROSE ON THIS PAGE, AND IT WAS THE ONLY ONE ON
-                THE SITE SET IN THE INTERFACE FACE. It was
-                `prose-measure mt-6 whitespace-pre-line text-base leading-7 text-ink-700`: Inter, at a
-                fixed 16px over 1.75, on a page whose sibling articles are set in Source Serif 4 at the
-                house reading size. Two hundred words of dense academic prose is exactly the material
-                the reading face exists for, and this was the one place it never arrived.
-
-                IT TAKES THE WHOLE RECIPE, NOT JUST THE FACE, AND THE ARITHMETIC IS WHY. The obvious
-                move is `typesetFaceClassName(typeset)` on the paragraph — that is what
-                ProseArticle's header recommends for a stray paragraph, and for a one-line citation it
-                is right. It is not right here, because the house style has TWELVE settable dimensions
-                and a lone `<p>` outside a `.prose-typeset` box can only receive one of them:
-                `.ts-size-*` and `.ts-lead-*` re-point `--prose-size` and `--prose-leading`, and the
-                only rules that READ those variables are `.prose-typeset :is(p, li)` and its
-                neighbours. Put `ts-size-large` on a bare paragraph and it sets a custom property
-                nobody reads — a control in Settings that visibly does nothing (contract §1.6). So the
-                passage goes inside a real document box and the reading size, leading, face,
-                `text-wrap: pretty`, hanging punctuation and `overflow-wrap` all reach it.
-
-                ⚠ AND THE THREE THINGS A DOCUMENT BOX COULD DO TO A SINGLE PARAGRAPH, EACH CHECKED
-                  AGAINST THE SELECTOR RATHER THAN HOPED ABOUT:
-                   • **No drop cap.** `.ts-dropcap > * > p:first-of-type::first-letter` is TWO levels
-                     deep by design (globals.css says so: "the first paragraph inside the ONE wrapper
-                     RichText renders"). This `<p>` is a DIRECT child of the box, so the selector does
-                     not match it and a house drop cap cannot land on an abstract. ⚠ Wrapping this
-                     paragraph in anything would turn that on.
-                   • **No stray paragraph margin.** Every space in the recipe is written `* + p`, never
-                     a bare margin, so a first child has nothing to be spaced from. The `mt-6` on the
-                     box is this page's own rhythm and is untouched.
-                   • **No first-line indent.** `.ts-para-indented p + p` needs a preceding sibling
-                     paragraph. There is one paragraph, so an "indented" house style leaves it flush —
-                     which is also how a book sets its first paragraph.
-
-                `whitespace-pre-line` STAYS: `Publication.abstract` is a plain `String` and an author's
-                paragraph breaks are the only structure it has. ⚠ It is still ONE `<p>`, so a blank
-                line inside it is a line break rather than a new paragraph — `--prose-gap` is inert
-                here and no CSS in the recipe can change that. `text-ink-700` also stays, and mirrors
-                the root `<div>` RichText itself wears; the recipe sets no colour at all, on purpose,
-                because every rung has to come from the ink ladder to invert (contract §1.2).
-
-                ⚠ `text-base leading-7` ARE GONE RATHER THAN OVERRIDDEN. They are utilities on the
-                  element, (0,1,0); `.prose-typeset :is(p, li)` is (0,1,1) and would beat them wherever
-                  it is emitted. Leaving them would be two numbers claiming to set one size, with the
-                  losing one written down where the next reader would believe it.
-
-                The "Abstract" heading takes no `sectionHeadingWrapClass()`: it is one word and can
-                never wrap, so the class would be provably inert.
-                ══════════════════════════════════════════════════════════════════════════════════
-              */}
-              <div className={cn(typesetClassName(typeset), "mt-6 text-ink-700")}>
-                <p className="whitespace-pre-line">{publication.abstract.trim()}</p>
+      <section className="ds-band is-after-hero">
+        <div className="ds-wrap ds-grid is-top">
+          <div className="ds-c7 ds-stack ds-g48">
+            <section id="cite" aria-labelledby="cite-title" className="ds-stack ds-g24">
+              <h2 id="cite-title" className="ds-h3" lang={lang("publications.publication.citeTitle")}>
+                {page.citeTitle}
+              </h2>
+              <div {...record}>
+                <CitationStyles
+                  id="publication-cite"
+                  styleLabel={page.style}
+                  styles={citationEntries(publication)}
+                  copy={{ label: page.copy, done: page.copied, failed: page.copyFailed }}
+                  note={page.citeHelp}
+                />
               </div>
             </section>
-          ) : null}
 
-          {pdfFramable && pdf ? (
-            <section>
-              <SectionHeading
-                title="The full text"
-                level={2}
-                description={
-                  pdfIsConverted
-                    ? "Shown as a PDF made from the uploaded document. The original is what the download gives you."
-                    : "Shown here in full. It scrolls inside its own frame, and the download above gives you the file itself."
-                }
-              />
-              <DocumentFrame
-                className="mt-6"
-                src={`/api/public/files/${encodeURIComponent(pdf.slug)}/inline`}
-                /*
-                  ⚠ NAMED AFTER THE PUBLICATION, because the frame's title is the ONLY description a
-                  screen reader gets — an untitled frame is announced as "frame". `pdf.title` is the
-                  file's own name in the library, which is often a filename; the publication's title is
-                  what the reader came for.
-                */
-                title={`The full text of “${publication.title}”`}
-                // Taller than the default: this is the page's subject rather than one block on it.
-                height="lg"
-              />
-            </section>
-          ) : null}
+            {abstract ? (
+              <section aria-labelledby="abstract-title" className="ds-stack ds-g16">
+                <h2 id="abstract-title" className="ds-h3" lang={lang("publications.publication.abstract")}>
+                  {page.abstract}
+                </h2>
+                <div className={typesetClassName(typeset)} {...record}>
+                  <p className="whitespace-pre-line">{abstract}</p>
+                </div>
+              </section>
+            ) : null}
 
-          <section>
-            <SectionHeading
-              title="Cite this publication"
-              level={2}
-              description="Every style is generated from the record itself, so the text you copy is the text on the page."
-            />
-            <div className="mt-6">
-              {/*
-                `layout="all"` lists every style with its own copy button, and the BibTeX entry below
-                them — this is the page a reader comes to specifically to take a reference.
+            {pdfFramable && pdf ? (
+              <section aria-labelledby="fulltext-title" className="ds-stack ds-g16">
+                <h2 id="fulltext-title" className="ds-h3" lang={lang("publications.publication.fullText")}>
+                  {page.fullText}
+                </h2>
+                <DocumentFrame
+                  src={`/api/public/files/${encodeURIComponent(pdf.slug)}/inline`}
+                  title={fill(page.fullTextFrame, { title: publication.title })}
+                  height="lg"
+                />
+              </section>
+            ) : null}
+          </div>
 
-                ⚠ `readingFaceClassName` IS RESOLVED HERE BECAUSE IT CANNOT BE RESOLVED THERE.
-                `CitationBlock` is a Client Component and the `typography` settings group is read through
-                `server-only` code with Prisma behind it, so the face has to cross the boundary as a
-                finished class string. It is the SAME `typeset` the abstract above wears, awaited once at
-                the top of this component — a citation set in one face beside an abstract set in another
-                would be the single most visible way this page could contradict itself.
-              */}
-              <CitationBlock
-                citations={citations}
-                bibtex={bibtex}
-                label={publication.title}
-                layout="all"
-                readingFaceClassName={readingFace}
-              />
-            </div>
-          </section>
-
-          {related.length > 0 ? (
-            <section>
-              <SectionHeading
-                title="Related publications"
-                level={2}
-                description={
-                  publication.researchArea
-                    ? `More from ${publication.researchArea.title}.`
-                    : undefined
-                }
-                link={
-                  areaHref && relatedTotal > related.length
-                    ? { href: areaHref, label: `All ${relatedTotal} in this area` }
-                    : undefined
-                }
-              />
-
-              <ul className="mt-6 divide-y divide-line-200 border-t border-line-200">
-                {related.map((item) => {
-                  const itemVenue = publicationDisplayVenue(item);
-                  return (
-                    <li key={item.id} className="py-4">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span className="text-xs font-semibold uppercase tracking-wide text-purple-700">
-                          {PUBLICATION_KIND_LABELS[item.kind]}
-                        </span>
-                        <span className="text-xs tabular-nums text-ink-500">{item.year}</span>
-                      </div>
-                      <h3 className="mt-1.5">
-                        <Link
-                          href={`/publications/${item.slug}`}
-                          className="display-title text-balance text-base leading-snug transition-colors hover:text-purple-700"
-                        >
-                          {item.title}
-                        </Link>
-                      </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-ink-500">{item.authorLine}</p>
-                      {itemVenue ? (
-                        <p className="mt-0.5 text-sm text-ink-500">{itemVenue}</p>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {relatedTotal > related.length ? (
-                // The cap, stated (contract §1.6). A list of six out of forty must say which it is.
-                <p className="mt-5 text-sm text-ink-500">
-                  Showing {related.length} of {relatedTotal} other publications in this area.
-                  {areaHref ? (
-                    <>
-                      {" "}
-                      <Link
-                        href={areaHref}
-                        className="font-medium text-purple-700 hover:text-purple-800"
-                      >
-                        See them all
-                      </Link>
-                      .
-                    </>
-                  ) : null}
+          <aside className="ds-c5 ds-side ds-stack ds-g32">
+            {details.length > 0 ? (
+              <div className="ds-card ds-stack ds-g20">
+                <p className="ds-eyebrow" lang={lang("publications.publication.details")}>
+                  {page.details}
                 </p>
-              ) : null}
-            </section>
-          ) : null}
+                <dl className="ds-kv">
+                  {details.map((item) => (
+                    <Fragment key={item.term}>
+                      <dt lang={item.termKey ? lang(item.termKey) : undefined}>{item.term}</dt>
+                      <dd>{item.value}</dd>
+                    </Fragment>
+                  ))}
+                </dl>
+              </div>
+            ) : null}
+
+            {listed.length > 0 ? (
+              <section aria-labelledby="authors-title" className="ds-stack ds-g16">
+                <h2 id="authors-title" className="ds-eyebrow" lang={lang("publications.publication.authors")}>
+                  {fill(page.authors, { count: formatCount(locale, listed.length) })}
+                </h2>
+                <ol className="ds-authors">
+                  {listed.map((author, index) => {
+                    if (!author.person) {
+                      return (
+                        <li key={`x-${index}`}>
+                          <span className="ds-arow is-ext">
+                            <span className="ds-avatar is-sm is-initials" aria-hidden="true">
+                              {initialsOf(author.name)}
+                            </span>
+                            <span className="ds-stack">
+                              <span {...record}>{author.name}</span>
+                              <small lang={lang("publications.publication.notAtCentre")}>{page.notAtCentre}</small>
+                            </span>
+                          </span>
+                        </li>
+                      );
+                    }
+                    const person = author.person;
+                    const at = personIndex.get(person.id) ?? -1;
+                    return (
+                      <li key={`p-${person.id}`}>
+                        <Link className="ds-arow" href={localizeHref(`/people/${person.slug}`, locale)}>
+                          {person.photo ? (
+                            <span className="ds-avatar is-sm">
+                              <MediaImage
+                                media={person.photo}
+                                picture={pictureFromMap(
+                                  person.photoId,
+                                  framings[at] ?? null,
+                                  withBaseAsset(framingMedia, person.photoId, person.photo)
+                                )}
+                                aspect="none"
+                                rounded="none"
+                                sizes="36px"
+                                alt=""
+                              />
+                            </span>
+                          ) : (
+                            <span className="ds-avatar is-sm is-initials" aria-hidden="true">
+                              {initialsOf(author.name)}
+                            </span>
+                          )}
+                          <span {...record}>{author.name}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            ) : null}
+
+            {publication.keywords.length > 0 ? (
+              <section aria-labelledby="keywords-title" className="ds-stack ds-g16">
+                <h2 id="keywords-title" className="ds-eyebrow" lang={lang("publications.publication.keywords")}>
+                  {page.keywords}
+                </h2>
+                <ul className="ds-keywords" {...record}>
+                  {publication.keywords.map((keyword) => (
+                    <li key={keyword} className="ds-badge is-line">
+                      {keyword}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </aside>
         </div>
+      </section>
 
-        <aside className="flex flex-col gap-12">
-          {hasVisibleDefinitions(details) ? (
-            <section>
-              <SectionHeading title="Details" level={2} titleClassName="text-xl" />
-              <DefinitionList items={details} className="mt-6" />
-            </section>
-          ) : null}
-
-          {centreAuthors.length > 0 ? (
-            <section>
-              <SectionHeading
-                title={centreAuthors.length === 1 ? "Centre author" : "Centre authors"}
-                level={2}
-                titleClassName="text-xl"
-              />
-              <ul className="mt-6 flex flex-col gap-3">
-                {centreAuthors.map((person) => (
-                  <li key={person.slug}>
-                    <Link
-                      href={`/people/${person.slug}`}
-                      className="group inline-flex items-start gap-2 rounded text-sm"
-                    >
-                      <Users aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink-300" />
-                      <span>
-                        <span className="font-medium text-ink-900 transition-colors group-hover:text-purple-700">
-                          {person.name}
-                        </span>
-                        {person.designation ? (
-                          <span className="block text-xs text-ink-500">{person.designation}</span>
-                        ) : null}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              {/* Said plainly, because the author line above is longer than this list and a reader will
-                  notice. Only the Centre's own people have profiles to link to. */}
-              <p className="mt-4 text-xs leading-relaxed text-ink-500">
-                Co-authors from outside the Centre appear in the author line above and have no profile
-                here.
-              </p>
-            </section>
-          ) : null}
-
-          {keywords.length > 0 ? (
-            <section>
-              <SectionHeading title="Keywords" level={2} titleClassName="text-xl" />
-              <TagList tags={keywords} label="Keywords" className="mt-6" />
-            </section>
-          ) : null}
-
-          {!publication.abstract?.trim() ? (
-            <p className="flex items-start gap-2.5 rounded-md border border-line-200 bg-surface-50 px-3.5 py-2.5 text-sm leading-relaxed text-ink-700">
-              <BookOpen aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink-500" />
-              <span>
-                No abstract has been recorded for this record. The publisher&rsquo;s page will have
-                one.
-              </span>
-            </p>
-          ) : null}
-        </aside>
-      </div>
-    </>
+      {more.length > 0 ? (
+        <section className="ds-band is-tint" aria-labelledby="more-title">
+          <div className="ds-wrap">
+            <SectionHead
+              eyebrow={<span lang={lang("publications.publication.moreEyebrow")}>{fill(page.moreEyebrow, { year: String(publication.year) })}</span>}
+              title={<span lang={lang("publications.publication.moreTitle")}>{page.moreTitle}</span>}
+              titleId="more-title"
+              action={
+                <Link className="ds-btn is-gho" href={localizeHref("/publications", locale)} lang={lang("publications.publication.allPublications")}>
+                  {page.allPublications}
+                </Link>
+              }
+            />
+            <div>
+              {more.map((row) => (
+                <PublicationRow key={row.id} row={row} locale={locale} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+    </div>
   );
 }
