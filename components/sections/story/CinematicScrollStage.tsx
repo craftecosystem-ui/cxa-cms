@@ -224,20 +224,24 @@ export function CinematicScrollStage({ children }: { children: ReactNode }) {
     // height is a drift of a few pixels — the review measured the first draft's "dispersal" at
     // ±11px, which is imperceptible. ×2 gives each field a 80–130px journey through its
     // movement, which is what actually reads as adrift.
+    const wide = window.matchMedia("(min-width: 1024px)");
     for (const field of q("[data-cine-drift]")) {
       const rate = Number(field.dataset.cineDrift) || 0;
       if (rate === 0) continue;
+      const buti = field.hasAttribute("data-cine-buti");
+      const reach = () => rate * (buti && !wide.matches ? 0.5 : 2);
       gsap.fromTo(
         field,
-        { y: -rate * 2 },
+        { y: () => -reach() },
         {
-          y: rate * 2,
+          y: () => reach(),
           ease: "none",
           scrollTrigger: {
             trigger: field.closest("[data-cine-movement]") ?? field,
             start: "top bottom",
             end: "bottom top",
-            scrub: true
+            scrub: true,
+            invalidateOnRefresh: true
           }
         }
       );
@@ -384,9 +388,8 @@ export function CinematicScrollStage({ children }: { children: ReactNode }) {
     if (orbit.length > 0 && kolamWrap) {
       gsap.fromTo(
         orbit,
-        { scale: 0.8, opacity: 0.35 },
+        { opacity: 0.35 },
         {
-          scale: 1,
           opacity: 1,
           ease: "none",
           // A small stagger inside the scrub, so the ring assembles around the circle rather

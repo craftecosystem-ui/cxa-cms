@@ -122,6 +122,17 @@ measure them again:
    shows what is exactly what would one day miss an edit. Revisit if the site grows to thousands of pages
    or renders become expensive; the decision lives in one function (`refreshPublicSite`).
 
+### A research area's "At a glance" card is read out of its description — opened 2026-12-25
+
+The redesigned area page draws an "At a glance" card beside the text. For the site release it comes
+from the description itself: a heading "At a glance" followed by lines written "Label: value", with an
+optional sentence straight under the heading that the Research page shows under the area's summary
+(`lib/research/at-a-glance.ts`; the studio's description field says how). A section that is not in
+that form stays in the text and no card is drawn. It waited because a new column would have changed the
+Prisma 8 contract that the release's handover rehearsal had just proved, for one card. Clears it: a
+structured field on `ResearchArea` with its own studio input, filled from the current sections by a
+content script, and the parser removed.
+
 ### Prisma's `prisma-client-js` generator is deprecated in Prisma 7 — opened 2026-10-10
 
 Prisma 7 keeps `prisma-client-js` working but deprecated in favour of `prisma-client`, which generates

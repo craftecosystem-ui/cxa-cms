@@ -1,298 +1,88 @@
-/**
- * /research/[slug] — one research area: what it is, what is running inside it, what it has published,
- * who works in it, and where it touches the rest of the Centre.
- *
- * A SERVER COMPONENT reading Prisma directly (contract §9). Nothing on this page is interactive, so it
- * ships no JavaScript of its own beyond `Reveal`.
- *
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * THE PEOPLE ROW IS DERIVED, AND THE PAGE SAYS SO.
- *
- * The people an editor named on the area come first, in their order and with their role. After them
- * comes everybody on the area's published projects, de-duplicated, and each card says how many
- * projects in this area that person is on. Nobody is listed because of a label the Centre never
- * recorded, and the section's description states where the list comes from.
- *
- * THE MEMBERSHIP SCAN IS CAPPED AND THE CAP IS STATED. De-duplication happens in this process, so the
- * only honest thing a capped scan can say is how many membership rows it read (contract §1.6).
- *
- * RELATED AREAS ARE COMPUTED, NOT CURATED — there is no relation in the schema to curate. The row shows
- * the areas that share a researcher with this one, which is a real relationship this page can prove;
- * when there are none it falls back to the Centre's other areas and CHANGES ITS HEADING, so the row
- * never claims a connection that does not exist. It draws through `components/site/RelatedContent`,
- * the same block that ends the project and craft pages, and adds NO query of its own — its two
- * candidate lists are already part of the `Promise.all` below. This area's projects and its
- * publications are not in it: both have their own full sections above, and a related block that
- * repeated them would be a second, shorter copy of a list the reader has just scrolled past.
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- *
- * `revalidate` IS SET DELIBERATELY. This page reads no request-scoped input, so without it Next would
- * render it once on first request and serve that copy for the life of the deployment — an area renamed,
- * rewritten or retired in the studio would never reach a reader. Publication state is resolved at read
- * time (lib/content.ts), so the window below is also the longest anything here can be stale.
- */
+import "@/components/site/ds/design-system.css";
 
-import { cache } from "react";
+import { cache, Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { JsonValue } from "@prisma/orm-framework/contract";
-import { and, type CollectionRowOf, type Condition } from "@prisma/orm-postgres/orm-client";
-import {
-  ArrowRight,
-  BookOpen,
-  CircleCheckBig,
-  CirclePause,
-  CirclePlay,
-  FolderKanban,
-  Lightbulb,
-  Microscope,
-  Users,
-  type LucideIcon
-} from "lucide-react";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import { ArrowRight, ArrowUpRight, FlaskConical } from "lucide-react";
 
-import { Reveal } from "@/components/motion/Reveal";
-import { CardGrid } from "@/components/site/CardGrid";
-import { EntityCard } from "@/components/site/EntityCard";
-import { PageHero } from "@/components/site/PageHero";
-import { ProjectProgress } from "@/components/site/ProjectProgress";
-import { ProseArticle } from "@/components/site/ProseArticle";
-import { RelatedContent, type RelatedItem } from "@/components/site/RelatedContent";
-import { SectionHeading } from "@/components/site/SectionHeading";
-import { Badge, type BadgeTone } from "@/components/ui/Badge";
-import { LinkButton } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { publicationDisplayVenue } from "@/lib/citation";
+import { RichText, type RichTextStrings } from "@/components/RichText";
+import { AreaCountPills } from "@/components/site/ds/AreaCountPills";
+import { MediaFrame } from "@/components/site/ds/MediaFrame";
+import { StageHero } from "@/components/site/ds/NightStage";
+import { SectionHead } from "@/components/site/ds/SectionHead";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
-import type { ProjectStatus, PublicationKind } from "@/lib/enums";
-import { listablePersonWhere } from "@/lib/people/roster";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill, plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, isRtl, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { englishFallback, getMessages, type MessageKey, type Messages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { kalaVigyanHref } from "@/lib/kalavigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_IMAGE } from "@/lib/media/select";
-import type { MediaLike } from "@/lib/media/url";
-import { parseRichText, richTextExcerpt } from "@/lib/richtext";
+import { MEDIA_FIGURE, MEDIA_IMAGE } from "@/lib/media/select";
+import { listablePersonWhere } from "@/lib/people/roster";
+import { readAreaBody } from "@/lib/research/at-a-glance";
+import { SCIENCE_AREA_SLUG } from "@/lib/research/science-area";
 import { pageMetadata } from "@/lib/seo";
-import { truncateWords } from "@/lib/utils";
-import type { Contract } from "@/prisma/contract.d";
 
-/** Five minutes. Long enough to be worth caching, short enough that a correction is not a mystery. */
 export const revalidate = 300;
 
-/** Caps. Each one is stated on screen at the place it applies. */
-const PROJECT_LIMIT = 9;
-const PUBLICATION_LIMIT = 8;
-/**
- * How many `ProjectMember` rows the people list is derived from. Rows, not people: the same person
- * appears once per project, so this is not a limit on the number of names.
- */
+const AREA_LIMIT = 48;
 const MEMBERSHIP_SCAN_LIMIT = 200;
-/** Two full rows of the three-column related grid. Both of its queries take one more than this. */
-const RELATED_LIMIT = 6;
-
-/**
- * Everything `<MediaImage>` needs.
- *
- * `variants` is not optional: without it `pickVariant` has nothing to choose from and every image falls
- * back to the full-size ORIGINAL — a 6 MB photograph inside a 320px card. It, and the crop columns, now
- * come from the one shared fragment in lib/media/select.ts; the local copy this alias replaced omitted
- * the crop and silently rendered every image uncropped.
- */
-const mediaSelect = MEDIA_IMAGE;
-
-const projectCardSelect = db.orm.public.Project.fragment((projects) =>
-  projects
-    .select(
-      "id",
-      "slug",
-      "title",
-      "tagline",
-      "summary",
-      "state",
-      "progress",
-      "startedOn",
-      "endedOn",
-      /**
-       * The cover's id and its per-screen framing, fetched WITH the cover.
-       *
-       * `coverId` as well as the joined row because `pictureFromMap` looks the base photograph up by id
-       * like any other — see `withBaseAsset` in lib/media/framing.ts. Omitting `coverScreens` would leave
-       * a project somebody has framed rendering unframed on THIS page only while the projects index drew
-       * it correctly, which is the failure the header of scripts/media-select-check.ts describes.
-       */
-      "coverId",
-      "coverScreens"
-    )
-    .include("cover", (cover) => cover.with(mediaSelect))
-);
-
-type ProjectCardRow = CollectionRowOf<ReturnType<typeof projectCardSelect>>;
-
-/**
- * A project cover's stored framing, out of its JSONB column.
- *
- * A cast rather than a parse. `JsonValue` carries no shape, and the render side is built to
- * tolerate that: every bucket is read through optional access and `storedCrop`, so a hand-edited row
- * degrades to "nothing framed" rather than drawing a broken frame (lib/media/screens.ts).
- */
-function coverFraming(value: JsonValue | null | undefined): ScreenFraming | null {
-  return (value ?? null) as unknown as ScreenFraming | null;
-}
-
-/**
- * Wider than the row looks, because `publicationDisplayVenue` reads volume, issue, publisher and the
- * identifier columns to punctuate one line correctly. Trimming this to "what is visible" would
- * silently degrade every reference on the page.
- */
-const publicationRowSelect = db.orm.public.Publication.fragment((publications) =>
-  publications.select(
-    "id",
-    "slug",
-    "kind",
-    "title",
-    "authorLine",
-    "venue",
-    "publisher",
-    "volume",
-    "issue",
-    "pages",
-    "year",
-    "month",
-    "doi",
-    "isbn",
-    "issn",
-    "patentNumber",
-    "arxivId",
-    "url"
-  )
-);
-
-type PublicationRow = CollectionRowOf<ReturnType<typeof publicationRowSelect>>;
+const SCIENCE_PAGE = "Dabu-Hand-Block-Printing";
 
 const personCardSelect = db.orm.public.Person.fragment((people) =>
   people
-    .select(
-      "id",
-      "slug",
-      "name",
-      "designation",
-      "department",
-      // The portrait's id and its framing, for the reason `coverId`/`coverScreens` are on the project
-      // select above: the cards below draw these as 4:5 portraits, and a select that omits the framing
-      // renders a framed portrait unframed on this page alone — silently, which is the whole failure mode.
-      "photoId",
-      "photoScreens"
-    )
-    .include("photo", (photo) => photo.with(mediaSelect))
+    .select("id", "slug", "name", "designation", "department", "photoId", "photoScreens")
+    .include("photo", (photo) => photo.with(MEDIA_IMAGE))
 );
 
 type PersonCardRow = CollectionRowOf<ReturnType<typeof personCardSelect>>;
 
-interface StatusColumns {
-  readonly deletedAt: { isNull(): Condition<Contract> };
-  readonly status: { eq(value: "PUBLISHED"): Condition<Contract> };
+function framingOf(value: JsonValue | null | undefined): ScreenFraming | null {
+  return (value ?? null) as unknown as ScreenFraming | null;
 }
 
-/**
- * `liveStatusWhere()` as a condition, for the one place a plain object cannot go: inside an `and` beside
- * a relation filter, where the publication state and the relation must hold for the SAME row.
- */
-function liveStatus(row: StatusColumns) {
-  return and(row.deletedAt.isNull(), row.status.eq("PUBLISHED"));
-}
-
-/**
- * The stage, as a word, a glyph and a tone — in that order of importance. Colour never carries the
- * meaning alone (contract §11).
- *
- * ⚠ The wording must stay in step with components/sections/ProjectShowcaseSection.tsx and
- * app/(site)/projects. One project cannot be "Active" here and "In progress" there.
- */
-const STAGE: Record<ProjectStatus, { label: string; tone: BadgeTone; icon: LucideIcon }> = {
-  PROPOSED: { label: "Proposed", tone: "neutral", icon: Lightbulb },
-  ACTIVE: { label: "Active", tone: "info", icon: CirclePlay },
-  COMPLETED: { label: "Completed", tone: "success", icon: CircleCheckBig },
-  ON_HOLD: { label: "On hold", tone: "warn", icon: CirclePause }
-};
-
-/** The words a reader uses. The chip carries the kind so the title does not have to. */
-const KIND_LABEL: Record<PublicationKind, string> = {
-  JOURNAL_ARTICLE: "Journal article",
-  CONFERENCE_PAPER: "Conference paper",
-  BOOK: "Book",
-  BOOK_CHAPTER: "Book chapter",
-  PATENT: "Patent",
-  DATASET: "Dataset",
-  SOFTWARE: "Software",
-  PREPRINT: "Preprint",
-  THESIS: "Thesis",
-  REPORT: "Report",
-  FLYER: "Flyer",
-  BOOKLET: "Booklet"
-};
-
-/**
- * The area, memoised for the duration of ONE request.
- *
- * `generateMetadata` and the page component both need it, and React's `cache()` is what makes that one
- * query instead of two. Per-render, not time-based: an editor who publishes a change sees it on the
- * next request with no revalidation call.
- */
 const loadArea = cache(async (slug: string) => {
   const live = liveStatusWhere();
-  return db.orm.public.ResearchArea
-    // The publication filter is not optional and is never hand-rolled (contract §9). A draft area must
-    // 404 rather than be readable by anyone who guesses its slug.
-    .where({ ...live, slug })
-    .select(
-      "id",
-      "slug",
-      "title",
-      "summary",
-      "body",
-      "accentColor",
-      "publishedAt",
-      "updatedAt",
-      /**
-       * The cover's id and its per-screen framing, for the reason they are on `projectCardSelect` above —
-       * and this is the surface the feature exists for: `PageHero`'s dark tone draws the cover
-       * full-bleed, so one rectangle would have to serve a frame running from roughly 0.5:1 on a phone to
-       * 2.5:1 on a wide desktop.
-       */
-      "coverId",
-      "coverScreens"
-    )
-    .include("cover", (cover) => cover.with(mediaSelect))
-    // Filtered counts, so the figures agree with the lists below and no draft is advertised.
+  return db.orm.public.ResearchArea.where({ ...live, slug })
+    .select("id", "slug", "title", "summary", "body", "publishedAt", "updatedAt", "coverId", "coverScreens")
+    .include("cover", (cover) => cover.with(MEDIA_FIGURE))
     .include("projects", (projects) => projects.where(live).count())
     .include("publications", (publications) => publications.where(live).count())
     .first();
 });
 
+const localizeArea = cache(async (locale: Locale, slug: string) => {
+  const area = await loadArea(slug);
+  if (!area) return null;
+  const [row] = await translateRecords(locale, [area], RECORD_FIELDS.researchArea);
+  return row ? { ...row.value, inEnglish: !row.translated } : { ...area, inEnglish: false };
+});
+
 interface AreaPageProps {
-  /** Next 15 hands route params in as a promise. */
   params: Promise<{ slug: string }>;
 }
 
 export async function generateMetadata({ params }: AreaPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const area = await loadArea(slug);
-
+  const area = await localizeArea(getRequestLocale(), slug);
   if (!area) {
-    // The page itself calls `notFound()`. Metadata is still produced, because a 404 whose `<head>`
-    // carries the previous page's title is worse than a plain one — and there is nothing to index.
     return pageMetadata({
-      title: "Research area not found",
+      title: getMessages().research.area.notFound,
       path: `/research/${slug}`,
       noIndex: true
     });
   }
-
   return pageMetadata({
     title: area.title,
-    // The summary is the editor's own one-liner; the body's opening sentences are the fallback, so a
-    // share card is never blank merely because nobody filled in the summary field.
-    description: area.summary?.trim() || richTextExcerpt(parseRichText(area.body), 200) || null,
+    description: area.summary?.trim() || null,
     path: `/research/${area.slug}`,
     image: area.cover,
     type: "article",
@@ -301,88 +91,57 @@ export async function generateMetadata({ params }: AreaPageProps): Promise<Metad
   });
 }
 
+interface Voice {
+  lang: "en" | undefined;
+  dir: "ltr" | undefined;
+  frame: "" | undefined;
+}
+
+function voiceOf(locale: Locale, english: boolean): Voice {
+  if (!english || locale === DEFAULT_LOCALE) return { lang: undefined, dir: undefined, frame: undefined };
+  return { lang: "en", dir: isRtl(locale) ? "ltr" : undefined, frame: "" };
+}
+
+function richTextStrings(locale: Locale, messages: Messages): RichTextStrings | undefined {
+  if (locale === DEFAULT_LOCALE) return undefined;
+  const shared = messages.shared;
+  return {
+    ...shared.richText,
+    opensInNewTab: shared.blocks.opensInNewTab,
+    video: { ...shared.video, opensInNewTab: shared.blocks.opensInNewTab }
+  };
+}
+
 export default async function ResearchAreaPage({ params }: AreaPageProps) {
   const { slug } = await params;
-  const area = await loadArea(slug);
+  const locale = getRequestLocale();
+  const area = await localizeArea(locale, slug);
   if (!area) notFound();
 
   const live = liveStatusWhere();
-
+  const messages = getMessages();
+  const text = messages.research;
+  const lang = (key: MessageKey) => englishFallback(locale, key);
   const inThisArea = { ...live, researchAreaId: area.id };
-  const otherLiveAreas = db.orm.public.ResearchArea.where(live).where((other) => other.id.neq(area.id));
 
-  const [projects, publications, membershipRows, sharingAreas, otherAreas, areaMemberRows] = await Promise.all([
-    db.orm.public.Project.where(inThisArea)
-      // Featured first, then most recently started — the same ordering the projects index uses, so a
-      // project does not change position between the two pages. `nulls: "last"` is load-bearing:
-      // Postgres sorts NULLs FIRST on a DESC order, so a project with no start date would otherwise
-      // head a list ordered by recency. A boolean has no order of its own in Prisma 8, so `isFeatured`
-      // is ordered as 0/1.
-      .orderBy([
-        (project, { fns }) => fns.raw`${project.isFeatured}::int`.returns("pg/int4@1").desc(),
-        (project) => project.startedOn.desc({ nulls: "last" }),
-        (project) => project.id.asc()
-      ])
-      .limit(PROJECT_LIMIT)
-      .with(projectCardSelect)
+  const [allAreas, membershipRows, areaMemberRows] = await Promise.all([
+    db.orm.public.ResearchArea.where(live)
+      .orderBy([(other) => other.sortOrder.asc(), (other) => other.title.asc(), (other) => other.id.asc()])
+      .limit(AREA_LIMIT)
+      .select("id", "slug", "title", "summary", "coverId", "coverScreens")
+      .include("cover", (cover) => cover.with(MEDIA_FIGURE))
       .all(),
-    db.orm.public.Publication.where(inThisArea)
-      .orderBy([
-        (publication) => publication.year.desc(),
-        (publication) => publication.month.desc({ nulls: "last" }),
-        (publication) => publication.title.asc()
-      ])
-      .limit(PUBLICATION_LIMIT)
-      .with(publicationRowSelect)
-      .all(),
-    db.orm.public.ProjectMember
-      // A person is in this list because a PUBLISHED project of theirs sits in this area and their own
-      // record is published and visible. `isVisible` is a second, editor-facing switch beside
-      // publication state: somebody can have a citable page and still be kept out of every listing.
-      .where((member) => member.project.some(inThisArea))
+    db.orm.public.ProjectMember.where((member) => member.project.some(inThisArea))
       .where((member) => member.person.some({ ...live, isVisible: true }))
       .orderBy([
         (member) => member.person.sortOrder.asc(),
         (member) => member.person.name.asc(),
         (member) => member.personId.asc()
       ])
-      // One more than the cap, so "did this scan stop early?" is a fact rather than a guess.
       .limit(MEMBERSHIP_SCAN_LIMIT + 1)
       .select("personId")
       .include("person", (person) => person.with(personCardSelect))
       .all(),
-    // Areas that share at least one researcher with this one, through published projects on both
-    // sides. A real relationship, computed — see the header.
-    otherLiveAreas
-      .where((other) =>
-        other.projects.some((project) =>
-          and(
-            liveStatus(project),
-            project.members.some((member) =>
-              member.person.some((person) =>
-                and(
-                  liveStatus(person),
-                  person.isVisible.eq(true),
-                  person.projects.some((membership) => membership.project.some(inThisArea))
-                )
-              )
-            )
-          )
-        )
-      )
-      .orderBy([(other) => other.sortOrder.asc(), (other) => other.title.asc(), (other) => other.id.asc()])
-      // One more than the cap, so "are there more of these?" is a fact rather than a guess.
-      .limit(RELATED_LIMIT + 1)
-      .select("id", "slug", "title", "summary")
-      .all(),
-    // The fallback row. Fetched unconditionally so both possibilities cost ONE round trip together;
-    // it is discarded when the computed row above found anything.
-    otherLiveAreas
-      .orderBy([(other) => other.sortOrder.asc(), (other) => other.title.asc(), (other) => other.id.asc()])
-      .limit(RELATED_LIMIT + 1)
-      .select("id", "slug", "title", "summary")
-      .all(),
-    // The people an editor named on the area, in their order and with their role (see the header).
     db.orm.public.ResearchAreaMember.where({ researchAreaId: area.id })
       .where((member) => member.person.some(listablePersonWhere()))
       .orderBy([(member) => member.position.asc(), (member) => member.personId.asc()])
@@ -391,437 +150,283 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
       .all()
   ]);
 
-  // A to-one include is typed as possibly null. `ProjectMember.person` is a required relation (a
-  // non-null foreign key), so no such row exists; one is dropped rather than asserted.
-  const memberships = membershipRows.flatMap((row) => (row.person ? [{ ...row, person: row.person }] : []));
-  const areaMembers = areaMemberRows.flatMap((row) => (row.person ? [{ ...row, person: row.person }] : []));
-
-  /**
-   * Every framing this page draws, gathered before a single query is issued.
-   *
-   * A framing may say "on a phone, use this other picture entirely", and those ids sit in a JSONB column no
-   * relation can join — so the alternates need their own read. All three groups are collected first because
-   * every step between them is pure computation on rows already in hand.
-   *
-   * ⚠ RESOLVED HERE RATHER THAN IN `loadArea`, which `generateMetadata` shares: a share card has no
-   * breakpoints, so it must not pay for a second query to produce one.
-   */
-  const projectFramings = projects.map((project) => coverFraming(project.coverScreens));
-  const areaFraming = coverFraming(area.coverScreens);
-
-  const membershipScanTruncated = memberships.length > MEMBERSHIP_SCAN_LIMIT;
-  const scanned = memberships.slice(0, MEMBERSHIP_SCAN_LIMIT);
-
-  // De-duplicate to people, counting how many projects in THIS area each one is on. First-seen order
-  // is the query's order, which is the curated people order.
+  const memberships = membershipRows.flatMap((row) => (row.person ? [{ personId: row.personId, person: row.person }] : []));
+  const membershipsTruncated = memberships.length > MEMBERSHIP_SCAN_LIMIT;
   const peopleById = new Map<string, { person: PersonCardRow; projectCount: number; role: string | null }>();
-  for (const row of areaMembers) {
-    peopleById.set(row.personId, { person: row.person, projectCount: 0, role: row.role });
+  for (const row of areaMemberRows) {
+    if (row.person) peopleById.set(row.personId, { person: row.person, projectCount: 0, role: row.role });
   }
-  for (const row of scanned) {
+  for (const row of memberships.slice(0, MEMBERSHIP_SCAN_LIMIT)) {
     const existing = peopleById.get(row.personId);
     if (existing) existing.projectCount += 1;
     else peopleById.set(row.personId, { person: row.person, projectCount: 1, role: null });
   }
-  const people = [...peopleById.values()];
-
-  /**
-   * The same for the PORTRAITS, once the scan has been reduced to the people actually shown.
-   *
-   * After the de-duplication rather than over `scanned`, so a researcher on four projects in this area
-   * contributes their framing once instead of four times. The cast is `coverFraming`'s, for a portrait —
-   * the reasoning beside it applies unchanged.
-   */
-  const personFramings = people.map(
-    ({ person }) => (person.photoScreens ?? null) as unknown as ScreenFraming | null
+  const englishPeople = [...peopleById.values()];
+  const translatedPeople = await translateRecords(
+    locale,
+    englishPeople.map(({ person }) => person),
+    RECORD_FIELDS.person
   );
+  const people = englishPeople.map((entry, index) => {
+    const translated = translatedPeople[index];
+    return { ...entry, person: translated?.value ?? entry.person, english: translated ? !translated.translated : false };
+  });
 
-  /**
-   * ⚠ ONE QUERY FOR THE COVER, THE PROJECTS AND THE PORTRAITS — not three. `framingAssets` is variadic
-   * exactly so a page asks once; three awaited calls in a row were three SERIAL round trips, and keeping
-   * three maps apart bought nothing, since an asset id is unique and `withBaseAsset` still folds each
-   * picture's own base in where it is used. Called unconditionally because it costs NO query at all when
-   * nothing is framed, which is nearly always — guarding it per record is how one record ends up guarded
-   * wrongly (lib/media/framing.ts).
-   */
-  const framingMedia = await framingAssets(areaFraming, ...projectFramings, ...personFramings);
+  const position = allAreas.findIndex((other) => other.id === area.id);
+  const otherRows = allAreas.filter((other) => other.id !== area.id);
+  const translatedOthers = await translateRecords(locale, otherRows, RECORD_FIELDS.researchArea);
+  const others = otherRows.map((other, index) => {
+    const translated = translatedOthers[index];
+    return {
+      ...(translated?.value ?? other),
+      number: allAreas.indexOf(other) + 1,
+      english: translated ? !translated.translated : false
+    };
+  });
 
-  const coverPicture = pictureFromMap(
-    area.coverId,
-    areaFraming,
-    withBaseAsset(framingMedia, area.coverId, area.cover)
-  );
+  const areaFraming = framingOf(area.coverScreens);
+  const otherFramings = others.map((other) => framingOf(other.coverScreens));
+  const personFramings = people.map(({ person }) => framingOf(person.photoScreens));
+  const framingMedia = await framingAssets(areaFraming, ...otherFramings, ...personFramings);
 
-  const projectTotal = area.projects;
-  const publicationTotal = area.publications;
-  const projectsHidden = Math.max(0, projectTotal - projects.length);
-  const publicationsHidden = Math.max(0, publicationTotal - publications.length);
-
-  const relatedIsComputed = sharingAreas.length > 0;
-  const relatedPool = relatedIsComputed ? sharingAreas : otherAreas;
-  /** Both queries took one row more than the cap, so this is a fact and gets said on screen below. */
-  const relatedTruncated = relatedPool.length > RELATED_LIMIT;
-
-  const relatedItems: RelatedItem[] = relatedPool.slice(0, RELATED_LIMIT).map((other) => ({
-    href: `/research/${other.slug}`,
-    kind: "Research area",
-    title: other.title,
-    // Truncated on the SERVER: a CSS line clamp hides the tail from sighted readers while leaving it
-    // in the accessibility tree, so the two disagree about what the card says.
-    summary: other.summary ? truncateWords(other.summary, 140) : undefined
-  }));
+  const { body, glance } = readAreaBody(area.body);
+  const hasBody = Boolean(body && body.content.length > 0);
+  const isScience = area.slug === SCIENCE_AREA_SLUG;
+  const record = voiceOf(locale, area.inEnglish);
+  const bodyVoice = voiceOf(locale, true);
+  const number = String((position < 0 ? allAreas.length : position) + 1).padStart(2, "0");
+  const titleId = "area-title";
+  const peopleId = "area-people";
+  const othersId = "area-others";
 
   return (
-    <>
-      <PageHero
-        // The dark band is for an area with a photograph behind it; without one the light tone keeps
-        // the page from opening on a flat rectangle. PageHero treats `media` differently in each.
-        tone={area.cover ? "dark" : "light"}
-        eyebrow="Research area"
-        title={area.title}
-        description={area.summary?.trim() || undefined}
-        media={area.cover}
-        picture={coverPicture}
-        breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "Research", href: "/research" },
+    <div className="ds-page">
+      <StageHero
+        crumbsLabel={messages.shared.breadcrumbs.label}
+        crumbs={[
+          { name: messages.common.home, href: "/" },
+          { name: text.crumb, href: "/research" },
           { name: area.title, href: `/research/${area.slug}` }
         ]}
-        meta={
-          <>
-            <span className="tabular-nums">
-              {projectTotal} {projectTotal === 1 ? "project" : "projects"}
-            </span>
-            <span className="tabular-nums">
-              {publicationTotal} {publicationTotal === 1 ? "publication" : "publications"}
-            </span>
-            {/* The researcher count is omitted when the membership scan hit its cap: a number in a
-                hero has no room for the caveat that would make an undercount honest, and the people
-                section below states the cap where it applies. */}
-            {people.length > 0 && !membershipScanTruncated ? (
-              <span className="tabular-nums">
-                {people.length} {people.length === 1 ? "researcher" : "researchers"}
-              </span>
-            ) : null}
-          </>
+        eyebrow={<span lang={lang("research.area.eyebrow")}>{fill(text.area.eyebrow, { number })}</span>}
+        title={
+          <span lang={record.lang} dir={record.dir} data-lang-frame={record.frame}>
+            {area.title}
+          </span>
         }
-      />
+        titleId={titleId}
+        deck={
+          area.summary ? (
+            <span lang={record.lang} dir={record.dir} data-lang-frame={record.frame}>
+              {area.summary}
+            </span>
+          ) : undefined
+        }
+        mandala="page"
+        media={
+          area.cover ? (
+            <MediaFrame
+              media={area.cover}
+              picture={pictureFromMap(area.coverId, areaFraming, withBaseAsset(framingMedia, area.coverId, area.cover))}
+              ratio="a43"
+              credit={area.cover.credit || undefined}
+              sizes="(min-width: 1024px) 520px, 100vw"
+              priority
+            />
+          ) : undefined
+        }
+      >
+        <AreaCountPills
+          slug={area.slug}
+          projects={area.projects}
+          publications={area.publications}
+          locale={locale}
+          text={text}
+          night
+        />
+      </StageHero>
 
-      {/* The body. `ProseArticle` holds it to the 68ch reading measure and renders NOTHING when the
-          document is empty — no fallback copy, because the hero has already said what this area is. */}
-      <div className="shell py-4">
-        <ProseArticle value={area.body} />
-      </div>
+      {hasBody || glance || isScience ? (
+        <section className="ds-band">
+          <div className="ds-wrap ds-grid is-top">
+            {hasBody ? (
+              <div className="ds-c7 ds-area-body" lang={bodyVoice.lang} dir={bodyVoice.dir} data-lang-frame={bodyVoice.frame}>
+                <RichText value={body} variant="ds" strings={richTextStrings(locale, messages)} />
+              </div>
+            ) : null}
+            {glance || isScience ? (
+              <aside className="ds-c5 ds-side">
+                {glance ? (
+                  <div className="ds-card ds-stack ds-g20">
+                    <p className="ds-eyebrow" lang={lang("research.area.atAGlance")}>
+                      {text.area.atAGlance}
+                    </p>
+                    <dl className="ds-kv" lang={bodyVoice.lang} dir={bodyVoice.dir} data-lang-frame={bodyVoice.frame}>
+                      {glance.facts.map((fact) => (
+                        <Fragment key={fact.label}>
+                          <dt>{fact.label}</dt>
+                          <dd>{fact.value}</dd>
+                        </Fragment>
+                      ))}
+                    </dl>
+                  </div>
+                ) : null}
+                {isScience ? (
+                  <a className="ds-sci" href={kalaVigyanHref(SCIENCE_PAGE)}>
+                    <span className="ds-ring">
+                      <FlaskConical aria-hidden="true" className="ds-ic" />
+                    </span>
+                    <span className="ds-stack ds-g4 ds-grow">
+                      <span className="ds-eyebrow is-plain" lang={lang("research.index.scienceName")}>
+                        {text.index.scienceName}
+                      </span>
+                      <span className="ds-h4" lang={lang("research.area.scienceTitle")}>
+                        {text.area.scienceTitle}
+                      </span>
+                      <span className="ds-small" lang={lang("research.area.scienceText")}>
+                        {text.area.scienceText}
+                      </span>
+                    </span>
+                    <ArrowUpRight aria-hidden="true" className="ds-ic ds-flip" />
+                  </a>
+                ) : null}
+              </aside>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
-      <section id="projects" data-anchor="" className="shell py-16 md:py-24">
-        <Reveal>
-          <SectionHeading
-            title="Projects in this area"
-            description="Work published under this strand, featured first and then most recently started."
-            link={
-              projectTotal > 0
-                ? {
-                    href: `/projects?area=${encodeURIComponent(area.slug)}`,
-                    label: `All ${projectTotal} ${projectTotal === 1 ? "project" : "projects"} in this area`
-                  }
-                : undefined
-            }
-            className="mb-10"
-          />
-        </Reveal>
+      {people.length > 0 ? (
+        <section className="ds-band" aria-labelledby={peopleId}>
+          <div className="ds-wrap ds-stack ds-g40">
+            <SectionHead
+              eyebrow={<span lang={lang("research.area.peopleEyebrow")}>{text.area.peopleEyebrow}</span>}
+              title={<span lang={lang("research.area.peopleTitle")}>{text.area.peopleTitle}</span>}
+              titleId={peopleId}
+            />
+            <ul className="ds-pgrid" role="list">
+              {people.map(({ person, projectCount, role, english }, index) => {
+                const voice = voiceOf(locale, english);
+                const roleVoice = voiceOf(locale, true);
+                return (
+                  <li key={person.id}>
+                    <Link className="ds-pcard" href={localizeHref(`/people/${person.slug}`, locale)}>
+                      <div className="ds-media ds-a34">
+                        <MediaImage
+                          media={person.photo}
+                          picture={pictureFromMap(
+                            person.photoId,
+                            personFramings[index],
+                            withBaseAsset(framingMedia, person.photoId, person.photo)
+                          )}
+                          aspect="none"
+                          rounded="none"
+                          sizes="(max-width: 700px) 50vw, 200px"
+                          alt=""
+                        />
+                      </div>
+                      <div className="ds-stack ds-g4">
+                        <h3 className="ds-nm">{person.name}</h3>
+                        {person.designation ? (
+                          <span className="ds-rl is-r1" lang={voice.lang} dir={voice.dir} data-lang-frame={voice.frame}>
+                            {person.designation}
+                          </span>
+                        ) : null}
+                        {role ? (
+                          <span className="ds-rl" lang={roleVoice.lang} dir={roleVoice.dir} data-lang-frame={roleVoice.frame}>
+                            {role}
+                          </span>
+                        ) : null}
+                        {projectCount > 0 ? (
+                          <span className="ds-rl" lang={lang("research.index.projectsLabel")}>
+                            {plural(locale, text.index.projectsLabel, projectCount)}
+                          </span>
+                        ) : null}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            {membershipsTruncated ? (
+              <Link
+                className="ds-lnk"
+                href={localizeHref(`/projects?area=${encodeURIComponent(area.slug)}`, locale)}
+                lang={lang("research.area.peopleMore")}
+              >
+                {text.area.peopleMore}
+                <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
+              </Link>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
-        <CardGrid
-          columns={3}
-          stagger
-          empty={{
-            icon: FolderKanban,
-            headingLevel: 3,
-            title: "No projects have been published in this area yet",
-            description:
-              "No projects are listed for this area. Its publications and people may be listed below."
-          }}
-        >
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} framingMedia={framingMedia} />
-          ))}
-        </CardGrid>
-
-        {projectsHidden > 0 ? (
-          <p className="mt-8 text-sm text-ink-500">
-            Showing {projects.length} of {projectTotal} projects.{" "}
-            <Link
-              href={`/projects?area=${encodeURIComponent(area.slug)}`}
-              className="font-medium text-purple-700 hover:text-purple-800"
-            >
-              See the other {projectsHidden}
-            </Link>
-            .
-          </p>
-        ) : null}
-      </section>
-
-      <section id="publications" data-anchor="" className="shell py-16 md:py-24">
-        <Reveal>
-          <SectionHeading
-            title="Publications"
-            description="Papers, chapters, datasets and patents recorded against this area, newest first."
-            className="mb-10"
-          />
-        </Reveal>
-
-        {publications.length === 0 ? (
-          <EmptyState
-            icon={BookOpen}
-            headingLevel={3}
-            title="No publications have been recorded in this area yet"
-            description="Published work appears here as it is added to the Centre's bibliography."
-          />
-        ) : (
-          <ul className="divide-y divide-line-200 border-y border-line-200">
-            {publications.map((publication) => (
-              <li key={publication.id}>
-                <PublicationRowItem publication={publication} />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {publicationsHidden > 0 ? (
-          <p className="mt-6 text-sm text-ink-500">
-            Showing the {publications.length} most recent of {publicationTotal} publications in this
-            area.{" "}
-            <Link href="/publications" className="font-medium text-purple-700 hover:text-purple-800">
-              Search the full bibliography
-            </Link>
-            .
-          </p>
-        ) : null}
-      </section>
-
-      <section id="people" data-anchor="" className="shell py-16 md:py-24">
-        <Reveal>
-          <SectionHeading
-            title="People working in this area"
-            // Says where the list comes from, because it is derived rather than recorded — see the
-            // header. A reader who knows how it was built can tell what its absences mean.
-            description="The people who lead and work in this area, then the teams of its published projects."
-            className="mb-10"
-          />
-        </Reveal>
-
-        <CardGrid
-          columns={4}
-          stagger
-          empty={{
-            icon: Users,
-            headingLevel: 3,
-            title: "No people are listed against this area yet",
-            description:
-              "Names appear here once the area lists its people, or a published project in it has a published team member."
-          }}
-        >
-          {people.map(({ person, projectCount, role }, index) => (
-            <EntityCard
-              key={person.id}
-              href={`/people/${person.slug}`}
-              media={person.photo}
-              /* Nothing framed resolves to a single band, which `MediaImage` ignores — so an unframed
-                 portrait renders exactly as it did before the column existed. */
-              picture={pictureFromMap(
-                person.photoId,
-                personFramings[index],
-                withBaseAsset(framingMedia, person.photoId, person.photo)
-              )}
-              variant="portrait"
-              title={person.name}
-              eyebrow={person.designation?.trim() || undefined}
-              description={person.department?.trim() || undefined}
-              meta={
-                <span className="tabular-nums">
-                  {[
-                    role,
-                    projectCount > 0
-                      ? `${projectCount} ${projectCount === 1 ? "project" : "projects"} in this area`
-                      : null
-                  ]
-                    .filter(Boolean)
-                    .join(" · ") || "Works in this area"}
-                </span>
+      {others.length > 0 ? (
+        <section className="ds-band is-tint" aria-labelledby={othersId}>
+          <div className="ds-wrap ds-stack ds-g40">
+            <SectionHead
+              eyebrow={<span lang={lang("research.area.othersEyebrow")}>{text.area.othersEyebrow}</span>}
+              title={
+                others.length === 2 ? (
+                  <span lang={lang("research.area.othersTwo")}>{text.area.othersTwo}</span>
+                ) : (
+                  <span lang={lang("research.area.othersTitle")}>{text.area.othersTitle}</span>
+                )
+              }
+              titleId={othersId}
+              action={
+                <Link className="ds-btn is-gho" href={localizeHref("/research", locale)} lang={lang("research.area.allAreas")}>
+                  {text.area.allAreas}
+                  <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
+                </Link>
               }
             />
-          ))}
-        </CardGrid>
-
-        {membershipScanTruncated ? (
-          <p className="mt-8 text-sm text-ink-500">
-            This list is worked out from the first {MEMBERSHIP_SCAN_LIMIT} project memberships in this
-            area, so a few more people may work in it than are shown here. Each project page lists its
-            own full team.
-          </p>
-        ) : null}
-      </section>
-
-      {/*
-        The heading CHANGES with the list, because the two lists are different claims: one is "these
-        areas share a researcher with this one", the other is "nothing shares a researcher, so here is
-        the rest of the Centre". `RelatedContent` renders nothing at all when both come back empty — on
-        a site with exactly one research area, an "Other research areas" heading over an empty grid
-        would be the only thing this section could say, and it would be worse than silence.
-
-        The stopping point is stated rather than left to look like the end of the archive (contract
-        §1.6): both queries took one row more than the cap, so `relatedTruncated` is a fact.
-      */}
-      <RelatedContent
-        className="shell py-16 md:py-24"
-        heading={
-          relatedIsComputed ? "Areas that share researchers with this one" : "Other research areas"
-        }
-        description={
-          relatedIsComputed
-            ? "Worked out from the people on this area's projects: each of these areas has at least one researcher in common with it."
-            : "No other area currently shares a researcher with this one. These are the Centre's other strands of work."
-        }
-        items={relatedItems}
-        link={{ href: "/research", label: "All research areas" }}
-        more={
-          relatedTruncated
-            ? {
-                note: relatedIsComputed
-                  ? `More than these ${RELATED_LIMIT} areas share a researcher with this one.`
-                  : `The Centre has more than these ${RELATED_LIMIT} other areas.`,
-                href: "/research",
-                label: "See every research area"
-              }
-            : undefined
-        }
-      />
-
-      <section className="shell pb-20 md:pb-28">
-        <div className="section-band flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
-          <div>
-            <h2 className="display-title text-xl sm:text-2xl">Looking for something specific?</h2>
-            <p className="prose-measure mt-2 text-sm leading-relaxed text-ink-500">
-              Every project, paper and person at the Centre is listed and searchable, across all of its
-              research areas.
-            </p>
+            <ul className="ds-cols2" role="list">
+              {others.map((other, index) => {
+                const voice = voiceOf(locale, other.english);
+                const cardTitleId = `area-card-${other.slug}`;
+                return (
+                  <li key={other.id}>
+                    <Link
+                      className="ds-card ds-area"
+                      href={localizeHref(`/research/${other.slug}`, locale)}
+                      aria-labelledby={cardTitleId}
+                    >
+                      {other.cover ? (
+                        <MediaFrame
+                          media={other.cover}
+                          picture={pictureFromMap(
+                            other.coverId,
+                            otherFramings[index],
+                            withBaseAsset(framingMedia, other.coverId, other.cover)
+                          )}
+                          ratio="a169"
+                          credit={other.cover.credit || undefined}
+                          sizes="(min-width: 1024px) 600px, 100vw"
+                        />
+                      ) : null}
+                      <div className="ds-pad ds-stack ds-g12">
+                        <span className="ds-area-n" lang={lang("research.index.area")}>
+                          {fill(text.index.area, { number: String(other.number).padStart(2, "0") })}
+                        </span>
+                        <h3 id={cardTitleId} className="ds-h3" lang={voice.lang} dir={voice.dir} data-lang-frame={voice.frame}>
+                          {other.title}
+                        </h3>
+                        {other.summary ? (
+                          <p className="ds-p ds-muted" lang={voice.lang} dir={voice.dir} data-lang-frame={voice.frame}>
+                            {other.summary}
+                          </p>
+                        ) : null}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <LinkButton
-            href="/research"
-            variant="secondary"
-            icon={Microscope}
-            iconPosition="start"
-          >
-            Browse every research area
-          </LinkButton>
-        </div>
-      </section>
-    </>
-  );
-}
-
-/**
- * A year range as a person would write it.
- *
- * Rendered in UTC: `startedOn` and `endedOn` are calendar dates rather than instants, and formatting a
- * stored midnight in a zone west of UTC moves it back a day — which for a January start moves it back
- * a YEAR.
- */
-function yearOf(value: Date | null): string | null {
-  if (!value) return null;
-  const year = value.getUTCFullYear();
-  return Number.isFinite(year) ? String(year) : null;
-}
-
-function periodOf(project: ProjectCardRow): string | null {
-  const from = yearOf(project.startedOn);
-  const to = yearOf(project.endedOn);
-  if (from && to) return from === to ? from : `${from}–${to}`;
-  if (from) return project.state === "COMPLETED" ? from : `${from}–`;
-  return to;
-}
-
-function ProjectCard({
-  project,
-  framingMedia
-}: {
-  project: ProjectCardRow;
-  /**
-   * The page's alternate photographs, keyed by asset id — NOT the cover itself, which arrives on the row.
-   * Empty unless somebody has framed a cover, which is nearly always.
-   */
-  framingMedia: Record<string, MediaLike | undefined>;
-}) {
-  const stage = STAGE[project.state];
-  const period = periodOf(project);
-  const summary = project.tagline?.trim() || project.summary?.trim() || "";
-
-  return (
-    <EntityCard
-      href={`/projects/${project.slug}`}
-      media={project.cover}
-      /* A bucket whose photograph is missing from the map INHERITS rather than blanking the cover, which
-         is exactly the rule `pictureFromMap` owns so no call site writes its own `assetOf`. */
-      picture={pictureFromMap(
-        project.coverId,
-        coverFraming(project.coverScreens),
-        withBaseAsset(framingMedia, project.coverId, project.cover)
-      )}
-      title={project.title}
-      description={summary ? truncateWords(summary, 170) : undefined}
-      meta={
-        <>
-          <Badge tone={stage.tone} icon={stage.icon} size="sm">
-            {stage.label}
-          </Badge>
-          {period ? <span className="tabular-nums">{period}</span> : null}
-        </>
-      }
-      footer={
-        // Renders nothing at all when progress is 0 — "not tracked" and "not started" are different
-        // claims and only one of them is true (components/site/ProjectProgress.tsx).
-        <ProjectProgress progress={project.progress} projectTitle={project.title} size="sm" />
-      }
-    />
-  );
-}
-
-/**
- * One publication, as a row.
- *
- * The TITLE is the link and the row is not: the author line and the venue are text a reader copies out
- * of a bibliography, and a whole-row link makes selecting them a navigation instead.
- */
-function PublicationRowItem({ publication }: { publication: PublicationRow }) {
-  const venue = publicationDisplayVenue(publication);
-
-  return (
-    <article className="flex flex-col gap-2 py-5 sm:flex-row sm:items-baseline sm:gap-6">
-      <p className="shrink-0 font-display text-sm font-semibold tabular-nums text-ink-500 sm:w-16">
-        {publication.year}
-      </p>
-
-      <div className="min-w-0 flex-1">
-        <h3 className="text-base font-semibold leading-snug text-ink-900">
-          <Link
-            href={`/publications/${publication.slug}`}
-            className="rounded transition-colors hover:text-purple-700"
-          >
-            {publication.title}
-          </Link>
-        </h3>
-
-        <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{publication.authorLine}</p>
-
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-ink-500">
-          <Badge size="sm">{KIND_LABEL[publication.kind]}</Badge>
-          {venue ? <span>{venue}</span> : null}
-        </div>
-      </div>
-
-      <ArrowRight
-        aria-hidden="true"
-        className="hidden h-4 w-4 shrink-0 self-center text-ink-300 sm:block"
-      />
-    </article>
+        </section>
+      ) : null}
+    </div>
   );
 }

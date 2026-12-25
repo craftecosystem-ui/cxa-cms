@@ -108,3 +108,17 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.cxa-orbit-seat {
+  left: var(--px);
+  top: var(--py);
+  translate: calc(var(--px) * -1) -50%;
+}
+
+@media (min-width: 640px) {
+  .cxa-orbit-seat {
+    left: var(--x);
+    top: var(--y);
+    translate: -50% -50%;
+  }
+}

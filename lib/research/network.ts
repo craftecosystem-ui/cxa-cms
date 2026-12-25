@@ -13,7 +13,7 @@ import type {
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import type { PersonKind } from "@/lib/enums";
-import { translateRecords } from "@/lib/i18n/content";
+import { loadTranslations, recordSources, translateRecord, translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isRtl, localizeHref, type Locale } from "@/lib/i18n/locales";
@@ -40,6 +40,20 @@ const MOTIF_BY_SLUG: Record<string, AreaMotifKind> = {
   "toolkit-research-assessment-and-augmentation": "charkha"
 };
 const MODES: readonly NetworkLayoutName[] = ["wide", "mid", "tall"];
+
+async function translateProjectsAndRoles<
+  P extends { title: string; tagline: string | null; summary: string | null },
+  M extends { role: string | null }
+>(locale: Locale, projectRows: readonly P[], memberRows: readonly M[]) {
+  const book = await loadTranslations(locale, [
+    ...recordSources(projectRows, RECORD_FIELDS.project),
+    ...recordSources(memberRows, RECORD_FIELDS.projectMember)
+  ]);
+  return {
+    projects: projectRows.map((row) => translateRecord(book, row, RECORD_FIELDS.project)),
+    roles: memberRows.map((row) => translateRecord(book, row, RECORD_FIELDS.projectMember))
+  };
+}
 
 export interface NetworkFace {
   key: string;
@@ -124,7 +138,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
           .where((project) => project.researchArea.some(live))
           .orderBy([(project) => project.sortOrder.asc(), (project) => project.title.asc(), (project) => project.id.asc()])
           .limit(PROJECT_LIMIT + 1)
-          .select("id", "slug", "title", "researchAreaId")
+          .select("id", "slug", "title", "tagline", "summary", "researchAreaId")
           .all(),
         db.orm.public.ProjectMember.where((member) => member.project.some(live))
           .where((member) => member.project.some((project) => project.researchArea.some(live)))
@@ -136,7 +150,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
       ]),
     [[], [], []] as [
       { id: string; slug: string; title: string; summary: string | null }[],
-      { id: string; slug: string; title: string; researchAreaId: string | null }[],
+      { id: string; slug: string; title: string; tagline: string | null; summary: string | null; researchAreaId: string | null }[],
       { projectId: string; personId: string; role: string | null }[]
     ]
   );
@@ -154,11 +168,10 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
   const linkedRows = memberships.filter((row) => personById.has(row.personId));
   if (linkedRows.length === 0) return null;
 
-  const [areas, projects, roles, designations] = await Promise.all([
+  const [areas, { projects, roles }, designations] = await Promise.all([
     translateRecords(locale, areaRows, RECORD_FIELDS.researchArea),
-    translateRecords(locale, projectList, ["title"]),
-    translateRecords(locale, linkedRows, ["role"]),
-    translateRecords(locale, roster.people, ["designation"])
+    translateProjectsAndRoles(locale, projectList, linkedRows),
+    translateRecords(locale, roster.people, RECORD_FIELDS.person)
   ]);
 
   const rtl = isRtl(locale);
@@ -249,10 +262,8 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
   };
 
   const workOf = (person: RosterPerson): NetworkText | null => {
-    const known = rolesOfPerson.get(person.id) ?? [];
-    if (known.length > 0) {
-      return { text: known.map((entry) => entry.text).join(" · "), ...english(known.every((entry) => entry.translated)) };
-    }
+    const known = (rolesOfPerson.get(person.id) ?? []).filter((entry) => entry.translated);
+    if (known.length > 0) return { text: known.map((entry) => entry.text).join(" · ") };
     const interests = person.researchInterests.slice(0, 2);
     if (interests.length > 0) return { text: interests.join(" · "), ...english(false) };
     return designationText(person);

@@ -1472,6 +1472,17 @@
     border-radius: 20px;
   }
 
+  .ds-grid.is-top {
+    align-items: start;
+  }
+
+  .ds-area-body .ds-prose > p:first-child {
+    margin-block-end: 28px;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
   .ds-area-n {
     font: 800 0.9375rem/1 var(--ds-sans);
     letter-spacing: 0.16em;
@@ -3369,7 +3380,8 @@
       font-size: 1.125rem;
     }
 
-    .ds-lead {
+    .ds-lead,
+    .ds-area-body .ds-prose > p:first-child {
       font-size: 1.0625rem;
     }
 

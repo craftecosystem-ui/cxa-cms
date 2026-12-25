@@ -12,7 +12,9 @@ export const RECORD_FIELDS = {
   craft: ["name", "summary"],
   craftRegion: ["name"],
   navigationItem: ["label"],
-  page: ["title", "seoTitle", "seoDescription"]
+  page: ["title", "seoTitle", "seoDescription"],
+  project: ["title", "tagline", "summary"],
+  projectMember: ["role"]
 } as const satisfies Record<string, readonly string[]>;
 
 export type TranslatableRecord = keyof typeof RECORD_FIELDS;

@@ -3,7 +3,9 @@ import "@/components/site/ds/design-system.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, FlaskConical } from "lucide-react";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 
+import { AreaCountPills } from "@/components/site/ds/AreaCountPills";
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { MediaFrame } from "@/components/site/ds/MediaFrame";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
@@ -12,7 +14,7 @@ import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
-import { fill, formatCount, plural } from "@/lib/i18n/format";
+import { fill } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isRtl, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey, type Messages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -21,7 +23,7 @@ import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_FIGURE } from "@/lib/media/select";
 import { prerenderSafe } from "@/lib/prerender";
-import { areaCounts, type AreaCount } from "@/lib/research/area-counts";
+import { readAreaBody } from "@/lib/research/at-a-glance";
 import { SCIENCE_AREA_SLUG } from "@/lib/research/science-area";
 import { pageMetadata } from "@/lib/seo";
 
@@ -51,7 +53,7 @@ export default async function ResearchIndexPage() {
         db.orm.public.ResearchArea.where(live)
         .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc(), (area) => area.id.asc()])
         .limit(AREA_LIMIT)
-        .select("id", "slug", "title", "summary", "coverId", "coverScreens")
+        .select("id", "slug", "title", "summary", "body", "coverId", "coverScreens")
         .include("cover", (cover) => cover.with(MEDIA_FIGURE))
         .include("projects", (projects) => projects.where(live).count())
         .include("publications", (publications) => publications.where(live).count())
@@ -134,37 +136,12 @@ type AreaRowData = Awaited<ReturnType<typeof localizeAreas<{
   slug: string;
   title: string;
   summary: string | null;
+  body: JsonValue | null;
   coverId: string | null;
   cover: (Parameters<typeof withBaseAsset>[2] & { credit?: string | null }) | null;
   projects: number;
   publications: number;
 }>>>[number];
-
-function CountPill({
-  count,
-  word,
-  label,
-  locale
-}: {
-  count: AreaCount;
-  word: string;
-  label: string;
-  locale: Locale;
-}) {
-  const body = (
-    <>
-      <b>{formatCount(locale, count.count)}</b>
-      <span>{word}</span>
-    </>
-  );
-  if (!count.href) return <span className="ds-count">{body}</span>;
-  return (
-    <Link className="ds-count" href={localizeHref(count.href, locale)} aria-label={label}>
-      {body}
-      <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
-    </Link>
-  );
-}
 
 function AreaRow({
   area,
@@ -184,7 +161,9 @@ function AreaRow({
   const recordLang = area.inEnglish ? "en" : undefined;
   const recordDir = recordLang && isRtl(locale) ? "ltr" : undefined;
   const recordFrame = recordLang ? "" : undefined;
-  const counts = areaCounts(area.slug, { projects: area.projects, publications: area.publications });
+  const note = readAreaBody(area.body).glance?.note ?? null;
+  const noteLang = locale === DEFAULT_LOCALE ? undefined : "en";
+  const noteDir = noteLang && isRtl(locale) ? "ltr" : undefined;
   const titleId = `area-${area.slug}`;
   const href = localizeHref(`/research/${area.slug}`, locale);
   const hasCover = Boolean(area.cover);
@@ -213,20 +192,18 @@ function AreaRow({
             {area.summary}
           </p>
         ) : null}
-        <div className="ds-counts">
-          <CountPill
-            count={counts.projects}
-            locale={locale}
-            word={plural(locale, text.index.projects, area.projects)}
-            label={plural(locale, text.index.projectsLabel, area.projects)}
-          />
-          <CountPill
-            count={counts.publications}
-            locale={locale}
-            word={plural(locale, text.index.publications, area.publications)}
-            label={plural(locale, text.index.publicationsLabel, area.publications)}
-          />
-        </div>
+        {note ? (
+          <p lang={noteLang} dir={noteDir} data-lang-frame={noteLang ? "" : undefined} className="ds-meta">
+            {note}
+          </p>
+        ) : null}
+        <AreaCountPills
+          slug={area.slug}
+          projects={area.projects}
+          publications={area.publications}
+          locale={locale}
+          text={text}
+        />
         <Link className="ds-lnk" href={href} aria-describedby={titleId}>
           {text.card.explore}
           <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
