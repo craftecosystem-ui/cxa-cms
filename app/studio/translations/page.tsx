@@ -9,6 +9,7 @@ import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { pagePath } from "@/lib/pages";
 import { docText, isRichDoc, needsTranslation, sourceKey, type SourceKind } from "@/lib/i18n/content";
+import { descriptionSources, readDescription } from "@/lib/i18n/descriptions";
 import { PREFIXED_LOCALES, TRANSLATED_PAGES } from "@/lib/i18n/locales";
 import { sectionStrings } from "@/lib/i18n/sections";
 import { parseSectionData } from "@/lib/sections/schema";
@@ -90,6 +91,13 @@ class RowCollector {
     }
     this.rows.push({ key: `${this.prefix}-${this.rows.length}`, label, entry });
   }
+
+  /** A record's description as its page looks it up: the text, and an area's At a glance lines. */
+  addDescription(name: string, value: unknown, card = false): void {
+    for (const ref of descriptionSources(readDescription(value, card))) {
+      this.add(`${name} · ${ref.kind === "DOC" ? "Description" : "At a glance"}`, ref.kind, ref.value);
+    }
+  }
 }
 
 export default async function StudioTranslationsPage({
@@ -108,7 +116,7 @@ export default async function StudioTranslationsPage({
   const translatedSlugs = TRANSLATED_PAGES.map((path) => (path === "/" ? "" : path.slice(1)));
 
   const now = new Date();
-  const [settings, navigation, announcements, pages, people, areas, crafts, regions, focusRow] = await Promise.all([
+  const [settings, navigation, announcements, pages, people, areas, projects, crafts, regions, focusRow] = await Promise.all([
     getSettings(),
     db.orm.public.NavigationItem.where({ isVisible: true })
       .orderBy([(item) => item.location.asc(), (item) => item.position.asc(), (item) => item.label.asc()])
@@ -135,7 +143,11 @@ export default async function StudioTranslationsPage({
       .all(),
     db.orm.public.ResearchArea.where(liveStatusWhere())
       .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc()])
-      .select("title", "summary")
+      .select("title", "summary", "body")
+      .all(),
+    db.orm.public.Project.where(liveStatusWhere())
+      .orderBy([(project) => project.sortOrder.asc(), (project) => project.title.asc()])
+      .select("title", "tagline", "summary", "body")
       .all(),
     db.orm.public.Craft.where(liveStatusWhere())
       .orderBy((craft) => craft.name.asc())
@@ -240,12 +252,29 @@ export default async function StudioTranslationsPage({
   for (const area of areas) {
     research.add(`${area.title} · Title`, "TEXT", area.title);
     research.add(`${area.title} · Summary`, "TEXT", area.summary);
+    research.addDescription(area.title, area.body, true);
   }
   groups.push({
     id: "research",
     title: "Research areas",
-    description: "An area's card shows in a language once its title and summary are both translated into it.",
+    description:
+      "An area's card shows in a language once its title and summary are both translated into it, and its page's description and At a glance card once every line of them is.",
     sections: [{ heading: null, anchor: null, rows: research.rows }]
+  });
+
+  const projectRows = new RowCollector("projects", false);
+  for (const project of projects) {
+    projectRows.add(`${project.title} · Title`, "TEXT", project.title);
+    projectRows.add(`${project.title} · Tagline`, "TEXT", project.tagline);
+    projectRows.add(`${project.title} · Summary`, "TEXT", project.summary);
+    projectRows.addDescription(project.title, project.body);
+  }
+  groups.push({
+    id: "projects",
+    title: "Projects",
+    description:
+      "A project's card shows in a language once its title, tagline and summary are all translated into it; its page's description follows once the description is translated too.",
+    sections: [{ heading: null, anchor: null, rows: projectRows.rows }]
   });
 
   const craftRows = new RowCollector("crafts", false);

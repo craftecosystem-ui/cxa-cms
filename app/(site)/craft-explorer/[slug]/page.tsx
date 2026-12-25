@@ -390,7 +390,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
           <div className="ds-c7 ds-stack ds-g40">
             {hasBody ? (
               <div {...voiceOf(locale, true)}>
-                <RichText value={doc} variant="ds" strings={richTextStrings(locale, messages)} />
+                <RichText value={doc} variant="ds" strings={richTextStrings(locale, messages)} locale={locale} />
               </div>
             ) : null}
 

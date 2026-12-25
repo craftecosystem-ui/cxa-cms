@@ -363,7 +363,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             {lede || hasBody ? (
               <div className="ds-stack ds-g24" {...record}>
                 {lede ? <p className="ds-lead">{lede}</p> : null}
-                {hasBody ? <RichText value={body} variant="ds" strings={richTextStrings(locale, messages)} /> : null}
+                {hasBody ? <RichText value={body} variant="ds" strings={richTextStrings(locale, messages)} locale={locale} /> : null}
               </div>
             ) : null}
 

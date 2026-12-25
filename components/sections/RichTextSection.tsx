@@ -228,7 +228,7 @@ export async function RichTextSection({ data, section, resolved, locale = DEFAUL
   const bodyFor = (className: string) =>
     hasBody ? (
       <div className={className}>
-        <RichText value={doc} strings={strings} />
+        <RichText value={doc} strings={strings} locale={locale} />
       </div>
     ) : null;
 

@@ -144,7 +144,7 @@ function Passage({ block, data, locale, centre }: { block: SkinBlock; data: Sect
       {heading ? <h2 className="ds-h3">{heading}</h2> : null}
       {isEmptyRichText(doc) ? null : (
         <div className={cn(centre === false && "ds-cms-long")}>
-          <RichText value={doc} variant="ds" strings={richTextStrings(locale, messagesFor(locale))} />
+          <RichText value={doc} variant="ds" strings={richTextStrings(locale, messagesFor(locale))} locale={locale} />
         </div>
       )}
     </>
@@ -223,7 +223,7 @@ function Between({ block, data, locale, picture }: { block: SkinBlock; data: Sec
       <div className="ds-cms-pic">{picture}</div>
       {isEmptyRichText(doc) ? null : (
         <div className={cn(isShortRichText(doc) && "ds-cms-mid")} {...blockFrame(block)}>
-          <RichText value={doc} variant="ds" strings={richTextStrings(locale, messagesFor(locale))} />
+          <RichText value={doc} variant="ds" strings={richTextStrings(locale, messagesFor(locale))} locale={locale} />
         </div>
       )}
     </div>

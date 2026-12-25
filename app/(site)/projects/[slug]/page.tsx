@@ -31,7 +31,8 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import type { MediaKind } from "@/lib/enums";
-import { translateRecords } from "@/lib/i18n/content";
+import { loadTranslations, recordSources, translateRecord, translateRecords } from "@/lib/i18n/content";
+import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
@@ -45,7 +46,7 @@ import { publicObjectUrl } from "@/lib/media/url";
 import { attachedFilmSettings } from "@/lib/media/video";
 import { projectCards, projectCardSelect } from "@/lib/projects/card";
 import { isLeadRole } from "@/lib/projects/lead";
-import { parseRichText, richTextExcerpt } from "@/lib/richtext";
+import { richTextExcerpt } from "@/lib/richtext";
 import { safeExternalHref } from "@/lib/safe-href";
 import { pageMetadata } from "@/lib/seo";
 import { formatBytes, truncateWords } from "@/lib/utils";
@@ -265,8 +266,19 @@ const loadProject = cache(async (slug: string) => {
 const localizeProject = cache(async (locale: Locale, slug: string) => {
   const project = await loadProject(slug);
   if (!project) return null;
-  const [row] = await translateRecords(locale, [project], RECORD_FIELDS.project);
-  return { ...(row?.value ?? project), inEnglish: row ? !row.translated : false };
+  const english = readDescription(project.body);
+  const book = await loadTranslations(locale, [
+    ...recordSources([project], RECORD_FIELDS.project),
+    ...descriptionSources(english)
+  ]);
+  const row = translateRecord(book, project, RECORD_FIELDS.project);
+  const description = translateDescription(book, english);
+  return {
+    ...row.value,
+    inEnglish: !row.translated,
+    description: description.value.body,
+    descriptionInEnglish: !description.translated
+  };
 });
 
 interface ProjectPageProps {
@@ -282,7 +294,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   return pageMetadata({
     title: project.title,
     description:
-      project.summary?.trim() || project.tagline?.trim() || richTextExcerpt(parseRichText(project.body), 200) || null,
+      project.summary?.trim() || project.tagline?.trim() || richTextExcerpt(project.description, 200) || null,
     path: `/projects/${project.slug}`,
     recordInLanguage: !project.inEnglish,
     image: project.cover,
@@ -401,7 +413,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const awarded = fundingLine(project.fundingAmount, project.fundingCurrency);
   const deck = project.tagline?.trim() || project.summary?.trim() || null;
   const lede = project.tagline?.trim() && project.summary?.trim() ? project.summary.trim() : null;
-  const body = parseRichText(project.body);
+  const body = project.description;
+  const descriptionVoice = voiceOf(locale, project.descriptionInEnglish);
   const hasBody = Boolean(body && body.content.length > 0);
   const progress = Math.max(0, Math.min(100, Math.round(project.progress)));
   const partnerNames = project.partners.slice(0, DETAIL_PARTNERS).map((row) => row.partner.name);
@@ -466,8 +479,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               </p>
             ) : null}
             {hasBody ? (
-              <div {...bodyVoice}>
-                <RichText value={body} variant="ds" strings={richTextStrings(locale, messages)} />
+              <div {...descriptionVoice}>
+                <RichText value={body} variant="ds" strings={richTextStrings(locale, messages)} locale={locale} />
               </div>
             ) : null}
           </div>

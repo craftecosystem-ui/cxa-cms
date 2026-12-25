@@ -17,7 +17,8 @@ import { SectionHead } from "@/components/site/ds/SectionHead";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
-import { translateRecords } from "@/lib/i18n/content";
+import { loadTranslations, recordSources, translateRecord, translateRecords } from "@/lib/i18n/content";
+import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, plural } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
@@ -29,7 +30,6 @@ import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_FIGURE, MEDIA_IMAGE } from "@/lib/media/select";
 import { listablePersonWhere } from "@/lib/people/roster";
-import { readAreaBody } from "@/lib/research/at-a-glance";
 import { SCIENCE_AREA_SLUG } from "@/lib/research/science-area";
 import { pageMetadata } from "@/lib/seo";
 
@@ -64,8 +64,19 @@ const loadArea = cache(async (slug: string) => {
 const localizeArea = cache(async (locale: Locale, slug: string) => {
   const area = await loadArea(slug);
   if (!area) return null;
-  const [row] = await translateRecords(locale, [area], RECORD_FIELDS.researchArea);
-  return row ? { ...row.value, inEnglish: !row.translated } : { ...area, inEnglish: false };
+  const english = readDescription(area.body, true);
+  const book = await loadTranslations(locale, [
+    ...recordSources([area], RECORD_FIELDS.researchArea),
+    ...descriptionSources(english)
+  ]);
+  const row = translateRecord(book, area, RECORD_FIELDS.researchArea);
+  const description = translateDescription(book, english);
+  return {
+    ...row.value,
+    inEnglish: !row.translated,
+    description: description.value,
+    descriptionInEnglish: !description.translated
+  };
 });
 
 interface AreaPageProps {
@@ -185,11 +196,11 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
   const personFramings = people.map(({ person }) => framingOf(person.photoScreens));
   const framingMedia = await framingAssets(areaFraming, ...otherFramings, ...personFramings);
 
-  const { body, glance } = readAreaBody(area.body);
+  const { body, glance } = area.description;
   const hasBody = Boolean(body && body.content.length > 0);
   const isScience = area.slug === SCIENCE_AREA_SLUG;
   const record = voiceOf(locale, area.inEnglish);
-  const bodyVoice = voiceOf(locale, true);
+  const descriptionVoice = voiceOf(locale, area.descriptionInEnglish);
   const number = String((position < 0 ? allAreas.length : position) + 1).padStart(2, "0");
   const titleId = "area-title";
   const peopleId = "area-people";
@@ -246,8 +257,8 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
         <section className="ds-band">
           <div className="ds-wrap ds-grid is-top">
             {hasBody ? (
-              <div className="ds-c7 ds-area-body" {...bodyVoice}>
-                <RichText value={body} variant="ds" strings={richTextStrings(locale, messages)} />
+              <div className="ds-c7 ds-area-body" {...descriptionVoice}>
+                <RichText value={body} variant="ds" strings={richTextStrings(locale, messages)} locale={locale} />
               </div>
             ) : null}
             {glance || isScience ? (
@@ -257,7 +268,7 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
                     <p className="ds-eyebrow" lang={lang("research.area.atAGlance")}>
                       {text.area.atAGlance}
                     </p>
-                    <dl className="ds-kv" {...bodyVoice}>
+                    <dl className="ds-kv" {...descriptionVoice}>
                       {glance.facts.map((fact) => (
                         <Fragment key={fact.label}>
                           <dt>{fact.label}</dt>

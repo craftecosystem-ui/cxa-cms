@@ -1032,6 +1032,14 @@ shows whole in English, its fields under `lang="en"` (`voiceOf`, the shared card
 `tagLang`). A record type with no translated fields (news, events, gallery albums, publications) is
 always English inside the translated page.
 
+A record's description is a unit of its own (`lib/i18n/descriptions.ts`): a project's, and a research
+area's with its At a glance card. It is never one of the record's fields, so a page keeps its translated
+title and summary while the description, until it is translated too, shows in English under `lang="en"`.
+The page, the studio and the data script read it through the one `readDescription` and look it up by
+the document as the page renders it. An area's card is taken out of the document first and looked up
+line by line, its note, labels and values as text, because `readAreaBody` finds it by its English
+heading.
+
 Pages built in the studio are translated per page. `TRANSLATED_PAGES` in `lib/i18n/locales.ts`
 lists those whose blocks are translated: `/`, `/about`, `/research`, `/people`, `/contact`,
 `/craft-explorer`, `/newsletter` and `/privacy`. The studio's Translations screen lists their
@@ -1294,8 +1302,9 @@ document in `lib/sections/schema.ts` tag themselves, and `lib/i18n/sections.ts` 
 beside its data to find them, so a block added later is covered the day it ships. `text(max, help,
 false)` opts a field out (a download category, a region slug). Records have a short list instead,
 `lib/i18n/fields.ts`: a person's designation and department (never the name), a research area's title
-and summary, a craft's name and summary, a region's name, a menu label and a page's title and
-description.
+and summary, a project's title, tagline and summary, a craft's name and summary, a region's name, a
+menu label and a page's title and description. A project's and an area's description are looked up
+beside them, each as a unit of its own (§8.2).
 
 ### 8.8 Whole, or in English
 
@@ -1309,7 +1318,8 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
 - A block listing news, events, publications, projects, files or albums stays English while it has
   rows to show, because those records have no translated fields.
 - A block's site links (every `link()` field) point at the page's language, translated block or not:
-  `/about` becomes `/hi/about` on a Hindi page. Links inside rich text are left as written.
+  `/about` becomes `/hi/about` on a Hindi page. So does a link to a page of the site inside rich
+  text (`RichText`'s `locale`); a link to another site is left as written.
 - Interface text — buttons, labels, empty states, form messages, error pages, the newsletter sign-up —
   lives in `lib/i18n/messages/<area>/<code>.ts`. Each language's file is typed
   `Translation<typeof en>`, a deep partial of the English, so a key English does not have fails
@@ -1346,7 +1356,8 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
 ### 8.9 Editing translations
 
 **Studio → Translations** (editor and above) lists every translatable string of the key pages, the
-menus, the tagline and footer, people's roles, research areas, crafts and regions, each with its English
+menus, the tagline and footer, people's roles, research areas with their descriptions and At a glance
+cards, projects with their descriptions, crafts and regions, each with its English
 read-only beside a field for each served language, with coverage counts per language and a "missing
 only" filter. "Translate this block" in the page builder opens it at that block. Every save goes through
 `route()` and is audited like any other write.
@@ -1355,10 +1366,12 @@ The first translations ship as a data script, `scripts/translate-content-2026-12
 the other content scripts: it reads the English from the database, prints its plan, writes only with
 `--apply`, never overwrites a translation edited in the studio, and audits every row it adds. It holds two
 tables: `ENTRIES`, in Hindi and Bengali, covering the key pages' blocks, the people's roles, the research
-areas, the menus and the tagline; and `NAVIGATION`, in the other twenty languages, covering the navigation
-strings only (the menus, the tagline and the pages' titles and descriptions), generated from the
-translators' files. A string `NAVIGATION` does not cover is shown in English in those twenty languages,
-marked `lang="en"`, until it is translated in the studio.
+areas, the projects, the crafts, the menus and the tagline; and `NAVIGATION`, in the other twenty
+languages, keyed by the same English and generated from the translators' files. A string either table
+does not cover is reported MISSING and shown in English, marked `lang="en"`, until it is translated in
+the studio. A paragraph with a link in it is written whole, each link as `[words](href)`
+(`lib/i18n/paragraphs.ts`), so each language puts the link where its grammar does; the script refuses
+to start if a translation links other addresses than its English.
 
 ### 8.10 Subscriber language
 

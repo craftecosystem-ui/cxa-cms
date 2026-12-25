@@ -66,7 +66,9 @@ import {
   type RichDoc,
   type SourceKind
 } from "../lib/i18n/content";
+import { descriptionSources, readDescription } from "../lib/i18n/descriptions";
 import { LANGUAGES, TRANSLATED_PAGES, type LanguageCode, type PrefixedLocale } from "../lib/i18n/locales";
+import { fromParagraphMarkup, markupLinks, paragraphMarkup, sameLinks } from "../lib/i18n/paragraphs";
 import { sectionStrings } from "../lib/i18n/sections";
 import { parseSectionData } from "../lib/sections/schema";
 import { brandingSettingsSchema, footerSettingsSchema } from "../lib/settings/schema";
@@ -4003,6 +4005,19 @@ for (const [english, translations] of Object.entries(NAVIGATION)) {
   if (NAVIGATION_TABLE.has(key)) throw new Error(`"${english}" is written twice in the navigation table.`);
   NAVIGATION_TABLE.set(key, translations);
 }
+for (const [english, hi, bn] of ENTRIES) {
+  if (markupLinks(english).length === 0) continue;
+  const given: [string, string | undefined][] = [
+    ["hi", hi],
+    ["bn", bn],
+    ...Object.entries(NAVIGATION[english] ?? {})
+  ];
+  for (const [locale, translation] of given) {
+    if (translation !== undefined && !sameLinks(english, translation)) {
+      throw new Error(`The ${locale} translation of "${english.slice(0, 60)}…" does not link what its English links.`);
+    }
+  }
+}
 const used = new Set<string>();
 
 const isScriptLocale = (locale: TableLocale): locale is ScriptLocale =>
@@ -4016,7 +4031,11 @@ function lookup(english: string, locale: TableLocale): string | null {
   return isScriptLocale(locale) ? hit[locale] : (NAVIGATION_TABLE.get(key)?.[locale] ?? null);
 }
 
-/** A rich-text document with every text node translated, or null when any one has no translation. */
+/**
+ * A rich-text document translated, or null when any of it has no translation. A block of linked text is
+ * looked up whole, as the table writes it (lib/i18n/paragraphs.ts), so a link sits where the
+ * language's grammar puts it; any other block is looked up a text node at a time.
+ */
 function translateDoc(node: unknown, locale: TableLocale): unknown {
   if (Array.isArray(node)) {
     const out: unknown[] = [];
@@ -4029,6 +4048,12 @@ function translateDoc(node: unknown, locale: TableLocale): unknown {
   }
   if (!node || typeof node !== "object") return node;
   const record = node as Record<string, unknown>;
+  const markup = paragraphMarkup(record.content);
+  if (markup !== null && needsTranslation(markup)) {
+    const translation = lookup(markup, locale);
+    const content = translation === null ? null : fromParagraphMarkup(record.content, translation);
+    if (content) return { ...record, content };
+  }
   const next: Record<string, unknown> = { ...record };
   if (typeof record.text === "string" && needsTranslation(record.text)) {
     const text = lookup(record.text, locale);
@@ -4083,6 +4108,12 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
   const close = (unit: Unit): void => {
     if (unit.hashes.length > 0) units.push(unit);
   };
+  /** A record's description, its own unit: read and keyed as its page reads it (lib/i18n/descriptions.ts). */
+  const describe = (name: string, value: unknown, card = false): void => {
+    const unit: Unit = { name: `${name} (description)`, hashes: [] };
+    for (const ref of descriptionSources(readDescription(value, card))) add(unit, ref.kind, ref.value, `${name} description`);
+    close(unit);
+  };
 
   const pages = await db.orm.public.Page.where({ deletedAt: null })
     .where((page) => page.slug.in(KEY_PAGES))
@@ -4128,16 +4159,17 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
   }
   for (const area of await db.orm.public.ResearchArea.where(LIVE)
     .orderBy((row) => row.title.asc())
-    .select("slug", "title", "summary")
+    .select("slug", "title", "summary", "body")
     .all()) {
     const unit: Unit = { name: `research area ${area.slug}`, hashes: [] };
     addText(unit, area.title, `research area ${area.slug} title`);
     addText(unit, area.summary, `research area ${area.slug} summary`);
     close(unit);
+    describe(`research area ${area.slug}`, area.body, true);
   }
   for (const project of await db.orm.public.Project.where(LIVE)
     .orderBy([(row) => row.sortOrder.asc(), (row) => row.slug.asc()])
-    .select("slug", "title", "tagline", "summary")
+    .select("slug", "title", "tagline", "summary", "body")
     .include("members", (members) => members.orderBy((row) => row.position.asc()).select("role"))
     .all()) {
     const unit: Unit = { name: `project ${project.slug}`, hashes: [] };
@@ -4145,6 +4177,7 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     addText(unit, project.tagline, `project ${project.slug} tagline`);
     addText(unit, project.summary, `project ${project.slug} summary`);
     close(unit);
+    describe(`project ${project.slug}`, project.body);
     const roles: Unit = { name: `project ${project.slug} (team roles)`, hashes: [] };
     for (const member of project.members) addText(roles, member.role, `project ${project.slug} role`);
     close(roles);

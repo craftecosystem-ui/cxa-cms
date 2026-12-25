@@ -314,7 +314,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             ) : standfirst || hasBody ? (
               <div className="ds-stack ds-g24" data-read-aloud-source="" {...record}>
                 {standfirst ? <p className="ds-lead">{standfirst}</p> : null}
-                {hasBody ? <RichText value={doc} variant="ds" strings={richTextStrings(locale, messages)} /> : null}
+                {hasBody ? <RichText value={doc} variant="ds" strings={richTextStrings(locale, messages)} locale={locale} /> : null}
               </div>
             ) : null}
             {listenable && !usesMdx ? (
