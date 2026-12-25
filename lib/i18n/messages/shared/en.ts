@@ -252,5 +252,15 @@ export const en = {
     previous: "Previous",
     next: "Next",
     page: "Page {page}"
+  },
+  share: {
+    heading: "Share",
+    on: "Share on {name} (opens in a new tab)",
+    email: "Share by email",
+    copy: "Copy link",
+    copied: "Link copied",
+    copyFailed: "The link could not be copied",
+    copyFailedText: "Copy it from the address bar: {url}",
+    native: "Share with an app"
   }
 };
