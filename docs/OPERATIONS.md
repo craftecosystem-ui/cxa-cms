@@ -655,7 +655,7 @@ job changes the subject, and the role then refuses it.
    It finds the database signed and applies Prisma 8's planned migrations only, which is none.
 3. **Then write the release's content, in this order.** Run each script first as a preview, without
    `--apply`, and read it through, then run it again with `--apply`. Run them from a checkout of `main`,
-   with production's `DATABASE_URL` (and, for the second, the media library's `S3_*`) passed on the
+   with production's `DATABASE_URL` (and, for the second and fifth, the media library's `S3_*`) passed on the
    command line, never from `.env`. They run on Prisma 8, so they come after signing, and each one
    builds on what the one before it leaves.
    1. `npx tsx scripts/fix-content-2026-12-24.ts`: the album, event-subtitle and About FAQ fixes.
@@ -663,8 +663,14 @@ job changes the subject, and the role then refuses it.
       Workshops, their photographs, the Dabu craft and the copy pass. The photographs are not in the
       repository; `<folder>` is where they were handed over.
    3. `npx tsx scripts/content-2026-12-25-about-copy.ts`: the About page's copy.
-   4. The research areas' copy, from the redesign: its script goes here, after the About copy.
-   5. The research network's projects and members: its script goes here, before the translations.
+   4. `npx tsx scripts/content-2026-12-25-research-areas.ts`: each research area's shorter summary and
+      its "At a glance" section, which the area page draws as a card. It accepts each summary as it
+      stands today or as the workshops script leaves it.
+   5. `npx tsx scripts/content-2026-12-25-research-network.ts --pictures <folder>`: the seventeen
+      projects behind the Research page's network, each in its research area with its team and their
+      roles, and seventeen framed portraits. `<folder>` holds the two photographs cut from the December
+      2026 monthly report; two other covers are Workshop 4 photographs, so it comes after step 2. A
+      person it names that the database does not hold stops it before anything is written.
    6. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
       script**: it translates the English every step above leaves, and run earlier it would translate
       English that is about to change, rows that would never be shown.
