@@ -10,7 +10,7 @@ export const sa: Translation<typeof en> = {
     aims: {
       preserve: "संरक्षतु",
       understand: "अवगच्छतु",
-      discover: "विन्दतु",
+      discover: "अन्विष्यतु",
       create: "सृजतु",
       connect: "संयोजयतु"
     }
