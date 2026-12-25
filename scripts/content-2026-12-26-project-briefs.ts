@@ -35,9 +35,9 @@ function link(text: string, href: string): Link {
 const BRIEFS: readonly Brief[] = [
   {
     slug: "toolkit-workshops",
-    sources: "the Centre's News articles on the 1st to 4th Toolkit Workshops (dates, method, and the tools their records hold: 131, 74, 46 and 62); the Events page; Monthly Progress Report, December 2026, p. 4 (nine prototypes from Workshops 1-4)",
+    sources: "the Centre's News articles on the 1st to 4th Toolkit Workshops (dates, more than a week each, method, and the tools their records hold: 131, 74, 46 and 62); the Events page; Monthly Progress Report, December 2026, p. 4 (nine prototypes from Workshops 1-4)",
     paragraphs: [
-      ["Each Toolkit Workshop brings artisans of related craft traditions to IIT Kharagpur for nine to twelve days. Through live demonstrations, recorded interviews, process mapping, photography and video, the Centre documents each tradition's tools, raw materials and stages of production, and assesses the tools for ergonomics and function. The problems artisans describe with their tools have so far led to ", link("nine low-cost prototypes", "/projects/low-cost-toolkit-prototypes"), "."],
+      ["Each Toolkit Workshop brings artisans of related craft traditions to IIT Kharagpur for more than a week. Through live demonstrations, recorded interviews, process mapping, photography and video, the Centre documents each tradition's tools, raw materials and stages of production, and assesses the tools for ergonomics and function. The problems artisans describe with their tools have so far led to ", link("nine low-cost prototypes", "/projects/low-cost-toolkit-prototypes"), "."],
       ["The first four workshops took up wood carving (March and April 2026), cane, bamboo and hand block printing (June), mud-based crafts (September) and stone (November). Their records, more than 300 documented tools among them, are kept in the ", link("Field Repository", "/projects/field-repository"), ". Each workshop's account is in the ", link("Newsroom", "/news"), ", its dates are on the ", link("Events", "/events"), " page and its photographs are in the ", link("Gallery", "/gallery"), ". The series is active."]
     ]
   },
@@ -75,9 +75,9 @@ const BRIEFS: readonly Brief[] = [
   },
   {
     slug: "stone-process-documentation",
-    sources: "Monthly Progress Report, December 2026, p. 3 (what each process document records); the research area's own summary (tacit knowledge: material selection, tool control, process timing); the Centre's News article on the 4th Toolkit Workshop (the records the Field Repository holds)",
+    sources: "Monthly Progress Report, December 2026, p. 3 (what each of the five process documents records); the research area's own summary (tacit knowledge: material selection, tool control, process timing); the Centre's News article on the 4th Toolkit Workshop (the records the Field Repository holds)",
     paragraphs: [
-      ["Much of what a carver knows, how to choose the stone, control a tool and time each stage, is rarely written down. Each document follows one tradition from the block to the finished piece. Agra's records design transfer, motif engraving, inlay placement, fixing and finishing. Mysuru's runs from design marking and rough carving to form refinement and sculptural detail. Odisha's follows three artisans carving a Buddha head, a seated Ganesha and a four-armed Narayana in five stages, and Mahabalipuram's follows a sculpture of Murugan from preparing the stone and marking its proportions to chiselling, machine refinement and the final detail."],
+      ["Much of what a carver knows, how to choose the stone, control a tool and time each stage, is rarely written down. Each document follows one tradition from the block to the finished piece. Agra's records design transfer, motif engraving, inlay placement, fixing and finishing. Mysuru's runs from design marking and rough carving to form refinement and sculptural detail. Odisha's follows three artisans carving a Buddha head, a seated Ganesha and a four-armed Narayana in five stages. Mahabalipuram's follows a sculpture of Murugan from preparing the stone and marking its proportions to chiselling, machine refinement and the final detail, and Varanasi's records the undercut elephant, a smaller elephant carved inside a lattice from a single block of soft stone."],
       ["The five documents are complete. The workshop's records in the ", link("Field Repository", "/projects/field-repository"), " now hold more than 1,700 photographs, 600 videos and 160 audio recordings, and the Centre's ", link("account of the workshop", "/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions"), " is in the Newsroom."]
     ]
   },
