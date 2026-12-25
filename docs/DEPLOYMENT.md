@@ -140,8 +140,9 @@ take a green deployment as proof the database was reachable.
 `prisma7.config.ts`), for the one command above, with `prisma/migrations` and `prisma/schema.prisma`, a
 stub that holds the datasource that command reads and no models. The application has no Prisma 7 code:
 no `@prisma/client`, no driver adapter, no generated client. Every new database still comes up from the
-Prisma 7 SQL history, which also holds what the contract cannot express: the `pg_trgm` extension, the
-full-text and trigram search indexes, and row-level security on every table. Two overrides in
+Prisma 7 SQL history, which also holds what the contract cannot express: the `pg_trgm` extension and the
+full-text and trigram search indexes. (It enables row-level security on every table as well, which the
+contract states too, with `@@rls`.) Two overrides in
 `package.json` exist for exact versions inside that CLI: `effect` stays on 3.x for `@prisma/config` 7.10.1,
 and `mysql2` is lifted to 3.27.0 for GHSA-f763-mv98-7rv9 (this site runs no MySQL; Prisma 8's CLI also
 pulls it). `allowScripts` lets `@prisma/engines` fetch the schema engine `prisma7 migrate deploy` runs.

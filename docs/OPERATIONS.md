@@ -624,14 +624,17 @@ job changes the subject, and the role then refuses it.
    be released. To run it: Actions → CI → Run workflow → the release branch → tick *Rehearse the Prisma 8
    migration handover*.
 2. **The release branch does not move again until `main` has moved to it.** The handover signs
-   production with the contract of the commit it runs from, and Vercel's build of `main` checks the
-   database against the contract of the commit it builds. Write down the release branch's head SHA now.
+   production at the baseline contract and migrates it to the contract of the commit it runs from,
+   through the planned migrations in that commit, and Vercel's build of `main` checks the database
+   against the contract of the commit it builds. Write down the release branch's head SHA now.
    The handover in step 1 below and `main` in step 2 must both be that SHA. If they differ in the
    contract, the build fails at `prisma db migrate` (`MIGRATION.SIGNATURE_NOT_IN_GRAPH`) or at
    `prisma db verify`, and the site keeps serving the previous deployment. A commit that changes no
    schema still has the same contract, but take the same SHA anyway rather than reason about it.
 3. Supabase's daily backup of the day has completed: Dashboard → Database → Backups. Point-in-time
    recovery is **off** on this project, which is why the handover takes a backup of its own.
+4. `release/*` previews show craft pages failing until the handover adds `crafts.family`; that is
+   expected.
 
 ### The order
 
@@ -695,9 +698,9 @@ job changes the subject, and the role then refuses it.
 The site stays up and unchanged the whole time before step 2. The previous release runs on Prisma 7,
 which never reads the `prisma` schema and selects the columns it knows by name, so `crafts.family` is
 invisible to it; this release's Prisma 7 migrations and its Prisma 8 migration only add to the
-database. Until step 1, a preview of the release reads production without that column, so its craft
-pages fail there (docs/DEPLOYMENT.md §1.2); CI and the rehearsal test them against their own databases. The rehearsal proves the previous release still passes `smoke` and `leak-check` on a
-database in that state.
+database. The rehearsal proves it: the previous release deploys (`prisma migrate deploy`, seed, build)
+and passes `smoke` and `leak-check` on the handed-over database, column and schema `prisma` included,
+and again after the roll-back.
 
 ### What signing creates
 
