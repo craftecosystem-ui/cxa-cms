@@ -11,6 +11,10 @@ export const or: Translation<typeof en> = {
     title: "ଯୋଗାଯୋଗ କରନ୍ତୁ",
     breadcrumb: "ଯୋଗାଯୋଗ"
   },
+  page: {
+    title: "କେନ୍ଦ୍ରକୁ ଲେଖନ୍ତୁ।",
+    deck: "ସାଧାରଣତଃ ତିନୋଟି କାର୍ଯ୍ୟଦିବସ ମଧ୍ୟରେ ଇମେଲ ମାଧ୍ୟମରେ ଉତ୍ତର ଦିଆଯାଏ।"
+  },
   enquiry: {
     heading: "ପଚାରଉଚାର ପଠାନ୍ତୁ",
     body:
@@ -18,6 +22,7 @@ export const or: Translation<typeof en> = {
       "ତିନୋଟି କାର୍ଯ୍ୟଦିବସ ମଧ୍ୟରେ ଇମେଲ ମାଧ୍ୟମରେ ଉତ୍ତର ଦିଆଯାଏ।"
   },
   location: {
+    mapAlt: "{place} ଚିହ୍ନିତ କରାଯାଇଥିବା ଭାରତର ମାନଚିତ୍ର",
     heading: "ଆମକୁ କେଉଁଠାରେ ପାଇବେ",
     body: "କେନ୍ଦ୍ରର ଡାକ ଠିକଣା, ଏବଂ ମାନଚିତ୍ରରେ ଏହାର ସ୍ଥାନ।"
   },
@@ -43,6 +48,9 @@ export const or: Translation<typeof en> = {
   },
   form: {
     required: "(ଆବଶ୍ୟକ)",
+    optional: "(ବୈକଳ୍ପିକ)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "ଆପଣଙ୍କୁ କ’ଣ ଦରକାର ଏବଂ ପ୍ରାୟ କେବେ ସୁଦ୍ଧା ଦରକାର, ତାହା ଲେଖନ୍ତୁ।",
     fallbackTitle: "ଯୋଗାଯୋଗ କରନ୍ତୁ",
     sentTitle: "ଆପଣଙ୍କ ବାର୍ତ୍ତା ପଠାଯାଇଛି",
     sentBody:

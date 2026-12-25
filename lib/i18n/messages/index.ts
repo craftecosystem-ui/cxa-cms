@@ -109,6 +109,9 @@ import { as as newsAs } from "@/lib/i18n/messages/news/as";
 import { as as eventsAs } from "@/lib/i18n/messages/events/as";
 import { as as accessibilityAs } from "@/lib/i18n/messages/accessibility/as";
 import { as as galleryAs } from "@/lib/i18n/messages/gallery/as";
+import { as as azAs } from "@/lib/i18n/messages/az/as";
+import { as as craftAs } from "@/lib/i18n/messages/craft/as";
+import { as as creditsAs } from "@/lib/i18n/messages/credits/as";
 import { or as aboutOr } from "@/lib/i18n/messages/about/or";
 import { or as chromeOr } from "@/lib/i18n/messages/chrome/or";
 import { or as commonOr } from "@/lib/i18n/messages/common/or";
@@ -129,6 +132,9 @@ import { or as newsOr } from "@/lib/i18n/messages/news/or";
 import { or as eventsOr } from "@/lib/i18n/messages/events/or";
 import { or as accessibilityOr } from "@/lib/i18n/messages/accessibility/or";
 import { or as galleryOr } from "@/lib/i18n/messages/gallery/or";
+import { or as azOr } from "@/lib/i18n/messages/az/or";
+import { or as craftOr } from "@/lib/i18n/messages/craft/or";
+import { or as creditsOr } from "@/lib/i18n/messages/credits/or";
 import { mni as aboutMni } from "@/lib/i18n/messages/about/mni";
 import { mni as chromeMni } from "@/lib/i18n/messages/chrome/mni";
 import { mni as commonMni } from "@/lib/i18n/messages/common/mni";
@@ -948,7 +954,10 @@ const CATALOGUES = {
     news: newsAs,
     events: eventsAs,
     accessibility: accessibilityAs,
-    gallery: galleryAs
+    gallery: galleryAs,
+    az: azAs,
+    craft: craftAs,
+    credits: creditsAs
   },
   or: {
     about: aboutOr,
@@ -970,7 +979,10 @@ const CATALOGUES = {
     news: newsOr,
     events: eventsOr,
     accessibility: accessibilityOr,
-    gallery: galleryOr
+    gallery: galleryOr,
+    az: azOr,
+    craft: craftOr,
+    credits: creditsOr
   },
   mni: {
     about: aboutMni,

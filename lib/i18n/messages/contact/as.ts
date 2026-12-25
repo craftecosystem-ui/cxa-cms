@@ -11,6 +11,10 @@ export const as: Translation<typeof en> = {
     title: "যোগাযোগ কৰক",
     breadcrumb: "যোগাযোগ"
   },
+  page: {
+    title: "কেন্দ্ৰলৈ লিখক।",
+    deck: "সাধাৰণতে তিনিটা কৰ্মদিৱসৰ ভিতৰত ইমেইলযোগে উত্তৰ দিয়া হয়।"
+  },
   enquiry: {
     heading: "অনুসন্ধান পঠিয়াওক",
     body:
@@ -18,6 +22,7 @@ export const as: Translation<typeof en> = {
       "তিনিটা কৰ্মদিৱসৰ ভিতৰত ইমেইলযোগে উত্তৰ দিয়া হয়।"
   },
   location: {
+    mapAlt: "{place} চিহ্নিত কৰা ভাৰতৰ মানচিত্ৰ",
     heading: "আমাক ক’ত পাব",
     body: "কেন্দ্ৰৰ ডাক ঠিকনা, আৰু মানচিত্ৰত তাৰ অৱস্থান।"
   },
@@ -43,6 +48,9 @@ export const as: Translation<typeof en> = {
   },
   form: {
     required: "(বাধ্যতামূলক)",
+    optional: "(ঐচ্ছিক)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "আপোনাক কি লাগে আৰু মোটামুটিকৈ কেতিয়ালৈ লাগে, সেয়া লিখক।",
     fallbackTitle: "যোগাযোগ কৰক",
     sentTitle: "আপোনাৰ বাৰ্তা পঠিওৱা হ’ল",
     sentBody:
