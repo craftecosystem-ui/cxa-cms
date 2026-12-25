@@ -717,17 +717,18 @@ job changes the subject, and the role then refuses it.
       would translate English that is about to change, rows that would never be shown.
   11. `npx tsx scripts/content-2026-12-26-research-people.ts`: the people on each research area, as the
       owner set them on 26 December 2026. It puts the thirteen Faculty of the People page and Ankit Kumar
-      on all three areas, and N C Deepika on *Science and Technology Behind Craft* only, as the studio's
-      *People on this area* list does (`ResearchAreaMember`, one *list of people on a research area*
-      audit entry per area). It adds to each list and keeps whoever is on it already, in their order and
-      with their roles; it takes Deepika off any other area's list, and reports, without changing it, a
-      project team of hers in another area. It writes no English, so nothing waits for step 10, and it
-      changes no search document, so the index is not rebuilt. The Research page's drawing and each
-      area's page read the lists; both refresh within five minutes. It needs step 5's people, and a slug
-      it names that the database does not hold, or a Faculty slug that is no longer FACULTY, stops it
-      before anything is written. While no area's list holds anyone, as production's area pages suggest,
-      it previews `records: {"changed":3}` and `links: {"add":43,"remove":0}`; a second run is
-      `records: {"done":3}`.
+      on all three areas, and N C Deepika on *Science and Technology Behind Craft* only, in the list the
+      studio's area editor keeps (`ResearchAreaMember`), with one *People shown on …* audit entry per
+      area it changes. It adds to each list and keeps whoever is on it already, in their order and with
+      their roles; it takes Deepika off any other area's list, and reports, without changing it, a
+      project team of Deepika's in another area. It writes no English, so nothing waits for step 10, and
+      it changes no search document, so the index is not rebuilt. The Research page's drawing and each
+      area's page read the lists; both refresh within five minutes. Run it only once the release that
+      threads area lists in the drawing is live: before it, the area pages show the new names while the
+      drawing still rings the Faculty. A slug it names that the database does not hold, or a Faculty
+      slug that is no longer FACULTY, stops it before anything is written. While no area's list holds
+      anyone, as production's area pages suggest, it previews `records: {"changed":3}` and
+      `links: {"add":43,"remove":0}`; a second run is `records: {"done":3}`.
   12. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
       shows both jobs scheduled and answering 2xx.
 
