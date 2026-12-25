@@ -627,6 +627,8 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "drawings.rings.aims.discover",
   "drawings.rings.aims.create",
   "drawings.rings.aims.connect",
+  "people.directory.office",
+  "people.directory.viewProfile",
   "events.upcomingCap",
   "events.showingAll",
   "events.showingRange",

@@ -474,6 +474,8 @@ const CONVERGING_SEATS = [
   { seat: "right-[10%] bottom-[10%]", dx: "16vw", dy: "8vh", rot: -6 }
 ] as const;
 
+const PHONE_ROWS = [-45.4, -34.8, -23.8, 23.8, 34.8, 45.4, 34.8, 23.8, -23.8, -34.8];
+
 export interface CinematicScrollProps {
   section: PageSection;
   /** The block's language: the page's when the block is translated, English otherwise. */
@@ -920,11 +922,13 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                   <div data-cine-ringwheel="" aria-hidden="true" {...physical} className="absolute inset-0">
                     {ECOSYSTEM.map((member, index) => {
                       const angle = (index / ECOSYSTEM.length) * Math.PI * 2 - Math.PI / 2;
+                      const across = Math.cos(angle);
+                      const rise = ECOSYSTEM.length === PHONE_ROWS.length ? (PHONE_ROWS[index] ?? 0) : Math.sin(angle) * 48;
                       const seat = {
-                        "--x": `${(50 + Math.cos(angle) * 46).toFixed(1)}%`,
+                        "--x": `${(50 + across * 46).toFixed(1)}%`,
                         "--y": `${(50 + Math.sin(angle) * 43).toFixed(1)}%`,
-                        "--px": `${(50 + Math.cos(angle) * 50).toFixed(1)}%`,
-                        "--py": `${(50 + Math.sin(angle) * 48).toFixed(1)}%`
+                        "--px": `${Math.abs(across) < 0.1 ? 50 : across > 0 ? 95 : 5}%`,
+                        "--py": `${(50 + rise).toFixed(1)}%`
                       } as CSSProperties;
                       return (
                         <span key={member} className="cxa-orbit-seat absolute" style={seat}>
@@ -1193,7 +1197,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                 ))}
               </div>
 
-              <ConvergeRow entries={CONVERGING.slice(0, 5)} className="mb-10" />
+              <ConvergeRow entries={CONVERGING.slice(0, 5)} className="is-top mb-6 sm:mb-14" />
               <div className="relative">
                 <CineLine as="h3" text={story.oneEcosystem} className={HUGE} />
                 <CineLine
@@ -1203,11 +1207,11 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                   className={cn(HUGE, "mt-2")}
                 />
               </div>
-              <ConvergeRow entries={CONVERGING.slice(5)} className="mt-10" />
+              <ConvergeRow entries={CONVERGING.slice(5)} className="is-bottom mt-8 sm:mt-20" />
             </div>
 
             {/* The identity lock — everything stripped back, the mark complete, the thread home. */}
-            <Reveal className="mx-auto mt-24 max-w-3xl">
+            <Reveal className="mx-auto mt-24 max-w-3xl" amount="some">
               <KolamMark cols={5} rows={3} className="mx-auto w-24 text-gold-300/70 sm:w-28" />
               <p className={cn(KICKER, "mt-8")}>{story.iit}</p>
               {english ? (
@@ -1244,7 +1248,7 @@ function ConvergeRow({
   className?: string;
 }) {
   return (
-    <div aria-hidden="true" className={cn("relative flex flex-wrap justify-center gap-2.5 lg:hidden", className)}>
+    <div aria-hidden="true" className={cn("cxa-conv relative grid w-full lg:hidden", className)}>
       {entries.map((entry) => (
         <span key={entry.word} data-cine-converge="" data-dx={entry.dx} data-dy={entry.dy} data-rot={entry.rot}>
           <span className={cn(CHIP, "border-white/10! text-white/60!")}>{entry.word}</span>

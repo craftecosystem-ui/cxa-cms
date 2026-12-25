@@ -83,7 +83,7 @@ export default async function NewsletterUnsubscribePage({
         <StateStage
           crumbs={crumbs}
           crumbsLabel={crumbsLabel}
-          tone="done"
+          tone="left"
           title={states.unsubscribed.title}
           deck={states.unsubscribed.deck}
           lang={lang("newsletter.states.unsubscribed.title")}

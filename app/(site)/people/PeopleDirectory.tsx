@@ -24,10 +24,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { PersonKind } from "@/lib/enums";
-import { FilterX, SearchX, TriangleAlert, Users } from "lucide-react";
+import { ArrowRight, FilterX, SearchX, TriangleAlert, Users } from "lucide-react";
 
 import { CardGrid } from "@/components/site/CardGrid";
-import { PersonCard, type PersonCardPerson, type PersonCardStrings } from "@/components/site/PersonCard";
+import { PersonCard, personInitials, type PersonCardPerson, type PersonCardStrings } from "@/components/site/PersonCard";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { PERSON_KIND_GROUPS, PERSON_KIND_ORDER, personGroupPath } from "@/lib/people/groups";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -73,6 +74,43 @@ export interface PeopleDirectoryProps {
   groupLabels?: Readonly<Record<PersonKind, string>>;
   /** The filter controls' own words in the page's language. */
   selectStrings?: SelectStrings;
+  officeLang?: "en";
+}
+
+function OfficeCard({ person, locale, strings, lang }: { person: DirectoryPerson; locale: Locale; strings: PeopleDirectoryStrings; lang?: "en" }) {
+  const roleLang = person.roleInEnglish ? "en" : undefined;
+  return (
+    <li>
+      <Link className="ds-dc-card" href={localizeHref(`/people/${person.slug}`, locale)}>
+        <span className="ds-dc-photo">
+          {person.photo || person.picture ? (
+            <MediaImage media={person.photo ?? null} picture={person.picture ?? null} aspect="4 / 5" sizes="(max-width: 700px) 128px, 240px" alt="" />
+          ) : (
+            <span aria-hidden="true" className="ds-dc-ini">
+              {personInitials(person.name)}
+            </span>
+          )}
+        </span>
+        <span className="ds-dc-txt">
+          <h3 className="ds-dc-name">{person.name}</h3>
+          {person.designation ? (
+            <span className="ds-dc-role" lang={roleLang}>
+              {person.designation}
+            </span>
+          ) : null}
+          {person.department ? (
+            <span className="ds-dc-org" lang={roleLang}>
+              {person.department}
+            </span>
+          ) : null}
+          <span className="ds-dc-more" lang={lang}>
+            {strings.viewProfile}
+            <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
 }
 
 /**
@@ -124,7 +162,8 @@ export function PeopleDirectory({
   strings = peopleEn.directory,
   cardStrings,
   groupLabels = PERSON_KIND_GROUPS,
-  selectStrings
+  selectStrings,
+  officeLang
 }: PeopleDirectoryProps) {
   const collation = locale === DEFAULT_LOCALE ? "en-GB" : `${locale}-IN`;
   // Departments and interests are database text; on a page in another language an untranslated one is
@@ -393,7 +432,19 @@ export function PeopleDirectory({
           }
         />
       ) : (
-        groups.map((group, index) => (
+        groups.map((group, index) =>
+          group.kind === "DC_HANDICRAFTS" ? (
+            <section key={group.kind} aria-labelledby={`group-${group.kind}`} className="ds-dc">
+              <h2 id={`group-${group.kind}`} data-anchor="" className="ds-dc-h" lang={officeLang}>
+                <Link href={localizeHref(personGroupPath(group.kind), locale)}>{strings.office}</Link>
+              </h2>
+              <ul className="ds-dc-list">
+                {group.people.map((person) => (
+                  <OfficeCard key={person.id} person={person} locale={locale} strings={strings} lang={officeLang} />
+                ))}
+              </ul>
+            </section>
+          ) : (
           <section key={group.kind} aria-labelledby={`group-${group.kind}`}>
             <h2
               id={`group-${group.kind}`}
@@ -443,7 +494,8 @@ export function PeopleDirectory({
               </CardGrid>
             </div>
           </section>
-        ))
+          )
+        )
       )}
     </div>
   );

@@ -65,7 +65,7 @@ import type {
 
 import { mapTilerStyleUrl, rasterBasemapStyle } from "@/lib/geo/basemap";
 import { maplibreWorkerUrl } from "@/lib/geo/maplibreWorker";
-import { Layers, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 import { useReducedMotionPreference } from "@/components/motion";
 import {
@@ -78,7 +78,7 @@ import { TagList } from "@/components/site/TagList";
 import { Badge } from "@/components/ui/Badge";
 import { CraftPlate } from "@/components/craft/CraftPlate";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { fill, plural } from "@/lib/i18n/format";
+import { fill } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { en as contactEn } from "@/lib/i18n/messages/contact/en";
 import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
@@ -180,7 +180,7 @@ export interface CraftRowData {
    * drew.
    */
   picture: Picture | null;
-  /** The craft's page on KalaVigyan when it has the science written (lib/kalavigyan.ts), else null. */
+  /** The craft's page on KalaVigyan when it has the science written (lib/crafts/kala-vigyan.ts), else null. */
   scienceHref: string | null;
   /** The language of `name` and `summary` when they are not in the page's — an untranslated record. */
   lang?: string;
@@ -827,12 +827,17 @@ export function CraftExplorerPanes({
     });
   });
 
-  const unlocated = crafts.length - points.length;
   const selectedIndex = selectedId ? crafts.findIndex((craft) => craft.id === selectedId) : -1;
   const selected = selectedIndex >= 0 ? crafts[selectedIndex] : undefined;
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,31rem)]">
+    <div
+      className={cn(
+        "grid grid-cols-1 gap-8",
+        points.length > 0 && "lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,31rem)]"
+      )}
+    >
+      {points.length > 0 ? (
       <div className={cn("min-w-0", PANE_SCROLL)}>
         {/*
           Both panes carry a heading, and both are `sr-only`.
@@ -843,7 +848,6 @@ export function CraftExplorerPanes({
         */}
         <h2 className="sr-only">{strings.mapHeading}</h2>
 
-        {points.length > 0 ? (
           <CraftMap
             points={points}
             selectedId={selectedId}
@@ -854,23 +858,8 @@ export function CraftExplorerPanes({
             creditLang={sourceLang}
             locale={locale}
           />
-        ) : (
-          <div className="flex h-96 items-center justify-center rounded-lg border border-dashed border-line-200 bg-surface-50 p-6 sm:h-120">
-            <p className="prose-measure text-center text-sm leading-relaxed text-ink-500">
-              {strings.noLocations}
-            </p>
-          </div>
-        )}
-
-        {unlocated > 0 && points.length > 0 ? (
-          <p className="mt-3 text-sm leading-relaxed text-ink-500">
-            {plural(locale, strings.unlocated, unlocated, {
-              n: String(unlocated),
-              total: String(crafts.length)
-            })}
-          </p>
-        ) : null}
       </div>
+      ) : null}
 
       <div ref={listRef} className={cn("min-w-0", PANE_SCROLL)}>
         <h2 className="sr-only">{strings.listHeading}</h2>
@@ -1013,11 +1002,6 @@ export function CraftExplorerPanes({
                       </Badge>
                     ) : null}
 
-                    {craft.latitude === null || craft.longitude === null ? (
-                      <Badge tone="neutral" size="sm" icon={Layers}>
-                        {strings.noLocation}
-                      </Badge>
-                    ) : null}
                   </div>
 
                   {craft.scienceHref ? <CraftScienceLink href={craft.scienceHref} className="mt-2" /> : null}

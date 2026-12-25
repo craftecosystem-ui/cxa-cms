@@ -84,7 +84,7 @@ export default async function NewsletterPage({
             <NewsletterSignup
               source="newsletter-page"
               variant="ds"
-              tone="paper"
+              tone="hero"
               layout="stacked"
               headingLevel={2}
               eyebrow={t.signup.heading}
