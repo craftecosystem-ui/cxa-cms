@@ -20,7 +20,7 @@ export async function generateMetadata({
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const page = pageFrom(query.page);
   const text = getMessages().news;
-  const row = await db.orm.public.Category.where({ slug }).select("name").first();
+  const row = await db.orm.public.Category.where({ slug }).select("name", "description").first();
 
   if (!row) {
     return pageMetadata({ title: text.category.notFound, path: `/news/category/${slug}`, noIndex: true });
@@ -29,7 +29,7 @@ export async function generateMetadata({
   const title = fill(text.category.metaTitle, { name: row.name });
   return pageMetadata({
     title: page > 1 ? `${title}, ${fill(text.metaTitlePage, { page })}` : title,
-    description: fill(text.category.deck, { name: row.name }),
+    description: row.description?.trim() || fill(text.category.deck, { name: row.name }),
     path: page > 1 ? `/news/category/${slug}?page=${page}` : `/news/category/${slug}`,
     keywords: [row.name]
   });
@@ -43,8 +43,13 @@ export default async function NewsCategoryPage({
   searchParams: Promise<SearchParams>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const row = await db.orm.public.Category.where({ slug }).select("slug", "name").first();
+  const row = await db.orm.public.Category.where({ slug }).select("slug", "name", "description").first();
   if (!row) notFound();
 
-  return <NewsListing scope={{ kind: "category", slug: row.slug, name: row.name }} page={pageFrom(query.page)} />;
+  return (
+    <NewsListing
+      scope={{ kind: "category", slug: row.slug, name: row.name, description: row.description?.trim() || null }}
+      page={pageFrom(query.page)}
+    />
+  );
 }

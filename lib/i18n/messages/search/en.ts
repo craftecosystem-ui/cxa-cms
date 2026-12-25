@@ -45,7 +45,6 @@ export const en = {
   notWhat: "Not what you need?",
   browseAz: "Browse the A–Z index",
   photographs: { one: "{count} photograph", other: "{count} photographs" },
-  download: "Download",
   noneTitle: "Nothing matches “{query}”",
   noneText: "Try another word, or browse the A–Z index.",
   noneTyped: "Nothing of this type matches “{query}”.",

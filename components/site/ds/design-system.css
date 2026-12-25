@@ -2840,6 +2840,41 @@
     min-height: 44px;
   }
 
+  .ds-toc {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ds-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-inline-start: 1px solid var(--ds-line);
+  }
+
+  .ds-toc a {
+    display: block;
+    padding-block: 7px;
+    padding-inline-start: 16px;
+    color: var(--ds-ink2);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .ds-toc a:hover {
+    color: var(--ds-act);
+  }
+
+  .ds-toc li[data-depth="1"] a {
+    padding-inline-start: 28px;
+  }
+
+  .ds-toc li[data-depth="2"] a {
+    padding-inline-start: 40px;
+  }
+
   .ds-byline-name {
     color: var(--ds-ink);
     text-decoration: none;

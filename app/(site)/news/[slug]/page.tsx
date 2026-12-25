@@ -16,7 +16,6 @@ import { ArticleViewBeacon } from "@/components/site/EventRegistration";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { ProseArticle } from "@/components/site/ProseArticle";
 import { DEFAULT_MIN_CHARS, ReadAloud } from "@/components/site/ReadAloud";
-import { TableOfContents } from "@/components/site/TableOfContents";
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { newsDate } from "@/components/site/ds/NewsFeature";
 import { ShareButtons } from "@/components/site/ds/ShareButtons";
@@ -213,9 +212,20 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const monthOf = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), { month: "short", timeZone: "UTC" });
 
   const contents = showContents ? (
-    <div className="ds-article-contents" {...record}>
-      <TableOfContents headings={headings} title={words.contents} className="block" />
-    </div>
+    <nav className="ds-article-contents ds-toc" aria-labelledby="article-contents">
+      <p id="article-contents" className="ds-eyebrow" lang={lang("news.article.contents")}>
+        {words.contents}
+      </p>
+      <ol {...record}>
+        {headings
+          .filter((heading) => heading.id.length > 0)
+          .map((heading) => (
+            <li key={heading.id} data-depth={Math.min(Math.max(heading.level - 2, 0), 2)}>
+              <a href={`#${heading.id}`}>{heading.text}</a>
+            </li>
+          ))}
+      </ol>
+    </nav>
   ) : null;
 
   return (

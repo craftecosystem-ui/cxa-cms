@@ -31,7 +31,7 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 
 export type NewsScope =
   | { kind: "all"; category: string | null; tag: string | null }
-  | { kind: "category"; slug: string; name: string }
+  | { kind: "category"; slug: string; name: string; description: string | null }
   | { kind: "tag"; slug: string; name: string };
 
 type PostColumns = ModelAccessor<Contract, "Post", "public">;
@@ -208,6 +208,11 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
                   ? fill(text.category.deck, { name: scope.name })
                   : text.deck}
             </p>
+            {scope.kind === "category" && scope.description ? (
+              <p className="ds-p ds-muted ds-measure" {...record}>
+                {scope.description}
+              </p>
+            ) : null}
             {scope.kind !== "all" ? (
               <div className="ds-btn-row">
                 <Link className="ds-btn is-gho" href={localizeHref("/news", locale)} lang={lang("news.allNews")}>

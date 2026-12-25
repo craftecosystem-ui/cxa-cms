@@ -258,6 +258,10 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
                       <EventRow key={event.id} event={rowOf(event)} locale={locale} />
                     ))}
                   </div>
+                ) : filtered ? (
+                  <p className="ds-p ds-muted" lang={lang("events.upcomingNoMatch")}>
+                    {text.upcomingNoMatch}
+                  </p>
                 ) : (
                   <div className="ds-soon">
                     <span className="ds-ring">
