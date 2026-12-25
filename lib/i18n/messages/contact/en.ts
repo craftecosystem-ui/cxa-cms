@@ -16,6 +16,10 @@ export const en = {
     title: "Get in touch",
     breadcrumb: "Contact"
   },
+  page: {
+    title: "Write to the Centre.",
+    deck: "Replies usually come by email within three working days."
+  },
   enquiry: {
     heading: "Send an enquiry",
     body:
@@ -23,6 +27,7 @@ export const en = {
       "usually answered by email within three working days."
   },
   location: {
+    mapAlt: "Map of India marking {place}",
     heading: "Where to find us",
     body: "The Centre's postal address, and the pin it corresponds to."
   },
@@ -48,6 +53,9 @@ export const en = {
   },
   form: {
     required: "(required)",
+    optional: "(optional)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "Say what you need, and roughly when.",
     fallbackTitle: "Get in touch",
     sentTitle: "Your message has been sent",
     sentBody:

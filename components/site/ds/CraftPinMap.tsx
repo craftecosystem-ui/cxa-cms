@@ -42,6 +42,7 @@ export interface CraftPinMapProps {
   strings: PinMapStrings;
   idPrefix: string;
   renderedWidth?: number;
+  mini?: boolean;
 }
 
 const MERGE_UNITS = 16;
@@ -134,12 +135,12 @@ function placeLabels(
   return places.map((place) => verdict.get(place.key)).filter((entry): entry is Placed => entry !== undefined);
 }
 
-export function CraftPinMap({ crafts, centre, strings, idPrefix, renderedWidth = 600 }: CraftPinMapProps) {
+export function CraftPinMap({ crafts, centre, strings, idPrefix, renderedWidth = 600, mini = false }: CraftPinMapProps) {
   const home = centre && inside(centre.longitude, centre.latitude) ? project(centre.longitude, centre.latitude) : null;
   const placed = placeLabels(groupPlaces(crafts), strings, renderedWidth, home);
 
   return (
-    <figure className="ds-mapw ds-pin-map">
+    <figure className={cn("ds-mapw ds-pin-map", mini && "is-mini")}>
       <div className="ds-mapbox">
         <Image
           src="/maps/india.svg"
@@ -205,6 +206,7 @@ export function CraftPinMap({ crafts, centre, strings, idPrefix, renderedWidth =
           </span>
         ) : null}
       </div>
+      {mini ? null : (
       <figcaption className="ds-map-cap" lang={strings.lang}>
         <span className="ds-row ds-g8">
           <i className="ds-dotg" aria-hidden="true" />
@@ -217,6 +219,7 @@ export function CraftPinMap({ crafts, centre, strings, idPrefix, renderedWidth =
           </span>
         ) : null}
       </figcaption>
+      )}
     </figure>
   );
 }
