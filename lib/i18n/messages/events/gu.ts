@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const gu: Translation<typeof en> = {
+  metaTitle: "કાર્યક્રમો",
+  metaTitleYear: "{year}ના કાર્યક્રમો",
+  metaTitlePage: "કાર્યક્રમો, પૃષ્ઠ {page}",
+  metaDescription: "કેન્દ્રની કાર્યશાળાઓ, પરિસંવાદો અને વ્યાખ્યાનો: જે હજી યોજાવાનાં છે, અને જે યોજાઈ ચૂક્યાં છે.",
+  metaDescriptionYear: "{year}માં કેન્દ્રે યોજેલા કે હજી યોજવાના બધા કાર્યક્રમો.",
+  crumb: "કાર્યક્રમો",
+  eyebrow: "કાર્યક્રમ સૂચિ",
+  title: "કાર્યક્રમો",
+  deck: "કાર્યશાળાઓ, પરિસંવાદો અને વ્યાખ્યાનો. બધા સમય ભારતીય માનક સમય મુજબ છે.",
+  upcoming: "આગામી કાર્યક્રમો",
+  past: "પાછલા કાર્યક્રમો",
+  albums: "તસવીર આલ્બમો",
+  soonTitle: "આગામી તારીખ હજી જાહેર થઈ નથી.",
+  soonText: "તે નક્કી થતાં જ અહીં દેખાશે.",
+  soonAction: "ન્યૂઝલેટર મેળવો",
+  running: "હાલ ચાલુ છે",
+  upcomingNoMatch: "કોઈ આગામી કાર્યક્રમ મેળ ખાતો નથી.",
+  upcomingCap: "{count}માંથી પહેલા {shown} દર્શાવેલ છે. બાકીના જોવા માટે કોઈ વર્ષ પસંદ કરો.",
+  showingAll: { one: "એકમાત્ર પાછલો કાર્યક્રમ દર્શાવેલ છે", other: "બધા {count} પાછલા કાર્યક્રમો દર્શાવેલ છે" },
+  showingRange: "{count} પાછલા કાર્યક્રમોમાંથી {first}–{last} દર્શાવેલ છે",
+  pastEndTitle: "પૃષ્ઠ {page} અસ્તિત્વમાં નથી",
+  firstPage: "પહેલા પૃષ્ઠ પર પાછા જાઓ",
+  noMatchTitle: "કોઈ કાર્યક્રમ મેળ ખાતો નથી",
+  noMatchText: "બીજું વર્ષ કે વિષય પસંદ કરી જુઓ.",
+  clear: "ફિલ્ટર દૂર કરો",
+  event: {
+    notFound: "કાર્યક્રમ મળ્યો નથી",
+    eyebrow: "કાર્યક્રમ",
+    dateFact: "{year}, ભારતીય માનક સમય",
+    facts: {
+      speakers: { one: "વક્તા", other: "વક્તાઓ" },
+      sessions: { one: "સત્ર", other: "સત્રો" },
+      photographs: { one: "તસવીર", other: "તસવીરો" }
+    },
+    programme: "કાર્યસૂચિ",
+    programmeNote: "સત્રોના સમય ભારતીય માનક સમય મુજબ છે.",
+    timeTbc: "સમયની પુષ્ટિ હજી બાકી છે",
+    speakers: "વક્તાઓ",
+    videos: { one: "વીડિયો", other: "વીડિયો" },
+    videoTitle: "વીડિયો: {title}",
+    finished: "પૂર્ણ",
+    finishedTitle: "આ કાર્યક્રમ પૂર્ણ થઈ ગયો છે.",
+    finishedText: "તેની તસવીરો નીચે આપેલી છે.",
+    photographs: "તસવીરો",
+    calendar: "કેલેન્ડરમાં ઉમેરો",
+    details: "વિગતો",
+    format: "સ્વરૂપ",
+    venue: "કાર્યક્રમ સ્થળ",
+    address: "સરનામું",
+    map: "નકશા પર",
+    mapLink: "સ્થાન ખોલો",
+    online: "જોડાવા માટેની લિંક",
+    onlineLink: "ઓનલાઇન મીટિંગ ખોલો",
+    capacity: "ક્ષમતા",
+    places: { one: "{count} બેઠક", other: "{count} બેઠકો" },
+    topics: "વિષયો",
+    fromEvent: "કાર્યક્રમમાંથી",
+    pictures: "ચિત્રો",
+    openImage: "{count}માંથી તસવીર {n} પૂર્ણ સ્ક્રીન પર ખોલો",
+    openImageDescribed: "{count}માંથી તસવીર {n} પૂર્ણ સ્ક્રીન પર ખોલો: {text}",
+    switchedOff: "હાલ આખી સાઇટ પર નોંધણી બંધ છે."
+  },
+  modes: {
+    IN_PERSON: "રૂબરૂ",
+    ONLINE: "ઓનલાઇન",
+    HYBRID: "રૂબરૂ અને ઓનલાઇન"
+  },
+  filters: {
+    label: "કાર્યક્રમ સૂચિમાં ફિલ્ટર લગાવો",
+    year: "વર્ષ",
+    allYears: "બધાં વર્ષ",
+    remove: "આ ફિલ્ટર દૂર કરો"
+  }
+};

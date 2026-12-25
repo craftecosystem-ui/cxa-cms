@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const pa: Translation<typeof en> = {
+  metaTitle: "ਗੈਲਰੀ",
+  metaTitlePage: "ਗੈਲਰੀ, ਪੰਨਾ {page}",
+  metaTitleType: "{name}, ਗੈਲਰੀ",
+  metaDescription: "ਕੇਂਦਰ ਦੀਆਂ ਵਰਕਸ਼ਾਪਾਂ ਅਤੇ ਫ਼ੀਲਡ ਦੇ ਕੰਮ ਦੀਆਂ ਤਸਵੀਰਾਂ ਅਤੇ ਫ਼ਿਲਮਾਂ, ਐਲਬਮਾਂ ਵਿੱਚ ਇਕੱਠੀਆਂ ਕੀਤੀਆਂ।",
+  crumb: "ਗੈਲਰੀ",
+  eyebrow: "ਮੀਡੀਆ ਕੇਂਦਰ",
+  title: "ਗੈਲਰੀ",
+  deck: "ਕੇਂਦਰ ਦੀਆਂ ਵਰਕਸ਼ਾਪਾਂ ਅਤੇ ਫ਼ੀਲਡ ਦੇ ਕੰਮ ਦੀਆਂ ਤਸਵੀਰਾਂ ਅਤੇ ਫ਼ਿਲਮਾਂ।",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "ਐਲਬਮਾਂ ਨੂੰ ਫ਼ਿਲਟਰ ਕਰੋ",
+    type: "ਐਲਬਮ ਦੀ ਕਿਸਮ",
+    all: "ਸਾਰੀਆਂ ਐਲਬਮਾਂ",
+    year: "ਸਾਲ",
+    allYears: "ਸਾਰੇ ਸਾਲ"
+  },
+  listHeading: "ਐਲਬਮਾਂ",
+  showingAll: { one: "ਇੱਥੇ ਇੱਕੋ-ਇੱਕ ਐਲਬਮ ਹੈ", other: "ਇੱਥੇ ਸਾਰੀਆਂ {count} ਐਲਬਮਾਂ ਹਨ" },
+  showingRange: "ਇੱਥੇ {count} ਐਲਬਮਾਂ ਵਿੱਚੋਂ {first}–{last} ਹਨ",
+  photographs: { one: "{count} ਤਸਵੀਰ", other: "{count} ਤਸਵੀਰਾਂ" },
+  films: { one: "{count} ਫ਼ਿਲਮ", other: "{count} ਫ਼ਿਲਮਾਂ" },
+  video: "ਵੀਡੀਓ",
+  emptyTitle: "ਪਹਿਲੀ ਐਲਬਮ ਆ ਰਹੀ ਹੈ",
+  emptyText: "ਐਲਬਮਾਂ ਪ੍ਰਕਾਸ਼ਿਤ ਹੁੰਦੇ ਹੀ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣ ਲੱਗਦੀਆਂ ਹਨ।",
+  noMatchTitle: "ਇੱਥੇ ਹਾਲੇ ਕੋਈ ਐਲਬਮ ਨਹੀਂ ਹੈ",
+  noMatchText: "ਕੋਈ ਹੋਰ ਕਿਸਮ ਜਾਂ ਸਾਲ ਚੁਣ ਕੇ ਦੇਖੋ।",
+  clear: "ਸਾਰੀਆਂ ਐਲਬਮਾਂ",
+  pastEndTitle: "ਪੰਨਾ {page} ਮੌਜੂਦ ਨਹੀਂ ਹੈ",
+  firstPage: "ਪਹਿਲੇ ਪੰਨੇ ’ਤੇ ਵਾਪਸ ਜਾਓ",
+  creditsLine: "ਇਸ ਸਾਈਟ ਦੀ ਹਰ ਤਸਵੀਰ ਨਾਲ ਉਸ ਦਾ ਸਿਹਰਾ ਦਿੱਤਾ ਗਿਆ ਹੈ।",
+  creditsAction: "ਤਸਵੀਰਾਂ ਦਾ ਸਿਹਰਾ",
+  album: {
+    notFound: "ਐਲਬਮ ਨਹੀਂ ਮਿਲੀ",
+    eyebrow: "ਐਲਬਮ",
+    photographsOf: "{title} ਦੀਆਂ ਤਸਵੀਰਾਂ",
+    films: "ਫ਼ਿਲਮ",
+    filmOne: "{title} ਦੀ ਫ਼ਿਲਮ",
+    filmOf: "{title}: ਕੁੱਲ {count} ਵਿੱਚੋਂ ਫ਼ਿਲਮ {n}",
+    openImage: "ਕੁੱਲ {count} ਵਿੱਚੋਂ ਤਸਵੀਰ {n} ਖੋਲ੍ਹੋ",
+    openImageDescribed: "ਕੁੱਲ {count} ਵਿੱਚੋਂ ਤਸਵੀਰ {n} ਖੋਲ੍ਹੋ: {text}",
+    stillAlt: "{kind} ਦੀ ਇੱਕ ਸਥਿਰ ਤਸਵੀਰ: {title}",
+    photoAlt: "{title} ਦੀ ਇੱਕ ਤਸਵੀਰ",
+    kinds: {
+      video: "ਵੀਡੀਓ",
+      panorama: "360° ਪੈਨੋਰਾਮਾ",
+      tour: "ਵਰਚੁਅਲ ਸੈਰ"
+    },
+    emptyTitle: "ਤਸਵੀਰਾਂ ਬਾਅਦ ਵਿੱਚ ਆਉਣਗੀਆਂ",
+    emptyText: "ਜੁੜਦੇ ਹੀ ਇਹ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣ ਲੱਗਦੀਆਂ ਹਨ।",
+    about: "ਇਸ ਐਲਬਮ ਬਾਰੇ",
+    collection: "ਸੰਗ੍ਰਹਿ",
+    place: "ਥਾਂ",
+    date: "ਤਾਰੀਖ਼",
+    photographs: "ਤਸਵੀਰਾਂ",
+    filmsCount: "ਫ਼ਿਲਮਾਂ",
+    credit: "ਸਿਹਰਾ",
+    tags: "ਵਿਸ਼ੇ",
+    allAlbums: "ਸਾਰੀਆਂ ਐਲਬਮਾਂ",
+    metaDescription: "{title} ਐਲਬਮ ਵਿੱਚੋਂ {counted}"
+  }
+};

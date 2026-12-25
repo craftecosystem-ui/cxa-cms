@@ -252,5 +252,29 @@ export const gu: Translation<typeof en> = {
     previous: "પાછલું",
     next: "આગળનું",
     page: "પૃષ્ઠ {page}"
+  },
+  share: {
+    heading: "શેર કરો",
+    on: "{name} પર શેર કરો (નવા ટેબમાં ખૂલે છે)",
+    email: "ઈમેલથી શેર કરો",
+    copy: "લિંક કોપી કરો",
+    copied: "લિંક કોપી થઈ ગઈ",
+    copyFailed: "લિંક કોપી થઈ શકી નથી",
+    copyFailedText: "તેને સરનામા બારમાંથી કોપી કરો: {url}",
+    native: "કોઈ એપ દ્વારા શેર કરો"
+  },
+  lightbox: {
+    viewer: "પૂર્ણ સ્ક્રીન પર તસવીરો",
+    viewerOf: "{label}: પૂર્ણ સ્ક્રીન પર તસવીરો",
+    position: "{count}માંથી {n}",
+    announce: "{count}માંથી તસવીર {n}",
+    close: "બંધ કરો",
+    previous: "પાછલી તસવીર",
+    next: "આગળની તસવીર"
+  },
+  retryAfter: {
+    seconds: { one: "{count} સેકન્ડ", other: "{count} સેકન્ડ" },
+    minutes: { one: "લગભગ {count} મિનિટ", other: "લગભગ {count} મિનિટ" },
+    hours: { one: "લગભગ {count} કલાક", other: "લગભગ {count} કલાક" }
   }
 };

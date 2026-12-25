@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const gu: Translation<typeof en> = {
+  metaTitle: "ગેલેરી",
+  metaTitlePage: "ગેલેરી, પૃષ્ઠ {page}",
+  metaTitleType: "{name}, ગેલેરી",
+  metaDescription: "કેન્દ્રની કાર્યશાળાઓ અને ક્ષેત્રકાર્યની તસવીરો અને ફિલ્મો, આલ્બમોમાં ગોઠવેલી.",
+  crumb: "ગેલેરી",
+  eyebrow: "મીડિયા કેન્દ્ર",
+  title: "ગેલેરી",
+  deck: "કેન્દ્રની કાર્યશાળાઓ અને ક્ષેત્રકાર્યની તસવીરો અને ફિલ્મો.",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "આલ્બમોમાં ફિલ્ટર લગાવો",
+    type: "આલ્બમનો પ્રકાર",
+    all: "બધાં આલ્બમો",
+    year: "વર્ષ",
+    allYears: "બધાં વર્ષ"
+  },
+  listHeading: "આલ્બમો",
+  showingAll: { one: "એકમાત્ર આલ્બમ દર્શાવેલ છે", other: "બધાં {count} આલ્બમો દર્શાવેલ છે" },
+  showingRange: "{count} આલ્બમોમાંથી {first}–{last} દર્શાવેલ છે",
+  photographs: { one: "{count} તસવીર", other: "{count} તસવીરો" },
+  films: { one: "{count} ફિલ્મ", other: "{count} ફિલ્મો" },
+  video: "વીડિયો",
+  emptyTitle: "પહેલું આલ્બમ આવી રહ્યું છે",
+  emptyText: "આલ્બમો પ્રકાશિત થતાં જ અહીં દેખાવા લાગે છે.",
+  noMatchTitle: "અહીં હજી કોઈ આલ્બમ નથી",
+  noMatchText: "બીજો પ્રકાર કે વર્ષ પસંદ કરી જુઓ.",
+  clear: "બધાં આલ્બમો",
+  pastEndTitle: "પૃષ્ઠ {page} અસ્તિત્વમાં નથી",
+  firstPage: "પહેલા પૃષ્ઠ પર પાછા જાઓ",
+  creditsLine: "આ સાઇટ પરની દરેક તસવીર સાથે તેનું સૌજન્ય દર્શાવેલ છે.",
+  creditsAction: "તસવીર સૌજન્ય",
+  album: {
+    notFound: "આલ્બમ મળ્યું નથી",
+    eyebrow: "આલ્બમ",
+    photographsOf: "{title} ની તસવીરો",
+    films: "ફિલ્મ",
+    filmOne: "{title} ની ફિલ્મ",
+    filmOf: "{title}: {count}માંથી ફિલ્મ {n}",
+    openImage: "{count}માંથી તસવીર {n} ખોલો",
+    openImageDescribed: "{count}માંથી તસવીર {n} ખોલો: {text}",
+    stillAlt: "{kind}નું એક સ્થિર ચિત્ર: {title}",
+    photoAlt: "{title} ની એક તસવીર",
+    kinds: {
+      video: "વીડિયો",
+      panorama: "360° પેનોરમા",
+      tour: "વર્ચ્યુઅલ પ્રવાસ"
+    },
+    emptyTitle: "તસવીરો હવે પછી ઉમેરાશે",
+    emptyText: "તે ઉમેરાતાં જ અહીં દેખાવા લાગે છે.",
+    about: "આ આલ્બમ વિશે",
+    collection: "સંકલન",
+    place: "સ્થળ",
+    date: "તારીખ",
+    photographs: "તસવીરો",
+    filmsCount: "ફિલ્મો",
+    credit: "સૌજન્ય",
+    tags: "વિષયો",
+    allAlbums: "બધાં આલ્બમો",
+    metaDescription: "{title} આલ્બમમાંથી {counted}"
+  }
+};

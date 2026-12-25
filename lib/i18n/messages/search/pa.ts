@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const pa: Translation<typeof en> = {
+  metaTitle: "ਸਾਈਟ ਖੋਜ",
+  metaTitleQuery: "ਸਾਈਟ ਖੋਜ: {query}",
+  metaDescription: "ਕੇਂਦਰ ਦੇ ਖੋਜ ਕਾਰਜ, ਪ੍ਰਕਾਸ਼ਨਾਂ, ਖ਼ਬਰਾਂ, ਸਮਾਗਮਾਂ, ਲੋਕਾਂ ਅਤੇ ਦਸਤਕਾਰੀ ਪੁਰਾਲੇਖ ਵਿੱਚ ਖੋਜੋ।",
+  metaDescriptionQuery: "ਸਾਈਟ ’ਤੇ “{query}” ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਸਭ ਕੁਝ।",
+  crumb: "ਸਾਈਟ ਖੋਜ",
+  eyebrow: "ਸਾਈਟ ਖੋਜ",
+  title: "ਸਾਈਟ ਵਿੱਚ ਖੋਜੋ",
+  deck: "ਦਸਤਕਾਰੀਆਂ, ਲੋਕ, ਪ੍ਰਕਾਸ਼ਨ, ਸਮਾਗਮ ਅਤੇ ਪੰਨੇ।",
+  label: "ਸਾਈਟ ਵਿੱਚ ਖੋਜੋ",
+  placeholder: "ਕੋਈ ਦਸਤਕਾਰੀ, ਵਿਅਕਤੀ, ਪ੍ਰਕਾਸ਼ਨ, ਥਾਂ…",
+  submit: "ਖੋਜੋ",
+  filterLabel: "ਨਤੀਜੇ ਦੀ ਕਿਸਮ",
+  all: "ਸਭ",
+  facets: {
+    page: "ਪੰਨੇ",
+    person: "ਲੋਕ",
+    researchArea: "ਖੋਜ ਖੇਤਰ",
+    project: "ਪ੍ਰੋਜੈਕਟ",
+    publication: "ਪ੍ਰਕਾਸ਼ਨ",
+    post: "ਖ਼ਬਰਾਂ",
+    event: "ਸਮਾਗਮ",
+    craft: "ਦਸਤਕਾਰੀਆਂ",
+    album: "ਐਲਬਮਾਂ",
+    file: "ਫ਼ਾਈਲਾਂ",
+    content: "ਹੋਰ"
+  },
+  types: {
+    page: "ਪੰਨਾ",
+    person: "ਵਿਅਕਤੀ",
+    researchArea: "ਖੋਜ ਖੇਤਰ",
+    project: "ਪ੍ਰੋਜੈਕਟ",
+    publication: "ਪ੍ਰਕਾਸ਼ਨ",
+    post: "ਖ਼ਬਰ",
+    event: "ਸਮਾਗਮ",
+    craft: "ਦਸਤਕਾਰੀ",
+    album: "ਐਲਬਮ",
+    file: "ਫ਼ਾਈਲ",
+    content: "ਸਮੱਗਰੀ"
+  },
+  results: { one: "“{query}” ਲਈ {count} ਨਤੀਜਾ", other: "“{query}” ਲਈ {count} ਨਤੀਜੇ" },
+  resultsHeading: "ਨਤੀਜੇ",
+  showingAll: { one: "ਇੱਥੇ ਇੱਕੋ-ਇੱਕ ਨਤੀਜਾ ਹੈ।", other: "ਇੱਥੇ ਸਾਰੇ {count} ਨਤੀਜੇ ਹਨ।" },
+  showingFirst: "{count} ਵਿੱਚੋਂ ਪਹਿਲੇ {shown} ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ। ਸੂਚੀ ਛੋਟੀ ਕਰਨ ਲਈ ਕੋਈ ਸ਼ਬਦ ਜੋੜੋ।",
+  notWhat: "ਜੋ ਚਾਹੀਦਾ ਹੈ, ਉਹ ਨਹੀਂ ਮਿਲਿਆ?",
+  browseAz: "A–Z ਸੂਚੀ ਦੇਖੋ",
+  photographs: { one: "{count} ਤਸਵੀਰ", other: "{count} ਤਸਵੀਰਾਂ" },
+  noneTitle: "“{query}” ਨਾਲ ਕੁਝ ਵੀ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ",
+  noneText: "ਕੋਈ ਹੋਰ ਸ਼ਬਦ ਖੋਜ ਕੇ ਦੇਖੋ, ਜਾਂ A–Z ਸੂਚੀ ਦੇਖੋ।",
+  noneTyped: "ਇਸ ਕਿਸਮ ਦਾ ਕੁਝ ਵੀ “{query}” ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ।",
+  allTypes: "ਸਾਰੀਆਂ ਕਿਸਮਾਂ ਵਿੱਚ ਖੋਜੋ",
+  latestNews: "ਤਾਜ਼ਾ ਖ਼ਬਰਾਂ",
+  featuredProjects: "ਚੋਣਵੇਂ ਪ੍ਰੋਜੈਕਟ"
+};

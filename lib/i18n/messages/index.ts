@@ -299,6 +299,11 @@ import { gu as sharedGu } from "@/lib/i18n/messages/shared/gu";
 import { gu as drawingsGu } from "@/lib/i18n/messages/drawings/gu";
 import { gu as projectsGu } from "@/lib/i18n/messages/projects/gu";
 import { gu as publicationsGu } from "@/lib/i18n/messages/publications/gu";
+import { gu as searchGu } from "@/lib/i18n/messages/search/gu";
+import { gu as newsGu } from "@/lib/i18n/messages/news/gu";
+import { gu as eventsGu } from "@/lib/i18n/messages/events/gu";
+import { gu as accessibilityGu } from "@/lib/i18n/messages/accessibility/gu";
+import { gu as galleryGu } from "@/lib/i18n/messages/gallery/gu";
 import { mai as aboutMai } from "@/lib/i18n/messages/about/mai";
 import { mai as chromeMai } from "@/lib/i18n/messages/chrome/mai";
 import { mai as commonMai } from "@/lib/i18n/messages/common/mai";
@@ -374,6 +379,11 @@ import { pa as sharedPa } from "@/lib/i18n/messages/shared/pa";
 import { pa as drawingsPa } from "@/lib/i18n/messages/drawings/pa";
 import { pa as projectsPa } from "@/lib/i18n/messages/projects/pa";
 import { pa as publicationsPa } from "@/lib/i18n/messages/publications/pa";
+import { pa as searchPa } from "@/lib/i18n/messages/search/pa";
+import { pa as newsPa } from "@/lib/i18n/messages/news/pa";
+import { pa as eventsPa } from "@/lib/i18n/messages/events/pa";
+import { pa as accessibilityPa } from "@/lib/i18n/messages/accessibility/pa";
+import { pa as galleryPa } from "@/lib/i18n/messages/gallery/pa";
 import { ks as aboutKs } from "@/lib/i18n/messages/about/ks";
 import { ks as chromeKs } from "@/lib/i18n/messages/chrome/ks";
 import { ks as commonKs } from "@/lib/i18n/messages/common/ks";
@@ -615,7 +625,12 @@ const CATALOGUES = {
     shared: sharedGu,
     drawings: drawingsGu,
     projects: projectsGu,
-    publications: publicationsGu
+    publications: publicationsGu,
+    search: searchGu,
+    news: newsGu,
+    events: eventsGu,
+    accessibility: accessibilityGu,
+    gallery: galleryGu
   },
   mai: {
     about: aboutMai,
@@ -700,7 +715,12 @@ const CATALOGUES = {
     shared: sharedPa,
     drawings: drawingsPa,
     projects: projectsPa,
-    publications: publicationsPa
+    publications: publicationsPa,
+    search: searchPa,
+    news: newsPa,
+    events: eventsPa,
+    accessibility: accessibilityPa,
+    gallery: galleryPa
   },
   ks: {
     about: aboutKs,

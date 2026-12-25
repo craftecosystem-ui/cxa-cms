@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const gu: Translation<typeof en> = {
+  metaTitle: "શોધ",
+  metaTitleQuery: "શોધ: {query}",
+  metaDescription: "કેન્દ્રના સંશોધન, પ્રકાશનો, સમાચાર, કાર્યક્રમો, લોકો અને હસ્તકલા સંગ્રહમાં શોધો.",
+  metaDescriptionQuery: "સાઇટ પર “{query}” સાથે મેળ ખાતું બધું.",
+  crumb: "શોધ",
+  eyebrow: "શોધ",
+  title: "સાઇટમાં શોધો",
+  deck: "હસ્તકલાઓ, લોકો, પ્રકાશનો, કાર્યક્રમો અને પૃષ્ઠો.",
+  label: "સાઇટમાં શોધો",
+  placeholder: "કોઈ હસ્તકલા, વ્યક્તિ, પ્રકાશન, સ્થળ…",
+  submit: "શોધો",
+  filterLabel: "પરિણામનો પ્રકાર",
+  all: "બધા",
+  facets: {
+    page: "પૃષ્ઠો",
+    person: "લોકો",
+    researchArea: "સંશોધન",
+    project: "પરિયોજનાઓ",
+    publication: "પ્રકાશનો",
+    post: "સમાચાર",
+    event: "કાર્યક્રમો",
+    craft: "હસ્તકલાઓ",
+    album: "આલ્બમો",
+    file: "ફાઇલો",
+    content: "અન્ય"
+  },
+  types: {
+    page: "પૃષ્ઠ",
+    person: "વ્યક્તિ",
+    researchArea: "સંશોધન ક્ષેત્ર",
+    project: "પરિયોજના",
+    publication: "પ્રકાશન",
+    post: "સમાચાર",
+    event: "કાર્યક્રમ",
+    craft: "હસ્તકલા",
+    album: "આલ્બમ",
+    file: "ફાઇલ",
+    content: "વિષયવસ્તુ"
+  },
+  results: { one: "“{query}” માટે {count} પરિણામ", other: "“{query}” માટે {count} પરિણામો" },
+  resultsHeading: "પરિણામો",
+  showingAll: { one: "એકમાત્ર પરિણામ દર્શાવેલ છે.", other: "બધાં {count} પરિણામો દર્શાવેલ છે." },
+  showingFirst: "{count}માંથી પહેલાં {shown} દર્શાવેલ છે. સૂચિ ટૂંકી કરવા માટે કોઈ શબ્દ ઉમેરો.",
+  notWhat: "તમને જે જોઈએ છે તે આ નથી?",
+  browseAz: "A–Z સૂચિ જુઓ",
+  photographs: { one: "{count} તસવીર", other: "{count} તસવીરો" },
+  noneTitle: "“{query}” સાથે કંઈ મેળ ખાતું નથી",
+  noneText: "બીજો શબ્દ શોધી જુઓ, અથવા A–Z સૂચિ જુઓ.",
+  noneTyped: "આ પ્રકારનું કંઈ પણ “{query}” સાથે મેળ ખાતું નથી.",
+  allTypes: "બધા પ્રકારોમાં શોધો",
+  latestNews: "તાજેતરના સમાચાર",
+  featuredProjects: "વિશેષ પરિયોજનાઓ"
+};

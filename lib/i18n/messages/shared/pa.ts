@@ -252,5 +252,29 @@ export const pa: Translation<typeof en> = {
     previous: "ਪਿਛਲਾ",
     next: "ਅਗਲਾ",
     page: "ਪੰਨਾ {page}"
+  },
+  share: {
+    heading: "ਸਾਂਝਾ ਕਰੋ",
+    on: "{name} ’ਤੇ ਸਾਂਝਾ ਕਰੋ (ਨਵੀਂ ਟੈਬ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ)",
+    email: "ਈਮੇਲ ਰਾਹੀਂ ਸਾਂਝਾ ਕਰੋ",
+    copy: "ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
+    copied: "ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ",
+    copyFailed: "ਲਿੰਕ ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ",
+    copyFailedText: "ਇਸ ਨੂੰ ਐਡਰੈੱਸ ਬਾਰ ਤੋਂ ਕਾਪੀ ਕਰੋ: {url}",
+    native: "ਕਿਸੇ ਐਪ ਰਾਹੀਂ ਸਾਂਝਾ ਕਰੋ"
+  },
+  lightbox: {
+    viewer: "ਪੂਰੀ ਸਕਰੀਨ ’ਤੇ ਤਸਵੀਰਾਂ",
+    viewerOf: "{label}: ਪੂਰੀ ਸਕਰੀਨ ’ਤੇ ਤਸਵੀਰਾਂ",
+    position: "ਕੁੱਲ {count} ਵਿੱਚੋਂ {n}",
+    announce: "ਕੁੱਲ {count} ਵਿੱਚੋਂ ਤਸਵੀਰ {n}",
+    close: "ਬੰਦ ਕਰੋ",
+    previous: "ਪਿਛਲੀ ਤਸਵੀਰ",
+    next: "ਅਗਲੀ ਤਸਵੀਰ"
+  },
+  retryAfter: {
+    seconds: { one: "{count} ਸਕਿੰਟ", other: "{count} ਸਕਿੰਟਾਂ" },
+    minutes: { one: "ਲਗਭਗ {count} ਮਿੰਟ", other: "ਲਗਭਗ {count} ਮਿੰਟਾਂ" },
+    hours: { one: "ਲਗਭਗ {count} ਘੰਟੇ", other: "ਲਗਭਗ {count} ਘੰਟਿਆਂ" }
   }
 };

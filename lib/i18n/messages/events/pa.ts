@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const pa: Translation<typeof en> = {
+  metaTitle: "ਸਮਾਗਮ",
+  metaTitleYear: "{year} ਦੇ ਸਮਾਗਮ",
+  metaTitlePage: "ਸਮਾਗਮ, ਪੰਨਾ {page}",
+  metaDescription: "ਕੇਂਦਰ ਦੀਆਂ ਵਰਕਸ਼ਾਪਾਂ, ਸੈਮੀਨਾਰ ਅਤੇ ਭਾਸ਼ਣ: ਜੋ ਹਾਲੇ ਹੋਣੇ ਹਨ, ਅਤੇ ਜੋ ਹੋ ਚੁੱਕੇ ਹਨ।",
+  metaDescriptionYear: "{year} ਵਿੱਚ ਕੇਂਦਰ ਵੱਲੋਂ ਕਰਵਾਏ ਗਏ ਜਾਂ ਯੋਜਨਾਬੱਧ ਸਾਰੇ ਸਮਾਗਮ।",
+  crumb: "ਸਮਾਗਮ",
+  eyebrow: "ਸਮਾਗਮ ਸੂਚੀ",
+  title: "ਸਮਾਗਮ",
+  deck: "ਵਰਕਸ਼ਾਪਾਂ, ਸੈਮੀਨਾਰ ਅਤੇ ਭਾਸ਼ਣ। ਸਾਰੇ ਸਮਾਗਮਾਂ ਦਾ ਸਮਾਂ ਭਾਰਤੀ ਮਿਆਰੀ ਸਮੇਂ ਅਨੁਸਾਰ ਦਿੱਤਾ ਗਿਆ ਹੈ।",
+  upcoming: "ਆਉਣ ਵਾਲੇ ਸਮਾਗਮ",
+  past: "ਪਿਛਲੇ ਸਮਾਗਮ",
+  albums: "ਤਸਵੀਰਾਂ ਦੀਆਂ ਐਲਬਮਾਂ",
+  soonTitle: "ਅਗਲੀ ਤਾਰੀਖ਼ ਦਾ ਹਾਲੇ ਐਲਾਨ ਨਹੀਂ ਹੋਇਆ।",
+  soonText: "ਤੈਅ ਹੁੰਦੇ ਹੀ ਇਹ ਇੱਥੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।",
+  soonAction: "ਨਿਊਜ਼ਲੈਟਰ ਪ੍ਰਾਪਤ ਕਰੋ",
+  running: "ਹੁਣ ਚੱਲ ਰਿਹਾ ਹੈ",
+  upcomingNoMatch: "ਕੋਈ ਆਉਣ ਵਾਲਾ ਸਮਾਗਮ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ।",
+  upcomingCap: "{count} ਵਿੱਚੋਂ ਪਹਿਲੇ {shown} ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ। ਬਾਕੀ ਦੇਖਣ ਲਈ ਕੋਈ ਸਾਲ ਚੁਣੋ।",
+  showingAll: { one: "ਇੱਥੇ ਇੱਕੋ-ਇੱਕ ਪਿਛਲਾ ਸਮਾਗਮ ਹੈ", other: "ਇੱਥੇ ਸਾਰੇ {count} ਪਿਛਲੇ ਸਮਾਗਮ ਹਨ" },
+  showingRange: "ਇੱਥੇ {count} ਪਿਛਲੇ ਸਮਾਗਮਾਂ ਵਿੱਚੋਂ {first}–{last} ਹਨ",
+  pastEndTitle: "ਪੰਨਾ {page} ਮੌਜੂਦ ਨਹੀਂ ਹੈ",
+  firstPage: "ਪਹਿਲੇ ਪੰਨੇ ’ਤੇ ਵਾਪਸ ਜਾਓ",
+  noMatchTitle: "ਕੋਈ ਸਮਾਗਮ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ",
+  noMatchText: "ਕੋਈ ਹੋਰ ਸਾਲ ਜਾਂ ਵਿਸ਼ਾ ਚੁਣ ਕੇ ਦੇਖੋ।",
+  clear: "ਫ਼ਿਲਟਰ ਹਟਾਓ",
+  event: {
+    notFound: "ਸਮਾਗਮ ਨਹੀਂ ਮਿਲਿਆ",
+    eyebrow: "ਸਮਾਗਮ",
+    dateFact: "{year}, ਭਾਰਤੀ ਮਿਆਰੀ ਸਮਾਂ",
+    facts: {
+      speakers: { one: "ਬੁਲਾਰਾ", other: "ਬੁਲਾਰੇ" },
+      sessions: { one: "ਸੈਸ਼ਨ", other: "ਸੈਸ਼ਨ" },
+      photographs: { one: "ਤਸਵੀਰ", other: "ਤਸਵੀਰਾਂ" }
+    },
+    programme: "ਪ੍ਰੋਗਰਾਮ",
+    programmeNote: "ਸੈਸ਼ਨਾਂ ਦਾ ਸਮਾਂ ਭਾਰਤੀ ਮਿਆਰੀ ਸਮੇਂ ਅਨੁਸਾਰ ਹੈ।",
+    timeTbc: "ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਹਾਲੇ ਬਾਕੀ ਹੈ",
+    speakers: "ਬੁਲਾਰੇ",
+    videos: { one: "ਵੀਡੀਓ", other: "ਵੀਡੀਓ" },
+    videoTitle: "{title} ਦੀ ਵੀਡੀਓ",
+    finished: "ਸਮਾਪਤ",
+    finishedTitle: "ਇਹ ਸਮਾਗਮ ਸਮਾਪਤ ਹੋ ਗਿਆ ਹੈ।",
+    finishedText: "ਇਸ ਦੀਆਂ ਤਸਵੀਰਾਂ ਹੇਠਾਂ ਹਨ।",
+    photographs: "ਤਸਵੀਰਾਂ",
+    calendar: "ਕੈਲੰਡਰ ਵਿੱਚ ਜੋੜੋ",
+    details: "ਵੇਰਵੇ",
+    format: "ਰੂਪ",
+    venue: "ਸਮਾਗਮ ਸਥਾਨ",
+    address: "ਪਤਾ",
+    map: "ਨਕਸ਼ੇ ’ਤੇ",
+    mapLink: "ਟਿਕਾਣਾ ਖੋਲ੍ਹੋ",
+    online: "ਸ਼ਾਮਲ ਹੋਣ ਦਾ ਲਿੰਕ",
+    onlineLink: "ਆਨਲਾਈਨ ਮੀਟਿੰਗ ਖੋਲ੍ਹੋ",
+    capacity: "ਸਮਰੱਥਾ",
+    places: { one: "{count} ਸੀਟ", other: "{count} ਸੀਟਾਂ" },
+    topics: "ਵਿਸ਼ੇ",
+    fromEvent: "ਸਮਾਗਮ ਤੋਂ",
+    pictures: "ਤਸਵੀਰਾਂ",
+    openImage: "ਕੁੱਲ {count} ਵਿੱਚੋਂ ਤਸਵੀਰ {n} ਪੂਰੀ ਸਕਰੀਨ ’ਤੇ ਖੋਲ੍ਹੋ",
+    openImageDescribed: "ਕੁੱਲ {count} ਵਿੱਚੋਂ ਤਸਵੀਰ {n} ਪੂਰੀ ਸਕਰੀਨ ’ਤੇ ਖੋਲ੍ਹੋ: {text}",
+    switchedOff: "ਇਸ ਸਮੇਂ ਪੂਰੀ ਸਾਈਟ ’ਤੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਬੰਦ ਹੈ।"
+  },
+  modes: {
+    IN_PERSON: "ਆਹਮੋ-ਸਾਹਮਣੇ",
+    ONLINE: "ਆਨਲਾਈਨ",
+    HYBRID: "ਆਹਮੋ-ਸਾਹਮਣੇ ਅਤੇ ਆਨਲਾਈਨ"
+  },
+  filters: {
+    label: "ਸਮਾਗਮ ਸੂਚੀ ਨੂੰ ਫ਼ਿਲਟਰ ਕਰੋ",
+    year: "ਸਾਲ",
+    allYears: "ਸਾਰੇ ਸਾਲ",
+    remove: "ਇਹ ਫ਼ਿਲਟਰ ਹਟਾਓ"
+  }
+};
