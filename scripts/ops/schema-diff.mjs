@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 
 /**
  * Compares two `pg_dump --schema-only` files object by object, for the handover rehearsal
@@ -15,6 +16,10 @@ import { readFileSync } from "node:fs";
  *   node scripts/ops/schema-diff.mjs before.sql after.sql --only prisma   differences outside schema
  *                                                                          `prisma` fail; inside it they
  *                                                                          are listed
+ *   … --planned migrations/app                                             also allows, and REQUIRES, the
+ *                                                                          objects Prisma 8's planned
+ *                                                                          migrations change (each one's
+ *                                                                          ops.json; baselines excluded)
  *
  * Exit 1 when a difference is not allowed. Each one is printed as `added`, `removed` or `changed`
  * with its type, schema and name; the SQL itself is never printed.
@@ -58,9 +63,44 @@ function inSchema(key, schema) {
   return false;
 }
 
-const [beforeFile, afterFile, flag, schema] = process.argv.slice(2);
-if (!beforeFile || !afterFile || (flag && (flag !== "--only" || !schema))) {
-  console.error("usage: node scripts/ops/schema-diff.mjs before.sql after.sql [--only <schema>]");
+/**
+ * The pg_dump objects each planned migration's operations change, from its ops.json. A baseline (a
+ * migration from the empty contract) is left out: no database is migrated through it. An operation on
+ * an object type not mapped here stops the comparison rather than being waved through.
+ */
+function plannedKeys(dir) {
+  const keys = new Map();
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const meta = path.join(dir, entry.name, "migration.json");
+    if (!entry.isDirectory() || !existsSync(meta)) continue;
+    if (JSON.parse(readFileSync(meta, "utf8")).from === null) continue;
+    for (const op of JSON.parse(readFileSync(path.join(dir, entry.name, "ops.json"), "utf8"))) {
+      const d = op.target?.details ?? {};
+      let key;
+      if (d.objectType === "column") key = `TABLE | ${d.schema} | ${d.table}`;
+      else if (d.objectType === "table") key = `TABLE | ${d.schema} | ${d.name}`;
+      else if (d.objectType === "index") key = `INDEX | ${d.schema} | ${d.name}`;
+      else {
+        console.error(`${entry.name}: schema-diff.mjs does not know which pg_dump objects a "${d.objectType}" operation changes (${op.id}). Map it in plannedKeys.`);
+        process.exit(2);
+      }
+      keys.set(key, [...(keys.get(key) ?? []), `${entry.name}: ${op.label}`]);
+    }
+  }
+  return keys;
+}
+
+const [beforeFile, afterFile, ...flags] = process.argv.slice(2);
+let schema = null;
+let planned = new Map();
+let usage = !beforeFile || !afterFile;
+for (let i = 0; i < flags.length; i += 2) {
+  if (flags[i] === "--only" && flags[i + 1]) schema = flags[i + 1];
+  else if (flags[i] === "--planned" && flags[i + 1]) planned = plannedKeys(flags[i + 1]);
+  else usage = true;
+}
+if (usage) {
+  console.error("usage: node scripts/ops/schema-diff.mjs before.sql after.sql [--only <schema>] [--planned <migrations dir>]");
   process.exit(2);
 }
 
@@ -75,9 +115,18 @@ for (const key of before.keys()) if (!after.has(key)) changes.push(["removed", k
 
 let refused = 0;
 for (const [kind, key] of changes.sort((a, b) => a[1].localeCompare(b[1]))) {
-  const allowed = flag === "--only" && inSchema(key, schema);
+  if (planned.has(key)) {
+    console.log(`  planned ${kind}: ${key} (${planned.get(key).join("; ")})`);
+    continue;
+  }
+  const allowed = schema !== null && inSchema(key, schema);
   if (!allowed) refused++;
   console.log(`${allowed ? "  allowed" : "::error::"} ${kind}: ${key}`);
+}
+for (const [key, why] of planned) {
+  if (changes.some(([, changed]) => changed === key)) continue;
+  refused++;
+  console.log(`::error:: planned, but unchanged: ${key} (${why.join("; ")})`);
 }
 console.log(
   `${beforeFile} → ${afterFile}: ${before.size} → ${after.size} object(s), ${changes.length} difference(s), ${refused} not allowed.`

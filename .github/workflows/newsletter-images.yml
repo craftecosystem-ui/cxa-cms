@@ -92,7 +92,8 @@ jobs:
           docker logs proof-storage; exit 1
 
       # The deploy step production runs (scripts/ops/migrate-database.ts): on this new database Prisma 7
-      # applies its SQL history and Prisma 8 signs, so the server's contract check finds it signed.
+      # applies its SQL history, Prisma 8 signs at the baseline contract and applies the migrations
+      # planned since, so the server's contract check finds it signed at the contract it was built with.
       - name: Migrate and seed
         run: npx tsx scripts/ops/migrate-database.ts && npm run seed
 

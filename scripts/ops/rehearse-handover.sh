@@ -26,19 +26,25 @@
 # do in production. `anon`, `authenticated` and `service_role` exist, as on Supabase.
 #
 # THE SEQUENCE IS PRODUCTION'S: `prisma7 migrate deploy` (this release's Prisma 7 migrations), the
-# backup, then scripts/ops/migrate-database.ts, which signs and migrates. On the way it checks:
+# backup, then scripts/ops/migrate-database.ts, which signs at the baseline contract and applies Prisma
+# 8's planned migrations from there. On the way it checks:
 #   • the copy matches production (policies, indexes, row-level security, grants of schema public);
 #   • the row-level-security migration changes nothing on production's structure;
 #   • the deploy step refuses to sign without this run's verified backup, and in a Vercel build;
-#   • `prisma db migrate` straight after `prisma db sign` changes nothing;
+#   • signing at the baseline contract adds schema `prisma` and nothing else;
 #   • backing out (DROP SCHEMA prisma) returns the database exactly to its state before signing;
-#   • the deploy script's whole effect is the new schema `prisma`, and its second run changes nothing;
+#   • the deploy script's whole effect is the new schema `prisma` and exactly the objects the planned
+#     migrations name (their ops.json), each of which it changed; it applied every planned migration,
+#     in order, after signing; and its second run changes nothing;
 #   • every policy, index, extension and event trigger the release's migrations left is still there;
 #   • `anon`, `authenticated` and PUBLIC have no privilege on schema `prisma` or anything in it, every
 #     table there has row-level security, and `deployer` still reads and writes it;
-#   • after scripts/ops/roll-back-handover.ts the database is exactly as Prisma 7 left it — every
-#     object, catalogue line and default privilege, and `_prisma_migrations` row for row — and stays so
-#     when the previous release migrates and runs on it again.
+#   • the roll-back refuses to drop a value written into a planned migration's column since the
+#     handover unless `--discard` counts it, and changes nothing when it refuses;
+#   • after scripts/ops/roll-back-handover.ts (the planned migrations taken back, schema `prisma`
+#     dropped) the database is exactly as Prisma 7 left it — every object, catalogue line and default
+#     privilege, and `_prisma_migrations` row for row — and stays so when the previous release migrates
+#     and runs on it again.
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 set -euo pipefail
 
@@ -375,17 +381,16 @@ EOF
     export DATABASE_URL="$LOCAL_DEPLOYER" DIRECT_DATABASE_URL="$LOCAL_DEPLOYER"
     : "${HANDOVER_BACKUP_RECEIPT:?HANDOVER_BACKUP_RECEIPT is not set}"
 
-    echo "── prisma db sign, then prisma db migrate, by hand"
-    npx --no-install prisma db sign --no-advance-ref
+    baseline=$(npx tsx -e 'import { baselineContract } from "./scripts/ops/database-ops"; process.stdout.write(baselineContract())')
+    echo "── prisma db sign at the baseline contract (${baseline:0:8}), by hand"
+    npx --no-install prisma db sign --no-advance-ref --contract "$baseline"
     snapshot S1b
-    npx --no-install prisma db migrate --no-advance-ref
-    snapshot S1c
-    same S1b.sql S1c.sql "prisma db migrate straight after prisma db sign changes no schema"
-    cmp -s "$W/S1b.prisma-data.sql" "$W/S1c.prisma-data.sql" && echo "✓ … and no row in schema prisma" \
-      || echo "note: prisma db migrate rewrote rows in schema prisma (its bookkeeping); the schema is unchanged"
     node scripts/ops/schema-diff.mjs "$W/S1.sql" "$W/S1b.sql" --only prisma
+    echo "✓ signing at the baseline contract adds schema prisma and nothing else"
+    echo "── the route prisma db migrate takes from there (a dry run)"
+    npx --no-install prisma db migrate --no-advance-ref --dry-run
 
-    echo "── backing out with scripts/ops/roll-back-handover.ts"
+    echo "── backing out with scripts/ops/roll-back-handover.ts (signed, nothing migrated yet)"
     npx tsx scripts/ops/roll-back-handover.ts --confirm rehearsal
     snapshot S1d
     same_state S1 S1d "backing out returns the database to its state before signing"
@@ -395,8 +400,24 @@ EOF
     grep -q "not signed by Prisma 8 yet" "$W/deploy-1.log" || fail "the first run did not take the unsigned path"
     grep -q "Backup before signing: s3://" "$W/deploy-1.log" || fail "the first run did not check the backup"
     snapshot S2
-    node scripts/ops/schema-diff.mjs "$W/S1.sql" "$W/S2.sql" --only prisma
-    same S1.catalogue S2.catalogue "everything outside schema prisma is exactly as Prisma 7 left it"
+    node scripts/ops/schema-diff.mjs "$W/S1.sql" "$W/S2.sql" --only prisma --planned migrations/app
+    echo "✓ outside schema prisma, the deploy step changed exactly what the planned migrations name"
+    expected=$(node -e '
+      const fs = require("node:fs"), path = require("node:path");
+      const dir = "migrations/app";
+      for (const name of fs.readdirSync(dir).sort()) {
+        const meta = path.join(dir, name, "migration.json");
+        if (!fs.existsSync(meta)) continue;
+        const m = JSON.parse(fs.readFileSync(meta, "utf8"));
+        if (m.from !== null) console.log(`${m.migrationHash} ${name}`);
+      }')
+    applied=$(pgtool psql "$LOCAL_SUPER" -X -q -At -c "SELECT migration_hash || ' ' || migration_name FROM prisma.ledger WHERE space <> '_prisma' ORDER BY id")
+    echo "planned after the baseline:"; echo "$expected" | sed 's/^[0-9a-f]* /  /'
+    echo "applied after signing:"; echo "$applied" | sed 's/^[0-9a-f]* /  /'
+    [ "$(echo "$expected" | cut -d' ' -f1)" = "$(echo "$applied" | cut -d' ' -f1)" ] \
+      || fail "the deploy step did not apply every planned migration, in order, after signing"
+    echo "✓ every planned migration applied after signing, in order, each once"
+    same S1.catalogue S2.catalogue "policies, indexes, row-level security and grants are exactly as Prisma 7 left them"
     same S1.extensions S2.extensions "every extension is still there"
     same S1.event-triggers S2.event-triggers "every event trigger is still there, unchanged"
     same S1.prisma7-migrations S2.prisma7-migrations "_prisma_migrations is untouched"
@@ -446,9 +467,24 @@ EOF
 
   rollback)
     export DATABASE_URL="$LOCAL_DEPLOYER" DIRECT_DATABASE_URL="$LOCAL_DEPLOYER"
-    echo "── scripts/ops/roll-back-handover.ts, after the release has run on the signed database"
-    npx tsx scripts/ops/roll-back-handover.ts --confirm rehearsal | tee "$W/rollback.log"
+    echo "── an editor gives a craft a family after the handover; the roll-back must not drop it unasked"
+    pgtool psql "$LOCAL_DEPLOYER" -X -q -v ON_ERROR_STOP=1 -c \
+      "INSERT INTO crafts (id, slug, name, family, \"updatedAt\") VALUES ('rehearsal-family', 'rehearsal-family', 'Rehearsal family', 'Textiles', now())"
+    snapshot S3r
+    if npx tsx scripts/ops/roll-back-handover.ts --confirm rehearsal > "$W/rollback-refused.log" 2>&1; then
+      sed 's/^/    /' "$W/rollback-refused.log"; fail "the roll-back dropped a family without --discard"
+    fi
+    grep -q "Pass --discard 1 to drop them" "$W/rollback-refused.log" \
+      || { sed 's/^/    /' "$W/rollback-refused.log"; fail "the roll-back stopped, but not for the family"; }
+    echo "✓ refused: $(grep -o 'Taking the release.*' "$W/rollback-refused.log" | head -1)"
+    snapshot S3s
+    same S3r.sql S3s.sql "the refusal changed no schema"
+    same S3r.prisma-data.sql S3s.prisma-data.sql "… and no row in schema prisma"
+    echo "── scripts/ops/roll-back-handover.ts --discard 1, after the release has run on the signed database"
+    npx tsx scripts/ops/roll-back-handover.ts --confirm rehearsal --discard 1 | tee "$W/rollback.log"
+    grep -q "taken back" "$W/rollback.log" || fail "the roll-back took no planned migration back"
     grep -q "schema prisma dropped" "$W/rollback.log" || fail "the roll-back did not drop schema prisma"
+    pgtool psql "$LOCAL_DEPLOYER" -X -q -v ON_ERROR_STOP=1 -c "DELETE FROM crafts WHERE id = 'rehearsal-family'"
     snapshot S4
     same_state S1 S4 "after the roll-back the database is exactly as Prisma 7 left it"
     ;;

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9324a551c9cd8ae1fe2d5599e5dba8697e21be66651d9900407c0ba21e4528c3'>;
+  StorageHashBase<'a34a56844c3c16e0240d7b17fe627e3566769cb5591bc61b36fee646928fb6e9'>;
 export type ExecutionHash =
   ExecutionHashBase<'508242c44f832621e5159ebd59af65ca427e01a617f1285f9181cf09791a9b92'>;
 export type ProfileHash =
@@ -1180,6 +1180,7 @@ export namespace Models {
     coverScreens: FieldOutputTypes['public']['Craft']['coverScreens'];
     createdAt: FieldOutputTypes['public']['Craft']['createdAt'];
     deletedAt: FieldOutputTypes['public']['Craft']['deletedAt'];
+    family: FieldOutputTypes['public']['Craft']['family'];
     id: FieldOutputTypes['public']['Craft']['id'];
     isFeatured: FieldOutputTypes['public']['Craft']['isFeatured'];
     latitude: FieldOutputTypes['public']['Craft']['latitude'];
@@ -3260,6 +3261,12 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamp-date@1';
                   readonly nullable: true;
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly family: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -10572,6 +10579,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly family: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -10721,6 +10732,7 @@ type ContractBase = Omit<
                 readonly coverScreens: { readonly column: 'coverScreens' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly family: { readonly column: 'family' };
                 readonly id: { readonly column: 'id' };
                 readonly isFeatured: { readonly column: 'isFeatured' };
                 readonly latitude: { readonly column: 'latitude' };

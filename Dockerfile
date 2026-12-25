@@ -195,8 +195,9 @@ COPY lib ./lib
 COPY scripts ./scripts
 
 # scripts/ops/migrate-database.ts is the deploy step production's build runs (docs/DEPLOYMENT.md §1.3): on
-# a database Prisma 8 has not signed, Prisma 7 applies its migrations and Prisma 8 signs; on a signed one,
-# Prisma 8 applies its planned migrations. It replays committed migrations and nothing else — never a
+# a database Prisma 8 has not signed, Prisma 7 applies its migrations, Prisma 8 signs at the baseline
+# contract and applies every migration planned since; on a signed one, Prisma 8 applies its planned
+# migrations. It replays committed migrations and nothing else — never a
 # diff computed from drift, which in a container would mean an unreviewed DDL statement against a real
 # database. `migrations/` holds Prisma 8's planned migrations, the baseline first: without it `prisma db
 # migrate` refuses a signed database as one at a contract no migration ends at.
