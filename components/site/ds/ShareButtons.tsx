@@ -2,7 +2,7 @@
 
 import "@/components/site/ds/design-system.css";
 
-import { Link2, Mail, Share2 } from "lucide-react";
+import { Copy, Mail, Share2 } from "lucide-react";
 
 import { Linkedin, Twitter } from "@/components/icons/brands";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -78,7 +78,7 @@ export function ShareButtons({ url, title, text, strings, headingId }: ShareButt
           aria-label={strings.copy}
           lang={strings.lang}
         >
-          <Link2 aria-hidden="true" className="ds-ic" />
+          <Copy aria-hidden="true" className="ds-ic is-sm" />
         </a>
         <a
           className="ds-icon-btn is-line"
@@ -88,7 +88,7 @@ export function ShareButtons({ url, title, text, strings, headingId }: ShareButt
           aria-label={named(strings.on, "LinkedIn")}
           lang={strings.lang}
         >
-          <Linkedin aria-hidden="true" className="ds-ic" />
+          <Linkedin aria-hidden="true" className="ds-ic is-sm" />
         </a>
         <a
           className="ds-icon-btn is-line"
@@ -98,14 +98,14 @@ export function ShareButtons({ url, title, text, strings, headingId }: ShareButt
           aria-label={named(strings.on, "X")}
           lang={strings.lang}
         >
-          <Twitter aria-hidden="true" className="ds-ic" />
+          <Twitter aria-hidden="true" className="ds-ic is-sm" />
         </a>
         <a className="ds-icon-btn is-line" href={mail} aria-label={strings.email} lang={strings.lang}>
-          <Mail aria-hidden="true" className="ds-ic" />
+          <Mail aria-hidden="true" className="ds-ic is-sm" />
         </a>
         {canShare ? (
           <button className="ds-icon-btn is-line" type="button" onClick={share} aria-label={strings.native} lang={strings.lang}>
-            <Share2 aria-hidden="true" className="ds-ic" />
+            <Share2 aria-hidden="true" className="ds-ic is-sm" />
           </button>
         ) : null}
       </div>

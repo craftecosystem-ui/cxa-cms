@@ -1,6 +1,6 @@
 import "@/components/site/ds/design-system.css";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Compass, Mail } from "lucide-react";
 
@@ -293,81 +293,6 @@ function Actions({ block, data, locale }: { block: SkinBlock; data: SectionPaylo
   );
 }
 
-function Call({ block, data, locale }: { block: SkinBlock; data: SectionPayloads["CTA"]; locale: Locale }) {
-  const eyebrow = words(block, data.eyebrow);
-  const heading = words(block, data.heading);
-  const body = words(block, data.body);
-  return (
-    <section className="ds-band ds-call" {...blockAnchor(block)}>
-      <div className={cn("ds-wrap ds-stack ds-g24 ds-call-in", data.alignment === "left" && "is-start", data.alignment === "right" && "is-end")} {...blockFrame(block)}>
-        {eyebrow ? <p className="ds-eyebrow is-plain">{eyebrow}</p> : null}
-        {heading ? <h2 className="ds-h1">{heading}</h2> : null}
-        {body ? <p className="ds-lead">{body}</p> : null}
-        <div className={cn("ds-btn-row", rowAlign(data.alignment))}>
-          <Button block={block} cta={data.primaryCta} tone="pri" locale={locale} />
-          <Button block={block} cta={data.secondaryCta} tone="gho" locale={locale} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Steps({ block, data }: { block: SkinBlock; data: SectionPayloads["TIMELINE"] }) {
-  const eyebrow = words(block, data.eyebrow);
-  const heading = words(block, data.heading);
-  const body = words(block, data.body);
-  const entries = data.entries.filter((entry) => entry.title.trim() || entry.year.trim());
-  const pictureOf = (entry: (typeof entries)[number]) => {
-    const id = entry.mediaId.trim();
-    return id ? block.resolved.media[id] : undefined;
-  };
-  const pictured = entries.some((entry) => pictureOf(entry));
-  return (
-    <section className="ds-night ds-band" {...blockAnchor(block)}>
-      <div className="ds-glow" aria-hidden="true" />
-      <div className="ds-wrap ds-rel">
-        {eyebrow || heading || body ? (
-          <div className="ds-sec-head" {...blockFrame(block)}>
-            <div className="ds-stack ds-g16">
-              {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
-              {heading ? <h2 className="ds-h2">{heading}</h2> : null}
-            </div>
-            {body ? <p className="ds-lead ds-tl-lead">{body}</p> : null}
-          </div>
-        ) : null}
-        <ol className="ds-tl" style={{ "--ds-tl-n": Math.min(Math.max(entries.length, 1), 4) } as CSSProperties} {...blockFrame(block)}>
-          {entries.map((entry, index) => {
-            const media = pictureOf(entry);
-            const id = entry.mediaId.trim();
-            return (
-              <li key={`${index}-${entry.year}`} className="ds-tl-step">
-                {media ? (
-                  <div className="ds-poster">
-                    <MediaFrame
-                      media={media}
-                      picture={pictureFromMap(id, entry.mediaScreens, block.resolved.media)}
-                      alt={mediaAlt(media)}
-                      credit={media.credit?.trim() || undefined}
-                      sizes="(max-width: 700px) 80vw, 280px"
-                    />
-                  </div>
-                ) : pictured ? (
-                  <div className="ds-poster is-type" aria-hidden="true">
-                    <span className="ds-yr">{entry.year.trim()}</span>
-                  </div>
-                ) : null}
-                <p className="ds-tl-dot">{entry.year.trim()}</p>
-                {entry.title.trim() ? <h3 className="ds-h4">{entry.title.trim()}</h3> : null}
-                {entry.body.trim() ? <p className="ds-small">{entry.body.trim()}</p> : null}
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
 function timelineHead(block: SkinBlock, data: SectionPayloads["TIMELINE"]): ReactNode {
   const eyebrow = words(block, data.eyebrow);
   const heading = words(block, data.heading);
@@ -456,7 +381,7 @@ function Pair({ block, data, images, locale }: { block: SkinBlock; data: Section
       {data.lightbox ? (
         <MediaLightboxProvider
           items={images}
-          label={data.heading.trim() || captions || undefined}
+          label={data.heading.trim() || data.body.trim() || captions || undefined}
           strings={{ ...text.shared.lightbox, lang: englishFallback(locale, "shared.lightbox.viewer") }}
         >
           {figure}
@@ -469,7 +394,7 @@ function Pair({ block, data, images, locale }: { block: SkinBlock; data: Section
   );
 }
 
-type Span = "narrow" | "wide" | "side" | "own";
+type Span = "narrow" | "wide" | "side";
 
 interface Piece {
   node: ReactNode;
@@ -525,8 +450,7 @@ function bandPiece(block: SkinBlock, locale: Locale): Piece | null {
   }
   if (block.type === "TIMELINE") {
     const data = dataOf(block, "TIMELINE");
-    if (!data || data.entries.length === 0) return null;
-    if (data.orientation === "horizontal") return { node: <Steps key={key} block={block} data={data} />, span: "own" };
+    if (!data || data.orientation !== "vertical" || data.entries.length === 0) return null;
     return timelinePiece(block, data);
   }
   if (block.type === "CTA") {
@@ -536,7 +460,7 @@ function bandPiece(block: SkinBlock, locale: Locale): Piece | null {
     if (data.heading.trim() && data.tone === "quiet") {
       return { node: <Callout key={key} block={block} data={data} locale={locale} />, span: "side" };
     }
-    return { node: <Call key={key} block={block} data={data} locale={locale} />, span: "own" };
+    return null;
   }
   if (block.type === "GALLERY") {
     const data = dataOf(block, "GALLERY");
@@ -630,11 +554,6 @@ export function pageSkin(context: PageSkinContext): SectionSkin {
         }
       }
       const piece = bandPiece(block, context.locale);
-      if (piece?.span === "own") {
-        close();
-        out.push({ type: block.type, node: piece.node });
-        continue;
-      }
       if (piece) {
         band.push({ ...piece, key: block.section.id });
         continue;
