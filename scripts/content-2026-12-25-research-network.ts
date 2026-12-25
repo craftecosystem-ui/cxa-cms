@@ -414,7 +414,7 @@ const PROJECTS: readonly ProjectPlan[] = [
     slug: "design-repository",
     title: "Design Repository (Shilpa Sutra)",
     tagline: "A design workflow and repository for DCH's empanelled designers, with the ministry dashboard.",
-    summary: "Shilpa Sutra is built for DCH's 400+ empanelled designers: a ready workshop workflow, the design repository, trend signals and style validation, with structured design and market records for DCH and the Centre from every design workshop, and the ministry dashboard. In December, app updates were checked before install, another person's dataset could be downloaded only with a grant, and local data was cleared at sign-out.",
+    summary: "Shilpa Sutra is built for DCH's 400+ empanelled designers: a ready workshop workflow, the design repository, trend signals and style validation, with structured design and market records for DCH and the Centre from every design workshop, and the ministry dashboard. App updates are checked before install, another person's dataset can be downloaded only with a grant, and local data is cleared at sign-out.",
     state: "ACTIVE",
     area: "documentation",
     why: "the record of design workshops and their designs",
