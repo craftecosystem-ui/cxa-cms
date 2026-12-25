@@ -30,6 +30,7 @@ interface Box {
 interface Run {
   geometry: Geometry;
   collapsing: boolean;
+  compactLayout: boolean;
   strip: number;
   stripPresent: boolean;
   progress: number;
@@ -50,7 +51,7 @@ export interface PillCollapseRefs {
   controls: RefObject<HTMLDivElement | null>;
 }
 
-function measure(refs: PillCollapseRefs): Geometry | null {
+function measure(refs: PillCollapseRefs, compactLayout: boolean): Geometry | null {
   const pill = refs.pill.current;
   const nav = refs.nav.current;
   if (!pill || !nav) return null;
@@ -63,15 +64,21 @@ function measure(refs: PillCollapseRefs): Geometry | null {
   const strip = refs.strip.current;
   const shown = strip ? getComputedStyle(strip).display !== "none" : false;
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const stripWidth = shown && strip ? strip.getBoundingClientRect().width : 0;
+  const gap = shown ? parseFloat(getComputedStyle(nav).columnGap) || 0 : 0;
+  const lead = PAD_LEAD_REM * rem;
+  const trail = PAD_TRAIL_REM * rem;
+  const block = PAD_BLOCK_REM * rem;
+  const clamped = box.width >= room - 0.5;
   return {
-    width: box.width,
-    height: box.height,
-    strip: shown && strip ? strip.getBoundingClientRect().width : 0,
-    gap: shown ? parseFloat(getComputedStyle(nav).columnGap) || 0 : 0,
-    lead: PAD_LEAD_REM * rem,
-    trail: PAD_TRAIL_REM * rem,
-    block: PAD_BLOCK_REM * rem,
-    clamped: box.width >= room - 0.5,
+    width: compactLayout && !clamped ? box.width + lead + trail + stripWidth + gap : box.width,
+    height: box.height + (compactLayout ? 2 * block : 0),
+    strip: stripWidth,
+    gap,
+    lead,
+    trail,
+    block,
+    clamped,
     sign: getComputedStyle(pill).direction === "rtl" ? -1 : 1
   };
 }
@@ -86,18 +93,25 @@ function liveBox(run: Run) {
   return { width, height, narrow };
 }
 
+function layoutBox(run: Run) {
+  const g = run.geometry;
+  const width = run.compactLayout && !g.clamped ? g.width - g.lead - g.trail - g.strip - g.gap : g.width;
+  return { width, height: g.height - (run.compactLayout ? 2 * g.block : 0) };
+}
+
 function near(value: number, target: number, distance: number) {
   return Math.abs(value - target) <= distance ? target : value;
 }
 
 function projection(run: Run, height: number) {
+  const layout = layoutBox(run);
   const p = run.progress;
   const sx = near(run.from.sx + (1 - run.from.sx) * p, 1, 0.0001);
   const sy = near(run.from.sy + (1 - run.from.sy) * p, 1, 0.0001);
   const ty = near(run.from.ty * (1 - p), 0, 0.01);
   let transform = ty ? `translate(0px, ${ty}px) ` : "";
   if (sx !== 1 || sy !== 1) transform += `scale(${sx}, ${sy})`;
-  return { transform: transform.trim() || "none", sx, sy, ty, origin: `${run.geometry.width / 2}px ${height / 2}px` };
+  return { transform: transform.trim() || "none", sx, sy, ty, origin: `${layout.width / 2}px ${height / 2}px` };
 }
 
 function visualBox(run: Run): Box {
@@ -121,15 +135,17 @@ function paint(run: Run, refs: PillCollapseRefs) {
   if (!pill || !glass) return;
   const g = run.geometry;
   const { width, height, narrow } = liveBox(run);
-  const shift = (g.width - width) / 2;
+  const settledAt = run.compactLayout;
+  const shift = (layoutBox(run).width - width) / 2;
   const { transform, origin } = projection(run, height);
   pill.style.transform = transform;
   pill.style.transformOrigin = origin;
-  const rise = narrow ? -g.block : 0;
-  const lead = shift - (narrow ? g.lead : 0);
-  const tail = -(run.stripPresent ? g.strip - run.strip : g.strip + g.gap);
+  const rise = (narrow ? -g.block : 0) + (settledAt ? g.block : 0);
+  const lead = shift - (narrow ? g.lead : 0) + (settledAt ? g.lead : 0);
+  const trail = (narrow ? g.trail : 0) - (settledAt ? g.trail : 0);
+  const tail = (run.stripPresent ? run.strip + g.gap : 0) - (settledAt ? 0 : g.strip + g.gap);
   move(refs.brand.current, g.sign * lead, rise);
-  move(refs.nav.current, g.sign * (g.clamped ? (narrow ? g.trail : 0) : lead), rise);
+  move(refs.nav.current, g.sign * (g.clamped ? trail : lead), rise);
   move(refs.controls.current, g.sign * tail, 0);
   glass.style.width = `${width}px`;
   glass.style.height = `${height}px`;
@@ -175,9 +191,9 @@ export function usePillCollapse(compact: boolean, reduce: boolean, menuOpen: boo
   const run = useRef<Run | null>(null);
   const shown = useRef({ compact, collapsed });
 
-  if (!compact && collapsed) setCollapsed(false);
-  if (compact && reduce && !collapsed) setCollapsed(true);
   if (!compact && stripGone) setStripGone(false);
+  if (reduce && compact !== collapsed) setCollapsed(compact);
+  if (reduce && compact && !stripGone) setStripGone(true);
 
   useLayoutEffect(() => {
     const previous = shown.current;
@@ -192,7 +208,7 @@ export function usePillCollapse(compact: boolean, reduce: boolean, menuOpen: boo
     if (previous.compact === compact) return;
 
     const active = run.current;
-    const geometry = active ? active.geometry : measure(refs);
+    const geometry = active ? active.geometry : measure(refs, collapsed);
     if (!geometry) return;
     const from = active ? visualBox(active) : restBox(geometry, previous.collapsed);
     active?.spring?.stop();
@@ -201,6 +217,7 @@ export function usePillCollapse(compact: boolean, reduce: boolean, menuOpen: boo
     const next: Run = {
       geometry,
       collapsing: compact,
+      compactLayout: collapsed,
       strip: active ? active.strip : compact ? geometry.strip : 0,
       stripPresent: true,
       progress: 0,
@@ -261,15 +278,15 @@ export function usePillCollapse(compact: boolean, reduce: boolean, menuOpen: boo
     const active = run.current;
     if (!settled || !active) return;
     run.current = null;
-    if (active.collapsing) {
-      setCollapsed(true);
+    if (active.collapsing !== active.compactLayout) {
+      setCollapsed(active.collapsing);
       return;
     }
     clear(refs);
   }, [settled, refs]);
 
   useLayoutEffect(() => {
-    if (collapsed && !run.current) clear(refs);
+    if (!run.current) clear(refs);
   }, [collapsed, refs]);
 
   useLayoutEffect(() => {
@@ -287,5 +304,5 @@ export function usePillCollapse(compact: boolean, reduce: boolean, menuOpen: boo
     []
   );
 
-  return { collapsed, stripGone };
+  return { collapsed, stripGone, floating: collapsed && (!compact || !stripGone) };
 }

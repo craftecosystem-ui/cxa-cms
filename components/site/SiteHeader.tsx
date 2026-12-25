@@ -641,7 +641,7 @@ export function SiteHeader({
     setOpenMenuId(null);
   }
 
-  const { collapsed, stripGone } = usePillCollapse(compact, reduce, openMenuId !== null, pillRefs);
+  const { collapsed, stripGone, floating } = usePillCollapse(compact, reduce, openMenuId !== null, pillRefs);
 
   /**
    * The reset net.
@@ -717,13 +717,14 @@ export function SiteHeader({
             aria-label={messages.header.primaryNav}
             className="visible flex min-w-0 items-center gap-1"
           >
-            {stripFits && !collapsed ? (
+            {stripFits && (!collapsed || floating) ? (
               <div
                 ref={stripRef}
                 aria-hidden={stripGone || undefined}
                 inert={stripGone || undefined}
                 className={cn(
                   "hidden min-[82.5rem]:block [:root[data-larger-text=true]_&]:max-[92.5rem]:hidden",
+                  floating && "absolute w-max",
                   openMenuId ? "overflow-visible" : "overflow-hidden"
                 )}
               >
