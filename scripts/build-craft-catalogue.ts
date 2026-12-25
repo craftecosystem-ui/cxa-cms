@@ -1,5 +1,5 @@
 /**
- * Generates `scripts/craft-catalogue.ts`: every craft of the Field Repository's live catalogue, each with
+ * Generates `lib/crafts/craft-catalogue.ts`: every craft of the Field Repository's live catalogue, each with
  * the category the Field Repository files it under, the family that category is on this site, and the
  * KalaVigyan page that carries its science, if one does.
  *
@@ -26,6 +26,9 @@
  * `kalaVigyan` is the craft's page on KalaVigyan when lib/kalavigyan-pages.ts (scripts/fetch-kalavigyan.ts)
  * lists that page as having its science written and the page's slug is the craft's own. Catch-all pages
  * are left out, as lib/kalavigyan.ts leaves them out of its matching.
+ *
+ * The output is in lib/ because the site reads it (a Craft page's KalaVigyan link); the scripts that use
+ * it import it from there, and nothing in the site imports from scripts/.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -35,7 +38,7 @@ import { CRAFT_SHEETS } from "../lib/media/craft-sheets";
 import { KALAVIGYAN_SCIENCE_PAGES } from "../lib/kalavigyan-pages";
 
 const SNAPSHOT = "craft-catalogue-fr-2026-12-25.json";
-const OUTPUT = path.join(process.cwd(), "scripts", "craft-catalogue.ts");
+const OUTPUT = path.join(process.cwd(), "lib", "crafts", "craft-catalogue.ts");
 
 const CATEGORIES = [
   { number: 1, name: "Textiles based Craft Category", family: "textile" },

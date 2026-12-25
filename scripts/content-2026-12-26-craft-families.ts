@@ -6,10 +6,10 @@
  *   npx tsx scripts/content-2026-12-26-craft-families.ts --apply    # write
  *
  * WHERE A FAMILY COMES FROM. Only from the Centre's own craft taxonomy, never from a craft's materials,
- * techniques or the words in its name. scripts/craft-catalogue.ts holds the Field Repository's live craft
- * catalogue, every ACTIVE craft with the category the Field Repository files it under, generated from a
- * dated read of it (scripts/build-craft-catalogue.ts). A craft here takes the family of the catalogue
- * craft it is:
+ * techniques or the words in its name. lib/crafts/craft-catalogue.ts holds the Field Repository's live
+ * craft catalogue, every ACTIVE craft with the category the Field Repository files it under, generated
+ * from a dated read of it (scripts/build-craft-catalogue.ts). A craft here takes the family of the
+ * catalogue craft it is:
  *   1. the one with the same name or the same slug, compared as letters and digits with case, accents
  *      and punctuation set aside ("&" read as "and"), as the portals' own matcher compares them; a slug
  *      the catalogue records as another copy of one of its crafts (FOLDED) is that craft's slug;
@@ -30,7 +30,7 @@
 import { createScriptDatabase } from "./db";
 import type { JsonValue } from "@prisma/orm-framework/contract";
 import { CRAFT_SHEETS } from "../lib/media/craft-sheets";
-import { CATALOGUE, CATALOGUE_AS_OF, CATEGORIES, FOLDED, type CatalogueCraft } from "./craft-catalogue";
+import { CATALOGUE, CATALOGUE_AS_OF, CATEGORIES, FOLDED, type CatalogueCraft } from "../lib/crafts/craft-catalogue";
 
 const { db, close } = createScriptDatabase();
 const APPLY = process.argv.includes("--apply");

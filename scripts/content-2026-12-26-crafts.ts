@@ -167,7 +167,8 @@ async function writeRegion(region: CraftRegionRow): Promise<Outcome> {
 }
 
 function describe(page: CraftPage): void {
-  console.log(`      summary    ${page.summary === null ? "(none)" : `${page.summary.length} characters, from ${page.summarySources.join("; ")}`}`);
+  console.log(`      summary    ${page.summary === null ? `(none): ${page.noSummary}` : `${page.summary.length} characters, from ${page.summarySources.join("; ")}`}`);
+  for (const edit of page.summaryEdits) console.log(`      edited     ${show(edit.from)} → ${show(edit.to)}: ${edit.reason}`);
   console.log(`      region     ${page.region ?? "(none)"}: ${page.regionSource}`);
   console.log(`      origin     ${page.originNote === null ? "(none)" : `${page.originYear ?? "no year"}, ${show(page.originNote)}, from ${page.originSource}`}`);
   console.log(`      materials  ${list(page.materials)}${page.materials.length > 0 ? `, from ${page.materialsSource}` : ""}`);

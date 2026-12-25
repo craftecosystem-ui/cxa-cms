@@ -2,7 +2,7 @@
  * WHAT THE CRAFT EXPLORER SHOWS FOR EACH CRAFT THE CENTRE HAS DOCUMENTED — GENERATED. DO NOT EDIT BY HAND.
  *
  * Written by scripts/build-craft-pages.ts, which says where every field comes from and holds the reviewed
- * tables. KalaVigyan read at 2026-12-25T05:34:41.171Z (catalogue version c297c0b6d0ae);
+ * tables. KalaVigyan read at 2026-12-25T05:47:45.800Z (catalogue version c297c0b6d0ae);
  * the Field Repository's raw materials and process steps read at 2026-12-25 04:42:15.272379+00. Each craft carries its
  * sources beside its values. scripts/content-2026-12-26-crafts.ts writes it.
  */
@@ -25,6 +25,12 @@ export interface CraftPicture {
   caption: string;
 }
 
+export interface SummaryEdit {
+  from: string;
+  to: string;
+  reason: string;
+}
+
 export interface CraftPage {
   slug: string;
   catalogue: string;
@@ -33,6 +39,8 @@ export interface CraftPage {
   summary: string | null;
   summarySources: string[];
   summaryLevel: string | null;
+  summaryEdits: SummaryEdit[];
+  noSummary: string | null;
   region: string | null;
   regionSource: string;
   originYear: number | null;
@@ -49,7 +57,7 @@ export interface CraftPage {
   localNameSource: string | null;
 }
 
-export const KALAVIGYAN_READ_AT = "2026-12-25T05:34:41.171Z";
+export const KALAVIGYAN_READ_AT = "2026-12-25T05:47:45.800Z";
 
 export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
     {
@@ -66,117 +74,117 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "name": "Rajasthan",
       "level": "STATE",
       "parent": "india",
-      "latitude": 26.91962,
-      "longitude": 75.78781,
-      "source": "GeoNames 1269515, Jaipur (PPLA)"
+      "latitude": 26.58333,
+      "longitude": 73.83333,
+      "source": "GeoNames 1258899, State of Rājasthān (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "gujarat",
       "name": "Gujarat",
       "level": "STATE",
       "parent": "india",
-      "latitude": 23.21667,
-      "longitude": 72.68333,
-      "source": "GeoNames 1271715, Gandhinagar (PPLA)"
+      "latitude": 23,
+      "longitude": 71.75,
+      "source": "GeoNames 1270770, State of Gujarāt (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "andhra-pradesh",
       "name": "Andhra Pradesh",
       "level": "STATE",
       "parent": "india",
-      "latitude": 16.54167,
-      "longitude": 80.51528,
-      "source": "GeoNames 12465603, Amarāvati (PPLA)"
+      "latitude": 15.83333,
+      "longitude": 79.75,
+      "source": "GeoNames 1278629, State of Andhra Pradesh (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "uttar-pradesh",
       "name": "Uttar Pradesh",
       "level": "STATE",
       "parent": "india",
-      "latitude": 26.83928,
-      "longitude": 80.92313,
-      "source": "GeoNames 1264733, Lucknow (PPLA)"
+      "latitude": 27.25,
+      "longitude": 80.75,
+      "source": "GeoNames 1253626, Uttar Pradesh (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "uttarakhand",
       "name": "Uttarakhand",
       "level": "STATE",
       "parent": "india",
-      "latitude": 30.32443,
-      "longitude": 78.03392,
-      "source": "GeoNames 1273313, Dehradun (PPLA)"
+      "latitude": 30.25,
+      "longitude": 79.25,
+      "source": "GeoNames 1444366, State of Uttarākhand (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "tripura",
       "name": "Tripura",
       "level": "STATE",
       "parent": "india",
-      "latitude": 23.83605,
-      "longitude": 91.27939,
-      "source": "GeoNames 1279290, Agartala (PPLA)"
+      "latitude": 24,
+      "longitude": 92,
+      "source": "GeoNames 1254169, Tripura (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "west-bengal",
       "name": "West Bengal",
       "level": "STATE",
       "parent": "india",
-      "latitude": 22.56263,
-      "longitude": 88.36304,
-      "source": "GeoNames 1275004, Kolkata (PPLA)"
+      "latitude": 24,
+      "longitude": 88,
+      "source": "GeoNames 1252881, West Bengal (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "odisha",
       "name": "Odisha",
       "level": "STATE",
       "parent": "india",
-      "latitude": 20.27241,
-      "longitude": 85.83385,
-      "source": "GeoNames 1275817, Bhubaneswar (PPLA)"
+      "latitude": 20.5,
+      "longitude": 84.41667,
+      "source": "GeoNames 1261029, State of Odisha (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "tamil-nadu",
       "name": "Tamil Nadu",
       "level": "STATE",
       "parent": "india",
-      "latitude": 13.08784,
-      "longitude": 80.27847,
-      "source": "GeoNames 1264527, Chennai (PPLA)"
+      "latitude": 11,
+      "longitude": 78.33333,
+      "source": "GeoNames 1255053, State of Tamil Nādu (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "karnataka",
       "name": "Karnataka",
       "level": "STATE",
       "parent": "india",
-      "latitude": 12.97194,
-      "longitude": 77.59369,
-      "source": "GeoNames 1277333, Bengaluru (PPLA)"
+      "latitude": 14.66667,
+      "longitude": 75.83333,
+      "source": "GeoNames 1267701, State of Karnataka (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "meghalaya",
       "name": "Meghalaya",
       "level": "STATE",
       "parent": "india",
-      "latitude": 25.56892,
-      "longitude": 91.88313,
-      "source": "GeoNames 1256523, Shillong (PPLA)"
+      "latitude": 25.5,
+      "longitude": 91.33333,
+      "source": "GeoNames 1263207, Meghālaya (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "jammu-and-kashmir",
       "name": "Jammu and Kashmir",
       "level": "STATE",
       "parent": "india",
-      "latitude": 34.08565,
-      "longitude": 74.80555,
-      "source": "GeoNames 1255634, Srinagar (PPLA); GeoNames marks Srinagar and Jammu both; Srinagar is the summer capital"
+      "latitude": 33.5329,
+      "longitude": 75.40781,
+      "source": "GeoNames 1269320, State of Jammu and Kashmīr (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "delhi",
       "name": "Delhi",
       "level": "STATE",
       "parent": "india",
-      "latitude": 28.65195,
-      "longitude": 77.23149,
-      "source": "GeoNames 1273294, Delhi (PPLA)"
+      "latitude": 28.6667,
+      "longitude": 77.1,
+      "source": "GeoNames 1273293, National Capital Territory of Delhi (ADM1); the state's own point, not its capital"
     },
     {
       "slug": "jaipur",
@@ -185,7 +193,7 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "parent": "rajasthan",
       "latitude": 26.91962,
       "longitude": 75.78781,
-      "source": "GeoNames 1269515, Jaipur (PPLA)"
+      "source": "GeoNames 1269515, Jaipur (PPLA); the district's seat"
     },
     {
       "slug": "kachchh",
@@ -194,7 +202,7 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "parent": "gujarat",
       "latitude": 23.25397,
       "longitude": 69.66928,
-      "source": "GeoNames 1275812, Bhuj (PPLA2)"
+      "source": "GeoNames 1275812, Bhuj (PPLA2); the district's seat"
     },
     {
       "slug": "krishna",
@@ -221,7 +229,7 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "parent": "tripura",
       "latitude": 23.83605,
       "longitude": 91.27939,
-      "source": "GeoNames 1279290, Agartala (PPLA)"
+      "source": "GeoNames 1279290, Agartala (PPLA); the district's seat"
     },
     {
       "slug": "azamgarh",
@@ -230,7 +238,7 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "parent": "uttar-pradesh",
       "latitude": 26.06832,
       "longitude": 83.18358,
-      "source": "GeoNames 1278083, Azamgarh (PPLA2)"
+      "source": "GeoNames 1278083, Azamgarh (PPLA2); the district's seat"
     },
     {
       "slug": "nadia",
@@ -248,7 +256,7 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "parent": "uttar-pradesh",
       "latitude": 27.18333,
       "longitude": 78.01667,
-      "source": "GeoNames 1279259, Agra (PPLA2)"
+      "source": "GeoNames 1279259, Agra (PPLA2); the district's seat"
     },
     {
       "slug": "varanasi",
@@ -275,7 +283,7 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "parent": "karnataka",
       "latitude": 12.29791,
       "longitude": 76.63925,
-      "source": "GeoNames 1262321, Mysuru (PPLA2)"
+      "source": "GeoNames 1262321, Mysuru (PPLA2); the district's seat"
     },
     {
       "slug": "west-khasi-hills",
@@ -293,7 +301,7 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "parent": "gujarat",
       "latitude": 22.55251,
       "longitude": 72.9552,
-      "source": "GeoNames 1278685, Anand (PPLA2)"
+      "source": "GeoNames 1278685, Anand (PPLA2); the district's seat"
     },
     {
       "slug": "kallakurichi",
@@ -302,7 +310,7 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "parent": "tamil-nadu",
       "latitude": 11.73379,
       "longitude": 78.95925,
-      "source": "GeoNames 12165956, Kallakurichi (PPLA2)"
+      "source": "GeoNames 12165956, Kallakurichi (PPLA2); the district's seat"
     },
     {
       "slug": "srinagar",
@@ -311,7 +319,7 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "parent": "jammu-and-kashmir",
       "latitude": 34.08565,
       "longitude": 74.80555,
-      "source": "GeoNames 1255634, Srinagar (PPLA)"
+      "source": "GeoNames 1255634, Srinagar (PPLA); the district's seat"
     },
     {
       "slug": "spsr-nellore",
@@ -320,7 +328,7 @@ export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
       "parent": "andhra-pradesh",
       "latitude": 14.44992,
       "longitude": 79.98697,
-      "source": "GeoNames 1261529, Nellore (PPLA2)"
+      "source": "GeoNames 1261529, Nellore (PPLA2); the district's seat"
     },
     {
       "slug": "central-delhi",
@@ -351,6 +359,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
       "summary": null,
       "summarySources": [],
       "summaryLevel": null,
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "rajasthan",
       "regionSource": "the state of all 2 approved artisans, whose homes are in 2 districts (Chittorgarh, Balotra)",
       "originYear": null,
@@ -376,6 +386,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Bagru-Hand-Block-Print, 4 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "jaipur",
       "regionSource": "the home district of all 2 approved artisans in the Field Repository: Jaipur, Rajasthan",
       "originYear": null,
@@ -448,6 +460,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Sanganeri-Hand-Block-Printing, 4 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "jaipur",
       "regionSource": "the home district of all 1 approved artisans in the Field Repository: Jaipur, Rajasthan",
       "originYear": null,
@@ -522,6 +536,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Kutch-Ajrakh, 3 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "kachchh",
       "regionSource": "the home district of all 1 approved artisans in the Field Repository: Kachchh, Gujarat",
       "originYear": null,
@@ -596,6 +612,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Machilipatnam-Kalamkari, 4 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "krishna",
       "regionSource": "the home district of all 1 approved artisans in the Field Repository: Krishna, Andhra Pradesh",
       "originYear": null,
@@ -660,6 +678,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Cane-Bamboo-Craft, 4 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": null,
       "regionSource": "none: its 4 approved artisans live in 2 states (Jammu and Kashmir, Uttarakhand)",
       "originYear": null,
@@ -734,6 +754,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Bareilly-Cane-Bamboo-Craft, 4 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "bareilly",
       "regionSource": "the home district of all 3 approved artisans in the Field Repository: Bareilly, Uttar Pradesh",
       "originYear": null,
@@ -823,6 +845,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Uttarakhand-Ringal-Craft, 4 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "uttarakhand",
       "regionSource": "the state of all 2 approved artisans, whose homes are in 2 districts (Rudraprayag, Bageshwar)",
       "originYear": null,
@@ -871,6 +895,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's monograph, its masthead lede, https://kalavigyan.vercel.app/crafts/Bamboo-Root-Carving"
       ],
       "summaryLevel": null,
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "west-tripura",
       "regionSource": "the home district of all 2 approved artisans in the Field Repository: West Tripura, Tripura",
       "originYear": null,
@@ -936,6 +962,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Blue-Pottery-Of-Jaipur, 3 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "jaipur",
       "regionSource": "the home district of all 3 approved artisans in the Field Repository: Jaipur, Rajasthan",
       "originYear": null,
@@ -1011,6 +1039,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Nizamabad-Black-Pottery, 4 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "azamgarh",
       "regionSource": "the home district of all 3 approved artisans in the Field Repository: Azamgarh, Uttar Pradesh",
       "originYear": null,
@@ -1094,14 +1124,14 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
       "catalogue": "Krishnanagar-Terracotta",
       "name": "Krishnanagar Terracotta",
       "regionOnly": false,
-      "summary": "Ghurni, a neighbourhood of Krishnanagar in Nadia district of West Bengal, is the centre for the production of Krishnanagar clay dolls and is known for its clay dolls and terracotta. Museums Victoria, the RCCH brochure and the Deccan Herald say Maharaja Krishnachandra of Krishnanagar brought families of potters from Dhaka and Natore in 1728 and settled them in Ghurni, while other sources say only that the artisans are said or believed to have been brought or invited. Museums Victoria and the Statesman say lifelike realism distinguishes Krishnanagar's clay figures from other Indian clay traditions, and Museums Victoria adds the use of real cloth and hair. Sources differ on firing: one study, the RCCH brochure and a press feature describe dolls dried in the sun and then put in a kiln or furnace, while Museums Victoria describes the figures as sun-dried.",
-      "summarySources": [
-        "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Krishnanagar-Terracotta, 4 sentences, evidence level PROVISIONAL"
-      ],
-      "summaryLevel": "PROVISIONAL",
+      "summary": null,
+      "summarySources": [],
+      "summaryLevel": null,
+      "summaryEdits": [],
+      "noSummary": "KalaVigyan's lede for it tells the Ghurni clay dolls' story, the Ghurni Clay Doll Craft's, with no sentence about the terracotta itself, and the site's own copy gives it no descriptor",
       "region": "west-bengal",
       "regionSource": "the state of all 4 approved artisans, whose homes are in 2 districts (Nadia, Bankura)",
-      "originYear": 1728,
+      "originYear": null,
       "originNote": "Museums Victoria, the RCCH brochure and the Deccan Herald say Maharaja Krishnachandra of Krishnanagar brought families of potters from Dhaka and Natore in 1728 and settled them in Ghurni, while other sources say only that the artisans are said or believed to have been brought or invited.",
       "originSource": "KalaVigyan's lede, verbatim; it says its sources differ, and so does the note",
       "materials": [
@@ -1143,9 +1173,11 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "its last sentence: the Centre's monthly report for December 2026 (Year 1, Month 10), page 1 and page 4, \"Prototypes with artisans\" (status DELIVERED)"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "nadia",
       "regionSource": "the home district of all 2 approved artisans in the Field Repository: Nadia, West Bengal",
-      "originYear": 1728,
+      "originYear": null,
       "originNote": "In 1728 Maharaja Krishnachandra brought potters to Krishnanagar from Dacca and Natore, and doll making at Ghurni gained momentum under his patronage.",
       "originSource": "KalaVigyan's lede, sentence 3, verbatim",
       "materials": [
@@ -1190,6 +1222,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Mud-Mirror-Work-Lippon-Painting, 3 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "gujarat",
       "regionSource": "the state of all 3 approved artisans, whose homes are in 2 districts (Gir Somnath, Kachchh)",
       "originYear": null,
@@ -1255,6 +1289,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "its last sentence: the Centre's monthly report for December 2026 (Year 1, Month 10), page 3, \"Process documentation\""
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "agra",
       "regionSource": "the home district of all 2 approved artisans in the Field Repository: Agra, Uttar Pradesh",
       "originYear": null,
@@ -1316,12 +1352,20 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
       "catalogue": "Varanasi-Soft-Stone-Jali-Work",
       "name": "Varanasi Soft Stone Jali Work",
       "regionOnly": false,
-      "summary": "Its pieces are made with an undercut technique from a single piece of stone without any joints, and its very popular 'Elephant within the Elephant' pieces carve one elephant inside another. The GI application gives soapstone as the base material, with marble and gorara used occasionally, while a NABARD listing names khoria, gorara and anguri stone. Banaras Handicraft Development Society applied in 2016 to register the craft as a geographical indication, application 556, which the registry lists as registered. The Centre's December 2026 report gives pyrophyllite as the stone of Varanasi soft-stone jali, and its process document records the undercut elephant, a smaller elephant carved inside a lattice from a single block, and the craft community of Ramnagar.",
+      "summary": "Varanasi soft-stone jali pieces are made with an undercut technique from a single piece of stone without any joints, and its very popular 'Elephant within the Elephant' pieces carve one elephant inside another. The GI application gives soapstone as the base material, with marble and gorara used occasionally, while a NABARD listing names khoria, gorara and anguri stone. Banaras Handicraft Development Society applied in 2016 to register the craft as a geographical indication, application 556, which the registry lists as registered. The Centre's December 2026 report gives pyrophyllite as the stone of Varanasi soft-stone jali, and its process document records the undercut elephant, a smaller elephant carved inside a lattice from a single block, and the craft community of Ramnagar.",
       "summarySources": [
-        "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Varanasi-Soft-Stone-Jali-Work, 3 sentences, evidence level PROVISIONAL",
+        "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Varanasi-Soft-Stone-Jali-Work, 3 sentences, evidence level PROVISIONAL, with one editorial change (summaryEdits)",
         "its last sentence: the Centre's monthly report for December 2026 (Year 1, Month 10), page 3, the tradition table (\"Stone\") and \"Process documentation\""
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [
+        {
+          "from": "Its pieces are made",
+          "to": "Varanasi soft-stone jali pieces are made",
+          "reason": "KalaVigyan's lede opens on \"Its\", which on KalaVigyan follows the craft's title; on a card, in search and in a page description the summary stands alone, so the craft is named"
+        }
+      ],
+      "noSummary": null,
       "region": "varanasi",
       "regionSource": "the home district of all 3 approved artisans in the Field Repository: Varanasi, Uttar Pradesh",
       "originYear": null,
@@ -1396,6 +1440,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Konark-Stone-Carving, 4 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "odisha",
       "regionSource": "the state of all 2 approved artisans, whose homes are in 2 districts (Puri, Baleshwar)",
       "originYear": null,
@@ -1437,6 +1483,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "its last sentence: the Centre's monthly report for December 2026 (Year 1, Month 10), page 3, \"Process documentation\""
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "kanchipuram",
       "regionSource": "the home district of all 1 approved artisans in the Field Repository: Kanchipuram, Tamil Nadu",
       "originYear": null,
@@ -1481,6 +1529,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "its last sentence: the Centre's monthly report for December 2026 (Year 1, Month 10), page 3, the tradition table (\"Stone\") and \"Process documentation\""
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "mysuru",
       "regionSource": "the home district of all 1 approved artisans in the Field Repository: Mysuru, Karnataka",
       "originYear": null,
@@ -1532,6 +1582,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Meghalaya-Stone-Carving, 4 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "west-khasi-hills",
       "regionSource": "the home district of all 1 approved artisans in the Field Repository: West Khasi Hills, Meghalaya",
       "originYear": null,
@@ -1567,6 +1619,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Agates-Of-Cambay, 4 sentences, evidence level PROVISIONAL"
       ],
       "summaryLevel": "PROVISIONAL",
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "anand",
       "regionSource": "the home district of all 1 approved artisans in the Field Repository: Anand, Gujarat",
       "originYear": null,
@@ -1615,6 +1669,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "the site's own copy: the 1st Toolkit Workshop's event page, its list of the artisans"
       ],
       "summaryLevel": null,
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "kallakurichi",
       "regionSource": "the home district of all 3 approved artisans in the Field Repository: Kallakurichi, Tamil Nadu",
       "originYear": null,
@@ -1680,6 +1736,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "the site's own copy: the 1st Toolkit Workshop's event page, its list of the artisans"
       ],
       "summaryLevel": null,
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "srinagar",
       "regionSource": "the home district of all 3 approved artisans in the Field Repository: Srinagar, Jammu and Kashmir",
       "originYear": null,
@@ -1750,6 +1808,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
         "KalaVigyan's monograph, its masthead lede, https://kalavigyan.vercel.app/crafts/Udayagiri-Wooden-Cutlery"
       ],
       "summaryLevel": null,
+      "summaryEdits": [],
+      "noSummary": null,
       "region": "spsr-nellore",
       "regionSource": "the home district of all 3 approved artisans in the Field Repository: SPSR Nellore, Andhra Pradesh",
       "originYear": null,
@@ -1809,6 +1869,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
       "summary": null,
       "summarySources": [],
       "summaryLevel": null,
+      "summaryEdits": [],
+      "noSummary": "KalaVigyan has no curated page for it, and the site's own copy names its artisan but gives it no descriptor",
       "region": "central-delhi",
       "regionSource": "the home district of all 1 approved artisans in the Field Repository: Central, Delhi",
       "originYear": null,
@@ -1876,6 +1938,8 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
       "summary": null,
       "summarySources": [],
       "summaryLevel": null,
+      "summaryEdits": [],
+      "noSummary": "KalaVigyan has no curated page for it, and the site's own copy names its artisans but gives it no descriptor",
       "region": "cuttack",
       "regionSource": "the home district of all 1 approved artisans in the Field Repository: Cuttack, Odisha",
       "originYear": null,

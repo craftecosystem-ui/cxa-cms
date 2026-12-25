@@ -691,9 +691,9 @@ job changes the subject, and the role then refuses it.
       is counted as `waits` and nothing of it is written.
    7. `npx tsx scripts/content-2026-12-26-craft-families.ts`: each craft's family, the category plate the
       Craft Explorer groups it under, from the category the Field Repository's live catalogue files it
-      under (`scripts/craft-catalogue.ts`, generated from a dated read of it). The preview lists every craft with its family and the catalogue craft
-      it matched, and counts any it leaves unset. It needs the release's `family` column, and it comes
-      after step 6 so that step 6's crafts get theirs.
+      under (`lib/crafts/craft-catalogue.ts`, generated from a dated read of it). The preview lists every
+      craft with its family and the catalogue craft it matched, and counts any it leaves unset. It needs
+      the release's `family` column, and it comes after step 6 so that step 6's crafts get theirs.
       ⚠ **From here on, rolling the handover back needs `--discard N`**, where N is every craft with a
       family: 26 once this step has run on production's crafts (Dabu and step 6's 25), more if crafts
       have been added since. See *The way back*.

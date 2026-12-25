@@ -16,21 +16,25 @@
  *   --fr-text    a read-only export of the raw materials of the APPROVED products and the step names of
  *                the APPROVED processes of the six crafts KalaVigyan has no curated page for;
  *   --geonames   GeoNames' gazetteer of India, https://download.geonames.org/export/dump/IN.zip (IN.txt),
- *                for the headquarters' coordinates;
+ *                for the states' and the district seats' coordinates;
  *   KalaVigyan's public API (https://kalavigyan.vercel.app/api/crafts/<slug>/page) and its monographs'
  *   masthead ledes, fetched when this runs;
  *   scripts/content-2026-12-24-workshops-and-copy.ts, for the Toolkit Workshop photographs' captions and
  *   checksums.
  *
  * FIELD BY FIELD:
- *   summary     KalaVigyan's curated lede, verbatim, sentence by sentence; for Bamboo Root Carving and
- *               Udayagiri Wooden Cutlery, whose curated page is a monograph, the monograph's masthead lede.
- *               REPORT_LINES appends what the Centre's December 2026 monthly report adds to five of them.
- *               Without a curated page, the line the site's own Workshop 1 copy gives the craft (DESCRIPTORS);
- *               Delhi and Odisha Wood Carving have none, and get no summary.
+ *   summary     KalaVigyan's curated lede, verbatim, sentence by sentence, but for one editorial change
+ *               recorded with its reason (EDITS); for Bamboo Root Carving and Udayagiri Wooden Cutlery,
+ *               whose curated page is a monograph, the monograph's masthead lede. REPORT_LINES appends what
+ *               the Centre's December 2026 monthly report adds to five of them. Without a curated page,
+ *               the line the site's own Workshop 1 copy gives the craft (DESCRIPTORS). Delhi and Odisha
+ *               Wood Carving have none; Krishnanagar Terracotta's lede tells the Ghurni clay dolls' story,
+ *               which is Ghurni Clay Doll Craft's, so it has none either. Each says why (`noSummary`).
  *   region      from the approved artisans' home districts, never an address: the district when they all
  *               share one, the state when they span districts of one state, none when they span states.
- *   origin      ORIGINS: five crafts whose KalaVigyan lede dates them, the date and its words.
+ *               A district is pinned at its seat (SEATS), a state at its own point (STATE_POINTS).
+ *   origin      ORIGINS: five crafts whose KalaVigyan lede places them in time, in its words, and no year:
+ *               none of the five says when the craft was first recorded.
  *   materials   KalaVigyan's process materials; for the six without, FR_MATERIALS maps the Field
  *               Repository's raw materials. Both through chip(), SPELLINGS and SINGULAR.
  *   techniques  KalaVigyan's process stage names; for the six without, the approved process's step names
@@ -49,7 +53,7 @@ import path from "node:path";
 
 import { matchKalaVigyan } from "../lib/kalavigyan";
 import { slugify } from "../lib/utils";
-import { CATALOGUE, FOLDED } from "./craft-catalogue";
+import { CATALOGUE, FOLDED } from "../lib/crafts/craft-catalogue";
 
 const OUTPUT = path.join(process.cwd(), "scripts", "craft-pages.ts");
 const WORKSHOPS_SCRIPT = path.join(process.cwd(), "scripts", "content-2026-12-24-workshops-and-copy.ts");
@@ -60,6 +64,7 @@ const MAX_LIST = 60;
 interface CraftPlan {
   fr: string;
   summary: "lede" | "monograph" | "descriptor" | "none";
+  noSummary?: string;
   monograph?: string;
   stepsFrom?: "kalavigyan" | "field-repository";
   regionOnly?: true;
@@ -77,7 +82,12 @@ const CRAFTS: readonly CraftPlan[] = [
   { fr: "Bamboo-Root-Carving", summary: "monograph", monograph: "bamboo-root-carving", stepsFrom: "field-repository" },
   { fr: "Blue-Pottery-Of-Jaipur", summary: "lede" },
   { fr: "Nizamabad-Black-Pottery", summary: "lede" },
-  { fr: "Krishnanagar-Terracotta", summary: "lede" },
+  {
+    fr: "Krishnanagar-Terracotta",
+    summary: "none",
+    noSummary:
+      "KalaVigyan's lede for it tells the Ghurni clay dolls' story, the Ghurni Clay Doll Craft's, with no sentence about the terracotta itself, and the site's own copy gives it no descriptor"
+  },
   { fr: "Ghurni-Clay-Doll-Craft", summary: "lede" },
   { fr: "Mud-Mirror-Work-Lippon-Painting", summary: "lede" },
   { fr: "Agra-Marble-Inlay", summary: "lede" },
@@ -90,8 +100,18 @@ const CRAFTS: readonly CraftPlan[] = [
   { fr: "Kallakurichi-Wood-Carving", summary: "descriptor", stepsFrom: "field-repository" },
   { fr: "Khatamband", summary: "descriptor", stepsFrom: "field-repository" },
   { fr: "Udayagiri-Wooden-Cutlery", summary: "monograph", monograph: "udayagiri-wooden-cutlery", stepsFrom: "field-repository" },
-  { fr: "Delhi-Wood-Carving", summary: "none", stepsFrom: "field-repository" },
-  { fr: "Odisha-Wood-Carving", summary: "none", stepsFrom: "field-repository" }
+  {
+    fr: "Delhi-Wood-Carving",
+    summary: "none",
+    stepsFrom: "field-repository",
+    noSummary: "KalaVigyan has no curated page for it, and the site's own copy names its artisan but gives it no descriptor"
+  },
+  {
+    fr: "Odisha-Wood-Carving",
+    summary: "none",
+    stepsFrom: "field-repository",
+    noSummary: "KalaVigyan has no curated page for it, and the site's own copy names its artisans but gives it no descriptor"
+  }
 ];
 
 const DESCRIPTORS: Readonly<Record<string, { text: string; source: string }>> = {
@@ -102,6 +122,15 @@ const DESCRIPTORS: Readonly<Record<string, { text: string; source: string }>> = 
   Khatamband: {
     text: "Khatamband, the geometric wooden ceilings of Srinagar, Jammu and Kashmir.",
     source: "the site's own copy: the 1st Toolkit Workshop's event page, its list of the artisans"
+  }
+};
+
+const EDITS: Readonly<Record<string, { from: string; to: string; reason: string }>> = {
+  "Varanasi-Soft-Stone-Jali-Work": {
+    from: "Its pieces are made",
+    to: "Varanasi soft-stone jali pieces are made",
+    reason:
+      "KalaVigyan's lede opens on \"Its\", which on KalaVigyan follows the craft's title; on a card, in search and in a page description the summary stands alone, so the craft is named"
   }
 };
 
@@ -135,12 +164,12 @@ const ORIGINS: Readonly<Record<string, { year: number | null; note: string; sour
     source: "KalaVigyan's lede, sentence 1: \"…a technique that dates back to the Mughal era.\""
   },
   "Ghurni-Clay-Doll-Craft": {
-    year: 1728,
+    year: null,
     note: "In 1728 Maharaja Krishnachandra brought potters to Krishnanagar from Dacca and Natore, and doll making at Ghurni gained momentum under his patronage.",
     source: "KalaVigyan's lede, sentence 3, verbatim"
   },
   "Krishnanagar-Terracotta": {
-    year: 1728,
+    year: null,
     note: "Museums Victoria, the RCCH brochure and the Deccan Herald say Maharaja Krishnachandra of Krishnanagar brought families of potters from Dhaka and Natore in 1728 and settled them in Ghurni, while other sources say only that the artisans are said or believed to have been brought or invited.",
     source: "KalaVigyan's lede, verbatim; it says its sources differ, and so does the note"
   },
@@ -247,25 +276,31 @@ const PICTURES: Readonly<Record<string, { cover: string; files: readonly string[
 };
 
 /**
- * The headquarters each region is pinned at: the seat of the state's government, or the town the district
- * is administered from, as GeoNames records it. `code` is GeoNames' feature code: PPLA and PPLA2 are
- * GeoNames' own "seat of a first- / second-order division"; for the rest GeoNames gives the town without
- * marking it a seat, and `seat` says whose record names it the headquarters.
+ * Where each STATE is pinned: the state's own point in GeoNames, its first-order administrative division
+ * (feature code ADM1), not its capital, so that a state and the district of its capital never share a pin.
+ */
+const STATE_POINTS: Readonly<Record<string, number>> = {
+  "West Bengal": 1252881,
+  Rajasthan: 1258899,
+  "Uttar Pradesh": 1253626,
+  Tripura: 1254169,
+  Gujarat: 1270770,
+  "Tamil Nadu": 1255053,
+  Meghalaya: 1263207,
+  Karnataka: 1267701,
+  "Andhra Pradesh": 1278629,
+  Delhi: 1273293,
+  "Jammu and Kashmir": 1269320,
+  Odisha: 1261029,
+  Uttarakhand: 1444366
+};
+
+/**
+ * Where each DISTRICT is pinned: the town it is administered from, as GeoNames records it. `code` is
+ * GeoNames' feature code: PPLA and PPLA2 are GeoNames' own "seat of a first- / second-order division"; for
+ * the rest GeoNames gives the town without marking it a seat, and `seat` says which town is the seat.
  */
 const SEATS: Readonly<Record<string, { geonameId: number; seat?: string }>> = {
-  "state:West Bengal": { geonameId: 1275004 },
-  "state:Rajasthan": { geonameId: 1269515 },
-  "state:Uttar Pradesh": { geonameId: 1264733 },
-  "state:Tripura": { geonameId: 1279290 },
-  "state:Gujarat": { geonameId: 1271715 },
-  "state:Tamil Nadu": { geonameId: 1264527 },
-  "state:Meghalaya": { geonameId: 1256523 },
-  "state:Karnataka": { geonameId: 1277333 },
-  "state:Andhra Pradesh": { geonameId: 12465603 },
-  "state:Delhi": { geonameId: 1273294 },
-  "state:Jammu and Kashmir": { geonameId: 1255634, seat: "GeoNames marks Srinagar and Jammu both; Srinagar is the summer capital" },
-  "state:Odisha": { geonameId: 1275817 },
-  "state:Uttarakhand": { geonameId: 1273313 },
   "district:West Bengal:Nadia": { geonameId: 1265859, seat: "Krishnanagar, the district headquarters of Nadia" },
   "district:Rajasthan:Jaipur": { geonameId: 1269515 },
   "district:Uttar Pradesh:Azamgarh": { geonameId: 1278083 },
@@ -306,6 +341,12 @@ interface Picture {
   caption: string;
 }
 
+interface SummaryEdit {
+  from: string;
+  to: string;
+  reason: string;
+}
+
 interface Page {
   slug: string;
   catalogue: string;
@@ -314,6 +355,8 @@ interface Page {
   summary: string | null;
   summarySources: string[];
   summaryLevel: string | null;
+  summaryEdits: SummaryEdit[];
+  noSummary: string | null;
   region: string | null;
   regionSource: string;
   originYear: number | null;
@@ -400,16 +443,19 @@ interface Geo {
   code: string;
 }
 
-function readGeonames(file: string, wanted: ReadonlySet<number>): Map<number, Geo> {
+function readGeonames(file: string, wanted: ReadonlyMap<number, "A" | "P">): Map<number, Geo> {
   const found = new Map<number, Geo>();
   for (const line of readFileSync(file, "utf8").split("\n")) {
     const cells = line.split("\t");
     const id = Number(cells[0]);
-    if (!wanted.has(id)) continue;
-    if (cells[6] !== "P") throw new Error(`GeoNames ${id} is not a populated place.`);
+    const featureClass = wanted.get(id);
+    if (!featureClass) continue;
+    if (cells[6] !== featureClass || (featureClass === "A" && cells[7] !== "ADM1")) {
+      throw new Error(`GeoNames ${id} is ${cells[6]}.${cells[7]}, not ${featureClass === "A" ? "a first-order division (A.ADM1)" : "a populated place (P)"}.`);
+    }
     found.set(id, { name: cells[1] ?? "", latitude: Number(cells[4]), longitude: Number(cells[5]), code: cells[7] ?? "" });
   }
-  for (const id of wanted) if (!found.has(id)) throw new Error(`GeoNames has no place ${id}.`);
+  for (const id of wanted.keys()) if (!found.has(id)) throw new Error(`GeoNames has no place ${id}.`);
   return found;
 }
 
@@ -450,23 +496,36 @@ async function main(): Promise<void> {
   const survey = readJson<Survey>(argument("--fr-survey"));
   const frText = readJson<FrText>(argument("--fr-text"));
   const pictures = readPictures();
-  const seats = readGeonames(argument("--geonames"), new Set(Object.values(SEATS).map((seat) => seat.geonameId)));
+  const seats = readGeonames(
+    argument("--geonames"),
+    new Map<number, "A" | "P">([
+      ...Object.values(STATE_POINTS).map((id): [number, "A"] => [id, "A"]),
+      ...Object.values(SEATS).map((seat): [number, "P"] => [seat.geonameId, "P"])
+    ])
+  );
   const catalogueVersion = (JSON.parse(await fetchText(`${KALAVIGYAN}/api/crafts/catalogue`)) as { version: string }).version;
   const fetchedAt = new Date().toISOString();
+  for (const slug of Object.keys(EDITS)) {
+    if (!CRAFTS.some((craft) => craft.fr === slug && craft.summary === "lede")) throw new Error(`EDITS names ${slug}, whose summary is not a lede.`);
+  }
 
   const idsBySlug = new Map(survey.crafts.map((craft) => [craft.slug, craft.id]));
   const regions = new Map<string, Region>();
   const nation: Region = { slug: "india", name: "India", level: "NATION", parent: null, latitude: null, longitude: null, source: "the top of the tree; no pin, so nothing is counted at the centre of the map" };
+  const pin = (key: string, geonameId: number, what: string): { latitude: number; longitude: number; source: string } => {
+    const geo = seats.get(geonameId) as Geo;
+    if (geo.latitude < 6 || geo.latitude > 38 || geo.longitude < 68 || geo.longitude > 98) throw new Error(`${key}: ${geo.name} is outside the map's India box.`);
+    return { latitude: geo.latitude, longitude: geo.longitude, source: `GeoNames ${geonameId}, ${geo.name} (${geo.code}); ${what}` };
+  };
   const place = (key: string): { latitude: number; longitude: number; source: string } => {
+    if (key.startsWith("state:")) {
+      const id = STATE_POINTS[key.slice("state:".length)];
+      if (!id) throw new Error(`No point recorded for ${key}.`);
+      return pin(key, id, "the state's own point, not its capital");
+    }
     const seat = SEATS[key];
     if (!seat) throw new Error(`No headquarters recorded for ${key}.`);
-    const geo = seats.get(seat.geonameId) as Geo;
-    if (geo.latitude < 6 || geo.latitude > 38 || geo.longitude < 68 || geo.longitude > 98) throw new Error(`${key}: ${geo.name} is outside the map's India box.`);
-    return {
-      latitude: geo.latitude,
-      longitude: geo.longitude,
-      source: `GeoNames ${seat.geonameId}, ${geo.name} (${geo.code})${seat.seat ? `; ${seat.seat}` : ""}`
-    };
+    return pin(key, seat.geonameId, seat.seat ?? "the district's seat");
   };
   const addState = (state: string): string => {
     const slug = stateSlug(state);
@@ -486,7 +545,7 @@ async function main(): Promise<void> {
   const pages: Page[] = [];
   for (const plan of CRAFTS) {
     const entry = CATALOGUE.find((item) => item.slug === plan.fr);
-    if (!entry) throw new Error(`${plan.fr} is not in scripts/craft-catalogue.ts.`);
+    if (!entry) throw new Error(`${plan.fr} is not in lib/crafts/craft-catalogue.ts.`);
     const slug = entry.slug.toLowerCase();
     const kv = matchKalaVigyan({ slug, name: entry.name });
     if ((kv.linked ? kv.slug : null) !== entry.kalaVigyan) {
@@ -515,7 +574,7 @@ async function main(): Promise<void> {
 
     if (plan.regionOnly) {
       pages.push({
-        slug, catalogue: entry.slug, name: entry.name, regionOnly: true, summary: null, summarySources: [], summaryLevel: null, region, regionSource,
+        slug, catalogue: entry.slug, name: entry.name, regionOnly: true, summary: null, summarySources: [], summaryLevel: null, summaryEdits: [], noSummary: null, region, regionSource,
         originYear: null, originNote: null, originSource: null, materials: [], materialsSource: "", techniques: [], techniquesSource: "",
         cover: null, pictures: [], localName: null, localNameLang: null, localNameSource: null
       });
@@ -527,14 +586,24 @@ async function main(): Promise<void> {
       : null;
     const summaryParts: string[] = [];
     const summarySources: string[] = [];
+    const summaryEdits: SummaryEdit[] = [];
     let summaryLevel: string | null = null;
     if (plan.summary === "lede") {
       const lede = page?.lede ?? [];
       if (lede.length === 0) throw new Error(`${entry.slug}: KalaVigyan's page has no lede.`);
-      summaryParts.push(lede.map((sentence) => sentence.text.trim()).join(" "));
+      let text = lede.map((sentence) => sentence.text.trim()).join(" ");
+      const edit = EDITS[entry.slug];
+      if (edit) {
+        if (text.split(edit.from).length !== 2) throw new Error(`${entry.slug}: the lede no longer has "${edit.from}" exactly once.`);
+        text = text.replace(edit.from, edit.to);
+        summaryEdits.push(edit);
+      }
+      summaryParts.push(text);
       const levels = [...new Set(lede.map((sentence) => sentence.level))];
       summaryLevel = levels.length === 1 ? (levels[0] ?? null) : levels.join(", ");
-      summarySources.push(`KalaVigyan's curated lede, ${KALAVIGYAN}/crafts/${entry.slug}, ${lede.length} sentences, evidence level ${summaryLevel}`);
+      summarySources.push(
+        `KalaVigyan's curated lede, ${KALAVIGYAN}/crafts/${entry.slug}, ${lede.length} sentences, evidence level ${summaryLevel}${edit ? ", with one editorial change (summaryEdits)" : ""}`
+      );
     } else if (plan.summary === "monograph" && plan.monograph) {
       summaryParts.push(await monographLede(plan.monograph));
       summarySources.push(`KalaVigyan's monograph, its masthead lede, ${KALAVIGYAN}/crafts/${entry.slug}`);
@@ -550,6 +619,7 @@ async function main(): Promise<void> {
       summarySources.push(`its last sentence: ${reportLine.source}`);
     }
     const summary = summaryParts.length > 0 ? summaryParts.join(" ") : null;
+    if ((summary === null) !== (plan.noSummary !== undefined)) throw new Error(`${entry.slug}: a craft without a summary says why, and only then.`);
     if (summary && summary.length > 3000) throw new Error(`${slug}: the summary is ${summary.length} characters; the studio allows 3000.`);
 
     let materials: string[];
@@ -607,6 +677,8 @@ async function main(): Promise<void> {
       summary,
       summarySources,
       summaryLevel,
+      summaryEdits,
+      noSummary: plan.noSummary ?? null,
       region,
       regionSource,
       originYear: origin?.year ?? null,
@@ -660,6 +732,12 @@ export interface CraftPicture {
   caption: string;
 }
 
+export interface SummaryEdit {
+  from: string;
+  to: string;
+  reason: string;
+}
+
 export interface CraftPage {
   slug: string;
   catalogue: string;
@@ -668,6 +746,8 @@ export interface CraftPage {
   summary: string | null;
   summarySources: string[];
   summaryLevel: string | null;
+  summaryEdits: SummaryEdit[];
+  noSummary: string | null;
   region: string | null;
   regionSource: string;
   originYear: number | null;
