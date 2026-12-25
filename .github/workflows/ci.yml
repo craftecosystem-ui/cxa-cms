@@ -127,6 +127,7 @@ jobs:
           npm run font-check
           npm run theme-check
           npm run site-url-check
+          npm run transaction-scope-check
 
       # ── Runtime: needs the database, the build and a server ────────────────
       - name: Migrate
