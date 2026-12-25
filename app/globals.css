@@ -611,10 +611,21 @@
 }
 
 @layer base {
-  [dir="rtl"] [data-lang-frame]:not([dir]) :where(*:not([dir="ltr"], [dir="ltr"] *)) {
-    unicode-bidi: plaintext;
-    text-align: match-parent;
+  [data-lang-frame][dir="rtl"] {
+    text-align: right;
   }
+
+  [data-lang-frame][dir="rtl"] :where(*:not([dir="ltr"], [dir="ltr"] *)) {
+    unicode-bidi: plaintext;
+  }
+}
+
+[data-lang-frame][dir="rtl"] :is(.text-start, .text-left):not([dir="ltr"], [dir="ltr"] *) {
+  text-align: right;
+}
+
+[data-lang-frame][dir="rtl"] :is(.text-end, .text-right):not([dir="ltr"], [dir="ltr"] *) {
+  text-align: left;
 }
 
 /*

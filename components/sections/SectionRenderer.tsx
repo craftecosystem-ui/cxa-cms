@@ -485,7 +485,7 @@ export async function SectionRenderer({ sections, resolved, skin, home = false }
       plan && !plan.translated ? (
         <div
           lang="en"
-          dir={rtlFrame && !MIRRORED_IN_ENGLISH.has(section.type) ? "ltr" : undefined}
+          dir={rtlFrame ? (MIRRORED_IN_ENGLISH.has(section.type) ? "rtl" : "ltr") : undefined}
           data-lang-frame=""
           className="contents"
         >
