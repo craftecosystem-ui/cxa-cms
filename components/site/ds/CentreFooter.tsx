@@ -130,7 +130,7 @@ export function CentreFooter({
             <div className="ds-c6 ds-stack ds-g24">
               <p className="ds-eyebrow">{copy.eyebrow}</p>
               <p className="ds-ftr-tag">
-                {copy.tagLead} <em>{copy.tagEmphasis}</em>
+                {copy.tagLead} <em className="text-gold-gradient">{copy.tagEmphasis}</em>
               </p>
             </div>
             <div className="ds-c6">

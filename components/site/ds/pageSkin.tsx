@@ -110,7 +110,7 @@ function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayl
             {accent ? (
               <>
                 {" "}
-                <span className="ds-accent">{accent}</span>
+                <span className="text-gold-gradient">{accent}</span>
               </>
             ) : null}
           </>
