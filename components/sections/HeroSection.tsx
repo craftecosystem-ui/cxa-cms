@@ -719,9 +719,6 @@ export function HeroSection({
       ref={sectionRef}
       id={`s-${section.id}`}
       data-anchor=""
-      // `isolate` gives the backdrop layers a stacking context of their own, so painting order is DOM
-      // order and no z-index has to be invented for them (contract §6).
-      //
       // ⚠ THE HEIGHT IS DECLARED TWICE, which is the progressive enhancement `.nav-sheet` and the
       // parallax banner both make (contract §14) and not a duplicate. `vh` on a phone is the height of
       // the window with the address bar HIDDEN, so an 88vh hero is a tenth taller than the screen it
@@ -745,202 +742,6 @@ export function HeroSection({
         bottomPadding
       )}
     >
-      {/*
-        Every backdrop layer lives in here, and the whole stack is transparent to the pointer so the
-        actions above it stay pressable. `CraftTapestry`'s interactive mode follows the cursor from a
-        `window` listener the way `ParticleField` does, which is the established pattern in this
-        codebase precisely because an ornament must never be able to eat a click.
-
-        `aria-hidden` on the wrapper is also what the print stylesheet keys on to take the whole of the
-        atmosphere off paper (`[data-hero] [aria-hidden="true"]`). Everything in here is ornament by
-        that definition, INCLUDING an editor's chosen backdrop — which is why the sheet plates are not
-        in here: they are content, they are named by the "Pictured" line, and they print.
-      */}
-      <div aria-hidden="true" className="noise pointer-events-none absolute inset-0">
-        {/*
-          ── 2. THE PICTURE ───────────────────────────────────────────────────────────────────
-          One wrapper, three possible contents, one parallax, one overscan. The box is exactly the
-          section and the room for the travel comes from `scale` — see `PICTURE_OVERSCAN` for why that
-          is not interchangeable with a negative inset. `y` is the transform framer writes inline, which
-          is exactly why nothing in here is centred with a translate utility (contract §8), and the
-          scale is a constant it writes once rather than anything that animates.
-        */}
-        {hasPicture ? (
-          <motion.div
-            className="absolute inset-0"
-            style={{ y: reduce ? 0 : pictureY, scale: PICTURE_OVERSCAN }}
-          >
-            {backdrop === "image" && asset ? (
-              <MediaImage
-                media={asset}
-                picture={picture}
-                alt=""
-                aspect="none"
-                rounded="none"
-                priority
-                sizes={PICTURE_SIZES}
-                className="h-full w-full"
-              />
-            ) : null}
-
-            {backdrop === "video" && asset ? (
-              <>
-                {/*
-                  The still gets a positioning wrapper of its own rather than an `absolute!` on
-                  `MediaImage`'s frame. That frame is `relative`, and ⚠ `.relative` is defined AFTER
-                  `.absolute` in Tailwind's own output — so an `absolute` passed in through `className`
-                  loses on source order and the layer would sit in flow, pushing the film below it.
-                  `cn()` is a plain join and cannot help (contract §5).
-                */}
-                {videoStill ? (
-                  <div className="absolute inset-0">
-                    <MediaImage
-                      media={asset}
-                      alt=""
-                      aspect="none"
-                      rounded="none"
-                      priority
-                      sizes={PICTURE_SIZES}
-                      className="h-full w-full"
-                    />
-                  </div>
-                ) : null}
-
-                {/*
-                  The ORIGINAL object, never `mediaSrc()`: that helper picks an image derivative when
-                  one exists, and a poster frame is not a video. Under reduced motion the element is
-                  not mounted at all and the still above is the finished background.
-                */}
-                {reduce ? null : (
-                  <video
-                    ref={videoRef}
-                    src={publicObjectUrl(asset.objectKey) ?? undefined}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                )}
-              </>
-            ) : null}
-
-            {/*
-              ⚠ THERE IS NO THIRD BRANCH HERE ANY MORE. A curated photograph of the Centre's used to
-              sit under the two above as the non-editorial backdrop; it was licensed from Wikimedia
-              Commons and it has been retired rather than replaced — see `CURATED`. `hasPicture` is now
-              exactly `editorial`, so this whole wrapper only ever mounts for an image or a film an
-              administrator chose, and a hero nobody has given a picture to has no slot 2 at all.
-            */}
-          </motion.div>
-        ) : null}
-
-        {/* ── 3 + 4. THE VEIL AND THE DIRECTIONAL SCRIM. Only where there is a picture to veil. ── */}
-        {hasPicture ? (
-          <>
-            <div className="absolute inset-0 bg-purple-950/55" />
-            <div className={cn("absolute inset-0", SCRIM_CLASS[align])} />
-          </>
-        ) : null}
-
-        {/* ── 5. The mesh, so the indigo is never flat and every backdrop keeps the same light. ── */}
-        <div className="grad-mesh absolute inset-0" />
-
-        {/*
-          ── 6. THE CENTRE'S MOTIFS ────────────────────────────────────────────────────────────
-          Inset well beyond the section on both vertical edges, so the parallax can never bring an edge
-          of the motif field into view.
-
-          `quiet` over a photograph and `full` over the drawn ground — the same ornament at the strength
-          the layer beneath it can carry — and `focus={align}` is what pierces the lattice open where
-          the words are, instead of running it straight through the middle of a sentence. That single
-          prop is the difference between architecture and wallpaper; CraftTapestry's header explains it
-          at length.
-
-          ══════════════════════════════════════════════════════════════════════════════════════════
-          ⚠ `!canvasAllowed` IS A RESTRAINT CUT, NOT A PERFORMANCE ONE, AND IT IS THE ONE TWO SEPARATE
-          REVIEWERS ASKED FOR IN THE SAME WORDS.
-
-          One movement of the cursor used to drive THREE independent reactive layers on this one
-          surface, through three `window` pointermove listeners and six springs, all on SPRING_POINTER:
-          the warm wash above (2 springs), this tapestry's `interactive` mode (2), and ParticleField's
-          own field parallax (2). The reader learns everything those three have to say from the first
-          of them — "this surface has depth" — and the second and third add cost without adding
-          information. That is three things animating where one carries the meaning, which is the
-          definition of over-scoring even when every individual piece is cheap and correct.
-
-          `canvasAllowed` is exactly the right condition and it already exists: it is the state that
-          says the pigment field is mounted and running. Where it is true, the particles are the
-          stronger depth cue of the two — they are suspended in front of everything, so the parallax
-          reads as air in the room rather than as the backdrop sliding — and the lattice stands down.
-          Where it is false (every photographic or editorial backdrop, and every machine the probe
-          refused) the tapestry keeps the pointer, because then it is the only thing that has it.
-
-          ⚠ WHAT IS DELIBERATELY *NOT* CUT: the tapestry's SCROLL parallax, which is untouched by this
-          and is where its four layers' depth separation actually lives. Only the pointer response goes.
-
-          ⚠ AND THE ONE-RENDER FLICKER IS ACCOUNTED FOR RATHER THAN ACCIDENTAL. `canvasAllowed` is
-          `false` through hydration and `pointerFine` is read in an effect, and the two settle in
-          different renders — so on a machine that will run the canvas this prop can be `true` for a
-          single commit before going false. Nothing is visible in that window: the
-          tapestry's springs rest at zero and its layer wrappers start at a zero transform, so the
-          listener is installed and removed having moved nothing. It costs one `addEventListener` and
-          one `removeEventListener`, which is the correct price for not branching the FIRST PAINT on a
-          capability the server cannot know (contract §8).
-          ══════════════════════════════════════════════════════════════════════════════════════════
-        */}
-        <motion.div
-          className="absolute inset-x-0 -bottom-40 -top-40"
-          style={{ y: reduce ? 0 : tapestryY }}
-        >
-          <CraftTapestry
-            intensity={editorial ? "quiet" : "full"}
-            interactive={pointerFine && !reduce && !canvasAllowed}
-            focus={align}
-            locale={locale}
-            weave={loom ? "loom" : "stone"}
-            className="absolute inset-0"
-          />
-        </motion.div>
-
-        {/*
-          ── 7. THE LIGHT ─────────────────────────────────────────────────────────────────────
-          Not a fourth gradient recipe (contract §4) — a recipe is a named class in globals.css that
-          other files depend on. This is one constant belonging to one element, and its stops are the
-          warm and violet lobes of `--grad-mesh` at the alphas that ramp uses.
-        */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            x: washTranslateX,
-            y: washTranslateY,
-            backgroundImage: POINTER_WASH_GRADIENT
-          }}
-        />
-
-        {canvasAllowed ? <ParticleField className="absolute inset-0" /> : null}
-
-        {/*
-          ── 9. THE FRAME ─────────────────────────────────────────────────────────────────────
-          Two vignettes and a hairline, and together they are what makes the band read as a plate
-          rather than as a screenshot that ran out.
-
-          ⚠ THE FOOT USED TO BE `bg-linear-to-t from-bg-0`, fading the hero into the page canvas over
-          160px, AND THAT IS THE PALE BAND AT THE BOTTOM OF THE SCREENSHOT THIS WORK STARTED FROM. In
-          the dark theme it is invisible and harmless; in the light theme it interpolates #f7f6fb into
-          deep indigo across a sixth of the hero, which is not a hand-off but fog — and it fogged the
-          scroll cue and the credit line along with it. The replacement deepens the foot to full
-          `purple-950` instead and closes it with a gold hairline: the hero now ENDS, deliberately, at
-          an edge somebody drew. The section beneath it opens on the page's own canvas, which is what
-          every other block on the site does.
-        */}
-        <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-purple-950/65 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-purple-950 via-purple-950/55 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-gold-500/45 to-transparent" />
-      </div>
-
       <div className="shell relative">
         <div
           className={cn(
@@ -1151,6 +952,202 @@ export function HeroSection({
           ) : null}
         </div>
 
+      </div>
+
+      {/*
+        Every backdrop layer lives in here, and the whole stack is transparent to the pointer so the
+        actions above it stay pressable. `CraftTapestry`'s interactive mode follows the cursor from a
+        `window` listener the way `ParticleField` does, which is the established pattern in this
+        codebase precisely because an ornament must never be able to eat a click.
+
+        `aria-hidden` on the wrapper is also what the print stylesheet keys on to take the whole of the
+        atmosphere off paper (`[data-hero] [aria-hidden="true"]`). Everything in here is ornament by
+        that definition, INCLUDING an editor's chosen backdrop — which is why the sheet plates are not
+        in here: they are content, they are named by the "Pictured" line, and they print.
+      */}
+      <div aria-hidden="true" className="noise pointer-events-none absolute inset-0 -z-10">
+        {/*
+          ── 2. THE PICTURE ───────────────────────────────────────────────────────────────────
+          One wrapper, three possible contents, one parallax, one overscan. The box is exactly the
+          section and the room for the travel comes from `scale` — see `PICTURE_OVERSCAN` for why that
+          is not interchangeable with a negative inset. `y` is the transform framer writes inline, which
+          is exactly why nothing in here is centred with a translate utility (contract §8), and the
+          scale is a constant it writes once rather than anything that animates.
+        */}
+        {hasPicture ? (
+          <motion.div
+            className="absolute inset-0"
+            style={{ y: reduce ? 0 : pictureY, scale: PICTURE_OVERSCAN }}
+          >
+            {backdrop === "image" && asset ? (
+              <MediaImage
+                media={asset}
+                picture={picture}
+                alt=""
+                aspect="none"
+                rounded="none"
+                priority
+                sizes={PICTURE_SIZES}
+                className="h-full w-full"
+              />
+            ) : null}
+
+            {backdrop === "video" && asset ? (
+              <>
+                {/*
+                  The still gets a positioning wrapper of its own rather than an `absolute!` on
+                  `MediaImage`'s frame. That frame is `relative`, and ⚠ `.relative` is defined AFTER
+                  `.absolute` in Tailwind's own output — so an `absolute` passed in through `className`
+                  loses on source order and the layer would sit in flow, pushing the film below it.
+                  `cn()` is a plain join and cannot help (contract §5).
+                */}
+                {videoStill ? (
+                  <div className="absolute inset-0">
+                    <MediaImage
+                      media={asset}
+                      alt=""
+                      aspect="none"
+                      rounded="none"
+                      priority
+                      sizes={PICTURE_SIZES}
+                      className="h-full w-full"
+                    />
+                  </div>
+                ) : null}
+
+                {/*
+                  The ORIGINAL object, never `mediaSrc()`: that helper picks an image derivative when
+                  one exists, and a poster frame is not a video. Under reduced motion the element is
+                  not mounted at all and the still above is the finished background.
+                */}
+                {reduce ? null : (
+                  <video
+                    ref={videoRef}
+                    src={publicObjectUrl(asset.objectKey) ?? undefined}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
+              </>
+            ) : null}
+
+            {/*
+              ⚠ THERE IS NO THIRD BRANCH HERE ANY MORE. A curated photograph of the Centre's used to
+              sit under the two above as the non-editorial backdrop; it was licensed from Wikimedia
+              Commons and it has been retired rather than replaced — see `CURATED`. `hasPicture` is now
+              exactly `editorial`, so this whole wrapper only ever mounts for an image or a film an
+              administrator chose, and a hero nobody has given a picture to has no slot 2 at all.
+            */}
+          </motion.div>
+        ) : null}
+
+        {/* ── 3 + 4. THE VEIL AND THE DIRECTIONAL SCRIM. Only where there is a picture to veil. ── */}
+        {hasPicture ? (
+          <>
+            <div className="absolute inset-0 bg-purple-950/55" />
+            <div className={cn("absolute inset-0", SCRIM_CLASS[align])} />
+          </>
+        ) : null}
+
+        {/* ── 5. The mesh, so the indigo is never flat and every backdrop keeps the same light. ── */}
+        <div className="grad-mesh absolute inset-0" />
+
+        {/*
+          ── 6. THE CENTRE'S MOTIFS ────────────────────────────────────────────────────────────
+          Inset well beyond the section on both vertical edges, so the parallax can never bring an edge
+          of the motif field into view.
+
+          `quiet` over a photograph and `full` over the drawn ground — the same ornament at the strength
+          the layer beneath it can carry — and `focus={align}` is what pierces the lattice open where
+          the words are, instead of running it straight through the middle of a sentence. That single
+          prop is the difference between architecture and wallpaper; CraftTapestry's header explains it
+          at length.
+
+          ══════════════════════════════════════════════════════════════════════════════════════════
+          ⚠ `!canvasAllowed` IS A RESTRAINT CUT, NOT A PERFORMANCE ONE, AND IT IS THE ONE TWO SEPARATE
+          REVIEWERS ASKED FOR IN THE SAME WORDS.
+
+          One movement of the cursor used to drive THREE independent reactive layers on this one
+          surface, through three `window` pointermove listeners and six springs, all on SPRING_POINTER:
+          the warm wash above (2 springs), this tapestry's `interactive` mode (2), and ParticleField's
+          own field parallax (2). The reader learns everything those three have to say from the first
+          of them — "this surface has depth" — and the second and third add cost without adding
+          information. That is three things animating where one carries the meaning, which is the
+          definition of over-scoring even when every individual piece is cheap and correct.
+
+          `canvasAllowed` is exactly the right condition and it already exists: it is the state that
+          says the pigment field is mounted and running. Where it is true, the particles are the
+          stronger depth cue of the two — they are suspended in front of everything, so the parallax
+          reads as air in the room rather than as the backdrop sliding — and the lattice stands down.
+          Where it is false (every photographic or editorial backdrop, and every machine the probe
+          refused) the tapestry keeps the pointer, because then it is the only thing that has it.
+
+          ⚠ WHAT IS DELIBERATELY *NOT* CUT: the tapestry's SCROLL parallax, which is untouched by this
+          and is where its four layers' depth separation actually lives. Only the pointer response goes.
+
+          ⚠ AND THE ONE-RENDER FLICKER IS ACCOUNTED FOR RATHER THAN ACCIDENTAL. `canvasAllowed` is
+          `false` through hydration and `pointerFine` is read in an effect, and the two settle in
+          different renders — so on a machine that will run the canvas this prop can be `true` for a
+          single commit before going false. Nothing is visible in that window: the
+          tapestry's springs rest at zero and its layer wrappers start at a zero transform, so the
+          listener is installed and removed having moved nothing. It costs one `addEventListener` and
+          one `removeEventListener`, which is the correct price for not branching the FIRST PAINT on a
+          capability the server cannot know (contract §8).
+          ══════════════════════════════════════════════════════════════════════════════════════════
+        */}
+        <motion.div
+          className="absolute inset-x-0 -bottom-40 -top-40"
+          style={{ y: reduce ? 0 : tapestryY }}
+        >
+          <CraftTapestry
+            intensity={editorial ? "quiet" : "full"}
+            interactive={pointerFine && !reduce && !canvasAllowed}
+            focus={align}
+            locale={locale}
+            weave={loom ? "loom" : "stone"}
+            className="absolute inset-0"
+          />
+        </motion.div>
+
+        {/*
+          ── 7. THE LIGHT ─────────────────────────────────────────────────────────────────────
+          Not a fourth gradient recipe (contract §4) — a recipe is a named class in globals.css that
+          other files depend on. This is one constant belonging to one element, and its stops are the
+          warm and violet lobes of `--grad-mesh` at the alphas that ramp uses.
+        */}
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            x: washTranslateX,
+            y: washTranslateY,
+            backgroundImage: POINTER_WASH_GRADIENT
+          }}
+        />
+
+        {canvasAllowed ? <ParticleField className="absolute inset-0" /> : null}
+
+        {/*
+          ── 9. THE FRAME ─────────────────────────────────────────────────────────────────────
+          Two vignettes and a hairline, and together they are what makes the band read as a plate
+          rather than as a screenshot that ran out.
+
+          ⚠ THE FOOT USED TO BE `bg-linear-to-t from-bg-0`, fading the hero into the page canvas over
+          160px, AND THAT IS THE PALE BAND AT THE BOTTOM OF THE SCREENSHOT THIS WORK STARTED FROM. In
+          the dark theme it is invisible and harmless; in the light theme it interpolates #f7f6fb into
+          deep indigo across a sixth of the hero, which is not a hand-off but fog — and it fogged the
+          scroll cue and the credit line along with it. The replacement deepens the foot to full
+          `purple-950` instead and closes it with a gold hairline: the hero now ENDS, deliberately, at
+          an edge somebody drew. The section beneath it opens on the page's own canvas, which is what
+          every other block on the site does.
+        */}
+        <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-purple-950/65 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-purple-950 via-purple-950/55 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-gold-500/45 to-transparent" />
       </div>
 
       {/*
