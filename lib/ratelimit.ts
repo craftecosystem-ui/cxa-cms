@@ -569,18 +569,23 @@ export function checkRateLimitIn(
 }
 
 /**
- * "in 45 seconds" / "in about 4 minutes" — the phrase that goes in the sentence.
+ * The wait a refusal names, as a unit and a whole count: 45 seconds, 4 minutes, 2 hours.
  *
  * Rounded UP, always: a message that says "try again in 1 minute" when the answer is 61 seconds
  * teaches the reader that the number is a lie, and they retry into a second refusal.
  */
-export function retryAfterPhrase(seconds: number): string {
+export function retryAfterUnit(seconds: number): { unit: "seconds" | "minutes" | "hours"; count: number } {
   const safe = Math.max(1, Math.ceil(seconds));
-  if (safe < 60) return `${safe} second${safe === 1 ? "" : "s"}`;
+  if (safe < 60) return { unit: "seconds", count: safe };
   const minutes = Math.ceil(safe / 60);
-  if (minutes < 60) return `about ${minutes} minute${minutes === 1 ? "" : "s"}`;
-  const hours = Math.ceil(minutes / 60);
-  return `about ${hours} hour${hours === 1 ? "" : "s"}`;
+  if (minutes < 60) return { unit: "minutes", count: minutes };
+  return { unit: "hours", count: Math.ceil(minutes / 60) };
+}
+
+export function retryAfterPhrase(seconds: number): string {
+  const { unit, count } = retryAfterUnit(seconds);
+  const noun = count === 1 ? unit.slice(0, -1) : unit;
+  return unit === "seconds" ? `${count} ${noun}` : `about ${count} ${noun}`;
 }
 
 /**
@@ -614,8 +619,8 @@ export function rateLimitResponse(verdict: RateLimitVerdict, message?: string): 
  * lose the `Retry-After` header on its way through `route()`, and a limiter whose answer omits the
  * back-off interval leaves every client guessing.
  *
- * `message` should be a complete sentence about THIS endpoint. Pass `retryAfterPhrase(verdict.retryAfterSeconds)`
- * into it — see the call sites — so the wording and the header agree.
+ * `message` should be a complete sentence about THIS endpoint, given the whole seconds the `Retry-After`
+ * header carries, so the wording and the header agree.
  *
  * ⚠ SYNCHRONOUS, AND THAT IS THE WHOLE REASON THIS FUNCTION STILL EXISTS in its original shape. It
  * cannot reach a network-backed store. Under the default in-memory store that costs nothing; once a
@@ -626,7 +631,7 @@ export function enforceRateLimit(
   request: Request,
   route: string,
   policy: RateLimitPolicy,
-  message?: (phrase: string) => string
+  message?: (seconds: number) => string
 ): NextResponse | null {
   return verdictToResponse(checkRateLimit(request, route, policy), message);
 }
@@ -642,7 +647,7 @@ export async function enforceRateLimitAsync(
   request: Request,
   route: string,
   policy: RateLimitPolicy,
-  message?: (phrase: string) => string
+  message?: (seconds: number) => string
 ): Promise<NextResponse | null> {
   return verdictToResponse(await checkRateLimitAsync(request, route, policy), message);
 }
@@ -650,9 +655,8 @@ export async function enforceRateLimitAsync(
 /** Shared by both entry points, so the sentence and the header can never differ between them. */
 function verdictToResponse(
   verdict: RateLimitVerdict,
-  message?: (phrase: string) => string
+  message?: (seconds: number) => string
 ): NextResponse | null {
   if (verdict.ok) return null;
-  const phrase = retryAfterPhrase(verdict.retryAfterSeconds);
-  return rateLimitResponse(verdict, message ? message(phrase) : undefined);
+  return rateLimitResponse(verdict, message ? message(Math.max(1, Math.ceil(verdict.retryAfterSeconds))) : undefined);
 }

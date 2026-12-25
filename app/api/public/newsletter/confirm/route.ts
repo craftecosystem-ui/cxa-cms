@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { fill } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
+import { retryAfterIn } from "@/lib/i18n/retry-after";
 import { sendWelcomeEmail, subscriberLocale } from "@/lib/newsletter/delivery";
 import {
   NEWSLETTER_RATE_LIMITS,
@@ -112,7 +113,8 @@ const ConfirmBody = z.object({
 
 export const POST = route(async (request: NextRequest) => {
   const wantsJson = newsletterWantsJson(request);
-  const page = answersIn(newsletterRequestLocale(request));
+  const requestLocale = newsletterRequestLocale(request);
+  const page = answersIn(requestLocale);
 
   const limited = await enforceNewsletterRateLimit({
     request,
@@ -123,7 +125,11 @@ export const POST = route(async (request: NextRequest) => {
     policy: NEWSLETTER_RATE_LIMITS.confirm,
     wantsJson,
     basePath: page.basePath,
-    message: (phrase) => fill(page.text.rateLimited, { limit: NEWSLETTER_RATE_LIMITS.confirm.limit, phrase })
+    message: (seconds) =>
+      fill(page.text.rateLimited, {
+        limit: NEWSLETTER_RATE_LIMITS.confirm.limit,
+        phrase: retryAfterIn(requestLocale, seconds)
+      })
   });
   if (limited) return limited;
 

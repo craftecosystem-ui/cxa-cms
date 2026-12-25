@@ -5,6 +5,7 @@ import { assertSameOrigin, route } from "@/lib/api";
 import { fill } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
+import { retryAfterIn } from "@/lib/i18n/retry-after";
 import {
   NEWSLETTER_RATE_LIMITS,
   enforceNewsletterRateLimit,
@@ -108,7 +109,8 @@ function answersIn(locale: Locale) {
  */
 export const POST = route(async (request: NextRequest) => {
   const wantsJson = newsletterWantsJson(request);
-  const { text, basePath } = answersIn(newsletterRequestLocale(request));
+  const requestLocale = newsletterRequestLocale(request);
+  const { text, basePath } = answersIn(requestLocale);
 
   const limited = await enforceNewsletterRateLimit({
     request,
@@ -116,7 +118,11 @@ export const POST = route(async (request: NextRequest) => {
     policy: NEWSLETTER_RATE_LIMITS.unsubscribe,
     wantsJson,
     basePath,
-    message: (phrase) => fill(text.rateLimited, { limit: NEWSLETTER_RATE_LIMITS.unsubscribe.limit, phrase })
+    message: (seconds) =>
+      fill(text.rateLimited, {
+        limit: NEWSLETTER_RATE_LIMITS.unsubscribe.limit,
+        phrase: retryAfterIn(requestLocale, seconds)
+      })
   });
   if (limited) return limited;
 

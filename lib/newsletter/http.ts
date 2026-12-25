@@ -10,7 +10,6 @@ import {
   checkRateLimit,
   checkRateLimitIn,
   rateLimitResponse,
-  retryAfterPhrase,
   type RateLimitPolicy,
   type RateLimitStore
 } from "@/lib/ratelimit";
@@ -412,8 +411,8 @@ export async function enforceNewsletterRateLimit(options: {
   store?: RateLimitStore;
   wantsJson: boolean;
   basePath: string;
-  /** A complete sentence about THIS endpoint, given the back-off phrase. */
-  message: (phrase: string) => string;
+  /** A complete sentence about THIS endpoint, given the whole seconds `Retry-After` carries. */
+  message: (seconds: number) => string;
 }): Promise<NextResponse | null> {
   const verdict = options.store
     ? await checkRateLimitIn(options.store, options.request, options.bucket, options.policy)
@@ -423,18 +422,7 @@ export async function enforceNewsletterRateLimit(options: {
   const seconds = Math.max(1, Math.ceil(verdict.retryAfterSeconds));
 
   if (options.wantsJson) {
-    /**
-     * ⚠ `retryAfterPhrase` IS THE EXPORTED ONE FROM lib/ratelimit.ts, NOT A LOCAL COPY.
-     *
-     * This file previously carried a private `phraseFor()` that was byte-for-byte identical to it, under
-     * a comment saying that importing the real one "would be the right thing to do". That is the shape
-     * of comment this repository treats as worse than none at all: it stated a rule the code beside it
-     * did not follow. The sentence has to be built BEFORE `rateLimitResponse` is called, which is a
-     * reason to call the function early — never a reason to reimplement it. Both halves of the answer
-     * are now derived from ONE verdict through ONE function, so the words and the `Retry-After` header
-     * cannot quote different numbers even if the wording is ever changed.
-     */
-    return rateLimitResponse(verdict, options.message(retryAfterPhrase(seconds)));
+    return rateLimitResponse(verdict, options.message(seconds));
   }
 
   return seeOther(newsletterStatePath(options.basePath, "busy"), { "retry-after": String(seconds) });

@@ -203,5 +203,13 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "people.person.projectsEvery",
   "people.person.talks",
   "people.person.talksText",
-  "people.person.talksShown"
+  "people.person.talksShown",
+  "home.orb.listeningIn",
+  "home.orb.languages.hi",
+  "home.orb.languages.ur",
+  "home.orb.languages.bn",
+  "home.orb.languages.en",
+  "shared.retryAfter.seconds",
+  "shared.retryAfter.minutes",
+  "shared.retryAfter.hours"
 ];
