@@ -252,5 +252,29 @@ export const te: Translation<typeof en> = {
     previous: "మునుపటి",
     next: "తదుపరి",
     page: "పేజీ {page}"
+  },
+  share: {
+    heading: "షేర్ చేయండి",
+    on: "{name} ద్వారా షేర్ చేయండి (కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది)",
+    email: "ఈమెయిల్ ద్వారా షేర్ చేయండి",
+    copy: "లింక్‌ను కాపీ చేయండి",
+    copied: "లింక్ కాపీ చేయబడింది",
+    copyFailed: "లింక్‌ను కాపీ చేయడం కుదరలేదు",
+    copyFailedText: "చిరునామా పట్టీ నుండి దానిని కాపీ చేయండి: {url}",
+    native: "ఒక యాప్ ద్వారా షేర్ చేయండి"
+  },
+  lightbox: {
+    viewer: "ఛాయాచిత్ర వీక్షణ",
+    viewerOf: "{label}: ఛాయాచిత్ర వీక్షణ",
+    position: "{n}, మొత్తం {count}",
+    announce: "ఛాయాచిత్రం {n}, మొత్తం {count}",
+    close: "మూసివేయండి",
+    previous: "మునుపటి ఛాయాచిత్రం",
+    next: "తదుపరి ఛాయాచిత్రం"
+  },
+  retryAfter: {
+    seconds: { one: "{count} సెకను", other: "{count} సెకన్ల" },
+    minutes: { one: "సుమారు {count} నిమిషం", other: "సుమారు {count} నిమిషాల" },
+    hours: { one: "సుమారు {count} గంట", other: "సుమారు {count} గంటల" }
   }
 };

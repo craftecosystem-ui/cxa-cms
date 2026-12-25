@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const te: Translation<typeof en> = {
+  metaTitle: "శోధన",
+  metaTitleQuery: "శోధన: {query}",
+  metaDescription: "కేంద్రం పరిశోధన, ప్రచురణలు, వార్తలు, కార్యక్రమాలు, వ్యక్తులు, హస్తకళల భాండాగారంలో వెతకండి.",
+  metaDescriptionQuery: "“{query}” అనే పదానికి సరిపోలే, వెబ్‌సైట్‌లోని ప్రతిదీ.",
+  crumb: "శోధన",
+  eyebrow: "శోధన",
+  title: "వెబ్‌సైట్‌లో వెతకండి",
+  deck: "హస్తకళలు, వ్యక్తులు, ప్రచురణలు, కార్యక్రమాలు మరియు పేజీలు.",
+  label: "వెబ్‌సైట్‌లో వెతకండి",
+  placeholder: "ఒక హస్తకళ, ఒక వ్యక్తి, ఒక ప్రచురణ, ఒక ప్రదేశం…",
+  submit: "వెతకండి",
+  filterLabel: "ఫలితాల రకం",
+  all: "అన్నీ",
+  facets: {
+    page: "పేజీలు",
+    person: "వ్యక్తులు",
+    researchArea: "పరిశోధన",
+    project: "ప్రాజెక్టులు",
+    publication: "ప్రచురణలు",
+    post: "వార్తలు",
+    event: "కార్యక్రమాలు",
+    craft: "హస్తకళలు",
+    album: "ఆల్బమ్‌లు",
+    file: "ఫైళ్లు",
+    content: "ఇతరాలు"
+  },
+  types: {
+    page: "పేజీ",
+    person: "వ్యక్తి",
+    researchArea: "పరిశోధన రంగం",
+    project: "ప్రాజెక్టు",
+    publication: "ప్రచురణ",
+    post: "వార్త",
+    event: "కార్యక్రమం",
+    craft: "హస్తకళ",
+    album: "ఆల్బమ్",
+    file: "ఫైల్",
+    content: "విషయం"
+  },
+  results: { one: "“{query}” అనే పదానికి {count} ఫలితం", other: "“{query}” అనే పదానికి {count} ఫలితాలు" },
+  resultsHeading: "ఫలితాలు",
+  showingAll: { one: "ఉన్న ఒకే ఒక ఫలితం చూపబడుతోంది.", other: "మొత్తం {count} ఫలితాలు చూపబడుతున్నాయి." },
+  showingFirst: "మొత్తం {count}; మొదటి {shown} చూపబడుతున్నాయి. జాబితాను కుదించడానికి మరో పదాన్ని జోడించండి.",
+  notWhat: "మీరు వెతుకుతున్నది ఇది కాదా?",
+  browseAz: "A–Z సూచికను చూడండి",
+  photographs: { one: "{count} ఛాయాచిత్రం", other: "{count} ఛాయాచిత్రాలు" },
+  noneTitle: "“{query}” అనే పదానికి ఏదీ సరిపోలలేదు",
+  noneText: "మరో పదంతో వెతికి చూడండి, లేదా A–Z సూచికను చూడండి.",
+  noneTyped: "ఈ రకంలో “{query}” అనే పదానికి ఏదీ సరిపోలలేదు.",
+  allTypes: "అన్ని రకాలలో వెతకండి",
+  latestNews: "తాజా వార్తలు",
+  featuredProjects: "ప్రముఖంగా చూపిన ప్రాజెక్టులు"
+};

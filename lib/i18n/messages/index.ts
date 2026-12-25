@@ -159,6 +159,11 @@ import { ta as sharedTa } from "@/lib/i18n/messages/shared/ta";
 import { ta as drawingsTa } from "@/lib/i18n/messages/drawings/ta";
 import { ta as projectsTa } from "@/lib/i18n/messages/projects/ta";
 import { ta as publicationsTa } from "@/lib/i18n/messages/publications/ta";
+import { ta as searchTa } from "@/lib/i18n/messages/search/ta";
+import { ta as newsTa } from "@/lib/i18n/messages/news/ta";
+import { ta as eventsTa } from "@/lib/i18n/messages/events/ta";
+import { ta as accessibilityTa } from "@/lib/i18n/messages/accessibility/ta";
+import { ta as galleryTa } from "@/lib/i18n/messages/gallery/ta";
 import { te as aboutTe } from "@/lib/i18n/messages/about/te";
 import { te as chromeTe } from "@/lib/i18n/messages/chrome/te";
 import { te as commonTe } from "@/lib/i18n/messages/common/te";
@@ -174,6 +179,11 @@ import { te as sharedTe } from "@/lib/i18n/messages/shared/te";
 import { te as drawingsTe } from "@/lib/i18n/messages/drawings/te";
 import { te as projectsTe } from "@/lib/i18n/messages/projects/te";
 import { te as publicationsTe } from "@/lib/i18n/messages/publications/te";
+import { te as searchTe } from "@/lib/i18n/messages/search/te";
+import { te as newsTe } from "@/lib/i18n/messages/news/te";
+import { te as eventsTe } from "@/lib/i18n/messages/events/te";
+import { te as accessibilityTe } from "@/lib/i18n/messages/accessibility/te";
+import { te as galleryTe } from "@/lib/i18n/messages/gallery/te";
 import { kn as aboutKn } from "@/lib/i18n/messages/about/kn";
 import { kn as chromeKn } from "@/lib/i18n/messages/chrome/kn";
 import { kn as commonKn } from "@/lib/i18n/messages/common/kn";
@@ -771,7 +781,12 @@ const CATALOGUES = {
     shared: sharedTa,
     drawings: drawingsTa,
     projects: projectsTa,
-    publications: publicationsTa
+    publications: publicationsTa,
+    search: searchTa,
+    news: newsTa,
+    events: eventsTa,
+    accessibility: accessibilityTa,
+    gallery: galleryTa
   },
   te: {
     about: aboutTe,
@@ -788,7 +803,12 @@ const CATALOGUES = {
     shared: sharedTe,
     drawings: drawingsTe,
     projects: projectsTe,
-    publications: publicationsTe
+    publications: publicationsTe,
+    search: searchTe,
+    news: newsTe,
+    events: eventsTe,
+    accessibility: accessibilityTe,
+    gallery: galleryTe
   },
   kn: {
     about: aboutKn,

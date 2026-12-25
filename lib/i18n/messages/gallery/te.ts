@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const te: Translation<typeof en> = {
+  metaTitle: "గ్యాలరీ",
+  metaTitlePage: "గ్యాలరీ, పేజీ {page}",
+  metaTitleType: "{name}, గ్యాలరీ",
+  metaDescription: "కేంద్రం కార్యశాలలు, క్షేత్ర అధ్యయనాల నుండి ఛాయాచిత్రాలు, ఫిల్మ్‌లు — ఆల్బమ్‌లుగా కూర్చబడ్డాయి.",
+  crumb: "గ్యాలరీ",
+  eyebrow: "మీడియా కేంద్రం",
+  title: "గ్యాలరీ",
+  deck: "కేంద్రం కార్యశాలలు, క్షేత్ర అధ్యయనాల నుండి ఛాయాచిత్రాలు, ఫిల్మ్‌లు.",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "ఆల్బమ్‌లను ఫిల్టర్ చేయండి",
+    type: "ఆల్బమ్ రకం",
+    all: "అన్ని ఆల్బమ్‌లు",
+    year: "సంవత్సరం",
+    allYears: "అన్ని సంవత్సరాలు"
+  },
+  listHeading: "ఆల్బమ్‌లు",
+  showingAll: { one: "ఉన్న ఒకే ఒక ఆల్బమ్ చూపబడుతోంది", other: "మొత్తం {count} ఆల్బమ్‌లు చూపబడుతున్నాయి" },
+  showingRange: "మొత్తం {count} ఆల్బమ్‌లు — వాటిలో {first}–{last} చూపబడుతున్నాయి",
+  photographs: { one: "{count} ఛాయాచిత్రం", other: "{count} ఛాయాచిత్రాలు" },
+  films: { one: "{count} ఫిల్మ్", other: "{count} ఫిల్మ్‌లు" },
+  video: "వీడియో",
+  emptyTitle: "మొదటి ఆల్బమ్ త్వరలో రానుంది",
+  emptyText: "ఆల్బమ్‌లు ప్రచురించబడగానే ఇక్కడ కనిపిస్తాయి.",
+  noMatchTitle: "ఇక్కడ ఇంకా ఆల్బమ్‌లు లేవు",
+  noMatchText: "మరో రకం లేదా సంవత్సరాన్ని ఎంచుకుని చూడండి.",
+  clear: "అన్ని ఆల్బమ్‌లు",
+  pastEndTitle: "పేజీ {page} లేదు",
+  firstPage: "మొదటి పేజీకి తిరిగి వెళ్ళండి",
+  creditsLine: "ఈ వెబ్‌సైట్‌లోని ప్రతి ఛాయాచిత్రానికీ సౌజన్యం పేర్కొనబడింది.",
+  creditsAction: "ఛాయాచిత్ర సౌజన్యం",
+  album: {
+    notFound: "ఆల్బమ్ కనుగొనబడలేదు",
+    eyebrow: "ఆల్బమ్",
+    photographsOf: "ఛాయాచిత్రాలు: {title}",
+    films: "ఫిల్మ్",
+    filmOne: "ఫిల్మ్: {title}",
+    filmOf: "ఫిల్మ్ {n}, మొత్తం {count}: {title}",
+    openImage: "ఛాయాచిత్రం {n}, మొత్తం {count} — తెరవండి",
+    openImageDescribed: "ఛాయాచిత్రం {n}, మొత్తం {count} — తెరవండి: {text}",
+    stillAlt: "{kind} నుండి తీసిన స్థిర చిత్రం: {title}",
+    photoAlt: "ఛాయాచిత్రం: {title}",
+    kinds: {
+      video: "వీడియో",
+      panorama: "360° పనోరమా",
+      tour: "వర్చువల్ పర్యటన"
+    },
+    emptyTitle: "ఛాయాచిత్రాలు త్వరలో చేర్చబడతాయి",
+    emptyText: "అవి చేర్చబడగానే ఇక్కడ కనిపిస్తాయి.",
+    about: "ఈ ఆల్బమ్ గురించి",
+    collection: "సేకరణ",
+    place: "ప్రదేశం",
+    date: "తేదీ",
+    photographs: "ఛాయాచిత్రాలు",
+    filmsCount: "ఫిల్మ్‌లు",
+    credit: "సౌజన్యం",
+    tags: "అంశాలు",
+    allAlbums: "అన్ని ఆల్బమ్‌లు",
+    metaDescription: "{title} ఆల్బమ్ నుండి {counted}"
+  }
+};

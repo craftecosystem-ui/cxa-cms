@@ -252,5 +252,29 @@ export const ta: Translation<typeof en> = {
     previous: "முந்தையது",
     next: "அடுத்தது",
     page: "பக்கம் {page}"
+  },
+  share: {
+    heading: "பகிர்க",
+    on: "{name} தளத்தில் பகிர்க (புதிய தாவலில் திறக்கும்)",
+    email: "மின்னஞ்சல் மூலம் பகிர்க",
+    copy: "இணைப்பை நகலெடுக்க",
+    copied: "இணைப்பு நகலெடுக்கப்பட்டது",
+    copyFailed: "இணைப்பை நகலெடுக்க முடியவில்லை",
+    copyFailedText: "முகவரிப் பட்டையிலிருந்து அதை நகலெடுங்கள்: {url}",
+    native: "ஒரு செயலி மூலம் பகிர்க"
+  },
+  lightbox: {
+    viewer: "புகைப்படக் காட்சி",
+    viewerOf: "{label}: புகைப்படக் காட்சி",
+    position: "{n}, மொத்தம் {count}",
+    announce: "புகைப்படம் {n}, மொத்தம் {count}",
+    close: "மூடுக",
+    previous: "முந்தைய புகைப்படம்",
+    next: "அடுத்த புகைப்படம்"
+  },
+  retryAfter: {
+    seconds: { one: "{count} வினாடி", other: "{count} வினாடிகள்" },
+    minutes: { one: "சுமார் {count} நிமிடம்", other: "சுமார் {count} நிமிடங்கள்" },
+    hours: { one: "சுமார் {count} மணி நேரம்", other: "சுமார் {count} மணி நேரம்" }
   }
 };
