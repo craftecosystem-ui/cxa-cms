@@ -208,6 +208,7 @@ import { gu as newsletterMailGu } from "@/lib/i18n/messages/newsletterMail/gu";
 import { gu as peopleGu } from "@/lib/i18n/messages/people/gu";
 import { gu as researchGu } from "@/lib/i18n/messages/research/gu";
 import { gu as sharedGu } from "@/lib/i18n/messages/shared/gu";
+import { gu as drawingsGu } from "@/lib/i18n/messages/drawings/gu";
 import { mai as aboutMai } from "@/lib/i18n/messages/about/mai";
 import { mai as chromeMai } from "@/lib/i18n/messages/chrome/mai";
 import { mai as commonMai } from "@/lib/i18n/messages/common/mai";
@@ -220,6 +221,7 @@ import { mai as newsletterMailMai } from "@/lib/i18n/messages/newsletterMail/mai
 import { mai as peopleMai } from "@/lib/i18n/messages/people/mai";
 import { mai as researchMai } from "@/lib/i18n/messages/research/mai";
 import { mai as sharedMai } from "@/lib/i18n/messages/shared/mai";
+import { mai as drawingsMai } from "@/lib/i18n/messages/drawings/mai";
 import { doi as aboutDoi } from "@/lib/i18n/messages/about/doi";
 import { doi as chromeDoi } from "@/lib/i18n/messages/chrome/doi";
 import { doi as commonDoi } from "@/lib/i18n/messages/common/doi";
@@ -232,6 +234,7 @@ import { doi as newsletterMailDoi } from "@/lib/i18n/messages/newsletterMail/doi
 import { doi as peopleDoi } from "@/lib/i18n/messages/people/doi";
 import { doi as researchDoi } from "@/lib/i18n/messages/research/doi";
 import { doi as sharedDoi } from "@/lib/i18n/messages/shared/doi";
+import { doi as drawingsDoi } from "@/lib/i18n/messages/drawings/doi";
 import { brx as aboutBrx } from "@/lib/i18n/messages/about/brx";
 import { brx as chromeBrx } from "@/lib/i18n/messages/chrome/brx";
 import { brx as commonBrx } from "@/lib/i18n/messages/common/brx";
@@ -244,6 +247,7 @@ import { brx as newsletterMailBrx } from "@/lib/i18n/messages/newsletterMail/brx
 import { brx as peopleBrx } from "@/lib/i18n/messages/people/brx";
 import { brx as researchBrx } from "@/lib/i18n/messages/research/brx";
 import { brx as sharedBrx } from "@/lib/i18n/messages/shared/brx";
+import { brx as drawingsBrx } from "@/lib/i18n/messages/drawings/brx";
 import { ur as aboutUr } from "@/lib/i18n/messages/about/ur";
 import { ur as chromeUr } from "@/lib/i18n/messages/chrome/ur";
 import { ur as commonUr } from "@/lib/i18n/messages/common/ur";
@@ -446,7 +450,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailGu,
     people: peopleGu,
     research: researchGu,
-    shared: sharedGu
+    shared: sharedGu,
+    drawings: drawingsGu
   },
   mai: {
     about: aboutMai,
@@ -460,7 +465,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailMai,
     people: peopleMai,
     research: researchMai,
-    shared: sharedMai
+    shared: sharedMai,
+    drawings: drawingsMai
   },
   doi: {
     about: aboutDoi,
@@ -474,7 +480,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailDoi,
     people: peopleDoi,
     research: researchDoi,
-    shared: sharedDoi
+    shared: sharedDoi,
+    drawings: drawingsDoi
   },
   brx: {
     about: aboutBrx,
@@ -488,7 +495,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailBrx,
     people: peopleBrx,
     research: researchBrx,
-    shared: sharedBrx
+    shared: sharedBrx,
+    drawings: drawingsBrx
   },
   ur: {
     about: aboutUr,

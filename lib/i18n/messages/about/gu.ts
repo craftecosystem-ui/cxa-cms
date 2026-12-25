@@ -39,5 +39,12 @@ export const gu: Translation<typeof en> = {
   telephone: "ટેલિફોન",
   getInTouch: "સંપર્ક કરો",
   seeMap: "નકશો જુઓ",
-  explore: "કેન્દ્રને જાણો"
+  explore: "કેન્દ્રને જાણો",
+  page: {
+    platesTitle: "સંગ્રહમાંની હસ્તકલાઓ",
+    platesCta: "હસ્તકલા અન્વેષણ ખોલો",
+    factPeople: "કેન્દ્રના લોકો",
+    factEvents: "યોજાયેલા કાર્યક્રમો",
+    everyone: "{label} · {count}"
+  }
 };

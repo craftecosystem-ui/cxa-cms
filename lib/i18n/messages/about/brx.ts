@@ -39,5 +39,12 @@ export const brx: Translation<typeof en> = {
   telephone: "टेलिफोन",
   getInTouch: "जोंजों फोनांजाब",
   seeMap: "मानसावगारि नाय",
-  explore: "मिरुखौ नायसं"
+  explore: "मिरुखौ नायसं",
+  page: {
+    platesTitle: "बुथुमनायआव थानाय सिल्पफोर",
+    platesCta: "सिल्प नायसंग्राखौ खेव",
+    factPeople: "मिरुनि सुबुंफोर",
+    factEvents: "सिगांनि हाबाफारिफोर",
+    everyone: "{label} · {count}"
+  }
 };
