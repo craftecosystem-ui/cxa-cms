@@ -52,7 +52,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
-import { fill, intlLocales } from "@/lib/i18n/format";
+import { dateFormat, fill, type DateFormat } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { ActionStep, ActionStepsSectionData } from "@/lib/sections/schema";
@@ -73,12 +73,12 @@ const DEADLINE_STYLE = {
  * The date as each language writes it, always in Latin digits. English keeps its British order. Built
  * the first time a language needs one, from its tag in the registry (lib/i18n/format.ts).
  */
-const FMT_DEADLINE = new Map<Locale, Intl.DateTimeFormat>([["en", new Intl.DateTimeFormat("en-GB", DEADLINE_STYLE)]]);
+const FMT_DEADLINE = new Map<Locale, DateFormat>([["en", new Intl.DateTimeFormat("en-GB", DEADLINE_STYLE)]]);
 
-function deadlineFormat(locale: Locale): Intl.DateTimeFormat {
+function deadlineFormat(locale: Locale): DateFormat {
   let format = FMT_DEADLINE.get(locale);
   if (!format) {
-    format = new Intl.DateTimeFormat(intlLocales(locale), { ...DEADLINE_STYLE, numberingSystem: "latn" });
+    format = dateFormat(locale, DEADLINE_STYLE);
     FMT_DEADLINE.set(locale, format);
   }
   return format;

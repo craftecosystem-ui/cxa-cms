@@ -122,6 +122,9 @@ jobs:
       - name: About ring words inside the rings in every language
         run: npm run rings-check
 
+      - name: Dates, counts and lists in each language's own script
+        run: npm run formats-check
+
       - name: Route coverage
         run: npm run route-check
 

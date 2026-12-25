@@ -890,7 +890,7 @@ what appears on screen to what they just typed.
 
 `npm run check` = `typecheck` + `lint` + `route-check` + `media-select-check` +
 `screens-check` + `media-render-check` + `framing-select-check` + `video-check` + `font-check` +
-`messages-check` + `rings-check` + `theme-check` + `site-url-check` + `rls-check` + `transaction-scope-check`. CI
+`messages-check` + `rings-check` + `formats-check` + `theme-check` + `site-url-check` + `rls-check` + `transaction-scope-check`. CI
 (`.github/workflows/ci.yml`) runs all of them ahead of everything else, because they fail in about two minutes with no database and no build, and only then
 pays for a migrate, a seed, `npm test` (the Node test runner over `tests/**`: newsletter, security,
 storage and query counts, the `*.db.test.ts` files against the migrated database), a build, a server
@@ -1334,6 +1334,13 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
   closer than 8 to its pair, with no allowance; the layout leaves room for its own rounding. Its last lines
   name the widest word and the closest pair to three decimals.
 - Numbers are written in Latin digits in every language (`formatCount`, `-u-nu-latn`).
+- Dates and lists go through `dateFormat` and `listParts` (`lib/i18n/format.ts`), never a bare `Intl` call.
+  Where the runtime has data for a language only in another script, they put the page's own script back:
+  Node resolves `mni-Mtei` to Manipuri in Bengali script, so Manipuri months are Manipuri Wikipedia's
+  Meetei Mayek names, and Manipuri, Santali and Maithili lists end with the catalogue's own word for
+  "and". `npm run formats-check` (`scripts/formats-check.ts`, in CI after the rings check) formats a date,
+  a range, a count and a list in every language and fails on any letter outside the language's script or
+  any digit other than 0–9.
 - The Centre's name stays in English in every language; no Hindi or Bengali form appears on the
   Centre's or IIT Kharagpur's own materials.
 

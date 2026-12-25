@@ -21,7 +21,7 @@ import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
-import { fill, formatCount, intlLocales } from "@/lib/i18n/format";
+import { dateFormat, fill, formatCount } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -106,7 +106,7 @@ function framingOf(value: JsonValue | null | undefined): ScreenFraming | null {
 
 function publishedLabel(locale: Locale, year: number, month: number | null): string {
   if (typeof month !== "number" || month < 1 || month > 12) return String(year);
-  return new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), { month: "long", year: "numeric", timeZone: "UTC" }).format(
+  return dateFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(Date.UTC(year, Math.trunc(month) - 1, 1))
   );
 }

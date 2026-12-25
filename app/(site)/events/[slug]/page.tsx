@@ -26,7 +26,7 @@ import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
-import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
+import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
 import { localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -250,18 +250,18 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const hasBody = body !== null && !isEmptyRichText(body);
   const lede = event.summary?.trim() || null;
   const showOnlineLink = phase !== "finished" && Boolean(event.onlineUrl?.trim()) && event.mode !== "IN_PERSON";
-  const clock = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), {
+  const clock = dateFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
     timeZone: "Asia/Kolkata"
   });
-  const dayOf = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), {
+  const dayOf = dateFormat(locale, {
     day: "numeric",
     month: "long",
     timeZone: "Asia/Kolkata"
   });
-  const factRange = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), {
+  const factRange = dateFormat(locale, {
     day: "numeric",
     month: "short",
     timeZone: "Asia/Kolkata"

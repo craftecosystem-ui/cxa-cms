@@ -14,7 +14,7 @@ import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
-import { fill, formatCount, intlLocales } from "@/lib/i18n/format";
+import { dateFormat, fill, formatCount } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -88,7 +88,7 @@ async function suggestionGroups(locale: Locale): Promise<{ id: string; heading: 
   ]);
   const thumb = (coverId: string | null, screens: unknown, cover: MediaLike | null) =>
     cover && coverId ? { media: cover, picture: pictureFromMap(coverId, framingOf(screens), withBaseAsset(framingMedia, coverId, cover)) } : null;
-  const dated = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), {
+  const dated = dateFormat(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",

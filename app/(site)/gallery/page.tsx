@@ -15,7 +15,7 @@ import { Pager } from "@/components/site/ds/Pager";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
-import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
+import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -83,7 +83,7 @@ function listHref(type: string | null, year: string | null, page = 1): string {
 
 function albumMonth(locale: Locale, value: Date | null): string | null {
   if (!value || Number.isNaN(value.getTime())) return null;
-  return new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), { month: "long", year: "numeric", timeZone: "UTC" }).format(value);
+  return dateFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(value);
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {

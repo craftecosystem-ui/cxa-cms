@@ -23,7 +23,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
-import { fill, intlLocales, plural } from "@/lib/i18n/format";
+import { dateFormat, fill, plural } from "@/lib/i18n/format";
 import { localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -210,7 +210,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     publisherName: branding.siteName
   });
 
-  const monthOf = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), { month: "short", timeZone: "UTC" });
+  const monthOf = dateFormat(locale, { month: "short", timeZone: "UTC" });
 
   const contents = showContents ? (
     <nav className="ds-article-contents ds-toc" aria-labelledby="article-contents">

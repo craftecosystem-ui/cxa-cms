@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { MediaImage } from "@/components/ui/MediaImage";
-import { intlLocales, plural } from "@/lib/i18n/format";
+import { dateFormat, plural } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages } from "@/lib/i18n/messages";
 import { voiceOf } from "@/lib/i18n/voice";
@@ -35,7 +35,7 @@ export interface NewsFeatureProps {
 const LINE_LIMIT = { big: 260, small: 180 } as const;
 
 export function newsDate(locale: Locale, date: Date): string {
-  return new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), {
+  return dateFormat(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",

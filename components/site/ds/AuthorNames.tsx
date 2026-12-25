@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 
-import { intlLocales } from "@/lib/i18n/format";
+import { listParts } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { voiceOf } from "@/lib/i18n/voice";
 
@@ -24,7 +24,8 @@ export function AuthorNames({ authors, locale }: { authors: readonly AuthorName[
     )
   );
   if (names.length <= 1) return <>{names}</>;
-  const parts = new Intl.ListFormat(intlLocales(locale), { type: "conjunction", style: "long" }).formatToParts(
+  const parts = listParts(
+    locale,
     names.map((_, index) => `\u0000${index}\u0000`)
   );
   return (

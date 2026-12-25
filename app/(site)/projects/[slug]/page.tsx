@@ -33,7 +33,7 @@ import { db } from "@/lib/db";
 import type { MediaKind } from "@/lib/enums";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
-import { fill, formatCount, intlLocales } from "@/lib/i18n/format";
+import { dateFormat, fill, formatCount } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -98,8 +98,8 @@ function framingOf(value: JsonValue | null | undefined): ScreenFraming | null {
   return (value ?? null) as unknown as ScreenFraming | null;
 }
 
-function dateFormat(locale: Locale, options: Intl.DateTimeFormatOptions): (value: Date | null) => string | null {
-  const format = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), { ...options, timeZone: "UTC" });
+function dateLine(locale: Locale, options: Intl.DateTimeFormatOptions): (value: Date | null) => string | null {
+  const format = dateFormat(locale, { ...options, timeZone: "UTC" });
   return (value) => (value && !Number.isNaN(value.getTime()) ? format.format(value) : null);
 }
 
@@ -303,8 +303,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const words = text.project;
   const lang = (key: MessageKey) => englishFallback(locale, key);
   const count = (value: number) => formatCount(locale, value);
-  const monthYear = dateFormat(locale, { month: "long", year: "numeric" });
-  const fullDate = dateFormat(locale, { day: "numeric", month: "long", year: "numeric" });
+  const monthYear = dateLine(locale, { month: "long", year: "numeric" });
+  const fullDate = dateLine(locale, { day: "numeric", month: "long", year: "numeric" });
 
   const teamIds = project.members.map((member) => member.person.id);
   const relatedClauses: ((row: ModelAccessor<Contract, "Project", "public">) => Condition<Contract>)[] = [];

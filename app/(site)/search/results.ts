@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { translateRecords } from "@/lib/i18n/content";
 import { CENTRE_TIME_ZONE } from "@/components/site/EventDateBlock";
-import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
+import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
@@ -125,7 +125,7 @@ async function covers(results: readonly SearchResult[]) {
 }
 
 function eventMeta(locale: Locale, event: { startsAt: Date; endsAt: Date | null; venue: string | null }): string {
-  const format = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), {
+  const format = dateFormat(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -139,7 +139,7 @@ function albumMeta(locale: Locale, album: { happenedOn: Date | null; items: numb
   const parts: string[] = [];
   if (album.happenedOn) {
     parts.push(
-      new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), { month: "long", year: "numeric", timeZone: CENTRE_TIME_ZONE }).format(
+      dateFormat(locale, { month: "long", year: "numeric", timeZone: CENTRE_TIME_ZONE }).format(
         album.happenedOn
       )
     );

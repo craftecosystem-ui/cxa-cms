@@ -14,7 +14,7 @@ import { ShareButtons } from "@/components/site/ds/ShareButtons";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
-import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
+import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -77,7 +77,7 @@ const albumSelect = db.orm.public.GalleryAlbum.fragment((albums) =>
 
 function albumDate(locale: Locale, value: Date | null): string | null {
   if (!value || Number.isNaN(value.getTime())) return null;
-  return new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), {
+  return dateFormat(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",

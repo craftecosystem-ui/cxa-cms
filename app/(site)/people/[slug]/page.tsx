@@ -35,7 +35,7 @@ import { MEDIA_IMAGE } from "@/lib/media/select";
 import { ogImageUrl } from "@/lib/media/url";
 import { hasTranslatableFields, translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
-import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
+import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
 import { localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey, type Messages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -487,7 +487,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
   const lang = (key: MessageKey) => englishFallback(locale, key);
   const record = voiceOf(locale, true);
   const opensInNewTab = messages.chrome.opensInNewTab;
-  const dateFormat = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), {
+  const eventDay = dateFormat(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -953,7 +953,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                       {/* Formatted in the Centre's timezone by the one module that owns that decision
                           (components/site/EventDateBlock.tsx), so this page and /events cannot print
                           two different dates for one event. */}
-                      {dateFormat.format(event.startsAt)}
+                      {eventDay.format(event.startsAt)}
                     </span>
 
                     <h3 className="min-w-0 flex-1 text-base">

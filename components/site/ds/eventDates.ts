@@ -1,5 +1,5 @@
 import { CENTRE_TIME_ZONE, centreZoneName } from "@/components/site/EventDateBlock";
-import { intlLocales } from "@/lib/i18n/format";
+import { dateFormat } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
 
 export interface EventDateParts {
@@ -26,21 +26,20 @@ function dayOf(date: Date): string {
 }
 
 export function eventDateParts(locale: Locale, startsAt: Date, endsAt: Date | null | undefined): EventDateParts {
-  const locales = intlLocales(locale, "-u-nu-latn");
   const zone = { timeZone: CENTRE_TIME_ZONE } as const;
   const end = endsAt && dayOf(endsAt) !== dayOf(startsAt) ? endsAt : null;
   const sameMonth = end !== null && dayOf(end).slice(0, 7) === dayOf(startsAt).slice(0, 7);
-  const dayFormat = new Intl.DateTimeFormat(locales, { day: "numeric", ...zone });
-  const range = new Intl.DateTimeFormat(locales, { day: "numeric", month: "long", ...zone });
-  const rangeYear = new Intl.DateTimeFormat(locales, { day: "numeric", month: "long", year: "numeric", ...zone });
-  const clock = new Intl.DateTimeFormat(locales, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...zone });
+  const dayFormat = dateFormat(locale, { day: "numeric", ...zone });
+  const range = dateFormat(locale, { day: "numeric", month: "long", ...zone });
+  const rangeYear = dateFormat(locale, { day: "numeric", month: "long", year: "numeric", ...zone });
+  const clock = dateFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...zone });
 
   return {
-    month: new Intl.DateTimeFormat(locales, { month: "short", ...zone }).format(startsAt),
+    month: dateFormat(locale, { month: "short", ...zone }).format(startsAt),
     day: dayFormat.format(startsAt),
-    year: new Intl.DateTimeFormat(locales, { year: "numeric", ...zone }).format(startsAt),
+    year: dateFormat(locale, { year: "numeric", ...zone }).format(startsAt),
     plateDays: end && sameMonth ? `${dayFormat.format(startsAt)}–${dayFormat.format(end)}` : dayFormat.format(startsAt),
-    plateMonth: new Intl.DateTimeFormat(locales, { month: "long", year: "numeric", ...zone }).format(startsAt),
+    plateMonth: dateFormat(locale, { month: "long", year: "numeric", ...zone }).format(startsAt),
     range: end ? range.formatRange(startsAt, end) : range.format(startsAt),
     rangeWithYear: end ? rangeYear.formatRange(startsAt, end) : rangeYear.format(startsAt),
     time: end
