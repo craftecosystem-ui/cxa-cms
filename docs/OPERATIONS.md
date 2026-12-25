@@ -587,6 +587,7 @@ reports a record edited since it was written instead of overwriting it.
 npx tsx scripts/fix-content-2026-12-24.ts                                       # then --apply
 npx tsx scripts/content-2026-12-24-workshops-and-copy.ts --pictures <folder>    # then --apply
 npx tsx scripts/content-2026-12-25-about-copy.ts                                # then --apply
+npx tsx scripts/content-2026-12-25-research-areas.ts                            # then --apply
 npx tsx scripts/translate-content-2026-12-24.ts                                 # then --apply
 ```
 
@@ -595,3 +596,9 @@ opening gains its two buttons, the overview and the Office of the Development Co
 shortened, Vision and Mission keep their text under a small label, and the leadership block gains a
 label and a shorter heading. It runs before the translations so that the blocks it changes are the ones
 translated. A second run reports all six done.
+
+`content-2026-12-25-research-areas.ts` gives each of the three research areas the shorter summary the
+Research page sets and an "At a glance" section at the end of its description, which the area page draws
+as a card; the science area's description also takes the board's shorter text. It accepts each summary
+as it stands today or as the workshops script leaves it, and reports any area edited since. A second run
+reports all three done.
