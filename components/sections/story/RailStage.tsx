@@ -84,9 +84,10 @@ export function RailStage({ pin, children }: RailStageProps) {
   const scopeRef = useGsapScope<HTMLDivElement>(
     pin
       ? ({ gsap, ScrollTrigger, q, scope }) => {
+          const stage = scope.firstElementChild;
           const viewport = q("[data-rail-viewport]")[0];
           const track = q("[data-rail-track]")[0];
-          if (!viewport || !track) return;
+          if (!(stage instanceof HTMLElement) || !viewport || !track) return;
 
           /**
            * How far the track has to travel, measured for real.
@@ -168,15 +169,15 @@ export function RailStage({ pin, children }: RailStageProps) {
               // rail inside it. A pinned child stops moving relative to the viewport the moment it
               // sticks and reports almost no progress for the rest of its life, so a trigger on it
               // would run the whole travel in a rush at each end.
-              trigger: scope,
-              pin: scope,
+              trigger: stage,
+              pin: stage,
               start: () => {
-                const clearance = navClearance(scope);
+                const clearance = navClearance(stage);
                 // A section taller than the window cannot be pinned from its top without its last
                 // row sitting below the fold for the entire journey. Where that happens the pin
                 // waits for the BOTTOM edge instead, so the whole rail is on screen before the
                 // scroll is taken away.
-                return scope.offsetHeight + clearance > window.innerHeight
+                return stage.offsetHeight + clearance > window.innerHeight
                   ? "bottom bottom"
                   : `top ${clearance}px`;
               },
@@ -279,5 +280,9 @@ export function RailStage({ pin, children }: RailStageProps) {
     [pin]
   );
 
-  return <div ref={scopeRef}>{children}</div>;
+  return (
+    <div ref={scopeRef}>
+      <div>{children}</div>
+    </div>
+  );
 }
