@@ -14,14 +14,19 @@
  *
  * So this renders the real drawing with `react-dom/server` for every locale, with the words words.tsx
  * actually chooses, and reads the labels back out of the markup: their centre, baseline and size are the
- * component's own, never a copy of its layout. Each word is measured with lib/drawings/advance.ts, the
- * per-letter widths of the site's own bold Noto fonts that the layout uses, plus a margin of 6%.
+ * component's own, never a copy of its layout. Each word is measured as the layout measures it, with
+ * `labelAdvance` in lib/drawings/advance.ts and the label's own `lang`: the per-letter widths of the site's
+ * own bold Noto fonts, and for Urdu, Kashmiri and Sindhi the word's shaped width from the font the site
+ * serves (Noto Nastaliq Urdu, Noto Naskh Arabic), plus a margin of 6%.
  *
  *   - **Labels by their nodes** (a language's own words, on screens wider than 554 px): the far corner of
  *     each word (0.75 em above an upper label's baseline, 0.25 em below a lower one's) stays inside
  *     `CLEAR_RADIUS` (r 90.9, about 2 px inside the motifs with the 7 px halo every label is stroked
  *     with), and the two words of a pair keep `LABEL_GAP` (8 units) between them.
  *   - **Arc labels** (English letters, letter-spaced 0.08 em): the word fits its arc.
+ *   - **Shaped widths** (Perso-Arabic words, whose letters join and stack): every such word on the ring
+ *     or in the stack has its own entry in advance.ts's shaped table. A word without one is measured at
+ *     twice its letters, which errs wide, and fails here, so its shaped width is added before it ships.
  *   - **The phone stack** (below 554 px, and at every width for a set drawn as the stack): after the
  *     stack's own step-down (`data-scale`) and before its CSS scale, no row reaches further than
  *     `STACK_CLEAR` (r 86.7, the widest row accepted after review, Urdu's first pair). The CSS scale
@@ -36,9 +41,9 @@
  * ⚠ The CSS import of CentreRings.tsx is answered with an empty module: plain node cannot load a style
  * sheet, and nothing this script reads comes from it.
  *
- * ⚠ WHAT IT CANNOT SEE: shaping. advance() adds up letters; a script that joins or stacks them can draw a
- * little wider or narrower, which the 6% margin covers in the measurements made so far. A new language's
- * words are still looked at on the About page at phone and desktop widths.
+ * ⚠ WHAT IT CANNOT SEE: shaping outside Perso-Arabic. advance() adds up letters; an Indic script that joins
+ * or stacks them can draw a little wider or narrower, which the 6% margin covers in the measurements made
+ * so far. A new language's words are still looked at on the About page at phone and desktop widths.
  */
 
 import Module from "node:module";
@@ -46,6 +51,7 @@ import Module from "node:module";
 const WIDTH_MARGIN = 1.06;
 const LATIN_SPACING = 0.08;
 const ROUNDING = 0.1;
+const ARABIC_SCRIPT = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]/u;
 
 interface Label {
   text: string;
@@ -53,6 +59,7 @@ interface Label {
   y: number;
   anchor: string;
   size: number;
+  lang: string | undefined;
 }
 
 interface Arc {
@@ -89,7 +96,8 @@ function labels(markup: string): Label[] {
       x: Number(attribute(tag, "x") ?? 0),
       y: Number(attribute(tag, "y") ?? 0),
       anchor: attribute(tag, "text-anchor") ?? "start",
-      size: Number(size ?? 0)
+      size: Number(size ?? 0),
+      lang: attribute(tag, "lang")
     });
   }
   return found;
@@ -126,7 +134,7 @@ async function main() {
   const { renderToStaticMarkup } = await import("react-dom/server");
   const { CentreRings } = await import("../components/site/ds/drawings/CentreRings");
   const { ringsDrawing } = await import("../components/site/ds/drawings/words");
-  const { advance } = await import("../lib/drawings/advance");
+  const { advance, labelAdvance, shapedAdvance } = await import("../lib/drawings/advance");
   const { CLEAR_RADIUS, LABEL_ASCENT, LABEL_DESCENT, LABEL_GAP, STACK_CLEAR } = await import("../lib/drawings/ring-labels");
   const { LOCALES } = await import("../lib/i18n/locales");
 
@@ -134,6 +142,7 @@ async function main() {
   const stacked: string[] = [];
   const stepped: string[] = [];
   const shrunk: string[] = [];
+  const unshaped: string[] = [];
   let widestLevel = 0;
   let widestStack = 0;
   for (const locale of LOCALES) {
@@ -161,7 +170,7 @@ async function main() {
     const rows = new Map<number, Array<[number, number, string]>>();
     for (const label of level) {
       sizes.add(label.size);
-      const width = advance(label.text) * label.size * WIDTH_MARGIN;
+      const width = labelAdvance(label.text, label.lang) * label.size * WIDTH_MARGIN;
       const [left, right] = span(label, width);
       const far = label.y < 0 ? label.y - LABEL_ASCENT * label.size : label.y + LABEL_DESCENT * label.size;
       const radius = Math.hypot(Math.max(Math.abs(left), Math.abs(right)), far);
@@ -188,8 +197,13 @@ async function main() {
       const width = (advance(arc.text) + LATIN_SPACING * Array.from(arc.text).length) * arc.size;
       if (width > arc.length) failures.push(`${locale}: "${arc.text}" is ${width.toFixed(1)} px on an arc of ${arc.length.toFixed(1)} px`);
     }
+    for (const label of [...level, ...stack]) {
+      if (ARABIC_SCRIPT.test(label.text) && shapedAdvance(label.text, label.lang) === undefined && !unshaped.includes(`${locale} "${label.text}"`)) {
+        unshaped.push(`${locale} "${label.text}"`);
+      }
+    }
     for (const label of stack) {
-      const width = advance(label.text) * label.size;
+      const width = labelAdvance(label.text, label.lang) * label.size;
       const [left, right] = span(label, width);
       const far = label.y < 0 ? label.y - 0.75 * label.size : label.y + 0.25 * label.size;
       const radius = scale * Math.hypot(Math.max(Math.abs(left), Math.abs(right)), far);
@@ -200,6 +214,9 @@ async function main() {
     }
   }
 
+  if (unshaped.length > 0) {
+    failures.push(`no shaped width in lib/drawings/advance.ts for ${unshaped.join(", ")}; add each word's width from the font the site serves`);
+  }
   if (failures.length > 0) {
     console.error(`rings-check: ${failures.length} About ring word(s) would run into the motifs or each other:\n  ${failures.join("\n  ")}`);
     process.exit(1);
