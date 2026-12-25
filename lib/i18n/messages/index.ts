@@ -453,6 +453,9 @@ import { ur as newsUr } from "@/lib/i18n/messages/news/ur";
 import { ur as eventsUr } from "@/lib/i18n/messages/events/ur";
 import { ur as accessibilityUr } from "@/lib/i18n/messages/accessibility/ur";
 import { ur as galleryUr } from "@/lib/i18n/messages/gallery/ur";
+import { ur as azUr } from "@/lib/i18n/messages/az/ur";
+import { ur as craftUr } from "@/lib/i18n/messages/craft/ur";
+import { ur as creditsUr } from "@/lib/i18n/messages/credits/ur";
 import { pa as aboutPa } from "@/lib/i18n/messages/about/pa";
 import { pa as chromePa } from "@/lib/i18n/messages/chrome/pa";
 import { pa as commonPa } from "@/lib/i18n/messages/common/pa";
@@ -516,6 +519,9 @@ import { sd as newsSd } from "@/lib/i18n/messages/news/sd";
 import { sd as eventsSd } from "@/lib/i18n/messages/events/sd";
 import { sd as accessibilitySd } from "@/lib/i18n/messages/accessibility/sd";
 import { sd as gallerySd } from "@/lib/i18n/messages/gallery/sd";
+import { sd as azSd } from "@/lib/i18n/messages/az/sd";
+import { sd as craftSd } from "@/lib/i18n/messages/craft/sd";
+import { sd as creditsSd } from "@/lib/i18n/messages/credits/sd";
 
 /**
  * The interface text of the public site, in every served language, for server code.
@@ -841,7 +847,10 @@ const CATALOGUES = {
     news: newsUr,
     events: eventsUr,
     accessibility: accessibilityUr,
-    gallery: galleryUr
+    gallery: galleryUr,
+    az: azUr,
+    craft: craftUr,
+    credits: creditsUr
   },
   pa: {
     about: aboutPa,
@@ -910,7 +919,10 @@ const CATALOGUES = {
     news: newsSd,
     events: eventsSd,
     accessibility: accessibilitySd,
-    gallery: gallerySd
+    gallery: gallerySd,
+    az: azSd,
+    craft: craftSd,
+    credits: creditsSd
   },
   ta: {
     about: aboutTa,

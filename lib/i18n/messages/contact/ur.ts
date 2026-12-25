@@ -11,6 +11,10 @@ export const ur: Translation<typeof en> = {
     title: "رابطہ کریں",
     breadcrumb: "رابطہ"
   },
+  page: {
+    title: "مرکز کو لکھیں۔",
+    deck: "جواب عام طور پر تین کام کے دنوں کے اندر ای میل سے آتا ہے۔"
+  },
   enquiry: {
     heading: "استفسار بھیجیں",
     body:
@@ -18,6 +22,7 @@ export const ur: Translation<typeof en> = {
       "تین کام کے دنوں کے اندر ای میل سے ان کا جواب دیا جاتا ہے۔"
   },
   location: {
+    mapAlt: "ہندوستان کا نقشہ، جس پر {place} کا نشان ہے",
     heading: "ہم کہاں ہیں",
     body: "مرکز کا ڈاک کا پتہ، اور نقشے پر اس کا مقام۔"
   },
@@ -43,6 +48,9 @@ export const ur: Translation<typeof en> = {
   },
   form: {
     required: "(لازمی)",
+    optional: "(اختیاری)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "بتائیں کہ آپ کو کیا چاہیے، اور تقریباً کب تک۔",
     fallbackTitle: "رابطہ کریں",
     sentTitle: "آپ کا پیغام بھیج دیا گیا ہے",
     sentBody:

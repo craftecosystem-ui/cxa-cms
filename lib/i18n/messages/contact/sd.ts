@@ -11,6 +11,10 @@ export const sd: Translation<typeof en> = {
     title: "رابطو ڪريو",
     breadcrumb: "رابطو"
   },
+  page: {
+    title: "مرڪز کي لکو.",
+    deck: "جواب عام طور ٽن ڪم وارن ڏينهن اندر اي ميل وسيلي ايندو آهي."
+  },
   enquiry: {
     heading: "پڇا موڪليو",
     body:
@@ -18,6 +22,7 @@ export const sd: Translation<typeof en> = {
       "عام طور ٽن ڪم وارن ڏينهن اندر اي ميل وسيلي انهن جو جواب ڏنو ويندو آهي."
   },
   location: {
+    mapAlt: "ڀارت جو نقشو، جنهن تي {place} جو نشان لڳل آهي",
     heading: "مرڪز ڪٿي آهي",
     body: "مرڪز جو ٽپال وارو پتو، ۽ نقشي تي ان جو نشان."
   },
@@ -43,6 +48,9 @@ export const sd: Translation<typeof en> = {
   },
   form: {
     required: "(لازمي)",
+    optional: "(اختياري)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "ٻڌايو ته توهان کي ڇا گھرجي، ۽ لڳ ڀڳ ڪڏهن تائين.",
     fallbackTitle: "رابطو ڪريو",
     sentTitle: "توهان جو پيغام موڪليو ويو آهي",
     sentBody:
