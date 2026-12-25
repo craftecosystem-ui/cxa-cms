@@ -126,7 +126,7 @@ function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayl
         mandala="page"
         copyFrame={blockFrame(block)}
       >
-        {data.showStory ? <StoryInvite className="ds-after-h1" words={text.home.story} locale={context.locale} /> : null}
+        {data.showStory ? <StoryInvite className="ds-after-h1 ds-story-invite" words={text.home.story} locale={context.locale} /> : null}
       </StageHero>
     </div>
   );

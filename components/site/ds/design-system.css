@@ -3600,7 +3600,11 @@
   }
 
   .ds-cms-between > .ds-cms-pic {
-    max-inline-size: none;
+    max-inline-size: 48rem;
+  }
+
+  .ds-story-invite button {
+    text-align: start;
   }
 
   .ds-cms-who {
