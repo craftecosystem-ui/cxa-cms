@@ -3,11 +3,14 @@
 #   handover   back production up (a full logical dump, sealed with DB_BACKUP_KEY, into the private
 #              backup bucket under production/), restore that backup into this runner's own Postgres and
 #              compare every table's row count, and only then run scripts/ops/migrate-database.ts, the
-#              deploy step: Prisma 7's last migrations, `prisma db sign`, `prisma db migrate`, `prisma db
+#              deploy step: Prisma 7's last migrations, `prisma db sign` at the baseline contract, `prisma
+#              db migrate` (the release's planned migrations: 20261225T0405_craft_family), `prisma db
 #              verify`. migrate-database.ts refuses to sign without this run's verified backup receipt.
-#   roll-back  scripts/ops/roll-back-handover.ts: drop schema prisma (signatures, config, ledger,
-#              contract) while Prisma 8 has applied no migration of its own. Prisma 7 never reads that
-#              schema, so the previous production deployment, promoted in Vercel, runs exactly as before.
+#   roll-back  scripts/ops/roll-back-handover.ts: take the release's planned migrations back and drop
+#              schema prisma (signatures, config, ledger, contract). Prisma 7 never reads that schema, so
+#              the previous production deployment, promoted in Vercel, runs exactly as before. A value an
+#              editor wrote into a planned migration's column since (a craft's family) is dropped only
+#              when `discard` gives its count; the run says the count when it refuses.
 #
 # Dispatched by hand, from the release branch or main (the backup role trusts no other ref and no other
 # workflow), and only before main moves: a Vercel production build refuses to sign a database (see
@@ -20,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "handover: back up, check the restore, then sign and migrate. roll-back: drop schema prisma."
+        description: "handover: back up, check the restore, then sign and migrate. roll-back: take the release's migrations back, drop schema prisma."
         type: choice
         options: [handover, roll-back]
         required: true
@@ -28,6 +31,10 @@ on:
         description: "The production database's name (postgres), typed to confirm."
         type: string
         required: true
+      discard:
+        description: "roll-back only: the count of values written since the handover that it may drop (blank: none; it refuses and says the count)"
+        type: string
+        default: ""
       backup_bucket:
         description: "Backup bucket (blank: the DB_BACKUP_BUCKET variable)"
         type: string
@@ -147,11 +154,12 @@ jobs:
         run: npx tsx scripts/ops/migrate-database.ts
 
       # ── roll-back ──────────────────────────────────────────────────────────────────────────────
-      - name: Drop schema prisma (scripts/ops/roll-back-handover.ts)
+      - name: Take the release's migrations back and drop schema prisma (scripts/ops/roll-back-handover.ts)
         if: inputs.action == 'roll-back'
         env:
           CONFIRM: ${{ inputs.confirm }}
-        run: npx tsx scripts/ops/roll-back-handover.ts --confirm "$CONFIRM"
+          DISCARD: ${{ inputs.discard }}
+        run: npx tsx scripts/ops/roll-back-handover.ts --confirm "$CONFIRM" ${DISCARD:+--discard "$DISCARD"}
 
       - name: Remove the backup's working files
         if: always()

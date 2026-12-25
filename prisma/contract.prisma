@@ -1691,6 +1691,14 @@ namespace public {
     originYear     Int?
     originNote     String?
 
+    /// The craft family the Craft explorer and the craft boards filter by (textiles, metal, clay …), as
+    /// an editor names it. Free text and nullable, with no default and no backfill: a craft nobody has
+    /// classified yet is in no family's filter rather than in a guessed one. No index: the explorer
+    /// filters the published crafts beside `crafts_status_idx`, a table of a few hundred rows that
+    /// Postgres reads whole faster than through a second index (the materials and techniques filters
+    /// have none either). Revisit if crafts reach the tens of thousands.
+    family         String?
+
     materials      String?[]?                    @default([])
     techniques     String?[]?                    @default([])
 
