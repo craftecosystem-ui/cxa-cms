@@ -186,6 +186,32 @@ function sheetName(strings: HeroStrings, title: string): string {
   return strings.sheets[title] ?? title;
 }
 
+function PicturedCaption({
+  principal,
+  inset,
+  strings
+}: {
+  principal: CraftSheet;
+  inset: CraftSheet | null;
+  strings: HeroStrings;
+}) {
+  return (
+    <>
+      <span className="eyebrow text-gold-300">{strings.pictured}</span>
+      <span className="mt-2 block text-sm leading-relaxed text-white/70">
+        {[principal, inset]
+          .filter((sheet): sheet is CraftSheet => sheet !== null)
+          .map((sheet) =>
+            sheet.subcategoryId === null
+              ? sheetName(strings, sheet.title)
+              : `${sheetName(strings, sheet.title)} — ${sheetName(strings, sheet.category)}`
+          )
+          .join(" · ")}
+      </span>
+    </>
+  );
+}
+
 type Backdrop = HeroSectionData["backgroundKind"];
 type Alignment = HeroSectionData["alignment"];
 
@@ -1093,30 +1119,7 @@ export function HeroSection({
             */}
             {plates ? (
               <motion.p data-reveal="" variants={riseItem(reduce)} className="mt-12 hidden lg:block">
-                {/*
-                  Both colours are at FULL strength rather than the 70% and 60% that would have looked
-                  right by eye. `gold-300/70` over `purple-950` composites to about 3.7:1 and
-                  `white/60` to about 4.4:1, and both of these are small text, which owes 4.5:1
-                  (WCAG 1.4.3). At full gold and 70% white they clear it at 6.4:1 and 5.9:1. Small,
-                  quiet type is exactly where a dimmed alpha is most tempting and least affordable.
-                */}
-                <span className="eyebrow text-gold-300">{strings.pictured}</span>
-                <span className="mt-2 block text-sm leading-relaxed text-white/70">
-                  {/*
-                    A category plate is named by itself — "Textile-based crafts" is already the whole
-                    label. A SUBCATEGORY plate is named with its parent, because "Terracotta and
-                    pottery" alone does not say which of the nine branches it belongs to, and placing
-                    it is the entire reason the second plate is there.
-                  */}
-                  {[plates.principal, plates.inset]
-                    .filter((sheet): sheet is CraftSheet => sheet !== null)
-                    .map((sheet) =>
-                      sheet.subcategoryId === null
-                        ? sheetName(strings, sheet.title)
-                        : `${sheetName(strings, sheet.title)} — ${sheetName(strings, sheet.category)}`
-                    )
-                    .join(" · ")}
-                </span>
+                <PicturedCaption principal={plates.principal} inset={plates.inset} strings={strings} />
               </motion.p>
             ) : null}
           </motion.div>
@@ -1133,6 +1136,18 @@ export function HeroSection({
               entrance={entrance}
               className={PLATES_ORDER[align]}
             />
+          ) : null}
+
+          {plates ? (
+            <motion.p
+              data-reveal=""
+              variants={riseItem(reduce)}
+              initial={entrance}
+              animate="visible"
+              className="mt-8 lg:hidden"
+            >
+              <PicturedCaption principal={plates.principal} inset={plates.inset} strings={strings} />
+            </motion.p>
           ) : null}
         </div>
 
@@ -1295,9 +1310,8 @@ function SheetPlate({
  * with the inset's overhang and the mounts, the group fits inside the 88vh section with its padding
  * paid on a 1280 × 800 screen, which is the commonest desktop there is.
  *
- * ⚠ NEITHER PLATE IS `priority`, AND THAT IS LOAD-BEARING RATHER THAN AN OVERSIGHT. `next/image`
- * defaults to `loading="lazy"`, and a lazy image inside a `display: none` container is never fetched at
- * all — so the whole vitrine costs a phone, where it is hidden below `lg`, exactly nothing.
+ * ⚠ NEITHER PLATE IS `priority`: `next/image` defaults to `loading="lazy"`, so below `lg`, where the
+ * plates follow the words, a phone fetches them only as they near the screen.
  *
  * NO CREDIT CHIPS, AND NOTHING IS BEING SKIPPED. The plates that stood here carried `ImageCredit`
  * overlays because their photographs were licensed from Wikimedia Commons under CC BY. These are the
@@ -1318,16 +1332,13 @@ function SheetPlates({ principal, inset, side, reduce, entrance, className, stri
       variants={riseItem(reduce, 20)}
       initial={entrance}
       animate="visible"
-      // `hidden lg:block`, so below the breakpoint there is neither a layout to squeeze nor a download
-      // to pay for. `pb-24` is the overlap — see the header.
-      className={cn("relative hidden lg:block", inset ? "pb-24" : undefined, className)}
+      className={cn("relative mt-12 lg:mt-0", inset ? "pb-24" : undefined, className)}
     >
       <SheetPlate
         sheet={principal}
         strings={strings}
         fillet
-        // 94% of a plate column that is itself about 40% of the viewport at `lg` and above.
-        sizes="(min-width: 1024px) 38vw, 90vw"
+        sizes="(min-width: 1024px) 38vw, (min-width: 640px) 30rem, 90vw"
         className={cn("w-[94%] max-w-[min(30rem,58vh)]", PRINCIPAL_PULL[side])}
       />
 
@@ -1335,7 +1346,7 @@ function SheetPlates({ principal, inset, side, reduce, entrance, className, stri
         <SheetPlate
           sheet={inset}
           strings={strings}
-          sizes="(min-width: 1024px) 25vw, 60vw"
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 19.8rem, 60vw"
           // Dropped ACROSS the principal's lower inner corner. Capped in the same two ways and in the
           // same proportion (62/94 of the principal), so the pair keeps its relationship when the
           // viewport HEIGHT is what is doing the capping rather than the column width.

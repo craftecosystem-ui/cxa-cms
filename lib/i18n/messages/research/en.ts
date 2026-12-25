@@ -27,5 +27,19 @@ export const en = {
     scienceName: "KalaVigyan",
     scienceTitle: "The science of craft",
     scienceText: "What each material does and why, read on KalaVigyan."
+  },
+  area: {
+    notFound: "Research area not found",
+    eyebrow: "Research area {number}",
+    atAGlance: "At a glance",
+    scienceTitle: "The science of Dabu printing",
+    scienceText: "Read the Dabu entry on KalaVigyan.",
+    peopleEyebrow: "People",
+    peopleTitle: "People working in this area",
+    peopleMore: "Each project in this area lists its full team.",
+    othersEyebrow: "Research",
+    othersTwo: "The other two areas",
+    othersTitle: "Other research areas",
+    allAreas: "All research areas"
   }
 };

@@ -437,7 +437,7 @@ export function ResearchAreaEditor({
 
         <FieldBlock
           label="Description"
-          help="The full text on the area's own page. Headings, lists, quotations and pictures are all available; press “/” on an empty line for the full list."
+          help="The full text on the area's own page. Headings, lists, quotations and pictures are all available; press “/” on an empty line for the full list. A heading “At a glance” followed by lines written “Label: value” becomes the card beside the text, and a sentence straight under that heading also shows with the area on the Research page. If any of those lines is not in that form, they stay in the text and no card is shown."
         >
           <RichTextEditor
             value={value.body}

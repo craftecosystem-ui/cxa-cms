@@ -9,6 +9,8 @@
 export const RECORD_FIELDS = {
   person: ["designation", "department"],
   researchArea: ["title", "summary"],
+  project: ["title", "tagline", "summary"],
+  projectMember: ["role"],
   craft: ["name", "summary"],
   craftRegion: ["name"],
   navigationItem: ["label"],

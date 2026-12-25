@@ -110,7 +110,7 @@ import {
   type TrackingAmount
 } from "@/lib/richtext";
 
-export type RichTextVariant = "article" | "compact";
+export type RichTextVariant = "article" | "compact" | "ds";
 
 export interface RichTextProps {
   /** The raw column value, or an already-parsed document. Anything unrecognisable renders nothing. */
@@ -146,6 +146,7 @@ interface Scale {
   /** A paragraph plus its `::first-letter` treatment, in one string — see `renderNode`'s ⚠. */
   dropCap: string;
   heading: Record<RichTextHeadingLevel, string>;
+  headingBase?: string;
   list: string;
   listItem: string;
   blockquote: string;
@@ -243,6 +244,37 @@ const SCALES: Record<RichTextVariant, Scale> = {
     calloutBody: "mt-2 text-base leading-7 text-ink-700",
     footnotes: "mt-12 border-t border-line-200 pt-6 text-sm leading-6 text-ink-500",
     imageSizes: "(min-width: 1024px) 48rem, 100vw"
+  },
+  ds: {
+    root: "ds-prose",
+    paragraph: "",
+    lead: "ds-lead",
+    dropCap: "",
+    heading: { 1: "", 2: "", 3: "", 4: "" },
+    headingBase: "group",
+    list: "",
+    listItem: "",
+    blockquote: "",
+    pullQuote: "",
+    attribution: "",
+    sideNote: "ds-small ds-muted",
+    definitionList: "ds-kv",
+    definitionTerm: "",
+    definitionDetails: "",
+    columns: "gap-8 [&_figure]:break-inside-avoid [&_pre]:break-inside-avoid",
+    codeFrame: "mt-6 first:mt-0",
+    codeLabel: "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500",
+    codeBlock: "overflow-x-auto rounded-md border border-line-200 bg-surface-100 p-4 text-sm leading-6",
+    figure: "my-8",
+    caption: "mt-2 ds-small ds-muted",
+    tableFrame: "my-8 overflow-x-auto rounded-md border border-line-200",
+    cell: "px-3 py-2 text-sm leading-6",
+    rule: "my-10 border-line-200",
+    ruleOrnament: "my-10 flex items-center justify-center gap-2.5",
+    callout: "my-6 rounded-md border border-line-200 bg-surface-50 p-4",
+    calloutBody: "mt-2",
+    footnotes: "mt-12 border-t border-line-200 pt-6 ds-small ds-muted",
+    imageSizes: "(min-width: 1024px) 40rem, 100vw"
   },
   compact: {
     root: "text-sm leading-6 text-ink-700",
@@ -867,7 +899,7 @@ function renderHeading(node: RichTextNode, key: string, ctx: RenderContext): Rea
       // globals.css gives `[id][data-anchor]` the header clearance. Restating it as a `scroll-mt-*`
       // per heading is how two numbers meaning one thing drift apart (contract §7).
       data-anchor={id ? "" : undefined}
-      className={cn(HEADING_BASE, ctx.scale.heading[level], align && TEXT_ALIGN_CLASSES[align])}
+      className={cn(ctx.scale.headingBase ?? HEADING_BASE, ctx.scale.heading[level], align && TEXT_ALIGN_CLASSES[align])}
     >
       {renderNodes(node.content ?? [], ctx)}
       {id ? (
