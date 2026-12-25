@@ -133,32 +133,6 @@ export const PERSON_GROUP_SLUGS: Record<PersonKind, string> = {
   ALUMNUS: "alumni"
 };
 
-/**
- * What each group's page says under its title.
- *
- * One sentence, in the Centre's own terms rather than the enum's: a reader arriving on
- * `/people/group/researchers` from a search engine has no idea what this institution calls its grades,
- * and "Researchers" alone tells them nothing they did not already read in the title.
- */
-export const PERSON_GROUP_DESCRIPTIONS: Record<PersonKind, string> = {
-  DC_HANDICRAFTS:
-    "The Office of the Development Commissioner (Handicrafts), Ministry of Textiles — the Centre's line to national craft policy, and the office under which this work is carried out.",
-  FACULTY:
-    "The professors of the institute who lead the Centre's research, supervise its students and hold its academic work to account.",
-  SCIENTIST:
-    "The scientific staff of the Centre: the people who run its instruments, its methods and its laboratory work.",
-  RESEARCHER:
-    "Research staff, associates and fellows — the people carrying the Centre's projects from a question to a result.",
-  STUDENT:
-    "The doctoral, master's and undergraduate students working on the Centre's research and building the next generation of it.",
-  STAFF:
-    "The administrative, technical and support staff who keep the Centre running, its records straight and its doors open.",
-  VISITOR:
-    "Visiting researchers, practitioners and artisans in residence — the people who bring another institution's or another craft's knowledge to the Centre for a season.",
-  ALUMNUS:
-    "The people who built what is here and have since moved on. Their work, and every link to it, stays where it was."
-};
-
 /** Every group address, in the order the roster lists them. Used by the sitemap and the header. */
 export function personGroupPath(kind: PersonKind): string {
   return `${PEOPLE_GROUP_PREFIX}/${PERSON_GROUP_SLUGS[kind]}`;

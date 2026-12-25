@@ -70,5 +70,38 @@ export const en = {
     talks: "Talks and appearances",
     talksText: "Events at which {name} spoke.",
     talksShown: "Showing the {shown} most recent of {count} appearances."
+  },
+  group: {
+    notFound: "Group not found",
+    back: "Everyone at the Centre",
+    emptyTitle: "Nobody is listed in {label} at the moment",
+    emptyText:
+      "This group is part of how the Centre is organised, and it is ready for whoever joins it. Profiles appear here as soon as they are published and shown in the directory.",
+    emptyAction: "See everyone at the Centre",
+    heading: "{label} at the Centre",
+    truncatedOmitted: {
+      one: "This page loads at most {cap} profiles at once, so {count} further person is not listed here. Search the directory to find someone who is missing.",
+      other:
+        "This page loads at most {cap} profiles at once, so {count} further people are not listed here. Search the directory to find someone who is missing."
+    },
+    otherGroups: "Other groups",
+    descriptions: {
+      DC_HANDICRAFTS:
+        "The Office of the Development Commissioner (Handicrafts), Ministry of Textiles — the Centre's line to national craft policy, and the office under which this work is carried out.",
+      FACULTY:
+        "The professors of the institute who lead the Centre's research, supervise its students and hold its academic work to account.",
+      SCIENTIST:
+        "The scientific staff of the Centre: the people who run its instruments, its methods and its laboratory work.",
+      RESEARCHER:
+        "Research staff, associates and fellows — the people carrying the Centre's projects from a question to a result.",
+      STUDENT:
+        "The doctoral, master's and undergraduate students working on the Centre's research and building the next generation of it.",
+      STAFF:
+        "The administrative, technical and support staff who keep the Centre running, its records straight and its doors open.",
+      VISITOR:
+        "Visiting researchers, practitioners and artisans in residence — the people who bring another institution's or another craft's knowledge to the Centre for a season.",
+      ALUMNUS:
+        "The people who built what is here and have since moved on. Their work, and every link to it, stays where it was."
+    }
   }
 };

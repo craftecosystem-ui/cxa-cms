@@ -9,14 +9,13 @@ import { PersonCard } from "@/components/site/PersonCard";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import {
-  PEOPLE_PATH,
-  PERSON_GROUP_DESCRIPTIONS,
-  PERSON_GROUP_SLUGS,
-  PERSON_KIND_GROUPS,
-  personGroupFromSlug,
-  personGroupPath
-} from "@/lib/people/groups";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill, formatCount, plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
+import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { PEOPLE_PATH, PERSON_GROUP_SLUGS, personGroupFromSlug, personGroupPath } from "@/lib/people/groups";
 import { listablePeopleByGroup, loadRoster, ROSTER_CAP } from "@/lib/people/roster";
 import { pageMetadata } from "@/lib/seo";
 
@@ -84,15 +83,16 @@ export async function generateMetadata({
 
   // Never `notFound()` from here: this function only produces `<head>`, and throwing in it replaces the
   // page's own 404 with a less useful one. The page body below is what refuses the address.
+  const messages = getMessages();
   if (!kind) {
     return pageMetadata({
-      title: "Group not found",
+      title: messages.people.group.notFound,
       path: `${PEOPLE_PATH}/group/${group}`,
       noIndex: true
     });
   }
 
-  const label = PERSON_KIND_GROUPS[kind];
+  const label = messages.chrome.personKinds.plural[kind];
   // React `cache()` means this costs nothing here: the page body asks the same question in the same
   // request and gets the same answer without a second query.
   const groups = await listablePeopleByGroup();
@@ -100,7 +100,7 @@ export async function generateMetadata({
 
   return pageMetadata({
     title: label,
-    description: PERSON_GROUP_DESCRIPTIONS[kind],
+    description: messages.people.group.descriptions[kind],
     path: personGroupPath(kind),
     /*
      * A group with nobody in it is a real page and a thin one. `noIndex` keeps it out of a search
@@ -120,12 +120,26 @@ export default async function PeopleGroupPage({
   const kind = personGroupFromSlug(group);
   if (!kind) notFound();
 
-  const label = PERSON_KIND_GROUPS[kind];
+  const locale = getRequestLocale();
+  const messages = getMessages();
+  const t = messages.people.group;
+  const lang = (key: MessageKey) => englishFallback(locale, key);
+  const labels = messages.chrome.personKinds.plural;
+  const label = labels[kind];
+  const labelLang = lang(`chrome.personKinds.plural.${kind}`);
 
   const [{ people, total }, groups] = await Promise.all([
     loadRoster(kind),
     listablePeopleByGroup()
   ]);
+  const cards =
+    locale === DEFAULT_LOCALE
+      ? people.map((person) => ({ person, roleInEnglish: false }))
+      : (await translateRecords(locale, people, RECORD_FIELDS.person)).map(({ value, translated }) => ({
+          person: value,
+          roleInEnglish: !translated
+        }));
+  const cardStrings = { ...messages.shared.personCard, moreTags: messages.shared.tagList.more };
 
   // Every other group that has somebody in it — the same list the header menu offers, minus this one.
   const siblings = groups.filter((entry) => entry.kind !== kind);
@@ -134,46 +148,48 @@ export default async function PeopleGroupPage({
   return (
     <>
       <PageHero
-        eyebrow="Directory"
-        title={label}
-        description={PERSON_GROUP_DESCRIPTIONS[kind]}
+        eyebrow={<span lang={lang("people.eyebrow")}>{messages.people.eyebrow}</span>}
+        title={<span lang={labelLang}>{label}</span>}
+        description={<span lang={lang(`people.group.descriptions.${kind}`)}>{t.descriptions[kind]}</span>}
         breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "People", href: PEOPLE_PATH },
+          { name: messages.common.home, href: "/" },
+          { name: messages.people.title, href: PEOPLE_PATH },
           { name: label, href: personGroupPath(kind) }
         ]}
         actions={
-          <LinkButton href={PEOPLE_PATH} variant="secondary" icon={ArrowLeft}>
-            Everyone at the Centre
+          <LinkButton href={localizeHref(PEOPLE_PATH, locale)} variant="secondary" icon={ArrowLeft}>
+            <span lang={lang("people.group.back")}>{t.back}</span>
           </LinkButton>
         }
       />
 
       <section className="shell pb-24 sm:pb-32">
         {people.length === 0 ? (
-          <EmptyState
-            // Level 2: this stands where the group's own heading would have been, under the page's h1.
-            headingLevel={2}
-            icon={Users}
-            /*
-              ⚠ THE LABEL IS NOT LOWER-CASED. It reads well for seven of the eight groups and turns the
-              eighth into "No dc, handicrafts are listed" — an office of the Ministry of Textiles,
-              written the way nobody writes it. "Nobody is listed in X" takes the label exactly as the
-              rest of the site prints it and reads correctly for all eight.
-            */
-            title={`Nobody is listed in ${label} at the moment`}
-            description="This group is part of how the Centre is organised, and it is ready for whoever joins it. Profiles appear here as soon as they are published and shown in the directory."
-            action={
-              <LinkButton href={PEOPLE_PATH} variant="secondary">
-                See everyone at the Centre
-              </LinkButton>
-            }
-          />
+          <div className="contents" lang={lang("people.group.emptyTitle")}>
+            <EmptyState
+              // Level 2: this stands where the group's own heading would have been, under the page's h1.
+              headingLevel={2}
+              icon={Users}
+              /*
+                ⚠ THE LABEL IS NOT LOWER-CASED. It reads well for seven of the eight groups and turns the
+                eighth into "No dc, handicrafts are listed" — an office of the Ministry of Textiles,
+                written the way nobody writes it. "Nobody is listed in X" takes the label exactly as the
+                rest of the site prints it and reads correctly for all eight.
+              */
+              title={fill(t.emptyTitle, { label })}
+              description={t.emptyText}
+              action={
+                <LinkButton href={localizeHref(PEOPLE_PATH, locale)} variant="secondary">
+                  {t.emptyAction}
+                </LinkButton>
+              }
+            />
+          </div>
         ) : (
           <>
             <SectionHeading
               level={2}
-              title={`${label} at the Centre`}
+              title={<span lang={lang("people.group.heading")}>{fill(t.heading, { label })}</span>}
               // The page's `<h1>` already says the group; this heading exists so the grid sits under
               // something in the document outline rather than being a sibling of the hero.
               titleClassName="sr-only"
@@ -184,21 +200,22 @@ export default async function PeopleGroupPage({
               // exactly like a group with four hundred people in it.
               <p className="mb-6 flex items-start gap-2.5 rounded-md border border-line-200 bg-surface-50 px-3.5 py-2.5 text-sm leading-relaxed text-ink-700">
                 <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warn-800" />
-                <span>
-                  This page loads at most {ROSTER_CAP} profiles at once, so {omitted} further{" "}
-                  {omitted === 1 ? "person is" : "people are"} not listed here. Search the directory to
-                  find someone who is missing.
+                <span lang={lang("people.group.truncatedOmitted")}>
+                  {plural(locale, t.truncatedOmitted, omitted, { cap: formatCount(locale, ROSTER_CAP) })}
                 </span>
               </p>
             ) : null}
 
             <CardGrid columns={4} stagger>
-              {people.map((person) => (
+              {cards.map(({ person, roleInEnglish }) => (
                 <PersonCard
                   key={person.id}
                   person={person}
                   picture={person.picture}
                   headingLevel={3}
+                  locale={locale}
+                  strings={cardStrings}
+                  roleInEnglish={roleInEnglish}
                 />
               ))}
             </CardGrid>
@@ -210,19 +227,20 @@ export default async function PeopleGroupPage({
             <h2
               id="other-groups"
               className="display-title text-sm font-semibold uppercase tracking-[0.14em] text-ink-500"
+              lang={lang("people.group.otherGroups")}
             >
-              Other groups
+              {t.otherGroups}
             </h2>
 
             <ul className="mt-4 flex flex-wrap gap-2">
               {siblings.map((entry) => (
                 <li key={entry.kind}>
                   <Link
-                    href={personGroupPath(entry.kind)}
+                    href={localizeHref(personGroupPath(entry.kind), locale)}
                     className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line-200 bg-card px-4 py-2 text-sm font-medium text-ink-700 transition hover:border-purple-200 hover:text-ink-900"
                   >
-                    {PERSON_KIND_GROUPS[entry.kind]}
-                    <span className="tabular-nums text-ink-300">{entry.count}</span>
+                    <span lang={lang(`chrome.personKinds.plural.${entry.kind}`)}>{labels[entry.kind]}</span>
+                    <span className="tabular-nums text-ink-300">{formatCount(locale, entry.count)}</span>
                   </Link>
                 </li>
               ))}

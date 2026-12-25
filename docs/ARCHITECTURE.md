@@ -952,7 +952,7 @@ characters, so the CI value is genuine entropy.
 | Change who may sign in | `lib/auth/access.ts` · Studio → Studio access | `proxy.ts` — it decides routing, never authorisation |
 | Change a permission | `lib/permissions.ts` **only**, then use it on the client *and* in the handler (contract §7) | Any second hand-rolled rank test |
 | Add an upload type | The allow-list in **all three** of `lib/client/upload.ts`, `media/presign/route.ts`, `media/complete/route.ts` | Nothing — they are restated rather than imported because the client module is `"use client"` |
-| Add a public page, or translate one | Its English page, then its language page in `app/locale/[lang]/` (§8.1); a key page also joins `TRANSLATED_ROUTES` in `lib/i18n/locales.ts`; its interface words go in `lib/i18n/messages/` | A `[lang]` segment at the top of `app/` or a rewrite in `proxy.ts` — English must keep its routes exactly as they are |
+| Add a public page, or translate one | Its English page, then its language page in `app/locale/[lang]/` (§8.1); its interface words go in `lib/i18n/messages/`, its record fields through `translateRecords` with `recordInLanguage` passed to `pageMetadata` (§8.2); a studio page whose blocks are translated joins `TRANSLATED_PAGES` in `lib/i18n/locales.ts` | A `[lang]` segment at the top of `app/` or a rewrite in `proxy.ts` — English must keep its routes exactly as they are |
 | Switch a language on | Its code in `LOCALES` (`lib/i18n/locales.ts`) and its catalogue files in `lib/i18n/messages/index.ts`, once `npm run messages-check` lists them as complete | Any list of languages elsewhere — the routes, hreflang, sitemap, robots, language picker and studio all read `LOCALES` |
 
 ---
@@ -1002,8 +1002,8 @@ codes, so the English routes are byte-for-byte as they were and nothing is added
 `publicPathname`, and `stripLocale` and `localeOfPath` accept both forms.
 
 `lib/i18n/request.ts` (a `cache()` store) holds two values: the address's language, which the frame
-and the 404 are drawn in, and the language of the page's content, which stays English on a route
-that is not translated (§8.2). The layout sets only the first, because a layout and its page may
+and the 404 are drawn in, and the language of the page's content, which stays English on a studio
+page whose blocks are not translated (§8.2). The layout sets only the first, because a layout and its page may
 render in either order; the page and its metadata set both.
 
 `app/locale/[lang]/layout.tsx` is a **root layout** of its own; so are `app/(site)/layout.tsx` and
@@ -1019,40 +1019,65 @@ reaches `<html>`; it also applies between the site and the studio. The tree has 
 may not start with any language code in the registry, served or not, or with `locale`
 (`pageSlugConflict` in `lib/pages.ts`), and the catch-all page reserves the served codes and `locale`.
 
-### 8.2 Translated routes, and the rest
+### 8.2 Every page in the language
 
-`TRANSLATED_ROUTES` in `lib/i18n/locales.ts` lists the key pages: `/`, `/about`, `/research`,
-`/people`, `/contact`, `/craft-explorer` and `/newsletter`. In every other language these carry
-translated content, their own canonical URL and the language alternates (§8.3).
+**The interface is in the page's language on every route; content is in the language where it has been
+translated, and in English where it has not.** Every public route renders under its language prefix with
+its request locale set to that language: lists, search, the A–Z, the news, events, gallery and
+publications pages, every record's page, the person groups, credits, accessibility, and the newsletter's
+pages. Headings, labels, buttons and messages come from the catalogue (`lib/i18n/messages/`); a key
+still pending in a language shows its English under `lang="en"` (`englishFallback`). Record fields go
+through `translateRecords` (`lib/i18n/content.ts`): a record whose fields are not all translated
+shows whole in English, its fields under `lang="en"` (`voiceOf`, the shared cards' `roleInEnglish` and
+`tagLang`). A record type with no translated fields (news, events, gallery albums, publications) is
+always English inside the translated page.
 
-Every other page in another language is the **English content inside a translated frame** — header,
-menus, footer, buttons and messages in the reader's language, the page body wrapped in `lang="en"` —
-with its canonical pointing at the English page and no sitemap entry. A reader who chose Hindi keeps
-Hindi navigation everywhere, and a search engine sees one page, not a copy of it per language. The body
-renders with the request locale left at English, so its hero, breadcrumb and blocks are the English
-page exactly and nothing inside the `lang="en"` wrapper prints another language.
+Pages built in the studio are translated per page. `TRANSLATED_PAGES` in `lib/i18n/locales.ts`
+lists those whose blocks are translated: `/`, `/about`, `/research`, `/people`, `/contact`,
+`/craft-explorer`, `/newsletter` and `/privacy`. The studio's Translations screen lists their
+blocks, and the content script (`scripts/translate-content-2026-12-24.ts`) fills them. A studio page
+served by the catch-all and not in the list is the **English page inside a translated frame**: header,
+menus and footer in the reader's language, the body wrapped in `lang="en"` with its request locale left
+English, so nothing inside the wrapper prints another language. `enter()` in `lib/i18n/route.tsx`
+decides this per request from the page's path.
+
+**A language page is a page of its own for search engines only where its main content is in that
+language** (`withLanguageAlternates` in `lib/seo.ts`):
+
+- A page whose words are the interface's (a list, search, the A–Z, credits, accessibility, a person
+  group, a key page) has its own canonical URL in every language and the hreflang alternates (§8.3).
+- A record's page passes `recordInLanguage` to `pageMetadata`: the status `translateRecords` returned
+  for its record, computed once on the page. Where it is true the language page is its own canonical
+  and is listed in the sitemap beside the English, with the alternates there. Where it is false the
+  page names the English page as canonical and is not listed. A studio page passes the status of its
+  title and search fields the same way.
+- A no-indexed page, a page whose canonical points elsewhere, and `PRIVATE_TRANSLATED_ROUTES` (the
+  newsletter's confirm and unsubscribe pages, whose address carries a token, §8.10) keep the English
+  canonical and gain no alternates and no sitemap entry.
 
 Where any of a page's text is in English, one quiet line at the top of the page body says so in the
-reader's language (`components/site/EnglishNotice.tsx`): always on a route that is not translated,
-and on a translated one only while an English fallback is on screen. Every English block, record or
-frame inside a language page carries `data-lang-frame`, and CSS shows the line through `:has()`, so
-it needs no script and is right on a page cached under ISR. On the routes built from blocks
-SectionRenderer places it after a leading hero, which must stay first to bleed to the top of the page;
-where such a route has no blocks to render (the composed About page, the home page's index, a page
-with nothing on it yet) the page writes it itself, before its `PageHero`.
+reader's language (`components/site/EnglishNotice.tsx`): always on the English studio page, and
+elsewhere only while an English fallback is on screen. Every English block, record or frame inside a
+language page carries `data-lang-frame`, and CSS shows the line through `:has()`, so it needs no
+script and is right on a page cached under ISR. On the routes built from blocks SectionRenderer places
+it after a leading hero, which must stay first to bleed to the top of the page; where such a route has
+no blocks to render (the composed About page, the home page's index) the page writes it itself, before
+its `PageHero`.
 
-The one exception is `PRIVATE_TRANSLATED_ROUTES`: the newsletter's confirm and unsubscribe pages render
-their whole body in the language (§8.10), but keep `noIndex`, the English canonical and no sitemap entry
-or alternates, because their address carries a token.
+`scripts/languages-check.ts` holds this in CI: against the built site it fetches one page of each route
+type in Hindi, Bengali, Urdu, Santali and English and checks the interface words, the `lang="en"`
+marks, the canonical, the alternates and the sitemap.
 
 ### 8.3 Discovery
 
-- **Alternates.** `withLanguageAlternates` (`lib/seo.ts`) gives each translated route `hreflang`
+- **Alternates.** `withLanguageAlternates` (`lib/seo.ts`) gives each interface page `hreflang`
   links for every served language, by BCP 47 tag, and `x-default` (the English), a self canonical in
   its own language and Open Graph `og:locale` from the registry (`en_IN`, `hi_IN`, `bn_IN`) with the
-  others as alternates.
-- **Sitemap.** `app/sitemap.ts` adds every served language's URLs of the translated routes, each entry
-  carrying the same `alternates.languages`.
+  others as alternates. A record's page in a language its record is translated into gets the self
+  canonical and `og:locale`; its alternates are in the sitemap only (§8.2).
+- **Sitemap.** `app/sitemap.ts` adds every served language's URL of each interface page, and of each
+  record and studio page in the languages its record reads whole in (`translatedLocales`, one query for
+  every language), each entry carrying the same `alternates.languages`.
 - **Robots.** `/<code>/search` for every served code and the localized newsletter confirm and
   unsubscribe pages are disallowed, as their English originals are.
 - **`<html lang>`.** Served as the language's tag by the page's own root layout (§8.1), with `dir` and

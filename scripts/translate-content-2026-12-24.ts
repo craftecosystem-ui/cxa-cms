@@ -66,7 +66,7 @@ import {
   type RichDoc,
   type SourceKind
 } from "../lib/i18n/content";
-import { LANGUAGES, type LanguageCode, type PrefixedLocale } from "../lib/i18n/locales";
+import { LANGUAGES, TRANSLATED_PAGES, type LanguageCode, type PrefixedLocale } from "../lib/i18n/locales";
 import { sectionStrings } from "../lib/i18n/sections";
 import { parseSectionData } from "../lib/sections/schema";
 import { brandingSettingsSchema, footerSettingsSchema } from "../lib/settings/schema";
@@ -76,7 +76,7 @@ import { closeDatabase as closeAppDatabase } from "../lib/db";
 const { db: scriptDb, close } = createScriptDatabase();
 const APPLY = process.argv.includes("--apply");
 const USER_AGENT = "scripts/translate-content-2026-12-24.ts (operator script)";
-const KEY_PAGES = ["", "about", "contact", "research", "people", "craft-explorer", "newsletter"];
+const KEY_PAGES = TRANSLATED_PAGES.map((path) => path.slice(1));
 /** Only what the public site lists, as the studio's Translations screen counts it. */
 const LIVE = { deletedAt: null, status: "PUBLISHED" as const };
 const CENTRE = "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform";

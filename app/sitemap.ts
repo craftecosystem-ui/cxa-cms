@@ -7,7 +7,9 @@ import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import type { FeatureFlag } from "@/lib/settings/schema";
 import { getSetting } from "@/lib/settings/service";
-import { LOCALES, PREFIXED_LOCALES, isTranslatedRoute, localeTag, localizeHref } from "@/lib/i18n/locales";
+import { translatedLocales } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { DEFAULT_LOCALE, PREFIXED_LOCALES, isTranslatedPage, localeTag, localizeHref, type Locale } from "@/lib/i18n/locales";
 
 /**
  * sitemap.xml.
@@ -393,7 +395,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     datedListings(entries, base, staticRoutes.filter((route) => route.lists).map((route) => route.path));
   }
 
-  withLanguageVersions(entries, base);
+  await withLanguageVersions(entries, base, staticPaths, collectionsRead);
 
   if (entries.length > SITEMAP_URL_LIMIT) {
     // Loud, not silent. A truncated sitemap that says nothing looks exactly like a complete one.
@@ -446,24 +448,93 @@ function datedListings(entries: Entry[], base: string, listingPaths: readonly st
 }
 
 /**
- * Every served language's version of the translated routes, each listed beside its English page with
- * the hreflang alternates that tie them together (`LOCALES`, by BCP 47 tag; docs/ARCHITECTURE.md §8).
- * Run last, so a route the rules above left out — a disabled feature, an empty listing, a no-indexed
- * page — is left out in every language. Every other route's language pages show English content and
- * name the English page as canonical, so they are not listed.
+ * Every served language's version of a page whose main content is in that language, each listed beside
+ * its English page with the hreflang alternates that tie them together (by BCP 47 tag;
+ * docs/ARCHITECTURE.md §8.2): a page whose words are the interface's in every language, a record's page
+ * and a translated studio page only in the languages its record reads whole in. Run last, so a route
+ * the rules above left out — a disabled feature, an empty listing, a no-indexed page — is left out in
+ * every language. Every other language page names the English page as canonical, so it is not listed.
  */
-function withLanguageVersions(entries: Entry[], base: string): void {
+async function withLanguageVersions(
+  entries: Entry[],
+  base: string,
+  staticPaths: ReadonlySet<string>,
+  collectionsRead: boolean
+): Promise<void> {
+  const paths = entries.map((entry) => (entry.url === base ? "/" : entry.url.slice(base.length)));
+  const records = collectionsRead
+    ? await recordLanguages(paths.filter((path) => !isInterfacePage(path, staticPaths))).catch((error: unknown) => {
+        console.error(
+          "[sitemap] the translations could not be read, so records and studio pages are listed in English " +
+            `only until the next revalidation. Reason: ${error instanceof Error ? error.message : String(error)}`
+        );
+        return new Map<string, readonly Locale[]>();
+      })
+    : new Map<string, readonly Locale[]>();
   const added: Entry[] = [];
   for (const [index, entry] of entries.entries()) {
-    const path = entry.url === base ? "/" : entry.url.slice(base.length);
-    if (!isTranslatedRoute(path)) continue;
-    const languages: Record<string, string> = {};
-    for (const code of LOCALES) languages[localeTag(code)] = `${base}${localizeHref(path, code) === "/" ? "" : localizeHref(path, code)}`;
+    const path = paths[index] ?? "/";
+    const versions = isInterfacePage(path, staticPaths) ? PREFIXED_LOCALES : (records.get(path) ?? []);
+    if (versions.length === 0) continue;
+    const languages: Record<string, string> = { [localeTag(DEFAULT_LOCALE)]: entry.url };
+    for (const code of versions) languages[localeTag(code)] = `${base}${localizeHref(path, code)}`;
     languages["x-default"] = entry.url;
     entries[index] = { ...entry, alternates: { languages } };
-    for (const code of PREFIXED_LOCALES) {
+    for (const code of versions) {
       added.push({ ...entry, url: languages[localeTag(code)] ?? entry.url, alternates: { languages } });
     }
   }
   entries.push(...added);
+}
+
+const RECORD_PREFIXES = ["research", "projects", "publications", "people", "news", "events", "craft-explorer", "gallery"];
+
+function isInterfacePage(path: string, staticPaths: ReadonlySet<string>): boolean {
+  const segments = path.split("/").filter(Boolean);
+  if (segments.length === 0) return true;
+  if (segments.length === 1 && staticPaths.has(segments[0] ?? "")) return true;
+  return segments[0] === "people" && segments[1] === "group";
+}
+
+async function recordLanguages(paths: readonly string[]): Promise<Map<string, readonly Locale[]>> {
+  const slugsOf = (prefix: string) =>
+    paths.flatMap((path) => {
+      const [first, slug, ...rest] = path.split("/").filter(Boolean);
+      return first === prefix && slug && rest.length === 0 ? [slug] : [];
+    });
+  const pageSlugs = paths
+    .filter((path) => !RECORD_PREFIXES.includes(path.split("/").filter(Boolean)[0] ?? "") && isTranslatedPage(path))
+    .map((path) => path.slice(1));
+  const read = <T>(slugs: string[], run: (slugs: string[]) => Promise<T[]>): Promise<T[]> =>
+    slugs.length > 0 ? run(slugs) : Promise.resolve([]);
+  const [areas, projects, people, crafts, pages] = await Promise.all([
+    read(slugsOf("research"), (slugs) =>
+      db.orm.public.ResearchArea.where((row) => row.slug.in(slugs)).select("slug", "title", "summary").all().toArray()
+    ),
+    read(slugsOf("projects"), (slugs) =>
+      db.orm.public.Project.where((row) => row.slug.in(slugs)).select("slug", "title", "tagline", "summary").all().toArray()
+    ),
+    read(slugsOf("people"), (slugs) =>
+      db.orm.public.Person.where((row) => row.slug.in(slugs)).select("slug", "designation", "department").all().toArray()
+    ),
+    read(slugsOf("craft-explorer"), (slugs) =>
+      db.orm.public.Craft.where((row) => row.slug.in(slugs)).select("slug", "name", "summary").all().toArray()
+    ),
+    read(pageSlugs, (slugs) =>
+      db.orm.public.Page.where((row) => row.slug.in(slugs)).select("slug", "title", "seoTitle", "seoDescription").all().toArray()
+    )
+  ]);
+  const out = new Map<string, readonly Locale[]>();
+  const add = async <T extends { slug: string }>(prefix: string, rows: readonly T[], fields: readonly (keyof T)[]) => {
+    const locales = await translatedLocales(PREFIXED_LOCALES, rows, fields);
+    rows.forEach((row, index) => out.set(prefix ? `/${prefix}/${row.slug}` : `/${row.slug}`, locales[index] ?? []));
+  };
+  await Promise.all([
+    add("research", areas, RECORD_FIELDS.researchArea),
+    add("projects", projects, RECORD_FIELDS.project),
+    add("people", people, RECORD_FIELDS.person),
+    add("craft-explorer", crafts, RECORD_FIELDS.craft),
+    add("", pages, RECORD_FIELDS.page)
+  ]);
+  return out;
 }

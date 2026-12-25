@@ -29,9 +29,13 @@ export function Crumbs({ items, label, className }: CrumbsProps) {
                 </span>
               ) : null}
               {index === lastIndex ? (
-                <b aria-current="page">{item.name}</b>
+                <b aria-current="page" lang={item.lang}>
+                  {item.name}
+                </b>
               ) : (
-                <Link href={localizeHref(item.href, locale)}>{item.name}</Link>
+                <Link href={localizeHref(item.href, locale)} lang={item.lang}>
+                  {item.name}
+                </Link>
               )}
             </li>
           ))}

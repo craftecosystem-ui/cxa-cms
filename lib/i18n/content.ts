@@ -180,3 +180,27 @@ export async function translateRecords<T extends object>(
   const book = await loadTranslations(locale, recordSources(records, fields));
   return records.map((record) => translateRecord(book, record, fields));
 }
+
+/**
+ * For each record, the languages it reads whole in: one query for every language at once, then the
+ * same test a page applies (`translateRecord`). The sitemap lists a record's language pages from this.
+ */
+export async function translatedLocales<T extends object>(
+  locales: readonly Locale[],
+  records: readonly T[],
+  fields: readonly (keyof T)[]
+): Promise<Locale[][]> {
+  const wanted = locales.filter((locale) => locale !== DEFAULT_LOCALE);
+  if (wanted.length === 0 || records.length === 0) return records.map(() => []);
+  const hashes = [...new Set(recordSources(records, fields).filter((ref) => needsTranslation(String(ref.value))).map((ref) => sourceKey(ref.kind, ref.value).hash))];
+  const found = new Map<Locale, Map<string, { text: string | null; doc: unknown }>>(wanted.map((locale) => [locale, new Map()]));
+  if (hashes.length > 0) {
+    const rows = await db.orm.public.ContentTranslation.where((row) => row.sourceHash.in(hashes))
+      .select("locale", "sourceHash", "text", "doc")
+      .all()
+      .toArray();
+    for (const row of rows) found.get(row.locale as Locale)?.set(row.sourceHash, { text: row.text, doc: row.doc });
+  }
+  const books = wanted.map((locale) => new TranslationBook(locale, found.get(locale) ?? new Map()));
+  return records.map((record) => books.filter((book) => translateRecord(book, record, fields).translated).map((book) => book.locale));
+}

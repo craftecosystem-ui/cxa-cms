@@ -179,7 +179,8 @@ export async function generateMetadata({ params }: CmsPageProps): Promise<Metada
 
   // `seoNoIndex` is honoured through `pageMetadataFor`, which sets both `robots` and `googleBot` —
   // setting only the first leaves Google's crawler on its own default (lib/seo.ts).
-  return pageMetadataFor(page);
+  const [shown] = await translateRecords(getRequestLocale(), [page], RECORD_FIELDS.page);
+  return pageMetadataFor(shown?.value ?? page, { inLanguage: shown?.translated ?? false });
 }
 
 export default async function CmsPage({ params }: CmsPageProps) {
@@ -224,23 +225,26 @@ export default async function CmsPage({ params }: CmsPageProps) {
    * already repeats the page title, it would print it twice. A blank title is left alone: an empty
    * `<h1>` is a rung in the outline with nothing on it.
    */
-  const title = page.title.trim();
-  const needsTitle = title.length > 0 && !sectionsOwnPageTitle(sections);
-
   const locale = getRequestLocale();
   const row = (await translateRecords(locale, [page], RECORD_FIELDS.page))[0];
-  const crumbTitle = (row?.value.title ?? page.title).trim() || title;
+  const title = (row?.value ?? page).title.trim();
+  const needsTitle = title.length > 0 && !sectionsOwnPageTitle(sections);
+  const titleLang = row && !row.translated ? ("en" as const) : undefined;
   const skin = pageSkin({
     locale,
     crumbs: [
       { name: messagesFor(locale).common.home, href: "/" },
-      { name: crumbTitle, href: `/${path}` }
+      { name: title, href: `/${path}`, lang: titleLang }
     ]
   });
 
   return (
     <>
-      {needsTitle ? <h1 className="sr-only">{title}</h1> : null}
+      {needsTitle ? (
+        <h1 className="sr-only" lang={titleLang}>
+          {title}
+        </h1>
+      ) : null}
       <SectionRenderer sections={sections} resolved={resolved} skin={skin} />
     </>
   );

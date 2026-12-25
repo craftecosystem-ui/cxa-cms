@@ -85,6 +85,7 @@ export async function generateMetadata({ params }: AreaPageProps): Promise<Metad
     title: area.title,
     description: area.summary?.trim() || null,
     path: `/research/${area.slug}`,
+    recordInLanguage: !area.inEnglish,
     image: area.cover,
     type: "article",
     publishedTime: area.publishedAt,
@@ -200,7 +201,7 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
         crumbs={[
           { name: messages.common.home, href: "/" },
           { name: text.crumb, href: "/research" },
-          { name: area.title, href: `/research/${area.slug}` }
+          { name: area.title, href: `/research/${area.slug}`, lang: record.lang }
         ]}
         eyebrow={<span lang={lang("research.area.eyebrow")}>{fill(text.area.eyebrow, { number })}</span>}
         title={

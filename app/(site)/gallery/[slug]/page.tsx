@@ -129,6 +129,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: album.title,
     description,
     path: `/gallery/${slug}`,
+    recordInLanguage: false,
     image: album.cover,
     type: "article",
     publishedTime: album.publishedAt,
@@ -209,7 +210,7 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
             items={[
               { name: messages.common.home, href: "/" },
               { name: text.crumb, href: "/gallery" },
-              { name: album.title, href: path }
+              { name: album.title, href: path, lang: record.lang }
             ]}
           />
           <div className="ds-stack ds-g20">

@@ -366,6 +366,7 @@ export async function generateMetadata({
     title: person.name,
     description: personSummary(person),
     path: `/people/${person.slug}`,
+    recordInLanguage: (await translateRecords(getRequestLocale(), [person], RECORD_FIELDS.person))[0]?.translated ?? false,
     image: person.photo,
     type: "profile",
     keywords: person.researchInterests

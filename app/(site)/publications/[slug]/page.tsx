@@ -132,6 +132,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       ? publication.abstract
       : `${publication.authorLine} (${publication.year}). ${venue ?? text.kinds[publication.kind]}.`,
     path: `/publications/${publication.slug}`,
+    recordInLanguage: false,
     type: "article",
     publishedTime: publication.publishedAt,
     modifiedTime: publication.updatedAt,
@@ -305,7 +306,7 @@ export default async function PublicationPage({ params }: { params: Promise<{ sl
             items={[
               { name: messages.common.home, href: "/" },
               { name: text.crumb, href: "/publications" },
-              { name: truncateWords(publication.title, 60), href: `/publications/${publication.slug}` }
+              { name: truncateWords(publication.title, 60), href: `/publications/${publication.slug}`, lang: record.lang }
             ]}
           />
           <div className="ds-stack ds-g20 ds-pub-head">

@@ -283,6 +283,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     description:
       project.summary?.trim() || project.tagline?.trim() || richTextExcerpt(parseRichText(project.body), 200) || null,
     path: `/projects/${project.slug}`,
+    recordInLanguage: !project.inEnglish,
     image: project.cover,
     type: "article",
     publishedTime: project.publishedAt,
@@ -422,7 +423,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           { name: messages.common.home, href: "/" },
           { name: messages.research.crumb, href: "/research" },
           { name: text.crumb, href: "/projects" },
-          { name: project.title, href: `/projects/${project.slug}` }
+          { name: project.title, href: `/projects/${project.slug}`, lang: record.lang }
         ]}
         eyebrow={<span lang={lang("projects.project.eyebrow")}>{words.eyebrow}</span>}
         title={<span {...record}>{project.title}</span>}

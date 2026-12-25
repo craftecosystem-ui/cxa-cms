@@ -25,7 +25,7 @@ import { VideoPlayer } from "@/components/sections/lazy-islands";
 import { liveStatusWhere } from "@/lib/content";
 import { craftFamilyName, isCraftFamily } from "@/lib/craft-family";
 import { db } from "@/lib/db";
-import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
+import { loadTranslations, recordSources, translateRecord, translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
@@ -162,10 +162,12 @@ export async function generateMetadata({ params }: CraftPageProps): Promise<Meta
   if (!craft) {
     return pageMetadata({ title: t.notFound, path: `${EXPLORER_PATH}/${slug}`, noIndex: true });
   }
+  const [shown] = await translateRecords(getRequestLocale(), [craft], RECORD_FIELDS.craft);
   return pageMetadata({
-    title: craft.name,
-    description: craft.summary,
+    title: shown?.value.name ?? craft.name,
+    description: shown?.value.summary ?? craft.summary,
     path: `${EXPLORER_PATH}/${craft.slug}`,
+    recordInLanguage: shown?.translated ?? false,
     image: craft.cover,
     type: "article",
     publishedTime: craft.publishedAt,
@@ -344,7 +346,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
         crumbs={[
           { name: messages.common.home, href: "/" },
           { name: messages.craftExplorer.hero.breadcrumb, href: EXPLORER_PATH },
-          { name, href: `${EXPLORER_PATH}/${craft.slug}` }
+          { name, href: `${EXPLORER_PATH}/${craft.slug}`, lang: record.lang }
         ]}
         eyebrow={eyebrow}
         title={

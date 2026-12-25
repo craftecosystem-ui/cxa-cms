@@ -8,7 +8,7 @@ import {
   DEFAULT_LOCALE,
   LOCALES,
   LOCALE_META,
-  isTranslatedRoute,
+  isPrivateRoute,
   localeTag,
   localizeHref,
   type Locale
@@ -50,6 +50,11 @@ export interface PageMetadataInput {
   keywords?: string[];
   /** Set when the content genuinely lives elsewhere — a cross-posted article, a mirrored dataset. */
   canonicalOverride?: string;
+  /**
+   * Set by a page that shows one record (or one studio page): whether its main fields came back in the
+   * page's language. Absent on a page whose words are the interface's (a list, search, a-z).
+   */
+  recordInLanguage?: boolean;
 }
 
 export function absoluteUrl(path: string): string {
@@ -59,14 +64,35 @@ export function absoluteUrl(path: string): string {
 }
 
 /**
- * A translated route's metadata in `locale`: its own canonical URL, and the hreflang alternates that
- * tie every served language's version together (`LOCALES`, by BCP 47 tag) — on every one of them,
- * English included, because Google ignores alternates that are not returned. `x-default` is the
- * English page. Routes outside
- * `TRANSLATED_ROUTES` get nothing here and keep the English canonical (docs/ARCHITECTURE.md §8).
+ * A language page is a page of its own for search engines only where its main content is in that
+ * language (docs/ARCHITECTURE.md §8.2):
+ *
+ *   • a page whose words are the interface's (a list, search, a-z, a key page) always is: its own
+ *     canonical URL and the hreflang alternates that tie every served language's version together
+ *     (`LOCALES`, by BCP 47 tag) — on every one of them, English included, because Google ignores
+ *     alternates that are not returned. `x-default` is the English page.
+ *   • a record's page (`recordInLanguage` given) is only where the record came back translated: its own
+ *     canonical, and its alternates in the sitemap alone (app/sitemap.ts), which reads every language's
+ *     translations at once. Elsewhere it names the English page as canonical.
+ *   • a no-indexed page, a page whose content lives elsewhere and the newsletter's private pages keep
+ *     the English canonical and gain nothing.
  */
-export function withLanguageAlternates(base: Metadata, englishPath: string, locale: Locale): Metadata {
-  if (!isTranslatedRoute(englishPath)) return base;
+export function withLanguageAlternates(
+  base: Metadata,
+  englishPath: string,
+  locale: Locale,
+  recordInLanguage?: boolean
+): Metadata {
+  if (isPrivateRoute(englishPath) || isNoIndexed(base) || ownsCanonicalElsewhere(base, englishPath, locale)) return base;
+  if (recordInLanguage !== undefined) {
+    if (locale === DEFAULT_LOCALE || !recordInLanguage) return base;
+    const own = absoluteUrl(localizeHref(englishPath, locale));
+    return {
+      ...base,
+      alternates: { ...base.alternates, canonical: own },
+      openGraph: { ...base.openGraph, url: own, locale: LOCALE_META[locale].ogLocale }
+    };
+  }
   const languages: Record<string, string> = {};
   for (const code of LOCALES) languages[localeTag(code)] = absoluteUrl(localizeHref(englishPath, code));
   languages["x-default"] = absoluteUrl(englishPath);
@@ -87,7 +113,19 @@ export function withLanguageAlternates(base: Metadata, englishPath: string, loca
 }
 
 export async function pageMetadata(input: PageMetadataInput): Promise<Metadata> {
-  return withLanguageAlternates(await englishPageMetadata(input), input.path, getRequestLocale());
+  return withLanguageAlternates(await englishPageMetadata(input), input.path, getRequestLocale(), input.recordInLanguage);
+}
+
+function isNoIndexed(metadata: Metadata): boolean {
+  const robots = metadata.robots;
+  return typeof robots === "object" && robots !== null && "index" in robots && robots.index === false;
+}
+
+function ownsCanonicalElsewhere(metadata: Metadata, englishPath: string, locale: Locale): boolean {
+  const canonical = metadata.alternates?.canonical;
+  if (canonical === undefined || canonical === null) return false;
+  const url = typeof canonical === "string" ? canonical : canonical instanceof URL ? canonical.href : String(canonical.url);
+  return url !== absoluteUrl(englishPath) && url !== absoluteUrl(localizeHref(englishPath, locale));
 }
 
 async function englishPageMetadata(input: PageMetadataInput): Promise<Metadata> {

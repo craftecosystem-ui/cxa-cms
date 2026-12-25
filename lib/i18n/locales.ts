@@ -90,18 +90,21 @@ export const LANGUAGE_COOKIE = "cxa_language";
 export const LOCALE_SEGMENT = "locale";
 
 /**
- * Routes whose page content is translated as well as the frame around it. Only these carry their own
- * canonical URL, hreflang alternates and sitemap entries in each language; every other localized page
- * shows its content in English under `lang="en"` and names the English page as canonical.
+ * Every route renders its page in the address's language (docs/ARCHITECTURE.md §8.2), except a page
+ * built in the studio and served by the catch-all: its blocks follow the language only on the pages
+ * listed here, and every other one is the English page inside a translated frame. The key pages own a
+ * studio page for their blocks, so they are listed too; the studio's Translations screen and the
+ * content script read this list.
  */
-export const TRANSLATED_ROUTES = [
+export const TRANSLATED_PAGES = [
   "/",
   "/about",
   "/research",
   "/people",
   "/contact",
   "/craft-explorer",
-  "/newsletter"
+  "/newsletter",
+  "/privacy"
 ] as const;
 
 /**
@@ -111,6 +114,8 @@ export const TRANSLATED_ROUTES = [
  * alternates; only the page itself follows the language.
  */
 export const PRIVATE_TRANSLATED_ROUTES = ["/newsletter/confirm", "/newsletter/unsubscribe"] as const;
+
+export const CATCH_ALL_ROUTE = "/[...slug]";
 
 /**
  * First path segments that are never a page: a link to one of them is left exactly as written.
@@ -231,12 +236,18 @@ export function localizeHref(href: string, locale: Locale): string {
   return `${english === "/" ? `/${locale}` : `/${locale}${english}`}${tail}`;
 }
 
-/** Whether a page's content (not only its frame) is translated, by its English path. */
-export function isTranslatedRoute(englishPath: string): boolean {
-  return (TRANSLATED_ROUTES as readonly string[]).includes(englishPath);
+export function isPrivateRoute(englishPath: string): boolean {
+  return (PRIVATE_TRANSLATED_ROUTES as readonly string[]).includes(englishPath);
 }
 
-/** Whether a page's content renders in the reader's language: a translated route or a private one. */
-export function isTranslatedContent(englishPath: string): boolean {
-  return isTranslatedRoute(englishPath) || (PRIVATE_TRANSLATED_ROUTES as readonly string[]).includes(englishPath);
+export function isTranslatedPage(path: string): boolean {
+  return (TRANSLATED_PAGES as readonly string[]).includes(path);
+}
+
+/**
+ * Whether a language page renders its content in the language: every route does, and the catch-all
+ * does for the studio pages in `TRANSLATED_PAGES`, by the concrete path it serves.
+ */
+export function isTranslatedContent(route: string, path: string): boolean {
+  return route !== CATCH_ALL_ROUTE || isTranslatedPage(path);
 }

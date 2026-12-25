@@ -157,6 +157,11 @@ jobs:
       - name: Tests
         run: npm test
 
+      # Before the build, so the sitemap and the prerendered pages carry them: one project in Hindi and
+      # Urdu, a privacy page titled in Hindi and a studio page left in English (scripts/languages-check.ts).
+      - name: Language fixtures
+        run: npm run languages-check -- --prepare
+
       - name: Build
         run: npm run build
 
@@ -180,6 +185,11 @@ jobs:
 
       - name: Draft-leak check
         run: npm run leak-check -- http://127.0.0.1:3000
+
+      # One page of each route type in Hindi, Bengali, Urdu, Santali and English against the rule in
+      # docs/ARCHITECTURE.md §8.2: interface words, lang="en" on English, canonical, hreflang and sitemap.
+      - name: Language pages
+        run: npm run languages-check -- http://127.0.0.1:3000
 
       - name: Server log
         # On failure the server's own output is usually the only place the reason is written.

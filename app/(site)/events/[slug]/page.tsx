@@ -138,6 +138,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: event.title,
     description,
     path: `/events/${slug}`,
+    recordInLanguage: false,
     image: event.cover,
     type: "article",
     publishedTime: event.publishedAt,
@@ -311,7 +312,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         crumbs={[
           { name: messages.common.home, href: "/" },
           { name: text.crumb, href: "/events" },
-          { name: event.title, href: path }
+          { name: event.title, href: path, lang: record.lang }
         ]}
         eyebrow={
           event.tags.length > 0 ? (

@@ -38,6 +38,8 @@ export interface BreadcrumbItem {
    * link.
    */
   href: string;
+  /** `"en"` when the label is a record's English standing in for a translation (docs/ARCHITECTURE.md §8.2). */
+  lang?: "en";
 }
 
 export type BreadcrumbTone = "light" | "dark";
@@ -86,11 +88,11 @@ export function Breadcrumbs({ items, tone = "light", className }: BreadcrumbsPro
             ) : null}
 
             {index === lastIndex ? (
-              <span aria-current="page" className={CURRENT_CLASS[tone]}>
+              <span aria-current="page" className={CURRENT_CLASS[tone]} lang={item.lang}>
                 {item.name}
               </span>
             ) : (
-              <Link href={localizeHref(item.href, locale)} className={LINK_CLASS[tone]}>
+              <Link href={localizeHref(item.href, locale)} className={LINK_CLASS[tone]} lang={item.lang}>
                 {item.name}
               </Link>
             )}

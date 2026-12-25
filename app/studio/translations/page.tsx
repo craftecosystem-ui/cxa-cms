@@ -9,7 +9,7 @@ import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { pagePath } from "@/lib/pages";
 import { docText, isRichDoc, needsTranslation, sourceKey, type SourceKind } from "@/lib/i18n/content";
-import { PREFIXED_LOCALES, TRANSLATED_ROUTES } from "@/lib/i18n/locales";
+import { PREFIXED_LOCALES, TRANSLATED_PAGES } from "@/lib/i18n/locales";
 import { sectionStrings } from "@/lib/i18n/sections";
 import { parseSectionData } from "@/lib/sections/schema";
 import { sectionLabel } from "@/lib/sections/registry";
@@ -29,7 +29,7 @@ import {
  * languages (`PREFIXED_LOCALES`) can show, beside its translation in each language.
  *
  * It lists what the public renderer would look up — the menu labels, the announcements, the footer
- * and tagline from the settings, the blocks of the translated pages (`TRANSLATED_ROUTES`), people's
+ * and tagline from the settings, the blocks of the translated pages (`TRANSLATED_PAGES`), people's
  * role titles, research areas, crafts and craft regions — keyed exactly as the renderer keys them (`sourceKey`), so a row
  * marked translated here is translated on the site. A block on any other page is shown in English in
  * every other language, which is why only the translated pages are listed.
@@ -50,7 +50,8 @@ const ROUTE_TITLES: Record<string, string> = {
   "/people": "People",
   "/contact": "Contact",
   "/craft-explorer": "Craft Explorer",
-  "/newsletter": "Newsletter"
+  "/newsletter": "Newsletter",
+  "/privacy": "Privacy"
 };
 
 function entryFor(kind: SourceKind, value: unknown): TranslationEntry | null {
@@ -104,7 +105,7 @@ export default async function StudioTranslationsPage({
   const params = await searchParams;
   const focusBlock = typeof params.block === "string" ? params.block.trim().slice(0, 64) : "";
 
-  const translatedSlugs = TRANSLATED_ROUTES.map((path) => (path === "/" ? "" : path.slice(1)));
+  const translatedSlugs = TRANSLATED_PAGES.map((path) => (path === "/" ? "" : path.slice(1)));
 
   const now = new Date();
   const [settings, navigation, announcements, pages, people, areas, crafts, regions, focusRow] = await Promise.all([
@@ -190,7 +191,7 @@ export default async function StudioTranslationsPage({
 
   const byRoute = new Map(pages.map((page) => [pagePath(page.slug), page]));
   const anchored = new Set<string>();
-  for (const route of TRANSLATED_ROUTES) {
+  for (const route of TRANSLATED_PAGES) {
     const page = byRoute.get(route);
     if (!page) continue;
 
@@ -321,8 +322,8 @@ function describeFocus(
       text: "That block has nothing to translate: it is hidden on the page, it has no words of its own, or the page editor is showing a problem with it."
     };
   }
-  const pages = TRANSLATED_ROUTES.map((route) => ROUTE_TITLES[route] ?? route).join(", ");
-  if ((TRANSLATED_ROUTES as readonly string[]).includes(path)) {
+  const pages = TRANSLATED_PAGES.map((route) => ROUTE_TITLES[route] ?? route).join(", ");
+  if ((TRANSLATED_PAGES as readonly string[]).includes(path)) {
     return {
       tone: "neutral",
       text: `“${focus.page.title}” is not published, so it is not listed. Its blocks appear here once it is live.`
@@ -330,6 +331,6 @@ function describeFocus(
   }
   return {
     tone: "neutral",
-    text: `That block is on “${focus.page.title}” (${path}), which every language shows in English. The pages translated so far are ${pages}, and their blocks are listed below.`
+    text: `That block is on “${focus.page.title}” (${path}), whose blocks every language shows in English. The pages whose blocks are translated are ${pages}, and their blocks are listed below.`
   };
 }

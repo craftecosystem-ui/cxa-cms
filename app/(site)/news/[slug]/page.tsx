@@ -127,6 +127,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: post.seoTitle?.trim() || post.title,
     description,
     path: `/news/${slug}`,
+    recordInLanguage: false,
     image: post.cover,
     noIndex: post.seoNoIndex,
     type: "article",
@@ -240,7 +241,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             items={[
               { name: messages.common.home, href: "/" },
               { name: text.crumb, href: "/news" },
-              { name: post.title, href: path }
+              { name: post.title, href: path, lang: record.lang }
             ]}
           />
           <div className="ds-stack ds-g24 ds-measure-wide">

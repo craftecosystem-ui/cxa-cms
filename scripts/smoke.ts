@@ -200,8 +200,8 @@ const PUBLIC_OK = [
   "/robots.txt",
   "/sitemap.xml",
   "/manifest.webmanifest",
-  // The translated routes in every served language (app/locale/[lang]; docs/ARCHITECTURE.md §8), plus
-  // one route whose content stays English, so the frame around English content is exercised too. Eight
+  // The key pages in every served language (app/locale/[lang]; docs/ARCHITECTURE.md §8), plus the
+  // newsroom, whose interface is translated around English articles. Eight
   // paths per language, so 16 checks here for each. With its missing record in `PUBLIC_404` and its two
   // checks in §1a, every language switched on adds 19 to the run, none of them in the totals quoted in
   // the notes above, which were counted before there were languages. Measured on CI: 190 checks with

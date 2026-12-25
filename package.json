@@ -30,6 +30,7 @@
     "fetch-fonts": "tsx scripts/fetch-fonts.ts",
     "font-check": "tsx scripts/font-check.ts",
     "leak-check": "tsx scripts/leak-check.ts",
+    "languages-check": "tsx scripts/languages-check.ts",
     "messages-check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/messages-check.ts",
     "route-check": "tsx scripts/route-check.ts",
     "smoke": "tsx scripts/smoke.ts",
