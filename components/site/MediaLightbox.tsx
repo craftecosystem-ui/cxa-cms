@@ -115,6 +115,8 @@ function fillIn(template: string, values: Readonly<Record<string, string>>): str
 export interface LightboxItem extends MediaLike {
   id: string;
   caption?: string | null;
+  /** `"en"` when the caption is shown in English on a page in another language. */
+  captionLang?: "en";
   credit?: string | null;
   /** Overrides the asset's stored alt text. `""` marks the picture decorative — see lib/media/url.ts. */
   alt?: string | null;
@@ -406,7 +408,11 @@ function LightboxSurface({ items, index, onClose, onIndexChange, label, strings 
             {fillIn(strings.announce, position)}
           </p>
           <div className="ds-stack ds-g8 ds-lbx-text">
-            {current.caption ? <p className="ds-p ds-lbx-caption">{current.caption}</p> : null}
+            {current.caption ? (
+              <p className="ds-p ds-lbx-caption" lang={current.captionLang} dir={current.captionLang ? "ltr" : undefined}>
+                {current.caption}
+              </p>
+            ) : null}
             {current.credit ? <span className="ds-meta ds-lbx-credit">{current.credit}</span> : null}
           </div>
           {count > 1 ? (

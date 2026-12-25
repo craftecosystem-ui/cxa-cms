@@ -35,8 +35,12 @@ import { EntityCard } from "@/components/site/EntityCard";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
-import { messagesFor } from "@/lib/i18n/messages";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { dateFormat, fill, type DateFormat } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { englishFallback, messagesFor, type Messages } from "@/lib/i18n/messages";
+import { voiceOf, type Voice } from "@/lib/i18n/voice";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { pickShowcase, type EventRow, type ResolvedSectionData } from "@/lib/sections/resolve";
 import type { EventShowcaseSectionData } from "@/lib/sections/schema";
@@ -112,11 +116,62 @@ function calendarDay(date: Date): string {
   return FMT_ISO_DATE.format(date);
 }
 
-const MODE: Record<EventMode, { label: string; icon: LucideIcon; tone: BadgeTone }> = {
-  IN_PERSON: { label: "In person", icon: MapPin, tone: "neutral" },
-  ONLINE: { label: "Online", icon: Video, tone: "info" },
-  HYBRID: { label: "Hybrid", icon: Globe, tone: "info" }
+/** The format's glyph and tone; its word is the catalogue's `events.modes`, in the block's language. */
+const MODE: Record<EventMode, { icon: LucideIcon; tone: BadgeTone }> = {
+  IN_PERSON: { icon: MapPin, tone: "neutral" },
+  ONLINE: { icon: Video, tone: "info" },
+  HYBRID: { icon: Globe, tone: "info" }
 };
+
+interface Formats {
+  day: DateFormat;
+  month: DateFormat;
+  year: DateFormat;
+  long: DateFormat;
+  longNoYear: DateFormat;
+  date: DateFormat;
+  time: DateFormat;
+}
+
+const ENGLISH_FORMATS: Formats = {
+  day: FMT_DAY,
+  month: FMT_MONTH,
+  year: FMT_YEAR,
+  long: FMT_LONG,
+  longNoYear: FMT_LONG_NO_YEAR,
+  date: FMT_BOUNDARY,
+  time: FMT_TIME
+};
+
+/** The block's dates in its language, with the same parts English uses; English keeps its own formats. */
+function formatsFor(locale: Locale): Formats {
+  if (locale === DEFAULT_LOCALE) return ENGLISH_FORMATS;
+  const zone = { timeZone: CENTRE_TIME_ZONE } as const;
+  return {
+    day: dateFormat(locale, { day: "numeric", ...zone }),
+    month: dateFormat(locale, { month: "short", ...zone }),
+    year: dateFormat(locale, { year: "numeric", ...zone }),
+    long: dateFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", ...zone }),
+    longNoYear: dateFormat(locale, { day: "numeric", month: "long", ...zone }),
+    date: dateFormat(locale, { day: "numeric", month: "long", year: "numeric", ...zone }),
+    time: dateFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...zone })
+  };
+}
+
+/** What a card and a row say beside the record's own words, in the block's language. */
+interface CardWords {
+  locale: Locale;
+  formats: Formats;
+  modes: Messages["events"]["modes"];
+  modeLang: (mode: EventMode) => "en" | undefined;
+  register: string;
+  registerFor: string;
+  opensInNewTab: string;
+  registerLang: "en" | undefined;
+  names: Voice;
+}
+
+type ShownEvent = EventRow & { voice: Voice };
 
 interface EventDates {
   /** True when the event spans more than one calendar day in the Centre's zone. */
@@ -136,49 +191,55 @@ interface EventDates {
  * its first day makes a four-day festival look like an afternoon, and showing "6 Aug" beside a title
  * that mentions the closing ceremony is the kind of small wrongness a reader notices immediately.
  */
-function describeDates(startsAt: Date, endsAt: Date | null): EventDates {
+function describeDates(formats: Formats, startsAt: Date, endsAt: Date | null): EventDates {
+  const { day, month, year, long, longNoYear, time: clock } = formats;
   // The null test is inside the condition rather than beside it so `endsAt` narrows to `Date` for the
   // whole multi-day branch below — no cast, and no way for the two halves to disagree.
   if (!endsAt || calendarDay(endsAt) === calendarDay(startsAt)) {
     const zone = zoneAbbreviation(startsAt);
-    const from = FMT_TIME.format(startsAt);
-    const to = endsAt ? FMT_TIME.format(endsAt) : null;
+    const from = clock.format(startsAt);
+    const to = endsAt ? clock.format(endsAt) : null;
     return {
       multiDay: false,
       block: {
-        top: FMT_DAY.format(startsAt),
-        middle: FMT_MONTH.format(startsAt),
-        bottom: FMT_YEAR.format(startsAt)
+        top: day.format(startsAt),
+        middle: month.format(startsAt),
+        bottom: year.format(startsAt)
       },
-      sentence: FMT_LONG.format(startsAt),
+      sentence: long.format(startsAt),
       time: to && to !== from ? `${from}–${to} ${zone}` : `${from} ${zone}`
     };
   }
 
   const end = endsAt;
-  const sameMonth = FMT_MONTH.format(end) === FMT_MONTH.format(startsAt);
-  const sameYear = FMT_YEAR.format(end) === FMT_YEAR.format(startsAt);
+  const sameMonth = month.format(end) === month.format(startsAt);
+  const sameYear = year.format(end) === year.format(startsAt);
 
   return {
     multiDay: true,
     block: sameMonth && sameYear
       ? {
-          top: `${FMT_DAY.format(startsAt)}–${FMT_DAY.format(end)}`,
-          middle: FMT_MONTH.format(startsAt),
-          bottom: FMT_YEAR.format(startsAt)
+          top: `${day.format(startsAt)}–${day.format(end)}`,
+          middle: month.format(startsAt),
+          bottom: year.format(startsAt)
         }
       : {
-          top: `${FMT_DAY.format(startsAt)} ${FMT_MONTH.format(startsAt)}`,
-          middle: `– ${FMT_DAY.format(end)} ${FMT_MONTH.format(end)}`,
+          top: `${day.format(startsAt)} ${month.format(startsAt)}`,
+          middle: `– ${day.format(end)} ${month.format(end)}`,
           bottom: sameYear
-            ? FMT_YEAR.format(startsAt)
-            : `${FMT_YEAR.format(startsAt)}–${FMT_YEAR.format(end)}`
+            ? year.format(startsAt)
+            : `${year.format(startsAt)}–${year.format(end)}`
         },
     // "6 August – 9 August 2026" collapses to "6 – 9 August 2026" where the year is shared, which is
-    // how a person writes it.
-    sentence: sameYear
-      ? `${FMT_LONG_NO_YEAR.format(startsAt)} – ${FMT_LONG_NO_YEAR.format(end)} ${FMT_YEAR.format(end)}`
-      : `${FMT_LONG.format(startsAt)} – ${FMT_LONG.format(end)}`,
+    // how a person writes it. Another language takes the range as its own dates write one.
+    sentence:
+      formats !== ENGLISH_FORMATS
+        ? sameYear
+          ? `${longNoYear.formatRange(startsAt, end)} ${year.format(end)}`
+          : long.formatRange(startsAt, end)
+        : sameYear
+          ? `${longNoYear.format(startsAt)} – ${longNoYear.format(end)} ${year.format(end)}`
+          : `${long.format(startsAt)} – ${long.format(end)}`,
     // A start time on a multi-day entry invites a reader to arrive on the wrong day; the individual
     // sessions are on the event's own page, where the agenda is.
     time: null
@@ -209,7 +270,7 @@ function isUpcoming(event: EventRow, now: Date): boolean {
   return boundary.getTime() >= now.getTime();
 }
 
-export function EventShowcaseSection({
+export async function EventShowcaseSection({
   data,
   section,
   resolved,
@@ -218,12 +279,30 @@ export function EventShowcaseSection({
   droppedIds: givenDropped,
   locale = DEFAULT_LOCALE
 }: EventShowcaseSectionProps) {
-  const text = messagesFor(locale).shared.blocks;
-  const { rows, total: matched } = pickShowcase(resolved?.events, section.id, {
+  const messages = messagesFor(locale);
+  const text = messages.shared.blocks;
+  const { rows: englishRows, total: matched } = pickShowcase(resolved?.events, section.id, {
     rows: given,
     total: givenTotal,
     droppedIds: givenDropped
   });
+  const translated = await translateRecords(locale, englishRows, RECORD_FIELDS.event);
+  const rows: ShownEvent[] = englishRows.map((english, index) => {
+    const row = translated[index];
+    return { ...(row?.value ?? english), voice: voiceOf(locale, row ? !row.translated : false) };
+  });
+  const formats = formatsFor(locale);
+  const words: CardWords = {
+    locale,
+    formats,
+    modes: messages.events.modes,
+    modeLang: (mode) => englishFallback(locale, `events.modes.${mode}`),
+    register: text.register,
+    registerFor: text.registerFor,
+    opensInNewTab: text.opensInNewTab,
+    registerLang: englishFallback(locale, "shared.blocks.register"),
+    names: voiceOf(locale, true)
+  };
 
   const heading = data.heading.trim();
   const eyebrow = data.eyebrow.trim();
@@ -251,15 +330,13 @@ export function EventShowcaseSection({
    */
   const titleLevel: 3 | 4 = 4;
 
-  const boundary = FMT_BOUNDARY.format(now);
+  const boundary = formats.date.format(now);
   // Derived from WHAT IS ACTUALLY ON SCREEN rather than from `when`. A hand-curated block set to
   // "upcoming" can legitimately contain an event that has since passed, and a line reading "still to
   // come" above a finished seminar is the block contradicting itself.
-  const boundaryLine = bothGroups
-    ? `Split at ${boundary}: what is still to come, then what has already happened.`
-    : past.length > 0
-      ? `Events that finished before ${boundary}, most recent first.`
-      : `Events still to come on or after ${boundary}, soonest first.`;
+  const boundaryKey = bothGroups ? "eventsSplit" : past.length > 0 ? "eventsBefore" : "eventsFrom";
+  const boundaryLine = fill(text[boundaryKey], { date: boundary });
+  const boundaryLang = englishFallback(locale, `shared.blocks.${boundaryKey}`);
 
   const empty = {
     icon: CalendarDays,
@@ -290,7 +367,9 @@ export function EventShowcaseSection({
             everything there is to say. */}
         {rows.length > 0 ? (
           <div className={showsHeader ? "mt-10" : undefined}>
-            <p className="text-sm text-ink-500">{boundaryLine}</p>
+            <p className="text-sm text-ink-500" lang={boundaryLang}>
+              {boundaryLine}
+            </p>
           </div>
         ) : null}
 
@@ -301,7 +380,9 @@ export function EventShowcaseSection({
             <div className="flex flex-col gap-12">
               {upcoming.length > 0 ? (
                 <EventGroup
-                  title="Still to come"
+                  title={messages.events.upcoming}
+                  titleLang={englishFallback(locale, "events.upcoming")}
+                  words={words}
                   showTitle={bothGroups}
                   events={upcoming}
                   resolved={resolved}
@@ -313,7 +394,9 @@ export function EventShowcaseSection({
 
               {past.length > 0 ? (
                 <EventGroup
-                  title="Already happened"
+                  title={messages.events.past}
+                  titleLang={englishFallback(locale, "events.past")}
+                  words={words}
                   showTitle={bothGroups}
                   events={past}
                   resolved={resolved}
@@ -326,7 +409,7 @@ export function EventShowcaseSection({
           )}
         </div>
 
-        <ShowcaseNote hidden={hidden} matched={matched} link={link} />
+        <ShowcaseNote hidden={hidden} matched={matched} link={link} note={text.eventsNote} />
 
         {/* The CTA's one copy when the heading is off screen — see the note beside `SectionHeading`. */}
         {!heading && link ? (
@@ -343,6 +426,8 @@ export function EventShowcaseSection({
 
 function EventGroup({
   title,
+  titleLang,
+  words,
   showTitle,
   events,
   resolved,
@@ -351,8 +436,10 @@ function EventGroup({
   allowRegistration
 }: {
   title: string;
+  titleLang: "en" | undefined;
+  words: CardWords;
   showTitle: boolean;
-  events: EventRow[];
+  events: ShownEvent[];
   /** Carried down only so a card can look its cover's framing up — see `coverPicture`. */
   resolved: ResolvedSectionData | undefined;
   layout: EventShowcaseSectionData["layout"];
@@ -372,6 +459,7 @@ function EventGroup({
             ? "display-title text-sm font-semibold uppercase tracking-[0.14em] text-ink-500"
             : "sr-only"
         )}
+        lang={titleLang}
       >
         {title}
       </h3>
@@ -385,6 +473,7 @@ function EventGroup({
                 event={event}
                 resolved={resolved}
                 headingLevel={titleLevel}
+                words={words}
               />
             ))}
           </CardGrid>
@@ -403,6 +492,7 @@ function EventGroup({
                   event={event}
                   titleLevel={titleLevel}
                   allowRegistration={allowRegistration}
+                  words={words}
                 />
               </Reveal>
             </li>
@@ -416,36 +506,35 @@ function EventGroup({
 function EventCard({
   event,
   resolved,
-  headingLevel
+  headingLevel,
+  words
 }: {
-  event: EventRow;
+  event: ShownEvent;
   resolved: ResolvedSectionData | undefined;
   headingLevel: 3 | 4;
+  words: CardWords;
 }) {
-  const dates = describeDates(event.startsAt, event.endsAt);
+  const dates = describeDates(words.formats, event.startsAt, event.endsAt);
   const mode = MODE[event.mode];
+  const line = event.summary?.trim() ? truncateWords(event.summary, 180) : event.subtitle?.trim() || null;
 
   return (
     <EntityCard
-      href={`/events/${event.slug}`}
+      href={localizeHref(`/events/${event.slug}`, words.locale)}
       media={event.cover}
       picture={coverPicture(event, resolved)}
       variant="cover"
       headingLevel={headingLevel}
       eyebrow={dates.sentence}
-      title={event.title}
-      description={
-        event.summary?.trim()
-          ? truncateWords(event.summary, 180)
-          : (event.subtitle ?? undefined)
-      }
+      title={<span {...event.voice}>{event.title}</span>}
+      description={line ? <span {...event.voice}>{line}</span> : undefined}
       meta={
         <>
           <Badge tone={mode.tone} icon={mode.icon} size="sm">
-            {mode.label}
+            <span lang={words.modeLang(event.mode)}>{words.modes[event.mode]}</span>
           </Badge>
           {dates.time ? <span className="tabular-nums">{dates.time}</span> : null}
-          {event.venue ? <span>{event.venue}</span> : null}
+          {event.venue ? <span {...words.names}>{event.venue}</span> : null}
         </>
       }
     />
@@ -455,20 +544,23 @@ function EventCard({
 function EventListRow({
   event,
   titleLevel,
-  allowRegistration
+  allowRegistration,
+  words
 }: {
-  event: EventRow;
+  event: ShownEvent;
   titleLevel: 3 | 4;
   allowRegistration: boolean;
+  words: CardWords;
 }) {
-  const dates = describeDates(event.startsAt, event.endsAt);
+  const dates = describeDates(words.formats, event.startsAt, event.endsAt);
   const mode = MODE[event.mode];
   const registration = allowRegistration && event.isRegistrationOpen && event.registrationUrl?.trim();
 
   const titleLink = (
     <Link
-      href={`/events/${event.slug}`}
+      href={localizeHref(`/events/${event.slug}`, words.locale)}
       className="display-title text-balance text-lg leading-snug transition-colors hover:text-purple-700"
+      {...event.voice}
     >
       {event.title}
     </Link>
@@ -508,16 +600,16 @@ function EventListRow({
         </p>
 
         {event.summary?.trim() ? (
-          <p className="prose-measure mt-2 text-sm leading-relaxed text-ink-500">
+          <p className="prose-measure mt-2 text-sm leading-relaxed text-ink-500" {...event.voice}>
             {truncateWords(event.summary, 200)}
           </p>
         ) : null}
 
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-ink-500">
           <Badge tone={mode.tone} icon={mode.icon} size="sm">
-            {mode.label}
+            <span lang={words.modeLang(event.mode)}>{words.modes[event.mode]}</span>
           </Badge>
-          {event.venue ? <span>{event.venue}</span> : null}
+          {event.venue ? <span {...words.names}>{event.venue}</span> : null}
 
           {registration ? (
             <a
@@ -525,10 +617,11 @@ function EventListRow({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 transition-colors hover:text-purple-800"
+              aria-label={`${fill(words.registerFor, { title: event.title })}${words.opensInNewTab}`}
+              lang={words.registerLang}
             >
               <ExternalLink aria-hidden="true" className="h-4 w-4" />
-              Register
-              <span className="sr-only"> for {event.title} (opens in a new tab)</span>
+              {words.register}
             </a>
           ) : null}
         </div>
@@ -541,11 +634,13 @@ function EventListRow({
 function ShowcaseNote({
   hidden,
   matched,
-  link
+  link,
+  note
 }: {
   hidden: number;
   matched: number;
   link?: { href: string; label: string };
+  note: string;
 }) {
   if (hidden === 0) return null;
 
@@ -553,7 +648,7 @@ function ShowcaseNote({
     <p className="mt-8 text-sm text-ink-500">
       {hidden > 0 ? (
         <>
-          Showing {matched - hidden} of {matched} events.{" "}
+          {fill(note, { shown: matched - hidden, matched })}{" "}
           {link ? (
             <Link href={link.href} className="font-medium text-purple-700 hover:text-purple-800">
               {link.label}

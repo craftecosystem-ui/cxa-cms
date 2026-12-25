@@ -14,6 +14,8 @@ import { ListToolbar } from "@/components/site/ds/ListToolbar";
 import { Pager } from "@/components/site/ds/Pager";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
+import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount, plural } from "@/lib/i18n/format";
 import { localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
@@ -139,25 +141,32 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
     [0, [], 0, [], null]
   );
 
-  const alternates = await framingAssets(...upcoming.map(framingOf), ...past.map(framingOf));
+  const [alternates, book] = await Promise.all([
+    framingAssets(...upcoming.map(framingOf), ...past.map(framingOf)),
+    loadTranslations(locale, recordSources([...upcoming, ...past], RECORD_FIELDS.event))
+  ]);
   const assets = [...upcoming, ...past].reduce<Record<string, MediaLike | undefined>>(
     (into, event) => withBaseAsset(into, event.coverId, event.cover),
     alternates
   );
-  const rowOf = (event: EventRowRecord): EventRowData => ({
-    id: event.id,
-    slug: event.slug,
-    title: event.title,
-    line: event.summary?.trim() || event.subtitle?.trim() || null,
-    mode: event.mode,
-    venue: event.venue?.trim() || null,
-    startsAt: event.startsAt,
-    endsAt: event.endsAt,
-    cover: event.cover ?? null,
-    picture: pictureFromMap(event.coverId, framingOf(event), assets),
-    tags: event.tags.flatMap((link) => (link.tag ? [link.tag] : [])),
-    running: eventPhase(event.startsAt, event.endsAt, now) === "running"
-  });
+  const rowOf = (english: EventRowRecord): EventRowData => {
+    const { value: event, translated } = translateRecord(book, english, RECORD_FIELDS.event);
+    return {
+      id: event.id,
+      slug: event.slug,
+      title: event.title,
+      line: event.summary?.trim() || event.subtitle?.trim() || null,
+      english: !translated,
+      mode: event.mode,
+      venue: event.venue?.trim() || null,
+      startsAt: event.startsAt,
+      endsAt: event.endsAt,
+      cover: event.cover ?? null,
+      picture: pictureFromMap(event.coverId, framingOf(event), assets),
+      tags: event.tags.flatMap((link) => (link.tag ? [link.tag] : [])),
+      running: eventPhase(event.startsAt, event.endsAt, now) === "running"
+    };
+  };
 
   const pastPages = Math.max(1, Math.ceil(pastTotal / PAST_PAGE_SIZE));
   const pastEnd = pastTotal > 0 && past.length === 0;

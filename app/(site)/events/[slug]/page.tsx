@@ -9,7 +9,6 @@ import { CalendarPlus, MapPin } from "lucide-react";
 import { RichText } from "@/components/RichText";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
 import {
-  describeEventDates,
   eventPhase,
   formatCentreDate,
   formatCentreTimeWithZone
@@ -24,10 +23,11 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { authMailInfo } from "@/lib/auth/auth-mail";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
-import { translateRecords } from "@/lib/i18n/content";
+import { loadTranslations, needsTranslation, recordSources, translateRecord, type TranslationBook } from "@/lib/i18n/content";
+import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
-import { localizeHref } from "@/lib/i18n/locales";
+import { localeDir, localeTag, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { richTextStrings, voiceOf } from "@/lib/i18n/voice";
@@ -38,7 +38,7 @@ import { MEDIA_FIGURE, MEDIA_IMAGE } from "@/lib/media/select";
 import { ogImageUrl, publicObjectUrl } from "@/lib/media/url";
 import { attachedFilmSettings, isVideoObjectKey } from "@/lib/media/video";
 import { prerenderParams } from "@/lib/prerender";
-import { isEmptyRichText, parseRichText, richTextExcerpt } from "@/lib/richtext";
+import { isEmptyRichText, richTextExcerpt } from "@/lib/richtext";
 import { absoluteUrl, eventJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
 
@@ -102,6 +102,16 @@ function framingOf(value: JsonValue | null): ScreenFraming | null {
   return (value ?? null) as unknown as ScreenFraming | null;
 }
 
+/** A caption or a speaker's role: its translation, or its English marked so. */
+function lineIn(locale: Locale, book: TranslationBook, english: string) {
+  const text = needsTranslation(english) ? book.text(english) : english;
+  return { text: text ?? english, english: text === null, voice: voiceOf(locale, text === null) };
+}
+
+function lineSources(values: readonly (string | null | undefined)[]) {
+  return values.flatMap((value) => (value?.trim() ? [{ kind: "TEXT" as const, value }] : []));
+}
+
 const OCCUPYING_STATES = ["PENDING", "CONFIRMED", "ATTENDED"] as const;
 
 export async function generateStaticParams() {
@@ -127,18 +137,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return pageMetadata({ title: getMessages().events.event.notFound, path: `/events/${slug}`, noIndex: true });
   }
 
-  const dates = describeEventDates(event.startsAt, event.endsAt);
+  const locale = getRequestLocale();
+  const english = readDescription(event.body);
+  const book = await loadTranslations(locale, [...recordSources([event], RECORD_FIELDS.event), ...descriptionSources(english)]);
+  const head = translateRecord(book, event, RECORD_FIELDS.event);
+  const body = translateDescription(book, english);
+  const shown = head.value;
+  const dates = eventDateParts(locale, event.startsAt, event.endsAt);
   const description =
-    event.summary?.trim() ||
-    event.subtitle?.trim() ||
-    richTextExcerpt(parseRichText(event.body), 200) ||
-    `${dates.sentence}${event.venue?.trim() ? ` · ${event.venue}` : ""}`;
+    shown.summary?.trim() ||
+    shown.subtitle?.trim() ||
+    richTextExcerpt(head.translated === body.translated ? body.value.body : head.translated ? null : english.body, 200) ||
+    `${dates.rangeWithYear}${event.venue?.trim() ? ` · ${event.venue}` : ""}`;
 
   return pageMetadata({
-    title: event.title,
+    title: shown.title,
     description,
     path: `/events/${slug}`,
-    recordInLanguage: false,
+    recordInLanguage: head.translated,
     image: event.cover,
     type: "article",
     publishedTime: event.publishedAt,
@@ -161,8 +177,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const words = text.event;
   const lang = (key: MessageKey) => englishFallback(locale, key);
   const count = (value: number) => formatCount(locale, value);
-  const record = voiceOf(locale, true);
+  const names = voiceOf(locale, true);
 
+  const english = readDescription(found.body);
   const event = {
     ...found,
     speakers: found.speakers.flatMap((entry) => (entry.person ? [{ ...entry, person: entry.person }] : [])),
@@ -187,7 +204,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     event.registrationClosesAt !== null ||
     Boolean(event.registrationUrl?.trim());
 
-  const [framingMedia, stillMedia, taken, speakerText] = await Promise.all([
+  const [framingMedia, stillMedia, taken, speakerText, book] = await Promise.all([
     framingAssets(coverFraming, ...speakerFramings),
     framingAssets(...stillFramings),
     offersRegistration && event.capacity !== null
@@ -200,8 +217,29 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       locale,
       event.speakers.map((entry) => entry.person),
       RECORD_FIELDS.person
-    )
+    ),
+    loadTranslations(locale, [
+      ...recordSources([event], RECORD_FIELDS.event),
+      ...descriptionSources(english),
+      ...recordSources(event.agenda, RECORD_FIELDS.eventSession),
+      ...recordSources(event.speakers, RECORD_FIELDS.eventSpeaker),
+      ...lineSources(event.media.flatMap((item) => [item.caption ?? item.asset.caption, item.asset.altText]))
+    ])
   ]);
+
+  const row = translateRecord(book, event, RECORD_FIELDS.event);
+  const shown = row.value;
+  const record = voiceOf(locale, !row.translated);
+  const described = translateDescription(book, english);
+  const bodyVoice = voiceOf(locale, !described.translated);
+  const agenda = event.agenda.map((item) => {
+    const session = translateRecord(book, item, RECORD_FIELDS.eventSession);
+    return { ...session.value, voice: voiceOf(locale, !session.translated) };
+  });
+  const captionOf = (item: (typeof event.media)[number]) => {
+    const caption = (item.caption ?? item.asset.caption)?.trim();
+    return caption ? lineIn(locale, book, caption) : null;
+  };
 
   const coverPicture = pictureFromMap(event.coverId, coverFraming, withBaseAsset(framingMedia, event.coverId, event.cover));
 
@@ -227,28 +265,36 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     placesLeft = Math.max(0, event.capacity - taken);
   }
 
-  const gallery: LightboxItem[] = stillRows.map((item) => ({
-    id: item.assetId,
-    objectKey: item.asset.objectKey,
-    width: item.asset.width,
-    height: item.asset.height,
-    altText: item.asset.altText,
-    blurDataUrl: item.asset.blurDataUrl,
-    cropX: item.asset.cropX,
-    cropY: item.asset.cropY,
-    cropWidth: item.asset.cropWidth,
-    cropHeight: item.asset.cropHeight,
-    variants: item.asset.variants,
-    caption: item.caption ?? item.asset.caption,
-    credit: item.asset.credit
-  }));
+  const gallery: LightboxItem[] = stillRows.map((item) => {
+    const caption = captionOf(item);
+    const alt = item.asset.altText?.trim() ? lineIn(locale, book, item.asset.altText.trim()) : null;
+    return {
+      id: item.assetId,
+      objectKey: item.asset.objectKey,
+      width: item.asset.width,
+      height: item.asset.height,
+      altText: alt?.text ?? item.asset.altText,
+      blurDataUrl: item.asset.blurDataUrl,
+      cropX: item.asset.cropX,
+      cropY: item.asset.cropY,
+      cropWidth: item.asset.cropWidth,
+      cropHeight: item.asset.cropHeight,
+      variants: item.asset.variants,
+      caption: caption?.text ?? null,
+      captionLang: caption?.english ? "en" : undefined,
+      credit: item.asset.credit
+    };
+  });
   const stillPictures = stillRows.map((item, index) =>
     pictureFromMap(item.assetId, stillFramings[index] ?? null, withBaseAsset(stillMedia, item.assetId, item.asset))
   );
 
-  const body = parseRichText(event.body);
+  const body = described.value.body;
   const hasBody = body !== null && !isEmptyRichText(body);
-  const lede = event.summary?.trim() || null;
+  const lede = shown.summary?.trim() || null;
+  const sourceVoice = hasBody ? bodyVoice : record;
+  const leadVoice =
+    record.lang === sourceVoice.lang ? {} : record.lang ? record : { lang: localeTag(locale), dir: localeDir(locale) };
   const showOnlineLink = phase !== "finished" && Boolean(event.onlineUrl?.trim()) && event.mode !== "IN_PERSON";
   const clock = dateFormat(locale, {
     hour: "2-digit",
@@ -283,8 +329,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   ].flatMap((fact) => (fact ? [fact] : []));
 
   const jsonLd = eventJsonLd({
-    title: event.title,
-    description: lede || event.subtitle?.trim() || null,
+    title: shown.title,
+    description: lede || shown.subtitle?.trim() || null,
     path,
     startsAt: event.startsAt,
     endsAt: event.endsAt,
@@ -312,18 +358,18 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         crumbs={[
           { name: messages.common.home, href: "/" },
           { name: text.crumb, href: "/events" },
-          { name: event.title, href: path, lang: record.lang }
+          { name: shown.title, href: path, lang: record.lang }
         ]}
         eyebrow={
           event.tags.length > 0 ? (
-            <span {...record}>{event.tags.map((tag) => tag.name).join(" · ")}</span>
+            <span {...names}>{event.tags.map((tag) => tag.name).join(" · ")}</span>
           ) : (
             <span lang={lang("events.event.eyebrow")}>{words.eyebrow}</span>
           )
         }
-        title={<span {...record}>{event.title}</span>}
+        title={<span {...record}>{shown.title}</span>}
         titleId="event-title"
-        deck={event.subtitle?.trim() ? <span {...record}>{event.subtitle.trim()}</span> : undefined}
+        deck={shown.subtitle?.trim() ? <span {...record}>{shown.subtitle.trim()}</span> : undefined}
         mandala="page"
         facts={facts}
         media={
@@ -343,7 +389,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <MapPin aria-hidden="true" className="ds-ic is-sm" />
           {event.venue?.trim() ? (
             <>
-              <span {...record}>{event.venue.trim()}</span>
+              <span {...names}>{event.venue.trim()}</span>
               <span aria-hidden="true">·</span>
             </>
           ) : null}
@@ -361,8 +407,12 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div className="ds-wrap ds-grid is-top">
           <div className="ds-c7 ds-stack ds-g40">
             {lede || hasBody ? (
-              <div className="ds-stack ds-g24" {...record}>
-                {lede ? <p className="ds-lead">{lede}</p> : null}
+              <div className="ds-stack ds-g24" {...sourceVoice}>
+                {lede ? (
+                  <p className="ds-lead" {...leadVoice}>
+                    {lede}
+                  </p>
+                ) : null}
                 {hasBody ? <RichText value={body} variant="ds" strings={richTextStrings(locale, messages)} locale={locale} /> : null}
               </div>
             ) : null}
@@ -378,7 +428,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   </p>
                 </div>
                 <ol className="ds-agenda">
-                  {event.agenda.map((item) => {
+                  {agenda.map((item) => {
                     const otherDay =
                       item.startsAt !== null && formatCentreDate(item.startsAt) !== formatCentreDate(event.startsAt);
                     return (
@@ -395,9 +445,13 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                           )}
                           {otherDay && item.startsAt ? <span className="ds-agenda-day">{dayOf.format(item.startsAt)}</span> : null}
                         </p>
-                        <div className="ds-stack ds-g4" {...record}>
+                        <div className="ds-stack ds-g4" {...item.voice}>
                           <h3 className="ds-h4">{item.title}</h3>
-                          {item.speaker?.trim() ? <p className="ds-p">{item.speaker}</p> : null}
+                          {item.speaker?.trim() ? (
+                            <p className="ds-p" {...names}>
+                              {item.speaker}
+                            </p>
+                          ) : null}
                           {item.detail?.trim() ? <p className="ds-p ds-muted">{item.detail}</p> : null}
                         </div>
                       </li>
@@ -420,6 +474,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                     const designation = translated?.value.designation ?? person.designation;
                     const department = translated?.value.department ?? person.department;
                     const personVoice = voiceOf(locale, translated ? !translated.translated : true);
+                    const role = entry.role?.trim() ? lineIn(locale, book, entry.role.trim()) : null;
                     return (
                       <li key={person.slug} className="ds-speaker">
                         {person.photo ? (
@@ -449,9 +504,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                               person.name
                             )}
                           </h3>
-                          {entry.role?.trim() ? (
-                            <p className="ds-eyebrow is-plain" {...record}>
-                              {entry.role}
+                          {role ? (
+                            <p className="ds-eyebrow is-plain" {...role.voice}>
+                              {role.text}
                             </p>
                           ) : null}
                           {designation?.trim() ? (
@@ -474,18 +529,18 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   {plural(locale, words.videos, filmRows.length)}
                 </h2>
                 {filmRows.map((item) => {
-                  const caption = (item.caption ?? item.asset.caption)?.trim() ?? "";
+                  const caption = captionOf(item);
                   return (
                     <figure key={item.assetId} className="ds-figure">
                       <VideoPlayer
                         src={publicObjectUrl(item.asset.objectKey)}
-                        title={caption || fill(words.videoTitle, { title: event.title })}
+                        title={caption?.text || fill(words.videoTitle, { title: shown.title })}
                         settings={attachedFilmSettings()}
                       />
                       {caption ? (
-                        <figcaption className="ds-cap" {...record}>
-                          {caption}
-                          {item.asset.credit ? ` · ${item.asset.credit}` : ""}
+                        <figcaption className="ds-cap">
+                          <span {...caption.voice}>{caption.text}</span>
+                          {item.asset.credit ? <span {...names}>{` · ${item.asset.credit}`}</span> : null}
                         </figcaption>
                       ) : null}
                     </figure>
@@ -522,7 +577,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 </a>
               </div>
             ) : offersRegistration ? (
-              <section className="ds-reg" lang={record.lang}>
+              <section className="ds-reg" {...names}>
                 <EventRegistration
                   slug={event.slug}
                   eventTitle={event.title}
@@ -557,13 +612,13 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 {event.venue?.trim() ? (
                   <>
                     <dt lang={lang("events.event.venue")}>{words.venue}</dt>
-                    <dd {...record}>{event.venue.trim()}</dd>
+                    <dd {...names}>{event.venue.trim()}</dd>
                   </>
                 ) : null}
                 {event.address?.trim() ? (
                   <>
                     <dt lang={lang("events.event.address")}>{words.address}</dt>
-                    <dd {...record}>{event.address.trim()}</dd>
+                    <dd {...names}>{event.address.trim()}</dd>
                   </>
                 ) : null}
                 {mapHref ? (
@@ -599,7 +654,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                     <dt lang={lang("events.event.topics")}>{words.topics}</dt>
                     <dd className="ds-row ds-g8 ds-wrapr">
                       {event.tags.map((tag) => (
-                        <Link key={tag.slug} className="ds-badge is-line" href={localizeHref(`/news/tag/${tag.slug}`, locale)} {...record}>
+                        <Link key={tag.slug} className="ds-badge is-line" href={localizeHref(`/news/tag/${tag.slug}`, locale)} {...names}>
                           {tag.name}
                         </Link>
                       ))}
@@ -617,7 +672,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
             <ShareButtons
               url={absoluteUrl(path)}
-              title={event.title}
+              title={shown.title}
               text={lede || dates.rangeWithYear}
               headingId="event-share"
               strings={{ ...messages.shared.share, lang: lang("shared.share.heading") }}
@@ -641,7 +696,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             </div>
             <MediaLightboxProvider
               items={gallery}
-              label={event.title}
+              label={shown.title}
               strings={{ ...messages.shared.lightbox, lang: lang("shared.lightbox.viewer") }}
             >
               <ul className={gallery.length > 4 ? "ds-strip is-wrap" : "ds-strip"}>

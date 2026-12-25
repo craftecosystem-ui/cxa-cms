@@ -510,7 +510,7 @@ async function recordLanguages(paths: readonly string[]): Promise<Map<string, re
     .map((path) => path.slice(1));
   const read = <T>(slugs: string[], run: (slugs: string[]) => Promise<T[]>): Promise<T[]> =>
     slugs.length > 0 ? run(slugs) : Promise.resolve([]);
-  const [areas, projects, people, crafts, posts] = await Promise.all([
+  const [areas, projects, people, crafts, posts, events] = await Promise.all([
     read(slugsOf("research"), (slugs) =>
       db.orm.public.ResearchArea.where((row) => row.slug.in(slugs)).select("slug", "title", "summary").all().toArray()
     ),
@@ -528,6 +528,9 @@ async function recordLanguages(paths: readonly string[]): Promise<Map<string, re
         .select("slug", "title", "subtitle", "excerpt", "seoTitle", "seoDescription")
         .all()
         .toArray()
+    ),
+    read(slugsOf("events"), (slugs) =>
+      db.orm.public.CoeEvent.where((row) => row.slug.in(slugs)).select("slug", "title", "subtitle", "summary").all().toArray()
     )
   ]);
   const out = new Map<string, readonly Locale[]>();
@@ -541,6 +544,7 @@ async function recordLanguages(paths: readonly string[]): Promise<Map<string, re
     add("people", people, RECORD_FIELDS.person),
     add("craft-explorer", crafts, RECORD_FIELDS.craft),
     add("news", posts, POST_PAGE_FIELDS),
+    add("events", events, RECORD_FIELDS.event),
     ...pageSlugs.map(async (slug) => {
       const page = await getPublishedPage(slug);
       if (page) out.set(`/${slug}`, await studioPageLocales(PREFIXED_LOCALES, page, page.sections, await resolveSectionData(page.sections)));

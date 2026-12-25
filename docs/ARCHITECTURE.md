@@ -1029,11 +1029,11 @@ pages. Headings, labels, buttons and messages come from the catalogue (`lib/i18n
 still pending in a language shows its English under `lang="en"` (`englishFallback`). Record fields go
 through `translateRecords` (`lib/i18n/content.ts`): a record whose fields are not all translated
 shows whole in English, its fields under `lang="en"` (`voiceOf`, the shared cards' `roleInEnglish` and
-`tagLang`). A record type with no translated fields (events, gallery albums, publications) is
-always English inside the translated page.
+`tagLang`). A record type with no translated fields (gallery albums, publications) is always English
+inside the translated page.
 
 A record's description is a unit of its own (`lib/i18n/descriptions.ts`): a project's, a news
-article's text, and a research area's with its At a glance card. It is never one of the record's fields, so a page keeps its translated
+article's text, an event's, and a research area's with its At a glance card. It is never one of the record's fields, so a page keeps its translated
 title and summary while the description, until it is translated too, shows in English under `lang="en"`.
 The page, the studio and the data script read it through the one `readDescription` and look it up by
 the document as the page renders it. An area's card is taken out of the document first and looked up
@@ -1303,10 +1303,12 @@ beside its data to find them, so a block added later is covered the day it ships
 false)` opts a field out (a download category, a region slug). Records have a short list instead,
 `lib/i18n/fields.ts`: a person's designation and department (never the name), a research area's title
 and summary, a project's title, tagline and summary, a news article's title, subtitle and excerpt (its
-own page adds its search title and description, `POST_PAGE_FIELDS`), a craft's name and summary, a
-region's name, a menu label and a page's title and description. A project's, an article's and an area's
-description are looked up beside them, each as a unit of its own (§8.2). An article written in MDX
-keeps its text in English, and news categories and tags are shown as names, in English.
+own page adds its search title and description, `POST_PAGE_FIELDS`), an event's title, subtitle and
+summary, each session of its programme (title and detail) and each speaker's role, a craft's name and
+summary, a region's name, a menu label and a page's title and description. A project's, an article's,
+an event's and an area's description are looked up beside them, each as a unit of its own (§8.2), and so
+is each picture's caption and description. An article written in MDX keeps its text in English; news
+categories, tags, an event's venue and address and people's names are shown as written.
 
 ### 8.8 Whole, or in English
 
@@ -1317,9 +1319,9 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
 - The craft explorer block stays English whole, because its cards carry schools, materials and dates
   with no translated fields; so do the form and document embeds, whose notices are not translated.
   The Craft explorer page itself is translated (§8.2).
-- A project or news showcase translates its own cards, each whole or marked `lang="en"`, as its
-  listing page does. A block listing events, publications, files or albums stays English while it has
-  rows to show, because those records have no translated fields.
+- A project, news or events showcase translates its own cards, each whole or marked `lang="en"`, as
+  its listing page does, with its dates in the page's language. A block listing publications, files or
+  albums stays English while it has rows to show, because those records have no translated fields.
 - A block's site links (every `link()` field) point at the page's language, translated block or not:
   `/about` becomes `/hi/about` on a Hindi page. So does a link to a page of the site inside rich
   text or an MDX article (`localizeContentHref`); a link to another site, an address already naming
@@ -1361,8 +1363,9 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
 
 **Studio → Translations** (editor and above) lists every translatable string of the key pages, the
 menus, the tagline and footer, people's roles, research areas with their descriptions and At a glance
-cards, projects with their descriptions, news articles with their text and cover captions, crafts and
-regions, each with its English
+cards, projects with their descriptions, news articles with their text and cover captions, events with
+their descriptions, programmes, speakers' roles and picture captions, crafts and regions, each with its
+English
 read-only beside a field for each served language, with coverage counts per language and a "missing
 only" filter. "Translate this block" in the page builder opens it at that block. Every save goes through
 `route()` and is audited like any other write.

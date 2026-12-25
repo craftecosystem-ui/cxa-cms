@@ -117,7 +117,7 @@ export default async function StudioTranslationsPage({
   const translatedSlugs = TRANSLATED_PAGES.map((path) => (path === "/" ? "" : path.slice(1)));
 
   const now = new Date();
-  const [settings, navigation, announcements, pages, people, areas, projects, posts, crafts, regions, focusRow] = await Promise.all([
+  const [settings, navigation, announcements, pages, people, areas, projects, posts, events, crafts, regions, focusRow] = await Promise.all([
     getSettings(),
     db.orm.public.NavigationItem.where({ isVisible: true })
       .orderBy([(item) => item.location.asc(), (item) => item.position.asc(), (item) => item.label.asc()])
@@ -154,6 +154,20 @@ export default async function StudioTranslationsPage({
       .orderBy(ARTICLE_ORDER)
       .select("title", "subtitle", "excerpt", "seoTitle", "seoDescription", "body", "mdx", "coverId", "coverScreens")
       .include("cover", (cover) => cover.select("caption"))
+      .all(),
+    db.orm.public.CoeEvent.where(liveStatusWhere())
+      .orderBy((event) => event.startsAt.desc())
+      .select("title", "subtitle", "summary", "body")
+      .include("agenda", (agenda) =>
+        agenda.orderBy([(item) => item.position.asc(), (item) => item.startsAt.asc()]).select("title", "detail")
+      )
+      .include("speakers", (speakers) => speakers.orderBy((entry) => entry.position.asc()).select("role"))
+      .include("media", (media) =>
+        media
+          .orderBy((item) => item.position.asc())
+          .select("assetId", "caption", "assetScreens")
+          .include("asset", (asset) => asset.select("caption", "altText"))
+      )
       .all(),
     db.orm.public.Craft.where(liveStatusWhere())
       .orderBy((craft) => craft.name.asc())
@@ -299,6 +313,30 @@ export default async function StudioTranslationsPage({
     description:
       "An article's card shows in a language once its title, subtitle and excerpt are all translated into it, and its page's search and share wording once its search title and description are too. Its text follows once the text is translated. An article written in MDX stays in English.",
     sections: [{ heading: null, anchor: null, rows: newsRows.rows }]
+  });
+
+  const eventRows = new RowCollector("events", false);
+  for (const event of events) {
+    eventRows.add(`${event.title} · Title`, "TEXT", event.title);
+    eventRows.add(`${event.title} · Subtitle`, "TEXT", event.subtitle);
+    eventRows.add(`${event.title} · Summary`, "TEXT", event.summary);
+    eventRows.addDescription(event.title, event.body);
+    event.agenda.forEach((item, index) => {
+      eventRows.add(`${event.title} · Session ${index + 1}`, "TEXT", item.title);
+      eventRows.add(`${event.title} · Session ${index + 1} detail`, "TEXT", item.detail);
+    });
+    for (const entry of event.speakers) eventRows.add(`${event.title} · Speaker role`, "TEXT", entry.role);
+    for (const item of event.media) {
+      eventRows.add(`${event.title} · Picture caption`, "TEXT", item.caption ?? item.asset?.caption);
+      eventRows.add(`${event.title} · Picture description`, "TEXT", item.asset?.altText);
+    }
+  }
+  groups.push({
+    id: "events",
+    title: "Events",
+    description:
+      "An event's card shows in a language once its title, subtitle and summary are all translated into it; its page's description, each session of its programme, each speaker's role and each picture's caption follow as each is translated. Venues, addresses and names stay as written.",
+    sections: [{ heading: null, anchor: null, rows: eventRows.rows }]
   });
 
   const craftRows = new RowCollector("crafts", false);

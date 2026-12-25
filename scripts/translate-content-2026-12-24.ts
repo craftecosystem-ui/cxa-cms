@@ -4197,6 +4197,46 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     addText(caption, post.cover?.caption, `news ${post.slug} cover caption`);
     close(caption);
   }
+  for (const event of await db.orm.public.CoeEvent.where(LIVE)
+    .orderBy((row) => row.slug.asc())
+    .select("slug", "title", "subtitle", "summary", "body")
+    .include("agenda", (agenda) =>
+      agenda.orderBy([(item) => item.position.asc(), (item) => item.startsAt.asc()]).select("title", "detail")
+    )
+    .include("speakers", (speakers) => speakers.orderBy((entry) => entry.position.asc()).select("role"))
+    .include("media", (media) =>
+      media
+        .orderBy((item) => item.position.asc())
+        .select("assetId", "caption", "assetScreens")
+        .include("asset", (asset) => asset.select("caption", "altText"))
+    )
+    .all()) {
+    const unit: Unit = { name: `event ${event.slug}`, hashes: [] };
+    addText(unit, event.title, `event ${event.slug} title`);
+    addText(unit, event.subtitle, `event ${event.slug} subtitle`);
+    addText(unit, event.summary, `event ${event.slug} summary`);
+    close(unit);
+    describe(`event ${event.slug}`, event.body);
+    event.agenda.forEach((item, index) => {
+      const session: Unit = { name: `event ${event.slug} (session ${index + 1})`, hashes: [] };
+      addText(session, item.title, `event ${event.slug} session ${index + 1} title`);
+      addText(session, item.detail, `event ${event.slug} session ${index + 1} detail`);
+      close(session);
+    });
+    for (const entry of event.speakers) {
+      const role: Unit = { name: `event ${event.slug} (speaker role)`, hashes: [] };
+      addText(role, entry.role, `event ${event.slug} speaker role`);
+      close(role);
+    }
+    for (const item of event.media) {
+      const caption: Unit = { name: `event ${event.slug} (picture caption)`, hashes: [] };
+      addText(caption, item.caption ?? item.asset?.caption, `event ${event.slug} picture caption`);
+      close(caption);
+      const alt: Unit = { name: `event ${event.slug} (picture description)`, hashes: [] };
+      addText(alt, item.asset?.altText, `event ${event.slug} picture description`);
+      close(alt);
+    }
+  }
   for (const craft of await db.orm.public.Craft.where(LIVE)
     .orderBy((row) => row.name.asc())
     .select("slug", "name", "summary")

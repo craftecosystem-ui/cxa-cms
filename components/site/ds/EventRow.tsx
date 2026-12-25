@@ -26,6 +26,8 @@ export interface EventRowData {
   picture: Picture | null;
   tags: { slug: string; name: string }[];
   running: boolean;
+  /** The title and line are English: the event has no translation into the page's language. */
+  english: boolean;
 }
 
 const LINE_LIMIT = 170;
@@ -33,7 +35,8 @@ const TAGS_SHOWN = 2;
 
 export function EventRow({ event, locale }: { event: EventRowData; locale: Locale }) {
   const text = getMessages().events;
-  const record = voiceOf(locale, true);
+  const record = voiceOf(locale, event.english);
+  const names = voiceOf(locale, true);
   const dates = eventDateParts(locale, event.startsAt, event.endsAt);
   const titleId = `event-${event.slug}`;
 
@@ -67,7 +70,7 @@ export function EventRow({ event, locale }: { event: EventRowData; locale: Local
       <div className="ds-stack ds-g12 ds-erow-body">
         <div className="ds-row ds-g8 ds-wrapr">
           {event.tags.slice(0, TAGS_SHOWN).map((tag) => (
-            <span key={tag.slug} className="ds-badge" {...record}>
+            <span key={tag.slug} className="ds-badge" {...names}>
               {tag.name}
             </span>
           ))}
@@ -98,7 +101,7 @@ export function EventRow({ event, locale }: { event: EventRowData; locale: Local
         {event.venue ? (
           <p className="ds-meta ds-row ds-g8">
             <MapPin aria-hidden="true" className="ds-ic is-sm" />
-            <span {...record}>{event.venue}</span>
+            <span {...names}>{event.venue}</span>
           </p>
         ) : null}
       </div>

@@ -104,6 +104,12 @@ export const en = {
     partnersNote: "Showing {shown} of {matched} partners.",
     projectsNote: "Showing {shown} of {matched} projects.",
     newsNote: "Showing {shown} of {matched} news items.",
+    eventsNote: "Showing {shown} of {matched} events.",
+    eventsSplit: "Split at {date}: what is still to come, then what has already happened.",
+    eventsBefore: "Events that finished before {date}, most recent first.",
+    eventsFrom: "Events still to come on or after {date}, soonest first.",
+    register: "Register",
+    registerFor: "Register for {title}",
     opensInNewTab: " (opens in a new tab)",
     linkUnavailable: "This link isn’t available right now.",
     peopleKinds: {

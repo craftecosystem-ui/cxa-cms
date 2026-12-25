@@ -18,10 +18,11 @@ import { parseSectionData } from "@/lib/sections/schema";
  *
  * A block that shows records is translated only when its records are too, because a Hindi heading
  * over English cards is a page that cannot decide its language. Research areas and people have
- * translatable fields (lib/i18n/fields.ts) and are planned here, row by row. A project or news showcase
- * translates its own cards, each whole or marked English (ProjectShowcaseSection, NewsShowcaseSection), as
- * its listing page does, so it follows its own strings alone. A block listing anything else — events,
- * publications, files, albums — stays English while it has rows to show. Three blocks stay English
+ * translatable fields (lib/i18n/fields.ts) and are planned here, row by row. A project, news or events
+ * showcase translates its own cards, each whole or marked English (ProjectShowcaseSection,
+ * NewsShowcaseSection, EventShowcaseSection), as its listing page does, so it follows its own strings
+ * alone. A block listing anything else — publications, files, albums — stays English while it has rows to
+ * show. Three blocks stay English
  * whole: the craft explorer block (its cards carry schools, materials and dates with no translation)
  * and the form and document embeds, whose own notices are not translated yet.
  */
@@ -33,7 +34,7 @@ export interface LocalizedBlock {
 }
 
 type TranslatableRows = "research" | "people";
-type EnglishRows = "publications" | "events" | "files" | "albums" | "galleryImages";
+type EnglishRows = "publications" | "files" | "albums" | "galleryImages";
 
 const TRANSLATABLE_ROWS: Partial<Record<SectionType, { key: TranslatableRows; fields: readonly string[] }>> = {
   RESEARCH_SHOWCASE: { key: "research", fields: RECORD_FIELDS.researchArea },
@@ -44,7 +45,6 @@ const ENGLISH_BLOCKS: ReadonlySet<SectionType> = new Set<SectionType>(["CRAFT_EX
 
 const ENGLISH_ROWS: Partial<Record<SectionType, readonly EnglishRows[]>> = {
   PUBLICATION_LIST: ["publications"],
-  EVENT_SHOWCASE: ["events"],
   DOWNLOADS: ["files"],
   GALLERY: ["albums", "galleryImages"]
 };
