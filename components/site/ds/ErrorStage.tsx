@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { RefreshCw, TriangleAlert } from "lucide-react";
 
-import { NightStage } from "@/components/site/ds/NightStage";
+import { Mandala } from "@/components/site/ds/Mandala";
 import type { ErrorBoundaryProps } from "@/components/site/ErrorPanel";
 import type { ErrorStrings } from "@/components/site/LocaleFrame";
 import { fill } from "@/lib/i18n/format";
@@ -25,7 +25,9 @@ export function ErrorStage({
   const pageLang = strings.pageLang;
   return (
     <div className="ds-page">
-      <NightStage thread={false} mandala="page" labelledBy="error-title" className="ds-errp">
+      <section aria-labelledby="error-title" data-bleed-top="" data-splash-off="" className="ds-night ds-anim ds-errp">
+        <div aria-hidden="true" className="ds-glow" />
+        <Mandala size="page" />
         <div className="ds-wrap ds-rel ds-stack ds-g24 ds-err-in">
           <span className="ds-ring is-night" aria-hidden="true">
             <TriangleAlert className="ds-ic is-lg" />
@@ -47,7 +49,7 @@ export function ErrorStage({
           </div>
           {error.digest ? <p className="ds-meta">{fill(strings.reference, { digest: error.digest })}</p> : null}
         </div>
-      </NightStage>
+      </section>
     </div>
   );
 }

@@ -126,6 +126,7 @@ function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayl
       }
       media={context.drawing}
       mandala={false}
+      className="ds-about-stage"
     />
   );
   return block.anchor ? <div {...blockAnchor(block)}>{opening}</div> : opening;
