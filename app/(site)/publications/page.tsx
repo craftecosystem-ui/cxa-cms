@@ -204,8 +204,6 @@ export default async function PublicationsPage({
             action={action}
             params={paramsOf(filters)}
             label={text.filters.label}
-            apply={listing.apply}
-            applyLang={lang("shared.listing.apply")}
             formatCount={count}
             className="ds-hero-tools"
             spread

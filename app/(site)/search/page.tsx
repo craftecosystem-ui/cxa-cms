@@ -204,8 +204,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               action={action}
               params={type ? { q: asked, type } : { q: asked }}
               label={text.filterLabel}
-              apply={messages.shared.listing.apply}
-              applyLang={lang("shared.listing.apply")}
               formatCount={count}
               className="ds-hero-tools"
               spread

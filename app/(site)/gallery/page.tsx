@@ -293,8 +293,6 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
               action={localizeHref("/gallery", locale)}
               params={{ ...(type ? { category: type } : {}), ...(year ? { year } : {}) }}
               label={text.filters.label}
-              apply={listing.apply}
-              applyLang={lang("shared.listing.apply")}
               formatCount={count}
               spread
               className="ds-gallery-tools"

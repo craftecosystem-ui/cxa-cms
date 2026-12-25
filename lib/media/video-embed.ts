@@ -463,4 +463,4 @@ export const VIDEO_OFF_SCREEN_LABELS: Record<VideoOffScreenBehaviour, string> = 
 
 /** How fast the player may be asked to run. The menu is built from this, so it cannot offer a rate
  *  the player does not set. 1 is always present and is always the one a fresh player starts at. */
-export const VIDEO_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+export const VIDEO_SPEEDS = [0.5, 1, 1.25, 1.5, 2] as const;

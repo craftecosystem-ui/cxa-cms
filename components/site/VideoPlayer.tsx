@@ -222,8 +222,10 @@ function stopEveryOtherPlayer(current: HTMLVideoElement): void {
   }
 }
 
-function formatSpeed(rate: number, strings: VideoPlayerStrings): string {
-  return rate === 1 ? strings.normalSpeed : `${rate}×`;
+const SPEED_STEPS: readonly number[] = VIDEO_SPEEDS;
+
+function speedSteps(current: number): readonly number[] {
+  return SPEED_STEPS.includes(current) ? SPEED_STEPS : [...SPEED_STEPS, current].sort((a, b) => a - b);
 }
 
 export function VideoPlayer({
@@ -469,23 +471,18 @@ export function VideoPlayer({
   const changeSpeed = (rate: number) => {
     setSpeed(rate);
     const video = videoRef.current;
-    if (video) video.playbackRate = rate;
+    if (!video) return;
+    video.defaultPlaybackRate = rate;
+    video.playbackRate = rate;
   };
 
-  /**
-   * ⚠ RE-APPLIED WHENEVER THE SOURCE LOADS. `playbackRate` is a property of the media element's
-   * current resource, and a browser resets it to 1 when a new one is loaded — so a rate chosen and
-   * then followed by a reload is a control that visibly moved and did nothing.
-   */
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const reapply = () => {
-      video.playbackRate = speed;
-    };
-    video.addEventListener("loadeddata", reapply);
-    return () => video.removeEventListener("loadeddata", reapply);
-  }, [speed]);
+    const follow = () => setSpeed(video.playbackRate);
+    video.addEventListener("ratechange", follow);
+    return () => video.removeEventListener("ratechange", follow);
+  }, [src]);
 
   // ── No address ─────────────────────────────────────────────────────────────────────────────
 
@@ -665,31 +662,25 @@ export function VideoPlayer({
       {showsStrip && !docked ? (
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
           {settings.speedMenu ? (
-            <div className="flex items-center gap-2">
-              {/*
-                A REAL `<label>` AND A NATIVE `<select>`, on purpose.
-
-                The studio's themed listbox is a `<button>` plus a portalled panel, and a `<label>`
-                around one of those slams the menu shut on the first click (contract §10) — while the
-                alternative, `FieldBlock`, drags the studio's form furniture onto a public article. A
-                native select is one keyboard-operable control that every assistive technology already
-                understands, and this is one setting rather than a form.
-              */}
-              <label htmlFor={speedLabelId} className="text-xs font-medium text-ink-500">
+            <div className="ds-speed" data-speed="">
+              <span id={speedLabelId} className="ds-label">
                 {strings.speed}
-              </label>
-              <select
-                id={speedLabelId}
-                value={speed}
-                onChange={(event) => changeSpeed(Number(event.target.value))}
-                className="rounded-md border border-line-200 bg-card px-2 py-1 text-xs text-ink-700 outline-hidden transition focus-visible:ring-2 focus-visible:ring-purple-600/40"
-              >
-                {VIDEO_SPEEDS.map((rate) => (
-                  <option key={rate} value={rate}>
-                    {formatSpeed(rate, strings)}
-                  </option>
+              </span>
+              <div className="ds-chips ds-seg" role="radiogroup" aria-labelledby={speedLabelId}>
+                {speedSteps(speed).map((rate) => (
+                  <label key={rate} className="ds-chip">
+                    <input
+                      type="radio"
+                      className="ds-sr"
+                      name={`${speedLabelId}-rate`}
+                      value={rate}
+                      checked={rate === speed}
+                      onChange={() => changeSpeed(rate)}
+                    />
+                    <span dir="ltr">{`${rate}×`}</span>
+                  </label>
                 ))}
-              </select>
+              </div>
             </div>
           ) : null}
 

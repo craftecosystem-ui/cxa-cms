@@ -29,7 +29,7 @@ export function CopyCitation({ copy }: { copy: CopyCitationCopy }) {
   const onCopy = async () => {
     const root = button.current?.closest<HTMLElement>("[data-citer]");
     if (!root) return;
-    const chosen = root.querySelector<HTMLSelectElement>("select[data-cite-select]")?.value;
+    const chosen = root.querySelector<HTMLInputElement>("input[data-cite-select]:checked")?.value;
     const panel = chosen
       ? root.querySelector<HTMLElement>(`[data-cite="${CSS.escape(chosen)}"]`)
       : root.querySelector<HTMLElement>("[data-cite]");
