@@ -280,12 +280,11 @@ interface ExtrasContext {
 const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> = {
   // The hero is a client component, so it is handed its words rather than reading them; English needs none.
   // The story's words travel only with the hero that invites to it.
-  HERO: ({ resolved, locale, data, home }) => {
-    const loom = home ? { loom: true } : {};
-    if (locale === DEFAULT_LOCALE) return { resolved, ...loom };
+  HERO: ({ resolved, locale, data }) => {
+    if (locale === DEFAULT_LOCALE) return { resolved };
     const messages = messagesFor(locale);
     const story = (data as Partial<SectionPayloads["HERO"]>).showStory ? { story: messages.home.story } : {};
-    return { resolved, ...loom, strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story } };
+    return { resolved, strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story } };
   },
   STORY_SCROLL: ({ resolved, home }) => (home ? { resolved, kolam: true } : { resolved }),
   // A server component, but this module is also the studio icon picker's, so its words are handed in.
