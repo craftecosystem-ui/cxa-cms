@@ -12,7 +12,7 @@ import { EmptyNote } from "@/components/site/ds/EmptyNote";
 import { ResearchNetwork } from "@/components/site/ResearchNetwork";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
-import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
+import { loadTranslations, needsTranslation, recordSources, translateRecord } from "@/lib/i18n/content";
 import { readDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill } from "@/lib/i18n/format";
@@ -140,7 +140,7 @@ async function localizeAreas<A extends { title: string; summary: string | null; 
   return areas.map((area, index) => {
     const { value, translated } = translateRecord(book, area, RECORD_FIELDS.researchArea);
     const english = notes[index] ?? null;
-    const note = english === null || locale === DEFAULT_LOCALE ? english : book.text(english);
+    const note = english === null || locale === DEFAULT_LOCALE || !needsTranslation(english) ? english : book.text(english);
     return {
       ...(translated ? value : { ...value, inEnglish: true }),
       note: note ?? english,

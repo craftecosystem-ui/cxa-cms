@@ -309,7 +309,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <div className="ds-c7 ds-stack ds-g40" data-read-aloud-scope="">
             {usesMdx ? (
               <div {...record}>
-                <ProseArticle mdx={post.mdx} standfirst={standfirst} />
+                <ProseArticle mdx={post.mdx} standfirst={standfirst} locale={locale} />
               </div>
             ) : standfirst || hasBody ? (
               <div className="ds-stack ds-g24" data-read-aloud-source="" {...record}>

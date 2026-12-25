@@ -129,6 +129,7 @@ import { ReadAloud } from "@/components/site/ReadAloud";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { isEmptyRichText, parseRichText } from "@/lib/richtext";
 import { MdxLink } from "@/components/site/MdxLink";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { MDX_SAFE_LINK, articleRemarkPlugins } from "@/lib/mdx-links";
 import { getSettingCached } from "@/lib/settings/service";
 import {
@@ -168,6 +169,8 @@ export interface ProseArticleProps {
   children?: ReactNode;
   /** Merged onto the column, which is the element that carries the measure. */
   className?: string;
+  /** The page's language, so a link inside the article goes to the page in that language. */
+  locale?: Locale;
 }
 /*
  * ⚠ THERE IS NO `variant` AND NO `fullWidth` PROP, AND BOTH WERE REMOVED RATHER THAN LEFT UNUSED.
@@ -456,7 +459,8 @@ export async function ProseArticle({
   standfirst,
   fallback,
   children,
-  className
+  className,
+  locale = DEFAULT_LOCALE
 }: ProseArticleProps) {
   const source = typeof mdx === "string" ? mdx.trim() : "";
   const deck = typeof standfirst === "string" ? standfirst.trim() : "";
@@ -482,6 +486,7 @@ export async function ProseArticle({
       articleRemarkPlugins()
     ]);
 
+    const link = (props: { href?: string; children?: ReactNode }) => <MdxLink {...props} locale={locale} />;
     const { content } = await compileMDX({
       source,
       // lib/mdx-links.ts — the SAME plugin list the news routes check on save. Its last plugin applies
@@ -496,7 +501,7 @@ export async function ProseArticle({
       // ⚠ The non-markdown keys here (`MDX_SAFE_LINK`, `MediaFigure`) MUST equal `MDX_COMPONENT_NAMES` in
       // lib/mdx-links.ts: every other component name is unwrapped before compile, which is what stops a
       // stored `<Foo_Bar>` from throwing "Expected component … to be defined" on the public page.
-      components: { a: MdxLink, [MDX_SAFE_LINK]: MdxLink, img: MdxImageNotice, h1: MdxTitle, MediaFigure }
+      components: { a: link, [MDX_SAFE_LINK]: link, img: MdxImageNotice, h1: MdxTitle, MediaFigure }
     });
 
     return (
@@ -565,7 +570,7 @@ export async function ProseArticle({
             selector matches nothing.
           */}
           {hasBody ? (
-            <RichText value={doc} className={deck ? STANDFIRST_GAP : undefined} />
+            <RichText value={doc} className={deck ? STANDFIRST_GAP : undefined} locale={locale} />
           ) : null}
         </div>
       ) : null}

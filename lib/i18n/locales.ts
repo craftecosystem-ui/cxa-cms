@@ -236,6 +236,15 @@ export function localizeHref(href: string, locale: Locale): string {
   return `${english === "/" ? `/${locale}` : `/${locale}${english}`}${tail}`;
 }
 
+/**
+ * A link an editor wrote inside content, on a page in `locale`: an English address goes to the page in
+ * that language, and one already naming a language, or any address on an English page, stays as written.
+ */
+export function localizeContentHref(href: string, locale: Locale): string {
+  if (locale === DEFAULT_LOCALE || !isPagePath(href)) return href;
+  return isPrefixedLocale(href.split(/[/?#]/)[1]) ? href : localizeHref(href, locale);
+}
+
 export function isPrivateRoute(englishPath: string): boolean {
   return (PRIVATE_TRANSLATED_ROUTES as readonly string[]).includes(englishPath);
 }

@@ -53,8 +53,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
-import { messagesFor } from "@/lib/i18n/messages";
+import { fill } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { englishFallback, messagesFor } from "@/lib/i18n/messages";
 import { voiceOf, type Voice } from "@/lib/i18n/voice";
 import { withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
@@ -76,12 +77,12 @@ export interface ProjectShowcaseSectionProps {
   droppedIds?: number;
 }
 
-/** The stage, as a word, a glyph and a tone — in that order of importance. */
-const STAGE: Record<ProjectStatus, { label: string; tone: BadgeTone; icon: LucideIcon }> = {
-  PROPOSED: { label: "Proposed", tone: "neutral", icon: Lightbulb },
-  ACTIVE: { label: "Active", tone: "info", icon: CirclePlay },
-  COMPLETED: { label: "Completed", tone: "success", icon: CircleCheckBig },
-  ON_HOLD: { label: "On hold", tone: "warn", icon: CirclePause }
+/** The stage's glyph and tone; its word is the catalogue's `projects.stages`, in the block's language. */
+const STAGE: Record<ProjectStatus, { tone: BadgeTone; icon: LucideIcon }> = {
+  PROPOSED: { tone: "neutral", icon: Lightbulb },
+  ACTIVE: { tone: "info", icon: CirclePlay },
+  COMPLETED: { tone: "success", icon: CircleCheckBig },
+  ON_HOLD: { tone: "warn", icon: CirclePause }
 };
 
 /**
@@ -126,7 +127,14 @@ export async function ProjectShowcaseSection({
   droppedIds: givenDropped,
   locale = DEFAULT_LOCALE
 }: ProjectShowcaseSectionProps) {
-  const text = messagesFor(locale).shared.blocks;
+  const messages = messagesFor(locale);
+  const text = messages.shared.blocks;
+  const words = {
+    stages: messages.projects.stages,
+    progress: messages.projects.project.progress,
+    lang: (state: ProjectStatus) => englishFallback(locale, `projects.stages.${state}`),
+    locale
+  };
   const { rows: englishRows, total: matched } = pickShowcase(resolved?.projects, section.id, {
     rows: given,
     total: givenTotal,
@@ -223,6 +231,7 @@ export async function ProjectShowcaseSection({
                       <ProjectCard
                         project={project}
                         picture={pictures.get(project.id) ?? null}
+                        words={words}
                         dense
                       />
                     </Reveal>
@@ -237,13 +246,14 @@ export async function ProjectShowcaseSection({
                   key={project.id}
                   project={project}
                   picture={pictures.get(project.id) ?? null}
+                  words={words}
                 />
               ))}
             </CardGrid>
           )}
         </div>
 
-        <ShowcaseNote hidden={hidden} matched={matched} link={link} />
+        <ShowcaseNote hidden={hidden} matched={matched} link={link} note={text.projectsNote} />
 
         {/* The CTA's one copy when the heading is off screen — see the note beside `SectionHeading`. */}
         {!heading && link ? (
@@ -258,14 +268,23 @@ export async function ProjectShowcaseSection({
   );
 }
 
+interface CardWords {
+  stages: Record<ProjectStatus, string>;
+  progress: string;
+  lang: (state: ProjectStatus) => "en" | undefined;
+  locale: Locale;
+}
+
 function ProjectCard({
   project,
   picture,
+  words,
   dense = false
 }: {
   project: ProjectRow & { voice: Voice; areaTitle: string | null; areaVoice: Voice };
   /** Already resolved by the section above — see the note there for why it is not computed per card. */
   picture?: Picture | null;
+  words: CardWords;
   dense?: boolean;
 }) {
   const stage = STAGE[project.state];
@@ -274,7 +293,7 @@ function ProjectCard({
 
   return (
     <EntityCard
-      href={`/projects/${project.slug}`}
+      href={localizeHref(`/projects/${project.slug}`, words.locale)}
       media={project.cover}
       picture={picture ?? null}
       variant={dense ? "compact" : "cover"}
@@ -284,7 +303,7 @@ function ProjectCard({
       meta={
         <>
           <Badge tone={stage.tone} icon={stage.icon} size="sm">
-            {stage.label}
+            <span lang={words.lang(project.state)}>{words.stages[project.state]}</span>
           </Badge>
           {period ? <span className="tabular-nums">{period}</span> : null}
         </>
@@ -297,7 +316,7 @@ function ProjectCard({
             size="sm"
             // The project's name is in the bar's accessible name because a page of eight cards would
             // otherwise announce eight controls all called "Progress".
-            label={`Progress — ${project.title}`}
+            label={`${words.progress} — ${project.title}`}
           />
         ) : undefined
       }
@@ -313,11 +332,13 @@ function ProjectCard({
 function ShowcaseNote({
   hidden,
   matched,
-  link
+  link,
+  note
 }: {
   hidden: number;
   matched: number;
   link?: { href: string; label: string };
+  note: string;
 }) {
   if (hidden === 0) return null;
 
@@ -325,7 +346,7 @@ function ShowcaseNote({
     <p className="mt-8 text-sm text-ink-500">
       {hidden > 0 ? (
         <>
-          Showing {matched - hidden} of {matched} projects.{" "}
+          {fill(note, { shown: matched - hidden, matched })}{" "}
           {link ? (
             <Link href={link.href} className="font-medium text-purple-700 hover:text-purple-800">
               {link.label}

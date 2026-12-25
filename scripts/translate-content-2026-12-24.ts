@@ -68,7 +68,7 @@ import {
 } from "../lib/i18n/content";
 import { descriptionSources, readDescription } from "../lib/i18n/descriptions";
 import { LANGUAGES, TRANSLATED_PAGES, type LanguageCode, type PrefixedLocale } from "../lib/i18n/locales";
-import { fromParagraphMarkup, markupLinks, paragraphMarkup, sameLinks } from "../lib/i18n/paragraphs";
+import { fromParagraphMarkup, hasMarkup, paragraphMarkup, sameMarkup } from "../lib/i18n/paragraphs";
 import { sectionStrings } from "../lib/i18n/sections";
 import { parseSectionData } from "../lib/sections/schema";
 import { brandingSettingsSchema, footerSettingsSchema } from "../lib/settings/schema";
@@ -4006,15 +4006,16 @@ for (const [english, translations] of Object.entries(NAVIGATION)) {
   NAVIGATION_TABLE.set(key, translations);
 }
 for (const [english, hi, bn] of ENTRIES) {
-  if (markupLinks(english).length === 0) continue;
+  if (!hasMarkup(english)) continue;
+  if (!sameMarkup(english, english)) throw new Error(`"${english.slice(0, 60)}…" is not written in the table's form.`);
   const given: [string, string | undefined][] = [
     ["hi", hi],
     ["bn", bn],
-    ...Object.entries(NAVIGATION[english] ?? {})
+    ...Object.entries(NAVIGATION_TABLE.get(matchKey(english)) ?? {})
   ];
   for (const [locale, translation] of given) {
-    if (translation !== undefined && !sameLinks(english, translation)) {
-      throw new Error(`The ${locale} translation of "${english.slice(0, 60)}…" does not link what its English links.`);
+    if (translation !== undefined && !sameMarkup(english, translation)) {
+      throw new Error(`The ${locale} translation of "${english.slice(0, 60)}…" does not mark what its English marks.`);
     }
   }
 }
@@ -4032,9 +4033,9 @@ function lookup(english: string, locale: TableLocale): string | null {
 }
 
 /**
- * A rich-text document translated, or null when any of it has no translation. A block of linked text is
- * looked up whole, as the table writes it (lib/i18n/paragraphs.ts), so a link sits where the
- * language's grammar puts it; any other block is looked up a text node at a time.
+ * A rich-text document translated, or null when any of it has no translation. A block of linked, bold or
+ * broken text is looked up whole, as the table writes it (lib/i18n/paragraphs.ts), so each run sits where
+ * the language's grammar puts it; any other block is looked up a text node at a time.
  */
 function translateDoc(node: unknown, locale: TableLocale): unknown {
   if (Array.isArray(node)) {

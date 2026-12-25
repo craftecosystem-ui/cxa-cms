@@ -17,9 +17,11 @@ import { parseSectionData } from "@/lib/sections/schema";
  * or in English.
  *
  * A block that shows records is translated only when its records are too, because a Hindi heading
- * over English cards is a page that cannot decide its language. Research areas and people
- * have translatable fields (lib/i18n/fields.ts); a block listing anything else — news, events,
- * publications, files, albums — stays English while it has rows to show. Three blocks stay English
+ * over English cards is a page that cannot decide its language. Research areas and people have
+ * translatable fields (lib/i18n/fields.ts) and are planned here, row by row. A project showcase translates
+ * its own cards, each whole or marked English (ProjectShowcaseSection), as the projects page does, so it
+ * follows its own strings alone. A block listing anything else — news, events, publications, files,
+ * albums — stays English while it has rows to show. Three blocks stay English
  * whole: the craft explorer block (its cards carry schools, materials and dates with no translation)
  * and the form and document embeds, whose own notices are not translated yet.
  */
@@ -31,7 +33,7 @@ export interface LocalizedBlock {
 }
 
 type TranslatableRows = "research" | "people";
-type EnglishRows = "projects" | "publications" | "news" | "events" | "files" | "albums" | "galleryImages";
+type EnglishRows = "publications" | "news" | "events" | "files" | "albums" | "galleryImages";
 
 const TRANSLATABLE_ROWS: Partial<Record<SectionType, { key: TranslatableRows; fields: readonly string[] }>> = {
   RESEARCH_SHOWCASE: { key: "research", fields: RECORD_FIELDS.researchArea },
@@ -41,7 +43,6 @@ const TRANSLATABLE_ROWS: Partial<Record<SectionType, { key: TranslatableRows; fi
 const ENGLISH_BLOCKS: ReadonlySet<SectionType> = new Set<SectionType>(["CRAFT_EXPLORER", "FORM_EMBED", "DOCUMENT_EMBED"]);
 
 const ENGLISH_ROWS: Partial<Record<SectionType, readonly EnglishRows[]>> = {
-  PROJECT_SHOWCASE: ["projects"],
   PUBLICATION_LIST: ["publications"],
   NEWS_SHOWCASE: ["news"],
   EVENT_SHOWCASE: ["events"],

@@ -702,6 +702,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
           <SectionHeading title={<span lang={lang("people.person.biography")}>{text.biography}</span>} level={2} />
           <div className="mt-8" {...record}>
             <ProseArticle
+              locale={locale}
               value={person.bioRich}
               // The plain `bio` column is the fallback for a profile written before the rich editor, and
               // for one imported from a spreadsheet. Blank lines become paragraphs; nothing is

@@ -9,6 +9,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { DEFAULT_LOCALE, localizeContentHref, type Locale } from "@/lib/i18n/locales";
 import { isExternalHref, isInternalHref, safeHref } from "@/lib/safe-href";
 
 /**
@@ -21,14 +22,22 @@ import { isExternalHref, isInternalHref, safeHref } from "@/lib/safe-href";
 const LINK_CLASSES =
   "text-purple-700 underline decoration-purple-300 underline-offset-2 transition-colors hover:decoration-purple-700 dark:text-purple-300 dark:decoration-purple-300/50 dark:hover:decoration-purple-300";
 
-export function MdxLink({ href, children }: { href?: string; children?: ReactNode }) {
+export function MdxLink({
+  href,
+  children,
+  locale = DEFAULT_LOCALE
+}: {
+  href?: string;
+  children?: ReactNode;
+  locale?: Locale;
+}) {
   // lib/safe-href.ts — the same rule as the Tiptap renderer. `javascript:`, `//evil.example` and
   // `/\evil.example` render as their words with no anchor; a bare relative href stays a plain anchor.
   const target = safeHref(href, { relative: true });
   if (target === null) return <>{children}</>;
   if (isInternalHref(target)) {
     return (
-      <Link href={target} className={LINK_CLASSES}>
+      <Link href={localizeContentHref(target, locale)} className={LINK_CLASSES}>
         {children}
       </Link>
     );

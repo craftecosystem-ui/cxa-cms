@@ -70,7 +70,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, localizeContentHref, type Locale } from "@/lib/i18n/locales";
 import { classifyHref, safeBlurDataUrl } from "@/lib/safe-href";
 import { mediaAlt, mediaSrc, publicObjectUrl } from "@/lib/media/url";
 import { isCaptionsObjectKey, readVideoSettings } from "@/lib/media/video";
@@ -623,7 +623,7 @@ function renderLink(mark: RichTextMark, children: ReactNode, ctx: RenderContext)
 
   if (link.kind === "internal") {
     return (
-      <Link href={localizeHref(link.href, ctx.locale)} title={title ?? undefined} className={LINK_CLASSES}>
+      <Link href={localizeContentHref(link.href, ctx.locale)} title={title ?? undefined} className={LINK_CLASSES}>
         {children}
       </Link>
     );

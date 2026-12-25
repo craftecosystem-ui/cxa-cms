@@ -102,6 +102,7 @@ export const en = {
     researchNote: "Showing {shown} of {matched} research areas.",
     peopleNote: "Showing {shown} of {matched} {plural}.",
     partnersNote: "Showing {shown} of {matched} partners.",
+    projectsNote: "Showing {shown} of {matched} projects.",
     opensInNewTab: " (opens in a new tab)",
     linkUnavailable: "This link isn’t available right now.",
     peopleKinds: {

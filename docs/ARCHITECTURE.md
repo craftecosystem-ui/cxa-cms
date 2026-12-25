@@ -1315,11 +1315,13 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
 - The craft explorer block stays English whole, because its cards carry schools, materials and dates
   with no translated fields; so do the form and document embeds, whose notices are not translated.
   The Craft explorer page itself is translated (§8.2).
-- A block listing news, events, publications, projects, files or albums stays English while it has
-  rows to show, because those records have no translated fields.
+- A project showcase translates its own cards, each whole or marked `lang="en"`, as the projects page
+  does. A block listing news, events, publications, files or albums stays English while it has rows to
+  show, because those records have no translated fields.
 - A block's site links (every `link()` field) point at the page's language, translated block or not:
   `/about` becomes `/hi/about` on a Hindi page. So does a link to a page of the site inside rich
-  text (`RichText`'s `locale`); a link to another site is left as written.
+  text or an MDX article (`localizeContentHref`); a link to another site, an address already naming
+  a language, and every link on an English page are left as written.
 - Interface text — buttons, labels, empty states, form messages, error pages, the newsletter sign-up —
   lives in `lib/i18n/messages/<area>/<code>.ts`. Each language's file is typed
   `Translation<typeof en>`, a deep partial of the English, so a key English does not have fails
@@ -1369,9 +1371,9 @@ tables: `ENTRIES`, in Hindi and Bengali, covering the key pages' blocks, the peo
 areas, the projects, the crafts, the menus and the tagline; and `NAVIGATION`, in the other twenty
 languages, keyed by the same English and generated from the translators' files. A string either table
 does not cover is reported MISSING and shown in English, marked `lang="en"`, until it is translated in
-the studio. A paragraph with a link in it is written whole, each link as `[words](href)`
-(`lib/i18n/paragraphs.ts`), so each language puts the link where its grammar does; the script refuses
-to start if a translation links other addresses than its English.
+the studio. A paragraph with a link, a bold run or a line break in it is written whole, as
+`[words](href)`, `**words**` and `<br>` (`lib/i18n/paragraphs.ts`), so each language puts them where its
+grammar does; the script refuses to start if a translation marks anything other than its English does.
 
 ### 8.10 Subscriber language
 
