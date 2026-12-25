@@ -213,7 +213,7 @@ export function IndiaMap({
     const element = frame.current;
     if (!element || typeof ResizeObserver !== "function") return;
     const measure = () => {
-      const measured = Math.round(element.getBoundingClientRect().width / 10) * 10;
+      const measured = Math.round(element.offsetWidth / 10) * 10;
       if (measured > 0) setWidth(measured);
     };
     measure();
