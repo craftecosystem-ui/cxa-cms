@@ -37,7 +37,7 @@ export const sat: Translation<typeof en> = {
   personCard: {
     since: "{from} ᱠᱷᱚᱱ",
     until: "{to} ᱦᱟᱹᱵᱤᱡ",
-    interests: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱨᱮᱭᱟᱜ ᱠᱩᱥᱤᱠᱚ"
+    interests: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱨᱮᱭᱟᱜ ᱠᱩᱥᱤᱠᱚ"
   },
   hero: {
     pictured: "ᱪᱤᱛᱟᱹᱨ ᱨᱮ",
@@ -89,9 +89,9 @@ export const sat: Translation<typeof en> = {
     "Glass and beads": "ᱠᱟᱸᱪ ᱟᱨ ᱜᱩᱴᱤ"
   },
   blocks: {
-    researchHeading: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ",
-    researchEmptyTitle: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    researchEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    researchHeading: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ",
+    researchEmptyTitle: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    researchEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
     exploreArea: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ ᱢᱮ",
     peopleEmptyTitle: "{plural}: ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸᱭ ᱵᱟᱹᱱᱩᱜᱼᱟ",
     peopleEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸᱭ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
@@ -111,16 +111,16 @@ export const sat: Translation<typeof en> = {
     statsSuspended: "ᱱᱚᱣᱟ ᱮᱞᱠᱷᱟᱠᱚ ᱫᱚ ᱱᱤᱛ ᱵᱟᱝ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     pictureMissing: "ᱱᱚᱣᱟ ᱦᱟᱹᱴᱤᱧ ᱞᱟᱹᱜᱤᱫ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱ ᱪᱤᱛᱟᱹᱨ ᱫᱚ ᱱᱤᱛ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
     chapterPictureMissing: "ᱱᱚᱣᱟ ᱚᱫᱷᱭᱟᱭ ᱞᱟᱹᱜᱤᱫ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱᱟ᱾",
-    researchNote: "{matched} ᱠᱷᱚᱱ {shown} ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
+    researchNote: "{matched} ᱠᱷᱚᱱ {shown} ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     peopleNote: "{plural}: {matched} ᱠᱷᱚᱱ {shown} ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     partnersNote: "{matched} ᱠᱷᱚᱱ {shown} ᱥᱟᱹᱜᱟᱹᱭ ᱥᱚᱸᱥᱛᱷᱟ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     opensInNewTab: " (ᱱᱟᱣᱟ ᱴᱮᱵ ᱨᱮ ᱡᱷᱤᱡᱚᱜᱼᱟ)",
     linkUnavailable: "ᱱᱚᱣᱟ ᱡᱚᱱᱚᱲ ᱫᱚ ᱱᱤᱛ ᱵᱟᱝ ᱪᱟᱞᱟᱜ ᱠᱟᱱᱟ᱾",
     peopleKinds: {
       all: "ᱦᱚᱲ",
-      FACULTY: "ᱥᱮᱪᱮᱫ ᱮᱢᱤᱭᱟᱹᱠᱚ",
-      SCIENTIST: "ᱥᱟᱸᱲᱮᱥᱤᱭᱟᱹᱠᱚ",
-      RESEARCHER: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱠᱟᱹᱢᱤᱭᱟᱹᱠᱚ",
+      FACULTY: "ᱢᱟᱪᱮᱛᱠᱚ",
+      SCIENTIST: "ᱥᱟᱬᱮᱥᱤᱭᱟᱹᱠᱚ",
+      RESEARCHER: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱠᱟᱹᱢᱤᱭᱟᱹᱠᱚ",
       STUDENT: "ᱯᱟᱹᱴᱷᱣᱟᱹᱠᱚ",
       STAFF: "ᱠᱟᱹᱢᱤᱭᱟᱹᱠᱚ",
       VISITOR: "ᱵᱟᱦᱨᱮ ᱠᱷᱚᱱ ᱦᱤᱡᱩᱜ ᱨᱟᱹᱥᱤᱭᱟᱹᱠᱚ",

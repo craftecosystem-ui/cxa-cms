@@ -4,9 +4,9 @@ import type { en } from "@/lib/i18n/messages/chrome/en";
 export const sat: Translation<typeof en> = {
   personKinds: {
     singular: {
-      FACULTY: "ᱥᱮᱪᱮᱫ ᱮᱢᱤᱭᱟᱹ",
-      SCIENTIST: "ᱥᱟᱸᱲᱮᱥᱤᱭᱟᱹ",
-      RESEARCHER: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱠᱟᱹᱢᱤᱭᱟᱹ",
+      FACULTY: "ᱢᱟᱪᱮᱛ",
+      SCIENTIST: "ᱥᱟᱬᱮᱥᱤᱭᱟᱹ",
+      RESEARCHER: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱠᱟᱹᱢᱤᱭᱟᱹ",
       STUDENT: "ᱯᱟᱹᱴᱷᱣᱟᱹ",
       STAFF: "ᱠᱟᱹᱢᱤᱭᱟᱹ",
       VISITOR: "ᱵᱟᱦᱨᱮ ᱠᱷᱚᱱ ᱦᱤᱡᱩᱜ ᱨᱟᱹᱥᱤᱭᱟᱹ",
@@ -14,9 +14,9 @@ export const sat: Translation<typeof en> = {
       DC_HANDICRAFTS: "ᱩᱛᱱᱟᱹᱣ ᱟᱭᱩᱠᱛ (ᱛᱤ ᱠᱟᱹᱨᱤ)"
     },
     plural: {
-      FACULTY: "ᱥᱮᱪᱮᱫ ᱮᱢᱤᱭᱟᱹᱠᱚ",
-      SCIENTIST: "ᱥᱟᱸᱲᱮᱥᱤᱭᱟᱹᱠᱚ",
-      RESEARCHER: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱠᱟᱹᱢᱤᱭᱟᱹᱠᱚ",
+      FACULTY: "ᱢᱟᱪᱮᱛᱠᱚ",
+      SCIENTIST: "ᱥᱟᱬᱮᱥᱤᱭᱟᱹᱠᱚ",
+      RESEARCHER: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱠᱟᱹᱢᱤᱭᱟᱹᱠᱚ",
       STUDENT: "ᱯᱟᱹᱴᱷᱣᱟᱹᱠᱚ",
       STAFF: "ᱠᱟᱹᱢᱤᱭᱟᱹᱠᱚ",
       VISITOR: "ᱵᱟᱦᱨᱮ ᱠᱷᱚᱱ ᱦᱤᱡᱩᱜ ᱨᱟᱹᱥᱤᱭᱟᱹᱠᱚ",
@@ -36,9 +36,9 @@ export const sat: Translation<typeof en> = {
     close: "ᱢᱮᱱᱩ ᱵᱚᱸᱫᱚ ᱢᱮ"
   },
   accessibility: {
-    trigger: "ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱛᱟ",
-    title: "ᱧᱮᱞᱚᱜ ᱟᱨ ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱛᱟ",
-    close: "ᱧᱮᱞᱚᱜ ᱟᱨ ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱛᱟ ᱨᱮᱭᱟᱜ ᱥᱟᱡᱟᱣᱠᱚ ᱵᱚᱸᱫᱚ ᱢᱮ",
+    trigger: "ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱫᱷᱟ",
+    title: "ᱧᱮᱞᱚᱜ ᱟᱨ ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱫᱷᱟ",
+    close: "ᱧᱮᱞᱚᱜ ᱟᱨ ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱫᱷᱟ ᱨᱮᱭᱟᱜ ᱥᱟᱡᱟᱣᱠᱚ ᱵᱚᱸᱫᱚ ᱢᱮ",
     theme: "ᱨᱚᱝ",
     themeHelp: "“ᱥᱤᱥᱴᱚᱢ” ᱫᱚ ᱟᱢᱟᱜ ᱰᱤᱵᱟᱤᱥ ᱨᱮᱭᱟᱜ ᱢᱟᱨᱥᱟᱞ ᱥᱮ ᱧᱩᱛ ᱥᱟᱡᱟᱣ ᱞᱮᱠᱟᱛᱮ ᱪᱟᱞᱟᱜᱼᱟ᱾",
     themes: {
@@ -75,7 +75,7 @@ export const sat: Translation<typeof en> = {
     referenceLabel: "ᱥᱟᱹᱠᱷᱭᱟᱹᱛ",
     reference: {
       "/a-z": "A–Z ᱥᱩᱪᱤ",
-      "/accessibility": "ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱛᱟ",
+      "/accessibility": "ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱫᱷᱟ",
       "/credits": "ᱪᱤᱛᱟᱹᱨ ᱨᱮᱭᱟᱜ ᱥᱟᱨᱦᱟᱣ"
     },
     allRightsReserved: "ᱥᱟᱱᱟᱢ ᱦᱚᱠ ᱨᱩᱠᱷᱤᱭᱟᱹ ᱟᱠᱟᱱᱟ᱾",

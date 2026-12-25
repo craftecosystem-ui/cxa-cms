@@ -11,7 +11,7 @@ export const sat: Translation<typeof en> = {
     home: "ᱢᱩᱬᱩᱛ ᱥᱟᱦᱴᱟ ᱛᱮ ᱪᱟᱞᱟᱜ ᱢᱮ",
     placesHeading: "ᱡᱟᱹᱥᱛᱤ ᱡᱚᱱᱚᱲ ᱟᱠᱟᱱ ᱥᱟᱦᱴᱟᱠᱚ",
     places: {
-      research: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ",
+      research: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ",
       projects: "ᱯᱨᱚᱡᱮᱠᱴᱠᱚ",
       publications: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱚ",
       people: "ᱦᱚᱲ",
