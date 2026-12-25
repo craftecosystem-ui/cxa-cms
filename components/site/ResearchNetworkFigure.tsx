@@ -378,6 +378,7 @@ export function ResearchNetworkFigure({
 
         {card ? (
           <div
+            key={active}
             ref={cardRef}
             className="rn-card"
             style={{ visibility: "hidden", left: 0, top: 0 }}

@@ -24,6 +24,7 @@ interface LayoutSpec {
   margin: number;
   inner: number;
   team: "ring" | "bands";
+  ringPower: number;
   centers: (count: number) => NetworkPoint[];
 }
 
@@ -96,6 +97,7 @@ export const NETWORK_LAYOUTS: Record<NetworkLayoutName, LayoutSpec> = {
     margin: 14,
     inner: 0.9,
     team: "ring",
+    ringPower: 2.6,
     centers: (count) => {
       if (count === 1) return [{ x: 0, y: 0 }];
       if (count === 2) return [{ x: -250, y: 0 }, { x: 250, y: 0 }];
@@ -115,6 +117,7 @@ export const NETWORK_LAYOUTS: Record<NetworkLayoutName, LayoutSpec> = {
     margin: 12,
     inner: 0.9,
     team: "ring",
+    ringPower: 4.2,
     centers: (count) => {
       if (count === 1) return [{ x: 0, y: 0 }];
       if (count === 2) return [{ x: -190, y: 0 }, { x: 190, y: 0 }];
@@ -134,6 +137,7 @@ export const NETWORK_LAYOUTS: Record<NetworkLayoutName, LayoutSpec> = {
     margin: 8,
     inner: 1,
     team: "bands",
+    ringPower: 4,
     centers: (count) =>
       Array.from({ length: count }, (_, index) => ({
         x: count === 1 ? 0 : index % 2 === 0 ? -70 : 70,
@@ -205,7 +209,6 @@ function superellipse(a: number, b: number, n: number, t: number): NetworkPoint 
   };
 }
 
-const RING_POWER = 4.2;
 const RING_SAMPLES = 1440;
 
 export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName): NetworkLayout {
@@ -437,16 +440,16 @@ export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName
     for (const obstacle of obstacles) {
       const px = Math.abs(obstacle.point.x - cx) + obstacle.radius + lineRoom;
       const py = Math.abs(obstacle.point.y - cy) + obstacle.radius + lineRoom;
-      const share = Math.min(0.999, (px / a) ** RING_POWER);
-      b = Math.max(b, py / (1 - share) ** (1 / RING_POWER));
+      const share = Math.min(0.999, (px / a) ** spec.ringPower);
+      b = Math.max(b, py / (1 - share) ** (1 / spec.ringPower));
     }
     for (const box of labels) {
       for (const sx of [-1, 1]) {
         for (const sy of [-1, 1]) {
           const px = Math.abs(box.x + (sx * box.w) / 2 - cx) + lineRoom;
           const py = Math.abs(box.y + (sy * box.h) / 2 - cy) + lineRoom;
-          const share = Math.min(0.999, (px / a) ** RING_POWER);
-          b = Math.max(b, py / (1 - share) ** (1 / RING_POWER));
+          const share = Math.min(0.999, (px / a) ** spec.ringPower);
+          b = Math.max(b, py / (1 - share) ** (1 / spec.ringPower));
         }
       }
     }
@@ -457,7 +460,7 @@ export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName
       const samples: NetworkPoint[] = [];
       for (let index = 0; index < RING_SAMPLES; index += 1) {
         const t = -Math.PI / 2 + (index / RING_SAMPLES) * TAU;
-        const point = superellipse(a, b, RING_POWER, t);
+        const point = superellipse(a, b, spec.ringPower, t);
         samples.push({ x: cx + point.x, y: cy + point.y });
       }
       const lengths = [0];

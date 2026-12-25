@@ -1,6 +1,6 @@
 @layer components {
+  .rn-band,
   .rn {
-    container: rnet / inline-size;
     --rn-thread: color-mix(in oklab, var(--ds-lav) 82%, var(--ds-act) 18%);
     --rn-lit: var(--ds-gold4);
     --rn-face-ring: var(--ds-lav);
@@ -9,6 +9,11 @@
     --rn-ease: var(--ds-ease);
   }
 
+  .rn {
+    container: rnet / inline-size;
+  }
+
+  :root[data-theme="dark"] .rn-band,
   :root[data-theme="dark"] .rn {
     --rn-thread: rgb(var(--ink-300) / 0.7);
     --rn-face-ring: rgb(var(--ink-500));
@@ -119,6 +124,7 @@
     font: 700 var(--rn-type) / 1.3 var(--ds-sans);
     color: var(--ds-ink);
     text-wrap: balance;
+    text-shadow: 0 0 3px var(--rn-halo), 0 0 6px var(--rn-halo), 0 0 10px var(--rn-halo);
     z-index: 2;
     pointer-events: none;
   }
@@ -173,7 +179,7 @@
 
   .rn-bead[data-lit],
   .rn-bead:focus-visible {
-    transform: scale(1.45);
+    transform: scale(1.3);
     background: var(--ds-act);
   }
 
@@ -398,7 +404,7 @@
 
   .rm-turn {
     transform-box: view-box;
-    transform-origin: 50% 50%;
+    transform-origin: 0 0;
   }
 
   .rm-line {
@@ -466,7 +472,7 @@
 
   .rm-wheel {
     transform-box: view-box;
-    transform-origin: 50% 50%;
+    transform-origin: 0 0;
   }
 
   .rm-rim {

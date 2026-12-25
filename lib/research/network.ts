@@ -284,6 +284,8 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     return `${plural(locale, messages.research.projectCount, projectCount)} · ${plural(locale, text.people, people)}`;
   };
 
+  const areaNumber = (index: number) => fill(messages.research.index.area, { number: String(index + 1).padStart(2, "0") });
+
   const nodes: NetworkNodeView[] = [];
   const cards: Record<string, NetworkCardView> = {};
   const neighbours: Record<string, string[]> = {};
@@ -294,7 +296,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     const nodeKey = key.area(area.id);
     const title = areaTitle(area.id);
     const meta = areaMeta(area.id);
-    const number = fill(messages.research.index.area, { number: String(index + 1).padStart(2, "0") });
+    const number = areaNumber(index);
     const own = projectList.filter((project) => project.researchAreaId === area.id);
     nodes.push({
       key: nodeKey,
@@ -368,7 +370,9 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     const work = workOf(person);
     const own = projectsOfPerson.get(person.id) ?? [];
     const ownAreas = [...new Set(own.map((id) => projectList.find((project) => project.id === id)?.researchAreaId).filter(Boolean))] as string[];
-    const areaLine = ownAreas.map((id) => areaTitle(id));
+    const areaLine = areaRows
+      .map((area, index) => (ownAreas.includes(area.id) ? said("research.index.area", areaNumber(index)) : null))
+      .filter((entry): entry is NetworkText => entry !== null);
     nodes.push({
       key: nodeKey,
       kind: "person",

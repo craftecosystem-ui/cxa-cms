@@ -74,6 +74,7 @@ export async function ResearchNetwork() {
     return lang ? { text: value, lang, dir: rtl ? "ltr" : undefined } : { text: value };
   };
   const label = said("research.network.label", text.label);
+  const listLabel = said("research.network.listLabel", text.listLabel);
   const hasTeam = view.list.team.length > 0;
 
   const faces = Object.fromEntries(view.faces.map((face) => [face.key, <Face key={face.key} face={face} />]));
@@ -92,7 +93,9 @@ export async function ResearchNetwork() {
           </p>
         </SectionHead>
 
-        <ul className="sr-only" aria-label={label.text} lang={label.lang}>
+        <ResearchNetworkFigure {...view.figure} label={label} hintId={HINT_ID} faces={faces} medallions={medallions} />
+
+        <ul className="sr-only" aria-label={listLabel.text} lang={listLabel.lang}>
           {view.list.areas.map((area) => (
             <li key={area.href}>
               <a href={area.href} tabIndex={-1} {...textProps(area.title)}>
@@ -150,8 +153,6 @@ export async function ResearchNetwork() {
           ) : null}
         </ul>
 
-        <ResearchNetworkFigure {...view.figure} label={label} hintId={HINT_ID} faces={faces} medallions={medallions} />
-
         <div className="rn-key" aria-hidden="true">
           <span {...textProps(said("research.network.legendFaculty", text.legendFaculty))}>
             <i className="rn-swatch is-senior" />
@@ -167,13 +168,13 @@ export async function ResearchNetwork() {
           </span>
         </div>
         <p className="rn-hint" id={HINT_ID}>
-          <span className="is-pointer" {...textProps(said("research.network.hintPointer", text.hintPointer))}>
-            {text.hintPointer}
+          <span className="is-pointer">
+            <span {...textProps(said("research.network.hintPointer", text.hintPointer))}>{text.hintPointer}</span>{" "}
+            <span {...textProps(said("research.network.hintKeys", text.hintKeys))}>{text.hintKeys}</span>
           </span>
           <span className="is-touch" {...textProps(said("research.network.hintTouch", text.hintTouch))}>
             {text.hintTouch}
-          </span>{" "}
-          <span {...textProps(said("research.network.hintKeys", text.hintKeys))}>{text.hintKeys}</span>
+          </span>
         </p>
         {view.note ? (
           <p className="rn-hint" {...textProps(said("research.network.capped", view.note))}>
