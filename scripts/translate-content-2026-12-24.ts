@@ -4,8 +4,10 @@
  *
  *   • ENTRIES, in Hindi and Bengali: the key pages' blocks, the people's roles, the research areas, the
  *     menus and the tagline.
- *   • NAVIGATION, in the other twenty languages: the navigation strings only — the menus, the tagline and
- *     the pages' titles and descriptions, the first entries of ENTRIES, keyed by the same English. It is
+ *   • NAVIGATION, in the other twenty languages: the navigation strings — the menus, the tagline and the
+ *     pages' titles and descriptions — and the About page's blocks as scripts/content-2026-12-25-about-copy.ts
+ *     writes them, keyed by the same English as ENTRIES. A text block is translated paragraph by paragraph
+ *     from it, as ENTRIES translates one for Hindi and Bengali. It is
  *     generated from the translators' files between the two GENERATED NAVIGATION markers: regenerate it,
  *     never edit it by hand. Each of the twenty is planned whether or not it is served yet; its rows wait
  *     in the table until the language is switched on.
@@ -35,6 +37,8 @@
  * RUN scripts/content-2026-12-24-workshops-and-copy.ts FIRST. Five English sources below are the words
  * that script leaves: the tagline, the About overview and DCH paragraphs (the Centre's name without "a"),
  * and the two research-area summaries it completes. Run before it, those five are reported MISSING.
+ * scripts/content-2026-12-25-about-copy.ts runs next: the About page's opening, overview, Office and
+ * leadership rows below translate the words it writes, and stay unused until it has run.
  *
  * The Centre's own name stays in English (no Hindi or Bengali form appears on the Centre's or IIT
  * Kharagpur's materials); people's names are never translated and are not in this table.
@@ -1182,16 +1186,19 @@ for (const [english, translations] of Object.entries(NAVIGATION)) {
 }
 const used = new Set<string>();
 
-function lookup(english: string, locale: ScriptLocale): string | null {
+const isScriptLocale = (locale: TableLocale): locale is ScriptLocale =>
+  (SCRIPT_LOCALES as readonly TableLocale[]).includes(locale);
+
+function lookup(english: string, locale: TableLocale): string | null {
   const key = matchKey(english);
   const hit = TABLE.get(key);
   if (!hit) return null;
   used.add(key);
-  return hit[locale];
+  return isScriptLocale(locale) ? hit[locale] : (NAVIGATION_TABLE.get(key)?.[locale] ?? null);
 }
 
 /** A rich-text document with every text node translated, or null when any one has no translation. */
-function translateDoc(node: unknown, locale: ScriptLocale): unknown {
+function translateDoc(node: unknown, locale: TableLocale): unknown {
   if (Array.isArray(node)) {
     const out: unknown[] = [];
     for (const child of node) {
@@ -1437,18 +1444,22 @@ async function plan(db: Db): Promise<Plan> {
     const entry = source.kind === "TEXT" ? NAVIGATION_TABLE.get(matchKey(source.value as string)) : undefined;
     for (const locale of NAVIGATION_LOCALES) {
       const text = entry?.[locale] ?? null;
+      const doc = source.kind === "DOC" ? translateDoc(source.value, locale) : null;
       const row = existing.get(`${locale}:${source.hash}`);
-      if (text === null) {
+      if (text === null && !isRichDoc(doc)) {
         if (row) outside[locale].studio += 1;
         else outside[locale].english += 1;
         continue;
       }
       if (!row) {
-        navigation.push({ source, locale, outcome: "ADD", text, doc: null });
+        navigation.push({ source, locale, outcome: "ADD", text, doc });
         continue;
       }
-      const same = (row.text ?? "").trim() === text.trim();
-      navigation.push({ source, locale, outcome: same ? "DONE" : "SKIPPED", text, doc: null });
+      const same =
+        source.kind === "TEXT"
+          ? (row.text ?? "").trim() === (text ?? "").trim()
+          : canonicalJson(row.doc) === canonicalJson(doc);
+      navigation.push({ source, locale, outcome: same ? "DONE" : "SKIPPED", text, doc });
     }
   }
   return { steps, navigation, outside, units };
