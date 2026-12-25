@@ -5,6 +5,7 @@ import { and, type CollectionRowOf, type Condition, type ModelAccessor } from "@
 import { CalendarDays, Newspaper, Rss, X } from "lucide-react";
 
 import { ARTICLE_MEDIA, ARTICLE_ORDER, articleCoverFraming, articlePublishedOn, articleReadingMinutes } from "@/components/site/ArticleMeta";
+import { fillNodes } from "@/components/site/text-nodes";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
@@ -183,7 +184,7 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
   const crumbs = [
     { name: messages.common.home, href: "/" },
     { name: text.crumb, href: "/news" },
-    ...(scope.kind === "all" ? [] : [{ name: scope.name, href: basePath(scope) }])
+    ...(scope.kind === "all" ? [] : [{ name: scope.name, href: basePath(scope), lang: record.lang }])
   ];
 
   const totalCategoryPosts = categories.reduce((sum, row) => sum + row.posts, 0);
@@ -203,9 +204,9 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
             </h1>
             <p className="ds-deck" lang={lang(scope.kind === "tag" ? "news.tag.deck" : scope.kind === "category" ? "news.category.deck" : "news.deck")}>
               {scope.kind === "tag"
-                ? fill(text.tag.deck, { name: scope.name })
+                ? fillNodes(text.tag.deck, { name: <span {...record}>{scope.name}</span> })
                 : scope.kind === "category"
-                  ? fill(text.category.deck, { name: scope.name })
+                  ? fillNodes(text.category.deck, { name: <span {...record}>{scope.name}</span> })
                   : text.deck}
             </p>
             {scope.kind === "category" && scope.description ? (

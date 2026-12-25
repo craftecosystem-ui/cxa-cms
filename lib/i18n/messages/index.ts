@@ -1034,3 +1034,32 @@ export function englishFallback(locale: Locale, key: MessageKey): "en" | undefin
   if (node !== null && typeof node === "object" && isPluralForms(node) && Object.values(node).every(isFilled)) return undefined;
   return "en";
 }
+
+const standIns = new Map<Locale, ReadonlySet<string>>();
+
+function untranslated(english: unknown, translation: unknown, out: Set<string>): void {
+  if (typeof english === "string") {
+    if (!isFilled(translation)) out.add(english);
+    return;
+  }
+  if (english === null || typeof english !== "object" || Array.isArray(english) || isPluralForms(english)) return;
+  const own = translation !== null && typeof translation === "object" ? (translation as Record<string, unknown>) : {};
+  for (const [key, value] of Object.entries(english)) untranslated(value, own[key], out);
+}
+
+/**
+ * Whether a label is the English of a catalogue string `locale` does not have yet, for a component
+ * that is handed words rather than keys (a crumb trail): it marks them `lang="en"` as
+ * `englishFallback` marks a keyed one.
+ */
+export function isEnglishStandIn(locale: Locale, text: string): boolean {
+  if (locale === DEFAULT_LOCALE) return false;
+  let set = standIns.get(locale);
+  if (!set) {
+    const found = new Set<string>();
+    untranslated(ENGLISH, CATALOGUES[locale], found);
+    set = found;
+    standIns.set(locale, set);
+  }
+  return set.has(text);
+}

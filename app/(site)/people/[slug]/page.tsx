@@ -33,7 +33,7 @@ import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
 import { ogImageUrl } from "@/lib/media/url";
-import { translateRecords } from "@/lib/i18n/content";
+import { hasTranslatableFields, translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
 import { localizeHref } from "@/lib/i18n/locales";
@@ -366,7 +366,9 @@ export async function generateMetadata({
     title: person.name,
     description: personSummary(person),
     path: `/people/${person.slug}`,
-    recordInLanguage: (await translateRecords(getRequestLocale(), [person], RECORD_FIELDS.person))[0]?.translated ?? false,
+    recordInLanguage:
+      hasTranslatableFields(person, RECORD_FIELDS.person) &&
+      ((await translateRecords(getRequestLocale(), [person], RECORD_FIELDS.person))[0]?.translated ?? false),
     image: person.photo,
     type: "profile",
     keywords: person.researchInterests

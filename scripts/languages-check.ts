@@ -27,7 +27,7 @@ import { liveStatusWhere } from "../lib/content";
 import { livePublishable } from "../lib/content-live";
 import { closeDatabase as closeAppDatabase } from "../lib/db";
 import { needsTranslation, sourceKey } from "../lib/i18n/content";
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "../lib/i18n/locales";
+import { DEFAULT_LOCALE, LOCALES, localeTag, type Locale } from "../lib/i18n/locales";
 import { englishFallback, messagesFor, type MessageKey } from "../lib/i18n/messages";
 import { PERSON_GROUP_SLUGS } from "../lib/people/groups";
 import { listablePersonWhere } from "../lib/people/roster";
@@ -57,6 +57,7 @@ interface Probe {
   fields?: readonly (string | null | undefined)[];
   shown?: string | null;
   inEnglish?: boolean;
+  englishName?: string | null;
 }
 
 interface Expectation {
@@ -178,7 +179,7 @@ async function expectationFor(fields: readonly (string | null | undefined)[], sh
 
 async function probes(): Promise<Probe[]> {
   const live = livePublishable();
-  const [project, area, person, craft, post, event, album, publication, privacy, english] = await Promise.all([
+  const [project, area, person, craft, post, event, album, publication, privacy, english, category, tag] = await Promise.all([
     fixtureProject(),
     orm.ResearchArea.where(liveStatusWhere()).select("slug", "title", "summary").orderBy((row) => row.slug.asc()).first(),
     orm.Person.where(listablePersonWhere())
@@ -192,9 +193,11 @@ async function probes(): Promise<Probe[]> {
     orm.GalleryAlbum.where(liveStatusWhere()).select("slug", "title").orderBy((row) => row.slug.asc()).first(),
     orm.Publication.where(liveStatusWhere()).select("slug", "title").orderBy((row) => row.slug.asc()).first(),
     orm.Page.where({ slug: TRANSLATED_PAGE, deletedAt: null }).select("title", "seoTitle", "seoDescription").first(),
-    orm.Page.where({ slug: ENGLISH_PAGE, deletedAt: null }).select("title").first()
+    orm.Page.where({ slug: ENGLISH_PAGE, deletedAt: null }).select("title").first(),
+    orm.Category.select("slug", "name").orderBy((row) => row.slug.asc()).first(),
+    orm.Tag.select("slug", "name").orderBy((row) => row.slug.asc()).first()
   ]);
-  const missing = Object.entries({ project, area, person, craft, post, event, album, publication, privacy, english })
+  const missing = Object.entries({ project, area, person, craft, post, event, album, publication, privacy, english, category, tag })
     .filter(([, row]) => !row)
     .map(([name]) => name);
   if (missing.length > 0) throw new Error(`no record to check for: ${missing.join(", ")} (was --prepare run before the build?)`);
@@ -207,6 +210,8 @@ async function probes(): Promise<Probe[]> {
     { type: "list", kind: "interface", path: "/news", keys: ["news.deck"] },
     { type: "list", kind: "interface", path: "/events", keys: ["events.deck"] },
     { type: "list", kind: "interface", path: "/gallery", keys: ["gallery.deck"] },
+    { type: "news category", kind: "interface", path: `/news/category/${category?.slug}`, keys: ["news.crumb"], englishName: category?.name },
+    { type: "news tag", kind: "interface", path: `/news/tag/${tag?.slug}`, keys: ["news.crumb"], englishName: tag?.name },
     { type: "person group", kind: "interface", path: `/people/group/${group}`, keys: ["people.eyebrow"] },
     { type: "search", kind: "interface", path: "/search", keys: ["search.deck"] },
     { type: "a-z", kind: "interface", path: "/a-z", keys: ["az.title"] },
@@ -319,8 +324,24 @@ function textLang(doc: string, text: string): string | null {
   const start = doc.search(/<main[\s>]/i);
   const end = doc.lastIndexOf("</main>");
   if (start < 0 || end < 0) return null;
-  const at = doc.indexOf(escapeText(text.trim()), start);
-  return at >= 0 && at < end ? primary(langAt(doc, at)) : null;
+  const at = doc.indexOf(`>${escapeText(text.trim())}<`, start);
+  return at >= 0 && at < end ? primary(langAt(doc, at + 1)) : null;
+}
+
+function sitemapEntries(xml: string): Map<string, Set<string>> {
+  const entries = new Map<string, Set<string>>();
+  for (const block of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const body = block[1] ?? "";
+    const loc = /<loc>([^<]+)<\/loc>/.exec(body)?.[1];
+    if (!loc) continue;
+    const tags = [...body.matchAll(/hreflang="([^"]+)"/g)].map((match) => match[1] ?? "");
+    entries.set(new URL(loc, base).pathname, new Set(tags));
+  }
+  return entries;
+}
+
+function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  return a.size === b.size && [...a].every((value) => b.has(value));
 }
 
 function head(html: string) {
@@ -350,12 +371,20 @@ async function check(): Promise<void> {
   const list = await probes();
   const sitemap = await fetchText("/sitemap.xml");
   if (sitemap.status !== 200) failures.push(`/sitemap.xml answered ${sitemap.status}`);
-  const listed = new Set([...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1] ?? "", base).pathname));
+  const entries = sitemapEntries(sitemap.body);
+  const listed = new Set(entries.keys());
 
   for (const probe of list) {
     const expected =
       probe.kind === "record" && !probe.inEnglish ? await expectationFor(probe.fields ?? [], probe.shown) : { translatedIn: new Set<Locale>(), shownIn: new Map<Locale, string>() };
     const englishListed = listed.has(probe.path);
+    const wantTags = new Set<string>(
+      probe.kind === "interface"
+        ? [...LOCALES.map((code) => localeTag(code)), "x-default"]
+        : expected.translatedIn.size > 0
+          ? [localeTag(DEFAULT_LOCALE), ...[...expected.translatedIn].map((code) => localeTag(code)), "x-default"]
+          : []
+    );
     for (const locale of CHECKED) {
       const path = localized(probe.path, locale);
       const fail = (detail: string) => failures.push(`${probe.type} ${path}: ${detail}`);
@@ -394,6 +423,12 @@ async function check(): Promise<void> {
         else if (lang !== want) fail(`its record text is under lang="${lang}", expected ${want}`);
         notes.push(`record ${lang ?? "missing"}`);
       }
+      if (probe.englishName) {
+        const lang = textLang(doc, probe.englishName);
+        if (lang !== null && lang !== "en") fail(`its record name "${probe.englishName}" is under lang="${lang}", expected en`);
+        notes.push(`name ${lang ?? "missing"}`);
+        if (lang === null) fail(`its record name "${probe.englishName}" is not in <main>`);
+      }
       if (probe.path === `/${ENGLISH_PAGE}` || probe.path === `/${TRANSLATED_PAGE}`) {
         const lang = textLang(doc, BODY_TEXT);
         if (probe.path === `/${TRANSLATED_PAGE}` && lang === null) notes.push("body (studio copy)");
@@ -413,6 +448,10 @@ async function check(): Promise<void> {
         locale === DEFAULT_LOCALE ? englishListed : englishListed && (probe.kind === "interface" || translated) && !meta.noIndex;
       if (inSitemap !== wantListed) fail(inSitemap ? "is in the sitemap and should not be" : "is missing from the sitemap");
       if (probe.kind === "record" && locale === DEFAULT_LOCALE && !englishListed) fail("the English page is missing from the sitemap");
+      const tags = entries.get(path);
+      if (tags && !sameSet(tags, wantTags)) {
+        fail(`its sitemap alternates are [${[...tags].sort().join(" ")}], expected [${[...wantTags].sort().join(" ")}]`);
+      }
 
       notes.push(`canonical ${meta.canonical}`, `${meta.alternates} alternates`, `sitemap ${inSitemap ? "yes" : "no"}`);
       if (meta.noIndex) notes.push("noindex");

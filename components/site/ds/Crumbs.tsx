@@ -2,7 +2,7 @@ import "@/components/site/ds/design-system.css";
 
 import Link from "next/link";
 
-import { BreadcrumbJsonLd, type BreadcrumbItem } from "@/components/site/Breadcrumbs";
+import { BreadcrumbJsonLd, crumbLang, type BreadcrumbItem } from "@/components/site/Breadcrumbs";
 import { localizeHref } from "@/lib/i18n/locales";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { cn } from "@/lib/utils";
@@ -29,11 +29,11 @@ export function Crumbs({ items, label, className }: CrumbsProps) {
                 </span>
               ) : null}
               {index === lastIndex ? (
-                <b aria-current="page" lang={item.lang}>
+                <b aria-current="page" lang={crumbLang(item, locale)}>
                   {item.name}
                 </b>
               ) : (
-                <Link href={localizeHref(item.href, locale)} lang={item.lang}>
+                <Link href={localizeHref(item.href, locale)} lang={crumbLang(item, locale)}>
                   {item.name}
                 </Link>
               )}

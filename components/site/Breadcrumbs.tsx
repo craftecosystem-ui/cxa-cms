@@ -23,8 +23,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-import { localizeHref } from "@/lib/i18n/locales";
-import { getMessages } from "@/lib/i18n/messages";
+import { localizeHref, type Locale } from "@/lib/i18n/locales";
+import { getMessages, isEnglishStandIn } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -67,6 +67,10 @@ const SEPARATOR_CLASS: Record<BreadcrumbTone, string> = {
   dark: "text-white/40"
 };
 
+export function crumbLang(item: BreadcrumbItem, locale: Locale): "en" | undefined {
+  return item.lang ?? (isEnglishStandIn(locale, item.name) ? "en" : undefined);
+}
+
 export function Breadcrumbs({ items, tone = "light", className }: BreadcrumbsProps) {
   if (items.length === 0) return null;
 
@@ -88,11 +92,11 @@ export function Breadcrumbs({ items, tone = "light", className }: BreadcrumbsPro
             ) : null}
 
             {index === lastIndex ? (
-              <span aria-current="page" className={CURRENT_CLASS[tone]} lang={item.lang}>
+              <span aria-current="page" className={CURRENT_CLASS[tone]} lang={crumbLang(item, locale)}>
                 {item.name}
               </span>
             ) : (
-              <Link href={localizeHref(item.href, locale)} className={LINK_CLASS[tone]} lang={item.lang}>
+              <Link href={localizeHref(item.href, locale)} className={LINK_CLASS[tone]} lang={crumbLang(item, locale)}>
                 {item.name}
               </Link>
             )}

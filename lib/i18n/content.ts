@@ -181,9 +181,15 @@ export async function translateRecords<T extends object>(
   return records.map((record) => translateRecord(book, record, fields));
 }
 
+/** Whether a record has any field a language page would show translated: a person may have none. */
+export function hasTranslatableFields<T extends object>(record: T, fields: readonly (keyof T)[]): boolean {
+  return recordSources([record], fields).some((ref) => needsTranslation(String(ref.value)));
+}
+
 /**
  * For each record, the languages it reads whole in: one query for every language at once, then the
- * same test a page applies (`translateRecord`). The sitemap lists a record's language pages from this.
+ * same test a page applies (`translateRecord`). A record with nothing to translate reads in none, as
+ * its page says (`recordInLanguage`). The sitemap lists a record's language pages from this.
  */
 export async function translatedLocales<T extends object>(
   locales: readonly Locale[],
@@ -202,5 +208,9 @@ export async function translatedLocales<T extends object>(
     for (const row of rows) found.get(row.locale as Locale)?.set(row.sourceHash, { text: row.text, doc: row.doc });
   }
   const books = wanted.map((locale) => new TranslationBook(locale, found.get(locale) ?? new Map()));
-  return records.map((record) => books.filter((book) => translateRecord(book, record, fields).translated).map((book) => book.locale));
+  return records.map((record) =>
+    hasTranslatableFields(record, fields)
+      ? books.filter((book) => translateRecord(book, record, fields).translated).map((book) => book.locale)
+      : []
+  );
 }
