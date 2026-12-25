@@ -278,31 +278,34 @@ export function ResearchNetworkFigure({
       const translated = node.classList.contains("rn-alabel");
       keep.push({ x: node.offsetLeft - w / 2, y: translated ? node.offsetTop : node.offsetTop - h / 2, w, h, weight });
     };
-    const weightOf = (key: string) => (key === active ? 60 : key.startsWith("f") ? 3 : key.startsWith("p") ? 1.5 : 0.5);
+    const weightOf = (key: string) => (key === active ? 60 : key.startsWith("f") ? 3 : key.startsWith("p") ? 1.5 : 1.2);
     for (const key of lit ?? []) {
       const node = nodeRefs.current.get(key);
       if (node) boxOf(node, weightOf(key));
     }
-    canvas.querySelectorAll<HTMLElement>(".rn-alabel[data-lit]").forEach((node) => boxOf(node, 1));
+    canvas.querySelectorAll<HTMLElement>(".rn-alabel[data-lit]").forEach((node) => boxOf(node, 4));
     const clampX = (value: number) => Math.min(Math.max(value, 4), Math.max(4, width - cardWidth - 4));
     const clampY = (value: number) => Math.min(Math.max(value, 0), Math.max(0, height - cardHeight));
-    const near = reach * 0.72;
-    const options = [
-      { left: clampX(cx - cardWidth / 2), top: cy - reach - cardHeight },
-      { left: clampX(cx - cardWidth / 2), top: cy + reach },
-      { left: cx + reach, top: clampY(cy - cardHeight / 2) },
-      { left: cx - reach - cardWidth, top: clampY(cy - cardHeight / 2) },
-      { left: cx + near, top: cy - near - cardHeight },
-      { left: cx - near - cardWidth, top: cy - near - cardHeight },
-      { left: cx + near, top: cy + near },
-      { left: cx - near - cardWidth, top: cy + near }
-    ];
+    const options = [0, 64].flatMap((extra) => {
+      const far = reach + extra;
+      const near = far * 0.72;
+      return [
+        { left: clampX(cx - cardWidth / 2), top: cy - far - cardHeight },
+        { left: clampX(cx - cardWidth / 2), top: cy + far },
+        { left: cx + far, top: clampY(cy - cardHeight / 2) },
+        { left: cx - far - cardWidth, top: clampY(cy - cardHeight / 2) },
+        { left: cx + near, top: cy - near - cardHeight },
+        { left: cx - near - cardWidth, top: cy - near - cardHeight },
+        { left: cx + near, top: cy + near },
+        { left: cx - near - cardWidth, top: cy + near }
+      ].map((option) => ({ ...option, extra }));
+    });
     let best = options[0]!;
     let bestCost = Number.POSITIVE_INFINITY;
     options.forEach((option, index) => {
       const outside =
         Math.max(0, -option.left) + Math.max(0, option.left + cardWidth - width) + Math.max(0, -option.top) + Math.max(0, option.top + cardHeight - height);
-      let cost = outside * 400 + index;
+      let cost = outside * 400 + index + option.extra * 0.6;
       for (const box of keep) {
         const ox = Math.max(0, Math.min(option.left + cardWidth, box.x + box.w) - Math.max(option.left, box.x));
         const oy = Math.max(0, Math.min(option.top + cardHeight, box.y + box.h) - Math.max(option.top, box.y));
