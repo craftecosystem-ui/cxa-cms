@@ -15,6 +15,7 @@ import { ArrowUpRight, FlaskConical, MapPin } from "lucide-react";
 import { RichText } from "@/components/RichText";
 import { Artifact3D } from "@/components/site/Artifact3D";
 import { BeforeAfterSlider } from "@/components/site/BeforeAfterSlider";
+import { CraftTextCover } from "@/components/site/ds/CraftTextCover";
 import { MediaFrame } from "@/components/site/ds/MediaFrame";
 import { StageHero } from "@/components/site/ds/NightStage";
 import { LightboxTrigger, MediaLightboxProvider, type LightboxItem } from "@/components/site/MediaLightbox";
@@ -347,7 +348,16 @@ export default async function CraftPage({ params }: CraftPageProps) {
               sizes="(min-width: 1024px) 560px, 100vw"
               priority
             />
-          ) : undefined
+          ) : (
+            <CraftTextCover
+              name={name}
+              voice={record}
+              localName={craft.localName}
+              localNameLang={craft.localNameLang}
+              eyebrow={eyebrow ? eyebrow.name : t.eyebrow}
+              eyebrowLang={eyebrow ? eyebrow.lang : lang("craft.eyebrow")}
+            />
+          )
         }
       />
 
