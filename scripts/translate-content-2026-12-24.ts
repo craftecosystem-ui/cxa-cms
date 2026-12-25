@@ -69,7 +69,7 @@ import {
 import { descriptionSources, readDescription } from "../lib/i18n/descriptions";
 import { POST_PAGE_FIELDS } from "../lib/i18n/fields";
 import { LANGUAGES, TRANSLATED_PAGES, type LanguageCode, type PrefixedLocale } from "../lib/i18n/locales";
-import { fromParagraphMarkup, hasMarkup, paragraphMarkup, sameMarkup } from "../lib/i18n/paragraphs";
+import { fromParagraphMarkup, isMarkup, paragraphMarkup, sameMarkup } from "../lib/i18n/paragraphs";
 import { sectionStrings } from "../lib/i18n/sections";
 import { parseSectionData } from "../lib/sections/schema";
 import { brandingSettingsSchema, footerSettingsSchema } from "../lib/settings/schema";
@@ -4007,8 +4007,7 @@ for (const [english, translations] of Object.entries(NAVIGATION)) {
   NAVIGATION_TABLE.set(key, translations);
 }
 for (const [english, hi, bn] of ENTRIES) {
-  if (!hasMarkup(english)) continue;
-  if (!sameMarkup(english, english)) throw new Error(`"${english.slice(0, 60)}…" is not written in the table's form.`);
+  if (!isMarkup(english)) continue;
   const given: [string, string | undefined][] = [
     ["hi", hi],
     ["bn", bn],

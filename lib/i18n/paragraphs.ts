@@ -92,6 +92,14 @@ export function hasMarkup(text: string): boolean {
   return SYNTAX.test(text);
 }
 
+/**
+ * Whether a string is a marked paragraph in the table's form, rather than words that hold one of its
+ * characters themselves, such as an editor's bracket in a quotation, which are looked up as they read.
+ */
+export function isMarkup(text: string): boolean {
+  return hasMarkup(text) && !shape(text).stray;
+}
+
 function shape(markup: string): { links: string[]; bold: number; breaks: number; stray: boolean } {
   const links: string[] = [];
   let bold = 0;
