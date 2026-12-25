@@ -56,6 +56,7 @@ export const te: Translation<typeof en> = {
       one: "రచయితలలో {name} ఉన్న {count} ప్రచురణ.",
       other: "రచయితలలో {name} ఉన్న {count} ప్రచురణలు."
     },
+    publicationsAll: { one: "ఆ ఒక్క ప్రచురణను సూచికలో చూడండి", other: "మొత్తం {count} ప్రచురణలనూ సూచికలో చూడండి" },
     publicationsShown: "ఈ జాబితాలో {count} ప్రచురణలలో అన్నిటికంటే ఇటీవలి {shown} మాత్రమే ఉన్నాయి.",
     publicationsEvery: "{name} రచించిన అన్ని ప్రచురణలను చూడండి",
     view: "చూడండి",

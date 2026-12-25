@@ -41,6 +41,7 @@ export const hi: Translation<typeof en> = {
     remove: "यह फ़िल्टर हटाएँ",
     clear: "फ़िल्टर हटाएँ"
   },
+  bibtexAll: { one: "इस प्रकाशन के लिए BibTeX", other: "सभी {count} के लिए BibTeX" },
   bibtexFirst: "पहले {count} के लिए BibTeX",
   allHeading: "सभी प्रकाशन",
   yearCount: { one: "{count} प्रकाशन", other: "{count} प्रकाशन" },

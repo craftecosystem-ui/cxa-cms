@@ -56,6 +56,7 @@ export const or: Translation<typeof en> = {
       one: "{count}ଟି ପ୍ରକାଶନ, ଯେଉଁଥିରେ {name} ଜଣେ ଲେଖକ ଭାବରେ ଅଛନ୍ତି।",
       other: "{count}ଟି ପ୍ରକାଶନ, ଯେଉଁଥିରେ {name} ଜଣେ ଲେଖକ ଭାବରେ ଅଛନ୍ତି।"
     },
+    publicationsAll: { one: "ପ୍ରକାଶନ ସୂଚୀରେ ଏକମାତ୍ର ପ୍ରବିଷ୍ଟି", other: "ପ୍ରକାଶନ ସୂଚୀରେ ସମସ୍ତ {count}ଟି" },
     publicationsShown: "ଏହି ତାଲିକାରେ {count}ଟି ମଧ୍ୟରୁ ସର୍ବଶେଷ {shown}ଟି ଦେଖାଯାଉଛି।",
     publicationsEvery: "{name}ଙ୍କ ସମସ୍ତ ପ୍ରକାଶନ ଦେଖନ୍ତୁ",
     view: "ଦେଖନ୍ତୁ",

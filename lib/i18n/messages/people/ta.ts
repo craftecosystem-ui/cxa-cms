@@ -56,6 +56,10 @@ export const ta: Translation<typeof en> = {
       one: "எழுதியவர்களில் {name} இடம்பெறும் {count} வெளியீடு.",
       other: "எழுதியவர்களில் {name} இடம்பெறும் {count} வெளியீடுகள்."
     },
+    publicationsAll: {
+      one: "அட்டவணையில் உள்ள ஒரே வெளியீட்டைக் காண்க",
+      other: "அனைத்து {count} வெளியீடுகளையும் அட்டவணையில் காண்க"
+    },
     publicationsShown: "இந்தப் பட்டியலில் இருப்பவை {count} வெளியீடுகளில் மிக அண்மைய {shown} மட்டுமே.",
     publicationsEvery: "{name} எழுதிய அனைத்து வெளியீடுகளையும் காண்க",
     view: "காண்க",

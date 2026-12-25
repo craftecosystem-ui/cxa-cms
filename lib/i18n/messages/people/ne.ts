@@ -53,6 +53,7 @@ export const ne: Translation<typeof en> = {
     interests: "अनुसन्धान रुचिहरू",
     publications: "प्रकाशनहरू",
     publicationsCount: { one: "{name} लेखक रहेको {count} प्रकाशन।", other: "{name} लेखक रहेका {count} प्रकाशन।" },
+    publicationsAll: { one: "प्रकाशनहरूको सूचीमा एक मात्र प्रविष्टि", other: "प्रकाशनहरूको सूचीमा सबै {count}" },
     publicationsShown: "यो सूचीमा {count} मध्ये सबैभन्दा पछिल्ला {shown} देखाइएका छन्।",
     publicationsEvery: "{name} का सबै प्रकाशन हेर्नुहोस्",
     view: "हेर्नुहोस्",

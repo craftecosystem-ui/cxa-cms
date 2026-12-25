@@ -56,6 +56,7 @@ export const bn: Translation<typeof en> = {
       one: "{count}টি প্রকাশনা, যার লেখকদের মধ্যে {name} আছেন।",
       other: "{count}টি প্রকাশনা, যেগুলির লেখকদের মধ্যে {name} আছেন।"
     },
+    publicationsAll: { one: "প্রকাশনার তালিকায় একমাত্র এন্ট্রি", other: "প্রকাশনার তালিকায় সব {count}টি" },
     publicationsShown: "এই তালিকায় মোট {count}টির মধ্যে সবচেয়ে সাম্প্রতিক {shown}টি আছে।",
     publicationsEvery: "{name}-এর সব প্রকাশনা দেখুন",
     view: "দেখুন",

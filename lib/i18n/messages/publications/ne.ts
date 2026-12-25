@@ -41,6 +41,7 @@ export const ne: Translation<typeof en> = {
     remove: "यो फिल्टर हटाउनुहोस्",
     clear: "फिल्टर हटाउनुहोस्"
   },
+  bibtexAll: { one: "यस प्रकाशनका लागि BibTeX", other: "सबै {count} का लागि BibTeX" },
   bibtexFirst: "पहिलो {count} का लागि BibTeX",
   allHeading: "सबै प्रकाशनहरू",
   yearCount: { one: "{count} प्रकाशन", other: "{count} प्रकाशन" },

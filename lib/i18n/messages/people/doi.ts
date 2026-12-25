@@ -56,6 +56,7 @@ export const doi: Translation<typeof en> = {
       one: "{count} प्रकाशन, जिसदे लेखकें च {name} शामल न।",
       other: "{count} प्रकाशन, जिंदे लेखकें च {name} शामल न।"
     },
+    publicationsAll: { one: "प्रकाशनें दी सूची च इक्कै प्रविश्टी", other: "प्रकाशनें दी सूची च सारे {count}" },
     publicationsShown: "इस सूची च {count} चा सब्भै शा नमें {shown} न।",
     publicationsEvery: "{name} दे सारे प्रकाशन दिक्खो",
     view: "दिक्खो",

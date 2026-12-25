@@ -41,6 +41,7 @@ export const mai: Translation<typeof en> = {
     remove: "ई फिल्टर हटाउ",
     clear: "फिल्टर हटाउ"
   },
+  bibtexAll: { one: "एहि प्रकाशनक लेल BibTeX", other: "सभ {count} प्रकाशनक लेल BibTeX" },
   bibtexFirst: "पहिल {count} प्रकाशनक लेल BibTeX",
   allHeading: "सभ प्रकाशन",
   yearCount: { one: "{count} प्रकाशन", other: "{count} प्रकाशन" },

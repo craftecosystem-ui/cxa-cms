@@ -41,6 +41,7 @@ export const kok: Translation<typeof en> = {
     remove: "हो फिल्टर काडात",
     clear: "फिल्टर काडात"
   },
+  bibtexAll: { one: "ह्या प्रकाशना खातीर BibTeX", other: "सगळ्या {count} खातीर BibTeX" },
   bibtexFirst: "पयल्या {count} खातीर BibTeX",
   allHeading: "सगळीं प्रकाशनां",
   yearCount: { one: "{count} प्रकाशन", other: "{count} प्रकाशनां" },

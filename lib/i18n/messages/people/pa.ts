@@ -56,6 +56,7 @@ export const pa: Translation<typeof en> = {
       one: "{count} ਪ੍ਰਕਾਸ਼ਨ, ਜਿਸ ਦੇ ਲੇਖਕਾਂ ਵਿੱਚ {name} ਸ਼ਾਮਲ ਹਨ।",
       other: "{count} ਪ੍ਰਕਾਸ਼ਨ, ਜਿਨ੍ਹਾਂ ਦੇ ਲੇਖਕਾਂ ਵਿੱਚ {name} ਸ਼ਾਮਲ ਹਨ।"
     },
+    publicationsAll: { one: "ਪ੍ਰਕਾਸ਼ਨਾਂ ਦੀ ਸੂਚੀ ਵਿੱਚ ਇੱਕੋ-ਇੱਕ ਇੰਦਰਾਜ", other: "ਪ੍ਰਕਾਸ਼ਨਾਂ ਦੀ ਸੂਚੀ ਵਿੱਚ ਸਾਰੇ {count}" },
     publicationsShown: "ਇਸ ਸੂਚੀ ਵਿੱਚ {count} ਵਿੱਚੋਂ ਸਭ ਤੋਂ ਤਾਜ਼ਾ {shown} ਹਨ।",
     publicationsEvery: "{name} ਦੇ ਸਾਰੇ ਪ੍ਰਕਾਸ਼ਨ ਦੇਖੋ",
     view: "ਦੇਖੋ",

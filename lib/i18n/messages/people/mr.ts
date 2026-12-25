@@ -56,6 +56,7 @@ export const mr: Translation<typeof en> = {
       one: "{count} प्रकाशन, ज्याच्या लेखकांमध्ये {name} आहेत.",
       other: "{count} प्रकाशने, ज्यांच्या लेखकांमध्ये {name} आहेत."
     },
+    publicationsAll: { one: "प्रकाशनांच्या यादीतील एकमेव नोंद", other: "प्रकाशनांच्या यादीत सर्व {count}" },
     publicationsShown: "या यादीत {count} पैकी सर्वांत अलीकडील {shown} आहेत.",
     publicationsEvery: "{name} यांची सर्व प्रकाशने पाहा",
     view: "पाहा",
