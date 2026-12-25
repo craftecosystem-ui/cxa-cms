@@ -40,7 +40,9 @@ import { hi as researchHi } from "@/lib/i18n/messages/research/hi";
 import { bn as researchBn } from "@/lib/i18n/messages/research/bn";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { hi as sharedHi } from "@/lib/i18n/messages/shared/hi";
+import { hi as drawingsHi } from "@/lib/i18n/messages/drawings/hi";
 import { bn as sharedBn } from "@/lib/i18n/messages/shared/bn";
+import { bn as drawingsBn } from "@/lib/i18n/messages/drawings/bn";
 import { en as projectsEn } from "@/lib/i18n/messages/projects/en";
 import { en as publicationsEn } from "@/lib/i18n/messages/publications/en";
 import { en as newsEn } from "@/lib/i18n/messages/news/en";
@@ -76,6 +78,7 @@ import { as as newsletterMailAs } from "@/lib/i18n/messages/newsletterMail/as";
 import { as as peopleAs } from "@/lib/i18n/messages/people/as";
 import { as as researchAs } from "@/lib/i18n/messages/research/as";
 import { as as sharedAs } from "@/lib/i18n/messages/shared/as";
+import { as as drawingsAs } from "@/lib/i18n/messages/drawings/as";
 import { or as aboutOr } from "@/lib/i18n/messages/about/or";
 import { or as chromeOr } from "@/lib/i18n/messages/chrome/or";
 import { or as commonOr } from "@/lib/i18n/messages/common/or";
@@ -88,6 +91,7 @@ import { or as newsletterMailOr } from "@/lib/i18n/messages/newsletterMail/or";
 import { or as peopleOr } from "@/lib/i18n/messages/people/or";
 import { or as researchOr } from "@/lib/i18n/messages/research/or";
 import { or as sharedOr } from "@/lib/i18n/messages/shared/or";
+import { or as drawingsOr } from "@/lib/i18n/messages/drawings/or";
 import { mni as aboutMni } from "@/lib/i18n/messages/about/mni";
 import { mni as chromeMni } from "@/lib/i18n/messages/chrome/mni";
 import { mni as commonMni } from "@/lib/i18n/messages/common/mni";
@@ -100,6 +104,7 @@ import { mni as newsletterMailMni } from "@/lib/i18n/messages/newsletterMail/mni
 import { mni as peopleMni } from "@/lib/i18n/messages/people/mni";
 import { mni as researchMni } from "@/lib/i18n/messages/research/mni";
 import { mni as sharedMni } from "@/lib/i18n/messages/shared/mni";
+import { mni as drawingsMni } from "@/lib/i18n/messages/drawings/mni";
 import { ta as aboutTa } from "@/lib/i18n/messages/about/ta";
 import { ta as chromeTa } from "@/lib/i18n/messages/chrome/ta";
 import { ta as commonTa } from "@/lib/i18n/messages/common/ta";
@@ -164,6 +169,7 @@ import { mr as newsletterMailMr } from "@/lib/i18n/messages/newsletterMail/mr";
 import { mr as peopleMr } from "@/lib/i18n/messages/people/mr";
 import { mr as researchMr } from "@/lib/i18n/messages/research/mr";
 import { mr as sharedMr } from "@/lib/i18n/messages/shared/mr";
+import { mr as drawingsMr } from "@/lib/i18n/messages/drawings/mr";
 import { kok as aboutKok } from "@/lib/i18n/messages/about/kok";
 import { kok as chromeKok } from "@/lib/i18n/messages/chrome/kok";
 import { kok as commonKok } from "@/lib/i18n/messages/common/kok";
@@ -176,6 +182,7 @@ import { kok as newsletterMailKok } from "@/lib/i18n/messages/newsletterMail/kok
 import { kok as peopleKok } from "@/lib/i18n/messages/people/kok";
 import { kok as researchKok } from "@/lib/i18n/messages/research/kok";
 import { kok as sharedKok } from "@/lib/i18n/messages/shared/kok";
+import { kok as drawingsKok } from "@/lib/i18n/messages/drawings/kok";
 import { ne as aboutNe } from "@/lib/i18n/messages/about/ne";
 import { ne as chromeNe } from "@/lib/i18n/messages/chrome/ne";
 import { ne as commonNe } from "@/lib/i18n/messages/common/ne";
@@ -188,6 +195,7 @@ import { ne as newsletterMailNe } from "@/lib/i18n/messages/newsletterMail/ne";
 import { ne as peopleNe } from "@/lib/i18n/messages/people/ne";
 import { ne as researchNe } from "@/lib/i18n/messages/research/ne";
 import { ne as sharedNe } from "@/lib/i18n/messages/shared/ne";
+import { ne as drawingsNe } from "@/lib/i18n/messages/drawings/ne";
 import { sa as aboutSa } from "@/lib/i18n/messages/about/sa";
 import { sa as chromeSa } from "@/lib/i18n/messages/chrome/sa";
 import { sa as commonSa } from "@/lib/i18n/messages/common/sa";
@@ -200,6 +208,7 @@ import { sa as newsletterMailSa } from "@/lib/i18n/messages/newsletterMail/sa";
 import { sa as peopleSa } from "@/lib/i18n/messages/people/sa";
 import { sa as researchSa } from "@/lib/i18n/messages/research/sa";
 import { sa as sharedSa } from "@/lib/i18n/messages/shared/sa";
+import { sa as drawingsSa } from "@/lib/i18n/messages/drawings/sa";
 import { gu as aboutGu } from "@/lib/i18n/messages/about/gu";
 import { gu as chromeGu } from "@/lib/i18n/messages/chrome/gu";
 import { gu as commonGu } from "@/lib/i18n/messages/common/gu";
@@ -374,7 +383,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailHi,
     people: peopleHi,
     research: researchHi,
-    shared: sharedHi
+    shared: sharedHi,
+    drawings: drawingsHi
   },
   bn: {
     about: aboutBn,
@@ -388,7 +398,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailBn,
     people: peopleBn,
     research: researchBn,
-    shared: sharedBn
+    shared: sharedBn,
+    drawings: drawingsBn
   },
   mr: {
     about: aboutMr,
@@ -402,7 +413,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailMr,
     people: peopleMr,
     research: researchMr,
-    shared: sharedMr
+    shared: sharedMr,
+    drawings: drawingsMr
   },
   kok: {
     about: aboutKok,
@@ -416,7 +428,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailKok,
     people: peopleKok,
     research: researchKok,
-    shared: sharedKok
+    shared: sharedKok,
+    drawings: drawingsKok
   },
   ne: {
     about: aboutNe,
@@ -430,7 +443,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailNe,
     people: peopleNe,
     research: researchNe,
-    shared: sharedNe
+    shared: sharedNe,
+    drawings: drawingsNe
   },
   sa: {
     about: aboutSa,
@@ -444,7 +458,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailSa,
     people: peopleSa,
     research: researchSa,
-    shared: sharedSa
+    shared: sharedSa,
+    drawings: drawingsSa
   },
   gu: {
     about: aboutGu,
@@ -638,7 +653,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailAs,
     people: peopleAs,
     research: researchAs,
-    shared: sharedAs
+    shared: sharedAs,
+    drawings: drawingsAs
   },
   or: {
     about: aboutOr,
@@ -652,7 +668,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailOr,
     people: peopleOr,
     research: researchOr,
-    shared: sharedOr
+    shared: sharedOr,
+    drawings: drawingsOr
   },
   mni: {
     about: aboutMni,
@@ -666,7 +683,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailMni,
     people: peopleMni,
     research: researchMni,
-    shared: sharedMni
+    shared: sharedMni,
+    drawings: drawingsMni
   },
   sat: {
     about: aboutSat,

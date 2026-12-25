@@ -39,5 +39,12 @@ export const mni: Translation<typeof en> = {
   telephone: "ꯇꯦꯂꯤꯐꯣꯟ",
   getInTouch: "ꯄꯥꯎ ꯐꯥꯎꯅꯕꯤꯌꯨ",
   seeMap: "ꯃꯦꯞ ꯌꯦꯡꯕꯤꯌꯨ",
-  explore: "ꯀꯦꯟꯗ꯭ꯔ ꯌꯦꯡꯁꯤꯟꯕꯤꯌꯨ"
+  explore: "ꯀꯦꯟꯗ꯭ꯔ ꯌꯦꯡꯁꯤꯟꯕꯤꯌꯨ",
+  page: {
+    platesTitle: "ꯈꯣꯝꯖꯤꯟꯕꯗꯥ ꯂꯩꯕꯥ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯁꯤꯡ",
+    platesCta: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯥ ꯌꯦꯡꯁꯤꯟꯕꯥ ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ",
+    factPeople: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯃꯤꯑꯣꯢꯁꯤꯡ",
+    factEvents: "ꯄꯥꯡꯊꯣꯛꯂꯕꯥ ꯊꯧꯔꯝꯁꯤꯡ",
+    everyone: "{label} · {count}"
+  }
 };
