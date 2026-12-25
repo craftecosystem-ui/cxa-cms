@@ -1,6 +1,7 @@
 import "@/components/site/ds/design-system.css";
 
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { JsonValue } from "@prisma/orm-framework/contract";
@@ -15,7 +16,10 @@ import { Pager } from "@/components/site/ds/Pager";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
+import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
+import { lineSources, maybeLine } from "@/lib/i18n/lines";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -36,7 +40,7 @@ const EAGER_CARDS = 3;
 
 const albumCardSelect = db.orm.public.GalleryAlbum.fragment((albums) =>
   albums
-    .select("id", "slug", "title", "category", "location", "happenedOn", "coverId", "coverScreens", "spineId", "spineScreens")
+    .select("id", "slug", "title", "description", "category", "location", "happenedOn", "coverId", "coverScreens", "spineId", "spineScreens")
     .include("cover", (cover) => cover.with(MEDIA_IMAGE))
     .include("spine", (spine) => spine.with(MEDIA_IMAGE))
     .include("items", (items) =>
@@ -92,9 +96,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const type = one(params.category);
   const year = one(params.year);
   const page = pageFrom(params.page);
+  const typeName = type ? maybeLine(await loadTranslations(getRequestLocale(), lineSources([type])), type)?.text : null;
 
   return pageMetadata({
-    title: type ? fill(text.metaTitleType, { name: type }) : page > 1 ? fill(text.metaTitlePage, { page }) : text.metaTitle,
+    title: typeName ? fill(text.metaTitleType, { name: typeName }) : page > 1 ? fill(text.metaTitlePage, { page }) : text.metaTitle,
     description: text.metaDescription,
     path: page > 1 ? `/gallery?page=${page}` : "/gallery",
     noIndex: type !== null || year !== null,
@@ -179,7 +184,16 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
     framingOf(album.spineScreens),
     ...album.items.map((item) => framingOf(item.assetScreens))
   ]);
-  const alternates = await framingAssets(framingOf(lead?.coverScreens), ...framings);
+  const [alternates, book] = await Promise.all([
+    framingAssets(framingOf(lead?.coverScreens), ...framings),
+    loadTranslations(locale, [
+      ...recordSources(albums, RECORD_FIELDS.galleryAlbum),
+      ...lineSources(albums.map((album) => album.location)),
+      ...lineSources(calendar.map((album) => album.category)),
+      ...recordSources(lead ? [lead] : [], ["title"])
+    ])
+  ]);
+  const leadTitle = lead ? translateRecord(book, lead, ["title"]) : null;
 
   const tilesOf = (album: AlbumCard): Tile[] => {
     const tiles: Tile[] = [];
@@ -221,7 +235,10 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
       allLang: lang("gallery.filters.all"),
       allCount: calendar.length,
       value: type,
-      options: types.map((value) => ({ value, label: value, count: typeCounts.get(value) ?? 0, lang: record.lang }))
+      options: types.map((value) => {
+        const name = maybeLine(book, value);
+        return { value, label: name?.text ?? value, count: typeCounts.get(value) ?? 0, lang: name?.english ? record.lang : undefined };
+      })
     });
   }
   if (years.length > 1) {
@@ -274,7 +291,11 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
               picture={pictureFromMap(lead.coverId, framingOf(lead.coverScreens), withBaseAsset(alternates, lead.coverId, lead.cover))}
               ratio="a43"
               credit={
-                <span {...record}>{leadMonth ? fill(text.heroCaption, { title: lead.title, month: leadMonth }) : lead.title}</span>
+                <span {...voiceOf(locale, !(leadTitle?.translated ?? true))}>
+                  {leadMonth
+                    ? fill(text.heroCaption, { title: leadTitle?.value.title ?? lead.title, month: leadMonth })
+                    : (leadTitle?.value.title ?? lead.title)}
+                </span>
               }
               sizes="(min-width: 1024px) 560px, 100vw"
               priority
@@ -338,12 +359,14 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
                 {albums.map((album, index) => {
                   const tiles = tilesOf(album);
                   const counts = tally.get(album.id) ?? { stills: 0, films: 0 };
+                  const shown = translateRecord(book, album, RECORD_FIELDS.galleryAlbum);
+                  const place = maybeLine(book, album.location);
                   const meta = [
                     albumMonth(locale, album.happenedOn),
-                    album.location?.trim() || null,
+                    place ? <span {...place.voice}>{place.text}</span> : null,
                     counts.stills > 0 ? plural(locale, text.photographs, counts.stills) : null,
                     counts.films > 0 ? plural(locale, text.films, counts.films) : null
-                  ].filter((part): part is string => part !== null);
+                  ].filter((part) => part !== null);
                   return (
                     <li key={album.id}>
                       <Link className="ds-albumc" href={localizeHref(`/gallery/${album.slug}`, locale)}>
@@ -384,10 +407,19 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
                           </div>
                         </div>
                         <div className="ds-stack ds-g8">
-                          <h3 className="ds-h3" {...record}>
-                            {album.title}
+                          <h3 className="ds-h3" {...voiceOf(locale, !shown.translated)}>
+                            {shown.value.title}
                           </h3>
-                          {meta.length > 0 ? <p className="ds-meta">{meta.join(" · ")}</p> : null}
+                          {meta.length > 0 ? (
+                            <p className="ds-meta">
+                              {meta.map((part, position) => (
+                                <Fragment key={position}>
+                                  {position > 0 ? " · " : null}
+                                  {part}
+                                </Fragment>
+                              ))}
+                            </p>
+                          ) : null}
                         </div>
                       </Link>
                     </li>

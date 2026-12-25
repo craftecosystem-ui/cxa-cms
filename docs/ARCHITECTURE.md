@@ -1029,8 +1029,8 @@ pages. Headings, labels, buttons and messages come from the catalogue (`lib/i18n
 still pending in a language shows its English under `lang="en"` (`englishFallback`). Record fields go
 through `translateRecords` (`lib/i18n/content.ts`): a record whose fields are not all translated
 shows whole in English, its fields under `lang="en"` (`voiceOf`, the shared cards' `roleInEnglish` and
-`tagLang`). A record type with no translated fields (gallery albums, publications) is always English
-inside the translated page.
+`tagLang`). A record type with no translated fields (publications) is always English inside the
+translated page.
 
 A record's description is a unit of its own (`lib/i18n/descriptions.ts`): a project's, a news
 article's text, an event's, and a research area's with its At a glance card. It is never one of the record's fields, so a page keeps its translated
@@ -1304,8 +1304,9 @@ false)` opts a field out (a download category, a region slug). Records have a sh
 `lib/i18n/fields.ts`: a person's designation and department (never the name), a research area's title
 and summary, a project's title, tagline and summary, a news article's title, subtitle and excerpt (its
 own page adds its search title and description, `POST_PAGE_FIELDS`), an event's title, subtitle and
-summary, each session of its programme (title and detail) and each speaker's role, a craft's name and
-summary, a region's name, a menu label and a page's title and description. A project's, an article's,
+summary, each session of its programme (title and detail) and each speaker's role, a gallery album's
+title and description (its collection, place, credit and tags each looked up on their own), a craft's
+name and summary, a region's name, a menu label and a page's title and description. A project's, an article's,
 an event's and an area's description are looked up beside them, each as a unit of its own (§8.2), and so
 is each picture's caption and description. A person's biography is a description too (its rich text, or
 its plain column for a profile with no rich text), and their research interests are one list, whole or
@@ -1323,9 +1324,10 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
 - The craft explorer block stays English whole, because its cards carry schools, materials and dates
   with no translated fields; so do the form and document embeds, whose notices are not translated.
   The Craft explorer page itself is translated (§8.2).
-- A project, news or events showcase translates its own cards, each whole or marked `lang="en"`, as
-  its listing page does, with its dates in the page's language. A block listing publications, files or
-  albums stays English while it has rows to show, because those records have no translated fields.
+- A project, news, events or gallery block translates its own cards and pictures, each whole or marked
+  `lang="en"`, as its listing page does, with its dates in the page's language. A block listing
+  publications or files stays English while it has rows to show, because those records have no
+  translated fields.
 - A block's site links (every `link()` field) point at the page's language, translated block or not:
   `/about` becomes `/hi/about` on a Hindi page. So does a link to a page of the site inside rich
   text or an MDX article (`localizeContentHref`); a link to another site, an address already naming
@@ -1369,8 +1371,9 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
 menus, the tagline and footer, people's roles, research areas with their descriptions and At a glance
 cards, people's biographies and research interests, projects with their descriptions, news articles
 with their text and cover captions, events with their descriptions, programmes, speakers' roles and
-picture captions, crafts with their descriptions, origin notes, materials and techniques, and regions,
-each with its English
+picture captions, crafts with their descriptions, origin notes, materials and techniques, gallery
+albums with their collections, places, credits, tags and picture captions, the picture captions of
+projects and crafts, and regions, each with its English
 read-only beside a field for each served language, with coverage counts per language and a "missing
 only" filter. "Translate this block" in the page builder opens it at that block. Every save goes through
 `route()` and is audited like any other write.

@@ -14,11 +14,14 @@ import { ShareButtons } from "@/components/site/ds/ShareButtons";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
+import { listSources, loadTranslations, recordSources, translateList, translateRecord } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
+import { lineSources, maybeLine } from "@/lib/i18n/lines";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
-import { voiceOf } from "@/lib/i18n/voice";
+import { voiceOf, type Voice } from "@/lib/i18n/voice";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_FIGURE, MEDIA_IMAGE } from "@/lib/media/select";
@@ -110,6 +113,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!album) {
     return pageMetadata({ title: text.album.notFound, path: `/gallery/${slug}`, noIndex: true });
   }
+  const book = await loadTranslations(locale, [
+    ...recordSources([album], RECORD_FIELDS.galleryAlbum),
+    ...lineSources([album.location])
+  ]);
+  const shown = translateRecord(book, album, RECORD_FIELDS.galleryAlbum);
+  const title = shown.value.title;
 
   const films = album.items.filter((item) => item.asset !== null && isVideoObjectKey(item.asset.objectKey)).length;
   const stills = album.items.length - films;
@@ -120,16 +129,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .filter((part): part is string => part !== null)
     .join(", ");
   const description =
-    album.description?.trim() ||
-    [counted ? fill(text.album.metaDescription, { counted, title: album.title }) : album.title, album.location?.trim() || null, albumDate(locale, album.happenedOn)]
+    shown.value.description?.trim() ||
+    [counted ? fill(text.album.metaDescription, { counted, title }) : title, maybeLine(book, album.location)?.text ?? null, albumDate(locale, album.happenedOn)]
       .filter((part): part is string => typeof part === "string" && part.length > 0)
       .join(" · ");
 
   return pageMetadata({
-    title: album.title,
+    title,
     description,
     path: `/gallery/${slug}`,
-    recordInLanguage: false,
+    recordInLanguage: shown.translated,
     image: album.cover,
     type: "article",
     publishedTime: album.publishedAt,
@@ -152,7 +161,6 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
   const words = text.album;
   const lang = (key: MessageKey) => englishFallback(locale, key);
   const count = (value: number) => formatCount(locale, value);
-  const record = voiceOf(locale, true);
 
   const album = {
     ...found,
@@ -166,26 +174,49 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
   const stills = album.items.filter((item) => !isVideoObjectKey(item.asset.objectKey));
 
   const framings = stills.map((item) => (item.assetScreens ?? null) as unknown as ScreenFraming | null);
-  const alternates = await framingAssets(...framings);
+  const [alternates, book] = await Promise.all([
+    framingAssets(...framings),
+    loadTranslations(locale, [
+      ...recordSources([album], RECORD_FIELDS.galleryAlbum),
+      ...lineSources([album.category, album.location, album.credit]),
+      ...listSources([album.tags]),
+      ...lineSources(album.items.flatMap((item) => [item.caption, item.asset.caption, item.asset.altText]))
+    ])
+  ]);
+  const shown = translateRecord(book, album, RECORD_FIELDS.galleryAlbum);
+  const record = voiceOf(locale, !shown.translated);
+  const title = shown.value.title;
+  const description = shown.value.description?.trim() || null;
+  const category = maybeLine(book, album.category);
+  const location = maybeLine(book, album.location);
+  const credit = maybeLine(book, album.credit);
+  const tags = translateList(book, album.tags);
+  const tagVoice = voiceOf(locale, !tags.translated);
+  const names = voiceOf(locale, true);
+  const lineOf = (...values: (string | null | undefined)[]) => maybeLine(book, values.find((value) => value?.trim()));
   const pictures = stills.map((item, index) =>
     pictureFromMap(item.assetId, framings[index] ?? null, withBaseAsset(alternates, item.assetId, item.asset))
   );
 
-  const lightbox: LightboxItem[] = stills.map((item) => ({
-    id: item.id,
-    objectKey: item.asset.objectKey,
-    width: item.asset.width,
-    height: item.asset.height,
-    altText: item.asset.altText,
-    blurDataUrl: item.asset.blurDataUrl,
-    cropX: item.asset.cropX ?? null,
-    cropY: item.asset.cropY ?? null,
-    cropWidth: item.asset.cropWidth ?? null,
-    cropHeight: item.asset.cropHeight ?? null,
-    variants: item.asset.variants,
-    caption: item.caption?.trim() || item.asset.caption?.trim() || item.asset.altText?.trim() || null,
-    credit: item.asset.credit?.trim() || album.credit?.trim() || null
-  }));
+  const lightbox: LightboxItem[] = stills.map((item) => {
+    const caption = lineOf(item.caption, item.asset.caption, item.asset.altText);
+    return {
+      id: item.id,
+      objectKey: item.asset.objectKey,
+      width: item.asset.width,
+      height: item.asset.height,
+      altText: lineOf(item.asset.altText)?.text ?? item.asset.altText,
+      blurDataUrl: item.asset.blurDataUrl,
+      cropX: item.asset.cropX ?? null,
+      cropY: item.asset.cropY ?? null,
+      cropWidth: item.asset.cropWidth ?? null,
+      cropHeight: item.asset.cropHeight ?? null,
+      variants: item.asset.variants,
+      caption: caption?.text ?? null,
+      captionLang: caption?.english ? "en" : undefined,
+      credit: item.asset.credit?.trim() || credit?.text || null
+    };
+  });
 
   const spans = spansFor(stills.length);
   const counted = [
@@ -193,13 +224,13 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
     films.length > 0 ? plural(locale, text.films, films.length) : null
   ].filter((part): part is string => part !== null);
 
-  const facts: { term: string; key: MessageKey; value: string; recordValue?: boolean }[] = [];
-  if (album.category?.trim()) facts.push({ term: words.collection, key: "gallery.album.collection", value: album.category.trim(), recordValue: true });
-  if (album.location?.trim()) facts.push({ term: words.place, key: "gallery.album.place", value: album.location.trim(), recordValue: true });
+  const facts: { term: string; key: MessageKey; value: string; voice?: Voice }[] = [];
+  if (category) facts.push({ term: words.collection, key: "gallery.album.collection", value: category.text, voice: category.voice });
+  if (location) facts.push({ term: words.place, key: "gallery.album.place", value: location.text, voice: location.voice });
   if (when) facts.push({ term: words.date, key: "gallery.album.date", value: when });
   if (stills.length > 0) facts.push({ term: words.photographs, key: "gallery.album.photographs", value: count(stills.length) });
   if (films.length > 0) facts.push({ term: words.filmsCount, key: "gallery.album.filmsCount", value: count(films.length) });
-  if (album.credit?.trim()) facts.push({ term: words.credit, key: "gallery.album.credit", value: album.credit.trim(), recordValue: true });
+  if (credit) facts.push({ term: words.credit, key: "gallery.album.credit", value: credit.text, voice: credit.voice });
 
   return (
     <div className="ds-page">
@@ -210,13 +241,13 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
             items={[
               { name: messages.common.home, href: "/" },
               { name: text.crumb, href: "/gallery" },
-              { name: album.title, href: path, lang: record.lang }
+              { name: title, href: path, lang: record.lang }
             ]}
           />
           <div className="ds-stack ds-g20">
-            {album.category?.trim() ? (
-              <p className="ds-eyebrow" {...record}>
-                {album.category.trim()}
+            {category ? (
+              <p className="ds-eyebrow" {...category.voice}>
+                {category.text}
               </p>
             ) : (
               <p className="ds-eyebrow" lang={lang("gallery.album.eyebrow")}>
@@ -224,11 +255,11 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
               </p>
             )}
             <h1 id="album-title" className="ds-h1 ds-measure-wide" {...record}>
-              {album.title}
+              {title}
             </h1>
-            {album.description?.trim() ? (
+            {description ? (
               <p className="ds-deck" {...record}>
-                {album.description.trim()}
+                {description}
               </p>
             ) : null}
           </div>
@@ -239,10 +270,10 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
                 <time dateTime={album.happenedOn.toISOString().slice(0, 10)}>{when}</time>
               </span>
             ) : null}
-            {album.location?.trim() ? (
+            {location ? (
               <span className="ds-row ds-g8">
                 <MapPin aria-hidden="true" className="ds-ic is-sm" />
-                <span {...record}>{album.location.trim()}</span>
+                <span {...location.voice}>{location.text}</span>
               </span>
             ) : null}
             {counted.length > 0 ? (
@@ -258,7 +289,7 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
       <section className="ds-band ds-album-band" aria-labelledby="album-photographs">
         <div className="ds-wrap">
           <h2 id="album-photographs" className="ds-sr" lang={lang("gallery.album.photographsOf")}>
-            {fill(words.photographsOf, { title: album.title })}
+            {fill(words.photographsOf, { title })}
           </h2>
 
           {album.items.length === 0 ? (
@@ -273,22 +304,22 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
           {stills.length > 0 ? (
             <MediaLightboxProvider
               items={lightbox}
-              label={album.title}
+              label={title}
               strings={{ ...messages.shared.lightbox, lang: lang("shared.lightbox.viewer") }}
             >
               <ul className="ds-masonry">
                 {stills.map((item, index) => {
                   const span = spans[index] ?? "m4x2";
                   const kind = kindOf(item.presentation);
-                  const described = item.asset.altText?.trim() || item.caption?.trim() || item.asset.caption?.trim() || "";
+                  const described = lineOf(item.asset.altText, item.caption, item.asset.caption)?.text ?? "";
                   const label = described
                     ? fill(words.openImageDescribed, { n: count(index + 1), count: count(stills.length), text: described })
                     : fill(words.openImage, { n: count(index + 1), count: count(stills.length) });
                   const alt =
-                    item.asset.altText?.trim() ||
+                    lineOf(item.asset.altText)?.text ||
                     (kind
-                      ? fill(words.stillAlt, { kind: words.kinds[kind].toLowerCase(), title: album.title })
-                      : fill(words.photoAlt, { title: album.title }));
+                      ? fill(words.stillAlt, { kind: words.kinds[kind].toLowerCase(), title })
+                      : fill(words.photoAlt, { title }));
                   return (
                     <li key={item.id} className={`ds-tile-b ds-${span}`}>
                       <div className="ds-media">
@@ -325,7 +356,9 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
               </h2>
               <div className="ds-grid is-top">
                 {films.map((item, index) => {
-                  const described = item.asset.altText?.trim() || item.caption?.trim() || item.asset.caption?.trim() || "";
+                  const described = lineOf(item.asset.altText, item.caption, item.asset.caption)?.text ?? "";
+                  const note = maybeLine(book, item.caption);
+                  const filmCredit = item.asset.credit?.trim() || null;
                   return (
                     <div key={item.id} className={films.length === 1 ? "ds-c8" : "ds-c6"}>
                       <VideoPlayer
@@ -333,14 +366,16 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
                         title={
                           described ||
                           (films.length === 1
-                            ? fill(words.filmOne, { title: album.title })
-                            : fill(words.filmOf, { n: count(index + 1), count: count(films.length), title: album.title }))
+                            ? fill(words.filmOne, { title })
+                            : fill(words.filmOf, { n: count(index + 1), count: count(films.length), title }))
                         }
                         settings={attachedFilmSettings()}
                       />
-                      {item.caption?.trim() || item.asset.credit?.trim() ? (
-                        <p className="ds-meta ds-film-note" {...record}>
-                          {[item.caption?.trim(), item.asset.credit?.trim()].filter(Boolean).join(" · ")}
+                      {note || filmCredit ? (
+                        <p className="ds-meta ds-film-note">
+                          {note ? <span {...note.voice}>{note.text}</span> : null}
+                          {note && filmCredit ? " · " : null}
+                          {filmCredit ? <span {...names}>{filmCredit}</span> : null}
                         </p>
                       ) : null}
                     </div>
@@ -360,19 +395,19 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
                   {facts.map((fact) => (
                     <Fragment key={fact.key}>
                       <dt lang={lang(fact.key)}>{fact.term}</dt>
-                      <dd {...(fact.recordValue ? record : {})}>{fact.value}</dd>
+                      <dd {...(fact.voice ?? {})}>{fact.value}</dd>
                     </Fragment>
                   ))}
                 </dl>
               ) : null}
-              {album.tags.length > 0 ? (
+              {tags.value.length > 0 ? (
                 <div className="ds-stack ds-g8">
                   <span className="ds-label" lang={lang("gallery.album.tags")}>
                     {words.tags}
                   </span>
                   <ul className="ds-row ds-g8 ds-wrapr ds-tag-list">
-                    {album.tags.map((tag) => (
-                      <li key={tag} className="ds-badge is-line" {...record}>
+                    {tags.value.map((tag) => (
+                      <li key={tag} className="ds-badge is-line" {...tagVoice}>
                         {tag}
                       </li>
                     ))}
@@ -383,8 +418,8 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
             <div className="ds-c7 ds-stack ds-g24 ds-album-side">
               <ShareButtons
                 url={absoluteUrl(path)}
-                title={album.title}
-                text={album.description?.trim() || counted.join(" · ") || album.title}
+                title={title}
+                text={description || counted.join(" · ") || title}
                 headingId="album-share"
                 strings={{ ...messages.shared.share, lang: lang("shared.share.heading") }}
               />

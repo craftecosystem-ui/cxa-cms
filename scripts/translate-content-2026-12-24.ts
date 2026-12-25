@@ -4116,6 +4116,21 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     close(unit);
   };
 
+  /** Each picture's caption and description, each a unit of its own, as a lightbox reads them. */
+  const pictures = (
+    name: string,
+    items: readonly { caption: string | null; asset: { caption: string | null; altText: string | null } | null }[]
+  ): void => {
+    for (const item of items) {
+      const caption: Unit = { name: `${name} (picture caption)`, hashes: [] };
+      addText(caption, item.caption ?? item.asset?.caption, `${name} picture caption`);
+      close(caption);
+      const alt: Unit = { name: `${name} (picture description)`, hashes: [] };
+      addText(alt, item.asset?.altText, `${name} picture description`);
+      close(alt);
+    }
+  };
+
   const pages = await db.orm.public.Page.where({ deletedAt: null })
     .where((page) => page.slug.in(KEY_PAGES))
     .orderBy((page) => page.slug.asc())
@@ -4181,6 +4196,12 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     .orderBy([(row) => row.sortOrder.asc(), (row) => row.slug.asc()])
     .select("slug", "title", "tagline", "summary", "body")
     .include("members", (members) => members.orderBy((row) => row.position.asc()).select("role"))
+    .include("media", (media) =>
+      media
+        .orderBy((item) => item.position.asc())
+        .select("assetId", "caption", "assetScreens")
+        .include("asset", (asset) => asset.select("caption", "altText"))
+    )
     .all()) {
     const unit: Unit = { name: `project ${project.slug}`, hashes: [] };
     addText(unit, project.title, `project ${project.slug} title`);
@@ -4191,6 +4212,7 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     const roles: Unit = { name: `project ${project.slug} (team roles)`, hashes: [] };
     for (const member of project.members) addText(roles, member.role, `project ${project.slug} role`);
     close(roles);
+    pictures(`project ${project.slug}`, project.media);
   }
   for (const post of await db.orm.public.Post.where(LIVE)
     .orderBy((row) => row.slug.asc())
@@ -4236,18 +4258,17 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
       addText(role, entry.role, `event ${event.slug} speaker role`);
       close(role);
     }
-    for (const item of event.media) {
-      const caption: Unit = { name: `event ${event.slug} (picture caption)`, hashes: [] };
-      addText(caption, item.caption ?? item.asset?.caption, `event ${event.slug} picture caption`);
-      close(caption);
-      const alt: Unit = { name: `event ${event.slug} (picture description)`, hashes: [] };
-      addText(alt, item.asset?.altText, `event ${event.slug} picture description`);
-      close(alt);
-    }
+    pictures(`event ${event.slug}`, event.media);
   }
   for (const craft of await db.orm.public.Craft.where(LIVE)
     .orderBy((row) => row.name.asc())
     .select("slug", "name", "summary", "originNote", "body", "materials", "techniques")
+    .include("media", (media) =>
+      media
+        .orderBy((item) => item.position.asc())
+        .select("assetId", "caption", "assetScreens")
+        .include("asset", (asset) => asset.select("caption", "altText"))
+    )
     .all()) {
     const unit: Unit = { name: `craft ${craft.slug}`, hashes: [] };
     addText(unit, craft.name, `craft ${craft.slug} name`);
@@ -4265,6 +4286,35 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
       for (const value of values ?? []) addText(list, value, `craft ${craft.slug} ${column}`);
       close(list);
     }
+    pictures(`craft ${craft.slug}`, craft.media);
+  }
+  for (const album of await db.orm.public.GalleryAlbum.where(LIVE)
+    .orderBy((row) => row.slug.asc())
+    .select("slug", "title", "description", "category", "location", "credit", "tags")
+    .include("items", (items) =>
+      items
+        .orderBy((item) => item.position.asc())
+        .select("assetId", "caption", "assetScreens")
+        .include("asset", (asset) => asset.select("caption", "altText"))
+    )
+    .all()) {
+    const unit: Unit = { name: `album ${album.slug}`, hashes: [] };
+    addText(unit, album.title, `album ${album.slug} title`);
+    addText(unit, album.description, `album ${album.slug} description`);
+    close(unit);
+    for (const [field, value] of [
+      ["collection", album.category],
+      ["place", album.location],
+      ["credit", album.credit]
+    ] as const) {
+      const line: Unit = { name: `album ${album.slug} (${field})`, hashes: [] };
+      addText(line, value, `album ${album.slug} ${field}`);
+      close(line);
+    }
+    const tags: Unit = { name: `album ${album.slug} (tags)`, hashes: [] };
+    for (const tag of album.tags ?? []) addText(tags, tag, `album ${album.slug} tag`);
+    close(tags);
+    pictures(`album ${album.slug}`, album.items);
   }
   for (const region of await db.orm.public.CraftRegion.orderBy((row) => row.name.asc()).select("slug", "name").all()) {
     const unit: Unit = { name: `region ${region.slug}`, hashes: [] };

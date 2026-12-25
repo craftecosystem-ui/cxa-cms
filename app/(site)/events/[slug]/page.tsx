@@ -23,18 +23,12 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { authMailInfo } from "@/lib/auth/auth-mail";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
-import {
-  loadTranslations,
-  needsTranslation,
-  recordSources,
-  translateRecord,
-  translateRecords,
-  type TranslationBook
-} from "@/lib/i18n/content";
+import { loadTranslations, recordSources, translateRecord, translateRecords } from "@/lib/i18n/content";
 import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
-import { localeDir, localeTag, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { lineIn, lineSources } from "@/lib/i18n/lines";
+import { localeDir, localeTag, localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { richTextStrings, voiceOf } from "@/lib/i18n/voice";
@@ -107,16 +101,6 @@ const eventSelect = db.orm.public.CoeEvent.fragment((events) =>
 
 function framingOf(value: JsonValue | null): ScreenFraming | null {
   return (value ?? null) as unknown as ScreenFraming | null;
-}
-
-/** A caption or a speaker's role: its translation, or its English marked so. */
-function lineIn(locale: Locale, book: TranslationBook, english: string) {
-  const text = needsTranslation(english) ? book.text(english) : english;
-  return { text: text ?? english, english: text === null, voice: voiceOf(locale, text === null) };
-}
-
-function lineSources(values: readonly (string | null | undefined)[]) {
-  return values.flatMap((value) => (value?.trim() ? [{ kind: "TEXT" as const, value }] : []));
 }
 
 const OCCUPYING_STATES = ["PENDING", "CONFIRMED", "ATTENDED"] as const;
@@ -245,7 +229,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   });
   const captionOf = (item: (typeof event.media)[number]) => {
     const caption = (item.caption ?? item.asset.caption)?.trim();
-    return caption ? lineIn(locale, book, caption) : null;
+    return caption ? lineIn(book, caption) : null;
   };
 
   const coverPicture = pictureFromMap(event.coverId, coverFraming, withBaseAsset(framingMedia, event.coverId, event.cover));
@@ -274,7 +258,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
   const gallery: LightboxItem[] = stillRows.map((item) => {
     const caption = captionOf(item);
-    const alt = item.asset.altText?.trim() ? lineIn(locale, book, item.asset.altText.trim()) : null;
+    const alt = item.asset.altText?.trim() ? lineIn(book, item.asset.altText.trim()) : null;
     return {
       id: item.assetId,
       objectKey: item.asset.objectKey,
@@ -481,7 +465,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                     const designation = translated?.value.designation ?? person.designation;
                     const department = translated?.value.department ?? person.department;
                     const personVoice = voiceOf(locale, translated ? !translated.translated : true);
-                    const role = entry.role?.trim() ? lineIn(locale, book, entry.role.trim()) : null;
+                    const role = entry.role?.trim() ? lineIn(book, entry.role.trim()) : null;
                     return (
                       <li key={person.slug} className="ds-speaker">
                         {person.photo ? (

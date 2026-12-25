@@ -110,6 +110,10 @@ export const en = {
     eventsFrom: "Events still to come on or after {date}, soonest first.",
     register: "Register",
     registerFor: "Register for {title}",
+    albumsNote: "Showing {shown} of {matched} albums.",
+    picturesNote: "Showing {shown} of {matched} pictures.",
+    picturesRail: "{name} — scrollable pictures",
+    pictureCount: { one: "{count} picture", other: "{count} pictures" },
     opensInNewTab: " (opens in a new tab)",
     linkUnavailable: "This link isn’t available right now.",
     peopleKinds: {

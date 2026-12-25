@@ -37,6 +37,7 @@ import {
 import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { commaList, fill, formatCount } from "@/lib/i18n/format";
+import { lineSources, maybeLine } from "@/lib/i18n/lines";
 import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -257,6 +258,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
       ...descriptionSources(description),
       ...(englishNote ? [{ kind: "TEXT" as const, value: englishNote }] : []),
       ...listSources([craft.materials, craft.techniques]),
+      ...lineSources(craft.media.flatMap((placement) => [placement.caption, placement.asset.caption, placement.asset.altText])),
       ...recordSources(related, ["name"] as const),
       ...recordSources(regions, RECORD_FIELDS.craftRegion)
     ])
@@ -275,27 +277,31 @@ export default async function CraftPage({ params }: CraftPageProps) {
   const familyNames = messages.craftExplorer.family;
   const family = craftFamilyName(familyNames, craft.family);
 
-  const placements: Placement[] = craft.media.map((placement, index) => ({
-    id: placement.asset.id,
-    caption: placement.caption ?? placement.asset.caption,
-    phase: phaseOf(placement.restorationPhase),
-    picture: pictureFromMap(placement.asset.id, mediaFramings[index] ?? null, withBaseAsset(framingMedia, placement.asset.id, placement.asset)),
-    item: {
+  const placements: Placement[] = craft.media.map((placement, index) => {
+    const caption = maybeLine(book, placement.caption ?? placement.asset.caption);
+    return {
       id: placement.asset.id,
-      objectKey: placement.asset.objectKey,
-      width: placement.asset.width,
-      height: placement.asset.height,
-      altText: placement.asset.altText,
-      blurDataUrl: placement.asset.blurDataUrl,
-      cropX: placement.asset.cropX,
-      cropY: placement.asset.cropY,
-      cropWidth: placement.asset.cropWidth,
-      cropHeight: placement.asset.cropHeight,
-      variants: placement.asset.variants,
-      caption: placement.caption ?? placement.asset.caption,
-      credit: placement.asset.credit
-    }
-  }));
+      caption: caption?.text ?? null,
+      phase: phaseOf(placement.restorationPhase),
+      picture: pictureFromMap(placement.asset.id, mediaFramings[index] ?? null, withBaseAsset(framingMedia, placement.asset.id, placement.asset)),
+      item: {
+        id: placement.asset.id,
+        objectKey: placement.asset.objectKey,
+        width: placement.asset.width,
+        height: placement.asset.height,
+        altText: maybeLine(book, placement.asset.altText)?.text ?? placement.asset.altText,
+        blurDataUrl: placement.asset.blurDataUrl,
+        cropX: placement.asset.cropX,
+        cropY: placement.asset.cropY,
+        cropWidth: placement.asset.cropWidth,
+        cropHeight: placement.asset.cropHeight,
+        variants: placement.asset.variants,
+        caption: caption?.text ?? null,
+        captionLang: caption?.english ? "en" : undefined,
+        credit: placement.asset.credit
+      }
+    };
+  });
   const films = placements.filter((placement) => isVideoObjectKey(placement.item.objectKey));
   const { pairs, singles } = splitPhases(placements.filter((placement) => !isVideoObjectKey(placement.item.objectKey)));
 
@@ -498,7 +504,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
                         settings={attachedFilmSettings()}
                       />
                       {caption ? (
-                        <figcaption className="ds-meta" lang={english}>
+                        <figcaption className="ds-meta" lang={placement.item.captionLang}>
                           {caption}
                         </figcaption>
                       ) : null}

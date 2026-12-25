@@ -8,5 +8,9 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "shared.blocks.eventsBefore",
   "shared.blocks.eventsFrom",
   "shared.blocks.register",
-  "shared.blocks.registerFor"
+  "shared.blocks.registerFor",
+  "shared.blocks.albumsNote",
+  "shared.blocks.picturesNote",
+  "shared.blocks.picturesRail",
+  "shared.blocks.pictureCount"
 ];

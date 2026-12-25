@@ -35,6 +35,7 @@ import { loadTranslations, recordSources, translateRecord, translateRecords } fr
 import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount } from "@/lib/i18n/format";
+import { lineSources, maybeLine } from "@/lib/i18n/lines";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -383,23 +384,32 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const memberFramings = team.map((member) => framingOf(member.person.photoScreens));
   const partnerFramings = project.partners.map((row) => framingOf(row.partner.logoScreens));
   const galleryFramings = gallery.map((row) => framingOf(row.assetScreens));
-  const framingMedia = await framingAssets(coverFraming, ...memberFramings, ...partnerFramings, ...galleryFramings);
+  const [framingMedia, captions] = await Promise.all([
+    framingAssets(coverFraming, ...memberFramings, ...partnerFramings, ...galleryFramings),
+    loadTranslations(locale, lineSources([...gallery, ...videos].flatMap((row) => [row.caption, row.asset.caption, row.asset.altText])))
+  ]);
+  const lineOf = (...values: (string | null | undefined)[]) => maybeLine(captions, values.find((value) => value?.trim()));
+  const names = voiceOf(locale, true);
 
-  const lightboxItems: LightboxItem[] = gallery.map((row) => ({
-    id: row.asset.id,
-    objectKey: row.asset.objectKey,
-    width: row.asset.width,
-    height: row.asset.height,
-    altText: row.asset.altText,
-    blurDataUrl: row.asset.blurDataUrl,
-    cropX: row.asset.cropX ?? null,
-    cropY: row.asset.cropY ?? null,
-    cropWidth: row.asset.cropWidth ?? null,
-    cropHeight: row.asset.cropHeight ?? null,
-    variants: row.asset.variants,
-    caption: row.caption ?? row.asset.caption,
-    credit: row.asset.credit
-  }));
+  const lightboxItems: LightboxItem[] = gallery.map((row) => {
+    const caption = lineOf(row.caption, row.asset.caption);
+    return {
+      id: row.asset.id,
+      objectKey: row.asset.objectKey,
+      width: row.asset.width,
+      height: row.asset.height,
+      altText: lineOf(row.asset.altText)?.text ?? row.asset.altText,
+      blurDataUrl: row.asset.blurDataUrl,
+      cropX: row.asset.cropX ?? null,
+      cropY: row.asset.cropY ?? null,
+      cropWidth: row.asset.cropWidth ?? null,
+      cropHeight: row.asset.cropHeight ?? null,
+      variants: row.asset.variants,
+      caption: caption?.text ?? null,
+      captionLang: caption?.english ? "en" : undefined,
+      credit: row.asset.credit
+    };
+  });
 
   const record = voiceOf(locale, project.inEnglish);
   const areaVoice = voiceOf(locale, area?.english ?? false);
@@ -670,8 +680,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             >
               <ul className="ds-cols3 ds-gallery" role="list">
                 {gallery.map((row, index) => {
-                  const description = row.asset.altText?.trim() || row.caption?.trim() || "";
+                  const description = lineOf(row.asset.altText, row.caption)?.text ?? "";
                   const position = { index: count(index + 1), count: count(gallery.length) };
+                  const caption = lineOf(row.caption);
                   return (
                     <li key={row.asset.id}>
                       <figure className="ds-stack ds-g8">
@@ -697,10 +708,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                             className="ds-gallery-open"
                           />
                         </div>
-                        {row.caption?.trim() ? (
-                          <figcaption className="ds-small ds-muted" {...bodyVoice}>
-                            {row.caption.trim()}
-                            {row.asset.credit ? <span> · {row.asset.credit}</span> : null}
+                        {caption ? (
+                          <figcaption className="ds-small ds-muted">
+                            <span {...caption.voice}>{caption.text}</span>
+                            {row.asset.credit ? <span {...names}> · {row.asset.credit}</span> : null}
                           </figcaption>
                         ) : null}
                       </figure>
@@ -723,21 +734,21 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             />
             <ul className="ds-cols2" role="list">
               {videos.map((row) => {
-                const caption = row.caption?.trim() || row.asset.caption?.trim() || "";
+                const caption = lineOf(row.caption, row.asset.caption);
                 return (
                   <li key={row.asset.id}>
                     <figure className="ds-stack ds-g8">
                       <VideoPlayer
                         src={publicObjectUrl(row.asset.objectKey)}
                         mimeType={row.asset.mimeType}
-                        title={caption || fill(words.videoFrom, { title: project.title })}
+                        title={caption?.text || fill(words.videoFrom, { title: project.title })}
                         settings={attachedFilmSettings()}
                         strings={{ ...messages.shared.video, opensInNewTab: messages.shared.blocks.opensInNewTab }}
                       />
                       {caption ? (
-                        <figcaption className="ds-small ds-muted" {...bodyVoice}>
-                          {caption}
-                          {row.asset.credit ? <span> · {row.asset.credit}</span> : null}
+                        <figcaption className="ds-small ds-muted">
+                          <span {...caption.voice}>{caption.text}</span>
+                          {row.asset.credit ? <span {...names}> · {row.asset.credit}</span> : null}
                         </figcaption>
                       ) : null}
                     </figure>

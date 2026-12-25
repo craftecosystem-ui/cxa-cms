@@ -117,7 +117,7 @@ export default async function StudioTranslationsPage({
   const translatedSlugs = TRANSLATED_PAGES.map((path) => (path === "/" ? "" : path.slice(1)));
 
   const now = new Date();
-  const [settings, navigation, announcements, pages, people, areas, projects, posts, events, crafts, regions, focusRow] = await Promise.all([
+  const [settings, navigation, announcements, pages, people, areas, projects, posts, events, crafts, albums, regions, focusRow] = await Promise.all([
     getSettings(),
     db.orm.public.NavigationItem.where({ isVisible: true })
       .orderBy([(item) => item.location.asc(), (item) => item.position.asc(), (item) => item.label.asc()])
@@ -149,6 +149,12 @@ export default async function StudioTranslationsPage({
     db.orm.public.Project.where(liveStatusWhere())
       .orderBy([(project) => project.sortOrder.asc(), (project) => project.title.asc()])
       .select("title", "tagline", "summary", "body")
+      .include("media", (media) =>
+        media
+          .orderBy((item) => item.position.asc())
+          .select("assetId", "caption", "assetScreens")
+          .include("asset", (asset) => asset.select("caption", "altText"))
+      )
       .all(),
     db.orm.public.Post.where(livePublishable(now))
       .orderBy(ARTICLE_ORDER)
@@ -172,6 +178,22 @@ export default async function StudioTranslationsPage({
     db.orm.public.Craft.where(liveStatusWhere())
       .orderBy((craft) => craft.name.asc())
       .select("name", "summary", "originNote", "body", "materials", "techniques")
+      .include("media", (media) =>
+        media
+          .orderBy((item) => item.position.asc())
+          .select("assetId", "caption", "assetScreens")
+          .include("asset", (asset) => asset.select("caption", "altText"))
+      )
+      .all(),
+    db.orm.public.GalleryAlbum.where(liveStatusWhere())
+      .orderBy([(album) => album.happenedOn.desc({ nulls: "last" }), (album) => album.title.asc()])
+      .select("title", "description", "category", "location", "credit", "tags")
+      .include("items", (items) =>
+        items
+          .orderBy((item) => item.position.asc())
+          .select("assetId", "caption", "assetScreens")
+          .include("asset", (asset) => asset.select("caption", "altText"))
+      )
       .all(),
     db.orm.public.CraftRegion.orderBy((region) => region.name.asc()).select("name").all(),
     focusBlock
@@ -306,6 +328,10 @@ export default async function StudioTranslationsPage({
     projectRows.add(`${project.title} · Tagline`, "TEXT", project.tagline);
     projectRows.add(`${project.title} · Summary`, "TEXT", project.summary);
     projectRows.addDescription(project.title, project.body);
+    for (const item of project.media) {
+      projectRows.add(`${project.title} · Picture caption`, "TEXT", item.caption ?? item.asset?.caption);
+      projectRows.add(`${project.title} · Picture description`, "TEXT", item.asset?.altText);
+    }
   }
   groups.push({
     id: "projects",
@@ -366,6 +392,10 @@ export default async function StudioTranslationsPage({
     craftRows.addDescription(craft.name, craft.body);
     for (const material of craft.materials ?? []) craftWords.add("Material", "TEXT", material);
     for (const technique of craft.techniques ?? []) craftWords.add("Technique", "TEXT", technique);
+    for (const item of craft.media) {
+      craftRows.add(`${craft.name} · Picture caption`, "TEXT", item.caption ?? item.asset?.caption);
+      craftRows.add(`${craft.name} · Picture description`, "TEXT", item.asset?.altText);
+    }
   }
   groups.push({
     id: "crafts",
@@ -375,6 +405,32 @@ export default async function StudioTranslationsPage({
     sections: [
       { heading: null, anchor: null, rows: craftRows.rows },
       { heading: "Materials and techniques", anchor: "crafts-materials", rows: craftWords.rows }
+    ]
+  });
+
+  const albumRows = new RowCollector("albums", false);
+  const albumWords = new RowCollector("album-words", true);
+  for (const album of albums) {
+    albumRows.add(`${album.title} · Title`, "TEXT", album.title);
+    albumRows.add(`${album.title} · Description`, "TEXT", album.description);
+    albumRows.add(`${album.title} · Credit`, "TEXT", album.credit);
+    for (const item of album.items) {
+      albumRows.add(`${album.title} · Picture caption`, "TEXT", item.caption);
+      albumRows.add(`${album.title} · Photograph's caption`, "TEXT", item.asset?.caption);
+      albumRows.add(`${album.title} · Picture description`, "TEXT", item.asset?.altText);
+    }
+    albumWords.add("Collection", "TEXT", album.category);
+    albumWords.add("Place", "TEXT", album.location);
+    for (const tag of album.tags ?? []) albumWords.add("Tag", "TEXT", tag);
+  }
+  groups.push({
+    id: "albums",
+    title: "Gallery albums",
+    description:
+      "An album's card and page show in a language once its title and description are both translated into it. Its collection, place, credit, tags and each picture's caption and description follow as each is translated. Collections, places and tags are listed once, however many albums share them.",
+    sections: [
+      { heading: null, anchor: null, rows: albumRows.rows },
+      { heading: "Collections, places and tags", anchor: "albums-words", rows: albumWords.rows }
     ]
   });
 

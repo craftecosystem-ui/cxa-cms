@@ -37,11 +37,16 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { EntityCard } from "@/components/site/EntityCard";
 import { LightboxTrigger, MediaLightboxProvider } from "@/components/sections/lazy-islands";
-import type { LightboxItem } from "@/components/site/MediaLightbox";
+import type { LightboxItem, LightboxStrings } from "@/components/site/MediaLightbox";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
-import { messagesFor } from "@/lib/i18n/messages";
+import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
+import { lineSources, maybeLine, type Line } from "@/lib/i18n/lines";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { englishFallback, messagesFor, type Messages } from "@/lib/i18n/messages";
+import { voiceOf, type Voice } from "@/lib/i18n/voice";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import type { AlbumRow, GalleryImageRow, ResolvedSectionData } from "@/lib/sections/resolve";
 import type { GallerySectionData } from "@/lib/sections/schema";
@@ -112,10 +117,26 @@ const ALBUM_DATE = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC"
 });
 
-function formatAlbumDate(value: Date | null): string | null {
+function formatAlbumDate(locale: Locale, value: Date | null): string | null {
   if (!value) return null;
   if (Number.isNaN(value.getTime())) return null;
-  return ALBUM_DATE.format(value);
+  const format = locale === DEFAULT_LOCALE ? ALBUM_DATE : dateFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+  return format.format(value);
+}
+
+/** An album card's words in the block's language: the record whole or marked English, its category and place each on its own. */
+type ShownAlbum = AlbumRow & { voice: Voice; categoryLine: Line | null; locationLine: Line | null };
+
+/** A picture's caption and description in the block's language, each its translation or its English marked so. */
+type ShownImage = GalleryImageRow & { captionLang?: "en"; captionVoice: Voice };
+
+/** What the cards and the wall say beside the records' own words. */
+interface WallWords {
+  locale: Locale;
+  pictureCount: Messages["shared"]["blocks"]["pictureCount"];
+  openImage: string;
+  openImageDescribed: string;
+  lightbox: LightboxStrings;
 }
 
 /**
@@ -155,7 +176,7 @@ function imagePicture(
   );
 }
 
-export function GallerySection({
+export async function GallerySection({
   data,
   section,
   albums,
@@ -164,7 +185,8 @@ export function GallerySection({
   total,
   locale = DEFAULT_LOCALE
 }: GallerySectionProps) {
-  const text = messagesFor(locale).shared.blocks;
+  const messages = messagesFor(locale);
+  const text = messages.shared.blocks;
   const heading = data.heading.trim();
   const eyebrow = data.eyebrow.trim();
   const body = data.body.trim();
@@ -174,6 +196,38 @@ export function GallerySection({
   const link = label && href ? { href, label } : undefined;
   const showsHeader = Boolean(heading || eyebrow || body || link);
 
+  const book = await loadTranslations(locale, [
+    ...recordSources(albums, RECORD_FIELDS.galleryAlbum),
+    ...lineSources(albums.flatMap((album) => [album.category, album.location])),
+    ...lineSources(images.flatMap((image) => [image.caption, image.altText]))
+  ]);
+  const shownAlbums: ShownAlbum[] = albums.map((album) => {
+    const row = translateRecord(book, album, RECORD_FIELDS.galleryAlbum);
+    return {
+      ...row.value,
+      voice: voiceOf(locale, !row.translated),
+      categoryLine: maybeLine(book, album.category),
+      locationLine: maybeLine(book, album.location)
+    };
+  });
+  const shownImages: ShownImage[] = images.map((image) => {
+    const caption = maybeLine(book, image.caption);
+    const alt = maybeLine(book, image.altText);
+    return {
+      ...image,
+      caption: caption?.text ?? image.caption,
+      altText: alt?.text ?? image.altText,
+      captionVoice: caption?.voice ?? {},
+      ...(caption?.english ? { captionLang: "en" as const } : {})
+    };
+  });
+  const words: WallWords = {
+    locale,
+    pictureCount: text.pictureCount,
+    openImage: messages.events.event.openImage,
+    openImageDescribed: messages.events.event.openImageDescribed,
+    lightbox: { ...messages.shared.lightbox, lang: englishFallback(locale, "shared.lightbox.viewer") }
+  };
   const showingAlbums = data.source === "albums";
   const shown = showingAlbums ? albums.length : images.length;
   const matched = total ?? shown;
@@ -212,27 +266,29 @@ export function GallerySection({
           />
         ) : showingAlbums ? (
           <AlbumGrid
-            albums={albums}
+            albums={shownAlbums}
             resolved={resolved}
             columns={columns}
             headingLevel={cardHeadingLevel}
+            words={words}
           />
         ) : (
           <PictureWall
-            images={images}
+            images={shownImages}
             resolved={resolved}
             layout={data.layout}
             columns={columns}
             lightbox={data.lightbox}
-            label={heading || "Gallery"}
+            label={heading || text.fallbackHeadings.GALLERY}
+            rail={text.picturesRail}
+            words={words}
           />
         )}
 
         <GalleryNote
           hidden={hidden}
           matched={matched}
-         
-          noun={showingAlbums ? "albums" : "pictures"}
+          note={showingAlbums ? text.albumsNote : text.picturesNote}
           link={link}
         />
       </div>
@@ -244,34 +300,38 @@ function AlbumGrid({
   albums,
   resolved,
   columns,
-  headingLevel
+  headingLevel,
+  words
 }: {
-  albums: readonly AlbumRow[];
+  albums: readonly ShownAlbum[];
   resolved: ResolvedSectionData | undefined;
   columns: 2 | 3 | 4;
   headingLevel: 2 | 3;
+  words: WallWords;
 }) {
   return (
     <div className={cn("grid gap-6", GRID_COLUMNS[columns])}>
       {albums.map((album, index) => {
-        const when = formatAlbumDate(album.happenedOn);
+        const when = formatAlbumDate(words.locale, album.happenedOn);
         return (
           <Reveal key={album.id} delay={Math.min(index, 8) * 0.05} className="h-full">
             <EntityCard
-              href={`/gallery/${album.slug}`}
+              href={localizeHref(`/gallery/${album.slug}`, words.locale)}
               media={album.cover}
               picture={coverPicture(album, resolved)}
-              eyebrow={album.category ?? undefined}
-              title={album.title}
+              eyebrow={album.categoryLine ? <span {...album.categoryLine.voice}>{album.categoryLine.text}</span> : undefined}
+              title={<span {...album.voice}>{album.title}</span>}
               headingLevel={headingLevel}
               sizes={IMAGE_SIZES[columns]}
-              description={album.description ? truncateWords(album.description, 140) : undefined}
+              description={
+                album.description ? <span {...album.voice}>{truncateWords(album.description, 140)}</span> : undefined
+              }
               meta={
                 <>
                   {when ? <span>{when}</span> : null}
-                  {album.location ? <span>{album.location}</span> : null}
-                  <span>
-                    {album.itemCount} {album.itemCount === 1 ? "picture" : "pictures"}
+                  {album.locationLine ? <span {...album.locationLine.voice}>{album.locationLine.text}</span> : null}
+                  <span lang={englishFallback(words.locale, "shared.blocks.pictureCount")}>
+                    {plural(words.locale, words.pictureCount, album.itemCount)}
                   </span>
                 </>
               }
@@ -289,18 +349,23 @@ function PictureWall({
   layout,
   columns,
   lightbox,
-  label
+  label,
+  rail,
+  words
 }: {
-  images: readonly GalleryImageRow[];
+  images: readonly ShownImage[];
   resolved: ResolvedSectionData | undefined;
   layout: GallerySectionData["layout"];
   columns: 2 | 3 | 4;
   lightbox: boolean;
   label: string;
+  rail: string;
+  words: WallWords;
 }) {
   const sizes = IMAGE_SIZES[columns];
 
-  const tile = (item: GalleryImageRow, index: number) => {
+  const count = (value: number) => formatCount(words.locale, value);
+  const tile = (item: ShownImage, index: number) => {
     const description = item.altText?.trim() || item.caption?.trim() || "";
 
     return (
@@ -337,8 +402,8 @@ function PictureWall({
               index={index}
               label={
                 description
-                  ? `Open image ${index + 1} of ${images.length} full screen: ${description}`
-                  : `Open image ${index + 1} of ${images.length} full screen`
+                  ? fill(words.openImageDescribed, { n: count(index + 1), count: count(images.length), text: description })
+                  : fill(words.openImage, { n: count(index + 1), count: count(images.length) })
               }
               className="absolute inset-0 h-full w-full"
             />
@@ -347,7 +412,7 @@ function PictureWall({
 
         {item.caption ? (
           <figcaption className="mt-2 text-xs leading-relaxed text-ink-500">
-            {item.caption}
+            <span {...item.captionVoice}>{item.caption}</span>
             {item.credit ? <span className="text-ink-300"> — {item.credit}</span> : null}
           </figcaption>
         ) : null}
@@ -363,7 +428,7 @@ function PictureWall({
       // named so a screen reader says what is in it rather than "scrollable region".
       <div
         role="region"
-        aria-label={`${label} — scrollable pictures`}
+        aria-label={fill(rail, { name: label })}
         tabIndex={0}
         className="mask-edges-x flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3"
       >
@@ -403,7 +468,7 @@ function PictureWall({
   const items: readonly LightboxItem[] = images;
 
   return (
-    <MediaLightboxProvider items={items} label={label}>
+    <MediaLightboxProvider items={items} label={label} strings={words.lightbox}>
       {wall}
     </MediaLightboxProvider>
   );
@@ -419,12 +484,12 @@ function PictureWall({
 function GalleryNote({
   hidden,
   matched,
-  noun,
+  note,
   link
 }: {
   hidden: number;
   matched: number;
-  noun: "albums" | "pictures";
+  note: string;
   link?: { href: string; label: string };
 }) {
   if (hidden === 0) return null;
@@ -433,7 +498,7 @@ function GalleryNote({
     <p className="mt-8 text-sm text-ink-500">
       {hidden > 0 ? (
         <>
-          Showing {matched - hidden} of {matched} {noun}.{" "}
+          {fill(note, { shown: matched - hidden, matched })}{" "}
           {link ? (
             <Link href={link.href} className="font-medium text-purple-700 hover:text-purple-800">
               {link.label}

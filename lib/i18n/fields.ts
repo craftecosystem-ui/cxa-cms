@@ -17,6 +17,7 @@ export const RECORD_FIELDS = {
   projectMember: ["role"],
   craft: ["name", "summary"],
   craftRegion: ["name"],
+  galleryAlbum: ["title", "description"],
   navigationItem: ["label"],
   page: ["title", "seoTitle", "seoDescription"]
 } as const satisfies Record<string, readonly string[]>;
