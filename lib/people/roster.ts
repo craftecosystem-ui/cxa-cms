@@ -5,6 +5,9 @@ import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import type { PersonKind } from "@/lib/enums";
+import { listSources, loadTranslations, recordSources, translateList, translateRecord } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
@@ -105,6 +108,36 @@ export type RosterPerson = Omit<RosterRow, "researchInterests"> & {
    */
   picture: Picture | null;
 };
+
+/** A roster row on a language page. */
+export interface RosterInLanguage<T> {
+  value: T;
+  /** The designation and department are in the page's language. */
+  translated: boolean;
+  /** The research interests are in the page's language. */
+  interestsTranslated: boolean;
+}
+
+/** People's roles and research interests in `locale`, each whole or left in English, in one read. */
+export async function translateRoster<T extends Pick<RosterPerson, "designation" | "department" | "researchInterests">>(
+  locale: Locale,
+  people: readonly T[]
+): Promise<RosterInLanguage<T>[]> {
+  if (locale === DEFAULT_LOCALE) return people.map((value) => ({ value, translated: true, interestsTranslated: true }));
+  const book = await loadTranslations(locale, [
+    ...recordSources(people, RECORD_FIELDS.person),
+    ...listSources(people.map((person) => person.researchInterests))
+  ]);
+  return people.map((person) => {
+    const role = translateRecord(book, person, RECORD_FIELDS.person);
+    const interests = translateList(book, person.researchInterests);
+    return {
+      value: { ...role.value, researchInterests: interests.value },
+      translated: role.translated,
+      interestsTranslated: interests.translated
+    };
+  });
+}
 
 export interface Roster {
   /** The rows, in the total order below, capped at `ROSTER_CAP`. */

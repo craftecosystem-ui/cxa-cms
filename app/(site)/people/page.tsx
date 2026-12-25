@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 
 import { PageHero } from "@/components/site/PageHero";
-import { translateRecords } from "@/lib/i18n/content";
-import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { englishFallback, getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
-import { loadRoster, ROSTER_CAP } from "@/lib/people/roster";
+import { loadRoster, ROSTER_CAP, translateRoster } from "@/lib/people/roster";
 import { pageMetadata } from "@/lib/seo";
 
 import { PeopleDirectory, type DirectoryPerson } from "./PeopleDirectory";
@@ -60,9 +58,11 @@ export default async function PeoplePage() {
   const roster: DirectoryPerson[] =
     locale === DEFAULT_LOCALE
       ? people
-      : (await translateRecords(locale, people, RECORD_FIELDS.person)).map(({ value, translated }) =>
-          translated ? value : { ...value, roleInEnglish: true }
-        );
+      : (await translateRoster(locale, people)).map(({ value, translated, interestsTranslated }) => ({
+          ...value,
+          ...(translated ? {} : { roleInEnglish: true }),
+          interestsInEnglish: !interestsTranslated
+        }));
 
   return (
     <>

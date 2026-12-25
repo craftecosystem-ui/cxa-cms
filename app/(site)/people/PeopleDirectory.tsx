@@ -54,6 +54,8 @@ export interface DirectoryPerson extends PersonCardPerson {
   picture?: Picture | null;
   /** Designation and department could not be shown in the page's language. */
   roleInEnglish?: boolean;
+  /** The research interests could not be shown in the page's language. */
+  interestsInEnglish?: boolean;
 }
 
 export type PeopleDirectoryStrings = typeof peopleEn.directory;
@@ -230,6 +232,17 @@ export function PeopleDirectory({
     [people]
   );
 
+  const englishInterests = useMemo(
+    () =>
+      new Set(
+        people
+          .filter((person) => person.interestsInEnglish !== false)
+          .flatMap((person) => (person.researchInterests ?? []).map((value) => value.trim()))
+          .filter((value) => value.length > 0)
+      ),
+    [people]
+  );
+
   const interests = useMemo(
     () =>
       sortLabels(
@@ -361,7 +374,11 @@ export function PeopleDirectory({
           {interests.length > 0 ? (
             <Field label={strings.interest} className="sm:w-64">
               <Select
-                options={interests.map((value) => ({ value, label: value, lang: english }))}
+                options={interests.map((value) => ({
+                  value,
+                  label: value,
+                  lang: englishInterests.has(value) ? english : undefined
+                }))}
                 strings={selectStrings}
                 placeholder={strings.allInterests}
                 value={interest}
@@ -489,6 +506,7 @@ export function PeopleDirectory({
                     locale={locale}
                     strings={cardStrings}
                     roleInEnglish={person.roleInEnglish}
+                    interestsInEnglish={person.interestsInEnglish}
                   />
                 ))}
               </CardGrid>

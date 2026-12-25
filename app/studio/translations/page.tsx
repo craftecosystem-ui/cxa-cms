@@ -140,7 +140,7 @@ export default async function StudioTranslationsPage({
       .all(),
     db.orm.public.Person.where({ ...liveStatusWhere(), isVisible: true })
       .orderBy([(person) => person.sortOrder.asc(), (person) => person.name.asc()])
-      .select("designation", "department")
+      .select("name", "designation", "department", "bio", "bioRich", "researchInterests")
       .all(),
     db.orm.public.ResearchArea.where(liveStatusWhere())
       .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc()])
@@ -266,6 +266,24 @@ export default async function StudioTranslationsPage({
     description:
       "Each designation and department once, however many people share it. Names are never translated. A profile card shows in a language once both of its lines are translated into it.",
     sections: [{ heading: null, anchor: null, rows: roles.rows }]
+  });
+
+  const profiles = new RowCollector("profiles", false);
+  const interests = new RowCollector("interests", true);
+  for (const person of people) {
+    profiles.add(`${person.name} · Biography`, "TEXT", person.bio);
+    profiles.addDescription(`${person.name} · Biography`, person.bioRich);
+    for (const interest of person.researchInterests ?? []) interests.add("Research interest", "TEXT", interest);
+  }
+  groups.push({
+    id: "profiles",
+    title: "People · biographies and interests",
+    description:
+      "A profile's biography shows in a language once it is translated whole, and its research interests once every one of them is; until then each shows in English, marked as such. Each interest is listed once, however many people share it.",
+    sections: [
+      { heading: "Biographies", anchor: "profiles-biographies", rows: profiles.rows },
+      { heading: "Research interests", anchor: "profiles-interests", rows: interests.rows }
+    ]
   });
 
   const research = new RowCollector("research", false);

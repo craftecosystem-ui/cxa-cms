@@ -9,14 +9,12 @@ import { PersonCard } from "@/components/site/PersonCard";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { translateRecords } from "@/lib/i18n/content";
-import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { PEOPLE_PATH, PERSON_GROUP_SLUGS, personGroupFromSlug, personGroupPath } from "@/lib/people/groups";
-import { listablePeopleByGroup, loadRoster, ROSTER_CAP } from "@/lib/people/roster";
+import { listablePeopleByGroup, loadRoster, ROSTER_CAP, translateRoster } from "@/lib/people/roster";
 import { pageMetadata } from "@/lib/seo";
 
 /**
@@ -134,10 +132,11 @@ export default async function PeopleGroupPage({
   ]);
   const cards =
     locale === DEFAULT_LOCALE
-      ? people.map((person) => ({ person, roleInEnglish: false }))
-      : (await translateRecords(locale, people, RECORD_FIELDS.person)).map(({ value, translated }) => ({
+      ? people.map((person) => ({ person, roleInEnglish: false, interestsInEnglish: false }))
+      : (await translateRoster(locale, people)).map(({ value, translated, interestsTranslated }) => ({
           person: value,
-          roleInEnglish: !translated
+          roleInEnglish: !translated,
+          interestsInEnglish: !interestsTranslated
         }));
   const cardStrings = { ...messages.shared.personCard, moreTags: messages.shared.tagList.more };
 
@@ -207,7 +206,7 @@ export default async function PeopleGroupPage({
             ) : null}
 
             <CardGrid columns={4} stagger>
-              {cards.map(({ person, roleInEnglish }) => (
+              {cards.map(({ person, roleInEnglish, interestsInEnglish }) => (
                 <PersonCard
                   key={person.id}
                   person={person}
@@ -216,6 +215,7 @@ export default async function PeopleGroupPage({
                   locale={locale}
                   strings={cardStrings}
                   roleInEnglish={roleInEnglish}
+                  interestsInEnglish={interestsInEnglish}
                 />
               ))}
             </CardGrid>

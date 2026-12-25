@@ -181,6 +181,30 @@ export async function translateRecords<T extends object>(
   return records.map((record) => translateRecord(book, record, fields));
 }
 
+/**
+ * A list a record holds, such as a person's research interests, in the book's language: every entry or
+ * none, for the reason `translateRecord` gives. An entry with nothing to translate is kept as written.
+ */
+export function translateList(book: TranslationBook, values: readonly string[]): { value: string[]; translated: boolean } {
+  if (book.locale === DEFAULT_LOCALE) return { value: [...values], translated: true };
+  const out: string[] = [];
+  for (const english of values) {
+    if (!needsTranslation(english)) {
+      out.push(english);
+      continue;
+    }
+    const translated = book.text(english);
+    if (translated === null) return { value: [...values], translated: false };
+    out.push(translated);
+  }
+  return { value: out, translated: true };
+}
+
+/** Every entry of `lists`, ready for `loadTranslations`. */
+export function listSources(lists: readonly (readonly string[])[]): SourceRef[] {
+  return lists.flatMap((list) => list.filter((value) => value.trim()).map((value) => ({ kind: "TEXT" as const, value })));
+}
+
 /** Whether a record has any field a language page would show translated: a person may have none. */
 export function hasTranslatableFields<T extends object>(record: T, fields: readonly (keyof T)[]): boolean {
   return recordSources([record], fields).some((ref) => needsTranslation(String(ref.value)));

@@ -23,7 +23,7 @@ import type { CropRect } from "@/lib/media/crop";
 import type { Picture, ScreenBucketId } from "@/lib/media/screens";
 import { SCREEN_BUCKET_IDS } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
-import { listablePersonWhere, loadRoster, type RosterPerson } from "@/lib/people/roster";
+import { listablePersonWhere, loadRoster, translateRoster, type RosterPerson } from "@/lib/people/roster";
 import { prerenderSafe } from "@/lib/prerender";
 import { layoutNetwork, readingOrder, type NetworkLayout, type NetworkLayoutName } from "@/lib/research/network-layout";
 
@@ -179,7 +179,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
   const [areas, { projects, roles }, designations] = await Promise.all([
     translateRecords(locale, areaRows, RECORD_FIELDS.researchArea),
     translateProjectsAndRoles(locale, projectList, linkedRows),
-    translateRecords(locale, roster.people, RECORD_FIELDS.person)
+    translateRoster(locale, roster.people)
   ]);
 
   const rtl = isRtl(locale);
@@ -201,6 +201,9 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
   const areaOf = new Map(areas.map(({ value, translated }) => [value.id, { row: value, translated }]));
   const projectOf = new Map(projects.map(({ value, translated }) => [value.id, { row: value, translated }]));
   const designationOf = new Map(designations.map(({ value, translated }) => [value.id, { text: value.designation, translated }]));
+  const interestsOf = new Map(
+    designations.map(({ value, interestsTranslated }) => [value.id, { list: value.researchInterests, translated: interestsTranslated }])
+  );
 
   const projectsOfPerson = new Map<string, string[]>();
   const rolesOfPerson = new Map<string, { text: string; translated: boolean }[]>();
@@ -282,8 +285,9 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
   const workOf = (person: RosterPerson): NetworkText | null => {
     const known = (rolesOfPerson.get(person.id) ?? []).filter((entry) => entry.translated);
     if (known.length > 0) return { text: known.map((entry) => entry.text).join(" · ") };
-    const interests = person.researchInterests.slice(0, 2);
-    if (interests.length > 0) return { text: interests.join(" · "), ...english(false) };
+    const interests = interestsOf.get(person.id);
+    const shown = (interests?.list ?? person.researchInterests).slice(0, 2);
+    if (shown.length > 0) return { text: shown.join(" · "), ...english(interests?.translated ?? false) };
     return designationText(person);
   };
   const designationText = (person: RosterPerson): NetworkText | null => {

@@ -138,6 +138,8 @@ export interface PersonCardProps {
   kindLabel?: string;
   /** Designation and department are still in English, so they are marked as such. */
   roleInEnglish?: boolean;
+  /** The research interests are still in English on another language's page, as database text is until translated. */
+  interestsInEnglish?: boolean;
 }
 
 /** A portrait is taller than the card's default. See the header. */
@@ -174,7 +176,8 @@ export function PersonCard({
   locale = DEFAULT_LOCALE,
   strings = ENGLISH,
   kindLabel,
-  roleInEnglish = false
+  roleInEnglish = false,
+  interestsInEnglish = true
 }: PersonCardProps) {
   const tenure = personTenure(person, strings);
   const roleLang = roleInEnglish ? "en" : undefined;
@@ -190,9 +193,9 @@ export function PersonCard({
       moreHref={profileHref}
       size="sm"
       moreLabel={strings.moreTags}
-      // Interests are database text, recorded in English; on another language's page the chips say
-      // so, while the list's own words are the page's.
-      {...(locale === DEFAULT_LOCALE
+      // Interests left in English on another language's page say so, while the list's own words are
+      // the page's.
+      {...(locale === DEFAULT_LOCALE || !interestsInEnglish
         ? {}
         : { tagLang: { lang: "en", frame: true, ...(isRtl(locale) ? { dir: "ltr" as const } : {}) } })}
     />

@@ -4152,12 +4152,21 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
 
   for (const person of await db.orm.public.Person.where({ ...LIVE, isVisible: true })
     .orderBy((row) => row.name.asc())
-    .select("name", "designation", "department")
+    .select("name", "designation", "department", "bio", "bioRich", "researchInterests")
     .all()) {
     const unit: Unit = { name: `person ${person.name}`, hashes: [] };
     addText(unit, person.designation, `person ${person.name} designation`);
     addText(unit, person.department, `person ${person.name} department`);
     close(unit);
+    const bio: Unit = { name: `person ${person.name} (biography)`, hashes: [] };
+    addText(bio, person.bio?.trim(), `person ${person.name} biography`);
+    close(bio);
+    describe(`person ${person.name}`, person.bioRich);
+    const interests: Unit = { name: `person ${person.name} (research interests)`, hashes: [] };
+    for (const interest of person.researchInterests ?? []) {
+      addText(interests, interest, `person ${person.name} research interest`);
+    }
+    close(interests);
   }
   for (const area of await db.orm.public.ResearchArea.where(LIVE)
     .orderBy((row) => row.title.asc())

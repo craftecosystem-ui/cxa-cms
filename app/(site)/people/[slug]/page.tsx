@@ -33,10 +33,20 @@ import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
 import { ogImageUrl } from "@/lib/media/url";
-import { hasTranslatableFields, translateRecords } from "@/lib/i18n/content";
+import {
+  hasTranslatableFields,
+  listSources,
+  loadTranslations,
+  needsTranslation,
+  recordSources,
+  translateList,
+  translateRecord,
+  translateRecords
+} from "@/lib/i18n/content";
+import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
-import { localizeHref } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey, type Messages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { voiceOf } from "@/lib/i18n/voice";
@@ -160,6 +170,34 @@ const loadPerson = cache(async (slug: string) => {
 });
 
 type PersonRecord = NonNullable<Awaited<ReturnType<typeof loadPerson>>>;
+
+/**
+ * The profile's role, biography and research interests in the page's language, read once for the page
+ * and its metadata. The role is a record (RECORD_FIELDS.person), the biography a description of its own
+ * (docs/ARCHITECTURE.md §8.2), or one text for a profile with only the plain column, and the interests
+ * one list: each whole in the language or left in English.
+ */
+const personWords = cache(async (person: PersonRecord, locale: Locale) => {
+  const rich = readDescription(person.bioRich);
+  const plain = person.bio?.trim() ?? "";
+  const interests = person.researchInterests.filter((interest) => interest.trim().length > 0);
+  const book = await loadTranslations(locale, [
+    ...recordSources([person], RECORD_FIELDS.person),
+    ...descriptionSources(rich),
+    ...(plain ? [{ kind: "TEXT" as const, value: plain }] : []),
+    ...listSources([interests])
+  ]);
+  const plainText = book.text(plain);
+  return {
+    role: translateRecord(book, person, RECORD_FIELDS.person),
+    rich: translateDescription(book, rich),
+    plain: {
+      value: plainText ?? plain,
+      translated: locale === DEFAULT_LOCALE || plainText !== null || !needsTranslation(plain)
+    },
+    interests: translateList(book, interests)
+  };
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Identity links
@@ -311,7 +349,9 @@ function profileLinks(person: PersonRecord, strings: Messages["people"]["person"
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** The one-line summary used for the meta description and the JSON-LD. */
-function personSummary(person: PersonRecord): string {
+function personSummary(
+  person: Pick<PersonRecord, "name" | "designation" | "department" | "bio"> & { bioRich: unknown }
+): string {
   // Who they are, as a truthful sentence from what the record holds. A card with no description is a
   // card most platforms render as a bare grey rectangle. Nothing is shortened here — `pageMetadata`
   // cuts the finished description at 160 characters (lib/seo.ts), which is one cut in one place rather
@@ -362,16 +402,21 @@ export async function generateMetadata({
     });
   }
 
+  const words = await personWords(person, getRequestLocale());
+  const bioTranslated = person.bio?.trim() ? words.plain.translated : words.rich.translated;
+  const summary =
+    words.role.translated && bioTranslated
+      ? { ...words.role.value, bio: words.plain.value, bioRich: words.rich.value.body }
+      : person;
+
   return pageMetadata({
     title: person.name,
-    description: personSummary(person),
+    description: personSummary(summary),
     path: `/people/${person.slug}`,
-    recordInLanguage:
-      hasTranslatableFields(person, RECORD_FIELDS.person) &&
-      ((await translateRecords(getRequestLocale(), [person], RECORD_FIELDS.person))[0]?.translated ?? false),
+    recordInLanguage: hasTranslatableFields(person, RECORD_FIELDS.person) && words.role.translated,
     image: person.photo,
     type: "profile",
-    keywords: person.researchInterests
+    keywords: words.interests.value
   });
 }
 
@@ -495,21 +540,26 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
   });
   const areaRows = projects.map((project) => ({ title: project.researchArea?.title ?? "", summary: null }));
   const roleRows = projects.map((project) => ({ role: project.members[0]?.role?.trim() ?? "" }));
-  const [personText, projectText, areaText, roleText] = await Promise.all([
-    translateRecords(locale, [person], RECORD_FIELDS.person),
+  const talkRoleRows = events.map((event) => ({ role: event.speakers[0]?.role?.trim() ?? "" }));
+  const [words, projectText, areaText, roleText, talkTitles, talkRoles] = await Promise.all([
+    personWords(person, locale),
     translateRecords(locale, projects, RECORD_FIELDS.project),
     translateRecords(locale, areaRows, RECORD_FIELDS.researchArea),
-    translateRecords(locale, roleRows, RECORD_FIELDS.projectMember)
+    translateRecords(locale, roleRows, RECORD_FIELDS.projectMember),
+    translateRecords(locale, events, ["title"]),
+    translateRecords(locale, talkRoleRows, RECORD_FIELDS.eventSpeaker)
   ]);
-  const personRow = personText[0];
-  const designation = personRow?.value.designation ?? person.designation;
-  const department = personRow?.value.department ?? person.department;
-  const personVoice = voiceOf(locale, personRow ? !personRow.translated : false);
-  const hasBio = !isEmptyRichText(parseRichText(person.bioRich)) || Boolean(person.bio?.trim());
+  const designation = words.role.value.designation;
+  const department = words.role.value.department;
+  const personVoice = voiceOf(locale, !words.role.translated);
+  const richBio = !isEmptyRichText(parseRichText(person.bioRich));
+  const hasBio = richBio || Boolean(person.bio?.trim());
+  const bioVoice = voiceOf(locale, !(richBio ? words.rich.translated : words.plain.translated));
   const publicationsHref = localizeHref(`/publications?author=${encodeURIComponent(person.slug)}`, locale);
   const links = profileLinks(person, text);
   const tenure = personTenure(person, messages.shared.personCard);
-  const interests = person.researchInterests.filter((interest) => interest.trim().length > 0);
+  const interests = words.interests.value;
+  const interestsVoice = voiceOf(locale, !words.interests.translated);
   const trail = [
     { name: messages.common.home, href: "/" },
     { name: messages.people.title, href: "/people" },
@@ -700,17 +750,17 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
         {hasBio ? (
         <Reveal as="section">
           <SectionHeading title={<span lang={lang("people.person.biography")}>{text.biography}</span>} level={2} />
-          <div className="mt-8" {...record}>
+          <div className="mt-8" {...bioVoice}>
             <ProseArticle
               locale={locale}
-              value={person.bioRich}
+              value={words.rich.value.body}
               // The plain `bio` column is the fallback for a profile written before the rich editor, and
               // for one imported from a spreadsheet. Blank lines become paragraphs; nothing is
               // interpreted as markup.
               fallback={
-                person.bio?.trim() ? (
+                words.plain.value ? (
                   <div className="prose-measure text-base leading-7 text-ink-700">
-                    {person.bio
+                    {words.plain.value
                       .split(/\n{2,}/)
                       .map((paragraph) => paragraph.trim())
                       .filter((paragraph) => paragraph.length > 0)
@@ -733,7 +783,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
             <SectionHeading title={<span lang={lang("people.person.interests")}>{text.interests}</span>} level={2} />
             {/* No `max`: this is the page the cards' "+N more" chip links to, so it must be the whole
                 list. A second truncation here would be a dead end. */}
-            <div {...record}>
+            <div {...interestsVoice}>
               <TagList tags={interests} label={text.interests} className="mt-8" />
             </div>
           </Reveal>
@@ -942,10 +992,13 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
             />
 
             <ul className="mt-8 divide-y divide-line-200 border-t border-line-200">
-              {events.map((event) => {
+              {events.map((event, index) => {
                 // The `where` on the relation narrowed this to THIS person's row, so the first entry is
                 // their role. It may be absent, which is why it is not rendered as an empty chip.
-                const role = event.speakers[0]?.role?.trim() ?? "";
+                const role = talkRoles[index]?.value.role ?? "";
+                const roleVoice = voiceOf(locale, !(talkRoles[index]?.translated ?? true));
+                const title = talkTitles[index];
+                const titleVoice = voiceOf(locale, !(title?.translated ?? true));
 
                 return (
                   <li key={event.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-4">
@@ -962,10 +1015,10 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                         href={localizeHref(`/events/${event.slug}`, locale)}
                         className="display-title text-balance text-base leading-snug transition-colors hover:text-purple-700"
                       >
-                        <span {...record}>{event.title}</span>
+                        <span {...titleVoice}>{title?.value.title ?? event.title}</span>
                       </Link>
                       {role ? (
-                        <span className="ml-2 text-sm font-normal text-ink-500" {...record}>
+                        <span className="ml-2 text-sm font-normal text-ink-500" {...roleVoice}>
                           {role}
                         </span>
                       ) : null}
