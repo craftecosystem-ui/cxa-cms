@@ -2380,6 +2380,294 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ta: "களஞ்சியம் மற்றும் செய்திகள்",
     te: "భాండాగారం మరియు వార్తలు",
     ur: "ذخیرہ اور خبریں"
+  },
+  "Privacy": {
+    gu: "ગોપનીયતા",
+    pa: "ਗੋਪਨੀਯਤਾ"
+  },
+  "What the Centre's website collects, why, who handles it, how long it is kept and what you can ask.": {
+    gu: "કેન્દ્રની સાઇટ શું એકત્ર કરે છે, શા માટે, તેને કોણ સંભાળે છે, તે કેટલો સમય રાખવામાં આવે છે અને તમે શું માગી શકો છો.",
+    pa: "ਕੇਂਦਰ ਦੀ ਵੈੱਬਸਾਈਟ ਕੀ ਇਕੱਠਾ ਕਰਦੀ ਹੈ, ਕਿਉਂ, ਇਸ ਨੂੰ ਕੌਣ ਸੰਭਾਲਦਾ ਹੈ, ਇਹ ਕਿੰਨੀ ਦੇਰ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ ਅਤੇ ਤੁਸੀਂ ਕੀ ਬੇਨਤੀ ਕਰ ਸਕਦੇ ਹੋ।"
+  },
+  "What this site keeps, and why": {
+    gu: "આ સાઇટ શું રાખે છે, અને શા માટે",
+    pa: "ਇਹ ਸਾਈਟ ਕੀ ਰੱਖਦੀ ਹੈ, ਅਤੇ ਕਿਉਂ"
+  },
+  "This notice covers aicraft.iitkgp.ac.in, the website of the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur. It sets out what the site collects, why, who handles it, how long it is kept and what you can ask.": {
+    gu: "આ સૂચના aicraft.iitkgp.ac.in ને આવરી લે છે, જે આઈઆઈટી ખડગપુર ખાતેના Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ની સાઇટ છે. તે જણાવે છે કે સાઇટ શું એકત્ર કરે છે, શા માટે, તેને કોણ સંભાળે છે, તે કેટલો સમય રાખવામાં આવે છે અને તમે શું માગી શકો છો.",
+    pa: "ਇਸ ਸੂਚਨਾ ਦੇ ਘੇਰੇ ਵਿੱਚ aicraft.iitkgp.ac.in ਆਉਂਦੀ ਹੈ, ਜੋ ਆਈਆਈਟੀ ਖੜਗਪੁਰ ਵਿਖੇ ਸਥਿਤ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ਦੀ ਵੈੱਬਸਾਈਟ ਹੈ। ਇਹ ਦੱਸਦੀ ਹੈ ਕਿ ਸਾਈਟ ਕੀ ਇਕੱਠਾ ਕਰਦੀ ਹੈ, ਕਿਉਂ, ਇਸ ਨੂੰ ਕੌਣ ਸੰਭਾਲਦਾ ਹੈ, ਇਹ ਕਿੰਨੀ ਦੇਰ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ ਅਤੇ ਤੁਸੀਂ ਕੀ ਬੇਨਤੀ ਕਰ ਸਕਦੇ ਹੋ।"
+  },
+  "In short": {
+    gu: "ટૂંકમાં",
+    pa: "ਸੰਖੇਪ ਵਿੱਚ"
+  },
+  "Reading the site needs no account, and what you read is not tied to you.": {
+    gu: "સાઇટ વાંચવા માટે કોઈ ખાતાની જરૂર નથી, અને તમે જે વાંચો છો તે તમારી સાથે જોડવામાં આવતું નથી.",
+    pa: "ਸਾਈਟ ਪੜ੍ਹਨ ਲਈ ਕਿਸੇ ਖਾਤੇ ਦੀ ਲੋੜ ਨਹੀਂ, ਅਤੇ ਤੁਸੀਂ ਜੋ ਪੜ੍ਹਦੇ ਹੋ, ਉਹ ਤੁਹਾਡੇ ਨਾਲ ਜੋੜਿਆ ਨਹੀਂ ਜਾਂਦਾ।"
+  },
+  "There is no advertising, no tracking across sites and no outside analytics service.": {
+    gu: "અહીં કોઈ જાહેરાત નથી, એક સાઇટથી બીજી સાઇટ સુધી કોઈ ટ્રેકિંગ નથી અને બહારની કોઈ વિશ્લેષણ સેવા નથી.",
+    pa: "ਇੱਥੇ ਕੋਈ ਇਸ਼ਤਿਹਾਰਬਾਜ਼ੀ ਨਹੀਂ, ਇੱਕ ਸਾਈਟ ਤੋਂ ਦੂਜੀ ਸਾਈਟ ਤੱਕ ਕੋਈ ਟਰੈਕਿੰਗ ਨਹੀਂ ਅਤੇ ਕੋਈ ਬਾਹਰੀ ਵਿਸ਼ਲੇਸ਼ਣ ਸੇਵਾ ਨਹੀਂ।"
+  },
+  "The site keeps what you give it — an email address for the newsletter, a message, an event registration — and, for security, a record of some of the requests made to it.": {
+    gu: "તમે સાઇટને જે આપો છો તે સાઇટ રાખે છે — ન્યૂઝલેટર માટે ઈમેલ સરનામું, સંદેશ, કાર્યક્રમ માટેની નોંધણી — અને સુરક્ષા માટે, તેને કરવામાં આવેલી કેટલીક વિનંતીઓનો અભિલેખ પણ રાખે છે.",
+    pa: "ਤੁਸੀਂ ਸਾਈਟ ਨੂੰ ਜੋ ਦਿੰਦੇ ਹੋ, ਉਹ ਸਾਈਟ ਰੱਖਦੀ ਹੈ — ਨਿਊਜ਼ਲੈਟਰ ਲਈ ਈਮੇਲ ਪਤਾ, ਸੁਨੇਹਾ, ਸਮਾਗਮ ਲਈ ਰਜਿਸਟ੍ਰੇਸ਼ਨ — ਅਤੇ ਸੁਰੱਖਿਆ ਲਈ, ਉਸ ਨੂੰ ਕੀਤੀਆਂ ਗਈਆਂ ਕੁਝ ਬੇਨਤੀਆਂ ਦਾ ਰਿਕਾਰਡ ਵੀ ਰੱਖਦੀ ਹੈ।"
+  },
+  "None of it is sold. It is shared only with the companies that run the site for the Centre, listed below, and with IIT Kharagpur or the authorities where their rules or the law require it.": {
+    gu: "તેમાંનું કંઈ પણ વેચવામાં આવતું નથી. તે ફક્ત કેન્દ્ર માટે સાઇટ ચલાવતી કંપનીઓ સાથે, જેમની સૂચિ નીચે આપી છે, અને જ્યાં તેમના નિયમો અથવા કાયદા મુજબ જરૂરી હોય ત્યાં આઈઆઈટી ખડગપુર અથવા સત્તાધિકારીઓ સાથે જ શેર કરવામાં આવે છે.",
+    pa: "ਇਸ ਵਿੱਚੋਂ ਕੁਝ ਵੀ ਵੇਚਿਆ ਨਹੀਂ ਜਾਂਦਾ। ਇਹ ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਕੰਪਨੀਆਂ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਜੋ ਕੇਂਦਰ ਲਈ ਸਾਈਟ ਚਲਾਉਂਦੀਆਂ ਹਨ, ਜਿਨ੍ਹਾਂ ਦੀ ਸੂਚੀ ਹੇਠਾਂ ਦਿੱਤੀ ਗਈ ਹੈ, ਅਤੇ ਆਈਆਈਟੀ ਖੜਗਪੁਰ ਜਾਂ ਅਧਿਕਾਰੀਆਂ ਨਾਲ, ਜਿੱਥੇ ਉਨ੍ਹਾਂ ਦੇ ਨਿਯਮਾਂ ਜਾਂ ਕਾਨੂੰਨ ਅਨੁਸਾਰ ਇਸ ਦੀ ਲੋੜ ਹੋਵੇ।"
+  },
+  "The newsletter": {
+    gu: "ન્યૂઝલેટર",
+    pa: "ਨਿਊਜ਼ਲੈਟਰ"
+  },
+  "Signing up stores your email address, the language and page you signed up from, the words you agreed to and when, and the internet address and browser you used.": {
+    gu: "સભ્ય બનવાથી તમારું ઈમેલ સરનામું, તમે જે ભાષા અને પૃષ્ઠ પરથી સભ્ય બન્યા તે, તમે જે શબ્દો પર સંમતિ આપી તે અને ક્યારે આપી તે, તથા તમે વાપરેલું ઇન્ટરનેટ સરનામું અને બ્રાઉઝર સાચવવામાં આવે છે.",
+    pa: "ਗਾਹਕੀ ਲੈਣ ਨਾਲ ਤੁਹਾਡਾ ਈਮੇਲ ਪਤਾ, ਉਹ ਭਾਸ਼ਾ ਅਤੇ ਪੰਨਾ ਜਿੱਥੋਂ ਤੁਸੀਂ ਗਾਹਕੀ ਲਈ, ਉਹ ਸ਼ਬਦ ਜਿਨ੍ਹਾਂ ’ਤੇ ਤੁਸੀਂ ਸਹਿਮਤੀ ਦਿੱਤੀ ਅਤੇ ਕਦੋਂ ਦਿੱਤੀ, ਅਤੇ ਤੁਹਾਡੇ ਵੱਲੋਂ ਵਰਤਿਆ ਇੰਟਰਨੈੱਟ ਪਤਾ ਅਤੇ ਬ੍ਰਾਊਜ਼ਰ ਸਟੋਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ।"
+  },
+  "Nothing is sent until you confirm. You get one email with a link, which works once and expires after 72 hours.": {
+    gu: "તમે પુષ્ટિ કરો નહીં ત્યાં સુધી કંઈ મોકલવામાં આવતું નથી. તમને એક ઈમેલ મળે છે જેમાં એક લિંક હોય છે; તે લિંક એક જ વાર કામ કરે છે અને 72 કલાક પછી તેની મુદત પૂરી થાય છે.",
+    pa: "ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕਰਦੇ, ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ। ਤੁਹਾਨੂੰ ਇੱਕ ਲਿੰਕ ਵਾਲੀ ਇੱਕ ਈਮੇਲ ਮਿਲਦੀ ਹੈ; ਉਹ ਲਿੰਕ ਇੱਕੋ ਵਾਰ ਕੰਮ ਕਰਦਾ ਹੈ ਅਤੇ 72 ਘੰਟਿਆਂ ਬਾਅਦ ਉਸ ਦੀ ਮਿਆਦ ਖ਼ਤਮ ਹੋ ਜਾਂਦੀ ਹੈ।"
+  },
+  "Every issue has a link that stops them in one click, without signing in. You get one email confirming that you have left.": {
+    gu: "દરેક અંકમાં એક લિંક હોય છે, જે સાઇન ઇન કર્યા વિના એક ક્લિકમાં ન્યૂઝલેટર બંધ કરે છે. તમારા માટે ન્યૂઝલેટર બંધ કરવામાં આવ્યું છે તેની પુષ્ટિ કરતો એક ઈમેલ તમને મળે છે.",
+    pa: "ਹਰ ਅੰਕ ਵਿੱਚ ਇੱਕ ਲਿੰਕ ਹੁੰਦਾ ਹੈ ਜੋ ਸਾਈਨ ਇਨ ਕੀਤੇ ਬਿਨਾਂ, ਇੱਕ ਕਲਿੱਕ ਨਾਲ ਨਿਊਜ਼ਲੈਟਰ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ। ਤੁਹਾਨੂੰ ਇੱਕ ਈਮੇਲ ਮਿਲਦੀ ਹੈ ਜੋ ਪੁਸ਼ਟੀ ਕਰਦੀ ਹੈ ਕਿ ਤੁਹਾਡੇ ਲਈ ਨਿਊਜ਼ਲੈਟਰ ਬੰਦ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ।"
+  },
+  "The newsletter is sent through Amazon's email service from newsletter@aicraft.iitkgp.ac.in. It carries no tracking images, and its links are not rewritten to count clicks. If mail to an address bounces for good, or is reported as spam, Amazon tells the site and nothing more is sent to it.": {
+    gu: "ન્યૂઝલેટર Amazon ની ઈમેલ સેવા દ્વારા newsletter@aicraft.iitkgp.ac.in પરથી મોકલવામાં આવે છે. તેમાં કોઈ ટ્રેકિંગ ચિત્રો નથી, અને ક્લિક ગણવા માટે તેમાંની કોઈ લિંક ફરીથી લખવામાં આવતી નથી. જો કોઈ સરનામે મોકલેલો મેઇલ કાયમ માટે પાછો ફરે, અથવા તેની સ્પામ તરીકે જાણ કરવામાં આવે, તો Amazon સાઇટને જણાવે છે અને તે સરનામે આગળ કંઈ મોકલવામાં આવતું નથી.",
+    pa: "ਨਿਊਜ਼ਲੈਟਰ Amazon ਦੀ ਈਮੇਲ ਸੇਵਾ ਰਾਹੀਂ newsletter@aicraft.iitkgp.ac.in ਤੋਂ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਇਸ ਵਿੱਚ ਕੋਈ ਟਰੈਕਿੰਗ ਤਸਵੀਰਾਂ ਨਹੀਂ ਹੁੰਦੀਆਂ, ਅਤੇ ਕਲਿੱਕ ਗਿਣਨ ਲਈ ਇਸ ਦੇ ਲਿੰਕ ਦੁਬਾਰਾ ਨਹੀਂ ਲਿਖੇ ਜਾਂਦੇ। ਜੇ ਕਿਸੇ ਪਤੇ ’ਤੇ ਭੇਜੀ ਮੇਲ ਪੱਕੇ ਤੌਰ ’ਤੇ ਵਾਪਸ ਆ ਜਾਵੇ, ਜਾਂ ਉਸ ਨੂੰ ਸਪੈਮ ਵਜੋਂ ਰਿਪੋਰਟ ਕੀਤਾ ਜਾਵੇ, ਤਾਂ Amazon ਸਾਈਟ ਨੂੰ ਦੱਸਦਾ ਹੈ ਅਤੇ ਉਸ ਪਤੇ ’ਤੇ ਅੱਗੇ ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।"
+  },
+  "When you leave, your record is kept, marked as left, so that you are not added back by mistake. At present it still holds the details above.": {
+    gu: "જ્યારે તમે ન્યૂઝલેટર બંધ કરો છો, ત્યારે તમારો અભિલેખ રાખવામાં આવે છે અને તેના પર ન્યૂઝલેટર બંધ કર્યાનું ચિહ્ન મૂકવામાં આવે છે, જેથી ભૂલથી તમને ફરી ઉમેરવામાં ન આવે. હાલમાં તે હજુ પણ ઉપરની વિગતો ધરાવે છે.",
+    pa: "ਜਦੋਂ ਤੁਸੀਂ ਨਿਊਜ਼ਲੈਟਰ ਬੰਦ ਕਰਦੇ ਹੋ, ਤਾਂ ਤੁਹਾਡਾ ਰਿਕਾਰਡ ਨਿਊਜ਼ਲੈਟਰ ਬੰਦ ਕਰਨ ਦੇ ਨਿਸ਼ਾਨ ਨਾਲ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਜੋ ਤੁਹਾਨੂੰ ਗ਼ਲਤੀ ਨਾਲ ਮੁੜ ਸ਼ਾਮਲ ਨਾ ਕੀਤਾ ਜਾਵੇ। ਇਸ ਸਮੇਂ ਇਸ ਵਿੱਚ ਅਜੇ ਵੀ ਉੱਪਰ ਦਿੱਤੇ ਵੇਰਵੇ ਮੌਜੂਦ ਹਨ।"
+  },
+  "Messages and event registrations": {
+    gu: "સંદેશા અને કાર્યક્રમ માટેની નોંધણીઓ",
+    pa: "ਸੁਨੇਹੇ ਅਤੇ ਸਮਾਗਮਾਂ ਲਈ ਰਜਿਸਟ੍ਰੇਸ਼ਨਾਂ"
+  },
+  "The contact form stores your name, email address and message, any organisation, phone number and subject you add, and the internet address and browser you used. An automatic check scores each message for spam. Messages are read by the Centre's editors in the site's own inbox; the form sends no email.": {
+    gu: "સંપર્ક ફોર્મ તમારું નામ, ઈમેલ સરનામું અને સંદેશ, તમે ઉમેરો તે કોઈ પણ સંસ્થા, ફોન નંબર અને વિષય, તથા તમે વાપરેલું ઇન્ટરનેટ સરનામું અને બ્રાઉઝર સાચવે છે. એક સ્વચાલિત તપાસ દરેક સંદેશને સ્પામની દૃષ્ટિએ ગુણ આપે છે. સંદેશા કેન્દ્રના સંપાદકો દ્વારા સાઇટના પોતાના ઇનબોક્સમાં વાંચવામાં આવે છે; ફોર્મ કોઈ ઈમેલ મોકલતું નથી.",
+    pa: "ਸੰਪਰਕ ਫ਼ਾਰਮ ਤੁਹਾਡਾ ਨਾਮ, ਈਮੇਲ ਪਤਾ ਅਤੇ ਸੁਨੇਹਾ, ਕੋਈ ਵੀ ਸੰਸਥਾ, ਫ਼ੋਨ ਨੰਬਰ ਅਤੇ ਵਿਸ਼ਾ ਜੋ ਤੁਸੀਂ ਜੋੜੋ, ਅਤੇ ਤੁਹਾਡੇ ਵੱਲੋਂ ਵਰਤਿਆ ਇੰਟਰਨੈੱਟ ਪਤਾ ਅਤੇ ਬ੍ਰਾਊਜ਼ਰ ਸਟੋਰ ਕਰਦਾ ਹੈ। ਇੱਕ ਸਵੈਚਾਲਿਤ ਜਾਂਚ ਹਰ ਸੁਨੇਹੇ ਨੂੰ ਸਪੈਮ ਦੇ ਪੱਖੋਂ ਸਕੋਰ ਦਿੰਦੀ ਹੈ। ਸੁਨੇਹੇ ਕੇਂਦਰ ਦੇ ਸੰਪਾਦਕਾਂ ਵੱਲੋਂ ਸਾਈਟ ਦੇ ਆਪਣੇ ਇਨਬਾਕਸ ਵਿੱਚ ਪੜ੍ਹੇ ਜਾਂਦੇ ਹਨ; ਫ਼ਾਰਮ ਕੋਈ ਈਮੇਲ ਨਹੀਂ ਭੇਜਦਾ।"
+  },
+  "Registering for an event stores your name and email address, the organisation, phone number and note the form asks for, and sends you one email confirming it. The Centre uses these to run the event and to issue certificates.": {
+    gu: "કાર્યક્રમ માટે નોંધણી કરાવવાથી તમારું નામ અને ઈમેલ સરનામું, તથા ફોર્મ જે સંસ્થા, ફોન નંબર અને નોંધ માગે તે સાચવવામાં આવે છે, અને તેની પુષ્ટિ કરતો એક ઈમેલ તમને મોકલવામાં આવે છે. કેન્દ્ર આનો ઉપયોગ કાર્યક્રમ ચલાવવા અને પ્રમાણપત્રો જારી કરવા માટે કરે છે.",
+    pa: "ਕਿਸੇ ਸਮਾਗਮ ਲਈ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਕਰਨ ’ਤੇ ਤੁਹਾਡਾ ਨਾਮ ਅਤੇ ਈਮੇਲ ਪਤਾ, ਅਤੇ ਸੰਸਥਾ, ਫ਼ੋਨ ਨੰਬਰ ਅਤੇ ਨੋਟ ਜੋ ਫ਼ਾਰਮ ਮੰਗਦਾ ਹੈ, ਸਟੋਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਤੁਹਾਨੂੰ ਇਸ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦੀ ਇੱਕ ਈਮੇਲ ਭੇਜੀ ਜਾਂਦੀ ਹੈ। ਕੇਂਦਰ ਇਨ੍ਹਾਂ ਦੀ ਵਰਤੋਂ ਸਮਾਗਮ ਚਲਾਉਣ ਅਤੇ ਸਰਟੀਫ਼ਿਕੇਟ ਜਾਰੀ ਕਰਨ ਲਈ ਕਰਦਾ ਹੈ।"
+  },
+  "A note of each message and each registration, with your name, email address, internet address and browser, also goes into the site's activity record, described below.": {
+    gu: "દરેક સંદેશ અને દરેક નોંધણીની એક નોંધ, તમારા નામ, ઈમેલ સરનામા, ઇન્ટરનેટ સરનામા અને બ્રાઉઝર સાથે, સાઇટના પ્રવૃત્તિ અભિલેખમાં પણ જાય છે, જેનું વર્ણન નીચે આપ્યું છે.",
+    pa: "ਹਰ ਸੁਨੇਹੇ ਅਤੇ ਹਰ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਦਾ ਇੱਕ ਨੋਟ, ਤੁਹਾਡੇ ਨਾਮ, ਈਮੇਲ ਪਤੇ, ਇੰਟਰਨੈੱਟ ਪਤੇ ਅਤੇ ਬ੍ਰਾਊਜ਼ਰ ਸਮੇਤ, ਸਾਈਟ ਦੇ ਸਰਗਰਮੀ ਰਿਕਾਰਡ ਵਿੱਚ ਵੀ ਜਾਂਦਾ ਹੈ, ਜਿਸ ਦਾ ਵੇਰਵਾ ਹੇਠਾਂ ਦਿੱਤਾ ਗਿਆ ਹੈ।"
+  },
+  "If you email the Centre directly, your message is kept in its Gmail inbox, run by Google.": {
+    gu: "જો તમે કેન્દ્રને સીધો ઈમેલ કરો, તો તમારો સંદેશ તેના Gmail ઇનબોક્સમાં રાખવામાં આવે છે, જે Google ચલાવે છે.",
+    pa: "ਜੇ ਤੁਸੀਂ ਕੇਂਦਰ ਨੂੰ ਸਿੱਧੀ ਈਮੇਲ ਭੇਜਦੇ ਹੋ, ਤਾਂ ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਉਸ ਦੇ Gmail ਇਨਬਾਕਸ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਜਿਸ ਨੂੰ Google ਚਲਾਉਂਦਾ ਹੈ।"
+  },
+  "Editors": {
+    gu: "સંપાદકો",
+    pa: "ਸੰਪਾਦਕ"
+  },
+  "People who edit the site sign in to its studio with a password, or with a Google, Microsoft or Yahoo account. The studio keeps their name, email address and role. A password is stored only as a one-way hash. Two-step sign-in, when turned on, keeps an encrypted secret and hashed recovery codes.": {
+    gu: "સાઇટનું સંપાદન કરતા લોકો પાસવર્ડ વડે, અથવા Google, Microsoft કે Yahoo ખાતા વડે, તેના સ્ટુડિયોમાં સાઇન ઇન કરે છે. સ્ટુડિયો તેમનું નામ, ઈમેલ સરનામું અને ભૂમિકા રાખે છે. પાસવર્ડ ફક્ત એક-તરફી હેશ તરીકે જ સાચવવામાં આવે છે. બે-પગલાંનું સાઇન ઇન ચાલુ કરેલું હોય ત્યારે, તે એક એન્ક્રિપ્ટ કરેલી ગુપ્ત માહિતી અને હેશ કરેલા રિકવરી કોડ રાખે છે.",
+    pa: "ਸਾਈਟ ਦਾ ਸੰਪਾਦਨ ਕਰਨ ਵਾਲੇ ਲੋਕ ਪਾਸਵਰਡ ਨਾਲ, ਜਾਂ Google, Microsoft ਜਾਂ Yahoo ਖਾਤੇ ਨਾਲ, ਇਸ ਦੇ ਸਟੂਡੀਓ ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਦੇ ਹਨ। ਸਟੂਡੀਓ ਉਨ੍ਹਾਂ ਦਾ ਨਾਮ, ਈਮੇਲ ਪਤਾ ਅਤੇ ਭੂਮਿਕਾ ਰੱਖਦਾ ਹੈ। ਪਾਸਵਰਡ ਸਿਰਫ਼ ਇੱਕ-ਤਰਫ਼ਾ ਹੈਸ਼ ਵਜੋਂ ਸਟੋਰ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਦੋ-ਪੜਾਵੀ ਸਾਈਨ ਇਨ, ਜਦੋਂ ਚਾਲੂ ਹੋਵੇ, ਇੱਕ ਇਨਕ੍ਰਿਪਟ ਕੀਤੀ ਗੁਪਤ ਜਾਣਕਾਰੀ ਅਤੇ ਹੈਸ਼ ਕੀਤੇ ਰਿਕਵਰੀ ਕੋਡ ਰੱਖਦਾ ਹੈ।"
+  },
+  "Signing in with Google, Microsoft or Yahoo gives the site the account's email address and an account number from that company.": {
+    gu: "Google, Microsoft કે Yahoo વડે સાઇન ઇન કરવાથી સાઇટને ખાતાનું ઈમેલ સરનામું અને તે કંપની તરફથી એક ખાતા નંબર મળે છે.",
+    pa: "Google, Microsoft ਜਾਂ Yahoo ਨਾਲ ਸਾਈਨ ਇਨ ਕਰਨ ’ਤੇ ਸਾਈਟ ਨੂੰ ਖਾਤੇ ਦਾ ਈਮੇਲ ਪਤਾ ਅਤੇ ਉਸ ਕੰਪਨੀ ਵੱਲੋਂ ਇੱਕ ਖਾਤਾ ਨੰਬਰ ਮਿਲਦਾ ਹੈ।"
+  },
+  "Each sign-in records the internet address and browser used, and is removed seven days after it ends. Every sign-in attempt, and every change an editor makes, also goes into the activity record, with the email address and internet address used.": {
+    gu: "દરેક સાઇન ઇન વાપરેલું ઇન્ટરનેટ સરનામું અને બ્રાઉઝર નોંધે છે, અને તે પૂરું થયાના સાત દિવસ પછી તેને દૂર કરવામાં આવે છે. સાઇન ઇન કરવાનો દરેક પ્રયાસ, અને સંપાદક કરે તે દરેક ફેરફાર, વાપરેલા ઈમેલ સરનામા અને ઇન્ટરનેટ સરનામા સાથે પ્રવૃત્તિ અભિલેખમાં પણ જાય છે.",
+    pa: "ਹਰ ਸਾਈਨ ਇਨ ਵਰਤਿਆ ਗਿਆ ਇੰਟਰਨੈੱਟ ਪਤਾ ਅਤੇ ਬ੍ਰਾਊਜ਼ਰ ਦਰਜ ਕਰਦਾ ਹੈ, ਅਤੇ ਇਸ ਦੇ ਖ਼ਤਮ ਹੋਣ ਤੋਂ ਸੱਤ ਦਿਨ ਬਾਅਦ ਇਸ ਨੂੰ ਹਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ। ਸਾਈਨ ਇਨ ਦੀ ਹਰ ਕੋਸ਼ਿਸ਼, ਅਤੇ ਕਿਸੇ ਸੰਪਾਦਕ ਵੱਲੋਂ ਕੀਤੀ ਹਰ ਤਬਦੀਲੀ, ਵਰਤੇ ਗਏ ਈਮੇਲ ਪਤੇ ਅਤੇ ਇੰਟਰਨੈੱਟ ਪਤੇ ਸਮੇਤ, ਸਰਗਰਮੀ ਰਿਕਾਰਡ ਵਿੱਚ ਵੀ ਜਾਂਦੀ ਹੈ।"
+  },
+  "When an editor's account is erased, its personal details are cleared and its sign-ins ended. Its entries in the activity record remain.": {
+    gu: "જ્યારે કોઈ સંપાદકનું ખાતું ભૂંસી નાખવામાં આવે છે, ત્યારે તેની વ્યક્તિગત વિગતો સાફ કરવામાં આવે છે અને તેનાં સાઇન ઇન સમાપ્ત કરવામાં આવે છે. પ્રવૃત્તિ અભિલેખમાં તેની નોંધો રહે છે.",
+    pa: "ਜਦੋਂ ਕਿਸੇ ਸੰਪਾਦਕ ਦਾ ਖਾਤਾ ਮਿਟਾਇਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਉਸ ਦੇ ਨਿੱਜੀ ਵੇਰਵੇ ਸਾਫ਼ ਕਰ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ ਅਤੇ ਉਸ ਦੇ ਸਾਈਨ ਇਨ ਖ਼ਤਮ ਕਰ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ। ਸਰਗਰਮੀ ਰਿਕਾਰਡ ਵਿੱਚ ਉਸ ਦੇ ਇੰਦਰਾਜ ਬਣੇ ਰਹਿੰਦੇ ਹਨ।"
+  },
+  "Security records and counts": {
+    gu: "સુરક્ષા અભિલેખો અને ગણતરીઓ",
+    pa: "ਸੁਰੱਖਿਆ ਰਿਕਾਰਡ ਅਤੇ ਗਿਣਤੀਆਂ"
+  },
+  "The activity record notes who signed in or changed what, and when, with the internet address and browser used, along with each contact message and event registration. The Centre keeps it so that it can always say who did what. At present nothing in it is deleted.": {
+    gu: "પ્રવૃત્તિ અભિલેખ નોંધે છે કે કોણે સાઇન ઇન કર્યું કે શું બદલ્યું, અને ક્યારે, વાપરેલા ઇન્ટરનેટ સરનામા અને બ્રાઉઝર સાથે, અને તેની સાથે દરેક સંપર્ક સંદેશ અને કાર્યક્રમ માટેની નોંધણી પણ નોંધે છે. કેન્દ્ર તેને રાખે છે જેથી તે હંમેશાં કહી શકે કે કોણે શું કર્યું. હાલમાં તેમાંથી કંઈ પણ કાઢી નાખવામાં આવતું નથી.",
+    pa: "ਸਰਗਰਮੀ ਰਿਕਾਰਡ ਦਰਜ ਕਰਦਾ ਹੈ ਕਿ ਕਿਸ ਨੇ ਸਾਈਨ ਇਨ ਕੀਤਾ ਜਾਂ ਕੀ ਬਦਲਿਆ, ਅਤੇ ਕਦੋਂ, ਵਰਤੇ ਗਏ ਇੰਟਰਨੈੱਟ ਪਤੇ ਅਤੇ ਬ੍ਰਾਊਜ਼ਰ ਸਮੇਤ, ਅਤੇ ਨਾਲ ਹੀ ਹਰ ਸੰਪਰਕ ਸੁਨੇਹਾ ਅਤੇ ਸਮਾਗਮ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਵੀ। ਕੇਂਦਰ ਇਸ ਨੂੰ ਇਸ ਲਈ ਰੱਖਦਾ ਹੈ ਤਾਂ ਜੋ ਉਹ ਹਮੇਸ਼ਾ ਦੱਸ ਸਕੇ ਕਿ ਕਿਸ ਨੇ ਕੀ ਕੀਤਾ। ਇਸ ਸਮੇਂ ਇਸ ਵਿੱਚੋਂ ਕੁਝ ਵੀ ਹਟਾਇਆ ਨਹੀਂ ਜਾਂਦਾ।"
+  },
+  "The request log notes every request to the studio and to sign-in, and any request to the public site that fails or is refused: the time, the address requested, the result, the internet address and browser, and the account of a signed-in editor. These records are kept for at least 90 days, as IIT Kharagpur's hosting terms require. At present they are not deleted after that, and a copy is archived each night to the site's storage.": {
+    gu: "વિનંતી લોગ સ્ટુડિયો અને સાઇન ઇનને થતી દરેક વિનંતી, અને જાહેર સાઇટને થતી જે વિનંતી નિષ્ફળ જાય અથવા નકારવામાં આવે તે દરેક વિનંતી નોંધે છે: સમય, વિનંતી કરેલું સરનામું, પરિણામ, ઇન્ટરનેટ સરનામું અને બ્રાઉઝર, અને સાઇન ઇન કરેલા સંપાદકનું ખાતું. આઈઆઈટી ખડગપુરની હોસ્ટિંગ શરતોની જરૂરિયાત મુજબ આ અભિલેખો ઓછામાં ઓછા 90 દિવસ સુધી રાખવામાં આવે છે. હાલમાં તે પછી તેમને કાઢી નાખવામાં આવતા નથી, અને દરરોજ રાત્રે તેમની એક નકલ સાઇટના સ્ટોરેજમાં આર્કાઇવ કરવામાં આવે છે.",
+    pa: "ਬੇਨਤੀ ਲੌਗ ਸਟੂਡੀਓ ਅਤੇ ਸਾਈਨ ਇਨ ਨੂੰ ਕੀਤੀ ਹਰ ਬੇਨਤੀ, ਅਤੇ ਜਨਤਕ ਸਾਈਟ ਨੂੰ ਕੀਤੀ ਹਰ ਉਹ ਬੇਨਤੀ ਜੋ ਅਸਫਲ ਹੋ ਜਾਵੇ ਜਾਂ ਨਾਮਨਜ਼ੂਰ ਕੀਤੀ ਜਾਵੇ, ਦਰਜ ਕਰਦਾ ਹੈ: ਸਮਾਂ, ਬੇਨਤੀ ਕੀਤਾ ਗਿਆ ਪਤਾ, ਨਤੀਜਾ, ਇੰਟਰਨੈੱਟ ਪਤਾ ਅਤੇ ਬ੍ਰਾਊਜ਼ਰ, ਅਤੇ ਸਾਈਨ ਇਨ ਕੀਤੇ ਸੰਪਾਦਕ ਦਾ ਖਾਤਾ। ਆਈਆਈਟੀ ਖੜਗਪੁਰ ਦੀਆਂ ਹੋਸਟਿੰਗ ਸ਼ਰਤਾਂ ਦੀ ਲੋੜ ਅਨੁਸਾਰ, ਇਹ ਰਿਕਾਰਡ ਘੱਟੋ-ਘੱਟ 90 ਦਿਨਾਂ ਲਈ ਰੱਖੇ ਜਾਂਦੇ ਹਨ। ਇਸ ਸਮੇਂ ਉਸ ਤੋਂ ਬਾਅਦ ਇਨ੍ਹਾਂ ਨੂੰ ਹਟਾਇਆ ਨਹੀਂ ਜਾਂਦਾ, ਅਤੇ ਹਰ ਰਾਤ ਇਨ੍ਹਾਂ ਦੀ ਇੱਕ ਕਾਪੀ ਪੁਰਾਲੇਖ ਵਜੋਂ ਸਾਈਟ ਦੀ ਸਟੋਰੇਜ ਵਿੱਚ ਭੇਜੀ ਜਾਂਦੀ ਹੈ।"
+  },
+  "To slow down floods of requests, the site counts requests from each internet address for a short time. For the newsletter form the count is kept in the database under a one-way code, and old counts are cleared each night.": {
+    gu: "વિનંતીઓના પૂરને ધીમું પાડવા માટે, સાઇટ થોડા સમય સુધી દરેક ઇન્ટરનેટ સરનામા પરથી આવતી વિનંતીઓ ગણે છે. ન્યૂઝલેટર ફોર્મ માટે આ ગણતરી ડેટાબેઝમાં એક-તરફી કોડ હેઠળ રાખવામાં આવે છે, અને જૂની ગણતરીઓ દરરોજ રાત્રે સાફ કરવામાં આવે છે.",
+    pa: "ਬੇਨਤੀਆਂ ਦੇ ਹੜ੍ਹਾਂ ਨੂੰ ਹੌਲੀ ਕਰਨ ਲਈ, ਸਾਈਟ ਥੋੜ੍ਹੇ ਸਮੇਂ ਲਈ ਹਰ ਇੰਟਰਨੈੱਟ ਪਤੇ ਤੋਂ ਆਉਣ ਵਾਲੀਆਂ ਬੇਨਤੀਆਂ ਗਿਣਦੀ ਹੈ। ਨਿਊਜ਼ਲੈਟਰ ਫ਼ਾਰਮ ਲਈ ਇਹ ਗਿਣਤੀ ਡਾਟਾਬੇਸ ਵਿੱਚ ਇੱਕ-ਤਰਫ਼ਾ ਕੋਡ ਹੇਠ ਰੱਖੀ ਜਾਂਦੀ ਹੈ, ਅਤੇ ਪੁਰਾਣੀਆਂ ਗਿਣਤੀਆਂ ਹਰ ਰਾਤ ਸਾਫ਼ ਕਰ ਦਿੱਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।"
+  },
+  "The site counts views of news articles and downloads of files by day, page and country. The country comes from Vercel, which works it out from your internet address; the address itself is not kept, and no cookie is used. Searches are counted by day, with the words searched for and how many results they found, and nothing about who searched.": {
+    gu: "સાઇટ દિવસ, પૃષ્ઠ અને દેશ પ્રમાણે ગણે છે કે સમાચાર લેખો કેટલી વાર જોવાયા અને ફાઇલો કેટલી વાર ડાઉનલોડ થઈ. દેશ Vercel પાસેથી મળે છે, જે તેને તમારા ઇન્ટરનેટ સરનામા પરથી નક્કી કરે છે; સરનામું પોતે રાખવામાં આવતું નથી, અને કોઈ કૂકીનો ઉપયોગ થતો નથી. શોધને દિવસ પ્રમાણે ગણવામાં આવે છે, સાથે શોધેલા શબ્દો અને તેમને કેટલાં પરિણામ મળ્યાં તે પણ, અને કોણે શોધ કરી તે વિશે કંઈ જ નહીં.",
+    pa: "ਸਾਈਟ ਦਿਨ, ਪੰਨੇ ਅਤੇ ਦੇਸ਼ ਅਨੁਸਾਰ ਗਿਣਦੀ ਹੈ ਕਿ ਖ਼ਬਰਾਂ ਦੇ ਲੇਖ ਕਿੰਨੀ ਵਾਰ ਦੇਖੇ ਗਏ ਅਤੇ ਫ਼ਾਈਲਾਂ ਕਿੰਨੀ ਵਾਰ ਡਾਊਨਲੋਡ ਹੋਈਆਂ। ਦੇਸ਼ Vercel ਤੋਂ ਮਿਲਦਾ ਹੈ, ਜੋ ਇਸ ਨੂੰ ਤੁਹਾਡੇ ਇੰਟਰਨੈੱਟ ਪਤੇ ਤੋਂ ਤੈਅ ਕਰਦਾ ਹੈ; ਪਤਾ ਖ਼ੁਦ ਨਹੀਂ ਰੱਖਿਆ ਜਾਂਦਾ, ਅਤੇ ਕੋਈ ਕੂਕੀ ਨਹੀਂ ਵਰਤੀ ਜਾਂਦੀ। ਖੋਜਾਂ ਦਿਨ ਅਨੁਸਾਰ ਗਿਣੀਆਂ ਜਾਂਦੀਆਂ ਹਨ, ਖੋਜੇ ਗਏ ਸ਼ਬਦਾਂ ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਕਿੰਨੇ ਨਤੀਜੇ ਮਿਲੇ, ਇਸ ਸਮੇਤ, ਅਤੇ ਇਸ ਬਾਰੇ ਕੁਝ ਨਹੀਂ ਕਿ ਖੋਜ ਕਿਸ ਨੇ ਕੀਤੀ।"
+  },
+  "Cookies and browser storage": {
+    gu: "કૂકી અને બ્રાઉઝર સ્ટોરેજ",
+    pa: "ਕੂਕੀਆਂ ਅਤੇ ਬ੍ਰਾਊਜ਼ਰ ਸਟੋਰੇਜ"
+  },
+  "The site sets one cookie for visitors, and only if you choose a language: cxa_language, which remembers your choice for a year. Your browser sends it with each request, so that the site can show you that language.": {
+    gu: "સાઇટ મુલાકાતીઓ માટે એક કૂકી સેટ કરે છે, અને ફક્ત ત્યારે જ, જ્યારે તમે ભાષા પસંદ કરો: cxa_language, જે તમારી પસંદગી એક વર્ષ સુધી યાદ રાખે છે. તમારું બ્રાઉઝર તેને દરેક વિનંતી સાથે મોકલે છે, જેથી સાઇટ તમને તે ભાષા બતાવી શકે.",
+    pa: "ਸਾਈਟ ’ਤੇ ਆਉਣ ਵਾਲਿਆਂ ਲਈ ਸਾਈਟ ਇੱਕ ਕੂਕੀ ਲਗਾਉਂਦੀ ਹੈ, ਅਤੇ ਸਿਰਫ਼ ਤਾਂ ਜੇ ਤੁਸੀਂ ਕੋਈ ਭਾਸ਼ਾ ਚੁਣਦੇ ਹੋ: cxa_language, ਜੋ ਤੁਹਾਡੀ ਚੋਣ ਇੱਕ ਸਾਲ ਲਈ ਯਾਦ ਰੱਖਦੀ ਹੈ। ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਇਸ ਨੂੰ ਹਰ ਬੇਨਤੀ ਨਾਲ ਭੇਜਦਾ ਹੈ, ਤਾਂ ਜੋ ਸਾਈਟ ਤੁਹਾਨੂੰ ਉਹ ਭਾਸ਼ਾ ਦਿਖਾ ਸਕੇ।"
+  },
+  "Your browser also keeps these on your device:": {
+    gu: "તમારું બ્રાઉઝર તમારા ઉપકરણ પર આ પણ રાખે છે:",
+    pa: "ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ’ਤੇ ਇਹ ਵੀ ਰੱਖਦਾ ਹੈ:"
+  },
+  "cxa_language: the language you chose": {
+    gu: "cxa_language: તમે પસંદ કરેલી ભાષા",
+    pa: "cxa_language: ਤੁਹਾਡੀ ਚੁਣੀ ਹੋਈ ਭਾਸ਼ਾ"
+  },
+  "cxa_preferences: your theme, motion, text size and contrast settings": {
+    gu: "cxa_preferences: તમારી થીમ, એનિમેશન, લખાણનું કદ અને કોન્ટ્રાસ્ટનાં સેટિંગ",
+    pa: "cxa_preferences: ਤੁਹਾਡੀਆਂ ਥੀਮ, ਐਨੀਮੇਸ਼ਨ, ਟੈਕਸਟ ਦੇ ਆਕਾਰ ਅਤੇ ਕੰਟ੍ਰਾਸਟ ਦੀਆਂ ਸੈਟਿੰਗਾਂ"
+  },
+  "cxa.announcement.dismissed: that you closed the announcement bar": {
+    gu: "cxa.announcement.dismissed: તમે ઘોષણા બાર બંધ કરેલ છે તે",
+    pa: "cxa.announcement.dismissed: ਇਹ ਕਿ ਤੁਸੀਂ ਐਲਾਨ ਬਾਰ ਬੰਦ ਕਰ ਦਿੱਤੀ ਸੀ"
+  },
+  "cxa:video-position: where you stopped in each video": {
+    gu: "cxa:video-position: દરેક વીડિયોમાં તમે ક્યાં અટક્યા હતા",
+    pa: "cxa:video-position: ਹਰ ਵੀਡੀਓ ਵਿੱਚ ਤੁਸੀਂ ਕਿੱਥੇ ਰੁਕੇ ਸੀ"
+  },
+  "cxa:viewed: that an article was counted on this visit, until you close the tab": {
+    gu: "cxa:viewed: આ મુલાકાત દરમિયાન કોઈ લેખની ગણતરી થઈ ગઈ છે તે, તમે ટેબ બંધ કરો ત્યાં સુધી",
+    pa: "cxa:viewed: ਇਹ ਕਿ ਇਸ ਫੇਰੀ ਦੌਰਾਨ ਕੋਈ ਲੇਖ ਗਿਣਿਆ ਗਿਆ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਟੈਬ ਬੰਦ ਨਹੀਂ ਕਰਦੇ"
+  },
+  "Editors who sign in get cxa_access, cxa_refresh and cxa_session_hint, which keep them signed in; cxa_oauth, for ten minutes while signing in with another account; and two ten-minute cookies while setting up two-step sign-in. The studio also remembers its layout in the browser.": {
+    gu: "સાઇન ઇન કરતા સંપાદકોને cxa_access, cxa_refresh અને cxa_session_hint મળે છે, જે તેમને સાઇન ઇન રાખે છે; બીજા ખાતા વડે સાઇન ઇન કરતી વખતે દસ મિનિટ માટે cxa_oauth; અને બે-પગલાંનું સાઇન ઇન ગોઠવતી વખતે દસ મિનિટની બે કૂકી. સ્ટુડિયો તેનું લેઆઉટ પણ બ્રાઉઝરમાં યાદ રાખે છે.",
+    pa: "ਸਾਈਨ ਇਨ ਕਰਨ ਵਾਲੇ ਸੰਪਾਦਕਾਂ ਨੂੰ cxa_access, cxa_refresh ਅਤੇ cxa_session_hint ਮਿਲਦੀਆਂ ਹਨ, ਜੋ ਉਨ੍ਹਾਂ ਨੂੰ ਸਾਈਨ ਇਨ ਰੱਖਦੀਆਂ ਹਨ; ਕਿਸੇ ਹੋਰ ਖਾਤੇ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰਦੇ ਸਮੇਂ ਦਸ ਮਿੰਟ ਲਈ cxa_oauth; ਅਤੇ ਦੋ-ਪੜਾਵੀ ਸਾਈਨ ਇਨ ਸੈੱਟ ਕਰਦੇ ਸਮੇਂ ਦਸ ਮਿੰਟ ਦੀਆਂ ਦੋ ਕੂਕੀਆਂ। ਸਟੂਡੀਓ ਆਪਣਾ ਲੇਆਉਟ ਵੀ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਯਾਦ ਰੱਖਦਾ ਹੈ।"
+  },
+  "None of these is used for advertising or to follow you to other sites.": {
+    gu: "આમાંથી કોઈનો ઉપયોગ જાહેરાત માટે કે અન્ય સાઇટો સુધી તમારો પીછો કરવા માટે થતો નથી.",
+    pa: "ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਦੀ ਵੀ ਵਰਤੋਂ ਇਸ਼ਤਿਹਾਰਬਾਜ਼ੀ ਲਈ ਜਾਂ ਹੋਰ ਸਾਈਟਾਂ ਤੱਕ ਤੁਹਾਡਾ ਪਿੱਛਾ ਕਰਨ ਲਈ ਨਹੀਂ ਕੀਤੀ ਜਾਂਦੀ।"
+  },
+  "Maps, videos and the listening orb": {
+    gu: "નકશા, વીડિયો અને સાંભળતો ગોળો",
+    pa: "ਨਕਸ਼ੇ, ਵੀਡੀਓ ਅਤੇ ਸੁਣਨ ਵਾਲਾ ਗੋਲਾ"
+  },
+  "Videos and embedded forms load only when you press to show them. Then the service that hosts them — YouTube in its no-cookie mode, Vimeo asked not to track, Google Drive, Google Forms, Microsoft Forms or Typeform — receives your request under its own privacy terms.": {
+    gu: "વીડિયો અને એમ્બેડ કરેલાં ફોર્મ ફક્ત ત્યારે જ લોડ થાય છે જ્યારે તમે તેમને બતાવવા માટે દબાવો. ત્યારે તેમને હોસ્ટ કરતી સેવા — પોતાના કૂકી-રહિત મોડમાં YouTube, ટ્રેક ન કરવાની વિનંતી સાથે Vimeo, Google Drive, Google Forms, Microsoft Forms અથવા Typeform — પોતાની ગોપનીયતા શરતો હેઠળ તમારી વિનંતી મેળવે છે.",
+    pa: "ਵੀਡੀਓ ਅਤੇ ਸ਼ਾਮਲ ਕੀਤੇ ਫ਼ਾਰਮ ਸਿਰਫ਼ ਉਦੋਂ ਲੋਡ ਹੁੰਦੇ ਹਨ ਜਦੋਂ ਤੁਸੀਂ ਉਨ੍ਹਾਂ ਨੂੰ ਦਿਖਾਉਣ ਲਈ ਦਬਾਉਂਦੇ ਹੋ। ਫਿਰ ਉਨ੍ਹਾਂ ਨੂੰ ਹੋਸਟ ਕਰਨ ਵਾਲੀ ਸੇਵਾ — ਆਪਣੇ ਬਿਨਾਂ-ਕੂਕੀ ਮੋਡ ਵਿੱਚ YouTube, ਟਰੈਕ ਨਾ ਕਰਨ ਲਈ ਕਿਹਾ ਗਿਆ Vimeo, Google Drive, Google Forms, Microsoft Forms ਜਾਂ Typeform — ਆਪਣੀਆਂ ਗੋਪਨੀਯਤਾ ਸ਼ਰਤਾਂ ਅਧੀਨ ਤੁਹਾਡੀ ਬੇਨਤੀ ਪ੍ਰਾਪਤ ਕਰਦੀ ਹੈ।"
+  },
+  "Maps fetch their images from MapTiler as soon as a map is shown, which sends MapTiler your internet address and the area on screen.": {
+    gu: "નકશો બતાવવામાં આવે કે તરત જ નકશા પોતાનાં ચિત્રો MapTiler પાસેથી મેળવે છે, જેનાથી MapTiler ને તમારું ઇન્ટરનેટ સરનામું અને સ્ક્રીન પરનો વિસ્તાર મોકલાય છે.",
+    pa: "ਜਿਵੇਂ ਹੀ ਕੋਈ ਨਕਸ਼ਾ ਦਿਖਾਇਆ ਜਾਂਦਾ ਹੈ, ਨਕਸ਼ੇ ਆਪਣੀਆਂ ਤਸਵੀਰਾਂ MapTiler ਤੋਂ ਮੰਗਵਾਉਂਦੇ ਹਨ, ਜਿਸ ਨਾਲ MapTiler ਨੂੰ ਤੁਹਾਡਾ ਇੰਟਰਨੈੱਟ ਪਤਾ ਅਤੇ ਸਕਰੀਨ ’ਤੇ ਦਿਸਦਾ ਖੇਤਰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ।"
+  },
+  "The listening orb on the home page uses your microphone only after you press “Let it hear you” and allow it. The site sends nothing it hears anywhere; the words appear only on your screen. Some browsers, Chrome among them, turn speech into text on their maker's servers, so the sound may go to that company. Reading a page aloud also uses your browser's own voices.": {
+    gu: "મુખપૃષ્ઠ પરનો સાંભળતો ગોળો તમે “તેને તમારો અવાજ સાંભળવા દો” દબાવો અને પરવાનગી આપો તે પછી જ તમારા માઇક્રોફોનનો ઉપયોગ કરે છે. સાઇટ જે કંઈ સાંભળે છે તે ક્યાંય મોકલતી નથી; શબ્દો ફક્ત તમારી સ્ક્રીન પર જ દેખાય છે. કેટલાંક બ્રાઉઝર, જેમાં Chrome પણ છે, વાણીને તેમના નિર્માતાના સર્વર પર લખાણમાં ફેરવે છે, તેથી અવાજ તે કંપની સુધી જઈ શકે છે. પૃષ્ઠ મોટેથી વાંચવા માટે પણ તમારા બ્રાઉઝરના પોતાના અવાજોનો ઉપયોગ થાય છે.",
+    pa: "ਮੁੱਖ ਪੰਨੇ ’ਤੇ ਸੁਣਨ ਵਾਲਾ ਗੋਲਾ ਤੁਹਾਡੇ ਵੱਲੋਂ “ਇਸ ਨੂੰ ਆਪਣੀ ਆਵਾਜ਼ ਸੁਣਨ ਦਿਓ” ਦਬਾਉਣ ਅਤੇ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਦੇਣ ਤੋਂ ਬਾਅਦ ਹੀ ਤੁਹਾਡੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ। ਸਾਈਟ ਜੋ ਕੁਝ ਸੁਣਦੀ ਹੈ, ਉਹ ਕਿਤੇ ਨਹੀਂ ਭੇਜਦੀ; ਸ਼ਬਦ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਸਕਰੀਨ ’ਤੇ ਦਿਖਾਈ ਦਿੰਦੇ ਹਨ। ਕੁਝ ਬ੍ਰਾਊਜ਼ਰ, ਜਿਨ੍ਹਾਂ ਵਿੱਚ Chrome ਵੀ ਸ਼ਾਮਲ ਹੈ, ਬੋਲੀ ਨੂੰ ਆਪਣੇ ਨਿਰਮਾਤਾ ਦੇ ਸਰਵਰਾਂ ’ਤੇ ਟੈਕਸਟ ਵਿੱਚ ਬਦਲਦੇ ਹਨ, ਇਸ ਲਈ ਆਵਾਜ਼ ਉਸ ਕੰਪਨੀ ਤੱਕ ਜਾ ਸਕਦੀ ਹੈ। ਕਿਸੇ ਪੰਨੇ ਨੂੰ ਉੱਚੀ ਆਵਾਜ਼ ਵਿੱਚ ਪੜ੍ਹਨ ਲਈ ਵੀ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਆਪਣੀਆਂ ਆਵਾਜ਼ਾਂ ਵਰਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।"
+  },
+  "The site's fonts are served from the site itself.": {
+    gu: "સાઇટના ફોન્ટ સાઇટ પરથી જ પૂરા પાડવામાં આવે છે.",
+    pa: "ਸਾਈਟ ਦੇ ਫ਼ੌਂਟ ਸਾਈਟ ਤੋਂ ਹੀ ਉਪਲਬਧ ਕਰਵਾਏ ਜਾਂਦੇ ਹਨ।"
+  },
+  "Who handles it, and for how long": {
+    gu: "તેને કોણ સંભાળે છે, અને કેટલા સમય સુધી",
+    pa: "ਇਸ ਨੂੰ ਕੌਣ ਸੰਭਾਲਦਾ ਹੈ, ਅਤੇ ਕਿੰਨੀ ਦੇਰ ਲਈ"
+  },
+  "Vercel serves the site, and runs its code on servers in Mumbai.": {
+    gu: "Vercel સાઇટ પૂરી પાડે છે, અને તેનો કોડ મુંબઈમાંના સર્વર પર ચલાવે છે.",
+    pa: "Vercel ਸਾਈਟ ਉਪਲਬਧ ਕਰਵਾਉਂਦਾ ਹੈ, ਅਤੇ ਇਸ ਦਾ ਕੋਡ ਮੁੰਬਈ ਦੇ ਸਰਵਰਾਂ ’ਤੇ ਚਲਾਉਂਦਾ ਹੈ।"
+  },
+  "Supabase holds the database, in Mumbai, with daily backups.": {
+    gu: "Supabase મુંબઈમાં ડેટાબેઝ ધરાવે છે, દૈનિક બેકઅપ સાથે.",
+    pa: "ਡਾਟਾਬੇਸ Supabase ਕੋਲ ਮੁੰਬਈ ਵਿੱਚ ਮੌਜੂਦ ਹੈ, ਰੋਜ਼ਾਨਾ ਬੈਕਅੱਪ ਸਮੇਤ।"
+  },
+  "Amazon Web Services stores files, database backups and archived records, and sends the site's email, in Mumbai.": {
+    gu: "Amazon Web Services મુંબઈમાં ફાઇલો, ડેટાબેઝ બેકઅપ અને આર્કાઇવ કરેલા અભિલેખો સાચવે છે, અને ત્યાંથી સાઇટના ઈમેલ મોકલે છે.",
+    pa: "Amazon Web Services ਮੁੰਬਈ ਵਿੱਚ ਫ਼ਾਈਲਾਂ, ਡਾਟਾਬੇਸ ਬੈਕਅੱਪ ਅਤੇ ਪੁਰਾਲੇਖੀ ਰਿਕਾਰਡ ਸਟੋਰ ਕਰਦਾ ਹੈ, ਅਤੇ ਉੱਥੋਂ ਸਾਈਟ ਦੀਆਂ ਈਮੇਲਾਂ ਭੇਜਦਾ ਹੈ।"
+  },
+  "GitHub runs some of the site's scheduled jobs, including database backups.": {
+    gu: "GitHub સાઇટનાં સમયપત્રક મુજબ ચાલતાં કેટલાંક કાર્યો ચલાવે છે, જેમાં ડેટાબેઝ બેકઅપ પણ સામેલ છે.",
+    pa: "GitHub ਸਾਈਟ ਦੇ ਤੈਅ ਸਮੇਂ ’ਤੇ ਚੱਲਣ ਵਾਲੇ ਕੁਝ ਕੰਮ ਚਲਾਉਂਦਾ ਹੈ, ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਡਾਟਾਬੇਸ ਬੈਕਅੱਪ ਵੀ ਸ਼ਾਮਲ ਹਨ।"
+  },
+  "MapTiler supplies the map images.": {
+    gu: "MapTiler નકશાનાં ચિત્રો પૂરાં પાડે છે.",
+    pa: "MapTiler ਨਕਸ਼ਿਆਂ ਦੀਆਂ ਤਸਵੀਰਾਂ ਮੁਹੱਈਆ ਕਰਵਾਉਂਦਾ ਹੈ।"
+  },
+  "Google runs the Centre's email inbox. Google, Microsoft and Yahoo handle an editor's sign-in when they use one of those accounts.": {
+    gu: "Google કેન્દ્રનું ઈમેલ ઇનબોક્સ ચલાવે છે. Google, Microsoft અને Yahoo કોઈ સંપાદકનું સાઇન ઇન સંભાળે છે, જ્યારે તે આમાંના કોઈ એકના ખાતાનો ઉપયોગ કરે છે.",
+    pa: "Google ਕੇਂਦਰ ਦਾ ਈਮੇਲ ਇਨਬਾਕਸ ਚਲਾਉਂਦਾ ਹੈ। Google, Microsoft ਅਤੇ Yahoo ਕਿਸੇ ਸੰਪਾਦਕ ਦਾ ਸਾਈਨ ਇਨ ਸੰਭਾਲਦੇ ਹਨ, ਜਦੋਂ ਉਹ ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਇੱਕ ਦੇ ਖਾਤੇ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ।"
+  },
+  "Some of these companies are based outside India.": {
+    gu: "આમાંની કેટલીક કંપનીઓ ભારતની બહાર સ્થિત છે.",
+    pa: "ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੁਝ ਕੰਪਨੀਆਂ ਭਾਰਤ ਤੋਂ ਬਾਹਰ ਸਥਿਤ ਹਨ।"
+  },
+  "Sign-ins are removed seven days after they end. At present nothing else that identifies you is deleted on a schedule. Newsletter records stay after you leave; messages stay until the Centre deletes them; registrations stay as long as their event; and the activity record and the request log are kept. Copies can stay in backups for some time after a record is deleted.": {
+    gu: "સાઇન ઇન પૂરાં થયાના સાત દિવસ પછી તેમને દૂર કરવામાં આવે છે. હાલમાં તમારી ઓળખ કરાવતી બીજી કોઈ પણ વસ્તુ સમયપત્રક મુજબ કાઢી નાખવામાં આવતી નથી. તમે ન્યૂઝલેટર બંધ કરો તે પછી ન્યૂઝલેટરના અભિલેખો રહે છે; કેન્દ્ર સંદેશા કાઢી ન નાખે ત્યાં સુધી તે રહે છે; નોંધણીઓ તેમનો કાર્યક્રમ રહે ત્યાં સુધી રહે છે; અને પ્રવૃત્તિ અભિલેખ તથા વિનંતી લોગ રાખવામાં આવે છે. કોઈ અભિલેખ કાઢી નાખ્યા પછી થોડા સમય સુધી તેની નકલો બેકઅપમાં રહી શકે છે.",
+    pa: "ਸਾਈਨ ਇਨ ਖ਼ਤਮ ਹੋਣ ਤੋਂ ਸੱਤ ਦਿਨ ਬਾਅਦ ਹਟਾ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ। ਇਸ ਸਮੇਂ ਤੁਹਾਡੀ ਪਛਾਣ ਕਰਾਉਣ ਵਾਲੀ ਹੋਰ ਕੋਈ ਵੀ ਚੀਜ਼ ਕਿਸੇ ਤੈਅ ਸਮਾਂ-ਸਾਰਣੀ ਅਨੁਸਾਰ ਨਹੀਂ ਹਟਾਈ ਜਾਂਦੀ। ਤੁਹਾਡੇ ਵੱਲੋਂ ਨਿਊਜ਼ਲੈਟਰ ਬੰਦ ਕਰਨ ਤੋਂ ਬਾਅਦ ਨਿਊਜ਼ਲੈਟਰ ਦੇ ਰਿਕਾਰਡ ਰਹਿੰਦੇ ਹਨ; ਸੁਨੇਹੇ ਉਦੋਂ ਤੱਕ ਰਹਿੰਦੇ ਹਨ ਜਦੋਂ ਤੱਕ ਕੇਂਦਰ ਉਨ੍ਹਾਂ ਨੂੰ ਹਟਾ ਨਹੀਂ ਦਿੰਦਾ; ਰਜਿਸਟ੍ਰੇਸ਼ਨਾਂ ਉਦੋਂ ਤੱਕ ਰਹਿੰਦੀਆਂ ਹਨ ਜਦੋਂ ਤੱਕ ਉਨ੍ਹਾਂ ਦਾ ਸਮਾਗਮ ਰਹਿੰਦਾ ਹੈ; ਅਤੇ ਸਰਗਰਮੀ ਰਿਕਾਰਡ ਅਤੇ ਬੇਨਤੀ ਲੌਗ ਰੱਖੇ ਜਾਂਦੇ ਹਨ। ਕਿਸੇ ਰਿਕਾਰਡ ਨੂੰ ਹਟਾਏ ਜਾਣ ਤੋਂ ਬਾਅਦ ਕੁਝ ਸਮੇਂ ਲਈ ਉਸ ਦੀਆਂ ਕਾਪੀਆਂ ਬੈਕਅੱਪਾਂ ਵਿੱਚ ਰਹਿ ਸਕਦੀਆਂ ਹਨ।"
+  },
+  "Your rights": {
+    gu: "તમારા અધિકારો",
+    pa: "ਤੁਹਾਡੇ ਅਧਿਕਾਰ"
+  },
+  "The Centre handles personal data under India's Digital Personal Data Protection Act, 2023. The newsletter relies on your consent, which you can withdraw at any time with the link in any issue. Messages and registrations are used for the purpose you gave them for. Editors' details and the security records are kept for the Centre's work and to keep the site safe.": {
+    gu: "કેન્દ્ર ભારતના ડિજિટલ વ્યક્તિગત ડેટા સંરક્ષણ અધિનિયમ, 2023 (Digital Personal Data Protection Act, 2023) હેઠળ વ્યક્તિગત ડેટા સંભાળે છે. ન્યૂઝલેટર તમારી સંમતિ પર આધારિત છે, જે તમે કોઈ પણ અંકમાંની લિંક વડે ગમે ત્યારે પાછી ખેંચી શકો છો. સંદેશા અને નોંધણીઓનો ઉપયોગ તમે જે હેતુ માટે આપ્યાં હોય તે હેતુ માટે થાય છે. સંપાદકોની વિગતો અને સુરક્ષા અભિલેખો કેન્દ્રના કાર્ય માટે અને સાઇટને સુરક્ષિત રાખવા માટે રાખવામાં આવે છે.",
+    pa: "ਕੇਂਦਰ ਭਾਰਤ ਦੇ ਡਿਜੀਟਲ ਨਿੱਜੀ ਡਾਟਾ ਹਿਫ਼ਾਜ਼ਤ ਐਕਟ, 2023 (Digital Personal Data Protection Act, 2023) ਅਧੀਨ ਨਿੱਜੀ ਡਾਟਾ ਸੰਭਾਲਦਾ ਹੈ। ਨਿਊਜ਼ਲੈਟਰ ਤੁਹਾਡੀ ਸਹਿਮਤੀ ’ਤੇ ਆਧਾਰਿਤ ਹੈ, ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਅੰਕ ਵਿਚਲੇ ਲਿੰਕ ਨਾਲ ਕਿਸੇ ਵੀ ਸਮੇਂ ਵਾਪਸ ਲੈ ਸਕਦੇ ਹੋ। ਸੁਨੇਹਿਆਂ ਅਤੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨਾਂ ਦੀ ਵਰਤੋਂ ਉਸ ਮਕਸਦ ਲਈ ਕੀਤੀ ਜਾਂਦੀ ਹੈ ਜਿਸ ਲਈ ਤੁਸੀਂ ਇਹ ਦਿੱਤੇ ਸਨ। ਸੰਪਾਦਕਾਂ ਦੇ ਵੇਰਵੇ ਅਤੇ ਸੁਰੱਖਿਆ ਰਿਕਾਰਡ ਕੇਂਦਰ ਦੇ ਕੰਮ ਲਈ ਅਤੇ ਸਾਈਟ ਨੂੰ ਸੁਰੱਖਿਅਤ ਰੱਖਣ ਲਈ ਰੱਖੇ ਜਾਂਦੇ ਹਨ।"
+  },
+  "You can ask the Centre:": {
+    gu: "તમે કેન્દ્ર પાસે માગી શકો છો કે:",
+    pa: "ਤੁਸੀਂ ਕੇਂਦਰ ਨੂੰ ਬੇਨਤੀ ਕਰ ਸਕਦੇ ਹੋ ਕਿ:"
+  },
+  "for a summary of the personal data it holds about you, and what it does with it;": {
+    gu: "તે તમારા વિશે જે વ્યક્તિગત ડેટા ધરાવે છે તેનો સારાંશ, અને તે તેનું શું કરે છે તે, તમને આપે;",
+    pa: "ਉਹ ਤੁਹਾਨੂੰ ਤੁਹਾਡੇ ਬਾਰੇ ਆਪਣੇ ਕੋਲ ਮੌਜੂਦ ਨਿੱਜੀ ਡਾਟਾ ਦਾ ਸਾਰ ਦੇਵੇ, ਅਤੇ ਦੱਸੇ ਕਿ ਉਹ ਇਸ ਨਾਲ ਕੀ ਕਰਦਾ ਹੈ;"
+  },
+  "to correct, complete or update it;": {
+    gu: "તે તેને સુધારે, પૂર્ણ કરે અથવા અપડેટ કરે;",
+    pa: "ਉਹ ਇਸ ਨੂੰ ਦਰੁਸਤ ਕਰੇ, ਪੂਰਾ ਕਰੇ ਜਾਂ ਅੱਪਡੇਟ ਕਰੇ;"
+  },
+  "to erase it, where it no longer needs to be kept;": {
+    gu: "જ્યાં તેને રાખવાની હવે જરૂર ન હોય, ત્યાં તે તેને ભૂંસી નાખે;",
+    pa: "ਜਿੱਥੇ ਇਸ ਨੂੰ ਰੱਖਣ ਦੀ ਹੁਣ ਲੋੜ ਨਾ ਹੋਵੇ, ਉੱਥੇ ਉਹ ਇਸ ਨੂੰ ਮਿਟਾ ਦੇਵੇ;"
+  },
+  "to stop using it where you gave consent;": {
+    gu: "જ્યાં તમે સંમતિ આપી હોય, ત્યાં તે તેનો ઉપયોગ બંધ કરે;",
+    pa: "ਜਿੱਥੇ ਤੁਸੀਂ ਸਹਿਮਤੀ ਦਿੱਤੀ ਸੀ, ਉੱਥੇ ਉਹ ਇਸ ਦੀ ਵਰਤੋਂ ਬੰਦ ਕਰੇ;"
+  },
+  "to let someone you name act for you if you die or can no longer act yourself.": {
+    gu: "જો તમારું મૃત્યુ થાય અથવા તમે હવે જાતે કાર્ય કરી ન શકો, તો તમે જેનું નામ આપો તે વ્યક્તિને તે તમારા વતી કાર્ય કરવા દે.",
+    pa: "ਜੇ ਤੁਹਾਡੀ ਮੌਤ ਹੋ ਜਾਵੇ ਜਾਂ ਤੁਸੀਂ ਹੁਣ ਖ਼ੁਦ ਕਾਰਵਾਈ ਨਾ ਕਰ ਸਕੋ, ਤਾਂ ਉਹ ਤੁਹਾਡੇ ਵੱਲੋਂ ਨਾਮਜ਼ਦ ਕੀਤੇ ਕਿਸੇ ਵਿਅਕਤੀ ਨੂੰ ਤੁਹਾਡੀ ਥਾਂ ਕਾਰਵਾਈ ਕਰਨ ਦੇਵੇ।"
+  },
+  "Requests are handled by hand. Write from the email address concerned, so that the Centre can tell the request is yours. Some records, such as the activity record, are not deleted at present; if something cannot be erased, the Centre will tell you why.": {
+    gu: "વિનંતીઓ હાથથી સંભાળવામાં આવે છે. સંબંધિત ઈમેલ સરનામા પરથી લખો, જેથી કેન્દ્ર જાણી શકે કે વિનંતી તમારી છે. પ્રવૃત્તિ અભિલેખ જેવા કેટલાક અભિલેખો હાલમાં કાઢી નાખવામાં આવતા નથી; જો કંઈક ભૂંસી ન શકાય, તો કેન્દ્ર તમને તેનું કારણ જણાવશે.",
+    pa: "ਬੇਨਤੀਆਂ ਹੱਥੀਂ ਸੰਭਾਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਸੰਬੰਧਿਤ ਈਮੇਲ ਪਤੇ ਤੋਂ ਲਿਖੋ, ਤਾਂ ਜੋ ਕੇਂਦਰ ਜਾਣ ਸਕੇ ਕਿ ਬੇਨਤੀ ਤੁਹਾਡੀ ਹੈ। ਕੁਝ ਰਿਕਾਰਡ, ਜਿਵੇਂ ਸਰਗਰਮੀ ਰਿਕਾਰਡ, ਇਸ ਸਮੇਂ ਹਟਾਏ ਨਹੀਂ ਜਾਂਦੇ; ਜੇ ਕੁਝ ਮਿਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ, ਤਾਂ ਕੇਂਦਰ ਤੁਹਾਨੂੰ ਇਸ ਦਾ ਕਾਰਨ ਦੱਸੇਗਾ।"
+  },
+  "If you are under 18, please ask a parent or guardian before you sign up, write to the Centre or register for an event. The site does not ask anyone's age.": {
+    gu: "જો તમારી ઉંમર 18 વર્ષથી ઓછી હોય, તો સભ્ય બનતાં, કેન્દ્રને લખતાં અથવા કોઈ કાર્યક્રમ માટે નોંધણી કરાવતાં પહેલાં કૃપા કરીને માતા-પિતા અથવા વાલીને પૂછો. સાઇટ કોઈની ઉંમર પૂછતી નથી.",
+    pa: "ਜੇ ਤੁਹਾਡੀ ਉਮਰ 18 ਸਾਲ ਤੋਂ ਘੱਟ ਹੈ, ਤਾਂ ਕਿਰਪਾ ਕਰਕੇ ਗਾਹਕੀ ਲੈਣ, ਕੇਂਦਰ ਨੂੰ ਲਿਖਣ ਜਾਂ ਕਿਸੇ ਸਮਾਗਮ ਲਈ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਮਾਤਾ-ਪਿਤਾ ਜਾਂ ਸਰਪ੍ਰਸਤ ਤੋਂ ਪੁੱਛੋ। ਸਾਈਟ ਕਿਸੇ ਦੀ ਉਮਰ ਨਹੀਂ ਪੁੱਛਦੀ।"
+  },
+  "Questions and complaints": {
+    gu: "પ્રશ્નો અને ફરિયાદો",
+    pa: "ਸਵਾਲ ਅਤੇ ਸ਼ਿਕਾਇਤਾਂ"
+  },
+  "Write to the Centre with any question, request or complaint about your data:": {
+    gu: "તમારા ડેટા વિશેના કોઈ પણ પ્રશ્ન, વિનંતી અથવા ફરિયાદ માટે કેન્દ્રને લખો:",
+    pa: "ਆਪਣੇ ਡਾਟਾ ਬਾਰੇ ਕਿਸੇ ਵੀ ਸਵਾਲ, ਬੇਨਤੀ ਜਾਂ ਸ਼ਿਕਾਇਤ ਲਈ ਕੇਂਦਰ ਨੂੰ ਲਿਖੋ:"
+  },
+  "The contact form": {
+    gu: "સંપર્ક ફોર્મ",
+    pa: "ਸੰਪਰਕ ਫ਼ਾਰਮ"
+  },
+  "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, ABIF Building, IIT Kharagpur, Kharagpur, West Bengal 721302, India": {
+    gu: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, એબીઆઈએફ ભવન, આઈઆઈટી ખડગપુર, ખડગપુર, પશ્ચિમ બંગાળ 721302, ભારત",
+    pa: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, ਏਬੀਆਈਐੱਫ਼ ਭਵਨ, ਆਈਆਈਟੀ ਖੜਗਪੁਰ, ਖੜਗਪੁਰ, ਪੱਛਮੀ ਬੰਗਾਲ 721302, ਭਾਰਤ"
+  },
+  "If you are not satisfied with the Centre's answer, you can take the matter to the Data Protection Board of India.": {
+    gu: "જો તમે કેન્દ્રના જવાબથી સંતુષ્ટ ન હો, તો તમે આ બાબત ભારતના ડેટા સંરક્ષણ બોર્ડ (Data Protection Board of India) સમક્ષ લઈ જઈ શકો છો.",
+    pa: "ਜੇ ਤੁਸੀਂ ਕੇਂਦਰ ਦੇ ਜਵਾਬ ਤੋਂ ਸੰਤੁਸ਼ਟ ਨਹੀਂ ਹੋ, ਤਾਂ ਤੁਸੀਂ ਇਹ ਮਾਮਲਾ ਭਾਰਤ ਦੇ ਡਾਟਾ ਹਿਫ਼ਾਜ਼ਤ ਬੋਰਡ (Data Protection Board of India) ਕੋਲ ਲਿਜਾ ਸਕਦੇ ਹੋ।"
+  },
+  "This page changes when the site changes what it collects. Last updated 26 December 2026.": {
+    gu: "જ્યારે સાઇટ પોતે જે એકત્ર કરે છે તેમાં ફેરફાર કરે છે, ત્યારે આ પૃષ્ઠ બદલાય છે. છેલ્લું અપડેટ: 26 ડિસેમ્બર, 2026.",
+    pa: "ਜਦੋਂ ਸਾਈਟ ਇਹ ਬਦਲਦੀ ਹੈ ਕਿ ਉਹ ਕੀ ਇਕੱਠਾ ਕਰਦੀ ਹੈ, ਤਾਂ ਇਹ ਪੰਨਾ ਬਦਲਦਾ ਹੈ। ਆਖ਼ਰੀ ਅੱਪਡੇਟ: 26 ਦਸੰਬਰ 2026।"
+  },
+  "This notice is also published in other languages. If a translation differs from this English text, the English text applies.": {
+    gu: "આ સૂચના અન્ય ભાષાઓમાં પણ પ્રકાશિત કરવામાં આવે છે. જો કોઈ અનુવાદ અંગ્રેજી લખાણથી અલગ હોય, તો અંગ્રેજી લખાણ લાગુ પડે છે.",
+    pa: "ਇਹ ਸੂਚਨਾ ਹੋਰ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਵੀ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤੀ ਜਾਂਦੀ ਹੈ। ਜੇ ਕੋਈ ਅਨੁਵਾਦ ਅੰਗਰੇਜ਼ੀ ਪਾਠ ਤੋਂ ਵੱਖਰਾ ਹੋਵੇ, ਤਾਂ ਅੰਗਰੇਜ਼ੀ ਪਾਠ ਲਾਗੂ ਹੁੰਦਾ ਹੈ।"
+  },
+  "craftkgp.ai.coe@gmail.com": {
+    gu: "craftkgp.ai.coe@gmail.com",
+    pa: "craftkgp.ai.coe@gmail.com"
   }
 };
 // END GENERATED NAVIGATION
