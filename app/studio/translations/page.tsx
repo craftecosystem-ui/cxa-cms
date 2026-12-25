@@ -152,7 +152,7 @@ export default async function StudioTranslationsPage({
       .all(),
     db.orm.public.Post.where(livePublishable(now))
       .orderBy(ARTICLE_ORDER)
-      .select("title", "subtitle", "excerpt", "seoTitle", "seoDescription", "body", "mdx")
+      .select("title", "subtitle", "excerpt", "seoTitle", "seoDescription", "body", "mdx", "coverId", "coverScreens")
       .include("cover", (cover) => cover.select("caption"))
       .all(),
     db.orm.public.Craft.where(liveStatusWhere())

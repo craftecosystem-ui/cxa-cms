@@ -4186,7 +4186,7 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
   }
   for (const post of await db.orm.public.Post.where(LIVE)
     .orderBy((row) => row.slug.asc())
-    .select("slug", "title", "subtitle", "excerpt", "seoTitle", "seoDescription", "body", "mdx")
+    .select("slug", "title", "subtitle", "excerpt", "seoTitle", "seoDescription", "body", "mdx", "coverId", "coverScreens")
     .include("cover", (cover) => cover.select("caption"))
     .all()) {
     const unit: Unit = { name: `news ${post.slug}`, hashes: [] };
