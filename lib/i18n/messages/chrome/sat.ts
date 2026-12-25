@@ -63,7 +63,7 @@ export const sat: Translation<typeof en> = {
     note: "ᱱᱚᱣᱟ ᱥᱟᱡᱟᱣᱠᱚ ᱫᱚ ᱱᱚᱣᱟ ᱵᱨᱟᱣᱡᱚᱨ ᱨᱮ ᱜᱮ ᱫᱚᱦᱚᱜᱼᱟ, ᱟᱨ ᱵᱚᱫᱚᱞ ᱛᱟᱭᱚᱢ ᱥᱚᱡᱷᱮ ᱜᱮ ᱪᱟᱹᱞᱩᱜᱼᱟ᱾"
   },
   footer: {
-    kicker: "ᱟᱤᱟᱤᱴᱤ ᱠᱷᱚᱲᱚᱜᱽᱯᱩᱨ · Centre of Excellence",
+    kicker: "ᱟᱭᱤᱟᱭᱤᱴᱤ ᱠᱷᱚᱲᱚᱜᱽᱯᱩᱨ · Centre of Excellence",
     resolveLead: "ᱡᱟᱦᱟᱸ ᱨᱮ ᱣᱤᱨᱟᱥᱚᱛ",
     resolveAccent: "ᱵᱩᱫᱷᱤ ᱥᱟᱶ ᱢᱤᱞᱟᱹᱣᱚᱜᱼᱟ᱾",
     newsletterBlurb:
