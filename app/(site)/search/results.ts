@@ -4,6 +4,8 @@ import { CENTRE_TIME_ZONE } from "@/components/site/EventDateBlock";
 import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
 import { getMessages } from "@/lib/i18n/messages";
+import { liveStatusWhere } from "@/lib/content";
+import { coverOr, firstCover, galleryCover } from "@/lib/media/fallback";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
@@ -36,6 +38,12 @@ interface Covered {
 
 const framingOf = (value: unknown) => (value ?? null) as ScreenFraming | null;
 
+const PUBLICATION_PROJECTS = 4;
+
+function toCovered(row: { id: string; coverId: string | null; coverScreens: unknown; cover: MediaLike | null }): Covered {
+  return { id: row.id, coverId: row.coverId, framing: framingOf(row.coverScreens), cover: row.cover };
+}
+
 function idsOf(results: readonly SearchResult[], type: string): string[] {
   return results.filter((result) => result.entityType === type).map((result) => result.entityId);
 }
@@ -45,7 +53,7 @@ async function covers(results: readonly SearchResult[]) {
   const none = Promise.resolve([] as Covered[]);
   const eventIds = ids("event");
   const albumIds = ids("album");
-  const [events, posts, albums, areas, projects, crafts, people] = await Promise.all([
+  const [events, posts, albums, areas, projects, crafts, people, publications] = await Promise.all([
     eventIds.length > 0
       ? db.orm.public.CoeEvent.where((row) => row.id.in(eventIds))
           .select("id", "coverId", "coverScreens", "startsAt", "endsAt", "venue")
@@ -65,9 +73,22 @@ async function covers(results: readonly SearchResult[]) {
       ? db.orm.public.GalleryAlbum.where((row) => row.id.in(albumIds))
           .select("id", "coverId", "coverScreens", "happenedOn")
           .include("cover", (cover) => cover.with(MEDIA_IMAGE))
-          .include("items", (items) => items.count())
+          .include("items", (items) =>
+            items.combine({
+              first: items
+                .where((row) => row.asset.some({ kind: "IMAGE", deletedAt: null }))
+                .orderBy([(row) => row.position.asc(), (row) => row.assetId.asc()])
+                .limit(1)
+                .select("assetId", "assetScreens")
+                .include("asset", (asset) => asset.with(MEDIA_IMAGE)),
+              total: items.count()
+            })
+          )
           .all()
           .toArray()
+          .then((rows) =>
+            rows.map((row) => ({ ...coverOr(row, galleryCover(row.items.first)), items: row.items.total }))
+          )
       : Promise.resolve([]),
     ids("research-area").length > 0
       ? db.orm.public.ResearchArea.where((row) => row.id.in(ids("research-area")))
@@ -81,17 +102,34 @@ async function covers(results: readonly SearchResult[]) {
       ? db.orm.public.Project.where((row) => row.id.in(ids("project")))
           .select("id", "coverId", "coverScreens")
           .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+          .include("media", (media) =>
+            media
+              .where((row) => row.asset.some({ kind: "IMAGE", deletedAt: null }))
+              .orderBy([(row) => row.position.asc(), (row) => row.assetId.asc()])
+              .limit(1)
+              .select("assetId", "assetScreens")
+              .include("asset", (asset) => asset.with(MEDIA_IMAGE))
+          )
+          .include("researchArea", (area) => area.select("coverId", "coverScreens").include("cover", (cover) => cover.with(MEDIA_IMAGE)))
           .all()
           .toArray()
-          .then((rows) => rows.map((row) => ({ id: row.id, coverId: row.coverId, framing: framingOf(row.coverScreens), cover: row.cover })))
+          .then((rows) => rows.map((row) => coverOr(row, galleryCover(row.media), row.researchArea)).map(toCovered))
       : none,
     ids("craft").length > 0
       ? db.orm.public.Craft.where((row) => row.id.in(ids("craft")))
           .select("id", "coverId", "coverScreens")
           .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+          .include("media", (media) =>
+            media
+              .where((row) => row.asset.some({ kind: "IMAGE", deletedAt: null }))
+              .orderBy([(row) => row.position.asc(), (row) => row.assetId.asc()])
+              .limit(1)
+              .select("assetId", "assetScreens")
+              .include("asset", (asset) => asset.with(MEDIA_IMAGE))
+          )
           .all()
           .toArray()
-          .then((rows) => rows.map((row) => ({ id: row.id, coverId: row.coverId, framing: framingOf(row.coverScreens), cover: row.cover })))
+          .then((rows) => rows.map((row) => coverOr(row, galleryCover(row.media))).map(toCovered))
       : none,
     ids("person").length > 0
       ? db.orm.public.Person.where((row) => row.id.in(ids("person")))
@@ -100,6 +138,22 @@ async function covers(results: readonly SearchResult[]) {
           .all()
           .toArray()
           .then((rows) => rows.map((row) => ({ id: row.id, coverId: row.photoId, framing: framingOf(row.photoScreens), cover: row.photo })))
+      : none,
+    ids("publication").length > 0
+      ? db.orm.public.Publication.where((row) => row.id.in(ids("publication")))
+          .select("id")
+          .include("projects", (projects) =>
+            projects
+              .where(liveStatusWhere())
+              .orderBy([(row) => row.sortOrder.asc(), (row) => row.id.asc()])
+              .limit(PUBLICATION_PROJECTS)
+              .select("coverId", "coverScreens")
+              .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+          )
+          .include("researchArea", (area) => area.select("coverId", "coverScreens").include("cover", (cover) => cover.with(MEDIA_IMAGE)))
+          .all()
+          .toArray()
+          .then((rows) => rows.map((row) => toCovered({ id: row.id, ...firstCover(...row.projects, row.researchArea) })))
       : none
   ]);
 
@@ -110,7 +164,8 @@ async function covers(results: readonly SearchResult[]) {
     ...areas.map((row) => ["research-area", row] as [string, Covered]),
     ...projects.map((row) => ["project", row] as [string, Covered]),
     ...crafts.map((row) => ["craft", row] as [string, Covered]),
-    ...people.map((row) => ["person", row] as [string, Covered])
+    ...people.map((row) => ["person", row] as [string, Covered]),
+    ...publications.map((row) => ["publication", row] as [string, Covered])
   ];
   const framingMedia = await framingAssets(...covered.map(([, row]) => row.framing));
   const thumbs = new Map<string, ResultThumb>();

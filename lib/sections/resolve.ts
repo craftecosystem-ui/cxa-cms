@@ -7,6 +7,7 @@ import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
 import type { SectionType } from "@/lib/enums";
+import { coverOr, galleryCover } from "@/lib/media/fallback";
 import { MEDIA_FIGURE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { likeLiteral } from "@/lib/sql";
 import type { Contract } from "@/prisma/contract.d";
@@ -272,7 +273,17 @@ const projectSelect = db.orm.public.Project.fragment((project) =>
       "coverScreens"
     )
     .include("cover", (cover) => cover.with(mediaSelect))
-    .include("researchArea", (area) => area.select("slug", "title"))
+    .include("researchArea", (area) =>
+      area.select("slug", "title", "coverId", "coverScreens").include("cover", (cover) => cover.with(mediaSelect))
+    )
+    .include("media", (media) =>
+      media
+        .where((row) => row.asset.some({ kind: "IMAGE", deletedAt: null }))
+        .orderBy([(row) => row.position.asc(), (row) => row.assetId.asc()])
+        .limit(1)
+        .select("assetId", "assetScreens")
+        .include("asset", (asset) => asset.with(mediaSelect))
+    )
 );
 
 export type ProjectRow = CollectionRowOf<ReturnType<typeof projectSelect>>;
@@ -1485,7 +1496,7 @@ function projectSource(): EntitySource<ProjectFilter, ProjectRow, ProjectRow> {
         .where((project) => project.id.in(ids))
         .with(projectSelect)
         .all(),
-    hydrate: identity
+    hydrate: (raw) => coverOr(raw, galleryCover(raw.media), raw.researchArea)
   };
 }
 
