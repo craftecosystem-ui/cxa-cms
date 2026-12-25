@@ -66,6 +66,7 @@
     left: var(--xw);
     top: var(--yw);
     translate: -50% -50%;
+    --rtl-mirror: none;
   }
 
   .rn-ring-line {
@@ -133,6 +134,7 @@
   }
 
   .rn-alabel {
+    --rtl-mirror: none;
     width: calc(var(--rn-label) / var(--rn-w) * 100%);
     translate: -50% var(--tyw);
     display: flex;
@@ -241,6 +243,7 @@
     height: var(--ch-wide);
     left: var(--cx-wide);
     top: var(--cy-wide);
+    --rtl-mirror: none;
   }
 
   .rn-crop img {
@@ -561,12 +564,14 @@
     }
 
     .rn-n {
+      --rtl-mirror: none;
       left: var(--xm);
       top: var(--ym);
     }
 
     .rn-alabel {
       translate: -50% var(--tym);
+      --rtl-mirror: none;
     }
 
     .rn-crop {
@@ -574,6 +579,7 @@
       height: var(--ch-wide);
       left: var(--cx-wide);
       top: var(--cy-wide);
+      --rtl-mirror: none;
     }
   }
 
@@ -602,12 +608,14 @@
     }
 
     .rn-n {
+      --rtl-mirror: none;
       left: var(--xt);
       top: var(--yt);
     }
 
     .rn-alabel {
       translate: -50% var(--tyt);
+      --rtl-mirror: none;
     }
 
     .rn-crop {
@@ -615,6 +623,7 @@
       height: var(--ch-tall);
       left: var(--cx-tall);
       top: var(--cy-tall);
+      --rtl-mirror: none;
     }
 
     .rn-card {

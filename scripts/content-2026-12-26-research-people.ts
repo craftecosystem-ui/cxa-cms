@@ -155,7 +155,7 @@ async function deepikaElsewhere(person: PersonRow, home: string): Promise<number
     const project = row.project;
     if (!project || project.researchAreaId === home) continue;
     elsewhere += 1;
-    console.log(`  SKIPPED   ${person.name} on the project ${project.slug}, which sits in another area: a project's team is left as it is; take her off it in the studio if she has left it`);
+    console.log(`  SKIPPED   ${person.name} on the project ${project.slug}, which sits in another area: a project's team is left as it is; take them off it in the studio if they have left it`);
   }
   return elsewhere;
 }

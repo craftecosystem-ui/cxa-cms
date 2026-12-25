@@ -842,11 +842,12 @@ export function readingOrder(
   rtl: boolean
 ): string[] {
   const band = layout.face * 1.2;
+  const shown = (x: number) => (rtl ? layout.width - x : x);
   const entries = [
-    ...layout.areas.map((area) => ({ key: keys.area(area.id), x: area.x, y: area.y })),
-    ...layout.projects.map((project) => ({ key: keys.project(project.id), x: project.x, y: project.y })),
-    ...layout.people.map((person) => ({ key: keys.person(person.id), x: person.x, y: person.y })),
-    ...layout.team.map((person) => ({ key: keys.person(person.id), x: person.x, y: person.y }))
+    ...layout.areas.map((area) => ({ key: keys.area(area.id), x: shown(area.x), y: area.y })),
+    ...layout.projects.map((project) => ({ key: keys.project(project.id), x: shown(project.x), y: project.y })),
+    ...layout.people.map((person) => ({ key: keys.person(person.id), x: shown(person.x), y: person.y })),
+    ...layout.team.map((person) => ({ key: keys.person(person.id), x: shown(person.x), y: person.y }))
   ];
   return entries
     .sort((a, b) => {
