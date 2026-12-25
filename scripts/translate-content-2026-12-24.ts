@@ -4,13 +4,11 @@
  *
  *   • ENTRIES, in Hindi and Bengali: the key pages' blocks, the people's roles, the research areas, the
  *     projects (title, tagline and summary) and their team roles, the menus and the tagline.
- *   • NAVIGATION, in the other twenty languages: the navigation strings — the menus, the tagline and the
- *     pages' titles and descriptions — and the About page's blocks as scripts/content-2026-12-25-about-copy.ts
- *     writes them, keyed by the same English as ENTRIES. A text block is translated paragraph by paragraph
- *     from it, as ENTRIES translates one for Hindi and Bengali. It is
- *     generated from the translators' files between the two GENERATED NAVIGATION markers: regenerate it,
- *     never edit it by hand. Each of the twenty is planned whether or not it is served yet; its rows wait
- *     in the table until the language is switched on.
+ *   • NAVIGATION, in the other twenty languages: every string of ENTRIES, keyed by the same English, so
+ *     each language is given what Hindi and Bengali are given. It is named for what it first held, the
+ *     menus and the pages' titles. A text block is translated paragraph by paragraph from it, as ENTRIES
+ *     translates one for Hindi and Bengali. It is generated from the translators' files between the two
+ *     GENERATED NAVIGATION markers: regenerate it, never edit it by hand.
  *
  *   npx tsx scripts/translate-content-2026-12-24.ts            # preview: prints the plan, writes nothing
  *   npx tsx scripts/translate-content-2026-12-24.ts --apply    # writes the rows and their audit entries
@@ -29,24 +27,23 @@
  * writes nothing; one stored with different words was edited in the studio and is SKIPPED. Every row
  * written gets an audit entry (before: none, after: the row), all in one transaction.
  *
- * IN THE OTHER TWENTY LANGUAGES, A STRING THE NAVIGATION TABLE DOES NOT COVER IS NOT MISSING. Each
- * language gets one line counting those sources, which show in English until translated in the studio.
- * MISSING is reported for Hindi and Bengali, as before: the English has changed, or it is not in
- * ENTRIES at all.
+ * EVERY LANGUAGE IS REPORTED ALIKE. A stored string with no translation in its language's table is
+ * MISSING, in all twenty-two: the English has changed, or it is not in the table at all. Each language
+ * ends with one line counting what is to add, done, skipped and missing, and the blocks, records and
+ * menu items that would still show in English.
  *
  * RUN scripts/content-2026-12-25-research-network.ts FIRST as well: the projects and their team roles
  * are read from the projects it publishes, and run before it there are none to translate.
  *
- * RUN scripts/content-2026-12-24-workshops-and-copy.ts FIRST. Seven English sources below are the words
- * that script leaves: the tagline, the About overview and DCH paragraphs (the Centre's name without "a"),
- * the two research-area summaries it completes, and two people's departments with the school's name as
- * IIT Kharagpur spells it (Rajendra Mishra School of Engineering Entrepreneurship). Run before it, those
- * seven are reported MISSING. scripts/fix-content-2026-12-24.ts likewise: the About page's questions and
- * answers below are the five it shows, with its shorter "get in touch" answer.
- * scripts/content-2026-12-25-about-copy.ts runs next: the About page's opening, overview, Office and
- * leadership rows below translate the words it writes, and stay unused until it has run.
- * scripts/content-2026-12-25-research-areas.ts likewise: the three research-area summaries it shortens are
- * translated below, and the longer ones it replaces stay until it has run.
+ * RUN scripts/content-2026-12-24-workshops-and-copy.ts FIRST. Three English sources below are the words
+ * that script leaves: the tagline, and two people's departments with the school's name as IIT Kharagpur
+ * spells it (Rajendra Mishra School of Engineering Entrepreneurship). Run before it, those three are
+ * reported MISSING. scripts/fix-content-2026-12-24.ts likewise: the About page's questions and answers
+ * below are the five it shows, with its shorter "get in touch" answer.
+ * scripts/content-2026-12-25-about-copy.ts and scripts/content-2026-12-25-research-areas.ts run before
+ * this too: the About page's opening, overview, Office and leadership rows below translate the words
+ * about-copy writes, and the three research-area summaries are the shorter ones research-areas writes.
+ * The words those two replaced are not in the table, so run before them, their blocks are MISSING.
  *
  * The Centre's own name stays in English (no Hindi or Bengali form appears on the Centre's or IIT
  * Kharagpur's materials); people's names are never translated and are not in this table.
@@ -457,18 +454,7 @@ const ENTRIES: readonly Entry[] = [
   ["Working with", "जिनके साथ हम काम करते हैं", "যাঁদের সঙ্গে আমরা কাজ করি"],
 
   // ── About ─────────────────────────────────────────────────────────────────
-  ["A centre built around a question", "एक प्रश्न के इर्द-गिर्द बना केंद्र", "একটি প্রশ্নকে ঘিরে গড়ে ওঠা কেন্দ্র"],
-  [
-    "How does a practice that was never written down survive contact with the present? Everything here — the archive, the fieldwork, the teaching and the tools — is an attempt to answer that in a way somebody can use.",
-    "जो परिपाटी कभी लिखी ही नहीं गई, वह वर्तमान के संपर्क में आकर कैसे बची रहे? यहाँ का सब कुछ — संग्रह, क्षेत्र-कार्य, शिक्षण और उपकरण — इसी प्रश्न का ऐसा उत्तर देने का प्रयास है जो किसी के काम आ सके।",
-    "যে রীতি কখনও লিখে রাখা হয়নি, বর্তমানের সংস্পর্শে এসে তা কীভাবে টিকে থাকবে? এখানকার সবকিছু — সংগ্রহ, ক্ষেত্রসমীক্ষা, শিক্ষাদান আর সরঞ্জাম — এই প্রশ্নের এমন উত্তর খোঁজার চেষ্টা, যা কারও কাজে লাগে।"
-  ],
   ["Overview", "अवलोकन", "সংক্ষিপ্ত পরিচয়"],
-  [
-    `The ${CENTRE} at IIT Kharagpur, supported by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India, brings together research, technology, design and traditional knowledge to strengthen India's handicraft ecosystem through documentation, improved tools and processes, digital repositories, AI-enabled learning, design support and market-linked innovation under a unified AI-assisted Digital Portal. The Centre was initiated in March 2026.`,
-    `विकास आयुक्त (हस्तशिल्प) कार्यालय, वस्त्र मंत्रालय, भारत सरकार द्वारा समर्थित, आईआईटी खड़गपुर स्थित ${CENTRE} अनुसंधान, प्रौद्योगिकी, डिज़ाइन और पारंपरिक ज्ञान को एक साथ लाता है, ताकि एक एकीकृत एआई-सहायित डिजिटल पोर्टल के अंतर्गत प्रलेखन, उन्नत उपकरणों और प्रक्रियाओं, डिजिटल भंडारों, एआई-सक्षम शिक्षण, डिज़ाइन सहायता और बाज़ार से जुड़े नवाचार के माध्यम से भारत के हस्तशिल्प पारिस्थितिकी तंत्र को सुदृढ़ किया जा सके। केंद्र की शुरुआत मार्च 2026 में हुई।`,
-    `ভারত সরকারের বস্ত্র মন্ত্রকের উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের সহায়তায়, আইআইটি খড়্গপুরের ${CENTRE} গবেষণা, প্রযুক্তি, ডিজাইন ও প্রথাগত জ্ঞানকে একত্র করে, যাতে একটি সমন্বিত এআই-সহায়ক ডিজিটাল পোর্টালের অধীনে নথিভুক্তি, উন্নত সরঞ্জাম ও প্রক্রিয়া, ডিজিটাল ভান্ডার, এআই-সক্ষম শিক্ষা, ডিজাইন-সহায়তা এবং বাজারমুখী উদ্ভাবনের মাধ্যমে ভারতের হস্তশিল্প বাস্তুতন্ত্রকে মজবুত করা যায়। কেন্দ্রটির সূচনা হয় 2026 সালের মার্চে।`
-  ],
   ["Vision", "दृष्टि", "দৃষ্টিভঙ্গি"],
   [
     "To create an inclusive, future-ready handicraft ecosystem in which traditional knowledge, design, research, technology and stakeholders are connected through a unified AI-assisted Digital Portal, enabling preservation, innovation, stronger artisan capabilities and wider access to knowledge, opportunities and support.",
@@ -480,22 +466,6 @@ const ENTRIES: readonly Entry[] = [
     "To develop and integrate craft documentation, improved tools and processes, digital repositories, AI-enabled learning, design support, institutional knowledge and market linkages within a unified digital platform that strengthens artisans, sustains craft traditions and supports responsible, scalable innovation across India's handicraft sector.",
     "शिल्प प्रलेखन, उन्नत उपकरणों और प्रक्रियाओं, डिजिटल भंडारों, एआई-सक्षम शिक्षण, डिज़ाइन सहायता, संस्थागत ज्ञान और बाज़ार संपर्कों को एक एकीकृत डिजिटल प्लेटफ़ॉर्म में विकसित और समेकित करना, जो कारीगरों को सशक्त करे, शिल्प परंपराओं को बनाए रखे और भारत के पूरे हस्तशिल्प क्षेत्र में ज़िम्मेदार, विस्तार-योग्य नवाचार को बढ़ावा दे।",
     "কারুশিল্পের নথিভুক্তি, উন্নত সরঞ্জাম ও প্রক্রিয়া, ডিজিটাল ভান্ডার, এআই-সক্ষম শিক্ষা, ডিজাইন-সহায়তা, প্রাতিষ্ঠানিক জ্ঞান ও বাজার-সংযোগকে একটি সমন্বিত ডিজিটাল প্ল্যাটফর্মে গড়ে তোলা ও একত্র করা, যা কারিগরদের শক্তিশালী করবে, কারুশিল্পের ঐতিহ্য টিকিয়ে রাখবে এবং ভারতের সমগ্র হস্তশিল্প ক্ষেত্রে দায়িত্বশীল ও সম্প্রসারণযোগ্য উদ্ভাবনে সহায়তা করবে।"
-  ],
-  ["About DCH", "विकास आयुक्त (हस्तशिल्प) कार्यालय के बारे में", "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয় সম্পর্কে"],
-  [
-    `The Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India, promotes the growth, sustainability and competitiveness of India's handicraft sector. It has sponsored the ${CENTRE} at IIT Kharagpur to develop a unified, AI-enabled ecosystem integrating research, technology, design, knowledge, artisan support and market development.`,
-    `विकास आयुक्त (हस्तशिल्प) कार्यालय, वस्त्र मंत्रालय, भारत सरकार, भारत के हस्तशिल्प क्षेत्र की वृद्धि, स्थिरता और प्रतिस्पर्धात्मकता को बढ़ावा देता है। इसने अनुसंधान, प्रौद्योगिकी, डिज़ाइन, ज्ञान, कारीगर सहायता और बाज़ार विकास को समेकित करने वाला एक एकीकृत, एआई-सक्षम पारिस्थितिकी तंत्र विकसित करने के लिए आईआईटी खड़गपुर स्थित ${CENTRE} को प्रायोजित किया है।`,
-    `ভারত সরকারের বস্ত্র মন্ত্রকের উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয় ভারতের হস্তশিল্প ক্ষেত্রের বৃদ্ধি, স্থিতিশীলতা ও প্রতিযোগিতার সক্ষমতা বাড়াতে কাজ করে। গবেষণা, প্রযুক্তি, ডিজাইন, জ্ঞান, কারিগর-সহায়তা ও বাজার উন্নয়নকে একত্র করে একটি সমন্বিত, এআই-সক্ষম বাস্তুতন্ত্র গড়ে তোলার জন্য এই কার্যালয় আইআইটি খড়্গপুরের ${CENTRE}-কে পৃষ্ঠপোষকতা করেছে।`
-  ],
-  [
-    "The people responsible for the Centre's research, its archive and its teaching. The full directory lists everybody, including research assistants, students and visiting fellows.",
-    "केंद्र के अनुसंधान, उसके संग्रह और उसके शिक्षण के लिए उत्तरदायी लोग। पूरी निर्देशिका में शोध सहायकों, विद्यार्थियों और अतिथि फ़ेलो सहित सभी के नाम हैं।",
-    "কেন্দ্রের গবেষণা, সংগ্রহ ও শিক্ষাদানের দায়িত্বে থাকা মানুষেরা। পূর্ণ তালিকায় গবেষণা সহকারী, শিক্ষার্থী ও অতিথি ফেলোসহ সবার নাম আছে।"
-  ],
-  [
-    "The people responsible for the Centre's research, its archive and its teaching. The full directory lists everybody, including researchers, students and visiting fellows.",
-    "केंद्र के अनुसंधान, उसके संग्रह और उसके शिक्षण के लिए उत्तरदायी लोग। पूरी निर्देशिका में शोधकर्ताओं, विद्यार्थियों और अतिथि फ़ेलो सहित सभी के नाम हैं।",
-    "কেন্দ্রের গবেষণা, সংগ্রহ ও শিক্ষাদানের দায়িত্বে থাকা মানুষেরা। পূর্ণ তালিকায় গবেষক, শিক্ষার্থী ও অতিথি ফেলোসহ সবার নাম আছে।"
   ],
   ["Everyone at the Centre", "केंद्र के सभी लोग", "কেন্দ্রের সবাই"],
   ["How we got here", "हम यहाँ तक कैसे पहुँचे", "আমরা এখানে কীভাবে পৌঁছলাম"],
@@ -896,35 +866,14 @@ const ENTRIES: readonly Entry[] = [
     "কারুশিল্পের পেছনের বিজ্ঞান ও প্রযুক্তি"
   ],
   [
-    "The “Science Behind Craft” research connects traditional artisan knowledge with science and technology. It examines materials, tools, processes, and their properties through experiments to validate traditional practices and develop safe, affordable improvements while preserving craft skills and knowledge.",
-    "“शिल्प के पीछे का विज्ञान” अनुसंधान कारीगरों के पारंपरिक ज्ञान को विज्ञान और प्रौद्योगिकी से जोड़ता है। यह प्रयोगों के माध्यम से सामग्रियों, उपकरणों, प्रक्रियाओं और उनके गुणों की जाँच करता है, ताकि पारंपरिक पद्धतियों की पुष्टि हो सके और शिल्प-कौशल तथा ज्ञान को बचाए रखते हुए सुरक्षित, किफ़ायती सुधार विकसित किए जा सकें।",
-    "“কারুশিল্পের পেছনের বিজ্ঞান” গবেষণা কারিগরদের প্রথাগত জ্ঞানকে বিজ্ঞান ও প্রযুক্তির সঙ্গে যুক্ত করে। পরীক্ষানিরীক্ষার মাধ্যমে এটি উপকরণ, সরঞ্জাম, প্রক্রিয়া ও সেগুলির বৈশিষ্ট্য খতিয়ে দেখে, যাতে প্রথাগত রীতিগুলির যথার্থতা যাচাই করা যায় এবং কারুশিল্পের দক্ষতা ও জ্ঞান অক্ষুণ্ণ রেখে নিরাপদ, সাশ্রয়ী উন্নতি ঘটানো যায়।"
-  ],
-  [
     "Toolkit Research, Assessment and Augmentation",
     "टूलकिट अनुसंधान, मूल्यांकन और संवर्धन",
     "টুলকিট গবেষণা, মূল্যায়ন ও সংবর্ধন"
-  ],
-  // ⚠ The English is this summary as scripts/content-2026-12-24-workshops-and-copy.ts leaves it, so that script
-  // runs first. An import had cut the stored text off mid-word ("…and safety without comprom"); that script ends
-  // it at the last whole word ("…and safety.").
-  [
-    "The Centre studies artisan tools, equipment, and workspaces in relation to materials, techniques, ergonomics, safety, and product quality. It documents existing tools and challenges while exploring improved, low-cost prototypes and appropriate technologies to enhance efficiency, productivity, and safety.",
-    "केंद्र सामग्रियों, तकनीकों, श्रम-दक्षता विज्ञान (ergonomics), सुरक्षा और उत्पाद की गुणवत्ता के संदर्भ में कारीगरों के उपकरणों, साज़-सामान और कार्यस्थलों का अध्ययन करता है। यह मौजूदा उपकरणों और चुनौतियों का प्रलेखन करता है, और साथ ही दक्षता, उत्पादकता और सुरक्षा बढ़ाने के लिए उन्नत, कम लागत वाले प्रोटोटाइप और उपयुक्त प्रौद्योगिकियों की खोज करता है।",
-    "কেন্দ্রটি উপকরণ, কৌশল, শ্রমদক্ষতা-বিজ্ঞান (ergonomics), নিরাপত্তা ও পণ্যের মানের নিরিখে কারিগরদের সরঞ্জাম, যন্ত্রপাতি ও কর্মক্ষেত্র নিয়ে গবেষণা করে। এটি বিদ্যমান সরঞ্জাম ও সমস্যাগুলি নথিভুক্ত করে, পাশাপাশি দক্ষতা, উৎপাদনশীলতা ও নিরাপত্তা বাড়াতে উন্নত, স্বল্প ব্যয়ের প্রোটোটাইপ ও উপযুক্ত প্রযুক্তির সন্ধান করে।"
   ],
   [
     "Craft Process and Traditional Knowledge Documentation",
     "शिल्प प्रक्रिया और पारंपरिक ज्ञान का प्रलेखन",
     "কারুশিল্পের প্রক্রিয়া ও প্রথাগত জ্ঞানের নথিভুক্তি"
-  ],
-  // ⚠ The English is this summary as scripts/content-2026-12-24-workshops-and-copy.ts leaves it, so that script
-  // runs first. An import had cut the stored text off mid-word ("…the complete craft journe"); that script
-  // completes it ("…the complete craft journey.").
-  [
-    "The Centre documents diverse Indian craft traditions through interviews, demonstrations, field observations, and multimedia records. It focuses on both visible techniques and artisans’ tacit knowledge, including material selection, tool control, quality assessment, and process timing, covering the complete craft journey.",
-    "केंद्र साक्षात्कारों, प्रदर्शनों, क्षेत्रीय अवलोकनों और मल्टीमीडिया अभिलेखों के माध्यम से भारत की विविध शिल्प परंपराओं का प्रलेखन करता है। इसका ध्यान दिखाई देने वाली तकनीकों और कारीगरों के अंतर्निहित ज्ञान (tacit knowledge), दोनों पर है — जिसमें सामग्री का चयन, उपकरण पर नियंत्रण, गुणवत्ता का आकलन और प्रक्रिया का समय शामिल है — और यह शिल्प की पूरी यात्रा को समेटता है।",
-    "কেন্দ্রটি সাক্ষাৎকার, হাতে-কলমে প্রদর্শন, ক্ষেত্র-পর্যবেক্ষণ ও মাল্টিমিডিয়া নথির মাধ্যমে ভারতের বৈচিত্র্যময় কারুশিল্প-ঐতিহ্য নথিভুক্ত করে। দৃশ্যমান কৌশল এবং কারিগরদের অন্তর্নিহিত জ্ঞান (tacit knowledge) — দুয়েরই ওপর এর মনোযোগ, যার মধ্যে রয়েছে উপকরণ বাছাই, সরঞ্জামের নিয়ন্ত্রণ, মান যাচাই ও প্রক্রিয়ার সময়জ্ঞান — এবং এটি কারুশিল্পের সম্পূর্ণ যাত্রাপথকে ধরে রাখে।"
   ],
   [
     "Interviews, demonstrations, field observation and recordings of the whole craft journey, including what artisans know but may not write down.",
@@ -4274,15 +4223,9 @@ interface Step {
   doc: unknown;
 }
 
-interface Outside {
-  english: number;
-  studio: number;
-}
-
 interface Plan {
   steps: Step[];
   navigation: Step[];
-  outside: Record<NavigationLocale, Outside>;
   units: Unit[];
 }
 
@@ -4317,10 +4260,6 @@ async function plan(db: Db): Promise<Plan> {
   }
 
   const navigation: Step[] = [];
-  const outside = Object.fromEntries(NAVIGATION_LOCALES.map((locale) => [locale, { english: 0, studio: 0 }])) as Record<
-    NavigationLocale,
-    Outside
-  >;
   for (const source of sources.values()) {
     const entry = source.kind === "TEXT" ? NAVIGATION_TABLE.get(matchKey(source.value as string)) : undefined;
     for (const locale of NAVIGATION_LOCALES) {
@@ -4328,8 +4267,7 @@ async function plan(db: Db): Promise<Plan> {
       const doc = source.kind === "DOC" ? translateDoc(source.value, locale) : null;
       const row = existing.get(`${locale}:${source.hash}`);
       if (text === null && !isRichDoc(doc)) {
-        if (row) outside[locale].studio += 1;
-        else outside[locale].english += 1;
+        navigation.push({ source, locale, outcome: row ? "SKIPPED" : "MISSING", text: null, doc: null });
         continue;
       }
       if (!row) {
@@ -4343,7 +4281,7 @@ async function plan(db: Db): Promise<Plan> {
       navigation.push({ source, locale, outcome: same ? "DONE" : "SKIPPED", text, doc });
     }
   }
-  return { steps, navigation, outside, units };
+  return { steps, navigation, units };
 }
 
 function printSteps(steps: readonly Step[]): void {
@@ -4360,20 +4298,17 @@ function printSteps(steps: readonly Step[]): void {
   }
 }
 
-function report(steps: readonly Step[], units: readonly Unit[]): void {
-  printSteps(steps);
-
-  const tally: Record<string, number> = {};
-  for (const step of steps) tally[`${step.locale} ${step.outcome}`] = (tally[`${step.locale} ${step.outcome}`] ?? 0) + 1;
-  console.log(`\nstrings: ${JSON.stringify(tally)}`);
-
-  for (const locale of SCRIPT_LOCALES) {
-    const ready = new Set(
-      steps.filter((step) => step.locale === locale && step.outcome !== "MISSING").map((step) => step.source.hash)
-    );
+/** Per language: what the run does, and the blocks, records and menu items that would still be English. */
+function summarise(steps: readonly Step[], units: readonly Unit[], locales: readonly TableLocale[]): void {
+  for (const locale of locales) {
+    const own = steps.filter((step) => step.locale === locale);
+    const count = (outcome: Outcome): number => own.filter((step) => step.outcome === outcome).length;
+    const ready = new Set(own.filter((step) => step.outcome !== "MISSING").map((step) => step.source.hash));
     const english = units.filter((unit) => unit.hashes.some((hash) => !ready.has(hash)));
     console.log(
-      `\n${locale}: ${units.length - english.length} of ${units.length} blocks, records and menu items will show translated` +
+      `\n${locale}: ${count("ADD")} ${APPLY ? "added" : "to add"}, ${count("DONE")} done, ${count("SKIPPED")} skipped, ` +
+        `${count("MISSING")} missing; ${units.length - english.length} of ${units.length} blocks, records and menu items ` +
+        "will show translated" +
         (english.length ? "; these stay English (marked lang=\"en\") until translated in the studio:" : ".")
     );
     for (const unit of english) {
@@ -4381,6 +4316,16 @@ function report(steps: readonly Step[], units: readonly Unit[]): void {
       console.log(`  ${unit.name} — ${missing} of ${unit.hashes.length} strings untranslated`);
     }
   }
+}
+
+function report(steps: readonly Step[], units: readonly Unit[]): void {
+  printSteps(steps);
+
+  const tally: Record<string, number> = {};
+  for (const step of steps) tally[`${step.locale} ${step.outcome}`] = (tally[`${step.locale} ${step.outcome}`] ?? 0) + 1;
+  console.log(`\nstrings: ${JSON.stringify(tally)}`);
+
+  summarise(steps, units, SCRIPT_LOCALES);
 
   const unused = [...TABLE.keys()].filter((key) => !used.has(key));
   if (unused.length) {
@@ -4389,20 +4334,10 @@ function report(steps: readonly Step[], units: readonly Unit[]): void {
   }
 }
 
-function reportNavigation(steps: readonly Step[], outside: Readonly<Record<NavigationLocale, Outside>>): void {
-  console.log(`\nThe other languages, for the ${NAVIGATION_TABLE.size} navigation strings in NAVIGATION only:`);
+function reportNavigation(steps: readonly Step[], units: readonly Unit[]): void {
+  console.log(`\nThe other twenty languages, from the ${NAVIGATION_TABLE.size} strings in NAVIGATION:`);
   printSteps(steps);
-  console.log("");
-  for (const locale of NAVIGATION_LOCALES) {
-    const own = steps.filter((step) => step.locale === locale);
-    const count = (outcome: Outcome): number => own.filter((step) => step.outcome === outcome).length;
-    const planned =
-      own.length > 0
-        ? `${count("ADD")} ${APPLY ? "added" : "to add"}, ${count("DONE")} done, ${count("SKIPPED")} skipped`
-        : "nothing in NAVIGATION yet";
-    const studio = outside[locale].studio > 0 ? `, and ${outside[locale].studio} more already translated in the studio` : "";
-    console.log(`${locale}: ${planned}; ${outside[locale].english} sources outside this table, shown in English${studio}.`);
-  }
+  summarise(steps, units, NAVIGATION_LOCALES);
 }
 
 async function write(db: Db, steps: readonly Step[]): Promise<number> {
@@ -4448,27 +4383,29 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
 async function main(): Promise<void> {
   console.log(APPLY ? "Applying:" : "Preview (nothing is written; pass --apply to write):");
   if (!APPLY) {
-    const { steps, navigation, outside, units } = await plan(scriptDb);
+    const { steps, navigation, units } = await plan(scriptDb);
     report(steps, units);
-    reportNavigation(navigation, outside);
+    reportNavigation(navigation, units);
     return;
   }
   const [written, writtenNavigation] = await scriptDb.transaction(
     async (tx) => {
-      const { steps, navigation, outside, units } = await plan(tx);
+      const { steps, navigation, units } = await plan(tx);
       report(steps, units);
-      reportNavigation(navigation, outside);
-      return [await write(tx, steps), await write(tx, navigation)] as const;
+      reportNavigation(navigation, units);
+      // One language at a time: a few hundred rows and audit entries per insert, well inside
+      // Postgres's limit on the values one statement may carry.
+      const own = await write(tx, steps);
+      let other = 0;
+      for (const locale of NAVIGATION_LOCALES) other += await write(tx, navigation.filter((step) => step.locale === locale));
+      return [own, other] as const;
     },
-    { timeout: 120_000 }
+    { timeout: 300_000 }
   );
   console.log(
-    `\n${written} translations written, each with its audit entry. The language pages pick them up ` +
-      "within five minutes (their revalidate window), or at once after any save in the studio."
-  );
-  console.log(
-    `${writtenNavigation} navigation translations written in the other languages, each with its audit entry. ` +
-      "A language's pages show them once it is served (LOCALES in lib/i18n/locales.ts)."
+    `\n${written} translations written in Hindi and Bengali and ${writtenNavigation} in the other twenty ` +
+      "languages, each with its audit entry. The language pages pick them up within five minutes (their " +
+      "revalidate window), or at once after any save in the studio."
   );
 }
 
