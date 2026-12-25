@@ -61,7 +61,7 @@ export interface NetworkLinesView {
   ring: string | null;
   rings: { areaKey: string; d: string }[];
   spokes: { projectKey: string; areaKey: string; d: string }[];
-  threads: { personKey: string; projectKey: string; d: string }[];
+  threads: { personKey: string; projectKey: string; d: string; join?: boolean }[];
 }
 
 export interface ResearchNetworkFigureProps {
@@ -105,7 +105,7 @@ const RestingLines = memo(function RestingLines({ mode, view, rtl }: { mode: Net
       <svg className={`rn-lines rn-web is-${mode}`} viewBox={box} aria-hidden="true" focusable="false">
         <g transform={flip}>
           {view.threads.map((thread) => (
-            <path key={`${thread.personKey}|${thread.projectKey}`} d={thread.d} className="rn-thread" />
+            <path key={`${thread.personKey}|${thread.projectKey}`} d={thread.d} className={thread.join ? "rn-thread is-join" : "rn-thread"} />
           ))}
           {view.spokes.map((spoke) => (
             <path key={spoke.projectKey} d={spoke.d} className="rn-spoke" />
