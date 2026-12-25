@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const ne: Translation<typeof en> = {
+  metaTitle: "कार्यक्रमहरू",
+  metaTitleYear: "{year} का कार्यक्रमहरू",
+  metaTitlePage: "कार्यक्रमहरू, पृष्ठ {page}",
+  metaDescription: "केन्द्रमा हुने कार्यशाला, गोष्ठी र व्याख्यानहरू: हुन बाँकी र भइसकेका।",
+  metaDescriptionYear: "{year} मा केन्द्रले आयोजना गरेका वा योजना गरेका सबै कार्यक्रम।",
+  crumb: "कार्यक्रमहरू",
+  eyebrow: "कार्यतालिका",
+  title: "कार्यक्रमहरू",
+  deck: "कार्यशाला, गोष्ठी र व्याख्यानहरू। सबै समय भारतीय मानक समयअनुसार छन्।",
+  upcoming: "आगामी कार्यक्रमहरू",
+  past: "विगतका कार्यक्रमहरू",
+  albums: "तस्बिरका एल्बमहरू",
+  soonTitle: "अर्को मिति अहिलेसम्म घोषणा भएको छैन।",
+  soonText: "मिति तय भएपछि यहाँ देखिनेछ।",
+  soonAction: "न्यूजलेटर पाउनुहोस्",
+  running: "अहिले चलिरहेको",
+  upcomingNoMatch: "कुनै आगामी कार्यक्रम मेल खाँदैन।",
+  upcomingCap: "{count} मध्ये पहिलो {shown} देखाइँदै। बाँकी हेर्न कुनै वर्ष छान्नुहोस्।",
+  showingAll: { one: "विगतको एउटा मात्र कार्यक्रम देखाइँदै", other: "विगतका सबै {count} कार्यक्रम देखाइँदै" },
+  showingRange: "विगतका कार्यक्रम: जम्मा {count} मध्ये {first}–{last} देखाइँदै",
+  pastEndTitle: "पृष्ठ {page} छैन",
+  firstPage: "पहिलो पृष्ठमा फर्कनुहोस्",
+  noMatchTitle: "कुनै कार्यक्रम मेल खाँदैन",
+  noMatchText: "अर्कै वर्ष वा विषय छानेर हेर्नुहोस्।",
+  clear: "फिल्टर हटाउनुहोस्",
+  event: {
+    notFound: "कार्यक्रम भेटिएन",
+    eyebrow: "कार्यक्रम",
+    dateFact: "{year}, भारतीय मानक समय",
+    facts: {
+      speakers: { one: "वक्ता", other: "वक्ताहरू" },
+      sessions: { one: "सत्र", other: "सत्रहरू" },
+      photographs: { one: "तस्बिर", other: "तस्बिरहरू" }
+    },
+    programme: "कार्यसूची",
+    programmeNote: "सत्रहरूको समय भारतीय मानक समयअनुसार छ।",
+    timeTbc: "समय पुष्टि हुन बाँकी",
+    speakers: "वक्ताहरू",
+    videos: { one: "भिडियो", other: "भिडियोहरू" },
+    videoTitle: "भिडियो: {title}",
+    finished: "सम्पन्न",
+    finishedTitle: "यो कार्यक्रम सम्पन्न भइसकेको छ।",
+    finishedText: "यसका तस्बिरहरू तल छन्।",
+    photographs: "तस्बिरहरू",
+    calendar: "क्यालेन्डरमा थप्नुहोस्",
+    details: "विवरण",
+    format: "ढाँचा",
+    venue: "कार्यक्रमस्थल",
+    address: "ठेगाना",
+    map: "नक्सामा",
+    mapLink: "स्थान खोल्नुहोस्",
+    online: "सहभागी हुने लिङ्क",
+    onlineLink: "अनलाइन कक्ष खोल्नुहोस्",
+    capacity: "क्षमता",
+    places: { one: "{count} जना", other: "{count} जना" },
+    topics: "विषयहरू",
+    fromEvent: "कार्यक्रमबाट",
+    pictures: "चित्रहरू",
+    openImage: "{count} मध्ये तस्बिर {n} पूरा स्क्रिनमा खोल्नुहोस्",
+    openImageDescribed: "{count} मध्ये तस्बिर {n} पूरा स्क्रिनमा खोल्नुहोस्: {text}",
+    switchedOff: "हाल सम्पूर्ण वेबसाइटमा दर्ता बन्द छ।"
+  },
+  modes: {
+    IN_PERSON: "भौतिक उपस्थितिमा",
+    ONLINE: "अनलाइन",
+    HYBRID: "भौतिक र अनलाइन"
+  },
+  filters: {
+    label: "कार्यतालिका फिल्टर गर्नुहोस्",
+    year: "वर्ष",
+    allYears: "सबै वर्ष",
+    remove: "यो फिल्टर हटाउनुहोस्"
+  }
+};

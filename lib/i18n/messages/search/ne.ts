@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const ne: Translation<typeof en> = {
+  metaTitle: "खोज",
+  metaTitleQuery: "खोज: {query}",
+  metaDescription: "केन्द्रका अनुसन्धान, प्रकाशन, समाचार, कार्यक्रम, व्यक्ति र हस्तकला संग्रहमा खोज्नुहोस्।",
+  metaDescriptionQuery: "वेबसाइटमा “{query}” सँग मेल खाने सबै कुरा।",
+  crumb: "खोज",
+  eyebrow: "खोज",
+  title: "वेबसाइटमा खोज्नुहोस्",
+  deck: "हस्तकला, व्यक्ति, प्रकाशन, कार्यक्रम र पृष्ठहरू।",
+  label: "वेबसाइटमा खोज्नुहोस्",
+  placeholder: "कुनै हस्तकला, व्यक्ति, प्रकाशन, स्थान…",
+  submit: "खोज्नुहोस्",
+  filterLabel: "नतिजाको प्रकार",
+  all: "सबै",
+  facets: {
+    page: "पृष्ठहरू",
+    person: "व्यक्तिहरू",
+    researchArea: "अनुसन्धान",
+    project: "परियोजनाहरू",
+    publication: "प्रकाशनहरू",
+    post: "समाचार",
+    event: "कार्यक्रमहरू",
+    craft: "हस्तकलाहरू",
+    album: "एल्बमहरू",
+    file: "फाइलहरू",
+    content: "अन्य"
+  },
+  types: {
+    page: "पृष्ठ",
+    person: "व्यक्ति",
+    researchArea: "अनुसन्धान क्षेत्र",
+    project: "परियोजना",
+    publication: "प्रकाशन",
+    post: "समाचार",
+    event: "कार्यक्रम",
+    craft: "हस्तकला",
+    album: "एल्बम",
+    file: "फाइल",
+    content: "सामग्री"
+  },
+  results: { one: "“{query}” का लागि {count} नतिजा", other: "“{query}” का लागि {count} नतिजा" },
+  resultsHeading: "नतिजाहरू",
+  showingAll: { one: "एउटा मात्र नतिजा देखाइँदै।", other: "सबै {count} नतिजा देखाइँदै।" },
+  showingFirst: "{count} मध्ये पहिलो {shown} देखाइँदै। सूची छोट्याउन अर्को एउटा शब्द थप्नुहोस्।",
+  notWhat: "खोजेको कुरा भेटिएन?",
+  browseAz: "A–Z सूची हेर्नुहोस्",
+  photographs: { one: "{count} तस्बिर", other: "{count} तस्बिर" },
+  noneTitle: "“{query}” सँग केही पनि मेल खाँदैन",
+  noneText: "अर्कै शब्दबाट खोजेर हेर्नुहोस्, वा A–Z सूची हेर्नुहोस्।",
+  noneTyped: "यस प्रकारको केही पनि “{query}” सँग मेल खाँदैन।",
+  allTypes: "सबै प्रकारमा खोज्नुहोस्",
+  latestNews: "ताजा समाचार",
+  featuredProjects: "छानिएका परियोजनाहरू"
+};

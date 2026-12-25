@@ -252,5 +252,29 @@ export const mr: Translation<typeof en> = {
     previous: "मागील",
     next: "पुढील",
     page: "पान {page}"
+  },
+  share: {
+    heading: "शेअर करा",
+    on: "{name} वर शेअर करा (नवीन टॅबमध्ये उघडते)",
+    email: "ईमेलने शेअर करा",
+    copy: "लिंक कॉपी करा",
+    copied: "लिंक कॉपी झाली",
+    copyFailed: "लिंक कॉपी होऊ शकली नाही",
+    copyFailedText: "ती पत्ता पट्टीतून कॉपी करा: {url}",
+    native: "एखाद्या अॅपद्वारे शेअर करा"
+  },
+  lightbox: {
+    viewer: "पूर्ण स्क्रीनवर छायाचित्रे",
+    viewerOf: "{label}: पूर्ण स्क्रीनवर छायाचित्रे",
+    position: "{count} पैकी {n}",
+    announce: "{count} पैकी छायाचित्र {n}",
+    close: "बंद करा",
+    previous: "मागील छायाचित्र",
+    next: "पुढील छायाचित्र"
+  },
+  retryAfter: {
+    seconds: { one: "{count} सेकंद", other: "{count} सेकंद" },
+    minutes: { one: "सुमारे {count} मिनिट", other: "सुमारे {count} मिनिटे" },
+    hours: { one: "सुमारे {count} तास", other: "सुमारे {count} तास" }
   }
 };

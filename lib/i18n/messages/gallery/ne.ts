@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const ne: Translation<typeof en> = {
+  metaTitle: "ग्यालरी",
+  metaTitlePage: "ग्यालरी, पृष्ठ {page}",
+  metaTitleType: "{name}, ग्यालरी",
+  metaDescription: "केन्द्रका कार्यशाला र क्षेत्रकार्यका तस्बिर र फिल्महरू, एल्बमहरूमा समेटिएका।",
+  crumb: "ग्यालरी",
+  eyebrow: "मिडिया केन्द्र",
+  title: "ग्यालरी",
+  deck: "केन्द्रका कार्यशाला र क्षेत्रकार्यका तस्बिर र फिल्महरू।",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "एल्बमहरू फिल्टर गर्नुहोस्",
+    type: "एल्बमको प्रकार",
+    all: "सबै एल्बम",
+    year: "वर्ष",
+    allYears: "सबै वर्ष"
+  },
+  listHeading: "एल्बमहरू",
+  showingAll: { one: "एउटा मात्र एल्बम देखाइँदै", other: "सबै {count} एल्बम देखाइँदै" },
+  showingRange: "एल्बम: जम्मा {count} मध्ये {first}–{last} देखाइँदै",
+  photographs: { one: "{count} तस्बिर", other: "{count} तस्बिर" },
+  films: { one: "{count} फिल्म", other: "{count} फिल्म" },
+  video: "भिडियो",
+  emptyTitle: "पहिलो एल्बम छिट्टै आउँदै छ",
+  emptyText: "एल्बमहरू प्रकाशित हुनेबित्तिकै यहाँ देखिन्छन्।",
+  noMatchTitle: "यहाँ अहिलेसम्म कुनै एल्बम छैन",
+  noMatchText: "अर्कै प्रकार वा वर्ष छानेर हेर्नुहोस्।",
+  clear: "सबै एल्बम",
+  pastEndTitle: "पृष्ठ {page} छैन",
+  firstPage: "पहिलो पृष्ठमा फर्कनुहोस्",
+  creditsLine: "यस वेबसाइटका हरेक तस्बिरको श्रेय दिइएको छ।",
+  creditsAction: "फोटो श्रेय",
+  album: {
+    notFound: "एल्बम भेटिएन",
+    eyebrow: "एल्बम",
+    photographsOf: "तस्बिरहरू: {title}",
+    films: "फिल्म",
+    filmOne: "फिल्म: {title}",
+    filmOf: "{title}: {count} मध्ये फिल्म {n}",
+    openImage: "{count} मध्ये तस्बिर {n} खोल्नुहोस्",
+    openImageDescribed: "{count} मध्ये तस्बिर {n} खोल्नुहोस्: {text}",
+    stillAlt: "{title}: {kind}, स्थिर चित्र",
+    photoAlt: "तस्बिर: {title}",
+    kinds: {
+      video: "भिडियो",
+      panorama: "360° प्यानोरमा",
+      tour: "भर्चुअल भ्रमण"
+    },
+    emptyTitle: "तस्बिरहरू छिट्टै आउँदै छन्",
+    emptyText: "ती थपिनेबित्तिकै यहाँ देखिन्छन्।",
+    about: "यस एल्बमको बारेमा",
+    collection: "संकलन",
+    place: "स्थान",
+    date: "मिति",
+    photographs: "तस्बिरहरू",
+    filmsCount: "फिल्महरू",
+    credit: "श्रेय",
+    tags: "विषयहरू",
+    allAlbums: "सबै एल्बम",
+    metaDescription: "{title} एल्बमका {counted}"
+  }
+};

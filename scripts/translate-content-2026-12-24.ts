@@ -1747,6 +1747,26 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ta: "மையத்தைச் சேர்ந்த அனைவரும்",
     te: "కేంద్రంలోని అందరూ",
     ur: "مرکز کے سب افراد"
+  },
+  "Vision": {
+    mr: "दृष्टी",
+    ne: "दृष्टि"
+  },
+  "To create an inclusive, future-ready handicraft ecosystem in which traditional knowledge, design, research, technology and stakeholders are connected through a unified AI-assisted Digital Portal, enabling preservation, innovation, stronger artisan capabilities and wider access to knowledge, opportunities and support.": {
+    mr: "एकीकृत एआय-साहाय्यित डिजिटल पोर्टलच्या माध्यमातून पारंपरिक ज्ञान, डिझाइन, संशोधन, तंत्रज्ञान आणि सर्व संबंधित घटक एकमेकांशी जोडले जातील, आणि त्यातून जतन, नवोपक्रम, कारागिरांच्या अधिक बळकट क्षमता आणि ज्ञान, संधी व साहाय्य यांपर्यंत अधिक व्यापक पोहोच शक्य होईल, अशी सर्वसमावेशक, भविष्यासाठी सज्ज हस्तकला परिसंस्था निर्माण करणे.",
+    ne: "एउटा एकीकृत, एआईको सहायतामा सञ्चालित डिजिटल पोर्टलमार्फत परम्परागत ज्ञान, डिजाइन, अनुसन्धान, प्रविधि र सबै सरोकारवालालाई जोड्ने, र यसरी संरक्षण, नवप्रवर्तन, कारीगरहरूको सुदृढ क्षमता तथा ज्ञान, अवसर र सहयोगमा व्यापक पहुँच सम्भव बनाउने एउटा समावेशी, भविष्यका लागि तयार हस्तकला पारिस्थितिक प्रणाली निर्माण गर्नु।"
+  },
+  "How we got here": {
+    mr: "आम्ही येथवर कसे पोहोचलो",
+    ne: "हामी यहाँसम्म कसरी आइपुग्यौं"
+  },
+  "Mission": {
+    mr: "ध्येय",
+    ne: "लक्ष्य"
+  },
+  "To develop and integrate craft documentation, improved tools and processes, digital repositories, AI-enabled learning, design support, institutional knowledge and market linkages within a unified digital platform that strengthens artisans, sustains craft traditions and supports responsible, scalable innovation across India's handicraft sector.": {
+    mr: "कारागिरांना बळकट करणाऱ्या, हस्तकला परंपरा टिकवून ठेवणाऱ्या आणि भारताच्या संपूर्ण हस्तकला क्षेत्रात जबाबदार व विस्तारक्षम नवोपक्रमाला पाठबळ देणाऱ्या एकीकृत डिजिटल व्यासपीठामध्ये हस्तकलेचे दस्तऐवजीकरण, सुधारित साधने व प्रक्रिया, डिजिटल भांडारे, एआय-सक्षम शिक्षण, डिझाइन साहाय्य, संस्थात्मक ज्ञान आणि बाजारपेठेशी जोडणी यांचा विकास व एकात्मीकरण करणे.",
+    ne: "कारीगरहरूलाई सुदृढ बनाउने, हस्तकला परम्परालाई दिगो बनाउने र भारतको सम्पूर्ण हस्तकला क्षेत्रमा जिम्मेवार तथा विस्तार गर्न सकिने नवप्रवर्तनलाई टेवा दिने एउटा एकीकृत डिजिटल मञ्चभित्र हस्तकलाको अभिलेखीकरण, सुधारिएका औजार र प्रक्रिया, डिजिटल भण्डार, एआई-सक्षम सिकाइ, डिजाइन सहयोग, संस्थागत ज्ञान र बजारसँगको सम्पर्कको विकास र एकीकरण गर्नु।"
   }
 };
 // END GENERATED NAVIGATION

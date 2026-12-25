@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const mr: Translation<typeof en> = {
+  metaTitle: "शोध",
+  metaTitleQuery: "शोध: {query}",
+  metaDescription: "केंद्राचे संशोधन, प्रकाशने, बातम्या, कार्यक्रम, व्यक्ती आणि हस्तकला संग्रह यांत शोधा.",
+  metaDescriptionQuery: "संकेतस्थळावरील “{query}” शी जुळणारे सर्व काही.",
+  crumb: "शोध",
+  eyebrow: "शोध",
+  title: "संकेतस्थळावर शोधा",
+  deck: "हस्तकला, व्यक्ती, प्रकाशने, कार्यक्रम आणि पाने.",
+  label: "संकेतस्थळावर शोधा",
+  placeholder: "एखादी हस्तकला, व्यक्ती, प्रकाशन, स्थान…",
+  submit: "शोधा",
+  filterLabel: "निकालाचा प्रकार",
+  all: "सर्व",
+  facets: {
+    page: "पाने",
+    person: "व्यक्ती",
+    researchArea: "संशोधन",
+    project: "प्रकल्प",
+    publication: "प्रकाशने",
+    post: "बातम्या",
+    event: "कार्यक्रम",
+    craft: "हस्तकला",
+    album: "अल्बम",
+    file: "फाइली",
+    content: "इतर"
+  },
+  types: {
+    page: "पान",
+    person: "व्यक्ती",
+    researchArea: "संशोधन क्षेत्र",
+    project: "प्रकल्प",
+    publication: "प्रकाशन",
+    post: "बातमी",
+    event: "कार्यक्रम",
+    craft: "हस्तकला",
+    album: "अल्बम",
+    file: "फाइल",
+    content: "मजकूर"
+  },
+  results: { one: "“{query}” साठी {count} निकाल", other: "“{query}” साठी {count} निकाल" },
+  resultsHeading: "निकाल",
+  showingAll: { one: "येथे एकच निकाल आहे.", other: "येथे सर्व {count} निकाल आहेत." },
+  showingFirst: "{count} पैकी पहिले {shown} येथे आहेत. यादी लहान करण्यासाठी आणखी एखादा शब्द जोडा.",
+  notWhat: "हवे ते मिळाले नाही?",
+  browseAz: "A–Z सूची पाहा",
+  photographs: { one: "{count} छायाचित्र", other: "{count} छायाचित्रे" },
+  noneTitle: "“{query}” शी काहीही जुळत नाही",
+  noneText: "दुसरा शब्द शोधून पाहा, किंवा A–Z सूची पाहा.",
+  noneTyped: "या प्रकारातील काहीही “{query}” शी जुळत नाही.",
+  allTypes: "सर्व प्रकारांत शोधा",
+  latestNews: "ताज्या बातम्या",
+  featuredProjects: "निवडक प्रकल्प"
+};

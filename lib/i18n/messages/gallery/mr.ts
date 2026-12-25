@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const mr: Translation<typeof en> = {
+  metaTitle: "दालन",
+  metaTitlePage: "दालन, पान {page}",
+  metaTitleType: "{name}, दालन",
+  metaDescription: "केंद्राच्या कार्यशाळा आणि क्षेत्रकार्यातील छायाचित्रे आणि चित्रफिती, अल्बममध्ये एकत्रित.",
+  crumb: "दालन",
+  eyebrow: "माध्यम केंद्र",
+  title: "दालन",
+  deck: "केंद्राच्या कार्यशाळा आणि क्षेत्रकार्यातील छायाचित्रे आणि चित्रफिती.",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "अल्बम फिल्टर करा",
+    type: "अल्बमचा प्रकार",
+    all: "सर्व अल्बम",
+    year: "वर्ष",
+    allYears: "सर्व वर्षे"
+  },
+  listHeading: "अल्बम",
+  showingAll: { one: "येथे एकच अल्बम आहे", other: "येथे सर्व {count} अल्बम आहेत" },
+  showingRange: "अल्बम: एकूण {count} पैकी {first}–{last} येथे आहेत",
+  photographs: { one: "{count} छायाचित्र", other: "{count} छायाचित्रे" },
+  films: { one: "{count} चित्रफीत", other: "{count} चित्रफिती" },
+  video: "व्हिडिओ",
+  emptyTitle: "पहिला अल्बम लवकरच येत आहे",
+  emptyText: "अल्बम प्रकाशित होताच येथे दिसू लागतात.",
+  noMatchTitle: "येथे अद्याप कोणताही अल्बम नाही",
+  noMatchText: "दुसरा प्रकार किंवा वर्ष निवडून पाहा.",
+  clear: "सर्व अल्बम",
+  pastEndTitle: "पान {page} अस्तित्वात नाही",
+  firstPage: "पहिल्या पानावर परत जा",
+  creditsLine: "या संकेतस्थळावरील प्रत्येक छायाचित्राचे श्रेय दिलेले आहे.",
+  creditsAction: "छायाचित्र श्रेय",
+  album: {
+    notFound: "अल्बम सापडला नाही",
+    eyebrow: "अल्बम",
+    photographsOf: "छायाचित्रे: {title}",
+    films: "चित्रफीत",
+    filmOne: "चित्रफीत: {title}",
+    filmOf: "{title}: {count} पैकी चित्रफीत {n}",
+    openImage: "{count} पैकी छायाचित्र {n} उघडा",
+    openImageDescribed: "{count} पैकी छायाचित्र {n} उघडा: {text}",
+    stillAlt: "{title}: {kind}, स्थिर चित्र",
+    photoAlt: "छायाचित्र: {title}",
+    kinds: {
+      video: "व्हिडिओ",
+      panorama: "360° पॅनोरमा",
+      tour: "आभासी सफर"
+    },
+    emptyTitle: "छायाचित्रे लवकरच",
+    emptyText: "ती जोडली जाताच येथे दिसू लागतात.",
+    about: "या अल्बमविषयी",
+    collection: "संकलन",
+    place: "स्थान",
+    date: "तारीख",
+    photographs: "छायाचित्रे",
+    filmsCount: "चित्रफिती",
+    credit: "श्रेय",
+    tags: "विषय",
+    allAlbums: "सर्व अल्बम",
+    metaDescription: "{title} या अल्बममधील {counted}"
+  }
+};

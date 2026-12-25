@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const mr: Translation<typeof en> = {
+  metaTitle: "कार्यक्रम",
+  metaTitleYear: "{year} मधील कार्यक्रम",
+  metaTitlePage: "कार्यक्रम, पान {page}",
+  metaDescription: "केंद्रातील कार्यशाळा, चर्चासत्रे आणि व्याख्याने: जे अद्याप व्हायचे आहे आणि जे आधीच झाले आहे.",
+  metaDescriptionYear: "{year} मध्ये केंद्राने आयोजित केलेले किंवा नियोजित केलेले सर्व कार्यक्रम.",
+  crumb: "कार्यक्रम",
+  eyebrow: "दिनदर्शिका",
+  title: "कार्यक्रम",
+  deck: "कार्यशाळा, चर्चासत्रे आणि व्याख्याने. सर्व वेळा भारतीय प्रमाणवेळेनुसार आहेत.",
+  upcoming: "आगामी कार्यक्रम",
+  past: "मागील कार्यक्रम",
+  albums: "छायाचित्र अल्बम",
+  soonTitle: "पुढील तारीख अद्याप जाहीर झालेली नाही.",
+  soonText: "ती निश्चित होताच येथे दिसेल.",
+  soonAction: "न्यूजलेटर मिळवा",
+  running: "सध्या सुरू",
+  upcomingNoMatch: "कोणताही आगामी कार्यक्रम जुळत नाही.",
+  upcomingCap: "{count} पैकी पहिले {shown} येथे आहेत. उर्वरित पाहण्यासाठी एखादे वर्ष निवडा.",
+  showingAll: { one: "येथे एकच मागील कार्यक्रम आहे", other: "येथे सर्व {count} मागील कार्यक्रम आहेत" },
+  showingRange: "मागील कार्यक्रम: एकूण {count} पैकी {first}–{last} येथे आहेत",
+  pastEndTitle: "पान {page} अस्तित्वात नाही",
+  firstPage: "पहिल्या पानावर परत जा",
+  noMatchTitle: "कोणताही कार्यक्रम जुळत नाही",
+  noMatchText: "दुसरे वर्ष किंवा विषय निवडून पाहा.",
+  clear: "फिल्टर काढा",
+  event: {
+    notFound: "कार्यक्रम सापडला नाही",
+    eyebrow: "कार्यक्रम",
+    dateFact: "{year}, भारतीय प्रमाणवेळ",
+    facts: {
+      speakers: { one: "वक्ता", other: "वक्ते" },
+      sessions: { one: "सत्र", other: "सत्रे" },
+      photographs: { one: "छायाचित्र", other: "छायाचित्रे" }
+    },
+    programme: "कार्यक्रमपत्रिका",
+    programmeNote: "सत्रांच्या वेळा भारतीय प्रमाणवेळेनुसार आहेत.",
+    timeTbc: "वेळ अद्याप निश्चित नाही",
+    speakers: "वक्ते",
+    videos: { one: "व्हिडिओ", other: "व्हिडिओ" },
+    videoTitle: "व्हिडिओ: {title}",
+    finished: "संपला",
+    finishedTitle: "हा कार्यक्रम संपला आहे.",
+    finishedText: "त्याची छायाचित्रे खाली आहेत.",
+    photographs: "छायाचित्रे",
+    calendar: "कॅलेंडरमध्ये जोडा",
+    details: "तपशील",
+    format: "स्वरूप",
+    venue: "स्थळ",
+    address: "पत्ता",
+    map: "नकाशावर",
+    mapLink: "स्थान उघडा",
+    online: "सहभागी होण्याची लिंक",
+    onlineLink: "ऑनलाइन कक्ष उघडा",
+    capacity: "क्षमता",
+    places: { one: "{count} जागा", other: "{count} जागा" },
+    topics: "विषय",
+    fromEvent: "कार्यक्रमातून",
+    pictures: "चित्रे",
+    openImage: "{count} पैकी छायाचित्र {n} पूर्ण स्क्रीनवर उघडा",
+    openImageDescribed: "{count} पैकी छायाचित्र {n} पूर्ण स्क्रीनवर उघडा: {text}",
+    switchedOff: "संपूर्ण संकेतस्थळावर नोंदणी सध्या बंद आहे."
+  },
+  modes: {
+    IN_PERSON: "प्रत्यक्ष",
+    ONLINE: "ऑनलाइन",
+    HYBRID: "प्रत्यक्ष व ऑनलाइन"
+  },
+  filters: {
+    label: "दिनदर्शिका फिल्टर करा",
+    year: "वर्ष",
+    allYears: "सर्व वर्षे",
+    remove: "हा फिल्टर काढा"
+  }
+};
