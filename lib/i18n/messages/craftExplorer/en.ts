@@ -169,17 +169,10 @@ export const en = {
     mapLabel: "Map of where these crafts are practised",
     mapFailed: "The map could not be loaded. Every craft is listed beside it, with its region.",
     attribution: "Map data",
-    noLocations:
-      "None of the crafts in this selection has a recorded location, so there is nothing to place on a map. They are all listed beside it.",
-    unlocated: {
-      one: "{n} of these crafts has no recorded location and is not on the map. All {total} are in the list.",
-      other: "{n} of these crafts have no recorded location and are not on the map. All {total} are in the list."
-    },
     listHeading: "The crafts in this selection",
     highlighted: "{ordinal} · {name} is highlighted in the list.",
     materials: "Materials",
     picked: "Picked on the map",
-    noLocation: "No recorded location",
     bce: "{year} BCE",
     marker: "Craft {ordinal}, {name}{region} — show it in the list{current}",
     markerRegion: ", {region}",
