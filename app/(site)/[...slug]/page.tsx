@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { Compass, Search } from "lucide-react";
 
 import { SectionRenderer, sectionsOwnPageTitle } from "@/components/sections/SectionRenderer";
-import { EnglishNotice } from "@/components/site/EnglishNotice";
-import { PageHero } from "@/components/site/PageHero";
-import { LinkButton } from "@/components/ui/Button";
+import { pageSkin } from "@/components/site/ds/pageSkin";
 import {
   findPageRedirect,
   getPublishedPage,
@@ -16,8 +13,11 @@ import {
 } from "@/lib/pages";
 import { resolveSectionData } from "@/lib/sections/resolve";
 import { prerenderParams } from "@/lib/prerender";
-import { DEFAULT_LOCALE, LOCALE_SEGMENT, PREFIXED_LOCALES } from "@/lib/i18n/locales";
-import { getFrameLocale } from "@/lib/i18n/request";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { LOCALE_SEGMENT, PREFIXED_LOCALES } from "@/lib/i18n/locales";
+import { messagesFor } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 
 /**
  * Every CMS-driven page that is not the homepage.
@@ -206,45 +206,8 @@ export default async function CmsPage({ params }: CmsPageProps) {
   }
 
   const sections = page.sections;
-  const hasContent = sections.some((section) => section.isVisible);
+  if (!sections.some((section) => section.isVisible)) notFound();
 
-  // A published page with every block hidden or none added. NOT a 404: the address is correct, the
-  // page is published, and a citation of it is not wrong. NOT a blank frame either — an empty <main>
-  // between a header and a footer reads as a site that has broken (contract §1.6). So it says what is
-  // true, under the title the editor gave it, and offers the way onward that actually helps.
-  if (!hasContent) {
-    const empty = (
-      <PageHero
-        eyebrow="Nothing here yet"
-        title={page.title}
-        description="This page has been published but nothing has been added to it yet. Searching will usually find what you are after elsewhere on the site."
-        actions={
-          <>
-            <LinkButton href="/search" icon={Search}>
-              Search the site
-            </LinkButton>
-            {/* The same two ways out, with the same icons, as app/not-found.tsx — a reader who has
-                landed on both in one session should not have to re-learn the page. */}
-            <LinkButton href="/" variant="secondary" icon={Compass}>
-              Go to the home page
-            </LinkButton>
-          </>
-        }
-      />
-    );
-    // With no blocks there is no SectionRenderer to write the line saying the page is in English.
-    const frame = getFrameLocale();
-    return frame === DEFAULT_LOCALE ? (
-      empty
-    ) : (
-      <>
-        <EnglishNotice locale={frame} whole />
-        {empty}
-      </>
-    );
-  }
-
-  // ONE batched pass for every block on the page (lib/sections/resolve.ts).
   const resolved = await resolveSectionData(sections);
 
   /**
@@ -264,10 +227,21 @@ export default async function CmsPage({ params }: CmsPageProps) {
   const title = page.title.trim();
   const needsTitle = title.length > 0 && !sectionsOwnPageTitle(sections);
 
+  const locale = getRequestLocale();
+  const row = (await translateRecords(locale, [page], RECORD_FIELDS.page))[0];
+  const crumbTitle = (row?.value.title ?? page.title).trim() || title;
+  const skin = pageSkin({
+    locale,
+    crumbs: [
+      { name: messagesFor(locale).common.home, href: "/" },
+      { name: crumbTitle, href: `/${path}` }
+    ]
+  });
+
   return (
     <>
       {needsTitle ? <h1 className="sr-only">{title}</h1> : null}
-      <SectionRenderer sections={sections} resolved={resolved} />
+      <SectionRenderer sections={sections} resolved={resolved} skin={skin} />
     </>
   );
 }

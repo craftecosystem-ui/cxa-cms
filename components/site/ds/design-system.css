@@ -3522,6 +3522,15 @@
     text-align: center;
   }
 
+  .ds-cms-band {
+    align-items: start;
+    row-gap: 40px;
+  }
+
+  .ds-cms-actions {
+    margin-block-start: 8px;
+  }
+
   .ds-qfig {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
