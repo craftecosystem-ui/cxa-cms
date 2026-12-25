@@ -31,7 +31,7 @@ export const ks: Translation<typeof en> = {
     publicationsLabel: { one: "یتھ میدانس منٛز {count} اشاعت", other: "یتھ میدانس منٛز {count} مطبوعات" },
     scienceName: "KalaVigyan",
     scienceTitle: "دستکٲری ہٕنٛز سائنس",
-    scienceText: "ہر مواد کیاہ چھُ کران تہٕ کیازِ، یہِ پرِو KalaVigyan پؠٹھ۔"
+    scienceText: "ہر مواد کیاہ چھُ کران تہٕ کیازِ، یہِ پٔرِو KalaVigyan پؠٹھ۔"
   },
   area: {
     notFound: "تحقیقی میدان چھُنہٕ میلان",
