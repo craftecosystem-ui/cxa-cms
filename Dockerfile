@@ -197,18 +197,20 @@ COPY package.json package-lock.json tsconfig.json prisma.config.ts prisma7.confi
 # and the stage already carries the whole of node_modules.
 COPY vendor ./vendor
 COPY prisma ./prisma
+COPY migrations ./migrations
 COPY lib ./lib
 COPY scripts ./scripts
 
-# Prisma 7's CLI (`prisma7`, from `@prisma/prisma7`) still owns the migrations (docs/DEPLOYMENT.md §1.3).
-#
-# `migrate deploy`, never `migrate dev`: deploy applies committed migrations and nothing else, while dev
-# will happily invent one from a schema drift — which in a container means an unreviewed DDL statement
-# against a real database.
+# scripts/ops/migrate-database.ts is the deploy step production's build runs (docs/DEPLOYMENT.md §1.3): on
+# a database Prisma 8 has not signed, Prisma 7 applies its migrations and Prisma 8 signs; on a signed one,
+# Prisma 8 applies its planned migrations. It replays committed migrations and nothing else — never a
+# diff computed from drift, which in a container would mean an unreviewed DDL statement against a real
+# database. `migrations/` holds Prisma 8's planned migrations, the baseline first: without it `prisma db
+# migrate` refuses a signed database as one at a contract no migration ends at.
 #
 # The seed follows in the same command because it is idempotent and non-destructive by construction
 # (prisma/seed.ts), so running it on every start is a no-op after the first.
-CMD ["sh", "-c", "npx prisma7 migrate deploy && npm run seed"]
+CMD ["sh", "-c", "npx tsx scripts/ops/migrate-database.ts && npm run seed"]
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════

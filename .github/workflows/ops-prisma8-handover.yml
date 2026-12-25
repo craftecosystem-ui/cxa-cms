@@ -1,0 +1,158 @@
+# The Prisma 8 handover of the production database, and its way back (docs/OPERATIONS.md §12).
+#
+#   handover   back production up (a full logical dump, sealed with DB_BACKUP_KEY, into the private
+#              backup bucket under production/), restore that backup into this runner's own Postgres and
+#              compare every table's row count, and only then run scripts/ops/migrate-database.ts, the
+#              deploy step: Prisma 7's last migrations, `prisma db sign`, `prisma db migrate`, `prisma db
+#              verify`. migrate-database.ts refuses to sign without this run's verified backup receipt.
+#   roll-back  scripts/ops/roll-back-handover.ts: drop schema prisma (signatures, config, ledger,
+#              contract) while Prisma 8 has applied no migration of its own. Prisma 7 never reads that
+#              schema, so the previous production deployment, promoted in Vercel, runs exactly as before.
+#
+# Dispatched by hand, from the release branch or main (the backup role trusts no other ref and no other
+# workflow), and only before main moves: a Vercel production build refuses to sign a database (see
+# migrate-database.ts). Nothing here deploys the site. The backup holds personal data, so it never
+# becomes an Actions artifact and no step prints a row: the log shows the object's name, its sha256 and
+# the number of tables, and the receipt with the row counts stays on the runner.
+name: Ops - Prisma 8 handover
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "handover: back up, check the restore, then sign and migrate. roll-back: drop schema prisma."
+        type: choice
+        options: [handover, roll-back]
+        required: true
+      confirm:
+        description: "The production database's name (postgres), typed to confirm."
+        type: string
+        required: true
+      backup_bucket:
+        description: "Backup bucket (blank: the DB_BACKUP_BUCKET variable)"
+        type: string
+        default: ""
+      backup_role_arn:
+        description: "Role the backup assumes (blank: the DB_BACKUP_ROLE_PRODUCTION_ARN variable)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# One at a time, and never cancelled half-way: a cancelled handover is worse than a slow one.
+concurrency:
+  group: ops-prisma8-handover
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    # No `environment:` here: it would change the OIDC subject the backup role's trust is pinned to.
+    permissions:
+      contents: read
+      id-token: write
+
+    services:
+      postgres:
+        # The restore check's scratch database. Not -alpine: pg_dump and pg_restore run from this image.
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: restorecheck
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # DATABASE_URL is the transaction pooler; the deploy step and the dump need a session, which
+      # Supabase's session pooler gives on port 5432 of the same host (scripts/ops/database-ops.ts).
+      SESSION_FROM_POOLER: "1"
+
+    steps:
+      - name: Confirm
+        env:
+          ACTION: ${{ inputs.action }}
+          CONFIRM: ${{ inputs.confirm }}
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/heads/main|refs/heads/release/*) ;;
+            *) echo "::error::Run this from main or the release branch, not $REF."; exit 1 ;;
+          esac
+          [ -n "$DATABASE_URL" ] || { echo "::error::The DATABASE_URL secret is not set."; exit 1; }
+          if [ "$ACTION" = handover ] && [ "$CONFIRM" != postgres ]; then
+            echo "::error::Type the production database's name, postgres, to confirm."; exit 1
+          fi
+          echo "action $ACTION on $REF at $GITHUB_SHA"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: npm 12
+        run: npm install -g npm@12.2.3 && npm -v
+
+      - name: Install
+        run: npm ci
+
+      - name: Generate the Prisma clients
+        run: npm run prisma:generate
+
+      # ── handover ───────────────────────────────────────────────────────────────────────────────
+      - name: Postgres 17 client
+        if: inputs.action == 'handover'
+        run: |
+          docker pull --quiet postgres:17
+          echo "HANDOVER_BACKUP_RECEIPT=$RUNNER_TEMP/handover-backup-receipt.json" >> "$GITHUB_ENV"
+
+      - name: Production backup role
+        if: inputs.action == 'handover'
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ inputs.backup_role_arn || vars.DB_BACKUP_ROLE_PRODUCTION_ARN }}
+          role-session-name: cxa-cms-handover-${{ github.run_id }}
+          aws-region: ${{ vars.DB_BACKUP_REGION }}
+
+      - name: Back production up
+        if: inputs.action == 'handover'
+        env:
+          DB_BACKUP_KEY: ${{ secrets.DB_BACKUP_KEY }}
+          DB_BACKUP_BUCKET: ${{ inputs.backup_bucket || vars.DB_BACKUP_BUCKET }}
+          DB_BACKUP_REGION: ${{ vars.DB_BACKUP_REGION }}
+        run: npx tsx scripts/ops/backup-database.ts take --prefix production --receipt "$HANDOVER_BACKUP_RECEIPT"
+
+      - name: Restore the backup here and compare row counts
+        if: inputs.action == 'handover'
+        env:
+          DB_BACKUP_KEY: ${{ secrets.DB_BACKUP_KEY }}
+          DB_BACKUP_REGION: ${{ vars.DB_BACKUP_REGION }}
+        run: |
+          npx tsx scripts/ops/backup-database.ts verify --receipt "$HANDOVER_BACKUP_RECEIPT" \
+            --scratch postgresql://postgres:postgres@127.0.0.1:5432/restorecheck
+
+      # Refuses unless the receipt is this database's, verified, and under an hour old.
+      - name: Sign and migrate (scripts/ops/migrate-database.ts)
+        if: inputs.action == 'handover'
+        run: npx tsx scripts/ops/migrate-database.ts
+
+      # ── roll-back ──────────────────────────────────────────────────────────────────────────────
+      - name: Drop schema prisma (scripts/ops/roll-back-handover.ts)
+        if: inputs.action == 'roll-back'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: npx tsx scripts/ops/roll-back-handover.ts --confirm "$CONFIRM"
+
+      - name: Remove the backup's working files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/cxa-backup" "$RUNNER_TEMP/handover-backup-receipt.json"

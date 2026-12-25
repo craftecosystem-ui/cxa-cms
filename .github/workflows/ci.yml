@@ -18,6 +18,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      rehearse_handover:
+        description: "Rehearse the Prisma 8 migration handover on a copy of production's structure (reads production's schema; writes nothing there), instead of the usual checks"
+        type: boolean
+        default: false
 
 # Read-only token: CI only checks the code out and runs the checks.
 permissions:
@@ -25,11 +30,13 @@ permissions:
 
 concurrency:
   # One run per branch. A push that supersedes another wastes a database container to say the same thing.
-  group: ci-${{ github.ref }}
+  # A rehearsal of the handover is its own group, so dispatching one never cancels the checks.
+  group: ci-${{ github.ref }}${{ inputs.rehearse_handover && '-rehearsal' || '' }}
   cancel-in-progress: true
 
 jobs:
   verify:
+    if: ${{ !inputs.rehearse_handover }}
     # Named, not `ubuntu-latest`, which GitHub moves on its own schedule (it still meant 24.04 when
     # 26.04 had been generally available for weeks). A runner change is then a reviewed diff.
     runs-on: ubuntu-26.04
@@ -116,7 +123,9 @@ jobs:
       - name: Route coverage
         run: npm run route-check
 
-      # The other eight checks of `npm run check` (docs/ARCHITECTURE.md §6.5): offline, a few seconds each.
+      # The other ten checks of `npm run check` (docs/ARCHITECTURE.md §6.5): offline. The last regenerates
+      # prisma/contract.prisma from prisma/schema.prisma and proves the two contracts differ only by
+      # row-level security (scripts/contract-schema.ts), so it takes a minute or two.
       - name: Static checks
         run: |
           npm run media-select-check
@@ -128,10 +137,19 @@ jobs:
           npm run theme-check
           npm run site-url-check
           npm run transaction-scope-check
+          npm run rls-check
+          npm run contract-schema-check
 
       # ── Runtime: needs the database, the build and a server ────────────────
+      # The deploy step production runs (scripts/ops/migrate-database.ts). On CI's empty database the
+      # first run takes the unsigned path (Prisma 7 migrates, Prisma 8 signs, Prisma 8 migrates); the
+      # second must take the signed path and change nothing. The application then runs against a signed
+      # database, so a contract the database does not match is a CONTRACT.* line the Server errors step
+      # fails on.
       - name: Migrate
-        run: npx prisma7 migrate deploy
+        run: |
+          npx tsx scripts/ops/migrate-database.ts
+          npx tsx scripts/ops/migrate-database.ts
 
       - name: Seed
         run: npm run seed
@@ -180,3 +198,189 @@ jobs:
         # annotation. Runs even when an earlier step failed, so the reason is on the run's summary.
         if: always() && steps.start.outcome == 'success'
         run: npx tsx scripts/server-errors.ts /tmp/next.log
+
+  # Dispatched by hand, with `rehearse_handover` ticked: the Prisma 7 → Prisma 8 migration handover on a
+  # throwaway copy of production's structure (scripts/ops/rehearse-handover.sh says exactly what is read
+  # and what is checked), then the seed, the build, smoke, the leak check and the server-error gate
+  # against that copy. Production is only read, by pg_dump and catalogue queries in read-only
+  # transactions, in the one step that holds the secret; no dump leaves the runner.
+  rehearse-handover:
+    if: ${{ inputs.rehearse_handover }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 75
+    # id-token: the backup step assumes the rehearsal backup role (OIDC), which may write and read only
+    # under rehearsal/ in the backup bucket (docs/OPERATIONS.md §12).
+    permissions:
+      contents: read
+      id-token: write
+
+    services:
+      postgres:
+        # Not -alpine: the rehearsal's pg_dump and psql run from this same image, so client and server agree.
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rehearsal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      # `deployer` owns the copy's objects and is not a superuser, as Supabase's `postgres` is not.
+      DATABASE_URL: postgresql://deployer:deployer@127.0.0.1:5432/rehearsal
+      DIRECT_DATABASE_URL: postgresql://deployer:deployer@127.0.0.1:5432/rehearsal
+      JWT_SECRET: ci-only-4f8a2b9d1e7c3a6058f4b2d9e1c7a3506f8b2d4e9c1a7350
+      JWT_ALGORITHM: HS256
+      CRON_SECRET: ci-only-cron-secret-3f9a2b8d1e7c
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_SITE_NAME: Centre of Excellence
+      SEED_ADMIN_EMAIL: ci-admin@example.invalid
+      SEED_ADMIN_PASSWORD: ci-only-administrator-passphrase
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: npm 12
+        run: npm install -g npm@12.2.3 && npm -v
+
+      - name: Install
+        run: npm ci
+
+      - name: Generate the Prisma clients
+        run: npm run prisma:generate
+
+      - name: Postgres 17 client
+        run: |
+          docker pull --quiet postgres:17
+          echo "HANDOVER_BACKUP_RECEIPT=$RUNNER_TEMP/handover-backup-receipt.json" >> "$GITHUB_ENV"
+
+      - name: Read production's structure
+        env:
+          PROD_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: bash scripts/ops/rehearse-handover.sh dump
+
+      - name: Restore it into a throwaway Postgres 17
+        run: bash scripts/ops/rehearse-handover.sh restore
+
+      - name: Apply this release's Prisma 7 migrations
+        run: bash scripts/ops/rehearse-handover.sh migrate7
+
+      # Rows, so that the backup's row counts and the restore check mean something.
+      - name: Seed
+        run: npm run seed
+
+      - name: Rehearsal backup role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.DB_BACKUP_ROLE_REHEARSAL_ARN }}
+          role-session-name: cxa-cms-rehearsal-${{ github.run_id }}
+          aws-region: ${{ vars.DB_BACKUP_REGION }}
+
+      - name: Back the copy up, as the handover backs production up
+        env:
+          DB_BACKUP_KEY: ${{ secrets.DB_BACKUP_KEY }}
+          DB_BACKUP_BUCKET: ${{ vars.DB_BACKUP_BUCKET }}
+          DB_BACKUP_REGION: ${{ vars.DB_BACKUP_REGION }}
+        run: npx tsx scripts/ops/backup-database.ts take --prefix rehearsal --receipt "$HANDOVER_BACKUP_RECEIPT"
+
+      - name: Restore the backup into a scratch database and compare row counts
+        env:
+          DB_BACKUP_KEY: ${{ secrets.DB_BACKUP_KEY }}
+          DB_BACKUP_REGION: ${{ vars.DB_BACKUP_REGION }}
+        run: |
+          docker run --rm --network host -e PGPASSWORD=postgres postgres:17 \
+            psql -h 127.0.0.1 -U postgres -X -q -v ON_ERROR_STOP=1 -c 'CREATE DATABASE restorecheck'
+          npx tsx scripts/ops/backup-database.ts verify --receipt "$HANDOVER_BACKUP_RECEIPT" \
+            --scratch postgresql://postgres:postgres@127.0.0.1:5432/restorecheck
+
+      - name: The deploy step refuses to sign without that backup
+        run: bash scripts/ops/rehearse-handover.sh gate
+
+      - name: Hand over, as production will
+        run: bash scripts/ops/rehearse-handover.sh handover
+
+      - name: Build
+        run: npm run build
+
+      # Its own session (setsid), so the stop below ends npx, next and the server process it starts
+      # together: they are one process group, whose id is the pid written here.
+      - name: Start
+        id: start
+        run: |
+          setsid npx next start -p 3000 > /tmp/next.log 2>&1 &
+          echo $! > /tmp/next.pid
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:3000/; then
+              echo "up after ${i}s"; exit 0
+            fi
+            sleep 1
+          done
+          echo "the server did not start:"; cat /tmp/next.log; exit 1
+
+      - name: Smoke test
+        run: npm run smoke -- http://127.0.0.1:3000
+
+      - name: Draft-leak check
+        run: npm run leak-check -- http://127.0.0.1:3000
+
+      - name: Server log
+        if: failure()
+        run: tail -200 /tmp/next.log || true
+
+      - name: Server errors
+        if: always() && steps.start.outcome == 'success'
+        run: npx tsx scripts/server-errors.ts /tmp/next.log
+
+      # ── The way back (docs/OPERATIONS.md §12): the release stops serving, schema prisma goes, and
+      # the previous release, main as it is, migrates and runs on the database again.
+      - name: Stop the release
+        run: |
+          kill -TERM -- "-$(cat /tmp/next.pid)" || true
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:3000/ || exit 0; sleep 1; done
+          echo "the release did not stop:"; ps -o pid,pgid,args -g "$(cat /tmp/next.pid)" || true; exit 1
+
+      - name: Roll back
+        run: bash scripts/ops/rehearse-handover.sh rollback
+
+      - name: The previous release
+        id: previous
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          git worktree add --detach "$RUNNER_TEMP/previous" FETCH_HEAD
+          echo "previous release: $(git -C "$RUNNER_TEMP/previous" log -1 --format='%h %s')"
+          cd "$RUNNER_TEMP/previous"
+          npm ci
+          npx prisma generate
+          # What main's own build runs in production (its vercel.json) when it deploys next.
+          npx prisma migrate deploy
+          npm run seed
+          npm run build
+          npx next start -p 3000 > /tmp/previous.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:3000/; then echo "up after ${i}s"; break; fi
+            [ "$i" = 60 ] && { echo "the previous release did not start:"; cat /tmp/previous.log; exit 1; }
+            sleep 1
+          done
+          npm run smoke -- http://127.0.0.1:3000
+          npm run leak-check -- http://127.0.0.1:3000
+
+      - name: Previous release's log
+        if: failure() && steps.previous.outcome == 'failure'
+        run: tail -200 /tmp/previous.log || true
+
+      - name: The previous release left the database as Prisma 7 left it
+        run: bash scripts/ops/rehearse-handover.sh previous
+
+      - name: Remove the copy
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/rehearsal" "$RUNNER_TEMP/cxa-backup" "$RUNNER_TEMP/handover-backup-receipt.json"

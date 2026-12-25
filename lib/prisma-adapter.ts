@@ -1,3 +1,7 @@
+import { createHash } from "node:crypto";
+import { existsSync, renameSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { rootCertificates } from "node:tls";
 
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -151,7 +155,7 @@ const SUPABASE_ROOT_2021_CA = [
   "-----END CERTIFICATE-----"
 ].join("\n");
 
-const DATABASE_TRUST: readonly string[] = [SUPABASE_ROOT_2021_CA, ...rootCertificates];
+export const DATABASE_TRUST: readonly string[] = [SUPABASE_ROOT_2021_CA, ...rootCertificates];
 
 interface TlsOptions {
   rejectUnauthorized: boolean;
@@ -183,4 +187,58 @@ function verified(checkHostName: boolean): TlsOptions {
     ca: [...DATABASE_TRUST],
     ...(checkHostName ? {} : { checkServerIdentity: () => undefined })
   };
+}
+
+/**
+ * The same `DATABASE_URL`, rewritten for a tool that parses it itself: the Prisma 8 CLI (`prisma db …`,
+ * through prisma.config.ts), which hands it to node-postgres's connection-string parser rather than to
+ * this file's pool.
+ *
+ * ══════════════════════════════════════════════════════════════════════════════════════════════
+ * WHY IT IS NEEDED. node-postgres reads `sslmode=require` as "verify against Node's CA list", and that
+ * list does not hold the root Supabase's pooler chains to, so the CLI would refuse production's
+ * certificate where the application accepts it. The rewrite gives the CLI exactly the decision
+ * `sslFor` gives the application, in node-postgres's own words:
+ *
+ *   • verified (`require`, `verify-full`, `verify-ca`, `sslaccept=strict`) → `sslmode=verify-full` and
+ *     `sslrootcert=` a file holding `DATABASE_TRUST`, the same roots the pool trusts. `verify-ca` becomes
+ *     `verify-full`: the host name is checked too, which is stricter, never weaker.
+ *   • `sslaccept=accept_invalid_certs` → `sslmode=no-verify`: encrypted, not verified, as for the pool.
+ *   • `disable`, `prefer`, `allow` → `sslmode=disable`, the plain text the pool uses for them.
+ *   • no TLS parameter at all → none (CI, Docker, a local database).
+ *
+ * Prisma's own parameters (`pgbouncer`, `connection_limit`, `schema` …) are stripped, as for the pool.
+ * The trust file is written once per content to the temporary folder, under a name that carries its
+ * hash, so a stale copy can never be read for a newer one.
+ * ══════════════════════════════════════════════════════════════════════════════════════════════
+ */
+export function cliConnectionString(databaseUrl: string): string {
+  const url = new URL(databaseUrl);
+  const ssl = sslFor(url.searchParams.get("sslmode") ?? undefined, url.searchParams.get("sslaccept") ?? undefined);
+
+  for (const name of PRISMA_ONLY_PARAMETERS) url.searchParams.delete(name);
+  url.searchParams.delete("sslrootcert");
+
+  if (ssl === false) url.searchParams.set("sslmode", "disable");
+  else if (ssl !== undefined && !ssl.rejectUnauthorized) url.searchParams.set("sslmode", "no-verify");
+  else if (ssl !== undefined) {
+    url.searchParams.set("sslmode", "verify-full");
+    url.searchParams.set("sslrootcert", databaseTrustFile());
+  }
+
+  return url.toString();
+}
+
+/** `DATABASE_TRUST` as one PEM file, for a tool that takes its roots from a path (`sslrootcert`). */
+export function databaseTrustFile(): string {
+  const pem = `${DATABASE_TRUST.join("\n")}\n`;
+  const hash = createHash("sha256").update(pem).digest("hex").slice(0, 16);
+  const file = path.join(tmpdir(), `cxa-database-trust-${hash}.pem`);
+  if (!existsSync(file)) {
+    // Written beside the target and renamed into place, so a second process never reads a half-written file.
+    const partial = `${file}.${process.pid}.partial`;
+    writeFileSync(partial, pem);
+    renameSync(partial, file);
+  }
+  return file;
 }

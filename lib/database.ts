@@ -33,12 +33,11 @@ import contractJson from "@/prisma/contract.json" with { type: "json" };
  * the next one. That is harmless because Postgres's default, and Supabase's, is already `ISO, MDY`, whose
  * output is the ISO form. A database whose DateStyle was changed away from ISO would misread dates.
  *
- * THE CONTRACT SIGNATURE IS NOT CHECKED YET. By default the client reads `prisma.signatures` on first
- * use and warns when the database was not signed with this contract. The databases are still migrated
- * by Prisma 7 (`prisma7 migrate deploy`) and carry no signature until migrations move to Prisma 8
- * (`prisma db sign`, then `prisma db migrate`; docs/DEPLOYMENT.md), so every cold start would log
- * `CONTRACT.SIGNATURE_MISSING` about an expected state. `verifyContractSignature` comes back on at that
- * handover; docs/OUTSTANDING.md tracks it.
+ * THE CONTRACT SIGNATURE IS CHECKED ON FIRST USE. The client reads `prisma.signatures` once per process,
+ * before its first statement, and logs a `CONTRACT.*` warning when the database was not signed with this
+ * contract: a deployment running against a schema it was not built for. scripts/ops/migrate-database.ts
+ * signs every database the site migrates (production's build, CI, the container), so the warning means
+ * something is wrong. CI's Server errors step fails on it. The check reads; it never blocks a query.
  */
 const contract = contractFromJson<Contract>(contractJson);
 
@@ -47,7 +46,7 @@ export function createDatabase(pool: pg.Pool) {
     contract,
     pg: pool,
     transactionOptions: { timeout: 20_000 },
-    verifyContractSignature: false
+    verifyContractSignature: "onFirstUse"
   });
 }
 

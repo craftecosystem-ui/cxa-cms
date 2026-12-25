@@ -20,14 +20,28 @@ import pg from "pg";
  * Both are per connection, not per call, so counting them would make a test's number depend on which
  * pooled client it happened to get and how long that client had waited. They are still sent; they are
  * only left out of the list.
+ *
+ * NOR IS ITS CONTRACT-SIGNATURE CHECK. On the client's first query (`verifyContractSignature:
+ * "onFirstUse"`, lib/database.ts) the runtime asks the catalogues whether `prisma.signatures` exists and
+ * then reads the signature row: two statements once per process, sent before whichever counted call
+ * happens to come first.
  */
 
 type QueryArgument = string | { text?: string } | undefined;
 
 let recording: string[] | null = null;
 
+const SIGNATURE_TABLE_CHECK =
+  /^SELECT 1\s+FROM pg_catalog\.pg_class c\s+JOIN pg_catalog\.pg_namespace n ON n\.oid = c\.relnamespace\s+WHERE n\.nspname = \$1 AND c\.relname = \$2/;
+const SIGNATURE_READ = /\bFROM\s+"?prisma"?\s*\.\s*"?signatures"?/i;
+
 function isConnectionHousekeeping(text: string): boolean {
-  return text.trim() === "" || /^SELECT set_config\(\$1, \$2, false\)/.test(text);
+  return (
+    text.trim() === "" ||
+    /^SELECT set_config\(\$1, \$2, false\)/.test(text) ||
+    SIGNATURE_TABLE_CHECK.test(text) ||
+    SIGNATURE_READ.test(text)
+  );
 }
 
 const prototype = pg.Client.prototype as unknown as { query: (...args: unknown[]) => unknown };
