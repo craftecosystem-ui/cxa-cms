@@ -2,22 +2,25 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/research/en";
 
 export const sat: Translation<typeof en> = {
-  metaTitle: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱳᱴᱷᱟᱠᱳ",
+  metaTitle: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ",
   metaDescription:
-    "ᱥᱮᱱᱴᱟᱨ ᱡᱟᱸᱦᱟᱸ ᱴᱳᱴᱷᱟ ᱨᱮ ᱠᱟᱹᱢᱤ ᱮᱫᱟ, ᱡᱚᱛᱚ ᱴᱳᱴᱷᱟ ᱨᱮ ᱪᱟᱞᱟᱜ ᱠᱟᱱ ᱯᱨᱚᱡᱮᱠᱴᱠᱳ, ᱟᱨ ᱳᱱᱟ ᱴᱳᱴᱷᱟᱠᱳ ᱨᱮ ᱠᱟᱹᱢᱤ ᱤᱫᱤ ᱠᱟᱱ ᱦᱚᱲ᱾",
-  crumb: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ",
-  eyebrow: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ",
-  title: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱳᱴᱷᱟᱠᱳ",
-  noun: { singular: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱳᱴᱷᱟ", plural: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱳᱴᱷᱟᱠᱳ" },
-  emptyTitle: "ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱳᱴᱷᱟ ᱵᱟᱹᱱᱩᱜ-ᱟ",
-  emptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱳᱴᱷᱟ ᱵᱟᱹᱱᱩᱜ-ᱟ᱾",
+    "ᱥᱮᱱᱴᱟᱨ ᱡᱟᱦᱟᱸ ᱴᱚᱴᱷᱟ ᱨᱮ ᱠᱟᱹᱢᱤ ᱮᱫᱟᱭ, ᱡᱚᱛᱚ ᱴᱚᱴᱷᱟ ᱨᱮ ᱪᱟᱞᱟᱜ ᱠᱟᱱ ᱯᱨᱚᱡᱮᱠᱴᱠᱚ, ᱟᱨ ᱚᱱᱟ ᱴᱚᱴᱷᱟᱠᱚ ᱨᱮ ᱠᱟᱹᱢᱤ ᱤᱫᱤ ᱠᱟᱱ ᱦᱚᱲ᱾",
+  crumb: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ",
+  eyebrow: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ",
+  title: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ",
+  noun: {
+    singular: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ",
+    plural: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ"
+  },
+  emptyTitle: "ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+  emptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
   projectCount: { one: "{count} ᱯᱨᱚᱡᱮᱠᱴ", two: "{count} ᱯᱨᱚᱡᱮᱠᱴ", other: "{count} ᱯᱨᱚᱡᱮᱠᱴ" },
   publicationCount: { one: "{count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ", two: "{count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ", other: "{count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ" },
   areaDetail: "{projects}, {publications}",
   card: {
-    projects: "ᱯᱨᱚᱡᱮᱠᱴᱠᱳ",
-    publications: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱳ",
-    explore: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ ᱢᱮ"
+    projects: "ᱯᱨᱚᱡᱮᱠᱴᱠᱚ",
+    publications: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱚ",
+    explore: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ ᱢᱮ"
   },
   index: {
     titleThree: "ᱡᱚᱛᱚ ᱠᱟᱹᱨᱤ ᱵᱩᱡᱷᱟᱹᱣ ᱞᱟᱹᱜᱤᱫ ᱯᱮ ᱦᱚᱨᱟ᱾",
