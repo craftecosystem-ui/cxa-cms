@@ -9,7 +9,7 @@ export const sat: Translation<typeof en> = {
     label: "ᱥᱟᱦᱴᱟ ᱦᱚᱨᱟ"
   },
   resultSummary: {
-    none: "ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ {singular} ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    none: "ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ {singular} ᱵᱟᱹᱱᱩᱜᱼᱟ",
     all: {
       one: "{noun}: {total} ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ",
       two: "{noun}: ᱥᱟᱱᱟᱢ {total} ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ",
@@ -30,8 +30,8 @@ export const sat: Translation<typeof en> = {
       two: "{left}: ᱟᱨᱦᱚᱸ {omitted} ᱢᱤᱞᱟᱹᱣ ᱠᱟᱱᱟ, ᱢᱮᱱᱠᱷᱟᱱ ᱵᱟᱝ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
       other: "{left}: ᱟᱨᱦᱚᱸ {omitted} ᱢᱤᱞᱟᱹᱣ ᱠᱟᱱᱟ, ᱢᱮᱱᱠᱷᱟᱱ ᱵᱟᱝ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾"
     },
-    capOnly: "{plural}: ᱱᱚᱣᱟ ᱥᱩᱪᱤ ᱨᱮ ᱵᱟᱹᱲᱛᱤ ᱠᱷᱚᱱ ᱵᱟᱹᱲᱛᱤ {cap} ᱩᱫᱩᱜᱚᱜᱼᱟ᱾ ᱟᱨᱦᱚᱸ ᱢᱤᱞᱟᱹᱣ ᱟᱠᱟᱱ ᱚᱨᱡᱚ ᱢᱮᱱᱟᱜᱼᱟ, ᱡᱟᱸᱦᱟᱸ " +
-    "ᱵᱟᱝ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
+    capOnly: "{plural}: ᱱᱚᱣᱟ ᱥᱩᱪᱤ ᱨᱮ ᱵᱟᱹᱲᱛᱤ ᱠᱷᱚᱱ ᱵᱟᱹᱲᱛᱤ {cap} ᱩᱫᱩᱜᱚᱜᱼᱟ᱾ ᱟᱨᱦᱚᱸ ᱢᱤᱞᱟᱹᱣ ᱟᱠᱟᱱ ᱚᱨᱡᱚ ᱢᱮᱱᱟᱜᱼᱟ, ᱡᱟᱦᱟᱸ ᱵᱟᱝ " +
+    "ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     cut: "{plural}: ᱱᱚᱣᱟ ᱥᱩᱪᱤ ᱫᱚ ᱛᱟᱞᱟ ᱨᱮ ᱜᱮ ᱠᱷᱟᱴᱚ ᱟᱠᱟᱱᱟ᱾ ᱱᱚᱸᱰᱮ ᱩᱫᱩᱜ ᱟᱠᱟᱱ ᱠᱷᱚᱱ ᱟᱨᱦᱚᱸ ᱵᱟᱹᱲᱛᱤ ᱢᱮᱱᱟᱜᱼᱟ᱾"
   },
   personCard: {
@@ -90,35 +90,35 @@ export const sat: Translation<typeof en> = {
   },
   blocks: {
     researchHeading: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ",
-    researchEmptyTitle: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    researchEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    researchEmptyTitle: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    researchEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
     exploreArea: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ ᱢᱮ",
-    peopleEmptyTitle: "{plural}: ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸᱭ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    peopleEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸᱭ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
-    projectsEmptyStage: "ᱱᱚᱣᱟ ᱫᱷᱟᱯ ᱨᱮ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱸᱦᱟᱸ ᱯᱨᱚᱡᱮᱠᱴ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    projectsEmpty: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱯᱨᱚᱡᱮᱠᱴ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    projectsEmptyStageText: "ᱱᱤᱛ ᱱᱚᱣᱟ ᱫᱷᱟᱯ ᱨᱮᱭᱟᱜ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱯᱨᱚᱡᱮᱠᱴ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
-    projectsEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱯᱨᱚᱡᱮᱠᱴ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
-    newsEmpty: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱠᱷᱚᱵᱚᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    newsEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱠᱷᱚᱵᱚᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
-    eventsEmptyPast: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱞᱟᱦᱟᱨᱮᱭᱟᱜ ᱜᱷᱚᱴᱚᱱᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    eventsEmptyUpcoming: "ᱱᱤᱛ ᱦᱤᱡᱩᱜ ᱠᱟᱱ ᱡᱟᱸᱦᱟᱸ ᱜᱷᱚᱴᱚᱱᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    peopleEmptyTitle: "{plural}: ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸᱭ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    peopleEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸᱭ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    projectsEmptyStage: "ᱱᱚᱣᱟ ᱫᱷᱟᱯ ᱨᱮ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱦᱟᱸ ᱯᱨᱚᱡᱮᱠᱴ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    projectsEmpty: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱯᱨᱚᱡᱮᱠᱴ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    projectsEmptyStageText: "ᱱᱤᱛ ᱱᱚᱣᱟ ᱫᱷᱟᱯ ᱨᱮᱭᱟᱜ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱯᱨᱚᱡᱮᱠᱴ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    projectsEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱯᱨᱚᱡᱮᱠᱴ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    newsEmpty: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱵᱚᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    newsEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱵᱚᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    eventsEmptyPast: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱞᱟᱦᱟᱨᱮᱭᱟᱜ ᱜᱷᱚᱴᱚᱱᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    eventsEmptyUpcoming: "ᱱᱤᱛ ᱦᱤᱡᱩᱜ ᱠᱟᱱ ᱡᱟᱦᱟᱸ ᱜᱷᱚᱴᱚᱱᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
     eventsEmptyPastText: "ᱜᱷᱚᱴᱚᱱᱟ ᱪᱟᱵᱟ ᱛᱟᱭᱚᱢ ᱱᱚᱸᱰᱮ ᱦᱤᱡᱩᱜᱼᱟ᱾",
-    eventsEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱜᱷᱚᱴᱚᱱᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
-    partnersEmpty: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱥᱟᱹᱜᱟᱹᱭ ᱥᱚᱸᱥᱛᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    partnersEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱥᱟᱹᱜᱟᱹᱭ ᱥᱚᱸᱥᱛᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    eventsEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱜᱷᱚᱴᱚᱱᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    partnersEmpty: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱥᱟᱹᱜᱟᱹᱭ ᱥᱚᱸᱥᱛᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    partnersEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱥᱟᱹᱜᱟᱹᱭ ᱥᱚᱸᱥᱛᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
     readMore: "ᱟᱨᱦᱚᱸ ᱯᱟᱲᱦᱟᱣ ᱢᱮ",
     statsSuspended: "ᱱᱚᱣᱟ ᱮᱞᱠᱷᱟᱠᱚ ᱫᱚ ᱱᱤᱛ ᱵᱟᱝ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     pictureMissing: "ᱱᱚᱣᱟ ᱦᱟᱹᱴᱤᱧ ᱞᱟᱹᱜᱤᱫ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱ ᱪᱤᱛᱟᱹᱨ ᱫᱚ ᱱᱤᱛ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
-    chapterPictureMissing: "ᱱᱚᱣᱟ ᱚᱫᱷᱭᱟᱭ ᱞᱟᱹᱜᱤᱫ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱸᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱᱟ᱾",
+    chapterPictureMissing: "ᱱᱚᱣᱟ ᱚᱫᱷᱭᱟᱭ ᱞᱟᱹᱜᱤᱫ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱᱟ᱾",
     researchNote: "{matched} ᱠᱷᱚᱱ {shown} ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱚᱴᱷᱟ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     peopleNote: "{plural}: {matched} ᱠᱷᱚᱱ {shown} ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     partnersNote: "{matched} ᱠᱷᱚᱱ {shown} ᱥᱟᱹᱜᱟᱹᱭ ᱥᱚᱸᱥᱛᱷᱟ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
-    opensInNewTab: " (ᱱᱟᱣᱟᱸ ᱴᱮᱵ ᱨᱮ ᱡᱷᱤᱡᱚᱜᱼᱟ)",
+    opensInNewTab: " (ᱱᱟᱣᱟ ᱴᱮᱵ ᱨᱮ ᱡᱷᱤᱡᱚᱜᱼᱟ)",
     linkUnavailable: "ᱱᱚᱣᱟ ᱡᱚᱱᱚᱲ ᱫᱚ ᱱᱤᱛ ᱵᱟᱝ ᱪᱟᱞᱟᱜ ᱠᱟᱱᱟ᱾",
     peopleKinds: {
       all: "ᱦᱚᱲ",
-      FACULTY: "ᱥᱮᱹᱪᱮᱹᱫ ᱮᱢᱤᱭᱟᱹᱠᱚ",
+      FACULTY: "ᱥᱮᱪᱮᱫ ᱮᱢᱤᱭᱟᱹᱠᱚ",
       SCIENTIST: "ᱥᱟᱸᱲᱮᱥᱤᱭᱟᱹᱠᱚ",
       RESEARCHER: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱠᱟᱹᱢᱤᱭᱟᱹᱠᱚ",
       STUDENT: "ᱯᱟᱹᱴᱷᱣᱟᱹᱠᱚ",
@@ -127,27 +127,27 @@ export const sat: Translation<typeof en> = {
       ALUMNUS: "ᱞᱟᱦᱟ ᱨᱮᱱ ᱨᱟᱹᱥᱤᱭᱟᱹᱠᱚ",
       DC_HANDICRAFTS: "ᱩᱛᱱᱟᱹᱣ ᱟᱭᱩᱠᱛ (ᱛᱤ ᱠᱟᱹᱨᱤ) ᱨᱮᱭᱟᱜ ᱯᱨᱚᱯᱷᱟᱭᱤᱞᱠᱚ"
     },
-    bannerPictureMissing: "ᱱᱚᱣᱟ ᱵᱮᱱᱟᱨ ᱞᱟᱹᱜᱤᱫ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱸᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱᱟ᱾",
-    stagePictureMissing: "ᱱᱚᱣᱟ ᱫᱷᱟᱯ ᱞᱟᱹᱜᱤᱫ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱸᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱᱟ᱾",
+    bannerPictureMissing: "ᱱᱚᱣᱟ ᱵᱮᱱᱟᱨ ᱞᱟᱹᱜᱤᱫ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱᱟ᱾",
+    stagePictureMissing: "ᱱᱚᱣᱟ ᱫᱷᱟᱯ ᱞᱟᱹᱜᱤᱫ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱᱟ᱾",
     cardPictureMissing: "ᱱᱚᱣᱟ ᱠᱟᱨᱰ ᱞᱟᱹᱜᱤᱫ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱ ᱪᱤᱛᱟᱹᱨ ᱫᱚ ᱱᱤᱛ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
-    railEmpty: "ᱱᱚᱣᱟ ᱯᱟᱱᱛᱮ ᱨᱮ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱸᱦᱟᱸ ᱠᱟᱨᱰ ᱵᱟᱝ ᱥᱮᱹᱞᱮᱹᱫ ᱟᱠᱟᱱᱟ᱾",
+    railEmpty: "ᱱᱚᱣᱟ ᱯᱟᱱᱛᱮ ᱨᱮ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱦᱟᱸ ᱠᱟᱨᱰ ᱵᱟᱝ ᱥᱮᱞᱮᱫ ᱟᱠᱟᱱᱟ᱾",
     railLabel: "{name} — ᱥᱠᱨᱚᱞ ᱫᱟᱲᱮᱭᱟᱜ ᱯᱟᱱᱛᱮ",
     railCardNoTitle: "ᱱᱚᱣᱟ ᱠᱟᱨᱰ ᱨᱮ ᱡᱚᱱᱚᱲ ᱢᱮᱱᱟᱜᱼᱟ ᱢᱮᱱᱠᱷᱟᱱ ᱧᱩᱛᱩᱢ ᱵᱟᱹᱱᱩᱜᱼᱟ, ᱚᱱᱟᱛᱮ ᱱᱚᱣᱟ ᱵᱟᱝ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     mapUnplaced: {
-      one: "{count} ᱠᱟᱹᱨᱤ ᱫᱚ ᱱᱚᱠᱥᱟ ᱨᱮ ᱵᱟᱝ ᱩᱫᱩᱜ ᱟᱠᱟᱱ ᱢᱤᱫ ᱴᱷᱟᱸᱣ ᱠᱷᱚᱱ ᱦᱤᱡᱩᱜᱼᱟ᱾",
-      two: "{count} ᱠᱟᱹᱨᱤ ᱫᱚ ᱱᱚᱠᱥᱟ ᱨᱮ ᱵᱟᱝ ᱩᱫᱩᱜ ᱟᱠᱟᱱ ᱴᱷᱟᱸᱣ ᱠᱷᱚᱱ ᱦᱤᱡᱩᱜᱼᱟ᱾",
+      one: "{count} ᱠᱟᱹᱨᱤ ᱫᱚ ᱱᱚᱠᱥᱟ ᱨᱮ ᱵᱟᱝ ᱩᱫᱩᱜ ᱟᱠᱟᱱ ᱢᱤᱫ ᱴᱷᱟᱶ ᱠᱷᱚᱱ ᱦᱤᱡᱩᱜᱼᱟ᱾",
+      two: "{count} ᱠᱟᱹᱨᱤ ᱫᱚ ᱱᱚᱠᱥᱟ ᱨᱮ ᱵᱟᱝ ᱩᱫᱩᱜ ᱟᱠᱟᱱ ᱴᱷᱟᱶ ᱠᱷᱚᱱ ᱦᱤᱡᱩᱜᱼᱟ᱾",
       other: "{count} ᱠᱟᱹᱨᱤ ᱫᱚ ᱱᱚᱠᱥᱟ ᱨᱮ ᱵᱟᱝ ᱩᱫᱩᱜ ᱟᱠᱟᱱ ᱴᱷᱟᱸᱣᱠᱚ ᱠᱷᱚᱱ ᱦᱤᱡᱩᱜᱼᱟ᱾"
     },
-    galleryEmptyAlbums: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱮᱞᱵᱟᱢ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    galleryEmptyPictures: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    galleryEmptyAlbumsText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱮᱞᱵᱟᱢ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
-    galleryEmptyPicturesText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
-    downloadsEmptyCategory: "{category} ᱨᱮ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱸᱦᱟᱸ ᱨᱮᱫ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    downloadsEmpty: "ᱱᱤᱛ ᱦᱚᱸ ᱟᱹᱛᱩᱨᱟᱬᱜᱚ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱨᱮᱫ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    downloadsEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱨᱮᱫ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
-    publicationsEmptyKind: "{kind}: ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    publicationsEmpty: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱵᱟᱹᱱᱩᱜᱼᱟ",
-    publicationsEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    galleryEmptyAlbums: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱮᱞᱵᱟᱢ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    galleryEmptyPictures: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    galleryEmptyAlbumsText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱮᱞᱵᱟᱢ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    galleryEmptyPicturesText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    downloadsEmptyCategory: "{category} ᱨᱮ ᱱᱤᱛ ᱦᱚᱸ ᱡᱟᱦᱟᱸ ᱨᱮᱫ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    downloadsEmpty: "ᱱᱤᱛ ᱦᱚᱸ ᱟᱹᱛᱩᱨᱟᱬᱜᱚ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱨᱮᱫ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    downloadsEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱨᱮᱫ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    publicationsEmptyKind: "{kind}: ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    publicationsEmpty: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    publicationsEmptyText: "ᱱᱤᱛ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
     publicationKindPlurals: {
       JOURNAL_ARTICLE: "ᱡᱚᱨᱱᱟᱞ ᱚᱞᱠᱚ",
       CONFERENCE_PAPER: "ᱠᱚᱱᱯᱷᱟᱨᱮᱱᱥ ᱚᱞᱠᱚ",
@@ -176,15 +176,15 @@ export const sat: Translation<typeof en> = {
       openStep: "ᱱᱚᱣᱟ ᱫᱷᱟᱯ ᱡᱷᱤᱡᱽ ᱢᱮ"
     },
     pillars: {
-      bases: "ᱡᱤᱣᱤᱫ ᱥᱟᱸᱧᱪᱟᱣ",
+      bases: "ᱡᱤᱣᱤᱫ ᱥᱟᱧᱪᱟᱣ",
       field: "ᱯᱷᱤᱞᱰ ᱨᱮᱭᱟᱜ ᱨᱮᱠᱟᱸᱰ",
       systems: "ᱵᱩᱫᱷᱤ ᱨᱮᱭᱟᱜ ᱛᱷᱟᱠ"
     },
     pillarLines: {
       bases: "ᱥᱮᱱᱴᱟᱨ ᱨᱮ ᱢᱮᱱᱟᱜ ᱥᱟᱱᱟᱢ ᱡᱤᱱᱤᱥ, ᱠᱟᱹᱢᱤ ᱦᱚᱨᱟ ᱟᱨ ᱱᱚᱢᱩᱱᱟ, ᱥᱟᱡᱟᱣ ᱟᱨ ᱠᱩᱠᱞᱤ ᱫᱟᱲᱮᱭᱟᱜ ᱞᱮᱠᱟ ᱫᱚᱦᱚ ᱟᱠᱟᱱᱟ᱾",
-      field: "ᱯᱷᱤᱞᱰ ᱠᱟᱹᱢᱤ ᱠᱷᱚᱱ ᱡᱟᱸᱦᱟᱸ ᱦᱤᱡᱩᱜᱼᱟ — ᱚᱱᱟ ᱫᱚ ᱡᱟᱸᱦᱟᱸ ᱴᱷᱟᱸᱣ, ᱛᱤ ᱟᱨ ᱦᱟᱹᱞ ᱠᱷᱚᱱ ᱦᱤᱡᱩᱜ ᱟᱠᱟᱱᱟ, ᱚᱱᱟ ᱥᱟᱸᱣ ᱥᱩᱪᱤ " +
-      "ᱨᱮ ᱫᱚᱦᱚ ᱟᱠᱟᱱᱟ᱾",
-      systems: "ᱱᱟᱣᱟᱸ ᱠᱩᱠᱞᱤ ᱨᱮᱭᱟᱜ ᱛᱮᱞᱟ ᱞᱟᱹᱜᱤᱫ ᱨᱮᱠᱟᱸᱰᱠᱚ ᱡᱚᱲᱟᱣ ᱠᱟᱛᱮ ᱥᱟᱱᱟᱢ ᱨᱮᱭᱟᱜ ᱵᱤᱪᱟᱹᱨ ᱤᱫᱤ ᱠᱟᱱ ᱛᱷᱟᱠ᱾"
+      field: "ᱯᱷᱤᱞᱰ ᱠᱟᱹᱢᱤ ᱠᱷᱚᱱ ᱡᱟᱦᱟᱸ ᱦᱤᱡᱩᱜᱼᱟ — ᱚᱱᱟ ᱫᱚ ᱡᱟᱦᱟᱸ ᱴᱷᱟᱶ, ᱛᱤ ᱟᱨ ᱦᱟᱹᱞ ᱠᱷᱚᱱ ᱦᱤᱡᱩᱜ ᱟᱠᱟᱱᱟ, ᱚᱱᱟ ᱥᱟᱶ ᱥᱩᱪᱤ ᱨᱮ " +
+      "ᱫᱚᱦᱚ ᱟᱠᱟᱱᱟ᱾",
+      systems: "ᱱᱟᱣᱟ ᱠᱩᱠᱞᱤ ᱨᱮᱭᱟᱜ ᱛᱮᱞᱟ ᱞᱟᱹᱜᱤᱫ ᱨᱮᱠᱟᱸᱰᱠᱚ ᱡᱚᱲᱟᱣ ᱠᱟᱛᱮ ᱥᱟᱱᱟᱢ ᱨᱮᱭᱟᱜ ᱵᱤᱪᱟᱹᱨ ᱤᱫᱤ ᱠᱟᱱ ᱛᱷᱟᱠ᱾"
     },
     fallbackHeadings: {
       DOWNLOADS: "ᱟᱹᱛᱩᱨᱟᱬᱜᱚ",
@@ -210,12 +210,12 @@ export const sat: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} ᱠᱟᱹᱨᱤ", two: "{count} ᱠᱟᱹᱨᱤ", other: "{count} ᱠᱟᱹᱨᱤ" },
-    including: ", {name} ᱥᱟᱸᱣ",
+    including: ", {name} ᱥᱟᱶ",
     contactSheet: "ᱪᱤᱛᱟᱹᱨ ᱥᱟᱠᱟᱢ: {title}"
   },
   video: {
     untitled: "ᱵᱷᱤᱰᱤᱭᱳ",
-    frameUntitled: "ᱥᱟᱦᱴᱟ ᱨᱮ ᱥᱮᱹᱞᱮᱹᱫ ᱢᱤᱰᱤᱭᱟ",
+    frameUntitled: "ᱥᱟᱦᱴᱟ ᱨᱮ ᱥᱮᱞᱮᱫ ᱢᱤᱰᱤᱭᱟ",
     play: "ᱪᱟᱹᱞᱩ ᱢᱮ: ",
     watch: "ᱱᱚᱣᱟ ᱵᱷᱤᱰᱤᱭᱳ ᱧᱮᱞ ᱢᱮ",
     loadsFrom: "ᱱᱚᱣᱟ ᱪᱟᱹᱞᱩ ᱠᱟᱛᱮ {host} ᱠᱷᱚᱱ ᱯᱞᱮᱭᱟᱨ ᱞᱳᱰᱚᱜᱼᱟ᱾",
@@ -233,7 +233,7 @@ export const sat: Translation<typeof en> = {
   richText: {
     callouts: { note: "ᱧᱮᱛᱮᱞ", tip: "ᱩᱯᱟᱹᱭ", warning: "ᱥᱚᱱᱛᱚᱨ", danger: "ᱞᱟᱹᱠᱛᱤ" },
     linkToSection: "ᱱᱚᱣᱟ ᱦᱟᱹᱴᱤᱧ ᱨᱮᱭᱟᱜ ᱡᱚᱱᱚᱲ",
-    imageMissing: "ᱱᱚᱣᱟ ᱪᱤᱛᱟᱹᱨ ᱫᱚ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾ ᱚᱱᱟ ᱨᱮᱭᱟᱜ ᱨᱮᱫ ᱫᱚ ᱩᱪᱟᱹᱲ ᱥᱮᱹ ᱚᱪᱚᱜ ᱦᱩᱭ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾",
+    imageMissing: "ᱱᱚᱣᱟ ᱪᱤᱛᱟᱹᱨ ᱫᱚ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾ ᱚᱱᱟ ᱨᱮᱭᱟᱜ ᱨᱮᱫ ᱫᱚ ᱩᱪᱟᱹᱲ ᱥᱮ ᱚᱪᱚᱜ ᱦᱩᱭ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾",
     table: "ᱴᱮᱵᱚᱞ",
     seeFootnote: " — ᱞᱟᱛᱟᱨ ᱧᱮᱛᱮᱞ {index} ᱧᱮᱞ ᱢᱮ",
     footnotes: "ᱞᱟᱛᱟᱨ ᱧᱮᱛᱮᱞᱠᱚ",
@@ -242,7 +242,7 @@ export const sat: Translation<typeof en> = {
   carousel: {
     turnLeft: "ᱠᱮᱨᱳᱥᱮᱞ ᱞᱮᱸᱜᱟ ᱥᱮᱫ ᱜᱷᱩᱨᱟᱹᱣ ᱢᱮ",
     turnRight: "ᱠᱮᱨᱳᱥᱮᱞ ᱡᱚᱡᱚᱢ ᱥᱮᱫ ᱜᱷᱩᱨᱟᱹᱣ ᱢᱮ",
-    noPicture: "ᱱᱚᱣᱟ ᱠᱟᱨᱰ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱸᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱᱟ᱾"
+    noPicture: "ᱱᱚᱣᱟ ᱠᱟᱨᱰ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱᱟ᱾"
   },
   select: {
     options: "ᱵᱟᱪᱷᱟᱣᱠᱚ",
@@ -250,9 +250,9 @@ export const sat: Translation<typeof en> = {
     filter: "ᱵᱟᱪᱷᱟᱣ ᱥᱩᱪᱤ ᱠᱷᱟᱴᱚ ᱢᱮ",
     filterNamed: "{label}: ᱥᱩᱪᱤ ᱠᱷᱟᱴᱚ ᱢᱮ",
     filterPlaceholder: "ᱥᱩᱪᱤ ᱠᱷᱟᱴᱚ ᱞᱟᱹᱜᱤᱫ ᱚᱞ ᱢᱮ",
-    noMatches: "ᱡᱟᱸᱦᱟᱸ ᱚᱨᱡᱚ ᱵᱟᱝ ᱧᱟᱢ ᱞᱮᱱᱟ",
+    noMatches: "ᱡᱟᱦᱟᱸ ᱚᱨᱡᱚ ᱵᱟᱝ ᱧᱟᱢ ᱞᱮᱱᱟ",
     count: "{count} ᱵᱟᱪᱷᱟᱣ",
-    matching: "{total} ᱵᱟᱪᱷᱟᱣ ᱠᱷᱚᱱ {count} ᱫᱚ {query} ᱥᱟᱸᱣ ᱢᱤᱞᱟᱹᱣ ᱠᱟᱱᱟ",
+    matching: "{total} ᱵᱟᱪᱷᱟᱣ ᱠᱷᱚᱱ {count} ᱫᱚ {query} ᱥᱟᱶ ᱢᱤᱞᱟᱹᱣ ᱠᱟᱱᱟ",
     capped: "{total} ᱠᱷᱚᱱ ᱯᱟᱹᱦᱤᱞ {shown} ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾ ᱥᱩᱪᱤ ᱠᱷᱟᱴᱚ ᱞᱟᱹᱜᱤᱫ ᱟᱨᱦᱚᱸ ᱚᱞ ᱢᱮ᱾",
     clearSearch: "ᱥᱮᱸᱫᱽᱨᱟ ᱜᱮᱫ ᱜᱤᱰᱤ ᱢᱮ"
   },
