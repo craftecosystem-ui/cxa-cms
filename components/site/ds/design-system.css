@@ -1382,7 +1382,7 @@
   }
 
   .ds-letters a,
-  .ds-letters span {
+  .ds-letters > span {
     width: 44px;
     height: 44px;
     border-radius: 10px;
@@ -1396,7 +1396,7 @@
     border: 1px solid var(--ds-line);
   }
 
-  .ds-letters span {
+  .ds-letters > span {
     color: var(--ds-soft);
     background: transparent;
     border-style: dashed;
@@ -2838,6 +2838,107 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .ds-contact-band {
+    padding-block-start: 24px;
+  }
+
+  .ds-az-letters {
+    margin-block-start: 36px;
+  }
+
+  .ds-letters a:hover {
+    border-color: var(--ds-act);
+    color: var(--ds-act);
+  }
+
+  .ds-az-band {
+    padding-block-start: 16px;
+  }
+
+  .ds-az-list a b {
+    font-weight: 500;
+  }
+
+  .ds-az-list a:hover b {
+    color: var(--ds-act);
+  }
+
+  .ds-az-foot {
+    margin-block-start: 32px;
+  }
+
+  .ds-inline-link {
+    color: var(--ds-act);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .ds-contact-map {
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .ds-contact-map .ds-mapw {
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .ds-contact-address {
+    margin: 0;
+    font-style: normal;
+    color: var(--ds-ink);
+  }
+
+  .ds-contact-address span {
+    display: block;
+  }
+
+  .ds-contact-mail {
+    font-size: 1.1875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-plain-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-form-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid color-mix(in srgb, var(--ds-err) 40%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--ds-err) 8%, var(--ds-card));
+    color: var(--ds-err);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .ds-form-error:focus {
+    outline: none;
+  }
+
+  .ds-honeypot {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .ds-enquiry {
+    position: relative;
+  }
+
+  .ds-enquiry-sent:focus {
+    outline: none;
+  }
+
   .ds-tgl-row {
     display: flex;
     justify-content: space-between;
@@ -2873,6 +2974,7 @@
   }
 
   .ds-az-l {
+    margin: 0;
     font: 800 4rem/1 var(--ds-sans);
     letter-spacing: -0.03em;
     color: var(--ds-brow);
