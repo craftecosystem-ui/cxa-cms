@@ -260,5 +260,29 @@ export const ml: Translation<typeof en> = {
     previous: "മുമ്പത്തെ പേജ്",
     next: "അടുത്ത പേജ്",
     page: "പേജ് {page}"
+  },
+  share: {
+    heading: "പങ്കിടുക",
+    on: "{name} വെബ്സൈറ്റിൽ പങ്കിടുക (പുതിയ ടാബിൽ തുറക്കുന്നു)",
+    email: "ഇമെയിൽ വഴി പങ്കിടുക",
+    copy: "ലിങ്ക് പകർത്തുക",
+    copied: "ലിങ്ക് പകർത്തി",
+    copyFailed: "ലിങ്ക് പകർത്താൻ കഴിഞ്ഞില്ല",
+    copyFailedText: "വിലാസ ബാറിൽനിന്ന് അത് പകർത്തുക: {url}",
+    native: "ഒരു ആപ്പ് വഴി പങ്കിടുക"
+  },
+  lightbox: {
+    viewer: "ഫോട്ടോ വ്യൂവർ",
+    viewerOf: "{label}: ഫോട്ടോ വ്യൂവർ",
+    position: "{n}, ആകെ {count}",
+    announce: "ഫോട്ടോ {n}, ആകെ {count}",
+    close: "അടയ്ക്കുക",
+    previous: "മുമ്പത്തെ ഫോട്ടോ",
+    next: "അടുത്ത ഫോട്ടോ"
+  },
+  retryAfter: {
+    seconds: { one: "{count} സെക്കൻഡ്", other: "{count} സെക്കൻഡ്" },
+    minutes: { one: "ഏകദേശം {count} മിനിറ്റ്", other: "ഏകദേശം {count} മിനിറ്റ്" },
+    hours: { one: "ഏകദേശം {count} മണിക്കൂർ", other: "ഏകദേശം {count} മണിക്കൂർ" }
   }
 };

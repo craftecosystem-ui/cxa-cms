@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const kn: Translation<typeof en> = {
+  metaTitle: "ಗ್ಯಾಲರಿ",
+  metaTitlePage: "ಗ್ಯಾಲರಿ, ಪುಟ {page}",
+  metaTitleType: "{name}, ಗ್ಯಾಲರಿ",
+  metaDescription: "ಆಲ್ಬಮ್‌ಗಳಲ್ಲಿ ಜೋಡಿಸಲಾದ, ಕೇಂದ್ರದ ಕಾರ್ಯಾಗಾರಗಳ ಮತ್ತು ಕ್ಷೇತ್ರಕಾರ್ಯದ ಛಾಯಾಚಿತ್ರಗಳು ಹಾಗೂ ಚಲನಚಿತ್ರಗಳು.",
+  crumb: "ಗ್ಯಾಲರಿ",
+  eyebrow: "ಮಾಧ್ಯಮ ಕೇಂದ್ರ",
+  title: "ಗ್ಯಾಲರಿ",
+  deck: "ಕೇಂದ್ರದ ಕಾರ್ಯಾಗಾರಗಳ ಮತ್ತು ಕ್ಷೇತ್ರಕಾರ್ಯದ ಛಾಯಾಚಿತ್ರಗಳು ಹಾಗೂ ಚಲನಚಿತ್ರಗಳು.",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "ಆಲ್ಬಮ್‌ಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ",
+    type: "ಆಲ್ಬಮ್ ಪ್ರಕಾರ",
+    all: "ಎಲ್ಲ ಆಲ್ಬಮ್‌ಗಳು",
+    year: "ವರ್ಷ",
+    allYears: "ಎಲ್ಲ ವರ್ಷಗಳು"
+  },
+  listHeading: "ಆಲ್ಬಮ್‌ಗಳು",
+  showingAll: { one: "ಇರುವ ಏಕೈಕ ಆಲ್ಬಮ್ ಅನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ", other: "ಎಲ್ಲ {count} ಆಲ್ಬಮ್‌ಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ" },
+  showingRange: "ಒಟ್ಟು {count} ಆಲ್ಬಮ್‌ಗಳು — ಅವುಗಳಲ್ಲಿ {first}–{last} ತೋರಿಸಲಾಗುತ್ತಿದೆ",
+  photographs: { one: "{count} ಛಾಯಾಚಿತ್ರ", other: "{count} ಛಾಯಾಚಿತ್ರಗಳು" },
+  films: { one: "{count} ಚಲನಚಿತ್ರ", other: "{count} ಚಲನಚಿತ್ರಗಳು" },
+  video: "ವಿಡಿಯೋ",
+  emptyTitle: "ಮೊದಲ ಆಲ್ಬಮ್ ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ",
+  emptyText: "ಆಲ್ಬಮ್‌ಗಳು ಪ್ರಕಟವಾದಂತೆ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+  noMatchTitle: "ಇಲ್ಲಿ ಇನ್ನೂ ಆಲ್ಬಮ್‌ಗಳಿಲ್ಲ",
+  noMatchText: "ಬೇರೊಂದು ಪ್ರಕಾರ ಅಥವಾ ವರ್ಷವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ನೋಡಿ.",
+  clear: "ಎಲ್ಲ ಆಲ್ಬಮ್‌ಗಳು",
+  pastEndTitle: "ಪುಟ {page} ಇಲ್ಲ",
+  firstPage: "ಮೊದಲ ಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+  creditsLine: "ಈ ಜಾಲತಾಣದಲ್ಲಿರುವ ಪ್ರತಿಯೊಂದು ಛಾಯಾಚಿತ್ರಕ್ಕೂ ಕೃಪೆಯನ್ನು ಸೂಚಿಸಲಾಗಿದೆ.",
+  creditsAction: "ಛಾಯಾಚಿತ್ರ ಕೃಪೆ",
+  album: {
+    notFound: "ಆಲ್ಬಮ್ ಕಂಡುಬಂದಿಲ್ಲ",
+    eyebrow: "ಆಲ್ಬಮ್",
+    photographsOf: "{title} ಆಲ್ಬಮ್‌ನ ಛಾಯಾಚಿತ್ರಗಳು",
+    films: "ಚಲನಚಿತ್ರ",
+    filmOne: "{title} ಆಲ್ಬಮ್‌ನ ಚಲನಚಿತ್ರ",
+    filmOf: "{title} ಆಲ್ಬಮ್‌ನ ಚಲನಚಿತ್ರ {n}, ಒಟ್ಟು {count}",
+    openImage: "ಛಾಯಾಚಿತ್ರ {n}, ಒಟ್ಟು {count} — ತೆರೆಯಿರಿ",
+    openImageDescribed: "ಛಾಯಾಚಿತ್ರ {n}, ಒಟ್ಟು {count} — ತೆರೆಯಿರಿ: {text}",
+    stillAlt: "{title} ಆಲ್ಬಮ್‌ನ {kind} ದೃಶ್ಯದ ಸ್ಥಿರಚಿತ್ರ",
+    photoAlt: "{title} ಆಲ್ಬಮ್‌ನ ಛಾಯಾಚಿತ್ರ",
+    kinds: {
+      video: "ವಿಡಿಯೋ",
+      panorama: "360° ಪನೋರಮಾ",
+      tour: "ವರ್ಚುವಲ್ ಪ್ರವಾಸ"
+    },
+    emptyTitle: "ಛಾಯಾಚಿತ್ರಗಳು ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿವೆ",
+    emptyText: "ಅವುಗಳನ್ನು ಸೇರಿಸಿದಂತೆ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+    about: "ಈ ಆಲ್ಬಮ್ ಬಗ್ಗೆ",
+    collection: "ಸಂಕಲನ",
+    place: "ಸ್ಥಳ",
+    date: "ದಿನಾಂಕ",
+    photographs: "ಛಾಯಾಚಿತ್ರಗಳು",
+    filmsCount: "ಚಲನಚಿತ್ರಗಳು",
+    credit: "ಕೃಪೆ",
+    tags: "ವಿಷಯಗಳು",
+    allAlbums: "ಎಲ್ಲ ಆಲ್ಬಮ್‌ಗಳು",
+    metaDescription: "{title} ಆಲ್ಬಮ್‌ನ {counted}"
+  }
+};

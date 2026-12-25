@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const ml: Translation<typeof en> = {
+  metaTitle: "പരിപാടികൾ",
+  metaTitleYear: "{year} വർഷത്തിലെ പരിപാടികൾ",
+  metaTitlePage: "പരിപാടികൾ, പേജ് {page}",
+  metaDescription: "കേന്ദ്രത്തിലെ ശിൽപശാലകൾ, സെമിനാറുകൾ, പ്രഭാഷണങ്ങൾ: ഇനി നടക്കാനിരിക്കുന്നവയും ഇതിനകം നടന്നവയും.",
+  metaDescriptionYear: "{year} വർഷത്തിൽ കേന്ദ്രം നടത്തിയതും നടത്താൻ ആസൂത്രണം ചെയ്തിട്ടുള്ളതുമായ എല്ലാം.",
+  crumb: "പരിപാടികൾ",
+  eyebrow: "ഡയറി",
+  title: "പരിപാടികൾ",
+  deck: "ശിൽപശാലകൾ, സെമിനാറുകൾ, പ്രഭാഷണങ്ങൾ. എല്ലാ സമയവും ഇന്ത്യൻ സമയം അനുസരിച്ചാണ്.",
+  upcoming: "വരാനിരിക്കുന്ന പരിപാടികൾ",
+  past: "ഇതിനകം നടന്ന പരിപാടികൾ",
+  albums: "ഫോട്ടോ ആൽബങ്ങൾ",
+  soonTitle: "അടുത്ത തീയതി ഇതുവരെ പ്രഖ്യാപിച്ചിട്ടില്ല.",
+  soonText: "തീയതി നിശ്ചയിച്ചാലുടൻ ഇവിടെ കാണാം.",
+  soonAction: "വാർത്താപത്രിക സ്വീകരിക്കുക",
+  running: "ഇപ്പോൾ നടക്കുന്നു",
+  upcomingNoMatch: "പൊരുത്തപ്പെടുന്ന വരാനിരിക്കുന്ന പരിപാടികളൊന്നുമില്ല.",
+  upcomingCap: "ആകെ {count}; ആദ്യത്തെ {shown} എണ്ണം കാണിക്കുന്നു. ബാക്കിയുള്ളവ കാണാൻ ഒരു വർഷം തിരഞ്ഞെടുക്കുക.",
+  showingAll: { one: "കഴിഞ്ഞ ഒരേയൊരു പരിപാടി കാണിക്കുന്നു", other: "കഴിഞ്ഞ പരിപാടികൾ {count} എണ്ണവും കാണിക്കുന്നു" },
+  showingRange: "കഴിഞ്ഞ പരിപാടികൾ ആകെ {count} — അവയിൽ {first}–{last} കാണിക്കുന്നു",
+  pastEndTitle: "പേജ് {page} ഇല്ല",
+  firstPage: "ആദ്യ പേജിലേക്ക് മടങ്ങുക",
+  noMatchTitle: "പൊരുത്തപ്പെടുന്ന പരിപാടികളൊന്നുമില്ല",
+  noMatchText: "മറ്റൊരു വർഷമോ വിഷയമോ തിരഞ്ഞെടുത്തുനോക്കുക.",
+  clear: "ഫിൽട്ടറുകൾ നീക്കുക",
+  event: {
+    notFound: "പരിപാടി കണ്ടെത്തിയില്ല",
+    eyebrow: "പരിപാടി",
+    dateFact: "{year}, ഇന്ത്യൻ സമയം",
+    facts: {
+      speakers: { one: "പ്രഭാഷകർ", other: "പ്രഭാഷകർ" },
+      sessions: { one: "സെഷൻ", other: "സെഷനുകൾ" },
+      photographs: { one: "ഫോട്ടോ", other: "ഫോട്ടോകൾ" }
+    },
+    programme: "കാര്യപരിപാടി",
+    programmeNote: "സെഷനുകളുടെ സമയം ഇന്ത്യൻ സമയം അനുസരിച്ചാണ്.",
+    timeTbc: "സമയം ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല",
+    speakers: "പ്രഭാഷകർ",
+    videos: { one: "വീഡിയോ", other: "വീഡിയോകൾ" },
+    videoTitle: "{title} പരിപാടിയുടെ വീഡിയോ",
+    finished: "അവസാനിച്ചു",
+    finishedTitle: "ഈ പരിപാടി അവസാനിച്ചു.",
+    finishedText: "അതിന്റെ ഫോട്ടോകൾ താഴെയുണ്ട്.",
+    photographs: "ഫോട്ടോകൾ",
+    calendar: "കലണ്ടറിൽ ചേർക്കുക",
+    details: "വിവരങ്ങൾ",
+    format: "രീതി",
+    venue: "വേദി",
+    address: "വിലാസം",
+    map: "ഭൂപടത്തിൽ",
+    mapLink: "സ്ഥലം തുറക്കുക",
+    online: "പങ്കെടുക്കാനുള്ള ലിങ്ക്",
+    onlineLink: "ഓൺലൈൻ മുറി തുറക്കുക",
+    capacity: "ഇരിപ്പിട ശേഷി",
+    places: { one: "{count} ഇരിപ്പിടം", other: "{count} ഇരിപ്പിടങ്ങൾ" },
+    topics: "വിഷയങ്ങൾ",
+    fromEvent: "പരിപാടിയിൽനിന്ന്",
+    pictures: "ചിത്രങ്ങൾ",
+    openImage: "ഫോട്ടോ {n}, ആകെ {count} — പൂർണ സ്ക്രീനിൽ തുറക്കുക",
+    openImageDescribed: "ഫോട്ടോ {n}, ആകെ {count} — പൂർണ സ്ക്രീനിൽ തുറക്കുക: {text}",
+    switchedOff: "പരിപാടി രജിസ്ട്രേഷൻ നിലവിൽ വെബ്സൈറ്റിലുടനീളം പ്രവർത്തനരഹിതമാണ്."
+  },
+  modes: {
+    IN_PERSON: "നേരിട്ട്",
+    ONLINE: "ഓൺലൈൻ",
+    HYBRID: "നേരിട്ടും ഓൺലൈനായും"
+  },
+  filters: {
+    label: "ഡയറി ഫിൽട്ടർ ചെയ്യുക",
+    year: "വർഷം",
+    allYears: "എല്ലാ വർഷങ്ങളും",
+    remove: "ഈ ഫിൽട്ടർ നീക്കുക"
+  }
+};

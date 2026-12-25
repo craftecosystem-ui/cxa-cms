@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const kn: Translation<typeof en> = {
+  metaTitle: "ಹುಡುಕಾಟ",
+  metaTitleQuery: "ಹುಡುಕಾಟ: {query}",
+  metaDescription: "ಕೇಂದ್ರದ ಸಂಶೋಧನೆ, ಪ್ರಕಟಣೆಗಳು, ಸುದ್ದಿ, ಕಾರ್ಯಕ್ರಮಗಳು, ವ್ಯಕ್ತಿಗಳು ಮತ್ತು ಕರಕುಶಲ ಸಂಗ್ರಹದಲ್ಲಿ ಹುಡುಕಿ.",
+  metaDescriptionQuery: "ಜಾಲತಾಣದಲ್ಲಿ “{query}” ಎಂಬುದಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗುವ ಎಲ್ಲವೂ.",
+  crumb: "ಹುಡುಕಾಟ",
+  eyebrow: "ಹುಡುಕಾಟ",
+  title: "ಜಾಲತಾಣದಲ್ಲಿ ಹುಡುಕಿ",
+  deck: "ಕರಕುಶಲ ಕಲೆಗಳು, ವ್ಯಕ್ತಿಗಳು, ಪ್ರಕಟಣೆಗಳು, ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಪುಟಗಳು.",
+  label: "ಜಾಲತಾಣದಲ್ಲಿ ಹುಡುಕಿ",
+  placeholder: "ಒಂದು ಕರಕುಶಲ ಕಲೆ, ಒಬ್ಬ ವ್ಯಕ್ತಿ, ಒಂದು ಪ್ರಕಟಣೆ, ಒಂದು ಸ್ಥಳ…",
+  submit: "ಹುಡುಕಿ",
+  filterLabel: "ಫಲಿತಾಂಶದ ಪ್ರಕಾರ",
+  all: "ಎಲ್ಲವೂ",
+  facets: {
+    page: "ಪುಟಗಳು",
+    person: "ವ್ಯಕ್ತಿಗಳು",
+    researchArea: "ಸಂಶೋಧನೆ",
+    project: "ಯೋಜನೆಗಳು",
+    publication: "ಪ್ರಕಟಣೆಗಳು",
+    post: "ಸುದ್ದಿ",
+    event: "ಕಾರ್ಯಕ್ರಮಗಳು",
+    craft: "ಕರಕುಶಲ ಕಲೆಗಳು",
+    album: "ಆಲ್ಬಮ್‌ಗಳು",
+    file: "ಕಡತಗಳು",
+    content: "ಇತರ ವಿಷಯಗಳು"
+  },
+  types: {
+    page: "ಪುಟ",
+    person: "ವ್ಯಕ್ತಿ",
+    researchArea: "ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರ",
+    project: "ಯೋಜನೆ",
+    publication: "ಪ್ರಕಟಣೆ",
+    post: "ಸುದ್ದಿ",
+    event: "ಕಾರ್ಯಕ್ರಮ",
+    craft: "ಕರಕುಶಲ ಕಲೆ",
+    album: "ಆಲ್ಬಮ್",
+    file: "ಕಡತ",
+    content: "ವಿಷಯ"
+  },
+  results: { one: "“{query}” ಎಂಬುದಕ್ಕೆ {count} ಫಲಿತಾಂಶ", other: "“{query}” ಎಂಬುದಕ್ಕೆ {count} ಫಲಿತಾಂಶಗಳು" },
+  resultsHeading: "ಫಲಿತಾಂಶಗಳು",
+  showingAll: { one: "ಇರುವ ಏಕೈಕ ಫಲಿತಾಂಶವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.", other: "ಎಲ್ಲ {count} ಫಲಿತಾಂಶಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ." },
+  showingFirst: "ಒಟ್ಟು {count}; ಮೊದಲ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ. ಪಟ್ಟಿಯನ್ನು ಕಿರಿದಾಗಿಸಲು ಇನ್ನೊಂದು ಪದವನ್ನು ಸೇರಿಸಿ.",
+  notWhat: "ನಿಮಗೆ ಬೇಕಾದುದು ಇಲ್ಲಿಲ್ಲವೇ?",
+  browseAz: "A–Z ಸೂಚಿಯನ್ನು ನೋಡಿ",
+  photographs: { one: "{count} ಛಾಯಾಚಿತ್ರ", other: "{count} ಛಾಯಾಚಿತ್ರಗಳು" },
+  noneTitle: "“{query}” ಎಂಬುದಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗುವ ಯಾವುದೂ ಇಲ್ಲ",
+  noneText: "ಬೇರೊಂದು ಪದದಿಂದ ಹುಡುಕಿ ನೋಡಿ, ಅಥವಾ A–Z ಸೂಚಿಯನ್ನು ನೋಡಿ.",
+  noneTyped: "ಈ ಪ್ರಕಾರದಲ್ಲಿ “{query}” ಎಂಬುದಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗುವ ಯಾವುದೂ ಇಲ್ಲ.",
+  allTypes: "ಎಲ್ಲ ಪ್ರಕಾರಗಳಲ್ಲಿ ಹುಡುಕಿ",
+  latestNews: "ಇತ್ತೀಚಿನ ಸುದ್ದಿ",
+  featuredProjects: "ಎತ್ತಿ ತೋರಿಸಿದ ಯೋಜನೆಗಳು"
+};

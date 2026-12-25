@@ -260,5 +260,29 @@ export const kn: Translation<typeof en> = {
     previous: "ಹಿಂದಿನ ಪುಟ",
     next: "ಮುಂದಿನ ಪುಟ",
     page: "ಪುಟ {page}"
+  },
+  share: {
+    heading: "ಹಂಚಿಕೊಳ್ಳಿ",
+    on: "{name} ತಾಣದಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ (ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)",
+    email: "ಇಮೇಲ್ ಮೂಲಕ ಹಂಚಿಕೊಳ್ಳಿ",
+    copy: "ಲಿಂಕ್ ನಕಲಿಸಿ",
+    copied: "ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ",
+    copyFailed: "ಲಿಂಕ್ ಅನ್ನು ನಕಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+    copyFailedText: "ವಿಳಾಸ ಪಟ್ಟಿಯಿಂದ ಅದನ್ನು ನಕಲಿಸಿ: {url}",
+    native: "ಆ್ಯಪ್ ಮೂಲಕ ಹಂಚಿಕೊಳ್ಳಿ"
+  },
+  lightbox: {
+    viewer: "ಛಾಯಾಚಿತ್ರ ವೀಕ್ಷಣೆ",
+    viewerOf: "{label}: ಛಾಯಾಚಿತ್ರ ವೀಕ್ಷಣೆ",
+    position: "{n}, ಒಟ್ಟು {count}",
+    announce: "ಛಾಯಾಚಿತ್ರ {n}, ಒಟ್ಟು {count}",
+    close: "ಮುಚ್ಚಿ",
+    previous: "ಹಿಂದಿನ ಛಾಯಾಚಿತ್ರ",
+    next: "ಮುಂದಿನ ಛಾಯಾಚಿತ್ರ"
+  },
+  retryAfter: {
+    seconds: { one: "{count} ಸೆಕೆಂಡಿನ", other: "{count} ಸೆಕೆಂಡುಗಳ" },
+    minutes: { one: "ಸುಮಾರು {count} ನಿಮಿಷದ", other: "ಸುಮಾರು {count} ನಿಮಿಷಗಳ" },
+    hours: { one: "ಸುಮಾರು {count} ಗಂಟೆಯ", other: "ಸುಮಾರು {count} ಗಂಟೆಗಳ" }
   }
 };

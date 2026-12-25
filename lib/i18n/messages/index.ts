@@ -199,6 +199,11 @@ import { kn as sharedKn } from "@/lib/i18n/messages/shared/kn";
 import { kn as drawingsKn } from "@/lib/i18n/messages/drawings/kn";
 import { kn as projectsKn } from "@/lib/i18n/messages/projects/kn";
 import { kn as publicationsKn } from "@/lib/i18n/messages/publications/kn";
+import { kn as searchKn } from "@/lib/i18n/messages/search/kn";
+import { kn as newsKn } from "@/lib/i18n/messages/news/kn";
+import { kn as eventsKn } from "@/lib/i18n/messages/events/kn";
+import { kn as accessibilityKn } from "@/lib/i18n/messages/accessibility/kn";
+import { kn as galleryKn } from "@/lib/i18n/messages/gallery/kn";
 import { ml as aboutMl } from "@/lib/i18n/messages/about/ml";
 import { ml as chromeMl } from "@/lib/i18n/messages/chrome/ml";
 import { ml as commonMl } from "@/lib/i18n/messages/common/ml";
@@ -214,6 +219,11 @@ import { ml as sharedMl } from "@/lib/i18n/messages/shared/ml";
 import { ml as drawingsMl } from "@/lib/i18n/messages/drawings/ml";
 import { ml as projectsMl } from "@/lib/i18n/messages/projects/ml";
 import { ml as publicationsMl } from "@/lib/i18n/messages/publications/ml";
+import { ml as searchMl } from "@/lib/i18n/messages/search/ml";
+import { ml as newsMl } from "@/lib/i18n/messages/news/ml";
+import { ml as eventsMl } from "@/lib/i18n/messages/events/ml";
+import { ml as accessibilityMl } from "@/lib/i18n/messages/accessibility/ml";
+import { ml as galleryMl } from "@/lib/i18n/messages/gallery/ml";
 import { mr as aboutMr } from "@/lib/i18n/messages/about/mr";
 import { mr as chromeMr } from "@/lib/i18n/messages/chrome/mr";
 import { mr as commonMr } from "@/lib/i18n/messages/common/mr";
@@ -857,7 +867,12 @@ const CATALOGUES = {
     shared: sharedKn,
     drawings: drawingsKn,
     projects: projectsKn,
-    publications: publicationsKn
+    publications: publicationsKn,
+    search: searchKn,
+    news: newsKn,
+    events: eventsKn,
+    accessibility: accessibilityKn,
+    gallery: galleryKn
   },
   ml: {
     about: aboutMl,
@@ -874,7 +889,12 @@ const CATALOGUES = {
     shared: sharedMl,
     drawings: drawingsMl,
     projects: projectsMl,
-    publications: publicationsMl
+    publications: publicationsMl,
+    search: searchMl,
+    news: newsMl,
+    events: eventsMl,
+    accessibility: accessibilityMl,
+    gallery: galleryMl
   },
   as: {
     about: aboutAs,
