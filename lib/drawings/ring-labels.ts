@@ -5,6 +5,7 @@ export const LABEL_ASCENT = 0.75;
 export const LABEL_DESCENT = 0.25;
 export const LABEL_GAP = 8;
 export const SMALLEST_SCALE = 0.875;
+export const STACK_CLEAR = 86.7;
 
 export interface RingLabel {
   x: number;
@@ -80,6 +81,24 @@ function solve(labels: ReadonlyArray<RingLabel | null>, scale: number): Array<nu
     centres[rightIndex] = placed[1];
   }
   return centres;
+}
+
+export interface StackWord {
+  left: number;
+  right: number;
+  y: number;
+  size: number;
+}
+
+export function stackScale(words: ReadonlyArray<StackWord>): number {
+  const reach = Math.max(
+    0,
+    ...words.map((word) =>
+      Math.hypot(Math.max(Math.abs(word.left), Math.abs(word.right)), Math.max(Math.abs(word.y - LABEL_ASCENT * word.size), Math.abs(word.y + LABEL_DESCENT * word.size)))
+    )
+  );
+  if (reach <= STACK_CLEAR) return 1;
+  return Math.max(SMALLEST_SCALE, Math.floor((STACK_CLEAR / reach) * 1000) / 1000);
 }
 
 export function placeLabels(labels: ReadonlyArray<RingLabel | null>): RingPlacement | null {

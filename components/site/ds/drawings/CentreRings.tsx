@@ -5,7 +5,7 @@ import { Fragment, useId, type CSSProperties, type ReactNode } from "react";
 import { RingFit } from "@/components/site/ds/drawings/RingFit";
 import { RINGS_INSCRIPTION_PATH, RINGS_VIEWBOX, RingsArt } from "@/components/site/ds/drawings/RingsArt";
 import { advance } from "@/lib/drawings/advance";
-import { labelBaseline, placeLabels } from "@/lib/drawings/ring-labels";
+import { labelBaseline, placeLabels, stackScale, type StackWord } from "@/lib/drawings/ring-labels";
 import { cn } from "@/lib/utils";
 
 export type RingScript = "latin" | "indic" | "arabic";
@@ -227,6 +227,16 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
       index += 1;
     } else rows.push([first]);
   }
+  const extents: StackWord[] = rows.flatMap((row, rowIndex) => {
+    const [first, second] = row;
+    if (!first) return [];
+    const y = round((rowIndex - (rows.length - 1) / 2) * pitch + STACK[first.script].base);
+    const size = STACK[first.script].size;
+    if (!second) return [{ left: -reach(first) / 2, right: reach(first) / 2, y, size }];
+    const seam = round((reach(second) - reach(first)) / 2);
+    return [{ left: seam - PAIR_GAP - reach(second), right: seam + PAIR_GAP + reach(first), y, size }];
+  });
+  const stackFit = stackScale(extents);
   const stack = rows.flatMap((row, rowIndex) => {
     const [first, second] = row;
     if (!first) return [];
@@ -261,7 +271,9 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
       </g>
       <g className="ra-core ra-narrow">
         <NetworkArt shape={NARROW}>
-          <g className="ra-stack">{stack}</g>
+          <g className="ra-stack" data-scale={stackFit}>
+            {stackFit < 1 ? <g transform={`scale(${stackFit})`}>{stack}</g> : stack}
+          </g>
         </NetworkArt>
       </g>
     </>
