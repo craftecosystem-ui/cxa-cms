@@ -17,11 +17,13 @@
  * map beside it, place by place, with no pointer anywhere near the picture.
  */
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 
 import type { IndiaMapStrings, MapPoint } from "@/components/map/layout";
+import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
 import { fillNodes } from "@/components/site/text-nodes";
-import { plural } from "@/lib/i18n/format";
+import { formatCount, plural } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
@@ -32,9 +34,12 @@ export interface MapPlaceListProps {
   strings: IndiaMapStrings;
   locale: Locale;
   hoveredKey?: string | null;
+  reveal?: { key: string; nonce: number } | null;
   onHover?: (key: string | null) => void;
   className?: string;
 }
+
+const REVEAL_MARGIN_PX = 8;
 
 export function MapPlaceList({
   points,
@@ -42,15 +47,39 @@ export function MapPlaceList({
   strings,
   locale,
   hoveredKey = null,
+  reveal = null,
   onHover,
   className
 }: MapPlaceListProps) {
+  const list = useRef<HTMLOListElement>(null);
+  const reduce = useReducedMotionPreference();
+
+  useEffect(() => {
+    const element = list.current;
+    if (!element || !reveal || element.scrollHeight <= element.clientHeight + 1) return;
+    const row = Array.from(element.children).find(
+      (child): child is HTMLElement => child instanceof HTMLElement && child.dataset.place === reveal.key
+    );
+    if (!row) return;
+    const box = element.getBoundingClientRect();
+    const target = row.getBoundingClientRect();
+    const shift =
+      target.top < box.top + REVEAL_MARGIN_PX
+        ? target.top - box.top - REVEAL_MARGIN_PX
+        : target.bottom > box.bottom - REVEAL_MARGIN_PX
+          ? target.bottom - box.bottom + REVEAL_MARGIN_PX
+          : 0;
+    if (shift !== 0) element.scrollTo({ top: element.scrollTop + shift, behavior: reduce ? "auto" : "smooth" });
+  }, [reveal, reduce]);
+
   return (
-    <ol className={cn("flex flex-col", className)}>
+    <ol ref={list} className={cn("flex flex-col", className)}>
       {points.map((point, index) => {
         const active = point.key === hoveredKey;
+        const ordinal = formatCount(locale, index + 1);
+        const crafts = plural(locale, strings.crafts, point.total);
         return (
-          <li key={point.key}>
+          <li key={point.key} data-place={point.key}>
             <Link
               href={`${hrefBase}${encodeURIComponent(point.key)}`}
               onPointerEnter={() => onHover?.(point.key)}
@@ -58,18 +87,35 @@ export function MapPlaceList({
               onFocus={() => onHover?.(point.key)}
               onBlur={() => onHover?.(null)}
               className={cn(
-                "flex min-h-11 items-baseline gap-3 rounded-md px-3 py-1.5 transition-colors",
+                "flex min-h-11 items-center gap-3 rounded-md px-3 py-1.5 transition-colors",
                 active ? "bg-purple-700/10" : "hover:bg-surface-100"
               )}
             >
-              <span className="w-6 shrink-0 text-right font-display text-sm font-bold tabular-nums text-purple-700">
-                {index + 1}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "grid h-6 min-w-6 shrink-0 place-items-center rounded-full px-1 font-display text-xs leading-none font-bold tabular-nums text-white ring-2",
+                  active ? "bg-purple-900 ring-gold-400" : "bg-purple-700 ring-transparent"
+                )}
+              >
+                {ordinal}
               </span>
-              <span lang={point.lang} className="min-w-0 flex-1 truncate text-sm font-medium text-ink-900">
+              <span
+                aria-hidden="true"
+                lang={point.lang}
+                className="min-w-0 flex-1 truncate text-sm leading-5 font-medium text-ink-900"
+              >
                 {point.name}
               </span>
-              <span className="shrink-0 text-xs tabular-nums text-ink-500">
-                {plural(locale, strings.crafts, point.total)}
+              <span aria-hidden="true" className="shrink-0 text-xs leading-5 tabular-nums text-ink-500">
+                {crafts}
+              </span>
+              <span className="sr-only">
+                {fillNodes(strings.place, {
+                  ordinal,
+                  name: point.lang ? <span lang={point.lang}>{point.name}</span> : point.name,
+                  crafts
+                })}
               </span>
               {/*
                 The one craft the map's hover card shows a picture of, said in words.
