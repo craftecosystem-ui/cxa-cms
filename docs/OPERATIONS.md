@@ -588,8 +588,15 @@ npx tsx scripts/fix-content-2026-12-24.ts                                       
 npx tsx scripts/content-2026-12-24-workshops-and-copy.ts --pictures <folder>    # then --apply
 npx tsx scripts/content-2026-12-25-about-copy.ts                                # then --apply
 npx tsx scripts/content-2026-12-25-research-areas.ts                            # then --apply
+npx tsx scripts/content-2026-12-25-research-network.ts --pictures <folder>      # then --apply
 npx tsx scripts/translate-content-2026-12-24.ts                                 # then --apply
 ```
+
+The workshops script and the research network script also need the media library's `S3_*` on the
+command line, and the network script runs after the workshops script, whose photographs two of its
+covers are. The translations are always the last content script: run earlier, they would translate
+English a later script is about to change. Then run Actions → *Ops - Supabase cron* → Run workflow with
+mode `check` (§3b). It is read-only, and it shows both jobs scheduled and answering 2xx.
 
 `content-2026-12-25-about-copy.ts` rewrites six blocks on /about as the redesign lays them out: the
 opening gains its two buttons, the overview and the Office of the Development Commissioner's block are
@@ -602,3 +609,13 @@ Research page sets and an "At a glance" section at the end of its description, w
 as a card; the science area's description also takes the board's shorter text. It accepts each summary
 as it stands today or as the workshops script leaves it, and reports any area edited since. A second run
 reports all three done.
+
+`content-2026-12-25-research-network.ts` publishes the seventeen projects behind the Research page's
+network of research areas, each in one of the three areas, with its team and each person's role on it as
+the December 2026 monthly report credits them, and frames seventeen portraits so the face fills the
+network's circles. `--pictures` names the folder holding the two photographs cut from that report; each is
+checked against its hash before it is stored. Two other covers are Workshop 4 photographs, so it runs after
+the workshops script, and an apply writes nothing until both are in the library. A person slug the
+database does not hold stops it before anything is written. It runs before the translations so that the
+projects' titles, taglines, summaries and roles are there to translate. A second run reports every record
+done.

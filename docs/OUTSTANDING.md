@@ -144,13 +144,6 @@ a new column would have changed the Prisma 8 contract the release had just prove
 structured lead on `Project` (one or more team members) with its own studio control, and the role match
 removed.
 
-### Prisma's `prisma-client-js` generator is deprecated in Prisma 7 — opened 2026-10-10
-
-Prisma 7 keeps `prisma-client-js` working but deprecated in favour of `prisma-client`, which generates
-the client into the source tree. Moving means an `output` in the schema's generator block and changing
-the ~150 `from "@prisma/client"` imports to that path (and the Dockerfile's two explicit client copies).
-It was left out of the Prisma 7 upgrade to keep that change reviewable on its own; nothing else blocks it.
-
 ### Prisma 8 is a new ORM, so `prisma`, `@prisma/client` and `@prisma/adapter-pg` stay on 7.10.1 — opened 2026-12-24
 
 `prisma` 8.0.1 came out on 2026-12-22 and is npm's `latest`; `@prisma/client` and `@prisma/adapter-pg`
