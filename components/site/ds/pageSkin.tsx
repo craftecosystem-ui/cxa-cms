@@ -460,7 +460,7 @@ function bandCells(band: readonly Keyed[]): ReactNode[] {
     if (first && last) {
       const split = side && last.head && last.tail ? last : null;
       cells.push(
-        <div key={`col-${first.key}`} className="ds-c7 ds-cms-col">
+        <div key={`col-${first.key}`} className={cn("ds-c7 ds-cms-col", split && "ds-cms-lead")}>
           {split ? [...column.slice(0, -1).map((piece) => piece.node), split.head] : column.map((piece) => piece.node)}
         </div>
       );

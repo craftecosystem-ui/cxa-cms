@@ -5232,6 +5232,10 @@
       margin-block-start: 0;
     }
 
+    .ds-cms-lead {
+      margin-block-end: 18px;
+    }
+
     .ds-reg {
       padding: 22px;
     }
