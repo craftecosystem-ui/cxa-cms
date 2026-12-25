@@ -74,7 +74,6 @@ export const ne: Translation<typeof en> = {
     honeypot: "यो खाली राख्नुहोस्",
     sending: "पठाउँदै…",
     submit: "सन्देश पठाउनुहोस्",
-    privacy: "तपाईंको विवरण यस जिज्ञासाको जवाफ दिन मात्र प्रयोग गरिन्छ।",
     detailsTitle: "सम्पर्क विवरण",
     errors: {
       nameRequired: "कृपया आफ्नो नाम बताउनुहोस्।",

@@ -74,7 +74,15 @@ function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayl
         }
         media={
           media ? (
-            <MediaFrame media={media} picture={picture} ratio="a43" alt={mediaAlt(media)} sizes="(max-width: 700px) 100vw, 45vw" priority />
+            <MediaFrame
+              media={media}
+              picture={picture}
+              ratio="a43"
+              alt={mediaAlt(media)}
+              credit={media.credit?.trim() || undefined}
+              sizes="(max-width: 700px) 100vw, 45vw"
+              priority
+            />
           ) : undefined
         }
         mandala="page"
@@ -89,7 +97,7 @@ function Prose({ block, data, locale }: { block: SkinBlock; data: SectionPayload
   const eyebrow = words(block, data.eyebrow);
   const heading = words(block, data.heading);
   return (
-    <div className={cn(data.width === "wide" ? "ds-c12" : "ds-c7", "ds-stack ds-g16")} {...blockAnchor(block)} {...blockFrame(block)}>
+    <div className={cn(data.width === "wide" && "ds-c12", "ds-stack ds-g16")} {...blockAnchor(block)} {...blockFrame(block)}>
       {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
       {heading ? <h2 className="ds-h3">{heading}</h2> : null}
       {isEmptyRichText(doc) ? null : <RichText value={doc} variant="ds" strings={richTextStrings(locale, messagesFor(locale))} />}
@@ -100,7 +108,7 @@ function Prose({ block, data, locale }: { block: SkinBlock; data: SectionPayload
 function Quote({ block, data }: { block: SkinBlock; data: SectionPayloads["QUOTE"] }) {
   const who = [data.attribution.trim(), data.role.trim()].filter(Boolean).join(", ");
   return (
-    <div className="ds-c7 ds-prose" {...blockAnchor(block)} {...blockFrame(block)}>
+    <div className="ds-prose" {...blockAnchor(block)} {...blockFrame(block)}>
       <blockquote>
         “{data.quote.trim()}”{who ? <cite>{who}</cite> : null}
       </blockquote>
@@ -149,7 +157,7 @@ function Timeline({ block, data }: { block: SkinBlock; data: SectionPayloads["TI
   const body = words(block, data.body);
   const entries = data.entries.filter((entry) => entry.title.trim() || entry.year.trim());
   return (
-    <div className="ds-c7 ds-stack ds-g20" {...blockAnchor(block)} {...blockFrame(block)}>
+    <div className="ds-stack ds-g20" {...blockAnchor(block)} {...blockFrame(block)}>
       {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
       {heading ? <h2 className="ds-h3">{heading}</h2> : null}
       {body ? <p className="ds-p ds-muted">{body}</p> : null}
@@ -168,28 +176,30 @@ function Timeline({ block, data }: { block: SkinBlock; data: SectionPayloads["TI
   );
 }
 
-function bandPiece(block: SkinBlock, locale: Locale, calloutUsed: boolean): { node: ReactNode; callout?: boolean } | null {
+type Span = "narrow" | "wide" | "side";
+
+function bandPiece(block: SkinBlock, locale: Locale, calloutUsed: boolean): { node: ReactNode; span: Span } | null {
   if (block.type === "RICH_TEXT") {
     const data = dataOf(block, "RICH_TEXT");
     if (!data || data.layout !== "left" || data.alignment !== "left") return null;
-    return { node: <Prose key={block.section.id} block={block} data={data} locale={locale} /> };
+    return { node: <Prose key={block.section.id} block={block} data={data} locale={locale} />, span: data.width === "wide" ? "wide" : "narrow" };
   }
   if (block.type === "QUOTE") {
     const data = dataOf(block, "QUOTE");
     if (!data || !data.quote.trim() || data.portraitMediaId.trim() || data.alignment === "right") return null;
-    return { node: <Quote key={block.section.id} block={block} data={data} /> };
+    return { node: <Quote key={block.section.id} block={block} data={data} />, span: "narrow" };
   }
   if (block.type === "TIMELINE") {
     const data = dataOf(block, "TIMELINE");
     if (!data || data.orientation !== "vertical" || data.entries.length === 0 || data.entries.some((entry) => entry.mediaId.trim())) return null;
-    return { node: <Timeline key={block.section.id} block={block} data={data} /> };
+    return { node: <Timeline key={block.section.id} block={block} data={data} />, span: "narrow" };
   }
   if (block.type === "CTA") {
     const data = dataOf(block, "CTA");
     if (!data || !(data.primaryCta.label.trim() || data.secondaryCta.label.trim()) || data.alignment === "right") return null;
-    if (!data.heading.trim() && !data.eyebrow.trim() && !data.body.trim() && data.alignment === "center") return { node: <Actions key={block.section.id} block={block} data={data} locale={locale} /> };
+    if (!data.heading.trim() && !data.eyebrow.trim() && !data.body.trim() && data.alignment === "center") return { node: <Actions key={block.section.id} block={block} data={data} locale={locale} />, span: "wide" };
     if (data.heading.trim() && data.tone === "quiet" && !calloutUsed) {
-      return { node: <Callout key={block.section.id} block={block} data={data} locale={locale} />, callout: true };
+      return { node: <Callout key={block.section.id} block={block} data={data} locale={locale} />, span: "side" };
     }
   }
   return null;
@@ -199,16 +209,41 @@ export function pageSkin(context: PageSkinContext): SectionSkin {
   return (blocks) => {
     const out: SkinnedBlock[] = [];
     let opened = false;
-    let band: ReactNode[] = [];
-    let bandKey = "";
+    let band: { node: ReactNode; span: Span; key: string }[] = [];
     let calloutUsed = false;
     const close = () => {
-      if (band.length === 0) return;
+      const lead = band[0];
+      if (!lead) return;
+      const cells: ReactNode[] = [];
+      let column: { node: ReactNode; key: string }[] = [];
+      let side: ReactNode = null;
+      const settle = () => {
+        const first = column[0];
+        if (first) {
+          cells.push(
+            <div key={`col-${first.key}`} className="ds-c7 ds-cms-col">
+              {column.map((piece) => piece.node)}
+            </div>
+          );
+        }
+        if (side) cells.push(side);
+        column = [];
+        side = null;
+      };
+      for (const piece of band) {
+        if (piece.span === "narrow") column.push(piece);
+        else if (piece.span === "side") side = piece.node;
+        else {
+          settle();
+          cells.push(piece.node);
+        }
+      }
+      settle();
       out.push({
         type: "RICH_TEXT",
         node: (
-          <section key={`band-${bandKey}`} className="ds-band">
-            <div className="ds-wrap ds-grid ds-cms-band">{band}</div>
+          <section key={`band-${lead.key}`} className="ds-band">
+            <div className="ds-wrap ds-grid ds-cms-band">{cells}</div>
           </section>
         )
       });
@@ -226,9 +261,8 @@ export function pageSkin(context: PageSkinContext): SectionSkin {
       }
       const piece = bandPiece(block, context.locale, calloutUsed);
       if (piece) {
-        if (band.length === 0) bandKey = block.section.id;
-        band.push(piece.node);
-        if (piece.callout) calloutUsed = true;
+        band.push({ node: piece.node, span: piece.span, key: block.section.id });
+        if (piece.span === "side") calloutUsed = true;
         continue;
       }
       close();

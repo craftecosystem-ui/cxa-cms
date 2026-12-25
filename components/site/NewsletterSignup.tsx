@@ -176,6 +176,7 @@ export function NewsletterSignup({
   locale = DEFAULT_LOCALE
 }: NewsletterSignupProps) {
   const inline = variant === "inline";
+  const emailHelpLang = locale !== DEFAULT_LOCALE && strings.emailHelp === chromeEn.newsletterSignup.emailHelp ? "en" : undefined;
   const consent = currentConsentFor(locale);
   const endpoint =
     locale === DEFAULT_LOCALE ? NEWSLETTER_SUBSCRIBE_ENDPOINT : `${NEWSLETTER_SUBSCRIBE_ENDPOINT}?locale=${locale}`;
@@ -451,7 +452,7 @@ export function NewsletterSignup({
               aria-invalid={emailError ? true : undefined}
               aria-describedby={emailError ? `${emailErrorId} ${dsId}-email-help` : `${dsId}-email-help`}
             />
-            <p id={`${dsId}-email-help`} className="ds-help">
+            <p id={`${dsId}-email-help`} className="ds-help" lang={emailHelpLang}>
               {strings.emailHelp}
             </p>
           </div>
@@ -663,7 +664,7 @@ export function NewsletterSignup({
           required
           requiredLabel={strings.required}
           error={emailError}
-          help={strings.emailHelp}
+          help={<span lang={emailHelpLang}>{strings.emailHelp}</span>}
         >
           <Input
             name="email"

@@ -187,6 +187,13 @@
   translate: calc(var(--px) * -1) -50%;
 }
 
+@media (max-width: 379px) {
+  .cxa-orbit-seat [data-cine-orbit] > span {
+    padding-inline: 0.625rem;
+    letter-spacing: 0.08em;
+  }
+}
+
 @media (min-width: 640px) {
   .cxa-orbit-seat {
     left: var(--x);

@@ -32,10 +32,10 @@ export function ErrorStage({
           <span className="ds-ring is-night" aria-hidden="true">
             <TriangleAlert className="ds-ic is-lg" />
           </span>
-          <h1 id="error-title" className="ds-h1" lang={pageLang}>
+          <h1 id="error-title" className="ds-h1" lang={pageLang} dir={pageLang ? "ltr" : undefined}>
             {strings.page.title}
           </h1>
-          <p className="ds-deck" lang={pageLang}>
+          <p className="ds-deck" lang={pageLang} dir={pageLang ? "ltr" : undefined}>
             {strings.page.deck}
           </p>
           <div className="ds-btn-row">

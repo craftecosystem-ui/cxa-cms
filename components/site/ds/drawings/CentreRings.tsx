@@ -44,7 +44,8 @@ const STACK: Record<RingScript, { size: number; pitch: number; base: number }> =
   indic: { size: 21, pitch: 30, base: 6.5 },
   arabic: { size: 21, pitch: 46, base: 13 }
 };
-const PAIRED_COLUMN = 34;
+const PAIR_ROOM = 150;
+const PAIR_GAP = 4;
 
 interface Network {
   radius: number;
@@ -220,25 +221,36 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
 
   const pitch = Math.max(...nodes.map((word) => STACK[word.script].pitch));
   const paired = nodes.some((word) => word.script === "arabic");
-  const rows = paired ? Math.ceil(nodes.length / 2) : nodes.length;
-  const stack = nodes.map((word, index) => {
-    const line = STACK[word.script];
-    const row = paired ? Math.floor(index / 2) : index;
-    const lone = paired && index === nodes.length - 1 && index % 2 === 0;
-    const column = !paired || lone ? 0 : index % 2 === 0 ? PAIRED_COLUMN : -PAIRED_COLUMN;
-    return (
+  const reach = (word: RingWord) => advance(word.text) * STACK[word.script].size;
+  const rows: RingWord[][] = [];
+  for (let index = 0; index < nodes.length; index += 1) {
+    const first = nodes[index];
+    const second = nodes[index + 1];
+    if (!first) continue;
+    if (paired && second && reach(first) + reach(second) + 2 * PAIR_GAP <= PAIR_ROOM) {
+      rows.push([first, second]);
+      index += 1;
+    } else rows.push([first]);
+  }
+  const stack = rows.flatMap((row, rowIndex) => {
+    const [first, second] = row;
+    if (!first) return [];
+    const y = (word: RingWord) => round((rowIndex - (rows.length - 1) / 2) * pitch + STACK[word.script].base);
+    const seam = second ? round((reach(second) - reach(first)) / 2) : 0;
+    return row.map((word, place) => (
       <text
-        key={`c${index}`}
+        key={`c${rowIndex}-${place}`}
         className={cn("ra-lab ra-col", word.script === "latin" && "is-stacked")}
         lang={word.lang}
-        x={column}
-        y={round((row - (rows - 1) / 2) * pitch + line.base)}
-        textAnchor="middle"
-        style={{ fontSize: `${line.size}px` }}
+        x={second ? (place === 0 ? seam + PAIR_GAP : seam - PAIR_GAP) : 0}
+        y={y(word)}
+        textAnchor={second ? (place === 0 ? "start" : "end") : "middle"}
+        direction={second ? "ltr" : undefined}
+        style={{ fontSize: `${STACK[word.script].size}px` }}
       >
         {word.text}
       </text>
-    );
+    ));
   });
 
   const core = (

@@ -1211,7 +1211,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
             </div>
 
             {/* The identity lock — everything stripped back, the mark complete, the thread home. */}
-            <Reveal className="mx-auto mt-24 max-w-3xl">
+            <Reveal className="mx-auto mt-24 max-w-3xl" amount="some">
               <KolamMark cols={5} rows={3} className="mx-auto w-24 text-gold-300/70 sm:w-28" />
               <p className={cn(KICKER, "mt-8")}>{story.iit}</p>
               {english ? (

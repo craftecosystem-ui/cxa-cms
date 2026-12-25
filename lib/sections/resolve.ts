@@ -7,7 +7,7 @@ import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
 import type { SectionType } from "@/lib/enums";
-import { MEDIA_FIGURE_COLUMNS, MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
+import { MEDIA_FIGURE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { likeLiteral } from "@/lib/sql";
 import type { Contract } from "@/prisma/contract.d";
 import { screenFramingMediaIds, type ScreenFraming } from "@/lib/media/screens";
@@ -194,20 +194,20 @@ export function pickShowcase<T>(
  * extension is what an editor actually named the file.
  */
 /**
- * ⚠ THE IMAGE COLUMNS COME FROM `MEDIA_IMAGE_COLUMNS`, NOT FROM A LIST WRITTEN OUT HERE. This module used
+ * ⚠ THE IMAGE COLUMNS COME FROM `MEDIA_FIGURE_COLUMNS`, NOT FROM A LIST WRITTEN OUT HERE. This module used
  * to spell them out, as forty-three other queries did, and when the crop columns were added to
  * `MediaAsset` not one of those lists learned about them — so every crop an editor drew was fetched by
  * nothing. `MediaLike` makes every field optional, so every one of them still typechecked. Only
  * `fileName` and `byteSize` are local, because only the document block needs them (see the note above).
  */
 const mediaSelect = db.orm.public.MediaAsset.fragment((asset) =>
-  asset.select(...MEDIA_IMAGE_COLUMNS, "fileName", "byteSize").include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+  asset.select(...MEDIA_FIGURE_COLUMNS, "fileName", "byteSize").include("variants", (variants) => variants.with(MEDIA_VARIANTS))
 );
 
 /** The same columns plus the row id, for the reads that key the media map by it. */
 const mediaWithIdSelect = db.orm.public.MediaAsset.fragment((asset) =>
   asset
-    .select("id", ...MEDIA_IMAGE_COLUMNS, "fileName", "byteSize")
+    .select("id", ...MEDIA_FIGURE_COLUMNS, "fileName", "byteSize")
     .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
 );
 

@@ -66,7 +66,6 @@ export const ur: Translation<typeof en> = {
     honeypot: "اس خانے کو خالی چھوڑیں",
     sending: "بھیجا جا رہا ہے…",
     submit: "پیغام بھیجیں",
-    privacy: "آپ کی معلومات کا استعمال صرف اس استفسار کا جواب دینے کے لیے کیا جاتا ہے۔",
     detailsTitle: "رابطے کی تفصیلات",
     errors: {
       nameRequired: "براہِ کرم اپنا نام بتائیں۔",
