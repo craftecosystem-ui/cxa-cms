@@ -1,53 +1,74 @@
 /**
- * Generates `scripts/craft-catalogue.ts`: the 459 crafts of the Design Repository's and Field
- * Repository's craft catalogue, each with the category the portals file it under and the family that
- * category is on this site.
+ * Generates `scripts/craft-catalogue.ts`: every craft of the Field Repository's live catalogue, each with
+ * the category the Field Repository files it under, the family that category is on this site, and the
+ * KalaVigyan page that carries its science, if one does.
  *
- *   npx tsx scripts/build-craft-catalogue.ts --master <craft_master_list.json> --applied <report.md>
+ *   npx tsx scripts/build-craft-catalogue.ts
  *
- * THE TWO INPUTS, and why both. Since 20 October 2026 both portals take every craft from one list, the
- * Ministry's "Final list of Craft Category" (Annexure I): 455 rows in nine categories, stored as
- * `backend/app/data/craft_master_list.json`, byte-identical in the two portals. The portals' craft
- * mapping, applied on 21 October 2026, then adopted four crafts recorded before the list into its
- * sub-categories, which made 459 ACTIVE crafts in each portal. Those four are read from the mapping's
- * applied report ("IIT_Database_2026-10-21_Craft-Mapping-Applied_Report.md"), from its table of the
- * crafts the designer portal added, which gives each one's name, slug, category and sub-category.
+ * THE INPUT is `scripts/craft-catalogue-fr-2026-12-25.json`, committed beside this script: every ACTIVE
+ * craft in the Field Repository's production database with its sub-category and category, read in a
+ * read-only transaction at the time it records. That is the Ministry's "Final list of Craft Category"
+ * (Annexure I, 455 rows, `serial` being the row), the four crafts the portals' craft mapping of 21 October
+ * 2026 adopted into it, and the crafts the Field Repository has added since (serial null). The snapshot
+ * holds names, slugs and categories only. To refresh it, read the same columns again into a new dated
+ * file, point SNAPSHOT at it and review the difference in the output.
+ *
+ * ONE RECORDED FOLD. The Field Repository holds "Udayagiri Wooden Cutlery" twice: the list's row 165 and
+ * a second record, `Udayagiri-Wooden-Cutlery-2`, created at the 1st Toolkit Workshop. FOLDS keeps the
+ * list's craft and records the second slug as another name for it; the run stops if the two are not the
+ * same name in the same category, or if any other name appears twice outside the list's catch-all
+ * "Others" rows.
  *
  * A craft's family is its category's plate in lib/media/craft-sheets.ts. The portals number their nine
- * categories in the order the "Craft thumbnail" document numbers its plates, and CATEGORIES below pairs
- * them by that number; the run stops if a plate or a category does not pair.
+ * categories in the order the "Craft thumbnail" document numbers its plates, and CATEGORIES pairs them by
+ * that number; the run stops if a plate or a category does not pair.
  *
- * Neither input is in this repository; the output is, and is committed. Run it again only when the
- * portals' catalogue changes, and review the difference.
+ * `kalaVigyan` is the craft's page on KalaVigyan when lib/kalavigyan-pages.ts (scripts/fetch-kalavigyan.ts)
+ * lists that page as having its science written and the page's slug is the craft's own. Catch-all pages
+ * are left out, as lib/kalavigyan.ts leaves them out of its matching.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { CRAFT_SHEETS } from "../lib/media/craft-sheets";
+import { KALAVIGYAN_SCIENCE_PAGES } from "../lib/kalavigyan-pages";
 
+const SNAPSHOT = "craft-catalogue-fr-2026-12-25.json";
 const OUTPUT = path.join(process.cwd(), "scripts", "craft-catalogue.ts");
 
 const CATEGORIES = [
-  { number: 1, slug: "Textiles-Based-Craft-Category", name: "Textiles based Craft Category", family: "textile" },
-  { number: 2, slug: "Metal-Craft-Category", name: "Metal Craft Category", family: "metal" },
-  { number: 3, slug: "Stone-Craft-Category", name: "Stone Craft Category", family: "stone" },
-  { number: 4, slug: "Wood-Craft-Category", name: "Wood Craft Category", family: "wood" },
-  { number: 5, slug: "Leather-Craft-Category", name: "Leather Craft Category", family: "leather" },
-  { number: 6, slug: "Natural-Fibre-Grass-Work", name: "Natural Fibre & Grass work", family: "natural-fibre" },
-  { number: 7, slug: "Mud-Based-Craft-Category", name: "Mud based Craft Category", family: "mud" },
-  { number: 8, slug: "Paper-Craft-Category", name: "Paper Craft Category", family: "paper" },
-  { number: 9, slug: "Miscellaneous", name: "Miscellaneous", family: "miscellaneous" }
+  { number: 1, name: "Textiles based Craft Category", family: "textile" },
+  { number: 2, name: "Metal Craft Category", family: "metal" },
+  { number: 3, name: "Stone Craft Category", family: "stone" },
+  { number: 4, name: "Wood Craft Category", family: "wood" },
+  { number: 5, name: "Leather Craft Category", family: "leather" },
+  { number: 6, name: "Natural Fibre & Grass work", family: "natural-fibre" },
+  { number: 7, name: "Mud based Craft Category", family: "mud" },
+  { number: 8, name: "Paper Craft Category", family: "paper" },
+  { number: 9, name: "Miscellaneous", family: "miscellaneous" }
 ] as const;
 
-interface MasterRow {
-  category: string;
-  categorySlug: string;
-  subCategory: string;
-  subCategorySlug: string;
-  sourceSerial: number;
-  craftName: string;
-  craftSlug: string;
+const FOLDS: readonly { slug: string; into: string; why: string }[] = [
+  {
+    slug: "Udayagiri-Wooden-Cutlery-2",
+    into: "Udayagiri-Wooden-Cutlery",
+    why: "the same craft recorded a second time at the 1st Toolkit Workshop; the list's row 165 is the craft"
+  }
+];
+
+interface SnapshotCraft {
+  slug: string;
+  name: string;
+  category: string | null;
+  subCategory: string | null;
+  serial: number | null;
+}
+
+interface Snapshot {
+  source: string;
+  readAt: string;
+  crafts: SnapshotCraft[];
 }
 
 interface Entry {
@@ -56,13 +77,7 @@ interface Entry {
   family: string;
   subCategory: string;
   serial: number | null;
-}
-
-function argument(flag: string): string {
-  const index = process.argv.indexOf(flag);
-  const value = index >= 0 ? process.argv[index + 1] : undefined;
-  if (!value) throw new Error(`Give ${flag} <file>.`);
-  return value;
+  kalaVigyan: string | null;
 }
 
 function checkPlates(): void {
@@ -78,75 +93,81 @@ function checkPlates(): void {
   }
 }
 
-function categoryOf(slug: string, name: string): (typeof CATEGORIES)[number] {
-  const category = CATEGORIES.find((entry) => entry.slug === slug && entry.name === name);
-  if (!category) throw new Error(`The category ${name} (${slug}) is not one of the nine.`);
-  return category;
+function readSnapshot(): Snapshot {
+  const snapshot = JSON.parse(readFileSync(path.join(process.cwd(), "scripts", SNAPSHOT), "utf8")) as Snapshot;
+  if (!Array.isArray(snapshot.crafts) || snapshot.crafts.length === 0) throw new Error(`${SNAPSHOT} holds no crafts.`);
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(snapshot.readAt)) throw new Error(`${SNAPSHOT} records no read time.`);
+  return snapshot;
 }
 
-function readMaster(file: string): { entries: Entry[]; subCategories: Map<string, { name: string; category: string }> } {
-  const rows = JSON.parse(readFileSync(file, "utf8")) as MasterRow[];
-  if (!Array.isArray(rows) || rows.length !== 455) throw new Error(`${file} holds ${Array.isArray(rows) ? rows.length : "no"} rows, not 455.`);
-  const subCategories = new Map<string, { name: string; category: string }>();
-  const entries = rows.map((row, index) => {
-    if (row.sourceSerial !== index + 1) throw new Error(`Row ${index + 1} of ${file} has the serial ${row.sourceSerial}.`);
-    const category = categoryOf(row.categorySlug, row.category);
-    subCategories.set(row.subCategorySlug, { name: row.subCategory, category: category.slug });
-    return { slug: row.craftSlug, name: row.craftName, family: category.family, subCategory: row.subCategory, serial: row.sourceSerial };
-  });
-  return { entries, subCategories };
+function scienceSlug(craft: SnapshotCraft): string | null {
+  const page = KALAVIGYAN_SCIENCE_PAGES.find((candidate) => !candidate.catchAll && candidate.slug === craft.slug);
+  return page ? page.slug : null;
 }
 
-function readAdopted(file: string, subCategories: Map<string, { name: string; category: string }>): Entry[] {
-  const text = readFileSync(file, "utf8");
-  const start = text.indexOf("\n## Designer portal");
-  const end = text.indexOf("\n## ", start + 1);
-  if (start < 0 || end < 0) throw new Error(`${file} has no "Designer portal" section.`);
-  const entries: Entry[] = [];
-  for (const line of text.slice(start, end).split("\n")) {
-    const cells = line.split("|").map((cell) => cell.trim());
-    if (cells.length !== 9 || !/^`[a-z0-9]+`$/.test(cells[1] ?? "")) continue;
-    const [name, slug, filed] = [cells[2] ?? "", cells[3] ?? "", cells[4] ?? ""];
-    const [categoryName, subCategorySlug] = filed.split(" › ");
-    const subCategory = subCategories.get(subCategorySlug ?? "");
-    if (!subCategory) throw new Error(`${name}: the sub-category ${subCategorySlug ?? "(none)"} is not on the list.`);
-    const category = CATEGORIES.find((entry) => entry.slug === subCategory.category);
-    if (!category || category.name !== categoryName) throw new Error(`${name}: filed under ${filed}, which the list does not hold.`);
-    entries.push({ slug, name, family: category.family, subCategory: subCategory.name, serial: null });
+function entries(snapshot: Snapshot): Entry[] {
+  const folded = new Set(FOLDS.map((fold) => fold.slug));
+  for (const fold of FOLDS) {
+    const from = snapshot.crafts.find((craft) => craft.slug === fold.slug);
+    const into = snapshot.crafts.find((craft) => craft.slug === fold.into);
+    if (!from || !into) throw new Error(`The fold ${fold.slug} → ${fold.into} names a craft the snapshot does not hold.`);
+    if (from.name !== into.name || from.category !== into.category) {
+      throw new Error(`The fold ${fold.slug} → ${fold.into} joins "${from.name}" (${from.category}) to "${into.name}" (${into.category}).`);
+    }
   }
-  if (entries.length !== 4) throw new Error(`${file} names ${entries.length} adopted crafts, not 4.`);
-  return entries;
-}
-
-function checkUnique(entries: readonly Entry[]): void {
+  const all = snapshot.crafts
+    .filter((craft) => !folded.has(craft.slug))
+    .map((craft) => {
+      const category = CATEGORIES.find((entry) => entry.name === craft.category);
+      if (!category || !craft.subCategory) throw new Error(`${craft.slug}: filed under ${craft.category ?? "(no category)"}, which is not one of the nine.`);
+      return {
+        slug: craft.slug,
+        name: craft.name,
+        family: category.family,
+        subCategory: craft.subCategory,
+        serial: craft.serial,
+        kalaVigyan: scienceSlug(craft)
+      };
+    });
   const slugs = new Set<string>();
-  for (const entry of entries) {
+  const names = new Map<string, Entry>();
+  for (const entry of all) {
     const key = entry.slug.toLowerCase();
     if (slugs.has(key)) throw new Error(`The slug ${entry.slug} is there twice.`);
     slugs.add(key);
+    const name = entry.name.toLowerCase();
+    const before = names.get(name);
+    if (before && !(entry.name === "Others" && entry.serial !== null && before.serial !== null)) {
+      throw new Error(`"${entry.name}" is there twice (${before.slug}, ${entry.slug}) and no fold records why.`);
+    }
+    names.set(name, entry);
   }
+  return all.sort((a, b) => (a.serial ?? 10_000) - (b.serial ?? 10_000) || a.slug.localeCompare(b.slug));
 }
 
-function render(entries: readonly Entry[]): string {
-  const counts = CATEGORIES.map((category) => `${category.family} ${entries.filter((entry) => entry.family === category.family).length}`);
-  const lines = entries.map(
+function render(snapshot: Snapshot, all: readonly Entry[]): string {
+  const counts = CATEGORIES.map((category) => `${category.family} ${all.filter((entry) => entry.family === category.family).length}`);
+  const listed = all.filter((entry) => entry.serial !== null).length;
+  const science = all.filter((entry) => entry.kalaVigyan !== null).length;
+  const lines = all.map(
     (entry) =>
-      `  { slug: ${JSON.stringify(entry.slug)}, name: ${JSON.stringify(entry.name)}, family: ${JSON.stringify(entry.family)}, subCategory: ${JSON.stringify(entry.subCategory)}, serial: ${entry.serial ?? "null"} }`
+      `  { slug: ${JSON.stringify(entry.slug)}, name: ${JSON.stringify(entry.name)}, family: ${JSON.stringify(entry.family)}, subCategory: ${JSON.stringify(entry.subCategory)}, serial: ${entry.serial ?? "null"}, kalaVigyan: ${entry.kalaVigyan === null ? "null" : JSON.stringify(entry.kalaVigyan)} }`
   );
   return `/**
- * THE CRAFT CATALOGUE OF THE DESIGN REPOSITORY AND FIELD REPOSITORY, WITH EACH CRAFT'S FAMILY — GENERATED.
- * DO NOT EDIT BY HAND.
+ * THE FIELD REPOSITORY'S CRAFT CATALOGUE, WITH EACH CRAFT'S FAMILY — GENERATED. DO NOT EDIT BY HAND.
  *
- * Written by scripts/build-craft-catalogue.ts from the portals' catalogue as their craft mapping left it on
- * 21 October 2026: the 455 rows of the Ministry's "Final list of Craft Category" (Annexure I), \`serial\`
- * being the row, and the four crafts the mapping adopted into its sub-categories, whose \`serial\` is null.
- * ${entries.length} crafts, ACTIVE in both portals: ${counts.join(", ")}.
+ * Written by scripts/build-craft-catalogue.ts from scripts/${SNAPSHOT}, the Field Repository's ACTIVE
+ * crafts read at ${snapshot.readAt}. ${all.length} crafts: ${listed} rows of the Ministry's "Final list of Craft
+ * Category" (Annexure I), \`serial\` being the row, and ${all.length - listed} the portals added, whose \`serial\` is null.
+ * By family: ${counts.join(", ")}.
  *
- * \`family\` is the craft's category as its plate in lib/media/craft-sheets.ts names it; CATEGORIES gives each
- * category's name in the portals. \`slug\` is the portals' slug, which is the craft's identity in both.
+ * \`family\` is the craft's category in the Field Repository as its plate in lib/media/craft-sheets.ts names
+ * it; CATEGORIES gives each category's name there. \`slug\` is the portals' slug, the craft's identity in
+ * both. FOLDED gives the slugs of records that are another copy of a catalogue craft, and which craft.
+ * \`kalaVigyan\` is the slug of the craft's KalaVigyan page where that page has its science written (${science}).
  */
 
-export const CATALOGUE_AS_OF = "2026-10-21";
+export const CATALOGUE_AS_OF = ${JSON.stringify(snapshot.readAt.slice(0, 10))};
 
 export const CATEGORIES = [
 ${CATEGORIES.map((category) => `  { number: ${category.number}, family: ${JSON.stringify(category.family)}, name: ${JSON.stringify(category.name)} }`).join(",\n")}
@@ -160,7 +181,12 @@ export interface CatalogueCraft {
   family: CatalogueFamily;
   subCategory: string;
   serial: number | null;
+  kalaVigyan: string | null;
 }
+
+export const FOLDED: Readonly<Record<string, string>> = {
+${FOLDS.map((fold) => `  ${JSON.stringify(fold.slug)}: ${JSON.stringify(fold.into)}`).join(",\n")}
+};
 
 export const CATALOGUE: readonly CatalogueCraft[] = [
 ${lines.join(",\n")}
@@ -170,11 +196,10 @@ ${lines.join(",\n")}
 
 function main(): void {
   checkPlates();
-  const { entries, subCategories } = readMaster(argument("--master"));
-  const all = [...entries, ...readAdopted(argument("--applied"), subCategories)];
-  checkUnique(all);
-  writeFileSync(OUTPUT, render(all));
-  console.log(`wrote ${path.relative(process.cwd(), OUTPUT)}: ${all.length} crafts`);
+  const snapshot = readSnapshot();
+  const all = entries(snapshot);
+  writeFileSync(OUTPUT, render(snapshot, all));
+  console.log(`wrote ${path.relative(process.cwd(), OUTPUT)}: ${all.length} crafts, ${all.filter((entry) => entry.kalaVigyan).length} with a KalaVigyan page`);
 }
 
 main();

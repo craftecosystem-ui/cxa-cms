@@ -6,12 +6,13 @@
  *   npx tsx scripts/content-2026-12-26-craft-families.ts --apply    # write
  *
  * WHERE A FAMILY COMES FROM. Only from the Centre's own craft taxonomy, never from a craft's materials,
- * techniques or the words in its name. scripts/craft-catalogue.ts holds the 459 crafts of the Design
- * Repository's and Field Repository's catalogue with the category each portal files it under, generated
- * from the portals' own list (scripts/build-craft-catalogue.ts). A craft here takes the family of the
- * catalogue craft it is:
+ * techniques or the words in its name. scripts/craft-catalogue.ts holds the Field Repository's live craft
+ * catalogue, every ACTIVE craft with the category the Field Repository files it under, generated from a
+ * dated read of it (scripts/build-craft-catalogue.ts). A craft here takes the family of the catalogue
+ * craft it is:
  *   1. the one with the same name or the same slug, compared as letters and digits with case, accents
- *      and punctuation set aside ("&" read as "and"), as the portals' own matcher compares them;
+ *      and punctuation set aside ("&" read as "and"), as the portals' own matcher compares them; a slug
+ *      the catalogue records as another copy of one of its crafts (FOLDED) is that craft's slug;
  *   2. failing that, the one an entry in ALIASES names: a spelling of that craft somebody reviewed.
  * A craft that matches nothing, or matches catalogue crafts in more than one family, is left unset and
  * counted. Every line the preview prints names the catalogue craft and where the catalogue has it from.
@@ -21,14 +22,15 @@
  * to anything else since, in the studio or by hand, is reported and left alone. A second run reports
  * every craft done or unset.
  *
- * Run it after scripts/content-2026-12-25-research-network.ts and before the translations
- * (docs/OPERATIONS.md §12); it needs the `family` column, so it also comes after the release's migrations.
+ * Run it after scripts/content-2026-12-26-crafts.ts, which adds the crafts the Centre has documented, and
+ * before the translations (docs/OPERATIONS.md §12); it needs the `family` column, so it also comes after
+ * the release's migrations.
  */
 
 import { createScriptDatabase } from "./db";
 import type { JsonValue } from "@prisma/orm-framework/contract";
 import { CRAFT_SHEETS } from "../lib/media/craft-sheets";
-import { CATALOGUE, CATALOGUE_AS_OF, CATEGORIES, type CatalogueCraft } from "./craft-catalogue";
+import { CATALOGUE, CATALOGUE_AS_OF, CATEGORIES, FOLDED, type CatalogueCraft } from "./craft-catalogue";
 
 const { db, close } = createScriptDatabase();
 const APPLY = process.argv.includes("--apply");
@@ -66,6 +68,9 @@ function checkCatalogue(): void {
   for (const alias of ALIASES) {
     if (!CATALOGUE.some((entry) => entry.slug === alias.craft)) throw new Error(`The alias "${alias.text}" names ${alias.craft}, which the catalogue does not hold.`);
   }
+  for (const [slug, into] of Object.entries(FOLDED)) {
+    if (!CATALOGUE.some((entry) => entry.slug === into)) throw new Error(`The catalogue folds ${slug} into ${into}, which it does not hold.`);
+  }
 }
 
 function indexBy(key: (entry: CatalogueCraft) => string): Map<string, CatalogueCraft[]> {
@@ -76,6 +81,9 @@ function indexBy(key: (entry: CatalogueCraft) => string): Map<string, CatalogueC
 
 const BY_NAME = indexBy((entry) => fold(entry.name));
 const BY_SLUG = indexBy((entry) => fold(entry.slug));
+for (const [slug, into] of Object.entries(FOLDED)) {
+  BY_SLUG.set(fold(slug), CATALOGUE.filter((entry) => entry.slug === into));
+}
 
 interface Match {
   family: string;
@@ -110,7 +118,7 @@ function source(match: Match): string {
   const filed = `${category?.name ?? match.family} › ${match.entry.subCategory}`;
   const from =
     match.entry.serial === null
-      ? `adopted into the list by the portals' craft mapping of ${CATALOGUE_AS_OF}`
+      ? "a craft the portals added, not a row of the Ministry's craft list"
       : `row ${match.entry.serial} of the Ministry's craft list`;
   return `${match.how}, "${match.entry.name}" (${match.entry.slug}), ${filed}, ${from}`;
 }
@@ -167,7 +175,7 @@ async function setFamily(id: string): Promise<Outcome> {
 async function main(): Promise<void> {
   checkCatalogue();
   console.log(`${APPLY ? "APPLYING" : "PREVIEW (nothing is written; run with --apply to write)"}`);
-  console.log(`catalogue: ${CATALOGUE.length} crafts of the Design Repository and Field Repository, as of ${CATALOGUE_AS_OF}\n`);
+  console.log(`catalogue: the Field Repository's ${CATALOGUE.length} crafts, read on ${CATALOGUE_AS_OF}\n`);
 
   const crafts = await db.orm.public.Craft.orderBy((row) => row.slug.asc()).select("id").all();
   const tally: Partial<Record<Outcome, number>> = {};
