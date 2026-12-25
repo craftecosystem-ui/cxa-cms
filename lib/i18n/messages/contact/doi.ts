@@ -66,6 +66,7 @@ export const doi: Translation<typeof en> = {
     honeypot: "इस खाने गी खाली छोड़ो",
     sending: "भेजेआ जा करदा ऐ…",
     submit: "सनेहा भेजो",
+    privacy: "तुंदी जानकारी दा इस्तेमाल इस पुच्छ-पड़ताल दा जवाब देने लेई होंदा ऐ।",
     detailsTitle: "राबते दा ब्यौरा",
     errors: {
       nameRequired: "असेंगी दस्सो जे तुस कुन ओ।",

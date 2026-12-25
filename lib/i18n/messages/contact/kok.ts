@@ -74,6 +74,7 @@ export const kok: Translation<typeof en> = {
     honeypot: "हो रकानो रितो दवरात",
     sending: "धाडटात…",
     submit: "संदेश धाडात",
+    privacy: "तुमची म्हायती ह्या विचारपुशेक जाप दिवपा खातीर वापरतात.",
     detailsTitle: "संपर्काचो तपशील",
     errors: {
       nameRequired: "उपकार करून तुमचें नांव सांगात.",

@@ -74,6 +74,7 @@ export const as: Translation<typeof en> = {
     honeypot: "এই ঘৰটো খালী ৰাখক",
     sending: "পঠিওৱা হৈছে…",
     submit: "বাৰ্তা পঠিয়াওক",
+    privacy: "আপোনাৰ তথ্য এই অনুসন্ধানৰ উত্তৰ দিবলৈ ব্যৱহাৰ কৰা হয়।",
     detailsTitle: "যোগাযোগৰ বিৱৰণ",
     errors: {
       nameRequired: "অনুগ্ৰহ কৰি আপোনাৰ নাম জনাওক।",
