@@ -5,6 +5,7 @@ import { Fragment, useId, type CSSProperties, type ReactNode } from "react";
 import { RingFit } from "@/components/site/ds/drawings/RingFit";
 import { RINGS_INSCRIPTION_PATH, RINGS_VIEWBOX, RingsArt } from "@/components/site/ds/drawings/RingsArt";
 import { advance } from "@/lib/drawings/advance";
+import { labelBaseline, placeLabels } from "@/lib/drawings/ring-labels";
 import { cn } from "@/lib/utils";
 
 export type RingScript = "latin" | "indic" | "arabic";
@@ -34,13 +35,7 @@ const HALF_SPAN = 37.8;
 const CURVE = 13.2 / 36.8;
 const UPPER_ARC = 82;
 const LOWER_ARC = 88;
-const RISE = 13;
-const DROP = 26;
-const TUCK = 14;
-const CLEAR_RADIUS = 90.9;
-const LABEL_ASCENT = 0.75;
-const LABEL_DESCENT = 0.25;
-const PAIR_MARGIN = 8;
+const LABEL_MARGIN = 1.06;
 const LEVEL_SIZE: Record<RingScript, number> = { latin: 13, indic: 16, arabic: 17 };
 const STACK: Record<RingScript, { size: number; pitch: number; base: number }> = {
   latin: { size: 21, pitch: 24, base: 7.4 },
@@ -179,25 +174,15 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
   );
 
   const wide = nodesOf(WIDE);
-  const width = (index: number) => {
-    const word = nodes[index];
-    return word && word.script !== "latin" ? advance(word.text) * LEVEL_SIZE[word.script] : 0;
-  };
-  const crowded = (left: number, right: number, gap: number) => (width(left) + width(right)) / 2 > gap - PAIR_MARGIN;
-  const x = (index: number) => wide[index]?.x ?? 0;
-  const upperSpread = crowded(4, 1, x(1) - x(4));
-  const lowerSpread = crowded(3, 2, x(2) - x(3));
-  const outward = (index: number): number => {
-    const spread = index === 1 || index === 4 ? upperSpread : index === 2 || index === 3 ? lowerSpread : false;
-    return spread ? Math.sign(x(index)) : 0;
-  };
-  const slide = (index: number, upper: boolean): number => {
-    const size = LEVEL_SIZE[nodes[index]?.script ?? "latin"];
-    const baseline = upper ? -RISE : DROP;
-    const far = (wide[index]?.y ?? 0) + baseline + (upper ? -LABEL_ASCENT : LABEL_DESCENT) * size;
-    const room = Math.sqrt(Math.max(CLEAR_RADIUS ** 2 - far ** 2, 0));
-    return Math.max(0, Math.abs(x(index)) + (width(index) * ESTIMATE_MARGIN) / 2 - room);
-  };
+  const placement = placeLabels(
+    wide.map((node, index) => {
+      const word = nodes[index];
+      if (!word || word.script === "latin") return null;
+      const size = LEVEL_SIZE[word.script];
+      return { x: node.x, y: node.y, upper: node.upper, width: advance(word.text) * size * LABEL_MARGIN, size };
+    })
+  );
+  const stacked = placement === null;
   const wideLabels = wide.map((node, index) => {
     const word = nodes[index];
     if (!word) return null;
@@ -213,16 +198,16 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
         </Fragment>
       );
     }
-    const side = outward(index);
+    if (!placement) return null;
     return (
       <text
         key={`l${node.angle}`}
         className="ra-lab ra-col"
         lang={word.lang}
-        x={side === 0 ? round(node.x - Math.sign(node.x) * slide(index, node.upper)) : round(node.x - side * TUCK)}
-        y={round(node.upper ? node.y - RISE : node.y + DROP)}
-        textAnchor={side === 0 ? "middle" : side < 0 ? "end" : "start"}
-        style={{ fontSize: `${LEVEL_SIZE[word.script]}px` }}
+        x={round(placement.centres[index] ?? node.x)}
+        y={round(labelBaseline(node))}
+        textAnchor="middle"
+        style={{ fontSize: `${round(LEVEL_SIZE[word.script] * placement.scale)}px` }}
       >
         {word.text}
       </text>
@@ -283,7 +268,7 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
   );
 
   return (
-    <div role="img" aria-label={label} lang={labelLang} className={cn("ds-drw ds-drw-rings", className)}>
+    <div role="img" aria-label={label} lang={labelLang} className={cn("ds-drw ds-drw-rings", stacked && "is-stack", className)}>
       <svg viewBox={RINGS_VIEWBOX} aria-hidden="true" focusable="false">
         <RingsArt id={id} inscription={edge} core={core} />
       </svg>
