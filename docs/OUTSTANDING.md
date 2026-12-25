@@ -122,32 +122,28 @@ measure them again:
    shows what is exactly what would one day miss an edit. Revisit if the site grows to thousands of pages
    or renders become expensive; the decision lives in one function (`refreshPublicSite`).
 
-### Prisma 7's CLI stays for one command, and a new database's path must move before the first Prisma 8 migration — opened 2026-12-25
+### Prisma 7's CLI stays for one command — opened 2026-12-25
 
 The site runs on Prisma 8 (`@prisma/orm-postgres` 8.0.1; `prisma/contract.prisma` is the schema). What is
 left of Prisma 7 is its CLI, `@prisma/prisma7` 7.10.1, for `prisma7 migrate deploy` alone, with
 `prisma/migrations`, the stub `prisma/schema.prisma` and `prisma7.config.ts` (docs/DEPLOYMENT.md §1.3).
 `scripts/ops/migrate-database.ts` runs it on a database Prisma 8 has not signed: production once, at its
-handover (docs/OPERATIONS.md §12), and every new one, CI's included, which comes up from that SQL history
-and is then signed at the current contract. Two overrides exist for exact versions inside it: `effect`
+handover (docs/OPERATIONS.md §12), and every new one, CI's included, which comes up from that SQL history,
+is signed at the baseline's contract (`migrations/app/20261224T2333_baseline`, `9324a551…`) and is then
+taken to the current contract by `prisma db migrate`, through every Prisma 8 migration planned since.
+Two overrides exist for exact versions inside it: `effect`
 3.x for `@prisma/config` 7.10.1, and `mysql2` 3.27.0 (GHSA-f763-mv98-7rv9), which Prisma 8's CLI also
 pulls. Prisma 7 receives fixes until mid-2028.
 
-⚠ **This path breaks at the first Prisma 8 migration after the baseline**
-(`migrations/app/20261224T2333_baseline`). A new database migrated by Prisma 7 then has the baseline's
-schema, and `prisma db sign` at the newer contract refuses it, so CI's first step fails. Before planning
-that migration, choose one:
-
-- sign a new database at the baseline's own contract (`migrations/snapshots/<hash>/contract.json`) and
-  let `prisma db migrate` take it from there; or
-- bring a new database up from Prisma 8's migrations alone. Move what the contract cannot express (the
-  `pg_trgm` extension, the full-text and trigram search indexes, row-level security on every table)
-  into a Prisma 8 migration of its own, then retire `@prisma/prisma7`, `prisma/migrations`, the stub and
-  both overrides. `scripts/ops/roll-back-handover.ts` and the rehearsal's previous-release check go with
-  them, since there is then no Prisma 7 release to go back to.
-
-The second option is the end state. It needs production signed first, and a rehearsal that proves a new
-database built that way matches production's structure.
+Signing at the baseline rather than at the emitted contract is what let the first planned migration
+(`20261225T0405_craft_family`) land: Prisma 7's history ends at the baseline's schema, which `prisma db
+sign` at a newer contract refuses. The rest is the end state, after production is signed: bring a new
+database up from Prisma 8's migrations alone. Move what the contract cannot express (the `pg_trgm`
+extension, the full-text and trigram search indexes) into a Prisma 8 migration of its own, then retire
+`@prisma/prisma7`, `prisma/migrations`, the stub and both overrides. `scripts/ops/roll-back-handover.ts`
+(with its `REVERSIBLE` list) and the rehearsal's previous-release check go with them, since there is
+then no Prisma 7 release to go back to. It needs a rehearsal that proves a new database built that way
+matches production's structure.
 
 ### Newsletter delivery and scheduled publishing — one workflow run finishes them
 

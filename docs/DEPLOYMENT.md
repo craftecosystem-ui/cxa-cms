@@ -112,12 +112,17 @@ Three steps, in the only order that works. Preview builds (`release/*` pushes; n
 - **`scripts/ops/migrate-database.ts`** — the deploy step, in production builds only. It reads the
   database's state and takes one of two paths, refusing loudly on anything else:
   - **Signed by Prisma 8** (production after its handover, docs/OPERATIONS.md §12): `prisma db migrate`
-    applies Prisma 8's planned migrations under `migrations/`.
+    applies Prisma 8's planned migrations under `migrations/app` that the database has not had.
   - **Not signed** (production before the handover, and every new database: CI's, a fresh
-    container's): `prisma7 migrate deploy` applies the SQL history in `prisma/migrations`, `prisma db
-    sign` records the contract's hash in the `prisma` schema, and `prisma db migrate` follows. On a
-    database that already holds Prisma 7 migrations it signs only with a verified backup receipt from
-    the same run, which a Vercel build cannot have; production's handover is its own workflow.
+    container's): `prisma7 migrate deploy` applies the SQL history in `prisma/migrations`, which ends at
+    the **baseline** (`migrations/app/20261224T2333_baseline`, contract `9324a551…`); `prisma db sign
+    --contract <baseline>` records THAT contract's hash in the `prisma` schema, never the emitted
+    contract's, which the schema stops matching as soon as a migration is planned after the baseline;
+    then `prisma db migrate` applies every migration planned since, in order (the first:
+    `20261225T0405_craft_family`). On a database that already holds Prisma 7 migrations it signs only
+    with a verified backup receipt from the same run, which a Vercel build cannot have; production's
+    handover is its own workflow. So production, CI and a new container all end on the emitted contract
+    by the same route.
 
   Then `prisma db verify`: the live schema must match the contract, or the build fails. Only committed
   migrations are ever applied — never a diff computed from drift, which in a build would be unreviewed
@@ -142,14 +147,18 @@ and `mysql2` is lifted to 3.27.0 for GHSA-f763-mv98-7rv9 (this site runs no MySQ
 pulls it). `allowScripts` lets `@prisma/engines` fetch the schema engine `prisma7 migrate deploy` runs.
 
 **A schema change.** Edit `prisma/contract.prisma`, with `@@rls` on any new model (`npm run rls-check`
-fails one without it), then `npm run prisma:generate` and `npm run prisma:plan -- <name>`, and commit the
-contract, the emitted files and the planned migration together. Until production is handed over, a
-change must ALSO ship as a Prisma 7 SQL migration in `prisma/migrations`, dated before
-`20261225090000_row_level_security_everywhere` or enabling row-level security on its own new tables,
-and the Prisma 8 baseline is planned again (`rm -rf migrations && npm run prisma:plan -- baseline`),
-because the unsigned path signs at the contract after Prisma 7 has migrated. The handover rehearsal
-(docs/OPERATIONS.md §12) then runs again. Never run `prisma7 migrate dev` or `prisma7 db push`: the stub
-has no models, so Prisma 7 would plan a migration that drops every table.
+fails one without it), then `npm run prisma:plan -- <name>`, and commit the contract, the emitted files,
+the planned migration and its snapshot together. `prisma:plan` (`scripts/plan-migration.ts`) emits the
+contract and plans from the end of the line of planned migrations, which `prisma migration plan` has to
+be told; it refuses when two branches planned from the same contract, because the merged graph would
+fork, so the later one is planned again after merging. Never touch `prisma/migrations` or the baseline:
+Prisma 7's history is closed, and a change is a Prisma 8 migration after the baseline, applied by
+`prisma db migrate` on every path above. `@@rls` is what makes the planned migration enable row-level
+security on a new table (the baseline's 67 statements came from it). Until production is handed over, a migration in
+the release also needs its way back in `scripts/ops/roll-back-handover.ts` (`REVERSIBLE`), and the
+handover rehearsal (docs/OPERATIONS.md §12) runs again to prove the pair. Never run `prisma7 migrate
+dev` or `prisma7 db push`: the stub has no models, so Prisma 7 would plan a migration that drops every
+table.
 
 Prisma needs no `binaryTargets` entry anywhere. The application's client has no engine at all — it talks
 to Postgres through node-postgres (`lib/prisma-adapter.ts`) — and Prisma 7's schema engine, which only
