@@ -121,6 +121,7 @@ export default async function ContactPage() {
                 strings={t.form}
                 locale={locale}
                 lang={lang("contact.form.name")}
+                privacyLang={lang("contact.form.privacy")}
               />
             ) : (
               <div className="ds-card ds-pad-l ds-stack ds-g12">
