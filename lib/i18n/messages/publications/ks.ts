@@ -50,7 +50,7 @@ export const ks: Translation<typeof en> = {
   pdf: "PDF",
   doi: "DOI",
   publisher: "ناشر",
-  opensInNewTab: "(نَوِ ٹیبس منٛز کھُلان)",
+  opensInNewTab: "(نٔوِس ٹیبس منٛز کھُلان)",
   emptyTitle: "وُنی چھےٚ نہٕ کانٛہہ اشاعت درٕج",
   emptyText: "تحقیقی میدان چھِ جٲری کٲم بیان کران۔",
   emptyAction: "تحقیقی میدان وُچھِو",

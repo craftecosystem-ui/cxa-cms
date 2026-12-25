@@ -11,6 +11,10 @@ export const ks: Translation<typeof en> = {
     title: "رٲبطہٕ کٔرِو",
     breadcrumb: "رٲبطہٕ"
   },
+  page: {
+    title: "مرکزس لیٚکھِو۔",
+    deck: "جواب چھُ عام طور ترٛےٚ دفتری دۄہن اندر ای میلہِ ذریعہٕ یِوان۔"
+  },
   enquiry: {
     heading: "سوال سوزِو",
     body:
@@ -18,6 +22,7 @@ export const ks: Translation<typeof en> = {
       "تہٕ عام طور چھُ ترٛےٚ دفتری دۄہن اندر ای میلہِ ذریعہٕ جواب دِنہٕ یِوان۔"
   },
   location: {
+    mapAlt: "{place} ہاوَن وول ہندوستانُک نقشہٕ",
     heading: "مرکز کتہِ چھُ",
     body: "مرکزُک ڈاک پتہٕ، تہٕ نقشس پؠٹھ امیُک نشان۔"
   },
@@ -39,10 +44,13 @@ export const ks: Translation<typeof en> = {
   elsewhere: {
     title: "باقین جاین پؠٹھ",
     description: "مرکزٕکؠ پنٕنؠ اکاؤنٹ۔ یُس کینٛہہ تتہِ شایع گژھِ، سُہ چھُ گۄڈٕ یتہِ شایع گژھان۔",
-    opensInNewTab: "(نَوِ ٹیبس منٛز کھُلان)"
+    opensInNewTab: "(نٔوِس ٹیبس منٛز کھُلان)"
   },
   form: {
     required: "(لٲزمی)",
+    optional: "(اختیٲری)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "لیٚکھِو زِ تۄہہ کیاہ چھُ درکار، تہٕ تقریباً کر۔",
     fallbackTitle: "رٲبطہٕ کٔرِو",
     sentTitle: "تُہُنٛد پٲغام آو سوزنہٕ",
     sentBody:
@@ -87,7 +95,7 @@ export const ks: Translation<typeof en> = {
     noPosition: "یتھ پتس خٲطرٕ چھُنہٕ وُنی نقشس پؠٹھ کانٛہہ جاے مقرر کرنہٕ آمٕژ۔",
     directions: "وتھ وُچھِو",
     openStreetMap: "OpenStreetMap منٛز کھولِو",
-    opensInNewTab: "(نَوِ ٹیبس منٛز کھُلان)",
+    opensInNewTab: "(نٔوِس ٹیبس منٛز کھُلان)",
     controls: {
       title: "نقشہٕ",
       zoomIn: "زوم اِن",

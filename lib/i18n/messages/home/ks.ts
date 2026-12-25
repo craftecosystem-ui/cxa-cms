@@ -10,7 +10,7 @@ export const ks: Translation<typeof en> = {
   affiliations: "ادارن سٟتؠ وابستگی",
   dcName: "دفتر ترقیاتی کمشنر (دستکٲری)",
   iitName: "Indian Institute of Technology Kharagpur",
-  markLink: "{name} — {host} (نَوِ ٹیبس منٛز کھُلان)",
+  markLink: "{name} — {host} (نٔوِس ٹیبس منٛز کھُلان)",
   story: {
     title: "مرکزٕچ کتھ",
     opening: "دستکٲری چھےٚ تمہِ کھوتہٕ زیٛادٕ یُس أسؠ بناوان چھِ۔",

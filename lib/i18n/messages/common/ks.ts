@@ -3,7 +3,7 @@ import type { en } from "@/lib/i18n/messages/common/en";
 
 export const ks: Translation<typeof en> = {
   home: "اہم صفہٕ",
-  opensInNewTab: "(نَوِ ٹیبس منٛز کھُلان)",
+  opensInNewTab: "(نٔوِس ٹیبس منٛز کھُلان)",
   skipToContent: "اہم مواد کُن گٔژھِو",
   languagePicker: {
     title: "زبان",

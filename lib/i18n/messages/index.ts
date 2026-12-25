@@ -499,6 +499,9 @@ import { ks as newsKs } from "@/lib/i18n/messages/news/ks";
 import { ks as eventsKs } from "@/lib/i18n/messages/events/ks";
 import { ks as accessibilityKs } from "@/lib/i18n/messages/accessibility/ks";
 import { ks as galleryKs } from "@/lib/i18n/messages/gallery/ks";
+import { ks as azKs } from "@/lib/i18n/messages/az/ks";
+import { ks as craftKs } from "@/lib/i18n/messages/craft/ks";
+import { ks as creditsKs } from "@/lib/i18n/messages/credits/ks";
 import { sd as aboutSd } from "@/lib/i18n/messages/about/sd";
 import { sd as chromeSd } from "@/lib/i18n/messages/chrome/sd";
 import { sd as commonSd } from "@/lib/i18n/messages/common/sd";
@@ -897,7 +900,10 @@ const CATALOGUES = {
     news: newsKs,
     events: eventsKs,
     accessibility: accessibilityKs,
-    gallery: galleryKs
+    gallery: galleryKs,
+    az: azKs,
+    craft: craftKs,
+    credits: creditsKs
   },
   sd: {
     about: aboutSd,
