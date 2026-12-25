@@ -13,7 +13,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Web-Next.js_16-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Web: Next.js 16">
   <img src="https://img.shields.io/badge/UI-React_19-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="UI: React 19">
-  <img src="https://img.shields.io/badge/ORM-Prisma_7-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="ORM: Prisma 7">
+  <img src="https://img.shields.io/badge/ORM-Prisma_8-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="ORM: Prisma 8">
   <img src="https://img.shields.io/badge/DB-Postgres_17-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Database: Postgres 17">
   <img src="https://img.shields.io/badge/Runtime-Node_26-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Runtime: Node 26">
   <a href="https://github.com/craftecosystem-ui/cxa-cms/actions/workflows/ci.yml"><img src="https://github.com/craftecosystem-ui/cxa-cms/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
@@ -149,7 +149,7 @@ whether uploads work ([docs/OPERATIONS.md](docs/OPERATIONS.md) §1).
 
 | Invariant | Where it is enforced | Why |
 |---|---|---|
-| **Soft delete everywhere** | Every read path filters through `livePublishableWhere()` and `liveStatusWhere()` in `lib/content.ts` | An editor's delete goes to the recycle bin and can be restored. Only the nightly purge removes media past its 30-day window, and a master administrator's permanent account delete keeps a tombstone so every credit survives. |
+| **Soft delete everywhere** | Every read path filters through `livePublishable(now)` (`lib/content-live.ts`) and `liveStatusWhere()` (`lib/content.ts`) | An editor's delete goes to the recycle bin and can be restored. Only the nightly purge removes media past its 30-day window, and a master administrator's permanent account delete keeps a tombstone so every credit survives. |
 | **Audited mutation** | `lib/audit.ts` writes the row, its revision and the audit entry in one transaction | A log that can exist without its change cannot be trusted during an incident. |
 | **Publication resolved at read time** | The same filters compare `publishAt` and `unpublishAt` with the clock | The publish cron only tidies the status column. A stalled cron cannot leave an expired embargo readable or hold back a page that is due. |
 
@@ -300,7 +300,7 @@ drawn by the browser after load and never part of the cached page.
 | Web | Next.js 16 App Router with React 19 Server Components, TypeScript 7 for `tsc` (the TypeScript 6 API for the tools that need one), ESLint 10, Tailwind 4 configured in CSS |
 | Motion | framer-motion, GSAP, Lenis, React Three Fiber for the 3D surfaces, MapLibre for maps |
 | Editing | Tiptap 3 rich text, dnd-kit for ordering |
-| Data | Prisma 7 through the node-postgres adapter, Postgres 17 on Supabase (`ap-south-1`) |
+| Data | Prisma 8 (`@prisma/orm-postgres`) on node-postgres, Postgres 17 on Supabase (`ap-south-1`); the schema is `prisma/contract.prisma` |
 | Storage and mail | S3 with presigned uploads, Amazon SES for the newsletter and password links |
 | Hosting | Vercel functions in `bom1` (Mumbai), or one long-lived container from the `Dockerfile` |
 
@@ -388,8 +388,8 @@ uploads are off. It is required the moment anybody uploads anything.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server |
-| `npm run build` | `prisma generate`, then a production build |
-| `npm run check` | Typecheck, lint, `route-check` and eight static checks: media selection, screens, media rendering, framing selection, video, fonts, theme and the site URL. Run before every commit. |
+| `npm run build` | `prisma contract emit`, then a production build |
+| `npm run check` | Typecheck, lint, `route-check` and eleven static checks: media selection, screens, media rendering, framing selection, video, fonts, interface text, theme, the site URL, row-level security and transaction scope. Run before every commit. |
 | `npm test` | The Node test runner over `tests/**` (newsletter, security, storage, query counts); the `*.db.test.ts` files need a migrated database |
 | `npm run smoke -- http://127.0.0.1:3000` | Drives the real HTTP surface signed in: every screen, every studio endpoint, a refusal and a full content lifecycle |
 | `npm run leak-check -- http://127.0.0.1:3000` | Proves no draft or deleted record is reachable from the public site |
@@ -435,9 +435,9 @@ flowchart LR
 
 `.github/workflows/ci.yml` runs typecheck, lint, `route-check`, migrate, seed, `npm test`, build,
 `smoke` and `leak-check` against a `postgres:17-alpine` service on every pull request and every push
-to `main`, with object storage deliberately unset to prove the app runs without it. The eight further
-static checks in `npm run check` (media selection, screens, media rendering, framing selection, video,
-fonts, theme and the site URL) are not in CI, so run `npm run check` before every commit.
+to `main`, with object storage deliberately unset to prove the app runs without it, and every static
+check in `npm run check` runs there too. Run `npm run check` before every commit all the same, so a
+failure is found before a push rather than after one.
 `readme-check.yml` checks this README and every document under `docs/` (generated assets, SVG safety,
 image references, mermaid rendering and GitHub's own Markdown render).
 
@@ -558,7 +558,7 @@ Production runs `main` at the head of this history. Open items and known limits 
 |---|---|
 | The images | `docs/readme-kit/kit.json`, regenerated by `node docs/readme-kit/tools/build.mjs`; `readme-check.yml` fails if `assets/` drifts |
 | The diagrams | `readme-check.yml` renders every mermaid block here and in `docs/` with mermaid-cli |
-| Roles and ranks | `enum Role` in `prisma/schema.prisma` and the ranks in `lib/permissions.ts` |
+| Roles and ranks | `enum Role` in `prisma/contract.prisma` and the ranks in `lib/permissions.ts` |
 | Scripts and checks | `package.json` `scripts` and `.github/workflows/ci.yml` |
 | Cron schedules | `vercel.json` `crons`, `keep-warm.yml`, `newsletter-drain.yml` and the `pg_cron` jobs in `scripts/ops/newsletter-drain-cron.ts` |
 | Versions | `package.json` (`engines.node`, dependencies) and `docker-compose.yml` |

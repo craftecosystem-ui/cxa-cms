@@ -88,9 +88,8 @@ import {
  * block chose that deliberately; dropping it for failing a filter they did not think applied is a
  * disappearance with no explanation. Publication state is not theirs to override.
  *
- * PARTNERS AND FILES HAVE NO `status` COLUMN, so `liveStatusWhere()` on them would be a Prisma
- * RUNTIME error rather than a type error (contract §9 — that is exactly why there are two filter
- * functions). They gate on `isVisible` / `isPublic` + `expiresAt` instead.
+ * PARTNERS AND FILES HAVE NO `status` COLUMN, so `liveStatusWhere()` would name a column they do not
+ * have (contract §9 — that is exactly why there are two filters). They gate on `isVisible` / `isPublic` + `expiresAt` instead.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 

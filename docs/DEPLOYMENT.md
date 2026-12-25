@@ -91,28 +91,39 @@ below).
 
 ### 1.3 The install and build commands
 
-`vercel.json` installs with npm 12 (`npm install -g npm@12.2.1 && npm ci`), as CI and the Dockerfile do.
+`vercel.json` installs with npm 12 (`npm install -g npm@12.2.3 && npm ci`), as CI and the Dockerfile do.
 npm 12 runs a dependency's install scripts only where `package.json`'s `allowScripts` allows them:
-`@prisma/engines` (it fetches the schema engine `prisma migrate` runs) is allowed; `esbuild`, `prisma`
+`@prisma/engines` (it fetches the schema engine `prisma7 migrate deploy` runs) is allowed; `esbuild`, `prisma`
 and `unrs-resolver` are denied, because each works from its prebuilt optional package without its script.
 A dependency that gains an install script is skipped until somebody reviews it with
 `npm install-scripts ls` and approves or denies it — that is the point of the policy.
 
 
 ```
-prisma generate && if [ "$VERCEL_ENV" = "production" ]; then prisma migrate deploy; fi && next build
+prisma contract emit && if [ "$VERCEL_ENV" = "production" ]; then tsx scripts/ops/migrate-database.ts; fi && next build
 ```
 
 Three steps, in the only order that works. Preview builds (`release/*` pushes; no other branch builds one) skip the migrate step: a branch must never apply its migrations to the shared database before it is merged, and a preview that cannot reach the database should not block review of the code.
 
-- **`prisma generate`** — the build imports `@prisma/client`, and without the generated client it fails
-  with a message about a missing module rather than a missing generate step. The CLI reads
-  `prisma.config.ts` (Prisma 7): schema, migrations, seed, and the migration URL.
-- **`prisma migrate deploy`** — applies committed migrations and nothing else. Never `migrate dev`, which
-  will happily invent a migration from schema drift; in a build that means unreviewed DDL against a real
-  database. Putting it *before* `next build` matters: the build reads the database through
-  `generateStaticParams`, so a build against an unmigrated schema prerenders nothing and the first
-  visitor pays for every page.
+- **`prisma contract emit`** — writes `prisma/contract.json` and `prisma/contract.d.ts` from
+  `prisma/contract.prisma`, the schema. Both are committed and CI fails when they are not current, so
+  this only proves the build agrees with what was reviewed. It needs no database. There is no generated
+  client: Prisma 8 (`@prisma/orm-postgres`) reads the contract (`lib/database.ts`).
+- **`scripts/ops/migrate-database.ts`** — the deploy step, in production builds only. It reads the
+  database's state and takes one of two paths, refusing loudly on anything else:
+  - **Signed by Prisma 8** (production after its handover, docs/OPERATIONS.md §12): `prisma db migrate`
+    applies Prisma 8's planned migrations under `migrations/`.
+  - **Not signed** (production before the handover, and every new database: CI's, a fresh
+    container's): `prisma7 migrate deploy` applies the SQL history in `prisma/migrations`, `prisma db
+    sign` records the contract's hash in the `prisma` schema, and `prisma db migrate` follows. On a
+    database that already holds Prisma 7 migrations it signs only with a verified backup receipt from
+    the same run, which a Vercel build cannot have; production's handover is its own workflow.
+
+  Then `prisma db verify`: the live schema must match the contract, or the build fails. Only committed
+  migrations are ever applied — never a diff computed from drift, which in a build would be unreviewed
+  DDL against a real database. Putting the step *before* `next build` matters: the build reads the
+  database through `generateStaticParams`, so a build against an unmigrated schema prerenders nothing
+  and the first visitor pays for every page.
 - **`next build`**.
 
 `lib/prerender.ts` catches a database failure during the build and prerenders nothing rather than failing
@@ -120,9 +131,29 @@ the deploy — so a build that cannot reach the database **succeeds**, quietly, 
 repair themselves within each page's `revalidate` window. Check the build log for its warning; do not
 take a green deployment as proof the database was reachable.
 
-Prisma needs no `binaryTargets` entry in `schema.prisma`. From Prisma 7 the client has no engine at all —
-it talks to Postgres through node-postgres (`lib/prisma-adapter.ts`) — and the CLI's schema engine detects
-Vercel's Amazon Linux and the container's Debian on its own.
+**What is left of Prisma 7, and why.** Only its CLI, `@prisma/prisma7` (`prisma7`, configured by
+`prisma7.config.ts`), for the one command above, with `prisma/migrations` and `prisma/schema.prisma`, a
+stub that holds the datasource that command reads and no models. The application has no Prisma 7 code:
+no `@prisma/client`, no driver adapter, no generated client. Every new database still comes up from the
+Prisma 7 SQL history, which also holds what the contract cannot express: the `pg_trgm` extension, the
+full-text and trigram search indexes, and row-level security on every table. Two overrides in
+`package.json` exist for exact versions inside that CLI: `effect` stays on 3.x for `@prisma/config` 7.10.1,
+and `mysql2` is lifted to 3.27.0 for GHSA-f763-mv98-7rv9 (this site runs no MySQL; Prisma 8's CLI also
+pulls it). `allowScripts` lets `@prisma/engines` fetch the schema engine `prisma7 migrate deploy` runs.
+
+**A schema change.** Edit `prisma/contract.prisma`, with `@@rls` on any new model (`npm run rls-check`
+fails one without it), then `npm run prisma:generate` and `npm run prisma:plan -- <name>`, and commit the
+contract, the emitted files and the planned migration together. Until production is handed over, a
+change must ALSO ship as a Prisma 7 SQL migration in `prisma/migrations`, dated before
+`20261225090000_row_level_security_everywhere` or enabling row-level security on its own new tables,
+and the Prisma 8 baseline is planned again (`rm -rf migrations && npm run prisma:plan -- baseline`),
+because the unsigned path signs at the contract after Prisma 7 has migrated. The handover rehearsal
+(docs/OPERATIONS.md §12) then runs again. Never run `prisma7 migrate dev` or `prisma7 db push`: the stub
+has no models, so Prisma 7 would plan a migration that drops every table.
+
+Prisma needs no `binaryTargets` entry anywhere. The application's client has no engine at all — it talks
+to Postgres through node-postgres (`lib/prisma-adapter.ts`) — and Prisma 7's schema engine, which only
+`prisma7 migrate deploy` runs, detects Vercel's Amazon Linux and the container's Debian on its own.
 
 ### 1.4 Two database URLs, and why
 
@@ -131,9 +162,10 @@ DATABASE_URL         → the pooler, transaction mode                  (runtime)
 DIRECT_DATABASE_URL  → one continuous session: session mode or direct (migrations)
 ```
 
-From Prisma 7 the URLs are not in `prisma/schema.prisma`. The application connects from `DATABASE_URL`
-through the driver adapter in `lib/prisma-adapter.ts`; the CLI (`prisma migrate`) reads
-`prisma.config.ts`, which uses `DIRECT_DATABASE_URL` and falls back to `DATABASE_URL`.
+The URLs are not in any schema file. The application connects from `DATABASE_URL` through the pool
+`lib/prisma-adapter.ts` builds; both CLIs — Prisma 8's `prisma db …` (`prisma.config.ts`) and Prisma 7's
+`prisma7 migrate deploy` (`prisma7.config.ts`) — use `DIRECT_DATABASE_URL` and fall back to
+`DATABASE_URL`.
 
 **Why the runtime URL must be pooled.** Every copy of the application opens its own connection pool, and
 the platform starts copies as traffic needs them. Postgres has a fixed connection allowance, so a busy
@@ -143,11 +175,11 @@ pooler in front means the app's many short connections share a few real ones.
 **Why migrations must NOT go through it.** A transaction-mode pooler hands a connection back to the pool
 at the end of each transaction, so a session cannot rely on anything that outlives one statement. DDL
 needs exactly that: `CREATE INDEX`, advisory locks, `SET` statements and Prisma's own migration lock all
-assume one continuous session. Run `prisma migrate deploy` through a transaction pooler and it fails
+assume one continuous session. Run a migration through a transaction pooler and it fails
 part-way, or — worse — reports success on a lock it never actually held, and two concurrent builds
 migrate the same database at once.
 
-If `DIRECT_DATABASE_URL` is absent, `prisma.config.ts` falls back to the pooled URL and the studio's diagnostics
+If `DIRECT_DATABASE_URL` is absent, both CLI configurations fall back to the pooled URL and the studio's diagnostics
 panel says so. That fallback works against a plain Postgres and fails against a pooler, which is the
 single most confusing failure in this list: the same command works locally and fails in the build.
 
@@ -166,9 +198,10 @@ Every part of the first one is load-bearing:
   so however many copies of the application are running share a handful of real connections.
 - **`pgbouncer=true`** says a transaction pooler is in front. Prisma 6 needed it to stop naming its
   prepared statements, because a statement prepared on one server connection does not exist on the next
-  one the pooler lends (`prepared statement "s0" already exists`). Prisma 7's adapter names none unless
-  told to, so the parameter is now a statement of fact the adapter strips; keep it in the URL.
-- **`connection_limit=10`** is the pool *each copy* of the application keeps (the adapter's pool `max`). Prisma's generic advice
+  one the pooler lends (`prepared statement "s0" already exists`). Prisma 8 names none outside
+  `db.prepare(...)`, which the site does not use, so the parameter is now a statement of fact
+  `lib/prisma-adapter.ts` strips; keep it in the URL.
+- **`connection_limit=10`** is the pool *each copy* of the application keeps (the node-postgres pool's `max`). Prisma's generic advice
   for serverless is `1`, and **it is wrong here**: the build prerenders pages in parallel through one
   client, and the production build of 2026-09-24 12:41 UTC failed with `P2024 Timed out fetching a new
   connection from the connection pool … (connection limit: 1)`. The same commit built cleanly minutes
@@ -196,12 +229,14 @@ Every part of the first one is load-bearing:
   `&sslaccept=accept_invalid_certs` on `DATABASE_URL` (Vercel, and the repository secret for the ops
   workflows): encrypted, not verified, as before; then bundle the new root as below.
   The CLI also ships a `prod-ca-2025.crt`, a different key under the same name, which no pooler
-  presented on that date and which is not bundled. `prisma migrate deploy` runs in Prisma's own engine,
-  which does not use the adapter: `DIRECT_DATABASE_URL` stays encrypted and unverified. CI's and
+  presented on that date and which is not bundled. Prisma 8's CLI verifies against the same roots
+  (`cliConnectionString` hands it a file of them as `sslrootcert`). `prisma7 migrate deploy` runs in
+  Prisma 7's own engine, which reads neither: for that one command `DIRECT_DATABASE_URL` stays encrypted
+  and unverified. CI's and
   Docker's URLs carry no `sslmode` and connect in plain text, as before.
 - **The `DB certificate watch` workflow** (`db-ca-watch.yml`, 02:41 UTC daily, and on any pull request
   that touches `lib/prisma-adapter.ts`) opens TLS to the host of `DATABASE_URL` on its port and on 5432,
-  never logging in, and verifies the chain against the same roots the adapter trusts, read from that
+  never logging in, and verifies the chain against the same roots the application trusts, read from that
   file. Red means the pooler now presents a chain the site refuses; the annotation names the issuer,
   and the log lists every certificate's SHA-256. By hand: `node scripts/ops/check-db-ca.ts
   aws-1-ap-south-1.pooler.supabase.com:6543`.
@@ -224,7 +259,7 @@ Every part of the first one is load-bearing:
      Deploy, then take `sslaccept=accept_invalid_certs` back off `DATABASE_URL` if it was set.
 
 The second URL is the **session pooler on port 5432 of the same host**, one server connection for the
-whole session, which is what `prisma migrate deploy` needs. It is not the "direct connection" Supabase
+whole session, which is what a migration needs. It is not the "direct connection" Supabase
 also offers, `db.<project-ref>.supabase.co`: without Supabase's paid IPv4 add-on that host resolves to
 IPv6 only, and Vercel's builds and functions cannot reach IPv6. It carries none of the pool
 parameters, because a migration is one session doing one thing.

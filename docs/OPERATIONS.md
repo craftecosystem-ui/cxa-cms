@@ -133,7 +133,7 @@ nothing because no log row is ever deleted — and fix the bucket before setting
 **On Pro**, `"*/5 * * * *"` on the `publish` and `newsletter-drain` entries in `vercel.json` would
 keep time too, and `remove` would then take the `pg_cron` jobs away (`DEPLOYMENT.md` §1.7).
 
-**The publish job is a convenience, not the mechanism.** `livePublishableWhere()` compares against
+**The publish job is a convenience, not the mechanism.** `livePublishable(now)` compares against
 `now` on every read, so a scheduled article goes live at its minute even if the job has not run since
 yesterday, and a stalled job cannot leave an expired embargo readable. What the job buys is honesty in
 the studio (the status column matching reality) and an audit entry recording the transition.
@@ -199,24 +199,24 @@ worth knowing.
 | Stage | Why it exists |
 |---|---|
 | `deps` | `node_modules`, cached against the lockfile alone. |
-| `builder` | `prisma generate` then `next build`. |
-| **`migrator`** | A **separate runnable image** that keeps the Prisma CLI, the schema and `tsx`. The runtime image cannot run migrations: standalone output contains only what the *server* reaches, and all three are build-time tools it deliberately excludes. |
+| `builder` | `prisma contract emit` then `next build` (`npm run build`). |
+| **`migrator`** | A **separate runnable image** that keeps the Prisma CLIs, the schema, the migrations and `tsx`, and runs `scripts/ops/migrate-database.ts` then the seed. The runtime image cannot run migrations: standalone output contains only what the *server* reaches, and all three are build-time tools it deliberately excludes. |
 | **`runtime`** | The standalone server and nothing else. |
 
 **Debian slim, not Alpine, and that is deliberate.** Two native dependencies — `sharp` (libvips) and
-Prisma's schema engine (the binary behind `prisma migrate`; from Prisma 7 the client has no engine) — need
-builds matching the C library. On Alpine that means a musl engine and a musl sharp build; each fails at *run*
+Prisma 7's schema engine (the binary behind `prisma7 migrate deploy`, which brings a new database up from
+the SQL history; the application's client has no engine) — need builds matching the C library. On Alpine that means a musl engine and a musl sharp build; each fails at *run*
 time, and each fails with a message about an ELF header that says nothing about musl. Debian costs ~40 MB
 and removes both problems. `openssl` is installed explicitly in every stage: the schema engine links
-against it, it is absent from slim, and without it `prisma generate` succeeds while every migration fails.
+against it, it is absent from slim, and without it the engine cannot start and every migration fails.
 
-**Two copies in the runtime stage look redundant and are not:**
+**A copy in the runtime stage looks redundant and is not:** `.next/static` and `public/` are emitted
+**outside** the traced bundle. Miss them and every page returns 200 with no CSS and no JavaScript —
+which reads as a broken stylesheet, not a missing step. (There is no generated Prisma client to copy any
+more: Prisma 8 reads `prisma/contract.json`, which the bundle carries.)
 
-- `.next/static` and `public/` are emitted **outside** the traced bundle. Miss them and every page
-  returns 200 with no CSS and no JavaScript — which reads as a broken stylesheet, not a missing step.
-- `node_modules/.prisma` and `@prisma/client` are copied **explicitly**. The reason used to be Prisma 6's
-  query engine, a binary loaded by path; Prisma 7 has none (queries go through node-postgres), but the
-  generated client in `.prisma` is still reached through a require Next does not follow reliably.
+No workflow builds this image: CI tests the code the image runs, not the image. Build it by hand
+(`docker compose build`) after a change to the Dockerfile.
 
 **`output: "standalone"` is not committed.** The Dockerfile generates a wrapper that re-exports the real
 config with that one field added, so every header, redirect and image host stays in force and is
@@ -246,10 +246,10 @@ Studio → Settings, or call `POST /api/studio/reindex`. Public URLs are **store
   sequential scan — fast on a hundred rows, a timeout on a hundred thousand.
 - Nothing in the schema uses `Decimal`, on purpose: Prisma serialises it to a **string** over JSON, and
   a field typed as `number` on the client empties a dropdown the first time it is read. Keep it that way.
-- Content models are **soft-deleted**. Every read path must filter through `livePublishableWhere()` or
-  `liveStatusWhere()` from `lib/content.ts`. They are two functions rather than one because
-  `publishAt`/`unpublishAt` do not exist on every model, and referencing a missing column is a runtime
-  error, not a type error.
+- Content models are **soft-deleted**. Every read path must filter through `livePublishable(now)` from
+  `lib/content-live.ts` or `liveStatusWhere()` from `lib/content.ts`. They are two rather than one
+  because `publishAt`/`unpublishAt` do not exist on every model, and a filter must name only columns its
+  model has.
 
 ## 6. Backups
 
@@ -614,15 +614,24 @@ job changes the subject, and the role then refuses it.
 
 ### Before the handover
 
-1. The release branch is green on CI, **including the handover rehearsal**. To run it: Actions → CI →
-   Run workflow → the release branch → tick *Rehearse the Prisma 8 migration handover*.
-2. Supabase's daily backup of the day has completed: Dashboard → Database → Backups. Point-in-time
+1. The release branch is green on CI, **including the handover rehearsal**, both on the commit that will
+   be released. To run it: Actions → CI → Run workflow → the release branch → tick *Rehearse the Prisma 8
+   migration handover*.
+2. **The release branch does not move again until `main` has moved to it.** The handover signs
+   production with the contract of the commit it runs from, and Vercel's build of `main` checks the
+   database against the contract of the commit it builds. Write down the release branch's head SHA now.
+   The handover in step 1 below and `main` in step 2 must both be that SHA. If they differ in the
+   contract, the build fails at `prisma db migrate` (`MIGRATION.SIGNATURE_NOT_IN_GRAPH`) or at
+   `prisma db verify`, and the site keeps serving the previous deployment. A commit that changes no
+   schema still has the same contract, but take the same SHA anyway rather than reason about it.
+3. Supabase's daily backup of the day has completed: Dashboard → Database → Backups. Point-in-time
    recovery is **off** on this project, which is why the handover takes a backup of its own.
 
 ### The order
 
 1. **Run the handover.** Actions → *Ops - Prisma 8 handover* → Run workflow, from
-   `release/site-2026-12-24`, with action `handover` and confirm `postgres`. Leave the bucket and role
+   `release/site-2026-12-24` at the SHA written down above (the run's page shows the commit it ran; check
+   it), with action `handover` and confirm `postgres`. Leave the bucket and role
    blank to use the variables. It runs these steps in order, and each one must pass before the next:
    1. **Back production up.** A full logical dump of schema `public`, schema and data, in pg_dump's
       custom format. It is read in one exported snapshot, and every table's rows are counted in that
@@ -641,7 +650,8 @@ job changes the subject, and the role then refuses it.
       3. `prisma db migrate`;
       4. `prisma db verify`;
       5. it closes the `prisma` schema.
-2. **Then move `main` to the release.** Vercel's production build runs `migrate-database.ts` again.
+2. **Then move `main` to the release**, to that same SHA. Vercel's production build runs
+   `migrate-database.ts` again.
    It finds the database signed and applies Prisma 8's planned migrations only, which is none.
 3. **Then write the release's content, in this order.** Run each script first as a preview, without
    `--apply`, and read it through, then run it again with `--apply`. Run them from a checkout of `main`,

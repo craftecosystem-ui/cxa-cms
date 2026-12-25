@@ -122,27 +122,32 @@ measure them again:
    shows what is exactly what would one day miss an edit. Revisit if the site grows to thousands of pages
    or renders become expensive; the decision lives in one function (`refreshPublicSite`).
 
-### Prisma's `prisma-client-js` generator is deprecated in Prisma 7 — opened 2026-10-10
+### Prisma 7's CLI stays for one command, and a new database's path must move before the first Prisma 8 migration — opened 2026-12-25
 
-Prisma 7 keeps `prisma-client-js` working but deprecated in favour of `prisma-client`, which generates
-the client into the source tree. Moving means an `output` in the schema's generator block and changing
-the ~150 `from "@prisma/client"` imports to that path (and the Dockerfile's two explicit client copies).
-It was left out of the Prisma 7 upgrade to keep that change reviewable on its own; nothing else blocks it.
+The site runs on Prisma 8 (`@prisma/orm-postgres` 8.0.1; `prisma/contract.prisma` is the schema). What is
+left of Prisma 7 is its CLI, `@prisma/prisma7` 7.10.1, for `prisma7 migrate deploy` alone, with
+`prisma/migrations`, the stub `prisma/schema.prisma` and `prisma7.config.ts` (docs/DEPLOYMENT.md §1.3).
+`scripts/ops/migrate-database.ts` runs it on a database Prisma 8 has not signed: production once, at its
+handover (docs/OPERATIONS.md §12), and every new one, CI's included, which comes up from that SQL history
+and is then signed at the current contract. Two overrides exist for exact versions inside it: `effect`
+3.x for `@prisma/config` 7.10.1, and `mysql2` 3.27.0 (GHSA-f763-mv98-7rv9), which Prisma 8's CLI also
+pulls. Prisma 7 receives fixes until mid-2028.
 
-### Prisma 8 is a new ORM, so `prisma`, `@prisma/client` and `@prisma/adapter-pg` stay on 7.10.1 — opened 2026-12-24
+⚠ **This path breaks at the first Prisma 8 migration after the baseline**
+(`migrations/app/20261224T2333_baseline`). A new database migrated by Prisma 7 then has the baseline's
+schema, and `prisma db sign` at the newer contract refuses it, so CI's first step fails. Before planning
+that migration, choose one:
 
-`prisma` 8.0.1 came out on 2026-12-22 and is npm's `latest`; `@prisma/client` and `@prisma/adapter-pg`
-end at 7.10.1. Prisma 8 replaces them with the `@prisma/orm-*` packages: it reads `schema.prisma`
-through `prisma7Schema(...)`, but every query is rewritten, in one pass or route by route with both
-versions installed, and each database is signed at the deploy that moves
-([upgrade guides](https://www.prisma.io/docs/guides/upgrade-prisma-orm)). Prisma 7 receives fixes
-for 18 months from that release. The 2026-12-24 dependency upgrade kept all three on 7.10.1, the
-newest Prisma 7, and with them two overrides for exact versions inside `prisma` 7.10.1: `effect` stays
-on 3.x (`@prisma/config` pins 3.20.0 and was not built for `effect` 4) and `mysql2` is lifted from 3.24.4 to
-3.27.0 for GHSA-f763-mv98-7rv9 (first patched in 3.25.0; this site runs no MySQL). Clears it: the
-PostgreSQL guide, which also drops both overrides. The guide does not need the generator move above
-first. It replaces the generated client and, at its last step, removes `@prisma/client` and the adapter,
-so plan the two moves together.
+- sign a new database at the baseline's own contract (`migrations/snapshots/<hash>/contract.json`) and
+  let `prisma db migrate` take it from there; or
+- bring a new database up from Prisma 8's migrations alone. Move what the contract cannot express (the
+  `pg_trgm` extension, the full-text and trigram search indexes, row-level security on every table)
+  into a Prisma 8 migration of its own, then retire `@prisma/prisma7`, `prisma/migrations`, the stub and
+  both overrides. `scripts/ops/roll-back-handover.ts` and the rehearsal's previous-release check go with
+  them, since there is then no Prisma 7 release to go back to.
+
+The second option is the end state. It needs production signed first, and a rehearsal that proves a new
+database built that way matches production's structure.
 
 ### Newsletter delivery and scheduled publishing — one workflow run finishes them
 
