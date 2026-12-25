@@ -10,6 +10,7 @@ export interface CopyCitationCopy {
   label: string;
   done: string;
   failed: string;
+  lang?: "en";
 }
 
 type CopyState = "idle" | "done" | "failed";
@@ -45,11 +46,12 @@ export function CopyCitation({ copy }: { copy: CopyCitationCopy }) {
         hidden={!ready}
         onClick={onCopy}
         className="ds-btn is-gho"
+        lang={copy.lang}
       >
         {state === "done" ? <Check aria-hidden="true" className="ds-ic is-sm" /> : <Copy aria-hidden="true" className="ds-ic is-sm" />}
         {copy.label}
       </button>
-      <span role="status" className="ds-sr">
+      <span role="status" className="ds-sr" lang={copy.lang}>
         {state === "done" ? copy.done : state === "failed" ? copy.failed : ""}
       </span>
     </>

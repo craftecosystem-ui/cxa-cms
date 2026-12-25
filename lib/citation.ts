@@ -886,7 +886,7 @@ function apaCitation(
  * Style-dependent, because the three quoting styles disagree about exactly two kinds and getting
  * either wrong is the sort of error a supervisor circles in red.
  */
-function isStandaloneWork(kind: PublicationKind, style: CitationStyle): boolean {
+export function isStandaloneWork(kind: PublicationKind, style: CitationStyle): boolean {
   switch (kind) {
     case "BOOK":
     case "DATASET":

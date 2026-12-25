@@ -171,8 +171,17 @@ const fraunces = localFont({
   variable: "--font-fraunces",
   display: "swap",
   preload: false,
-  adjustFontFallback: "Times New Roman",
-  fallback: ["ui-serif", "Georgia", "Cambria", "serif"]
+  adjustFontFallback: false,
+  fallback: ["FrauncesFallback", "FrauncesFallbackNoto", "ui-serif", "Georgia", "Cambria", "serif"]
+});
+
+const frauncesItalic = localFont({
+  src: [{ path: "../fonts/fraunces-latin-var-italic.woff2", weight: "100 900", style: "italic" }],
+  variable: "--font-fraunces-italic",
+  display: "swap",
+  preload: true,
+  adjustFontFallback: false,
+  fallback: ["FrauncesFallback", "FrauncesFallbackNoto", "Georgia", "Cambria", "serif"]
 });
 
 const playfair = localFont({
@@ -270,7 +279,7 @@ const TYPE_LIBRARY = [
  * language root layout imports, so an English or studio page carries none of their `@font-face`
  * rules and none of their classes; that layout passes them in as `extraClassName`.
  */
-const fontVariableClasses = TYPE_LIBRARY.map((face) => face.variable).join(" ");
+const fontVariableClasses = [...TYPE_LIBRARY, frauncesItalic].map((face) => face.variable).join(" ");
 
 export async function rootMetadata(): Promise<Metadata> {
   const url = siteUrl();

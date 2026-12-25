@@ -667,19 +667,19 @@ html[data-script] {
 }
 
 /* The page's own face, which goes first. Assamese is Bengali script; Urdu and Kashmiri are read in Nastaliq. */
-html[data-script="Deva"] { --script-face: var(--font-noto-devanagari, "Noto Sans Devanagari"); }
-html[data-script="Beng"] { --script-face: var(--font-noto-bengali, "Noto Sans Bengali"); }
-html[data-script="Gujr"] { --script-face: var(--font-noto-gujarati, "Noto Sans Gujarati"); }
-html[data-script="Guru"] { --script-face: var(--font-noto-gurmukhi, "Noto Sans Gurmukhi"); }
-html[data-script="Orya"] { --script-face: var(--font-noto-oriya, "Noto Sans Oriya"); }
-html[data-script="Taml"] { --script-face: var(--font-noto-tamil, "Noto Sans Tamil"); }
-html[data-script="Telu"] { --script-face: var(--font-noto-telugu, "Noto Sans Telugu"); }
-html[data-script="Knda"] { --script-face: var(--font-noto-kannada, "Noto Sans Kannada"); }
-html[data-script="Mlym"] { --script-face: var(--font-noto-malayalam, "Noto Sans Malayalam"); }
-html[data-script="Mtei"] { --script-face: var(--font-noto-meetei-mayek, "Noto Sans Meetei Mayek"); }
-html[data-script="Olck"] { --script-face: var(--font-noto-ol-chiki, "Noto Sans Ol Chiki"); }
-html[data-script="Arab"] { --script-face: var(--font-noto-naskh-arabic, "Noto Naskh Arabic"); }
-html[data-script="Arab"]:is(:lang(ur), :lang(ks)) { --script-face: var(--font-noto-nastaliq-urdu, "Noto Nastaliq Urdu"); }
+html[data-script="Deva"] { --script-face: var(--font-noto-devanagari, "Noto Sans Devanagari"), var(--script-fallback, "Noto Sans Devanagari"); }
+html[data-script="Beng"] { --script-face: var(--font-noto-bengali, "Noto Sans Bengali"), var(--script-fallback, "Noto Sans Bengali"); }
+html[data-script="Gujr"] { --script-face: var(--font-noto-gujarati, "Noto Sans Gujarati"), var(--script-fallback, "Noto Sans Gujarati"); }
+html[data-script="Guru"] { --script-face: var(--font-noto-gurmukhi, "Noto Sans Gurmukhi"), var(--script-fallback, "Noto Sans Gurmukhi"); }
+html[data-script="Orya"] { --script-face: var(--font-noto-oriya, "Noto Sans Oriya"), var(--script-fallback, "Noto Sans Oriya"); }
+html[data-script="Taml"] { --script-face: var(--font-noto-tamil, "Noto Sans Tamil"), var(--script-fallback, "Noto Sans Tamil"); }
+html[data-script="Telu"] { --script-face: var(--font-noto-telugu, "Noto Sans Telugu"), var(--script-fallback, "Noto Sans Telugu"); }
+html[data-script="Knda"] { --script-face: var(--font-noto-kannada, "Noto Sans Kannada"), var(--script-fallback, "Noto Sans Kannada"); }
+html[data-script="Mlym"] { --script-face: var(--font-noto-malayalam, "Noto Sans Malayalam"), var(--script-fallback, "Noto Sans Malayalam"); }
+html[data-script="Mtei"] { --script-face: var(--font-noto-meetei-mayek, "Noto Sans Meetei Mayek"), var(--script-fallback, "Noto Sans Meetei Mayek"); }
+html[data-script="Olck"] { --script-face: var(--font-noto-ol-chiki, "Noto Sans Ol Chiki"), var(--script-fallback, "Noto Sans Ol Chiki"); }
+html[data-script="Arab"] { --script-face: var(--font-noto-naskh-arabic, "Noto Naskh Arabic"), var(--script-fallback, "Noto Naskh Arabic"); }
+html[data-script="Arab"]:is(:lang(ur), :lang(ks)) { --script-face: var(--font-noto-nastaliq-urdu, "Noto Nastaliq Urdu"), var(--script-fallback, "Noto Nastaliq Urdu"); }
 
 html[data-script] body {
   --font-sans:
@@ -958,6 +958,94 @@ html[data-script] p:not(:lang(en))::first-letter {
   descent-override: 44%;
   line-gap-override: 0%;
   unicode-range: U+627, U+62f, U+631, U+634, U+648, U+64f, U+672, U+6a9;
+}
+
+@font-face {
+  font-family: "FrauncesFallback";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("LiberationSerif"), local("Tinos"), local("Tinos-Regular");
+  font-style: normal;
+  font-weight: 100 549;
+  size-adjust: 115.24%;
+  ascent-override: 84.87%;
+  descent-override: 22.13%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "FrauncesFallback";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("LiberationSerif-Bold"), local("Tinos Bold"), local("Tinos-Bold");
+  font-style: normal;
+  font-weight: 550 900;
+  size-adjust: 115.53%;
+  ascent-override: 84.65%;
+  descent-override: 22.07%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "FrauncesFallback";
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic"), local("LiberationSerif-Italic"), local("Tinos Italic"), local("Tinos-Italic");
+  font-style: italic;
+  font-weight: 100 549;
+  size-adjust: 108.45%;
+  ascent-override: 90.18%;
+  descent-override: 23.51%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "FrauncesFallback";
+  src: local("Times New Roman Bold Italic"), local("TimesNewRomanPS-BoldItalicMT"), local("Liberation Serif Bold Italic"), local("LiberationSerif-BoldItalic"), local("Tinos Bold Italic"), local("Tinos-BoldItalic");
+  font-style: italic;
+  font-weight: 550 900;
+  size-adjust: 115.70%;
+  ascent-override: 84.53%;
+  descent-override: 22.04%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "FrauncesFallbackNoto";
+  src: local("Noto Serif"), local("Noto Serif Regular"), local("NotoSerif-Regular");
+  font-style: normal;
+  font-weight: 100 549;
+  size-adjust: 97.49%;
+  ascent-override: 100.32%;
+  descent-override: 26.16%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "FrauncesFallbackNoto";
+  src: local("Noto Serif Bold"), local("NotoSerif-Bold");
+  font-style: normal;
+  font-weight: 550 900;
+  size-adjust: 97.58%;
+  ascent-override: 100.22%;
+  descent-override: 26.13%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "FrauncesFallbackNoto";
+  src: local("Noto Serif Italic"), local("NotoSerif-Italic");
+  font-style: italic;
+  font-weight: 100 549;
+  size-adjust: 94.33%;
+  ascent-override: 103.68%;
+  descent-override: 27.03%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "FrauncesFallbackNoto";
+  src: local("Noto Serif Bold Italic"), local("NotoSerif-BoldItalic");
+  font-style: italic;
+  font-weight: 550 900;
+  size-adjust: 93.89%;
+  ascent-override: 104.16%;
+  descent-override: 27.16%;
+  line-gap-override: 0%;
 }
 
 /*
