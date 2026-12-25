@@ -170,8 +170,31 @@ interface Fixture {
  * neither: the query is the bare marker, and nothing on the site turns it into "…-draft-area" or into
  * "ZZLEAKCANARY7QX research area draft" on its own.
  */
-function leakSignatures(fixture: Fixture): string[] {
+function leakSignatures(fixture: Pick<Fixture, "detailPath" | "title">): string[] {
   return [fixture.detailPath, fixture.title];
+}
+
+const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, name: string) => {
+    if (!name.startsWith("#")) return ENTITIES[name.toLowerCase()] ?? entity;
+    const code = /^#x/i.test(name) ? Number.parseInt(name.slice(2), 16) : Number.parseInt(name.slice(1), 10);
+    return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+  });
+}
+
+function collapse(text: string): string {
+  return text.replace(/\s+/g, " ");
+}
+
+function readable(body: string): string {
+  const text = decodeEntities(body.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]*>/g, ""));
+  return `${collapse(body)}\n${collapse(text)}`;
+}
+
+function leaksIn(seen: string, fixture: Pick<Fixture, "detailPath" | "title">): string[] {
+  return leakSignatures(fixture).filter((signature) => seen.includes(collapse(signature)));
 }
 
 async function createFixtures(): Promise<Fixture[]> {
@@ -642,7 +665,7 @@ async function probeSearchSurfaces(failures: Failure[]): Promise<void> {
 
   const htmlPath = `/search?q=${CONTROL_MARKER}`;
   const html = await fetchText(htmlPath);
-  if (!html.body.includes(CONTROL_TITLE)) {
+  if (!readable(html.body).includes(collapse(CONTROL_TITLE))) {
     dead(htmlPath, `the published control record is missing from the page (status ${html.status})`);
   }
 
@@ -680,6 +703,43 @@ function countHits(body: string): number | null {
   return payload.results?.length ?? payload.suggestions?.length ?? null;
 }
 
+async function rehearseLeak(fixtures: Fixture[], failures: Failure[]): Promise<void> {
+  const path = `/search?q=${MARKER}`;
+  const fixture = fixtures.find((candidate) => !candidate.indexRow.isPublished);
+  if (fixture === undefined) {
+    failures.push({ path, detail: "no fixture is unpublished in the index, so no leak could be rehearsed" });
+    return;
+  }
+  const publish = (isPublished: boolean) =>
+    db.orm.public.SearchDocument.upsert({
+      create: { ...fixture.indexRow, isPublished },
+      update: { ...fixture.indexRow, isPublished, updatedAt: new Date() },
+      conflictOn: ["entityType", "entityId"]
+    });
+  await publish(true);
+  try {
+    const { status, body } = await fetchText(path);
+    const split = !collapse(body).includes(collapse(fixture.title));
+    const found = leaksIn(readable(body), fixture);
+    if (!found.includes(fixture.title)) {
+      failures.push({
+        path,
+        detail:
+          `${fixture.label}, published in the index for one request, was not recognised by its title ` +
+          `(status ${status}${found.length > 0 ? `; only by “${found.join("”, “")}”` : ""}), so a leaked draft ` +
+          "on this page could go unreported"
+      });
+    } else {
+      console.log(
+        `  Rehearsed a leak: ${fixture.label}, published in the index for one request, was recognised on ` +
+          `${path} by its title${split ? ", which the page splits with <mark>" : ""}.`
+      );
+    }
+  } finally {
+    await publish(false);
+  }
+}
+
 async function main(): Promise<void> {
   if (process.env.NODE_ENV === "production") {
     throw new Error(
@@ -711,8 +771,9 @@ async function main(): Promise<void> {
       // decides nothing here. A LEAKED RECORD is what is looked for instead — see ECHOES_THE_QUERY and
       // point 3 of the header.
       if (ECHOES_THE_QUERY.has(path)) {
+        const seen = readable(body);
         for (const fixture of fixtures) {
-          const found = leakSignatures(fixture).find((signature) => body.includes(signature));
+          const found = leaksIn(seen, fixture)[0];
           if (found !== undefined) {
             failures.push({
               path,
@@ -774,6 +835,8 @@ async function main(): Promise<void> {
         });
       }
     }
+
+    await rehearseLeak(fixtures, failures);
   } finally {
     // Always, even on a throw. Leaving marker rows behind would make the NEXT run report false leaks
     // and would put fictional content in a database somebody may then publish from.
@@ -808,7 +871,7 @@ async function main(): Promise<void> {
     console.log(
       `\n  PASS — the search surfaces returned the published control record, and nothing unpublished ` +
         `appeared on any of ${PUBLIC_PATHS.length} public surfaces, ${fixtures.length} detail URLs or ` +
-        `their generated social cards.\n`
+        `their generated social cards, and a draft published for one request was caught.\n`
     );
     return;
   }

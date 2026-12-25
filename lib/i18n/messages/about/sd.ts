@@ -39,5 +39,12 @@ export const sd: Translation<typeof en> = {
   telephone: "ٽيليفون",
   getInTouch: "رابطو ڪريو",
   seeMap: "نقشو ڏسو",
-  explore: "مرڪز کي ڏسو"
+  explore: "مرڪز کي ڏسو",
+  page: {
+    platesTitle: "ذخيري ۾ شامل دستڪاريون",
+    platesCta: "دستڪاريءَ جي دريافت کوليو",
+    factPeople: "مرڪز جا ماڻهو",
+    factEvents: "گذريل تقريبون",
+    everyone: "{label} · {count}"
+  }
 };

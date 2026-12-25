@@ -36,5 +36,40 @@ export const gu: Translation<typeof en> = {
     emptyFilteredText: "ટૂંકો શબ્દ શોધી જુઓ, અથવા આખી નિર્દેશિકા જોવા માટે ફિલ્ટર દૂર કરો.",
     empty: "હજી સુધી કોઈ પ્રોફાઇલ પ્રકાશિત થઈ નથી",
     emptyText: "પ્રોફાઇલ પ્રકાશિત થતાં જ લોકો અહીં દેખાવા લાગે છે."
+  },
+  person: {
+    notFound: "પ્રોફાઇલ મળી નથી",
+    notFoundText: "આ પ્રોફાઇલ ઉપલબ્ધ નથી.",
+    portrait: "{name} ની તસવીર",
+    contacts: "{name} ના સંપર્ક અને પ્રોફાઇલ",
+    email: "{name} ને ઈમેલ કરો",
+    phone: "{name} ને ટેલિફોન કરો",
+    website: "{name} ની વ્યક્તિગત સાઇટ",
+    linkedin: "{name} ની LinkedIn પ્રોફાઇલ",
+    scholar: "{name} ની Google Scholar પ્રોફાઇલ",
+    orcid: "{name} નો ORCID અભિલેખ",
+    github: "{name} ની GitHub પ્રોફાઇલ",
+    biography: "જીવનપરિચય",
+    interests: "સંશોધન રસના વિષયો",
+    publications: "પ્રકાશનો",
+    publicationsCount: {
+      one: "{count} પ્રકાશન, જેના લેખકોમાં {name} છે.",
+      other: "{count} પ્રકાશનો, જેમના લેખકોમાં {name} છે."
+    },
+    publicationsAll: "પ્રકાશનોની સૂચિમાં બધાં {count}",
+    publicationsShown: "આ સૂચિમાં {count}માંથી સૌથી તાજેતરનાં {shown} દર્શાવેલ છે.",
+    publicationsEvery: "{name} નાં બધાં પ્રકાશનો જુઓ",
+    view: "જુઓ",
+    viewFor: "પ્રકાશન: {title}",
+    projects: "પરિયોજનાઓ",
+    projectsCount: {
+      one: "{count} પરિયોજના, જેમાં {name} કાર્યરત છે.",
+      other: "{count} પરિયોજનાઓ, જેમાં {name} કાર્યરત છે."
+    },
+    projectsShown: "{count} પરિયોજનાઓમાંથી {shown} અહીં દર્શાવેલ છે.",
+    projectsEvery: "બધી પરિયોજનાઓ જુઓ",
+    talks: "વ્યાખ્યાનો અને કાર્યક્રમો",
+    talksText: "જે કાર્યક્રમોમાં {name} નું વ્યાખ્યાન હતું.",
+    talksShown: "{count} કાર્યક્રમોમાંથી સૌથી તાજેતરના {shown} અહીં દર્શાવેલ છે."
   }
 };

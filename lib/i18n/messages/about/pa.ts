@@ -39,5 +39,12 @@ export const pa: Translation<typeof en> = {
   telephone: "ਟੈਲੀਫ਼ੋਨ",
   getInTouch: "ਸੰਪਰਕ ਕਰੋ",
   seeMap: "ਨਕਸ਼ਾ ਦੇਖੋ",
-  explore: "ਕੇਂਦਰ ਨੂੰ ਜਾਣੋ"
+  explore: "ਕੇਂਦਰ ਨੂੰ ਜਾਣੋ",
+  page: {
+    platesTitle: "ਪੁਰਾਲੇਖ ਵਿੱਚ ਸ਼ਾਮਲ ਦਸਤਕਾਰੀਆਂ",
+    platesCta: "ਦਸਤਕਾਰੀ ਦੀ ਪੜਚੋਲ ਖੋਲ੍ਹੋ",
+    factPeople: "ਕੇਂਦਰ ਦੇ ਲੋਕ",
+    factEvents: "ਹੋ ਚੁੱਕੇ ਸਮਾਗਮ",
+    everyone: "{label} · {count}"
+  }
 };

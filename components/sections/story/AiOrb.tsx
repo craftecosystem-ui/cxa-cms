@@ -30,7 +30,9 @@ import type { VoicePoweredOrbProps } from "@/components/ui/voice-powered-orb";
 import { MandalaOrb } from "@/components/sections/story/MandalaOrb";
 import { prefersLessMotionNow } from "@/components/motion/gsap/runtime";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
+import { fill } from "@/lib/i18n/format";
 import { en as homeEn } from "@/lib/i18n/messages/home/en";
+import { SPEECH_FALLBACK_TAGS, SPEECH_RECOGNITION, type SpeechChoice } from "@/lib/i18n/speech";
 import { pageIsCovered, TAKEOVER_EVENT } from "@/lib/takeover";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +52,7 @@ interface MinimalSpeechRecognition {
   stop(): void;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onend: (() => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
 }
 interface SpeechCapableWindow extends Window {
   SpeechRecognition?: new () => MinimalSpeechRecognition;
@@ -74,7 +76,15 @@ function stopRecogniser(ref: { current: MinimalSpeechRecognition | null }): void
 /** The orb's own words, and the language the recogniser listens for. English unless the page hands its own. */
 export type AiOrbStrings = typeof homeEn.orb;
 
-export function AiOrb({ className, strings = homeEn.orb }: { className?: string; strings?: AiOrbStrings }) {
+export function AiOrb({
+  className,
+  strings = homeEn.orb,
+  speech = SPEECH_RECOGNITION.en
+}: {
+  className?: string;
+  strings?: AiOrbStrings;
+  speech?: SpeechChoice;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotionPreference();
 
@@ -87,6 +97,7 @@ export function AiOrb({ className, strings = homeEn.orb }: { className?: string;
   const [speaking, setSpeaking] = useState(false);
   /** The reader's words, live. Null when recognition is unsupported — a different fact from "". */
   const [transcript, setTranscript] = useState<string | null>("");
+  const [borrowed, setBorrowed] = useState(false);
   const recognitionRef = useRef<MinimalSpeechRecognition | null>(null);
   /**
    * Which press the microphone question belongs to. Bumped by every press and by unmounting, so an
@@ -110,7 +121,7 @@ export function AiOrb({ className, strings = homeEn.orb }: { className?: string;
    * orb simply never renders. The orb itself (amplitude-driven) works everywhere, so the feature
    * degrades by shedding words, not by breaking.
    */
-  const startRecognition = (): string | null => {
+  const startRecognition = (tag: string, viaFallback: boolean): string | null => {
     const speechWindow = window as SpeechCapableWindow;
     const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
     if (!Recognition) return null;
@@ -119,9 +130,8 @@ export function AiOrb({ className, strings = homeEn.orb }: { className?: string;
     recognitionRef.current = recognition;
     recognition.continuous = true;
     recognition.interimResults = true;
-    // The page's language; the recogniser auto-adapts poorly, but a wrong guess still shows the
-    // reader that it is LISTENING, which is the interaction being demonstrated.
-    recognition.lang = strings.speechLang;
+    recognition.lang = tag;
+    setBorrowed(viaFallback);
 
     recognition.onresult = (event) => {
       const last = event.results[event.results.length - 1]?.[0];
@@ -137,8 +147,12 @@ export function AiOrb({ className, strings = homeEn.orb }: { className?: string;
         }
       }
     };
-    recognition.onerror = () => {
+    recognition.onerror = (event) => {
       // "no-speech" and "aborted" arrive in normal use; the onend restart covers recovery.
+      if (event.error !== "language-not-supported" || viaFallback || !speech.fallback) return;
+      if (recognitionRef.current !== recognition) return;
+      stopRecogniser(recognitionRef);
+      setTranscript(startRecognition(SPEECH_FALLBACK_TAGS[speech.fallback], true));
     };
 
     try {
@@ -310,7 +324,11 @@ export function AiOrb({ className, strings = homeEn.orb }: { className?: string;
     }
     setListening(true);
     askForMicrophone();
-    setTranscript(startRecognition());
+    setTranscript(
+      speech.own === undefined
+        ? startRecognition(SPEECH_FALLBACK_TAGS[speech.fallback], true)
+        : startRecognition(speech.own, false)
+    );
   };
 
   const showShader = !reduce && near && !covered && Orb !== null;
@@ -386,6 +404,12 @@ export function AiOrb({ className, strings = homeEn.orb }: { className?: string;
           )}
         </button>
       }
+
+      {listening && borrowed && speech.fallback ? (
+        <p className="mt-2 text-xs text-gold-200/70">
+          {fill(strings.listeningIn, { language: strings.languages[speech.fallback] })}
+        </p>
+      ) : null}
 
       {/* One quiet line of state. `aria-live` deliberately absent — "speaking/quiet" flips with
           every sentence and a screen reader narrating that is noise (the §8 readout rule). */}

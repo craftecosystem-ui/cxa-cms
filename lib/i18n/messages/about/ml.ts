@@ -39,5 +39,12 @@ export const ml: Translation<typeof en> = {
   telephone: "ടെലിഫോൺ",
   getInTouch: "ഞങ്ങളെ ബന്ധപ്പെടുക",
   seeMap: "ഭൂപടം കാണുക",
-  explore: "കേന്ദ്രത്തെ അടുത്തറിയുക"
+  explore: "കേന്ദ്രത്തെ അടുത്തറിയുക",
+  page: {
+    platesTitle: "ശേഖരത്തിലെ കരകൗശലങ്ങൾ",
+    platesCta: "കരകൗശല പര്യവേക്ഷണം തുറക്കുക",
+    factPeople: "കേന്ദ്രത്തിലെ വ്യക്തികൾ",
+    factEvents: "നടന്ന പരിപാടികൾ",
+    everyone: "{label} · {count}"
+  }
 };

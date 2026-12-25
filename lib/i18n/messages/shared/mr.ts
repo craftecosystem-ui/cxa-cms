@@ -245,5 +245,12 @@ export const mr: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} आणखी"
+  },
+  listing: {
+    apply: "लागू करा",
+    pages: "पाने",
+    previous: "मागील",
+    next: "पुढील",
+    page: "पान {page}"
   }
 };

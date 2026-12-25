@@ -39,5 +39,12 @@ export const doi: Translation<typeof en> = {
   telephone: "टैलीफोन",
   getInTouch: "राबता करो",
   seeMap: "नक्शा दिक्खो",
-  explore: "केंदर गी जानो"
+  explore: "केंदर गी जानो",
+  page: {
+    platesTitle: "संग्रह च शिल्प",
+    platesCta: "शिल्प खोजी खोह्‌लो",
+    factPeople: "केंदर दे लोक",
+    factEvents: "पिछले कार्यक्रम",
+    everyone: "{label} · {count}"
+  }
 };

@@ -35,40 +35,22 @@
  * `renderedAt` is sent alongside it for the same window, in case the route prefers absolute times.
  */
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { PageSection } from "@/lib/models";
 import { CheckCircle2, Send, TriangleAlert } from "lucide-react";
 
 import { Reveal } from "@/components/motion";
+import { HONEYPOT_FIELD, MAX_MESSAGE, useEnquiryForm } from "@/components/sections/useEnquiryForm";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
-import { asApiClientError, post } from "@/lib/client/fetcher";
 import { fill } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localeDir, type Locale } from "@/lib/i18n/locales";
 import { en as contactEn } from "@/lib/i18n/messages/contact/en";
 import type { ContactFormSectionData } from "@/lib/sections/schema";
 import type { ContactSettings } from "@/lib/settings/schema";
 import { cn } from "@/lib/utils";
-
-/** The name of the field no human will ever see. Plausible enough that a script fills it in. */
-const HONEYPOT_FIELD = "website";
-
-/**
- * A shape test, not a validator.
- *
- * The authority is the Zod schema in the route handler (contract §9). This one exists so a missing
- * `@` is caught before a round trip, and it is deliberately permissive: every stricter regular
- * expression anybody writes rejects a real address somewhere, and refusing to send a correct message
- * is a worse failure than a bounced reply.
- */
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-const MAX_MESSAGE = 4000;
-
-type FieldName = "name" | "email" | "organisation" | "phone" | "subject" | "message";
 
 /** Every word the form prints, in the page's language. `inboxes` mirrors `ContactSubmission.formKey`. */
 export type ContactFormStrings = typeof contactEn.form;
@@ -102,139 +84,11 @@ export function ContactFormSection({
   detailsLang,
   pageDir
 }: ContactFormSectionProps) {
-  const formRef = useRef<HTMLFormElement | null>(null);
-  const confirmationRef = useRef<HTMLDivElement | null>(null);
-  const formErrorRef = useRef<HTMLParagraphElement | null>(null);
-  /**
-   * When the form appeared, set in an effect rather than during render.
-   *
-   * `Date.now()` evaluated during render runs once on the server and again in the browser, so a
-   * hidden input carrying it would differ between the prerendered HTML and the hydrated tree. An
-   * effect runs only in the browser, which is where the clock that matters is.
-   */
-  const shownAtRef = useRef<number | null>(null);
-
-  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
-  /** Bumped on every failed attempt, so a second identical failure still moves focus. */
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    shownAtRef.current = Date.now();
-  }, []);
-
-  // A failed submit must put focus on the first control that needs attention; the inline messages in
-  // `Field` are described-by rather than live, precisely so the form decides when to speak (Field.tsx).
-  useEffect(() => {
-    if (attempt === 0) return;
-    const form = formRef.current;
-    if (!form) return;
-
-    const firstInvalid = form.querySelector<HTMLElement>('[aria-invalid="true"]');
-    if (firstInvalid) {
-      firstInvalid.focus();
-      return;
-    }
-
-    // No particular field is wrong — the request itself failed. Disabling the focused submit button
-    // drops focus to `<body>` in several browsers (Button.tsx documents the same trap), which leaves a
-    // keyboard reader standing nowhere at all. Only then is focus moved, and only to the explanation.
-    if (document.activeElement === null || document.activeElement === document.body) {
-      formErrorRef.current?.focus();
-    }
-  }, [attempt]);
-
-  // The confirmation takes focus so a keyboard or screen-reader user lands on the answer rather than
-  // discovering that the form has vanished from underneath them.
-  useEffect(() => {
-    if (!sent) return;
-    confirmationRef.current?.focus();
-  }, [sent]);
-
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    // FIRST. See the header — nothing may come before this, least of all an await.
-    const entries = new FormData(event.currentTarget);
-    event.preventDefault();
-
-    if (sending) return;
-
-    const read = (field: string) => String(entries.get(field) ?? "").trim();
-
-    const values = {
-      name: read("name"),
-      email: read("email"),
-      organisation: read("organisation"),
-      phone: read("phone"),
-      subject: read("subject"),
-      message: read("message")
-    };
-
-    const nextErrors: Partial<Record<FieldName, string>> = {};
-    if (values.name.length === 0) nextErrors.name = strings.errors.nameRequired;
-    if (values.email.length === 0) {
-      nextErrors.email = strings.errors.emailRequired;
-    } else if (!EMAIL_SHAPE.test(values.email)) {
-      nextErrors.email = strings.errors.emailShape;
-    }
-    if (values.message.length === 0) {
-      nextErrors.message = strings.errors.messageRequired;
-    } else if (values.message.length > MAX_MESSAGE) {
-      nextErrors.message = fill(strings.errors.messageTooLong, { max: String(MAX_MESSAGE) });
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      setFormError(null);
-      setAttempt((count) => count + 1);
-      return;
-    }
-
-    setErrors({});
-    setFormError(null);
-    setSending(true);
-
-    const shownAt = shownAtRef.current;
-
-    try {
-      await post("/api/public/contact", {
-        ...values,
-        formKey: data.formKey,
-        locale,
-        // Carried, never judged here. See the header.
-        [HONEYPOT_FIELD]: String(entries.get(HONEYPOT_FIELD) ?? ""),
-        elapsedMs: shownAt === null ? null : Math.max(0, Date.now() - shownAt),
-        renderedAt: shownAt
-      }, {
-        // A public form is never signed in, so a 401 here would mean the route is wrong, not that a
-        // token expired. Without this the fetcher would try to refresh a session that does not exist
-        // and then navigate the reader to the studio login screen, taking their message with it.
-        retryUnauthorized: false
-      });
-
-      setSent(true);
-    } catch (thrown) {
-      const failure = asApiClientError(thrown);
-      // `message` from lib/api.ts is already a plain sentence written to be rendered verbatim.
-      setFormError(failure.message);
-
-      // Field errors from the server win over ours: it validated the values that actually arrived.
-      const serverFields = failure.fieldErrors;
-      if (serverFields) {
-        const mapped: Partial<Record<FieldName, string>> = {};
-        for (const field of ["name", "email", "organisation", "phone", "subject", "message"] as const) {
-          const first = serverFields[field]?.[0];
-          if (first) mapped[field] = first;
-        }
-        setErrors(mapped);
-      }
-
-      setAttempt((count) => count + 1);
-    } finally {
-      setSending(false);
-    }
-  };
+  const { formRef, confirmationRef, formErrorRef, errors, formError, sending, sent, onSubmit } = useEnquiryForm({
+    strings,
+    formKey: data.formKey,
+    locale
+  });
 
   const hasHeading = data.heading.trim().length > 0;
   /** Is any of the header visible? Only then does it take space above the form. */

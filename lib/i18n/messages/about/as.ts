@@ -39,5 +39,12 @@ export const as: Translation<typeof en> = {
   telephone: "টেলিফোন",
   getInTouch: "যোগাযোগ কৰক",
   seeMap: "মানচিত্ৰ চাওক",
-  explore: "কেন্দ্ৰৰ বিষয়ে জানক"
+  explore: "কেন্দ্ৰৰ বিষয়ে জানক",
+  page: {
+    platesTitle: "সংগ্ৰহৰ কাৰুশিল্প",
+    platesCta: "কাৰুশিল্প অন্বেষণ খোলক",
+    factPeople: "কেন্দ্ৰৰ ব্যক্তিসকল",
+    factEvents: "আয়োজিত অনুষ্ঠান",
+    everyone: "{label} · {count}"
+  }
 };

@@ -72,6 +72,7 @@ import { CraftPhoto } from "@/components/site/CraftPhoto";
 import { fill } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
+import { SPEECH_RECOGNITION } from "@/lib/i18n/speech";
 import { craftImage, type CraftImage } from "@/lib/media/craft-imagery";
 import { craftSheet, type CraftSheet } from "@/lib/media/craft-sheets";
 import { cn } from "@/lib/utils";
@@ -1051,7 +1052,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                     it, and listens only when invited (AiOrb owns the microphone ethics and the
                     frame economy — see its header). */}
                 <Reveal>
-                  <AiOrb className="mx-auto" {...(english ? { strings: orb } : {})} />
+                  <AiOrb className="mx-auto" speech={SPEECH_RECOGNITION[locale]} {...(english ? { strings: orb } : {})} />
                 </Reveal>
                 <Reveal delay={0.06}>
                   <p className={cn(KICKER, "mt-8")}>{story.craftAi}</p>

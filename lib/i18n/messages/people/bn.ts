@@ -36,5 +36,40 @@ export const bn: Translation<typeof en> = {
     emptyFilteredText: "আরও ছোট শব্দে খুঁজে দেখুন, অথবা পুরো তালিকা দেখতে ফিল্টারগুলি সরান।",
     empty: "এখনও কোনও প্রোফাইল প্রকাশিত হয়নি",
     emptyText: "প্রোফাইল প্রকাশিত হলেই ব্যক্তিরা এখানে দেখা যান।"
+  },
+  person: {
+    notFound: "প্রোফাইল পাওয়া যায়নি",
+    notFoundText: "এই প্রোফাইলটি পাওয়া যাচ্ছে না।",
+    portrait: "{name}-এর প্রতিকৃতি",
+    contacts: "{name}: যোগাযোগ ও প্রোফাইল",
+    email: "{name}-কে ইমেল করুন",
+    phone: "{name}-কে ফোন করুন",
+    website: "{name}-এর ব্যক্তিগত সাইট",
+    linkedin: "{name}-এর LinkedIn প্রোফাইল",
+    scholar: "{name}-এর Google Scholar প্রোফাইল",
+    orcid: "{name}-এর ORCID নথি",
+    github: "{name}-এর GitHub প্রোফাইল",
+    biography: "পরিচিতি",
+    interests: "গবেষণার আগ্রহ",
+    publications: "প্রকাশনা",
+    publicationsCount: {
+      one: "{count}টি প্রকাশনা, যার লেখকদের মধ্যে {name} আছেন।",
+      other: "{count}টি প্রকাশনা, যেগুলির লেখকদের মধ্যে {name} আছেন।"
+    },
+    publicationsAll: "প্রকাশনার তালিকায় সব {count}টি",
+    publicationsShown: "এই তালিকায় মোট {count}টির মধ্যে সবচেয়ে সাম্প্রতিক {shown}টি আছে।",
+    publicationsEvery: "{name}-এর সব প্রকাশনা দেখুন",
+    view: "দেখুন",
+    viewFor: "প্রকাশনা: {title}",
+    projects: "প্রকল্প",
+    projectsCount: {
+      one: "{count}টি প্রকল্প, যাতে {name} কাজ করেন।",
+      other: "{count}টি প্রকল্প, যেগুলিতে {name} কাজ করেন।"
+    },
+    projectsShown: "মোট {count}টি প্রকল্পের মধ্যে {shown}টি দেখানো হচ্ছে।",
+    projectsEvery: "সব প্রকল্প দেখুন",
+    talks: "বক্তৃতা ও অনুষ্ঠান",
+    talksText: "যেসব অনুষ্ঠানে {name} বক্তৃতা দিয়েছেন।",
+    talksShown: "মোট {count}টি অনুষ্ঠানের মধ্যে সবচেয়ে সাম্প্রতিক {shown}টি দেখানো হচ্ছে।"
   }
 };

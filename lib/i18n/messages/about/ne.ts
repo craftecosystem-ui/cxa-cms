@@ -39,5 +39,12 @@ export const ne: Translation<typeof en> = {
   telephone: "टेलिफोन",
   getInTouch: "सम्पर्क गर्नुहोस्",
   seeMap: "नक्सा हेर्नुहोस्",
-  explore: "केन्द्रबारे जान्नुहोस्"
+  explore: "केन्द्रबारे जान्नुहोस्",
+  page: {
+    platesTitle: "संग्रहका हस्तकलाहरू",
+    platesCta: "हस्तकला अन्वेषक खोल्नुहोस्",
+    factPeople: "केन्द्रका व्यक्तिहरू",
+    factEvents: "सम्पन्न कार्यक्रमहरू",
+    everyone: "{label} · {count}"
+  }
 };

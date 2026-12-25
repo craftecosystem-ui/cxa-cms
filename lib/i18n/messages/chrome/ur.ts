@@ -78,7 +78,19 @@ export const ur: Translation<typeof en> = {
       "/credits": "تصاویر بشکریہ"
     },
     allRightsReserved: "جملہ حقوق محفوظ ہیں۔",
-    builtInHouse: "مرکز میں ہی تیار کردہ اور مرکز ہی کے زیرِ انتظام۔"
+    builtInHouse: "مرکز میں ہی تیار کردہ اور مرکز ہی کے زیرِ انتظام۔",
+    newsletterEyebrow: "نیوز لیٹر",
+    newsletterTitle: "سال میں چند خطوط۔",
+    newsletterNote: "مرکز نے کیا درج کیا، کیا شائع کیا اور کیا بحال کیا۔ اس کے سوا کچھ نہیں۔",
+    newsletterQuiet: "تصدیق کے لیے ایک ای میل۔ نیوز لیٹر بند کرنے کے لیے ایک کلک، ہر خط میں۔",
+    subscribe: "سبسکرائب کریں",
+    write: "مرکز کو لکھیں",
+    socialLabel: "دیگر ذرائع پر مرکز",
+    partnersHeading: "شراکت دار ادارہ",
+    partnerName: "دفتر ترقیاتی کمشنر (دستکاری)",
+    partnerLine: "دفتر ترقیاتی کمشنر (دستکاری)، ٹیکسٹائل کی وزارت، حکومت ہند",
+    copyright: "© {year} {name}، آئی آئی ٹی کھڑگپور۔",
+    homeLabel: "{name}، ہوم"
   },
   announcement: {
     region: "اعلان",

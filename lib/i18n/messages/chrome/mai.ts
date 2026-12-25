@@ -78,7 +78,19 @@ export const mai: Translation<typeof en> = {
       "/credits": "छायाचित्र साभार"
     },
     allRightsReserved: "सर्वाधिकार सुरक्षित।",
-    builtInHouse: "केंद्रमे बनाओल आ संचालित।"
+    builtInHouse: "केंद्रमे बनाओल आ संचालित।",
+    newsletterEyebrow: "न्यूजलेटर",
+    newsletterTitle: "सालमे किछुए पत्र।",
+    newsletterNote: "केंद्र की दर्ज कएलक, की प्रकाशित कएलक आ की पुनर्स्थापित कएलक। आन किछु नहि।",
+    newsletterQuiet: "पुष्टिक लेल एकटा ईमेल। न्यूजलेटर बन्न करबाक लेल एक क्लिक, प्रत्येक पत्रमे।",
+    subscribe: "सदस्यता लिअ",
+    write: "केंद्रकेँ लिखू",
+    socialLabel: "आन माध्यम पर केंद्र",
+    partnersHeading: "सहयोगी संस्था",
+    partnerName: "विकास आयुक्त (हस्तशिल्प)क कार्यालय",
+    partnerLine: "विकास आयुक्त (हस्तशिल्प)क कार्यालय, वस्त्र मंत्रालय, भारत सरकार",
+    copyright: "© {year} {name}, आईआईटी खड़गपुर।",
+    homeLabel: "{name}, मुख्य पृष्ठ"
   },
   announcement: {
     region: "घोषणा",

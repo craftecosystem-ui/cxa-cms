@@ -36,5 +36,40 @@ export const or: Translation<typeof en> = {
     emptyFilteredText: "ଛୋଟ ଶବ୍ଦରେ ସନ୍ଧାନ କରି ଦେଖନ୍ତୁ, କିମ୍ବା ସମ୍ପୂର୍ଣ୍ଣ ନିର୍ଦ୍ଦେଶିକା ଦେଖିବା ପାଇଁ ଫିଲ୍ଟରଗୁଡ଼ିକ ହଟାନ୍ତୁ।",
     empty: "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ପ୍ରୋଫାଇଲ ପ୍ରକାଶିତ ହୋଇନାହିଁ",
     emptyText: "ପ୍ରୋଫାଇଲ ପ୍ରକାଶିତ ହେବା ମାତ୍ରେ ବ୍ୟକ୍ତିମାନେ ଏଠାରେ ଦେଖାଯିବେ।"
+  },
+  person: {
+    notFound: "ପ୍ରୋଫାଇଲ ମିଳିଲା ନାହିଁ",
+    notFoundText: "ଏହି ପ୍ରୋଫାଇଲ ଉପଲବ୍ଧ ନାହିଁ।",
+    portrait: "{name}ଙ୍କ ପ୍ରତିକୃତି",
+    contacts: "{name}ଙ୍କ ଯୋଗାଯୋଗ ଏବଂ ପ୍ରୋଫାଇଲ",
+    email: "{name}ଙ୍କୁ ଇମେଲ ପଠାନ୍ତୁ",
+    phone: "{name}ଙ୍କୁ ଟେଲିଫୋନ କରନ୍ତୁ",
+    website: "{name}ଙ୍କ ବ୍ୟକ୍ତିଗତ ୱେବସାଇଟ",
+    linkedin: "{name}ଙ୍କ LinkedIn ପ୍ରୋଫାଇଲ",
+    scholar: "{name}ଙ୍କ Google Scholar ପ୍ରୋଫାଇଲ",
+    orcid: "{name}ଙ୍କ ORCID ଅଭିଲେଖ",
+    github: "{name}ଙ୍କ GitHub ପ୍ରୋଫାଇଲ",
+    biography: "ଜୀବନୀ",
+    interests: "ଗବେଷଣା ଆଗ୍ରହ",
+    publications: "ପ୍ରକାଶନ",
+    publicationsCount: {
+      one: "{count}ଟି ପ୍ରକାଶନ, ଯେଉଁଥିରେ {name} ଜଣେ ଲେଖକ ଭାବରେ ଅଛନ୍ତି।",
+      other: "{count}ଟି ପ୍ରକାଶନ, ଯେଉଁଥିରେ {name} ଜଣେ ଲେଖକ ଭାବରେ ଅଛନ୍ତି।"
+    },
+    publicationsAll: "ପ୍ରକାଶନ ସୂଚୀରେ ସମସ୍ତ {count}ଟି",
+    publicationsShown: "ଏହି ତାଲିକାରେ {count}ଟି ମଧ୍ୟରୁ ସର୍ବଶେଷ {shown}ଟି ଦେଖାଯାଉଛି।",
+    publicationsEvery: "{name}ଙ୍କ ସମସ୍ତ ପ୍ରକାଶନ ଦେଖନ୍ତୁ",
+    view: "ଦେଖନ୍ତୁ",
+    viewFor: "ପ୍ରକାଶନ: {title}",
+    projects: "ପ୍ରକଳ୍ପ",
+    projectsCount: {
+      one: "{count}ଟି ପ୍ରକଳ୍ପ, ଯେଉଁଥିରେ {name} କାମ କରନ୍ତି।",
+      other: "{count}ଟି ପ୍ରକଳ୍ପ, ଯେଉଁଥିରେ {name} କାମ କରନ୍ତି।"
+    },
+    projectsShown: "{count}ଟି ପ୍ରକଳ୍ପ ମଧ୍ୟରୁ {shown}ଟି ଦେଖାଯାଉଛି।",
+    projectsEvery: "ସମସ୍ତ ପ୍ରକଳ୍ପ ଦେଖନ୍ତୁ",
+    talks: "ବକ୍ତୃତା ଏବଂ କାର୍ଯ୍ୟକ୍ରମ",
+    talksText: "ଯେଉଁସବୁ କାର୍ଯ୍ୟକ୍ରମରେ {name} ବକ୍ତୃତା ଦେଇଥିଲେ।",
+    talksShown: "{count}ଟି କାର୍ଯ୍ୟକ୍ରମ ମଧ୍ୟରୁ ସର୍ବଶେଷ {shown}ଟି ଦେଖାଯାଉଛି।"
   }
 };

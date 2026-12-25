@@ -39,5 +39,12 @@ export const mai: Translation<typeof en> = {
   telephone: "टेलीफोन",
   getInTouch: "संपर्क करू",
   seeMap: "मानचित्र देखू",
-  explore: "केंद्रकेँ जानू"
+  explore: "केंद्रकेँ जानू",
+  page: {
+    platesTitle: "संग्रहमे शिल्प",
+    platesCta: "शिल्प अन्वेषक खोलू",
+    factPeople: "केंद्रक लोक",
+    factEvents: "पछिला कार्यक्रम",
+    everyone: "{label} · {count}"
+  }
 };

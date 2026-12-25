@@ -39,5 +39,12 @@ export const te: Translation<typeof en> = {
   telephone: "టెలిఫోన్",
   getInTouch: "మమ్మల్ని సంప్రదించండి",
   seeMap: "మ్యాప్ చూడండి",
-  explore: "కేంద్రాన్ని తెలుసుకోండి"
+  explore: "కేంద్రాన్ని తెలుసుకోండి",
+  page: {
+    platesTitle: "భాండాగారంలోని హస్తకళలు",
+    platesCta: "హస్తకళల అన్వేషణను తెరవండి",
+    factPeople: "కేంద్రంలోని వ్యక్తులు",
+    factEvents: "జరిగిన కార్యక్రమాలు",
+    everyone: "{label} · {count}"
+  }
 };

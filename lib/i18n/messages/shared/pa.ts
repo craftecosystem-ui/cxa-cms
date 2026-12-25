@@ -245,5 +245,12 @@ export const pa: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} ਹੋਰ"
+  },
+  listing: {
+    apply: "ਲਾਗੂ ਕਰੋ",
+    pages: "ਪੰਨੇ",
+    previous: "ਪਿਛਲਾ",
+    next: "ਅਗਲਾ",
+    page: "ਪੰਨਾ {page}"
   }
 };

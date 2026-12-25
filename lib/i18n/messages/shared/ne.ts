@@ -245,5 +245,12 @@ export const ne: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} थप"
+  },
+  listing: {
+    apply: "लागू गर्नुहोस्",
+    pages: "पृष्ठहरू",
+    previous: "अघिल्लो",
+    next: "अर्को",
+    page: "पृष्ठ {page}"
   }
 };

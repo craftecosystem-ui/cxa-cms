@@ -39,5 +39,12 @@ export const sa: Translation<typeof en> = {
   telephone: "दूरभाषः",
   getInTouch: "सम्पर्कं करोतु",
   seeMap: "मानचित्रं पश्यतु",
-  explore: "केन्द्रविषये जानातु"
+  explore: "केन्द्रविषये जानातु",
+  page: {
+    platesTitle: "संग्रहस्थाः हस्तकलाः",
+    platesCta: "हस्तकला-अन्वेषकम् उद्घाटयतु",
+    factPeople: "केन्द्रस्य जनाः",
+    factEvents: "सम्पन्नाः कार्यक्रमाः",
+    everyone: "{label} · {count}"
+  }
 };

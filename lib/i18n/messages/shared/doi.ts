@@ -245,5 +245,12 @@ export const doi: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} होर"
+  },
+  listing: {
+    apply: "लागू करो",
+    pages: "सफे",
+    previous: "पिछला",
+    next: "अगला",
+    page: "सफा {page}"
   }
 };

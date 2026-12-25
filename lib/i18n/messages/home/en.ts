@@ -140,6 +140,7 @@ export const en = {
     listening: "Listening. Say something.",
     noRecogniser:
       "It is listening and the orb is turning, but this browser has no speech recogniser, so the words cannot be shown. Firefox has never had one, and Brave removes it deliberately rather than send your microphone to Google. Chrome, Edge or Safari will show them.",
-    speechLang: "en-IN"
+    listeningIn: "Listening in {language}",
+    languages: { hi: "Hindi", ur: "Urdu", bn: "Bengali", en: "English" }
   }
 };
