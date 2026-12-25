@@ -462,8 +462,7 @@ const STUDIO_GET_ENDPOINTS = [
   "/api/studio/templates",
   // Added with newsletter issues. `issues/[id]` would swallow a missing collection route, so only a
   // request proves this one exists.
-  "/api/studio/newsletter/issues",
-  "/api/studio/edit-link?path=%2F"
+  "/api/studio/newsletter/issues"
 ];
 
 /**
@@ -1166,25 +1165,6 @@ async function main(): Promise<void> {
         const { status } = await pending;
         check(status === 403, what, `expected 403, got ${status}`);
       }
-
-      const editLink = await request(`/api/studio/edit-link?path=${encodeURIComponent(`/projects/${tag}-vertical-in-project`)}`, {
-        jar: contributor
-      });
-      check(
-        editLink.status === 200 && (editLink.json as { href?: string } | null)?.href === `/studio/projects/${ownId}`,
-        "edit link resolves the contributor's own project",
-        `got ${editLink.status} ${editLink.text.slice(0, 120)}`
-      );
-      const outsideLink = await request(`/api/studio/edit-link?path=${encodeURIComponent(`/projects/${outsideProject.slug}`)}`, {
-        jar: contributor
-      });
-      check(
-        outsideLink.status === 200 && (outsideLink.json as { href?: unknown } | null)?.href === null,
-        "edit link withheld outside the contributor's area",
-        `got ${outsideLink.status} ${outsideLink.text.slice(0, 120)}`
-      );
-      const anonymousLink = await request("/api/studio/edit-link?path=%2F");
-      check(anonymousLink.status === 401, "edit link needs a session", `expected 401, got ${anonymousLink.status}`);
 
       const viewer = new Jar();
       await request("/api/auth/login", { method: "POST", jar: viewer, body: { email: VIEWER_EMAIL, password: LOW_PASSWORD } });

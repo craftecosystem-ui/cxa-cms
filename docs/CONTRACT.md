@@ -25,13 +25,6 @@ behind it. Two audiences, two completely different experiences:
 **No visible link points from the public site to the studio for a visitor.** The studio is reached by
 typing `/studio` or `/console`, by `Ctrl+Shift+A`, or by clicking the footer wordmark seven times.
 
-One exception, for signed-in studio users only: `components/site/EditInStudio.tsx`. After the page has
-loaded, and only when the non-HttpOnly `cxa_session_hint` cookie is present, it asks
-`GET /api/studio/edit-link?path=…` once. That route re-reads the session and answers with the editor of
-the record the page shows, if this user may edit it, or the studio home on a page that shows no record.
-The link is drawn by the browser alone. The server HTML never contains it, so a cached page is the same
-for everybody, and a visitor with no hint cookie makes no request at all.
-
 ---
 
 ## 1. Non-negotiables
