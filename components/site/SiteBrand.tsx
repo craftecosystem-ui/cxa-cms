@@ -212,7 +212,7 @@ export function SiteBrand({
 
       <span className="flex min-w-0 flex-col">
         {variant === "header" ? (
-          <span lang={nameLang} className="font-display text-[clamp(0.65625rem,2.95vw,0.8125rem)] font-semibold leading-[1.15] tracking-tight [text-wrap:balance] sm:text-[0.9375rem] sm:leading-tight">
+          <span lang={nameLang} className="font-display text-[clamp(0.65625rem,calc(8.7vw_-_20.2px),0.84375rem)] font-semibold leading-[1.1] tracking-tight [text-wrap:balance] sm:text-[0.9375rem] sm:leading-tight">
             {wordmark(branding.siteName)}
           </span>
         ) : (

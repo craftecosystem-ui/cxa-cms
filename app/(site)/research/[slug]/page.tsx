@@ -8,7 +8,7 @@ import type { JsonValue } from "@prisma/orm-framework/contract";
 import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { ArrowRight, ArrowUpRight, FlaskConical } from "lucide-react";
 
-import { RichText, type RichTextStrings } from "@/components/RichText";
+import { RichText } from "@/components/RichText";
 import { AreaCountPills } from "@/components/site/ds/AreaCountPills";
 import { MediaFrame } from "@/components/site/ds/MediaFrame";
 import { StageHero } from "@/components/site/ds/NightStage";
@@ -19,9 +19,10 @@ import { db } from "@/lib/db";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, plural } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE, isRtl, localizeHref, type Locale } from "@/lib/i18n/locales";
-import { englishFallback, getMessages, type MessageKey, type Messages } from "@/lib/i18n/messages";
+import { localizeHref, type Locale } from "@/lib/i18n/locales";
+import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
+import { richTextStrings, voiceOf } from "@/lib/i18n/voice";
 import { kalaVigyanHref } from "@/lib/kalavigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
@@ -91,27 +92,6 @@ export async function generateMetadata({ params }: AreaPageProps): Promise<Metad
   });
 }
 
-interface Voice {
-  lang: "en" | undefined;
-  dir: "ltr" | undefined;
-  frame: "" | undefined;
-}
-
-function voiceOf(locale: Locale, english: boolean): Voice {
-  if (!english || locale === DEFAULT_LOCALE) return { lang: undefined, dir: undefined, frame: undefined };
-  return { lang: "en", dir: isRtl(locale) ? "ltr" : undefined, frame: "" };
-}
-
-function richTextStrings(locale: Locale, messages: Messages): RichTextStrings | undefined {
-  if (locale === DEFAULT_LOCALE) return undefined;
-  const shared = messages.shared;
-  return {
-    ...shared.richText,
-    opensInNewTab: shared.blocks.opensInNewTab,
-    video: { ...shared.video, opensInNewTab: shared.blocks.opensInNewTab }
-  };
-}
-
 export default async function ResearchAreaPage({ params }: AreaPageProps) {
   const { slug } = await params;
   const locale = getRequestLocale();
@@ -162,14 +142,28 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
     else peopleById.set(row.personId, { person: row.person, projectCount: 1, role: null });
   }
   const englishPeople = [...peopleById.values()];
-  const translatedPeople = await translateRecords(
-    locale,
-    englishPeople.map(({ person }) => person),
-    RECORD_FIELDS.person
-  );
+  const [translatedPeople, translatedRoles] = await Promise.all([
+    translateRecords(
+      locale,
+      englishPeople.map(({ person }) => person),
+      RECORD_FIELDS.person
+    ),
+    translateRecords(
+      locale,
+      englishPeople.map(({ role }) => ({ role: role ?? "" })),
+      RECORD_FIELDS.projectMember
+    )
+  ]);
   const people = englishPeople.map((entry, index) => {
     const translated = translatedPeople[index];
-    return { ...entry, person: translated?.value ?? entry.person, english: translated ? !translated.translated : false };
+    const role = translatedRoles[index];
+    return {
+      ...entry,
+      person: translated?.value ?? entry.person,
+      english: translated ? !translated.translated : false,
+      role: entry.role ? (role?.value.role ?? entry.role) : null,
+      roleEnglish: role ? !role.translated : false
+    };
   });
 
   const position = allAreas.findIndex((other) => other.id === area.id);
@@ -210,14 +204,14 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
         ]}
         eyebrow={<span lang={lang("research.area.eyebrow")}>{fill(text.area.eyebrow, { number })}</span>}
         title={
-          <span lang={record.lang} dir={record.dir} data-lang-frame={record.frame}>
+          <span {...record}>
             {area.title}
           </span>
         }
         titleId={titleId}
         deck={
           area.summary ? (
-            <span lang={record.lang} dir={record.dir} data-lang-frame={record.frame}>
+            <span {...record}>
               {area.summary}
             </span>
           ) : undefined
@@ -250,7 +244,7 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
         <section className="ds-band">
           <div className="ds-wrap ds-grid is-top">
             {hasBody ? (
-              <div className="ds-c7 ds-area-body" lang={bodyVoice.lang} dir={bodyVoice.dir} data-lang-frame={bodyVoice.frame}>
+              <div className="ds-c7 ds-area-body" {...bodyVoice}>
                 <RichText value={body} variant="ds" strings={richTextStrings(locale, messages)} />
               </div>
             ) : null}
@@ -261,7 +255,7 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
                     <p className="ds-eyebrow" lang={lang("research.area.atAGlance")}>
                       {text.area.atAGlance}
                     </p>
-                    <dl className="ds-kv" lang={bodyVoice.lang} dir={bodyVoice.dir} data-lang-frame={bodyVoice.frame}>
+                    <dl className="ds-kv" {...bodyVoice}>
                       {glance.facts.map((fact) => (
                         <Fragment key={fact.label}>
                           <dt>{fact.label}</dt>
@@ -305,9 +299,9 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
               titleId={peopleId}
             />
             <ul className="ds-pgrid" role="list">
-              {people.map(({ person, projectCount, role, english }, index) => {
+              {people.map(({ person, projectCount, role, english, roleEnglish }, index) => {
                 const voice = voiceOf(locale, english);
-                const roleVoice = voiceOf(locale, true);
+                const roleVoice = voiceOf(locale, roleEnglish);
                 return (
                   <li key={person.id}>
                     <Link className="ds-pcard" href={localizeHref(`/people/${person.slug}`, locale)}>
@@ -328,12 +322,12 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
                       <div className="ds-stack ds-g4">
                         <h3 className="ds-nm">{person.name}</h3>
                         {person.designation ? (
-                          <span className="ds-rl is-r1" lang={voice.lang} dir={voice.dir} data-lang-frame={voice.frame}>
+                          <span className="ds-rl is-r1" {...voice}>
                             {person.designation}
                           </span>
                         ) : null}
                         {role ? (
-                          <span className="ds-rl" lang={roleVoice.lang} dir={roleVoice.dir} data-lang-frame={roleVoice.frame}>
+                          <span className="ds-rl" {...roleVoice}>
                             {role}
                           </span>
                         ) : null}
@@ -410,11 +404,11 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
                         <span className="ds-area-n" lang={lang("research.index.area")}>
                           {fill(text.index.area, { number: String(other.number).padStart(2, "0") })}
                         </span>
-                        <h3 id={cardTitleId} className="ds-h3" lang={voice.lang} dir={voice.dir} data-lang-frame={voice.frame}>
+                        <h3 id={cardTitleId} className="ds-h3" {...voice}>
                           {other.title}
                         </h3>
                         {other.summary ? (
-                          <p className="ds-p ds-muted" lang={voice.lang} dir={voice.dir} data-lang-frame={voice.frame}>
+                          <p className="ds-p ds-muted" {...voice}>
                             {other.summary}
                           </p>
                         ) : null}
