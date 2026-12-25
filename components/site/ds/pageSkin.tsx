@@ -40,7 +40,7 @@ function Button({ block, cta, tone, small, locale }: { block: SkinBlock; cta: Ct
   return (
     <Link className={cn("ds-btn", tone === "pri" ? "is-pri" : "is-gho", small && "is-sm")} href={target}>
       {words(block, cta.label)}
-      {tone === "pri" ? <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" /> : null}
+      {tone === "pri" && !small ? <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" /> : null}
     </Link>
   );
 }
@@ -126,7 +126,7 @@ function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayl
         mandala="page"
         copyFrame={blockFrame(block)}
       >
-        {data.showStory ? <StoryInvite className="ds-after-h1" words={text.home.story} locale={context.locale} /> : null}
+        {data.showStory ? <StoryInvite className="ds-after-h1 ds-story-invite" words={text.home.story} locale={context.locale} /> : null}
       </StageHero>
     </div>
   );
@@ -270,7 +270,7 @@ function Callout({ block, data, locale }: { block: SkinBlock; data: SectionPaylo
           {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
           <h2 className="ds-h4">{words(block, data.heading)}</h2>
           {body ? <p className="ds-p ds-muted">{body}</p> : null}
-          <div className={cn("ds-btn-row", rowAlign(data.alignment))}>
+          <div className={cn("ds-btn-row is-hug", rowAlign(data.alignment))}>
             <Button block={block} cta={data.primaryCta} tone="pri" small locale={locale} />
             <Button block={block} cta={data.secondaryCta} tone="gho" small locale={locale} />
           </div>
@@ -460,7 +460,7 @@ function bandCells(band: readonly Keyed[]): ReactNode[] {
     if (first && last) {
       const split = side && last.head && last.tail ? last : null;
       cells.push(
-        <div key={`col-${first.key}`} className="ds-c7 ds-cms-col">
+        <div key={`col-${first.key}`} className={cn("ds-c7 ds-cms-col", split && "ds-cms-lead")}>
           {split ? [...column.slice(0, -1).map((piece) => piece.node), split.head] : column.map((piece) => piece.node)}
         </div>
       );

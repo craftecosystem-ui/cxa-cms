@@ -552,6 +552,8 @@ function LandingCornerMarks() {
           <img
             src={DC_HANDICRAFTS.src}
             alt=""
+            loading="lazy"
+            decoding="async"
             width={DC_HANDICRAFTS.width}
             height={DC_HANDICRAFTS.height}
             className="h-7 w-auto"

@@ -179,7 +179,7 @@ const frauncesItalic = localFont({
   src: [{ path: "../fonts/fraunces-latin-var-italic.woff2", weight: "100 900", style: "italic" }],
   variable: "--font-fraunces-italic",
   display: "swap",
-  preload: true,
+  preload: false,
   adjustFontFallback: false,
   fallback: ["FrauncesFallback", "FrauncesFallbackNoto", "Georgia", "Cambria", "serif"]
 });

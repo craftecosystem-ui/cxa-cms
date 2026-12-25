@@ -1216,11 +1216,11 @@ function SheetPlate({
   className,
   fillet,
   strings,
-  preload = false
+  urgent = false
 }: {
   sheet: CraftSheet;
   sizes: string;
-  preload?: boolean;
+  urgent?: boolean;
   className?: string;
   strings: HeroStrings;
   /** The gold hairline, for the plate the eye is meant to land on first. */
@@ -1272,7 +1272,8 @@ function SheetPlate({
           sizes={sizes}
           placeholder="blur"
           blurDataURL={sheet.blurDataUrl}
-          preload={preload}
+          fetchPriority={urgent ? "high" : undefined}
+          loading={urgent ? "eager" : undefined}
           className="h-auto w-full"
         />
       </div>
@@ -1335,8 +1336,8 @@ function SheetPlates({ principal, inset, side, reduce, entrance, className, stri
         sheet={principal}
         strings={strings}
         fillet
-        preload
-        sizes="(min-width: 1024px) 38vw, (min-width: 640px) 30rem, 90vw"
+        urgent
+        sizes="(min-width: 1024px) 38vw, (min-width: 640px) 30rem, 80vw"
         className={cn("w-[94%] max-w-[min(30rem,58vh)]", PRINCIPAL_PULL[side])}
       />
 

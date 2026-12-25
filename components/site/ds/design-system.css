@@ -3600,7 +3600,15 @@
   }
 
   .ds-cms-between > .ds-cms-pic {
-    max-inline-size: none;
+    max-inline-size: 48rem;
+  }
+
+  .ds-story-invite button {
+    text-align: start;
+  }
+
+  .ds-story-invite button > span:last-child {
+    white-space: nowrap;
   }
 
   .ds-cms-who {
@@ -4818,6 +4826,10 @@
       align-items: stretch;
     }
 
+    .ds-btn-row.is-hug > .ds-btn {
+      flex: 0 0 auto;
+    }
+
     .ds-btn-row.is-stack .ds-btn {
       width: 100%;
     }
@@ -5218,6 +5230,10 @@
 
     .ds-cms-tail {
       margin-block-start: 0;
+    }
+
+    .ds-cms-lead {
+      margin-block-end: 18px;
     }
 
     .ds-reg {
