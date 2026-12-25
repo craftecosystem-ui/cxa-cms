@@ -17,6 +17,8 @@ interface Geometry {
   lead: number;
   trail: number;
   block: number;
+  clamped: boolean;
+  sign: number;
 }
 
 interface Box {
@@ -43,7 +45,9 @@ export interface PillCollapseRefs {
   pill: RefObject<HTMLDivElement | null>;
   glass: RefObject<HTMLSpanElement | null>;
   strip: RefObject<HTMLDivElement | null>;
+  brand: RefObject<HTMLAnchorElement | null>;
   nav: RefObject<HTMLElement | null>;
+  controls: RefObject<HTMLDivElement | null>;
 }
 
 function measure(refs: PillCollapseRefs): Geometry | null {
@@ -51,6 +55,11 @@ function measure(refs: PillCollapseRefs): Geometry | null {
   const nav = refs.nav.current;
   if (!pill || !nav) return null;
   const box = pill.getBoundingClientRect();
+  const frame = pill.parentElement;
+  const frameStyle = frame ? getComputedStyle(frame) : null;
+  const room = frame && frameStyle
+    ? frame.clientWidth - (parseFloat(frameStyle.paddingLeft) || 0) - (parseFloat(frameStyle.paddingRight) || 0)
+    : Infinity;
   const strip = refs.strip.current;
   const shown = strip ? getComputedStyle(strip).display !== "none" : false;
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -61,15 +70,18 @@ function measure(refs: PillCollapseRefs): Geometry | null {
     gap: shown ? parseFloat(getComputedStyle(nav).columnGap) || 0 : 0,
     lead: PAD_LEAD_REM * rem,
     trail: PAD_TRAIL_REM * rem,
-    block: PAD_BLOCK_REM * rem
+    block: PAD_BLOCK_REM * rem,
+    clamped: box.width >= room - 0.5,
+    sign: getComputedStyle(pill).direction === "rtl" ? -1 : 1
   };
 }
 
 function liveBox(run: Run) {
   const g = run.geometry;
   const narrow = run.collapsing;
-  const width =
-    g.width - (narrow ? g.lead + g.trail : 0) - (run.stripPresent ? g.strip - run.strip : g.strip + g.gap);
+  const width = g.clamped
+    ? g.width
+    : g.width - (narrow ? g.lead + g.trail : 0) - (run.stripPresent ? g.strip - run.strip : g.strip + g.gap);
   const height = g.height - (narrow ? 2 * g.block : 0);
   return { width, height, narrow };
 }
@@ -97,7 +109,10 @@ function visualBox(run: Run): Box {
 function restBox(geometry: Geometry, collapsed: boolean): Box {
   if (!collapsed) return { w: geometry.width, h: geometry.height, cy: geometry.height / 2 };
   const h = geometry.height - 2 * geometry.block;
-  return { w: geometry.width - geometry.lead - geometry.trail - geometry.strip - geometry.gap, h, cy: h / 2 };
+  const w = geometry.clamped
+    ? geometry.width
+    : geometry.width - geometry.lead - geometry.trail - geometry.strip - geometry.gap;
+  return { w, h, cy: h / 2 };
 }
 
 function paint(run: Run, refs: PillCollapseRefs) {
@@ -110,17 +125,26 @@ function paint(run: Run, refs: PillCollapseRefs) {
   const { transform, origin } = projection(run, height);
   pill.style.transform = transform;
   pill.style.transformOrigin = origin;
-  pill.style.setProperty("--pill-lead", `${shift - (narrow ? g.lead : 0)}px ${narrow ? -g.block : 0}px`);
-  pill.style.setProperty("--pill-tail", `${-(run.stripPresent ? g.strip - run.strip : g.strip + g.gap)}px 0px`);
+  const rise = narrow ? -g.block : 0;
+  const lead = shift - (narrow ? g.lead : 0);
+  const tail = -(run.stripPresent ? g.strip - run.strip : g.strip + g.gap);
+  move(refs.brand.current, g.sign * lead, rise);
+  move(refs.nav.current, g.sign * (g.clamped ? (narrow ? g.trail : 0) : lead), rise);
+  move(refs.controls.current, g.sign * tail, 0);
   glass.style.width = `${width}px`;
   glass.style.height = `${height}px`;
-  glass.style.translate = `${shift}px 0px`;
+  move(glass, g.sign * shift, 0);
   const strip = refs.strip.current;
   if (strip && g.strip > 0) {
+    const hidden = g.strip - run.strip;
     if (run.menuOpen) strip.style.removeProperty("clip-path");
-    else strip.style.clipPath = `inset(0px ${g.strip - run.strip}px 0px 0px)`;
+    else strip.style.clipPath = g.sign > 0 ? `inset(0px ${hidden}px 0px 0px)` : `inset(0px 0px 0px ${hidden}px)`;
     strip.style.opacity = String(run.strip / g.strip);
   }
+}
+
+function move(element: HTMLElement | null, x: number, y: number) {
+  if (element) element.style.translate = `${x}px ${y}px`;
 }
 
 function clear(refs: PillCollapseRefs) {
@@ -128,14 +152,14 @@ function clear(refs: PillCollapseRefs) {
   if (pill) {
     pill.style.removeProperty("transform");
     pill.style.removeProperty("transform-origin");
-    pill.style.removeProperty("--pill-lead");
-    pill.style.removeProperty("--pill-tail");
   }
   const glass = refs.glass.current;
   if (glass) {
     glass.style.removeProperty("width");
     glass.style.removeProperty("height");
-    glass.style.removeProperty("translate");
+  }
+  for (const element of [glass, refs.brand.current, refs.nav.current, refs.controls.current]) {
+    element?.style.removeProperty("translate");
   }
   const strip = refs.strip.current;
   if (strip) {

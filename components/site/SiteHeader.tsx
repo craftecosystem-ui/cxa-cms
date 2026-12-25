@@ -549,8 +549,17 @@ export function SiteHeader({
   const pillRef = useRef<HTMLDivElement | null>(null);
   const glassRef = useRef<HTMLSpanElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
+  const brandRef = useRef<HTMLAnchorElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
-  const [pillRefs] = useState<PillCollapseRefs>(() => ({ pill: pillRef, glass: glassRef, strip: stripRef, nav: navRef }));
+  const controlsRef = useRef<HTMLDivElement | null>(null);
+  const [pillRefs] = useState<PillCollapseRefs>(() => ({
+    pill: pillRef,
+    glass: glassRef,
+    strip: stripRef,
+    brand: brandRef,
+    nav: navRef,
+    controls: controlsRef
+  }));
   const sheetId = useId();
 
   const visibleItems = useMemo(() => filterNavByFeatures(items, features), [items, features]);
@@ -691,10 +700,11 @@ export function SiteHeader({
             <NavigationRing />
           </span>
           <SiteBrand
+            ref={brandRef}
             branding={branding}
             variant="header"
             locale={locale}
-            className="visible [translate:var(--pill-lead,none)]"
+            className="visible"
           />
 
           {/*
@@ -705,7 +715,7 @@ export function SiteHeader({
           <nav
             ref={navRef}
             aria-label={messages.header.primaryNav}
-            className="visible flex min-w-0 items-center gap-1 [translate:var(--pill-lead,none)]"
+            className="visible flex min-w-0 items-center gap-1"
           >
             {stripFits && !collapsed ? (
               <div
@@ -733,7 +743,7 @@ export function SiteHeader({
               </div>
             ) : null}
 
-            <div className="flex items-center gap-1 [translate:var(--pill-tail,none)]">
+            <div ref={controlsRef} className="flex items-center gap-1">
               <Link href={localizeHref("/search", locale)} className={CONTROL_BASE}>
                 <Search aria-hidden="true" className="h-4 w-4" />
                 {/* The icon is decorative, so this span IS the link's accessible name. */}
