@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const kok: Translation<typeof en> = {
+  metaTitle: "गॅलरी",
+  metaTitlePage: "गॅलरी, पान {page}",
+  metaTitleType: "{name}, गॅलरी",
+  metaDescription: "केंद्राच्या कार्यशाळा आनी क्षेत्रकामांतलीं छायाचित्रां आनी फिल्मां, अल्बमांनी मांडिल्लीं.",
+  crumb: "गॅलरी",
+  eyebrow: "माध्यम केंद्र",
+  title: "गॅलरी",
+  deck: "केंद्राच्या कार्यशाळा आनी क्षेत्रकामांतलीं छायाचित्रां आनी फिल्मां.",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "अल्बमांक फिल्टर लायात",
+    type: "अल्बमाचो प्रकार",
+    all: "सगळे अल्बम",
+    year: "वर्स",
+    allYears: "सगळीं वर्सां"
+  },
+  listHeading: "अल्बम",
+  showingAll: { one: "एकूच अल्बम दाखयतात", other: "सगळे {count} अल्बम दाखयतात" },
+  showingRange: "{count} अल्बमां पैकीं {first}–{last} दाखयतात",
+  photographs: { one: "{count} छायाचित्र", other: "{count} छायाचित्रां" },
+  films: { one: "{count} फिल्म", other: "{count} फिल्मां" },
+  video: "व्हिडिओ",
+  emptyTitle: "पयलो अल्बम येवपाचो आसा",
+  emptyText: "अल्बम उजवाडायतात तशे ते हांगा दिसतात.",
+  noMatchTitle: "हांगा अजून खंयचोच अल्बम ना",
+  noMatchText: "दुसरो प्रकार वा वर्स निवडून पळयात.",
+  clear: "सगळे अल्बम",
+  pastEndTitle: "{page} क्रमांकाचें पान ना",
+  firstPage: "पयल्या पानार परत वचात",
+  creditsLine: "ह्या संकेतथळावयल्या दरेक छायाचित्राचें श्रेय दिलां.",
+  creditsAction: "छायाचित्र श्रेय",
+  album: {
+    notFound: "अल्बम मेळ्ळो ना",
+    eyebrow: "अल्बम",
+    photographsOf: "{title}: छायाचित्रां",
+    films: "फिल्म",
+    filmOne: "{title}: फिल्म",
+    filmOf: "{title}: {count} पैकीं फिल्म {n}",
+    openImage: "{count} पैकीं छायाचित्र {n} उगडात",
+    openImageDescribed: "{count} पैकीं छायाचित्र {n} उगडात: {text}",
+    stillAlt: "{title}: थीर चित्र ({kind})",
+    photoAlt: "{title}: छायाचित्र",
+    kinds: {
+      video: "व्हिडिओ",
+      panorama: "360° दृश्य",
+      tour: "व्हर्च्युअल भोंवडी"
+    },
+    emptyTitle: "छायाचित्रां फुडें येतलीं",
+    emptyText: "तीं जोडटात तशीं हांगा दिसतात.",
+    about: "ह्या अल्बमा विशीं",
+    collection: "संकलन",
+    place: "सुवात",
+    date: "तारीख",
+    photographs: "छायाचित्रां",
+    filmsCount: "फिल्मां",
+    credit: "श्रेय",
+    tags: "विशय",
+    allAlbums: "सगळे अल्बम",
+    metaDescription: "{title} ह्या अल्बमांतल्यान {counted}"
+  }
+};

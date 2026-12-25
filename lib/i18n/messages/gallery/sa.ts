@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const sa: Translation<typeof en> = {
+  metaTitle: "चित्रवीथिका",
+  metaTitlePage: "चित्रवीथिका, पृष्ठम् {page}",
+  metaTitleType: "{name}, चित्रवीथिका",
+  metaDescription: "केन्द्रस्य कार्यशालाभ्यः क्षेत्रकार्यात् च छायाचित्राणि चित्रपटाः च, चित्रसञ्चयेषु सङ्गृहीतानि।",
+  crumb: "चित्रवीथिका",
+  eyebrow: "माध्यम-केन्द्रम्",
+  title: "चित्रवीथिका",
+  deck: "केन्द्रस्य कार्यशालाभ्यः क्षेत्रकार्यात् च छायाचित्राणि चित्रपटाः च।",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "चित्रसञ्चयेषु फिल्टरस्य प्रयोगं करोतु",
+    type: "चित्रसञ्चय-प्रकारः",
+    all: "सर्वे चित्रसञ्चयाः",
+    year: "वर्षम्",
+    allYears: "सर्वाणि वर्षाणि"
+  },
+  listHeading: "चित्रसञ्चयाः",
+  showingAll: { one: "एकः एव चित्रसञ्चयः दर्शितः", other: "चित्रसञ्चयाः — सर्वं दर्शितम् (सङ्ख्या: {count})" },
+  showingRange: "चित्रसञ्चयाः — आहत्य: {count}; दर्शिताः क्रमाङ्काः: {first}–{last}",
+  photographs: { one: "छायाचित्र-सङ्ख्या: {count}", other: "छायाचित्र-सङ्ख्या: {count}" },
+  films: { one: "चित्रपट-सङ्ख्या: {count}", other: "चित्रपट-सङ्ख्या: {count}" },
+  video: "चलच्चित्रम्",
+  emptyTitle: "प्रथमः चित्रसञ्चयः शीघ्रम् आगमिष्यति",
+  emptyText: "प्रकाशिताः चित्रसञ्चयाः क्रमशः अत्र दृश्यन्ते।",
+  noMatchTitle: "अत्र अद्यापि कोऽपि चित्रसञ्चयः नास्ति",
+  noMatchText: "अन्यं प्रकारम् अन्यत् वर्षं वा चिनोतु।",
+  clear: "सर्वे चित्रसञ्चयाः",
+  pastEndTitle: "पृष्ठम् {page} नास्ति",
+  firstPage: "प्रथमं पृष्ठं प्रति प्रत्यागच्छतु",
+  creditsLine: "अस्मिन् जालस्थाने प्रत्येकस्य छायाचित्रस्य श्रेयः निर्दिष्टम्।",
+  creditsAction: "छायाचित्र-श्रेयः",
+  album: {
+    notFound: "चित्रसञ्चयः न लब्धः",
+    eyebrow: "चित्रसञ्चयः",
+    photographsOf: "छायाचित्राणि: {title}",
+    films: "चित्रपटाः",
+    filmOne: "चित्रपटः: {title}",
+    filmOf: "चित्रपटः {n} (आहत्य: {count}): {title}",
+    openImage: "छायाचित्रम् {n} (आहत्य: {count}) उद्घाटयतु",
+    openImageDescribed: "छायाचित्रम् {n} (आहत्य: {count}) उद्घाटयतु: {text}",
+    stillAlt: "स्थिर-चित्रम् ({kind}): {title}",
+    photoAlt: "छायाचित्रम्: {title}",
+    kinds: {
+      video: "चलच्चित्रम्",
+      panorama: "360° परिदृश्यम्",
+      tour: "आभासीय-भ्रमणम्"
+    },
+    emptyTitle: "छायाचित्राणि शीघ्रम् आगमिष्यन्ति",
+    emptyText: "योजितानि छायाचित्राणि क्रमशः अत्र दृश्यन्ते।",
+    about: "अस्य चित्रसञ्चयस्य विषये",
+    collection: "सङ्कलनम्",
+    place: "स्थानम्",
+    date: "तिथिः",
+    photographs: "छायाचित्राणि",
+    filmsCount: "चित्रपटाः",
+    credit: "श्रेयः",
+    tags: "विषयाः",
+    allAlbums: "सर्वे चित्रसञ्चयाः",
+    metaDescription: "{title} — चित्रसञ्चय-सामग्री: {counted}"
+  }
+};

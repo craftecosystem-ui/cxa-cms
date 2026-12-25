@@ -252,5 +252,29 @@ export const sa: Translation<typeof en> = {
     previous: "पूर्वतनम्",
     next: "अग्रिमम्",
     page: "पृष्ठम् {page}"
+  },
+  share: {
+    heading: "प्रसारयतु",
+    on: "{name} इत्यत्र प्रसारयतु (नूतने पटले उद्घाट्यते)",
+    email: "ई-पत्रेण प्रसारयतु",
+    copy: "लिङ्कं प्रतिलिखतु",
+    copied: "लिङ्कं प्रतिलिखितम्",
+    copyFailed: "लिङ्कस्य प्रतिलेखनं न सिद्धम्",
+    copyFailedText: "सङ्केतपट्टिकातः तत् प्रतिलिखतु: {url}",
+    native: "अनुप्रयोगेण प्रसारयतु"
+  },
+  lightbox: {
+    viewer: "छायाचित्र-दर्शकः",
+    viewerOf: "{label}: छायाचित्र-दर्शकः",
+    position: "{n} (आहत्य: {count})",
+    announce: "छायाचित्रम् {n} (आहत्य: {count})",
+    close: "पिदधातु",
+    previous: "पूर्वतनं छायाचित्रम्",
+    next: "अग्रिमं छायाचित्रम्"
+  },
+  retryAfter: {
+    seconds: { one: "क्षण-सङ्ख्या: {count}", other: "क्षण-सङ्ख्या: {count}" },
+    minutes: { one: "निमेष-सङ्ख्या: प्रायः {count}", other: "निमेष-सङ्ख्या: प्रायः {count}" },
+    hours: { one: "होरा-सङ्ख्या: प्रायः {count}", other: "होरा-सङ्ख्या: प्रायः {count}" }
   }
 };

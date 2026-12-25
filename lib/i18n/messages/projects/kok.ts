@@ -65,8 +65,8 @@ export const kok: Translation<typeof en> = {
     milestonesMore: "{count} मैलांच्या फातरां पैकीं पयले {shown} दाखयतात.",
     galleryEyebrow: "क्षेत्रकामांतल्यान",
     galleryTitle: "गॅलरी",
-    openImage: "{count} पैकीं चित्र {index} पुराय स्क्रीनार उगडात",
-    openImageNamed: "{count} पैकीं चित्र {index} पुराय स्क्रीनार उगडात: {description}",
+    openImage: "{count} पैकीं छायाचित्र {index} पुराय स्क्रीनार उगडात",
+    openImageNamed: "{count} पैकीं छायाचित्र {index} पुराय स्क्रीनार उगडात: {description}",
     galleryLabel: "{title}: गॅलरी",
     videoEyebrow: "पळयात",
     videoTitle: "व्हिडिओ",
@@ -87,8 +87,8 @@ export const kok: Translation<typeof en> = {
     partnersMore: "{count} भागीदार संस्थां पैकीं {shown} दाखयतात.",
     faqsTitle: "ह्या प्रकल्पा विशीं प्रस्न",
     faqsMore: "{count} प्रस्नां पैकीं {shown} दाखयतात.",
-    relatedEyebrow: "संबंधीत",
-    relatedTitle: "संबंधीत प्रकल्प",
+    relatedEyebrow: "संबंदीत",
+    relatedTitle: "संबंदीत प्रकल्प",
     relatedArea: "{area} क्षेत्रांतले सगळे प्रकल्प",
     allProjects: "सगळे प्रकल्प"
   }

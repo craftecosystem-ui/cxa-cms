@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const kok: Translation<typeof en> = {
+  metaTitle: "कार्यक्रम",
+  metaTitleYear: "{year} वर्सांतले कार्यक्रम",
+  metaTitlePage: "कार्यक्रम, पान {page}",
+  metaDescription: "केंद्रांतल्यो कार्यशाळा, चर्चासत्रां आनी व्याख्यानां: अजून जावपाचे आनी आदींच जाल्ले कार्यक्रम.",
+  metaDescriptionYear: "{year} वर्सा केंद्रान घेतिल्ले वा येवजिल्ले सगळे कार्यक्रम.",
+  crumb: "कार्यक्रम",
+  eyebrow: "डायरी",
+  title: "कार्यक्रम",
+  deck: "कार्यशाळा, चर्चासत्रां आनी व्याख्यानां. सगळ्यो वेळा भारतीय प्रमाण वेळेंत दिल्यात.",
+  upcoming: "फुडले कार्यक्रम",
+  past: "आदले कार्यक्रम",
+  albums: "छायाचित्रांचे अल्बम",
+  soonTitle: "फुडली तारीख अजून जाहीर केल्ली ना.",
+  soonText: "ती थारली की हांगा दिसतली.",
+  soonAction: "न्यूजलेटर मेळयात",
+  running: "आतां चालू",
+  upcomingNoMatch: "खंयचोच फुडलो कार्यक्रम जुळना.",
+  upcomingCap: "{count} पैकीं पयले {shown} दाखयतात. उरिल्ले पळोवपाक एखादें वर्स निवडात.",
+  showingAll: { one: "एकूच आदलो कार्यक्रम दाखयतात", other: "सगळे {count} आदले कार्यक्रम दाखयतात" },
+  showingRange: "{count} आदल्या कार्यक्रमां पैकीं {first}–{last} दाखयतात",
+  pastEndTitle: "{page} क्रमांकाचें पान ना",
+  firstPage: "पयल्या पानार परत वचात",
+  noMatchTitle: "खंयचोच कार्यक्रम जुळना",
+  noMatchText: "दुसरें वर्स वा विशय निवडून पळयात.",
+  clear: "फिल्टर काडात",
+  event: {
+    notFound: "कार्यक्रम मेळ्ळो ना",
+    eyebrow: "कार्यक्रम",
+    dateFact: "{year}, भारतीय प्रमाण वेळ",
+    facts: {
+      speakers: { one: "वक्तो", other: "वक्ते" },
+      sessions: { one: "सत्र", other: "सत्रां" },
+      photographs: { one: "छायाचित्र", other: "छायाचित्रां" }
+    },
+    programme: "कार्यावळ",
+    programmeNote: "सत्रांच्यो वेळा भारतीय प्रमाण वेळेंत दिल्यात.",
+    timeTbc: "वेळेची पुश्टी जावपाची आसा",
+    speakers: "वक्ते",
+    videos: { one: "व्हिडिओ", other: "व्हिडिओ" },
+    videoTitle: "व्हिडिओ: {title}",
+    finished: "सोंपला",
+    finishedTitle: "हो कार्यक्रम सोंपला.",
+    finishedText: "ताचीं छायाचित्रां सकयल आसात.",
+    photographs: "छायाचित्रां",
+    calendar: "कॅलेंडरांत जोडात",
+    details: "तपशील",
+    format: "स्वरूप",
+    venue: "थळ",
+    address: "पत्तो",
+    map: "नकाशार",
+    mapLink: "सुवात उगडात",
+    online: "सामील जावपाची लिंक",
+    onlineLink: "ऑनलायन कूड उगडात",
+    capacity: "क्षमताय",
+    places: { one: "{count} जागो", other: "{count} जागे" },
+    topics: "विशय",
+    fromEvent: "कार्यक्रमांतल्यान",
+    pictures: "चित्रां",
+    openImage: "{count} पैकीं छायाचित्र {n} पुराय स्क्रीनार उगडात",
+    openImageDescribed: "{count} पैकीं छायाचित्र {n} पुराय स्क्रीनार उगडात: {text}",
+    switchedOff: "पुराय संकेतथळार नोंदणी सद्या बंद आसा."
+  },
+  modes: {
+    IN_PERSON: "प्रत्यक्ष",
+    ONLINE: "ऑनलायन",
+    HYBRID: "प्रत्यक्ष आनी ऑनलायन"
+  },
+  filters: {
+    label: "डायरेक फिल्टर लायात",
+    year: "वर्स",
+    allYears: "सगळीं वर्सां",
+    remove: "हो फिल्टर काडात"
+  }
+};

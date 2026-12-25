@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const sa: Translation<typeof en> = {
+  metaTitle: "अन्वेषणम्",
+  metaTitleQuery: "अन्वेषणम्: {query}",
+  metaDescription: "केन्द्रस्य अनुसन्धाने, प्रकाशनेषु, वार्तासु, कार्यक्रमेषु, जनेषु, हस्तकला-संग्रहे च अन्विष्यतु।",
+  metaDescriptionQuery: "“{query}” इत्यनेन अनुरूपं जालस्थानस्य सर्वम्।",
+  crumb: "अन्वेषणम्",
+  eyebrow: "अन्वेषणम्",
+  title: "जालस्थाने अन्विष्यतु",
+  deck: "हस्तकलाः, जनाः, प्रकाशनानि, कार्यक्रमाः, पृष्ठानि च।",
+  label: "जालस्थाने अन्विष्यतु",
+  placeholder: "काचित् हस्तकला, व्यक्तिः, प्रकाशनम्, स्थानम्…",
+  submit: "अन्विष्यतु",
+  filterLabel: "परिणाम-प्रकारः",
+  all: "सर्वम्",
+  facets: {
+    page: "पृष्ठानि",
+    person: "जनाः",
+    researchArea: "अनुसन्धानम्",
+    project: "परियोजनाः",
+    publication: "प्रकाशनानि",
+    post: "वार्ताः",
+    event: "कार्यक्रमाः",
+    craft: "हस्तकलाः",
+    album: "चित्रसञ्चयाः",
+    file: "सञ्चिकाः",
+    content: "अन्यानि"
+  },
+  types: {
+    page: "पृष्ठम्",
+    person: "व्यक्तिः",
+    researchArea: "अनुसन्धानक्षेत्रम्",
+    project: "परियोजना",
+    publication: "प्रकाशनम्",
+    post: "वार्ता",
+    event: "कार्यक्रमः",
+    craft: "हस्तकला",
+    album: "चित्रसञ्चयः",
+    file: "सञ्चिका",
+    content: "सामग्री"
+  },
+  results: { one: "“{query}” — परिणाम-सङ्ख्या: {count}", other: "“{query}” — परिणाम-सङ्ख्या: {count}" },
+  resultsHeading: "परिणामाः",
+  showingAll: { one: "एकः एव परिणामः दर्शितः।", other: "परिणामाः — सर्वं दर्शितम् (सङ्ख्या: {count})।" },
+  showingFirst: "परिणामाः — {count} मध्ये प्रथमाः {shown} दर्शिताः। सूचीं सीमितां कर्तुम् अन्यं शब्दं योजयतु।",
+  notWhat: "अपेक्षितं न लब्धम्?",
+  browseAz: "A–Z सूचीं पश्यतु",
+  photographs: { one: "छायाचित्र-सङ्ख्या: {count}", other: "छायाचित्र-सङ्ख्या: {count}" },
+  noneTitle: "“{query}” इत्यनेन अनुरूपं किमपि नास्ति",
+  noneText: "अन्येन शब्देन अन्विष्यतु, A–Z सूचीं वा पश्यतु।",
+  noneTyped: "अस्मिन् प्रकारे “{query}” इत्यनेन अनुरूपं किमपि नास्ति।",
+  allTypes: "सर्वेषु प्रकारेषु अन्विष्यतु",
+  latestNews: "नवीनतमाः वार्ताः",
+  featuredProjects: "चयनिताः परियोजनाः"
+};

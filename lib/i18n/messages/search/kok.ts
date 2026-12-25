@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const kok: Translation<typeof en> = {
+  metaTitle: "सोद",
+  metaTitleQuery: "सोद: {query}",
+  metaDescription: "केंद्राचें संशोधन, प्रकाशनां, खबरो, कार्यक्रम, मनशां आनी हस्तकला संग्रह हांतूं सोदात.",
+  metaDescriptionQuery: "“{query}” ह्या सोदाक जुळपी संकेतथळावयलें सगळें.",
+  crumb: "सोद",
+  eyebrow: "सोद",
+  title: "संकेतथळार सोदात",
+  deck: "हस्तकला, मनशां, प्रकाशनां, कार्यक्रम आनी पानां.",
+  label: "संकेतथळार सोदात",
+  placeholder: "एखादी हस्तकला, मनीस, प्रकाशन, सुवात…",
+  submit: "सोदात",
+  filterLabel: "निकालाचो प्रकार",
+  all: "सगळे",
+  facets: {
+    page: "पानां",
+    person: "मनशां",
+    researchArea: "संशोधन",
+    project: "प्रकल्प",
+    publication: "प्रकाशनां",
+    post: "खबरो",
+    event: "कार्यक्रम",
+    craft: "हस्तकला",
+    album: "अल्बम",
+    file: "फायली",
+    content: "हेर"
+  },
+  types: {
+    page: "पान",
+    person: "मनीस",
+    researchArea: "संशोधन क्षेत्र",
+    project: "प्रकल्प",
+    publication: "प्रकाशन",
+    post: "खबर",
+    event: "कार्यक्रम",
+    craft: "हस्तकला",
+    album: "अल्बम",
+    file: "फायल",
+    content: "मजकूर"
+  },
+  results: { one: "“{query}” ह्या सोदाक जुळपी {count} निकाल", other: "“{query}” ह्या सोदाक जुळपी {count} निकाल" },
+  resultsHeading: "निकाल",
+  showingAll: { one: "एकूच निकाल दाखयतात.", other: "सगळे {count} निकाल दाखयतात." },
+  showingFirst: "{count} पैकीं पयले {shown} दाखयतात. वळेरी ल्हान करपाक आनीक एक उतर जोडात.",
+  notWhat: "तुमकां जाय तें हें न्हय?",
+  browseAz: "A–Z सुची पळयात",
+  photographs: { one: "{count} छायाचित्र", other: "{count} छायाचित्रां" },
+  noneTitle: "“{query}” ह्या सोदाक कांयच जुळना",
+  noneText: "दुसरें एखादें उतर सोदात, वा A–Z सुची पळयात.",
+  noneTyped: "“{query}” ह्या सोदाक ह्या प्रकारांतलें कांयच जुळना.",
+  allTypes: "सगळ्या प्रकारांनी सोदात",
+  latestNews: "ताज्यो खबरो",
+  featuredProjects: "वेंचीक प्रकल्प"
+};

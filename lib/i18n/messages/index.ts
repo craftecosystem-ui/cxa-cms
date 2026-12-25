@@ -223,6 +223,11 @@ import { kok as sharedKok } from "@/lib/i18n/messages/shared/kok";
 import { kok as drawingsKok } from "@/lib/i18n/messages/drawings/kok";
 import { kok as projectsKok } from "@/lib/i18n/messages/projects/kok";
 import { kok as publicationsKok } from "@/lib/i18n/messages/publications/kok";
+import { kok as searchKok } from "@/lib/i18n/messages/search/kok";
+import { kok as newsKok } from "@/lib/i18n/messages/news/kok";
+import { kok as eventsKok } from "@/lib/i18n/messages/events/kok";
+import { kok as accessibilityKok } from "@/lib/i18n/messages/accessibility/kok";
+import { kok as galleryKok } from "@/lib/i18n/messages/gallery/kok";
 import { ne as aboutNe } from "@/lib/i18n/messages/about/ne";
 import { ne as chromeNe } from "@/lib/i18n/messages/chrome/ne";
 import { ne as commonNe } from "@/lib/i18n/messages/common/ne";
@@ -258,6 +263,11 @@ import { sa as sharedSa } from "@/lib/i18n/messages/shared/sa";
 import { sa as drawingsSa } from "@/lib/i18n/messages/drawings/sa";
 import { sa as projectsSa } from "@/lib/i18n/messages/projects/sa";
 import { sa as publicationsSa } from "@/lib/i18n/messages/publications/sa";
+import { sa as searchSa } from "@/lib/i18n/messages/search/sa";
+import { sa as newsSa } from "@/lib/i18n/messages/news/sa";
+import { sa as eventsSa } from "@/lib/i18n/messages/events/sa";
+import { sa as accessibilitySa } from "@/lib/i18n/messages/accessibility/sa";
+import { sa as gallerySa } from "@/lib/i18n/messages/gallery/sa";
 import { gu as aboutGu } from "@/lib/i18n/messages/about/gu";
 import { gu as chromeGu } from "@/lib/i18n/messages/chrome/gu";
 import { gu as commonGu } from "@/lib/i18n/messages/common/gu";
@@ -517,7 +527,12 @@ const CATALOGUES = {
     shared: sharedKok,
     drawings: drawingsKok,
     projects: projectsKok,
-    publications: publicationsKok
+    publications: publicationsKok,
+    search: searchKok,
+    news: newsKok,
+    events: eventsKok,
+    accessibility: accessibilityKok,
+    gallery: galleryKok
   },
   ne: {
     about: aboutNe,
@@ -556,7 +571,12 @@ const CATALOGUES = {
     shared: sharedSa,
     drawings: drawingsSa,
     projects: projectsSa,
-    publications: publicationsSa
+    publications: publicationsSa,
+    search: searchSa,
+    news: newsSa,
+    events: eventsSa,
+    accessibility: accessibilitySa,
+    gallery: gallerySa
   },
   gu: {
     about: aboutGu,

@@ -252,5 +252,29 @@ export const kok: Translation<typeof en> = {
     previous: "फाटलें",
     next: "फुडलें",
     page: "पान {page}"
+  },
+  share: {
+    heading: "वांटून घेयात",
+    on: "{name} चेर वांटून घेयात (नव्या टॅबांत उगडटा)",
+    email: "ईमेलान वांटून घेयात",
+    copy: "लिंक कॉपी करात",
+    copied: "लिंक कॉपी केली",
+    copyFailed: "लिंक कॉपी जावंक ना",
+    copyFailedText: "ती ब्राउझराच्या पत्त्याच्या पट्टेंतल्यान कॉपी करात: {url}",
+    native: "एखाद्या अॅपान वांटून घेयात"
+  },
+  lightbox: {
+    viewer: "पुराय स्क्रीनार छायाचित्रां",
+    viewerOf: "{label}: पुराय स्क्रीनार छायाचित्रां",
+    position: "{count} पैकीं {n}",
+    announce: "{count} पैकीं छायाचित्र {n}",
+    close: "बंद करात",
+    previous: "फाटलें छायाचित्र",
+    next: "फुडलें छायाचित्र"
+  },
+  retryAfter: {
+    seconds: { one: "{count} सेकंदा", other: "{count} सेकंदां" },
+    minutes: { one: "सुमार {count} मिनटा", other: "सुमार {count} मिनटां" },
+    hours: { one: "सुमार {count} वरा", other: "सुमार {count} वरां" }
   }
 };
