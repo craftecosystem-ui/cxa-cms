@@ -317,7 +317,7 @@ function refs(role: string, rows: readonly (string | null | undefined)[]): Refer
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * ⚠ THE FOREIGN KEYS DO NOT THROW. THAT IS THE PROBLEM.
  *
- * Every incoming relation in prisma/schema.prisma is declared `SetNull` or `Cascade`; not one is
+ * Every incoming relation in prisma/contract.prisma is declared `SetNull` or `Cascade`; not one is
  * `Restrict`. So a hard delete NEVER fails with a foreign-key error — it succeeds, and takes something
  * with it. The two shapes, and what each one actually does:
  *

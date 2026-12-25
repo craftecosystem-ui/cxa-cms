@@ -20,11 +20,14 @@ import { cn } from "@/lib/utils";
  * VISIBILITY IS RESOLVED AT READ TIME, NEVER FROM `isActive` ALONE.
  *
  * The read ANDs the switch, the soft-delete filter and both ends of the window against this request's
- * clock — exactly as `livePublishable()` does for pages, and for the reason `prisma/schema.prisma` gives
+ * clock — exactly as `livePublishable()` does for pages, and for the reason `prisma/contract.prisma` gives
  * on the model: a banner that outlived its deadline because a scheduled job did not run is worse than no
  * banner, because it is the Centre stating something untrue on every page of its own site. There is no
- * cron in this path at all. The four clauses are `activeAnnouncementWhere(now)` (lib/announcements.ts) in
- * Prisma 8's spelling, and must say exactly what it says until that module carries the Prisma 8 form.
+ * cron in this path at all. The four clauses are `isAnnouncementActive()` (lib/announcements.ts) asked of
+ * the database, and must say exactly what it says. `deletedAt` is among them because `Announcement` is
+ * soft-deleted like the rest of the content models: the studio's announcements screen has a removed list
+ * and a restore, so a deleted row is still in the table, and a read that forgot it would put it back on
+ * the site.
  *
  * ⚠ ONLY ONE BAND IS EVER DRAWN, AND THE RULE IS "THE MOST RECENTLY WRITTEN ONE WINS" — `orderBy:
  * createdAt desc`, one row by virtue of `first()`. Two bands stacked above a header is two things
@@ -381,7 +384,7 @@ export async function AnnouncementBar({ locale = DEFAULT_LOCALE }: { locale?: Lo
  * ⚠ This note once read "deliberately NOT mounted by this branch" while prescribing the mount below as
  * fact, and the mount was never made: the studio's announcements screen told editors a closure notice
  * was live while no public page could draw it. There is no such thing as an announcement that is
- * switched on and not shown — the model, `activeAnnouncementWhere()` and that screen all exist for the
+ * switched on and not shown — the model, the read in `AnnouncementBar` and that screen all exist for the
  * one purpose of putting these words in front of a visitor. If this component has no call site, the
  * feature is broken, not configured off.
  *

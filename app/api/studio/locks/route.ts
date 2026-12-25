@@ -20,7 +20,7 @@ import {
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * ⚠ THIS ENDPOINT ALWAYS ANSWERS 200. IT NEVER REFUSES ANYBODY.
  *
- * `ContentLock` is ADVISORY by design (prisma/schema.prisma), and this route is where that word has to be
+ * `ContentLock` is ADVISORY by design (prisma/contract.prisma), and this route is where that word has to be
  * honoured. A lock that blocked editing would be a lock that strands content: the tab that took it crashes,
  * the editor goes on leave, and a page nobody can open is a page nobody can fix. So a request for a lock
  * somebody else holds is not an error — it comes back with WHO holds it and `mine: false`, and the screen

@@ -36,7 +36,7 @@ import {
  * to draw (contract §1.7).
  */
 
-/** The columns the studio's issue screens read: `.select(...ISSUE_COLUMNS)` or `.with(ISSUE)` on Prisma 8. */
+/** The columns the studio's issue screens read: `.select(...ISSUE_COLUMNS)` or `.with(ISSUE)`. */
 export const ISSUE_COLUMNS = [
   "id",
   "title",
@@ -64,14 +64,9 @@ type IssueColumn = (typeof ISSUE_COLUMNS)[number];
 
 export const ISSUE = db.orm.public.NewsletterIssue.fragment((issues) => issues.select(...ISSUE_COLUMNS));
 
-/** The same columns as a Prisma 7 `select`, built from the one list so the two cannot differ. */
-export const ISSUE_SELECT = Object.fromEntries(ISSUE_COLUMNS.map((column) => [column, true])) as {
-  readonly [Column in IssueColumn]: true;
-};
-
 /**
- * An issue as the screens read it, from either client. The two JSON columns are `unknown` because the
- * clients type JSON differently, and everything that reads them takes `unknown` and parses it.
+ * An issue as the screens read it. The two JSON columns are `unknown`: everything that reads them parses
+ * them first, so nothing trusts the stored shape.
  */
 export type IssueRow = Omit<Pick<NewsletterIssue, IssueColumn>, "body" | "templateData"> & {
   body: unknown;

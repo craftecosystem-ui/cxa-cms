@@ -1,32 +1,35 @@
+import { createHash } from "node:crypto";
+import { existsSync, renameSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { rootCertificates } from "node:tls";
 
-import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
 
 /**
- * The database connection: Prisma 7's PostgreSQL driver adapter, configured from the SAME `DATABASE_URL`
- * the application has always used.
+ * The database connection: the one node-postgres pool under the Prisma 8 client, configured from the SAME
+ * `DATABASE_URL` the application has always used. The file keeps the name it had when a Prisma 7 driver
+ * adapter lived here, because scripts/ops/check-db-ca.ts, the ops scripts and the docs find the bundled
+ * certificate roots by this path.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * WHY THERE IS AN ADAPTER AT ALL. From Prisma 7 the client has no query engine of its own: it compiles
- * queries in-process and hands them to a driver, and `new PrismaClient()` without one throws ("A driver
- * adapter is required"). `@prisma/adapter-pg` is node-postgres — one `pg.Pool` under the client.
- *
  * WHY THE URL IS TRANSLATED RATHER THAN PASSED THROUGH. Production's `DATABASE_URL` carries parameters
  * that were PRISMA'S OWN until Prisma 7 (docs/DEPLOYMENT.md §1.4) — `connection_limit`, `pool_timeout`,
  * `pgbouncer`, `schema` — and an `sslmode` that node-postgres reads differently. Handed to node-postgres
- * verbatim they would be ignored or, worse, reinterpreted, and the URL is a deployment secret this
- * upgrade must not need re-issued. So each one is read here and given its node-postgres meaning:
+ * verbatim they would be ignored or, worse, reinterpreted, and the URL is a deployment secret no upgrade
+ * should need re-issued. So each one is read here and given its node-postgres meaning:
  *
- *   • `connection_limit` → the pool's `max`: ONE pool per copy of the application, of that size, as
- *     before. Absent, node-postgres's own default (10) applies.
+ *   • `connection_limit` → the pool's `max`: ONE pool per copy of the application, of that size. Absent,
+ *     node-postgres's own default (10) applies.
  *   • `pool_timeout` (seconds) → `connectionTimeoutMillis`: how long a query waits for a free connection,
  *     or for a new one to open, before failing. Absent, Prisma's old default of 10 s is kept, because
- *     node-postgres's own default is to wait for ever.
+ *     node-postgres's own default is to wait for ever. It is also the wait Prisma 7 called `maxWait`:
+ *     Prisma 8 has none of its own (lib/database.ts).
  *   • `pgbouncer=true` → nothing to do, and that is the point. Prisma had to be told to stop naming its
- *     prepared statements behind a transaction pooler; the adapter names none unless it is handed a
- *     `statementNameGenerator`, and this file hands it none.
- *   • `schema` → the adapter's own `schema` option.
+ *     prepared statements behind a transaction pooler; Prisma 8 names none outside `db.prepare(...)`,
+ *     which this application does not use (lib/database.ts).
+ *   • `schema` → dropped. The contract names the schema every model lives in (`public`), so a query
+ *     never depends on the connection's search path.
  *   • `sslmode=require`, `verify-full` → TLS, and the server's certificate and host name are VERIFIED
  *     against `DATABASE_TRUST`: Supabase's root CA, shipped in this file, plus Node's own CA list.
  *     `verify-ca` verifies the chain but not the host name. Node's list alone does not hold the CA
@@ -42,25 +45,14 @@ import pg from "pg";
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
  * NO `server-only`: the seed, the smoke test, the leak check and the maintenance scripts build their
- * clients with this under plain Node, as `lib/db.ts` does inside the application.
- */
-export function prismaAdapter(databaseUrl: string | undefined, sharedPool?: pg.Pool): PrismaPg {
-  const { connectionString, pool, schema } = translateDatabaseUrl(databaseUrl);
-  return new PrismaPg(sharedPool ?? { connectionString, ...pool }, schema ? { schema } : undefined);
-}
-
-/**
- * The one `pg.Pool` behind both clients while the queries move to Prisma 8: lib/db.ts builds it once and
- * hands it to the Prisma 8 client (`postgres({ pg })`) and to the Prisma 7 adapter above, so a copy of the
- * application still opens at most `connection_limit` connections. Built from the same translation, so
- * the certificate verification and the pool settings are the ones described at the top of this file.
+ * pools with this under plain Node (scripts/db.ts), as lib/db.ts does inside the application.
  */
 export function databasePool(databaseUrl: string | undefined): pg.Pool {
   const { connectionString, pool } = translateDatabaseUrl(databaseUrl);
   return new pg.Pool({ connectionString, ...pool });
 }
 
-/** Prisma 6's parameters that node-postgres must not see — each is translated above, or meaningless now. */
+/** Prisma's old URL parameters that node-postgres must not see — each is translated above, or meaningless now. */
 const PRISMA_ONLY_PARAMETERS = [
   "connection_limit",
   "pool_timeout",
@@ -85,13 +77,11 @@ interface TranslatedUrl {
     connectionTimeoutMillis: number;
     ssl?: false | TlsOptions;
   };
-  schema: string | undefined;
 }
 
-/** Exported for the adapter check in scripts/; the application only ever calls `prismaAdapter`. */
-export function translateDatabaseUrl(databaseUrl: string | undefined): TranslatedUrl {
+function translateDatabaseUrl(databaseUrl: string | undefined): TranslatedUrl {
   if (!databaseUrl) {
-    return { connectionString: undefined, pool: { connectionTimeoutMillis: DEFAULT_POOL_TIMEOUT_SECONDS * 1000 }, schema: undefined };
+    return { connectionString: undefined, pool: { connectionTimeoutMillis: DEFAULT_POOL_TIMEOUT_SECONDS * 1000 } };
   }
 
   const url = new URL(databaseUrl);
@@ -104,7 +94,6 @@ export function translateDatabaseUrl(databaseUrl: string | undefined): Translate
 
   const limit = seconds(read("connection_limit"));
   const poolTimeout = seconds(read("pool_timeout")) ?? DEFAULT_POOL_TIMEOUT_SECONDS;
-  const schema = read("schema");
   const ssl = sslFor(read("sslmode"), read("sslaccept"));
 
   for (const name of PRISMA_ONLY_PARAMETERS) url.searchParams.delete(name);
@@ -115,8 +104,7 @@ export function translateDatabaseUrl(databaseUrl: string | undefined): Translate
       ...(limit !== undefined && limit > 0 ? { max: Math.floor(limit) } : {}),
       connectionTimeoutMillis: poolTimeout * 1000,
       ...(ssl === undefined ? {} : { ssl })
-    },
-    schema
+    }
   };
 }
 
@@ -151,7 +139,7 @@ const SUPABASE_ROOT_2021_CA = [
   "-----END CERTIFICATE-----"
 ].join("\n");
 
-const DATABASE_TRUST: readonly string[] = [SUPABASE_ROOT_2021_CA, ...rootCertificates];
+export const DATABASE_TRUST: readonly string[] = [SUPABASE_ROOT_2021_CA, ...rootCertificates];
 
 interface TlsOptions {
   rejectUnauthorized: boolean;
@@ -183,4 +171,58 @@ function verified(checkHostName: boolean): TlsOptions {
     ca: [...DATABASE_TRUST],
     ...(checkHostName ? {} : { checkServerIdentity: () => undefined })
   };
+}
+
+/**
+ * The same `DATABASE_URL`, rewritten for a tool that parses it itself: the Prisma 8 CLI (`prisma db …`,
+ * through prisma.config.ts), which hands it to node-postgres's connection-string parser rather than to
+ * this file's pool.
+ *
+ * ══════════════════════════════════════════════════════════════════════════════════════════════
+ * WHY IT IS NEEDED. node-postgres reads `sslmode=require` as "verify against Node's CA list", and that
+ * list does not hold the root Supabase's pooler chains to, so the CLI would refuse production's
+ * certificate where the application accepts it. The rewrite gives the CLI exactly the decision
+ * `sslFor` gives the application, in node-postgres's own words:
+ *
+ *   • verified (`require`, `verify-full`, `verify-ca`, `sslaccept=strict`) → `sslmode=verify-full` and
+ *     `sslrootcert=` a file holding `DATABASE_TRUST`, the same roots the pool trusts. `verify-ca` becomes
+ *     `verify-full`: the host name is checked too, which is stricter, never weaker.
+ *   • `sslaccept=accept_invalid_certs` → `sslmode=no-verify`: encrypted, not verified, as for the pool.
+ *   • `disable`, `prefer`, `allow` → `sslmode=disable`, the plain text the pool uses for them.
+ *   • no TLS parameter at all → none (CI, Docker, a local database).
+ *
+ * Prisma's own parameters (`pgbouncer`, `connection_limit`, `schema` …) are stripped, as for the pool.
+ * The trust file is written once per content to the temporary folder, under a name that carries its
+ * hash, so a stale copy can never be read for a newer one.
+ * ══════════════════════════════════════════════════════════════════════════════════════════════
+ */
+export function cliConnectionString(databaseUrl: string): string {
+  const url = new URL(databaseUrl);
+  const ssl = sslFor(url.searchParams.get("sslmode") ?? undefined, url.searchParams.get("sslaccept") ?? undefined);
+
+  for (const name of PRISMA_ONLY_PARAMETERS) url.searchParams.delete(name);
+  url.searchParams.delete("sslrootcert");
+
+  if (ssl === false) url.searchParams.set("sslmode", "disable");
+  else if (ssl !== undefined && !ssl.rejectUnauthorized) url.searchParams.set("sslmode", "no-verify");
+  else if (ssl !== undefined) {
+    url.searchParams.set("sslmode", "verify-full");
+    url.searchParams.set("sslrootcert", databaseTrustFile());
+  }
+
+  return url.toString();
+}
+
+/** `DATABASE_TRUST` as one PEM file, for a tool that takes its roots from a path (`sslrootcert`). */
+export function databaseTrustFile(): string {
+  const pem = `${DATABASE_TRUST.join("\n")}\n`;
+  const hash = createHash("sha256").update(pem).digest("hex").slice(0, 16);
+  const file = path.join(tmpdir(), `cxa-database-trust-${hash}.pem`);
+  if (!existsSync(file)) {
+    // Written beside the target and renamed into place, so a second process never reads a half-written file.
+    const partial = `${file}.${process.pid}.partial`;
+    writeFileSync(partial, pem);
+    renameSync(partial, file);
+  }
+  return file;
 }

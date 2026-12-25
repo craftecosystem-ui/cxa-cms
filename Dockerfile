@@ -7,7 +7,7 @@
 # FOUR STAGES, and the two extra ones exist for reasons worth stating:
 #
 #   deps      node_modules, cached against the lockfile alone.
-#   builder   the Next build, plus `prisma generate`.
+#   builder   the Next build, with `prisma contract emit` before it (`npm run build`).
 #   migrator  a SEPARATE runnable image that keeps the Prisma CLI and the seed script. The runtime
 #             stage cannot run migrations: standalone output contains only what the SERVER reaches, and
 #             the Prisma CLI, the schema and `tsx` are all build-time tools it deliberately excludes.
@@ -15,10 +15,10 @@
 #   runtime   the standalone server and nothing else.
 #
 # ⚠ DEBIAN, NOT ALPINE, AND THAT IS A CONSIDERED CHOICE. This application carries two native
-# dependencies — `sharp` (libvips, for the image derivative pipeline) and Prisma's schema engine (the
-# binary `prisma migrate` runs; from Prisma 7 the client itself has no engine) — and
-# both need a build matching the C library. On Alpine that means musl variants: an explicit
-# `binaryTargets = ["linux-musl-openssl-3.0.x"]` in schema.prisma, and a sharp build that has historically
+# dependencies — `sharp` (libvips, for the image derivative pipeline) and Prisma 7's schema engine (the
+# binary `prisma7 migrate deploy` runs on a database Prisma 8 has not signed; the application's client
+# has no engine) — and both need a build matching the C library. On Alpine that means musl variants: a
+# musl schema engine, and a sharp build that has historically
 # needed `--platform=linuxmusl`. Each is a separate thing to get right, each fails at RUN time rather than
 # build time, and each fails with a message about an ELF header that says nothing about musl. Debian slim
 # costs about 40 MB more and removes both problems.
@@ -41,9 +41,9 @@ FROM node:26-trixie-slim AS deps
 
 WORKDIR /app
 
-# openssl is what Prisma's schema engine — the binary behind `prisma migrate` — links against. It is absent
-# from the slim image, and without it `prisma generate` succeeds and every migration fails. (The
-# application's queries need no engine from Prisma 7: they go through node-postgres, lib/prisma-adapter.ts.)
+# openssl is what Prisma 7's schema engine — the binary behind `prisma7 migrate deploy` — links against. It
+# is absent from the slim image, and without it the engine cannot start. (The application's queries need
+# no engine: Prisma 8 sends them through node-postgres, lib/prisma-adapter.ts.)
 RUN apt-get update \
  && apt-get install -y --no-install-recommends openssl ca-certificates \
  && rm -rf /var/lib/apt/lists/*
@@ -155,12 +155,8 @@ ENV JWT_SECRET=build-stage-only-1f4a8c2e9b7d3506a1f4c8e2b9d7350a6f1c4e8b2d9a73
 ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build?schema=public \
     DIRECT_DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build?schema=public
 
-# `prisma7 generate` before `next build`: the build imports `@prisma/client`, and without the generated
-# client it fails with a message about a missing module rather than a missing generate step. Prisma 8
-# needs no generated client: it reads prisma/contract.json, which is committed and emitted again by
-# `npm run build` (`prisma contract emit`, which needs no database).
-RUN npx prisma7 generate
-
+# Prisma 8 needs no generated client: it reads prisma/contract.json, which is committed and emitted again
+# by `npm run build` (`prisma contract emit`, which needs no database).
 RUN npm run build
 
 
@@ -182,7 +178,6 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1
 
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY package.json package-lock.json tsconfig.json prisma.config.ts prisma7.config.ts ./
 # ⚠ `vendor/` TRAVELS WITH `node_modules`, NOT WITH THE SOURCE. npm materialises a `file:` dependency as a
 # SYMLINK into its target directory on Linux, so `node_modules/server-only` copied out of the deps stage
@@ -195,18 +190,20 @@ COPY package.json package-lock.json tsconfig.json prisma.config.ts prisma7.confi
 # and the stage already carries the whole of node_modules.
 COPY vendor ./vendor
 COPY prisma ./prisma
+COPY migrations ./migrations
 COPY lib ./lib
 COPY scripts ./scripts
 
-# Prisma 7's CLI (`prisma7`, from `@prisma/prisma7`) still owns the migrations (docs/DEPLOYMENT.md §1.3).
-#
-# `migrate deploy`, never `migrate dev`: deploy applies committed migrations and nothing else, while dev
-# will happily invent one from a schema drift — which in a container means an unreviewed DDL statement
-# against a real database.
+# scripts/ops/migrate-database.ts is the deploy step production's build runs (docs/DEPLOYMENT.md §1.3): on
+# a database Prisma 8 has not signed, Prisma 7 applies its migrations and Prisma 8 signs; on a signed one,
+# Prisma 8 applies its planned migrations. It replays committed migrations and nothing else — never a
+# diff computed from drift, which in a container would mean an unreviewed DDL statement against a real
+# database. `migrations/` holds Prisma 8's planned migrations, the baseline first: without it `prisma db
+# migrate` refuses a signed database as one at a contract no migration ends at.
 #
 # The seed follows in the same command because it is idempotent and non-destructive by construction
 # (prisma/seed.ts), so running it on every start is a no-op after the first.
-CMD ["sh", "-c", "npx prisma7 migrate deploy && npm run seed"]
+CMD ["sh", "-c", "npx tsx scripts/ops/migrate-database.ts && npm run seed"]
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -236,14 +233,6 @@ USER node
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
-
-# ⚠ THE GENERATED PRISMA CLIENT IS COPIED EXPLICITLY. It was written for Prisma 6's query engine, a binary
-# the client loaded by path that no tracer could see. Prisma 7 has no such binary — queries go through
-# node-postgres (lib/prisma-adapter.ts), which Next traces like any import — but the generated client in
-# `node_modules/.prisma` is still reached through a require Next does not follow reliably, so the copy
-# stays. `serverExternalPackages` keeps `@prisma/client` out of the bundle, which is correct.
-COPY --from=builder --chown=node:node /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder --chown=node:node /app/node_modules/@prisma/client ./node_modules/@prisma/client
 
 EXPOSE 3000
 

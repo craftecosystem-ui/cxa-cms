@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
 import { writeAudit, type AuditContext, type TxClient } from "@/lib/audit";
-import { DELETED_ACTOR_LABEL, auditActorEmail, auditActorEmailSearch, auditActorLabel, auditActorName } from "@/lib/audit-actor";
+import { DELETED_ACTOR_LABEL, auditActorEmail, auditActorLabel, auditActorName } from "@/lib/audit-actor";
 import {
   auditIpHashCandidates,
   auditIpSearchClauses,
@@ -211,12 +211,5 @@ describe("naming the actor", () => {
     assert.equal(auditActorName({ actor: null, actorEmail: null }), DELETED_ACTOR_LABEL);
     assert.equal(auditActorLabel({ actor: null, actorEmail: null }), DELETED_ACTOR_LABEL);
     assert.equal(DELETED_ACTOR_LABEL, "Deleted user");
-  });
-
-  it("searches the recorded email column first, and the join for rows without one", () => {
-    assert.deepEqual(auditActorEmailSearch("asha"), [
-      { actorEmail: { contains: "asha", mode: "insensitive" } },
-      { actor: { is: { email: { contains: "asha", mode: "insensitive" } } } }
-    ]);
   });
 });

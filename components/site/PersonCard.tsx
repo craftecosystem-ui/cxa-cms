@@ -59,7 +59,7 @@ export interface PersonCardPerson {
  * timezone-dependent string is a hydration mismatch as well as a lie.
  *
  * A person with no `endedOn` is CURRENT and shows no end date — that is the schema's convention
- * (prisma/schema.prisma) and the reason an alumnus's years read as a closed range.
+ * (prisma/contract.prisma) and the reason an alumnus's years read as a closed range.
  */
 /** The card's own words (shared.personCard and shared.tagList); English unless the caller hands over the page's language. */
 export type PersonCardStrings = typeof sharedEn.personCard & { moreTags: string };

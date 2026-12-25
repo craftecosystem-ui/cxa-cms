@@ -1,5 +1,3 @@
-import type { Prisma } from "@prisma/client";
-
 import { db } from "@/lib/db";
 
 /**
@@ -13,73 +11,24 @@ import { db } from "@/lib/db";
  * every one of them still typechecked. The cropper wrote rectangles, the API saved them, and every
  * renderer silently showed the uncropped picture. `tsc`, `lint` and `route-check` were all green.
  *
- * The lesson is the shape of the fix: a media column is only real once it is in THIS object.
+ * The lesson is the shape of the fix: a media column is only real once it is in THIS list.
  * `scripts/media-select-check.ts` enforces that by failing when a query names media columns without
  * going through here, so the next column added cannot repeat the same silent loss.
  *
- * `satisfies` rather than an annotation, so the literal keeps its exact shape for Prisma's inference
- * while still being checked against `MediaAssetSelect` — an annotation would widen it to the interface
- * and every `select` spreading it would lose its result type.
- *
- * ⚠ `id` IS NOT HERE. Roughly a third of the call sites need it and the rest do not, and a select that
- * fetches an id nobody reads is harmless while a MISSING id is a type error at the call site — so the
- * ones that need it spread and add it: `{ ...MEDIA_IMAGE_SELECT, id: true }`. `caption` and `credit` are
- * absent for the same reason; only the figure captions on gallery and craft pages read them.
+ * ⚠ `id` IS NOT IN THE BASE LIST. Roughly a third of the call sites need it and the rest do not, and a
+ * select that fetches an id nobody reads is harmless while a MISSING id is a type error at the call site —
+ * so the ones that need it take the `_WITH_ID` form. `caption` and `credit` are absent for the same
+ * reason; only the figure captions on gallery and craft pages read them (`MEDIA_FIGURE`).
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- */
-export const MEDIA_IMAGE_SELECT = {
-  objectKey: true,
-  width: true,
-  height: true,
-  altText: true,
-  blurDataUrl: true,
-  /**
-   * The crop. Four columns, always together — `storedCrop` in lib/media/crop.ts treats a partial set as
-   * no crop at all, so selecting three of them would be the same silent loss in a smaller costume.
-   * `cropAspect` is deliberately NOT here: it records which preset the editor cropped on so the dialog
-   * reopens on that shape, and nothing renders from it.
-   */
-  cropX: true,
-  cropY: true,
-  cropWidth: true,
-  cropHeight: true,
-  /**
-   * Ordered smallest first so `pickVariant` walks a sorted list. It sorts defensively anyway, but an
-   * unordered fetch made the previous copies of this select differ from one another for no reason.
-   */
-  variants: {
-    select: { label: true, format: true, objectKey: true, width: true },
-    orderBy: { width: "asc" }
-  }
-} as const satisfies Prisma.MediaAssetSelect;
-
-/** The same list plus the row id, for call sites that key or link by it. */
-export const MEDIA_IMAGE_SELECT_WITH_ID = {
-  ...MEDIA_IMAGE_SELECT,
-  id: true
-} as const satisfies Prisma.MediaAssetSelect;
-
-/** The same list plus the two credit lines, for figures that print them under the picture. */
-export const MEDIA_FIGURE_SELECT = {
-  ...MEDIA_IMAGE_SELECT,
-  caption: true,
-  credit: true
-} as const satisfies Prisma.MediaAssetSelect;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Prisma 8
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * The same lists for Prisma 8, as query fragments. A query takes one with `with()`, at the top of a
- * MediaAsset query or on a relation that leads to one:
+ *
+ * The lists are query fragments. A query takes one with `with()`, at the top of a MediaAsset query or on
+ * a relation that leads to one:
  *
  *   db.orm.public.Post.include("cover", (cover) => cover.with(MEDIA_IMAGE))
  *   db.orm.public.MediaAsset.where({ id }).with(MEDIA_IMAGE_WITH_ID).first()
  *
  * A query that needs a column more than these carry selects `...MEDIA_IMAGE_COLUMNS` and adds it, and
- * takes the variants from `MEDIA_VARIANTS`, so the list is still written only here. The Prisma 7 selects
- * above go when the last query that spreads them has moved.
+ * takes the variants from `MEDIA_VARIANTS`, so the list is still written only here.
  */
 export const MEDIA_IMAGE_COLUMNS = [
   "objectKey",

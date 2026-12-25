@@ -293,7 +293,7 @@ const nextConfig: NextConfig = {
 
   // sharp is a native binary. Bundling it into the serverless output corrupts the .node artefacts,
   // so it stays external and is resolved from node_modules at runtime.
-  serverExternalPackages: ["sharp", "@prisma/client", "bcryptjs"],
+  serverExternalPackages: ["sharp", "bcryptjs"],
 
   async headers() {
     return [

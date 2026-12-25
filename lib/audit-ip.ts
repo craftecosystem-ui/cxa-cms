@@ -232,10 +232,10 @@ export function auditIpSearchClauses(q: string, env: AuditIpEnv = process.env): 
   return clauses;
 }
 
-/** One of `auditIpSearchClauses`' clauses: plain data, which Prisma 7's `where` takes as it is. */
+/** One of `auditIpSearchClauses`' clauses, as plain data; `auditIpSearchConditions` turns each into a condition. */
 export type AuditIpClause = { ipAddress: string } | { ipHash: { in: string[] } };
 
-/** The same clauses as Prisma 8 conditions on `AuditLog`, to be combined with `or(...)`. */
+/** The same clauses as conditions on `AuditLog`, to be combined with `or(...)`. */
 export function auditIpSearchConditions(
   q: string,
   env: AuditIpEnv = process.env

@@ -48,7 +48,7 @@ sequenceDiagram
     B->>N: GET /about/history (cold, or stale)
 
     N->>P: getPublishedPage("about/history")
-    Note over N,P: generateMetadata and the page body are two<br/>passes over one request, and getPublishedPage<br/>is cache()-wrapped, so they cost ONE query.<br/>livePublishableWhere() compares publishAt /<br/>unpublishAt against now — publication is<br/>resolved HERE, not by a cron.
+    Note over N,P: generateMetadata and the page body are two<br/>passes over one request, and getPublishedPage<br/>is cache()-wrapped, so they cost ONE query.<br/>livePublishable(now) compares publishAt /<br/>unpublishAt against now — publication is<br/>resolved HERE, not by a cron.
     P-->>N: Page + PageSection[] ordered by position
 
     alt no row
@@ -64,7 +64,7 @@ sequenceDiagram
         Note over N,B: NOT a 404 — the address is correct and a citation of it is not wrong.<br/>NOT a blank frame either: an empty main between a header and a footer<br/>reads as a site that has broken (contract §1.6).
     else
         N->>P: resolveSectionData(sections)
-        Note over N,P: ONE prisma.$transaction: every showcase, every<br/>named media asset, every census count. Blocks<br/>with identical criteria share a query. One<br/>`now` for the whole page, so two blocks can<br/>never disagree about what is published.
+        Note over N,P: ONE batch (Promise.all): every showcase, every<br/>named media asset, every census count. Blocks<br/>with identical criteria share a query. One<br/>`now` for the whole page, so two blocks can<br/>never disagree about what is published.
         P-->>N: rows, totals, droppedIds
         N->>N: SectionRenderer dispatches each block through RENDERERS[type]
         N-->>B: 200 + the render is written into the cache for the next 300 s

@@ -315,7 +315,7 @@ function fileAccessNote(
 /**
  * A day, in UTC.
  *
- * The Centre's timezone is a SETTING (prisma/schema.prisma, `CoeEvent`) and the site renders event
+ * The Centre's timezone is a SETTING (prisma/contract.prisma, `CoeEvent`) and the site renders event
  * times through it. This is only a caption telling one event apart from another, so it is formatted
  * against UTC rather than reading a setting on every lookup — the authoritative time is on the
  * event's own screen, and a subtitle is not a source of truth.
@@ -760,7 +760,7 @@ const LOOKUPS = {
    * Files carry no `ContentStatus`, so `status` is `null`; what decides whether anybody can download
    * one is `isPublic` and `expiresAt`, and both are said in words instead.
    *
-   * The size comes from the LATEST version — a file is versioned (prisma/schema.prisma), and the
+   * The size comes from the LATEST version — a file is versioned (prisma/contract.prisma), and the
    * figure an editor is looking at should be the one that would be downloaded today.
    */
   file: defineLookup({
@@ -859,7 +859,7 @@ function isLookupKind(value: string): value is LookupKind {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * `Page.slug` is a full path WITHOUT a leading slash, and `""` is the homepage (prisma/schema.prisma).
+ * `Page.slug` is a full path WITHOUT a leading slash, and `""` is the homepage (prisma/contract.prisma).
  * The client sends what an editor typed into a link box, so both slashes come off here.
  */
 function slugFromPath(path: string): string {

@@ -354,9 +354,9 @@ before shipping it; blank regions in the capture are dropped tiles.
 - **Every mutation goes through `lib/audit.ts`** — `mutateWithHistory()` writes the row, the revision
   and the audit entry in ONE transaction. A log that can exist without its change is a log nobody can
   trust during an incident.
-- **Read paths filter soft deletes.** Use `livePublishableWhere()` (models with publishAt/unpublishAt)
-  or `liveStatusWhere()` (models with only `status`) from `lib/content.ts`. They are separate
-  functions on purpose: referencing a column a model does not have is a runtime error.
+- **Read paths filter soft deletes.** Use `livePublishable(now)` from `lib/content-live.ts` (models with
+  publishAt/unpublishAt) or `liveStatusWhere()` from `lib/content.ts` (models with only `status`). They
+  are separate on purpose: a filter must name only columns its model has.
 - **Publication state is resolved at READ time.** The cron is a convenience so the studio's status
   column matches reality; the filters are the mechanism.
 - **Server Components read the database directly** through `lib/db.ts`. Only interactive studio
@@ -541,7 +541,8 @@ that merely reads the database is a Server Component and must stay one.
 | `lib/auth/password-reset.ts` | **server-only** — `requestPasswordReset`, `emailResetLinkToAccount`, `loadResetTarget`, `resetRefusal`, `recordAdminReset`, `PASSWORD_RESET_REQUEST_ENTITY`, `passwordResetRequestLabel`, `addressBucket` |
 | `lib/auth/auth-mail.ts` | **server-only** — `activeAuthMailer`, `setAuthMailer`, `authMailInfo`, `renderPasswordResetEmail` |
 | `lib/audit.ts` | `mutateWithHistory`, `writeAudit`, `recordEvent`, `writeRevision`, `listRevisions`, `getRevision`, `AuditContext` |
-| `lib/content.ts` | `isLive`, `livePublishableWhere`, `liveStatusWhere`, `STATUS_LABELS`, `STATUS_TONES`, `describeStatus` |
+| `lib/content.ts` | `isLive`, `liveStatusWhere`, `STATUS_LABELS`, `STATUS_TONES`, `describeStatus` |
+| `lib/content-live.ts` | `livePublishable` |
 | `lib/preferences.ts` | `Preferences`, `DEFAULT_PREFERENCES`, `readStoredPreferences`, `writeStoredPreferences`, `applyPreferences`, `resolveTheme`, `PREFERENCES_BOOT_SCRIPT`, `THEME_COLOR` |
 | `lib/storage/client.ts` | `presignUpload`, `presignDownload`, `putObject`, `getObjectBytes`, `headObject`, `deleteObject`, `deleteObjects`, `storageAvailable`, `requireStorage` |
 | `lib/storage/keys.ts` | `buildObjectKey`, `buildVariantKey`, `variantPrefix`, `isSafeObjectKey`, `extensionOf`, `safeStem` |

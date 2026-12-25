@@ -17,7 +17,7 @@ import { verifyAccessToken } from "@/lib/auth/tokens";
  * this codebase satisfies exactly none of that, and the obligation has to be met from inside the
  * application, in a table we already operate.
  *
- * `audit_logs` is not that table, and the long note on `model AccessLog` in prisma/schema.prisma sets
+ * `audit_logs` is not that table, and the long note on `model AccessLog` in prisma/contract.prisma sets
  * out why at length. The short version: an audit row exists only where something CHANGED, and the
  * question an incident actually asks is about the requests that changed nothing — which is most of
  * them, and all reconnaissance.

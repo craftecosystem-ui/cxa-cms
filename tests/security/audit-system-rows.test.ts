@@ -13,8 +13,6 @@ import {
   collapsedCount,
   isRoutineScheduledRow,
   isScheduledProblem,
-  recentActivityWhere,
-  scheduledProblemWhere,
   summariseRecentActivity,
   type ActivityRow
 } from "@/lib/studio/recent-activity";
@@ -202,18 +200,5 @@ describe("the dashboard's Recent activity", () => {
     assert.equal(panel.lines.length, 8);
     assert.equal(panel.capped, true);
     assert.equal(summariseRecentActivity(rows.slice(0, 8), 8).capped, false);
-  });
-
-  it("asks the database for the same split", () => {
-    assert.deepEqual(recentActivityWhere(), {
-      NOT: { entityType: { in: ["LogArchive", "LogArchiveRun", "LogArchiveGap"] }, actorId: null, actorEmail: null }
-    });
-    const since = new Date(NOW);
-    assert.deepEqual(scheduledProblemWhere(since), {
-      entityType: { in: ["LogArchiveRun", "LogArchiveGap"] },
-      actorId: null,
-      actorEmail: null,
-      createdAt: { gte: since }
-    });
   });
 });

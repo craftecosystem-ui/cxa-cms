@@ -11,7 +11,7 @@
  *
  *   • The builder can send ONE request that rewrites the range in a transaction. N position updates can
  *     interleave and leave two blocks claiming one position, which the `@@unique([pageId, position])`
- *     constraint in prisma/schema.prisma then refuses — after some of the updates have landed.
+ *     constraint in prisma/contract.prisma then refuses — after some of the updates have landed.
  *   • The arithmetic is written once. "Move up" implemented separately from "drag" is two functions
  *     that have to agree about what happens at the ends of the list, and they will not.
  *

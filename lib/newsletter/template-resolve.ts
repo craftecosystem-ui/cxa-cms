@@ -59,7 +59,7 @@ export interface RenderIssueOptions {
   mediaIds?: Set<string>;
 }
 
-/** The two JSON columns are `unknown`: the issue comes from either client, and both are parsed before use. */
+/** The two JSON columns are `unknown`: both are parsed before use, so nothing trusts the stored shape. */
 export interface DesignedIssue {
   title: string;
   preheader: string | null;

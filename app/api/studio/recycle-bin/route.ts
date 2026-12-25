@@ -14,8 +14,8 @@ import { BIN_META, inTheBin, metaFor, type BinType } from "./kinds";
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * THE RECYCLE BIN IS `deletedAt IS NOT NULL`. There is no separate table and no second flag to forget:
- * every read path on the public site and in the studio filters it out through `livePublishableWhere()` or
- * `liveStatusWhere()`, so a row in here is already invisible everywhere else.
+ * every read path on the public site and in the studio filters it out through `livePublishable()`
+ * (lib/content-live.ts) or `liveStatusWhere()`, so a row in here is already invisible everywhere else.
  *
  * ⚠ TWO RETENTION RULES, AND THEY ARE NOT THE SAME. Both are reported on every row, because "the recycle
  * bin empties itself" and "the recycle bin never empties" are both wrong and lead to opposite mistakes.

@@ -13,7 +13,7 @@
  *
  * `aria-valuetext` IS NOT OPTIONAL HERE. The slider's value for the Indus valley is `-2600`, and
  * "minus two thousand six hundred" is not a date anybody recognises. The text says "2600 BCE", which
- * is why the column is a signed integer rather than a string in the first place (prisma/schema.prisma
+ * is why the column is a signed integer rather than a string in the first place (prisma/contract.prisma
  * on `Craft.originYear`).
  *
  * NARROWING THE WINDOW EXCLUDES CRAFTS WITH NO RECORDED YEAR, AND SAYS SO WITH A NUMBER. "Sometime in

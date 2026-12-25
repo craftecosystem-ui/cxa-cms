@@ -4,7 +4,7 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * ONE ZONE FOR EVERY READER, AND IT IS NAMED ON SCREEN.
  *
- * `CoeEvent.startsAt` / `endsAt` are absolute UTC instants, and prisma/schema.prisma is explicit that
+ * `CoeEvent.startsAt` / `endsAt` are absolute UTC instants, and prisma/contract.prisma is explicit that
  * the site renders them in the CENTRE's zone rather than the viewer's: "the seminar is at 4pm" has to
  * mean one time for everyone, or two people comparing notes disagree about when to arrive and an
  * international audience misses it altogether. Rendering in the browser's locale is the failure this

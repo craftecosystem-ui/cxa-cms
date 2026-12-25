@@ -648,7 +648,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
             {tenure ? (
               <p className="mt-3 text-sm tabular-nums text-ink-500">
                 {/* An alumnus reads as a closed range; a current member shows no end date, which is
-                    the schema's own convention for `endedOn` (prisma/schema.prisma). */}
+                    the schema's own convention for `endedOn` (prisma/contract.prisma). */}
                 {tenure}
               </p>
             ) : null}

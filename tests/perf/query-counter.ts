@@ -3,9 +3,9 @@ import pg from "pg";
 /**
  * Counts the SQL statements the application sends, for the query-count regression tests in this folder.
  *
- * Prisma 7 talks to Postgres through `@prisma/adapter-pg`, which is node-postgres underneath: every
- * statement — a `findMany`, each relation an `include` loads, `BEGIN` and `COMMIT` of an interactive
- * transaction — ends in `pg.Client.prototype.query`. Wrapping that one method sees all of them without the
+ * Prisma 8 talks to Postgres through node-postgres, on the `pg.Pool` lib/db.ts builds: every statement — a
+ * read, each relation an `include` loads, `BEGIN` and `COMMIT` of a transaction — ends in
+ * `pg.Client.prototype.query`. Wrapping that one method sees all of them without the
  * application's client being built any differently from production's, which is the point: a counter that
  * needed `lib/db.ts` to be configured for it would be measuring a different client.
  *
@@ -20,14 +20,28 @@ import pg from "pg";
  * Both are per connection, not per call, so counting them would make a test's number depend on which
  * pooled client it happened to get and how long that client had waited. They are still sent; they are
  * only left out of the list.
+ *
+ * NOR IS ITS CONTRACT-SIGNATURE CHECK. On the client's first query (`verifyContractSignature:
+ * "onFirstUse"`, lib/database.ts) the runtime asks the catalogues whether `prisma.signatures` exists and
+ * then reads the signature row: two statements once per process, sent before whichever counted call
+ * happens to come first.
  */
 
 type QueryArgument = string | { text?: string } | undefined;
 
 let recording: string[] | null = null;
 
+const SIGNATURE_TABLE_CHECK =
+  /^SELECT 1\s+FROM pg_catalog\.pg_class c\s+JOIN pg_catalog\.pg_namespace n ON n\.oid = c\.relnamespace\s+WHERE n\.nspname = \$1 AND c\.relname = \$2/;
+const SIGNATURE_READ = /\bFROM\s+"?prisma"?\s*\.\s*"?signatures"?/i;
+
 function isConnectionHousekeeping(text: string): boolean {
-  return text.trim() === "" || /^SELECT set_config\(\$1, \$2, false\)/.test(text);
+  return (
+    text.trim() === "" ||
+    /^SELECT set_config\(\$1, \$2, false\)/.test(text) ||
+    SIGNATURE_TABLE_CHECK.test(text) ||
+    SIGNATURE_READ.test(text)
+  );
 }
 
 const prototype = pg.Client.prototype as unknown as { query: (...args: unknown[]) => unknown };

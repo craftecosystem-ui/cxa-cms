@@ -33,7 +33,7 @@
  * what giving a region coordinates would change before typing anything.
  *
  * ⚠ WHAT THIS SCREEN DOES NOT DO IS FILE A CRAFT UNDER A REGION, AND THAT IS NOT AN OMISSION.
- * `Craft.regionId` is a single optional foreign key (prisma/schema.prisma — `region CraftRegion?`,
+ * `Craft.regionId` is a single optional foreign key (prisma/contract.prisma — `region CraftRegion?`,
  * one region per craft, not a join table), and the studio already writes it in exactly one place:
  * the craft's own editor, "Where it comes from" (app/studio/crafts/[id]/CraftEditor.tsx), through
  * `PATCH /api/studio/crafts/[id]`. A craft picker here would be a SECOND writer for that one column,
