@@ -778,7 +778,7 @@ export async function assertSlugAvailable(
 /**
  * Refuse a picture that is not in the library any more.
  *
- * Every media reference is `onDelete: SetNull` at the referring side (prisma/schema.prisma), so writing a
+ * Every media reference is `onDelete: SetNull` at the referring side (prisma/contract.prisma), so writing a
  * stale id would not fail — it would succeed and leave the column pointing at a row in the recycle bin,
  * and the picture would simply stop appearing with nothing on screen to say why. Checking here turns that
  * into a message attached to the field the reader just used.
@@ -945,7 +945,7 @@ export async function readLock(
  * Take the lock if it is free, refresh it if it is already yours, and REPORT rather than refuse if
  * somebody else has it.
  *
- * This never throws for a held lock, because `ContentLock` is advisory by design (prisma/schema.prisma):
+ * This never throws for a held lock, because `ContentLock` is advisory by design (prisma/contract.prisma):
  * it says "somebody else has this open", names them and offers a take-over. A lock that actually locked
  * would strand content the moment somebody shut a laptop, and it is what makes editors work outside the
  * CMS to hit a deadline.
@@ -1035,7 +1035,7 @@ export async function releaseLock(
 /**
  * Take a lock somebody else holds — and RECORD IT.
  *
- * A take-over is recorded rather than blocked (prisma/schema.prisma). The audit entry is filed against
+ * A take-over is recorded rather than blocked (prisma/contract.prisma). The audit entry is filed against
  * the CONTENT, not against the lock row, which is why this does not use `mutateWithHistory()`: that
  * helper takes the entity id from the row it wrote, so the entry would be filed against a `ContentLock`
  * id nobody will ever search for. An editor reading an article's history needs to see "editing was taken

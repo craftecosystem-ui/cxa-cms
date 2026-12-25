@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  * VISIBILITY IS RESOLVED AT READ TIME, NEVER FROM `isActive` ALONE.
  *
  * The read ANDs the switch, the soft-delete filter and both ends of the window against this request's
- * clock — exactly as `livePublishable()` does for pages, and for the reason `prisma/schema.prisma` gives
+ * clock — exactly as `livePublishable()` does for pages, and for the reason `prisma/contract.prisma` gives
  * on the model: a banner that outlived its deadline because a scheduled job did not run is worse than no
  * banner, because it is the Centre stating something untrue on every page of its own site. There is no
  * cron in this path at all. The four clauses are `isAnnouncementActive()` (lib/announcements.ts) asked of

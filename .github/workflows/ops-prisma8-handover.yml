@@ -106,7 +106,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Generate the Prisma clients
+      - name: Emit the Prisma contract
         run: npm run prisma:generate
 
       # ── handover ───────────────────────────────────────────────────────────────────────────────

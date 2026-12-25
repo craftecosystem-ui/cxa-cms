@@ -5,7 +5,7 @@
  * ONE BODY, ONE RENDERER, AND THE PAGE SAYS WHICH BRANCH IT TOOK.
  *
  * `Post.body` (Tiptap JSON) and `Post.mdx` are MUTUALLY EXCLUSIVE — the studio picks one mode per
- * piece (prisma/schema.prisma). `ProseArticle` takes both and prefers MDX when it is present, because a
+ * piece (prisma/contract.prisma). `ProseArticle` takes both and prefers MDX when it is present, because a
  * record only acquires MDX by somebody deliberately switching it. `usesMdx` below is computed with the
  * same test so the rest of this page can agree with the renderer instead of guessing:
  *

@@ -1801,8 +1801,8 @@ async function seedSearchIndex(): Promise<number> {
 // answered, which is what the paragraph above refuses to try. It is "has a human ever written to this
 // row", which the database answers exactly:
 //
-//   1. `PageSection.updatedAt` is `@updatedAt` (prisma/schema.prisma), and saving a block in the studio is
-//      an `updateFirst` in app/api/studio/pages/[id]/sections/[sectionId]/route.ts, which moves it. So
+//   1. `PageSection.updatedAt` is `@onUpdate(now())` (prisma/contract.prisma), and saving a block in the
+//      studio is an `updateFirst` in app/api/studio/pages/[id]/sections/[sectionId]/route.ts, which moves it. So
 //      `updatedAt === createdAt` means NOBODY HAS SAVED THIS BLOCK since the row appeared. ⚠ MOVING one is
 //      not covered here: reordering is `rewriteSectionPositions` in lib/studio/crud.ts, raw SQL that sets
 //      `position` and leaves `updatedAt` alone, so a moved block is refused by test 2 below — it is no

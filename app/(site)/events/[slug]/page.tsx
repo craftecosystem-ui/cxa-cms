@@ -26,7 +26,7 @@
  * `message` is a plain human sentence). What the page must never do is show a form when registration is
  * definitely shut — a state that does not change on a timer.
  *
- * NO DOWNLOADS BLOCK. `CoeEvent` has no relation to `FileAsset` in prisma/schema.prisma — only
+ * NO DOWNLOADS BLOCK. `CoeEvent` has no relation to `FileAsset` in prisma/contract.prisma — only
  * `Project` does (`ProjectFile`). Rather than guess at a join by matching a category string, there is
  * no downloads section; papers and slide decks reach this page through the description or through a
  * project. If event attachments are wanted, they need a relation first.
@@ -942,7 +942,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               <section>
                 <SectionHeading level={2} title="Topics" titleClassName="text-xl" />
                 {/* The chips point at the NEWSROOM archive for the topic: `Tag` is shared between posts
-                    and events (prisma/schema.prisma), and the news archive is the page that exists for
+                    and events (prisma/contract.prisma), and the news archive is the page that exists for
                     one. That page links onward to the events carrying the same tag. */}
                 <TagList tags={tags} label="Topics" className="mt-4" />
               </section>

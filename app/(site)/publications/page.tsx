@@ -636,7 +636,7 @@ function PublicationRow({
 
       {/* The authoritative author line, exactly as printed. It is never rebuilt from the linked people:
           `PublicationAuthor` holds only the Centre's own authors, so deriving the line from it would
-          drop every external co-author and misattribute the work (prisma/schema.prisma). */}
+          drop every external co-author and misattribute the work (prisma/contract.prisma). */}
       <p className="mt-1.5 text-sm leading-relaxed text-ink-700">{row.authorLine}</p>
 
       {venue ? <p className="mt-1 text-sm text-ink-500">{venue}</p> : null}

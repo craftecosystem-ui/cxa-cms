@@ -251,7 +251,7 @@ export interface AlbumDraft {
    * Null is the ordinary state and means "this album has one picture": the listing falls back to the
    * cover and draws what it always drew. It is a separate decision from the cover rather than a second
    * crop of it, because a 4rem sliver and a 24rem square are different pictures, not different
-   * rectangles of one (see `GalleryAlbum.spineId` in prisma/schema.prisma).
+   * rectangles of one (see `GalleryAlbum.spineId` in prisma/contract.prisma).
    */
   spineId: string | null;
   /** As `coverScreens`, for the spine, and cleared with it for exactly the same reason. */

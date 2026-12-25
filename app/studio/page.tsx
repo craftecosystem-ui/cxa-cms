@@ -480,7 +480,7 @@ export default async function StudioDashboardPage() {
      */
 
     // Live grants. A revoked row is kept so the record of who was once allowed in survives
-    // (prisma/schema.prisma), so "can sign in" is the ones without a revocation.
+    // (prisma/contract.prisma), so "can sign in" is the ones without a revocation.
     db.orm.public.StudioAccess.where({ revokedAt: null }).aggregate((a) => ({ n: a.count() })),
     // A grant nobody has ever used. The single most useful figure on the access screen: an access list
     // that cannot be pruned is one that only ever grows.

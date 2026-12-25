@@ -29,7 +29,7 @@ import type { NavNode } from "@/lib/navigation";
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * IT IS A `Page` ROW LIKE ANY OTHER — that is the entire point of the section model.
  *
- * The homepage's slug is `""` (prisma/schema.prisma, `Page.slug`), and its content is the ordered
+ * The homepage's slug is `""` (prisma/contract.prisma, `Page.slug`), and its content is the ordered
  * `PageSection` rows hanging off it. So an administrator rearranges the front page of the institution
  * by dragging blocks in the studio, with no deploy and no developer. Hard-coding a hero and three
  * showcases here would have made the most-edited page on the site the one page nobody can edit.
@@ -63,7 +63,7 @@ import type { NavNode } from "@/lib/navigation";
  */
 export const revalidate = 300;
 
-/** The homepage's stored slug. `""`, not `"home"` — see `Page.slug` in the schema (prisma/schema.prisma). */
+/** The homepage's stored slug. `""`, not `"home"` — see `Page.slug` in the schema (prisma/contract.prisma). */
 const HOME_SLUG = "";
 
 /** The page row in the visitor's language: title and SEO fields together, or all of it in English. */

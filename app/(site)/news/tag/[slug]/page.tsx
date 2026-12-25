@@ -6,7 +6,7 @@
  * therefore carries its own title, its own description and its own canonical URL, and /news
  * canonicalises a single-tag view here (see app/(site)/news/page.tsx).
  *
- * ⚠ `Tag` IS SHARED WITH EVENTS. One tag row can be attached to posts and to events (prisma/schema.prisma:
+ * ⚠ `Tag` IS SHARED WITH EVENTS. One tag row can be attached to posts and to events (prisma/contract.prisma:
  * `Tag.posts` / `Tag.events`), so a topic can legitimately have articles here and events at
  * /events?tag=… . This page counts and lists ARTICLES only, and says so in its own words rather than
  * implying the tag holds nothing when the newsroom happens not to have used it.

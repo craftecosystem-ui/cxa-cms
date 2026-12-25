@@ -333,7 +333,7 @@ async function main(): Promise<void> {
     /** The four blocks in passage order, as ids, for the renumber below. Filled as each is written. */
     const passageIds: string[] = [];
 
-    // `max + 1` rather than the row count. The builder keeps `position` dense (prisma/schema.prisma:469),
+    // `max + 1` rather than the row count. The builder keeps `position` dense (prisma/contract.prisma, `PageSection.position`),
     // but a page edited by anything else need not be, and this value only has to be FREE — the renumber
     // at the end puts every block back into a dense 0-based run whatever it was before.
     let nextFreePosition = rows.reduce((highest, row) => Math.max(highest, row.position), -1) + 1;
@@ -458,7 +458,7 @@ async function main(): Promise<void> {
      * The test is against the POSITIONS and not merely against the order: `rows` is read `orderBy
      * position`, so a page numbered 0, 2, 5 reads back in the right sequence and an order-only comparison
      * would call it correct. The builder's arithmetic assumes a dense 0-based run
-     * (prisma/schema.prisma:469), so leaving it sparse is a trap for the next person to drag a block.
+     * (prisma/contract.prisma, `PageSection.position`), so leaving it sparse is a trap for the next person to drag a block.
      */
     const reordered =
       orderedIds.length !== rows.length ||

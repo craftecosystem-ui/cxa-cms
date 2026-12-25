@@ -19,7 +19,7 @@
  * TypeScript is satisfied, the page renders, and the picture is simply the wrong shape on that one surface.
  * The editor who set the framing sees it work in the studio and not on the site, or the reverse.
  *
- * WHAT IT CHECKS, over the (model, relation, column) triples READ OUT OF prisma/schema.prisma:
+ * WHAT IT CHECKS, over the (model, relation, column) triples READ OUT OF prisma/contract.prisma:
  *
  *  1. `framing-not-selected` — a query writes a relation as `.include("cover", …)` and its columns as
  *     `.select("id", "coverScreens", …)` on the same chain, so a chain that includes a framed relation and
@@ -65,8 +65,10 @@ const ROOT = process.cwd();
 const ROOTS = ["app", "lib", "components", "scripts"];
 const EXTENSIONS = [".ts", ".tsx"];
 
-const SCHEMA = join("prisma", "schema.prisma");
+const SCHEMA = join("prisma", "contract.prisma");
+/** Prisma 7's SQL history, then Prisma 8's planned migrations: a framing column arrives in one of them. */
 const MIGRATIONS = join("prisma", "migrations");
+const PLANNED_MIGRATIONS = join("migrations", "app");
 
 /**
  * How many framed pictures there are. Asserted rather than trusted: the triples are read out of the schema
@@ -124,7 +126,7 @@ function migrationAddsColumn(sql: string, table: string, column: string): boolea
     sql
       .replace(/--[^\n]*/g, "")
       .match(/(?:ALTER|CREATE) TABLE[\s\S]*?;/g) ?? [];
-  const names = new RegExp(`^(?:ALTER|CREATE) TABLE(?: IF NOT EXISTS)?\\s+"${table}"`);
+  const names = new RegExp(`^(?:ALTER|CREATE) TABLE(?: IF NOT EXISTS)?\\s+(?:"public"\\.)?"${table}"`);
   const declares = new RegExp(`"${column}"`);
   return statements.some((statement) => names.test(statement) && declares.test(statement));
 }
@@ -253,15 +255,16 @@ function readSchema(): SchemaFacts {
     return { triples, unframed, problems };
   }
 
-  // One pass per model block. Prisma's own formatter keeps `model X {` and its closing `}` at column 0.
-  const blocks = source.matchAll(/^model\s+(\w+)\s*\{([\s\S]*?)^\}/gm);
+  // One pass per model block. The contract nests the models in `namespace public { … }`, so a model opens
+  // at two spaces and its fields sit at four; the block ends at the first `}` back at the model's indent.
+  const blocks = source.matchAll(/^ {2}model\s+(\w+)\s*\{([\s\S]*?)^ {2}\}/gm);
   for (const block of blocks) {
     const model = group(block, 1, "a model block's name");
     const body = group(block, 2, "a model block's body");
     const mapped = /@@map\("([^"]+)"\)/.exec(body);
     const table = mapped?.[1] ?? model;
 
-    const fields = [...body.matchAll(/^\s{2}(\w+)\s+(\w+)(\?)?/gm)].map((field) => ({
+    const fields = [...body.matchAll(/^ {4}(\w+)\s+(\w+)/gm)].map((field) => ({
       name: group(field, 1, "a field name"),
       type: group(field, 2, "a field type")
     }));
@@ -321,6 +324,31 @@ function readSchema(): SchemaFacts {
       .join("\n");
   } catch {
     migration = "";
+  }
+  /**
+   * Prisma 8's planned migrations keep their SQL in `ops.json`, one statement per `execute` step, written
+   * without a closing semicolon and with the schema named (`ALTER TABLE "public"."people" …`). Each is
+   * given its semicolon, so `migrationAddsColumn` reads it one statement at a time like the SQL history.
+   */
+  try {
+    const dir = join(ROOT, PLANNED_MIGRATIONS);
+    for (const entry of readdirSync(dir)) {
+      const ops = join(dir, entry, "ops.json");
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(readFileSync(ops, "utf8"));
+      } catch {
+        continue;
+      }
+      if (!Array.isArray(parsed)) continue;
+      for (const op of parsed as { execute?: { sql?: unknown }[] }[]) {
+        for (const step of op.execute ?? []) {
+          if (typeof step.sql === "string") migration += `\n${step.sql};`;
+        }
+      }
+    }
+  } catch {
+    // No planned migrations yet is not this check's business to report.
   }
   if (!migration) {
     problems.push(`${MIGRATIONS} could not be read, so the framing columns cannot be confirmed to exist.`);

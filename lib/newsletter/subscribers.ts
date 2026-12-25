@@ -53,7 +53,7 @@ import type { Contract } from "@/prisma/contract.d";
  * Not erased. What the studio's list, counts, search and export all start from.
  *
  * ⚠ Includes UNSUBSCRIBED rows on purpose — an unsubscribe is an instruction to be kept and shown,
- * not a deletion (see the header of the model in prisma/schema.prisma). A studio list that hid them
+ * not a deletion (see the header of the model in prisma/contract.prisma). A studio list that hid them
  * would make "did this person unsubscribe or were they never here?" unanswerable.
  */
 export function liveSubscriberWhere() {

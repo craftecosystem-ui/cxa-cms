@@ -9,14 +9,13 @@ import { cliConnectionString } from "./lib/prisma-adapter";
  * The Prisma 8 CLI's configuration, read by `prisma`: which schema is the contract, where the emitted
  * contract goes, and which database `prisma db …` talks to.
  *
- * THE CONTRACT IS `prisma/contract.prisma`, Prisma 8's schema language. It is GENERATED from
- * `prisma/schema.prisma`, still the file to edit, by scripts/contract-schema.ts (`npm run
- * prisma:contract-schema`), which adds `@@rls` to every model: every table has row-level security, and
- * Prisma 8 compares that with the contract when it signs and verifies a database. The Prisma 7 schema
- * reader cannot express it (the script says more). `prisma contract emit` writes `prisma/contract.json`
- * (what lib/db.ts hands the client) and `prisma/contract.d.ts` (its types) beside it; both are committed,
- * and the emit runs again after every schema change and before every build (`npm run build`,
- * vercel.json, CI, the Dockerfile).
+ * THE CONTRACT IS `prisma/contract.prisma`, Prisma 8's schema language, and it is THE schema: the file
+ * to edit. Every model carries `@@rls`, because every table has row-level security and Prisma 8 compares
+ * that with the contract when it signs and verifies a database. `prisma contract emit` writes
+ * `prisma/contract.json` (what lib/database.ts hands the client) and `prisma/contract.d.ts` (its types)
+ * beside it; both are committed, and the emit runs again after every schema change and before every
+ * build (`npm run build`, vercel.json, CI, the Dockerfile). `prisma migration plan` writes the migration
+ * that takes a database to it, under `migrations/`.
  *
  * THE CAPABILITIES ARE POSTGRESQL 17's, in the contract's `capabilities` block. Production is Supabase
  * Postgres 17 and CI runs `postgres:17`; the list names the features Prisma 8 may use, so it follows the

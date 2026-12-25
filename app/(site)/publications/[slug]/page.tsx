@@ -46,7 +46,7 @@ import {
  * THE AUTHOR LINE IS PRINTED VERBATIM AND THE CENTRE'S AUTHORS ARE LINKED SEPARATELY.
  *
  * `Publication.authorLine` is the authoritative author string, in order, exactly as printed;
- * `PublicationAuthor` links only the subset who are Centre people (prisma/schema.prisma). So the line
+ * `PublicationAuthor` links only the subset who are Centre people (prisma/contract.prisma). So the line
  * itself is rendered as text and is never rebuilt from the links — that would drop every external
  * co-author and misattribute the work — and the profiles are offered as their own list beside it.
  *

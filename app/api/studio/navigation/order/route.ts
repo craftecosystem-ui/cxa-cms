@@ -226,7 +226,7 @@ export const PATCH = route(async (request: NextRequest) => {
        * trips for work that is one statement. This one costs the same at three items or three hundred.
        *
        * SAFE AS A SINGLE STATEMENT ONLY BECAUSE `NavigationItem` HAS NO UNIQUE INDEX ON ITS ORDER —
-       * `@@index([location, position])` and nothing more (prisma/schema.prisma), so several items may
+       * `@@index([location, position])` and nothing more (prisma/contract.prisma), so several items may
        * hold one number for as long as it takes Postgres to finish the statement. `PageSection` is the
        * opposite case and `rewriteSectionPositions()` in lib/studio/crud.ts explains at length why it
        * still needs two passes through a negative range. Read that before copying this shape anywhere.

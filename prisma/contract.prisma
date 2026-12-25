@@ -1,8 +1,15 @@
 // use prisma-8
-// ⚠ GENERATED from prisma/schema.prisma by scripts/contract-schema.ts. Edit schema.prisma, then run
-// `npm run prisma:contract-schema`; `npm run check` fails while this file is not what the script writes.
-// It is schema.prisma in Prisma 8's schema language, with row-level security declared on every model
-// (`@@rls`: every table has it, in production and on CI). The script says why there are two files.
+// ⚠ THE SCHEMA: the data model, in Prisma 8's schema language. Edit this file, then
+//
+//     npm run prisma:generate             # prisma contract emit: prisma/contract.json and contract.d.ts
+//     npm run prisma:plan -- <name>       # the migration that takes a database there, under migrations/
+//
+// and commit all of it with the change; CI fails while the emitted contract is not current. Every model
+// carries `@@rls`: every table has row-level security, in production and on CI, and Prisma 8 compares
+// that with the contract when it signs and verifies a database (`npm run rls-check` fails a model without
+// it). prisma/schema.prisma is NOT a second copy: it holds only the datasource Prisma 7's CLI needs to
+// apply the SQL history in prisma/migrations. docs/DEPLOYMENT.md §1.3 says what a schema change needs
+// while production has not been handed over to Prisma 8.
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CxA Centre of Excellence — data model
@@ -21,10 +28,10 @@
 //
 //   1. SOFT DELETE. Content models carry `deletedAt`; nothing user-facing is ever hard-deleted by
 //      the CMS. The recycle bin is `deletedAt IS NOT NULL`, and a purge job is the only writer of
-//      a real DELETE. Every read path MUST filter on it — use `livePublishableWhere()` or
-//      `liveStatusWhere()` from lib/content.ts, which exist so no call site hand-rolls that filter
-//      and forgets it once. They are two functions and not one on purpose: referencing a column a
-//      model does not have (publishAt/unpublishAt) is a Prisma runtime error, not a type error.
+//      a real DELETE. Every read path MUST filter on it — use `livePublishable(now)` from
+//      lib/content-live.ts or `liveStatusWhere()` from lib/content.ts, which exist so no call site
+//      hand-rolls that filter and forgets it once. They are two and not one on purpose: only the
+//      scheduled models have publishAt/unpublishAt, and a filter must name only columns its model has.
 //   2. AUDITED MUTATION. Every write goes through lib/audit.ts, which writes the row AND an
 //      `AuditLog` entry inside ONE transaction. A log that can be written without the change (or
 //      the reverse) is a log nobody can trust during an incident.
@@ -1925,9 +1932,9 @@ namespace public {
   /// ⚠ VISIBILITY IS RESOLVED AT READ TIME, from `startsAt`/`endsAt`, exactly as lib/content.ts resolves
   /// publication state for pages — and for the same reason. There is no cron here at all: a banner that
   /// outlived its deadline because a scheduled job did not run is worse than no banner, because it is
-  /// the Centre stating something untrue on every page of its own site. `lib/content.ts` holds
-  /// `activeAnnouncementWhere(now)` and `isAnnouncementActive(row, now)` beside the page filters; every
-  /// read path uses one of them, so the three conditions are never spelled out twice.
+  /// the Centre stating something untrue on every page of its own site. `isAnnouncementActive(row, now)`
+  /// in lib/announcements.ts is the rule, and the site's one read of announcements, in
+  /// components/site/AnnouncementBar.tsx, is its database form.
   ///
   /// The three conditions are ANDed and each is a separate fact:
   ///   • `isActive` is the editor's switch — off means "not now", whatever the dates say;
@@ -2605,7 +2612,7 @@ namespace public {
     @@rls
   }
 
-  /// The join table of an implicit many-to-many relation in schema.prisma, which Prisma 8 names as a model.
+  /// The join table of what was an implicit many-to-many relation in the Prisma 7 schema; Prisma 8 names it as a model.
   model ProjectPublications {
     A            String
     B            String
@@ -2619,7 +2626,7 @@ namespace public {
     @@rls
   }
 
-  /// The join table of an implicit many-to-many relation in schema.prisma, which Prisma 8 names as a model.
+  /// The join table of what was an implicit many-to-many relation in the Prisma 7 schema; Prisma 8 names it as a model.
   model RelatedPosts {
     A          String
     B          String

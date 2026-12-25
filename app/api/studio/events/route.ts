@@ -51,7 +51,7 @@ import {
  * `schedulable`, so it refuses the state and says what to choose instead.
  *
  * TIMES ARE ABSOLUTE INSTANTS. The site renders them in the Centre's timezone, which is a setting rather
- * than the reader's locale (prisma/schema.prisma): "the seminar is at 4pm" has to mean one time for
+ * than the reader's locale (prisma/contract.prisma): "the seminar is at 4pm" has to mean one time for
  * everybody. This handler therefore stores exactly what it is given and never re-interprets a date.
  *
  * `capacity: 0` IS NOT "UNLIMITED". Null is unlimited; zero means no places at all and everybody waits.

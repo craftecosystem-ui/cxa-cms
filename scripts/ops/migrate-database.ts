@@ -27,8 +27,8 @@ import { annotate, MIGRATION_LOCK_KEY as LOCK_KEY, Refused, refuse, sessionUrl }
  *          build, which has no way to take one: the handover runs from
  *          .github/workflows/ops-prisma8-handover.yml before the release is deployed (docs/OPERATIONS.md
  *          §12). A brand-new database (CI's, a fresh container's) has nothing to lose and needs none;
- *       1. `prisma7 migrate deploy` — Prisma 7 applies the last of its own migrations, so the schema is
- *          exactly what this commit's `schema.prisma` describes;
+ *       1. `prisma7 migrate deploy` — Prisma 7 applies the last of its own migrations (prisma/migrations),
+ *          so the schema is exactly what this commit's prisma/contract.prisma describes;
  *       2. `prisma db sign` — Prisma 8 verifies that the live schema matches the contract and records
  *          the contract's hash in `prisma.signatures`. It changes no table of the application's;
  *       3. `prisma db migrate` — applies Prisma 8's planned migrations. At the handover there are none,

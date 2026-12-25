@@ -143,7 +143,7 @@ function displayName(
  * issued must not be reported as a failed sign-in because a bookkeeping write lost a race.
  *
  * `email` is deliberately NOT refreshed. The column records what the provider asserted AT LINK TIME
- * (prisma/schema.prisma), and today's assertion is already on the LOGIN audit entry — overwriting it
+ * (prisma/contract.prisma), and today's assertion is already on the LOGIN audit entry — overwriting it
  * would quietly erase the evidence that the address on this identity has changed.
  */
 async function touchLinkedAccount(id: string): Promise<void> {

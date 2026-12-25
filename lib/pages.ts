@@ -110,7 +110,7 @@ const PAGE_WITH_SECTIONS = db.orm.public.Page.fragment((page) =>
 /**
  * The stored form of a path.
  *
- * `Page.slug` is documented in prisma/schema.prisma as the full path WITHOUT a leading slash — `""` is
+ * `Page.slug` is documented in prisma/contract.prisma as the full path WITHOUT a leading slash — `""` is
  * the homepage, `"about"`, `"research/roadmap"`. Callers arrive with the path in every other shape: the
  * catch-all hands over an array of segments, a redirect row may have been typed with a leading slash,
  * and a hand-written link may have a trailing one. Normalising on the way IN means a page is never
