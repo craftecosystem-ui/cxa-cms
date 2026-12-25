@@ -53,6 +53,7 @@
 
 import "@/app/cinematic-story.css";
 
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import type { PageSection } from "@/lib/models";
 
@@ -129,8 +130,7 @@ function ButiMark({ id, className }: { id: ButiId; className?: string }) {
 
 /**
  * A buti adrift in a movement's margins: swaying on the CSS breeze, parallaxing at `rate` under
- * the scrub, hidden from both small screens (the margins it lives in do not exist there) and the
- * accessibility tree (it is weather).
+ * the scrub, hidden from the accessibility tree (it is weather).
  *
  * Two nested wrappers, one transform system each: the OUTER carries the seat and the GSAP drift,
  * the INNER carries the CSS sway — GSAP writes the whole inline transform and would erase a sway
@@ -151,10 +151,11 @@ function DriftingButi({
     <span
       aria-hidden="true"
       data-cine-drift={rate}
-      className={cn("pointer-events-none absolute hidden lg:block", seat)}
+      data-cine-buti=""
+      className={cn("pointer-events-none absolute", seat)}
     >
       <span className="cxa-cine-buti block">
-        <ButiMark id={id} className={className ?? "w-14 text-gold-300/40"} />
+        <ButiMark id={id} className={className ?? "w-[30px] text-gold-300/40 sm:w-10 lg:w-14"} />
       </span>
     </span>
   );
@@ -197,7 +198,7 @@ function StoryKolam() {
       aria-hidden="true"
       className="cxa-cine-jaali pointer-events-none absolute inset-0 flex items-center justify-center"
     >
-      <svg viewBox="-208 -208 416 416" className="block h-auto w-full max-w-104" role="presentation">
+      <svg viewBox="-208 -208 416 416" className="block h-auto w-full sm:max-w-104" role="presentation">
         <path
           data-cine-kolam-line=""
           d={STORY_KOLAM.d}
@@ -377,10 +378,7 @@ function CineSheetPlate({ sheet, alt, className }: { sheet: CraftSheet; alt: str
           alt={alt}
           width={sheet.width}
           height={sheet.height}
-          // The column is 0.9fr of a 84rem shell: about 40vw from `lg` up, and never rendered below
-          // it. Not `priority` — this is the second screen of the page, and a lazy image inside a
-          // `display: none` container is never fetched at all, so phones pay nothing for the vitrine.
-          sizes="(min-width: 1024px) 42vw, 90vw"
+          sizes="(min-width: 1024px) 42vw, (min-width: 640px) 45vw, 90vw"
           placeholder="blur"
           blurDataURL={sheet.blurDataUrl}
           className="h-auto w-full"
@@ -437,7 +435,7 @@ function CinePlateMount({
       <CraftPhoto
         image={plate.photo}
         aspect="4 / 3"
-        sizes="(min-width: 1024px) 42vw, 90vw"
+        sizes="(min-width: 1024px) 42vw, (min-width: 640px) 45vw, 90vw"
         parallax
         showRegion={false}
         creditOnCreditsPage
@@ -683,8 +681,8 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
 
         {/* ════════════════════ MOVEMENT I — More than what we make ════════════════════ */}
         <div data-cine-movement="craft" className="relative">
-          <DriftingButi id="ambi" rate={18} seat="left-[3%] top-[14%]" className="w-16 text-gold-300/35" />
-          <DriftingButi id="phool" rate={-14} seat="left-[8%] bottom-[10%]" className="w-12 text-gold-300/30" />
+          <DriftingButi id="ambi" rate={18} seat="left-4 top-6 lg:left-[3%] lg:top-[14%]" className="w-[30px] text-gold-300/35 sm:w-10 lg:w-16" />
+          <DriftingButi id="phool" rate={-14} seat="bottom-6 left-4 lg:bottom-[10%] lg:left-[8%]" className="w-[30px] text-gold-300/30 sm:w-10 lg:w-12" />
 
           <div className="shell grid items-center gap-12 py-20 md:py-28 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
             <div>
@@ -780,12 +778,11 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
               1536, so a plate at the FULL column clears the floor everywhere the column exists —
               while the old inset's 60% would have been 242px at `lg`, which is a thumbnail of a
               mosaic and unreadable as either. The two plates are told apart by tilt, depth and
-              mount instead of by size (see `PLATE_SEATS`), and the group is `hidden lg:block`, so
-              no narrow screen pays for a picture it was never going to be shown.
+              mount instead of by size (see `PLATE_SEATS`).
             */}
             {principal ? (
-              <PointerDrift depth={12} className="relative hidden lg:block">
-                <div className="flex flex-col gap-10">
+              <PointerDrift depth={12} className="relative">
+                <div className="grid gap-12 sm:grid-cols-2 sm:gap-6 lg:flex lg:flex-col lg:gap-10">
                   <CinePlateMount plate={principal} seat={PLATE_SEATS.principal} locale={locale} />
                   {second ? <CinePlateMount plate={second} seat={PLATE_SEATS.second} locale={locale} /> : null}
                 </div>
@@ -816,7 +813,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
               className="mt-8"
             />
 
-            <div className="relative mx-auto mt-16 h-96 max-w-4xl sm:mt-20 sm:h-104" aria-hidden="true">
+            <div className="relative mx-auto mt-16 h-125 max-w-4xl sm:mt-20 sm:h-104" aria-hidden="true">
               {kolam ? <StoryKolam /> : <JaaliLight className="inset-0" />}
               <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
                 {CHAIN.map((word, index) => (
@@ -853,7 +850,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
 
         {/* ════════════════════ MOVEMENT III — The question ════════════════════ */}
         <div data-cine-movement="question" className="relative">
-          <DriftingButi id="patti" rate={-16} seat="right-[5%] top-[18%]" className="w-12 text-gold-300/30" />
+          <DriftingButi id="patti" rate={-16} seat="right-4 top-6 lg:right-[5%] lg:top-[18%]" className="w-[30px] text-gold-300/30 sm:w-10 lg:w-12" />
 
           <div className="shell flex flex-col items-center gap-14 py-20 text-center md:gap-20 md:py-28">
             <CineLine as="h3" text={story.connectIt} className={HUGE} />
@@ -908,7 +905,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                 sticky on wide screens so it keeps the reader company through all four stanzas. */}
             <div className="lg:order-2">
               <div className="lg:sticky lg:top-[calc(var(--nav-clearance)+2rem)]">
-                <PointerDrift depth={14} className="relative mx-auto flex h-96 max-w-xl items-center justify-center sm:h-120">
+                <PointerDrift depth={14} className="relative mx-auto flex h-140 max-w-xl items-center justify-center sm:h-120">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute left-1/2 top-1/2 h-[120%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full"
@@ -916,20 +913,20 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                       background: `radial-gradient(closest-side, ${NATURAL_DYES.lac.color.replace(")", " / 0.12)")}, transparent 70%)`
                     }}
                   />
-                  <div data-cine-kolam className="w-56 text-gold-300/70 sm:w-72">
+                  <div data-cine-kolam className="w-44 text-gold-300/70 sm:w-72">
                     <KolamMark cols={7} rows={5} className="w-full" />
                   </div>
-                  <div data-cine-ringwheel="" aria-hidden="true" {...physical} className="absolute inset-0 hidden sm:block">
+                  <div data-cine-ringwheel="" aria-hidden="true" {...physical} className="absolute inset-0">
                     {ECOSYSTEM.map((member, index) => {
                       const angle = (index / ECOSYSTEM.length) * Math.PI * 2 - Math.PI / 2;
-                      const x = 50 + Math.cos(angle) * 46;
-                      const y = 50 + Math.sin(angle) * 43;
+                      const seat = {
+                        "--x": `${(50 + Math.cos(angle) * 46).toFixed(1)}%`,
+                        "--y": `${(50 + Math.sin(angle) * 43).toFixed(1)}%`,
+                        "--px": `${(50 + Math.cos(angle) * 50).toFixed(1)}%`,
+                        "--py": `${(50 + Math.sin(angle) * 48).toFixed(1)}%`
+                      } as CSSProperties;
                       return (
-                        <span
-                          key={member}
-                          className="absolute -translate-x-1/2 -translate-y-1/2"
-                          style={{ left: `${x.toFixed(1)}%`, top: `${y.toFixed(1)}%` }}
-                        >
+                        <span key={member} className="cxa-orbit-seat absolute" style={seat}>
                           <span data-cine-orbit={index} className="block">
                             <span className={CHIP} {...reading}>
                               {member}
@@ -1007,8 +1004,8 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
 
         {/* ════════════════════ MOVEMENT V — What the Centre enables ════════════════════ */}
         <div data-cine-movement="enables" className="relative">
-          <DriftingButi id="phool" rate={20} seat="right-[4%] top-[6%]" className="w-16 text-gold-300/35" />
-          <DriftingButi id="ambi" rate={-12} seat="right-[9%] bottom-[24%]" className="w-12 text-gold-300/25" />
+          <DriftingButi id="phool" rate={20} seat="right-4 top-6 lg:right-[4%] lg:top-[6%]" className="w-[30px] text-gold-300/35 sm:w-10 lg:w-16" />
+          <DriftingButi id="ambi" rate={-12} seat="bottom-6 right-4 lg:bottom-[24%] lg:right-[9%]" className="w-[30px] text-gold-300/25 sm:w-10 lg:w-12" />
 
           <div className="shell py-20 md:py-24">
             <div className="mx-auto max-w-3xl">
@@ -1168,15 +1165,9 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
 
             {/* The convergence: nine words REST on their ring and the scrub carries them in from
                 far outside it, tilting home — the reader's own descent gathers the ecosystem. */}
-            {/* `sm:` on the min-height, deliberately: the ring the height exists FOR is hidden on
-                phones, and 34rem of empty night around two statements read as a broken band there
-                (the review measured it). Phones get ordinary padding instead. */}
-            {/* `md:`, not `sm:`, for both the ring and its height: at sm widths the mid-row seats
-                sit level with the centre statement and collide with it at rest (the review placed
-                the boxes). The ring needs the room a tablet has. */}
             <div
               data-cine-ring=""
-              className="relative mx-auto mt-24 flex max-w-5xl flex-col items-center justify-center py-14 md:min-h-160 md:py-0"
+              className="relative mx-auto mt-24 flex max-w-5xl flex-col items-center justify-center py-14 lg:min-h-160 lg:py-0"
             >
               <div
                 aria-hidden="true"
@@ -1186,7 +1177,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                   background: `radial-gradient(closest-side, ${NATURAL_DYES.lac.color.replace(")", " / 0.16)")}, transparent 70%)`
                 }}
               />
-              <div aria-hidden="true" className="absolute inset-0 hidden md:block">
+              <div aria-hidden="true" className="absolute inset-0 hidden lg:block">
                 {CONVERGING.map((entry) => (
                   <span
                     key={entry.word}
@@ -1201,6 +1192,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                 ))}
               </div>
 
+              <ConvergeRow entries={CONVERGING.slice(0, 5)} className="mb-10" />
               <div className="relative">
                 <CineLine as="h3" text={story.oneEcosystem} className={HUGE} />
                 <CineLine
@@ -1210,6 +1202,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                   className={cn(HUGE, "mt-2")}
                 />
               </div>
+              <ConvergeRow entries={CONVERGING.slice(5)} className="mt-10" />
             </div>
 
             {/* The identity lock — everything stripped back, the mark complete, the thread home. */}
@@ -1242,6 +1235,24 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
 }
 
 /** The Centre's name as the closing lockup sets it. A proper name, so it stays in English on every page. */
+function ConvergeRow({
+  entries,
+  className
+}: {
+  entries: readonly { word: string; dx: string; dy: string; rot: number }[];
+  className?: string;
+}) {
+  return (
+    <div aria-hidden="true" className={cn("relative flex flex-wrap justify-center gap-2.5 lg:hidden", className)}>
+      {entries.map((entry) => (
+        <span key={entry.word} data-cine-converge="" data-dx={entry.dx} data-dy={entry.dy} data-rot={entry.rot}>
+          <span className={cn(CHIP, "border-white/10! text-white/60!")}>{entry.word}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function CentreName() {
   return (
     <>
