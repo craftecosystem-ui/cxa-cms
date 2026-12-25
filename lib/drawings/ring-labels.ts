@@ -6,6 +6,7 @@ export const LABEL_DESCENT = 0.25;
 export const LABEL_GAP = 8;
 export const SMALLEST_SCALE = 0.875;
 export const STACK_CLEAR = 86.7;
+export const DRAWN_STEP = 0.05;
 
 export interface RingLabel {
   x: number;
@@ -29,7 +30,7 @@ export function labelBaseline(label: Pick<RingLabel, "y" | "upper">): number {
 
 function room(label: RingLabel, scale: number): number {
   const far = labelBaseline(label) + (label.upper ? -LABEL_ASCENT : LABEL_DESCENT) * label.size * scale;
-  return Math.sqrt(Math.max(CLEAR_RADIUS ** 2 - far ** 2, 0));
+  return Math.max(Math.sqrt(Math.max(CLEAR_RADIUS ** 2 - far ** 2, 0)) - DRAWN_STEP, 0);
 }
 
 function alone(label: RingLabel, scale: number): number | null {
@@ -54,7 +55,7 @@ function pair(left: RingLabel | null, right: RingLabel | null, scale: number): [
   if (leftWidth > 2 * leftRoom || rightWidth > 2 * rightRoom) return null;
   let start = Math.min(right.x - rightWidth / 2, rightRoom - rightWidth);
   let end = Math.max(left.x + leftWidth / 2, leftWidth - leftRoom);
-  const short = LABEL_GAP - (start - end);
+  const short = LABEL_GAP + 2 * DRAWN_STEP - (start - end);
   if (short > 0) {
     const rightSlack = rightRoom - rightWidth - start;
     const leftSlack = end - (leftWidth - leftRoom);

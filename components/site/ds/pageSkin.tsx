@@ -554,6 +554,7 @@ function bandCells(band: readonly Keyed[]): ReactNode[] {
   const cells: ReactNode[] = [];
   let column: Keyed[] = [];
   let side: ReactNode = null;
+  let sideAt = 0;
   const settle = () => {
     const first = column[0];
     const last = column[column.length - 1];
@@ -581,8 +582,15 @@ function bandCells(band: readonly Keyed[]): ReactNode[] {
   for (const piece of band) {
     if (piece.span === "narrow") column.push(piece);
     else if (piece.span === "side") {
-      if (side) settle();
+      if (side) {
+        const cut = sideAt > 0 ? sideAt : column.length;
+        const rest = column.slice(cut);
+        column = column.slice(0, cut);
+        settle();
+        column = rest;
+      }
       side = piece.node;
+      sideAt = column.length;
     }
     else {
       settle();

@@ -60,6 +60,10 @@ function round(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
+function inward(value: number): number {
+  return Math.trunc(value * 10) / 10;
+}
+
 function polar(radius: number, degrees: number): [number, number] {
   const angle = (degrees * Math.PI) / 180;
   return [round(radius * Math.cos(angle)), round(radius * Math.sin(angle))];
@@ -207,7 +211,7 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
         x={round(placement.centres[index] ?? node.x)}
         y={round(labelBaseline(node))}
         textAnchor="middle"
-        style={{ fontSize: `${round(LEVEL_SIZE[word.script] * placement.scale)}px` }}
+        style={{ fontSize: `${inward(LEVEL_SIZE[word.script] * placement.scale)}px` }}
       >
         {word.text}
       </text>
