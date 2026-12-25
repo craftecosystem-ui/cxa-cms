@@ -295,7 +295,8 @@ export function ResearchNetworkFigure({
       if (key.startsWith("a")) homes.push({ x: node.offsetLeft, y: node.offsetTop });
     }
     canvas.querySelectorAll<HTMLElement>(".rn-alabel").forEach((node) => {
-      titles.push(boxOf(node, 1));
+      const box = boxOf(node, 1);
+      titles.push({ x: box.x - 6, y: box.y - 6, w: box.w + 12, h: box.h + 12, weight: 1 });
     });
     const home = homes.length > 0 ? { x: homes.reduce((sum, point) => sum + point.x, 0) / homes.length, y: homes.reduce((sum, point) => sum + point.y, 0) / homes.length } : { x: cx, y: cy + 1 };
     const awayLength = Math.hypot(cx - home.x, cy - home.y);
