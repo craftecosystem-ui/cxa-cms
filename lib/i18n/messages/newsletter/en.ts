@@ -23,25 +23,6 @@ export const en = {
     blurb:
       "Enter the address it should go to. You will be sent one message with a link to confirm, and nothing else until you open it."
   },
-  promises: {
-    heading: "What you are agreeing to",
-    twoSteps: {
-      title: "It takes two steps, on purpose",
-      body:
-        "Signing up records nothing but a pending entry and sends one message to the address you gave. " +
-        "That message carries a link, valid for {hours} hours, and until somebody opens " +
-        "it no newsletter is ever sent. It means nobody can subscribe you by typing your address into this " +
-        "form, and it means the Centre never writes to an address that has not asked for it."
-    },
-    address: {
-      title: "The address is used for this and nothing else",
-      body:
-        "It is not passed to anybody, not sold, and not used to write to you about anything other than the " +
-        "newsletter. Alongside it the Centre keeps the exact wording you agreed to, so that what you " +
-        "consented to can be answered years later with the sentence you actually read rather than with " +
-        "whatever the wording has become."
-    }
-  },
   trouble: {
     heading: "If something is not working",
     arrival:

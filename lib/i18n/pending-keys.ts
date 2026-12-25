@@ -659,5 +659,7 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "contact.form.privacy",
   "newsletterMail.mail.unsubscribeReceipt.body",
   "newsletterMail.unsubscribeApi.unsubscribed",
-  "newsletterMail.unsubscribePage.form.kept"
+  "newsletterMail.unsubscribePage.form.kept",
+  "newsletterMail.mail.welcome.body",
+  "chrome.newsletterSignup.emailHelp"
 ];

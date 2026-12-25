@@ -35,8 +35,8 @@ export const en = {
       subject: "Your subscription is confirmed — {site}",
       body:
         "Your subscription to the {site} newsletter is confirmed. This address will receive it " +
-        "from the next issue onwards, and nothing else — it is not used for anything else and it is not " +
-        "passed to anybody.\n\n" +
+        "from the next issue onwards. Your address is never sold, and is shared only with the services that " +
+        "run and send the newsletter.\n\n" +
         "Every message, including this one, carries a link that stops them:\n\n" +
         "{link}\n\n" +
         "Keep it: it works without signing in to anything, and it does not expire."
@@ -239,13 +239,6 @@ export const en = {
         "finds out — so the address stays on the list. One of the two above is better for both sides."
     },
     notices: {
-      unsubscribed: {
-        title: "That address has been removed",
-        body:
-          "Nothing further will be sent to it. The Centre keeps a note that you asked to stop — and nothing " +
-          "else — so that a later import cannot put you back on the list by accident. If you ever want the " +
-          "newsletter again, you are welcome to sign up."
-      },
       "not-found": {
         title: "That address is not on the newsletter list",
         body:
