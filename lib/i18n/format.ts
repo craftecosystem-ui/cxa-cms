@@ -1,4 +1,4 @@
-import { localeTag, type LanguageCode, type Locale } from "@/lib/i18n/locales";
+import { LANGUAGES, localeTag, type LanguageCode, type Locale } from "@/lib/i18n/locales";
 
 /**
  * Filling the interface text's placeholders. Client-safe, and deliberately tiny: every message is a
@@ -60,11 +60,15 @@ const OWN_MONTHS: Partial<Record<LanguageCode, readonly string[]>> = {
 };
 
 /**
- * The word before a list's last item, where ICU's is in another script or another language: Manipuri
- * falls back to Bengali script, Santali to English, and Maithili's data has the Hindi और. Each is the
- * word the language's catalogue uses for "and".
+ * The word before a list's last item, where ICU's is in another script or another language. For "and",
+ * Manipuri falls back to Bengali script, Santali to English, and Maithili's data has the Hindi और; for
+ * "or", eight languages fall back to the English word. Each is the word the language's catalogue uses
+ * in its own lists ("crafts, places or materials").
  */
-const OWN_AND: Partial<Record<LanguageCode, string>> = { mai: "आ", mni: "ꯑꯃꯁꯨꯡ", sat: "ᱟᱨ" };
+const OWN_WORD: Record<"conjunction" | "disjunction", Partial<Record<LanguageCode, string>>> = {
+  conjunction: { mai: "आ", mni: "ꯑꯃꯁꯨꯡ", sat: "ᱟᱨ" },
+  disjunction: { brx: "एबा", doi: "जां", ks: "یا", mai: "वा", mni: "ꯅꯠꯇ꯭ꯔꯒ", sa: "वा", sat: "ᱥᱮ" }
+};
 
 /** What the site asks of a date format: one date, or a range of two. */
 export interface DateFormat {
@@ -95,26 +99,56 @@ function monthsAsIcuWrites(locale: LanguageCode, month: Intl.DateTimeFormatOptio
 }
 
 /**
- * The one way the public site formats a date: the language's own Intl rules with Latin digits, and the
- * month in the page's own script where the runtime has none for it (`OWN_MONTHS`). Numeric months, and
- * every other language, are Intl's own output unchanged.
+ * The one way the public site formats a date: the language's own Intl rules with Latin digits, the month
+ * in the page's own script where the runtime has none for it (`OWN_MONTHS`), and in a language written in
+ * Arabic script the Arabic comma, as its catalogue writes it (Kashmiri's ICU pattern has ","). Every
+ * other language is Intl's own output unchanged.
  */
 export function dateFormat(locale: LanguageCode, options: Intl.DateTimeFormatOptions): DateFormat {
   const format = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), options);
   const months = OWN_MONTHS[locale];
-  if (!months || !options.month || options.month === "numeric" || options.month === "2-digit") return format;
-  const index = monthsAsIcuWrites(locale, options.month);
+  const named = months !== undefined && options.month !== undefined && options.month !== "numeric" && options.month !== "2-digit";
+  const arabic = LANGUAGES[locale].script === "Arab";
+  if (!named && !arabic) return format;
+  const index = named ? monthsAsIcuWrites(locale, options.month) : undefined;
   const own = (parts: Intl.DateTimeFormatPart[]) =>
-    parts.map((part) => (part.type === "month" ? (months[index.get(part.value) ?? -1] ?? part.value) : part.value)).join("");
+    parts
+      .map((part) => {
+        if (part.type === "month" && months && index) return months[index.get(part.value) ?? -1] ?? part.value;
+        if (part.type === "literal" && arabic) return part.value.replace(/,/g, "،");
+        return part.value;
+      })
+      .join("");
   return {
     format: (date) => own(format.formatToParts(date)),
     formatRange: (start, end) => own(format.formatRangeToParts(start, end))
   };
 }
 
-/** A list of items joined as the language joins them: "A, B and C", with its own word for "and". */
-export function listParts(locale: LanguageCode, items: readonly string[]): { type: "element" | "literal"; value: string }[] {
-  const and = OWN_AND[locale];
-  const parts = new Intl.ListFormat(and ? ["en-IN"] : intlLocales(locale), { type: "conjunction", style: "long" }).formatToParts(items);
-  return and ? parts.map((part) => (part.type === "literal" ? { ...part, value: part.value.replace(/\band\b/, and) } : part)) : parts;
+/**
+ * A list of items joined as the language joins them, "A, B and C" or "A, B or C", with its own word
+ * where ICU has none (`OWN_WORD`), which goes into Indian English's pattern. A language written in Arabic
+ * script takes the Arabic comma, as its catalogue does; Sindhi's ICU "or" pattern has ",".
+ */
+export function listParts(
+  locale: LanguageCode,
+  items: readonly string[],
+  type: "conjunction" | "disjunction" = "conjunction"
+): { type: "element" | "literal"; value: string }[] {
+  const word = OWN_WORD[type][locale];
+  const arabic = LANGUAGES[locale].script === "Arab";
+  const parts = new Intl.ListFormat(word ? ["en-IN"] : intlLocales(locale), { type, style: "long" }).formatToParts(items);
+  if (!word && !arabic) return parts;
+  return parts.map((part) => {
+    if (part.type !== "literal") return part;
+    const value = word ? part.value.replace(/\b(and|or)\b/, word) : part.value;
+    return { ...part, value: arabic ? value.replace(/,/g, "،") : value };
+  });
+}
+
+/** `listParts` as one string. */
+export function listText(locale: LanguageCode, items: readonly string[], type: "conjunction" | "disjunction" = "conjunction"): string {
+  return listParts(locale, items, type)
+    .map((part) => part.value)
+    .join("");
 }

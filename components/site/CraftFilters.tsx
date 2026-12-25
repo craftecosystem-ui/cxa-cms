@@ -34,7 +34,7 @@ import {
   type FilterOption
 } from "@/components/site/FilterBar";
 import type { SelectStrings } from "@/components/ui/Select";
-import { plural } from "@/lib/i18n/format";
+import { listText, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { en as craftExplorerEn } from "@/lib/i18n/messages/craftExplorer/en";
 import { cn } from "@/lib/utils";
@@ -173,7 +173,7 @@ export function CraftFilters({
       {missing.length > 0 ? (
         <p className="text-sm leading-relaxed text-ink-500">
           {plural(locale, strings.missing, missing.length, {
-            list: new Intl.ListFormat(`${locale}-IN`, { type: "disjunction" }).format(missing)
+            list: listText(locale, missing, "disjunction")
           })}
         </p>
       ) : null}
