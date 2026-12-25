@@ -198,6 +198,7 @@ export const sa: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "हस्तकला-सङ्ख्या: {count}", other: "हस्तकला-सङ्ख्या: {count}" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", यासु {name} अपि अन्तर्भवति",
     contactSheet: "लघुचित्र-फलकम्: {title}"
   },
@@ -213,7 +214,7 @@ export const sa: Translation<typeof en> = {
     cannotPlay: "इदं चलच्चित्रम् अस्मिन् ब्राउजरे चालयितुं न शक्यते।",
     downloadInstead: "तस्य स्थाने सञ्चिकाम् अवतारयतु",
     speed: "वेगः",
-    normalSpeed: "सामान्यः",
+    rate: "{rate}×",
     openFile: "चलच्चित्र-सञ्चिकाम् उद्घाटयतु",
     docked: "इदं चलच्चित्रं दर्शनपटलस्य कोणे चलति। पुनः अत्र आनेतुं स्क्रोल् कृत्वा अस्मिन् स्थाने प्रत्यागच्छतु।"
   },
@@ -247,7 +248,6 @@ export const sa: Translation<typeof en> = {
     more: "+{count} अधिकम्"
   },
   listing: {
-    apply: "प्रयोगं करोतु",
     pages: "पृष्ठानि",
     previous: "पूर्वतनम्",
     next: "अग्रिमम्",

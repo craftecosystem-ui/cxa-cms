@@ -198,6 +198,7 @@ export const mni: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "ꯈꯨꯠꯁꯥ ꯍꯩꯕ {count}", other: "ꯈꯨꯠꯁꯥ ꯍꯩꯕ {count}" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", ꯃꯁꯤꯗ {name}ꯁꯨ ꯌꯥꯎꯏ",
     contactSheet: "ꯀꯟꯇꯦꯛ ꯁꯤꯠ: {title}"
   },
@@ -213,7 +214,7 @@ export const mni: Translation<typeof en> = {
     cannotPlay: "ꯚꯤꯗꯤꯑꯣ ꯑꯁꯤ ꯕ꯭ꯔꯥꯎꯖꯔ ꯑꯁꯤꯗ ꯆꯠꯍꯟꯕ ꯉꯝꯗꯦ꯫",
     downloadInstead: "ꯃꯗꯨꯒꯤ ꯃꯍꯨꯠꯇ ꯐꯥꯏꯜ ꯑꯗꯨ ꯗꯥꯎꯟꯂꯣꯗ ꯇꯧꯕꯤꯌꯨ",
     speed: "ꯁ꯭ꯄꯤꯗ",
-    normalSpeed: "ꯅꯣꯔꯃꯦꯜ",
+    rate: "{rate}×",
     openFile: "ꯚꯤꯗꯤꯑꯣ ꯐꯥꯏꯜ ꯑꯗꯨ ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ",
     docked: "ꯚꯤꯗꯤꯑꯣ ꯑꯁꯤ ꯁ꯭ꯀ꯭ꯔꯤꯟꯒꯤ ꯃꯀꯣꯟꯗ ꯆꯠꯂꯤ꯫ ꯃꯁꯤ ꯃꯐꯝ ꯑꯁꯤꯗ ꯑꯃꯨꯛ ꯍꯟꯅ ꯊꯝꯅꯕ ꯃꯗꯨꯗ ꯍꯟꯅ ꯁ꯭ꯀ꯭ꯔꯣꯜ ꯇꯧꯕꯤꯌꯨ꯫"
   },
@@ -247,7 +248,6 @@ export const mni: Translation<typeof en> = {
     more: "+{count} ꯍꯦꯟꯅ"
   },
   listing: {
-    apply: "ꯁꯤꯖꯤꯟꯅꯕꯤꯌꯨ",
     pages: "ꯂꯃꯥꯏꯁꯤꯡ",
     previous: "ꯃꯃꯥꯡꯒꯤ",
     next: "ꯃꯊꯪꯒꯤ",

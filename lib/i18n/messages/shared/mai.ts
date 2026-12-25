@@ -198,6 +198,7 @@ export const mai: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} शिल्प", other: "{count} शिल्प" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", जाहिमे {name} सेहो अछि",
     contactSheet: "कॉन्टैक्ट शीट: {title}"
   },
@@ -213,7 +214,7 @@ export const mai: Translation<typeof en> = {
     cannotPlay: "ई वीडियो एहि ब्राउजरमे नहि चलि सकैत अछि।",
     downloadInstead: "एकर बदला फाइल डाउनलोड करू",
     speed: "गति",
-    normalSpeed: "सामान्य",
+    rate: "{rate}×",
     openFile: "वीडियो फाइल खोलू",
     docked: "ई वीडियो स्क्रीनक कोनमे चलि रहल अछि। एकरा फेर एतय अनबाक लेल स्क्रॉल कऽ कऽ एहि स्थान पर घूरि आउ।"
   },
@@ -247,7 +248,6 @@ export const mai: Translation<typeof en> = {
     more: "+{count} आओर"
   },
   listing: {
-    apply: "लागू करू",
     pages: "पृष्ठ",
     previous: "पछिला",
     next: "अगिला",

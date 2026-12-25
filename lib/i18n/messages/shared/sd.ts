@@ -198,6 +198,7 @@ export const sd: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} دستڪاري", other: "{count} دستڪاريون" },
+    place: "{ordinal}, {name}, {crafts}",
     including: "، {name} سميت",
     contactSheet: "ڪانٽيڪٽ شيٽ: {title}"
   },
@@ -213,7 +214,7 @@ export const sd: Translation<typeof en> = {
     cannotPlay: "هيءَ وڊيو هن برائوزر ۾ هلي نٿي سگھي.",
     downloadInstead: "ان بدران فائل ڊائون لوڊ ڪريو",
     speed: "رفتار",
-    normalSpeed: "عام",
+    rate: "{rate}×",
     openFile: "وڊيو فائل کوليو",
     docked: "هيءَ وڊيو اسڪرين جي ڪنڊ ۾ هلي رهي آهي. ان کي هتي واپس آڻڻ لاءِ واپس اسڪرول ڪريو."
   },
@@ -247,7 +248,6 @@ export const sd: Translation<typeof en> = {
     more: "⁦+{count}⁩ وڌيڪ"
   },
   listing: {
-    apply: "لاڳو ڪريو",
     pages: "صفحا",
     previous: "پويون",
     next: "اڳيون",

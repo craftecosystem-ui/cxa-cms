@@ -198,6 +198,7 @@ export const hi: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} शिल्प", other: "{count} शिल्प" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", जिनमें {name} भी है",
     contactSheet: "कॉन्टैक्ट शीट: {title}"
   },
@@ -213,7 +214,7 @@ export const hi: Translation<typeof en> = {
     cannotPlay: "यह वीडियो इस ब्राउज़र में नहीं चल सकता।",
     downloadInstead: "इसके बजाय फ़ाइल डाउनलोड करें",
     speed: "गति",
-    normalSpeed: "सामान्य",
+    rate: "{rate}×",
     openFile: "वीडियो फ़ाइल खोलें",
     docked: "यह वीडियो स्क्रीन के कोने में चल रहा है। इसे फिर यहाँ लाने के लिए स्क्रॉल करके इस स्थान पर लौटें।"
   },
@@ -247,7 +248,6 @@ export const hi: Translation<typeof en> = {
     more: "+{count} और"
   },
   listing: {
-    apply: "लागू करें",
     pages: "पृष्ठ",
     previous: "पिछला",
     next: "अगला",

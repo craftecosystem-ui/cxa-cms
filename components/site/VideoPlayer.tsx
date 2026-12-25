@@ -677,7 +677,7 @@ export function VideoPlayer({
                       checked={rate === speed}
                       onChange={() => changeSpeed(rate)}
                     />
-                    <span dir="ltr">{`${rate}×`}</span>
+                    <span dir="ltr">{fill(strings.rate, { rate })}</span>
                   </label>
                 ))}
               </div>

@@ -198,6 +198,7 @@ export const kok: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} हस्तकला", other: "{count} हस्तकला" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", जातूंत {name} आसा",
     contactSheet: "कॉन्टॅक्ट शीट: {title}"
   },
@@ -213,7 +214,7 @@ export const kok: Translation<typeof en> = {
     cannotPlay: "हो व्हिडिओ ह्या ब्राउझरांत चलूंक शकना.",
     downloadInstead: "ताचे बदला फायल डाउनलोड करात",
     speed: "वेग",
-    normalSpeed: "सादारण",
+    rate: "{rate}×",
     openFile: "व्हिडिओ फायल उगडात",
     docked: "हो व्हिडिओ स्क्रीनाच्या कोनशांत चालू आसा. तो परत हांगा हाडपाक फाटीं स्क्रोल करून ह्या सुवातेर येयात."
   },
@@ -247,7 +248,6 @@ export const kok: Translation<typeof en> = {
     more: "+{count} आनीक"
   },
   listing: {
-    apply: "लागू करात",
     pages: "पानां",
     previous: "फाटलें",
     next: "फुडलें",

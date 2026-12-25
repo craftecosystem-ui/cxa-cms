@@ -198,6 +198,7 @@ export const ur: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} دستکاری", other: "{count} دستکاریاں" },
+    place: "{ordinal}, {name}, {crafts}",
     including: "، جن میں {name} بھی شامل ہے",
     contactSheet: "کانٹیکٹ شیٹ: {title}"
   },
@@ -213,7 +214,7 @@ export const ur: Translation<typeof en> = {
     cannotPlay: "یہ ویڈیو اس براؤزر میں نہیں چل سکتی۔",
     downloadInstead: "اس کے بجائے فائل ڈاؤن لوڈ کریں",
     speed: "رفتار",
-    normalSpeed: "معمول کی",
+    rate: "{rate}×",
     openFile: "ویڈیو فائل کھولیں",
     docked: "یہ ویڈیو اسکرین کے کونے میں چل رہی ہے۔ اسے دوبارہ یہاں لانے کے لیے اسکرول کر کے اس مقام پر واپس آئیں۔"
   },
@@ -247,7 +248,6 @@ export const ur: Translation<typeof en> = {
     more: "⁦+{count}⁩ مزید"
   },
   listing: {
-    apply: "لاگو کریں",
     pages: "صفحات",
     previous: "پچھلا",
     next: "اگلا",

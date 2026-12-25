@@ -198,6 +198,7 @@ export const or: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count}ଟି କାରୁଶିଳ୍ପ", other: "{count}ଟି କାରୁଶିଳ୍ପ" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", ଯେଉଁଥିରେ {name} ମଧ୍ୟ ଅଛି",
     contactSheet: "କଣ୍ଟାକ୍ଟ ସିଟ୍: {title}"
   },
@@ -213,7 +214,7 @@ export const or: Translation<typeof en> = {
     cannotPlay: "ଏହି ଭିଡିଓ ଏହି ବ୍ରାଉଜରରେ ଚଲାଯାଇପାରିବ ନାହିଁ।",
     downloadInstead: "ଏହା ବଦଳରେ ଫାଇଲଟି ଡାଉନଲୋଡ୍ କରନ୍ତୁ",
     speed: "ଗତି",
-    normalSpeed: "ସାଧାରଣ",
+    rate: "{rate}×",
     openFile: "ଭିଡିଓ ଫାଇଲ ଖୋଲନ୍ତୁ",
     docked: "ଏହି ଭିଡିଓ ସ୍କ୍ରିନର କୋଣରେ ଚାଲୁଛି। ଏହାକୁ ପୁଣି ଏଠାକୁ ଆଣିବା ପାଇଁ ସ୍କ୍ରୋଲ୍ କରି ଏହି ସ୍ଥାନକୁ ଫେରନ୍ତୁ।"
   },
@@ -247,7 +248,6 @@ export const or: Translation<typeof en> = {
     more: "+ଆଉ {count}ଟି"
   },
   listing: {
-    apply: "ଲାଗୁ କରନ୍ତୁ",
     pages: "ପୃଷ୍ଠା",
     previous: "ପୂର୍ବବର୍ତ୍ତୀ",
     next: "ପରବର୍ତ୍ତୀ",
