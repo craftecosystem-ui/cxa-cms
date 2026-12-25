@@ -387,6 +387,9 @@ import { mai as newsMai } from "@/lib/i18n/messages/news/mai";
 import { mai as eventsMai } from "@/lib/i18n/messages/events/mai";
 import { mai as accessibilityMai } from "@/lib/i18n/messages/accessibility/mai";
 import { mai as galleryMai } from "@/lib/i18n/messages/gallery/mai";
+import { mai as azMai } from "@/lib/i18n/messages/az/mai";
+import { mai as craftMai } from "@/lib/i18n/messages/craft/mai";
+import { mai as creditsMai } from "@/lib/i18n/messages/credits/mai";
 import { doi as aboutDoi } from "@/lib/i18n/messages/about/doi";
 import { doi as chromeDoi } from "@/lib/i18n/messages/chrome/doi";
 import { doi as commonDoi } from "@/lib/i18n/messages/common/doi";
@@ -407,6 +410,9 @@ import { doi as newsDoi } from "@/lib/i18n/messages/news/doi";
 import { doi as eventsDoi } from "@/lib/i18n/messages/events/doi";
 import { doi as accessibilityDoi } from "@/lib/i18n/messages/accessibility/doi";
 import { doi as galleryDoi } from "@/lib/i18n/messages/gallery/doi";
+import { doi as azDoi } from "@/lib/i18n/messages/az/doi";
+import { doi as craftDoi } from "@/lib/i18n/messages/craft/doi";
+import { doi as creditsDoi } from "@/lib/i18n/messages/credits/doi";
 import { brx as aboutBrx } from "@/lib/i18n/messages/about/brx";
 import { brx as chromeBrx } from "@/lib/i18n/messages/chrome/brx";
 import { brx as commonBrx } from "@/lib/i18n/messages/common/brx";
@@ -763,7 +769,10 @@ const CATALOGUES = {
     news: newsMai,
     events: eventsMai,
     accessibility: accessibilityMai,
-    gallery: galleryMai
+    gallery: galleryMai,
+    az: azMai,
+    craft: craftMai,
+    credits: creditsMai
   },
   doi: {
     about: aboutDoi,
@@ -785,7 +794,10 @@ const CATALOGUES = {
     news: newsDoi,
     events: eventsDoi,
     accessibility: accessibilityDoi,
-    gallery: galleryDoi
+    gallery: galleryDoi,
+    az: azDoi,
+    craft: craftDoi,
+    credits: creditsDoi
   },
   brx: {
     about: aboutBrx,

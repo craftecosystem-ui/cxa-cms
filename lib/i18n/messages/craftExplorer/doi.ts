@@ -13,7 +13,88 @@ export const doi: Translation<typeof en> = {
     title: "शिल्प खोजी",
     description:
       "केंदर नै दर्ज कीती दी हर शिल्प परंपरा, नक्शे पर ते सूची च। कुसै निशान गी चुनियै उसदी प्रविश्टी तोपो; इलाके, शैली, समग्गरी, तकनीक जां काल दे मताबक संग्रह गी छांटो।",
-    breadcrumb: "शिल्प खोजी"
+    breadcrumb: "शिल्प खोजी",
+    deck: "केंदर नै दर्ज कीता दा हर शिल्प, नक्शे पर ते सूची च।"
+  },
+  facts: {
+    crafts: "शिल्प",
+    states: "राज्य",
+    families: "वर्ग"
+  },
+  atlas: {
+    alt: {
+      one: "भारत दा नक्शा, जिस पर दर्ज कीते गेदे {count} शिल्प दा निशान ऐ",
+      other: "भारत दा नक्शा, जिस पर दर्ज कीते गेदे {count} शिल्पें दे निशान न"
+    },
+    altPlain: "भारत दा नक्शा",
+    craft: "दर्ज कीता गेदा शिल्प",
+    centre: "केंदर",
+    centreName: "आईआईटी खड़गपुर",
+    group: "{place} · {count}",
+    pinGroup: "{place}: {names}"
+  },
+  search: {
+    label: "संग्रह च तोपो",
+    placeholder: "शिल्प, थां जां समग्गरी तोपो",
+    submit: "तोपो"
+  },
+  toolbar: {
+    label: "संग्रह छांटो",
+    family: "वर्ग",
+    familyAll: "सारे",
+    state: "राज्य",
+    stateAll: "सारे राज्य",
+    alsoFiltering: "होर लागू फिल्टर",
+    period: "{from} थमां {to} तगर"
+  },
+  showingAll: { one: "इत्थै सिर्फ इक शिल्प ऐ", other: "इत्थै सारे {count} शिल्प न" },
+  showingRange: "शिल्प: कुल {count} चा {first}–{last} इत्थै न",
+  archiveEmpty: {
+    title: "शिल्प दर्ज होंदे गै इत्थै नजर औन लगदे न",
+    text: "हर शिल्प नक्शे पर अपनी थां पर, ते सूची च अपने वर्ग ते राज्य दे मताबक जुड़दा ऐ।"
+  },
+  view: {
+    label: "दिक्खने दा तरीका",
+    list: "सूची",
+    map: "नक्शा"
+  },
+  family: {
+    textile: {
+      short: "कपड़ा",
+      title: "कपड़ा-अधारत शिल्प"
+    },
+    metal: {
+      short: "धात",
+      title: "धात शिल्प"
+    },
+    stone: {
+      short: "पत्थर",
+      title: "पत्थर शिल्प"
+    },
+    wood: {
+      short: "लकड़ी",
+      title: "लकड़ी शिल्प"
+    },
+    leather: {
+      short: "चमड़ा",
+      title: "चमड़ा शिल्प"
+    },
+    "natural-fibre": {
+      short: "कुदरती रेशा",
+      title: "कुदरती रेशे ते घा शिल्प"
+    },
+    mud: {
+      short: "मिट्टी",
+      title: "मिट्टी-अधारत शिल्प"
+    },
+    paper: {
+      short: "कागज",
+      title: "कागज शिल्प"
+    },
+    miscellaneous: {
+      short: "फुटकल",
+      title: "फुटकल शिल्प"
+    }
   },
   facetNotes: {
     scanned:

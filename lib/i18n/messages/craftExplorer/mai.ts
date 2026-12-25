@@ -13,7 +13,88 @@ export const mai: Translation<typeof en> = {
     title: "शिल्प अन्वेषक",
     description:
       "केंद्र द्वारा दर्ज प्रत्येक शिल्प परंपरा, मानचित्र पर आ सूचीमे। कोनो चिह्न चुनि कऽ ओकर प्रविष्टि देखू; क्षेत्र, शैली, सामग्री, तकनीक वा कालक अनुसार संग्रहकेँ सीमित करू।",
-    breadcrumb: "शिल्प अन्वेषक"
+    breadcrumb: "शिल्प अन्वेषक",
+    deck: "केंद्र द्वारा दर्ज प्रत्येक शिल्प, मानचित्र पर आ सूचीमे।"
+  },
+  facts: {
+    crafts: "शिल्प",
+    states: "राज्य",
+    families: "वर्ग"
+  },
+  atlas: {
+    alt: {
+      one: "भारतक मानचित्र, जाहि पर {count} प्रलेखित शिल्प चिह्नित अछि",
+      other: "भारतक मानचित्र, जाहि पर {count} प्रलेखित शिल्प चिह्नित अछि"
+    },
+    altPlain: "भारतक मानचित्र",
+    craft: "प्रलेखित शिल्प",
+    centre: "केंद्र",
+    centreName: "आईआईटी खड़गपुर",
+    group: "{place} · {count}",
+    pinGroup: "{place}: {names}"
+  },
+  search: {
+    label: "संग्रहमे ताकू",
+    placeholder: "शिल्प, स्थान वा सामग्री ताकू",
+    submit: "ताकू"
+  },
+  toolbar: {
+    label: "संग्रह छाँटू",
+    family: "वर्ग",
+    familyAll: "सभ",
+    state: "राज्य",
+    stateAll: "सभ राज्य",
+    alsoFiltering: "आन लागू फिल्टर",
+    period: "{from}सँ {to} धरि"
+  },
+  showingAll: { one: "एतय एकमात्र शिल्प अछि", other: "एतय सभ {count} शिल्प अछि" },
+  showingRange: "शिल्प: कुल {count}मेसँ {first}–{last} एतय अछि",
+  archiveEmpty: {
+    title: "शिल्प दर्ज होइते एतय देखाइ देत",
+    text: "प्रत्येक शिल्प मानचित्र पर अपन स्थान पर, आ सूचीमे अपन वर्ग आ राज्यक अनुसार जुड़ैत अछि।"
+  },
+  view: {
+    label: "दृश्य",
+    list: "सूची",
+    map: "मानचित्र"
+  },
+  family: {
+    textile: {
+      short: "वस्त्र",
+      title: "वस्त्र-आधारित शिल्प"
+    },
+    metal: {
+      short: "धातु",
+      title: "धातु शिल्प"
+    },
+    stone: {
+      short: "पाथर",
+      title: "पाथर शिल्प"
+    },
+    wood: {
+      short: "काष्ठ",
+      title: "काष्ठ शिल्प"
+    },
+    leather: {
+      short: "चर्म",
+      title: "चर्म शिल्प"
+    },
+    "natural-fibre": {
+      short: "प्राकृतिक रेशा",
+      title: "प्राकृतिक रेशा आ घास शिल्प"
+    },
+    mud: {
+      short: "माटि",
+      title: "माटि-आधारित शिल्प"
+    },
+    paper: {
+      short: "कागज",
+      title: "कागज शिल्प"
+    },
+    miscellaneous: {
+      short: "विविध",
+      title: "विविध शिल्प"
+    }
   },
   facetNotes: {
     scanned:
@@ -33,7 +114,7 @@ export const mai: Translation<typeof en> = {
   },
   noCrafts: {
     title: "देखएबाक लेल कोनो शिल्प नहि",
-    description: "एखन देखएबाक लेल कोनो शिल्प प्रविष्टि नहि अछि।"
+    description: "एखन देखएबाक लेल कोनो शिल्प अभिलेख नहि अछि।"
   },
   listEnd: {
     truncated:

@@ -11,6 +11,10 @@ export const mai: Translation<typeof en> = {
     title: "संपर्क करू",
     breadcrumb: "संपर्क"
   },
+  page: {
+    title: "केंद्रकेँ लिखू।",
+    deck: "उत्तर प्रायः तीन कार्यदिवसक भीतर ईमेलसँ अबैत अछि।"
+  },
   enquiry: {
     heading: "पूछताछ पठाउ",
     body:
@@ -18,6 +22,7 @@ export const mai: Translation<typeof en> = {
       "तीन कार्यदिवसक भीतर ईमेलसँ ओकर उत्तर देल जाइत अछि।"
   },
   location: {
+    mapAlt: "भारतक मानचित्र, जाहि पर {place} चिह्नित अछि",
     heading: "हम सभ कतय छी",
     body: "केंद्रक डाक पता, आ मानचित्र पर ओकर स्थान।"
   },
@@ -43,6 +48,9 @@ export const mai: Translation<typeof en> = {
   },
   form: {
     required: "(आवश्यक)",
+    optional: "(वैकल्पिक)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "बताउ जे अहाँकेँ की चाही, आ मोटामोटी कहिया धरि।",
     fallbackTitle: "संपर्क करू",
     sentTitle: "अहाँक संदेश पठा देल गेल अछि",
     sentBody:

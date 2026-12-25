@@ -11,6 +11,10 @@ export const doi: Translation<typeof en> = {
     title: "राबता करो",
     breadcrumb: "राबता"
   },
+  page: {
+    title: "केंदर गी लिखो।",
+    deck: "जवाब आमतौर पर त्रै कम्मकाजी दिनें दे अंदर ई-मेल राहें औंदे न।"
+  },
   enquiry: {
     heading: "पुच्छ-पड़ताल भेजो",
     body:
@@ -18,6 +22,7 @@ export const doi: Translation<typeof en> = {
       "आमतौर पर त्रै कम्मकाजी दिनें दे अंदर ई-मेल राहें इंदा जवाब दित्ता जंदा ऐ।"
   },
   location: {
+    mapAlt: "भारत दा नक्शा, जिस पर {place} दा निशान लाया गेदा ऐ",
     heading: "अस कुत्थें आं",
     body: "केंदर दा डाक पता, ते नक्शे पर उसदा निशान।"
   },
@@ -43,6 +48,9 @@ export const doi: Translation<typeof en> = {
   },
   form: {
     required: "(जरूरी)",
+    optional: "(जरूरी नेईं)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "दस्सो जे तुसें गी केह् लोड़चदा ऐ, ते लगभग कदूं।",
     fallbackTitle: "राबता करो",
     sentTitle: "तुंदा सनेहा भेजी दित्ता गेआ ऐ",
     sentBody:
