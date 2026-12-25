@@ -226,6 +226,9 @@ import { kn as newsKn } from "@/lib/i18n/messages/news/kn";
 import { kn as eventsKn } from "@/lib/i18n/messages/events/kn";
 import { kn as accessibilityKn } from "@/lib/i18n/messages/accessibility/kn";
 import { kn as galleryKn } from "@/lib/i18n/messages/gallery/kn";
+import { kn as azKn } from "@/lib/i18n/messages/az/kn";
+import { kn as craftKn } from "@/lib/i18n/messages/craft/kn";
+import { kn as creditsKn } from "@/lib/i18n/messages/credits/kn";
 import { ml as aboutMl } from "@/lib/i18n/messages/about/ml";
 import { ml as chromeMl } from "@/lib/i18n/messages/chrome/ml";
 import { ml as commonMl } from "@/lib/i18n/messages/common/ml";
@@ -246,6 +249,9 @@ import { ml as newsMl } from "@/lib/i18n/messages/news/ml";
 import { ml as eventsMl } from "@/lib/i18n/messages/events/ml";
 import { ml as accessibilityMl } from "@/lib/i18n/messages/accessibility/ml";
 import { ml as galleryMl } from "@/lib/i18n/messages/gallery/ml";
+import { ml as azMl } from "@/lib/i18n/messages/az/ml";
+import { ml as craftMl } from "@/lib/i18n/messages/craft/ml";
+import { ml as creditsMl } from "@/lib/i18n/messages/credits/ml";
 import { mr as aboutMr } from "@/lib/i18n/messages/about/mr";
 import { mr as chromeMr } from "@/lib/i18n/messages/chrome/mr";
 import { mr as commonMr } from "@/lib/i18n/messages/common/mr";
@@ -964,7 +970,10 @@ const CATALOGUES = {
     news: newsKn,
     events: eventsKn,
     accessibility: accessibilityKn,
-    gallery: galleryKn
+    gallery: galleryKn,
+    az: azKn,
+    craft: craftKn,
+    credits: creditsKn
   },
   ml: {
     about: aboutMl,
@@ -986,7 +995,10 @@ const CATALOGUES = {
     news: newsMl,
     events: eventsMl,
     accessibility: accessibilityMl,
-    gallery: galleryMl
+    gallery: galleryMl,
+    az: azMl,
+    craft: craftMl,
+    credits: creditsMl
   },
   as: {
     about: aboutAs,
