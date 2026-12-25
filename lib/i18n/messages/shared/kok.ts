@@ -245,5 +245,12 @@ export const kok: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} आनीक"
+  },
+  listing: {
+    apply: "लागू करात",
+    pages: "पानां",
+    previous: "फाटलें",
+    next: "फुडलें",
+    page: "पान {page}"
   }
 };

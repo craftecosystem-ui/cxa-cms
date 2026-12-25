@@ -36,5 +36,40 @@ export const sa: Translation<typeof en> = {
     emptyFilteredText: "लघुतरेण शब्देन अन्विष्यतु, अथवा सम्पूर्णां निर्देशिकां द्रष्टुं फिल्टरान् अपाकरोतु।",
     empty: "अद्यापि कोऽपि परिचयः न प्रकाशितः",
     emptyText: "परिचये प्रकाशिते एव जनाः अत्र दृश्यन्ते।"
+  },
+  person: {
+    notFound: "परिचयः न लब्धः",
+    notFoundText: "अयं परिचयः न उपलभ्यते।",
+    portrait: "छायाचित्रम्: {name}",
+    contacts: "{name} — सम्पर्कः परिचयाः च",
+    email: "ई-पत्रं प्रेषयतु: {name}",
+    phone: "दूरभाषं करोतु: {name}",
+    website: "वैयक्तिकं जालस्थानम्: {name}",
+    linkedin: "LinkedIn परिचयः: {name}",
+    scholar: "Google Scholar परिचयः: {name}",
+    orcid: "ORCID अभिलेखः: {name}",
+    github: "GitHub परिचयः: {name}",
+    biography: "जीवनवृत्तम्",
+    interests: "अनुसन्धान-रुचयः",
+    publications: "प्रकाशनानि",
+    publicationsCount: {
+      one: "{name} लेखकरूपेण — प्रकाशन-सङ्ख्या: {count}।",
+      other: "{name} लेखकरूपेण — प्रकाशन-सङ्ख्या: {count}।"
+    },
+    publicationsAll: "प्रकाशन-सूच्यां सर्वाणि ({count})",
+    publicationsShown: "अस्यां सूच्यां {count} मध्ये नवीनतमानि {shown} दर्शितानि।",
+    publicationsEvery: "{name} — सर्वाणि प्रकाशनानि पश्यतु",
+    view: "पश्यतु",
+    viewFor: "— प्रकाशनम्: {title}",
+    projects: "परियोजनाः",
+    projectsCount: {
+      one: "{name} यासु कार्यं करोति, तासां परियोजनानां सङ्ख्या: {count}।",
+      other: "{name} यासु कार्यं करोति, तासां परियोजनानां सङ्ख्या: {count}।"
+    },
+    projectsShown: "परियोजनाः — {count} मध्ये दर्शित-सङ्ख्या: {shown}।",
+    projectsEvery: "सर्वाः परियोजनाः पश्यतु",
+    talks: "व्याख्यानानि सहभागाः च",
+    talksText: "कार्यक्रमाः, येषु {name} भाषणम् अकरोत्।",
+    talksShown: "सहभागाः — {count} मध्ये नवीनतमाः {shown} दर्शिताः।"
   }
 };

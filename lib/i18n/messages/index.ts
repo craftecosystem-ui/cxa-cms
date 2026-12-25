@@ -190,6 +190,8 @@ import { kok as peopleKok } from "@/lib/i18n/messages/people/kok";
 import { kok as researchKok } from "@/lib/i18n/messages/research/kok";
 import { kok as sharedKok } from "@/lib/i18n/messages/shared/kok";
 import { kok as drawingsKok } from "@/lib/i18n/messages/drawings/kok";
+import { kok as projectsKok } from "@/lib/i18n/messages/projects/kok";
+import { kok as publicationsKok } from "@/lib/i18n/messages/publications/kok";
 import { ne as aboutNe } from "@/lib/i18n/messages/about/ne";
 import { ne as chromeNe } from "@/lib/i18n/messages/chrome/ne";
 import { ne as commonNe } from "@/lib/i18n/messages/common/ne";
@@ -203,6 +205,8 @@ import { ne as peopleNe } from "@/lib/i18n/messages/people/ne";
 import { ne as researchNe } from "@/lib/i18n/messages/research/ne";
 import { ne as sharedNe } from "@/lib/i18n/messages/shared/ne";
 import { ne as drawingsNe } from "@/lib/i18n/messages/drawings/ne";
+import { ne as projectsNe } from "@/lib/i18n/messages/projects/ne";
+import { ne as publicationsNe } from "@/lib/i18n/messages/publications/ne";
 import { sa as aboutSa } from "@/lib/i18n/messages/about/sa";
 import { sa as chromeSa } from "@/lib/i18n/messages/chrome/sa";
 import { sa as commonSa } from "@/lib/i18n/messages/common/sa";
@@ -216,6 +220,8 @@ import { sa as peopleSa } from "@/lib/i18n/messages/people/sa";
 import { sa as researchSa } from "@/lib/i18n/messages/research/sa";
 import { sa as sharedSa } from "@/lib/i18n/messages/shared/sa";
 import { sa as drawingsSa } from "@/lib/i18n/messages/drawings/sa";
+import { sa as projectsSa } from "@/lib/i18n/messages/projects/sa";
+import { sa as publicationsSa } from "@/lib/i18n/messages/publications/sa";
 import { gu as aboutGu } from "@/lib/i18n/messages/about/gu";
 import { gu as chromeGu } from "@/lib/i18n/messages/chrome/gu";
 import { gu as commonGu } from "@/lib/i18n/messages/common/gu";
@@ -442,7 +448,9 @@ const CATALOGUES = {
     people: peopleKok,
     research: researchKok,
     shared: sharedKok,
-    drawings: drawingsKok
+    drawings: drawingsKok,
+    projects: projectsKok,
+    publications: publicationsKok
   },
   ne: {
     about: aboutNe,
@@ -457,7 +465,9 @@ const CATALOGUES = {
     people: peopleNe,
     research: researchNe,
     shared: sharedNe,
-    drawings: drawingsNe
+    drawings: drawingsNe,
+    projects: projectsNe,
+    publications: publicationsNe
   },
   sa: {
     about: aboutSa,
@@ -472,7 +482,9 @@ const CATALOGUES = {
     people: peopleSa,
     research: researchSa,
     shared: sharedSa,
-    drawings: drawingsSa
+    drawings: drawingsSa,
+    projects: projectsSa,
+    publications: publicationsSa
   },
   gu: {
     about: aboutGu,

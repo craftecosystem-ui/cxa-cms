@@ -245,5 +245,12 @@ export const sa: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} अधिकम्"
+  },
+  listing: {
+    apply: "प्रयोगं करोतु",
+    pages: "पृष्ठानि",
+    previous: "पूर्वतनम्",
+    next: "अग्रिमम्",
+    page: "पृष्ठम् {page}"
   }
 };
