@@ -1330,8 +1330,9 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
   the language's `drawings.rings.aims.*` word (`components/site/ds/drawings/words.tsx`), or while it has none
   the English aim in English letters on its arc, marked `lang="en"`. `npm run rings-check`
   (`scripts/rings-check.ts`, in CI after the messages check) renders the drawing in every language and fails
-  on any word that reaches further than the widest label accepted after review, by its node (r 90.9) or in
-  the phone stack (r 86.7).
+  on any word, as drawn, that reaches past r 90.9 by its node or r 86.7 in the phone stack, or that sits
+  closer than 8 to its pair, with no allowance; the layout leaves room for its own rounding. Its last lines
+  name the widest word and the closest pair to three decimals.
 - Numbers are written in Latin digits in every language (`formatCount`, `-u-nu-latn`).
 - The Centre's name stays in English in every language; no Hindi or Bengali form appears on the
   Centre's or IIT Kharagpur's own materials.

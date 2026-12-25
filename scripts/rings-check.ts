@@ -33,6 +33,10 @@
  *     (`--k` in drawings.css) is the same for every language, so a row that passes here stays as far inside
  *     the rings as the accepted ones at every width.
  *
+ * The limits are exact, with no allowance: the layout leaves room for the drawing's rounding to one
+ * decimal (`DRAWN_STEP` in ring-labels.ts, and a stepped-down size rounded down), so the label as drawn
+ * is held to r 90.9 and to a gap of 8, and the last lines name the widest word and the closest pair.
+ *
  * A set that is stepped down, on the ring or in the stack, or drawn as the stack is not a failure, but it is never silent: the last line
  * names every such language, so a shorter accurate word can be looked for.
  *
@@ -50,7 +54,6 @@ import Module from "node:module";
 
 const WIDTH_MARGIN = 1.06;
 const LATIN_SPACING = 0.08;
-const ROUNDING = 0.1;
 const ARABIC_SCRIPT = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]/u;
 
 interface Label {
@@ -143,8 +146,9 @@ async function main() {
   const stepped: string[] = [];
   const shrunk: string[] = [];
   const unshaped: string[] = [];
-  let widestLevel = 0;
-  let widestStack = 0;
+  let widestLevel = { radius: 0, where: "" };
+  let widestStack = { radius: 0, where: "" };
+  let narrowestGap = { gap: Infinity, where: "" };
   for (const locale of LOCALES) {
     const markup = renderToStaticMarkup(createElement(CentreRings, ringsDrawing(locale, "Centre")));
     const root = /<div\b[^>]*\bclass="([^"]*\bds-drw-rings\b[^"]*)"/.exec(markup)?.[1];
@@ -174,9 +178,9 @@ async function main() {
       const [left, right] = span(label, width);
       const far = label.y < 0 ? label.y - LABEL_ASCENT * label.size : label.y + LABEL_DESCENT * label.size;
       const radius = Math.hypot(Math.max(Math.abs(left), Math.abs(right)), far);
-      widestLevel = Math.max(widestLevel, radius);
-      if (radius > CLEAR_RADIUS + ROUNDING) {
-        failures.push(`${locale}: "${label.text}" reaches r ${radius.toFixed(1)} by its node (${width.toFixed(1)} px at ${label.size} px); the limit is r ${CLEAR_RADIUS}`);
+      if (radius > widestLevel.radius) widestLevel = { radius, where: `${locale} "${label.text}"` };
+      if (radius > CLEAR_RADIUS) {
+        failures.push(`${locale}: "${label.text}" reaches r ${radius.toFixed(2)} by its node (${width.toFixed(1)} px at ${label.size} px); the limit is r ${CLEAR_RADIUS}`);
       }
       rows.set(label.y, [...(rows.get(label.y) ?? []), [left, right, label.text]]);
     }
@@ -185,8 +189,9 @@ async function main() {
       for (let index = 1; index < row.length; index += 1) {
         const [, end, first] = row[index - 1] as [number, number, string];
         const [start, , second] = row[index] as [number, number, string];
-        if (start - end < LABEL_GAP - 3 * ROUNDING) {
-          failures.push(`${locale}: "${first}" and "${second}" are ${(start - end).toFixed(1)} apart by their nodes; they need ${LABEL_GAP}`);
+        if (start - end < narrowestGap.gap) narrowestGap = { gap: start - end, where: `${locale} "${first}" and "${second}"` };
+        if (start - end < LABEL_GAP) {
+          failures.push(`${locale}: "${first}" and "${second}" are ${(start - end).toFixed(2)} apart by their nodes; they need ${LABEL_GAP}`);
         }
       }
     }
@@ -207,9 +212,9 @@ async function main() {
       const [left, right] = span(label, width);
       const far = label.y < 0 ? label.y - 0.75 * label.size : label.y + 0.25 * label.size;
       const radius = scale * Math.hypot(Math.max(Math.abs(left), Math.abs(right)), far);
-      widestStack = Math.max(widestStack, radius);
-      if (radius > STACK_CLEAR + ROUNDING / 2) {
-        failures.push(`${locale}: "${label.text}" reaches r ${radius.toFixed(1)} in the phone stack (${width.toFixed(1)} px at scale ${scale}); the limit is r ${STACK_CLEAR}`);
+      if (radius > widestStack.radius) widestStack = { radius, where: `${locale} "${label.text}"` };
+      if (radius > STACK_CLEAR) {
+        failures.push(`${locale}: "${label.text}" reaches r ${radius.toFixed(2)} in the phone stack (${width.toFixed(1)} px at scale ${scale}); the limit is r ${STACK_CLEAR}`);
       }
     }
   }
@@ -222,7 +227,10 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    `rings-check: the About ring words of all ${LOCALES.length} languages fit (widest by a node r ${widestLevel.toFixed(1)} of ${CLEAR_RADIUS}, widest in the phone stack r ${widestStack.toFixed(1)} of ${STACK_CLEAR}).`
+    `rings-check: the About ring words of all ${LOCALES.length} languages fit inside the motifs.\n` +
+      `  widest by a node: ${widestLevel.where} at r ${widestLevel.radius.toFixed(3)}, the limit r ${CLEAR_RADIUS.toFixed(3)}\n` +
+      `  closest pair: ${narrowestGap.where} ${narrowestGap.gap.toFixed(3)} apart, the least ${LABEL_GAP.toFixed(3)}\n` +
+      `  widest in the phone stack: ${widestStack.where} at r ${widestStack.radius.toFixed(3)}, the limit r ${STACK_CLEAR.toFixed(3)}`
   );
   console.log(`  stepped down to fit: ${stepped.join(", ") || "none"}`);
   console.log(`  phone stack stepped down to fit: ${shrunk.join(", ") || "none"}`);
