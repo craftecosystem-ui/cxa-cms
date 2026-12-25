@@ -460,11 +460,12 @@ jobs:
           for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:3000/ || exit 0; sleep 1; done
           echo "the release did not stop:"; ps -o pid,pgid,args -g "$(cat /tmp/next.pid)" || true; exit 1
 
-      - name: Roll back
-        run: bash scripts/ops/rehearse-handover.sh rollback
-
-      - name: The previous release
-        id: previous
+      # Between the handover and main moving, production is handed over (schema prisma, and this
+      # release's planned migrations: crafts.family) while the live site is still the previous release.
+      # It must deploy and serve that database exactly as before, and leave nothing the roll-back that
+      # follows cannot take back.
+      - name: The previous release, on the handed-over database
+        id: previous-window
         run: |
           git fetch --no-tags --depth=1 origin main
           git worktree add --detach "$RUNNER_TEMP/previous" FETCH_HEAD
@@ -472,6 +473,33 @@ jobs:
           cd "$RUNNER_TEMP/previous"
           npm ci
           npx prisma generate
+          npx prisma migrate deploy
+          npm run seed
+          npm run build
+          setsid npx next start -p 3000 > /tmp/previous-window.log 2>&1 &
+          echo $! > /tmp/previous-window.pid
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:3000/; then echo "up after ${i}s"; break; fi
+            [ "$i" = 60 ] && { echo "the previous release did not start:"; cat /tmp/previous-window.log; exit 1; }
+            sleep 1
+          done
+          npm run smoke -- http://127.0.0.1:3000
+          npm run leak-check -- http://127.0.0.1:3000
+          kill -TERM -- "-$(cat /tmp/previous-window.pid)" || true
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:3000/ || exit 0; sleep 1; done
+          echo "the previous release did not stop"; exit 1
+
+      - name: The previous release's log, on the handed-over database
+        if: failure() && steps.previous-window.outcome == 'failure'
+        run: tail -200 /tmp/previous-window.log || true
+
+      - name: Roll back
+        run: bash scripts/ops/rehearse-handover.sh rollback
+
+      - name: The previous release
+        id: previous
+        run: |
+          cd "$RUNNER_TEMP/previous"
           # What main's own build runs in production (its vercel.json) when it deploys next.
           npx prisma migrate deploy
           npm run seed
