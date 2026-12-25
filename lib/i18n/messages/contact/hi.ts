@@ -74,6 +74,7 @@ export const hi: Translation<typeof en> = {
     honeypot: "इस फ़ील्ड को खाली छोड़ें",
     sending: "भेजा जा रहा है…",
     submit: "संदेश भेजें",
+    privacy: "आपकी जानकारी का उपयोग इस पूछताछ का उत्तर देने के लिए किया जाता है।",
     detailsTitle: "संपर्क विवरण",
     errors: {
       nameRequired: "कृपया अपना नाम बताएँ।",

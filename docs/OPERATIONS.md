@@ -635,6 +635,10 @@ job changes the subject, and the role then refuses it.
    recovery is **off** on this project, which is why the handover takes a backup of its own.
 4. `release/*` previews show craft pages failing until the handover adds `crafts.family`; that is
    expected.
+5. The photographs handed over match the release. Run
+   `node scripts/ops/check-photos.mjs . <release SHA> <site photos folder> <report photos folder>`
+   with the folders steps 2 and 5 of *The order* pass to `--pictures`: every file must match, each list
+   printing ✓ and the run ending *Every photograph matches.* Any MISSING or MISMATCH line stops the release.
 
 ### The order
 
