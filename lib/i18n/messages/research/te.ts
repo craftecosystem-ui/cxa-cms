@@ -30,5 +30,19 @@ export const te: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "హస్తకళ వెనుక ఉన్న శాస్త్రం",
     scienceText: "ప్రతి పదార్థం ఏమి చేస్తుందో, ఎందుకో KalaVigyan వెబ్‌సైట్‌లో చదవండి."
+  },
+  area: {
+    notFound: "పరిశోధన రంగం కనుగొనబడలేదు",
+    eyebrow: "పరిశోధన రంగం {number}",
+    atAGlance: "ఒక్క చూపులో",
+    scienceTitle: "దాబు అద్దకం వెనుక ఉన్న శాస్త్రం",
+    scienceText: "దాబు నమోదును KalaVigyan వెబ్‌సైట్‌లో చదవండి.",
+    peopleEyebrow: "వ్యక్తులు",
+    peopleTitle: "ఈ రంగంలో పని చేసే వ్యక్తులు",
+    peopleMore: "ఈ రంగంలోని ప్రతి ప్రాజెక్టు పేజీలో దాని పూర్తి బృందం ఉంటుంది.",
+    othersEyebrow: "పరిశోధన",
+    othersTwo: "ఇతర రెండు రంగాలు",
+    othersTitle: "ఇతర పరిశోధన రంగాలు",
+    allAreas: "అన్ని పరిశోధన రంగాలు"
   }
 };

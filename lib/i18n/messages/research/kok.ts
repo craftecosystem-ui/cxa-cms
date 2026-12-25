@@ -30,5 +30,19 @@ export const kok: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "हस्तकले फाटलें विज्ञान",
     scienceText: "दरेक साहित्य कितें करता आनी कित्याक, तें KalaVigyan चेर वाचात."
+  },
+  area: {
+    notFound: "संशोधन क्षेत्र मेळ्ळें ना",
+    eyebrow: "संशोधन क्षेत्र {number}",
+    atAGlance: "एका नदरेंत",
+    scienceTitle: "दाबू छपाये फाटलें विज्ञान",
+    scienceText: "KalaVigyan चेर दाबूची नोंद वाचात.",
+    peopleEyebrow: "मनशां",
+    peopleTitle: "ह्या क्षेत्रांत काम करपी मनशां",
+    peopleMore: "ह्या क्षेत्रांतल्या दरेक प्रकल्पाच्या पानार ताचो पुराय पंगड दिला.",
+    othersEyebrow: "संशोधन",
+    othersTwo: "हेर दोन क्षेत्रां",
+    othersTitle: "हेर संशोधन क्षेत्रां",
+    allAreas: "सगळीं संशोधन क्षेत्रां"
   }
 };

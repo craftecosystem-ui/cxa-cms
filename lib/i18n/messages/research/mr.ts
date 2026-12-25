@@ -30,5 +30,19 @@ export const mr: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "हस्तकलेमागील विज्ञान",
     scienceText: "प्रत्येक साहित्य काय करते आणि का, हे KalaVigyan वर वाचा."
+  },
+  area: {
+    notFound: "संशोधन क्षेत्र सापडले नाही",
+    eyebrow: "संशोधन क्षेत्र {number}",
+    atAGlance: "एका दृष्टिक्षेपात",
+    scienceTitle: "दाबू छपाईमागील विज्ञान",
+    scienceText: "KalaVigyan वर दाबूची नोंद वाचा.",
+    peopleEyebrow: "व्यक्ती",
+    peopleTitle: "या क्षेत्रात काम करणाऱ्या व्यक्ती",
+    peopleMore: "या क्षेत्रातील प्रत्येक प्रकल्पाच्या पानावर त्याचा संपूर्ण चमू दिलेला आहे.",
+    othersEyebrow: "संशोधन",
+    othersTwo: "इतर दोन क्षेत्रे",
+    othersTitle: "इतर संशोधन क्षेत्रे",
+    allAreas: "सर्व संशोधन क्षेत्रे"
   }
 };

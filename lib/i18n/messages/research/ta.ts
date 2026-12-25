@@ -30,5 +30,19 @@ export const ta: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "கைவினையின் அறிவியல்",
     scienceText: "ஒவ்வொரு மூலப்பொருளும் என்ன செய்கிறது, ஏன் என்பதை KalaVigyan தளத்தில் வாசிக்கலாம்."
+  },
+  area: {
+    notFound: "ஆராய்ச்சிப் பகுதி கிடைக்கவில்லை",
+    eyebrow: "ஆராய்ச்சிப் பகுதி {number}",
+    atAGlance: "ஒரு பார்வையில்",
+    scienceTitle: "தாபு அச்சிடுதலின் அறிவியல்",
+    scienceText: "தாபு பற்றிய பதிவை KalaVigyan தளத்தில் வாசிக்கலாம்.",
+    peopleEyebrow: "நபர்கள்",
+    peopleTitle: "இந்தப் பகுதியில் பணியாற்றும் நபர்கள்",
+    peopleMore: "இந்தப் பகுதியில் உள்ள ஒவ்வொரு திட்டத்தின் பக்கத்திலும் அதன் முழுக் குழுவும் பட்டியலிடப்பட்டுள்ளது.",
+    othersEyebrow: "ஆராய்ச்சி",
+    othersTwo: "பிற இரண்டு பகுதிகள்",
+    othersTitle: "பிற ஆராய்ச்சிப் பகுதிகள்",
+    allAreas: "அனைத்து ஆராய்ச்சிப் பகுதிகளும்"
   }
 };

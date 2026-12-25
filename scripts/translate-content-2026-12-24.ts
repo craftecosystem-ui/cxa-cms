@@ -42,6 +42,8 @@
  * and the two research-area summaries it completes. Run before it, those five are reported MISSING.
  * scripts/content-2026-12-25-about-copy.ts runs next: the About page's opening, overview, Office and
  * leadership rows below translate the words it writes, and stay unused until it has run.
+ * scripts/content-2026-12-25-research-areas.ts likewise: the three research-area summaries it shortens are
+ * translated below, and the longer ones it replaces stay until it has run.
  *
  * The Centre's own name stays in English (no Hindi or Bengali form appears on the Centre's or IIT
  * Kharagpur's materials); people's names are never translated and are not in this table.
@@ -577,6 +579,21 @@ const ENTRIES: readonly Entry[] = [
     "The Centre documents diverse Indian craft traditions through interviews, demonstrations, field observations, and multimedia records. It focuses on both visible techniques and artisans’ tacit knowledge, including material selection, tool control, quality assessment, and process timing, covering the complete craft journey.",
     "केंद्र साक्षात्कारों, प्रदर्शनों, क्षेत्रीय अवलोकनों और मल्टीमीडिया अभिलेखों के माध्यम से भारत की विविध शिल्प परंपराओं का प्रलेखन करता है। इसका ध्यान दिखाई देने वाली तकनीकों और कारीगरों के अंतर्निहित ज्ञान (tacit knowledge), दोनों पर है — जिसमें सामग्री का चयन, उपकरण पर नियंत्रण, गुणवत्ता का आकलन और प्रक्रिया का समय शामिल है — और यह शिल्प की पूरी यात्रा को समेटता है।",
     "কেন্দ্রটি সাক্ষাৎকার, হাতে-কলমে প্রদর্শন, ক্ষেত্র-পর্যবেক্ষণ ও মাল্টিমিডিয়া নথির মাধ্যমে ভারতের বৈচিত্র্যময় কারুশিল্প-ঐতিহ্য নথিভুক্ত করে। দৃশ্যমান কৌশল এবং কারিগরদের অন্তর্নিহিত জ্ঞান (tacit knowledge) — দুয়েরই ওপর এর মনোযোগ, যার মধ্যে রয়েছে উপকরণ বাছাই, সরঞ্জামের নিয়ন্ত্রণ, মান যাচাই ও প্রক্রিয়ার সময়জ্ঞান — এবং এটি কারুশিল্পের সম্পূর্ণ যাত্রাপথকে ধরে রাখে।"
+  ],
+  [
+    "Interviews, demonstrations, field observation and recordings of the whole craft journey, including what artisans know but may not write down.",
+    "साक्षात्कार, प्रदर्शन, क्षेत्रीय अवलोकन और शिल्प की पूरी यात्रा की रिकॉर्डिंग, जिसमें वह भी शामिल है जो कारीगर जानते हैं पर शायद लिखकर नहीं रखते।",
+    "সাক্ষাৎকার, হাতে-কলমে প্রদর্শন, ক্ষেত্র-পর্যবেক্ষণ ও কারুশিল্পের সম্পূর্ণ যাত্রাপথের রেকর্ডিং, যার মধ্যে আছে কারিগররা যা জানেন অথচ হয়তো লিখে রাখেন না।"
+  ],
+  [
+    "Artisan claims turned into research questions and tested, to explain old practice and find safe, affordable improvements.",
+    "कारीगरों के दावों को अनुसंधान प्रश्नों में बदलकर उनका परीक्षण किया जाता है, ताकि पुरानी पद्धतियों की व्याख्या की जा सके और सुरक्षित, किफ़ायती सुधार खोजे जा सकें।",
+    "কারিগরদের দাবিকে গবেষণার প্রশ্নে রূপান্তরিত করে পরীক্ষা করা হয়, যাতে পুরোনো রীতির ব্যাখ্যা দেওয়া যায় এবং নিরাপদ, সাশ্রয়ী উন্নতি খুঁজে পাওয়া যায়।"
+  ],
+  [
+    "Tools, workspaces and the artisan’s body, studied together, with low-cost prototypes proposed for testing with artisans.",
+    "उपकरणों, कार्यस्थलों और कारीगर के शरीर का एक साथ अध्ययन, और कारीगरों के साथ परीक्षण के लिए प्रस्तावित कम लागत वाले प्रोटोटाइप।",
+    "সরঞ্জাম, কর্মক্ষেত্র ও কারিগরের শরীর নিয়ে একসঙ্গে গবেষণা, এবং কারিগরদের সঙ্গে পরীক্ষার জন্য প্রস্তাবিত স্বল্প ব্যয়ের প্রোটোটাইপ।"
   ],
 
   // ── People: roles (designation and department), never names ─────────────

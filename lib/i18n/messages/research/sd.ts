@@ -30,5 +30,19 @@ export const sd: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "دستڪاريءَ جي سائنس",
     scienceText: "هر مواد ڇا ڪري ٿو ۽ ڇو، اهو KalaVigyan تي پڙهو."
+  },
+  area: {
+    notFound: "تحقيقي ميدان نه مليو",
+    eyebrow: "تحقيقي ميدان {number}",
+    atAGlance: "هڪ نظر ۾",
+    scienceTitle: "دابو ڇپائيءَ جي سائنس",
+    scienceText: "دابوءَ جو اندراج KalaVigyan تي پڙهو.",
+    peopleEyebrow: "ماڻهو",
+    peopleTitle: "هن ميدان ۾ ڪم ڪندڙ ماڻهو",
+    peopleMore: "هن ميدان جي هر منصوبي جي صفحي تي ان جي پوري ٽيم درج آهي.",
+    othersEyebrow: "تحقيق",
+    othersTwo: "ٻيا ٻه ميدان",
+    othersTitle: "ٻيا تحقيقي ميدان",
+    allAreas: "سڀ تحقيقي ميدان"
   }
 };

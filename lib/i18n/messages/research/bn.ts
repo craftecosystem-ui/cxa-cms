@@ -30,5 +30,19 @@ export const bn: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "কারুশিল্পের বিজ্ঞান",
     scienceText: "প্রতিটি উপকরণ কী করে ও কেন, তা KalaVigyan-এ পড়ুন।"
+  },
+  area: {
+    notFound: "গবেষণার ক্ষেত্র পাওয়া যায়নি",
+    eyebrow: "গবেষণার ক্ষেত্র {number}",
+    atAGlance: "এক নজরে",
+    scienceTitle: "দাবু ছাপাইয়ের বিজ্ঞান",
+    scienceText: "KalaVigyan-এ দাবুর বিবরণ পড়ুন।",
+    peopleEyebrow: "ব্যক্তিবর্গ",
+    peopleTitle: "এই ক্ষেত্রে কাজ করা ব্যক্তিবর্গ",
+    peopleMore: "এই ক্ষেত্রের প্রতিটি প্রকল্পের পাতায় তার পুরো দলের নাম আছে।",
+    othersEyebrow: "গবেষণা",
+    othersTwo: "অন্য দুটি ক্ষেত্র",
+    othersTitle: "গবেষণার অন্যান্য ক্ষেত্র",
+    allAreas: "গবেষণার সব ক্ষেত্র"
   }
 };

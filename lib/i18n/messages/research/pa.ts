@@ -30,5 +30,19 @@ export const pa: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "ਦਸਤਕਾਰੀ ਦਾ ਵਿਗਿਆਨ",
     scienceText: "ਹਰ ਸਮੱਗਰੀ ਕੀ ਕਰਦੀ ਹੈ ਅਤੇ ਕਿਉਂ, ਇਹ KalaVigyan ’ਤੇ ਪੜ੍ਹੋ।"
+  },
+  area: {
+    notFound: "ਖੋਜ ਖੇਤਰ ਨਹੀਂ ਮਿਲਿਆ",
+    eyebrow: "ਖੋਜ ਖੇਤਰ {number}",
+    atAGlance: "ਇੱਕ ਨਜ਼ਰ ਵਿੱਚ",
+    scienceTitle: "ਦਾਬੂ ਛਪਾਈ ਦਾ ਵਿਗਿਆਨ",
+    scienceText: "ਦਾਬੂ ਦਾ ਇੰਦਰਾਜ KalaVigyan ’ਤੇ ਪੜ੍ਹੋ।",
+    peopleEyebrow: "ਲੋਕ",
+    peopleTitle: "ਇਸ ਖੇਤਰ ਵਿੱਚ ਕੰਮ ਕਰਨ ਵਾਲੇ ਲੋਕ",
+    peopleMore: "ਇਸ ਖੇਤਰ ਦੇ ਹਰ ਪ੍ਰੋਜੈਕਟ ਦੇ ਪੰਨੇ ’ਤੇ ਉਸ ਦੀ ਪੂਰੀ ਟੀਮ ਦਿੱਤੀ ਗਈ ਹੈ।",
+    othersEyebrow: "ਖੋਜ",
+    othersTwo: "ਬਾਕੀ ਦੋ ਖੇਤਰ",
+    othersTitle: "ਹੋਰ ਖੋਜ ਖੇਤਰ",
+    allAreas: "ਸਾਰੇ ਖੋਜ ਖੇਤਰ"
   }
 };

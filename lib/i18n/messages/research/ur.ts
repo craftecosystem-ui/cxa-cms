@@ -30,5 +30,19 @@ export const ur: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "دستکاری کی سائنس",
     scienceText: "ہر مواد کیا کرتا ہے اور کیوں، یہ KalaVigyan پر پڑھیں۔"
+  },
+  area: {
+    notFound: "تحقیقی میدان نہیں ملا",
+    eyebrow: "تحقیقی میدان {number}",
+    atAGlance: "ایک نظر میں",
+    scienceTitle: "دابو چھپائی کی سائنس",
+    scienceText: "دابو کا اندراج KalaVigyan پر پڑھیں۔",
+    peopleEyebrow: "افراد",
+    peopleTitle: "اس میدان میں کام کرنے والے افراد",
+    peopleMore: "اس میدان کے ہر پروجیکٹ کے صفحے پر اس کی پوری ٹیم دی گئی ہے۔",
+    othersEyebrow: "تحقیق",
+    othersTwo: "دیگر دو میدان",
+    othersTitle: "دیگر تحقیقی میدان",
+    allAreas: "تمام تحقیقی میدان"
   }
 };

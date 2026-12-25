@@ -30,5 +30,19 @@ export const kn: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "ಕರಕುಶಲ ಕಲೆಯ ಹಿಂದಿನ ವಿಜ್ಞಾನ",
     scienceText: "ಪ್ರತಿಯೊಂದು ಸಾಮಗ್ರಿ ಏನು ಮಾಡುತ್ತದೆ, ಏಕೆ ಎಂಬುದನ್ನು KalaVigyan ಜಾಲತಾಣದಲ್ಲಿ ಓದಿ."
+  },
+  area: {
+    notFound: "ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರ ಕಂಡುಬಂದಿಲ್ಲ",
+    eyebrow: "ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರ {number}",
+    atAGlance: "ಒಂದು ನೋಟದಲ್ಲಿ",
+    scienceTitle: "ದಾಬು ಮುದ್ರಣದ ಹಿಂದಿನ ವಿಜ್ಞಾನ",
+    scienceText: "ದಾಬು ಕುರಿತ ದಾಖಲೆಯನ್ನು KalaVigyan ಜಾಲತಾಣದಲ್ಲಿ ಓದಿ.",
+    peopleEyebrow: "ವ್ಯಕ್ತಿಗಳು",
+    peopleTitle: "ಈ ಕ್ಷೇತ್ರದಲ್ಲಿ ಕೆಲಸ ಮಾಡುವ ವ್ಯಕ್ತಿಗಳು",
+    peopleMore: "ಈ ಕ್ಷೇತ್ರದ ಪ್ರತಿ ಯೋಜನೆಯ ಪುಟದಲ್ಲಿ ಅದರ ಸಂಪೂರ್ಣ ತಂಡ ಪಟ್ಟಿಯಾಗಿದೆ.",
+    othersEyebrow: "ಸಂಶೋಧನೆ",
+    othersTwo: "ಇತರ ಎರಡು ಕ್ಷೇತ್ರಗಳು",
+    othersTitle: "ಇತರ ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರಗಳು",
+    allAreas: "ಎಲ್ಲ ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರಗಳು"
   }
 };

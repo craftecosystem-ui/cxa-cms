@@ -36,5 +36,19 @@ export const sa: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "हस्तकलायाः विज्ञानम्",
     scienceText: "प्रत्येका सामग्री किं करोति किमर्थं च, इति KalaVigyan इत्यत्र पठतु।"
+  },
+  area: {
+    notFound: "अनुसन्धानक्षेत्रं न लब्धम्",
+    eyebrow: "अनुसन्धानक्षेत्रम् {number}",
+    atAGlance: "सङ्क्षेपेण",
+    scienceTitle: "दाबू-मुद्रणस्य विज्ञानम्",
+    scienceText: "KalaVigyan इत्यत्र दाबू इत्यस्य प्रविष्टिं पठतु।",
+    peopleEyebrow: "जनाः",
+    peopleTitle: "अस्मिन् क्षेत्रे कार्यं कुर्वन्तः जनाः",
+    peopleMore: "अस्य क्षेत्रस्य प्रत्येकस्मिन् परियोजना-पृष्ठे तस्याः सम्पूर्णं दलं सूचीकृतम्।",
+    othersEyebrow: "अनुसन्धानम्",
+    othersTwo: "अन्ये द्वे क्षेत्रे",
+    othersTitle: "अन्यानि अनुसन्धानक्षेत्राणि",
+    allAreas: "सर्वाणि अनुसन्धानक्षेत्राणि"
   }
 };
