@@ -43,6 +43,7 @@ import { Box, ChevronDown, ImagePlus, Trash2, X } from "lucide-react";
 
 import { del, patch, post } from "@/lib/client/fetcher";
 import { summariseFailures, uploadFiles, type UploadProgress } from "@/lib/client/upload";
+import { CRAFT_FAMILIES } from "@/lib/craft-family";
 import type { ScreenFraming } from "@/lib/media/screens";
 import { cn, unique } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -120,6 +121,7 @@ export interface CraftFormValue {
   regionId: string;
   /** A `CraftSchool` id, or "" for none. */
   schoolId: string;
+  family: string;
   /** Held as text. NEGATIVE MEANS BCE. */
   originYear: string;
   originNote: string;
@@ -171,6 +173,7 @@ const ENDPOINT = {
 } as const;
 
 const NAME_MAX = 120;
+const FAMILY_OPTIONS = CRAFT_FAMILIES.map((family) => ({ value: family.slug, label: family.title }));
 const SUMMARY_MAX = 400;
 const MAX_MEDIA = 60;
 
@@ -273,6 +276,7 @@ function toPayload(value: CraftFormValue) {
     body: value.body ?? null,
     regionId: orNull(value.regionId),
     schoolId: orNull(value.schoolId),
+    family: orNull(value.family),
     originYear: toIntOrNull(value.originYear),
     originNote: orNull(value.originNote),
     materials: parseList(value.materialsText),
@@ -758,6 +762,18 @@ export function CraftEditor({
           school in front of them read a picker with an empty list, a sentence implying the work happened
           elsewhere, and no elsewhere. A field that cannot be filled must say where it is filled.
         */}
+        <Field
+          label="Family"
+          help="The craft family the Craft explorer files it under, and the tone of its text cover when it has no photograph. Leave it empty until the family is settled."
+        >
+          <Select
+            value={value.family}
+            options={FAMILY_OPTIONS}
+            placeholder="No family"
+            onChange={(event) => update({ family: event.target.value })}
+          />
+        </Field>
+
         <Field
           label="Region"
           help={

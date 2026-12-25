@@ -1,4 +1,5 @@
 import { CRAFT_CATEGORY_SHEETS } from "@/lib/media/craft-sheets";
+import { z } from "@/lib/zod";
 
 export interface CraftFamily {
   slug: string;
@@ -19,6 +20,14 @@ export const CRAFT_FAMILY_SLUGS: readonly string[] = CRAFT_FAMILIES.map((family)
 
 export function isCraftFamily(value: unknown): value is string {
   return typeof value === "string" && CRAFT_FAMILY_SLUGS.includes(value);
+}
+
+export function craftFamilyField() {
+  return z
+    .string()
+    .refine(isCraftFamily, "Choose one of the nine craft families, or none.")
+    .nullable()
+    .optional();
 }
 
 export function craftFamilyName(

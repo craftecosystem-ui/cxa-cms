@@ -27,7 +27,7 @@ import { en as errorsEn } from "@/lib/i18n/messages/errors/en";
  * reader; it reads the frame's slice instead, which the server already rendered in the language.
  */
 
-export type ErrorStrings = typeof errorsEn.error;
+export type ErrorStrings = typeof errorsEn.error & { pageLang?: "en" };
 
 const ErrorStringsContext = createContext<ErrorStrings>(errorsEn.error);
 

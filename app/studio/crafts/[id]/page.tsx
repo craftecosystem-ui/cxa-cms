@@ -71,6 +71,7 @@ function blankValue(): CraftFormValue {
     body: null,
     regionId: "",
     schoolId: "",
+    family: "",
     originYear: "",
     originNote: "",
     materialsText: "",
@@ -117,6 +118,7 @@ export default async function StudioCraftPage({
             "body",
             "regionId",
             "schoolId",
+            "family",
             "originYear",
             "originNote",
             "materials",
@@ -168,6 +170,7 @@ export default async function StudioCraftPage({
         body: craft.body,
         regionId: craft.regionId ?? "",
         schoolId: craft.schoolId ?? "",
+        family: craft.family ?? "",
         // Text, so a lone minus sign — the first keystroke of every BCE year — survives being typed.
         originYear: craft.originYear === null ? "" : String(craft.originYear),
         originNote: craft.originNote ?? "",
