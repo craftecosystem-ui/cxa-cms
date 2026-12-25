@@ -23,10 +23,10 @@ export function NotFoundStage({
           <span className="ds-bignum" aria-hidden="true">
             404
           </span>
-          <h1 id="not-found-title" className="ds-h1" lang={pageLang}>
+          <h1 id="not-found-title" className="ds-h1" lang={pageLang} dir={pageLang ? "ltr" : undefined}>
             {strings.page.title}
           </h1>
-          <p className="ds-deck" lang={pageLang}>
+          <p className="ds-deck" lang={pageLang} dir={pageLang ? "ltr" : undefined}>
             {strings.page.deck}
           </p>
           <form className="ds-search-box is-night" role="search" action={localizeHref("/search", locale)} method="get">

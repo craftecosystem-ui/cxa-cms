@@ -4198,7 +4198,7 @@
     margin: 0;
   }
 
-  :dir(rtl) .ds-flip {
+  .ds-flip:dir(rtl) {
     transform: scaleX(-1);
   }
 
