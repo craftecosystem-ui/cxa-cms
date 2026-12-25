@@ -110,7 +110,7 @@ const PAGE_WITH_SECTIONS = db.orm.public.Page.fragment((page) =>
 /**
  * The stored form of a path.
  *
- * `Page.slug` is documented in prisma/schema.prisma as the full path WITHOUT a leading slash — `""` is
+ * `Page.slug` is documented in prisma/contract.prisma as the full path WITHOUT a leading slash — `""` is
  * the homepage, `"about"`, `"research/roadmap"`. Callers arrive with the path in every other shape: the
  * catch-all hands over an array of segments, a redirect row may have been typed with a leading slash,
  * and a hand-written link may have a trailing one. Normalising on the way IN means a page is never
@@ -357,7 +357,7 @@ export interface PagePublishBlocker {
  *     this function — ⚠ NOT because it cannot: the seed already imports two `server-only` modules and they
  *     resolve, which that file documents at length, so "a script cannot import this" would be the same
  *     falsehood that file has had to retract twice. The reasons are that importing this module would pull a
- *     SECOND `PrismaClient` into the seed process through `@/lib/db`, and that the per-block question is not
+ *     SECOND database client and pool into the seed process through `@/lib/db`, and that the per-block question is not
  *     the one the seed needed: its page literals are fixed in source and proved publishable by harness,
  *     while the surface nobody was watching was the flattened text on its way into the search index. So
  *     `seedSearchIndex()` there reports any prompt in a seeded page's flattened text through

@@ -5,7 +5,7 @@
  * A PANORAMA IS LABELLED AS ONE, IN WORDS AND WITH A GLYPH.
  *
  * `GalleryItem.presentation` records how an item is PRESENTED, which is not always what the asset is —
- * a still frame can introduce a virtual tour (prisma/schema.prisma). Those items are marked with a chip
+ * a still frame can introduce a virtual tour (prisma/contract.prisma). Those items are marked with a chip
  * carrying both an icon and the words "360° panorama" or "Virtual tour", because colour and a glyph never
  * carry meaning alone (contract §11) and because a reader who clicks a panorama expecting to look around
  * has been misled by a thumbnail.

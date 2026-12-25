@@ -221,9 +221,9 @@ export function parseAccessSubject(raw: string): AccessSubject {
 }
 
 /**
- * A grant as both clients hand it over. Prisma 8 types a list column as nullable with nullable members,
- * where Prisma 7 typed it `AuthProvider[]`; the routes given a decision read it as the latter, so a
- * Prisma 8 row is passed through `asGrant` first.
+ * A grant as the routes read it. Prisma 8 types a list column as nullable with nullable members, where
+ * Prisma 7 typed it `AuthProvider[]`; the routes given a decision read it as the latter, so a row is
+ * passed through `asGrant` first.
  */
 export type StudioAccess = Omit<StudioAccessRow, "allowedProviders"> & { allowedProviders: AuthProvider[] };
 
@@ -438,21 +438,10 @@ export function initialRoleFor(grant: StudioAccess | null): Role {
 /**
  * Would removing or demoting this account leave nobody able to administer the studio?
  *
- * Counted inside the caller's transaction — see app/api/studio/users/[id]/route.ts for why an outer
- * check races. Master admins are counted separately from administrators because they are the only tier
- * that can restore the other: an installation with administrators but no master admin can still publish,
- * but nobody can ever add a colleague again.
- */
-export async function countActiveByRole(
-  client: { user: { count: (args: unknown) => Promise<number> } },
-  role: Role
-): Promise<number> {
-  return client.user.count({ where: { deletedAt: null, isActive: true, role } } as never);
-}
-
-/**
- * The same count on Prisma 8, for `db` or a Prisma 8 transaction's `tx`. The Prisma 7 transactions still
- * call `countActiveByRole`; both must count exactly the same accounts.
+ * Counted inside the caller's transaction (`db` or a transaction's `tx`) — see
+ * app/api/studio/users/[id]/route.ts for why an outer check races. Master admins are counted separately
+ * from administrators because they are the only tier that can restore the other: an installation with
+ * administrators but no master admin can still publish, but nobody can ever add a colleague again.
  */
 export async function countActiveWithRole(client: DbClient, role: Role): Promise<number> {
   const { n } = await client.orm.public.User.where({ deletedAt: null, isActive: true, role }).aggregate((count) => ({

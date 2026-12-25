@@ -1,9 +1,20 @@
 # Data model
 
-65 models and 20 enums in `prisma/schema.prisma`, which is the authoritative document — every model
+67 models and 20 enums in `prisma/contract.prisma`, Prisma 8's schema and the authoritative document
+(two of the models, `ProjectPublications` and `RelatedPosts`, are join tables Prisma 7 kept
+implicit; every table has row-level security, `@@rls`) — every model
 there carries a `///` comment explaining itself, and this file exists to show the **shape between
 them** and to argue the handful of decisions that are not obvious from a single model in isolation.
 Where the two disagree, the schema is right.
+
+**How it came to be the schema.** Until the move to Prisma 8 the schema was `prisma/schema.prisma`, in
+Prisma 7's language, and `prisma/contract.prisma` was generated from it, with `@@rls` added. The
+generator's check proved on every CI run that the step changed nothing else: without `@@rls` the two
+emitted the same contract (storage hash `0f888a0a…`, execution `508242c4…`, profile `920532fd…`), and with
+it they differed by one row-level-security entry per table, storage `9324a551…`. Its last run was CI
+51692282332. contract.prisma then became the file to edit and the generator went; the contract it emits
+is still storage `9324a551…`, the hash production is signed with at its handover. `prisma/schema.prisma`
+is now a stub holding only the datasource `prisma7 migrate deploy` reads (docs/DEPLOYMENT.md §1.3).
 
 For how the data is *used* see [`ARCHITECTURE.md`](./ARCHITECTURE.md); for the request path see
 [`REQUEST-LIFECYCLE.md`](./REQUEST-LIFECYCLE.md).
@@ -14,13 +25,12 @@ For how the data is *used* see [`ARCHITECTURE.md`](./ARCHITECTURE.md); for the r
 
 **1. Soft delete.** Content models carry `deletedAt`; nothing user-facing is ever hard-deleted by the
 CMS. The recycle bin *is* `deletedAt IS NOT NULL`. Every read path must filter on it, and must do so
-through `livePublishableWhere()` or `liveStatusWhere()` from `lib/content.ts` rather than by hand —
-they exist so no call site hand-rolls the filter and forgets it once. ⚠ **They are two functions and
-not one clever generic on purpose:** referencing a column a model does not have (`publishAt`,
-`unpublishAt`) is a Prisma **runtime** error, not a type error, so the mistake would be discovered by
-a visitor rather than by the compiler. `Announcement` needs a third, `activeAnnouncementWhere()` in
-`lib/announcements.ts`, because its window is `isActive` / `startsAt` / `endsAt` and not a
-`ContentStatus` at all.
+through `livePublishable(now)` from `lib/content-live.ts` or `liveStatusWhere()` from `lib/content.ts`
+rather than by hand — they exist so no call site hand-rolls the filter and forgets it once. ⚠ **They are
+two and not one clever generic on purpose:** only the scheduled models have `publishAt` and
+`unpublishAt`, and a filter must name only columns its model has. `Announcement` needs a third rule,
+`isAnnouncementActive()` in `lib/announcements.ts`, read in `components/site/AnnouncementBar.tsx`,
+because its window is `isActive` / `startsAt` / `endsAt` and not a `ContentStatus` at all.
 
 **Where a model gates on a PAIR of conditions, the pair gets a name too.** `Person` is the one that
 does: publication is one switch and `isVisible` — the editor's "show this person in the directory" — is
@@ -335,8 +345,8 @@ de-duplicated.
 
 | Model | Has `publishAt` / `unpublishAt`? | `isFeatured`? | Notes |
 |---|---|---|---|
-| `Page` | **yes** | no | `livePublishableWhere()` |
-| `Post` | **yes** | yes | `livePublishableWhere()` |
+| `Page` | **yes** | no | `livePublishable(now)` |
+| `Post` | **yes** | yes | `livePublishable(now)` |
 | `Person` | no | no | `listablePersonWhere()` — `liveStatusWhere()` **and** `isVisible`, see §0; ordered by `sortOrder`, which is the promise its help text makes |
 | `ResearchArea` | no | no | `liveStatusWhere()`; `sortOrder` |
 | `Project` | no | yes | `liveStatusWhere()`; also `state: PROPOSED / ACTIVE / COMPLETED / ON_HOLD`, a *different* axis from `status` |
@@ -348,7 +358,7 @@ de-duplicated.
 | `FileAsset` | **no `status` at all** | no | Gates on `isPublic` + `expiresAt` |
 
 ⚠ The last two rows are why `lib/sections/resolve.ts` cannot apply one filter uniformly. Calling
-`liveStatusWhere()` on `Partner` is a Prisma **runtime** error, not a type error.
+`liveStatusWhere()` on `Partner` would name a column it does not have.
 
 ⚠ **`Project.state` and `Project.status` are two different things** and the naming is unfortunate but
 deliberate: `status` is publication (is it on the site?), `state` is the project's own life cycle (is

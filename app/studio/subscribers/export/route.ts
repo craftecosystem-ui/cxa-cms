@@ -67,7 +67,7 @@ import { canManageInquiries } from "@/lib/permissions";
  * A `route.ts` may export nothing but its HTTP handlers — the generated check in `.next/types/**` fails
  * the build on any other export — so the two cannot share a `where` builder defined in either file. What
  * they CAN share, and do, is `liveSubscriberWhere()` and the search from lib/newsletter/subscribers.ts
- * (`subscriberSearchWhere()` on the screen, its Prisma 8 twin `subscriberSearchFilter()` here), which is
+ * (`subscriberSearchFilter()`, on the screen and here), which is
  * where those clauses live precisely so a screen and an export cannot disagree about what "the list"
  * means. Only the assembly is repeated, and the narrowing
  * of `?status=`/`?source=` is repeated with it — including the trap noted on both sides:
@@ -227,9 +227,9 @@ export const GET = route(async (request: Request) => {
   /**
    * ⚠ ASSEMBLED IN THE SAME ORDER AS THE SCREEN'S, with the shared builders first. Each `where` is ANDed
    * onto the one before it, so the search's `or` narrows the status and the source rather than replacing
-   * them. The screen still builds one Prisma 7 object in which a second `OR` spread would silently replace
-   * the first — the bug whose only symptom is an export with too many rows in it — so the two must keep
-   * filtering on the same clauses.
+   * them, where one filter object with a second `OR` spread into it would silently replace the first — the
+   * bug whose only symptom is an export with too many rows in it. The screen assembles the same clauses the
+   * same way, and the two must keep filtering on the same clauses.
    */
   const matching = db.orm.public.NewsletterSubscriber.where(liveSubscriberWhere())
     .with((subscribers) => status !== null && subscribers.where({ status }))

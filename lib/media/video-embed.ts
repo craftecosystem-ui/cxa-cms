@@ -18,7 +18,7 @@ import type { VideoSettings } from "@/lib/media/video";
 
 /**
  * ⚠ THE OBJECT KEY IS THE ONLY SIGNAL AVAILABLE — `MediaLike` (lib/media/url.ts) carries no asset kind
- * and `MEDIA_IMAGE_SELECT` fetches no `mimeType`, deliberately (see its header). It matters: a video
+ * and `MEDIA_IMAGE` fetches no `mimeType`, deliberately (lib/media/select.ts). It matters: a video
  * pushed through the image optimiser answers 400 and draws a broken frame with no clue why.
  *
  * ⚠ IT IS WIDER THAN WHAT CAN BE UPLOADED, AND THAT IS ON PURPOSE. `app/api/studio/media/presign`

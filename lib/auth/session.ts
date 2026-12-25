@@ -78,9 +78,9 @@ export async function createSession(input: {
 }
 
 /**
- * An account as both clients hand it over. Prisma 8 types a list column as nullable with nullable
- * members, where Prisma 7 typed it `string[]`; the routes given this row read the recovery codes as the
- * latter, so a Prisma 8 row is passed through `asUser` first.
+ * An account as the routes read it. Prisma 8 types a list column as nullable with nullable members, where
+ * Prisma 7 typed it `string[]`; the routes given this row read the recovery codes as the latter, so a row
+ * is passed through `asUser` first.
  */
 export type User = Omit<UserRow, "twoFactorRecoveryCodes"> & { twoFactorRecoveryCodes: string[] };
 

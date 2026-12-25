@@ -1,4 +1,4 @@
-import type { SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
 import type { z } from "@/lib/zod";
 
 import { isLinkField, SECTION_SCHEMAS, translatableKind } from "@/lib/sections/schema";

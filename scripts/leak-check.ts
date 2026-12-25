@@ -10,7 +10,7 @@
  * with every signal green. Nothing about it is visible in a build log or a type error.
  *
  * It cannot be caught by reading code either, at least not reliably: there are ~90 Prisma queries
- * across the public routes, and the defect is an OMISSION — a missing `livePublishableWhere()` or
+ * across the public routes, and the defect is an OMISSION — a missing `livePublishable()` or
  * `liveStatusWhere()` in one of them. Omissions are exactly what review misses.
  *
  * So this script does the only thing that actually settles the question. It creates one DRAFT and one
@@ -28,7 +28,7 @@
  *  1. **THE FIXTURES HAVE TO BE IN THE SEARCH INDEX.** Public search reads `search_documents` and
  *     joins back to no source table at all (lib/search/query.ts), and those rows are written only by
  *     lib/search/index.ts from the studio's mutation routes. A fixture created with a direct
- *     `prisma.<model>.create` therefore produces NO index row, and `/search?q=<marker>` came back
+ *     `db.orm.public.<Model>.create` therefore produces NO index row, and `/search?q=<marker>` came back
  *     empty because the canary had never been indexed — not because the publish filter excluded it.
  *     Three assertions passed for a reason unrelated to what they claimed to test, which is worse than
  *     having no assertion at all: it turns an unknown into a confident wrong answer. `indexFixtures()`
@@ -66,14 +66,16 @@
  */
 
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
-import { createScriptClient } from "./db";
+import { createScriptDatabase } from "./db";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { isLive, type PublishableFields } from "../lib/content";
 import { PREFIXED_LOCALES } from "../lib/i18n/locales";
+import { contains } from "../lib/sql";
 
-const prisma = createScriptClient();
+const { db, close } = createScriptDatabase();
 
 /**
  * The marker.
@@ -173,6 +175,7 @@ function leakSignatures(fixture: Fixture): string[] {
 }
 
 async function createFixtures(): Promise<Fixture[]> {
+  const orm = db.orm.public;
   const fixtures: Fixture[] = [];
   const markedPeople: string[] = [];
   const draftSlug = `${MARKER.toLowerCase()}-draft`;
@@ -202,14 +205,20 @@ async function createFixtures(): Promise<Fixture[]> {
     const publishState: PublishableFields = { status, publishedAt, deletedAt };
     const isPublished = isLive(publishState);
 
-    /** One fixture, plus the index row it would have had. Keeps the nine blocks below to their data. */
+    /**
+     * One fixture, plus the index row it would have had. Keeps the nine blocks below to their data.
+     *
+     * `remove` answers the row it deleted, or null when the row had already gone. Prisma 7's `delete`
+     * threw (P2025) for a row that had gone, which the cleanup loop in `main` reports as a fixture it
+     * could not remove; Prisma 8's `deleteFirst` answers null, so `cleanup` throws in its place.
+     */
     const record = (input: {
       label: string;
       entityType: string;
       id: string;
       title: string;
       detailPath: string;
-      remove: () => Promise<unknown>;
+      remove: () => Promise<object | null>;
     }): void => {
       fixtures.push({
         label: input.label,
@@ -222,19 +231,21 @@ async function createFixtures(): Promise<Fixture[]> {
           url: input.detailPath,
           isPublished
         },
-        cleanup: () => input.remove().then(() => undefined)
+        cleanup: async () => {
+          if ((await input.remove()) === null) {
+            throw new Error(`No record was found for a delete (${input.entityType} ${input.id}).`);
+          }
+        }
       });
     };
 
-    const area = await prisma.researchArea.create({
-      data: {
-        slug: `${slugBase}-area`,
-        title: `${MARKER} research area ${suffix}`,
-        summary: `${MARKER} summary`,
-        status,
-        publishedAt,
-        deletedAt
-      }
+    const area = await orm.ResearchArea.create({
+      slug: `${slugBase}-area`,
+      title: `${MARKER} research area ${suffix}`,
+      summary: `${MARKER} summary`,
+      status,
+      publishedAt,
+      deletedAt
     });
     record({
       label: `ResearchArea (${state})`,
@@ -242,20 +253,18 @@ async function createFixtures(): Promise<Fixture[]> {
       id: area.id,
       title: area.title,
       detailPath: `/research/${area.slug}`,
-      remove: () => prisma.researchArea.delete({ where: { id: area.id } })
+      remove: () => orm.ResearchArea.where({ id: area.id }).deleteFirst()
     });
 
-    const project = await prisma.project.create({
-      data: {
-        slug: `${slugBase}-project`,
-        title: `${MARKER} project ${suffix}`,
-        tagline: `${MARKER} tagline`,
-        summary: `${MARKER} summary`,
-        status,
-        publishedAt,
-        isFeatured: true,
-        deletedAt
-      }
+    const project = await orm.Project.create({
+      slug: `${slugBase}-project`,
+      title: `${MARKER} project ${suffix}`,
+      tagline: `${MARKER} tagline`,
+      summary: `${MARKER} summary`,
+      status,
+      publishedAt,
+      isFeatured: true,
+      deletedAt
     });
     record({
       label: `Project (${state})`,
@@ -263,22 +272,20 @@ async function createFixtures(): Promise<Fixture[]> {
       id: project.id,
       title: project.title,
       detailPath: `/projects/${project.slug}`,
-      remove: () => prisma.project.delete({ where: { id: project.id } })
+      remove: () => orm.Project.where({ id: project.id }).deleteFirst()
     });
 
-    const publication = await prisma.publication.create({
-      data: {
-        slug: `${slugBase}-publication`,
-        kind: "JOURNAL_ARTICLE",
-        title: `${MARKER} publication ${suffix}`,
-        abstract: `${MARKER} abstract`,
-        authorLine: `${MARKER} Author`,
-        year: 2026,
-        status,
-        publishedAt,
-        isFeatured: true,
-        deletedAt
-      }
+    const publication = await orm.Publication.create({
+      slug: `${slugBase}-publication`,
+      kind: "JOURNAL_ARTICLE",
+      title: `${MARKER} publication ${suffix}`,
+      abstract: `${MARKER} abstract`,
+      authorLine: `${MARKER} Author`,
+      year: 2026,
+      status,
+      publishedAt,
+      isFeatured: true,
+      deletedAt
     });
     record({
       label: `Publication (${state})`,
@@ -286,20 +293,18 @@ async function createFixtures(): Promise<Fixture[]> {
       id: publication.id,
       title: publication.title,
       detailPath: `/publications/${publication.slug}`,
-      remove: () => prisma.publication.delete({ where: { id: publication.id } })
+      remove: () => orm.Publication.where({ id: publication.id }).deleteFirst()
     });
 
-    const person = await prisma.person.create({
-      data: {
-        slug: `${slugBase}-person`,
-        name: `${MARKER} Person ${suffix}`,
-        kind: "FACULTY",
-        designation: `${MARKER} designation`,
-        bio: `${MARKER} biography`,
-        status,
-        publishedAt,
-        deletedAt
-      }
+    const person = await orm.Person.create({
+      slug: `${slugBase}-person`,
+      name: `${MARKER} Person ${suffix}`,
+      kind: "FACULTY",
+      designation: `${MARKER} designation`,
+      bio: `${MARKER} biography`,
+      status,
+      publishedAt,
+      deletedAt
     });
     markedPeople.push(person.id);
     record({
@@ -308,20 +313,18 @@ async function createFixtures(): Promise<Fixture[]> {
       id: person.id,
       title: person.name,
       detailPath: `/people/${person.slug}`,
-      remove: () => prisma.person.delete({ where: { id: person.id } })
+      remove: () => orm.Person.where({ id: person.id }).deleteFirst()
     });
 
-    const post = await prisma.post.create({
-      data: {
-        slug: `${slugBase}-post`,
-        title: `${MARKER} article ${suffix}`,
-        subtitle: `${MARKER} subtitle`,
-        excerpt: `${MARKER} excerpt`,
-        status,
-        publishedAt,
-        isFeatured: true,
-        deletedAt
-      }
+    const post = await orm.Post.create({
+      slug: `${slugBase}-post`,
+      title: `${MARKER} article ${suffix}`,
+      subtitle: `${MARKER} subtitle`,
+      excerpt: `${MARKER} excerpt`,
+      status,
+      publishedAt,
+      isFeatured: true,
+      deletedAt
     });
     record({
       label: `Post (${state})`,
@@ -329,22 +332,20 @@ async function createFixtures(): Promise<Fixture[]> {
       id: post.id,
       title: post.title,
       detailPath: `/news/${post.slug}`,
-      remove: () => prisma.post.delete({ where: { id: post.id } })
+      remove: () => orm.Post.where({ id: post.id }).deleteFirst()
     });
 
-    const event = await prisma.coeEvent.create({
-      data: {
-        slug: `${slugBase}-event`,
-        title: `${MARKER} event ${suffix}`,
-        summary: `${MARKER} summary`,
-        // Comfortably in the future, so a listing that shows only upcoming events still has to exclude
-        // it on status rather than being saved by the date.
-        startsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        status,
-        publishedAt,
-        isFeatured: true,
-        deletedAt
-      }
+    const event = await orm.CoeEvent.create({
+      slug: `${slugBase}-event`,
+      title: `${MARKER} event ${suffix}`,
+      summary: `${MARKER} summary`,
+      // Comfortably in the future, so a listing that shows only upcoming events still has to exclude
+      // it on status rather than being saved by the date.
+      startsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      status,
+      publishedAt,
+      isFeatured: true,
+      deletedAt
     });
     record({
       label: `CoeEvent (${state})`,
@@ -352,19 +353,17 @@ async function createFixtures(): Promise<Fixture[]> {
       id: event.id,
       title: event.title,
       detailPath: `/events/${event.slug}`,
-      remove: () => prisma.coeEvent.delete({ where: { id: event.id } })
+      remove: () => orm.CoeEvent.where({ id: event.id }).deleteFirst()
     });
 
-    const craft = await prisma.craft.create({
-      data: {
-        slug: `${slugBase}-craft`,
-        name: `${MARKER} craft ${suffix}`,
-        summary: `${MARKER} summary`,
-        status,
-        publishedAt,
-        isFeatured: true,
-        deletedAt
-      }
+    const craft = await orm.Craft.create({
+      slug: `${slugBase}-craft`,
+      name: `${MARKER} craft ${suffix}`,
+      summary: `${MARKER} summary`,
+      status,
+      publishedAt,
+      isFeatured: true,
+      deletedAt
     });
     record({
       label: `Craft (${state})`,
@@ -372,18 +371,16 @@ async function createFixtures(): Promise<Fixture[]> {
       id: craft.id,
       title: craft.name,
       detailPath: `/craft-explorer/${craft.slug}`,
-      remove: () => prisma.craft.delete({ where: { id: craft.id } })
+      remove: () => orm.Craft.where({ id: craft.id }).deleteFirst()
     });
 
-    const album = await prisma.galleryAlbum.create({
-      data: {
-        slug: `${slugBase}-album`,
-        title: `${MARKER} album ${suffix}`,
-        description: `${MARKER} description`,
-        status,
-        publishedAt,
-        deletedAt
-      }
+    const album = await orm.GalleryAlbum.create({
+      slug: `${slugBase}-album`,
+      title: `${MARKER} album ${suffix}`,
+      description: `${MARKER} description`,
+      status,
+      publishedAt,
+      deletedAt
     });
     record({
       label: `GalleryAlbum (${state})`,
@@ -391,18 +388,16 @@ async function createFixtures(): Promise<Fixture[]> {
       id: album.id,
       title: album.title,
       detailPath: `/gallery/${album.slug}`,
-      remove: () => prisma.galleryAlbum.delete({ where: { id: album.id } })
+      remove: () => orm.GalleryAlbum.where({ id: album.id }).deleteFirst()
     });
 
-    const page = await prisma.page.create({
-      data: {
-        slug: `${slugBase}-page`,
-        title: `${MARKER} page ${suffix}`,
-        seoDescription: `${MARKER} description`,
-        status,
-        publishedAt,
-        deletedAt
-      }
+    const page = await orm.Page.create({
+      slug: `${slugBase}-page`,
+      title: `${MARKER} page ${suffix}`,
+      seoDescription: `${MARKER} description`,
+      status,
+      publishedAt,
+      deletedAt
     });
     record({
       label: `Page (${state})`,
@@ -410,19 +405,16 @@ async function createFixtures(): Promise<Fixture[]> {
       id: page.id,
       title: page.title,
       detailPath: `/${page.slug}`,
-      remove: () => prisma.page.delete({ where: { id: page.id } })
+      remove: () => orm.Page.where({ id: page.id }).deleteFirst()
     });
   }
 
-  const hostArea = await prisma.researchArea.create({
-    data: {
-      slug: HOST_AREA_SLUG,
-      title: `${CONTROL_MARKER} host area`,
-      status: "PUBLISHED",
-      publishedAt: new Date(),
-      members: { create: markedPeople.map((personId, position) => ({ personId, position })) }
-    },
-    select: { slug: true }
+  const hostArea = await orm.ResearchArea.select("slug").create({
+    slug: HOST_AREA_SLUG,
+    title: `${CONTROL_MARKER} host area`,
+    status: "PUBLISHED",
+    publishedAt: new Date(),
+    members: (members) => members.create(markedPeople.map((personId, position) => ({ personId, position })))
   });
   AREA_PAGE_PATHS.push(`/research/${hostArea.slug}`);
 
@@ -507,7 +499,7 @@ function socialCardRoutes(): Map<string, string> | null {
  *
  * `app/(site)/<type>/[slug]/opengraph-image.tsx` renders a 1200×630 PNG carrying the record's title,
  * and each of the seven queries the database with its OWN copy of the page's publication filter. Seven
- * copies is seven chances to reach for `liveStatusWhere()` where `livePublishableWhere()` was needed,
+ * copies is seven chances to reach for `liveStatusWhere()` where `livePublishable()` was needed,
  * or to drop the filter in an edit — and a draft's headline rasterised into an image is a leak that
  * survives the record being deleted, because the platform that fetched it has cached the picture.
  *
@@ -603,14 +595,17 @@ async function probeSocialCards(fixtures: Fixture[], failures: Failure[]): Promi
  * imported here — see point 1 of the header, which also states what that leaves untested. Only the
  * columns the two search predicates read are set: they match on `title`, and they return `url`, so a
  * leak arrives carrying both of the strings `leakSignatures()` looks for.
+ *
+ * `updatedAt` is written on the update side by hand, as lib/search/index.ts does: Prisma 7's
+ * `@updatedAt` moved it on every upsert that matched a row, and nothing proves Prisma 8's upsert does.
  */
 async function indexFixtures(fixtures: Fixture[]): Promise<void> {
   for (const fixture of fixtures) {
     const row = fixture.indexRow;
-    await prisma.searchDocument.upsert({
-      where: { entityType_entityId: { entityType: row.entityType, entityId: row.entityId } },
+    await db.orm.public.SearchDocument.upsert({
       create: row,
-      update: row
+      update: { ...row, updatedAt: new Date() },
+      conflictOn: ["entityType", "entityId"]
     });
   }
 }
@@ -625,8 +620,7 @@ async function indexFixtures(fixtures: Fixture[]): Promise<void> {
  * as a surface whose emptiness proves nothing.
  */
 async function probeSearchSurfaces(failures: Failure[]): Promise<void> {
-  await prisma.searchDocument.upsert({
-    where: { entityType_entityId: { entityType: "page", entityId: CONTROL_ENTITY_ID } },
+  await db.orm.public.SearchDocument.upsert({
     create: {
       entityType: "page",
       entityId: CONTROL_ENTITY_ID,
@@ -634,7 +628,8 @@ async function probeSearchSurfaces(failures: Failure[]): Promise<void> {
       url: `/${CONTROL_ENTITY_ID}`,
       isPublished: true
     },
-    update: { title: CONTROL_TITLE, url: `/${CONTROL_ENTITY_ID}`, isPublished: true }
+    update: { title: CONTROL_TITLE, url: `/${CONTROL_ENTITY_ID}`, isPublished: true, updatedAt: new Date() },
+    conflictOn: ["entityType", "entityId"]
   });
 
   const dead = (path: string, what: string) =>
@@ -782,7 +777,7 @@ async function main(): Promise<void> {
   } finally {
     // Always, even on a throw. Leaving marker rows behind would make the NEXT run report false leaks
     // and would put fictional content in a database somebody may then publish from.
-    await prisma.researchArea.deleteMany({ where: { slug: HOST_AREA_SLUG } });
+    await db.orm.public.ResearchArea.where({ slug: HOST_AREA_SLUG }).deleteAndCount();
     let removed = 0;
     for (const fixture of fixtures.reverse()) {
       try {
@@ -797,21 +792,16 @@ async function main(): Promise<void> {
     // The index rows this script wrote itself — the fixtures' AND the published control row, which is
     // the one piece of marker-bearing content that really was reachable on the site while the run
     // lasted. Matched by marker rather than by id so a run that died half way still leaves none.
-    await prisma.searchDocument.deleteMany({
-      where: { OR: [{ title: { contains: MARKER } }, { title: { contains: CONTROL_MARKER } }] }
-    });
+    // Case-sensitive, as Prisma 7's `contains` was; `contains()` escapes the pattern as it did.
+    await db.orm.public.SearchDocument.where((doc) =>
+      or(doc.title.like(contains(MARKER)), doc.title.like(contains(CONTROL_MARKER)))
+    ).deleteAndCount();
     // The search API logs what it was asked, so the probes above put two nonsense phrases in the
     // studio's "most searched" list. Case-insensitive because `logSearch` normalises before storing.
-    await prisma.searchQueryLog.deleteMany({
-      where: {
-        OR: [
-          { query: { contains: MARKER, mode: "insensitive" } },
-          { query: { contains: CONTROL_MARKER, mode: "insensitive" } }
-        ]
-      }
-    });
+    await db.orm.public.SearchQueryLog.where((log) =>
+      or(log.query.ilike(contains(MARKER)), log.query.ilike(contains(CONTROL_MARKER)))
+    ).deleteAndCount();
     console.log(`\n  Removed ${removed} of ${fixtures.length} fixtures.`);
-    await prisma.$disconnect();
   }
 
   if (failures.length === 0) {
@@ -830,8 +820,9 @@ async function main(): Promise<void> {
   process.exitCode = 1;
 }
 
-main().catch(async (error) => {
-  console.error("\nLeak check could not complete:\n", error, "\n");
-  await prisma.$disconnect();
-  process.exitCode = 1;
-});
+main()
+  .catch((error: unknown) => {
+    console.error("\nLeak check could not complete:\n", error, "\n");
+    process.exitCode = 1;
+  })
+  .finally(() => close());

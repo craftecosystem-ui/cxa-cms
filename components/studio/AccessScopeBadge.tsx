@@ -29,7 +29,7 @@ import { Badge, type BadgeSize } from "@/components/ui/Badge";
 import type { AccessKind } from "@/lib/enums";
 
 /**
- * The `AccessKind` enum of the schema (`prisma/schema.prisma`).
+ * The `AccessKind` enum of the schema (`prisma/contract.prisma`).
  *
  * ⚠ FROM lib/enums.ts, NEVER FROM THE DATABASE CLIENT. This renders inside a client component tree, and
  * pulling the client and its contract into the browser bundle to name two strings is how half a megabyte

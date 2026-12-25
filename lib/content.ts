@@ -57,25 +57,10 @@ export function isLive(entity: PublishableFields, now: Date = new Date()): boole
   }
 }
 
-/**
- * The Prisma 7 `where` fragment for "publicly visible", for models that support scheduling.
- *
- * Spread into a query: `where: { ...livePublishableWhere(), slug }`. Prisma 8 queries use its twin,
- * `livePublishable(now)` in lib/content-live.ts; this one goes when the last Prisma 7 query has moved.
+/*
+ * "Publicly visible" for models that support scheduling is `livePublishable(now)` in lib/content-live.ts:
+ * a condition that compares `publishAt` and `unpublishAt` with `now`, which a plain object cannot express.
  */
-export function livePublishableWhere(now: Date = new Date()) {
-  return {
-    deletedAt: null,
-    OR: [
-      { status: "PUBLISHED" as const, OR: [{ unpublishAt: null }, { unpublishAt: { gt: now } }] },
-      {
-        status: "SCHEDULED" as const,
-        publishAt: { lte: now },
-        OR: [{ unpublishAt: null }, { unpublishAt: { gt: now } }]
-      }
-    ]
-  };
-}
 
 /**
  * The `where` fragment for models that carry only `status` (no publishAt/unpublishAt columns) —
@@ -91,10 +76,10 @@ export function liveStatusWhere() {
 
 /*
  * ⚠ THERE IS A THIRD FILTER OF THIS KIND, AND IT IS NOT IN THIS FILE. `Announcement` has neither a
- * `ContentStatus` nor `publishAt`/`unpublishAt` — its window is `isActive`/`startsAt`/`endsAt` — so
- * `activeAnnouncementWhere()` lives in lib/announcements.ts. Kept apart for the same reason the two
- * functions above are two functions: pointing one of these at a model that lacks the columns it names is
- * a Prisma RUNTIME error, not a type error, and a third builder sitting in this file is an invitation to
+ * `ContentStatus` nor `publishAt`/`unpublishAt` — its window is `isActive`/`startsAt`/`endsAt` — so its
+ * rule, `isAnnouncementActive()`, lives in lib/announcements.ts, and its one read in
+ * components/site/AnnouncementBar.tsx. Kept apart for the same reason the two filters above are two: a
+ * filter must name only columns its model has, and a third one sitting in this file is an invitation to
  * reach for the wrong one.
  */
 

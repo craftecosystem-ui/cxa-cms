@@ -111,7 +111,7 @@ import { RowActions, type RowAction } from "@/components/studio/RowActions";
 export interface BuilderSection {
   id: string;
   type: SectionType;
-  /** Dense and 0-based, as `prisma/schema.prisma` documents. The array order is what the screen shows. */
+  /** Dense and 0-based, as `prisma/contract.prisma` documents. The array order is what the screen shows. */
   position: number;
   /** The editor's own name for this block. Never rendered on the public site. */
   label: string | null;

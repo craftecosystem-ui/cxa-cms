@@ -23,7 +23,7 @@
  * shown and vice versa. Two save bars claiming different things about the same screen is the fastest way
  * to make an editor distrust both.
  *
- * THE LOCK NEVER BLOCKS EDITING. `ContentLock` is advisory by design (see prisma/schema.prisma): it
+ * THE LOCK NEVER BLOCKS EDITING. `ContentLock` is advisory by design (see prisma/contract.prisma): it
  * says "somebody else has this open", names them, says since when, and offers to take it over. A lock
  * that locked would strand content the moment somebody closed a laptop — and an editor who takes one
  * over is RECORDED rather than refused, which is the only version of this that survives a deadline.

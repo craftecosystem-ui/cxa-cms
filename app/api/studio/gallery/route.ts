@@ -51,7 +51,7 @@ import {
  * state it rather than leaving a silently shorter album.
  *
  * `presentation` IS HOW A PICTURE IS SHOWN, NOT WHAT IT IS — a still frame can introduce a virtual tour
- * (prisma/schema.prisma). It is a closed list here because a typo would fall back to "image" silently and
+ * (prisma/contract.prisma). It is a closed list here because a typo would fall back to "image" silently and
  * the tour would simply never open.
  *
  * THE GALLERY FEATURE FLAG IS NOT CHECKED. The public gallery can be switched off while an editor builds the

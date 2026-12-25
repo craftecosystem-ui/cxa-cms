@@ -5,8 +5,9 @@ import { db } from "@/lib/db";
  * categories, publication years — as `GROUP BY … ORDER BY … LIMIT`.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- * ⚠ NOT `findMany({ distinct })`. Prisma does not send `distinct` to the database: it reads EVERY matching
- * row, de-duplicates in memory and only then applies `take`. For the audit log that was
+ * ⚠ NOT A `distinct` READ, which is what these were under Prisma 7: its `findMany({ distinct })` did not
+ * send `distinct` to the database. It read EVERY matching row, de-duplicated in memory and only then
+ * applied `take`. For the audit log that was
  * `SELECT id, "entityType" FROM audit_logs ORDER BY "entityType"` with no LIMIT — every row the
  * installation has ever logged, on every open of the audit screen, growing for as long as the site runs.
  * `groupBy` is real SQL: the database returns one row per value and stops at the cap, and for the audit log

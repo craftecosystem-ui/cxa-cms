@@ -180,7 +180,7 @@ function leavesMasterAdminSet(row: GuardState, intent: Intent): boolean {
  * Both kinds are counted. A DOMAIN entry granting master administrator is a way in for a master admin
  * exactly as a named one is, so removing it takes something out of the same set. The stronger invariant —
  * that an installation always has a live master-admin ACCOUNT — is held where accounts are written, by
- * `countActiveByRole()` in app/api/studio/users/[id]/route.ts; this guard is about the list.
+ * `countActiveWithRole()` in app/api/studio/users/[id]/route.ts; this guard is about the list.
  */
 async function countMasterAdminGrants(): Promise<number> {
   const { n } = await db.orm.public.StudioAccess.where({ revokedAt: null, grantedRole: "MASTER_ADMIN" }).aggregate(

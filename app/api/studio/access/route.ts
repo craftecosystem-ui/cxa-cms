@@ -384,7 +384,7 @@ const CreateBody = z.object({
   /**
    * ONE ADDRESS, OR ONE DOMAIN WITH A LEADING "@". The field keeps the name `email` because it is the
    * column, the audit label and the identity of the row whichever kind it holds — see
-   * `StudioAccess.email` in schema.prisma for why one column carries both.
+   * `StudioAccess.email` in prisma/contract.prisma for why one column carries both.
    *
    * The refusals come from `parseAccessSubject()` so that the sentence a master admin reads is written
    * beside the rule that produced it, and so the write side cannot accept a shape the sign-in side will

@@ -55,7 +55,7 @@ export const ROSTER_CAP = 400;
  * working — while being kept off every roster. Both conditions, everywhere, or the switch means
  * nothing.
  *
- * Plain equalities, so either client takes it as it is: Prisma 7's `where:` and Prisma 8's `.where()`.
+ * Plain equalities, which `.where()` takes as they are.
  */
 export function listablePersonWhere() {
   return { ...liveStatusWhere(), isVisible: true as const };

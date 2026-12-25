@@ -45,7 +45,7 @@ import { formatBytes } from "@/lib/utils";
  *
  * ══ THE EARLIER VERSIONS' BYTES ARE NEVER TOUCHED ══
  *
- * That is the whole point of the model (prisma/schema.prisma, `FileAsset`): a citation of "version 2 of
+ * That is the whole point of the model (prisma/contract.prisma, `FileAsset`): a citation of "version 2 of
  * the Bagru corpus" must keep resolving to version 2 for as long as the record exists. So a replacement
  * is an INSERT and never an overwrite — no object is deleted, no key is reused, and the public download
  * route simply starts serving the highest version. Nothing in this file may be changed to remove an old

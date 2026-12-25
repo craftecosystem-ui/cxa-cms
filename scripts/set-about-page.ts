@@ -18,7 +18,7 @@
  *   npx tsx scripts/set-about-page.ts
  *
  * Reads DATABASE_URL from the environment. ⚠ Point it at the right database — `.env` in this repo is the
- * LOCAL development one, and Prisma prefers it over an exported variable, so pass the target explicitly
+ * LOCAL development one, and scripts/db.ts loads it whenever it is present, so pass the target explicitly
  * on the command line when writing to production.
  *
  * ⚠ WHAT IT REPLACES AND WHAT IT PRESERVES, because on a live page that distinction is the whole risk.
@@ -50,27 +50,32 @@
  */
 
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
-import { createScriptClient } from "./db";
-import { type Prisma, type SectionType } from "@prisma/client";
+import { createScriptDatabase } from "./db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 
+import type { SectionType } from "../lib/enums";
+import type { PageSection } from "../lib/models";
 import { DEFAULT_FOOTER, DEFAULT_HEADER, type NavSeed } from "../lib/navigation";
 import { mergeSectionData, normaliseAnchor, sectionAnchor } from "../lib/sections/anchor";
 import { parseSectionData } from "../lib/sections/schema";
+import { contains } from "../lib/sql";
 import { stableJson } from "../lib/utils";
 
-const prisma = createScriptClient();
+const { db, close } = createScriptDatabase();
 
 const PAGE_SLUG = "about";
 
 /**
- * ⚠ THE DEFAULT INTERACTIVE-TRANSACTION TIMEOUT IS FIVE SECONDS AND THE WORK BELOW CAN EXCEED IT. A page
- * of a dozen blocks costs three reads, four writes and up to twenty-four `updateMany` round trips for the
- * renumber; against a database on the other side of the country at 60 ms a round trip, that is most of the
- * budget, and the failure is P2028 — the copy rolled back, on the one kind of deployment this script was
- * written for, while working perfectly on the laptop it was tested on. Thirty seconds is generous for the
- * same work and still short enough that no lock is held over a coffee break.
+ * ⚠ THE TRANSACTION'S TIME LIMIT IS SET HERE, NOT LEFT TO A DEFAULT. A page of a dozen blocks costs three
+ * reads, four writes and up to twenty-four `updateAndCount` round trips for the renumber; against a
+ * database on the other side of the country at 60 ms a round trip, that was most of Prisma 7's five-second
+ * default, and a run out of time (now `RUNTIME.TRANSACTION_TIMEOUT`) is the copy rolled back, on the one
+ * kind of deployment this script was written for, while working perfectly on the laptop it was tested on.
+ * The client's own default is twenty seconds (lib/database.ts). Thirty is generous for the same work and
+ * still short enough that no lock is held over a coffee break. The wait for a connection is the pool's
+ * `pool_timeout` (lib/prisma-adapter.ts); Prisma 8 has no `maxWait`.
  */
-const TRANSACTION_OPTIONS = { timeout: 30_000, maxWait: 10_000 } as const;
+const TRANSACTION_OPTIONS = { timeout: 30_000 } as const;
 
 /**
  * One paragraph per string, as the minimum valid Tiptap document.
@@ -150,16 +155,9 @@ const PASSAGES: Passage[] = [
   }
 ];
 
-const SECTION_SELECT = {
-  id: true,
-  type: true,
-  position: true,
-  label: true,
-  data: true,
-  isVisible: true
-} as const;
+const SECTION_COLUMNS = ["id", "type", "position", "label", "data", "isVisible"] as const;
 
-type SectionRow = Prisma.PageSectionGetPayload<{ select: typeof SECTION_SELECT }>;
+type SectionRow = Pick<PageSection, (typeof SECTION_COLUMNS)[number]>;
 
 /** A `Json` column as an object, or `{}` for the null, the array and the scalar a `Json` column also allows. */
 function asObject(value: unknown): Record<string, unknown> {
@@ -253,10 +251,9 @@ function noteFragment(href: string, quotedBy: string, into: Map<string, string[]
 }
 
 async function main(): Promise<void> {
-  const page = await prisma.page.findUnique({
-    where: { slug: PAGE_SLUG },
-    select: { id: true, title: true, status: true, deletedAt: true }
-  });
+  const page = await db.orm.public.Page.where({ slug: PAGE_SLUG })
+    .select("id", "title", "status", "deletedAt")
+    .first();
 
   if (!page || page.deletedAt) {
     console.error(
@@ -273,12 +270,11 @@ async function main(): Promise<void> {
   // passage replaces, so a block added or deleted between the read and the write would silently change
   // what is replaced — and the two-pass renumber at the end is not a state any other writer should see
   // half of.
-  const report = await prisma.$transaction(async (tx) => {
-    const rows = await tx.pageSection.findMany({
-      where: { pageId: page.id },
-      orderBy: { position: "asc" },
-      select: SECTION_SELECT
-    });
+  const report = await db.transaction(async (tx) => {
+    const rows: SectionRow[] = await tx.orm.public.PageSection.where({ pageId: page.id })
+      .orderBy((section) => section.position.asc())
+      .select(...SECTION_COLUMNS)
+      .all();
 
     // Every anchor already on the page, BEFORE anything is written. Read once and used as the test for
     // "does this address already exist somewhere", so a passage can never be given an anchor that is
@@ -337,7 +333,7 @@ async function main(): Promise<void> {
     /** The four blocks in passage order, as ids, for the renumber below. Filled as each is written. */
     const passageIds: string[] = [];
 
-    // `max + 1` rather than the row count. The builder keeps `position` dense (prisma/schema.prisma:469),
+    // `max + 1` rather than the row count. The builder keeps `position` dense (prisma/contract.prisma, `PageSection.position`),
     // but a page edited by anything else need not be, and this value only has to be FREE — the renumber
     // at the end puts every block back into a dense 0-based run whatever it was before.
     let nextFreePosition = rows.reduce((highest, row) => Math.max(highest, row.position), -1) + 1;
@@ -380,24 +376,21 @@ async function main(): Promise<void> {
       const data = mergeSectionData(raw, parsed.data);
 
       if (!existing) {
-        const created = await tx.pageSection.create({
-          data: {
-            pageId: page.id,
-            type: "RICH_TEXT",
-            position: nextFreePosition,
-            label: passage.label,
-            data: data as Prisma.InputJsonValue,
-            /*
-             * ⚠ VISIBLE, WHICH IS THE OPPOSITE OF WHAT THE STUDIO'S "ADD A BLOCK" DOES, AND FOR THE SAME
-             * REASON. That path forces a new block on a live page to arrive HIDDEN because it arrives
-             * "wearing its seeded placeholder wording" (app/api/studio/pages/[id]/sections/route.ts:44-49).
-             * These blocks arrive wearing the Centre's approved copy. Publishing that is the entire point
-             * of running this, and a page that silently gained four switched-off blocks would look, to the
-             * operator who ran it, exactly like a script that had done nothing.
-             */
-            isVisible: true
-          },
-          select: { id: true }
+        const created = await tx.orm.public.PageSection.select("id").create({
+          pageId: page.id,
+          type: "RICH_TEXT",
+          position: nextFreePosition,
+          label: passage.label,
+          data: data as JsonValue,
+          /*
+           * ⚠ VISIBLE, WHICH IS THE OPPOSITE OF WHAT THE STUDIO'S "ADD A BLOCK" DOES, AND FOR THE SAME
+           * REASON. That path forces a new block on a live page to arrive HIDDEN because it arrives
+           * "wearing its seeded placeholder wording" (app/api/studio/pages/[id]/sections/route.ts:44-49).
+           * These blocks arrive wearing the Centre's approved copy. Publishing that is the entire point
+           * of running this, and a page that silently gained four switched-off blocks would look, to the
+           * operator who ran it, exactly like a script that had done nothing.
+           */
+          isVisible: true
         });
         nextFreePosition += 1;
         passageIds.push(created.id);
@@ -421,10 +414,13 @@ async function main(): Promise<void> {
       const sameLabel = existing.label === passage.label;
 
       if (!sameData || !sameLabel) {
-        await tx.pageSection.update({
-          where: { id: existing.id },
-          data: { data: data as Prisma.InputJsonValue, label: passage.label }
+        // A block deleted since the read rolls the whole run back: Prisma 7's `update` threw P2025 for it,
+        // and Prisma 8's `updateFirst` answers null, so this throws in its place.
+        const written = await tx.orm.public.PageSection.where({ id: existing.id }).updateFirst({
+          data: data as JsonValue,
+          label: passage.label
         });
+        if (written === null) throw new Error(`Section ${existing.id} is no longer there to update.`);
       }
 
       passages.push({
@@ -462,7 +458,7 @@ async function main(): Promise<void> {
      * The test is against the POSITIONS and not merely against the order: `rows` is read `orderBy
      * position`, so a page numbered 0, 2, 5 reads back in the right sequence and an order-only comparison
      * would call it correct. The builder's arithmetic assumes a dense 0-based run
-     * (prisma/schema.prisma:469), so leaving it sparse is a trap for the next person to drag a block.
+     * (prisma/contract.prisma, `PageSection.position`), so leaving it sparse is a trap for the next person to drag a block.
      */
     const reordered =
       orderedIds.length !== rows.length ||
@@ -491,10 +487,10 @@ async function main(): Promise<void> {
      */
     if (reordered) {
       for (const [index, id] of orderedIds.entries()) {
-        await tx.pageSection.updateMany({ where: { id, pageId: page.id }, data: { position: -1 - index } });
+        await tx.orm.public.PageSection.where({ id, pageId: page.id }).updateAndCount({ position: -1 - index });
       }
       for (const [index, id] of orderedIds.entries()) {
-        await tx.pageSection.updateMany({ where: { id, pageId: page.id }, data: { position: index } });
+        await tx.orm.public.PageSection.where({ id, pageId: page.id }).updateAndCount({ position: index });
       }
     }
 
@@ -510,19 +506,17 @@ async function main(): Promise<void> {
     collectSeedFragments(DEFAULT_HEADER, fragments);
     collectSeedFragments(DEFAULT_FOOTER, fragments);
 
-    const navRows = await tx.navigationItem.findMany({
-      where: { href: { contains: `/${PAGE_SLUG}#` } },
-      select: { label: true, href: true, location: true }
-    });
+    const navRows = await tx.orm.public.NavigationItem.where((item) => item.href.like(contains(`/${PAGE_SLUG}#`)))
+      .select("label", "href", "location")
+      .all();
     for (const item of navRows) noteFragment(item.href, `the ${item.location} menu, “${item.label}”`, fragments);
 
     // Re-read rather than reasoned about: the anchors that matter are the ones on the page AFTER the write,
     // and a report derived from what the script believes it did cannot catch the case where it was wrong.
-    const finalRows = await tx.pageSection.findMany({
-      where: { pageId: page.id },
-      orderBy: { position: "asc" },
-      select: { label: true, type: true, data: true }
-    });
+    const finalRows = await tx.orm.public.PageSection.where({ pageId: page.id })
+      .orderBy((section) => section.position.asc())
+      .select("label", "type", "data")
+      .all();
 
     const landing = new Map<string, string>();
     for (const row of finalRows) {
@@ -647,4 +641,4 @@ main()
     console.error(error);
     process.exitCode = 1;
   })
-  .finally(() => void prisma.$disconnect());
+  .finally(() => close());

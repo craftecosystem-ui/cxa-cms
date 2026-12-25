@@ -85,7 +85,7 @@
  *   worth listening to), and a page that renders no `ProseArticle` never reaches its chunk.
  *
  * TWO SOURCES, ONE PER RECORD. The CMS writes either Tiptap JSON (`value`) or MDX (`mdx`), and the
- * editor picks one mode per post and says which (prisma/schema.prisma, `Post.mdx`). When both are
+ * editor picks one mode per post and says which (prisma/contract.prisma, `Post.mdx`). When both are
  * present the MDX wins, because a record only acquires MDX by somebody deliberately switching it —
  * and the alternative, rendering both, would print the article twice.
  *

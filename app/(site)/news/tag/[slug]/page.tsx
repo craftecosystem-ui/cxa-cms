@@ -1,53 +1,14 @@
-/**
- * /news/tag/[slug] — one topic's archive.
- *
- * The same argument as the category archive next door: this is a PAGE and not a query-string view,
- * because it is the address an article's tag chip points at and the one anybody else links to. It
- * therefore carries its own title, its own description and its own canonical URL, and /news
- * canonicalises a single-tag view here (see app/(site)/news/page.tsx).
- *
- * ⚠ `Tag` IS SHARED WITH EVENTS. One tag row can be attached to posts and to events (prisma/schema.prisma:
- * `Tag.posts` / `Tag.events`), so a topic can legitimately have articles here and events at
- * /events?tag=… . This page counts and lists ARTICLES only, and says so in its own words rather than
- * implying the tag holds nothing when the newsroom happens not to have used it.
- *
- * A tag that does not exist is a 404. A tag that exists with no live articles is a page with an empty
- * state — the first is a wrong address, the second is a true statement about a real topic.
- */
-
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, Newspaper, SearchX } from "lucide-react";
 
-import { Reveal } from "@/components/motion";
-import {
-  ARTICLE_ORDER,
-  ArticleCard,
-  articleCardAssets,
-  articleCardSelect
-} from "@/components/site/ArticleMeta";
-import { CardGrid } from "@/components/site/CardGrid";
-import { PageHero } from "@/components/site/PageHero";
-import { SectionHeading } from "@/components/site/SectionHeading";
-import { LinkButton } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Pagination } from "@/components/ui/Pagination";
-import { liveStatusWhere } from "@/lib/content";
-import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
+import { fill } from "@/lib/i18n/format";
+import { getMessages } from "@/lib/i18n/messages";
 import { pageMetadata } from "@/lib/seo";
 
-const PAGE_SIZE = 12;
-const NOUN = { singular: "article", plural: "articles" } as const;
+import { NewsListing, pageFrom, type SearchParams } from "../../listing";
 
-type SearchParams = Record<string, string | string[] | undefined>;
-
-/** 1-based, never below 1. A junk `?page=abc` is page one rather than an error page. */
-function pageFrom(value: string | string[] | undefined): number {
-  const raw = Array.isArray(value) ? value[0] : value;
-  const parsed = typeof raw === "string" ? Number.parseInt(raw, 10) : Number.NaN;
-  return Number.isFinite(parsed) && parsed > 1 ? Math.floor(parsed) : 1;
-}
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -58,17 +19,19 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const page = pageFrom(query.page);
+  const text = getMessages().news;
+  const row = await db.orm.public.Tag.where({ slug }).select("name").first();
 
-  const tag = await db.orm.public.Tag.where({ slug }).select("name").first();
-  if (!tag) {
-    return pageMetadata({ title: "Topic not found", path: `/news/tag/${slug}`, noIndex: true });
+  if (!row) {
+    return pageMetadata({ title: text.tag.notFound, path: `/news/tag/${slug}`, noIndex: true });
   }
 
+  const title = fill(text.tag.metaTitle, { name: row.name });
   return pageMetadata({
-    title: page > 1 ? `${tag.name} — page ${page}` : `${tag.name} — news`,
-    description: `Articles from the Centre tagged ${tag.name}, newest first.`,
+    title: page > 1 ? `${title}, ${fill(text.metaTitlePage, { page })}` : title,
+    description: fill(text.tag.deck, { name: row.name }),
     path: page > 1 ? `/news/tag/${slug}?page=${page}` : `/news/tag/${slug}`,
-    keywords: [tag.name]
+    keywords: [row.name]
   });
 }
 
@@ -80,130 +43,8 @@ export default async function NewsTagPage({
   searchParams: Promise<SearchParams>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const page = pageFrom(query.page);
+  const row = await db.orm.public.Tag.where({ slug }).select("slug", "name").first();
+  if (!row) notFound();
 
-  const tag = await db.orm.public.Tag.where({ slug }).select("slug", "name").first();
-  if (!tag) notFound();
-
-  // ONE `now`, so the count and the rows cannot answer to two different instants.
-  const now = new Date();
-  // Two `where()` calls, which AND together: the publication test is a condition of its own, so the
-  // tag clause beside it cannot replace it.
-  const listed = db.orm.public.Post.where(livePublishable(now)).where((post) =>
-    post.tags.some((link) => link.tag.some((row) => row.slug.eq(slug)))
-  );
-
-  const [total, rows, eventCount] = await Promise.all([
-    listed.aggregate((posts) => ({ n: posts.count() })).then(({ n }) => n),
-    listed
-      .orderBy(ARTICLE_ORDER)
-      .offset((page - 1) * PAGE_SIZE)
-      .limit(PAGE_SIZE)
-      .with(articleCardSelect)
-      .all(),
-    // The same tag can carry events. Counted so this page can point at them instead of implying the
-    // topic is empty when it is only empty of articles.
-    db.orm.public.CoeEvent.where(liveStatusWhere())
-      .where((event) => event.tags.some((link) => link.tag.some((row) => row.slug.eq(slug))))
-      .aggregate((events) => ({ n: events.count() }))
-      .then(({ n }) => n)
-  ]);
-
-  // The photographs this page's covers need to be framed, in one query. No query at all when nothing
-  // here is framed, which is why it is unguarded — see `articleCardAssets`.
-  const cardAssets = await articleCardAssets(rows);
-
-  const pastTheEnd = total > 0 && rows.length === 0;
-  const base = `/news/tag/${tag.slug}`;
-
-  const eventsLink =
-    eventCount > 0 ? (
-      <LinkButton href={`/events?tag=${encodeURIComponent(tag.slug)}`} variant="secondary" icon={CalendarDays}>
-        {eventCount === 1 ? "1 event on this topic" : `${eventCount} events on this topic`}
-      </LinkButton>
-    ) : null;
-
-  return (
-    <>
-      <PageHero
-        eyebrow="Newsroom topic"
-        title={tag.name}
-        description={`Articles from the Centre tagged ${tag.name}, newest first.`}
-        breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "News", href: "/news" },
-          { name: tag.name, href: base }
-        ]}
-        actions={
-          <>
-            <LinkButton href="/news" variant="secondary" icon={ArrowLeft}>
-              All news
-            </LinkButton>
-            {eventsLink}
-          </>
-        }
-      />
-
-      <div className="shell pb-24">
-        {pastTheEnd ? (
-          <EmptyState
-            headingLevel={2}
-            icon={SearchX}
-            title="That page is past the end of this archive"
-            description={`${tag.name} holds ${total} ${total === 1 ? NOUN.singular : NOUN.plural}, which is fewer than page ${page} would need.`}
-            action={
-              <LinkButton href={base} variant="secondary">
-                Back to the first page
-              </LinkButton>
-            }
-          />
-        ) : rows.length === 0 ? (
-          <EmptyState
-            headingLevel={2}
-            icon={Newspaper}
-            title={`No articles are tagged ${tag.name}`}
-            description={
-              eventCount > 0
-                ? "The topic is in use elsewhere on the site — the events tagged with it are linked above."
-                : "The topic exists and is ready to be used; articles appear here as soon as one carries it."
-            }
-            action={
-              <LinkButton href="/news" variant="secondary">
-                Read the rest of the newsroom
-              </LinkButton>
-            }
-          />
-        ) : (
-          <>
-            <SectionHeading
-              level={2}
-              title={`Articles tagged ${tag.name}`}
-              // The `<h1>` already names the topic; this heading exists so the grid sits under something
-              // in the document outline rather than beside the hero.
-              titleClassName="sr-only"
-            />
-
-            <CardGrid columns={3} stagger>
-              {rows.map((post) => (
-                <ArticleCard key={post.id} post={post} assets={cardAssets} headingLevel={3} />
-              ))}
-            </CardGrid>
-
-            {/* Pagination owns the range sentence, inside its own `role="status"`. Nothing is capped:
-                every article carrying this tag is reachable by walking the pages. */}
-            <Reveal as="div" className="mt-14">
-              <Pagination
-                page={page}
-                pageSize={PAGE_SIZE}
-                totalItems={total}
-                baseHref={base}
-                label={`${tag.name} articles`}
-                itemNoun={NOUN}
-              />
-            </Reveal>
-          </>
-        )}
-      </div>
-    </>
-  );
+  return <NewsListing scope={{ kind: "tag", slug: row.slug, name: row.name }} page={pageFrom(query.page)} />;
 }

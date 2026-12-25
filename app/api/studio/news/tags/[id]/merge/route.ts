@@ -35,7 +35,7 @@ import {
  * can collide, and the move is one statement.
  *
  * THE SAME APPLIES TO EVENTS. `Tag` is joined to articles through `PostTag` and to events through `EventTag`
- * (prisma/schema.prisma), so a tag merge is TWO join tables and both need the same treatment. Moving only the
+ * (prisma/contract.prisma), so a tag merge is TWO join tables and both need the same treatment. Moving only the
  * articles would leave the source tag's `EventTag` rows behind, and deleting the tag afterwards would cascade
  * them away — silently stripping labels off events nobody was looking at.
  *

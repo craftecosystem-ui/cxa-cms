@@ -80,8 +80,8 @@ import { isSafeObjectKey } from "@/lib/storage/keys";
  *     many small objects. Rejected on those grounds, deliberately.
  *
  * ⚠ `dayPrefix` IS IMPORTED RATHER THAN REIMPLEMENTED, and that is worth defending because it costs
- * something. lib/logArchive.ts imports `@/lib/db`, which calls `new PrismaClient()` at MODULE SCOPE
- * (lib/db.ts:16-47) — so importing it drags a database client into a receiver that never queries.
+ * something. lib/logArchive.ts imports `@/lib/db`, which builds the database client and its pool at
+ * MODULE SCOPE — so importing it drags a database client into a receiver that never queries.
  * That was the argument for keeping a private copy of the root here, and it no longer holds: `route()`
  * in lib/api.ts now imports lib/requestLog.ts, which imports the same Prisma singleton, so EVERY
  * route file in the application already carries it and this one cannot avoid it by abstaining. With

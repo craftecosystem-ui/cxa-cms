@@ -133,7 +133,7 @@ nothing because no log row is ever deleted — and fix the bucket before setting
 **On Pro**, `"*/5 * * * *"` on the `publish` and `newsletter-drain` entries in `vercel.json` would
 keep time too, and `remove` would then take the `pg_cron` jobs away (`DEPLOYMENT.md` §1.7).
 
-**The publish job is a convenience, not the mechanism.** `livePublishableWhere()` compares against
+**The publish job is a convenience, not the mechanism.** `livePublishable(now)` compares against
 `now` on every read, so a scheduled article goes live at its minute even if the job has not run since
 yesterday, and a stalled job cannot leave an expired embargo readable. What the job buys is honesty in
 the studio (the status column matching reality) and an audit entry recording the transition.
@@ -199,24 +199,27 @@ worth knowing.
 | Stage | Why it exists |
 |---|---|
 | `deps` | `node_modules`, cached against the lockfile alone. |
-| `builder` | `prisma generate` then `next build`. |
-| **`migrator`** | A **separate runnable image** that keeps the Prisma CLI, the schema and `tsx`. The runtime image cannot run migrations: standalone output contains only what the *server* reaches, and all three are build-time tools it deliberately excludes. |
+| `builder` | `prisma contract emit` then `next build` (`npm run build`). |
+| **`migrator`** | A **separate runnable image** that keeps the Prisma CLIs, the schema, the migrations and `tsx`, and runs `scripts/ops/migrate-database.ts` then the seed. The runtime image cannot run migrations: standalone output contains only what the *server* reaches, and all three are build-time tools it deliberately excludes. |
 | **`runtime`** | The standalone server and nothing else. |
 
 **Debian slim, not Alpine, and that is deliberate.** Two native dependencies — `sharp` (libvips) and
-Prisma's schema engine (the binary behind `prisma migrate`; from Prisma 7 the client has no engine) — need
-builds matching the C library. On Alpine that means a musl engine and a musl sharp build; each fails at *run*
+Prisma 7's schema engine (the binary behind `prisma7 migrate deploy`, which brings a new database up from
+the SQL history; the application's client has no engine) — need builds matching the C library. On Alpine that means a musl engine and a musl sharp build; each fails at *run*
 time, and each fails with a message about an ELF header that says nothing about musl. Debian costs ~40 MB
 and removes both problems. `openssl` is installed explicitly in every stage: the schema engine links
-against it, it is absent from slim, and without it `prisma generate` succeeds while every migration fails.
+against it, it is absent from slim, and without it the engine cannot start and every migration fails.
 
-**Two copies in the runtime stage look redundant and are not:**
+**A copy in the runtime stage looks redundant and is not:** `.next/static` and `public/` are emitted
+**outside** the traced bundle. Miss them and every page returns 200 with no CSS and no JavaScript —
+which reads as a broken stylesheet, not a missing step. (There is no generated Prisma client to copy any
+more: Prisma 8 reads `prisma/contract.json`, which the bundle carries.)
 
-- `.next/static` and `public/` are emitted **outside** the traced bundle. Miss them and every page
-  returns 200 with no CSS and no JavaScript — which reads as a broken stylesheet, not a missing step.
-- `node_modules/.prisma` and `@prisma/client` are copied **explicitly**. The reason used to be Prisma 6's
-  query engine, a binary loaded by path; Prisma 7 has none (queries go through node-postgres), but the
-  generated client in `.prisma` is still reached through a require Next does not follow reliably.
+CI's `container` job (`.github/workflows/ci.yml`) builds both runnable stages whenever something they are
+made from changes: the Dockerfile, the compose file, the package files, `vendor`, the configs, the schema,
+the migrations or the deploy step. It runs the migrator twice on an empty database (unsigned, then
+signed) and checks that the runtime image serves four pages with their stylesheets. Locally, after such a
+change, `docker compose build` (or `up -d --build`) rebuilds both.
 
 **`output: "standalone"` is not committed.** The Dockerfile generates a wrapper that re-exports the real
 config with that one field added, so every header, redirect and image host stays in force and is
@@ -226,7 +229,7 @@ to only one of them.
 ## 4. First deployment
 
 ```bash
-npx prisma migrate deploy      # includes the hand-written search-index migration
+npx tsx scripts/ops/migrate-database.ts   # Prisma 7's history (search indexes included), then Prisma 8 signs and verifies
 npm run seed                   # structural pages, settings, navigation, one administrator
 ```
 
@@ -246,16 +249,18 @@ Studio → Settings, or call `POST /api/studio/reindex`. Public URLs are **store
   sequential scan — fast on a hundred rows, a timeout on a hundred thousand.
 - Nothing in the schema uses `Decimal`, on purpose: Prisma serialises it to a **string** over JSON, and
   a field typed as `number` on the client empties a dropdown the first time it is read. Keep it that way.
-- Content models are **soft-deleted**. Every read path must filter through `livePublishableWhere()` or
-  `liveStatusWhere()` from `lib/content.ts`. They are two functions rather than one because
-  `publishAt`/`unpublishAt` do not exist on every model, and referencing a missing column is a runtime
-  error, not a type error.
+- Content models are **soft-deleted**. Every read path must filter through `livePublishable(now)` from
+  `lib/content-live.ts` or `liveStatusWhere()` from `lib/content.ts`. They are two rather than one
+  because `publishAt`/`unpublishAt` do not exist on every model, and a filter must name only columns its
+  model has.
 
 ## 6. Backups
 
 Two stores, and **both are needed**; either alone is not a restore.
 
-1. **Postgres** — everything except bytes. Point-in-time recovery if the provider offers it.
+1. **Postgres** — everything except bytes. Point-in-time recovery is **off** on this project: Supabase
+   keeps a daily backup (Dashboard → Database → Backups), and nothing finer. A step that cannot be
+   undone in place takes its own backup first, as the Prisma 8 handover does (§12).
 2. **The bucket** — the bytes. Enable versioning: the purge job is designed to be recoverable up to
    `MEDIA_PURGE_AFTER_DAYS`, but a bucket-level mistake is outside anything the application controls.
 
@@ -290,16 +295,15 @@ the proxy.
 ## 8. Before every deploy
 
 ```bash
-npm run check                                   # typecheck + lint + route coverage + eight static checks
+npm run check                                   # typecheck + lint + route coverage + eleven static checks
 npm test                                        # tests/**; the *.db.test.ts files need a migrated database
 npm run build && npx next start -p 3000 &
 npm run smoke      -- http://127.0.0.1:3000     # signed in: screens, endpoints, refusals, lifecycle
 npm run leak-check -- http://127.0.0.1:3000     # nothing unpublished is publicly reachable
 ```
 
-`.github/workflows/ci.yml` runs typecheck, lint, route coverage, `npm test`, the build, `smoke` and
-`leak-check` against a throwaway Postgres; the eight further static checks in `npm run check` run only
-where you run them (`ARCHITECTURE.md` §6.5). See the README's *verification
+`.github/workflows/ci.yml` runs all of `npm run check`, `npm test`, the build, `smoke` and `leak-check`
+against a throwaway Postgres, and, when asked, the Prisma 8 handover rehearsal (§12). See the README's *verification
 suite* section for what each layer proves and what it is blind to — the honest limits matter as much as
 the coverage.
 
@@ -320,7 +324,7 @@ traffic that never wakes the application:
 | `/_next/*` chunks, fonts, images | Served as static assets or from `NEXT_PUBLIC_CDN_URL`. Never routed through the app. |
 | A request `proxy.ts` refused | The 401 JSON and the 307 to login are answered by the proxy, in front of `route()` — the only place an access row is written — and the proxy is kept off the database on purpose. |
 | A function that timed out, ran out of memory, or was killed | The process is gone before it can write anything. `vercel.json` raises `maxDuration` on exactly the media routes most likely to hit this. |
-| A failed build or migration | `buildCommand` runs `prisma migrate deploy` on production builds only (preview builds skip it, so a branch can never migrate the shared database); a failure there is a build-log event. |
+| A failed build or migration | `buildCommand` runs `scripts/ops/migrate-database.ts` on production builds only (preview builds skip it, so a branch can never migrate the shared database); a failure there is a build-log event. |
 
 Vercel sees all of it. On Hobby it keeps it for **one hour**. A Log Drain is the only way to get it
 out, and it is the only thing that closes the gap between what we can honestly tell CIC we retain and
@@ -577,45 +581,208 @@ become downloadable in the same act. The screen names them in one line before **
 **People shown on this vertical** (the area's own editor screen) is a different list: the people its
 public page shows, with an optional role. It grants nothing in the studio.
 
-## 12. Content scripts for the site release
+## 12. The Prisma 8 handover
 
-Run them in this order against the production database, each as a preview first and then with
-`--apply`. Each one prints every change before it writes, skips a record already in its new state, and
-reports a record edited since it was written instead of overwriting it.
+Prisma 8 keeps its own record of a database in a schema called `prisma`. Prisma 7's record,
+`_prisma_migrations`, stays where it is. **Signing** is the step that creates the `prisma` schema
+(`prisma db sign`). Once a database is signed, deploys apply only Prisma 8's planned migrations.
+Before that, Prisma 7 applies its own. `scripts/ops/migrate-database.ts` is the deploy step, and it
+reads which case it is in:
+
+- **Unsigned:** `prisma7 migrate deploy`, then `prisma db sign`, then `prisma db migrate`.
+- **Signed:** `prisma db migrate` only. It refuses if Prisma 7 migrations exist that were never
+  applied.
+
+Either way it then runs `prisma db verify` and closes the `prisma` schema to the Data API roles.
+
+Production is signed **once, by hand**, from a workflow that backs it up first. It is never signed from
+a Vercel build: a production build that finds the database unsigned refuses to sign it and stops.
+Preview builds never migrate at all.
+
+### What exists for it
+
+| Resource | What it is |
+|---|---|
+| Bucket `cxa-cms-db-backups` (ap-south-1) | Holds the sealed backups. **Encryption:** SSE-S3 (AES256) by default, and the bucket policy refuses any upload without it. **Access:** all four public-access blocks are on; object ownership is bucket-owner-enforced, so no ACLs; only TLS 1.2 or later is accepted. **Lifecycle:** every object expires 30 days after upload and `rehearsal/` after 1 day; unfinished multipart uploads are aborted after 1 day. Versioning is off. Tagged `project=cxa-cms`, `purpose=database-backups`. |
+| Role `cxa-cms-db-backup-production` | **Assumed** through GitHub's OIDC, only by `.github/workflows/ops-prisma8-handover.yml` running on `refs/heads/release/site-2026-12-24` or `refs/heads/main` of this repository. **Allowed:** `s3:PutObject` and `s3:GetObject` on `cxa-cms-db-backups/production/*`, and nothing else. **Sessions:** one hour. **ARN:** repository variable `DB_BACKUP_ROLE_PRODUCTION_ARN`. |
+| Role `cxa-cms-db-backup-rehearsal` | **Assumed** the same way, only by `.github/workflows/ci.yml`, on any branch. **Allowed:** the same two actions on `cxa-cms-db-backups/rehearsal/*`. **ARN:** `DB_BACKUP_ROLE_REHEARSAL_ARN`. |
+| Secret `DB_BACKUP_KEY` | GitHub Actions secret: 32 random bytes in base64, the AES-256-GCM key every backup is sealed with. Its fingerprint is `3071d8c59701`, the first 12 hex digits of the sha256 of its text. Every backup run prints it, and nothing prints the key. |
+| SSM parameter `/cxa-cms/db-backup-key` (ap-south-1) | SecureString holding the same key: the copy to open a backup with outside Actions. |
+| Repository variables | `DB_BACKUP_BUCKET`, `DB_BACKUP_REGION`, `DB_BACKUP_ROLE_PRODUCTION_ARN`, `DB_BACKUP_ROLE_REHEARSAL_ARN`. |
+
+The trust policies match the OIDC subject `repo:craftecosystem-ui@368204334/cxa-cms@1335480070:ref:refs/heads/<branch>`
+(the repository's immutable subject) and the `job_workflow_ref` claim. **A release branch with
+another name** needs the production role's trust policy changed first. **An `environment:`** on the
+job changes the subject, and the role then refuses it.
+
+### Before the handover
+
+1. The release branch is green on CI, **including the handover rehearsal**, both on the commit that will
+   be released. To run it: Actions → CI → Run workflow → the release branch → tick *Rehearse the Prisma 8
+   migration handover*.
+2. **The release branch does not move again until `main` has moved to it.** The handover signs
+   production with the contract of the commit it runs from, and Vercel's build of `main` checks the
+   database against the contract of the commit it builds. Write down the release branch's head SHA now.
+   The handover in step 1 below and `main` in step 2 must both be that SHA. If they differ in the
+   contract, the build fails at `prisma db migrate` (`MIGRATION.SIGNATURE_NOT_IN_GRAPH`) or at
+   `prisma db verify`, and the site keeps serving the previous deployment. A commit that changes no
+   schema still has the same contract, but take the same SHA anyway rather than reason about it.
+3. Supabase's daily backup of the day has completed: Dashboard → Database → Backups. Point-in-time
+   recovery is **off** on this project, which is why the handover takes a backup of its own.
+
+### The order
+
+1. **Run the handover.** Actions → *Ops - Prisma 8 handover* → Run workflow, from
+   `release/site-2026-12-24` at the SHA written down above (the run's page shows the commit it ran; check
+   it), with action `handover` and confirm `postgres`. Leave the bucket and role
+   blank to use the variables. It runs these steps in order, and each one must pass before the next:
+   1. **Back production up.** A full logical dump of schema `public`, schema and data, in pg_dump's
+      custom format. It is read in one exported snapshot, and every table's rows are counted in that
+      same snapshot. The dump is sealed with `DB_BACKUP_KEY` on the runner and uploaded with SSE-S3 to
+      `s3://cxa-cms-db-backups/production/YYYY/MM/DD/<time>-<sha256 prefix>.dump.sealed`. The plain dump
+      is deleted as soon as it is sealed. The log shows the object's name, its two sha256s, its size and
+      the number of tables, and never a row. The row counts stay in a receipt on the runner.
+   2. **Check the restore.** It downloads that object again and checks its sha256, then opens it,
+      which proves it was neither altered nor sealed under another key. It restores it into an empty
+      Postgres 17 on the runner and compares every table's row count with the receipt, and only then
+      marks the receipt verified.
+   3. **Sign and migrate.** `migrate-database.ts` refuses to sign unless the verified receipt is for
+      this same database (host, port, name and oid) and is under an hour old. Then it runs:
+      1. this release's last Prisma 7 migrations;
+      2. `prisma db sign`;
+      3. `prisma db migrate`;
+      4. `prisma db verify`;
+      5. it closes the `prisma` schema.
+2. **Then move `main` to the release**, to that same SHA. Vercel's production build runs
+   `migrate-database.ts` again.
+   It finds the database signed and applies Prisma 8's planned migrations only, which is none.
+3. **Then write the release's content, in this order.** Run each script first as a preview, without
+   `--apply`, and read it through, then run it again with `--apply`. Run them from a checkout of `main`,
+   with production's `DATABASE_URL` (and, for the second and fifth, the media library's `S3_*`) passed on the
+   command line, never from `.env`. They run on Prisma 8, so they come after signing, and each one
+   builds on what the one before it leaves.
+   1. `npx tsx scripts/fix-content-2026-12-24.ts`: the album, event-subtitle and About FAQ fixes.
+   2. `npx tsx scripts/content-2026-12-24-workshops-and-copy.ts --pictures <folder>`: the four Toolkit
+      Workshops, their photographs, the Dabu craft and the copy pass. The photographs are not in the
+      repository; `<folder>` is where they were handed over.
+   3. `npx tsx scripts/content-2026-12-25-about-copy.ts`: the About page's copy.
+   4. `npx tsx scripts/content-2026-12-25-research-areas.ts`: each research area's shorter summary and
+      its "At a glance" section, which the area page draws as a card. It accepts each summary as it
+      stands today or as the workshops script leaves it.
+   5. `npx tsx scripts/content-2026-12-25-research-network.ts --pictures <folder>`: the seventeen
+      projects behind the Research page's network, each in its research area with its team and their
+      roles, and seventeen framed portraits. `<folder>` holds the two photographs cut from the December
+      2026 monthly report; two other covers are Workshop 4 photographs, so it comes after step 2. A
+      person it names that the database does not hold stops it before anything is written.
+   6. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
+      script**: it translates the English every step above leaves, and run earlier it would translate
+      English that is about to change, rows that would never be shown.
+   7. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
+      shows both jobs scheduled and answering 2xx.
+
+   Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
+   without `--apply`. A record already in its new state is counted as `done` in the closing tally
+   (`records: {…}`, or `strings: {…}` for the translations), so a second run, or an `--apply` after an
+   interrupted one, writes nothing it already wrote. A record edited since a script was written is
+   reported (`SKIPPED`, counted as `conflict`) and left alone. A script added to this list must behave
+   the same way.
+
+The site stays up and unchanged the whole time before step 2. The previous release runs on Prisma 7,
+which never reads the `prisma` schema, and this release's Prisma 7 migrations only add to the
+database. The rehearsal proves the previous release still passes `smoke` and `leak-check` on a
+database in that state.
+
+### What signing creates
+
+Schema `prisma`, holding four tables:
+
+- `signatures`: the contract's storage hash the database was signed with;
+- `config`;
+- `ledger`: one row for each migration Prisma 8 applies. Signing writes the only one at the handover,
+  in Prisma's own space `_prisma`: `20261126T1200_create_prisma_tables`, which created these four
+  tables. The application's space, `app`, has none;
+- `contract`: the signed contract, keyed by its storage hash.
+
+Every one of these tables has row-level security. `anon`, `authenticated` and PUBLIC have no
+privilege on the schema or on anything in it. Nothing in schema `public` changes, and
+`_prisma_migrations` is kept as it was.
+
+### How to tell it worked
+
+The handover run's log shows, in order:
+
+- `✓ backup taken: s3://cxa-cms-db-backups/production/…`, with the key fingerprint `3071d8c59701`;
+- `✓ backup verified: … all N tables hold exactly the rows counted in the dump's snapshot`;
+- `Database: not signed by Prisma 8 yet.`;
+- `Backup before signing: s3://… (sha256 …), verified …`;
+- the four Prisma steps, each successful;
+- `✓ schema prisma: row-level security on all 4 table(s); no privilege for anon, authenticated, PUBLIC.`
+
+The next production build's log shows `Database: signed by Prisma 8. Applying Prisma 8's planned
+migrations only.`, followed by a successful `prisma db verify`.
+
+### The way back
+
+**While Prisma 8 has applied no migration to the application** (no `prisma.ledger` row outside space
+`_prisma`), going back means dropping the `prisma` schema. Prisma 7 then runs exactly as it did:
+
+1. **If the release is live** (main has moved), first take it out of service. In Vercel, go to
+   Deployments, open the previous production deployment and choose Instant Rollback, or promote it.
+   ⚠ After a rollback, Vercel **stops assigning the production domains to new deployments**. When the
+   fixed release is ready, undo the rollback or promote its deployment, or it will build and never
+   serve. If the handover failed before main moved, skip this step: the live site was never affected.
+2. **Run** *Ops - Prisma 8 handover* with action `roll-back` and confirm `postgres`. It runs
+   `scripts/ops/roll-back-handover.ts` under the deploy step's lock. It drops the `prisma` schema
+   (signatures, config, ledger, contract) and proves `_prisma_migrations` was not touched. The log
+   shows `✓ schema prisma dropped (tables: …)` and `✓ _prisma_migrations unchanged: N rows, md5 …`.
+3. **To try again**, fix the release and run the handover again. It takes a fresh backup.
+
+What stays after a roll-back is this release's Prisma 7 migrations, the row-level-security one
+included. They only add to the database, and the previous release runs on them.
+
+**After the rehearsal** has signed, migrated, run the release and rolled back, the database is exactly
+as Prisma 7 left it. These are all compared and found identical:
+
+- every object in the schema dump;
+- every policy, index, row-level-security flag and grant;
+- every default privilege, extension and event trigger;
+- `_prisma_migrations`, row for row.
+
+They are still identical after main's own `prisma migrate deploy` (main is still on Prisma 7 then),
+seed, `smoke` and `leak-check` run on it.
+
+**Once `prisma.ledger` has a row for space `app`**, the roll-back refuses: dropping the schema would
+leave that migration's changes behind, unrecorded. The way back from there is the backup.
+
+### Restoring the backup
+
+The backup is the last resort: restoring it loses every change made since it was taken. The two
+backup roles work only inside their workflows, so restoring needs an administrator's AWS
+credentials for the account.
 
 ```bash
-npx tsx scripts/fix-content-2026-12-24.ts                                       # then --apply
-npx tsx scripts/content-2026-12-24-workshops-and-copy.ts --pictures <folder>    # then --apply
-npx tsx scripts/content-2026-12-25-about-copy.ts                                # then --apply
-npx tsx scripts/content-2026-12-25-research-areas.ts                            # then --apply
-npx tsx scripts/content-2026-12-25-research-network.ts --pictures <folder>      # then --apply
-npx tsx scripts/translate-content-2026-12-24.ts                                 # then --apply
+aws s3 cp s3://cxa-cms-db-backups/production/<…>.dump.sealed backup.dump.sealed --region ap-south-1
+export DB_BACKUP_KEY="$(MSYS_NO_PATHCONV=1 aws ssm get-parameter --name /cxa-cms/db-backup-key \
+  --with-decryption --region ap-south-1 --query Parameter.Value --output text)"
+npx tsx scripts/ops/backup-database.ts open --sealed backup.dump.sealed --out backup.dump
+pg_restore --list backup.dump | head                     # a pg_dump custom-format file of schema public
 ```
 
-The workshops script and the research network script also need the media library's `S3_*` on the
-command line, and the network script runs after the workshops script, whose photographs two of its
-covers are. The translations are always the last content script: run earlier, they would translate
-English a later script is about to change. Then run Actions → *Ops - Supabase cron* → Run workflow with
-mode `check` (§3b). It is read-only, and it shows both jobs scheduled and answering 2xx.
+`open` refuses a file that was altered or sealed under another key. The dump holds the site's
+personal data:
 
-`content-2026-12-25-about-copy.ts` rewrites six blocks on /about as the redesign lays them out: the
-opening gains its two buttons, the overview and the Office of the Development Commissioner's block are
-shortened, Vision and Mission keep their text under a small label, and the leadership block gains a
-label and a shorter heading. It runs before the translations so that the blocks it changes are the ones
-translated. A second run reports all six done.
+- keep it on an encrypted disk;
+- never attach it to an issue or an Actions run;
+- delete it and the sealed copy when the restore is done.
 
-`content-2026-12-25-research-areas.ts` gives each of the three research areas the shorter summary the
-Research page sets and an "At a glance" section at the end of its description, which the area page draws
-as a card; the science area's description also takes the board's shorter text. It accepts each summary
-as it stands today or as the workshops script leaves it, and reports any area edited since. A second run
-reports all three done.
+To restore into production, use Postgres 17's `pg_restore` over the session pooler (port 5432):
 
-`content-2026-12-25-research-network.ts` publishes the seventeen projects behind the Research page's
-network of research areas, each in one of the three areas, with its team and each person's role on it as
-the December 2026 monthly report credits them, and frames seventeen portraits so the face fills the
-network's circles. `--pictures` names the folder holding the two photographs cut from that report; each is
-checked against its hash before it is stored. Two other covers are Workshop 4 photographs, so it runs after
-the workshops script, and an apply writes nothing until both are in the library. A person slug the
-database does not hold stops it before anything is written. It runs before the translations so that the
-projects' titles, taglines, summaries and roles are there to translate. A second run reports every record
-done.
+1. **Stop deploys.**
+2. **Drop schema `prisma`.** The backup predates signing.
+3. **Run** `pg_restore --clean --if-exists --no-owner --single-transaction --dbname "<session URL>"
+   backup.dump`. Keep the ACLs (no `--no-acl`), so the grants the Data API lockdown left are restored
+   with the tables (§5).
+4. **Run the handover again** before the next deploy.
+
+Restoring into a new database first, and pointing `DATABASE_URL` at it once checked, is the safer
+order when time allows.

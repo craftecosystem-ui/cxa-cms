@@ -42,7 +42,7 @@ flowchart LR
     app["Next.js application<br/>app/(site) · app/studio · app/api"]
 
     subgraph stores["State"]
-        pg[("PostgreSQL 17<br/>Prisma 7, node-postgres adapter")]
+        pg[("PostgreSQL 17<br/>Prisma 8 on node-postgres")]
         s3[("S3-compatible object store<br/>originals + derivatives")]
     end
 
@@ -201,7 +201,7 @@ flowchart TB
         r1["parseSectionData(type, data) per block<br/>a block that fails to parse is skipped here"]
         r2["plan: per-type Plan lists + a Set of media ids + a Set of census metrics"]
         r3["dedupe by groupKey = mode + auxiliary filters<br/>take the largest limit, slice per block"]
-        r4["prisma.$transaction([...])<br/>one round trip, one consistent snapshot"]
+        r4["one Promise.all over the batch<br/>one `now` for every statement"]
         r5["ResolvedSectionData:<br/>11 Maps keyed by section id + media Record + census"]
         r1 --> r2 --> r3 --> r4 --> r5
     end
@@ -233,7 +233,7 @@ parse is cheap and its result is the value the renderer is typed against.
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1","noteBkgColor":"#FAEECD","noteTextColor":"#1E1B2E","noteBorderColor":"#CD9200","actorBkg":"#F2E9FE","actorBorder":"#9148D2","actorTextColor":"#1E1B2E","actorLineColor":"#AA69E9","signalColor":"#AA69E9","signalTextColor":"#857F9E","labelBoxBkgColor":"#F2E9FE","labelBoxBorderColor":"#9148D2","labelTextColor":"#1E1B2E","loopTextColor":"#857F9E","activationBkgColor":"#E7D5FE","activationBorderColor":"#9148D2","sequenceNumberColor":"#FFFFFF","transitionColor":"#AA69E9","transitionLabelColor":"#857F9E","stateLabelColor":"#1E1B2E","stateBkg":"#F2E9FE","compositeBackground":"#F9F5FF","compositeTitleBackground":"#F2E9FE","attributeBackgroundColorOdd":"#FFFFFF","attributeBackgroundColorEven":"#F9F5FF","relationColor":"#AA69E9","relationLabelBackground":"#F9F5FF","relationLabelColor":"#1E1B2E"}}}%%
 flowchart LR
-    enum["SectionType<br/>prisma/schema.prisma"]
+    enum["SectionType<br/>prisma/contract.prisma"]
     schemas["SECTION_SCHEMAS<br/>lib/sections/schema.ts<br/>satisfies Record#lt;SectionType, ZodTypeAny#gt;"]
     registry["SECTION_REGISTRY<br/>lib/sections/registry.ts<br/>satisfies Record#lt;SectionType, SectionMeta#gt;"]
     renderers["RENDERERS<br/>SectionRenderer.tsx<br/>{ [K in SectionType]: Renderer#lt;K#gt; }"]
@@ -299,11 +299,11 @@ flowchart TB
     mode -->|featured| feat["isFeatured, same ordering.<br/>Three record types have no such column;<br/>each says so at its call site."]
     mode -->|manual| man["where id in ids<br/>+ orderByIds re-sort"]
 
-    latest --> filt["+ livePublishableWhere() or liveStatusWhere()<br/>+ auxiliary filters: state, kind, when, category, region"]
+    latest --> filt["+ livePublishable(now) or liveStatusWhere()<br/>+ auxiliary filters: state, kind, when, category, region"]
     feat --> filt
     man --> manf["Publication filters ALWAYS apply.<br/>Auxiliary filters do NOT — an editor who hand-picked<br/>a completed project into an 'Active work' block<br/>meant it. Publication state is not theirs to override."]
 
-    filt --> count["findMany + count, both in the transaction"]
+    filt --> count["rows + count, both in the batch"]
     manf --> count
     count --> out["ResolvedShowcase: rows · total · droppedIds"]
 ```
@@ -319,7 +319,7 @@ Three fields come back per block, and each answers a question a renderer cannot 
 - **`total`** — how many matched *ignoring* `limit`. Every showcase's `limit` help text promises
   "where there are more, the block says how many, so a shortened list never reads as the whole list"
   (contract §1.6), and a renderer cannot keep that promise without the count. So every automatic
-  group runs a `count` beside its `findMany`.
+  group runs a `count` beside its read.
 - **`droppedIds`** — hand-picked ids that no longer resolve, so the studio's preview can say "2 of
   the items you picked are no longer published" instead of quietly rendering a shorter row.
 
@@ -379,7 +379,7 @@ page that opens with text, and where that text repeats the title it would print 
 ## 3. The studio's publishing lifecycle
 
 `ContentStatus` has five values and they mean five different things. **Publication is resolved at
-READ time, not by a job** — `livePublishableWhere()` and `liveStatusWhere()` in `lib/content.ts`
+READ time, not by a job** — `livePublishable(now)` (`lib/content-live.ts`) and `liveStatusWhere()` (`lib/content.ts`)
 compare `publishAt` / `unpublishAt` against `now` on every query. The cron is a convenience; the
 filters are the mechanism.
 
@@ -434,7 +434,7 @@ flowchart TB
     end
 
     subgraph reader["Every public query, on every request"]
-        r1["livePublishableWhere() / liveStatusWhere()<br/>compare against now"]
+        r1["livePublishable(now) / liveStatusWhere()<br/>compare against now"]
         r2["So: a stalled cron cannot leave an expired embargo<br/>readable, a scheduled piece goes live at its minute<br/>with nothing running, and a deployment with NO cron<br/>configured still behaves correctly."]
         r1 --> r2
     end
@@ -802,7 +802,7 @@ it because Next redacts a server error's message in production.
 %%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1","noteBkgColor":"#FAEECD","noteTextColor":"#1E1B2E","noteBorderColor":"#CD9200","actorBkg":"#F2E9FE","actorBorder":"#9148D2","actorTextColor":"#1E1B2E","actorLineColor":"#AA69E9","signalColor":"#AA69E9","signalTextColor":"#857F9E","labelBoxBkgColor":"#F2E9FE","labelBoxBorderColor":"#9148D2","labelTextColor":"#1E1B2E","loopTextColor":"#857F9E","activationBkgColor":"#E7D5FE","activationBorderColor":"#9148D2","sequenceNumberColor":"#FFFFFF","transitionColor":"#AA69E9","transitionLabelColor":"#857F9E","stateLabelColor":"#1E1B2E","stateBkg":"#F2E9FE","compositeBackground":"#F9F5FF","compositeTitleBackground":"#F2E9FE","attributeBackgroundColorOdd":"#FFFFFF","attributeBackgroundColorEven":"#F9F5FF","relationColor":"#AA69E9","relationLabelBackground":"#F9F5FF","relationLabelColor":"#1E1B2E"}}}%%
 flowchart LR
     call["A studio route handler"] --> mwh["mutateWithHistory(context, input, mutate)"]
-    subgraph tx["ONE prisma.$transaction"]
+    subgraph tx["ONE db.transaction"]
         m["mutate(tx) → the row"]
         rev["Revision: entityType, entityId, version, data"]
         aud["AuditLog: actorId, actorEmail, action, before, after, ipAddress, ipHash, ua"]
@@ -825,11 +825,11 @@ is read by more people than the users table is, and it is exported.
 ### 6.2 Soft delete, everywhere, and the one thing that hard-deletes
 
 Content models carry `deletedAt`; the recycle bin is `deletedAt IS NOT NULL`. **Every read path must
-filter on it** — use `livePublishableWhere()` or `liveStatusWhere()` rather than hand-rolling it,
-because a hand-rolled filter is one somebody forgets once. They are two functions and not one clever
-generic on purpose: referencing a column a model does not have (`publishAt`) is a Prisma **runtime**
-error, not a type error. There is a third, `activeAnnouncementWhere()` in `lib/announcements.ts`,
-kept apart for the same reason.
+filter on it** — use `livePublishable(now)` or `liveStatusWhere()` rather than hand-rolling it,
+because a hand-rolled filter is one somebody forgets once. They are two and not one clever generic on
+purpose: only the scheduled models have `publishAt`, and a filter must name only columns its model has.
+There is a third rule, `isAnnouncementActive()` in `lib/announcements.ts`, kept apart for the same
+reason.
 
 `npm run leak-check` exists because a draft leaking to the public site is an omission across ninety-odd
 queries, which review misses structurally.
@@ -890,8 +890,8 @@ what appears on screen to what they just typed.
 
 `npm run check` = `typecheck` + `lint` + `route-check` + `media-select-check` +
 `screens-check` + `media-render-check` + `framing-select-check` + `video-check` + `font-check` +
-`theme-check` + `site-url-check`. CI (`.github/workflows/ci.yml`) runs the first three ahead of
-everything else, because they fail in about two minutes with no database and no build, and only then
+`messages-check` + `theme-check` + `site-url-check` + `rls-check` + `transaction-scope-check`. CI
+(`.github/workflows/ci.yml`) runs all of them ahead of everything else, because they fail in about two minutes with no database and no build, and only then
 pays for a migrate, a seed, `npm test` (the Node test runner over `tests/**`: newsletter, security,
 storage and query counts, the `*.db.test.ts` files against the migrated database), a build, a server
 and the two runtime checks:
@@ -913,9 +913,11 @@ NON-FUNCTIONAL with every gate green:
 | `media-render-check` | What `MediaImage` actually *emits* — a resolver with no consumer looks identical to a consumer with no resolver from every other gate. |
 | `framing-select-check` | A framed picture fetched without the framing column beside it, across twelve models where no shared fragment can carry it. |
 | `video-check` | The embed resolvers — facts about somebody else's product that no type can carry: Drive's `/view` refuses to be framed, its account segment moves between two products, YouTube's `loop` needs a playlist of itself, Vimeo's start time is a fragment. |
+| `rls-check` | A model without `@@rls` in `prisma/contract.prisma`. CI's database has no trigger that turns row-level security on, so the model would pass there and stop the next production deploy at `prisma db verify`. |
+| `transaction-scope-check` | A query sent on `db` from inside a transaction's callback: it runs on another connection, outside the transaction, and `db` and `tx` have the same type, so `tsc` cannot see it. |
 
-⚠ **The eight checks after `route-check` are in `npm run check` but not in `ci.yml`**, so they are
-yours to run before every commit. `site-url-check` proves `siteUrl()` names the deployment it runs
+⚠ **Run `npm run check` before every commit** even though CI runs it too, so a failure is found before
+a push rather than after one. `site-url-check` proves `siteUrl()` names the deployment it runs
 on: a configured `NEXT_PUBLIC_SITE_URL` always wins, a Vercel preview without one answers with its own
 address, and production without one still throws, because every password link, invitation and
 newsletter confirmation is `siteUrl()` plus a token. `font-check` and `theme-check` catch a class of
@@ -945,7 +947,7 @@ characters, so the CI value is genuine entropy.
 | Make a write outside the studio API visible at once | Call `refreshPublicSite()` (`lib/public-refresh.ts`) after it succeeds | The route segments' `revalidate` windows — they are the clock's safety net, not the publish path |
 | Change what a showcase fetches | `lib/sections/resolve.ts` **only** | The renderer — renderers are pure and never query |
 | Change how a block looks | `components/sections/<X>Section.tsx` | The schema, unless the data genuinely changed |
-| Add a content type | `prisma/schema.prisma` · `lib/studio/crud.ts` helpers · a studio route pair · `lib/search/index.ts` | `lib/sections/*` — a content type is not a block |
+| Add a content type | `prisma/contract.prisma` (with `@@rls`) and a planned migration (`docs/DEPLOYMENT.md` §1.3) · `lib/studio/crud.ts` helpers · a studio route pair · `lib/search/index.ts` | `lib/sections/*` — a content type is not a block |
 | Change publication rules | `lib/content.ts` (read time) **and** `publishTransition` in `lib/studio/crud.ts` (write time) | The cron alone — it is a convenience, not the mechanism |
 | Change who may sign in | `lib/auth/access.ts` · Studio → Studio access | `proxy.ts` — it decides routing, never authorisation |
 | Change a permission | `lib/permissions.ts` **only**, then use it on the client *and* in the handler (contract §7) | Any second hand-rolled rank test |

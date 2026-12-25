@@ -3,10 +3,12 @@ import { existsSync } from "node:fs";
 import { defineConfig } from "@prisma/prisma7/config";
 
 /**
- * The Prisma 7 CLI's configuration, read by `prisma7` (the `@prisma/prisma7` package): where the schema
- * and migrations live, how to seed, and which database `prisma7 migrate` talks to. Prisma 8 took the
- * `prisma` command and the `prisma.config.ts` name; Prisma 7 keeps owning the migrations until they are
- * handed over (docs/DEPLOYMENT.md §1.3).
+ * The Prisma 7 CLI's configuration, read by `prisma7` (the `@prisma/prisma7` package), which is kept for
+ * ONE command: `prisma7 migrate deploy`, run by scripts/ops/migrate-database.ts on a database Prisma 8 has
+ * not signed — production until its handover, and every new database — to apply the SQL history in
+ * prisma/migrations (docs/DEPLOYMENT.md §1.3). `schema` is prisma/schema.prisma, which holds only the
+ * datasource that command reads; the data model is prisma/contract.prisma (prisma.config.ts). Prisma 8
+ * took the `prisma` command and the `prisma.config.ts` name.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * ⚠ THE CLI NO LONGER READS `.env`. Prisma 6 loaded it for every command; Prisma 7 does not, so a local
@@ -19,9 +21,9 @@ import { defineConfig } from "@prisma/prisma7/config";
  * transaction pooler cannot give it. The application never reads this file — it connects through
  * lib/prisma-adapter.ts from `DATABASE_URL`.
  *
- * NOT `env()` from prisma/config: it throws when the variable is unset, and `prisma generate` — which
- * needs no database — runs in places that have none (the image build's first steps, a fresh clone).
- * A command that does need one fails with Prisma's own "datasource.url is required" instead.
+ * NOT `env()` from prisma/config: it throws when the variable is unset, and loading this file must not
+ * need a database (`prisma7 validate`, a fresh clone). A command that does need one fails with Prisma's
+ * own "datasource.url is required" instead.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 if (existsSync(".env")) process.loadEnvFile(".env");

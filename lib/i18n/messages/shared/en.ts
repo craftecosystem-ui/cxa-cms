@@ -257,5 +257,15 @@ export const en = {
     seconds: { one: "{count} second", other: "{count} seconds" },
     minutes: { one: "about {count} minute", other: "about {count} minutes" },
     hours: { one: "about {count} hour", other: "about {count} hours" }
+  },
+  share: {
+    heading: "Share",
+    on: "Share on {name} (opens in a new tab)",
+    email: "Share by email",
+    copy: "Copy link",
+    copied: "Link copied",
+    copyFailed: "The link could not be copied",
+    copyFailedText: "Copy it from the address bar: {url}",
+    native: "Share with an app"
   }
 };

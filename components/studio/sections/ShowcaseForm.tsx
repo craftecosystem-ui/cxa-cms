@@ -21,7 +21,7 @@
  *
  * ⚠ "FEATURED" DOES NOT MEAN THE SAME THING FOR EVERY RECORD TYPE, AND THE FORM SAYS SO. Research
  * areas, people, partners, files and albums have no featured flag in the database at all
- * (`prisma/schema.prisma`), so `lib/sections/resolve.ts` resolves "featured" for those to the order an
+ * (`prisma/contract.prisma`), so `lib/sections/resolve.ts` resolves "featured" for those to the order an
  * administrator arranged on their own screen. Telling an editor to go and mark a person as featured —
  * on a screen with no such switch — is the sort of small lie that costs somebody an afternoon.
  *

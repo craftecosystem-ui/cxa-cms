@@ -12,16 +12,17 @@
  *   npx tsx scripts/set-centre-location.ts
  *
  * Reads DATABASE_URL from the environment. ⚠ Point it at the right database — `.env` in this repo
- * is the LOCAL development one, and Prisma prefers it over an exported variable, so pass the target
+ * is the LOCAL development one, and scripts/db.ts loads it whenever it is present, so pass the target
  * explicitly on the command line when writing to production.
  */
 
 
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
-import { createScriptClient } from "./db";
+import { createScriptDatabase } from "./db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { contactSettingsSchema } from "../lib/settings/schema";
 
-const prisma = createScriptClient();
+const { db, close } = createScriptDatabase();
 
 /**
  * From the Centre's own Google Maps pin, https://maps.app.goo.gl/gTVqa7vBTGgf4tBc6, which resolves
@@ -48,7 +49,7 @@ const LOCATION = {
 } as const;
 
 async function main(): Promise<void> {
-  const existing = await prisma.setting.findUnique({ where: { key: "contact" } });
+  const existing = await db.orm.public.Setting.where({ key: "contact" }).first();
   const current = (existing?.value ?? {}) as Record<string, unknown>;
 
   // Merged, not replaced: `departments`, `email` and `phone` live in this same group and are an
@@ -59,10 +60,14 @@ async function main(): Promise<void> {
   // page. The schema is the same one the studio form validates against.
   const parsed = contactSettingsSchema.parse(merged);
 
-  await prisma.setting.upsert({
-    where: { key: "contact" },
-    create: { key: "contact", value: parsed },
-    update: { value: parsed }
+  // The cast is because TypeScript cannot see that an object with only JSON-typed members is a
+  // `JsonValue`; Zod produced it from plain values, so it is one by construction (lib/settings/service.ts).
+  const value = parsed as unknown as JsonValue;
+
+  await db.orm.public.Setting.upsert({
+    create: { key: "contact", value },
+    update: { value, updatedAt: new Date() },
+    conflictOn: ["key"]
   });
 
   console.log("contact settings written:");
@@ -79,4 +84,4 @@ main()
     console.error(error);
     process.exitCode = 1;
   })
-  .finally(() => void prisma.$disconnect());
+  .finally(() => close());

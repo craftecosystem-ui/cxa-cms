@@ -31,7 +31,7 @@ import { slugify } from "@/lib/utils";
  * problem these files fix.
  *
  * ⚠ A TAG IS NOT ONLY A NEWSROOM THING. `Tag` is joined to articles through `PostTag` AND to events through
- * `EventTag` (prisma/schema.prisma), so every count here reports both. The taxonomy screen shows only the
+ * `EventTag` (prisma/contract.prisma), so every count here reports both. The taxonomy screen shows only the
  * article count because it is the newsroom's screen; a tag carrying no articles but three events is NOT
  * unused, and treating it as unused is how an event silently loses its labels.
  *
