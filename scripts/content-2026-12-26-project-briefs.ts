@@ -54,7 +54,7 @@ const BRIEFS: readonly Brief[] = [
     sources: "Monthly Progress Report, December 2026, pp. 4-5 (what the belt does, the photographs of it worn and in use at Workshop 4, and the assessment still to come); the alt text of the report photograph the Research network script imports",
     paragraphs: [
       ["Many artisans work seated on the floor, bent over the piece through long tasks, and the strain falls on the lower back and the waist. The belt leaves that posture as it is. Worn with shoulder straps, it carries a band of elastic across the lower back, designed to take up part of the load as the artisan bends forward and to give it back as they straighten."],
-      ["It came out of the fourth Toolkit Workshop, on stone crafts, and tried there in use and in a bent working posture. It is the ninth of the Centre's ", link("low-cost toolkit prototypes", "/projects/low-cost-toolkit-prototypes"), ". What it does for the back is still to be measured, by an ergonomic assessment and by trials with artisans at their own work. The project is active."]
+      ["It came out of the fourth Toolkit Workshop, on stone crafts, and was tried there in use and in a bent working posture. It is the ninth of the Centre's ", link("low-cost toolkit prototypes", "/projects/low-cost-toolkit-prototypes"), ". What it does for the back is still to be measured, by an ergonomic assessment and by trials with artisans at their own work. The project is active."]
     ]
   },
   {
@@ -67,7 +67,7 @@ const BRIEFS: readonly Brief[] = [
   },
   {
     slug: "market-and-trend-signals",
-    sources: "Monthly Progress Report, December 2026, p. 8 (the three verticals; Craft Connect; the signals) and p. 9 (trend prediction tool v1); the Indian Handicrafts Gallery at handicrafts-gallery-live.vercel.app (the haat, 50 textiles and 30 objects, story, price and purchase request)",
+    sources: "Monthly Progress Report, December 2026, p. 8 (the three verticals; Craft Connect; the signals), p. 9 (the trend dashboard; trend prediction tool v1) and p. 14 (the Indian Handicrafts Gallery and its sales dashboard); the Indian Handicrafts Gallery at handicrafts-gallery-live.vercel.app (the haat, 50 textiles and 30 objects, story, price and purchase request)",
     paragraphs: [
       ["Better tools and documented processes help artisans most when what they make finds buyers. This strand reads the market for all three of the Centre's verticals, Toolkits, AI-LLM and the Unified Portal, from what DCH's design workshops record and from a gallery in which every piece is for sale."],
       ["That gallery is the ", link("Indian Handicrafts Gallery", "https://handicrafts-gallery-live.vercel.app/"), ", a 3D haat with a hall of 50 hand block-printed textiles and 30 crafted objects. A visitor reads each piece's story and price, adds it to a cart and sends a purchase request, and a sales dashboard follows what the gallery sells. Beside it, Craft Connect on ", link("Craft Setu", "/projects/craft-setu"), " takes artisans' work to India Handmade and other marketplaces. The work is active and builds towards the Centre's first trend prediction tool."]
@@ -134,12 +134,12 @@ const BRIEFS: readonly Brief[] = [
     sources: "the KalaVigyan repository's README (monographs of cited facts; answers in English and twelve Indian languages at three depths with a source under every sentence; knowledge contributed over MCP with every quote checked; reading public, asking signed in); kalavigyan.vercel.app; Monthly Progress Report, December 2026, p. 8 (field voices shared only with consent)",
     paragraphs: [
       ["Kala Vigyan, built by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, is a research platform on Indian crafts and the science behind them. Each craft reads as a monograph of cited facts, from its materials, process stages and the chemistry at each stage to its places, people and pictures. A reader can also ask a question, in English or one of twelve Indian languages and at basic, detailed or expert depth, and every sentence of the answer carries its source."],
-      ["Pages are built by contributors' AI through Kala Vigyan's own connector, and every quote is checked against its source before it is kept; artisans' voices from the ", link("Field Repository", "/projects/field-repository"), " appear only with their consent. Reading is open to all at ", link("kalavigyan.vercel.app", "https://kalavigyan.vercel.app/"), ", and asking needs a sign-in. The platform is live and active."]
+      ["Contributors add knowledge through Kala Vigyan's own connector, and every quote is checked against its source before it is kept; artisans' voices from the ", link("Field Repository", "/projects/field-repository"), " appear only with their consent. Reading is open to all at ", link("kalavigyan.vercel.app", "https://kalavigyan.vercel.app/"), ", and asking needs a sign-in. The platform is live and active."]
     ]
   },
   {
     slug: "digital-learning-platform",
-    sources: "the immersive-episteme repository's README (two ways of learning a hand-block-printed textile, the same cited content and time limit); Monthly Progress Report, December 2026, p. 8 (the Udayagiri lesson pack in Kala Vigyan) and p. 9 (tutorials, Kala Vigyan, Immersive Episteme and films count towards the first version)",
+    sources: "the immersive-episteme repository's README (two ways of learning a hand-block-printed textile, the same cited content and time limit); Monthly Progress Report, December 2026, p. 8 (the Udayagiri lesson pack in Kala Vigyan; the grounded craft Q&A tutor, ready to prototype) and p. 9 (Immersive Episteme part of the first version; the grounded Q&A tutor next)",
     paragraphs: [
       ["The platform turns what the Centre records into ways to learn a craft. Immersive Episteme, one of its first parts, is a research study of two ways of learning how a hand-block-printed textile is made: a visual course, or a walk through the working yards in 3D. Both are drawn from the same cited content, with the same tools, materials and cloth, under the same time limit, so the study can tell what each way teaches."],
       [link("Kala Vigyan", "/projects/kala-vigyan"), " has added a lesson pack on Udayagiri wooden cutlery, and the grounded tutor is the next part to be built. The project is active."]
