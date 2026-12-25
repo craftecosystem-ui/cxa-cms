@@ -100,7 +100,7 @@ export const ks: Translation<typeof en> = {
     readMore: "مزید پٔرِو",
     statsSuspended: "یِم اعداد چھِنہٕ وُنی ہاونہٕ یِوان۔",
     pictureMissing: "یتھ حصس خٲطرٕ ژارنہٕ آمٕژ تصویر چھےٚ نہٕ وُنی دستیاب۔",
-    chapterPictureMissing: "یتھ بابس خٲطرٕ چھےٚ نہٕ وُنی کانٛہہ فوٹو ژارنہٕ آمٕژ۔",
+    chapterPictureMissing: "یتھ بابس خٲطرٕ چھےٚ نہٕ وُنی کانٛہہ تصویر ژارنہٕ آمٕژ۔",
     researchNote: "{matched} تحقیقی میدانن منٛزٕ چھِ {shown} ہاونہٕ یِوان۔",
     peopleNote: "{matched} {plural} منٛزٕ چھِ {shown} ہاونہٕ یِوان۔",
     partnersNote: "{matched} شراکت دارن منٛزٕ چھِ {shown} ہاونہٕ یِوان۔",
@@ -117,9 +117,9 @@ export const ks: Translation<typeof en> = {
       ALUMNUS: "سابق ممبر",
       DC_HANDICRAFTS: "ترقیاتی کمشنر (دستکٲری) پروفائل"
     },
-    bannerPictureMissing: "یتھ بینرس خٲطرٕ چھےٚ نہٕ وُنی کانٛہہ فوٹو ژارنہٕ آمٕژ۔",
-    stagePictureMissing: "یتھ مرحلس خٲطرٕ چھےٚ نہٕ وُنی کانٛہہ فوٹو ژارنہٕ آمٕژ۔",
-    cardPictureMissing: "یتھ کارڈس خٲطرٕ ژارنہٕ آمٕژ فوٹو چھےٚ نہٕ وُنی دستیاب۔",
+    bannerPictureMissing: "یتھ بینرس خٲطرٕ چھےٚ نہٕ وُنی کانٛہہ تصویر ژارنہٕ آمٕژ۔",
+    stagePictureMissing: "یتھ مرحلس خٲطرٕ چھےٚ نہٕ وُنی کانٛہہ تصویر ژارنہٕ آمٕژ۔",
+    cardPictureMissing: "یتھ کارڈس خٲطرٕ ژارنہٕ آمٕژ تصویر چھےٚ نہٕ وُنی دستیاب۔",
     railEmpty: "یتھ قطارس منٛز چھُنہٕ وُنی کانٛہہ کارڈ شٲمل کرنہٕ آمُت۔",
     railLabel: "{name} — سکرول کرنہٕ لایق قطار",
     railCardNoTitle: "یتھ کارڈس چھُ لِنک مگر عنوان چھُنہٕ، تیٚلہِ چھُنہٕ یہِ لِنک کارڈٕ صورتس منٛز ہاونہٕ یِوان۔",
@@ -230,7 +230,7 @@ export const ks: Translation<typeof en> = {
   carousel: {
     turnLeft: "کیروسل پھیرِو کھوورِ طرفہٕ",
     turnRight: "کیروسل پھیرِو دٔچھنہِ طرفہٕ",
-    noPicture: "یتھ کارڈس خٲطرٕ چھےٚ نہٕ کانٛہہ فوٹو ژارنہٕ آمٕژ۔"
+    noPicture: "یتھ کارڈس خٲطرٕ چھےٚ نہٕ کانٛہہ تصویر ژارنہٕ آمٕژ۔"
   },
   select: {
     options: "اختیارات",
@@ -253,5 +253,29 @@ export const ks: Translation<typeof en> = {
     previous: "پٔتِم",
     next: "برٛونٛہِم",
     page: "صفہٕ {page}"
+  },
+  share: {
+    heading: "شیئر کٔرِو",
+    on: "{name} پؠٹھ شیئر کٔرِو (نَوِ ٹیبس منٛز کھُلان)",
+    email: "ای میلہِ ذریعہٕ شیئر کٔرِو",
+    copy: "لِنک کاپی کٔرِو",
+    copied: "لِنک آو کاپی کرنہٕ",
+    copyFailed: "لِنک آو نہٕ کاپی کرنہٕ",
+    copyFailedText: "براؤزر ایڈریس بارہٕ منٛزٕ کٔرِو کاپی: {url}",
+    native: "کُنہِ ایپہِ ذریعہٕ شیئر کٔرِو"
+  },
+  lightbox: {
+    viewer: "پوٗرٕ سکرینہِ پؠٹھ تصویرہٕ",
+    viewerOf: "{label}: پوٗرٕ سکرینہِ پؠٹھ تصویرہٕ",
+    position: "کُل {count} منٛزٕ {n}",
+    announce: "کُل {count} منٛزٕ تصویر {n}",
+    close: "بنٛد کٔرِو",
+    previous: "پٔتِم تصویر",
+    next: "برٛونٛہِم تصویر"
+  },
+  retryAfter: {
+    seconds: { one: "{count} سیکنڈ", other: "{count} سیکنڈ" },
+    minutes: { one: "تقریباً {count} منٹ", other: "تقریباً {count} منٹ" },
+    hours: { one: "تقریباً {count} گٲنٛٹہٕ", other: "تقریباً {count} گٲنٛٹہٕ" }
   }
 };

@@ -51,13 +51,6 @@ const PLURAL_CATEGORIES: ReadonlySet<string> = new Set(["zero", "one", "two", "f
  * A key ending in `.*` covers every plural form under it.
  */
 const EXCEPTIONS: Readonly<Record<string, { drop?: readonly string[]; add?: readonly string[]; why: string }>> = {
-  "chrome.newsletterApi.rateLimited": {
-    drop: ["phrase"],
-    why: "{phrase} is the wait written in English words, so a translation names the wait without it"
-  },
-  "newsletterMail.confirmApi.rateLimited": { drop: ["phrase"], why: "the same English wait phrase as above" },
-  "newsletterMail.unsubscribeApi.rateLimited": { drop: ["phrase"], why: "the same English wait phrase as above" },
-  "contact.api.rateLimited": { drop: ["wait"], why: "{wait} is the wait written in English words, as above" },
   "people.directory.matched.*": {
     add: ["total"],
     why: "the caller (app/(site)/people/PeopleDirectory.tsx) passes the bare count as {total} beside the phrase in {people}"

@@ -467,6 +467,11 @@ import { ks as sharedKs } from "@/lib/i18n/messages/shared/ks";
 import { ks as drawingsKs } from "@/lib/i18n/messages/drawings/ks";
 import { ks as projectsKs } from "@/lib/i18n/messages/projects/ks";
 import { ks as publicationsKs } from "@/lib/i18n/messages/publications/ks";
+import { ks as searchKs } from "@/lib/i18n/messages/search/ks";
+import { ks as newsKs } from "@/lib/i18n/messages/news/ks";
+import { ks as eventsKs } from "@/lib/i18n/messages/events/ks";
+import { ks as accessibilityKs } from "@/lib/i18n/messages/accessibility/ks";
+import { ks as galleryKs } from "@/lib/i18n/messages/gallery/ks";
 import { sd as aboutSd } from "@/lib/i18n/messages/about/sd";
 import { sd as chromeSd } from "@/lib/i18n/messages/chrome/sd";
 import { sd as commonSd } from "@/lib/i18n/messages/common/sd";
@@ -842,7 +847,12 @@ const CATALOGUES = {
     shared: sharedKs,
     drawings: drawingsKs,
     projects: projectsKs,
-    publications: publicationsKs
+    publications: publicationsKs,
+    search: searchKs,
+    news: newsKs,
+    events: eventsKs,
+    accessibility: accessibilityKs,
+    gallery: galleryKs
   },
   sd: {
     about: aboutSd,

@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const ks: Translation<typeof en> = {
+  metaTitle: "تقریبات",
+  metaTitleYear: "{year} منٛز تقریبات",
+  metaTitlePage: "تقریبات، صفہٕ {page}",
+  metaDescription: "مرکزس منٛز ورکشاپ، سیمینار تہٕ لیکچر: آینٛدٕ تہٕ منعقد شُدہ تقریبات۔",
+  metaDescriptionYear: "{year} منٛز مرکزٕچہِ سٲری منعقد شُدہ تہٕ منصوبہٕ بند تقریبات۔",
+  crumb: "تقریبات",
+  eyebrow: "ڈائری",
+  title: "تقریبات",
+  deck: "ورکشاپ، سیمینار تہٕ لیکچر۔ سٲری وقت چھِ ہندوستٲنؠ معیاری وقتس مطٲبق۔",
+  upcoming: "آینٛدٕ تقریبات",
+  past: "منعقد شُدہ تقریبات",
+  albums: "تصویرن ہٕنٛدؠ البم",
+  soonTitle: "برٛونٛہِم تٲریخ چھےٚ نہٕ وُنی اعلان کرنہٕ آمٕژ۔",
+  soonText: "مقرر گژھنہٕ پتہٕ یِیہِ یہِ یتہِ نظر۔",
+  soonAction: "نیوز لیٹر حٲصل کٔرِو",
+  running: "وُنی جٲری",
+  upcomingNoMatch: "کانٛہہ آینٛدٕ تقریب چھےٚ نہٕ مطٲبق۔",
+  upcomingCap: "{count} منٛزٕ چھےٚ صِرف {shown} ہاونہٕ یِوان۔ باقی وُچھنہٕ خٲطرٕ ژارِو کانٛہہ ؤری۔",
+  showingAll: { one: "ہاونہٕ یِوان: واحد منعقد شُدہ تقریب", other: "ہاونہٕ یِوان: سٲری {count} منعقد شُدہ تقریبات" },
+  showingRange: "منعقد شُدہ تقریبات: کُل {count} منٛزٕ ⁦{first}–{last}⁩ ہاونہٕ یِوان",
+  pastEndTitle: "صفہٕ {page} چھُنہٕ موجود",
+  firstPage: "اَوَل صفس پؠٹھ واپس گٔژھِو",
+  noMatchTitle: "کانٛہہ تقریب چھےٚ نہٕ مطٲبق",
+  noMatchText: "کانٛہہ بیاکھ ؤری یا موضوع ژارِو۔",
+  clear: "فلٹر صاف کٔرِو",
+  event: {
+    notFound: "تقریب چھےٚ نہٕ میلان",
+    eyebrow: "تقریب",
+    dateFact: "{year}، ہندوستٲنؠ معیاری وقت",
+    facts: {
+      speakers: { one: "تقریر کرن وول", other: "تقریر کرن وٲلؠ" },
+      sessions: { one: "سیشن", other: "سیشن" },
+      photographs: { one: "تصویر", other: "تصویرہٕ" }
+    },
+    programme: "پروگرام",
+    programmeNote: "سیشنن ہٕنٛدؠ وقت چھِ ہندوستٲنؠ معیاری وقتس مطٲبق۔",
+    timeTbc: "وقتٕچ تصدیق باقی",
+    speakers: "تقریر کرن وٲلؠ",
+    videos: { one: "ویڈیو", other: "ویڈیو" },
+    videoTitle: "ویڈیو: {title}",
+    finished: "ختم",
+    finishedTitle: "یہِ تقریب چھےٚ ختم گٔمٕژ۔",
+    finishedText: "تصویرہٕ چھےٚ بۄنہٕ کَنہِ۔",
+    photographs: "تصویرہٕ",
+    calendar: "کیلنڈرس منٛز شٲمل کٔرِو",
+    details: "تفصیلات",
+    format: "طریقہٕ",
+    venue: "جاے",
+    address: "پتہٕ",
+    map: "نقشس پؠٹھ",
+    mapLink: "جاے کھولِو",
+    online: "شٲمل گژھنُک لِنک",
+    onlineLink: "آن لائن میٹنگ کھولِو",
+    capacity: "گنجائش",
+    places: { one: "{count} سیٹ", other: "{count} سیٹہٕ" },
+    topics: "موضوع",
+    fromEvent: "تقریبہِ منٛزٕ",
+    pictures: "تصویرہٕ",
+    openImage: "کُل {count} منٛزٕ تصویر {n} پوٗرٕ سکرینہِ پؠٹھ کھولِو",
+    openImageDescribed: "کُل {count} منٛزٕ تصویر {n} پوٗرٕ سکرینہِ پؠٹھ کھولِو: {text}",
+    switchedOff: "رجسٹریشن چھےٚ وُنی پوٗرِس سایٹس پؠٹھ بنٛد۔"
+  },
+  modes: {
+    IN_PERSON: "ذٲتی طور",
+    ONLINE: "آن لائن",
+    HYBRID: "ذٲتی طور تہٕ آن لائن"
+  },
+  filters: {
+    label: "ڈائری فلٹر کٔرِو",
+    year: "ؤری",
+    allYears: "سٲری ؤری",
+    remove: "یہِ فلٹر ہٹٲوِو"
+  }
+};

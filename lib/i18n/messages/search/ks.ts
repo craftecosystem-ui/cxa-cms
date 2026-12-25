@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const ks: Translation<typeof en> = {
+  metaTitle: "تلاش",
+  metaTitleQuery: "تلاش: {query}",
+  metaDescription: "مرکزٕچ تحقیق، مطبوعات، خبرہٕ، تقریبات، افراد تہٕ دستکٲری ذخیرس منٛز کٔرِو تلاش۔",
+  metaDescriptionQuery: "سایٹس منٛز “{query}” سٟتؠ مطٲبق ہر چیز۔",
+  crumb: "تلاش",
+  eyebrow: "تلاش",
+  title: "سایٹس منٛز کٔرِو تلاش",
+  deck: "دستکٲریہِ، افراد، مطبوعات، تقریبات تہٕ صفہٕ۔",
+  label: "سایٹس منٛز کٔرِو تلاش",
+  placeholder: "کانٛہہ دستکٲری، کانٛہہ فرد، کانٛہہ اشاعت، کانٛہہ جاے…",
+  submit: "تلاش کٔرِو",
+  filterLabel: "نتیجُک قسم",
+  all: "سٲری",
+  facets: {
+    page: "صفہٕ",
+    person: "افراد",
+    researchArea: "تحقیق",
+    project: "پروجیکٹ",
+    publication: "مطبوعات",
+    post: "خبرہٕ",
+    event: "تقریبات",
+    craft: "دستکٲریہِ",
+    album: "البم",
+    file: "فائلہٕ",
+    content: "باقی"
+  },
+  types: {
+    page: "صفہٕ",
+    person: "فرد",
+    researchArea: "تحقیقی میدان",
+    project: "پروجیکٹ",
+    publication: "اشاعت",
+    post: "خبر",
+    event: "تقریب",
+    craft: "دستکٲری",
+    album: "البم",
+    file: "فائل",
+    content: "مواد"
+  },
+  results: { one: "“{query}” خٲطرٕ {count} نتیجہٕ", other: "“{query}” خٲطرٕ {count} نتیجہٕ" },
+  resultsHeading: "نتیجہٕ",
+  showingAll: { one: "واحد نتیجہٕ چھُ ہاونہٕ یِوان۔", other: "سٲری {count} نتیجہٕ چھِ ہاونہٕ یِوان۔" },
+  showingFirst: "{count} منٛزٕ چھِ صِرف {shown} ہاونہٕ یِوان۔ تلاش محدود کرنہٕ خٲطرٕ کٔرِو اکھ لفظ شٲمل۔",
+  notWhat: "یُس تۄہہ درکار چھُ، سُہ میول نہٕ؟",
+  browseAz: "A–Z فہرست وُچھِو",
+  photographs: { one: "{count} تصویر", other: "{count} تصویرہٕ" },
+  noneTitle: "“{query}” سٟتؠ چھُنہٕ کینٛہہ مطٲبق",
+  noneText: "کانٛہہ بیاکھ لفظ کٔرِو استعمال، یا وُچھِو A–Z فہرست۔",
+  noneTyped: "یتھ قسمس منٛز چھُنہٕ “{query}” سٟتؠ کینٛہہ مطٲبق۔",
+  allTypes: "ہر قسمس منٛز کٔرِو تلاش",
+  latestNews: "تازٕ خبرہٕ",
+  featuredProjects: "نمایاں پروجیکٹ"
+};

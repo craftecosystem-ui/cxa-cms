@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const ks: Translation<typeof en> = {
+  metaTitle: "گیلری",
+  metaTitlePage: "گیلری، صفہٕ {page}",
+  metaTitleType: "{name}، گیلری",
+  metaDescription: "ورکشاپن تہٕ فیلڈ ورکہٕ منٛزٕ مرکزٕچہِ تصویرہٕ تہٕ فلمہٕ، البمن منٛز جمع۔",
+  crumb: "گیلری",
+  eyebrow: "میڈیا مرکز",
+  title: "گیلری",
+  deck: "ورکشاپن تہٕ فیلڈ ورکہٕ منٛزٕ مرکزٕچہِ تصویرہٕ تہٕ فلمہٕ۔",
+  heroCaption: "{title}، {month}",
+  filters: {
+    label: "البم فلٹر کٔرِو",
+    type: "البمُک قسم",
+    all: "سٲری البم",
+    year: "ؤری",
+    allYears: "سٲری ؤری"
+  },
+  listHeading: "البم",
+  showingAll: { one: "ہاونہٕ یِوان: واحد البم", other: "ہاونہٕ یِوان: سٲری {count} البم" },
+  showingRange: "البم: کُل {count} منٛزٕ ⁦{first}–{last}⁩ ہاونہٕ یِوان",
+  photographs: { one: "{count} تصویر", other: "{count} تصویرہٕ" },
+  films: { one: "{count} فلم", other: "{count} فلمہٕ" },
+  video: "ویڈیو",
+  emptyTitle: "گۄڈنیُک البم چھُ وَتہِ منٛز",
+  emptyText: "البم چھِ شایع گژھنہٕ سٟتؠ سٟتؠ یتہِ نظر یِوان۔",
+  noMatchTitle: "یتہِ چھُنہٕ وُنی کانٛہہ البم",
+  noMatchText: "کانٛہہ بیاکھ قسم یا ؤری ژارِو۔",
+  clear: "سٲری البم",
+  pastEndTitle: "صفہٕ {page} چھُنہٕ موجود",
+  firstPage: "اَوَل صفس پؠٹھ واپس گٔژھِو",
+  creditsLine: "یتھ سایٹس پؠٹھ چھُ سارِنٕے تصویرن ہُنٛد اعتراف درٕج۔",
+  creditsAction: "تصویرن ہُنٛد اعتراف",
+  album: {
+    notFound: "البم چھُنہٕ میلان",
+    eyebrow: "البم",
+    photographsOf: "تصویرہٕ: {title}",
+    films: "فلم",
+    filmOne: "فلم: {title}",
+    filmOf: "{title}: کُل {count} منٛزٕ فلم {n}",
+    openImage: "کُل {count} منٛزٕ تصویر {n} کھولِو",
+    openImageDescribed: "کُل {count} منٛزٕ تصویر {n} کھولِو: {text}",
+    stillAlt: "{title}: {kind} منٛزٕ اکھ ساکن تصویر",
+    photoAlt: "تصویر: {title}",
+    kinds: {
+      video: "ویڈیو",
+      panorama: "360° پینورما",
+      tour: "ورچوئل ٹور"
+    },
+    emptyTitle: "تصویرہٕ چھےٚ وَتہِ منٛز",
+    emptyText: "یِم چھےٚ شٲمل گژھنہٕ سٟتؠ سٟتؠ یتہِ نظر یِوان۔",
+    about: "یتھ البمس متعلق",
+    collection: "مجموعہٕ",
+    place: "جاے",
+    date: "تٲریخ",
+    photographs: "تصویرہٕ",
+    filmsCount: "فلمہٕ",
+    credit: "اعتراف",
+    tags: "موضوع",
+    allAlbums: "سٲری البم",
+    metaDescription: "{title} منٛزٕ {counted}"
+  }
+};
