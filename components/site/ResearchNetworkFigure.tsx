@@ -295,8 +295,7 @@ export function ResearchNetworkFigure({
       if (key.startsWith("a")) homes.push({ x: node.offsetLeft, y: node.offsetTop });
     }
     canvas.querySelectorAll<HTMLElement>(".rn-alabel").forEach((node) => {
-      if (node.hasAttribute("data-lit")) titles.push(boxOf(node, 1));
-      else keep.push(boxOf(node, 3));
+      titles.push(boxOf(node, 1));
     });
     const home = homes.length > 0 ? { x: homes.reduce((sum, point) => sum + point.x, 0) / homes.length, y: homes.reduce((sum, point) => sum + point.y, 0) / homes.length } : { x: cx, y: cy + 1 };
     const awayLength = Math.hypot(cx - home.x, cy - home.y);
@@ -323,23 +322,56 @@ export function ResearchNetworkFigure({
     const overlap = (option: { left: number; top: number }, box: Box) =>
       Math.max(0, Math.min(option.left + cardWidth, box.x + box.w) - Math.max(option.left, box.x)) *
       Math.max(0, Math.min(option.top + cardHeight, box.y + box.h) - Math.max(option.top, box.y));
-    let best = options[0]!;
+    const TITLE = 100000;
+    const titleCost = (option: { left: number; top: number }) => {
+      let cost = 0;
+      for (const box of titles) {
+        const covered = overlap(option, box);
+        if (covered > 0) cost += TITLE + covered;
+      }
+      return cost;
+    };
+    const keepCost = (option: { left: number; top: number }) => {
+      let cost = 0;
+      for (const box of keep) cost += (overlap(option, box) * box.weight) / 100;
+      return cost;
+    };
+    let best: { left: number; top: number } = options[0]!;
     let bestCost = Number.POSITIVE_INFINITY;
     options.forEach((option, index) => {
       const dx = option.left + cardWidth / 2 - cx;
       const dy = option.top + cardHeight / 2 - cy;
       const toward = 1 - (dx * away.x + dy * away.y) / Math.max(1, Math.hypot(dx, dy));
-      let cost = toward * 60 + index * 0.25 + option.extra * 0.6;
-      for (const box of titles) {
-        const covered = overlap(option, box);
-        if (covered > 0) cost += 100000 + covered;
-      }
-      for (const box of keep) cost += (overlap(option, box) * box.weight) / 100;
+      const cost = toward * 60 + index * 0.25 + option.extra * 0.6 + titleCost(option) + keepCost(option);
       if (cost < bestCost) {
         bestCost = cost;
         best = option;
       }
     });
+    if (bestCost >= TITLE) {
+      const anchorBox: Box = { x: cx - reach, y: cy - reach, w: reach * 2, h: reach * 2, weight: 1 };
+      const lefts = new Set<number>([clampX(cx - cardWidth / 2)]);
+      for (let left = 4; left <= width - cardWidth - 4 + 24; left += 24) lefts.add(clampX(left));
+      for (const left of lefts) {
+        for (let top = -cardHeight; top <= height; top += 8) {
+          const option = { left, top };
+          const outside = Math.max(0, -top) + Math.max(0, top + cardHeight - height);
+          const nearX = Math.min(Math.max(cx, left), left + cardWidth);
+          const nearY = Math.min(Math.max(cy, top), top + cardHeight);
+          const cost =
+            TITLE / 100 +
+            Math.hypot(cx - nearX, cy - nearY) +
+            (overlap(option, anchorBox) > 0 ? 3000 : 0) +
+            (outside > 0 ? 2000 + outside * 20 : 0) +
+            titleCost(option) +
+            keepCost(option);
+          if (cost < bestCost) {
+            bestCost = cost;
+            best = option;
+          }
+        }
+      }
+    }
     element.style.left = `${Math.round(best.left)}px`;
     element.style.top = `${Math.round(best.top)}px`;
     element.style.visibility = "visible";
