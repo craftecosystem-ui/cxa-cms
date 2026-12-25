@@ -3,7 +3,9 @@ import type { en } from "@/lib/i18n/messages/newsletter/en";
 
 export const sd: Translation<typeof en> = {
   meta: {
-    title: "مرڪز جو نيوز ليٽر"
+    title: "مرڪز جو نيوز ليٽر",
+    description:
+      "سال ۾ ڪجھ ڀيرا: مرڪز ڇا رڪارڊ ڪيو، ڇا شايع ڪيو ۽ ڇا بحال ڪيو. پنهنجي اي ميل پتي سان سائن اپ ڪريو — اهو رڳو نيوز ليٽر موڪلڻ لاءِ استعمال ٿيندو، ۽ هر پيغام ۾ هڪ ڪلڪ سان پيغام بند ڪرڻ جي لنڪ هوندي آهي."
   },
   hero: {
     eyebrow: "رابطي ۾ رهو",
