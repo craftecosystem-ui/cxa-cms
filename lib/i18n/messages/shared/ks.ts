@@ -22,7 +22,7 @@ export const ks: Translation<typeof en> = {
       other: "{left}: {omitted} مزید نتیجہٕ چھِنہٕ امہِ منٛز شٲمل۔"
     },
     capOnly: "یہِ فہرست چھُ {cap} {plural} پؠٹھ ختم گژھان۔ تلاشس مطٲبق چھِ مزید نتیجہٕ تہِ، یِم امہِ منٛز شٲمل چھِنہٕ۔",
-    cut: "یہِ فہرست آو درمیانہٕ ژٹنہٕ۔ یتہِ ہاونہٕ آمتیٚن کھوتہٕ چھِ زیادٕ {plural} موجود۔"
+    cut: "یہِ فہرست آو درمیانہٕ ژٹنہٕ۔ یتہِ ہاونہٕ آمتیٚن کھوتہٕ چھِ زیٛادٕ {plural} موجود۔"
   },
   personCard: {
     since: "{from} پؠٹھٕ",
@@ -97,7 +97,7 @@ export const ks: Translation<typeof en> = {
     eventsEmptyText: "وُنی چھےٚ نہٕ ہاونہٕ خٲطرٕ کانٛہہ تقریب۔",
     partnersEmpty: "وُنی چھُنہٕ ہاونہٕ خٲطرٕ کانٛہہ شراکت دار",
     partnersEmptyText: "وُنی چھُنہٕ ہاونہٕ خٲطرٕ کانٛہہ شراکت دار۔",
-    readMore: "مزید پرِو",
+    readMore: "مزید پٔرِو",
     statsSuspended: "یِم اعداد چھِنہٕ وُنی ہاونہٕ یِوان۔",
     pictureMissing: "یتھ حصس خٲطرٕ ژارنہٕ آمٕژ تصویر چھےٚ نہٕ وُنی دستیاب۔",
     chapterPictureMissing: "یتھ بابس خٲطرٕ چھےٚ نہٕ وُنی کانٛہہ فوٹو ژارنہٕ آمٕژ۔",
@@ -215,7 +215,7 @@ export const ks: Translation<typeof en> = {
     speed: "رفتار",
     normalSpeed: "عام",
     openFile: "ویڈیو فائل کھولِو",
-    docked: "یہِ ویڈیو چھےٚ سکرینہِ ہٕندِس کونَس منٛز چلان۔ امہِ یتہِ واپس اَننہٕ خٲطرٕ کٔرِو واپس سکرول۔"
+    docked: "یہِ ویڈیو چھےٚ سکرینہِ ہٕنٛدِس کونَس منٛز چلان۔ امہِ یتہِ واپس اَننہٕ خٲطرٕ کٔرِو واپس سکرول۔"
   },
   richText: {
     callouts: { note: "نوٹ", tip: "مشورٕ", warning: "انتباہ", danger: "اہم" },
@@ -227,8 +227,8 @@ export const ks: Translation<typeof en> = {
     backToFootnote: "متنس منٛز حاشیہٕ {index} کُن واپس"
   },
   carousel: {
-    turnLeft: "کیروسل پھیرِو کھوٚوُر طرفہٕ",
-    turnRight: "کیروسل پھیرِو دٔچھِن طرفہٕ",
+    turnLeft: "کیروسل پھیرِو کھوورِ طرفہٕ",
+    turnRight: "کیروسل پھیرِو دٔچھنہِ طرفہٕ",
     noPicture: "یتھ کارڈس خٲطرٕ چھےٚ نہٕ کانٛہہ فوٹو ژارنہٕ آمٕژ۔"
   },
   select: {
