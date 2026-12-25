@@ -2,9 +2,9 @@ import "@/components/site/ds/design-system.css";
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 import { Crumbs } from "@/components/site/ds/Crumbs";
+import { fillNodes } from "@/components/site/text-nodes";
 import { CENTRE_TIME_ZONE } from "@/components/site/EventDateBlock";
 import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
@@ -194,17 +194,6 @@ function compareEntries(a: RankedEntry, b: RankedEntry): number {
   return a.href < b.href ? -1 : 1;
 }
 
-function withLink(template: string, slot: string, link: ReactNode) {
-  const [before, after] = template.split(`{${slot}}`);
-  return (
-    <>
-      {before}
-      {link}
-      {after}
-    </>
-  );
-}
-
 export default async function AzIndexPage() {
   const locale = getRequestLocale();
   const messages = getMessages();
@@ -321,23 +310,23 @@ export default async function AzIndexPage() {
               </section>
             ))}
           <p className="ds-meta ds-az-foot" lang={english}>
-            {withLink(
-              t.elsewhere.news,
-              "newsroom",
-              <Link className="ds-inline-link" href={localizeHref("/news", locale)}>
-                {t.elsewhere.newsroom}
-              </Link>
-            )}
+            {fillNodes(t.elsewhere.news, {
+              newsroom: (
+                <Link className="ds-inline-link" href={localizeHref("/news", locale)}>
+                  {t.elsewhere.newsroom}
+                </Link>
+              )
+            })}
             {features.gallery ? (
               <>
                 {" "}
-                {withLink(
-                  t.elsewhere.gallery,
-                  "gallery",
-                  <Link className="ds-inline-link" href={localizeHref("/gallery", locale)}>
-                    {t.elsewhere.galleryLink}
-                  </Link>
-                )}
+                {fillNodes(t.elsewhere.gallery, {
+                  gallery: (
+                    <Link className="ds-inline-link" href={localizeHref("/gallery", locale)}>
+                      {t.elsewhere.galleryLink}
+                    </Link>
+                  )
+                })}
               </>
             ) : null}
           </p>
