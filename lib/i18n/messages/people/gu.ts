@@ -56,7 +56,6 @@ export const gu: Translation<typeof en> = {
       one: "{count} પ્રકાશન, જેના લેખકોમાં {name} છે.",
       other: "{count} પ્રકાશનો, જેમના લેખકોમાં {name} છે."
     },
-    publicationsAll: "પ્રકાશનોની સૂચિમાં બધાં {count}",
     publicationsShown: "આ સૂચિમાં {count}માંથી સૌથી તાજેતરનાં {shown} દર્શાવેલ છે.",
     publicationsEvery: "{name} નાં બધાં પ્રકાશનો જુઓ",
     view: "જુઓ",

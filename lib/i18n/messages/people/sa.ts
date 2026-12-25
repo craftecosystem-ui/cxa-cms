@@ -56,7 +56,6 @@ export const sa: Translation<typeof en> = {
       one: "{name} लेखकरूपेण — प्रकाशन-सङ्ख्या: {count}।",
       other: "{name} लेखकरूपेण — प्रकाशन-सङ्ख्या: {count}।"
     },
-    publicationsAll: "प्रकाशन-सूच्यां सर्वाणि ({count})",
     publicationsShown: "अस्यां सूच्यां {count} मध्ये नवीनतमानि {shown} दर्शितानि।",
     publicationsEvery: "{name} — सर्वाणि प्रकाशनानि पश्यतु",
     view: "पश्यतु",

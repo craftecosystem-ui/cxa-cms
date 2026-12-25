@@ -56,7 +56,6 @@ export const mai: Translation<typeof en> = {
       one: "{count} प्रकाशन, जाहिमे {name} लेखक छथि।",
       other: "{count} प्रकाशन, जाहिमे {name} लेखक छथि।"
     },
-    publicationsAll: "प्रकाशनक सूचीमे सभ {count}",
     publicationsShown: "एहि सूचीमे {count}मेसँ सभसँ नव {shown} अछि।",
     publicationsEvery: "{name} क सभ प्रकाशन देखू",
     view: "देखू",

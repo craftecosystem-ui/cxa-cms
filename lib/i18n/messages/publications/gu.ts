@@ -41,7 +41,6 @@ export const gu: Translation<typeof en> = {
     remove: "આ ફિલ્ટર દૂર કરો",
     clear: "ફિલ્ટર દૂર કરો"
   },
-  bibtexAll: "બધાં {count} માટે BibTeX",
   bibtexFirst: "પહેલાં {count} માટે BibTeX",
   allHeading: "બધાં પ્રકાશનો",
   yearCount: { one: "{count} પ્રકાશન", other: "{count} પ્રકાશનો" },

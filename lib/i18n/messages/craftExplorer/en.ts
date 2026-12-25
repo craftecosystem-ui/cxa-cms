@@ -55,7 +55,7 @@ export const en = {
     period: "{from} to {to}"
   },
   showingAll: {
-    one: "Showing {count} craft",
+    one: "Showing the one craft",
     other: "Showing all {count} crafts"
   },
   showingRange: "Showing {first}–{last} of {count} crafts",

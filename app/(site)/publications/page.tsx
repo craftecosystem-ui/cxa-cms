@@ -250,9 +250,9 @@ export default async function PublicationsPage({
                   lang={lang(matched > BIBTEX_EXPORT_CAP ? "publications.bibtexFirst" : "publications.bibtexAll")}
                 >
                   <Download aria-hidden="true" className="ds-ic is-sm" />
-                  {fill(matched > BIBTEX_EXPORT_CAP ? text.bibtexFirst : text.bibtexAll, {
-                    count: count(Math.min(matched, BIBTEX_EXPORT_CAP))
-                  })}
+                  {matched > BIBTEX_EXPORT_CAP
+                    ? fill(text.bibtexFirst, { count: count(BIBTEX_EXPORT_CAP) })
+                    : plural(locale, text.bibtexAll, matched)}
                 </a>
               ) : null
             }
