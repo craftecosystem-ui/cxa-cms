@@ -362,8 +362,8 @@ openssl rand -base64 48   # a real JWT_SECRET; the app refuses to start on a wea
 ```
 
 ```bash
-ADMIN_PASSWORD='…' node scripts/dev/grant-master-admin.mjs someone@example.com "Their Name"
-node scripts/dev/grant-master-admin.mjs someone@example.com
+ADMIN_PASSWORD='…' npx tsx scripts/dev/grant-master-admin.ts someone@example.com "Their Name"
+npx tsx scripts/dev/grant-master-admin.ts someone@example.com
 ```
 
 The first line creates or promotes a master administrator, storing the password only as a bcrypt
