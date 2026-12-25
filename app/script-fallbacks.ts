@@ -31,6 +31,18 @@ export const SCRIPT_FALLBACKS = {
         sizes: [0.9258, 0.9024, 0.928, 0.9482]
       },
       {
+        family: "Deva Devanagari Sangam MN Fallback",
+        regular: ["Devanagari Sangam MN"],
+        bold: ["Devanagari Sangam MN Bold"],
+        sizes: [1.0251, 1.0646, 1.0947, 1.1183]
+      },
+      {
+        family: "Deva Kohinoor Devanagari Fallback",
+        regular: ["Kohinoor Devanagari Regular"],
+        bold: ["Kohinoor Devanagari Bold"],
+        sizes: [0.9816, 0.987, 1.015, 1.0369]
+      },
+      {
         family: "Deva Lohit Devanagari Fallback",
         regular: ["Lohit Devanagari"],
         bold: [],
@@ -54,6 +66,18 @@ export const SCRIPT_FALLBACKS = {
         regular: ["Nirmala UI"],
         bold: ["Nirmala UI Bold"],
         sizes: [0.9296, 0.8594, 0.87, 0.8781]
+      },
+      {
+        family: "Beng Bangla Sangam MN Fallback",
+        regular: ["Bangla Sangam MN"],
+        bold: ["Bangla Sangam MN Bold"],
+        sizes: [1.0951, 1.0782, 1.0913, 1.1015]
+      },
+      {
+        family: "Beng Kohinoor Bangla Fallback",
+        regular: ["Kohinoor Bangla"],
+        bold: ["Kohinoor Bangla Bold"],
+        sizes: [1.0333, 0.9937, 1.0057, 1.0152]
       },
       {
         family: "Beng Lohit Bengali Fallback",
@@ -81,6 +105,18 @@ export const SCRIPT_FALLBACKS = {
         sizes: [0.8876, 0.8722, 0.894, 0.9122]
       },
       {
+        family: "Gujr Gujarati Sangam MN Fallback",
+        regular: ["Gujarati Sangam MN"],
+        bold: ["Gujarati Sangam MN Bold"],
+        sizes: [0.932, 0.9605, 0.9847, 1.0048]
+      },
+      {
+        family: "Gujr Kohinoor Gujarati Fallback",
+        regular: ["Kohinoor Gujarati Regular"],
+        bold: ["Kohinoor Gujarati Bold"],
+        sizes: [0.9683, 0.9618, 0.986, 1.0061]
+      },
+      {
         family: "Gujr Lohit Gujarati Fallback",
         regular: ["Lohit Gujarati"],
         bold: [],
@@ -104,6 +140,12 @@ export const SCRIPT_FALLBACKS = {
         regular: ["Nirmala UI"],
         bold: ["Nirmala UI Bold"],
         sizes: [0.9205, 0.8883, 0.9106, 0.9287]
+      },
+      {
+        family: "Guru Gurmukhi Sangam MN Fallback",
+        regular: ["Gurmukhi Sangam MN"],
+        bold: ["Gurmukhi Sangam MN Bold"],
+        sizes: [1.031, 1.043, 1.0691, 1.0902]
       },
       {
         family: "Guru Lohit Gurmukhi Fallback",
@@ -131,6 +173,12 @@ export const SCRIPT_FALLBACKS = {
         sizes: [1.0198, 0.996, 1.015, 1.0292]
       },
       {
+        family: "Orya Oriya Sangam MN Fallback",
+        regular: ["Oriya Sangam MN"],
+        bold: ["Oriya Sangam MN Bold"],
+        sizes: [0.9829, 1.0179, 1.0376, 1.052]
+      },
+      {
         family: "Orya Lohit Odia Fallback",
         regular: ["Lohit Odia"],
         bold: [],
@@ -154,6 +202,12 @@ export const SCRIPT_FALLBACKS = {
         regular: ["Nirmala UI"],
         bold: ["Nirmala UI Bold"],
         sizes: [0.9611, 0.963, 0.9959, 1.0171]
+      },
+      {
+        family: "Taml Tamil Sangam MN Fallback",
+        regular: ["Tamil Sangam MN"],
+        bold: ["Tamil Sangam MN Bold"],
+        sizes: [1.2472, 1.2992, 1.3435, 1.3721]
       },
       {
         family: "Taml Lohit Tamil Fallback",
@@ -181,6 +235,18 @@ export const SCRIPT_FALLBACKS = {
         sizes: [0.8519, 0.8238, 0.8475, 0.8696]
       },
       {
+        family: "Telu Kohinoor Telugu Fallback",
+        regular: ["Kohinoor Telugu"],
+        bold: ["Kohinoor Telugu Bold"],
+        sizes: [0.9445, 0.949, 0.9764, 1.0019]
+      },
+      {
+        family: "Telu Telugu Sangam MN Fallback",
+        regular: ["Telugu Sangam MN"],
+        bold: ["Telugu Sangam MN Bold"],
+        sizes: [0.8905, 0.8894, 0.9151, 0.939]
+      },
+      {
         family: "Telu Lohit Telugu Fallback",
         regular: ["Lohit Telugu"],
         bold: [],
@@ -206,6 +272,12 @@ export const SCRIPT_FALLBACKS = {
         sizes: [0.8585, 0.8331, 0.8568, 0.8803]
       },
       {
+        family: "Knda Kannada Sangam MN Fallback",
+        regular: ["Kannada Sangam MN"],
+        bold: ["Kannada Sangam MN Bold"],
+        sizes: [0.9624, 1.0668, 1.0972, 1.1274]
+      },
+      {
         family: "Knda Lohit Kannada Fallback",
         regular: ["Lohit Kannada"],
         bold: [],
@@ -229,6 +301,12 @@ export const SCRIPT_FALLBACKS = {
         regular: ["Nirmala UI"],
         bold: ["Nirmala UI Bold"],
         sizes: [0.8875, 0.8534, 0.8845, 0.9047]
+      },
+      {
+        family: "Mlym Malayalam Sangam MN Fallback",
+        regular: ["Malayalam Sangam MN"],
+        bold: ["Malayalam Sangam MN Bold"],
+        sizes: [1.169, 1.2447, 1.2902, 1.3195]
       },
       {
         family: "Mlym Lohit Malayalam Fallback",
@@ -294,6 +372,12 @@ export const SCRIPT_FALLBACKS = {
         sizes: [0.8859, 0.9, 0.9076, 0.9076]
       },
       {
+        family: "Naskh Geeza Pro Fallback",
+        regular: ["Geeza Pro Regular"],
+        bold: ["Geeza Pro Bold"],
+        sizes: [1.0286, 0.9052, 0.9128, 0.9128]
+      },
+      {
         family: "Naskh DejaVu Sans Fallback",
         regular: ["DejaVu Sans"],
         bold: ["DejaVu Sans Bold"],
@@ -308,7 +392,7 @@ export const SCRIPT_FALLBACKS = {
     fonts: [
       {
         family: "Nastaliq Noto Nastaliq Urdu Fallback",
-        regular: ["Noto Nastaliq Urdu Regular", "NotoNastaliqUrdu-Regular", "NotoNastaliqUrdu Regular", "Noto Nastaliq Urdu", "Noto Nastaliq Urdu UI"],
+        regular: ["Noto Nastaliq Urdu Regular", "NotoNastaliqUrdu-Regular", "NotoNastaliqUrdu Regular", "Noto Nastaliq Urdu", "NotoNastaliqUrdu", "Noto Nastaliq Urdu UI"],
         bold: ["Noto Nastaliq Urdu Bold", "NotoNastaliqUrdu Bold", "NotoNastaliqUrdu-Bold", "Noto Nastaliq Urdu UI Bold"],
         sizes: [0.9998, 0.9724, 1.0071, 1.0071]
       },
@@ -317,6 +401,12 @@ export const SCRIPT_FALLBACKS = {
         regular: ["Segoe UI"],
         bold: ["Segoe UI Bold"],
         sizes: [0.8322, 0.8929, 0.9248, 0.9248]
+      },
+      {
+        family: "Nastaliq Geeza Pro Fallback",
+        regular: ["Geeza Pro Regular"],
+        bold: ["Geeza Pro Bold"],
+        sizes: [0.9053, 0.8562, 0.8868, 0.8868]
       },
       {
         family: "Nastaliq DejaVu Sans Fallback",
