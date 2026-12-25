@@ -258,8 +258,8 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
         autoComplete="off"
         spellCheck={false}
         data-language-search=""
-        lang={open ? undefined : currentEntry.tag}
-        value={open ? query : currentEntry.native}
+        lang={open ? undefined : currentEntry?.tag}
+        value={open ? query : (currentEntry?.native ?? "")}
         placeholder={words.find}
         onFocus={(event) => event.currentTarget.select()}
         onClick={openList}
@@ -372,8 +372,8 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
           {words.title}
         </span>
         <span className="flex min-w-0 items-center gap-2">
-          <span lang={currentEntry.tag} dir={isRtl(current) ? "rtl" : undefined} className="truncate text-sm font-medium text-ink-700">
-            {currentEntry.native}
+          <span lang={currentEntry?.tag} dir={isRtl(current) ? "rtl" : undefined} className="truncate text-sm font-medium text-ink-700">
+            {currentEntry?.native}
           </span>
           <ChevronDown aria-hidden="true" className={cn("h-4 w-4 shrink-0 text-ink-500 transition", expanded && "rotate-180")} />
         </span>
