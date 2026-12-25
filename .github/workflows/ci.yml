@@ -139,8 +139,9 @@ jobs:
 
       # ── Runtime: needs the database, the build and a server ────────────────
       # The deploy step production runs (scripts/ops/migrate-database.ts). On CI's empty database the
-      # first run takes the unsigned path (Prisma 7 migrates, Prisma 8 signs, Prisma 8 migrates); the
-      # second must take the signed path and change nothing. The application then runs against a signed
+      # first run takes the unsigned path (Prisma 7 migrates, Prisma 8 signs at the baseline contract,
+      # Prisma 8 applies every migration planned since); the second must take the signed path and change
+      # nothing. The application then runs against a signed
       # database, so a contract the database does not match is a CONTRACT.* line the Server errors step
       # fails on.
       - name: Migrate
@@ -261,7 +262,7 @@ jobs:
             build=true
           elif git diff --quiet "$base" HEAD -- Dockerfile .dockerignore docker-compose.yml package.json \
               package-lock.json vendor next.config.ts prisma.config.ts prisma7.config.ts prisma migrations \
-              scripts/ops/migrate-database.ts; then
+              scripts/ops/migrate-database.ts scripts/ops/database-ops.ts; then
             build=false
           else
             build=true
