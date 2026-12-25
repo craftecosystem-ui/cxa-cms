@@ -537,14 +537,14 @@ const TABLES: readonly ExportTable[] = [
   exportTable({
     name: "crafts",
     describes:
-      "The craft archive: local names in their own script, materials, techniques, origins and coordinates.",
+      "The craft archive: local names in their own script, family, materials, techniques, origins and coordinates.",
     count: async () => (await db.orm.public.Craft.aggregate((rows) => ({ n: rows.count() }))).n,
     read: (skip, take) =>
       db.orm.public.Craft.orderBy((row) => row.id.asc()).offset(skip).limit(take).all()
   }).columns(
     [
       "id", "slug", "name", "localName", "localNameLang", "summary", "body", "regionId", "schoolId",
-      "originYear", "originNote", "materials", "techniques", "latitude", "longitude", "coverId", "coverScreens",
+      "originYear", "originNote", "family", "materials", "techniques", "latitude", "longitude", "coverId", "coverScreens",
       "modelObjectKey", "status", "publishedAt", "isFeatured", "createdAt", "updatedAt", "deletedAt"
     ], { lists: ["materials", "techniques"] }
   ),
