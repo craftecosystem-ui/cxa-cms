@@ -129,7 +129,7 @@ const NEW_PICTURES: readonly NewPicture[] = [
     sha256: "adbc5ca07681b4896b8b08047b1dee8cb601927d98e92ec158ec254cc040f76e",
     bytes: 570636,
     alt: "Six long tapering carnelian beads, orange to deep red, laid one above another on grey cloth",
-    caption: "Carnelian beads from Harappan workshops, found at Ur and now in the British Museum. Khambhat still makes beads this way.",
+    caption: "Carnelian beads from Harappan workshops, found at Ur and now in the British Museum",
     credit: "Zunkir, CC BY-SA 4.0, via Wikimedia Commons",
     source: "https://commons.wikimedia.org/wiki/File:Harappan_carnelian_beads_-_Ur_cemetery.jpg (CC BY-SA 4.0), as public/craft/harappan-carnelian.jpg"
   }
