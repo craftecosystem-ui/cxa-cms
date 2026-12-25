@@ -20,8 +20,12 @@
  * seeded database has: one project in Hindi and Urdu, a privacy page whole in Hindi and with only its
  * title in Urdu, and a studio page outside `TRANSLATED_PAGES`. It runs before the build so the sitemap
  * and the prerendered pages include them, and the check removes all of it when it is done.
+ *
+ * ⚠ It publishes records and deletes rows, so both modes refuse to run anywhere but CI's throwaway
+ * database (`scripts/throwaway-database.ts`), before anything opens a connection.
  */
 import { createScriptDatabase } from "./db";
+import "./throwaway-database";
 import type { JsonValue } from "@prisma/orm-framework/contract";
 import { or } from "@prisma/orm-postgres/orm-client";
 
