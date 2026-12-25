@@ -197,6 +197,7 @@ export const en = {
   },
   indiaMap: {
     crafts: { one: "{count} craft", other: "{count} crafts" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", including {name}",
     contactSheet: "Contact sheet: {title}"
   },

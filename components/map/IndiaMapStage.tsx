@@ -41,6 +41,9 @@ export function IndiaMapStage({
 }) {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [pinnedKey, setPinnedKey] = useState<string | null>(null);
+  const [reveal, setReveal] = useState<{ key: string; nonce: number } | null>(null);
+
+  const revealRow = (key: string) => setReveal((current) => ({ key, nonce: (current?.nonce ?? 0) + 1 }));
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-12">
@@ -50,8 +53,14 @@ export function IndiaMapStage({
         locale={locale}
         hoveredKey={hoveredKey}
         selectedKey={pinnedKey}
-        onHover={setHoveredKey}
-        onSelect={(key) => setPinnedKey((current) => (current === key ? null : key))}
+        onHover={(key) => {
+          setHoveredKey(key);
+          if (key) revealRow(key);
+        }}
+        onSelect={(key) => {
+          setPinnedKey((current) => (current === key ? null : key));
+          revealRow(key);
+        }}
       />
       <MapPlaceList
         points={points}
@@ -59,6 +68,7 @@ export function IndiaMapStage({
         strings={strings}
         locale={locale}
         hoveredKey={hoveredKey ?? pinnedKey}
+        reveal={reveal}
         onHover={setHoveredKey}
         className="lg:max-h-136 lg:overflow-y-auto lg:overscroll-contain"
       />
