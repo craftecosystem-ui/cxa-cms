@@ -3607,6 +3607,10 @@
     text-align: start;
   }
 
+  .ds-story-invite button > span:last-child {
+    white-space: nowrap;
+  }
+
   .ds-cms-who {
     display: flex;
     align-items: center;
