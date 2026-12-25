@@ -402,7 +402,7 @@ const PROJECTS: readonly ProjectPlan[] = [
     slug: "field-repository",
     title: "Field Repository (Shilpa Sangraha)",
     tagline: "The Centre's field records of artisans, their products, tools and voices, on the web and Android.",
-    summary: "The Field Repository holds what the Centre's teams record in the field: artisans, their products and tools, interview transcripts and craft images. In December its Android app 0.0.8 was published and its records were cleaned up, with every change undoable; its field voices reach Kala Vigyan only after contact and ID details are removed, with publication consent recorded. Workshop 4's records are being added to it.",
+    summary: "The Field Repository holds what the Centre's teams record in the field: artisans, their products and tools, interview transcripts and craft images. Its records are cleaned up with every change undoable, and its field voices reach Kala Vigyan only after contact and ID details are removed, with publication consent recorded. Workshop 4's records are being added to it.",
     state: "ACTIVE",
     area: "documentation",
     why: "the record of craft knowledge gathered in the field",
