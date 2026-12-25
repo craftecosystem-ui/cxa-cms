@@ -353,7 +353,7 @@ function Steps({ block, data }: { block: SkinBlock; data: SectionPayloads["TIMEL
                   </div>
                 ) : pictured ? (
                   <div className="ds-poster is-type" aria-hidden="true">
-                    <span className="ds-yr">{entry.year.trim()}</span>
+                    <span className={cn("ds-yr", entry.year.trim().length > 8 && "is-long")}>{entry.year.trim()}</span>
                   </div>
                 ) : null}
                 <p className="ds-tl-dot">{entry.year.trim()}</p>
@@ -456,7 +456,7 @@ function Pair({ block, data, images, locale }: { block: SkinBlock; data: Section
       {data.lightbox ? (
         <MediaLightboxProvider
           items={images}
-          label={data.heading.trim() || captions || undefined}
+          label={data.heading.trim() || data.body.trim() || captions || undefined}
           strings={{ ...text.shared.lightbox, lang: englishFallback(locale, "shared.lightbox.viewer") }}
         >
           {figure}
