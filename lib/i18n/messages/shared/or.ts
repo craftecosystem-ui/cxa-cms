@@ -252,5 +252,29 @@ export const or: Translation<typeof en> = {
     previous: "ପୂର୍ବବର୍ତ୍ତୀ",
     next: "ପରବର୍ତ୍ତୀ",
     page: "ପୃଷ୍ଠା {page}"
+  },
+  share: {
+    heading: "ସେୟାର କରନ୍ତୁ",
+    on: "{name}-ରେ ସେୟାର କରନ୍ତୁ (ନୂଆ ଟ୍ୟାବରେ ଖୋଲେ)",
+    email: "ଇମେଲ ମାଧ୍ୟମରେ ସେୟାର କରନ୍ତୁ",
+    copy: "ଲିଙ୍କ କପି କରନ୍ତୁ",
+    copied: "ଲିଙ୍କ କପି ହୋଇଗଲା",
+    copyFailed: "ଲିଙ୍କଟି କପି ହୋଇପାରିଲା ନାହିଁ",
+    copyFailedText: "ଠିକଣା ବାରରୁ ଏହାକୁ କପି କରନ୍ତୁ: {url}",
+    native: "କୌଣସି ଆପ୍ ମାଧ୍ୟମରେ ସେୟାର କରନ୍ତୁ"
+  },
+  lightbox: {
+    viewer: "ପୂର୍ଣ୍ଣ ସ୍କ୍ରିନରେ ଆଲୋକଚିତ୍ର",
+    viewerOf: "{label}: ପୂର୍ଣ୍ଣ ସ୍କ୍ରିନରେ ଆଲୋକଚିତ୍ର",
+    position: "{count}ଟି ମଧ୍ୟରୁ {n}",
+    announce: "{count}ଟି ଆଲୋକଚିତ୍ର ମଧ୍ୟରୁ ଆଲୋକଚିତ୍ର {n}",
+    close: "ବନ୍ଦ କରନ୍ତୁ",
+    previous: "ପୂର୍ବବର୍ତ୍ତୀ ଆଲୋକଚିତ୍ର",
+    next: "ପରବର୍ତ୍ତୀ ଆଲୋକଚିତ୍ର"
+  },
+  retryAfter: {
+    seconds: { one: "{count} ସେକେଣ୍ଡ", other: "{count} ସେକେଣ୍ଡ" },
+    minutes: { one: "ପ୍ରାୟ {count} ମିନିଟ", other: "ପ୍ରାୟ {count} ମିନିଟ" },
+    hours: { one: "ପ୍ରାୟ {count} ଘଣ୍ଟା", other: "ପ୍ରାୟ {count} ଘଣ୍ଟା" }
   }
 };

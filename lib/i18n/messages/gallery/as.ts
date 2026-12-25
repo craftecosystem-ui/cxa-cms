@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const as: Translation<typeof en> = {
+  metaTitle: "গেলেৰী",
+  metaTitlePage: "গেলেৰী, পৃষ্ঠা {page}",
+  metaTitleType: "{name}, গেলেৰী",
+  metaDescription: "কেন্দ্ৰৰ কৰ্মশালা আৰু ক্ষেত্ৰ-অধ্যয়নৰ আলোকচিত্ৰ আৰু ফিল্ম, এলবামত সজাই ৰখা।",
+  crumb: "গেলেৰী",
+  eyebrow: "মাধ্যম কেন্দ্ৰ",
+  title: "গেলেৰী",
+  deck: "কেন্দ্ৰৰ কৰ্মশালা আৰু ক্ষেত্ৰ-অধ্যয়নৰ আলোকচিত্ৰ আৰু ফিল্ম।",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "এলবাম ফিল্টাৰ কৰক",
+    type: "এলবামৰ প্ৰকাৰ",
+    all: "সকলো এলবাম",
+    year: "বছৰ",
+    allYears: "সকলো বছৰ"
+  },
+  listHeading: "এলবাম",
+  showingAll: { one: "একমাত্ৰ এলবামটো দেখুওৱা হৈছে", other: "সকলো {count}টা এলবাম দেখুওৱা হৈছে" },
+  showingRange: "{count}টা এলবামৰ ভিতৰত {first}–{last} দেখুওৱা হৈছে",
+  photographs: { one: "{count}খন আলোকচিত্ৰ", other: "{count}খন আলোকচিত্ৰ" },
+  films: { one: "{count}খন ফিল্ম", other: "{count}খন ফিল্ম" },
+  video: "ভিডিঅ’",
+  emptyTitle: "প্ৰথম এলবামটো আহি আছে",
+  emptyText: "এলবাম প্ৰকাশ হোৱাৰ লগে লগে ইয়াত দেখা যাব।",
+  noMatchTitle: "ইয়াত এতিয়ালৈকে কোনো এলবাম নাই",
+  noMatchText: "আন এটা প্ৰকাৰ বা বছৰ বাছি চাওক।",
+  clear: "সকলো এলবাম",
+  pastEndTitle: "পৃষ্ঠা {page} নাই",
+  firstPage: "প্ৰথম পৃষ্ঠালৈ উভতি যাওক",
+  creditsLine: "এই ৱেবছাইটৰ প্ৰতিখন আলোকচিত্ৰৰ সৌজন্য উল্লেখ কৰা হৈছে।",
+  creditsAction: "আলোকচিত্ৰৰ সৌজন্য",
+  album: {
+    notFound: "এলবাম পোৱা নগ’ল",
+    eyebrow: "এলবাম",
+    photographsOf: "{title} এলবামৰ আলোকচিত্ৰসমূহ",
+    films: "ফিল্ম",
+    filmOne: "{title} এলবামৰ ফিল্ম",
+    filmOf: "{title} এলবামৰ {count}খন ফিল্মৰ ভিতৰত ফিল্ম {n}",
+    openImage: "{count}খন আলোকচিত্ৰৰ ভিতৰত আলোকচিত্ৰ {n} খোলক",
+    openImageDescribed: "{count}খন আলোকচিত্ৰৰ ভিতৰত আলোকচিত্ৰ {n} খোলক: {text}",
+    stillAlt: "{title} এলবামৰ {kind}ৰ এখন স্থিৰচিত্ৰ",
+    photoAlt: "{title} এলবামৰ এখন আলোকচিত্ৰ",
+    kinds: {
+      video: "ভিডিঅ’",
+      panorama: "360° পেনোৰামা",
+      tour: "ভাৰ্চুৱেল ভ্ৰমণ"
+    },
+    emptyTitle: "আলোকচিত্ৰ সোনকালে যোগ কৰা হ’ব",
+    emptyText: "যোগ কৰাৰ লগে লগে সেইবোৰ ইয়াত দেখা যাব।",
+    about: "এই এলবামৰ বিষয়ে",
+    collection: "সংকলন",
+    place: "স্থান",
+    date: "তাৰিখ",
+    photographs: "আলোকচিত্ৰ",
+    filmsCount: "ফিল্ম",
+    credit: "সৌজন্য",
+    tags: "বিষয়",
+    allAlbums: "সকলো এলবাম",
+    metaDescription: "{title} এলবামৰ পৰা {counted}"
+  }
+};

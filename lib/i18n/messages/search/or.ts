@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const or: Translation<typeof en> = {
+  metaTitle: "ସନ୍ଧାନ",
+  metaTitleQuery: "ସନ୍ଧାନ: {query}",
+  metaDescription: "କେନ୍ଦ୍ରର ଗବେଷଣା, ପ୍ରକାଶନ, ସମାଚାର, କାର୍ଯ୍ୟକ୍ରମ, ବ୍ୟକ୍ତିବର୍ଗ ଏବଂ କାରୁଶିଳ୍ପ ସଂଗ୍ରହରେ ସନ୍ଧାନ କରନ୍ତୁ।",
+  metaDescriptionQuery: "ୱେବସାଇଟରେ “{query}” ସହିତ ମେଳ ଖାଉଥିବା ସମସ୍ତ ବିଷୟବସ୍ତୁ।",
+  crumb: "ସନ୍ଧାନ",
+  eyebrow: "ସନ୍ଧାନ",
+  title: "ୱେବସାଇଟରେ ସନ୍ଧାନ କରନ୍ତୁ",
+  deck: "କାରୁଶିଳ୍ପ, ବ୍ୟକ୍ତି, ପ୍ରକାଶନ, କାର୍ଯ୍ୟକ୍ରମ ଏବଂ ପୃଷ୍ଠା।",
+  label: "ୱେବସାଇଟରେ ସନ୍ଧାନ କରନ୍ତୁ",
+  placeholder: "କୌଣସି କାରୁଶିଳ୍ପ, ବ୍ୟକ୍ତି, ପ୍ରକାଶନ, ସ୍ଥାନ…",
+  submit: "ସନ୍ଧାନ କରନ୍ତୁ",
+  filterLabel: "ଫଳାଫଳର ପ୍ରକାର",
+  all: "ସମସ୍ତ",
+  facets: {
+    page: "ପୃଷ୍ଠା",
+    person: "ବ୍ୟକ୍ତିବର୍ଗ",
+    researchArea: "ଗବେଷଣା",
+    project: "ପ୍ରକଳ୍ପ",
+    publication: "ପ୍ରକାଶନ",
+    post: "ସମାଚାର",
+    event: "କାର୍ଯ୍ୟକ୍ରମ",
+    craft: "କାରୁଶିଳ୍ପ",
+    album: "ଆଲବମ୍",
+    file: "ଫାଇଲ",
+    content: "ଅନ୍ୟାନ୍ୟ"
+  },
+  types: {
+    page: "ପୃଷ୍ଠା",
+    person: "ବ୍ୟକ୍ତି",
+    researchArea: "ଗବେଷଣା କ୍ଷେତ୍ର",
+    project: "ପ୍ରକଳ୍ପ",
+    publication: "ପ୍ରକାଶନ",
+    post: "ସମାଚାର",
+    event: "କାର୍ଯ୍ୟକ୍ରମ",
+    craft: "କାରୁଶିଳ୍ପ",
+    album: "ଆଲବମ୍",
+    file: "ଫାଇଲ",
+    content: "ବିଷୟବସ୍ତୁ"
+  },
+  results: { one: "“{query}” ପାଇଁ {count}ଟି ଫଳାଫଳ", other: "“{query}” ପାଇଁ {count}ଟି ଫଳାଫଳ" },
+  resultsHeading: "ଫଳାଫଳ",
+  showingAll: { one: "ଏକମାତ୍ର ଫଳାଫଳଟି ଦେଖାଯାଉଛି।", other: "ସମସ୍ତ {count}ଟି ଫଳାଫଳ ଦେଖାଯାଉଛି।" },
+  showingFirst: "{count}ଟି ମଧ୍ୟରୁ ପ୍ରଥମ {shown}ଟି ଦେଖାଯାଉଛି। ତାଲିକା ଛୋଟ କରିବା ପାଇଁ ଆଉ ଗୋଟିଏ ଶବ୍ଦ ଯୋଡ଼ନ୍ତୁ।",
+  notWhat: "ଆପଣ ଯାହା ଖୋଜୁଛନ୍ତି, ତାହା ମିଳିଲା ନାହିଁ କି?",
+  browseAz: "A–Z ସୂଚୀ ଦେଖନ୍ତୁ",
+  photographs: { one: "{count}ଟି ଆଲୋକଚିତ୍ର", other: "{count}ଟି ଆଲୋକଚିତ୍ର" },
+  noneTitle: "“{query}” ସହିତ କିଛି ମେଳ ଖାଉନାହିଁ",
+  noneText: "ଅନ୍ୟ ଏକ ଶବ୍ଦରେ ସନ୍ଧାନ କରି ଦେଖନ୍ତୁ, କିମ୍ବା A–Z ସୂଚୀ ଦେଖନ୍ତୁ।",
+  noneTyped: "ଏହି ପ୍ରକାରର କିଛି ବି “{query}” ସହିତ ମେଳ ଖାଉନାହିଁ।",
+  allTypes: "ସମସ୍ତ ପ୍ରକାରରେ ସନ୍ଧାନ କରନ୍ତୁ",
+  latestNews: "ସର୍ବଶେଷ ସମାଚାର",
+  featuredProjects: "ନିର୍ବାଚିତ ପ୍ରକଳ୍ପ"
+};

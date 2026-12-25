@@ -252,5 +252,29 @@ export const as: Translation<typeof en> = {
     previous: "পূৰ্ববৰ্তী",
     next: "পৰৱৰ্তী",
     page: "পৃষ্ঠা {page}"
+  },
+  share: {
+    heading: "শ্বেয়াৰ কৰক",
+    on: "{name}-ত শ্বেয়াৰ কৰক (নতুন টেবত খোল খায়)",
+    email: "ইমেইলযোগে শ্বেয়াৰ কৰক",
+    copy: "লিংক কপি কৰক",
+    copied: "লিংক কপি কৰা হ’ল",
+    copyFailed: "লিংকটো কপি কৰিব পৰা নগ’ল",
+    copyFailedText: "ঠিকনা বাৰৰ পৰা ইয়াক কপি কৰক: {url}",
+    native: "কোনো এপৰ জৰিয়তে শ্বেয়াৰ কৰক"
+  },
+  lightbox: {
+    viewer: "সম্পূৰ্ণ স্ক্ৰীনত আলোকচিত্ৰ",
+    viewerOf: "{label}: সম্পূৰ্ণ স্ক্ৰীনত আলোকচিত্ৰ",
+    position: "{count}খনৰ ভিতৰত {n}",
+    announce: "{count}খন আলোকচিত্ৰৰ ভিতৰত আলোকচিত্ৰ {n}",
+    close: "বন্ধ কৰক",
+    previous: "পূৰ্ববৰ্তী আলোকচিত্ৰ",
+    next: "পৰৱৰ্তী আলোকচিত্ৰ"
+  },
+  retryAfter: {
+    seconds: { one: "{count} ছেকেণ্ড", other: "{count} ছেকেণ্ড" },
+    minutes: { one: "প্ৰায় {count} মিনিট", other: "প্ৰায় {count} মিনিট" },
+    hours: { one: "প্ৰায় {count} ঘণ্টা", other: "প্ৰায় {count} ঘণ্টা" }
   }
 };

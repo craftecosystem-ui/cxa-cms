@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const or: Translation<typeof en> = {
+  metaTitle: "ଗ୍ୟାଲେରୀ",
+  metaTitlePage: "ଗ୍ୟାଲେରୀ, ପୃଷ୍ଠା {page}",
+  metaTitleType: "{name}, ଗ୍ୟାଲେରୀ",
+  metaDescription: "କେନ୍ଦ୍ରର କର୍ମଶାଳା ଏବଂ କ୍ଷେତ୍ର-ଅଧ୍ୟୟନର ଆଲୋକଚିତ୍ର ଏବଂ ଫିଲ୍ମ, ଆଲବମରେ ସଜାଯାଇଛି।",
+  crumb: "ଗ୍ୟାଲେରୀ",
+  eyebrow: "ମାଧ୍ୟମ କେନ୍ଦ୍ର",
+  title: "ଗ୍ୟାଲେରୀ",
+  deck: "କେନ୍ଦ୍ରର କର୍ମଶାଳା ଏବଂ କ୍ଷେତ୍ର-ଅଧ୍ୟୟନର ଆଲୋକଚିତ୍ର ଏବଂ ଫିଲ୍ମ।",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "ଆଲବମ୍ ଫିଲ୍ଟର କରନ୍ତୁ",
+    type: "ଆଲବମର ପ୍ରକାର",
+    all: "ସମସ୍ତ ଆଲବମ୍",
+    year: "ବର୍ଷ",
+    allYears: "ସମସ୍ତ ବର୍ଷ"
+  },
+  listHeading: "ଆଲବମ୍",
+  showingAll: { one: "ଏକମାତ୍ର ଆଲବମଟି ଦେଖାଯାଉଛି", other: "ସମସ୍ତ {count}ଟି ଆଲବମ୍ ଦେଖାଯାଉଛି" },
+  showingRange: "{count}ଟି ଆଲବମ୍ ମଧ୍ୟରୁ {first}–{last} ଦେଖାଯାଉଛି",
+  photographs: { one: "{count}ଟି ଆଲୋକଚିତ୍ର", other: "{count}ଟି ଆଲୋକଚିତ୍ର" },
+  films: { one: "{count}ଟି ଫିଲ୍ମ", other: "{count}ଟି ଫିଲ୍ମ" },
+  video: "ଭିଡିଓ",
+  emptyTitle: "ପ୍ରଥମ ଆଲବମ୍ ଆସୁଛି",
+  emptyText: "ଆଲବମ୍ ପ୍ରକାଶିତ ହେବା ମାତ୍ରେ ଏଠାରେ ଦେଖାଯିବ।",
+  noMatchTitle: "ଏଠାରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଆଲବମ୍ ନାହିଁ",
+  noMatchText: "ଅନ୍ୟ ଏକ ପ୍ରକାର ବା ବର୍ଷ ବାଛି ଦେଖନ୍ତୁ।",
+  clear: "ସମସ୍ତ ଆଲବମ୍",
+  pastEndTitle: "ପୃଷ୍ଠା {page} ନାହିଁ",
+  firstPage: "ପ୍ରଥମ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ",
+  creditsLine: "ଏହି ୱେବସାଇଟର ପ୍ରତ୍ୟେକ ଆଲୋକଚିତ୍ରର ସୌଜନ୍ୟ ଉଲ୍ଲେଖ କରାଯାଇଛି।",
+  creditsAction: "ଆଲୋକଚିତ୍ର ସୌଜନ୍ୟ",
+  album: {
+    notFound: "ଆଲବମ୍ ମିଳିଲା ନାହିଁ",
+    eyebrow: "ଆଲବମ୍",
+    photographsOf: "{title} ଆଲବମର ଆଲୋକଚିତ୍ରଗୁଡ଼ିକ",
+    films: "ଫିଲ୍ମ",
+    filmOne: "{title} ଆଲବମର ଫିଲ୍ମ",
+    filmOf: "{title} ଆଲବମର {count}ଟି ଫିଲ୍ମ ମଧ୍ୟରୁ ଫିଲ୍ମ {n}",
+    openImage: "{count}ଟି ଆଲୋକଚିତ୍ର ମଧ୍ୟରୁ ଆଲୋକଚିତ୍ର {n} ଖୋଲନ୍ତୁ",
+    openImageDescribed: "{count}ଟି ଆଲୋକଚିତ୍ର ମଧ୍ୟରୁ ଆଲୋକଚିତ୍ର {n} ଖୋଲନ୍ତୁ: {text}",
+    stillAlt: "{title} ଆଲବମର {kind}ର ଏକ ସ୍ଥିରଚିତ୍ର",
+    photoAlt: "{title} ଆଲବମର ଏକ ଆଲୋକଚିତ୍ର",
+    kinds: {
+      video: "ଭିଡିଓ",
+      panorama: "360° ପାନୋରାମା",
+      tour: "ଭର୍ଚୁଆଲ ଭ୍ରମଣ"
+    },
+    emptyTitle: "ଆଲୋକଚିତ୍ର ଶୀଘ୍ର ଯୋଡ଼ାଯିବ",
+    emptyText: "ଯୋଡ଼ାଯିବା ମାତ୍ରେ ସେଗୁଡ଼ିକ ଏଠାରେ ଦେଖାଯିବ।",
+    about: "ଏହି ଆଲବମ୍ ବିଷୟରେ",
+    collection: "ସଂକଳନ",
+    place: "ସ୍ଥାନ",
+    date: "ତାରିଖ",
+    photographs: "ଆଲୋକଚିତ୍ର",
+    filmsCount: "ଫିଲ୍ମ",
+    credit: "ସୌଜନ୍ୟ",
+    tags: "ବିଷୟ",
+    allAlbums: "ସମସ୍ତ ଆଲବମ୍",
+    metaDescription: "{title} ଆଲବମରୁ {counted}"
+  }
+};

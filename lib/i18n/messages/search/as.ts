@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const as: Translation<typeof en> = {
+  metaTitle: "সন্ধান",
+  metaTitleQuery: "সন্ধান: {query}",
+  metaDescription: "কেন্দ্ৰৰ গৱেষণা, প্ৰকাশন, বাতৰি, অনুষ্ঠান, ব্যক্তিসকল আৰু কাৰুশিল্পৰ সংগ্ৰহত সন্ধান কৰক।",
+  metaDescriptionQuery: "ৱেবছাইটত “{query}”ৰ সৈতে মিলা সকলো বিষয়বস্তু।",
+  crumb: "সন্ধান",
+  eyebrow: "সন্ধান",
+  title: "ৱেবছাইটত সন্ধান কৰক",
+  deck: "কাৰুশিল্প, ব্যক্তি, প্ৰকাশন, অনুষ্ঠান আৰু পৃষ্ঠা।",
+  label: "ৱেবছাইটত সন্ধান কৰক",
+  placeholder: "কোনো কাৰুশিল্প, ব্যক্তি, প্ৰকাশন, স্থান…",
+  submit: "সন্ধান কৰক",
+  filterLabel: "ফলাফলৰ প্ৰকাৰ",
+  all: "সকলো",
+  facets: {
+    page: "পৃষ্ঠা",
+    person: "ব্যক্তিসকল",
+    researchArea: "গৱেষণা",
+    project: "প্ৰকল্প",
+    publication: "প্ৰকাশন",
+    post: "বাতৰি",
+    event: "অনুষ্ঠান",
+    craft: "কাৰুশিল্প",
+    album: "এলবাম",
+    file: "ফাইল",
+    content: "অন্যান্য"
+  },
+  types: {
+    page: "পৃষ্ঠা",
+    person: "ব্যক্তি",
+    researchArea: "গৱেষণাৰ ক্ষেত্ৰ",
+    project: "প্ৰকল্প",
+    publication: "প্ৰকাশন",
+    post: "বাতৰি",
+    event: "অনুষ্ঠান",
+    craft: "কাৰুশিল্প",
+    album: "এলবাম",
+    file: "ফাইল",
+    content: "বিষয়বস্তু"
+  },
+  results: { one: "“{query}”ৰ বাবে {count}টা ফলাফল", other: "“{query}”ৰ বাবে {count}টা ফলাফল" },
+  resultsHeading: "ফলাফল",
+  showingAll: { one: "একমাত্ৰ ফলাফলটো দেখুওৱা হৈছে।", other: "সকলো {count}টা ফলাফল দেখুওৱা হৈছে।" },
+  showingFirst: "{count}টাৰ ভিতৰত প্ৰথম {shown}টা দেখুওৱা হৈছে। তালিকাখন সৰু কৰিবলৈ আৰু এটা শব্দ যোগ কৰক।",
+  notWhat: "যি বিচাৰিছে, সেয়া পোৱা নাই নেকি?",
+  browseAz: "A–Z সূচী চাওক",
+  photographs: { one: "{count}খন আলোকচিত্ৰ", other: "{count}খন আলোকচিত্ৰ" },
+  noneTitle: "“{query}”ৰ সৈতে একো মিলা নাই",
+  noneText: "আন এটা শব্দেৰে সন্ধান কৰি চাওক, বা A–Z সূচী চাওক।",
+  noneTyped: "এই প্ৰকাৰৰ একোৱেই “{query}”ৰ সৈতে মিলা নাই।",
+  allTypes: "সকলো প্ৰকাৰত সন্ধান কৰক",
+  latestNews: "শেহতীয়া বাতৰি",
+  featuredProjects: "নিৰ্বাচিত প্ৰকল্প"
+};
