@@ -76,7 +76,7 @@ export const brx: Translation<typeof en> = {
       "/a-z": "A–Z फारि",
       "/accessibility": "बाहायनो गोरलैथि",
       "/credits": "सावगारिनि साबायखर",
-      "/privacy": "आन्दोथि"
+      "/privacy": "प्राइभेसि"
     },
     allRightsReserved: "गासैबो मोनथाइ थिखानाय।",
     builtInHouse: "मिरुनि गेजेरावनो बानायनाय आरो सम्भालनाय।",

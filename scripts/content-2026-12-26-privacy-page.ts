@@ -246,7 +246,10 @@ const SECTIONS: readonly WantedSection[] = [
     p(
       "If you are not satisfied with the Centre's answer, you can take the matter to the Data Protection Board of India."
     ),
-    p("This page changes when the site changes what it collects. " + LAST_UPDATED)
+    p("This page changes when the site changes what it collects. " + LAST_UPDATED),
+    p(
+      "This notice is also published in other languages. If a translation differs from this English text, the English text applies."
+    )
   )
 ];
 

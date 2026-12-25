@@ -12,7 +12,7 @@ export const te: Translation<typeof en> = {
       understand: "గ్రహించు",
       discover: "వెతుకు",
       create: "సృజించు",
-      connect: "కలుపు"
+      connect: "జోడించు"
     }
   }
 };

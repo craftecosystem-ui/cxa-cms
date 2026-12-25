@@ -10,7 +10,7 @@ export const ml: Translation<typeof en> = {
     aims: {
       preserve: "രക്ഷിക്കൂ",
       understand: "അറിയൂ",
-      discover: "തിരയൂ",
+      discover: "തേടൂ",
       create: "മെനയൂ",
       connect: "ചേർക്കൂ"
     }

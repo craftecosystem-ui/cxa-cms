@@ -12,7 +12,7 @@ export const brx: Translation<typeof en> = {
       understand: "बुजि",
       discover: "नागिर",
       create: "सोरजि",
-      connect: "फोनांजाब"
+      connect: "नांजाब"
     }
   }
 };

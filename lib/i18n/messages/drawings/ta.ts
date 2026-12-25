@@ -8,11 +8,11 @@ export const ta: Translation<typeof en> = {
     inscription: "{name} · {institute} · ",
     institute: "கரக்பூர் ஐஐடி",
     aims: {
-      preserve: "பாதுகாக்க",
-      understand: "அறிக",
-      discover: "தேடுக",
-      create: "புனைக",
-      connect: "இணைக்க"
+      preserve: "பாதுகா",
+      understand: "அறி",
+      discover: "தேடு",
+      create: "ஆக்கு",
+      connect: "இணை"
     }
   }
 };
