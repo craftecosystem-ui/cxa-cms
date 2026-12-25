@@ -607,8 +607,8 @@ a withdrawn publication appears to resolve.
 This shipped once — a `loading.tsx` at the `(site)` group root meant every missing person, project,
 publication, article, event, album and craft returned 200 with 404 content.
 
-- The only `loading.tsx` under `app/(site)/` is `search/loading.tsx`. Its header carries the full
-  explanation.
+- There is no `loading.tsx` under `app/(site)/`. Search had one until the redesign; its skeleton did not
+  match the page it stood in for, so the swap moved the page, and the query is one indexed statement.
 - Segments that call `notFound()` themselves include the feature-flag gates on `/events`, `/gallery`
   and `/craft-explorer` — a flag that gates a surface gates its pages too.
 - **Instead**, put an explicit `<Suspense>` *inside* the page around the slow part only, and make the

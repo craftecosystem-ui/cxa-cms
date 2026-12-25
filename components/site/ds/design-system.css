@@ -2686,7 +2686,60 @@
   }
 
   .ds-reslist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
     border-block-end: 1px solid var(--ds-line);
+  }
+
+  .ds-res:hover .ds-res-title,
+  .ds-res:focus-visible .ds-res-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .ds-res:focus-visible {
+    outline: 2px solid var(--ds-focus);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .ds-res-body {
+    min-width: 0;
+  }
+
+  .ds-res-path {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-res-title {
+    margin: 0;
+  }
+
+  .ds-res-foot {
+    margin-block-start: 32px;
+  }
+
+  .ds-res-group {
+    margin-block-start: 56px;
+  }
+
+  .ds-res-group:first-child {
+    margin-block-start: 0;
+  }
+
+  .ds-res-group .ds-group-h {
+    margin-block-end: 8px;
+  }
+
+  .ds-search-page {
+    margin-block-start: 32px;
+  }
+
+  .ds-band.is-after-hero.is-flush {
+    padding-block-start: 8px;
   }
 
   .ds-cms-callout {

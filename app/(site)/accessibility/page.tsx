@@ -17,6 +17,8 @@ import { PageHero } from "@/components/site/PageHero";
 import { LanguagePicker } from "@/components/site/LanguagePicker";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { PREFIXED_LOCALES, languageList } from "@/lib/i18n/locales";
+import { englishFallback, getMessages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -147,6 +149,8 @@ function titleOf(id: SectionId): string {
 }
 
 export default function AccessibilityPage() {
+  const languageCookie = getMessages().accessibility.languages.cookie;
+  const languageCookieLang = englishFallback(getRequestLocale(), "accessibility.languages.cookie");
   return (
     <>
       <PageHero
@@ -428,9 +432,8 @@ export default function AccessibilityPage() {
               The <strong>Accessibility</strong> control in the floating bar at the top of every page
               opens with a Language section: type a language&rsquo;s name, in English or in its own
               script, and choose it to open the same page in that language. The list below is the same
-              one. The choice is kept in this browser, so an English address you visit later opens in
-              that language; choosing English ends that. Text not yet translated is shown in English, and
-              a line at the top of the page says so.
+              one. <span lang={languageCookieLang}>{languageCookie}</span> Choosing English ends that. Text
+              not yet translated is shown in English, and a line at the top of the page says so.
             </p>
             {/* The menu's own picker, so both offer the same languages and both remember the choice. */}
             <LanguagePicker note className="mt-6 max-w-md" />
