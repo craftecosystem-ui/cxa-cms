@@ -776,6 +776,14 @@
     text-decoration: none;
   }
 
+  button.ds-pick-opt {
+    inline-size: 100%;
+    border: 0;
+    background: none;
+    text-align: start;
+    cursor: pointer;
+  }
+
   .ds-pick-opt:hover {
     background: color-mix(in srgb, var(--ds-ink) 6%, transparent);
   }
@@ -791,6 +799,10 @@
 
   .ds-pick-opt .ds-ic {
     color: var(--ds-act);
+  }
+
+  .ds-citer .ds-cite-bar {
+    flex-wrap: wrap;
   }
 
   .ds-cite-choose {
@@ -1063,6 +1075,25 @@
   .ds-cbx input:focus-visible + .ds-box {
     outline: 3px solid var(--ds-focus);
     outline-offset: 2px;
+  }
+
+  .ds-selw {
+    position: relative;
+    display: block;
+  }
+
+  .ds-selw select {
+    padding-inline-end: 44px;
+    cursor: pointer;
+  }
+
+  .ds-selw .ds-ic {
+    position: absolute;
+    inset-inline-end: 16px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--ds-muted);
   }
 
   .ds-search-box {
@@ -2192,9 +2223,12 @@
 
   .ds-cite-bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-end;
     gap: 12px;
+  }
+
+  .ds-cite-bar .ds-cite-style {
+    width: 220px;
   }
 
   .ds-cite-bar .ds-btn {
@@ -2203,6 +2237,16 @@
 
   .ds-citer .ds-cite {
     display: none;
+  }
+
+  .ds-citer:not(:has(option:checked)) .ds-cite-pane:first-child .ds-cite,
+  .ds-citer:has(option:nth-child(1):checked) .ds-cite-pane:nth-child(1) .ds-cite,
+  .ds-citer:has(option:nth-child(2):checked) .ds-cite-pane:nth-child(2) .ds-cite,
+  .ds-citer:has(option:nth-child(3):checked) .ds-cite-pane:nth-child(3) .ds-cite,
+  .ds-citer:has(option:nth-child(4):checked) .ds-cite-pane:nth-child(4) .ds-cite,
+  .ds-citer:has(option:nth-child(5):checked) .ds-cite-pane:nth-child(5) .ds-cite,
+  .ds-citer:has(option:nth-child(6):checked) .ds-cite-pane:nth-child(6) .ds-cite {
+    display: block;
   }
 
   .ds-pubx {
@@ -5504,6 +5548,11 @@
       inset-block-start: -170px;
       width: 520px;
       height: 520px;
+    }
+
+    .ds-cite-bar .ds-cite-style {
+      flex: 1;
+      width: auto;
     }
 
     .ds-dc {

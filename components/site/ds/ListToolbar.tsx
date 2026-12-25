@@ -62,8 +62,8 @@ function hrefWith(action: string, params: Readonly<Record<string, string>>, name
 }
 
 function chosenValue(group: ToolbarGroupBase): string | null {
-  if (group.options.some((option) => option.value === group.value)) return group.value;
-  return group.noAll ? (group.options[0]?.value ?? null) : null;
+  if (!group.noAll || group.options.some((option) => option.value === group.value)) return group.value;
+  return group.options[0]?.value ?? null;
 }
 
 function Chips({ group, action, params, count }: { group: ToolbarChips; action: string; params: Readonly<Record<string, string>>; count: (value: number) => string }) {
