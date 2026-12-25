@@ -32,7 +32,9 @@ export const en = {
     emptyFiltered: "No people match these filters",
     emptyFilteredText: "Try a shorter search, or clear the filters to see the whole directory.",
     empty: "No profiles have been published yet",
-    emptyText: "People appear here as soon as their profiles are published."
+    emptyText: "People appear here as soon as their profiles are published.",
+    office: "Office of DC, Handicrafts",
+    viewProfile: "View profile"
   },
   person: {
     notFound: "Profile not found",
