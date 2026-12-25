@@ -144,6 +144,8 @@ const ENTRIES: readonly Entry[] = [
   ["A–Z index", "A–Z सूची", "A–Z সূচি"],
   ["Photography credits", "छायाचित्र साभार", "আলোকচিত্র-সৌজন্য"],
   ["Newsletter", "न्यूज़लेटर", "নিউজলেটার"],
+  ["The Centre", "केंद्र", "কেন্দ্র"],
+  ["Archive and news", "संग्रह और समाचार", "সংগ্রহ ও সংবাদ"],
   [
     "Documenting and disseminating craft information and solving artisan problems using a human-driven approach, grounded technology and AI-driven solutions.",
     "मानव-संचालित दृष्टिकोण, ज़मीनी प्रौद्योगिकी और एआई-संचालित समाधानों के माध्यम से शिल्प संबंधी जानकारी का प्रलेखन और प्रसार, तथा कारीगरों की समस्याओं का समाधान।",

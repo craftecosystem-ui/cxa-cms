@@ -10,6 +10,7 @@ import { ArrowRight, ArrowUpRight, FlaskConical } from "lucide-react";
 
 import { RichText } from "@/components/RichText";
 import { AreaCountPills } from "@/components/site/ds/AreaCountPills";
+import { personInitials } from "@/components/site/PersonCard";
 import { MediaFrame } from "@/components/site/ds/MediaFrame";
 import { StageHero } from "@/components/site/ds/NightStage";
 import { SectionHead } from "@/components/site/ds/SectionHead";
@@ -307,18 +308,24 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
                   <li key={person.id}>
                     <Link className="ds-pcard" href={localizeHref(`/people/${person.slug}`, locale)}>
                       <div className="ds-media ds-a34">
-                        <MediaImage
-                          media={person.photo}
-                          picture={pictureFromMap(
-                            person.photoId,
-                            personFramings[index],
-                            withBaseAsset(framingMedia, person.photoId, person.photo)
-                          )}
-                          aspect="none"
-                          rounded="none"
-                          sizes="(max-width: 700px) 50vw, 200px"
-                          alt=""
-                        />
+                        {person.photo ? (
+                          <MediaImage
+                            media={person.photo}
+                            picture={pictureFromMap(
+                              person.photoId,
+                              personFramings[index],
+                              withBaseAsset(framingMedia, person.photoId, person.photo)
+                            )}
+                            aspect="none"
+                            rounded="none"
+                            sizes="(max-width: 700px) 50vw, 200px"
+                            alt=""
+                          />
+                        ) : (
+                          <span aria-hidden="true" className="ds-pcard-ini">
+                            {personInitials(person.name)}
+                          </span>
+                        )}
                       </div>
                       <div className="ds-stack ds-g4">
                         <h3 className="ds-nm">{person.name}</h3>
