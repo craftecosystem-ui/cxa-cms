@@ -66,7 +66,6 @@ export const mai: Translation<typeof en> = {
     honeypot: "एहि फील्डकेँ खाली छोड़ू",
     sending: "पठाओल जा रहल अछि…",
     submit: "संदेश पठाउ",
-    privacy: "अहाँक जानकारीक उपयोग मात्र एहि पूछताछक उत्तर देबाक लेल कएल जाइत अछि।",
     detailsTitle: "संपर्क विवरण",
     errors: {
       nameRequired: "कृपया अपन नाम बताउ।",

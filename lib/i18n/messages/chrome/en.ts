@@ -73,7 +73,8 @@ export const en = {
     reference: {
       "/a-z": "A–Z index",
       "/accessibility": "Accessibility",
-      "/credits": "Photography credits"
+      "/credits": "Photography credits",
+      "/privacy": "Privacy"
     },
     allRightsReserved: "All rights reserved.",
     builtInHouse: "Built and maintained in-house.",
@@ -115,7 +116,7 @@ export const en = {
       "Nothing will be sent to you until you open that link, and the link works for three days. If it does not arrive, signing up again is safe — it never creates a second subscription.",
     emailLabel: "Email address",
     required: "(required)",
-    emailHelp: "The only thing it is used for. It is not passed to anybody.",
+    emailHelp: "Used only for the newsletter. Never sold, and shared only with the services that run and send it.",
     emailPlaceholder: "you@example.org",
     submitting: "Signing up…",
     submit: "Send me the newsletter",

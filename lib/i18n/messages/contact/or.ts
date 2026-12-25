@@ -66,7 +66,6 @@ export const or: Translation<typeof en> = {
     honeypot: "ଏହି ଘରଟି ଖାଲି ରଖନ୍ତୁ",
     sending: "ପଠାଯାଉଛି…",
     submit: "ବାର୍ତ୍ତା ପଠାନ୍ତୁ",
-    privacy: "ଆପଣଙ୍କ ତଥ୍ୟ କେବଳ ଏହି ପଚାରଉଚାରର ଉତ୍ତର ଦେବା ପାଇଁ ବ୍ୟବହୃତ ହୁଏ, ଅନ୍ୟ କୌଣସି କାମରେ ନୁହେଁ।",
     detailsTitle: "ଯୋଗାଯୋଗ ବିବରଣୀ",
     errors: {
       nameRequired: "ଦୟାକରି ଆପଣଙ୍କ ନାମ ଜଣାନ୍ତୁ।",

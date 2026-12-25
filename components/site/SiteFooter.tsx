@@ -76,7 +76,8 @@ export function SiteFooter({
   const reference: FooterLink[] = [
     ...REFERENCE_LINKS.map((link) => ({
       href: localizeHref(link.href, locale),
-      label: referenceLabels[link.href] ?? link.label
+      label: referenceLabels[link.href] ?? link.label,
+      lang: lang(`chrome.footer.reference.${link.href}` as MessageKey)
     })),
     { href: localizeHref("/contact", locale), label: t.footer.contact }
   ];

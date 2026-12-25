@@ -1900,6 +1900,17 @@
     border-radius: 14px;
   }
 
+  .ds-pcard-ini {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 800 2.5rem/1 var(--ds-sans);
+    letter-spacing: -0.02em;
+    color: var(--ds-muted);
+  }
+
   .ds-nm {
     font: 800 1.0625rem/1.25 var(--ds-sans);
     letter-spacing: -0.01em;
@@ -4441,6 +4452,11 @@
       animation-delay: 0.36s;
     }
 
+    :root[data-theme]:not([data-reduced-motion="true"]) .ds-anim .ds-ph-media.ds-settle {
+      animation-name: ds-settle-in-place;
+      animation-delay: 0s;
+    }
+
     :root[data-theme]:not([data-reduced-motion="true"]) .ds-anim .ds-after-h1 {
       animation: ds-rise 0.9s var(--ds-ease) 0.2s both;
     }
@@ -4482,6 +4498,15 @@
     }
   }
 
+  @keyframes ds-settle-in-place {
+    from {
+      transform: scale(1.04);
+    }
+    to {
+      transform: none;
+    }
+  }
+
   @keyframes ds-settle {
     from {
       opacity: 0;
@@ -4503,6 +4528,26 @@
   @media (max-width: 700px) {
     .ds-logos {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    :is(.ds-btn, .ds-badge) {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+
+    .ds-btn {
+      flex-shrink: 1;
+      padding-block: 12px;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .ds-badge {
+      height: auto;
+      min-height: 26px;
+      padding-block: 4px;
+      line-height: 1.25;
     }
 
     .ds-nl.is-inline {

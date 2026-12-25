@@ -192,6 +192,60 @@ page moves to PUBLISHED in the studio and the search index at 03:29 UTC. Public 
 `publishAt` and `unpublishAt` with the clock on every read, so nothing goes live early or stays up
 late meanwhile; only the studio, search and the cached pages lag.
 
+### Personal data the Privacy page discloses but the code does not yet limit — opened 2026-12-25
+
+The Privacy page (`/privacy`, published by `scripts/content-2026-12-26-privacy-page.ts`, editable in the
+studio) says what the site keeps today, including where nothing is deleted. Each item below is
+next-release work. When one closes, change the page's words in the same release and move the item out
+of *Open*.
+
+1. **Newsletter "erase" keeps the data.** Studio → Subscribers → Erase (`eraseSubscriber`,
+   `app/studio/subscribers/page.tsx`) only sets `deletedAt`. The address, `emailKey`, `ipAddress`,
+   `userAgent` and the consent record stay on the row, and `newsletter_deliveries` keeps `emailKey`.
+   Unsubscribed and never-confirmed rows are kept with no limit. Clears it: an erase that clears the
+   personal columns, keeping at most the keyed `emailKey` that stops a later import adding the address
+   back, the same for its deliveries; an owner-set period for which an unsubscribed row keeps its consent
+   evidence; and a purge-cron step that removes sign-ups never confirmed once their 72-hour link has long
+   expired.
+2. **Contact messages and event registrations are kept with no limit.** Messages leave only by hand
+   (recycle bin, then purge). A single registration cannot be deleted, only cancelled; registrations go
+   only when their event is purged from the recycle bin
+   (`app/api/studio/events/[id]/route.ts`). Clears it: an owner-set retention period for each, applied by
+   the purge cron, and a delete action for one registration and its certificate.
+3. **The audit log's personal fields.** Each contact message, event registration and refused sign-in
+   writes the visitor's name or typed address, internet address and browser into `audit_logs`, which
+   nothing deletes and the nightly archive copies. How long the audit log lives is an owner decision
+   (`docs/AUDIT-PRIVACY.md`, 2026-10-10: real addresses kept and shown). Clears it: that decision for rows
+   about members of the public, then either labels without the address for public submissions (the
+   newsletter sign-up already writes no audit entry) or a redaction of those fields after a set period,
+   applied to the archive as well. `AUDIT-PRIVACY.md` §4 mentions a "90-day retention purge" of
+   `access_logs`; no such purge exists (item 4).
+4. **The request log and its archive never expire.** No `access_logs` row is ever deleted:
+   `ACCESS_LOG_RETENTION_DAYS` (default 180, floor 90 from the hosting undertaking, `lib/env.ts`) only
+   bounds the archiver's scan, and the S3 copies under `files/logs/` have no expiry rule (`OPERATIONS.md`
+   §3 forbids one under 90 days). Clears it: a purge-cron step that deletes `access_logs` rows older than
+   the window once the archive holds their day, and an S3 lifecycle rule that expires `files/logs/` objects
+   after the same window (the audit source only if item 3 decides so).
+5. **Search terms are kept with no limit.** `logSearch` (`lib/search/query.ts`) stores each public search
+   by day, with its text and result count, and nothing deletes it. A visitor can type a name, an email
+   address or a phone number. Clears it: a retention window applied by the purge cron, sized to what the
+   analytics screen shows, and dropping queries shaped like an email address or a phone number before they
+   are stored.
+6. **No age check.** The newsletter, the contact form and event registration do not ask anyone's age; the
+   page asks under-18s to involve a parent or guardian. Clears it: an owner decision on whether these forms
+   need verifiable consent from a parent or guardian, and if so an age question and a guardian-consent
+   path on each.
+7. **No grievance officer or response time.** Requests and complaints reach the Centre's Gmail inbox and
+   are handled by hand; the page names no officer or role and promises no reply time, and a visitor
+   cannot see or export what the site holds about them. Clears it: the owner naming a role and a reply
+   time for the page; optionally an institutional mailbox instead of Gmail; and a studio view that finds
+   everything held for one address (subscriber row, messages, registrations, audit rows) to answer access
+   and erasure requests.
+8. **SES click tracking is unverified.** The page says the newsletter's links are not rewritten to count
+   clicks. The code writes them verbatim, but a configuration set with open or click tracking switched on
+   would rewrite them (`DEPLOYMENT.md` §1.9 says never to switch it on). Clears it: one read-only check of
+   production's `SES_CONFIGURATION_SET` (its tracking options and event destinations), recorded here.
+
 ---
 
 ## What was wrong, and what now prevents it recurring

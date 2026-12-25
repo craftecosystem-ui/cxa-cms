@@ -66,7 +66,6 @@ export const ks: Translation<typeof en> = {
     honeypot: "یہِ خانہٕ تھٲوِو خٲلی",
     sending: "سوزان…",
     submit: "پٲغام سوزِو",
-    privacy: "یِم تفصیلات چھےٚ صِرف یتھ سوالس جواب دِنہٕ خٲطرٕ استعمال گژھان، بیٚیہِ کینٛہہ نہٕ۔",
     detailsTitle: "رٲبطہٕ تفصیلات",
     errors: {
       nameRequired: "اسہِ ونِو زِ تُہؠ کُس چھِو۔",

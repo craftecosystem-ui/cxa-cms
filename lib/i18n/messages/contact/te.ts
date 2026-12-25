@@ -65,7 +65,6 @@ export const te: Translation<typeof en> = {
     honeypot: "ఈ ఖాళీని నింపకండి",
     sending: "పంపుతున్నాం…",
     submit: "సందేశం పంపండి",
-    privacy: "మీ వివరాలను ఈ విచారణకు సమాధానం ఇవ్వడానికి మాత్రమే ఉపయోగిస్తాం.",
     detailsTitle: "సంప్రదింపు వివరాలు",
     errors: {
       nameRequired: "మీ పేరు తెలియజేయండి.",

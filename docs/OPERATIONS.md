@@ -697,10 +697,21 @@ job changes the subject, and the role then refuses it.
       ⚠ **From here on, rolling the handover back needs `--discard N`**, where N is every craft with a
       family: 26 once this step has run on production's crafts (Dabu and step 6's 25), more if crafts
       have been added since. See *The way back*.
-   8. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
+   8. `npx tsx scripts/content-2026-12-26-privacy-page.ts`: the Privacy page at `/privacy`, which the
+      footer's reference row links to. It publishes the page as a system page, editable in the studio;
+      an existing page at that address, or a redirect from it, is reported and left alone. The footer
+      link shows a missing page until this has run.
+   9. `npx tsx scripts/content-2026-12-26-footer-menu.ts`: the footer menu in the two groups the
+      redesigned footer shows, *The Centre* (About, Research areas, Projects, People, Publications) and
+      *Archive and news* (Craft Explorer, Gallery, Newsroom, Events, Newsletter). Contact leaves the menu,
+      since the footer's contact column and its reference row both link it. It changes the footer only
+      while the menu still reads as production's six links; a menu edited in the studio since is reported
+      and left alone. It writes one audit entry, *Site menus*, as a studio save does. It comes before
+      step 10, which translates the two group titles.
+  10. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
       script**: it translates the English every step above leaves, and run earlier it would translate
       English that is about to change, rows that would never be shown.
-   9. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
+  11. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
       shows both jobs scheduled and answering 2xx.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing

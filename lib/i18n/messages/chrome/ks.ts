@@ -119,7 +119,6 @@ export const ks: Translation<typeof en> = {
       "یہِ واتہِ نہٕ، تیٚلہِ چھُ دوبارٕ سائن اَپ کرُن محفوظ — امہِ سٟتؠ چھُنہٕ زانٛہہ دوٚیِم اندراج بنان۔",
     emailLabel: "ای میل پتہٕ",
     required: "(لٲزمی)",
-    emailHelp: "یہِ چھُ صِرف امہِ خٲطرٕ استعمال کرنہٕ یِوان۔ یہِ چھُنہٕ کٲنٛسہِ دِنہٕ یِوان۔",
     emailPlaceholder: "you@example.org",
     submitting: "سائن اَپ گژھان…",
     submit: "مےٚ سوزِو نیوز لیٹر",

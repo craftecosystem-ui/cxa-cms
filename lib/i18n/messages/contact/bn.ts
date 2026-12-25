@@ -66,7 +66,6 @@ export const bn: Translation<typeof en> = {
     honeypot: "এই ঘরটি ফাঁকা রাখুন",
     sending: "পাঠানো হচ্ছে…",
     submit: "বার্তা পাঠান",
-    privacy: "আপনার তথ্য কেবল এই জিজ্ঞাসার উত্তর দিতেই ব্যবহার করা হয়।",
     detailsTitle: "যোগাযোগের তথ্য",
     errors: {
       nameRequired: "অনুগ্রহ করে আপনার নাম লিখুন।",
