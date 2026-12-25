@@ -1337,10 +1337,11 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
 - Dates and lists go through `dateFormat` and `listParts` (`lib/i18n/format.ts`), never a bare `Intl` call.
   Where the runtime has data for a language only in another script, they put the page's own script back:
   Node resolves `mni-Mtei` to Manipuri in Bengali script, so Manipuri months are Manipuri Wikipedia's
-  Meetei Mayek names, and Manipuri, Santali and Maithili lists end with the catalogue's own word for
-  "and". `npm run formats-check` (`scripts/formats-check.ts`, in CI after the rings check) formats a date,
-  a range, a count and a list in every language and fails on any letter outside the language's script or
-  any digit other than 0–9.
+  Meetei Mayek names. Where ICU's "and" or "or" is another language's, a list ends with the catalogue's
+  own word, before the last item or, in Sanskrit, after it ("A, B, C वा"); Urdu, Kashmiri and Sindhi dates
+  and lists take the Arabic comma. `npm run formats-check` (`scripts/formats-check.ts`, in CI after the
+  rings check) formats dates, a count and both kinds of list in every language and fails on any letter
+  outside the language's script, any digit other than 0–9, or an ASCII comma in Arabic script.
 - The Centre's name stays in English in every language; no Hindi or Bengali form appears on the
   Centre's or IIT Kharagpur's own materials.
 

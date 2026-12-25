@@ -62,12 +62,21 @@ const OWN_MONTHS: Partial<Record<LanguageCode, readonly string[]>> = {
 /**
  * The word before a list's last item, where ICU's is in another script or another language. For "and",
  * Manipuri falls back to Bengali script, Santali to English, and Maithili's data has the Hindi और; for
- * "or", eight languages fall back to the English word. Each is the word the language's catalogue uses
+ * "or", seven languages fall back to the English word. Each is the word the language's catalogue uses
  * in its own lists ("crafts, places or materials").
  */
 const OWN_WORD: Record<"conjunction" | "disjunction", Partial<Record<LanguageCode, string>>> = {
   conjunction: { mai: "आ", mni: "ꯑꯃꯁꯨꯡ", sat: "ᱟᱨ" },
-  disjunction: { brx: "एबा", doi: "जां", ks: "یا", mai: "वा", mni: "ꯅꯠꯇ꯭ꯔꯒ", sa: "वा", sat: "ᱥᱮ" }
+  disjunction: { brx: "एबा", doi: "जां", ks: "یا", mai: "वा", mni: "ꯅꯠꯇ꯭ꯔꯒ", sat: "ᱥᱮ" }
+};
+
+/**
+ * The word that follows a list's last item instead of preceding it. Sanskrit's catalogue lists as
+ * "हस्तकलाः, स्थानानि, सामग्रीः वा": every item takes a comma, and वा closes the list.
+ */
+const AFTER_LAST: Record<"conjunction" | "disjunction", Partial<Record<LanguageCode, string>>> = {
+  conjunction: {},
+  disjunction: { sa: "वा" }
 };
 
 /** What the site asks of a date format: one date, or a range of two. */
@@ -127,7 +136,8 @@ export function dateFormat(locale: LanguageCode, options: Intl.DateTimeFormatOpt
 
 /**
  * A list of items joined as the language joins them, "A, B and C" or "A, B or C", with its own word
- * where ICU has none (`OWN_WORD`), which goes into Indian English's pattern. A language written in Arabic
+ * where ICU has none (`OWN_WORD`, or `AFTER_LAST` where the word closes the list), which goes into
+ * Indian English's pattern. A language written in Arabic
  * script takes the Arabic comma, as its catalogue does; Sindhi's ICU "or" pattern has ",".
  */
 export function listParts(
@@ -135,6 +145,14 @@ export function listParts(
   items: readonly string[],
   type: "conjunction" | "disjunction" = "conjunction"
 ): { type: "element" | "literal"; value: string }[] {
+  const after = AFTER_LAST[type][locale];
+  if (after) {
+    return items.flatMap((item, index) => [
+      ...(index > 0 ? [{ type: "literal" as const, value: ", " }] : []),
+      { type: "element" as const, value: item },
+      ...(index === items.length - 1 && items.length > 1 ? [{ type: "literal" as const, value: ` ${after}` }] : [])
+    ]);
+  }
   const word = OWN_WORD[type][locale];
   const arabic = LANGUAGES[locale].script === "Arab";
   const parts = new Intl.ListFormat(word ? ["en-IN"] : intlLocales(locale), { type, style: "long" }).formatToParts(items);
