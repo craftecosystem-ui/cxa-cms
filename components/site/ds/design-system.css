@@ -685,6 +685,44 @@
     opacity: 0.7;
   }
 
+  .ds-seg .ds-chip {
+    position: relative;
+  }
+
+  .ds-seg .ds-chip:has(> input:checked) {
+    background: var(--ds-ink);
+    border-color: var(--ds-ink);
+    color: var(--ds-bg);
+  }
+
+  .ds-seg .ds-chip:has(> input:focus-visible) {
+    outline: 3px solid var(--ds-focus);
+    outline-offset: 2px;
+  }
+
+  .ds-speed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .ds-speed .ds-chip {
+    min-inline-size: 56px;
+    justify-content: center;
+    padding-inline: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (forced-colors: active) {
+    .ds-seg .ds-chip:has(> input:checked) {
+      forced-color-adjust: none;
+      background: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+  }
+
   .ds-card {
     background: var(--ds-card);
     border-radius: 16px;
