@@ -41,7 +41,6 @@ export const bn: Translation<typeof en> = {
     remove: "এই ফিল্টারটি সরান",
     clear: "ফিল্টার সরান"
   },
-  bibtexAll: "সব {count}টির BibTeX",
   bibtexFirst: "প্রথম {count}টির BibTeX",
   allHeading: "সব প্রকাশনা",
   yearCount: { one: "{count}টি প্রকাশনা", other: "{count}টি প্রকাশনা" },

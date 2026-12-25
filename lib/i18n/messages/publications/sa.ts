@@ -41,7 +41,6 @@ export const sa: Translation<typeof en> = {
     remove: "इमं फिल्टरम् अपाकरोतु",
     clear: "फिल्टरान् अपाकरोतु"
   },
-  bibtexAll: "सर्वेषां BibTeX ({count})",
   bibtexFirst: "प्रथमानां BibTeX ({count})",
   allHeading: "सर्वाणि प्रकाशनानि",
   yearCount: { one: "प्रकाशन-सङ्ख्या: {count}", other: "प्रकाशन-सङ्ख्या: {count}" },

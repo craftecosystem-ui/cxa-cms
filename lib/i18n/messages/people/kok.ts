@@ -56,7 +56,6 @@ export const kok: Translation<typeof en> = {
       one: "{name} लेखक आशिल्लें {count} प्रकाशन.",
       other: "{name} लेखक आशिल्लीं {count} प्रकाशनां."
     },
-    publicationsAll: "प्रकाशनांच्या वळेरेंत सगळीं {count}",
     publicationsShown: "ही वळेरी {count} पैकीं सगळ्यांत नवीं {shown} दाखयता.",
     publicationsEvery: "{name} हांचीं सगळीं प्रकाशनां पळयात",
     view: "पळयात",

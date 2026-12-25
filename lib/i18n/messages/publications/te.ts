@@ -41,7 +41,6 @@ export const te: Translation<typeof en> = {
     remove: "ఈ ఫిల్టర్‌ను తొలగించండి",
     clear: "ఫిల్టర్లను తొలగించండి"
   },
-  bibtexAll: "అన్ని ప్రచురణలకు BibTeX ({count})",
   bibtexFirst: "మొదటి {count} ప్రచురణలకు BibTeX",
   allHeading: "అన్ని ప్రచురణలు",
   yearCount: { one: "{count} ప్రచురణ", other: "{count} ప్రచురణలు" },

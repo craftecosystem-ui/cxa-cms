@@ -751,7 +751,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
               }
               link={{
                 href: publicationsHref,
-                label: fill(text.publicationsAll, { count: formatCount(locale, publicationCount) })
+                label: plural(locale, text.publicationsAll, publicationCount)
               }}
             />
 

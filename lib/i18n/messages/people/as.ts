@@ -56,7 +56,6 @@ export const as: Translation<typeof en> = {
       one: "{count}টা প্ৰকাশন, য’ত {name} এগৰাকী লেখক।",
       other: "{count}টা প্ৰকাশন, য’ত {name} এগৰাকী লেখক।"
     },
-    publicationsAll: "প্ৰকাশনৰ সূচীত সকলো {count}টা",
     publicationsShown: "এই তালিকাত {count}টাৰ ভিতৰত আটাইতকৈ শেহতীয়া {shown}টা দেখুওৱা হৈছে।",
     publicationsEvery: "{name}-ৰ সকলো প্ৰকাশন চাওক",
     view: "চাওক",

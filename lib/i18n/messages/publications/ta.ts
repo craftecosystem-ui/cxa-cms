@@ -41,7 +41,6 @@ export const ta: Translation<typeof en> = {
     remove: "இந்த வடிகட்டியை நீக்குக",
     clear: "வடிகட்டிகளை நீக்குக"
   },
-  bibtexAll: "அனைத்து வெளியீடுகளுக்குமான BibTeX ({count})",
   bibtexFirst: "முதல் {count} வெளியீடுகளுக்கான BibTeX",
   allHeading: "அனைத்து வெளியீடுகளும்",
   yearCount: { one: "{count} வெளியீடு", other: "{count} வெளியீடுகள்" },

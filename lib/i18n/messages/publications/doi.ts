@@ -41,7 +41,6 @@ export const doi: Translation<typeof en> = {
     remove: "एह् फिल्टर हटाओ",
     clear: "फिल्टर हटाओ"
   },
-  bibtexAll: "सारे प्रकाशनें लेई BibTeX ({count})",
   bibtexFirst: "पैह्ले {count} प्रकाशनें लेई BibTeX",
   allHeading: "सारे प्रकाशन",
   yearCount: { one: "{count} प्रकाशन", other: "{count} प्रकाशन" },

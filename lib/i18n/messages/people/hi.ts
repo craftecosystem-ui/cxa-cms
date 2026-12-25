@@ -56,7 +56,6 @@ export const hi: Translation<typeof en> = {
       one: "{count} प्रकाशन, जिसके लेखकों में {name} हैं।",
       other: "{count} प्रकाशन, जिनके लेखकों में {name} हैं।"
     },
-    publicationsAll: "प्रकाशन सूची में सभी {count}",
     publicationsShown: "इस सूची में {count} में से सबसे हाल के {shown} हैं।",
     publicationsEvery: "{name} के सभी प्रकाशन देखें",
     view: "देखें",
