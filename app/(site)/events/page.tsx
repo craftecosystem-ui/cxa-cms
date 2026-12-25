@@ -235,6 +235,7 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
             <EmptyNote
               icon={CalendarDays}
               title={text.noMatchTitle}
+              titleLang={lang("events.noMatchTitle")}
               text={<span lang={lang("events.noMatchText")}>{text.noMatchText}</span>}
               action={
                 <Link className="ds-btn is-gho" href={localizeHref("/events", locale)} lang={lang("events.clear")}>
@@ -307,6 +308,7 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
                       icon={CalendarDays}
                       headingLevel={3}
                       title={fill(text.pastEndTitle, { page: count(page) })}
+              titleLang={lang("events.pastEndTitle")}
                       action={
                         <Link className="ds-btn is-gho" href={localizeHref(listHref(year, tag), locale)} lang={lang("events.firstPage")}>
                           {text.firstPage}

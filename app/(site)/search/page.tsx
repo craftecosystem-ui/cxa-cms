@@ -262,6 +262,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <EmptyNote
               icon={SearchX}
               title={type && everyType > 0 ? fill(text.noneTyped, { query: asked }) : fill(text.noneTitle, { query: asked })}
+              titleLang={lang(type && everyType > 0 ? "search.noneTyped" : "search.noneTitle")}
               text={<span lang={lang("search.noneText")}>{text.noneText}</span>}
               action={
                 type && everyType > 0 ? (

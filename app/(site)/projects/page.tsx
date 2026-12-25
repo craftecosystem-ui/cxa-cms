@@ -291,6 +291,7 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
             <EmptyNote
               icon={FolderKanban}
               title={fill(text.pastEndTitle, { page: count(page) })}
+              titleLang={lang("projects.pastEndTitle")}
               action={
                 <Link className="ds-btn is-gho" href={pageHref(1)} lang={lang("projects.firstPage")}>
                   {text.firstPage}
@@ -302,6 +303,7 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
               <EmptyNote
                 icon={FolderKanban}
                 title={text.noMatchTitle}
+              titleLang={lang("projects.noMatchTitle")}
                 text={text.noMatchText}
                 action={
                   <Link className="ds-btn is-gho" href={action} scroll={false} lang={lang("projects.clearFilters")}>
@@ -313,6 +315,7 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
               <EmptyNote
                 icon={FolderKanban}
                 title={text.emptyTitle}
+              titleLang={lang("projects.emptyTitle")}
                 text={text.emptyText}
                 action={
                   <Link className="ds-btn is-gho" href={localizeHref("/research", locale)} lang={lang("projects.emptyAction")}>

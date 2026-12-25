@@ -1147,6 +1147,20 @@ script is drawn in its own face. A page downloads a face only once it draws a ch
 Under `html[data-script]`, text that is not `lang="en"` loses its tracking and its drop cap, headings
 get 1.35 line height, and the Arabic-script pages get a deeper type scale (Urdu and Kashmiri, in Nastaliq, the deepest).
 
+Until a face arrives, its text is drawn in a system face sized to match it, so the swap moves nothing
+(`display: "swap"` on every face). `app/script-fallbacks.ts` lists, per script, the system faces found
+on Windows (Nirmala UI), Linux (Noto, Lohit) and macOS (Kohinoor, the Sangam MN faces, Geeza Pro), each
+with a `size-adjust` for 400, 600, 700 and 800 and the web face's own ascent and descent; the language
+root layout writes them as `@font-face` rules over `local()` names, and each stack names them after its
+web face. Fraunces does the same through `FrauncesFallback` in `globals.css`, over Times New Roman,
+Liberation Serif or Tinos, which share their widths, and only its italic, the face above the fold, is
+preloaded. The numbers come from laying the site's own text out in each face in headless Chrome on
+Windows, Ubuntu and macOS runners and comparing advance widths with the web face's. Times New Roman
+measured the same on all three (115.24% upright, 108.45% italic). On a throttled run where the face
+arrived a second after first paint, the layout shift was 0 at 1440 and 390 with the real face painted.
+A machine with none of the listed faces draws the script in whatever it has, unadjusted, until the web
+face arrives.
+
 The language picker names every language in its own script on every page, English included. Those
 names are set in "CxA Language Names" (`[data-language-name]`): plain `@font-face` rules in
 `globals.css` over twelve tiny files, one per script, cut by the fetcher to exactly the letters of the

@@ -2325,12 +2325,49 @@
     z-index: 2;
   }
 
+  .ds-album-grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-gallery-tools {
+    margin-block-end: 40px;
+  }
+
+  .ds-albumc .ds-h3 {
+    transition: color 0.2s ease;
+  }
+
+  .ds-albumc:hover .ds-h3 {
+    color: var(--ds-act);
+  }
+
+  .ds-albumc:focus-visible {
+    outline: 3px solid var(--ds-focus);
+    outline-offset: 6px;
+    border-radius: 18px;
+  }
+
+  .ds-album-blank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ds-muted);
+  }
+
+  .ds-credit-line {
+    margin: 0;
+  }
+
   .ds-masonry {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-auto-rows: 150px;
-    grid-auto-flow: dense;
     gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .ds-masonry .ds-media {
@@ -2344,6 +2381,7 @@
   .ds-m3x2 { grid-column: span 3; grid-row: span 2; }
   .ds-m8x3 { grid-column: span 8; grid-row: span 3; }
   .ds-m4x3 { grid-column: span 4; grid-row: span 3; }
+  .ds-m12x3 { grid-column: span 12; grid-row: span 3; }
 
   .ds-tile-b {
     display: block;
@@ -2361,14 +2399,134 @@
     border-radius: 14px;
   }
 
-  .ds-lbx {
-    position: fixed;
+  li.ds-tile-b {
+    position: relative;
+  }
+
+  .ds-tile-open {
+    position: absolute;
     inset: 0;
-    z-index: 100;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+  }
+
+  .ds-tile-open:focus-visible {
+    outline: 3px solid var(--ds-focus);
+    outline-offset: 3px;
+  }
+
+  .ds-album-meta {
+    margin-block-start: 24px;
+  }
+
+  .ds-album-band {
+    padding-block-start: 16px;
+  }
+
+  .ds-album-films.is-after {
+    margin-block-start: 72px;
+  }
+
+  .ds-album-films .ds-grid {
+    margin-block-start: 24px;
+  }
+
+  .ds-film-note {
+    margin-block-start: 12px;
+  }
+
+  .ds-album-foot {
+    margin-block-start: 72px;
+  }
+
+  .ds-album-side {
+    padding-inline-start: 24px;
+  }
+
+  .ds-tag-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-lbx-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(47, 13, 75, 0.96);
+  }
+
+  .ds-lbx {
+    --ds-lbx-h: min(64vh, 620px);
+    position: relative;
     display: flex;
     flex-direction: column;
-    background: rgba(47, 13, 75, 0.96);
+    height: 100%;
     color: #ffffff;
+  }
+
+  .ds-lbx .ds-rbtn {
+    width: 56px;
+    height: 56px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .ds-lbx .ds-rbtn:hover {
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .ds-lbx .ds-rbtn:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  .ds-lbx-count {
+    margin: 0;
+    color: #cdbce6;
+  }
+
+  .ds-lbx-stage {
+    position: relative;
+    height: 100%;
+    min-width: 0;
+  }
+
+  .ds-lbx-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ds-lbx-slide.is-off {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ds-lbx-frame {
+    max-height: 100%;
+  }
+
+  .ds-lbx-main.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ds-lbx-caption {
+    max-width: 760px;
+    margin: 0;
+    color: #ffffff;
+  }
+
+  .ds-lbx-credit {
+    color: #cdbce6;
+  }
+
+  .ds-lbx-nav {
+    display: none;
   }
 
   .ds-lbx-top {
@@ -4207,12 +4365,26 @@
     }
 
     .ds-m6x3,
-    .ds-m8x3 {
+    .ds-m8x3,
+    .ds-m12x3 {
       grid-column: span 2;
       grid-row: span 2;
     }
 
-    .ds-m6x2,
+    .ds-m6x2 {
+      grid-column: span 2;
+      grid-row: span 1;
+    }
+
+    .ds-album-side {
+      padding-inline-start: 0;
+    }
+
+    .ds-album-foot,
+    .ds-album-films.is-after {
+      margin-block-start: 48px;
+    }
+
     .ds-m4x2,
     .ds-m3x2,
     .ds-m4x3 {
@@ -4229,12 +4401,23 @@
       padding: 0 12px;
     }
 
+    .ds-lbx {
+      --ds-lbx-h: min(56vh, 420px);
+    }
+
     .ds-lbx-main .ds-rbtn {
       display: none;
     }
 
-    .ds-lbx-main .ds-media {
-      max-height: 420px;
+    .ds-lbx-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ds-lbx .ds-rbtn {
+      width: 48px;
+      height: 48px;
     }
 
     .ds-lbx-cap {
