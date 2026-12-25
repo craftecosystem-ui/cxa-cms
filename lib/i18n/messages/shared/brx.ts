@@ -12,7 +12,7 @@ export const brx: Translation<typeof en> = {
     none: "दिन्थिनो थाखाय जेबो {singular} गैया",
     all: { one: "{noun}: {total} दिन्थिगासिनो दं", other: "{noun}: गासै {total} दिन्थिगासिनो दं" },
     range: "{noun}: {total} नि गेजेरनिफ्राय {first}–{last} दिन्थिगासिनो दं",
-    atLeast: "जोबोद खमै {count}",
+    atLeast: "खमैबो {count}",
     capOmitted: {
       one: "बे फारिनि सिमा: {cap} {plural}। {left}: गुबुन {omitted} गोरोबो, नाथाय बेखौ दिन्थिजाया।",
       other: "बे फारिनि सिमा: {cap} {plural}। {left}: गुबुन {omitted} गोरोबो, नाथाय बेफोरखौ दिन्थिजाया।"
@@ -85,10 +85,10 @@ export const brx: Translation<typeof en> = {
     exploreArea: "बे बिथिंखौ नायसं",
     peopleEmptyTitle: "दाबो दिन्थिनो थाखाय जेबो {plural} गैया",
     peopleEmptyText: "दानो दिन्थिनो थाखाय जेबो सुबुं गैया।",
-    projectsEmptyStage: "बे आगानआव दाबो जेबो सानखांखि गैया",
-    projectsEmpty: "दाबो दिन्थिनो थाखाय जेबो सानखांखि गैया",
-    projectsEmptyStageText: "दानो बे आगाननि दिन्थिनो थाखाय जेबो सानखांखि गैया।",
-    projectsEmptyText: "दानो दिन्थिनो थाखाय जेबो सानखांखि गैया।",
+    projectsEmptyStage: "बे आगानआव दाबो जेबो मावथांखि गैया",
+    projectsEmpty: "दाबो दिन्थिनो थाखाय जेबो मावथांखि गैया",
+    projectsEmptyStageText: "दानो बे आगाननि दिन्थिनो थाखाय जेबो मावथांखि गैया।",
+    projectsEmptyText: "दानो दिन्थिनो थाखाय जेबो मावथांखि गैया।",
     newsEmpty: "दाबो दिन्थिनो थाखाय जेबो खौरां गैया",
     newsEmptyText: "दानो दिन्थिनो थाखाय जेबो खौरां गैया।",
     eventsEmptyPast: "दाबो दिन्थिनो थाखाय सिगांनि जेबो हाबाफारि गैया",
@@ -170,7 +170,7 @@ export const brx: Translation<typeof en> = {
       systems: "बुद्धिनि थाखो"
     },
     pillarLines: {
-      bases: "मिरुआ लाखिनाय जायखि मुवा, आरोंदा आरो आगर, फारि खालामनानै आरो नागिरनो हाथावै लाखिनाय।",
+      bases: "मिरुआ लाखिनाय गासै मुवा, आरोंदा आरो आगर, फारि खालामनानै आरो नागिरनो हाथावै लाखिनाय।",
       field: "थिलि-हाबाआ लाबोनाय गासैबो — बेयो फैनाय जायगा, आखाय आरो हालोदजों लोगोसे फारियाव दाजाबनाय।",
       systems: "बेफोर गासैनि सायाव सानग्रा थाखो, जाय गोदान सोंथिफोरनि फिननाय होनो रेबगान्थिफोरखौ सोमोन्दो होयो।"
     },
@@ -181,7 +181,7 @@ export const brx: Translation<typeof en> = {
       NEWS_SHOWCASE: "खौरांफोर",
       PARTNER_LOGOS: "बाहागोदारफोर",
       PEOPLE_SHOWCASE: "सुबुंफोर",
-      PROJECT_SHOWCASE: "सानखांखिफोर",
+      PROJECT_SHOWCASE: "मावथांखिफोर",
       PUBLICATION_LIST: "दिहुन्नायफोर",
       FAQ: "सोंथि आरो फिननाय",
       LINK_GRID: "लिंकफोरनि फारि",

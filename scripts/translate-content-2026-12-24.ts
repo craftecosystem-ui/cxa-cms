@@ -743,7 +743,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Projects": {
     as: "প্ৰকল্প",
-    brx: "सानखांखिफोर",
+    brx: "मावथांखिफोर",
     doi: "परियोजनां",
     gu: "પરિયોજનાઓ",
     kn: "ಯೋಜನೆಗಳು",

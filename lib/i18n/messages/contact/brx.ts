@@ -28,7 +28,8 @@ export const brx: Translation<typeof en> = {
   inboxes: {
     title: "सोरनो लिरनांगौ",
     description:
-      "जायखि इनबक्सखौ बेनि मुं लिरनाय सुबुंफोरा फरायो। गोनां इनबक्सआव सोंनाय हरनाया फिननाय मोननायनि गासैनिख्रुइ गोख्रों लामा।",
+      "मोनफ्रोम इनबक्सखौ बेनि मुं लिरनाय सुबुंफोरा फरायो। गोनां इनबक्सआव सोंनाय हरनाया फिननाय मोननायनि " +
+      "गासैनिख्रुइ गोख्रों लामा।",
     generalTitle: "सरासनस्रा सोंनाय",
     generalNote: "गावनि इनबक्स गैयि जायखि आयदा।",
     noAddress:
@@ -71,7 +72,7 @@ export const brx: Translation<typeof en> = {
     errors: {
       nameRequired: "नोंथां सोर, जोंनो बुं।",
       emailRequired: "फिननाय होनो थाखाय जोंनो मोनसे इमेइल थं गोनां।",
-      emailShape: "पुरा इमेइल थं लिर, जेरै name@example.ac.in।",
+      emailShape: "आबुं इमेइल थं लिर, जेरै name@example.ac.in।",
       messageRequired: "हरनायनि सिगां नोंथांनि लाइजामखौ लिर।",
       messageTooLong: "लाइजामखौ {max} हांखो एबा बेनिख्रुइ खम लाखि।"
     }
