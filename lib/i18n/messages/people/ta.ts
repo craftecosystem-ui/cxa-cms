@@ -36,5 +36,37 @@ export const ta: Translation<typeof en> = {
     emptyFilteredText: "சுருக்கமான சொல்லைத் தேடிப் பாருங்கள், அல்லது முழு அடைவையும் காண வடிகட்டிகளை நீக்குங்கள்.",
     empty: "இதுவரை எந்தச் சுயவிவரமும் வெளியிடப்படவில்லை",
     emptyText: "சுயவிவரங்கள் வெளியிடப்பட்டவுடன் நபர்கள் இங்கே தோன்றுவார்கள்."
+  },
+  person: {
+    notFound: "சுயவிவரம் கிடைக்கவில்லை",
+    notFoundText: "இந்தச் சுயவிவரம் கிடைக்கவில்லை.",
+    portrait: "உருவப்படம்: {name}",
+    contacts: "தொடர்பு விவரங்களும் சுயவிவரங்களும்: {name}",
+    email: "மின்னஞ்சல் அனுப்புக: {name}",
+    phone: "தொலைபேசியில் அழைக்க: {name}",
+    website: "தனிப்பட்ட இணையதளம்: {name}",
+    linkedin: "LinkedIn சுயவிவரம்: {name}",
+    scholar: "Google Scholar சுயவிவரம்: {name}",
+    orcid: "ORCID பதிவு: {name}",
+    github: "GitHub சுயவிவரம்: {name}",
+    biography: "வாழ்க்கைக் குறிப்பு",
+    interests: "ஆராய்ச்சி ஆர்வங்கள்",
+    publications: "வெளியீடுகள்",
+    publicationsCount: {
+      one: "எழுதியவர்களில் {name} இடம்பெறும் {count} வெளியீடு.",
+      other: "எழுதியவர்களில் {name} இடம்பெறும் {count} வெளியீடுகள்."
+    },
+    publicationsAll: "அனைத்து வெளியீடுகளையும் அட்டவணையில் காண்க ({count})",
+    publicationsShown: "இந்தப் பட்டியலில் இருப்பவை {count} வெளியீடுகளில் மிக அண்மைய {shown} மட்டுமே.",
+    publicationsEvery: "{name} எழுதிய அனைத்து வெளியீடுகளையும் காண்க",
+    view: "காண்க",
+    viewFor: "வெளியீடு: {title}",
+    projects: "திட்டங்கள்",
+    projectsCount: { one: "{name} பணியாற்றும் {count} திட்டம்.", other: "{name} பணியாற்றும் {count} திட்டங்கள்." },
+    projectsShown: "{count} திட்டங்களில் {shown} காட்டப்படுகின்றன.",
+    projectsEvery: "அனைத்துத் திட்டங்களையும் காண்க",
+    talks: "சொற்பொழிவுகளும் பங்கேற்புகளும்",
+    talksText: "{name} உரையாற்றிய நிகழ்வுகள்.",
+    talksShown: "{count} பங்கேற்புகளில் மிக அண்மைய {shown} காட்டப்படுகின்றன."
   }
 };

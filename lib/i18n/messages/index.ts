@@ -127,6 +127,8 @@ import { ta as peopleTa } from "@/lib/i18n/messages/people/ta";
 import { ta as researchTa } from "@/lib/i18n/messages/research/ta";
 import { ta as sharedTa } from "@/lib/i18n/messages/shared/ta";
 import { ta as drawingsTa } from "@/lib/i18n/messages/drawings/ta";
+import { ta as projectsTa } from "@/lib/i18n/messages/projects/ta";
+import { ta as publicationsTa } from "@/lib/i18n/messages/publications/ta";
 import { te as aboutTe } from "@/lib/i18n/messages/about/te";
 import { te as chromeTe } from "@/lib/i18n/messages/chrome/te";
 import { te as commonTe } from "@/lib/i18n/messages/common/te";
@@ -140,6 +142,8 @@ import { te as peopleTe } from "@/lib/i18n/messages/people/te";
 import { te as researchTe } from "@/lib/i18n/messages/research/te";
 import { te as sharedTe } from "@/lib/i18n/messages/shared/te";
 import { te as drawingsTe } from "@/lib/i18n/messages/drawings/te";
+import { te as projectsTe } from "@/lib/i18n/messages/projects/te";
+import { te as publicationsTe } from "@/lib/i18n/messages/publications/te";
 import { kn as aboutKn } from "@/lib/i18n/messages/about/kn";
 import { kn as chromeKn } from "@/lib/i18n/messages/chrome/kn";
 import { kn as commonKn } from "@/lib/i18n/messages/common/kn";
@@ -639,7 +643,9 @@ const CATALOGUES = {
     people: peopleTa,
     research: researchTa,
     shared: sharedTa,
-    drawings: drawingsTa
+    drawings: drawingsTa,
+    projects: projectsTa,
+    publications: publicationsTa
   },
   te: {
     about: aboutTe,
@@ -654,7 +660,9 @@ const CATALOGUES = {
     people: peopleTe,
     research: researchTe,
     shared: sharedTe,
-    drawings: drawingsTe
+    drawings: drawingsTe,
+    projects: projectsTe,
+    publications: publicationsTe
   },
   kn: {
     about: aboutKn,

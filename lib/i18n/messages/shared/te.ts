@@ -245,5 +245,12 @@ export const te: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} మరిన్ని"
+  },
+  listing: {
+    apply: "వర్తింపజేయండి",
+    pages: "పేజీలు",
+    previous: "మునుపటి",
+    next: "తదుపరి",
+    page: "పేజీ {page}"
   }
 };

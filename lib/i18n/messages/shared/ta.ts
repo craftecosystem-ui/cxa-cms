@@ -245,5 +245,12 @@ export const ta: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} மேலும்"
+  },
+  listing: {
+    apply: "பயன்படுத்துக",
+    pages: "பக்கங்கள்",
+    previous: "முந்தையது",
+    next: "அடுத்தது",
+    page: "பக்கம் {page}"
   }
 };

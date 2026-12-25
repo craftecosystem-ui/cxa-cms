@@ -36,5 +36,40 @@ export const te: Translation<typeof en> = {
     emptyFilteredText: "చిన్న పదంతో వెతికి చూడండి, లేదా మొత్తం డైరెక్టరీని చూడటానికి ఫిల్టర్లను తొలగించండి.",
     empty: "ఇంకా ఏ ప్రొఫైల్ కూడా ప్రచురించబడలేదు",
     emptyText: "ప్రొఫైళ్లు ప్రచురించబడగానే వ్యక్తులు ఇక్కడ కనిపిస్తారు."
+  },
+  person: {
+    notFound: "ప్రొఫైల్ కనుగొనబడలేదు",
+    notFoundText: "ఈ ప్రొఫైల్ అందుబాటులో లేదు.",
+    portrait: "ఛాయాచిత్రం: {name}",
+    contacts: "సంప్రదింపు వివరాలు, ప్రొఫైళ్లు: {name}",
+    email: "ఈమెయిల్ పంపండి: {name}",
+    phone: "ఫోన్ చేయండి: {name}",
+    website: "వ్యక్తిగత వెబ్‌సైట్: {name}",
+    linkedin: "LinkedIn ప్రొఫైల్: {name}",
+    scholar: "Google Scholar ప్రొఫైల్: {name}",
+    orcid: "ORCID రికార్డు: {name}",
+    github: "GitHub ప్రొఫైల్: {name}",
+    biography: "జీవిత చరిత్ర",
+    interests: "పరిశోధన ఆసక్తులు",
+    publications: "ప్రచురణలు",
+    publicationsCount: {
+      one: "రచయితలలో {name} ఉన్న {count} ప్రచురణ.",
+      other: "రచయితలలో {name} ఉన్న {count} ప్రచురణలు."
+    },
+    publicationsAll: "అన్ని ప్రచురణలనూ సూచికలో చూడండి ({count})",
+    publicationsShown: "ఈ జాబితాలో {count} ప్రచురణలలో అన్నిటికంటే ఇటీవలి {shown} మాత్రమే ఉన్నాయి.",
+    publicationsEvery: "{name} రచించిన అన్ని ప్రచురణలను చూడండి",
+    view: "చూడండి",
+    viewFor: "ప్రచురణ: {title}",
+    projects: "ప్రాజెక్టులు",
+    projectsCount: {
+      one: "{name} పని చేస్తున్న {count} ప్రాజెక్టు.",
+      other: "{name} పని చేస్తున్న {count} ప్రాజెక్టులు."
+    },
+    projectsShown: "{count} ప్రాజెక్టులలో {shown} చూపబడుతున్నాయి.",
+    projectsEvery: "అన్ని ప్రాజెక్టులను చూడండి",
+    talks: "ప్రసంగాలు మరియు పాల్గొన్న కార్యక్రమాలు",
+    talksText: "{name} ప్రసంగించిన కార్యక్రమాలు.",
+    talksShown: "పాల్గొన్న {count} కార్యక్రమాలలో అన్నిటికంటే ఇటీవలి {shown} చూపబడుతున్నాయి."
   }
 };
