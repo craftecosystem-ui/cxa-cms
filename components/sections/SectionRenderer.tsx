@@ -411,6 +411,20 @@ export interface SkinnedBlock {
 
 export type SectionSkin = (blocks: readonly SkinBlock[]) => SkinnedBlock[];
 
+const MIRRORED_IN_ENGLISH: ReadonlySet<SectionType> = new Set<SectionType>([
+  "HERO",
+  "STATS",
+  "PLATFORM_PILLARS",
+  "PARALLAX_BANNER",
+  "INDIA_MAP",
+  "FEATURE_GRID",
+  "RESEARCH_SHOWCASE",
+  "PROJECT_SHOWCASE",
+  "NEWS_SHOWCASE",
+  "EVENT_SHOWCASE",
+  "CTA"
+]);
+
 export function blockFrame(block: SkinBlock): { lang?: "en"; dir?: "ltr"; "data-lang-frame"?: "" } {
   return block.english ? { lang: "en", dir: isRtl(getFrameLocale()) ? "ltr" : undefined, "data-lang-frame": "" } : {};
 }
@@ -456,7 +470,7 @@ export async function SectionRenderer({ sections, resolved, skin, home = false }
   // The address's language, which a block shown in English sits inside: on a right-to-left page it is
   // set left to right within its `lang="en"` frame.
   const frameLocale = getFrameLocale();
-  const frameDir = isRtl(frameLocale) ? "ltr" : undefined;
+  const rtlFrame = isRtl(frameLocale);
 
   const prepared = ordered.flatMap((section): SkinBlock[] => {
     const plan = localized?.get(section.id);
@@ -466,7 +480,12 @@ export async function SectionRenderer({ sections, resolved, skin, home = false }
     if (translated === null) return [];
     const rendered =
       plan && !plan.translated ? (
-        <div lang="en" dir={frameDir} data-lang-frame="" className="contents">
+        <div
+          lang="en"
+          dir={rtlFrame && !MIRRORED_IN_ENGLISH.has(section.type) ? "ltr" : undefined}
+          data-lang-frame=""
+          className="contents"
+        >
           {translated}
         </div>
       ) : (

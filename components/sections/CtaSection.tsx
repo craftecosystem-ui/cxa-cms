@@ -35,9 +35,9 @@ export interface CtaSectionProps {
 
 /** Complete literal class strings (contract §5). */
 const ALIGN_CLASS: Record<CtaSectionData["alignment"], string> = {
-  left: "items-start text-left",
+  left: "items-start text-start",
   center: "items-center text-center",
-  right: "items-end text-right"
+  right: "items-end text-end"
 };
 
 const ACTIONS_ALIGN_CLASS: Record<CtaSectionData["alignment"], string> = {

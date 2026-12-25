@@ -610,6 +610,14 @@
   }
 }
 
+@layer base {
+  [dir="rtl"] [data-lang-frame]:not([dir]) :where(p, h1, h2, h3, h4, h5, h6, dt, dd, blockquote, figcaption):not(.flex, .inline-flex, .grid) {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: match-parent;
+  }
+}
+
 /*
  * ── THE OTHER SCRIPTS ────────────────────────────────────────────────────────────────────────────
  *
