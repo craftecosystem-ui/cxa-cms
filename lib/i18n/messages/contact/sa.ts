@@ -11,6 +11,10 @@ export const sa: Translation<typeof en> = {
     title: "सम्पर्कं करोतु",
     breadcrumb: "सम्पर्कः"
   },
+  page: {
+    title: "केन्द्राय लिखतु।",
+    deck: "प्रायः त्रिषु कार्यदिवसेषु ई-पत्रेण उत्तरं दीयते।"
+  },
   enquiry: {
     heading: "जिज्ञासां प्रेषयतु",
     body:
@@ -18,6 +22,7 @@ export const sa: Translation<typeof en> = {
       "प्रायः त्रिषु कार्यदिवसेषु ई-पत्रेण उत्तरं दीयते।"
   },
   location: {
+    mapAlt: "भारतस्य मानचित्रम्: {place} इति स्थानं चिह्नितम्",
     heading: "वयं कुत्र स्मः",
     body: "केन्द्रस्य पत्रालय-सङ्केतः, मानचित्रे तस्य स्थानं च।"
   },
@@ -43,6 +48,9 @@ export const sa: Translation<typeof en> = {
   },
   form: {
     required: "(अनिवार्यम्)",
+    optional: "(ऐच्छिकम्)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "किम् आवश्यकं, प्रायः कदा पर्यन्तं च इति लिखतु।",
     fallbackTitle: "सम्पर्कं करोतु",
     sentTitle: "भवदीयः सन्देशः प्रेषितः",
     sentBody:

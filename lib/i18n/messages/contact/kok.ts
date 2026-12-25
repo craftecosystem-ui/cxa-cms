@@ -11,6 +11,10 @@ export const kok: Translation<typeof en> = {
     title: "संपर्क सादात",
     breadcrumb: "संपर्क"
   },
+  page: {
+    title: "केंद्राक बरयात.",
+    deck: "चड करून तीन कामाच्या दिसां भितर ईमेलान जाप येता."
+  },
   enquiry: {
     heading: "विचारपूस धाडात",
     body:
@@ -18,6 +22,7 @@ export const kok: Translation<typeof en> = {
       "तीन कामाच्या दिसां भितर ईमेलान तांकां जाप दितात."
   },
   location: {
+    mapAlt: "{place} दाखोवपी भारताचो नकासो",
     heading: "आमी खंय आसात",
     body: "केंद्राचो टपाल पत्तो, आनी नकाशार ताची सुवात."
   },
@@ -43,6 +48,9 @@ export const kok: Translation<typeof en> = {
   },
   form: {
     required: "(गरजेचें)",
+    optional: "(पर्यायी)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "तुमकां कितें जाय आनी सादारण केन्ना मेरेन, तें सांगात.",
     fallbackTitle: "संपर्क सादात",
     sentTitle: "तुमचो संदेश धाडला",
     sentBody:
