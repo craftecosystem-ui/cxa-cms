@@ -262,5 +262,14 @@ export const en = {
     copyFailed: "The link could not be copied",
     copyFailedText: "Copy it from the address bar: {url}",
     native: "Share with an app"
+  },
+  lightbox: {
+    viewer: "Photograph viewer",
+    viewerOf: "{label}: photograph viewer",
+    position: "{n} of {count}",
+    announce: "Photograph {n} of {count}",
+    close: "Close",
+    previous: "Previous photograph",
+    next: "Next photograph"
   }
 };

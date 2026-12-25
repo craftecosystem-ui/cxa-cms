@@ -288,6 +288,7 @@ export default async function PublicationsPage({
             <EmptyNote
               icon={BookOpen}
               title={fill(text.pastEndTitle, { page: count(filters.page) })}
+              titleLang={lang("publications.pastEndTitle")}
               action={
                 <Link className="ds-btn is-gho" href={hrefFor(filters)} lang={lang("publications.firstPage")}>
                   {text.firstPage}
@@ -299,6 +300,7 @@ export default async function PublicationsPage({
               <EmptyNote
                 icon={BookOpen}
                 title={text.noMatchTitle}
+              titleLang={lang("publications.noMatchTitle")}
                 text={text.noMatchText}
                 action={
                   <Link className="ds-btn is-gho" href={action} scroll={false} lang={lang("publications.filters.clear")}>
@@ -310,6 +312,7 @@ export default async function PublicationsPage({
               <EmptyNote
                 icon={BookOpen}
                 title={text.emptyTitle}
+              titleLang={lang("publications.emptyTitle")}
                 text={text.emptyText}
                 action={
                   <Link className="ds-btn is-gho" href={localizeHref("/research", locale)} lang={lang("publications.emptyAction")}>

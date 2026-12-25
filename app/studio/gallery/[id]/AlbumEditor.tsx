@@ -1145,8 +1145,8 @@ export function AlbumEditor({
                   {draft.coverId === selected.assetId ? (
                     <ScreenFramingPanel
                       /* See the note on the panel above: the label says which of the three this is. */
-                      label="Framing per screen size, on the expanded card"
-                      help="Optional. Frame the cover differently at each screen size, or use a different photograph on narrow screens. Anything left alone inherits from the next smaller size, and the smallest falls back to the picture's own crop. This shows in the gallery listing on the card once it has been opened — the album's own page shows the pictures themselves."
+                      label="Framing per screen size, on the album's card"
+                      help="Optional. Frame the cover differently at each screen size, or use a different photograph on narrow screens. Anything left alone inherits from the next smaller size, and the smallest falls back to the picture's own crop. The cover is the large picture on the album's card in the gallery; the album's own page shows the pictures themselves."
                       mediaId={selected.assetId}
                       value={draft.coverScreens}
                       onChange={(next) => patchDraft({ coverScreens: next })}
@@ -1168,7 +1168,7 @@ export function AlbumEditor({
                   {draft.spineId === selected.assetId ? (
                     <ScreenFramingPanel
                       label="Framing per screen size, on the spine"
-                      help="Optional, and worth doing. The spine is a tall narrow sliver, so without a choice here a wide photograph is cropped to a strip out of its middle. Frame it per screen size, or use a different photograph on narrow screens. Anything left alone inherits from the next smaller size, and the smallest falls back to the picture's own crop. This shows in the gallery listing before a visitor hovers or taps the card."
+                      help="Optional. The spine is the first small picture beside the cover on the album's card in the gallery, nearly square, so a wide photograph is cropped from its middle unless you frame it here. Anything left alone inherits from the next smaller size, and the smallest falls back to the picture's own crop."
                       mediaId={selected.assetId}
                       value={draft.spineScreens}
                       onChange={(next) => patchDraft({ spineScreens: next })}

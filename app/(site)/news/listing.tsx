@@ -279,6 +279,7 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
               icon={Newspaper}
               headingLevel={3}
               title={fill(text.pastEndTitle, { page: count(page) })}
+              titleLang={lang("news.pastEndTitle")}
               action={
                 <Link className="ds-btn is-gho" href={localizeHref(hrefOf(scope, 1), locale)} lang={lang("news.firstPage")}>
                   {text.firstPage}
@@ -291,6 +292,7 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
                 icon={Newspaper}
                 headingLevel={3}
                 title={text.scopeEmptyTitle}
+              titleLang={lang("news.scopeEmptyTitle")}
                 text={<span lang={lang("news.scopeEmptyText")}>{text.scopeEmptyText}</span>}
                 action={
                   <Link className="ds-btn is-gho" href={localizeHref("/news", locale)} lang={lang("news.allNews")}>
@@ -303,6 +305,7 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
                 icon={Newspaper}
                 headingLevel={3}
                 title={text.emptyTitle}
+              titleLang={lang("news.emptyTitle")}
                 text={<span lang={lang("news.emptyText")}>{text.emptyText}</span>}
               />
             )
