@@ -70,6 +70,7 @@ export const sat: Translation<typeof en> = {
     honeypot: "ᱱᱚᱣᱟ ᱡᱟᱭᱜᱟ ᱠᱷᱟᱹᱞᱤ ᱵᱟᱹᱜᱤ ᱢᱮ",
     sending: "ᱠᱩᱞᱚᱜ ᱠᱟᱱᱟ…",
     submit: "ᱠᱷᱚᱵᱚᱨ ᱠᱩᱞ ᱢᱮ",
+    privacy: "ᱟᱢᱟᱜ ᱵᱤᱵᱨᱚᱬ ᱫᱚ ᱱᱚᱣᱟ ᱠᱩᱠᱞᱤ ᱨᱮᱭᱟᱜ ᱛᱮᱞᱟ ᱞᱟᱹᱜᱤᱫ ᱵᱮᱵᱷᱟᱨᱚᱜᱼᱟ᱾",
     detailsTitle: "ᱡᱚᱜᱟᱡᱚᱜᱽ ᱵᱤᱵᱨᱚᱬ",
     errors: {
       nameRequired: "ᱟᱢᱟᱜ ᱧᱩᱛᱩᱢ ᱞᱟᱹᱭ ᱢᱮ᱾",

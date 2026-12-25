@@ -69,6 +69,7 @@ export const mni: Translation<typeof en> = {
     honeypot: "ꯐꯤꯜꯗ ꯑꯁꯤ ꯑꯍꯥꯡꯕ ꯑꯣꯏꯅ ꯊꯝꯕꯤꯌꯨ",
     sending: "ꯊꯥꯔꯤ…",
     submit: "ꯄꯥꯎꯖꯦꯜ ꯊꯥꯕꯤꯌꯨ",
+    privacy: "ꯑꯗꯣꯝꯒꯤ ꯑꯀꯨꯞꯄ ꯃꯔꯣꯜꯁꯤꯡ ꯋꯥꯍꯪ ꯑꯁꯤꯒꯤ ꯄꯥꯎꯈꯨꯝ ꯄꯤꯅꯕ ꯁꯤꯖꯤꯟꯅꯒꯅꯤ꯫",
     detailsTitle: "ꯄꯥꯎ ꯐꯥꯎꯅꯕꯒꯤ ꯃꯔꯣꯜꯁꯤꯡ",
     errors: {
       nameRequired: "ꯑꯗꯣꯝ ꯀꯅꯥꯅꯣ ꯍꯥꯏꯕꯤꯌꯨ꯫",

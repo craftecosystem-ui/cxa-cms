@@ -68,6 +68,7 @@ export const brx: Translation<typeof en> = {
     honeypot: "बे जायगाखौ लांदां लाखि",
     sending: "हरगासिनो दं…",
     submit: "लाइजाम हर",
+    privacy: "नोंथांनि गुदि-खिथाखौ बे सोंनायनि फिननाय होनो थाखाय बाहायो।",
     detailsTitle: "फोनांजाबनि गुदि-खिथा",
     errors: {
       nameRequired: "नोंथां सोर, जोंनो बुं।",
