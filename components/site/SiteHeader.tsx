@@ -30,10 +30,6 @@
  * arrive as a stream of ±0.5px changes, and a bare `latest > previous` comparison flaps the layout
  * animation on every frame of them.
  *
- * `layout` + SPRING_ISLAND is what makes the pill genuinely shrink AROUND its contents rather than
- * cross-fade between two sizes: framer measures both boxes and projects between them, so the border,
- * the shadow and the glass all travel as one object.
- *
  * KEYBOARD ROUTES AND WHY THE DROPDOWNS ARE NOT TRAPPED. Below `lg` the entire link strip is
  * `display: none` and NavSheet is the only menu in the accessibility tree — which is why the sheet
  * carries a real focus trap. Above `lg` the dropdown panels open on hover AND on focus, and their
@@ -102,16 +98,11 @@ import type {
   SocialLink,
   SocialSettings
 } from "@/lib/settings/schema";
-import {
-  DURATION,
-  EASE_OUT,
-  SPRING_ISLAND,
-  SPRING_POPOVER,
-  useReducedMotionPreference
-} from "@/components/motion";
+import { SPRING_POPOVER, useReducedMotionPreference } from "@/components/motion";
 import { AccessibilityMenu } from "@/components/ui/AccessibilityMenu";
 import { SiteBrand } from "@/components/site/SiteBrand";
 import { NavigationRing } from "@/components/site/NavigationRing";
+import { usePillCollapse, type PillCollapseRefs } from "@/components/site/usePillCollapse";
 import { EXTERNAL_LINK_PROPS, NavSheet } from "@/components/site/NavSheet";
 import { LanguagePicker, type LanguagePickerStrings } from "@/components/site/LanguagePicker";
 import { DEFAULT_LOCALE, localizeHref, publicPathname, stripLocale, type Locale } from "@/lib/i18n/locales";
@@ -460,7 +451,10 @@ function withPeopleGroups(
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PILL_BASE =
-  "pointer-events-auto relative mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border border-line-200 bg-card/70 shadow-island backdrop-blur-xl";
+  "pointer-events-auto invisible relative mx-auto flex w-fit max-w-full items-center gap-2 border border-transparent";
+
+const PILL_GLASS =
+  "visible absolute -inset-px -z-10 rounded-full border border-line-200 bg-card/70 shadow-island backdrop-blur-xl";
 
 /**
  * The glass is `bg-card/70` + `backdrop-blur-xl` rather than the `.glass-card` utility: that recipe
@@ -552,6 +546,11 @@ export function SiteHeader({
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   const hamburgerRef = useRef<HTMLButtonElement | null>(null);
+  const pillRef = useRef<HTMLDivElement | null>(null);
+  const glassRef = useRef<HTMLSpanElement | null>(null);
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+  const [pillRefs] = useState<PillCollapseRefs>(() => ({ pill: pillRef, glass: glassRef, strip: stripRef, nav: navRef }));
   const sheetId = useId();
 
   const visibleItems = useMemo(() => filterNavByFeatures(items, features), [items, features]);
@@ -633,6 +632,8 @@ export function SiteHeader({
     setOpenMenuId(null);
   }
 
+  const { collapsed, stripGone } = usePillCollapse(compact, reduce, openMenuId !== null, pillRefs);
+
   /**
    * The reset net.
    *
@@ -685,120 +686,105 @@ export function SiteHeader({
   return (
     <>
       <header className="nav-frame pointer-events-none fixed inset-x-0 top-3 z-50">
-        <motion.div
-          layout
-          transition={reduce ? { duration: 0 } : SPRING_ISLAND}
-          className={cn(PILL_BASE, compact ? PILL_COMPACT : PILL_EXPANDED)}
-        >
-          <SiteBrand branding={branding} variant="header" locale={locale} />
+        <div ref={pillRef} className={cn(PILL_BASE, collapsed ? PILL_COMPACT : PILL_EXPANDED)}>
+          <span ref={glassRef} aria-hidden="true" data-pill-glass="" className={PILL_GLASS}>
+            <NavigationRing />
+          </span>
+          <SiteBrand
+            branding={branding}
+            variant="header"
+            locale={locale}
+            className="visible [translate:var(--pill-lead,none)]"
+          />
 
           {/*
             One navigation landmark holding the strip, the search route and the hamburger. The
             accessibility menu sits inside it too: a landmark that empties itself on scroll would
             appear and disappear from a screen reader's landmark list on every gesture.
           */}
-          <nav aria-label={messages.header.primaryNav} className="flex min-w-0 items-center gap-1">
-            {stripFits ? (
-              // `initial={false}`: on the first paint the strip is simply present, at its animated
-              // state. An entrance here would run on every prerendered page load, and `compact`
-              // starts false on both the server and the first client render so there is nothing to
-              // animate FROM (contract §8).
-              <AnimatePresence initial={false}>
-                {!compact ? (
-                  <motion.div
-                    key="strip"
-                    initial={{ width: 0, opacity: 0 }}
-                    animate={{ width: "auto", opacity: 1 }}
-                    exit={{ width: 0, opacity: 0 }}
-                    transition={{ duration: reduce ? 0 : DURATION.page, ease: EASE_OUT }}
-                    className={cn(
-                      "hidden min-[82.5rem]:block [:root[data-larger-text=true]_&]:max-[92.5rem]:hidden",
-                      // Clipping is what makes a width animation read as the pill swallowing the
-                      // links rather than as text spilling out of a shrinking box — but it also
-                      // clips an open dropdown panel, so it is lifted while one is open. The two
-                      // never overlap in practice: opening a panel takes a pointer or a Tab, and
-                      // neither is happening during a scroll. The effect above also empties the
-                      // register on every change of `compact`, so there is no frame in which this is
-                      // both unclipped and animating.
-                      //
-                      // EVERY panel the register can name is a descendant of this element — including
-                      // the socials, which are children of the Contact entry rather than a menu of
-                      // their own (see the file header). While that was briefly untrue this class
-                      // pair lifted a clip for a panel that hung outside it, which was harmless only
-                      // by luck.
-                      openMenuId ? "overflow-visible" : "overflow-hidden"
-                    )}
-                  >
-                    <ul className="flex items-center gap-0.5 px-1">
-                      {navItems.map((item) => (
-                        <StripItem
-                          key={item.id}
-                          node={item}
-                          activeBase={activeBase}
-                          currentId={currentId}
-                          openMenuId={openMenuId}
-                          setOpenMenuId={setOpenMenuId}
-                          newTab={messages.opensInNewTab}
-                        />
-                      ))}
-                    </ul>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
+          <nav
+            ref={navRef}
+            aria-label={messages.header.primaryNav}
+            className="visible flex min-w-0 items-center gap-1 [translate:var(--pill-lead,none)]"
+          >
+            {stripFits && !collapsed ? (
+              <div
+                ref={stripRef}
+                aria-hidden={stripGone || undefined}
+                inert={stripGone || undefined}
+                className={cn(
+                  "hidden min-[82.5rem]:block [:root[data-larger-text=true]_&]:max-[92.5rem]:hidden",
+                  openMenuId ? "overflow-visible" : "overflow-hidden"
+                )}
+              >
+                <ul className="flex items-center gap-0.5 px-1">
+                  {navItems.map((item) => (
+                    <StripItem
+                      key={item.id}
+                      node={item}
+                      activeBase={activeBase}
+                      currentId={currentId}
+                      openMenuId={openMenuId}
+                      setOpenMenuId={setOpenMenuId}
+                      newTab={messages.opensInNewTab}
+                    />
+                  ))}
+                </ul>
+              </div>
             ) : null}
 
-            <Link href={localizeHref("/search", locale)} className={CONTROL_BASE}>
-              <Search aria-hidden="true" className="h-4 w-4" />
-              {/* The icon is decorative, so this span IS the link's accessible name. */}
-              <span className="sr-only">{messages.header.search}</span>
-            </Link>
+            <div className="flex items-center gap-1 [translate:var(--pill-tail,none)]">
+              <Link href={localizeHref("/search", locale)} className={CONTROL_BASE}>
+                <Search aria-hidden="true" className="h-4 w-4" />
+                {/* The icon is decorative, so this span IS the link's accessible name. */}
+                <span className="sr-only">{messages.header.search}</span>
+              </Link>
+              {/*
+                NO SOCIALS CONTROL SITS HERE, AND THE EMPTY SPACE IS THE FIX.
 
-            {/*
-              NO SOCIALS CONTROL SITS HERE, AND THE EMPTY SPACE IS THE FIX.
+                A standalone `SocialMenu` button stood between Search and the accessibility menu for one
+                revision. It is gone because the navigation already had a Contact entry and the Centre's
+                accounts belong under it (file header, and `withSocialsUnderContact` above) — two ways
+                into one idea is one too many.
 
-              A standalone `SocialMenu` button stood between Search and the accessibility menu for one
-              revision. It is gone because the navigation already had a Contact entry and the Centre's
-              accounts belong under it (file header, and `withSocialsUnderContact` above) — two ways
-              into one idea is one too many.
+                The strip's `hidden min-[82.5rem]:block` and its collapse are not a reason to bring it back. Below
+                `lg` the sheet lists every child of every entry, which is the route every other nav
+                destination already takes; and the collapse withdraws the WHOLE navigation while the
+                reader is moving down the page, one upward flick from having it back (see the header).
+                The socials now ride with About and Research rather than in a lane of their own, which is
+                the entire point of the change.
+              */}
+              {/* The site's language is the first section of this menu, drawn only while it is open. */}
+              <AccessibilityMenu
+                side="bottom"
+                align="end"
+                strings={messages.accessibility}
+                language={<LanguagePicker heading strings={languagePicker} />}
+              />
 
-              The strip's `hidden min-[82.5rem]:block` and its collapse are not a reason to bring it back. Below
-              `lg` the sheet lists every child of every entry, which is the route every other nav
-              destination already takes; and the collapse withdraws the WHOLE navigation while the
-              reader is moving down the page, one upward flick from having it back (see the header).
-              The socials now ride with About and Research rather than in a lane of their own, which is
-              the entire point of the change.
-            */}
-            {/* The site's language is the first section of this menu, drawn only while it is open. */}
-            <AccessibilityMenu
-              side="bottom"
-              align="end"
-              strings={messages.accessibility}
-              language={<LanguagePicker heading strings={languagePicker} />}
-            />
-
-            <button
-              ref={hamburgerRef}
-              type="button"
-              onClick={() => setSheetOpen((open) => !open)}
-              aria-expanded={sheetOpen}
-              // Only while the sheet is mounted: `aria-controls` pointing at an id that is not in the
-              // document is worse than no `aria-controls` at all (contract §11).
-              aria-controls={sheetOpen ? sheetId : undefined}
-              className={cn(
-                CONTROL_BASE,
-                stripFits && "min-[82.5rem]:hidden [:root[data-larger-text=true]_&]:max-[92.5rem]:inline-flex"
-              )}
-            >
-              {sheetOpen ? (
-                <X aria-hidden="true" className="h-5 w-5" />
-              ) : (
-                <Menu aria-hidden="true" className="h-5 w-5" />
-              )}
-              <span className="sr-only">{sheetOpen ? messages.header.closeMenu : messages.header.openMenu}</span>
-            </button>
+              <button
+                ref={hamburgerRef}
+                type="button"
+                onClick={() => setSheetOpen((open) => !open)}
+                aria-expanded={sheetOpen}
+                // Only while the sheet is mounted: `aria-controls` pointing at an id that is not in the
+                // document is worse than no `aria-controls` at all (contract §11).
+                aria-controls={sheetOpen ? sheetId : undefined}
+                className={cn(
+                  CONTROL_BASE,
+                  stripFits && "min-[82.5rem]:hidden [:root[data-larger-text=true]_&]:max-[92.5rem]:inline-flex"
+                )}
+              >
+                {sheetOpen ? (
+                  <X aria-hidden="true" className="h-5 w-5" />
+                ) : (
+                  <Menu aria-hidden="true" className="h-5 w-5" />
+                )}
+                <span className="sr-only">{sheetOpen ? messages.header.closeMenu : messages.header.openMenu}</span>
+              </button>
+            </div>
           </nav>
-          <NavigationRing />
-        </motion.div>
+        </div>
       </header>
 
       {/*
