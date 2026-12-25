@@ -41,7 +41,7 @@ export const pa: Translation<typeof en> = {
     remove: "ਇਹ ਫ਼ਿਲਟਰ ਹਟਾਓ",
     clear: "ਫ਼ਿਲਟਰ ਹਟਾਓ"
   },
-  bibtexAll: "ਸਾਰੇ {count} ਪ੍ਰਕਾਸ਼ਨਾਂ ਲਈ BibTeX",
+  bibtexAll: "ਸਾਰੇ ਪ੍ਰਕਾਸ਼ਨਾਂ ਲਈ BibTeX ({count})",
   bibtexFirst: "ਪਹਿਲੇ {count} ਪ੍ਰਕਾਸ਼ਨਾਂ ਲਈ BibTeX",
   allHeading: "ਸਾਰੇ ਪ੍ਰਕਾਸ਼ਨ",
   yearCount: { one: "{count} ਪ੍ਰਕਾਸ਼ਨ", other: "{count} ਪ੍ਰਕਾਸ਼ਨ" },

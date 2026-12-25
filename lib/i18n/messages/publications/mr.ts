@@ -41,7 +41,7 @@ export const mr: Translation<typeof en> = {
     remove: "हा फिल्टर काढा",
     clear: "फिल्टर काढा"
   },
-  bibtexAll: "सर्व {count} प्रकाशनांचे BibTeX",
+  bibtexAll: "सर्व प्रकाशनांचे BibTeX ({count})",
   bibtexFirst: "पहिल्या {count} प्रकाशनांचे BibTeX",
   allHeading: "सर्व प्रकाशने",
   yearCount: { one: "{count} प्रकाशन", other: "{count} प्रकाशने" },
