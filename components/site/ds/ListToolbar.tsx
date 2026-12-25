@@ -156,7 +156,7 @@ export function ListToolbar({
         <Chips key={group.name} group={group} action={action} params={params} count={count} />
       ))}
       {selects.length > 0 || extra ? (
-        <div className="ds-row ds-g16 ds-endx ds-wrapr ds-toolbar-end">
+        <div className={cn("ds-row ds-endx ds-wrapr ds-toolbar-end", spread ? "ds-g12" : "ds-g16")}>
           {selects.map((group) => (
             <Select key={group.name} group={group} />
           ))}

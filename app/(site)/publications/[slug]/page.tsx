@@ -232,11 +232,13 @@ export default async function PublicationPage({ params }: { params: Promise<{ sl
     locale,
     listed.map((author, index) =>
       author.person ? (
-        <Link key={`a-${index}`} href={localizeHref(`/people/${author.person.slug}`, locale)}>
+        <Link key={`a-${index}`} href={localizeHref(`/people/${author.person.slug}`, locale)} {...record}>
           {author.name}
         </Link>
       ) : (
-        <span key={`a-${index}`}>{author.name}</span>
+        <span key={`a-${index}`} {...record}>
+          {author.name}
+        </span>
       )
     )
   );
@@ -346,7 +348,7 @@ export default async function PublicationPage({ params }: { params: Promise<{ sl
               {publication.title}
             </h1>
             {listed.length > 0 ? (
-              <p className="ds-lead ds-authline" {...record}>
+              <p className="ds-lead ds-authline">
                 {authLine}
               </p>
             ) : null}
@@ -393,15 +395,16 @@ export default async function PublicationPage({ params }: { params: Promise<{ sl
               <h2 id="cite-title" className="ds-h3" lang={lang("publications.publication.citeTitle")}>
                 {page.citeTitle}
               </h2>
-              <div {...record}>
-                <CitationStyles
-                  id="publication-cite"
-                  styleLabel={page.style}
-                  styles={citationEntries(publication)}
-                  copy={{ label: page.copy, done: page.copied, failed: page.copyFailed }}
-                  note={page.citeHelp}
-                />
-              </div>
+              <CitationStyles
+                id="publication-cite"
+                styleLabel={page.style}
+                styles={citationEntries(publication)}
+                copy={{ label: page.copy, done: page.copied, failed: page.copyFailed, lang: lang("publications.publication.copy") }}
+                note={page.citeHelp}
+                styleLang={lang("publications.publication.style")}
+                noteLang={lang("publications.publication.citeHelp")}
+                paneVoice={record}
+              />
             </section>
 
             {abstract ? (

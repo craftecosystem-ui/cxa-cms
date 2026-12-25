@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { parseAuthorLine } from "@/lib/citation";
 import type { PublicationKind } from "@/lib/enums";
-import { fill, formatCount, plural } from "@/lib/i18n/format";
+import { fill, plural } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages } from "@/lib/i18n/messages";
 import { voiceOf } from "@/lib/i18n/voice";
@@ -44,13 +44,23 @@ export interface PublicationRowData {
   pdf: { href: string } | null;
 }
 
-export function shortAuthorLine(locale: Locale, authorLine: string): string {
+function ShortAuthorLine({ locale, authorLine }: { locale: Locale; authorLine: string }) {
+  const record = voiceOf(locale, true);
   const parsed = parseAuthorLine(authorLine);
-  if (parsed.length <= SHORTEN_ABOVE) return authorLine;
+  if (parsed.length <= SHORTEN_ABOVE) return <span {...record}>{authorLine}</span>;
   const names = parsed
     .slice(0, SHOWN_AUTHORS)
-    .map((author) => (author.given ? `${author.given} ${author.family}` : author.family));
-  return plural(locale, getMessages().publications.others, parsed.length - SHOWN_AUTHORS, { names: names.join(", ") });
+    .map((author) => (author.given ? `${author.given} ${author.family}` : author.family))
+    .join(", ");
+  const template = plural(locale, getMessages().publications.others, parsed.length - SHOWN_AUTHORS);
+  const [before = "", after = ""] = template.split("{names}");
+  return (
+    <span lang={englishFallback(locale, "publications.others")}>
+      {before}
+      <span {...record}>{names}</span>
+      {after}
+    </span>
+  );
 }
 
 export function PublicationRow({ row, locale, headingLevel = 3 }: { row: PublicationRowData; locale: Locale; headingLevel?: 2 | 3 }) {
@@ -92,8 +102,8 @@ export function PublicationRow({ row, locale, headingLevel = 3 }: { row: Publica
             {row.title}
           </Link>
         </Heading>
-        <p className="ds-meta" {...record}>
-          {shortAuthorLine(locale, row.authorLine)}
+        <p className="ds-meta">
+          <ShortAuthorLine locale={locale} authorLine={row.authorLine} />
         </p>
         <p className="ds-meta">
           {row.venue ? (
@@ -133,8 +143,4 @@ export function PublicationRow({ row, locale, headingLevel = 3 }: { row: Publica
       </div>
     </article>
   );
-}
-
-export function formatYearCount(locale: Locale, count: number): string {
-  return plural(locale, getMessages().publications.yearCount, count, { count: formatCount(locale, count) });
 }

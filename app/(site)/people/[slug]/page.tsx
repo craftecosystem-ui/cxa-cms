@@ -679,8 +679,8 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                         <span className="break-all">{link.label}</span>
                         <span className="sr-only">
                           {" "}
-                          — {link.spoken}
-                          {link.external ? ` ${opensInNewTab}` : ""}
+                          — <span lang={lang(`people.person.${link.key}` as MessageKey)}>{link.spoken}</span>
+                          {link.external ? <span lang={lang("chrome.opensInNewTab")}> {opensInNewTab}</span> : null}
                         </span>
                       </a>
                     </li>
@@ -802,9 +802,10 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                         >
                           <ExternalLink aria-hidden="true" className="h-4 w-4" />
                           <span lang={doi ? undefined : lang("people.person.view")}>{doi ? "DOI" : text.view}</span>
-                          <span className="sr-only" lang={lang("people.person.viewFor")}>
+                          <span className="sr-only">
                             {" "}
-                            {fill(text.viewFor, { title: publication.title })} {opensInNewTab}
+                            <span lang={lang("people.person.viewFor")}>{fill(text.viewFor, { title: publication.title })}</span>
+                            <span lang={lang("chrome.opensInNewTab")}> {opensInNewTab}</span>
                           </span>
                         </a>
                       </p>

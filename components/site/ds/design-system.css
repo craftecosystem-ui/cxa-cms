@@ -1517,6 +1517,10 @@
     padding-block-start: 56px;
   }
 
+  .ds-band.is-after-hero.is-close {
+    padding-block-start: 48px;
+  }
+
   .ds-list-count,
   .ds-list-notes {
     margin-block-end: 24px;

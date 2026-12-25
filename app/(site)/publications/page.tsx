@@ -282,7 +282,7 @@ export default async function PublicationsPage({
         </div>
       </section>
 
-      <section className="ds-band is-after-hero">
+      <section className="ds-band is-after-hero is-close">
         <div className="ds-wrap">
           {beyondEnd ? (
             <EmptyNote

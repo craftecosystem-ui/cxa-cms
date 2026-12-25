@@ -18,6 +18,9 @@ export interface CitationStylesProps {
   styles: readonly CitationStyleEntry[];
   copy: CopyCitationCopy;
   note?: string;
+  styleLang?: "en";
+  noteLang?: "en";
+  paneVoice?: { lang?: string; dir?: string; "data-lang-frame"?: string };
 }
 
 function CitationText({ text, italic }: { text: string; italic?: string | null }) {
@@ -32,14 +35,14 @@ function CitationText({ text, italic }: { text: string; italic?: string | null }
   );
 }
 
-export function CitationStyles({ id, styleLabel, styles, copy, note }: CitationStylesProps) {
+export function CitationStyles({ id, styleLabel, styles, copy, note, styleLang, noteLang, paneVoice }: CitationStylesProps) {
   if (styles.length === 0) return null;
   const selectId = `${id}-style`;
   return (
     <div className="ds-citer ds-stack ds-g24" data-citer="">
       <div className="ds-cite-bar">
         <div className="ds-field ds-cite-style">
-          <label className="ds-label" htmlFor={selectId}>
+          <label className="ds-label" htmlFor={selectId} lang={styleLang}>
             {styleLabel}
           </label>
           <span className="ds-selw">
@@ -59,18 +62,22 @@ export function CitationStyles({ id, styleLabel, styles, copy, note }: CitationS
         {styles.map((style) => (
           <div key={style.id} className="ds-cite-pane">
             {style.code ? (
-              <pre className="ds-cite is-code" data-cite={style.id}>
+              <pre className="ds-cite is-code" data-cite={style.id} {...paneVoice}>
                 {style.text}
               </pre>
             ) : (
-              <p className="ds-cite" data-cite={style.id}>
+              <p className="ds-cite" data-cite={style.id} {...paneVoice}>
                 <CitationText text={style.text} italic={style.italic} />
               </p>
             )}
           </div>
         ))}
       </div>
-      {note ? <p className="ds-help">{note}</p> : null}
+      {note ? (
+        <p className="ds-help" lang={noteLang}>
+          {note}
+        </p>
+      ) : null}
     </div>
   );
 }
