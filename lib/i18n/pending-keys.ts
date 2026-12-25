@@ -654,5 +654,10 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "events.event.openImage",
   "events.event.openImageDescribed",
   "events.event.switchedOff",
-  "chrome.footer.reference./privacy"
+  "chrome.footer.reference./privacy",
+  "newsletter.meta.description",
+  "contact.form.privacy",
+  "newsletterMail.mail.unsubscribeReceipt.body",
+  "newsletterMail.unsubscribeApi.unsubscribed",
+  "newsletterMail.unsubscribePage.form.kept"
 ];

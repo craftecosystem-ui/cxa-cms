@@ -9,7 +9,7 @@ export const en = {
   meta: {
     title: "The Centre's newsletter",
     description:
-      "A few times a year: what the Centre has recorded, published and restored. Sign up with your email address — it is used for nothing else, and every message carries a one-click link to stop them."
+      "A few times a year: what the Centre has recorded, published and restored. Sign up with your email address — it is used only to send the newsletter, and every message carries a one-click link to stop them."
   },
   hero: {
     eyebrow: "Keep in touch",
@@ -32,14 +32,6 @@ export const en = {
         "That message carries a link, valid for {hours} hours, and until somebody opens " +
         "it no newsletter is ever sent. It means nobody can subscribe you by typing your address into this " +
         "form, and it means the Centre never writes to an address that has not asked for it."
-    },
-    leaving: {
-      title: "Leaving takes one click, for ever",
-      body:
-        "Every message carries a link that stops them immediately. It needs no account and no password, it " +
-        "does not expire, and it still works if you find the message in an archive years later. What is " +
-        "kept afterwards is a note that you asked to stop — and nothing else — so that a later import " +
-        "cannot put you back on the list by accident."
     },
     address: {
       title: "The address is used for this and nothing else",

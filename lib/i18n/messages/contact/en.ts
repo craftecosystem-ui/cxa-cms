@@ -79,7 +79,7 @@ export const en = {
     honeypot: "Leave this field empty",
     sending: "Sending…",
     submit: "Send message",
-    privacy: "Your details are used to answer this enquiry and nothing else.",
+    privacy: "Your details are used to answer this enquiry.",
     detailsTitle: "Contact details",
     errors: {
       nameRequired: "Tell us who you are.",

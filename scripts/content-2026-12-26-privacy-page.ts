@@ -157,7 +157,7 @@ const SECTIONS: readonly WantedSection[] = [
       "The activity record notes who signed in or changed what, and when, with the internet address and browser used, along with each contact message and event registration. The Centre keeps it so that it can always say who did what. At present nothing in it is deleted."
     ),
     p(
-      "The request log notes every request to the studio and to sign-in, and any request to the public site that fails or is refused: the time, the address requested, the result, the internet address and browser, and the account of a signed-in editor. IIT Kharagpur's hosting terms require these records to be kept for at least 90 days and shown to the institute's Computer and Informatics Centre on request. At present they are not deleted after that, and a copy is archived each night to the site's storage."
+      "The request log notes every request to the studio and to sign-in, and any request to the public site that fails or is refused: the time, the address requested, the result, the internet address and browser, and the account of a signed-in editor. These records are kept for at least 90 days, as IIT Kharagpur's hosting terms require. At present they are not deleted after that, and a copy is archived each night to the site's storage."
     ),
     p(
       "To slow down floods of requests, the site counts requests from each internet address for a short time. For the newsletter form the count is kept in the database under a one-way code, and old counts are cleared each night."

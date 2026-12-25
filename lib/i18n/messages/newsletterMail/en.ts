@@ -46,7 +46,7 @@ export const en = {
       body:
         "This address has been removed from the {site} newsletter. This is the last message you " +
         "will receive from it.\n\n" +
-        "We keep a record that you asked to stop, and nothing else, so that a later import or a form " +
+        "We keep a record that you asked to stop, so that a later import or a form " +
         "filled in by somebody else cannot quietly put you back on the list. If you ever want the " +
         "newsletter again, sign up at {signup}."
     }
@@ -95,7 +95,7 @@ export const en = {
       "write to the Centre using the contact page and your address will be removed by hand.",
     unsubscribed:
       "That address has been removed from the newsletter. Nothing further will be sent to it. The Centre " +
-      "keeps a note that you asked to stop — and nothing else — so that a later import cannot put you back " +
+      "keeps a note that you asked to stop, so that a later import cannot put you back " +
       "on the list by accident.",
     notOnList:
       "That address is not on the newsletter list, so there was nothing to remove — you will not be sent it. " +
@@ -199,9 +199,7 @@ export const en = {
     },
     hero: {
       eyebrow: "The newsletter",
-      title: "Unsubscribe",
-      description:
-        "Stopping the newsletter takes one click and needs no account. Nobody will ask you why, and nothing else about you is kept."
+      title: "Unsubscribe"
     },
     breadcrumb: "Unsubscribe",
     noToken: {
@@ -223,7 +221,7 @@ export const en = {
       addressAfter: "will be removed from the newsletter immediately. Nothing further will be sent to it.",
       submit: "Unsubscribe this address",
       kept:
-        "What is kept afterwards is a note that this address asked to stop, and nothing else. It is kept on " +
+        "What is kept afterwards is a note that this address asked to stop. It is kept on " +
         "purpose: without it, a later import or a form filled in by somebody else could quietly put you back " +
         "on the list."
     },

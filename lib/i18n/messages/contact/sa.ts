@@ -66,7 +66,6 @@ export const sa: Translation<typeof en> = {
     honeypot: "इदं क्षेत्रं रिक्तं त्यजतु",
     sending: "प्रेष्यते…",
     submit: "सन्देशं प्रेषयतु",
-    privacy: "भवदीयं विवरणम् अस्याः जिज्ञासायाः उत्तराय एव उपयुज्यते।",
     detailsTitle: "सम्पर्क-विवरणम्",
     errors: {
       nameRequired: "कृपया स्वनाम लिखतु।",
