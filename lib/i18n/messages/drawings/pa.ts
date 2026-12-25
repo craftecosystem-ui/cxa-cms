@@ -5,6 +5,14 @@ export const pa: Translation<typeof en> = {
   rings: {
     label:
       "ਦਸਤਕਾਰੀ ਦੇ ਨਮੂਨਿਆਂ ਦੇ ਘੇਰੇ, ਜੋ ਪੰਜ ਟੀਚਿਆਂ ਦੇ ਇੱਕੋ ਨੈੱਟਵਰਕ ਦੁਆਲੇ ਹੌਲੀ-ਹੌਲੀ ਘੁੰਮਦੇ ਹਨ: ਸੰਭਾਲ, ਸਮਝ, ਲੱਭਤ, ਸਿਰਜਣਾ ਅਤੇ ਜੋੜ।",
-    inscription: "{name} · {institute} · "
+    inscription: "{name} · {institute} · ",
+    institute: "ਆਈਆਈਟੀ ਖੜਗਪੁਰ",
+    aims: {
+      preserve: "ਸੰਭਾਲੋ",
+      understand: "ਸਮਝੋ",
+      discover: "ਲੱਭੋ",
+      create: "ਸਿਰਜੋ",
+      connect: "ਜੋੜੋ"
+    }
   }
 };

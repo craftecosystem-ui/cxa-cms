@@ -119,6 +119,9 @@ jobs:
       - name: Interface text in every served language
         run: npm run messages-check
 
+      - name: About ring words inside the rings in every language
+        run: npm run rings-check
+
       - name: Route coverage
         run: npm run route-check
 

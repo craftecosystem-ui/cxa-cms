@@ -890,7 +890,7 @@ what appears on screen to what they just typed.
 
 `npm run check` = `typecheck` + `lint` + `route-check` + `media-select-check` +
 `screens-check` + `media-render-check` + `framing-select-check` + `video-check` + `font-check` +
-`messages-check` + `theme-check` + `site-url-check` + `rls-check` + `transaction-scope-check`. CI
+`messages-check` + `rings-check` + `theme-check` + `site-url-check` + `rls-check` + `transaction-scope-check`. CI
 (`.github/workflows/ci.yml`) runs all of them ahead of everything else, because they fail in about two minutes with no database and no build, and only then
 pays for a migrate, a seed, `npm test` (the Node test runner over `tests/**`: newsletter, security,
 storage and query counts, the `*.db.test.ts` files against the migrated database), a build, a server
@@ -1326,6 +1326,12 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
   translation. `Plural` has a form per CLDR category (`zero`, `one`, `two`,
   `few`, `many`, `other`) and `plural()` picks one with `Intl.PluralRules` for the language's tag.
   Client components receive their slice as a prop.
+- The About ring sets the Centre's five aims by its nodes, inside the innermost ring of motifs. Each aim is
+  the language's `drawings.rings.aims.*` word (`components/site/ds/drawings/words.tsx`), or while it has none
+  the English aim in English letters on its arc, marked `lang="en"`. `npm run rings-check`
+  (`scripts/rings-check.ts`, in CI after the messages check) renders the drawing in every language and fails
+  on any word that reaches further than the widest label accepted after review, by its node (r 90.9) or in
+  the phone stack (r 86.7).
 - Numbers are written in Latin digits in every language (`formatCount`, `-u-nu-latn`).
 - The Centre's name stays in English in every language; no Hindi or Bengali form appears on the
   Centre's or IIT Kharagpur's own materials.

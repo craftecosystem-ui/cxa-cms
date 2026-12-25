@@ -5,6 +5,14 @@ export const brx: Translation<typeof en> = {
   rings: {
     label:
       "लेहेमै गिदिंनाय सिल्पनि आगरफोरनि रिंफोर, आरो बेफोरनि गेजेराव मोनबा थांखिनि मोनसे नेटवर्क: रैखा खालाम, बुजि, नागिरना मोन, सोरजि आरो सोमोन्दो हो।",
-    inscription: "{name} · {institute} · "
+    inscription: "{name} · {institute} · ",
+    institute: "आइआइटि खरगपुर",
+    aims: {
+      preserve: "लाखि",
+      understand: "बुजि",
+      discover: "नागिर",
+      create: "सोरजि",
+      connect: "फोनांजाब"
+    }
   }
 };

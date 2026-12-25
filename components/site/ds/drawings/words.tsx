@@ -42,11 +42,6 @@ function institute(locale: Locale): RingPart {
 
 function aim(locale: Locale, index: number): RingWord {
   const key = AIMS[index] ?? "preserve";
-  const verb = messagesFor(locale).home.story.enables[index]?.verb ?? "";
-  if (!translated(locale, `drawings.rings.aims.${key}`) && verb && verb !== messagesFor(DEFAULT_LOCALE).home.story.enables[index]?.verb) {
-    const speaker = own(locale);
-    return { text: verb, lang: speaker.lang, script: speaker.script };
-  }
   const speaker = voice(locale, `drawings.rings.aims.${key}`);
   const text = messagesFor(speaker.locale).drawings.rings.aims[key];
   return { text: shown(text, speaker.script), lang: speaker.lang, script: speaker.script };

@@ -205,11 +205,5 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "errors.notFound.page.deck",
   "errors.notFound.page.home",
   "errors.notFound.page.submit",
-  "errors.notFound.page.title",
-  "drawings.rings.institute",
-  "drawings.rings.aims.preserve",
-  "drawings.rings.aims.understand",
-  "drawings.rings.aims.discover",
-  "drawings.rings.aims.create",
-  "drawings.rings.aims.connect"
+  "errors.notFound.page.title"
 ];
