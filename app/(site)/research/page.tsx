@@ -109,8 +109,14 @@ export default async function ResearchIndexPage() {
           )}
         </div>
       </section>
+
+      <ResearchNetworkSlot />
     </div>
   );
+}
+
+function ResearchNetworkSlot(): null {
+  return null;
 }
 
 async function localizeAreas<A extends { title: string; summary: string | null }>(

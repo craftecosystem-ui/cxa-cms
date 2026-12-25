@@ -576,3 +576,22 @@ become downloadable in the same act. The screen names them in one line before **
 
 **People shown on this vertical** (the area's own editor screen) is a different list: the people its
 public page shows, with an optional role. It grants nothing in the studio.
+
+## 12. Content scripts for the site release
+
+Run them in this order against the production database, each as a preview first and then with
+`--apply`. Each one prints every change before it writes, skips a record already in its new state, and
+reports a record edited since it was written instead of overwriting it.
+
+```bash
+npx tsx scripts/fix-content-2026-12-24.ts                                       # then --apply
+npx tsx scripts/content-2026-12-24-workshops-and-copy.ts --pictures <folder>    # then --apply
+npx tsx scripts/content-2026-12-25-about-copy.ts                                # then --apply
+npx tsx scripts/translate-content-2026-12-24.ts                                 # then --apply
+```
+
+`content-2026-12-25-about-copy.ts` rewrites six blocks on /about as the redesign lays them out: the
+opening gains its two buttons, the overview and the Office of the Development Commissioner's block are
+shortened, Vision and Mission keep their text under a small label, and the leadership block gains a
+label and a shorter heading. It runs before the translations so that the blocks it changes are the ones
+translated. A second run reports all six done.
