@@ -41,5 +41,31 @@ export const en = {
     othersTwo: "The other two areas",
     othersTitle: "Other research areas",
     allAreas: "All research areas"
+  },
+  network: {
+    eyebrow: "People and projects",
+    title: "Who works on what",
+    intro:
+      "Every face is a member of the Centre, threaded to each project they work on. Faces between two areas work in both, and the faculty and Centre team ring the whole.",
+    label: "The research areas, their projects and the people who work on them",
+    listLabel: "The same drawing, as a list",
+    ringLabel: "Faculty and Centre team",
+    legendFaculty: "Faculty",
+    legendScholars: "Researchers, scholars and staff",
+    legendProject: "Project",
+    legendCompleted: "Completed project",
+    hintPointer: "Point at a face or a project to see who and what it is.",
+    hintTouch: "Tap a face or a project to see who and what it is.",
+    hintKeys: "Arrow keys move through the drawing.",
+    project: "Project",
+    completedIn: "Completed · {area}",
+    people: { one: "{count} person", other: "{count} people" },
+    withNames: "With {names}",
+    withMore: { one: "With {names} and {count} more", other: "With {names} and {count} more" },
+    separator: ", ",
+    pair: "{name}: {detail}",
+    viewProfile: "View profile",
+    viewProject: "View project",
+    capped: "The drawing shows the first {count} project memberships; each area page lists everyone."
   }
 };
