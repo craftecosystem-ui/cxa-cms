@@ -40,7 +40,7 @@ function Button({ block, cta, tone, small, locale }: { block: SkinBlock; cta: Ct
   return (
     <Link className={cn("ds-btn", tone === "pri" ? "is-pri" : "is-gho", small && "is-sm")} href={target}>
       {words(block, cta.label)}
-      {tone === "pri" ? <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" /> : null}
+      {tone === "pri" && !small ? <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" /> : null}
     </Link>
   );
 }
@@ -270,7 +270,7 @@ function Callout({ block, data, locale }: { block: SkinBlock; data: SectionPaylo
           {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
           <h2 className="ds-h4">{words(block, data.heading)}</h2>
           {body ? <p className="ds-p ds-muted">{body}</p> : null}
-          <div className={cn("ds-btn-row", rowAlign(data.alignment))}>
+          <div className={cn("ds-btn-row is-hug", rowAlign(data.alignment))}>
             <Button block={block} cta={data.primaryCta} tone="pri" small locale={locale} />
             <Button block={block} cta={data.secondaryCta} tone="gho" small locale={locale} />
           </div>

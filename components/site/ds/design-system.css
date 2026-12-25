@@ -4822,6 +4822,10 @@
       align-items: stretch;
     }
 
+    .ds-btn-row.is-hug > .ds-btn {
+      flex: 0 0 auto;
+    }
+
     .ds-btn-row.is-stack .ds-btn {
       width: 100%;
     }
