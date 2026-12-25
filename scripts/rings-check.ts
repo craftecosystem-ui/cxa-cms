@@ -1,52 +1,54 @@
 /**
- * rings-check — every language's About ring words stay inside the innermost ring of motifs.
+ * rings-check — every language's About ring words stay inside the innermost ring of motifs, and
+ * never run into each other.
  *
  * The About page's drawing (components/site/ds/drawings/CentreRings.tsx) sets the Centre's five aims by
  * five nodes, inside the innermost ring of motifs (`ra-r6` in RingsArt.tsx, which starts at r 96 in the
  * drawing's units). Each language's words come from components/site/ds/drawings/words.tsx: the
  * catalogue's `drawings.rings.aims.*` where the language has them, otherwise the English aims in English
- * letters on their arcs. A word one letter too long runs into the motifs, and nothing else catches it: the
- * catalogue checks see a valid string and the build sees a valid page.
+ * letters on their arcs. lib/drawings/ring-labels.ts places them: each label centred, moved within its
+ * room, stepped down together when a set cannot fit at full size, and, when it cannot fit even then, the
+ * whole set drawn as the stacked list at every width (`is-stack` on the drawing). A word one letter too
+ * long runs into the motifs or into its neighbour, and nothing else catches it: the catalogue checks see a
+ * valid string and the build sees a valid page.
  *
  * So this renders the real drawing with `react-dom/server` for every locale, with the words words.tsx
- * actually chooses, and reads the labels back out of the markup: their position, anchor and size are the
- * component's own, never a copy of its layout. Each word is measured with the drawing's own width
- * estimate (lib/drawings/advance.ts, the one the component lays its labels out with).
+ * actually chooses, and reads the labels back out of the markup: their centre, baseline and size are the
+ * component's own, never a copy of its layout. Each word is measured with lib/drawings/advance.ts, the
+ * per-letter widths of the site's own bold Noto fonts that the layout uses, plus a margin of 6%.
  *
- *   - **Level labels** (a language's own words, by their nodes, on screens wider than 554 px): the far
- *     corner of a word's ink may reach r 90.9 and no further. That is the widest label accepted after
- *     review (Urdu کھوجیں and بنائیں); with the 7 px halo every label is stroked with, its ink then ends
- *     about 2 px inside the motifs. Ink is taken as 12 units above an upper label's baseline and 4 below a
- *     lower one's, the measure the language reviews used.
+ *   - **Labels by their nodes** (a language's own words, on screens wider than 554 px): the far corner of
+ *     each word (0.75 em above an upper label's baseline, 0.25 em below a lower one's) stays inside
+ *     `CLEAR_RADIUS` (r 90.9, about 2 px inside the motifs with the 7 px halo every label is stroked
+ *     with), and the two words of a pair keep `LABEL_GAP` (8 units) between them.
  *   - **Arc labels** (English letters, letter-spaced 0.08 em): the word fits its arc.
- *   - **The phone stack** (below 554 px the five aims stack over the network): no row reaches further
- *     than r 86.7 before the stack's scale, the widest row accepted after review (Urdu's first pair). The
- *     scale (`--k` in drawings.css) is the same for every language, so a row that passes here stays as far
- *     inside the rings as the accepted ones at every width.
+ *   - **The phone stack** (below 554 px, and at every width for a set drawn as the stack): after the
+ *     stack's own step-down (`data-scale`) and before its CSS scale, no row reaches further than
+ *     `STACK_CLEAR` (r 86.7, the widest row accepted after review, Urdu's first pair). The CSS scale
+ *     (`--k` in drawings.css) is the same for every language, so a row that passes here stays as far inside
+ *     the rings as the accepted ones at every width.
+ *
+ * A set that is stepped down, on the ring or in the stack, or drawn as the stack is not a failure, but it is never silent: the last line
+ * names every such language, so a shorter accurate word can be looked for.
  *
  *   npm run rings-check
  *
  * ⚠ The CSS import of CentreRings.tsx is answered with an empty module: plain node cannot load a style
  * sheet, and nothing this script reads comes from it.
  *
- * ⚠ WHAT IT CANNOT SEE: the real font's widths. advance() is an estimate, which is why the limits are the
- * accepted labels rather than the motifs' own radius, and why a new language's words are still looked at
- * on the About page at phone and desktop widths.
+ * ⚠ WHAT IT CANNOT SEE: shaping. advance() adds up letters; a script that joins or stacks them can draw a
+ * little wider or narrower, which the 6% margin covers in the measurements made so far. A new language's
+ * words are still looked at on the About page at phone and desktop widths.
  */
 
 import Module from "node:module";
 
-const LEVEL_CEILING = 90.9;
-const STACK_CEILING = 86.7;
-const INK_ABOVE = 12 / 16;
-const INK_BELOW = 4 / 16;
-const LEVEL_INK_ABOVE = 12;
-const LEVEL_INK_BELOW = 4;
+const WIDTH_MARGIN = 1.06;
 const LATIN_SPACING = 0.08;
+const ROUNDING = 0.1;
 
 interface Label {
   text: string;
-  lang: string;
   x: number;
   y: number;
   anchor: string;
@@ -84,7 +86,6 @@ function labels(markup: string): Label[] {
     const size = /font-size:\s*([\d.]+)px/.exec(attribute(tag, "style") ?? "")?.[1];
     found.push({
       text: decode(match[2] ?? ""),
-      lang: attribute(tag, "lang") ?? "",
       x: Number(attribute(tag, "x") ?? 0),
       y: Number(attribute(tag, "y") ?? 0),
       anchor: attribute(tag, "text-anchor") ?? "start",
@@ -115,9 +116,9 @@ function arcs(markup: string): Arc[] {
   return found;
 }
 
-function reach(label: Label, width: number): number {
+function span(label: Label, width: number): [number, number] {
   const left = label.anchor === "middle" ? label.x - width / 2 : label.anchor === "end" ? label.x - width : label.x;
-  return Math.max(Math.abs(left), Math.abs(left + width));
+  return [left, left + width];
 }
 
 async function main() {
@@ -126,52 +127,89 @@ async function main() {
   const { CentreRings } = await import("../components/site/ds/drawings/CentreRings");
   const { ringsDrawing } = await import("../components/site/ds/drawings/words");
   const { advance } = await import("../lib/drawings/advance");
+  const { CLEAR_RADIUS, LABEL_ASCENT, LABEL_DESCENT, LABEL_GAP, STACK_CLEAR } = await import("../lib/drawings/ring-labels");
   const { LOCALES } = await import("../lib/i18n/locales");
 
   const failures: string[] = [];
+  const stacked: string[] = [];
+  const stepped: string[] = [];
+  const shrunk: string[] = [];
   let widestLevel = 0;
   let widestStack = 0;
   for (const locale of LOCALES) {
     const markup = renderToStaticMarkup(createElement(CentreRings, ringsDrawing(locale, "Centre")));
+    const root = /<div\b[^>]*\bclass="([^"]*\bds-drw-rings\b[^"]*)"/.exec(markup)?.[1];
+    if (root === undefined) throw new Error(`${locale}: the drawing has no ds-drw-rings root this check can find`);
+    const isStack = root.split(/\s+/).includes("is-stack");
     const split = markup.indexOf('class="ra-core ra-narrow"');
     if (split === -1) throw new Error(`${locale}: the drawing has no phone stack this check can find`);
     const level = labels(markup.slice(0, split));
     const stack = labels(markup.slice(split));
+    const scale = Number(/class="ra-stack" data-scale="([\d.]+)"/.exec(markup.slice(split))?.[1] ?? NaN);
+    if (!(scale > 0 && scale <= 1)) throw new Error(`${locale}: the phone stack has no scale this check can read`);
+    if (scale < 1) shrunk.push(`${locale} ${scale}`);
     const curved = arcs(markup.slice(0, split));
-    if (level.length + curved.length !== 5 || stack.length !== 5) {
-      throw new Error(`${locale}: found ${level.length} level, ${curved.length} arc and ${stack.length} stacked aims, not 5 and 5`);
+    if (stack.length !== 5) throw new Error(`${locale}: found ${stack.length} stacked aims, not 5`);
+    if (isStack) {
+      if (level.length > 0) throw new Error(`${locale}: drawn as the stack, yet ${level.length} aims are still set by their nodes`);
+      stacked.push(locale);
+    } else if (level.length + curved.length !== 5) {
+      throw new Error(`${locale}: found ${level.length} aims by their nodes and ${curved.length} on arcs, not 5`);
     }
+
+    const sizes = new Set<number>();
+    const rows = new Map<number, Array<[number, number, string]>>();
     for (const label of level) {
-      const width = advance(label.text) * label.size;
-      const ink = label.y < 0 ? label.y - LEVEL_INK_ABOVE : label.y + LEVEL_INK_BELOW;
-      const radius = Math.hypot(reach(label, width), ink);
+      sizes.add(label.size);
+      const width = advance(label.text) * label.size * WIDTH_MARGIN;
+      const [left, right] = span(label, width);
+      const far = label.y < 0 ? label.y - LABEL_ASCENT * label.size : label.y + LABEL_DESCENT * label.size;
+      const radius = Math.hypot(Math.max(Math.abs(left), Math.abs(right)), far);
       widestLevel = Math.max(widestLevel, radius);
-      if (Math.round(radius * 10) / 10 > LEVEL_CEILING) {
-        failures.push(`${locale}: "${label.text}" reaches r ${radius.toFixed(1)} by its node (${width.toFixed(1)} px); the limit is r ${LEVEL_CEILING}`);
+      if (radius > CLEAR_RADIUS + ROUNDING) {
+        failures.push(`${locale}: "${label.text}" reaches r ${radius.toFixed(1)} by its node (${width.toFixed(1)} px at ${label.size} px); the limit is r ${CLEAR_RADIUS}`);
+      }
+      rows.set(label.y, [...(rows.get(label.y) ?? []), [left, right, label.text]]);
+    }
+    for (const row of rows.values()) {
+      row.sort((a, b) => a[0] - b[0]);
+      for (let index = 1; index < row.length; index += 1) {
+        const [, end, first] = row[index - 1] as [number, number, string];
+        const [start, , second] = row[index] as [number, number, string];
+        if (start - end < LABEL_GAP - 3 * ROUNDING) {
+          failures.push(`${locale}: "${first}" and "${second}" are ${(start - end).toFixed(1)} apart by their nodes; they need ${LABEL_GAP}`);
+        }
       }
     }
+    const step = [...sizes].filter((size) => size !== 16 && size !== 17);
+    if (step.length > 0) stepped.push(`${locale} ${step.join("/")} px`);
+
     for (const arc of curved) {
       const width = (advance(arc.text) + LATIN_SPACING * Array.from(arc.text).length) * arc.size;
       if (width > arc.length) failures.push(`${locale}: "${arc.text}" is ${width.toFixed(1)} px on an arc of ${arc.length.toFixed(1)} px`);
     }
     for (const label of stack) {
       const width = advance(label.text) * label.size;
-      const ink = label.y < 0 ? label.y - INK_ABOVE * label.size : label.y + INK_BELOW * label.size;
-      const radius = Math.hypot(reach(label, width), ink);
+      const [left, right] = span(label, width);
+      const far = label.y < 0 ? label.y - 0.75 * label.size : label.y + 0.25 * label.size;
+      const radius = scale * Math.hypot(Math.max(Math.abs(left), Math.abs(right)), far);
       widestStack = Math.max(widestStack, radius);
-      if (Math.round(radius * 10) / 10 > STACK_CEILING) {
-        failures.push(`${locale}: "${label.text}" reaches r ${radius.toFixed(1)} in the phone stack (${width.toFixed(1)} px); the limit is r ${STACK_CEILING}`);
+      if (radius > STACK_CLEAR + ROUNDING / 2) {
+        failures.push(`${locale}: "${label.text}" reaches r ${radius.toFixed(1)} in the phone stack (${width.toFixed(1)} px at scale ${scale}); the limit is r ${STACK_CLEAR}`);
       }
     }
   }
 
   if (failures.length > 0) {
-    console.error(`rings-check: ${failures.length} About ring word(s) would run into the motifs:\n  ${failures.join("\n  ")}`);
+    console.error(`rings-check: ${failures.length} About ring word(s) would run into the motifs or each other:\n  ${failures.join("\n  ")}`);
     process.exit(1);
   }
   console.log(
-    `rings-check: the About ring words of all ${LOCALES.length} languages fit (widest by a node r ${widestLevel.toFixed(1)} of ${LEVEL_CEILING}, widest in the phone stack r ${widestStack.toFixed(1)} of ${STACK_CEILING}).`
+    `rings-check: the About ring words of all ${LOCALES.length} languages fit (widest by a node r ${widestLevel.toFixed(1)} of ${CLEAR_RADIUS}, widest in the phone stack r ${widestStack.toFixed(1)} of ${STACK_CLEAR}).`
   );
+  console.log(`  stepped down to fit: ${stepped.join(", ") || "none"}`);
+  console.log(`  phone stack stepped down to fit: ${shrunk.join(", ") || "none"}`);
+  console.log(`  drawn as the stacked list at every width: ${stacked.join(", ") || "none"}`);
 }
 
 main().catch((error: unknown) => {
