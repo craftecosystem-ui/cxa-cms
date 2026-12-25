@@ -2,7 +2,8 @@
 
 import { usePathname } from "next/navigation";
 
-import { ErrorPanel, type ErrorBoundaryProps } from "@/components/site/ErrorPanel";
+import { ErrorStage } from "@/components/site/ds/ErrorStage";
+import type { ErrorBoundaryProps } from "@/components/site/ErrorPanel";
 import { useFrameErrorStrings } from "@/components/site/LocaleFrame";
 import { localeOfPath } from "@/lib/i18n/locales";
 
@@ -14,5 +15,5 @@ import { localeOfPath } from "@/lib/i18n/locales";
 export default function LanguageError({ error, reset }: ErrorBoundaryProps) {
   const locale = localeOfPath(usePathname());
   const strings = useFrameErrorStrings();
-  return <ErrorPanel error={error} reset={reset} locale={locale} strings={strings} />;
+  return <ErrorStage error={error} reset={reset} locale={locale} strings={strings} />;
 }

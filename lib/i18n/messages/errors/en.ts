@@ -7,6 +7,12 @@ export const en = {
     search: "Search the site",
     home: "Go to the home page",
     placesHeading: "The most-linked places",
+    page: {
+      title: "This page is not in the archive.",
+      deck: "It may have moved, or the address may be mistyped.",
+      submit: "Search",
+      home: "Home page"
+    },
     places: {
       research: "Research areas",
       projects: "Projects",
@@ -24,6 +30,11 @@ export const en = {
     body: "The fault is on our side, not yours. Trying again often works — the underlying problem is usually momentary.",
     reference: "Reference: {digest}",
     retry: "Try again",
-    home: "Go to the home page"
+    home: "Go to the home page",
+    page: {
+      title: "Something went wrong on our side.",
+      deck: "The page did not load. Trying again usually works.",
+      home: "Home page"
+    }
   }
 };

@@ -2896,6 +2896,79 @@
     margin-block-start: 0;
   }
 
+  .ds-nl-display {
+    font-size: 4.75rem;
+  }
+
+  .ds-nl-hero {
+    padding: 36px;
+    gap: 20px;
+  }
+
+  .ds-nl-submit {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .ds-nlpage.is-state {
+    min-height: 0;
+  }
+
+  .ds-state-in .ds-deck {
+    max-width: 640px;
+  }
+
+  .ds-state-form {
+    align-items: center;
+  }
+
+  .ds-state-note {
+    max-width: 560px;
+    color: var(--ds-muted);
+  }
+
+  .ds-state-card {
+    width: 100%;
+    max-width: 640px;
+    text-align: start;
+  }
+
+  .ds-state-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding-inline-start: 20px;
+    font-size: 0.9375rem;
+  }
+
+  .ds-nl-notice {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 22px;
+    border-radius: 16px;
+    border: 1px solid var(--ds-night-edge);
+    background: var(--ds-night2);
+    color: var(--ds-lilac);
+    outline: none;
+  }
+
+  .ds-nl-notice-h {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    font: 800 1.0625rem/1.35 var(--ds-sans);
+    color: #ffffff;
+  }
+
+  .ds-nl-notice-h .ds-ic {
+    flex: none;
+    margin-block-start: 2px;
+    color: var(--ds-gold);
+  }
+
   .ds-credit-keys {
     margin-block-end: 64px;
   }
@@ -4736,6 +4809,14 @@
 
     .ds-ce-list {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ds-nl-display {
+      font-size: 2.875rem;
+    }
+
+    .ds-nl-hero {
+      padding: 22px;
     }
 
     .ds-a11y-toc {

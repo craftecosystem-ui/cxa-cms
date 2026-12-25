@@ -56,7 +56,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Check, CircleCheck, Mail, TriangleAlert } from "lucide-react";
+import { ArrowRight, Check, CircleCheck, Mail, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -98,6 +98,7 @@ export interface NewsletterSignupProps {
    */
   variant?: "card" | "inline" | "ds";
   tone?: "night" | "paper" | "hero";
+  layout?: "row" | "stacked";
   eyebrow?: string;
   submitLabel?: string;
   className?: string;
@@ -167,6 +168,7 @@ export function NewsletterSignup({
   headingLevel = 2,
   variant = "card",
   tone = "night",
+  layout = "row",
   eyebrow,
   submitLabel,
   className,
@@ -431,10 +433,10 @@ export function NewsletterSignup({
             {alertText}
           </div>
         ) : null}
-        <div className="ds-nl-row">
+        {layout === "stacked" ? (
           <div className="ds-field">
             <label className="ds-label" htmlFor={`${dsId}-email`}>
-              {strings.emailLabel}
+              {strings.emailLabel} <i>{strings.required}</i>
             </label>
             <input
               id={`${dsId}-email`}
@@ -447,13 +449,37 @@ export function NewsletterSignup({
               maxLength={EMAIL_MAX_LENGTH}
               placeholder={strings.emailPlaceholder}
               aria-invalid={emailError ? true : undefined}
-              aria-describedby={emailError ? emailErrorId : undefined}
+              aria-describedby={emailError ? `${emailErrorId} ${dsId}-email-help` : `${dsId}-email-help`}
             />
+            <p id={`${dsId}-email-help`} className="ds-help">
+              {strings.emailHelp}
+            </p>
           </div>
-          <button className="ds-btn is-pri" type="submit" disabled={submitting}>
-            {submitting ? strings.submitting : (submitLabel ?? strings.inline.submit)}
-          </button>
-        </div>
+        ) : (
+          <div className="ds-nl-row">
+            <div className="ds-field">
+              <label className="ds-label" htmlFor={`${dsId}-email`}>
+                {strings.emailLabel}
+              </label>
+              <input
+                id={`${dsId}-email`}
+                className="ds-input"
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                required
+                maxLength={EMAIL_MAX_LENGTH}
+                placeholder={strings.emailPlaceholder}
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={emailError ? emailErrorId : undefined}
+              />
+            </div>
+            <button className="ds-btn is-pri" type="submit" disabled={submitting}>
+              {submitting ? strings.submitting : (submitLabel ?? strings.inline.submit)}
+            </button>
+          </div>
+        )}
         {emailError ? (
           <p id={emailErrorId} className="ds-help is-bad">
             {emailError}
@@ -485,6 +511,12 @@ export function NewsletterSignup({
           <p id={consentErrorId} className="ds-help is-bad">
             {consentError}
           </p>
+        ) : null}
+        {layout === "stacked" ? (
+          <button className="ds-btn is-pri ds-nl-submit" type="submit" disabled={submitting}>
+            {submitting ? strings.submitting : (submitLabel ?? strings.submit)}
+            <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
+          </button>
         ) : null}
       </form>
     );
