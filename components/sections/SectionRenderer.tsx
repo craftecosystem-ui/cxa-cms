@@ -287,7 +287,10 @@ const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> =
     const story = (data as Partial<SectionPayloads["HERO"]>).showStory ? { story: messages.home.story } : {};
     return { resolved, ...page, strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story } };
   },
-  STORY_SCROLL: ({ resolved, home }) => (home ? { resolved, kolam: true } : { resolved }),
+  STORY_SCROLL: ({ resolved, home }) => {
+    const page = isRtl(getFrameLocale()) ? { pageDir: "rtl" as const } : {};
+    return home ? { resolved, kolam: true, ...page } : { resolved, ...page };
+  },
   // A server component, but this module is also the studio icon picker's, so its words are handed in.
   FEATURE_GRID: ({ resolved, locale }) =>
     locale === DEFAULT_LOCALE
@@ -413,10 +416,10 @@ export type SectionSkin = (blocks: readonly SkinBlock[]) => SkinnedBlock[];
 
 const MIRRORED_IN_ENGLISH: ReadonlySet<SectionType> = new Set<SectionType>([
   "HERO",
+  "STORY_SCROLL",
   "STATS",
   "PLATFORM_PILLARS",
   "PARALLAX_BANNER",
-  "INDIA_MAP",
   "FEATURE_GRID",
   "RESEARCH_SHOWCASE",
   "PROJECT_SHOWCASE",
