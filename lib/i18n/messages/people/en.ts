@@ -33,5 +33,40 @@ export const en = {
     emptyFilteredText: "Try a shorter search, or clear the filters to see the whole directory.",
     empty: "No profiles have been published yet",
     emptyText: "People appear here as soon as their profiles are published."
+  },
+  person: {
+    notFound: "Profile not found",
+    notFoundText: "This profile is not available.",
+    portrait: "Portrait of {name}",
+    contacts: "Contact and profiles for {name}",
+    email: "email {name}",
+    phone: "telephone {name}",
+    website: "personal website of {name}",
+    linkedin: "LinkedIn profile of {name}",
+    scholar: "Google Scholar profile of {name}",
+    orcid: "ORCID record of {name}",
+    github: "GitHub profile of {name}",
+    biography: "Biography",
+    interests: "Research interests",
+    publications: "Publications",
+    publicationsCount: {
+      one: "{count} publication with {name} as an author.",
+      other: "{count} publications with {name} as an author."
+    },
+    publicationsAll: "All {count} in the publications index",
+    publicationsShown: "This list shows the {shown} most recent of {count}.",
+    publicationsEvery: "See every publication by {name}",
+    view: "View",
+    viewFor: "for {title}",
+    projects: "Projects",
+    projectsCount: {
+      one: "One project {name} works on.",
+      other: "{count} projects {name} works on."
+    },
+    projectsShown: "Showing {shown} of {count} projects.",
+    projectsEvery: "Browse every project",
+    talks: "Talks and appearances",
+    talksText: "Events at which {name} spoke.",
+    talksShown: "Showing the {shown} most recent of {count} appearances."
   }
 };
