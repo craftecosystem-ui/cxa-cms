@@ -682,14 +682,25 @@ job changes the subject, and the role then refuses it.
       roles, and seventeen framed portraits. `<folder>` holds the two photographs cut from the December
       2026 monthly report; two other covers are Workshop 4 photographs, so it comes after step 2. A
       person it names that the database does not hold stops it before anything is written.
-   6. `npx tsx scripts/content-2026-12-26-craft-families.ts`: each craft's family, the category plate the
-      Craft Explorer groups it under, from the Design Repository's and Field Repository's own catalogue
-      (`scripts/craft-catalogue.ts`). The preview lists every craft with its family and the catalogue craft
-      it matched, and counts any it leaves unset. It needs the release's `family` column.
-   7. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
+   6. `npx tsx scripts/content-2026-12-26-crafts.ts`: the Craft Explorer's crafts. It creates the
+      regions they sit in (India › 13 states › 18 districts, each pinned at its headquarters), publishes
+      25 crafts with their pictures, and gives Dabu, which step 2 publishes, its region. Every value and
+      its source is in `scripts/craft-pages.ts`; the preview prints them craft by craft. Its pictures are
+      Toolkit Workshop photographs step 2 imports, matched by checksum, so it comes after step 2: a craft
+      whose photographs are not in the media library yet, or Dabu before step 2 has published it, is
+      counted as `waits` and nothing of it is written.
+   7. `npx tsx scripts/content-2026-12-26-craft-families.ts`: each craft's family, the category plate the
+      Craft Explorer groups it under, from the category the Field Repository's live catalogue files it
+      under (`scripts/craft-catalogue.ts`, generated from a dated read of it). The preview lists every craft with its family and the catalogue craft
+      it matched, and counts any it leaves unset. It needs the release's `family` column, and it comes
+      after step 6 so that step 6's crafts get theirs.
+      ⚠ **From here on, rolling the handover back needs `--discard N`**, where N is every craft with a
+      family: 26 once this step has run on production's crafts (Dabu and step 6's 25), more if crafts
+      have been added since. See *The way back*.
+   8. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
       script**: it translates the English every step above leaves, and run earlier it would translate
       English that is about to change, rows that would never be shown.
-   8. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
+   9. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
       shows both jobs scheduled and answering 2xx.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
@@ -754,10 +765,11 @@ did:
    (signatures, config, ledger, contract), and proves `_prisma_migrations` was not touched. The log
    shows `↩ 20261225T0405_craft_family taken back.`, `✓ schema prisma dropped (tables: …)` and
    `✓ _prisma_migrations unchanged: N rows, md5 …`.
-   ⚠ **If editors have given crafts a family since the handover**, the run refuses and says how many
-   (`Pass --discard N …`): those values are in no backup, because the backup predates the column. Run
-   it again with `discard` set to that number only if losing them is acceptable, or write them down
-   first.
+   ⚠ **If any craft has a family**, the run refuses and says how many (`Pass --discard N …`): those
+   values are in no backup, because the backup predates the column. After the release's content has
+   run, that is every craft the families script (*The order*, 3.7) gave a family, 26 at the release,
+   plus any an editor has set since. Run it again with `discard` set to that number only if losing them
+   is acceptable, or write them down first; the families script gives them back when it runs again.
 3. **To try again**, fix the release and run the handover again. It takes a fresh backup.
 
 What stays after a roll-back is this release's Prisma 7 migrations, the row-level-security one
