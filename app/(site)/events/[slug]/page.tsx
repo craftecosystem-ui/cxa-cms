@@ -23,7 +23,14 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { authMailInfo } from "@/lib/auth/auth-mail";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
-import { loadTranslations, needsTranslation, recordSources, translateRecord, type TranslationBook } from "@/lib/i18n/content";
+import {
+  loadTranslations,
+  needsTranslation,
+  recordSources,
+  translateRecord,
+  translateRecords,
+  type TranslationBook
+} from "@/lib/i18n/content";
 import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
