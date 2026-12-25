@@ -1581,23 +1581,6 @@
     list-style: none;
   }
 
-  .ds-nl.is-inline {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    column-gap: 48px;
-    row-gap: 16px;
-    align-items: center;
-  }
-
-  .ds-nl.is-inline > * {
-    grid-column: 2;
-  }
-
-  .ds-nl.is-inline > div:first-of-type {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-  }
-
   .ds-nl-gap {
     margin-block-start: 72px;
   }
@@ -4548,10 +4531,6 @@
       min-height: 26px;
       padding-block: 4px;
       line-height: 1.25;
-    }
-
-    .ds-nl.is-inline {
-      display: flex;
     }
 
     .ds-lede {
