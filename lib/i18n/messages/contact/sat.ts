@@ -11,6 +11,10 @@ export const sat: Translation<typeof en> = {
     title: "ᱟᱞᱮ ᱥᱟᱶ ᱡᱚᱜᱟᱡᱚᱜᱽ ᱢᱮ",
     breadcrumb: "ᱡᱚᱜᱟᱡᱚᱜᱽ"
   },
+  page: {
+    title: "ᱥᱮᱱᱴᱟᱨ ᱴᱷᱮᱱ ᱚᱞ ᱢᱮ᱾",
+    deck: "ᱟᱭᱢᱟ ᱫᱷᱟᱣ ᱯᱮ ᱠᱟᱹᱢᱤ ᱢᱟᱦᱟᱸ ᱵᱷᱤᱛᱤᱨ ᱨᱮ ᱤᱢᱮᱞ ᱛᱮ ᱛᱮᱞᱟ ᱧᱟᱢᱚᱜᱼᱟ᱾"
+  },
   enquiry: {
     heading: "ᱢᱤᱫ ᱠᱩᱠᱞᱤ ᱠᱩᱞ ᱢᱮ",
     body:
@@ -18,6 +22,7 @@ export const sat: Translation<typeof en> = {
       "ᱨᱮ ᱥᱮᱴᱮᱨᱚᱜᱼᱟ, ᱟᱨ ᱟᱭᱢᱟ ᱫᱷᱟᱣ ᱯᱮ ᱠᱟᱹᱢᱤ ᱢᱟᱦᱟᱸ ᱵᱷᱤᱛᱤᱨ ᱨᱮ ᱤᱢᱮᱞ ᱛᱮ ᱛᱮᱞᱟ ᱧᱟᱢᱚᱜᱼᱟ᱾"
   },
   location: {
+    mapAlt: "{place} ᱪᱤᱱᱦᱟᱹᱣ ᱟᱠᱟᱱ ᱵᱷᱟᱨᱚᱛ ᱨᱮᱭᱟᱜ ᱱᱚᱠᱥᱟ",
     heading: "ᱥᱮᱱᱴᱟᱨ ᱫᱚ ᱚᱠᱟᱨᱮ ᱢᱮᱱᱟᱜᱼᱟ",
     body: "ᱥᱮᱱᱴᱟᱨ ᱨᱮᱭᱟᱜ ᱰᱟᱠ ᱴᱷᱤᱠᱟᱹᱱᱟ, ᱟᱨ ᱱᱚᱠᱥᱟ ᱨᱮ ᱚᱱᱟ ᱨᱮᱭᱟᱜ ᱴᱷᱟᱶ᱾"
   },
@@ -46,6 +51,9 @@ export const sat: Translation<typeof en> = {
   },
   form: {
     required: "(ᱞᱟᱹᱠᱛᱤ)",
+    optional: "(ᱟᱢᱟᱜ ᱠᱩᱥᱤ ᱞᱮᱠᱟᱛᱮ)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "ᱟᱢ ᱪᱮᱫ ᱞᱟᱹᱠᱛᱤ, ᱟᱨ ᱟᱱᱫᱟᱡᱽ ᱞᱮᱠᱟᱛᱮ ᱚᱠᱟ ᱚᱠᱛᱮ ᱦᱟᱹᱵᱤᱡ ᱞᱟᱹᱠᱛᱤ, ᱚᱱᱟ ᱞᱟᱹᱭ ᱢᱮ᱾",
     fallbackTitle: "ᱟᱞᱮ ᱥᱟᱶ ᱡᱚᱜᱟᱡᱚᱜᱽ ᱢᱮ",
     sentTitle: "ᱟᱢᱟᱜ ᱠᱷᱚᱵᱚᱨ ᱠᱩᱞ ᱮᱱᱟ",
     sentBody:
