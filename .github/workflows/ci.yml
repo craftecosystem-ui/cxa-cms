@@ -311,10 +311,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Its own session (setsid), so the stop below ends npx, next and the server process it starts
+      # together: they are one process group, whose id is the pid written here.
       - name: Start
         id: start
         run: |
-          npx next start -p 3000 > /tmp/next.log 2>&1 &
+          setsid npx next start -p 3000 > /tmp/next.log 2>&1 &
           echo $! > /tmp/next.pid
           for i in $(seq 1 60); do
             if curl -sf -o /dev/null http://127.0.0.1:3000/; then
@@ -342,10 +344,9 @@ jobs:
       # the previous release, main as it is, migrates and runs on the database again.
       - name: Stop the release
         run: |
-          pkill -P "$(cat /tmp/next.pid)" || true
-          kill "$(cat /tmp/next.pid)" || true
-          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:3000/ || exit 0; sleep 1; done
-          echo "the release did not stop"; exit 1
+          kill -TERM -- "-$(cat /tmp/next.pid)" || true
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:3000/ || exit 0; sleep 1; done
+          echo "the release did not stop:"; ps -o pid,pgid,args -g "$(cat /tmp/next.pid)" || true; exit 1
 
       - name: Roll back
         run: bash scripts/ops/rehearse-handover.sh rollback
