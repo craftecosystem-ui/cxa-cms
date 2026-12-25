@@ -103,7 +103,8 @@ function faceFrame(media: MediaLike, crop: CropRect | null): CropRect {
   if (width <= 0 || height <= 0) return crop ?? { x: 0, y: 0, width: 1, height: 1 };
   const rect = crop ?? { x: 0, y: 0, width: 1, height: 1 };
   const need = FACE_PX * 2;
-  const side = Math.min(Math.max(Math.min(rect.width * width, rect.height * height), need), width, height);
+  const inset = crop ? 1 : 0.86;
+  const side = Math.min(Math.max(Math.min(rect.width * width, rect.height * height) * inset, need), width, height);
   const cx = (rect.x + rect.width / 2) * width;
   const cy = crop ? (rect.y + rect.height / 2) * height : height * 0.42;
   const x = Math.min(Math.max(cx - side / 2, 0), width - side);

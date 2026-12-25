@@ -9,8 +9,13 @@
     --rn-ease: var(--ds-ease);
   }
 
+  .rn-band {
+    scroll-margin-top: 96px;
+  }
+
   .rn {
     container: rnet / inline-size;
+    margin-block-start: clamp(40px, 6vw, 88px);
   }
 
   :root[data-theme="dark"] .rn-band,
@@ -375,7 +380,7 @@
     display: none;
   }
 
-  @media (hover: none) {
+  @media (hover: none), (pointer: coarse) {
     .rn-hint .is-touch {
       display: inline;
     }

@@ -25,6 +25,7 @@ interface LayoutSpec {
   inner: number;
   team: "ring" | "bands";
   ringPower: number;
+  gutter: number;
   centers: (count: number) => NetworkPoint[];
 }
 
@@ -98,6 +99,7 @@ export const NETWORK_LAYOUTS: Record<NetworkLayoutName, LayoutSpec> = {
     inner: 0.9,
     team: "ring",
     ringPower: 2.6,
+    gutter: 0,
     centers: (count) => {
       if (count === 1) return [{ x: 0, y: 0 }];
       if (count === 2) return [{ x: -250, y: 0 }, { x: 250, y: 0 }];
@@ -118,6 +120,7 @@ export const NETWORK_LAYOUTS: Record<NetworkLayoutName, LayoutSpec> = {
     inner: 0.9,
     team: "ring",
     ringPower: 4.2,
+    gutter: 0,
     centers: (count) => {
       if (count === 1) return [{ x: 0, y: 0 }];
       if (count === 2) return [{ x: -190, y: 0 }, { x: 190, y: 0 }];
@@ -138,6 +141,7 @@ export const NETWORK_LAYOUTS: Record<NetworkLayoutName, LayoutSpec> = {
     inner: 1,
     team: "bands",
     ringPower: 4,
+    gutter: 20,
     centers: (count) =>
       Array.from({ length: count }, (_, index) => ({
         x: count === 1 ? 0 : index % 2 === 0 ? -70 : 70,
@@ -167,6 +171,23 @@ interface Box {
   h: number;
 }
 
+function segmentBox(a: NetworkPoint, b: NetworkPoint, box: Box, pad: number): boolean {
+  const steps = Math.max(2, Math.ceil(distance(a, b) / 8));
+  for (let index = 1; index < steps; index += 1) {
+    const t = index / steps;
+    if (boxDistance({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, box) < pad) return true;
+  }
+  return false;
+}
+
+function segmentDisc(a: NetworkPoint, b: NetworkPoint, centre: NetworkPoint, radius: number): boolean {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = dx * dx + dy * dy || 1;
+  const t = Math.min(1, Math.max(0, ((centre.x - a.x) * dx + (centre.y - a.y) * dy) / length));
+  return Math.hypot(a.x + dx * t - centre.x, a.y + dy * t - centre.y) < radius;
+}
+
 function boxDistance(point: NetworkPoint, box: Box): number {
   const dx = Math.max(Math.abs(point.x - box.x) - box.w / 2, 0);
   const dy = Math.max(Math.abs(point.y - box.y) - box.h / 2, 0);
@@ -187,7 +208,23 @@ function spread(preferred: readonly number[], step: number, start: number, end: 
   return out;
 }
 
-function curve(from: NetworkPoint, to: NetworkPoint, away: NetworkPoint, amount: number): string {
+interface Route {
+  d: string;
+  points: NetworkPoint[];
+  bend: number;
+}
+
+function quadPoints(from: NetworkPoint, control: NetworkPoint, to: NetworkPoint): NetworkPoint[] {
+  const length = distance(from, control) + distance(control, to);
+  const count = Math.max(8, Math.ceil(length / 6));
+  return Array.from({ length: count + 1 }, (_, index) => {
+    const t = index / count;
+    const u = 1 - t;
+    return { x: u * u * from.x + 2 * u * t * control.x + t * t * to.x, y: u * u * from.y + 2 * u * t * control.y + t * t * to.y };
+  });
+}
+
+function bowRoute(from: NetworkPoint, to: NetworkPoint, away: NetworkPoint, amount: number): Route {
   const mx = (from.x + to.x) / 2;
   const my = (from.y + to.y) / 2;
   const dx = to.x - from.x;
@@ -196,8 +233,31 @@ function curve(from: NetworkPoint, to: NetworkPoint, away: NetworkPoint, amount:
   const nx = -dy / span;
   const ny = dx / span;
   const side = nx * (away.x - mx) + ny * (away.y - my) > 0 ? -1 : 1;
-  const bow = side * Math.min(span * amount, 60);
-  return `M${round(from.x)} ${round(from.y)}Q${round(mx + nx * bow)} ${round(my + ny * bow)} ${round(to.x)} ${round(to.y)}`;
+  const bow = side * Math.sign(amount) * Math.min(span * Math.abs(amount), 150);
+  const control = { x: mx + nx * bow, y: my + ny * bow };
+  return {
+    d: `M${round(from.x)} ${round(from.y)}Q${round(control.x)} ${round(control.y)} ${round(to.x)} ${round(to.y)}`,
+    points: quadPoints(from, control, to),
+    bend: Math.abs(amount - 0.14)
+  };
+}
+
+function gutterRoute(from: NetworkPoint, to: NetworkPoint, gx: number, radius: number): Route {
+  const direction = Math.sign(to.y - from.y) || 1;
+  const r = Math.min(radius, Math.abs(to.y - from.y) / 2);
+  const a = { x: gx, y: from.y + direction * r };
+  const b = { x: gx, y: to.y - direction * r };
+  const turnIn = { x: gx, y: from.y };
+  const turnOut = { x: gx, y: to.y };
+  const run = Math.max(1, Math.ceil(distance(a, b) / 6));
+  const line = Array.from({ length: run + 1 }, (_, index) => ({ x: gx, y: a.y + ((b.y - a.y) * index) / run }));
+  return {
+    d:
+      `M${round(from.x)} ${round(from.y)}Q${round(turnIn.x)} ${round(turnIn.y)} ${round(a.x)} ${round(a.y)}` +
+      `L${round(b.x)} ${round(b.y)}Q${round(turnOut.x)} ${round(turnOut.y)} ${round(to.x)} ${round(to.y)}`,
+    points: [...quadPoints(from, turnIn, a), ...line, ...quadPoints(b, turnOut, to)],
+    bend: 0.4
+  };
 }
 
 function superellipse(a: number, b: number, n: number, t: number): NetworkPoint {
@@ -233,7 +293,7 @@ export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName
     return Math.hypot(dx, dy) < 1 ? -Math.PI / 2 : Math.atan2(dy, dx);
   });
 
-  const labelBelow = centers.map((point) => centers.length === 1 || mean.y - point.y >= -1);
+  const labelBelow = centers.map(() => true);
   const labels: Box[] = centers.map((point, index) => {
     const offset = beadRing + bead + spec.label.gap + spec.label.height / 2;
     return { x: point.x, y: point.y + (labelBelow[index] ? offset : -offset), w: spec.label.width, h: spec.label.height };
@@ -268,13 +328,55 @@ export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName
   const placedProjects: PlacedProject[] = [];
   const beadStep = (bead * 2 + Math.max(20, gap * 2.4)) / beadRing;
 
+  const arcOf = (index: number) => {
+    const labelAngle = labelBelow[index] ? Math.PI / 2 : -Math.PI / 2;
+    const keepOut = Math.min(0.62, Math.asin(Math.min(1, spec.label.width / 2 / (beadRing + spec.label.gap + spec.label.height))) * 0.7);
+    return { start: labelAngle + keepOut, end: labelAngle + TAU - keepOut };
+  };
+  const fitAngle = (angle: number, start: number, end: number) => {
+    let value = wrap(angle - start) + start;
+    if (value > end) value = Math.abs(value - end) < Math.abs(value - TAU - start) ? end : start;
+    return value;
+  };
+  const assignBeads = (areaId: string, index: number, wanted: { project: { id: string }; angle: number; order: number }[]) => {
+    const centre = centers[index]!;
+    const { start, end } = arcOf(index);
+    const groups = new Map<string, typeof wanted>();
+    for (const entry of wanted) {
+      const key = entry.angle.toFixed(3);
+      const list = groups.get(key);
+      if (list) list.push(entry);
+      else groups.set(key, [entry]);
+    }
+    for (const list of groups.values()) {
+      if (list.length < 2) continue;
+      list.forEach((entry, position) => {
+        entry.angle += (position - (list.length - 1) / 2) * beadStep;
+      });
+    }
+    wanted.sort((a, b) => a.angle - b.angle || a.order - b.order);
+    const angles = spread(
+      wanted.map((entry) => entry.angle),
+      beadStep,
+      start,
+      end
+    );
+    wanted.forEach((entry, position) => {
+      const angle = angles[position]!;
+      const point = { x: centre.x + Math.cos(angle) * beadRing, y: centre.y + Math.sin(angle) * beadRing };
+      projectPoint.set(entry.project.id, point);
+      const existing = placedProjects.find((placed) => placed.id === entry.project.id);
+      if (existing) {
+        existing.x = point.x;
+        existing.y = point.y;
+      } else placedProjects.push({ id: entry.project.id, areaId, x: point.x, y: point.y });
+    });
+  };
+
   input.areas.forEach((area, index) => {
     const centre = centers[index]!;
     const own = input.projects.filter((project) => project.areaId === area.id);
-    const labelAngle = labelBelow[index] ? Math.PI / 2 : -Math.PI / 2;
-    const keepOut = Math.min(0.62, Math.asin(Math.min(1, spec.label.width / 2 / (beadRing + spec.label.gap + spec.label.height))) * 0.7);
-    const start = labelAngle + keepOut;
-    const end = labelAngle + TAU - keepOut;
+    const { start, end } = arcOf(index);
 
     const wanted = own.map((project, order) => {
       let vx = 0;
@@ -291,42 +393,13 @@ export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName
         vy += Math.sin(angle);
       }
       const angle = Math.hypot(vx, vy) < 1e-6 ? outward[index]! : Math.atan2(vy, vx);
-      let relativeAngle = wrap(angle - start) + start;
-      if (relativeAngle > end) relativeAngle = Math.abs(relativeAngle - end) < Math.abs(relativeAngle - TAU - start) ? end : start;
-      return { project, angle: relativeAngle, order };
+      return { project, angle: fitAngle(angle, start, end), order };
     });
-
-    const groups = new Map<string, typeof wanted>();
-    for (const entry of wanted) {
-      const key = entry.angle.toFixed(3);
-      const list = groups.get(key);
-      if (list) list.push(entry);
-      else groups.set(key, [entry]);
-    }
-    for (const list of groups.values()) {
-      if (list.length < 2) continue;
-      list.forEach((entry, position) => {
-        entry.angle += (position - (list.length - 1) / 2) * beadStep;
-      });
-    }
-
-    wanted.sort((a, b) => a.angle - b.angle || a.order - b.order);
-    const angles = spread(
-      wanted.map((entry) => entry.angle),
-      beadStep,
-      start,
-      end
-    );
-    wanted.forEach((entry, position) => {
-      const angle = angles[position]!;
-      const point = { x: centre.x + Math.cos(angle) * beadRing, y: centre.y + Math.sin(angle) * beadRing };
-      projectPoint.set(entry.project.id, point);
-      placedProjects.push({ id: entry.project.id, areaId: area.id, x: point.x, y: point.y });
-    });
+    assignBeads(area.id, index, wanted);
   });
 
   const keep = beadRing + bead + half + gap;
-  const innerHalf = (width / 2 - margin - (spec.team === "ring" ? face + gap * 2 : 0)) * spec.inner - half;
+  const innerHalf = (width / 2 - margin - spec.gutter - (spec.team === "ring" ? face + gap * 2 : 0)) * spec.inner - half;
   const xMin = centreX - innerHalf;
   const xMax = centreX + innerHalf;
   const yMin = Math.min(...centers.map((point) => point.y)) - keep - slot * 6;
@@ -385,6 +458,14 @@ export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName
     slots.forEach((point, index) => {
       if (taken.has(index)) return;
       let cost = distance(point, target);
+      for (const own of zone) {
+        const centre = centers[own]!;
+        const edge = { x: centre.x + ((point.x - centre.x) / Math.max(1, distance(point, centre))) * beadRing, y: centre.y + ((point.y - centre.y) / Math.max(1, distance(point, centre))) * beadRing };
+        for (const box of labels) if (segmentBox(point, edge, box, 4)) cost += 420;
+        centers.forEach((other, index) => {
+          if (index !== own && segmentDisc(point, edge, other, spec.medallion + 6)) cost += 160;
+        });
+      }
       if (others.length > 0) {
         const mine = nearestArea(point, zone);
         const theirs = nearestArea(point, others);
@@ -399,6 +480,26 @@ export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName
     taken.add(best);
     personPoint.set(person.id, slots[best]!);
   }
+
+  input.areas.forEach((area, index) => {
+    const centre = centers[index]!;
+    const { start, end } = arcOf(index);
+    const wanted = input.projects
+      .filter((project) => project.areaId === area.id)
+      .map((project, order) => {
+        const points = (membersOf.get(project.id) ?? []).map((id) => personPoint.get(id)).filter((point): point is NetworkPoint => Boolean(point));
+        const current = projectPoint.get(project.id)!;
+        const angle =
+          points.length === 0
+            ? Math.atan2(current.y - centre.y, current.x - centre.x)
+            : Math.atan2(
+                points.reduce((sum, point) => sum + point.y, 0) / points.length - centre.y,
+                points.reduce((sum, point) => sum + point.x, 0) / points.length - centre.x
+              );
+        return { project, angle: fitAngle(angle, start, end), order };
+      });
+    assignBeads(area.id, index, wanted);
+  });
 
   const placedPeople: PlacedPerson[] = input.people
     .map((person) => {
@@ -574,6 +675,21 @@ export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName
   const projectById = new Map(projects.map((project) => [project.id, project]));
   const areaById = new Map(areas.map((area) => [area.id, area]));
 
+  const shiftedLabels = labels.map((box) => ({ ...box, y: box.y - top }));
+  const routeCost = (route: Route, personId: string, target: NetworkPoint): number => {
+    let hits = 0;
+    let length = 0;
+    route.points.forEach((point, index) => {
+      if (index > 0) length += distance(point, route.points[index - 1]!);
+      if (distance(point, target) < bead + 3) return;
+      for (const box of shiftedLabels) if (boxDistance(point, box) < 3) hits += 6;
+      for (const centre of areas) if (distance(point, centre) < spec.medallion + 4) hits += 6;
+      for (const other of people) if (other.id !== personId && distance(point, other) < half + 1) hits += 2;
+      for (const other of teamShifted) if (distance(point, other) < half + 1) hits += 2;
+    });
+    return hits * 10 + length * 0.04 + route.bend * 30;
+  };
+  const BENDS = [0.14, -0.14, 0.3, -0.3, 0.5, -0.5, 0.8, -0.8];
   const threads: NetworkThread[] = [];
   for (const person of input.people) {
     const from = people.find((entry) => entry.id === person.id);
@@ -582,7 +698,21 @@ export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName
       const to = projectById.get(projectId);
       const area = to ? areaById.get(to.areaId) : undefined;
       if (!to || !area) continue;
-      threads.push({ personId: person.id, projectId, d: curve(from, to, area, 0.14) });
+      const candidates = BENDS.map((amount) => bowRoute(from, to, area, amount));
+      if (spec.gutter > 0 && Math.abs(to.y - from.y) > slot * 3) {
+        candidates.push(gutterRoute(from, to, margin + spec.gutter / 2, slot));
+        candidates.push(gutterRoute(from, to, width - margin - spec.gutter / 2, slot));
+      }
+      let best = candidates[0]!;
+      let bestCost = routeCost(best, person.id, to);
+      for (const candidate of candidates.slice(1)) {
+        const cost = routeCost(candidate, person.id, to);
+        if (cost < bestCost) {
+          best = candidate;
+          bestCost = cost;
+        }
+      }
+      threads.push({ personId: person.id, projectId, d: best.d });
     }
   }
 
