@@ -2,7 +2,7 @@
 
 import { useContext, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, Search, X } from "lucide-react";
+import { Check, ChevronDown, Search, X } from "lucide-react";
 
 import { AccessibilityMenuClose } from "@/components/ui/AccessibilityMenu";
 import { Button } from "@/components/ui/Button";
@@ -135,12 +135,17 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
   const listId = `${baseId}-list`;
   const labelId = `${baseId}-label`;
   const hintId = `${baseId}-hint`;
+  const sectionId = `${baseId}-section`;
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
 
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<Locale | null>(current);
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const currentEntry = LANGUAGE_ENTRIES.find((entry) => entry.code === current) ?? LANGUAGE_ENTRIES[0];
 
   const search = fold(query.trim());
   const shown = useMemo(() => matching(search), [search]);
@@ -153,7 +158,21 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
     if (code !== current) router.push(localizeHref(englishPath, code));
   };
 
+  const openList = () => {
+    if (open) return;
+    setOpen(true);
+    setQuery("");
+    setActive(current);
+  };
+
+  const closeList = () => {
+    setOpen(false);
+    setQuery("");
+    setActive(current);
+  };
+
   const searchFor = (value: string) => {
+    setOpen(true);
     setQuery(value);
     // A new search lists from its first match, which is the active one.
     if (listRef.current) listRef.current.scrollTop = 0;
@@ -169,6 +188,16 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
   const onKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     // While a name is being composed in an input method, Enter and the arrows belong to it.
     if (event.nativeEvent.isComposing) return;
+    if (!open) {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      openList();
+      return;
+    }
+    if (event.key === "Tab") {
+      closeList();
+      return;
+    }
     const at = active ? order.indexOf(active) : -1;
     const last = order.length - 1;
     let next: number | null = null;
@@ -182,11 +211,9 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
       choose(active);
       return;
     } else if (event.key === "Escape") {
-      // A search is cleared first; with none, Escape reaches the menu around the picker and closes it.
-      if (!query) return;
       event.preventDefault();
       event.stopPropagation();
-      searchFor("");
+      closeList();
       return;
     }
     const target = next === null ? undefined : order[next];
@@ -204,121 +231,162 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
       ? words.noMatches
       : fill(words.found, { count: formatCount(wordsLocale, shown.length), total });
 
-  return (
-    <div className={className}>
-      {heading ? (
-        <>
-          <p id={labelId} className="field-label">
-            {words.title}
-          </p>
-          <p id={hintId} className="mt-1 text-xs leading-relaxed text-ink-500">
-            {words.hint}
-          </p>
-        </>
-      ) : null}
-
-      <div className={cn("relative", heading && "mt-2")}>
-        <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300" />
-        <label htmlFor={inputId} className="sr-only">
-          {words.find}
-        </label>
-        <input
-          ref={inputRef}
-          id={inputId}
-          type="text"
-          role="combobox"
-          aria-expanded={shown.length > 0}
-          aria-controls={shown.length > 0 ? listId : undefined}
-          aria-autocomplete="list"
-          aria-describedby={heading ? hintId : undefined}
-          aria-activedescendant={active && order.includes(active) ? idOf(baseId, active) : undefined}
-          autoComplete="off"
-          spellCheck={false}
-          data-language-search=""
-          value={query}
-          placeholder={words.find}
-          onChange={(event) => searchFor(event.target.value)}
-          onKeyDown={onKeyDown}
-          className={cn("field-input pl-10", query && "border-purple-600 pr-12 ring-4 ring-purple-600/15")}
-        />
-        {query ? (
-          <button
-            type="button"
-            onClick={clear}
-            aria-label={words.clear}
-            className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-ink-500 transition hover:bg-surface-100 hover:text-ink-900"
-          >
-            <X aria-hidden="true" className="h-4 w-4" />
-          </button>
-        ) : null}
-      </div>
-
-      <p aria-live="polite" className="sr-only">
-        {count}
-      </p>
-
-      {shown.length > 0 ? (
-        <ul
-          ref={listRef}
-          id={listId}
-          role="listbox"
-          aria-labelledby={heading ? labelId : undefined}
-          aria-label={heading ? undefined : words.list}
-          className="relative mt-2 flex max-h-[12.125rem] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-md border border-line-200 bg-surface-50 p-1 [scrollbar-width:thin]"
+  const picker = (
+    <div
+      ref={wrapRef}
+      className="relative"
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        if (next instanceof Node && event.currentTarget.contains(next)) return;
+        closeList();
+      }}
+    >
+      <Search aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300" />
+      <label htmlFor={inputId} className="sr-only">
+        {words.find}
+      </label>
+      <input
+        ref={inputRef}
+        id={inputId}
+        type="text"
+        role="combobox"
+        aria-expanded={open && shown.length > 0}
+        aria-controls={open && shown.length > 0 ? listId : undefined}
+        aria-autocomplete="list"
+        aria-describedby={heading ? hintId : undefined}
+        aria-activedescendant={open && active && order.includes(active) ? idOf(baseId, active) : undefined}
+        autoComplete="off"
+        spellCheck={false}
+        data-language-search=""
+        lang={open ? undefined : currentEntry.tag}
+        value={open ? query : currentEntry.native}
+        placeholder={words.find}
+        onFocus={(event) => event.currentTarget.select()}
+        onClick={openList}
+        onChange={(event) => searchFor(event.target.value)}
+        onKeyDown={onKeyDown}
+        className={cn("field-input ps-10 pe-11", open && "border-purple-600 ring-4 ring-purple-600/15")}
+      />
+      {open && query ? (
+        <button
+          type="button"
+          onClick={clear}
+          aria-label={words.clear}
+          className="absolute end-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-ink-500 transition hover:bg-surface-100 hover:text-ink-900"
         >
-          {shown.map((entry) => {
-            const selected = entry.code === current;
-            return (
-              <li
-                key={entry.code}
-                id={idOf(baseId, entry.code)}
-                role="option"
-                aria-selected={selected}
-                onClick={() => choose(entry.code)}
-                // The search box keeps focus while an option is pressed, as a listbox popup's options are not stops.
-                onMouseDown={(event) => event.preventDefault()}
-                onPointerMove={(event) => {
-                  if (event.pointerType === "mouse") setActive(entry.code);
-                }}
-                className={cn(
-                  "flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium",
-                  selected ? "bg-purple-700/10 text-ink-900 dark:bg-purple-300/10" : "text-ink-700",
-                  entry.code === active && (selected ? "bg-purple-700/15 dark:bg-purple-300/15" : "bg-surface-200")
-                )}
-              >
-                <span
-                  lang={entry.tag}
-                  dir={isRtl(entry.code) ? "rtl" : undefined}
-                  data-language-name=""
-                  // Clipped across only: a mark above or below a name (Nastaliq's are deep) is never cut off.
-                  className="min-w-0 flex-1 overflow-x-clip text-ellipsis whitespace-nowrap"
-                >
-                  {entry.native}
-                </span>
-                {entry.code !== DEFAULT_LOCALE ? (
-                  <span lang="en" className="shrink-0 whitespace-nowrap text-xs font-normal text-ink-500">
-                    {entry.english}
-                  </span>
-                ) : null}
-                {selected ? (
-                  <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-purple-700 dark:text-purple-300" />
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
+          <X aria-hidden="true" className="h-4 w-4" />
+        </button>
       ) : (
-        <div className="mt-2 rounded-md border border-line-200 bg-surface-50 px-4 py-5 text-center">
-          <p className="text-sm text-ink-700">
-            {fillNodes(words.noLanguageMatches, { query: <b className="font-semibold text-ink-900">{query.trim()}</b> })}
-          </p>
-          <Button variant="ghost" className="mt-3" onClick={clear}>
-            {fill(words.showAll, { count: total })}
-          </Button>
-        </div>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("pointer-events-none absolute end-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500 transition", open && "rotate-180")}
+        />
       )}
 
-      {note ? <p className="mt-3 text-xs leading-relaxed text-ink-500">{words.untranslated}</p> : null}
+      <p aria-live="polite" className="sr-only">
+        {open ? count : ""}
+      </p>
+
+      {open ? (
+        shown.length > 0 ? (
+          <ul
+            ref={listRef}
+            id={listId}
+            role="listbox"
+            aria-labelledby={heading ? labelId : undefined}
+            aria-label={heading ? undefined : words.list}
+            className="absolute inset-x-0 top-full z-10 mt-1 flex max-h-[12.125rem] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-md border border-line-200 bg-card p-1 shadow-panel [scrollbar-width:thin]"
+          >
+            {shown.map((entry) => {
+              const selected = entry.code === current;
+              return (
+                <li
+                  key={entry.code}
+                  id={idOf(baseId, entry.code)}
+                  role="option"
+                  aria-selected={selected}
+                  onClick={() => choose(entry.code)}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onPointerMove={(event) => {
+                    if (event.pointerType === "mouse") setActive(entry.code);
+                  }}
+                  className={cn(
+                    "flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium",
+                    selected ? "bg-purple-700/10 text-ink-900 dark:bg-purple-300/10" : "text-ink-700",
+                    entry.code === active && (selected ? "bg-purple-700/15 dark:bg-purple-300/15" : "bg-surface-200")
+                  )}
+                >
+                  <span
+                    lang={entry.tag}
+                    dir={isRtl(entry.code) ? "rtl" : undefined}
+                    data-language-name=""
+                    className="min-w-0 flex-1 overflow-x-clip text-ellipsis whitespace-nowrap"
+                  >
+                    {entry.native}
+                  </span>
+                  {entry.code !== DEFAULT_LOCALE ? (
+                    <span lang="en" className="shrink-0 whitespace-nowrap text-xs font-normal text-ink-500">
+                      {entry.english}
+                    </span>
+                  ) : null}
+                  {selected ? (
+                    <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-purple-700 dark:text-purple-300" />
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="absolute inset-x-0 top-full z-10 mt-1 rounded-md border border-line-200 bg-card px-4 py-5 text-center shadow-panel">
+            <p className="text-sm text-ink-700">
+              {fillNodes(words.noLanguageMatches, { query: <b className="font-semibold text-ink-900">{query.trim()}</b> })}
+            </p>
+            <Button variant="ghost" className="mt-3" onClick={clear}>
+              {fill(words.showAll, { count: total })}
+            </Button>
+          </div>
+        )
+      ) : null}
+    </div>
+  );
+
+  if (!heading) {
+    return (
+      <div className={className}>
+        {picker}
+        {note ? <p className="mt-3 text-xs leading-relaxed text-ink-500">{words.untranslated}</p> : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className={className}>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={expanded ? sectionId : undefined}
+        onClick={() => setExpanded((value) => !value)}
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md py-1.5 text-start"
+      >
+        <span id={labelId} className="field-label">
+          {words.title}
+        </span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span lang={currentEntry.tag} dir={isRtl(current) ? "rtl" : undefined} className="truncate text-sm font-medium text-ink-700">
+            {currentEntry.native}
+          </span>
+          <ChevronDown aria-hidden="true" className={cn("h-4 w-4 shrink-0 text-ink-500 transition", expanded && "rotate-180")} />
+        </span>
+      </button>
+      {expanded ? (
+        <div id={sectionId} className="mt-1">
+          <p id={hintId} className="text-xs leading-relaxed text-ink-500">
+            {words.hint}
+          </p>
+          <div className="mt-2">{picker}</div>
+          {note ? <p className="mt-3 text-xs leading-relaxed text-ink-500">{words.untranslated}</p> : null}
+        </div>
+      ) : null}
     </div>
   );
 }
