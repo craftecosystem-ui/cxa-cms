@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 
 import { rootMetadata, rootViewport } from "@/app/root-document";
+import { scriptFallbackStyle } from "@/app/script-fallbacks";
 import { scriptFontClass } from "@/app/script-fonts";
 import SiteLayout from "@/app/(site)/layout";
 import { isPrefixedLocale, localeDir, localeScript } from "@/lib/i18n/locales";
@@ -44,6 +45,7 @@ export default async function LanguageLayout({
   setFrameLocale(lang);
   // The script, for the faces the language is set in (docs/ARCHITECTURE.md §8); Latin is the default.
   const script = localeScript(lang);
+  const fallback = scriptFallbackStyle(script, lang);
   return (
     <SiteLayout
       locale={lang}
@@ -51,6 +53,11 @@ export default async function LanguageLayout({
       script={script === "Latn" ? undefined : script}
       htmlClassName={scriptFontClass(script)}
     >
+      {fallback ? (
+        <style href={`script-fallback-${fallback.key}`} precedence="medium">
+          {fallback.css}
+        </style>
+      ) : null}
       {children}
     </SiteLayout>
   );
