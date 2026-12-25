@@ -1517,6 +1517,10 @@
     padding-block-start: 56px;
   }
 
+  .ds-band.is-after-hero.is-close {
+    padding-block-start: 48px;
+  }
+
   .ds-list-count,
   .ds-list-notes {
     margin-block-end: 24px;
@@ -1533,6 +1537,65 @@
   .ds-grow {
     flex: 1;
     min-inline-size: 0;
+  }
+
+  .ds-pub-body {
+    min-inline-size: 0;
+  }
+
+  .ds-pub-act {
+    justify-content: flex-end;
+  }
+
+  .ds-year + .ds-year {
+    margin-block-start: 56px;
+  }
+
+  .ds-pub-head {
+    max-inline-size: 1040px;
+  }
+
+  .ds-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-nl.is-inline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    column-gap: 48px;
+    row-gap: 16px;
+    align-items: center;
+  }
+
+  .ds-nl.is-inline > * {
+    grid-column: 2;
+  }
+
+  .ds-nl.is-inline > div:first-of-type {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+
+  .ds-nl-gap {
+    margin-block-start: 72px;
+  }
+
+  .ds-active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 20px;
+  }
+
+  .ds-active .ds-chip {
+    min-height: 36px;
+    padding-inline: 14px;
   }
 
   .ds-lede {
@@ -3575,6 +3638,10 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .ds-nl.is-inline {
+      display: flex;
+    }
+
     .ds-lede {
       font-size: 1.0625rem;
     }
@@ -3663,6 +3730,10 @@
 
     .ds-toolbar .ds-filter {
       inline-size: 100% !important;
+    }
+
+    .ds-toolbar-end {
+      inline-size: 100%;
     }
 
     .ds-toolbar .ds-row {
@@ -3870,8 +3941,23 @@
       padding: 24px 0;
     }
 
-    .ds-pubx .ds-pub-cover {
-      display: none;
+    .ds-pubx.has-cover {
+      grid-template-columns: 88px minmax(0, 1fr);
+    }
+
+    .ds-pub-cover .ds-tcover {
+      width: 88px;
+      padding: 10px;
+    }
+
+    .ds-pub-cover .ds-tcover b {
+      font-size: 0.6875rem;
+      -webkit-line-clamp: 4;
+    }
+
+    .ds-pub-act {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
     }
 
     .ds-erow {

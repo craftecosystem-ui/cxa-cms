@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  BookOpen,
   CalendarDays,
   ExternalLink,
   Fingerprint,
@@ -19,7 +18,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { BreadcrumbJsonLd, Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { CardGrid } from "@/components/site/CardGrid";
 import { EntityCard } from "@/components/site/EntityCard";
-import { formatCentreDate } from "@/components/site/EventDateBlock";
+import { CENTRE_TIME_ZONE } from "@/components/site/EventDateBlock";
 import { personTenure } from "@/components/site/PersonCard";
 import { ProseArticle } from "@/components/site/ProseArticle";
 import { SectionHeading } from "@/components/site/SectionHeading";
@@ -28,20 +27,26 @@ import { Badge } from "@/components/ui/Badge";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { personInitials } from "@/components/site/PersonCard";
 import { liveStatusWhere } from "@/lib/content";
-import { PERSON_KIND_LABELS } from "@/lib/people/groups";
 import { db } from "@/lib/db";
 import { publicationDisplayVenue } from "@/lib/citation";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
 import { ogImageUrl } from "@/lib/media/url";
-import { parseRichText, richTextExcerpt } from "@/lib/richtext";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
+import { localizeHref } from "@/lib/i18n/locales";
+import { englishFallback, getMessages, type MessageKey, type Messages } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { voiceOf } from "@/lib/i18n/voice";
+import { isEmptyRichText, parseRichText, richTextExcerpt } from "@/lib/richtext";
 import { absoluteUrl, pageMetadata, serializeJsonLd } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
 import { truncateWords } from "@/lib/utils";
 import { safeExternalHref } from "@/lib/safe-href";
 
-import { PUBLICATION_KIND_LABELS, doiUrl } from "../../publications/filters";
+import { doiUrl } from "../../publications/filters";
 
 /**
  * /people/[slug] — one person's profile.
@@ -203,7 +208,8 @@ function shortUrl(url: string): string {
   return url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
 }
 
-function profileLinks(person: PersonRecord): ProfileLink[] {
+function profileLinks(person: PersonRecord, strings: Messages["people"]["person"]): ProfileLink[] {
+  const named = { name: person.name };
   const links: ProfileLink[] = [];
   const email = person.email?.trim() ?? "";
   const phone = person.phone?.trim() ?? "";
@@ -213,7 +219,7 @@ function profileLinks(person: PersonRecord): ProfileLink[] {
       key: "email",
       icon: Mail,
       label: email,
-      spoken: `email ${person.name}`,
+      spoken: fill(strings.email, named),
       href: `mailto:${email}`,
       external: false
     });
@@ -224,7 +230,7 @@ function profileLinks(person: PersonRecord): ProfileLink[] {
       key: "phone",
       icon: Phone,
       label: phone,
-      spoken: `telephone ${person.name}`,
+      spoken: fill(strings.phone, named),
       // The dialable form strips everything a keypad cannot send while the LABEL keeps the spacing the
       // editor typed, which is what makes a number readable.
       href: `tel:${phone.replace(/[^\d+]/g, "")}`,
@@ -238,7 +244,7 @@ function profileLinks(person: PersonRecord): ProfileLink[] {
       key: "website",
       icon: Globe,
       label: shortUrl(website),
-      spoken: `personal website of ${person.name}`,
+      spoken: fill(strings.website, named),
       href: website,
       external: true
     });
@@ -250,7 +256,7 @@ function profileLinks(person: PersonRecord): ProfileLink[] {
       key: "linkedin",
       icon: Linkedin,
       label: "LinkedIn",
-      spoken: `LinkedIn profile of ${person.name}`,
+      spoken: fill(strings.linkedin, named),
       href: linkedin,
       external: true
     });
@@ -265,7 +271,7 @@ function profileLinks(person: PersonRecord): ProfileLink[] {
       key: "scholar",
       icon: GraduationCap,
       label: "Google Scholar",
-      spoken: `Google Scholar profile of ${person.name}`,
+      spoken: fill(strings.scholar, named),
       href: scholar,
       external: true
     });
@@ -279,7 +285,7 @@ function profileLinks(person: PersonRecord): ProfileLink[] {
       // The identifier itself is the label: an ORCID is quoted in grant applications, so the number is
       // the useful thing on the page rather than the word "ORCID".
       label: `ORCID ${shortUrl(orcid).replace(/^orcid\.org\//i, "")}`,
-      spoken: `ORCID record of ${person.name}`,
+      spoken: fill(strings.orcid, named),
       href: orcid,
       external: true
     });
@@ -291,7 +297,7 @@ function profileLinks(person: PersonRecord): ProfileLink[] {
       key: "github",
       icon: Github,
       label: "GitHub",
-      spoken: `GitHub profile of ${person.name}`,
+      spoken: fill(strings.github, named),
       href: github,
       external: true
     });
@@ -349,8 +355,8 @@ export async function generateMetadata({
     // page's own 404 with a metadata error. `noIndex` keeps a mistyped or retired profile out of the
     // index while the page below renders the real not-found.
     return pageMetadata({
-      title: "Profile not found",
-      description: "This profile is not available.",
+      title: getMessages().people.person.notFound,
+      description: getMessages().people.person.notFoundText,
       path: `/people/${slug}`,
       noIndex: true
     });
@@ -429,7 +435,8 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
         "coverScreens"
       )
       .include("cover", (cover) => cover.with(MEDIA_IMAGE))
-      .include("researchArea", (area) => area.select("title"))
+      .include("researchArea", (area) => area.select("title", "summary"))
+      .include("members", (members) => members.where({ personId: person.id }).select("role"))
       .all(),
     memberOf.aggregate((projects) => ({ n: projects.count() })).then(({ n }) => n),
     spokeAt
@@ -471,12 +478,38 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
     withBaseAsset(photoFramingMedia, person.photoId, person.photo)
   );
 
-  const links = profileLinks(person);
-  const tenure = personTenure(person);
+  const locale = getRequestLocale();
+  const messages = getMessages();
+  const text = messages.people.person;
+  const lang = (key: MessageKey) => englishFallback(locale, key);
+  const record = voiceOf(locale, true);
+  const opensInNewTab = messages.chrome.opensInNewTab;
+  const dateFormat = new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: CENTRE_TIME_ZONE
+  });
+  const areaRows = projects.map((project) => ({ title: project.researchArea?.title ?? "", summary: null }));
+  const roleRows = projects.map((project) => ({ role: project.members[0]?.role?.trim() ?? "" }));
+  const [personText, projectText, areaText, roleText] = await Promise.all([
+    translateRecords(locale, [person], RECORD_FIELDS.person),
+    translateRecords(locale, projects, RECORD_FIELDS.project),
+    translateRecords(locale, areaRows, RECORD_FIELDS.researchArea),
+    translateRecords(locale, roleRows, RECORD_FIELDS.projectMember)
+  ]);
+  const personRow = personText[0];
+  const designation = personRow?.value.designation ?? person.designation;
+  const department = personRow?.value.department ?? person.department;
+  const personVoice = voiceOf(locale, personRow ? !personRow.translated : false);
+  const hasBio = !isEmptyRichText(parseRichText(person.bioRich)) || Boolean(person.bio?.trim());
+  const publicationsHref = localizeHref(`/publications?author=${encodeURIComponent(person.slug)}`, locale);
+  const links = profileLinks(person, text);
+  const tenure = personTenure(person, messages.shared.personCard);
   const interests = person.researchInterests.filter((interest) => interest.trim().length > 0);
   const trail = [
-    { name: "Home", href: "/" },
-    { name: "People", href: "/people" },
+    { name: messages.common.home, href: "/" },
+    { name: messages.people.title, href: "/people" },
     { name: person.name, href: `/people/${person.slug}` }
   ];
 
@@ -546,7 +579,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                 rounded="lg"
                 priority
                 sizes="(min-width: 1024px) 18rem, 100vw"
-                alt={person.photo?.altText?.trim() ? undefined : `Portrait of ${person.name}`}
+                alt={person.photo?.altText?.trim() ? undefined : fill(text.portrait, { name: person.name })}
                 className="border border-line-200"
               />
             ) : (
@@ -574,11 +607,15 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
           </div>
 
           <div className="min-w-0">
-            <p className="eyebrow">{PERSON_KIND_LABELS[person.kind]}</p>
+            <p className="eyebrow" lang={lang(`chrome.personKinds.singular.${person.kind}`)}>
+              {messages.chrome.personKinds.singular[person.kind]}
+            </p>
             <h1 className="display-title mt-3 text-balance text-4xl md:text-5xl">{person.name}</h1>
 
-            {person.designation ? (
-              <p className="mt-4 text-lg leading-relaxed text-ink-700">{person.designation}</p>
+            {designation ? (
+              <p className="mt-4 text-lg leading-relaxed text-ink-700" {...personVoice}>
+                {designation}
+              </p>
             ) : null}
             {/*
               ⚠ THE DEPARTMENT IS PRINTED HERE IN FULL, AND THIS IS THE ONLY PLACE ON THE SITE THAT
@@ -603,9 +640,9 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                   Not `text-balance`: that is for headings, and browsers stop applying it past a handful
                   of lines (components/sections/HeroSection.tsx).
             */}
-            {person.department ? (
-              <p className="prose-measure mt-1 text-pretty text-base leading-relaxed text-ink-500">
-                {person.department}
+            {department ? (
+              <p className="prose-measure mt-1 text-pretty text-base leading-relaxed text-ink-500" {...personVoice}>
+                {department}
               </p>
             ) : null}
             {tenure ? (
@@ -618,7 +655,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
 
             {links.length > 0 ? (
               <ul
-                aria-label={`Contact and profiles for ${person.name}`}
+                aria-label={fill(text.contacts, { name: person.name })}
                 className="mt-8 flex flex-wrap gap-x-6 gap-y-3"
               >
                 {links.map((link) => {
@@ -642,8 +679,8 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                         <span className="break-all">{link.label}</span>
                         <span className="sr-only">
                           {" "}
-                          — {link.spoken}
-                          {link.external ? " (opens in a new tab)" : ""}
+                          — <span lang={lang(`people.person.${link.key}` as MessageKey)}>{link.spoken}</span>
+                          {link.external ? <span lang={lang("chrome.opensInNewTab")}> {opensInNewTab}</span> : null}
                         </span>
                       </a>
                     </li>
@@ -657,9 +694,10 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
 
       <div className="shell flex flex-col gap-20 pb-24 sm:gap-24 sm:pb-32">
         {/* ── Biography ─────────────────────────────────────────────────────── */}
+        {hasBio ? (
         <Reveal as="section">
-          <SectionHeading title="Biography" level={2} />
-          <div className="mt-8">
+          <SectionHeading title={<span lang={lang("people.person.biography")}>{text.biography}</span>} level={2} />
+          <div className="mt-8" {...record}>
             <ProseArticle
               value={person.bioRich}
               // The plain `bio` column is the fallback for a profile written before the rich editor, and
@@ -678,23 +716,22 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                         </p>
                       ))}
                   </div>
-                ) : (
-                  <p className="text-base text-ink-500">
-                    No biography has been added for {person.name} yet.
-                  </p>
-                )
+                ) : null
               }
             />
           </div>
         </Reveal>
+        ) : null}
 
         {/* ── Research interests ────────────────────────────────────────────── */}
         {interests.length > 0 ? (
           <Reveal as="section">
-            <SectionHeading title="Research interests" level={2} />
+            <SectionHeading title={<span lang={lang("people.person.interests")}>{text.interests}</span>} level={2} />
             {/* No `max`: this is the page the cards' "+N more" chip links to, so it must be the whole
                 list. A second truncation here would be a dead end. */}
-            <TagList tags={interests} label="Research interests" className="mt-8" />
+            <div {...record}>
+              <TagList tags={interests} label={text.interests} className="mt-8" />
+            </div>
           </Reveal>
         ) : null}
 
@@ -702,12 +739,19 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
         {publications.length > 0 ? (
           <Reveal as="section">
             <SectionHeading
-              title="Publications"
+              title={<span lang={lang("people.person.publications")}>{text.publications}</span>}
               level={2}
-              description={`${publicationCount} ${publicationCount === 1 ? "publication" : "publications"} with ${person.name} as an author.`}
+              description={
+                <span lang={lang("people.person.publicationsCount")}>
+                  {plural(locale, text.publicationsCount, publicationCount, {
+                    count: formatCount(locale, publicationCount),
+                    name: person.name
+                  })}
+                </span>
+              }
               link={{
-                href: `/publications?author=${encodeURIComponent(person.slug)}`,
-                label: `All ${publicationCount} in the publications index`
+                href: publicationsHref,
+                label: fill(text.publicationsAll, { count: formatCount(locale, publicationCount) })
               }}
             />
 
@@ -720,27 +764,33 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                 return (
                   <li key={publication.id} className="py-5">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                      <Badge size="sm">{PUBLICATION_KIND_LABELS[publication.kind]}</Badge>
+                      <Badge size="sm">
+                        <span lang={lang(`publications.kinds.${publication.kind}`)}>{messages.publications.kinds[publication.kind]}</span>
+                      </Badge>
                       <span className="text-xs tabular-nums text-ink-500">{publication.year}</span>
                     </div>
 
                     <h3 className="mt-2">
                       <Link
-                        href={`/publications/${publication.slug}`}
+                        href={localizeHref(`/publications/${publication.slug}`, locale)}
                         className="display-title text-balance text-base leading-snug transition-colors hover:text-purple-700"
                       >
-                        {publication.title}
+                        <span {...record}>{publication.title}</span>
                       </Link>
                     </h3>
 
                     {/* The authoritative author line, exactly as printed. Never rebuilt from the linked
                         people: `PublicationAuthor` holds only the Centre's own authors, so deriving the
                         line from it would drop every external co-author. */}
-                    <p className="mt-1.5 text-sm leading-relaxed text-ink-700">
+                    <p className="mt-1.5 text-sm leading-relaxed text-ink-700" {...record}>
                       {publication.authorLine}
                     </p>
 
-                    {venue ? <p className="mt-1 text-sm text-ink-500">{venue}</p> : null}
+                    {venue ? (
+                      <p className="mt-1 text-sm text-ink-500" {...record}>
+                        {venue}
+                      </p>
+                    ) : null}
 
                     {external ? (
                       <p className="mt-2">
@@ -751,10 +801,11 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                           className="inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 transition-colors hover:text-purple-800"
                         >
                           <ExternalLink aria-hidden="true" className="h-4 w-4" />
-                          {doi ? "DOI" : "View"}
+                          <span lang={doi ? undefined : lang("people.person.view")}>{doi ? "DOI" : text.view}</span>
                           <span className="sr-only">
                             {" "}
-                            for {publication.title} (opens in a new tab)
+                            <span lang={lang("people.person.viewFor")}>{fill(text.viewFor, { title: publication.title })}</span>
+                            <span lang={lang("chrome.opensInNewTab")}> {opensInNewTab}</span>
                           </span>
                         </a>
                       </p>
@@ -767,14 +818,15 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
             {publicationCount > publications.length ? (
               // The cap, stated (contract §1.6). The heading's link is where the rest are.
               <p className="mt-6 text-sm text-ink-500">
-                This list shows the {publications.length} most recent of {publicationCount}.{" "}
-                <Link
-                  href={`/publications?author=${encodeURIComponent(person.slug)}`}
-                  className="font-medium text-purple-700 hover:text-purple-800"
-                >
-                  See every publication by {person.name}
+                <span lang={lang("people.person.publicationsShown")}>
+                  {fill(text.publicationsShown, {
+                    shown: formatCount(locale, publications.length),
+                    count: formatCount(locale, publicationCount)
+                  })}
+                </span>{" "}
+                <Link href={publicationsHref} className="font-medium text-purple-700 hover:text-purple-800" lang={lang("people.person.publicationsEvery")}>
+                  {fill(text.publicationsEvery, { name: person.name })}
                 </Link>
-                .
               </p>
             ) : null}
           </Reveal>
@@ -784,9 +836,16 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
         {projects.length > 0 ? (
           <Reveal as="section">
             <SectionHeading
-              title="Projects"
+              title={<span lang={lang("people.person.projects")}>{text.projects}</span>}
               level={2}
-              description={`${projectCount === 1 ? "One project" : `${projectCount} projects`} ${person.name} works on.`}
+              description={
+                <span lang={lang("people.person.projectsCount")}>
+                  {plural(locale, text.projectsCount, projectCount, {
+                    count: formatCount(locale, projectCount),
+                    name: person.name
+                  })}
+                </span>
+              }
             />
 
             <div className="mt-8">
@@ -798,11 +857,20 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                   // into the previous year for any reader west of the Centre.
                   const years =
                     from !== null ? (to !== null && to !== from ? `${from}–${to}` : `${from}`) : null;
+                  const projectRow = projectText[index];
+                  const areaRow = areaText[index];
+                  const roleRow = roleText[index];
+                  const projectVoice = voiceOf(locale, projectRow ? !projectRow.translated : false);
+                  const areaVoice = voiceOf(locale, areaRow ? !areaRow.translated : false);
+                  const roleVoice = voiceOf(locale, roleRow ? !roleRow.translated : false);
+                  const tagline = projectRow?.value.tagline ?? project.tagline;
+                  const summary = projectRow?.value.summary ?? project.summary;
+                  const role = roleRow?.value.role?.trim() || project.members[0]?.role?.trim() || "";
 
                   return (
                     <EntityCard
                       key={project.id}
-                      href={`/projects/${project.slug}`}
+                      href={localizeHref(`/projects/${project.slug}`, locale)}
                       media={project.cover}
                       /* A bucket naming a photograph the map does not hold INHERITS rather than blanking
                          the cover — the rule `pictureFromMap` owns so no call site writes its own
@@ -812,19 +880,27 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                         projectFramings[index],
                         withBaseAsset(projectFramingMedia, project.coverId, project.cover)
                       )}
-                      title={project.title}
-                      eyebrow={project.researchArea?.title ?? undefined}
+                      title={<span {...projectVoice}>{projectRow?.value.title ?? project.title}</span>}
+                      eyebrow={project.researchArea?.title ? <span {...areaVoice}>{areaRow?.value.title ?? project.researchArea.title}</span> : undefined}
                       // Truncated on the SERVER: a CSS line clamp hides text from sighted readers while
                       // leaving it in the accessibility tree, so the two disagree about what the card
                       // says.
                       description={
-                        project.tagline?.trim()
-                          ? project.tagline
-                          : project.summary?.trim()
-                            ? truncateWords(project.summary, 140)
-                            : undefined
+                        tagline?.trim() ? (
+                          <span {...projectVoice}>{tagline}</span>
+                        ) : summary?.trim() ? (
+                          <span {...projectVoice}>{truncateWords(summary, 140)}</span>
+                        ) : undefined
                       }
-                      meta={years ? <span className="tabular-nums">{years}</span> : undefined}
+                      meta={
+                        role || years ? (
+                          <>
+                            {role ? <span {...roleVoice}>{role}</span> : null}
+                            {role && years ? <span aria-hidden="true"> · </span> : null}
+                            {years ? <span className="tabular-nums">{years}</span> : null}
+                          </>
+                        ) : undefined
+                      }
                       headingLevel={3}
                     />
                   );
@@ -834,11 +910,19 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
 
             {projectCount > projects.length ? (
               <p className="mt-6 text-sm text-ink-500">
-                Showing {projects.length} of {projectCount} projects.{" "}
-                <Link href="/projects" className="font-medium text-purple-700 hover:text-purple-800">
-                  Browse every project
+                <span lang={lang("people.person.projectsShown")}>
+                  {fill(text.projectsShown, {
+                    shown: formatCount(locale, projects.length),
+                    count: formatCount(locale, projectCount)
+                  })}
+                </span>{" "}
+                <Link
+                  href={localizeHref("/projects", locale)}
+                  className="font-medium text-purple-700 hover:text-purple-800"
+                  lang={lang("people.person.projectsEvery")}
+                >
+                  {text.projectsEvery}
                 </Link>
-                .
               </p>
             ) : null}
           </Reveal>
@@ -848,9 +932,9 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
         {events.length > 0 ? (
           <Reveal as="section">
             <SectionHeading
-              title="Talks and appearances"
+              title={<span lang={lang("people.person.talks")}>{text.talks}</span>}
               level={2}
-              description={`Events at which ${person.name} spoke.`}
+              description={<span lang={lang("people.person.talksText")}>{fill(text.talksText, { name: person.name })}</span>}
             />
 
             <ul className="mt-8 divide-y divide-line-200 border-t border-line-200">
@@ -866,21 +950,27 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                       {/* Formatted in the Centre's timezone by the one module that owns that decision
                           (components/site/EventDateBlock.tsx), so this page and /events cannot print
                           two different dates for one event. */}
-                      {formatCentreDate(event.startsAt)}
+                      {dateFormat.format(event.startsAt)}
                     </span>
 
                     <h3 className="min-w-0 flex-1 text-base">
                       <Link
-                        href={`/events/${event.slug}`}
+                        href={localizeHref(`/events/${event.slug}`, locale)}
                         className="display-title text-balance text-base leading-snug transition-colors hover:text-purple-700"
                       >
-                        {event.title}
+                        <span {...record}>{event.title}</span>
                       </Link>
-                      {role ? <span className="ml-2 text-sm font-normal text-ink-500">{role}</span> : null}
+                      {role ? (
+                        <span className="ml-2 text-sm font-normal text-ink-500" {...record}>
+                          {role}
+                        </span>
+                      ) : null}
                     </h3>
 
                     {event.venue ? (
-                      <span className="text-sm text-ink-500">{event.venue}</span>
+                      <span className="text-sm text-ink-500" {...record}>
+                        {event.venue}
+                      </span>
                     ) : null}
                   </li>
                 );
@@ -889,22 +979,17 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
 
             {eventCount > events.length ? (
               <p className="mt-6 text-sm text-ink-500">
-                Showing the {events.length} most recent of {eventCount} appearances.
+                <span lang={lang("people.person.talksShown")}>
+                  {fill(text.talksShown, {
+                    shown: formatCount(locale, events.length),
+                    count: formatCount(locale, eventCount)
+                  })}
+                </span>
               </p>
             ) : null}
           </Reveal>
         ) : null}
 
-        {/* Nothing but a biography: said plainly rather than left as a page that looks unfinished. */}
-        {publications.length === 0 && projects.length === 0 && events.length === 0 ? (
-          <p className="flex items-start gap-2.5 rounded-md border border-line-200 bg-surface-50 px-3.5 py-2.5 text-sm leading-relaxed text-ink-700">
-            <BookOpen aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink-500" />
-            <span>
-              No publications, projects or talks are linked to this profile yet. They appear here as
-              soon as they are published.
-            </span>
-          </p>
-        ) : null}
       </div>
     </>
   );

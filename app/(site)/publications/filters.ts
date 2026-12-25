@@ -25,12 +25,6 @@
 
 import { or, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
-import {
-  formatCitation,
-  type CitablePublication,
-  type CitationOptions,
-  type CitationStyle
-} from "@/lib/citation";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import type { PublicationKind } from "@/lib/enums";
@@ -485,34 +479,6 @@ export function bibtexFileName(filters: PublicationFilters, now: Date): string {
   // the ".bib" and hand the reader a file their operating system cannot open.
   const stem = parts.filter((part) => part.length > 0).join("-").slice(0, 90);
   return `${stem}.bib`;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Citations
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Every style, formatted on the SERVER.
- *
- * `CitationBlock` is a Client Component and takes these four strings ready-made rather than the
- * publication row. Two reasons, both of which matter:
- *
- *   1. lib/citation.ts is a thousand lines of punctuation rules. Shipping it to the browser to render
- *      a line that never changes after the page is built is bandwidth spent on nothing.
- *   2. The string a reader COPIES is then byte-identical to the string they are looking at, because
- *      there is only one of it. A client-side formatter is a second implementation waiting to drift.
- */
-export function buildCitations(
-  publication: CitablePublication,
-  options: CitationOptions = {}
-): Record<CitationStyle, string> {
-  return {
-    apa: formatCitation(publication, "apa", options),
-    mla: formatCitation(publication, "mla", options),
-    chicago: formatCitation(publication, "chicago", options),
-    harvard: formatCitation(publication, "harvard", options),
-    ieee: formatCitation(publication, "ieee", options)
-  };
 }
 
 /**
