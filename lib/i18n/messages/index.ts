@@ -352,6 +352,9 @@ import { gu as newsGu } from "@/lib/i18n/messages/news/gu";
 import { gu as eventsGu } from "@/lib/i18n/messages/events/gu";
 import { gu as accessibilityGu } from "@/lib/i18n/messages/accessibility/gu";
 import { gu as galleryGu } from "@/lib/i18n/messages/gallery/gu";
+import { gu as azGu } from "@/lib/i18n/messages/az/gu";
+import { gu as craftGu } from "@/lib/i18n/messages/craft/gu";
+import { gu as creditsGu } from "@/lib/i18n/messages/credits/gu";
 import { mai as aboutMai } from "@/lib/i18n/messages/about/mai";
 import { mai as chromeMai } from "@/lib/i18n/messages/chrome/mai";
 import { mai as commonMai } from "@/lib/i18n/messages/common/mai";
@@ -452,6 +455,9 @@ import { pa as newsPa } from "@/lib/i18n/messages/news/pa";
 import { pa as eventsPa } from "@/lib/i18n/messages/events/pa";
 import { pa as accessibilityPa } from "@/lib/i18n/messages/accessibility/pa";
 import { pa as galleryPa } from "@/lib/i18n/messages/gallery/pa";
+import { pa as azPa } from "@/lib/i18n/messages/az/pa";
+import { pa as craftPa } from "@/lib/i18n/messages/craft/pa";
+import { pa as creditsPa } from "@/lib/i18n/messages/credits/pa";
 import { ks as aboutKs } from "@/lib/i18n/messages/about/ks";
 import { ks as chromeKs } from "@/lib/i18n/messages/chrome/ks";
 import { ks as commonKs } from "@/lib/i18n/messages/common/ks";
@@ -720,7 +726,10 @@ const CATALOGUES = {
     news: newsGu,
     events: eventsGu,
     accessibility: accessibilityGu,
-    gallery: galleryGu
+    gallery: galleryGu,
+    az: azGu,
+    craft: craftGu,
+    credits: creditsGu
   },
   mai: {
     about: aboutMai,
@@ -830,7 +839,10 @@ const CATALOGUES = {
     news: newsPa,
     events: eventsPa,
     accessibility: accessibilityPa,
-    gallery: galleryPa
+    gallery: galleryPa,
+    az: azPa,
+    craft: craftPa,
+    credits: creditsPa
   },
   ks: {
     about: aboutKs,

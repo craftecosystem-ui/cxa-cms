@@ -11,6 +11,10 @@ export const pa: Translation<typeof en> = {
     title: "ਸੰਪਰਕ ਕਰੋ",
     breadcrumb: "ਸੰਪਰਕ"
   },
+  page: {
+    title: "ਕੇਂਦਰ ਨੂੰ ਲਿਖੋ।",
+    deck: "ਜਵਾਬ ਆਮ ਤੌਰ ’ਤੇ ਤਿੰਨ ਕੰਮਕਾਜੀ ਦਿਨਾਂ ਦੇ ਅੰਦਰ ਈਮੇਲ ਰਾਹੀਂ ਆਉਂਦਾ ਹੈ।"
+  },
   enquiry: {
     heading: "ਪੁੱਛਗਿੱਛ ਭੇਜੋ",
     body:
@@ -18,6 +22,7 @@ export const pa: Translation<typeof en> = {
       "ਤਿੰਨ ਕੰਮਕਾਜੀ ਦਿਨਾਂ ਦੇ ਅੰਦਰ ਈਮੇਲ ਰਾਹੀਂ ਉਨ੍ਹਾਂ ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ।"
   },
   location: {
+    mapAlt: "ਭਾਰਤ ਦਾ ਨਕਸ਼ਾ, ਜਿਸ ਉੱਤੇ {place} ਦਾ ਨਿਸ਼ਾਨ ਹੈ",
     heading: "ਸਾਡਾ ਪਤਾ",
     body: "ਕੇਂਦਰ ਦਾ ਡਾਕ ਪਤਾ, ਅਤੇ ਨਕਸ਼ੇ ਉੱਤੇ ਉਸ ਦਾ ਟਿਕਾਣਾ।"
   },
@@ -43,6 +48,9 @@ export const pa: Translation<typeof en> = {
   },
   form: {
     required: "(ਲਾਜ਼ਮੀ)",
+    optional: "(ਵਿਕਲਪਿਕ)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "ਦੱਸੋ ਕਿ ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ ਅਤੇ ਲਗਭਗ ਕਦੋਂ ਤੱਕ।",
     fallbackTitle: "ਸੰਪਰਕ ਕਰੋ",
     sentTitle: "ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਭੇਜ ਦਿੱਤਾ ਗਿਆ ਹੈ",
     sentBody:

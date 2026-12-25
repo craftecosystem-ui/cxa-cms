@@ -13,7 +13,88 @@ export const gu: Translation<typeof en> = {
     title: "હસ્તકલા અન્વેષણ",
     description:
       "કેન્દ્રે નોંધેલી દરેક હસ્તકલા પરંપરા, નકશા પર અને સૂચિમાં. કોઈ ચિહ્ન પસંદ કરીને તેની નોંધ જુઓ; પ્રદેશ, શૈલી, સામગ્રી, તકનીક કે કાળ પ્રમાણે સંગ્રહને સીમિત કરો.",
-    breadcrumb: "હસ્તકલા અન્વેષણ"
+    breadcrumb: "હસ્તકલા અન્વેષણ",
+    deck: "કેન્દ્રે નોંધેલી દરેક હસ્તકલા, નકશા પર અને સૂચિમાં."
+  },
+  facts: {
+    crafts: "હસ્તકલાઓ",
+    states: "રાજ્યો",
+    families: "વર્ગો"
+  },
+  atlas: {
+    alt: {
+      one: "ભારતનો નકશો, જેમાં {count} દસ્તાવેજીકૃત હસ્તકલા ચિહ્નિત કરેલ છે",
+      other: "ભારતનો નકશો, જેમાં {count} દસ્તાવેજીકૃત હસ્તકલાઓ ચિહ્નિત કરેલ છે"
+    },
+    altPlain: "ભારતનો નકશો",
+    craft: "દસ્તાવેજીકૃત હસ્તકલા",
+    centre: "કેન્દ્ર",
+    centreName: "આઈઆઈટી ખડગપુર",
+    group: "{place} · {count}",
+    pinGroup: "{place}: {names}"
+  },
+  search: {
+    label: "સંગ્રહમાં શોધો",
+    placeholder: "હસ્તકલા, સ્થળ કે સામગ્રી શોધો",
+    submit: "શોધો"
+  },
+  toolbar: {
+    label: "સંગ્રહમાં ફિલ્ટર લગાવો",
+    family: "વર્ગ",
+    familyAll: "બધા",
+    state: "રાજ્ય",
+    stateAll: "બધાં રાજ્યો",
+    alsoFiltering: "અન્ય લાગુ ફિલ્ટર",
+    period: "{from}થી {to} સુધી"
+  },
+  showingAll: { one: "એકમાત્ર હસ્તકલા દર્શાવેલ છે", other: "બધી {count} હસ્તકલાઓ દર્શાવેલ છે" },
+  showingRange: "{count} હસ્તકલાઓમાંથી {first}–{last} દર્શાવેલ છે",
+  archiveEmpty: {
+    title: "હસ્તકલાઓ નોંધાતાં જ અહીં દેખાવા લાગે છે",
+    text: "દરેક હસ્તકલા નકશા પર પોતાના સ્થળે, અને સૂચિમાં પોતાના વર્ગ અને રાજ્ય પ્રમાણે ઉમેરાય છે."
+  },
+  view: {
+    label: "દૃશ્ય",
+    list: "સૂચિ",
+    map: "નકશો"
+  },
+  family: {
+    textile: {
+      short: "વસ્ત્ર",
+      title: "વસ્ત્ર આધારિત હસ્તકલાઓ"
+    },
+    metal: {
+      short: "ધાતુ",
+      title: "ધાતુ હસ્તકલાઓ"
+    },
+    stone: {
+      short: "પથ્થર",
+      title: "પથ્થર હસ્તકલાઓ"
+    },
+    wood: {
+      short: "કાષ્ઠ",
+      title: "કાષ્ઠ હસ્તકલાઓ"
+    },
+    leather: {
+      short: "ચર્મ",
+      title: "ચર્મ હસ્તકલાઓ"
+    },
+    "natural-fibre": {
+      short: "કુદરતી રેસા",
+      title: "કુદરતી રેસા અને ઘાસની હસ્તકલાઓ"
+    },
+    mud: {
+      short: "માટી",
+      title: "માટી આધારિત હસ્તકલાઓ"
+    },
+    paper: {
+      short: "કાગળ",
+      title: "કાગળ હસ્તકલાઓ"
+    },
+    miscellaneous: {
+      short: "વિવિધ",
+      title: "વિવિધ હસ્તકલાઓ"
+    }
   },
   facetNotes: {
     scanned:
@@ -33,7 +114,7 @@ export const gu: Translation<typeof en> = {
   },
   noCrafts: {
     title: "બતાવવા માટે કોઈ હસ્તકલા નથી",
-    description: "અત્યારે બતાવવા માટે કોઈ હસ્તકલા નોંધ નથી."
+    description: "અત્યારે બતાવવા માટે કોઈ હસ્તકલા અભિલેખ નથી."
   },
   listEnd: {
     truncated:

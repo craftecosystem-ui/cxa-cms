@@ -11,6 +11,10 @@ export const gu: Translation<typeof en> = {
     title: "સંપર્ક કરો",
     breadcrumb: "સંપર્ક"
   },
+  page: {
+    title: "કેન્દ્રને લખો.",
+    deck: "જવાબ સામાન્ય રીતે ત્રણ કામકાજના દિવસોમાં ઈમેલ દ્વારા આપવામાં આવે છે."
+  },
   enquiry: {
     heading: "પૂછપરછ મોકલો",
     body:
@@ -18,6 +22,7 @@ export const gu: Translation<typeof en> = {
       "ત્રણ કામકાજના દિવસોમાં ઈમેલ દ્વારા તેનો જવાબ આપવામાં આવે છે."
   },
   location: {
+    mapAlt: "ભારતનો નકશો, જેમાં {place} ચિહ્નિત કરેલ છે",
     heading: "અમે ક્યાં છીએ",
     body: "કેન્દ્રનું ટપાલ સરનામું, અને નકશા પર તેનું સ્થાન."
   },
@@ -43,6 +48,9 @@ export const gu: Translation<typeof en> = {
   },
   form: {
     required: "(આવશ્યક)",
+    optional: "(વૈકલ્પિક)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "તમને શું જોઈએ છે અને આશરે ક્યાં સુધીમાં, તે જણાવો.",
     fallbackTitle: "સંપર્ક કરો",
     sentTitle: "તમારો સંદેશ મોકલાઈ ગયો છે",
     sentBody:
