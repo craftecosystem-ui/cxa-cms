@@ -37,9 +37,12 @@
  * RUN scripts/content-2026-12-25-research-network.ts FIRST as well: the projects and their team roles
  * are read from the projects it publishes, and run before it there are none to translate.
  *
- * RUN scripts/content-2026-12-24-workshops-and-copy.ts FIRST. Five English sources below are the words
+ * RUN scripts/content-2026-12-24-workshops-and-copy.ts FIRST. Seven English sources below are the words
  * that script leaves: the tagline, the About overview and DCH paragraphs (the Centre's name without "a"),
- * and the two research-area summaries it completes. Run before it, those five are reported MISSING.
+ * the two research-area summaries it completes, and two people's departments with the school's name as
+ * IIT Kharagpur spells it (Rajendra Mishra School of Engineering Entrepreneurship). Run before it, those
+ * seven are reported MISSING. scripts/fix-content-2026-12-24.ts likewise: the About page's questions and
+ * answers below are the five it shows, with its shorter "get in touch" answer.
  * scripts/content-2026-12-25-about-copy.ts runs next: the About page's opening, overview, Office and
  * leadership rows below translate the words it writes, and stay unused until it has run.
  * scripts/content-2026-12-25-research-areas.ts likewise: the three research-area summaries it shortens are
@@ -158,6 +161,7 @@ const ENTRIES: readonly Entry[] = [
     "Centre of Excellence का अनुसंधान, लोग, प्रकाशन और जीवंत संग्रह।",
     "Centre of Excellence-এর গবেষণা, ব্যক্তিবর্গ, প্রকাশনা ও জীবন্ত সংগ্রহ।"
   ],
+  ["A living archive of Indian craft", "भारतीय शिल्प का जीवंत संग्रह", "ভারতীয় কারুশিল্পের জীবন্ত সংগ্রহ"],
   ["About the Centre", "केंद्र के बारे में", "কেন্দ্র সম্পর্কে"],
   [
     "The Centre's vision, mission, history, leadership and organisation.",
@@ -530,6 +534,43 @@ const ENTRIES: readonly Entry[] = [
   ],
   ["The people responsible for the Centre", "केंद्र के लिए उत्तरदायी लोग", "কেন্দ্রের দায়িত্বে থাকা মানুষেরা"],
 
+  // ── About: the questions and answers (scripts/fix-content-2026-12-24.ts shows the block) ──
+  ["Questions and answers", "प्रश्न और उत्तर", "প্রশ্ন ও উত্তর"],
+  [`What is the ${CENTRE}?`, `${CENTRE} क्या है?`, `${CENTRE} কী?`],
+  [
+    "A Centre of Excellence at the Indian Institute of Technology Kharagpur, set up as an initiative of the Office of the Development Commissioner (Handicrafts), Ministry of Textiles. It documents and studies India's craft traditions — how things are made, the tools artisans use and the science behind them — and brings artisans and researchers together in its workshops.",
+    "भारतीय प्रौद्योगिकी संस्थान खड़गपुर स्थित एक Centre of Excellence, जो विकास आयुक्त (हस्तशिल्प) कार्यालय, वस्त्र मंत्रालय की पहल के रूप में स्थापित हुआ है। यह भारत की शिल्प परंपराओं का प्रलेखन और अध्ययन करता है — वस्तुएँ कैसे बनती हैं, कारीगर किन उपकरणों का उपयोग करते हैं और उनके पीछे का विज्ञान क्या है — और अपनी कार्यशालाओं में कारीगरों और शोधकर्ताओं को एक साथ लाता है।",
+    "ভারতীয় প্রযুক্তিবিদ্যা প্রতিষ্ঠান খড়্গপুরের একটি Centre of Excellence, যা বস্ত্র মন্ত্রকের উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের উদ্যোগে গড়ে উঠেছে। এটি ভারতের কারুশিল্পের ঐতিহ্য নথিভুক্ত করে ও অধ্যয়ন করে — জিনিস কীভাবে তৈরি হয়, কারিগরেরা কোন সরঞ্জাম ব্যবহার করেন এবং সেগুলির পেছনের বিজ্ঞান — এবং নিজের কর্মশালাগুলিতে কারিগর ও গবেষকদের একত্র করে।"
+  ],
+  ["What does the Centre research?", "केंद्र किस विषय पर अनुसंधान करता है?", "কেন্দ্রটি কী নিয়ে গবেষণা করে?"],
+  [
+    "Its work falls into three research areas: Craft Process and Traditional Knowledge Documentation; Toolkit Research, Assessment and Augmentation; and Science and Technology Behind Craft. Each has its own page under Research, with the projects and publications that belong to it.",
+    "इसका काम तीन अनुसंधान क्षेत्रों में बँटा है: शिल्प प्रक्रिया और पारंपरिक ज्ञान का प्रलेखन; टूलकिट अनुसंधान, मूल्यांकन और संवर्धन; और शिल्प के पीछे का विज्ञान और प्रौद्योगिकी। ‘अनुसंधान’ के अंतर्गत हर क्षेत्र का अपना पृष्ठ है, जिसमें उससे जुड़ी परियोजनाएँ और प्रकाशन हैं।",
+    "এর কাজ তিনটি গবেষণার ক্ষেত্রে বিভক্ত: কারুশিল্পের প্রক্রিয়া ও প্রথাগত জ্ঞানের নথিভুক্তি; টুলকিট গবেষণা, মূল্যায়ন ও সংবর্ধন; এবং কারুশিল্পের পেছনের বিজ্ঞান ও প্রযুক্তি। ‘গবেষণা’-র অধীনে প্রতিটি ক্ষেত্রের নিজস্ব পাতা আছে, যেখানে তার প্রকল্প ও প্রকাশনাগুলি রয়েছে।"
+  ],
+  ["Where is the Centre?", "केंद्र कहाँ है?", "কেন্দ্রটি কোথায়?"],
+  [
+    "In the ABIF Building on the campus of IIT Kharagpur, Kharagpur, West Bengal 721302, India. The Contact page has a map.",
+    "आईआईटी खड़गपुर परिसर के एबीआईएफ भवन में, खड़गपुर, पश्चिम बंगाल 721302, भारत। ‘संपर्क’ पृष्ठ पर मानचित्र दिया गया है।",
+    "আইআইটি খড়্গপুর ক্যাম্পাসের এবিআইএফ ভবনে, খড়্গপুর, পশ্চিমবঙ্গ 721302, ভারত। ‘যোগাযোগ’ পাতায় একটি মানচিত্র আছে।"
+  ],
+  ["How can I get in touch?", "संपर्क कैसे करें?", "কীভাবে যোগাযোগ করব?"],
+  [
+    "Write to craftkgp.ai.coe@gmail.com, or use the form on the Contact page. The Centre is also on Instagram, Facebook and YouTube.",
+    "craftkgp.ai.coe@gmail.com पर लिखें, या ‘संपर्क’ पृष्ठ पर दिए गए फ़ॉर्म का उपयोग करें। केंद्र Instagram, Facebook और YouTube पर भी है।",
+    "craftkgp.ai.coe@gmail.com-এ লিখুন, অথবা ‘যোগাযোগ’ পাতার ফর্মটি ব্যবহার করুন। কেন্দ্রটি Instagram, Facebook ও YouTube-এও আছে।"
+  ],
+  [
+    "Where can I read the Centre's reports?",
+    "केंद्र की रिपोर्टें कहाँ पढ़ी जा सकती हैं?",
+    "কেন্দ্রের প্রতিবেদন কোথায় পড়া যাবে?"
+  ],
+  [
+    "Under Research, on the Publications page, which lists the workshop reports, booklets and the Centre's other publications.",
+    "‘अनुसंधान’ के अंतर्गत, ‘प्रकाशन’ पृष्ठ पर, जहाँ कार्यशाला रिपोर्टें, पुस्तिकाएँ और केंद्र के अन्य प्रकाशन सूचीबद्ध हैं।",
+    "‘গবেষণা’-র অধীনে ‘প্রকাশনা’ পাতায়, যেখানে কর্মশালার প্রতিবেদন, পুস্তিকা ও কেন্দ্রের অন্যান্য প্রকাশনার তালিকা আছে।"
+  ],
+
   // ── Contact (the blocks the seed gives the page) ─────────────────────────
   ["Get in touch", "संपर्क करें", "যোগাযোগ করুন"],
   [
@@ -542,6 +583,11 @@ const ENTRIES: readonly Entry[] = [
     "Enquiries about collaboration, fieldwork access, teaching and the use of archive material all begin here. Say which it is and include enough detail for us to send it to the right person.",
     "सहयोग, क्षेत्र-कार्य में भागीदारी, शिक्षण और संग्रह-सामग्री के उपयोग से जुड़ी सभी पूछताछ यहीं से शुरू होती है। बताएँ कि आपकी पूछताछ किस बारे में है, और इतना विवरण दें कि हम उसे सही व्यक्ति तक पहुँचा सकें।",
     "সহযোগিতা, ক্ষেত্রসমীক্ষায় অংশগ্রহণ, শিক্ষাদান ও সংগ্রহের উপকরণ ব্যবহার — সব জিজ্ঞাসা এখান থেকেই শুরু হয়। কোন বিষয়ে লিখছেন তা জানান, এবং যথেষ্ট বিবরণ দিন, যাতে আমরা সঠিক মানুষের কাছে পাঠাতে পারি।"
+  ],
+  [
+    "Thank you. Your message has reached us and we will reply by email.",
+    "धन्यवाद। आपका संदेश हम तक पहुँच गया है और हम ईमेल से उत्तर देंगे।",
+    "ধন্যবাদ। আপনার বার্তা আমাদের কাছে পৌঁছেছে এবং আমরা ইমেলে উত্তর দেব।"
   ],
   ["Find us", "हमारा पता", "আমাদের ঠিকানা"],
 
@@ -1343,11 +1389,11 @@ const ENTRIES: readonly Entry[] = [
     "मानविकी एवं सामाजिक विज्ञान विभाग (एचएसएस)",
     "মানবিকী ও সমাজবিজ্ঞান বিভাগ (এইচএসএস)"
   ],
-  keep("Rajendra Mishra School of Engineering and Entrepreneurship"),
+  keep("Rajendra Mishra School of Engineering Entrepreneurship"),
   [
-    `${CENTRE} at IIT Kharagpur, Faculty, Rajendra Misra School of Engineering Entrepreneurship`,
-    `आईआईटी खड़गपुर स्थित ${CENTRE}; संकाय सदस्य, Rajendra Misra School of Engineering Entrepreneurship`,
-    `আইআইটি খড়্গপুরের ${CENTRE}; অধ্যাপক, Rajendra Misra School of Engineering Entrepreneurship`
+    `${CENTRE} at IIT Kharagpur, Faculty, Rajendra Mishra School of Engineering Entrepreneurship`,
+    `आईआईटी खड़गपुर स्थित ${CENTRE}; संकाय सदस्य, Rajendra Mishra School of Engineering Entrepreneurship`,
+    `আইআইটি খড়্গপুরের ${CENTRE}; অধ্যাপক, Rajendra Mishra School of Engineering Entrepreneurship`
   ],
   [
     `${CENTRE} at IIT Kharagpur and Professor, Department of Computer Science and Engineering`,
