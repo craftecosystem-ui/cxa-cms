@@ -54,7 +54,7 @@ export const mni: Translation<typeof en> = {
     inboxes: {
       general: "ꯑꯆꯝꯕ ꯋꯥꯍꯪꯁꯤꯡ",
       admissions: "ꯑꯦꯗꯃꯤꯁꯟ",
-      collaboration: "ꯃꯔꯤ ꯂꯩꯅꯅ ꯊꯕꯛ ꯇꯧꯃꯤꯟꯅꯕ",
+      collaboration: "ꯄꯨꯟꯅ ꯊꯕꯛ ꯇꯧꯃꯤꯟꯅꯕ",
       media: "ꯄ꯭ꯔꯦꯁ ꯑꯃꯁꯨꯡ ꯃꯤꯗꯤꯌꯥ"
     },
     name: "ꯑꯗꯣꯝꯒꯤ ꯃꯃꯤꯡ",

@@ -15,7 +15,7 @@ export const mni: Translation<typeof en> = {
     noLanguageMatches: "“{query}”ꯒ ꯃꯥꯟꯅꯕ ꯂꯣꯟ ꯑꯃꯠꯇ ꯂꯩꯇꯦ꯫",
     showAll: "ꯄꯨꯝꯅꯃꯛ {count} ꯎꯠꯄꯤꯌꯨ",
     list: "ꯂꯣꯟꯁꯤꯡ",
-    untranslated: "ꯍꯧꯖꯤꯛ ꯐꯥꯑꯣꯕ ꯍꯟꯊꯣꯛꯇ꯭ꯔꯤꯕ ꯂꯃꯥꯏꯁꯤꯡ ꯏꯪꯂꯤꯁꯇ ꯂꯩꯔꯤ꯫"
+    untranslated: "ꯍꯧꯖꯤꯛ ꯐꯥꯎꯕ ꯍꯟꯊꯣꯛꯇ꯭ꯔꯤꯕ ꯂꯃꯥꯏꯁꯤꯡ ꯏꯪꯂꯤꯁꯇ ꯂꯩꯔꯤ꯫"
   },
   inEnglish: {
     some: "ꯂꯃꯥꯏ ꯑꯁꯤꯒꯤ ꯋꯥꯍꯩ ꯈꯔꯗꯤ ꯏꯪꯂꯤꯁꯇ ꯂꯩꯔꯤ꯫",

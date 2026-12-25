@@ -14,19 +14,19 @@ export const mni: Translation<typeof en> = {
     range: "{noun}: {total}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ {first}–{last} ꯎꯠꯂꯤ",
     atLeast: "ꯈ꯭ꯋꯥꯏꯗꯒꯤ ꯍꯟꯊꯕꯗ {count}",
     capOmitted: {
-      one: "ꯄꯔꯦꯡ ꯑꯁꯤꯗ {plural} {cap} ꯐꯥꯑꯣꯕ ꯈꯛꯇꯃꯛ ꯂꯩ꯫ {left}: ꯃꯥꯟꯅꯕ ꯑꯍꯦꯟꯕ {omitted} ꯎꯠꯇꯦ꯫",
-      other: "ꯄꯔꯦꯡ ꯑꯁꯤꯗ {plural} {cap} ꯐꯥꯑꯣꯕ ꯈꯛꯇꯃꯛ ꯂꯩ꯫ {left}: ꯃꯥꯟꯅꯕ ꯑꯍꯦꯟꯕ {omitted} ꯎꯠꯇꯦ꯫"
+      one: "ꯄꯔꯦꯡ ꯑꯁꯤꯗ {plural} {cap} ꯐꯥꯎꯕ ꯈꯛꯇꯃꯛ ꯂꯩ꯫ {left}: ꯃꯥꯟꯅꯕ ꯑꯍꯦꯟꯕ {omitted} ꯎꯠꯇꯦ꯫",
+      other: "ꯄꯔꯦꯡ ꯑꯁꯤꯗ {plural} {cap} ꯐꯥꯎꯕ ꯈꯛꯇꯃꯛ ꯂꯩ꯫ {left}: ꯃꯥꯟꯅꯕ ꯑꯍꯦꯟꯕ {omitted} ꯎꯠꯇꯦ꯫"
     },
     omitted: {
       one: "{left}: ꯃꯥꯟꯅꯕ ꯑꯍꯦꯟꯕ {omitted} ꯎꯠꯇꯦ꯫",
       other: "{left}: ꯃꯥꯟꯅꯕ ꯑꯍꯦꯟꯕ {omitted} ꯎꯠꯇꯦ꯫"
     },
-    capOnly: "ꯄꯔꯦꯡ ꯑꯁꯤꯗ {plural} {cap} ꯐꯥꯑꯣꯕ ꯈꯛꯇꯃꯛ ꯂꯩ꯫ ꯎꯠꯇꯕ ꯃꯥꯟꯅꯕ ꯑꯍꯦꯟꯕ ꯂꯩꯔꯤ꯫",
+    capOnly: "ꯄꯔꯦꯡ ꯑꯁꯤꯗ {plural} {cap} ꯐꯥꯎꯕ ꯈꯛꯇꯃꯛ ꯂꯩ꯫ ꯎꯠꯇꯕ ꯃꯥꯟꯅꯕ ꯑꯍꯦꯟꯕ ꯂꯩꯔꯤ꯫",
     cut: "ꯄꯔꯦꯡ ꯑꯁꯤ ꯃꯌꯥꯏꯗ ꯂꯦꯞꯈꯤ꯫ ꯃꯐꯝ ꯑꯁꯤꯗ ꯎꯠꯂꯤꯕꯗꯒꯤ ꯍꯦꯟꯅ {plural} ꯂꯩ꯫"
   },
   personCard: {
     since: "{from}ꯗꯒꯤ",
-    until: "{to} ꯐꯥꯑꯣꯕ",
+    until: "{to} ꯐꯥꯎꯕ",
     interests: "ꯊꯤꯖꯤꯟꯕꯒꯤ ꯍꯤꯔꯝꯁꯤꯡ"
   },
   hero: {
@@ -155,7 +155,7 @@ export const mni: Translation<typeof en> = {
     steps: {
       open: "ꯍꯧꯖꯤꯛ ꯍꯥꯡꯗꯣꯛꯂꯤ",
       closed: "ꯊꯤꯡꯂꯦ",
-      coming: "ꯍꯧꯖꯤꯛ ꯐꯥꯑꯣꯕ ꯍꯥꯡꯗꯣꯛꯇ꯭ꯔꯤ",
+      coming: "ꯍꯧꯖꯤꯛ ꯐꯥꯎꯕ ꯍꯥꯡꯗꯣꯛꯇ꯭ꯔꯤ",
       closingDate: "ꯊꯤꯡꯒꯗꯕ ꯇꯥꯡ:",
       closesIn: "ꯅꯨꯃꯤꯠ {count}ꯒꯤ ꯃꯅꯨꯡꯗ ꯊꯤꯡꯒꯅꯤ",
       closesTomorrow: "ꯍꯌꯦꯡ ꯊꯤꯡꯒꯅꯤ",

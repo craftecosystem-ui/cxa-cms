@@ -30,7 +30,7 @@ export const mni: Translation<typeof en> = {
   allPeople: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯃꯤꯑꯣꯏ ꯄꯨꯝꯅꯃꯛ",
   emptyCurated: "ꯁꯔꯨꯛ ꯑꯁꯤꯗ ꯐꯣꯡꯗꯣꯛꯂꯕ ꯃꯤꯑꯣꯏ ꯑꯃꯠꯇ ꯂꯩꯇꯦ",
   emptyCuratedText: "ꯁꯔꯨꯛ ꯑꯁꯤꯗ ꯄꯔꯦꯡ ꯇꯧꯔꯕ ꯃꯤꯑꯣꯏꯁꯤꯡꯒꯤ ꯍꯧꯖꯤꯛ ꯐꯣꯡꯗꯣꯛꯂꯕ ꯄ꯭ꯔꯣꯐꯥꯏꯜ ꯂꯩꯇꯦ꯫",
-  emptyFaculty: "ꯍꯧꯖꯤꯛ ꯐꯥꯑꯣꯕ ꯑꯣꯖꯥ ꯑꯃꯠꯇ ꯄꯔꯦꯡꯗ ꯂꯩꯇꯦ",
+  emptyFaculty: "ꯍꯧꯖꯤꯛ ꯐꯥꯎꯕ ꯑꯣꯖꯥ ꯑꯃꯠꯇ ꯄꯔꯦꯡꯗ ꯂꯩꯇꯦ",
   emptyFacultyText: "ꯍꯧꯖꯤꯛ ꯎꯠꯅꯕ ꯑꯣꯖꯥꯒꯤ ꯄ꯭ꯔꯣꯐꯥꯏꯜ ꯑꯃꯠꯇ ꯂꯩꯇꯦ꯫",
   facultyTruncated: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯑꯣꯖꯥ ꯑꯃꯁꯨꯡ ꯁꯥꯏꯟꯇꯤꯁ꯭ꯠ {count} ꯎꯠꯂꯤ꯫ ‘ꯃꯤꯑꯣꯏꯁꯤꯡ’ ꯂꯃꯥꯏꯗ ꯄꯨꯝꯅꯃꯛ ꯂꯩꯔꯤ꯫",
   findEyebrow: "ꯑꯩꯈꯣꯏꯕꯨ ꯊꯤꯕ",
