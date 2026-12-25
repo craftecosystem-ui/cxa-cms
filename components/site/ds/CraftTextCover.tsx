@@ -1,6 +1,7 @@
 import "@/components/site/ds/design-system.css";
 
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 import type { Voice } from "@/lib/i18n/voice";
 
@@ -30,19 +31,16 @@ export interface CraftTextCoverProps {
   voice?: Partial<Voice>;
   localName?: string | null;
   localNameLang?: string | null;
-  eyebrow: string;
-  eyebrowLang?: string;
+  eyebrow: ReactNode;
   family?: string | null;
 }
 
-export function CraftTextCover({ name, voice, localName, localNameLang, eyebrow, eyebrowLang, family }: CraftTextCoverProps) {
+export function CraftTextCover({ name, voice, localName, localNameLang, eyebrow, family }: CraftTextCoverProps) {
   const tone = craftTone(family);
   const crest = tone === "is-gold" ? CREST_DARK : CREST_LIGHT;
   return (
     <div className={`ds-tcover is-hero ${tone}`} aria-hidden="true">
-      <span className="ds-eyebrow is-plain" lang={eyebrowLang}>
-        {eyebrow}
-      </span>
+      <span className="ds-eyebrow is-plain">{eyebrow}</span>
       <span className="ds-stack ds-g12">
         <b {...voice}>{name}</b>
         {localName ? (

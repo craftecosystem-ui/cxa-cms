@@ -9,16 +9,17 @@ import {
   type ModelAccessor,
   type ModelCallbackTools
 } from "@prisma/orm-postgres/orm-client";
-import { Compass, MapPin, Search, SearchX, X } from "lucide-react";
+import { Compass, Search, SearchX, X } from "lucide-react";
 
 import { CraftExplorerPanes, type CraftRowData } from "@/components/site/CraftMap";
 import { CraftPinMap, type MapCraft } from "@/components/site/ds/CraftPinMap";
+import { CraftRow } from "@/components/site/ds/CraftRow";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
 import { ListToolbar, type ToolbarGroup } from "@/components/site/ds/ListToolbar";
 import { StageHero } from "@/components/site/ds/NightStage";
 import { Pager } from "@/components/site/ds/Pager";
-import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
+import { CRAFT_FAMILY_SLUGS, craftFamilyName, isCraftFamily } from "@/lib/craft-family";
 import { db } from "@/lib/db";
 import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
@@ -53,6 +54,7 @@ type CraftClause = (
 
 interface Query {
   q: string;
+  family: string;
   region: string;
   school: string;
   material: string[];
@@ -100,6 +102,7 @@ function queryHref(base: string, query: Query, changes: Partial<Query> = {}, pag
   const next = { ...query, ...changes };
   const params = new URLSearchParams();
   if (next.q) params.set("q", next.q);
+  if (next.family) params.set("family", next.family);
   if (next.region) params.set("region", next.region);
   if (next.school) params.set("school", next.school);
   for (const value of next.material) params.append("material", value);
@@ -178,8 +181,10 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
   const [features, contact] = await Promise.all([getSettingCached("features"), getSettingCached("contact")]);
   if (!features.craftExplorer) notFound();
 
+  const familyParam = firstValue(params.family);
   const query: Query = {
     q: firstValue(params.q).slice(0, 120),
+    family: isCraftFamily(familyParam) ? familyParam : "",
     region: firstValue(params.region),
     school: firstValue(params.school),
     material: allValues(params.material),
@@ -199,7 +204,7 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
       Promise.all([
         published.aggregate((crafts) => ({ n: crafts.count() })).then(({ n }) => n),
         published
-          .select("id", "slug", "name", "regionId", "latitude", "longitude", "materials", "techniques")
+          .select("id", "slug", "name", "family", "regionId", "latitude", "longitude", "materials", "techniques")
           .orderBy([(craft) => craft.name.asc(), (craft) => craft.slug.asc()])
           .limit(ATLAS_LIMIT)
           .all(),
@@ -241,6 +246,10 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
   const toYear = yearValue(query.to);
 
   const clauses: CraftClause[] = [];
+  if (query.family) {
+    const family = query.family;
+    clauses.push((craft) => craft.family.eq(family));
+  }
   if (regionIds) clauses.push((craft) => craft.regionId.in(regionIds));
   if (school) clauses.push((craft) => craft.school.some((row) => row.slug.eq(school.slug)));
   const materialSpellings = spellings("materials", query.material.map(slugify));
@@ -291,7 +300,7 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
               .orderBy([(craft) => craft.name.asc(), (craft) => craft.slug.asc()])
               .limit(PAGE_SIZE)
               .offset((page - 1) * PAGE_SIZE)
-              .select("id", "slug", "name", "regionId", "coverId", "coverScreens")
+              .select("id", "slug", "name", "family", "regionId", "coverId", "coverScreens")
               .include("cover", (cover) => cover.with(MEDIA_IMAGE))
               .all(),
         mapView
@@ -362,6 +371,20 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
       return { value: region.slug, label: named.name, ...(named.lang ? { lang: named.lang } : {}) };
     })
     .sort((a, b) => collator.compare(a.label, b.label));
+  const familyCounts = new Map<string, number>();
+  for (const craft of atlas) {
+    if (craft.family && isCraftFamily(craft.family)) familyCounts.set(craft.family, (familyCounts.get(craft.family) ?? 0) + 1);
+  }
+  const familyLang = lang("craftExplorer.family.textile.short");
+  const familyLabel = (slug: string | null) => {
+    const named = craftFamilyName(t.family, slug);
+    return named ? { name: named.short, lang: familyLang } : null;
+  };
+  const familyOptions = CRAFT_FAMILY_SLUGS.flatMap((slug) => {
+    const n = familyCounts.get(slug) ?? 0;
+    const named = familyLabel(slug);
+    return n > 0 && named ? [{ value: slug, label: named.name, count: n, ...(familyLang ? { lang: familyLang } : {}) }] : [];
+  }).sort((a, b) => b.count - a.count || collator.compare(a.label, b.label));
   const regionIsState = chosenRegion ? isState(chosenRegion) && stateIds.has(chosenRegion.id) : false;
 
   const pins: MapCraft[] = atlas.flatMap((craft) => {
@@ -432,6 +455,7 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
       : fill(t.showingRange, { first: count(first), last: count(last), count: count(matched) });
 
   const carried: [string, string][] = [];
+  if (query.family) carried.push(["family", query.family]);
   if (query.region) carried.push(["region", query.region]);
   if (query.school) carried.push(["school", query.school]);
   for (const value of query.material) carried.push(["material", value]);
@@ -445,6 +469,19 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
   if (query.q) toolbarParams.q = query.q;
 
   const groups: ToolbarGroup[] = [];
+  if (familyOptions.length > 1 || (familyOptions.length === 1 && familyOptions[0]?.count !== total)) {
+    groups.push({
+      kind: "chips",
+      name: "family",
+      label: t.toolbar.family,
+      labelLang: lang("craftExplorer.toolbar.family"),
+      allLabel: t.toolbar.familyAll,
+      allLang: lang("craftExplorer.toolbar.familyAll"),
+      allCount: total,
+      value: query.family || null,
+      options: familyOptions
+    });
+  }
   if (stateOptions.length > 1) {
     groups.push({
       kind: "select",
@@ -522,7 +559,7 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
           titleLang={lang("craftExplorer.noMatch.title")}
           text={<span lang={lang("craftExplorer.noMatch.description")}>{t.noMatch.description}</span>}
           action={
-            <Link className="ds-btn is-gho" href={queryHref(explorerHref, { ...query, q: "", region: "", school: "", material: [], technique: [], from: "", to: "" })} lang={lang("craftExplorer.noMatch.action")}>
+            <Link className="ds-btn is-gho" href={queryHref(explorerHref, { ...query, q: "", family: "", region: "", school: "", material: [], technique: [], from: "", to: "" })} lang={lang("craftExplorer.noMatch.action")}>
               {t.noMatch.action}
             </Link>
           }
@@ -555,7 +592,8 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
           total > 0
             ? [
                 { label: t.facts.crafts, value: count(total) },
-                ...(stateIds.size > 0 ? [{ label: t.facts.states, value: count(stateIds.size) }] : [])
+                ...(stateIds.size > 0 ? [{ label: t.facts.states, value: count(stateIds.size) }] : []),
+                ...(familyCounts.size > 0 ? [{ label: t.facts.families, value: count(familyCounts.size) }] : [])
               ]
             : []
         }
@@ -667,39 +705,17 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
                       const picture = pictureFromMap(row.coverId, rowFramings[index], withBaseAsset(alternates, row.coverId, row.cover));
                       return (
                         <li key={row.id}>
-                          <Link className="ds-crow" href={localizeHref(`${EXPLORER_PATH}/${row.slug}`, locale)}>
-                            {row.cover ? (
-                              <span className="ds-media" aria-hidden="true">
-                                <span className="absolute inset-0">
-                                  <MediaImage
-                                    media={row.cover}
-                                    picture={picture}
-                                    alt=""
-                                    aspect="none"
-                                    rounded="none"
-                                    sizes="72px"
-                                    priority={index < EAGER_ROWS && page === 1}
-                                    className="h-full w-full"
-                                  />
-                                </span>
-                              </span>
-                            ) : (
-                              <span className="ds-ini" aria-hidden="true">
-                                {initialOf(named.value.name, locale)}
-                              </span>
-                            )}
-                            <span className="ds-stack ds-g8">
-                              <span className="ds-nm" {...record(named.translated)}>
-                                {named.value.name}
-                              </span>
-                              {place ? (
-                                <span className="ds-meta ds-row ds-g8">
-                                  <MapPin aria-hidden="true" className="ds-ic is-sm" />
-                                  <span lang={place.lang}>{place.name}</span>
-                                </span>
-                              ) : null}
-                            </span>
-                          </Link>
+                          <CraftRow
+                            href={localizeHref(`${EXPLORER_PATH}/${row.slug}`, locale)}
+                            name={named.value.name}
+                            voice={record(named.translated)}
+                            initial={initialOf(named.value.name, locale)}
+                            cover={row.cover}
+                            picture={picture}
+                            place={place}
+                            family={familyLabel(row.family)}
+                            priority={index < EAGER_ROWS && page === 1}
+                          />
                         </li>
                       );
                     })}

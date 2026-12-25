@@ -10,11 +10,12 @@ import {
   type ModelAccessor,
   type ModelCallbackTools
 } from "@prisma/orm-postgres/orm-client";
-import { ArrowUpRight, FlaskConical, MapPin } from "lucide-react";
+import { ArrowUpRight, FlaskConical } from "lucide-react";
 
 import { RichText } from "@/components/RichText";
 import { Artifact3D } from "@/components/site/Artifact3D";
 import { BeforeAfterSlider } from "@/components/site/BeforeAfterSlider";
+import { CraftRow } from "@/components/site/ds/CraftRow";
 import { CraftTextCover } from "@/components/site/ds/CraftTextCover";
 import { MediaFrame } from "@/components/site/ds/MediaFrame";
 import { StageHero } from "@/components/site/ds/NightStage";
@@ -22,6 +23,7 @@ import { LightboxTrigger, MediaLightboxProvider, type LightboxItem } from "@/com
 import { MediaImage } from "@/components/ui/MediaImage";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
 import { liveStatusWhere } from "@/lib/content";
+import { craftFamilyName, isCraftFamily } from "@/lib/craft-family";
 import { db } from "@/lib/db";
 import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
@@ -200,6 +202,10 @@ export default async function CraftPage({ params }: CraftPageProps) {
     const regionId = craft.regionId;
     relatedClauses.push((row) => row.regionId.eq(regionId));
   }
+  if (craft.family && isCraftFamily(craft.family)) {
+    const family = craft.family;
+    relatedClauses.push((row) => row.family.eq(family));
+  }
   if (craft.school) {
     const schoolSlug = craft.school.slug;
     relatedClauses.push((row) => row.school.some((related) => related.slug.eq(schoolSlug)));
@@ -222,7 +228,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
             (row) => row.slug.asc()
           ])
           .limit(RELATED_LIMIT)
-          .select("id", "slug", "name", "regionId", "coverId", "coverScreens")
+          .select("id", "slug", "name", "family", "regionId", "coverId", "coverScreens")
           .include("cover", (cover) => cover.with(MEDIA_IMAGE))
           .all()
       : [];
@@ -249,6 +255,9 @@ export default async function CraftPage({ params }: CraftPageProps) {
   };
   const stateName = state ? regionName(state) : null;
   const placeName = place ? regionName(place) : null;
+  const familyLang = lang("craftExplorer.family.textile.title");
+  const familyNames = messages.craftExplorer.family;
+  const family = craftFamilyName(familyNames, craft.family);
 
   const placements: Placement[] = craft.media.map((placement, index) => ({
     id: placement.asset.id,
@@ -287,6 +296,9 @@ export default async function CraftPage({ params }: CraftPageProps) {
       : null);
 
   const rows: { key: string; term: string; termKey: MessageKey; value: ReactNode }[] = [];
+  if (family) {
+    rows.push({ key: "family", term: t.record.family, termKey: "craft.record.family", value: <span lang={familyLang}>{family.title}</span> });
+  }
   if (stateName) {
     rows.push({ key: "state", term: t.record.state, termKey: "craft.record.state", value: <span lang={stateName.lang}>{stateName.name}</span> });
   }
@@ -306,7 +318,23 @@ export default async function CraftPage({ params }: CraftPageProps) {
     rows.push({ key: "first", term: t.record.firstRecorded, termKey: "craft.record.firstRecorded", value: <span lang={craft.originNote?.trim() ? english : undefined}>{firstRecorded}</span> });
   }
 
-  const eyebrow = stateName ? stateName : null;
+  const eyebrowParts = [
+    ...(family ? [{ key: "family", name: family.title, lang: familyLang }] : []),
+    ...(stateName ? [{ key: "state", ...stateName }] : [])
+  ];
+  const eyebrow =
+    eyebrowParts.length > 0 ? (
+      <>
+        {eyebrowParts.map((part, index) => (
+          <Fragment key={part.key}>
+            {index > 0 ? " · " : null}
+            <span lang={part.lang}>{part.name}</span>
+          </Fragment>
+        ))}
+      </>
+    ) : (
+      <span lang={lang("craft.eyebrow")}>{t.eyebrow}</span>
+    );
   const explorerHref = localizeHref(EXPLORER_PATH, locale);
 
   return (
@@ -318,13 +346,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
           { name: messages.craftExplorer.hero.breadcrumb, href: EXPLORER_PATH },
           { name, href: `${EXPLORER_PATH}/${craft.slug}` }
         ]}
-        eyebrow={
-          eyebrow ? (
-            <span lang={eyebrow.lang}>{eyebrow.name}</span>
-          ) : (
-            <span lang={lang("craft.eyebrow")}>{t.eyebrow}</span>
-          )
-        }
+        eyebrow={eyebrow}
         title={
           <>
             <span {...record}>{name}</span>
@@ -354,8 +376,8 @@ export default async function CraftPage({ params }: CraftPageProps) {
               voice={record}
               localName={craft.localName}
               localNameLang={craft.localNameLang}
-              eyebrow={eyebrow ? eyebrow.name : t.eyebrow}
-              eyebrowLang={eyebrow ? eyebrow.lang : lang("craft.eyebrow")}
+              eyebrow={eyebrow}
+              family={family ? craft.family : null}
             />
           )
         }
@@ -546,45 +568,23 @@ export default async function CraftPage({ params }: CraftPageProps) {
               </Link>
             </div>
             <ul className="ds-ce-list">
-              {related.map((row, index) => {
+{related.map((row, index) => {
                 const entry = translateRecord(book, row, ["name"] as const);
                 const rowChain = chainOf(row.regionId, byId);
                 const rowRegion = rowChain.find(isState) ?? rowChain.find((region) => !isCountry(region)) ?? null;
-                const rowPlace = rowRegion ? regionName(rowRegion) : null;
+                const rowFamily = craftFamilyName(familyNames, row.family);
                 return (
                   <li key={row.id}>
-                    <Link className="ds-crow" href={localizeHref(`${EXPLORER_PATH}/${row.slug}`, locale)}>
-                      {row.cover ? (
-                        <span className="ds-media" aria-hidden="true">
-                          <span className="absolute inset-0">
-                            <MediaImage
-                              media={row.cover}
-                              picture={pictureFromMap(row.coverId, relatedFramings[index] ?? null, withBaseAsset(framingMedia, row.coverId, row.cover))}
-                              alt=""
-                              aspect="none"
-                              rounded="none"
-                              sizes="72px"
-                              className="h-full w-full"
-                            />
-                          </span>
-                        </span>
-                      ) : (
-                        <span className="ds-ini" aria-hidden="true">
-                          {initialOf(entry.value.name, locale)}
-                        </span>
-                      )}
-                      <span className="ds-stack ds-g8">
-                        <span className="ds-nm" {...voiceOf(locale, !entry.translated)}>
-                          {entry.value.name}
-                        </span>
-                        {rowPlace ? (
-                          <span className="ds-meta ds-row ds-g8">
-                            <MapPin aria-hidden="true" className="ds-ic is-sm" />
-                            <span lang={rowPlace.lang}>{rowPlace.name}</span>
-                          </span>
-                        ) : null}
-                      </span>
-                    </Link>
+                    <CraftRow
+                      href={localizeHref(`${EXPLORER_PATH}/${row.slug}`, locale)}
+                      name={entry.value.name}
+                      voice={voiceOf(locale, !entry.translated)}
+                      initial={initialOf(entry.value.name, locale)}
+                      cover={row.cover}
+                      picture={pictureFromMap(row.coverId, relatedFramings[index] ?? null, withBaseAsset(framingMedia, row.coverId, row.cover))}
+                      place={rowRegion ? regionName(rowRegion) : null}
+                      family={rowFamily ? { name: rowFamily.short, lang: familyLang } : null}
+                    />
                   </li>
                 );
               })}
