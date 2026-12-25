@@ -38,5 +38,19 @@ export const sat: Translation<typeof en> = {
     scienceName: "KalaVigyan",
     scienceTitle: "ᱠᱟᱹᱨᱤ ᱨᱮᱭᱟᱜ ᱥᱟᱸᱲᱮᱥ",
     scienceText: "ᱡᱚᱛᱚ ᱡᱤᱱᱤᱥ ᱨᱮᱭᱟᱜ ᱠᱟᱹᱢᱤ ᱟᱨ ᱳᱱᱟ ᱨᱮᱭᱟᱜ ᱠᱟᱨᱚᱱ KalaVigyan ᱨᱮ ᱯᱟᱲᱦᱟᱣ ᱢᱮ᱾"
+  },
+  area: {
+    notFound: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱝ ᱧᱟᱢ ᱞᱮᱱᱟ",
+    eyebrow: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ {number}",
+    atAGlance: "ᱢᱤᱫ ᱧᱮᱞ ᱨᱮ",
+    scienceTitle: "ᱫᱟᱵᱩ ᱪᱷᱟᱯᱟ ᱨᱮᱭᱟᱜ ᱥᱟᱬᱮᱥ",
+    scienceText: "KalaVigyan ᱨᱮ ᱫᱟᱵᱩ ᱵᱟᱵᱚᱛ ᱥᱟᱦᱴᱟ ᱯᱟᱲᱦᱟᱣ ᱢᱮ᱾",
+    peopleEyebrow: "ᱦᱚᱲ",
+    peopleTitle: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱨᱮ ᱠᱟᱹᱢᱤ ᱤᱫᱤ ᱠᱟᱱ ᱦᱚᱲ",
+    peopleMore: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱨᱮᱭᱟᱜ ᱡᱚᱛᱚ ᱯᱨᱚᱡᱮᱠᱴ ᱨᱮ ᱟᱡᱟᱜ ᱥᱟᱱᱟᱢ ᱫᱚᱞ ᱨᱮᱭᱟᱜ ᱥᱩᱪᱤ ᱢᱮᱱᱟᱜᱼᱟ᱾",
+    othersEyebrow: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ",
+    othersTwo: "ᱮᱴᱟᱜ ᱵᱟᱨ ᱴᱚᱴᱷᱟ",
+    othersTitle: "ᱮᱴᱟᱜ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ",
+    allAreas: "ᱥᱟᱱᱟᱢ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ"
   }
 };
