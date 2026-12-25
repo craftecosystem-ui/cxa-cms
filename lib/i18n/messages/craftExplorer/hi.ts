@@ -13,7 +13,88 @@ export const hi: Translation<typeof en> = {
     title: "शिल्प अन्वेषक",
     description:
       "केंद्र द्वारा दर्ज हर शिल्प परंपरा, मानचित्र पर और सूची में। किसी चिह्न को चुनकर उसकी प्रविष्टि देखें; क्षेत्र, शैली, सामग्री, तकनीक या काल के अनुसार संग्रह को सीमित करें।",
-    breadcrumb: "शिल्प अन्वेषक"
+    breadcrumb: "शिल्प अन्वेषक",
+    deck: "केंद्र द्वारा दर्ज हर शिल्प, मानचित्र पर और सूची में।"
+  },
+  facts: {
+    crafts: "शिल्प",
+    states: "राज्य",
+    families: "वर्ग"
+  },
+  atlas: {
+    alt: {
+      one: "भारत का मानचित्र, जिस पर {count} प्रलेखित शिल्प चिह्नित है",
+      other: "भारत का मानचित्र, जिस पर {count} प्रलेखित शिल्प चिह्नित हैं"
+    },
+    altPlain: "भारत का मानचित्र",
+    craft: "प्रलेखित शिल्प",
+    centre: "केंद्र",
+    centreName: "आईआईटी खड़गपुर",
+    group: "{place} · {count}",
+    pinGroup: "{place}: {names}"
+  },
+  search: {
+    label: "संग्रह में खोजें",
+    placeholder: "शिल्प, स्थान या सामग्री खोजें",
+    submit: "खोजें"
+  },
+  toolbar: {
+    label: "संग्रह छाँटें",
+    family: "वर्ग",
+    familyAll: "सभी",
+    state: "राज्य",
+    stateAll: "सभी राज्य",
+    alsoFiltering: "अन्य लागू फ़िल्टर",
+    period: "{from} से {to} तक"
+  },
+  showingAll: { one: "यहाँ एकमात्र शिल्प है", other: "यहाँ सभी {count} शिल्प हैं" },
+  showingRange: "शिल्प: कुल {count} में से {first}–{last} यहाँ हैं",
+  archiveEmpty: {
+    title: "शिल्प दर्ज होते ही यहाँ दिखाई देते हैं",
+    text: "हर शिल्प मानचित्र पर अपने स्थान पर, और सूची में अपने वर्ग और राज्य के अनुसार जुड़ता है।"
+  },
+  view: {
+    label: "दृश्य",
+    list: "सूची",
+    map: "मानचित्र"
+  },
+  family: {
+    textile: {
+      short: "वस्त्र",
+      title: "वस्त्र-आधारित शिल्प"
+    },
+    metal: {
+      short: "धातु",
+      title: "धातु शिल्प"
+    },
+    stone: {
+      short: "पत्थर",
+      title: "पत्थर शिल्प"
+    },
+    wood: {
+      short: "काष्ठ",
+      title: "काष्ठ शिल्प"
+    },
+    leather: {
+      short: "चर्म",
+      title: "चर्म शिल्प"
+    },
+    "natural-fibre": {
+      short: "प्राकृतिक रेशा",
+      title: "प्राकृतिक रेशा और घास शिल्प"
+    },
+    mud: {
+      short: "मिट्टी",
+      title: "मिट्टी-आधारित शिल्प"
+    },
+    paper: {
+      short: "कागज़",
+      title: "कागज़ शिल्प"
+    },
+    miscellaneous: {
+      short: "विविध",
+      title: "विविध शिल्प"
+    }
   },
   facetNotes: {
     scanned:
@@ -33,7 +114,7 @@ export const hi: Translation<typeof en> = {
   },
   noCrafts: {
     title: "दिखाने के लिए कोई शिल्प नहीं",
-    description: "अभी दिखाने के लिए कोई शिल्प प्रविष्टि नहीं है।"
+    description: "अभी दिखाने के लिए कोई शिल्प अभिलेख नहीं है।"
   },
   listEnd: {
     truncated:

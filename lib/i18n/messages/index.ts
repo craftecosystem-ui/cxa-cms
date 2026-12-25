@@ -48,6 +48,9 @@ import { hi as newsHi } from "@/lib/i18n/messages/news/hi";
 import { hi as eventsHi } from "@/lib/i18n/messages/events/hi";
 import { hi as accessibilityHi } from "@/lib/i18n/messages/accessibility/hi";
 import { hi as galleryHi } from "@/lib/i18n/messages/gallery/hi";
+import { hi as azHi } from "@/lib/i18n/messages/az/hi";
+import { hi as craftHi } from "@/lib/i18n/messages/craft/hi";
+import { hi as creditsHi } from "@/lib/i18n/messages/credits/hi";
 import { bn as sharedBn } from "@/lib/i18n/messages/shared/bn";
 import { bn as drawingsBn } from "@/lib/i18n/messages/drawings/bn";
 import { bn as projectsBn } from "@/lib/i18n/messages/projects/bn";
@@ -57,6 +60,9 @@ import { bn as newsBn } from "@/lib/i18n/messages/news/bn";
 import { bn as eventsBn } from "@/lib/i18n/messages/events/bn";
 import { bn as accessibilityBn } from "@/lib/i18n/messages/accessibility/bn";
 import { bn as galleryBn } from "@/lib/i18n/messages/gallery/bn";
+import { bn as azBn } from "@/lib/i18n/messages/az/bn";
+import { bn as craftBn } from "@/lib/i18n/messages/craft/bn";
+import { bn as creditsBn } from "@/lib/i18n/messages/credits/bn";
 import { en as projectsEn } from "@/lib/i18n/messages/projects/en";
 import { en as publicationsEn } from "@/lib/i18n/messages/publications/en";
 import { en as newsEn } from "@/lib/i18n/messages/news/en";
@@ -476,7 +482,10 @@ const CATALOGUES = {
     news: newsHi,
     events: eventsHi,
     accessibility: accessibilityHi,
-    gallery: galleryHi
+    gallery: galleryHi,
+    az: azHi,
+    craft: craftHi,
+    credits: creditsHi
   },
   bn: {
     about: aboutBn,
@@ -498,7 +507,10 @@ const CATALOGUES = {
     news: newsBn,
     events: eventsBn,
     accessibility: accessibilityBn,
-    gallery: galleryBn
+    gallery: galleryBn,
+    az: azBn,
+    craft: craftBn,
+    credits: creditsBn
   },
   mr: {
     about: aboutMr,

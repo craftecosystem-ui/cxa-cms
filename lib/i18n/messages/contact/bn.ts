@@ -11,6 +11,10 @@ export const bn: Translation<typeof en> = {
     title: "যোগাযোগ করুন",
     breadcrumb: "যোগাযোগ"
   },
+  page: {
+    title: "কেন্দ্রকে লিখুন।",
+    deck: "সাধারণত তিন কার্যদিবসের মধ্যে ইমেলে উত্তর আসে।"
+  },
   enquiry: {
     heading: "জিজ্ঞাসা পাঠান",
     body:
@@ -18,6 +22,7 @@ export const bn: Translation<typeof en> = {
       "মধ্যে ইমেলে উত্তর দেওয়া হয়।"
   },
   location: {
+    mapAlt: "ভারতের মানচিত্র, যাতে {place} চিহ্নিত",
     heading: "আমরা কোথায়",
     body: "কেন্দ্রের ডাক ঠিকানা, আর মানচিত্রে তার অবস্থান।"
   },
@@ -43,6 +48,9 @@ export const bn: Translation<typeof en> = {
   },
   form: {
     required: "(আবশ্যক)",
+    optional: "(ঐচ্ছিক)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "জানান আপনার কী প্রয়োজন এবং মোটামুটি কবের মধ্যে।",
     fallbackTitle: "যোগাযোগ করুন",
     sentTitle: "আপনার বার্তা পাঠানো হয়েছে",
     sentBody:
