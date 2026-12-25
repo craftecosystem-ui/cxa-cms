@@ -2,8 +2,8 @@
  * WHAT THE CRAFT EXPLORER SHOWS FOR EACH CRAFT THE CENTRE HAS DOCUMENTED — GENERATED. DO NOT EDIT BY HAND.
  *
  * Written by scripts/build-craft-pages.ts, which says where every field comes from and holds the reviewed
- * tables. KalaVigyan read at 2026-12-25T05:47:45.800Z (catalogue version c297c0b6d0ae);
- * the Field Repository's raw materials and process steps read at 2026-12-25 04:42:15.272379+00. Each craft carries its
+ * tables. KalaVigyan read at 2026-12-25T06:02:03.460Z (catalogue version c297c0b6d0ae);
+ * the Field Repository's raw materials and process steps read at 2026-12-25 06:00:11.385996+00. Each craft carries its
  * sources beside its values. scripts/content-2026-12-26-crafts.ts writes it.
  */
 
@@ -57,7 +57,7 @@ export interface CraftPage {
   localNameSource: string | null;
 }
 
-export const KALAVIGYAN_READ_AT = "2026-12-25T05:47:45.800Z";
+export const KALAVIGYAN_READ_AT = "2026-12-25T06:02:03.460Z";
 
 export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
     {
@@ -1134,28 +1134,10 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
       "originYear": null,
       "originNote": "Museums Victoria, the RCCH brochure and the Deccan Herald say Maharaja Krishnachandra of Krishnanagar brought families of potters from Dhaka and Natore in 1728 and settled them in Ghurni, while other sources say only that the artisans are said or believed to have been brought or invited.",
       "originSource": "KalaVigyan's lede, verbatim; it says its sources differ, and so does the note",
-      "materials": [
-        "Soil or deltaic mud",
-        "Cotton wool",
-        "Bamboo pieces",
-        "Metal armature or iron wire",
-        "Paper and tamarind seed or glue",
-        "Charcoal",
-        "Colour",
-        "Fabric clothing",
-        "Kerosene",
-        "Sheep's wool or jute hair",
-        "Plaster of Paris"
-      ],
-      "materialsSource": "the materials of KalaVigyan's 5 process stages",
-      "techniques": [
-        "Preparing the clay",
-        "Modelling the body",
-        "Drying and firing",
-        "Painting and dressing",
-        "Moulding plaster of Paris and wax dolls"
-      ],
-      "techniquesSource": "KalaVigyan's 5 process stages, by name",
+      "materials": [],
+      "materialsSource": "none: the Field Repository holds 0 product records for it, 0 approved, and 0 process records, 0 approved (read at 2026-12-25 06:00:11.385996+00)",
+      "techniques": [],
+      "techniquesSource": "none: the Field Repository holds 0 product records for it, 0 approved, and 0 process records, 0 approved (read at 2026-12-25 06:00:11.385996+00)",
       "cover": null,
       "pictures": [],
       "localName": null,
@@ -1352,9 +1334,9 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
       "catalogue": "Varanasi-Soft-Stone-Jali-Work",
       "name": "Varanasi Soft Stone Jali Work",
       "regionOnly": false,
-      "summary": "Varanasi soft-stone jali pieces are made with an undercut technique from a single piece of stone without any joints, and its very popular 'Elephant within the Elephant' pieces carve one elephant inside another. The GI application gives soapstone as the base material, with marble and gorara used occasionally, while a NABARD listing names khoria, gorara and anguri stone. Banaras Handicraft Development Society applied in 2016 to register the craft as a geographical indication, application 556, which the registry lists as registered. The Centre's December 2026 report gives pyrophyllite as the stone of Varanasi soft-stone jali, and its process document records the undercut elephant, a smaller elephant carved inside a lattice from a single block, and the craft community of Ramnagar.",
+      "summary": "Varanasi soft-stone jali pieces are made with an undercut technique from a single piece of stone without any joints, and the very popular 'Elephant within the Elephant' pieces carve one elephant inside another. The GI application gives soapstone as the base material, with marble and gorara used occasionally, while a NABARD listing names khoria, gorara and anguri stone. Banaras Handicraft Development Society applied in 2016 to register the craft as a geographical indication, application 556, which the registry lists as registered. The Centre's December 2026 report gives pyrophyllite as the stone of Varanasi soft-stone jali, and its process document records the undercut elephant, a smaller elephant carved inside a lattice from a single block, and the craft community of Ramnagar.",
       "summarySources": [
-        "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Varanasi-Soft-Stone-Jali-Work, 3 sentences, evidence level PROVISIONAL, with one editorial change (summaryEdits)",
+        "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Varanasi-Soft-Stone-Jali-Work, 3 sentences, evidence level PROVISIONAL, with 2 editorial changes (summaryEdits)",
         "its last sentence: the Centre's monthly report for December 2026 (Year 1, Month 10), page 3, the tradition table (\"Stone\") and \"Process documentation\""
       ],
       "summaryLevel": "PROVISIONAL",
@@ -1363,6 +1345,11 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
           "from": "Its pieces are made",
           "to": "Varanasi soft-stone jali pieces are made",
           "reason": "KalaVigyan's lede opens on \"Its\", which on KalaVigyan follows the craft's title; on a card, in search and in a page description the summary stands alone, so the craft is named"
+        },
+        {
+          "from": "and its very popular",
+          "to": "and the very popular",
+          "reason": "after the first change the sentence's subject is the pieces, so \"its\" no longer has a noun to stand for"
         }
       ],
       "noSummary": null,

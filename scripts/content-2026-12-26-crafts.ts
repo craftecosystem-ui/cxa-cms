@@ -171,8 +171,8 @@ function describe(page: CraftPage): void {
   for (const edit of page.summaryEdits) console.log(`      edited     ${show(edit.from)} → ${show(edit.to)}: ${edit.reason}`);
   console.log(`      region     ${page.region ?? "(none)"}: ${page.regionSource}`);
   console.log(`      origin     ${page.originNote === null ? "(none)" : `${page.originYear ?? "no year"}, ${show(page.originNote)}, from ${page.originSource}`}`);
-  console.log(`      materials  ${list(page.materials)}${page.materials.length > 0 ? `, from ${page.materialsSource}` : ""}`);
-  console.log(`      techniques ${list(page.techniques)}${page.techniques.length > 0 ? `, from ${page.techniquesSource}` : ""}`);
+  console.log(`      materials  ${page.materials.length > 0 ? `${list(page.materials)}, from ${page.materialsSource}` : page.materialsSource}`);
+  console.log(`      techniques ${page.techniques.length > 0 ? `${list(page.techniques)}, from ${page.techniquesSource}` : page.techniquesSource}`);
   console.log(`      pictures   ${page.pictures.length === 0 ? "(none): the text cover" : `${page.pictures.length}, the cover ${page.cover}: ${page.pictures.map((picture) => picture.file).join(", ")}`}`);
   console.log(`      local name ${page.localName === null ? "(none)" : `${page.localName} (${page.localNameLang}), from ${page.localNameSource}`}`);
 }

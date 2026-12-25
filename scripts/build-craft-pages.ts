@@ -14,7 +14,8 @@
  *   --fr-survey  a read-only export of the Field Repository: every craft, and per craft the home state and
  *                district of its APPROVED artisans, counted (no artisan is named or located beyond that);
  *   --fr-text    a read-only export of the raw materials of the APPROVED products and the step names of
- *                the APPROVED processes of the six crafts KalaVigyan has no curated page for;
+ *                the APPROVED processes of the crafts whose materials and techniques come from it, with
+ *                how many products and processes each has in all;
  *   --geonames   GeoNames' gazetteer of India, https://download.geonames.org/export/dump/IN.zip (IN.txt),
  *                for the states' and the district seats' coordinates;
  *   KalaVigyan's public API (https://kalavigyan.vercel.app/api/crafts/<slug>/page) and its monographs'
@@ -35,9 +36,11 @@
  *               A district is pinned at its seat (SEATS), a state at its own point (STATE_POINTS).
  *   origin      ORIGINS: five crafts whose KalaVigyan lede places them in time, in its words, and no year:
  *               none of the five says when the craft was first recorded.
- *   materials   KalaVigyan's process materials; for the six without, FR_MATERIALS maps the Field
+ *   materials   KalaVigyan's process materials; for the seven without, FR_MATERIALS maps the Field
  *               Repository's raw materials. Both through chip(), SPELLINGS and SINGULAR.
- *   techniques  KalaVigyan's process stage names; for the six without, the approved process's step names
+ *               Krishnanagar Terracotta's KalaVigyan process is the clay dolls', so it takes the Field
+ *               Repository's too, which holds no product or process for it: it has none.
+ *   techniques  KalaVigyan's process stage names; for the seven without, the approved process's step names
  *               through STEP_NAMES.
  *   cover and   PICTURES: Toolkit Workshop photographs whose caption names the craft, or names an artisan
  *   pictures    the workshop's own copy lists under it. Nothing else; a craft without one keeps the text cover.
@@ -85,6 +88,7 @@ const CRAFTS: readonly CraftPlan[] = [
   {
     fr: "Krishnanagar-Terracotta",
     summary: "none",
+    stepsFrom: "field-repository",
     noSummary:
       "KalaVigyan's lede for it tells the Ghurni clay dolls' story, the Ghurni Clay Doll Craft's, with no sentence about the terracotta itself, and the site's own copy gives it no descriptor"
   },
@@ -125,13 +129,20 @@ const DESCRIPTORS: Readonly<Record<string, { text: string; source: string }>> = 
   }
 };
 
-const EDITS: Readonly<Record<string, { from: string; to: string; reason: string }>> = {
-  "Varanasi-Soft-Stone-Jali-Work": {
-    from: "Its pieces are made",
-    to: "Varanasi soft-stone jali pieces are made",
-    reason:
-      "KalaVigyan's lede opens on \"Its\", which on KalaVigyan follows the craft's title; on a card, in search and in a page description the summary stands alone, so the craft is named"
-  }
+const EDITS: Readonly<Record<string, readonly { from: string; to: string; reason: string }[]>> = {
+  "Varanasi-Soft-Stone-Jali-Work": [
+    {
+      from: "Its pieces are made",
+      to: "Varanasi soft-stone jali pieces are made",
+      reason:
+        "KalaVigyan's lede opens on \"Its\", which on KalaVigyan follows the craft's title; on a card, in search and in a page description the summary stands alone, so the craft is named"
+    },
+    {
+      from: "and its very popular",
+      to: "and the very popular",
+      reason: "after the first change the sentence's subject is the pieces, so \"its\" no longer has a noun to stand for"
+    }
+  ]
 };
 
 const REPORT_LINES: Readonly<Record<string, { text: string; source: string }>> = {
@@ -478,6 +489,7 @@ interface FrText {
   readAt: string;
   materials: { slug: string; text: string }[];
   steps: { slug: string; process: string; order: number; name: string }[];
+  counts: { slug: string; products: number; approvedProducts: number; processes: number; approvedProcesses: number }[];
 }
 
 function frSlugs(slug: string): string[] {
@@ -592,8 +604,7 @@ async function main(): Promise<void> {
       const lede = page?.lede ?? [];
       if (lede.length === 0) throw new Error(`${entry.slug}: KalaVigyan's page has no lede.`);
       let text = lede.map((sentence) => sentence.text.trim()).join(" ");
-      const edit = EDITS[entry.slug];
-      if (edit) {
+      for (const edit of EDITS[entry.slug] ?? []) {
         if (text.split(edit.from).length !== 2) throw new Error(`${entry.slug}: the lede no longer has "${edit.from}" exactly once.`);
         text = text.replace(edit.from, edit.to);
         summaryEdits.push(edit);
@@ -602,7 +613,7 @@ async function main(): Promise<void> {
       const levels = [...new Set(lede.map((sentence) => sentence.level))];
       summaryLevel = levels.length === 1 ? (levels[0] ?? null) : levels.join(", ");
       summarySources.push(
-        `KalaVigyan's curated lede, ${KALAVIGYAN}/crafts/${entry.slug}, ${lede.length} sentences, evidence level ${summaryLevel}${edit ? ", with one editorial change (summaryEdits)" : ""}`
+        `KalaVigyan's curated lede, ${KALAVIGYAN}/crafts/${entry.slug}, ${lede.length} sentences, evidence level ${summaryLevel}${summaryEdits.length > 0 ? `, with ${summaryEdits.length} editorial changes (summaryEdits)` : ""}`
       );
     } else if (plan.summary === "monograph" && plan.monograph) {
       summaryParts.push(await monographLede(plan.monograph));
@@ -635,12 +646,19 @@ async function main(): Promise<void> {
       for (const row of table) {
         if (!texts.includes(row.from)) throw new Error(`${entry.slug}: FR_MATERIALS maps "${row.from}", which no approved product records.`);
       }
+      const counted = frText.counts.filter((row) => frSlugs(entry.slug).includes(row.slug));
+      if (counted.length === 0) throw new Error(`${entry.slug}: the Field Repository export does not cover it.`);
+      const held = (key: "products" | "approvedProducts" | "processes" | "approvedProcesses") => counted.reduce((total, row) => total + Number(row[key]), 0);
+      const holds = `the Field Repository holds ${held("products")} product records for it, ${held("approvedProducts")} approved, and ${held("processes")} process records, ${held("approvedProcesses")} approved (read at ${frText.readAt})`;
       materials = unique(table.flatMap((row) => row.chips.map(chip)));
-      materialsSource = `the raw materials of its ${frText.materials.filter((row) => frSlugs(entry.slug).includes(row.slug)).length} approved products in the Field Repository, through FR_MATERIALS`;
+      materialsSource =
+        texts.length > 0
+          ? `the raw materials of its ${frText.materials.filter((row) => frSlugs(entry.slug).includes(row.slug)).length} approved products in the Field Repository, through FR_MATERIALS`
+          : `none: ${holds}`;
       const steps = frText.steps.filter((row) => frSlugs(entry.slug).includes(row.slug));
       const processes = [...new Set(steps.map((row) => row.process))];
       techniques = unique(steps.map((row) => chip(STEP_NAMES[row.name] ?? row.name)));
-      techniquesSource = `the steps of its approved process in the Field Repository, "${processes.join('", "')}"`;
+      techniquesSource = steps.length > 0 ? `the steps of its approved process in the Field Repository, "${processes.join('", "')}"` : `none: ${holds}`;
     } else {
       const stages = page?.process?.stages ?? [];
       if (stages.length === 0) throw new Error(`${entry.slug}: KalaVigyan's page records no process.`);
