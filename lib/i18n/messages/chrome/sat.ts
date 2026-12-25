@@ -78,7 +78,19 @@ export const sat: Translation<typeof en> = {
       "/credits": "ᱪᱤᱛᱟᱹᱨ ᱨᱮᱭᱟᱜ ᱥᱟᱨᱦᱟᱣ"
     },
     allRightsReserved: "ᱥᱟᱱᱟᱢ ᱦᱚᱠ ᱨᱩᱠᱷᱤᱭᱟᱹ ᱟᱠᱟᱱᱟ᱾",
-    builtInHouse: "ᱥᱮᱱᱴᱟᱨ ᱟᱡ ᱛᱮ ᱜᱮ ᱵᱮᱱᱟᱣ ᱟᱨ ᱫᱚᱦᱚ ᱟᱠᱟᱫᱟ᱾"
+    builtInHouse: "ᱥᱮᱱᱴᱟᱨ ᱟᱡ ᱛᱮ ᱜᱮ ᱵᱮᱱᱟᱣ ᱟᱨ ᱫᱚᱦᱚ ᱟᱠᱟᱫᱟ᱾",
+    newsletterEyebrow: "ᱠᱷᱚᱵᱚᱨ ᱥᱟᱠᱟᱢ",
+    newsletterTitle: "ᱥᱮᱨᱢᱟ ᱨᱮ ᱠᱚᱢ ᱪᱤᱴᱷᱤ᱾",
+    newsletterNote: "ᱥᱮᱱᱴᱟᱨ ᱦᱚᱛᱮᱛᱮ ᱚᱞ ᱫᱚᱦᱚ ᱟᱠᱟᱱ, ᱪᱷᱟᱯᱟ ᱟᱠᱟᱱ ᱟᱨ ᱫᱚᱦᱲᱟ ᱵᱮᱱᱟᱣ ᱟᱠᱟᱱ ᱠᱟᱹᱢᱤ ᱨᱮᱭᱟᱜ ᱠᱷᱚᱵᱚᱨ᱾ ᱮᱴᱟᱜ ᱪᱮᱫ ᱦᱚᱸ ᱵᱟᱝ᱾",
+    newsletterQuiet: "ᱥᱟᱹᱨᱤ ᱞᱟᱹᱜᱤᱫ ᱢᱤᱫ ᱤᱢᱮᱞ᱾ ᱠᱷᱚᱵᱚᱨ ᱥᱟᱠᱟᱢ ᱵᱚᱸᱫᱚ ᱞᱟᱹᱜᱤᱫ ᱢᱤᱫ ᱠᱞᱤᱠ, ᱡᱚᱛᱚ ᱪᱤᱴᱷᱤ ᱨᱮ᱾",
+    subscribe: "ᱧᱩᱛᱩᱢ ᱚᱞ ᱢᱮ",
+    write: "ᱥᱮᱱᱴᱟᱨ ᱴᱷᱮᱱ ᱚᱞ ᱢᱮ",
+    socialLabel: "ᱮᱴᱟᱜ ᱴᱷᱟᱸᱣ ᱨᱮ ᱥᱮᱱᱴᱟᱨ",
+    partnersHeading: "ᱥᱟᱹᱜᱟᱹᱭ ᱥᱚᱸᱥᱛᱷᱟ",
+    partnerName: "ᱩᱛᱱᱟᱹᱣ ᱟᱭᱩᱠᱛ (ᱛᱤ ᱠᱟᱹᱨᱤ) ᱟᱹᱯᱷᱤᱥ",
+    partnerLine: "ᱩᱛᱱᱟᱹᱣ ᱟᱭᱩᱠᱛ (ᱛᱤ ᱠᱟᱹᱨᱤ) ᱟᱹᱯᱷᱤᱥ, ᱠᱟᱯᱲᱟ ᱢᱚᱱᱛᱨᱟᱞᱚᱭ, ᱵᱷᱟᱨᱚᱛ ᱥᱚᱨᱠᱟᱨ",
+    copyright: "© {year} {name}, ᱟᱤᱟᱤᱴᱤ ᱠᱷᱚᱲᱚᱜᱽᱯᱩᱨ᱾",
+    homeLabel: "{name}, ᱢᱩᱬᱩᱛ ᱥᱟᱦᱴᱟ"
   },
   announcement: {
     region: "ᱡᱟᱹᱦᱤᱨ ᱠᱷᱚᱵᱚᱨ",

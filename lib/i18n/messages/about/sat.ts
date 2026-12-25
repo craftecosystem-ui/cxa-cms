@@ -39,5 +39,12 @@ export const sat: Translation<typeof en> = {
   telephone: "ᱯᱷᱚᱱ",
   getInTouch: "ᱟᱞᱮ ᱥᱟᱸᱣ ᱡᱚᱜᱟᱡᱚᱜᱽ ᱢᱮ",
   seeMap: "ᱱᱚᱠᱥᱟ ᱧᱮᱞ ᱢᱮ",
-  explore: "ᱥᱮᱱᱴᱟᱨ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ ᱢᱮ"
+  explore: "ᱥᱮᱱᱴᱟᱨ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ ᱢᱮ",
+  page: {
+    platesTitle: "ᱥᱟᱸᱧᱪᱟᱣ ᱨᱮ ᱢᱮᱱᱟᱜ ᱠᱟᱹᱨᱤᱠᱳ",
+    platesCta: "“ᱠᱟᱹᱨᱤ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ” ᱡᱷᱤᱡᱽ ᱢᱮ",
+    factPeople: "ᱥᱮᱱᱴᱟᱨ ᱨᱮᱱ ᱦᱚᱲ",
+    factEvents: "ᱞᱟᱦᱟᱨᱮᱭᱟᱜ ᱜᱷᱚᱴᱚᱱᱟᱠᱳ",
+    everyone: "{label} · {count}"
+  }
 };

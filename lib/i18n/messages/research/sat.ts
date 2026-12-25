@@ -19,4 +19,24 @@ export const sat: Translation<typeof en> = {
     publications: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱳ",
     explore: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ ᱢᱮ"
   },
+  index: {
+    titleThree: "ᱡᱚᱛᱚ ᱠᱟᱹᱨᱤ ᱵᱩᱡᱷᱟᱹᱣ ᱞᱟᱹᱜᱤᱫ ᱯᱮ ᱦᱚᱨᱟ᱾",
+    deck: "ᱡᱚᱛᱚ ᱴᱳᱴᱷᱟ ᱨᱮᱭᱟᱜ ᱟᱡᱟᱜ ᱯᱨᱚᱡᱮᱠᱴᱠᱳ, ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱳ ᱟᱨ ᱦᱚᱲ, ᱢᱤᱫ ᱴᱷᱟᱸᱣ ᱨᱮ᱾",
+    area: "ᱴᱳᱴᱷᱟ {number}",
+    projects: { one: "ᱯᱨᱚᱡᱮᱠᱴ", two: "ᱯᱨᱚᱡᱮᱠᱴ", other: "ᱯᱨᱚᱡᱮᱠᱴ" },
+    publications: { one: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ", two: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ", other: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ" },
+    projectsLabel: {
+      one: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱯᱨᱚᱡᱮᱠᱴ",
+      two: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱯᱨᱚᱡᱮᱠᱴ",
+      other: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱯᱨᱚᱡᱮᱠᱴ"
+    },
+    publicationsLabel: {
+      one: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ",
+      two: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ",
+      other: "ᱱᱳᱣᱟ ᱴᱳᱴᱷᱟ ᱨᱮ {count} ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ"
+    },
+    scienceName: "KalaVigyan",
+    scienceTitle: "ᱠᱟᱹᱨᱤ ᱨᱮᱭᱟᱜ ᱥᱟᱸᱲᱮᱥ",
+    scienceText: "ᱡᱚᱛᱚ ᱡᱤᱱᱤᱥ ᱨᱮᱭᱟᱜ ᱠᱟᱹᱢᱤ ᱟᱨ ᱳᱱᱟ ᱨᱮᱭᱟᱜ ᱠᱟᱨᱚᱱ KalaVigyan ᱨᱮ ᱯᱟᱲᱦᱟᱣ ᱢᱮ᱾"
+  }
 };

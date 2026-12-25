@@ -66,6 +66,7 @@ import { sat as newsletterMailSat } from "@/lib/i18n/messages/newsletterMail/sat
 import { sat as peopleSat } from "@/lib/i18n/messages/people/sat";
 import { sat as researchSat } from "@/lib/i18n/messages/research/sat";
 import { sat as sharedSat } from "@/lib/i18n/messages/shared/sat";
+import { sat as drawingsSat } from "@/lib/i18n/messages/drawings/sat";
 import { as as aboutAs } from "@/lib/i18n/messages/about/as";
 import { as as chromeAs } from "@/lib/i18n/messages/chrome/as";
 import { as as commonAs } from "@/lib/i18n/messages/common/as";
@@ -698,7 +699,8 @@ const CATALOGUES = {
     newsletterMail: newsletterMailSat,
     people: peopleSat,
     research: researchSat,
-    shared: sharedSat
+    shared: sharedSat,
+    drawings: drawingsSat
   }
 } satisfies Record<PrefixedLocale, Catalogue> & Partial<Record<Exclude<LanguageCode, "en">, Catalogue>>;
 
