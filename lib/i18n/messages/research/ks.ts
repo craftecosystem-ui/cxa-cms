@@ -19,4 +19,16 @@ export const ks: Translation<typeof en> = {
     publications: "مطبوعات",
     explore: "یہِ میدان دریافت کٔرِو"
   },
+  index: {
+    titleThree: "ہر دستکٲری سمجھنٕکؠ ترٛےٚ طریقہٕ۔",
+    deck: "ہر میدان چھُ پنٕنؠ پروجیکٹ، مطبوعات تہٕ افراد اکھ جاے اَنان۔",
+    area: "میدان {number}",
+    projects: { one: "پروجیکٹ", other: "پروجیکٹ" },
+    publications: { one: "اشاعت", other: "مطبوعات" },
+    projectsLabel: { one: "یتھ میدانس منٛز {count} پروجیکٹ", other: "یتھ میدانس منٛز {count} پروجیکٹ" },
+    publicationsLabel: { one: "یتھ میدانس منٛز {count} اشاعت", other: "یتھ میدانس منٛز {count} مطبوعات" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "دستکٲری ہٕنٛز سائنس",
+    scienceText: "ہر مواد کیاہ چھُ کران تہٕ کیازِ، یہِ پرِو KalaVigyan پؠٹھ۔"
+  }
 };

@@ -39,5 +39,12 @@ export const kn: Translation<typeof en> = {
   telephone: "ದೂರವಾಣಿ",
   getInTouch: "ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ",
   seeMap: "ನಕ್ಷೆಯನ್ನು ನೋಡಿ",
-  explore: "ಕೇಂದ್ರವನ್ನು ಅನ್ವೇಷಿಸಿ"
+  explore: "ಕೇಂದ್ರವನ್ನು ಅನ್ವೇಷಿಸಿ",
+  page: {
+    platesTitle: "ಸಂಗ್ರಹದಲ್ಲಿರುವ ಕರಕುಶಲ ಕಲೆಗಳು",
+    platesCta: "ಕರಕುಶಲ ಅನ್ವೇಷಣೆಯನ್ನು ತೆರೆಯಿರಿ",
+    factPeople: "ಕೇಂದ್ರದ ವ್ಯಕ್ತಿಗಳು",
+    factEvents: "ನಡೆದ ಕಾರ್ಯಕ್ರಮಗಳು",
+    everyone: "{label} · {count}"
+  }
 };

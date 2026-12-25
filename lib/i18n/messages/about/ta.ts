@@ -39,5 +39,12 @@ export const ta: Translation<typeof en> = {
   telephone: "தொலைபேசி",
   getInTouch: "எங்களைத் தொடர்பு கொள்ளுங்கள்",
   seeMap: "வரைபடத்தைக் காண்க",
-  explore: "மையத்தை அறிக"
+  explore: "மையத்தை அறிக",
+  page: {
+    platesTitle: "களஞ்சியத்தில் உள்ள கைவினைகள்",
+    platesCta: "கைவினை ஆராய்வைத் திறக்க",
+    factPeople: "மையத்தின் நபர்கள்",
+    factEvents: "நடைபெற்ற நிகழ்வுகள்",
+    everyone: "{label} · {count}"
+  }
 };

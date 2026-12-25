@@ -78,7 +78,19 @@ export const ks: Translation<typeof en> = {
       "/credits": "تصویرن ہُنٛد اعتراف"
     },
     allRightsReserved: "جُملہٕ حقوق محفوظ۔",
-    builtInHouse: "مرکزس منٛزٕے تیار کرنہٕ آمُت تہٕ چلاونہٕ یِوان۔"
+    builtInHouse: "مرکزس منٛزٕے تیار کرنہٕ آمُت تہٕ چلاونہٕ یِوان۔",
+    newsletterEyebrow: "نیوز لیٹر",
+    newsletterTitle: "ؤری منٛز کینٛہہ خط۔",
+    newsletterNote: "مرکزن یُس کینٛہہ درٕج، شایع تہٕ بحال کوٚرمُت چھُ۔ بیاکھ کینٛہہ تہِ نہٕ۔",
+    newsletterQuiet: "تصدیق خٲطرٕ اکھ ای میل۔ نیوز لیٹر بنٛد کرنہٕ خٲطرٕ اکھ کلِک، ہر خطس منٛز۔",
+    subscribe: "سائن اَپ کٔرِو",
+    write: "مرکزس لیٚکھِو",
+    socialLabel: "باقؠن جاین پؠٹھ مرکز",
+    partnersHeading: "شراکت دار ادارہٕ",
+    partnerName: "دفتر ترقیاتی کمشنر (دستکٲری)",
+    partnerLine: "دفتر ترقیاتی کمشنر (دستکٲری)، وزارت ٹیکسٹائل، حکومت ہند",
+    copyright: "© {year} {name}، آئی آئی ٹی کھڑگپور۔",
+    homeLabel: "{name}، اہم صفہٕ"
   },
   announcement: {
     region: "اعلان",
