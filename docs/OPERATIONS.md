@@ -682,10 +682,14 @@ job changes the subject, and the role then refuses it.
       roles, and seventeen framed portraits. `<folder>` holds the two photographs cut from the December
       2026 monthly report; two other covers are Workshop 4 photographs, so it comes after step 2. A
       person it names that the database does not hold stops it before anything is written.
-   6. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
+   6. `npx tsx scripts/content-2026-12-26-craft-families.ts`: each craft's family, the category plate the
+      Craft Explorer groups it under, from the Design Repository's and Field Repository's own catalogue
+      (`scripts/craft-catalogue.ts`). The preview lists every craft with its family and the catalogue craft
+      it matched, and counts any it leaves unset. It needs the release's `family` column.
+   7. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
       script**: it translates the English every step above leaves, and run earlier it would translate
       English that is about to change, rows that would never be shown.
-   7. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
+   8. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
       shows both jobs scheduled and answering 2xx.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
