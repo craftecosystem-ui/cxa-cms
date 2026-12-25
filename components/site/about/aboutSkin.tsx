@@ -127,6 +127,7 @@ function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayl
       media={context.drawing}
       mandala={false}
       className="ds-about-stage"
+      copyFrame={blockFrame(block)}
     />
   );
   return block.anchor ? <div {...blockAnchor(block)}>{opening}</div> : opening;

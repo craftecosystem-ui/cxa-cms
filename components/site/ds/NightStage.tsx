@@ -57,6 +57,7 @@ export interface StageHeroProps {
   mandala?: false | "page" | "cover";
   thread?: boolean;
   className?: string;
+  copyFrame?: { lang?: "en"; dir?: "ltr"; "data-lang-frame"?: "" };
 }
 
 const TITLE_CLASS: Record<StageTitleSize, string> = {
@@ -79,18 +80,27 @@ export function StageHero({
   children,
   mandala = false,
   thread = true,
-  className
+  className,
+  copyFrame = {}
 }: StageHeroProps) {
   return (
     <NightStage mandala={mandala} thread={thread} labelledBy={titleId} className={className}>
       <div className={cn("ds-wrap ds-rel ds-stage", !media && "is-single")}>
         <div className="ds-stack ds-g20">
           <Crumbs items={crumbs} label={crumbsLabel} />
-          {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
-          <h1 id={titleId} className={TITLE_CLASS[titleSize]}>
+          {eyebrow ? (
+            <p className="ds-eyebrow" {...copyFrame}>
+              {eyebrow}
+            </p>
+          ) : null}
+          <h1 id={titleId} className={TITLE_CLASS[titleSize]} {...copyFrame}>
             {title}
           </h1>
-          {deck ? <p className="ds-deck ds-after-h1">{deck}</p> : null}
+          {deck ? (
+            <p className="ds-deck ds-after-h1" {...copyFrame}>
+              {deck}
+            </p>
+          ) : null}
           {actions ? <div className="ds-btn-row ds-after-h1">{actions}</div> : null}
           {children}
           <FactStrip facts={facts} />

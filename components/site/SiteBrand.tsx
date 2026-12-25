@@ -45,7 +45,7 @@
  * move the same bytes between two modules.
  */
 
-import { useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useRef, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -81,6 +81,7 @@ export interface SiteBrandProps {
   taglineLang?: string;
   label?: string;
   children?: ReactNode;
+  ref?: Ref<HTMLAnchorElement>;
 }
 
 /**
@@ -149,7 +150,8 @@ export function SiteBrand({
   locale = DEFAULT_LOCALE,
   taglineLang,
   label,
-  children
+  children,
+  ref
 }: SiteBrandProps) {
   const home = localizeHref("/", locale);
   const nameLang = locale === DEFAULT_LOCALE ? undefined : "en";
@@ -192,7 +194,7 @@ export function SiteBrand({
 
   if (children) {
     return (
-      <Link href={home} onClick={asStudioDoor ? handleClick : undefined} aria-label={label} className={className}>
+      <Link ref={ref} href={home} onClick={asStudioDoor ? handleClick : undefined} aria-label={label} className={className}>
         {children}
       </Link>
     );
@@ -200,6 +202,7 @@ export function SiteBrand({
 
   return (
     <Link
+      ref={ref}
       href={home}
       onClick={asStudioDoor ? handleClick : undefined}
       className={cn(

@@ -4,7 +4,7 @@ import { PageHero } from "@/components/site/PageHero";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
-import { getMessages } from "@/lib/i18n/messages";
+import { englishFallback, getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { loadRoster, ROSTER_CAP } from "@/lib/people/roster";
 import { pageMetadata } from "@/lib/seo";
@@ -89,7 +89,8 @@ export default async function PeoplePage() {
                 strings: text.directory,
                 cardStrings: { ...messages.shared.personCard, moreTags: messages.shared.tagList.more },
                 groupLabels: messages.chrome.personKinds.plural,
-                selectStrings: messages.shared.select
+                selectStrings: messages.shared.select,
+                officeLang: englishFallback(locale, "people.directory.office")
               })}
         />
       </section>
