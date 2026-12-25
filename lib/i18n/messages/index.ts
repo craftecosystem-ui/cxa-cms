@@ -254,6 +254,8 @@ import { mai as peopleMai } from "@/lib/i18n/messages/people/mai";
 import { mai as researchMai } from "@/lib/i18n/messages/research/mai";
 import { mai as sharedMai } from "@/lib/i18n/messages/shared/mai";
 import { mai as drawingsMai } from "@/lib/i18n/messages/drawings/mai";
+import { mai as projectsMai } from "@/lib/i18n/messages/projects/mai";
+import { mai as publicationsMai } from "@/lib/i18n/messages/publications/mai";
 import { doi as aboutDoi } from "@/lib/i18n/messages/about/doi";
 import { doi as chromeDoi } from "@/lib/i18n/messages/chrome/doi";
 import { doi as commonDoi } from "@/lib/i18n/messages/common/doi";
@@ -267,6 +269,8 @@ import { doi as peopleDoi } from "@/lib/i18n/messages/people/doi";
 import { doi as researchDoi } from "@/lib/i18n/messages/research/doi";
 import { doi as sharedDoi } from "@/lib/i18n/messages/shared/doi";
 import { doi as drawingsDoi } from "@/lib/i18n/messages/drawings/doi";
+import { doi as projectsDoi } from "@/lib/i18n/messages/projects/doi";
+import { doi as publicationsDoi } from "@/lib/i18n/messages/publications/doi";
 import { brx as aboutBrx } from "@/lib/i18n/messages/about/brx";
 import { brx as chromeBrx } from "@/lib/i18n/messages/chrome/brx";
 import { brx as commonBrx } from "@/lib/i18n/messages/common/brx";
@@ -306,6 +310,8 @@ import { pa as peoplePa } from "@/lib/i18n/messages/people/pa";
 import { pa as researchPa } from "@/lib/i18n/messages/research/pa";
 import { pa as sharedPa } from "@/lib/i18n/messages/shared/pa";
 import { pa as drawingsPa } from "@/lib/i18n/messages/drawings/pa";
+import { pa as projectsPa } from "@/lib/i18n/messages/projects/pa";
+import { pa as publicationsPa } from "@/lib/i18n/messages/publications/pa";
 import { ks as aboutKs } from "@/lib/i18n/messages/about/ks";
 import { ks as chromeKs } from "@/lib/i18n/messages/chrome/ks";
 import { ks as commonKs } from "@/lib/i18n/messages/common/ks";
@@ -522,7 +528,9 @@ const CATALOGUES = {
     people: peopleMai,
     research: researchMai,
     shared: sharedMai,
-    drawings: drawingsMai
+    drawings: drawingsMai,
+    projects: projectsMai,
+    publications: publicationsMai
   },
   doi: {
     about: aboutDoi,
@@ -537,7 +545,9 @@ const CATALOGUES = {
     people: peopleDoi,
     research: researchDoi,
     shared: sharedDoi,
-    drawings: drawingsDoi
+    drawings: drawingsDoi,
+    projects: projectsDoi,
+    publications: publicationsDoi
   },
   brx: {
     about: aboutBrx,
@@ -582,7 +592,9 @@ const CATALOGUES = {
     people: peoplePa,
     research: researchPa,
     shared: sharedPa,
-    drawings: drawingsPa
+    drawings: drawingsPa,
+    projects: projectsPa,
+    publications: publicationsPa
   },
   ks: {
     about: aboutKs,

@@ -36,5 +36,40 @@ export const doi: Translation<typeof en> = {
     emptyFilteredText: "छोटा शब्द तोपियै दिक्खो, जां पूरी डायरेक्टरी दिक्खने लेई फिल्टर हटाओ।",
     empty: "अजें तगर कोई प्रोफाइल प्रकाशत नेईं होआ",
     emptyText: "प्रोफाइल प्रकाशत होंदे गै लोक इत्थै नजर औन लगदे न।"
+  },
+  person: {
+    notFound: "प्रोफाइल नेईं लब्भा",
+    notFoundText: "एह् प्रोफाइल उपलब्ध नेईं ऐ।",
+    portrait: "{name} दी फोटो",
+    contacts: "{name}: राबता ते प्रोफाइल",
+    email: "{name} गी ई-मेल करो",
+    phone: "{name} गी फोन करो",
+    website: "{name} दी निजी वैबसाइट",
+    linkedin: "{name} दा LinkedIn प्रोफाइल",
+    scholar: "{name} दा Google Scholar प्रोफाइल",
+    orcid: "{name} दा ORCID रिकार्ड",
+    github: "{name} दा GitHub प्रोफाइल",
+    biography: "जीवन परिचे",
+    interests: "शोध रुचियां",
+    publications: "प्रकाशन",
+    publicationsCount: {
+      one: "{count} प्रकाशन, जिसदे लेखकें च {name} शामल न।",
+      other: "{count} प्रकाशन, जिंदे लेखकें च {name} शामल न।"
+    },
+    publicationsAll: "प्रकाशनें दी सूची च सारे {count}",
+    publicationsShown: "इस सूची च {count} चा सब्भै शा नमें {shown} न।",
+    publicationsEvery: "{name} दे सारे प्रकाशन दिक्खो",
+    view: "दिक्खो",
+    viewFor: "प्रकाशन: {title}",
+    projects: "परियोजनां",
+    projectsCount: {
+      one: "{count} परियोजना, जिसदी टीम च {name} शामल न।",
+      other: "{count} परियोजनां, जिंदी टीम च {name} शामल न।"
+    },
+    projectsShown: "इत्थै {count} परियोजनाएं चा {shown} न।",
+    projectsEvery: "सारियां परियोजनां दिक्खो",
+    talks: "भाशन ते कार्यक्रम",
+    talksText: "ओह् कार्यक्रम, जिंदे च {name} नै भाशन दित्ता।",
+    talksShown: "{count} कार्यक्रमें चा सब्भै शा नमें {shown} दस्से जा करदे न।"
   }
 };
