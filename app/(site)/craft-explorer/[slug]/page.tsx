@@ -25,9 +25,18 @@ import { VideoPlayer } from "@/components/sections/lazy-islands";
 import { liveStatusWhere } from "@/lib/content";
 import { craftFamilyName, isCraftFamily } from "@/lib/craft-family";
 import { db } from "@/lib/db";
-import { loadTranslations, recordSources, translateRecord, translateRecords } from "@/lib/i18n/content";
+import {
+  listSources,
+  loadTranslations,
+  needsTranslation,
+  recordSources,
+  translateList,
+  translateRecord,
+  translateRecords
+} from "@/lib/i18n/content";
+import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
-import { fill, formatCount } from "@/lib/i18n/format";
+import { commaList, fill, formatCount } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -38,7 +47,7 @@ import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/sc
 import { MEDIA_FIGURE_WITH_ID, MEDIA_IMAGE } from "@/lib/media/select";
 import { mediaAlt, publicObjectUrl } from "@/lib/media/url";
 import { attachedFilmSettings, isVideoObjectKey } from "@/lib/media/video";
-import { isEmptyRichText, parseRichText } from "@/lib/richtext";
+import { isEmptyRichText } from "@/lib/richtext";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
 import { textList } from "@/lib/sql";
@@ -239,10 +248,15 @@ export default async function CraftPage({ params }: CraftPageProps) {
   const coverFraming = (craft.coverScreens ?? null) as unknown as ScreenFraming | null;
   const relatedFramings = related.map((row) => (row.coverScreens ?? null) as unknown as ScreenFraming | null);
 
+  const description = readDescription(craft.body);
+  const englishNote = craft.originNote?.trim() || null;
   const [framingMedia, book] = await Promise.all([
     framingAssets(coverFraming, ...mediaFramings, ...relatedFramings),
     loadTranslations(locale, [
       ...recordSources([craft], RECORD_FIELDS.craft),
+      ...descriptionSources(description),
+      ...(englishNote ? [{ kind: "TEXT" as const, value: englishNote }] : []),
+      ...listSources([craft.materials, craft.techniques]),
       ...recordSources(related, ["name"] as const),
       ...recordSources(regions, RECORD_FIELDS.craftRegion)
     ])
@@ -285,7 +299,8 @@ export default async function CraftPage({ params }: CraftPageProps) {
   const films = placements.filter((placement) => isVideoObjectKey(placement.item.objectKey));
   const { pairs, singles } = splitPhases(placements.filter((placement) => !isVideoObjectKey(placement.item.objectKey)));
 
-  const doc = parseRichText(craft.body);
+  const body = translateDescription(book, description);
+  const doc = body.value.body;
   const hasBody = !isEmptyRichText(doc);
   const scienceHref = kalaVigyanScienceHref(craft.slug);
   const coverPicture = pictureFromMap(craft.coverId, coverFraming, withBaseAsset(framingMedia, craft.coverId, craft.cover));
@@ -295,7 +310,15 @@ export default async function CraftPage({ params }: CraftPageProps) {
         ? fill(t.record.bce, { year: String(Math.abs(craft.originYear)) })
         : String(craft.originYear)
       : null;
-  const originNote = craft.originNote?.trim() || null;
+  const noteText = englishNote ? book.text(englishNote) : null;
+  const originNote = noteText ?? englishNote;
+  const noteLang = englishNote && noteText === null && needsTranslation(englishNote) ? english : undefined;
+  const listed = (list: { value: string[]; translated: boolean }) =>
+    list.translated
+      ? { text: commaList(locale, list.value), lang: undefined }
+      : { text: list.value.join(", "), lang: english };
+  const techniques = listed(translateList(book, craft.techniques));
+  const materials = listed(translateList(book, craft.materials));
 
   const rows: { key: string; term: string; termKey: MessageKey; value: ReactNode }[] = [];
   if (family) {
@@ -308,13 +331,13 @@ export default async function CraftPage({ params }: CraftPageProps) {
     rows.push({ key: "place", term: t.record.place, termKey: "craft.record.place", value: <span lang={placeName.lang}>{placeName.name}</span> });
   }
   if (craft.techniques.length > 0) {
-    rows.push({ key: "technique", term: t.record.technique, termKey: "craft.record.technique", value: <span lang={english}>{craft.techniques.join(", ")}</span> });
+    rows.push({ key: "technique", term: t.record.technique, termKey: "craft.record.technique", value: <span lang={techniques.lang}>{techniques.text}</span> });
   }
   if (craft.school) {
     rows.push({ key: "lineage", term: t.record.lineage, termKey: "craft.record.lineage", value: <span lang={english}>{craft.school.name}</span> });
   }
   if (craft.materials.length > 0) {
-    rows.push({ key: "materials", term: t.record.materials, termKey: "craft.record.materials", value: <span lang={english}>{craft.materials.join(", ")}</span> });
+    rows.push({ key: "materials", term: t.record.materials, termKey: "craft.record.materials", value: <span lang={materials.lang}>{materials.text}</span> });
   }
   if (firstRecorded) {
     rows.push({ key: "first", term: t.record.firstRecorded, termKey: "craft.record.firstRecorded", value: firstRecorded });
@@ -389,7 +412,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
         <div className="ds-wrap ds-grid is-top">
           <div className="ds-c7 ds-stack ds-g40">
             {hasBody ? (
-              <div {...voiceOf(locale, true)}>
+              <div {...voiceOf(locale, !body.translated)}>
                 <RichText value={doc} variant="ds" strings={richTextStrings(locale, messages)} locale={locale} />
               </div>
             ) : null}
@@ -537,7 +560,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
                   </dl>
                 ) : null}
                 {originNote ? (
-                  <p className="ds-p ds-muted" lang={english}>
+                  <p className="ds-p ds-muted" lang={noteLang}>
                     {originNote}
                   </p>
                 ) : null}

@@ -186,6 +186,10 @@ export interface CraftRowData {
   lang?: string;
   /** The same, for `regionName`. */
   regionLang?: string;
+  /** The same, for `originNote`. */
+  originNoteLang?: string;
+  /** The same, for `materials`, translated as one list. */
+  materialsLang?: string;
 }
 
 export interface CraftMapProps {
@@ -888,9 +892,9 @@ export function CraftExplorerPanes({
                   max={3}
                   moreHref={`${basePath}/${craft.slug}`}
                   {...(moreTags ? { moreLabel: moreTags } : {})}
-                  // Materials are recorded in English; the list's own words are the page's.
-                  {...(sourceLang
-                    ? { tagLang: { lang: sourceLang, ...(isRtl(locale) ? { dir: "ltr" as const } : {}) } }
+                  // Materials left in English say so; the list's own words are the page's.
+                  {...(craft.materialsLang
+                    ? { tagLang: { lang: craft.materialsLang, ...(isRtl(locale) ? { dir: "ltr" as const } : {}) } }
                     : {})}
                 />
               ) : null;
@@ -980,7 +984,7 @@ export function CraftExplorerPanes({
                     {craft.originYear !== null ? (
                       <span>· {formatOriginYear(craft.originYear, strings)}</span>
                     ) : craft.originNote ? (
-                      <span lang={sourceLang}>· {craft.originNote}</span>
+                      <span lang={craft.originNoteLang}>· {craft.originNote}</span>
                     ) : null}
                   </p>
 

@@ -4247,12 +4247,24 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
   }
   for (const craft of await db.orm.public.Craft.where(LIVE)
     .orderBy((row) => row.name.asc())
-    .select("slug", "name", "summary")
+    .select("slug", "name", "summary", "originNote", "body", "materials", "techniques")
     .all()) {
     const unit: Unit = { name: `craft ${craft.slug}`, hashes: [] };
     addText(unit, craft.name, `craft ${craft.slug} name`);
     addText(unit, craft.summary, `craft ${craft.slug} summary`);
     close(unit);
+    const note: Unit = { name: `craft ${craft.slug} (origin)`, hashes: [] };
+    addText(note, craft.originNote?.trim(), `craft ${craft.slug} origin note`);
+    close(note);
+    describe(`craft ${craft.slug}`, craft.body);
+    for (const [column, values] of [
+      ["materials", craft.materials],
+      ["techniques", craft.techniques]
+    ] as const) {
+      const list: Unit = { name: `craft ${craft.slug} (${column})`, hashes: [] };
+      for (const value of values ?? []) addText(list, value, `craft ${craft.slug} ${column}`);
+      close(list);
+    }
   }
   for (const region of await db.orm.public.CraftRegion.orderBy((row) => row.name.asc()).select("slug", "name").all()) {
     const unit: Unit = { name: `region ${region.slug}`, hashes: [] };

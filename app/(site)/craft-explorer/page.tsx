@@ -21,7 +21,7 @@ import { Pager } from "@/components/site/ds/Pager";
 import { liveStatusWhere } from "@/lib/content";
 import { CRAFT_FAMILY_SLUGS, craftFamilyName, isCraftFamily } from "@/lib/craft-family";
 import { db } from "@/lib/db";
-import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
+import { listSources, loadTranslations, recordSources, translateList, translateRecord } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
@@ -333,9 +333,15 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
 
   const rowFramings = rows.map((row) => (row.coverScreens ?? null) as unknown as ScreenFraming | null);
   const mapFramings = mapRows.map((row) => (row.coverScreens ?? null) as unknown as ScreenFraming | null);
+  const filterLabels = [
+    ...query.material.map((value) => labelOf("materials", slugify(value))),
+    ...query.technique.map((value) => labelOf("techniques", slugify(value)))
+  ].filter((label): label is string => label !== null);
   const [alternates, book] = await Promise.all([
     framingAssets(...rowFramings, ...mapFramings),
     loadTranslations(locale, [
+      ...mapRows.flatMap((row) => (row.originNote?.trim() ? [{ kind: "TEXT" as const, value: row.originNote }] : [])),
+      ...listSources([...mapRows.map((row) => textValues(row.materials)), filterLabels]),
       ...recordSources(atlas, ["name"] as const),
       ...recordSources(regions, RECORD_FIELDS.craftRegion),
       ...recordSources(rows, ["name"] as const),
@@ -424,6 +430,8 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
   const mapCrafts: CraftRowData[] = mapRows.map((row, index) => {
     const craft = translateRecord(book, row, RECORD_FIELDS.craft);
     const region = row.region ? translateRecord(book, row.region, RECORD_FIELDS.craftRegion) : null;
+    const note = row.originNote?.trim() ? book.text(row.originNote) : null;
+    const materials = translateList(book, textValues(row.materials));
     return {
       id: row.id,
       slug: row.slug,
@@ -434,15 +442,17 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
       regionName: region?.value.name ?? null,
       schoolName: row.school?.name ?? null,
       originYear: row.originYear,
-      originNote: row.originNote,
-      materials: textValues(row.materials),
+      originNote: note ?? row.originNote,
+      materials: materials.value,
       latitude: row.latitude,
       longitude: row.longitude,
       cover: row.cover,
       picture: pictureFromMap(row.coverId, mapFramings[index], withBaseAsset(alternates, row.coverId, row.cover)),
       scienceHref: kalaVigyanScienceHref(row.slug),
       ...(english && !craft.translated ? { lang: english } : {}),
-      ...(english && region && !region.translated ? { regionLang: english } : {})
+      ...(english && region && !region.translated ? { regionLang: english } : {}),
+      ...(english && row.originNote?.trim() && note === null ? { originNoteLang: english } : {}),
+      ...(english && !materials.translated ? { materialsLang: english } : {})
     };
   });
 
@@ -508,22 +518,24 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
   for (const value of query.material) {
     const label = labelOf("materials", slugify(value));
     if (label) {
+      const shown = book.text(label);
       actives.push({
         key: `material-${value}`,
-        label,
+        label: shown ?? label,
         href: queryHref(explorerHref, query, { material: query.material.filter((entry) => entry !== value) }),
-        lang: english
+        lang: shown === null ? english : undefined
       });
     }
   }
   for (const value of query.technique) {
     const label = labelOf("techniques", slugify(value));
     if (label) {
+      const shown = book.text(label);
       actives.push({
         key: `technique-${value}`,
-        label,
+        label: shown ?? label,
         href: queryHref(explorerHref, query, { technique: query.technique.filter((entry) => entry !== value) }),
-        lang: english
+        lang: shown === null ? english : undefined
       });
     }
   }

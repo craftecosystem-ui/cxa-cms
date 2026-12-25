@@ -164,6 +164,11 @@ export function listParts(
   });
 }
 
+/** Items in a plain run, "cotton, indigo, madder", with the language's comma: the Arabic comma in Arabic script. */
+export function commaList(locale: LanguageCode, items: readonly string[]): string {
+  return items.join(LANGUAGES[locale].script === "Arab" ? "، " : ", ");
+}
+
 /** `listParts` as one string. */
 export function listText(locale: LanguageCode, items: readonly string[], type: "conjunction" | "disjunction" = "conjunction"): string {
   return listParts(locale, items, type)

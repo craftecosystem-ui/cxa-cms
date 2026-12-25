@@ -171,7 +171,7 @@ export default async function StudioTranslationsPage({
       .all(),
     db.orm.public.Craft.where(liveStatusWhere())
       .orderBy((craft) => craft.name.asc())
-      .select("name", "summary")
+      .select("name", "summary", "originNote", "body", "materials", "techniques")
       .all(),
     db.orm.public.CraftRegion.orderBy((region) => region.name.asc()).select("name").all(),
     focusBlock
@@ -358,16 +358,24 @@ export default async function StudioTranslationsPage({
   });
 
   const craftRows = new RowCollector("crafts", false);
+  const craftWords = new RowCollector("craft-words", true);
   for (const craft of crafts) {
     craftRows.add(`${craft.name} · Name`, "TEXT", craft.name);
     craftRows.add(`${craft.name} · Summary`, "TEXT", craft.summary);
+    craftRows.add(`${craft.name} · Origin`, "TEXT", craft.originNote);
+    craftRows.addDescription(craft.name, craft.body);
+    for (const material of craft.materials ?? []) craftWords.add("Material", "TEXT", material);
+    for (const technique of craft.techniques ?? []) craftWords.add("Technique", "TEXT", technique);
   }
   groups.push({
     id: "crafts",
     title: "Crafts",
     description:
-      "Use the craft's established name in each language where it has one, rather than a word-for-word translation.",
-    sections: [{ heading: null, anchor: null, rows: craftRows.rows }]
+      "Use the craft's established name in each language where it has one, rather than a word-for-word translation. A craft's materials, and its techniques, show in a language once every one of them is translated; each is listed once, however many crafts share it.",
+    sections: [
+      { heading: null, anchor: null, rows: craftRows.rows },
+      { heading: "Materials and techniques", anchor: "crafts-materials", rows: craftWords.rows }
+    ]
   });
 
   const regionRows = new RowCollector("regions", true);
