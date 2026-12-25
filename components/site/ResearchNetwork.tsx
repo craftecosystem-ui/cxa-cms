@@ -80,6 +80,14 @@ export async function ResearchNetwork() {
   const label = said("research.network.label", text.label);
   const listLabel = said("research.network.listLabel", text.listLabel);
   const hasTeam = view.list.team.length > 0;
+  const people = view.figure.nodes.filter((node) => node.kind === "person");
+  const projects = view.figure.nodes.filter((node) => node.kind === "project");
+  const drawn = {
+    faculty: people.some((node) => node.senior),
+    scholars: people.some((node) => !node.senior),
+    project: projects.some((node) => !node.completed),
+    completed: projects.some((node) => node.completed)
+  };
 
   const faces = Object.fromEntries(view.faces.map((face) => [face.key, <Face key={face.key} face={face} />]));
   const medallions = Object.fromEntries(view.motifs.map((motif) => [motif.key, <AreaMotif key={motif.key} kind={motif.kind} />]));
@@ -163,24 +171,34 @@ export async function ResearchNetwork() {
           ) : null}
         </ul>
 
-        <div className="rn-key" aria-hidden="true">
-          <span {...textProps(said("research.network.legendFaculty", text.legendFaculty))}>
-            <i className="rn-swatch is-senior" />
-            {text.legendFaculty}
-          </span>
-          <span {...textProps(said("research.network.legendScholars", text.legendScholars))}>
-            <i className="rn-swatch" />
-            {text.legendScholars}
-          </span>
-          <span {...textProps(said("research.network.legendProject", text.legendProject))}>
-            <i className="rn-swatch is-bead" />
-            {text.legendProject}
-          </span>
-          <span {...textProps(said("research.network.legendCompleted", text.legendCompleted))}>
-            <i className="rn-swatch is-bead is-done" />
-            {text.legendCompleted}
-          </span>
-        </div>
+        {drawn.faculty || drawn.scholars || drawn.project || drawn.completed ? (
+          <div className="rn-key" aria-hidden="true">
+            {drawn.faculty ? (
+              <span {...textProps(said("research.network.legendFaculty", text.legendFaculty))}>
+                <i className="rn-swatch is-senior" />
+                {text.legendFaculty}
+              </span>
+            ) : null}
+            {drawn.scholars ? (
+              <span {...textProps(said("research.network.legendScholars", text.legendScholars))}>
+                <i className="rn-swatch" />
+                {text.legendScholars}
+              </span>
+            ) : null}
+            {drawn.project ? (
+              <span {...textProps(said("research.network.legendProject", text.legendProject))}>
+                <i className="rn-swatch is-bead" />
+                {text.legendProject}
+              </span>
+            ) : null}
+            {drawn.completed ? (
+              <span {...textProps(said("research.network.legendCompleted", text.legendCompleted))}>
+                <i className="rn-swatch is-bead is-done" />
+                {text.legendCompleted}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
         <p className="rn-hint" id={HINT_ID}>
           <span className="is-pointer">
             <span {...textProps(said("research.network.hintPointer", text.hintPointer))}>{text.hintPointer}</span>{" "}
