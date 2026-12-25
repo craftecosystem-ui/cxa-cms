@@ -642,7 +642,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               title={<span lang={lang("projects.project.galleryTitle")}>{words.galleryTitle}</span>}
               titleId="project-gallery"
             />
-            <MediaLightboxProvider items={lightboxItems} label={fill(words.galleryLabel, { title: project.title })}>
+            <MediaLightboxProvider
+              items={lightboxItems}
+              label={fill(words.galleryLabel, { title: project.title })}
+              strings={{ ...messages.shared.lightbox, lang: lang("shared.lightbox.viewer") }}
+            >
               <ul className="ds-cols3 ds-gallery" role="list">
                 {gallery.map((row, index) => {
                   const description = row.asset.altText?.trim() || row.caption?.trim() || "";

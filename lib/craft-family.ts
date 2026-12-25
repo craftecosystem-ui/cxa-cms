@@ -1,0 +1,33 @@
+import { CRAFT_CATEGORY_SHEETS } from "@/lib/media/craft-sheets";
+
+export interface CraftFamily {
+  slug: string;
+  title: string;
+}
+
+export interface CraftFamilyName {
+  short: string;
+  title: string;
+}
+
+export const CRAFT_FAMILIES: readonly CraftFamily[] = CRAFT_CATEGORY_SHEETS.map((sheet) => ({
+  slug: sheet.slug,
+  title: sheet.category
+}));
+
+export const CRAFT_FAMILY_SLUGS: readonly string[] = CRAFT_FAMILIES.map((family) => family.slug);
+
+export function isCraftFamily(value: unknown): value is string {
+  return typeof value === "string" && CRAFT_FAMILY_SLUGS.includes(value);
+}
+
+export function craftFamilyName(
+  names: Readonly<Record<string, CraftFamilyName | undefined>>,
+  slug: string | null | undefined
+): CraftFamilyName | null {
+  if (!slug || !isCraftFamily(slug)) return null;
+  const named = names[slug];
+  if (named) return named;
+  const title = CRAFT_FAMILIES.find((family) => family.slug === slug)?.title ?? slug;
+  return { short: title, title };
+}

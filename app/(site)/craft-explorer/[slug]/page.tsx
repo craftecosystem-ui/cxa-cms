@@ -1,32 +1,8 @@
-/**
- * /craft-explorer/[slug] — one craft.
- *
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * THE LOCAL NAME CARRIES A `lang` ATTRIBUTE EVERY TIME IT IS RENDERED.
- *
- * `Craft.localName` is in its own script, and a screen reader with no language switch reads Devanagari
- * with an English voice — which produces sounds that are not the name of anything. The column
- * `localNameLang` exists for exactly this and is honoured in the heading, in the fact panel and in the
- * related cards.
- *
- * THE RELATED BLOCK AT THE FOOT COSTS ONE QUERY, and it is the page's only query besides the craft
- * itself. It relates on the four connections an editor recorded — region, school, a shared material, a
- * shared technique — and it draws through `components/site/RelatedContent`, the same block that ends
- * the project and research-area pages.
- *
- * A SERVER COMPONENT that reads Prisma once through `cache()`, so `generateMetadata` and the page body
- * cost one query between them rather than two. Anything unpublished, scheduled for later, retired or
- * soft-deleted resolves to `notFound()` — the filter is `liveStatusWhere()`, never hand-rolled.
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- *
- * `revalidate` IS SET DELIBERATELY. This page reads no request-scoped input, so without it Next would
- * render it once on first request and serve that copy for the life of the deployment — and a craft
- * corrected in the studio would never appear. Publication state is resolved at read time
- * (lib/content.ts), so the window below is also the longest anything here can be stale.
- */
+import "@/components/site/ds/design-system.css";
 
 import type { Metadata } from "next";
-import { cache } from "react";
+import Link from "next/link";
+import { cache, Fragment, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import {
   or,
@@ -34,105 +10,80 @@ import {
   type ModelAccessor,
   type ModelCallbackTools
 } from "@prisma/orm-postgres/orm-client";
-import { FlaskConical, Layers, MapPin } from "lucide-react";
+import { ArrowUpRight, FlaskConical, MapPin } from "lucide-react";
 
-import { Reveal } from "@/components/motion/Reveal";
+import { RichText } from "@/components/RichText";
 import { Artifact3D } from "@/components/site/Artifact3D";
 import { BeforeAfterSlider } from "@/components/site/BeforeAfterSlider";
-import {
-  DefinitionList,
-  hasVisibleDefinitions,
-  type DefinitionItem
-} from "@/components/site/DefinitionList";
-import {
-  LightboxTrigger,
-  MediaLightboxProvider,
-  type LightboxItem
-} from "@/components/site/MediaLightbox";
-import { PageHero } from "@/components/site/PageHero";
-import { ProseArticle } from "@/components/site/ProseArticle";
-import { RelatedContent, type RelatedItem } from "@/components/site/RelatedContent";
-import { SectionHeading } from "@/components/site/SectionHeading";
-import { TagList } from "@/components/site/TagList";
-import { LinkButton } from "@/components/ui/Button";
+import { MediaFrame } from "@/components/site/ds/MediaFrame";
+import { StageHero } from "@/components/site/ds/NightStage";
+import { LightboxTrigger, MediaLightboxProvider, type LightboxItem } from "@/components/site/MediaLightbox";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
+import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill, formatCount } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
+import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { richTextStrings, voiceOf } from "@/lib/i18n/voice";
 import { kalaVigyanScienceHref } from "@/lib/kalavigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
-import { MEDIA_FIGURE_WITH_ID } from "@/lib/media/select";
+import { MEDIA_FIGURE_WITH_ID, MEDIA_IMAGE } from "@/lib/media/select";
 import { mediaAlt, publicObjectUrl } from "@/lib/media/url";
 import { attachedFilmSettings, isVideoObjectKey } from "@/lib/media/video";
 import { isEmptyRichText, parseRichText } from "@/lib/richtext";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
 import { textList } from "@/lib/sql";
-import { slugify, truncateWords } from "@/lib/utils";
 import type { Contract } from "@/prisma/contract.d";
 
 const EXPLORER_PATH = "/craft-explorer";
-
-/** Five minutes. Long enough to be worth having, short enough that a correction is not a mystery. */
-export const revalidate = 300;
-
-/**
- * How many related crafts the block shows — two full rows of the three-column grid.
- *
- * The query below takes one MORE than this, so "is that all of them?" is answered from a row that came
- * back rather than guessed. A list that quietly stops is indistinguishable from a region with six
- * crafts in it (contract §1.6).
- */
 const RELATED_LIMIT = 6;
+
+export const revalidate = 300;
 
 interface CraftPageProps {
   params: Promise<{ slug: string }>;
 }
 
-/**
- * The media columns every picture on this page needs, in one place so the two selects cannot drift —
- * and taken from lib/media/select.ts, because a hand-written copy of this list is exactly how the crop
- * columns came to be stored and never rendered. The figure variant for the caption and credit lines
- * printed under the gallery pictures, plus `id`, which keys the gallery.
- */
-const MEDIA_SELECT = MEDIA_FIGURE_WITH_ID;
-
-/** A `String[]` column as Prisma 8 types it (the list and each member nullable), as the list it holds. */
-function textValues(values: readonly (string | null)[] | null): string[] {
-  return (values ?? []).filter((value): value is string => value !== null);
+interface RegionNode {
+  id: string;
+  slug: string;
+  name: string;
+  level: string;
+  parentId: string | null;
 }
 
-/**
- * One query, memoised for the duration of one request.
- *
- * React's `cache()` is per-render, which is exactly right here: `generateMetadata` and the component
- * both need the whole row, and neither should pay for it twice.
- */
+interface Placement {
+  id: string;
+  caption: string | null;
+  phase: "before" | "after" | null;
+  item: LightboxItem;
+  picture: Picture | null;
+}
+
+type CraftClause = (
+  row: ModelAccessor<Contract, "Craft", "public">,
+  tools: ModelCallbackTools<Contract, "Craft", "public">
+) => Condition<Contract>;
+
+function textValues(values: readonly (string | null)[] | null): string[] {
+  return (values ?? []).filter((value): value is string => value !== null && value.trim().length > 0);
+}
+
 const loadCraft = cache(async (slug: string) => {
-  const craft = await db.orm.public.Craft
-    // A filter, not a unique lookup: the publication filter is not part of the unique key, and a lookup
-    // on the slug alone would happily return a draft.
-    .where({ ...liveStatusWhere(), slug })
-    .include("region", (region) => region.select("slug", "name", "level"))
+  const craft = await db.orm.public.Craft.where({ ...liveStatusWhere(), slug })
     .include("school", (school) => school.select("slug", "name", "description"))
-    .include("cover", (cover) => cover.with(MEDIA_SELECT))
+    .include("cover", (cover) => cover.with(MEDIA_FIGURE_WITH_ID))
     .include("media", (media) =>
       media
         .orderBy((placement) => placement.position.asc())
-        .select(
-          "position",
-          "caption",
-          "restorationPhase",
-          /**
-           * This ROW's per-screen framing, in the same select as the photograph it frames — the pairing
-           * the header of scripts/media-select-check.ts exists to enforce. On the row rather than the
-           * file because the same photograph is framed one way in this gallery and another in an album.
-           * The base id comes from `asset.id`, which `MEDIA_SELECT` already carries.
-           */
-          "assetScreens"
-        )
-        .include("asset", (asset) => asset.with(MEDIA_SELECT))
+        .select("position", "caption", "restorationPhase", "assetScreens")
+        .include("asset", (asset) => asset.with(MEDIA_FIGURE_WITH_ID))
     )
     .first();
   if (!craft) return null;
@@ -140,29 +91,74 @@ const loadCraft = cache(async (slug: string) => {
     ...craft,
     materials: textValues(craft.materials),
     techniques: textValues(craft.techniques),
-    // A to-one include is typed as possibly null. `CraftMedia.asset` is a required relation (a non-null
-    // foreign key), so no such row exists; one is dropped rather than asserted.
     media: craft.media.flatMap((placement) => (placement.asset ? [{ ...placement, asset: placement.asset }] : []))
   };
 });
 
-type CraftColumns = ModelAccessor<Contract, "Craft", "public">;
-type CraftClause = (row: CraftColumns, tools: ModelCallbackTools<Contract, "Craft", "public">) => Condition<Contract>;
+const loadRegions = cache(async () =>
+  db.orm.public.CraftRegion.select("id", "slug", "name", "level", "parentId").all()
+);
+
+function chainOf(id: string | null, byId: ReadonlyMap<string, RegionNode>): RegionNode[] {
+  const chain: RegionNode[] = [];
+  const seen = new Set<string>();
+  let current = id ? byId.get(id) : undefined;
+  while (current && !seen.has(current.id)) {
+    chain.push(current);
+    seen.add(current.id);
+    current = current.parentId ? byId.get(current.parentId) : undefined;
+  }
+  return chain;
+}
+
+function isState(region: RegionNode): boolean {
+  return region.level.toLowerCase() === "state";
+}
+
+function isCountry(region: RegionNode): boolean {
+  const level = region.level.toLowerCase();
+  return level === "nation" || level === "country";
+}
+
+function phaseOf(value: string | null): "before" | "after" | null {
+  const phase = value?.trim().toLowerCase();
+  if (phase === "before") return "before";
+  if (phase === "after") return "after";
+  return null;
+}
+
+function splitPhases(placements: readonly Placement[]) {
+  const pairs: { before: Placement; after: Placement }[] = [];
+  const singles: Placement[] = [];
+  let pendingBefore: Placement | null = null;
+  for (const placement of placements) {
+    if (placement.phase === "before") {
+      if (pendingBefore) singles.push(pendingBefore);
+      pendingBefore = placement;
+      continue;
+    }
+    if (placement.phase === "after" && pendingBefore) {
+      pairs.push({ before: pendingBefore, after: placement });
+      pendingBefore = null;
+      continue;
+    }
+    singles.push(placement);
+  }
+  if (pendingBefore) singles.push(pendingBefore);
+  return { pairs, singles };
+}
+
+function initialOf(name: string, locale: string): string {
+  return (Array.from(name.trim())[0] ?? "").toLocaleUpperCase(locale);
+}
 
 export async function generateMetadata({ params }: CraftPageProps): Promise<Metadata> {
   const { slug } = await params;
   const craft = await loadCraft(slug);
-
+  const t = getMessages().craft;
   if (!craft) {
-    // The page itself calls `notFound()`; this is the metadata for the 404 that follows. `noIndex`
-    // because a missing record must not leave a crawlable stub behind.
-    return pageMetadata({
-      title: "Craft not found",
-      path: `${EXPLORER_PATH}/${slug}`,
-      noIndex: true
-    });
+    return pageMetadata({ title: t.notFound, path: `${EXPLORER_PATH}/${slug}`, noIndex: true });
   }
-
   return pageMetadata({
     title: craft.name,
     description: craft.summary,
@@ -175,144 +171,89 @@ export async function generateMetadata({ params }: CraftPageProps): Promise<Meta
   });
 }
 
-/**
- * A year as it should read. Negative is BCE — the column is signed for that reason, and a hedge such as
- * "sometime in the medieval period" belongs in `originNote` beside it rather than as an invented date.
- *
- * The same three lines appear in components/sections/CraftExplorerSection.tsx and in CraftMap.tsx: a
- * date must not be spelled two ways on one site, and this is cheaper to keep identical than to import
- * across a client boundary.
- */
-function formatOriginYear(year: number): string {
-  return year < 0 ? `${Math.abs(year)} BCE` : String(year);
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Restoration pairs
-// ─────────────────────────────────────────────────────────────────────────────
-
-interface Placement {
-  id: string;
-  caption: string | null;
-  phase: "before" | "after" | null;
-  item: LightboxItem;
-  /**
-   * The row's framing, resolved. Null where nobody framed it, which is nearly every picture.
-   *
-   * ⚠ IT IS USED ON THE GALLERY TILE AND NOWHERE ELSE, and the two omissions are deliberate. The LIGHTBOX
-   * draws the whole photograph at its own proportions (`object-contain!` in MediaLightbox.tsx), so there is
-   * no per-width frame for a rectangle to fit. And a restoration PAIR is two photographs registered against
-   * each other in one frame whose shape is the "after"'s — re-framing one half per width would slide the
-   * seam across the subject, so `BeforeAfterSlider` is handed the plain rows and the editor is not offered
-   * the panel for a paired picture (CraftEditor).
-   */
-  picture: Picture | null;
-}
-
-/**
- * ⚠ THE PAIRING IS RE-IMPLEMENTED HERE RATHER THAN IMPORTED.
- *
- * `splitRestorationPhases()` lives in components/site/BeforeAfterSlider.tsx, which is a `"use client"`
- * module. Every export of such a module becomes a CLIENT REFERENCE when a Server Component imports it,
- * and calling one from the server throws ("attempted to call a client function from the server"). The
- * component itself is fine to render — that is what client components are for — but its plain helper
- * is not callable here.
- *
- * The rule it implements is copied exactly, because the two must agree: ADJACENCY IN `position` ORDER.
- * A "before" is held and the next "after" completes it; `CraftMedia` has no column linking one half to
- * the other, so the editor's ordering is the only evidence of which pairs with which — and it is the
- * evidence they gave by dragging the two next to each other. Half a comparison is not a comparison, so
- * an unmatched half falls through to the ordinary gallery.
- */
-function splitPhases(placements: readonly Placement[]): {
-  pairs: { before: Placement; after: Placement }[];
-  singles: Placement[];
-} {
-  const pairs: { before: Placement; after: Placement }[] = [];
-  const singles: Placement[] = [];
-  let pendingBefore: Placement | null = null;
-
-  for (const placement of placements) {
-    if (placement.phase === "before") {
-      // Two "before"s running: the first never found its partner, so it is an ordinary photograph.
-      if (pendingBefore) singles.push(pendingBefore);
-      pendingBefore = placement;
-      continue;
-    }
-    if (placement.phase === "after" && pendingBefore) {
-      pairs.push({ before: pendingBefore, after: placement });
-      pendingBefore = null;
-      continue;
-    }
-    singles.push(placement);
-  }
-
-  if (pendingBefore) singles.push(pendingBefore);
-  return { pairs, singles };
-}
-
-/** `restorationPhase` is a nullable string, not an enum, so "Before" from the studio must match. */
-function phaseOf(value: string | null): "before" | "after" | null {
-  const phase = value?.trim().toLowerCase();
-  if (phase === "before") return "before";
-  if (phase === "after") return "after";
-  return null;
-}
-
-/**
- * "a, b or c" — the related block's description names the connections the query actually searched on,
- * so it has to be assembled from whichever of them this craft has.
- *
- * `null` entries are dropped rather than printed as gaps. The last element is taken through `.at(-1)`
- * and CHECKED rather than asserted: under `noUncheckedIndexedAccess` an index is `string | undefined`,
- * and a template literal will happily interpolate the word "undefined" into a sentence on the page.
- * The all-null case returns an empty string, which is only ever reached on a craft with no connections
- * at all — where the block renders nothing and the sentence is never seen.
- */
-function joinWithOr(parts: readonly (string | null)[]): string {
-  const present = parts.filter((part): part is string => part !== null);
-  const last = present.at(-1);
-  if (last === undefined) return "";
-  if (present.length === 1) return last;
-  return `${present.slice(0, -1).join(", ")} or ${last}`;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// The page
-// ─────────────────────────────────────────────────────────────────────────────
-
 export default async function CraftPage({ params }: CraftPageProps) {
   const { slug } = await params;
+  const locale = getRequestLocale();
+  const messages = getMessages();
+  const t = messages.craft;
+  const lang = (key: MessageKey) => englishFallback(locale, key);
+  const count = (value: number) => formatCount(locale, value);
+  const english = locale === DEFAULT_LOCALE ? undefined : ("en" as const);
 
   const features = await getSettingCached("features");
-  // The flag gates the route, exactly as it does on the index — see the note there.
   if (!features.craftExplorer) notFound();
 
-  const craft = await loadCraft(slug);
+  const [craft, regions] = await Promise.all([loadCraft(slug), loadRegions()]);
   if (!craft) notFound();
 
-  /**
-   * The gallery's framings, in ONE query for the whole page.
-   *
-   * `framingAssets` costs no query when nothing is framed, which is nearly every craft, so it is called
-   * without a guard (lib/media/framing.ts). It is asked for the cover's framing at the same time — one
-   * round trip for the page rather than one for the cover and another for the pictures.
-   */
-  const mediaFramings = craft.media.map(
-    (placement) => (placement.assetScreens ?? null) as unknown as ScreenFraming | null
-  );
+  const byId = new Map(regions.map((region) => [region.id, region]));
+  const chain = chainOf(craft.regionId, byId);
+  const state = chain.find(isState) ?? null;
+  const place = chain[0] && !isCountry(chain[0]) && chain[0].id !== state?.id ? chain[0] : null;
+
+  const relatedClauses: CraftClause[] = [];
+  if (state) {
+    const stateIds = regions.filter((region) => chainOf(region.id, byId).some((entry) => entry.id === state.id)).map((region) => region.id);
+    relatedClauses.push((row) => row.regionId.in(stateIds));
+  } else if (craft.regionId) {
+    const regionId = craft.regionId;
+    relatedClauses.push((row) => row.regionId.eq(regionId));
+  }
+  if (craft.school) {
+    const schoolSlug = craft.school.slug;
+    relatedClauses.push((row) => row.school.some((related) => related.slug.eq(schoolSlug)));
+  }
+  if (craft.materials.length > 0) {
+    relatedClauses.push((row, { fns }) => fns.raw`${row.materials} && ${textList(craft.materials)}`.returns("pg/bool@1"));
+  }
+  if (craft.techniques.length > 0) {
+    relatedClauses.push((row, { fns }) => fns.raw`${row.techniques} && ${textList(craft.techniques)}`.returns("pg/bool@1"));
+  }
+
+  const related =
+    relatedClauses.length > 0
+      ? await db.orm.public.Craft.where(liveStatusWhere())
+          .where((row) => row.id.neq(craft.id))
+          .where((row, tools) => or(...relatedClauses.map((clause) => clause(row, tools))))
+          .orderBy([
+            (row, { fns }) => fns.raw`${row.isFeatured}::int`.returns("pg/int4@1").desc(),
+            (row) => row.name.asc(),
+            (row) => row.slug.asc()
+          ])
+          .limit(RELATED_LIMIT)
+          .select("id", "slug", "name", "regionId", "coverId", "coverScreens")
+          .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+          .all()
+      : [];
+
+  const mediaFramings = craft.media.map((placement) => (placement.assetScreens ?? null) as unknown as ScreenFraming | null);
   const coverFraming = (craft.coverScreens ?? null) as unknown as ScreenFraming | null;
-  const framingMedia = await framingAssets(coverFraming, ...mediaFramings);
+  const relatedFramings = related.map((row) => (row.coverScreens ?? null) as unknown as ScreenFraming | null);
+
+  const [framingMedia, book] = await Promise.all([
+    framingAssets(coverFraming, ...mediaFramings, ...relatedFramings),
+    loadTranslations(locale, [
+      ...recordSources([craft], RECORD_FIELDS.craft),
+      ...recordSources(related, ["name"] as const),
+      ...recordSources(regions, RECORD_FIELDS.craftRegion)
+    ])
+  ]);
+
+  const named = translateRecord(book, craft, RECORD_FIELDS.craft);
+  const record = voiceOf(locale, !named.translated);
+  const name = named.value.name;
+  const regionName = (region: RegionNode) => {
+    const entry = translateRecord(book, region, RECORD_FIELDS.craftRegion);
+    return { name: entry.value.name, lang: english && !entry.translated ? english : undefined };
+  };
+  const stateName = state ? regionName(state) : null;
+  const placeName = place ? regionName(place) : null;
 
   const placements: Placement[] = craft.media.map((placement, index) => ({
     id: placement.asset.id,
     caption: placement.caption ?? placement.asset.caption,
     phase: phaseOf(placement.restorationPhase),
-    picture: pictureFromMap(
-      placement.asset.id,
-      mediaFramings[index] ?? null,
-      withBaseAsset(framingMedia, placement.asset.id, placement.asset)
-    ),
+    picture: pictureFromMap(placement.asset.id, mediaFramings[index] ?? null, withBaseAsset(framingMedia, placement.asset.id, placement.asset)),
     item: {
       id: placement.asset.id,
       objectKey: placement.asset.objectKey,
@@ -320,560 +261,327 @@ export default async function CraftPage({ params }: CraftPageProps) {
       height: placement.asset.height,
       altText: placement.asset.altText,
       blurDataUrl: placement.asset.blurDataUrl,
-      // Copied across one by one because this object is hand-built: an omitted crop column here would
-      // lose the editor's rectangle again, one layer above the select.
       cropX: placement.asset.cropX,
       cropY: placement.asset.cropY,
       cropWidth: placement.asset.cropWidth,
       cropHeight: placement.asset.cropHeight,
       variants: placement.asset.variants,
-      // The placement's caption wins over the asset's: the same photograph carries a different caption
-      // in an album than it does here.
       caption: placement.caption ?? placement.asset.caption,
       credit: placement.asset.credit
     }
   }));
-
-  /**
-   * The films, taken out before the before-and-after pairing runs.
-   *
-   * ══════════════════════════════════════════════════════════════════════════════════════════════
-   * ⚠ A FILM WAS BEING HANDED TO `MediaImage`, AND THAT IS A BROKEN TILE RATHER THAN A WRONG ONE. This
-   * page fetched every `CraftMedia` row and drew every one of them as a photograph. No `MediaVariant`
-   * row is ever made for a video (`DERIVABLE_MIME_TYPES` is image-only), so `mediaSrc` falls back to
-   * the original `.mp4`, `next/image` asks the optimiser to resize it, the optimiser answers 400, and
-   * the reader gets a broken-image glyph on a published craft page. The studio has always allowed a
-   * film to be attached here.
-   *
-   * ⚠ IT HAPPENS BEFORE `splitPhases`, WHICH IS THE PART THAT MATTERS. That function pairs a "before"
-   * with the next "after" BY ADJACENCY, because `CraftMedia` has no column linking the two halves — so
-   * a film sitting between them would break a genuine pair into two singles. Removing it first leaves
-   * the editor's ordering exactly as they arranged it.
-   *
-   * The test is the OBJECT KEY, not the asset kind: `MediaLike` carries no kind and the shared media
-   * select fetches no `mimeType`, deliberately (see `MEDIA_IMAGE`).
-   * ══════════════════════════════════════════════════════════════════════════════════════════════
-   */
   const films = placements.filter((placement) => isVideoObjectKey(placement.item.objectKey));
-  const stills = placements.filter((placement) => !isVideoObjectKey(placement.item.objectKey));
+  const { pairs, singles } = splitPhases(placements.filter((placement) => !isVideoObjectKey(placement.item.objectKey)));
 
-  const { pairs, singles } = splitPhases(stills);
-
-  const hasBody = !isEmptyRichText(parseRichText(craft.body));
+  const doc = parseRichText(craft.body);
+  const hasBody = !isEmptyRichText(doc);
   const scienceHref = kalaVigyanScienceHref(craft);
+  const coverPicture = pictureFromMap(craft.coverId, coverFraming, withBaseAsset(framingMedia, craft.coverId, craft.cover));
+  const firstRecorded =
+    craft.originNote?.trim() ||
+    (craft.originYear !== null
+      ? craft.originYear < 0
+        ? fill(t.record.bce, { year: String(Math.abs(craft.originYear)) })
+        : String(craft.originYear)
+      : null);
 
-  /**
-   * The cover, framed per screen width.
-   *
-   * The column is `Json?`, so the shape is a claim rather than a proof: the studio route validates it with
-   * `screenFramingField()` on the way in, and `resolvePicture` reads every bucket defensively — an
-   * out-of-range rectangle degrades to "no crop" rather than drawing a broken frame.
-   *
-   * The alternates come out of `framingMedia` above, which asked for the cover's and the gallery's in one
-   * query — `framingAssets` costs nothing at all when nothing is framed (lib/media/framing.ts). With no
-   * framing `pictureFromMap` returns a single band and the hero draws what it always drew.
-   */
-  const coverPicture = pictureFromMap(
-    craft.coverId,
-    coverFraming,
-    withBaseAsset(framingMedia, craft.coverId, craft.cover)
-  );
-
-  /**
-   * "Related" is the four connections an editor actually RECORDED — the region, the school, a shared
-   * material, a shared technique — and nothing cleverer. A similarity score over an archive this size
-   * guesses more often than it knows, and a guess presented as a relationship is a claim the Centre
-   * never made.
-   *
-   * ONE QUERY, and it replaced two: this block used to run a `count()` beside the list so the "see the
-   * rest" link could carry a real total. Taking one row more than the cap answers the same question —
-   * "are there others?" — for the price of a row rather than a second round trip to the database, on
-   * every craft page, for a block at the foot of it.
-   *
-   * ⚠ THE CLAUSES ARE AN EXPLICIT ARRAY, NOT A LIST OF CONDITIONALS WITH GAPS IN IT. An empty condition
-   * inside an `or` would match every published craft, so a craft with no region would quietly relate to
-   * the entire archive; an overlap (`&&`) with an empty list is the opposite trap and matches nothing,
-   * which is why the two array clauses are guarded rather than left to fall through.
-   *
-   * ⚠ `id.neq(craft.id)` is the point of the whole block. A record listed under its own "related"
-   * heading is the classic version of this bug, and it is invisible in testing on an archive of one.
-   */
-  const { region, school, materials, techniques } = craft;
-  const relatedClauses: CraftClause[] = [];
-  if (region) relatedClauses.push((row) => row.region.some((related) => related.slug.eq(region.slug)));
-  if (school) relatedClauses.push((row) => row.school.some((related) => related.slug.eq(school.slug)));
-  if (materials.length > 0) {
-    relatedClauses.push((row, { fns }) => fns.raw`${row.materials} && ${textList(materials)}`.returns("pg/bool@1"));
+  const rows: { key: string; term: string; termKey: MessageKey; value: ReactNode }[] = [];
+  if (stateName) {
+    rows.push({ key: "state", term: t.record.state, termKey: "craft.record.state", value: <span lang={stateName.lang}>{stateName.name}</span> });
   }
-  if (techniques.length > 0) {
-    relatedClauses.push((row, { fns }) => fns.raw`${row.techniques} && ${textList(techniques)}`.returns("pg/bool@1"));
+  if (placeName) {
+    rows.push({ key: "place", term: t.record.place, termKey: "craft.record.place", value: <span lang={placeName.lang}>{placeName.name}</span> });
+  }
+  if (craft.techniques.length > 0) {
+    rows.push({ key: "technique", term: t.record.technique, termKey: "craft.record.technique", value: <span lang={english}>{craft.techniques.join(", ")}</span> });
+  }
+  if (craft.school) {
+    rows.push({ key: "lineage", term: t.record.lineage, termKey: "craft.record.lineage", value: <span lang={english}>{craft.school.name}</span> });
+  }
+  if (craft.materials.length > 0) {
+    rows.push({ key: "materials", term: t.record.materials, termKey: "craft.record.materials", value: <span lang={english}>{craft.materials.join(", ")}</span> });
+  }
+  if (firstRecorded) {
+    rows.push({ key: "first", term: t.record.firstRecorded, termKey: "craft.record.firstRecorded", value: <span lang={craft.originNote?.trim() ? english : undefined}>{firstRecorded}</span> });
   }
 
-  const relatedPool =
-    relatedClauses.length > 0
-      ? await db.orm.public.Craft
-          // The same filter the record itself was loaded with, never a hand-rolled one: a draft craft
-          // must not become readable by being related to a published one.
-          .where({ ...liveStatusWhere() })
-          .where((row) => row.id.neq(craft.id))
-          .where((row, tools) => or(...relatedClauses.map((clause) => clause(row, tools))))
-          // A boolean has no order of its own in Prisma 8, so `isFeatured` is ordered as 0/1.
-          .orderBy([
-            (row, { fns }) => fns.raw`${row.isFeatured}::int`.returns("pg/int4@1").desc(),
-            (row) => row.name.asc(),
-            (row) => row.slug.asc()
-          ])
-          // One MORE than the cap. See RELATED_LIMIT.
-          .limit(RELATED_LIMIT + 1)
-          .select("slug", "name", "localName", "localNameLang", "summary")
-          .all()
-      : [];
-
-  const relatedTruncated = relatedPool.length > RELATED_LIMIT;
-
-  const relatedItems: RelatedItem[] = relatedPool.slice(0, RELATED_LIMIT).map((entry) => ({
-    href: `${EXPLORER_PATH}/${entry.slug}`,
-    kind: "Craft",
-    title: entry.localName ? (
-      <>
-        {entry.name}
-        <span
-          // The `lang` switch, on every card that carries a local name. See the file header.
-          lang={entry.localNameLang ?? undefined}
-          className="mt-1 block text-base font-medium text-ink-500"
-        >
-          {entry.localName}
-        </span>
-      </>
-    ) : (
-      entry.name
-    ),
-    // Truncated HERE, on the server. A CSS line clamp would hide the tail from sighted readers while
-    // leaving it in the accessibility tree, so the two disagree about what the card says.
-    summary: entry.summary ? truncateWords(entry.summary, 140) : undefined
-  }));
-
-  /**
-   * Which of the four connections this craft actually has, as a sentence.
-   *
-   * Assembled rather than fixed, because the wording is a description of the query that just ran: a
-   * craft with no school must not be told its related list came from one, or the absences on the page
-   * stop meaning anything.
-   */
-  const relatedBasis = joinWithOr([
-    craft.region ? "the same region" : null,
-    craft.school ? "the same school" : null,
-    craft.materials.length > 0 ? "a material" : null,
-    craft.techniques.length > 0 ? "a technique" : null
-  ]);
-
-  /**
-   * Where the rest of them are. The explorer filters by region and by school, so the link goes to the
-   * narrowest listing this craft can name — and to the unfiltered explorer when a material or a
-   * technique was the only thing that matched, because there is no single facet that holds them all.
-   */
-  const relatedMoreTarget = craft.region
-    ? {
-        href: `${EXPLORER_PATH}?region=${encodeURIComponent(craft.region.slug)}`,
-        label: `Every craft recorded in ${craft.region.name}`
-      }
-    : craft.school
-      ? {
-          href: `${EXPLORER_PATH}?school=${encodeURIComponent(craft.school.slug)}`,
-          label: `Every craft in the ${craft.school.name} school`
-        }
-      : { href: EXPLORER_PATH, label: "Browse the whole Craft Explorer" };
-
-  const facts: DefinitionItem[] = [
-    {
-      term: "Region",
-      value: craft.region?.name ?? null,
-      href: craft.region
-        ? `${EXPLORER_PATH}?region=${encodeURIComponent(craft.region.slug)}`
-        : undefined
-    },
-    { term: "Place type", value: craft.region?.level ? craft.region.level.toLowerCase() : null },
-    {
-      term: "School",
-      value: craft.school?.name ?? null,
-      href: craft.school
-        ? `${EXPLORER_PATH}?school=${encodeURIComponent(craft.school.slug)}`
-        : undefined
-    },
-    {
-      term: "First recorded",
-      // `0` is a real year and a real fact, which is why this tests for null rather than for falsiness
-      // (DefinitionList makes the same distinction).
-      value: craft.originYear !== null ? formatOriginYear(craft.originYear) : null,
-      note: craft.originNote ?? undefined
-    },
-    {
-      term: "Period",
-      // Only when there is no year to carry the note already.
-      value: craft.originYear === null ? craft.originNote : null
-    },
-    {
-      term: "Recorded position",
-      value:
-        typeof craft.latitude === "number" && typeof craft.longitude === "number"
-          ? `${craft.latitude.toFixed(4)}, ${craft.longitude.toFixed(4)}`
-          : null,
-      note: "Latitude and longitude, as recorded during fieldwork."
-    }
-  ];
+  const eyebrow = stateName ? stateName : null;
+  const explorerHref = localizeHref(EXPLORER_PATH, locale);
 
   return (
     <>
-      <PageHero
-        eyebrow={craft.region ? craft.region.name : "Craft record"}
+      <StageHero
+        crumbsLabel={messages.shared.breadcrumbs.label}
+        crumbs={[
+          { name: messages.common.home, href: "/" },
+          { name: messages.craftExplorer.hero.breadcrumb, href: EXPLORER_PATH },
+          { name, href: `${EXPLORER_PATH}/${craft.slug}` }
+        ]}
+        eyebrow={
+          eyebrow ? (
+            <span lang={eyebrow.lang}>{eyebrow.name}</span>
+          ) : (
+            <span lang={lang("craft.eyebrow")}>{t.eyebrow}</span>
+          )
+        }
         title={
           <>
-            {craft.name}
+            <span {...record}>{name}</span>
             {craft.localName ? (
-              <span
-                // The `lang` switch. See the file header.
-                lang={craft.localNameLang ?? undefined}
-                className="mt-3 block text-2xl font-medium text-ink-500 sm:text-3xl"
-              >
+              <span className="ds-h1-local" lang={craft.localNameLang ?? undefined}>
                 {craft.localName}
               </span>
             ) : null}
           </>
         }
-        description={craft.summary}
-        media={craft.cover}
-        picture={coverPicture}
-        actions={
-          scienceHref ? (
-            <LinkButton href={scienceHref} variant="secondary" icon={FlaskConical} newTab>
-              The science of this craft
-            </LinkButton>
+        titleId="craft-title"
+        deck={named.value.summary ? <span {...record}>{named.value.summary}</span> : undefined}
+        mandala="page"
+        media={
+          craft.cover ? (
+            <MediaFrame
+              media={craft.cover}
+              picture={coverPicture}
+              ratio="a43"
+              credit={craft.cover.credit ? <span lang={english}>{craft.cover.credit}</span> : undefined}
+              sizes="(min-width: 1024px) 560px, 100vw"
+              priority
+            />
           ) : undefined
-        }
-        breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "Craft Explorer", href: EXPLORER_PATH },
-          { name: craft.name, href: `${EXPLORER_PATH}/${craft.slug}` }
-        ]}
-        meta={
-          <>
-            {/*
-              ⚠ THE NOTE WINS OVER THE YEAR, and that order is the whole point of having both.
-              
-              `originYear` is a CENTURY MARKER for almost every record in this archive — patola is
-              stored as 1500 meaning "documented from the sixteenth century", bidriware as 1400.
-              `originNote` is where the real precision lives, written by a person. Showing the bare
-              number and dropping the note — which is what this did — publishes "1500" as though
-              somebody had dated the craft to that year, which is exactly the confident wrongness a
-              craft archive cannot afford. The definition list below already showed both; this line,
-              which is the one most readers see, showed only the misleading half.
-              
-              The year is still the fallback, because a record with a year and no note has nothing
-              better to offer, and it remains the value the timeline sorts on.
-            */}
-            {craft.originNote ? (
-              <span>{craft.originNote}</span>
-            ) : craft.originYear !== null ? (
-              <span>{formatOriginYear(craft.originYear)}</span>
-            ) : null}
-            {craft.school ? <span>{craft.school.name}</span> : null}
-            {craft.latitude === null || craft.longitude === null ? (
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
-                No recorded location
-              </span>
-            ) : null}
-          </>
         }
       />
 
-      <div className="shell pb-24">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
-          <div className="min-w-0">
-            {/*
-              THE CRAFT'S OWN DESCRIPTION — the one long passage of writing on this page.
-
-              Tested through the parser rather than for truthiness. A `Json` column holding `{}` or an
-              empty Tiptap document is truthy and renders NOTHING, which would leave neither the body
-              nor the sentence explaining its absence — a blank gap where a description should be.
-
-              ══════════════════════════════════════════════════════════════════════════════════════
-              ⚠ IT IS `ProseArticle` AND NOT A BARE `RichText`, AND THAT IS THE FIX RATHER THAN A TIDY-UP.
-                This page used to render `<RichText value={craft.body} className="prose-measure" />`
-                directly — the ONE long-form surface on the site that bypassed the wrapper. Everything
-                the house typesetting system does lives on the element `ProseArticle` puts around the
-                renderer (`.prose-typeset` plus the `ts-*` classes, see lib/typography/typeset.ts), so
-                bypassing it did not mean "styled a little more plainly". It meant a craft record got:
-                no house reading face, no house measure, no house size or leading, no heading rhythm —
-                the single most visible thing the recipe does — no `text-wrap: pretty`, no hyphenation
-                even where the Centre had turned it on, and no lead paragraph, pull quote, side note or
-                drop cap at the size the editor's Style menu promised. Every OTHER record type on the
-                site (news, people, projects, research, events) got all of it. A reader moving from an
-                article to a craft record was reading two differently-set publications.
-
-              ⚠ THE WRAPPER DOES NOT DISTURB THIS PAGE'S LAYOUT, WHICH IS THE THING WORTH CHECKING ON A
-                PAGE THAT ALSO CARRIES A MAP, A 3D ARTEFACT VIEWER AND COMPARISON SLIDERS. Three
-                reasons, all structural rather than hopeful:
-                  • `ProseArticle` renders ONE `<div>` carrying `prose-measure` + `ts-measure-*`. That
-                    is the same constraint the `prose-measure` on `RichText` used to apply — the class
-                    is literally included by `typesetMeasureClassName` — so the column's width is
-                    unchanged for a site on the default Standard measure, and follows Settings for one
-                    that has changed it.
-                  • It is deliberately NOT centred (see its header), so the left edge stays where it
-                    was and nothing shifts against the `18rem` sidebar in the grid above.
-                  • The map, the artefact viewer and the before/after sliders are SIBLINGS of this
-                    block, further down the same column — not children of it. Nothing they do is
-                    inherited from a box they are not inside. (The `ts-*` classes work by setting custom
-                    properties, which DO inherit, so this mattered enough to check rather than assume.)
-
-              ⚠ THE FALLBACK STAYS OUTSIDE THE COMPONENT rather than becoming its `fallback` prop, and
-                that is deliberate too: `ProseArticle` returns a bare fallback with NO column wrapper
-                when a record has neither a body nor children, so handing it this sentence would drop
-                the `prose-measure` and set an apology at the full width of the column. `hasBody` is
-                also read once above and answers this branch and the parser question together.
-              ══════════════════════════════════════════════════════════════════════════════════════
-            */}
+      <section className="ds-band" aria-labelledby="craft-title">
+        <div className="ds-wrap ds-grid is-top">
+          <div className="ds-c7 ds-stack ds-g40">
             {hasBody ? (
-              <Reveal as="section" className="min-w-0">
-                <ProseArticle value={craft.body} />
-              </Reveal>
-            ) : (
-              <p className="prose-measure text-base leading-relaxed text-ink-500">
-                No description has been written for this craft yet. The details beside this note are
-                everything the archive currently records.
-              </p>
-            )}
-
-            {craft.materials.length > 0 || craft.techniques.length > 0 ? (
-              <Reveal as="section" className="mt-12 flex flex-col gap-6">
-                <h2 className="display-title text-2xl">Materials and techniques</h2>
-
-                {craft.materials.length > 0 ? (
-                  <div>
-                    <h3 className="field-label">Materials</h3>
-                    <TagList
-                      tags={craft.materials.map((material) => ({
-                        label: material,
-                        /**
-                         * ⚠ THE LABEL IS THE STORED SPELLING; THE LINK CARRIES ITS SLUG.
-                         *
-                         * `Craft.materials` and `Craft.techniques` are free text, so "Natural indigo"
-                         * is stored exactly as an editor typed it. The explorer keys its facets by
-                         * `slugify(value)` and maps a slug back to every spelling that produces it, so
-                         * a raw spelling in the query string matches nothing at all — and because the
-                         * explorer decides it is "filtering" from the parameter rather than from the
-                         * clause it managed to build, the reader would be shown the entire archive
-                         * under a heading claiming it was narrowed. The region and school chips above
-                         * already pass a `.slug`; these two are the same link with a different key.
-                         */
-                        href: `${EXPLORER_PATH}?material=${encodeURIComponent(slugify(material))}`
-                      }))}
-                      label="Materials"
-                      className="mt-2"
-                    />
-                  </div>
-                ) : null}
-
-                {craft.techniques.length > 0 ? (
-                  <div>
-                    <h3 className="field-label">Techniques</h3>
-                    <TagList
-                      tags={craft.techniques.map((technique) => ({
-                        label: technique,
-                        // Slugged for the same reason as the materials above.
-                        href: `${EXPLORER_PATH}?technique=${encodeURIComponent(slugify(technique))}`
-                      }))}
-                      label="Techniques"
-                      className="mt-2"
-                    />
-                  </div>
-                ) : null}
-              </Reveal>
-            ) : null}
-
-            {pairs.length > 0 ? (
-              <section className="mt-16">
-                <SectionHeading
-                  title="Before and after conservation"
-                  description="Drag the handle, or use the arrow keys, to move between the two states. Both are photographs of the same object."
-                  className="mb-8"
-                />
-
-                <div className="flex flex-col gap-10">
-                  {pairs.map((pair) => (
-                    <BeforeAfterSlider
-                      key={`${pair.before.id}-${pair.after.id}`}
-                      before={pair.before.item}
-                      after={pair.after.item}
-                      caption={pair.after.caption ?? pair.before.caption ?? undefined}
-                      sizes="(min-width: 1024px) 46rem, 100vw"
-                    />
-                  ))}
-                </div>
-              </section>
+              <div {...voiceOf(locale, true)}>
+                <RichText value={doc} variant="ds" strings={richTextStrings(locale, messages)} />
+              </div>
             ) : null}
 
             {singles.length > 0 ? (
-              <section className="mt-16">
-                <SectionHeading
-                  title="Gallery"
-                  description={`${singles.length} ${singles.length === 1 ? "photograph" : "photographs"} from the archive. Open one to see it full screen.`}
-                  className="mb-8"
-                />
-
+              <section className="ds-stack ds-g20" aria-labelledby="craft-photographs">
+                <div className="ds-stack ds-g8">
+                  <p className="ds-eyebrow" lang={lang("craft.photographs.eyebrow")}>
+                    {t.photographs.eyebrow}
+                  </p>
+                  <h2 id="craft-photographs" className="ds-h3" lang={lang("craft.photographs.title")}>
+                    {t.photographs.title}
+                  </h2>
+                </div>
                 <MediaLightboxProvider
                   items={singles.map((placement) => placement.item)}
-                  label={craft.name}
+                  label={name}
+                  strings={{ ...messages.shared.lightbox, lang: lang("shared.lightbox.viewer") }}
                 >
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <ul className={singles.length > 2 ? "ds-strip is-wrap ds-craft-strip" : "ds-strip ds-craft-strip"}>
                     {singles.map((placement, index) => {
-                      const alt = mediaAlt(placement.item);
+                      const described = mediaAlt(placement.item)?.trim() || placement.caption?.trim() || "";
+                      const label = described
+                        ? fill(t.photographs.openImageDescribed, { n: count(index + 1), count: count(singles.length), text: described })
+                        : fill(t.photographs.openImage, { n: count(index + 1), count: count(singles.length) });
                       return (
-                        <figure key={placement.id} className="min-w-0">
-                          <div className="relative">
+                        <li key={placement.id} className="ds-media ds-a43">
+                          <div className="absolute inset-0">
                             <MediaImage
                               media={placement.item}
                               picture={placement.picture}
-                              aspect="4 / 3"
-                              rounded="lg"
-                              sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 92vw"
-                              className="border border-line-200"
-                            />
-                            {/*
-                              THE TRIGGER IS DECLARED AFTER THE PICTURE. MediaImage renders a
-                              `position: relative` frame, and positioned elements paint in DOM order
-                              with no z-index anywhere on this page (contract §6) — an overlay before
-                              it would sit under the photograph and swallow nothing.
-                            */}
-                            <LightboxTrigger
-                              index={index}
-                              label={`Open image ${index + 1} of ${singles.length} full screen${alt ? `: ${alt}` : ""}`}
-                              className="absolute inset-0"
+                              alt={described || fill(t.photographs.alt, { name, n: count(index + 1) })}
+                              aspect="none"
+                              rounded="none"
+                              sizes="(min-width: 701px) 240px, 50vw"
+                              className="h-full w-full"
                             />
                           </div>
-
-                          {placement.caption ? (
-                            <figcaption className="mt-2 text-sm leading-relaxed text-ink-500">
-                              {placement.caption}
-                            </figcaption>
-                          ) : null}
-                        </figure>
+                          <LightboxTrigger index={index} label={label} className="absolute inset-0 h-full w-full" />
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 </MediaLightboxProvider>
               </section>
             ) : null}
 
-            {films.length > 0 ? (
-              /*
-                The films recorded for this craft, played rather than drawn.
-
-                ⚠ A SECTION OF THEIR OWN RATHER THAN TILES IN THE WALL ABOVE. That wall is a lightbox: a
-                press opens the photograph full screen, and a film has controls of its own that the
-                overlay trigger would swallow. It also keeps a film out of the before-and-after pairing
-                — see the split above.
-
-                ⚠ A RECORDED FILM HAS NO SETTINGS SCREEN, so it gets `attachedFilmSettings()` —
-                the block defaults with autoplay TURNED OFF, named once in lib/media/video.ts: it starts
-                when the reader presses play, and pauses when they scroll past.
-              */
-              <section className="mt-16">
-                <SectionHeading
-                  title={films.length === 1 ? "Video" : "Videos"}
-                  description={
-                    films.length === 1
-                      ? "A recording from the archive."
-                      : `${films.length} recordings from the archive.`
-                  }
-                  className="mb-8"
-                />
-
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  {films.map((placement) => {
-                    const caption = placement.caption?.trim() ?? "";
-                    return (
-                      <figure key={placement.id} className="min-w-0">
-                        <VideoPlayer
-                          src={publicObjectUrl(placement.item.objectKey)}
-                          title={caption || mediaAlt(placement.item) || `Video of ${craft.name}`}
-                          settings={attachedFilmSettings()}
-                        />
-                        {caption ? (
-                          <figcaption className="mt-2 text-sm leading-relaxed text-ink-500">
-                            {caption}
-                          </figcaption>
-                        ) : null}
-                      </figure>
-                    );
-                  })}
+            {pairs.length > 0 ? (
+              <section className="ds-stack ds-g20" aria-labelledby="craft-restoration">
+                <div className="ds-stack ds-g8">
+                  <p className="ds-eyebrow" lang={lang("craft.restoration.eyebrow")}>
+                    {t.restoration.eyebrow}
+                  </p>
+                  <h2 id="craft-restoration" className="ds-h3" lang={lang("craft.restoration.title")}>
+                    {t.restoration.title}
+                  </h2>
                 </div>
+                {pairs.map((pair) => (
+                  <BeforeAfterSlider
+                    key={`${pair.before.id}-${pair.after.id}`}
+                    before={pair.before.item}
+                    after={pair.after.item}
+                    beforeLabel={t.restoration.before}
+                    afterLabel={t.restoration.after}
+                    caption={pair.after.caption ?? pair.before.caption ?? undefined}
+                  />
+                ))}
               </section>
             ) : null}
 
-            {/* Rendered ONLY when a model is recorded. Never an empty canvas (Artifact3D's header). */}
+            {films.length > 0 ? (
+              <section className="ds-stack ds-g20" aria-labelledby="craft-films">
+                <h2 id="craft-films" className="ds-h3" lang={lang("craft.films.title")}>
+                  {t.films.title}
+                </h2>
+                {films.map((placement) => {
+                  const caption = placement.caption?.trim() ?? "";
+                  return (
+                    <figure key={placement.id} className="ds-stack ds-g8">
+                      <VideoPlayer
+                        src={publicObjectUrl(placement.item.objectKey)}
+                        title={caption || mediaAlt(placement.item) || fill(t.films.filmOf, { name })}
+                        settings={attachedFilmSettings()}
+                      />
+                      {caption ? (
+                        <figcaption className="ds-meta" lang={english}>
+                          {caption}
+                        </figcaption>
+                      ) : null}
+                    </figure>
+                  );
+                })}
+              </section>
+            ) : null}
+
             {craft.modelObjectKey ? (
-              <section className="mt-16">
-                <SectionHeading
-                  title="The artefact in three dimensions"
-                  className="mb-8"
-                />
-                <Artifact3D objectKey={craft.modelObjectKey} title={craft.name} />
+              <section className="ds-stack ds-g20" aria-labelledby="craft-model">
+                <div className="ds-stack ds-g8">
+                  <p className="ds-eyebrow" lang={lang("craft.model.eyebrow")}>
+                    {t.model.eyebrow}
+                  </p>
+                  <h2 id="craft-model" className="ds-h3" lang={lang("craft.model.title")}>
+                    {t.model.title}
+                  </h2>
+                </div>
+                <Artifact3D objectKey={craft.modelObjectKey} title={name} />
               </section>
             ) : null}
           </div>
 
-          <aside className="min-w-0">
-            <div className="lg:sticky lg:top-24">
-              {hasVisibleDefinitions(facts) ? (
-                <div className="rounded-lg border border-line-200 bg-surface-50 p-6">
-                  <h2 className="display-title text-lg">Details</h2>
-                  <DefinitionList items={facts} className="mt-4" />
-                </div>
-              ) : (
-                <div className="rounded-lg border border-dashed border-line-200 bg-surface-50 p-6">
-                  <h2 className="display-title text-lg">Details</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-500">
-                    No region, school or date has been recorded against this craft yet.
-                  </p>
-                </div>
-              )}
-
-              {craft.school?.description ? (
-                <div className="mt-6 rounded-lg border border-line-200 bg-card p-6">
-                  <h2 className="field-label flex items-center gap-1.5">
-                    <Layers aria-hidden="true" className="h-3.5 w-3.5" />
-                    {craft.school.name}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-700">
-                    {craft.school.description}
-                  </p>
-                </div>
-              ) : null}
-            </div>
+          <aside className="ds-c5 ds-side">
+            {scienceHref ? (
+              <a className="ds-sci" href={scienceHref} target="_blank" rel="noopener">
+                <span className="ds-ring">
+                  <FlaskConical aria-hidden="true" className="ds-ic" />
+                </span>
+                <span className="ds-stack ds-g4 ds-grow">
+                  <span className="ds-eyebrow is-plain">{t.science.name}</span>
+                  <span className="ds-h4" lang={lang("craft.science.title")}>
+                    {fill(t.science.title, { name })}
+                  </span>
+                  <span className="ds-small" lang={lang("craft.science.text")}>
+                    {t.science.text}
+                  </span>
+                </span>
+                <ArrowUpRight aria-hidden="true" className="ds-ic ds-flip" />
+                <span className="ds-sr" lang={lang("shared.blocks.opensInNewTab")}>
+                  {messages.shared.blocks.opensInNewTab}
+                </span>
+              </a>
+            ) : null}
+            {rows.length > 0 ? (
+              <div className="ds-card ds-pad ds-stack ds-g20">
+                <h2 className="ds-eyebrow" lang={lang("craft.record.heading")}>
+                  {t.record.heading}
+                </h2>
+                <dl className="ds-kv">
+                  {rows.map((row) => (
+                    <Fragment key={row.key}>
+                      <dt lang={lang(row.termKey)}>{row.term}</dt>
+                      <dd>{row.value}</dd>
+                    </Fragment>
+                  ))}
+                </dl>
+              </div>
+            ) : null}
+            {craft.school?.description ? (
+              <div className="ds-card ds-pad ds-stack ds-g8">
+                <h2 className="ds-eyebrow" lang={lang("craft.lineageAbout")}>
+                  {t.lineageAbout}
+                </h2>
+                <p className="ds-h4" lang={english}>
+                  {craft.school.name}
+                </p>
+                <p className="ds-p ds-muted" lang={english}>
+                  {craft.school.description}
+                </p>
+              </div>
+            ) : null}
           </aside>
         </div>
+      </section>
 
-        {/*
-          Rendered unconditionally: `RelatedContent` returns null when there is nothing to relate, so a
-          craft with no neighbours ends on its own last section rather than under a "Related crafts"
-          heading with an apology beneath it.
-        */}
-        <RelatedContent
-          className="mt-20"
-          heading="Related crafts"
-          description={`Other published crafts that share ${relatedBasis} with this one.`}
-          items={relatedItems}
-          more={
-            relatedTruncated
-              ? {
-                  note: `More than these ${RELATED_LIMIT} crafts are connected to this one.`,
-                  ...relatedMoreTarget
-                }
-              : undefined
-          }
-        />
-      </div>
+      {related.length > 0 ? (
+        <section className="ds-band is-tint" aria-labelledby="craft-related">
+          <div className="ds-wrap">
+            <div className="ds-sec-head">
+              <div className="ds-stack ds-g16">
+                <p className="ds-eyebrow" lang={lang("craft.related.eyebrow")}>
+                  {t.related.eyebrow}
+                </p>
+                <h2 id="craft-related" className="ds-h2" lang={lang("craft.related.title")}>
+                  {t.related.title}
+                </h2>
+              </div>
+              <Link className="ds-btn is-gho" href={explorerHref} lang={lang("craft.related.explorer")}>
+                {t.related.explorer}
+              </Link>
+            </div>
+            <ul className="ds-ce-list">
+              {related.map((row, index) => {
+                const entry = translateRecord(book, row, ["name"] as const);
+                const rowChain = chainOf(row.regionId, byId);
+                const rowRegion = rowChain.find(isState) ?? rowChain.find((region) => !isCountry(region)) ?? null;
+                const rowPlace = rowRegion ? regionName(rowRegion) : null;
+                return (
+                  <li key={row.id}>
+                    <Link className="ds-crow" href={localizeHref(`${EXPLORER_PATH}/${row.slug}`, locale)}>
+                      {row.cover ? (
+                        <span className="ds-media" aria-hidden="true">
+                          <span className="absolute inset-0">
+                            <MediaImage
+                              media={row.cover}
+                              picture={pictureFromMap(row.coverId, relatedFramings[index] ?? null, withBaseAsset(framingMedia, row.coverId, row.cover))}
+                              alt=""
+                              aspect="none"
+                              rounded="none"
+                              sizes="72px"
+                              className="h-full w-full"
+                            />
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="ds-ini" aria-hidden="true">
+                          {initialOf(entry.value.name, locale)}
+                        </span>
+                      )}
+                      <span className="ds-stack ds-g8">
+                        <span className="ds-nm" {...voiceOf(locale, !entry.translated)}>
+                          {entry.value.name}
+                        </span>
+                        {rowPlace ? (
+                          <span className="ds-meta ds-row ds-g8">
+                            <MapPin aria-hidden="true" className="ds-ic is-sm" />
+                            <span lang={rowPlace.lang}>{rowPlace.name}</span>
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }
