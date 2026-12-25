@@ -20,7 +20,64 @@ export const en = {
     title: "Craft Explorer",
     description:
       "Every craft tradition the Centre has recorded, on a map and in a list. Pick a marker to find its entry; narrow the archive by region, school, material, technique or period.",
-    breadcrumb: "Craft Explorer"
+    breadcrumb: "Craft Explorer",
+    deck: "Every craft the Centre has recorded, on a map and in a list."
+  },
+  facts: {
+    crafts: "Crafts",
+    states: "States",
+    families: "Families"
+  },
+  atlas: {
+    alt: {
+      one: "Map of India with {count} documented craft marked",
+      other: "Map of India with {count} documented crafts marked"
+    },
+    altPlain: "Map of India",
+    craft: "Documented craft",
+    centre: "The Centre",
+    centreName: "IIT Kharagpur",
+    group: "{place} · {count}",
+    pinGroup: "{place}: {names}"
+  },
+  search: {
+    label: "Search the archive",
+    placeholder: "Search crafts, places or materials",
+    submit: "Search"
+  },
+  toolbar: {
+    label: "Filter the archive",
+    family: "Family",
+    familyAll: "All",
+    state: "State",
+    stateAll: "All states",
+    alsoFiltering: "Also filtering by",
+    period: "{from} to {to}"
+  },
+  showingAll: {
+    one: "Showing {count} craft",
+    other: "Showing all {count} crafts"
+  },
+  showingRange: "Showing {first}–{last} of {count} crafts",
+  archiveEmpty: {
+    title: "Crafts appear here as they are recorded",
+    text: "Each one joins the map at its place, and the list by family and state."
+  },
+  view: {
+    label: "View",
+    list: "List",
+    map: "Map"
+  },
+  family: {
+    textile: { short: "Textile", title: "Textile-based crafts" },
+    metal: { short: "Metal", title: "Metal crafts" },
+    stone: { short: "Stone", title: "Stone crafts" },
+    wood: { short: "Wood", title: "Wood crafts" },
+    leather: { short: "Leather", title: "Leather crafts" },
+    "natural-fibre": { short: "Natural fibre", title: "Natural fibre and grass crafts" },
+    mud: { short: "Mud", title: "Mud-based crafts" },
+    paper: { short: "Paper", title: "Paper crafts" },
+    miscellaneous: { short: "Miscellaneous", title: "Miscellaneous crafts" }
   },
   facetNotes: {
     scanned:

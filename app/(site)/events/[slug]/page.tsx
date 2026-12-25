@@ -638,7 +638,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 </h2>
               </div>
             </div>
-            <MediaLightboxProvider items={gallery} label={event.title}>
+            <MediaLightboxProvider
+              items={gallery}
+              label={event.title}
+              strings={{ ...messages.shared.lightbox, lang: lang("shared.lightbox.viewer") }}
+            >
               <ul className={gallery.length > 4 ? "ds-strip is-wrap" : "ds-strip"}>
                 {gallery.map((item, index) => {
                   const described = item.altText?.trim() || item.caption?.trim() || "";
