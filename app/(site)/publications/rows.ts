@@ -2,9 +2,11 @@ import { or, type CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
 import type { PublicationRowData } from "@/components/site/ds/PublicationRow";
 import { publicationDisplayVenue } from "@/lib/citation";
+import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fullAuthorList } from "@/lib/publications/authors";
 import type { Locale } from "@/lib/i18n/locales";
 import { safeExternalHref } from "@/lib/safe-href";
 
@@ -31,9 +33,25 @@ export const publicationRowSelect = db.orm.public.Publication.fragment((publicat
       "pdfFileId"
     )
     .include("researchArea", (area) => area.select("id", "slug", "title", "summary"))
+    .include("authors", (authors) =>
+      authors
+        .where((author) => author.person.some({ ...liveStatusWhere(), isVisible: true }))
+        .orderBy((author) => author.position.asc())
+        .select("position")
+        .include("person", (person) => person.select("slug", "name"))
+    )
 );
 
 type ListRow = CollectionRowOf<ReturnType<typeof publicationRowSelect>>;
+
+function authorsOf(row: ListRow): { name: string; slug: string | null }[] {
+  const centre = row.authors.flatMap((author) => (author.person ? [author.person] : []));
+  const { authors, unplaced } = fullAuthorList(row.authorLine, centre);
+  return [...authors, ...unplaced.map((person) => ({ name: person.name, person }))].map((author) => ({
+    name: author.name,
+    slug: author.person?.slug ?? null
+  }));
+}
 
 export async function publicationRows(locale: Locale, rows: readonly ListRow[]): Promise<PublicationRowData[]> {
   const wanted = [...new Set(rows.flatMap((row) => (row.pdfFileId ? [row.pdfFileId] : [])))];
@@ -65,7 +83,7 @@ export async function publicationRows(locale: Locale, rows: readonly ListRow[]):
       slug: row.slug,
       kind: row.kind,
       title: row.title,
-      authorLine: row.authorLine,
+      authors: authorsOf(row),
       venue: publicationDisplayVenue(row),
       year: row.year,
       area: row.researchArea ? areaById.get(row.researchArea.id) ?? null : null,

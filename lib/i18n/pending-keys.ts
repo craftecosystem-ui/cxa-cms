@@ -126,7 +126,6 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "publications.bibtexFirst",
   "publications.allHeading",
   "publications.yearCount",
-  "publications.others",
   "publications.cite",
   "publications.citeLabel",
   "publications.pdf",

@@ -4,6 +4,7 @@
   :root {
     --ds-sans: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
     --ds-serif: var(--font-fraunces), Georgia, Cambria, serif;
+    --ds-serif-italic: var(--font-fraunces-italic, var(--ds-serif));
     --ds-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
     --ds-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -51,6 +52,7 @@
   html[data-script] body {
     --ds-sans: var(--font-sans);
     --ds-serif: var(--font-fraunces);
+    --ds-serif-italic: var(--font-fraunces);
     --ds-mono: var(--font-jetbrains-mono);
   }
 
@@ -266,7 +268,7 @@
 
   .ds-deck {
     margin: 0;
-    font: italic 400 1.625rem/1.42 var(--ds-serif);
+    font: italic 400 1.625rem/1.42 var(--ds-serif-italic);
     color: var(--ds-ink2);
     text-wrap: pretty;
   }
@@ -1301,7 +1303,7 @@
   .ds-prose blockquote {
     margin: 36px 0;
     padding: 0;
-    font: italic 400 1.75rem/1.42 var(--ds-serif);
+    font: italic 400 1.75rem/1.42 var(--ds-serif-italic);
     color: var(--ds-ink);
   }
 
@@ -1545,6 +1547,21 @@
 
   .ds-pub-act {
     justify-content: flex-end;
+  }
+
+  .ds-pub-authors {
+    font-size: 0.84375rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .ds-pub-authors a {
+    color: var(--ds-act);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--ds-act) 40%, transparent);
   }
 
   .ds-year + .ds-year {

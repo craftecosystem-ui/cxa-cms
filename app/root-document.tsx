@@ -36,7 +36,7 @@ import { siteName } from "@/lib/site-name";
  * OFL or Apache-2.0. `lib/typography/fonts.ts` is the generated manifest and the one place a face is
  * *described* — what it is for, what its licence is, whether it has a real italic.
  *
- * `display: "swap"` on all of them but Fraunces: the fallback shows immediately and swaps when the face arrives.
+ * `display: "swap"` on all of them: the fallback shows immediately and swaps when the face arrives.
  * For text-heavy pages that is the right trade — invisible text for three seconds is worse than one
  * reflow, and `adjustFontFallback` below keeps the reflow small.
  *
@@ -169,10 +169,19 @@ const fraunces = localFont({
     { path: "../fonts/fraunces-latin-var-italic.woff2", weight: "100 900", style: "italic" }
   ],
   variable: "--font-fraunces",
-  display: "optional",
+  display: "swap",
   preload: false,
-  adjustFontFallback: "Times New Roman",
-  fallback: ["ui-serif", "Georgia", "Cambria", "serif"]
+  adjustFontFallback: false,
+  fallback: ["FrauncesFallback", "FrauncesFallbackNoto", "ui-serif", "Georgia", "Cambria", "serif"]
+});
+
+const frauncesItalic = localFont({
+  src: [{ path: "../fonts/fraunces-latin-var-italic.woff2", weight: "100 900", style: "italic" }],
+  variable: "--font-fraunces-italic",
+  display: "swap",
+  preload: true,
+  adjustFontFallback: false,
+  fallback: ["FrauncesFallback", "FrauncesFallbackNoto", "Georgia", "Cambria", "serif"]
 });
 
 const playfair = localFont({
@@ -270,7 +279,7 @@ const TYPE_LIBRARY = [
  * language root layout imports, so an English or studio page carries none of their `@font-face`
  * rules and none of their classes; that layout passes them in as `extraClassName`.
  */
-const fontVariableClasses = TYPE_LIBRARY.map((face) => face.variable).join(" ");
+const fontVariableClasses = [...TYPE_LIBRARY, frauncesItalic].map((face) => face.variable).join(" ");
 
 export async function rootMetadata(): Promise<Metadata> {
   const url = siteUrl();
