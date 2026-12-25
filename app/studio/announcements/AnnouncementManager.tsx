@@ -16,7 +16,7 @@
  *
  * ⚠ ONLY ONE BAND IS EVER DRAWN, AND THE RULE IS "THE MOST RECENTLY WRITTEN ONE WINS". That rule is
  * implemented TWICE: here, in `showingRows` below, and in components/site/AnnouncementBar.tsx as
- * `orderBy: { createdAt: "desc" }` on a `findFirst`. It has to be duplicated — one half is a client
+ * `.orderBy((row) => row.createdAt.desc())` read with `.first()`. It has to be duplicated — one half is a client
  * component and the other is a database query — and the two must agree, or this screen will promise one
  * thing and the site will show another. If the rule changes, change both.
  *

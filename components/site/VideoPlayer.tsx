@@ -74,7 +74,7 @@ export interface VideoPlayerProps {
   /**
    * The stored content type, where the caller has it.
    *
-   * Optional because `MEDIA_IMAGE_SELECT` deliberately does not fetch `mimeType` (see its header), so
+   * Optional because `MEDIA_IMAGE` deliberately does not fetch `mimeType` (lib/media/select.ts), so
    * most callers cannot supply one. With it the browser can refuse an unplayable container before
    * fetching a byte; without it, it sniffs.
    */

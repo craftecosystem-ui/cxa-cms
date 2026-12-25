@@ -44,7 +44,7 @@
  * ⚠ `npm run leak-check` CANNOT SEE THESE ROUTES. It fetches public URLs and greps the returned HTML
  * for its canary string; these five return a PNG, and no grep will ever find a draft title that has
  * been rasterised into pixels. So the publication filter in each route is held by review alone — which
- * is why every one of them spreads the SAME `liveStatusWhere()` / `livePublishableWhere()` the page
+ * is why every one of them uses the SAME `liveStatusWhere()` / `livePublishable()` the page
  * beside it uses, including the `isVisible` clause on a person, and never a hand-rolled `status`
  * comparison.
  */

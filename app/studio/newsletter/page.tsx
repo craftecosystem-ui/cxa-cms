@@ -31,12 +31,6 @@ export const metadata: Metadata = { title: "Newsletter issues" };
 
 const LIST_LIMIT = 100;
 
-/**
- * `designedIssueProblem` still takes Prisma 7's `JsonValue`, whose arrays are mutable; a Prisma 8 row types
- * the same JSON as readonly. The cast changes nothing at runtime and goes when that signature moves.
- */
-type DesignedIssue = Parameters<typeof designedIssueProblem>[0];
-
 export default async function StudioNewsletterPage() {
   const user = await requireStudioCapability(
     canAuthor,
@@ -61,10 +55,7 @@ export default async function StudioNewsletterPage() {
           async (issue) =>
             [
               issue.id,
-              await designedIssueProblem({
-                template: issue.template,
-                templateData: issue.templateData as DesignedIssue["templateData"]
-              })
+              await designedIssueProblem({ template: issue.template, templateData: issue.templateData })
             ] as const
         )
     )

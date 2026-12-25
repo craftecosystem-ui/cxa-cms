@@ -152,22 +152,12 @@ export function parseStudioJson<S extends z.ZodType>(
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Prisma's error code, read structurally.
+ * The SQLSTATE of a database error, read structurally, through any `cause` it is wrapped in: a failure at
+ * COMMIT reaches the caller as `RUNTIME.TRANSACTION_COMMIT_FAILED` with the driver's error underneath.
  *
- * `instanceof Prisma.PrismaClientKnownRequestError` would mean importing the client as a VALUE purely to
- * name a class, and it fails silently if two copies of the client are ever resolved. The code string is
- * the stable half of the contract. Same approach as app/api/public/events/[slug]/register/route.ts.
- */
-export function prismaErrorCode(error: unknown): string | null {
-  if (typeof error !== "object" || error === null) return null;
-  const code = (error as { code?: unknown }).code;
-  return typeof code === "string" ? code : null;
-}
-
-/**
- * The SQLSTATE of a Prisma 8 database error, read the same structural way, through any `cause` it is
- * wrapped in: a failure at COMMIT reaches the caller as `RUNTIME.TRANSACTION_COMMIT_FAILED` with the
- * driver's error underneath.
+ * Structurally rather than with `instanceof`, which would mean importing the client as a VALUE purely to
+ * name a class, and fails silently if two copies of it are ever resolved. The SQLSTATE is the stable half
+ * of the contract.
  */
 export function sqlState(error: unknown): string | null {
   for (let current = error, depth = 0; typeof current === "object" && current !== null && depth < 5; depth += 1) {
@@ -178,18 +168,18 @@ export function sqlState(error: unknown): string | null {
   return null;
 }
 
-/** A unique index refused the write: `P2002` from Prisma 7, SQLSTATE 23505 from Prisma 8. */
+/** A unique index refused the write: SQLSTATE 23505 (Prisma 7 called it `P2002`). */
 export function isUniqueViolation(error: unknown): boolean {
-  return prismaErrorCode(error) === "P2002" || sqlState(error) === "23505";
+  return sqlState(error) === "23505";
 }
 
 /**
- * A write conflict or deadlock: `P2034` from Prisma 7, SQLSTATE 40001 (serialization failure) or 40P01
- * (deadlock) from Prisma 8. Retryable exactly once; see the registrations route.
+ * A write conflict or deadlock: SQLSTATE 40001 (serialization failure) or 40P01 (deadlock), which Prisma 7
+ * called `P2034`. Retryable exactly once; see the registrations route.
  */
 export function isWriteConflict(error: unknown): boolean {
   const state = sqlState(error);
-  return prismaErrorCode(error) === "P2034" || state === "40001" || state === "40P01";
+  return state === "40001" || state === "40P01";
 }
 
 /**
@@ -449,7 +439,7 @@ export const listQuerySchema = z.object({
     .max(MAX_PAGE_SIZE, `Ask for at most ${MAX_PAGE_SIZE} rows at a time.`)
     .optional(),
   q: z.string().trim().max(160, "That search is too long. Try fewer words.").default(""),
-  /** A key from the route's own allowlist. Resolved by `resolveSort`, never used as a column directly. */
+  /** A key from the route's own allowlist. Resolved by `sortBy`, never used as a column directly. */
   sort: z.string().trim().max(40).default(""),
   order: z.enum(["asc", "desc"]).default("desc"),
   status: statusFilterSchema,
@@ -474,8 +464,10 @@ export function pageWindow(query: { page: number; pageSize: number; limit?: numb
   return { page: query.page, pageSize, skip: (query.page - 1) * pageSize, take: pageSize };
 }
 
+type ListCondition = Condition<Contract>;
+
 /**
- * Turn a sort key from the wire into a Prisma `orderBy`.
+ * Turn a sort key from the wire into items for `.orderBy(...)`.
  *
  * TWO things this does that a hand-rolled `orderBy` in a route forgets:
  *
@@ -488,45 +480,6 @@ export function pageWindow(query: { page: number; pageSize: number; limit?: numb
  *
  * An UNKNOWN key falls back silently rather than failing: a bookmarked list from a release where "author"
  * was sortable should still render, and a 422 about a sort key nobody typed is not actionable.
- */
-export function resolveSort(
-  query: { sort: string; order: "asc" | "desc" },
-  allowed: Readonly<Record<string, string>>,
-  fallbackKey: string
-): Record<string, "asc" | "desc">[] {
-  const column = allowed[query.sort] ?? allowed[fallbackKey] ?? "id";
-  const orderBy: Record<string, "asc" | "desc">[] = [{ [column]: query.order }];
-  if (column !== "id") orderBy.push({ id: query.order });
-  return orderBy;
-}
-
-/**
- * A case-insensitive "contains" across several columns.
- *
- * ⚠ RETURNS AN `OR`, so it must never be spread into an object that already has one — the second wins
- * and the first vanishes. Where a query already carries an `OR` (anything from `livePublishableWhere()`),
- * nest both under `AND: [...]`.
- */
-export function textSearchWhere(q: string, fields: readonly string[]): Record<string, unknown> {
-  const term = q.trim();
-  if (term.length === 0 || fields.length === 0) return {};
-  return {
-    OR: fields.map((field) => ({ [field]: { contains: term, mode: "insensitive" } }))
-  };
-}
-
-/** The soft-delete half of a list's `where`, from `bin`. */
-export function binWhere(bin: "exclude" | "only" | "include"): Record<string, unknown> {
-  if (bin === "only") return { deletedAt: { not: null } };
-  if (bin === "include") return {};
-  return { deletedAt: null };
-}
-
-type ListCondition = Condition<Contract>;
-
-/**
- * `resolveSort` for Prisma 8: the same allowlist, the same fallback and the same `id` tiebreaker, as
- * items for `.orderBy(...)`.
  *
  * `allowed` maps a wire key to a column of the model, and must be typed by its literal column names
  * (`{ title: "title", updated: "updatedAt" } as const`), so a key that names no column does not compile.
@@ -545,8 +498,8 @@ export function sortBy<const Column extends string>(
 }
 
 /**
- * `textSearchWhere` for Prisma 8: a case-insensitive "contains" across several columns, as ONE condition
- * for `.where(...)`. An empty search matches every row.
+ * A case-insensitive "contains" across several columns, as ONE condition for `.where(...)`. An empty
+ * search matches every row.
  *
  * It is ANDed with the query's other `.where(...)` calls, so the `OR` it holds cannot replace another
  * filter's the way a spread `OR` did. The term is escaped (`contains` from lib/sql.ts), as Prisma 7's
@@ -558,7 +511,7 @@ export function textSearch<const Field extends string>(q: string, fields: readon
     term.length === 0 || fields.length === 0 ? all() : or(...fields.map((field) => row[field].ilike(contains(term))));
 }
 
-/** `binWhere` for Prisma 8: the soft-delete half of a list's filter, from `bin`. */
+/** The soft-delete half of a list's filter, from `bin`. */
 export function binFilter(bin: "exclude" | "only" | "include") {
   return (row: { readonly deletedAt: { isNull(): ListCondition; isNotNull(): ListCondition } }) =>
     bin === "only" ? row.deletedAt.isNotNull() : bin === "include" ? all() : row.deletedAt.isNull();
@@ -1352,7 +1305,7 @@ export function publishTransition(
   }
 
   // Publishing now, over the top of a schedule that has not fired. The row is live the moment the status
-  // says PUBLISHED (livePublishableWhere ignores `publishAt` for a published row), so leaving a future
+  // says PUBLISHED (livePublishable ignores `publishAt` for a published row), so leaving a future
   // date behind would make the studio's own "Scheduled for 4 June" sentence a lie about a live page.
   if (schedulable && status === "PUBLISHED" && publishAt && publishAt.getTime() > now.getTime()) {
     decision.publishAt = null;

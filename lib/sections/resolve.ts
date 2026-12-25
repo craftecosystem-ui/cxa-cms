@@ -73,7 +73,7 @@ import {
  * `total` IS RETURNED FOR THE SAME REASON. Every showcase carries a `limit` whose help text promises
  * "where there are more, the block says how many, so a shortened list never reads as the whole list"
  * (contract §1.6). A renderer cannot keep that promise without knowing how many rows matched, so
- * every automatic group runs a `count` beside its `findMany`.
+ * every automatic group runs a count beside its read.
  *
  * ONE BATCH, NOT ONE QUERY PER BLOCK
  *
@@ -970,8 +970,8 @@ function addShowcaseJobs<F, R, T extends { id: string }>(
  * renderer; it never becomes a blank gap.
  */
 /**
- * The columns of a `PageSection` the resolver reads. Structural, so a stored row from either client,
- * a draft being previewed and the studio's one-block probe all satisfy it as they are.
+ * The columns of a `PageSection` the resolver reads. Structural, so a stored row, a draft being
+ * previewed and the studio's one-block probe all satisfy it as they are.
  */
 export interface ResolvableSection {
   id: string;
@@ -1550,7 +1550,7 @@ function personSource(): EntitySource<PersonFilter, PersonRow, PersonRow> {
  * gets the portrait rather than a hole.
  *
  * ⚠ IT SPELLS `mediaSelect` RATHER THAN CALLING `framingAssets`. `out.media` promises `MediaRow`, which is
- * `MEDIA_IMAGE_SELECT` plus the `fileName` and `byteSize` the document block reads; the rows
+ * `MEDIA_IMAGE` plus the `fileName` and `byteSize` the document block reads; the rows
  * `lib/media/framing.ts` returns are narrower, so writing them here would be the same silent loss of
  * columns that lib/media/select.ts exists to prevent.
  * ══════════════════════════════════════════════════════════════════════════════════════════════

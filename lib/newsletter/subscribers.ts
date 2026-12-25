@@ -10,10 +10,10 @@ import type { Contract } from "@/prisma/contract.d";
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * ⚠ `liveSubscriberWhere()` IS A **THIRD** FILTER OF THE KIND lib/content.ts DESCRIBES, AND IT IS
- *   HERE RATHER THAN THERE FOR THE SAME REASON `activeAnnouncementWhere()` IS IN lib/announcements.ts.
+ *   HERE RATHER THAN THERE FOR THE SAME REASON `isAnnouncementActive()` IS IN lib/announcements.ts.
  *
  * `NewsletterSubscriber` has neither a `ContentStatus` nor `publishAt`/`unpublishAt`, so neither
- * `livePublishableWhere()` nor `liveStatusWhere()` can be pointed at it — a Prisma filter naming a
+ * `livePublishable()` nor `liveStatusWhere()` can be pointed at it — a Prisma filter naming a
  * column the model does not have is a RUNTIME error, not a type error, and the note at the foot of
  * lib/content.ts says exactly that about putting a third builder in that file: it becomes an
  * invitation to reach for the wrong one.
@@ -32,8 +32,8 @@ import type { Contract } from "@/prisma/contract.d";
  *                                    inside itself). Both read `MAILABLE_STATUS`; see its own header for
  *                                    why a hand-written `status === "CONFIRMED"` at a call site is a
  *                                    defect and not a shortcut.
- *   • `liveDeliveryWhere()`        → the same "not erased" test, applied to an OUTBOX row through its
- *                                    subscriber, plus its exact complement `erasedDeliveryWhere()`.
+ *   • `liveDeliveryFilter()`       → the same "not erased" test, applied to an OUTBOX row through its
+ *                                    subscriber, plus its exact complement `erasedDeliveryFilter()`.
  *                                    See their own header: an erasure that left the address printed in
  *                                    the outbox was a real defect on the studio screen, not a theory.
  *
@@ -43,11 +43,9 @@ import type { Contract } from "@/prisma/contract.d";
  * expensive mistake available in this part of the product, so the two are named apart and the
  * dangerous one does not exist.
  *
- * ⚠ WHILE BOTH CLIENTS ARE IN USE, A BUILDER WRITTEN IN PRISMA 7'S SYNTAX HAS A PRISMA 8 TWIN, `…Filter()`,
- * AND EACH PAIR MUST SAY THE SAME THING. `liveSubscriberWhere()` and `mailableSubscriberWhere()` are plain
- * equalities, which both clients' `where` takes as they are, so they have none. The Prisma 7 builders are
- * typed by their own shape rather than by Prisma 7's filter types, so this module no longer imports the
- * Prisma 7 client; they go once nothing hands them to Prisma 7.
+ * `liveSubscriberWhere()` and `mailableSubscriberWhere()` are plain equalities, which `.where(...)` takes
+ * as they are. The outbox and search builders compare across a relation or match text, so they are
+ * callbacks (`…Filter()`) handed to `.where(...)` in the same way.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -117,6 +115,9 @@ export function isMailableSubscriber(row: {
   );
 }
 
+type DeliveryRow = ModelAccessor<Contract, "NewsletterDelivery", "public">;
+type SubscriberRow = ModelAccessor<Contract, "NewsletterSubscriber", "public">;
+
 /**
  * THE OUTBOX'S HALF OF THE SAME QUESTION: one message, and whether it belongs to a record that still
  * exists.
@@ -135,27 +136,19 @@ export function isMailableSubscriber(row: {
  * replayed, so the backlog an operator is shown must not contain it either — the number they are told
  * to expect to send is the number that may lawfully be sent.
  *
- * ⚠ `is:` IS EXPLICIT, AND THE SEMANTICS ARE THE TRAP. `subscriber` is a NULLABLE to-one relation, so
- * `{ subscriber: { is: { deletedAt: null } } }` means "a subscriber row exists AND it is not erased" —
- * a delivery whose `subscriberId` is null matches NEITHER this nor `deletedAt: { not: null }`. That is
- * why the complement below spells the null case out as its own `OR` branch rather than wrapping this
- * one in `NOT`: the two must partition every row in the table, or the "withheld" count on the studio
- * screen would silently disagree with the list it is explaining.
+ * ⚠ `some` IS EXPLICIT, AND THE SEMANTICS ARE THE TRAP. `subscriber` is a NULLABLE to-one relation, and
+ * `some` on it means "a subscriber row exists AND it is not erased" — a delivery whose `subscriberId` is
+ * null matches NEITHER this nor the erased test. That is why the complement below spells the null case
+ * out as its own `or` branch rather than wrapping this one in a negation: the two must partition every
+ * row in the table, or the "withheld" count on the studio screen would silently disagree with the list
+ * it is explaining.
  */
-export function liveDeliveryWhere(): { subscriber: { is: { deletedAt: null } } } {
-  return { subscriber: { is: { deletedAt: null } } };
-}
-
-type DeliveryRow = ModelAccessor<Contract, "NewsletterDelivery", "public">;
-type SubscriberRow = ModelAccessor<Contract, "NewsletterSubscriber", "public">;
-
-/** `liveDeliveryWhere()` on Prisma 8. `some` on a to-one relation is Prisma 7's `is`: a row exists and matches. */
 export function liveDeliveryFilter() {
   return (delivery: DeliveryRow) => delivery.subscriber.some((subscriber) => subscriber.deletedAt.isNull());
 }
 
 /**
- * The exact complement of `liveDeliveryWhere()`: a message composed for a record that has since been
+ * The exact complement of `liveDeliveryFilter()`: a message composed for a record that has since been
  * erased, or for one that is no longer there at all (`onDelete: SetNull`, which nothing in this
  * application currently triggers — the erase action sets `deletedAt` and never deletes the row).
  *
@@ -164,15 +157,6 @@ export function liveDeliveryFilter() {
  * one (contract §1.6), and the honest way to hide an erased person's address is to say that something
  * was hidden without saying whose it was.
  */
-export function erasedDeliveryWhere(): {
-  OR: [{ subscriberId: null }, { subscriber: { is: { deletedAt: { not: null } } } }];
-} {
-  return {
-    OR: [{ subscriberId: null }, { subscriber: { is: { deletedAt: { not: null } } } }]
-  };
-}
-
-/** `erasedDeliveryWhere()` on Prisma 8, its exact complement in the same two branches. */
 export function erasedDeliveryFilter() {
   return (delivery: DeliveryRow) =>
     or(
@@ -253,22 +237,11 @@ export const MAIL_STATE_LABELS: Record<NewsletterMailState, string> = {
  *
  * ⚠ IT SEARCHES `emailKey` AND `email` BOTH. `email` keeps the capitals the person typed and
  * `emailKey` is folded, so a search for "Reader" would match the first and a search for "reader" the
- * second — and `mode: "insensitive"` on one column is not a substitute for looking at both, because a
- * subscriber whose stored spelling differs from the search only in case is exactly who somebody is
- * looking for when they paste an address out of an email.
+ * second — and a case-insensitive match on one column is not a substitute for looking at both, because
+ * a subscriber whose stored spelling differs from the search only in case is exactly who somebody is
+ * looking for when they paste an address out of an email. The typed text is matched literally
+ * (`contains`, lib/sql.ts): a `%` or `_` in it is a character, not a wildcard.
  */
-export function subscriberSearchWhere(query: string): {
-  OR: ({ emailKey: { contains: string; mode: "insensitive" } } | { email: { contains: string; mode: "insensitive" } })[];
-} {
-  return {
-    OR: [
-      { emailKey: { contains: query, mode: "insensitive" } },
-      { email: { contains: query, mode: "insensitive" } }
-    ]
-  };
-}
-
-/** `subscriberSearchWhere()` on Prisma 8: the same two columns, the typed text matched literally. */
 export function subscriberSearchFilter(query: string) {
   return (subscriber: SubscriberRow) =>
     or(subscriber.emailKey.ilike(contains(query)), subscriber.email.ilike(contains(query)));

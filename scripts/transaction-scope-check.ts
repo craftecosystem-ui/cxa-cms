@@ -18,11 +18,10 @@ import ts from "typescript";
  *
  * What it reports, with file and line:
  *
- *  1. `db.<anything>` (except `db.raw` and `db.sql`, which build a statement without sending it) or
- *     `prisma.<anything>` inside:
- *     - a callback passed to `.transaction(...)`, `.$transaction(...)` or `mutateWithHistory(...)`;
- *     - a function with a parameter named `tx`, or typed `TxClient`, `DbClient`, `DbTransaction` or
- *       `TransactionClient`, which is handed a client and must use it, not `db`. A parameter that
+ *  1. `db.<anything>` (except `db.raw` and `db.sql`, which build a statement without sending it) inside:
+ *     - a callback passed to `.transaction(...)` or `mutateWithHistory(...)`;
+ *     - a function with a parameter named `tx`, or typed `TxClient`, `DbClient` or `DbTransaction`,
+ *       which is handed a client and must use it, not `db`. A parameter that
  *       DEFAULTS to `db` (`client: DbClient = db`) is how such a function is called outside a
  *       transaction, and is not reported.
  *  2. `Promise.all(...)` (or `allSettled`) over that transaction client inside such a function. One
@@ -56,7 +55,7 @@ const files =
         fs.existsSync(path.join(root, dir)) ? walk(path.join(root, dir), []) : []
       );
 
-const TX_TYPES = /\b(TxClient|DbClient|DbTransaction|TransactionClient)\b/;
+const TX_TYPES = /\b(TxClient|DbClient|DbTransaction)\b/;
 /** Members of `db` that build a statement without sending it. */
 const STATIC_MEMBERS = new Set(["raw", "sql"]);
 const findings: string[] = [];
@@ -71,7 +70,7 @@ function isTransactionCallback(fn: FunctionNode): boolean {
   const call = fn.parent;
   if (!call || !ts.isCallExpression(call) || !call.arguments.some((argument) => argument === fn)) return false;
   const callee = call.expression;
-  if (ts.isPropertyAccessExpression(callee) && (callee.name.text === "transaction" || callee.name.text === "$transaction")) {
+  if (ts.isPropertyAccessExpression(callee) && callee.name.text === "transaction") {
     return true;
   }
   return ts.isIdentifier(callee) && callee.text === "mutateWithHistory";
@@ -120,7 +119,7 @@ function scanBody(fn: FunctionNode, sourceFile: ts.SourceFile, scope: string): v
     if (ts.isParameter(node)) return;
     if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression)) {
       const base = node.expression.text;
-      if ((base === "db" && !STATIC_MEMBERS.has(node.name.text)) || base === "prisma") {
+      if (base === "db" && !STATIC_MEMBERS.has(node.name.text)) {
         findings.push(`${at(sourceFile, node)}  ${base}.${node.name.text} inside ${scope}`);
       }
     }

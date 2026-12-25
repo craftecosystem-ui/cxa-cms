@@ -11,7 +11,7 @@
  * three more lines in the first one. `photoScreens`, `coverScreens`, `assetScreens` and `logoScreens` are
  * columns on TWELVE CONTENT MODELS, not on the asset, so no shared fragment can carry them: each is a
  * sibling of the relation it frames, written out per query, exactly the arrangement that failed before.
- * `MEDIA_IMAGE_SELECT` reaching a query proves nothing about whether the framing beside it came too.
+ * `MEDIA_IMAGE` reaching a query proves nothing about whether the framing beside it came too.
  *
  * AND NOTHING ELSE CAN SEE THE MISS. `screens-check` asserts the resolver, `media-render-check` asserts the
  * component; both are given a framing as a fixture. A query that omits the column hands the renderer
@@ -19,38 +19,32 @@
  * TypeScript is satisfied, the page renders, and the picture is simply the wrong shape on that one surface.
  * The editor who set the framing sees it work in the studio and not on the site, or the reverse.
  *
- * WHAT IT CHECKS, over the twelve (model, relation, column) triples READ OUT OF prisma/schema.prisma:
+ * WHAT IT CHECKS, over the (model, relation, column) triples READ OUT OF prisma/schema.prisma:
  *
- *  1. `framing-not-selected` — a query that selects a framed relation (`cover: { select: … }`) must select
- *     the framing column as its SIBLING in the same select object. An `include:` block satisfies this on its
- *     own, because Prisma returns every scalar of the model from one; so does a same-file `...FRAGMENT`
- *     spread that names the column.
+ *  1. `framing-not-selected` — a query writes a relation as `.include("cover", …)` and its columns as
+ *     `.select("id", "coverScreens", …)` on the same chain, so a chain that includes a framed relation and
+ *     narrows its columns with `.select(...)` must name the framing column in one of them. A chain with no
+ *     `.select(...)` returns every column, the framing among them. A `.with(FRAGMENT)` on the chain counts
+ *     as a select when the fragment is declared in the same file; its `.select(...)` columns are read from
+ *     there, and so are the columns of a same-file `...COLUMNS` array spread into a select.
  *  2. `framing-without-picture` — the reverse. A framing must arrive beside SOMETHING it can be resolved
- *     against: either the relation, or `<relation>Id`, which is the key `pictureFromMap` actually resolves
- *     by. Neither means a framing that resolves to nothing whatever the editor set.
- *
- * BOTH CLIENTS' SPELLINGS ARE CHECKED while the queries move from Prisma 7 to Prisma 8. Prisma 8 writes a
- * relation as `.include("cover", …)` and its columns as `.select("id", "coverScreens", …)` on the same
- * chain, so rule 1 there reads: a chain that includes a framed relation and narrows its columns with
- * `.select(...)` must name the framing column in one of them. A chain with no `.select(...)` returns every
- * column, as Prisma 7's `include:` did. A `.with(FRAGMENT)` on the chain counts as a select when the
- * fragment is declared in the same file; its `.select(...)` columns are read from there. Rule 2 reads: a
- * `.select(...)` naming `"coverScreens"` must name `"coverId"` too, or sit on a chain that includes
- * `"cover"`.
+ *     against: a `.select(...)` naming `"coverScreens"` must name `"coverId"` too, the key `pictureFromMap`
+ *     actually resolves by, or sit on a chain that includes `"cover"`. Neither means a framing that
+ *     resolves to nothing whatever the editor set.
  *
  * ⚠ THE FIRST VERSION OF THIS SCRIPT FAILED ON EVERYTHING, and the reason is worth keeping: a check that
  * reports every correct select looks exactly like a check that has found something, and the difference is
- * only visible if you read the code it accuses. Four separate blind spots did it — an off-by-one-level in
- * `topLevelOnly`, rule 2 not knowing that an id resolves a framing, neither rule knowing `include` from
- * `select`, and neither seeing through a spread. Each is now a named helper with the symptom written above
- * it, because the next reader's instinct on a wall of findings will be to suppress rather than to check.
+ * only visible if you read the code it accuses. Its blind spots — rule 2 not knowing that an id resolves a
+ * framing, neither rule knowing a chain that returns every column from one that narrows them, and neither
+ * seeing through a spread — are each handled by a named helper with the symptom written above it, because
+ * the next reader's instinct on a wall of findings will be to suppress rather than to check.
  *
  * ⚠ WHAT IT DELIBERATELY CANNOT SEE, so nobody mistakes a pass for a proof:
  *
  *  • **Whether the framing is RENDERED.** It proves the column is fetched. Whether the page then calls
  *    `framingAssets` and `pictureFromMap`, and whether `MediaImage` receives the `picture`, is the other
  *    half of the same bug — `media-render-check` covers the component, and the page needs a browser.
- *  • **WHICH MODEL a select belongs to.** A grep has no type information: `asset: { select: … }` reads the
+ *  • **WHICH MODEL a select belongs to.** A grep has no type information: `.include("asset", …)` reads the
  *    same whether the query is on `GalleryItem` (framed) or on `MediaCollectionItem` (no such column,
  *    because a collection row has no picture of its own to frame). The rule therefore flags EVERY select of
  *    a framed relation NAME and the exceptions are listed by hand in `EXEMPTIONS` below, one commented
@@ -350,8 +344,8 @@ function readSchema(): SchemaFacts {
  * Blank out comments and string bodies, keeping every byte's position and every newline.
  *
  * A COMMENT IS NOT A QUERY, and in this repository that is not a small distinction: the files being
- * scanned explain per-screen framing at length, several of them quote `cover: { select: … }` and
- * `coverScreens: true` in prose to say why the two travel together, and one of those quotations sits inside
+ * scanned explain per-screen framing at length, several of them quote `.include("cover", …)` and
+ * `"coverScreens"` in prose to say why the two travel together, and one of those quotations sits inside
  * the very select it describes. A checker that reads its own documentation as evidence — in either
  * direction, a false pass or a false failure — is a checker people learn to skip.
  */
@@ -397,7 +391,6 @@ function blankNonCode(source: string): string {
   return out.join("");
 }
 
-/** The index of the `}` closing the `{` at `open`, or -1 if the file is unbalanced. */
 /** Comments blanked, strings kept, every index unchanged: Prisma 8 names relations and columns in strings. */
 function blankComments(source: string): string {
   const out = source.split("");
@@ -538,120 +531,10 @@ function withArraySpreads(code: string, kept: string, args: string): string {
   return out;
 }
 
-function matchBrace(code: string, open: number): number {
-  let depth = 0;
-  for (let cursor = open; cursor < code.length; cursor += 1) {
-    const char = code[cursor];
-    if (char === "{") depth += 1;
-    else if (char === "}") {
-      depth -= 1;
-      if (depth === 0) return cursor;
-    }
-  }
-  return -1;
-}
 
-/** The index of the `{` opening the object that CONTAINS `position`, or -1 at the top level. */
-function enclosingOpen(code: string, position: number): number {
-  let depth = 0;
-  for (let cursor = position - 1; cursor >= 0; cursor -= 1) {
-    const char = code[cursor];
-    if (char === "}") depth += 1;
-    else if (char === "{") {
-      if (depth === 0) return cursor;
-      depth -= 1;
-    }
-  }
-  return -1;
-}
 
-/**
- * A sibling list with every same-file `...FRAGMENT` spread pasted in, one level deep.
- *
- * ⚠ WITHOUT THIS THE CHECK ACCUSES THE HOUSE PATTERN. This studio's list and detail routes are built as
- * `select: { ...POST_SELECT, cover: { select: … } }` — one shared fragment of scalars, extended per handler
- * — and `POST_SELECT` is where `coverScreens` is named. Reading only the literal keys sees a spread and a
- * relation, concludes the framing is missing, and reports four correct routes. A gate that reports correct
- * code is worse than no gate: it teaches the reader that its findings are noise.
- *
- * ONE LEVEL, AND SAME-FILE ONLY, deliberately. A fragment spread out of another module would need this
- * script to resolve imports, which is a type checker's job and not a grep's; if that shape ever appears the
- * honest answer is an EXEMPTION naming it, not a resolver that guesses. Recursion is not offered either: a
- * fragment that spreads a fragment is not a pattern this repository uses, and pretending to handle it would
- * make the failure silent when it does.
- */
-function expandSpreads(code: string, siblings: string): string {
-  let out = siblings;
-  for (const spread of siblings.matchAll(/\.\.\.([A-Za-z_$][\w$]*)/g)) {
-    const name = spread[1];
-    if (name === undefined) continue;
-    const declaration = new RegExp(`\\bconst\\s+${name}\\s*(?::[^=]*)?=\\s*\\{`).exec(code);
-    if (!declaration) continue;
-    const open = declaration.index + declaration[0].length - 1;
-    const close = matchBrace(code, open);
-    if (close === -1) continue;
-    out += `\n${topLevelOnly(code.slice(open + 1, close))}`;
-  }
-  return out;
-}
 
-/**
- * The key an object literal is the value of — `include` in `include: { cover: … }`, `select` in a select.
- *
- * ⚠ THIS IS WHAT TELLS AN `include` FROM A `select`, AND PRISMA TREATS THE TWO OPPOSITELY. A `select`
- * returns exactly the fields named in it, so a framing column omitted from one does not arrive. An
- * `include` returns EVERY SCALAR of the model plus the relations named in it — so `include: { cover: {
- * select: … } }` already carries `coverId` and `coverScreens`, and naming them would be redundant rather
- * than required. `app/(site)/craft-explorer/[slug]/page.tsx` is exactly that shape and resolves its framing
- * correctly; reporting it would be a false accusation against working code, and a gate that cries wolf on
- * the correct pattern gets suppressed rather than fixed.
- *
- * "" when there is no identifier before the brace — a bare object, an argument list, a function body.
- */
-function enclosingKey(code: string, open: number): string {
-  // Back over whitespace and the colon, then take the identifier.
-  let cursor = open - 1;
-  while (cursor >= 0 && /\s/.test(code[cursor] ?? "")) cursor -= 1;
-  if (code[cursor] !== ":") return "";
-  cursor -= 1;
-  while (cursor >= 0 && /\s/.test(code[cursor] ?? "")) cursor -= 1;
-  const end = cursor + 1;
-  while (cursor >= 0 && /[\w$]/.test(code[cursor] ?? "")) cursor -= 1;
-  return code.slice(cursor + 1, end);
-}
 
-/**
- * An object's own keys, with every nested object and array emptied.
- *
- * The framing must be a SIBLING of the relation, and only flattening to one level can tell the difference:
- * a `coverScreens` on the nested album select two levels down is not the one this cover needed, and reading
- * it as though it were is the false pass that would make the whole check decorative.
- *
- * ⚠ `slice` IS THE OBJECT'S INTERIOR — between its braces, NOT including them. Handing in the braces too
- * puts every key one level deep, so this returns the outer pair and nothing else, every sibling list comes
- * back empty, and BOTH rules below fire on the same correct line: the relation is reported as missing its
- * framing and the framing beside it is reported as having no relation. That was the first version of this
- * script, and the symptom is worth writing down because a check that fails on everything looks exactly like
- * a check that has found something.
- */
-function topLevelOnly(slice: string): string {
-  let depth = 0;
-  let out = "";
-  for (const char of slice) {
-    if (char === "{" || char === "[") {
-      if (depth === 0) out += char;
-      depth += 1;
-      continue;
-    }
-    if (char === "}" || char === "]") {
-      depth -= 1;
-      if (depth === 0) out += char;
-      continue;
-    }
-    if (depth === 0) out += char;
-  }
-  return out;
-}
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
@@ -710,62 +593,7 @@ for (const file of files) {
   const lineOf = (index: number) => code.slice(0, index).split("\n").length;
   const textOf = (index: number) => source.split(/\r?\n/)[lineOf(index) - 1]?.trim() ?? "";
 
-  // 1. A relation select must carry the framing column beside it.
-  const selects = code.matchAll(new RegExp(`\\b(${RELATIONS.join("|")})\\s*:\\s*\\{`, "g"));
-  for (const match of selects) {
-    const relation = group(match, 1, "a relation select");
-    const open = match.index + match[0].length - 1;
-    const close = matchBrace(code, open);
-    if (close === -1) continue;
-
-    // `select:` is what makes this a QUERY. A `{ id, kind, … }` object of the same name is a row somebody
-    // assembled by hand, which is `media-select-check`'s territory and not a fetch at all.
-    const own = code.slice(open, close + 1);
-    if (!/\bselect\s*:/.test(own) && !/\binclude\s*:/.test(own)) continue;
-    relationSelects += 1;
-
-    const parentOpen = enclosingOpen(code, match.index);
-    const parentClose = parentOpen === -1 ? -1 : matchBrace(code, parentOpen);
-    const siblings =
-      parentOpen === -1 || parentClose === -1
-        ? ""
-        : expandSpreads(code, topLevelOnly(code.slice(parentOpen + 1, parentClose)));
-    const column = `${relation}Screens`;
-    if (new RegExp(`\\b${column}\\s*:`).test(siblings)) {
-      framedSelects += 1;
-      continue;
-    }
-    // An `include` already carries every scalar of the model, this framing among them — see `enclosingKey`.
-    if (enclosingKey(code, parentOpen) === "include") {
-      framedSelects += 1;
-      continue;
-    }
-
-    const exemption = exemptionFor(rel, relation, "framing-not-selected");
-    if (exemption) {
-      usedExemptions.add(exemption);
-      continue;
-    }
-
-    const models = triples
-      .filter((triple) => triple.relation === relation)
-      .map((triple) => triple.model)
-      .join(", ");
-    findings.push({
-      file: rel,
-      line: lineOf(match.index),
-      rule: "framing-not-selected",
-      snippet: textOf(match.index),
-      detail:
-        `This fetches the \`${relation}\` picture without \`${column}\` beside it. On ${models} that column ` +
-        `is the per-screen framing, so whatever this query feeds draws every framed picture unframed — and ` +
-        `an unframed picture is valid markup, which is why no other gate reports it. Add \`${column}: true\` ` +
-        `(and \`${relation}Id: true\`, which \`pictureFromMap\` resolves the base photograph by) to this same ` +
-        `select. If this surface genuinely cannot use a framing, say so in EXEMPTIONS with the reason.`
-    });
-  }
-
-  /** 1, in Prisma 8's spelling: `.include("cover", …)` on a chain whose `.select(...)` names the framing. */
+  /** 1. `.include("cover", …)` on a chain whose `.select(...)` names the framing. */
   const kept = blankComments(source);
   const includes = kept.matchAll(new RegExp(`\\.include\\(\\s*["'\`](${RELATIONS.join("|")})["'\`]`, "g"));
   for (const match of includes) {
@@ -811,7 +639,21 @@ for (const file of files) {
     });
   }
 
-  /** 2, in Prisma 8's spelling: a `.select(...)` naming the framing names the id too, or the chain includes the relation. */
+  /**
+   * 2. And the reverse: a framing with no picture to resolve it against. A `.select(...)` naming the framing
+   * names the id too, or the chain includes the relation.
+   *
+   * ⚠ EITHER THE RELATION OR THE ID SATISFIES THIS, AND THE ID IS THE COMMONER OF THE TWO.
+   * `resolvePicture` takes a base media ID and a map of assets, so `pictureFromMap(coverId, coverScreens,
+   * media)` is how every page in this repository resolves one — rule 1's own message above says as much.
+   * The frequent and CORRECT shape `.select("coverId", "coverScreens")` therefore has no nested relation and
+   * needs none: it is a scalar payload for an editor, a revision snapshot, an API answer. Demanding
+   * `.include("cover", …)` here flagged fifteen correct selects on this script's first run, which is the
+   * number at which a gate stops being read and starts being switched off.
+   *
+   * What is left is the genuine miss: a framing fetched with NEITHER the photograph nor its id, which
+   * resolves to nothing whatever the editor set.
+   */
   if (COLUMNS.length > 0) {
     for (const call of kept.matchAll(/\.select\(/g)) {
       if (code[call.index] !== ".") continue;
@@ -844,55 +686,6 @@ for (const file of files) {
     }
   }
 
-  /**
-   * 2. And the reverse: a framing with no picture to resolve it against.
-   *
-   * ⚠ EITHER THE RELATION OR THE ID SATISFIES THIS, AND THE ID IS THE COMMONER OF THE TWO.
-   * `resolvePicture` takes a base media ID and a map of assets, so `pictureFromMap(coverId, coverScreens,
-   * media)` is how every page in this repository resolves one — rule 1's own message above says as much.
-   * The frequent and CORRECT shape `coverId: true, coverScreens: true` therefore has no nested relation and
-   * needs none: it is a scalar payload for an editor, a revision snapshot, an API answer. Demanding
-   * `cover: { select: … }` here flagged fifteen correct selects on this script's first run, which is the
-   * number at which a gate stops being read and starts being switched off.
-   *
-   * What is left is the genuine miss: a framing fetched with NEITHER the photograph nor its id, which
-   * resolves to nothing whatever the editor set.
-   */
-  if (COLUMNS.length === 0) continue;
-  const columns = code.matchAll(new RegExp(`\\b(${COLUMNS.join("|")})\\s*:\\s*true\\b`, "g"));
-  for (const match of columns) {
-    framingColumnSelects += 1;
-    const column = group(match, 1, "a framing column select");
-    const relation = column.slice(0, -"Screens".length);
-    const parentOpen = enclosingOpen(code, match.index);
-    const parentClose = parentOpen === -1 ? -1 : matchBrace(code, parentOpen);
-    const siblings =
-      parentOpen === -1 || parentClose === -1
-        ? ""
-        : expandSpreads(code, topLevelOnly(code.slice(parentOpen + 1, parentClose)));
-    if (new RegExp(`\\b${relation}\\s*:\\s*\\{`).test(siblings)) continue;
-    // The id, written out or spread in through a shared fragment that names it.
-    if (new RegExp(`\\b${relation}Id\\s*:\\s*true\\b`).test(siblings)) continue;
-
-    const exemption = exemptionFor(rel, relation, "framing-without-picture");
-    if (exemption) {
-      usedExemptions.add(exemption);
-      continue;
-    }
-
-    findings.push({
-      file: rel,
-      line: lineOf(match.index),
-      rule: "framing-without-picture",
-      snippet: textOf(match.index),
-      detail:
-        `This selects \`${column}\` with neither \`${relation}: { select: … }\` nor \`${relation}Id: true\` ` +
-        `in the same object, so the framing arrives with no photograph and no id to resolve it against — ` +
-        `\`pictureFromMap\` needs one of the two. Add \`${relation}Id: true\` beside it, or fetch the ` +
-        `relation, or drop the column: a framing alone resolves to nothing and reads as a control that does ` +
-        `nothing.`
-    });
-  }
 }
 
 // ── Report ─────────────────────────────────────────────────────────────────────────────────────────

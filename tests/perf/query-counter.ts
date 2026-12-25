@@ -3,9 +3,9 @@ import pg from "pg";
 /**
  * Counts the SQL statements the application sends, for the query-count regression tests in this folder.
  *
- * Prisma 7 talks to Postgres through `@prisma/adapter-pg`, which is node-postgres underneath: every
- * statement — a `findMany`, each relation an `include` loads, `BEGIN` and `COMMIT` of an interactive
- * transaction — ends in `pg.Client.prototype.query`. Wrapping that one method sees all of them without the
+ * Prisma 8 talks to Postgres through node-postgres, on the `pg.Pool` lib/db.ts builds: every statement — a
+ * read, each relation an `include` loads, `BEGIN` and `COMMIT` of a transaction — ends in
+ * `pg.Client.prototype.query`. Wrapping that one method sees all of them without the
  * application's client being built any differently from production's, which is the point: a counter that
  * needed `lib/db.ts` to be configured for it would be measuring a different client.
  *

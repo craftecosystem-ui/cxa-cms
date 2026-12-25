@@ -357,7 +357,7 @@ export interface PagePublishBlocker {
  *     this function — ⚠ NOT because it cannot: the seed already imports two `server-only` modules and they
  *     resolve, which that file documents at length, so "a script cannot import this" would be the same
  *     falsehood that file has had to retract twice. The reasons are that importing this module would pull a
- *     SECOND `PrismaClient` into the seed process through `@/lib/db`, and that the per-block question is not
+ *     SECOND database client and pool into the seed process through `@/lib/db`, and that the per-block question is not
  *     the one the seed needed: its page literals are fixed in source and proved publishable by harness,
  *     while the surface nobody was watching was the flattened text on its way into the search index. So
  *     `seedSearchIndex()` there reports any prompt in a seeded page's flattened text through
