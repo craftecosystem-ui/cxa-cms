@@ -8,6 +8,7 @@ import type { JsonValue } from "@prisma/orm-framework/contract";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { Download, ExternalLink } from "lucide-react";
 
+import { AuthorNames } from "@/components/site/ds/AuthorNames";
 import { CitationStyles } from "@/components/site/ds/CitationStyles";
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { PublicationRow } from "@/components/site/ds/PublicationRow";
@@ -117,18 +118,6 @@ function initialsOf(name: string): string {
   return `${first}${last}`.toUpperCase();
 }
 
-function joinNames(locale: Locale, nodes: readonly ReactNode[]): ReactNode[] {
-  if (nodes.length <= 1) return [...nodes];
-  const parts = new Intl.ListFormat(intlLocales(locale), { type: "conjunction", style: "long" }).formatToParts(
-    nodes.map((_, index) => `\u0000${index}\u0000`)
-  );
-  return parts.map((part, index) => {
-    if (part.type === "literal") return <Fragment key={`l-${index}`}>{part.value}</Fragment>;
-    const at = Number(part.value.replace(/\u0000/g, ""));
-    return <Fragment key={`n-${index}`}>{nodes[at]}</Fragment>;
-  });
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const publication = await loadPublication(slug);
@@ -228,20 +217,6 @@ export default async function PublicationPage({ params }: { params: Promise<{ sl
   const pdfHref = pdf ? `/api/public/files/${pdf.slug}` : null;
   const abstract = publication.abstract?.trim() ?? "";
 
-  const authLine = joinNames(
-    locale,
-    listed.map((author, index) =>
-      author.person ? (
-        <Link key={`a-${index}`} href={localizeHref(`/people/${author.person.slug}`, locale)} {...record}>
-          {author.name}
-        </Link>
-      ) : (
-        <span key={`a-${index}`} {...record}>
-          {author.name}
-        </span>
-      )
-    )
-  );
 
   const details: { term: string; termKey: MessageKey | null; value: ReactNode }[] = [];
   const addDetail = (termKey: MessageKey | null, term: string, value: ReactNode | null | undefined) => {
@@ -349,7 +324,7 @@ export default async function PublicationPage({ params }: { params: Promise<{ sl
             </h1>
             {listed.length > 0 ? (
               <p className="ds-lead ds-authline">
-                {authLine}
+                <AuthorNames authors={listed.map((author) => ({ name: author.name, slug: author.person?.slug ?? null }))} locale={locale} />
               </p>
             ) : null}
             <p className="ds-meta">

@@ -42,7 +42,6 @@ export const en = {
   bibtexFirst: "BibTeX for the first {count}",
   allHeading: "All publications",
   yearCount: { one: "{count} publication", other: "{count} publications" },
-  others: { one: "{names} and one other", other: "{names} and {count} others" },
   cite: "Cite",
   citeLabel: "Cite {title}",
   pdf: "PDF",

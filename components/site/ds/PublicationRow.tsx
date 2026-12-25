@@ -3,15 +3,13 @@ import "@/components/site/ds/design-system.css";
 import Image from "next/image";
 import Link from "next/link";
 
-import { parseAuthorLine } from "@/lib/citation";
+import { AuthorNames, type AuthorName } from "@/components/site/ds/AuthorNames";
 import type { PublicationKind } from "@/lib/enums";
-import { fill, plural } from "@/lib/i18n/format";
+import { fill } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages } from "@/lib/i18n/messages";
 import { voiceOf } from "@/lib/i18n/voice";
 
-const SHOWN_AUTHORS = 4;
-const SHORTEN_ABOVE = 5;
 
 const COVER_TONE: Record<PublicationKind, "" | "is-gold" | "is-earth"> = {
   JOURNAL_ARTICLE: "",
@@ -36,31 +34,12 @@ export interface PublicationRowData {
   slug: string;
   kind: PublicationKind;
   title: string;
-  authorLine: string;
+  authors: AuthorName[];
   venue: string | null;
   year: number;
   area: { slug: string; title: string; english: boolean } | null;
   external: { href: string; doi: boolean } | null;
   pdf: { href: string } | null;
-}
-
-function ShortAuthorLine({ locale, authorLine }: { locale: Locale; authorLine: string }) {
-  const record = voiceOf(locale, true);
-  const parsed = parseAuthorLine(authorLine);
-  if (parsed.length <= SHORTEN_ABOVE) return <span {...record}>{authorLine}</span>;
-  const names = parsed
-    .slice(0, SHOWN_AUTHORS)
-    .map((author) => (author.given ? `${author.given} ${author.family}` : author.family))
-    .join(", ");
-  const template = plural(locale, getMessages().publications.others, parsed.length - SHOWN_AUTHORS);
-  const [before = "", after = ""] = template.split("{names}");
-  return (
-    <span lang={englishFallback(locale, "publications.others")}>
-      {before}
-      <span {...record}>{names}</span>
-      {after}
-    </span>
-  );
 }
 
 export function PublicationRow({ row, locale, headingLevel = 3 }: { row: PublicationRowData; locale: Locale; headingLevel?: 2 | 3 }) {
@@ -102,9 +81,11 @@ export function PublicationRow({ row, locale, headingLevel = 3 }: { row: Publica
             {row.title}
           </Link>
         </Heading>
-        <p className="ds-meta">
-          <ShortAuthorLine locale={locale} authorLine={row.authorLine} />
-        </p>
+        {row.authors.length > 0 ? (
+          <p className="ds-meta ds-pub-authors">
+            <AuthorNames authors={row.authors} locale={locale} />
+          </p>
+        ) : null}
         <p className="ds-meta">
           {row.venue ? (
             <>

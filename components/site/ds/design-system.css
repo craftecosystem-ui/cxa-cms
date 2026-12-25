@@ -1547,6 +1547,21 @@
     justify-content: flex-end;
   }
 
+  .ds-pub-authors {
+    font-size: 0.84375rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .ds-pub-authors a {
+    color: var(--ds-act);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--ds-act) 40%, transparent);
+  }
+
   .ds-year + .ds-year {
     margin-block-start: 56px;
   }
