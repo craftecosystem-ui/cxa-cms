@@ -133,6 +133,17 @@ Prisma 8 contract that the release's handover rehearsal had just proved, for one
 structured field on `ResearchArea` with its own studio input, filled from the current sections by a
 content script, and the parser removed.
 
+### A project's lead is read from its team's roles — opened 2026-12-25
+
+The redesigned project card and details card name a lead. No column says who leads, and the roles the
+data lane writes describe the work ("Toolkit work and reports"), not a rank. So the lead is the first
+team member whose role starts with "Principal investigator", "Lead", "Project lead", "Lead
+investigator" or "PI", never a co-investigator (`lib/projects/lead.ts`); when no role says so, both
+cards leave the lead out. Today that is every project. It waited for the same reason as the card above:
+a new column would have changed the Prisma 8 contract the release had just proved. Clears it: a
+structured lead on `Project` (one or more team members) with its own studio control, and the role match
+removed.
+
 ### Prisma's `prisma-client-js` generator is deprecated in Prisma 7 — opened 2026-10-10
 
 Prisma 7 keeps `prisma-client-js` working but deprecated in favour of `prisma-client`, which generates
