@@ -633,8 +633,6 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
                 action={explorerHref}
                 params={toolbarParams}
                 label={t.toolbar.label}
-                apply={listing.apply}
-                applyLang={lang("shared.listing.apply")}
                 formatCount={count}
                 spread
                 groups={groups}

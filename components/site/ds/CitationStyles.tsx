@@ -1,7 +1,5 @@
 import "@/components/site/ds/design-system.css";
 
-import { ChevronDown } from "lucide-react";
-
 import { CopyCitation, type CopyCitationCopy } from "@/components/site/ds/CopyCitation";
 
 export interface CitationStyleEntry {
@@ -37,24 +35,29 @@ function CitationText({ text, italic }: { text: string; italic?: string | null }
 
 export function CitationStyles({ id, styleLabel, styles, copy, note, styleLang, noteLang, paneVoice }: CitationStylesProps) {
   if (styles.length === 0) return null;
-  const selectId = `${id}-style`;
+  const labelId = `${id}-style`;
   return (
     <div className="ds-citer ds-stack ds-g24" data-citer="">
       <div className="ds-cite-bar">
-        <div className="ds-field ds-cite-style">
-          <label className="ds-label" htmlFor={selectId} lang={styleLang}>
+        <div className="ds-stack ds-g8 ds-cite-choose">
+          <span className="ds-label" id={labelId} lang={styleLang}>
             {styleLabel}
-          </label>
-          <span className="ds-selw">
-            <select className="ds-input" id={selectId} defaultValue={styles[0]?.id} data-cite-select="">
-              {styles.map((style) => (
-                <option key={style.id} value={style.id}>
-                  {style.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden="true" className="ds-ic is-sm" />
           </span>
+          <div className="ds-chips ds-seg" role="radiogroup" aria-labelledby={labelId} data-cite-pick="">
+            {styles.map((style, index) => (
+              <label key={style.id} className="ds-chip">
+                <input
+                  type="radio"
+                  className="ds-sr"
+                  name={labelId}
+                  value={style.id}
+                  defaultChecked={index === 0}
+                  data-cite-select=""
+                />
+                {style.label}
+              </label>
+            ))}
+          </div>
         </div>
         <CopyCitation copy={copy} />
       </div>

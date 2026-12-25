@@ -214,8 +214,6 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
             action={action}
             params={current}
             label={text.filters.label}
-            apply={listing.apply}
-            applyLang={lang("shared.listing.apply")}
             formatCount={count}
             className="ds-hero-tools"
             groups={[
