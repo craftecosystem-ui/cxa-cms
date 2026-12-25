@@ -41,6 +41,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { MediaImage } from "@/components/ui/MediaImage";
+import { shows } from "@/lib/media/fallback";
 import type { Picture } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
 import { cn, stableHash } from "@/lib/utils";
@@ -165,10 +166,10 @@ export function EntityCard({
   // resolves to identical text either way.
   const titleId = `entity-card-${stableHash(href).toString(36)}`;
 
-  const showMedia = spec.aspect !== null || aspect !== undefined;
+  const showMedia = (spec.aspect !== null || aspect !== undefined) && (shows(media, picture) || Boolean(mediaFallback));
   // The fallback stands in only when there is genuinely nothing to render — never over a resolved
   // asset, and never over the placeholder's diagnostic when a caller has not supplied one.
-  const mediaNode = showMedia && !media && mediaFallback ? (
+  const mediaNode = showMedia && !shows(media, picture) && mediaFallback ? (
     <div
       style={{ aspectRatio: String(aspect ?? spec.aspect ?? "16 / 10") }}
       className={cn(

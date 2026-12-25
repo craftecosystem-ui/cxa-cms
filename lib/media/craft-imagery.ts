@@ -153,6 +153,19 @@ export const CRAFT_IMAGES: readonly CraftImage[] = [
     sha256: "22215cab506aff09"
   },
   {
+    slug: "harappan-carnelian",
+    title: "Harappan carnelian beads",
+    region: "Indus workshops, found at Ur",
+    src: "/craft/harappan-carnelian.jpg",
+    width: 1333,
+    height: 2000,
+    author: "Zunkir",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Harappan_carnelian_beads_-_Ur_cemetery.jpg",
+    sha256: "adbc5ca07681b489"
+  },
+  {
     slug: "jaali",
     title: "Stone jaali screen",
     region: "Rajasthan and Gujarat",
@@ -218,6 +231,19 @@ export const CRAFT_IMAGES: readonly CraftImage[] = [
     sha256: "5bfebe9511eb790c"
   },
   {
+    slug: "krishnanagar-clay",
+    title: "Krishnanagar clay models",
+    region: "Ghurni, Krishnanagar, West Bengal",
+    src: "/craft/krishnanagar-clay.jpg",
+    width: 1000,
+    height: 556,
+    author: "Aman6496",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Krishnanagar_Clay_Models.jpg",
+    sha256: "251f7e35ef5f34fd"
+  },
+  {
     slug: "madhubani",
     title: "Madhubani painting",
     region: "Mithila, Bihar",
@@ -229,6 +255,32 @@ export const CRAFT_IMAGES: readonly CraftImage[] = [
     licenceUrl: "https://creativecommons.org/licenses/by/2.0",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Madhubani_paintings_or_Milithila_Painting_-IMG_0028.jpg",
     sha256: "fb0198416f96c2a0"
+  },
+  {
+    slug: "mahabalipuram-sculpture",
+    title: "Granite sculpture workshop",
+    region: "Mahabalipuram, Tamil Nadu",
+    src: "/craft/mahabalipuram-sculpture.jpg",
+    width: 2000,
+    height: 1500,
+    author: "Sengai Podhuvan",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Narainii_-_sculpture-making_shop.jpg",
+    sha256: "0bd96c970ed58427"
+  },
+  {
+    slug: "nartiang-monoliths",
+    title: "Nartiang monoliths",
+    region: "West Jaintia Hills, Meghalaya",
+    src: "/craft/nartiang-monoliths.jpg",
+    width: 2000,
+    height: 1500,
+    author: "Sreesarkar",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Monolith_memorials_under_shady_trees.jpg",
+    sha256: "8bc8564faba94c59"
   },
   {
     slug: "papier-mache",

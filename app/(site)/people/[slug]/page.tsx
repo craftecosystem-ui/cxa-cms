@@ -29,6 +29,7 @@ import { personInitials } from "@/components/site/PersonCard";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import { publicationDisplayVenue } from "@/lib/citation";
+import { coverOr, galleryCover } from "@/lib/media/fallback";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
@@ -396,7 +397,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
     branding,
     publications,
     publicationCount,
-    projects,
+    projectRows,
     projectCount,
     events,
     eventCount
@@ -438,7 +439,17 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
         "coverScreens"
       )
       .include("cover", (cover) => cover.with(MEDIA_IMAGE))
-      .include("researchArea", (area) => area.select("title", "summary"))
+      .include("researchArea", (area) =>
+        area.select("title", "summary", "coverId", "coverScreens").include("cover", (cover) => cover.with(MEDIA_IMAGE))
+      )
+      .include("media", (media) =>
+        media
+          .where((row) => row.asset.some({ kind: "IMAGE", deletedAt: null }))
+          .orderBy([(row) => row.position.asc(), (row) => row.assetId.asc()])
+          .limit(1)
+          .select("assetId", "assetScreens")
+          .include("asset", (asset) => asset.with(MEDIA_IMAGE))
+      )
       .include("members", (members) => members.where({ personId: person.id }).select("role"))
       .all(),
     memberOf.aggregate((projects) => ({ n: projects.count() })).then(({ n }) => n),
@@ -461,6 +472,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
    * The cast is deliberate: `JsonValue` carries no shape, the studio's route validates the value
    * with `screenFramingField()` on the way in, and the resolver reads every bucket defensively.
    */
+  const projects = projectRows.map((row) => coverOr(row, galleryCover(row.media), row.researchArea));
   const projectFramings = projects.map(
     (project) => (project.coverScreens ?? null) as unknown as ScreenFraming | null
   );

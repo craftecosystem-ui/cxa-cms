@@ -2351,6 +2351,30 @@
     background: var(--ds-earth);
   }
 
+  .ds-tcover.has-photo {
+    color: #ffffff;
+  }
+
+  .ds-tcover.has-photo > * {
+    position: relative;
+  }
+
+  .ds-tcover.has-photo > .ds-tc-photo {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ds-tc-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(20, 12, 36, 0.55) 0%, rgba(20, 12, 36, 0.2) 38%, rgba(20, 12, 36, 0.86) 100%);
+  }
+
+  .ds-tcover.has-photo .ds-eyebrow {
+    color: var(--ds-gold);
+  }
+
   .ds-tcover.is-plum {
     background: var(--ds-night2);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
