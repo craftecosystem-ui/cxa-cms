@@ -529,7 +529,7 @@ function LandingCornerMarks() {
   return (
     <nav
       aria-label={text.affiliations}
-      className="pointer-events-none absolute inset-x-0 top-3 hidden h-14 items-center justify-between px-8 2xl:flex"
+      className="flex flex-wrap items-center justify-center gap-4 px-5 py-10 2xl:pointer-events-none 2xl:absolute 2xl:inset-x-0 2xl:top-3 2xl:h-14 2xl:flex-nowrap 2xl:justify-between 2xl:px-8 2xl:py-0"
     >
       {/* TOP-LEFT — the DC Handicrafts mark in its own colours, on the cream plate its red wordmark
           needs to survive any ground. `bg-logo-cream` is this repository's own token
