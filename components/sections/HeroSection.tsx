@@ -174,6 +174,7 @@ export interface HeroSectionProps {
   /** The block's language: the page's when the block is translated, English otherwise. */
   locale?: Locale;
   loom?: boolean;
+  lead?: boolean;
 }
 
 /** `story` is there only for a hero that invites to the story; the invitation reads English without it. */
@@ -475,7 +476,8 @@ export function HeroSection({
   figures = [],
   strings = ENGLISH_HERO,
   locale = DEFAULT_LOCALE,
-  loom = false
+  loom = false,
+  lead = false
 }: HeroSectionProps) {
   const reduce = useReducedMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
@@ -745,6 +747,7 @@ export function HeroSection({
         bottomPadding
       )}
     >
+      {lead ? <link rel="expect" href={`#s-${section.id}`} blocking="render" /> : null}
       {/*
         Every backdrop layer lives in here, and the whole stack is transparent to the pointer so the
         actions above it stay pressable. `CraftTapestry`'s interactive mode follows the cursor from a

@@ -268,6 +268,7 @@ interface ExtrasContext {
   /** The block's validated payload, as its renderer receives it. */
   data: unknown;
   home: boolean;
+  lead: boolean;
 }
 
 /**
@@ -280,12 +281,18 @@ interface ExtrasContext {
 const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> = {
   // The hero is a client component, so it is handed its words rather than reading them; English needs none.
   // The story's words travel only with the hero that invites to it.
-  HERO: ({ resolved, locale, data, home }) => {
+  HERO: ({ resolved, locale, data, home, lead }) => {
     const loom = home ? { loom: true } : {};
-    if (locale === DEFAULT_LOCALE) return { resolved, ...loom };
+    const first = lead ? { lead: true } : {};
+    if (locale === DEFAULT_LOCALE) return { resolved, ...loom, ...first };
     const messages = messagesFor(locale);
     const story = (data as Partial<SectionPayloads["HERO"]>).showStory ? { story: messages.home.story } : {};
-    return { resolved, ...loom, strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story } };
+    return {
+      resolved,
+      ...loom,
+      ...first,
+      strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story }
+    };
   },
   STORY_SCROLL: ({ resolved, home }) => (home ? { resolved, kolam: true } : { resolved }),
   // A server component, but this module is also the studio icon picker's, so its words are handed in.
@@ -458,11 +465,21 @@ export async function SectionRenderer({ sections, resolved, skin, home = false }
   const frameLocale = getFrameLocale();
   const frameDir = isRtl(frameLocale) ? "ltr" : undefined;
 
+  const leadId = ordered.find((section) => section.isVisible)?.id;
+
   const prepared = ordered.flatMap((section): SkinBlock[] => {
     const plan = localized?.get(section.id);
     const blockLocale = plan?.translated ? pageLocale : DEFAULT_LOCALE;
     const blockResolved = plan?.resolved ?? resolved;
-    const translated = renderSection(section, blockResolved, contact, home, plan?.data, blockLocale);
+    const translated = renderSection(
+      section,
+      blockResolved,
+      contact,
+      home,
+      plan?.data,
+      blockLocale,
+      section.id === leadId
+    );
     if (translated === null) return [];
     const rendered =
       plan && !plan.translated ? (
@@ -537,7 +554,8 @@ function renderSection(
   contact: ContactSettings | null,
   home: boolean,
   localizedData?: unknown,
-  locale: Locale = DEFAULT_LOCALE
+  locale: Locale = DEFAULT_LOCALE,
+  lead = false
 ): ReactNode {
   // Hidden is not deleted: an editor turning a block off expects it gone from the page and still
   // there in the builder.
@@ -568,7 +586,7 @@ function renderSection(
   const data = localizedData ?? parsed.data;
   const buildExtras = EXTRAS[section.type];
   const extras = buildExtras
-    ? buildExtras({ sectionId: section.id, resolved, contact, locale, data, home })
+    ? buildExtras({ sectionId: section.id, resolved, contact, locale, data, home, lead })
     : // Everything not in the table reads named media assets out of `resolved.media`, keyed by asset
       // id. Handing the whole object over costs nothing — it is already built.
       { resolved };
