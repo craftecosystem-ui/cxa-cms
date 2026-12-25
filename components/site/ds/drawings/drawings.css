@@ -168,6 +168,12 @@
   .ds-drw-rings .ra-narrow {
     display: none;
   }
+  .ds-drw-rings.is-stack .ra-wide {
+    display: none;
+  }
+  .ds-drw-rings.is-stack .ra-narrow {
+    display: inline;
+  }
   .ds-drw-rings .ra-stack {
     transform: scale(var(--k));
     transform-box: view-box;
