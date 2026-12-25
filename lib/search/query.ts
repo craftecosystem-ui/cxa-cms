@@ -96,6 +96,7 @@ export interface SearchResult {
   entityId: string;
   title: string;
   summary: string | null;
+  snippet: string | null;
   url: string;
   keywords: string[];
   rank: number;
@@ -143,6 +144,7 @@ const MIN_FULLTEXT_CHARS = 3;
 /** A paste, not a search. Capped rather than refused, and the cap is reported back as `query`. */
 const MAX_QUERY_CHARS = 200;
 const MAX_LOGGED_QUERY_CHARS = 200;
+const HEADLINE_OPTIONS = "MaxWords=28, MinWords=14, MaxFragments=1, StartSel=\u0001, StopSel=\u0002";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Input handling
@@ -200,6 +202,7 @@ function toResult(row: RankedRow): SearchResult {
     entityId: row.entityId,
     title: row.title,
     summary: row.summary,
+    snippet: row.snippet === null ? null : row.snippet.replace(/[\u0001\u0002]/g, ""),
     url: row.url,
     // `String[] @default([])`, so never null in a stored row; the raw row's type says a list column may be.
     keywords: (row.keywords ?? []) as string[],
@@ -213,6 +216,7 @@ interface RankedRow {
   entityId: string;
   title: string;
   summary: string | null;
+  snippet: string | null;
   url: string;
   keywords: readonly (string | null)[] | null;
   rank: number;
@@ -230,6 +234,7 @@ async function runSearch(
   predicate: SqlPiece,
   ranking: SqlPiece,
   rank: SqlPiece,
+  snippet: SqlPiece,
   types: SearchEntityType[] | null,
   limit: number,
   offset: number,
@@ -251,6 +256,7 @@ async function runSearch(
              summary,
              url,
              keywords,
+             ${snippet} AS "snippet",
              ${rank} AS "rank"
         FROM "search_documents"
        WHERE ${predicate} AND ${typeFilter}
@@ -265,6 +271,7 @@ async function runSearch(
           summary: documents.summary,
           url: documents.url,
           keywords: documents.keywords,
+          snippet: documents.summary,
           rank: "pg/float8@1"
         })
         .build()
@@ -317,6 +324,7 @@ function runFulltext(
     db.raw.sql`"rank" DESC, "updatedAt" DESC, id ASC`.returns("pg/text@1"),
     // float4 out of ts_rank, cast to float8 so it arrives as a plain number.
     db.raw.sql`ts_rank(${SEARCH_VECTOR}, ${tsquery})::float8`.returns("pg/float8@1"),
+    db.raw.sql`ts_headline('english', left(coalesce(nullif(body, ''), summary, ''), 20000), ${tsquery}, ${HEADLINE_OPTIONS})`.returns("pg/text@1"),
     types,
     limit,
     offset,
@@ -343,6 +351,7 @@ function runPrefix(
     // No relevance score exists in this branch. Zero rather than a fabricated number, so a UI that
     // renders the rank cannot imply a precision that is not there.
     db.raw.sql`0::float8`.returns("pg/float8@1"),
+    db.raw.sql`summary`.returns("pg/text@1"),
     types,
     limit,
     offset,
