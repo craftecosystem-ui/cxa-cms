@@ -1,3 +1,5 @@
+import "@/components/site/ds/design-system.css";
+
 import type { Metadata, Viewport } from "next";
 
 import { RootDocument, rootMetadata, rootViewport } from "@/app/root-document";

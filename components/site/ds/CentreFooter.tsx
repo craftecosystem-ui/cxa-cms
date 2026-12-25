@@ -1,5 +1,3 @@
-import "@/components/site/ds/design-system.css";
-
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
