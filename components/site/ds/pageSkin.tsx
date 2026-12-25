@@ -1,10 +1,11 @@
 import "@/components/site/ds/design-system.css";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Compass, Mail } from "lucide-react";
 
 import { RichText } from "@/components/RichText";
+import { LightboxTrigger, MediaLightboxProvider } from "@/components/sections/lazy-islands";
 import { blockAnchor, blockFrame, type SectionSkin, type SkinBlock, type SkinnedBlock } from "@/components/sections/SectionRenderer";
 import type { BreadcrumbItem } from "@/components/site/Breadcrumbs";
 import { CraftPhoto } from "@/components/site/CraftPhoto";
@@ -13,8 +14,9 @@ import { MediaFrame } from "@/components/site/ds/MediaFrame";
 import { StageHero } from "@/components/site/ds/NightStage";
 import { dataOf, linkHref, words } from "@/components/site/ds/skinParts";
 import { StoryInvite } from "@/components/site/story/StoryInvite";
+import { fill, formatCount } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
-import { messagesFor } from "@/lib/i18n/messages";
+import { englishFallback, messagesFor } from "@/lib/i18n/messages";
 import { richTextStrings } from "@/lib/i18n/voice";
 import { craftImage } from "@/lib/media/craft-imagery";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
@@ -291,6 +293,81 @@ function Actions({ block, data, locale }: { block: SkinBlock; data: SectionPaylo
   );
 }
 
+function Call({ block, data, locale }: { block: SkinBlock; data: SectionPayloads["CTA"]; locale: Locale }) {
+  const eyebrow = words(block, data.eyebrow);
+  const heading = words(block, data.heading);
+  const body = words(block, data.body);
+  return (
+    <section className="ds-band ds-call" {...blockAnchor(block)}>
+      <div className={cn("ds-wrap ds-stack ds-g24 ds-call-in", data.alignment === "left" && "is-start", data.alignment === "right" && "is-end")} {...blockFrame(block)}>
+        {eyebrow ? <p className="ds-eyebrow is-plain">{eyebrow}</p> : null}
+        {heading ? <h2 className="ds-h1">{heading}</h2> : null}
+        {body ? <p className="ds-lead">{body}</p> : null}
+        <div className={cn("ds-btn-row", rowAlign(data.alignment))}>
+          <Button block={block} cta={data.primaryCta} tone="pri" locale={locale} />
+          <Button block={block} cta={data.secondaryCta} tone="gho" locale={locale} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Steps({ block, data }: { block: SkinBlock; data: SectionPayloads["TIMELINE"] }) {
+  const eyebrow = words(block, data.eyebrow);
+  const heading = words(block, data.heading);
+  const body = words(block, data.body);
+  const entries = data.entries.filter((entry) => entry.title.trim() || entry.year.trim());
+  const pictureOf = (entry: (typeof entries)[number]) => {
+    const id = entry.mediaId.trim();
+    return id ? block.resolved.media[id] : undefined;
+  };
+  const pictured = entries.some((entry) => pictureOf(entry));
+  return (
+    <section className="ds-night ds-band" {...blockAnchor(block)}>
+      <div className="ds-glow" aria-hidden="true" />
+      <div className="ds-wrap ds-rel">
+        {eyebrow || heading || body ? (
+          <div className="ds-sec-head" {...blockFrame(block)}>
+            <div className="ds-stack ds-g16">
+              {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
+              {heading ? <h2 className="ds-h2">{heading}</h2> : null}
+            </div>
+            {body ? <p className="ds-lead ds-tl-lead">{body}</p> : null}
+          </div>
+        ) : null}
+        <ol className="ds-tl" style={{ "--ds-tl-n": Math.min(Math.max(entries.length, 1), 4) } as CSSProperties} {...blockFrame(block)}>
+          {entries.map((entry, index) => {
+            const media = pictureOf(entry);
+            const id = entry.mediaId.trim();
+            return (
+              <li key={`${index}-${entry.year}`} className="ds-tl-step">
+                {media ? (
+                  <div className="ds-poster">
+                    <MediaFrame
+                      media={media}
+                      picture={pictureFromMap(id, entry.mediaScreens, block.resolved.media)}
+                      alt={mediaAlt(media)}
+                      credit={media.credit?.trim() || undefined}
+                      sizes="(max-width: 700px) 80vw, 280px"
+                    />
+                  </div>
+                ) : pictured ? (
+                  <div className="ds-poster is-type" aria-hidden="true">
+                    <span className="ds-yr">{entry.year.trim()}</span>
+                  </div>
+                ) : null}
+                <p className="ds-tl-dot">{entry.year.trim()}</p>
+                {entry.title.trim() ? <h3 className="ds-h4">{entry.title.trim()}</h3> : null}
+                {entry.body.trim() ? <p className="ds-small">{entry.body.trim()}</p> : null}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function timelineHead(block: SkinBlock, data: SectionPayloads["TIMELINE"]): ReactNode {
   const eyebrow = words(block, data.eyebrow);
   const heading = words(block, data.heading);
@@ -338,23 +415,23 @@ function TimelineList({ block, data }: { block: SkinBlock; data: SectionPayloads
   );
 }
 
-function Pair({ block, data, images }: { block: SkinBlock; data: SectionPayloads["GALLERY"]; images: readonly GalleryImageRow[] }) {
+function Pair({ block, data, images, locale }: { block: SkinBlock; data: SectionPayloads["GALLERY"]; images: readonly GalleryImageRow[]; locale: Locale }) {
   const eyebrow = words(block, data.eyebrow);
   const heading = words(block, data.heading);
   const captions = images.map((image) => image.caption?.trim()).filter(Boolean).join(" · ");
   const caption = words(block, data.body) ?? (captions || null);
-  return (
-    <div className="ds-c12" {...blockAnchor(block)} {...blockFrame(block)}>
-      {eyebrow || heading ? (
-        <div className="ds-stack ds-g16 ds-cms-pair-head">
-          {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
-          {heading ? <h2 className="ds-h3">{heading}</h2> : null}
-        </div>
-      ) : null}
-      <figure className="ds-qfig">
-        {images.map((image) => (
+  const text = messagesFor(locale);
+  const count = (value: number) => formatCount(locale, value);
+  const opener = (image: GalleryImageRow, index: number) => {
+    const described = image.altText?.trim() || image.caption?.trim() || "";
+    const numbers = { n: count(index + 1), count: count(images.length) };
+    return described ? fill(text.gallery.album.openImageDescribed, { ...numbers, text: described }) : fill(text.gallery.album.openImage, numbers);
+  };
+  const figure = (
+    <figure className="ds-qfig">
+      {images.map((image, index) => (
+        <div key={image.id} className="ds-qfig-pic">
           <MediaFrame
-            key={image.id}
             media={image}
             picture={pictureFromMap(image.assetId, image.assetScreens as unknown as ScreenFraming | null, block.resolved.media)}
             ratio="a32"
@@ -363,14 +440,36 @@ function Pair({ block, data, images }: { block: SkinBlock; data: SectionPayloads
             credit={image.credit?.trim() || undefined}
             sizes={SPLIT_SIZES}
           />
-        ))}
-      </figure>
+          {data.lightbox ? <LightboxTrigger index={index} label={opener(image, index)} className="ds-tile-open" /> : null}
+        </div>
+      ))}
+    </figure>
+  );
+  return (
+    <div className="ds-c12" {...blockAnchor(block)} {...blockFrame(block)}>
+      {eyebrow || heading ? (
+        <div className="ds-stack ds-g16 ds-cms-pair-head">
+          {eyebrow ? <p className="ds-eyebrow">{eyebrow}</p> : null}
+          {heading ? <h2 className="ds-h3">{heading}</h2> : null}
+        </div>
+      ) : null}
+      {data.lightbox ? (
+        <MediaLightboxProvider
+          items={images}
+          label={data.heading.trim() || captions || undefined}
+          strings={{ ...text.shared.lightbox, lang: englishFallback(locale, "shared.lightbox.viewer") }}
+        >
+          {figure}
+        </MediaLightboxProvider>
+      ) : (
+        figure
+      )}
       {caption ? <p className="ds-cap">{caption}</p> : null}
     </div>
   );
 }
 
-type Span = "narrow" | "wide" | "side";
+type Span = "narrow" | "wide" | "side" | "own";
 
 interface Piece {
   node: ReactNode;
@@ -413,7 +512,7 @@ function timelinePiece(block: SkinBlock, data: SectionPayloads["TIMELINE"]): Pie
   };
 }
 
-function bandPiece(block: SkinBlock, locale: Locale, calloutUsed: boolean): Piece | null {
+function bandPiece(block: SkinBlock, locale: Locale): Piece | null {
   const key = block.section.id;
   if (block.type === "RICH_TEXT") {
     const data = dataOf(block, "RICH_TEXT");
@@ -426,24 +525,25 @@ function bandPiece(block: SkinBlock, locale: Locale, calloutUsed: boolean): Piec
   }
   if (block.type === "TIMELINE") {
     const data = dataOf(block, "TIMELINE");
-    if (!data || data.orientation !== "vertical" || data.entries.length === 0) return null;
+    if (!data || data.entries.length === 0) return null;
+    if (data.orientation === "horizontal") return { node: <Steps key={key} block={block} data={data} />, span: "own" };
     return timelinePiece(block, data);
   }
   if (block.type === "CTA") {
     const data = dataOf(block, "CTA");
     if (!data || !(data.primaryCta.label.trim() || data.secondaryCta.label.trim())) return null;
     if (!data.heading.trim() && !data.eyebrow.trim() && !data.body.trim()) return { node: <Actions key={key} block={block} data={data} locale={locale} />, span: "wide" };
-    if (data.heading.trim() && data.tone === "quiet" && !calloutUsed) {
+    if (data.heading.trim() && data.tone === "quiet") {
       return { node: <Callout key={key} block={block} data={data} locale={locale} />, span: "side" };
     }
-    return null;
+    return { node: <Call key={key} block={block} data={data} locale={locale} />, span: "own" };
   }
   if (block.type === "GALLERY") {
     const data = dataOf(block, "GALLERY");
     if (!data || data.source !== "images") return null;
     const { images } = galleryRowsFor(block.resolved, block.section.id);
     if (images.length !== 2 || images.some((image) => image.presentation !== "image")) return null;
-    return { node: <Pair key={key} block={block} data={data} images={images} />, span: "wide" };
+    return { node: <Pair key={key} block={block} data={data} images={images} locale={locale} />, span: "wide" };
   }
   return null;
 }
@@ -480,7 +580,10 @@ function bandCells(band: readonly Keyed[]): ReactNode[] {
   };
   for (const piece of band) {
     if (piece.span === "narrow") column.push(piece);
-    else if (piece.span === "side") side = piece.node;
+    else if (piece.span === "side") {
+      if (side) settle();
+      side = piece.node;
+    }
     else {
       settle();
       cells.push(piece.node);
@@ -495,7 +598,6 @@ export function pageSkin(context: PageSkinContext): SectionSkin {
     const out: SkinnedBlock[] = [];
     let opened = false;
     let band: Keyed[] = [];
-    let calloutUsed = false;
     const close = () => {
       const lead = band[0];
       if (!lead) return;
@@ -519,10 +621,14 @@ export function pageSkin(context: PageSkinContext): SectionSkin {
           continue;
         }
       }
-      const piece = bandPiece(block, context.locale, calloutUsed);
+      const piece = bandPiece(block, context.locale);
+      if (piece?.span === "own") {
+        close();
+        out.push({ type: block.type, node: piece.node });
+        continue;
+      }
       if (piece) {
         band.push({ ...piece, key: block.section.id });
-        if (piece.span === "side") calloutUsed = true;
         continue;
       }
       close();

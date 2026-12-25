@@ -28,6 +28,7 @@ interface ToolbarGroupBase {
 export interface ToolbarChips extends ToolbarGroupBase {
   kind: "chips";
   allCount?: number;
+  unlabelled?: boolean;
 }
 
 export interface ToolbarSelect extends ToolbarGroupBase {
@@ -65,7 +66,7 @@ function Chips({ group, action, params, count }: { group: ToolbarChips; action: 
   const labelId = `filter-${group.name}`;
   return (
     <div className="ds-stack ds-g8">
-      <span id={labelId} className="ds-label" lang={group.labelLang}>
+      <span id={labelId} className={group.unlabelled ? "ds-sr" : "ds-label"} lang={group.labelLang}>
         {group.label}
       </span>
       <div className="ds-chips" role="group" aria-labelledby={labelId}>

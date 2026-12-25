@@ -4,7 +4,7 @@ import { Fragment, useId, type CSSProperties, type ReactNode } from "react";
 
 import { RingFit } from "@/components/site/ds/drawings/RingFit";
 import { RINGS_INSCRIPTION_PATH, RINGS_VIEWBOX, RingsArt } from "@/components/site/ds/drawings/RingsArt";
-import { advance } from "@/lib/drawings/advance";
+import { advance, labelAdvance } from "@/lib/drawings/advance";
 import { labelBaseline, placeLabels, stackScale, type StackWord } from "@/lib/drawings/ring-labels";
 import { cn } from "@/lib/utils";
 
@@ -179,7 +179,7 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
       const word = nodes[index];
       if (!word || word.script === "latin") return null;
       const size = LEVEL_SIZE[word.script];
-      return { x: node.x, y: node.y, upper: node.upper, width: advance(word.text) * size * LABEL_MARGIN, size };
+      return { x: node.x, y: node.y, upper: node.upper, width: labelAdvance(word.text, word.lang) * size * LABEL_MARGIN, size };
     })
   );
   const stacked = placement === null;
@@ -216,7 +216,7 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
 
   const pitch = Math.max(...nodes.map((word) => STACK[word.script].pitch));
   const paired = nodes.some((word) => word.script === "arabic");
-  const reach = (word: RingWord) => advance(word.text) * STACK[word.script].size;
+  const reach = (word: RingWord) => labelAdvance(word.text, word.lang) * STACK[word.script].size;
   const rows: RingWord[][] = [];
   for (let index = 0; index < nodes.length; index += 1) {
     const first = nodes[index];
