@@ -66,7 +66,6 @@ export const mr: Translation<typeof en> = {
     honeypot: "हा रकाना रिकामा ठेवा",
     sending: "पाठवत आहे…",
     submit: "संदेश पाठवा",
-    privacy: "आपली माहिती फक्त या चौकशीला उत्तर देण्यासाठी वापरली जाते.",
     detailsTitle: "संपर्क तपशील",
     errors: {
       nameRequired: "कृपया आपले नाव सांगा.",

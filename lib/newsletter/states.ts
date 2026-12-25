@@ -159,8 +159,8 @@ const UNSUBSCRIBE: Partial<Record<NewsletterStateCode, NewsletterNotice>> = {
     tone: "done",
     title: "That address has been removed",
     body:
-      "Nothing further will be sent to it. The Centre keeps a note that you asked to stop — and nothing " +
-      "else — so that a later import cannot put you back on the list by accident. If you ever want the " +
+      "Nothing further will be sent to it. The Centre keeps a note that you asked to stop, so that a " +
+      "later import cannot put you back on the list by accident. If you ever want the " +
       "newsletter again, you are welcome to sign up."
   },
   /**

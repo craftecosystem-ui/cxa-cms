@@ -66,7 +66,6 @@ export const sd: Translation<typeof en> = {
     honeypot: "هي خانو خالي ڇڏيو",
     sending: "موڪلي رهيا آهيون…",
     submit: "پيغام موڪليو",
-    privacy: "توهان جا تفصيل رڳو هن پڇا جي جواب لاءِ استعمال ٿيندا، ٻئي ڪنهن ڪم لاءِ نه.",
     detailsTitle: "رابطي جا تفصيل",
     errors: {
       nameRequired: "ٻڌايو ته توهان ڪير آهيو.",

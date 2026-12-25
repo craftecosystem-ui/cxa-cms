@@ -156,7 +156,7 @@ export default async function NewsletterUnsubscribePage({
           <MailX aria-hidden="true" className="ds-ic is-sm" />
           {t.form.submit}
         </button>
-        <p className="ds-small ds-state-note">{t.form.kept}</p>
+        <p className="ds-small ds-state-note" lang={lang("newsletterMail.unsubscribePage.form.kept")}>{t.form.kept}</p>
       </form>
     </StateStage>
   );

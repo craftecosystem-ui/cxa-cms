@@ -122,12 +122,13 @@ export const DEFAULT_FOOTER: NavSeed[] = [
  * The footer's reference row: small, last, and not editor-controlled (see the call site in
  * components/site/SiteFooter.tsx). The designed newsletter footers link the same pages.
  *
- * All three are internal, so `Link` is unconditional and there is no external-link handling to do.
+ * All of them are internal, so `Link` is unconditional and there is no external-link handling to do.
  */
 export const REFERENCE_LINKS: readonly { href: string; label: string }[] = [
   { href: "/a-z", label: "A–Z index" },
   { href: "/accessibility", label: "Accessibility" },
-  { href: "/credits", label: "Photography credits" }
+  { href: "/credits", label: "Photography credits" },
+  { href: "/privacy", label: "Privacy" }
 ];
 
 /**

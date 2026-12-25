@@ -66,7 +66,6 @@ export const pa: Translation<typeof en> = {
     honeypot: "ਇਸ ਖ਼ਾਨੇ ਨੂੰ ਖ਼ਾਲੀ ਛੱਡੋ",
     sending: "ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
     submit: "ਸੁਨੇਹਾ ਭੇਜੋ",
-    privacy: "ਤੁਹਾਡੇ ਵੇਰਵਿਆਂ ਦੀ ਵਰਤੋਂ ਸਿਰਫ਼ ਇਸ ਪੁੱਛਗਿੱਛ ਦਾ ਜਵਾਬ ਦੇਣ ਲਈ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।",
     detailsTitle: "ਸੰਪਰਕ ਵੇਰਵੇ",
     errors: {
       nameRequired: "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਨਾਮ ਦੱਸੋ।",

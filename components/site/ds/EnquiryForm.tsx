@@ -18,6 +18,7 @@ export interface EnquiryFormProps {
   formKey?: FormKey;
   lang?: "en";
   headingLang?: "en";
+  privacyLang?: "en";
 }
 
 interface FieldProps {
@@ -53,7 +54,7 @@ function Field({ name, label, note, help, error, children }: FieldProps) {
   );
 }
 
-export function EnquiryForm({ heading, strings, locale, formKey = "general", lang, headingLang }: EnquiryFormProps) {
+export function EnquiryForm({ heading, strings, locale, formKey = "general", lang, headingLang, privacyLang }: EnquiryFormProps) {
   const { formRef, confirmationRef, formErrorRef, errors, formError, sending, sent, onSubmit } = useEnquiryForm({
     strings,
     formKey,
@@ -174,7 +175,7 @@ export function EnquiryForm({ heading, strings, locale, formKey = "general", lan
           <input id={`${HONEYPOT_FIELD}-field`} name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" />
         </div>
         <div className="ds-stack ds-g16 ds-form-foot">
-          <p className="ds-help">{strings.privacy}</p>
+          <p className="ds-help" lang={privacyLang}>{strings.privacy}</p>
           <button className="ds-btn is-pri" type="submit" disabled={sending} aria-busy={sending || undefined}>
             {sending ? strings.sending : strings.submit}
             {sending ? null : <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" />}
