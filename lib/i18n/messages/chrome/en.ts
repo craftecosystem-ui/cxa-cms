@@ -73,7 +73,8 @@ export const en = {
     reference: {
       "/a-z": "A–Z index",
       "/accessibility": "Accessibility",
-      "/credits": "Photography credits"
+      "/credits": "Photography credits",
+      "/privacy": "Privacy"
     },
     allRightsReserved: "All rights reserved.",
     builtInHouse: "Built and maintained in-house.",

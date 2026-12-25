@@ -653,5 +653,6 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "events.event.pictures",
   "events.event.openImage",
   "events.event.openImageDescribed",
-  "events.event.switchedOff"
+  "events.event.switchedOff",
+  "chrome.footer.reference./privacy"
 ];
