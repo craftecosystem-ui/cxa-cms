@@ -37,6 +37,9 @@ const LOWER_ARC = 88;
 const RISE = 13;
 const DROP = 26;
 const TUCK = 14;
+const CLEAR_RADIUS = 90.9;
+const LABEL_ASCENT = 0.75;
+const LABEL_DESCENT = 0.25;
 const PAIR_MARGIN = 8;
 const LEVEL_SIZE: Record<RingScript, number> = { latin: 13, indic: 16, arabic: 17 };
 const STACK: Record<RingScript, { size: number; pitch: number; base: number }> = {
@@ -188,6 +191,13 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
     const spread = index === 1 || index === 4 ? upperSpread : index === 2 || index === 3 ? lowerSpread : false;
     return spread ? Math.sign(x(index)) : 0;
   };
+  const slide = (index: number, upper: boolean): number => {
+    const size = LEVEL_SIZE[nodes[index]?.script ?? "latin"];
+    const baseline = upper ? -RISE : DROP;
+    const far = (wide[index]?.y ?? 0) + baseline + (upper ? -LABEL_ASCENT : LABEL_DESCENT) * size;
+    const room = Math.sqrt(Math.max(CLEAR_RADIUS ** 2 - far ** 2, 0));
+    return Math.max(0, Math.abs(x(index)) + (width(index) * ESTIMATE_MARGIN) / 2 - room);
+  };
   const wideLabels = wide.map((node, index) => {
     const word = nodes[index];
     if (!word) return null;
@@ -209,7 +219,7 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
         key={`l${node.angle}`}
         className="ra-lab ra-col"
         lang={word.lang}
-        x={side === 0 ? node.x : round(node.x - side * TUCK)}
+        x={side === 0 ? round(node.x - Math.sign(node.x) * slide(index, node.upper)) : round(node.x - side * TUCK)}
         y={round(node.upper ? node.y - RISE : node.y + DROP)}
         textAnchor={side === 0 ? "middle" : side < 0 ? "end" : "start"}
         style={{ fontSize: `${LEVEL_SIZE[word.script]}px` }}
