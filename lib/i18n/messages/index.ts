@@ -41,8 +41,12 @@ import { bn as researchBn } from "@/lib/i18n/messages/research/bn";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { hi as sharedHi } from "@/lib/i18n/messages/shared/hi";
 import { hi as drawingsHi } from "@/lib/i18n/messages/drawings/hi";
+import { hi as projectsHi } from "@/lib/i18n/messages/projects/hi";
+import { hi as publicationsHi } from "@/lib/i18n/messages/publications/hi";
 import { bn as sharedBn } from "@/lib/i18n/messages/shared/bn";
 import { bn as drawingsBn } from "@/lib/i18n/messages/drawings/bn";
+import { bn as projectsBn } from "@/lib/i18n/messages/projects/bn";
+import { bn as publicationsBn } from "@/lib/i18n/messages/publications/bn";
 import { en as projectsEn } from "@/lib/i18n/messages/projects/en";
 import { en as publicationsEn } from "@/lib/i18n/messages/publications/en";
 import { en as newsEn } from "@/lib/i18n/messages/news/en";
@@ -171,6 +175,8 @@ import { mr as peopleMr } from "@/lib/i18n/messages/people/mr";
 import { mr as researchMr } from "@/lib/i18n/messages/research/mr";
 import { mr as sharedMr } from "@/lib/i18n/messages/shared/mr";
 import { mr as drawingsMr } from "@/lib/i18n/messages/drawings/mr";
+import { mr as projectsMr } from "@/lib/i18n/messages/projects/mr";
+import { mr as publicationsMr } from "@/lib/i18n/messages/publications/mr";
 import { kok as aboutKok } from "@/lib/i18n/messages/about/kok";
 import { kok as chromeKok } from "@/lib/i18n/messages/chrome/kok";
 import { kok as commonKok } from "@/lib/i18n/messages/common/kok";
@@ -385,7 +391,9 @@ const CATALOGUES = {
     people: peopleHi,
     research: researchHi,
     shared: sharedHi,
-    drawings: drawingsHi
+    drawings: drawingsHi,
+    projects: projectsHi,
+    publications: publicationsHi
   },
   bn: {
     about: aboutBn,
@@ -400,7 +408,9 @@ const CATALOGUES = {
     people: peopleBn,
     research: researchBn,
     shared: sharedBn,
-    drawings: drawingsBn
+    drawings: drawingsBn,
+    projects: projectsBn,
+    publications: publicationsBn
   },
   mr: {
     about: aboutMr,
@@ -415,7 +425,9 @@ const CATALOGUES = {
     people: peopleMr,
     research: researchMr,
     shared: sharedMr,
-    drawings: drawingsMr
+    drawings: drawingsMr,
+    projects: projectsMr,
+    publications: publicationsMr
   },
   kok: {
     about: aboutKok,

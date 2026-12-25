@@ -36,5 +36,40 @@ export const hi: Translation<typeof en> = {
     emptyFilteredText: "छोटा शब्द खोजकर देखें, या पूरी निर्देशिका देखने के लिए फ़िल्टर हटाएँ।",
     empty: "अभी तक कोई प्रोफ़ाइल प्रकाशित नहीं हुई है",
     emptyText: "प्रोफ़ाइल प्रकाशित होते ही लोग यहाँ दिखाई देने लगते हैं।"
+  },
+  person: {
+    notFound: "प्रोफ़ाइल नहीं मिली",
+    notFoundText: "यह प्रोफ़ाइल उपलब्ध नहीं है।",
+    portrait: "{name} का चित्र",
+    contacts: "{name}: संपर्क और प्रोफ़ाइल",
+    email: "{name} को ईमेल करें",
+    phone: "{name} को फ़ोन करें",
+    website: "{name} की निजी साइट",
+    linkedin: "{name} की LinkedIn प्रोफ़ाइल",
+    scholar: "{name} की Google Scholar प्रोफ़ाइल",
+    orcid: "{name} का ORCID अभिलेख",
+    github: "{name} की GitHub प्रोफ़ाइल",
+    biography: "परिचय",
+    interests: "अनुसंधान रुचियाँ",
+    publications: "प्रकाशन",
+    publicationsCount: {
+      one: "{count} प्रकाशन, जिसके लेखकों में {name} हैं।",
+      other: "{count} प्रकाशन, जिनके लेखकों में {name} हैं।"
+    },
+    publicationsAll: "प्रकाशन सूची में सभी {count}",
+    publicationsShown: "इस सूची में {count} में से सबसे हाल के {shown} हैं।",
+    publicationsEvery: "{name} के सभी प्रकाशन देखें",
+    view: "देखें",
+    viewFor: "प्रकाशन: {title}",
+    projects: "परियोजनाएँ",
+    projectsCount: {
+      one: "{count} परियोजना, जिस पर {name} कार्यरत हैं।",
+      other: "{count} परियोजनाएँ, जिन पर {name} कार्यरत हैं।"
+    },
+    projectsShown: "यहाँ {count} परियोजनाओं में से {shown} हैं।",
+    projectsEvery: "सभी परियोजनाएँ देखें",
+    talks: "व्याख्यान और कार्यक्रम",
+    talksText: "वे कार्यक्रम, जिनमें {name} ने व्याख्यान दिया।",
+    talksShown: "{count} कार्यक्रमों में से सबसे हाल के {shown} दिखाए जा रहे हैं।"
   }
 };

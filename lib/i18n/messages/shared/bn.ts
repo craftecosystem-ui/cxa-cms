@@ -245,5 +245,12 @@ export const bn: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count}টি আরও"
+  },
+  listing: {
+    apply: "প্রয়োগ করুন",
+    pages: "পাতা",
+    previous: "আগের",
+    next: "পরের",
+    page: "পাতা {page}"
   }
 };
