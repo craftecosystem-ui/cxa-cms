@@ -252,5 +252,29 @@ export const mni: Translation<typeof en> = {
     previous: "ꯃꯃꯥꯡꯒꯤ",
     next: "ꯃꯊꯪꯒꯤ",
     page: "ꯂꯃꯥꯏ {page}"
+  },
+  share: {
+    heading: "ꯁꯦꯌꯔ ꯇꯧꯕꯤꯌꯨ",
+    on: "{name} ꯋꯦꯕꯁꯥꯏꯠꯇ ꯁꯦꯌꯔ ꯇꯧꯕꯤꯌꯨ (ꯑꯅꯧꯕ ꯇꯦꯕ ꯑꯃꯗ ꯍꯥꯡꯗꯣꯛꯀꯅꯤ)",
+    email: "ꯏꯃꯦꯜ ꯈꯨꯠꯊꯥꯡꯗ ꯁꯦꯌꯔ ꯇꯧꯕꯤꯌꯨ",
+    copy: "ꯂꯤꯉ꯭ꯛ ꯀꯣꯄꯤ ꯇꯧꯕꯤꯌꯨ",
+    copied: "ꯂꯤꯉ꯭ꯛ ꯀꯣꯄꯤ ꯇꯧꯔꯦ",
+    copyFailed: "ꯂꯤꯉ꯭ꯛ ꯀꯣꯄꯤ ꯇꯧꯕ ꯉꯝꯗ꯭ꯔꯦ",
+    copyFailedText: "ꯕ꯭ꯔꯥꯎꯖꯔꯒꯤ ꯑꯦꯗ꯭ꯔꯦꯁ ꯕꯥꯔꯗꯒꯤ ꯀꯣꯄꯤ ꯇꯧꯕꯤꯌꯨ: {url}",
+    native: "ꯑꯦꯞ ꯑꯃꯒꯤ ꯈꯨꯠꯊꯥꯡꯗ ꯁꯦꯌꯔ ꯇꯧꯕꯤꯌꯨ"
+  },
+  lightbox: {
+    viewer: "ꯐꯣꯇꯣ ꯌꯦꯡꯅꯕ ꯁ꯭ꯀ꯭ꯔꯤꯟ",
+    viewerOf: "{label}: ꯐꯣꯇꯣ ꯌꯦꯡꯅꯕ ꯁ꯭ꯀ꯭ꯔꯤꯟ",
+    position: "{count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ {n}",
+    announce: "ꯐꯣꯇꯣ {count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ ꯐꯣꯇꯣ {n}",
+    close: "ꯊꯤꯡꯖꯤꯟꯕꯤꯌꯨ",
+    previous: "ꯃꯃꯥꯡꯒꯤ ꯐꯣꯇꯣ",
+    next: "ꯃꯊꯪꯒꯤ ꯐꯣꯇꯣ"
+  },
+  retryAfter: {
+    seconds: { one: "ꯁꯦꯀꯦꯟꯗ {count}", other: "ꯁꯦꯀꯦꯟꯗ {count}" },
+    minutes: { one: "ꯃꯤꯅꯤꯠ {count} ꯔꯣꯝ", other: "ꯃꯤꯅꯤꯠ {count} ꯔꯣꯝ" },
+    hours: { one: "ꯄꯨꯡ {count} ꯔꯣꯝ", other: "ꯄꯨꯡ {count} ꯔꯣꯝ" }
   }
 };

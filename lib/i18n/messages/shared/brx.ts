@@ -252,5 +252,29 @@ export const brx: Translation<typeof en> = {
     previous: "सिगांनि बिलाइ",
     next: "उननि बिलाइ",
     page: "बिलाइ {page}"
+  },
+  share: {
+    heading: "शेयार खालाम",
+    on: "{name} आव शेयार खालाम (गोदान टेबआव खेवजायो)",
+    email: "इमेइलजों शेयार खालाम",
+    copy: "लिंक कपि खालाम",
+    copied: "लिंक कपि खालामनाय जाबाय",
+    copyFailed: "लिंकखौ कपि खालामनो हायाखै",
+    copyFailedText: "बेखौ थं बारनिफ्राय कपि खालाम: {url}",
+    native: "मोनसे एपजों शेयार खालाम"
+  },
+  lightbox: {
+    viewer: "सावगारि नायग्रा",
+    viewerOf: "{label}: सावगारि नायग्रा",
+    position: "{count} नि गेजेरनिफ्राय {n}",
+    announce: "{count} सावगारिनि गेजेरनिफ्राय सावगारि {n}",
+    close: "बन्द खालाम",
+    previous: "सिगांनि सावगारि",
+    next: "उननि सावगारि"
+  },
+  retryAfter: {
+    seconds: { one: "{count} सेकेन्ड", other: "{count} सेकेन्ड" },
+    minutes: { one: "प्राय {count} मिनिट", other: "प्राय {count} मिनिट" },
+    hours: { one: "प्राय {count} घन्टा", other: "प्राय {count} घन्टा" }
   }
 };

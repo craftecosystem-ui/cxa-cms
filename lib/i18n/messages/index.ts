@@ -150,6 +150,11 @@ import { mni as sharedMni } from "@/lib/i18n/messages/shared/mni";
 import { mni as drawingsMni } from "@/lib/i18n/messages/drawings/mni";
 import { mni as projectsMni } from "@/lib/i18n/messages/projects/mni";
 import { mni as publicationsMni } from "@/lib/i18n/messages/publications/mni";
+import { mni as searchMni } from "@/lib/i18n/messages/search/mni";
+import { mni as newsMni } from "@/lib/i18n/messages/news/mni";
+import { mni as eventsMni } from "@/lib/i18n/messages/events/mni";
+import { mni as accessibilityMni } from "@/lib/i18n/messages/accessibility/mni";
+import { mni as galleryMni } from "@/lib/i18n/messages/gallery/mni";
 import { ta as aboutTa } from "@/lib/i18n/messages/about/ta";
 import { ta as chromeTa } from "@/lib/i18n/messages/chrome/ta";
 import { ta as commonTa } from "@/lib/i18n/messages/common/ta";
@@ -397,6 +402,11 @@ import { brx as sharedBrx } from "@/lib/i18n/messages/shared/brx";
 import { brx as drawingsBrx } from "@/lib/i18n/messages/drawings/brx";
 import { brx as projectsBrx } from "@/lib/i18n/messages/projects/brx";
 import { brx as publicationsBrx } from "@/lib/i18n/messages/publications/brx";
+import { brx as searchBrx } from "@/lib/i18n/messages/search/brx";
+import { brx as newsBrx } from "@/lib/i18n/messages/news/brx";
+import { brx as eventsBrx } from "@/lib/i18n/messages/events/brx";
+import { brx as accessibilityBrx } from "@/lib/i18n/messages/accessibility/brx";
+import { brx as galleryBrx } from "@/lib/i18n/messages/gallery/brx";
 import { ur as aboutUr } from "@/lib/i18n/messages/about/ur";
 import { ur as chromeUr } from "@/lib/i18n/messages/chrome/ur";
 import { ur as commonUr } from "@/lib/i18n/messages/common/ur";
@@ -761,7 +771,12 @@ const CATALOGUES = {
     shared: sharedBrx,
     drawings: drawingsBrx,
     projects: projectsBrx,
-    publications: publicationsBrx
+    publications: publicationsBrx,
+    search: searchBrx,
+    news: newsBrx,
+    events: eventsBrx,
+    accessibility: accessibilityBrx,
+    gallery: galleryBrx
   },
   ur: {
     about: aboutUr,
@@ -999,7 +1014,12 @@ const CATALOGUES = {
     shared: sharedMni,
     drawings: drawingsMni,
     projects: projectsMni,
-    publications: publicationsMni
+    publications: publicationsMni,
+    search: searchMni,
+    news: newsMni,
+    events: eventsMni,
+    accessibility: accessibilityMni,
+    gallery: galleryMni
   },
   sat: {
     about: aboutSat,

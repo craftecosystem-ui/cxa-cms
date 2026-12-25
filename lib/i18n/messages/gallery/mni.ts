@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const mni: Translation<typeof en> = {
+  metaTitle: "ꯒꯦꯂꯔꯤ",
+  metaTitlePage: "ꯒꯦꯂꯔꯤ, ꯂꯃꯥꯏ {page}",
+  metaTitleType: "{name}, ꯒꯦꯂꯔꯤ",
+  metaDescription: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯋꯥꯔꯛꯁꯣꯞꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯐꯤꯜꯗꯀꯤ ꯊꯕꯛꯁꯤꯡꯗꯒꯤ ꯐꯣꯇꯣꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯐꯤꯜꯝꯁꯤꯡ, ꯑꯦꯜꯕꯝꯁꯤꯡꯗ ꯈꯣꯝꯖꯤꯟꯗꯨꯅ ꯊꯝꯂꯤ꯫",
+  crumb: "ꯒꯦꯂꯔꯤ",
+  eyebrow: "ꯃꯤꯗꯤꯌꯥ ꯀꯦꯟꯗ꯭ꯔ",
+  title: "ꯒꯦꯂꯔꯤ",
+  deck: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯋꯥꯔꯛꯁꯣꯞꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯐꯤꯜꯗꯀꯤ ꯊꯕꯛꯁꯤꯡꯗꯒꯤ ꯐꯣꯇꯣꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯐꯤꯜꯝꯁꯤꯡ꯫",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "ꯑꯦꯜꯕꯝꯁꯤꯡ ꯐꯤꯜꯇꯔ ꯇꯧꯕꯤꯌꯨ",
+    type: "ꯑꯦꯜꯕꯝꯒꯤ ꯃꯈꯜ",
+    all: "ꯑꯦꯜꯕꯝ ꯄꯨꯝꯅꯃꯛ",
+    year: "ꯆꯍꯤ",
+    allYears: "ꯆꯍꯤ ꯄꯨꯝꯅꯃꯛ"
+  },
+  listHeading: "ꯑꯦꯜꯕꯝꯁꯤꯡ",
+  showingAll: { one: "ꯑꯦꯜꯕꯝ ꯑꯃꯈꯛ ꯑꯗꯨ ꯎꯠꯂꯤ", other: "ꯑꯦꯜꯕꯝ ꯄꯨꯝꯅꯃꯛ {count} ꯎꯠꯂꯤ" },
+  showingRange: "ꯑꯦꯜꯕꯝ {count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ {first}–{last} ꯎꯠꯂꯤ",
+  photographs: { one: "ꯐꯣꯇꯣ {count}", other: "ꯐꯣꯇꯣ {count}" },
+  films: { one: "ꯐꯤꯜꯝ {count}", other: "ꯐꯤꯜꯝ {count}" },
+  video: "ꯚꯤꯗꯤꯑꯣ",
+  emptyTitle: "ꯑꯍꯥꯟꯕ ꯑꯦꯜꯕꯝ ꯂꯥꯛꯂꯤ",
+  emptyText: "ꯑꯦꯜꯕꯝꯁꯤꯡ ꯐꯣꯡꯗꯣꯛꯂꯕ ꯃꯇꯨꯡꯗ ꯃꯐꯝ ꯑꯁꯤꯗ ꯂꯥꯛꯀꯅꯤ꯫",
+  noMatchTitle: "ꯃꯐꯝ ꯑꯁꯤꯗ ꯑꯦꯜꯕꯝ ꯑꯃꯠꯇ ꯂꯩꯇ꯭ꯔꯤ",
+  noMatchText: "ꯑꯇꯣꯞꯄ ꯃꯈꯜ ꯅꯠꯇ꯭ꯔꯒ ꯆꯍꯤ ꯑꯃꯥ ꯈꯟꯗꯨꯅ ꯍꯣꯠꯅꯕꯤꯌꯨ꯫",
+  clear: "ꯑꯦꯜꯕꯝ ꯄꯨꯝꯅꯃꯛ",
+  pastEndTitle: "ꯂꯃꯥꯏ {page} ꯂꯩꯇꯦ",
+  firstPage: "ꯑꯍꯥꯟꯕ ꯂꯃꯥꯏꯗ ꯍꯟꯅ ꯆꯠꯄꯤꯌꯨ",
+  creditsLine: "ꯋꯦꯕꯁꯥꯏꯠ ꯑꯁꯤꯗ ꯂꯩꯕ ꯐꯣꯇꯣ ꯈꯨꯗꯤꯡꯃꯛꯀꯤ ꯀ꯭ꯔꯦꯗꯤꯠ ꯄꯤꯔꯤ꯫",
+  creditsAction: "ꯐꯣꯇꯣꯒꯤ ꯀ꯭ꯔꯦꯗꯤꯠ",
+  album: {
+    notFound: "ꯑꯦꯜꯕꯝ ꯐꯪꯗꯦ",
+    eyebrow: "ꯑꯦꯜꯕꯝ",
+    photographsOf: "ꯑꯦꯜꯕꯝꯒꯤ ꯐꯣꯇꯣꯁꯤꯡ: {title}",
+    films: "ꯐꯤꯜꯝ",
+    filmOne: "ꯑꯦꯜꯕꯝꯒꯤ ꯐꯤꯜꯝ: {title}",
+    filmOf: "ꯐꯤꯜꯝ {count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ ꯐꯤꯜꯝ {n}: {title}",
+    openImage: "ꯐꯣꯇꯣ {count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ ꯐꯣꯇꯣ {n} ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ",
+    openImageDescribed: "ꯐꯣꯇꯣ {count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ ꯐꯣꯇꯣ {n} ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ: {text}",
+    stillAlt: "{kind}ꯒꯤ ꯃꯃꯤ: {title}",
+    photoAlt: "ꯑꯦꯜꯕꯝꯒꯤ ꯐꯣꯇꯣ: {title}",
+    kinds: {
+      video: "ꯚꯤꯗꯤꯑꯣ",
+      panorama: "360° ꯄꯦꯅꯣꯔꯥꯃꯥ",
+      tour: "ꯚꯔꯆꯨꯌꯦꯜ ꯂꯝꯀꯣꯏꯕ"
+    },
+    emptyTitle: "ꯐꯣꯇꯣꯁꯤꯡ ꯇꯨꯡꯗ ꯂꯥꯛꯀꯅꯤ",
+    emptyText: "ꯍꯥꯄꯆꯤꯟꯂꯕ ꯃꯇꯨꯡꯗ ꯃꯐꯝ ꯑꯁꯤꯗ ꯂꯥꯛꯀꯅꯤ꯫",
+    about: "ꯑꯦꯜꯕꯝ ꯑꯁꯤꯒꯤ ꯃꯔꯝꯗ",
+    collection: "ꯈꯣꯝꯖꯤꯟꯕ",
+    place: "ꯃꯐꯝ",
+    date: "ꯇꯥꯡ",
+    photographs: "ꯐꯣꯇꯣ",
+    filmsCount: "ꯐꯤꯜꯝ",
+    credit: "ꯀ꯭ꯔꯦꯗꯤꯠ",
+    tags: "ꯍꯤꯔꯝꯁꯤꯡ",
+    allAlbums: "ꯑꯦꯜꯕꯝ ꯄꯨꯝꯅꯃꯛ",
+    metaDescription: "{title} ꯑꯦꯜꯕꯝꯗꯒꯤ {counted}"
+  }
+};

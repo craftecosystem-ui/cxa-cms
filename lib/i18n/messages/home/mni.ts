@@ -151,6 +151,8 @@ export const mni: Translation<typeof en> = {
     noRecogniser:
       "ꯃꯁꯤꯅ ꯇꯥꯔꯤ ꯑꯃꯁꯨꯡ ꯑꯣꯔꯕ ꯑꯁꯤ ꯀꯣꯏꯔꯤ, ꯑꯗꯨꯕꯨ ꯕ꯭ꯔꯥꯎꯖꯔ ꯑꯁꯤꯗ ꯁ꯭ꯄꯤꯆ ꯔꯦꯀꯣꯒꯅꯥꯏꯖꯔ ꯂꯩꯇꯦ, ꯃꯔꯝ ꯑꯗꯨꯅ ꯋꯥꯍꯩꯁꯤꯡ ꯎꯠꯄ " +
       "ꯉꯝꯗꯦ꯫ Firefox-ꯇ ꯃꯁꯤ ꯀꯩꯗꯧꯉꯩꯗꯁꯨ ꯂꯩꯈꯤꯗꯦ, ꯑꯃꯁꯨꯡ Brave-ꯅ ꯑꯗꯣꯝꯒꯤ ꯃꯥꯏꯀ꯭ꯔꯣꯐꯣꯟ Google-ꯗ ꯊꯥꯗꯅꯕ ꯈꯟꯗꯨꯅ ꯃꯁꯤ " +
-      "ꯂꯧꯊꯣꯛꯏ꯫ Chrome, Edge ꯅꯠꯇ꯭ꯔꯒ Safari-ꯅ ꯃꯈꯣꯏ ꯎꯠꯀꯅꯤ꯫"
+      "ꯂꯧꯊꯣꯛꯏ꯫ Chrome, Edge ꯅꯠꯇ꯭ꯔꯒ Safari-ꯅ ꯃꯈꯣꯏ ꯎꯠꯀꯅꯤ꯫",
+    listeningIn: "{language} ꯂꯣꯟꯗ ꯇꯥꯔꯤ",
+    languages: { hi: "ꯍꯤꯟꯗꯤ", ur: "ꯎꯔꯗꯨ", bn: "ꯕꯦꯡꯒꯂꯤ", en: "ꯏꯪꯂꯤꯁ" }
   }
 };

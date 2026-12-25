@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const mni: Translation<typeof en> = {
+  metaTitle: "ꯊꯧꯔꯝꯁꯤꯡ",
+  metaTitleYear: "{year}ꯒꯤ ꯊꯧꯔꯝꯁꯤꯡ",
+  metaTitlePage: "ꯊꯧꯔꯝꯁꯤꯡ, ꯂꯃꯥꯏ {page}",
+  metaDescription: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯋꯥꯔꯛꯁꯣꯞꯁꯤꯡ, ꯁꯦꯃꯤꯅꯥꯔꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯋꯥꯔꯣꯜꯁꯤꯡ: ꯂꯥꯛꯀꯗꯕꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯃꯃꯥꯡꯗ ꯄꯥꯡꯊꯣꯛꯂꯕꯁꯤꯡ꯫",
+  metaDescriptionYear: "{year}ꯗ ꯀꯦꯟꯗ꯭ꯔꯅ ꯄꯥꯡꯊꯣꯛꯈꯤꯕ ꯅꯠꯇ꯭ꯔꯒ ꯊꯧꯔꯥꯡ ꯇꯧꯔꯕ ꯊꯧꯔꯝ ꯄꯨꯝꯅꯃꯛ꯫",
+  crumb: "ꯊꯧꯔꯝꯁꯤꯡ",
+  eyebrow: "ꯊꯧꯔꯝꯒꯤ ꯇꯥꯡꯁꯤꯡ",
+  title: "ꯊꯧꯔꯝꯁꯤꯡ",
+  deck: "ꯋꯥꯔꯛꯁꯣꯞꯁꯤꯡ, ꯁꯦꯃꯤꯅꯥꯔꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯋꯥꯔꯣꯜꯁꯤꯡ꯫ ꯃꯇꯝ ꯄꯨꯝꯅꯃꯛ ꯚꯥꯔꯠꯀꯤ ꯁ꯭ꯇꯦꯟꯗꯔꯗ ꯃꯇꯝꯗ ꯏꯕꯅꯤ꯫",
+  upcoming: "ꯂꯥꯛꯀꯗꯕꯁꯤꯡ",
+  past: "ꯃꯃꯥꯡꯗ ꯄꯥꯡꯊꯣꯛꯂꯕꯁꯤꯡ",
+  albums: "ꯐꯣꯇꯣꯒꯤ ꯑꯦꯜꯕꯝꯁꯤꯡ",
+  soonTitle: "ꯃꯊꯪꯒꯤ ꯇꯥꯡ ꯂꯥꯎꯊꯣꯛꯇ꯭ꯔꯤ꯫",
+  soonText: "ꯇꯥꯡ ꯑꯗꯨ ꯂꯦꯞꯂꯕ ꯃꯇꯨꯡꯗ ꯃꯐꯝ ꯑꯁꯤꯗ ꯂꯥꯛꯀꯅꯤ꯫",
+  soonAction: "ꯅ꯭ꯌꯨꯖꯂꯦꯇꯔꯗ ꯃꯤꯡ ꯆꯟꯕꯤꯌꯨ",
+  running: "ꯍꯧꯖꯤꯛ ꯆꯠꯂꯤꯕ",
+  upcomingNoMatch: "ꯃꯥꯟꯅꯕ ꯂꯥꯛꯀꯗꯕ ꯊꯧꯔꯝ ꯑꯃꯠꯇ ꯂꯩꯇꯦ꯫",
+  upcomingCap: "{count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ ꯑꯍꯥꯟꯕ {shown} ꯎꯠꯂꯤ꯫ ꯑꯇꯣꯞꯄꯁꯤꯡ ꯌꯦꯡꯅꯕ ꯆꯍꯤ ꯑꯃꯥ ꯈꯟꯕꯤꯌꯨ꯫",
+  showingAll: { one: "ꯃꯃꯥꯡꯒꯤ ꯊꯧꯔꯝ ꯑꯃꯈꯛ ꯑꯗꯨ ꯎꯠꯂꯤ", other: "ꯃꯃꯥꯡꯒꯤ ꯊꯧꯔꯝ ꯄꯨꯝꯅꯃꯛ {count} ꯎꯠꯂꯤ" },
+  showingRange: "ꯃꯃꯥꯡꯒꯤ ꯊꯧꯔꯝ {count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ {first}–{last} ꯎꯠꯂꯤ",
+  pastEndTitle: "ꯂꯃꯥꯏ {page} ꯂꯩꯇꯦ",
+  firstPage: "ꯑꯍꯥꯟꯕ ꯂꯃꯥꯏꯗ ꯍꯟꯅ ꯆꯠꯄꯤꯌꯨ",
+  noMatchTitle: "ꯃꯥꯟꯅꯕ ꯊꯧꯔꯝ ꯑꯃꯠꯇ ꯂꯩꯇꯦ",
+  noMatchText: "ꯑꯇꯣꯞꯄ ꯆꯍꯤ ꯅꯠꯇ꯭ꯔꯒ ꯍꯤꯔꯝ ꯑꯃꯥ ꯈꯟꯗꯨꯅ ꯍꯣꯠꯅꯕꯤꯌꯨ꯫",
+  clear: "ꯐꯤꯜꯇꯔ ꯄꯨꯝꯅꯃꯛ ꯂꯧꯊꯣꯛꯄꯤꯌꯨ",
+  event: {
+    notFound: "ꯊꯧꯔꯝ ꯐꯪꯗꯦ",
+    eyebrow: "ꯊꯧꯔꯝ",
+    dateFact: "{year}, ꯚꯥꯔꯠꯀꯤ ꯁ꯭ꯇꯦꯟꯗꯔꯗ ꯃꯇꯝ",
+    facts: {
+      speakers: { one: "ꯋꯥ ꯉꯥꯡꯕ ꯃꯤꯑꯣꯏ", other: "ꯋꯥ ꯉꯥꯡꯕ ꯃꯤꯑꯣꯏ" },
+      sessions: { one: "ꯁꯦꯁꯟ", other: "ꯁꯦꯁꯟ" },
+      photographs: { one: "ꯐꯣꯇꯣ", other: "ꯐꯣꯇꯣ" }
+    },
+    programme: "ꯊꯧꯔꯝꯒꯤ ꯊꯧꯔꯥꯡ",
+    programmeNote: "ꯁꯦꯁꯟꯁꯤꯡꯒꯤ ꯃꯇꯝ ꯚꯥꯔꯠꯀꯤ ꯁ꯭ꯇꯦꯟꯗꯔꯗ ꯃꯇꯝꯗ ꯏꯕꯅꯤ꯫",
+    timeTbc: "ꯃꯇꯝ ꯀꯟꯐꯔꯝ ꯇꯧꯗ꯭ꯔꯤ",
+    speakers: "ꯋꯥ ꯉꯥꯡꯕ ꯃꯤꯑꯣꯏꯁꯤꯡ",
+    videos: { one: "ꯚꯤꯗꯤꯑꯣ", other: "ꯚꯤꯗꯤꯑꯣꯁꯤꯡ" },
+    videoTitle: "ꯊꯧꯔꯝꯒꯤ ꯚꯤꯗꯤꯑꯣ: {title}",
+    finished: "ꯂꯣꯏꯔꯦ",
+    finishedTitle: "ꯊꯧꯔꯝ ꯑꯁꯤ ꯂꯣꯏꯔꯦ꯫",
+    finishedText: "ꯃꯁꯤꯒꯤ ꯐꯣꯇꯣꯁꯤꯡ ꯃꯈꯥꯗ ꯂꯩ꯫",
+    photographs: "ꯐꯣꯇꯣꯁꯤꯡ",
+    calendar: "ꯀꯦꯂꯦꯟꯗꯔꯗ ꯍꯥꯄꯆꯤꯟꯕꯤꯌꯨ",
+    details: "ꯑꯀꯨꯞꯄ ꯃꯔꯣꯜꯁꯤꯡ",
+    format: "ꯄꯥꯡꯊꯣꯛꯄꯒꯤ ꯃꯑꯣꯡ",
+    venue: "ꯄꯥꯡꯊꯣꯛꯐꯝ",
+    address: "ꯑꯦꯗ꯭ꯔꯦꯁ",
+    map: "ꯃꯦꯞꯇ",
+    mapLink: "ꯃꯐꯝ ꯑꯗꯨ ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ",
+    online: "ꯁꯔꯨꯛ ꯌꯥꯅꯕ ꯂꯤꯉ꯭ꯛ",
+    onlineLink: "ꯑꯣꯟꯂꯥꯏꯟ ꯃꯤꯐꯝ ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ",
+    capacity: "ꯐꯝꯐꯝꯒꯤ ꯃꯁꯤꯡ",
+    places: { one: "ꯐꯝꯐꯝ {count}", other: "ꯐꯝꯐꯝ {count}" },
+    topics: "ꯍꯤꯔꯝꯁꯤꯡ",
+    fromEvent: "ꯊꯧꯔꯝꯗꯒꯤ",
+    pictures: "ꯃꯃꯤꯁꯤꯡ",
+    openImage: "ꯐꯣꯇꯣ {count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ ꯐꯣꯇꯣ {n} ꯁ꯭ꯀ꯭ꯔꯤꯟ ꯄꯨꯝꯕꯗ ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ",
+    openImageDescribed: "ꯐꯣꯇꯣ {count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ ꯐꯣꯇꯣ {n} ꯁ꯭ꯀ꯭ꯔꯤꯟ ꯄꯨꯝꯕꯗ ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ: {text}",
+    switchedOff: "ꯍꯧꯖꯤꯛꯇꯗꯤ ꯋꯦꯕꯁꯥꯏꯠ ꯄꯨꯝꯕꯗ ꯔꯦꯖꯤꯁ꯭ꯇ꯭ꯔꯦꯁꯟ ꯊꯤꯡꯖꯤꯟꯂꯤ꯫"
+  },
+  modes: {
+    IN_PERSON: "ꯃꯁꯥꯃꯛ ꯂꯥꯛꯇꯨꯅ",
+    ONLINE: "ꯑꯣꯟꯂꯥꯏꯟ",
+    HYBRID: "ꯃꯁꯥꯃꯛ ꯂꯥꯛꯇꯨꯅ ꯑꯃꯁꯨꯡ ꯑꯣꯟꯂꯥꯏꯟ"
+  },
+  filters: {
+    label: "ꯊꯧꯔꯝꯒꯤ ꯇꯥꯡꯁꯤꯡ ꯐꯤꯜꯇꯔ ꯇꯧꯕꯤꯌꯨ",
+    year: "ꯆꯍꯤ",
+    allYears: "ꯆꯍꯤ ꯄꯨꯝꯅꯃꯛ",
+    remove: "ꯐꯤꯜꯇꯔ ꯑꯁꯤ ꯂꯧꯊꯣꯛꯄꯤꯌꯨ"
+  }
+};

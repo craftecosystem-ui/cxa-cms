@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const brx: Translation<typeof en> = {
+  metaTitle: "नागिरनाय",
+  metaTitleQuery: "नागिरनाय: {query}",
+  metaDescription: "मिरुनि बिजिरसंनाय, दिहुन्नायफोर, खौरां, हाबाफारिफोर, सुबुंफोर आरो सिल्पनि बुथुमनायआव नागिर।",
+  metaDescriptionQuery: "वेबसाइटआव “{query}” जों गोरोबनाय गासैबो।",
+  crumb: "नागिरनाय",
+  eyebrow: "नागिरनाय",
+  title: "वेबसाइटआव नागिर",
+  deck: "सिल्पफोर, सुबुंफोर, दिहुन्नायफोर, हाबाफारिफोर आरो बिलाइफोर।",
+  label: "वेबसाइटआव नागिर",
+  placeholder: "मोनसे सिल्प, सासे सुबुं, मोनसे दिहुन्नाय, मोनसे जायगा…",
+  submit: "नागिर",
+  filterLabel: "फिथायनि रोखोम",
+  all: "गासै",
+  facets: {
+    page: "बिलाइफोर",
+    person: "सुबुंफोर",
+    researchArea: "बिजिरसंनाय",
+    project: "मावथांखिफोर",
+    publication: "दिहुन्नायफोर",
+    post: "खौरांफोर",
+    event: "हाबाफारिफोर",
+    craft: "सिल्पफोर",
+    album: "एलबामफोर",
+    file: "फाइलफोर",
+    content: "गुबुन बाथ्राफोर"
+  },
+  types: {
+    page: "बिलाइ",
+    person: "सुबुं",
+    researchArea: "बिजिरसंनायनि बिथिं",
+    project: "मावथांखि",
+    publication: "दिहुन्नाय",
+    post: "खौरां",
+    event: "हाबाफारि",
+    craft: "सिल्प",
+    album: "एलबाम",
+    file: "फाइल",
+    content: "बाथ्रा"
+  },
+  results: { one: "“{query}” नि थाखाय {count} फिथाय", other: "“{query}” नि थाखाय {count} फिथाय" },
+  resultsHeading: "फिथायफोर",
+  showingAll: { one: "मोनसेसो फिथायखौ दिन्थिगासिनो दं।", other: "गासै {count} फिथायखौ दिन्थिगासिनो दं।" },
+  showingFirst: "{count} नि गेजेरनिफ्राय गिबि {shown} दिन्थिगासिनो दं। नागिरनायखौ फिसा खालामनो मोनसे सोदोब दाजाब।",
+  notWhat: "नोंथांनो नांनायखौ मोनाखै?",
+  browseAz: "A–Z फारिखौ नायसं",
+  photographs: { one: "{count} सावगारि", other: "{count} सावगारि" },
+  noneTitle: "“{query}” जों जेबो गोरोबा",
+  noneText: "गुबुन मोनसे सोदोब नाजा, एबा A–Z फारिखौ नायसं।",
+  noneTyped: "बे रोखोमनि जेबो “{query}” जों गोरोबा।",
+  allTypes: "गासै रोखोमआव नागिर",
+  latestNews: "बयनिख्रुइबो गोदान खौरांफोर",
+  featuredProjects: "सायखनाय मावथांखिफोर"
+};

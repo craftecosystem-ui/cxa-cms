@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const brx: Translation<typeof en> = {
+  metaTitle: "सावगारिफोर",
+  metaTitlePage: "सावगारिफोर, बिलाइ {page}",
+  metaTitleType: "{name}, सावगारिफोर",
+  metaDescription: "मिरुनि वर्कशप आरो थिलि-हाबानि सावगारि आरो फिल्म, एलबामफोराव बुथुमनाय।",
+  crumb: "सावगारिफोर",
+  eyebrow: "मिडिया मिरु",
+  title: "सावगारिफोर",
+  deck: "मिरुनि वर्कशप आरो थिलि-हाबानि सावगारि आरो फिल्म।",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "एलबामफोरखौ फिल्टार खालाम",
+    type: "एलबामनि रोखोम",
+    all: "गासै एलबाम",
+    year: "बोसोर",
+    allYears: "गासै बोसोर"
+  },
+  listHeading: "एलबामफोर",
+  showingAll: { one: "मोनसेसो एलबामखौ दिन्थिगासिनो दं", other: "गासै {count} एलबामखौ दिन्थिगासिनो दं" },
+  showingRange: "{count} एलबामनि गेजेरनिफ्राय {first}–{last} दिन्थिगासिनो दं",
+  photographs: { one: "{count} सावगारि", other: "{count} सावगारि" },
+  films: { one: "{count} फिल्म", other: "{count} फिल्म" },
+  video: "भिडियो",
+  emptyTitle: "गिबि एलबामआ लामायाव दं",
+  emptyText: "एलबामफोरा दिहुनजानायनि उनाव बेयाव फैयो।",
+  noMatchTitle: "बेयाव दाबो जेबो एलबाम गैया",
+  noMatchText: "गुबुन रोखोम एबा बोसोर नाजा।",
+  clear: "गासै एलबाम",
+  pastEndTitle: "बिलाइ {page} गैया",
+  firstPage: "गिबि बिलाइआव फिनफै",
+  creditsLine: "बे वेबसाइटआव थानाय मोनफ्रोम सावगारिनि साबायखर दं।",
+  creditsAction: "सावगारिनि साबायखर",
+  album: {
+    notFound: "एलबाम मोनाखै",
+    eyebrow: "एलबाम",
+    photographsOf: "{title} नि सावगारिफोर",
+    films: "फिल्म",
+    filmOne: "{title} नि फिल्म",
+    filmOf: "{title}: {count} फिल्मनि गेजेरनिफ्राय फिल्म {n}",
+    openImage: "{count} सावगारिनि गेजेरनिफ्राय सावगारि {n} खौ खेव",
+    openImageDescribed: "{count} सावगारिनि गेजेरनिफ्राय सावगारि {n} खौ खेव: {text}",
+    stillAlt: "{title} नि {kind} निफ्राय मोनसे सावगारि",
+    photoAlt: "{title} नि मोनसे सावगारि",
+    kinds: {
+      video: "भिडियो",
+      panorama: "360° पेनोरामा",
+      tour: "भार्चुयेल गिंदिनाय"
+    },
+    emptyTitle: "सावगारिफोरा उनाव फैगोन",
+    emptyText: "बेफोरखौ दाजाबनायनि उनाव बेयाव फैयो।",
+    about: "बे एलबामनि सोमोन्दै",
+    collection: "दोनथुम",
+    place: "जायगा",
+    date: "खालार",
+    photographs: "सावगारिफोर",
+    filmsCount: "फिल्मफोर",
+    credit: "साबायखर",
+    tags: "आयदाफोर",
+    allAlbums: "गासै एलबाम",
+    metaDescription: "{title} नि {counted}"
+  }
+};

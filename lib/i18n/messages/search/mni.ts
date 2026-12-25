@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const mni: Translation<typeof en> = {
+  metaTitle: "ꯊꯤꯕ",
+  metaTitleQuery: "ꯊꯤꯕ: {query}",
+  metaDescription: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯊꯤꯖꯤꯟꯕ, ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟꯁꯤꯡ, ꯄꯥꯎꯁꯤꯡ, ꯊꯧꯔꯝꯁꯤꯡ, ꯃꯤꯑꯣꯏꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯒꯤ ꯈꯣꯝꯖꯤꯟꯕꯗ ꯊꯤꯕꯤꯌꯨ꯫",
+  metaDescriptionQuery: "ꯋꯦꯕꯁꯥꯏꯠ ꯑꯁꯤꯗ “{query}”ꯒ ꯃꯥꯟꯅꯕ ꯄꯨꯝꯅꯃꯛ꯫",
+  crumb: "ꯊꯤꯕ",
+  eyebrow: "ꯊꯤꯕ",
+  title: "ꯋꯦꯕꯁꯥꯏꯠ ꯑꯁꯤꯗ ꯊꯤꯕꯤꯌꯨ",
+  deck: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯁꯤꯡ, ꯃꯤꯑꯣꯏꯁꯤꯡ, ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟꯁꯤꯡ, ꯊꯧꯔꯝꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯂꯃꯥꯏꯁꯤꯡ꯫",
+  label: "ꯋꯦꯕꯁꯥꯏꯠ ꯑꯁꯤꯗ ꯊꯤꯕꯤꯌꯨ",
+  placeholder: "ꯈꯨꯠꯁꯥ ꯍꯩꯕ ꯑꯃꯥ, ꯃꯤꯑꯣꯏ ꯑꯃꯥ, ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟ ꯑꯃꯥ, ꯃꯐꯝ ꯑꯃꯥ…",
+  submit: "ꯊꯤꯕꯤꯌꯨ",
+  filterLabel: "ꯐꯜꯒꯤ ꯃꯈꯜ",
+  all: "ꯄꯨꯝꯅꯃꯛ",
+  facets: {
+    page: "ꯂꯃꯥꯏꯁꯤꯡ",
+    person: "ꯃꯤꯑꯣꯏꯁꯤꯡ",
+    researchArea: "ꯊꯤꯖꯤꯟꯕ",
+    project: "ꯄ꯭ꯔꯣꯖꯦꯛꯇꯁꯤꯡ",
+    publication: "ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟꯁꯤꯡ",
+    post: "ꯄꯥꯎꯁꯤꯡ",
+    event: "ꯊꯧꯔꯝꯁꯤꯡ",
+    craft: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯁꯤꯡ",
+    album: "ꯑꯦꯜꯕꯝꯁꯤꯡ",
+    file: "ꯐꯥꯏꯜꯁꯤꯡ",
+    content: "ꯑꯇꯣꯞꯄꯁꯤꯡ"
+  },
+  types: {
+    page: "ꯂꯃꯥꯏ",
+    person: "ꯃꯤꯑꯣꯏ",
+    researchArea: "ꯊꯤꯖꯤꯟꯕꯒꯤ ꯂꯝ",
+    project: "ꯄ꯭ꯔꯣꯖꯦꯛꯇ",
+    publication: "ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟ",
+    post: "ꯄꯥꯎ",
+    event: "ꯊꯧꯔꯝ",
+    craft: "ꯈꯨꯠꯁꯥ ꯍꯩꯕ",
+    album: "ꯑꯦꯜꯕꯝ",
+    file: "ꯐꯥꯏꯜ",
+    content: "ꯑꯌꯥꯎꯕ"
+  },
+  results: { one: "“{query}”ꯒꯤꯗꯃꯛ ꯐꯜ {count}", other: "“{query}”ꯒꯤꯗꯃꯛ ꯐꯜ {count}" },
+  resultsHeading: "ꯐꯜꯁꯤꯡ",
+  showingAll: { one: "ꯂꯩꯔꯤꯕ ꯐꯜ ꯑꯃꯈꯛ ꯑꯗꯨ ꯎꯠꯂꯤ꯫", other: "ꯐꯜ ꯄꯨꯝꯅꯃꯛ {count} ꯎꯠꯂꯤ꯫" },
+  showingFirst: "{count}ꯒꯤ ꯃꯅꯨꯡꯗꯒꯤ ꯑꯍꯥꯟꯕ {shown} ꯎꯠꯂꯤ꯫ ꯐꯜ ꯍꯟꯊꯍꯟꯅꯕ ꯋꯥꯍꯩ ꯑꯃꯥ ꯍꯥꯄꯆꯤꯟꯕꯤꯌꯨ꯫",
+  notWhat: "ꯃꯊꯧ ꯇꯥꯕ ꯑꯗꯨ ꯐꯪꯗ꯭ꯔꯤꯕꯔꯥ?",
+  browseAz: "A–Z ꯄꯔꯦꯡ ꯌꯦꯡꯕꯤꯌꯨ",
+  photographs: { one: "ꯐꯣꯇꯣ {count}", other: "ꯐꯣꯇꯣ {count}" },
+  noneTitle: "“{query}”ꯒ ꯃꯥꯟꯅꯕ ꯀꯔꯤꯁꯨ ꯂꯩꯇꯦ",
+  noneText: "ꯑꯇꯣꯞꯄ ꯋꯥꯍꯩ ꯑꯃꯥ ꯁꯤꯖꯤꯟꯅꯗꯨꯅ ꯍꯣꯠꯅꯕꯤꯌꯨ, ꯅꯠꯇ꯭ꯔꯒ A–Z ꯄꯔꯦꯡ ꯌꯦꯡꯕꯤꯌꯨ꯫",
+  noneTyped: "ꯃꯈꯜ ꯑꯁꯤꯗ “{query}”ꯒ ꯃꯥꯟꯅꯕ ꯀꯔꯤꯁꯨ ꯂꯩꯇꯦ꯫",
+  allTypes: "ꯃꯈꯜ ꯄꯨꯝꯅꯃꯛꯇ ꯊꯤꯕꯤꯌꯨ",
+  latestNews: "ꯈ꯭ꯋꯥꯏꯗꯒꯤ ꯑꯅꯧꯕ ꯄꯥꯎꯁꯤꯡ",
+  featuredProjects: "ꯈꯟꯗꯣꯛꯂꯕ ꯄ꯭ꯔꯣꯖꯦꯛꯇꯁꯤꯡ"
+};
