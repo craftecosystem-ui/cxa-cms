@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const mai: Translation<typeof en> = {
+  metaTitle: "गैलरी",
+  metaTitlePage: "गैलरी, पृष्ठ {page}",
+  metaTitleType: "{name}, गैलरी",
+  metaDescription: "केंद्रक कार्यशाला आ क्षेत्र-कार्यक फोटो आ फिल्म, एल्बममे संकलित।",
+  crumb: "गैलरी",
+  eyebrow: "मीडिया केंद्र",
+  title: "गैलरी",
+  deck: "केंद्रक कार्यशाला आ क्षेत्र-कार्यक फोटो आ फिल्म।",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "एल्बम छाँटू",
+    type: "एल्बमक प्रकार",
+    all: "सभ एल्बम",
+    year: "वर्ष",
+    allYears: "सभ वर्ष"
+  },
+  listHeading: "एल्बम",
+  showingAll: { one: "एतय एकमात्र एल्बम अछि", other: "एतय सभ {count} एल्बम अछि" },
+  showingRange: "एल्बम: कुल {count}मेसँ {first}–{last} एतय अछि",
+  photographs: { one: "{count} फोटो", other: "{count} फोटो" },
+  films: { one: "{count} फिल्म", other: "{count} फिल्म" },
+  video: "वीडियो",
+  emptyTitle: "पहिल एल्बम आबि रहल अछि",
+  emptyText: "एल्बम प्रकाशित होइते एतय देखाइ देत।",
+  noMatchTitle: "एतय एखन धरि कोनो एल्बम नहि अछि",
+  noMatchText: "कोनो आन प्रकार वा वर्ष चुनि कऽ देखू।",
+  clear: "सभ एल्बम",
+  pastEndTitle: "पृष्ठ {page} नहि अछि",
+  firstPage: "पहिल पृष्ठ पर घूरू",
+  creditsLine: "एहि साइट परक प्रत्येक फोटोक साभार देल गेल अछि।",
+  creditsAction: "छायाचित्र साभार",
+  album: {
+    notFound: "एल्बम नहि भेटल",
+    eyebrow: "एल्बम",
+    photographsOf: "{title} एल्बमक फोटो",
+    films: "फिल्म",
+    filmOne: "{title} एल्बमक फिल्म",
+    filmOf: "{title} एल्बम: {count}मेसँ फिल्म {n}",
+    openImage: "{count}मेसँ फोटो {n} खोलू",
+    openImageDescribed: "{count}मेसँ फोटो {n} खोलू: {text}",
+    stillAlt: "{title} एल्बमसँ {kind}क एकटा स्थिर चित्र",
+    photoAlt: "{title} एल्बमक एकटा फोटो",
+    kinds: {
+      video: "वीडियो",
+      panorama: "360° पैनोरमा",
+      tour: "वर्चुअल भ्रमण"
+    },
+    emptyTitle: "फोटो जल्दिए जोड़ल जाएत",
+    emptyText: "जोड़ल जाइते ओ एतय देखाइ देत।",
+    about: "एहि एल्बमक बारेमे",
+    collection: "संकलन",
+    place: "स्थान",
+    date: "तिथि",
+    photographs: "फोटो",
+    filmsCount: "फिल्म",
+    credit: "साभार",
+    tags: "विषय",
+    allAlbums: "सभ एल्बम",
+    metaDescription: "{title} एल्बमसँ {counted}"
+  }
+};

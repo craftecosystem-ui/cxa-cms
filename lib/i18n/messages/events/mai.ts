@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const mai: Translation<typeof en> = {
+  metaTitle: "कार्यक्रम",
+  metaTitleYear: "{year}क कार्यक्रम",
+  metaTitlePage: "कार्यक्रम, पृष्ठ {page}",
+  metaDescription: "केंद्रक कार्यशाला, संगोष्ठी आ व्याख्यान: जे एखन होएबाक अछि, आ जे भऽ चुकल अछि।",
+  metaDescriptionYear: "{year}मे केंद्रक भऽ चुकल आ होमयवला सभ कार्यक्रम।",
+  crumb: "कार्यक्रम",
+  eyebrow: "कार्यक्रम सूची",
+  title: "कार्यक्रम",
+  deck: "कार्यशाला, संगोष्ठी आ व्याख्यान। सभ समय भारतीय मानक समयमे अछि।",
+  upcoming: "आगामी कार्यक्रम",
+  past: "पछिला कार्यक्रम",
+  albums: "फोटो एल्बम",
+  soonTitle: "अगिला तिथिक घोषणा एखन धरि नहि भेल अछि।",
+  soonText: "तय होइते ई एतय देखाइ देत।",
+  soonAction: "न्यूजलेटरक सदस्यता लिअ",
+  running: "एखन चलि रहल अछि",
+  upcomingNoMatch: "कोनो आगामी कार्यक्रम मेल नहि खाइत अछि।",
+  upcomingCap: "{count}मेसँ पहिल {shown} देखाओल जा रहल अछि। शेष देखबाक लेल कोनो वर्ष चुनू।",
+  showingAll: { one: "एतय एकमात्र पछिला कार्यक्रम अछि", other: "एतय सभ {count} पछिला कार्यक्रम अछि" },
+  showingRange: "पछिला कार्यक्रम: कुल {count}मेसँ {first}–{last} एतय अछि",
+  pastEndTitle: "पृष्ठ {page} नहि अछि",
+  firstPage: "पहिल पृष्ठ पर घूरू",
+  noMatchTitle: "कोनो कार्यक्रम मेल नहि खाइत अछि",
+  noMatchText: "कोनो आन वर्ष वा विषय चुनि कऽ देखू।",
+  clear: "फिल्टर हटाउ",
+  event: {
+    notFound: "कार्यक्रम नहि भेटल",
+    eyebrow: "कार्यक्रम",
+    dateFact: "{year}, भारतीय मानक समय",
+    facts: {
+      speakers: { one: "वक्ता", other: "वक्ता" },
+      sessions: { one: "सत्र", other: "सत्र" },
+      photographs: { one: "फोटो", other: "फोटो" }
+    },
+    programme: "कार्यसूची",
+    programmeNote: "सत्रक समय भारतीय मानक समयमे अछि।",
+    timeTbc: "समयक पुष्टि होएब शेष अछि",
+    speakers: "वक्ता",
+    videos: { one: "वीडियो", other: "वीडियो" },
+    videoTitle: "{title} क वीडियो",
+    finished: "समाप्त",
+    finishedTitle: "ई कार्यक्रम समाप्त भऽ गेल अछि।",
+    finishedText: "एकर फोटो नीचाँ देल गेल अछि।",
+    photographs: "फोटो",
+    calendar: "कैलेंडरमे जोड़ू",
+    details: "विवरण",
+    format: "स्वरूप",
+    venue: "आयोजन स्थल",
+    address: "पता",
+    map: "मानचित्र पर",
+    mapLink: "स्थान खोलू",
+    online: "जुड़बाक लिंक",
+    onlineLink: "ऑनलाइन बैसक खोलू",
+    capacity: "क्षमता",
+    places: { one: "{count} सीट", other: "{count} सीट" },
+    topics: "विषय",
+    fromEvent: "कार्यक्रमसँ",
+    pictures: "चित्र",
+    openImage: "{count}मेसँ फोटो {n} पूरा स्क्रीन पर खोलू",
+    openImageDescribed: "{count}मेसँ फोटो {n} पूरा स्क्रीन पर खोलू: {text}",
+    switchedOff: "एखन पूरा साइट पर पंजीकरण बन्न अछि।"
+  },
+  modes: {
+    IN_PERSON: "प्रत्यक्ष",
+    ONLINE: "ऑनलाइन",
+    HYBRID: "प्रत्यक्ष आ ऑनलाइन"
+  },
+  filters: {
+    label: "कार्यक्रम सूची छाँटू",
+    year: "वर्ष",
+    allYears: "सभ वर्ष",
+    remove: "ई फिल्टर हटाउ"
+  }
+};

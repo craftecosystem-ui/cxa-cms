@@ -252,5 +252,29 @@ export const doi: Translation<typeof en> = {
     previous: "पिछला",
     next: "अगला",
     page: "सफा {page}"
+  },
+  share: {
+    heading: "सांझा करो",
+    on: "{name} पर सांझा करो (नमें टैब च खुलदा ऐ)",
+    email: "ई-मेल राहें सांझा करो",
+    copy: "लिंक कापी करो",
+    copied: "लिंक कापी होई गेआ",
+    copyFailed: "लिंक कापी नेईं होई सकेआ",
+    copyFailedText: "इसगी पता बार थमां कापी करो: {url}",
+    native: "कुसै ऐप राहें सांझा करो"
+  },
+  lightbox: {
+    viewer: "पूरी स्क्रीन पर फोटुआं",
+    viewerOf: "{label}: पूरी स्क्रीन पर फोटुआं",
+    position: "{count} चा {n}",
+    announce: "{count} चा फोटो {n}",
+    close: "बंद करो",
+    previous: "पिछली फोटो",
+    next: "अगली फोटो"
+  },
+  retryAfter: {
+    seconds: { one: "{count} सकिंट", other: "{count} सकिंट" },
+    minutes: { one: "लगभग {count} मिंट", other: "लगभग {count} मिंट" },
+    hours: { one: "लगभग {count} घैंटे", other: "लगभग {count} घैंटे" }
   }
 };

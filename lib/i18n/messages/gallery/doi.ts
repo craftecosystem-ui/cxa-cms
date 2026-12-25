@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const doi: Translation<typeof en> = {
+  metaTitle: "गैलरी",
+  metaTitlePage: "गैलरी, सफा {page}",
+  metaTitleType: "{name}, गैलरी",
+  metaDescription: "केंदर दियां फोटुआं ते फिल्मां, कार्यशालाएं ते खेत्तर-कार्य थमां, एल्बमें च किट्ठियां।",
+  crumb: "गैलरी",
+  eyebrow: "मीडिया केंदर",
+  title: "गैलरी",
+  deck: "केंदर दियां फोटुआं ते फिल्मां, कार्यशालाएं ते खेत्तर-कार्य थमां।",
+  heroCaption: "{title}, {month}",
+  filters: {
+    label: "एल्बम छांटो",
+    type: "एल्बम दी किसम",
+    all: "सारे एल्बम",
+    year: "साल",
+    allYears: "सारे साल"
+  },
+  listHeading: "एल्बम",
+  showingAll: { one: "इत्थै सिर्फ इक एल्बम ऐ", other: "इत्थै सारे {count} एल्बम न" },
+  showingRange: "एल्बम: कुल {count} चा {first}–{last} इत्थै न",
+  photographs: { one: "{count} फोटो", other: "{count} फोटुआं" },
+  films: { one: "{count} फिल्म", other: "{count} फिल्मां" },
+  video: "वीडियो",
+  emptyTitle: "पैह्ला एल्बम रस्ते च ऐ",
+  emptyText: "एल्बम प्रकाशत होंदे गै इत्थै नजर औन लगदे न।",
+  noMatchTitle: "इत्थै अजें तगर कोई एल्बम नेईं ऐ",
+  noMatchText: "कोई होर किसम जां साल चुनियै दिक्खो।",
+  clear: "सारे एल्बम",
+  pastEndTitle: "सफा {page} नेईं ऐ",
+  firstPage: "पैह्ले सफे पर परतोओ",
+  creditsLine: "इस साइट पर हर फोटो दा आभार दित्ता गेदा ऐ।",
+  creditsAction: "फोटुएं दा आभार",
+  album: {
+    notFound: "एल्बम नेईं लब्भा",
+    eyebrow: "एल्बम",
+    photographsOf: "{title} एल्बम दियां फोटुआं",
+    films: "फिल्म",
+    filmOne: "{title} एल्बम दी फिल्म",
+    filmOf: "{title} एल्बम: {count} चा फिल्म {n}",
+    openImage: "{count} चा फोटो {n} खोह्‌लो",
+    openImageDescribed: "{count} चा फोटो {n} खोह्‌लो: {text}",
+    stillAlt: "{title} एल्बम थमां {kind} दा इक स्थिर चित्र",
+    photoAlt: "{title} एल्बम दी इक फोटो",
+    kinds: {
+      video: "वीडियो",
+      panorama: "360° पैनोरमा",
+      tour: "वर्चुअल सैर"
+    },
+    emptyTitle: "फोटुआं जल्दी औने आह्लियां न",
+    emptyText: "जोड़े जाने पर एह् इत्थै नजर औन लगदियां न।",
+    about: "इस एल्बम बारै",
+    collection: "संकलन",
+    place: "थां",
+    date: "तरीक",
+    photographs: "फोटुआं",
+    filmsCount: "फिल्मां",
+    credit: "आभार",
+    tags: "विशे",
+    allAlbums: "सारे एल्बम",
+    metaDescription: "{title} एल्बम थमां {counted}"
+  }
+};

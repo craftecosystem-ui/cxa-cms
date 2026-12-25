@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const doi: Translation<typeof en> = {
+  metaTitle: "तलाश",
+  metaTitleQuery: "तलाश: {query}",
+  metaDescription: "केंदर दे शोध, प्रकाशनें, खबरें, कार्यक्रमें, लोकें ते शिल्प संग्रह च तोपो।",
+  metaDescriptionQuery: "साइट पर “{query}” कन्नै मेल खंदा सारा किश।",
+  crumb: "तलाश",
+  eyebrow: "तलाश",
+  title: "साइट पर तोपो",
+  deck: "शिल्प, लोक, प्रकाशन, कार्यक्रम ते सफे।",
+  label: "साइट पर तोपो",
+  placeholder: "कोई शिल्प, माह्नू, प्रकाशन, थां…",
+  submit: "तोपो",
+  filterLabel: "नतीजे दी किसम",
+  all: "सारे",
+  facets: {
+    page: "सफे",
+    person: "लोक",
+    researchArea: "शोध",
+    project: "परियोजनां",
+    publication: "प्रकाशन",
+    post: "खबरां",
+    event: "कार्यक्रम",
+    craft: "शिल्प",
+    album: "एल्बम",
+    file: "फाइलां",
+    content: "होर सामग्री"
+  },
+  types: {
+    page: "सफा",
+    person: "माह्नू",
+    researchArea: "शोध खेत्तर",
+    project: "परियोजना",
+    publication: "प्रकाशन",
+    post: "खबर",
+    event: "कार्यक्रम",
+    craft: "शिल्प",
+    album: "एल्बम",
+    file: "फाइल",
+    content: "सामग्री"
+  },
+  results: { one: "“{query}” लेई {count} नतीजा", other: "“{query}” लेई {count} नतीजे" },
+  resultsHeading: "नतीजे",
+  showingAll: { one: "इत्थै सिर्फ इक नतीजा ऐ।", other: "इत्थै सारे {count} नतीजे न।" },
+  showingFirst: "{count} चा पैह्ले {shown} दस्से जा करदे न। सूची छोटी करने लेई इक होर शब्द जोड़ो।",
+  notWhat: "तुसें गी जेह्ड़ा लोड़चदा हा, ओह् नेईं लब्भा?",
+  browseAz: "A–Z सूची दिक्खो",
+  photographs: { one: "{count} फोटो", other: "{count} फोटुआं" },
+  noneTitle: "“{query}” कन्नै किश बी मेल नेईं खंदा",
+  noneText: "कोई होर शब्द तोपियै दिक्खो, जां A–Z सूची दिक्खो।",
+  noneTyped: "इस किसम दा किश बी “{query}” कन्नै मेल नेईं खंदा।",
+  allTypes: "हर किसम च तोपो",
+  latestNews: "सब्भै शा नमीं खबरां",
+  featuredProjects: "खास परियोजनां"
+};

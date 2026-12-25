@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const doi: Translation<typeof en> = {
+  metaTitle: "कार्यक्रम",
+  metaTitleYear: "{year} दे कार्यक्रम",
+  metaTitlePage: "कार्यक्रम, सफा {page}",
+  metaDescription: "केंदर दियां कार्यशालां, गोश्ठियां ते भाशन: जेह्ड़े अजें होने बाकी न, ते जेह्ड़े होई चुके दे न।",
+  metaDescriptionYear: "{year} च केंदर दे होई चुके दे ते औने आह्ले सारे कार्यक्रम।",
+  crumb: "कार्यक्रम",
+  eyebrow: "कार्यक्रम सूची",
+  title: "कार्यक्रम",
+  deck: "कार्यशालां, गोश्ठियां ते भाशन। समां भारती मानक समें दे मताबक दित्ता गेदा ऐ।",
+  upcoming: "औने आह्ले कार्यक्रम",
+  past: "पिछले कार्यक्रम",
+  albums: "फोटुएं दे एल्बम",
+  soonTitle: "अगली तरीक दा ऐलान अजें नेईं होआ।",
+  soonText: "तैह् होने पर एह् इत्थै दस्सी जाग।",
+  soonAction: "न्यूजलैटर दी सदस्यता लैओ",
+  running: "इस बेल्लै चला करदा ऐ",
+  upcomingNoMatch: "कोई बी औने आह्ला कार्यक्रम मेल नेईं खंदा।",
+  upcomingCap: "{count} चा पैह्ले {shown} दस्से जा करदे न। बाकी दिक्खने लेई कोई साल चुनो।",
+  showingAll: { one: "इत्थै सिर्फ इक पिछला कार्यक्रम ऐ", other: "इत्थै सारे {count} पिछले कार्यक्रम न" },
+  showingRange: "पिछले कार्यक्रम: कुल {count} चा {first}–{last} इत्थै न",
+  pastEndTitle: "सफा {page} नेईं ऐ",
+  firstPage: "पैह्ले सफे पर परतोओ",
+  noMatchTitle: "कोई कार्यक्रम मेल नेईं खंदा",
+  noMatchText: "कोई होर साल जां विशे चुनियै दिक्खो।",
+  clear: "फिल्टर हटाओ",
+  event: {
+    notFound: "कार्यक्रम नेईं लब्भा",
+    eyebrow: "कार्यक्रम",
+    dateFact: "{year}, भारती मानक समां",
+    facts: {
+      speakers: { one: "वक्ता", other: "वक्ता" },
+      sessions: { one: "सत्र", other: "सत्र" },
+      photographs: { one: "फोटो", other: "फोटुआं" }
+    },
+    programme: "कार्यसूची",
+    programmeNote: "सत्रें दा समां भारती मानक समें दे मताबक ऐ।",
+    timeTbc: "समें दी पुश्टी अजें बाकी ऐ",
+    speakers: "वक्ता",
+    videos: { one: "वीडियो", other: "वीडियो" },
+    videoTitle: "{title} दा वीडियो",
+    finished: "मुक्की गेआ",
+    finishedTitle: "एह् कार्यक्रम मुक्की गेआ ऐ।",
+    finishedText: "इसदियां फोटुआं थल्लै न।",
+    photographs: "फोटुआं",
+    calendar: "कैलेंडर च जोड़ो",
+    details: "ब्यौरा",
+    format: "रूप",
+    venue: "आयोजन थां",
+    address: "पता",
+    map: "नक्शे पर",
+    mapLink: "थां खोह्‌लो",
+    online: "जुड़ने आह्ला लिंक",
+    onlineLink: "आनलाइन बैठक खोह्‌लो",
+    capacity: "समर्था",
+    places: { one: "{count} सीट", other: "{count} सीटां" },
+    topics: "विशे",
+    fromEvent: "कार्यक्रम थमां",
+    pictures: "चित्र",
+    openImage: "{count} चा फोटो {n} पूरी स्क्रीन पर खोह्‌लो",
+    openImageDescribed: "{count} चा फोटो {n} पूरी स्क्रीन पर खोह्‌लो: {text}",
+    switchedOff: "इस बेल्लै पूरी साइट पर पंजीकरण बंद ऐ।"
+  },
+  modes: {
+    IN_PERSON: "हाजर होइयै",
+    ONLINE: "आनलाइन",
+    HYBRID: "हाजर होइयै ते आनलाइन"
+  },
+  filters: {
+    label: "कार्यक्रम सूची छांटो",
+    year: "साल",
+    allYears: "सारे साल",
+    remove: "एह् फिल्टर हटाओ"
+  }
+};

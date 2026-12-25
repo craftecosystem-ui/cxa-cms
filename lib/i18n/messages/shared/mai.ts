@@ -252,5 +252,29 @@ export const mai: Translation<typeof en> = {
     previous: "पछिला",
     next: "अगिला",
     page: "पृष्ठ {page}"
+  },
+  share: {
+    heading: "साझा करू",
+    on: "{name} पर साझा करू (नव टैबमे खुजैत अछि)",
+    email: "ईमेलसँ साझा करू",
+    copy: "लिंक कॉपी करू",
+    copied: "लिंक कॉपी भऽ गेल",
+    copyFailed: "लिंक कॉपी नहि भऽ सकल",
+    copyFailedText: "एकरा पता बारसँ कॉपी करू: {url}",
+    native: "कोनो ऐपसँ साझा करू"
+  },
+  lightbox: {
+    viewer: "पूरा स्क्रीन पर फोटो",
+    viewerOf: "{label}: पूरा स्क्रीन पर फोटो",
+    position: "{count}मेसँ {n}",
+    announce: "{count}मेसँ फोटो {n}",
+    close: "बन्न करू",
+    previous: "पछिला फोटो",
+    next: "अगिला फोटो"
+  },
+  retryAfter: {
+    seconds: { one: "{count} सेकेंड", other: "{count} सेकेंड" },
+    minutes: { one: "लगभग {count} मिनट", other: "लगभग {count} मिनट" },
+    hours: { one: "लगभग {count} घंटा", other: "लगभग {count} घंटा" }
   }
 };

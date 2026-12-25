@@ -345,6 +345,11 @@ import { mai as sharedMai } from "@/lib/i18n/messages/shared/mai";
 import { mai as drawingsMai } from "@/lib/i18n/messages/drawings/mai";
 import { mai as projectsMai } from "@/lib/i18n/messages/projects/mai";
 import { mai as publicationsMai } from "@/lib/i18n/messages/publications/mai";
+import { mai as searchMai } from "@/lib/i18n/messages/search/mai";
+import { mai as newsMai } from "@/lib/i18n/messages/news/mai";
+import { mai as eventsMai } from "@/lib/i18n/messages/events/mai";
+import { mai as accessibilityMai } from "@/lib/i18n/messages/accessibility/mai";
+import { mai as galleryMai } from "@/lib/i18n/messages/gallery/mai";
 import { doi as aboutDoi } from "@/lib/i18n/messages/about/doi";
 import { doi as chromeDoi } from "@/lib/i18n/messages/chrome/doi";
 import { doi as commonDoi } from "@/lib/i18n/messages/common/doi";
@@ -360,6 +365,11 @@ import { doi as sharedDoi } from "@/lib/i18n/messages/shared/doi";
 import { doi as drawingsDoi } from "@/lib/i18n/messages/drawings/doi";
 import { doi as projectsDoi } from "@/lib/i18n/messages/projects/doi";
 import { doi as publicationsDoi } from "@/lib/i18n/messages/publications/doi";
+import { doi as searchDoi } from "@/lib/i18n/messages/search/doi";
+import { doi as newsDoi } from "@/lib/i18n/messages/news/doi";
+import { doi as eventsDoi } from "@/lib/i18n/messages/events/doi";
+import { doi as accessibilityDoi } from "@/lib/i18n/messages/accessibility/doi";
+import { doi as galleryDoi } from "@/lib/i18n/messages/gallery/doi";
 import { brx as aboutBrx } from "@/lib/i18n/messages/about/brx";
 import { brx as chromeBrx } from "@/lib/i18n/messages/chrome/brx";
 import { brx as commonBrx } from "@/lib/i18n/messages/common/brx";
@@ -689,7 +699,12 @@ const CATALOGUES = {
     shared: sharedMai,
     drawings: drawingsMai,
     projects: projectsMai,
-    publications: publicationsMai
+    publications: publicationsMai,
+    search: searchMai,
+    news: newsMai,
+    events: eventsMai,
+    accessibility: accessibilityMai,
+    gallery: galleryMai
   },
   doi: {
     about: aboutDoi,
@@ -706,7 +721,12 @@ const CATALOGUES = {
     shared: sharedDoi,
     drawings: drawingsDoi,
     projects: projectsDoi,
-    publications: publicationsDoi
+    publications: publicationsDoi,
+    search: searchDoi,
+    news: newsDoi,
+    events: eventsDoi,
+    accessibility: accessibilityDoi,
+    gallery: galleryDoi
   },
   brx: {
     about: aboutBrx,

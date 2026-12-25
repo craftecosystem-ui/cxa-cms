@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const mai: Translation<typeof en> = {
+  metaTitle: "खोज",
+  metaTitleQuery: "खोज: {query}",
+  metaDescription: "केंद्रक अनुसंधान, प्रकाशन, समाचार, कार्यक्रम, लोक आ शिल्प संग्रहमे ताकू।",
+  metaDescriptionQuery: "साइट पर “{query}”सँ मेल खाएवला सभ किछु।",
+  crumb: "खोज",
+  eyebrow: "खोज",
+  title: "साइटमे ताकू",
+  deck: "शिल्प, लोक, प्रकाशन, कार्यक्रम आ पृष्ठ।",
+  label: "साइटमे ताकू",
+  placeholder: "कोनो शिल्प, व्यक्ति, प्रकाशन, स्थान…",
+  submit: "ताकू",
+  filterLabel: "परिणामक प्रकार",
+  all: "सभ",
+  facets: {
+    page: "पृष्ठ",
+    person: "लोक",
+    researchArea: "अनुसंधान",
+    project: "परियोजना सभ",
+    publication: "प्रकाशन",
+    post: "समाचार",
+    event: "कार्यक्रम",
+    craft: "शिल्प",
+    album: "एल्बम",
+    file: "फाइल",
+    content: "आन सामग्री"
+  },
+  types: {
+    page: "पृष्ठ",
+    person: "व्यक्ति",
+    researchArea: "अनुसंधान क्षेत्र",
+    project: "परियोजना",
+    publication: "प्रकाशन",
+    post: "समाचार",
+    event: "कार्यक्रम",
+    craft: "शिल्प",
+    album: "एल्बम",
+    file: "फाइल",
+    content: "सामग्री"
+  },
+  results: { one: "“{query}”क लेल {count} परिणाम", other: "“{query}”क लेल {count} परिणाम" },
+  resultsHeading: "परिणाम",
+  showingAll: { one: "एतय एकमात्र परिणाम अछि।", other: "एतय सभ {count} परिणाम अछि।" },
+  showingFirst: "{count}मेसँ पहिल {shown} देखाओल जा रहल अछि। सूची छोट करबाक लेल आओर एकटा शब्द जोड़ू।",
+  notWhat: "जे चाही, से नहि भेटल?",
+  browseAz: "A–Z सूची देखू",
+  photographs: { one: "{count} फोटो", other: "{count} फोटो" },
+  noneTitle: "“{query}”सँ किछु मेल नहि खाइत अछि",
+  noneText: "कोनो आन शब्द ताकि कऽ देखू, वा A–Z सूची देखू।",
+  noneTyped: "एहि प्रकारक किछु “{query}”सँ मेल नहि खाइत अछि।",
+  allTypes: "सभ प्रकारमे ताकू",
+  latestNews: "सभसँ नव समाचार",
+  featuredProjects: "चुनल परियोजना सभ"
+};
