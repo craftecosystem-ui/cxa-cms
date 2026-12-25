@@ -11,6 +11,10 @@ export const mr: Translation<typeof en> = {
     title: "संपर्क साधा",
     breadcrumb: "संपर्क"
   },
+  page: {
+    title: "केंद्राला लिहा.",
+    deck: "उत्तर सहसा तीन कामकाजाच्या दिवसांत ईमेलद्वारे येते."
+  },
   enquiry: {
     heading: "चौकशी पाठवा",
     body:
@@ -18,6 +22,7 @@ export const mr: Translation<typeof en> = {
       "तीन कामकाजाच्या दिवसांत ईमेलद्वारे त्यांना उत्तर दिले जाते."
   },
   location: {
+    mapAlt: "{place} दाखवणारा भारताचा नकाशा",
     heading: "आम्ही कुठे आहोत",
     body: "केंद्राचा टपाल पत्ता, आणि नकाशावरील त्याचे स्थान."
   },
@@ -43,6 +48,9 @@ export const mr: Translation<typeof en> = {
   },
   form: {
     required: "(आवश्यक)",
+    optional: "(ऐच्छिक)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "आपल्याला काय हवे आहे आणि साधारण केव्हापर्यंत, ते सांगा.",
     fallbackTitle: "संपर्क साधा",
     sentTitle: "आपला संदेश पाठवला आहे",
     sentBody:

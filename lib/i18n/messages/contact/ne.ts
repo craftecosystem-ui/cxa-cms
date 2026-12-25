@@ -11,6 +11,10 @@ export const ne: Translation<typeof en> = {
     title: "सम्पर्क गर्नुहोस्",
     breadcrumb: "सम्पर्क"
   },
+  page: {
+    title: "केन्द्रलाई लेख्नुहोस्।",
+    deck: "जवाफ प्रायः तीन कार्यदिवसभित्र इमेलबाट आउँछ।"
+  },
   enquiry: {
     heading: "जिज्ञासा पठाउनुहोस्",
     body:
@@ -18,6 +22,7 @@ export const ne: Translation<typeof en> = {
       "प्रायः तीन कार्यदिवसभित्र इमेलबाट जवाफ दिइन्छ।"
   },
   location: {
+    mapAlt: "{place} देखाउने भारतको नक्सा",
     heading: "हामी कहाँ छौं",
     body: "केन्द्रको हुलाक ठेगाना, र नक्सामा त्यसको स्थान।"
   },
@@ -43,6 +48,9 @@ export const ne: Translation<typeof en> = {
   },
   form: {
     required: "(अनिवार्य)",
+    optional: "(ऐच्छिक)",
+    emailPlaceholder: "you@example.org",
+    messagePlaceholder: "तपाईंलाई के चाहिएको हो र लगभग कहिलेसम्म चाहिन्छ, लेख्नुहोस्।",
     fallbackTitle: "सम्पर्क गर्नुहोस्",
     sentTitle: "तपाईंको सन्देश पठाइयो",
     sentBody:
