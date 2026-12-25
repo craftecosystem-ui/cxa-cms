@@ -3547,7 +3547,7 @@
   }
 
   .ds-cms-col :is(h2, p) + .ds-cms-tl {
-    margin-block-start: 28px;
+    margin-block-start: 48px;
   }
 
   .ds-qfig {
