@@ -7,6 +7,7 @@ import type {
   NetworkLinesView,
   NetworkMode,
   NetworkNodeView,
+  NetworkSlotted,
   NetworkText,
   ResearchNetworkFigureProps
 } from "@/components/site/ResearchNetworkFigure";
@@ -190,14 +191,11 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     const lang = englishFallback(locale, key);
     return lang ? { text: value, lang, dir: rtl ? "ltr" : undefined } : { text: value };
   };
-  const around = (template: NetworkText, slot: string, value: NetworkText): NetworkText[] => {
+  const around = (template: NetworkText, slot: string, value: NetworkText): NetworkSlotted => {
     const at = template.text.indexOf(slot);
-    if (at < 0) return [template];
-    return [
-      { ...template, text: template.text.slice(0, at) },
-      value,
-      { ...template, text: template.text.slice(at + slot.length) }
-    ].filter((part) => part.text.length > 0);
+    const own = template.lang && !value.lang ? { ...value, lang: locale, dir: rtl ? ("rtl" as const) : undefined } : value;
+    if (at < 0) return { ...template, value: { text: "" }, after: "" };
+    return { ...template, text: template.text.slice(0, at), value: own, after: template.text.slice(at + slot.length) };
   };
 
   const areaOf = new Map(areas.map(({ value, translated }) => [value.id, { row: value, translated }]));

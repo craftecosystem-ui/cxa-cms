@@ -41,11 +41,16 @@ export interface NetworkLabelView {
   title: NetworkText;
 }
 
+export interface NetworkSlotted extends NetworkText {
+  value: NetworkText;
+  after: string;
+}
+
 export interface NetworkCardView {
   eyebrow?: NetworkText;
   title: NetworkText;
   lines: NetworkText[];
-  status?: NetworkText[];
+  status?: NetworkSlotted;
   muted?: NetworkText;
   action: NetworkText;
 }
@@ -302,15 +307,15 @@ export function ResearchNetworkFigure({
       const after = (offset: number) => (side > 0 ? cx + offset : cx - offset - cardWidth);
       const before = (offset: number) => (side > 0 ? cx - offset - cardWidth : cx + offset);
       return [
-        { left: clampX(cx - cardWidth / 2), top: cy - far - cardHeight },
-        { left: clampX(cx - cardWidth / 2), top: cy + far },
-        { left: after(far), top: clampY(cy - cardHeight / 2) },
-        { left: before(far), top: clampY(cy - cardHeight / 2) },
+        { left: cx - cardWidth / 2, top: cy - far - cardHeight },
+        { left: cx - cardWidth / 2, top: cy + far },
+        { left: after(far), top: cy - cardHeight / 2 },
+        { left: before(far), top: cy - cardHeight / 2 },
         { left: after(near), top: cy - near - cardHeight },
         { left: before(near), top: cy - near - cardHeight },
         { left: after(near), top: cy + near },
         { left: before(near), top: cy + near }
-      ].map((option) => ({ ...option, extra }));
+      ].map((option) => ({ left: clampX(option.left), top: clampY(option.top), extra }));
     });
     const overlap = (option: { left: number; top: number }, box: Box) =>
       Math.max(0, Math.min(option.left + cardWidth, box.x + box.w) - Math.max(option.left, box.x)) *
@@ -318,12 +323,10 @@ export function ResearchNetworkFigure({
     let best = options[0]!;
     let bestCost = Number.POSITIVE_INFINITY;
     options.forEach((option, index) => {
-      const outside =
-        Math.max(0, -option.left) + Math.max(0, option.left + cardWidth - width) + Math.max(0, -option.top) + Math.max(0, option.top + cardHeight - height);
       const dx = option.left + cardWidth / 2 - cx;
       const dy = option.top + cardHeight / 2 - cy;
       const toward = 1 - (dx * away.x + dy * away.y) / Math.max(1, Math.hypot(dx, dy));
-      let cost = outside * 400 + toward * 60 + index * 0.25 + option.extra * 0.6;
+      let cost = toward * 60 + index * 0.25 + option.extra * 0.6;
       for (const box of titles) {
         const covered = overlap(option, box);
         if (covered > 0) cost += 100000 + covered;
@@ -334,8 +337,8 @@ export function ResearchNetworkFigure({
         best = option;
       }
     });
-    element.style.left = `${Math.round(clampX(best.left))}px`;
-    element.style.top = `${Math.round(clampY(best.top))}px`;
+    element.style.left = `${Math.round(best.left)}px`;
+    element.style.top = `${Math.round(best.top)}px`;
     element.style.visibility = "visible";
   }, [active, mode, lit, rtl]);
 
@@ -497,12 +500,10 @@ export function ResearchNetworkFigure({
               {card.title.text}
             </span>
             {card.status ? (
-              <span className="rn-card-line">
-                {card.status.map((part, index) => (
-                  <span key={index} {...textProps(part)}>
-                    {part.text}
-                  </span>
-                ))}
+              <span className="rn-card-line" {...textProps(card.status)}>
+                {card.status.text}
+                <span {...textProps(card.status.value)}>{card.status.value.text}</span>
+                {card.status.after}
               </span>
             ) : null}
             {card.lines.map((line, index) => (
