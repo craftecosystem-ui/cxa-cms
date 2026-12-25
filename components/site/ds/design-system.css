@@ -3531,6 +3531,13 @@
     margin-block-start: 8px;
   }
 
+  .ds-cms-col {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    min-width: 0;
+  }
+
   .ds-qfig {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
