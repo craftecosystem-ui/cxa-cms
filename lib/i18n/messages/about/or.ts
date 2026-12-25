@@ -39,5 +39,12 @@ export const or: Translation<typeof en> = {
   telephone: "ଟେଲିଫୋନ",
   getInTouch: "ଯୋଗାଯୋଗ କରନ୍ତୁ",
   seeMap: "ମାନଚିତ୍ର ଦେଖନ୍ତୁ",
-  explore: "କେନ୍ଦ୍ର ବିଷୟରେ ଜାଣନ୍ତୁ"
+  explore: "କେନ୍ଦ୍ର ବିଷୟରେ ଜାଣନ୍ତୁ",
+  page: {
+    platesTitle: "ସଂଗ୍ରହର କାରୁଶିଳ୍ପ",
+    platesCta: "କାରୁଶିଳ୍ପ ଅନ୍ୱେଷଣ ଖୋଲନ୍ତୁ",
+    factPeople: "କେନ୍ଦ୍ରର ବ୍ୟକ୍ତିବର୍ଗ",
+    factEvents: "ଆୟୋଜିତ କାର୍ଯ୍ୟକ୍ରମ",
+    everyone: "{label} · {count}"
+  }
 };

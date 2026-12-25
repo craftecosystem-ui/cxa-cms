@@ -39,5 +39,12 @@ export const kok: Translation<typeof en> = {
   telephone: "दूरध्वनी",
   getInTouch: "संपर्क सादात",
   seeMap: "नकासो पळयात",
-  explore: "केंद्रा विशीं जाणून घेयात"
+  explore: "केंद्रा विशीं जाणून घेयात",
+  page: {
+    platesTitle: "संग्रहांतल्यो हस्तकला",
+    platesCta: "हस्तकला अन्वेशक उगडात",
+    factPeople: "केंद्रांतलीं मनशां",
+    factEvents: "जाल्ले कार्यक्रम",
+    everyone: "{label} · {count}"
+  }
 };

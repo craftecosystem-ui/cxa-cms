@@ -39,5 +39,12 @@ export const ur: Translation<typeof en> = {
   telephone: "ٹیلی فون",
   getInTouch: "رابطہ کریں",
   seeMap: "نقشہ دیکھیں",
-  explore: "مرکز کو جانیں"
+  explore: "مرکز کو جانیں",
+  page: {
+    platesTitle: "ذخیرے میں شامل دستکاریاں",
+    platesCta: "دستکاری کی دریافت کھولیں",
+    factPeople: "مرکز کے افراد",
+    factEvents: "منعقدہ تقریبات",
+    everyone: "{label} · {count}"
+  }
 };

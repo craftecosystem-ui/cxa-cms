@@ -78,7 +78,19 @@ export const bn: Translation<typeof en> = {
       "/credits": "আলোকচিত্র-সৌজন্য"
     },
     allRightsReserved: "সর্বস্বত্ব সংরক্ষিত।",
-    builtInHouse: "কেন্দ্রেই তৈরি ও রক্ষণাবেক্ষণ করা হয়।"
+    builtInHouse: "কেন্দ্রেই তৈরি ও রক্ষণাবেক্ষণ করা হয়।",
+    newsletterEyebrow: "নিউজলেটার",
+    newsletterTitle: "বছরে মাত্র কয়েকটি চিঠি।",
+    newsletterNote: "কেন্দ্র কী নথিভুক্ত করেছে, কী প্রকাশ করেছে আর কী পুনরুদ্ধার করেছে। অন্য কিছু নয়।",
+    newsletterQuiet: "নিশ্চিত করতে একটি ইমেল। নিউজলেটার বন্ধ করতে এক ক্লিক, প্রতিটি চিঠিতে।",
+    subscribe: "সদস্য হন",
+    write: "কেন্দ্রকে লিখুন",
+    socialLabel: "অন্য মাধ্যমে কেন্দ্র",
+    partnersHeading: "সহযোগী প্রতিষ্ঠান",
+    partnerName: "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়",
+    partnerLine: "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়, বস্ত্র মন্ত্রক, ভারত সরকার",
+    copyright: "© {year} {name}, আইআইটি খড়্গপুর।",
+    homeLabel: "{name}, মূল পাতা"
   },
   announcement: {
     region: "ঘোষণা",

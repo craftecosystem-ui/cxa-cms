@@ -15,6 +15,7 @@ import { recordEvent, type AuditContext } from "@/lib/audit";
 import { fill, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isLocale, localeOfPath, type Locale } from "@/lib/i18n/locales";
 import { messagesFor, type Messages } from "@/lib/i18n/messages";
+import { retryAfterIn } from "@/lib/i18n/retry-after";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/ratelimit";
 import { isLikelySpam, scoreSubmission, spamReasonText } from "@/lib/spam";
 import { getSetting } from "@/lib/settings/service";
@@ -152,13 +153,10 @@ export const POST = route(async (request: NextRequest) => {
 
   // Before the body is parsed: a refusal should cost as little as possible, and a script sending
   // megabytes of JSON should not have it read.
-  const pageText = messagesFor(refererLocale(request)).contact.api;
-  const limited = enforceRateLimit(
-    request,
-    "contact",
-    RATE_LIMITS.contact,
-    // The wait is worded by lib/ratelimit.ts in English, so the translations say "a few minutes".
-    (phrase) => fill(pageText.rateLimited, { limit: String(RATE_LIMITS.contact.limit), wait: phrase })
+  const pageLocale = refererLocale(request);
+  const pageText = messagesFor(pageLocale).contact.api;
+  const limited = enforceRateLimit(request, "contact", RATE_LIMITS.contact, (seconds) =>
+    fill(pageText.rateLimited, { limit: String(RATE_LIMITS.contact.limit), wait: retryAfterIn(pageLocale, seconds) })
   );
   if (limited) return limited;
 

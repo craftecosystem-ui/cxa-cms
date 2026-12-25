@@ -78,7 +78,19 @@ export const sd: Translation<typeof en> = {
       "/credits": "تصويرن جو اعتراف"
     },
     allRightsReserved: "سڀ حق محفوظ آهن.",
-    builtInHouse: "اندروني طور ٺاهيل ۽ سنڀاليل."
+    builtInHouse: "اندروني طور ٺاهيل ۽ سنڀاليل.",
+    newsletterEyebrow: "نيوز ليٽر",
+    newsletterTitle: "سال ۾ ڪجھ خط.",
+    newsletterNote: "مرڪز ڇا رڪارڊ ڪيو، ڇا شايع ڪيو ۽ ڇا بحال ڪيو. ٻيو ڪجھ به نه.",
+    newsletterQuiet: "تصديق لاءِ هڪ اي ميل. نيوز ليٽر بند ڪرڻ لاءِ هڪ ڪلڪ، هر خط ۾.",
+    subscribe: "سائن اپ ڪريو",
+    write: "مرڪز کي لکو",
+    socialLabel: "ٻين هنڌن تي مرڪز",
+    partnersHeading: "ڀائيوار ادارو",
+    partnerName: "ترقياتي ڪمشنر (دستڪاري) جو دفتر",
+    partnerLine: "ترقياتي ڪمشنر (دستڪاري) جو دفتر، ٽيڪسٽائل جي وزارت، ڀارت جي حڪومت",
+    copyright: "© {year} {name}، آءِ آءِ ٽي کڙگپور.",
+    homeLabel: "{name}، مک صفحو"
   },
   announcement: {
     region: "اعلان",

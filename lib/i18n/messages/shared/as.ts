@@ -245,5 +245,12 @@ export const as: Translation<typeof en> = {
   },
   tagList: {
     more: "+আৰু {count}টা"
+  },
+  listing: {
+    apply: "প্ৰয়োগ কৰক",
+    pages: "পৃষ্ঠা",
+    previous: "পূৰ্ববৰ্তী",
+    next: "পৰৱৰ্তী",
+    page: "পৃষ্ঠা {page}"
   }
 };

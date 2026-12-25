@@ -11,11 +11,11 @@ export const brx: Translation<typeof en> = {
   numbersTitle: "अनजिमायाव मिरु",
   numbersText: "बे अनजिमाफोरखौ बे वेबसाइटआव दिहुनजानाय रेबगान्थिफोरनिफ्राय सानजानाय। बेनिखायनो हाबा दावगायोब्ला बे अनजिमाफोरबो सोलायो।",
   areas: "बिजिरसंनायनि बिथिंफोर",
-  projects: "सानखांखिफोर",
+  projects: "मावथांखिफोर",
   publications: "दिहुन्नायफोर",
   people: "सुबुंफोर",
   browseAreas: "बिजिरसंनायनि बिथिंफोरखौ नाय",
-  browseProjects: "सानखांखिफोरखौ नाय",
+  browseProjects: "मावथांखिफोरखौ नाय",
   browsePublications: "दिहुन्नायफोरखौ नाय",
   browsePeople: "सुबुंफोरखौ नाय",
   whoWeAre: "जों सोर",
@@ -39,5 +39,12 @@ export const brx: Translation<typeof en> = {
   telephone: "टेलिफोन",
   getInTouch: "जोंजों फोनांजाब",
   seeMap: "मानसावगारि नाय",
-  explore: "मिरुखौ नायसं"
+  explore: "मिरुखौ नायसं",
+  page: {
+    platesTitle: "बुथुमनायआव थानाय सिल्पफोर",
+    platesCta: "सिल्प नायसंग्राखौ खेव",
+    factPeople: "मिरुनि सुबुंफोर",
+    factEvents: "सिगांनि हाबाफारिफोर",
+    everyone: "{label} · {count}"
+  }
 };

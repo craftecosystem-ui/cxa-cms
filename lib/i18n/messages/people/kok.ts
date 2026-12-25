@@ -36,5 +36,37 @@ export const kok: Translation<typeof en> = {
     emptyFilteredText: "ल्हान उतर सोदून पळयात, वा पुराय निर्देशिका पळोवपाक फिल्टर काडात.",
     empty: "अजून खंयचेंच प्रोफायल उजवाडायिल्लें ना",
     emptyText: "प्रोफायल उजवाडायल्या बरोबर मनशां हांगा दिसूंक लागतात."
+  },
+  person: {
+    notFound: "प्रोफायल मेळ्ळें ना",
+    notFoundText: "हें प्रोफायल उपलब्ध ना.",
+    portrait: "{name} हांचें छायाचित्र",
+    contacts: "{name} हांचो संपर्क आनी प्रोफायलां",
+    email: "{name} हांकां ईमेल धाडात",
+    phone: "{name} हांकां दूरध्वनी करात",
+    website: "{name} हांचें वैयक्तीक संकेतथळ",
+    linkedin: "{name} हांचें LinkedIn प्रोफायल",
+    scholar: "{name} हांचें Google Scholar प्रोफायल",
+    orcid: "{name} हांची ORCID नोंद",
+    github: "{name} हांचें GitHub प्रोफायल",
+    biography: "चरित्र",
+    interests: "संशोधनाच्यो आवडी",
+    publications: "प्रकाशनां",
+    publicationsCount: {
+      one: "{name} लेखक आशिल्लें {count} प्रकाशन.",
+      other: "{name} लेखक आशिल्लीं {count} प्रकाशनां."
+    },
+    publicationsAll: "प्रकाशनांच्या वळेरेंत सगळीं {count}",
+    publicationsShown: "ही वळेरी {count} पैकीं सगळ्यांत नवीं {shown} दाखयता.",
+    publicationsEvery: "{name} हांचीं सगळीं प्रकाशनां पळयात",
+    view: "पळयात",
+    viewFor: "— प्रकाशन: {title}",
+    projects: "प्रकल्प",
+    projectsCount: { one: "{count} प्रकल्पांत {name} हांचें काम.", other: "{count} प्रकल्पांनी {name} हांचें काम." },
+    projectsShown: "{count} प्रकल्पां पैकीं {shown} दाखयतात.",
+    projectsEvery: "सगळे प्रकल्प पळयात",
+    talks: "भाशणां आनी सहभाग",
+    talksText: "{name} हांणी भाशण केल्ले कार्यक्रम.",
+    talksShown: "{count} सहभागां पैकीं सगळ्यांत नवे {shown} दाखयतात."
   }
 };

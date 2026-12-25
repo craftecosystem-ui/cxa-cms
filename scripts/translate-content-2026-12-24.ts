@@ -4,8 +4,10 @@
  *
  *   • ENTRIES, in Hindi and Bengali: the key pages' blocks, the people's roles, the research areas, the
  *     projects (title, tagline and summary) and their team roles, the menus and the tagline.
- *   • NAVIGATION, in the other twenty languages: the navigation strings only — the menus, the tagline and
- *     the pages' titles and descriptions, the first entries of ENTRIES, keyed by the same English. It is
+ *   • NAVIGATION, in the other twenty languages: the navigation strings — the menus, the tagline and the
+ *     pages' titles and descriptions — and the About page's blocks as scripts/content-2026-12-25-about-copy.ts
+ *     writes them, keyed by the same English as ENTRIES. A text block is translated paragraph by paragraph
+ *     from it, as ENTRIES translates one for Hindi and Bengali. It is
  *     generated from the translators' files between the two GENERATED NAVIGATION markers: regenerate it,
  *     never edit it by hand. Each of the twenty is planned whether or not it is served yet; its rows wait
  *     in the table until the language is switched on.
@@ -38,6 +40,10 @@
  * RUN scripts/content-2026-12-24-workshops-and-copy.ts FIRST. Five English sources below are the words
  * that script leaves: the tagline, the About overview and DCH paragraphs (the Centre's name without "a"),
  * and the two research-area summaries it completes. Run before it, those five are reported MISSING.
+ * scripts/content-2026-12-25-about-copy.ts runs next: the About page's opening, overview, Office and
+ * leadership rows below translate the words it writes, and stay unused until it has run.
+ * scripts/content-2026-12-25-research-areas.ts likewise: the three research-area summaries it shortens are
+ * translated below, and the longer ones it replaces stay until it has run.
  *
  * The Centre's own name stays in English (no Hindi or Bengali form appears on the Centre's or IIT
  * Kharagpur's materials); people's names are never translated and are not in this table.
@@ -487,6 +493,40 @@ const ENTRIES: readonly Entry[] = [
   ],
   ["Everyone at the Centre", "केंद्र के सभी लोग", "কেন্দ্রের সবাই"],
   ["How we got here", "हम यहाँ तक कैसे पहुँचे", "আমরা এখানে কীভাবে পৌঁছলাম"],
+  ["A centre built around a question.", "एक प्रश्न के इर्द-गिर्द बना केंद्र।", "একটি প্রশ্নকে ঘিরে গড়ে ওঠা কেন্দ্র।"],
+  [
+    "How does a practice that was never written down survive contact with the present?",
+    "जो परिपाटी कभी लिखी ही नहीं गई, वह वर्तमान के संपर्क में आकर कैसे बची रहे?",
+    "যে রীতি কখনও লিখে রাখা হয়নি, বর্তমানের সংস্পর্শে এসে তা কীভাবে টিকে থাকবে?"
+  ],
+  ["Our research", "हमारा अनुसंधान", "আমাদের গবেষণা"],
+  [
+    "Research, design and traditional knowledge, in one place.",
+    "अनुसंधान, डिज़ाइन और पारंपरिक ज्ञान, एक ही स्थान पर।",
+    "গবেষণা, ডিজাইন ও প্রথাগত জ্ঞান, একই স্থানে।"
+  ],
+  [
+    `Supported by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India, the ${CENTRE} at IIT Kharagpur brings together research, technology, design and traditional knowledge to strengthen India's handicraft ecosystem.`,
+    `विकास आयुक्त (हस्तशिल्प) कार्यालय, वस्त्र मंत्रालय, भारत सरकार द्वारा समर्थित, आईआईटी खड़गपुर स्थित ${CENTRE} अनुसंधान, प्रौद्योगिकी, डिज़ाइन और पारंपरिक ज्ञान को एक साथ लाता है, ताकि भारत के हस्तशिल्प पारिस्थितिकी तंत्र को सुदृढ़ किया जा सके।`,
+    `উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়, বস্ত্র মন্ত্রক, ভারত সরকারের সহায়তায়, আইআইটি খড়্গপুরের ${CENTRE} গবেষণা, প্রযুক্তি, ডিজাইন ও প্রথাগত জ্ঞানকে একত্র করে, যাতে ভারতের হস্তশিল্প বাস্তুতন্ত্রকে মজবুত করা যায়।`
+  ],
+  [
+    "Its work runs from documentation, improved tools and processes and digital repositories to AI-enabled learning, design support and market-linked innovation, joined in a unified AI-assisted Digital Portal. The Centre was initiated in March 2026.",
+    "इसका कार्य प्रलेखन, उन्नत उपकरणों और प्रक्रियाओं तथा डिजिटल भंडारों से लेकर एआई-सक्षम शिक्षण, डिज़ाइन सहायता और बाज़ार से जुड़े नवाचार तक फैला है, और ये सभी एक एकीकृत एआई-सहायित डिजिटल पोर्टल में एक साथ जुड़े हैं। केंद्र की शुरुआत मार्च 2026 में हुई।",
+    "এর কাজের পরিসর নথিভুক্তি, উন্নত সরঞ্জাম ও প্রক্রিয়া এবং ডিজিটাল ভান্ডার থেকে এআই-সক্ষম শিক্ষা, ডিজাইন-সহায়তা ও বাজারমুখী উদ্ভাবন পর্যন্ত বিস্তৃত, আর এই সবকিছু একটি সমন্বিত এআই-সহায়ক ডিজিটাল পোর্টালে একসঙ্গে যুক্ত। কেন্দ্রটির সূচনা হয় 2026 সালের মার্চে।"
+  ],
+  ["Supported by", "समर्थक संस्था", "সহায়তাকারী প্রতিষ্ঠান"],
+  [
+    "Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India",
+    "विकास आयुक्त (हस्तशिल्प) कार्यालय, वस्त्र मंत्रालय, भारत सरकार",
+    "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়, বস্ত্র মন্ত্রক, ভারত সরকার"
+  ],
+  [
+    `It promotes the growth, sustainability and competitiveness of India's handicraft sector, and has sponsored the ${CENTRE} at IIT Kharagpur to develop a unified, AI-enabled ecosystem integrating research, technology, design, knowledge, artisan support and market development.`,
+    `यह भारत के हस्तशिल्प क्षेत्र की वृद्धि, स्थिरता और प्रतिस्पर्धात्मकता को बढ़ावा देता है, और इसने अनुसंधान, प्रौद्योगिकी, डिज़ाइन, ज्ञान, कारीगर सहायता और बाज़ार विकास को समेकित करने वाला एक एकीकृत, एआई-सक्षम पारिस्थितिकी तंत्र विकसित करने के लिए आईआईटी खड़गपुर स्थित ${CENTRE} को प्रायोजित किया है।`,
+    `এই কার্যালয় ভারতের হস্তশিল্প ক্ষেত্রের বৃদ্ধি, স্থিতিশীলতা ও প্রতিযোগিতার সক্ষমতা বাড়াতে কাজ করে, এবং গবেষণা, প্রযুক্তি, ডিজাইন, জ্ঞান, কারিগর-সহায়তা ও বাজার উন্নয়নকে একত্র করে একটি সমন্বিত, এআই-সক্ষম বাস্তুতন্ত্র গড়ে তোলার জন্য আইআইটি খড়্গপুরের ${CENTRE}-কে পৃষ্ঠপোষকতা করেছে।`
+  ],
+  ["The people responsible for the Centre", "केंद्र के लिए उत्तरदायी लोग", "কেন্দ্রের দায়িত্বে থাকা মানুষেরা"],
 
   // ── Contact (the blocks the seed gives the page) ─────────────────────────
   ["Get in touch", "संपर्क करें", "যোগাযোগ করুন"],
@@ -540,6 +580,262 @@ const ENTRIES: readonly Entry[] = [
     "केंद्र साक्षात्कारों, प्रदर्शनों, क्षेत्रीय अवलोकनों और मल्टीमीडिया अभिलेखों के माध्यम से भारत की विविध शिल्प परंपराओं का प्रलेखन करता है। इसका ध्यान दिखाई देने वाली तकनीकों और कारीगरों के अंतर्निहित ज्ञान (tacit knowledge), दोनों पर है — जिसमें सामग्री का चयन, उपकरण पर नियंत्रण, गुणवत्ता का आकलन और प्रक्रिया का समय शामिल है — और यह शिल्प की पूरी यात्रा को समेटता है।",
     "কেন্দ্রটি সাক্ষাৎকার, হাতে-কলমে প্রদর্শন, ক্ষেত্র-পর্যবেক্ষণ ও মাল্টিমিডিয়া নথির মাধ্যমে ভারতের বৈচিত্র্যময় কারুশিল্প-ঐতিহ্য নথিভুক্ত করে। দৃশ্যমান কৌশল এবং কারিগরদের অন্তর্নিহিত জ্ঞান (tacit knowledge) — দুয়েরই ওপর এর মনোযোগ, যার মধ্যে রয়েছে উপকরণ বাছাই, সরঞ্জামের নিয়ন্ত্রণ, মান যাচাই ও প্রক্রিয়ার সময়জ্ঞান — এবং এটি কারুশিল্পের সম্পূর্ণ যাত্রাপথকে ধরে রাখে।"
   ],
+  [
+    "Interviews, demonstrations, field observation and recordings of the whole craft journey, including what artisans know but may not write down.",
+    "साक्षात्कार, प्रदर्शन, क्षेत्रीय अवलोकन और शिल्प की पूरी यात्रा की रिकॉर्डिंग, जिसमें वह भी शामिल है जो कारीगर जानते हैं पर शायद लिखकर नहीं रखते।",
+    "সাক্ষাৎকার, হাতে-কলমে প্রদর্শন, ক্ষেত্র-পর্যবেক্ষণ ও কারুশিল্পের সম্পূর্ণ যাত্রাপথের রেকর্ডিং, যার মধ্যে আছে কারিগররা যা জানেন অথচ হয়তো লিখে রাখেন না।"
+  ],
+  [
+    "Artisan claims turned into research questions and tested, to explain old practice and find safe, affordable improvements.",
+    "कारीगरों के दावों को अनुसंधान प्रश्नों में बदलकर उनका परीक्षण किया जाता है, ताकि पुरानी पद्धतियों की व्याख्या की जा सके और सुरक्षित, किफ़ायती सुधार खोजे जा सकें।",
+    "কারিগরদের দাবিকে গবেষণার প্রশ্নে রূপান্তরিত করে পরীক্ষা করা হয়, যাতে পুরোনো রীতির ব্যাখ্যা দেওয়া যায় এবং নিরাপদ, সাশ্রয়ী উন্নতি খুঁজে পাওয়া যায়।"
+  ],
+  [
+    "Tools, workspaces and the artisan’s body, studied together, with low-cost prototypes proposed for testing with artisans.",
+    "उपकरणों, कार्यस्थलों और कारीगर के शरीर का एक साथ अध्ययन, और कारीगरों के साथ परीक्षण के लिए प्रस्तावित कम लागत वाले प्रोटोटाइप।",
+    "সরঞ্জাম, কর্মক্ষেত্র ও কারিগরের শরীর নিয়ে একসঙ্গে গবেষণা, এবং কারিগরদের সঙ্গে পরীক্ষার জন্য প্রস্তাবিত স্বল্প ব্যয়ের প্রোটোটাইপ।"
+  ],
+
+  // ── Research projects: titles, taglines, summaries and team roles ─────────
+  ["Toolkit Workshops", "टूलकिट कार्यशालाएँ", "টুলকিট কর্মশালা"],
+  [
+    "Artisans and researchers at IIT Kharagpur working through the tools of their crafts together.",
+    "आईआईटी खड़गपुर में कारीगर और शोधकर्ता, साथ मिलकर अपने शिल्पों के उपकरणों को परखते हुए।",
+    "আইআইটি খড়্গপুরে কারিগর ও গবেষকেরা মিলে নিজেদের কারুশিল্পের সরঞ্জাম খুঁটিয়ে দেখছেন।"
+  ],
+  [
+    "The Toolkit Workshops, Shristi O Anusandhan, bring artisans to IIT Kharagpur to work through their tools with the Centre's researchers; four have been held. The fourth, on stone crafts (12–20 November 2026), brought 10 artisans from 5 traditions to discuss tools and challenges, tool improvements, ecology and waste, and livelihoods and markets, followed by an exhibition. In December it was written up for every tradition and turned into a toolkit recommendation; the fifth workshop follows in February 2027.",
+    "Shristi O Anusandhan नाम की टूलकिट कार्यशालाएँ कारीगरों को आईआईटी खड़गपुर लाती हैं, ताकि वे केंद्र के शोधकर्ताओं के साथ अपने उपकरणों को परख सकें; अब तक चार कार्यशालाएँ हो चुकी हैं। पत्थर शिल्प पर चौथी कार्यशाला (12–20 नवंबर 2026) में 5 परंपराओं के 10 कारीगर आए, जिन्होंने उपकरणों और चुनौतियों, उपकरणों में सुधार, पारिस्थितिकी और अपशिष्ट, तथा आजीविका और बाज़ार पर चर्चा की; इसके बाद एक प्रदर्शनी लगी। दिसंबर में हर परंपरा के लिए इसका ब्योरा लिखा गया और उसे एक टूलकिट अनुशंसा का रूप दिया गया; पाँचवीं कार्यशाला फ़रवरी 2027 में होगी।",
+    "Shristi O Anusandhan নামের টুলকিট কর্মশালাগুলি কারিগরদের আইআইটি খড়্গপুরে নিয়ে আসে, যাতে তাঁরা কেন্দ্রের গবেষকদের সঙ্গে নিজেদের সরঞ্জাম খুঁটিয়ে দেখতে পারেন; এ পর্যন্ত চারটি কর্মশালা হয়েছে। পাথরের কারুশিল্প নিয়ে চতুর্থটিতে (12–20 নভেম্বর 2026) 5টি ঐতিহ্যের 10 জন কারিগর এসে সরঞ্জাম ও সমস্যা, সরঞ্জামের উন্নতি, বাস্তুসংস্থান ও বর্জ্য, এবং জীবিকা ও বাজার নিয়ে আলোচনা করেন; তার পরে হয় একটি প্রদর্শনী। ডিসেম্বরে প্রতিটি ঐতিহ্যের জন্য তার বিবরণ লেখা হয় এবং তা থেকে একটি টুলকিট-সুপারিশ তৈরি হয়; পঞ্চম কর্মশালা হবে 2027 সালের ফেব্রুয়ারিতে।"
+  ],
+  ["Low-cost toolkit prototypes", "कम लागत वाले टूलकिट प्रोटोटाइप", "স্বল্প ব্যয়ের টুলকিট প্রোটোটাইপ"],
+  [
+    "Nine low-cost tools from the Toolkit Workshops, two of them now sent to artisans.",
+    "टूलकिट कार्यशालाओं से निकले नौ कम लागत वाले उपकरण, जिनमें से दो अब कारीगरों को भेजे जा चुके हैं।",
+    "টুলকিট কর্মশালা থেকে উঠে আসা নয়টি স্বল্প ব্যয়ের সরঞ্জাম, যার দুটি এখন কারিগরদের কাছে পাঠানো হয়েছে।"
+  ],
+  [
+    "The workshops have produced nine prototypes, from an elevated, angled wooden work table and a semi-automatic wooden spoon forming machine to the OctaSplit bamboo cutter, a guided-plunger clay base former and the FormaCut benchtop mini saw. The clay base former has been delivered to artisans in Ghurni, Nadia, and the OctaSplit cutter has been sent to Bageshwar, Uttarakhand, both by India Post. Artisan-led field testing and feedback come next, then refinement.",
+    "कार्यशालाओं से नौ प्रोटोटाइप बने हैं — लकड़ी की ऊँची, ढलवाँ कार्य-मेज़ और लकड़ी के चम्मच गढ़ने की अर्ध-स्वचालित मशीन से लेकर OctaSplit बाँस कटर, निर्देशित प्लंजर से मिट्टी का आधार ढालने वाले उपकरण और मेज़ पर रखकर चलाई जाने वाली FormaCut छोटी आरी तक। मिट्टी का आधार ढालने वाला उपकरण घूर्णी, नदिया के कारीगरों तक पहुँचा दिया गया है, और OctaSplit कटर बागेश्वर, उत्तराखंड भेजा गया है — दोनों भारतीय डाक से। आगे कारीगरों के नेतृत्व में क्षेत्र-परीक्षण और उनकी प्रतिक्रिया होगी, फिर परिष्करण।",
+    "কর্মশালাগুলি থেকে নয়টি প্রোটোটাইপ তৈরি হয়েছে — কাঠের উঁচু, হেলানো কাজের টেবিল আর কাঠের চামচ গড়ার আধা-স্বয়ংক্রিয় যন্ত্র থেকে শুরু করে OctaSplit বাঁশ-কাটার যন্ত্র, নির্দেশিত প্লাঞ্জারে মাটির ভিত গড়ার সরঞ্জাম এবং টেবিলে রেখে চালানো FormaCut ছোট করাত পর্যন্ত। মাটির ভিত গড়ার সরঞ্জামটি নদিয়ার ঘূর্ণির কারিগরদের হাতে পৌঁছে গেছে, আর OctaSplit কাটার যন্ত্রটি উত্তরাখণ্ডের বাগেশ্বরে পাঠানো হয়েছে — দুটিই ভারতীয় ডাকে। এরপর কারিগরদের নেতৃত্বে ক্ষেত্র-পরীক্ষা ও তাঁদের মতামত, তারপর পরিমার্জন।"
+  ],
+  [
+    "Passive Elastic Bending Belt",
+    "झुककर काम करने के लिए बिना बिजली वाली लोचदार बेल्ट",
+    "ঝুঁকে কাজ করার জন্য বিদ্যুৎহীন ইলাস্টিক বেল্ট"
+  ],
+  [
+    "Elastic bands that ease an artisan's lower back while they keep the floor-sitting posture.",
+    "लोचदार पट्टियाँ, जिनसे ज़मीन पर बैठने की मुद्रा बनाए रखने पर भी कारीगर की पीठ के निचले हिस्से को आराम मिलता है।",
+    "ইলাস্টিক ব্যান্ড, যা কারিগর মেঝেতে বসার ভঙ্গি বজায় রাখলেও তাঁর পিঠের নিচের অংশকে আরাম দেয়।"
+  ],
+  [
+    "The ninth toolkit prototype, from Workshop 4 on stone crafts: elastic bands store and release energy to ease the lower back while the artisan keeps the floor-sitting posture. Prof. Manoj Kumar Mondal conceptualised and developed it from the artisans' feedback, through problem identification, design discussion and prototype development. Less effort in bending, less strain on the back and waist and more comfort in long tasks remain design aims until ergonomic assessment and user testing.",
+    "पत्थर शिल्प पर कार्यशाला 4 से निकला नौवाँ टूलकिट प्रोटोटाइप: लोचदार पट्टियाँ ऊर्जा संचित करती हैं और छोड़ती हैं, जिससे ज़मीन पर बैठने की मुद्रा बनाए रखने पर भी कारीगर की पीठ के निचले हिस्से को आराम मिलता है। Prof. Manoj Kumar Mondal ने कारीगरों की प्रतिक्रिया के आधार पर — समस्या की पहचान, डिज़ाइन पर चर्चा और प्रोटोटाइप विकास के माध्यम से — इसकी संकल्पना की और इसे विकसित किया। झुकने में कम मेहनत, पीठ और कमर पर कम ज़ोर, और लंबे कामों में अधिक आराम — श्रम-दक्षता मूल्यांकन (ergonomic assessment) और उपयोगकर्ता परीक्षण होने तक ये डिज़ाइन के लक्ष्य ही हैं।",
+    "পাথরের কারুশিল্প নিয়ে কর্মশালা 4 থেকে আসা নবম টুলকিট প্রোটোটাইপ: ইলাস্টিক ব্যান্ড শক্তি সঞ্চয় করে ও ছেড়ে দেয়, ফলে কারিগর মেঝেতে বসার ভঙ্গি বজায় রাখলেও তাঁর পিঠের নিচের অংশ আরাম পায়। Prof. Manoj Kumar Mondal কারিগরদের মতামত থেকে — সমস্যা চিহ্নিতকরণ, ডিজাইন নিয়ে আলোচনা ও প্রোটোটাইপ নির্মাণের মধ্য দিয়ে — এর ধারণা তৈরি করে এটি গড়ে তুলেছেন। ঝোঁকার সময় কম পরিশ্রম, পিঠ ও কোমরে কম চাপ এবং দীর্ঘ কাজে বেশি আরাম — শ্রমদক্ষতা-বিজ্ঞানভিত্তিক মূল্যায়ন (ergonomic assessment) ও ব্যবহারকারী-পরীক্ষা না হওয়া পর্যন্ত এগুলি ডিজাইনের লক্ষ্যই থেকে যাচ্ছে।"
+  ],
+  ["Stone toolkit recommendations", "पत्थर शिल्प के लिए टूलकिट अनुशंसाएँ", "পাথরের কারুশিল্পের জন্য টুলকিট-সুপারিশ"],
+  [
+    "Three tool sets and a safety kit for five stone traditions, set against what artisans pay today.",
+    "पत्थर शिल्प की पाँच परंपराओं के लिए उपकरणों के तीन सेट और एक सुरक्षा किट, जिनकी तुलना कारीगरों के आज के ख़र्च से की गई है।",
+    "পাথরের কারুশিল্পের পাঁচটি ঐতিহ্যের জন্য তিন সেট সরঞ্জাম ও একটি নিরাপত্তা-কিট, কারিগরেরা আজ যা খরচ করেন তার সঙ্গে তুলনা করে।"
+  ],
+  [
+    "Workshop 4 recorded each stone tradition's tools and its main tool problem, from blades that chip in Agra pachchikari to a rotary tool that overheats within an hour in Varanasi's soft-stone jali. The recommendation is Set A for soft stone (₹4,820), Set B for hard stone (₹5,270), Set C for power tools (₹24,049), bought by module, and a safety kit for every tradition, each mapped to the traditions that need it and compared with what artisans pay for their present tools.",
+    "कार्यशाला 4 ने पत्थर शिल्प की हर परंपरा के उपकरण और उसकी मुख्य उपकरण-समस्या दर्ज की — आगरा की पच्चीकारी में किनारों से टूटने वाले ब्लेडों से लेकर वाराणसी की नरम-पत्थर जाली में एक घंटे के भीतर ज़्यादा गर्म हो जाने वाले रोटरी उपकरण तक। अनुशंसा यह है: नरम पत्थर के लिए सेट A (₹4,820), कठोर पत्थर के लिए सेट B (₹5,270) और बिजली से चलने वाले उपकरणों के लिए सेट C (₹24,049), जिन्हें मॉड्यूल के अनुसार ख़रीदा जाए, और हर परंपरा के लिए एक सुरक्षा किट; हर एक को उन परंपराओं से जोड़ा गया है जिन्हें उसकी ज़रूरत है, और उसकी तुलना कारीगरों के मौजूदा उपकरणों पर होने वाले ख़र्च से की गई है।",
+    "কর্মশালা 4-এ পাথরের কারুশিল্পের প্রতিটি ঐতিহ্যের সরঞ্জাম ও তার প্রধান সরঞ্জাম-সমস্যা নথিভুক্ত হয় — আগ্রার পচ্চিকারিতে কিনারা ভেঙে যাওয়া ব্লেড থেকে বারাণসীর নরম পাথরের জালিতে এক ঘণ্টার মধ্যেই অতিরিক্ত গরম হয়ে ওঠা রোটারি যন্ত্র পর্যন্ত। সুপারিশ হল: নরম পাথরের জন্য সেট A (₹4,820), শক্ত পাথরের জন্য সেট B (₹5,270) ও বিদ্যুৎচালিত সরঞ্জামের জন্য সেট C (₹24,049), যা মডিউল ধরে কেনা হবে, এবং প্রতিটি ঐতিহ্যের জন্য একটি নিরাপত্তা-কিট; প্রত্যেকটিকে যে ঐতিহ্যগুলির তা প্রয়োজন সেগুলির সঙ্গে মেলানো হয়েছে, এবং কারিগরেরা এখনকার সরঞ্জামে যা খরচ করেন তার সঙ্গে তুলনা করা হয়েছে।"
+  ],
+  ["Market and trend signals", "बाज़ार और रुझान के संकेत", "বাজার ও প্রবণতার সংকেত"],
+  [
+    "Reading the craft market jointly from the toolkits, AI-LLM and portal work.",
+    "टूलकिट, एआई-एलएलएम और पोर्टल के काम को साथ लेकर शिल्प बाज़ार को समझना।",
+    "টুলকিট, এআই-এলএলএম ও পোর্টালের কাজ মিলিয়ে কারুশিল্পের বাজারকে বোঝা।"
+  ],
+  [
+    "The market is now explored from all three verticals together, through talks by Prof. Priyadarshi Patnaik at the Department of Computer Science and Engineering and at the Rajendra Mishra School of Engineering Entrepreneurship. The signals so far come from 25 DCH design-workshop reports and from the 3D gallery-cum-marketplace with its trend dashboard; designer and partner data from DCH come next.",
+    "अब तीनों कार्यधाराएँ मिलकर बाज़ार की पड़ताल करती हैं — कंप्यूटर विज्ञान एवं अभियांत्रिकी विभाग में और Rajendra Mishra School of Engineering Entrepreneurship में Prof. Priyadarshi Patnaik के व्याख्यानों के माध्यम से। अब तक के संकेत विकास आयुक्त (हस्तशिल्प) कार्यालय की 25 डिज़ाइन-कार्यशाला रिपोर्टों से और रुझान डैशबोर्ड वाले 3डी गैलरी-सह-बिक्री मंच से मिले हैं; आगे इसी कार्यालय से डिज़ाइनरों और सहयोगी संस्थाओं का डेटा आएगा।",
+    "এখন তিনটি কর্মধারা একসঙ্গে বাজার খতিয়ে দেখছে — কম্পিউটার বিজ্ঞান ও প্রকৌশল বিভাগে এবং Rajendra Mishra School of Engineering Entrepreneurship-এ Prof. Priyadarshi Patnaik-এর বক্তৃতার মাধ্যমে। এ পর্যন্ত সংকেত এসেছে উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের 25টি ডিজাইন-কর্মশালার প্রতিবেদন থেকে, এবং প্রবণতার ড্যাশবোর্ডসহ 3ডি গ্যালারি-তথা-বিক্রয়মঞ্চ থেকে; এরপর আসবে ওই কার্যালয়ের কাছ থেকে ডিজাইনার ও সহযোগী প্রতিষ্ঠানের তথ্য।"
+  ],
+  [
+    "Process documentation of five stone traditions",
+    "पत्थर शिल्प की पाँच परंपराओं का प्रक्रिया प्रलेखन",
+    "পাথরের কারুশিল্পের পাঁচটি ঐতিহ্যের প্রক্রিয়া-নথিভুক্তি"
+  ],
+  [
+    "Five stone traditions recorded step by step, from the block to the finished piece.",
+    "पत्थर शिल्प की पाँच परंपराएँ, चरण-दर-चरण दर्ज — पत्थर के खंड से तैयार कृति तक।",
+    "পাথরের কারুশিল্পের পাঁচটি ঐতিহ্য, ধাপে ধাপে নথিভুক্ত — পাথরের খণ্ড থেকে তৈরি শিল্পকর্ম পর্যন্ত।"
+  ],
+  [
+    "Workshop 4 on stone crafts was written up as one process document for each tradition: its artisans, the stone and its source, the tools, and the making process step by step with photographs. It covers Agra pachchikari (marble inlay), Mysuru stone carving, Odisha stone carving, Mahabalipuram stone sculpture and Varanasi soft-stone jali, whose undercut elephant is carved inside a lattice from a single block. The workshop's records are being added to the Field Repository.",
+    "पत्थर शिल्प पर कार्यशाला 4 का ब्योरा हर परंपरा के लिए एक प्रक्रिया-दस्तावेज़ के रूप में लिखा गया: उसके कारीगर, पत्थर और उसका स्रोत, उपकरण, और तस्वीरों सहित चरण-दर-चरण निर्माण-प्रक्रिया। इसमें आगरा की पच्चीकारी (संगमरमर पर जड़ाई), मैसूरु की पत्थर पर नक्काशी, ओडिशा की पत्थर पर नक्काशी, महाबलीपुरम की पत्थर मूर्तिकला और वाराणसी की नरम-पत्थर जाली शामिल हैं, जिसमें एक ही पत्थर-खंड से, जाली के भीतर, चारों ओर से अलग कटा (undercut) हाथी तराशा जाता है। कार्यशाला के अभिलेख क्षेत्र-अभिलेख भंडार में जोड़े जा रहे हैं।",
+    "পাথরের কারুশিল্প নিয়ে কর্মশালা 4-এর বিবরণ প্রতিটি ঐতিহ্যের জন্য একটি করে প্রক্রিয়া-নথি হিসেবে লেখা হয়েছে: তার কারিগর, পাথর ও তার উৎস, সরঞ্জাম, এবং আলোকচিত্রসহ ধাপে ধাপে নির্মাণ-প্রক্রিয়া। এতে রয়েছে আগ্রার পচ্চিকারি (মার্বেলে খচিত কাজ), মাইসুরুর পাথরে খোদাই, ওড়িশার পাথরে খোদাই, মহাবলীপুরমের পাথরের ভাস্কর্য এবং বারাণসীর নরম পাথরের জালি, যেখানে একটিমাত্র খণ্ড থেকে জালির ভেতরে চারপাশ থেকে আলাদা করে কাটা (undercut) হাতি খোদাই করা হয়। কর্মশালার নথিগুলি ক্ষেত্রসমীক্ষার নথিভান্ডারে যোগ করা হচ্ছে।"
+  ],
+  [
+    "Field Repository (Shilpa Sangraha)",
+    "क्षेत्र-अभिलेख भंडार (Shilpa Sangraha)",
+    "ক্ষেত্রসমীক্ষার নথিভান্ডার (Shilpa Sangraha)"
+  ],
+  [
+    "The Centre's field records of artisans, their products, tools and voices, on the web and Android.",
+    "केंद्र के क्षेत्र-अभिलेख — कारीगर, उनके उत्पाद, उपकरण और आवाज़ें — वेब और एंड्रॉयड पर।",
+    "কারিগর, তাঁদের পণ্য, সরঞ্জাম ও কণ্ঠস্বর নিয়ে কেন্দ্রের ক্ষেত্রসমীক্ষার নথি, ওয়েবে ও অ্যান্ড্রয়েডে।"
+  ],
+  [
+    "The Field Repository holds what the Centre's teams record in the field: artisans, their products and tools, interview transcripts and craft images. Its records are cleaned up with every change undoable, and its field voices reach Kala Vigyan only after contact and ID details are removed, with publication consent recorded. Workshop 4's records are being added to it.",
+    "क्षेत्र-अभिलेख भंडार में वह सब रहता है जो केंद्र की टीमें क्षेत्र में दर्ज करती हैं: कारीगर, उनके उत्पाद और उपकरण, साक्षात्कारों के प्रतिलेख और शिल्प के चित्र। इसके अभिलेखों की सफ़ाई इस तरह होती है कि हर बदलाव वापस लिया जा सके, और क्षेत्र से जुटाई गई इसकी आवाज़ें Kala Vigyan तक तभी पहुँचती हैं जब संपर्क और आईडी के विवरण हटा दिए जाएँ और प्रकाशन की सहमति दर्ज हो। कार्यशाला 4 के अभिलेख इसमें जोड़े जा रहे हैं।",
+    "কেন্দ্রের দলগুলি ক্ষেত্রসমীক্ষায় যা নথিভুক্ত করে, তা থাকে ক্ষেত্রসমীক্ষার নথিভান্ডারে: কারিগর, তাঁদের পণ্য ও সরঞ্জাম, সাক্ষাৎকারের প্রতিলিপি এবং কারুশিল্পের ছবি। এর নথিগুলি এমনভাবে পরিষ্কার করা হয় যাতে প্রতিটি পরিবর্তন ফিরিয়ে নেওয়া যায়, এবং ক্ষেত্রসমীক্ষায় সংগৃহীত এর কণ্ঠস্বর Kala Vigyan-এ পৌঁছায় কেবল যোগাযোগ ও আইডি-র বিবরণ সরিয়ে ফেলার পরে, প্রকাশের সম্মতি নথিভুক্ত করে। কর্মশালা 4-এর নথিগুলি এতে যোগ করা হচ্ছে।"
+  ],
+  ["Design Repository (Shilpa Sutra)", "डिज़ाइन भंडार (Shilpa Sutra)", "ডিজাইন ভান্ডার (Shilpa Sutra)"],
+  [
+    "A design workflow and repository for DCH's empanelled designers, with the ministry dashboard.",
+    "विकास आयुक्त (हस्तशिल्प) कार्यालय के सूचीबद्ध डिज़ाइनरों के लिए एक डिज़ाइन कार्यप्रवाह और भंडार, मंत्रालय डैशबोर्ड के साथ।",
+    "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের তালিকাভুক্ত ডিজাইনারদের জন্য একটি ডিজাইন-কর্মপ্রবাহ ও ভান্ডার, মন্ত্রকের ড্যাশবোর্ডসহ।"
+  ],
+  [
+    "Shilpa Sutra is built for DCH's 400+ empanelled designers: a ready workshop workflow, the design repository, trend signals and style validation, with structured design and market records for DCH and the Centre from every design workshop, and the ministry dashboard. App updates are checked before install, another person's dataset can be downloaded only with a grant, and local data is cleared at sign-out.",
+    "Shilpa Sutra विकास आयुक्त (हस्तशिल्प) कार्यालय के 400+ सूचीबद्ध डिज़ाइनरों के लिए बना है: तैयार कार्यशाला कार्यप्रवाह, डिज़ाइन भंडार, रुझान संकेत और शैली सत्यापन; साथ में हर डिज़ाइन कार्यशाला से कार्यालय और केंद्र के लिए संरचित डिज़ाइन और बाज़ार अभिलेख, और मंत्रालय डैशबोर्ड। ऐप के अपडेट इंस्टॉल से पहले जाँचे जाते हैं, किसी दूसरे व्यक्ति का डेटासेट केवल अनुमति मिलने पर डाउनलोड किया जा सकता है, और साइन आउट करने पर स्थानीय डेटा मिटा दिया जाता है।",
+    "Shilpa Sutra তৈরি হয়েছে উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের 400+ তালিকাভুক্ত ডিজাইনারের জন্য: প্রস্তুত কর্মশালা-কর্মপ্রবাহ, ডিজাইন ভান্ডার, প্রবণতার সংকেত ও শৈলী-যাচাই; সঙ্গে প্রতিটি ডিজাইন-কর্মশালা থেকে কার্যালয় ও কেন্দ্রের জন্য কাঠামোবদ্ধ ডিজাইন ও বাজারের নথি, এবং মন্ত্রকের ড্যাশবোর্ড। অ্যাপের আপডেট ইনস্টলের আগে যাচাই করা হয়, অন্য কারও ডেটাসেট কেবল অনুমতি পেলেই ডাউনলোড করা যায়, আর সাইন আউট করলে স্থানীয় তথ্য মুছে ফেলা হয়।"
+  ],
+  ["QalaConnect", "QalaConnect", "QalaConnect"],
+  [
+    "Questions about Indian craft, answered from a shared library of reports and surveys.",
+    "भारतीय शिल्प से जुड़े प्रश्नों के उत्तर, रिपोर्टों और सर्वेक्षणों के एक साझा पुस्तकालय से।",
+    "ভারতীয় কারুশিল্প নিয়ে প্রশ্নের উত্তর, প্রতিবেদন ও সমীক্ষার একটি যৌথ গ্রন্থাগার থেকে।"
+  ],
+  [
+    "QalaConnect answers questions about Indian craft from a shared library of workshop reports, design documents and market surveys, and shows images from the source pages. The library holds 16 documents, split into 598 passages with 962 images, with scanned pages read by OCR. On 20 December it moved from a laptop to the web as a live prototype.",
+    "QalaConnect कार्यशाला रिपोर्टों, डिज़ाइन दस्तावेज़ों और बाज़ार सर्वेक्षणों के एक साझा पुस्तकालय से भारतीय शिल्प के बारे में प्रश्नों के उत्तर देता है, और स्रोत पृष्ठों के चित्र भी दिखाता है। पुस्तकालय में 16 दस्तावेज़ हैं, जो 598 अंशों में बँटे हैं और जिनमें 962 चित्र हैं; स्कैन किए गए पृष्ठ ओसीआर से पढ़े गए हैं। 20 दिसंबर को यह लैपटॉप से वेब पर एक चालू प्रोटोटाइप के रूप में आ गया।",
+    "QalaConnect কর্মশালার প্রতিবেদন, ডিজাইন-নথি ও বাজার-সমীক্ষার একটি যৌথ গ্রন্থাগার থেকে ভারতীয় কারুশিল্প নিয়ে প্রশ্নের উত্তর দেয়, এবং উৎস-পাতার ছবিও দেখায়। গ্রন্থাগারে আছে 16টি নথি, 598টি অংশে ভাগ করা, সঙ্গে 962টি ছবি; স্ক্যান করা পাতাগুলি ওসিআর দিয়ে পড়া হয়েছে। 20 ডিসেম্বর এটি ল্যাপটপ থেকে ওয়েবে এসেছে একটি চালু প্রোটোটাইপ হিসেবে।"
+  ],
+  ["img2mesh: image to 3D", "img2mesh: चित्र से 3डी", "img2mesh: ছবি থেকে 3ডি"],
+  ["Turning an image into a 3D model.", "किसी चित्र को 3डी मॉडल में बदलना।", "একটি ছবিকে 3ডি মডেলে রূপান্তর।"],
+  [
+    "img2mesh is the Centre's image-to-3D maker, and it has a working demo. Next come the phone as a client, a cloud GPU and a stronger model behind the same interface.",
+    "img2mesh केंद्र का वह साधन है जो चित्र से 3डी मॉडल बनाता है, और इसका एक काम करता डेमो तैयार है। आगे फ़ोन को क्लाइंट के रूप में जोड़ा जाएगा, और उसी इंटरफ़ेस के पीछे एक क्लाउड जीपीयू और एक अधिक सक्षम मॉडल आएँगे।",
+    "img2mesh হল ছবি থেকে 3ডি মডেল তৈরির জন্য কেন্দ্রের ব্যবস্থা, এবং এর একটি কার্যকর ডেমো আছে। এরপর আসবে ক্লায়েন্ট হিসেবে ফোন, আর একই ইন্টারফেসের পেছনে একটি ক্লাউড জিপিইউ ও আরও শক্তিশালী একটি মডেল।"
+  ],
+  ["Craft Setu", "Craft Setu", "Craft Setu"],
+  [
+    "The DCH umbrella portal for crafts, artisans and the markets they sell in.",
+    "शिल्पों, कारीगरों और उन बाज़ारों के लिए, जिनमें वे बेचते हैं, विकास आयुक्त (हस्तशिल्प) कार्यालय का छत्र पोर्टल।",
+    "কারুশিল্প, কারিগর এবং তাঁরা যে বাজারে বিক্রি করেন — সবার জন্য উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের সামগ্রিক পোর্টাল।"
+  ],
+  [
+    "Craft Setu (ai-craftkgp.in), the DCH umbrella portal, carries 18 workshop crafts with 17 toolkits, 22 processes, 174 process steps and 297 tools, 55 artisan webpages and 2,075 NGOs and agencies. The national artisan register, about 29.7 lakh records so far, sits behind an official login, with mobile numbers masked and no bulk download. Through Craft Connect, artisans reach India Handmade, Amazon Karigar, Flipkart and Meesho, with GST help and a courier finder; Craft Setu takes no commission.",
+    "विकास आयुक्त (हस्तशिल्प) कार्यालय के छत्र पोर्टल Craft Setu (ai-craftkgp.in) पर कार्यशालाओं के 18 शिल्प हैं — 17 टूलकिट, 22 प्रक्रियाओं, 174 प्रक्रिया-चरणों और 297 उपकरणों के साथ — और 55 कारीगर वेबपेज तथा 2,075 एनजीओ और एजेंसियाँ। राष्ट्रीय कारीगर रजिस्टर, जिसमें अब तक लगभग 29.7 लाख अभिलेख हैं, केवल आधिकारिक लॉगिन से खुलता है; इसमें मोबाइल नंबर छिपे रहते हैं और बल्क डाउनलोड की सुविधा नहीं है। Craft Connect के माध्यम से कारीगर India Handmade, Amazon Karigar, Flipkart और Meesho तक पहुँचते हैं, साथ में जीएसटी में सहायता और कूरियर खोजने की सुविधा मिलती है; Craft Setu कोई कमीशन नहीं लेता।",
+    "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের সামগ্রিক পোর্টাল Craft Setu (ai-craftkgp.in)-এ রয়েছে কর্মশালার 18টি কারুশিল্প — 17টি টুলকিট, 22টি প্রক্রিয়া, 174টি প্রক্রিয়া-ধাপ ও 297টি সরঞ্জামসহ — এবং 55টি কারিগর-ওয়েবপেজ ও 2,075টি এনজিও ও সংস্থা। জাতীয় কারিগর নিবন্ধন-তালিকা, এ পর্যন্ত প্রায় 29.7 লাখ নথি, কেবল দাপ্তরিক লগইনের মাধ্যমে দেখা যায়; তাতে মোবাইল নম্বর আড়াল করা থাকে এবং বাল্ক ডাউনলোডের সুযোগ নেই। Craft Connect-এর মাধ্যমে কারিগরেরা India Handmade, Amazon Karigar, Flipkart ও Meesho-তে পৌঁছান, সঙ্গে থাকে জিএসটি-সহায়তা ও কুরিয়ার খোঁজার সুবিধা; Craft Setu কোনও কমিশন নেয় না।"
+  ],
+  ["Virtual galleries", "वर्चुअल गैलरियाँ", "ভার্চুয়াল গ্যালারি"],
+  [
+    "Three craft galleries to walk through in the browser.",
+    "ब्राउज़र में ही घूमकर देखी जा सकने वाली तीन शिल्प गैलरियाँ।",
+    "ব্রাউজারেই ঘুরে দেখার মতো তিনটি কারুশিল্প-গ্যালারি।"
+  ],
+  [
+    "Craft Setu carries three virtual walkthroughs: the Hand Block Printing gallery, the Clay Traditions pavilion and the 3D Heritage Gallery with its Sculpture Court. The Centre has also built a Kallakurichi walkthrough and the Indian Handicrafts Gallery, a market game with a sales dashboard.",
+    "Craft Setu पर तीन वर्चुअल भ्रमण हैं: हस्त ठप्पा छपाई गैलरी, मिट्टी की परंपराओं का मंडप, और अपने मूर्तिकला प्रांगण के साथ 3डी विरासत गैलरी। केंद्र ने कल्लाकुरिची का एक वर्चुअल भ्रमण और भारतीय हस्तशिल्प गैलरी भी बनाई है, जो बिक्री डैशबोर्ड वाला एक बाज़ार-खेल है।",
+    "Craft Setu-তে রয়েছে তিনটি ভার্চুয়াল ভ্রমণ: হাতে ব্লক ছাপাইয়ের গ্যালারি, মাটির ঐতিহ্যের মণ্ডপ, এবং ভাস্কর্য-প্রাঙ্গণসহ 3ডি ঐতিহ্য গ্যালারি। কেন্দ্র কাল্লাকুরিচির একটি ভার্চুয়াল ভ্রমণ এবং ভারতীয় হস্তশিল্প গ্যালারিও তৈরি করেছে — বিক্রির ড্যাশবোর্ডসহ একটি বাজার-খেলা।"
+  ],
+  ["Kala Vigyan", "Kala Vigyan", "Kala Vigyan"],
+  [
+    "The science behind each craft, with every figure checked against a quoted source.",
+    "हर शिल्प के पीछे का विज्ञान, जिसका हर आँकड़ा किसी उद्धृत स्रोत से जाँचा गया है।",
+    "প্রতিটি কারুশিল্পের পেছনের বিজ্ঞান, যার প্রতিটি সংখ্যা কোনও উদ্ধৃত উৎসের সঙ্গে মিলিয়ে দেখা।"
+  ],
+  [
+    "Kala Vigyan sets out the science behind craft for the workshop traditions. Every craft page is built to the Kutch Ajrakh standard: open-licence pictures found and credited, maps from the craft's own places, interactive figures from cited facts, and PDF and Word downloads. Every figure, unit and date in an answer must match a quoted source, or the sentence is held back; expert validation comes next.",
+    "Kala Vigyan कार्यशालाओं की परंपराओं के लिए शिल्प के पीछे का विज्ञान प्रस्तुत करता है। हर शिल्प-पृष्ठ कच्छ के अजरख के मानक पर बनाया जाता है: खोजे गए और साभार दिए गए मुक्त लाइसेंस वाले चित्र, शिल्प के अपने स्थानों के मानचित्र, संदर्भ-सहित तथ्यों से बने इंटरैक्टिव आरेख, और पीडीएफ़ तथा वर्ड में डाउनलोड। किसी उत्तर का हर आँकड़ा, इकाई और तिथि किसी उद्धृत स्रोत से मेल खाना चाहिए, नहीं तो वह वाक्य रोक लिया जाता है; आगे विशेषज्ञों द्वारा सत्यापन होगा।",
+    "Kala Vigyan কর্মশালার ঐতিহ্যগুলির জন্য কারুশিল্পের পেছনের বিজ্ঞান তুলে ধরে। প্রতিটি কারুশিল্পের পাতা কচ্ছের আজরখের মান অনুযায়ী তৈরি: খুঁজে বের করা ও সৌজন্য-উল্লেখসহ মুক্ত লাইসেন্সের ছবি, কারুশিল্পের নিজস্ব জায়গাগুলির মানচিত্র, সূত্র-উল্লেখিত তথ্য থেকে গড়া ইন্টারঅ্যাকটিভ রেখচিত্র, এবং পিডিএফ ও ওয়ার্ডে ডাউনলোড। কোনও উত্তরের প্রতিটি সংখ্যা, একক ও তারিখ কোনও উদ্ধৃত উৎসের সঙ্গে মিলতে হবে, নইলে সেই বাক্যটি আটকে রাখা হয়; এরপর হবে বিশেষজ্ঞদের যাচাই।"
+  ],
+  ["Digital learning platform", "डिजिटल शिक्षण प्लेटफ़ॉर्म", "ডিজিটাল শিক্ষা প্ল্যাটফর্ম"],
+  [
+    "Learning traditional crafts with AI, starting from a review of what already exists.",
+    "एआई की मदद से पारंपरिक शिल्प सीखना, जो पहले से मौजूद है उसकी समीक्षा से शुरुआत करते हुए।",
+    "এআই-এর সাহায্যে প্রথাগত কারুশিল্প শেখা, যা আগে থেকেই আছে তার পর্যালোচনা দিয়ে শুরু করে।"
+  ],
+  [
+    "A state-of-the-art review found AI-supported learning for traditional crafts largely unexplored and ordered four directions by feasibility: a grounded craft Q&A tutor answering only from one craft's Science Behind Craft report, structured learning modules, multilingual and voice access, and video-based technique feedback. The tutor is ready to prototype; the first craft, the learners and the format are being chosen. Tutorials, Kala Vigyan, Immersive Episteme and short films already count towards its first version.",
+    "मौजूदा शोध की एक समीक्षा में पाया गया कि पारंपरिक शिल्पों के लिए एआई-सहायित शिक्षण अब तक काफ़ी हद तक अनछुआ है, और उसने चार दिशाओं को व्यवहार्यता के क्रम में रखा: किसी एक शिल्प की “शिल्प के पीछे का विज्ञान” रिपोर्ट से ही उत्तर देने वाला, स्रोत पर टिका शिल्प प्रश्नोत्तर ट्यूटर; संरचित शिक्षण मॉड्यूल; बहुभाषी और ध्वनि-आधारित पहुँच; और वीडियो के आधार पर तकनीक पर प्रतिक्रिया। ट्यूटर का प्रोटोटाइप बनाने की तैयारी पूरी है; पहला शिल्प, शिक्षार्थी और प्रारूप चुने जा रहे हैं। ट्यूटोरियल, Kala Vigyan, Immersive Episteme और लघु फ़िल्में पहले से इसके पहले संस्करण का हिस्सा हैं।",
+    "বিদ্যমান গবেষণার একটি পর্যালোচনায় দেখা গেছে, প্রথাগত কারুশিল্পের জন্য এআই-সহায়ক শিক্ষা এখনও প্রায় অনাবিষ্কৃত; পর্যালোচনাটি সম্ভাব্যতার ক্রমে চারটি দিক সাজিয়েছে: কেবল একটি কারুশিল্পের “কারুশিল্পের পেছনের বিজ্ঞান” প্রতিবেদন থেকেই উত্তর দেওয়া, উৎসে নিবদ্ধ একটি কারুশিল্প-প্রশ্নোত্তর টিউটর; কাঠামোবদ্ধ শিক্ষা-মডিউল; বহুভাষিক ও কণ্ঠস্বরে ব্যবহারের সুবিধা; এবং ভিডিও দেখে কৌশল নিয়ে মতামত। টিউটরটির প্রোটোটাইপ তৈরির প্রস্তুতি সম্পূর্ণ; প্রথম কারুশিল্প, শিক্ষার্থী ও ধরন বাছাই চলছে। টিউটোরিয়াল, Kala Vigyan, Immersive Episteme ও স্বল্পদৈর্ঘ্যের চলচ্চিত্র ইতিমধ্যেই এর প্রথম সংস্করণের অংশ।"
+  ],
+  ["BorderGen", "BorderGen", "BorderGen"],
+  [
+    "Outline borders drawn from chosen motifs, in Bishnupur terracotta and Odia Pattachitra styles.",
+    "चुने गए अलंकरण-चिह्नों (motifs) से बनी, केवल रेखाओं वाली किनारियाँ, बिष्णुपुर टेराकोटा और ओड़िया पट्टचित्र शैलियों में।",
+    "বেছে নেওয়া মোটিফ থেকে আঁকা, কেবল রেখায় গড়া পাড় — বিষ্ণুপুরের পোড়ামাটি ও ওড়িয়া পটচিত্রের শৈলীতে।"
+  ],
+  [
+    "A person chooses motifs with picture buttons and BorderGen draws an outline-only border around a frame, saved as SVG, in two traditions: Bishnupur terracotta temple tiles and Odia Pattachitra paintings. It was built from very little material with one lightweight statistical shape model, not a neural network, and on material it had not seen it rebuilt strokes to within 2–4%. It is online as a demo.",
+    "कोई व्यक्ति चित्र वाले बटनों से अलंकरण-चिह्न चुनता है, और BorderGen एक फ़्रेम के चारों ओर केवल रेखाओं वाली किनारी बनाता है, जो एसवीजी के रूप में सहेजी जाती है — दो परंपराओं में: बिष्णुपुर के मंदिरों की टेराकोटा टाइलें और ओड़िया पट्टचित्र चित्रकला। इसे बहुत कम सामग्री से, एक हल्के सांख्यिकीय आकृति-मॉडल से बनाया गया, न्यूरल नेटवर्क से नहीं, और जो सामग्री इसने पहले नहीं देखी थी, उस पर इसने रेखाओं को 2–4% के भीतर फिर से बनाया। यह डेमो के रूप में ऑनलाइन उपलब्ध है।",
+    "কেউ ছবির বোতাম দিয়ে মোটিফ বেছে নেন, আর BorderGen একটি ফ্রেমের চারপাশে কেবল রেখায় গড়া পাড় এঁকে দেয়, যা এসভিজি হিসেবে সংরক্ষিত হয় — দুটি ঐতিহ্যে: বিষ্ণুপুরের মন্দিরের পোড়ামাটির ফলক এবং ওড়িয়া পটচিত্র। এটি তৈরি হয়েছে খুব অল্প উপকরণ থেকে, একটিমাত্র হালকা পরিসংখ্যানভিত্তিক আকৃতি-মডেল দিয়ে, নিউরাল নেটওয়ার্ক দিয়ে নয়; আর যে উপকরণ এটি আগে দেখেনি, তাতে এটি রেখাগুলি 2–4%-এর মধ্যে পুনর্গঠন করেছে। এটি ডেমো হিসেবে অনলাইনে রয়েছে।"
+  ],
+  [
+    "Mughal and Kangra miniature art generator",
+    "मुग़ल और कांगड़ा लघुचित्र कला जनरेटर",
+    "মুঘল ও কাংড়া অণুচিত্র জেনারেটর"
+  ],
+  [
+    "Generating images in the style of Mughal and Kangra miniature painting.",
+    "मुग़ल और कांगड़ा लघुचित्रों की शैली में चित्र बनाना।",
+    "মুঘল ও কাংড়া অণুচিত্রের শৈলীতে ছবি তৈরি।"
+  ],
+  [
+    "An art generator app for Mughal and Kangra miniatures, now live. Its generative pipelines moved through successive model generations, from Stable Diffusion 1.5 to SDXL and FLUX.1 DEV, with LoRA fine-tuning on a curated set of over 1,000 images of Mughal, Pahari and Ragamala art.",
+    "मुग़ल और कांगड़ा लघुचित्रों के लिए एक कला जनरेटर ऐप, जो अब चालू है। इसकी जनरेटिव पाइपलाइनें मॉडलों की लगातार पीढ़ियों से गुज़रीं — Stable Diffusion 1.5 से SDXL और FLUX.1 DEV तक — और मुग़ल, पहाड़ी और रागमाला कला के 1,000 से अधिक चित्रों के चुने हुए संकलन पर LoRA फ़ाइन-ट्यूनिंग की गई।",
+    "মুঘল ও কাংড়া অণুচিত্রের জন্য একটি চিত্র-জেনারেটর অ্যাপ, এখন চালু। এর জেনারেটিভ পাইপলাইন পরপর কয়েক প্রজন্মের মডেলের মধ্য দিয়ে এগিয়েছে — Stable Diffusion 1.5 থেকে SDXL ও FLUX.1 DEV পর্যন্ত — মুঘল, পাহাড়ি ও রাগমালা চিত্রকলার 1,000-এর বেশি ছবির বাছাই করা সংকলনে LoRA ফাইন-টিউনিংসহ।"
+  ],
+  [
+    "Artform classifier and image validator",
+    "कला-रूप वर्गीकारक और चित्र सत्यापक",
+    "শিল্পরূপ শ্রেণিবিভাজক ও ছবি-যাচাইকারী"
+  ],
+  [
+    "Recognising art forms in images, with an image validator to follow.",
+    "चित्रों में कला-रूपों की पहचान, और आगे एक चित्र सत्यापक।",
+    "ছবিতে শিল্পরূপ শনাক্ত করা, সঙ্গে আসছে একটি ছবি-যাচাইকারী।"
+  ],
+  [
+    "The artform classifier recognises art forms in images and has a demo video; a second classifier has been added. The image validator is in progress.",
+    "कला-रूप वर्गीकारक चित्रों में कला-रूपों को पहचानता है और इसका एक डेमो वीडियो है; एक दूसरा वर्गीकारक भी जोड़ा गया है। चित्र सत्यापक पर काम चल रहा है।",
+    "শিল্পরূপ শ্রেণিবিভাজকটি ছবিতে শিল্পরূপ শনাক্ত করে, এবং এর একটি ডেমো ভিডিও আছে; দ্বিতীয় একটি শ্রেণিবিভাজকও যোগ করা হয়েছে। ছবি-যাচাইকারীর কাজ চলছে।"
+  ],
+  ["Toolkit work and reports", "टूलकिट कार्य और रिपोर्टें", "টুলকিটের কাজ ও প্রতিবেদন"],
+  ["Prototypes and tool documentation", "प्रोटोटाइप और उपकरण प्रलेखन", "প্রোটোটাইপ ও সরঞ্জামের নথিভুক্তি"],
+  ["Prototype development", "प्रोटोटाइप विकास", "প্রোটোটাইপ নির্মাণ"],
+  ["Conceptualised and developed the belt", "बेल्ट की संकल्पना और विकास", "বেল্টের ধারণা ও নির্মাণ"],
+  ["Market talks across the verticals", "कार्यधाराओं में बाज़ार पर व्याख्यान", "কর্মধারা জুড়ে বাজার নিয়ে বক্তৃতা"],
+  ["Field Repository app", "क्षेत्र-अभिलेख भंडार ऐप", "ক্ষেত্রসমীক্ষার নথিভান্ডার অ্যাপ"],
+  [
+    "Design Repository and ministry dashboard",
+    "डिज़ाइन भंडार और मंत्रालय डैशबोर्ड",
+    "ডিজাইন ভান্ডার ও মন্ত্রকের ড্যাশবোর্ড"
+  ],
+  ["QalaConnect search and RAG", "QalaConnect खोज और आरएजी", "QalaConnect অনুসন্ধান ও আরএজি"],
+  ["Image-to-3D maker", "चित्र से 3डी बनाने का साधन", "ছবি থেকে 3ডি তৈরির ব্যবস্থা"],
+  ["Craft Setu and Craft Connect", "Craft Setu और Craft Connect", "Craft Setu ও Craft Connect"],
+  ["Virtual Galleries 1 and 2", "वर्चुअल गैलरी 1 और 2", "ভার্চুয়াল গ্যালারি 1 ও 2"],
+  ["Virtual Galleries 1 to 3", "वर्चुअल गैलरी 1 से 3", "ভার্চুয়াল গ্যালারি 1 থেকে 3"],
+  ["Virtual Gallery 3", "वर्चुअल गैलरी 3", "ভার্চুয়াল গ্যালারি 3"],
+  [
+    "Kala Vigyan, science behind craft",
+    "Kala Vigyan, शिल्प के पीछे का विज्ञान",
+    "Kala Vigyan, কারুশিল্পের পেছনের বিজ্ঞান"
+  ],
+  [
+    "Digital learning state-of-the-art review",
+    "डिजिटल शिक्षण पर मौजूदा शोध की समीक्षा",
+    "ডিজিটাল শিক্ষা নিয়ে বিদ্যমান গবেষণার পর্যালোচনা"
+  ],
+  ["Pedagogy and tutorials", "शिक्षाशास्त्र और ट्यूटोरियल", "শিক্ষণবিদ্যা ও টিউটোরিয়াল"],
+  ["Udayagiri spoon story", "उदयगिरि के चम्मच की कहानी", "উদয়গিরির চামচের গল্প"],
+  ["Immersive Episteme", "Immersive Episteme", "Immersive Episteme"],
+  [
+    "BorderGen and border generator prototype",
+    "BorderGen और किनारी जनरेटर प्रोटोटाइप",
+    "BorderGen ও পাড়-জেনারেটরের প্রোটোটাইপ"
+  ],
+  ["Mughal and Kangra art generator", "मुग़ल और कांगड़ा कला जनरेटर", "মুঘল ও কাংড়া চিত্র-জেনারেটর"],
 
   // ── People: roles (designation and department), never names ─────────────
   ["Research Intern", "शोध प्रशिक्षु", "গবেষণা শিক্ষানবিশ"],
@@ -604,7 +900,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "اہم صفہٕ",
     mai: "मुख्य पृष्ठ",
     ml: "ഹോം",
-    mni: "ꯃꯔꯨꯑꯣꯢꯕꯥ ꯂꯃꯥꯢ",
+    mni: "ꯃꯔꯨꯑꯣꯏꯕ ꯂꯃꯥꯏ",
     mr: "मुख्यपृष्ठ",
     ne: "मुख्य पृष्ठ",
     or: "ମୁଖ୍ୟ ପୃଷ୍ଠା",
@@ -626,7 +922,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "اسہِ متعلق",
     mai: "हमरा सभक बारेमे",
     ml: "ഞങ്ങളെക്കുറിച്ച്",
-    mni: "ꯑꯩꯈꯣꯢꯒꯤ ꯃꯔꯝꯗꯥ",
+    mni: "ꯑꯩꯈꯣꯏꯒꯤ ꯃꯔꯝꯗ",
     mr: "आमच्याविषयी",
     ne: "हाम्रो बारेमा",
     or: "ଆମ ବିଷୟରେ",
@@ -676,7 +972,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     or: "ନେତୃତ୍ୱ",
     pa: "ਅਗਵਾਈ",
     sa: "नेतृत्वम्",
-    sat: "ᱟᱹᱜᱩᱣᱟᱹᱠᱳ",
+    sat: "ᱟᱹᱜᱩᱣᱟᱹᱠᱚ",
     sd: "قيادت",
     ta: "தலைமை",
     te: "నాయకత్వం",
@@ -714,13 +1010,13 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "تحقیق",
     mai: "अनुसंधान",
     ml: "ഗവേഷണം",
-    mni: "ꯊꯤꯖꯤꯟꯕꯥ",
+    mni: "ꯊꯤꯖꯤꯟꯕ",
     mr: "संशोधन",
     ne: "अनुसन्धान",
     or: "ଗବେଷଣା",
     pa: "ਖੋਜ",
     sa: "अनुसन्धानम्",
-    sat: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ",
+    sat: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ",
     sd: "تحقيق",
     ta: "ஆராய்ச்சி",
     te: "పరిశోధన",
@@ -742,7 +1038,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     or: "ଗବେଷଣା କ୍ଷେତ୍ର",
     pa: "ਖੋਜ ਖੇਤਰ",
     sa: "अनुसन्धानक्षेत्राणि",
-    sat: "ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ ᱴᱳᱴᱷᱟᱠᱳ",
+    sat: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ",
     sd: "تحقيقي ميدان",
     ta: "ஆராய்ச்சிப் பகுதிகள்",
     te: "పరిశోధన రంగాలు",
@@ -750,7 +1046,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Projects": {
     as: "প্ৰকল্প",
-    brx: "सानखांखिफोर",
+    brx: "मावथांखिफोर",
     doi: "परियोजनां",
     gu: "પરિયોજનાઓ",
     kn: "ಯೋಜನೆಗಳು",
@@ -764,7 +1060,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     or: "ପ୍ରକଳ୍ପ",
     pa: "ਪ੍ਰੋਜੈਕਟ",
     sa: "परियोजनाः",
-    sat: "ᱯᱨᱚᱡᱮᱠᱴᱠᱳ",
+    sat: "ᱯᱨᱚᱡᱮᱠᱴᱠᱚ",
     sd: "منصوبا",
     ta: "திட்டங்கள்",
     te: "ప్రాజెక్టులు",
@@ -786,7 +1082,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     or: "ପ୍ରକାଶନ",
     pa: "ਪ੍ਰਕਾਸ਼ਨ",
     sa: "प्रकाशनानि",
-    sat: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱳ",
+    sat: "ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤᱠᱚ",
     sd: "اشاعتون",
     ta: "வெளியீடுகள்",
     te: "ప్రచురణలు",
@@ -802,7 +1098,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "افراد",
     mai: "लोक",
     ml: "വ്യക്തികൾ",
-    mni: "ꯃꯤꯑꯣꯢꯁꯤꯡ",
+    mni: "ꯃꯤꯑꯣꯏꯁꯤꯡ",
     mr: "व्यक्ती",
     ne: "व्यक्तिहरू",
     or: "ବ୍ୟକ୍ତିବର୍ଗ",
@@ -824,13 +1120,13 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "ذخیرٕ",
     mai: "संग्रह",
     ml: "ശേഖരം",
-    mni: "ꯈꯣꯝꯖꯤꯟꯕꯥ",
+    mni: "ꯈꯣꯝꯖꯤꯟꯕ",
     mr: "संग्रह",
     ne: "संग्रह",
     or: "ସଂଗ୍ରହ",
     pa: "ਪੁਰਾਲੇਖ",
     sa: "संग्रहः",
-    sat: "ᱥᱟᱸᱧᱪᱟᱣ",
+    sat: "ᱥᱟᱧᱪᱟᱣ",
     sd: "ذخيرو",
     ta: "களஞ்சியம்",
     te: "భాండాగారం",
@@ -846,7 +1142,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "دستکٲری دریافت",
     mai: "शिल्प अन्वेषक",
     ml: "കരകൗശല പര്യവേക്ഷണം",
-    mni: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯥ ꯌꯦꯡꯁꯤꯟꯕꯥ",
+    mni: "ꯈꯨꯠꯁꯥ ꯍꯩꯕ ꯌꯦꯡꯁꯤꯟꯕ",
     mr: "हस्तकला अन्वेषक",
     ne: "हस्तकला अन्वेषक",
     or: "କାରୁଶିଳ୍ପ ଅନ୍ୱେଷଣ",
@@ -896,7 +1192,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     or: "ସମାଚାର ଏବଂ କାର୍ଯ୍ୟକ୍ରମ",
     pa: "ਖ਼ਬਰਾਂ ਅਤੇ ਸਮਾਗਮ",
     sa: "वार्ताः कार्यक्रमाः च",
-    sat: "ᱠᱷᱚᱵᱚᱨ ᱟᱨ ᱜᱷᱚᱴᱚᱱᱟᱠᱳ",
+    sat: "ᱠᱷᱚᱵᱚᱨ ᱟᱨ ᱜᱷᱚᱴᱚᱱᱟᱠᱚ",
     sd: "خبرون ۽ تقريبون",
     ta: "செய்திகள் மற்றும் நிகழ்வுகள்",
     te: "వార్తలు మరియు కార్యక్రమాలు",
@@ -940,7 +1236,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     or: "କାର୍ଯ୍ୟକ୍ରମ",
     pa: "ਸਮਾਗਮ",
     sa: "कार्यक्रमाः",
-    sat: "ᱜᱷᱚᱴᱚᱱᱟᱠᱳ",
+    sat: "ᱜᱷᱚᱴᱚᱱᱟᱠᱚ",
     sd: "تقريبون",
     ta: "நிகழ்வுகள்",
     te: "కార్యక్రమాలు",
@@ -956,7 +1252,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "رٲبطہٕ",
     mai: "संपर्क",
     ml: "ബന്ധപ്പെടുക",
-    mni: "ꯄꯥꯎ ꯐꯥꯎꯅꯕꯥ",
+    mni: "ꯄꯥꯎ ꯐꯥꯎꯅꯕ",
     mr: "संपर्क",
     ne: "सम्पर्क",
     or: "ଯୋଗାଯୋଗ",
@@ -984,7 +1280,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     or: "ସୁଗମ୍ୟତା",
     pa: "ਪਹੁੰਚਯੋਗਤਾ",
     sa: "सुगम्यता",
-    sat: "ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱛᱟ",
+    sat: "ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱫᱷᱟ",
     sd: "رسائي",
     ta: "அணுகல்தன்மை",
     te: "ప్రాప్యత",
@@ -1066,13 +1362,13 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "انسان مرکزی طریقہٕ، زمینی حقیقتن سٟتؠ جُڑِتھ ٹیکنالوجی تہٕ اے آئی پؠٹھ مبنی حلن ہٕنٛدِ ذریعہٕ دستکٲری متعلق معلوماتن ہٕنٛز دستاویز بندی تہٕ ترسیل، تہٕ دستکارن ہٕندین مسئلن ہُنٛد حل۔",
     mai: "मानव-संचालित दृष्टिकोण, जमीनसँ जुड़ल प्रौद्योगिकी आ एआई-संचालित समाधानक माध्यमसँ शिल्प संबंधी जानकारीक प्रलेखन आ प्रसार, तथा कारीगर सभक समस्याक समाधान।",
     ml: "മനുഷ്യർ നയിക്കുന്ന സമീപനം, യാഥാർഥ്യത്തിൽ വേരൂന്നിയ സാങ്കേതികവിദ്യ, എഐ അധിഷ്ഠിത പരിഹാരങ്ങൾ എന്നിവയിലൂടെ കരകൗശല വിവരങ്ങളുടെ രേഖപ്പെടുത്തലും പ്രചാരണവും, കരകൗശല കലാകാരന്മാരുടെ പ്രശ്നങ്ങൾക്കുള്ള പരിഹാരവും.",
-    mni: "ꯃꯤꯑꯣꯢꯕꯅꯥ ꯂꯝꯖꯤꯡꯕꯥ ꯂꯝꯕꯤ, ꯑꯁꯦꯡꯕꯥ ꯐꯤꯚꯝꯗꯥ ꯌꯨꯝꯐꯝ ꯑꯣꯢꯕꯥ ꯇꯦꯛꯅꯣꯂꯣꯖꯤ ꯑꯃꯁꯨꯡ ꯑꯦꯑꯥꯢꯅꯥ ꯂꯝꯖꯤꯡꯕꯥ ꯁꯣꯜꯌꯨꯁꯟꯁꯤꯡ ꯁꯤꯖꯤꯟꯅꯗꯨꯅꯥ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯒꯤ ꯃꯔꯣꯜꯁꯤꯡ ꯗꯣꯀꯨꯃꯦꯟꯠ ꯇꯧꯕꯥ ꯑꯃꯁꯨꯡ ꯁꯟꯗꯣꯛꯄꯥ, ꯑꯃꯁꯨꯡ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯥ ꯃꯤꯑꯣꯢꯁꯤꯡꯒꯤ ꯑꯋꯥꯕꯁꯤꯡ ꯂꯣꯢꯍꯟꯕꯥ꯫",
+    mni: "ꯃꯤꯑꯣꯏꯕꯅ ꯂꯝꯖꯤꯡꯕ ꯂꯝꯕꯤ, ꯑꯁꯦꯡꯕ ꯐꯤꯚꯝꯗ ꯌꯨꯝꯐꯝ ꯑꯣꯏꯕ ꯇꯦꯛꯅꯣꯂꯣꯖꯤ ꯑꯃꯁꯨꯡ ꯑꯦꯑꯥꯏꯅ ꯂꯝꯖꯤꯡꯕ ꯁꯣꯜꯌꯨꯁꯟꯁꯤꯡ ꯁꯤꯖꯤꯟꯅꯗꯨꯅ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯒꯤ ꯃꯔꯣꯜꯁꯤꯡ ꯗꯣꯀꯨꯃꯦꯟꯠ ꯇꯧꯕ ꯑꯃꯁꯨꯡ ꯁꯟꯗꯣꯛꯄ, ꯑꯃꯁꯨꯡ ꯈꯨꯠꯁꯥ ꯍꯩꯕ ꯃꯤꯑꯣꯏꯁꯤꯡꯒꯤ ꯑꯋꯥꯕꯁꯤꯡ ꯂꯣꯏꯍꯟꯕ꯫",
     mr: "मानवचालित दृष्टिकोन, वास्तवाधारित तंत्रज्ञान आणि एआय-आधारित उपाय यांच्या साहाय्याने हस्तकलेच्या माहितीचे दस्तऐवजीकरण व प्रसार, आणि कारागिरांच्या समस्यांचे निराकरण.",
     ne: "मानवचालित दृष्टिकोण, यथार्थमा आधारित प्रविधि र एआईमा आधारित समाधानमार्फत हस्तकलासम्बन्धी जानकारीको अभिलेखीकरण र प्रसार, र कारीगरहरूका समस्याको समाधान।",
     or: "ମାନବ-ଚାଳିତ ଦୃଷ୍ଟିକୋଣ, ବାସ୍ତବଭିତ୍ତିକ ପ୍ରଯୁକ୍ତି ଏବଂ ଏଆଇ-ଚାଳିତ ସମାଧାନ ମାଧ୍ୟମରେ କାରୁଶିଳ୍ପ ସମ୍ବନ୍ଧୀୟ ତଥ୍ୟର ଲିପିବଦ୍ଧକରଣ ଓ ପ୍ରସାର, ଏବଂ କାରିଗରମାନଙ୍କ ସମସ୍ୟାର ସମାଧାନ।",
     pa: "ਮਨੁੱਖ-ਸੰਚਾਲਿਤ ਪਹੁੰਚ, ਜ਼ਮੀਨੀ ਹਕੀਕਤਾਂ ਨਾਲ ਜੁੜੀ ਟੈਕਨੋਲੋਜੀ ਅਤੇ ਏਆਈ-ਆਧਾਰਿਤ ਹੱਲਾਂ ਰਾਹੀਂ ਦਸਤਕਾਰੀ ਸਬੰਧੀ ਜਾਣਕਾਰੀ ਦਾ ਦਸਤਾਵੇਜ਼ੀਕਰਨ ਅਤੇ ਪਸਾਰ, ਅਤੇ ਕਾਰੀਗਰਾਂ ਦੀਆਂ ਸਮੱਸਿਆਵਾਂ ਦਾ ਹੱਲ।",
     sa: "मानवचालितेन दृष्टिकोणेन, यथार्थाधारितया प्रौद्योगिक्या, एआई-आधारितैः समाधानैः च हस्तकला-सूचनायाः प्रलेखनं प्रसारणं च, शिल्पिनां समस्यानां समाधानं च।",
-    sat: "ᱦᱚᱲ ᱛᱮ ᱪᱟᱞᱟᱜ ᱦᱚᱨᱟ, ᱥᱟᱹᱨᱤ ᱠᱟᱹᱢᱤ ᱨᱮ ᱡᱚᱲᱟᱣ ᱴᱮᱠᱱᱚᱞᱚᱡᱤ ᱟᱨ ᱮᱟᱤ ᱛᱮ ᱪᱟᱞᱟᱜ ᱩᱯᱟᱹᱭ ᱦᱚᱛᱮᱛᱮ ᱠᱟᱹᱨᱤ ᱵᱟᱵᱚᱛ ᱠᱷᱚᱵᱚᱨ ᱚᱞ ᱫᱚᱦᱚ ᱟᱨ ᱯᱟᱥᱱᱟᱣ, ᱟᱨ ᱠᱟᱹᱨᱤᱜᱚᱞᱠᱳᱣᱟᱜ ᱟᱱᱟᱴ ᱥᱟᱦᱟ᱾",
+    sat: "ᱦᱚᱲ ᱛᱮ ᱪᱟᱞᱟᱜ ᱦᱚᱨᱟ, ᱥᱟᱹᱨᱤ ᱠᱟᱹᱢᱤ ᱨᱮ ᱡᱚᱲᱟᱣ ᱴᱮᱠᱱᱚᱞᱚᱡᱤ ᱟᱨ ᱮᱟᱭᱤ ᱛᱮ ᱪᱟᱞᱟᱜ ᱩᱯᱟᱹᱭ ᱦᱚᱛᱮᱛᱮ ᱠᱟᱹᱨᱤ ᱵᱟᱵᱚᱛ ᱠᱷᱚᱵᱚᱨ ᱚᱞ ᱫᱚᱦᱚ ᱟᱨ ᱯᱟᱥᱱᱟᱣ, ᱟᱨ ᱠᱟᱹᱨᱤᱜᱚᱞᱠᱚᱣᱟᱜ ᱟᱱᱟᱴ ᱥᱟᱦᱟ᱾",
     sd: "انسان مرڪزي طريقي، زميني حقيقتن سان جڙيل ٽيڪنالاجي ۽ اي آءِ تي ٻڌل حلن وسيلي دستڪاريءَ جي معلومات جي دستاويزسازي ۽ ڦهلاءُ، ۽ ڪاريگرن جي مسئلن جو حل.",
     ta: "மனிதர் வழிநடத்தும் அணுகுமுறை, நடைமுறைக்கு உகந்த தொழில்நுட்பம், செயற்கை நுண்ணறிவு சார்ந்த தீர்வுகள் ஆகியவற்றின் மூலம் கைவினைத் தகவல்களை ஆவணப்படுத்திப் பரப்புதலும், கைவினைஞர்களின் சிக்கல்களுக்குத் தீர்வு காணுதலும்.",
     te: "మానవ నేతృత్వంలోని విధానం, క్షేత్రస్థాయికి అనువైన సాంకేతికత, ఏఐ ఆధారిత పరిష్కారాల ద్వారా హస్తకళల సమాచారాన్ని డాక్యుమెంట్ చేసి వ్యాప్తి చేయడం, హస్తకళాకారుల సమస్యలను పరిష్కరించడం.",
@@ -1088,13 +1384,13 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "Centre of Excellence: تحقیق، افراد، مطبوعات تہٕ زِندٕ ذخیرٕ۔",
     mai: "Centre of Excellence क अनुसंधान, लोक, प्रकाशन आ जीवंत संग्रह।",
     ml: "Centre of Excellence കേന്ദ്രത്തിന്റെ ഗവേഷണം, വ്യക്തികൾ, പ്രസിദ്ധീകരണങ്ങൾ, സജീവ ശേഖരം.",
-    mni: "Centre of Excellence-ꯒꯤ ꯊꯤꯖꯤꯟꯕꯥ, ꯃꯤꯑꯣꯢꯁꯤꯡ, ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯍꯤꯡꯂꯤꯕꯥ ꯈꯣꯝꯖꯤꯟꯕꯥ꯫",
+    mni: "Centre of Excellence-ꯒꯤ ꯊꯤꯖꯤꯟꯕ, ꯃꯤꯑꯣꯏꯁꯤꯡ, ꯄꯥꯕ꯭ꯂꯤꯀꯦꯁꯟꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯍꯤꯡꯂꯤꯕ ꯈꯣꯝꯖꯤꯟꯕ꯫",
     mr: "Centre of Excellence चे संशोधन, व्यक्ती, प्रकाशने आणि जिवंत संग्रह.",
     ne: "Centre of Excellence को अनुसन्धान, व्यक्तिहरू, प्रकाशनहरू र जीवित संग्रह।",
     or: "Centre of Excellence-ର ଗବେଷଣା, ବ୍ୟକ୍ତିବର୍ଗ, ପ୍ରକାଶନ ଏବଂ ଜୀବନ୍ତ ସଂଗ୍ରହ।",
     pa: "Centre of Excellence ਦੀ ਖੋਜ, ਲੋਕ, ਪ੍ਰਕਾਸ਼ਨ ਅਤੇ ਜੀਵੰਤ ਪੁਰਾਲੇਖ।",
     sa: "Centre of Excellence इत्यस्य अनुसन्धानं, जनाः, प्रकाशनानि, जीवन्तः संग्रहः च।",
-    sat: "Centre of Excellence ᱨᱮᱭᱟᱜ ᱠᱷᱚᱱᱫᱽᱨᱚᱱᱫᱽ, ᱦᱚᱲ, ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱟᱨ ᱡᱤᱣᱤᱫ ᱥᱟᱸᱧᱪᱟᱣ᱾",
+    sat: "Centre of Excellence ᱨᱮᱭᱟᱜ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ, ᱦᱚᱲ, ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱟᱨ ᱡᱤᱣᱤᱫ ᱥᱟᱧᱪᱟᱣ᱾",
     sd: "Centre of Excellence: تحقيق، ماڻهو، اشاعتون ۽ جيئرو ذخيرو.",
     ta: "Centre of Excellence மையத்தின் ஆராய்ச்சி, நபர்கள், வெளியீடுகள் மற்றும் உயிர்ப்புள்ள களஞ்சியம்.",
     te: "Centre of Excellence కేంద్రం పరిశోధన, వ్యక్తులు, ప్రచురణలు మరియు సజీవ భాండాగారం.",
@@ -1110,7 +1406,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "مرکزس متعلق",
     mai: "केंद्रक बारेमे",
     ml: "കേന്ദ്രത്തെക്കുറിച്ച്",
-    mni: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯃꯔꯝꯗꯥ",
+    mni: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯃꯔꯝꯗ",
     mr: "केंद्राविषयी",
     ne: "केन्द्रको बारेमा",
     or: "କେନ୍ଦ୍ର ବିଷୟରେ",
@@ -1138,7 +1434,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     or: "କେନ୍ଦ୍ରର ଦର୍ଶନ, ଲକ୍ଷ୍ୟ, ଇତିହାସ, ନେତୃତ୍ୱ ଏବଂ ସାଂଗଠନିକ ଗଠନ।",
     pa: "ਕੇਂਦਰ ਦੀ ਦ੍ਰਿਸ਼ਟੀ, ਮਿਸ਼ਨ, ਇਤਿਹਾਸ, ਅਗਵਾਈ ਅਤੇ ਸੰਗਠਨ।",
     sa: "केन्द्रस्य दृष्टिः, लक्ष्यम्, इतिहासः, नेतृत्वं, संघटनं च।",
-    sat: "ᱥᱮᱱᱴᱟᱨ ᱨᱮᱭᱟᱜ ᱢᱟᱲᱟᱝ ᱧᱮᱞ, ᱢᱤᱥᱚᱱ, ᱱᱟᱜᱟᱢ, ᱟᱹᱜᱩᱣᱟᱹᱠᱳ ᱟᱨ ᱥᱟᱡᱟᱣ᱾",
+    sat: "ᱥᱮᱱᱴᱟᱨ ᱨᱮᱭᱟᱜ ᱢᱟᱲᱟᱝ ᱧᱮᱞ, ᱢᱤᱥᱚᱱ, ᱱᱟᱜᱟᱢ, ᱟᱹᱜᱩᱣᱟᱹᱠᱚ ᱟᱨ ᱥᱟᱡᱟᱣ᱾",
     sd: "مرڪز جو نظريو، مشن، تاريخ، قيادت ۽ تنظيم.",
     ta: "மையத்தின் தொலைநோக்கு, நோக்கம், வரலாறு, தலைமை மற்றும் அமைப்பு.",
     te: "కేంద్రం దార్శనికత, లక్ష్యం, చరిత్ర, నాయకత్వం మరియు వ్యవస్థాగత నిర్మాణం.",
@@ -1154,17 +1450,303 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ks: "مرکز، امہِ کین شعبن تہٕ افرادن تام واتنُک طریقہٕ۔",
     mai: "केंद्र, ओकर विभाग आ ओकर लोक धरि कोना पहुँची।",
     ml: "കേന്ദ്രത്തെയും അതിന്റെ വകുപ്പുകളെയും വ്യക്തികളെയും ബന്ധപ്പെടാനുള്ള വഴികൾ.",
-    mni: "ꯀꯦꯟꯗ꯭ꯔ, ꯃꯁꯤꯒꯤ ꯗꯤꯄꯥꯔꯠꯃꯦꯟꯠꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯃꯁꯤꯒꯤ ꯃꯤꯑꯣꯢꯁꯤꯡꯒꯥ ꯀꯔꯝꯅꯥ ꯄꯥꯎ ꯐꯥꯎꯅꯒꯗꯒꯦ꯫",
+    mni: "ꯀꯦꯟꯗ꯭ꯔ, ꯃꯁꯤꯒꯤ ꯗꯤꯄꯥꯔꯠꯃꯦꯟꯠꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯃꯁꯤꯒꯤ ꯃꯤꯑꯣꯏꯁꯤꯡꯒ ꯀꯔꯝꯅ ꯄꯥꯎ ꯐꯥꯎꯅꯒꯗꯒꯦ꯫",
     mr: "केंद्र, त्याचे विभाग आणि तेथील व्यक्तींशी संपर्क कसा साधावा.",
     ne: "केन्द्र, यसका विभाग र यहाँका व्यक्तिहरूसँग कसरी सम्पर्क गर्ने।",
     or: "କେନ୍ଦ୍ର, ଏହାର ବିଭାଗଗୁଡ଼ିକ ଏବଂ ଏହାର ବ୍ୟକ୍ତିବର୍ଗଙ୍କ ସହିତ କିପରି ଯୋଗାଯୋଗ କରିବେ।",
     pa: "ਕੇਂਦਰ, ਇਸ ਦੇ ਵਿਭਾਗਾਂ ਅਤੇ ਇਸ ਦੇ ਲੋਕਾਂ ਤੱਕ ਕਿਵੇਂ ਪਹੁੰਚੀਏ।",
     sa: "केन्द्रेण, तस्य विभागैः, तत्रत्यैः जनैः च सह कथं सम्पर्कः करणीयः।",
-    sat: "ᱥᱮᱱᱴᱟᱨ, ᱳᱱᱟ ᱨᱮᱭᱟᱜ ᱵᱤᱵᱷᱟᱜᱽᱠᱳ ᱟᱨ ᱳᱱᱟ ᱨᱮᱱ ᱦᱚᱲ ᱴᱷᱮᱱ ᱪᱮᱫ ᱞᱮᱠᱟ ᱥᱮᱴᱮᱨ ᱫᱟᱲᱮᱭᱟᱜ-ᱟ᱾",
+    sat: "ᱥᱮᱱᱴᱟᱨ, ᱚᱱᱟ ᱨᱮᱭᱟᱜ ᱵᱤᱵᱷᱟᱜᱽᱠᱚ ᱟᱨ ᱚᱱᱟ ᱨᱮᱱ ᱦᱚᱲ ᱴᱷᱮᱱ ᱪᱮᱫ ᱞᱮᱠᱟ ᱥᱮᱴᱮᱨ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾",
     sd: "مرڪز، ان جي شعبن ۽ ماڻهن تائين پهچڻ جو طريقو.",
     ta: "மையத்தையும், அதன் துறைகளையும், அதன் நபர்களையும் தொடர்பு கொள்ளும் வழிகள்.",
     te: "కేంద్రాన్ని, దాని విభాగాలను, దాని వ్యక్తులను సంప్రదించే మార్గాలు.",
     ur: "مرکز، اس کے شعبوں اور اس کے افراد تک کیسے پہنچیں۔"
+  },
+  "A centre built around a question.": {
+    as: "এটা প্ৰশ্নক আধাৰ কৰি গঢ়ি তোলা কেন্দ্ৰ।",
+    brx: "मोनसे सोंथिखौ गुदि महरै लानानै बानायनाय मिरु।",
+    doi: "इक सवाल दे आले-दुआले बनाए दा केंदर।",
+    gu: "એક પ્રશ્નની આસપાસ રચાયેલું કેન્દ્ર.",
+    kn: "ಒಂದು ಪ್ರಶ್ನೆಯ ಸುತ್ತ ಕಟ್ಟಲಾದ ಕೇಂದ್ರ.",
+    kok: "एका प्रस्ना भोंवतणी उबारिल्लें केंद्र.",
+    ks: "اکِس سوالس پؠٹھ بناونہٕ آمُت اکھ مرکز۔",
+    mai: "एकटा प्रश्नक चारूकात बनल केंद्र।",
+    ml: "ഒരു ചോദ്യത്തെ ചുറ്റിപ്പറ്റി കെട്ടിപ്പടുത്ത കേന്ദ്രം.",
+    mni: "ꯋꯥꯍꯪ ꯑꯃꯕꯨ ꯃꯌꯥꯏ ꯑꯣꯏꯅ ꯁꯦꯝꯈꯤꯕ ꯀꯦꯟꯗ꯭ꯔ ꯑꯃꯥ꯫",
+    mr: "एका प्रश्नाभोवती उभारलेले केंद्र.",
+    ne: "एउटा प्रश्नको वरिपरि बनाइएको केन्द्र।",
+    or: "ଏକ ପ୍ରଶ୍ନକୁ ଆଧାର କରି ଗଢ଼ାଯାଇଥିବା କେନ୍ଦ୍ର।",
+    pa: "ਇੱਕ ਸਵਾਲ ਦੁਆਲੇ ਉਸਰਿਆ ਕੇਂਦਰ।",
+    sa: "एकं प्रश्नम् आधृत्य निर्मितं केन्द्रम्।",
+    sat: "ᱢᱤᱫ ᱠᱩᱠᱞᱤ ᱛᱟᱞᱟ ᱨᱮ ᱫᱚᱦᱚ ᱠᱟᱛᱮ ᱵᱮᱱᱟᱣ ᱟᱠᱟᱱ ᱥᱮᱱᱴᱟᱨ᱾",
+    sd: "هڪ سوال جي چوڌاري اڏيل مرڪز.",
+    ta: "ஒரு கேள்வியைச் சுற்றிக் கட்டமைக்கப்பட்ட மையம்.",
+    te: "ఒక ప్రశ్న చుట్టూ నిర్మితమైన కేంద్రం.",
+    ur: "ایک سوال کے گرد بنا ہوا مرکز۔"
+  },
+  "How does a practice that was never written down survive contact with the present?": {
+    as: "যি প্ৰথা কেতিয়াও লিখি ৰখা হোৱা নাই, বৰ্তমানৰ সংস্পৰ্শলৈ আহি সেয়া কেনেকৈ টিকি থাকে?",
+    brx: "माब्लाबो लिरजायाखै मावनाय राहाआ दिनैनि समजों सोमोन्दो जानानै माबोरै थांनानै थायो?",
+    doi: "जेह्ड़ी रवायत कदें बी लिखी नेईं गेई, ओह् वर्तमान दे राबते च आइयै कि’यां बची रौंह्दी ऐ?",
+    gu: "જે પ્રથા ક્યારેય લખાઈ જ નથી, તે વર્તમાનના સંપર્કમાં આવીને કેવી રીતે ટકી રહે?",
+    kn: "ಎಂದೂ ಬರೆದಿಡದ ಒಂದು ಆಚರಣೆ ವರ್ತಮಾನವನ್ನು ಎದುರಿಸಿದಾಗ ಹೇಗೆ ಉಳಿದುಕೊಳ್ಳುತ್ತದೆ?",
+    kok: "जी प्रथा केन्नाच बरोवन दवरिल्ली ना, ती आयच्या काळाच्या संपर्कांत आयल्यार कशी तिगून उरता?",
+    ks: "یُس طریقہٕ زانٛہہ لیٚکھنہٕ آو نہٕ، سُہ کِتھ کٔنؠ چھُ موجودٕ دورس منٛز زِندٕ روزان؟",
+    mai: "जे प्रथा कहियो लिखल नहि गेल, से वर्तमानक संपर्कमे आबि कऽ कोना जीवित रहय?",
+    ml: "ഒരിക്കലും എഴുതിവയ്ക്കാത്ത ഒരു സമ്പ്രദായം വർത്തമാനകാലത്തെ നേരിടുമ്പോൾ എങ്ങനെ അതിജീവിക്കും?",
+    mni: "ꯀꯩꯗꯧꯉꯩꯗꯁꯨ ꯏꯗꯨꯅ ꯊꯝꯈꯤꯗꯕ ꯆꯠꯅꯕꯤ ꯑꯃꯅ ꯍꯧꯖꯤꯛꯀꯤ ꯃꯇꯝꯒ ꯊꯦꯡꯅꯔꯕ ꯃꯇꯨꯡꯗꯁꯨ ꯀꯔꯝꯅ ꯍꯤꯡꯗꯨꯅ ꯂꯩꯕꯒꯦ?",
+    mr: "जी प्रथा कधीच लिहून ठेवली गेली नाही, ती वर्तमानाच्या संपर्कात आल्यावर कशी टिकून राहील?",
+    ne: "कहिल्यै नलेखिएको अभ्यास वर्तमानको सम्पर्कमा आउँदा कसरी जीवित रहन्छ?",
+    or: "ଯେଉଁ ପ୍ରଥା କେବେ ବି ଲେଖାଯାଇନାହିଁ, ବର୍ତ୍ତମାନର ସଂସ୍ପର୍ଶରେ ଆସି ତାହା କିପରି ବଞ୍ଚି ରହେ?",
+    pa: "ਜੋ ਰੀਤ ਕਦੇ ਲਿਖੀ ਹੀ ਨਹੀਂ ਗਈ, ਉਹ ਵਰਤਮਾਨ ਨਾਲ ਵਾਹ ਪੈਣ ’ਤੇ ਕਿਵੇਂ ਬਚੀ ਰਹਿੰਦੀ ਹੈ?",
+    sa: "या प्रथा कदापि न लिखिता, सा वर्तमानकालेन सह सम्पर्कं प्राप्य कथं जीवन्ती तिष्ठति?",
+    sat: "ᱡᱟᱦᱟᱸ ᱚᱠᱛᱮ ᱦᱚᱸ ᱵᱟᱝ ᱚᱞ ᱫᱚᱦᱚ ᱟᱠᱟᱱ ᱦᱚᱨᱟ ᱫᱚ ᱱᱤᱛᱚᱜ ᱚᱠᱛᱮ ᱥᱟᱶ ᱢᱤᱞᱟᱹᱣ ᱠᱟᱛᱮ ᱪᱮᱫ ᱞᱮᱠᱟ ᱡᱤᱣᱤᱫ ᱛᱟᱦᱮᱸᱱᱟ?",
+    sd: "جيڪو رواج ڪڏهن لکيو ئي نه ويو، اهو اڄوڪي دور کي منهن ڏيڻ تي ڪيئن جيئرو رهي ٿو؟",
+    ta: "ஒருபோதும் எழுதி வைக்கப்படாத ஒரு நடைமுறை, நிகழ்காலத்தை எதிர்கொள்ளும்போது எவ்வாறு நிலைத்து நிற்கும்?",
+    te: "ఎన్నడూ రాసి ఉంచని ఒక ఆచరణ, వర్తమానాన్ని ఎదుర్కొన్నప్పుడు ఎలా మనుగడ సాగిస్తుంది?",
+    ur: "جو رواج کبھی لکھا ہی نہیں گیا، وہ زمانۂ حال سے واسطہ پڑنے پر کیسے باقی رہتا ہے؟"
+  },
+  "Our research": {
+    as: "আমাৰ গৱেষণা",
+    brx: "जोंनि बिजिरसंनाय",
+    doi: "साढ़ा शोध",
+    gu: "અમારું સંશોધન",
+    kn: "ನಮ್ಮ ಸಂಶೋಧನೆ",
+    kok: "आमचें संशोधन",
+    ks: "سون تحقیق",
+    mai: "हमरा सभक अनुसंधान",
+    ml: "ഞങ്ങളുടെ ഗവേഷണം",
+    mni: "ꯑꯩꯈꯣꯏꯒꯤ ꯊꯤꯖꯤꯟꯕ",
+    mr: "आमचे संशोधन",
+    ne: "हाम्रो अनुसन्धान",
+    or: "ଆମର ଗବେଷଣା",
+    pa: "ਸਾਡੀ ਖੋਜ",
+    sa: "अस्माकम् अनुसन्धानम्",
+    sat: "ᱟᱞᱮᱭᱟᱜ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ",
+    sd: "اسان جي تحقيق",
+    ta: "எங்கள் ஆராய்ச்சி",
+    te: "మా పరిశోధన",
+    ur: "ہماری تحقیق"
+  },
+  "Write to the Centre": {
+    as: "কেন্দ্ৰলৈ লিখক",
+    brx: "मिरुनो लिर",
+    doi: "केंदर गी लिखो",
+    gu: "કેન્દ્રને લખો",
+    kn: "ಕೇಂದ್ರಕ್ಕೆ ಬರೆಯಿರಿ",
+    kok: "केंद्राक बरयात",
+    ks: "مرکزس لیٚکھِو",
+    mai: "केंद्रकेँ लिखू",
+    ml: "കേന്ദ്രത്തിന് എഴുതുക",
+    mni: "ꯀꯦꯟꯗ꯭ꯔꯗ ꯏꯕꯤꯌꯨ",
+    mr: "केंद्राला लिहा",
+    ne: "केन्द्रलाई लेख्नुहोस्",
+    or: "କେନ୍ଦ୍ରକୁ ଲେଖନ୍ତୁ",
+    pa: "ਕੇਂਦਰ ਨੂੰ ਲਿਖੋ",
+    sa: "केन्द्राय लिखतु",
+    sat: "ᱥᱮᱱᱴᱟᱨ ᱴᱷᱮᱱ ᱚᱞ ᱢᱮ",
+    sd: "مرڪز کي لکو",
+    ta: "மையத்துக்கு எழுதுக",
+    te: "కేంద్రానికి రాయండి",
+    ur: "مرکز کو لکھیں"
+  },
+  "Overview": {
+    as: "চমু পৰিচয়",
+    brx: "सुंद’यै",
+    doi: "संखेप जानकारी",
+    gu: "ઝાંખી",
+    kn: "ಅವಲೋಕನ",
+    kok: "मोटवी वळख",
+    ks: "خلاصہٕ",
+    mai: "संक्षिप्त परिचय",
+    ml: "അവലോകനം",
+    mni: "ꯑꯇꯦꯟꯕ ꯃꯔꯣꯜ",
+    mr: "आढावा",
+    ne: "संक्षिप्त परिचय",
+    or: "ସଂକ୍ଷିପ୍ତ ପରିଚୟ",
+    pa: "ਸੰਖੇਪ ਜਾਣਕਾਰੀ",
+    sa: "संक्षिप्त-परिचयः",
+    sat: "ᱥᱟᱨ ᱠᱟᱛᱷᱟ",
+    sd: "جائزو",
+    ta: "கண்ணோட்டம்",
+    te: "అవలోకనం",
+    ur: "جائزہ"
+  },
+  "Research, design and traditional knowledge, in one place.": {
+    as: "গৱেষণা, ডিজাইন আৰু পৰম্পৰাগত জ্ঞান, একে ঠাইতে।",
+    brx: "बिजिरसंनाय, डिजाइन आरो दोरोङारि गियान, मोनसे जायगायाव।",
+    doi: "शोध, डिजाइन ते रवायती ज्ञान, इक थां।",
+    gu: "સંશોધન, ડિઝાઇન અને પરંપરાગત જ્ઞાન, એક જ સ્થળે.",
+    kn: "ಸಂಶೋಧನೆ, ವಿನ್ಯಾಸ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ಜ್ಞಾನ ಒಂದೆಡೆ.",
+    kok: "संशोधन, डिझायन आनी पारंपरीक गिन्यान, एकाच सुवातेर.",
+    ks: "تحقیق، ڈیزائن تہٕ روایتی علم، اکٕے جایہِ۔",
+    mai: "अनुसंधान, डिजाइन आ पारंपरिक ज्ञान, एकहि ठाम।",
+    ml: "ഗവേഷണവും ഡിസൈനും പരമ്പരാഗത അറിവും ഒരിടത്ത്.",
+    mni: "ꯊꯤꯖꯤꯟꯕ, ꯗꯤꯖꯥꯏꯟ ꯑꯃꯁꯨꯡ ꯃꯃꯥꯡꯉꯩꯗꯒꯤ ꯂꯥꯛꯂꯤꯕ ꯂꯧꯁꯤꯡ, ꯃꯐꯝ ꯑꯃꯈꯛꯇꯗ꯫",
+    mr: "संशोधन, डिझाइन आणि पारंपरिक ज्ञान, एकाच ठिकाणी.",
+    ne: "अनुसन्धान, डिजाइन र परम्परागत ज्ञान, एकै ठाउँमा।",
+    or: "ଗବେଷଣା, ଡିଜାଇନ୍ ଏବଂ ପାରମ୍ପରିକ ଜ୍ଞାନ, ଗୋଟିଏ ସ୍ଥାନରେ।",
+    pa: "ਖੋਜ, ਡਿਜ਼ਾਈਨ ਅਤੇ ਰਵਾਇਤੀ ਗਿਆਨ, ਇੱਕੋ ਥਾਂ ’ਤੇ।",
+    sa: "अनुसन्धानं, डिजाइन, पारम्परिकं ज्ञानं च, एकस्मिन् एव स्थाने।",
+    sat: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ, ᱰᱤᱡᱟᱭᱤᱱ ᱟᱨ ᱯᱟᱨᱚᱢᱯᱚᱨᱟ ᱨᱮᱭᱟᱜ ᱜᱮᱭᱟᱱ, ᱢᱤᱫ ᱴᱷᱟᱶ ᱨᱮ᱾",
+    sd: "تحقيق، ڊيزائن ۽ روايتي علم، هڪ ئي جاءِ تي.",
+    ta: "ஆராய்ச்சியும் வடிவமைப்பும் பாரம்பரிய அறிவும் ஒரே இடத்தில்.",
+    te: "పరిశోధన, డిజైన్, సాంప్రదాయ జ్ఞానం ఒకే చోట.",
+    ur: "تحقیق، ڈیزائن اور روایتی علم، ایک ہی جگہ پر۔"
+  },
+  "Supported by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India, the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur brings together research, technology, design and traditional knowledge to strengthen India's handicraft ecosystem.": {
+    as: "উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়, বস্ত্ৰ মন্ত্ৰালয়, ভাৰত চৰকাৰৰ সহায়ত, আই আই টি খড়গপুৰৰ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform-এ ভাৰতৰ হস্তশিল্প পৰিস্থিতিতন্ত্ৰক শক্তিশালী কৰিবলৈ গৱেষণা, প্ৰযুক্তি, ডিজাইন আৰু পৰম্পৰাগত জ্ঞান একত্ৰিত কৰে।",
+    brx: "जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’, जि-जोम बिफान, भारत सोरखारनि हेफाजाबजों, आइआइटि खरगपुरआव थानाय Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform आ भारतनि आखाय सिल्पनि बिखान्थिखौ गोहो गोनां खालामनो थाखाय बिजिरसंनाय, बिरोंदामिन, डिजाइन आरो दोरोङारि गियानखौ लोगोसे लाबोयो।",
+    doi: "विकास आयुक्त (हस्तशिल्प) दा दफ्तर, वस्त्र मंत्रालय, भारत सरकार दे समर्थन कन्नै, आईआईटी खड़गपुर दा Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform भारत दे हस्तशिल्प पारिस्थितिकी तंत्र गी मजबूत करने लेई शोध, प्रौद्योगिकी, डिजाइन ते रवायती ज्ञान गी किट्ठा करदा ऐ।",
+    gu: "ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરી, કાપડ મંત્રાલય, ભારત સરકાર દ્વારા સમર્થિત, આઈઆઈટી ખડગપુર ખાતેનું Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ભારતના હસ્તકલા નિવસનતંત્રને મજબૂત બનાવવા માટે સંશોધન, ટેકનોલોજી, ડિઝાઇન અને પરંપરાગત જ્ઞાનને એકસાથે લાવે છે.",
+    kn: "ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರ (ಕರಕುಶಲ ವಸ್ತುಗಳು) ಕಚೇರಿ, ಜವಳಿ ಸಚಿವಾಲಯ, ಭಾರತ ಸರ್ಕಾರ ನೀಡುವ ಬೆಂಬಲದೊಂದಿಗೆ, ಐಐಟಿ ಖರಗ್ಪುರದಲ್ಲಿರುವ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ಕೇಂದ್ರವು ಭಾರತದ ಕರಕುಶಲ ಪರಿಸರ ವ್ಯವಸ್ಥೆಯನ್ನು ಬಲಪಡಿಸಲು ಸಂಶೋಧನೆ, ತಂತ್ರಜ್ಞಾನ, ವಿನ್ಯಾಸ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ಜ್ಞಾನವನ್ನು ಒಂದೆಡೆ ಸೇರಿಸುತ್ತದೆ.",
+    kok: "विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार हांच्या आदारान, आयआयटी खरगपूर हांगा आशिल्लें Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform भारताची हस्तकला परिसंस्था घट करपा खातीर संशोधन, तंत्रगिन्यान, डिझायन आनी पारंपरीक गिन्यान एकठांय हाडटा.",
+    ks: "آئی آئی ٹی کھڑگپورس منٛز قٲیِم Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform، یتھ دفتر ترقیاتی کمشنر (دستکٲری)، وزارت ٹیکسٹائل، حکومت ہند مدد دِوان چھُ، چھُ ہندوستٲنی دستکٲری ہُنٛد ماحولیاتی نظام مضبوط بناونہٕ خٲطرٕ تحقیق، ٹیکنالوجی، ڈیزائن تہٕ روایتی علم اکھ جاے اَنان۔",
+    mai: "विकास आयुक्त (हस्तशिल्प)क कार्यालय, वस्त्र मंत्रालय, भारत सरकार द्वारा समर्थित, आईआईटी खड़गपुर स्थित Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform भारतक हस्तशिल्प पारिस्थितिकी तंत्रकेँ सुदृढ़ करबाक लेल अनुसंधान, प्रौद्योगिकी, डिजाइन आ पारंपरिक ज्ञानकेँ एक संग अनैत अछि।",
+    ml: "കരകൗശല വികസന കമ്മീഷണറുടെ ഓഫീസ്, ടെക്സ്റ്റൈൽസ് മന്ത്രാലയം, ഭാരത സർക്കാർ നൽകുന്ന പിന്തുണയോടെ, ഐഐടി ഖരഗ്പുരിലെ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform കേന്ദ്രം ഇന്ത്യയുടെ കരകൗശല ആവാസവ്യവസ്ഥയെ ശക്തിപ്പെടുത്താൻ ഗവേഷണം, സാങ്കേതികവിദ്യ, ഡിസൈൻ, പരമ്പരാഗത അറിവ് എന്നിവയെ ഒന്നിപ്പിക്കുന്നു.",
+    mni: "ꯑꯣꯐꯤꯁ ꯑꯣꯐ ꯗꯤ ꯗꯤꯚꯦꯂꯞꯃꯦꯟꯠ ꯀꯃꯤꯁꯅꯔ (ꯍꯦꯟꯗꯤꯀ꯭ꯔꯥꯐ꯭ꯠꯁ), ꯇꯦꯛꯁꯇꯥꯏꯜꯁ ꯃꯟꯇ꯭ꯔꯥꯂꯌ, ꯚꯥꯔꯠ ꯁꯔꯀꯥꯔꯅ ꯃꯇꯦꯡ ꯄꯥꯡꯂꯤꯕ, ꯑꯥꯏ.ꯑꯥꯏ.ꯇꯤ. ꯈꯔꯒꯄꯨꯔꯗ ꯂꯩꯕ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform-ꯅ ꯚꯥꯔꯠꯀꯤ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯒꯤ ꯏꯀꯣꯁꯤꯁ꯭ꯇꯦꯝ ꯃꯄꯥꯉ꯭ꯒꯜ ꯀꯅꯈꯠꯍꯟꯅꯕ ꯊꯤꯖꯤꯟꯕ, ꯇꯦꯛꯅꯣꯂꯣꯖꯤ, ꯗꯤꯖꯥꯏꯟ ꯑꯃꯁꯨꯡ ꯃꯃꯥꯡꯉꯩꯗꯒꯤ ꯂꯥꯛꯂꯤꯕ ꯂꯧꯁꯤꯡ ꯄꯨꯟꯁꯤꯟꯂꯤ꯫",
+    mr: "विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या पाठबळाने, आयआयटी खरगपूर येथील Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform हे भारताच्या हस्तकला परिसंस्थेला बळकट करण्यासाठी संशोधन, तंत्रज्ञान, डिझाइन आणि पारंपरिक ज्ञान एकत्र आणते.",
+    ne: "विकास आयुक्त (हस्तकला) कार्यालय, कपडा मन्त्रालय, भारत सरकारको सहयोगमा, आईआईटी खड्गपुरस्थित Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ले भारतको हस्तकला पारिस्थितिक प्रणालीलाई सुदृढ बनाउन अनुसन्धान, प्रविधि, डिजाइन र परम्परागत ज्ञानलाई एकै ठाउँमा ल्याउँछ।",
+    or: "ଉନ୍ନୟନ କମିଶନର (ହସ୍ତଶିଳ୍ପ)ଙ୍କ କାର୍ଯ୍ୟାଳୟ, ବୟନ ମନ୍ତ୍ରଣାଳୟ, ଭାରତ ସରକାରଙ୍କ ସହାୟତାରେ, ଆଇଆଇଟି ଖଡ଼ଗପୁରର Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ଭାରତର ହସ୍ତଶିଳ୍ପ ପରିସଂସ୍ଥାକୁ ସୁଦୃଢ଼ କରିବା ପାଇଁ ଗବେଷଣା, ପ୍ରଯୁକ୍ତି, ଡିଜାଇନ୍ ଏବଂ ପାରମ୍ପରିକ ଜ୍ଞାନକୁ ଏକାଠି କରେ।",
+    pa: "ਵਿਕਾਸ ਕਮਿਸ਼ਨਰ (ਹਸਤਸ਼ਿਲਪ) ਦਫ਼ਤਰ, ਟੈਕਸਟਾਈਲ ਮੰਤਰਾਲਾ, ਭਾਰਤ ਸਰਕਾਰ ਦੀ ਸਹਾਇਤਾ ਨਾਲ, ਆਈਆਈਟੀ ਖੜਗਪੁਰ ਵਿਖੇ ਸਥਿਤ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ਭਾਰਤ ਦੀ ਦਸਤਕਾਰੀ ਵਾਤਾਵਰਨ ਪ੍ਰਣਾਲੀ ਨੂੰ ਮਜ਼ਬੂਤ ਕਰਨ ਲਈ ਖੋਜ, ਟੈਕਨੋਲੋਜੀ, ਡਿਜ਼ਾਈਨ ਅਤੇ ਰਵਾਇਤੀ ਗਿਆਨ ਨੂੰ ਇਕੱਠਾ ਕਰਦਾ ਹੈ।",
+    sa: "विकास-आयुक्त (हस्तशिल्प) कार्यालयस्य, वस्त्रमन्त्रालयस्य, भारतसर्वकारस्य समर्थनेन, आईआईटी खड्गपुर इत्यत्र स्थितं Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform इति केन्द्रं भारतस्य हस्तकला-पारिस्थितिकतन्त्रं सुदृढं कर्तुम् अनुसन्धानं, प्रौद्योगिकीं, डिजाइन, पारम्परिकं ज्ञानं च एकत्र आनयति।",
+    sat: "ᱩᱛᱱᱟᱹᱣ ᱟᱭᱩᱠᱛ (ᱛᱤ ᱠᱟᱹᱨᱤ) ᱟᱹᱯᱷᱤᱥ, ᱠᱟᱯᱲᱟ ᱢᱚᱱᱛᱨᱟᱞᱚᱭ, ᱵᱷᱟᱨᱚᱛ ᱥᱚᱨᱠᱟᱨ ᱨᱮᱭᱟᱜ ᱜᱚᱲᱚ ᱛᱮ, ᱟᱭᱤᱟᱭᱤᱴᱤ ᱠᱷᱚᱲᱚᱜᱽᱯᱩᱨ ᱨᱮ ᱢᱮᱱᱟᱜ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ᱫᱚ ᱵᱷᱟᱨᱚᱛ ᱨᱮᱭᱟᱜ ᱛᱤ ᱠᱟᱹᱨᱤ ᱤᱠᱳᱥᱤᱥᱴᱮᱢ ᱫᱟᱲᱮᱭᱟᱱ ᱵᱮᱱᱟᱣ ᱞᱟᱹᱜᱤᱫ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ, ᱴᱮᱠᱱᱚᱞᱚᱡᱤ, ᱰᱤᱡᱟᱭᱤᱱ ᱟᱨ ᱯᱟᱨᱚᱢᱯᱚᱨᱟ ᱨᱮᱭᱟᱜ ᱜᱮᱭᱟᱱ ᱢᱤᱫ ᱴᱷᱟᱶ ᱨᱮ ᱟᱹᱜᱩᱭᱟᱭ᱾",
+    sd: "ترقياتي ڪمشنر (دستڪاري) جو دفتر، ٽيڪسٽائل جي وزارت، ڀارت جي حڪومت جي مدد سان، آءِ آءِ ٽي کڙگپور ۾ قائم Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ڀارت جي دستڪاريءَ جي ماحولياتي نظام کي مضبوط ڪرڻ لاءِ تحقيق، ٽيڪنالاجي، ڊيزائن ۽ روايتي علم کي گڏ ڪري ٿو.",
+    ta: "வளர்ச்சி ஆணையர் (கைவினைப் பொருட்கள்) அலுவலகம், ஜவுளி அமைச்சகம், இந்திய அரசு அளிக்கும் ஆதரவுடன், கரக்பூர் ஐஐடியில் உள்ள Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, இந்தியாவின் கைவினைப் பொருட்கள் சுற்றுச்சூழல் அமைப்பை வலுப்படுத்த ஆராய்ச்சி, தொழில்நுட்பம், வடிவமைப்பு, பாரம்பரிய அறிவு ஆகியவற்றை ஒன்றிணைக்கிறது.",
+    te: "డెవలప్‌మెంట్ కమిషనర్ (హస్తకళలు) కార్యాలయం, జౌళి మంత్రిత్వ శాఖ, భారత ప్రభుత్వం అందిస్తున్న తోడ్పాటుతో, ఐఐటీ ఖరగ్‌పూర్‌లోని Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, భారతదేశ హస్తకళల పర్యావరణ వ్యవస్థను బలోపేతం చేయడానికి పరిశోధన, సాంకేతికత, డిజైన్, సాంప్రదాయ జ్ఞానాలను ఒకచోటికి చేరుస్తుంది.",
+    ur: "دفتر ترقیاتی کمشنر (دستکاری)، ٹیکسٹائل کی وزارت، حکومت ہند کی مدد سے، آئی آئی ٹی کھڑگپور میں قائم Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ہندوستان کے دستکاری کے ماحولیاتی نظام کو مضبوط بنانے کے لیے تحقیق، ٹیکنالوجی، ڈیزائن اور روایتی علم کو یکجا کرتا ہے۔"
+  },
+  "Its work runs from documentation, improved tools and processes and digital repositories to AI-enabled learning, design support and market-linked innovation, joined in a unified AI-assisted Digital Portal. The Centre was initiated in March 2026.": {
+    as: "ইয়াৰ কাম নথিভুক্তকৰণ, উন্নত সঁজুলি আৰু প্ৰক্ৰিয়া, আৰু ডিজিটেল ভঁৰালৰ পৰা এআই-সক্ষম শিক্ষণ, ডিজাইন সহায় আৰু বজাৰৰ সৈতে সংযুক্ত উদ্ভাৱনলৈকে বিস্তৃত, আৰু এই সকলোবোৰ এটা একীকৃত, এআইৰ সহায়ত চলা ডিজিটেল প’ৰ্টেলত একত্ৰিত হৈছে। কেন্দ্ৰটোৰ আৰম্ভণি হৈছিল 2026 চনৰ মাৰ্চ মাহত।",
+    brx: "बेनि हाबायाव रेबगान्थि खालामनाय, बांसिन मोजां खालामनाय आइजें-आइला आरो मावनायनि राहाफोर, आरो डिजिटाल दोनथुमग्राफोरनिफ्राय लानानै एआइ गोनां सोलोंनाय, डिजाइनआव हेफाजाब आरो हाथाइजों सोमोन्दो गोनां गोदान बानायनायसिम गासैबो दं, आरो बेफोर मोनसे खौसे जानाय, एआइनि हेफाजाब गोनां डिजिटाल पर्टेलआव लोगोसे सोमोन्दो जानानै दं। मिरुआ मार्च 2026 आव जागायबाय।",
+    doi: "इसदा कम्म प्रलेखन, सधारे दे औजारें ते प्रक्रियाएं ते डिजिटल भंडारें थमां लेइयै एआई-सक्षम सिक्खने, डिजाइन सहायता ते बजार कन्नै जुड़े दे नवाचार तगर फैले दा ऐ, ते एह् सारे इक एकीकृत एआई-सहायत डिजिटल पोर्टल च जुड़े दे न। केंदर दी शुरूआत मार्च 2026 च होई।",
+    gu: "તેનું કાર્ય દસ્તાવેજીકરણ, સુધારેલાં સાધનો અને પ્રક્રિયાઓ તથા ડિજિટલ ભંડારોથી લઈને એઆઈ-સક્ષમ અધ્યયન, ડિઝાઇન સહાય અને બજાર સાથે જોડાયેલી નવીનતા સુધી ફેલાયેલું છે, અને આ બધું એક એકીકૃત એઆઈ-સહાયિત ડિજિટલ પોર્ટલમાં જોડાયેલું છે. કેન્દ્રની શરૂઆત માર્ચ 2026માં થઈ હતી.",
+    kn: "ದಾಖಲೀಕರಣ, ಸುಧಾರಿತ ಉಪಕರಣಗಳು ಮತ್ತು ಪ್ರಕ್ರಿಯೆಗಳು, ಡಿಜಿಟಲ್ ಭಂಡಾರಗಳಿಂದ ಹಿಡಿದು ಎಐ ಆಧಾರಿತ ಕಲಿಕೆ, ವಿನ್ಯಾಸ ಬೆಂಬಲ ಮತ್ತು ಮಾರುಕಟ್ಟೆಯೊಂದಿಗೆ ಬೆಸೆದ ನಾವೀನ್ಯತೆಯವರೆಗೆ ಇದರ ಕೆಲಸ ವ್ಯಾಪಿಸಿದೆ; ಇವೆಲ್ಲವೂ ಎಐ ನೆರವಿನಿಂದ ಕಾರ್ಯನಿರ್ವಹಿಸುವ ಏಕೀಕೃತ ಡಿಜಿಟಲ್ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಒಂದಾಗಿವೆ. ಕೇಂದ್ರವನ್ನು 2026ರ ಮಾರ್ಚ್‌ನಲ್ಲಿ ಆರಂಭಿಸಲಾಯಿತು.",
+    kok: "ताचें काम दस्तावेजीकरण, सुदारिल्लीं साधनां आनी प्रक्रिया, तशेंच डिजिटल सांठे हांचे सावन एआय-सक्षम शिकप, डिझायन आदार आनी बाजाराकडेन जोडिल्ली नवनिर्मणी हांचे मेरेन पातळ्ळां, आनी हें सगळें एका एकसंध, एआयच्या आदारान चलपी डिजिटल पोर्टलांत एकठांय जोडिल्लें आसा. केंद्राची सुरवात 2026 वर्साच्या मार्च म्हयन्यांत जाली.",
+    ks: "امہِ ہٕنٛز کٲم چھےٚ دستاویز بندی، بہتر بناونہٕ آمٕتؠ اوزار تہٕ عمل، تہٕ ڈیجیٹل ذخیرن پؠٹھٕ اے آئی پؠٹھ مبنی ہیٚچھنس، ڈیزائنس منٛز مدد تہٕ بازرس سٟتؠ جُڑِتھ جدتس تام واتان، تہٕ یِم سٲری چھِ اکِس یکجا ڈیجیٹل پورٹلس منٛز شٲمل، یُس اے آئی ذریعہٕ مدد دِوان چھُ۔ مرکز آو مارچ 2026 منٛز شروع کرنہٕ۔",
+    mai: "एकर काज प्रलेखन, उन्नत औजार आ प्रक्रिया तथा डिजिटल भंडार सभसँ लऽ कऽ एआई-सक्षम अध्ययन, डिजाइन सहायता आ बजारसँ जुड़ल नवाचार धरि पसरल अछि, आ ई सभ एकटा एकीकृत एआई-सहायित डिजिटल पोर्टलमे एक संग जुड़ल अछि। केंद्रक शुरुआत मार्च 2026मे भेल।",
+    ml: "രേഖപ്പെടുത്തൽ, മെച്ചപ്പെട്ട പണിയായുധങ്ങളും പ്രക്രിയകളും, ഡിജിറ്റൽ കലവറകൾ എന്നിവ മുതൽ എഐ അധിഷ്ഠിത പഠനം, ഡിസൈൻ പിന്തുണ, വിപണിയുമായി ബന്ധിതമായ നവീകരണം എന്നിവ വരെ ഇതിന്റെ പ്രവർത്തനം വ്യാപിച്ചുകിടക്കുന്നു; ഇവയെല്ലാം എഐ സഹായത്തോടെ പ്രവർത്തിക്കുന്ന ഏകീകൃത ഡിജിറ്റൽ പോർട്ടലിൽ ഒന്നിപ്പിച്ചിരിക്കുന്നു. കേന്ദ്രം 2026 മാർച്ചിൽ ആരംഭിച്ചു.",
+    mni: "ꯃꯁꯤꯒꯤ ꯊꯕꯛꯇ ꯗꯣꯀꯨꯃꯦꯟꯠ ꯇꯧꯕ, ꯐꯒꯠꯍꯜꯂꯕ ꯈꯨꯠꯂꯥꯏꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯄ꯭ꯔꯣꯁꯦꯁꯁꯤꯡ ꯑꯃꯁꯨꯡ ꯗꯤꯖꯤꯇꯦꯜ ꯈꯣꯝꯖꯤꯟꯕꯁꯤꯡꯗꯒꯤ ꯍꯧꯔꯒ ꯑꯦꯑꯥꯏ ꯁꯤꯖꯤꯟꯅꯕ ꯇꯝꯕ, ꯗꯤꯖꯥꯏꯟꯗ ꯃꯇꯦꯡ ꯄꯥꯡꯕ ꯑꯃꯁꯨꯡ ꯀꯩꯊꯦꯜꯒ ꯃꯔꯤ ꯂꯩꯅꯕ ꯑꯅꯧꯕ ꯁꯦꯝꯕ ꯐꯥꯎꯕ ꯌꯥꯎꯏ, ꯑꯃꯁꯨꯡ ꯃꯁꯤ ꯄꯨꯝꯅꯃꯛ ꯑꯦꯑꯥꯏꯅ ꯃꯇꯦꯡ ꯄꯥꯡꯕ ꯑꯄꯨꯟꯕ ꯗꯤꯖꯤꯇꯦꯜ ꯄꯣꯔꯇꯦꯜ ꯑꯃꯗ ꯄꯨꯟꯅ ꯂꯩ꯫ ꯀꯦꯟꯗ꯭ꯔ ꯑꯁꯤ ꯃꯥꯔꯆ 2026ꯗ ꯍꯧꯔꯛꯈꯤ꯫",
+    mr: "त्याचे कार्य दस्तऐवजीकरण, सुधारित साधने व प्रक्रिया आणि डिजिटल भांडारे यांपासून एआय-सक्षम शिक्षण, डिझाइन साहाय्य आणि बाजारपेठेशी जोडलेला नवोपक्रम यांपर्यंत विस्तारलेले आहे, आणि हे सर्व एका एकीकृत एआय-साहाय्यित डिजिटल पोर्टलमध्ये एकत्र जोडलेले आहे. केंद्राची सुरुवात मार्च 2026 मध्ये झाली.",
+    ne: "यसको काम अभिलेखीकरण, सुधारिएका औजार र प्रक्रिया तथा डिजिटल भण्डारदेखि एआई-सक्षम सिकाइ, डिजाइन सहयोग र बजारसँग जोडिएको नवप्रवर्तनसम्म फैलिएको छ, र यी सबै एउटा एकीकृत, एआईको सहायतामा सञ्चालित डिजिटल पोर्टलमा एकसाथ जोडिएका छन्। केन्द्रको सुरुआत मार्च 2026 मा भएको हो।",
+    or: "ଏହାର କାମ ଲିପିବଦ୍ଧକରଣ, ଉନ୍ନତ ଉପକରଣ ଓ ପ୍ରକ୍ରିୟା ଏବଂ ଡିଜିଟାଲ ଭଣ୍ଡାରଠାରୁ ଆରମ୍ଭ କରି ଏଆଇ-ସକ୍ଷମ ଶିକ୍ଷଣ, ଡିଜାଇନ୍ ସହାୟତା ଏବଂ ବଜାର ସହିତ ସଂଯୁକ୍ତ ନବସୃଜନ ପର୍ଯ୍ୟନ୍ତ ବିସ୍ତୃତ, ଏବଂ ଏ ସମସ୍ତ ଏକ ଏକୀକୃତ, ଏଆଇର ସହାୟତାରେ ଚାଳିତ ଡିଜିଟାଲ ପୋର୍ଟାଲରେ ଏକାଠି ଯୋଡ଼ାଯାଇଛି। କେନ୍ଦ୍ରର ଆରମ୍ଭ 2026 ମସିହା ମାର୍ଚ୍ଚ ମାସରେ ହୋଇଥିଲା।",
+    pa: "ਇਸ ਦਾ ਕੰਮ ਦਸਤਾਵੇਜ਼ੀਕਰਨ, ਬਿਹਤਰ ਸੰਦਾਂ ਅਤੇ ਪ੍ਰਕਿਰਿਆਵਾਂ, ਡਿਜੀਟਲ ਭੰਡਾਰਾਂ ਤੋਂ ਲੈ ਕੇ ਏਆਈ-ਆਧਾਰਿਤ ਸਿੱਖਿਆ, ਡਿਜ਼ਾਈਨ ਸਹਾਇਤਾ ਅਤੇ ਬਾਜ਼ਾਰ ਨਾਲ ਜੁੜੀ ਨਵੀਨਤਾ ਤੱਕ ਫੈਲਿਆ ਹੋਇਆ ਹੈ; ਇਹ ਸਭ ਏਆਈ ਦੀ ਮਦਦ ਨਾਲ ਚੱਲਣ ਵਾਲੇ ਇੱਕ ਏਕੀਕ੍ਰਿਤ ਡਿਜੀਟਲ ਪੋਰਟਲ ਵਿੱਚ ਜੁੜੇ ਹੋਏ ਹਨ। ਕੇਂਦਰ ਦੀ ਸ਼ੁਰੂਆਤ ਮਾਰਚ 2026 ਵਿੱਚ ਹੋਈ।",
+    sa: "अस्य कार्यं प्रलेखनात्, उन्नतेभ्यः उपकरणेभ्यः प्रक्रियाभ्यः च, डिजिटल्-भण्डारेभ्यः च आरभ्य एआई-सक्षम-अध्ययनं, डिजाइन-साहाय्यं, विपणि-सम्बद्ध-नवाचारं च यावत् प्रसृतम्, तत् सर्वं च एकस्मिन् एकीकृते एआई-साहाय्ययुक्ते डिजिटल्-पोर्टले संयोजितम्। केन्द्रस्य आरम्भः 2026 तमे वर्षे मार्च मासे अभवत्।",
+    sat: "ᱱᱚᱣᱟ ᱨᱮᱭᱟᱜ ᱠᱟᱹᱢᱤ ᱫᱚ ᱚᱞ ᱫᱚᱦᱚ, ᱥᱩᱫᱷᱟᱹᱨ ᱟᱠᱟᱱ ᱦᱟᱹᱛᱤᱭᱟᱹᱨ ᱟᱨ ᱵᱮᱱᱟᱣ ᱦᱚᱨᱟ, ᱟᱨ ᱰᱤᱡᱤᱴᱟᱞ ᱥᱟᱧᱪᱟᱣ ᱠᱷᱚᱱ ᱮᱟᱭᱤ ᱛᱮ ᱪᱟᱞᱟᱜ ᱥᱮᱪᱮᱫ, ᱰᱤᱡᱟᱭᱤᱱ ᱨᱮ ᱜᱚᱲᱚ ᱟᱨ ᱵᱟᱡᱟᱨ ᱥᱟᱶ ᱡᱚᱲᱟᱣ ᱟᱠᱟᱱ ᱱᱟᱣᱟ ᱵᱮᱱᱟᱣ ᱦᱟᱹᱵᱤᱡ ᱯᱟᱥᱱᱟᱣ ᱟᱠᱟᱱᱟ, ᱟᱨ ᱱᱚᱣᱟ ᱥᱟᱱᱟᱢ ᱫᱚ ᱮᱟᱭᱤ ᱨᱮᱭᱟᱜ ᱜᱚᱲᱚ ᱛᱮ ᱪᱟᱞᱟᱜ ᱢᱤᱫ ᱡᱚᱲᱟᱣ ᱟᱠᱟᱱ ᱰᱤᱡᱤᱴᱟᱞ ᱯᱚᱨᱴᱟᱞ ᱨᱮ ᱢᱤᱫ ᱥᱟᱶ ᱢᱮᱱᱟᱜᱼᱟ᱾ ᱥᱮᱱᱴᱟᱨ ᱫᱚ ᱢᱟᱨᱪ 2026 ᱨᱮ ᱮᱛᱚᱦᱚᱵ ᱮᱱᱟ᱾",
+    sd: "ان جو ڪم دستاويزسازي، بهتر اوزارن ۽ عملن، ڊجيٽل ڀنڊارن کان وٺي اي آءِ تي ٻڌل سکيا، ڊيزائن ۾ مدد ۽ بازار سان ڳنڍيل جدت تائين پکڙيل آهي؛ اهو سڀ اي آءِ جي معاونت سان هلندڙ هڪ متحد ڊجيٽل پورٽل ۾ گڏ ٿيل آهي. مرڪز مارچ 2026 ۾ شروع ٿيو.",
+    ta: "இதன் பணி ஆவணப்படுத்தல், மேம்படுத்தப்பட்ட கருவிகள் மற்றும் செயல்முறைகள், டிஜிட்டல் கருவூலங்கள் முதல் செயற்கை நுண்ணறிவு சார்ந்த கற்றல், வடிவமைப்பு ஆதரவு, சந்தையுடன் இணைந்த புத்தாக்கம் வரை விரிகிறது; இவை அனைத்தும் செயற்கை நுண்ணறிவு உதவியுடன் இயங்கும் ஒருங்கிணைந்த டிஜிட்டல் இணையதளத்தில் இணைக்கப்பட்டுள்ளன. மையம் 2026 மார்ச் மாதம் தொடங்கப்பட்டது.",
+    te: "దీని పని డాక్యుమెంటేషన్, మెరుగైన సాధనాలు మరియు ప్రక్రియలు, డిజిటల్ రిపోజిటరీల నుండి ఏఐ ఆధారంగా నేర్చుకోవడం, డిజైన్ తోడ్పాటు, మార్కెట్‌తో అనుసంధానమైన ఆవిష్కరణల వరకు విస్తరించి ఉంది; ఇవన్నీ ఏఐ సహాయంతో పనిచేసే ఏకీకృత డిజిటల్ పోర్టల్‌లో అనుసంధానమై ఉన్నాయి. కేంద్రం 2026 మార్చిలో ప్రారంభమైంది.",
+    ur: "اس کا کام دستاویز بندی، بہتر اوزار و طریقۂ کار اور ڈیجیٹل مخازن سے لے کر اے آئی پر مبنی تعلیم، ڈیزائن میں مدد اور بازار سے جڑی اختراع تک پھیلا ہوا ہے؛ یہ سب اے آئی کی معاونت سے چلنے والے ایک متحدہ ڈیجیٹل پورٹل میں یکجا ہیں۔ مرکز کا آغاز مارچ 2026 میں ہوا۔"
+  },
+  "Supported by": {
+    as: "সহায়কাৰী প্ৰতিষ্ঠান",
+    brx: "हेफाजाब होग्रा",
+    doi: "समर्थक संस्था",
+    gu: "સમર્થક સંસ્થા",
+    kn: "ಬೆಂಬಲ ನೀಡುವ ಸಂಸ್ಥೆ",
+    kok: "आदार दिवपी संस्था",
+    ks: "مدد دِنہٕ وول ادارہٕ",
+    mai: "समर्थक संस्था",
+    ml: "പിന്തുണ നൽകുന്ന സ്ഥാപനം",
+    mni: "ꯃꯇꯦꯡ ꯄꯥꯡꯕ ꯀꯥꯡꯂꯨꯞ",
+    mr: "पाठबळ देणारी संस्था",
+    ne: "सहयोगी संस्था",
+    or: "ସହାୟତାକାରୀ ସଂସ୍ଥା",
+    pa: "ਸਹਾਇਤਾ ਦੇਣ ਵਾਲੀ ਸੰਸਥਾ",
+    sa: "समर्थक-संस्था",
+    sat: "ᱜᱚᱲᱚᱭᱤᱡ",
+    sd: "مدد ڏيندڙ ادارو",
+    ta: "ஆதரவு அளிக்கும் அமைப்பு",
+    te: "తోడ్పాటు అందిస్తున్న సంస్థ",
+    ur: "مدد فراہم کرنے والا ادارہ"
+  },
+  "Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India": {
+    as: "উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়, বস্ত্ৰ মন্ত্ৰালয়, ভাৰত চৰকাৰ",
+    brx: "जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’, जि-जोम बिफान, भारत सोरखार",
+    doi: "विकास आयुक्त (हस्तशिल्प) दा दफ्तर, वस्त्र मंत्रालय, भारत सरकार",
+    gu: "ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરી, કાપડ મંત્રાલય, ભારત સરકાર",
+    kn: "ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರ (ಕರಕುಶಲ ವಸ್ತುಗಳು) ಕಚೇರಿ, ಜವಳಿ ಸಚಿವಾಲಯ, ಭಾರತ ಸರ್ಕಾರ",
+    kok: "विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार",
+    ks: "دفتر ترقیاتی کمشنر (دستکٲری)، وزارت ٹیکسٹائل، حکومت ہند",
+    mai: "विकास आयुक्त (हस्तशिल्प)क कार्यालय, वस्त्र मंत्रालय, भारत सरकार",
+    ml: "കരകൗശല വികസന കമ്മീഷണറുടെ ഓഫീസ്, ടെക്സ്റ്റൈൽസ് മന്ത്രാലയം, ഭാരത സർക്കാർ",
+    mni: "ꯑꯣꯐꯤꯁ ꯑꯣꯐ ꯗꯤ ꯗꯤꯚꯦꯂꯞꯃꯦꯟꯠ ꯀꯃꯤꯁꯅꯔ (ꯍꯦꯟꯗꯤꯀ꯭ꯔꯥꯐ꯭ꯠꯁ), ꯇꯦꯛꯁꯇꯥꯏꯜꯁ ꯃꯟꯇ꯭ꯔꯥꯂꯌ, ꯚꯥꯔꯠ ꯁꯔꯀꯥꯔ",
+    mr: "विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार",
+    ne: "विकास आयुक्त (हस्तकला) कार्यालय, कपडा मन्त्रालय, भारत सरकार",
+    or: "ଉନ୍ନୟନ କମିଶନର (ହସ୍ତଶିଳ୍ପ)ଙ୍କ କାର୍ଯ୍ୟାଳୟ, ବୟନ ମନ୍ତ୍ରଣାଳୟ, ଭାରତ ସରକାର",
+    pa: "ਵਿਕਾਸ ਕਮਿਸ਼ਨਰ (ਹਸਤਸ਼ਿਲਪ) ਦਫ਼ਤਰ, ਟੈਕਸਟਾਈਲ ਮੰਤਰਾਲਾ, ਭਾਰਤ ਸਰਕਾਰ",
+    sa: "विकास-आयुक्त (हस्तशिल्प) कार्यालयम्, वस्त्रमन्त्रालयम्, भारतसर्वकारः",
+    sat: "ᱩᱛᱱᱟᱹᱣ ᱟᱭᱩᱠᱛ (ᱛᱤ ᱠᱟᱹᱨᱤ) ᱟᱹᱯᱷᱤᱥ, ᱠᱟᱯᱲᱟ ᱢᱚᱱᱛᱨᱟᱞᱚᱭ, ᱵᱷᱟᱨᱚᱛ ᱥᱚᱨᱠᱟᱨ",
+    sd: "ترقياتي ڪمشنر (دستڪاري) جو دفتر، ٽيڪسٽائل جي وزارت، ڀارت جي حڪومت",
+    ta: "வளர்ச்சி ஆணையர் (கைவினைப் பொருட்கள்) அலுவலகம், ஜவுளி அமைச்சகம், இந்திய அரசு",
+    te: "డెవలప్‌మెంట్ కమిషనర్ (హస్తకళలు) కార్యాలయం, జౌళి మంత్రిత్వ శాఖ, భారత ప్రభుత్వం",
+    ur: "دفتر ترقیاتی کمشنر (دستکاری)، ٹیکسٹائل کی وزارت، حکومت ہند"
+  },
+  "It promotes the growth, sustainability and competitiveness of India's handicraft sector, and has sponsored the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur to develop a unified, AI-enabled ecosystem integrating research, technology, design, knowledge, artisan support and market development.": {
+    as: "এই কাৰ্যালয়ে ভাৰতৰ হস্তশিল্প খণ্ডৰ বিকাশ, বহনক্ষমতা আৰু প্ৰতিযোগিতামূলক ক্ষমতাক প্ৰোৎসাহিত কৰে, আৰু গৱেষণা, প্ৰযুক্তি, ডিজাইন, জ্ঞান, শিল্পী সহায় আৰু বজাৰ উন্নয়নৰ সমন্বয় সাধন কৰা এটা একীকৃত, এআই-সক্ষম পৰিস্থিতিতন্ত্ৰ গঢ়ি তুলিবলৈ আই আই টি খড়গপুৰৰ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform-ক পৃষ্ঠপোষকতা কৰিছে।",
+    brx: "बे मावख’आ भारतनि आखाय सिल्प बिथिंनि बारायनाय, थांनानै थानाय आरो बादायारि गोहोखौ थुलुंगा होयो, आरो बिजिरसंनाय, बिरोंदामिन, डिजाइन, गियान, सिल्पगिरिफोरनो हेफाजाब आरो हाथाइ जौगाखांनायखौ लोगोसे लाबोनाय मोनसे खौसे जानाय, एआइ गोनां बिखान्थि बानायनो थाखाय आइआइटि खरगपुरआव थानाय Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform खौ हेफाजाब होदों।",
+    doi: "एह् दफ्तर भारत दे हस्तशिल्प खेत्तर दी तरक्की, स्थिरता ते मकाबले दी समर्था गी बढ़ावा दिंदा ऐ, ते इसनै शोध, प्रौद्योगिकी, डिजाइन, ज्ञान, कारीगर सहायता ते बजार विकास गी जोड़ने आह्ला इक एकीकृत, एआई-सक्षम पारिस्थितिकी तंत्र विकसत करने लेई आईआईटी खड़गपुर दे Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform गी प्रायोजत कीता ऐ।",
+    gu: "આ કચેરી ભારતના હસ્તકલા ક્ષેત્રની વૃદ્ધિ, ટકાઉપણું અને સ્પર્ધાત્મકતાને પ્રોત્સાહન આપે છે, અને સંશોધન, ટેકનોલોજી, ડિઝાઇન, જ્ઞાન, કારીગર સહાય અને બજાર વિકાસને સંકલિત કરતું એક એકીકૃત, એઆઈ-સક્ષમ નિવસનતંત્ર વિકસાવવા માટે તેણે આઈઆઈટી ખડગપુર ખાતેના Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ને પ્રાયોજિત કર્યું છે.",
+    kn: "ಈ ಕಚೇರಿಯು ಭಾರತದ ಕರಕುಶಲ ವಲಯದ ಬೆಳವಣಿಗೆ, ಸುಸ್ಥಿರತೆ ಮತ್ತು ಸ್ಪರ್ಧಾತ್ಮಕತೆಯನ್ನು ಉತ್ತೇಜಿಸುತ್ತದೆ; ಸಂಶೋಧನೆ, ತಂತ್ರಜ್ಞಾನ, ವಿನ್ಯಾಸ, ಜ್ಞಾನ, ಕುಶಲಕರ್ಮಿಗಳಿಗೆ ಬೆಂಬಲ ಮತ್ತು ಮಾರುಕಟ್ಟೆ ಅಭಿವೃದ್ಧಿಯನ್ನು ಸಂಯೋಜಿಸುವ ಏಕೀಕೃತ, ಎಐ ಆಧಾರಿತ ಪರಿಸರ ವ್ಯವಸ್ಥೆಯನ್ನು ರೂಪಿಸಲು ಐಐಟಿ ಖರಗ್ಪುರದಲ್ಲಿರುವ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ಕೇಂದ್ರವನ್ನು ಅದು ಪ್ರಾಯೋಜಿಸಿದೆ.",
+    kok: "हें कार्यालय भारताच्या हस्तकला क्षेत्राची वाड, शाश्वतताय आनी सर्तीची क्षमताय हांकां चालना दिता, आनी संशोधन, तंत्रगिन्यान, डिझायन, गिन्यान, कारागीर आदार आनी बाजार उदरगत हांचें एकात्मीकरण करपी एकसंध, एआय-सक्षम परिसंस्था विकसीत करपा खातीर ताणें आयआयटी खरगपूर हांगा आशिल्लें Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform पुरस्कृत केलां.",
+    ks: "یہِ دفتر چھُ ہندوستٲنی دستکٲری شعبس منٛز نشوونما، پائیداری تہٕ مسابقتی صلاحیتس فروغ دِوان، تہٕ دفترن چھُ آئی آئی ٹی کھڑگپورس منٛز قٲیِم Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform سپانسر کوٚرمُت، تاکہِ تحقیق، ٹیکنالوجی، ڈیزائن، علم، دستکارن خٲطرٕ مدد تہٕ بازرٕچ ترقی مربوط کرن وول اکھ یکجا، اے آئی پؠٹھ مبنی ماحولیاتی نظام تیار گژھِ۔",
+    mai: "ई कार्यालय भारतक हस्तशिल्प क्षेत्रक वृद्धि, स्थिरता आ प्रतिस्पर्धात्मकताकेँ बढ़ावा दैत अछि, आ अनुसंधान, प्रौद्योगिकी, डिजाइन, ज्ञान, कारीगर सहायता आ बजार विकासकेँ समन्वित करएवला एकटा एकीकृत, एआई-सक्षम पारिस्थितिकी तंत्र विकसित करबाक लेल आईआईटी खड़गपुर स्थित Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform केँ प्रायोजित कएने अछि।",
+    ml: "ഇന്ത്യയുടെ കരകൗശല മേഖലയുടെ വളർച്ച, സുസ്ഥിരത, മത്സരക്ഷമത എന്നിവ ഈ ഓഫീസ് പ്രോത്സാഹിപ്പിക്കുന്നു; ഗവേഷണം, സാങ്കേതികവിദ്യ, ഡിസൈൻ, അറിവ്, കരകൗശല കലാകാരന്മാർക്കുള്ള പിന്തുണ, വിപണി വികസനം എന്നിവ സംയോജിപ്പിക്കുന്ന ഏകീകൃതവും എഐ അധിഷ്ഠിതവുമായ ഒരു ആവാസവ്യവസ്ഥ വികസിപ്പിക്കുന്നതിനായി ഐഐടി ഖരഗ്പുരിലെ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform കേന്ദ്രത്തെ സ്പോൺസർ ചെയ്തിട്ടുമുണ്ട്.",
+    mni: "ꯑꯣꯐꯤꯁ ꯑꯁꯤꯅ ꯚꯥꯔꯠꯀꯤ ꯈꯨꯠꯁꯥ ꯍꯩꯕꯒꯤ ꯁꯔꯨꯛꯀꯤ ꯍꯦꯟꯒꯠꯂꯛꯄ, ꯃꯈꯥ ꯆꯠꯊꯕ ꯉꯝꯕ ꯑꯃꯁꯨꯡ ꯀꯝꯄꯤꯇꯤꯁꯟ ꯇꯧꯕ ꯉꯝꯕ ꯃꯃꯥꯡꯗ ꯄꯨꯊꯣꯀꯤ, ꯑꯃꯁꯨꯡ ꯊꯤꯖꯤꯟꯕ, ꯇꯦꯛꯅꯣꯂꯣꯖꯤ, ꯗꯤꯖꯥꯏꯟ, ꯂꯧꯁꯤꯡ, ꯈꯨꯠꯁꯥ ꯍꯩꯕ ꯃꯤꯑꯣꯏꯁꯤꯡꯗ ꯃꯇꯦꯡ ꯄꯥꯡꯕ ꯑꯃꯁꯨꯡ ꯀꯩꯊꯦꯜ ꯆꯥꯎꯈꯠꯍꯟꯕ ꯄꯨꯟꯁꯤꯟꯕ ꯑꯄꯨꯟꯕ, ꯑꯦꯑꯥꯏ ꯁꯤꯖꯤꯟꯅꯕ ꯏꯀꯣꯁꯤꯁ꯭ꯇꯦꯝ ꯑꯃꯥ ꯁꯦꯝꯒꯠꯅꯕ ꯑꯥꯏ.ꯑꯥꯏ.ꯇꯤ. ꯈꯔꯒꯄꯨꯔꯗ ꯂꯩꯕ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform-ꯕꯨ ꯁ꯭ꯄꯣꯟꯁꯔ ꯇꯧꯔꯦ꯫",
+    mr: "हे कार्यालय भारताच्या हस्तकला क्षेत्राची वाढ, शाश्वतता आणि स्पर्धात्मकता यांना चालना देते, आणि संशोधन, तंत्रज्ञान, डिझाइन, ज्ञान, कारागीर साहाय्य आणि बाजारपेठ विकास यांचे एकात्मीकरण करणारी एकीकृत, एआय-सक्षम परिसंस्था विकसित करण्यासाठी त्याने आयआयटी खरगपूर येथील Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform प्रायोजित केले आहे.",
+    ne: "यस कार्यालयले भारतको हस्तकला क्षेत्रको वृद्धि, दिगोपन र प्रतिस्पर्धात्मक क्षमताको प्रवर्द्धन गर्छ, र अनुसन्धान, प्रविधि, डिजाइन, ज्ञान, कारीगर सहयोग र बजार विकासलाई समेट्ने एउटा एकीकृत, एआई-सक्षम पारिस्थितिक प्रणाली विकास गर्न आईआईटी खड्गपुरस्थित Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform लाई प्रायोजन गरेको छ।",
+    or: "ଏହି କାର୍ଯ୍ୟାଳୟ ଭାରତର ହସ୍ତଶିଳ୍ପ କ୍ଷେତ୍ରର ଅଭିବୃଦ୍ଧି, ସ୍ଥାୟିତ୍ୱ ଏବଂ ପ୍ରତିଯୋଗିତାମୂଳକ କ୍ଷମତାକୁ ପ୍ରୋତ୍ସାହିତ କରେ, ଏବଂ ଗବେଷଣା, ପ୍ରଯୁକ୍ତି, ଡିଜାଇନ୍, ଜ୍ଞାନ, କାରିଗର ସହାୟତା ଏବଂ ବଜାର ବିକାଶକୁ ସମନ୍ୱିତ କରୁଥିବା ଏକ ଏକୀକୃତ, ଏଆଇ-ସକ୍ଷମ ପରିସଂସ୍ଥା ଗଢ଼ିବା ପାଇଁ ଆଇଆଇଟି ଖଡ଼ଗପୁରର Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform-କୁ ପ୍ରାୟୋଜିତ କରିଛି।",
+    pa: "ਇਹ ਦਫ਼ਤਰ ਭਾਰਤ ਦੇ ਦਸਤਕਾਰੀ ਖੇਤਰ ਦੇ ਵਾਧੇ, ਟਿਕਾਊਪਣ ਅਤੇ ਮੁਕਾਬਲੇ ਦੀ ਸਮਰੱਥਾ ਨੂੰ ਉਤਸ਼ਾਹਿਤ ਕਰਦਾ ਹੈ, ਅਤੇ ਇਸ ਨੇ ਖੋਜ, ਟੈਕਨੋਲੋਜੀ, ਡਿਜ਼ਾਈਨ, ਗਿਆਨ, ਕਾਰੀਗਰ ਸਹਾਇਤਾ ਅਤੇ ਬਾਜ਼ਾਰ ਵਿਕਾਸ ਨੂੰ ਆਪਸ ਵਿੱਚ ਜੋੜਨ ਵਾਲੀ ਇੱਕ ਏਕੀਕ੍ਰਿਤ, ਏਆਈ-ਆਧਾਰਿਤ ਵਾਤਾਵਰਨ ਪ੍ਰਣਾਲੀ ਵਿਕਸਿਤ ਕਰਨ ਲਈ ਆਈਆਈਟੀ ਖੜਗਪੁਰ ਵਿਖੇ ਸਥਿਤ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ਨੂੰ ਪ੍ਰਾਯੋਜਿਤ ਕੀਤਾ ਹੈ।",
+    sa: "इदं कार्यालयं भारतस्य हस्तकला-क्षेत्रस्य वृद्धिं, स्थायित्वं, प्रतिस्पर्धा-क्षमतां च प्रोत्साहयति, अनेन च अनुसन्धान-प्रौद्योगिकी-डिजाइन-ज्ञान-शिल्पिसाहाय्य-विपणिविकासानां समन्वयकस्य एकीकृतस्य एआई-सक्षमस्य पारिस्थितिकतन्त्रस्य विकासाय आईआईटी खड्गपुर इत्यत्र स्थितं Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform इति केन्द्रं प्रायोजितम्।",
+    sat: "ᱱᱚᱣᱟ ᱟᱹᱯᱷᱤᱥ ᱫᱚ ᱵᱷᱟᱨᱚᱛ ᱨᱮᱭᱟᱜ ᱛᱤ ᱠᱟᱹᱨᱤ ᱴᱚᱴᱷᱟ ᱨᱮᱭᱟᱜ ᱵᱟᱲᱦᱟᱣ, ᱴᱤᱠᱟᱹᱣ ᱟᱨ ᱵᱟᱡᱟᱨ ᱨᱮ ᱡᱤᱛᱟᱹᱣ ᱫᱟᱲᱮ ᱢᱟᱲᱟᱝ ᱥᱮᱫ ᱟᱹᱜᱩᱭᱟᱭ, ᱟᱨ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ, ᱴᱮᱠᱱᱚᱞᱚᱡᱤ, ᱰᱤᱡᱟᱭᱤᱱ, ᱜᱮᱭᱟᱱ, ᱠᱟᱹᱨᱤᱜᱚᱞᱠᱚ ᱞᱟᱹᱜᱤᱫ ᱜᱚᱲᱚ ᱟᱨ ᱵᱟᱡᱟᱨ ᱩᱛᱱᱟᱹᱣ ᱢᱤᱫ ᱴᱷᱟᱶ ᱨᱮ ᱟᱹᱜᱩ ᱠᱟᱛᱮ ᱢᱤᱫ ᱡᱚᱲᱟᱣ ᱟᱠᱟᱱ, ᱮᱟᱭᱤ ᱛᱮ ᱪᱟᱞᱟᱜ ᱤᱠᱳᱥᱤᱥᱴᱮᱢ ᱵᱮᱱᱟᱣ ᱞᱟᱹᱜᱤᱫ ᱟᱭᱤᱟᱭᱤᱴᱤ ᱠᱷᱚᱲᱚᱜᱽᱯᱩᱨ ᱨᱮ ᱢᱮᱱᱟᱜ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ᱴᱷᱮᱱ ᱜᱚᱲᱚ ᱮᱢ ᱟᱠᱟᱫᱟᱭ᱾",
+    sd: "هي دفتر ڀارت جي دستڪاريءَ جي شعبي جي واڌ، پائيداري ۽ مقابلي جي صلاحيت کي هٿي ڏئي ٿو، ۽ هن دفتر آءِ آءِ ٽي کڙگپور ۾ قائم Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform جي سرپرستي ڪئي آهي ته جيئن تحقيق، ٽيڪنالاجي، ڊيزائن، علم، ڪاريگرن جي مدد ۽ بازار جي ترقيءَ کي پاڻ ۾ ڳنڍيندڙ هڪ متحد، اي آءِ تي ٻڌل ماحولياتي نظام ٺاهي سگھجي.",
+    ta: "இந்த அலுவலகம் இந்தியக் கைவினைப் பொருட்கள் துறையின் வளர்ச்சி, நிலைத்தன்மை, போட்டித்திறன் ஆகியவற்றை ஊக்குவிக்கிறது; மேலும், ஆராய்ச்சி, தொழில்நுட்பம், வடிவமைப்பு, அறிவு, கைவினைஞர் ஆதரவு, சந்தை மேம்பாடு ஆகியவற்றை ஒன்றிணைக்கும் ஒருங்கிணைந்த, செயற்கை நுண்ணறிவு சார்ந்த சுற்றுச்சூழல் அமைப்பை உருவாக்குவதற்காக, கரக்பூர் ஐஐடியில் உள்ள Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform மையத்துக்கு நிதியுதவி அளித்துள்ளது.",
+    te: "ఈ కార్యాలయం భారతదేశ హస్తకళల రంగంలో వృద్ధిని, సుస్థిరతను, పోటీతత్వాన్ని ప్రోత్సహిస్తుంది; అలాగే పరిశోధన, సాంకేతికత, డిజైన్, జ్ఞానం, హస్తకళాకారులకు తోడ్పాటు, మార్కెట్ అభివృద్ధి అన్నింటినీ సమగ్రపరిచే ఏకీకృత, ఏఐ ఆధారిత పర్యావరణ వ్యవస్థను రూపొందించడానికి ఐఐటీ ఖరగ్‌పూర్‌లోని Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform కేంద్రానికి ప్రాయోజకత్వం వహించింది.",
+    ur: "یہ دفتر ہندوستان کے دستکاری کے شعبے کی نمو، پائیداری اور مسابقتی صلاحیت کو فروغ دیتا ہے، اور اس نے تحقیق، ٹیکنالوجی، ڈیزائن، علم، کاریگروں کی مدد اور بازار کی ترقی کو مربوط کرنے والا ایک متحدہ، اے آئی پر مبنی ماحولیاتی نظام تیار کرنے کے لیے آئی آئی ٹی کھڑگپور میں قائم Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform کی سرپرستی کی ہے۔"
+  },
+  "The people responsible for the Centre": {
+    as: "কেন্দ্ৰৰ দায়িত্বত থকা ব্যক্তিসকল",
+    brx: "मिरुनि थाखाय बिबान गोनां सुबुंफोर",
+    doi: "केंदर दी जिम्मेवारी सांभने आह्ले लोक",
+    gu: "કેન્દ્રની જવાબદારી સંભાળતા લોકો",
+    kn: "ಕೇಂದ್ರದ ಜವಾಬ್ದಾರಿ ಹೊತ್ತ ವ್ಯಕ್ತಿಗಳು",
+    kok: "केंद्राची जापसालदारकी सांबाळपी मनशां",
+    ks: "مرکزٕکؠ ذمہٕ دار افراد",
+    mai: "केंद्रक दायित्व सम्हारएवला लोक",
+    ml: "കേന്ദ്രത്തിന്റെ ചുമതലയുള്ള വ്യക്തികൾ",
+    mni: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯊꯧꯗꯥꯡ ꯂꯧꯔꯤꯕ ꯃꯤꯑꯣꯏꯁꯤꯡ",
+    mr: "केंद्राची जबाबदारी सांभाळणाऱ्या व्यक्ती",
+    ne: "केन्द्रको जिम्मेवारी सम्हाल्ने व्यक्तिहरू",
+    or: "କେନ୍ଦ୍ରର ଦାୟିତ୍ୱରେ ଥିବା ବ୍ୟକ୍ତିବର୍ଗ",
+    pa: "ਕੇਂਦਰ ਦੀ ਜ਼ਿੰਮੇਵਾਰੀ ਸੰਭਾਲਣ ਵਾਲੇ ਲੋਕ",
+    sa: "केन्द्रस्य दायित्वं वहन्तः जनाः",
+    sat: "ᱥᱮᱱᱴᱟᱨ ᱨᱮᱭᱟᱜ ᱡᱤᱢᱟᱹ ᱦᱟᱛᱟᱣ ᱟᱠᱟᱫ ᱦᱚᱲ",
+    sd: "مرڪز جا ذميوار ماڻهو",
+    ta: "மையத்தின் பொறுப்பாளர்கள்",
+    te: "కేంద్రానికి బాధ్యత వహించే వ్యక్తులు",
+    ur: "مرکز کے ذمہ دار افراد"
+  },
+  "Everyone at the Centre": {
+    as: "কেন্দ্ৰৰ সকলো ব্যক্তি",
+    brx: "मिरुनि गासै सुबुंफोर",
+    doi: "केंदर दे सारे लोक",
+    gu: "કેન્દ્રના બધા લોકો",
+    kn: "ಕೇಂದ್ರದ ಎಲ್ಲರೂ",
+    kok: "केंद्रांतलीं सगळीं मनशां",
+    ks: "مرکزٕکؠ سٲری افراد",
+    mai: "केंद्रक सभ लोक",
+    ml: "കേന്ദ്രത്തിലെ എല്ലാവരും",
+    mni: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯃꯤꯑꯣꯏ ꯄꯨꯝꯅꯃꯛ",
+    mr: "केंद्रातील सर्व व्यक्ती",
+    ne: "केन्द्रका सबै व्यक्तिहरू",
+    or: "କେନ୍ଦ୍ରର ସମସ୍ତ ବ୍ୟକ୍ତି",
+    pa: "ਕੇਂਦਰ ਦੇ ਸਾਰੇ ਲੋਕ",
+    sa: "केन्द्रस्य सर्वे जनाः",
+    sat: "ᱥᱮᱱᱴᱟᱨ ᱨᱮᱱ ᱥᱟᱱᱟᱢ ᱦᱚᱲ",
+    sd: "مرڪز جا سڀ ماڻهو",
+    ta: "மையத்தைச் சேர்ந்த அனைவரும்",
+    te: "కేంద్రంలోని అందరూ",
+    ur: "مرکز کے سب افراد"
   }
 };
 // END GENERATED NAVIGATION
@@ -1189,16 +1771,19 @@ for (const [english, translations] of Object.entries(NAVIGATION)) {
 }
 const used = new Set<string>();
 
-function lookup(english: string, locale: ScriptLocale): string | null {
+const isScriptLocale = (locale: TableLocale): locale is ScriptLocale =>
+  (SCRIPT_LOCALES as readonly TableLocale[]).includes(locale);
+
+function lookup(english: string, locale: TableLocale): string | null {
   const key = matchKey(english);
   const hit = TABLE.get(key);
   if (!hit) return null;
   used.add(key);
-  return hit[locale];
+  return isScriptLocale(locale) ? hit[locale] : (NAVIGATION_TABLE.get(key)?.[locale] ?? null);
 }
 
 /** A rich-text document with every text node translated, or null when any one has no translation. */
-function translateDoc(node: unknown, locale: ScriptLocale): unknown {
+function translateDoc(node: unknown, locale: TableLocale): unknown {
   if (Array.isArray(node)) {
     const out: unknown[] = [];
     for (const child of node) {
@@ -1455,18 +2040,22 @@ async function plan(db: Db): Promise<Plan> {
     const entry = source.kind === "TEXT" ? NAVIGATION_TABLE.get(matchKey(source.value as string)) : undefined;
     for (const locale of NAVIGATION_LOCALES) {
       const text = entry?.[locale] ?? null;
+      const doc = source.kind === "DOC" ? translateDoc(source.value, locale) : null;
       const row = existing.get(`${locale}:${source.hash}`);
-      if (text === null) {
+      if (text === null && !isRichDoc(doc)) {
         if (row) outside[locale].studio += 1;
         else outside[locale].english += 1;
         continue;
       }
       if (!row) {
-        navigation.push({ source, locale, outcome: "ADD", text, doc: null });
+        navigation.push({ source, locale, outcome: "ADD", text, doc });
         continue;
       }
-      const same = (row.text ?? "").trim() === text.trim();
-      navigation.push({ source, locale, outcome: same ? "DONE" : "SKIPPED", text, doc: null });
+      const same =
+        source.kind === "TEXT"
+          ? (row.text ?? "").trim() === (text ?? "").trim()
+          : canonicalJson(row.doc) === canonicalJson(doc);
+      navigation.push({ source, locale, outcome: same ? "DONE" : "SKIPPED", text, doc });
     }
   }
   return { steps, navigation, outside, units };

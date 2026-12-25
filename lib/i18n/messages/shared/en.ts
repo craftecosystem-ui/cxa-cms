@@ -253,6 +253,11 @@ export const en = {
     next: "Next",
     page: "Page {page}"
   },
+  retryAfter: {
+    seconds: { one: "{count} second", other: "{count} seconds" },
+    minutes: { one: "about {count} minute", other: "about {count} minutes" },
+    hours: { one: "about {count} hour", other: "about {count} hours" }
+  },
   share: {
     heading: "Share",
     on: "Share on {name} (opens in a new tab)",

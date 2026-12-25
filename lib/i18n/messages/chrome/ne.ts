@@ -78,7 +78,19 @@ export const ne: Translation<typeof en> = {
       "/credits": "फोटो श्रेय"
     },
     allRightsReserved: "सर्वाधिकार सुरक्षित।",
-    builtInHouse: "केन्द्र आफैँले निर्माण र सञ्चालन गरेको।"
+    builtInHouse: "केन्द्र आफैँले निर्माण र सञ्चालन गरेको।",
+    newsletterEyebrow: "न्यूजलेटर",
+    newsletterTitle: "वर्षमा केही पत्र मात्र।",
+    newsletterNote: "केन्द्रले अभिलेख, प्रकाशन र पुनर्स्थापना गरेका कुराहरू। अरू केही होइन।",
+    newsletterQuiet: "पुष्टि गर्न एउटा इमेल। न्यूजलेटर बन्द गर्न एक क्लिक, हरेक पत्रमा।",
+    subscribe: "सदस्य बन्नुहोस्",
+    write: "केन्द्रलाई लेख्नुहोस्",
+    socialLabel: "अन्य माध्यममा केन्द्र",
+    partnersHeading: "साझेदार संस्था",
+    partnerName: "विकास आयुक्त (हस्तकला) कार्यालय",
+    partnerLine: "विकास आयुक्त (हस्तकला) कार्यालय, कपडा मन्त्रालय, भारत सरकार",
+    copyright: "© {year} {name}, आईआईटी खड्गपुर।",
+    homeLabel: "{name}, मुख्य पृष्ठ"
   },
   announcement: {
     region: "घोषणा",

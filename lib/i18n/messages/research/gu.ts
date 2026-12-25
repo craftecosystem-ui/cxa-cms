@@ -19,4 +19,30 @@ export const gu: Translation<typeof en> = {
     publications: "પ્રકાશનો",
     explore: "આ ક્ષેત્ર જુઓ"
   },
+  index: {
+    titleThree: "દરેક હસ્તકલાને સમજવાની ત્રણ રીતો.",
+    deck: "દરેક ક્ષેત્ર પોતાની પરિયોજનાઓ, પ્રકાશનો અને લોકોને એકસાથે લાવે છે.",
+    area: "ક્ષેત્ર {number}",
+    projects: { one: "પરિયોજના", other: "પરિયોજનાઓ" },
+    publications: { one: "પ્રકાશન", other: "પ્રકાશનો" },
+    projectsLabel: { one: "આ ક્ષેત્રમાં {count} પરિયોજના", other: "આ ક્ષેત્રમાં {count} પરિયોજનાઓ" },
+    publicationsLabel: { one: "આ ક્ષેત્રમાં {count} પ્રકાશન", other: "આ ક્ષેત્રમાં {count} પ્રકાશનો" },
+    scienceName: "KalaVigyan",
+    scienceTitle: "હસ્તકલાનું વિજ્ઞાન",
+    scienceText: "દરેક સામગ્રી શું કરે છે અને શા માટે, તે KalaVigyan પર વાંચો."
+  },
+  area: {
+    notFound: "સંશોધન ક્ષેત્ર મળ્યું નથી",
+    eyebrow: "સંશોધન ક્ષેત્ર {number}",
+    atAGlance: "એક નજરે",
+    scienceTitle: "દાબુ છાપકામનું વિજ્ઞાન",
+    scienceText: "KalaVigyan પર દાબુની નોંધ વાંચો.",
+    peopleEyebrow: "લોકો",
+    peopleTitle: "આ ક્ષેત્રમાં કામ કરતા લોકો",
+    peopleMore: "આ ક્ષેત્રની દરેક પરિયોજનાના પૃષ્ઠ પર તેની આખી ટીમ આપેલી છે.",
+    othersEyebrow: "સંશોધન",
+    othersTwo: "અન્ય બે ક્ષેત્રો",
+    othersTitle: "અન્ય સંશોધન ક્ષેત્રો",
+    allAreas: "બધાં સંશોધન ક્ષેત્રો"
+  }
 };

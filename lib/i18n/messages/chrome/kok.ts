@@ -78,7 +78,19 @@ export const kok: Translation<typeof en> = {
       "/credits": "छायाचित्र श्रेय"
     },
     allRightsReserved: "सगळे हक्क राखीव.",
-    builtInHouse: "केंद्रानूच तयार केल्लें आनी केंद्रूच सांबाळटा."
+    builtInHouse: "केंद्रानूच तयार केल्लें आनी केंद्रूच सांबाळटा.",
+    newsletterEyebrow: "न्यूजलेटर",
+    newsletterTitle: "वर्सांतल्यान थोडींच पत्रां.",
+    newsletterNote: "केंद्रान कितें नोंद केलें, कितें उजवाडायलें आनी कितें पुनर्स्थापीत केलें. हाचे भायर कांयच न्हय.",
+    newsletterQuiet: "पुश्टी करपाक एक ईमेल. न्यूजलेटर बंद करपाक एक क्लिक, दरेक पत्रांत.",
+    subscribe: "सदस्य जायात",
+    write: "केंद्राक बरयात",
+    socialLabel: "हेर माध्यमांचेर केंद्र",
+    partnersHeading: "भागीदार संस्था",
+    partnerName: "विकास आयुक्त (हस्तकला) कार्यालय",
+    partnerLine: "विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार",
+    copyright: "© {year} {name}, आयआयटी खरगपूर.",
+    homeLabel: "{name}, मुखेल पान"
   },
   announcement: {
     region: "घोशणा",

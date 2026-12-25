@@ -39,5 +39,12 @@ export const mr: Translation<typeof en> = {
   telephone: "दूरध्वनी",
   getInTouch: "संपर्क साधा",
   seeMap: "नकाशा पाहा",
-  explore: "केंद्राविषयी जाणून घ्या"
+  explore: "केंद्राविषयी जाणून घ्या",
+  page: {
+    platesTitle: "संग्रहातील हस्तकला",
+    platesCta: "हस्तकला अन्वेषक उघडा",
+    factPeople: "केंद्रातील व्यक्ती",
+    factEvents: "आयोजित कार्यक्रम",
+    everyone: "{label} · {count}"
+  }
 };

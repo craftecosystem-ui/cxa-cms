@@ -245,5 +245,12 @@ export const or: Translation<typeof en> = {
   },
   tagList: {
     more: "+ଆଉ {count}ଟି"
+  },
+  listing: {
+    apply: "ଲାଗୁ କରନ୍ତୁ",
+    pages: "ପୃଷ୍ଠା",
+    previous: "ପୂର୍ବବର୍ତ୍ତୀ",
+    next: "ପରବର୍ତ୍ତୀ",
+    page: "ପୃଷ୍ଠା {page}"
   }
 };

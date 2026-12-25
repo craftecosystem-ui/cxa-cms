@@ -39,5 +39,12 @@ export const ks: Translation<typeof en> = {
   telephone: "ٹیلی فون",
   getInTouch: "رٲبطہٕ کٔرِو",
   seeMap: "نقشہٕ وُچھِو",
-  explore: "مرکز وُچھِو"
+  explore: "مرکز وُچھِو",
+  page: {
+    platesTitle: "ذخیرس منٛز دستکٲریہِ",
+    platesCta: "دستکٲری دریافت کھولِو",
+    factPeople: "مرکزٕکؠ افراد",
+    factEvents: "منعقد شُدہ تقریبات",
+    everyone: "{label} · {count}"
+  }
 };

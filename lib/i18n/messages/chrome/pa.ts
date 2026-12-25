@@ -78,7 +78,19 @@ export const pa: Translation<typeof en> = {
       "/credits": "ਤਸਵੀਰਾਂ ਦਾ ਸਿਹਰਾ"
     },
     allRightsReserved: "ਸਾਰੇ ਹੱਕ ਰਾਖਵੇਂ ਹਨ।",
-    builtInHouse: "ਕੇਂਦਰ ਵਿੱਚ ਹੀ ਬਣਾਈ ਅਤੇ ਸਾਂਭੀ ਗਈ।"
+    builtInHouse: "ਕੇਂਦਰ ਵਿੱਚ ਹੀ ਬਣਾਈ ਅਤੇ ਸਾਂਭੀ ਗਈ।",
+    newsletterEyebrow: "ਨਿਊਜ਼ਲੈਟਰ",
+    newsletterTitle: "ਸਾਲ ਵਿੱਚ ਕੁਝ ਚਿੱਠੀਆਂ।",
+    newsletterNote: "ਕੇਂਦਰ ਨੇ ਕੀ ਦਰਜ ਕੀਤਾ, ਕੀ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤਾ ਅਤੇ ਕੀ ਮੁੜ-ਬਹਾਲ ਕੀਤਾ। ਇਸ ਤੋਂ ਇਲਾਵਾ ਕੁਝ ਨਹੀਂ।",
+    newsletterQuiet: "ਪੁਸ਼ਟੀ ਲਈ ਇੱਕ ਈਮੇਲ। ਨਿਊਜ਼ਲੈਟਰ ਬੰਦ ਕਰਨ ਲਈ ਇੱਕ ਕਲਿੱਕ, ਹਰ ਚਿੱਠੀ ਵਿੱਚ।",
+    subscribe: "ਗਾਹਕੀ ਲਓ",
+    write: "ਕੇਂਦਰ ਨੂੰ ਲਿਖੋ",
+    socialLabel: "ਹੋਰ ਥਾਵਾਂ ’ਤੇ ਕੇਂਦਰ",
+    partnersHeading: "ਭਾਈਵਾਲ ਸੰਸਥਾ",
+    partnerName: "ਵਿਕਾਸ ਕਮਿਸ਼ਨਰ (ਹਸਤਸ਼ਿਲਪ) ਦਫ਼ਤਰ",
+    partnerLine: "ਵਿਕਾਸ ਕਮਿਸ਼ਨਰ (ਹਸਤਸ਼ਿਲਪ) ਦਫ਼ਤਰ, ਟੈਕਸਟਾਈਲ ਮੰਤਰਾਲਾ, ਭਾਰਤ ਸਰਕਾਰ",
+    copyright: "© {year} {name}, ਆਈਆਈਟੀ ਖੜਗਪੁਰ।",
+    homeLabel: "{name}, ਮੁੱਖ ਪੰਨਾ"
   },
   announcement: {
     region: "ਐਲਾਨ",

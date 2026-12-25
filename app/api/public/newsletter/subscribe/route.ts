@@ -12,6 +12,7 @@ import {
 import { fill } from "@/lib/i18n/format";
 import { localizeHref } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
+import { retryAfterIn } from "@/lib/i18n/retry-after";
 import { consentTextFor } from "@/lib/newsletter/consent";
 import {
   newConfirmationChallenge,
@@ -192,7 +193,11 @@ export const POST = route(async (request: NextRequest) => {
     store: postgresRateLimitStore,
     wantsJson,
     basePath,
-    message: (phrase) => fill(text.rateLimited, { limit: NEWSLETTER_RATE_LIMITS.signup.limit, phrase })
+    message: (seconds) =>
+      fill(text.rateLimited, {
+        limit: NEWSLETTER_RATE_LIMITS.signup.limit,
+        phrase: retryAfterIn(locale, seconds)
+      })
   });
   if (limited) return limited;
 

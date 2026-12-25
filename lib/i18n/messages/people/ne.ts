@@ -36,5 +36,37 @@ export const ne: Translation<typeof en> = {
     emptyFilteredText: "छोटो शब्दबाट खोजेर हेर्नुहोस्, वा पूरा निर्देशिका हेर्न फिल्टर हटाउनुहोस्।",
     empty: "अहिलेसम्म कुनै प्रोफाइल प्रकाशित गरिएको छैन",
     emptyText: "प्रोफाइल प्रकाशित हुनेबित्तिकै व्यक्तिहरू यहाँ देखिन्छन्।"
+  },
+  person: {
+    notFound: "प्रोफाइल भेटिएन",
+    notFoundText: "यो प्रोफाइल उपलब्ध छैन।",
+    portrait: "{name} को तस्बिर",
+    contacts: "{name} को सम्पर्क र प्रोफाइलहरू",
+    email: "{name} लाई इमेल पठाउनुहोस्",
+    phone: "{name} लाई टेलिफोन गर्नुहोस्",
+    website: "{name} को व्यक्तिगत वेबसाइट",
+    linkedin: "{name} को LinkedIn प्रोफाइल",
+    scholar: "{name} को Google Scholar प्रोफाइल",
+    orcid: "{name} को ORCID अभिलेख",
+    github: "{name} को GitHub प्रोफाइल",
+    biography: "जीवनी",
+    interests: "अनुसन्धान रुचिहरू",
+    publications: "प्रकाशनहरू",
+    publicationsCount: { one: "{name} लेखक रहेको {count} प्रकाशन।", other: "{name} लेखक रहेका {count} प्रकाशन।" },
+    publicationsAll: "प्रकाशनहरूको सूचीमा सबै {count}",
+    publicationsShown: "यो सूचीमा {count} मध्ये सबैभन्दा पछिल्ला {shown} देखाइएका छन्।",
+    publicationsEvery: "{name} का सबै प्रकाशन हेर्नुहोस्",
+    view: "हेर्नुहोस्",
+    viewFor: "— प्रकाशन: {title}",
+    projects: "परियोजनाहरू",
+    projectsCount: {
+      one: "{name} ले काम गरिरहेको {count} परियोजना।",
+      other: "{name} ले काम गरिरहेका {count} परियोजना।"
+    },
+    projectsShown: "{count} परियोजनामध्ये {shown} देखाइँदै।",
+    projectsEvery: "सबै परियोजनाहरू हेर्नुहोस्",
+    talks: "व्याख्यान र सहभागिता",
+    talksText: "{name} वक्ता रहेका कार्यक्रमहरू।",
+    talksShown: "{count} सहभागितामध्ये सबैभन्दा पछिल्ला {shown} देखाइँदै।"
   }
 };

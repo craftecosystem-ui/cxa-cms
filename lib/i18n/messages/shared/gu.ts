@@ -245,5 +245,12 @@ export const gu: Translation<typeof en> = {
   },
   tagList: {
     more: "+{count} વધુ"
+  },
+  listing: {
+    apply: "લાગુ કરો",
+    pages: "પૃષ્ઠો",
+    previous: "પાછલું",
+    next: "આગળનું",
+    page: "પૃષ્ઠ {page}"
   }
 };

@@ -78,7 +78,19 @@ export const sa: Translation<typeof en> = {
       "/credits": "छायाचित्र-श्रेयः"
     },
     allRightsReserved: "सर्वाधिकाराः सुरक्षिताः।",
-    builtInHouse: "केन्द्रेण एव निर्मितं परिपालितं च।"
+    builtInHouse: "केन्द्रेण एव निर्मितं परिपालितं च।",
+    newsletterEyebrow: "वार्तापत्रम्",
+    newsletterTitle: "वर्षे कतिपयानि पत्राणि।",
+    newsletterNote: "केन्द्रेण यत् अभिलिखितं, प्रकाशितं, पुनःस्थापितं च। अन्यत् किमपि न।",
+    newsletterQuiet: "पुष्ट्यर्थम् एकम् ई-पत्रम्। वार्तापत्र-स्थगनाय एकः क्लिकः, प्रत्येकस्मिन् पत्रे।",
+    subscribe: "सदस्यतां स्वीकरोतु",
+    write: "केन्द्राय लिखतु",
+    socialLabel: "अन्यत्र केन्द्रम्",
+    partnersHeading: "सहयोगि-संस्था",
+    partnerName: "विकास-आयुक्त (हस्तशिल्प) कार्यालयम्",
+    partnerLine: "विकास-आयुक्त (हस्तशिल्प) कार्यालयम्, वस्त्रमन्त्रालयम्, भारतसर्वकारः",
+    copyright: "© {year} {name}, आईआईटी खड्गपुर।",
+    homeLabel: "{name}, मुख्यपृष्ठम्"
   },
   announcement: {
     region: "उद्घोषणा",
