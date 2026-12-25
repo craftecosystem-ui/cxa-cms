@@ -3,7 +3,7 @@
  * (`content_translations`, docs/ARCHITECTURE.md §8) on 2026-12-24, from two tables:
  *
  *   • ENTRIES, in Hindi and Bengali: the key pages' blocks, the people's roles, the research areas, the
- *     menus and the tagline.
+ *     projects (title, tagline and summary) and their team roles, the menus and the tagline.
  *   • NAVIGATION, in the other twenty languages: the navigation strings only — the menus, the tagline and
  *     the pages' titles and descriptions, the first entries of ENTRIES, keyed by the same English. It is
  *     generated from the translators' files between the two GENERATED NAVIGATION markers: regenerate it,
@@ -31,6 +31,9 @@
  * language gets one line counting those sources, which show in English until translated in the studio.
  * MISSING is reported for Hindi and Bengali, as before: the English has changed, or it is not in
  * ENTRIES at all.
+ *
+ * RUN scripts/content-2026-12-25-research-network.ts FIRST as well: the projects and their team roles
+ * are read from the projects it publishes, and run before it there are none to translate.
  *
  * RUN scripts/content-2026-12-24-workshops-and-copy.ts FIRST. Five English sources below are the words
  * that script leaves: the tagline, the About overview and DCH paragraphs (the Centre's name without "a"),
@@ -1312,6 +1315,20 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     addText(unit, area.title, `research area ${area.slug} title`);
     addText(unit, area.summary, `research area ${area.slug} summary`);
     close(unit);
+  }
+  for (const project of await db.orm.public.Project.where(LIVE)
+    .orderBy([(row) => row.sortOrder.asc(), (row) => row.slug.asc()])
+    .select("slug", "title", "tagline", "summary")
+    .include("members", (members) => members.orderBy((row) => row.position.asc()).select("role"))
+    .all()) {
+    const unit: Unit = { name: `project ${project.slug}`, hashes: [] };
+    addText(unit, project.title, `project ${project.slug} title`);
+    addText(unit, project.tagline, `project ${project.slug} tagline`);
+    addText(unit, project.summary, `project ${project.slug} summary`);
+    close(unit);
+    const roles: Unit = { name: `project ${project.slug} (team roles)`, hashes: [] };
+    for (const member of project.members) addText(roles, member.role, `project ${project.slug} role`);
+    close(roles);
   }
   for (const craft of await db.orm.public.Craft.where(LIVE)
     .orderBy((row) => row.name.asc())
