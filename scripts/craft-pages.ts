@@ -2,7 +2,7 @@
  * WHAT THE CRAFT EXPLORER SHOWS FOR EACH CRAFT THE CENTRE HAS DOCUMENTED — GENERATED. DO NOT EDIT BY HAND.
  *
  * Written by scripts/build-craft-pages.ts, which says where every field comes from and holds the reviewed
- * tables. KalaVigyan read at 2026-12-25T05:00:27.886Z (catalogue version c297c0b6d0ae);
+ * tables. KalaVigyan read at 2026-12-25T05:34:41.171Z (catalogue version c297c0b6d0ae);
  * the Field Repository's raw materials and process steps read at 2026-12-25 04:42:15.272379+00. Each craft carries its
  * sources beside its values. scripts/content-2026-12-26-crafts.ts writes it.
  */
@@ -49,7 +49,7 @@ export interface CraftPage {
   localNameSource: string | null;
 }
 
-export const KALAVIGYAN_READ_AT = "2026-12-25T05:00:27.886Z";
+export const KALAVIGYAN_READ_AT = "2026-12-25T05:34:41.171Z";
 
 export const CRAFT_REGIONS: readonly CraftRegionRow[] = [
     {
@@ -1137,7 +1137,7 @@ export const CRAFT_PAGES: readonly CraftPage[] = [
       "catalogue": "Ghurni-Clay-Doll-Craft",
       "name": "Ghurni Clay Doll Craft",
       "regionOnly": false,
-      "summary": "Ghurni, a neighbourhood of Krishnanagar in Nadia district, West Bengal, is the centre for the production of clay dolls often called Krishnanagar clay dolls. The dolls are famed for realistic depictions of everyday village life, and the doll makers also make life-like models of eminent personalities and idols of deities. In 1728 Maharaja Krishnachandra brought potters to Krishnanagar from Dacca and Natore, and doll making at Ghurni gained momentum under his patronage. The Pal families are inseparable from the history of the clay dolls of Krishnanagar, a Deccan Herald feature says. In December 2026 the Centre delivered a prototype from its Toolkit Workshops, a mechanical guided-plunger clay base former in four sizes, to artisans in Ghurni.",
+      "summary": "Ghurni, a neighbourhood of Krishnanagar in Nadia district, West Bengal, is the centre for the production of clay dolls often called Krishnanagar clay dolls. The dolls are famed for realistic depictions of everyday village life, and the doll makers also make life-like models of eminent personalities and idols of deities. In 1728 Maharaja Krishnachandra brought potters to Krishnanagar from Dacca and Natore, and doll making at Ghurni gained momentum under his patronage. The Pal families are inseparable from the history of the clay dolls of Krishnanagar, a Deccan Herald feature says. The Centre's December 2026 report records a prototype from its Toolkit Workshops, a mechanical guided-plunger clay base former in four sizes, as delivered to artisans in Ghurni.",
       "summarySources": [
         "KalaVigyan's curated lede, https://kalavigyan.vercel.app/crafts/Ghurni-Clay-Doll-Craft, 4 sentences, evidence level PROVISIONAL",
         "its last sentence: the Centre's monthly report for December 2026 (Year 1, Month 10), page 1 and page 4, \"Prototypes with artisans\" (status DELIVERED)"

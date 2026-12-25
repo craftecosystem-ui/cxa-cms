@@ -686,9 +686,9 @@ job changes the subject, and the role then refuses it.
       regions they sit in (India › 13 states › 18 districts, each pinned at its headquarters), publishes
       25 crafts with their pictures, and gives Dabu, which step 2 publishes, its region. Every value and
       its source is in `scripts/craft-pages.ts`; the preview prints them craft by craft. Its pictures are
-      Toolkit Workshop photographs step 2 imports, matched by checksum, so it comes after step 2: a craft
-      whose photographs are not in the media library yet, or Dabu before step 2 has published it, is
-      counted as `waits` and nothing of it is written.
+      Toolkit Workshop photographs step 2 imports, found as step 2 finds them, so it comes after step 2:
+      a craft whose photographs are not in the media library yet, or Dabu before step 2 has published it,
+      is counted as `waits` and nothing of it is written.
    7. `npx tsx scripts/content-2026-12-26-craft-families.ts`: each craft's family, the category plate the
       Craft Explorer groups it under, from the category the Field Repository's live catalogue files it
       under (`scripts/craft-catalogue.ts`, generated from a dated read of it). The preview lists every craft with its family and the catalogue craft

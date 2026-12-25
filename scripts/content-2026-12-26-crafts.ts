@@ -11,13 +11,14 @@
  * December 2026 report adds) or the site's own copy; the region from the approved artisans' home
  * districts, never an address; the origin from a dated KalaVigyan lede; the materials and techniques
  * from KalaVigyan's process or the Field Repository's approved records; the cover and pictures from the
- * Toolkit Workshop photographs the workshops script imports. A craft has no school, and a field with no
+ * Toolkit Workshop photographs the workshops script imports, found as that script finds them: by the
+ * tag it gives each photograph, or by its checksum. A craft has no school, and a field with no
  * source stays empty; the Craft page shows only the fields a craft has.
  *
  *   1. Regions, NATION › STATE › DISTRICT, each pinned at its headquarters from GeoNames. A region
  *      already there as written is done; one that differs is reported and left alone.
  *   2. Crafts. A craft not yet here is created and published with its pictures, if the photographs it
- *      needs are in the media library (matched by checksum); otherwise it waits, and is counted so.
+ *      needs are in the media library; otherwise it waits, and is counted so.
  *      A craft already here as written is done; one that differs, edited since or made in the studio
  *      under the same address, is reported and left alone, and so is one in the recycle bin.
  *      Dabu Hand Block Printing is the one craft here already: the workshops script publishes it, and
@@ -33,6 +34,7 @@
 
 import { createScriptDatabase } from "./db";
 import type { JsonValue } from "@prisma/orm-framework/contract";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { isDeepStrictEqual } from "node:util";
 import type { DbClient } from "../lib/database";
 import { closeDatabase as closeAppDatabase } from "../lib/db";
@@ -45,6 +47,7 @@ const APPLY = process.argv.includes("--apply");
 const USER_AGENT = "scripts/content-2026-12-26-crafts.ts (operator script)";
 const MAX_LIST = 60;
 const LEVELS = ["NATION", "STATE", "DISTRICT", "CLUSTER"];
+const PICTURE_TAG = "toolkit-workshop-photograph:";
 
 type Outcome = "changed" | "done" | "conflict" | "waits";
 
@@ -218,7 +221,10 @@ async function publishCraft(page: CraftPage): Promise<Outcome> {
       const assets = new Map<string, string>();
       const missing: string[] = [];
       for (const picture of page.pictures) {
-        const asset = await tx.orm.public.MediaAsset.where({ checksum: picture.sha256, deletedAt: null })
+        const asset = await tx.orm.public.MediaAsset.where({ deletedAt: null })
+          .where((row, { fns }) =>
+            or(fns.raw`${`${PICTURE_TAG}${picture.file}`} = ANY(${row.tags})`.returns("pg/bool@1"), row.checksum.eq(picture.sha256))
+          )
           .orderBy((row) => row.createdAt.asc())
           .select("id")
           .first();

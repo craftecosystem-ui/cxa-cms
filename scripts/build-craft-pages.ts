@@ -123,7 +123,7 @@ const REPORT_LINES: Readonly<Record<string, { text: string; source: string }>> =
     source: `${REPORT}, page 3, the tradition table ("Stone") and "Process documentation"`
   },
   "Ghurni-Clay-Doll-Craft": {
-    text: "In December 2026 the Centre delivered a prototype from its Toolkit Workshops, a mechanical guided-plunger clay base former in four sizes, to artisans in Ghurni.",
+    text: "The Centre's December 2026 report records a prototype from its Toolkit Workshops, a mechanical guided-plunger clay base former in four sizes, as delivered to artisans in Ghurni.",
     source: `${REPORT}, page 1 and page 4, "Prototypes with artisans" (status DELIVERED)`
   }
 };
