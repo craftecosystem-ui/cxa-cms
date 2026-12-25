@@ -271,7 +271,24 @@ function superellipse(a: number, b: number, n: number, t: number): NetworkPoint 
 
 const RING_SAMPLES = 1440;
 
-export function layoutNetwork(input: NetworkLayoutInput, name: NetworkLayoutName): NetworkLayout {
+function sharedInMiddle(input: NetworkLayoutInput): NetworkLayoutInput["areas"] {
+  if (input.areas.length < 3) return input.areas;
+  const areaOf = new Map(input.projects.map((project) => [project.id, project.areaId]));
+  const shared = new Map<string, number>();
+  for (const person of input.people) {
+    const zone = new Set(person.projectIds.map((id) => areaOf.get(id)).filter((id): id is string => id !== undefined));
+    if (zone.size < 2) continue;
+    for (const areaId of zone) shared.set(areaId, (shared.get(areaId) ?? 0) + zone.size - 1);
+  }
+  let hub = input.areas[0]!;
+  for (const area of input.areas) if ((shared.get(area.id) ?? 0) > (shared.get(hub.id) ?? 0)) hub = area;
+  const rest = input.areas.filter((area) => area !== hub);
+  const middle = Math.floor((input.areas.length - 1) / 2);
+  return [...rest.slice(0, middle), hub, ...rest.slice(middle)];
+}
+
+export function layoutNetwork(given: NetworkLayoutInput, name: NetworkLayoutName): NetworkLayout {
+  const input = name === "tall" ? { ...given, areas: sharedInMiddle(given) } : given;
   const spec = NETWORK_LAYOUTS[name];
   const { width, face, gap, bead, beadRing, margin } = spec;
   const slot = face + gap;

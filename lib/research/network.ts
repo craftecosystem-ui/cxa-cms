@@ -72,6 +72,7 @@ export interface NetworkListPerson {
 export interface NetworkListProject {
   title: NetworkText;
   href: string;
+  completed?: NetworkText;
   people: NetworkListPerson[];
 }
 
@@ -144,7 +145,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
           .where((project) => project.researchArea.some(live))
           .orderBy([(project) => project.sortOrder.asc(), (project) => project.title.asc(), (project) => project.id.asc()])
           .limit(PROJECT_LIMIT + 1)
-          .select("id", "slug", "title", "tagline", "summary", "researchAreaId")
+          .select("id", "slug", "title", "tagline", "summary", "researchAreaId", "state")
           .all(),
         db.orm.public.ProjectMember.where((member) => member.project.some(live))
           .where((member) => member.project.some((project) => project.researchArea.some(live)))
@@ -156,7 +157,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
       ]),
     [[], [], []] as [
       { id: string; slug: string; title: string; summary: string | null }[],
-      { id: string; slug: string; title: string; tagline: string | null; summary: string | null; researchAreaId: string | null }[],
+      { id: string; slug: string; title: string; tagline: string | null; summary: string | null; researchAreaId: string | null; state: string }[],
       { projectId: string; personId: string; role: string | null }[]
     ]
   );
@@ -188,6 +189,15 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
   const said = (key: MessageKey, value: string): NetworkText => {
     const lang = englishFallback(locale, key);
     return lang ? { text: value, lang, dir: rtl ? "ltr" : undefined } : { text: value };
+  };
+  const around = (template: NetworkText, slot: string, value: NetworkText): NetworkText[] => {
+    const at = template.text.indexOf(slot);
+    if (at < 0) return [template];
+    return [
+      { ...template, text: template.text.slice(0, at) },
+      value,
+      { ...template, text: template.text.slice(at + slot.length) }
+    ].filter((part) => part.text.length > 0);
   };
 
   const areaOf = new Map(areas.map(({ value, translated }) => [value.id, { row: value, translated }]));
@@ -334,18 +344,20 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     const members = (peopleOfProject.get(project.id) ?? []).filter((id) => personById.has(id));
     const title = projectTitle(project.id);
     const area = areaTitle(project.researchAreaId!);
+    const completed = project.state === "COMPLETED";
     nodes.push({
       key: nodeKey,
       kind: "project",
       href: localizeHref(`/projects/${project.slug}`, locale),
-      aria: fill(text.pair, { name: title.text, detail: area.text }),
+      aria: fill(text.pair, { name: title.text, detail: completed ? fill(text.completedIn, { area: area.text }) : area.text }),
       style: position(project.id, "project"),
-      quiet: members.length === 0
+      completed
     });
     cards[nodeKey] = {
       eyebrow: said("research.network.project", text.project),
       title,
-      lines: [area],
+      lines: completed ? [] : [area],
+      status: completed ? around(said("research.network.completedIn", text.completedIn), "{area}", area) : undefined,
       muted:
         members.length === 0
           ? undefined
@@ -492,6 +504,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
         .map((project) => ({
           title: projectTitle(project.id),
           href: localizeHref(`/projects/${project.slug}`, locale),
+          completed: project.state === "COMPLETED" ? said("research.network.legendCompleted", text.legendCompleted) : undefined,
           people: (peopleOfProject.get(project.id) ?? []).filter((id) => personById.has(id)).map(listPerson)
         }))
     })),

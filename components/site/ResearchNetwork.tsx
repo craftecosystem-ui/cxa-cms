@@ -113,6 +113,12 @@ export async function ResearchNetwork() {
                     <a href={project.href} tabIndex={-1} {...textProps(project.title)}>
                       {project.title.text}
                     </a>
+                    {project.completed ? (
+                      <>
+                        {text.separator}
+                        <span {...textProps(project.completed)}>{project.completed.text}</span>
+                      </>
+                    ) : null}
                     {project.people.length > 0 ? (
                       <ul>
                         {project.people.map((person) => (
@@ -169,6 +175,10 @@ export async function ResearchNetwork() {
           <span {...textProps(said("research.network.legendProject", text.legendProject))}>
             <i className="rn-swatch is-bead" />
             {text.legendProject}
+          </span>
+          <span {...textProps(said("research.network.legendCompleted", text.legendCompleted))}>
+            <i className="rn-swatch is-bead is-done" />
+            {text.legendCompleted}
           </span>
         </div>
         <p className="rn-hint" id={HINT_ID}>

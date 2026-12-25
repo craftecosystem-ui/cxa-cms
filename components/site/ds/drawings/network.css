@@ -188,7 +188,7 @@
     border-radius: 50%;
   }
 
-  .rn-bead.is-quiet {
+  .rn-bead.is-done {
     background: var(--rn-halo);
   }
 
@@ -380,6 +380,10 @@
     height: 10px;
     background: var(--ds-gold4);
     box-shadow: 0 0 0 2px var(--ds-card), 0 0 0 3px var(--ds-gold);
+  }
+
+  .rn-swatch.is-done {
+    background: var(--rn-halo);
   }
 
   .rn-hint {

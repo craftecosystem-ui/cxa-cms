@@ -30,7 +30,7 @@ export interface NetworkNodeView {
   aria: string;
   style: Record<string, string>;
   senior?: boolean;
-  quiet?: boolean;
+  completed?: boolean;
   team?: boolean;
 }
 
@@ -45,6 +45,7 @@ export interface NetworkCardView {
   eyebrow?: NetworkText;
   title: NetworkText;
   lines: NetworkText[];
+  status?: NetworkText[];
   muted?: NetworkText;
   action: NetworkText;
 }
@@ -271,46 +272,63 @@ export function ResearchNetworkFigure({
     const reach = anchor.offsetHeight / 2 + 12;
     const cardWidth = element.offsetWidth;
     const cardHeight = element.offsetHeight;
-    const keep: { x: number; y: number; w: number; h: number; weight: number }[] = [];
-    const boxOf = (node: HTMLElement, weight: number) => {
+    type Box = { x: number; y: number; w: number; h: number; weight: number };
+    const keep: Box[] = [];
+    const titles: Box[] = [];
+    const boxOf = (node: HTMLElement, weight: number): Box => {
       const w = node.offsetWidth;
       const h = node.offsetHeight;
       const translated = node.classList.contains("rn-alabel");
-      keep.push({ x: node.offsetLeft - w / 2, y: translated ? node.offsetTop : node.offsetTop - h / 2, w, h, weight });
+      return { x: node.offsetLeft - w / 2, y: translated ? node.offsetTop : node.offsetTop - h / 2, w, h, weight };
     };
-    const weightOf = (key: string) => (key === active ? 60 : key.startsWith("f") ? 3 : key.startsWith("p") ? 1.5 : 1.2);
+    const weightOf = (key: string) => (key === active ? 60 : key.startsWith("f") ? 3 : key.startsWith("p") ? 1.5 : 8);
+    const homes: { x: number; y: number }[] = [];
     for (const key of lit ?? []) {
       const node = nodeRefs.current.get(key);
-      if (node) boxOf(node, weightOf(key));
+      if (!node) continue;
+      keep.push(boxOf(node, weightOf(key)));
+      if (key.startsWith("a")) homes.push({ x: node.offsetLeft, y: node.offsetTop });
     }
-    canvas.querySelectorAll<HTMLElement>(".rn-alabel[data-lit]").forEach((node) => boxOf(node, 4));
+    canvas.querySelectorAll<HTMLElement>(".rn-alabel[data-lit]").forEach((node) => titles.push(boxOf(node, 1)));
+    const home = homes.length > 0 ? { x: homes.reduce((sum, point) => sum + point.x, 0) / homes.length, y: homes.reduce((sum, point) => sum + point.y, 0) / homes.length } : { x: cx, y: cy + 1 };
+    const awayLength = Math.hypot(cx - home.x, cy - home.y);
+    const away = awayLength < 1 ? { x: 0, y: -1 } : { x: (cx - home.x) / awayLength, y: (cy - home.y) / awayLength };
+    const side = rtl ? -1 : 1;
     const clampX = (value: number) => Math.min(Math.max(value, 4), Math.max(4, width - cardWidth - 4));
     const clampY = (value: number) => Math.min(Math.max(value, 0), Math.max(0, height - cardHeight));
-    const options = [0, 64].flatMap((extra) => {
+    const options = [0, 64, 128].flatMap((extra) => {
       const far = reach + extra;
       const near = far * 0.72;
+      const after = (offset: number) => (side > 0 ? cx + offset : cx - offset - cardWidth);
+      const before = (offset: number) => (side > 0 ? cx - offset - cardWidth : cx + offset);
       return [
         { left: clampX(cx - cardWidth / 2), top: cy - far - cardHeight },
         { left: clampX(cx - cardWidth / 2), top: cy + far },
-        { left: cx + far, top: clampY(cy - cardHeight / 2) },
-        { left: cx - far - cardWidth, top: clampY(cy - cardHeight / 2) },
-        { left: cx + near, top: cy - near - cardHeight },
-        { left: cx - near - cardWidth, top: cy - near - cardHeight },
-        { left: cx + near, top: cy + near },
-        { left: cx - near - cardWidth, top: cy + near }
+        { left: after(far), top: clampY(cy - cardHeight / 2) },
+        { left: before(far), top: clampY(cy - cardHeight / 2) },
+        { left: after(near), top: cy - near - cardHeight },
+        { left: before(near), top: cy - near - cardHeight },
+        { left: after(near), top: cy + near },
+        { left: before(near), top: cy + near }
       ].map((option) => ({ ...option, extra }));
     });
+    const overlap = (option: { left: number; top: number }, box: Box) =>
+      Math.max(0, Math.min(option.left + cardWidth, box.x + box.w) - Math.max(option.left, box.x)) *
+      Math.max(0, Math.min(option.top + cardHeight, box.y + box.h) - Math.max(option.top, box.y));
     let best = options[0]!;
     let bestCost = Number.POSITIVE_INFINITY;
     options.forEach((option, index) => {
       const outside =
         Math.max(0, -option.left) + Math.max(0, option.left + cardWidth - width) + Math.max(0, -option.top) + Math.max(0, option.top + cardHeight - height);
-      let cost = outside * 400 + index + option.extra * 0.6;
-      for (const box of keep) {
-        const ox = Math.max(0, Math.min(option.left + cardWidth, box.x + box.w) - Math.max(option.left, box.x));
-        const oy = Math.max(0, Math.min(option.top + cardHeight, box.y + box.h) - Math.max(option.top, box.y));
-        cost += (ox * oy * box.weight) / 100;
+      const dx = option.left + cardWidth / 2 - cx;
+      const dy = option.top + cardHeight / 2 - cy;
+      const toward = 1 - (dx * away.x + dy * away.y) / Math.max(1, Math.hypot(dx, dy));
+      let cost = outside * 400 + toward * 60 + index * 0.25 + option.extra * 0.6;
+      for (const box of titles) {
+        const covered = overlap(option, box);
+        if (covered > 0) cost += 100000 + covered;
       }
+      for (const box of keep) cost += (overlap(option, box) * box.weight) / 100;
       if (cost < bestCost) {
         bestCost = cost;
         best = option;
@@ -319,7 +337,7 @@ export function ResearchNetworkFigure({
     element.style.left = `${Math.round(clampX(best.left))}px`;
     element.style.top = `${Math.round(clampY(best.top))}px`;
     element.style.visibility = "visible";
-  }, [active, mode, lit]);
+  }, [active, mode, lit, rtl]);
 
   const focusKey = (key: string) => {
     setStopKey(key);
@@ -425,7 +443,7 @@ export function ResearchNetworkFigure({
             node.kind === "area"
               ? "rn-n rn-area"
               : node.kind === "project"
-                ? `rn-n rn-bead${node.quiet ? " is-quiet" : ""}`
+                ? `rn-n rn-bead${node.completed ? " is-done" : ""}`
                 : `rn-n rn-face${node.senior ? " is-senior" : ""}${node.team ? " is-team" : ""}`;
           return (
             <a
@@ -478,6 +496,15 @@ export function ResearchNetworkFigure({
             <span className="rn-card-title" {...textProps(card.title)}>
               {card.title.text}
             </span>
+            {card.status ? (
+              <span className="rn-card-line">
+                {card.status.map((part, index) => (
+                  <span key={index} {...textProps(part)}>
+                    {part.text}
+                  </span>
+                ))}
+              </span>
+            ) : null}
             {card.lines.map((line, index) => (
               <span key={index} className="rn-card-line" {...textProps(line)}>
                 {line.text}
