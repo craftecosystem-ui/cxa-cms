@@ -84,6 +84,8 @@ import { as as peopleAs } from "@/lib/i18n/messages/people/as";
 import { as as researchAs } from "@/lib/i18n/messages/research/as";
 import { as as sharedAs } from "@/lib/i18n/messages/shared/as";
 import { as as drawingsAs } from "@/lib/i18n/messages/drawings/as";
+import { as as projectsAs } from "@/lib/i18n/messages/projects/as";
+import { as as publicationsAs } from "@/lib/i18n/messages/publications/as";
 import { or as aboutOr } from "@/lib/i18n/messages/about/or";
 import { or as chromeOr } from "@/lib/i18n/messages/chrome/or";
 import { or as commonOr } from "@/lib/i18n/messages/common/or";
@@ -97,6 +99,8 @@ import { or as peopleOr } from "@/lib/i18n/messages/people/or";
 import { or as researchOr } from "@/lib/i18n/messages/research/or";
 import { or as sharedOr } from "@/lib/i18n/messages/shared/or";
 import { or as drawingsOr } from "@/lib/i18n/messages/drawings/or";
+import { or as projectsOr } from "@/lib/i18n/messages/projects/or";
+import { or as publicationsOr } from "@/lib/i18n/messages/publications/or";
 import { mni as aboutMni } from "@/lib/i18n/messages/about/mni";
 import { mni as chromeMni } from "@/lib/i18n/messages/chrome/mni";
 import { mni as commonMni } from "@/lib/i18n/messages/common/mni";
@@ -235,6 +239,8 @@ import { gu as peopleGu } from "@/lib/i18n/messages/people/gu";
 import { gu as researchGu } from "@/lib/i18n/messages/research/gu";
 import { gu as sharedGu } from "@/lib/i18n/messages/shared/gu";
 import { gu as drawingsGu } from "@/lib/i18n/messages/drawings/gu";
+import { gu as projectsGu } from "@/lib/i18n/messages/projects/gu";
+import { gu as publicationsGu } from "@/lib/i18n/messages/publications/gu";
 import { mai as aboutMai } from "@/lib/i18n/messages/about/mai";
 import { mai as chromeMai } from "@/lib/i18n/messages/chrome/mai";
 import { mai as commonMai } from "@/lib/i18n/messages/common/mai";
@@ -499,7 +505,9 @@ const CATALOGUES = {
     people: peopleGu,
     research: researchGu,
     shared: sharedGu,
-    drawings: drawingsGu
+    drawings: drawingsGu,
+    projects: projectsGu,
+    publications: publicationsGu
   },
   mai: {
     about: aboutMai,
@@ -679,7 +687,9 @@ const CATALOGUES = {
     people: peopleAs,
     research: researchAs,
     shared: sharedAs,
-    drawings: drawingsAs
+    drawings: drawingsAs,
+    projects: projectsAs,
+    publications: publicationsAs
   },
   or: {
     about: aboutOr,
@@ -694,7 +704,9 @@ const CATALOGUES = {
     people: peopleOr,
     research: researchOr,
     shared: sharedOr,
-    drawings: drawingsOr
+    drawings: drawingsOr,
+    projects: projectsOr,
+    publications: publicationsOr
   },
   mni: {
     about: aboutMni,

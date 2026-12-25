@@ -36,5 +36,37 @@ export const as: Translation<typeof en> = {
     emptyFilteredText: "চুটি শব্দেৰে সন্ধান কৰি চাওক, বা সম্পূৰ্ণ নিৰ্দেশিকা চাবলৈ ফিল্টাৰবোৰ আঁতৰাওক।",
     empty: "এতিয়ালৈকে কোনো প্ৰ’ফাইল প্ৰকাশ কৰা হোৱা নাই",
     emptyText: "প্ৰ’ফাইল প্ৰকাশ হোৱাৰ লগে লগে ব্যক্তিসকল ইয়াত দেখা যাব।"
+  },
+  person: {
+    notFound: "প্ৰ’ফাইল পোৱা নগ’ল",
+    notFoundText: "এই প্ৰ’ফাইলটো উপলব্ধ নহয়।",
+    portrait: "{name}-ৰ প্ৰতিকৃতি",
+    contacts: "{name}-ৰ যোগাযোগ আৰু প্ৰ’ফাইল",
+    email: "{name}-লৈ ইমেইল পঠিয়াওক",
+    phone: "{name}-লৈ টেলিফোন কৰক",
+    website: "{name}-ৰ ব্যক্তিগত ৱেবছাইট",
+    linkedin: "{name}-ৰ LinkedIn প্ৰ’ফাইল",
+    scholar: "{name}-ৰ Google Scholar প্ৰ’ফাইল",
+    orcid: "{name}-ৰ ORCID অভিলেখ",
+    github: "{name}-ৰ GitHub প্ৰ’ফাইল",
+    biography: "জীৱনী",
+    interests: "গৱেষণাৰ আগ্ৰহ",
+    publications: "প্ৰকাশন",
+    publicationsCount: {
+      one: "{count}টা প্ৰকাশন, য’ত {name} এগৰাকী লেখক।",
+      other: "{count}টা প্ৰকাশন, য’ত {name} এগৰাকী লেখক।"
+    },
+    publicationsAll: "প্ৰকাশনৰ সূচীত সকলো {count}টা",
+    publicationsShown: "এই তালিকাত {count}টাৰ ভিতৰত আটাইতকৈ শেহতীয়া {shown}টা দেখুওৱা হৈছে।",
+    publicationsEvery: "{name}-ৰ সকলো প্ৰকাশন চাওক",
+    view: "চাওক",
+    viewFor: "প্ৰকাশন: {title}",
+    projects: "প্ৰকল্প",
+    projectsCount: { one: "{count}টা প্ৰকল্প, য’ত {name} কৰ্মৰত।", other: "{count}টা প্ৰকল্প, য’ত {name} কৰ্মৰত।" },
+    projectsShown: "{count}টা প্ৰকল্পৰ ভিতৰত {shown}টা দেখুওৱা হৈছে।",
+    projectsEvery: "সকলো প্ৰকল্প চাওক",
+    talks: "বক্তৃতা আৰু অনুষ্ঠান",
+    talksText: "যিবোৰ অনুষ্ঠানত {name} বক্তা আছিল।",
+    talksShown: "{count}টা অনুষ্ঠানৰ ভিতৰত আটাইতকৈ শেহতীয়া {shown}টা দেখুওৱা হৈছে।"
   }
 };
