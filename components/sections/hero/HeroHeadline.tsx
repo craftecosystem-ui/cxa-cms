@@ -75,6 +75,7 @@ export interface HeroHeadlineProps {
   accent: string;
   /** The type scale, the colour and any top margin. The heading has no size of its own. */
   className?: string;
+  dir?: "rtl";
 }
 
 interface HeadlineWord {
@@ -123,7 +124,7 @@ const HOUSE_EASE = "expo.out";
 /** How long a client mount keeps its words hidden waiting for GSAP before it shows them unanimated. */
 const GSAP_WAIT_MS = 400;
 
-export function HeroHeadline({ headline, accent, className }: HeroHeadlineProps) {
+export function HeroHeadline({ headline, accent, className, dir }: HeroHeadlineProps) {
   const reduce = useReducedMotionPreference();
   const hydrated = useHydrated();
   const [arrivedAsHtml] = useState(() => !hydrated);
@@ -217,7 +218,7 @@ export function HeroHeadline({ headline, accent, className }: HeroHeadlineProps)
   if (words.length === 0) return null;
 
   return (
-    <h1 ref={headingRef} className={className}>
+    <h1 ref={headingRef} className={className} dir={dir}>
       {words.map((word, index) => (
         <Fragment key={`${index}-${word.text}`}>
           {/*

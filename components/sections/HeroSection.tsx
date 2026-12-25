@@ -114,7 +114,7 @@ import { useHydrated } from "@/lib/client/useHydrated";
 import { craftSheet, type CraftSheet } from "@/lib/media/craft-sheets";
 import { HERO_PLATES } from "@/lib/media/hero-plates";
 import { fill } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { pictureFromMap } from "@/lib/media/screens";
 import { pickVariant, publicObjectUrl } from "@/lib/media/url";
@@ -173,6 +173,7 @@ export interface HeroSectionProps {
   strings?: HeroStrings;
   /** The block's language: the page's when the block is translated, English otherwise. */
   locale?: Locale;
+  pageDir?: "rtl";
 }
 
 /** `story` is there only for a hero that invites to the story; the invitation reads English without it. */
@@ -213,6 +214,8 @@ function PicturedCaption({
 
 type Backdrop = HeroSectionData["backgroundKind"];
 type Alignment = HeroSectionData["alignment"];
+
+const MIRRORED: Record<Alignment, Alignment> = { left: "right", center: "center", right: "left" };
 
 /**
  * Complete literal class strings for every alignment, never built by concatenation — a class assembled
@@ -473,7 +476,8 @@ export function HeroSection({
   resolved,
   figures = [],
   strings = ENGLISH_HERO,
-  locale = DEFAULT_LOCALE
+  locale = DEFAULT_LOCALE,
+  pageDir
 }: HeroSectionProps) {
   const reduce = useReducedMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
@@ -523,7 +527,8 @@ export function HeroSection({
   const backdrop = resolveBackdrop(data.backgroundKind, asset);
   /** The editor has given us a picture, so the Centre's own photography stands down. */
   const editorial = backdrop === "image" || backdrop === "video";
-  const align = data.alignment;
+  const align = pageDir === "rtl" ? MIRRORED[data.alignment] : data.alignment;
+  const wordsDir = pageDir === "rtl" && isRtl(locale) ? ("rtl" as const) : undefined;
 
   /**
    * The curated plates, or nothing.
@@ -740,7 +745,7 @@ export function HeroSection({
         bottomPadding
       )}
     >
-      <div className="shell relative">
+      <div className="shell relative" dir={pageDir ? "ltr" : undefined}>
         <div
           className={cn(
             plates
@@ -776,7 +781,7 @@ export function HeroSection({
                     photograph, where letters set tight read as a smudge rather than as a line. No `!`
                     on either: a utility already beats a `@layer components` recipe whatever order the
                     class string puts them in (contract §5). */}
-                <span className="eyebrow tracking-[0.2em] text-gold-300">{eyebrow}</span>
+                <span className="eyebrow tracking-[0.2em] text-gold-300" dir={wordsDir}>{eyebrow}</span>
               </motion.p>
             ) : null}
 
@@ -792,6 +797,7 @@ export function HeroSection({
             <HeroHeadline
               headline={data.headline}
               accent={data.headlineAccent}
+              dir={wordsDir}
               className={cn(
                 data.headline.length > LONG_HEADLINE_CHARS
                   ? plates
@@ -813,6 +819,7 @@ export function HeroSection({
                 data-reveal=""
                 variants={riseItem(reduce)}
                 className="mt-6 max-w-[54ch] text-lg leading-relaxed text-white/80 sm:text-xl md:text-[1.3125rem] sm:leading-7"
+                dir={wordsDir}
               >
                 {data.body}
               </motion.p>
@@ -829,6 +836,7 @@ export function HeroSection({
                     href={primary.href}
                     icon={ArrowRight}
                     iconPosition="end"
+                    dir={wordsDir}
                     // The purple fill has nothing to sit against on this ground, so the action inverts.
                     // `!` because `cn()` is a plain join and one utility cannot beat another on source
                     // order alone (contract §5).
@@ -842,6 +850,7 @@ export function HeroSection({
                   <LinkButton
                     href={secondary.href}
                     variant="secondary"
+                    dir={wordsDir}
                     className="border-white/40! bg-transparent! text-white! hover:border-white! hover:bg-white/10!"
                   >
                     {secondary.label}
@@ -859,7 +868,7 @@ export function HeroSection({
                 homepage's — carries it; the story's chunk itself is loaded by the button, not by
                 this section (see StoryInvite).
               */
-              <motion.div data-reveal="" variants={riseItem(reduce)} className="mt-6">
+              <motion.div data-reveal="" variants={riseItem(reduce)} className="mt-6" dir={wordsDir}>
                 <StoryInvite {...(strings.story ? { words: strings.story, locale } : {})} />
               </motion.div>
             ) : null}
@@ -891,7 +900,7 @@ export function HeroSection({
                 {visibleFigures.map((figure, index) => (
                   // Two figures can legitimately share a label on a page that shows the same count for
                   // two regions, so the index is part of the key.
-                  <li key={`${index}-${figure.label}`}>
+                  <li key={`${index}-${figure.label}`} dir={wordsDir}>
                     <HeroStat
                       value={figure.value}
                       label={figure.label}
@@ -917,7 +926,7 @@ export function HeroSection({
               being sent anyway.
             */}
             {plates ? (
-              <motion.p data-reveal="" variants={riseItem(reduce)} className="mt-12 hidden lg:block">
+              <motion.p data-reveal="" variants={riseItem(reduce)} className="mt-12 hidden lg:block" dir={wordsDir}>
                 <PicturedCaption principal={plates.principal} inset={plates.inset} strings={strings} />
               </motion.p>
             ) : null}
@@ -944,6 +953,7 @@ export function HeroSection({
               initial={entrance}
               animate="visible"
               className="mt-8 lg:hidden"
+              dir={wordsDir}
             >
               <PicturedCaption principal={plates.principal} inset={plates.inset} strings={strings} />
             </motion.p>
