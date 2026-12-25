@@ -653,17 +653,20 @@ job changes the subject, and the role then refuses it.
       Workshops, their photographs, the Dabu craft and the copy pass. The photographs are not in the
       repository; `<folder>` is where they were handed over.
    3. `npx tsx scripts/content-2026-12-25-about-copy.ts`: the About page's copy.
-   4. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations of the English the first three
-      leave. Run earlier, it would translate English that is about to change, and those rows would never
-      be shown.
-   5. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
+   4. The research areas' copy, from the redesign: its script goes here, after the About copy.
+   5. The research network's projects and members: its script goes here, before the translations.
+   6. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
+      script**: it translates the English every step above leaves, and run earlier it would translate
+      English that is about to change, rows that would never be shown.
+   7. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
       shows both jobs scheduled and answering 2xx.
 
-   The fix, workshops and translation scripts preview every change they would make (`WOULD …`). A
-   record already in its new state is counted as `done` in the closing tally (`records: {…}`, or
-   `strings: {…}` for the translations), so a second run, or an `--apply` after an interrupted one,
-   writes nothing it already wrote. A record edited since a script was written is reported (`SKIPPED`,
-   counted as `conflict`) and left alone.
+   Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
+   without `--apply`. A record already in its new state is counted as `done` in the closing tally
+   (`records: {…}`, or `strings: {…}` for the translations), so a second run, or an `--apply` after an
+   interrupted one, writes nothing it already wrote. A record edited since a script was written is
+   reported (`SKIPPED`, counted as `conflict`) and left alone. A script added to this list must behave
+   the same way.
 
 The site stays up and unchanged the whole time before step 2. The previous release runs on Prisma 7,
 which never reads the `prisma` schema, and this release's Prisma 7 migrations only add to the
