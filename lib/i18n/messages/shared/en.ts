@@ -245,5 +245,12 @@ export const en = {
   // The overflow chip at the end of a shortened list of tags.
   tagList: {
     more: "+{count} more"
+  },
+  listing: {
+    apply: "Apply",
+    pages: "Pages",
+    previous: "Previous",
+    next: "Next",
+    page: "Page {page}"
   }
 };
