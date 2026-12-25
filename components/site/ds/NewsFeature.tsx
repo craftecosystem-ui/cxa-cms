@@ -23,6 +23,8 @@ export interface NewsCardData {
   cover: MediaLike | null;
   picture: Picture | null;
   author: { name: string; avatar: MediaLike | null } | null;
+  /** The article's title and line are English: no translation into the page's language. */
+  english: boolean;
 }
 
 export interface NewsFeatureProps {
@@ -45,7 +47,8 @@ export function newsDate(locale: Locale, date: Date): string {
 
 export function NewsFeature({ post, locale, big = false, priority = false }: NewsFeatureProps) {
   const text = getMessages().news;
-  const record = voiceOf(locale, true);
+  const record = voiceOf(locale, post.english);
+  const names = voiceOf(locale, true);
   const titleId = `news-${post.slug}`;
   const line = post.line ? truncateWords(post.line, big ? LINE_LIMIT.big : LINE_LIMIT.small) : null;
 
@@ -75,7 +78,7 @@ export function NewsFeature({ post, locale, big = false, priority = false }: New
         {post.category || post.date || post.minutes !== null ? (
           <span className="ds-row ds-g8 ds-wrapr">
             {post.category ? (
-              <span className="ds-badge" {...record}>
+              <span className="ds-badge" {...names}>
                 {post.category.name}
               </span>
             ) : null}
@@ -105,7 +108,7 @@ export function NewsFeature({ post, locale, big = false, priority = false }: New
                 <MediaImage media={post.author.avatar} alt="" aspect="none" rounded="none" sizes="36px" className="h-full w-full" />
               </span>
             ) : null}
-            <span className="ds-meta" {...record}>
+            <span className="ds-meta" {...names}>
               {post.author.name}
             </span>
           </span>

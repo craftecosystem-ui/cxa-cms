@@ -28,8 +28,13 @@ import { CardGrid } from "@/components/site/CardGrid";
 import { EntityCard } from "@/components/site/EntityCard";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
-import { messagesFor } from "@/lib/i18n/messages";
+import { newsDate } from "@/components/site/ds/NewsFeature";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { fill, plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
+import { englishFallback, messagesFor } from "@/lib/i18n/messages";
+import { voiceOf } from "@/lib/i18n/voice";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { pickShowcase, type PostRow, type ResolvedSectionData } from "@/lib/sections/resolve";
 import type { NewsShowcaseSectionData } from "@/lib/sections/schema";
@@ -51,13 +56,6 @@ export interface NewsShowcaseSectionProps {
 
 /** Below this, "feature" has nothing to be featured against. See the header. */
 const FEATURE_MINIMUM = 3;
-
-const DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC"
-});
 
 /**
  * The date a reader should see.
@@ -89,21 +87,25 @@ function coverPicture(post: PostRow, resolved: ResolvedSectionData | undefined):
   );
 }
 
-function PostMeta({ post }: { post: PostRow }) {
+function PostMeta({ post, locale }: { post: PostRow; locale: Locale }) {
   const date = publishedOn(post);
   return (
     <>
       {date ? (
         // A machine-readable date beside the human one, so a reader's tooling and a search engine
         // read the same day the page shows.
-        <time dateTime={date.toISOString()}>{DATE_FORMAT.format(date)}</time>
+        <time dateTime={date.toISOString()}>{newsDate(locale, date)}</time>
       ) : null}
-      {post.readingMinutes ? <span>{post.readingMinutes} min read</span> : null}
+      {post.readingMinutes ? (
+        <span lang={englishFallback(locale, "news.minutes")}>
+          {plural(locale, messagesFor(locale).news.minutes, post.readingMinutes)}
+        </span>
+      ) : null}
     </>
   );
 }
 
-export function NewsShowcaseSection({
+export async function NewsShowcaseSection({
   data,
   section,
   resolved,
@@ -113,11 +115,18 @@ export function NewsShowcaseSection({
   locale = DEFAULT_LOCALE
 }: NewsShowcaseSectionProps) {
   const text = messagesFor(locale).shared.blocks;
-  const { rows, total: matched } = pickShowcase(resolved?.news, section.id, {
+  const { rows: englishRows, total: matched } = pickShowcase(resolved?.news, section.id, {
     rows: given,
     total: givenTotal,
     droppedIds: givenDropped
   });
+  const translated = await translateRecords(locale, englishRows, RECORD_FIELDS.post);
+  const names = voiceOf(locale, true);
+  const rows = englishRows.map((english, index) => {
+    const row = translated[index];
+    return { ...(row?.value ?? english), voice: voiceOf(locale, row ? !row.translated : false) };
+  });
+  const hrefOf = (post: PostRow) => localizeHref(`/news/${post.slug}`, locale);
 
   const heading = data.heading.trim();
   const eyebrow = data.eyebrow.trim();
@@ -163,20 +172,22 @@ export function NewsShowcaseSection({
             <div className="grid gap-6 lg:grid-cols-2">
               <Reveal className="h-full">
                 <EntityCard
-                  href={`/news/${lead.slug}`}
+                  href={hrefOf(lead)}
                   media={lead.cover}
                   picture={coverPicture(lead, resolved)}
                   variant="cover"
                   aspect="16 / 9"
                   sizes="(min-width: 1024px) 50vw, 100vw"
-                  eyebrow={lead.category?.name ?? undefined}
-                  title={lead.title}
+                  eyebrow={lead.category ? <span {...names}>{lead.category.name}</span> : undefined}
+                  title={<span {...lead.voice}>{lead.title}</span>}
                   description={
-                    lead.excerpt?.trim()
-                      ? truncateWords(lead.excerpt, 260)
-                      : (lead.subtitle ?? undefined)
+                    lead.excerpt?.trim() || lead.subtitle?.trim() ? (
+                      <span {...lead.voice}>
+                        {lead.excerpt?.trim() ? truncateWords(lead.excerpt, 260) : lead.subtitle}
+                      </span>
+                    ) : undefined
                   }
-                  meta={<PostMeta post={lead} />}
+                  meta={<PostMeta post={lead} locale={locale} />}
                 />
               </Reveal>
 
@@ -187,13 +198,13 @@ export function NewsShowcaseSection({
                 {rest.map((post, index) => (
                   <AnimatedListItem key={post.id} index={index}>
                     <EntityCard
-                      href={`/news/${post.slug}`}
+                      href={hrefOf(post)}
                       media={post.cover}
                       picture={coverPicture(post, resolved)}
                       variant="compact"
-                      eyebrow={post.category?.name ?? undefined}
-                      title={post.title}
-                      meta={<PostMeta post={post} />}
+                      eyebrow={post.category ? <span {...names}>{post.category.name}</span> : undefined}
+                      title={<span {...post.voice}>{post.title}</span>}
+                      meta={<PostMeta post={post} locale={locale} />}
                     />
                   </AnimatedListItem>
                 ))}
@@ -205,19 +216,20 @@ export function NewsShowcaseSection({
                 <AnimatedListItem key={post.id} index={index} className="py-5">
                   <h3 className="display-title text-balance text-lg leading-snug">
                     <Link
-                      href={`/news/${post.slug}`}
+                      href={hrefOf(post)}
                       className="transition-colors hover:text-purple-700"
+                      {...post.voice}
                     >
                       {post.title}
                     </Link>
                   </h3>
                   {post.excerpt?.trim() ? (
-                    <p className="prose-measure mt-1.5 text-sm leading-relaxed text-ink-500">
+                    <p className="prose-measure mt-1.5 text-sm leading-relaxed text-ink-500" {...post.voice}>
                       {truncateWords(post.excerpt, 200)}
                     </p>
                   ) : null}
                   <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
-                    <PostMeta post={post} />
+                    <PostMeta post={post} locale={locale} />
                   </p>
                 </AnimatedListItem>
               ))}
@@ -227,21 +239,21 @@ export function NewsShowcaseSection({
               {rows.map((post) => (
                 <EntityCard
                   key={post.id}
-                  href={`/news/${post.slug}`}
+                  href={hrefOf(post)}
                   media={post.cover}
                   picture={coverPicture(post, resolved)}
                   variant="cover"
-                  eyebrow={post.category?.name ?? undefined}
-                  title={post.title}
-                  description={post.excerpt?.trim() ? truncateWords(post.excerpt, 180) : undefined}
-                  meta={<PostMeta post={post} />}
+                  eyebrow={post.category ? <span {...names}>{post.category.name}</span> : undefined}
+                  title={<span {...post.voice}>{post.title}</span>}
+                  description={post.excerpt?.trim() ? <span {...post.voice}>{truncateWords(post.excerpt, 180)}</span> : undefined}
+                  meta={<PostMeta post={post} locale={locale} />}
                 />
               ))}
             </CardGrid>
           )}
         </div>
 
-        <ShowcaseNote hidden={hidden} matched={matched} link={link} />
+        <ShowcaseNote hidden={hidden} matched={matched} link={link} note={text.newsNote} />
 
         {/* The CTA's one copy when the heading is off screen — see the note beside `SectionHeading`. */}
         {!heading && link ? (
@@ -260,11 +272,13 @@ export function NewsShowcaseSection({
 function ShowcaseNote({
   hidden,
   matched,
-  link
+  link,
+  note
 }: {
   hidden: number;
   matched: number;
   link?: { href: string; label: string };
+  note: string;
 }) {
   if (hidden === 0) return null;
 
@@ -272,7 +286,7 @@ function ShowcaseNote({
     <p className="mt-8 text-sm text-ink-500">
       {hidden > 0 ? (
         <>
-          Showing {matched - hidden} of {matched} news items.{" "}
+          {fill(note, { shown: matched - hidden, matched })}{" "}
           {link ? (
             <Link href={link.href} className="font-medium text-purple-700 hover:text-purple-800">
               {link.label}

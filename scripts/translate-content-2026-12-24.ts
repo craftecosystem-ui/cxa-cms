@@ -67,6 +67,7 @@ import {
   type SourceKind
 } from "../lib/i18n/content";
 import { descriptionSources, readDescription } from "../lib/i18n/descriptions";
+import { POST_PAGE_FIELDS } from "../lib/i18n/fields";
 import { LANGUAGES, TRANSLATED_PAGES, type LanguageCode, type PrefixedLocale } from "../lib/i18n/locales";
 import { fromParagraphMarkup, hasMarkup, paragraphMarkup, sameMarkup } from "../lib/i18n/paragraphs";
 import { sectionStrings } from "../lib/i18n/sections";
@@ -4182,6 +4183,19 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     const roles: Unit = { name: `project ${project.slug} (team roles)`, hashes: [] };
     for (const member of project.members) addText(roles, member.role, `project ${project.slug} role`);
     close(roles);
+  }
+  for (const post of await db.orm.public.Post.where(LIVE)
+    .orderBy((row) => row.slug.asc())
+    .select("slug", "title", "subtitle", "excerpt", "seoTitle", "seoDescription", "body", "mdx")
+    .include("cover", (cover) => cover.select("caption"))
+    .all()) {
+    const unit: Unit = { name: `news ${post.slug}`, hashes: [] };
+    for (const field of POST_PAGE_FIELDS) addText(unit, post[field], `news ${post.slug} ${field}`);
+    close(unit);
+    if (!post.mdx?.trim()) describe(`news ${post.slug}`, post.body);
+    const caption: Unit = { name: `news ${post.slug} (cover caption)`, hashes: [] };
+    addText(caption, post.cover?.caption, `news ${post.slug} cover caption`);
+    close(caption);
   }
   for (const craft of await db.orm.public.Craft.where(LIVE)
     .orderBy((row) => row.name.asc())

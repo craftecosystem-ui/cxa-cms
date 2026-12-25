@@ -15,6 +15,7 @@ import { sectionStrings } from "@/lib/i18n/sections";
 import { parseSectionData } from "@/lib/sections/schema";
 import { sectionLabel } from "@/lib/sections/registry";
 import { getSettings } from "@/lib/settings/service";
+import { ARTICLE_ORDER } from "@/components/site/ArticleMeta";
 import { HelpText } from "@/components/studio/HelpText";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import {
@@ -116,7 +117,7 @@ export default async function StudioTranslationsPage({
   const translatedSlugs = TRANSLATED_PAGES.map((path) => (path === "/" ? "" : path.slice(1)));
 
   const now = new Date();
-  const [settings, navigation, announcements, pages, people, areas, projects, crafts, regions, focusRow] = await Promise.all([
+  const [settings, navigation, announcements, pages, people, areas, projects, posts, crafts, regions, focusRow] = await Promise.all([
     getSettings(),
     db.orm.public.NavigationItem.where({ isVisible: true })
       .orderBy([(item) => item.location.asc(), (item) => item.position.asc(), (item) => item.label.asc()])
@@ -148,6 +149,11 @@ export default async function StudioTranslationsPage({
     db.orm.public.Project.where(liveStatusWhere())
       .orderBy([(project) => project.sortOrder.asc(), (project) => project.title.asc()])
       .select("title", "tagline", "summary", "body")
+      .all(),
+    db.orm.public.Post.where(livePublishable(now))
+      .orderBy(ARTICLE_ORDER)
+      .select("title", "subtitle", "excerpt", "seoTitle", "seoDescription", "body", "mdx")
+      .include("cover", (cover) => cover.select("caption"))
       .all(),
     db.orm.public.Craft.where(liveStatusWhere())
       .orderBy((craft) => craft.name.asc())
@@ -275,6 +281,24 @@ export default async function StudioTranslationsPage({
     description:
       "A project's card shows in a language once its title, tagline and summary are all translated into it; its page's description follows once the description is translated too.",
     sections: [{ heading: null, anchor: null, rows: projectRows.rows }]
+  });
+
+  const newsRows = new RowCollector("news", false);
+  for (const post of posts) {
+    newsRows.add(`${post.title} · Title`, "TEXT", post.title);
+    newsRows.add(`${post.title} · Subtitle`, "TEXT", post.subtitle);
+    newsRows.add(`${post.title} · Excerpt`, "TEXT", post.excerpt);
+    newsRows.add(`${post.title} · Search title`, "TEXT", post.seoTitle);
+    newsRows.add(`${post.title} · Search description`, "TEXT", post.seoDescription);
+    if (!post.mdx?.trim()) newsRows.addDescription(post.title, post.body);
+    newsRows.add(`${post.title} · Cover caption`, "TEXT", post.cover?.caption);
+  }
+  groups.push({
+    id: "news",
+    title: "News",
+    description:
+      "An article's card shows in a language once its title, subtitle and excerpt are all translated into it, and its page's search and share wording once its search title and description are too. Its text follows once the text is translated. An article written in MDX stays in English.",
+    sections: [{ heading: null, anchor: null, rows: newsRows.rows }]
   });
 
   const craftRows = new RowCollector("crafts", false);

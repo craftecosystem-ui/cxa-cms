@@ -16,8 +16,10 @@ import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
 import { ATOM_MEDIA_TYPE, FEED_PATHS, RSS_MEDIA_TYPE } from "@/lib/feed";
+import { translateRecords } from "@/lib/i18n/content";
+import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount, plural } from "@/lib/i18n/format";
-import { localizeHref } from "@/lib/i18n/locales";
+import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { voiceOf } from "@/lib/i18n/voice";
@@ -93,24 +95,31 @@ function hrefOf(scope: NewsScope, page: number, override: Partial<Record<"catego
   return query.length > 0 ? `${basePath(scope)}?${query}` : basePath(scope);
 }
 
-async function cardsOf(rows: readonly NewsRow[]): Promise<NewsCardData[]> {
-  const alternates = await framingAssets(...rows.map(articleCoverFraming));
+async function cardsOf(locale: Locale, rows: readonly NewsRow[]): Promise<NewsCardData[]> {
+  const [alternates, shown] = await Promise.all([
+    framingAssets(...rows.map(articleCoverFraming)),
+    translateRecords(locale, rows, RECORD_FIELDS.post)
+  ]);
   const assets = rows.reduce<Record<string, MediaLike | undefined>>(
     (into, row) => withBaseAsset(into, row.coverId, row.cover),
     alternates
   );
-  return rows.map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    title: row.title,
-    line: row.excerpt?.trim() || row.subtitle?.trim() || null,
-    category: row.category ?? null,
-    date: articlePublishedOn(row),
-    minutes: articleReadingMinutes(row),
-    cover: row.cover ?? null,
-    picture: pictureFromMap(row.coverId, articleCoverFraming(row), assets),
-    author: row.author ? { name: row.author.name, avatar: row.author.avatar ?? null } : null
-  }));
+  return rows.map((english, index) => {
+    const { value: row, translated } = shown[index] ?? { value: english, translated: false };
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      line: row.excerpt?.trim() || row.subtitle?.trim() || null,
+      english: !translated,
+      category: row.category ?? null,
+      date: articlePublishedOn(row),
+      minutes: articleReadingMinutes(row),
+      cover: row.cover ?? null,
+      picture: pictureFromMap(row.coverId, articleCoverFraming(row), assets),
+      author: row.author ? { name: row.author.name, avatar: row.author.avatar ?? null } : null
+    };
+  });
 }
 
 export interface NewsListingProps {
@@ -164,7 +173,7 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
 
   const lead = page === 1 ? (featured ?? rows[0] ?? null) : null;
   const rest = lead && lead !== featured ? rows.slice(1) : rows;
-  const [cards, leadCards] = await Promise.all([cardsOf(rest), cardsOf(lead ? [lead] : [])]);
+  const [cards, leadCards] = await Promise.all([cardsOf(locale, rest), cardsOf(locale, lead ? [lead] : [])]);
   const leadCard = leadCards[0] ?? null;
 
   const extra = featured ? 1 : 0;

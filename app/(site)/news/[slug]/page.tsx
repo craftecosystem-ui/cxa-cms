@@ -23,8 +23,11 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
+import { loadTranslations, needsTranslation, recordSources, translateRecord, type TranslationBook } from "@/lib/i18n/content";
+import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
+import { POST_PAGE_FIELDS, RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, plural } from "@/lib/i18n/format";
-import { localizeHref } from "@/lib/i18n/locales";
+import { localeDir, localeTag, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { richTextStrings, voiceOf } from "@/lib/i18n/voice";
@@ -35,7 +38,6 @@ import { ogImageUrl } from "@/lib/media/url";
 import { prerenderParams } from "@/lib/prerender";
 import {
   isEmptyRichText,
-  parseRichText,
   richTextExcerpt,
   richTextHeadings,
   richTextToPlainText,
@@ -48,6 +50,12 @@ export const revalidate = 300;
 
 const RELATED_SHOWN = 3;
 const PRERENDER_LIMIT = 200;
+
+/** The cover's caption: its translation, or its English marked so. */
+function captionIn(locale: Locale, book: TranslationBook, english: string) {
+  const text = needsTranslation(english) ? book.text(english) : english;
+  return { text: text ?? english, voice: voiceOf(locale, text === null) };
+}
 
 function postSelect(now: Date) {
   return db.orm.public.Post.fragment((posts) =>
@@ -117,17 +125,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return pageMetadata({ title: getMessages().news.article.notFound, path: `/news/${slug}`, noIndex: true });
   }
 
+  const locale = getRequestLocale();
+  const english = readDescription(post.body);
+  const book = await loadTranslations(locale, [...recordSources([post], POST_PAGE_FIELDS), ...descriptionSources(english)]);
+  const head = translateRecord(book, post, POST_PAGE_FIELDS);
+  const body = translateDescription(book, english);
+  const shown = head.value;
+
   const description =
-    post.seoDescription?.trim() ||
-    post.excerpt?.trim() ||
-    post.subtitle?.trim() ||
-    richTextExcerpt(parseRichText(post.body), 200);
+    shown.seoDescription?.trim() ||
+    shown.excerpt?.trim() ||
+    shown.subtitle?.trim() ||
+    richTextExcerpt(head.translated === body.translated ? body.value.body : head.translated ? null : english.body, 200);
 
   return pageMetadata({
-    title: post.seoTitle?.trim() || post.title,
+    title: shown.seoTitle?.trim() || shown.title,
     description,
     path: `/news/${slug}`,
-    recordInLanguage: false,
+    recordInLanguage: head.translated,
     image: post.cover,
     noIndex: post.seoNoIndex,
     type: "article",
@@ -154,7 +169,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const words = text.article;
   const share = messages.shared.share;
   const lang = (key: MessageKey) => englishFallback(locale, key);
-  const record = voiceOf(locale, true);
 
   const branding = await getSettingCached("branding");
   const publishedAt = articlePublishedOn(post);
@@ -163,12 +177,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const url = absoluteUrl(path);
 
   const usesMdx = typeof post.mdx === "string" && post.mdx.trim().length > 0;
-  const doc = usesMdx ? null : parseRichText(post.body);
-  const hasBody = doc !== null && !isEmptyRichText(doc);
-  const headings = doc ? richTextHeadings(doc) : [];
-  const showContents = tableOfContentsWillRender(headings);
-  const listenable = usesMdx || (hasBody && richTextToPlainText(doc).length >= DEFAULT_MIN_CHARS);
-  const standfirst = post.excerpt?.trim() || null;
+  const english = usesMdx ? null : readDescription(post.body);
 
   const category = post.category;
   const [person, sameCategory] = await Promise.all([
@@ -189,19 +198,46 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const editorial = post.relatedTo.length > 0;
   const related = editorial ? post.relatedTo.slice(0, RELATED_SHOWN) : sameCategory;
 
-  const coverFraming = articleCoverFraming(post);
-  const coverPicture = pictureFromMap(
-    post.coverId,
-    coverFraming,
-    withBaseAsset(await framingAssets(coverFraming), post.coverId, post.cover)
-  );
-
   const tags = post.tags.flatMap((link) => (link.tag ? [link.tag] : []));
+  const caption = post.cover?.caption?.trim() || null;
+
+  const coverFraming = articleCoverFraming(post);
+  const [framed, book] = await Promise.all([
+    framingAssets(coverFraming),
+    loadTranslations(locale, [
+      ...recordSources([post], RECORD_FIELDS.post),
+      ...(english ? descriptionSources(english) : []),
+      ...recordSources(related, ["title"]),
+      ...(caption ? [{ kind: "TEXT" as const, value: caption }] : [])
+    ])
+  ]);
+  const coverPicture = pictureFromMap(post.coverId, coverFraming, withBaseAsset(framed, post.coverId, post.cover));
+
+  const row = translateRecord(book, post, RECORD_FIELDS.post);
+  const shown = row.value;
+  const record = voiceOf(locale, !row.translated);
+  const body = english ? translateDescription(book, english) : null;
+  const doc = body ? body.value.body : null;
+  const bodyVoice = voiceOf(locale, !body?.translated);
+  const hasBody = doc !== null && !isEmptyRichText(doc);
+  const headings = doc ? richTextHeadings(doc) : [];
+  const showContents = tableOfContentsWillRender(headings);
+  const listenable = usesMdx || (hasBody && richTextToPlainText(doc).length >= DEFAULT_MIN_CHARS);
+  const standfirst = shown.excerpt?.trim() || null;
+  const sourceVoice = hasBody ? bodyVoice : record;
+  const leadVoice =
+    record.lang === sourceVoice.lang ? {} : record.lang ? record : { lang: localeTag(locale), dir: localeDir(locale) };
+  const names = voiceOf(locale, true);
+  const captionLabel = caption ? captionIn(locale, book, caption) : null;
+  const relatedShown = related.map((entry) => {
+    const title = translateRecord(book, entry, ["title"]);
+    return { ...title.value, voice: voiceOf(locale, !title.translated) };
+  });
   const updated = publishedAt && !sameDay(publishedAt, post.updatedAt) && post.updatedAt > publishedAt ? post.updatedAt : null;
 
   const jsonLd = articleJsonLd({
-    title: post.title,
-    description: standfirst || post.subtitle?.trim() || null,
+    title: shown.title,
+    description: standfirst || shown.subtitle?.trim() || null,
     path,
     imageUrl: ogImageUrl(post.cover),
     publishedAt,
@@ -217,7 +253,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       <p id="article-contents" className="ds-eyebrow" lang={lang("news.article.contents")}>
         {words.contents}
       </p>
-      <ol {...record}>
+      <ol {...bodyVoice}>
         {headings
           .filter((heading) => heading.id.length > 0)
           .map((heading) => (
@@ -241,30 +277,30 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             items={[
               { name: messages.common.home, href: "/" },
               { name: text.crumb, href: "/news" },
-              { name: post.title, href: path, lang: record.lang }
+              { name: shown.title, href: path, lang: record.lang }
             ]}
           />
           <div className="ds-stack ds-g24 ds-measure-wide">
             {category || tags.length > 0 ? (
               <div className="ds-row ds-g8 ds-wrapr">
                 {category ? (
-                  <Link className="ds-badge" href={localizeHref(`/news/category/${category.slug}`, locale)} {...record}>
+                  <Link className="ds-badge" href={localizeHref(`/news/category/${category.slug}`, locale)} {...names}>
                     {category.name}
                   </Link>
                 ) : null}
                 {tags.map((tag) => (
-                  <Link key={tag.slug} className="ds-badge is-line" href={localizeHref(`/news/tag/${tag.slug}`, locale)} {...record}>
+                  <Link key={tag.slug} className="ds-badge is-line" href={localizeHref(`/news/tag/${tag.slug}`, locale)} {...names}>
                     {tag.name}
                   </Link>
                 ))}
               </div>
             ) : null}
             <h1 id="article-title" className="ds-h1 is-long" {...record}>
-              {post.title}
+              {shown.title}
             </h1>
-            {post.subtitle?.trim() ? (
+            {shown.subtitle?.trim() ? (
               <p className="ds-deck" {...record}>
-                {post.subtitle.trim()}
+                {shown.subtitle.trim()}
               </p>
             ) : null}
             {post.author || publishedAt || minutes !== null ? (
@@ -308,24 +344,28 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <div className="ds-wrap ds-grid is-top">
           <div className="ds-c7 ds-stack ds-g40" data-read-aloud-scope="">
             {usesMdx ? (
-              <div {...record}>
-                <ProseArticle mdx={post.mdx} standfirst={standfirst} locale={locale} />
+              <div {...voiceOf(locale, true)}>
+                <ProseArticle mdx={post.mdx} standfirst={post.excerpt?.trim() || null} locale={locale} />
               </div>
             ) : standfirst || hasBody ? (
-              <div className="ds-stack ds-g24" data-read-aloud-source="" {...record}>
-                {standfirst ? <p className="ds-lead">{standfirst}</p> : null}
+              <div className="ds-stack ds-g24" data-read-aloud-source="" {...sourceVoice}>
+                {standfirst ? (
+                  <p className="ds-lead" {...leadVoice}>
+                    {standfirst}
+                  </p>
+                ) : null}
                 {hasBody ? <RichText value={doc} variant="ds" strings={richTextStrings(locale, messages)} locale={locale} /> : null}
               </div>
             ) : null}
             {listenable && !usesMdx ? (
-              <div className="ds-listen" {...record}>
+              <div className="ds-listen" lang={lang("news.article.listen")}>
                 <ReadAloud label={words.listen} />
               </div>
             ) : null}
             <ShareButtons
               url={url}
-              title={post.title}
-              text={standfirst || post.subtitle?.trim() || undefined}
+              title={shown.title}
+              text={standfirst || shown.subtitle?.trim() || undefined}
               headingId="article-share"
               strings={{ ...share, lang: lang("shared.share.heading") }}
             />
@@ -346,26 +386,28 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                     />
                   </div>
                 </div>
-                {post.cover.caption?.trim() || post.cover.credit?.trim() ? (
-                  <figcaption className="ds-cap" {...record}>
-                    {[post.cover.caption?.trim(), post.cover.credit?.trim()].filter(Boolean).join(" · ")}
+                {captionLabel || post.cover.credit?.trim() ? (
+                  <figcaption className="ds-cap">
+                    {captionLabel ? <span {...captionLabel.voice}>{captionLabel.text}</span> : null}
+                    {captionLabel && post.cover.credit?.trim() ? <span aria-hidden="true"> · </span> : null}
+                    {post.cover.credit?.trim() ? <span {...voiceOf(locale, true)}>{post.cover.credit.trim()}</span> : null}
                   </figcaption>
                 ) : null}
               </figure>
             ) : null}
             {contents}
-            {related.length > 0 ? (
+            {relatedShown.length > 0 ? (
               <nav className="ds-stack ds-g12" aria-labelledby="article-related">
                 <p id="article-related" className="ds-eyebrow" lang={editorial ? lang("news.article.readNext") : lang("news.article.moreIn")}>
                   {editorial ? words.readNext : fill(words.moreIn, { name: category?.name ?? "" })}
                 </p>
                 <div className="ds-series">
-                  {related.map((entry) => {
+                  {relatedShown.map((entry) => {
                     const date = articlePublishedOn(entry);
                     return (
                       <Link key={entry.id} className="ds-ser" href={localizeHref(`/news/${entry.slug}`, locale)}>
                         <b>{date ? monthOf.format(date) : ""}</b>
-                        <span {...record}>{entry.title}</span>
+                        <span {...entry.voice}>{entry.title}</span>
                       </Link>
                     );
                   })}

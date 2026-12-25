@@ -10,11 +10,15 @@ export const RECORD_FIELDS = {
   person: ["designation", "department"],
   researchArea: ["title", "summary"],
   project: ["title", "tagline", "summary"],
+  post: ["title", "subtitle", "excerpt"],
   projectMember: ["role"],
   craft: ["name", "summary"],
   craftRegion: ["name"],
   navigationItem: ["label"],
   page: ["title", "seoTitle", "seoDescription"]
 } as const satisfies Record<string, readonly string[]>;
+
+/** A news article's own page: its card's fields and the wording a search result or a share shows, all translated or none. */
+export const POST_PAGE_FIELDS = [...RECORD_FIELDS.post, "seoTitle", "seoDescription"] as const;
 
 export type TranslatableRecord = keyof typeof RECORD_FIELDS;
