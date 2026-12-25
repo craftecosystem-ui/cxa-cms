@@ -265,5 +265,29 @@ export const sat: Translation<typeof en> = {
     previous: "ᱞᱟᱦᱟᱛᱮᱱᱟᱜ",
     next: "ᱛᱟᱭᱚᱢᱛᱮᱱᱟᱜ",
     page: "ᱥᱟᱦᱴᱟ {page}"
+  },
+  share: {
+    heading: "ᱦᱟᱹᱴᱤᱧ ᱢᱮ",
+    on: "{name} ᱨᱮ ᱦᱟᱹᱴᱤᱧ ᱢᱮ (ᱱᱟᱣᱟ ᱴᱮᱵ ᱨᱮ ᱡᱷᱤᱡᱚᱜᱼᱟ)",
+    email: "ᱤᱢᱮᱞ ᱛᱮ ᱦᱟᱹᱴᱤᱧ ᱢᱮ",
+    copy: "ᱡᱚᱱᱚᱲ ᱠᱚᱯᱤ ᱢᱮ",
+    copied: "ᱡᱚᱱᱚᱲ ᱠᱚᱯᱤ ᱮᱱᱟ",
+    copyFailed: "ᱡᱚᱱᱚᱲ ᱵᱟᱝ ᱠᱚᱯᱤ ᱜᱟᱱ ᱞᱮᱱᱟ",
+    copyFailedText: "ᱴᱷᱤᱠᱟᱹᱱᱟ ᱯᱟᱱᱛᱮ ᱠᱷᱚᱱ ᱠᱚᱯᱤ ᱢᱮ: {url}",
+    native: "ᱢᱤᱫ ᱮᱯ ᱛᱮ ᱦᱟᱹᱴᱤᱧ ᱢᱮ"
+  },
+  lightbox: {
+    viewer: "ᱯᱩᱨᱟᱹ ᱥᱠᱨᱤᱱ ᱨᱮ ᱪᱤᱛᱟᱹᱨᱠᱚ",
+    viewerOf: "{label}: ᱯᱩᱨᱟᱹ ᱥᱠᱨᱤᱱ ᱨᱮ ᱪᱤᱛᱟᱹᱨᱠᱚ",
+    position: "{count} ᱠᱷᱚᱱ {n}",
+    announce: "ᱪᱤᱛᱟᱹᱨ {n}, ᱥᱟᱱᱟᱢ {count} ᱠᱷᱚᱱ",
+    close: "ᱵᱚᱸᱫᱚ ᱢᱮ",
+    previous: "ᱞᱟᱦᱟᱛᱮᱱᱟᱜ ᱪᱤᱛᱟᱹᱨ",
+    next: "ᱛᱟᱭᱚᱢᱛᱮᱱᱟᱜ ᱪᱤᱛᱟᱹᱨ"
+  },
+  retryAfter: {
+    seconds: { one: "{count} ᱥᱮᱠᱮᱱᱰ", two: "{count} ᱥᱮᱠᱮᱱᱰ", other: "{count} ᱥᱮᱠᱮᱱᱰ" },
+    minutes: { one: "ᱟᱱᱫᱟᱡᱽ {count} ᱴᱤᱯᱤᱡ", two: "ᱟᱱᱫᱟᱡᱽ {count} ᱴᱤᱯᱤᱡ", other: "ᱟᱱᱫᱟᱡᱽ {count} ᱴᱤᱯᱤᱡ" },
+    hours: { one: "ᱟᱱᱫᱟᱡᱽ {count} ᱴᱟᱲᱟᱝ", two: "ᱟᱱᱫᱟᱡᱽ {count} ᱴᱟᱲᱟᱝ", other: "ᱟᱱᱫᱟᱡᱽ {count} ᱴᱟᱲᱟᱝ" }
   }
 };

@@ -89,6 +89,11 @@ import { sat as sharedSat } from "@/lib/i18n/messages/shared/sat";
 import { sat as drawingsSat } from "@/lib/i18n/messages/drawings/sat";
 import { sat as projectsSat } from "@/lib/i18n/messages/projects/sat";
 import { sat as publicationsSat } from "@/lib/i18n/messages/publications/sat";
+import { sat as searchSat } from "@/lib/i18n/messages/search/sat";
+import { sat as newsSat } from "@/lib/i18n/messages/news/sat";
+import { sat as eventsSat } from "@/lib/i18n/messages/events/sat";
+import { sat as accessibilitySat } from "@/lib/i18n/messages/accessibility/sat";
+import { sat as gallerySat } from "@/lib/i18n/messages/gallery/sat";
 import { as as aboutAs } from "@/lib/i18n/messages/about/as";
 import { as as chromeAs } from "@/lib/i18n/messages/chrome/as";
 import { as as commonAs } from "@/lib/i18n/messages/common/as";
@@ -1036,7 +1041,12 @@ const CATALOGUES = {
     shared: sharedSat,
     drawings: drawingsSat,
     projects: projectsSat,
-    publications: publicationsSat
+    publications: publicationsSat,
+    search: searchSat,
+    news: newsSat,
+    events: eventsSat,
+    accessibility: accessibilitySat,
+    gallery: gallerySat
   }
 } satisfies Record<PrefixedLocale, Catalogue> & Partial<Record<Exclude<LanguageCode, "en">, Catalogue>>;
 
