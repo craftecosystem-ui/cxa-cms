@@ -18,6 +18,7 @@ import {
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
 import { requireCapability, type SessionUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
+import { craftFamilyField } from "@/lib/craft-family";
 import type { ContentStatus } from "@/lib/enums";
 import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { canManageResearch, canPublish } from "@/lib/permissions";
@@ -99,6 +100,7 @@ const PatchBody = z.object({
   body: richTextField.optional(),
   regionId: idField.nullable().optional(),
   schoolId: idField.nullable().optional(),
+  family: craftFamilyField(),
   /** Negative is BCE, exactly as the schema says. Nothing here rewrites it. */
   originYear: z.number().int().min(-6000).max(new Date().getUTCFullYear()).nullable().optional(),
   originNote: z.string().trim().max(600).nullable().optional(),
@@ -392,6 +394,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   if ("body" in body) data.body = jsonColumn(body.body);
   if ("regionId" in body) data.regionId = body.regionId ?? null;
   if ("schoolId" in body) data.schoolId = body.schoolId ?? null;
+  if ("family" in body) data.family = body.family ?? null;
   if ("originYear" in body) data.originYear = body.originYear ?? null;
   if ("originNote" in body) data.originNote = body.originNote?.trim() || null;
   if (body.materials) {

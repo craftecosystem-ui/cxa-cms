@@ -21,7 +21,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test --env-file-if-exists=.env \"tests/**/*.test.ts\"",
     "prisma:generate": "prisma contract emit",
-    "prisma:plan": "prisma contract emit && prisma migration plan --name",
+    "prisma:plan": "tsx scripts/plan-migration.ts",
     "prisma:migrate": "prisma db migrate",
     "prisma:deploy": "tsx scripts/ops/migrate-database.ts",
     "seed": "tsx prisma/seed.ts",

@@ -6,7 +6,15 @@ import type pg from "pg";
 
 import { databasePool } from "../../lib/prisma-adapter";
 import { checkReceipt } from "./backup-receipt";
-import { annotate, MIGRATION_LOCK_KEY as LOCK_KEY, Refused, refuse, sessionUrl } from "./database-ops";
+import {
+  annotate,
+  BASELINE_MIGRATION,
+  baselineContract,
+  MIGRATION_LOCK_KEY as LOCK_KEY,
+  Refused,
+  refuse,
+  sessionUrl
+} from "./database-ops";
 
 /**
  * Brings the database up to the schema this commit expects. The production build runs it before
@@ -28,11 +36,15 @@ import { annotate, MIGRATION_LOCK_KEY as LOCK_KEY, Refused, refuse, sessionUrl }
  *          .github/workflows/ops-prisma8-handover.yml before the release is deployed (docs/OPERATIONS.md
  *          §12). A brand-new database (CI's, a fresh container's) has nothing to lose and needs none;
  *       1. `prisma7 migrate deploy` — Prisma 7 applies the last of its own migrations (prisma/migrations),
- *          so the schema is exactly what this commit's prisma/contract.prisma describes;
- *       2. `prisma db sign` — Prisma 8 verifies that the live schema matches the contract and records
- *          the contract's hash in `prisma.signatures`. It changes no table of the application's;
- *       3. `prisma db migrate` — applies Prisma 8's planned migrations. At the handover there are none,
- *          and it is a no-op.
+ *          so the schema is exactly the BASELINE's: the contract of migrations/app/20261224T2333_baseline,
+ *          which is where Prisma 7's history ends;
+ *       2. `prisma db sign --contract <baseline>` — Prisma 8 verifies that the live schema matches THAT
+ *          contract and records its hash in `prisma.signatures`. Never the emitted contract: once a
+ *          migration has been planned after the baseline, the schema Prisma 7 leaves no longer matches
+ *          it (scripts/ops/database-ops.ts, BASELINE_MIGRATION). It changes no table of the application's;
+ *       3. `prisma db migrate` — applies Prisma 8's planned migrations from the baseline to the emitted
+ *          contract, in order (the first: migrations/app/20261225T0405_craft_family). Production takes
+ *          them here, at its handover, after the backup; a new database takes them the same way.
  *   • SIGNED: `prisma db migrate` only. A Prisma 7 migration that was never applied is refused: Prisma 7's
  *     migrations were retired at the handover, and applying one now would change the schema behind
  *     Prisma 8's back.
@@ -225,10 +237,14 @@ async function main(): Promise<void> {
       }
       console.log("Database: signed by Prisma 8. Applying Prisma 8's planned migrations only.");
     } else {
-      console.log("Database: not signed by Prisma 8 yet. Prisma 7 migrates, Prisma 8 signs, then Prisma 8 migrates.");
+      const baseline = baselineContract();
+      console.log(
+        "Database: not signed by Prisma 8 yet. Prisma 7 migrates, Prisma 8 signs at the baseline contract " +
+          `(${BASELINE_MIGRATION}, ${baseline.slice(0, 8)}), then Prisma 8 migrates.`
+      );
       await requireBackup(client, url);
       run("Prisma 7 migrations", "prisma7", ["migrate", "deploy"]);
-      run("Sign the database", "prisma", ["db", "sign", "--no-advance-ref"]);
+      run("Sign the database at the baseline contract", "prisma", ["db", "sign", "--no-advance-ref", "--contract", baseline]);
       if (!(await isSigned(client))) refuse("`prisma db sign` reported success, but prisma.signatures holds no signature.");
     }
 

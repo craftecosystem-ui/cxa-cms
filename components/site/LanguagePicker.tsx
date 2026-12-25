@@ -65,7 +65,7 @@ const FIRST: readonly LanguageCode[] = ["en", "hi", "bn"];
 
 const YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
-interface Entry {
+export interface LanguageEntry {
   code: Locale;
   tag: string;
   native: string;
@@ -74,12 +74,12 @@ interface Entry {
   terms: string[];
 }
 
-function fold(value: string): string {
+export function fold(value: string): string {
   return value.normalize("NFC").toLowerCase();
 }
 
-const ENTRIES: readonly Entry[] = (() => {
-  const all = LOCALES.map((code): Entry => {
+export const LANGUAGE_ENTRIES: readonly LanguageEntry[] = (() => {
+  const all = LOCALES.map((code): LanguageEntry => {
     const meta = LOCALE_META[code];
     return {
       code,
@@ -94,12 +94,12 @@ const ENTRIES: readonly Entry[] = (() => {
   return [...first, ...rest];
 })();
 
-function matching(search: string): readonly Entry[] {
-  if (!search) return ENTRIES;
-  return ENTRIES.filter((entry) => entry.terms.some((term) => term.startsWith(search)));
+export function matching(search: string): readonly LanguageEntry[] {
+  if (!search) return LANGUAGE_ENTRIES;
+  return LANGUAGE_ENTRIES.filter((entry) => entry.terms.some((term) => term.startsWith(search)));
 }
 
-function remember(locale: Locale) {
+export function remember(locale: Locale) {
   try {
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, locale);
   } catch {

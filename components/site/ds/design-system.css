@@ -2179,6 +2179,38 @@
     background: var(--ds-earth);
   }
 
+  .ds-tcover.is-plum {
+    background: var(--ds-night2);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+
+  .ds-tcover.is-hero {
+    aspect-ratio: 4 / 3;
+    gap: 24px;
+    padding: clamp(24px, 4vw, 44px);
+    border-radius: 24px;
+  }
+
+  .ds-tcover.is-hero b {
+    font: 800 clamp(2rem, 4.2vw, 3.5rem)/1.04 var(--ds-sans);
+    letter-spacing: -0.025em;
+    -webkit-line-clamp: 4;
+  }
+
+  .ds-tcover.is-hero .ds-eyebrow {
+    font-size: 0.75rem;
+  }
+
+  .ds-tcover.is-hero .ds-tc-logo {
+    width: 40px;
+    height: 45px;
+  }
+
+  .ds-tc-local {
+    font: 500 clamp(1.125rem, 1.8vw, 1.5rem)/1.3 var(--ds-sans);
+    opacity: 0.86;
+  }
+
   .ds-erow {
     display: grid;
     grid-template-columns: 72px 220px minmax(0, 1fr) 48px;
@@ -2853,6 +2885,35 @@
 
   .ds-az-band {
     padding-block-start: 16px;
+  }
+
+  .ds-credits-band,
+  .ds-a11y-band {
+    padding-block-start: 24px;
+  }
+
+  .ds-a11y-prose > h2:first-child {
+    margin-block-start: 0;
+  }
+
+  .ds-credit-keys {
+    margin-block-end: 64px;
+  }
+
+  .ds-credit-group + .ds-credit-group {
+    margin-block-start: 64px;
+  }
+
+  .ds-credrow-text {
+    min-width: 0;
+  }
+
+  a.ds-lic {
+    text-decoration: none;
+  }
+
+  a.ds-lic:hover {
+    color: var(--ds-act);
   }
 
   .ds-az-list a b {
@@ -4677,6 +4738,17 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .ds-a11y-toc {
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      column-gap: 20px;
+      padding-inline-start: 0;
+      padding-block-end: 8px;
+      border-inline-start: 0;
+      border-block-end: 2px dashed var(--ds-stitch);
+    }
+
     .ds-az-sec {
       grid-template-columns: minmax(0, 1fr);
       gap: 12px;
@@ -5018,5 +5090,14 @@
   :is(.ds-page, .ds-band, .ds-night, .ds-ftr-band, .ds-nl) :is(a, button, [role="button"], [tabindex], summary):focus-visible {
     outline: 3px solid var(--ds-focus);
     outline-offset: 2px;
+  }
+}
+
+@media print {
+  .ds-ftr,
+  .ds-mandala,
+  .ds-glow,
+  .ds-thread {
+    display: none !important;
   }
 }

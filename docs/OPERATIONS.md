@@ -589,7 +589,10 @@ Prisma 8 keeps its own record of a database in a schema called `prisma`. Prisma 
 Before that, Prisma 7 applies its own. `scripts/ops/migrate-database.ts` is the deploy step, and it
 reads which case it is in:
 
-- **Unsigned:** `prisma7 migrate deploy`, then `prisma db sign`, then `prisma db migrate`.
+- **Unsigned:** `prisma7 migrate deploy`, which ends at the baseline contract (`9324a551…`,
+  `migrations/app/20261224T2333_baseline`); then `prisma db sign` at that baseline contract; then
+  `prisma db migrate`, which applies every Prisma 8 migration planned since. This release plans one:
+  `20261225T0405_craft_family`, which adds the nullable column `crafts.family` (contract `a34a5684…`).
 - **Signed:** `prisma db migrate` only. It refuses if Prisma 7 migrations exist that were never
   applied.
 
@@ -621,14 +624,17 @@ job changes the subject, and the role then refuses it.
    be released. To run it: Actions → CI → Run workflow → the release branch → tick *Rehearse the Prisma 8
    migration handover*.
 2. **The release branch does not move again until `main` has moved to it.** The handover signs
-   production with the contract of the commit it runs from, and Vercel's build of `main` checks the
-   database against the contract of the commit it builds. Write down the release branch's head SHA now.
+   production at the baseline contract and migrates it to the contract of the commit it runs from,
+   through the planned migrations in that commit, and Vercel's build of `main` checks the database
+   against the contract of the commit it builds. Write down the release branch's head SHA now.
    The handover in step 1 below and `main` in step 2 must both be that SHA. If they differ in the
    contract, the build fails at `prisma db migrate` (`MIGRATION.SIGNATURE_NOT_IN_GRAPH`) or at
    `prisma db verify`, and the site keeps serving the previous deployment. A commit that changes no
    schema still has the same contract, but take the same SHA anyway rather than reason about it.
 3. Supabase's daily backup of the day has completed: Dashboard → Database → Backups. Point-in-time
    recovery is **off** on this project, which is why the handover takes a backup of its own.
+4. `release/*` previews show craft pages failing until the handover adds `crafts.family`; that is
+   expected.
 
 ### The order
 
@@ -649,13 +655,15 @@ job changes the subject, and the role then refuses it.
    3. **Sign and migrate.** `migrate-database.ts` refuses to sign unless the verified receipt is for
       this same database (host, port, name and oid) and is under an hour old. Then it runs:
       1. this release's last Prisma 7 migrations;
-      2. `prisma db sign`;
-      3. `prisma db migrate`;
-      4. `prisma db verify`;
+      2. `prisma db sign` at the baseline contract;
+      3. `prisma db migrate`: `20261225T0405_craft_family` (`ALTER TABLE crafts ADD COLUMN family text`,
+         no default, no backfill; a metadata-only change, so it takes no time on a table of any size);
+      4. `prisma db verify` against this release's contract;
       5. it closes the `prisma` schema.
 2. **Then move `main` to the release**, to that same SHA. Vercel's production build runs
    `migrate-database.ts` again.
-   It finds the database signed and applies Prisma 8's planned migrations only, which is none.
+   It finds the database signed and applies Prisma 8's planned migrations only, which is none: the
+   handover applied them.
 3. **Then write the release's content, in this order.** Run each script first as a preview, without
    `--apply`, and read it through, then run it again with `--apply`. Run them from a checkout of `main`,
    with production's `DATABASE_URL` (and, for the second and fifth, the media library's `S3_*`) passed on the
@@ -688,9 +696,11 @@ job changes the subject, and the role then refuses it.
    the same way.
 
 The site stays up and unchanged the whole time before step 2. The previous release runs on Prisma 7,
-which never reads the `prisma` schema, and this release's Prisma 7 migrations only add to the
-database. The rehearsal proves the previous release still passes `smoke` and `leak-check` on a
-database in that state.
+which never reads the `prisma` schema and selects the columns it knows by name, so `crafts.family` is
+invisible to it; this release's Prisma 7 migrations and its Prisma 8 migration only add to the
+database. The rehearsal proves it: the previous release deploys (`prisma migrate deploy`, seed, build)
+and passes `smoke` and `leak-check` on the handed-over database, column and schema `prisma` included,
+and again after the roll-back.
 
 ### What signing creates
 
@@ -698,14 +708,14 @@ Schema `prisma`, holding four tables:
 
 - `signatures`: the contract's storage hash the database was signed with;
 - `config`;
-- `ledger`: one row for each migration Prisma 8 applies. Signing writes the only one at the handover,
-  in Prisma's own space `_prisma`: `20261126T1200_create_prisma_tables`, which created these four
-  tables. The application's space, `app`, has none;
+- `ledger`: one row for each migration Prisma 8 applies. Signing writes one in Prisma's own space
+  `_prisma`: `20261126T1200_create_prisma_tables`, which created these four tables. The handover's
+  `prisma db migrate` writes one in the application's space, `app`: `20261225T0405_craft_family`;
 - `contract`: the signed contract, keyed by its storage hash.
 
 Every one of these tables has row-level security. `anon`, `authenticated` and PUBLIC have no
-privilege on the schema or on anything in it. Nothing in schema `public` changes, and
-`_prisma_migrations` is kept as it was.
+privilege on the schema or on anything in it. In schema `public` the only change is the planned
+migration's, the column `crafts.family`, and `_prisma_migrations` is kept as it was.
 
 ### How to tell it worked
 
@@ -713,9 +723,10 @@ The handover run's log shows, in order:
 
 - `✓ backup taken: s3://cxa-cms-db-backups/production/…`, with the key fingerprint `3071d8c59701`;
 - `✓ backup verified: … all N tables hold exactly the rows counted in the dump's snapshot`;
-- `Database: not signed by Prisma 8 yet.`;
+- `Database: not signed by Prisma 8 yet. … signs at the baseline contract (20261224T2333_baseline, 9324a551) …`;
 - `Backup before signing: s3://… (sha256 …), verified …`;
-- the four Prisma steps, each successful;
+- the four Prisma steps, each successful: `db sign --contract 9324a551…`, then `db migrate` applying
+  `20261225T0405_craft_family`, then `db verify`;
 - `✓ schema prisma: row-level security on all 4 table(s); no privilege for anon, authenticated, PUBLIC.`
 
 The next production build's log shows `Database: signed by Prisma 8. Applying Prisma 8's planned
@@ -723,8 +734,10 @@ migrations only.`, followed by a successful `prisma db verify`.
 
 ### The way back
 
-**While Prisma 8 has applied no migration to the application** (no `prisma.ledger` row outside space
-`_prisma`), going back means dropping the `prisma` schema. Prisma 7 then runs exactly as it did:
+**While Prisma 8 has applied only this release's planned migrations** (every `prisma.ledger` row in
+space `app` is one `scripts/ops/roll-back-handover.ts` lists in `REVERSIBLE`), going back means taking
+those migrations back, newest first, and dropping the `prisma` schema. Prisma 7 then runs exactly as it
+did:
 
 1. **If the release is live** (main has moved), first take it out of service. In Vercel, go to
    Deployments, open the previous production deployment and choose Instant Rollback, or promote it.
@@ -732,9 +745,15 @@ migrations only.`, followed by a successful `prisma db verify`.
    fixed release is ready, undo the rollback or promote its deployment, or it will build and never
    serve. If the handover failed before main moved, skip this step: the live site was never affected.
 2. **Run** *Ops - Prisma 8 handover* with action `roll-back` and confirm `postgres`. It runs
-   `scripts/ops/roll-back-handover.ts` under the deploy step's lock. It drops the `prisma` schema
-   (signatures, config, ledger, contract) and proves `_prisma_migrations` was not touched. The log
-   shows `✓ schema prisma dropped (tables: …)` and `✓ _prisma_migrations unchanged: N rows, md5 …`.
+   `scripts/ops/roll-back-handover.ts` under the deploy step's lock. In one transaction it drops the
+   column `crafts.family` (taking `20261225T0405_craft_family` back) and the `prisma` schema
+   (signatures, config, ledger, contract), and proves `_prisma_migrations` was not touched. The log
+   shows `↩ 20261225T0405_craft_family taken back.`, `✓ schema prisma dropped (tables: …)` and
+   `✓ _prisma_migrations unchanged: N rows, md5 …`.
+   ⚠ **If editors have given crafts a family since the handover**, the run refuses and says how many
+   (`Pass --discard N …`): those values are in no backup, because the backup predates the column. Run
+   it again with `discard` set to that number only if losing them is acceptable, or write them down
+   first.
 3. **To try again**, fix the release and run the handover again. It takes a fresh backup.
 
 What stays after a roll-back is this release's Prisma 7 migrations, the row-level-security one
@@ -751,8 +770,12 @@ as Prisma 7 left it. These are all compared and found identical:
 They are still identical after main's own `prisma migrate deploy` (main is still on Prisma 7 then),
 seed, `smoke` and `leak-check` run on it.
 
-**Once `prisma.ledger` has a row for space `app`**, the roll-back refuses: dropping the schema would
-leave that migration's changes behind, unrecorded. The way back from there is the backup.
+The rehearsal also gives a craft a family after the release has run, and proves the roll-back refuses
+without `--discard 1` and changes nothing when it refuses.
+
+**Once `prisma.ledger` has a row for space `app` that `REVERSIBLE` does not list** (a migration from a
+later release), the roll-back refuses: dropping the schema would leave that migration's changes
+behind, unrecorded. The way back from there is the backup.
 
 ### Restoring the backup
 

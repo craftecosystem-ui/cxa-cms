@@ -12,9 +12,13 @@ Prisma 7's language, and `prisma/contract.prisma` was generated from it, with `@
 generator's check proved on every CI run that the step changed nothing else: without `@@rls` the two
 emitted the same contract (storage hash `0f888a0a…`, execution `508242c4…`, profile `920532fd…`), and with
 it they differed by one row-level-security entry per table, storage `9324a551…`. Its last run was CI
-51692282332. contract.prisma then became the file to edit and the generator went; the contract it emits
-is still storage `9324a551…`, the hash production is signed with at its handover. `prisma/schema.prisma`
-is now a stub holding only the datasource `prisma7 migrate deploy` reads (docs/DEPLOYMENT.md §1.3).
+51692282332. contract.prisma then became the file to edit and the generator went. `9324a551…` is the
+**baseline** (`migrations/app/20261224T2333_baseline`): the contract a database has when Prisma 7's SQL
+history has run, and the one production is signed with at its handover. Changes since are Prisma 8's
+planned migrations under `migrations/app`, each from one storage hash to the next; the first,
+`20261225T0405_craft_family`, adds `Craft.family` (storage `a34a5684…`; profile and execution hashes
+unchanged). `prisma/schema.prisma` is now a stub holding only the datasource `prisma7 migrate deploy`
+reads (docs/DEPLOYMENT.md §1.3).
 
 For how the data is *used* see [`ARCHITECTURE.md`](./ARCHITECTURE.md); for the request path see
 [`REQUEST-LIFECYCLE.md`](./REQUEST-LIFECYCLE.md).

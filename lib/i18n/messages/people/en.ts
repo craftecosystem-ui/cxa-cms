@@ -53,7 +53,7 @@ export const en = {
       one: "{count} publication with {name} as an author.",
       other: "{count} publications with {name} as an author."
     },
-    publicationsAll: "All {count} in the publications index",
+    publicationsAll: { one: "The one entry in the publications index", other: "All {count} in the publications index" },
     publicationsShown: "This list shows the {shown} most recent of {count}.",
     publicationsEvery: "See every publication by {name}",
     view: "View",

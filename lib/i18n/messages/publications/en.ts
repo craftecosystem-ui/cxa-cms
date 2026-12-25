@@ -38,7 +38,7 @@ export const en = {
     remove: "Remove this filter",
     clear: "Clear filters"
   },
-  bibtexAll: "BibTeX for all {count}",
+  bibtexAll: { one: "BibTeX for this publication", other: "BibTeX for all {count}" },
   bibtexFirst: "BibTeX for the first {count}",
   allHeading: "All publications",
   yearCount: { one: "{count} publication", other: "{count} publications" },

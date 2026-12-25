@@ -3,6 +3,7 @@ import type { JsonValue } from "@prisma/orm-framework/contract";
 import { optionalFilters } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
+import { craftFamilyField } from "@/lib/craft-family";
 import { db } from "@/lib/db";
 import {
   assertSameOrigin,
@@ -103,6 +104,7 @@ const CraftBody = z.object({
   body: richTextField.optional(),
   regionId: idField.nullable().optional(),
   schoolId: idField.nullable().optional(),
+  family: craftFamilyField(),
   /** Negative is BCE. Bounded so a mistyped year is caught rather than filed under the year 30000. */
   originYear: z.number().int().min(-6000).max(new Date().getUTCFullYear()).nullable().optional(),
   originNote: z.string().trim().max(600).nullable().optional(),
@@ -432,6 +434,7 @@ export const POST = route(async (request: NextRequest) => {
         body: jsonColumn(body.body),
         regionId: body.regionId ?? null,
         schoolId: body.schoolId ?? null,
+        family: body.family ?? null,
         originYear: body.originYear ?? null,
         originNote: body.originNote?.trim() || null,
         materials: unique((body.materials ?? []).map((entry) => entry.trim()).filter(Boolean)),

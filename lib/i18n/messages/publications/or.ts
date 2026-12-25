@@ -41,7 +41,6 @@ export const or: Translation<typeof en> = {
     remove: "ଏହି ଫିଲ୍ଟର ହଟାନ୍ତୁ",
     clear: "ଫିଲ୍ଟରଗୁଡ଼ିକ ହଟାନ୍ତୁ"
   },
-  bibtexAll: "ସମସ୍ତ {count}ଟିର BibTeX",
   bibtexFirst: "ପ୍ରଥମ {count}ଟିର BibTeX",
   allHeading: "ସମସ୍ତ ପ୍ରକାଶନ",
   yearCount: { one: "{count}ଟି ପ୍ରକାଶନ", other: "{count}ଟି ପ୍ରକାଶନ" },

@@ -1,5 +1,5 @@
 import { spawnSync, type SpawnSyncOptions } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { DATABASE_TRUST } from "../../lib/prisma-adapter";
@@ -14,6 +14,27 @@ import { DATABASE_TRUST } from "../../lib/prisma-adapter";
 
 /** The session advisory lock the deploy step and the roll-back hold, so neither runs beside the other. */
 export const MIGRATION_LOCK_KEY = "cxa-cms:migrate-database";
+
+/**
+ * The Prisma 8 migration whose end contract is the schema Prisma 7's migrations leave: the baseline,
+ * planned from the empty database to the contract production is signed at.
+ *
+ * A database Prisma 8 has not signed is signed at THIS contract, never at the emitted one. After
+ * `prisma7 migrate deploy` its schema is exactly the baseline's, so signing at the emitted contract
+ * fails verification as soon as one migration has been planned since; signed here, `prisma db migrate`
+ * takes it the rest of the way along the planned migrations (scripts/ops/migrate-database.ts). It is
+ * never applied: every database reaches the baseline through Prisma 7's SQL history, which carries what
+ * the contract cannot (`pg_trgm`, the search indexes, row-level security).
+ */
+export const BASELINE_MIGRATION = "20261224T2333_baseline";
+
+/** The baseline's end contract hash, read from its migration.json so that it is written down once. */
+export function baselineContract(): string {
+  const file = path.join(process.cwd(), "migrations", "app", BASELINE_MIGRATION, "migration.json");
+  const { from, to } = JSON.parse(readFileSync(file, "utf8")) as { from: string | null; to: string };
+  if (from !== null) refuse(`${BASELINE_MIGRATION} is not a baseline: it starts at contract ${from}, not the empty one.`);
+  return to;
+}
 
 export class Refused extends Error {}
 
