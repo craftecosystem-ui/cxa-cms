@@ -87,7 +87,7 @@ function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayl
       title={
         <>
           {words(block, data.headline)}
-          {accent ? <> <span className="ds-accent">{accent}</span></> : null}
+          {accent ? <> <span className="text-gold-gradient">{accent}</span></> : null}
         </>
       }
       deck={words(block, data.body) ?? undefined}
