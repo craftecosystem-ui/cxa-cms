@@ -340,9 +340,14 @@ docker compose down -v         # stop and delete the data
 > - **A `postgres-data` volume from before October 2026 will not start.** It holds a PostgreSQL 16
 >   cluster and the image is now `postgres:17-alpine`. Run `docker compose down -v` once (after a
 >   `pg_dump` if the data matters); `up -d --build` re-seeds.
-> - **After a schema change, rebuild both images.** `app` and `migrate` each carry their own Prisma
->   client; `docker compose build app` alone leaves the migrator stale. Use `docker compose build` or
->   `up -d --build`.
+> - **A `postgres-data` volume migrated before the Prisma 8 release (December 2026) stops `migrate`.**
+>   It holds Prisma 7's migration history, and `scripts/ops/migrate-database.ts` signs such a database
+>   only with the verified backup production's handover takes. Run `docker compose down -v` once (after a
+>   `pg_dump` if the data matters); `up -d --build` re-seeds. A local database without Docker is the
+>   same: drop and recreate it, then run the commands below.
+> - **After a schema change, rebuild both images.** `app` and `migrate` each carry their own copy of
+>   the contract and the migrations; `docker compose build app` alone leaves the migrator stale. Use
+>   `docker compose build` or `up -d --build`.
 > - **`NEXT_PUBLIC_*` values are inlined at build time**, so a change needs `--build`. MinIO has two
 >   addresses on purpose: the server uses `minio:9000`, the browser `localhost:9000`.
 
@@ -352,7 +357,7 @@ docker compose down -v         # stop and delete the data
 cp .env.example .env      # then fill it in, see Configuration below
 npm install -g npm@12     # once: allowScripts is an npm 12 feature
 npm install
-npx prisma migrate dev    # creates the schema
+npx tsx scripts/ops/migrate-database.ts   # creates the schema: Prisma 7's history, then Prisma 8 signs it
 npm run seed              # structural pages, settings and one administrator
 npm run dev
 ```

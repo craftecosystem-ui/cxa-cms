@@ -215,8 +215,11 @@ against it, it is absent from slim, and without it the engine cannot start and e
 which reads as a broken stylesheet, not a missing step. (There is no generated Prisma client to copy any
 more: Prisma 8 reads `prisma/contract.json`, which the bundle carries.)
 
-No workflow builds this image: CI tests the code the image runs, not the image. Build it by hand
-(`docker compose build`) after a change to the Dockerfile.
+CI's `container` job (`.github/workflows/ci.yml`) builds both runnable stages whenever something they are
+made from changes: the Dockerfile, the compose file, the package files, `vendor`, the configs, the schema,
+the migrations or the deploy step. It runs the migrator twice on an empty database (unsigned, then
+signed) and checks that the runtime image serves four pages with their stylesheets. Locally, after such a
+change, `docker compose build` (or `up -d --build`) rebuilds both.
 
 **`output: "standalone"` is not committed.** The Dockerfile generates a wrapper that re-exports the real
 config with that one field added, so every header, redirect and image host stays in force and is
@@ -226,7 +229,7 @@ to only one of them.
 ## 4. First deployment
 
 ```bash
-npx prisma migrate deploy      # includes the hand-written search-index migration
+npx tsx scripts/ops/migrate-database.ts   # Prisma 7's history (search indexes included), then Prisma 8 signs and verifies
 npm run seed                   # structural pages, settings, navigation, one administrator
 ```
 
@@ -321,7 +324,7 @@ traffic that never wakes the application:
 | `/_next/*` chunks, fonts, images | Served as static assets or from `NEXT_PUBLIC_CDN_URL`. Never routed through the app. |
 | A request `proxy.ts` refused | The 401 JSON and the 307 to login are answered by the proxy, in front of `route()` — the only place an access row is written — and the proxy is kept off the database on purpose. |
 | A function that timed out, ran out of memory, or was killed | The process is gone before it can write anything. `vercel.json` raises `maxDuration` on exactly the media routes most likely to hit this. |
-| A failed build or migration | `buildCommand` runs `prisma migrate deploy` on production builds only (preview builds skip it, so a branch can never migrate the shared database); a failure there is a build-log event. |
+| A failed build or migration | `buildCommand` runs `scripts/ops/migrate-database.ts` on production builds only (preview builds skip it, so a branch can never migrate the shared database); a failure there is a build-log event. |
 
 Vercel sees all of it. On Hobby it keeps it for **one hour**. A Log Drain is the only way to get it
 out, and it is the only thing that closes the gap between what we can honestly tell CIC we retain and
@@ -745,8 +748,8 @@ as Prisma 7 left it. These are all compared and found identical:
 - every default privilege, extension and event trigger;
 - `_prisma_migrations`, row for row.
 
-They are still identical after main's own `prisma migrate deploy`, seed, `smoke` and `leak-check` run
-on it.
+They are still identical after main's own `prisma migrate deploy` (main is still on Prisma 7 then),
+seed, `smoke` and `leak-check` run on it.
 
 **Once `prisma.ledger` has a row for space `app`**, the roll-back refuses: dropping the schema would
 leave that migration's changes behind, unrecorded. The way back from there is the backup.

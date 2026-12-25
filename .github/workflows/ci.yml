@@ -201,6 +201,119 @@ jobs:
   # and what is checked), then the seed, the build, smoke, the leak check and the server-error gate
   # against that copy. Production is only read, by pg_dump and catalogue queries in read-only
   # transactions, in the one step that holds the secret; no dump leaves the runner.
+  container:
+    # README.md ("With Docker") and docs/DEPLOYMENT.md §2 run the site from the Dockerfile and
+    # docker-compose.yml, and nothing else builds them: `verify` tests the code the images run, not the
+    # images. This job builds both runnable stages and runs them, but only when something the images
+    # are made from changed (the list in the first step), so an ordinary change costs it one checkout.
+    # docs/OPERATIONS.md §3a says why each stage exists.
+    if: ${{ !inputs.rehearse_handover }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cxa_container
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cxa_container?schema=public
+      DIRECT_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cxa_container?schema=public
+      JWT_SECRET: ci-only-4f8a2b9d1e7c3a6058f4b2d9e1c7a3506f8b2d4e9c1a7350
+      JWT_ALGORITHM: HS256
+      CRON_SECRET: ci-only-cron-secret-3f9a2b8d1e7c
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_SITE_NAME: Centre of Excellence
+      SEED_ADMIN_EMAIL: ci-admin@example.invalid
+      SEED_ADMIN_PASSWORD: ci-only-administrator-passphrase
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Compared with the pull request's base, the commit before a push, or (dispatched) where the
+      # branch left main. A new branch or a rewritten history has no such commit, and builds.
+      - name: Did anything the images are made from change?
+        id: inputs
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -o pipefail
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push) base="$BEFORE" ;;
+            *) base=$(git merge-base HEAD origin/main || true) ;;
+          esac
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            build=true
+          elif git diff --quiet "$base" HEAD -- Dockerfile .dockerignore docker-compose.yml package.json \
+              package-lock.json vendor next.config.ts prisma.config.ts prisma7.config.ts prisma migrations \
+              scripts/ops/migrate-database.ts; then
+            build=false
+          else
+            build=true
+          fi
+          echo "build=$build" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Build the migrator and the application images
+        if: steps.inputs.outputs.build == 'true'
+        run: |
+          set -o pipefail
+          docker build --target migrator -t cxa-migrate:ci .
+          docker build --target runtime -t cxa-portal:ci --build-arg NEXT_PUBLIC_SITE_URL="$NEXT_PUBLIC_SITE_URL" .
+
+      # Twice: the first run finds the database new and unsigned (Prisma 7's history, then Prisma 8 signs
+      # it), the second finds it signed, the path every later deploy takes.
+      - name: The migrator brings an empty database up, twice
+        if: steps.inputs.outputs.build == 'true'
+        run: |
+          set -o pipefail
+          for run in first second; do
+            echo "── $run run"
+            docker run --rm --network host -e DATABASE_URL -e DIRECT_DATABASE_URL -e SEED_ADMIN_EMAIL \
+              -e SEED_ADMIN_PASSWORD cxa-migrate:ci
+          done
+
+      - name: The application image serves the site from it
+        id: serve
+        if: steps.inputs.outputs.build == 'true'
+        run: |
+          set -o pipefail
+          docker run -d --name cxa-app --network host -e DATABASE_URL -e DIRECT_DATABASE_URL -e JWT_SECRET \
+            -e JWT_ALGORITHM -e CRON_SECRET -e NEXT_PUBLIC_SITE_URL -e NEXT_PUBLIC_SITE_NAME cxa-portal:ci
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:3000/; then echo "serving after ${i}s"; break; fi
+            sleep 1
+          done
+          status=0
+          for path in / /about /news /studio/login; do
+            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "http://127.0.0.1:3000$path")
+            styles=$(grep -c '/_next/static/' /tmp/page.html || true)
+            echo "$code $path ($styles references to /_next/static)"
+            if [ "$code" != 200 ] || [ "$styles" = 0 ]; then status=1; fi
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000$(grep -o '/_next/static/[^"]*\.css' /tmp/page.html | head -1)")
+          echo "$code a stylesheet the page links"
+          if [ "$code" != 200 ]; then status=1; fi
+          exit $status
+
+      - name: Server log
+        if: always() && steps.serve.outcome != 'skipped'
+        run: docker logs cxa-app 2>&1 | tail -200 || true
+
   rehearse-handover:
     if: ${{ inputs.rehearse_handover }}
     runs-on: ubuntu-26.04
