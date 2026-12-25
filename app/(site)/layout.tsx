@@ -15,7 +15,7 @@ import { LocaleFrame, type ErrorStrings } from "@/components/site/LocaleFrame";
 import { LANGUAGE_BOOT_SCRIPT } from "@/lib/i18n/boot";
 import { localizeChrome } from "@/lib/i18n/chrome";
 import { DEFAULT_LOCALE, localeTag, stripLocale, type Locale } from "@/lib/i18n/locales";
-import { messagesFor } from "@/lib/i18n/messages";
+import { englishFallback, messagesFor } from "@/lib/i18n/messages";
 import type { NavNode } from "@/lib/navigation";
 import { organizationJsonLd, serializeJsonLd, webSiteJsonLd } from "@/lib/seo";
 import { getSettingsCached } from "@/lib/settings/service";
@@ -248,7 +248,7 @@ export default async function SiteLayout({
 
       <SmoothScroll />
 
-      <Frame locale={locale} errorStrings={messages.errors.error}>
+      <Frame locale={locale} errorStrings={{ ...messages.errors.error, pageLang: englishFallback(locale, "errors.error.page.title") }}>
         {/*
           `social` is handed down rather than read inside the header because SiteHeader is a Client
           Component and cannot open the settings document itself. This layout already holds the value

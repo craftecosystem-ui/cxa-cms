@@ -59,6 +59,41 @@ export const en = {
     stopLink: "write to the Centre",
     stopAfter: "and the address will be removed by hand. Nobody should have to ask twice."
   },
+  page: {
+    title: "A few letters a year.",
+    deck: "What the Centre has recorded, published and restored. Nothing else.",
+    formTitle: "One email to confirm. Then a few letters a year.",
+    howEyebrow: "How it works",
+    howTitle: "Three promises",
+    promises: {
+      confirm: {
+        title: "Confirm once",
+        text: "One email with a link, valid for {hours} hours. Nothing is sent until you open it, so nobody can sign you up."
+      },
+      few: {
+        title: "A few letters a year",
+        text: "Crafts documented, field records opened, the work of the artisans the archive is written with."
+      },
+      leave: {
+        title: "Leave in one click",
+        text: "Every letter carries a link that stops them. No account, no password, and it never expires."
+      }
+    }
+  },
+  states: {
+    confirmed: {
+      title: "You are on the list.",
+      deck: "The next letter will reach this address. Every one has a one-click unsubscribe."
+    },
+    unsubscribed: {
+      title: "Unsubscribed.",
+      deck: "No more letters will go to this address. Nobody will ask why."
+    },
+    home: "Back to the Centre",
+    again: "Sign up again",
+    changedMind: "Changed your mind? Sign up again",
+    contact: "Write to the Centre"
+  },
   notices: {
     sent: {
       title: "Nearly there — one more click",
