@@ -217,7 +217,7 @@ export async function GallerySection({
       ...image,
       caption: caption?.text ?? image.caption,
       altText: alt?.text ?? image.altText,
-      captionVoice: caption?.voice ?? {},
+      captionVoice: caption?.voice ?? voiceOf(locale, false),
       ...(caption?.english ? { captionLang: "en" as const } : {})
     };
   });
