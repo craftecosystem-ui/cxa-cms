@@ -162,14 +162,28 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
     else peopleById.set(row.personId, { person: row.person, projectCount: 1, role: null });
   }
   const englishPeople = [...peopleById.values()];
-  const translatedPeople = await translateRecords(
-    locale,
-    englishPeople.map(({ person }) => person),
-    RECORD_FIELDS.person
-  );
+  const [translatedPeople, translatedRoles] = await Promise.all([
+    translateRecords(
+      locale,
+      englishPeople.map(({ person }) => person),
+      RECORD_FIELDS.person
+    ),
+    translateRecords(
+      locale,
+      englishPeople.map(({ role }) => ({ role: role ?? "" })),
+      RECORD_FIELDS.projectMember
+    )
+  ]);
   const people = englishPeople.map((entry, index) => {
     const translated = translatedPeople[index];
-    return { ...entry, person: translated?.value ?? entry.person, english: translated ? !translated.translated : false };
+    const role = translatedRoles[index];
+    return {
+      ...entry,
+      person: translated?.value ?? entry.person,
+      english: translated ? !translated.translated : false,
+      role: entry.role ? (role?.value.role ?? entry.role) : null,
+      roleEnglish: role ? !role.translated : false
+    };
   });
 
   const position = allAreas.findIndex((other) => other.id === area.id);
@@ -305,9 +319,9 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
               titleId={peopleId}
             />
             <ul className="ds-pgrid" role="list">
-              {people.map(({ person, projectCount, role, english }, index) => {
+              {people.map(({ person, projectCount, role, english, roleEnglish }, index) => {
                 const voice = voiceOf(locale, english);
-                const roleVoice = voiceOf(locale, true);
+                const roleVoice = voiceOf(locale, roleEnglish);
                 return (
                   <li key={person.id}>
                     <Link className="ds-pcard" href={localizeHref(`/people/${person.slug}`, locale)}>
