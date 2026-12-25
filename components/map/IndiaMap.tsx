@@ -288,6 +288,7 @@ export function IndiaMap({
                   y2={pin.y}
                   className="stroke-purple-400"
                   strokeWidth={1.2}
+                  vectorEffect="non-scaling-stroke"
                 />
                 <circle cx={pin.anchorX} cy={pin.anchorY} r={2} className="fill-purple-500" />
               </g>
