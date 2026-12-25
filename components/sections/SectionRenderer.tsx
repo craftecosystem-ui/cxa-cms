@@ -71,7 +71,7 @@ import {
 import { parseSectionData, type SectionPayloads } from "@/lib/sections/schema";
 import { getSettingCached } from "@/lib/settings/service";
 import { getFrameLocale, getRequestLocale } from "@/lib/i18n/request";
-import { localizeSections } from "@/lib/i18n/section-render";
+import { localizedBlocks } from "@/lib/i18n/section-render";
 import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { ContactSettings } from "@/lib/settings/schema";
@@ -452,7 +452,7 @@ export async function SectionRenderer({ sections, resolved, skin, home = false }
   // Null on an English render, which therefore costs nothing extra. On a language page: one lookup for
   // the page, then each block whole in the language or whole in English (lib/i18n/section-render.ts).
   const pageLocale = getRequestLocale();
-  const localized = await localizeSections(pageLocale, ordered, resolved);
+  const localized = await localizedBlocks(pageLocale, sections, resolved);
   // The address's language, which a block shown in English sits inside: on a right-to-left page it is
   // set left to right within its `lang="en"` frame.
   const frameLocale = getFrameLocale();

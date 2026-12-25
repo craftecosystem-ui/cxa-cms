@@ -9,6 +9,9 @@ import type { FeatureFlag } from "@/lib/settings/schema";
 import { getSetting } from "@/lib/settings/service";
 import { translatedLocales } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { studioPageLocales } from "@/lib/i18n/section-render";
+import { getPublishedPage } from "@/lib/pages";
+import { resolveSectionData } from "@/lib/sections/resolve";
 import { DEFAULT_LOCALE, PREFIXED_LOCALES, isTranslatedPage, localeTag, localizeHref, type Locale } from "@/lib/i18n/locales";
 
 /**
@@ -507,7 +510,7 @@ async function recordLanguages(paths: readonly string[]): Promise<Map<string, re
     .map((path) => path.slice(1));
   const read = <T>(slugs: string[], run: (slugs: string[]) => Promise<T[]>): Promise<T[]> =>
     slugs.length > 0 ? run(slugs) : Promise.resolve([]);
-  const [areas, projects, people, crafts, pages] = await Promise.all([
+  const [areas, projects, people, crafts] = await Promise.all([
     read(slugsOf("research"), (slugs) =>
       db.orm.public.ResearchArea.where((row) => row.slug.in(slugs)).select("slug", "title", "summary").all().toArray()
     ),
@@ -519,9 +522,6 @@ async function recordLanguages(paths: readonly string[]): Promise<Map<string, re
     ),
     read(slugsOf("craft-explorer"), (slugs) =>
       db.orm.public.Craft.where((row) => row.slug.in(slugs)).select("slug", "name", "summary").all().toArray()
-    ),
-    read(pageSlugs, (slugs) =>
-      db.orm.public.Page.where((row) => row.slug.in(slugs)).select("slug", "title", "seoTitle", "seoDescription").all().toArray()
     )
   ]);
   const out = new Map<string, readonly Locale[]>();
@@ -534,7 +534,10 @@ async function recordLanguages(paths: readonly string[]): Promise<Map<string, re
     add("projects", projects, RECORD_FIELDS.project),
     add("people", people, RECORD_FIELDS.person),
     add("craft-explorer", crafts, RECORD_FIELDS.craft),
-    add("", pages, RECORD_FIELDS.page)
+    ...pageSlugs.map(async (slug) => {
+      const page = await getPublishedPage(slug);
+      if (page) out.set(`/${slug}`, await studioPageLocales(PREFIXED_LOCALES, page, page.sections, await resolveSectionData(page.sections)));
+    })
   ]);
   return out;
 }

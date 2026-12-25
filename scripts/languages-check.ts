@@ -11,13 +11,15 @@
  *     page's language;
  *   • a page whose main content is in the language is its own canonical and is in the sitemap, with
  *     the hreflang alternates on interface pages, and every other one names the English page and is
- *     not listed.
+ *     not listed; a studio page's main content is its title fields and every block, so a translated
+ *     title over English blocks is still an English page.
  *
  * The expected translation status of each record is read from `content_translations` here, with the
- * same keys the site uses (`sourceKey`), not taken from the site. `--prepare` writes the only
- * translations CI's seeded database has: one project in Hindi and Urdu and a privacy page whose title
- * is in Hindi, plus a studio page outside `TRANSLATED_PAGES`. It runs before the build so the sitemap
- * and the prerendered pages include them, and the check removes them when it is done.
+ * same keys the site uses (`sourceKey`), not taken from the site. `--prepare` adds a published record
+ * of each type the database has none of (CI's seed has none), and writes the only translations CI's
+ * seeded database has: one project in Hindi and Urdu, a privacy page whole in Hindi and with only its
+ * title in Urdu, and a studio page outside `TRANSLATED_PAGES`. It runs before the build so the sitemap
+ * and the prerendered pages include them, and the check removes all of it when it is done.
  */
 import { createScriptDatabase } from "./db";
 import type { JsonValue } from "@prisma/orm-framework/contract";
@@ -26,9 +28,10 @@ import { or } from "@prisma/orm-postgres/orm-client";
 import { liveStatusWhere } from "../lib/content";
 import { livePublishable } from "../lib/content-live";
 import { closeDatabase as closeAppDatabase } from "../lib/db";
-import { needsTranslation, sourceKey } from "../lib/i18n/content";
+import { docText, isRichDoc, needsTranslation, sourceKey, type RichDoc, type SourceRef } from "../lib/i18n/content";
 import { DEFAULT_LOCALE, LOCALES, localeTag, type Locale } from "../lib/i18n/locales";
 import { englishFallback, messagesFor, type MessageKey } from "../lib/i18n/messages";
+import { sectionStrings } from "../lib/i18n/sections";
 import { PERSON_GROUP_SLUGS } from "../lib/people/groups";
 import { listablePersonWhere } from "../lib/people/roster";
 import { defaultSectionData, parseSectionData } from "../lib/sections/schema";
@@ -44,8 +47,9 @@ const CHECKED: readonly Locale[] = ["hi", "bn", "ur", "sat", "en"];
 const MARKS: Partial<Record<Locale, string>> = { hi: "भाषा-जाँच:", ur: "زبان-جانچ:" };
 const FIXTURE_TITLE = "Languages check";
 const ENGLISH_PAGE = "language-check-english";
+const RECORD_SLUG = "language-check-record";
 const TRANSLATED_PAGE = "privacy";
-const BODY_TEXT = "This paragraph is English in every language, because no block on this page is translated.";
+const BODY_TEXT = "The language check reads this paragraph on each of its pages.";
 
 type Kind = "interface" | "record" | "private";
 
@@ -55,6 +59,8 @@ interface Probe {
   path: string;
   keys: MessageKey[];
   fields?: readonly (string | null | undefined)[];
+  blocks?: readonly SourceRef[];
+  body?: boolean;
   shown?: string | null;
   inEnglish?: boolean;
   englishName?: string | null;
@@ -62,8 +68,12 @@ interface Probe {
 
 interface Expectation {
   translatedIn: Set<Locale>;
+  recordIn: Set<Locale>;
+  blocksIn: Set<Locale>;
   shownIn: Map<Locale, string>;
 }
+
+const NONE: Expectation = { translatedIn: new Set(), recordIn: new Set(), blocksIn: new Set(), shownIn: new Map() };
 
 const failures: string[] = [];
 
@@ -110,7 +120,50 @@ async function addTranslations(locale: Locale, values: readonly (string | null |
   return added;
 }
 
-async function ensurePage(slug: string, title: string): Promise<{ title: string; seoDescription: string | null }> {
+function markDoc(node: unknown, mark: string): unknown {
+  if (!node || typeof node !== "object") return node;
+  const own = node as { text?: unknown; content?: unknown };
+  return {
+    ...own,
+    ...(typeof own.text === "string" ? { text: `${mark} ${own.text}` } : {}),
+    ...(Array.isArray(own.content) ? { content: own.content.map((child) => markDoc(child, mark)) } : {})
+  };
+}
+
+async function addBlockTranslations(locale: Locale, pageId: string): Promise<number> {
+  const mark = MARKS[locale];
+  if (!mark) throw new Error(`no fixture mark for ${locale}`);
+  let added = 0;
+  for (const ref of await blockSources(pageId)) {
+    if (ref.kind === "TEXT") {
+      added += await addTranslations(locale, [String(ref.value)]);
+      continue;
+    }
+    const key = sourceKey("DOC", ref.value);
+    const present = await orm.ContentTranslation.where({ locale, sourceHash: key.hash }).select("id").first();
+    if (present) continue;
+    const doc = markDoc(ref.value, mark) as JsonValue;
+    await orm.ContentTranslation.create({ locale, kind: "DOC", sourceHash: key.hash, source: key.source, text: `${mark} ${docText(ref.value).trim()}`, doc });
+    added += 1;
+  }
+  return added;
+}
+
+async function blockSources(pageId: string): Promise<SourceRef[]> {
+  const sections = await orm.PageSection.where({ pageId, isVisible: true }).select("type", "data").all().toArray();
+  const out: SourceRef[] = [];
+  for (const section of sections) {
+    const parsed = parseSectionData(section.type, section.data);
+    if (!parsed.ok) continue;
+    for (const entry of sectionStrings(section.type, parsed.data)) {
+      const text = entry.kind === "TEXT" ? String(entry.value) : isRichDoc(entry.value) ? docText(entry.value) : "";
+      if (needsTranslation(text)) out.push({ kind: entry.kind, value: entry.value as string | RichDoc });
+    }
+  }
+  return out;
+}
+
+async function ensurePage(slug: string, title: string): Promise<{ id: string; title: string; seoDescription: string | null }> {
   const existing = await orm.Page.where({ slug, deletedAt: null }).select("id", "title", "seoDescription").first();
   if (existing) return existing;
   const page = await orm.Page.create({
@@ -127,25 +180,84 @@ async function ensurePage(slug: string, title: string): Promise<{ title: string;
   });
   if (!data.ok) throw new Error(`the fixture block is not valid: ${data.message}`);
   await orm.PageSection.create({ pageId: page.id, type: "RICH_TEXT", label: title, position: 0, data: data.data as JsonValue });
-  return { title: page.title, seoDescription: page.seoDescription };
+  return { id: page.id, title: page.title, seoDescription: page.seoDescription };
+}
+
+async function ensureRecords(): Promise<string[]> {
+  const now = new Date();
+  const live = { status: "PUBLISHED" as const, publishedAt: now };
+  const slug = RECORD_SLUG;
+  const named = (what: string) => `${FIXTURE_TITLE}: ${what}`;
+  const made: string[] = [];
+  const need = async (what: string, present: Promise<unknown>, create: () => Promise<unknown>) => {
+    if (await present) return;
+    await create();
+    made.push(what);
+  };
+  await need("project", fixtureProject(), () =>
+    orm.Project.create({ slug, title: named("project"), tagline: "A project the language check reads.", summary: "Its summary, in Hindi and Urdu for the check.", ...live })
+  );
+  await need("research area", orm.ResearchArea.where(liveStatusWhere()).select("id").first(), () =>
+    orm.ResearchArea.create({ slug, title: named("research area"), summary: "A research area the language check reads.", ...live })
+  );
+  await need("person", orm.Person.where(listablePersonWhere()).where((row) => row.designation.isNotNull()).select("id").first(), () =>
+    orm.Person.create({ slug, name: named("person"), kind: "FACULTY", designation: "Language check fellow", ...live })
+  );
+  await need("craft", orm.Craft.where(liveStatusWhere()).select("id").first(), () =>
+    orm.Craft.create({ slug, name: named("craft"), summary: "A craft the language check reads.", ...live })
+  );
+  await need("category", orm.Category.select("id").first(), () => orm.Category.create({ slug, name: named("category") }));
+  await need("tag", orm.Tag.select("id").first(), () => orm.Tag.create({ slug, name: named("tag") }));
+  await need("article", orm.Post.where(livePublishable(now)).where({ seoNoIndex: false }).select("id").first(), () =>
+    orm.Post.create({ slug, title: named("article"), excerpt: "An article the language check reads.", ...live })
+  );
+  await need("event", orm.CoeEvent.where(liveStatusWhere()).select("id").first(), () =>
+    orm.CoeEvent.create({ slug, title: named("event"), startsAt: new Date(now.getTime() + 7 * 86_400_000), ...live })
+  );
+  await need("album", orm.GalleryAlbum.where(liveStatusWhere()).select("id").first(), () =>
+    orm.GalleryAlbum.create({ slug, title: named("album"), ...live })
+  );
+  await need("publication", orm.Publication.where(liveStatusWhere()).select("id").first(), () =>
+    orm.Publication.create({ slug, kind: "JOURNAL_ARTICLE", title: named("publication"), authorLine: "Languages Check", year: now.getFullYear(), ...live })
+  );
+  return made;
+}
+
+async function removeRecords(): Promise<void> {
+  const where = { slug: RECORD_SLUG };
+  await orm.Post.where(where).deleteAndCount();
+  await Promise.all([
+    orm.Project.where(where).deleteAndCount(),
+    orm.ResearchArea.where(where).deleteAndCount(),
+    orm.Person.where(where).deleteAndCount(),
+    orm.Craft.where(where).deleteAndCount(),
+    orm.CoeEvent.where(where).deleteAndCount(),
+    orm.GalleryAlbum.where(where).deleteAndCount(),
+    orm.Publication.where(where).deleteAndCount()
+  ]);
+  await Promise.all([orm.Category.where(where).deleteAndCount(), orm.Tag.where(where).deleteAndCount()]);
 }
 
 async function prepare(): Promise<void> {
+  const made = await ensureRecords();
   const project = await fixtureProject();
   if (!project) throw new Error("no live project with a tagline and a summary to translate");
   const projectFields = [project.title, project.tagline, project.summary];
   const hi = await addTranslations("hi", projectFields);
   const ur = await addTranslations("ur", projectFields);
   const privacy = await ensurePage(TRANSLATED_PAGE, `${FIXTURE_TITLE}: privacy`);
-  const page = await addTranslations("hi", [privacy.title, privacy.seoDescription]);
+  const titleFields = [privacy.title, privacy.seoDescription];
+  const whole = (await addTranslations("hi", titleFields)) + (await addBlockTranslations("hi", privacy.id));
+  const titleOnly = await addTranslations("ur", titleFields);
   await ensurePage(ENGLISH_PAGE, `${FIXTURE_TITLE}: English page`);
   console.log(
-    `Prepared: project /projects/${project.slug} in Hindi (${hi} rows) and Urdu (${ur} rows); /${TRANSLATED_PAGE} ` +
-      `title in Hindi (${page} rows); /${ENGLISH_PAGE} outside the translated pages.`
+    `Prepared: ${made.length > 0 ? `a published ${made.join(", ")}; ` : ""}project /projects/${project.slug} in Hindi (${hi} rows) and Urdu (${ur} rows); /${TRANSLATED_PAGE} ` +
+      `whole in Hindi (${whole} rows) and its title alone in Urdu (${titleOnly} rows); /${ENGLISH_PAGE} outside the translated pages.`
   );
 }
 
 async function cleanup(): Promise<void> {
+  await removeRecords();
   const marks = Object.values(MARKS);
   await orm.ContentTranslation.where((row) => or(...marks.map((mark) => row.text.like(startsWith(mark))))).deleteAndCount();
   const pages = await orm.Page.where((row) => row.title.like(startsWith(FIXTURE_TITLE))).select("id").all().toArray();
@@ -155,26 +267,35 @@ async function cleanup(): Promise<void> {
   }
 }
 
-async function expectationFor(fields: readonly (string | null | undefined)[], shown: string | null | undefined): Promise<Expectation> {
+async function expectationFor(
+  fields: readonly (string | null | undefined)[],
+  shown: string | null | undefined,
+  blocks: readonly SourceRef[] = []
+): Promise<Expectation> {
   const wanted = fields.filter((value): value is string => typeof value === "string" && !!value.trim() && needsTranslation(value));
-  const hashes = [...new Set(wanted.map((value) => sourceKey("TEXT", value).hash))];
+  const recordHashes = [...new Set(wanted.map((value) => sourceKey("TEXT", value).hash))];
+  const blockHashes = [...new Set(blocks.map((ref) => sourceKey(ref.kind, ref.value).hash))];
+  const hashes = [...new Set([...recordHashes, ...blockHashes])];
   const rows =
     hashes.length > 0
-      ? await orm.ContentTranslation.where((row) => row.sourceHash.in(hashes)).select("locale", "sourceHash", "text").all().toArray()
+      ? await orm.ContentTranslation.where((row) => row.sourceHash.in(hashes)).select("locale", "sourceHash", "text", "doc").all().toArray()
       : [];
-  const translatedIn = new Set<Locale>();
-  const shownIn = new Map<Locale, string>();
+  const expected: Expectation = { translatedIn: new Set(), recordIn: new Set(), blocksIn: new Set(), shownIn: new Map() };
   const shownHash = shown ? sourceKey("TEXT", shown).hash : null;
   for (const locale of CHECKED) {
     if (locale === DEFAULT_LOCALE) continue;
-    const mine = rows.filter((row) => row.locale === locale && row.text);
-    if (hashes.length > 0 && hashes.every((hash) => mine.some((row) => row.sourceHash === hash))) {
-      translatedIn.add(locale);
-      const text = mine.find((row) => row.sourceHash === shownHash)?.text;
-      if (text) shownIn.set(locale, text);
-    }
+    const mine = rows.filter((row) => row.locale === locale && (row.text || row.doc));
+    const has = (list: readonly string[]) => list.every((hash) => mine.some((row) => row.sourceHash === hash));
+    const record = recordHashes.length > 0 && has(recordHashes);
+    const blocksWhole = has(blockHashes);
+    if (blocksWhole) expected.blocksIn.add(locale);
+    if (!record) continue;
+    expected.recordIn.add(locale);
+    if (blocksWhole) expected.translatedIn.add(locale);
+    const text = mine.find((row) => row.sourceHash === shownHash)?.text;
+    if (text) expected.shownIn.set(locale, text);
   }
-  return { translatedIn, shownIn };
+  return expected;
 }
 
 async function probes(): Promise<Probe[]> {
@@ -192,7 +313,7 @@ async function probes(): Promise<Probe[]> {
     orm.CoeEvent.where(liveStatusWhere()).select("slug", "title").orderBy((row) => row.slug.asc()).first(),
     orm.GalleryAlbum.where(liveStatusWhere()).select("slug", "title").orderBy((row) => row.slug.asc()).first(),
     orm.Publication.where(liveStatusWhere()).select("slug", "title").orderBy((row) => row.slug.asc()).first(),
-    orm.Page.where({ slug: TRANSLATED_PAGE, deletedAt: null }).select("title", "seoTitle", "seoDescription").first(),
+    orm.Page.where({ slug: TRANSLATED_PAGE, deletedAt: null }).select("id", "title", "seoTitle", "seoDescription").first(),
     orm.Page.where({ slug: ENGLISH_PAGE, deletedAt: null }).select("title").first(),
     orm.Category.select("slug", "name").orderBy((row) => row.slug.asc()).first(),
     orm.Tag.select("slug", "name").orderBy((row) => row.slug.asc()).first()
@@ -203,6 +324,7 @@ async function probes(): Promise<Probe[]> {
   if (missing.length > 0) throw new Error(`no record to check for: ${missing.join(", ")} (was --prepare run before the build?)`);
 
   const group = person ? PERSON_GROUP_SLUGS[person.kind] : "faculty";
+  const privacyBlocks = privacy ? await blockSources(privacy.id) : [];
   return [
     { type: "key page", kind: "interface", path: "/research", keys: ["research.title"] },
     { type: "list", kind: "interface", path: "/projects", keys: ["projects.deck"] },
@@ -266,9 +388,11 @@ async function probes(): Promise<Probe[]> {
       path: `/${TRANSLATED_PAGE}`,
       keys: [],
       fields: [privacy?.title, privacy?.seoTitle, privacy?.seoDescription],
+      blocks: privacyBlocks,
+      body: privacy?.title.startsWith(FIXTURE_TITLE) ?? false,
       shown: privacy?.title
     },
-    { type: "studio page, English", kind: "record", path: `/${ENGLISH_PAGE}`, keys: [], inEnglish: true },
+    { type: "studio page, English", kind: "record", path: `/${ENGLISH_PAGE}`, keys: [], inEnglish: true, body: true },
     { type: "private", kind: "private", path: "/newsletter/unsubscribe", keys: ["newsletterMail.unsubscribePage.breadcrumb"] }
   ];
 }
@@ -375,8 +499,7 @@ async function check(): Promise<void> {
   const listed = new Set(entries.keys());
 
   for (const probe of list) {
-    const expected =
-      probe.kind === "record" && !probe.inEnglish ? await expectationFor(probe.fields ?? [], probe.shown) : { translatedIn: new Set<Locale>(), shownIn: new Map<Locale, string>() };
+    const expected = probe.kind === "record" && !probe.inEnglish ? await expectationFor(probe.fields ?? [], probe.shown, probe.blocks) : NONE;
     const englishListed = listed.has(probe.path);
     const wantTags = new Set<string>(
       probe.kind === "interface"
@@ -415,10 +538,11 @@ async function check(): Promise<void> {
       }
 
       const translated = expected.translatedIn.has(locale);
+      const recordTranslated = expected.recordIn.has(locale);
       if (probe.kind === "record" && probe.shown) {
-        const text = translated ? (expected.shownIn.get(locale) ?? probe.shown) : probe.shown;
+        const text = recordTranslated ? (expected.shownIn.get(locale) ?? probe.shown) : probe.shown;
         const lang = textLang(doc, text);
-        const want = locale === DEFAULT_LOCALE || !translated ? "en" : locale;
+        const want = locale === DEFAULT_LOCALE || !recordTranslated ? "en" : locale;
         if (lang === null) fail(`its record text "${text.slice(0, 40)}" is not in <main>`);
         else if (lang !== want) fail(`its record text is under lang="${lang}", expected ${want}`);
         notes.push(`record ${lang ?? "missing"}`);
@@ -429,13 +553,17 @@ async function check(): Promise<void> {
         notes.push(`name ${lang ?? "missing"}`);
         if (lang === null) fail(`its record name "${probe.englishName}" is not in <main>`);
       }
-      if (probe.path === `/${ENGLISH_PAGE}` || probe.path === `/${TRANSLATED_PAGE}`) {
-        const lang = textLang(doc, BODY_TEXT);
-        if (probe.path === `/${TRANSLATED_PAGE}` && lang === null) notes.push("body (studio copy)");
-        else {
-          if (lang !== "en") fail(`its English block is under lang="${lang}", expected en`);
-          notes.push(`body ${lang}`);
-        }
+      if (probe.body) {
+        const blockTranslated = locale !== DEFAULT_LOCALE && expected.blocksIn.has(locale);
+        const mark = MARKS[locale];
+        const text = blockTranslated && mark ? `${mark} ${BODY_TEXT}` : BODY_TEXT;
+        const want = blockTranslated ? locale : "en";
+        const lang = textLang(doc, text);
+        if (lang === null) fail(`its block text "${text.slice(0, 40)}" is not in <main>`);
+        else if (lang !== want) fail(`its block is under lang="${lang}", expected ${want}`);
+        notes.push(`body ${lang ?? "missing"}`);
+      } else if (probe.blocks) {
+        notes.push("body (studio copy)");
       }
 
       const ownPage = !meta.noIndex && probe.kind !== "private" && (probe.kind === "interface" || locale === DEFAULT_LOCALE || translated);

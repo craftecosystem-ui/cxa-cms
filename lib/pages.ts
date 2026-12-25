@@ -784,7 +784,7 @@ export interface PageMetadataOptions {
    * render it twice.
    */
   absoluteTitle?: boolean;
-  /** For the catch-all: whether the page's own words came back in the page's language (lib/seo.ts). */
+  /** For the catch-all: whether its title fields and every block came back in the page's language (lib/seo.ts). */
   inLanguage?: boolean;
 }
 

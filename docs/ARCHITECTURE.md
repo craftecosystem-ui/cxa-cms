@@ -1049,8 +1049,12 @@ language** (`withLanguageAlternates` in `lib/seo.ts`):
 - A record's page passes `recordInLanguage` to `pageMetadata`: the status `translateRecords` returned
   for its record, computed once on the page. Where it is true the language page is its own canonical
   and is listed in the sitemap beside the English, with the alternates there. Where it is false the
-  page names the English page as canonical and is not listed. A studio page passes the status of its
-  title and search fields the same way.
+  page names the English page as canonical and is not listed.
+- A studio page's main content is its blocks, so it counts as in the language only when its title and
+  search fields and every block came back translated; a title translated over English blocks leaves it
+  an English page. `studioPageLanguage` in `lib/i18n/section-render.ts` decides this once per request
+  (React `cache()`), and the page's metadata and SectionRenderer read the same answer and the same block
+  plans; the sitemap applies the same test to every language in one query (`studioPageLocales`).
 - A no-indexed page, a page whose canonical points elsewhere, and `PRIVATE_TRANSLATED_ROUTES` (the
   newsletter's confirm and unsubscribe pages, whose address carries a token, §8.10) keep the English
   canonical and gain no alternates and no sitemap entry.
@@ -1076,8 +1080,9 @@ marks, the canonical, the alternates and the sitemap.
   others as alternates. A record's page in a language its record is translated into gets the self
   canonical and `og:locale`; its alternates are in the sitemap only (§8.2).
 - **Sitemap.** `app/sitemap.ts` adds every served language's URL of each interface page, and of each
-  record and studio page in the languages its record reads whole in (`translatedLocales`, one query for
-  every language), each entry carrying the same `alternates.languages`.
+  record in the languages it reads whole in (`translatedLocales`) and of each translated studio page in
+  the languages its title and every block read in (`studioPageLocales`), one query for every language
+  each, every entry carrying the same `alternates.languages`.
 - **Robots.** `/<code>/search` for every served code and the localized newsletter confirm and
   unsubscribe pages are disallowed, as their English originals are.
 - **`<html lang>`.** Served as the language's tag by the page's own root layout (§8.1), with `dir` and

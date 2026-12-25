@@ -187,6 +187,29 @@ export function hasTranslatableFields<T extends object>(record: T, fields: reado
 }
 
 /**
+ * The translations of `sources` into each of `locales` but English, in one query for all of them. A
+ * failed read throws: the sitemap, its one reader, says so and lists the English pages alone.
+ */
+export async function loadBooks(locales: readonly Locale[], sources: readonly SourceRef[]): Promise<TranslationBook[]> {
+  const wanted = locales.filter((locale) => locale !== DEFAULT_LOCALE);
+  const hashes = new Set<string>();
+  for (const ref of sources) {
+    if (ref.kind === "TEXT" && (typeof ref.value !== "string" || !needsTranslation(ref.value))) continue;
+    if (ref.kind === "DOC" && (!isRichDoc(ref.value) || !needsTranslation(docText(ref.value)))) continue;
+    hashes.add(sourceKey(ref.kind, ref.value).hash);
+  }
+  const found = new Map<Locale, Map<string, { text: string | null; doc: unknown }>>(wanted.map((locale) => [locale, new Map()]));
+  if (wanted.length > 0 && hashes.size > 0) {
+    const rows = await db.orm.public.ContentTranslation.where((row) => row.sourceHash.in([...hashes]))
+      .select("locale", "sourceHash", "text", "doc")
+      .all()
+      .toArray();
+    for (const row of rows) found.get(row.locale as Locale)?.set(row.sourceHash, { text: row.text, doc: row.doc });
+  }
+  return wanted.map((locale) => new TranslationBook(locale, found.get(locale) ?? new Map()));
+}
+
+/**
  * For each record, the languages it reads whole in: one query for every language at once, then the
  * same test a page applies (`translateRecord`). A record with nothing to translate reads in none, as
  * its page says (`recordInLanguage`). The sitemap lists a record's language pages from this.
@@ -196,18 +219,8 @@ export async function translatedLocales<T extends object>(
   records: readonly T[],
   fields: readonly (keyof T)[]
 ): Promise<Locale[][]> {
-  const wanted = locales.filter((locale) => locale !== DEFAULT_LOCALE);
-  if (wanted.length === 0 || records.length === 0) return records.map(() => []);
-  const hashes = [...new Set(recordSources(records, fields).filter((ref) => needsTranslation(String(ref.value))).map((ref) => sourceKey(ref.kind, ref.value).hash))];
-  const found = new Map<Locale, Map<string, { text: string | null; doc: unknown }>>(wanted.map((locale) => [locale, new Map()]));
-  if (hashes.length > 0) {
-    const rows = await db.orm.public.ContentTranslation.where((row) => row.sourceHash.in(hashes))
-      .select("locale", "sourceHash", "text", "doc")
-      .all()
-      .toArray();
-    for (const row of rows) found.get(row.locale as Locale)?.set(row.sourceHash, { text: row.text, doc: row.doc });
-  }
-  const books = wanted.map((locale) => new TranslationBook(locale, found.get(locale) ?? new Map()));
+  if (records.length === 0) return [];
+  const books = await loadBooks(locales, recordSources(records, fields));
   return records.map((record) =>
     hasTranslatableFields(record, fields)
       ? books.filter((book) => translateRecord(book, record, fields).translated).map((book) => book.locale)

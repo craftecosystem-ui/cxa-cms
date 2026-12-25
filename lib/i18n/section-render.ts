@@ -1,13 +1,15 @@
 import "server-only";
 
-import type { SectionType } from "@/lib/enums";
-import type { PageSection } from "@/lib/models";
+import { cache } from "react";
 
-import { loadTranslations, translateRecord, type SourceRef, type TranslationBook } from "@/lib/i18n/content";
+import type { SectionType } from "@/lib/enums";
+import type { Page, PageSection } from "@/lib/models";
+
+import { loadBooks, loadTranslations, recordSources, translateRecord, translateRecords, type SourceRef, type TranslationBook } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { localizeSectionLinks, sectionStrings, translateSectionData } from "@/lib/i18n/sections";
-import type { ResolvedSectionData, ResolvedShowcase } from "@/lib/sections/resolve";
+import { resolveSectionData, type ResolvedSectionData, type ResolvedShowcase } from "@/lib/sections/resolve";
 import { parseSectionData } from "@/lib/sections/schema";
 
 /**
@@ -59,11 +61,19 @@ export async function localizeSections(
   resolved: ResolvedSectionData
 ): Promise<Map<string, LocalizedBlock> | null> {
   if (locale === DEFAULT_LOCALE) return null;
+  const parsed = parseVisible(sections);
+  return planSections(await loadTranslations(locale, sectionSources(parsed, resolved)), parsed, resolved);
+}
 
-  const parsed = sections
+type ParsedSection = { section: PageSection; result: ReturnType<typeof parseSectionData> };
+
+function parseVisible(sections: readonly PageSection[]): ParsedSection[] {
+  return sections
     .filter((section) => section.isVisible)
     .map((section) => ({ section, result: parseSectionData(section.type, section.data) }));
+}
 
+function sectionSources(parsed: readonly ParsedSection[], resolved: ResolvedSectionData): SourceRef[] {
   const sources: SourceRef[] = [];
   for (const { section, result } of parsed) {
     if (!result.ok || ENGLISH_BLOCKS.has(section.type)) continue;
@@ -79,14 +89,20 @@ export async function localizeSections(
     }
   }
 
-  const book = await loadTranslations(locale, sources);
+  return sources;
+}
+
+function planSections(book: TranslationBook, parsed: readonly ParsedSection[], resolved: ResolvedSectionData): Map<string, LocalizedBlock> {
   const plans = new Map<string, LocalizedBlock>();
   for (const { section, result } of parsed) {
     if (!result.ok) continue;
-    plans.set(section.id, planBlock(book, section, localizeSectionLinks(section.type, result.data, locale), resolved));
+    plans.set(section.id, planBlock(book, section, localizeSectionLinks(section.type, result.data, book.locale), resolved));
   }
   return plans;
 }
+
+/** `localizeSections` once per request, for a page's body and its language status alike. */
+export const localizedBlocks = cache(localizeSections);
 
 function planBlock(
   book: TranslationBook,
@@ -121,4 +137,43 @@ function planBlock(
   const map = new Map(resolved[rows.key] as ReadonlyMap<string, ResolvedShowcase<object>>);
   map.set(section.id, { ...original, rows: translatedRows });
   return { data: block.data, resolved: { ...resolved, [rows.key]: map }, translated: true };
+}
+
+/** One batched block read per page and request, shared by its metadata and its body. */
+/** One batched block read per page and request, shared by its metadata and its body. */
+export const resolvedSectionsOf = cache((sections: readonly PageSection[]) => resolveSectionData(sections));
+
+const wholeBlocks = (plans: ReadonlyMap<string, LocalizedBlock> | null): boolean =>
+  [...(plans?.values() ?? [])].every((plan) => plan.translated);
+
+/**
+ * Whether a studio page's main content is in `locale` (docs/ARCHITECTURE.md §8.2): its title fields and
+ * every block came back translated. A block shown in English — untranslated words, English records,
+ * an embed — leaves the page English for search engines, whatever its title says. Once per request,
+ * for the page's metadata and its body; the blocks are the ones its body renders.
+ */
+export const studioPageLanguage = cache(
+  async <P extends Page>(
+    locale: Locale,
+    page: P,
+    sections: readonly PageSection[]
+  ): Promise<{ row: { value: P; translated: boolean } | undefined; inLanguage: boolean }> => {
+    const [row] = await translateRecords(locale, [page], RECORD_FIELDS.page);
+    if (locale === DEFAULT_LOCALE || !row?.translated) return { row, inLanguage: locale === DEFAULT_LOCALE };
+    return { row, inLanguage: wholeBlocks(await localizedBlocks(locale, sections, await resolvedSectionsOf(sections))) };
+  }
+);
+
+/** The languages, of `locales`, a studio page reads whole in by the same test, in one query: for the sitemap. */
+export async function studioPageLocales(
+  locales: readonly Locale[],
+  page: Page,
+  sections: readonly PageSection[],
+  resolved: ResolvedSectionData
+): Promise<Locale[]> {
+  const parsed = parseVisible(sections);
+  const books = await loadBooks(locales, [...recordSources([page], RECORD_FIELDS.page), ...sectionSources(parsed, resolved)]);
+  return books
+    .filter((book) => translateRecord(book, page, RECORD_FIELDS.page).translated && wholeBlocks(planSections(book, parsed, resolved)))
+    .map((book) => book.locale);
 }

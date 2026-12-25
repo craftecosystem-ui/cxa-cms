@@ -11,10 +11,8 @@ import {
   pageMetadataFor,
   slugFromSegments
 } from "@/lib/pages";
-import { resolveSectionData } from "@/lib/sections/resolve";
 import { prerenderParams } from "@/lib/prerender";
-import { translateRecords } from "@/lib/i18n/content";
-import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { resolvedSectionsOf, studioPageLanguage } from "@/lib/i18n/section-render";
 import { LOCALE_SEGMENT, PREFIXED_LOCALES } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -179,8 +177,8 @@ export async function generateMetadata({ params }: CmsPageProps): Promise<Metada
 
   // `seoNoIndex` is honoured through `pageMetadataFor`, which sets both `robots` and `googleBot` —
   // setting only the first leaves Google's crawler on its own default (lib/seo.ts).
-  const [shown] = await translateRecords(getRequestLocale(), [page], RECORD_FIELDS.page);
-  return pageMetadataFor(shown?.value ?? page, { inLanguage: shown?.translated ?? false });
+  const shown = await studioPageLanguage(getRequestLocale(), page, page.sections);
+  return pageMetadataFor(shown.row?.value ?? page, { inLanguage: shown.inLanguage });
 }
 
 export default async function CmsPage({ params }: CmsPageProps) {
@@ -209,7 +207,7 @@ export default async function CmsPage({ params }: CmsPageProps) {
   const sections = page.sections;
   if (!sections.some((section) => section.isVisible)) notFound();
 
-  const resolved = await resolveSectionData(sections);
+  const resolved = await resolvedSectionsOf(sections);
 
   /**
    * EVERY PAGE NEEDS EXACTLY ONE `<h1>`, AND THIS ROUTE HAS NO HERO OF ITS OWN TO FALL BACK ON.
@@ -226,7 +224,7 @@ export default async function CmsPage({ params }: CmsPageProps) {
    * `<h1>` is a rung in the outline with nothing on it.
    */
   const locale = getRequestLocale();
-  const row = (await translateRecords(locale, [page], RECORD_FIELDS.page))[0];
+  const { row } = await studioPageLanguage(locale, page, sections);
   const title = (row?.value ?? page).title.trim();
   const needsTitle = title.length > 0 && !sectionsOwnPageTitle(sections);
   const titleLang = row && !row.translated ? ("en" as const) : undefined;
