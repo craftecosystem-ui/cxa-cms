@@ -42,8 +42,9 @@ const LEVEL_SIZE: Record<RingScript, number> = { latin: 13, indic: 16, arabic: 1
 const STACK: Record<RingScript, { size: number; pitch: number; base: number }> = {
   latin: { size: 21, pitch: 24, base: 7.4 },
   indic: { size: 21, pitch: 30, base: 6.5 },
-  arabic: { size: 23, pitch: 36, base: 7 }
+  arabic: { size: 21, pitch: 46, base: 13 }
 };
+const PAIRED_COLUMN = 34;
 
 interface Network {
   radius: number;
@@ -218,15 +219,20 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
   });
 
   const pitch = Math.max(...nodes.map((word) => STACK[word.script].pitch));
+  const paired = nodes.some((word) => word.script === "arabic");
+  const rows = paired ? Math.ceil(nodes.length / 2) : nodes.length;
   const stack = nodes.map((word, index) => {
     const line = STACK[word.script];
+    const row = paired ? Math.floor(index / 2) : index;
+    const lone = paired && index === nodes.length - 1 && index % 2 === 0;
+    const column = !paired || lone ? 0 : index % 2 === 0 ? PAIRED_COLUMN : -PAIRED_COLUMN;
     return (
       <text
         key={`c${index}`}
         className={cn("ra-lab ra-col", word.script === "latin" && "is-stacked")}
         lang={word.lang}
-        x={0}
-        y={round((index - (nodes.length - 1) / 2) * pitch + line.base)}
+        x={column}
+        y={round((row - (rows - 1) / 2) * pitch + line.base)}
         textAnchor="middle"
         style={{ fontSize: `${line.size}px` }}
       >

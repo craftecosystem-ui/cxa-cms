@@ -288,12 +288,12 @@ export default async function CraftPage({ params }: CraftPageProps) {
   const scienceHref = kalaVigyanScienceHref(craft);
   const coverPicture = pictureFromMap(craft.coverId, coverFraming, withBaseAsset(framingMedia, craft.coverId, craft.cover));
   const firstRecorded =
-    craft.originNote?.trim() ||
-    (craft.originYear !== null
+    craft.originYear !== null
       ? craft.originYear < 0
         ? fill(t.record.bce, { year: String(Math.abs(craft.originYear)) })
         : String(craft.originYear)
-      : null);
+      : null;
+  const originNote = craft.originNote?.trim() || null;
 
   const rows: { key: string; term: string; termKey: MessageKey; value: ReactNode }[] = [];
   if (family) {
@@ -315,7 +315,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
     rows.push({ key: "materials", term: t.record.materials, termKey: "craft.record.materials", value: <span lang={english}>{craft.materials.join(", ")}</span> });
   }
   if (firstRecorded) {
-    rows.push({ key: "first", term: t.record.firstRecorded, termKey: "craft.record.firstRecorded", value: <span lang={craft.originNote?.trim() ? english : undefined}>{firstRecorded}</span> });
+    rows.push({ key: "first", term: t.record.firstRecorded, termKey: "craft.record.firstRecorded", value: firstRecorded });
   }
 
   const eyebrowParts = [
@@ -519,19 +519,26 @@ export default async function CraftPage({ params }: CraftPageProps) {
                 </span>
               </a>
             ) : null}
-            {rows.length > 0 ? (
+            {rows.length > 0 || originNote ? (
               <div className="ds-card ds-pad ds-stack ds-g20">
                 <h2 className="ds-eyebrow" lang={lang("craft.record.heading")}>
                   {t.record.heading}
                 </h2>
-                <dl className="ds-kv">
-                  {rows.map((row) => (
-                    <Fragment key={row.key}>
-                      <dt lang={lang(row.termKey)}>{row.term}</dt>
-                      <dd>{row.value}</dd>
-                    </Fragment>
-                  ))}
-                </dl>
+                {rows.length > 0 ? (
+                  <dl className="ds-kv">
+                    {rows.map((row) => (
+                      <Fragment key={row.key}>
+                        <dt lang={lang(row.termKey)}>{row.term}</dt>
+                        <dd>{row.value}</dd>
+                      </Fragment>
+                    ))}
+                  </dl>
+                ) : null}
+                {originNote ? (
+                  <p className="ds-p ds-muted" lang={english}>
+                    {originNote}
+                  </p>
+                ) : null}
               </div>
             ) : null}
             {craft.school?.description ? (
