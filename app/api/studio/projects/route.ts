@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { optionalFilters, type CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   badRequest,
@@ -18,13 +19,13 @@ import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit
 import { requireUser } from "@/lib/auth/current-user";
 import { canPublish } from "@/lib/permissions";
 import { indexDocument, searchDocFromProject } from "@/lib/search/index";
-import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
+import { parseStudioJson, screenFramingField, textSearch } from "@/lib/studio/crud";
 import { clamp } from "@/lib/utils";
 import {
   assertPublicationsInScope,
   assertVerticalWrite,
   requireVerticalScope,
-  verticalWhere
+  verticalFilter
 } from "@/lib/verticals";
 
 /**
@@ -162,24 +163,21 @@ const ProjectBody = z.object({
 type ProjectInput = z.infer<typeof ProjectBody>;
 
 /** The columns `searchDocFromProject` reads, plus the research area's title it folds into the keywords. */
-const PROJECT_INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  tagline: true,
-  summary: true,
-  body: true,
-  state: true,
-  fundingBody: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true,
-  researchArea: { select: { title: true } }
-} satisfies Prisma.ProjectSelect;
+const PROJECT_INDEX = db.orm.public.Project.fragment((projects) =>
+  projects
+    .select("id", "slug", "title", "tagline", "summary", "body", "state", "fundingBody", "status", "publishedAt", "deletedAt")
+    .include("researchArea", (area) => area.select("title"))
+);
 
-function jsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === null || value === undefined) return Prisma.JsonNull;
-  return value as Prisma.InputJsonValue;
+type ProjectIndexRow = CollectionRowOf<ReturnType<typeof PROJECT_INDEX>>;
+
+/**
+ * A nullable `Json` column: nothing to store is SQL NULL. (Prisma 7 wrote the JSON value `null` here,
+ * `Prisma.JsonNull`; Prisma 8 has one null, and both read back as `null`.)
+ */
+function jsonColumn(value: unknown): JsonValue | null {
+  if (value === null || value === undefined) return null;
+  return value as JsonValue;
 }
 
 /** Keep the FIRST occurrence of each id. The editor's order is the printed order, so first wins. */
@@ -239,57 +237,55 @@ async function assertReferencesExist(
  */
 async function assertProjectReferences(body: ProjectInput): Promise<void> {
   if (body.researchAreaId) {
-    const area = await prisma.researchArea.findFirst({
-      where: { id: body.researchAreaId, deletedAt: null },
-      select: { id: true }
-    });
+    const area = await db.orm.public.ResearchArea.where({ id: body.researchAreaId, deletedAt: null })
+      .select("id")
+      .first();
     if (!area) {
       throw badRequest("The research area this project was filed under no longer exists. Choose another.");
     }
   }
 
   if (body.coverId) {
-    const cover = await prisma.mediaAsset.findFirst({
-      where: { id: body.coverId, deletedAt: null },
-      select: { id: true }
-    });
+    const cover = await db.orm.public.MediaAsset.where({ id: body.coverId, deletedAt: null }).select("id").first();
     if (!cover) throw badRequest("The cover picture no longer exists in the media library. Choose another.");
   }
 
   await assertReferencesExist(
     (body.members ?? []).map((member) => member.personId),
     "person",
-    (ids) =>
-      prisma.person
-        .findMany({ where: { id: { in: ids } }, select: { id: true, name: true, deletedAt: true } })
-        .then((rows) => rows.map((row) => ({ id: row.id, label: row.name, deletedAt: row.deletedAt })))
+    async (ids) =>
+      (await db.orm.public.Person.where((person) => person.id.in(ids)).select("id", "name", "deletedAt").all()).map(
+        (row) => ({ id: row.id, label: row.name, deletedAt: row.deletedAt })
+      )
   );
 
   await assertReferencesExist(
     (body.media ?? []).map((entry) => entry.assetId),
     "picture",
-    (ids) =>
-      prisma.mediaAsset
-        .findMany({ where: { id: { in: ids } }, select: { id: true, fileName: true, deletedAt: true } })
-        .then((rows) => rows.map((row) => ({ id: row.id, label: row.fileName, deletedAt: row.deletedAt })))
+    async (ids) =>
+      (
+        await db.orm.public.MediaAsset.where((asset) => asset.id.in(ids)).select("id", "fileName", "deletedAt").all()
+      ).map((row) => ({ id: row.id, label: row.fileName, deletedAt: row.deletedAt }))
   );
 
-  await assertReferencesExist(body.fileIds ?? [], "file", (ids) =>
-    prisma.fileAsset
-      .findMany({ where: { id: { in: ids } }, select: { id: true, title: true, deletedAt: true } })
-      .then((rows) => rows.map((row) => ({ id: row.id, label: row.title, deletedAt: row.deletedAt })))
+  await assertReferencesExist(body.fileIds ?? [], "file", async (ids) =>
+    (await db.orm.public.FileAsset.where((file) => file.id.in(ids)).select("id", "title", "deletedAt").all()).map(
+      (row) => ({ id: row.id, label: row.title, deletedAt: row.deletedAt })
+    )
   );
 
-  await assertReferencesExist(body.publicationIds ?? [], "publication", (ids) =>
-    prisma.publication
-      .findMany({ where: { id: { in: ids } }, select: { id: true, title: true, deletedAt: true } })
-      .then((rows) => rows.map((row) => ({ id: row.id, label: row.title, deletedAt: row.deletedAt })))
+  await assertReferencesExist(body.publicationIds ?? [], "publication", async (ids) =>
+    (
+      await db.orm.public.Publication.where((publication) => publication.id.in(ids))
+        .select("id", "title", "deletedAt")
+        .all()
+    ).map((row) => ({ id: row.id, label: row.title, deletedAt: row.deletedAt }))
   );
 
-  await assertReferencesExist(body.partnerIds ?? [], "partner", (ids) =>
-    prisma.partner
-      .findMany({ where: { id: { in: ids } }, select: { id: true, name: true, deletedAt: true } })
-      .then((rows) => rows.map((row) => ({ id: row.id, label: row.name, deletedAt: row.deletedAt })))
+  await assertReferencesExist(body.partnerIds ?? [], "partner", async (ids) =>
+    (await db.orm.public.Partner.where((partner) => partner.id.in(ids)).select("id", "name", "deletedAt").all()).map(
+      (row) => ({ id: row.id, label: row.name, deletedAt: row.deletedAt })
+    )
   );
 }
 
@@ -308,24 +304,24 @@ async function replaceProjectSets(
     // `@@id([projectId, personId])` means one row per person; a duplicated pick would fail the insert
     // and roll the whole save back, so the same person named twice keeps their first position.
     const members = dedupeBy(body.members, (member) => member.personId);
-    await tx.projectMember.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectMember.where({ projectId }).deleteAndCount();
     if (members.length > 0) {
-      await tx.projectMember.createMany({
-        data: members.map((member, position) => ({
+      await tx.orm.public.ProjectMember.createAndCount(
+        members.map((member, position) => ({
           projectId,
           personId: member.personId,
           role: member.role?.trim() || null,
           position
         }))
-      });
+      );
     }
   }
 
   if (body.milestones) {
-    await tx.projectMilestone.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectMilestone.where({ projectId }).deleteAndCount();
     if (body.milestones.length > 0) {
-      await tx.projectMilestone.createMany({
-        data: body.milestones.map((milestone, position) => ({
+      await tx.orm.public.ProjectMilestone.createAndCount(
+        body.milestones.map((milestone, position) => ({
           projectId,
           title: milestone.title,
           detail: milestone.detail?.trim() || null,
@@ -333,16 +329,16 @@ async function replaceProjectSets(
           completedOn: milestone.completedOn ?? null,
           position
         }))
-      });
+      );
     }
   }
 
   if (body.media) {
     const media = dedupeBy(body.media, (entry) => entry.assetId);
-    await tx.projectMedia.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectMedia.where({ projectId }).deleteAndCount();
     if (media.length > 0) {
-      await tx.projectMedia.createMany({
-        data: media.map((entry, position) => ({
+      await tx.orm.public.ProjectMedia.createAndCount(
+        media.map((entry, position) => ({
           projectId,
           assetId: entry.assetId,
           caption: entry.caption?.trim() || null,
@@ -350,51 +346,61 @@ async function replaceProjectSets(
           assetScreens: jsonColumn(entry.assetScreens),
           position
         }))
-      });
+      );
     }
   }
 
   if (body.fileIds) {
     const fileIds = [...new Set(body.fileIds)];
-    await tx.projectFile.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectFile.where({ projectId }).deleteAndCount();
     if (fileIds.length > 0) {
-      await tx.projectFile.createMany({
-        data: fileIds.map((fileId, position) => ({ projectId, fileId, position }))
-      });
+      await tx.orm.public.ProjectFile.createAndCount(fileIds.map((fileId, position) => ({ projectId, fileId, position })));
     }
   }
 
   if (body.partnerIds) {
     const partnerIds = [...new Set(body.partnerIds)];
-    await tx.projectPartner.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectPartner.where({ projectId }).deleteAndCount();
     if (partnerIds.length > 0) {
-      await tx.projectPartner.createMany({
-        data: partnerIds.map((partnerId, position) => ({ projectId, partnerId, position }))
-      });
+      await tx.orm.public.ProjectPartner.createAndCount(
+        partnerIds.map((partnerId, position) => ({ projectId, partnerId, position }))
+      );
     }
   }
 
   if (body.faqs) {
-    await tx.projectFaq.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectFaq.where({ projectId }).deleteAndCount();
     if (body.faqs.length > 0) {
-      await tx.projectFaq.createMany({
-        data: body.faqs.map((faq, position) => ({
+      await tx.orm.public.ProjectFaq.createAndCount(
+        body.faqs.map((faq, position) => ({
           projectId,
           question: faq.question,
           answer: faq.answer,
           position
         }))
-      });
+      );
     }
   }
 
   if (body.publicationIds) {
-    // An implicit many-to-many, so `set` replaces the whole join in one statement. It carries no
-    // position column — publications are listed by year and never by hand.
-    await tx.project.update({
-      where: { id: projectId },
-      data: { publications: { set: [...new Set(body.publicationIds)].map((id) => ({ id })) } }
-    });
+    // An implicit many-to-many, replaced whole as Prisma 7's `set` replaced it: every link of this project
+    // goes, then the chosen ones are written. The join table `_ProjectPublications` is the model
+    // `ProjectPublications`, with `A` the project and `B` the publication. It carries no position column —
+    // publications are listed by year and never by hand.
+    //
+    // `set` was an update of the project row, so Prisma 7's `@updatedAt` moved with it. The join-table writes
+    // never touch that row, so `updatedAt` is written by hand, and a project gone since it was read fails the
+    // save as that update did.
+    if ((await tx.orm.public.Project.where({ id: projectId }).updateAndCount({ updatedAt: new Date() })) === 0) {
+      throw new Error(`The project ${projectId} was removed while its publications were being linked.`);
+    }
+    const publicationIds = [...new Set(body.publicationIds)];
+    await tx.orm.public.ProjectPublications.where({ A: projectId }).deleteAndCount();
+    if (publicationIds.length > 0) {
+      await tx.orm.public.ProjectPublications.createAndCount(
+        publicationIds.map((publicationId) => ({ A: projectId, B: publicationId }))
+      );
+    }
   }
 }
 
@@ -440,50 +446,54 @@ export const GET = route(async (request: Request) => {
   const page = toInt(raw.page, 1);
   const pageSize = toInt(raw.pageSize, DEFAULT_PAGE_SIZE);
 
-  const where: Prisma.ProjectWhereInput = { deletedAt: null, AND: [verticalWhere(scope)] };
-  if (raw.status) where.status = raw.status;
-  if (raw.state) where.state = raw.state;
-  if (raw.area) where.researchAreaId = raw.area;
-  if (raw.q) {
-    where.OR = [
-      { title: { contains: raw.q, mode: "insensitive" } },
-      { tagline: { contains: raw.q, mode: "insensitive" } },
-      { summary: { contains: raw.q, mode: "insensitive" } },
-      { slug: { contains: raw.q, mode: "insensitive" } },
-      { fundingBody: { contains: raw.q, mode: "insensitive" } }
-    ];
-  }
+  const matching = db.orm.public.Project.where({ deletedAt: null })
+    .where(verticalFilter(scope))
+    // An empty `area` filtered nothing before, so it is dropped rather than matched.
+    .with(optionalFilters({ status: raw.status, state: raw.state, researchAreaId: raw.area || undefined }))
+    .where(textSearch(raw.q ?? "", ["title", "tagline", "summary", "slug", "fundingBody"]));
 
-  const [items, total] = await Promise.all([
-    prisma.project.findMany({
-      where,
+  const [rows, total] = await Promise.all([
+    matching
       // Featured first, then the editorial order, then the title. Total and stable, so the list never
-      // reshuffles between two requests.
-      orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }, { title: "asc" }],
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        tagline: true,
-        state: true,
-        progress: true,
-        startedOn: true,
-        endedOn: true,
-        fundingBody: true,
-        isFeatured: true,
-        sortOrder: true,
-        status: true,
-        publishedAt: true,
-        updatedAt: true,
-        coverId: true,
-        researchArea: { select: { id: true, title: true } },
-        _count: { select: { members: true, milestones: true, publications: true } }
-      }
-    }),
-    prisma.project.count({ where })
+      // reshuffles between two requests. A boolean has no order of its own in Prisma 8, so `isFeatured` is
+      // ordered as 0/1.
+      .orderBy([
+        (project, { fns }) => fns.raw`${project.isFeatured}::int`.returns("pg/int4@1").desc(),
+        (project) => project.sortOrder.asc(),
+        (project) => project.title.asc()
+      ])
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "tagline",
+        "state",
+        "progress",
+        "startedOn",
+        "endedOn",
+        "fundingBody",
+        "isFeatured",
+        "sortOrder",
+        "status",
+        "publishedAt",
+        "updatedAt",
+        "coverId"
+      )
+      .include("researchArea", (area) => area.select("id", "title"))
+      .include("members", (members) => members.count())
+      .include("milestones", (milestones) => milestones.count())
+      .include("publications", (publications) => publications.count())
+      .all(),
+    matching.aggregate((projects) => ({ n: projects.count() })).then(({ n }) => n)
   ]);
+
+  // The counts come back beside the columns; the answer keeps them under `_count`, as it always has.
+  const items = rows.map(({ members, milestones, publications, ...row }) => ({
+    ...row,
+    _count: { members, milestones, publications }
+  }));
 
   return ok({ items, total, page, pageSize });
 });
@@ -521,10 +531,7 @@ export const POST = route(async (request: NextRequest) => {
     throw badRequest("The end date is before the start date. Check both before saving.");
   }
 
-  const taken = await prisma.project.findUnique({
-    where: { slug: body.slug },
-    select: { id: true, title: true, deletedAt: true }
-  });
+  const taken = await db.orm.public.Project.where({ slug: body.slug }).select("id", "title", "deletedAt").first();
   if (taken) {
     throw conflict(
       taken.deletedAt
@@ -538,45 +545,39 @@ export const POST = route(async (request: NextRequest) => {
   const slug = body.slug;
   const title = body.title;
 
-  const created = await mutateWithHistory<Prisma.ProjectGetPayload<{ select: typeof PROJECT_INDEX_SELECT }>>(
+  const created = await mutateWithHistory<ProjectIndexRow>(
     auditContext(request, { id: user.id, email: user.email }),
     { action: "CREATE", entityType: "Project", entityLabel: title, summary: "Created" },
     async (tx) => {
-      const project = await tx.project.create({
-        data: {
-          title,
-          slug,
-          tagline: body.tagline?.trim() || null,
-          summary: body.summary?.trim() || null,
-          body: jsonColumn(body.body),
-          state: body.state ?? "ACTIVE",
-          researchAreaId: body.researchAreaId ?? null,
-          fundingBody: body.fundingBody?.trim() || null,
-          fundingAmount: body.fundingAmount?.trim() || null,
-          fundingCurrency: body.fundingCurrency?.trim() || null,
-          startedOn: body.startedOn ?? null,
-          endedOn: body.endedOn ?? null,
-          progress: clamp(body.progress ?? 0, 0, 100),
-          coverId: body.coverId ?? null,
-          // Written beside the picture it frames: a framing the route accepted and then dropped would be
-          // a control in the studio that silently does nothing.
-          coverScreens: jsonColumn(body.coverScreens),
-          isFeatured: body.isFeatured ?? false,
-          sortOrder: body.sortOrder ?? 0,
-          status,
-          // Stamped by the server: "when did this first go public" is a fact about the system, not about
-          // somebody's laptop clock.
-          publishedAt: status === "PUBLISHED" ? new Date() : null
-        },
-        select: { id: true }
+      const project = await tx.orm.public.Project.select("id").create({
+        title,
+        slug,
+        tagline: body.tagline?.trim() || null,
+        summary: body.summary?.trim() || null,
+        body: jsonColumn(body.body),
+        state: body.state ?? "ACTIVE",
+        researchAreaId: body.researchAreaId ?? null,
+        fundingBody: body.fundingBody?.trim() || null,
+        fundingAmount: body.fundingAmount?.trim() || null,
+        fundingCurrency: body.fundingCurrency?.trim() || null,
+        startedOn: body.startedOn ?? null,
+        endedOn: body.endedOn ?? null,
+        progress: clamp(body.progress ?? 0, 0, 100),
+        coverId: body.coverId ?? null,
+        // Written beside the picture it frames: a framing the route accepted and then dropped would be
+        // a control in the studio that silently does nothing.
+        coverScreens: jsonColumn(body.coverScreens),
+        isFeatured: body.isFeatured ?? false,
+        sortOrder: body.sortOrder ?? 0,
+        status,
+        // Stamped by the server: "when did this first go public" is a fact about the system, not about
+        // somebody's laptop clock.
+        publishedAt: status === "PUBLISHED" ? new Date() : null
       });
 
       await replaceProjectSets(tx, project.id, body);
 
-      const row = await tx.project.findUniqueOrThrow({
-        where: { id: project.id },
-        select: PROJECT_INDEX_SELECT
-      });
+      const row = await tx.orm.public.Project.where({ id: project.id }).with(PROJECT_INDEX).firstOrThrow();
       // The index row joins the same transaction as the write it describes (lib/search/index.ts).
       await indexDocument(tx, searchDocFromProject(row));
       return row;

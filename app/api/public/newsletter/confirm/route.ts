@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 
 import { assertSameOrigin, route } from "@/lib/api";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { fill } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
@@ -64,12 +64,12 @@ import {
  *
  * ══ AND THE FIFTH CHECK IS THE WRITE ITSELF ══
  *
- * The promotion is an `updateMany` whose `where` REPEATS the status and the nonce. Two clicks arriving at
- * the same millisecond — a double-tap, a mail client that pre-fetches and then submits, a reader on a slow
- * connection pressing the button twice — would otherwise both read a PENDING row and both proceed, and the
- * second would send a second welcome email. The guarded update makes the database the arbiter: exactly one
- * of them sees `count === 1` and sends the welcome; the other sees `0`, re-reads, finds CONFIRMED, and says
- * "already confirmed", which is the truth.
+ * The promotion is an `updateAndCount` whose `where` REPEATS the status and the nonce. Two clicks arriving
+ * at the same millisecond — a double-tap, a mail client that pre-fetches and then submits, a reader on a
+ * slow connection pressing the button twice — would otherwise both read a PENDING row and both proceed, and
+ * the second would send a second welcome email. The guarded update makes the database the arbiter: exactly
+ * one of them is told `1` row changed and sends the welcome; the other is told `0`, re-reads, finds
+ * CONFIRMED, and says "already confirmed", which is the truth.
  *
  * ⚠ AN ALREADY-CONFIRMED SUBSCRIPTION IS A **SUCCESS**, NOT AN ERROR. A reader who clicks the link twice,
  * or who opens it again a week later to check it worked, has done nothing wrong and their subscription is
@@ -174,19 +174,9 @@ export const POST = route(async (request: NextRequest) => {
 
   // ── The row ───────────────────────────────────────────────────────────────
 
-  const row = await prisma.newsletterSubscriber.findUnique({
-    where: verified.subscriber,
-    select: {
-      id: true,
-      email: true,
-      emailKey: true,
-      status: true,
-      confirmationToken: true,
-      confirmationExpiresAt: true,
-      deletedAt: true,
-      locale: true
-    }
-  });
+  const row = await db.orm.public.NewsletterSubscriber.where(verified.subscriber)
+    .select("id", "email", "emailKey", "status", "confirmationToken", "confirmationExpiresAt", "deletedAt", "locale")
+    .first();
 
   /**
    * ⚠ AN ERASED ROW (`deletedAt`) IS TREATED AS ABSENT, NOT AS CONFIRMABLE.
@@ -252,46 +242,45 @@ export const POST = route(async (request: NextRequest) => {
 
   // ── Check 5: the write, guarded ───────────────────────────────────────────
 
-  const promoted = await prisma.newsletterSubscriber.updateMany({
+  /**
+   * ⚠ THE `where` REPEATS WHAT WAS JUST CHECKED, ON PURPOSE. Between the read above and this write, a
+   * second request can confirm the same row. Repeating `status` and `confirmationToken` here makes the
+   * database decide which of the two wins, rather than both believing they did — see the header.
+   */
+  const promoted = await db.orm.public.NewsletterSubscriber.where({
+    id: row.id,
+    status: "PENDING",
+    confirmationToken: verified.nonce,
+    deletedAt: null
+  }).updateAndCount({
+    status: "CONFIRMED",
+    confirmedAt: new Date(),
     /**
-     * ⚠ THE `where` REPEATS WHAT WAS JUST CHECKED, ON PURPOSE. Between the read above and this write, a
-     * second request can confirm the same row. Repeating `status` and `confirmationToken` here makes the
-     * database decide which of the two wins, rather than both believing they did — see the header.
+     * ⚠ THE NONCE IS CLEARED, WHICH IS WHAT SPENDS THE LINK.
+     *
+     * Without this the same link would confirm for ever — harmless while the subscription stands, and
+     * not harmless after an unsubscribe, when it would become a way to put somebody back on the list
+     * from a message in their archive.
      */
-    where: { id: row.id, status: "PENDING", confirmationToken: verified.nonce, deletedAt: null },
-    data: {
-      status: "CONFIRMED",
-      confirmedAt: new Date(),
-      /**
-       * ⚠ THE NONCE IS CLEARED, WHICH IS WHAT SPENDS THE LINK.
-       *
-       * Without this the same link would confirm for ever — harmless while the subscription stands, and
-       * not harmless after an unsubscribe, when it would become a way to put somebody back on the list
-       * from a message in their archive.
-       */
-      confirmationToken: null,
-      confirmationExpiresAt: null,
-      /**
-       * A confirmed click proves the mailbox receives mail and that its owner wants this newsletter, so an
-       * earlier permanent bounce or spam complaint (app/api/public/newsletter/ses-feedback) no longer
-       * stands. Without this, somebody who complained once and later signed up again of their own accord
-       * would be confirmed and still never sent anything.
-       */
-      bouncedAt: null,
-      complainedAt: null
-    }
+    confirmationToken: null,
+    confirmationExpiresAt: null,
+    /**
+     * A confirmed click proves the mailbox receives mail and that its owner wants this newsletter, so an
+     * earlier permanent bounce or spam complaint (app/api/public/newsletter/ses-feedback) no longer
+     * stands. Without this, somebody who complained once and later signed up again of their own accord
+     * would be confirmed and still never sent anything.
+     */
+    bouncedAt: null,
+    complainedAt: null
   });
 
-  if (promoted.count === 0) {
+  if (promoted === 0) {
     /**
      * Somebody else got there first, or the row changed underneath us. Re-read rather than guess: the
      * overwhelmingly likely truth is that it is now CONFIRMED, and telling that reader "your link is
      * invalid" when their subscription is live would be the worst available answer.
      */
-    const after = await prisma.newsletterSubscriber.findUnique({
-      where: { id: row.id },
-      select: { status: true, deletedAt: true }
-    });
+    const after = await db.orm.public.NewsletterSubscriber.where({ id: row.id }).select("status", "deletedAt").first();
 
     if (after && after.status === "CONFIRMED" && after.deletedAt === null) {
       return alreadyConfirmed(wantsJson, answer);

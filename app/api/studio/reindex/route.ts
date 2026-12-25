@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { ApiError, assertSameOrigin, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { recordEvent } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageSettings } from "@/lib/permissions";
 import { SEARCH_ENTITY_TYPES, reindexAll, searchTypeLabel } from "@/lib/search/index";
 import { buildAuditContext } from "@/lib/studio/crud";
@@ -14,8 +14,9 @@ import { buildAuditContext } from "@/lib/studio/crud";
  * ⚠ TWO REBUILDS MUST NEVER OVERLAP, AND THE REASON IS SUBTLE ENOUGH TO BE WORTH SPELLING OUT.
  *
  * `reindexAll()` finishes with a sweep: it deletes every index row whose `updatedAt` is older than the
- * instant the run started, because Prisma's `@updatedAt` bumps on every upsert and anything the run touched
- * therefore has a newer timestamp. That is exactly right for one run, and destructive for two.
+ * instant the run started, because every upsert of a document writes `updatedAt` (lib/search/index.ts) and
+ * anything the run touched therefore has a newer timestamp. That is exactly right for one run, and
+ * destructive for two.
  *
  * Run A starts at 10:00 and is half way through. Run B starts at 10:02 and finishes first. B's sweep deletes
  * everything with `updatedAt < 10:02` — which includes every row A wrote between 10:00 and 10:02. The index
@@ -99,7 +100,7 @@ export const POST = route(async (request: NextRequest) => {
   const context = buildAuditContext(request, user);
 
   /** What was there before, so the answer can say whether the rebuild found MORE or FEWER records. */
-  const documentsBefore = await prisma.searchDocument.count();
+  const { documentsBefore } = await db.orm.public.SearchDocument.aggregate((a) => ({ documentsBefore: a.count() }));
 
   try {
     const result = await reindexAll();
@@ -186,25 +187,17 @@ export const GET = route(async () => {
     "The search index panel needs administrator access."
   );
 
-  const [total, published] = await prisma.$transaction([
-    prisma.searchDocument.count(),
-    prisma.searchDocument.count({ where: { isPublished: true } })
+  const [{ total }, { published }] = await Promise.all([
+    db.orm.public.SearchDocument.aggregate((a) => ({ total: a.count() })),
+    db.orm.public.SearchDocument.where({ isPublished: true }).aggregate((a) => ({ published: a.count() }))
   ]);
 
-  /**
-   * ⚠ Read on its own rather than inside the transaction above.
-   *
-   * `$transaction([…])` unifies the element types of its array, and a `groupBy`'s `_count` payload does not
-   * survive the unification — it comes back as a union nothing can read. Read alone it is typed exactly.
-   */
-  const grouped = await prisma.searchDocument.groupBy({
-    by: ["entityType"],
-    orderBy: { entityType: "asc" },
-    _count: { _all: true }
-  });
+  const grouped = await db.orm.public.SearchDocument.groupBy("entityType")
+    .orderBy((group) => group.entityType.asc())
+    .aggregate((a) => ({ count: a.count() }));
 
   const counts = new Map<string, number>();
-  for (const entry of grouped) counts.set(entry.entityType, entry._count._all);
+  for (const entry of grouped) counts.set(entry.entityType, entry.count);
 
   return ok({
     total,

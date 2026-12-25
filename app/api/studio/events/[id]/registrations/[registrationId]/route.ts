@@ -1,10 +1,11 @@
 import { z } from "@/lib/zod";
-import type { Prisma, RegistrationStatus } from "@prisma/client";
 
 import { assertSameOrigin, badRequest, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { RegistrationStatus } from "@/lib/enums";
+import type { EventRegistration } from "@/lib/models";
 import { lockEvent } from "@/lib/events/registration-writes";
 import { canManageContent } from "@/lib/permissions";
 import { buildAuditContext, found, parseStudioJson } from "@/lib/studio/crud";
@@ -92,18 +93,20 @@ const patchSchema = z.object({
   allowOverCapacity: z.boolean().default(false)
 });
 
-const REGISTRATION_SELECT = {
-  id: true,
-  name: true,
-  email: true,
-  organisation: true,
-  phone: true,
-  notes: true,
-  state: true,
-  certificateCode: true,
-  certificateIssuedAt: true,
-  createdAt: true
-} as const;
+const REGISTRATION_COLUMNS = [
+  "id",
+  "name",
+  "email",
+  "organisation",
+  "phone",
+  "notes",
+  "state",
+  "certificateCode",
+  "certificateIssuedAt",
+  "createdAt"
+] as const;
+
+type RegistrationRow = Pick<EventRegistration, (typeof REGISTRATION_COLUMNS)[number]>;
 
 interface RouteContext {
   params: Promise<{ id: string; registrationId: string }>;
@@ -132,25 +135,21 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   // An event in the recycle bin is NOT refused here. Its registrations are still a record of who asked to
   // come, and an organiser tidying that list after an event was withdrawn is doing something reasonable.
   const event = found(
-    await prisma.coeEvent.findUnique({
-      where: { id },
-      select: { id: true, title: true, capacity: true, deletedAt: true }
-    }),
+    await db.orm.public.CoeEvent.where({ id }).select("id", "title", "capacity", "deletedAt").first(),
     "That event"
   );
 
   const before = found(
-    await prisma.eventRegistration.findFirst({
-      where: { id: registrationId, eventId: event.id },
-      select: REGISTRATION_SELECT
-    }),
+    await db.orm.public.EventRegistration.where({ id: registrationId, eventId: event.id })
+      .select(...REGISTRATION_COLUMNS)
+      .first(),
     "That registration"
   );
 
   const warnings: string[] = [];
 
   /** The row as written, plus the arithmetic — flat, so the audit entry's `after` reads like the row. */
-  type Written = Prisma.EventRegistrationGetPayload<{ select: typeof REGISTRATION_SELECT }> & {
+  type Written = RegistrationRow & {
     placesTakenAfter: number;
     capacity: number | null;
   };
@@ -181,10 +180,9 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
       // Re-read INSIDE the lock. Between the read above and here, another organiser may have moved this
       // person — and a capacity decision made from the earlier state would be arithmetic about a row that
       // no longer looks like that.
-      const current = await tx.eventRegistration.findFirst({
-        where: { id: registrationId, eventId: event.id },
-        select: REGISTRATION_SELECT
-      });
+      const current = await tx.orm.public.EventRegistration.where({ id: registrationId, eventId: event.id })
+        .select(...REGISTRATION_COLUMNS)
+        .first();
       if (!current) {
         throw conflict(
           "That registration is no longer on this event's list, so nothing has been changed. Reload the page to see the list as it is now."
@@ -195,9 +193,9 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
       // when this request was read — the arithmetic below has to be about the row as it is.
       const nextState = body.state ?? current.state;
 
-      const held = await tx.eventRegistration.count({
-        where: { eventId: event.id, state: { in: [...PLACE_HOLDING_STATES] } }
-      });
+      const { held } = await tx.orm.public.EventRegistration.where({ eventId: event.id })
+        .where((registration) => registration.state.in([...PLACE_HOLDING_STATES]))
+        .aggregate((registrations) => ({ held: registrations.count() }));
 
       // This row is taken out of the count first, so somebody who already holds a place is not counted
       // twice when they are confirmed again.
@@ -221,14 +219,13 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
         );
       }
 
-      const registration = await tx.eventRegistration.update({
-        where: { id: current.id },
-        data: {
+      const registration = await tx.orm.public.EventRegistration.where({ id: current.id })
+        .select(...REGISTRATION_COLUMNS)
+        .updateFirst({
           ...(body.state !== undefined ? { state: body.state } : {}),
           ...(notes !== undefined ? { notes } : {})
-        },
-        select: REGISTRATION_SELECT
-      });
+        });
+      if (!registration) throw new Error(`The registration ${current.id} disappeared while it was being changed.`);
 
       // A certificate already sent must keep verifying, so moving somebody out of ATTENDED does not withdraw
       // it — but saying nothing would leave a document nobody remembers exists.

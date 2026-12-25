@@ -3,7 +3,7 @@ import { assertSameOrigin, forbidden, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { revokeAllSessionsForUser } from "@/lib/auth/session";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageUser, canManageUsers } from "@/lib/permissions";
 import { buildAuditContext, found } from "@/lib/studio/crud";
 
@@ -33,7 +33,7 @@ import { buildAuditContext, found } from "@/lib/studio/crud";
  *    first attempt afterwards.
  *
  * NO SECRET COLUMN IS SELECTED. `passwordHash`, `twoFactorSecret`, `twoFactorRecoveryCodes` and
- * `refreshTokenHash` are named nowhere here; the `select` is explicit, because `select: undefined`
+ * `refreshTokenHash` are named nowhere here; the `select` is explicit, because a read with no `select`
  * hands back the whole row and that is how a hash leaves a CMS.
  *
  * THERE IS NO `GET`. The devices-signed-in count the screen prints comes from the LIST response
@@ -55,9 +55,10 @@ const REVOCATION_NOTE =
   "every change it attempts is checked against the account as it is now.";
 
 async function countActiveSessions(userId: string): Promise<number> {
-  return prisma.session.count({
-    where: { userId, revokedAt: null, expiresAt: { gt: new Date() } }
-  });
+  const { n } = await db.orm.public.Session.where({ userId, revokedAt: null })
+    .where((session) => session.expiresAt.gt(new Date()))
+    .aggregate((count) => ({ n: count.count() }));
+  return n;
 }
 
 export const DELETE = route(
@@ -71,10 +72,7 @@ export const DELETE = route(
 
     const { id } = await params;
     const target = found(
-      await prisma.user.findUnique({
-        where: { id },
-        select: { id: true, name: true, email: true, role: true, deletedAt: true }
-      }),
+      await db.orm.public.User.where({ id }).select("id", "name", "email", "role", "deletedAt").first(),
       "That account"
     );
 
@@ -124,13 +122,15 @@ export const DELETE = route(
         revise: false,
         before: { activeSessions: sessionsEnded }
       },
-      async (tx) =>
-        tx.user.update({
-          where: { id: target.id },
+      async (tx) => {
+        const touched = await tx.orm.public.User.where({ id: target.id })
+          .select("id")
           // See point 3 in the header: the throttle would otherwise block their first attempt back in.
-          data: { failedLogins: 0, lockedUntil: null },
-          select: { id: true }
-        })
+          .updateFirst({ failedLogins: 0, lockedUntil: null });
+        // No row is the case Prisma 7's `update` threw on, rolling the audit entry back with it; it still does.
+        if (!touched) throw new Error("The account disappeared while its sessions were being ended.");
+        return touched;
+      }
     );
 
     const who = target.id === actor.id ? "You have" : `${target.name} has`;

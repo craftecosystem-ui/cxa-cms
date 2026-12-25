@@ -35,8 +35,9 @@
  * placeholder into a broken image.
  */
 
-import type { Prisma, PrismaClient } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 
+import type { DbClient } from "../../lib/database";
 import { CRAFT_IMAGES } from "../../lib/media/craft-imagery";
 import { CORPUS_STATUS, corpusSlugs, type CorpusModule } from "./types";
 
@@ -64,9 +65,9 @@ export interface CorpusResult {
  * content as an empty editor; `null` is what the schema means by "nothing written yet". Passing an
  * empty paragraph list therefore returns null rather than an empty doc.
  */
-function richText(paragraphs: readonly string[]): Prisma.InputJsonValue | undefined {
+function richText(paragraphs: readonly string[]): JsonValue | null {
   const filled = paragraphs.map((p) => p.trim()).filter((p) => p.length > 0);
-  if (filled.length === 0) return undefined;
+  if (filled.length === 0) return null;
   return {
     type: "doc",
     content: filled.map((text) => ({ type: "paragraph", content: [{ type: "text", text }] }))
@@ -101,7 +102,7 @@ function slugify(value: string): string {
  * research areas before projects and publications, categories and tags before posts.
  */
 export async function seedCorpus(
-  prisma: PrismaClient,
+  client: DbClient,
   modules: readonly CorpusModule[]
 ): Promise<CorpusResult> {
   const created: Record<string, number> = {};
@@ -117,29 +118,27 @@ export async function seedCorpus(
   const mediaBySlug = new Map<string, string>();
   for (const image of CRAFT_IMAGES) {
     const objectKey = `craft/${image.slug}.jpg`;
-    const existing = await prisma.mediaAsset.findUnique({ where: { objectKey } });
+    const existing = await client.orm.public.MediaAsset.where({ objectKey }).first();
     if (existing) {
       mediaBySlug.set(image.slug, existing.id);
       continue;
     }
-    const row = await prisma.mediaAsset.create({
-      data: {
-        kind: "IMAGE",
-        objectKey,
-        fileName: `${image.slug}.jpg`,
-        mimeType: "image/jpeg",
-        // The manifest does not record the byte size and this column is not nullable. Zero is the
-        // honest answer — "not measured" — and reads that way in the media library, where an
-        // invented figure would be quietly wrong on every screen that totals storage.
-        byteSize: 0,
-        width: image.width,
-        height: image.height,
-        altText: image.title,
-        caption: `${image.title} — ${image.region}.`,
-        // The licence obligation, carried on the asset itself so it survives being used anywhere.
-        credit: `${image.author}, ${image.licence}, via Wikimedia Commons`,
-        tags: ["craft", "sample"]
-      }
+    const row = await client.orm.public.MediaAsset.create({
+      kind: "IMAGE",
+      objectKey,
+      fileName: `${image.slug}.jpg`,
+      mimeType: "image/jpeg",
+      // The manifest does not record the byte size and this column is not nullable. Zero is the
+      // honest answer — "not measured" — and reads that way in the media library, where an
+      // invented figure would be quietly wrong on every screen that totals storage.
+      byteSize: 0,
+      width: image.width,
+      height: image.height,
+      altText: image.title,
+      caption: `${image.title} — ${image.region}.`,
+      // The licence obligation, carried on the asset itself so it survives being used anywhere.
+      credit: `${image.author}, ${image.licence}, via Wikimedia Commons`,
+      tags: ["craft", "sample"]
     });
     mediaBySlug.set(image.slug, row.id);
     bump("media");
@@ -169,7 +168,7 @@ export async function seedCorpus(
   const ordered = [...regions].sort((a, b) => depthOf(a.slug) - depthOf(b.slug));
 
   for (const region of ordered) {
-    const existing = await prisma.craftRegion.findUnique({ where: { slug: region.slug } });
+    const existing = await client.orm.public.CraftRegion.where({ slug: region.slug }).first();
     if (existing) {
       regionBySlug.set(region.slug, existing.id);
       continue;
@@ -181,15 +180,13 @@ export async function seedCorpus(
         unresolved.push({ record: "region", slug: region.slug, field: "parent", target: region.parent });
       }
     }
-    const row = await prisma.craftRegion.create({
-      data: {
-        slug: region.slug,
-        name: region.name,
-        level: region.level,
-        parentId: parentId ?? null,
-        latitude: region.latitude ?? null,
-        longitude: region.longitude ?? null
-      }
+    const row = await client.orm.public.CraftRegion.create({
+      slug: region.slug,
+      name: region.name,
+      level: region.level,
+      parentId: parentId ?? null,
+      latitude: region.latitude ?? null,
+      longitude: region.longitude ?? null
     });
     regionBySlug.set(region.slug, row.id);
     bump("regions");
@@ -198,13 +195,15 @@ export async function seedCorpus(
   // ── Schools ───────────────────────────────────────────────────────────────
   const schoolBySlug = new Map<string, string>();
   for (const school of all((m) => m.schools)) {
-    const existing = await prisma.craftSchool.findUnique({ where: { slug: school.slug } });
+    const existing = await client.orm.public.CraftSchool.where({ slug: school.slug }).first();
     if (existing) {
       schoolBySlug.set(school.slug, existing.id);
       continue;
     }
-    const row = await prisma.craftSchool.create({
-      data: { slug: school.slug, name: school.name, description: school.description ?? null }
+    const row = await client.orm.public.CraftSchool.create({
+      slug: school.slug,
+      name: school.name,
+      description: school.description ?? null
     });
     schoolBySlug.set(school.slug, row.id);
     bump("schools");
@@ -212,7 +211,7 @@ export async function seedCorpus(
 
   // ── Crafts ────────────────────────────────────────────────────────────────
   for (const craft of all((m) => m.crafts)) {
-    if (await prisma.craft.findUnique({ where: { slug: craft.slug } })) continue;
+    if (await client.orm.public.Craft.where({ slug: craft.slug }).first()) continue;
 
     const regionId = regionBySlug.get(craft.region);
     if (!regionId) {
@@ -226,27 +225,25 @@ export async function seedCorpus(
       }
     }
 
-    await prisma.craft.create({
-      data: {
-        slug: craft.slug,
-        name: craft.name,
-        localName: craft.localName ?? null,
-        localNameLang: craft.localNameLang ?? null,
-        summary: craft.summary,
-        body: richText(craft.bodyParagraphs),
-        regionId: regionId ?? null,
-        schoolId: schoolId ?? null,
-        originYear: craft.originYear ?? null,
-        originNote: craft.originNote ?? null,
-        materials: craft.materials,
-        techniques: craft.techniques,
-        latitude: craft.latitude ?? null,
-        longitude: craft.longitude ?? null,
-        coverId: photoId(craft.photo, "craft", craft.slug) ?? null,
-        status: CORPUS_STATUS,
-        publishedAt: new Date(),
-        isFeatured: craft.isFeatured ?? false
-      }
+    await client.orm.public.Craft.create({
+      slug: craft.slug,
+      name: craft.name,
+      localName: craft.localName ?? null,
+      localNameLang: craft.localNameLang ?? null,
+      summary: craft.summary,
+      body: richText(craft.bodyParagraphs),
+      regionId: regionId ?? null,
+      schoolId: schoolId ?? null,
+      originYear: craft.originYear ?? null,
+      originNote: craft.originNote ?? null,
+      materials: craft.materials,
+      techniques: craft.techniques,
+      latitude: craft.latitude ?? null,
+      longitude: craft.longitude ?? null,
+      coverId: photoId(craft.photo, "craft", craft.slug) ?? null,
+      status: CORPUS_STATUS,
+      publishedAt: new Date(),
+      isFeatured: craft.isFeatured ?? false
     });
     bump("crafts");
   }
@@ -254,23 +251,21 @@ export async function seedCorpus(
   // ── Research areas ────────────────────────────────────────────────────────
   const areaBySlug = new Map<string, string>();
   for (const [index, area] of all((m) => m.researchAreas).entries()) {
-    const existing = await prisma.researchArea.findUnique({ where: { slug: area.slug } });
+    const existing = await client.orm.public.ResearchArea.where({ slug: area.slug }).first();
     if (existing) {
       areaBySlug.set(area.slug, existing.id);
       continue;
     }
-    const row = await prisma.researchArea.create({
-      data: {
-        slug: area.slug,
-        title: area.title,
-        summary: area.summary,
-        body: richText(area.bodyParagraphs),
-        icon: area.icon ?? null,
-        coverId: photoId(area.photo, "researchArea", area.slug) ?? null,
-        sortOrder: area.sortOrder ?? index,
-        status: CORPUS_STATUS,
-        publishedAt: new Date()
-      }
+    const row = await client.orm.public.ResearchArea.create({
+      slug: area.slug,
+      title: area.title,
+      summary: area.summary,
+      body: richText(area.bodyParagraphs),
+      icon: area.icon ?? null,
+      coverId: photoId(area.photo, "researchArea", area.slug) ?? null,
+      sortOrder: area.sortOrder ?? index,
+      status: CORPUS_STATUS,
+      publishedAt: new Date()
     });
     areaBySlug.set(area.slug, row.id);
     bump("researchAreas");
@@ -279,29 +274,27 @@ export async function seedCorpus(
   // ── People ────────────────────────────────────────────────────────────────
   const personBySlug = new Map<string, string>();
   for (const [index, person] of all((m) => m.people).entries()) {
-    const existing = await prisma.person.findUnique({ where: { slug: person.slug } });
+    const existing = await client.orm.public.Person.where({ slug: person.slug }).first();
     if (existing) {
       personBySlug.set(person.slug, existing.id);
       continue;
     }
-    const row = await prisma.person.create({
-      data: {
-        slug: person.slug,
-        name: person.name,
-        kind: person.kind,
-        designation: person.designation ?? null,
-        department: person.department ?? null,
-        bio: person.bio,
-        email: person.email ?? null,
-        website: person.website ?? null,
-        orcid: person.orcid ?? null,
-        googleScholar: person.googleScholar ?? null,
-        researchInterests: person.researchInterests,
-        sortOrder: person.sortOrder ?? index,
-        isVisible: true,
-        status: CORPUS_STATUS,
-        publishedAt: new Date()
-      }
+    const row = await client.orm.public.Person.create({
+      slug: person.slug,
+      name: person.name,
+      kind: person.kind,
+      designation: person.designation ?? null,
+      department: person.department ?? null,
+      bio: person.bio,
+      email: person.email ?? null,
+      website: person.website ?? null,
+      orcid: person.orcid ?? null,
+      googleScholar: person.googleScholar ?? null,
+      researchInterests: person.researchInterests,
+      sortOrder: person.sortOrder ?? index,
+      isVisible: true,
+      status: CORPUS_STATUS,
+      publishedAt: new Date()
     });
     personBySlug.set(person.slug, row.id);
     bump("people");
@@ -309,7 +302,7 @@ export async function seedCorpus(
 
   // ── Projects ──────────────────────────────────────────────────────────────
   for (const [index, project] of all((m) => m.projects).entries()) {
-    if (await prisma.project.findUnique({ where: { slug: project.slug } })) continue;
+    if (await client.orm.public.Project.where({ slug: project.slug }).first()) continue;
 
     let researchAreaId: string | undefined;
     if (project.researchArea) {
@@ -324,27 +317,25 @@ export async function seedCorpus(
       }
     }
 
-    const row = await prisma.project.create({
-      data: {
-        slug: project.slug,
-        title: project.title,
-        tagline: project.tagline ?? null,
-        summary: project.summary,
-        body: richText(project.bodyParagraphs),
-        state: project.state,
-        researchAreaId: researchAreaId ?? null,
-        fundingBody: project.fundingBody ?? null,
-        fundingAmount: project.fundingAmount ?? null,
-        fundingCurrency: project.fundingCurrency ?? null,
-        startedOn: isoDate(project.startedOn) ?? null,
-        endedOn: isoDate(project.endedOn) ?? null,
-        progress: project.progress ?? 0,
-        coverId: photoId(project.photo, "project", project.slug) ?? null,
-        status: CORPUS_STATUS,
-        publishedAt: new Date(),
-        isFeatured: project.isFeatured ?? false,
-        sortOrder: index
-      }
+    const row = await client.orm.public.Project.create({
+      slug: project.slug,
+      title: project.title,
+      tagline: project.tagline ?? null,
+      summary: project.summary,
+      body: richText(project.bodyParagraphs),
+      state: project.state,
+      researchAreaId: researchAreaId ?? null,
+      fundingBody: project.fundingBody ?? null,
+      fundingAmount: project.fundingAmount ?? null,
+      fundingCurrency: project.fundingCurrency ?? null,
+      startedOn: isoDate(project.startedOn) ?? null,
+      endedOn: isoDate(project.endedOn) ?? null,
+      progress: project.progress ?? 0,
+      coverId: photoId(project.photo, "project", project.slug) ?? null,
+      status: CORPUS_STATUS,
+      publishedAt: new Date(),
+      isFeatured: project.isFeatured ?? false,
+      sortOrder: index
     });
     bump("projects");
 
@@ -354,35 +345,31 @@ export async function seedCorpus(
         unresolved.push({ record: "project", slug: project.slug, field: "member", target: member.person });
         continue;
       }
-      await prisma.projectMember.create({
-        data: {
-          projectId: row.id,
-          personId,
-          // `isLead` is expressed in the ROLE rather than in a column, because the schema has no
-          // lead flag and the role is what every screen actually renders.
-          role: member.isLead ? `${member.role} (lead)` : member.role,
-          position
-        }
+      await client.orm.public.ProjectMember.create({
+        projectId: row.id,
+        personId,
+        // `isLead` is expressed in the ROLE rather than in a column, because the schema has no
+        // lead flag and the role is what every screen actually renders.
+        role: member.isLead ? `${member.role} (lead)` : member.role,
+        position
       });
     }
 
     for (const [position, milestone] of (project.milestones ?? []).entries()) {
-      await prisma.projectMilestone.create({
-        data: {
-          projectId: row.id,
-          title: milestone.title,
-          detail: milestone.detail ?? null,
-          dueOn: isoDate(milestone.dueOn) ?? null,
-          completedOn: milestone.isComplete ? (isoDate(milestone.dueOn) ?? new Date()) : null,
-          position
-        }
+      await client.orm.public.ProjectMilestone.create({
+        projectId: row.id,
+        title: milestone.title,
+        detail: milestone.detail ?? null,
+        dueOn: isoDate(milestone.dueOn) ?? null,
+        completedOn: milestone.isComplete ? (isoDate(milestone.dueOn) ?? new Date()) : null,
+        position
       });
     }
   }
 
   // ── Publications ──────────────────────────────────────────────────────────
   for (const publication of all((m) => m.publications)) {
-    if (await prisma.publication.findUnique({ where: { slug: publication.slug } })) continue;
+    if (await client.orm.public.Publication.where({ slug: publication.slug }).first()) continue;
 
     let researchAreaId: string | undefined;
     if (publication.researchArea) {
@@ -397,27 +384,25 @@ export async function seedCorpus(
       }
     }
 
-    const row = await prisma.publication.create({
-      data: {
-        slug: publication.slug,
-        kind: publication.kind,
-        title: publication.title,
-        abstract: publication.abstract ?? null,
-        authorLine: publication.authorLine,
-        venue: publication.venue ?? null,
-        publisher: publication.publisher ?? null,
-        volume: publication.volume ?? null,
-        issue: publication.issue ?? null,
-        pages: publication.pages ?? null,
-        year: publication.year,
-        month: publication.month ?? null,
-        doi: publication.doi ?? null,
-        keywords: publication.keywords,
-        researchAreaId: researchAreaId ?? null,
-        isFeatured: publication.isFeatured ?? false,
-        status: CORPUS_STATUS,
-        publishedAt: new Date()
-      }
+    const row = await client.orm.public.Publication.create({
+      slug: publication.slug,
+      kind: publication.kind,
+      title: publication.title,
+      abstract: publication.abstract ?? null,
+      authorLine: publication.authorLine,
+      venue: publication.venue ?? null,
+      publisher: publication.publisher ?? null,
+      volume: publication.volume ?? null,
+      issue: publication.issue ?? null,
+      pages: publication.pages ?? null,
+      year: publication.year,
+      month: publication.month ?? null,
+      doi: publication.doi ?? null,
+      keywords: publication.keywords,
+      researchAreaId: researchAreaId ?? null,
+      isFeatured: publication.isFeatured ?? false,
+      status: CORPUS_STATUS,
+      publishedAt: new Date()
     });
     bump("publications");
 
@@ -427,9 +412,7 @@ export async function seedCorpus(
         unresolved.push({ record: "publication", slug: publication.slug, field: "author", target: slug });
         continue;
       }
-      await prisma.publicationAuthor.create({
-        data: { publicationId: row.id, personId, position }
-      });
+      await client.orm.public.PublicationAuthor.create({ publicationId: row.id, personId, position });
     }
   }
 
@@ -441,12 +424,12 @@ export async function seedCorpus(
     const slug = slugify(name);
     const cached = categoryBySlug.get(slug);
     if (cached) return cached;
-    const existing = await prisma.category.findUnique({ where: { slug } });
+    const existing = await client.orm.public.Category.where({ slug }).first();
     if (existing) {
       categoryBySlug.set(slug, existing.id);
       return existing.id;
     }
-    const row = await prisma.category.create({ data: { slug, name } });
+    const row = await client.orm.public.Category.create({ slug, name });
     categoryBySlug.set(slug, row.id);
     bump("categories");
     return row.id;
@@ -456,82 +439,78 @@ export async function seedCorpus(
     const slug = slugify(name);
     const cached = tagBySlug.get(slug);
     if (cached) return cached;
-    const existing = await prisma.tag.findUnique({ where: { slug } });
+    const existing = await client.orm.public.Tag.where({ slug }).first();
     if (existing) {
       tagBySlug.set(slug, existing.id);
       return existing.id;
     }
-    const row = await prisma.tag.create({ data: { slug, name } });
+    const row = await client.orm.public.Tag.create({ slug, name });
     tagBySlug.set(slug, row.id);
     bump("tags");
     return row.id;
   };
 
   for (const post of all((m) => m.posts)) {
-    if (await prisma.post.findUnique({ where: { slug: post.slug } })) continue;
+    if (await client.orm.public.Post.where({ slug: post.slug }).first()) continue;
 
     const publishedAt = daysFromNow(-Math.abs(post.publishedDaysAgo));
-    const row = await prisma.post.create({
-      data: {
-        slug: post.slug,
-        title: post.title,
-        subtitle: post.subtitle ?? null,
-        excerpt: post.excerpt,
-        body: richText(post.bodyParagraphs),
-        coverId: photoId(post.photo, "post", post.slug) ?? null,
-        categoryId: post.category ? await ensureCategory(post.category) : null,
-        status: CORPUS_STATUS,
-        publishedAt,
-        isFeatured: post.isFeatured ?? false,
-        // Roughly 200 words a minute over the body, floored at one. Stored rather than computed at
-        // render time because the newsroom card shows it and the body is a JSON column.
-        readingMinutes: Math.max(
-          1,
-          Math.round(post.bodyParagraphs.join(" ").split(/\s+/).length / 200)
-        )
-      }
+    const row = await client.orm.public.Post.create({
+      slug: post.slug,
+      title: post.title,
+      subtitle: post.subtitle ?? null,
+      excerpt: post.excerpt,
+      body: richText(post.bodyParagraphs),
+      coverId: photoId(post.photo, "post", post.slug) ?? null,
+      categoryId: post.category ? await ensureCategory(post.category) : null,
+      status: CORPUS_STATUS,
+      publishedAt,
+      isFeatured: post.isFeatured ?? false,
+      // Roughly 200 words a minute over the body, floored at one. Stored rather than computed at
+      // render time because the newsroom card shows it and the body is a JSON column.
+      readingMinutes: Math.max(
+        1,
+        Math.round(post.bodyParagraphs.join(" ").split(/\s+/).length / 200)
+      )
     });
     bump("posts");
 
     for (const tag of post.tags ?? []) {
-      await prisma.postTag.create({ data: { postId: row.id, tagId: await ensureTag(tag) } });
+      await client.orm.public.PostTag.create({ postId: row.id, tagId: await ensureTag(tag) });
     }
   }
 
   // ── Events ────────────────────────────────────────────────────────────────
   for (const event of all((m) => m.events)) {
-    if (await prisma.coeEvent.findUnique({ where: { slug: event.slug } })) continue;
+    if (await client.orm.public.CoeEvent.where({ slug: event.slug }).first()) continue;
 
     const startsAt = daysFromNow(event.startsInDays);
     const endsAt = event.durationHours
       ? new Date(startsAt.getTime() + event.durationHours * 60 * 60 * 1000)
       : null;
 
-    const row = await prisma.coeEvent.create({
-      data: {
-        slug: event.slug,
-        title: event.title,
-        subtitle: event.subtitle ?? null,
-        summary: event.summary,
-        body: richText(event.bodyParagraphs),
-        mode: event.mode,
-        venue: event.venue ?? null,
-        address: event.address ?? null,
-        latitude: event.latitude ?? null,
-        longitude: event.longitude ?? null,
-        onlineUrl: event.onlineUrl ?? null,
-        startsAt,
-        endsAt,
-        capacity: event.capacity ?? null,
-        // ⚠ A PAST EVENT IS NEVER OPEN FOR REGISTRATION, whatever the corpus said. The two are
-        // written by different hands and a card reading "Registration open" under a date last March
-        // is the sort of contradiction that makes a whole site look untended.
-        isRegistrationOpen: event.startsInDays > 0 ? (event.isRegistrationOpen ?? false) : false,
-        coverId: photoId(event.photo, "event", event.slug) ?? null,
-        status: CORPUS_STATUS,
-        publishedAt: new Date(),
-        isFeatured: event.isFeatured ?? false
-      }
+    const row = await client.orm.public.CoeEvent.create({
+      slug: event.slug,
+      title: event.title,
+      subtitle: event.subtitle ?? null,
+      summary: event.summary,
+      body: richText(event.bodyParagraphs),
+      mode: event.mode,
+      venue: event.venue ?? null,
+      address: event.address ?? null,
+      latitude: event.latitude ?? null,
+      longitude: event.longitude ?? null,
+      onlineUrl: event.onlineUrl ?? null,
+      startsAt,
+      endsAt,
+      capacity: event.capacity ?? null,
+      // ⚠ A PAST EVENT IS NEVER OPEN FOR REGISTRATION, whatever the corpus said. The two are
+      // written by different hands and a card reading "Registration open" under a date last March
+      // is the sort of contradiction that makes a whole site look untended.
+      isRegistrationOpen: event.startsInDays > 0 ? (event.isRegistrationOpen ?? false) : false,
+      coverId: photoId(event.photo, "event", event.slug) ?? null,
+      status: CORPUS_STATUS,
+      publishedAt: new Date(),
+      isFeatured: event.isFeatured ?? false
     });
     bump("events");
 
@@ -544,31 +523,27 @@ export async function seedCorpus(
           itemStart.setHours(hours ?? 0, minutes ?? 0, 0, 0);
         }
       }
-      await prisma.eventAgendaItem.create({
-        data: {
-          eventId: row.id,
-          title: item.title,
-          detail: item.detail ?? null,
-          speaker: item.speaker ?? null,
-          startsAt: itemStart,
-          position
-        }
+      await client.orm.public.EventAgendaItem.create({
+        eventId: row.id,
+        title: item.title,
+        detail: item.detail ?? null,
+        speaker: item.speaker ?? null,
+        startsAt: itemStart,
+        position
       });
     }
   }
 
   // ── Partners ──────────────────────────────────────────────────────────────
   for (const [index, partner] of all((m) => m.partners).entries()) {
-    if (await prisma.partner.findUnique({ where: { slug: partner.slug } })) continue;
-    await prisma.partner.create({
-      data: {
-        slug: partner.slug,
-        name: partner.name,
-        url: partner.url ?? null,
-        category: partner.category ?? null,
-        sortOrder: partner.sortOrder ?? index,
-        isVisible: true
-      }
+    if (await client.orm.public.Partner.where({ slug: partner.slug }).first()) continue;
+    await client.orm.public.Partner.create({
+      slug: partner.slug,
+      name: partner.name,
+      url: partner.url ?? null,
+      category: partner.category ?? null,
+      sortOrder: partner.sortOrder ?? index,
+      isVisible: true
     });
     bump("partners");
   }
@@ -578,36 +553,32 @@ export async function seedCorpus(
   // The cover defaults to the first item's photograph — an album whose cover is not one of its
   // own pages would be a book wearing another book's jacket.
   for (const [index, album] of all((m) => m.galleryAlbums).entries()) {
-    if (await prisma.galleryAlbum.findUnique({ where: { slug: album.slug } })) continue;
+    if (await client.orm.public.GalleryAlbum.where({ slug: album.slug }).first()) continue;
 
     const coverId = photoId(album.cover ?? album.items[0]?.photo, "galleryAlbum", album.slug);
-    const created_ = await prisma.galleryAlbum.create({
-      data: {
-        slug: album.slug,
-        title: album.title,
-        description: album.description ?? null,
-        category: album.category ?? null,
-        location: album.location ?? null,
-        happenedOn: album.happenedOn ? new Date(album.happenedOn) : null,
-        coverId: coverId ?? null,
-        sortOrder: index,
-        status: CORPUS_STATUS,
-        publishedAt: new Date()
-      }
+    const created_ = await client.orm.public.GalleryAlbum.create({
+      slug: album.slug,
+      title: album.title,
+      description: album.description ?? null,
+      category: album.category ?? null,
+      location: album.location ?? null,
+      happenedOn: album.happenedOn ? new Date(album.happenedOn) : null,
+      coverId: coverId ?? null,
+      sortOrder: index,
+      status: CORPUS_STATUS,
+      publishedAt: new Date()
     });
     bump("galleryAlbums");
 
     for (const [position, item] of album.items.entries()) {
       const assetId = photoId(item.photo, "galleryAlbum", album.slug);
       if (!assetId) continue; // Already reported by photoId — a missing page must not sink the book.
-      await prisma.galleryItem.create({
-        data: {
-          albumId: created_.id,
-          assetId,
-          position,
-          caption: item.caption ?? null,
-          presentation: "image"
-        }
+      await client.orm.public.GalleryItem.create({
+        albumId: created_.id,
+        assetId,
+        position,
+        caption: item.caption ?? null,
+        presentation: "image"
       });
       bump("galleryItems");
     }
@@ -629,39 +600,53 @@ export async function seedCorpus(
  * their own; the media assets do NOT cascade and are removed by their own object keys.
  */
 export async function purgeCorpus(
-  prisma: PrismaClient,
+  client: DbClient,
   modules: readonly CorpusModule[]
 ): Promise<Record<string, number>> {
   const slugs = corpusSlugs(modules);
   const removed: Record<string, number> = {};
 
-  const wipe = async (key: string, run: () => Promise<{ count: number }>) => {
-    const { count } = await run();
+  const wipe = async (key: string, run: () => Promise<number>) => {
+    const count = await run();
     if (count > 0) removed[key] = count;
   };
 
   // Albums first: their items cascade with them, and their covers reference the media wiped below.
   await wipe("galleryAlbums", () =>
-    prisma.galleryAlbum.deleteMany({ where: { slug: { in: slugs.galleryAlbums } } })
+    client.orm.public.GalleryAlbum.where((album) => album.slug.in(slugs.galleryAlbums)).deleteAndCount()
   );
-  await wipe("posts", () => prisma.post.deleteMany({ where: { slug: { in: slugs.posts } } }));
-  await wipe("events", () => prisma.coeEvent.deleteMany({ where: { slug: { in: slugs.events } } }));
+  await wipe("posts", () => client.orm.public.Post.where((post) => post.slug.in(slugs.posts)).deleteAndCount());
+  await wipe("events", () =>
+    client.orm.public.CoeEvent.where((event) => event.slug.in(slugs.events)).deleteAndCount()
+  );
   await wipe("publications", () =>
-    prisma.publication.deleteMany({ where: { slug: { in: slugs.publications } } })
+    client.orm.public.Publication.where((publication) => publication.slug.in(slugs.publications)).deleteAndCount()
   );
-  await wipe("projects", () => prisma.project.deleteMany({ where: { slug: { in: slugs.projects } } }));
-  await wipe("people", () => prisma.person.deleteMany({ where: { slug: { in: slugs.people } } }));
+  await wipe("projects", () =>
+    client.orm.public.Project.where((project) => project.slug.in(slugs.projects)).deleteAndCount()
+  );
+  await wipe("people", () =>
+    client.orm.public.Person.where((person) => person.slug.in(slugs.people)).deleteAndCount()
+  );
   await wipe("researchAreas", () =>
-    prisma.researchArea.deleteMany({ where: { slug: { in: slugs.researchAreas } } })
+    client.orm.public.ResearchArea.where((area) => area.slug.in(slugs.researchAreas)).deleteAndCount()
   );
-  await wipe("crafts", () => prisma.craft.deleteMany({ where: { slug: { in: slugs.crafts } } }));
-  await wipe("schools", () => prisma.craftSchool.deleteMany({ where: { slug: { in: slugs.schools } } }));
-  await wipe("regions", () => prisma.craftRegion.deleteMany({ where: { slug: { in: slugs.regions } } }));
-  await wipe("partners", () => prisma.partner.deleteMany({ where: { slug: { in: slugs.partners } } }));
+  await wipe("crafts", () =>
+    client.orm.public.Craft.where((craft) => craft.slug.in(slugs.crafts)).deleteAndCount()
+  );
+  await wipe("schools", () =>
+    client.orm.public.CraftSchool.where((school) => school.slug.in(slugs.schools)).deleteAndCount()
+  );
+  await wipe("regions", () =>
+    client.orm.public.CraftRegion.where((region) => region.slug.in(slugs.regions)).deleteAndCount()
+  );
+  await wipe("partners", () =>
+    client.orm.public.Partner.where((partner) => partner.slug.in(slugs.partners)).deleteAndCount()
+  );
   await wipe("media", () =>
-    prisma.mediaAsset.deleteMany({
-      where: { objectKey: { in: CRAFT_IMAGES.map((image) => `craft/${image.slug}.jpg`) } }
-    })
+    client.orm.public.MediaAsset.where((asset) =>
+      asset.objectKey.in(CRAFT_IMAGES.map((image) => `craft/${image.slug}.jpg`))
+    ).deleteAndCount()
   );
 
   return removed;

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import type { Prisma } from "@prisma/client";
+import { optionalFilters } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
-import { db, prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import type { RegistrationStatus } from "@/lib/enums";
 import { canManageContent } from "@/lib/permissions";
+import { textSearch } from "@/lib/studio/crud";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CENTRE_TIME_ZONE, centreZoneName, describeEventDates } from "@/components/site/EventDateBlock";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
@@ -19,7 +20,7 @@ import { RegistrationsManager, type RegistrationRow } from "./RegistrationsManag
  * THE COUNTS ARE FOR THE WHOLE EVENT; THE ROWS OBEY THE FILTERS. Those are two different questions and
  * conflating them is what makes a capacity line lie: filter to "waitlisted" and a count taken from the
  * rows on screen would read "0 of 60 places taken". So the counts come from a `groupBy` over every
- * registration and the rows come from a filtered `findMany`.
+ * registration and the rows come from a filtered list.
  *
  * THE ROW LIST IS CAPPED, AND THE CAP IS STATED — on the table and again beside the export, because the
  * export can only contain what was loaded. A spreadsheet that quietly stopped at a thousand rows is the
@@ -52,7 +53,7 @@ const STATES: readonly RegistrationStatus[] = [
   "ATTENDED"
 ];
 
-const SORT_COLUMNS: Record<string, keyof Prisma.EventRegistrationOrderByWithRelationInput> = {
+const SORT_COLUMNS: Record<string, "name" | "state" | "createdAt"> = {
   name: "name",
   state: "state",
   registered: "createdAt"
@@ -103,80 +104,51 @@ export default async function StudioEventRegistrationsPage({
   const sortKey = firstValue(raw.sort);
   const direction = firstValue(raw.dir) === "asc" ? "asc" : "desc";
 
-  const where: Prisma.EventRegistrationWhereInput = {
-    eventId: event.id,
-    ...(state ? { state } : {}),
-    ...(query.length > 0
-      ? {
-          OR: [
-            { name: { contains: query, mode: "insensitive" as const } },
-            { email: { contains: query, mode: "insensitive" as const } },
-            { organisation: { contains: query, mode: "insensitive" as const } }
-          ]
-        }
-      : {})
-  };
-
   const column = SORT_COLUMNS[sortKey] ?? "createdAt";
-  // A second key so the order is total: two people who registered in the same second would otherwise come
-  // back in whatever order the planner chose, and a list that reshuffles looks like data changing.
-  const orderBy: Prisma.EventRegistrationOrderByWithRelationInput[] = [
-    { [column]: direction } as Prisma.EventRegistrationOrderByWithRelationInput,
-    { email: "asc" }
-  ];
 
   /**
    * All four reads in ONE transaction, so the list and the capacity figures below it describe the same
    * instant. Without it, a registration confirmed between two queries makes the table and the sentence
    * above it disagree, which reads as a bug in the count rather than as a race.
    *
-   * ⚠ THE INTERACTIVE FORM (a callback), NOT THE ARRAY FORM, and that is a typing constraint rather
-   * than a preference. `groupBy` has one of the most elaborate signatures Prisma generates — its return
-   * type is inferred from the literal `by` and `_count` arguments through several conditional types.
-   * Inside `$transaction([...])` the array's contextual type erases that inference, and `_count` comes
-   * back as `true | { id?: number, … } | undefined` instead of a number. In a callback each call sits in
-   * an ordinary position and infers correctly.
-   *
-   * The cost is that these run in sequence rather than in one batched round trip. Four indexed reads on
-   * a studio screen is not a figure worth optimising against a type assertion that would hide the shape.
+   * They run in sequence on the transaction's one connection rather than side by side. Four indexed reads
+   * on a studio screen is not a figure worth optimising.
    */
-  const { registrationRows, matching, totalRegistrations, grouped } = await prisma.$transaction(
-    async (tx) => {
-      const registrationRows = await tx.eventRegistration.findMany({
-        where,
-        orderBy,
-        take: ROW_CAP,
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          organisation: true,
-          phone: true,
-          notes: true,
-          state: true,
-          certificateCode: true,
-          certificateIssuedAt: true,
-          createdAt: true
-        }
-      });
+  const { registrationRows, matching, totalRegistrations, grouped } = await db.transaction(async (tx) => {
+    const everyone = tx.orm.public.EventRegistration.where({ eventId: event.id });
+    const filtered = everyone
+      .with(optionalFilters({ state: state ?? undefined }))
+      .where(textSearch(query, ["name", "email", "organisation"]));
 
-      const matching = await tx.eventRegistration.count({ where });
-      const totalRegistrations = await tx.eventRegistration.count({ where: { eventId: event.id } });
+    const registrationRows = await filtered
+      // A second key so the order is total: two people who registered in the same second would otherwise
+      // come back in whatever order the planner chose, and a list that reshuffles looks like data changing.
+      .orderBy([(row) => row[column][direction](), (row) => row.email.asc()])
+      .limit(ROW_CAP)
+      .select(
+        "id",
+        "name",
+        "email",
+        "organisation",
+        "phone",
+        "notes",
+        "state",
+        "certificateCode",
+        "certificateIssuedAt",
+        "createdAt"
+      )
+      .all();
 
-      // Every state's count for the WHOLE event, whatever the filters say — see the header.
-      //
-      // `_count: true` rather than `_count: { _all: true }`. The nested form asks for a per-column count
-      // object; the boolean form counts ROWS IN THE GROUP and types as a plain number, which is the only
-      // figure this screen wants.
-      const grouped = await tx.eventRegistration.groupBy({
-        by: ["state"],
-        where: { eventId: event.id },
-        _count: true
-      });
+    const { matching } = await filtered.aggregate((registrations) => ({ matching: registrations.count() }));
+    const { totalRegistrations } = await everyone.aggregate((registrations) => ({
+      totalRegistrations: registrations.count()
+    }));
 
-      return { registrationRows, matching, totalRegistrations, grouped };
-    }
-  );
+    // Every state's count for the WHOLE event, whatever the filters say — see the header.
+    const grouped = await everyone.groupBy("state").aggregate((registrations) => ({ count: registrations.count() }));
+
+    return { registrationRows, matching, totalRegistrations, grouped };
+  });
 
   /**
    * A total record, seeded with zeros.
@@ -191,7 +163,7 @@ export default async function StudioEventRegistrationsPage({
     CANCELLED: 0,
     ATTENDED: 0
   };
-  for (const entry of grouped) counts[entry.state] = entry._count;
+  for (const entry of grouped) counts[entry.state] = entry.count;
 
   const formatter = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",

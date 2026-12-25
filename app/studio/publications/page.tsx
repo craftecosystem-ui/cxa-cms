@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import type { ContentStatus, PublicationKind } from "@/lib/enums";
 import { publicationYearOptions } from "@/lib/studio/distinct-values";
 import { canManageResearch, canPublish, canWorkOnPublications, verticalScope } from "@/lib/permissions";
+import { verticalFilter } from "@/lib/verticals";
 import { contains } from "@/lib/sql";
 import type { Contract } from "@/prisma/contract.d";
 import { LinkButton } from "@/components/ui/Button";
@@ -220,11 +221,8 @@ export default async function StudioPublicationsPage({
   const year = Number.isInteger(parsedYear) && years.includes(parsedYear) ? parsedYear : null;
 
   const matching = db.orm.public.Publication.where({ deletedAt: null })
-    // `verticalWhere(scope)` (lib/verticals.ts) on Prisma 8: a contributor sees only their areas' work.
-    .with(
-      (publications) =>
-        !scope.all && publications.where((publication) => publication.researchAreaId.in([...scope.areaIds]))
-    )
+    // A contributor sees only their areas' work.
+    .where(verticalFilter(scope))
     .with((publications) => status !== null && publications.where({ status }))
     .with((publications) => kind !== null && publications.where({ kind }))
     .with((publications) => year !== null && publications.where({ year }))

@@ -1,9 +1,7 @@
-import type { Prisma } from "@prisma/client";
-
 import { assertSameOrigin, ApiError, ok, route } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   convertToPdf,
   documentConverterConfigured,
@@ -65,18 +63,18 @@ interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-const VERSION_SELECT = {
-  id: true,
-  version: true,
-  objectKey: true,
-  fileName: true,
-  mimeType: true,
-  byteSize: true,
-  previewObjectKey: true,
-  previewByteSize: true,
-  previewAttemptedAt: true,
-  previewFailedReason: true
-} as const satisfies Prisma.FileVersionSelect;
+const VERSION_COLUMNS = [
+  "id",
+  "version",
+  "objectKey",
+  "fileName",
+  "mimeType",
+  "byteSize",
+  "previewObjectKey",
+  "previewByteSize",
+  "previewAttemptedAt",
+  "previewFailedReason"
+] as const;
 
 /**
  * Record the attempt, whether it produced anything or not. One place, so the two branches cannot drift.
@@ -105,23 +103,26 @@ async function recordOutcome(
       revise: false
     },
     async (tx) => {
-      const updated = await tx.fileVersion.update({
-        where: { id: versionId },
-        data: outcome.made
-          ? {
-              previewObjectKey: outcome.objectKey,
-              previewByteSize: outcome.byteSize,
-              previewAttemptedAt: new Date(),
-              // Cleared on success, so a document that failed once and then converted does not keep
-              // reporting the old reason beside a preview that now exists.
-              previewFailedReason: null
-            }
-          : {
-              previewAttemptedAt: new Date(),
-              previewFailedReason: outcome.reason
-            },
-        select: VERSION_SELECT
-      });
+      const updated = await tx.orm.public.FileVersion.where({ id: versionId })
+        .select(...VERSION_COLUMNS)
+        .updateFirst(
+          outcome.made
+            ? {
+                previewObjectKey: outcome.objectKey,
+                previewByteSize: outcome.byteSize,
+                previewAttemptedAt: new Date(),
+                // Cleared on success, so a document that failed once and then converted does not keep
+                // reporting the old reason beside a preview that now exists.
+                previewFailedReason: null
+              }
+            : {
+                previewAttemptedAt: new Date(),
+                previewFailedReason: outcome.reason
+              }
+        );
+      // None is the race Prisma 7's `update` threw on: the version went while it was being converted.
+      // It still throws, so the audit entry rolls back with it and the answer is the same 500.
+      if (updated === null) throw new Error("The file version disappeared while its preview was being recorded.");
       return { ...updated, id: file.id, versionId: updated.id };
     }
   );
@@ -139,14 +140,15 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   const audit = buildAuditContext(request, user);
 
   const file = found(
-    await prisma.fileAsset.findFirst({
-      where: { id, deletedAt: null },
-      select: {
-        id: true,
-        title: true,
-        versions: { orderBy: { version: "desc" }, take: 1, select: VERSION_SELECT }
-      }
-    }),
+    await db.orm.public.FileAsset.where({ id, deletedAt: null })
+      .select("id", "title")
+      .include("versions", (versions) =>
+        versions
+          .orderBy((version) => version.version.desc())
+          .limit(1)
+          .select(...VERSION_COLUMNS)
+      )
+      .first(),
     "That file"
   );
 

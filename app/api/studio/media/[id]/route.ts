@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   badRequest,
@@ -16,6 +16,7 @@ import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { assertOwnMediaChange, mediaLocks } from "@/lib/verticals";
 import { mediaPurgeAfterDays } from "@/lib/env";
+import { MEDIA_VARIANTS } from "@/lib/media/select";
 import { canUseMediaLibrary } from "@/lib/permissions";
 import { unique } from "@/lib/utils";
 
@@ -81,24 +82,22 @@ const USAGE_TAKE = 6;
 /** The whole list is capped as well, so fifteen relations cannot add up to ninety lines. */
 const USAGE_TOTAL = 24;
 
-const VARIANT_SELECT = {
-  select: { label: true, format: true, objectKey: true, width: true },
-  orderBy: { width: "asc" as const }
-};
+/** Every column of the asset and its variants, smallest first: the `StudioMediaAsset` the grid holds. */
+const WITH_VARIANTS = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
-/** The full variant rows the detail panel tabulates — id, dimensions and size as well. */
-const VARIANT_DETAIL_SELECT = {
-  select: {
-    id: true,
-    label: true,
-    format: true,
-    objectKey: true,
-    width: true,
-    height: true,
-    byteSize: true
-  },
-  orderBy: { width: "asc" as const }
-};
+type AssetWithVariants = CollectionRowOf<ReturnType<typeof WITH_VARIANTS>>;
+
+/**
+ * The row an update inside the write returned. None is the race Prisma 7's `update` threw on — the file
+ * went while it was being changed — and it still throws, so the audit entry rolls back with it and the
+ * answer is the same 500.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The file disappeared while it was being changed.");
+  return row;
+}
 
 /**
  * Every relation that can point at an asset, with just enough of each row to NAME it.
@@ -106,67 +105,85 @@ const VARIANT_DETAIL_SELECT = {
  * "This file is used in 4 places" is not actionable; "the About page, Anita Sharma's profile, the Bagru
  * project and the Convocation 2026 album" is. Soft-deleted owners are excluded — a photograph used only
  * by an article that is itself in the recycle bin is not holding anything up.
+ *
+ * A link row (a gallery picture, a collection item) is read as its key column and the record it names;
+ * only the named record is used. No ordering, as before: `limit` takes whichever rows come first.
  */
-const USAGE_INCLUDE = {
-  userAvatars: { select: { id: true, name: true }, where: { deletedAt: null }, take: USAGE_TAKE },
-  pageSeoImages: { select: { id: true, title: true }, where: { deletedAt: null }, take: USAGE_TAKE },
-  personPhotos: { select: { id: true, name: true }, where: { deletedAt: null }, take: USAGE_TAKE },
-  projectCovers: { select: { id: true, title: true }, where: { deletedAt: null }, take: USAGE_TAKE },
-  projectGallery: {
-    select: { project: { select: { id: true, title: true } } },
-    where: { project: { deletedAt: null } },
-    take: USAGE_TAKE
-  },
-  postCovers: { select: { id: true, title: true }, where: { deletedAt: null }, take: USAGE_TAKE },
-  eventCovers: { select: { id: true, title: true }, where: { deletedAt: null }, take: USAGE_TAKE },
-  eventGallery: {
-    select: { event: { select: { id: true, title: true } } },
-    where: { event: { deletedAt: null } },
-    take: USAGE_TAKE
-  },
-  partnerLogos: { select: { id: true, name: true }, where: { deletedAt: null }, take: USAGE_TAKE },
-  craftImages: {
-    select: { craft: { select: { id: true, name: true } } },
-    where: { craft: { deletedAt: null } },
-    take: USAGE_TAKE
-  },
-  craftCovers: { select: { id: true, name: true }, where: { deletedAt: null }, take: USAGE_TAKE },
-  albumCovers: { select: { id: true, title: true }, where: { deletedAt: null }, take: USAGE_TAKE },
-  albumItems: {
-    select: { album: { select: { id: true, title: true } } },
-    where: { album: { deletedAt: null } },
-    take: USAGE_TAKE
-  },
-  researchAreaCovers: { select: { id: true, title: true }, where: { deletedAt: null }, take: USAGE_TAKE },
-  collections: {
-    select: { collection: { select: { id: true, name: true } } },
-    take: USAGE_TAKE
-  }
-} satisfies Prisma.MediaAssetInclude;
+const USAGE = db.orm.public.MediaAsset.fragment((asset) =>
+  asset
+    .include("userAvatars", (rows) => rows.where({ deletedAt: null }).limit(USAGE_TAKE).select("id", "name"))
+    .include("pageSeoImages", (rows) => rows.where({ deletedAt: null }).limit(USAGE_TAKE).select("id", "title"))
+    .include("personPhotos", (rows) => rows.where({ deletedAt: null }).limit(USAGE_TAKE).select("id", "name"))
+    .include("projectCovers", (rows) => rows.where({ deletedAt: null }).limit(USAGE_TAKE).select("id", "title"))
+    .include("projectGallery", (rows) =>
+      rows
+        .where((entry) => entry.project.some({ deletedAt: null }))
+        .limit(USAGE_TAKE)
+        .select("projectId")
+        .include("project", (project) => project.select("id", "title"))
+    )
+    .include("postCovers", (rows) => rows.where({ deletedAt: null }).limit(USAGE_TAKE).select("id", "title"))
+    .include("eventCovers", (rows) => rows.where({ deletedAt: null }).limit(USAGE_TAKE).select("id", "title"))
+    .include("eventGallery", (rows) =>
+      rows
+        .where((entry) => entry.event.some({ deletedAt: null }))
+        .limit(USAGE_TAKE)
+        .select("eventId")
+        .include("event", (event) => event.select("id", "title"))
+    )
+    .include("partnerLogos", (rows) => rows.where({ deletedAt: null }).limit(USAGE_TAKE).select("id", "name"))
+    .include("craftImages", (rows) =>
+      rows
+        .where((entry) => entry.craft.some({ deletedAt: null }))
+        .limit(USAGE_TAKE)
+        .select("craftId")
+        .include("craft", (craft) => craft.select("id", "name"))
+    )
+    .include("craftCovers", (rows) => rows.where({ deletedAt: null }).limit(USAGE_TAKE).select("id", "name"))
+    .include("albumCovers", (rows) => rows.where({ deletedAt: null }).limit(USAGE_TAKE).select("id", "title"))
+    .include("albumItems", (rows) =>
+      rows
+        .where((entry) => entry.album.some({ deletedAt: null }))
+        .limit(USAGE_TAKE)
+        .select("albumId")
+        .include("album", (album) => album.select("id", "title"))
+    )
+    .include("researchAreaCovers", (rows) => rows.where({ deletedAt: null }).limit(USAGE_TAKE).select("id", "title"))
+    .include("collections", (rows) =>
+      rows
+        .limit(USAGE_TAKE)
+        .select("collectionId")
+        .include("collection", (collection) => collection.select("id", "name"))
+    )
+);
 
 /**
- * What `collectUsage` needs, declared STRUCTURALLY rather than as a Prisma payload type.
+ * What `collectUsage` needs, declared STRUCTURALLY rather than as a row type of one query.
  *
  * Both call sites below read the same relations but a different set of scalar columns, and one of them
- * also pulls `variants`. A structural shape means one function serves both without a payload type that
- * has to be kept in step with two `include` blocks.
+ * also pulls `variants`. A structural shape means one function serves both without a row type that has
+ * to be kept in step with two reads.
+ *
+ * The record a link row names is typed as possibly absent, because a refinement may filter it out. The
+ * filter on each link above means it is always there; `collectUsage` skips one that is not rather than
+ * assume it.
  */
 interface AssetUsageRows {
-  userAvatars: { id: string; name: string }[];
-  pageSeoImages: { id: string; title: string }[];
-  personPhotos: { id: string; name: string }[];
-  projectCovers: { id: string; title: string }[];
-  projectGallery: { project: { id: string; title: string } }[];
-  postCovers: { id: string; title: string }[];
-  eventCovers: { id: string; title: string }[];
-  eventGallery: { event: { id: string; title: string } }[];
-  partnerLogos: { id: string; name: string }[];
-  craftImages: { craft: { id: string; name: string } }[];
-  craftCovers: { id: string; name: string }[];
-  albumCovers: { id: string; title: string }[];
-  albumItems: { album: { id: string; title: string } }[];
-  researchAreaCovers: { id: string; title: string }[];
-  collections: { collection: { id: string; name: string } }[];
+  userAvatars: readonly { id: string; name: string }[];
+  pageSeoImages: readonly { id: string; title: string }[];
+  personPhotos: readonly { id: string; name: string }[];
+  projectCovers: readonly { id: string; title: string }[];
+  projectGallery: readonly { project: { id: string; title: string } | null }[];
+  postCovers: readonly { id: string; title: string }[];
+  eventCovers: readonly { id: string; title: string }[];
+  eventGallery: readonly { event: { id: string; title: string } | null }[];
+  partnerLogos: readonly { id: string; name: string }[];
+  craftImages: readonly { craft: { id: string; name: string } | null }[];
+  craftCovers: readonly { id: string; name: string }[];
+  albumCovers: readonly { id: string; title: string }[];
+  albumItems: readonly { album: { id: string; title: string } | null }[];
+  researchAreaCovers: readonly { id: string; title: string }[];
+  collections: readonly { collection: { id: string; name: string } | null }[];
 }
 
 interface Usage {
@@ -227,11 +244,18 @@ function collectUsage(asset: AssetUsageRows): { usage: Usage[]; truncated: boole
   );
   push(
     asset.projectGallery,
-    asset.projectGallery.map((row) => ({
-      label: row.project.title,
-      where: "picture in a project gallery",
-      href: `/studio/projects/${row.project.id}`
-    }))
+    asset.projectGallery.flatMap((row) => {
+      const project = row.project;
+      return project
+        ? [
+            {
+              label: project.title,
+              where: "picture in a project gallery",
+              href: `/studio/projects/${project.id}`
+            }
+          ]
+        : [];
+    })
   );
   push(
     asset.postCovers,
@@ -251,11 +275,18 @@ function collectUsage(asset: AssetUsageRows): { usage: Usage[]; truncated: boole
   );
   push(
     asset.eventGallery,
-    asset.eventGallery.map((row) => ({
-      label: row.event.title,
-      where: "picture in an event gallery",
-      href: `/studio/events/${row.event.id}`
-    }))
+    asset.eventGallery.flatMap((row) => {
+      const event = row.event;
+      return event
+        ? [
+            {
+              label: event.title,
+              where: "picture in an event gallery",
+              href: `/studio/events/${event.id}`
+            }
+          ]
+        : [];
+    })
   );
   push(
     asset.partnerLogos,
@@ -267,11 +298,18 @@ function collectUsage(asset: AssetUsageRows): { usage: Usage[]; truncated: boole
   );
   push(
     asset.craftImages,
-    asset.craftImages.map((row) => ({
-      label: row.craft.name,
-      where: "photograph of a craft",
-      href: `/studio/crafts/${row.craft.id}`
-    }))
+    asset.craftImages.flatMap((row) => {
+      const craft = row.craft;
+      return craft
+        ? [
+            {
+              label: craft.name,
+              where: "photograph of a craft",
+              href: `/studio/crafts/${craft.id}`
+            }
+          ]
+        : [];
+    })
   );
   push(
     asset.craftCovers,
@@ -291,11 +329,18 @@ function collectUsage(asset: AssetUsageRows): { usage: Usage[]; truncated: boole
   );
   push(
     asset.albumItems,
-    asset.albumItems.map((row) => ({
-      label: row.album.title,
-      where: "photograph in a gallery album",
-      href: `/studio/gallery/${row.album.id}`
-    }))
+    asset.albumItems.flatMap((row) => {
+      const album = row.album;
+      return album
+        ? [
+            {
+              label: album.title,
+              where: "photograph in a gallery album",
+              href: `/studio/gallery/${album.id}`
+            }
+          ]
+        : [];
+    })
   );
   push(
     asset.researchAreaCovers,
@@ -307,11 +352,18 @@ function collectUsage(asset: AssetUsageRows): { usage: Usage[]; truncated: boole
   );
   push(
     asset.collections,
-    asset.collections.map((row) => ({
-      label: row.collection.name,
-      where: "item in a media collection",
-      href: null
-    }))
+    asset.collections.flatMap((row) => {
+      const collection = row.collection;
+      return collection
+        ? [
+            {
+              label: collection.name,
+              where: "item in a media collection",
+              href: null
+            }
+          ]
+        : [];
+    })
   );
 
   if (usage.length > USAGE_TOTAL) {
@@ -336,17 +388,19 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
 
   const { id } = await context.params;
 
-  const asset = await prisma.mediaAsset.findFirst({
-    // The recycle bin is not reachable from this panel — a restore happens in /studio/recycle-bin, and
-    // offering the editing form for a deleted row would let somebody describe a file that is not there.
-    where: { id, deletedAt: null },
-    include: {
-      folder: { select: { id: true, name: true, path: true } },
-      uploader: { select: { id: true, name: true } },
-      variants: VARIANT_DETAIL_SELECT,
-      ...USAGE_INCLUDE
-    }
-  });
+  // The recycle bin is not reachable from this panel — a restore happens in /studio/recycle-bin, and
+  // offering the editing form for a deleted row would let somebody describe a file that is not there.
+  const asset = await db.orm.public.MediaAsset.where({ id, deletedAt: null })
+    .include("folder", (folder) => folder.select("id", "name", "path"))
+    .include("uploader", (uploader) => uploader.select("id", "name"))
+    // The full variant rows the detail panel tabulates — id, dimensions and size as well.
+    .include("variants", (variants) =>
+      variants
+        .select("id", "label", "format", "objectKey", "width", "height", "byteSize")
+        .orderBy((variant) => variant.width.asc())
+    )
+    .with(USAGE)
+    .first();
 
   if (!asset) throw notFound("That file");
 
@@ -355,12 +409,12 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
   // Byte-identical siblings, on the checksum and never the filename. Reported so the administrator can
   // decide which copy to keep; nothing here merges them.
   const duplicates = asset.checksum
-    ? await prisma.mediaAsset.findMany({
-        where: { checksum: asset.checksum, deletedAt: null, id: { not: asset.id } },
-        select: { id: true, fileName: true },
-        orderBy: { createdAt: "asc" },
-        take: 5
-      })
+    ? await db.orm.public.MediaAsset.where({ checksum: asset.checksum, deletedAt: null })
+        .where((row) => row.id.neq(asset.id))
+        .select("id", "fileName")
+        .orderBy((row) => row.createdAt.asc())
+        .limit(5)
+        .all()
     : [];
 
   // The usage relations are stripped from the answer: they were read to build `usage` and shipping the
@@ -530,6 +584,21 @@ const PatchBody = z.object({
     }
   });
 
+/** The columns a `PATCH` may write, each present only when it was sent. */
+interface AssetChanges {
+  altText?: string | null;
+  caption?: string | null;
+  credit?: string | null;
+  copyright?: string | null;
+  folderId?: string | null;
+  cropX?: number | null;
+  cropY?: number | null;
+  cropWidth?: number | null;
+  cropHeight?: number | null;
+  cropAspect?: string | null;
+  tags?: string[];
+}
+
 export const PATCH = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
   assertSameOrigin(request);
 
@@ -542,14 +611,11 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   await assertOwnMediaChange(user, id);
   const body = await parseStudioJson(request, PatchBody);
 
-  const before = await prisma.mediaAsset.findFirst({ where: { id, deletedAt: null } });
+  const before = await db.orm.public.MediaAsset.where({ id, deletedAt: null }).first();
   if (!before) throw notFound("That file");
 
   if (body.folderId) {
-    const folder = await prisma.mediaFolder.findUnique({
-      where: { id: body.folderId },
-      select: { id: true }
-    });
+    const folder = await db.orm.public.MediaFolder.where({ id: body.folderId }).select("id").first();
     if (!folder) {
       throw badRequest("That folder no longer exists. Reload the media library and choose another.");
     }
@@ -558,10 +624,9 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   // Built key by key from what was SENT, so a bulk action that only carries `{ credit }` cannot blank
   // the description. `in` rather than `!== undefined`, because an explicit `null` is a real value here
   // and `undefined` is what an absent key looks like after Zod strips it.
-  // The UNCHECKED variant, because it is the one that exposes the raw `folderId` column. The checked
-  // input only offers `folder: { connect | disconnect }`, which cannot express "move it out of every
-  // folder" and "leave the filing alone" as two different things in one built-up object.
-  const data: Prisma.MediaAssetUncheckedUpdateInput = {};
+  // The raw `folderId` column is written directly, so "move it out of every folder" (`null`) and "leave
+  // the filing alone" (no key) are two different things in one built-up object.
+  const data: AssetChanges = {};
   if ("altText" in body) data.altText = body.altText;
   if ("caption" in body) data.caption = body.caption?.trim() || null;
   if ("credit" in body) data.credit = body.credit?.trim() || null;
@@ -593,10 +658,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   if (Object.keys(data).length === 0) {
     // Nothing to write. Answered with the row rather than a 400: a save with no changes is a no-op the
     // panel can treat as success, and a refusal would leave "Unsaved changes" on screen for ever.
-    const unchanged = await prisma.mediaAsset.findUniqueOrThrow({
-      where: { id },
-      include: { variants: VARIANT_SELECT }
-    });
+    const unchanged = await db.orm.public.MediaAsset.where({ id }).with(WITH_VARIANTS).firstOrThrow();
     return ok(unchanged);
   }
 
@@ -617,9 +679,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
         ? "Crop cleared — the whole picture is shown again"
         : "Crop changed — a different part of the picture is now shown";
 
-  const updated = await mutateWithHistory<
-    Prisma.MediaAssetGetPayload<{ include: { variants: typeof VARIANT_SELECT } }>
-  >(
+  const updated = await mutateWithHistory<AssetWithVariants>(
     auditContext(request, { id: user.id, email: user.email }),
     {
       action: "UPDATE",
@@ -628,13 +688,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
       before,
       summary
     },
-    async (tx) => {
-      await tx.mediaAsset.update({ where: { id }, data });
-      return tx.mediaAsset.findUniqueOrThrow({
-        where: { id },
-        include: { variants: VARIANT_SELECT }
-      });
-    }
+    async (tx) => written(await tx.orm.public.MediaAsset.with(WITH_VARIANTS).where({ id }).updateFirst(data))
   );
 
   return ok(updated);
@@ -655,13 +709,10 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
   const { id } = await context.params;
   await assertOwnMediaChange(user, id);
 
-  const asset = await prisma.mediaAsset.findFirst({
-    where: { id, deletedAt: null },
-    include: {
-      variants: { select: { objectKey: true } },
-      ...USAGE_INCLUDE
-    }
-  });
+  const asset = await db.orm.public.MediaAsset.where({ id, deletedAt: null })
+    .include("variants", (variants) => variants.select("objectKey"))
+    .with(USAGE)
+    .first();
   if (!asset) throw notFound("That file");
 
   const { usage, truncated } = collectUsage(asset);
@@ -689,11 +740,7 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
        * The BYTES are not touched. app/api/cron/purge removes them once the row has been in the recycle
        * bin longer than MEDIA_PURGE_AFTER_DAYS, and it is the only writer that may.
        */
-      return tx.mediaAsset.update({
-        where: { id },
-        data: { deletedAt },
-        select: { id: true }
-      });
+      return written(await tx.orm.public.MediaAsset.where({ id }).select("id").updateFirst({ deletedAt }));
     }
   );
 

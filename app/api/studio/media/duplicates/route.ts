@@ -1,14 +1,15 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-// `Prisma` is imported as a VALUE: `Prisma.sql` / `Prisma.join` are the tagged-template helpers, and
-// they are the only way a checksum reaches this file's SQL. Nothing here concatenates a query string.
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+// `db.raw.sql` is a tagged template, and `textList` sends a list as one parameter: they are the only way
+// a checksum reaches this file's SQL. Nothing here concatenates a query string.
+import { db } from "@/lib/db";
 import { assertSameOrigin, ok, parseJson, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { canUseMediaLibrary } from "@/lib/permissions";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { mediaSrc, VARIANT_WIDTHS } from "@/lib/media/url";
+import { textList } from "@/lib/sql";
 
 /**
  * Byte-identical files in the media library — "you already have this one".
@@ -61,26 +62,26 @@ const GROUP_LIMIT = 50;
 /** How many copies are named per group. Enough to choose between them; the true count is reported too. */
 const COPIES_PER_GROUP = 8;
 
-/** The variant columns `MediaLike` needs, so `<MediaImage>` and `mediaSrc` can pick a thumbnail. */
-const VARIANT_SELECT = {
-  select: { label: true, format: true, objectKey: true, width: true },
-  orderBy: { width: "asc" as const }
-};
+/**
+ * Every column of the asset, with the variant columns `MediaLike` needs, so `<MediaImage>` and
+ * `mediaSrc` can pick a thumbnail.
+ */
+const FULL_ASSET = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
 /**
  * Just enough of an asset to choose between two copies of it: the shared renderable image columns
  * (crop included, so the thumbnail here matches the site) plus the four the chooser reads to tell them
  * apart — kind, name, size and age.
  */
-const COPY_SELECT = {
-  ...MEDIA_IMAGE_SELECT_WITH_ID,
-  kind: true,
-  fileName: true,
-  byteSize: true,
-  createdAt: true
-} satisfies Prisma.MediaAssetSelect;
+const COPY = db.orm.public.MediaAsset.fragment((asset) =>
+  asset
+    .select("id", ...MEDIA_IMAGE_COLUMNS, "kind", "fileName", "byteSize", "createdAt")
+    .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
-type CopyRow = Prisma.MediaAssetGetPayload<{ select: typeof COPY_SELECT }>;
+type CopyRow = CollectionRowOf<ReturnType<typeof COPY>>;
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 // POST — "is anything in this batch already here?"
@@ -97,7 +98,7 @@ const MatchBody = z.object({
     )
 });
 
-type FullAsset = Prisma.MediaAssetGetPayload<{ include: { variants: typeof VARIANT_SELECT } }>;
+type FullAsset = CollectionRowOf<ReturnType<typeof FULL_ASSET>>;
 
 interface DuplicateMatch {
   uploadedId: string;
@@ -116,10 +117,10 @@ export const POST = route(async (request: NextRequest) => {
   const body = await parseJson(request, MatchBody);
 
   // The recycle bin is excluded: a file somebody has already thrown away is not a copy worth keeping.
-  const uploaded = await prisma.mediaAsset.findMany({
-    where: { id: { in: body.ids }, deletedAt: null },
-    select: { id: true, fileName: true, checksum: true }
-  });
+  const uploaded = await db.orm.public.MediaAsset.where({ deletedAt: null })
+    .where((asset) => asset.id.in(body.ids))
+    .select("id", "fileName", "checksum")
+    .all();
 
   const checksums = [
     ...new Set(
@@ -142,7 +143,8 @@ export const POST = route(async (request: NextRequest) => {
    * A window function rather than a query per checksum, because the alternative is one round trip for
    * every distinct checksum in the batch — up to two hundred of them for one drop.
    */
-  const earliestIds = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+  const earliestIds = await db.query(
+    db.raw.sql`
     SELECT ranked.id
       FROM (
         SELECT id,
@@ -152,15 +154,17 @@ export const POST = route(async (request: NextRequest) => {
                ))::int AS rn
           FROM "media_assets"
          WHERE "deletedAt" IS NULL
-           AND checksum IN (${Prisma.join(checksums)})
+           AND checksum = ANY(${textList(checksums)})
       ) AS ranked
      WHERE ranked.rn = 1
-  `);
+  `
+      .returnsRow({ id: db.sql.public.media_assets.columns.id })
+      .build()
+  );
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: earliestIds.map((row) => row.id) } },
-    include: { variants: VARIANT_SELECT }
-  });
+  const rows = await db.orm.public.MediaAsset.where((asset) => asset.id.in(earliestIds.map((row) => row.id)))
+    .with(FULL_ASSET)
+    .all();
 
   const earliestByChecksum = new Map<string, FullAsset>();
   for (const row of rows) {
@@ -193,13 +197,6 @@ export const POST = route(async (request: NextRequest) => {
 // GET — every duplicate group in the library
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-interface RankedCopyRow {
-  id: string;
-  checksum: string;
-  /** How many live copies share this checksum ALTOGETHER, not how many are listed. */
-  copies: number;
-}
-
 interface DuplicateGroup {
   checksum: string;
   copies: number;
@@ -226,12 +223,17 @@ export const GET = route(async () => {
    * reports is therefore complete up to `COPIES_PER_GROUP`; the only thing the limit can cut off is a
    * group beyond the group cap, and that is precisely what `truncated` says.
    *
-   * `row_number()` and `count(*)` both return `bigint`, so BOTH are cast. An un-cast one would reach
-   * Prisma as a `BigInt`, which `JSON.stringify` throws on — the endpoint would answer 500 with a message
-   * about serialisation. The cast is parenthesised because `::` after a window function's `OVER` clause
-   * is not the place to find out how a parser groups it.
+   * `row_number()` and `count(*)` both return `bigint`, so BOTH are cast. An un-cast one would come back
+   * as a `BigInt`, which `JSON.stringify` throws on — the endpoint would answer 500 with a message about
+   * serialisation. The cast is parenthesised because `::` after a window function's `OVER` clause is not
+   * the place to find out how a parser groups it.
+   *
+   * `checksum` is read as plain text rather than as the nullable column: `checksum IS NOT NULL` below
+   * means it is always there. `copies` is how many live copies share this checksum ALTOGETHER, not how
+   * many are listed.
    */
-  const ranked = await prisma.$queryRaw<RankedCopyRow[]>(Prisma.sql`
+  const ranked = await db.query(
+    db.raw.sql`
     SELECT ranked.id, ranked.checksum, ranked.copies
       FROM (
         SELECT id,
@@ -249,9 +251,13 @@ export const GET = route(async () => {
        AND ranked.rn <= ${COPIES_PER_GROUP}
      ORDER BY ranked.copies DESC, ranked.checksum ASC, ranked.rn ASC
      LIMIT ${GROUP_LIMIT * COPIES_PER_GROUP}
-  `);
+  `
+      .returnsRow({ id: db.sql.public.media_assets.columns.id, checksum: "pg/text@1", copies: "pg/int4@1" })
+      .build()
+  );
 
-  const totals = await prisma.$queryRaw<{ groups: number }[]>(Prisma.sql`
+  const totals = await db.query(
+    db.raw.sql`
     SELECT count(*)::int AS "groups"
       FROM (
         SELECT checksum
@@ -261,17 +267,19 @@ export const GET = route(async () => {
          GROUP BY checksum
         HAVING count(*) > 1
       ) AS duplicated
-  `);
+  `
+      .returnsRow({ groups: "pg/int4@1" })
+      .build()
+  );
   const groupCount = totals[0]?.groups ?? 0;
 
   if (ranked.length === 0) {
     return ok({ groups: [], groupCount, truncated: false });
   }
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: ranked.map((row) => row.id) } },
-    select: COPY_SELECT
-  });
+  const rows = await db.orm.public.MediaAsset.where((asset) => asset.id.in(ranked.map((row) => row.id)))
+    .with(COPY)
+    .all();
   const byId = new Map(rows.map((row) => [row.id, row]));
 
   // Assembled in the order the ranking query produced, so the largest group leads and the copies inside

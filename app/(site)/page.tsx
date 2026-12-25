@@ -63,7 +63,7 @@ import type { NavNode } from "@/lib/navigation";
  */
 export const revalidate = 300;
 
-/** The homepage's stored slug. `""`, not `"home"` — see `Page.slug` in prisma/schema.prisma. */
+/** The homepage's stored slug. `""`, not `"home"` — see `Page.slug` in the schema (prisma/schema.prisma). */
 const HOME_SLUG = "";
 
 /** The page row in the visitor's language: title and SEO fields together, or all of it in English. */
@@ -152,7 +152,7 @@ export default async function HomePage() {
           {title}
         </h1>
       ) : null}
-      <SectionRenderer sections={sections} resolved={resolved} />
+      <SectionRenderer sections={sections} resolved={resolved} home />
 
       {/* LAST, and not by taste — see LandingCornerMarks: it is out of flow, but `:first-child` is a
           DOM test, so an element before this one stops the hero bleeding to the top of the page. */}
@@ -529,7 +529,7 @@ function LandingCornerMarks() {
   return (
     <nav
       aria-label={text.affiliations}
-      className="pointer-events-none absolute inset-x-0 top-3 hidden h-14 items-center justify-between px-8 2xl:flex"
+      className="flex flex-wrap items-center justify-center gap-4 px-5 py-10 2xl:pointer-events-none 2xl:absolute 2xl:inset-x-0 2xl:top-3 2xl:h-14 2xl:flex-nowrap 2xl:justify-between 2xl:px-8 2xl:py-0"
     >
       {/* TOP-LEFT — the DC Handicrafts mark in its own colours, on the cream plate its red wordmark
           needs to survive any ground. `bg-logo-cream` is this repository's own token

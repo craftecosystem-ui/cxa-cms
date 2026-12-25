@@ -1,12 +1,10 @@
 import { z } from "@/lib/zod";
-// `Prisma` is imported as a VALUE, not merely as a type: `Prisma.sql` and `Prisma.join` are the
-// tagged-template helpers the one statement below is built from. See the note on that statement.
-import { Prisma, type PersonKind } from "@prisma/client";
 
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { PersonKind } from "@/lib/enums";
 import { PERSON_KIND_GROUPS } from "@/lib/people/groups";
 import { canManageContent } from "@/lib/permissions";
 import { buildAuditContext, fieldProblem, parseStudioJson } from "@/lib/studio/crud";
@@ -20,7 +18,7 @@ import { unique } from "@/lib/utils";
  * `POST /api/studio/people/reorder` resolved to it with `id="reorder"` and answered 405 — every drag on the
  * people board silently failed. A STATIC segment always beats a dynamic one (contract §13b), so the presence
  * of this file is the fix. No person can ever be found at that id either: the lookups in `[id]/route.ts` are
- * `where: { id }` against the `people` table, and "reorder" is not a cuid.
+ * `where({ id })` against the `people` table, and "reorder" is not a cuid.
  *
  * THE WHOLE ORDER, NOT "MOVE THIS PERSON TO POSITION 3". Moving one name changes the position of everything
  * between its old place and its new one, so N independent requests would have two in flight the moment
@@ -30,8 +28,8 @@ import { unique } from "@/lib/utils";
  * ⚠ THE WHOLE GROUP IS RENUMBERED BY ONE STATEMENT, AND THAT IS A BUG FIX, NOT A MICRO-OPTIMISATION.
  * This handler used to loop, issuing one `updateMany` per profile. Every one of those is a network round
  * trip, they all sit inside a single interactive transaction, and Prisma closes an interactive transaction
- * that outlives its timeout — raising `P2028`, which is not an `ApiError`, so `toErrorResponse` could only
- * answer "Something went wrong on our side". A group of a dozen people on a small shared Postgres was
+ * that outlives its timeout — raising `P2028` in Prisma 7 (`RUNTIME.TRANSACTION_TIMEOUT` in Prisma 8), which
+ * is not an `ApiError`, so `toErrorResponse` could only answer "Something went wrong on our side". A group of a dozen people on a small shared Postgres was
  * already enough to spend that budget, and the failure grew with the roster: the more faculty a Centre
  * added, the more certain it became that their order could never be saved again. One statement is a fixed
  * cost no matter how long the list is.
@@ -39,9 +37,12 @@ import { unique } from "@/lib/utils";
  * It also makes a HALF-APPLIED ORDER impossible by construction rather than by trusting a rollback: one
  * `UPDATE` either renumbers the group or renumbers nobody.
  *
- * `FROM (VALUES …)` is what carries the positions. Every parameter is cast explicitly — `::text` and
- * `::int` on each pair, `::"PersonKind"` on the group — because an overload Postgres picks by inference is
- * not something a statement that rewrites a whole group should depend on. `kind` and `deletedAt IS NULL`
+ * The positions travel as ONE JSON parameter, the ids in the order chosen, unpacked with
+ * `jsonb_array_elements_text … WITH ORDINALITY`: the ordinal counts from 1, so each profile's `sortOrder` is
+ * its ordinal minus one — 0, 1, 2… in the order sent, the numbers the per-row loop wrote. The same form
+ * `rewriteSectionPositions()` renumbers a page's blocks with. Every value is cast explicitly — `::jsonb` on
+ * the list, `::int` on the position, `::"PersonKind"` on the group — because an overload Postgres picks by
+ * inference is not something a statement that rewrites a whole group should depend on. `kind` and `deletedAt IS NULL`
  * are restated in the `WHERE` although the checks above already proved both: the check and the write are
  * separated by a transaction boundary, and restating them is what makes it impossible for a later edit to
  * that check to turn into a silent cross-group move.
@@ -138,11 +139,10 @@ export const POST = route(async (request: Request) => {
    * The group as the database has it. The order is checked against reality rather than against the body, and
    * soft-deleted profiles are out of scope because they are not on the board either.
    */
-  const stored = await prisma.person.findMany({
-    where: { kind, deletedAt: null },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    select: { id: true, name: true, sortOrder: true }
-  });
+  const stored = await db.orm.public.Person.where({ kind, deletedAt: null })
+    .orderBy([(person) => person.sortOrder.asc(), (person) => person.name.asc()])
+    .select("id", "name", "sortOrder")
+    .all();
 
   const here = new Set(stored.map((row) => row.id));
   const strangers = ids.filter((candidate) => !here.has(candidate));
@@ -155,11 +155,11 @@ export const POST = route(async (request: Request) => {
      * their profile was changed in another tab. An id that names nobody at all means the profile has gone to
      * the recycle bin. "Reload" is the answer to both, but only the first can name the person.
      */
-    const elsewhere = await prisma.person.findMany({
-      where: { id: { in: strangers }, deletedAt: null },
-      select: { name: true, kind: true },
-      take: 1
-    });
+    const elsewhere = await db.orm.public.Person.where((person) => person.id.in(strangers))
+      .where({ deletedAt: null })
+      .select("name", "kind")
+      .limit(1)
+      .all();
 
     const other = elsewhere[0];
     throw conflict(
@@ -225,20 +225,22 @@ export const POST = route(async (request: Request) => {
     },
     async (tx) => {
       /**
-       * `"updatedAt" = NOW()` is set by hand because raw SQL bypasses Prisma's `@updatedAt`. It is set at
+       * `"updatedAt" = NOW()` is set by hand because raw SQL bypasses the ORM's `@updatedAt`. It is set at
        * all so this keeps the behaviour the per-row `updateMany` loop had — a re-order has always touched
        * the timestamp, and quietly stopping would change what "last edited" means on every profile screen.
        */
-      const renumbered = await tx.$executeRaw(Prisma.sql`
-        UPDATE "people" AS p
-           SET "sortOrder" = v."sortOrder", "updatedAt" = NOW()
-          FROM (VALUES ${Prisma.join(
-            ids.map((id, index) => Prisma.sql`(${id}::text, ${index}::int)`)
-          )}) AS v("id", "sortOrder")
-         WHERE p."id" = v."id"
-           AND p."kind" = ${kind}::"PersonKind"
-           AND p."deletedAt" IS NULL
-      `);
+      const { affectedRows: renumbered } = await tx.execute(
+        tx.raw.sql`
+          UPDATE "people" AS p
+             SET "sortOrder" = (v."ordinal" - 1)::int, "updatedAt" = NOW()
+            FROM jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb) WITH ORDINALITY AS v("id", "ordinal")
+           WHERE p."id" = v."id"
+             AND p."kind" = ${kind}::"PersonKind"
+             AND p."deletedAt" IS NULL
+        `
+          .affectedCount()
+          .build()
+      );
 
       /**
        * Anything short of the whole group means a row changed hands between the checks above and this

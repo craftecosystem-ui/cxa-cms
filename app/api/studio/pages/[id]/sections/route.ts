@@ -1,11 +1,12 @@
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 
 import { ApiError, assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { declarePublicReach } from "@/lib/public-reach";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { PageSection } from "@/lib/models";
 import { canAccessStudio, canManageStructure } from "@/lib/permissions";
 import { defaultSectionData, parseSectionData, sectionTypeSchema } from "@/lib/sections/schema";
 import {
@@ -61,17 +62,10 @@ export const dynamic = "force-dynamic";
  */
 const MAX_SECTIONS_PER_PAGE = 60;
 
-const SECTION_SELECT = {
-  id: true,
-  type: true,
-  position: true,
-  label: true,
-  data: true,
-  isVisible: true
-} as const;
+const SECTION_COLUMNS = ["id", "type", "position", "label", "data", "isVisible"] as const;
 
 /** What one block looks like on the wire — the same shape as `BuilderSection` in the studio builder. */
-type SectionRow = Prisma.PageSectionGetPayload<{ select: typeof SECTION_SELECT }>;
+type SectionRow = Pick<PageSection, (typeof SECTION_COLUMNS)[number]>;
 
 const createSchema = z.object({
   type: sectionTypeSchema,
@@ -89,17 +83,13 @@ export const GET = route(async (request: Request, context: { params: Promise<{ i
   await requireCapability(canAccessStudio);
   const { id } = await context.params;
 
-  const page = found(
-    await prisma.page.findUnique({ where: { id }, select: { id: true } }),
-    "That page"
-  );
+  const page = found(await db.orm.public.Page.where({ id }).select("id").first(), "That page");
 
   // Ordered in SQL. `position` is dense and unique per page, so this ordering is total.
-  const sections = await prisma.pageSection.findMany({
-    where: { pageId: page.id },
-    orderBy: { position: "asc" },
-    select: SECTION_SELECT
-  });
+  const sections = await db.orm.public.PageSection.where({ pageId: page.id })
+    .orderBy((section) => section.position.asc())
+    .select(...SECTION_COLUMNS)
+    .all();
 
   return ok({ sections });
 });
@@ -115,10 +105,7 @@ export const POST = route(async (request: Request, context: { params: Promise<{ 
   const body = await parseStudioJson(request, createSchema);
 
   const page = found(
-    await prisma.page.findFirst({
-      where: { id, deletedAt: null },
-      select: { id: true, title: true, status: true }
-    }),
+    await db.orm.public.Page.where({ id, deletedAt: null }).select("id", "title", "status").first(),
     "That page"
   );
 
@@ -154,11 +141,10 @@ export const POST = route(async (request: Request, context: { params: Promise<{ 
       // Read INSIDE the transaction. Two builders adding a block to one page in the same second would
       // otherwise both compute the same free position, and the second would be refused by
       // `@@unique([pageId, position])` after the reader had been told it worked.
-      const existing = await tx.pageSection.findMany({
-        where: { pageId: page.id },
-        orderBy: { position: "asc" },
-        select: { id: true, position: true }
-      });
+      const existing = await tx.orm.public.PageSection.where({ pageId: page.id })
+        .orderBy((section) => section.position.asc())
+        .select("id", "position")
+        .all();
 
       if (existing.length >= MAX_SECTIONS_PER_PAGE) {
         throw conflict(
@@ -173,19 +159,16 @@ export const POST = route(async (request: Request, context: { params: Promise<{ 
       // this insert would be refused for a reason the reader could do nothing about.
       const free = (existing[existing.length - 1]?.position ?? -1) + 1;
 
-      const row = await tx.pageSection.create({
-        data: {
-          pageId: page.id,
-          type: body.type,
-          position: free,
-          label: body.label,
-          data: parsed.data as Prisma.InputJsonValue,
-          // ⚠ Forced hidden on a live page, whatever the caller asked for. There is no draft copy of
-          // a page's blocks, so a visible block created here would be public before anybody had
-          // replaced its placeholder wording — and a copy of a visible block would go out twice.
-          isVisible: pageIsLive ? false : body.isVisible
-        },
-        select: SECTION_SELECT
+      const row: SectionRow = await tx.orm.public.PageSection.select(...SECTION_COLUMNS).create({
+        pageId: page.id,
+        type: body.type,
+        position: free,
+        label: body.label,
+        data: parsed.data as JsonValue,
+        // ⚠ Forced hidden on a live page, whatever the caller asked for. There is no draft copy of
+        // a page's blocks, so a visible block created here would be public before anybody had
+        // replaced its placeholder wording — and a copy of a visible block would go out twice.
+        isVisible: pageIsLive ? false : body.isVisible
       });
 
       // Appending to a dense list needs no rewrite. Anything else — inserting in the middle, or appending

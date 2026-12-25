@@ -1,8 +1,10 @@
 import type { NextRequest } from "next/server";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { MutationUpdateInput } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
 import { isExternalHref, richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
-import { Prisma, type ContentStatus, type PersonKind } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus, PersonKind } from "@/lib/enums";
 import {
   assertSameOrigin,
   badRequest,
@@ -17,11 +19,13 @@ import {
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
 import { requireCapability, type SessionUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
+import type { Person } from "@/lib/models";
 import { canManageContent, canPublish } from "@/lib/permissions";
 import { indexDocument, removeDocument, searchDocFromPerson, searchUrlFor } from "@/lib/search/index";
 import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
 import { unique } from "@/lib/utils";
+import type { Contract } from "@/prisma/contract.d";
 
 /**
  * One profile: read it, save it, or move it to the recycle bin.
@@ -133,26 +137,35 @@ const PatchBody = z.object({
   createRedirect: z.boolean().optional()
 });
 
-const INDEX_SELECT = {
-  id: true,
-  slug: true,
-  name: true,
-  kind: true,
-  designation: true,
-  department: true,
-  bio: true,
-  bioRich: true,
-  researchInterests: true,
-  isVisible: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true
-} satisfies Prisma.PersonSelect;
+const INDEX_COLUMNS = [
+  "id",
+  "slug",
+  "name",
+  "kind",
+  "designation",
+  "department",
+  "bio",
+  "bioRich",
+  "researchInterests",
+  "isVisible",
+  "status",
+  "publishedAt",
+  "deletedAt"
+] as const;
 
-function jsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === null || value === undefined) return Prisma.JsonNull;
-  return value as Prisma.InputJsonValue;
+type IndexRow = Pick<Person, (typeof INDEX_COLUMNS)[number]>;
+
+function jsonColumn(value: unknown): JsonValue | null {
+  if (value === null || value === undefined) return null;
+  return value as JsonValue;
 }
+
+// `fileName` on top of the shared image columns: the profile editor names the chosen photo.
+const PHOTO = db.orm.public.MediaAsset.fragment((asset) =>
+  asset
+    .select("id", "fileName", ...MEDIA_IMAGE_COLUMNS)
+    .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
 function auditContext(request: NextRequest, actor: { id: string; email: string }): AuditContext {
   return { actor, ipAddress: clientIp(request), userAgent: userAgent(request) };
@@ -182,13 +195,13 @@ async function recordRename(tx: TxClient, fromSlug: string, toSlug: string): Pro
   const destination = searchUrlFor("person", toSlug);
   if (source === destination) return;
 
-  await tx.redirect.updateMany({ where: { destination: source }, data: { destination } });
-  await tx.redirect.upsert({
-    where: { source },
+  await tx.orm.public.Redirect.where({ destination: source }).updateAndCount({ destination });
+  await tx.orm.public.Redirect.upsert({
     create: { source, destination, permanent: true },
-    update: { destination }
+    update: { destination },
+    conflictOn: ["source"]
   });
-  await tx.redirect.deleteMany({ where: { source: destination } });
+  await tx.orm.public.Redirect.where({ source: destination }).deleteAndCount();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -203,27 +216,31 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
 
   const { id } = await context.params;
 
-  const person = await prisma.person.findFirst({
-    where: { id, deletedAt: null },
-    include: {
-      // `fileName` on top of the shared image columns: the profile editor names the chosen photo.
-      photo: { select: { ...MEDIA_IMAGE_SELECT_WITH_ID, fileName: true } },
-      projects: {
-        orderBy: { position: "asc" },
-        select: { role: true, project: { select: { id: true, title: true, status: true } } }
-      },
-      publications: {
-        orderBy: { position: "asc" },
-        select: { publication: { select: { id: true, title: true, year: true, status: true } } }
-      },
-      events: {
-        select: { role: true, event: { select: { id: true, title: true, startsAt: true } } }
-      }
-    }
-  });
+  const person = await db.orm.public.Person.where({ id, deletedAt: null })
+    .include("photo", (photo) => photo.with(PHOTO))
+    .include("projects", (projects) =>
+      projects
+        .orderBy((link) => link.position.asc())
+        .select("role")
+        .include("project", (project) => project.select("id", "title", "status"))
+    )
+    .include("publications", (publications) =>
+      publications
+        .orderBy((link) => link.position.asc())
+        .select("publicationId")
+        .include("publication", (publication) => publication.select("id", "title", "year", "status"))
+    )
+    .include("events", (events) =>
+      events.select("role").include("event", (event) => event.select("id", "title", "startsAt"))
+    )
+    .first();
 
   if (!person) throw notFound("That profile");
-  return ok(person);
+
+  // A select names at least one column, so the publication link's own key is read and left out again: each
+  // link answers as `{ publication }`, as it always has.
+  const { publications, ...profile } = person;
+  return ok({ ...profile, publications: publications.map(({ publication }) => ({ publication })) });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -241,7 +258,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const { id } = await context.params;
   const body = await parseStudioJson(request, PatchBody);
 
-  const before = await prisma.person.findFirst({ where: { id, deletedAt: null } });
+  const before = await db.orm.public.Person.where({ id, deletedAt: null }).first();
   if (!before) throw notFound("That profile");
 
   assertMayChangeStatus(user, body.status, before);
@@ -255,10 +272,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   }
 
   if (body.slug && body.slug !== before.slug) {
-    const taken = await prisma.person.findUnique({
-      where: { slug: body.slug },
-      select: { id: true, name: true, deletedAt: true }
-    });
+    const taken = await db.orm.public.Person.where({ slug: body.slug }).select("id", "name", "deletedAt").first();
     if (taken && taken.id !== id) {
       throw conflict(
         taken.deletedAt
@@ -269,15 +283,11 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   }
 
   if (body.photoId) {
-    const photo = await prisma.mediaAsset.findFirst({
-      where: { id: body.photoId, deletedAt: null },
-      select: { id: true }
-    });
+    const photo = await db.orm.public.MediaAsset.where({ id: body.photoId, deletedAt: null }).select("id").first();
     if (!photo) throw badRequest("The photograph is no longer in the media library. Choose another.");
   }
 
-  // The UNCHECKED variant: it is the one that exposes the raw `photoId` column.
-  const data: Prisma.PersonUncheckedUpdateInput = {};
+  const data: MutationUpdateInput<Contract, "Person", "public"> = {};
   if (body.name !== undefined) data.name = body.name;
   if (body.slug !== undefined) data.slug = body.slug;
   if (body.kind !== undefined) data.kind = body.kind;
@@ -299,7 +309,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   if ("github" in body) data.github = body.github?.trim() || null;
   if ("photoId" in body) data.photoId = body.photoId ?? null;
   // `in body` rather than a truthiness test, so clearing the framing writes NULL instead of being read as
-  // "the form did not send this". A `Json` column takes `Prisma.JsonNull`, never a bare null (contract §14).
+  // "the form did not send this".
   if ("photoScreens" in body) data.photoScreens = jsonColumn(body.photoScreens);
   if ("startedOn" in body) data.startedOn = body.startedOn ?? null;
   if ("endedOn" in body) data.endedOn = body.endedOn ?? null;
@@ -317,7 +327,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const renamed = body.slug !== undefined && body.slug !== before.slug;
   const shouldRedirect = renamed && body.createRedirect !== false && isLive(before);
 
-  const updated = await mutateWithHistory<Prisma.PersonGetPayload<{ select: typeof INDEX_SELECT }>>(
+  const updated = await mutateWithHistory<IndexRow>(
     auditContext(request, { id: user.id, email: user.email }),
     {
       action:
@@ -332,7 +342,8 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
       summary: renamed ? `Address changed from ${before.slug}` : "Edited"
     },
     async (tx) => {
-      const row = await tx.person.update({ where: { id }, data, select: INDEX_SELECT });
+      const row = await tx.orm.public.Person.where({ id }).select(...INDEX_COLUMNS).updateFirst(data);
+      if (!row) throw new Error(`The profile ${id} disappeared while it was being saved.`);
       if (shouldRedirect) await recordRename(tx, before.slug, row.slug);
       await indexDocument(tx, searchDocFromPerson(row));
       return row;
@@ -366,17 +377,12 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
 
   const { id } = await context.params;
 
-  const person = await prisma.person.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      slug: true,
-      name: true,
-      kind: true,
-      status: true,
-      _count: { select: { projects: true, publications: true, events: true } }
-    }
-  });
+  const person = await db.orm.public.Person.where({ id, deletedAt: null })
+    .select("id", "slug", "name", "kind", "status")
+    .include("projects", (projects) => projects.count())
+    .include("publications", (publications) => publications.count())
+    .include("events", (events) => events.count())
+    .first();
   if (!person) throw notFound("That profile");
 
   const wasLive = isLive({ status: person.status, publishedAt: null });
@@ -391,11 +397,8 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
       revise: false
     },
     async (tx) => {
-      const row = await tx.person.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-        select: { id: true }
-      });
+      const row = await tx.orm.public.Person.where({ id }).select("id").updateFirst({ deletedAt: new Date() });
+      if (!row) throw new Error(`The profile ${id} disappeared while it was being moved to the recycle bin.`);
       /**
        * The project, publication and event links are left attached. They cascade only on a REAL delete,
        * which is the purge job's business, so a restore puts the profile back on every project and paper
@@ -410,15 +413,15 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
     deleted: true,
     id: person.id,
     name: person.name,
-    projectsAffected: person._count.projects,
-    publicationsAffected: person._count.publications,
-    eventsAffected: person._count.events,
+    projectsAffected: person.projects,
+    publicationsAffected: person.publications,
+    eventsAffected: person.events,
     message:
       `${person.name}'s profile is in the recycle bin and has gone from the site. ` +
       (wasLive ? `The address /people/${person.slug} now answers “not found”. ` : "") +
-      (person._count.projects + person._count.publications + person._count.events > 0
-        ? `They were named on ${person._count.projects} project(s), ${person._count.publications} publication(s) ` +
-          `and ${person._count.events} event(s). Those records are untouched and stay on the site — and no printed ` +
+      (person.projects + person.publications + person.events > 0
+        ? `They were named on ${person.projects} project(s), ${person.publications} publication(s) ` +
+          `and ${person.events} event(s). Those records are untouched and stay on the site — and no printed ` +
           "author line changes, because that credit is a separate field and never comes from a profile. "
         : "") +
       "If they have simply left the Centre, restoring this and changing their group to Alumni keeps the record " +

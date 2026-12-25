@@ -1,10 +1,9 @@
 import { wrongTypeError, z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
-import { mutateWithHistory } from "@/lib/audit";
+import { mutateWithHistory, type TxClient } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageResearch } from "@/lib/permissions";
 import { buildAuditContext, found, parseStudioJson } from "@/lib/studio/crud";
 
@@ -54,15 +53,23 @@ const patchBody = z.object({
     .transform((value) => (value === null || value.length === 0 ? null : value))
 });
 
-const SCHOOL_SELECT = {
-  id: true,
-  slug: true,
-  name: true,
-  description: true,
-  _count: { select: { crafts: true } }
-} as const satisfies Prisma.CraftSchoolSelect;
+/** A school with the number of crafts filed under it, recycled ones included. */
+const SCHOOL = db.orm.public.CraftSchool.fragment((schools) =>
+  schools.select("id", "slug", "name", "description").include("crafts", (crafts) => crafts.count())
+);
 
-type SchoolRow = Prisma.CraftSchoolGetPayload<{ select: typeof SCHOOL_SELECT }>;
+function readSchool(client: TxClient, id: string) {
+  return client.orm.public.CraftSchool.where({ id }).with(SCHOOL).first();
+}
+
+type CountedSchool = NonNullable<Awaited<ReturnType<typeof readSchool>>>;
+
+type SchoolRow = Omit<CountedSchool, "crafts"> & { _count: { crafts: number } };
+
+/** The count answered as `_count.crafts`, the shape the screen and the audit entries have always had. */
+function withCount({ crafts, ...row }: CountedSchool): SchoolRow {
+  return { ...row, _count: { crafts } };
+}
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -88,10 +95,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   const { id } = await context.params;
   const body = await parseStudioJson(request, patchBody);
 
-  const existing = found(
-    await prisma.craftSchool.findUnique({ where: { id }, select: SCHOOL_SELECT }),
-    "That school"
-  );
+  const existing = withCount(found(await readSchool(db, id), "That school"));
 
   if (body.name === existing.name && body.description === existing.description) {
     // Answered as success, not as an error: there is nothing for the screen to fix, and reporting a
@@ -115,13 +119,14 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
       /** NO REVISION: a taxonomy row with no history screen, as with regions and news categories. */
       revise: false
     },
-    async (tx) =>
-      tx.craftSchool.update({
-        where: { id },
+    async (tx) => {
+      const written = await tx.orm.public.CraftSchool.where({ id })
+        .select("id")
         // ⚠ `slug` IS NOT IN HERE, and that is the header's first rule rather than an omission.
-        data: { name: body.name, description: body.description },
-        select: SCHOOL_SELECT
-      })
+        .updateFirst({ name: body.name, description: body.description });
+      if (!written) throw new Error(`The school ${id} disappeared while it was being saved.`);
+      return withCount(found(await readSchool(tx, id), "That school"));
+    }
   );
 
   return ok({
@@ -148,18 +153,15 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
   const { id } = await context.params;
 
   const existing = found(
-    await prisma.craftSchool.findUnique({
-      where: { id },
-      select: {
-        ...SCHOOL_SELECT,
-        // Live crafts only, to match the number the screen shows beside each row.
-        _count: { select: { crafts: { where: { deletedAt: null } } } }
-      }
-    }),
+    await db.orm.public.CraftSchool.where({ id })
+      .select("id", "slug", "name", "description")
+      // Live crafts only, to match the number the screen shows beside each row.
+      .include("crafts", (crafts) => crafts.where({ deletedAt: null }).count())
+      .first(),
     "That school"
   );
 
-  const inUse = existing._count.crafts;
+  const inUse = existing.crafts;
 
   /**
    * Crafts in the recycle bin, counted separately.
@@ -168,9 +170,9 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
    * but restoring one afterwards would silently find the field cleared, so the answer says so. Nobody can
    * see these rows from the schools screen, which is exactly why they have to be stated.
    */
-  const recycled = await prisma.craft.count({
-    where: { schoolId: id, deletedAt: { not: null } }
-  });
+  const { recycled } = await db.orm.public.Craft.where({ schoolId: id })
+    .where((craft) => craft.deletedAt.isNotNull())
+    .aggregate((crafts) => ({ recycled: crafts.count() }));
 
   if (inUse > 0) {
     // THE COUNT IS IN THE REFUSAL, and so is the way forward — see the header for why that way is the
@@ -197,7 +199,8 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
       revise: false
     },
     async (tx) => {
-      await tx.craftSchool.delete({ where: { id } });
+      const removed = await tx.orm.public.CraftSchool.where({ id }).select("id").deleteFirst();
+      if (!removed) throw new Error(`The school ${id} disappeared while it was being removed.`);
       // Nothing to re-index: no live craft was filed under it, and a recycled craft is not in the
       // search index in the first place.
       return { id };

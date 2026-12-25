@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 import { publisherUrlSchema } from "@/lib/studio/link-fields";
-import { Prisma, type PublicationKind } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { optionalFilters, type CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
+import type { PublicationKind } from "@/lib/enums";
 import {
   assertSameOrigin,
   badRequest,
@@ -18,8 +19,9 @@ import {
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireUser } from "@/lib/auth/current-user";
 import { canPublish } from "@/lib/permissions";
-import { assertVerticalWrite, requireVerticalScope, verticalWhere } from "@/lib/verticals";
+import { assertVerticalWrite, requireVerticalScope, verticalFilter } from "@/lib/verticals";
 import { indexDocument, searchDocFromPublication } from "@/lib/search/index";
+import { textSearch } from "@/lib/studio/crud";
 import { unique } from "@/lib/utils";
 
 /**
@@ -61,7 +63,7 @@ const CONTENT_STATUSES = ["DRAFT", "IN_REVIEW", "SCHEDULED", "PUBLISHED", "ARCHI
 /**
  * Every `PublicationKind`, as a tuple, for the Zod field below.
  *
- * `satisfies` rather than a bare `as const`: a kind added to the Prisma enum and forgotten here would
+ * `satisfies` rather than a bare `as const`: a kind added to the schema's enum and forgotten here would
  * otherwise be a SILENT gap — nothing fails to compile, and the only symptom is an editor choosing the
  * new type in the picker and being told the request is invalid. The clause makes it a compile error.
  */
@@ -145,24 +147,29 @@ const PublicationBody = z.object({
 
 type PublicationInput = z.infer<typeof PublicationBody>;
 
-const INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  kind: true,
-  abstract: true,
-  authorLine: true,
-  venue: true,
-  publisher: true,
-  year: true,
-  doi: true,
-  arxivId: true,
-  keywords: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true,
-  researchArea: { select: { title: true } }
-} satisfies Prisma.PublicationSelect;
+const PUBLICATION_INDEX = db.orm.public.Publication.fragment((publications) =>
+  publications
+    .select(
+      "id",
+      "slug",
+      "title",
+      "kind",
+      "abstract",
+      "authorLine",
+      "venue",
+      "publisher",
+      "year",
+      "doi",
+      "arxivId",
+      "keywords",
+      "status",
+      "publishedAt",
+      "deletedAt"
+    )
+    .include("researchArea", (area) => area.select("title"))
+);
+
+type PublicationIndexRow = CollectionRowOf<ReturnType<typeof PUBLICATION_INDEX>>;
 
 /**
  * A DOI reduced to its bare form. See the header for why the column may not hold what was pasted.
@@ -190,18 +197,14 @@ function normaliseArxiv(value: string | null | undefined): string | null {
 
 async function assertPublicationReferences(body: PublicationInput): Promise<void> {
   if (body.researchAreaId) {
-    const area = await prisma.researchArea.findFirst({
-      where: { id: body.researchAreaId, deletedAt: null },
-      select: { id: true }
-    });
+    const area = await db.orm.public.ResearchArea.where({ id: body.researchAreaId, deletedAt: null })
+      .select("id")
+      .first();
     if (!area) throw badRequest("The research area this was filed under no longer exists. Choose another.");
   }
 
   if (body.pdfFileId) {
-    const file = await prisma.fileAsset.findFirst({
-      where: { id: body.pdfFileId, deletedAt: null },
-      select: { id: true }
-    });
+    const file = await db.orm.public.FileAsset.where({ id: body.pdfFileId, deletedAt: null }).select("id").first();
     if (!file) {
       throw badRequest("The attached document is no longer in the file store. Choose another, or take it off.");
     }
@@ -209,10 +212,9 @@ async function assertPublicationReferences(body: PublicationInput): Promise<void
 
   const authorIds = unique(body.authorIds ?? []);
   if (authorIds.length > 0) {
-    const people = await prisma.person.findMany({
-      where: { id: { in: authorIds } },
-      select: { id: true, name: true, deletedAt: true }
-    });
+    const people = await db.orm.public.Person.where((person) => person.id.in(authorIds))
+      .select("id", "name", "deletedAt")
+      .all();
     const byId = new Map(people.map((person) => [person.id, person]));
     const binned = authorIds.map((id) => byId.get(id)).filter((row) => row?.deletedAt);
     const missing = authorIds.filter((id) => !byId.has(id));
@@ -276,48 +278,49 @@ export const GET = route(async (request: Request) => {
   const page = toInt(raw.page, 1);
   const pageSize = toInt(raw.pageSize, DEFAULT_PAGE_SIZE);
 
-  const where: Prisma.PublicationWhereInput = { deletedAt: null, AND: [verticalWhere(scope)] };
-  if (raw.status) where.status = raw.status;
-  if (raw.kind) where.kind = raw.kind;
-  if (raw.year !== undefined) where.year = toInt(raw.year, 0);
-  if (raw.area) where.researchAreaId = raw.area;
-  if (raw.q) {
-    where.OR = [
-      { title: { contains: raw.q, mode: "insensitive" } },
-      { authorLine: { contains: raw.q, mode: "insensitive" } },
-      { venue: { contains: raw.q, mode: "insensitive" } },
-      { doi: { contains: raw.q, mode: "insensitive" } },
-      { slug: { contains: raw.q, mode: "insensitive" } }
-    ];
-  }
+  const matching = db.orm.public.Publication.where({ deletedAt: null })
+    .where(verticalFilter(scope))
+    // An empty `area` filtered nothing before, so it is dropped rather than matched.
+    .with(
+      optionalFilters({
+        status: raw.status,
+        kind: raw.kind,
+        year: raw.year !== undefined ? toInt(raw.year, 0) : undefined,
+        researchAreaId: raw.area || undefined
+      })
+    )
+    .where(textSearch(raw.q ?? "", ["title", "authorLine", "venue", "doi", "slug"]));
 
-  const [items, total] = await Promise.all([
-    prisma.publication.findMany({
-      where,
+  const [rows, total] = await Promise.all([
+    matching
       // Newest first, then the title. Total and stable, so the list never reshuffles between requests.
-      orderBy: [{ year: "desc" }, { title: "asc" }],
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        kind: true,
-        authorLine: true,
-        venue: true,
-        year: true,
-        month: true,
-        doi: true,
-        isFeatured: true,
-        status: true,
-        publishedAt: true,
-        updatedAt: true,
-        researchArea: { select: { id: true, title: true } },
-        _count: { select: { authors: true, projects: true } }
-      }
-    }),
-    prisma.publication.count({ where })
+      .orderBy([(publication) => publication.year.desc(), (publication) => publication.title.asc()])
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "kind",
+        "authorLine",
+        "venue",
+        "year",
+        "month",
+        "doi",
+        "isFeatured",
+        "status",
+        "publishedAt",
+        "updatedAt"
+      )
+      .include("researchArea", (area) => area.select("id", "title"))
+      .include("authors", (authors) => authors.count())
+      .include("projects", (projects) => projects.count())
+      .all(),
+    matching.aggregate((publications) => ({ n: publications.count() })).then(({ n }) => n)
   ]);
+
+  // The counts come back beside the columns; the answer keeps them under `_count`, as it always has.
+  const items = rows.map(({ authors, projects, ...row }) => ({ ...row, _count: { authors, projects } }));
 
   return ok({ items, total, page, pageSize });
 });
@@ -354,10 +357,7 @@ export const POST = route(async (request: NextRequest) => {
     );
   }
 
-  const taken = await prisma.publication.findUnique({
-    where: { slug: body.slug },
-    select: { id: true, title: true, deletedAt: true }
-  });
+  const taken = await db.orm.public.Publication.where({ slug: body.slug }).select("id", "title", "deletedAt").first();
   if (taken) {
     throw conflict(
       taken.deletedAt
@@ -373,10 +373,7 @@ export const POST = route(async (request: NextRequest) => {
     // Warned about, not refused. Two records with one DOI is occasionally correct — a preprint and the
     // published version — and refusing it outright would make that impossible to record. The import
     // screen is where duplicates are decided; here the conflict is only reported if the SAME slug clashes.
-    const sameDoi = await prisma.publication.findFirst({
-      where: { doi, deletedAt: null },
-      select: { id: true, title: true, year: true }
-    });
+    const sameDoi = await db.orm.public.Publication.where({ doi, deletedAt: null }).select("id", "title", "year").first();
     if (sameDoi) {
       // A 409 with the record named, so the reader can go and look before deciding.
       throw conflict(
@@ -392,58 +389,52 @@ export const POST = route(async (request: NextRequest) => {
   const year = body.year;
   const authorIds = unique(body.authorIds ?? []);
 
-  const created = await mutateWithHistory<Prisma.PublicationGetPayload<{ select: typeof INDEX_SELECT }>>(
+  const created = await mutateWithHistory<PublicationIndexRow>(
     auditContext(request, { id: user.id, email: user.email }),
     { action: "CREATE", entityType: "Publication", entityLabel: title, summary: "Created" },
     async (tx) => {
-      const publication = await tx.publication.create({
-        data: {
-          title,
-          slug,
-          kind: body.kind ?? "JOURNAL_ARTICLE",
-          abstract: body.abstract?.trim() || null,
-          authorLine,
-          venue: body.venue?.trim() || null,
-          publisher: body.publisher?.trim() || null,
-          volume: body.volume?.trim() || null,
-          issue: body.issue?.trim() || null,
-          pages: body.pages?.trim() || null,
-          year,
-          month: body.month ?? null,
-          doi,
-          isbn: body.isbn?.trim() || null,
-          issn: body.issn?.trim() || null,
-          patentNumber: body.patentNumber?.trim() || null,
-          arxivId: normaliseArxiv(body.arxivId),
-          url: body.url?.trim() || null,
-          // Stored verbatim, or left empty. Never generated here — see the header.
-          bibtex: body.bibtex?.trim() || null,
-          keywords: unique((body.keywords ?? []).map((keyword) => keyword.trim()).filter(Boolean)),
-          pdfFileId: body.pdfFileId ?? null,
-          researchAreaId: body.researchAreaId ?? null,
-          isFeatured: body.isFeatured ?? false,
-          status,
-          publishedAt: status === "PUBLISHED" ? new Date() : null
-        },
-        select: { id: true }
+      const publication = await tx.orm.public.Publication.select("id").create({
+        title,
+        slug,
+        kind: body.kind ?? "JOURNAL_ARTICLE",
+        abstract: body.abstract?.trim() || null,
+        authorLine,
+        venue: body.venue?.trim() || null,
+        publisher: body.publisher?.trim() || null,
+        volume: body.volume?.trim() || null,
+        issue: body.issue?.trim() || null,
+        pages: body.pages?.trim() || null,
+        year,
+        month: body.month ?? null,
+        doi,
+        isbn: body.isbn?.trim() || null,
+        issn: body.issn?.trim() || null,
+        patentNumber: body.patentNumber?.trim() || null,
+        arxivId: normaliseArxiv(body.arxivId),
+        url: body.url?.trim() || null,
+        // Stored verbatim, or left empty. Never generated here — see the header.
+        bibtex: body.bibtex?.trim() || null,
+        keywords: unique((body.keywords ?? []).map((keyword) => keyword.trim()).filter(Boolean)),
+        pdfFileId: body.pdfFileId ?? null,
+        researchAreaId: body.researchAreaId ?? null,
+        isFeatured: body.isFeatured ?? false,
+        status,
+        publishedAt: status === "PUBLISHED" ? new Date() : null
       });
 
       if (authorIds.length > 0) {
         // The position is the PRINTED order of the linked people, taken from the array rather than from a
         // number on the wire — the array is what the editor dragged.
-        await tx.publicationAuthor.createMany({
-          data: authorIds.map((personId, position) => ({
+        await tx.orm.public.PublicationAuthor.createAndCount(
+          authorIds.map((personId, position) => ({
             publicationId: publication.id,
             personId,
             position
           }))
-        });
+        );
       }
 
-      const row = await tx.publication.findUniqueOrThrow({
-        where: { id: publication.id },
-        select: INDEX_SELECT
-      });
+      const row = await tx.orm.public.Publication.where({ id: publication.id }).with(PUBLICATION_INDEX).firstOrThrow();
       await indexDocument(tx, searchDocFromPublication(row));
       return row;
     }

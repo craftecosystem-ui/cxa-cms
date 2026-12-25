@@ -3,9 +3,10 @@ import { z } from "@/lib/zod";
 import { ApiError, assertSameOrigin, badRequest, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { mutateWithHistory, type TxClient } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canRestoreDeleted } from "@/lib/permissions";
 import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
+import { EVENT_INDEX, POST_INDEX } from "@/lib/search/reindex-queue";
 import {
   indexDocument,
   searchDocFromAlbum,
@@ -21,7 +22,7 @@ import {
 } from "@/lib/search/index";
 // The bin's ONE list of kinds. See ../kinds.ts: four copies of it was four chances for a kind to be
 // listable but not restorable, with nothing to say so until somebody hit the missing branch.
-import { BIN_TYPES, isBinType, type BinType } from "../kinds";
+import { BIN_TYPES, inTheBin, isBinType, type BinType } from "../kinds";
 
 /**
  * Putting something back from the recycle bin.
@@ -71,6 +72,18 @@ const RestoreBody = z.object({
 });
 
 /**
+ * The row `updateFirst` changed, or a throw when there was none to change.
+ *
+ * Prisma 7's `update` threw (P2025) for a row that had gone since `labelFor` saw it; Prisma 8's
+ * `updateFirst` answers null. Throwing keeps that what it was: a restore that rolls its transaction back and
+ * is reported as skipped, rather than an audit entry for a restore that never happened.
+ */
+function cleared<Row extends { id: string }>(type: BinType, id: string, row: Row | null): Row {
+  if (row === null) throw new Error(`${type} ${id} was no longer there to restore.`);
+  return row;
+}
+
+/**
  * Clear `deletedAt`.
  *
  * ⚠ ONE EXPLICIT BRANCH PER MODEL. Indexing the transaction client by a string would type-check nothing at
@@ -83,33 +96,34 @@ async function clearDeletedAt(
   id: string
 ): Promise<({ id: string } & Record<string, unknown>) | null> {
   const data = { deletedAt: null };
+  const orm = tx.orm.public;
   switch (type) {
     case "Page":
-      return tx.page.update({ where: { id }, data });
+      return cleared(type, id, await orm.Page.where({ id }).updateFirst(data));
     case "Post":
-      return tx.post.update({ where: { id }, data });
+      return cleared(type, id, await orm.Post.where({ id }).updateFirst(data));
     case "Person":
-      return tx.person.update({ where: { id }, data });
+      return cleared(type, id, await orm.Person.where({ id }).updateFirst(data));
     case "Project":
-      return tx.project.update({ where: { id }, data });
+      return cleared(type, id, await orm.Project.where({ id }).updateFirst(data));
     case "Publication":
-      return tx.publication.update({ where: { id }, data });
+      return cleared(type, id, await orm.Publication.where({ id }).updateFirst(data));
     case "ResearchArea":
-      return tx.researchArea.update({ where: { id }, data });
+      return cleared(type, id, await orm.ResearchArea.where({ id }).updateFirst(data));
     case "CoeEvent":
-      return tx.coeEvent.update({ where: { id }, data });
+      return cleared(type, id, await orm.CoeEvent.where({ id }).updateFirst(data));
     case "Craft":
-      return tx.craft.update({ where: { id }, data });
+      return cleared(type, id, await orm.Craft.where({ id }).updateFirst(data));
     case "GalleryAlbum":
-      return tx.galleryAlbum.update({ where: { id }, data });
+      return cleared(type, id, await orm.GalleryAlbum.where({ id }).updateFirst(data));
     case "Partner":
-      return tx.partner.update({ where: { id }, data });
+      return cleared(type, id, await orm.Partner.where({ id }).updateFirst(data));
     case "MediaAsset":
-      return tx.mediaAsset.update({ where: { id }, data });
+      return cleared(type, id, await orm.MediaAsset.where({ id }).updateFirst(data));
     case "FileAsset":
-      return tx.fileAsset.update({ where: { id }, data });
+      return cleared(type, id, await orm.FileAsset.where({ id }).updateFirst(data));
     case "ContactSubmission":
-      return tx.contactSubmission.update({ where: { id }, data });
+      return cleared(type, id, await orm.ContactSubmission.where({ id }).updateFirst(data));
     default:
       return null;
   }
@@ -119,7 +133,9 @@ async function clearDeletedAt(
  * Write the restored record's search document, inside the same transaction.
  *
  * Each branch re-reads the row with exactly the columns its extractor needs — the extractors are structural
- * and minimal, so a fuller row is acceptable and a missing column is a runtime error. `now` is passed once
+ * and minimal, so a fuller row is acceptable and a missing column is a runtime error. Articles and events
+ * read through `POST_INDEX` and `EVENT_INDEX` (lib/search/reindex-queue.ts), the one copy of those column
+ * lists that every re-index shares. `now` is passed once
  * so every document in a batch resolves publication state against a single instant rather than drifting
  * across the run.
  *
@@ -132,225 +148,165 @@ async function reindexRestored(
   id: string,
   now: Date
 ): Promise<boolean> {
+  const orm = tx.orm.public;
   switch (type) {
     case "Page": {
-      const row = await tx.page.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          navLabel: true,
-          seoDescription: true,
-          seoNoIndex: true,
-          status: true,
-          publishedAt: true,
-          publishAt: true,
-          unpublishAt: true,
-          deletedAt: true,
-          sections: { select: { isVisible: true, data: true } }
-        }
-      });
+      const row = await orm.Page.where({ id })
+        .select(
+          "id",
+          "slug",
+          "title",
+          "navLabel",
+          "seoDescription",
+          "seoNoIndex",
+          "status",
+          "publishedAt",
+          "publishAt",
+          "unpublishAt",
+          "deletedAt"
+        )
+        .include("sections", (sections) => sections.select("isVisible", "data"))
+        .first();
       if (!row) return false;
       await indexDocument(tx, searchDocFromPage(row, now));
       return true;
     }
     case "Post": {
-      const row = await tx.post.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          subtitle: true,
-          excerpt: true,
-          body: true,
-          mdx: true,
-          status: true,
-          publishedAt: true,
-          publishAt: true,
-          unpublishAt: true,
-          deletedAt: true,
-          category: { select: { name: true } },
-          tags: { select: { tag: { select: { name: true } } } }
-        }
-      });
+      const row = await orm.Post.where({ id }).with(POST_INDEX).first();
       if (!row) return false;
       await indexDocument(tx, searchDocFromPost(row, now));
       return true;
     }
     case "Person": {
-      const row = await tx.person.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          kind: true,
-          designation: true,
-          department: true,
-          bio: true,
-          bioRich: true,
-          researchInterests: true,
-          isVisible: true,
-          status: true,
-          publishedAt: true,
-          deletedAt: true
-        }
-      });
+      const row = await orm.Person.where({ id })
+        .select(
+          "id",
+          "slug",
+          "name",
+          "kind",
+          "designation",
+          "department",
+          "bio",
+          "bioRich",
+          "researchInterests",
+          "isVisible",
+          "status",
+          "publishedAt",
+          "deletedAt"
+        )
+        .first();
       if (!row) return false;
       await indexDocument(tx, searchDocFromPerson(row, now));
       return true;
     }
     case "Project": {
-      const row = await tx.project.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          tagline: true,
-          summary: true,
-          body: true,
-          state: true,
-          fundingBody: true,
-          status: true,
-          publishedAt: true,
-          deletedAt: true,
-          researchArea: { select: { title: true } }
-        }
-      });
+      const row = await orm.Project.where({ id })
+        .select(
+          "id",
+          "slug",
+          "title",
+          "tagline",
+          "summary",
+          "body",
+          "state",
+          "fundingBody",
+          "status",
+          "publishedAt",
+          "deletedAt"
+        )
+        .include("researchArea", (area) => area.select("title"))
+        .first();
       if (!row) return false;
       await indexDocument(tx, searchDocFromProject(row, now));
       return true;
     }
     case "Publication": {
-      const row = await tx.publication.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          kind: true,
-          abstract: true,
-          authorLine: true,
-          venue: true,
-          publisher: true,
-          year: true,
-          doi: true,
-          arxivId: true,
-          keywords: true,
-          status: true,
-          publishedAt: true,
-          deletedAt: true,
-          researchArea: { select: { title: true } }
-        }
-      });
+      const row = await orm.Publication.where({ id })
+        .select(
+          "id",
+          "slug",
+          "title",
+          "kind",
+          "abstract",
+          "authorLine",
+          "venue",
+          "publisher",
+          "year",
+          "doi",
+          "arxivId",
+          "keywords",
+          "status",
+          "publishedAt",
+          "deletedAt"
+        )
+        .include("researchArea", (area) => area.select("title"))
+        .first();
       if (!row) return false;
       await indexDocument(tx, searchDocFromPublication(row, now));
       return true;
     }
     case "ResearchArea": {
-      const row = await tx.researchArea.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          summary: true,
-          body: true,
-          status: true,
-          publishedAt: true,
-          deletedAt: true
-        }
-      });
+      const row = await orm.ResearchArea.where({ id })
+        .select("id", "slug", "title", "summary", "body", "status", "publishedAt", "deletedAt")
+        .first();
       if (!row) return false;
       await indexDocument(tx, searchDocFromResearchArea(row, now));
       return true;
     }
     case "CoeEvent": {
-      const row = await tx.coeEvent.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          subtitle: true,
-          summary: true,
-          body: true,
-          mode: true,
-          venue: true,
-          address: true,
-          status: true,
-          publishedAt: true,
-          deletedAt: true,
-          tags: { select: { tag: { select: { name: true } } } }
-        }
-      });
+      const row = await orm.CoeEvent.where({ id }).with(EVENT_INDEX).first();
       if (!row) return false;
       await indexDocument(tx, searchDocFromEvent(row, now));
       return true;
     }
     case "Craft": {
-      const row = await tx.craft.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          localName: true,
-          summary: true,
-          body: true,
-          originNote: true,
-          materials: true,
-          techniques: true,
-          status: true,
-          publishedAt: true,
-          deletedAt: true,
-          region: { select: { name: true } },
-          school: { select: { name: true } }
-        }
-      });
+      const row = await orm.Craft.where({ id })
+        .select(
+          "id",
+          "slug",
+          "name",
+          "localName",
+          "summary",
+          "body",
+          "originNote",
+          "materials",
+          "techniques",
+          "status",
+          "publishedAt",
+          "deletedAt"
+        )
+        .include("region", (region) => region.select("name"))
+        .include("school", (school) => school.select("name"))
+        .first();
       if (!row) return false;
       await indexDocument(tx, searchDocFromCraft(row, now));
       return true;
     }
     case "GalleryAlbum": {
-      const row = await tx.galleryAlbum.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          description: true,
-          category: true,
-          location: true,
-          credit: true,
-          tags: true,
-          status: true,
-          publishedAt: true,
-          deletedAt: true,
-          items: { select: { caption: true } }
-        }
-      });
+      const row = await orm.GalleryAlbum.where({ id })
+        .select(
+          "id",
+          "slug",
+          "title",
+          "description",
+          "category",
+          "location",
+          "credit",
+          "tags",
+          "status",
+          "publishedAt",
+          "deletedAt"
+        )
+        .include("items", (items) => items.select("caption"))
+        .first();
       if (!row) return false;
       await indexDocument(tx, searchDocFromAlbum(row, now));
       return true;
     }
     case "FileAsset": {
-      const row = await tx.fileAsset.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          description: true,
-          category: true,
-          isPublic: true,
-          expiresAt: true,
-          deletedAt: true
-        }
-      });
+      const row = await orm.FileAsset.where({ id })
+        .select("id", "slug", "title", "description", "category", "isPublic", "expiresAt", "deletedAt")
+        .first();
       if (!row) return false;
       await indexDocument(tx, searchDocFromFile(row, now));
       return true;
@@ -371,58 +327,58 @@ async function reindexRestored(
 
 /** The label a restore records, read per kind so the audit entry is not a list of ids. */
 async function labelFor(type: BinType, id: string): Promise<string | null> {
-  const where = { id, deletedAt: { not: null } };
+  const orm = db.orm.public;
   switch (type) {
     case "Page": {
-      const row = await prisma.page.findFirst({ where, select: { title: true } });
+      const row = await orm.Page.where({ id }).where(inTheBin).select("title").first();
       return row?.title ?? null;
     }
     case "Post": {
-      const row = await prisma.post.findFirst({ where, select: { title: true } });
+      const row = await orm.Post.where({ id }).where(inTheBin).select("title").first();
       return row?.title ?? null;
     }
     case "Person": {
-      const row = await prisma.person.findFirst({ where, select: { name: true } });
+      const row = await orm.Person.where({ id }).where(inTheBin).select("name").first();
       return row?.name ?? null;
     }
     case "Project": {
-      const row = await prisma.project.findFirst({ where, select: { title: true } });
+      const row = await orm.Project.where({ id }).where(inTheBin).select("title").first();
       return row?.title ?? null;
     }
     case "Publication": {
-      const row = await prisma.publication.findFirst({ where, select: { title: true } });
+      const row = await orm.Publication.where({ id }).where(inTheBin).select("title").first();
       return row?.title ?? null;
     }
     case "ResearchArea": {
-      const row = await prisma.researchArea.findFirst({ where, select: { title: true } });
+      const row = await orm.ResearchArea.where({ id }).where(inTheBin).select("title").first();
       return row?.title ?? null;
     }
     case "CoeEvent": {
-      const row = await prisma.coeEvent.findFirst({ where, select: { title: true } });
+      const row = await orm.CoeEvent.where({ id }).where(inTheBin).select("title").first();
       return row?.title ?? null;
     }
     case "Craft": {
-      const row = await prisma.craft.findFirst({ where, select: { name: true } });
+      const row = await orm.Craft.where({ id }).where(inTheBin).select("name").first();
       return row?.name ?? null;
     }
     case "GalleryAlbum": {
-      const row = await prisma.galleryAlbum.findFirst({ where, select: { title: true } });
+      const row = await orm.GalleryAlbum.where({ id }).where(inTheBin).select("title").first();
       return row?.title ?? null;
     }
     case "Partner": {
-      const row = await prisma.partner.findFirst({ where, select: { name: true } });
+      const row = await orm.Partner.where({ id }).where(inTheBin).select("name").first();
       return row?.name ?? null;
     }
     case "MediaAsset": {
-      const row = await prisma.mediaAsset.findFirst({ where, select: { fileName: true } });
+      const row = await orm.MediaAsset.where({ id }).where(inTheBin).select("fileName").first();
       return row?.fileName ?? null;
     }
     case "FileAsset": {
-      const row = await prisma.fileAsset.findFirst({ where, select: { title: true } });
+      const row = await orm.FileAsset.where({ id }).where(inTheBin).select("title").first();
       return row?.title ?? null;
     }
     case "ContactSubmission": {
-      const row = await prisma.contactSubmission.findFirst({ where, select: { name: true } });
+      const row = await orm.ContactSubmission.where({ id }).where(inTheBin).select("name").first();
       return row?.name ?? null;
     }
     default:

@@ -194,6 +194,15 @@ function backWith(params: Record<string, string>): never {
   navigate(`/studio/account${search.length > 0 ? `?${search}` : ""}`);
 }
 
+/**
+ * The row an update inside the write returned. None is the race Prisma 7's `update` threw on, and it
+ * still throws, so the audit entry rolls back with it and the form fails as it did then.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("Your account disappeared while it was being changed.");
+  return row;
+}
+
 /** Clear the session cookies as well as the rows, so the still-valid access token cannot be replayed. */
 async function endEverySession(userId: string): Promise<void> {
   await revokeAllSessionsForUser(userId);
@@ -232,15 +241,14 @@ async function saveProfile(formData: FormData): Promise<void> {
       before
     },
     async (tx) =>
-      tx.user.update({
-        where: { id: user.id },
-        data: {
+      written(
+        await tx.orm.public.User.where({ id: user.id }).updateFirst({
           name: name.slice(0, 200),
           title: title.length > 0 ? title.slice(0, 200) : null,
           // "" from a cleared `<select>` means NO picture, which is `null` — not an id nobody has.
           avatarId: avatarId.length > 0 ? avatarId : null
-        }
-      })
+        })
+      )
   );
 
   // Your name, title and picture are the byline on every article you wrote, so the cached pages that
@@ -281,7 +289,7 @@ async function changeEmail(formData: FormData): Promise<void> {
       revise: false,
       before: { email: user.email }
     },
-    async (tx) => tx.user.update({ where: { id: user.id }, data: { email } })
+    async (tx) => written(await tx.orm.public.User.where({ id: user.id }).updateFirst({ email }))
   );
 
   backWith({ notice: "email_saved" });
@@ -318,7 +326,7 @@ async function changePassword(formData: FormData): Promise<void> {
       before: { passwordChanged: false }
     },
     async (tx) =>
-      tx.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(next) } })
+      written(await tx.orm.public.User.where({ id: user.id }).updateFirst({ passwordHash: await hashPassword(next) }))
   );
 
   /**
@@ -412,17 +420,16 @@ async function enableTwoFactor(formData: FormData): Promise<void> {
       before: { twoFactorEnabled: false }
     },
     async (tx) =>
-      tx.user.update({
-        where: { id: user.id },
-        data: {
+      written(
+        await tx.orm.public.User.where({ id: user.id }).updateFirst({
           twoFactorEnabled: true,
           // Encrypted at rest by lib/auth/totp.ts — a plaintext shared secret in the database means one
           // database read is a complete account takeover, which is the one thing a second factor is bought
           // to prevent.
           twoFactorSecret: encryptSecret(secret),
           twoFactorRecoveryCodes: hashedCodes
-        }
-      })
+        })
+      )
   );
 
   store.delete(PENDING_SECRET_COOKIE);
@@ -468,16 +475,15 @@ async function disableTwoFactor(formData: FormData): Promise<void> {
       before: { twoFactorEnabled: true }
     },
     async (tx) =>
-      tx.user.update({
-        where: { id: user.id },
-        data: {
+      written(
+        await tx.orm.public.User.where({ id: user.id }).updateFirst({
           twoFactorEnabled: false,
           twoFactorSecret: null,
           // Cleared with the secret. Codes left behind would still open the account, so a "switched off"
           // second factor would go on holding ten live credentials nobody remembers exist.
           twoFactorRecoveryCodes: []
-        }
-      })
+        })
+      )
   );
 
   backWith({ notice: "two_factor_off" });

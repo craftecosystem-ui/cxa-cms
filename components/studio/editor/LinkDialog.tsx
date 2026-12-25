@@ -80,7 +80,7 @@ export interface LinkDialogProps {
  *
  * ⚠ A COPY of `pagePath()` in lib/pages.ts, which carries `import "server-only"` and therefore cannot
  * be imported here. Two lines duplicated in front of a comment saying so beats a client bundle that
- * fails to build because it reached for Prisma.
+ * fails to build because it reached for the database client.
  */
 function pathFromSlug(slug: string): string {
   const normalised = slug.trim().replace(/^\/+|\/+$/g, "").replace(/\/{2,}/g, "/");

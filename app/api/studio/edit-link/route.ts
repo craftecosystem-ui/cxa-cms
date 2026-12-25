@@ -1,5 +1,5 @@
 import { z } from "@/lib/zod";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { ok, parseQuery, route } from "@/lib/api";
 import { requireUser, type SessionUser } from "@/lib/auth/current-user";
 import { normalisePageSlug } from "@/lib/pages";
@@ -26,57 +26,45 @@ const editor = (base: string, id: string) => `/studio/${base}/${encodeURICompone
 
 const DETAIL_ROUTES: Record<string, Resolver> = {
   news: async (slug, user) => {
-    const row = await prisma.post.findFirst({
-      where: { slug, deletedAt: null },
-      select: { id: true, authorId: true, researchAreaId: true }
-    });
+    const row = await db.orm.public.Post.where({ slug, deletedAt: null }).select("id", "authorId", "researchAreaId").first();
     return row && canWriteVerticalRecord(user, "post", row) ? editor("news", row.id) : null;
   },
   events: async (slug, user) => {
-    const row = await prisma.coeEvent.findFirst({
-      where: { slug, deletedAt: null },
-      select: { id: true, researchAreaId: true }
-    });
+    const row = await db.orm.public.CoeEvent.where({ slug, deletedAt: null }).select("id", "researchAreaId").first();
     return row && canWriteVerticalRecord(user, "event", row) ? editor("events", row.id) : null;
   },
   projects: async (slug, user) => {
-    const row = await prisma.project.findFirst({
-      where: { slug, deletedAt: null },
-      select: { id: true, researchAreaId: true }
-    });
+    const row = await db.orm.public.Project.where({ slug, deletedAt: null }).select("id", "researchAreaId").first();
     return row && canWriteVerticalRecord(user, "project", row) ? editor("projects", row.id) : null;
   },
   publications: async (slug, user) => {
-    const row = await prisma.publication.findFirst({
-      where: { slug, deletedAt: null },
-      select: { id: true, researchAreaId: true }
-    });
+    const row = await db.orm.public.Publication.where({ slug, deletedAt: null }).select("id", "researchAreaId").first();
     return row && canWriteVerticalRecord(user, "publication", row) ? editor("publications", row.id) : null;
   },
   people: async (slug, user) => {
     if (!canManageContent(user)) return null;
-    const row = await prisma.person.findFirst({ where: { slug, deletedAt: null }, select: { id: true } });
+    const row = await db.orm.public.Person.where({ slug, deletedAt: null }).select("id").first();
     return row ? editor("people", row.id) : null;
   },
   gallery: async (slug, user) => {
     if (!canManageContent(user)) return null;
-    const row = await prisma.galleryAlbum.findFirst({ where: { slug, deletedAt: null }, select: { id: true } });
+    const row = await db.orm.public.GalleryAlbum.where({ slug, deletedAt: null }).select("id").first();
     return row ? editor("gallery", row.id) : null;
   },
   research: async (slug, user) => {
     if (!canManageResearch(user)) return null;
-    const row = await prisma.researchArea.findFirst({ where: { slug, deletedAt: null }, select: { id: true } });
+    const row = await db.orm.public.ResearchArea.where({ slug, deletedAt: null }).select("id").first();
     return row ? editor("research", row.id) : null;
   },
   "craft-explorer": async (slug, user) => {
     if (!canManageResearch(user)) return null;
-    const row = await prisma.craft.findFirst({ where: { slug, deletedAt: null }, select: { id: true } });
+    const row = await db.orm.public.Craft.where({ slug, deletedAt: null }).select("id").first();
     return row ? editor("crafts", row.id) : null;
   }
 };
 
 async function pageEditor(slug: string, user: SessionUser): Promise<string | null | undefined> {
-  const row = await prisma.page.findFirst({ where: { slug, deletedAt: null }, select: { id: true } });
+  const row = await db.orm.public.Page.where({ slug, deletedAt: null }).select("id").first();
   if (!row) return undefined;
   return canManageStructure(user) ? editor("pages", row.id) : null;
 }

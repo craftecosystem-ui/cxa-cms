@@ -1,11 +1,11 @@
 import { randomBytes } from "node:crypto";
 
-import type { Prisma, RegistrationStatus } from "@prisma/client";
-
 import { assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { RegistrationStatus } from "@/lib/enums";
+import type { EventRegistration } from "@/lib/models";
 import { canManageContent } from "@/lib/permissions";
 import { buildAuditContext, found, isUniqueViolation } from "@/lib/studio/crud";
 
@@ -31,7 +31,7 @@ import { buildAuditContext, found, isUniqueViolation } from "@/lib/studio/crud";
  * The studio hides the action once a code exists, so this is the defence rather than the mechanism — a
  * double click on a slow connection, or two organisers working the same list, must not produce two codes.
  *
- * ⚠ THE RACE IS CLOSED BY THE WRITE ITSELF, NOT BY A READ. The claim is a single `updateMany` whose `where`
+ * ⚠ THE RACE IS CLOSED BY THE WRITE ITSELF, NOT BY A READ. The claim is a single `updateAndCount` whose `where`
  * includes `certificateCode: null`. Two simultaneous requests both reach it; Postgres serialises them on the
  * row, the second re-evaluates its `where` against the row the first committed, matches nothing, and reports
  * a count of zero. That is the signal that somebody else got there first, and it needs no lock and no retry.
@@ -75,17 +75,17 @@ const STATE_WORDS: Record<RegistrationStatus, string> = {
   ATTENDED: "attended"
 };
 
-const REGISTRATION_SELECT = {
-  id: true,
-  name: true,
-  email: true,
-  organisation: true,
-  state: true,
-  certificateCode: true,
-  certificateIssuedAt: true
-} as const;
+const REGISTRATION_COLUMNS = [
+  "id",
+  "name",
+  "email",
+  "organisation",
+  "state",
+  "certificateCode",
+  "certificateIssuedAt"
+] as const;
 
-type RegistrationRow = Prisma.EventRegistrationGetPayload<{ select: typeof REGISTRATION_SELECT }>;
+type RegistrationRow = Pick<EventRegistration, (typeof REGISTRATION_COLUMNS)[number]>;
 
 interface RouteContext {
   params: Promise<{ id: string; registrationId: string }>;
@@ -142,16 +142,12 @@ export const POST = route(async (request: Request, context: RouteContext) => {
 
   const { id, registrationId } = await context.params;
 
-  const event = found(
-    await prisma.coeEvent.findUnique({ where: { id }, select: { id: true, title: true } }),
-    "That event"
-  );
+  const event = found(await db.orm.public.CoeEvent.where({ id }).select("id", "title").first(), "That event");
 
   const existing = found(
-    await prisma.eventRegistration.findFirst({
-      where: { id: registrationId, eventId: event.id },
-      select: REGISTRATION_SELECT
-    }),
+    await db.orm.public.EventRegistration.where({ id: registrationId, eventId: event.id })
+      .select(...REGISTRATION_COLUMNS)
+      .first(),
     "That registration"
   );
 
@@ -200,23 +196,19 @@ export const POST = route(async (request: Request, context: RouteContext) => {
            * cannot issue a certificate to a registration that stopped being ATTENDED while the request was
            * in flight, and it cannot mint a second code over an existing one. See the header.
            */
-          const claimed = await tx.eventRegistration.updateMany({
-            where: {
-              id: existing.id,
-              eventId: event.id,
-              state: "ATTENDED",
-              certificateCode: null
-            },
-            data: { certificateCode: code, certificateIssuedAt: issuedAt }
-          });
+          const claimed = await tx.orm.public.EventRegistration.where({
+            id: existing.id,
+            eventId: event.id,
+            state: "ATTENDED",
+            certificateCode: null
+          }).updateAndCount({ certificateCode: code, certificateIssuedAt: issuedAt });
 
-          if (claimed.count === 0) {
+          if (claimed === 0) {
             // Something moved under us. Which of the three possible things it was decides whether this is a
             // success (somebody else issued it) or a refusal (they are no longer marked as attended).
-            const now = await tx.eventRegistration.findFirst({
-              where: { id: existing.id, eventId: event.id },
-              select: REGISTRATION_SELECT
-            });
+            const now = await tx.orm.public.EventRegistration.where({ id: existing.id, eventId: event.id })
+              .select(...REGISTRATION_COLUMNS)
+              .first();
 
             if (!now) {
               throw conflict(
@@ -233,10 +225,9 @@ export const POST = route(async (request: Request, context: RouteContext) => {
 
           // Read back rather than assembling the answer from what was sent: the row is the record, and a
           // response built from the request is a response that cannot report a trigger or a default.
-          const row = await tx.eventRegistration.findFirst({
-            where: { id: existing.id },
-            select: REGISTRATION_SELECT
-          });
+          const row = await tx.orm.public.EventRegistration.where({ id: existing.id })
+            .select(...REGISTRATION_COLUMNS)
+            .first();
           if (!row) {
             throw conflict(
               "That registration was removed while the certificate was being issued, so nothing has been issued."
@@ -255,10 +246,9 @@ export const POST = route(async (request: Request, context: RouteContext) => {
     } catch (error) {
       if (error instanceof AlreadyIssued) {
         // Not a failure. The certificate exists, which is what the organiser asked for.
-        const row = await prisma.eventRegistration.findFirst({
-          where: { id: existing.id },
-          select: REGISTRATION_SELECT
-        });
+        const row = await db.orm.public.EventRegistration.where({ id: existing.id })
+          .select(...REGISTRATION_COLUMNS)
+          .first();
         return ok({
           registration: row ?? existing,
           certificate: { code: error.code, issuedAt: error.issuedAt },

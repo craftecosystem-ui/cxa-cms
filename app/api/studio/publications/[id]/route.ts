@@ -1,8 +1,10 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 import { publisherUrlSchema } from "@/lib/studio/link-fields";
-import { Prisma, type ContentStatus, type PublicationKind } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
+import type { ContentStatus, PublicationKind } from "@/lib/enums";
+import type { Publication } from "@/lib/models";
 import {
   assertSameOrigin,
   badRequest,
@@ -139,24 +141,29 @@ const PatchBody = z.object({
 
 type PublicationInput = z.infer<typeof PatchBody>;
 
-const INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  kind: true,
-  abstract: true,
-  authorLine: true,
-  venue: true,
-  publisher: true,
-  year: true,
-  doi: true,
-  arxivId: true,
-  keywords: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true,
-  researchArea: { select: { title: true } }
-} satisfies Prisma.PublicationSelect;
+const PUBLICATION_INDEX = db.orm.public.Publication.fragment((publications) =>
+  publications
+    .select(
+      "id",
+      "slug",
+      "title",
+      "kind",
+      "abstract",
+      "authorLine",
+      "venue",
+      "publisher",
+      "year",
+      "doi",
+      "arxivId",
+      "keywords",
+      "status",
+      "publishedAt",
+      "deletedAt"
+    )
+    .include("researchArea", (area) => area.select("title"))
+);
+
+type PublicationIndexRow = CollectionRowOf<ReturnType<typeof PUBLICATION_INDEX>>;
 
 /** Bare and lower-cased: DOIs are case-insensitive by specification, and a stored URL renders twice over. */
 function normaliseDoi(value: string | null | undefined): string | null {
@@ -178,18 +185,14 @@ function normaliseArxiv(value: string | null | undefined): string | null {
 
 async function assertPublicationReferences(body: PublicationInput): Promise<void> {
   if (body.researchAreaId) {
-    const area = await prisma.researchArea.findFirst({
-      where: { id: body.researchAreaId, deletedAt: null },
-      select: { id: true }
-    });
+    const area = await db.orm.public.ResearchArea.where({ id: body.researchAreaId, deletedAt: null })
+      .select("id")
+      .first();
     if (!area) throw badRequest("The research area this was filed under no longer exists. Choose another.");
   }
 
   if (body.pdfFileId) {
-    const file = await prisma.fileAsset.findFirst({
-      where: { id: body.pdfFileId, deletedAt: null },
-      select: { id: true }
-    });
+    const file = await db.orm.public.FileAsset.where({ id: body.pdfFileId, deletedAt: null }).select("id").first();
     if (!file) {
       throw badRequest("The attached document is no longer in the file store. Choose another, or take it off.");
     }
@@ -197,10 +200,9 @@ async function assertPublicationReferences(body: PublicationInput): Promise<void
 
   const authorIds = unique(body.authorIds ?? []);
   if (authorIds.length > 0) {
-    const people = await prisma.person.findMany({
-      where: { id: { in: authorIds } },
-      select: { id: true, name: true, deletedAt: true }
-    });
+    const people = await db.orm.public.Person.where((person) => person.id.in(authorIds))
+      .select("id", "name", "deletedAt")
+      .all();
     const byId = new Map(people.map((person) => [person.id, person]));
     const binned = authorIds.map((id) => byId.get(id)).filter((row) => row?.deletedAt);
     const missing = authorIds.filter((id) => !byId.has(id));
@@ -248,13 +250,13 @@ async function recordRename(tx: TxClient, fromSlug: string, toSlug: string): Pro
   const destination = searchUrlFor("publication", toSlug);
   if (source === destination) return;
 
-  await tx.redirect.updateMany({ where: { destination: source }, data: { destination } });
-  await tx.redirect.upsert({
-    where: { source },
+  await tx.orm.public.Redirect.where({ destination: source }).updateAndCount({ destination });
+  await tx.orm.public.Redirect.upsert({
     create: { source, destination, permanent: true },
-    update: { destination }
+    update: { destination },
+    conflictOn: ["source"]
   });
-  await tx.redirect.deleteMany({ where: { source: destination } });
+  await tx.orm.public.Redirect.where({ source: destination }).deleteAndCount();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -267,18 +269,17 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
 
   const { id } = await context.params;
 
-  const publication = await prisma.publication.findFirst({
-    where: { id, deletedAt: null },
-    include: {
-      researchArea: { select: { id: true, title: true } },
-      // In stored order, so the editor opens on exactly what the profile pages will show.
-      authors: {
-        orderBy: { position: "asc" },
-        select: { personId: true, position: true, person: { select: { id: true, name: true, slug: true } } }
-      },
-      projects: { select: { id: true, title: true }, orderBy: { title: "asc" } }
-    }
-  });
+  const publication = await db.orm.public.Publication.where({ id, deletedAt: null })
+    .include("researchArea", (area) => area.select("id", "title"))
+    // In stored order, so the editor opens on exactly what the profile pages will show.
+    .include("authors", (authors) =>
+      authors
+        .orderBy((author) => author.position.asc())
+        .select("personId", "position")
+        .include("person", (person) => person.select("id", "name", "slug"))
+    )
+    .include("projects", (projects) => projects.select("id", "title").orderBy((project) => project.title.asc()))
+    .first();
 
   if (!publication) throw notFound("That publication");
   assertInScope(scope, publication);
@@ -299,17 +300,14 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const rawRequest = request.clone();
   const body = await parseJson(request, PatchBody);
 
-  const before = await prisma.publication.findFirst({ where: { id, deletedAt: null } });
+  const before = await db.orm.public.Publication.where({ id, deletedAt: null }).first();
   if (!before) throw notFound("That publication");
   assertVerticalWrite(user, "publication", before, "researchAreaId" in body ? (body.researchAreaId ?? null) : undefined);
 
   assertMayChangeStatus(user, body.status, before);
 
   if (body.slug && body.slug !== before.slug) {
-    const taken = await prisma.publication.findUnique({
-      where: { slug: body.slug },
-      select: { id: true, title: true, deletedAt: true }
-    });
+    const taken = await db.orm.public.Publication.where({ slug: body.slug }).select("id", "title", "deletedAt").first();
     if (taken && taken.id !== id) {
       throw conflict(
         taken.deletedAt
@@ -323,10 +321,10 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
 
   const doi = "doi" in body ? normaliseDoi(body.doi) : undefined;
   if (doi) {
-    const sameDoi = await prisma.publication.findFirst({
-      where: { doi, deletedAt: null, id: { not: id } },
-      select: { title: true, year: true }
-    });
+    const sameDoi = await db.orm.public.Publication.where({ doi, deletedAt: null })
+      .where((publication) => publication.id.neq(id))
+      .select("title", "year")
+      .first();
     if (sameDoi) {
       throw conflict(
         `“${sameDoi.title}” (${sameDoi.year}) already has the DOI ${doi}. If these really are two different ` +
@@ -335,12 +333,12 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
     }
   }
 
-  // The UNCHECKED variant: it is the one that exposes the raw `researchAreaId` and `pdfFileId` columns.
   if (holdsLiveEditForReview(user, "publication", before)) {
     return holdLiveEdit({ request, rawRequest, user, kind: "publication", recordId: id, parsed: body });
   }
 
-  const data: Prisma.PublicationUncheckedUpdateInput = {};
+  // Column values only, the raw `researchAreaId` and `pdfFileId` included: every key set here is written.
+  const data: Partial<Publication> = {};
   if (body.title !== undefined) data.title = body.title;
   if (body.slug !== undefined) data.slug = body.slug;
   if (body.kind !== undefined) data.kind = body.kind;
@@ -381,7 +379,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
 
   const audit = auditContext(request, { id: user.id, email: user.email });
   const goesLive = body.status === "PUBLISHED" && before.status !== "PUBLISHED";
-  const updated = await mutateWithHistory<Prisma.PublicationGetPayload<{ select: typeof INDEX_SELECT }>>(
+  const updated = await mutateWithHistory<PublicationIndexRow>(
     audit,
     {
       action:
@@ -396,23 +394,30 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
       summary: renamed ? `Address changed from ${before.slug}` : "Edited"
     },
     async (tx) => {
-      if (Object.keys(data).length > 0) await tx.publication.update({ where: { id }, data });
+      // A row that has gone since it was read fails the save and rolls it back, as the update that threw on
+      // a missing row did under Prisma 7.
+      if (
+        Object.keys(data).length > 0 &&
+        !(await tx.orm.public.Publication.where({ id }).select("id").updateFirst(data))
+      ) {
+        throw new Error(`The publication ${id} was removed while it was being saved.`);
+      }
 
       if (authorIds) {
         // Replaced whole, with positions from the array order. `@@id([publicationId, personId])` means one
         // row per person, so the list is de-duplicated before it gets here.
-        await tx.publicationAuthor.deleteMany({ where: { publicationId: id } });
+        await tx.orm.public.PublicationAuthor.where({ publicationId: id }).deleteAndCount();
         if (authorIds.length > 0) {
-          await tx.publicationAuthor.createMany({
-            data: authorIds.map((personId, position) => ({ publicationId: id, personId, position }))
-          });
+          await tx.orm.public.PublicationAuthor.createAndCount(
+            authorIds.map((personId, position) => ({ publicationId: id, personId, position }))
+          );
         }
       }
 
       if (shouldRedirect) await recordRename(tx, before.slug, body.slug ?? before.slug);
       if (goesLive) await openFilesOnPublish(tx, audit, await attachedFileIds("publication", id, tx));
 
-      const row = await tx.publication.findUniqueOrThrow({ where: { id }, select: INDEX_SELECT });
+      const row = await tx.orm.public.Publication.where({ id }).with(PUBLICATION_INDEX).firstOrThrow();
       await indexDocument(tx, searchDocFromPublication(row));
       return row;
     }
@@ -443,20 +448,14 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
 
   const { id } = await context.params;
 
-  const publication = await prisma.publication.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      year: true,
-      status: true,
-      doi: true,
-      researchAreaId: true,
-      _count: { select: { authors: true, projects: true } }
-    }
-  });
-  if (!publication) throw notFound("That publication");
+  const found = await db.orm.public.Publication.where({ id, deletedAt: null })
+    .select("id", "slug", "title", "year", "status", "doi", "researchAreaId")
+    .include("authors", (authors) => authors.count())
+    .include("projects", (projects) => projects.count())
+    .first();
+  if (!found) throw notFound("That publication");
+  const { authors, projects, ...columns } = found;
+  const publication = { ...columns, _count: { authors, projects } };
   assertVerticalWrite(user, "publication", publication);
   assertScopedRemoval(user, scope, publication);
 
@@ -477,11 +476,9 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
       revise: false
     },
     async (tx) => {
-      const row = await tx.publication.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-        select: { id: true }
-      });
+      const row = await tx.orm.public.Publication.where({ id }).select("id").updateFirst({ deletedAt: new Date() });
+      // Gone since it was read: the removal fails and rolls back, as Prisma 7's update did on a missing row.
+      if (!row) throw new Error(`The publication ${id} was removed while it was being moved to the recycle bin.`);
       // The author links and project links are left attached: they cascade only on a REAL delete, which is
       // the purge job's business, so a restore brings the whole record back rather than a stripped one.
       await removeDocument(tx, "publication", id);

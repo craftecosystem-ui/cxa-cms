@@ -1,7 +1,7 @@
 import { ApiError, ok, route } from "@/lib/api";
 import { getRevision } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageStructure } from "@/lib/permissions";
 import { found } from "@/lib/studio/crud";
 
@@ -66,7 +66,7 @@ export const GET = route(async (_request: Request, context: RouteContext) => {
   // "that version could not be found", which would send a reader looking through a history that is not the
   // one they are on. A page in the recycle bin is readable here, as it is everywhere else in the studio.
   const page = found(
-    await prisma.page.findUnique({ where: { id }, select: { id: true, title: true } }),
+    await db.orm.public.Page.where({ id }).select("id", "title").first(),
     "That page"
   );
 
@@ -80,12 +80,9 @@ export const GET = route(async (_request: Request, context: RouteContext) => {
   }
 
   const author = revision.authorId
-    ? await prisma.user.findUnique({
-        where: { id: revision.authorId },
-        // Explicit columns, never the whole row: a user row carries `passwordHash`, `twoFactorSecret` and
-        // the recovery codes, and a spread of it here would put all three into a studio response.
-        select: { id: true, name: true, email: true }
-      })
+    ? // Explicit columns, never the whole row: a user row carries `passwordHash`, `twoFactorSecret` and
+      // the recovery codes, and a spread of it here would put all three into a studio response.
+      await db.orm.public.User.where({ id: revision.authorId }).select("id", "name", "email").first()
     : null;
 
   return ok({

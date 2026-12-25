@@ -1,8 +1,11 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
-import { Prisma, type ContentStatus } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import { db } from "@/lib/db";
+import type { ContentStatus } from "@/lib/enums";
+import type { ResearchArea } from "@/lib/models";
 import {
   assertSameOrigin,
   badRequest,
@@ -17,7 +20,7 @@ import {
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
 import { requireCapability, type SessionUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { canManageResearch, canPublish } from "@/lib/permissions";
 import { indexDocument, removeDocument, searchDocFromResearchArea, searchUrlFor } from "@/lib/search/index";
 import { parseStudioJson, screenFramingField } from "@/lib/studio/crud";
@@ -107,20 +110,19 @@ const PatchBody = z.object({
   members: areaMembersField
 });
 
-const INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  summary: true,
-  body: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true
-} satisfies Prisma.ResearchAreaSelect;
+const AREA_INDEX = db.orm.public.ResearchArea.fragment((areas) =>
+  areas.select("id", "slug", "title", "summary", "body", "status", "publishedAt", "deletedAt")
+);
 
-function jsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === null || value === undefined) return Prisma.JsonNull;
-  return value as Prisma.InputJsonValue;
+type AreaIndexRow = CollectionRowOf<ReturnType<typeof AREA_INDEX>>;
+
+/**
+ * A nullable `Json` column: nothing to store is SQL NULL. (Prisma 7 wrote the JSON value `null` here,
+ * `Prisma.JsonNull`; Prisma 8 has one null, and both read back as `null`.)
+ */
+function jsonColumn(value: unknown): JsonValue | null {
+  if (value === null || value === undefined) return null;
+  return value as JsonValue;
 }
 
 function auditContext(request: NextRequest, actor: { id: string; email: string }): AuditContext {
@@ -160,15 +162,20 @@ async function recordRename(tx: TxClient, fromSlug: string, toSlug: string): Pro
   const destination = searchUrlFor("research-area", toSlug);
   if (source === destination) return;
 
-  await tx.redirect.updateMany({ where: { destination: source }, data: { destination } });
-  await tx.redirect.upsert({
-    where: { source },
+  await tx.orm.public.Redirect.where({ destination: source }).updateAndCount({ destination });
+  await tx.orm.public.Redirect.upsert({
     create: { source, destination, permanent: true },
-    update: { destination }
+    update: { destination },
+    conflictOn: ["source"]
   });
   // Last, so a rename back to a previous address does not leave the page redirecting away from itself.
-  await tx.redirect.deleteMany({ where: { source: destination } });
+  await tx.orm.public.Redirect.where({ source: destination }).deleteAndCount();
 }
+
+// `fileName` on top of the shared list: the editor labels the picked cover by its file name.
+const EDITOR_MEDIA = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.select("id", "fileName", ...MEDIA_IMAGE_COLUMNS).include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 // GET
@@ -182,17 +189,16 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
 
   const { id } = await context.params;
 
-  const area = await prisma.researchArea.findFirst({
-    where: { id, deletedAt: null },
-    include: {
-      // `fileName` on top of the shared list: the editor labels the picked cover by its file name.
-      cover: { select: { ...MEDIA_IMAGE_SELECT_WITH_ID, fileName: true } },
-      _count: { select: { projects: true, publications: true } }
-    }
-  });
+  const found = await db.orm.public.ResearchArea.where({ id, deletedAt: null })
+    .include("cover", (cover) => cover.with(EDITOR_MEDIA))
+    .include("projects", (projects) => projects.count())
+    .include("publications", (publications) => publications.count())
+    .first();
 
-  if (!area) throw notFound("That research area");
-  return ok(area);
+  if (!found) throw notFound("That research area");
+  // The counts come back beside the columns; the answer keeps them under `_count`, as it always has.
+  const { projects, publications, ...area } = found;
+  return ok({ ...area, _count: { projects, publications } });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -210,16 +216,13 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const { id } = await context.params;
   const body = await parseStudioJson(request, PatchBody);
 
-  const before = await prisma.researchArea.findFirst({ where: { id, deletedAt: null } });
+  const before = await db.orm.public.ResearchArea.where({ id, deletedAt: null }).first();
   if (!before) throw notFound("That research area");
 
   assertMayChangeStatus(user, body.status, before);
 
   if (body.slug && body.slug !== before.slug) {
-    const taken = await prisma.researchArea.findUnique({
-      where: { slug: body.slug },
-      select: { id: true, title: true, deletedAt: true }
-    });
+    const taken = await db.orm.public.ResearchArea.where({ slug: body.slug }).select("id", "title", "deletedAt").first();
     if (taken && taken.id !== id) {
       throw conflict(
         taken.deletedAt
@@ -230,16 +233,12 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   }
 
   if (body.coverId) {
-    const cover = await prisma.mediaAsset.findFirst({
-      where: { id: body.coverId, deletedAt: null },
-      select: { id: true }
-    });
+    const cover = await db.orm.public.MediaAsset.where({ id: body.coverId, deletedAt: null }).select("id").first();
     if (!cover) throw badRequest("The cover picture no longer exists in the media library. Choose another.");
   }
 
-  // The UNCHECKED variant: it is the one that exposes the raw `coverId` column, which the checked input
-  // only offers as `cover: { connect | disconnect }`.
-  const data: Prisma.ResearchAreaUncheckedUpdateInput = {};
+  // Column values only, the raw `coverId` included: every key set here is written.
+  const data: Partial<ResearchArea> = {};
   if (body.title !== undefined) data.title = body.title;
   if (body.slug !== undefined) data.slug = body.slug;
   if ("summary" in body) data.summary = body.summary?.trim() || null;
@@ -268,7 +267,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const shouldRedirect = renamed && body.createRedirect !== false && isLive(before);
 
   const audit = auditContext(request, { id: user.id, email: user.email });
-  const updated = await mutateWithHistory<Prisma.ResearchAreaGetPayload<{ select: typeof INDEX_SELECT }>>(
+  const updated = await mutateWithHistory<AreaIndexRow>(
     audit,
     {
       action:
@@ -285,8 +284,11 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
     async (tx) => {
       const row =
         Object.keys(data).length > 0
-          ? await tx.researchArea.update({ where: { id }, data, select: INDEX_SELECT })
-          : await tx.researchArea.findUniqueOrThrow({ where: { id }, select: INDEX_SELECT });
+          ? await tx.orm.public.ResearchArea.with(AREA_INDEX).where({ id }).updateFirst(data)
+          : await tx.orm.public.ResearchArea.with(AREA_INDEX).where({ id }).first();
+      // A row that has gone since it was read fails the save and rolls it back, as Prisma 7's update and
+      // `findUniqueOrThrow` did on a missing row.
+      if (!row) throw new Error(`The research area ${id} was removed while it was being saved.`);
       if (body.members) await replaceAreaMembers(tx, audit, row, body.members);
       if (shouldRedirect) await recordRename(tx, before.slug, row.slug);
       await indexDocument(tx, searchDocFromResearchArea(row));
@@ -322,17 +324,14 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
 
   const { id } = await context.params;
 
-  const area = await prisma.researchArea.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      status: true,
-      _count: { select: { projects: true, publications: true } }
-    }
-  });
-  if (!area) throw notFound("That research area");
+  const found = await db.orm.public.ResearchArea.where({ id, deletedAt: null })
+    .select("id", "slug", "title", "status")
+    .include("projects", (projects) => projects.count())
+    .include("publications", (publications) => publications.count())
+    .first();
+  if (!found) throw notFound("That research area");
+  const { projects, publications, ...columns } = found;
+  const area = { ...columns, _count: { projects, publications } };
 
   await mutateWithHistory<{ id: string }>(
     auditContext(request, { id: user.id, email: user.email }),
@@ -344,11 +343,9 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
       revise: false
     },
     async (tx) => {
-      const row = await tx.researchArea.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-        select: { id: true }
-      });
+      const row = await tx.orm.public.ResearchArea.where({ id }).select("id").updateFirst({ deletedAt: new Date() });
+      // Gone since it was read: the removal fails and rolls back, as Prisma 7's update did on a missing row.
+      if (!row) throw new Error(`The research area ${id} was removed while it was being moved to the recycle bin.`);
       /**
        * The projects and publications filed under this area are NOT touched. Their
        * `researchAreaId` is `onDelete: SetNull` at the referring side, so nothing cascades — and

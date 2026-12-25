@@ -3,7 +3,7 @@ import { hasDatabase } from "../newsletter/setup";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canPublish, canWriteVerticalRecord } from "@/lib/permissions";
 import { CONTRIBUTOR_ENTITY, claimVerticalInvites } from "@/lib/verticals";
 
@@ -20,40 +20,47 @@ describe("a pending vertical invite becomes a contributor row at the first accou
 
   before(async () => {
     const [area, other] = await Promise.all([
-      prisma.researchArea.create({ data: { slug: `${RUN}-in`, title: `${RUN} inside` }, select: { id: true } }),
-      prisma.researchArea.create({ data: { slug: `${RUN}-out`, title: `${RUN} outside` }, select: { id: true } })
+      db.orm.public.ResearchArea.select("id").create({ slug: `${RUN}-in`, title: `${RUN} inside` }),
+      db.orm.public.ResearchArea.select("id").create({ slug: `${RUN}-out`, title: `${RUN} outside` })
     ]);
     areaId = area.id;
     otherAreaId = other.id;
-    await prisma.researchAreaContributorInvite.create({ data: { researchAreaId: areaId, email: EMAIL } });
-    const user = await prisma.user.create({
-      data: { email: EMAIL, name: account.name, role: "VIEWER" },
-      select: { id: true, email: true, name: true }
+    await db.orm.public.ResearchAreaContributorInvite.create({ researchAreaId: areaId, email: EMAIL });
+    const user = await db.orm.public.User.select("id", "email", "name").create({
+      email: EMAIL,
+      name: account.name,
+      role: "VIEWER"
     });
     account = user;
   });
 
   after(async () => {
-    await prisma.auditLog.deleteMany({ where: { entityType: CONTRIBUTOR_ENTITY, entityId: { in: [areaId, otherAreaId] } } });
-    await prisma.user.deleteMany({ where: { email: EMAIL } });
-    await prisma.researchArea.deleteMany({ where: { id: { in: [areaId, otherAreaId] } } });
+    await db.orm.public.AuditLog.where({ entityType: CONTRIBUTOR_ENTITY })
+      .where((log) => log.entityId.in([areaId, otherAreaId]))
+      .deleteAndCount();
+    await db.orm.public.User.where({ email: EMAIL }).deleteAndCount();
+    await db.orm.public.ResearchArea.where((area) => area.id.in([areaId, otherAreaId])).deleteAndCount();
   });
 
   it("claims the invite once, audits it, and never duplicates", async () => {
-    const claimed = await prisma.$transaction((tx) => claimVerticalInvites(tx, { actor: null }, account));
+    const claimed = await db.transaction((tx) => claimVerticalInvites(tx, { actor: null }, account));
     assert.equal(claimed, 1);
 
-    const rows = await prisma.researchAreaContributor.findMany({ where: { userId: account.id } });
+    const rows = await db.orm.public.ResearchAreaContributor.where({ userId: account.id }).all();
     assert.deepEqual(rows.map((row) => row.researchAreaId), [areaId]);
-    assert.equal(await prisma.researchAreaContributorInvite.count({ where: { email: EMAIL } }), 0);
+    const { invitesLeft } = await db.orm.public.ResearchAreaContributorInvite.where({ email: EMAIL })
+      .aggregate((invites) => ({ invitesLeft: invites.count() }));
+    assert.equal(invitesLeft, 0);
 
-    const audit = await prisma.auditLog.findMany({ where: { entityType: CONTRIBUTOR_ENTITY, entityId: areaId } });
+    const audit = await db.orm.public.AuditLog.where({ entityType: CONTRIBUTOR_ENTITY, entityId: areaId }).all();
     assert.equal(audit.length, 1);
     assert.equal(audit[0]?.action, "PERMISSION_CHANGE");
 
-    const again = await prisma.$transaction((tx) => claimVerticalInvites(tx, { actor: null }, account));
+    const again = await db.transaction((tx) => claimVerticalInvites(tx, { actor: null }, account));
     assert.equal(again, 0);
-    assert.equal(await prisma.researchAreaContributor.count({ where: { userId: account.id } }), 1);
+    const { grants } = await db.orm.public.ResearchAreaContributor.where({ userId: account.id })
+      .aggregate((contributors) => ({ grants: contributors.count() }));
+    assert.equal(grants, 1);
   });
 
   it("the grant widens a viewer inside its area only, and never to publishing", () => {

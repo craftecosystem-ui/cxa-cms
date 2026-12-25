@@ -1,20 +1,27 @@
 import { z } from "@/lib/zod";
-import type { MediaKind, Prisma } from "@prisma/client";
+import { all, or, type Condition, type Orderable } from "@prisma/orm-postgres/orm-client";
 
 import { badRequest, ok, parseQuery, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { livePublishableWhere } from "@/lib/content";
-import { prisma } from "@/lib/db";
-import { MEDIA_IMAGE_SELECT } from "@/lib/media/select";
+import { livePublishable } from "@/lib/content-live";
+import { db } from "@/lib/db";
+import type { MediaKind } from "@/lib/enums";
+import { MEDIA_IMAGE, MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
+import type { Page } from "@/lib/models";
 import {
   canAuthor,
   canDraftContent,
   canManageResearch,
   verticalScope,
-  type PermissionSubject
+  type PermissionSubject,
+  type VerticalScope
 } from "@/lib/permissions";
 import { searchUrlFor } from "@/lib/search/index";
+import { contains } from "@/lib/sql";
+import { textSearch } from "@/lib/studio/crud";
 import { formatBytes, truncateWords, unique } from "@/lib/utils";
+import { verticalFilter } from "@/lib/verticals";
+import type { Contract } from "@/prisma/contract.d";
 import type {
   LookupItem,
   LookupKind,
@@ -65,8 +72,8 @@ import type {
  *     resolve, so the picker can show that row as missing and offer to take it out. Filtering it in
  *     would leave the list looking complete while the page rendered one item short.
  *
- *  4. **The ids form answers in the order the ids were given.** Prisma returns `in` results in index
- *     order, not argument order, so an unsorted answer silently rearranges an editor's manual
+ *  4. **The ids form answers in the order the ids were given.** An `in` comes back in whatever order
+ *     the query is sorted by, not argument order, so an unsorted answer silently rearranges an editor's manual
  *     ordering — the single most confusing possible bug in a curation control. (The client SORTS the
  *     ids to build its cache key and keeps the true order itself, so answering in the requested
  *     sequence is correct as well as deterministic.)
@@ -75,7 +82,7 @@ import type {
  *     has none, `path` is `""` where there is no public address.** The picker renders all four
  *     without guarding them, because the shape promises they are there.
  *
- * WHY THIS IS A TABLE AND NOT A 13-BRANCH SWITCH. Thirteen near-identical Prisma calls hide an
+ * WHY THIS IS A TABLE AND NOT A 13-BRANCH SWITCH. Thirteen near-identical queries hide an
  * omission: one of them forgets the soft-delete filter, or the status column, or a fallback title,
  * and nothing says so. As one table of descriptors, a missing kind is a compile error and a missing
  * field is visible by reading down a column.
@@ -118,9 +125,9 @@ const MAX_SEARCH_LIMIT = 50;
  * records (contract §1.6).
  *
  * It is a different shape of query as well, which is what makes the higher number affordable. An empty
- * term produces no `OR` at all (`searchOr` answers `undefined`), so this is a bounded ordered read with
- * a `take` on `RECENT_FIRST` — not the `contains` scan across several columns that a text search is,
- * and that scan is the thing the fifty was protecting the database from in the first place.
+ * term produces no search condition at all (`textSearch` matches every row), so this is a bounded ordered
+ * read with a `limit` on `RECENT_FIRST` — not the `contains` scan across several columns that a text
+ * search is, and that scan is the thing the fifty was protecting the database from in the first place.
  *
  * `total` is still counted before either cap (rule 1), so whichever one applied, the panel can still
  * print how much was left out.
@@ -235,25 +242,20 @@ const LookupQuery = z.object({
 // Shared pieces of a row
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** A case-insensitive "contains". `mode` is what makes it case-insensitive on Postgres. */
-const like = (term: string) => ({ contains: term, mode: "insensitive" as const });
-
-/**
- * The `OR` for a search, or `undefined` when there is nothing to search for.
- *
- * `undefined` and not `[]`: Prisma reads an absent key as "no filter" and an empty `OR: []` as "match
- * nothing", so answering `[]` for a cleared search box would report that the studio contains no
- * records at all. `contains: ""` is the other trap — it matches every row through a `LIKE '%%'` scan
- * that no index can serve.
+/*
+ * A search is `textSearch` (lib/studio/crud.ts): a case-insensitive "contains" across the named columns,
+ * and NO condition at all for an empty term. Not "match nothing", which would report that the studio
+ * contains no records the moment a search box is cleared; and not `ILIKE '%%'`, which matches every row
+ * through a scan that no index can serve.
  */
-function searchOr<T>(term: string, clauses: T[]): T[] | undefined {
-  return term.length === 0 ? undefined : clauses;
-}
 
 /** `id IN (…)` for the resolve form; no id filter at all for a search. */
-function onlyIds(ids: readonly string[] | null): { in: string[] } | undefined {
-  return ids === null ? undefined : { in: [...ids] };
+function idIn(ids: readonly string[] | null) {
+  return (row: { readonly id: { in(values: string[]): Condition<Contract> } }) =>
+    ids === null ? all() : row.id.in([...ids]);
 }
+
+type RecentRow = { readonly updatedAt: Orderable; readonly id: Orderable };
 
 /**
  * Most recently changed first, with `id` as a tiebreaker.
@@ -262,7 +264,7 @@ function onlyIds(ids: readonly string[] | null): { in: string[] } | undefined {
  * without it the "most recent twenty" can differ between two identical requests and read as data
  * changing under the reader.
  */
-const RECENT_FIRST = [{ updatedAt: "desc" as const }, { id: "desc" as const }];
+const RECENT_FIRST = [(row: RecentRow) => row.updatedAt.desc(), (row: RecentRow) => row.id.desc()] as const;
 
 /** The first candidate with any text in it. `title` is never empty (LookupItem), so the id is last. */
 function firstText(...candidates: Array<string | null | undefined>): string {
@@ -334,7 +336,7 @@ function dimensions(row: { width: number | null; height: number | null }): strin
 /**
  * The six media kinds in the words the media library uses.
  *
- * `satisfies Record<MediaKind, string>` rather than an annotation, so adding a kind to the Prisma
+ * `satisfies Record<MediaKind, string>` rather than an annotation, so adding a kind to the schema's
  * enum without adding it here is a compile error rather than a blank subtitle. The same list lives in
  * `MEDIA_KIND_LABELS` in components/studio/media/MediaGrid.tsx; it is duplicated rather than imported
  * because that module is a client component and its runtime exports cannot be read from a route.
@@ -348,56 +350,57 @@ const MEDIA_KIND_WORDS = {
   PANORAMA: "Panorama"
 } satisfies Record<MediaKind, string>;
 
-/**
- * Everything `MediaImage` needs to choose a size, and nothing else.
- *
- * The variants come with it because the picker draws a 56px thumbnail: without them `mediaSrc` falls
- * back to the ORIGINAL, and a 4000px original in a 56px box is several megabytes per row.
+/*
+ * Everything `MediaImage` needs to choose a size, and nothing else, is `MEDIA_IMAGE` (lib/media/select.ts).
+ * The variants come with it because the picker draws a 56px thumbnail: without them `mediaSrc` falls back
+ * to the ORIGINAL, and a 4000px original in a 56px box is several megabytes per row.
  */
-const MEDIA_SELECT = MEDIA_IMAGE_SELECT satisfies Prisma.MediaAssetSelect;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The per-kind table
 // ─────────────────────────────────────────────────────────────────────────────
 
-interface LookupSource<Where> {
+/**
+ * What one reader's lookups are confined to, in `verticalScope`'s shape: the research areas a contributor
+ * works in. `null` is no narrowing at all. Only the kinds a contributor is confined in read it — projects
+ * and publications by their area, research areas by their own id.
+ */
+type Narrowing = VerticalScope | null;
+
+interface LookupSource<Rows> {
   /**
-   * Everything that narrows the query: the soft-delete exclusion, the search term, and the explicit
-   * id list when one was asked for.
+   * Everything that narrows the query: the soft-delete exclusion, the search term, the explicit id list
+   * when one was asked for, and what this reader may see.
    *
-   * ONE builder for both questions on purpose. Two — a `where` for searching and another for
+   * ONE builder for both questions on purpose. Two — a query for searching and another for
    * resolving — is how the soft-delete filter comes to be present in one and missing from the other,
    * which would resurrect binned records in the chosen list while hiding them from the search.
    */
-  where: (term: string, ids: readonly string[] | null) => Where;
-  /** One page of rows, already in the client's shape. Most recently changed first. */
-  list: (where: Where, take: number) => Promise<LookupItem[]>;
+  rows: (term: string, ids: readonly string[] | null, narrow: Narrowing) => Rows;
   /** How many rows match, before `take`. This is what `total` is (rule 1). */
-  count: (where: Where) => Promise<number>;
+  count: (rows: Rows) => Promise<number>;
+  /** One page of rows, already in the client's shape. Most recently changed first. */
+  list: (rows: Rows, take: number) => Promise<LookupItem[]>;
 }
 
 interface Lookup {
-  search: (term: string, take: number, narrow?: object) => Promise<LookupResponse>;
-  resolve: (ids: readonly string[], narrow?: object) => Promise<LookupItem[]>;
-}
-
-function narrowed<Where>(where: Where, narrow?: object): Where {
-  return narrow ? ({ AND: [where, narrow] } as Where) : where;
+  search: (term: string, take: number, narrow: Narrowing) => Promise<LookupResponse>;
+  resolve: (ids: readonly string[], narrow: Narrowing) => Promise<LookupItem[]>;
 }
 
 /**
  * Turn one descriptor into the two questions, so neither is written thirteen times.
  *
  * The generic is erased here — the same trick `defineSource` uses in lib/search/index.ts — which is
- * what lets thirteen differently-typed Prisma delegates live in one object without a cast.
+ * what lets thirteen differently-typed collections live in one object without a cast.
  */
-function defineLookup<Where>(source: LookupSource<Where>): Lookup {
+function defineLookup<Rows>(source: LookupSource<Rows>): Lookup {
   return {
     search: async (term, take, narrow) => {
-      const where = narrowed(source.where(term, null), narrow);
-      // The count runs against the SAME `where` as the rows, so `total` cannot describe a different
+      const rows = source.rows(term, null, narrow);
+      // The count runs against the SAME rows as the list, so `total` cannot describe a different
       // question from the one the list answered.
-      const [items, total] = await Promise.all([source.list(where, take), source.count(where)]);
+      const [items, total] = await Promise.all([source.list(rows, take), source.count(rows)]);
       return { items, total };
     },
     resolve: async (ids, narrow) => {
@@ -406,7 +409,7 @@ function defineLookup<Where>(source: LookupSource<Where>): Lookup {
       // `limit=<ids.length>` on this form, and honouring a smaller number would hand back fewer rows
       // than were asked about — every id left out is then drawn as "deleted, take it out", which
       // invites an editor to tidy away picks that are perfectly fine.
-      const found = await source.list(narrowed(source.where("", ids), narrow), ids.length);
+      const found = await source.list(source.rows("", ids, narrow), ids.length);
       const byId = new Map(found.map((item) => [item.id, item]));
 
       // RULE 4. Walking the requested ids rather than the rows is what preserves the editor's
@@ -423,15 +426,9 @@ function defineLookup<Where>(source: LookupSource<Where>): Lookup {
 }
 
 /** The columns a page lookup needs. Named because the `path` question shares them with the table. */
-const PAGE_SELECT = {
-  id: true,
-  title: true,
-  navLabel: true,
-  slug: true,
-  status: true
-} satisfies Prisma.PageSelect;
+const PAGE_COLUMNS = db.orm.public.Page.fragment((page) => page.select("id", "title", "navLabel", "slug", "status"));
 
-type PageRow = Prisma.PageGetPayload<{ select: typeof PAGE_SELECT }>;
+type PageRow = Pick<Page, "id" | "title" | "navLabel" | "slug" | "status">;
 
 /**
  * One page as the client sees it.
@@ -462,28 +459,18 @@ function pageItem(row: PageRow): LookupItem {
  */
 const LOOKUPS = {
   person: defineLookup({
-    where: (term, ids): Prisma.PersonWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [{ name: like(term) }, { designation: like(term) }])
-    }),
-    count: (where) => prisma.person.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.person.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: {
-          id: true,
-          name: true,
-          designation: true,
-          department: true,
-          isVisible: true,
-          status: true,
-          slug: true,
-          photo: { select: MEDIA_SELECT }
-        }
-      });
+    rows: (term, ids) =>
+      db.orm.public.Person.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["name", "designation"])),
+    count: async (people) => (await people.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (people, take) => {
+      const rows = await people
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "name", "designation", "department", "isVisible", "status", "slug")
+        .include("photo", (photo) => photo.with(MEDIA_IMAGE))
+        .all();
       return rows.map((row) => ({
         id: row.id,
         title: firstText(row.name, row.id),
@@ -496,27 +483,19 @@ const LOOKUPS = {
   }),
 
   project: defineLookup({
-    where: (term, ids): Prisma.ProjectWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [{ title: like(term) }, { tagline: like(term) }])
-    }),
-    count: (where) => prisma.project.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.project.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: {
-          id: true,
-          title: true,
-          tagline: true,
-          summary: true,
-          status: true,
-          slug: true,
-          cover: { select: MEDIA_SELECT }
-        }
-      });
+    rows: (term, ids, narrow) =>
+      db.orm.public.Project.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["title", "tagline"]))
+        .with((projects) => narrow !== null && projects.where(verticalFilter(narrow))),
+    count: async (projects) => (await projects.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (projects, take) => {
+      const rows = await projects
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "title", "tagline", "summary", "status", "slug")
+        .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+        .all();
       return rows.map((row) => ({
         id: row.id,
         title: firstText(row.title, row.id),
@@ -529,31 +508,18 @@ const LOOKUPS = {
   }),
 
   publication: defineLookup({
-    where: (term, ids): Prisma.PublicationWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [
-        { title: like(term) },
-        { authorLine: like(term) },
-        { venue: like(term) }
-      ])
-    }),
-    count: (where) => prisma.publication.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.publication.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: {
-          id: true,
-          title: true,
-          venue: true,
-          publisher: true,
-          year: true,
-          status: true,
-          slug: true
-        }
-      });
+    rows: (term, ids, narrow) =>
+      db.orm.public.Publication.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["title", "authorLine", "venue"]))
+        .with((publications) => narrow !== null && publications.where(verticalFilter(narrow))),
+    count: async (publications) => (await publications.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (publications, take) => {
+      const rows = await publications
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "title", "venue", "publisher", "year", "status", "slug")
+        .all();
       // Where and when, which is what tells two papers with similar titles apart. Publications carry
       // no cover image in the schema, so there is nothing to show beside them.
       return rows.map((row) => ({
@@ -568,27 +534,18 @@ const LOOKUPS = {
   }),
 
   news: defineLookup({
-    where: (term, ids): Prisma.PostWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [{ title: like(term) }, { subtitle: like(term) }])
-    }),
-    count: (where) => prisma.post.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.post.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: {
-          id: true,
-          title: true,
-          subtitle: true,
-          excerpt: true,
-          status: true,
-          slug: true,
-          cover: { select: MEDIA_SELECT }
-        }
-      });
+    rows: (term, ids) =>
+      db.orm.public.Post.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["title", "subtitle"])),
+    count: async (posts) => (await posts.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (posts, take) => {
+      const rows = await posts
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "title", "subtitle", "excerpt", "status", "slug")
+        .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+        .all();
       return rows.map((row) => ({
         id: row.id,
         title: firstText(row.title, row.id),
@@ -601,27 +558,18 @@ const LOOKUPS = {
   }),
 
   event: defineLookup({
-    where: (term, ids): Prisma.CoeEventWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [{ title: like(term) }, { subtitle: like(term) }, { venue: like(term) }])
-    }),
-    count: (where) => prisma.coeEvent.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.coeEvent.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: {
-          id: true,
-          title: true,
-          startsAt: true,
-          venue: true,
-          status: true,
-          slug: true,
-          cover: { select: MEDIA_SELECT }
-        }
-      });
+    rows: (term, ids) =>
+      db.orm.public.CoeEvent.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["title", "subtitle", "venue"])),
+    count: async (events) => (await events.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (events, take) => {
+      const rows = await events
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "title", "startsAt", "venue", "status", "slug")
+        .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+        .all();
       // The date first: an annual seminar has the same title every year and the year is the only
       // thing that distinguishes the right one.
       return rows.map((row) => ({
@@ -636,27 +584,19 @@ const LOOKUPS = {
   }),
 
   craft: defineLookup({
-    where: (term, ids): Prisma.CraftWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [{ name: like(term) }, { localName: like(term) }])
-    }),
-    count: (where) => prisma.craft.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.craft.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: {
-          id: true,
-          name: true,
-          localName: true,
-          status: true,
-          slug: true,
-          cover: { select: MEDIA_SELECT },
-          region: { select: { name: true } }
-        }
-      });
+    rows: (term, ids) =>
+      db.orm.public.Craft.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["name", "localName"])),
+    count: async (crafts) => (await crafts.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (crafts, take) => {
+      const rows = await crafts
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "name", "localName", "status", "slug")
+        .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+        .include("region", (region) => region.select("name"))
+        .all();
       // The local name is searched and shown as written, in its own script: somebody who knows the
       // craft by that name has to be able to find it by typing it.
       return rows.map((row) => ({
@@ -671,27 +611,18 @@ const LOOKUPS = {
   }),
 
   album: defineLookup({
-    where: (term, ids): Prisma.GalleryAlbumWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [{ title: like(term) }, { location: like(term) }])
-    }),
-    count: (where) => prisma.galleryAlbum.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.galleryAlbum.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          location: true,
-          status: true,
-          slug: true,
-          cover: { select: MEDIA_SELECT }
-        }
-      });
+    rows: (term, ids) =>
+      db.orm.public.GalleryAlbum.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["title", "location"])),
+    count: async (albums) => (await albums.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (albums, take) => {
+      const rows = await albums
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "title", "category", "location", "status", "slug")
+        .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+        .all();
       return rows.map((row) => ({
         id: row.id,
         title: firstText(row.title, row.id),
@@ -717,66 +648,71 @@ const LOOKUPS = {
    *     "convocation-2026-032.jpg" and recognises nothing at all in a cuid.
    */
   galleryImage: defineLookup({
-    where: (term, ids): Prisma.GalleryItemWhereInput => ({
-      album: { deletedAt: null },
-      id: onlyIds(ids),
-      OR: searchOr(term, [
-        { caption: like(term) },
-        { asset: { fileName: like(term) } },
-        { album: { title: like(term) } }
-      ])
-    }),
-    count: (where) => prisma.galleryItem.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.galleryItem.findMany({
-        where,
-        take,
+    rows: (term, ids) =>
+      db.orm.public.GalleryItem.where((item) => item.album.some({ deletedAt: null }))
+        .where(idIn(ids))
+        .with(
+          (items) =>
+            term.length > 0 &&
+            items.where((item) =>
+              or(
+                item.caption.ilike(contains(term)),
+                item.asset.some((asset) => asset.fileName.ilike(contains(term))),
+                item.album.some((album) => album.title.ilike(contains(term)))
+              )
+            )
+        ),
+    count: async (items) => (await items.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (items, take) => {
+      const rows = await items
         // `GalleryItem` has no timestamps of its own, so "most recent" is its album's, and `position`
         // keeps one album's pictures in the order an editor arranged them.
-        orderBy: [
-          { album: { updatedAt: "desc" as const } },
-          { position: "asc" as const },
-          { id: "desc" as const }
-        ],
-        select: {
-          id: true,
-          caption: true,
-          album: { select: { title: true, slug: true, status: true } },
-          asset: { select: { fileName: true, ...MEDIA_SELECT } }
-        }
-      });
-      return rows.map((row) => ({
-        id: row.id,
-        title: firstText(row.caption, row.asset.fileName, row.id),
-        subtitle: line(row.album.title),
-        status: row.album.status,
-        path: searchUrlFor("album", row.album.slug),
-        media: row.asset
-      }));
+        .orderBy([(item) => item.album.updatedAt.desc(), (item) => item.position.asc(), (item) => item.id.desc()])
+        .limit(take)
+        .select("id", "caption")
+        .include("album", (album) => album.select("title", "slug", "status"))
+        .include("asset", (asset) =>
+          asset
+            .select("fileName", ...MEDIA_IMAGE_COLUMNS)
+            .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+        )
+        .all();
+      // A to-one include is typed as possibly null. Both are required relations (non-null foreign keys),
+      // so no such row exists; one is dropped rather than asserted.
+      return rows.flatMap(({ album, asset, ...row }) =>
+        album && asset
+          ? [
+              {
+                id: row.id,
+                title: firstText(row.caption, asset.fileName, row.id),
+                subtitle: line(album.title),
+                status: album.status,
+                path: searchUrlFor("album", album.slug),
+                media: asset
+              }
+            ]
+          : []
+      );
     }
   }),
 
   research: defineLookup({
-    where: (term, ids): Prisma.ResearchAreaWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [{ title: like(term) }, { summary: like(term) }])
-    }),
-    count: (where) => prisma.researchArea.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.researchArea.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: {
-          id: true,
-          title: true,
-          summary: true,
-          status: true,
-          slug: true,
-          cover: { select: MEDIA_SELECT }
-        }
-      });
+    rows: (term, ids, narrow) =>
+      db.orm.public.ResearchArea.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["title", "summary"]))
+        .with(
+          (areas) =>
+            narrow !== null && !narrow.all && areas.where((area) => area.id.in([...narrow.areaIds]))
+        ),
+    count: async (areas) => (await areas.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (areas, take) => {
+      const rows = await areas
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "title", "summary", "status", "slug")
+        .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+        .all();
       return rows.map((row) => ({
         id: row.id,
         title: firstText(row.title, row.id),
@@ -797,25 +733,18 @@ const LOOKUPS = {
    * make a chosen partner silently fail to appear.
    */
   partner: defineLookup({
-    where: (term, ids): Prisma.PartnerWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [{ name: like(term) }, { category: like(term) }])
-    }),
-    count: (where) => prisma.partner.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.partner.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: {
-          id: true,
-          name: true,
-          category: true,
-          isVisible: true,
-          logo: { select: MEDIA_SELECT }
-        }
-      });
+    rows: (term, ids) =>
+      db.orm.public.Partner.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["name", "category"])),
+    count: async (partners) => (await partners.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (partners, take) => {
+      const rows = await partners
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "name", "category", "isVisible")
+        .include("logo", (logo) => logo.with(MEDIA_IMAGE))
+        .all();
       return rows.map((row) => ({
         id: row.id,
         title: firstText(row.name, row.id),
@@ -835,32 +764,24 @@ const LOOKUPS = {
    * figure an editor is looking at should be the one that would be downloaded today.
    */
   file: defineLookup({
-    where: (term, ids): Prisma.FileAssetWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [{ title: like(term) }, { description: like(term) }])
-    }),
-    count: (where) => prisma.fileAsset.count({ where }),
-    list: async (where, take) => {
+    rows: (term, ids) =>
+      db.orm.public.FileAsset.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["title", "description"])),
+    count: async (files) => (await files.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (files, take) => {
       const now = new Date();
-      const rows = await prisma.fileAsset.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          isPublic: true,
-          expiresAt: true,
-          slug: true,
-          versions: {
-            orderBy: { version: "desc" },
-            take: 1,
-            select: { fileName: true, byteSize: true }
-          }
-        }
-      });
+      const rows = await files
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "title", "category", "isPublic", "expiresAt", "slug")
+        .include("versions", (versions) =>
+          versions
+            .orderBy((version) => version.version.desc())
+            .limit(1)
+            .select("fileName", "byteSize")
+        )
+        .all();
       return rows.map((row) => {
         // A file with no version row has been created but never uploaded to. That is a real state in
         // the studio, so the size and the file name are both simply absent rather than assumed.
@@ -889,23 +810,18 @@ const LOOKUPS = {
    * the loom in it" is how somebody remembers a photograph they described months ago.
    */
   media: defineLookup({
-    where: (term, ids): Prisma.MediaAssetWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      OR: searchOr(term, [
-        { fileName: like(term) },
-        { altText: like(term) },
-        { caption: like(term) }
-      ])
-    }),
-    count: (where) => prisma.mediaAsset.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.mediaAsset.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: { id: true, fileName: true, kind: true, byteSize: true, ...MEDIA_SELECT }
-      });
+    rows: (term, ids) =>
+      db.orm.public.MediaAsset.where({ deletedAt: null })
+        .where(idIn(ids))
+        .where(textSearch(term, ["fileName", "altText", "caption"])),
+    count: async (assets) => (await assets.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (assets, take) => {
+      const rows = await assets
+        .orderBy(RECENT_FIRST)
+        .limit(take)
+        .select("id", "fileName", "kind", "byteSize", ...MEDIA_IMAGE_COLUMNS)
+        .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+        .all();
       return rows.map((row) => ({
         id: row.id,
         title: firstText(row.fileName, row.id),
@@ -920,21 +836,15 @@ const LOOKUPS = {
   }),
 
   page: defineLookup({
-    where: (term, ids): Prisma.PageWhereInput => ({
-      deletedAt: null,
-      id: onlyIds(ids),
-      // The slug is searched as well as the title, because an editor looking for a link very often
-      // remembers the address rather than the heading.
-      OR: searchOr(term, [{ title: like(term) }, { navLabel: like(term) }, { slug: like(term) }])
-    }),
-    count: (where) => prisma.page.count({ where }),
-    list: async (where, take) => {
-      const rows = await prisma.page.findMany({
-        where,
-        take,
-        orderBy: RECENT_FIRST,
-        select: PAGE_SELECT
-      });
+    rows: (term, ids) =>
+      db.orm.public.Page.where({ deletedAt: null })
+        .where(idIn(ids))
+        // The slug is searched as well as the title, because an editor looking for a link very often
+        // remembers the address rather than the heading.
+        .where(textSearch(term, ["title", "navLabel", "slug"])),
+    count: async (pages) => (await pages.aggregate((rows) => ({ n: rows.count() }))).n,
+    list: async (pages, take) => {
+      const rows = await pages.orderBy(RECENT_FIRST).limit(take).with(PAGE_COLUMNS).all();
       return rows.map(pageItem);
     }
   })
@@ -966,8 +876,8 @@ function slugFromPath(path: string): string {
  * worse than an honest "not checked". So a page that is not live reads as nothing there, and the
  * warning it produces is true today: the link does not work yet.
  *
- * `livePublishableWhere()` and not `status: "PUBLISHED"`: `Page` carries `publishAt`/`unpublishAt`,
- * publication is resolved at READ time (lib/content.ts), and a page whose embargo has lapsed is
+ * `livePublishable()` and not `status: "PUBLISHED"`: `Page` carries `publishAt`/`unpublishAt`,
+ * publication is resolved at READ time (lib/content-live.ts), and a page whose embargo has lapsed is
  * already gone from the site whatever its status column still says.
  *
  * It always answers 200 with a possibly-empty list, never a 404. The client tells "no page there"
@@ -975,10 +885,10 @@ function slugFromPath(path: string): string {
  * endpoint and the warning would never appear.
  */
 async function publishedPageAt(path: string): Promise<LookupResponse> {
-  const row = await prisma.page.findFirst({
-    where: { ...livePublishableWhere(), slug: slugFromPath(path) },
-    select: PAGE_SELECT
-  });
+  const row = await db.orm.public.Page.where(livePublishable())
+    .where({ slug: slugFromPath(path) })
+    .with(PAGE_COLUMNS)
+    .first();
   return row ? { items: [pageItem(row)], total: 1 } : { items: [], total: 0 };
 }
 
@@ -997,16 +907,18 @@ function answer(payload: LookupResponse) {
   return ok(payload, { headers: { "cache-control": "private, no-store" } });
 }
 
-function lookupNarrowing(user: PermissionSubject, type: LookupKind): object | undefined {
-  if (canAuthor(user)) return undefined;
-  if (type === "project" || type === "publication") {
-    const scope = verticalScope(user, type);
-    return scope && !scope.all ? { researchAreaId: { in: [...scope.areaIds] } } : undefined;
-  }
+/**
+ * An author and above see every record. A contributor's projects and publications are their research
+ * areas' (`verticalScope`; none at all reads as no narrowing, as it always has), and a contributor who
+ * cannot manage research sees only the areas they contribute to.
+ */
+function lookupNarrowing(user: PermissionSubject, type: LookupKind): Narrowing {
+  if (canAuthor(user)) return null;
+  if (type === "project" || type === "publication") return verticalScope(user, type);
   if (type === "research" && !canManageResearch(user)) {
-    return { id: { in: [...(user.verticalAreaIds ?? [])] } };
+    return { all: false, areaIds: [...(user.verticalAreaIds ?? [])] };
   }
-  return undefined;
+  return null;
 }
 
 export const GET = route(async (request: Request) => {

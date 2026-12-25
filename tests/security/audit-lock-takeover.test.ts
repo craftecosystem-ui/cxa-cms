@@ -13,8 +13,9 @@ import { displayFieldNames, lockHolderIds, withLockHolderNames } from "@/lib/aud
  * docs/AUDIT-PRIVACY.md) AND their account ids as `editingHeldById`; the screens show the current name
  * through the id, and the recorded address once the account is gone.
  *
- * No database: `prisma` is replaced on `globalThis` (lib/db.ts reuses it outside production) BEFORE
- * lib/studio/crud.ts is imported, and the transaction is a stand-in that records the audit insert.
+ * No database: `db` is replaced on `globalThis` (lib/db.ts reuses it outside production) BEFORE
+ * lib/studio/crud.ts is imported, and the transaction is a stand-in holding one lock row: it reads the
+ * previous holder until the upsert has run, the taker after it, and records the audit insert.
  */
 
 const HOLDER_EMAIL = "previous.holder@cxa.example.org";
@@ -28,22 +29,36 @@ const previousLock = {
   expiresAt: new Date(now + 60_000),
   user: { id: "user_prev", name: "Previous Holder", email: HOLDER_EMAIL }
 };
-
-const tx = {
-  contentLock: {
-    findUnique: async () => previousLock,
-    upsert: async () => ({
-      userId: "user_new",
-      acquiredAt: new Date(now),
-      expiresAt: new Date(now + 120_000),
-      user: { id: "user_new", name: "New Holder", email: TAKER_EMAIL }
-    })
-  },
-  auditLog: { create: async ({ data }: { data: Record<string, unknown> }) => void inserts.push(data) }
+const takenLock = {
+  userId: "user_new",
+  acquiredAt: new Date(now),
+  expiresAt: new Date(now + 120_000),
+  user: { id: "user_new", name: "New Holder", email: TAKER_EMAIL }
 };
 
-(globalThis as unknown as { prisma: unknown }).prisma = {
-  $transaction: async (work: (client: typeof tx) => Promise<unknown>) => work(tx)
+let lock = previousLock;
+const tx = {
+  orm: {
+    public: {
+      ContentLock: {
+        where: () => ({ select: () => ({ include: () => ({ first: async () => lock }) }) }),
+        upsert: async () => {
+          lock = takenLock;
+          return lock;
+        }
+      },
+      AuditLog: {
+        create: async (row: Record<string, unknown>) => {
+          inserts.push(row);
+          return row;
+        }
+      }
+    }
+  }
+};
+
+(globalThis as unknown as { db: unknown }).db = {
+  transaction: async (work: (client: typeof tx) => Promise<unknown>) => work(tx)
 };
 
 const taker = {

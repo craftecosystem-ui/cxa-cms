@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import type { User } from "@prisma/client";
 import {
   ApiError,
   assertSameOrigin,
@@ -11,7 +10,7 @@ import {
   userAgent
 } from "@/lib/api";
 import { REFRESH_COOKIE } from "@/lib/auth/cookies";
-import { rotateSession, type RotateResult } from "@/lib/auth/session";
+import { rotateSession, type RotateResult, type User } from "@/lib/auth/session";
 import { accessTokenExpiresAt, applySession, clearSession } from "@/lib/auth/respond";
 import { isSafeSitePath } from "@/lib/safe-href";
 

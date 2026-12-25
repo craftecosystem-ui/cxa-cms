@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { z } from "@/lib/zod";
-import { Prisma } from "@prisma/client";
 
 import {
   assertSameOrigin,
@@ -14,7 +14,8 @@ import {
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { PageTemplate } from "@/lib/models";
 import {
   TEMPLATE_LIMITS,
   pageTemplate,
@@ -133,26 +134,37 @@ const PatchBody = z.object({
 });
 
 /** The columns an answer and an audit entry need. One constant, so the reads cannot drift apart. */
-const ROW_SELECT = {
-  id: true,
-  key: true,
-  name: true,
-  description: true,
-  suggestedTitle: true,
-  icon: true,
-  blocks: true,
-  isHidden: true,
-  sortOrder: true,
-  updatedAt: true,
-  deletedAt: true
-} satisfies Prisma.PageTemplateSelect;
+const ROW_COLUMNS = [
+  "id",
+  "key",
+  "name",
+  "description",
+  "suggestedTitle",
+  "icon",
+  "blocks",
+  "isHidden",
+  "sortOrder",
+  "updatedAt",
+  "deletedAt"
+] as const;
+
+type TemplateRow = Pick<PageTemplate, (typeof ROW_COLUMNS)[number]>;
 
 function auditContext(request: NextRequest, actor: { id: string; email: string }): AuditContext {
   return { actor, ipAddress: clientIp(request), userAgent: userAgent(request) };
 }
 
-function blocksColumn(blocks: readonly TemplateBlockSpec[]): Prisma.InputJsonValue {
-  return blocks as unknown as Prisma.InputJsonValue;
+function blocksColumn(blocks: readonly TemplateBlockSpec[]): JsonValue {
+  return blocks as unknown as JsonValue;
+}
+
+/**
+ * The row a write inside the transaction touched. None means it went between the read and the write:
+ * Prisma 7's `update` threw there (P2025), rolling the audit entry back with a 500, and this keeps that.
+ */
+function written<Row>(row: Row | null): Row {
+  if (row === null) throw new Error("The page template disappeared while it was being changed.");
+  return row;
 }
 
 /** "…stands in place of the built-in X" — said wherever it matters, because it changes what removal does. */
@@ -177,7 +189,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
 
   // Removed rows are found too: putting one back is a PATCH, and a `where` that excluded them would
   // answer "that template does not exist" about a template sitting in the removed list.
-  const before = await prisma.pageTemplate.findUnique({ where: { id }, select: ROW_SELECT });
+  const before: TemplateRow | null = await db.orm.public.PageTemplate.where({ id }).select(...ROW_COLUMNS).first();
   if (!before) throw notFound("That page template");
 
   // ── Putting one back ─────────────────────────────────────────────────────────────────────────
@@ -198,17 +210,17 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
         summary: "Put back from the removed list"
       },
       async (tx) =>
-        tx.pageTemplate.update({
-          where: { id },
-          data: {
-            deletedAt: null,
-            // Back, but RETIRED. A template that reappeared in the chooser the instant it was restored
-            // would be offered to a colleague before anybody had looked at whether it is still right —
-            // the same reasoning as a restored announcement coming back switched off.
-            isHidden: true
-          },
-          select: ROW_SELECT
-        })
+        written(
+          await tx.orm.public.PageTemplate.where({ id })
+            .select(...ROW_COLUMNS)
+            .updateFirst({
+              deletedAt: null,
+              // Back, but RETIRED. A template that reappeared in the chooser the instant it was restored
+              // would be offered to a colleague before anybody had looked at whether it is still right —
+              // the same reasoning as a restored announcement coming back switched off.
+              isHidden: true
+            })
+        )
     );
 
     return ok({
@@ -261,7 +273,9 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
     }
   }
 
-  const data: Prisma.PageTemplateUpdateInput = {};
+  const data: Partial<
+    Pick<PageTemplate, "name" | "description" | "suggestedTitle" | "icon" | "blocks" | "isHidden" | "sortOrder">
+  > = {};
   if (body.name !== undefined) data.name = name;
   if (body.description !== undefined) data.description = body.description;
   if (body.suggestedTitle !== undefined) data.suggestedTitle = body.suggestedTitle;
@@ -288,7 +302,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
             ? "Offered when creating a page"
             : "Edited"
     },
-    async (tx) => tx.pageTemplate.update({ where: { id }, data, select: ROW_SELECT })
+    async (tx) => written(await tx.orm.public.PageTemplate.where({ id }).select(...ROW_COLUMNS).updateFirst(data))
   );
 
   const shadowed = shadowedBuiltInName(updated.key);
@@ -317,10 +331,9 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
 
   const { id } = await context.params;
 
-  const template = await prisma.pageTemplate.findFirst({
-    where: { id, deletedAt: null },
-    select: { id: true, key: true, name: true, isHidden: true, blocks: true }
-  });
+  const template = await db.orm.public.PageTemplate.where({ id, deletedAt: null })
+    .select("id", "key", "name", "isHidden", "blocks")
+    .first();
   if (!template) throw notFound("That page template");
 
   await mutateWithHistory<{ id: string }>(
@@ -334,12 +347,7 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
       // revision already holds the row as it stood.
       revise: false
     },
-    async (tx) =>
-      tx.pageTemplate.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-        select: { id: true }
-      })
+    async (tx) => written(await tx.orm.public.PageTemplate.where({ id }).select("id").updateFirst({ deletedAt: new Date() }))
   );
 
   const shadowed = shadowedBuiltInName(template.key);

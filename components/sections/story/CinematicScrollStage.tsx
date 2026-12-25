@@ -340,6 +340,23 @@ export function CinematicScrollStage({ children }: { children: ReactNode }) {
       );
     }
 
+    const kolamLine = q("[data-cine-kolam-line]")[0];
+    if (kolamLine) {
+      const draw = gsap.fromTo(
+        kolamLine,
+        { strokeDasharray: 1000, strokeDashoffset: 1000 },
+        { strokeDashoffset: 0, duration: 7, delay: 0.35, ease: "expo.out", paused: true }
+      );
+      ScrollTrigger.create({
+        trigger: kolamLine.closest("svg"),
+        start: "top 85%",
+        once: true,
+        onEnter: () => {
+          draw.play();
+        }
+      });
+    }
+
     const kolamWrap = q("[data-cine-kolam]")[0];
     const kolamPath = kolamWrap?.querySelector<SVGPathElement>("path[d]");
     if (kolamWrap && kolamPath) {

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "@/lib/zod";
-import type { Prisma, SubmissionStatus } from "@prisma/client";
 
 import { badRequest, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { SubmissionStatus } from "@/lib/enums";
 import { canManageInquiries } from "@/lib/permissions";
-import { parseStudioQuery } from "@/lib/studio/crud";
+import { parseStudioQuery, textSearch } from "@/lib/studio/crud";
 
 /**
  * The contact inbox as a spreadsheet: every enquiry the current filters describe.
@@ -85,24 +85,27 @@ const exportQuery = z.object({
   pageSize: z.string().trim().max(8).optional()
 });
 
-/** The columns the file carries, in the order they appear. */
-const EXPORT_SELECT = {
-  id: true,
-  name: true,
-  email: true,
-  organisation: true,
-  phone: true,
-  subject: true,
-  message: true,
-  formKey: true,
-  state: true,
-  internalNote: true,
-  repliedAt: true,
-  spamScore: true,
-  spamReason: true,
-  createdAt: true,
-  assignee: { select: { name: true } }
-} as const satisfies Prisma.ContactSubmissionSelect;
+/** The columns the file carries. Their order in the file is the order `csvRow` is given them below. */
+const EXPORT = db.orm.public.ContactSubmission.fragment((submissions) =>
+  submissions
+    .select(
+      "id",
+      "name",
+      "email",
+      "organisation",
+      "phone",
+      "subject",
+      "message",
+      "formKey",
+      "state",
+      "internalNote",
+      "repliedAt",
+      "spamScore",
+      "spamReason",
+      "createdAt"
+    )
+    .include("assignee", (person) => person.select("name"))
+);
 
 /**
  * ⚠ A UTF-8 BYTE-ORDER MARK, and it is load-bearing.
@@ -140,7 +143,7 @@ export const GET = route(async (request: Request) => {
   const assignee = query.assignee ?? "";
 
   if (assignee.length > 0 && assignee !== UNASSIGNED) {
-    const exists = await prisma.user.findUnique({ where: { id: assignee }, select: { id: true } });
+    const exists = await db.orm.public.User.where({ id: assignee }).select("id").first();
     if (!exists) {
       /**
        * Refused rather than answered with an empty file. ⚠ The same refusal as the list's, and for the same
@@ -153,39 +156,28 @@ export const GET = route(async (request: Request) => {
     }
   }
 
-  const where: Prisma.ContactSubmissionWhereInput = {
-    // The recycle bin is `deletedAt IS NOT NULL`, and a row in it is already invisible everywhere else.
-    deletedAt: null,
-    ...(query.state ? { state: query.state } : { state: { in: [...WORKING_STATES] } }),
-    ...(assignee === UNASSIGNED
-      ? { assigneeId: null }
-      : assignee.length > 0
-        ? { assigneeId: assignee }
-        : {}),
-    ...(query.formKey && query.formKey.length > 0 ? { formKey: query.formKey } : {}),
-    ...(q.length > 0
-      ? {
-          OR: [
-            { name: { contains: q, mode: "insensitive" as const } },
-            { email: { contains: q, mode: "insensitive" as const } },
-            { organisation: { contains: q, mode: "insensitive" as const } },
-            { subject: { contains: q, mode: "insensitive" as const } },
-            { message: { contains: q, mode: "insensitive" as const } }
-          ]
-        }
-      : {})
-  };
+  const formKey = query.formKey ?? "";
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.contactSubmission.findMany({
-      where,
-      select: EXPORT_SELECT,
+  // The recycle bin is `deletedAt IS NOT NULL`, and a row in it is already invisible everywhere else.
+  const matching = db.orm.public.ContactSubmission.where({ deletedAt: null })
+    .where((row) => (query.state ? row.state.eq(query.state) : row.state.in([...WORKING_STATES])))
+    .with((rows) =>
+      assignee === UNASSIGNED
+        ? rows.where({ assigneeId: null })
+        : assignee.length > 0 && rows.where({ assigneeId: assignee })
+    )
+    .with((rows) => formKey.length > 0 && rows.where({ formKey }))
+    .where(textSearch(q, ["name", "email", "organisation", "subject", "message"]));
+
+  const [rows, total] = await Promise.all([
+    matching
+      .with(EXPORT)
       // Newest first, with the id as the tiebreak — the same total ordering as the list, so the file reads in
       // the order the screen was showing.
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_EXPORT_ROWS
-    }),
-    prisma.contactSubmission.count({ where })
+      .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+      .limit(MAX_EXPORT_ROWS)
+      .all(),
+    matching.aggregate((a) => ({ n: a.count() })).then((counted) => counted.n)
   ]);
 
   const header = [

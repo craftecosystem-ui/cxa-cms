@@ -1,7 +1,6 @@
 import type { NextRequest } from "next/server";
-import type { User } from "@prisma/client";
 import { z } from "@/lib/zod";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   ApiError,
   assertSameOrigin,
@@ -13,7 +12,7 @@ import {
   unauthorized,
   userAgent
 } from "@/lib/api";
-import { createSession, markSignedIn, verifyCredentials } from "@/lib/auth/session";
+import { createSession, markSignedIn, verifyCredentials, type User } from "@/lib/auth/session";
 import {
   ACCESS_REFUSED_MESSAGE,
   describeRefusal,
@@ -27,6 +26,7 @@ import { SECOND_FACTOR_ACCOUNT_WINDOW_MINUTES, attemptSecondFactor } from "@/lib
 import { recordEvent, type AuditContext, type TxClient } from "@/lib/audit";
 import { attemptedAddress } from "@/lib/audit-subject";
 import { RATE_LIMITS, enforceRateLimit } from "@/lib/ratelimit";
+import { textList } from "@/lib/sql";
 
 /**
  * Sign in.
@@ -91,7 +91,8 @@ function looksLikeRecoveryCode(input: string): boolean {
  * Verify a recovery code and CONSUME it.
  *
  * The removal is a compare-and-swap: the update only applies if the stored array is still exactly
- * what we read, so two requests presenting the same code cannot both succeed, and a concurrent
+ * what we read — element for element, in order, which is what `=` between two `text[]` means — so two
+ * requests presenting the same code cannot both succeed, and a concurrent
  * change cannot be overwritten with a stale copy of the list that would resurrect a spent code. A
  * plain "read, filter, write" is atomic per statement but not across the read, which is the gap that
  * makes a single-use code usable twice.
@@ -114,10 +115,9 @@ async function consumeRecoveryCode(tx: TxClient, user: User, submitted: string):
   if (matched === null) return false;
 
   const remaining = stored.filter((hash) => hash !== matched);
-  const { count } = await tx.user.updateMany({
-    where: { id: user.id, twoFactorRecoveryCodes: { equals: stored } },
-    data: { twoFactorRecoveryCodes: remaining }
-  });
+  const count = await tx.orm.public.User.where({ id: user.id })
+    .where((row, { fns }) => fns.raw`${row.twoFactorRecoveryCodes} = ${textList(stored)}`.returns("pg/bool@1"))
+    .updateAndCount({ twoFactorRecoveryCodes: remaining });
   return count === 1;
 }
 
@@ -267,10 +267,12 @@ export const POST = route(async (request: NextRequest) => {
     }
 
     if (outcome === "failed") {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { failedLogins: { increment: 1 } }
-      });
+      const bumped = await db.orm.public.User.where({ id: user.id }).updateAndCount((row, { fns }) => ({
+        failedLogins: fns.add(row.failedLogins, 1)
+      }));
+      // No row is the case Prisma 7's `update` threw on, and the request still fails loudly rather than
+      // answering as though the attempt had been counted.
+      if (bumped !== 1) throw new Error("The account disappeared while a failed second factor was being counted.");
       throw unauthorized(SECOND_FACTOR_MESSAGE);
     }
   }

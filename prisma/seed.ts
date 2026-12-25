@@ -1,6 +1,8 @@
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
-import { createScriptClient } from "../scripts/db";
-import { type Prisma, type Role, type SectionType } from "@prisma/client";
+import { createScriptDatabase } from "../scripts/db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+
+import type { Role, SectionType } from "../lib/enums";
 import { SETTINGS_DEFAULTS, SETTINGS_GROUP_KEYS } from "../lib/settings/schema";
 import {
   allPlaceholderPrompts,
@@ -179,7 +181,7 @@ import { indexDocument, reindexAll, searchDocFromPage } from "../lib/search/inde
  * search reads as an empty site — see "The search index" below for why that code is a copy and not a call.
  */
 
-const prisma = createScriptClient();
+const { db, close } = createScriptDatabase();
 
 /*
  * ⚠ THE COST FACTOR IS NO LONGER RESTATED HERE. `hashPassword()` from lib/auth/password.ts owns it, and
@@ -236,7 +238,7 @@ interface SeedPage {
  * it is addressing rather than content, and `z.object()` strips unknown keys rather than rejecting
  * them. See lib/sections/anchor.ts.
  */
-function buildSectionData(section: SeedSection): Prisma.InputJsonValue {
+function buildSectionData(section: SeedSection): JsonValue {
   const base = defaultSectionData(section.type);
   const merged = { ...(base as Record<string, unknown>), ...(section.overrides ?? {}) };
 
@@ -249,7 +251,7 @@ function buildSectionData(section: SeedSection): Prisma.InputJsonValue {
   }
 
   const validated = parsed.data as Record<string, unknown>;
-  return (section.anchor ? { ...validated, anchor: section.anchor } : validated) as Prisma.InputJsonValue;
+  return (section.anchor ? { ...validated, anchor: section.anchor } : validated) as JsonValue;
 }
 
 const SEED_PAGES: SeedPage[] = [
@@ -901,33 +903,29 @@ const SEED_PAGES: SeedPage[] = [
 async function seedSettings(): Promise<number> {
   let written = 0;
   for (const key of SETTINGS_GROUP_KEYS) {
-    const existing = await prisma.setting.findUnique({ where: { key } });
+    const existing = await db.orm.public.Setting.where({ key }).first();
     if (existing) continue; // never overwrite an administrator's choices
-    await prisma.setting.create({
-      data: { key, value: SETTINGS_DEFAULTS[key] as unknown as Prisma.InputJsonValue }
-    });
+    await db.orm.public.Setting.create({ key, value: SETTINGS_DEFAULTS[key] as unknown as JsonValue });
     written += 1;
   }
   return written;
 }
 
 async function seedNavigation(): Promise<number> {
-  const existing = await prisma.navigationItem.count();
+  const { existing } = await db.orm.public.NavigationItem.aggregate((items) => ({ existing: items.count() }));
   if (existing > 0) return 0; // an edited menu is never rebuilt
 
   let written = 0;
 
   async function writeTree(nodes: NavSeed[], location: string, parentId: string | null): Promise<void> {
     for (const [index, node] of nodes.entries()) {
-      const created = await prisma.navigationItem.create({
-        data: {
-          location,
-          label: node.label,
-          href: node.href,
-          isExternal: node.isExternal ?? false,
-          position: index,
-          parentId
-        }
+      const created = await db.orm.public.NavigationItem.create({
+        location,
+        label: node.label,
+        href: node.href,
+        isExternal: node.isExternal ?? false,
+        position: index,
+        parentId
       });
       written += 1;
       if (node.children?.length) await writeTree(node.children, location, created.id);
@@ -1056,12 +1054,15 @@ async function seedPages(): Promise<{ pages: number; sections: number }> {
   let sections = 0;
 
   for (const seed of SEED_PAGES) {
-    const existing = await prisma.page.findUnique({ where: { slug: seed.slug } });
+    const existing = await db.orm.public.Page.where({ slug: seed.slug }).first();
     if (existing) {
       // The page is here. Make sure it is still marked structural — that flag is the only thing
       // stopping someone deleting the homepage — but touch nothing else.
       if (!existing.isSystem) {
-        await prisma.page.update({ where: { id: existing.id }, data: { isSystem: true } });
+        const marked = await db.orm.public.Page.where({ id: existing.id }).updateFirst({ isSystem: true });
+        if (!marked) {
+          throw new Error(`The page "/${seed.slug}" disappeared before it could be marked as a system page.`);
+        }
       }
 
       if (REPLACE_PAGES && seed.sections.length > 0) {
@@ -1071,19 +1072,21 @@ async function seedPages(): Promise<{ pages: number; sections: number }> {
          * position 3 cannot be written while the old position 3 still exists — and working around
          * that with a two-pass renumber is three times the code for a path that only ever runs by
          * hand on a development database.
+         *
+         * The rows are built BEFORE the transaction opens, so a block that fails validation aborts the
+         * seed with nothing deleted rather than inside a transaction that has already deleted.
          */
-        await prisma.$transaction([
-          prisma.pageSection.deleteMany({ where: { pageId: existing.id } }),
-          prisma.pageSection.createMany({
-            data: seed.sections.map((section, index) => ({
-              pageId: existing.id,
-              type: section.type,
-              label: section.label,
-              position: index,
-              data: buildSectionData(section)
-            }))
-          })
-        ]);
+        const rows = seed.sections.map((section, index) => ({
+          pageId: existing.id,
+          type: section.type,
+          label: section.label,
+          position: index,
+          data: buildSectionData(section)
+        }));
+        await db.transaction(async (tx) => {
+          await tx.orm.public.PageSection.where({ pageId: existing.id }).deleteAndCount();
+          await tx.orm.public.PageSection.createAndCount(rows);
+        });
         pages += 1;
         sections += seed.sections.length;
       }
@@ -1091,31 +1094,29 @@ async function seedPages(): Promise<{ pages: number; sections: number }> {
       continue;
     }
 
-    const page = await prisma.page.create({
-      data: {
-        slug: seed.slug,
-        title: seed.title,
-        navLabel: seed.navLabel ?? null,
-        seoDescription: seed.seoDescription,
-        isSystem: true,
-        // PUBLISHED, not DRAFT. A fresh installation whose homepage 404s looks broken rather than
-        // new, and the placeholder copy above says plainly that it is placeholder copy.
-        status: "PUBLISHED",
-        publishedAt: new Date()
-      }
+    const page = await db.orm.public.Page.create({
+      slug: seed.slug,
+      title: seed.title,
+      navLabel: seed.navLabel ?? null,
+      seoDescription: seed.seoDescription,
+      isSystem: true,
+      // PUBLISHED, not DRAFT. A fresh installation whose homepage 404s looks broken rather than
+      // new, and the placeholder copy above says plainly that it is placeholder copy.
+      status: "PUBLISHED",
+      publishedAt: new Date()
     });
     pages += 1;
 
     if (seed.sections.length > 0) {
-      await prisma.pageSection.createMany({
-        data: seed.sections.map((section, index) => ({
+      await db.orm.public.PageSection.createAndCount(
+        seed.sections.map((section, index) => ({
           pageId: page.id,
           type: section.type,
           label: section.label,
           position: index,
           data: buildSectionData(section)
         }))
-      });
+      );
       sections += seed.sections.length;
     }
   }
@@ -1353,27 +1354,27 @@ async function repairPlaceholderStats(): Promise<number> {
     return 0;
   }
 
-  const page = await prisma.page.findUnique({
-    where: { slug: "" },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      navLabel: true,
-      seoDescription: true,
-      seoNoIndex: true,
-      status: true,
-      publishedAt: true,
-      publishAt: true,
-      unpublishAt: true,
-      deletedAt: true,
-      sections: {
-        where: { type: "STATS" },
-        orderBy: { position: "asc" },
-        select: { id: true, label: true, isVisible: true, data: true }
-      }
-    }
-  });
+  const page = await db.orm.public.Page.where({ slug: "" })
+    .select(
+      "id",
+      "slug",
+      "title",
+      "navLabel",
+      "seoDescription",
+      "seoNoIndex",
+      "status",
+      "publishedAt",
+      "publishAt",
+      "unpublishAt",
+      "deletedAt"
+    )
+    .include("sections", (sections) =>
+      sections
+        .where({ type: "STATS" })
+        .orderBy((section) => section.position.asc())
+        .select("id", "label", "isVisible", "data")
+    )
+    .first();
   if (!page || page.sections.length === 0) return 0;
 
   const payload = buildSectionData(seeded);
@@ -1415,12 +1416,17 @@ async function repairPlaceholderStats(): Promise<number> {
     return 0;
   }
 
-  await prisma.pageSection.update({
-    where: { id: target.id },
-    // `mergeSectionData` for the anchor, then back to `InputJsonValue` — the same round trip every block
-    // save in the studio makes, and the cast is the one Prisma requires for a `Json` column.
-    data: { data: mergeSectionData(target.data, payload) as Prisma.InputJsonValue }
+  const written = await db.orm.public.PageSection.where({ id: target.id }).updateFirst({
+    // `mergeSectionData` for the anchor, then back to `JsonValue` — the same round trip every block
+    // save in the studio makes, and the cast is the one a `Json` column's type requires.
+    data: mergeSectionData(target.data, payload) as JsonValue
   });
+  if (!written) {
+    throw new Error(
+      `The homepage figures block ${JSON.stringify(target.label ?? "(unlabelled)")} disappeared before it ` +
+        "could be repaired."
+    );
+  }
 
   console.log(
     `  Repaired the homepage figures block ${JSON.stringify(target.label ?? "(unlabelled)")}: it was still ` +
@@ -1429,25 +1435,26 @@ async function repairPlaceholderStats(): Promise<number> {
       (target.isVisible ? "." : " (the block is switched off, so nothing was visible either way).")
   );
 
-  const reindexed = await prisma.page.findUnique({
-    where: { id: page.id },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      navLabel: true,
-      seoDescription: true,
-      seoNoIndex: true,
-      status: true,
-      publishedAt: true,
-      publishAt: true,
-      unpublishAt: true,
-      deletedAt: true,
-      sections: { orderBy: { position: "asc" }, select: { isVisible: true, data: true } }
-    }
-  });
+  const reindexed = await db.orm.public.Page.where({ id: page.id })
+    .select(
+      "id",
+      "slug",
+      "title",
+      "navLabel",
+      "seoDescription",
+      "seoNoIndex",
+      "status",
+      "publishedAt",
+      "publishAt",
+      "unpublishAt",
+      "deletedAt"
+    )
+    .include("sections", (sections) =>
+      sections.orderBy((section) => section.position.asc()).select("isVisible", "data")
+    )
+    .first();
   if (reindexed) {
-    await indexDocument(prisma, searchDocFromPage(reindexed));
+    await indexDocument(db, searchDocFromPage(reindexed));
     console.log("  The homepage's own search entry was rebuilt, so the prompt is gone from search as well.");
   }
 
@@ -1665,23 +1672,22 @@ async function seedSearchIndex(): Promise<number> {
   let written = 0;
 
   for (const seed of SEED_PAGES) {
-    const page = await prisma.page.findUnique({
-      where: { slug: seed.slug },
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        navLabel: true,
-        seoDescription: true,
-        seoNoIndex: true,
-        status: true,
-        publishedAt: true,
-        publishAt: true,
-        unpublishAt: true,
-        deletedAt: true,
-        sections: { select: { isVisible: true, data: true } }
-      }
-    });
+    const page = await db.orm.public.Page.where({ slug: seed.slug })
+      .select(
+        "id",
+        "slug",
+        "title",
+        "navLabel",
+        "seoDescription",
+        "seoNoIndex",
+        "status",
+        "publishedAt",
+        "publishAt",
+        "unpublishAt",
+        "deletedAt"
+      )
+      .include("sections", (sections) => sections.select("isVisible", "data"))
+      .first();
     // `seedPages` created or found this page moments ago, so the only way it is missing is a deletion in
     // between. Nothing to index, and nothing worth stopping a seed for.
     if (!page) continue;
@@ -1723,26 +1729,23 @@ async function seedSearchIndex(): Promise<number> {
       );
     }
 
-    const existing = await prisma.searchDocument.findUnique({
-      where: { entityType_entityId: { entityType: "page", entityId: page.id } },
-      select: { id: true }
-    });
+    const existing = await db.orm.public.SearchDocument.where({ entityType: "page", entityId: page.id })
+      .select("id")
+      .first();
     if (existing) continue;
 
-    await prisma.searchDocument.create({
-      data: {
-        entityType: "page",
-        entityId: page.id,
-        title: collapse(page.title) || "Untitled page",
-        summary: summary.length > 0 ? truncateWords(summary, MAX_SUMMARY_CHARS) : null,
-        body: body.length > MAX_BODY_CHARS ? body.slice(0, MAX_BODY_CHARS) : body,
-        // The homepage's slug is the empty string, which would otherwise build the address "/".
-        url: page.slug.length === 0 ? "/" : `/${page.slug.replace(/^\/+/, "")}`,
-        keywords: [],
-        // A page an editor has asked search engines to skip is not a destination in the site's own search
-        // either — the intent is "this is not a place to land", and it does not stop at Google.
-        isPublished: isLive(page, now) && page.seoNoIndex !== true
-      }
+    await db.orm.public.SearchDocument.create({
+      entityType: "page",
+      entityId: page.id,
+      title: collapse(page.title) || "Untitled page",
+      summary: summary.length > 0 ? truncateWords(summary, MAX_SUMMARY_CHARS) : null,
+      body: body.length > MAX_BODY_CHARS ? body.slice(0, MAX_BODY_CHARS) : body,
+      // The homepage's slug is the empty string, which would otherwise build the address "/".
+      url: page.slug.length === 0 ? "/" : `/${page.slug.replace(/^\/+/, "")}`,
+      keywords: [],
+      // A page an editor has asked search engines to skip is not a destination in the site's own search
+      // either — the intent is "this is not a place to land", and it does not stop at Google.
+      isPublished: isLive(page, now) && page.seoNoIndex !== true
     });
     written += 1;
   }
@@ -1798,11 +1801,12 @@ async function seedSearchIndex(): Promise<number> {
 // answered, which is what the paragraph above refuses to try. It is "has a human ever written to this
 // row", which the database answers exactly:
 //
-//   1. `PageSection.updatedAt` is `@updatedAt` (prisma/schema.prisma), and every studio path that touches
-//      a block goes through an update: saving one is `pageSection.update` in
-//      app/api/studio/pages/[id]/sections/[sectionId]/route.ts, and reordering is `updateMany` on
-//      `position` in lib/studio/crud.ts. So `updatedAt === createdAt` means NOBODY HAS SAVED OR MOVED
-//      THIS BLOCK since the row appeared.
+//   1. `PageSection.updatedAt` is `@updatedAt` (prisma/schema.prisma), and saving a block in the studio is
+//      an `updateFirst` in app/api/studio/pages/[id]/sections/[sectionId]/route.ts, which moves it. So
+//      `updatedAt === createdAt` means NOBODY HAS SAVED THIS BLOCK since the row appeared. ⚠ MOVING one is
+//      not covered here: reordering is `rewriteSectionPositions` in lib/studio/crud.ts, raw SQL that sets
+//      `position` and leaves `updatedAt` alone, so a moved block is refused by test 2 below — it is no
+//      longer the seed's block at the seed's position — and not by this one.
 //   2. The row must still be the seed's own block in the seed's own place — same `type`, same `position`,
 //      same `label`. ⚠ THIS IS WHAT KEEPS THE REPAIR OFF A BLOCK SOMEBODY DROPPED INTO THE BUILDER THIS
 //      MORNING, which is the hazard test 4 of the stats pass exists for and the one thing a freshly added
@@ -2084,7 +2088,7 @@ interface StoredBlock {
   label: string | null;
   position: number;
   isVisible: boolean;
-  data: Prisma.JsonValue;
+  data: JsonValue;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -2199,27 +2203,14 @@ async function repairPlaceholderProse(dryRun: boolean): Promise<number> {
     return 0;
   }
 
-  const page = await prisma.page.findUnique({
-    where: { slug: PROSE_REPAIR_SLUG },
-    select: {
-      id: true,
-      slug: true,
-      status: true,
-      sections: {
-        orderBy: { position: "asc" },
-        select: {
-          id: true,
-          type: true,
-          label: true,
-          position: true,
-          isVisible: true,
-          data: true,
-          createdAt: true,
-          updatedAt: true
-        }
-      }
-    }
-  });
+  const page = await db.orm.public.Page.where({ slug: PROSE_REPAIR_SLUG })
+    .select("id", "slug", "status")
+    .include("sections", (sections) =>
+      sections
+        .orderBy((section) => section.position.asc())
+        .select("id", "type", "label", "position", "isVisible", "data", "createdAt", "updatedAt")
+    )
+    .first();
   if (!page) {
     console.log(`  There is no /${PROSE_REPAIR_SLUG} page in this database — nothing to repair.`);
     return 0;
@@ -2259,16 +2250,16 @@ async function repairPlaceholderProse(dryRun: boolean): Promise<number> {
   // ⚠ The correction does not change what this run reports, and that was checked rather than assumed: under
   // the correct spelling all three seeded pages still hold zero revisions, so the measurement the header
   // above rests on survives the fix. Nine `Page` revisions exist in this database, all on other pages.
-  const revisions = await prisma.revision.count({
-    where: { entityType: "Page", entityId: page.id }
-  });
+  const { revisions } = await db.orm.public.Revision.where({ entityType: "Page", entityId: page.id }).aggregate(
+    (stored) => ({ revisions: stored.count() })
+  );
 
   console.log(
     `  /${PROSE_REPAIR_SLUG} is ${page.status} with ${page.sections.length} block(s), ` +
       `${revisions} stored revision(s).`
   );
 
-  const repairable: Array<{ block: StoredBlock; payload: Prisma.InputJsonValue; changes: PayloadChange[] }> = [];
+  const repairable: Array<{ block: StoredBlock; payload: JsonValue; changes: PayloadChange[] }> = [];
 
   for (const block of page.sections) {
     const seeded = seed.sections[block.position];
@@ -2372,36 +2363,42 @@ async function repairPlaceholderProse(dryRun: boolean): Promise<number> {
   }
 
   for (const { block, payload } of repairable) {
-    await prisma.pageSection.update({
-      where: { id: block.id },
-      // `mergeSectionData` for the anchor, then back to `InputJsonValue` — the same round trip every
-      // block save in the studio makes, and the cast is the one Prisma requires for a `Json` column.
-      data: { data: mergeSectionData(block.data, payload) as Prisma.InputJsonValue }
+    const written = await db.orm.public.PageSection.where({ id: block.id }).updateFirst({
+      // `mergeSectionData` for the anchor, then back to `JsonValue` — the same round trip every
+      // block save in the studio makes, and the cast is the one a `Json` column's type requires.
+      data: mergeSectionData(block.data, payload) as JsonValue
     });
+    if (!written) {
+      throw new Error(
+        `${block.type} ${JSON.stringify(block.label ?? "(unlabelled)")} at position ${block.position} ` +
+          "disappeared before it could be repaired."
+      );
+    }
     console.log(
       `  Repaired ${block.type} ${JSON.stringify(block.label ?? "(unlabelled)")} at position ${block.position}.`
     );
   }
 
-  const reindexed = await prisma.page.findUnique({
-    where: { id: page.id },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      navLabel: true,
-      seoDescription: true,
-      seoNoIndex: true,
-      status: true,
-      publishedAt: true,
-      publishAt: true,
-      unpublishAt: true,
-      deletedAt: true,
-      sections: { orderBy: { position: "asc" }, select: { isVisible: true, data: true } }
-    }
-  });
+  const reindexed = await db.orm.public.Page.where({ id: page.id })
+    .select(
+      "id",
+      "slug",
+      "title",
+      "navLabel",
+      "seoDescription",
+      "seoNoIndex",
+      "status",
+      "publishedAt",
+      "publishAt",
+      "unpublishAt",
+      "deletedAt"
+    )
+    .include("sections", (sections) =>
+      sections.orderBy((section) => section.position.asc()).select("isVisible", "data")
+    )
+    .first();
   if (reindexed) {
-    await indexDocument(prisma, searchDocFromPage(reindexed));
+    await indexDocument(db, searchDocFromPage(reindexed));
     console.log(
       `  The /${PROSE_REPAIR_SLUG} search entry was rebuilt, so the prompts are gone from the site's own ` +
         "search as well."
@@ -2455,7 +2452,7 @@ async function seedAdministrator(): Promise<SeededAdministrator | null> {
     );
   }
 
-  const existing = await prisma.user.findUnique({ where: { email } });
+  const existing = await db.orm.public.User.where({ email }).first();
   if (existing) {
     // Do NOT reset the password of an account that already exists, and do NOT change its role here.
     // Re-running the seed must never be a way to take over an administrator's account by editing an
@@ -2465,26 +2462,24 @@ async function seedAdministrator(): Promise<SeededAdministrator | null> {
     return { id: existing.id, email: existing.email };
   }
 
-  const user = await prisma.user.create({
-    data: {
-      email,
-      name,
-      /**
-       * MASTER ADMIN, not ADMINISTRATOR.
-       *
-       * This is the only account in a fresh installation, and adding somebody to the studio access
-       * list is master-admin-only (lib/permissions.ts: `canManageStudioAccess`). Seeding it one tier
-       * down would produce an installation whose single account can edit every page and invite
-       * nobody — and, since a role may only ever be assigned at or below one's own tier, could never
-       * promote itself out of that state either. It would be a dead end reachable only with SQL.
-       */
-      role: "MASTER_ADMIN",
-      // The product's own hasher, not a second call to bcrypt at a cost restated here. See the note on
-      // the import: identical output, one owner for the cost factor.
-      passwordHash: await hashPassword(password),
-      canPublish: true,
-      canManageMedia: true
-    }
+  const user = await db.orm.public.User.create({
+    email,
+    name,
+    /**
+     * MASTER ADMIN, not ADMINISTRATOR.
+     *
+     * This is the only account in a fresh installation, and adding somebody to the studio access
+     * list is master-admin-only (lib/permissions.ts: `canManageStudioAccess`). Seeding it one tier
+     * down would produce an installation whose single account can edit every page and invite
+     * nobody — and, since a role may only ever be assigned at or below one's own tier, could never
+     * promote itself out of that state either. It would be a dead end reachable only with SQL.
+     */
+    role: "MASTER_ADMIN",
+    // The product's own hasher, not a second call to bcrypt at a cost restated here. See the note on
+    // the import: identical output, one owner for the cost factor.
+    passwordHash: await hashPassword(password),
+    canPublish: true,
+    canManageMedia: true
   });
 
   console.log(`  Created master administrator ${email}.`);
@@ -2520,7 +2515,7 @@ function parseEmailList(raw: string | undefined): string[] {
 /**
  * Write one grant, unless the address already has one.
  *
- * Returns whether it wrote. `findUnique` first rather than an upsert with an empty `update`, so the
+ * Returns whether it wrote. A lookup first rather than an upsert with an empty `update`, so the
  * distinction between "already there" and "just added" survives into the count printed at the end —
  * an operator running this against a live database needs to know which of the two happened.
  */
@@ -2531,24 +2526,22 @@ async function grantAccess(input: {
   note: string;
 }): Promise<boolean> {
   const email = input.email.trim().toLowerCase();
-  const existing = await prisma.studioAccess.findUnique({ where: { email } });
+  const existing = await db.orm.public.StudioAccess.where({ email }).first();
   // Includes a REVOKED grant. Somebody took that person off the list on purpose; a seed must not put
   // them back on it, least of all silently.
   if (existing) return false;
 
-  await prisma.studioAccess.create({
-    data: {
-      email,
-      name: input.name?.trim() || null,
-      grantedRole: input.grantedRole,
-      note: input.note,
-      // Empty: any configured sign-in method. Narrowing to one is a deliberate act performed in the
-      // access console by a person who means it, not a default the seed guesses at.
-      allowedProviders: [],
-      // No `addedById` — nobody added these, the installer did, and inventing an actor would put a
-      // name against a decision that person never made.
-      addedById: null
-    }
+  await db.orm.public.StudioAccess.create({
+    email,
+    name: input.name?.trim() || null,
+    grantedRole: input.grantedRole,
+    note: input.note,
+    // Empty: any configured sign-in method. Narrowing to one is a deliberate act performed in the
+    // access console by a person who means it, not a default the seed guesses at.
+    allowedProviders: [],
+    // No `addedById` — nobody added these, the installer did, and inventing an actor would put a
+    // name against a decision that person never made.
+    addedById: null
   });
   return true;
 }
@@ -2602,20 +2595,19 @@ async function seedStudioAccess(adminEmail: string | null): Promise<{
     if (wrote) named += 1;
   }
 
-  const active = await prisma.user.findMany({
-    where: { isActive: true, deletedAt: null },
-    select: { email: true, name: true, role: true }
-  });
+  const active = await db.orm.public.User.where({ isActive: true, deletedAt: null })
+    .select("email", "name", "role")
+    .all();
   // One read rather than one per user: an installation with a few hundred accounts would otherwise
   // spend a few hundred round trips proving that nothing needs doing.
   const listed = new Set(
-    (await prisma.studioAccess.findMany({ select: { email: true } })).map((grant) => grant.email)
+    (await db.orm.public.StudioAccess.select("email").all()).map((grant) => grant.email)
   );
 
   const missing = active.filter((user) => !listed.has(user.email.toLowerCase()));
   if (missing.length > 0) {
-    const { count } = await prisma.studioAccess.createMany({
-      data: missing.map((user) => ({
+    const count = await db.orm.public.StudioAccess.createAndCount(
+      missing.map((user) => ({
         email: user.email.toLowerCase(),
         name: user.name,
         grantedRole: user.role,
@@ -2625,8 +2617,8 @@ async function seedStudioAccess(adminEmail: string | null): Promise<{
       })),
       // A concurrent seed, or a grant written between the two reads above, must not abort the run on a
       // unique-constraint violation. The row that is already there is the one we would have written.
-      skipDuplicates: true
-    });
+      { onConflict: "skip" }
+    );
     return { named, backfilled: count };
   }
 
@@ -2655,27 +2647,29 @@ async function seedStudioAccess(adminEmail: string | null): Promise<{
  * nobody was told about is indistinguishable from a compromise when it is found later.
  */
 async function ensureMasterAdmin(adminEmail: string | null): Promise<string | null> {
-  const existing = await prisma.user.count({
-    where: { role: "MASTER_ADMIN", isActive: true, deletedAt: null }
-  });
+  const { existing } = await db.orm.public.User.where({
+    role: "MASTER_ADMIN",
+    isActive: true,
+    deletedAt: null
+  }).aggregate((users) => ({ existing: users.count() }));
   if (existing > 0) return null;
 
-  const grantedMaster = await prisma.studioAccess.findMany({
-    where: { grantedRole: "MASTER_ADMIN", revokedAt: null },
-    select: { email: true }
-  });
+  const grantedMaster = await db.orm.public.StudioAccess.where({ grantedRole: "MASTER_ADMIN", revokedAt: null })
+    .select("email")
+    .all();
 
   const candidates = [adminEmail, ...grantedMaster.map((grant) => grant.email)].filter(
     (email): email is string => Boolean(email)
   );
 
   for (const email of candidates) {
-    const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+    const user = await db.orm.public.User.where({ email: email.toLowerCase() }).first();
     // ADMINISTRATOR at least: promoting an author straight to the top of the ladder because their
     // address appears in an environment variable is a bigger jump than this file should ever make.
     if (!user || !user.isActive || user.deletedAt || user.role !== "ADMINISTRATOR") continue;
 
-    await prisma.user.update({ where: { id: user.id }, data: { role: "MASTER_ADMIN" } });
+    const promoted = await db.orm.public.User.where({ id: user.id }).updateFirst({ role: "MASTER_ADMIN" });
+    if (!promoted) throw new Error(`The account ${user.email} disappeared before it could be promoted.`);
     console.log(
       `  Promoted ${user.email} to master administrator — this installation had none, and without one\n` +
         "  nobody could have managed the studio access list."
@@ -2762,7 +2756,7 @@ async function main(): Promise<void> {
    * See prisma/corpus/types.ts for what it is and why the site needed it.
    */
   if (PURGE_CORPUS) {
-    const removed = await purgeCorpus(prisma, CORPUS);
+    const removed = await purgeCorpus(db, CORPUS);
     const total = Object.values(removed).reduce((sum, n) => sum + n, 0);
     console.log(
       total > 0
@@ -2770,7 +2764,7 @@ async function main(): Promise<void> {
         : "  No sample content found to remove — nothing matched the corpus slugs."
     );
   } else if (WITH_CORPUS) {
-    const { created, unresolved } = await seedCorpus(prisma, CORPUS);
+    const { created, unresolved } = await seedCorpus(db, CORPUS);
     const total = Object.values(created).reduce((sum, n) => sum + n, 0);
     console.log(
       total > 0
@@ -2865,5 +2859,5 @@ main()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await prisma.$disconnect();
+    await close();
   });

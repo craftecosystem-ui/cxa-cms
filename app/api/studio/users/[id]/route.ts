@@ -1,16 +1,16 @@
 import { createHash, createHmac } from "node:crypto";
 import type { NextRequest } from "next/server";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
-// `Prisma` is imported as a VALUE, not merely as a type: `Prisma.sql` is the tagged template `$queryRaw`
-// needs for the administrator lock. See `lockActiveAdministrators`.
-import { Prisma, type AuthProvider, type Role } from "@prisma/client";
 import { assertSameOrigin, badRequest, conflict, forbidden, ok, route } from "@/lib/api";
-import { countActiveByRole } from "@/lib/auth/access";
+import { countActiveWithRole } from "@/lib/auth/access";
 import { requireCapability } from "@/lib/auth/current-user";
 import { OAUTH_PROVIDERS } from "@/lib/auth/oauth";
 import { revokeAllSessionsForUser } from "@/lib/auth/session";
 import { mutateWithHistory, type TxClient } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { AuthProvider, Role } from "@/lib/enums";
+import type { User } from "@/lib/models";
 import { authEnv, siteUrl } from "@/lib/env";
 import {
   ROLES_DESCENDING,
@@ -42,7 +42,7 @@ import { buildAuditContext, found, parseStudioJson } from "@/lib/studio/crud";
  *
  * NO SECRET COLUMN IS EVER SELECTED INTO A RESPONSE. `passwordHash`, `twoFactorSecret` and
  * `twoFactorRecoveryCodes` appear in no answer this file gives. Every read and every update names its
- * columns; `select: undefined` returning the whole row is how a hash leaks. `passwordHash` IS read in one
+ * columns; a read with no `select` returning the whole row is how a hash leaks. `passwordHash` IS read in one
  * place — to bind the password link to the account's current credential state — and it is turned into a
  * 16-character digest before it goes anywhere.
  *
@@ -142,41 +142,61 @@ function issueResetLink(userId: string, passwordHash: string | null) {
 // Shapes
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** ⚠ Written out, every time. See the header: `select: undefined` is how a bcrypt hash leaves the server. */
-const safeSelect = {
-  id: true,
-  name: true,
-  email: true,
-  title: true,
-  role: true,
-  avatarId: true,
-  isActive: true,
-  canPublish: true,
-  canManageMedia: true,
-  twoFactorEnabled: true,
-  twoFactorRecoveryCodes: true,
-  lastLoginAt: true,
-  failedLogins: true,
-  lockedUntil: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true,
-  erasedAt: true,
-  /**
-   * THE LINKED SIGN-IN METHODS. Nothing here is a secret — a provider's `sub` is an opaque identifier the
-   * provider itself hands to anybody who signs in, and the email is already on the row above — and an
-   * administrator investigating an account has to know it can be entered with a Google login. An account
-   * screen that shows only "two-step verification: on" while a linked provider quietly opens the same door
-   * is a screen that misleads the person auditing it.
-   */
-  oauthAccounts: {
-    select: { id: true, provider: true, email: true, createdAt: true, lastUsedAt: true },
-    // Oldest link first, so the list reads as a history rather than reshuffling between requests.
-    orderBy: { createdAt: "asc" }
-  }
-} as const;
+/** ⚠ Written out, every time. See the header: a read with no `select` is how a bcrypt hash leaves the server. */
+const SAFE_COLUMNS = [
+  "id",
+  "name",
+  "email",
+  "title",
+  "role",
+  "avatarId",
+  "isActive",
+  "canPublish",
+  "canManageMedia",
+  "twoFactorEnabled",
+  "twoFactorRecoveryCodes",
+  "lastLoginAt",
+  "failedLogins",
+  "lockedUntil",
+  "createdAt",
+  "updatedAt",
+  "deletedAt",
+  "erasedAt"
+] as const;
 
-type SafeRow = Prisma.UserGetPayload<{ select: typeof safeSelect }>;
+/**
+ * THE LINKED SIGN-IN METHODS. Nothing here is a secret — a provider's `sub` is an opaque identifier the
+ * provider itself hands to anybody who signs in, and the email is already on the row above — and an
+ * administrator investigating an account has to know it can be entered with a Google login. An account
+ * screen that shows only "two-step verification: on" while a linked provider quietly opens the same door
+ * is a screen that misleads the person auditing it.
+ */
+const LINKED_ACCOUNTS = db.orm.public.OAuthAccount.fragment((links) =>
+  links
+    .select("id", "provider", "email", "createdAt", "lastUsedAt")
+    // Oldest link first, so the list reads as a history rather than reshuffling between requests.
+    .orderBy((link) => link.createdAt.asc())
+);
+
+const SAFE = db.orm.public.User.fragment((user) =>
+  user.select(...SAFE_COLUMNS).include("oauthAccounts", (links) => links.with(LINKED_ACCOUNTS))
+);
+
+/** `SAFE` and the hash, for the one read that binds a password link to it. See `POST`. */
+const SAFE_WITH_HASH = db.orm.public.User.fragment((user) =>
+  user.select(...SAFE_COLUMNS, "passwordHash").include("oauthAccounts", (links) => links.with(LINKED_ACCOUNTS))
+);
+
+type SafeRow = CollectionRowOf<ReturnType<typeof SAFE>>;
+
+/**
+ * The row an update inside the write returned. None is the race Prisma 7's `update` threw on, and it
+ * still throws, so the audit entry rolls back with it and the answer is the same 500.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The account disappeared while it was being changed.");
+  return row;
+}
 
 /**
  * Turn the one array that must never be returned into the number the screen actually wants.
@@ -185,11 +205,11 @@ type SafeRow = Prisma.UserGetPayload<{ select: typeof safeSelect }>;
  * from being dropped, and this way the compiler is what keeps the codes out of the response.
  *
  * `hasPassword` is passed IN rather than read from the row, because `passwordHash` is deliberately not in
- * `safeSelect` — see `passwordIsSet`.
+ * `SAFE` — see `passwordIsSet`.
  */
 function toRow(row: SafeRow, activeSessions: number, hasPassword: boolean) {
   const { twoFactorRecoveryCodes, ...rest } = row;
-  return { ...rest, recoveryCodesLeft: twoFactorRecoveryCodes.length, activeSessions, hasPassword };
+  return { ...rest, recoveryCodesLeft: (twoFactorRecoveryCodes ?? []).length, activeSessions, hasPassword };
 }
 
 /**
@@ -201,7 +221,7 @@ function toRow(row: SafeRow, activeSessions: number, hasPassword: boolean) {
  */
 function toAuditSnapshot(row: SafeRow) {
   const { twoFactorRecoveryCodes, ...rest } = row;
-  return { ...rest, recoveryCodesLeft: twoFactorRecoveryCodes.length };
+  return { ...rest, recoveryCodesLeft: (twoFactorRecoveryCodes ?? []).length };
 }
 
 function isRole(value: string): value is Role {
@@ -209,16 +229,17 @@ function isRole(value: string): value is Role {
 }
 
 async function countActiveSessions(userId: string): Promise<number> {
-  return prisma.session.count({
-    where: { userId, revokedAt: null, expiresAt: { gt: new Date() } }
-  });
+  const { n } = await db.orm.public.Session.where({ userId, revokedAt: null })
+    .where((session) => session.expiresAt.gt(new Date()))
+    .aggregate((count) => ({ n: count.count() }));
+  return n;
 }
 
 /**
  * Does this account have a password at all?
  *
- * ⚠ A QUERY OF ITS OWN, ON PURPOSE. `passwordHash` is NOT in `safeSelect` and must not be added to it: the
- * moment it is, every `select: safeSelect` in this file — including the one whose result becomes an audit
+ * ⚠ A QUERY OF ITS OWN, ON PURPOSE. `passwordHash` is NOT in `SAFE` and must not be added to it: the
+ * moment it is, every `.with(SAFE)` in this file — including the one whose result becomes an audit
  * payload — is carrying a bcrypt hash, and only a destructure stands between it and a response. Here the
  * column exists for the length of one expression and what leaves is a boolean.
  *
@@ -226,35 +247,33 @@ async function countActiveSessions(userId: string): Promise<number> {
  * whose linked providers are its ONLY way in.
  */
 async function passwordIsSet(userId: string): Promise<boolean> {
-  const row = await prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+  const row = await db.orm.public.User.where({ id: userId }).select("passwordHash").first();
   return typeof row?.passwordHash === "string" && row.passwordHash.length > 0;
 }
 
 async function countActiveAdministrators(): Promise<number> {
-  return prisma.user.count({ where: { deletedAt: null, isActive: true, role: "ADMINISTRATOR" } });
+  const { n } = await db.orm.public.User.where({ deletedAt: null, isActive: true, role: "ADMINISTRATOR" }).aggregate(
+    (count) => ({ n: count.count() })
+  );
+  return n;
 }
 
 /**
- * How many active accounts hold `role`, from the SHARED counter in lib/auth/access.ts.
+ * How many active accounts hold `role`, from the SHARED counter in lib/auth/access.ts, on `db` or on a
+ * transaction's `tx`.
  *
- * Not a second `prisma.user.count` written here, because the access console counts master administrators to
- * decide whether a grant may be revoked and this route counts them to decide whether one may be demoted. Two
+ * Not a second count written here, because the access console counts master administrators to decide
+ * whether a grant may be revoked and this route counts them to decide whether one may be demoted. Two
  * hand-rolled counts that disagree about whether an inactive-but-not-deleted account still counts is exactly
  * how one screen refuses what the other allows.
- *
- * ⚠ THE CAST IS ABOUT TWO TYPE SIGNATURES, NOT ABOUT THE RUNTIME. `countActiveByRole` accepts a structural
- * stand-in for a client — `{ user: { count: (args: unknown) => … } }` — and Prisma's `count` is an overloaded
- * generic whose parameter cannot satisfy that under `strictFunctionTypes`: a function that accepts a narrow
- * argument is not a function that accepts anything. What is passed is the real client, transaction or not.
- * Written once here so the cast appears in one place and every call site reads plainly.
  */
 function countActiveHolders(client: TxClient, role: Role): Promise<number> {
-  return countActiveByRole(client as never, role);
+  return countActiveWithRole(client, role);
 }
 
 /** The early answer for the tier above administrator. See `lockActiveMasterAdmins` for the real guard. */
 async function countActiveMasterAdmins(): Promise<number> {
-  return countActiveHolders(prisma, "MASTER_ADMIN");
+  return countActiveHolders(db, "MASTER_ADMIN");
 }
 
 /**
@@ -282,11 +301,13 @@ async function countActiveMasterAdmins(): Promise<number> {
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 async function lockActiveAdministrators(tx: TxClient): Promise<number> {
-  const rows = await tx.$queryRaw<{ id: string }[]>(
-    Prisma.sql`SELECT "id" FROM "users"
+  const rows = await tx.query(
+    tx.raw.sql`SELECT "id" FROM "users"
                WHERE "role" = 'ADMINISTRATOR' AND "isActive" = true AND "deletedAt" IS NULL
                ORDER BY "id"
                FOR UPDATE`
+      .returnsRow({ id: tx.sql.public.users.columns.id })
+      .build()
   );
   return rows.length;
 }
@@ -300,7 +321,7 @@ async function lockActiveAdministrators(tx: TxClient): Promise<number> {
  * survives exactly until somebody passes it a string from a request body. Two literal statements cannot be
  * misused, and there will never be a third tier above this one.
  *
- * WHY THE LOCK AND THEN `countActiveByRole`, RATHER THAN THE ROW COUNT. The `FOR UPDATE` is what serialises
+ * WHY THE LOCK AND THEN `countActiveWithRole`, RATHER THAN THE ROW COUNT. The `FOR UPDATE` is what serialises
  * two requests: the second blocks here until the first commits. The ANSWER then comes from the shared
  * counter, so this route and the access console can never disagree about how many master administrators
  * there are. That is safe because the count runs as a later statement in the same transaction, and at READ
@@ -312,11 +333,13 @@ async function lockActiveAdministrators(tx: TxClient): Promise<number> {
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 async function lockActiveMasterAdmins(tx: TxClient): Promise<number> {
-  await tx.$queryRaw<{ id: string }[]>(
-    Prisma.sql`SELECT "id" FROM "users"
+  await tx.query(
+    tx.raw.sql`SELECT "id" FROM "users"
                WHERE "role" = 'MASTER_ADMIN' AND "isActive" = true AND "deletedAt" IS NULL
                ORDER BY "id"
                FOR UPDATE`
+      .returnsRow({ id: tx.sql.public.users.columns.id })
+      .build()
   );
   return countActiveHolders(tx, "MASTER_ADMIN");
 }
@@ -376,7 +399,7 @@ export const GET = route(
     );
 
     const { id } = await params;
-    const row = found(await prisma.user.findUnique({ where: { id }, select: safeSelect }), "That account");
+    const row = found(await db.orm.public.User.where({ id }).with(SAFE).first(), "That account");
 
     return ok({
       user: toRow(row, await countActiveSessions(row.id), await passwordIsSet(row.id)),
@@ -417,7 +440,7 @@ export const PATCH = route(
     const { id } = await params;
     const body = await parseStudioJson(request, PatchBody);
 
-    const target = found(await prisma.user.findUnique({ where: { id }, select: safeSelect }), "That account");
+    const target = found(await db.orm.public.User.where({ id }).with(SAFE).first(), "That account");
 
     /**
      * A DELETED ACCOUNT ACCEPTS ONLY A RESTORE.
@@ -432,7 +455,12 @@ export const PATCH = route(
       );
     }
 
-    const changes: Prisma.UserUpdateInput = {};
+    const changes: Partial<
+      Pick<
+        User,
+        "role" | "canPublish" | "canManageMedia" | "name" | "title" | "isActive" | "failedLogins" | "lockedUntil" | "deletedAt"
+      >
+    > = {};
     const reasons: string[] = [];
     /** Set by any change that must not leave a valid token behind. See the file header. */
     let revokeSessions = false;
@@ -605,10 +633,10 @@ export const PATCH = route(
         // A tombstone has no name, address or credentials left to bring back (lib/auth/erase-account.ts).
         throw conflict("That account was deleted permanently, so it cannot be restored. Invite the person again instead.");
       }
-      const clash = await prisma.user.findFirst({
-        where: { email: target.email, deletedAt: null, id: { not: target.id } },
-        select: { id: true }
-      });
+      const clash = await db.orm.public.User.where({ email: target.email, deletedAt: null })
+        .where((user) => user.id.neq(target.id))
+        .select("id")
+        .first();
       if (clash) {
         // Two live rows on one address is a coin toss over which one signs in, and `email` is unique — so
         // this is refused with the reason rather than left to a constraint violation nobody can read.
@@ -685,7 +713,7 @@ export const PATCH = route(
           throw conflict(LAST_MASTER_ADMIN_RACE);
         }
 
-        return tx.user.update({ where: { id: target.id }, data: changes, select: safeSelect });
+        return written(await tx.orm.public.User.with(SAFE).where({ id: target.id }).updateFirst(changes));
       }
     );
 
@@ -767,10 +795,7 @@ export const POST = route(
      * current credential state, which is what makes it single-use. It becomes a 16-character digest inside
      * `issueResetLink` and never leaves this function in any other form.
      */
-    const target = found(
-      await prisma.user.findUnique({ where: { id }, select: { ...safeSelect, passwordHash: true } }),
-      "That account"
-    );
+    const target = found(await db.orm.public.User.where({ id }).with(SAFE_WITH_HASH).first(), "That account");
     if (target.deletedAt) {
       throw conflict("That account has been deleted. Restore it before helping somebody back into it.");
     }
@@ -815,11 +840,9 @@ export const POST = route(
         // `failedLogins` is reset because a sign-out-everywhere is usually part of helping somebody back in,
         // and a throttle left running would block their first attempt after it.
         async (tx) =>
-          tx.user.update({
-            where: { id: target.id },
-            data: { failedLogins: 0, lockedUntil: null },
-            select: { id: true }
-          })
+          written(
+            await tx.orm.public.User.where({ id: target.id }).select("id").updateFirst({ failedLogins: 0, lockedUntil: null })
+          )
       );
 
       return ok({
@@ -860,23 +883,23 @@ export const POST = route(
           entityType: "User",
           entityLabel: `${target.name} <${target.email}>`,
           revise: false,
-          before: { twoFactorEnabled: true, recoveryCodesLeft: target.twoFactorRecoveryCodes.length }
+          before: { twoFactorEnabled: true, recoveryCodesLeft: (target.twoFactorRecoveryCodes ?? []).length }
         },
         async (tx) =>
-          tx.user.update({
-            where: { id: target.id },
-            data: {
-              twoFactorEnabled: false,
-              twoFactorSecret: null,
-              /**
-               * CLEARED WITH THE SECRET. A recovery code is a password that bypasses the second factor;
-               * codes left behind would still open the account, so a "switched off" second factor would go
-               * on holding ten live credentials nobody remembers exist.
-               */
-              twoFactorRecoveryCodes: []
-            },
-            select: { id: true }
-          })
+          written(
+            await tx.orm.public.User.where({ id: target.id })
+              .select("id")
+              .updateFirst({
+                twoFactorEnabled: false,
+                twoFactorSecret: null,
+                /**
+                 * CLEARED WITH THE SECRET. A recovery code is a password that bypasses the second factor;
+                 * codes left behind would still open the account, so a "switched off" second factor would go
+                 * on holding ten live credentials nobody remembers exist.
+                 */
+                twoFactorRecoveryCodes: []
+              })
+          )
       );
 
       return ok({
@@ -948,17 +971,20 @@ export const POST = route(
         },
         async (tx) => {
           /**
-           * `deleteMany` with the user id in its `where`, not `delete` by id: a link belonging to ANOTHER
+           * A counted delete with the user id in its `where`, not a delete by id: a link belonging to ANOTHER
            * account could not then be removed by passing its provider here, whatever the row said.
            */
-          await tx.oAuthAccount.deleteMany({ where: { userId: target.id, provider } });
+          await tx.orm.public.OAuthAccount.where({ userId: target.id, provider }).deleteAndCount();
           /**
            * The account row is touched in the same transaction as the log entry, exactly as the sign-out
            * action does and for the same reason: the deleted link is not the audited entity, and an entry
-           * with no change beside it is the one thing lib/audit.ts exists to prevent. An empty `data` still
-           * writes `updatedAt`, which is the honest record that the account changed.
+           * with no change beside it is the one thing lib/audit.ts exists to prevent. `updatedAt` is written
+           * by hand, because it is the only change and it is the honest record that the account changed:
+           * Prisma 8 sends nothing for an empty update, where Prisma 7's `@updatedAt` still wrote the column.
            */
-          return tx.user.update({ where: { id: target.id }, data: {}, select: { id: true } });
+          return written(
+            await tx.orm.public.User.where({ id: target.id }).select("id").updateFirst({ updatedAt: new Date() })
+          );
         }
       );
 
@@ -1011,13 +1037,13 @@ export const POST = route(
         summary: "A password link was issued"
       },
       async (tx) =>
-        tx.user.update({
-          where: { id: target.id },
-          // The sign-in throttle is cleared: a reset is issued because somebody cannot get in, and eight
-          // failed attempts followed by a fifteen-minute lock is the usual reason they asked.
-          data: { failedLogins: 0, lockedUntil: null },
-          select: { id: true }
-        })
+        written(
+          await tx.orm.public.User.where({ id: target.id })
+            .select("id")
+            // The sign-in throttle is cleared: a reset is issued because somebody cannot get in, and eight
+            // failed attempts followed by a fifteen-minute lock is the usual reason they asked.
+            .updateFirst({ failedLogins: 0, lockedUntil: null })
+        )
     );
 
     /**
@@ -1056,7 +1082,7 @@ export const DELETE = route(
     const actor = await requireCapability(canManageUsers, "Deleting an account needs administrator access.");
 
     const { id } = await params;
-    const target = found(await prisma.user.findUnique({ where: { id }, select: safeSelect }), "That account");
+    const target = found(await db.orm.public.User.where({ id }).with(SAFE).first(), "That account");
     if (target.deletedAt) throw conflict("That account has already been deleted.");
 
     if (!canManageUser(actor, { id: target.id, role: target.role })) {
@@ -1115,11 +1141,9 @@ export const DELETE = route(
           throw conflict(LAST_MASTER_ADMIN_RACE);
         }
 
-        return tx.user.update({
-          where: { id: target.id },
-          data: { deletedAt, isActive: false },
-          select: { id: true }
-        });
+        return written(
+          await tx.orm.public.User.where({ id: target.id }).select("id").updateFirst({ deletedAt, isActive: false })
+        );
       }
     );
 

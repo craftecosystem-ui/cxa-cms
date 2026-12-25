@@ -2,7 +2,7 @@ import { z } from "@/lib/zod";
 
 import { ApiError, assertSameOrigin, noContent, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   PREVIEW_DRAFT_MAX_BYTES,
   PREVIEW_DRAFT_MAX_SECTIONS,
@@ -99,7 +99,7 @@ export const PUT = route(async (request: Request, context: RouteContext) => {
   // The page is looked up for the same reason the section routes look it up: an id in an address is a
   // request, not a fact. It also stops a draft accumulating against a page that no longer exists.
   const page = found(
-    await prisma.page.findFirst({ where: { id, deletedAt: null }, select: { id: true, title: true } }),
+    await db.orm.public.Page.where({ id, deletedAt: null }).select("id", "title").first(),
     "That page"
   );
 

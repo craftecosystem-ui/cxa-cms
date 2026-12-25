@@ -1,8 +1,6 @@
 import "server-only";
 
-import type { Prisma } from "@prisma/client";
-
-import { db, prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import type { NewsletterIssueStatus, NewsletterMailState, NewsletterTemplate } from "@/lib/enums";
 import { siteUrl } from "@/lib/env";
 import { siteName } from "@/lib/site-name";
@@ -28,7 +26,7 @@ import { oneClickUnsubscribeUrlFor, unsubscribeUrlFor } from "@/lib/newsletter/t
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * ██  QUEUEING IS IDEMPOTENT TWICE OVER, AND BOTH HALVES ARE NEEDED.  ██
  *
- *   1. **The issue's status moves DRAFT/SCHEDULED → SENDING in a guarded `updateMany`.** Two requests
+ *   1. **The issue's status moves DRAFT/SCHEDULED → SENDING in a guarded `updateAndCount`.** Two requests
  *      (a double click, two editors, the scheduler racing a manual send) both run it; Postgres serialises
  *      them on the row lock, the second re-checks the `where` after the first commits, finds SENDING, and
  *      updates nothing. Only the request that moved the status inserts rows.
@@ -151,44 +149,45 @@ export async function enqueueIssue(
   actorId: string | null,
   allowFrom: readonly NewsletterIssueStatus[] = ["DRAFT", "SCHEDULED"]
 ): Promise<EnqueueOutcome> {
-  return prisma.$transaction(
+  return db.transaction(
     async (tx) => {
-      const [issue] = await tx.$queryRaw<
-        {
-          subject: string;
-          body: Prisma.JsonValue | null;
-          template: NewsletterTemplate;
-          templateData: Prisma.JsonValue | null;
-          status: NewsletterIssueStatus;
-          deletedAt: Date | null;
-        }[]
-      >`SELECT "subject", "body", "template", "templateData", "status", "deletedAt" FROM "newsletter_issues" WHERE "id" = ${issueId} FOR UPDATE`;
+      const columns = tx.sql.public.newsletter_issues.columns;
+      const [issue] = await tx.query(
+        tx.raw.sql`SELECT "subject", "body", "template", "templateData", "status", "deletedAt" FROM "newsletter_issues" WHERE "id" = ${issueId} FOR UPDATE`
+          .returnsRow({
+            subject: columns.subject,
+            body: columns.body,
+            template: columns.template,
+            templateData: columns.templateData,
+            status: columns.status,
+            deletedAt: columns.deletedAt
+          })
+          .build()
+      );
       if (!issue || issue.deletedAt) return { queued: false, status: null } as const;
       if (!allowFrom.includes(issue.status)) return { queued: false, status: issue.status } as const;
       const problem = issueSendProblem(issue) ?? (await designedIssueProblem(issue));
       if (problem) return { queued: false, status: issue.status, problem } as const;
 
       const now = new Date();
-      const moved = await tx.newsletterIssue.updateMany({
-        where: { id: issueId, deletedAt: null, status: { in: [...allowFrom] } },
-        data: { status: "SENDING", sendStartedAt: now, sentById: actorId, cancelledAt: null }
-      });
-      if (moved.count === 0) {
-        const current = await tx.newsletterIssue.findUnique({ where: { id: issueId }, select: { status: true } });
+      const moved = await tx.orm.public.NewsletterIssue.where({ id: issueId, deletedAt: null })
+        .where((row) => row.status.in([...allowFrom]))
+        .updateAndCount({ status: "SENDING", sendStartedAt: now, sentById: actorId, cancelledAt: null });
+      if (moved === 0) {
+        const current = await tx.orm.public.NewsletterIssue.where({ id: issueId }).select("status").first();
         return { queued: false, status: current?.status ?? null } as const;
       }
 
-      const audience = await tx.newsletterSubscriber.findMany({
-        where: mailableSubscriberWhere(),
-        select: { id: true, emailKey: true },
-        orderBy: { id: "asc" }
-      });
+      const audience = await tx.orm.public.NewsletterSubscriber.where(mailableSubscriberWhere())
+        .select("id", "emailKey")
+        .orderBy((subscriber) => subscriber.id.asc())
+        .all();
 
       let inserted = 0;
       for (let start = 0; start < audience.length; start += ENQUEUE_SLICE) {
         const slice = audience.slice(start, start + ENQUEUE_SLICE);
-        const result = await tx.newsletterDelivery.createMany({
-          data: slice.map((subscriber) => ({
+        inserted += await tx.orm.public.NewsletterDelivery.createAndCount(
+          slice.map((subscriber) => ({
             subscriberId: subscriber.id,
             emailKey: subscriber.emailKey,
             kind: "ISSUE" as const,
@@ -196,28 +195,26 @@ export async function enqueueIssue(
             subject: issue.subject,
             issueId
           })),
-          // ON CONFLICT DO NOTHING on (issueId, subscriberId) — the second idempotency guard.
-          skipDuplicates: true
-        });
-        inserted += result.count;
+          // ON CONFLICT DO NOTHING, which (issueId, subscriberId) trips — the second idempotency guard.
+          { onConflict: "skip" }
+        );
       }
 
-      await tx.newsletterIssue.update({
-        where: { id: issueId },
-        data: {
-          recipientCount: inserted,
-          sentCount: 0,
-          failedCount: 0,
-          suppressedCount: 0,
-          // An issue with nobody to send to is finished the moment it starts.
-          ...(inserted === 0 ? { status: "SENT" as const, sentAt: now } : {})
-        }
+      // The row is held FOR UPDATE since the first statement, so it is there to update.
+      await tx.orm.public.NewsletterIssue.where({ id: issueId }).updateAndCount({
+        recipientCount: inserted,
+        sentCount: 0,
+        failedCount: 0,
+        suppressedCount: 0,
+        // An issue with nobody to send to is finished the moment it starts.
+        ...(inserted === 0 ? { status: "SENT" as const, sentAt: now } : {})
       });
 
       return { queued: true, recipients: inserted } as const;
     },
-    // A large list is thousands of inserts; the default five-second interactive timeout is too short.
-    { timeout: 60_000, maxWait: 10_000 }
+    // A large list is thousands of inserts; the client's default twenty-second timeout (lib/database.ts) is
+    // too short. The wait for a connection is the pool's `pool_timeout`.
+    { timeout: 60_000 }
   );
 }
 
@@ -226,15 +223,14 @@ export async function enqueueIssue(
  * still waiting are marked CANCELLED. Returns false when there was nothing to cancel.
  */
 export async function cancelIssue(issueId: string): Promise<boolean> {
-  return prisma.$transaction(async (tx) => {
-    const moved = await tx.newsletterIssue.updateMany({
-      where: { id: issueId, deletedAt: null, status: { in: ["SENDING", "SCHEDULED"] } },
-      data: { status: "CANCELLED", cancelledAt: new Date() }
-    });
-    if (moved.count === 0) return false;
-    await tx.newsletterDelivery.updateMany({
-      where: { issueId, kind: "ISSUE", state: "RECORDED" },
-      data: { state: "CANCELLED", error: "The issue was cancelled before this was sent." }
+  return db.transaction(async (tx) => {
+    const moved = await tx.orm.public.NewsletterIssue.where({ id: issueId, deletedAt: null })
+      .where((row) => row.status.in(["SENDING", "SCHEDULED"]))
+      .updateAndCount({ status: "CANCELLED", cancelledAt: new Date() });
+    if (moved === 0) return false;
+    await tx.orm.public.NewsletterDelivery.where({ issueId, kind: "ISSUE", state: "RECORDED" }).updateAndCount({
+      state: "CANCELLED",
+      error: "The issue was cancelled before this was sent."
     });
     return true;
   });

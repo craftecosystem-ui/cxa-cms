@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { ApiError, notFound, route } from "@/lib/api";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/ratelimit";
 import { headObject, presignDownload, requireStorage, storageAvailable } from "@/lib/storage/client";
@@ -54,9 +54,12 @@ export const dynamic = "force-dynamic";
  */
 const SIGNED_URL_SECONDS = 120;
 
-/** UTC midnight for the day bucket, matching `PageViewDaily` and `SearchQueryLog`. */
-function utcDay(at: Date): Date {
-  return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
+/**
+ * The UTC day for the bucket, matching `PageViewDaily` and `SearchQueryLog`. A `@db.Date` column, which
+ * Prisma 8 reads and writes as `"YYYY-MM-DD"`.
+ */
+function utcDay(at: Date): string {
+  return at.toISOString().slice(0, 10);
 }
 
 function formatDay(date: Date): string {
@@ -87,33 +90,32 @@ function readCountry(request: Request): string | null {
  * NEVER THROWS. The reader asked for a file, not for a statistic; a failed counter that refused the
  * download would trade the thing somebody wanted for a number nobody has looked at yet.
  *
- * `updateMany`-then-`create` for the same reason as the view beacon: Postgres treats NULLs as distinct
- * in a unique index, so an upsert's ON CONFLICT can never match the (…, NULL) rows an unknown country
- * produces, while `updateMany` generates `country IS NULL` and does.
+ * `updateAndCount`-then-`create` for the same reason as the view beacon: Postgres treats NULLs as
+ * distinct in a unique index, so an upsert's ON CONFLICT can never match the (…, NULL) rows an unknown
+ * country produces, while the shorthand `where` writes `country IS NULL` for a null and does. Each
+ * increment is one `UPDATE … SET n = n + 1`, never a read and a write.
  */
 async function recordDownload(fileId: string, country: string | null): Promise<void> {
   const day = utcDay(new Date());
+  const bucket = { entityType: "file", entityId: fileId, day, country };
   try {
-    await prisma.fileAsset.update({
-      where: { id: fileId },
-      data: { downloadCount: { increment: 1 } }
-    });
+    const counted = await db.orm.public.FileAsset.where({ id: fileId }).updateAndCount((file, { fns }) => ({
+      downloadCount: fns.add(file.downloadCount, 1)
+    }));
+    // The file was deleted for good since it was read: nothing to count, and no day bucket either.
+    if (counted === 0) throw new Error(`The file ${fileId} is no longer there to count.`);
 
-    const updated = await prisma.downloadEvent.updateMany({
-      where: { entityType: "file", entityId: fileId, day, country },
-      data: { count: { increment: 1 } }
-    });
-    if (updated.count > 0) return;
+    const updated = await db.orm.public.DownloadEvent.where(bucket).updateAndCount((event, { fns }) => ({
+      count: fns.add(event.count, 1)
+    }));
+    if (updated > 0) return;
 
     try {
-      await prisma.downloadEvent.create({
-        data: { entityType: "file", entityId: fileId, day, country, count: 1 }
-      });
+      await db.orm.public.DownloadEvent.create({ ...bucket, count: 1 });
     } catch {
-      await prisma.downloadEvent.updateMany({
-        where: { entityType: "file", entityId: fileId, day, country },
-        data: { count: { increment: 1 } }
-      });
+      await db.orm.public.DownloadEvent.where(bucket).updateAndCount((event, { fns }) => ({
+        count: fns.add(event.count, 1)
+      }));
     }
   } catch (error) {
     console.error("[files] could not record a download for", fileId, error);
@@ -133,24 +135,19 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
 
   const { slug } = await context.params;
 
-  // `FileAsset` has no `ContentStatus` column, so neither `livePublishableWhere()` nor
-  // `liveStatusWhere()` applies — referencing `status` here would be a Prisma runtime error. The
-  // equivalent predicate is spelled out: not deleted, public, not lapsed. lib/search/index.ts's
-  // `searchDocFromFile` states the same rule for the index, and the two must stay in step.
-  const file = await prisma.fileAsset.findFirst({
-    where: { slug, deletedAt: null },
-    select: {
-      id: true,
-      title: true,
-      isPublic: true,
-      expiresAt: true,
-      versions: {
-        orderBy: { version: "desc" },
-        take: 1,
-        select: { id: true, version: true, objectKey: true, fileName: true, mimeType: true }
-      }
-    }
-  });
+  // `FileAsset` has no `ContentStatus` column, so neither `livePublishable()` nor `liveStatusWhere()`
+  // applies — both name columns it does not have. The equivalent predicate is spelled out: not deleted,
+  // public, not lapsed. lib/search/index.ts's `searchDocFromFile` states the same rule for the
+  // index, and the two must stay in step.
+  const file = await db.orm.public.FileAsset.where({ slug, deletedAt: null })
+    .select("id", "title", "isPublic", "expiresAt")
+    .include("versions", (versions) =>
+      versions
+        .orderBy((version) => version.version.desc())
+        .limit(1)
+        .select("id", "version", "objectKey", "fileName", "mimeType")
+    )
+    .first();
 
   // Missing and not-public are ONE answer. See the header.
   if (!file || !file.isPublic) throw notFound("That file");

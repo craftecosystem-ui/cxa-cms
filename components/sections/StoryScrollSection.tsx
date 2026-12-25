@@ -55,6 +55,7 @@ export interface StoryScrollSectionProps {
   data: StoryScrollSectionData;
   section: PageSection;
   resolved?: ResolvedSectionData;
+  kolam?: boolean;
 }
 
 /**
@@ -72,7 +73,13 @@ function paragraphsOf(body: string): string[] {
     .filter((paragraph) => paragraph.length > 0);
 }
 
-export function StoryScrollSection({ data, section, resolved, locale = DEFAULT_LOCALE }: StoryScrollSectionProps) {
+export function StoryScrollSection({
+  data,
+  section,
+  resolved,
+  locale = DEFAULT_LOCALE,
+  kolam = false
+}: StoryScrollSectionProps) {
   /*
    * The cinematic presentation replaces this block's whole rendering with the Centre's authored
    * scroll story — see the schema's `presentation` field and CinematicScroll's header for why its
@@ -80,7 +87,7 @@ export function StoryScrollSection({ data, section, resolved, locale = DEFAULT_L
    * switching back in the studio restores the ordinary story exactly as it was.
    */
   if (data.presentation === "cinematic") {
-    return <CinematicScroll section={section} locale={locale} />;
+    return <CinematicScroll section={section} locale={locale} kolam={kolam} />;
   }
 
   const chapters = data.chapters;
@@ -118,19 +125,11 @@ export function StoryScrollSection({ data, section, resolved, locale = DEFAULT_L
               items" and then "1 of 5" as the reader moves through it. A `<div>` here would throw
               away the one piece of structure this block is entirely made of.
             */}
-            <ol className={cn("relative mt-16 md:mt-20", showProgress && "md:pl-12")}>
+            <ol className={cn("relative mt-16 md:mt-20", showProgress && "ps-8 md:ps-12")}>
               {showProgress ? (
-                /*
-                  The rail. `aria-hidden` because everything it says is also said in words below, and
-                  a decorative line announced as "graphic" between every chapter would be noise.
-
-                  Hidden below `md`: a vertical rail down the side of a phone costs 3rem of a 390px
-                  screen to draw a line whose whole job is to relate two columns that, at that width,
-                  are one column.
-                */
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-3 left-[9px] top-3 hidden w-px bg-line-200 md:block"
+                  className="pointer-events-none absolute bottom-3 start-[7px] top-3 w-px bg-line-200 md:start-[9px]"
                 >
                   <div
                     data-story-progress-fill
@@ -176,7 +175,7 @@ export function StoryScrollSection({ data, section, resolved, locale = DEFAULT_L
                         // The filled state is a CLASS that `StoryStage` toggles, not a tween, so the
                         // appearance lives in this file with the rest of the styling and the
                         // animation file says only WHEN.
-                        className="absolute -left-12 top-1.5 hidden h-[18px] w-[18px] rounded-full border-2 border-line-200 bg-bg-0 transition-colors duration-300 ease-out [&.is-reached]:border-purple-700 [&.is-reached]:bg-purple-700 md:block"
+                        className="absolute -start-8 top-1.5 h-3.5 w-3.5 rounded-full border-2 border-line-200 bg-bg-0 transition-colors duration-300 ease-out md:-start-12 md:h-[18px] md:w-[18px] [&.is-reached]:border-purple-700 [&.is-reached]:bg-purple-700"
                       />
                     ) : null}
 

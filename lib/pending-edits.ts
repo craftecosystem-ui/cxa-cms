@@ -1,11 +1,11 @@
 import "server-only";
 
 import type { NextResponse } from "next/server";
-import type { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { badRequest, forbidden, ok } from "@/lib/api";
 import { writeAudit } from "@/lib/audit";
 import type { SessionUser } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import type { VerticalKind } from "@/lib/permissions";
 import { declarePublicReach } from "@/lib/public-reach";
 import { richTextToPlainText } from "@/lib/richtext";
@@ -47,13 +47,13 @@ type LiveRow = Record<string, unknown> & { id: string; title: string; updatedAt:
 export async function liveRecord(kind: VerticalKind, id: string): Promise<LiveRow | null> {
   switch (kind) {
     case "project":
-      return prisma.project.findFirst({ where: { id, deletedAt: null } });
+      return db.orm.public.Project.where({ id, deletedAt: null }).first();
     case "publication":
-      return prisma.publication.findFirst({ where: { id, deletedAt: null } });
+      return db.orm.public.Publication.where({ id, deletedAt: null }).first();
     case "post":
-      return prisma.post.findFirst({ where: { id, deletedAt: null } });
+      return db.orm.public.Post.where({ id, deletedAt: null }).first();
     case "event":
-      return prisma.coeEvent.findFirst({ where: { id, deletedAt: null } });
+      return db.orm.public.CoeEvent.where({ id, deletedAt: null }).first();
   }
 }
 
@@ -109,9 +109,7 @@ export async function holdLiveEdit(input: {
   const raw = (await input.rawRequest.json().catch(() => null)) as Record<string, unknown> | null;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw badRequest("The changes could not be read.");
 
-  const current = await prisma.pendingEdit.findUnique({
-    where: { entityType_entityId: { entityType: meta.entityType, entityId: recordId } }
-  });
+  const current = await db.orm.public.PendingEdit.where({ entityType: meta.entityType, entityId: recordId }).first();
   const merged: Record<string, unknown> = { ...((current?.changes as Record<string, unknown> | null) ?? {}) };
   for (const key of Object.keys(parsed)) {
     if (parsed[key] === undefined || !(key in raw)) continue;
@@ -129,8 +127,12 @@ export async function holdLiveEdit(input: {
 
   if (fields.length === 0) {
     if (current) {
-      await prisma.$transaction(async (tx) => {
-        await tx.pendingEdit.delete({ where: { id: current.id } });
+      await db.transaction(async (tx) => {
+        // Gone since it was read: somebody published or discarded it meanwhile. The withdrawal fails rather
+        // than logging one that did not happen.
+        if (!(await tx.orm.public.PendingEdit.where({ id: current.id }).deleteFirst())) {
+          throw new Error(`The held changes ${current.id} were removed while they were being withdrawn.`);
+        }
         await writeAudit(tx, audit, {
           action: "UPDATE",
           entityType: meta.entityType,
@@ -149,23 +151,25 @@ export async function holdLiveEdit(input: {
     });
   }
 
-  const saved = await prisma.$transaction(async (tx) => {
-    const row = await tx.pendingEdit.upsert({
-      where: { entityType_entityId: { entityType: meta.entityType, entityId: recordId } },
+  const saved = await db.transaction(async (tx) => {
+    const row = await tx.orm.public.PendingEdit.select("id").upsert({
       create: {
         entityType: meta.entityType,
         entityId: recordId,
         researchAreaId: live.researchAreaId,
-        changes: merged as Prisma.InputJsonObject,
+        changes: merged as JsonValue,
         authorId: user.id,
         baseUpdatedAt: live.updatedAt
       },
       update: {
-        changes: merged as Prisma.InputJsonObject,
+        changes: merged as JsonValue,
         authorId: user.id,
-        researchAreaId: live.researchAreaId
+        researchAreaId: live.researchAreaId,
+        // Stated, not left to the column's update default: the publish route deletes the held row only at
+        // the `updatedAt` it replayed, so a later save must move it.
+        updatedAt: new Date()
       },
-      select: { id: true }
+      conflictOn: ["entityType", "entityId"]
     });
     await writeAudit(tx, audit, {
       action: "UPDATE",
@@ -284,10 +288,10 @@ async function namesFor(ids: readonly string[]): Promise<Map<string, string>> {
   const unique = [...new Set(ids)].filter((id) => id.length > 0 && id.length <= 40);
   if (unique.length === 0) return new Map();
   const [areas, categories, users, media] = await Promise.all([
-    prisma.researchArea.findMany({ where: { id: { in: unique } }, select: { id: true, title: true } }),
-    prisma.category.findMany({ where: { id: { in: unique } }, select: { id: true, name: true } }),
-    prisma.user.findMany({ where: { id: { in: unique } }, select: { id: true, name: true } }),
-    prisma.mediaAsset.findMany({ where: { id: { in: unique } }, select: { id: true, fileName: true } })
+    db.orm.public.ResearchArea.where((area) => area.id.in(unique)).select("id", "title").all(),
+    db.orm.public.Category.where((category) => category.id.in(unique)).select("id", "name").all(),
+    db.orm.public.User.where((user) => user.id.in(unique)).select("id", "name").all(),
+    db.orm.public.MediaAsset.where((asset) => asset.id.in(unique)).select("id", "fileName").all()
   ]);
   return new Map<string, string>([
     ...areas.map((row) => [row.id, row.title] as const),
@@ -304,10 +308,9 @@ export async function ownHeldChanges(
   recordId: string,
   viewerId: string
 ): Promise<Record<string, unknown> | null> {
-  const pending = await prisma.pendingEdit.findUnique({
-    where: { entityType_entityId: { entityType: PENDING_KINDS[kind].entityType, entityId: recordId } },
-    select: { authorId: true, changes: true }
-  });
+  const pending = await db.orm.public.PendingEdit.where({ entityType: PENDING_KINDS[kind].entityType, entityId: recordId })
+    .select("authorId", "changes")
+    .first();
   if (!pending || pending.authorId !== viewerId) return null;
   return (pending.changes as Record<string, unknown> | null) ?? null;
 }
@@ -344,10 +347,9 @@ export async function pendingEditFor(
   viewerId: string
 ): Promise<PendingEditView | null> {
   const meta = PENDING_KINDS[kind];
-  const pending = await prisma.pendingEdit.findUnique({
-    where: { entityType_entityId: { entityType: meta.entityType, entityId: recordId } },
-    include: { author: { select: { name: true } } }
-  });
+  const pending = await db.orm.public.PendingEdit.where({ entityType: meta.entityType, entityId: recordId })
+    .include("author", (author) => author.select("name"))
+    .first();
   if (!pending) return null;
   const live = await liveRecord(kind, recordId);
   if (!live) return null;
@@ -398,20 +400,19 @@ export const PENDING_QUEUE_LIMIT = 20;
 
 /** The dashboard list of held changes, newest first, with the total so a capped list says so. */
 export async function pendingEditQueue(): Promise<{ rows: PendingEditQueueRow[]; total: number }> {
-  const [pending, total] = await Promise.all([
-    prisma.pendingEdit.findMany({
-      orderBy: { updatedAt: "desc" },
-      take: PENDING_QUEUE_LIMIT,
-      include: { author: { select: { name: true } } }
-    }),
-    prisma.pendingEdit.count()
+  const [pending, { total }] = await Promise.all([
+    db.orm.public.PendingEdit.include("author", (author) => author.select("name"))
+      .orderBy((row) => row.updatedAt.desc())
+      .limit(PENDING_QUEUE_LIMIT)
+      .all(),
+    db.orm.public.PendingEdit.aggregate((rows) => ({ total: rows.count() }))
   ]);
   const idsOf = (entityType: string) => pending.filter((row) => row.entityType === entityType).map((row) => row.entityId);
   const [projects, publications, posts, events] = await Promise.all([
-    prisma.project.findMany({ where: { id: { in: idsOf("Project") }, deletedAt: null }, select: { id: true, title: true } }),
-    prisma.publication.findMany({ where: { id: { in: idsOf("Publication") }, deletedAt: null }, select: { id: true, title: true } }),
-    prisma.post.findMany({ where: { id: { in: idsOf("Post") }, deletedAt: null }, select: { id: true, title: true } }),
-    prisma.coeEvent.findMany({ where: { id: { in: idsOf("CoeEvent") }, deletedAt: null }, select: { id: true, title: true } })
+    db.orm.public.Project.where({ deletedAt: null }).where((row) => row.id.in(idsOf("Project"))).select("id", "title").all(),
+    db.orm.public.Publication.where({ deletedAt: null }).where((row) => row.id.in(idsOf("Publication"))).select("id", "title").all(),
+    db.orm.public.Post.where({ deletedAt: null }).where((row) => row.id.in(idsOf("Post"))).select("id", "title").all(),
+    db.orm.public.CoeEvent.where({ deletedAt: null }).where((row) => row.id.in(idsOf("CoeEvent"))).select("id", "title").all()
   ]);
   const titles = new Map<string, string>(
     [...projects, ...publications, ...posts, ...events].map((row) => [row.id, row.title] as const)

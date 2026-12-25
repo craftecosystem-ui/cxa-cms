@@ -1,11 +1,12 @@
 import { patchOf, z } from "@/lib/zod";
-import { Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 
 import { assertSameOrigin, noContent, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
-import { MEDIA_FIGURE_SELECT } from "@/lib/media/select";
+import { db } from "@/lib/db";
+import { MEDIA_FIGURE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { replaceGalleryItems } from "@/lib/studio/ordered-links";
 import { canAccessStudio, canManageContent } from "@/lib/permissions";
 import {
@@ -100,72 +101,76 @@ const albumBodySchema = z.object({
     .max(ITEM_LIMIT, `An album holds at most ${ITEM_LIMIT} pictures. Start a second album for the rest.`)
 });
 
-const ALBUM_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  description: true,
-  category: true,
-  location: true,
-  credit: true,
-  happenedOn: true,
-  coverId: true,
-  /**
-   * `coverScreens` IS IN THE SNAPSHOT, and the note that used to say it could not be was wrong.
-   *
-   * ══════════════════════════════════════════════════════════════════════════════════════════════
-   * ⚠ THE CLAIM WAS "a null for a nullable `Json` column is refused, so `ownColumns` would hand Prisma a
-   * bare null on rollback". That cannot happen, in two places independently:
-   *
-   *   • `redact()` in lib/audit.ts opens with `if (value === null || value === undefined) return
-   *     undefined` — every null is already `undefined` before the snapshot is stored, and
-   *     `JSON.stringify` then drops the key entirely.
-   *   • `ownColumns()` in app/studio/audit/page.tsx skips `undefined` explicitly, so even a null that did
-   *     survive would never reach `update()`.
-   *
-   * And the shape was never novel: `Post.body` and `CoeEvent.body` are `Json?` and have always sat in
-   * their own routes' snapshot selects.
-   *
-   * WHAT THE OMISSION ACTUALLY COST was worse than the risk it was avoiding. An album cover's framing
-   * appeared in no audit diff, so changing it looked like changing nothing; and a rollback wrote every
-   * other column back while silently LEAVING the current framing in place — under a message reading "The
-   * earlier version has been written back", which is the one sentence that must not be approximately
-   * true. `news/[id]` and `events/[id]` record it; this file was the sibling that disagreed.
-   * ══════════════════════════════════════════════════════════════════════════════════════════════
-   */
-  coverScreens: true,
-  /** Both spine columns, in the snapshot for every reason the block above gives about `coverScreens`. */
-  spineId: true,
-  spineScreens: true,
-  sortOrder: true,
-  status: true,
-  publishedAt: true,
-  tags: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} as const;
+const ALBUM = db.orm.public.GalleryAlbum.fragment((album) =>
+  album.select(
+    "id",
+    "slug",
+    "title",
+    "description",
+    "category",
+    "location",
+    "credit",
+    "happenedOn",
+    "coverId",
+    /**
+     * `coverScreens` IS IN THE SNAPSHOT, and the note that used to say it could not be was wrong.
+     *
+     * ══════════════════════════════════════════════════════════════════════════════════════════════
+     * ⚠ THE CLAIM WAS "a null for a nullable `Json` column is refused, so `ownColumns` would hand the
+     * client a bare null on rollback". That cannot happen, in two places independently:
+     *
+     *   • `redact()` in lib/audit.ts opens with `if (value === null || value === undefined) return
+     *     undefined` — every null is already `undefined` before the snapshot is stored, and
+     *     `JSON.stringify` then drops the key entirely.
+     *   • `ownColumns()` in app/studio/audit/page.tsx skips `undefined` explicitly, so even a null that did
+     *     survive would never reach `update()`.
+     *
+     * And the shape was never novel: `Post.body` and `CoeEvent.body` are `Json?` and have always sat in
+     * their own routes' snapshot selects.
+     *
+     * WHAT THE OMISSION ACTUALLY COST was worse than the risk it was avoiding. An album cover's framing
+     * appeared in no audit diff, so changing it looked like changing nothing; and a rollback wrote every
+     * other column back while silently LEAVING the current framing in place — under a message reading "The
+     * earlier version has been written back", which is the one sentence that must not be approximately
+     * true. `news/[id]` and `events/[id]` record it; this file was the sibling that disagreed.
+     * ══════════════════════════════════════════════════════════════════════════════════════════════
+     */
+    "coverScreens",
+    /** Both spine columns, in the snapshot for every reason the block above gives about `coverScreens`. */
+    "spineId",
+    "spineScreens",
+    "sortOrder",
+    "status",
+    "publishedAt",
+    "tags",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+  )
+);
 
-type AlbumRow = Prisma.GalleryAlbumGetPayload<{ select: typeof ALBUM_SELECT }>;
+type AlbumRow = CollectionRowOf<ReturnType<typeof ALBUM>>;
 
 /**
- * A nullable `Json` column takes `Prisma.JsonNull`, never a bare `null` — Prisma refuses to guess between
- * "the JSON value null" and "no value" (contract §14). Clearing a framing has to be expressible, so this
- * is the difference between a cleared panel that saves and one that fails silently.
+ * A nullable `Json` column's value: `null` for nothing, which is stored as SQL NULL. Clearing a framing has
+ * to be expressible, so this is the difference between a cleared panel that saves and one that fails
+ * silently.
+ *
+ * ⚠ Prisma 7 wrote the JSON value `null` here and this writes SQL NULL. Both read back as `null` through
+ * the client; only SQL that tests `IS NULL` on the column tells them apart.
  */
-function jsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === null || value === undefined) return Prisma.JsonNull;
-  return value as Prisma.InputJsonValue;
+function jsonColumn(value: unknown): JsonValue | null {
+  if (value === null || value === undefined) return null;
+  return value as JsonValue;
 }
 
 // The figure list — the album editor prints the asset's own caption — plus the columns the picker
 // shows beside the thumbnail.
-const MEDIA_SELECT = {
-  ...MEDIA_FIGURE_SELECT,
-  id: true,
-  kind: true,
-  fileName: true
-} as const;
+const MEDIA = db.orm.public.MediaAsset.fragment((asset) =>
+  asset
+    .select("id", ...MEDIA_FIGURE_COLUMNS, "kind", "fileName")
+    .include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -176,31 +181,28 @@ export const GET = route(async (request: Request, context: RouteContext) => {
   const { id } = await context.params;
 
   const album = found(
-    await prisma.galleryAlbum.findUnique({
-      where: { id },
-      select: {
-        ...ALBUM_SELECT,
-        cover: { select: MEDIA_SELECT },
-        // The cover's framing, added HERE rather than to `ALBUM_SELECT` — see the note on that constant for
-        // why the audit snapshot must not carry it. A reader of this album gets the picture and the way it
-        // is framed together, which is the only pairing that cannot go stale against itself.
-        coverScreens: true,
-        items: {
-          orderBy: { position: "asc" },
-          select: {
-            id: true,
-            position: true,
-            caption: true,
-            presentation: true,
-            tourEntry: true,
+    await db.orm.public.GalleryAlbum.where({ id })
+      // The cover's framing is among these columns, beside the cover. A reader of this album gets the
+      // picture and the way it is framed together, which is the only pairing that cannot go stale against
+      // itself.
+      .with(ALBUM)
+      .include("cover", (cover) => cover.with(MEDIA))
+      .include("items", (items) =>
+        items
+          .orderBy((item) => item.position.asc())
+          .select(
+            "id",
+            "position",
+            "caption",
+            "presentation",
+            "tourEntry",
             // Each row's framing beside the picture it frames, on the same terms as the cover's above.
-            assetId: true,
-            assetScreens: true,
-            asset: { select: MEDIA_SELECT }
-          }
-        }
-      }
-    }),
+            "assetId",
+            "assetScreens"
+          )
+          .include("asset", (asset) => asset.with(MEDIA))
+      )
+      .first(),
     "That album"
   );
 
@@ -218,7 +220,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   const body = await parseStudioJson(request, patchOf(albumBodySchema));
 
   const existing = found(
-    await prisma.galleryAlbum.findFirst({ where: { id, deletedAt: null }, select: ALBUM_SELECT }),
+    await db.orm.public.GalleryAlbum.where({ id, deletedAt: null }).with(ALBUM).first(),
     "That album"
   );
 
@@ -228,12 +230,12 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   if (slug !== existing.slug) await assertSlugAvailable("album", slug, id);
 
   if (body.coverId !== undefined) {
-    await assertMediaAvailable(prisma, body.coverId, { field: "coverId", what: "cover picture" });
+    await assertMediaAvailable(db, body.coverId, { field: "coverId", what: "cover picture" });
   }
   // Checked separately rather than alongside the cover: the two are different pictures, and an error
   // naming the wrong field sends an editor to the wrong control.
   if (body.spineId !== undefined) {
-    await assertMediaAvailable(prisma, body.spineId, { field: "spineId", what: "spine picture" });
+    await assertMediaAvailable(db, body.spineId, { field: "spineId", what: "spine picture" });
   }
 
   // No `schedulable`: `GalleryAlbum` has only a `status` column.
@@ -254,9 +256,9 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
         summary: slug !== existing.slug ? `Address changed from /${existing.slug}` : null
       },
       async (tx) => {
-        const row = await tx.galleryAlbum.update({
-          where: { id },
-          data: {
+        const row = await tx.orm.public.GalleryAlbum.with(ALBUM)
+          .where({ id })
+          .updateFirst({
             ...(body.title !== undefined ? { title: body.title } : {}),
             ...(body.description !== undefined ? { description: body.description } : {}),
             ...(body.category !== undefined ? { category: body.category } : {}),
@@ -278,29 +280,29 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
             slug,
             status: transition.status,
             ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {})
-          },
-          select: ALBUM_SELECT
-        });
+          });
+        // None is the race Prisma 7's `update` threw on: the album went while it was being saved. It still
+        // throws, so the pictures and the search entry roll back with it and the answer is the same 500.
+        if (row === null) throw new Error("The album disappeared while it was being saved.");
 
         if (items !== null) await replaceGalleryItems(tx, id, items);
 
-        const indexable = await tx.galleryAlbum.findUnique({
-          where: { id },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            description: true,
-            category: true,
-            location: true,
-            credit: true,
-            tags: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true,
-            items: { select: { caption: true } }
-          }
-        });
+        const indexable = await tx.orm.public.GalleryAlbum.where({ id })
+          .select(
+            "id",
+            "slug",
+            "title",
+            "description",
+            "category",
+            "location",
+            "credit",
+            "tags",
+            "status",
+            "publishedAt",
+            "deletedAt"
+          )
+          .include("items", (rows) => rows.select("caption"))
+          .first();
         if (indexable) await syncSearchDocument(tx, "album", indexable);
 
         return row;
@@ -323,10 +325,7 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
   const { id } = await context.params;
 
   const existing = found(
-    await prisma.galleryAlbum.findUnique({
-      where: { id },
-      select: { id: true, title: true, slug: true, deletedAt: true }
-    }),
+    await db.orm.public.GalleryAlbum.where({ id }).select("id", "title", "slug", "deletedAt").first(),
     "That album"
   );
 
@@ -342,14 +341,15 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
       revise: false
     },
     async (tx) => {
-      const row = await tx.galleryAlbum.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-        select: { id: true, title: true, deletedAt: true }
-      });
+      const row = await tx.orm.public.GalleryAlbum.where({ id })
+        .select("id", "title", "deletedAt")
+        .updateFirst({ deletedAt: new Date() });
+      // None is the race Prisma 7's `update` threw on: the album went while it was being deleted. It still
+      // throws, so nothing else in this write lands and the answer is the same 500.
+      if (row === null) throw new Error("The album disappeared while it was being deleted.");
 
       await dropSearchDocument(tx, "album", id);
-      await tx.contentLock.deleteMany({ where: { entityType: "GalleryAlbum", entityId: id } });
+      await tx.orm.public.ContentLock.where({ entityType: "GalleryAlbum", entityId: id }).deleteAndCount();
 
       return row;
     }
@@ -376,10 +376,10 @@ async function keepLiveItems(items: readonly ItemInput[]): Promise<ItemInput[]> 
   }
   if (wanted.length === 0) return [];
 
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: wanted.map((item) => item.assetId) }, deletedAt: null },
-    select: { id: true }
-  });
+  const rows = await db.orm.public.MediaAsset.where({ deletedAt: null })
+    .where((asset) => asset.id.in(wanted.map((item) => item.assetId)))
+    .select("id")
+    .all();
   const live = new Set(rows.map((row) => row.id));
   return wanted.filter((item) => live.has(item.assetId));
 }

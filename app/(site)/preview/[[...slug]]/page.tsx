@@ -215,7 +215,7 @@ export default async function PagePreview({ params, searchParams }: PreviewPageP
           </p>
         </div>
       ) : (
-        <SectionRenderer sections={sections} resolved={resolved} />
+        <SectionRenderer sections={sections} resolved={resolved} home={slug === ""} />
       )}
     </>
   );

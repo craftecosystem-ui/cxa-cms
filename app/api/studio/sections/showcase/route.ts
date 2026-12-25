@@ -1,4 +1,5 @@
-import type { PageSection, SectionType } from "@prisma/client";
+import type { SectionType } from "@/lib/enums";
+import type { PageSection } from "@/lib/models";
 
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";

@@ -1,9 +1,8 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-// `Prisma` is imported as a VALUE: `Prisma.sql` is the tagged-template helper, and the one raw statement
-// in this file is the reason it is needed. Nothing here concatenates a query string.
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+// The one raw statement in this file goes through `tx.raw.sql`, a tagged template whose every
+// interpolated value is a bind parameter. Nothing here concatenates a query string.
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   badRequest,
@@ -18,6 +17,7 @@ import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { canManageMedia } from "@/lib/permissions";
 import { isUniqueViolation, parseStudioJson } from "@/lib/studio/crud";
+import { startsWith } from "@/lib/sql";
 import { slugify } from "@/lib/utils";
 
 /**
@@ -81,8 +81,21 @@ function lastSegmentOf(path: string): string {
 }
 
 /** Files filed DIRECTLY in a folder, recycle bin excluded — the number the tree renders. */
-function liveAssetCount(folderId: string): Promise<number> {
-  return prisma.mediaAsset.count({ where: { folderId, deletedAt: null } });
+async function liveAssetCount(folderId: string): Promise<number> {
+  const { n } = await db.orm.public.MediaAsset.where({ folderId, deletedAt: null }).aggregate((count) => ({
+    n: count.count()
+  }));
+  return n;
+}
+
+/**
+ * The row an update or delete inside the write returned. None is the race Prisma 7's `update` and
+ * `delete` threw on, and it still throws, so the audit entry rolls back with it and the answer is the
+ * same 500.
+ */
+function written<T>(row: T | null): T {
+  if (row === null) throw new Error("The folder disappeared while it was being changed.");
+  return row;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -116,10 +129,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const { id } = await context.params;
   const body = await parseStudioJson(request, PatchBody);
 
-  const folder = await prisma.mediaFolder.findUnique({
-    where: { id },
-    select: { id: true, name: true, parentId: true, path: true }
-  });
+  const folder = await db.orm.public.MediaFolder.where({ id }).select("id", "name", "parentId", "path").first();
   if (!folder) throw notFound("That folder");
 
   const nextName = body.name ?? folder.name;
@@ -133,10 +143,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   // ── Where it is going, and whether that is even possible ────────────────────────────────────────
   let parentPath = "";
   if (nextParentId !== null) {
-    const parent = await prisma.mediaFolder.findUnique({
-      where: { id: nextParentId },
-      select: { id: true, name: true, path: true }
-    });
+    const parent = await db.orm.public.MediaFolder.where({ id: nextParentId }).select("id", "name", "path").first();
     if (!parent) {
       throw badRequest(
         "The folder this was being moved into no longer exists. Reload the media library and try again."
@@ -190,15 +197,15 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   /**
    * Everything beneath this folder, for the depth check and for reporting how much moved.
    *
-   * `startsWith` on the materialised path, with the trailing slash so a sibling called "events-archive"
-   * is not swept in by a folder called "events". Prisma's `startsWith` does not escape the `LIKE`
-   * metacharacters, which is safe here because every segment is `slugify`d down to `[a-z0-9-]` — and the
-   * one statement that actually WRITES uses an exact prefix comparison rather than `LIKE` anyway.
+   * A prefix match on the materialised path, with the trailing slash so a sibling called
+   * "events-archive" is not swept in by a folder called "events". `startsWith` (lib/sql.ts) escapes the
+   * `LIKE` metacharacters, so a stray `%` or `_` in a path written by an older build matches only
+   * itself — and the one statement that actually WRITES uses an exact prefix comparison rather than
+   * `LIKE` anyway.
    */
-  const descendants = await prisma.mediaFolder.findMany({
-    where: { path: { startsWith: `${folder.path}/` } },
-    select: { id: true, path: true }
-  });
+  const descendants = await db.orm.public.MediaFolder.where((row) => row.path.like(startsWith(`${folder.path}/`)))
+    .select("id", "path")
+    .all();
 
   const currentDepth = depthOf(folder.path);
   const deepestBelow = descendants.reduce(
@@ -216,10 +223,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   }
 
   if (nextPath !== folder.path) {
-    const clash = await prisma.mediaFolder.findUnique({
-      where: { path: nextPath },
-      select: { name: true }
-    });
+    const clash = await db.orm.public.MediaFolder.where({ path: nextPath }).select("name").first();
     if (clash) {
       throw conflict(
         `There is already a folder called “${clash.name}” in the same place. Give this one a different name.`
@@ -278,18 +282,23 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
            * something a statement that rewrites a whole subtree should depend on.
            */
           const prefix = `${folder.path}/`;
-          moved = await tx.$executeRaw(Prisma.sql`
+          const rewritten = await tx.execute(
+            tx.raw.sql`
             UPDATE "media_folders"
                SET path = ${nextPath}::text || right(path, length(path) - length(${folder.path}::text))
              WHERE left(path, length(${prefix}::text)) = ${prefix}::text
-          `);
+          `
+              .affectedCount()
+              .build()
+          );
+          moved = rewritten.affectedRows;
         }
 
-        return tx.mediaFolder.update({
-          where: { id: folder.id },
-          data: { name: nextName, parentId: nextParentId, path: nextPath },
-          select: { id: true, name: true, parentId: true, path: true }
-        });
+        return written(
+          await tx.orm.public.MediaFolder.where({ id: folder.id })
+            .select("id", "name", "parentId", "path")
+            .updateFirst({ name: nextName, parentId: nextParentId, path: nextPath })
+        );
       }
     );
   } catch (error) {
@@ -326,33 +335,30 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
 
   const { id } = await context.params;
 
-  const folder = await prisma.mediaFolder.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      name: true,
-      path: true,
-      parentId: true,
-      _count: { select: { assets: { where: { deletedAt: null } }, children: true } }
-    }
-  });
+  const folder = await db.orm.public.MediaFolder.where({ id })
+    .select("id", "name", "path", "parentId")
+    // Each count lands on the row under its relation's name, as a number.
+    .include("assets", (assets) => assets.where({ deletedAt: null }).count())
+    .include("children", (children) => children.count())
+    .first();
   if (!folder) throw notFound("That folder");
 
   /**
    * Files that are in the recycle bin but still filed here.
    *
-   * A separate query because Prisma allows one filter per relation inside `_count`. It does NOT refuse
+   * A separate query because a relation carries one refinement per read, and `assets` is already counted
+   * above with the opposite filter. It does NOT refuse
    * the delete — the tree's Delete button is offered on the strength of the LIVE count, and refusing on a
    * number the reader cannot see would be a button that always fails for no visible reason. It is
    * REPORTED instead, because `MediaAsset.folder` is `onDelete: SetNull`: those recycled files lose their
    * filing, so restoring one afterwards puts it back with no folder rather than back in here.
    */
-  const recycled = await prisma.mediaAsset.count({
-    where: { folderId: id, deletedAt: { not: null } }
-  });
+  const { recycled } = await db.orm.public.MediaAsset.where({ folderId: id })
+    .where((asset) => asset.deletedAt.isNotNull())
+    .aggregate((count) => ({ recycled: count.count() }));
 
-  const liveAssets = folder._count.assets;
-  const children = folder._count.children;
+  const liveAssets = folder.assets;
+  const children = folder.children;
 
   if (liveAssets > 0 || children > 0) {
     // BOTH counts, always. "This folder is not empty" leaves an administrator opening it to find out
@@ -385,7 +391,7 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
       // A real delete. `MediaFolder` carries no `deletedAt`, and the header says why. The folder is empty
       // of live files and of child folders, both proved above, so the `Cascade` on `parentId` and the
       // `SetNull` on an asset's `folderId` have nothing to reach except the recycled files counted above.
-      tx.mediaFolder.delete({ where: { id: folder.id }, select: { id: true } })
+      written(await tx.orm.public.MediaFolder.where({ id: folder.id }).select("id").deleteFirst())
   );
 
   return ok({

@@ -1,13 +1,14 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import type { AuditAction, Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { badRequest, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { SCHEDULED_JOB_LABEL, auditActorEmail, isScheduledJobRow } from "@/lib/audit-actor";
-import { accountsForAuditRows, auditTextSearch, lockHoldersForAuditRows } from "@/lib/audit-accounts";
+import { accountsForAuditRows, auditTextSearchCondition, lockHoldersForAuditRows } from "@/lib/audit-accounts";
 import { accountLabel, displayFieldNames, withLockHolderNames } from "@/lib/audit-subject";
 import { displayIpFingerprint } from "@/lib/audit-ip";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { AuditAction } from "@/lib/enums";
 import { auditEntityTypeOptions } from "@/lib/studio/distinct-values";
 import { canViewAuditLog } from "@/lib/permissions";
 import { parseStudioQuery } from "@/lib/studio/crud";
@@ -49,7 +50,7 @@ const MAX_PAGE_SIZE = 100;
 /**
  * How deep the paging goes.
  *
- * `skip` over a large offset costs the same as reading everything before it, and an operator who is 200
+ * An `offset` that large costs the same as reading everything before it, and an operator who is 200
  * pages into the log wants the date filter rather than the Next button. The refusal says so.
  */
 const MAX_PAGE = 200;
@@ -127,7 +128,7 @@ function dayEnd(value: string | undefined): Date | null {
   return new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1);
 }
 
-function asRecord(value: Prisma.JsonValue | null): Record<string, unknown> | null {
+function asRecord(value: JsonValue | null): Record<string, unknown> | null {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
   return value as Record<string, unknown>;
 }
@@ -183,10 +184,9 @@ export const GET = route(async (request: NextRequest) => {
 
   // ── One entry, in full ──────────────────────────────────────────────────────────────────────────
   if (query.id) {
-    const entry = await prisma.auditLog.findUnique({
-      where: { id: query.id },
-      include: { actor: { select: { id: true, name: true, email: true } } }
-    });
+    const entry = await db.orm.public.AuditLog.whereUnique({ id: query.id })
+      .include("actor", (actor) => actor.select("id", "name", "email"))
+      .first();
     if (!entry) {
       // A 200 with `entry: null` rather than a 404: the caller asked for a row that may legitimately have
       // aged out, and "that address does not exist" would send an operator looking for a routing fault.
@@ -283,39 +283,38 @@ export const GET = route(async (request: NextRequest) => {
     throw badRequest("The first date is after the second one, so there is nothing to show. Swap them.");
   }
 
-  const createdAt: Prisma.DateTimeFilter = {};
-  if (from) createdAt.gte = from;
-  if (to) createdAt.lte = to;
-
   const q = query.q ?? "";
+  const actorId = query.actor ?? "";
+  const entityType = query.entityType ?? "";
+  const entityId = query.entityId ?? "";
   // Label, entity id, actor email, an exact IP address, and the account joins — lib/audit-accounts.ts.
-  const searchClauses = q.length > 0 ? await auditTextSearch(q) : [];
-  const where: Prisma.AuditLogWhereInput = {
-    ...(query.actor && query.actor.length > 0 ? { actorId: query.actor } : {}),
-    ...(action.length > 0 ? { action: action as AuditAction } : {}),
-    ...(query.entityType && query.entityType.length > 0 ? { entityType: query.entityType } : {}),
-    ...(query.entityId && query.entityId.length > 0 ? { entityId: query.entityId } : {}),
-    ...(from || to ? { createdAt } : {}),
-    ...(q.length > 0 ? { OR: searchClauses } : {})
-  };
+  const search = q.length > 0 ? await auditTextSearchCondition(q) : null;
 
-  const [entries, total, actorRows, typeRows] = await Promise.all([
-    prisma.auditLog.findMany({
-      where,
+  // Every filter is applied only when it was given; `action` was checked above, so a non-empty one is a
+  // real action here.
+  const matching = db.orm.public.AuditLog.with((logs) => actorId.length > 0 && logs.where({ actorId }))
+    .with((logs) => isAction(action) && logs.where({ action }))
+    .with((logs) => entityType.length > 0 && logs.where({ entityType }))
+    .with((logs) => entityId.length > 0 && logs.where({ entityId }))
+    .with((logs) => from !== null && logs.where((log) => log.createdAt.gte(from)))
+    .with((logs) => to !== null && logs.where((log) => log.createdAt.lte(to)))
+    .with((logs) => search !== null && logs.where(search));
+
+  const [entries, { total }, actorRows, typeRows] = await Promise.all([
+    matching
       // Newest first, with the id as the tiebreak so two entries written in the same millisecond keep a
       // stable order between requests — without it one entry can appear on two pages and another on none.
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: { actor: { select: { id: true, name: true, email: true } } }
-    }),
-    prisma.auditLog.count({ where }),
-    prisma.user.findMany({
-      where: { deletedAt: null },
-      select: { id: true, name: true, email: true },
-      orderBy: [{ name: "asc" }, { email: "asc" }],
-      take: FILTER_OPTION_LIMIT
-    }),
+      .orderBy([(log) => log.createdAt.desc(), (log) => log.id.desc()])
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("actor", (actor) => actor.select("id", "name", "email"))
+      .all(),
+    matching.aggregate((a) => ({ total: a.count() })),
+    db.orm.public.User.where({ deletedAt: null })
+      .select("id", "name", "email")
+      .orderBy([(account) => account.name.asc(), (account) => account.email.asc()])
+      .limit(FILTER_OPTION_LIMIT)
+      .all(),
     auditEntityTypeOptions(FILTER_OPTION_LIMIT)
   ]);
 

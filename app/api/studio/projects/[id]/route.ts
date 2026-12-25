@@ -1,8 +1,11 @@
 import type { NextRequest } from "next/server";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
-import { Prisma, type ContentStatus } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { ContentStatus } from "@/lib/enums";
+import type { Project } from "@/lib/models";
 import {
   assertSameOrigin,
   badRequest,
@@ -17,7 +20,7 @@ import {
 import { mutateWithHistory, type AuditContext, type TxClient } from "@/lib/audit";
 import { requireUser, type SessionUser } from "@/lib/auth/current-user";
 import { isLive } from "@/lib/content";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { MEDIA_IMAGE_COLUMNS, MEDIA_VARIANTS } from "@/lib/media/select";
 import { canPublish, holdsLiveEditForReview } from "@/lib/permissions";
 import { holdLiveEdit } from "@/lib/pending-edits";
 import { indexDocument, removeDocument, searchDocFromProject, searchUrlFor } from "@/lib/search/index";
@@ -158,25 +161,21 @@ const PatchBody = z.object({
 
 type ProjectInput = z.infer<typeof PatchBody>;
 
-const PROJECT_INDEX_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  tagline: true,
-  summary: true,
-  body: true,
-  state: true,
-  fundingBody: true,
-  status: true,
-  publishedAt: true,
-  deletedAt: true,
-  researchArea: { select: { title: true } }
-} satisfies Prisma.ProjectSelect;
+const PROJECT_INDEX = db.orm.public.Project.fragment((projects) =>
+  projects
+    .select("id", "slug", "title", "tagline", "summary", "body", "state", "fundingBody", "status", "publishedAt", "deletedAt")
+    .include("researchArea", (area) => area.select("title"))
+);
 
-/** A nullable `Json` column takes `Prisma.JsonNull`, never a bare `null` (contract §14). */
-function jsonColumn(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === null || value === undefined) return Prisma.JsonNull;
-  return value as Prisma.InputJsonValue;
+type ProjectIndexRow = CollectionRowOf<ReturnType<typeof PROJECT_INDEX>>;
+
+/**
+ * A nullable `Json` column: nothing to store is SQL NULL. (Prisma 7 wrote the JSON value `null` here,
+ * `Prisma.JsonNull`; Prisma 8 has one null, and both read back as `null`.)
+ */
+function jsonColumn(value: unknown): JsonValue | null {
+  if (value === null || value === undefined) return null;
+  return value as JsonValue;
 }
 
 /** Keep the FIRST occurrence of each id. The editor's order is the printed order, so first wins. */
@@ -226,57 +225,55 @@ async function assertReferencesExist(
 
 async function assertProjectReferences(body: ProjectInput): Promise<void> {
   if (body.researchAreaId) {
-    const area = await prisma.researchArea.findFirst({
-      where: { id: body.researchAreaId, deletedAt: null },
-      select: { id: true }
-    });
+    const area = await db.orm.public.ResearchArea.where({ id: body.researchAreaId, deletedAt: null })
+      .select("id")
+      .first();
     if (!area) {
       throw badRequest("The research area this project was filed under no longer exists. Choose another.");
     }
   }
 
   if (body.coverId) {
-    const cover = await prisma.mediaAsset.findFirst({
-      where: { id: body.coverId, deletedAt: null },
-      select: { id: true }
-    });
+    const cover = await db.orm.public.MediaAsset.where({ id: body.coverId, deletedAt: null }).select("id").first();
     if (!cover) throw badRequest("The cover picture no longer exists in the media library. Choose another.");
   }
 
   await assertReferencesExist(
     (body.members ?? []).map((member) => member.personId),
     "person",
-    (ids) =>
-      prisma.person
-        .findMany({ where: { id: { in: ids } }, select: { id: true, name: true, deletedAt: true } })
-        .then((rows) => rows.map((row) => ({ id: row.id, label: row.name, deletedAt: row.deletedAt })))
+    async (ids) =>
+      (await db.orm.public.Person.where((person) => person.id.in(ids)).select("id", "name", "deletedAt").all()).map(
+        (row) => ({ id: row.id, label: row.name, deletedAt: row.deletedAt })
+      )
   );
 
   await assertReferencesExist(
     (body.media ?? []).map((entry) => entry.assetId),
     "picture",
-    (ids) =>
-      prisma.mediaAsset
-        .findMany({ where: { id: { in: ids } }, select: { id: true, fileName: true, deletedAt: true } })
-        .then((rows) => rows.map((row) => ({ id: row.id, label: row.fileName, deletedAt: row.deletedAt })))
+    async (ids) =>
+      (
+        await db.orm.public.MediaAsset.where((asset) => asset.id.in(ids)).select("id", "fileName", "deletedAt").all()
+      ).map((row) => ({ id: row.id, label: row.fileName, deletedAt: row.deletedAt }))
   );
 
-  await assertReferencesExist(body.fileIds ?? [], "file", (ids) =>
-    prisma.fileAsset
-      .findMany({ where: { id: { in: ids } }, select: { id: true, title: true, deletedAt: true } })
-      .then((rows) => rows.map((row) => ({ id: row.id, label: row.title, deletedAt: row.deletedAt })))
+  await assertReferencesExist(body.fileIds ?? [], "file", async (ids) =>
+    (await db.orm.public.FileAsset.where((file) => file.id.in(ids)).select("id", "title", "deletedAt").all()).map(
+      (row) => ({ id: row.id, label: row.title, deletedAt: row.deletedAt })
+    )
   );
 
-  await assertReferencesExist(body.publicationIds ?? [], "publication", (ids) =>
-    prisma.publication
-      .findMany({ where: { id: { in: ids } }, select: { id: true, title: true, deletedAt: true } })
-      .then((rows) => rows.map((row) => ({ id: row.id, label: row.title, deletedAt: row.deletedAt })))
+  await assertReferencesExist(body.publicationIds ?? [], "publication", async (ids) =>
+    (
+      await db.orm.public.Publication.where((publication) => publication.id.in(ids))
+        .select("id", "title", "deletedAt")
+        .all()
+    ).map((row) => ({ id: row.id, label: row.title, deletedAt: row.deletedAt }))
   );
 
-  await assertReferencesExist(body.partnerIds ?? [], "partner", (ids) =>
-    prisma.partner
-      .findMany({ where: { id: { in: ids } }, select: { id: true, name: true, deletedAt: true } })
-      .then((rows) => rows.map((row) => ({ id: row.id, label: row.name, deletedAt: row.deletedAt })))
+  await assertReferencesExist(body.partnerIds ?? [], "partner", async (ids) =>
+    (await db.orm.public.Partner.where((partner) => partner.id.in(ids)).select("id", "name", "deletedAt").all()).map(
+      (row) => ({ id: row.id, label: row.name, deletedAt: row.deletedAt })
+    )
   );
 }
 
@@ -284,24 +281,24 @@ async function assertProjectReferences(body: ProjectInput): Promise<void> {
 async function replaceProjectSets(tx: TxClient, projectId: string, body: ProjectInput): Promise<void> {
   if (body.members) {
     const members = dedupeBy(body.members, (member) => member.personId);
-    await tx.projectMember.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectMember.where({ projectId }).deleteAndCount();
     if (members.length > 0) {
-      await tx.projectMember.createMany({
-        data: members.map((member, position) => ({
+      await tx.orm.public.ProjectMember.createAndCount(
+        members.map((member, position) => ({
           projectId,
           personId: member.personId,
           role: member.role?.trim() || null,
           position
         }))
-      });
+      );
     }
   }
 
   if (body.milestones) {
-    await tx.projectMilestone.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectMilestone.where({ projectId }).deleteAndCount();
     if (body.milestones.length > 0) {
-      await tx.projectMilestone.createMany({
-        data: body.milestones.map((milestone, position) => ({
+      await tx.orm.public.ProjectMilestone.createAndCount(
+        body.milestones.map((milestone, position) => ({
           projectId,
           title: milestone.title,
           detail: milestone.detail?.trim() || null,
@@ -309,16 +306,16 @@ async function replaceProjectSets(tx: TxClient, projectId: string, body: Project
           completedOn: milestone.completedOn ?? null,
           position
         }))
-      });
+      );
     }
   }
 
   if (body.media) {
     const media = dedupeBy(body.media, (entry) => entry.assetId);
-    await tx.projectMedia.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectMedia.where({ projectId }).deleteAndCount();
     if (media.length > 0) {
-      await tx.projectMedia.createMany({
-        data: media.map((entry, position) => ({
+      await tx.orm.public.ProjectMedia.createAndCount(
+        media.map((entry, position) => ({
           projectId,
           assetId: entry.assetId,
           caption: entry.caption?.trim() || null,
@@ -327,49 +324,57 @@ async function replaceProjectSets(tx: TxClient, projectId: string, body: Project
           assetScreens: jsonColumn(entry.assetScreens),
           position
         }))
-      });
+      );
     }
   }
 
   if (body.fileIds) {
     const fileIds = [...new Set(body.fileIds)];
-    await tx.projectFile.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectFile.where({ projectId }).deleteAndCount();
     if (fileIds.length > 0) {
-      await tx.projectFile.createMany({
-        data: fileIds.map((fileId, position) => ({ projectId, fileId, position }))
-      });
+      await tx.orm.public.ProjectFile.createAndCount(fileIds.map((fileId, position) => ({ projectId, fileId, position })));
     }
   }
 
   if (body.partnerIds) {
     const partnerIds = [...new Set(body.partnerIds)];
-    await tx.projectPartner.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectPartner.where({ projectId }).deleteAndCount();
     if (partnerIds.length > 0) {
-      await tx.projectPartner.createMany({
-        data: partnerIds.map((partnerId, position) => ({ projectId, partnerId, position }))
-      });
+      await tx.orm.public.ProjectPartner.createAndCount(
+        partnerIds.map((partnerId, position) => ({ projectId, partnerId, position }))
+      );
     }
   }
 
   if (body.faqs) {
-    await tx.projectFaq.deleteMany({ where: { projectId } });
+    await tx.orm.public.ProjectFaq.where({ projectId }).deleteAndCount();
     if (body.faqs.length > 0) {
-      await tx.projectFaq.createMany({
-        data: body.faqs.map((faq, position) => ({
+      await tx.orm.public.ProjectFaq.createAndCount(
+        body.faqs.map((faq, position) => ({
           projectId,
           question: faq.question,
           answer: faq.answer,
           position
         }))
-      });
+      );
     }
   }
 
   if (body.publicationIds) {
-    await tx.project.update({
-      where: { id: projectId },
-      data: { publications: { set: [...new Set(body.publicationIds)].map((id) => ({ id })) } }
-    });
+    // The implicit many-to-many, replaced whole as Prisma 7's `set` replaced it. Its join table
+    // `_ProjectPublications` is the model `ProjectPublications`: `A` the project, `B` the publication.
+    // `set` was an update of the project row, so Prisma 7's `@updatedAt` moved with it; the join-table writes
+    // never touch that row, so it is written by hand, and a project gone since it was read fails the save.
+    if ((await tx.orm.public.Project.where({ id: projectId }).updateAndCount({ updatedAt: new Date() })) === 0) {
+      throw new Error(`The project ${projectId} was removed while its publications were being linked.`);
+    }
+    const publicationIds = [...new Set(body.publicationIds)];
+    await tx.orm.public.ProjectPublications.where({ A: projectId }).deleteAndCount();
+    if (publicationIds.length > 0) {
+      await tx.orm.public.ProjectPublications.createAndCount(
+        publicationIds.map((publicationId) => ({ A: projectId, B: publicationId }))
+      );
+    }
   }
 }
 
@@ -406,14 +411,14 @@ async function recordRename(tx: TxClient, fromSlug: string, toSlug: string): Pro
 
   // Re-point anything that already aimed at the old address, so a second rename does not build a chain
   // browsers stop following.
-  await tx.redirect.updateMany({ where: { destination: source }, data: { destination } });
-  await tx.redirect.upsert({
-    where: { source },
+  await tx.orm.public.Redirect.where({ destination: source }).updateAndCount({ destination });
+  await tx.orm.public.Redirect.upsert({
     create: { source, destination, permanent: true },
-    update: { destination }
+    update: { destination },
+    conflictOn: ["source"]
   });
   // Last, so a rename back to a previous address does not leave the page redirecting away from itself.
-  await tx.redirect.deleteMany({ where: { source: destination } });
+  await tx.orm.public.Redirect.where({ source: destination }).deleteAndCount();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -421,9 +426,9 @@ async function recordRename(tx: TxClient, fromSlug: string, toSlug: string): Pro
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 // `fileName` on top of the shared list: the editor labels the picked asset by its file name.
-const EDITOR_MEDIA_SELECT = {
-  select: { ...MEDIA_IMAGE_SELECT_WITH_ID, fileName: true }
-};
+const EDITOR_MEDIA = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.select("id", "fileName", ...MEDIA_IMAGE_COLUMNS).include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
 
 export const GET = route(async (request: NextRequest, context: { params: Promise<{ id: string }> }) => {
   const user = await requireUser();
@@ -431,41 +436,42 @@ export const GET = route(async (request: NextRequest, context: { params: Promise
 
   const { id } = await context.params;
 
-  const project = await prisma.project.findFirst({
-    where: { id, deletedAt: null },
-    include: {
-      cover: EDITOR_MEDIA_SELECT,
-      researchArea: { select: { id: true, title: true } },
-      // Every repeated set comes back IN ITS STORED ORDER, so the editor opens on exactly what the site
-      // prints. Sorting them in the browser instead would mean the two could disagree.
-      members: {
-        orderBy: { position: "asc" },
-        select: { personId: true, role: true, position: true, person: { select: { id: true, name: true } } }
-      },
-      milestones: { orderBy: { position: "asc" } },
-      media: {
-        orderBy: { position: "asc" },
+  const project = await db.orm.public.Project.where({ id, deletedAt: null })
+    .include("cover", (cover) => cover.with(EDITOR_MEDIA))
+    .include("researchArea", (area) => area.select("id", "title"))
+    // Every repeated set comes back IN ITS STORED ORDER, so the editor opens on exactly what the site
+    // prints. Sorting them in the browser instead would mean the two could disagree.
+    .include("members", (members) =>
+      members
+        .orderBy((member) => member.position.asc())
+        .select("personId", "role", "position")
+        .include("person", (person) => person.select("id", "name"))
+    )
+    .include("milestones", (milestones) => milestones.orderBy((milestone) => milestone.position.asc()))
+    .include("media", (media) =>
+      media
+        .orderBy((entry) => entry.position.asc())
         // The framing rides in the same select as the picture it frames, wherever the row is read.
-        select: {
-          assetId: true,
-          caption: true,
-          assetScreens: true,
-          position: true,
-          asset: EDITOR_MEDIA_SELECT
-        }
-      },
-      files: {
-        orderBy: { position: "asc" },
-        select: { fileId: true, position: true, file: { select: { id: true, title: true } } }
-      },
-      partners: {
-        orderBy: { position: "asc" },
-        select: { partnerId: true, position: true, partner: { select: { id: true, name: true } } }
-      },
-      faqs: { orderBy: { position: "asc" } },
-      publications: { select: { id: true, title: true, year: true }, orderBy: { year: "desc" } }
-    }
-  });
+        .select("assetId", "caption", "assetScreens", "position")
+        .include("asset", (asset) => asset.with(EDITOR_MEDIA))
+    )
+    .include("files", (files) =>
+      files
+        .orderBy((entry) => entry.position.asc())
+        .select("fileId", "position")
+        .include("file", (file) => file.select("id", "title"))
+    )
+    .include("partners", (partners) =>
+      partners
+        .orderBy((entry) => entry.position.asc())
+        .select("partnerId", "position")
+        .include("partner", (partner) => partner.select("id", "name"))
+    )
+    .include("faqs", (faqs) => faqs.orderBy((faq) => faq.position.asc()))
+    .include("publications", (publications) =>
+      publications.select("id", "title", "year").orderBy((publication) => publication.year.desc())
+    )
+    .first();
 
   if (!project) throw notFound("That project");
   assertInScope(scope, project);
@@ -486,14 +492,15 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   const rawRequest = request.clone();
   const body = await parseStudioJson(request, PatchBody);
 
-  const before = await prisma.project.findFirst({ where: { id, deletedAt: null } });
+  const before = await db.orm.public.Project.where({ id, deletedAt: null }).first();
   if (!before) throw notFound("That project");
   assertVerticalWrite(user, "project", before, "researchAreaId" in body ? (body.researchAreaId ?? null) : undefined);
   if (!scope.all && body.publicationIds && body.publicationIds.length > 0) {
-    const linked = await prisma.publication.findMany({
-      where: { projects: { some: { id } } },
-      select: { id: true }
-    });
+    const linked = await db.orm.public.Publication.where((publication) =>
+      publication.projects.some((project) => project.id.eq(id))
+    )
+      .select("id")
+      .all();
     await assertPublicationsInScope(
       body.publicationIds,
       scope.areaIds,
@@ -512,10 +519,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
   }
 
   if (body.slug && body.slug !== before.slug) {
-    const taken = await prisma.project.findUnique({
-      where: { slug: body.slug },
-      select: { id: true, title: true, deletedAt: true }
-    });
+    const taken = await db.orm.public.Project.where({ slug: body.slug }).select("id", "title", "deletedAt").first();
     if (taken && taken.id !== id) {
       throw conflict(
         taken.deletedAt
@@ -527,12 +531,12 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
 
   await assertProjectReferences(body);
 
-  // The UNCHECKED variant: it is the one that exposes the raw `coverId` and `researchAreaId` columns.
   if (holdsLiveEditForReview(user, "project", before)) {
     return holdLiveEdit({ request, rawRequest, user, kind: "project", recordId: id, parsed: body });
   }
 
-  const data: Prisma.ProjectUncheckedUpdateInput = {};
+  // Column values only, the raw `coverId` and `researchAreaId` included: every key set here is written.
+  const data: Partial<Project> = {};
   if (body.title !== undefined) data.title = body.title;
   if (body.slug !== undefined) data.slug = body.slug;
   if ("tagline" in body) data.tagline = body.tagline?.trim() || null;
@@ -566,7 +570,7 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
 
   const audit = auditContext(request, { id: user.id, email: user.email });
   const goesLive = body.status === "PUBLISHED" && before.status !== "PUBLISHED";
-  const updated = await mutateWithHistory<Prisma.ProjectGetPayload<{ select: typeof PROJECT_INDEX_SELECT }>>(
+  const updated = await mutateWithHistory<ProjectIndexRow>(
     audit,
     {
       action:
@@ -581,12 +585,16 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
       summary: renamed ? `Address changed from ${before.slug}` : "Edited"
     },
     async (tx) => {
-      if (Object.keys(data).length > 0) await tx.project.update({ where: { id }, data });
+      // A row that has gone since it was read fails the save and rolls it back, as the update that threw on
+      // a missing row did under Prisma 7.
+      if (Object.keys(data).length > 0 && !(await tx.orm.public.Project.where({ id }).select("id").updateFirst(data))) {
+        throw new Error(`The project ${id} was removed while it was being saved.`);
+      }
       await replaceProjectSets(tx, id, body);
       if (shouldRedirect) await recordRename(tx, before.slug, body.slug ?? before.slug);
       if (goesLive) await openFilesOnPublish(tx, audit, await attachedFileIds("project", id, tx));
 
-      const row = await tx.project.findUniqueOrThrow({ where: { id }, select: PROJECT_INDEX_SELECT });
+      const row = await tx.orm.public.Project.where({ id }).with(PROJECT_INDEX).firstOrThrow();
       await indexDocument(tx, searchDocFromProject(row));
       return row;
     }
@@ -617,18 +625,16 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
 
   const { id } = await context.params;
 
-  const project = await prisma.project.findFirst({
-    where: { id, deletedAt: null },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      status: true,
-      researchAreaId: true,
-      _count: { select: { members: true, publications: true, media: true, files: true } }
-    }
-  });
-  if (!project) throw notFound("That project");
+  const found = await db.orm.public.Project.where({ id, deletedAt: null })
+    .select("id", "slug", "title", "status", "researchAreaId")
+    .include("members", (members) => members.count())
+    .include("publications", (publications) => publications.count())
+    .include("media", (media) => media.count())
+    .include("files", (files) => files.count())
+    .first();
+  if (!found) throw notFound("That project");
+  const { members, publications, media, files, ...columns } = found;
+  const project = { ...columns, _count: { members, publications, media, files } };
   assertVerticalWrite(user, "project", project);
   assertScopedRemoval(user, scope, project);
 
@@ -647,11 +653,9 @@ export const DELETE = route(async (request: NextRequest, context: { params: Prom
        * all stay attached — they cascade only on a REAL delete, which is the purge job's business — so a
        * restore puts the project back exactly as it was rather than as an empty shell.
        */
-      const row = await tx.project.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-        select: { id: true }
-      });
+      const row = await tx.orm.public.Project.where({ id }).select("id").updateFirst({ deletedAt: new Date() });
+      // Gone since it was read: the removal fails and rolls back, as Prisma 7's update did on a missing row.
+      if (!row) throw new Error(`The project ${id} was removed while it was being moved to the recycle bin.`);
       await removeDocument(tx, "project", id);
       return row;
     }

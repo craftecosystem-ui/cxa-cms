@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import type { MediaKind, Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
+import type { MediaKind } from "@/lib/enums";
+import { db } from "@/lib/db";
 import {
   assertSameOrigin,
   badRequest,
@@ -15,6 +16,7 @@ import {
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
 import { canUseMediaLibrary } from "@/lib/permissions";
+import { MEDIA_VARIANTS } from "@/lib/media/select";
 import { confirmUploadedObject, deleteObjects, getObjectBytes, requireStorage } from "@/lib/storage/client";
 import { isSafeObjectKey } from "@/lib/storage/keys";
 import {
@@ -151,11 +153,12 @@ const CompleteBody = z.object({
   kind: z.enum(["IMAGE", "VIDEO", "AUDIO", "DOCUMENT", "MODEL_3D", "PANORAMA"]).optional()
 });
 
-/** The variant columns `MediaLike` and the detail panel both read. */
-const VARIANT_SELECT = {
-  select: { label: true, format: true, objectKey: true, width: true },
-  orderBy: { width: "asc" as const }
-};
+/** Every column of the asset, with the variant columns `MediaLike` and the detail panel both read. */
+const WITH_VARIANTS = db.orm.public.MediaAsset.fragment((asset) =>
+  asset.include("variants", (variants) => variants.with(MEDIA_VARIANTS))
+);
+
+type AssetWithVariants = CollectionRowOf<ReturnType<typeof WITH_VARIANTS>>;
 
 /**
  * What this file is stored as.
@@ -207,12 +210,12 @@ export const POST = route(async (request: NextRequest) => {
     );
   }
 
-  // Already registered? The unique index on `objectKey` would refuse it anyway, but a P2002 reaches
-  // the reader as "something went wrong" and this reaches them as an explanation. The recycle bin is
-  // deliberately NOT excluded: a soft-deleted row still owns those bytes until the purge runs.
+  // Already registered? The unique index on `objectKey` would refuse it anyway, but a unique violation
+  // reaches the reader as "something went wrong" and this reaches them as an explanation. The recycle bin
+  // is deliberately NOT excluded: a soft-deleted row still owns those bytes until the purge runs.
   const [existingAsset, existingVariant] = await Promise.all([
-    prisma.mediaAsset.findUnique({ where: { objectKey }, select: { id: true, deletedAt: true } }),
-    prisma.mediaVariant.findUnique({ where: { objectKey }, select: { assetId: true } })
+    db.orm.public.MediaAsset.where({ objectKey }).select("id", "deletedAt").first(),
+    db.orm.public.MediaVariant.where({ objectKey }).select("assetId").first()
   ]);
   if (existingAsset) {
     throw conflict(
@@ -226,10 +229,7 @@ export const POST = route(async (request: NextRequest) => {
   }
 
   if (body.folderId) {
-    const folder = await prisma.mediaFolder.findUnique({
-      where: { id: body.folderId },
-      select: { id: true }
-    });
+    const folder = await db.orm.public.MediaFolder.where({ id: body.folderId }).select("id").first();
     if (!folder) {
       throw badRequest(
         "The folder this was being filed into no longer exists. Reload the media library and upload it again."
@@ -261,12 +261,11 @@ export const POST = route(async (request: NextRequest) => {
   }
 
   // ── Rule 4: is this file already here, byte for byte? ────────────────────────────────────────
-  const duplicates = await prisma.mediaAsset.findMany({
-    where: { checksum, deletedAt: null },
-    select: { id: true, fileName: true, createdAt: true },
-    orderBy: { createdAt: "asc" },
-    take: DUPLICATE_LIMIT
-  });
+  const duplicates = await db.orm.public.MediaAsset.where({ checksum, deletedAt: null })
+    .select("id", "fileName", "createdAt")
+    .orderBy((asset) => asset.createdAt.asc())
+    .limit(DUPLICATE_LIMIT)
+    .all();
 
   // ── Rule 5: derivatives, with the failures kept ──────────────────────────────────────────────
   let width: number | null = null;
@@ -318,9 +317,7 @@ export const POST = route(async (request: NextRequest) => {
   // ── Rule 6: one transaction, and clean up the bytes if it fails ──────────────────────────────
   let created;
   try {
-    created = await mutateWithHistory<
-      Prisma.MediaAssetGetPayload<{ include: { variants: typeof VARIANT_SELECT } }>
-    >(
+    created = await mutateWithHistory<AssetWithVariants>(
       context,
       {
         action: "UPLOAD",
@@ -329,37 +326,32 @@ export const POST = route(async (request: NextRequest) => {
         summary: "Uploaded"
       },
       async (tx) => {
-        const asset = await tx.mediaAsset.create({
-          data: {
-            kind,
-            objectKey,
-            fileName: body.fileName,
-            mimeType: contentType,
-            byteSize: head.byteSize,
-            width,
-            height,
-            checksum,
-            blurDataUrl,
-            // NOT set to "" here. `null` means "nobody has written a description" and `""` means
-            // "somebody decided this is decorative" — two different statements the whole library UI
-            // keeps apart, and the accessibility backlog counts the first (MediaDetailPanel.tsx).
-            altText: null,
-            folderId: body.folderId ?? null,
-            uploaderId: user.id
-          }
+        const asset = await tx.orm.public.MediaAsset.select("id").create({
+          kind,
+          objectKey,
+          fileName: body.fileName,
+          mimeType: contentType,
+          byteSize: head.byteSize,
+          width,
+          height,
+          checksum,
+          blurDataUrl,
+          // NOT set to "" here. `null` means "nobody has written a description" and `""` means
+          // "somebody decided this is decorative" — two different statements the whole library UI
+          // keeps apart, and the accessibility backlog counts the first (MediaDetailPanel.tsx).
+          altText: null,
+          folderId: body.folderId ?? null,
+          uploaderId: user.id
         });
 
         if (variants.length > 0) {
           // Only the derivatives that actually reached storage get a row. See rule 5.
-          await tx.mediaVariant.createMany({
-            data: variants.map((variant) => ({ assetId: asset.id, ...variant }))
-          });
+          await tx.orm.public.MediaVariant.createAndCount(
+            variants.map((variant) => ({ assetId: asset.id, ...variant }))
+          );
         }
 
-        return tx.mediaAsset.findUniqueOrThrow({
-          where: { id: asset.id },
-          include: { variants: VARIANT_SELECT }
-        });
+        return tx.orm.public.MediaAsset.where({ id: asset.id }).with(WITH_VARIANTS).firstOrThrow();
       }
     );
   } catch (error) {

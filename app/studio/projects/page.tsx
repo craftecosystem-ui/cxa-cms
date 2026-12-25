@@ -6,6 +6,7 @@ import { requireStudioCapability } from "@/lib/auth/current-user";
 import { db } from "@/lib/db";
 import type { ContentStatus, ProjectStatus } from "@/lib/enums";
 import { canManageResearch, canPublish, canWorkOnProjects, verticalScope } from "@/lib/permissions";
+import { verticalFilter } from "@/lib/verticals";
 import { contains } from "@/lib/sql";
 import { unique } from "@/lib/utils";
 import type { Contract } from "@/prisma/contract.d";
@@ -171,8 +172,8 @@ export default async function StudioProjectsPage({
       .all(),
     db.orm.public.Project.where({ deletedAt: null })
       .where((project) => project.startedOn.isNotNull())
-      // `verticalWhere(scope)` (lib/verticals.ts) on Prisma 8: a contributor sees only their areas' projects.
-      .with((projects) => !scope.all && projects.where((project) => project.researchAreaId.in([...scope.areaIds])))
+      // A contributor sees only their areas' projects.
+      .where(verticalFilter(scope))
       .select("startedOn")
       .orderBy((project) => project.startedOn.desc())
       .limit(YEAR_SCAN_LIMIT + 1)
@@ -194,7 +195,7 @@ export default async function StudioProjectsPage({
   const year = Number.isFinite(parsedYear) && years.includes(parsedYear) ? parsedYear : null;
 
   const matching = db.orm.public.Project.where({ deletedAt: null })
-    .with((projects) => !scope.all && projects.where((project) => project.researchAreaId.in([...scope.areaIds])))
+    .where(verticalFilter(scope))
     .with((projects) => status !== null && projects.where({ status }))
     .with((projects) => stage !== null && projects.where({ state: stage }))
     .with((projects) =>

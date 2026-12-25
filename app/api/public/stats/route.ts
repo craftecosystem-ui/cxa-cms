@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { ok, route } from "@/lib/api";
 import { liveStatusWhere } from "@/lib/content";
 import { getSetting } from "@/lib/settings/service";
@@ -49,14 +49,22 @@ export const GET = route(async () => {
   // `Promise.all`, not a transaction: four independent counts do not need a consistent snapshot across
   // one another, and a read transaction would hold a connection for the length of the slowest of them.
   const [crafts, records, publications, partners, homepage] = await Promise.all([
-    prisma.craft.count({ where: liveStatusWhere() }),
+    db.orm.public.Craft.where(liveStatusWhere())
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
     // Items inside PUBLISHED albums. `GalleryItem` has no status of its own — an album is the unit an
     // editor publishes — so the filter goes through the relation.
-    prisma.galleryItem.count({ where: { album: liveStatusWhere() } }),
-    prisma.publication.count({ where: liveStatusWhere() }),
-    // `Partner` carries neither `status` nor `publishedAt`, so `liveStatusWhere()` would be a Prisma
-    // runtime error here. Visible and not deleted is the equivalent predicate.
-    prisma.partner.count({ where: { deletedAt: null, isVisible: true } }),
+    db.orm.public.GalleryItem.where((item) => item.album.some(liveStatusWhere()))
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    db.orm.public.Publication.where(liveStatusWhere())
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
+    // `Partner` carries neither `status` nor `publishedAt`, so `liveStatusWhere()` names a column it does
+    // not have. Visible and not deleted is the equivalent predicate.
+    db.orm.public.Partner.where({ deletedAt: null, isVisible: true })
+      .aggregate((rows) => ({ n: rows.count() }))
+      .then(({ n }) => n),
     getSetting("homepage")
   ]);
 

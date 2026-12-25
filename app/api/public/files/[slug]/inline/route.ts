@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { ApiError, notFound, route } from "@/lib/api";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/ratelimit";
 import { headObject, presignDownload, requireStorage, storageAvailable } from "@/lib/storage/client";
@@ -89,26 +89,15 @@ export const GET = route(async (request: NextRequest, context: RouteContext) => 
 
   const { slug } = await context.params;
 
-  const file = await prisma.fileAsset.findFirst({
-    where: { slug, deletedAt: null },
-    select: {
-      id: true,
-      title: true,
-      isPublic: true,
-      expiresAt: true,
-      versions: {
-        orderBy: { version: "desc" },
-        take: 1,
-        select: {
-          version: true,
-          objectKey: true,
-          fileName: true,
-          mimeType: true,
-          previewObjectKey: true
-        }
-      }
-    }
-  });
+  const file = await db.orm.public.FileAsset.where({ slug, deletedAt: null })
+    .select("id", "title", "isPublic", "expiresAt")
+    .include("versions", (versions) =>
+      versions
+        .orderBy((version) => version.version.desc())
+        .limit(1)
+        .select("version", "objectKey", "fileName", "mimeType", "previewObjectKey")
+    )
+    .first();
 
   // Missing and not-public are ONE answer, for the reason the download route gives: a 403 confirms that a
   // file with this slug exists, which for embargoed material is the fact being protected.

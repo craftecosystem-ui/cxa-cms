@@ -2,9 +2,9 @@ import "server-only";
 
 import type { ZodType } from "zod";
 import { wrongTypeError, z } from "@/lib/zod";
-// `Prisma` is imported as a VALUE, not merely as a type: `Prisma.sql` and `Prisma.join` are the
-// tagged-template helpers `rewriteSectionPositions` builds its two statements from.
-import { Prisma, type AuditAction, type ContentStatus } from "@prisma/client";
+import { all, or, type Condition, type Orderable } from "@prisma/orm-postgres/orm-client";
+import type { AuditAction, ContentStatus } from "@/lib/enums";
+import type { Contract } from "@/prisma/contract.d";
 
 import {
   ApiError,
@@ -18,7 +18,8 @@ import {
 } from "@/lib/api";
 import { writeAudit, type AuditContext, type TxClient } from "@/lib/audit";
 import type { SessionUser } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import { contains } from "@/lib/sql";
 import { canEditOthersContent, canPublish as mayPublish } from "@/lib/permissions";
 import {
   indexDocument,
@@ -521,6 +522,48 @@ export function binWhere(bin: "exclude" | "only" | "include"): Record<string, un
   return { deletedAt: null };
 }
 
+type ListCondition = Condition<Contract>;
+
+/**
+ * `resolveSort` for Prisma 8: the same allowlist, the same fallback and the same `id` tiebreaker, as
+ * items for `.orderBy(...)`.
+ *
+ * `allowed` maps a wire key to a column of the model, and must be typed by its literal column names
+ * (`{ title: "title", updated: "updatedAt" } as const`), so a key that names no column does not compile.
+ */
+export function sortBy<const Column extends string>(
+  query: { sort: string; order: "asc" | "desc" },
+  allowed: Readonly<Record<string, Column>>,
+  fallbackKey: string
+) {
+  const column: Column | "id" = allowed[query.sort] ?? allowed[fallbackKey] ?? "id";
+  const order = query.order;
+  type SortRow = { readonly [K in Column | "id"]: Orderable };
+  const byColumn = (row: SortRow) => row[column][order]();
+  const byId = (row: SortRow) => row.id[order]();
+  return column === "id" ? ([byColumn] as const) : ([byColumn, byId] as const);
+}
+
+/**
+ * `textSearchWhere` for Prisma 8: a case-insensitive "contains" across several columns, as ONE condition
+ * for `.where(...)`. An empty search matches every row.
+ *
+ * It is ANDed with the query's other `.where(...)` calls, so the `OR` it holds cannot replace another
+ * filter's the way a spread `OR` did. The term is escaped (`contains` from lib/sql.ts), as Prisma 7's
+ * `contains` escaped `%` and `_`.
+ */
+export function textSearch<const Field extends string>(q: string, fields: readonly Field[]) {
+  const term = q.trim();
+  return (row: { readonly [K in Field]: { ilike(pattern: string): ListCondition } }) =>
+    term.length === 0 || fields.length === 0 ? all() : or(...fields.map((field) => row[field].ilike(contains(term))));
+}
+
+/** `binWhere` for Prisma 8: the soft-delete half of a list's filter, from `bin`. */
+export function binFilter(bin: "exclude" | "only" | "include") {
+  return (row: { readonly deletedAt: { isNull(): ListCondition; isNotNull(): ListCondition } }) =>
+    bin === "only" ? row.deletedAt.isNotNull() : bin === "include" ? all() : row.deletedAt.isNull();
+}
+
 /**
  * One page of a list, with everything a screen needs to describe it honestly.
  *
@@ -632,157 +675,112 @@ const SLUG_LOOKUPS = {
   page: {
     noun: "page",
     find: async (client, slug) => {
-      const row = await client.page.findUnique({
-        where: { slug },
-        select: { id: true, title: true, deletedAt: true }
-      });
+      const row = await client.orm.public.Page.where({ slug }).select("id", "title", "deletedAt").first();
       return row ? { id: row.id, label: row.title, deletedAt: row.deletedAt } : null;
     }
   },
   post: {
     noun: "news article",
     find: async (client, slug) => {
-      const row = await client.post.findUnique({
-        where: { slug },
-        select: { id: true, title: true, deletedAt: true }
-      });
+      const row = await client.orm.public.Post.where({ slug }).select("id", "title", "deletedAt").first();
       return row ? { id: row.id, label: row.title, deletedAt: row.deletedAt } : null;
     }
   },
   event: {
     noun: "event",
     find: async (client, slug) => {
-      const row = await client.coeEvent.findUnique({
-        where: { slug },
-        select: { id: true, title: true, deletedAt: true }
-      });
+      const row = await client.orm.public.CoeEvent.where({ slug }).select("id", "title", "deletedAt").first();
       return row ? { id: row.id, label: row.title, deletedAt: row.deletedAt } : null;
     }
   },
   album: {
     noun: "gallery album",
     find: async (client, slug) => {
-      const row = await client.galleryAlbum.findUnique({
-        where: { slug },
-        select: { id: true, title: true, deletedAt: true }
-      });
+      const row = await client.orm.public.GalleryAlbum.where({ slug }).select("id", "title", "deletedAt").first();
       return row ? { id: row.id, label: row.title, deletedAt: row.deletedAt } : null;
     }
   },
   person: {
     noun: "person",
     find: async (client, slug) => {
-      const row = await client.person.findUnique({
-        where: { slug },
-        select: { id: true, name: true, deletedAt: true }
-      });
+      const row = await client.orm.public.Person.where({ slug }).select("id", "name", "deletedAt").first();
       return row ? { id: row.id, label: row.name, deletedAt: row.deletedAt } : null;
     }
   },
   project: {
     noun: "project",
     find: async (client, slug) => {
-      const row = await client.project.findUnique({
-        where: { slug },
-        select: { id: true, title: true, deletedAt: true }
-      });
+      const row = await client.orm.public.Project.where({ slug }).select("id", "title", "deletedAt").first();
       return row ? { id: row.id, label: row.title, deletedAt: row.deletedAt } : null;
     }
   },
   publication: {
     noun: "publication",
     find: async (client, slug) => {
-      const row = await client.publication.findUnique({
-        where: { slug },
-        select: { id: true, title: true, deletedAt: true }
-      });
+      const row = await client.orm.public.Publication.where({ slug }).select("id", "title", "deletedAt").first();
       return row ? { id: row.id, label: row.title, deletedAt: row.deletedAt } : null;
     }
   },
   researchArea: {
     noun: "research area",
     find: async (client, slug) => {
-      const row = await client.researchArea.findUnique({
-        where: { slug },
-        select: { id: true, title: true, deletedAt: true }
-      });
+      const row = await client.orm.public.ResearchArea.where({ slug }).select("id", "title", "deletedAt").first();
       return row ? { id: row.id, label: row.title, deletedAt: row.deletedAt } : null;
     }
   },
   craft: {
     noun: "craft",
     find: async (client, slug) => {
-      const row = await client.craft.findUnique({
-        where: { slug },
-        select: { id: true, name: true, deletedAt: true }
-      });
+      const row = await client.orm.public.Craft.where({ slug }).select("id", "name", "deletedAt").first();
       return row ? { id: row.id, label: row.name, deletedAt: row.deletedAt } : null;
     }
   },
   file: {
     noun: "file",
     find: async (client, slug) => {
-      const row = await client.fileAsset.findUnique({
-        where: { slug },
-        select: { id: true, title: true, deletedAt: true }
-      });
+      const row = await client.orm.public.FileAsset.where({ slug }).select("id", "title", "deletedAt").first();
       return row ? { id: row.id, label: row.title, deletedAt: row.deletedAt } : null;
     }
   },
   partner: {
     noun: "partner",
     find: async (client, slug) => {
-      const row = await client.partner.findUnique({
-        where: { slug },
-        select: { id: true, name: true, deletedAt: true }
-      });
+      const row = await client.orm.public.Partner.where({ slug }).select("id", "name", "deletedAt").first();
       return row ? { id: row.id, label: row.name, deletedAt: row.deletedAt } : null;
     }
   },
   category: {
     noun: "news category",
     find: async (client, slug) => {
-      const row = await client.category.findUnique({
-        where: { slug },
-        select: { id: true, name: true }
-      });
+      const row = await client.orm.public.Category.where({ slug }).select("id", "name").first();
       return row ? { id: row.id, label: row.name, deletedAt: null } : null;
     }
   },
   tag: {
     noun: "tag",
     find: async (client, slug) => {
-      const row = await client.tag.findUnique({ where: { slug }, select: { id: true, name: true } });
+      const row = await client.orm.public.Tag.where({ slug }).select("id", "name").first();
       return row ? { id: row.id, label: row.name, deletedAt: null } : null;
     }
   },
   craftRegion: {
     noun: "place",
     find: async (client, slug) => {
-      const row = await client.craftRegion.findUnique({
-        where: { slug },
-        select: { id: true, name: true }
-      });
+      const row = await client.orm.public.CraftRegion.where({ slug }).select("id", "name").first();
       return row ? { id: row.id, label: row.name, deletedAt: null } : null;
     }
   },
   craftSchool: {
     noun: "tradition",
     find: async (client, slug) => {
-      const row = await client.craftSchool.findUnique({
-        where: { slug },
-        select: { id: true, name: true }
-      });
+      const row = await client.orm.public.CraftSchool.where({ slug }).select("id", "name").first();
       return row ? { id: row.id, label: row.name, deletedAt: null } : null;
     }
   },
   mediaCollection: {
     noun: "media collection",
     find: async (client, slug) => {
-      const row = await client.mediaCollection.findUnique({
-        where: { slug },
-        select: { id: true, name: true }
-      });
+      const row = await client.orm.public.MediaCollection.where({ slug }).select("id", "name").first();
       return row ? { id: row.id, label: row.name, deletedAt: null } : null;
     }
   }
@@ -808,7 +806,7 @@ export async function assertSlugAvailable(
   model: SluggedModel,
   slug: string,
   excludeId?: string | null,
-  client: TxClient = prisma
+  client: TxClient = db
 ): Promise<void> {
   const lookup: SlugLookup = SLUG_LOOKUPS[model];
   const existing = await lookup.find(client, slug);
@@ -840,10 +838,7 @@ export async function assertMediaAvailable(
   options: { field: string; what: string }
 ): Promise<void> {
   if (!id) return;
-  const row = await client.mediaAsset.findFirst({
-    where: { id, deletedAt: null },
-    select: { id: true }
-  });
+  const row = await client.orm.public.MediaAsset.where({ id, deletedAt: null }).select("id").first();
   if (row) return;
 
   const message = `The ${options.what} you chose is no longer in the media library. Choose another.`;
@@ -886,14 +881,13 @@ export async function resolveTagIds(tx: TxClient, names: readonly string[]): Pro
 
   if (wanted.size === 0) return [];
 
-  await tx.tag.createMany({
-    data: [...wanted].map(([slug, name]) => ({ slug, name })),
-    skipDuplicates: true
-  });
-  const rows = await tx.tag.findMany({
-    where: { slug: { in: [...wanted.keys()] } },
-    select: { id: true, slug: true }
-  });
+  await tx.orm.public.Tag.createAndCount(
+    [...wanted].map(([slug, name]) => ({ slug, name })),
+    { onConflict: "skip", conflictOn: ["slug"] }
+  );
+  const rows = await tx.orm.public.Tag.where((tag) => tag.slug.in([...wanted.keys()]))
+    .select("id", "slug")
+    .all();
   const idBySlug = new Map(rows.map((row) => [row.slug, row.id]));
 
   return [...wanted.keys()].map((slug) => {
@@ -934,7 +928,13 @@ export interface LockState {
   mine: boolean;
 }
 
-const lockUserSelect = { select: { id: true, name: true, email: true } } as const;
+/** The lock row and its holder's name and address, as every lock call reads it. */
+function readLockRow(client: TxClient, entityType: string, entityId: string) {
+  return client.orm.public.ContentLock.where({ entityType, entityId })
+    .select("userId", "acquiredAt", "expiresAt")
+    .include("user", (holder) => holder.select("id", "name", "email"))
+    .first();
+}
 
 interface LockRow {
   userId: string;
@@ -953,10 +953,27 @@ function toHolder(row: LockRow): LockHolder {
   };
 }
 
+/**
+ * The row with its holder, or null. `userId` is a required foreign key, so a lock always has a holder;
+ * Prisma 8 types every to-one include as nullable, and a row whose holder could not be read is treated as
+ * no lock rather than as a lock held by nobody.
+ */
+function withHolder(row: Awaited<ReturnType<typeof readLockRow>>): LockRow | null {
+  if (!row || !row.user) return null;
+  return { userId: row.userId, acquiredAt: row.acquiredAt, expiresAt: row.expiresAt, user: row.user };
+}
+
 /** An expired lock is reported as no lock at all — the row is merely rubbish nobody has cleared yet. */
 function liveLock(row: LockRow | null, now: Date): LockRow | null {
   if (!row) return null;
   return row.expiresAt.getTime() > now.getTime() ? row : null;
+}
+
+/** The lock as it stands after a write in the same transaction. */
+async function heldLock(tx: TxClient, entityType: string, entityId: string): Promise<LockRow> {
+  const row = withHolder(await readLockRow(tx, entityType, entityId));
+  if (!row) throw new Error(`The edit lock on ${entityType} ${entityId} was written but could not be read back.`);
+  return row;
 }
 
 /** Who holds this lock right now, without touching it. For a GET, and for the loser of a race. */
@@ -964,13 +981,9 @@ export async function readLock(
   entityType: string,
   entityId: string,
   user: SessionUser,
-  client: TxClient = prisma
+  client: TxClient = db
 ): Promise<LockState> {
-  const row = await client.contentLock.findUnique({
-    where: { entityType_entityId: { entityType, entityId } },
-    select: { userId: true, acquiredAt: true, expiresAt: true, user: lockUserSelect }
-  });
-  const live = liveLock(row, new Date());
+  const live = liveLock(withHolder(await readLockRow(client, entityType, entityId)), new Date());
   if (!live) return { holder: null, mine: false };
   return { holder: toHolder(live), mine: live.userId === user.id };
 }
@@ -987,6 +1000,12 @@ export async function readLock(
  * `acquiredAt` is preserved when the lock is refreshed and RESET when it is claimed from an expired
  * holder. The studio prints "has had this page open since 14:32", and a heartbeat that pushed that
  * forward would make the sentence say "since a moment ago" for somebody who has been in it all morning.
+ *
+ * A CREATE when no row was read, an UPDATE when one was, and deliberately not an upsert. Prisma 8's
+ * upsert is `INSERT … ON CONFLICT DO UPDATE`, so of two editors who both found the lock free, the second
+ * would silently take it from the first. A plain insert lets the unique index refuse the second, which
+ * is then told who won (below). Prisma 7 behaved that way too: the holder's name in its select kept it
+ * off its native upsert, so it read, then inserted or updated.
  */
 export async function acquireLock(
   user: SessionUser,
@@ -997,25 +1016,23 @@ export async function acquireLock(
   const expiresAt = new Date(now.getTime() + LOCK_TTL_MS);
 
   try {
-    return await prisma.$transaction(async (tx) => {
-      const existing = await tx.contentLock.findUnique({
-        where: { entityType_entityId: { entityType, entityId } },
-        select: { userId: true, acquiredAt: true, expiresAt: true, user: lockUserSelect }
-      });
-      const live = liveLock(existing, now);
+    return await db.transaction(async (tx) => {
+      const existing = await readLockRow(tx, entityType, entityId);
+      const live = liveLock(withHolder(existing), now);
 
       if (live && live.userId !== user.id) return { holder: toHolder(live), mine: false };
 
-      const row = await tx.contentLock.upsert({
-        where: { entityType_entityId: { entityType, entityId } },
-        create: { entityType, entityId, userId: user.id, expiresAt },
+      if (existing) {
         // A lock inherited from an EXPIRED holder is a new hold and gets a new `acquiredAt`; refreshing
         // your own keeps the original.
-        update: live ? { expiresAt } : { userId: user.id, acquiredAt: now, expiresAt },
-        select: { userId: true, acquiredAt: true, expiresAt: true, user: lockUserSelect }
-      });
+        await tx.orm.public.ContentLock.where({ entityType, entityId }).updateAndCount(
+          live ? { expiresAt } : { userId: user.id, acquiredAt: now, expiresAt }
+        );
+      } else {
+        await tx.orm.public.ContentLock.create({ entityType, entityId, userId: user.id, expiresAt });
+      }
 
-      return { holder: toHolder(row), mine: true };
+      return { holder: toHolder(await heldLock(tx, entityType, entityId)), mine: true };
     });
   } catch (error) {
     // Two editors opened the same row within the same millisecond and both found no lock. The unique
@@ -1038,10 +1055,9 @@ export async function refreshLock(
   entityId: string
 ): Promise<LockState> {
   const now = new Date();
-  await prisma.contentLock.updateMany({
-    where: { entityType, entityId, userId: user.id, expiresAt: { gt: now } },
-    data: { expiresAt: new Date(now.getTime() + LOCK_TTL_MS) }
-  });
+  await db.orm.public.ContentLock.where({ entityType, entityId, userId: user.id })
+    .where((lock) => lock.expiresAt.gt(now))
+    .updateAndCount({ expiresAt: new Date(now.getTime() + LOCK_TTL_MS) });
 
   // Read back either way, rather than answering from what was just written. A heartbeat that updated nothing
   // is the ONE case that matters — the lock lapsed and somebody else took it — and the caller needs to be
@@ -1052,15 +1068,15 @@ export async function refreshLock(
 /**
  * Give up your own lock. Somebody else's is left alone — that is what a take-over is for.
  *
- * `deleteMany`, so releasing a lock that has already expired and been cleared is a no-op rather than a
- * P2025. A release is best-effort by nature: the studio fires it from a cleanup function it cannot await.
+ * A counted delete, so releasing a lock that has already expired and been cleared is a no-op rather
+ * than an error. A release is best-effort by nature: the studio fires it from a cleanup function it cannot await.
  */
 export async function releaseLock(
   user: SessionUser,
   entityType: string,
   entityId: string
 ): Promise<void> {
-  await prisma.contentLock.deleteMany({ where: { entityType, entityId, userId: user.id } });
+  await db.orm.public.ContentLock.where({ entityType, entityId, userId: user.id }).deleteAndCount();
 }
 
 /**
@@ -1077,6 +1093,9 @@ export async function releaseLock(
  * Both holders are recorded by address as it was at the time (`editingHeldBy`) AND by account id
  * (`editingHeldById`). The screens show the account's name through the id while it exists, and the
  * recorded address once it has been hard-deleted (`lockHoldersForAuditRows`, `withLockHolderNames`).
+ *
+ * An upsert on (entityType, entityId), so a take-over never fails on a lock somebody created a moment
+ * before: taking it is the point. (Prisma 7 read, then inserted or updated, and that race was an error.)
  */
 export async function takeOverLock(
   context: AuditContext,
@@ -1088,18 +1107,15 @@ export async function takeOverLock(
   const now = new Date();
   const expiresAt = new Date(now.getTime() + LOCK_TTL_MS);
 
-  return prisma.$transaction(async (tx) => {
-    const previous = await tx.contentLock.findUnique({
-      where: { entityType_entityId: { entityType, entityId } },
-      select: { userId: true, acquiredAt: true, expiresAt: true, user: lockUserSelect }
-    });
+  return db.transaction(async (tx) => {
+    const previous = withHolder(await readLockRow(tx, entityType, entityId));
 
-    const row = await tx.contentLock.upsert({
-      where: { entityType_entityId: { entityType, entityId } },
+    await tx.orm.public.ContentLock.upsert({
       create: { entityType, entityId, userId: user.id, expiresAt },
       update: { userId: user.id, acquiredAt: now, expiresAt },
-      select: { userId: true, acquiredAt: true, expiresAt: true, user: lockUserSelect }
+      conflictOn: ["entityType", "entityId"]
     });
+    const row = await heldLock(tx, entityType, entityId);
 
     if (previous && previous.userId !== user.id) {
       await writeAudit(tx, context, {
@@ -1377,23 +1393,23 @@ function describeTransition(from: ContentStatus, to: ContentStatus): AuditAction
  *     A(0) B(1) C(2)   →   move C to the front
  *     UPDATE C SET position = 0    ← A is still at 0. The index refuses. Transaction dead.
  *
- * ⚠ AND FOR THE SAME REASON, COLLAPSING THIS INTO ONE `UPDATE … FROM (VALUES …)` DOES NOT WORK, however
+ * ⚠ AND FOR THE SAME REASON, COLLAPSING THIS INTO ONE `UPDATE … FROM <the ranked ids>` DOES NOT WORK, however
  * much it looks as though it should. Verified against Postgres 17 on a table carrying exactly this
  * index: a single statement that permutes the column fails with 23505 `Key ("pageId", "position")
  * already exists`, because the rows are still checked one at a time as the statement walks them. An
  * earlier version of this comment claimed the check happened at the end of the statement; it does not,
  * and that claim is what makes the one-statement version look safe. Deferring is not available either —
  * a unique INDEX cannot be deferred at all in Postgres, only a unique CONSTRAINT can, and swapping one
- * for the other would put Prisma permanently in drift.
+ * for the other would put the schema permanently in drift.
  *
  * So the negatives stay: every row is first parked in a range nothing can occupy, then brought to its
- * final position. `-1 - rank` is unique per row and can never collide with a final value, which is
- * always `>= 0`.
+ * final position. `-ordinal` (that is, `-1 - rank`) is unique per row and can never collide with a final
+ * value, which is always `>= 0`.
  *
  * WHAT DID CHANGE IS THE STATEMENT COUNT: two, not two per block. Each pass used to be a loop of
  * `updateMany` calls, so a page of twenty blocks spent forty network round trips inside one interactive
- * transaction — and Prisma closes a transaction that outlives its timeout, raising `P2028`, which
- * reaches an editor as "Something went wrong on our side". That is exactly how the people board came to
+ * transaction — and a transaction that outlives its timeout is closed (`RUNTIME.TRANSACTION_TIMEOUT`;
+ * Prisma 7's `P2028`), which reached an editor as "Something went wrong on our side". That is exactly how the people board came to
  * be unable to save an order at all (app/api/studio/people/reorder/route.ts). Two statements cost the
  * same whether a page holds three blocks or three hundred.
  *
@@ -1414,28 +1430,24 @@ function describeTransition(from: ContentStatus, to: ContentStatus): AuditAction
  * only way that happens is a concurrent delete, and that delete has already withdrawn the document.
  */
 export async function reindexPage(tx: TxClient, pageId: string): Promise<void> {
-  const page = await tx.page.findUnique({
-    where: { id: pageId },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      navLabel: true,
-      seoDescription: true,
-      seoNoIndex: true,
-      status: true,
-      publishedAt: true,
-      publishAt: true,
-      unpublishAt: true,
-      deletedAt: true
-    }
-  });
+  const page = await tx.orm.public.Page.where({ id: pageId })
+    .select(
+      "id",
+      "slug",
+      "title",
+      "navLabel",
+      "seoDescription",
+      "seoNoIndex",
+      "status",
+      "publishedAt",
+      "publishAt",
+      "unpublishAt",
+      "deletedAt"
+    )
+    .first();
   if (!page) return;
 
-  const sections = await tx.pageSection.findMany({
-    where: { pageId },
-    select: { isVisible: true, data: true }
-  });
+  const sections = await tx.orm.public.PageSection.where({ pageId }).select("isVisible", "data").all();
 
   await syncSearchDocument(tx, "page", { ...page, sections });
 }
@@ -1445,34 +1457,45 @@ export async function rewriteSectionPositions(
   pageId: string,
   orderedIds: readonly string[]
 ): Promise<void> {
-  // An empty page has nothing to renumber, and `VALUES ()` is not a statement Postgres will parse.
+  // An empty page has nothing to renumber.
   if (orderedIds.length === 0) return;
 
   /**
-   * Rebuilt per call rather than held in a variable and used twice. A `Prisma.Sql` carries its own
-   * parameter list, and reusing one across two templates makes the placeholder numbering depend on an
-   * implementation detail of how they are flattened — cheap to avoid, expensive to debug.
+   * The ids and their 0-based ranks, from ONE JSON parameter. `WITH ORDINALITY` numbers the elements in
+   * the array's own order, which is the order the editor chose; it counts from 1, hence the `- 1`.
+   * Rebuilt per statement rather than shared between the two, so neither depends on how a fragment's
+   * parameters are numbered when it is reused.
    */
   const ranks = () =>
-    Prisma.join(orderedIds.map((id, rank) => Prisma.sql`(${id}::text, ${rank}::int)`));
+    tx.raw.sql`jsonb_array_elements_text(${JSON.stringify(orderedIds)}::jsonb) WITH ORDINALITY AS v("id", "ordinal")`.returns(
+      "pg/text@1"
+    );
 
-  const parked = await tx.$executeRaw(Prisma.sql`
-    UPDATE "page_sections" AS s
-       SET "position" = -1 - v."rank"
-      FROM (VALUES ${ranks()}) AS v("id", "rank")
-     WHERE s."id" = v."id" AND s."pageId" = ${pageId}::text
-  `);
+  const parked = await tx.execute(
+    tx.raw.sql`
+      UPDATE "page_sections" AS s
+         SET "position" = (-v."ordinal")::int
+        FROM ${ranks()}
+       WHERE s."id" = v."id" AND s."pageId" = ${pageId}
+    `
+      .affectedCount()
+      .build()
+  );
 
-  if (parked !== orderedIds.length) {
+  if (parked.affectedRows !== orderedIds.length) {
     throw conflict(
       "One of the blocks in that order is not on this page any more. Reload the page and try again."
     );
   }
 
-  await tx.$executeRaw(Prisma.sql`
-    UPDATE "page_sections" AS s
-       SET "position" = v."rank"
-      FROM (VALUES ${ranks()}) AS v("id", "rank")
-     WHERE s."id" = v."id" AND s."pageId" = ${pageId}::text
-  `);
+  await tx.execute(
+    tx.raw.sql`
+      UPDATE "page_sections" AS s
+         SET "position" = (v."ordinal" - 1)::int
+        FROM ${ranks()}
+       WHERE s."id" = v."id" AND s."pageId" = ${pageId}
+    `
+      .affectedCount()
+      .build()
+  );
 }

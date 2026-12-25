@@ -1,19 +1,22 @@
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { optionalFilters } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
 import { isExternalHref, richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
-import { Prisma } from "@prisma/client";
 
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability, requireUser } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
-import { MEDIA_IMAGE_SELECT_WITH_ID } from "@/lib/media/select";
+import { db } from "@/lib/db";
+import { MEDIA_IMAGE_WITH_ID } from "@/lib/media/select";
+import type { CoeEvent } from "@/lib/models";
 import { canAccessStudio } from "@/lib/permissions";
+import { EVENT_INDEX } from "@/lib/search/reindex-queue";
 import { assertResearchAreaExists, assertVerticalWrite, requireVerticalScope } from "@/lib/verticals";
 import { parseRichText } from "@/lib/richtext";
 import {
   assertMediaAvailable,
   assertSlugAvailable,
-  binWhere,
+  binFilter,
   buildAuditContext,
   fieldProblem,
   isUniqueViolation,
@@ -28,14 +31,14 @@ import {
   publishTransition,
   requiredDateTime,
   requiredText,
-  resolveSort,
   resolveTagIds,
   screenFramingField,
   slugFromTitle,
   slugSchema,
+  sortBy,
   statusSchema,
   syncSearchDocument,
-  textSearchWhere
+  textSearch
 } from "@/lib/studio/crud";
 
 /**
@@ -192,39 +195,39 @@ const eventBodySchema = z.object({
   isFeatured: z.boolean().default(false)
 });
 
-const EVENT_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  subtitle: true,
-  summary: true,
-  body: true,
-  mode: true,
-  venue: true,
-  address: true,
-  latitude: true,
-  longitude: true,
-  onlineUrl: true,
-  startsAt: true,
-  endsAt: true,
-  registrationUrl: true,
-  registrationOpensAt: true,
-  registrationClosesAt: true,
-  capacity: true,
-  isRegistrationOpen: true,
-  coverId: true,
+const EVENT_COLUMNS = [
+  "id",
+  "slug",
+  "title",
+  "subtitle",
+  "summary",
+  "body",
+  "mode",
+  "venue",
+  "address",
+  "latitude",
+  "longitude",
+  "onlineUrl",
+  "startsAt",
+  "endsAt",
+  "registrationUrl",
+  "registrationOpensAt",
+  "registrationClosesAt",
+  "capacity",
+  "isRegistrationOpen",
+  "coverId",
   // Selected beside the cover it frames, so the created row answers with the framing it was given.
-  coverScreens: true,
-  researchAreaId: true,
-  status: true,
-  publishedAt: true,
-  isFeatured: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true
-} as const;
+  "coverScreens",
+  "researchAreaId",
+  "status",
+  "publishedAt",
+  "isFeatured",
+  "createdAt",
+  "updatedAt",
+  "deletedAt"
+] as const;
 
-type EventRow = Prisma.CoeEventGetPayload<{ select: typeof EVENT_SELECT }>;
+type EventRow = Pick<CoeEvent, (typeof EVENT_COLUMNS)[number]>;
 
 export const GET = route(async (request: Request) => {
   await requireCapability(canAccessStudio);
@@ -233,60 +236,69 @@ export const GET = route(async (request: Request) => {
   const { page, pageSize, skip, take } = pageWindow(query);
   const now = new Date();
 
-  const where: Record<string, unknown> = {
-    ...binWhere(query.bin),
-    ...(query.status === "" ? {} : { status: query.status }),
-    ...(query.mode === "" ? {} : { mode: query.mode }),
-    ...(query.featured === "" ? {} : { isFeatured: query.featured === "true" }),
-    ...(query.registration === "" ? {} : { isRegistrationOpen: query.registration === "open" }),
-    ...(query.tag === "" ? {} : { tags: { some: { tag: { slug: query.tag } } } }),
-    ...(query.when === "" ? {} : { startsAt: query.when === "upcoming" ? { gte: now } : { lt: now } }),
-    ...textSearchWhere(query.q, ["title", "subtitle", "summary", "venue"])
-  };
+  const matching = db.orm.public.CoeEvent.where(binFilter(query.bin))
+    .with(
+      optionalFilters({
+        status: query.status === "" ? undefined : query.status,
+        mode: query.mode === "" ? undefined : query.mode,
+        isFeatured: query.featured === "" ? undefined : query.featured === "true",
+        isRegistrationOpen: query.registration === "" ? undefined : query.registration === "open"
+      })
+    )
+    .with(
+      (events) =>
+        query.tag !== "" &&
+        events.where((event) => event.tags.some((link) => link.tag.some({ slug: query.tag })))
+    )
+    .with(
+      (events) =>
+        query.when !== "" &&
+        events.where((event) => (query.when === "upcoming" ? event.startsAt.gte(now) : event.startsAt.lt(now)))
+    )
+    .where(textSearch(query.q, ["title", "subtitle", "summary", "venue"]));
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.coeEvent.findMany({
-      where,
-      orderBy: resolveSort(query, SORTABLE, "startsAt"),
-      skip,
-      take,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        subtitle: true,
-        mode: true,
-        venue: true,
-        startsAt: true,
-        endsAt: true,
-        capacity: true,
-        isRegistrationOpen: true,
-        status: true,
-        publishedAt: true,
-        isFeatured: true,
-        createdAt: true,
-        updatedAt: true,
-        deletedAt: true,
+  const [rows, total] = await Promise.all([
+    matching
+      .orderBy(sortBy(query, SORTABLE, "startsAt"))
+      .offset(skip)
+      .limit(take)
+      .select(
+        "id",
+        "slug",
+        "title",
+        "subtitle",
+        "mode",
+        "venue",
+        "startsAt",
+        "endsAt",
+        "capacity",
+        "isRegistrationOpen",
+        "status",
+        "publishedAt",
+        "isFeatured",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
         // Beside the picture, so a caller of this list can resolve the framing rather than
         // drawing every framed cover unframed. `coverId` is the key `pictureFromMap` resolves by.
-        coverId: true,
-        coverScreens: true,
-        cover: { select: MEDIA_IMAGE_SELECT_WITH_ID },
-        tags: { select: { tag: { select: { id: true, name: true, slug: true } } } },
-        _count: { select: { registrations: true } }
-      }
-    }),
-    prisma.coeEvent.count({ where })
+        "coverId",
+        "coverScreens"
+      )
+      .include("cover", (cover) => cover.with(MEDIA_IMAGE_WITH_ID))
+      .include("tags", (tags) => tags.select("tagId").include("tag", (tag) => tag.select("id", "name", "slug")))
+      .include("registrations", (registrations) => registrations.count())
+      .all(),
+    matching.aggregate((events) => ({ total: events.count() })).then(({ total }) => total)
   ]);
 
   return ok(
     paginated(
-      rows.map(({ tags, _count, ...row }) => ({
+      rows.map(({ tags, registrations, ...row }) => ({
         ...row,
         tags: tags.map((link) => link.tag),
         // The number of REGISTRATIONS, not of places taken — those are the confirmed and attended ones
         // only, and the registrations screen is where that distinction is drawn and stated.
-        registrationCount: _count.registrations
+        registrationCount: registrations
       })),
       total,
       page,
@@ -314,7 +326,7 @@ export const POST = route(async (request: Request) => {
 
   assertTimeOrder(body);
   await assertSlugAvailable("event", slug);
-  await assertMediaAvailable(prisma, body.coverId, { field: "coverId", what: "cover picture" });
+  await assertMediaAvailable(db, body.coverId, { field: "coverId", what: "cover picture" });
 
   // Refused rather than defaulted: `CoeEvent` cannot store a publication date, so a SCHEDULED event would
   // never go public. `publishTransition` says so in the words the editor's own status control uses.
@@ -337,48 +349,42 @@ export const POST = route(async (request: Request) => {
         summary: "Created"
       },
       async (tx) => {
-        const row = await tx.coeEvent.create({
-          data: {
-            title: body.title,
-            slug,
-            subtitle: body.subtitle,
-            summary: body.summary,
-            body: doc === null ? Prisma.JsonNull : (doc as unknown as Prisma.InputJsonValue),
-            mode: body.mode,
-            venue: body.venue,
-            address: body.address,
-            latitude: body.latitude,
-            longitude: body.longitude,
-            onlineUrl: body.onlineUrl,
-            startsAt: body.startsAt,
-            endsAt: body.endsAt,
-            registrationUrl: body.registrationUrl,
-            registrationOpensAt: body.registrationOpensAt,
-            registrationClosesAt: body.registrationClosesAt,
-            capacity: body.capacity,
-            isRegistrationOpen: body.isRegistrationOpen,
-            coverId: body.coverId,
-            researchAreaId: body.researchAreaId ?? null,
-            /**
-             * Absent and cleared are the same answer on a CREATE — there is no stored framing to leave
-             * alone — and both mean SQL NULL. `Prisma.JsonNull` rather than a bare `null`, because on a
-             * Json column `null` means "ignore this field" and the column would take its default instead.
-             */
-            coverScreens: body.coverScreens
-              ? (body.coverScreens as unknown as Prisma.InputJsonValue)
-              : Prisma.JsonNull,
-            isFeatured: body.isFeatured,
-            status: transition.status,
-            ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {})
-          },
-          select: EVENT_SELECT
+        const row = await tx.orm.public.CoeEvent.select(...EVENT_COLUMNS).create({
+          title: body.title,
+          slug,
+          subtitle: body.subtitle,
+          summary: body.summary,
+          body: doc === null ? null : (doc as unknown as JsonValue),
+          mode: body.mode,
+          venue: body.venue,
+          address: body.address,
+          latitude: body.latitude,
+          longitude: body.longitude,
+          onlineUrl: body.onlineUrl,
+          startsAt: body.startsAt,
+          endsAt: body.endsAt,
+          registrationUrl: body.registrationUrl,
+          registrationOpensAt: body.registrationOpensAt,
+          registrationClosesAt: body.registrationClosesAt,
+          capacity: body.capacity,
+          isRegistrationOpen: body.isRegistrationOpen,
+          coverId: body.coverId,
+          researchAreaId: body.researchAreaId ?? null,
+          /**
+           * Absent and cleared are the same answer on a CREATE — there is no stored framing to leave
+           * alone — and both are SQL NULL.
+           */
+          coverScreens: body.coverScreens ? (body.coverScreens as unknown as JsonValue) : null,
+          isFeatured: body.isFeatured,
+          status: transition.status,
+          ...(transition.publishedAt ? { publishedAt: transition.publishedAt } : {})
         });
 
         if (body.agenda.length > 0) {
-          await tx.eventAgendaItem.createMany({
-            // The array order IS the order. Nothing on screen carries a position number, so deriving it
-            // from the list is the only reading that cannot disagree with what the organiser sees.
-            data: body.agenda.map((item, index) => ({
+          // The array order IS the order. Nothing on screen carries a position number, so deriving it
+          // from the list is the only reading that cannot disagree with what the organiser sees.
+          await tx.orm.public.EventAgendaItem.createAndCount(
+            body.agenda.map((item, index) => ({
               eventId: row.id,
               title: item.title,
               detail: item.detail,
@@ -387,64 +393,47 @@ export const POST = route(async (request: Request) => {
               endsAt: item.endsAt,
               position: index
             }))
-          });
+          );
         }
 
         if (speakerIds.length > 0) {
-          await tx.eventSpeaker.createMany({
-            data: speakerIds.map((personId, index) => ({ eventId: row.id, personId, position: index })),
-            skipDuplicates: true
-          });
+          await tx.orm.public.EventSpeaker.createAndCount(
+            speakerIds.map((personId, index) => ({ eventId: row.id, personId, position: index })),
+            { onConflict: "skip" }
+          );
         }
 
         if (assetIds.length > 0) {
           // The framing travels with the picture it frames, so an event created with a row already framed
-          // keeps it. `Prisma.JsonNull` for a row nobody framed, for the reason given on `coverScreens`.
+          // keeps it, and a row nobody framed is SQL NULL, as `coverScreens` is.
           // `as const` so each pair infers as a TUPLE rather than an array of the union of its two
           // members, which is what `new Map` needs to see.
           const framings = new Map(
             (body.galleryScreens ?? []).map((entry) => [entry.assetId, entry.screens ?? null] as const)
           );
-          await tx.eventMedia.createMany({
-            data: assetIds.map((assetId, index) => {
+          await tx.orm.public.EventMedia.createAndCount(
+            assetIds.map((assetId, index) => {
               const screens = framings.get(assetId) ?? null;
               return {
                 eventId: row.id,
                 assetId,
                 position: index,
-                assetScreens: screens ? (screens as unknown as Prisma.InputJsonValue) : Prisma.JsonNull
+                assetScreens: screens ? (screens as unknown as JsonValue) : null
               };
             }),
-            skipDuplicates: true
-          });
+            { onConflict: "skip" }
+          );
         }
 
         const tagIds = await resolveTagIds(tx, body.tags);
         if (tagIds.length > 0) {
-          await tx.eventTag.createMany({
-            data: tagIds.map((tagId) => ({ eventId: row.id, tagId })),
-            skipDuplicates: true
-          });
+          await tx.orm.public.EventTag.createAndCount(
+            tagIds.map((tagId) => ({ eventId: row.id, tagId })),
+            { onConflict: "skip" }
+          );
         }
 
-        const indexable = await tx.coeEvent.findUnique({
-          where: { id: row.id },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            subtitle: true,
-            summary: true,
-            body: true,
-            mode: true,
-            venue: true,
-            address: true,
-            status: true,
-            publishedAt: true,
-            deletedAt: true,
-            tags: { select: { tag: { select: { name: true } } } }
-          }
-        });
+        const indexable = await tx.orm.public.CoeEvent.where({ id: row.id }).with(EVENT_INDEX).first();
         if (indexable) await syncSearchDocument(tx, "event", indexable);
 
         return row;
@@ -489,10 +478,10 @@ function assertTimeOrder(values: {
 async function livePersonIds(ids: readonly string[]): Promise<string[]> {
   const wanted = [...new Set(ids.filter((id) => id.length > 0))];
   if (wanted.length === 0) return [];
-  const rows = await prisma.person.findMany({
-    where: { id: { in: wanted }, deletedAt: null },
-    select: { id: true }
-  });
+  const rows = await db.orm.public.Person.where((person) => person.id.in(wanted))
+    .where({ deletedAt: null })
+    .select("id")
+    .all();
   const live = new Set(rows.map((row) => row.id));
   return wanted.filter((id) => live.has(id));
 }
@@ -501,10 +490,10 @@ async function livePersonIds(ids: readonly string[]): Promise<string[]> {
 async function liveAssetIds(ids: readonly string[]): Promise<string[]> {
   const wanted = [...new Set(ids.filter((id) => id.length > 0))];
   if (wanted.length === 0) return [];
-  const rows = await prisma.mediaAsset.findMany({
-    where: { id: { in: wanted }, deletedAt: null },
-    select: { id: true }
-  });
+  const rows = await db.orm.public.MediaAsset.where((asset) => asset.id.in(wanted))
+    .where({ deletedAt: null })
+    .select("id")
+    .all();
   const live = new Set(rows.map((row) => row.id));
   return wanted.filter((id) => live.has(id));
 }

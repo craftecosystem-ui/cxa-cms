@@ -4,10 +4,10 @@ import { countStatements, dataStatements } from "./query-counter";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 
-import { Prisma } from "@prisma/client";
+import { all } from "@prisma/orm-postgres/orm-client";
 
 import { writeAuditMany, type AuditInput, type TxClient } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { applyRegistrationBatch, applyRegistrationStates } from "@/lib/events/registration-writes";
 import { resolveTagIds } from "@/lib/studio/crud";
 import {
@@ -19,6 +19,7 @@ import {
 } from "@/lib/studio/distinct-values";
 import { replaceEventMedia, replaceEventSpeakers, replaceGalleryItems, writeMenus } from "@/lib/studio/ordered-links";
 import { freeFileSlug } from "@/lib/studio/slugs";
+import { startsWith } from "@/lib/sql";
 
 /**
  * QUERY-COUNT REGRESSION TESTS for the write paths that used to issue a statement per row, and for the
@@ -44,12 +45,27 @@ const CONTEXT = { actor: null, ipAddress: "198.51.100.7", userAgent: "query-coun
  * read back as `null` through Prisma, so only the database can tell them apart.
  */
 async function jsonbKinds(table: "gallery_items" | "event_media", parentId: string) {
-  const kind = Prisma.sql`CASE WHEN "assetScreens" IS NULL THEN 'SQL NULL' ELSE jsonb_typeof("assetScreens") END`;
-  const rows = await prisma.$queryRaw<{ assetId: string; kind: string | null }[]>(
+  const kind = { codecId: "pg/text@1", nullable: true } as const;
+  const rows: { assetId: string; kind: string | null }[] =
     table === "gallery_items"
-      ? Prisma.sql`SELECT "assetId", ${kind} AS kind FROM "gallery_items" WHERE "albumId" = ${parentId}`
-      : Prisma.sql`SELECT "assetId", ${kind} AS kind FROM "event_media" WHERE "eventId" = ${parentId}`
-  );
+      ? await db.query(
+          db.raw.sql`
+            SELECT "assetId", CASE WHEN "assetScreens" IS NULL THEN 'SQL NULL' ELSE jsonb_typeof("assetScreens") END AS "kind"
+              FROM "gallery_items"
+             WHERE "albumId" = ${parentId}
+          `
+            .returnsRow({ assetId: db.sql.public.gallery_items.columns.assetId, kind })
+            .build()
+        )
+      : await db.query(
+          db.raw.sql`
+            SELECT "assetId", CASE WHEN "assetScreens" IS NULL THEN 'SQL NULL' ELSE jsonb_typeof("assetScreens") END AS "kind"
+              FROM "event_media"
+             WHERE "eventId" = ${parentId}
+          `
+            .returnsRow({ assetId: db.sql.public.event_media.columns.assetId, kind })
+            .build()
+        );
   return new Map(rows.map((row) => [row.assetId, row.kind]));
 }
 
@@ -59,12 +75,30 @@ class RollBack extends Error {}
 /** Run `work` inside a transaction that is always rolled back. */
 async function inRolledBackTransaction(work: (tx: TxClient) => Promise<void>): Promise<void> {
   await assert.rejects(
-    prisma.$transaction(async (tx) => {
+    db.transaction(async (tx) => {
       await work(tx);
       throw new RollBack();
     }),
     RollBack
   );
+}
+
+/**
+ * What Prisma 7's `findMany({ distinct, orderBy, take })` did with the rows it read: it fetched EVERY row
+ * matching the filter, in order, kept the first row of each value and only then applied `take`. The rows
+ * here are read in that order with one selected column, so this is that de-duplication, done the same way.
+ */
+function inMemoryDistinct<Row extends Record<string, unknown>>(rows: readonly Row[], take: number): Row[] {
+  const seen = new Set<unknown>();
+  const kept: Row[] = [];
+  for (const row of rows) {
+    const value = Object.values(row)[0];
+    if (seen.has(value)) continue;
+    seen.add(value);
+    kept.push(row);
+    if (kept.length === take) break;
+  }
+  return kept;
 }
 
 const assetIds: string[] = [];
@@ -75,49 +109,49 @@ let eventId = "";
 describe("query counts", { skip }, () => {
   before(async () => {
     for (let index = 0; index < 12; index += 1) {
-      const asset = await prisma.mediaAsset.create({
-        data: {
-          kind: "IMAGE",
-          objectKey: `${RUN}/picture-${index}.jpg`,
-          fileName: `picture-${index}.jpg`,
-          mimeType: "image/jpeg",
-          byteSize: 1
-        },
-        select: { id: true }
+      const asset = await db.orm.public.MediaAsset.select("id").create({
+        kind: "IMAGE",
+        objectKey: `${RUN}/picture-${index}.jpg`,
+        fileName: `picture-${index}.jpg`,
+        mimeType: "image/jpeg",
+        byteSize: 1
       });
       assetIds.push(asset.id);
     }
     for (let index = 0; index < 6; index += 1) {
-      const person = await prisma.person.create({
-        data: { slug: `${RUN}-person-${index}`, name: `Person ${index}`, kind: "FACULTY" },
-        select: { id: true }
+      const person = await db.orm.public.Person.select("id").create({
+        slug: `${RUN}-person-${index}`,
+        name: `Person ${index}`,
+        kind: "FACULTY"
       });
       personIds.push(person.id);
     }
-    albumId = (await prisma.galleryAlbum.create({ data: { slug: `${RUN}-album`, title: "Album" } })).id;
+    albumId = (await db.orm.public.GalleryAlbum.select("id").create({ slug: `${RUN}-album`, title: "Album" })).id;
     eventId = (
-      await prisma.coeEvent.create({ data: { slug: `${RUN}-event`, title: "Event", startsAt: new Date() } })
+      await db.orm.public.CoeEvent.select("id").create({ slug: `${RUN}-event`, title: "Event", startsAt: new Date() })
     ).id;
   });
 
   after(async () => {
-    const registrationIds = (
-      await prisma.eventRegistration.findMany({ where: { eventId }, select: { id: true } })
-    ).map((row) => row.id);
-    await prisma.auditLog.deleteMany({ where: { entityType: "EventRegistration", entityId: { in: registrationIds } } });
+    const registrationIds = (await db.orm.public.EventRegistration.where({ eventId }).select("id").all()).map(
+      (row) => row.id
+    );
+    await db.orm.public.AuditLog.where({ entityType: "EventRegistration" })
+      .where((log) => log.entityId.in(registrationIds))
+      .deleteAndCount();
     // Cascades take the album's items, the event's speakers, pictures and registrations.
-    await prisma.galleryAlbum.deleteMany({ where: { id: albumId } });
-    await prisma.coeEvent.deleteMany({ where: { id: eventId } });
-    await prisma.person.deleteMany({ where: { id: { in: personIds } } });
-    await prisma.mediaAsset.deleteMany({ where: { id: { in: assetIds } } });
-    await prisma.tag.deleteMany({ where: { slug: { startsWith: RUN } } });
-    await prisma.fileAsset.deleteMany({ where: { slug: { startsWith: RUN } } });
+    await db.orm.public.GalleryAlbum.where({ id: albumId }).deleteAndCount();
+    await db.orm.public.CoeEvent.where({ id: eventId }).deleteAndCount();
+    await db.orm.public.Person.where((person) => person.id.in(personIds)).deleteAndCount();
+    await db.orm.public.MediaAsset.where((asset) => asset.id.in(assetIds)).deleteAndCount();
+    await db.orm.public.Tag.where((tag) => tag.slug.like(startsWith(RUN))).deleteAndCount();
+    await db.orm.public.FileAsset.where((file) => file.slug.like(startsWith(RUN))).deleteAndCount();
   });
 
   // ── Tags ──────────────────────────────────────────────────────────────────────────────────────
 
   it("resolves any number of tags in two statements, keeping an existing tag's name and the order given", async () => {
-    const existing = await prisma.tag.create({ data: { slug: `${RUN}-handloom`, name: `${RUN} Handloom` } });
+    const existing = await db.orm.public.Tag.create({ slug: `${RUN}-handloom`, name: `${RUN} Handloom` });
 
     const names = [
       `${RUN} Zari`,
@@ -132,12 +166,10 @@ describe("query counts", { skip }, () => {
       `${RUN} Sozni`
     ];
 
-    const { result: ids, statements } = await countStatements(() =>
-      prisma.$transaction((tx) => resolveTagIds(tx, names))
-    );
+    const { result: ids, statements } = await countStatements(() => db.transaction((tx) => resolveTagIds(tx, names)));
     assert.equal(dataStatements(statements).length, 2, statements.join("\n"));
 
-    const rows = await prisma.tag.findMany({ where: { id: { in: ids } }, select: { id: true, slug: true, name: true } });
+    const rows = await db.orm.public.Tag.where((tag) => tag.id.in(ids)).select("id", "slug", "name").all();
     const byId = new Map(rows.map((row) => [row.id, row]));
     assert.deepEqual(
       ids.map((id) => byId.get(id)?.slug),
@@ -146,9 +178,9 @@ describe("query counts", { skip }, () => {
     assert.equal(byId.get(existing.id)?.name, `${RUN} Handloom`, "an existing tag keeps the first spelling anybody used");
     assert.equal(byId.get(ids[0] ?? "")?.name, `${RUN} Zari`, "a new tag takes the first spelling in the list");
 
-    const single = await countStatements(() => prisma.$transaction((tx) => resolveTagIds(tx, [`${RUN} Single`])));
+    const single = await countStatements(() => db.transaction((tx) => resolveTagIds(tx, [`${RUN} Single`])));
     assert.equal(dataStatements(single.statements).length, 2);
-    const none = await countStatements(() => prisma.$transaction((tx) => resolveTagIds(tx, ["  ", "!!"])));
+    const none = await countStatements(() => db.transaction((tx) => resolveTagIds(tx, ["  ", "!!"])));
     assert.equal(dataStatements(none.statements).length, 0);
   });
 
@@ -156,12 +188,10 @@ describe("query counts", { skip }, () => {
 
   it("writes an album's pictures in three statements, keeping a framing the request did not mention", async () => {
     const [first, second, ...rest] = assetIds as [string, string, ...string[]];
-    await prisma.galleryItem.createMany({
-      data: [
-        { albumId, assetId: first, position: 5, caption: "old", assetScreens: { sm: { x: 1 } } },
-        { albumId, assetId: second, position: 6, caption: "gone" }
-      ]
-    });
+    await db.orm.public.GalleryItem.createAndCount([
+      { albumId, assetId: first, position: 5, caption: "old", assetScreens: { sm: { x: 1 } } },
+      { albumId, assetId: second, position: 6, caption: "gone" }
+    ]);
 
     const items = [first, ...rest].map((assetId, index) => ({
       assetId,
@@ -172,12 +202,12 @@ describe("query counts", { skip }, () => {
       ...(index === 0 ? {} : { assetScreens: null })
     }));
 
-    const { statements } = await countStatements(() =>
-      prisma.$transaction((tx) => replaceGalleryItems(tx, albumId, items))
-    );
+    const { statements } = await countStatements(() => db.transaction((tx) => replaceGalleryItems(tx, albumId, items)));
     assert.equal(dataStatements(statements).length, 3, statements.join("\n"));
 
-    const stored = await prisma.galleryItem.findMany({ where: { albumId }, orderBy: { position: "asc" } });
+    const stored = await db.orm.public.GalleryItem.where({ albumId })
+      .orderBy((item) => item.position.asc())
+      .all();
     assert.deepEqual(
       stored.map((row) => [row.assetId, row.position, row.caption, row.presentation]),
       items.map((item, index) => [item.assetId, index, item.caption, item.presentation])
@@ -193,42 +223,41 @@ describe("query counts", { skip }, () => {
       tourEntry: index === 0 ? "scene-1" : null,
       assetScreens: assetId === first ? null : { md: { y: index } }
     }));
-    const again = await countStatements(() =>
-      prisma.$transaction((tx) => replaceGalleryItems(tx, albumId, reordered))
-    );
+    const again = await countStatements(() => db.transaction((tx) => replaceGalleryItems(tx, albumId, reordered)));
     assert.equal(dataStatements(again.statements).length, 3);
-    const after = await prisma.galleryItem.findMany({ where: { albumId }, orderBy: { position: "asc" } });
+    const after = await db.orm.public.GalleryItem.where({ albumId })
+      .orderBy((item) => item.position.asc())
+      .all();
     assert.deepEqual(
       after.map((row) => [row.assetId, row.position, row.tourEntry, row.assetScreens]),
       reordered.map((item, index) => [item.assetId, index, item.tourEntry, item.assetScreens])
     );
-    // The first row existed already, so its clear went through the UPDATE: JSON null, as createMany writes
-    // a cleared framing on a new row — never SQL NULL.
+    // The first row existed already, so its clear went through the UPDATE: JSON null, as the UPDATE also
+    // leaves a cleared framing on a row it has just inserted — never SQL NULL.
     assert.equal((await jsonbKinds("gallery_items", albumId)).get(first), "null", "a cleared framing is JSON null");
 
-    const cleared = await countStatements(() => prisma.$transaction((tx) => replaceGalleryItems(tx, albumId, [])));
+    const cleared = await countStatements(() => db.transaction((tx) => replaceGalleryItems(tx, albumId, [])));
     assert.equal(dataStatements(cleared.statements).length, 1);
-    assert.equal(await prisma.galleryItem.count({ where: { albumId } }), 0);
+    const { left } = await db.orm.public.GalleryItem.where({ albumId }).aggregate((items) => ({ left: items.count() }));
+    assert.equal(left, 0);
   });
 
   // ── Event speakers and pictures ───────────────────────────────────────────────────────────────
 
   it("writes an event's speakers in three statements and keeps the role of anybody who stays", async () => {
     const [kept, dropped] = personIds as [string, string];
-    await prisma.eventSpeaker.createMany({
-      data: [
-        { eventId, personId: kept, role: "Chair", position: 0 },
-        { eventId, personId: dropped, role: "Panel", position: 1 }
-      ]
-    });
+    await db.orm.public.EventSpeaker.createAndCount([
+      { eventId, personId: kept, role: "Chair", position: 0 },
+      { eventId, personId: dropped, role: "Panel", position: 1 }
+    ]);
     const order = [...personIds.slice(2), kept];
 
-    const { statements } = await countStatements(() =>
-      prisma.$transaction((tx) => replaceEventSpeakers(tx, eventId, order))
-    );
+    const { statements } = await countStatements(() => db.transaction((tx) => replaceEventSpeakers(tx, eventId, order)));
     assert.equal(dataStatements(statements).length, 3, statements.join("\n"));
 
-    const stored = await prisma.eventSpeaker.findMany({ where: { eventId }, orderBy: { position: "asc" } });
+    const stored = await db.orm.public.EventSpeaker.where({ eventId })
+      .orderBy((speaker) => speaker.position.asc())
+      .all();
     assert.deepEqual(
       stored.map((row) => [row.personId, row.position]),
       order.map((personId, index) => [personId, index])
@@ -239,33 +268,33 @@ describe("query counts", { skip }, () => {
 
   it("writes an event's pictures in three statements, framing only when the request speaks about framing", async () => {
     const [a, b, c, d] = assetIds as [string, string, string, string];
-    await prisma.eventMedia.createMany({
-      data: [{ eventId, assetId: a, position: 3, caption: "kept caption", assetScreens: { lg: { z: 1 } } }]
-    });
+    await db.orm.public.EventMedia.createAndCount([
+      { eventId, assetId: a, position: 3, caption: "kept caption", assetScreens: { lg: { z: 1 } } }
+    ]);
 
     // No framing list: positions only, the stored framing untouched.
-    const silent = await countStatements(() =>
-      prisma.$transaction((tx) => replaceEventMedia(tx, eventId, [b, a, c], undefined))
-    );
+    const silent = await countStatements(() => db.transaction((tx) => replaceEventMedia(tx, eventId, [b, a, c], undefined)));
     assert.equal(dataStatements(silent.statements).length, 3, silent.statements.join("\n"));
-    let stored = await prisma.eventMedia.findMany({ where: { eventId }, orderBy: { position: "asc" } });
+    let stored = await db.orm.public.EventMedia.where({ eventId })
+      .orderBy((picture) => picture.position.asc())
+      .all();
     assert.deepEqual(stored.map((row) => [row.assetId, row.position]), [[b, 0], [a, 1], [c, 2]]);
     assert.deepEqual(stored.find((row) => row.assetId === a)?.assetScreens, { lg: { z: 1 } });
     assert.equal(stored.find((row) => row.assetId === a)?.caption, "kept caption");
 
     // A framing list: named pictures framed, every other listed picture cleared.
     const framed = await countStatements(() =>
-      prisma.$transaction((tx) =>
-        replaceEventMedia(tx, eventId, [d, a, b], [{ assetId: d, screens: { sm: { q: 2 } } }])
-      )
+      db.transaction((tx) => replaceEventMedia(tx, eventId, [d, a, b], [{ assetId: d, screens: { sm: { q: 2 } } }]))
     );
     assert.equal(dataStatements(framed.statements).length, 3);
-    stored = await prisma.eventMedia.findMany({ where: { eventId }, orderBy: { position: "asc" } });
+    stored = await db.orm.public.EventMedia.where({ eventId })
+      .orderBy((picture) => picture.position.asc())
+      .all();
     assert.deepEqual(
       stored.map((row) => [row.assetId, row.position, row.assetScreens]),
       [[d, 0, { sm: { q: 2 } }], [a, 1, null], [b, 2, null]]
     );
-    // a and b were already listed, so the UPDATE cleared them: JSON null, the value createMany writes.
+    // a and b were already listed, so the UPDATE cleared them: JSON null, as on a newly listed picture.
     const kinds = await jsonbKinds("event_media", eventId);
     assert.deepEqual([kinds.get(d), kinds.get(a), kinds.get(b)], ["object", "null", "null"]);
   });
@@ -285,12 +314,12 @@ describe("query counts", { skip }, () => {
     };
 
     await inRolledBackTransaction(async (tx) => {
-      await tx.navigationItem.deleteMany({});
+      await tx.orm.public.NavigationItem.where(all()).deleteAndCount();
       const { result: written, statements } = await countStatements(() => writeMenus(tx, locations));
       assert.equal(dataStatements(statements).length, 2, statements.join("\n"));
       assert.equal(written, 11);
 
-      const rows = await tx.navigationItem.findMany({ orderBy: [{ location: "asc" }, { position: "asc" }] });
+      const rows = await tx.orm.public.NavigationItem.orderBy([(item) => item.location.asc(), (item) => item.position.asc()]).all();
       const byId = new Map(rows.map((row) => [row.id, row]));
       const shape = rows
         .filter((row) => row.parentId !== null)
@@ -323,10 +352,9 @@ describe("query counts", { skip }, () => {
     await inRolledBackTransaction(async (tx) => {
       const { statements } = await countStatements(() => writeAuditMany(tx, CONTEXT, entries));
       assert.equal(statements.length, 1);
-      const rows = await tx.auditLog.findMany({
-        where: { entityType: `${RUN}-entity` },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }]
-      });
+      const rows = await tx.orm.public.AuditLog.where({ entityType: `${RUN}-entity` })
+        .orderBy([(log) => log.createdAt.asc(), (log) => log.id.asc()])
+        .all();
       assert.deepEqual(rows.map((row) => row.entityId), entries.map((entry) => entry.entityId));
       assert.equal(rows[0]?.ipAddress, "198.51.100.7");
       const none = await countStatements(() => writeAuditMany(tx, CONTEXT, []));
@@ -337,19 +365,19 @@ describe("query counts", { skip }, () => {
   // ── Registrations ─────────────────────────────────────────────────────────────────────────────
 
   async function registrations(count: number, prefix: string, forEvent: string = eventId): Promise<string[]> {
-    await prisma.eventRegistration.createMany({
-      data: Array.from({ length: count }, (_, index) => ({
+    await db.orm.public.EventRegistration.createAndCount(
+      Array.from({ length: count }, (_, index) => ({
         eventId: forEvent,
         name: `${prefix} ${index}`,
         email: `${RUN}-${prefix}-${index}@example.invalid`
       }))
-    });
+    );
     return (
-      await prisma.eventRegistration.findMany({
-        where: { eventId: forEvent, email: { startsWith: `${RUN}-${prefix}-` } },
-        orderBy: { email: "asc" },
-        select: { id: true }
-      })
+      await db.orm.public.EventRegistration.where({ eventId: forEvent })
+        .where((registration) => registration.email.like(startsWith(`${RUN}-${prefix}-`)))
+        .orderBy((registration) => registration.email.asc())
+        .select("id")
+        .all()
     ).map((row) => row.id);
   }
 
@@ -372,15 +400,17 @@ describe("query counts", { skip }, () => {
     assert.equal(many.result.changed, 30);
     assert.equal(many.result.placesTaken, 33);
 
-    const moved = await prisma.eventRegistration.count({ where: { id: { in: large }, state: "CONFIRMED" } });
+    const { moved } = await db.orm.public.EventRegistration.where({ state: "CONFIRMED" })
+      .where((registration) => registration.id.in(large))
+      .aggregate((rows) => ({ moved: rows.count() }));
     assert.equal(moved, 30);
 
     // One audit entry per person, in the order walked, each with the running count of places.
-    const audit = await prisma.auditLog.findMany({
-      where: { entityType: "EventRegistration", entityId: { in: large } },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { entityId: true, after: true }
-    });
+    const audit = await db.orm.public.AuditLog.where({ entityType: "EventRegistration" })
+      .where((log) => log.entityId.in(large))
+      .orderBy([(log) => log.createdAt.asc(), (log) => log.id.asc()])
+      .select("entityId", "after")
+      .all();
     assert.deepEqual(audit.map((row) => row.entityId), large);
     assert.deepEqual(
       audit.map((row) => (row.after as { placesTakenAfter: number }).placesTakenAfter),
@@ -407,23 +437,30 @@ describe("query counts", { skip }, () => {
     assert.equal(dataStatements(few.statements).length, dataStatements(many.statements).length);
     assert.equal(dataStatements(many.statements).length, 6, many.statements.join("\n"));
     assert.equal(many.result.changed, 20);
-    assert.equal(await prisma.auditLog.count({ where: { entityType: "EventRegistration", entityId: { in: large } } }), 20);
+    const { entries } = await db.orm.public.AuditLog.where({ entityType: "EventRegistration" })
+      .where((log) => log.entityId.in(large))
+      .aggregate((logs) => ({ entries: logs.count() }));
+    assert.equal(entries, 20);
   });
 
   /** A separate event with a place limit, so the places already taken are known exactly; removed after. */
   async function withCapacityEvent(capacity: number, work: (event: { id: string; title: string; capacity: number }) => Promise<void>) {
-    const created = await prisma.coeEvent.create({
-      data: { slug: `${RUN}-capped-${capacity}-${Date.now().toString(36)}`, title: "Capped event", startsAt: new Date(), capacity },
-      select: { id: true, title: true }
+    const created = await db.orm.public.CoeEvent.select("id", "title").create({
+      slug: `${RUN}-capped-${capacity}-${Date.now().toString(36)}`,
+      title: "Capped event",
+      startsAt: new Date(),
+      capacity
     });
     try {
       await work({ ...created, capacity });
     } finally {
-      const ids = (await prisma.eventRegistration.findMany({ where: { eventId: created.id }, select: { id: true } })).map(
+      const ids = (await db.orm.public.EventRegistration.where({ eventId: created.id }).select("id").all()).map(
         (row) => row.id
       );
-      await prisma.auditLog.deleteMany({ where: { entityType: "EventRegistration", entityId: { in: ids } } });
-      await prisma.coeEvent.deleteMany({ where: { id: created.id } });
+      await db.orm.public.AuditLog.where({ entityType: "EventRegistration" })
+        .where((log) => log.entityId.in(ids))
+        .deleteAndCount();
+      await db.orm.public.CoeEvent.where({ id: created.id }).deleteAndCount();
     }
   }
 
@@ -442,12 +479,14 @@ describe("query counts", { skip }, () => {
       assert.deepEqual(refused.result.failed.map((row) => row.id), ids.slice(3), "the rows past the limit, in order");
       assert.match(refused.result.failed[0]?.message ?? "", /3 of the 3 places are taken/);
       assert.deepEqual(refused.result.warnings, []);
-      const confirmed = await prisma.eventRegistration.findMany({
-        where: { eventId: event.id, state: "CONFIRMED" },
-        select: { id: true }
-      });
+      const confirmed = await db.orm.public.EventRegistration.where({ eventId: event.id, state: "CONFIRMED" })
+        .select("id")
+        .all();
       assert.deepEqual(confirmed.map((row) => row.id).sort(), ids.slice(0, 3).sort());
-      assert.equal(await prisma.auditLog.count({ where: { entityType: "EventRegistration", entityId: { in: ids.slice(3) } } }), 0);
+      const { refusedEntries } = await db.orm.public.AuditLog.where({ entityType: "EventRegistration" })
+        .where((log) => log.entityId.in(ids.slice(3)))
+        .aggregate((logs) => ({ refusedEntries: logs.count() }));
+      assert.equal(refusedEntries, 0);
 
       // Going over on purpose: both remaining rows move, and the result and the audit say so.
       const allowed = await countStatements(() =>
@@ -458,11 +497,11 @@ describe("query counts", { skip }, () => {
       assert.equal(allowed.result.placesTaken, 5);
       assert.equal(allowed.result.overCapacity, true);
       assert.match(allowed.result.warnings.join(" "), /5 places taken against a limit of 3/);
-      const audit = await prisma.auditLog.findMany({
-        where: { entityType: "EventRegistration", entityId: { in: ids.slice(3) } },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { after: true }
-      });
+      const audit = await db.orm.public.AuditLog.where({ entityType: "EventRegistration" })
+        .where((log) => log.entityId.in(ids.slice(3)))
+        .orderBy([(log) => log.createdAt.asc(), (log) => log.id.asc()])
+        .select("after")
+        .all();
       assert.deepEqual(
         audit.map((row) => {
           const after = row.after as { overCapacityAllowed: boolean; placesTakenAfter: number };
@@ -476,6 +515,12 @@ describe("query counts", { skip }, () => {
     });
   });
 
+  async function confirmedCount(forEvent: string): Promise<number> {
+    const { confirmed } = await db.orm.public.EventRegistration.where({ eventId: forEvent, state: "CONFIRMED" })
+      .aggregate((rows) => ({ confirmed: rows.count() }));
+    return confirmed;
+  }
+
   it("refuses a whole set that would go over the place limit, and moves it when going over is confirmed", async () => {
     await withCapacityEvent(2, async (event) => {
       const ids = await registrations(3, "cap-set", event.id);
@@ -485,8 +530,11 @@ describe("query counts", { skip }, () => {
         applyRegistrationStates({ ...input, allowOverCapacity: false }),
         /has 2 places and 0 are taken\. This would make it 3 — 1 over the limit/
       );
-      assert.equal(await prisma.eventRegistration.count({ where: { eventId: event.id, state: "CONFIRMED" } }), 0, "nothing moved");
-      assert.equal(await prisma.auditLog.count({ where: { entityType: "EventRegistration", entityId: { in: ids } } }), 0);
+      assert.equal(await confirmedCount(event.id), 0, "nothing moved");
+      const { entries } = await db.orm.public.AuditLog.where({ entityType: "EventRegistration" })
+        .where((log) => log.entityId.in(ids))
+        .aggregate((logs) => ({ entries: logs.count() }));
+      assert.equal(entries, 0);
 
       const over = await countStatements(() => applyRegistrationStates({ ...input, allowOverCapacity: true }));
       // The same six statements as any set move: lock, the limit, the rows, the count, one UPDATE, one audit.
@@ -495,7 +543,7 @@ describe("query counts", { skip }, () => {
       assert.equal(over.result.placesTaken, 3);
       assert.equal(over.result.overCapacity, true);
       assert.match(over.result.warnings.join(" "), /3 places taken against a limit of 2/);
-      assert.equal(await prisma.eventRegistration.count({ where: { eventId: event.id, state: "CONFIRMED" } }), 3);
+      assert.equal(await confirmedCount(event.id), 3);
     });
   });
 
@@ -503,9 +551,7 @@ describe("query counts", { skip }, () => {
 
   it("finds a free file address in one statement however many are taken", async () => {
     const base = `${RUN}-annual-report`;
-    await prisma.fileAsset.createMany({
-      data: [base, `${base}-2`, `${base}-3`, `${base}-5`].map((slug) => ({ slug, title: slug }))
-    });
+    await db.orm.public.FileAsset.createAndCount([base, `${base}-2`, `${base}-3`, `${base}-5`].map((slug) => ({ slug, title: slug })));
     const { result, statements } = await countStatements(() => freeFileSlug(`${RUN} Annual Report`));
     assert.equal(result, `${base}-4`);
     assert.equal(statements.length, 1);
@@ -522,49 +568,45 @@ describe("query counts", { skip }, () => {
     // "0000-" to sort ahead of anything else in the database, so the cap cannot push them out of view.
     const value = (name: string) => `0000-${RUN}-${name}`;
     const gone = new Date();
-    await prisma.auditLog.createMany({
-      data: ["Zeta", "Alpha", "Alpha", "Mid", "Mid", "Mid"].map((type, index) => ({
-        action: "UPDATE",
+    await db.orm.public.AuditLog.createAndCount(
+      ["Zeta", "Alpha", "Alpha", "Mid", "Mid", "Mid"].map((type, index) => ({
+        action: "UPDATE" as const,
         entityType: value(type),
         entityId: `${RUN}-${index}`
       }))
-    });
-    await prisma.contactSubmission.createMany({
-      data: [
+    );
+    await db.orm.public.ContactSubmission.createAndCount(
+      [
         { formKey: value("b") },
         { formKey: value("b") },
         { formKey: value("a") },
         { formKey: value("0"), deletedAt: gone }
       ].map((row, index) => ({ ...row, name: `${RUN} ${index}`, email: `${RUN}-${index}@example.invalid`, message: "Hello" }))
-    });
-    await prisma.fileAsset.createMany({
-      data: [value("b"), value("a"), value("a"), null].map((category, index) => ({
+    );
+    await db.orm.public.FileAsset.createAndCount(
+      [value("b"), value("a"), value("a"), null].map((category, index) => ({
         slug: `${RUN}-filter-file-${index}`,
         title: `File ${index}`,
         category
       }))
-    });
-    await prisma.fileAsset.create({
-      data: { slug: `${RUN}-filter-file-gone`, title: "Gone", category: value("0"), deletedAt: gone }
-    });
-    await prisma.galleryAlbum.createMany({
-      data: [value("b"), value("a"), value("b"), null].map((category, index) => ({
+    );
+    await db.orm.public.FileAsset.create({ slug: `${RUN}-filter-file-gone`, title: "Gone", category: value("0"), deletedAt: gone });
+    await db.orm.public.GalleryAlbum.createAndCount(
+      [value("b"), value("a"), value("b"), null].map((category, index) => ({
         slug: `${RUN}-filter-album-${index}`,
         title: `Album ${index}`,
         category
       }))
-    });
-    await prisma.galleryAlbum.create({
-      data: { slug: `${RUN}-filter-album-gone`, title: "Gone", category: value("0"), deletedAt: gone }
-    });
-    await prisma.publication.createMany({
-      data: [
+    );
+    await db.orm.public.GalleryAlbum.create({ slug: `${RUN}-filter-album-gone`, title: "Gone", category: value("0"), deletedAt: gone });
+    await db.orm.public.Publication.createAndCount(
+      [
         { year: 9998 },
         { year: 9999 },
         { year: 9999 },
         { year: 10000, deletedAt: gone }
       ].map((row, index) => ({ ...row, slug: `${RUN}-filter-pub-${index}`, kind: "BOOK" as const, title: `Book ${index}`, authorLine: "A. Author" }))
-    });
+    );
 
     // What each filter must open with: duplicates collapsed, NULL and the recycle bin left out, in order.
     const leading: Record<string, unknown[]> = {
@@ -576,60 +618,68 @@ describe("query counts", { skip }, () => {
     };
 
     try {
+      // `old` is each read as Prisma 7's `distinct` ran it: every matching row in order, de-duplicated after.
       const cases = [
         {
           name: "audit entity types",
           next: () => auditEntityTypeOptions(3),
-          old: () =>
-            prisma.auditLog.findMany({ select: { entityType: true }, distinct: ["entityType"], orderBy: { entityType: "asc" }, take: 3 })
+          old: async () =>
+            inMemoryDistinct(
+              await db.orm.public.AuditLog.select("entityType")
+                .orderBy((log) => log.entityType.asc())
+                .all(),
+              3
+            )
         },
         {
           name: "enquiry forms",
           next: () => inquiryFormKeyOptions(5),
-          old: () =>
-            prisma.contactSubmission.findMany({
-              where: { deletedAt: null },
-              select: { formKey: true },
-              distinct: ["formKey"],
-              orderBy: { formKey: "asc" },
-              take: 5
-            })
+          old: async () =>
+            inMemoryDistinct(
+              await db.orm.public.ContactSubmission.where({ deletedAt: null })
+                .select("formKey")
+                .orderBy((submission) => submission.formKey.asc())
+                .all(),
+              5
+            )
         },
         {
           name: "file categories",
           next: () => fileCategoryOptions(5),
-          old: () =>
-            prisma.fileAsset.findMany({
-              where: { deletedAt: null, NOT: { category: null } },
-              select: { category: true },
-              distinct: ["category"],
-              orderBy: { category: "asc" },
-              take: 5
-            })
+          old: async () =>
+            inMemoryDistinct(
+              await db.orm.public.FileAsset.where({ deletedAt: null })
+                .where((file) => file.category.isNotNull())
+                .select("category")
+                .orderBy((file) => file.category.asc())
+                .all(),
+              5
+            )
         },
         {
           name: "album categories",
           next: () => albumCategoryOptions(5),
-          old: () =>
-            prisma.galleryAlbum.findMany({
-              where: { deletedAt: null, NOT: { category: null } },
-              select: { category: true },
-              distinct: ["category"],
-              orderBy: { category: "asc" },
-              take: 5
-            })
+          old: async () =>
+            inMemoryDistinct(
+              await db.orm.public.GalleryAlbum.where({ deletedAt: null })
+                .where((album) => album.category.isNotNull())
+                .select("category")
+                .orderBy((album) => album.category.asc())
+                .all(),
+              5
+            )
         },
         {
           name: "publication years",
           next: () => publicationYearOptions(5),
-          old: () =>
-            prisma.publication.findMany({
-              where: { deletedAt: null },
-              distinct: ["year"],
-              select: { year: true },
-              orderBy: { year: "desc" },
-              take: 5
-            })
+          old: async () =>
+            inMemoryDistinct(
+              await db.orm.public.Publication.where({ deletedAt: null })
+                .select("year")
+                .orderBy((publication) => publication.year.desc())
+                .all(),
+              5
+            )
         }
       ];
 
@@ -646,11 +696,11 @@ describe("query counts", { skip }, () => {
         assert.match(sql ?? "", /LIMIT/i, `${entry.name}: limited by the database`);
       }
     } finally {
-      await prisma.auditLog.deleteMany({ where: { entityType: { startsWith: value("") } } });
-      await prisma.contactSubmission.deleteMany({ where: { formKey: { startsWith: value("") } } });
-      await prisma.fileAsset.deleteMany({ where: { slug: { startsWith: `${RUN}-filter-` } } });
-      await prisma.galleryAlbum.deleteMany({ where: { slug: { startsWith: `${RUN}-filter-` } } });
-      await prisma.publication.deleteMany({ where: { slug: { startsWith: `${RUN}-filter-` } } });
+      await db.orm.public.AuditLog.where((log) => log.entityType.like(startsWith(value("")))).deleteAndCount();
+      await db.orm.public.ContactSubmission.where((submission) => submission.formKey.like(startsWith(value("")))).deleteAndCount();
+      await db.orm.public.FileAsset.where((file) => file.slug.like(startsWith(`${RUN}-filter-`))).deleteAndCount();
+      await db.orm.public.GalleryAlbum.where((album) => album.slug.like(startsWith(`${RUN}-filter-`))).deleteAndCount();
+      await db.orm.public.Publication.where((publication) => publication.slug.like(startsWith(`${RUN}-filter-`))).deleteAndCount();
     }
   });
 });

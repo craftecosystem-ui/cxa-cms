@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 
 import { recordEvent } from "@/lib/audit";
-import { auditTextSearch } from "@/lib/audit-accounts";
+import { auditTextSearchCondition } from "@/lib/audit-accounts";
 import { displayIpFingerprint, hashAuditIp } from "@/lib/audit-ip";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { actorProvenance, installationProvenance, resolveRange } from "@/lib/provenance";
 
 /**
@@ -33,29 +33,36 @@ let userId = "";
 
 describe("provenance and search with real addresses stored", { skip }, () => {
   before(async () => {
-    const user = await prisma.user.create({ data: { email: EMAIL, name: "Provenance Test", role: "EDITOR" } });
+    const user = await db.orm.public.User.create({ email: EMAIL, name: "Provenance Test", role: "EDITOR" });
     userId = user.id;
 
     // Legacy rows: the raw address and the actor's address, no hash.
     for (let index = 0; index < 3; index += 1) {
-      await prisma.auditLog.create({
-        data: {
-          action: "LOGIN_FAILED",
-          entityType: "User",
-          entityId: userId,
-          entityLabel: EMAIL,
-          ipAddress: LEGACY_IP,
-          after: { email: EMAIL, reason: "invalid" }
-        }
+      await db.orm.public.AuditLog.create({
+        action: "LOGIN_FAILED",
+        entityType: "User",
+        entityId: userId,
+        entityLabel: EMAIL,
+        ipAddress: LEGACY_IP,
+        after: { email: EMAIL, reason: "invalid" }
       });
     }
-    await prisma.auditLog.create({
-      data: { action: "LOGIN", entityType: "User", entityId: userId, actorId: userId, actorEmail: EMAIL, ipAddress: LEGACY_IP }
+    await db.orm.public.AuditLog.create({
+      action: "LOGIN",
+      entityType: "User",
+      entityId: userId,
+      actorId: userId,
+      actorEmail: EMAIL,
+      ipAddress: LEGACY_IP
     });
 
     // A fingerprint-only row, as written on 2026-10-10 before the reversal.
-    await prisma.auditLog.create({
-      data: { action: "LOGIN", entityType: "User", entityId: userId, actorId: userId, ipHash: hashAuditIp(HASH_ONLY_IP) }
+    await db.orm.public.AuditLog.create({
+      action: "LOGIN",
+      entityType: "User",
+      entityId: userId,
+      actorId: userId,
+      ipHash: hashAuditIp(HASH_ONLY_IP)
     });
 
     // Rows written now, through the real writer, in the shape the auth routes pass.
@@ -70,12 +77,12 @@ describe("provenance and search with real addresses stored", { skip }, () => {
   });
 
   after(async () => {
-    await prisma.auditLog.deleteMany({ where: { entityType: "User", entityId: userId } });
-    await prisma.user.deleteMany({ where: { id: userId } });
+    await db.orm.public.AuditLog.where({ entityType: "User", entityId: userId }).deleteAndCount();
+    await db.orm.public.User.where({ id: userId }).deleteAndCount();
   });
 
   it("writes new rows with the real IP, its fingerprint, and the actor's real email", async () => {
-    const rows = await prisma.auditLog.findMany({ where: { entityId: userId, ipAddress: NEW_IP } });
+    const rows = await db.orm.public.AuditLog.where({ entityId: userId, ipAddress: NEW_IP }).all();
     assert.equal(rows.length, 2);
     for (const row of rows) {
       assert.equal(row.ipHash, hashAuditIp(NEW_IP));
@@ -119,16 +126,17 @@ describe("provenance and search with real addresses stored", { skip }, () => {
   });
 
   it("the audit search finds rows by exact IP — including fingerprint-only rows — and by actor email", async () => {
+    // The one search condition both audit screens filter by (app/api/studio/audit/route.ts, app/studio/audit).
     const mineOnly = { entityId: userId };
-    const byNewIp = await prisma.auditLog.findMany({ where: { AND: [mineOnly, { OR: await auditTextSearch(NEW_IP) }] } });
+    const byNewIp = await db.orm.public.AuditLog.where(mineOnly).where(await auditTextSearchCondition(NEW_IP)).all();
     assert.equal(byNewIp.length, 2);
-    const byHashOnlyIp = await prisma.auditLog.findMany({ where: { AND: [mineOnly, { OR: await auditTextSearch(HASH_ONLY_IP) }] } });
+    const byHashOnlyIp = await db.orm.public.AuditLog.where(mineOnly).where(await auditTextSearchCondition(HASH_ONLY_IP)).all();
     assert.equal(byHashOnlyIp.length, 1);
     assert.equal(byHashOnlyIp[0]?.ipAddress, null);
 
-    const byActor = await prisma.auditLog.findMany({
-      where: { AND: [mineOnly, { action: "LOGIN" }, { OR: await auditTextSearch(EMAIL.toUpperCase()) }] }
-    });
+    const byActor = await db.orm.public.AuditLog.where({ ...mineOnly, action: "LOGIN" })
+      .where(await auditTextSearchCondition(EMAIL.toUpperCase()))
+      .all();
     assert.equal(byActor.length, 3, "legacy, fingerprint-only (through the join) and new sign-ins");
   });
 });

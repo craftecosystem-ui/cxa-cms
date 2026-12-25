@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   ApiError,
   assertSameOrigin,
@@ -205,25 +205,22 @@ export const POST = route(async (request: NextRequest) => {
 
   const flagged = isLikelySpam(assessment.score);
 
-  const submission = await prisma.contactSubmission.create({
-    data: {
-      name: body.name,
-      email,
-      organisation: body.organisation ?? null,
-      phone: body.phone ?? null,
-      subject: body.subject ?? null,
-      message: body.message,
-      formKey: body.formKey,
-      state: flagged ? "SPAM" : "NEW",
-      // The evidence is stored on EVERY row, not only the flagged ones. A score of 0.35 on a message
-      // that turned out to be spam is how the weights in lib/spam.ts get corrected; discarding the
-      // score for anything below the threshold throws away the only data that would inform that.
-      spamScore: assessment.score,
-      spamReason: spamReasonText(assessment.reasons),
-      ipAddress,
-      userAgent: agent?.slice(0, 512) ?? null
-    },
-    select: { id: true }
+  const submission = await db.orm.public.ContactSubmission.select("id").create({
+    name: body.name,
+    email,
+    organisation: body.organisation ?? null,
+    phone: body.phone ?? null,
+    subject: body.subject ?? null,
+    message: body.message,
+    formKey: body.formKey,
+    state: flagged ? "SPAM" : "NEW",
+    // The evidence is stored on EVERY row, not only the flagged ones. A score of 0.35 on a message
+    // that turned out to be spam is how the weights in lib/spam.ts get corrected; discarding the
+    // score for anything below the threshold throws away the only data that would inform that.
+    spamScore: assessment.score,
+    spamReason: spamReasonText(assessment.reasons),
+    ipAddress,
+    userAgent: agent?.slice(0, 512) ?? null
   });
 
   const context: AuditContext = { actor: null, ipAddress, userAgent: agent };

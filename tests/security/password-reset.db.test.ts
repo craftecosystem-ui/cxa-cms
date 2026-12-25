@@ -5,6 +5,8 @@ import { after, afterEach, before, describe, it } from "node:test";
 
 import { NextRequest } from "next/server";
 
+import { or } from "@prisma/orm-postgres/orm-client";
+
 import { ApiError } from "@/lib/api";
 import { setAuthMailer } from "@/lib/auth/auth-mail";
 import { RESET_TTL_HOURS, verifyCredentialToken } from "@/lib/auth/credential-token";
@@ -21,7 +23,7 @@ import {
 } from "@/lib/auth/password-reset";
 import { createSession } from "@/lib/auth/session";
 import { encryptSecret, generateTotpSecret } from "@/lib/auth/totp";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { MailSendError } from "@/lib/newsletter/mail-errors";
 import type { TransactionalMailer, TransactionalMessage } from "@/lib/newsletter/mailer-ses";
 
@@ -82,18 +84,15 @@ async function makeUser(
   options: { password?: boolean; active?: boolean; twoFactor?: boolean; role?: "EDITOR" | "ADMINISTRATOR" } = {}
 ) {
   const email = `${RUN}-${label}@cxa.example.org`;
-  const user = await prisma.user.create({
-    data: {
-      email,
-      name: `Reset ${label}`,
-      role: options.role ?? "EDITOR",
-      isActive: options.active ?? true,
-      passwordHash: options.password === false ? null : await hashPassword(PASSWORD),
-      ...(options.twoFactor
-        ? { twoFactorEnabled: true, twoFactorSecret: encryptSecret(generateTotpSecret()) }
-        : {})
-    },
-    select: { id: true, email: true, name: true }
+  const user = await db.orm.public.User.select("id", "email", "name").create({
+    email,
+    name: `Reset ${label}`,
+    role: options.role ?? "EDITOR",
+    isActive: options.active ?? true,
+    passwordHash: options.password === false ? null : await hashPassword(PASSWORD),
+    ...(options.twoFactor
+      ? { twoFactorEnabled: true, twoFactorSecret: encryptSecret(generateTotpSecret()) }
+      : {})
   });
   /*
    * ⚠ A GRANT, BECAUSE A SEEDED DATABASE MAKES THE ALLOW-LIST AUTHORITATIVE. `resolveAccess` admits an
@@ -102,7 +101,7 @@ async function makeUser(
    * refused — set-password then answers access-refused before it ever reaches the second-factor rule
    * this file is checking. Real accounts are on the list; these must be too.
    */
-  await prisma.studioAccess.create({ data: { email, kind: "EMAIL", grantedRole: options.role ?? "EDITOR" } });
+  await db.orm.public.StudioAccess.create({ email, kind: "EMAIL", grantedRole: options.role ?? "EDITOR" });
   ids.push(user.id);
   emails.push(email);
   return user;
@@ -133,12 +132,22 @@ function setPassword(token: string, password = NEW_PASSWORD) {
   });
 }
 
+/** How many of an account's sessions are not revoked. */
+async function liveSessions(userId: string): Promise<number> {
+  const { live } = await db.orm.public.Session.where({ userId, revokedAt: null }).aggregate((sessions) => ({
+    live: sessions.count()
+  }));
+  return live;
+}
+
 /** The audit rows "Forgot your password?" wrote for one typed address. */
 async function auditFor(email: string) {
-  return prisma.auditLog.findMany({
-    where: { entityType: PASSWORD_RESET_REQUEST_ENTITY, entityLabel: passwordResetRequestLabel(email) },
-    orderBy: { createdAt: "asc" }
-  });
+  return db.orm.public.AuditLog.where({
+    entityType: PASSWORD_RESET_REQUEST_ENTITY,
+    entityLabel: passwordResetRequestLabel(email)
+  })
+    .orderBy((row) => row.createdAt.asc())
+    .all();
 }
 
 describe("password reset by email", { skip }, () => {
@@ -160,19 +169,17 @@ describe("password reset by email", { skip }, () => {
     if (savedHops === undefined) delete process.env.TRUSTED_PROXY_HOPS;
     else process.env.TRUSTED_PROXY_HOPS = savedHops;
     await settleDeferredPasswordResets();
-    await prisma.auditLog.deleteMany({
-      where: {
-        OR: [
-          { entityId: { in: ids } },
-          { entityLabel: { in: emails } },
-          { entityLabel: { in: emails.map(passwordResetRequestLabel) } },
-          { actorId: { in: ids } }
-        ]
-      }
-    });
-    await prisma.session.deleteMany({ where: { userId: { in: ids } } });
-    await prisma.user.deleteMany({ where: { id: { in: ids } } });
-    await prisma.studioAccess.deleteMany({ where: { email: { in: emails } } });
+    await db.orm.public.AuditLog.where((row) =>
+      or(
+        row.entityId.in(ids),
+        row.entityLabel.in(emails),
+        row.entityLabel.in(emails.map(passwordResetRequestLabel)),
+        row.actorId.in(ids)
+      )
+    ).deleteAndCount();
+    await db.orm.public.Session.where((session) => session.userId.in(ids)).deleteAndCount();
+    await db.orm.public.User.where((user) => user.id.in(ids)).deleteAndCount();
+    await db.orm.public.StudioAccess.where((grant) => grant.email.in(emails)).deleteAndCount();
   });
 
   it("answers a known and an unknown address with the same status and the same body", async () => {
@@ -281,12 +288,9 @@ describe("password reset by email", { skip }, () => {
     await forgotPost(forgot(unknown));
     await settleDeferredPasswordResets();
 
-    const forged = await prisma.auditLog.count({
-      where: {
-        action: "PERMISSION_CHANGE",
-        OR: [{ entityId: user.id }, { entityLabel: { in: [user.email, unknown] } }]
-      }
-    });
+    const { forged } = await db.orm.public.AuditLog.where({ action: "PERMISSION_CHANGE" })
+      .where((row) => or(row.entityId.eq(user.id), row.entityLabel.in([user.email, unknown])))
+      .aggregate((rows) => ({ forged: rows.count() }));
     assert.equal(forged, 0, "asking for a link changes nobody's access, so no row may say it did");
     assert.equal((await auditFor(user.email)).length, 1);
     assert.equal((await auditFor(unknown)).length, 1);
@@ -304,7 +308,7 @@ describe("password reset by email", { skip }, () => {
     assert.deepEqual(early, ["inactive", "inactive", "inactive", "inactive"]);
 
     // Switched back on: the full three are still available, then the silent limit.
-    await prisma.user.update({ where: { id: user.id }, data: { isActive: true } });
+    assert.ok(await db.orm.public.User.where({ id: user.id }).updateFirst({ isActive: true }));
     const later = [];
     for (let i = 0; i < 4; i += 1) later.push(await requestPasswordReset({ email: user.email, context }));
     assert.deepEqual(later, ["emailed", "emailed", "emailed", "address-rate-limited"]);
@@ -348,12 +352,12 @@ describe("password reset by email", { skip }, () => {
     );
 
     // Asking revoked nothing: the session is still live.
-    assert.equal(await prisma.session.count({ where: { userId: user.id, revokedAt: null } }), 1);
+    assert.equal(await liveSessions(user.id), 1);
 
     const used = await setPasswordPost(setPassword(first!));
     assert.equal(used.status, 200, await used.clone().text());
     // Using it revoked the session that existed before (the set-password route's rule 4, unchanged).
-    const before = await prisma.session.findUniqueOrThrow({ where: { id: earlier.sessionId } });
+    const before = await db.orm.public.Session.where({ id: earlier.sessionId }).firstOrThrow();
     assert.ok(before.revokedAt, "the earlier session is revoked once the link is used");
 
     // The same link again, and the other link minted before the password changed: both refused.
@@ -376,8 +380,8 @@ describe("password reset by email", { skip }, () => {
     assert.equal(response.status, 200);
     assert.equal(body.signedIn, false);
     assert.equal(body.twoFactorRequired, true);
-    assert.equal(await prisma.session.count({ where: { userId: user.id, revokedAt: null } }), 0);
-    const row = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { twoFactorEnabled: true, twoFactorSecret: true } });
+    assert.equal(await liveSessions(user.id), 0);
+    const row = await db.orm.public.User.where({ id: user.id }).select("twoFactorEnabled", "twoFactorSecret").firstOrThrow();
     assert.equal(row.twoFactorEnabled, true);
     assert.ok(row.twoFactorSecret);
 
@@ -391,7 +395,7 @@ describe("password reset by email", { skip }, () => {
     );
     assert.equal(login.status, 200);
     assert.equal(((await login.json()) as { twoFactorRequired?: boolean }).twoFactorRequired, true);
-    assert.equal(await prisma.session.count({ where: { userId: user.id, revokedAt: null } }), 0);
+    assert.equal(await liveSessions(user.id), 0);
   });
 
   it("administrator email: sends to the account's own address, then audits and revokes", async () => {
@@ -406,9 +410,9 @@ describe("password reset by email", { skip }, () => {
     assert.equal(result.sessionsEnded, 1);
     assert.deepEqual(sent.map((message) => message.to), [user.email]);
     assert.ok(linkFrom(sent[0]!).startsWith(`${SITE}/studio/set-password?token=`));
-    assert.equal(await prisma.session.count({ where: { userId: user.id, revokedAt: null } }), 0);
+    assert.equal(await liveSessions(user.id), 0);
 
-    const rows = await prisma.auditLog.findMany({ where: { entityLabel: `${user.name} <${user.email}>` } });
+    const rows = await db.orm.public.AuditLog.where({ entityLabel: `${user.name} <${user.email}>` }).all();
     assert.equal(rows.length, 1);
     assert.equal(rows[0]!.actorId, admin.id);
     assert.equal((rows[0]!.before as Record<string, unknown>).emailed, true);
@@ -440,8 +444,8 @@ describe("password reset by email", { skip }, () => {
     });
 
     // Neither attempt revoked the session; the failure is in the log.
-    assert.equal(await prisma.session.count({ where: { userId: user.id, revokedAt: null } }), 1);
-    const failures = await prisma.auditLog.findMany({ where: { entityId: user.id } });
+    assert.equal(await liveSessions(user.id), 1);
+    const failures = await db.orm.public.AuditLog.where({ entityId: user.id }).all();
     assert.equal(failures.length, 1);
     assert.equal((failures[0]!.after as Record<string, unknown>).event, "password-link-email-failed");
   });
@@ -455,8 +459,8 @@ describe("password reset by email", { skip }, () => {
 
     const ended = await recordAdminReset({ actor: { id: admin.id, email: admin.email } }, target, { expiresAt, emailed: false });
     assert.equal(ended, 1);
-    assert.equal(await prisma.session.count({ where: { userId: user.id, revokedAt: null } }), 0);
-    const row = await prisma.auditLog.findFirstOrThrow({ where: { entityLabel: `${user.name} <${user.email}>` } });
+    assert.equal(await liveSessions(user.id), 0);
+    const row = await db.orm.public.AuditLog.where({ entityLabel: `${user.name} <${user.email}>` }).firstOrThrow();
     assert.equal(row.action, "PERMISSION_CHANGE");
     assert.deepEqual(Object.keys(row.before as object).sort(), ["activeSessions", "hadPassword", "linkExpiresAt"]);
   });

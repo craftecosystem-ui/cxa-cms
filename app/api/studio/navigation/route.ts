@@ -1,9 +1,10 @@
 import type { NextRequest } from "next/server";
+import { all } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
 import { assertSameOrigin, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
-import { mutateWithHistory, type TxClient } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { mutateWithHistory } from "@/lib/audit";
+import { db } from "@/lib/db";
 import { canManageStructure } from "@/lib/permissions";
 import { NAV_HREF_MAX, navigationHrefSchema } from "@/lib/studio/link-fields";
 import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
@@ -143,16 +144,7 @@ interface NavRow {
   isVisible: boolean;
 }
 
-const navSelect = {
-  id: true,
-  location: true,
-  label: true,
-  href: true,
-  parentId: true,
-  position: true,
-  isExternal: true,
-  isVisible: true
-} as const;
+const NAV_COLUMNS = ["id", "location", "label", "href", "parentId", "position", "isExternal", "isVisible"] as const;
 
 /**
  * Deliberately NOT exported. A `route.ts` is type-checked by Next against a fixed set of allowed exports,
@@ -270,11 +262,10 @@ function isLocation(value: string): value is NavLocation {
 }
 
 /** Read every row, in a total order so two reads of the same data give the same menu. */
-async function readAll(client: TxClient = prisma): Promise<NavRow[]> {
-  return client.navigationItem.findMany({
-    select: navSelect,
-    orderBy: [{ position: "asc" }, { label: "asc" }]
-  });
+async function readAll(): Promise<NavRow[]> {
+  return db.orm.public.NavigationItem.select(...NAV_COLUMNS)
+    .orderBy([(item) => item.position.asc(), (item) => item.label.asc()])
+    .all();
 }
 
 export const GET = route(async () => {
@@ -321,7 +312,7 @@ const handleReplace = route(async (request: NextRequest) => {
    *
    * A concurrent save between this read and the write would make `before` a moment stale. That is
    * acceptable for an audit snapshot and is not acceptable for the write itself — which is why the write
-   * below does its own `deleteMany` inside the transaction rather than trusting anything read here.
+   * below does its own delete inside the transaction rather than trusting anything read here.
    */
   const existing = await readAll();
   const { locations: locationsBefore, stranded: strandedBefore } = buildTrees(existing);
@@ -344,7 +335,7 @@ const handleReplace = route(async (request: NextRequest) => {
        * administrator that items filed under an unknown menu will be removed by a save, and the route has
        * to mean it. `strandedLocations` in the response says how many went.
        */
-      await tx.navigationItem.deleteMany({});
+      await tx.orm.public.NavigationItem.where(all()).deleteAndCount();
 
       // Every location in its fixed order, as the per-item loop wrote them. Two INSERTs for the lot — see
       // `writeMenus` in lib/studio/ordered-links.ts.

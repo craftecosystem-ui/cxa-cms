@@ -1,12 +1,9 @@
 import type { NextRequest } from "next/server";
 import { z } from "@/lib/zod";
-// `Prisma` is imported as a VALUE, not merely as a type: `Prisma.sql` and `Prisma.join` are the
-// tagged-template helpers the one rearranging statement is built from. See the note on it below.
-import { Prisma } from "@prisma/client";
 import { assertSameOrigin, badRequest, conflict, ok, route } from "@/lib/api";
 import { requireCapability } from "@/lib/auth/current-user";
 import { mutateWithHistory } from "@/lib/audit";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { canManageStructure } from "@/lib/permissions";
 import { buildAuditContext, parseStudioJson } from "@/lib/studio/crud";
 
@@ -78,11 +75,10 @@ export const PATCH = route(async (request: NextRequest) => {
   const location: NavLocation = body.location;
 
   /** Every stored row for this location. The reorder is checked against reality, not against the body. */
-  const stored = await prisma.navigationItem.findMany({
-    where: { location },
-    select: { id: true, label: true, parentId: true, position: true },
-    orderBy: [{ position: "asc" }, { label: "asc" }]
-  });
+  const stored = await db.orm.public.NavigationItem.where({ location })
+    .select("id", "label", "parentId", "position")
+    .orderBy([(item) => item.position.asc(), (item) => item.label.asc()])
+    .all();
 
   const storedIds = new Set(stored.map((row) => row.id));
   const sentIds = new Set<string>();
@@ -224,10 +220,10 @@ export const PATCH = route(async (request: NextRequest) => {
        *
        * ⚠ IT USED TO BE ONE `update` PER ITEM, AND THAT IS THE SHAPE THAT BROKE THE PEOPLE BOARD.
        * Every one of those is a network round trip, they all sit inside one interactive transaction, and
-       * Prisma closes a transaction that outlives its timeout — raising `P2028`, which is not an
-       * `ApiError`, so it reaches an editor as "Something went wrong on our side" (the whole story is in
-       * app/api/studio/people/reorder/route.ts). A thirty-item menu was thirty round trips for work that
-       * is one statement. This one costs the same at three items or three hundred.
+       * the client closes a transaction that outlives its timeout — under Prisma 7 that was `P2028`,
+       * which is not an `ApiError`, so it reached an editor as "Something went wrong on our side" (the
+       * whole story is in app/api/studio/people/reorder/route.ts). A thirty-item menu was thirty round
+       * trips for work that is one statement. This one costs the same at three items or three hundred.
        *
        * SAFE AS A SINGLE STATEMENT ONLY BECAUSE `NavigationItem` HAS NO UNIQUE INDEX ON ITS ORDER —
        * `@@index([location, position])` and nothing more (prisma/schema.prisma), so several items may
@@ -239,28 +235,29 @@ export const PATCH = route(async (request: NextRequest) => {
        * check and the write are separated by a transaction boundary, and restating it is what makes it
        * impossible for a later edit to that check to turn into an item being dragged between menus.
        *
-       * Every parameter is cast explicitly. `parentId` is nullable, and an untyped NULL in a `VALUES`
-       * list leaves Postgres to infer the column's type from the other rows — which fails outright when
-       * every parent is null, as it is for a menu with no submenus.
+       * The arrangement travels as ONE JSON parameter, the form lib/studio/ordered-links.ts writes its
+       * lists with, and `jsonb_to_recordset` unpacks it with every column typed by the list after `AS`.
+       * `parentId` is nullable, and a JSON `null` there becomes a text NULL — so a menu with no submenus,
+       * where every parent is null, leaves Postgres nothing to infer. Each `position` is the one computed
+       * above, the index among siblings.
        */
-      const rearranged = await tx.$executeRaw(Prisma.sql`
-        UPDATE "navigation_items" AS n
-           SET "parentId" = v."parentId", "position" = v."position"
-          FROM (VALUES ${Prisma.join(
-            updates.map(
-              (update) =>
-                Prisma.sql`(${update.id}::text, ${update.parentId}::text, ${update.position}::int)`
-            )
-          )}) AS v("id", "parentId", "position")
-         WHERE n."id" = v."id" AND n."location" = ${location}::text
-      `);
+      const rearranged = await tx.execute(
+        tx.raw.sql`
+          UPDATE "navigation_items" AS n
+             SET "parentId" = v."parentId", "position" = v."position"
+            FROM jsonb_to_recordset(${JSON.stringify(updates)}::jsonb) AS v("id" text, "parentId" text, "position" int)
+           WHERE n."id" = v."id" AND n."location" = ${location}
+        `
+          .affectedCount()
+          .build()
+      );
 
       /**
        * Short of the whole menu means a row moved out of this menu, or was deleted, between the checks
        * above and this statement — somebody editing the navigation in another tab. A refusal, not a
        * quiet partial rearrangement, and throwing rolls the statement back with it.
        */
-      if (rearranged !== updates.length) {
+      if (rearranged.affectedRows !== updates.length) {
         throw conflict(
           `The ${location} menu changed while that arrangement was being saved, so nothing has been moved. Reload the page and try again.`
         );
@@ -270,11 +267,10 @@ export const PATCH = route(async (request: NextRequest) => {
     }
   );
 
-  const rows = await prisma.navigationItem.findMany({
-    where: { location },
-    select: { id: true, label: true, href: true, parentId: true, position: true, isVisible: true, isExternal: true },
-    orderBy: [{ position: "asc" }, { label: "asc" }]
-  });
+  const rows = await db.orm.public.NavigationItem.where({ location })
+    .select("id", "label", "href", "parentId", "position", "isVisible", "isExternal")
+    .orderBy([(item) => item.position.asc(), (item) => item.label.asc()])
+    .all();
 
   return ok({
     location,

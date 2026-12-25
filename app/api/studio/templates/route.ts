@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { z } from "@/lib/zod";
-import { Prisma } from "@prisma/client";
 
 import {
   assertSameOrigin,
@@ -14,7 +14,7 @@ import {
 } from "@/lib/api";
 import { mutateWithHistory, type AuditContext } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   PAGE_TEMPLATES,
   TEMPLATE_LIMITS,
@@ -77,26 +77,26 @@ const REMOVED_LIMIT = 25;
 const KEY_ATTEMPTS = 50;
 
 /** The columns the merge needs. Kept as one constant so the two reads below cannot drift apart. */
-const ROW_SELECT = {
-  id: true,
-  key: true,
-  name: true,
-  description: true,
-  suggestedTitle: true,
-  icon: true,
-  blocks: true,
-  isHidden: true,
-  sortOrder: true,
-  updatedAt: true
-} satisfies Prisma.PageTemplateSelect;
+const ROW_COLUMNS = [
+  "id",
+  "key",
+  "name",
+  "description",
+  "suggestedTitle",
+  "icon",
+  "blocks",
+  "isHidden",
+  "sortOrder",
+  "updatedAt"
+] as const;
 
 function auditContext(request: NextRequest, actor: { id: string; email: string }): AuditContext {
   return { actor, ipAddress: clientIp(request), userAgent: userAgent(request) };
 }
 
-/** A `Json` column that is NOT nullable takes `InputJsonValue`; the cast restates what Zod already checked. */
-function blocksColumn(blocks: readonly TemplateBlockSpec[]): Prisma.InputJsonValue {
-  return blocks as unknown as Prisma.InputJsonValue;
+/** A `Json` column takes a `JsonValue`; the cast restates what Zod already checked. */
+function blocksColumn(blocks: readonly TemplateBlockSpec[]): JsonValue {
+  return blocks as unknown as JsonValue;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -110,20 +110,22 @@ export const GET = route(async () => {
   );
 
   const [rows, rowCount, removedRows, removedTotal] = await Promise.all([
-    prisma.pageTemplate.findMany({
-      where: { deletedAt: null },
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      take: ROW_LIMIT,
-      select: ROW_SELECT
-    }),
-    prisma.pageTemplate.count({ where: { deletedAt: null } }),
-    prisma.pageTemplate.findMany({
-      where: { deletedAt: { not: null } },
-      orderBy: { deletedAt: "desc" },
-      take: REMOVED_LIMIT,
-      select: { id: true, key: true, name: true, blocks: true, deletedAt: true }
-    }),
-    prisma.pageTemplate.count({ where: { deletedAt: { not: null } } })
+    db.orm.public.PageTemplate.where({ deletedAt: null })
+      .orderBy([(row) => row.sortOrder.asc(), (row) => row.name.asc()])
+      .limit(ROW_LIMIT)
+      .select(...ROW_COLUMNS)
+      .all(),
+    db.orm.public.PageTemplate.where({ deletedAt: null })
+      .aggregate((a) => ({ n: a.count() }))
+      .then((counted) => counted.n),
+    db.orm.public.PageTemplate.where((row) => row.deletedAt.isNotNull())
+      .orderBy((row) => row.deletedAt.desc())
+      .limit(REMOVED_LIMIT)
+      .select("id", "key", "name", "blocks", "deletedAt")
+      .all(),
+    db.orm.public.PageTemplate.where((row) => row.deletedAt.isNotNull())
+      .aggregate((a) => ({ n: a.count() }))
+      .then((counted) => counted.n)
   ]);
 
   const removed: RemovedPageTemplate[] = removedRows.map((row) => ({
@@ -190,20 +192,17 @@ export const POST = route(async (request: NextRequest) => {
    * EVERY key, including the removed ones.
    *
    * `PageTemplate.key` is unique across soft-deleted rows too, so a candidate that collides with one in
-   * the recycle list would fail at the database with a P2002 nobody can act on. Reading them here turns
+   * the recycle list would fail at the database with a unique violation nobody can act on. Reading them here turns
    * that into a sentence saying where the template actually is.
    */
-  const existing = await prisma.pageTemplate.findMany({
-    select: { key: true, name: true, deletedAt: true }
-  });
+  const existing = await db.orm.public.PageTemplate.select("key", "name", "deletedAt").all();
   const taken = new Map(existing.map((row) => [row.key, row] as const));
 
-  const liveRows = await prisma.pageTemplate.findMany({
-    where: { deletedAt: null },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    take: ROW_LIMIT,
-    select: ROW_SELECT
-  });
+  const liveRows = await db.orm.public.PageTemplate.where({ deletedAt: null })
+    .orderBy([(row) => row.sortOrder.asc(), (row) => row.name.asc()])
+    .limit(ROW_LIMIT)
+    .select(...ROW_COLUMNS)
+    .all();
   const merged = mergePageTemplates(liveRows.map(storedTemplateFromRow));
 
   const source = body.from ? findPageTemplate(merged, body.from) : null;
@@ -294,20 +293,17 @@ export const POST = route(async (request: NextRequest) => {
           : "Created"
     },
     async (tx) =>
-      tx.pageTemplate.create({
-        data: {
-          key,
-          name,
-          description: source?.description ?? "",
-          suggestedTitle: source?.suggestedTitle ?? "",
-          icon: source?.icon ?? "",
-          blocks: blocksColumn(blocks),
-          isHidden,
-          // At the end of the custom templates rather than at the top. Somebody creating one has not
-          // decided where it belongs yet, and putting it first would move every other one down.
-          sortOrder: liveRows.length
-        },
-        select: { id: true, key: true, name: true, description: true, isHidden: true, sortOrder: true }
+      tx.orm.public.PageTemplate.select("id", "key", "name", "description", "isHidden", "sortOrder").create({
+        key,
+        name,
+        description: source?.description ?? "",
+        suggestedTitle: source?.suggestedTitle ?? "",
+        icon: source?.icon ?? "",
+        blocks: blocksColumn(blocks),
+        isHidden,
+        // At the end of the custom templates rather than at the top. Somebody creating one has not
+        // decided where it belongs yet, and putting it first would move every other one down.
+        sortOrder: liveRows.length
       })
   );
 

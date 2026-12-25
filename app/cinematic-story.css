@@ -102,3 +102,9 @@
     transform: none;
   }
 }
+
+.cxa-kolam-cine {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

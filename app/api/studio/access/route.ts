@@ -1,13 +1,15 @@
 import type { NextRequest } from "next/server";
+import { or, type CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { z } from "@/lib/zod";
-import type { AccessKind, AuthProvider, Prisma, Role } from "@prisma/client";
 import { assertSameOrigin, badRequest, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { parseAccessSubject } from "@/lib/auth/access";
 import { requireCapability } from "@/lib/auth/current-user";
 import { configuredProviders } from "@/lib/auth/oauth";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { AccessKind, AuthProvider, Role } from "@/lib/enums";
 import { ROLE_LABELS, canManageStudioAccess } from "@/lib/permissions";
+import { contains } from "@/lib/sql";
 import {
   buildAuditContext,
   isUniqueViolation,
@@ -61,7 +63,7 @@ import {
  *
  * ⚠ NO SECRET COLUMN IS EVER SELECTED INTO A RESPONSE. This file reads `User` only to answer "does this
  * address have an account, and is anybody signed in on it?", and it names the three columns it wants.
- * `select: undefined` hands back the whole row, which is how a password hash leaves a CMS.
+ * A read with no `select` hands back the whole row, which is how a password hash leaves a CMS.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -157,26 +159,37 @@ function tidyProviders(values: readonly AuthProvider[]): AuthProvider[] {
  * The columns an answer may carry. Written out, so a column added to the model later is a deliberate
  * addition here rather than something that starts appearing in a response nobody reviewed.
  */
-const grantSelect = {
-  id: true,
-  email: true,
-  /** EMAIL or DOMAIN. The screen cannot show which rows are the wide ones without being told. */
-  kind: true,
-  name: true,
-  grantedRole: true,
-  note: true,
-  allowedProviders: true,
-  createdAt: true,
-  updatedAt: true,
-  revokedAt: true,
-  lastSignInAt: true,
-  lastProvider: true,
-  signInCount: true,
-  addedBy: { select: { id: true, name: true, email: true } },
-  revokedBy: { select: { id: true, name: true, email: true } }
-} as const;
+const GRANT = db.orm.public.StudioAccess.fragment((grant) =>
+  grant
+    .select(
+      "id",
+      "email",
+      /** EMAIL or DOMAIN. The screen cannot show which rows are the wide ones without being told. */
+      "kind",
+      "name",
+      "grantedRole",
+      "note",
+      "allowedProviders",
+      "createdAt",
+      "updatedAt",
+      "revokedAt",
+      "lastSignInAt",
+      "lastProvider",
+      "signInCount"
+    )
+    .include("addedBy", (user) => user.select("id", "name", "email"))
+    .include("revokedBy", (user) => user.select("id", "name", "email"))
+);
 
-type GrantRow = Prisma.StudioAccessGetPayload<{ select: typeof grantSelect }>;
+/**
+ * A grant as the screen reads it. Prisma 8 types a list column as nullable with nullable members, where
+ * Prisma 7 typed it `AuthProvider[]`, so a row is passed through `asGrantRow`.
+ */
+type GrantRow = Omit<CollectionRowOf<ReturnType<typeof GRANT>>, "allowedProviders"> & { allowedProviders: AuthProvider[] };
+
+function asGrantRow(row: CollectionRowOf<ReturnType<typeof GRANT>>): GrantRow {
+  return { ...row, allowedProviders: (row.allowedProviders ?? []).filter((provider) => provider !== null) };
+}
 
 interface AccountFacts {
   isActive: boolean;
@@ -206,24 +219,21 @@ async function accountFactsFor(emails: readonly string[]): Promise<Map<string, A
 
   // The entries hold normalised addresses and so does `User.email`, which is what lets this be a plain
   // `in` rather than a case-insensitive scan.
-  const accounts = await prisma.user.findMany({
-    where: { email: { in: [...emails] }, deletedAt: null },
-    select: { id: true, email: true, isActive: true }
-  });
+  const accounts = await db.orm.public.User.where((user) => user.email.in([...emails]))
+    .where({ deletedAt: null })
+    .select("id", "email", "isActive")
+    .all();
   if (accounts.length === 0) return facts;
 
-  const grouped = await prisma.session.groupBy({
-    by: ["userId"],
-    where: {
-      userId: { in: accounts.map((account) => account.id) },
-      revokedAt: null,
-      expiresAt: { gt: new Date() }
-    },
-    _count: { _all: true }
-  });
+  const ids = accounts.map((account) => account.id);
+  const grouped = await db.orm.public.Session.where((session) => session.userId.in(ids))
+    .where({ revokedAt: null })
+    .where((session) => session.expiresAt.gt(new Date()))
+    .groupBy("userId")
+    .aggregate((count) => ({ count: count.count() }));
 
   const sessions = new Map<string, number>();
-  for (const entry of grouped) sessions.set(entry.userId, entry._count._all);
+  for (const entry of grouped) sessions.set(entry.userId, entry.count);
 
   for (const account of accounts) {
     facts.set(account.email, {
@@ -291,35 +301,36 @@ export const GET = route(async (request: NextRequest) => {
   const query = parseStudioQuery(request, ListQuery);
   const term = query.q;
 
-  const where: Prisma.StudioAccessWhereInput = {
-    ...(query.filter === "active" ? { revokedAt: null } : {}),
-    ...(query.filter === "revoked" ? { revokedAt: { not: null } } : {}),
-    ...(query.filter === "unused" ? { revokedAt: null, lastSignInAt: null } : {}),
-    ...(term.length > 0
-      ? {
-          OR: [
-            { email: { contains: term, mode: "insensitive" } },
-            { name: { contains: term, mode: "insensitive" } }
-          ]
-        }
-      : {})
-  };
+  const grants = db.orm.public.StudioAccess;
+  const matching = grants
+    .with((rows) => query.filter === "active" && rows.where({ revokedAt: null }))
+    .with((rows) => query.filter === "revoked" && rows.where((grant) => grant.revokedAt.isNotNull()))
+    .with((rows) => query.filter === "unused" && rows.where({ revokedAt: null, lastSignInAt: null }))
+    .with(
+      (rows) =>
+        term.length > 0 &&
+        rows.where((grant) => or(grant.email.ilike(contains(term)), grant.name.ilike(contains(term))))
+    );
 
-  const [rows, total, all, active, revoked, unused, masterAdmins] = await prisma.$transaction([
-    prisma.studioAccess.findMany({
-      where,
-      select: grantSelect,
+  // Seven reads, each its own statement, as they were inside Prisma 7's array transaction: at READ
+  // COMMITTED each took its own snapshot there too.
+  const [read, total, all, active, revoked, unused, masterAdmins] = await Promise.all([
+    matching
+      .with(GRANT)
       // Newest first, with `id` as the tiebreaker. Two entries added in the same millisecond have no
       // defined order otherwise, so page 2 could repeat a row from page 1 and omit another entirely.
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: (query.page - 1) * query.pageSize,
-      take: query.pageSize
-    }),
-    prisma.studioAccess.count({ where }),
-    prisma.studioAccess.count(),
-    prisma.studioAccess.count({ where: { revokedAt: null } }),
-    prisma.studioAccess.count({ where: { revokedAt: { not: null } } }),
-    prisma.studioAccess.count({ where: { revokedAt: null, lastSignInAt: null } }),
+      .orderBy([(grant) => grant.createdAt.desc(), (grant) => grant.id.desc()])
+      .offset((query.page - 1) * query.pageSize)
+      .limit(query.pageSize)
+      .all(),
+    matching.aggregate((count) => ({ n: count.count() })).then(({ n }) => n),
+    grants.aggregate((count) => ({ n: count.count() })).then(({ n }) => n),
+    grants.where({ revokedAt: null }).aggregate((count) => ({ n: count.count() })).then(({ n }) => n),
+    grants
+      .where((grant) => grant.revokedAt.isNotNull())
+      .aggregate((count) => ({ n: count.count() }))
+      .then(({ n }) => n),
+    grants.where({ revokedAt: null, lastSignInAt: null }).aggregate((count) => ({ n: count.count() })).then(({ n }) => n),
     /**
      * How many unrevoked master-admin entries exist.
      *
@@ -328,8 +339,12 @@ export const GET = route(async (request: NextRequest) => {
      * actually holds the invariant is taken with those rows locked, inside the transaction that writes —
      * see app/api/studio/access/[id]/route.ts.
      */
-    prisma.studioAccess.count({ where: { revokedAt: null, grantedRole: "MASTER_ADMIN" } })
+    grants
+      .where({ revokedAt: null, grantedRole: "MASTER_ADMIN" })
+      .aggregate((count) => ({ n: count.count() }))
+      .then(({ n }) => n)
   ]);
+  const rows = read.map(asGrantRow);
 
   const facts = await accountFactsFor(
     rows.filter((row) => row.kind === "EMAIL").map((row) => row.email)
@@ -435,10 +450,9 @@ export const POST = route(async (request: NextRequest) => {
   // One unique index over both kinds, so this single lookup catches "that address is already listed" and
   // "that domain is already listed" alike — a domain key carries its "@" and can never collide with an
   // address. See `StudioAccess.email`.
-  const existing = await prisma.studioAccess.findUnique({
-    where: { email },
-    select: { id: true, kind: true, name: true, grantedRole: true, revokedAt: true, createdAt: true }
-  });
+  const existing = await db.orm.public.StudioAccess.where({ email })
+    .select("id", "kind", "name", "grantedRole", "revokedAt", "createdAt")
+    .first();
   if (existing) throw conflict(describeDuplicate(email, existing));
 
   const context = buildAuditContext(request, actor);
@@ -466,8 +480,8 @@ export const POST = route(async (request: NextRequest) => {
             : `${email} was added to the studio access list`
       },
       async (tx) =>
-        tx.studioAccess.create({
-          data: {
+        asGrantRow(
+          await tx.orm.public.StudioAccess.with(GRANT).create({
             email,
             kind,
             name: body.name && body.name.length > 0 ? body.name : null,
@@ -479,9 +493,8 @@ export const POST = route(async (request: NextRequest) => {
             note: body.note && body.note.length > 0 ? body.note : null,
             allowedProviders,
             addedById: actor.id
-          },
-          select: grantSelect
-        })
+          })
+        )
     );
   } catch (thrown) {
     /**

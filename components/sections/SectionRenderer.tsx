@@ -267,6 +267,7 @@ interface ExtrasContext {
   locale: Locale;
   /** The block's validated payload, as its renderer receives it. */
   data: unknown;
+  home: boolean;
 }
 
 /**
@@ -279,12 +280,14 @@ interface ExtrasContext {
 const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> = {
   // The hero is a client component, so it is handed its words rather than reading them; English needs none.
   // The story's words travel only with the hero that invites to it.
-  HERO: ({ resolved, locale, data }) => {
-    if (locale === DEFAULT_LOCALE) return { resolved };
+  HERO: ({ resolved, locale, data, home }) => {
+    const loom = home ? { loom: true } : {};
+    if (locale === DEFAULT_LOCALE) return { resolved, ...loom };
     const messages = messagesFor(locale);
     const story = (data as Partial<SectionPayloads["HERO"]>).showStory ? { story: messages.home.story } : {};
-    return { resolved, strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story } };
+    return { resolved, ...loom, strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story } };
   },
+  STORY_SCROLL: ({ resolved, home }) => (home ? { resolved, kolam: true } : { resolved }),
   // A server component, but this module is also the studio icon picker's, so its words are handed in.
   FEATURE_GRID: ({ resolved, locale }) =>
     locale === DEFAULT_LOCALE
@@ -387,6 +390,7 @@ export interface SectionRendererProps {
   /** The batched read from `lib/sections/resolve.ts` for THESE sections. */
   resolved: ResolvedSectionData;
   skin?: SectionSkin;
+  home?: boolean;
 }
 
 export interface SkinBlock {
@@ -427,7 +431,7 @@ function islandKeyOf(section: PageSection): IslandKey {
   return section.type;
 }
 
-export async function SectionRenderer({ sections, resolved, skin }: SectionRendererProps) {
+export async function SectionRenderer({ sections, resolved, skin, home = false }: SectionRendererProps) {
   // Copied before sorting: `sections` is a prop, and sorting it in place would mutate the caller's
   // array. The query that produced it is already ordered; this makes the guarantee local rather than
   // distributed across every page that renders a page body.
@@ -458,7 +462,7 @@ export async function SectionRenderer({ sections, resolved, skin }: SectionRende
     const plan = localized?.get(section.id);
     const blockLocale = plan?.translated ? pageLocale : DEFAULT_LOCALE;
     const blockResolved = plan?.resolved ?? resolved;
-    const translated = renderSection(section, blockResolved, contact, plan?.data, blockLocale);
+    const translated = renderSection(section, blockResolved, contact, home, plan?.data, blockLocale);
     if (translated === null) return [];
     const rendered =
       plan && !plan.translated ? (
@@ -531,6 +535,7 @@ function renderSection(
   section: PageSection,
   resolved: ResolvedSectionData,
   contact: ContactSettings | null,
+  home: boolean,
   localizedData?: unknown,
   locale: Locale = DEFAULT_LOCALE
 ): ReactNode {
@@ -563,7 +568,7 @@ function renderSection(
   const data = localizedData ?? parsed.data;
   const buildExtras = EXTRAS[section.type];
   const extras = buildExtras
-    ? buildExtras({ sectionId: section.id, resolved, contact, locale, data })
+    ? buildExtras({ sectionId: section.id, resolved, contact, locale, data, home })
     : // Everything not in the table reads named media assets out of `resolved.media`, keyed by asset
       // id. Handing the whole object over costs nothing — it is already built.
       { resolved };

@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
+import { optionalFilters } from "@prisma/orm-postgres/orm-client";
 import { wrongTypeError, z } from "@/lib/zod";
-import type { RegistrationStatus } from "@prisma/client";
 
 import { ApiError, assertSameOrigin, conflict, ok, route } from "@/lib/api";
 import { mutateWithHistory } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
+import type { RegistrationStatus } from "@/lib/enums";
 import { applyRegistrationStates, lockEvent } from "@/lib/events/registration-writes";
 import { canManageContent } from "@/lib/permissions";
 import {
@@ -20,8 +21,8 @@ import {
   parseStudioJson,
   parseStudioQuery,
   requiredText,
-  resolveSort,
-  textSearchWhere
+  sortBy,
+  textSearch
 } from "@/lib/studio/crud";
 
 /**
@@ -95,18 +96,18 @@ const listSchema = listQuerySchema
     format: z.enum(["", "json", "csv"]).default("")
   });
 
-const REGISTRATION_SELECT = {
-  id: true,
-  name: true,
-  email: true,
-  organisation: true,
-  phone: true,
-  notes: true,
-  state: true,
-  certificateCode: true,
-  certificateIssuedAt: true,
-  createdAt: true
-} as const;
+const REGISTRATION_COLUMNS = [
+  "id",
+  "name",
+  "email",
+  "organisation",
+  "phone",
+  "notes",
+  "state",
+  "certificateCode",
+  "certificateIssuedAt",
+  "createdAt"
+] as const;
 
 const stateChangeSchema = z.object({
   ids: z
@@ -161,57 +162,45 @@ export const GET = route(async (request: Request, context: RouteContext) => {
 
   const query = parseStudioQuery(request, listSchema);
   const event = found(
-    await prisma.coeEvent.findUnique({
-      where: { id },
-      select: { id: true, slug: true, title: true, capacity: true, startsAt: true }
-    }),
+    await db.orm.public.CoeEvent.where({ id }).select("id", "slug", "title", "capacity", "startsAt").first(),
     "That event"
   );
 
-  const where: Record<string, unknown> = {
-    eventId: event.id,
-    ...(query.state === "" ? {} : { state: query.state }),
-    ...textSearchWhere(query.q, ["name", "email", "organisation"])
-  };
+  const matching = db.orm.public.EventRegistration.where({ eventId: event.id })
+    .with(optionalFilters({ state: query.state === "" ? undefined : query.state }))
+    .where(textSearch(query.q, ["name", "email", "organisation"]));
 
-  const orderBy = resolveSort(query, SORTABLE, "createdAt");
+  const ordered = matching.orderBy(sortBy(query, SORTABLE, "createdAt")).select(...REGISTRATION_COLUMNS);
 
   if (query.format === "csv") {
-    const total = await prisma.eventRegistration.count({ where });
+    const { total } = await matching.aggregate((registrations) => ({ total: registrations.count() }));
     if (total > MAX_EXPORT_ROWS) {
       throw conflict(
         `This selection covers ${total} registrations, which is more than the ${MAX_EXPORT_ROWS} one spreadsheet can carry. Filter by status and export each group in turn — a file that stopped part way would look complete and would not be.`
       );
     }
 
-    const rows = await prisma.eventRegistration.findMany({
-      where,
-      orderBy,
-      select: REGISTRATION_SELECT
-    });
+    const rows = await ordered.all();
 
     return csvResponse(event.slug, rows);
   }
 
   const { page, pageSize, skip, take } = pageWindow(query);
 
-  const [rows, total] = await prisma.$transaction([
-    prisma.eventRegistration.findMany({ where, orderBy, skip, take, select: REGISTRATION_SELECT }),
-    prisma.eventRegistration.count({ where })
+  const [rows, total] = await Promise.all([
+    ordered.offset(skip).limit(take).all(),
+    matching.aggregate((registrations) => ({ total: registrations.count() })).then(({ total }) => total)
   ]);
 
   // Every state's count for the WHOLE event, whatever the filters say: the capacity sentence has to be true
   // about the room, not about the current search.
   //
-  // Read on its own rather than inside the `$transaction([...])` above, because the array form erases
-  // `groupBy`'s return type — `_count` comes back as the INPUT type and `_count._all` stops existing. The
-  // numbers are a summary of a table that anybody may be writing to, so a shared snapshot buys nothing.
-  const grouped = await prisma.eventRegistration.groupBy({
-    by: ["state"],
-    where: { eventId: event.id },
-    orderBy: { state: "asc" },
-    _count: { _all: true }
-  });
+  // Read on its own rather than beside the page above: the numbers are a summary of a table that anybody may
+  // be writing to, so a shared snapshot buys nothing.
+  const grouped = await db.orm.public.EventRegistration.where({ eventId: event.id })
+    .groupBy("state")
+    .orderBy((row) => row.state.asc())
+    .aggregate((registrations) => ({ count: registrations.count() }));
 
   // A total record seeded with zeros. `groupBy` returns rows only for states that occur, and a missing key
   // would render as "undefined on the waiting list".
@@ -222,7 +211,7 @@ export const GET = route(async (request: Request, context: RouteContext) => {
     CANCELLED: 0,
     ATTENDED: 0
   };
-  for (const entry of grouped) counts[entry.state] = entry._count._all;
+  for (const entry of grouped) counts[entry.state] = entry.count;
 
   const placesTaken = PLACE_HOLDING_STATES.reduce((sum, state) => sum + counts[state], 0);
 
@@ -259,10 +248,7 @@ export const POST = route(async (request: Request, context: RouteContext) => {
   // No `capacity` here on purpose: the number that decides the answer is read inside the lock below, where
   // it cannot change under the decision. Reading it twice would invite the wrong copy being used.
   const event = found(
-    await prisma.coeEvent.findUnique({
-      where: { id },
-      select: { id: true, title: true, deletedAt: true }
-    }),
+    await db.orm.public.CoeEvent.where({ id }).select("id", "title", "deletedAt").first(),
     "That event"
   );
   if (event.deletedAt) {
@@ -299,10 +285,7 @@ export const POST = route(async (request: Request, context: RouteContext) => {
         // quoting a number nobody can see any more sends them looking for a fault that is not there.
         // Nothing can change it between here and the commit, because the lock holds the row.
         const current = found(
-          await tx.coeEvent.findUnique({
-            where: { id: event.id },
-            select: { capacity: true, deletedAt: true }
-          }),
+          await tx.orm.public.CoeEvent.where({ id: event.id }).select("capacity", "deletedAt").first(),
           "That event"
         );
         if (current.deletedAt) {
@@ -312,9 +295,9 @@ export const POST = route(async (request: Request, context: RouteContext) => {
         }
 
         if (takesPlace && current.capacity !== null && !body.allowOverCapacity) {
-          const held = await tx.eventRegistration.count({
-            where: { eventId: event.id, state: { in: [...PLACE_HOLDING_STATES] } }
-          });
+          const { held } = await tx.orm.public.EventRegistration.where({ eventId: event.id })
+            .where((registration) => registration.state.in([...PLACE_HOLDING_STATES]))
+            .aggregate((registrations) => ({ held: registrations.count() }));
           if (held + 1 > current.capacity) {
             throw conflict(
               `${event.title} holds ${current.capacity} ${current.capacity === 1 ? "person" : "people"} and ${held} ${held === 1 ? "place is" : "places are"} already taken, so adding another would go over the limit. Add them to the waiting list, raise the capacity, or say that going over is intended.`
@@ -322,17 +305,14 @@ export const POST = route(async (request: Request, context: RouteContext) => {
           }
         }
 
-        return tx.eventRegistration.create({
-          data: {
-            eventId: event.id,
-            name: body.name,
-            email,
-            organisation: body.organisation,
-            phone: body.phone,
-            notes: body.notes,
-            state: body.state
-          },
-          select: { id: true, state: true, name: true, email: true, createdAt: true }
+        return tx.orm.public.EventRegistration.select("id", "state", "name", "email", "createdAt").create({
+          eventId: event.id,
+          name: body.name,
+          email,
+          organisation: body.organisation,
+          phone: body.phone,
+          notes: body.notes,
+          state: body.state
         });
       }
     );
@@ -340,10 +320,9 @@ export const POST = route(async (request: Request, context: RouteContext) => {
     return ok({ registration: created }, { status: 201 });
   } catch (error) {
     if (isUniqueViolation(error)) {
-      const existing = await prisma.eventRegistration.findUnique({
-        where: { eventId_email: { eventId: event.id, email } },
-        select: { state: true, name: true }
-      });
+      const existing = await db.orm.public.EventRegistration.where({ eventId: event.id, email })
+        .select("state", "name")
+        .first();
       throw conflict(
         existing
           ? `${existing.name} is already on this event's list with the address ${email}, marked ${STATE_WORDS[existing.state]}. Change that registration instead of adding a second one.`
@@ -370,13 +349,7 @@ export const PATCH = route(async (request: Request, context: RouteContext) => {
   const ids = [...new Set(body.ids)];
 
   // As in POST: no `capacity` here, because the copy that decides is the one read inside the lock.
-  const event = found(
-    await prisma.coeEvent.findUnique({
-      where: { id },
-      select: { id: true, title: true }
-    }),
-    "That event"
-  );
+  const event = found(await db.orm.public.CoeEvent.where({ id }).select("id", "title").first(), "That event");
 
   const auditContext = buildAuditContext(request, user);
 

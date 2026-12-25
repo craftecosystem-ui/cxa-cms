@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { assertSameOrigin, notFound, ok, route } from "@/lib/api";
 import { writeAudit } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/current-user";
@@ -18,31 +18,34 @@ export const DELETE = route(async (request: NextRequest, context: RouteContext) 
     "Removing people from a research area needs editor access or higher."
   );
   const { id, entryId } = await context.params;
-  const area = await prisma.researchArea.findFirst({
-    where: { id, deletedAt: null },
-    select: { id: true, title: true }
-  });
+  const area = await db.orm.public.ResearchArea.where({ id, deletedAt: null }).select("id", "title").first();
   if (!area) throw notFound("That research area");
   const audit = buildAuditContext(request, actor);
 
-  const contributor = await prisma.researchAreaContributor.findFirst({
-    where: { id: entryId, researchAreaId: area.id },
-    select: { id: true, researchAreaId: true, userId: true, addedAt: true, user: { select: { name: true, email: true } } }
-  });
+  const contributor = await db.orm.public.ResearchAreaContributor.where({ id: entryId, researchAreaId: area.id })
+    .select("id", "researchAreaId", "userId", "addedAt")
+    .include("user", (user) => user.select("name", "email"))
+    .first();
 
   if (contributor) {
-    await prisma.$transaction(async (tx) => {
-      await tx.researchAreaContributor.delete({ where: { id: contributor.id } });
+    // A refined to-one include is typed nullable; the account is always there (a required foreign key).
+    const user = { name: contributor.user?.name ?? "", email: contributor.user?.email ?? "" };
+    await db.transaction(async (tx) => {
+      // Gone since it was read: the removal fails and rolls back rather than logging one that did not
+      // happen, as Prisma 7's delete did on a missing row.
+      if (!(await tx.orm.public.ResearchAreaContributor.where({ id: contributor.id }).deleteFirst())) {
+        throw new Error(`The contributor ${contributor.id} was taken off the area while this removal was running.`);
+      }
       await writeAudit(tx, audit, {
         action: "PERMISSION_CHANGE",
         entityType: CONTRIBUTOR_ENTITY,
         entityId: area.id,
-        entityLabel: `${contributor.user.name} <${contributor.user.email}> on ${area.title}`,
+        entityLabel: `${user.name} <${user.email}> on ${area.title}`,
         before: {
           id: contributor.id,
           researchAreaId: contributor.researchAreaId,
           userId: contributor.userId,
-          email: contributor.user.email,
+          email: user.email,
           addedAt: contributor.addedAt,
           state: "contributor"
         },
@@ -51,18 +54,20 @@ export const DELETE = route(async (request: NextRequest, context: RouteContext) 
     });
     return ok({
       items: await listContributors(area.id),
-      message: `${contributor.user.name} no longer contributes to ${area.title}.`
+      message: `${user.name} no longer contributes to ${area.title}.`
     });
   }
 
-  const invite = await prisma.researchAreaContributorInvite.findFirst({
-    where: { id: entryId, researchAreaId: area.id },
-    select: { id: true, researchAreaId: true, email: true, addedAt: true }
-  });
+  const invite = await db.orm.public.ResearchAreaContributorInvite.where({ id: entryId, researchAreaId: area.id })
+    .select("id", "researchAreaId", "email", "addedAt")
+    .first();
   if (!invite) throw notFound("That contributor");
 
-  await prisma.$transaction(async (tx) => {
-    await tx.researchAreaContributorInvite.delete({ where: { id: invite.id } });
+  await db.transaction(async (tx) => {
+    // Gone since it was read: as above.
+    if (!(await tx.orm.public.ResearchAreaContributorInvite.where({ id: invite.id }).deleteFirst())) {
+      throw new Error(`The invitation ${invite.id} was removed while it was being withdrawn.`);
+    }
     await writeAudit(tx, audit, {
       action: "PERMISSION_CHANGE",
       entityType: CONTRIBUTOR_ENTITY,
