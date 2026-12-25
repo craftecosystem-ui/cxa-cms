@@ -11,15 +11,19 @@
  * run is the Centre stating something untrue on every page of its own site — "applications close on 30
  * September", read on 4 October, by somebody who then does not apply.
  *
- * So visibility is computed against `now` on every read, and these two functions are the only way to ask
- * the question. Nothing hand-rolls the four conditions, which is what stops one call site from
- * remembering `isActive` and forgetting `endsAt`.
+ * So visibility is computed against `now` on every read, and `isAnnouncementActive` below is the rule. Its
+ * database form is the one read of announcements for the site, in components/site/AnnouncementBar.tsx,
+ * which ANDs the same four conditions — not in the recycle bin, switched on, `startsAt` reached or unset,
+ * `endsAt` not yet reached or unset — as `.where(...)` calls. Nothing else hand-rolls them, which is what
+ * stops one call site from remembering `isActive` and forgetting `endsAt`; a second read must say exactly
+ * what `isAnnouncementActive` says.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
- * ⚠ WHY THIS IS ITS OWN MODULE RATHER THAN A THIRD HELPER IN lib/content.ts: that file's two `where`
- * builders are shaped around `ContentStatus`, which `Announcement` does not have. Its own header explains
- * that `livePublishableWhere()` and `liveStatusWhere()` are two functions rather than one clever generic
- * precisely because naming a column a model does not have is a Prisma RUNTIME error and not a type error.
+ * ⚠ WHY THIS IS ITS OWN MODULE RATHER THAN A THIRD HELPER IN lib/content.ts: that file's filters
+ * (`liveStatusWhere()`, and `livePublishable()` in lib/content-live.ts) are shaped around `ContentStatus`,
+ * which `Announcement` does not have. Its own header explains that they are two functions rather than one
+ * clever generic precisely because naming a column a model does not have is a Prisma RUNTIME error and not
+ * a type error.
  * This is the third shape, kept apart for the third time — and kept somewhere a developer cannot reach it
  * by accident while looking for the page filters.
  *
@@ -62,27 +66,4 @@ export function isAnnouncementActive(
   if (announcement.startsAt && announcement.startsAt.getTime() > now.getTime()) return false;
   if (announcement.endsAt && announcement.endsAt.getTime() <= now.getTime()) return false;
   return true;
-}
-
-/**
- * The Prisma `where` fragment for "showing now" — `where: activeAnnouncementWhere(new Date())`.
- *
- * ⚠ THE TWO WINDOW TESTS SIT INSIDE ONE `AND`, AND THAT IS NOT A STYLE CHOICE. A Prisma filter object can
- * carry only ONE `OR` key, so writing them as two sibling `OR`s means the second silently overwrites the
- * first: the result then checks the end of the window and not the beginning, and every announcement
- * scheduled for next month is live today. That failure typechecks, and it reads as correct.
- *
- * `deletedAt: null` is here because `Announcement` is soft-deleted like the rest of the content models —
- * the studio's announcements screen has a removed list and a restore, so a deleted row is still in the
- * table and a filter that forgot this clause would put it back on the site.
- */
-export function activeAnnouncementWhere(now: Date = new Date()) {
-  return {
-    deletedAt: null,
-    isActive: true,
-    AND: [
-      { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
-      { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }
-    ]
-  };
 }

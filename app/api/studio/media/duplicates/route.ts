@@ -32,7 +32,7 @@ import { textList } from "@/lib/sql";
  *     library, grouped, for a housekeeping pass rather than for one upload.
  *
  * MATCHING IS ON THE CHECKSUM, NEVER THE FILENAME. "IMG_0421.jpg" collides constantly and identical
- * bytes almost never do (prisma/schema.prisma, `MediaAsset.checksum`).
+ * bytes almost never do (prisma/contract.prisma, `MediaAsset.checksum`).
  *
  * ⚠ A NULL CHECKSUM IS NOT A VALUE, AND TWO OF THEM ARE NOT A MATCH. `media/complete` skips the checksum
  * for an object above its in-memory limit, so a library can hold several very large files with none.

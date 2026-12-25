@@ -24,7 +24,7 @@
  * another domain re-issues every UID, so a domain move needs a word to subscribers.)
  *
  * TIMES ARE WRITTEN IN UTC, WITH NO VTIMEZONE. `startsAt`/`endsAt` are absolute instants
- * (prisma/schema.prisma), and a `Z` value is the one form every client reads identically. The
+ * (prisma/contract.prisma), and a `Z` value is the one form every client reads identically. The
  * alternative — `TZID=Asia/Kolkata` — is only legal alongside a full VTIMEZONE block with its own
  * transition rules, and a hand-written VTIMEZONE that drifts from the real zone is a silent hour-out
  * bug. The reader's calendar then shows the event on the reader's own clock, which is the right

@@ -93,7 +93,7 @@ interface RegionTally {
 /**
  * A year as it should read. Negative is BCE, which is why the column is signed rather than a string.
  * A qualification — "sometime in the medieval period" — belongs in `originNote` beside it, never
- * baked into an invented number (see `Craft.originYear` in prisma/schema.prisma).
+ * baked into an invented number (see `Craft.originYear` in prisma/contract.prisma).
  */
 function formatOriginYear(year: number): string {
   return year < 0 ? `${Math.abs(year)} BCE` : String(year);

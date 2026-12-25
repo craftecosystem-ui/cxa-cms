@@ -171,8 +171,8 @@ function joinParts(parts: ReadonlyArray<string | null | undefined>, separator = 
 }
 
 /**
- * A list column as either client reads it. Prisma 8 types one as nullable with nullable members, where
- * Prisma 7 typed neither; a missing list or member is simply no keyword.
+ * A list column as Prisma 8 reads it: nullable, with nullable members. A missing list or member is simply
+ * no keyword.
  */
 type TextList = readonly (string | null)[] | null;
 

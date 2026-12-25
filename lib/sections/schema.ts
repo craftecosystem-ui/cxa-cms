@@ -13,7 +13,7 @@ import { isStorableHref, richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } f
  * `PageSection.data` is a JSON column, so this file is the ONLY thing standing between a builder's
  * drag-and-drop and a renderer reading a property that is not there. Adding a block type is: a value
  * in `SectionType`, a schema here, an entry in `lib/sections/registry.ts`, a renderer, an editor
- * form. No migration — that is the whole point of the hybrid model in `prisma/schema.prisma`.
+ * form. No migration — that is the whole point of the hybrid model in `prisma/contract.prisma`.
  *
  * Six rules run through the file, and every one of them is a bug it prevents:
  *
@@ -300,7 +300,7 @@ function iconName(help: string) {
 const alignment = (fallback: "left" | "center" | "right", help: string) =>
   z.enum(["left", "center", "right"]).default(fallback).describe(help);
 
-// Filter vocabularies mirrored from `prisma/schema.prisma`.
+// Filter vocabularies mirrored from `prisma/contract.prisma`.
 //
 // Hardcoded rather than `z.enum(PersonKind)`: written when the enum's values could only come from the
 // generated client, which this module cannot import because studio client components import it (lib/enums.ts

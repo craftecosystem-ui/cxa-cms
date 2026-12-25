@@ -65,9 +65,9 @@ export const VARIANT_WIDTHS: Record<VariantLabel, number> = {
  * every crop an editor had drawn came to be stored and ignored. TypeScript cannot catch that, because
  * "absent" and "not selected" are the same shape.
  *
- * So the guard is not the type, it is `MEDIA_IMAGE_SELECT` in lib/media/select.ts — one exported
- * fragment that every query spreads, and `scripts/media-select-check.ts`, which fails the build when a
- * media `select` is hand-rolled instead. Add a field here and you must add it there.
+ * So the guard is not the type, it is `MEDIA_IMAGE` in lib/media/select.ts — one exported fragment that
+ * every query takes, and `scripts/media-select-check.ts`, which fails the build when a media `select` is
+ * hand-rolled instead. Add a field here and you must add it there.
  */
 export interface MediaLike {
   objectKey: string;

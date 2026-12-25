@@ -299,7 +299,7 @@ export const DELETE = route(async (request: Request, context: RouteContext) => {
   /**
    * Records in the recycle bin, counted but not blocking.
    *
-   * Deleting the tag cascades its `PostTag` / `EventTag` rows away (prisma/schema.prisma), so a recycled
+   * Deleting the tag cascades its `PostTag` / `EventTag` rows away (prisma/contract.prisma), so a recycled
    * article restored afterwards comes back with one tag fewer. That is worth SAYING and not worth refusing
    * over: the screen decides whether to offer "Delete it" from the live count, and a server refusing over a
    * row nobody can see would refuse an action it had just been offered.

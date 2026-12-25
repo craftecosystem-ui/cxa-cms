@@ -1,164 +1,91 @@
-/**
- * /gallery/[slug] — one album.
- *
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * A PANORAMA IS LABELLED AS ONE, IN WORDS AND WITH A GLYPH.
- *
- * `GalleryItem.presentation` records how an item is PRESENTED, which is not always what the asset is —
- * a still frame can introduce a virtual tour (prisma/schema.prisma). Those items are marked with a chip
- * carrying both an icon and the words "360° panorama" or "Virtual tour", because colour and a glyph never
- * carry meaning alone (contract §11) and because a reader who clicks a panorama expecting to look around
- * has been misled by a thumbnail.
- *
- * ⚠ AND THE PAGE SAYS WHAT THE VIEWER ACTUALLY DOES. `MediaLightbox` is a picture viewer: it opens the
- * still frame, not a 360° room and not a tour. A note under the grid states that plainly whenever the
- * album holds such an item, rather than letting a reader discover it by pressing something that does
- * less than it promised. An unrecognised `presentation` value is shown with its raw name for the same
- * reason — a value nobody has a renderer for is still a fact about the record.
- *
- * CREDIT IS PER ITEM; LOCATION IS PER ALBUM. `MediaAsset.credit` belongs to the photograph and is shown
- * under each one; there is no per-item location column in the schema, so `GalleryAlbum.location` is
- * stated once, in the album's own facts. Repeating the album's location under every picture would imply
- * it had been recorded per photograph.
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- *
- * THE GRID STAYS ON THE SERVER. `MediaLightboxProvider` holds which picture is open and takes the
- * already-rendered thumbnails as `children`, so `next/image`, the layout and every caption are not
- * shipped to the browser for the sake of one click handler (components/site/MediaLightbox.tsx).
- */
+import "@/components/site/ds/design-system.css";
 
+import { Fragment } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Compass, Globe, Images, Info, Video, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChevronLeft, Images, MapPin } from "lucide-react";
 
-import { Reveal } from "@/components/motion/Reveal";
-import { DefinitionList, type DefinitionItem } from "@/components/site/DefinitionList";
-import {
-  LightboxTrigger,
-  MediaLightboxProvider,
-  type LightboxItem
-} from "@/components/site/MediaLightbox";
-import { PageHero } from "@/components/site/PageHero";
-import { SectionHeading } from "@/components/site/SectionHeading";
-import { ShareRow } from "@/components/site/ShareRow";
-import { TagList } from "@/components/site/TagList";
-import { Badge, type BadgeTone } from "@/components/ui/Badge";
-import { LinkButton } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { MediaImage } from "@/components/ui/MediaImage";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
+import { LightboxTrigger, MediaLightboxProvider, type LightboxItem } from "@/components/site/MediaLightbox";
+import { Crumbs } from "@/components/site/ds/Crumbs";
+import { EmptyNote } from "@/components/site/ds/EmptyNote";
+import { ShareButtons } from "@/components/site/ds/ShareButtons";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
+import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
+import { localizeHref, type Locale } from "@/lib/i18n/locales";
+import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { voiceOf } from "@/lib/i18n/voice";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_FIGURE, MEDIA_IMAGE } from "@/lib/media/select";
-import { attachedFilmSettings, isVideoObjectKey } from "@/lib/media/video";
 import { publicObjectUrl } from "@/lib/media/url";
+import { attachedFilmSettings, isVideoObjectKey } from "@/lib/media/video";
+import { prerenderParams } from "@/lib/prerender";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
-import { prerenderParams } from "@/lib/prerender";
 
-/** Albums change rarely; ten minutes is plenty and keeps the pages served from cache. */
 export const revalidate = 600;
 
-/** A build-time budget, not a truncation: `dynamicParams` renders the rest on first request. */
 const PRERENDER_LIMIT = 200;
+const EAGER_TILES = 2;
+const WRAP = 1200;
 
-/** See app/(site)/gallery/page.tsx — `happenedOn` is a calendar date and is read in UTC everywhere. */
-const ALBUM_DATE = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC"
-});
+const GROUP = ["m8x3", "m4x3", "m4x2", "m4x2", "m4x2", "m6x2", "m3x2", "m3x2"] as const;
+type Span = (typeof GROUP)[number] | "m6x3" | "m12x3";
+const TAILS: Readonly<Record<number, readonly Span[]>> = {
+  0: [],
+  1: ["m12x3"],
+  2: ["m6x3", "m6x3"],
+  3: ["m4x2", "m4x2", "m4x2"],
+  4: ["m6x2", "m6x2", "m6x2", "m6x2"],
+  5: ["m8x3", "m4x3", "m4x2", "m4x2", "m4x2"],
+  6: ["m8x3", "m4x3", "m4x2", "m4x2", "m4x2", "m12x3"],
+  7: ["m8x3", "m4x3", "m4x2", "m4x2", "m4x2", "m6x2", "m6x2"]
+};
+const COLUMNS: Readonly<Record<Span, number>> = { m8x3: 8, m4x3: 4, m4x2: 4, m6x2: 6, m3x2: 3, m6x3: 6, m12x3: 12 };
+const PHONE_WIDE = new Set<Span>(["m8x3", "m6x3", "m12x3", "m6x2"]);
+
+function spansFor(count: number): Span[] {
+  const spans: Span[] = [];
+  for (let group = 0; group < Math.floor(count / GROUP.length); group += 1) spans.push(...GROUP);
+  spans.push(...(TAILS[count % GROUP.length] ?? []));
+  return spans;
+}
+
+const KINDS = ["video", "panorama", "tour"] as const;
+type Kind = (typeof KINDS)[number];
+
+function kindOf(presentation: string): Kind | null {
+  const value = presentation.trim().toLowerCase();
+  return (KINDS as readonly string[]).includes(value) ? (value as Kind) : null;
+}
 
 const albumSelect = db.orm.public.GalleryAlbum.fragment((albums) =>
   albums
-    .select(
-      "id",
-      "slug",
-      "title",
-      "description",
-      "category",
-      "location",
-      "credit",
-      "happenedOn",
-      "tags",
-      "publishedAt",
-      "updatedAt",
-      /**
-       * The cover's per-screen framing, fetched with the cover it belongs to.
-       *
-       * ⚠ NOTHING ON THIS PAGE DRAWS THE COVER — the hero deliberately carries no image (see the
-       * `PageHero` below), and the tiles are the album's own items. The column is selected anyway because
-       * the query that fetches a picture and the query that fetches its framing must never be allowed to
-       * drift apart: a cover drawn here later without it would render unframed, silently, on this page
-       * alone.
-       */
-      "coverScreens"
-    )
-    .include("cover", (cover) => cover.with(MEDIA_IMAGE))
+    .select("id", "slug", "title", "description", "category", "location", "credit", "happenedOn", "tags")
     .include("items", (items) =>
       items
         .orderBy((item) => item.position.asc())
-        .select(
-          "id",
-          "caption",
-          "presentation",
-          /**
-           * The picture's id and THIS ROW's per-screen framing, in the same select as the photograph they
-           * frame. `assetId` because a framing resolves by id (`pictureFromMap`) and `id` above is the
-           * row's own; the framing is on the row rather than on the file because the same photograph is
-           * framed one way in this album and another on a project page.
-           */
-          "assetId",
-          "assetScreens"
-        )
-        // The figure variant: `caption` and `credit` are printed under each photograph here.
+        .select("id", "caption", "presentation", "assetId", "assetScreens")
         .include("asset", (asset) => asset.with(MEDIA_FIGURE))
     )
 );
 
-interface PresentationSpec {
-  label: string;
-  icon: LucideIcon;
-  tone: BadgeTone;
-  /** True when the viewer shows a STILL of something interactive — the note below depends on it. */
-  stillOnly: boolean;
-}
-
-/**
- * The four presentation kinds the schema documents.
- *
- * `image` has no chip: a photograph in a photograph album needs no label, and a badge on every tile
- * would make the two that matter invisible.
- */
-const PRESENTATIONS: Record<string, PresentationSpec> = {
-  image: { label: "Photograph", icon: Images, tone: "neutral", stillOnly: false },
-  video: { label: "Video", icon: Video, tone: "info", stillOnly: true },
-  panorama: { label: "360° panorama", icon: Globe, tone: "info", stillOnly: true },
-  tour: { label: "Virtual tour", icon: Compass, tone: "info", stillOnly: true }
-};
-
-/**
- * `presentation` is a free-form string column, so an unrecognised value is possible — an import, a newer
- * studio than this renderer. It is shown with its raw name rather than silently treated as a photograph:
- * a label a reader does not recognise is still better than a promise the viewer cannot keep.
- */
-function presentationOf(value: string): PresentationSpec {
-  const known = PRESENTATIONS[value.trim().toLowerCase()];
-  if (known) return known;
-  return { label: value.trim() || "Unlabelled item", icon: Info, tone: "warn", stillOnly: true };
-}
-
-function albumDate(value: Date | null): string | null {
+function albumDate(locale: Locale, value: Date | null): string | null {
   if (!value || Number.isNaN(value.getTime())) return null;
-  return ALBUM_DATE.format(value);
+  return new Intl.DateTimeFormat(intlLocales(locale, "-u-nu-latn"), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC"
+  }).format(value);
 }
 
 export async function generateStaticParams() {
-  // Wrapped so an unreachable database at BUILD time does not fail the deploy — see
-  // lib/prerender.ts for why an empty list is a complete fallback here and not a swallowed error.
   return prerenderParams("gallery/[slug]", async () => {
     const albums = await db.orm.public.GalleryAlbum.where(liveStatusWhere())
       .orderBy([(album) => album.happenedOn.desc({ nulls: "last" }), (album) => album.title.asc()])
@@ -169,55 +96,32 @@ export async function generateStaticParams() {
   });
 }
 
-export async function generateMetadata({
-  params
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
+  const locale = getRequestLocale();
+  const text = getMessages().gallery;
 
   const album = await db.orm.public.GalleryAlbum.where({ slug, ...liveStatusWhere() })
-    .select(
-      "title",
-      "description",
-      "location",
-      "happenedOn",
-      "publishedAt",
-      "updatedAt",
-      // Carried for the same reason as in `albumSelect` above. A share card is one fixed-size image with
-      // no screen to vary by, so no band of the framing can apply to it — but a select that fetches a
-      // picture and leaves its framing behind is the shape of the bug, wherever the row ends up going.
-      "coverScreens"
-    )
+    .select("title", "description", "location", "happenedOn", "publishedAt", "updatedAt", "coverId", "coverScreens")
     .include("cover", (cover) => cover.with(MEDIA_IMAGE))
-    // The object keys, not just a count, so films are counted as films: an album of three videos
-    // was described as "3 photographs". An album is a few dozen rows at most.
     .include("items", (items) => items.select("id").include("asset", (asset) => asset.select("objectKey")))
     .first();
 
   if (!album) {
-    return pageMetadata({ title: "Album not found", path: `/gallery/${slug}`, noIndex: true });
+    return pageMetadata({ title: text.album.notFound, path: `/gallery/${slug}`, noIndex: true });
   }
 
-  const when = albumDate(album.happenedOn);
   const films = album.items.filter((item) => item.asset !== null && isVideoObjectKey(item.asset.objectKey)).length;
   const stills = album.items.length - films;
   const counted = [
-    stills > 0 ? `${stills} ${stills === 1 ? "photograph" : "photographs"}` : null,
-    films > 0 ? `${films} ${films === 1 ? "film" : "films"}` : null
+    stills > 0 ? plural(locale, text.photographs, stills) : null,
+    films > 0 ? plural(locale, text.films, films) : null
   ]
     .filter((part): part is string => part !== null)
-    .join(" and ");
+    .join(", ");
   const description =
     album.description?.trim() ||
-    // Assembled from what the record actually holds rather than left empty: a share card with no
-    // description is a card most platforms render as a title and a grey rectangle.
-    [
-      // Says what the pictures are OF, not only how many: "1 photograph" was a whole meta description.
-      counted ? `${counted} from ${album.title}` : album.title,
-      album.location?.trim() || null,
-      when
-    ]
+    [counted ? fill(text.album.metaDescription, { counted, title: album.title }) : album.title, album.location?.trim() || null, albumDate(locale, album.happenedOn)]
       .filter((part): part is string => typeof part === "string" && part.length > 0)
       .join(" · ");
 
@@ -232,420 +136,265 @@ export async function generateMetadata({
   });
 }
 
-export default async function GalleryAlbumPage({
-  params
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function GalleryAlbumPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
   const features = await getSettingCached("features");
   if (!features.gallery) notFound();
 
   const found = await db.orm.public.GalleryAlbum.where({ slug, ...liveStatusWhere() }).with(albumSelect).first();
-
-  // A missing row and an unpublished one are the same answer to a reader: this address holds nothing.
   if (!found) notFound();
+
+  const locale = getRequestLocale();
+  const messages = getMessages();
+  const text = messages.gallery;
+  const words = text.album;
+  const lang = (key: MessageKey) => englishFallback(locale, key);
+  const count = (value: number) => formatCount(locale, value);
+  const record = voiceOf(locale, true);
 
   const album = {
     ...found,
-    // A `String[]` column as Prisma 8 types it (the list and each member nullable), as the list it holds.
-    tags: (found.tags ?? []).filter((tag): tag is string => tag !== null),
-    // A to-one include is typed as possibly null. `GalleryItem.asset` is a required relation (a non-null
-    // foreign key), so no such row exists; one is dropped rather than asserted.
+    tags: (found.tags ?? []).filter((tag): tag is string => tag !== null && tag.trim().length > 0),
     items: found.items.flatMap((item) => (item.asset ? [{ ...item, asset: item.asset }] : []))
   };
-
-  const when = albumDate(album.happenedOn);
   const path = `/gallery/${album.slug}`;
-  const count = album.items.length;
+  const when = albumDate(locale, album.happenedOn);
 
-  /**
-   * The viewer's item list, in the same order as the grid.
-   *
-   * ⚠ THE INDEXES MUST MATCH. `LightboxTrigger` opens by index, so every tile in the grid has to have a
-   * corresponding entry here — including the panoramas and tours, which open as their still frame.
-   * Filtering those out of one list and not the other would open the wrong picture, which is the sort of
-   * bug that looks like a broken thumbnail rather than a broken index.
-   *
-   * ⚠ AND THE PER-SCREEN FRAMING IS DELIBERATELY NOT CARRIED IN HERE, though the tiles below use it. The
-   * viewer draws the whole photograph at its OWN proportions (`aspect={ratio}` plus `object-contain!` in
-   * MediaLightbox.tsx), so there is no per-width frame for a rectangle to fit — and a crop drawn for a
-   * 4:3 tile would trim the picture a reader has just asked to see in full.
-   */
-  /**
-   * Which rows are FILMS, and therefore play here rather than opening a still full screen.
-   *
-   * ══════════════════════════════════════════════════════════════════════════════════════════════
-   * ⚠ THE TEST IS THE OBJECT KEY, NOT THE `presentation` COLUMN, AND THE DIFFERENCE IS THE WHOLE FIX.
-   *
-   * `presentation` is what an editor SAID the tile is; the object key is what the file actually is, and
-   * the two legitimately disagree — an album row may be a still frame of a film, deliberately marked
-   * "video" so the chip says so. A row whose asset is a real `.mp4`, on the other hand, was being
-   * handed to `MediaImage`, which asks `next/image` to resize it; the optimiser answers 400 and the
-   * tile is a broken image, on a published album page, with the chip beside it promising a still frame
-   * that nothing in this deployment has ever generated (no `MediaVariant` row is made for a video, and
-   * there is no still-frame column). The studio's own help text promises "shown with a play control".
-   *
-   * So: a real film plays, in place, with the same player every other film on this site uses. A still
-   * marked "video" keeps the chip and the lightbox, exactly as it did. `isVideoObjectKey` is the same
-   * verdict `MediaSplitSection` reaches for the same reason (`MediaLike` carries no asset kind).
-   * ══════════════════════════════════════════════════════════════════════════════════════════════
-   */
-  const isFilm = album.items.map((item) => isVideoObjectKey(item.asset.objectKey));
-  const filmCount = isFilm.filter(Boolean).length;
+  const films = album.items.filter((item) => isVideoObjectKey(item.asset.objectKey));
+  const stills = album.items.filter((item) => !isVideoObjectKey(item.asset.objectKey));
 
-  /**
-   * Where each film sits AMONG THE FILMS, for the player's accessible name.
-   *
-   * ⚠ THE ROW'S OWN POSITION IS THE WRONG NUMBER HERE, exactly as it is for the lightbox trigger
-   * beside it. In an album of four photographs and one film, the row index made the player announce
-   * itself as "Video 2 of 5" — a position among things it is not one of, and a total the reader can
-   * never count to. Built in the same pass shape as `lightboxIndex` for the same reason: two lists,
-   * one index, is how a label ends up describing the wrong thing.
-   */
-  const filmIndex: (number | null)[] = [];
-  let nextFilmIndex = 0;
-  for (const film of isFilm) {
-    filmIndex.push(film ? nextFilmIndex : null);
-    if (film) nextFilmIndex += 1;
-  }
-
-  /**
-   * Where each row sits in the LIGHTBOX list, or null for a row the viewer does not hold.
-   *
-   * ⚠ TWO LISTS AND ONE INDEX IS HOW A LIGHTBOX OPENS THE WRONG PICTURE. `LightboxTrigger` takes a
-   * position in `items`, and `items` no longer has an entry per row — so the grid cannot pass its own
-   * index. Building the map in the same pass that builds the list is what keeps them in step; skipping
-   * the film from one and not the other would shift every picture after it by one.
-   */
-  const lightboxIndex: (number | null)[] = [];
-  let nextLightboxIndex = 0;
-  for (const film of isFilm) {
-    lightboxIndex.push(film ? null : nextLightboxIndex);
-    if (!film) nextLightboxIndex += 1;
-  }
-
-  const items: LightboxItem[] = album.items
-    .filter((_item, index) => !isFilm[index])
-    .map((item) => ({
-      id: item.id,
-      objectKey: item.asset.objectKey,
-      width: item.asset.width,
-      height: item.asset.height,
-      altText: item.asset.altText,
-      blurDataUrl: item.asset.blurDataUrl,
-      // The crop travels with the row: a field not named here is a field MediaImage never sees.
-      cropX: item.asset.cropX ?? null,
-      cropY: item.asset.cropY ?? null,
-      cropWidth: item.asset.cropWidth ?? null,
-      cropHeight: item.asset.cropHeight ?? null,
-      variants: item.asset.variants,
-      // The PLACEMENT's caption wins over the asset's: the same photograph carries a different caption
-      // in one album than it does in another.
-      caption: item.caption ?? item.asset.caption,
-      credit: item.asset.credit
-    }));
-
-  /**
-   * The tiles' framings, and ONE query for the whole album.
-   *
-   * ⚠ THE PANORAMAS AND TOURS ARE FRAMED TOO, because this grid draws every item as a still picture
-   * whatever its `presentation` says — the chip beside it is what tells a reader it is more than that. A
-   * framing skipped for those would be a control that worked on some tiles and not others.
-   *
-   * `framingAssets` costs no query when nothing is framed, which is nearly every album, so it is called
-   * without a guard (lib/media/framing.ts). The base photograph goes into the same map because
-   * `pictureFromMap` looks it up by id like any other band, and with no framing at all each picture
-   * resolves to a single band — which `MediaImage` ignores, drawing exactly what it drew before.
-   */
-  const itemFramings = album.items.map(
-    (item) => (item.assetScreens ?? null) as unknown as ScreenFraming | null
-  );
-  const itemFramingMedia = await framingAssets(...itemFramings);
-  const itemPictures = album.items.map((item, index) =>
-    pictureFromMap(
-      item.assetId,
-      itemFramings[index] ?? null,
-      withBaseAsset(itemFramingMedia, item.assetId, item.asset)
-    )
+  const framings = stills.map((item) => (item.assetScreens ?? null) as unknown as ScreenFraming | null);
+  const alternates = await framingAssets(...framings);
+  const pictures = stills.map((item, index) =>
+    pictureFromMap(item.assetId, framings[index] ?? null, withBaseAsset(alternates, item.assetId, item.asset))
   );
 
-  /**
-   * The items whose tile really is a still of something else — a panorama, a tour, or a film's own
-   * still frame that an editor uploaded as a picture.
-   *
-   * ⚠ A REAL FILM IS NO LONGER COUNTED HERE, because it is no longer a still: it plays in its tile.
-   * Leaving it in would put a sentence under the grid telling a reader that the video they have just
-   * watched cannot be played in this viewer.
-   */
-  const interactiveKinds = album.items
-    .filter((_item, index) => !isFilm[index])
-    .map((item) => presentationOf(item.presentation))
-    .filter((spec) => spec.stillOnly);
+  const lightbox: LightboxItem[] = stills.map((item) => ({
+    id: item.id,
+    objectKey: item.asset.objectKey,
+    width: item.asset.width,
+    height: item.asset.height,
+    altText: item.asset.altText,
+    blurDataUrl: item.asset.blurDataUrl,
+    cropX: item.asset.cropX ?? null,
+    cropY: item.asset.cropY ?? null,
+    cropWidth: item.asset.cropWidth ?? null,
+    cropHeight: item.asset.cropHeight ?? null,
+    variants: item.asset.variants,
+    caption: item.caption?.trim() || item.asset.caption?.trim() || item.asset.altText?.trim() || null,
+    credit: item.asset.credit?.trim() || album.credit?.trim() || null
+  }));
 
-  const facts: DefinitionItem[] = [
-    { term: "Collection", value: album.category },
-    { term: "Location", value: album.location },
-    { term: "Date", value: when },
-    { term: "Credit", value: album.credit },
-    {
-      term: "Pictures",
-      // `0` is a value, not an absence — an album nobody has filled yet should say so.
-      value: `${count} ${count === 1 ? "item" : "items"}`
-    }
-  ];
+  const spans = spansFor(stills.length);
+  const counted = [
+    stills.length > 0 ? plural(locale, text.photographs, stills.length) : null,
+    films.length > 0 ? plural(locale, text.films, films.length) : null
+  ].filter((part): part is string => part !== null);
+
+  const facts: { term: string; key: MessageKey; value: string; recordValue?: boolean }[] = [];
+  if (album.category?.trim()) facts.push({ term: words.collection, key: "gallery.album.collection", value: album.category.trim(), recordValue: true });
+  if (album.location?.trim()) facts.push({ term: words.place, key: "gallery.album.place", value: album.location.trim(), recordValue: true });
+  if (when) facts.push({ term: words.date, key: "gallery.album.date", value: when });
+  if (stills.length > 0) facts.push({ term: words.photographs, key: "gallery.album.photographs", value: count(stills.length) });
+  if (films.length > 0) facts.push({ term: words.filmsCount, key: "gallery.album.filmsCount", value: count(films.length) });
+  if (album.credit?.trim()) facts.push({ term: words.credit, key: "gallery.album.credit", value: album.credit.trim(), recordValue: true });
 
   return (
-    <>
-      {/*
-        NO `media` ON THIS HERO, DELIBERATELY. `GalleryAlbum.cover` is nearly always one of the
-        photographs below it, and a hero banner showing the same picture as the first tile reads as a
-        rendering fault rather than as a design. The cover earns its keep on the /gallery card, where the
-        album's contents are not otherwise visible.
-      */}
-      <PageHero
-        eyebrow={album.category?.trim() || "Album"}
-        title={album.title}
-        description={album.description ?? undefined}
-        breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "Gallery", href: "/gallery" },
-          { name: album.title, href: path }
-        ]}
-        meta={
-          <>
-            {when && album.happenedOn ? (
-              <time dateTime={album.happenedOn.toISOString().slice(0, 10)}>{when}</time>
-            ) : null}
-            {album.location?.trim() ? <span>{album.location}</span> : null}
-            {/*
-              ⚠ THE FILMS ARE COUNTED SEPARATELY RATHER THAN CALLED PICTURES. An album of four
-              photographs and one film used to read "5 pictures", which was merely loose while the film
-              was drawn as a still and is plainly wrong now that it plays. The common case — an album
-              with no film at all — reads exactly as it always did.
-            */}
-            <span>
-              {filmCount === 0
-                ? `${count} ${count === 1 ? "picture" : "pictures"}`
-                : `${count - filmCount} ${count - filmCount === 1 ? "picture" : "pictures"} and ${filmCount} ${filmCount === 1 ? "video" : "videos"}`}
-            </span>
-          </>
-        }
-      />
-
-      <div className="shell pb-24">
-        {count === 0 ? (
-          <EmptyState
-            headingLevel={2}
-            icon={Images}
-            title="This album is empty"
-            description="The album has been published but no pictures have been added to it yet."
-            action={
-              <LinkButton href="/gallery" variant="secondary" icon={ArrowLeft}>
-                Back to the gallery
-              </LinkButton>
-            }
+    <div className="ds-page">
+      <section className="ds-phero" aria-labelledby="album-title">
+        <div className="ds-wrap">
+          <Crumbs
+            label={messages.shared.breadcrumbs.label}
+            items={[
+              { name: messages.common.home, href: "/" },
+              { name: text.crumb, href: "/gallery" },
+              { name: album.title, href: path }
+            ]}
           />
-        ) : (
-          <>
-            <SectionHeading
-              level={2}
-              title={`Pictures in ${album.title}`}
-              // The `<h1>` already names the album; this heading exists so the grid sits under something
-              // in the document outline rather than beside the hero.
-              titleClassName="sr-only"
+          <div className="ds-stack ds-g20">
+            {album.category?.trim() ? (
+              <p className="ds-eyebrow" {...record}>
+                {album.category.trim()}
+              </p>
+            ) : (
+              <p className="ds-eyebrow" lang={lang("gallery.album.eyebrow")}>
+                {words.eyebrow}
+              </p>
+            )}
+            <h1 id="album-title" className="ds-h1 ds-measure-wide" {...record}>
+              {album.title}
+            </h1>
+            {album.description?.trim() ? (
+              <p className="ds-deck" {...record}>
+                {album.description.trim()}
+              </p>
+            ) : null}
+          </div>
+          <p className="ds-meta ds-row ds-g12 ds-wrapr ds-album-meta">
+            {when && album.happenedOn ? (
+              <span className="ds-row ds-g8">
+                <CalendarDays aria-hidden="true" className="ds-ic is-sm" />
+                <time dateTime={album.happenedOn.toISOString().slice(0, 10)}>{when}</time>
+              </span>
+            ) : null}
+            {album.location?.trim() ? (
+              <span className="ds-row ds-g8">
+                <MapPin aria-hidden="true" className="ds-ic is-sm" />
+                <span {...record}>{album.location.trim()}</span>
+              </span>
+            ) : null}
+            {counted.length > 0 ? (
+              <span className="ds-row ds-g8">
+                <Images aria-hidden="true" className="ds-ic is-sm" />
+                {counted.join(" · ")}
+              </span>
+            ) : null}
+          </p>
+        </div>
+      </section>
+
+      <section className="ds-band ds-album-band" aria-labelledby="album-photographs">
+        <div className="ds-wrap">
+          <h2 id="album-photographs" className="ds-sr" lang={lang("gallery.album.photographsOf")}>
+            {fill(words.photographsOf, { title: album.title })}
+          </h2>
+
+          {album.items.length === 0 ? (
+            <EmptyNote
+              icon={Images}
+              title={words.emptyTitle}
+              titleLang={lang("gallery.album.emptyTitle")}
+              text={<span lang={lang("gallery.album.emptyText")}>{words.emptyText}</span>}
             />
+          ) : null}
 
-            <MediaLightboxProvider items={items} label={album.title}>
-              <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {album.items.map((item, index) => {
-                  const spec = presentationOf(item.presentation);
-                  const described =
+          {stills.length > 0 ? (
+            <MediaLightboxProvider
+              items={lightbox}
+              label={album.title}
+              strings={{ ...messages.shared.lightbox, lang: lang("shared.lightbox.viewer") }}
+            >
+              <ul className="ds-masonry">
+                {stills.map((item, index) => {
+                  const span = spans[index] ?? "m4x2";
+                  const kind = kindOf(item.presentation);
+                  const described = item.asset.altText?.trim() || item.caption?.trim() || item.asset.caption?.trim() || "";
+                  const label = described
+                    ? fill(words.openImageDescribed, { n: count(index + 1), count: count(stills.length), text: described })
+                    : fill(words.openImage, { n: count(index + 1), count: count(stills.length) });
+                  const alt =
                     item.asset.altText?.trim() ||
-                    item.caption?.trim() ||
-                    item.asset.caption?.trim() ||
-                    "";
-                  const credit = item.asset.credit?.trim();
-                  const caption = (item.caption ?? item.asset.caption)?.trim();
-
+                    (kind
+                      ? fill(words.stillAlt, { kind: words.kinds[kind].toLowerCase(), title: album.title })
+                      : fill(words.photoAlt, { title: album.title }));
                   return (
-                    <li key={item.id}>
-                      <figure className="min-w-0">
-                        {/*
-                          DOM ORDER IS LOAD-BEARING: the picture, then the label, then the trigger.
-                          Positioned elements paint in DOM order and nothing here carries a z-index
-                          (contract §6), so a trigger declared before the picture would be painted over by
-                          it and a press would hit nothing. The label is `pointer-events-none` so it
-                          cannot swallow the press either, whichever way round the two end up.
-                        */}
-                        {isFilm[index] ? (
-                          /*
-                            A FILM PLAYS HERE. No lightbox trigger over it and no chip on it: the player
-                            has its own controls, and a transparent button across the whole tile would
-                            swallow the press meant for the play button underneath — which is the same
-                            painting-order trap the comment above describes, arriving from the other
-                            side.
-
-                            ⚠ AN ALBUM'S FILM HAS NO SETTINGS SCREEN, so it gets
-                            `attachedFilmSettings()` — the block defaults with autoplay TURNED OFF, named
-                            once in lib/media/video.ts. A wall of tiles where each one started itself as
-                            it came into view would be several soundtracks at once, each cutting off the
-                            last.
-                          */
-                          <VideoPlayer
-                            src={publicObjectUrl(item.asset.objectKey)}
-                            // See `filmIndex`: its place among the FILMS, and how many films there
-                            // are. `?? 0` is unreachable on this branch (only a film renders it) and is
-                            // there because the compiler cannot know that.
-                            title={
-                              described ||
-                              (filmCount === 1
-                                ? `Video in ${album.title}`
-                                : `Video ${(filmIndex[index] ?? 0) + 1} of ${filmCount} in ${album.title}`)
-                            }
-                            settings={attachedFilmSettings()}
+                    <li key={item.id} className={`ds-tile-b ds-${span}`}>
+                      <div className="ds-media">
+                        <div className="absolute inset-0">
+                          <MediaImage
+                            media={item.asset}
+                            picture={pictures[index] ?? null}
+                            alt={alt}
+                            aspect="none"
+                            rounded="none"
+                            sizes={`(min-width: 701px) ${Math.round((COLUMNS[span] / 12) * WRAP)}px, ${PHONE_WIDE.has(span) ? "100vw" : "50vw"}`}
+                            priority={index < EAGER_TILES}
+                            className="h-full w-full"
                           />
-                        ) : (
-                          <div className="group relative overflow-hidden rounded-md bg-surface-100">
-                            <MediaImage
-                              media={item.asset}
-                              picture={itemPictures[index] ?? null}
-                              // A picture in an album is content, never decoration, so it is never
-                              // `alt=""`. The asset's alt text when the media library has one; otherwise
-                              // what it is and which album it is from — every photo in the two published
-                              // albums had an empty alt before this, which image search and a screen
-                              // reader met as nothing at all. Writing real alt text in the media library is
-                              // still the fix that matters.
-                              // NOT the caption (printed under the picture and already in the trigger's
-                              // name) and NOT its position (the trigger below says "image 3 of 12"):
-                              // either way a screen reader would hear the same words twice.
-                              alt={
-                                item.asset.altText?.trim() ||
-                                `${spec.stillOnly ? `Still frame of a ${spec.label.toLowerCase()}` : "Photograph"} from ${album.title}`
-                              }
-                              aspect="4 / 3"
-                              rounded="none"
-                              sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-                              // The first row, and only the first row. This page's hero carries no image
-                              // (see the PageHero below — the album's cover is already the first tile), so
-                              // the top of the grid IS the largest thing painted and the one worth
-                              // prioritising. Every tile marked priority would mean none of them was.
-                              priority={index < 3}
-                              className="w-full"
-                              imageClassName="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                            />
-
-                            {spec.stillOnly ? (
-                              <span className="pointer-events-none absolute left-2 top-2">
-                                <Badge tone={spec.tone} icon={spec.icon} size="sm">
-                                  {spec.label}
-                                </Badge>
-                              </span>
-                            ) : null}
-
-                            {/*
-                              ⚠ THE INDEX IS THE VIEWER'S, NOT THE ROW'S. Films are not in the viewer's
-                              list, so a row's own position would open the wrong picture for every tile
-                              after the first film. `lightboxIndex` is built in the same pass as the
-                              list; `?? 0` is unreachable for a still (only a film maps to null) and is
-                              there because the compiler cannot know that.
-                            */}
-                            <LightboxTrigger
-                              index={lightboxIndex[index] ?? 0}
-                              // The name says what pressing it DOES, and says which item it is — the alt
-                              // text describes the picture, which is a different sentence.
-                              /*
-                                ⚠ THE POSITION AND THE TOTAL ARE THE VIEWER'S, NOT THE GRID'S. Films
-                                are no longer in the viewer, so "image 3 of 5" on an album of four
-                                photographs and one film would name a position the reader cannot arrive
-                                at by pressing next, and a total they can never reach. `lightboxIndex`
-                                is the row's place in that list; `?? 0` is unreachable here (only a film
-                                maps to null, and a film does not render this trigger) and is there
-                                because the compiler cannot know it.
-                              */
-                              label={
-                                described
-                                  ? `Open ${spec.stillOnly ? `the still frame of this ${spec.label.toLowerCase()}` : "image"} ${(lightboxIndex[index] ?? 0) + 1} of ${items.length} full screen: ${described}`
-                                  : `Open ${spec.stillOnly ? `the still frame of this ${spec.label.toLowerCase()}` : "image"} ${(lightboxIndex[index] ?? 0) + 1} of ${items.length} full screen`
-                              }
-                              className="absolute inset-0 h-full w-full"
-                            />
-                          </div>
-                        )}
-
-                        {caption || credit || (spec.stillOnly && !isFilm[index]) ? (
-                          <figcaption className="mt-2 text-xs leading-relaxed text-ink-500">
-                            {caption}
-                            {credit ? (
-                              // The photographer, named. An uncredited photograph in an archive is a
-                              // rights problem as much as a discourtesy.
-                              <span className="text-ink-300">{caption ? " — " : ""}{credit}</span>
-                            ) : null}
-                          </figcaption>
+                        </div>
+                        {kind ? (
+                          <span className="ds-badge is-gold ds-vbadge" lang={lang(`gallery.album.kinds.${kind}`)}>
+                            {words.kinds[kind]}
+                          </span>
                         ) : null}
-                      </figure>
+                      </div>
+                      <LightboxTrigger index={index} label={label} className="ds-tile-open" />
                     </li>
                   );
                 })}
               </ul>
             </MediaLightboxProvider>
+          ) : null}
 
-            {interactiveKinds.length > 0 ? (
-              // SAID, NOT DISCOVERED. See the file header: the viewer opens a still frame, and an item
-              // labelled "Virtual tour" would otherwise promise something the press does not deliver.
-              <p className="mt-6 flex items-start gap-2.5 rounded-md border border-line-200 bg-surface-50 px-3.5 py-2.5 text-sm leading-relaxed text-ink-700">
-                <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink-500" />
-                <span>
-                  {interactiveKinds.length === 1
-                    ? "One item in this album is marked as a panorama, video or tour."
-                    : `${interactiveKinds.length} items in this album are marked as panoramas, videos or tours.`}{" "}
-                  Opening one here shows its still frame full screen — the interactive version is not
-                  played in this viewer.
-                </span>
-              </p>
-            ) : null}
-          </>
-        )}
-
-        <div className="mt-16 grid gap-12 border-t border-line-200 pt-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="min-w-0">
-            <SectionHeading level={2} title="About this album" titleClassName="text-xl" />
-            <div className="mt-5">
-              <DefinitionList items={facts} layout="inline" />
-            </div>
-
-            {album.tags.length > 0 ? (
-              <div className="mt-8">
-                <p className="field-label">Tagged</p>
-                {/* Album tags are free-text strings on the row (`GalleryAlbum.tags`), not `Tag` rows, so
-                    there is no archive page to link them to. Plain chips rather than links that lead
-                    nowhere. */}
-                <TagList tags={album.tags} label="Album tags" className="mt-2.5" />
+          {films.length > 0 ? (
+            <section className={stills.length > 0 ? "ds-album-films is-after" : "ds-album-films"} aria-labelledby="album-films">
+              <h2 id="album-films" className="ds-h3" lang={lang("gallery.album.films")}>
+                {words.films}
+              </h2>
+              <div className="ds-grid is-top">
+                {films.map((item, index) => {
+                  const described = item.asset.altText?.trim() || item.caption?.trim() || item.asset.caption?.trim() || "";
+                  return (
+                    <div key={item.id} className={films.length === 1 ? "ds-c8" : "ds-c6"}>
+                      <VideoPlayer
+                        src={publicObjectUrl(item.asset.objectKey)}
+                        title={
+                          described ||
+                          (films.length === 1
+                            ? fill(words.filmOne, { title: album.title })
+                            : fill(words.filmOf, { n: count(index + 1), count: count(films.length), title: album.title }))
+                        }
+                        settings={attachedFilmSettings()}
+                      />
+                      {item.caption?.trim() || item.asset.credit?.trim() ? (
+                        <p className="ds-meta ds-film-note" {...record}>
+                          {[item.caption?.trim(), item.asset.credit?.trim()].filter(Boolean).join(" · ")}
+                        </p>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
-            ) : null}
-          </div>
+            </section>
+          ) : null}
 
-          <div className="flex flex-col gap-8">
-            <div>
-              <SectionHeading level={2} title="Share" titleClassName="text-xl" />
-              <ShareRow
-                className="mt-4"
+          <div className="ds-grid is-top ds-album-foot">
+            <div className="ds-c5 ds-card ds-pad ds-stack ds-g16">
+              <h2 className="ds-eyebrow" lang={lang("gallery.album.about")}>
+                {words.about}
+              </h2>
+              {facts.length > 0 ? (
+                <dl className="ds-kv">
+                  {facts.map((fact) => (
+                    <Fragment key={fact.key}>
+                      <dt lang={lang(fact.key)}>{fact.term}</dt>
+                      <dd {...(fact.recordValue ? record : {})}>{fact.value}</dd>
+                    </Fragment>
+                  ))}
+                </dl>
+              ) : null}
+              {album.tags.length > 0 ? (
+                <div className="ds-stack ds-g8">
+                  <span className="ds-label" lang={lang("gallery.album.tags")}>
+                    {words.tags}
+                  </span>
+                  <ul className="ds-row ds-g8 ds-wrapr ds-tag-list">
+                    {album.tags.map((tag) => (
+                      <li key={tag} className="ds-badge is-line" {...record}>
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+            <div className="ds-c7 ds-stack ds-g24 ds-album-side">
+              <ShareButtons
                 url={absoluteUrl(path)}
                 title={album.title}
-                text={album.description?.trim() || undefined}
-                label="Share this album"
+                text={album.description?.trim() || counted.join(" · ") || album.title}
+                headingId="album-share"
+                strings={{ ...messages.shared.share, lang: lang("shared.share.heading") }}
               />
+              <Link className="ds-lnk" href={localizeHref("/gallery", locale)} lang={lang("gallery.album.allAlbums")}>
+                <ChevronLeft aria-hidden="true" className="ds-ic is-sm ds-flip" />
+                {words.allAlbums}
+              </Link>
             </div>
-
-            <Reveal as="div">
-              <LinkButton href="/gallery" variant="secondary" icon={ArrowLeft}>
-                All albums
-              </LinkButton>
-            </Reveal>
           </div>
         </div>
-      </div>
-    </>
+      </section>
+    </div>
   );
 }

@@ -83,7 +83,7 @@ export interface ReadAloudProps {
 const SCOPE_ATTRIBUTE = "data-read-aloud-scope";
 const SOURCE_ATTRIBUTE = "data-read-aloud-source";
 
-const DEFAULT_MIN_CHARS = 600;
+export const DEFAULT_MIN_CHARS = 600;
 
 /**
  * The longest string handed to a single utterance.

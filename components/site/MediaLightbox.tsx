@@ -80,7 +80,30 @@ const LIGHTBOX_Z = 100;
  * The frame's WIDTH is derived from this and the picture's own ratio, so a portrait photograph is
  * narrow and a panorama is wide, and neither is ever taller than the space between the chrome bars.
  */
-const STAGE_MAX_HEIGHT = "72vh";
+export interface LightboxStrings {
+  viewer: string;
+  viewerOf: string;
+  position: string;
+  announce: string;
+  close: string;
+  previous: string;
+  next: string;
+  lang?: "en";
+}
+
+const ENGLISH_STRINGS: LightboxStrings = {
+  viewer: "Photograph viewer",
+  viewerOf: "{label}: photograph viewer",
+  position: "{n} of {count}",
+  announce: "Photograph {n} of {count}",
+  close: "Close",
+  previous: "Previous photograph",
+  next: "Next photograph"
+};
+
+function fillIn(template: string, values: Readonly<Record<string, string>>): string {
+  return template.replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match);
+}
 
 /**
  * One picture in the viewer.
@@ -105,9 +128,10 @@ export interface MediaLightboxProps {
   onIndexChange: (next: number) => void;
   /** Names the viewer for a screen reader — "Convocation 2026". Defaults to a generic name. */
   label?: string;
+  strings?: LightboxStrings;
 }
 
-export function MediaLightbox({ items, index, onClose, onIndexChange, label }: MediaLightboxProps) {
+export function MediaLightbox({ items, index, onClose, onIndexChange, label, strings }: MediaLightboxProps) {
   // `document` is not available during the server render, so the portal target exists only once
   // hydrated.
   const hydrated = useHydrated();
@@ -125,6 +149,7 @@ export function MediaLightbox({ items, index, onClose, onIndexChange, label }: M
           onClose={onClose}
           onIndexChange={onIndexChange}
           label={label}
+          strings={strings ?? ENGLISH_STRINGS}
         />
       ) : null}
     </AnimatePresence>,
@@ -138,9 +163,10 @@ interface LightboxSurfaceProps {
   onClose: () => void;
   onIndexChange: (next: number) => void;
   label: string | undefined;
+  strings: LightboxStrings;
 }
 
-function LightboxSurface({ items, index, onClose, onIndexChange, label }: LightboxSurfaceProps) {
+function LightboxSurface({ items, index, onClose, onIndexChange, label, strings }: LightboxSurfaceProps) {
   const reduce = useReducedMotionPreference();
   const panelRef = useRef<HTMLDivElement | null>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
@@ -287,17 +313,27 @@ function LightboxSurface({ items, index, onClose, onIndexChange, label }: Lightb
 
   if (!current) return null;
 
+  const position = { n: String(index + 1), count: String(count) };
+  const counter = fillIn(strings.position, position);
+  const previous = (
+    <button type="button" className="ds-rbtn" onClick={() => goTo(index - 1)} aria-label={strings.previous} lang={strings.lang}>
+      <ChevronLeft aria-hidden="true" className="ds-ic ds-flip" />
+    </button>
+  );
+  const next = (
+    <button type="button" className="ds-rbtn" onClick={() => goTo(index + 1)} aria-label={strings.next} lang={strings.lang}>
+      <ChevronRight aria-hidden="true" className="ds-ic ds-flip" />
+    </button>
+  );
+
   return (
     <div
       ref={panelRef}
       role="dialog"
       aria-modal="true"
-      aria-label={label ? `${label} — image viewer` : "Image viewer"}
+      aria-label={label ? fillIn(strings.viewerOf, { label }) : strings.viewer}
       tabIndex={-1}
       className="fixed inset-0 outline-hidden"
-      // Inline rather than utilities: 100 is a ladder rung and not a stock Tailwind z-index, and a
-      // fixed element cannot inherit the padding the scroll lock puts on <body>, so it re-pays the
-      // vanished scrollbar itself (contract §6).
       style={{ zIndex: LIGHTBOX_Z, paddingRight: "var(--scroll-gutter, 0px)" }}
     >
       <motion.div
@@ -306,13 +342,7 @@ function LightboxSurface({ items, index, onClose, onIndexChange, label }: Lightb
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: reduce ? 0 : DURATION.scrim, ease: EASE_OUT }}
-        /*
-         * ⚠ `purple-950`, not `ink-900`. A lightbox backdrop's whole job is to sink the page behind a
-         * photograph, so it must be dark in BOTH themes — but `ink-900` is a themed neutral and
-         * inverts (#1e1b2e → #f2f0f9), which made the dark theme's lightbox open as a near-white
-         * flash and left every white control on it invisible. See ImageCredit.tsx for the full note.
-         */
-        className="absolute inset-0 bg-purple-950/92 backdrop-blur-xs"
+        className="ds-lbx-scrim"
       />
 
       <motion.div
@@ -323,124 +353,73 @@ function LightboxSurface({ items, index, onClose, onIndexChange, label }: Lightb
         animate={{ opacity: 1, scale: 1 }}
         exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
         transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
-        className="relative flex h-full w-full flex-col"
+        className="ds-lbx"
       >
-        <header className="flex shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <p className="text-sm font-medium tabular-nums text-white/80">
-            {/* The count is plain text and not a live region: it is repeated inside the caption
-                region below, which IS live, and announcing the same fact twice on every arrow press
-                is worse than announcing it once. */}
-            {index + 1} of {count}
+        <header className="ds-lbx-top">
+          <p className="ds-meta ds-lbx-count">
+            <span className="tabular-nums">{counter}</span>
+            {label ? <> · {label}</> : null}
           </p>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
-          >
-            <X aria-hidden="true" className="h-4 w-4" />
-            Close
+          <button type="button" className="ds-rbtn" onClick={onClose} aria-label={strings.close} lang={strings.lang}>
+            <X aria-hidden="true" className="ds-ic" />
           </button>
         </header>
 
-        <div
-          data-lightbox-dismiss
-          className="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-16"
-        >
-          {slideIndexes.map((slideIndex) => {
-            const item = items[slideIndex];
-            if (!item) return null;
-            const isCurrent = slideIndex === index;
-            const ratio =
-              item.width && item.height && item.width > 0 && item.height > 0
-                ? item.width / item.height
-                : 16 / 9;
+        <div data-lightbox-dismiss className={count > 1 ? "ds-lbx-main" : "ds-lbx-main is-single"}>
+          {count > 1 ? previous : null}
+          <div data-lightbox-dismiss className="ds-lbx-stage">
+            {slideIndexes.map((slideIndex) => {
+              const item = items[slideIndex];
+              if (!item) return null;
+              const isCurrent = slideIndex === index;
+              const ratio =
+                item.width && item.height && item.width > 0 && item.height > 0 ? item.width / item.height : 16 / 9;
 
-            return (
-              <div
-                key={item.id}
-                // The neighbours stay mounted and laid out so they are fetched, and stay out of the
-                // accessibility tree and out of the pointer's way so they are not read or clicked.
-                aria-hidden={isCurrent ? undefined : true}
-                className={cn(
-                  "absolute inset-0 flex items-center justify-center px-1 py-2",
-                  isCurrent ? undefined : "pointer-events-none opacity-0"
-                )}
-              >
+              return (
                 <div
-                  // The height cap is the design constraint; the width follows from the picture's own
-                  // proportions, so nothing is ever cropped or letterboxed by the frame.
-                  style={{ width: `min(100%, calc(${STAGE_MAX_HEIGHT} * ${ratio}))` }}
-                  className="max-h-full"
+                  key={item.id}
+                  data-lightbox-dismiss
+                  aria-hidden={isCurrent ? undefined : true}
+                  className={isCurrent ? "ds-lbx-slide" : "ds-lbx-slide is-off"}
                 >
-                  <MediaImage
-                    media={item}
-                    alt={item.alt ?? undefined}
-                    aspect={ratio}
-                    rounded="md"
-                    sizes="100vw"
-                    targetWidth={2560}
-                    className="w-full shadow-cinema"
-                    imageClassName="object-contain!"
-                  />
+                  <div style={{ width: `min(100%, calc(var(--ds-lbx-h) * ${ratio}))` }} className="ds-lbx-frame">
+                    <MediaImage
+                      media={item}
+                      alt={item.alt ?? undefined}
+                      aspect={ratio}
+                      rounded="none"
+                      sizes="100vw"
+                      targetWidth={2560}
+                      className="w-full"
+                      imageClassName="object-contain!"
+                    />
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-
-          {count > 1 ? (
-            <>
-              <button
-                type="button"
-                onClick={() => goTo(index - 1)}
-                aria-label="Previous image"
-                className="absolute left-1 top-1/2 -mt-6 inline-flex h-12 w-12 items-center justify-center rounded-full bg-purple-950/60 text-white transition hover:bg-purple-950/80 sm:left-3"
-              >
-                <ChevronLeft aria-hidden="true" className="h-5 w-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => goTo(index + 1)}
-                aria-label="Next image"
-                className="absolute right-1 top-1/2 -mt-6 inline-flex h-12 w-12 items-center justify-center rounded-full bg-purple-950/60 text-white transition hover:bg-purple-950/80 sm:right-3"
-              >
-                <ChevronRight aria-hidden="true" className="h-5 w-5" />
-              </button>
-            </>
-          ) : null}
+              );
+            })}
+          </div>
+          {count > 1 ? next : null}
         </div>
 
-        {/*
-          POLITE, AND DELIBERATELY SO. This is not a scroll-position readout (which must never be
-          live — contract §8); it is the answer to a discrete action the reader just took. Pressing
-          the right arrow with a screen reader open and hearing nothing is indistinguishable from
-          pressing a key that did nothing.
-        */}
-        <footer
-          aria-live="polite"
-          className="shrink-0 px-4 pb-5 pt-3 text-center sm:px-6"
-        >
-          <p className="sr-only">
-            Image {index + 1} of {count}
+        <footer aria-live="polite" className="ds-lbx-cap">
+          <p className="ds-sr" lang={strings.lang}>
+            {fillIn(strings.announce, position)}
           </p>
-          {current.caption ? (
-            <p className="prose-measure mx-auto text-sm leading-relaxed text-white/85">
-              {current.caption}
-            </p>
-          ) : null}
-          {current.credit ? (
-            <p className="mt-1 text-xs text-white/60">{current.credit}</p>
+          <div className="ds-stack ds-g8 ds-lbx-text">
+            {current.caption ? <p className="ds-p ds-lbx-caption">{current.caption}</p> : null}
+            {current.credit ? <span className="ds-meta ds-lbx-credit">{current.credit}</span> : null}
+          </div>
+          {count > 1 ? (
+            <div className="ds-lbx-nav">
+              {previous}
+              {next}
+            </div>
           ) : null}
         </footer>
       </motion.div>
     </div>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// The provider and the trigger
-// ─────────────────────────────────────────────────────────────────────────────
 
 interface LightboxContextValue {
   open: (index: number) => void;
@@ -451,6 +430,7 @@ const LightboxContext = createContext<LightboxContextValue | null>(null);
 
 export interface MediaLightboxProviderProps {
   items: readonly LightboxItem[];
+  strings?: LightboxStrings;
   /** Names the viewer for a screen reader — usually the album or section title. */
   label?: string;
   children: ReactNode;
@@ -463,7 +443,7 @@ export interface MediaLightboxProviderProps {
  * serialises the already-rendered tree and passes it through, so nothing inside it becomes client
  * code by being wrapped here.
  */
-export function MediaLightboxProvider({ items, label, children }: MediaLightboxProviderProps) {
+export function MediaLightboxProvider({ items, label, strings, children }: MediaLightboxProviderProps) {
   const [index, setIndex] = useState<number | null>(null);
 
   const value = useMemo<LightboxContextValue>(
@@ -480,6 +460,7 @@ export function MediaLightboxProvider({ items, label, children }: MediaLightboxP
         onClose={() => setIndex(null)}
         onIndexChange={setIndex}
         label={label}
+        strings={strings}
       />
     </LightboxContext.Provider>
   );

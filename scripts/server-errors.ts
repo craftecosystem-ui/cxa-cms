@@ -6,7 +6,7 @@
  * log, and a typecheck cannot see it: Prisma 8 refuses some queries only at run time (`ORM.*` for an
  * argument it will not take, `RUNTIME.*` for a transaction or a row count that went wrong, `CONTRACT.*`
  * for a database that does not match the contract, `SqlQueryError` and `SqlConnectionError` from the
- * driver). Prisma 7's `PrismaClient…Error`s are caught too while it is still installed.
+ * driver).
  *
  * THE ALLOWLIST (scripts/server-errors-allowed.txt) is for errors smoke provokes ON PURPOSE, one per line:
  *
@@ -23,7 +23,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-const FAILING = /RUNTIME\.[A-Z_]+|ORM\.[A-Z_]+|CONTRACT\.[A-Z_]+|SqlQueryError|SqlConnectionError|PrismaClient[A-Za-z]*Error/;
+const FAILING = /RUNTIME\.[A-Z_]+|ORM\.[A-Z_]+|CONTRACT\.[A-Z_]+|SqlQueryError|SqlConnectionError/;
 const NOTED = /Error:|⨯/;
 const ALLOWLIST = path.join(import.meta.dirname, "server-errors-allowed.txt");
 

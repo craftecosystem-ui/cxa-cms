@@ -179,17 +179,16 @@ async function main(): Promise<void> {
   report("The demonstration corpus", CRAFTS, pages, all);
 
   if (WITH_DATABASE) {
-    const { createScriptClient } = await import("./db");
-    const prisma = createScriptClient();
+    const { createScriptDatabase } = await import("./db");
+    const { db, close } = createScriptDatabase();
     try {
-      const rows = await prisma.craft.findMany({
-        where: { deletedAt: null },
-        select: { slug: true, name: true },
-        orderBy: { slug: "asc" }
-      });
+      const rows = await db.orm.public.Craft.where({ deletedAt: null })
+        .select("slug", "name")
+        .orderBy((craft) => craft.slug.asc())
+        .all();
       report("Crafts in DATABASE_URL", rows, pages, all);
     } finally {
-      await prisma.$disconnect();
+      await close();
     }
   }
 

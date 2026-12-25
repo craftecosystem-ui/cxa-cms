@@ -96,7 +96,12 @@ export default async function ResearchIndexPage() {
       <section className="ds-band is-tight">
         <div className="ds-wrap">
           {areas.length === 0 ? (
-            <EmptyNote icon={FlaskConical} title={text.emptyTitle} text={text.emptyText} />
+            <EmptyNote
+              icon={FlaskConical}
+              title={text.emptyTitle}
+              titleLang={lang("research.emptyTitle")}
+              text={<span lang={lang("research.emptyText")}>{text.emptyText}</span>}
+            />
           ) : (
             areas.map((area, index) => (
               <AreaRow

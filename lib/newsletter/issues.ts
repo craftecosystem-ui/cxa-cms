@@ -62,7 +62,7 @@ export const ISSUE_STATUS_TONES: Record<NewsletterIssueStatus, "neutral" | "info
   CANCELLED: "neutral"
 };
 
-/** The two JSON columns are `unknown`: rows come from either client, and both are parsed before use. */
+/** The two JSON columns are `unknown`: both are parsed before use, so nothing trusts the stored shape. */
 interface IssueContent {
   id: string;
   title: string;

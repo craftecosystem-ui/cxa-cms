@@ -27,32 +27,13 @@ import { buildVariantKey } from "@/lib/storage/keys";
  * would not load. Nothing here throws.
  */
 
-export const EMAIL_MEDIA_SELECT = {
-  id: true,
-  kind: true,
-  mimeType: true,
-  objectKey: true,
-  width: true,
-  height: true,
-  altText: true,
-  caption: true,
-  credit: true,
-  cropX: true,
-  cropY: true,
-  cropWidth: true,
-  cropHeight: true
-} as const;
+/** The columns an email picture is cut from: its kind and type, and the figure's columns from lib/media/select.ts. */
+const EMAIL_MEDIA_COLUMNS = ["id", "kind", "mimeType", ...MEDIA_FIGURE_COLUMNS] as const;
 
-/**
- * `EMAIL_MEDIA_SELECT` on Prisma 8. The picture columns come from lib/media/select.ts, so `blurDataUrl`
- * arrives with them; nothing here reads it.
- */
-export const EMAIL_MEDIA = db.orm.public.MediaAsset.fragment((asset) =>
-  asset.select("id", "kind", "mimeType", ...MEDIA_FIGURE_COLUMNS)
-);
+export const EMAIL_MEDIA = db.orm.public.MediaAsset.fragment((asset) => asset.select(...EMAIL_MEDIA_COLUMNS));
 
-/** The columns an email picture is cut from, as either client reads them. */
-export type EmailMediaRow = Pick<MediaAsset, keyof typeof EMAIL_MEDIA_SELECT>;
+/** A picture as `EMAIL_MEDIA` reads it. `blurDataUrl` arrives with the figure's columns; nothing here reads it. */
+export type EmailMediaRow = Pick<MediaAsset, Exclude<(typeof EMAIL_MEDIA_COLUMNS)[number], "blurDataUrl">>;
 
 export interface ImageBox {
   width: number;

@@ -6,7 +6,7 @@ import type { Contract } from "@/prisma/contract.d";
  *
  * Prisma 8 keeps the members in the contract (`db.nativeEnums.public.<Enum>.values`), but the contract is
  * server-only, and client components need these too. So they are written out here, and each one is
- * checked against the contract's value set: a member added to or removed from `prisma/schema.prisma`
+ * checked against the contract's value set: a member added to or removed from `prisma/contract.prisma`
  * without changing this file fails the typecheck after `prisma contract emit`.
  */
 type ValueSets = Contract["storage"]["namespaces"]["public"]["entries"]["valueSet"];

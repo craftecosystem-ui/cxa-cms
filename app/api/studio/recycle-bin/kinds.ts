@@ -89,8 +89,5 @@ export function isBinType(value: string): value is BinType {
   return (BIN_TYPES as readonly string[]).includes(value);
 }
 
-/** The recycle bin IS this filter. Written once so no branch anywhere can forget it. */
-export const deletedWhere = { deletedAt: { not: null } } as const;
-
-/** `deletedWhere` for Prisma 8, as one condition for `.where(...)`. */
+/** The recycle bin IS this filter, one condition for `.where(...)`. Written once so no branch anywhere can forget it. */
 export const inTheBin = (row: { readonly deletedAt: { isNotNull(): Condition<Contract> } }) => row.deletedAt.isNotNull();

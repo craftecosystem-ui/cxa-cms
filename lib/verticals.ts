@@ -33,12 +33,8 @@ const KIND_NOUNS: Record<VerticalKind, { plural: string; base: string }> = {
   event: { plural: "Events", base: "editor" }
 };
 
-export function verticalWhere(scope: VerticalScope): { researchAreaId?: { in: string[] } } {
-  return scope.all ? {} : { researchAreaId: { in: [...scope.areaIds] } };
-}
-
 /**
- * `verticalWhere` for Prisma 8, as one condition for `.where(...)`: a contributor sees only the records
+ * One condition for `.where(...)`: a contributor sees only the records
  * of their own research areas. An empty list of areas matches nothing (`in` of no values is FALSE), and
  * a record filed under no area is excluded. Everybody else matches every row.
  */

@@ -32,12 +32,6 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Newsletter issue" };
 
-/**
- * `designedIssueProblem` still takes Prisma 7's `JsonValue`, whose arrays are mutable; a Prisma 8 row types
- * the same JSON as readonly. The cast changes nothing at runtime and goes when that signature moves.
- */
-type DesignedIssue = Parameters<typeof designedIssueProblem>[0];
-
 export default async function StudioNewsletterIssuePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireStudioCapability(
     canAuthor,
@@ -52,10 +46,7 @@ export default async function StudioNewsletterIssuePage({ params }: { params: Pr
     issueDeliveryCounts(id),
     countIssueAudience(),
     issue.status === "SCHEDULED"
-      ? designedIssueProblem({
-          template: issue.template,
-          templateData: issue.templateData as DesignedIssue["templateData"]
-        })
+      ? designedIssueProblem({ template: issue.template, templateData: issue.templateData })
       : null
   ]);
 

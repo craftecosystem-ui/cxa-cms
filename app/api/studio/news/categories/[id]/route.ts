@@ -43,7 +43,7 @@ import {
  * link somebody may have printed.
  *
  * A CATEGORY IN USE IS NOT DELETED. Deleting one sets `Post.categoryId` to NULL (the relation is
- * `onDelete: SetNull` in prisma/schema.prisma), so the delete would succeed and quietly unfile fourteen
+ * `onDelete: SetNull` in prisma/contract.prisma), so the delete would succeed and quietly unfile fourteen
  * articles. The refusal therefore carries the count and the way forward, which is what the screen turns into
  * "move its articles, then delete".
  *

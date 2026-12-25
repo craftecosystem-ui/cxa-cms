@@ -28,10 +28,11 @@
 
 
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
-import { createScriptClient } from "./db";
+import { createScriptDatabase } from "./db";
+import type { JsonValue } from "@prisma/orm-framework/contract";
 import { CRAFT_CATEGORY_SHEETS } from "../lib/media/craft-sheets";
 
-const prisma = createScriptClient();
+const { db, close } = createScriptDatabase();
 
 /**
  * What each category actually is, in the site's own register.
@@ -58,10 +59,10 @@ const DETAIL: Record<string, string> = {
 };
 
 async function main(): Promise<void> {
-  const section = await prisma.pageSection.findFirst({
-    where: { type: "HORIZONTAL_RAIL", page: { slug: "" } },
-    select: { id: true, data: true }
-  });
+  const section = await db.orm.public.PageSection.where({ type: "HORIZONTAL_RAIL" })
+    .where((s) => s.page.some((p) => p.slug.eq("")))
+    .select("id", "data")
+    .first();
 
   if (!section) {
     console.error("No HORIZONTAL_RAIL section on the landing page. Nothing changed.");
@@ -90,7 +91,10 @@ async function main(): Promise<void> {
   // this same Json blob and are the editor's.
   const data = { ...(section.data as Record<string, unknown>), items };
 
-  await prisma.pageSection.update({ where: { id: section.id }, data: { data } });
+  // A section deleted since the read above stops the run with an error, before the report: Prisma 7's
+  // `update` threw P2025 for it, and Prisma 8's `updateFirst` answers null, so this throws in its place.
+  const written = await db.orm.public.PageSection.where({ id: section.id }).updateFirst({ data: data as JsonValue });
+  if (written === null) throw new Error(`Section ${section.id} is no longer there to update.`);
 
   console.log(`Rewrote the archive fan to ${items.length} categories:`);
   for (const item of items) console.log(`  ${item.meta.padEnd(11)} ${item.title}`);
@@ -101,4 +105,4 @@ main()
     console.error(error);
     process.exitCode = 1;
   })
-  .finally(() => void prisma.$disconnect());
+  .finally(() => close());

@@ -376,7 +376,7 @@ export const auditLogSource: LogArchiveSource = {
  * ⚠ ITS TIMESTAMP COLUMN IS `at`, NOT `createdAt`, AND THAT IS WHY THIS IS A CLOSURE. `AccessLog`
  * was designed by the slice that writes it, and its `at` is passed in explicitly rather than
  * defaulted — the insert happens after the response is flushed, so `now()` would date every row by
- * however long the handler took (prisma/schema.prisma, `model AccessLog`). A generic archiver that
+ * however long the handler took (prisma/contract.prisma, `model AccessLog`). A generic archiver that
  * assumed one column name across both tables would have archived the audit trail correctly and
  * silently produced nothing for this one.
  *

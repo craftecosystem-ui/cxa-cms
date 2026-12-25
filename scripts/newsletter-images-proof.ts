@@ -25,11 +25,14 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { CreateBucketCommand, HeadBucketCommand, S3Client } from "@aws-sdk/client-s3";
-import type { NewsletterTemplate, Prisma } from "@prisma/client";
+import type { JsonValue } from "@prisma/orm-framework/contract";
+import { optionalFilters } from "@prisma/orm-postgres/orm-client";
 import sharp from "sharp";
 
-import { prisma } from "@/lib/db";
+import { closeDatabase, db } from "@/lib/db";
+import type { NewsletterTemplate } from "@/lib/enums";
 import { siteUrl, storageEnv } from "@/lib/env";
+import type { Post } from "@/lib/models";
 import { EMAIL_FONTS_PATH, EMAIL_FONT_FACES } from "@/lib/newsletter/email-fonts";
 import { personaliseIssueEmail } from "@/lib/newsletter/email-layout";
 import { recordIssueMedia } from "@/lib/newsletter/email-media-access";
@@ -51,6 +54,15 @@ const DRAFT_NAME = "FieldNotesTestCopy";
 function fail(message: string): never {
   console.error(`FAIL — ${message}`);
   process.exit(1);
+}
+
+/**
+ * The row an update wrote. Prisma 7's `update` threw (P2025) for a row that had gone, which ended the run
+ * with exit code 1; Prisma 8's `updateFirst` answers null, so this throws in its place.
+ */
+function updatedRow<Row>(what: string, row: Row | null): Row {
+  if (row === null) throw new Error(`${what} is no longer there to update.`);
+  return row;
 }
 
 const PALETTE = ["#6b2fa8", "#b5651d", "#2f6b4f", "#8c2f39", "#2f4b8c", "#a0772b", "#4b2f6b", "#2f7d8c", "#7d2f6b", "#5a6b2f", "#8c5a2f", "#2f3d8c", "#6b4b2f", "#3d8c2f"];
@@ -80,9 +92,7 @@ async function picture(index: number, label: string, size: { width: number; heig
   const objectKey = `media/2026/12/${(index + 1).toString(16).padStart(16, "0")}-proof-${index + 1}.jpg`;
   const body = await plate(index, size.width, size.height);
   await putObject({ key: objectKey, body, contentType: "image/jpeg" });
-  const row = await prisma.mediaAsset.upsert({
-    where: { objectKey },
-    update: {},
+  const row = await db.orm.public.MediaAsset.select("id").upsert({
     create: {
       kind: "IMAGE",
       objectKey,
@@ -95,12 +105,13 @@ async function picture(index: number, label: string, size: { width: number; heig
       caption: index === 0 ? "A proof plate" : null,
       credit: index === 0 ? "Drawn for the check" : null
     },
-    select: { id: true }
+    update: {},
+    conflictOn: ["objectKey"]
   });
   return row.id;
 }
 
-function doc(text: string): Prisma.InputJsonValue {
+function doc(text: string): JsonValue {
   return { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] };
 }
 
@@ -117,17 +128,17 @@ async function render(): Promise<void> {
   const glassCover = await picture(15, "Glass");
   const deletedOnly = await picture(16, "A picture only a deleted issue uses");
 
-  const admin = await prisma.user.findFirst({ where: { email: process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase() }, select: { id: true } });
+  // An unset SEED_ADMIN_EMAIL filters on nothing and takes the first user, as Prisma 7 read `email: undefined`.
+  const admin = await db.orm.public.User.with(optionalFilters({ email: process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase() })).select("id").first();
   if (!admin) fail("the seeded administrator is missing; run npm run seed first");
-  await prisma.user.update({ where: { id: admin.id }, data: { avatarId: pics[12] } });
+  updatedRow("the seeded administrator", await db.orm.public.User.where({ id: admin.id }).updateFirst({ avatarId: pics[12]! }));
 
-  const category = await prisma.category.upsert({ where: { slug: "proof-field-notes" }, update: {}, create: { slug: "proof-field-notes", name: "Field notes" } });
-  const post = (slug: string, title: string, cover: string | null, extra: Partial<Prisma.PostUncheckedCreateInput> = {}) =>
-    prisma.post.upsert({
-      where: { slug },
-      update: {},
+  const category = await db.orm.public.Category.upsert({ create: { slug: "proof-field-notes", name: "Field notes" }, update: {}, conflictOn: ["slug"] });
+  const post = (slug: string, title: string, cover: string | null, extra: Partial<Pick<Post, "subtitle" | "authorId" | "readingMinutes">> = {}) =>
+    db.orm.public.Post.select("id").upsert({
       create: { slug, title, status: "PUBLISHED", publishedAt: new Date(), coverId: cover, categoryId: category.id, excerpt: `${title}, in one line.`, ...extra },
-      select: { id: true }
+      update: {},
+      conflictOn: ["slug"]
     });
   const lead = await post("proof-lead", "The thread that tells the story", pics[0]!, { subtitle: "Scenes from village life, worked in running stitch." });
   const stories = [await post("proof-story-a", "The block and the hand", pics[3]!), await post("proof-story-b", "Painting the wall before the festival", pics[4]!), await post("proof-story-c", "Stone, hammer and patience", pics[5]!)];
@@ -135,19 +146,21 @@ async function render(): Promise<void> {
   const call = await post("proof-call", "Call for applications", null);
 
   const craft = (slug: string, name: string, cover: string) =>
-    prisma.craft.upsert({ where: { slug }, update: {}, create: { slug, name, status: "PUBLISHED", coverId: cover, summary: `${name}, in one line.` }, select: { id: true } });
+    db.orm.public.Craft.select("id").upsert({ create: { slug, name, status: "PUBLISHED", coverId: cover, summary: `${name}, in one line.` }, update: {}, conflictOn: ["slug"] });
   const crafts = [await craft("proof-textile", "Textile", pics[6]!), await craft("proof-wood", "Wood", pics[8]!), await craft("proof-metal", "Metal", pics[9]!), await craft("proof-clay", "Clay", pics[7]!)];
   const glass = await craft("proof-glass", "Glass", glassCover);
 
   const person = (slug: string, name: string, photo: string) =>
-    prisma.person.upsert({ where: { slug }, update: {}, create: { slug, name, kind: "FACULTY", status: "PUBLISHED", photoId: photo, designation: "Professor" }, select: { id: true } });
+    db.orm.public.Person.select("id").upsert({ create: { slug, name, kind: "FACULTY", status: "PUBLISHED", photoId: photo, designation: "Professor" }, update: {}, conflictOn: ["slug"] });
   const speakers = [await person("proof-speaker", "Asha Devi", pics[10]!), await person("proof-artisan", "Ravi Kumar", pics[11]!)];
 
+  // Prisma 8's upsert writes the row's own columns only, so the speakers and the agenda cannot ride on it.
+  // The event is read by its slug and created, with both, only when it is not there: what Prisma 7's
+  // upsert with `update: {}` did.
   const startsAt = new Date(Date.now() + 20 * 86_400_000);
-  const event = await prisma.coeEvent.upsert({
-    where: { slug: "proof-seminar" },
-    update: {},
-    create: {
+  const event =
+    (await db.orm.public.CoeEvent.where({ slug: "proof-seminar" }).select("id").first()) ??
+    (await db.orm.public.CoeEvent.select("id").create({
       slug: "proof-seminar",
       title: "Seminar: Craft and computation",
       summary: "Researchers, designers and artisans for an afternoon on craft and computation.",
@@ -158,17 +171,15 @@ async function render(): Promise<void> {
       venue: "Main Building, IIT Kharagpur",
       isRegistrationOpen: true,
       coverId: pics[13]!,
-      speakers: { create: speakers.map((speaker, position) => ({ personId: speaker.id, position })) },
-      agenda: { create: [{ title: "Welcome", position: 0 }, { title: "Talk", position: 1 }, { title: "Live demonstration", position: 2 }] }
-    },
-    select: { id: true }
-  });
+      speakers: (rows) => rows.create(speakers.map((speaker, position) => ({ personId: speaker.id, position }))),
+      agenda: (rows) => rows.create([{ title: "Welcome", position: 0 }, { title: "Talk", position: 1 }, { title: "Live demonstration", position: 2 }])
+    }));
 
   const paper = (slug: string, title: string) =>
-    prisma.publication.upsert({ where: { slug }, update: {}, create: { slug, title, kind: "JOURNAL_ARTICLE", authorLine: "A. Author and B. Author", year: 2026, status: "PUBLISHED" }, select: { id: true } });
+    db.orm.public.Publication.select("id").upsert({ create: { slug, title, kind: "JOURNAL_ARTICLE", authorLine: "A. Author and B. Author", year: 2026, status: "PUBLISHED" }, update: {}, conflictOn: ["slug"] });
   const papers = [await paper("proof-paper-a", "Patterns in the archive"), await paper("proof-paper-b", "Reading a block print")];
 
-  const data: Record<NewsletterTemplate, Prisma.InputJsonValue | null> = {
+  const data: Record<NewsletterTemplate, JsonValue> = {
     CLASSIC: null,
     DISPATCH: {
       issueNumber: "12",
@@ -199,13 +210,15 @@ async function render(): Promise<void> {
 
   const written: string[] = [];
   const issueIds: Record<string, string> = {};
-  const issueRow = async (name: string, template: NewsletterTemplate, status: "SENT" | "DRAFT", templateData: Prisma.InputJsonValue | null) => {
+  const issueRow = async (name: string, template: NewsletterTemplate, status: "SENT" | "DRAFT", templateData: JsonValue) => {
     const title = `Proof: ${name}`;
-    const existing = await prisma.newsletterIssue.findFirst({ where: { title }, select: { id: true } });
-    const fields = { title, subject: title, preheader: `The ${name} design, rendered for the check.`, body: doc("A paragraph of the issue's own words."), template, templateData: templateData ?? undefined, status, sentAt: status === "SENT" ? new Date() : null };
+    const existing = await db.orm.public.NewsletterIssue.where({ title }).select("id").first();
+    // No template data leaves the column out, as Prisma 7's `templateData: undefined` did: untouched on an
+    // update, NULL on a create.
+    const fields = { title, subject: title, preheader: `The ${name} design, rendered for the check.`, body: doc("A paragraph of the issue's own words."), template, ...(templateData === null ? {} : { templateData }), status, sentAt: status === "SENT" ? new Date() : null };
     return existing
-      ? prisma.newsletterIssue.update({ where: { id: existing.id }, data: fields })
-      : prisma.newsletterIssue.create({ data: fields });
+      ? updatedRow(`the issue ${title}`, await db.orm.public.NewsletterIssue.where({ id: existing.id }).updateFirst(fields))
+      : await db.orm.public.NewsletterIssue.create(fields);
   };
 
   for (const design of DESIGNS) {
@@ -340,14 +353,14 @@ frame.addEventListener("load", async () => {
   if (refusals.unknownMedia.status !== 404) problems.push(`an unknown picture answered ${refusals.unknownMedia.status}`);
   report.refusals = refusals;
 
-  const dispatch = await prisma.newsletterIssue.findUnique({ where: { id: fixtures.issueIds.Dispatch! }, select: { emailMediaIds: true } });
-  if (!dispatch?.emailMediaIds.includes(fixtures.glassCover)) problems.push("the Dispatch issue did not record the Glass craft's cover");
+  const dispatch = await db.orm.public.NewsletterIssue.where({ id: fixtures.issueIds.Dispatch! }).select("emailMediaIds").first();
+  if (!dispatch?.emailMediaIds?.includes(fixtures.glassCover)) problems.push("the Dispatch issue did not record the Glass craft's cover");
   const glassSrc = imageSources(readFileSync(path.join(OUT, "Dispatch.html"), "utf8")).find((src) => src.includes(`/newsletter/media/${fixtures.glassCover}/`));
   const deletedSrc = imageSources(readFileSync(path.join(OUT, "Announcement.html"), "utf8")).find((src) => src.includes(`/newsletter/media/${fixtures.deletedOnly}/`));
   if (!glassSrc) problems.push("the Dispatch email does not carry the Glass craft's cover");
   if (!deletedSrc) problems.push("the Announcement email does not carry its own picture");
-  await prisma.craft.update({ where: { id: fixtures.glassId }, data: { coverId: fixtures.published, status: "DRAFT" } });
-  await prisma.newsletterIssue.update({ where: { id: fixtures.issueIds.Announcement! }, data: { deletedAt: new Date() } });
+  updatedRow("the Glass craft", await db.orm.public.Craft.where({ id: fixtures.glassId }).updateFirst({ coverId: fixtures.published, status: "DRAFT" }));
+  updatedRow("the Announcement issue", await db.orm.public.NewsletterIssue.where({ id: fixtures.issueIds.Announcement! }).updateFirst({ deletedAt: new Date() }));
   const afterSending: Record<string, Fetched> = {};
   if (glassSrc) {
     afterSending.coverSwappedAndUnpublished = await fetched(glassSrc);
@@ -359,7 +372,7 @@ frame.addEventListener("load", async () => {
     afterSending.issueDeleted = await fetched(deletedSrc);
     if (afterSending.issueDeleted.status !== 404) problems.push(`a deleted issue's own picture answered ${afterSending.issueDeleted.status}`);
   }
-  report.recorded = { Dispatch: dispatch?.emailMediaIds.length ?? 0 };
+  report.recorded = { Dispatch: dispatch?.emailMediaIds?.length ?? 0 };
   report.afterSending = afterSending;
 
   const fonts: Fetched[] = [];
@@ -384,10 +397,15 @@ frame.addEventListener("load", async () => {
 }
 
 async function main(): Promise<void> {
-  if (mode === "render") await render();
-  else if (mode === "check") await check();
-  else fail("usage: newsletter-images-proof.ts render|check <out>");
-  await prisma.$disconnect();
+  try {
+    if (mode === "render") await render();
+    else if (mode === "check") await check();
+    else fail("usage: newsletter-images-proof.ts render|check <out>");
+  } finally {
+    // The application's client (lib/db), which renderIssue and recordIssueMedia use too: Node waits on
+    // its pool until it is ended.
+    await closeDatabase();
+  }
 }
 
 void main().catch((error: unknown) => {

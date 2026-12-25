@@ -13,7 +13,7 @@
  * derivatives and every reference to it.
  *
  * NOR IS THE RESULT A `MediaVariant`. The variant rows belong to the derivative pipeline, whose
- * contract is "delete every variant and regenerate is always safe" (prisma/schema.prisma) — a crop
+ * contract is "delete every variant and regenerate is always safe" (prisma/contract.prisma) — a crop
  * filed as a variant would be silently destroyed the next time the pipeline ran, and it would be
  * unreachable in every editor's media picker. A crop is a new asset, which is the only shape that
  * survives a regeneration and can be chosen for a page.

@@ -1,7 +1,6 @@
 import "server-only";
 import { and, or, type Condition, type ModelAccessor, type ModelCallbackTools } from "@prisma/orm-postgres/orm-client";
-import { auditActorEmailSearch } from "@/lib/audit-actor";
-import { auditEmailHashCandidates, auditIpSearchClauses, auditIpSearchConditions } from "@/lib/audit-ip";
+import { auditEmailHashCandidates, auditIpSearchConditions } from "@/lib/audit-ip";
 import { describesAnAccount, lockHolderIds, type AccountRef, type AccountRowColumns } from "@/lib/audit-subject";
 import { db } from "@/lib/db";
 import { contains } from "@/lib/sql";
@@ -35,12 +34,7 @@ export async function accountsForAuditRows(
   return new Map(users.map((user) => [user.id, { name: user.name, email: user.email }]));
 }
 
-/** One clause of the audit text search in the Prisma 7 `where` spelling, for the queries still on it. */
-type AuditAccountClause =
-  | { entityType: "User"; entityId: { in: string[] } }
-  | { after: { path: string[]; equals: string } };
-
-/** One clause of the audit text search as a Prisma 8 condition on `AuditLog`. */
+/** One clause of the audit text search, as a condition on `AuditLog`. */
 export type AuditLogClause = (
   log: ModelAccessor<Contract, "AuditLog", "public">,
   tools: ModelCallbackTools<Contract, "AuditLog", "public">
@@ -59,27 +53,9 @@ async function accountIdsMatching(term: string): Promise<string[]> {
  * The extra clauses that let a text search find ACCOUNT rows by address when the row itself does not
  * hold one: rows about an account whose current address contains `q`, and — when `q` is a whole
  * address — refused sign-ins whose typed address fingerprints to it under any search key.
- */
-export async function auditAccountSearch(q: string): Promise<AuditAccountClause[]> {
-  const term = q.trim();
-  if (term.length === 0) return [];
-  const clauses: AuditAccountClause[] = [];
-
-  const ids = await accountIdsMatching(term);
-  if (ids.length > 0) {
-    clauses.push({ entityType: "User", entityId: { in: ids } });
-  }
-
-  const fingerprints = term.includes("@") ? auditEmailHashCandidates(term) : [];
-  for (const candidate of fingerprints) {
-    clauses.push({ after: { path: ["emailHash"], equals: candidate } });
-  }
-  return clauses;
-}
-
-/**
- * `auditAccountSearch` as Prisma 8 conditions. The fingerprint clause compares the JSON value at
- * `after.emailHash` with the candidate as a JSON string, which is what Prisma 7's `path` + `equals` sent.
+ *
+ * The fingerprint clause compares the JSON value at `after.emailHash` with the candidate as a JSON
+ * string, which is what Prisma 7's `path` + `equals` sent.
  */
 export async function auditAccountSearchConditions(q: string): Promise<AuditLogClause[]> {
   const term = q.trim();
@@ -100,7 +76,10 @@ export async function auditAccountSearchConditions(q: string): Promise<AuditLogC
   return clauses;
 }
 
-/** `auditActorEmailSearch` (lib/audit-actor.ts) as Prisma 8 conditions. */
+/**
+ * The search clause for "rows by somebody whose address contains q": the recorded column, and the join
+ * for the rows that do not have one.
+ */
 export function auditActorEmailSearchConditions(q: string): AuditLogClause[] {
   return [
     (log) => log.actorEmail.ilike(contains(q)),
@@ -123,23 +102,10 @@ export async function lockHoldersForAuditRows(
 }
 
 /**
- * Every clause of the audit screens' free-text search (the studio page and /api/studio/audit share it):
- * the label and entity id, the actor's address (recorded, or joined), the account clauses above, and —
- * when `q` is a whole IP address — the rows from that address, exactly (`auditIpSearchClauses`).
- */
-export async function auditTextSearch(q: string) {
-  return [
-    { entityLabel: { contains: q, mode: "insensitive" as const } },
-    { entityId: { contains: q, mode: "insensitive" as const } },
-    ...auditActorEmailSearch(q),
-    ...auditIpSearchClauses(q),
-    ...(await auditAccountSearch(q))
-  ];
-}
-
-/**
- * `auditTextSearch` as ONE Prisma 8 condition: every clause above, OR-ed, which is how both audit screens
- * use the list. `.where(await auditTextSearchCondition(q))`.
+ * Every clause of the audit screens' free-text search (the studio page and /api/studio/audit share it),
+ * OR-ed into ONE condition: the label and entity id, the actor's address (recorded, or joined), the
+ * account clauses above, and — when `q` is a whole IP address — the rows from that address, exactly
+ * (`auditIpSearchConditions`). `.where(await auditTextSearchCondition(q))`.
  */
 export async function auditTextSearchCondition(q: string): Promise<AuditLogClause> {
   const clauses: AuditLogClause[] = [
