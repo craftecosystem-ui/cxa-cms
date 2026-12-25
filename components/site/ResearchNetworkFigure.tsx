@@ -86,54 +86,65 @@ function Lines({
   mode,
   view,
   lit,
+  litKey,
   teamOn,
   rtl
 }: {
   mode: NetworkMode;
   view: NetworkLinesView;
   lit: ReadonlySet<string> | null;
+  litKey: string | null;
   teamOn: boolean;
   rtl: boolean;
 }) {
-  const on = (keys: string[]) => (lit && keys.every((key) => lit.has(key)) ? "" : undefined);
+  const box = `0 0 ${view.width} ${view.height}`;
+  const flip = rtl ? `matrix(-1 0 0 1 ${view.width} 0)` : undefined;
+  const both = (keys: string[]) => lit !== null && keys.every((key) => lit.has(key));
+  const litThreads = view.threads.filter((thread) => both([thread.personKey, thread.projectKey]));
   return (
-    <svg
-      className={`rn-lines is-${mode}`}
-      viewBox={`0 0 ${view.width} ${view.height}`}
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g transform={rtl ? `matrix(-1 0 0 1 ${view.width} 0)` : undefined}>
-        {view.ring ? <path d={view.ring} className="rn-ring-line" data-lit={teamOn ? "" : undefined} /> : null}
-        {view.rings.map((ring) => (
-          <path key={ring.areaKey} d={ring.d} className="rn-garland" />
-        ))}
-        {view.threads.map((thread) => (
-          <path
-            key={`${thread.personKey}|${thread.projectKey}`}
-            d={thread.d}
-            className="rn-thread"
-            data-lit={on([thread.personKey, thread.projectKey])}
-          />
-        ))}
-        {lit
-          ? view.threads
-              .filter((thread) => lit.has(thread.personKey) && lit.has(thread.projectKey))
-              .map((thread) => (
-                <path
-                  key={`f${thread.personKey}|${thread.projectKey}`}
-                  d={thread.d}
-                  pathLength={100}
-                  className="rn-flowline"
-                  data-lit=""
-                />
-              ))
-          : null}
-        {view.spokes.map((spoke) => (
-          <path key={spoke.projectKey} d={spoke.d} className="rn-spoke" data-lit={on([spoke.projectKey, spoke.areaKey])} />
-        ))}
-      </g>
-    </svg>
+    <>
+      <svg className={`rn-lines rn-frame is-${mode}`} viewBox={box} aria-hidden="true" focusable="false">
+        <g transform={flip}>
+          {view.ring ? <path d={view.ring} className="rn-ring-line" /> : null}
+          {view.rings.map((ring) => (
+            <path key={ring.areaKey} d={ring.d} className="rn-garland" />
+          ))}
+        </g>
+      </svg>
+      <svg className={`rn-lines rn-web is-${mode}`} viewBox={box} aria-hidden="true" focusable="false">
+        <g transform={flip}>
+          {view.threads.map((thread) => (
+            <path key={`${thread.personKey}|${thread.projectKey}`} d={thread.d} className="rn-thread" />
+          ))}
+          {view.spokes.map((spoke) => (
+            <path key={spoke.projectKey} d={spoke.d} className="rn-spoke" />
+          ))}
+        </g>
+      </svg>
+      {lit ? (
+        <svg key={litKey ?? ""} className={`rn-lines rn-lit is-${mode}`} viewBox={box} aria-hidden="true" focusable="false">
+          <g transform={flip}>
+            {teamOn && view.ring ? <path d={view.ring} className="rn-ring-line" /> : null}
+            {view.rings
+              .filter((ring) => lit.has(ring.areaKey))
+              .map((ring) => (
+                <path key={ring.areaKey} d={ring.d} className="rn-garland" />
+              ))}
+            {litThreads.map((thread) => (
+              <path key={`${thread.personKey}|${thread.projectKey}`} d={thread.d} className="rn-thread" data-lit="" />
+            ))}
+            {litThreads.map((thread) => (
+              <path key={`f${thread.personKey}|${thread.projectKey}`} d={thread.d} pathLength={100} className="rn-flowline" data-lit="" />
+            ))}
+            {view.spokes
+              .filter((spoke) => both([spoke.projectKey, spoke.areaKey]))
+              .map((spoke) => (
+                <path key={spoke.projectKey} d={spoke.d} className="rn-spoke" />
+              ))}
+          </g>
+        </svg>
+      ) : null}
+    </>
   );
 }
 
@@ -348,9 +359,9 @@ export function ResearchNetworkFigure({
           if (event.pointerType !== "touch" && !pinned) scheduleClose();
         }}
       >
-        <Lines mode="wide" view={lines.wide} lit={lit} teamOn={teamOn} rtl={rtl} />
-        <Lines mode="mid" view={lines.mid} lit={lit} teamOn={teamOn} rtl={rtl} />
-        <Lines mode="tall" view={lines.tall} lit={lit} teamOn={teamOn} rtl={rtl} />
+        <Lines mode="wide" view={lines.wide} lit={lit} litKey={active} teamOn={teamOn} rtl={rtl} />
+        <Lines mode="mid" view={lines.mid} lit={lit} litKey={active} teamOn={teamOn} rtl={rtl} />
+        <Lines mode="tall" view={lines.tall} lit={lit} litKey={active} teamOn={teamOn} rtl={rtl} />
 
         {labels.map((entry) => (
           <span

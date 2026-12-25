@@ -51,6 +51,16 @@
     display: none;
   }
 
+  .rn-frame,
+  .rn-web {
+    will-change: opacity;
+  }
+
+  .rn-face,
+  .rn-bead {
+    will-change: opacity;
+  }
+
   .rn-n {
     position: absolute;
     left: var(--xw);
@@ -259,18 +269,17 @@
     opacity: 0.45;
   }
 
-  .rn[data-on] .rn-thread:not([data-lit]),
-  .rn[data-on] .rn-spoke:not([data-lit]) {
+  .rn[data-on] .rn-web {
     opacity: 0.08;
+  }
+
+  .rn[data-on] .rn-frame {
+    opacity: 0.4;
   }
 
   .rn-thread[data-lit] {
     stroke: var(--rn-lit);
     stroke-width: 1.9;
-  }
-
-  .rn[data-on] .rn-ring-line:not([data-lit]) {
-    opacity: 0.35;
   }
 
   .rn-card {
@@ -617,13 +626,17 @@
       animation: ds-ra-flow 16s linear infinite;
     }
 
+    :root:not([data-reduced-motion="true"]) .rn-lit {
+      animation: rn-in 0.25s var(--rn-ease);
+    }
+
     :root:not([data-reduced-motion="true"]) .rn .rn-flowline[data-lit] {
       display: inline;
       animation: ds-ra-flow 2.6s linear infinite;
     }
 
-    :root:not([data-reduced-motion="true"]) .rn-thread,
-    :root:not([data-reduced-motion="true"]) .rn-spoke,
+    :root:not([data-reduced-motion="true"]) .rn-frame,
+    :root:not([data-reduced-motion="true"]) .rn-web,
     :root:not([data-reduced-motion="true"]) .rn-alabel,
     :root:not([data-reduced-motion="true"]) .rn-area .rm {
       transition: opacity 0.25s var(--rn-ease), stroke 0.25s var(--rn-ease), transform 0.5s var(--rn-ease);
@@ -642,5 +655,11 @@
   :root[data-reduced-motion="true"] .rn-bead,
   :root[data-reduced-motion="true"] .rn-area .rm {
     transition: none;
+  }
+
+  @keyframes rn-in {
+    from {
+      opacity: 0;
+    }
   }
 }
