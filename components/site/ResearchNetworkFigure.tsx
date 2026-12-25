@@ -231,13 +231,46 @@ export function ResearchNetworkFigure({
     const reach = anchor.offsetHeight / 2 + 12;
     const cardWidth = element.offsetWidth;
     const cardHeight = element.offsetHeight;
-    const below = cy - reach - cardHeight < 0 || cy < height * 0.42;
-    const top = below ? Math.min(cy + reach, height - cardHeight) : cy - reach - cardHeight;
-    const left = Math.min(Math.max(cx - cardWidth / 2, 4), Math.max(4, width - cardWidth - 4));
-    element.style.left = `${Math.round(left)}px`;
-    element.style.top = `${Math.round(Math.max(top, 0))}px`;
+    const keep: { x: number; y: number; w: number; h: number; weight: number }[] = [];
+    const boxOf = (node: HTMLElement, weight: number) => {
+      const w = node.offsetWidth;
+      const h = node.offsetHeight;
+      const translated = node.classList.contains("rn-alabel");
+      keep.push({ x: node.offsetLeft - w / 2, y: translated ? node.offsetTop : node.offsetTop - h / 2, w, h, weight });
+    };
+    for (const key of lit ?? []) {
+      const node = nodeRefs.current.get(key);
+      if (node) boxOf(node, key === active ? 50 : 1);
+    }
+    canvas.querySelectorAll<HTMLElement>(".rn-alabel[data-lit]").forEach((node) => boxOf(node, 1));
+    const clampX = (value: number) => Math.min(Math.max(value, 4), Math.max(4, width - cardWidth - 4));
+    const clampY = (value: number) => Math.min(Math.max(value, 0), Math.max(0, height - cardHeight));
+    const options = [
+      { left: clampX(cx - cardWidth / 2), top: cy - reach - cardHeight },
+      { left: clampX(cx - cardWidth / 2), top: cy + reach },
+      { left: cx + reach, top: clampY(cy - cardHeight / 2) },
+      { left: cx - reach - cardWidth, top: clampY(cy - cardHeight / 2) }
+    ];
+    let best = options[0]!;
+    let bestCost = Number.POSITIVE_INFINITY;
+    options.forEach((option, index) => {
+      const outside =
+        Math.max(0, -option.left) + Math.max(0, option.left + cardWidth - width) + Math.max(0, -option.top) + Math.max(0, option.top + cardHeight - height);
+      let cost = outside * 400 + index;
+      for (const box of keep) {
+        const ox = Math.max(0, Math.min(option.left + cardWidth, box.x + box.w) - Math.max(option.left, box.x));
+        const oy = Math.max(0, Math.min(option.top + cardHeight, box.y + box.h) - Math.max(option.top, box.y));
+        cost += (ox * oy * box.weight) / 100;
+      }
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = option;
+      }
+    });
+    element.style.left = `${Math.round(clampX(best.left))}px`;
+    element.style.top = `${Math.round(clampY(best.top))}px`;
     element.style.visibility = "visible";
-  }, [active, mode]);
+  }, [active, mode, lit]);
 
   const focusKey = (key: string) => {
     setStopKey(key);

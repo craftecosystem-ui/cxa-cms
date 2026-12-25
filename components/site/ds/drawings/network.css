@@ -15,12 +15,12 @@
 
   .rn {
     container: rnet / inline-size;
-    margin-block-start: clamp(40px, 6vw, 88px);
+    margin-block-start: clamp(32px, 5vw, 72px);
   }
 
   :root[data-theme="dark"] .rn-band,
   :root[data-theme="dark"] .rn {
-    --rn-thread: rgb(var(--ink-300) / 0.7);
+    --rn-thread: rgb(var(--ink-300) / 0.85);
     --rn-face-ring: rgb(var(--ink-500));
   }
 
