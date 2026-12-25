@@ -66,6 +66,7 @@ export const gu: Translation<typeof en> = {
     honeypot: "આ ખાનું ખાલી રાખો",
     sending: "મોકલાઈ રહ્યું છે…",
     submit: "સંદેશ મોકલો",
+    privacy: "તમારી વિગતોનો ઉપયોગ આ પૂછપરછનો જવાબ આપવા માટે થાય છે.",
     detailsTitle: "સંપર્ક વિગતો",
     errors: {
       nameRequired: "કૃપા કરીને તમારું નામ જણાવો.",

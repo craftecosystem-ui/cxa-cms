@@ -65,6 +65,7 @@ export const kn: Translation<typeof en> = {
     honeypot: "ಈ ಜಾಗವನ್ನು ಖಾಲಿ ಬಿಡಿ",
     sending: "ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…",
     submit: "ಸಂದೇಶ ಕಳುಹಿಸಿ",
+    privacy: "ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಈ ವಿಚಾರಣೆಗೆ ಉತ್ತರಿಸಲು ಬಳಸಲಾಗುತ್ತದೆ.",
     detailsTitle: "ಸಂಪರ್ಕ ವಿವರಗಳು",
     errors: {
       nameRequired: "ನಿಮ್ಮ ಹೆಸರನ್ನು ತಿಳಿಸಿ.",

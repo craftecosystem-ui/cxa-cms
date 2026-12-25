@@ -64,6 +64,7 @@ export const ml: Translation<typeof en> = {
     honeypot: "ഈ ഫീൽഡ് ഒഴിച്ചിടുക",
     sending: "അയയ്ക്കുന്നു…",
     submit: "സന്ദേശം അയയ്ക്കുക",
+    privacy: "നിങ്ങളുടെ വിവരങ്ങൾ ഈ അന്വേഷണത്തിന് മറുപടി നൽകാൻ ഉപയോഗിക്കും.",
     detailsTitle: "ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ",
     errors: {
       nameRequired: "നിങ്ങളുടെ പേര് നൽകുക.",
