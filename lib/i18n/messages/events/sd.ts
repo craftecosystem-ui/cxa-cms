@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const sd: Translation<typeof en> = {
+  metaTitle: "تقريبون",
+  metaTitleYear: "{year} جون تقريبون",
+  metaTitlePage: "تقريبون، صفحو {page}",
+  metaDescription: "مرڪز ۾ ورڪشاپون، سيمينار ۽ ليڪچر: جيڪي اڃا ٿيڻا آهن، ۽ جيڪي ٿي چڪا آهن.",
+  metaDescriptionYear: "{year} ۾ مرڪز طرفان منعقد ڪيل يا رٿيل سڀ ڪجھ.",
+  crumb: "تقريبون",
+  eyebrow: "ڊائري",
+  title: "تقريبون",
+  deck: "ورڪشاپون، سيمينار ۽ ليڪچر. سڀ اوقات ڀارتي معياري وقت مطابق آهن.",
+  upcoming: "ايندڙ تقريبون",
+  past: "گذريل تقريبون",
+  albums: "تصويرن جا البم",
+  soonTitle: "ايندڙ تاريخ جو اڃا اعلان نه ٿيو آهي.",
+  soonText: "مقرر ٿيندي ئي اها هتي نظر ايندي.",
+  soonAction: "نيوز ليٽر حاصل ڪريو",
+  running: "هن وقت جاري",
+  upcomingNoMatch: "ڪا به ايندڙ تقريب نه ملي.",
+  upcomingCap: "{count} مان پهريون {shown} تقريبون ڏيکاريل آهن. باقي ڏسڻ لاءِ ڪو سال چونڊيو.",
+  showingAll: { one: "هتي واحد گذريل تقريب ڏيکاريل آهي", other: "هتي سڀ {count} گذريل تقريبون ڏيکاريل آهن" },
+  showingRange: "گذريل تقريبون: ڪل {count} مان ⁦{first}–{last}⁩ ڏيکاريل",
+  pastEndTitle: "صفحو {page} موجود ناهي",
+  firstPage: "پهرين صفحي ڏانهن واپس وڃو",
+  noMatchTitle: "ڪا به تقريب نه ملي",
+  noMatchText: "ڪو ٻيو سال يا موضوع چونڊي ڏسو.",
+  clear: "فلٽر صاف ڪريو",
+  event: {
+    notFound: "تقريب نه ملي",
+    eyebrow: "تقريب",
+    dateFact: "{year}، ڀارتي معياري وقت",
+    facts: {
+      speakers: { one: "ڳالهائيندڙ", other: "ڳالهائيندڙ" },
+      sessions: { one: "اجلاس", other: "اجلاس" },
+      photographs: { one: "تصوير", other: "تصويرون" }
+    },
+    programme: "پروگرام",
+    programmeNote: "اجلاسن جا اوقات ڀارتي معياري وقت مطابق آهن.",
+    timeTbc: "وقت جي تصديق اڃا باقي آهي",
+    speakers: "ڳالهائيندڙ",
+    videos: { one: "وڊيو", other: "وڊيو" },
+    videoTitle: "{title} جي وڊيو",
+    finished: "ختم ٿيل",
+    finishedTitle: "هيءَ تقريب ختم ٿي چڪي آهي.",
+    finishedText: "ان جون تصويرون هيٺ آهن.",
+    photographs: "تصويرون",
+    calendar: "ڪئلينڊر ۾ شامل ڪريو",
+    details: "تفصيل",
+    format: "انعقاد جو طريقو",
+    venue: "انعقاد جي جاءِ",
+    address: "پتو",
+    map: "نقشي تي",
+    mapLink: "جاءِ کوليو",
+    online: "شرڪت جي لنڪ",
+    onlineLink: "آن لائن ڪمرو کوليو",
+    capacity: "گنجائش",
+    places: { one: "{count} سيٽ", other: "{count} سيٽون" },
+    topics: "موضوع",
+    fromEvent: "تقريب مان",
+    pictures: "تصويرون",
+    openImage: "ڪل {count} مان تصوير {n} پوري اسڪرين تي کوليو",
+    openImageDescribed: "ڪل {count} مان تصوير {n} پوري اسڪرين تي کوليو: {text}",
+    switchedOff: "هن وقت سڄي سائيٽ تي رجسٽريشن بند آهي."
+  },
+  modes: {
+    IN_PERSON: "روبرو",
+    ONLINE: "آن لائن",
+    HYBRID: "هائبرڊ"
+  },
+  filters: {
+    label: "ڊائري فلٽر ڪريو",
+    year: "سال",
+    allYears: "سڀ سال",
+    remove: "هي فلٽر هٽايو"
+  }
+};

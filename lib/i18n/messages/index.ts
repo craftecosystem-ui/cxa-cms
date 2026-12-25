@@ -374,6 +374,11 @@ import { ur as sharedUr } from "@/lib/i18n/messages/shared/ur";
 import { ur as drawingsUr } from "@/lib/i18n/messages/drawings/ur";
 import { ur as projectsUr } from "@/lib/i18n/messages/projects/ur";
 import { ur as publicationsUr } from "@/lib/i18n/messages/publications/ur";
+import { ur as searchUr } from "@/lib/i18n/messages/search/ur";
+import { ur as newsUr } from "@/lib/i18n/messages/news/ur";
+import { ur as eventsUr } from "@/lib/i18n/messages/events/ur";
+import { ur as accessibilityUr } from "@/lib/i18n/messages/accessibility/ur";
+import { ur as galleryUr } from "@/lib/i18n/messages/gallery/ur";
 import { pa as aboutPa } from "@/lib/i18n/messages/about/pa";
 import { pa as chromePa } from "@/lib/i18n/messages/chrome/pa";
 import { pa as commonPa } from "@/lib/i18n/messages/common/pa";
@@ -424,6 +429,11 @@ import { sd as sharedSd } from "@/lib/i18n/messages/shared/sd";
 import { sd as drawingsSd } from "@/lib/i18n/messages/drawings/sd";
 import { sd as projectsSd } from "@/lib/i18n/messages/projects/sd";
 import { sd as publicationsSd } from "@/lib/i18n/messages/publications/sd";
+import { sd as searchSd } from "@/lib/i18n/messages/search/sd";
+import { sd as newsSd } from "@/lib/i18n/messages/news/sd";
+import { sd as eventsSd } from "@/lib/i18n/messages/events/sd";
+import { sd as accessibilitySd } from "@/lib/i18n/messages/accessibility/sd";
+import { sd as gallerySd } from "@/lib/i18n/messages/gallery/sd";
 
 /**
  * The interface text of the public site, in every served language, for server code.
@@ -708,7 +718,12 @@ const CATALOGUES = {
     shared: sharedUr,
     drawings: drawingsUr,
     projects: projectsUr,
-    publications: publicationsUr
+    publications: publicationsUr,
+    search: searchUr,
+    news: newsUr,
+    events: eventsUr,
+    accessibility: accessibilityUr,
+    gallery: galleryUr
   },
   pa: {
     about: aboutPa,
@@ -764,7 +779,12 @@ const CATALOGUES = {
     shared: sharedSd,
     drawings: drawingsSd,
     projects: projectsSd,
-    publications: publicationsSd
+    publications: publicationsSd,
+    search: searchSd,
+    news: newsSd,
+    events: eventsSd,
+    accessibility: accessibilitySd,
+    gallery: gallerySd
   },
   ta: {
     about: aboutTa,

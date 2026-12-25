@@ -1,0 +1,78 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/events/en";
+
+export const ur: Translation<typeof en> = {
+  metaTitle: "تقریبات",
+  metaTitleYear: "{year} کی تقریبات",
+  metaTitlePage: "تقریبات، صفحہ {page}",
+  metaDescription: "مرکز کی ورکشاپس، سیمینار اور لیکچر: جو ابھی ہونے والے ہیں، اور جو ہو چکے ہیں۔",
+  metaDescriptionYear: "{year} میں مرکز کے زیرِ اہتمام منعقدہ یا طے شدہ سب کچھ۔",
+  crumb: "تقریبات",
+  eyebrow: "ڈائری",
+  title: "تقریبات",
+  deck: "ورکشاپس، سیمینار اور لیکچر۔ تمام اوقات ہندوستانی معیاری وقت کے مطابق ہیں۔",
+  upcoming: "آئندہ تقریبات",
+  past: "گزشتہ تقریبات",
+  albums: "تصاویر کے البم",
+  soonTitle: "اگلی تاریخ کا ابھی اعلان نہیں ہوا ہے۔",
+  soonText: "طے ہوتے ہی وہ یہاں نظر آئے گی۔",
+  soonAction: "نیوز لیٹر حاصل کریں",
+  running: "ابھی جاری ہے",
+  upcomingNoMatch: "کوئی آئندہ تقریب میل نہیں کھاتی۔",
+  upcomingCap: "{count} میں سے پہلی {shown} تقریبات دکھائی جا رہی ہیں۔ باقی دیکھنے کے لیے کوئی سال منتخب کریں۔",
+  showingAll: { one: "یہاں واحد گزشتہ تقریب ہے", other: "یہاں تمام {count} گزشتہ تقریبات ہیں" },
+  showingRange: "گزشتہ تقریبات: کل {count} میں سے ⁦{first}–{last}⁩ یہاں ہیں",
+  pastEndTitle: "صفحہ {page} موجود نہیں ہے",
+  firstPage: "پہلے صفحے پر واپس جائیں",
+  noMatchTitle: "کوئی تقریب میل نہیں کھاتی",
+  noMatchText: "کوئی اور سال یا موضوع منتخب کر کے دیکھیں۔",
+  clear: "فلٹر ہٹائیں",
+  event: {
+    notFound: "تقریب نہیں ملی",
+    eyebrow: "تقریب",
+    dateFact: "{year}، ہندوستانی معیاری وقت",
+    facts: {
+      speakers: { one: "مقرر", other: "مقررین" },
+      sessions: { one: "اجلاس", other: "اجلاس" },
+      photographs: { one: "تصویر", other: "تصاویر" }
+    },
+    programme: "نظام الاوقات",
+    programmeNote: "اجلاسوں کے اوقات ہندوستانی معیاری وقت کے مطابق ہیں۔",
+    timeTbc: "وقت کی تصدیق ابھی باقی ہے",
+    speakers: "مقررین",
+    videos: { one: "ویڈیو", other: "ویڈیوز" },
+    videoTitle: "{title} کی ویڈیو",
+    finished: "اختتام پذیر",
+    finishedTitle: "یہ تقریب ختم ہو چکی ہے۔",
+    finishedText: "اس کی تصاویر نیچے ہیں۔",
+    photographs: "تصاویر",
+    calendar: "کیلنڈر میں شامل کریں",
+    details: "تفصیلات",
+    format: "طریقۂ انعقاد",
+    venue: "جائے انعقاد",
+    address: "پتہ",
+    map: "نقشے پر",
+    mapLink: "مقام کھولیں",
+    online: "شرکت کا لنک",
+    onlineLink: "آن لائن کمرہ کھولیں",
+    capacity: "گنجائش",
+    places: { one: "{count} نشست", other: "{count} نشستیں" },
+    topics: "موضوعات",
+    fromEvent: "تقریب سے",
+    pictures: "تصاویر",
+    openImage: "کل {count} میں سے تصویر {n} پوری اسکرین پر کھولیں",
+    openImageDescribed: "کل {count} میں سے تصویر {n} پوری اسکرین پر کھولیں: {text}",
+    switchedOff: "اس وقت پوری سائٹ پر اندراج بند ہے۔"
+  },
+  modes: {
+    IN_PERSON: "بالمشافہ",
+    ONLINE: "آن لائن",
+    HYBRID: "ہائبرڈ"
+  },
+  filters: {
+    label: "ڈائری کو فلٹر کریں",
+    year: "سال",
+    allYears: "تمام سال",
+    remove: "یہ فلٹر ہٹائیں"
+  }
+};

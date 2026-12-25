@@ -252,5 +252,29 @@ export const sd: Translation<typeof en> = {
     previous: "پويون",
     next: "اڳيون",
     page: "صفحو {page}"
+  },
+  share: {
+    heading: "ونڊيو",
+    on: "{name} تي ونڊيو (نئين ٽيب ۾ کلندو)",
+    email: "اي ميل وسيلي ونڊيو",
+    copy: "لنڪ ڪاپي ڪريو",
+    copied: "لنڪ ڪاپي ٿي وئي",
+    copyFailed: "لنڪ ڪاپي نه ٿي سگھي",
+    copyFailedText: "ان کي ايڊريس بار مان ڪاپي ڪريو: {url}",
+    native: "ڪنهن ايپ وسيلي ونڊيو"
+  },
+  lightbox: {
+    viewer: "پوري اسڪرين تي تصويرون",
+    viewerOf: "{label}: پوري اسڪرين تي تصويرون",
+    position: "{count} مان {n}",
+    announce: "ڪل {count} مان تصوير {n}",
+    close: "بند ڪريو",
+    previous: "پوئين تصوير",
+    next: "اڳين تصوير"
+  },
+  retryAfter: {
+    seconds: { one: "{count} سيڪنڊ", other: "{count} سيڪنڊن" },
+    minutes: { one: "لڳ ڀڳ {count} منٽ", other: "لڳ ڀڳ {count} منٽن" },
+    hours: { one: "لڳ ڀڳ {count} ڪلاڪ", other: "لڳ ڀڳ {count} ڪلاڪن" }
   }
 };

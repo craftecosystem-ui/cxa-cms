@@ -1,0 +1,57 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/search/en";
+
+export const sd: Translation<typeof en> = {
+  metaTitle: "ڳولا",
+  metaTitleQuery: "ڳولا: {query}",
+  metaDescription: "مرڪز جي تحقيق، اشاعتن، خبرن، تقريبن، ماڻهن ۽ دستڪاريءَ جي ذخيري ۾ ڳوليو.",
+  metaDescriptionQuery: "سائيٽ تي اهو سڀ ڪجھ جيڪو “{query}” سان ملي ٿو.",
+  crumb: "ڳولا",
+  eyebrow: "ڳولا",
+  title: "سائيٽ ۾ ڳوليو",
+  deck: "دستڪاريون، ماڻهو، اشاعتون، تقريبون ۽ صفحا.",
+  label: "سائيٽ ۾ ڳوليو",
+  placeholder: "ڪا دستڪاري، ڪو شخص، ڪا اشاعت، ڪا جاءِ…",
+  submit: "ڳوليو",
+  filterLabel: "نتيجي جو قسم",
+  all: "سڀ",
+  facets: {
+    page: "صفحا",
+    person: "ماڻهو",
+    researchArea: "تحقيق",
+    project: "منصوبا",
+    publication: "اشاعتون",
+    post: "خبرون",
+    event: "تقريبون",
+    craft: "دستڪاريون",
+    album: "البم",
+    file: "فائلون",
+    content: "ٻيا"
+  },
+  types: {
+    page: "صفحو",
+    person: "شخص",
+    researchArea: "تحقيقي ميدان",
+    project: "منصوبو",
+    publication: "اشاعت",
+    post: "خبر",
+    event: "تقريب",
+    craft: "دستڪاري",
+    album: "البم",
+    file: "فائل",
+    content: "مواد"
+  },
+  results: { one: "“{query}” لاءِ {count} نتيجو", other: "“{query}” لاءِ {count} نتيجا" },
+  resultsHeading: "نتيجا",
+  showingAll: { one: "هتي واحد نتيجو ڏيکاريل آهي.", other: "هتي سڀ {count} نتيجا ڏيکاريل آهن." },
+  showingFirst: "{count} مان پهريان {shown} نتيجا ڏيکاريل آهن. ڳولا محدود ڪرڻ لاءِ ڪو ٻيو لفظ شامل ڪريو.",
+  notWhat: "جيڪو توهان کي گھرجي، اهو نه مليو؟",
+  browseAz: "A–Z فهرست ڏسو",
+  photographs: { one: "{count} تصوير", other: "{count} تصويرون" },
+  noneTitle: "“{query}” سان ڪجھ به نه مليو",
+  noneText: "ڪو ٻيو لفظ ڳولي ڏسو، يا A–Z فهرست ڏسو.",
+  noneTyped: "هن قسم مان ڪجھ به “{query}” سان نه مليو.",
+  allTypes: "سڀني قسمن ۾ ڳوليو",
+  latestNews: "تازيون خبرون",
+  featuredProjects: "چونڊ منصوبا"
+};

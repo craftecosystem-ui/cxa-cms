@@ -252,5 +252,29 @@ export const ur: Translation<typeof en> = {
     previous: "پچھلا",
     next: "اگلا",
     page: "صفحہ {page}"
+  },
+  share: {
+    heading: "شیئر کریں",
+    on: "{name} پر شیئر کریں (نئے ٹیب میں کھلتا ہے)",
+    email: "ای میل کے ذریعے شیئر کریں",
+    copy: "لنک کاپی کریں",
+    copied: "لنک کاپی ہو گیا",
+    copyFailed: "لنک کاپی نہیں ہو سکا",
+    copyFailedText: "اسے ایڈریس بار سے کاپی کریں: {url}",
+    native: "کسی ایپ کے ذریعے شیئر کریں"
+  },
+  lightbox: {
+    viewer: "پوری اسکرین پر تصاویر",
+    viewerOf: "{label}: پوری اسکرین پر تصاویر",
+    position: "{count} میں سے {n}",
+    announce: "کل {count} میں سے تصویر {n}",
+    close: "بند کریں",
+    previous: "پچھلی تصویر",
+    next: "اگلی تصویر"
+  },
+  retryAfter: {
+    seconds: { one: "{count} سیکنڈ", other: "{count} سیکنڈ" },
+    minutes: { one: "تقریباً {count} منٹ", other: "تقریباً {count} منٹ" },
+    hours: { one: "تقریباً {count} گھنٹے", other: "تقریباً {count} گھنٹے" }
   }
 };

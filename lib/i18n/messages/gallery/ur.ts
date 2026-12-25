@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const ur: Translation<typeof en> = {
+  metaTitle: "گیلری",
+  metaTitlePage: "گیلری، صفحہ {page}",
+  metaTitleType: "{name}، گیلری",
+  metaDescription: "مرکز کی ورکشاپس اور میدانی کام کی تصاویر اور فلمیں، البموں میں یکجا۔",
+  crumb: "گیلری",
+  eyebrow: "میڈیا مرکز",
+  title: "گیلری",
+  deck: "مرکز کی ورکشاپس اور میدانی کام کی تصاویر اور فلمیں۔",
+  heroCaption: "{title}، {month}",
+  filters: {
+    label: "البموں کو فلٹر کریں",
+    type: "البم کی قسم",
+    all: "تمام البم",
+    year: "سال",
+    allYears: "تمام سال"
+  },
+  listHeading: "البم",
+  showingAll: { one: "یہاں واحد البم ہے", other: "یہاں تمام {count} البم ہیں" },
+  showingRange: "البم: کل {count} میں سے ⁦{first}–{last}⁩ یہاں ہیں",
+  photographs: { one: "{count} تصویر", other: "{count} تصاویر" },
+  films: { one: "{count} فلم", other: "{count} فلمیں" },
+  video: "ویڈیو",
+  emptyTitle: "پہلا البم جلد آ رہا ہے",
+  emptyText: "البم شائع ہوتے ہی یہاں نظر آئیں گے۔",
+  noMatchTitle: "یہاں ابھی کوئی البم نہیں ہے",
+  noMatchText: "کوئی اور قسم یا سال منتخب کر کے دیکھیں۔",
+  clear: "تمام البم",
+  pastEndTitle: "صفحہ {page} موجود نہیں ہے",
+  firstPage: "پہلے صفحے پر واپس جائیں",
+  creditsLine: "اس سائٹ کی ہر تصویر کے ساتھ بشکریہ درج ہے۔",
+  creditsAction: "تصاویر بشکریہ",
+  album: {
+    notFound: "البم نہیں ملا",
+    eyebrow: "البم",
+    photographsOf: "{title} کی تصاویر",
+    films: "فلم",
+    filmOne: "{title} کی فلم",
+    filmOf: "{title} کی کل {count} فلموں میں سے فلم {n}",
+    openImage: "کل {count} میں سے تصویر {n} کھولیں",
+    openImageDescribed: "کل {count} میں سے تصویر {n} کھولیں: {text}",
+    stillAlt: "{title} سے {kind} کا ایک ساکن منظر",
+    photoAlt: "{title} کی ایک تصویر",
+    kinds: {
+      video: "ویڈیو",
+      panorama: "360° پینوراما",
+      tour: "ورچوئل سیر"
+    },
+    emptyTitle: "تصاویر جلد شامل کی جائیں گی",
+    emptyText: "شامل ہوتے ہی وہ یہاں نظر آئیں گی۔",
+    about: "اس البم کے بارے میں",
+    collection: "مجموعہ",
+    place: "مقام",
+    date: "تاریخ",
+    photographs: "تصاویر",
+    filmsCount: "فلمیں",
+    credit: "بشکریہ",
+    tags: "موضوعات",
+    allAlbums: "تمام البم",
+    metaDescription: "{title} سے {counted}"
+  }
+};

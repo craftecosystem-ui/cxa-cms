@@ -1,0 +1,65 @@
+import type { Translation } from "@/lib/i18n/messages/types";
+import type { en } from "@/lib/i18n/messages/gallery/en";
+
+export const sd: Translation<typeof en> = {
+  metaTitle: "گيلري",
+  metaTitlePage: "گيلري، صفحو {page}",
+  metaTitleType: "{name}، گيلري",
+  metaDescription: "مرڪز جي ورڪشاپن ۽ ميداني ڪم جون تصويرون ۽ فلمون، البمن ۾ گڏ ڪيل.",
+  crumb: "گيلري",
+  eyebrow: "ميڊيا مرڪز",
+  title: "گيلري",
+  deck: "مرڪز جي ورڪشاپن ۽ ميداني ڪم جون تصويرون ۽ فلمون.",
+  heroCaption: "{title}، {month}",
+  filters: {
+    label: "البم فلٽر ڪريو",
+    type: "البم جو قسم",
+    all: "سڀ البم",
+    year: "سال",
+    allYears: "سڀ سال"
+  },
+  listHeading: "البم",
+  showingAll: { one: "هتي واحد البم ڏيکاريل آهي", other: "هتي سڀ {count} البم ڏيکاريل آهن" },
+  showingRange: "البم: ڪل {count} مان ⁦{first}–{last}⁩ ڏيکاريل",
+  photographs: { one: "{count} تصوير", other: "{count} تصويرون" },
+  films: { one: "{count} فلم", other: "{count} فلمون" },
+  video: "وڊيو",
+  emptyTitle: "پهريون البم جلد اچي رهيو آهي",
+  emptyText: "البم شايع ٿيندي ئي هتي نظر ايندا.",
+  noMatchTitle: "هتي اڃا ڪو به البم ناهي",
+  noMatchText: "ڪو ٻيو قسم يا سال چونڊي ڏسو.",
+  clear: "سڀ البم",
+  pastEndTitle: "صفحو {page} موجود ناهي",
+  firstPage: "پهرين صفحي ڏانهن واپس وڃو",
+  creditsLine: "هن سائيٽ جي هر تصوير سان ان جو اعتراف ڏنل آهي.",
+  creditsAction: "تصويرن جو اعتراف",
+  album: {
+    notFound: "البم نه مليو",
+    eyebrow: "البم",
+    photographsOf: "{title} جون تصويرون",
+    films: "فلم",
+    filmOne: "{title} جي فلم",
+    filmOf: "{title} جي ڪل {count} فلمن مان فلم {n}",
+    openImage: "ڪل {count} مان تصوير {n} کوليو",
+    openImageDescribed: "ڪل {count} مان تصوير {n} کوليو: {text}",
+    stillAlt: "{title} مان {kind} جو هڪ ساڪن منظر",
+    photoAlt: "{title} جي هڪ تصوير",
+    kinds: {
+      video: "وڊيو",
+      panorama: "360° پينوراما",
+      tour: "ورچوئل سير"
+    },
+    emptyTitle: "تصويرون جلد شامل ڪيون وينديون",
+    emptyText: "شامل ٿيندي ئي اهي هتي نظر اينديون.",
+    about: "هن البم بابت",
+    collection: "مجموعو",
+    place: "جاءِ",
+    date: "تاريخ",
+    photographs: "تصويرون",
+    filmsCount: "فلمون",
+    credit: "اعتراف",
+    tags: "موضوع",
+    allAlbums: "سڀ البم",
+    metaDescription: "{title} مان {counted}"
+  }
+};
