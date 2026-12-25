@@ -1334,7 +1334,7 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
   closer than 8 to its pair, with no allowance; the layout leaves room for its own rounding. Its last lines
   name the widest word and the closest pair to three decimals.
 - Numbers are written in Latin digits in every language (`formatCount`, `-u-nu-latn`).
-- Dates and lists go through `dateFormat` and `listParts` (`lib/i18n/format.ts`), never a bare `Intl` call.
+- Dates, lists and distances go through `dateFormat`, `listParts` and `kilometreParts` (`lib/i18n/format.ts`), never a bare `Intl` call.
   Where the runtime has data for a language only in another script, they put the page's own script back:
   Node resolves `mni-Mtei` to Manipuri in Bengali script, so Manipuri months are Manipuri Wikipedia's
   Meetei Mayek names. Where ICU's "and" or "or" is another language's, a list ends with the catalogue's

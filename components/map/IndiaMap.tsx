@@ -45,7 +45,7 @@ import { MapHoverCard } from "@/components/map/MapHoverCard";
 import { indiaOutlinePath, unitsPerKilometre, VIEW_BOX } from "@/components/map/projection";
 import { DURATION, EASE_OUT, SPRING_PRESS, STAGGER } from "@/components/motion/constants";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
-import { formatCount, intlLocales } from "@/lib/i18n/format";
+import { kilometreParts } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
@@ -407,21 +407,17 @@ function Pin({
 }
 
 /**
- * "500 km" in the page's language, with Latin digits as `formatCount` writes them. The number and the
- * unit stay two text nodes, as they were when the label was written `{kilometres} km`.
+ * "500 km" in the page's language and script (`kilometreParts`). The number and the unit stay separate
+ * text nodes, as they were when the label was written `{kilometres} km`.
  */
 function scaleLabel(locale: Locale, kilometres: number): ReactNode {
-  const label = new Intl.NumberFormat(intlLocales(locale, "-u-nu-latn"), { style: "unit", unit: "kilometer" }).format(
-    kilometres
-  );
-  const number = formatCount(locale, kilometres);
-  return label.startsWith(number) ? (
+  const { before, number, after } = kilometreParts(locale, kilometres);
+  return (
     <>
+      {before}
       {number}
-      {label.slice(number.length)}
+      {after}
     </>
-  ) : (
-    label
   );
 }
 

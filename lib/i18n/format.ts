@@ -170,3 +170,32 @@ export function listText(locale: LanguageCode, items: readonly string[], type: "
     .map((part) => part.value)
     .join("");
 }
+
+/**
+ * Kilometres where ICU has no unit for the language and prints the Latin "km": the unit as each
+ * language's published text writes it with a number. Manipuri Wikipedia puts the word first,
+ * "ꯀꯤꯂꯣꯃꯤꯇꯔ 75" (68 uses against 3 after). Dogri's is CLDR's approved short name; the others are
+ * the commonest form after a number in each language's Wikipedia or web text.
+ */
+const OWN_KILOMETRES: Partial<Record<LanguageCode, { unit: string; first?: true }>> = {
+  brx: { unit: "कि.मि." },
+  doi: { unit: "कि.मी." },
+  ks: { unit: "کلومیٹر" },
+  mai: { unit: "किमी" },
+  mni: { unit: "ꯀꯤꯂꯣꯃꯤꯇꯔ", first: true },
+  sa: { unit: "कि.मी." },
+  sat: { unit: "ᱠᱤᱢᱤ" }
+};
+
+/**
+ * A distance in kilometres in the page's language, with Latin digits as `formatCount` writes them, split
+ * so the number can stay its own text node: what comes before it, the number, and what comes after.
+ */
+export function kilometreParts(locale: Locale, value: number): { before: string; number: string; after: string } {
+  const number = formatCount(locale, value);
+  const own = locale === "en" ? undefined : OWN_KILOMETRES[locale];
+  if (own) return own.first ? { before: `${own.unit} `, number, after: "" } : { before: "", number, after: ` ${own.unit}` };
+  const label = new Intl.NumberFormat(intlLocales(locale, "-u-nu-latn"), { style: "unit", unit: "kilometer" }).format(value);
+  const at = label.indexOf(number);
+  return at < 0 ? { before: "", number: label, after: "" } : { before: label.slice(0, at), number, after: label.slice(at + number.length) };
+}
