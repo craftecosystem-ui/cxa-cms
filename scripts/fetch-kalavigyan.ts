@@ -1,10 +1,9 @@
 /**
  * Rebuilds lib/kalavigyan-pages.ts, the list of KalaVigyan craft pages that carry a monograph, from
- * KalaVigyan's own public data, and says which crafts in this archive link to one.
+ * KalaVigyan's own public data. scripts/build-craft-catalogue.ts reads it into lib/crafts/craft-catalogue.ts.
  *
- *   npx tsx scripts/fetch-kalavigyan.ts              # fetch, write the list, report the corpus
- *   npx tsx scripts/fetch-kalavigyan.ts --database   # also report every craft in DATABASE_URL (read only)
- *   npx tsx scripts/fetch-kalavigyan.ts --check      # fetch and report; write nothing, exit 1 on drift
+ *   npx tsx scripts/fetch-kalavigyan.ts              # fetch and write the list
+ *   npx tsx scripts/fetch-kalavigyan.ts --check      # fetch; write nothing, exit 1 on drift
  *
  * WHERE THE FACTS COME FROM. `/api/crafts/catalogue` names every craft KalaVigyan holds, and
  * `/api/site/pages` lists the ones with a page. Neither says whether the page has its science written:
@@ -22,8 +21,6 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { CRAFTS } from "../prisma/corpus/crafts";
-import { KALAVIGYAN_CRAFT_MAP, matchKalaVigyan } from "../lib/kalavigyan";
 import { KALAVIGYAN_ORIGIN, type KalaVigyanPage } from "../lib/kalavigyan-pages";
 
 const OUTPUT = path.join(process.cwd(), "lib", "kalavigyan-pages.ts");
@@ -31,7 +28,6 @@ const USER_AGENT = "CxA-Portal-KalaVigyan-Links/1.0";
 const RECORD_ONLY_MARK = 'data-testid="craft-without-monograph"';
 const CONCURRENCY = 4;
 const CHECK = process.argv.includes("--check");
-const WITH_DATABASE = process.argv.includes("--database");
 
 interface CatalogueCraft {
   slug: string;
@@ -105,7 +101,7 @@ function source(pages: readonly KalaVigyanPage[], totals: { crafts: number; with
  *
  * Written by \`npx tsx scripts/fetch-kalavigyan.ts\` from KalaVigyan's public catalogue, after reading
  * each page. Of ${totals.crafts} crafts in the catalogue, ${totals.withPage} have a page and ${pages.length} of those have the science
- * written. lib/kalavigyan.ts decides which crafts here link to one.
+ * written. scripts/build-craft-catalogue.ts reads it into lib/crafts/craft-catalogue.ts.
  */
 
 export interface KalaVigyanPage {
@@ -121,28 +117,6 @@ export const KALAVIGYAN_SCIENCE_PAGES: readonly KalaVigyanPage[] = [
 ${rows}
 ];
 `;
-}
-
-function report(label: string, crafts: ReadonlyArray<{ slug: string; name: string }>, pages: readonly KalaVigyanPage[], all: Map<string, CatalogueCraft>) {
-  let linked = 0;
-  const lines: string[] = [];
-  for (const craft of crafts) {
-    const match = matchKalaVigyan(craft, pages);
-    if (match.linked) {
-      linked += 1;
-      lines.push(`  LINKED     ${craft.slug} -> ${match.slug} (by ${match.via})`);
-      continue;
-    }
-    const recordOnly = [...all.values()].find(
-      (entry) => entry.slug.toLowerCase() === craft.slug.toLowerCase() || entry.name.toLowerCase() === craft.name.toLowerCase()
-    );
-    const reason = recordOnly
-      ? `KalaVigyan has ${recordOnly.slug}, which has no monograph yet`
-      : match.reason;
-    lines.push(`  NOT LINKED ${craft.slug}: ${reason}`);
-  }
-  console.log(`\n${label}: ${linked} of ${crafts.length} linked`);
-  for (const line of lines) console.log(line);
 }
 
 async function main(): Promise<void> {
@@ -164,33 +138,6 @@ async function main(): Promise<void> {
     .map((craft) => ({ slug: craft.slug, name: craft.name, catchAll: craft.isCatchAll }))
     .sort((a, b) => a.slug.localeCompare(b.slug));
   console.log(`  ${pages.length} pages carry a monograph`);
-
-  const all = new Map(catalogue.map((craft) => [craft.slug, craft]));
-  console.log("\nThe hand-checked map:");
-  for (const [ours, theirs] of Object.entries(KALAVIGYAN_CRAFT_MAP)) {
-    const state = pages.some((page) => page.slug === theirs)
-      ? "has a monograph"
-      : all.has(theirs)
-        ? "exists, no monograph yet"
-        : "NOT IN THE CATALOGUE";
-    console.log(`  ${ours} -> ${theirs}: ${state}`);
-  }
-
-  report("The demonstration corpus", CRAFTS, pages, all);
-
-  if (WITH_DATABASE) {
-    const { createScriptDatabase } = await import("./db");
-    const { db, close } = createScriptDatabase();
-    try {
-      const rows = await db.orm.public.Craft.where({ deletedAt: null })
-        .select("slug", "name")
-        .orderBy((craft) => craft.slug.asc())
-        .all();
-      report("Crafts in DATABASE_URL", rows, pages, all);
-    } finally {
-      await close();
-    }
-  }
 
   const next = source(pages, { crafts: catalogue.length, withPage: listed.length });
   const current = existsSync(OUTPUT) ? await readFile(OUTPUT, "utf8") : "";

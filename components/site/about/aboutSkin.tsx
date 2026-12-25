@@ -15,6 +15,7 @@ import {
 import type { BreadcrumbItem } from "@/components/site/Breadcrumbs";
 import { FactStrip, type Fact } from "@/components/site/ds/FactStrip";
 import { StageHero } from "@/components/site/ds/NightStage";
+import { dataOf, linkHref as href, words } from "@/components/site/ds/skinParts";
 import { SectionHead } from "@/components/site/ds/SectionHead";
 import { fillNodes } from "@/components/site/text-nodes";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -26,7 +27,7 @@ import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { parseRichText } from "@/lib/richtext";
 import { safeHref } from "@/lib/safe-href";
 import { pickShowcase } from "@/lib/sections/resolve";
-import { parseSectionData, type SectionPayloads } from "@/lib/sections/schema";
+import type { SectionPayloads } from "@/lib/sections/schema";
 
 export const PARTNER_ANCHOR = "supported-by";
 
@@ -71,23 +72,6 @@ function paragraphsOf(value: unknown): ReactNode[][] | null {
   return paragraphs.filter((paragraph) => paragraph.length > 0);
 }
 
-function dataOf<T extends keyof SectionPayloads>(block: SkinBlock, type: T): SectionPayloads[T] | null {
-  if (block.localized) return block.localized as SectionPayloads[T];
-  const parsed = parseSectionData(type, block.section.data);
-  return parsed.ok ? (parsed.data as SectionPayloads[T]) : null;
-}
-
-function href(raw: string, locale: Locale): string | null {
-  const safe = safeHref(raw);
-  if (!safe) return null;
-  return safe.startsWith("/") ? localizeHref(safe, locale) : safe;
-}
-
-function words(block: SkinBlock, text: string): ReactNode {
-  const trimmed = text.trim();
-  if (!trimmed) return null;
-  return block.english ? <span {...blockFrame(block)}>{trimmed}</span> : trimmed;
-}
 
 function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayloads["HERO"]; context: AboutSkinContext }) {
   const text = messagesFor(context.locale);

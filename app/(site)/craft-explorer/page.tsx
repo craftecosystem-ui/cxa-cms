@@ -28,7 +28,7 @@ import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { voiceOf } from "@/lib/i18n/voice";
-import { kalaVigyanScienceHref } from "@/lib/kalavigyan";
+import { kalaVigyanScienceHref } from "@/lib/crafts/kala-vigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
@@ -440,7 +440,7 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
       longitude: row.longitude,
       cover: row.cover,
       picture: pictureFromMap(row.coverId, mapFramings[index], withBaseAsset(alternates, row.coverId, row.cover)),
-      scienceHref: kalaVigyanScienceHref(row),
+      scienceHref: kalaVigyanScienceHref(row.slug),
       ...(english && !craft.translated ? { lang: english } : {}),
       ...(english && region && !region.translated ? { regionLang: english } : {})
     };

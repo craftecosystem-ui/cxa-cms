@@ -180,7 +180,7 @@ export interface CraftRowData {
    * drew.
    */
   picture: Picture | null;
-  /** The craft's page on KalaVigyan when it has the science written (lib/kalavigyan.ts), else null. */
+  /** The craft's page on KalaVigyan when it has the science written (lib/crafts/kala-vigyan.ts), else null. */
   scienceHref: string | null;
   /** The language of `name` and `summary` when they are not in the page's — an untranslated record. */
   lang?: string;

@@ -2,7 +2,7 @@ import "@/components/site/ds/design-system.css";
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { CircleCheck, MailCheck, TriangleAlert } from "lucide-react";
+import { Check, Mail, MailCheck, TriangleAlert } from "lucide-react";
 
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { NightStage } from "@/components/site/ds/NightStage";
@@ -12,9 +12,10 @@ import type { NewsletterNotice } from "@/lib/newsletter/states";
 import { cn } from "@/lib/utils";
 
 const TONE_ICON = {
-  done: CircleCheck,
+  done: Check,
   waiting: MailCheck,
-  problem: TriangleAlert
+  problem: TriangleAlert,
+  left: Mail
 } as const;
 
 export function StateNotice({ notice, className }: { notice: NewsletterNotice; className?: string }) {
@@ -45,7 +46,7 @@ export interface StateLink {
 export interface StateStageProps {
   crumbs: readonly BreadcrumbItem[];
   crumbsLabel: string;
-  tone: NewsletterNotice["tone"];
+  tone: keyof typeof TONE_ICON;
   title: string;
   deck: ReactNode;
   links?: readonly StateLink[];

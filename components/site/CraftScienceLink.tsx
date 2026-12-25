@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * "The science of this craft", to the craft's page on KalaVigyan. The href comes from
- * lib/kalavigyan.ts, which only gives one for a page that has its science written, so this never
+ * lib/crafts/kala-vigyan.ts, which only gives one for a page that has its science written, so this never
  * points at an empty page. No hooks: the explorer list (a client island) and server pages share it.
  */
 export function CraftScienceLink({ href, className }: { href: string; className?: string }) {

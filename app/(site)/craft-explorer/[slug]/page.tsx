@@ -32,7 +32,7 @@ import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { richTextStrings, voiceOf } from "@/lib/i18n/voice";
-import { kalaVigyanScienceHref } from "@/lib/kalavigyan";
+import { kalaVigyanScienceHref } from "@/lib/crafts/kala-vigyan";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_FIGURE_WITH_ID, MEDIA_IMAGE } from "@/lib/media/select";
@@ -285,7 +285,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
 
   const doc = parseRichText(craft.body);
   const hasBody = !isEmptyRichText(doc);
-  const scienceHref = kalaVigyanScienceHref(craft);
+  const scienceHref = kalaVigyanScienceHref(craft.slug);
   const coverPicture = pictureFromMap(craft.coverId, coverFraming, withBaseAsset(framingMedia, craft.coverId, craft.cover));
   const firstRecorded =
     craft.originYear !== null
