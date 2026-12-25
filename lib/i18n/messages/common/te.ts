@@ -14,11 +14,6 @@ export const te: Translation<typeof en> = {
     noMatches: "సరిపోలేవి ఏవీ లేవు",
     noLanguageMatches: "“{query}” అనే పదానికి సరిపోలే భాష ఏదీ లేదు.",
     showAll: "మొత్తం {count} భాషలనూ చూపించండి",
-    list: "భాషలు",
-    untranslated: "ఇంకా అనువదించని పేజీలు ఆంగ్లంలోనే ఉంటాయి."
-  },
-  inEnglish: {
-    some: "ఈ పేజీలోని కొంత పాఠ్యం ఆంగ్లంలో ఉంది.",
-    all: "ఈ పేజీలోని పాఠ్యం ఆంగ్లంలో ఉంది."
+    list: "భాషలు"
   }
 };

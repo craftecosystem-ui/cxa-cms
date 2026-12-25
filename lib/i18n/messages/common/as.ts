@@ -14,11 +14,6 @@ export const as: Translation<typeof en> = {
     noMatches: "কোনো মিল পোৱা নগ’ল",
     noLanguageMatches: "“{query}”ৰ সৈতে মিলা কোনো ভাষা পোৱা নগ’ল।",
     showAll: "আটাইকেইটা দেখুৱাওক ({count})",
-    list: "ভাষাসমূহ",
-    untranslated: "যিবোৰ পৃষ্ঠা এতিয়াও অনুবাদ কৰা হোৱা নাই, সেইবোৰ ইংৰাজীতে থাকে।"
-  },
-  inEnglish: {
-    some: "এই পৃষ্ঠাৰ কিছু পাঠ ইংৰাজীত আছে।",
-    all: "এই পৃষ্ঠাৰ পাঠ ইংৰাজীত আছে।"
+    list: "ভাষাসমূহ"
   }
 };

@@ -14,11 +14,6 @@ export const gu: Translation<typeof en> = {
     noMatches: "કોઈ મેળ મળ્યો નથી",
     noLanguageMatches: "“{query}” સાથે કોઈ ભાષા મેળ ખાતી નથી.",
     showAll: "બધી {count} ભાષાઓ બતાવો",
-    list: "ભાષાઓ",
-    untranslated: "જે પૃષ્ઠોનો હજી અનુવાદ થયો નથી તે અંગ્રેજીમાં જ રહે છે."
-  },
-  inEnglish: {
-    some: "આ પૃષ્ઠનું કેટલુંક લખાણ અંગ્રેજીમાં છે.",
-    all: "આ પૃષ્ઠનું લખાણ અંગ્રેજીમાં છે."
+    list: "ભાષાઓ"
   }
 };

@@ -53,8 +53,6 @@ export interface LanguagePickerProps {
   strings?: LanguagePickerStrings;
   /** Show the section label and its help line above the search box, as the menu does. */
   heading?: boolean;
-  /** Add the line that says untranslated pages stay in English, as the Accessibility page does. */
-  note?: boolean;
   /** Called once a language is chosen, before the page changes. Inside the accessibility menu, it closes by itself. */
   onChosen?: () => void;
   className?: string;
@@ -121,7 +119,7 @@ function reveal(list: HTMLElement | null, id: string) {
   }
 }
 
-export function LanguagePicker({ strings, heading = false, note = false, onChosen, className }: LanguagePickerProps) {
+export function LanguagePicker({ strings, heading = false, onChosen, className }: LanguagePickerProps) {
   const router = useRouter();
   const closeMenu = useContext(AccessibilityMenuClose);
   const pathname = usePathname() || "/";
@@ -317,8 +315,6 @@ export function LanguagePicker({ strings, heading = false, note = false, onChose
           </Button>
         </div>
       )}
-
-      {note ? <p className="mt-3 text-xs leading-relaxed text-ink-500">{words.untranslated}</p> : null}
     </div>
   );
 }

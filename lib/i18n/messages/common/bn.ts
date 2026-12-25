@@ -14,11 +14,6 @@ export const bn: Translation<typeof en> = {
     noMatches: "কোনো ফল নেই",
     noLanguageMatches: "“{query}”-এর সঙ্গে মেলে এমন কোনো ভাষা পাওয়া যায়নি।",
     showAll: "সব {count}টি দেখান",
-    list: "ভাষাসমূহ",
-    untranslated: "যে পাতাগুলি এখনও অনুবাদ হয়নি, সেগুলি ইংরেজিতেই থাকে।"
-  },
-  inEnglish: {
-    some: "এই পাতার কিছু লেখা ইংরেজিতে রয়েছে।",
-    all: "এই পাতার লেখা ইংরেজিতে রয়েছে।"
+    list: "ভাষাসমূহ"
   }
 };

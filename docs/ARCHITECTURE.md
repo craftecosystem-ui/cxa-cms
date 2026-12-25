@@ -1059,14 +1059,13 @@ language** (`withLanguageAlternates` in `lib/seo.ts`):
   newsletter's confirm and unsubscribe pages, whose address carries a token, §8.10) keep the English
   canonical and gain no alternates and no sitemap entry.
 
-Where any of a page's text is in English, one quiet line at the top of the page body says so in the
-reader's language (`components/site/EnglishNotice.tsx`): always on the English studio page, and
-elsewhere only while an English fallback is on screen. Every English block, record or frame inside a
-language page carries `data-lang-frame`, and CSS shows the line through `:has()`, so it needs no
-script and is right on a page cached under ISR. On the routes built from blocks SectionRenderer places
-it after a leading hero, which must stay first to bleed to the top of the page; where such a route has
-no blocks to render (the composed About page, the home page's index) the page writes it itself, before
-its `PageHero`.
+**English on a language page is never announced.** Owner's rule: a reader is never shown a line
+admitting that something is not translated. Every English block, record or frame inside a language
+page is marked instead: `lang="en"`, so a screen reader switches voice; `dir="ltr"` on a right-to-left
+page, so it reads in its own direction; and `data-lang-frame`, which globals.css reads to let a hero
+in an English frame still bleed to the top of the page. A language page with no English fallback on
+it carries no `data-lang-frame` at all, which is how to confirm from the HTML that a page is wholly
+translated.
 
 `scripts/languages-check.ts` holds this in CI: against the built site it fetches one page of each route
 type in Hindi, Bengali, Urdu, Santali and English and checks the interface words, the `lang="en"`
@@ -1125,8 +1124,7 @@ The current option has `aria-selected="true"`. Focus stays in the box while you 
 
 Choosing stores the language and opens the same page in it (`router.push`). The picker lists
 `LOCALES`, so a language appears in it the moment it is served, and nothing in it assumes a number.
-The Accessibility page shows the same picker in its Languages section, with the page's English words
-and a line saying untranslated pages stay in English.
+The Accessibility page shows the same picker in its Languages section, with the page's English words.
 
 The picker's words are `common.languagePicker`, with the clear button's label from
 `shared.select.clearSearch`. On a language page the layout hands them to the header in that language.

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { SectionRenderer, sectionsOwnPageTitle } from "@/components/sections/SectionRenderer";
-import { EnglishNotice } from "@/components/site/EnglishNotice";
 import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { markEnglish } from "@/components/site/text-nodes";
@@ -15,7 +14,7 @@ import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { getMessages } from "@/lib/i18n/messages";
-import { getFrameLocale, getRequestLocale } from "@/lib/i18n/request";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { getNavigation } from "@/lib/navigation-server";
 import { getPublishedPage, pageMetadataFor } from "@/lib/pages";
 import { resolveSectionData } from "@/lib/sections/resolve";
@@ -197,10 +196,6 @@ async function HomeIndex() {
   const destinations = chrome?.navigation.header ?? navigation.header;
   const tagline = (chrome?.branding.tagline ?? branding.tagline).trim();
   const english = (value: string) => (chrome ? <span lang="en">{value}</span> : value);
-  // No SectionRenderer here to write the line saying what is in English, so it is written here, first
-  // as on every other page. Shown only when something below carries `data-lang-frame`: the tagline or
-  // a menu entry with no translation.
-  const frame = getFrameLocale();
 
   const hero = (
     <PageHero
@@ -233,14 +228,7 @@ async function HomeIndex() {
 
   return (
     <>
-      {frame === DEFAULT_LOCALE ? (
-        hero
-      ) : (
-        <>
-          <EnglishNotice locale={frame} whole={false} />
-          {hero}
-        </>
-      )}
+      {hero}
 
       <section className="shell pb-24">
         {/* Level 2: PageHero above owns the page's one <h1> (contract §11). */}
@@ -295,7 +283,7 @@ function NavDestination({
     ? "text-sm text-ink-500 underline decoration-line-200 underline-offset-4 transition hover:text-purple-700 hover:decoration-purple-700"
     : "text-purple-700 underline decoration-purple-300 underline-offset-4 transition hover:decoration-purple-700";
 
-  // A menu entry with no translation is English for want of one, which the line above the index says.
+  // A menu entry with no translation is English for want of one, and marked as such.
   const fallback = node.lang ? { "data-lang-frame": "" } : {};
 
   if (node.isExternal) {

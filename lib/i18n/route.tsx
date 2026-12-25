@@ -4,7 +4,6 @@ import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { EnglishNotice } from "@/components/site/EnglishNotice";
 import {
   CATCH_ALL_ROUTE,
   DEFAULT_LOCALE,
@@ -33,10 +32,8 @@ import { withLanguageAlternates } from "@/lib/seo";
  * that frame prints another language under an English `lang`. Whether a language page is a page of
  * its own for search engines is lib/seo.ts's decision (`withLanguageAlternates`).
  *
- * Every language page opens with one quiet line saying that its text is in English (the English
- * studio page), or, shown only when part of it is, that some of it is (components/site/EnglishNotice.tsx).
- * The routes built from page blocks leave that line to SectionRenderer, which places it after a
- * full-bleed hero rather than in front of it.
+ * Nothing on a language page announces English. A fallback is marked, never explained: `lang="en"`,
+ * `dir="ltr"` on a right-to-left page, and `data-lang-frame` (docs/ARCHITECTURE.md §8).
  */
 
 type PageComponent<P> = (props: P) => ReactNode | Promise<ReactNode>;
@@ -50,9 +47,6 @@ interface EnglishPageModule<P> {
   generateMetadata?: (props: P, parent: ResolvingMetadata) => Metadata | Promise<Metadata>;
   metadata?: Metadata;
 }
-
-/** The routes whose body is a list of page blocks, where SectionRenderer writes the English line. */
-const BUILT_FROM_BLOCKS: ReadonlySet<string> = new Set(["/", "/about", "/[...slug]"]);
 
 /**
  * The language from the params, set for the request, and the params the English page expects. A code
@@ -73,26 +67,14 @@ async function enter<P>(
 }
 
 export function localizedPage<P>(englishPath: string, Page: PageComponent<P>) {
-  const noticeHere = !BUILT_FROM_BLOCKS.has(englishPath);
   return async function LocalizedPage(props: LocalizedProps<P>) {
     const { locale, english, translated } = await enter(props, englishPath);
     const content = await Page(english);
-    const notice = noticeHere ? <EnglishNotice locale={locale} whole={!translated} /> : null;
-    if (translated) {
-      return (
-        <>
-          {notice}
-          {content}
-        </>
-      );
-    }
+    if (translated) return content;
     return (
-      <>
-        {notice}
-        <div lang="en" dir={isRtl(locale) ? "ltr" : undefined} data-lang-frame="" className="contents">
-          {content}
-        </div>
-      </>
+      <div lang="en" dir={isRtl(locale) ? "ltr" : undefined} data-lang-frame="" className="contents">
+        {content}
+      </div>
     );
   };
 }

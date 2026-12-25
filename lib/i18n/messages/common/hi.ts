@@ -14,11 +14,6 @@ export const hi: Translation<typeof en> = {
     noMatches: "कोई परिणाम नहीं",
     noLanguageMatches: "“{query}” से मेल खाती कोई भाषा नहीं मिली।",
     showAll: "सभी {count} दिखाएँ",
-    list: "भाषाएँ",
-    untranslated: "जिन पृष्ठों का अनुवाद अभी नहीं हुआ है, वे अंग्रेज़ी में ही रहते हैं।"
-  },
-  inEnglish: {
-    some: "इस पृष्ठ का कुछ पाठ अंग्रेज़ी में है।",
-    all: "इस पृष्ठ का पाठ अंग्रेज़ी में है।"
+    list: "भाषाएँ"
   }
 };

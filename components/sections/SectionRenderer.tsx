@@ -76,7 +76,6 @@ import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { ContactSettings } from "@/lib/settings/schema";
 
-import { EnglishNotice } from "@/components/site/EnglishNotice";
 import { ActionStepsSection } from "@/components/sections/ActionStepsSection";
 import { CraftExplorerSection } from "@/components/sections/CraftExplorerSection";
 import { CtaSection } from "@/components/sections/CtaSection";
@@ -510,23 +509,10 @@ export async function SectionRenderer({ sections, resolved, skin, home = false }
   });
   const blocks: SkinnedBlock[] = skin ? skin(prepared) : prepared;
 
-  /**
-   * On a language page, the one line saying its text is partly or wholly English
-   * (components/site/EnglishNotice.tsx): before the first block, or after it when that is a hero, which
-   * must stay the first thing on the page to bleed to its top. Nothing on an English page.
-   */
-  const noticeAt = blocks[0]?.type === "HERO" ? 1 : 0;
-  const notice =
-    frameLocale === DEFAULT_LOCALE ? null : (
-      <EnglishNotice key="english-notice" locale={frameLocale} whole={pageLocale === DEFAULT_LOCALE} />
-    );
-
   return (
     <>
       {islands.length > 0 ? <PreloadIslands names={islands} /> : null}
-      {blocks.slice(0, noticeAt).map((block) => block.node)}
-      {notice}
-      {blocks.slice(noticeAt).map((block) => block.node)}
+      {blocks.map((block) => block.node)}
     </>
   );
 }

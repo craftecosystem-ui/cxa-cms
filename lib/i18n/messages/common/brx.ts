@@ -14,11 +14,6 @@ export const brx: Translation<typeof en> = {
     noMatches: "जेबो गोरोबा",
     noLanguageMatches: "“{query}” जों जेबो राव गोरोबा।",
     showAll: "गासै {count} रावखौ दिन्थि",
-    list: "रावफोर",
-    untranslated: "जाय बिलाइफोरखौ दाबो राव सोलायनाय जायाखै, बेफोरा इंराजि रावआवनो थायो।"
-  },
-  inEnglish: {
-    some: "बे बिलाइनि माखासे बाथ्रा इंराजि रावआव दं।",
-    all: "बे बिलाइनि बाथ्राफोर इंराजि रावआव दं।"
+    list: "रावफोर"
   }
 };

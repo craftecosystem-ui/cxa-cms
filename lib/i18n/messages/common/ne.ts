@@ -14,11 +14,6 @@ export const ne: Translation<typeof en> = {
     noMatches: "कुनै मेल भेटिएन",
     noLanguageMatches: "“{query}” सँग मेल खाने कुनै भाषा छैन।",
     showAll: "सबै {count} देखाउनुहोस्",
-    list: "भाषाहरूको सूची",
-    untranslated: "अहिलेसम्म अनुवाद नभएका पृष्ठहरू अङ्ग्रेजीमै रहन्छन्।"
-  },
-  inEnglish: {
-    some: "यस पृष्ठको केही पाठ अङ्ग्रेजीमा छ।",
-    all: "यस पृष्ठको पाठ अङ्ग्रेजीमा छ।"
+    list: "भाषाहरूको सूची"
   }
 };

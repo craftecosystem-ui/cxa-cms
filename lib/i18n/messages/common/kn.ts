@@ -14,11 +14,6 @@ export const kn: Translation<typeof en> = {
     noMatches: "ಹೊಂದಿಕೆಗಳಿಲ್ಲ",
     noLanguageMatches: "“{query}” ಎಂಬುದಕ್ಕೆ ಹೊಂದುವ ಯಾವುದೇ ಭಾಷೆ ಇಲ್ಲ.",
     showAll: "ಎಲ್ಲ {count} ಭಾಷೆಗಳನ್ನು ತೋರಿಸಿ",
-    list: "ಭಾಷೆಗಳು",
-    untranslated: "ಇನ್ನೂ ಅನುವಾದವಾಗದ ಪುಟಗಳು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ."
-  },
-  inEnglish: {
-    some: "ಈ ಪುಟದ ಪಠ್ಯದ ಕೆಲವು ಭಾಗ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿದೆ.",
-    all: "ಈ ಪುಟದ ಪಠ್ಯ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿದೆ."
+    list: "ಭಾಷೆಗಳು"
   }
 };

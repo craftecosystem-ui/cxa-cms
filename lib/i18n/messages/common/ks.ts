@@ -14,11 +14,6 @@ export const ks: Translation<typeof en> = {
     noMatches: "کانٛہہ مطٲبق نتیجہٕ نہٕ",
     noLanguageMatches: "“{query}” سٟتؠ چھےٚ نہٕ کانٛہہ زبان مطٲبق۔",
     showAll: "سٲری {count} ہٲوِو",
-    list: "زبانہٕ",
-    untranslated: "یِمن صفن ہُنٛد ترجمہٕ وُنی چھُنہٕ کرنہٕ آمُت، تِم چھِ انگریٖزی منٛز روزان۔"
-  },
-  inEnglish: {
-    some: "یتھ صفُک کینٛہہ متن چھُ انگریٖزی منٛز۔",
-    all: "یتھ صفُک متن چھُ انگریٖزی منٛز۔"
+    list: "زبانہٕ"
   }
 };

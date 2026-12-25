@@ -65,7 +65,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionRenderer, sectionsOwnPageTitle } from "@/components/sections/SectionRenderer";
 import { CardGrid } from "@/components/site/CardGrid";
 import { DefinitionList, type DefinitionItem } from "@/components/site/DefinitionList";
-import { EnglishNotice } from "@/components/site/EnglishNotice";
 import { EntityCard } from "@/components/site/EntityCard";
 import { PageHero } from "@/components/site/PageHero";
 import { BreadcrumbJsonLd } from "@/components/site/Breadcrumbs";
@@ -79,7 +78,7 @@ import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { getMessages } from "@/lib/i18n/messages";
-import { getFrameLocale, getRequestLocale } from "@/lib/i18n/request";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
@@ -148,8 +147,8 @@ async function settingsBook(locale: Locale, values: readonly string[]): Promise<
 }
 
 /**
- * English on a language page. `fallback` is English shown for want of a translation, which the line
- * at the top of the page then owns up to; the Centre's name and its address are English in every
+ * English on a language page. `fallback` is English shown for want of a translation, marked
+ * `data-lang-frame` as every fallback is; the Centre's name and its address are English in every
  * language, and are not.
  */
 function inEnglish(value: string, locale: Locale, fallback = false) {
@@ -632,20 +631,10 @@ async function ComposedAboutPage({ title, titleLang }: { title: string | null; t
       breadcrumbs={aboutCrumbs()}
     />
   );
-  // No SectionRenderer here to write the line saying what is in English, so it is written here, first
-  // as on every other page. Shown only when something below carries `data-lang-frame`.
-  const frame = getFrameLocale();
 
   return (
     <>
-      {frame === DEFAULT_LOCALE ? (
-        hero
-      ) : (
-        <>
-          <EnglishNotice locale={frame} whole={false} />
-          {hero}
-        </>
-      )}
+      {hero}
 
       {standfirst ? (
         <section className="shell pb-4">

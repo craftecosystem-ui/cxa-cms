@@ -14,11 +14,6 @@ export const pa: Translation<typeof en> = {
     noMatches: "ਕੋਈ ਮੇਲ ਨਹੀਂ ਮਿਲਿਆ",
     noLanguageMatches: "“{query}” ਨਾਲ ਕੋਈ ਭਾਸ਼ਾ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ।",
     showAll: "ਸਾਰੀਆਂ {count} ਦਿਖਾਓ",
-    list: "ਭਾਸ਼ਾਵਾਂ",
-    untranslated: "ਜਿਨ੍ਹਾਂ ਪੰਨਿਆਂ ਦਾ ਅਜੇ ਅਨੁਵਾਦ ਨਹੀਂ ਹੋਇਆ, ਉਹ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੀ ਰਹਿੰਦੇ ਹਨ।"
-  },
-  inEnglish: {
-    some: "ਇਸ ਪੰਨੇ ਦਾ ਕੁਝ ਪਾਠ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੈ।",
-    all: "ਇਸ ਪੰਨੇ ਦਾ ਪਾਠ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੈ।"
+    list: "ਭਾਸ਼ਾਵਾਂ"
   }
 };

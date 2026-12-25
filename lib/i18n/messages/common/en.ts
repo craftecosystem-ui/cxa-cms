@@ -17,11 +17,6 @@ export const en = {
     noMatches: "No matches",
     noLanguageMatches: "No language matches “{query}”.",
     showAll: "Show all {count}",
-    list: "Languages",
-    untranslated: "Pages not yet translated stay in English."
-  },
-  inEnglish: {
-    some: "Some of this page's text is in English.",
-    all: "This page's text is in English."
+    list: "Languages"
   }
 };

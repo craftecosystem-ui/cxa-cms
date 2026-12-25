@@ -14,11 +14,6 @@ export const kok: Translation<typeof en> = {
     noMatches: "कांयच जुळना",
     noLanguageMatches: "“{query}” ह्या सोदाक खंयचीच भास जुळना.",
     showAll: "सगळ्यो {count} दाखयात",
-    list: "भासांची वळेरी",
-    untranslated: "अजून अणकार जावंक नाशिल्लीं पानां इंग्लीश भाशेंतूच उरतात."
-  },
-  inEnglish: {
-    some: "ह्या पानावयलो कांय मजकूर इंग्लीश भाशेंत आसा.",
-    all: "ह्या पानावयलो मजकूर इंग्लीश भाशेंत आसा."
+    list: "भासांची वळेरी"
   }
 };

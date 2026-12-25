@@ -24,7 +24,7 @@ export const en = {
   language: {
     meta: "English and {count} Indian languages",
     placeholder: "Find a language, in any script",
-    help: "Menus and controls change at once. Pages not yet translated stay in English, and say so in one line."
+    help: "Menus and controls change at once."
   },
   motion: {
     text: "Every page is complete before anything moves. Movement is added on top, and it stops when either switch says so: the one here, or your device's own reduced-motion setting. The switch here can add to your device's setting, never undo it."
@@ -38,7 +38,7 @@ export const en = {
     creditsLink: "photography credits"
   },
   languages: {
-    text: "Menus, navigation and controls are in English and all 22 scheduled languages of India. Pages are written in English first. A page not yet translated stays in English and says so in one quiet line.",
+    text: "Menus, navigation and controls are in English and all 22 scheduled languages of India. Pages are written in English first.",
     voice: "Every page declares its language, so screen readers switch voice. Urdu, Kashmiri and Sindhi read right to left, and the whole layout mirrors with them.",
     cookie: "Your choice is stored as a cookie in this browser and sent with each page request, so the site opens in your language."
   },

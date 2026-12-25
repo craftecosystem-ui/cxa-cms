@@ -14,11 +14,6 @@ export const mr: Translation<typeof en> = {
     noMatches: "काहीही जुळत नाही",
     noLanguageMatches: "“{query}” शी जुळणारी कोणतीही भाषा नाही.",
     showAll: "सर्व {count} दाखवा",
-    list: "भाषांची यादी",
-    untranslated: "अद्याप अनुवादित न झालेली पाने इंग्रजीतच राहतात."
-  },
-  inEnglish: {
-    some: "या पानावरील काही मजकूर इंग्रजीत आहे.",
-    all: "या पानावरील मजकूर इंग्रजीत आहे."
+    list: "भाषांची यादी"
   }
 };

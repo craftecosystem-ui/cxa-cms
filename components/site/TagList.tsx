@@ -66,7 +66,7 @@ export interface TagLanguage {
   lang: string;
   /** `"ltr"` on a right-to-left page. */
   dir?: "ltr";
-  /** Mark each chip `data-lang-frame`, so the page's note about English content shows. */
+  /** Mark each chip `data-lang-frame`, as every English fallback on a language page is marked. */
   frame?: boolean;
 }
 

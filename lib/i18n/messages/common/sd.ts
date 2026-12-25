@@ -14,11 +14,6 @@ export const sd: Translation<typeof en> = {
     noMatches: "ڪجھ به نه مليو",
     noLanguageMatches: "“{query}” سان ڪا به ٻولي نٿي ملي.",
     showAll: "سڀ {count} ڏيکاريو",
-    list: "ٻوليون",
-    untranslated: "جن صفحن جو اڃا ترجمو نه ٿيو آهي، اهي انگريزي ۾ ئي رهن ٿا."
-  },
-  inEnglish: {
-    some: "هن صفحي جو ڪجھ متن انگريزي ۾ آهي.",
-    all: "هن صفحي جو متن انگريزي ۾ آهي."
+    list: "ٻوليون"
   }
 };

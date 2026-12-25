@@ -14,11 +14,6 @@ export const doi: Translation<typeof en> = {
     noMatches: "कोई मेल नेईं लब्भा",
     noLanguageMatches: "“{query}” कन्नै कोई भाशा मेल नेईं खंदी।",
     showAll: "सारियां {count} भाशां दस्सो",
-    list: "भाशां",
-    untranslated: "जिनें सफें दा अजें अनुवाद नेईं होआ, ओह् अंग्रेजी च गै रौंह्दे न।"
-  },
-  inEnglish: {
-    some: "इस सफे दा किश पाठ अंग्रेजी च ऐ।",
-    all: "इस सफे दा पाठ अंग्रेजी च ऐ।"
+    list: "भाशां"
   }
 };
