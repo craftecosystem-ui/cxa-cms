@@ -36,6 +36,8 @@ const UPPER_ARC = 82;
 const LOWER_ARC = 88;
 const RISE = 13;
 const DROP = 27;
+const TUCK = 14;
+const PAIR_MARGIN = 8;
 const LEVEL_SIZE: Record<RingScript, number> = { latin: 13, indic: 16, arabic: 17 };
 const STACK: Record<RingScript, { size: number; pitch: number; base: number }> = {
   latin: { size: 21, pitch: 24, base: 7.4 },
@@ -172,6 +174,18 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
   );
 
   const wide = nodesOf(WIDE);
+  const width = (index: number) => {
+    const word = nodes[index];
+    return word && word.script !== "latin" ? advance(word.text) * LEVEL_SIZE[word.script] : 0;
+  };
+  const crowded = (left: number, right: number, gap: number) => (width(left) + width(right)) / 2 > gap - PAIR_MARGIN;
+  const x = (index: number) => wide[index]?.x ?? 0;
+  const upperSpread = crowded(4, 1, x(1) - x(4));
+  const lowerSpread = crowded(3, 2, x(2) - x(3));
+  const outward = (index: number): number => {
+    const spread = index === 1 || index === 4 ? upperSpread : index === 2 || index === 3 ? lowerSpread : false;
+    return spread ? Math.sign(x(index)) : 0;
+  };
   const wideLabels = wide.map((node, index) => {
     const word = nodes[index];
     if (!word) return null;
@@ -187,14 +201,15 @@ export function CentreRings({ label, labelLang, inscription, nodes, className }:
         </Fragment>
       );
     }
+    const side = outward(index);
     return (
       <text
         key={`l${node.angle}`}
         className="ra-lab ra-col"
         lang={word.lang}
-        x={node.x}
+        x={side === 0 ? node.x : round(node.x - side * TUCK)}
         y={round(node.upper ? node.y - RISE : node.y + DROP)}
-        textAnchor="middle"
+        textAnchor={side === 0 ? "middle" : side < 0 ? "end" : "start"}
         style={{ fontSize: `${LEVEL_SIZE[word.script]}px` }}
       >
         {word.text}

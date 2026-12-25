@@ -30,9 +30,10 @@ function shown(text: string, script: RingScript): string {
 }
 
 function institute(locale: Locale): RingPart {
-  if (!translated(locale, "drawings.rings.institute") && translated(locale, "home.iitName")) {
+  const local = messagesFor(locale).home.iitName;
+  if (!translated(locale, "drawings.rings.institute") && local !== messagesFor(DEFAULT_LOCALE).home.iitName) {
     const speaker = own(locale);
-    return { text: messagesFor(locale).home.iitName, lang: speaker.lang, script: speaker.script };
+    return { text: local, lang: speaker.lang, script: speaker.script };
   }
   const speaker = voice(locale, "drawings.rings.institute");
   const text = messagesFor(speaker.locale).drawings.rings.institute;
@@ -41,10 +42,9 @@ function institute(locale: Locale): RingPart {
 
 function aim(locale: Locale, index: number): RingWord {
   const key = AIMS[index] ?? "preserve";
-  const story = `home.story.enables.${index}.verb` as MessageKey;
-  if (!translated(locale, `drawings.rings.aims.${key}`) && translated(locale, story)) {
+  const verb = messagesFor(locale).home.story.enables[index]?.verb ?? "";
+  if (!translated(locale, `drawings.rings.aims.${key}`) && verb && verb !== messagesFor(DEFAULT_LOCALE).home.story.enables[index]?.verb) {
     const speaker = own(locale);
-    const verb = messagesFor(locale).home.story.enables[index]?.verb ?? "";
     return { text: verb, lang: speaker.lang, script: speaker.script };
   }
   const speaker = voice(locale, `drawings.rings.aims.${key}`);
@@ -61,7 +61,7 @@ export function ringsDrawing(locale: Locale, name: string): Omit<CentreRingsProp
     .map((piece): RingPart => {
       if (piece === "{name}") return { text: shown(name, "latin"), lang: "en", script: "latin" };
       if (piece === "{institute}") return institute(locale);
-      return { text: piece, lang: template.lang, script: "latin" };
+      return { text: piece, lang: "en", script: "latin" };
     });
   return {
     label: messagesFor(label.locale).drawings.rings.label,

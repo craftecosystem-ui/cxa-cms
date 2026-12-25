@@ -259,7 +259,7 @@
     margin-inline: 0 -36px;
   }
 
-  @container (max-width: 589.98px) {
+  @container (max-width: 553.98px) {
     .ds-drw-rings svg {
       --ra-size: calc(21px * var(--k));
     }
