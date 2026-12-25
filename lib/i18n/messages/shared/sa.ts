@@ -108,7 +108,7 @@ export const sa: Translation<typeof en> = {
     linkUnavailable: "इदं लिङ्कम् अधुना न उपलभ्यते।",
     peopleKinds: {
       all: "जनाः",
-      FACULTY: "प्राध्यापकाः",
+      FACULTY: "अध्यापकाः",
       SCIENTIST: "वैज्ञानिकाः",
       RESEARCHER: "अनुसन्धातारः",
       STUDENT: "छात्राः",

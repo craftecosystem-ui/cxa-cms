@@ -108,7 +108,7 @@ export const ne: Translation<typeof en> = {
     linkUnavailable: "यो लिङ्क हाल उपलब्ध छैन।",
     peopleKinds: {
       all: "व्यक्तिहरू",
-      FACULTY: "प्राध्यापकहरू",
+      FACULTY: "शिक्षकहरू",
       SCIENTIST: "वैज्ञानिकहरू",
       RESEARCHER: "अनुसन्धानकर्ताहरू",
       STUDENT: "विद्यार्थीहरू",

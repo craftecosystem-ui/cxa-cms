@@ -4,7 +4,7 @@ import type { en } from "@/lib/i18n/messages/chrome/en";
 export const sa: Translation<typeof en> = {
   personKinds: {
     singular: {
-      FACULTY: "प्राध्यापकः",
+      FACULTY: "अध्यापकः",
       SCIENTIST: "वैज्ञानिकः",
       RESEARCHER: "अनुसन्धाता",
       STUDENT: "छात्रः",
@@ -14,7 +14,7 @@ export const sa: Translation<typeof en> = {
       DC_HANDICRAFTS: "विकास-आयुक्तः (हस्तशिल्प)"
     },
     plural: {
-      FACULTY: "प्राध्यापकाः",
+      FACULTY: "अध्यापकाः",
       SCIENTIST: "वैज्ञानिकाः",
       RESEARCHER: "अनुसन्धातारः",
       STUDENT: "छात्राः",

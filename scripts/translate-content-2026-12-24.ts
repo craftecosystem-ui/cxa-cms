@@ -1393,7 +1393,7 @@ const ENTRIES: readonly Entry[] = [
   [
     `${CENTRE} at IIT Kharagpur, Faculty, Rajendra Mishra School of Engineering Entrepreneurship`,
     `आईआईटी खड़गपुर स्थित ${CENTRE}; संकाय सदस्य, Rajendra Mishra School of Engineering Entrepreneurship`,
-    `আইআইটি খড়্গপুরের ${CENTRE}; অধ্যাপক, Rajendra Mishra School of Engineering Entrepreneurship`
+    `আইআইটি খড়্গপুরের ${CENTRE}; শিক্ষক, Rajendra Mishra School of Engineering Entrepreneurship`
   ],
   [
     `${CENTRE} at IIT Kharagpur and Professor, Department of Computer Science and Engineering`,

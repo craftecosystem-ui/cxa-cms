@@ -108,7 +108,7 @@ export const or: Translation<typeof en> = {
     linkUnavailable: "ଏହି ଲିଙ୍କ ଏହି ସମୟରେ ଉପଲବ୍ଧ ନାହିଁ।",
     peopleKinds: {
       all: "ବ୍ୟକ୍ତି",
-      FACULTY: "ଅଧ୍ୟାପକ",
+      FACULTY: "ଶିକ୍ଷକ",
       SCIENTIST: "ବୈଜ୍ଞାନିକ",
       RESEARCHER: "ଗବେଷକ",
       STUDENT: "ଛାତ୍ରଛାତ୍ରୀ",

@@ -108,7 +108,7 @@ export const bn: Translation<typeof en> = {
     linkUnavailable: "এই লিংকটি এখন পাওয়া যাচ্ছে না।",
     peopleKinds: {
       all: "ব্যক্তি",
-      FACULTY: "অধ্যাপক",
+      FACULTY: "শিক্ষক",
       SCIENTIST: "বিজ্ঞানী",
       RESEARCHER: "গবেষক",
       STUDENT: "শিক্ষার্থী",

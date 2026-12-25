@@ -108,7 +108,7 @@ export const mr: Translation<typeof en> = {
     linkUnavailable: "ही लिंक सध्या उपलब्ध नाही.",
     peopleKinds: {
       all: "व्यक्ती",
-      FACULTY: "प्राध्यापक",
+      FACULTY: "अध्यापक",
       SCIENTIST: "शास्त्रज्ञ",
       RESEARCHER: "संशोधक",
       STUDENT: "विद्यार्थी",

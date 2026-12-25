@@ -108,7 +108,7 @@ export const kok: Translation<typeof en> = {
     linkUnavailable: "ही लिंक सद्या उपलब्ध ना.",
     peopleKinds: {
       all: "मनशां",
-      FACULTY: "प्राध्यापक",
+      FACULTY: "शिक्षक",
       SCIENTIST: "शास्त्रज्ञ",
       RESEARCHER: "संशोधक",
       STUDENT: "विद्यार्थी",
