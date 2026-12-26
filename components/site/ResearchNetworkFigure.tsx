@@ -14,6 +14,7 @@ import {
   type ReactNode
 } from "react";
 import { ArrowRight } from "lucide-react";
+import { navClearance, scrollToElement } from "@/components/motion/SmoothScroll";
 
 export type NetworkMode = "wide" | "mid" | "tall";
 
@@ -324,8 +325,9 @@ export function ResearchNetworkFigure({
       Math.max(0, Math.min(option.left + cardWidth, box.x + box.w) - Math.max(option.left, box.x)) *
       Math.max(0, Math.min(option.top + cardHeight, box.y + box.h) - Math.max(option.top, box.y));
     const TITLE = 100000;
+    const ceiling = navClearance() + 4 - canvas.getBoundingClientRect().top;
     const titleCost = (option: { left: number; top: number }) => {
-      let cost = 0;
+      let cost = option.top < ceiling ? TITLE + (ceiling - option.top) * cardWidth : 0;
       for (const box of titles) {
         const covered = overlap(option, box);
         if (covered > 0) cost += TITLE + covered;
@@ -376,6 +378,7 @@ export function ResearchNetworkFigure({
     element.style.left = `${Math.round(best.left)}px`;
     element.style.top = `${Math.round(best.top)}px`;
     element.style.visibility = "visible";
+    if (best.top < ceiling) scrollToElement(element, { immediate: true });
   }, [active, mode, lit, rtl]);
 
   const focusKey = (key: string) => {
