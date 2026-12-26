@@ -341,6 +341,8 @@ type PublicationColumns = ModelAccessor<Contract, "Publication", "public">;
 
 const byYearDesc = (row: PublicationColumns) => row.year.desc();
 const byYearAsc = (row: PublicationColumns) => row.year.asc();
+const byMonthDesc = (row: PublicationColumns) => row.month.desc({ nulls: "last" });
+const byMonthAsc = (row: PublicationColumns) => row.month.asc({ nulls: "first" });
 const byTitle = (row: PublicationColumns) => row.title.asc();
 const byId = (row: PublicationColumns) => row.id.asc();
 
@@ -351,16 +353,20 @@ const byId = (row: PublicationColumns) => row.id.asc();
  * ordinary in a proceedings volume, and without a unique tiebreaker Postgres may return them in
  * either order on either request — which pages a row into two adjacent pages and drops another
  * entirely. The reader sees a list that shuffles itself and a duplicate that only appears sometimes.
+ *
+ * Within a year the month decides, as it does on a project page and in a publications block, so two
+ * reports of one year read in the order they came out. A record with a year and no month counts as the
+ * earliest of its year: after the dated ones newest first, before them oldest first.
  */
 export function publicationOrder(sort: PublicationSort) {
   switch (sort) {
     case "year-asc":
-      return [byYearAsc, byTitle, byId];
+      return [byYearAsc, byMonthAsc, byTitle, byId];
     case "title":
       return [byTitle, byYearDesc, byId];
     case "year-desc":
     default:
-      return [byYearDesc, byTitle, byId];
+      return [byYearDesc, byMonthDesc, byTitle, byId];
   }
 }
 

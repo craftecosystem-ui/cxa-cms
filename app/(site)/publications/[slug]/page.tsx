@@ -175,7 +175,7 @@ export default async function PublicationPage({ params }: { params: Promise<{ sl
           .first()
       : Promise.resolve(null),
     moreWhere
-      .orderBy([(row) => row.title.asc(), (row) => row.id.asc()])
+      .orderBy([(row) => row.month.desc({ nulls: "last" }), (row) => row.title.asc(), (row) => row.id.asc()])
       .limit(MORE_CAP)
       .with(publicationRowSelect)
       .all(),
