@@ -50,6 +50,7 @@ export function PillarsStage({ children }: { children: ReactNode }) {
       onToggle: (self) => scope.setAttribute("data-pillars-ambient", self.isActive ? "on" : "off")
     });
     scope.setAttribute("data-pillars-ambient", ambient.isActive ? "on" : "off");
+    const sign = getComputedStyle(scope).direction === "rtl" ? -1 : 1;
 
     // ── 1. The record cards assemble ────────────────────────────────────────
     // One scrubbed timeline, a fromTo per card at a position staggered by index — per-card tweens
@@ -67,9 +68,9 @@ export function PillarsStage({ children }: { children: ReactNode }) {
         }
       });
       cards.forEach((card, index) => {
-        const dx = Number(card.dataset.dx) || 0;
+        const dx = (Number(card.dataset.dx) || 0) * sign;
         const dy = Number(card.dataset.dy) || 0;
-        const rot = Number(card.dataset.rot) || 0;
+        const rot = (Number(card.dataset.rot) || 0) * sign;
         timeline.fromTo(
           card,
           { x: dx, y: dy, rotation: rot, opacity: 0.2 },
@@ -106,9 +107,9 @@ export function PillarsStage({ children }: { children: ReactNode }) {
     // Displacement only, to the seats the server laid; the static tilt lives on the INNER span so
     // this transform never erases it (the two-wrapper split the server file documents).
     for (const chip of q("[data-pillar-chip]")) {
-      const dx = Number(chip.dataset.dx) || 0;
+      const dx = (Number(chip.dataset.dx) || 0) * sign;
       const dy = Number(chip.dataset.dy) || 0;
-      const rot = Number(chip.dataset.rot) || 0;
+      const rot = (Number(chip.dataset.rot) || 0) * sign;
       gsap.fromTo(
         chip,
         { x: dx, y: dy, rotation: rot },

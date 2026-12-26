@@ -425,6 +425,7 @@ const MIRRORED_IN_ENGLISH: ReadonlySet<SectionType> = new Set<SectionType>([
   "PROJECT_SHOWCASE",
   "NEWS_SHOWCASE",
   "EVENT_SHOWCASE",
+  "PARTNER_LOGOS",
   "CTA"
 ]);
 
