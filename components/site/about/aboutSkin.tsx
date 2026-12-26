@@ -20,7 +20,7 @@ import { SectionHead } from "@/components/site/ds/SectionHead";
 import { fillNodes } from "@/components/site/text-nodes";
 import { personInitials } from "@/components/site/PersonCard";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { fill, formatCount } from "@/lib/i18n/format";
+import { fill, formatCount, plural } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { CraftSheet } from "@/lib/media/craft-sheets";
@@ -35,12 +35,18 @@ export const PARTNER_ANCHOR = "supported-by";
 
 const PARTNER_LOGO = { src: "/logos/dc-handicrafts.png", width: 600, height: 253 };
 
+export interface AboutPlate {
+  sheet: CraftSheet;
+  crafts: number;
+  elsewhere: string | null;
+}
+
 export interface AboutSkinContext {
   locale: Locale;
   crumbs: readonly BreadcrumbItem[];
   drawing: ReactNode;
   facts: readonly Fact[];
-  plates: readonly CraftSheet[];
+  plates: readonly AboutPlate[];
   peopleCount: number;
 }
 
@@ -162,7 +168,7 @@ function Split({ block, passage, facts }: { block: SkinBlock; passage: Passage; 
   );
 }
 
-function Plates({ context, plates }: { context: AboutSkinContext; plates: readonly CraftSheet[] }) {
+function Plates({ context, plates }: { context: AboutSkinContext; plates: readonly AboutPlate[] }) {
   const messages = messagesFor(context.locale);
   const sheets = messages.shared.sheets as Readonly<Record<string, string>>;
   return (
@@ -179,12 +185,13 @@ function Plates({ context, plates }: { context: AboutSkinContext; plates: readon
             </Link>
           }
         />
-        <div className="ds-plates">
-          {plates.map((sheet) => {
+        <div className="ds-plates min-[90rem]:grid-cols-3">
+          {plates.map(({ sheet, crafts, elsewhere }) => {
             const title = sheets[sheet.title] ?? sheet.title;
             const category = sheet.subcategoryId ? (sheets[sheet.category] ?? sheet.category) : null;
+            const stretched = "hover:underline after:absolute after:inset-0";
             return (
-              <figure key={sheet.slug} className="ds-plate">
+              <figure key={sheet.slug} className="ds-plate relative">
                 <div className="ds-media ds-a169">
                   <Image
                     src={sheet.src}
@@ -197,8 +204,23 @@ function Plates({ context, plates }: { context: AboutSkinContext; plates: readon
                   />
                 </div>
                 <figcaption>
-                  <b>{title}</b>
+                  {crafts > 0 ? (
+                    <Link href={localizeHref(`/craft-explorer?family=${sheet.slug}`, context.locale)} className={stretched}>
+                      <b>{title}</b>
+                    </Link>
+                  ) : elsewhere ? (
+                    <a href={elsewhere} rel="noopener" className={stretched}>
+                      <b>{title}</b>
+                    </a>
+                  ) : (
+                    <b>{title}</b>
+                  )}
                   {category ? <span>{category}</span> : null}
+                  {crafts > 0 ? (
+                    <span>{plural(context.locale, messages.shared.indiaMap.crafts, crafts)}</span>
+                  ) : elsewhere ? (
+                    <span>{messages.craftExplorer.science.where}</span>
+                  ) : null}
                 </figcaption>
               </figure>
             );
