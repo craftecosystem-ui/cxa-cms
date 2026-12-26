@@ -1,13 +1,23 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { RING_STROKE, RingWedges, angleWedges, pillOutline, usePillSize, useRingMaskId, type RingStop } from "@/components/site/pillRing";
 
 type RingState = "idle" | "loading" | "done";
 
 const SHOW_AFTER_MS = 120;
 const SETTLE_MS = 550;
 const GIVE_UP_MS = 15000;
+const STREAK_SWEEP = 120;
+const STREAK: readonly RingStop[] = [
+  [0, "transparent"],
+  [0.22, "var(--ring-1)"],
+  [0.55, "var(--ring-2)"],
+  [0.8, "var(--ring-3)"],
+  [1, "var(--ring-4)"]
+];
 
 function leadsElsewhere(event: MouseEvent): boolean {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
@@ -26,6 +36,10 @@ export function NavigationRing() {
   const shown = useRef(false);
   const timers = useRef<number[]>([]);
   const finishRef = useRef<() => void>(() => {});
+  const ref = useRef<SVGSVGElement>(null);
+  const size = usePillSize(ref);
+  const mask = useRingMaskId();
+  const wedges = useMemo(() => (size ? angleWedges(size, STREAK_SWEEP, 2, STREAK) : []), [size]);
 
   useEffect(() => {
     const clear = () => {
@@ -86,5 +100,32 @@ export function NavigationRing() {
     finishRef.current();
   }, [pathname]);
 
-  return <span aria-hidden="true" data-state={state} className="cxa-nav-ring" />;
+  return (
+    <svg
+      ref={ref}
+      aria-hidden="true"
+      focusable="false"
+      data-state={state}
+      className="cxa-nav-ring"
+      width={size?.width ?? 0}
+      height={size?.height ?? 0}
+      viewBox={size ? `0 0 ${size.width} ${size.height}` : undefined}
+    >
+      {size ? (
+        <>
+          <defs>
+            <mask id={mask} maskUnits="userSpaceOnUse" x={0} y={0} width={size.width} height={size.height}>
+              <path d={pillOutline(size)} fill="none" stroke="#fff" strokeWidth={RING_STROKE} />
+            </mask>
+          </defs>
+          <g mask={`url(#${mask})`}>
+            <g className="cxa-ring-spin">
+              <RingWedges wedges={wedges} />
+            </g>
+            <path d={pillOutline(size)} strokeWidth={RING_STROKE} className="cxa-ring-full" />
+          </g>
+        </>
+      ) : null}
+    </svg>
+  );
 }

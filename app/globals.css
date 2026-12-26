@@ -3712,82 +3712,84 @@ html[data-script] p:not(:lang(en))::first-letter {
 }
 } /* @layer utilities — opened above THE EMBROIDERED MARGIN */
 
-@property --cxa-ring-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: -120deg;
-}
-
-@property --cxa-ring-span {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 120deg;
-}
-
-@keyframes cxa-ring-lap {
+@keyframes cxa-ring-spin {
   from {
-    --cxa-ring-angle: -120deg;
+    transform: rotate(-120deg);
   }
   to {
-    --cxa-ring-angle: 240deg;
+    transform: rotate(240deg);
   }
+}
+
+.cxa-nav-ring,
+.cxa-scroll-ring {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
 }
 
 .cxa-nav-ring {
-  --ring-0: transparent;
   --ring-1: var(--gold-600);
   --ring-2: var(--gold-500);
   --ring-3: var(--gold-600);
   --ring-4: rgb(112 64 190 / 0.45);
-  position: absolute;
-  inset: -1px;
-  z-index: 1;
-  padding: 2px;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: conic-gradient(
-    from var(--cxa-ring-angle),
-    var(--ring-0) 0deg,
-    var(--ring-1) calc(var(--cxa-ring-span) * 0.22),
-    var(--ring-2) calc(var(--cxa-ring-span) * 0.55),
-    var(--ring-3) calc(var(--cxa-ring-span) * 0.8),
-    var(--ring-4) var(--cxa-ring-span),
-    transparent var(--cxa-ring-span)
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
 :root[data-theme="dark"] .cxa-nav-ring {
-  --ring-0: transparent;
   --ring-1: var(--gold-500);
   --ring-2: var(--gold-300);
   --ring-3: var(--gold-500);
   --ring-4: rgb(192 144 245 / 0.25);
 }
 
+.cxa-ring-spin {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: rotate(-120deg);
+}
+
+.cxa-ring-full {
+  fill: none;
+  stroke: var(--ring-2);
+  opacity: 0;
+}
+
 .cxa-nav-ring[data-state="loading"] {
   opacity: 1;
   transition: opacity 150ms ease-out;
-  animation: cxa-ring-lap 1.4s linear infinite;
+}
+
+.cxa-nav-ring[data-state="loading"] .cxa-ring-spin {
+  animation: cxa-ring-spin 1.4s linear infinite;
 }
 
 .cxa-nav-ring[data-state="done"] {
-  --cxa-ring-span: 360deg;
   opacity: 0;
-  transition:
-    --cxa-ring-span 250ms ease-out,
-    opacity 300ms ease-in 250ms;
-  animation: cxa-ring-lap 1.4s linear infinite paused;
+  transition: opacity 300ms ease-in 250ms;
+}
+
+.cxa-nav-ring[data-state="done"] .cxa-ring-spin {
+  animation: cxa-ring-spin 1.4s linear infinite paused;
+}
+
+.cxa-nav-ring[data-state="done"] .cxa-ring-full {
+  opacity: 1;
+  transition: opacity 250ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cxa-nav-ring.cxa-nav-ring {
-    --cxa-ring-span: 360deg;
+  .cxa-nav-ring.cxa-nav-ring .cxa-ring-spin {
     animation: none !important;
-    transition: opacity 200ms ease !important;
+    visibility: hidden;
+  }
+
+  .cxa-nav-ring.cxa-nav-ring .cxa-ring-full {
+    opacity: 1;
+    transition: none;
   }
 
   .cxa-nav-ring.cxa-nav-ring[data-state="loading"] {
@@ -3795,52 +3797,33 @@ html[data-script] p:not(:lang(en))::first-letter {
   }
 }
 
-:root[data-reduced-motion="true"] .cxa-nav-ring.cxa-nav-ring {
-  --cxa-ring-span: 360deg;
+:root[data-reduced-motion="true"] .cxa-nav-ring.cxa-nav-ring .cxa-ring-spin {
   animation: none !important;
-  transition: opacity 200ms ease !important;
+  visibility: hidden;
+}
+
+:root[data-reduced-motion="true"] .cxa-nav-ring.cxa-nav-ring .cxa-ring-full {
+  opacity: 1;
+  transition: none;
 }
 
 :root[data-reduced-motion="true"] .cxa-nav-ring.cxa-nav-ring[data-state="loading"] {
   opacity: 0.6;
 }
 
-@property --cxa-scroll-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
 .cxa-scroll-ring {
-  --ring-1: var(--gold-700);
-  --ring-2: var(--gold-600);
-  --ring-3: var(--gold-500);
-  position: absolute;
-  inset: -1px;
-  z-index: 1;
-  padding: 2px;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: conic-gradient(
-    from 0deg,
-    var(--ring-1) 0deg,
-    var(--ring-2) calc(var(--cxa-scroll-angle) * 0.55),
-    var(--ring-3) var(--cxa-scroll-angle),
-    transparent var(--cxa-scroll-angle)
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  transition:
-    --cxa-scroll-angle 120ms linear,
-    opacity 200ms ease-out;
+  --ring-1: var(--gold-600);
+  --ring-2: var(--gold-500);
+  --ring-3: var(--gold-600);
+  --ring-4: rgb(112 64 190);
+  transition: opacity 200ms ease-out;
 }
 
 :root[data-theme="dark"] .cxa-scroll-ring {
-  --ring-1: var(--gold-600);
-  --ring-2: var(--gold-500);
-  --ring-3: var(--gold-300);
+  --ring-1: var(--gold-500);
+  --ring-2: var(--gold-300);
+  --ring-3: var(--gold-500);
+  --ring-4: rgb(192 144 245);
 }
 
 [dir="rtl"] .cxa-scroll-ring {
@@ -3857,10 +3840,10 @@ html[data-script] p:not(:lang(en))::first-letter {
 
 @media (prefers-reduced-motion: reduce) {
   .cxa-scroll-ring.cxa-scroll-ring {
-    transition: opacity 200ms ease;
+    transition: none;
   }
 }
 
 :root[data-reduced-motion="true"] .cxa-scroll-ring.cxa-scroll-ring {
-  transition: opacity 200ms ease;
+  transition: none;
 }
