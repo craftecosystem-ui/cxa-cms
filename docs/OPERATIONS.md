@@ -763,14 +763,17 @@ job changes the subject, and the role then refuses it.
       `of which text blocks: {…}`, the paragraphs of the pages' text blocks among them. Read the
       `MISSING` lines through before `--apply`: each is a string of a language whose tables are still
       being written, or English that changed after the tables were (an edit since, or a step above that
-      has not run). Only the second kind needs action.
+      has not run). Only the second kind needs action. It is the one script here that may rewrite a row:
+      a stored translation that holds, word for word, a wording an earlier run of it wrote and its
+      `REVISIONS` list has since corrected is `REVISE`d, with an UPDATE audit entry, and only while the
+      row is still as the run read it. Any other difference is a studio edit, `SKIPPED` and left alone.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
    (`records: {…}`, or `strings: {…}` for the translations), so a second run, or an `--apply` after an
    interrupted one, writes nothing it already wrote. A record edited since a script was written is
-   reported (`SKIPPED`, counted as `conflict`) and left alone. A script added to this list must behave
-   the same way.
+   reported (`SKIPPED`, counted as `conflict`) and left alone; step 15's `REVISE` rewrites only its own
+   earlier words, never an edit. A script added to this list must behave the same way.
 
 The site stays up and unchanged the whole time before step 2. The previous release runs on Prisma 7,
 which never reads the `prisma` schema and selects the columns it knows by name, so `crafts.family` is

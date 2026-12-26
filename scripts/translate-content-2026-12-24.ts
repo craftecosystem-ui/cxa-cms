@@ -26,9 +26,12 @@
  * reported MISSING and stays English on the site, rather than being given a translation of words it no
  * longer says.
  *
- * NOTHING IS OVERWRITTEN. A translation already stored with the same words is DONE, so a second run
- * writes nothing; one stored with different words was edited in the studio and is SKIPPED. Every row
- * written gets an audit entry (before: none, after: the row), all in one transaction.
+ * NOTHING EDITED IN THE STUDIO IS OVERWRITTEN. A translation already stored with the same words is DONE,
+ * so a second run writes nothing; one stored with different words was edited in the studio and is
+ * SKIPPED. The one exception is REVISIONS: a row that holds, word for word, a wording this script itself
+ * wrote earlier and the tables have since corrected is REVISED to the correction. Only an exact match
+ * with that earlier wording is rewritten, so a row edited in the studio since is still SKIPPED. Every row
+ * written gets an audit entry (before: none or the earlier row, after: the row), all in one transaction.
  *
  * EVERY LANGUAGE IS REPORTED ALIKE. A stored string with no translation in its language's table is
  * MISSING, in all twenty-two: the English has changed, or it is not in the table at all. Each language
@@ -61,7 +64,7 @@
 import { createScriptDatabase } from "./db";
 import type { JsonValue } from "@prisma/orm-framework/contract";
 import { or } from "@prisma/orm-postgres/orm-client";
-import { writeAuditMany } from "../lib/audit";
+import { writeAuditMany, type AuditInput } from "../lib/audit";
 import type { DbClient } from "../lib/database";
 import type { SectionType } from "../lib/enums";
 import {
@@ -9098,12 +9101,60 @@ const used = new Set<string>();
 const isScriptLocale = (locale: TableLocale): locale is ScriptLocale =>
   (SCRIPT_LOCALES as readonly TableLocale[]).includes(locale);
 
+/**
+ * Wordings this script wrote on an earlier run that the tables have since corrected, word for word as
+ * they were written: English, then each language's earlier translation. A stored row that is exactly
+ * what the earlier wording made is REVISED to what the table says now; any other difference is still a
+ * studio edit and SKIPPED.
+ *
+ * The Centre's address, 26 December 2026: West Bengal as each language's First Schedule of the
+ * Constitution prints it, as the reviewers of the interface strings ruled.
+ */
+const REVISIONS: Record<string, Partial<Record<TableLocale, string>>> = {
+  "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, ABIF Building, IIT Kharagpur, Kharagpur, West Bengal 721302, India": {
+    as: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, এ বি আই এফ ভৱন, আই আই টি খড়গপুৰ, খড়গপুৰ, পশ্চিমবংগ 721302, ভাৰত",
+    mai: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, एबीआईएफ भवन, आईआईटी खड़गपुर, खड़गपुर, पश्चिम बंगाल 721302, भारत",
+    sa: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, एबीआईएफ-भवनम्, आईआईटी खड्गपुर, खड्गपुरम्, पश्चिमबङ्गालः 721302, भारतम्",
+    sat: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, ᱮᱵᱤᱟᱭᱤᱮᱯᱷ ᱵᱤᱞᱰᱤᱝ, ᱟᱭᱤᱟᱭᱤᱴᱤ ᱠᱷᱚᱲᱚᱜᱽᱯᱩᱨ, ᱠᱷᱚᱲᱚᱜᱽᱯᱩᱨ, ᱯᱚᱪᱷᱤᱢ ᱵᱟᱝᱞᱟ 721302, ᱵᱷᱟᱨᱚᱛ"
+  }
+};
+const REVISION_TABLE = new Map<string, Partial<Record<TableLocale, string>>>();
+for (const [english, earlier] of Object.entries(REVISIONS)) {
+  const key = matchKey(english);
+  if (!TABLE.has(key)) throw new Error(`"${english.slice(0, 60)}…" is revised but not in ENTRIES.`);
+  for (const [locale, wording] of Object.entries(earlier) as [TableLocale, string][]) {
+    const now = isScriptLocale(locale) ? TABLE.get(key)?.[locale] : NAVIGATION_TABLE.get(key)?.[locale];
+    if (now === undefined || now === wording) {
+      throw new Error(`The ${locale} revision of "${english.slice(0, 60)}…" has no new wording in the table to revise to.`);
+    }
+  }
+  REVISION_TABLE.set(key, earlier);
+}
+const REVISED_LOCALES = new Set([...REVISION_TABLE.values()].flatMap((earlier) => Object.keys(earlier)));
+/** While set, lookup gives the earlier wording REVISIONS records, to rebuild what an earlier run wrote. */
+let earlierWording = false;
+
 function lookup(english: string, locale: TableLocale): string | null {
   const key = matchKey(english);
   const hit = TABLE.get(key);
   if (!hit) return null;
   used.add(key);
+  const earlier = earlierWording ? REVISION_TABLE.get(key)?.[locale] : undefined;
+  if (earlier !== undefined) return earlier;
   return isScriptLocale(locale) ? hit[locale] : (NAVIGATION_TABLE.get(key)?.[locale] ?? null);
+}
+
+/** What an earlier run wrote for this source in this language, or null when REVISIONS changes nothing in it. */
+function earlierTranslation(source: Source, locale: TableLocale): { text: string | null; doc: unknown } | null {
+  if (!REVISED_LOCALES.has(locale)) return null;
+  earlierWording = true;
+  try {
+    const text = source.kind === "TEXT" ? lookup(source.value as string, locale) : null;
+    const doc = source.kind === "DOC" ? translateDoc(source.value, locale) : null;
+    return { text, doc };
+  } finally {
+    earlierWording = false;
+  }
 }
 
 /**
@@ -9463,7 +9514,15 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
   return { sources, units };
 }
 
-type Outcome = "ADD" | "DONE" | "SKIPPED" | "MISSING";
+type Outcome = "ADD" | "REVISE" | "DONE" | "SKIPPED" | "MISSING";
+
+/** A translation as stored, with what a REVISE needs to rewrite it only if no one has since. */
+interface StoredRow {
+  id: string;
+  updatedAt: Date;
+  text: string | null;
+  doc: unknown;
+}
 
 interface Step {
   source: Source;
@@ -9471,6 +9530,22 @@ interface Step {
   outcome: Outcome;
   text: string | null;
   doc: unknown;
+  /** The row a REVISE rewrites. */
+  before?: StoredRow;
+}
+
+function sameAs(source: Source, row: StoredRow, text: string | null, doc: unknown): boolean {
+  return source.kind === "TEXT"
+    ? (row.text ?? "").trim() === (text ?? "").trim()
+    : canonicalJson(row.doc) === canonicalJson(doc);
+}
+
+/** A stored row that differs from the table: this script's own earlier wording, or a studio edit. */
+function storedOutcome(source: Source, locale: TableLocale, row: StoredRow, text: string | null, doc: unknown): Outcome {
+  if (sameAs(source, row, text, doc)) return "DONE";
+  const earlier = earlierTranslation(source, locale);
+  if (earlier === null || (source.kind === "TEXT" ? earlier.text === null : !isRichDoc(earlier.doc))) return "SKIPPED";
+  return sameAs(source, row, earlier.text, earlier.doc) ? "REVISE" : "SKIPPED";
 }
 
 interface Plan {
@@ -9483,9 +9558,9 @@ async function plan(db: Db): Promise<Plan> {
   const { sources, units } = await collect(db);
   const stored = await db.orm.public.ContentTranslation.where((row) => row.locale.in([...SCRIPT_LOCALES, ...NAVIGATION_LOCALES]))
     .where((row) => row.sourceHash.in([...sources.keys()]))
-    .select("locale", "sourceHash", "text", "doc")
+    .select("id", "locale", "sourceHash", "text", "doc", "updatedAt")
     .all();
-  const existing = new Map(stored.map((row) => [`${row.locale}:${row.sourceHash}`, row]));
+  const existing = new Map<string, StoredRow>(stored.map((row) => [`${row.locale}:${row.sourceHash}`, row]));
 
   const steps: Step[] = [];
   for (const source of sources.values()) {
@@ -9501,11 +9576,7 @@ async function plan(db: Db): Promise<Plan> {
         steps.push({ source, locale, outcome: "ADD", text, doc });
         continue;
       }
-      const same =
-        source.kind === "TEXT"
-          ? (row.text ?? "").trim() === (text ?? "").trim()
-          : canonicalJson(row.doc) === canonicalJson(doc);
-      steps.push({ source, locale, outcome: same ? "DONE" : "SKIPPED", text, doc });
+      steps.push({ source, locale, outcome: storedOutcome(source, locale, row, text, doc), text, doc, before: row });
     }
   }
 
@@ -9524,11 +9595,7 @@ async function plan(db: Db): Promise<Plan> {
         navigation.push({ source, locale, outcome: "ADD", text, doc });
         continue;
       }
-      const same =
-        source.kind === "TEXT"
-          ? (row.text ?? "").trim() === (text ?? "").trim()
-          : canonicalJson(row.doc) === canonicalJson(doc);
-      navigation.push({ source, locale, outcome: same ? "DONE" : "SKIPPED", text, doc });
+      navigation.push({ source, locale, outcome: storedOutcome(source, locale, row, text, doc), text, doc, before: row });
     }
   }
   return { steps, navigation, units };
@@ -9540,6 +9607,11 @@ function printSteps(steps: readonly Step[]): void {
     if (step.outcome === "ADD") {
       const shown = step.text !== null ? short(step.text) : "(text block, every paragraph)";
       console.log(`  ${step.locale} ${APPLY ? "ADDED    " : "WOULD ADD"} ${where}\n       ${preview(step.source)}\n    -> ${shown}`);
+    } else if (step.outcome === "REVISE") {
+      const shown = step.text !== null ? short(step.text) : "(text block, every paragraph)";
+      console.log(
+        `  ${step.locale} ${APPLY ? "REVISED     " : "WOULD REVISE"} ${where}: holds this script's earlier wording, which REVISIONS corrects\n    -> ${shown}`
+      );
     } else if (step.outcome === "SKIPPED") {
       console.log(`  ${step.locale} SKIPPED   ${where}: a different translation is already stored (edited in the studio); left alone`);
     } else if (step.outcome === "MISSING") {
@@ -9556,7 +9628,8 @@ function summarise(steps: readonly Step[], units: readonly Unit[], locales: read
     const ready = new Set(own.filter((step) => step.outcome !== "MISSING").map((step) => step.source.hash));
     const english = units.filter((unit) => unit.hashes.some((hash) => !ready.has(hash)));
     console.log(
-      `\n${locale}: ${count("ADD")} ${APPLY ? "added" : "to add"}, ${count("DONE")} done, ${count("SKIPPED")} skipped, ` +
+      `\n${locale}: ${count("ADD")} ${APPLY ? "added" : "to add"}, ${count("REVISE")} ${APPLY ? "revised" : "to revise"}, ` +
+        `${count("DONE")} done, ${count("SKIPPED")} skipped, ` +
         `${count("MISSING")} missing; ${units.length - english.length} of ${units.length} blocks, records and menu items ` +
         "will show translated" +
         (english.length ? "; these stay English (marked lang=\"en\") until translated in the studio:" : ".")
@@ -9606,7 +9679,8 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
       text: step.source.kind === "TEXT" ? step.text : null,
       ...(step.source.kind === "DOC" ? { doc: step.doc as JsonValue } : {})
     }));
-  if (rows.length === 0) return 0;
+  const revisions = steps.filter((step) => step.outcome === "REVISE");
+  if (rows.length === 0 && revisions.length === 0) return 0;
   const english = new Map(
     steps.map((step) => [step.source.hash, step.source.kind === "TEXT" ? (step.source.value as string) : docText(step.source.value)])
   );
@@ -9617,10 +9691,13 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
   };
   // `INSERT … ON CONFLICT DO NOTHING RETURNING *`: a row the studio saved meanwhile is kept, and only the
   // rows inserted here come back, each to get its audit entry.
-  const created = await db.orm.public.ContentTranslation.createAll(rows, {
-    onConflict: "skip",
-    conflictOn: ["locale", "sourceHash"]
-  });
+  const created =
+    rows.length === 0
+      ? []
+      : await db.orm.public.ContentTranslation.createAll(rows, {
+          onConflict: "skip",
+          conflictOn: ["locale", "sourceHash"]
+        });
   await writeAuditMany(
     db,
     { actor: null, userAgent: USER_AGENT },
@@ -9632,7 +9709,29 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
       after: row
     }))
   );
-  return created.length;
+  // Rewritten only while the row is still as this run read it: a studio save since stops the whole run.
+  const revised: AuditInput[] = [];
+  for (const step of revisions) {
+    const before = step.before;
+    if (!before) throw new Error(`The ${step.locale} revision of ${preview(step.source)} has no stored row.`);
+    const after = await db.orm.public.ContentTranslation.where({ id: before.id, updatedAt: before.updatedAt }).updateFirst({
+      ...(step.source.kind === "TEXT" ? { text: step.text } : { doc: step.doc as JsonValue }),
+      updatedAt: new Date()
+    });
+    if (!after) {
+      throw new Error(`The ${step.locale} translation of ${preview(step.source)} changed while this run revised it; nothing was written.`);
+    }
+    revised.push({
+      action: "UPDATE" as const,
+      entityType: "ContentTranslation",
+      entityId: before.id,
+      entityLabel: label(step.locale, step.source.hash),
+      before,
+      after
+    });
+  }
+  await writeAuditMany(db, { actor: null, userAgent: USER_AGENT }, revised);
+  return created.length + revised.length;
 }
 
 async function main(): Promise<void> {
