@@ -29,6 +29,8 @@
 import Image from "next/image";
 
 import { ImageCredit } from "@/components/site/ImageCredit";
+import { craftImageIn } from "@/lib/i18n/craft-images";
+import { getRequestLocale } from "@/lib/i18n/request";
 import type { CraftImage } from "@/lib/media/craft-imagery";
 import { cn } from "@/lib/utils";
 
@@ -99,7 +101,8 @@ export function CraftPhoto({
   frameClassName
 }: CraftPhotoProps) {
   // `??`, not `||`: an empty string is a deliberate "this is decorative" and must survive.
-  const altText = alt ?? image.title;
+  const shown = craftImageIn(getRequestLocale(), image);
+  const altText = alt ?? shown.title;
 
   return (
     <figure className={cn("m-0", className)}>
@@ -160,8 +163,8 @@ export function CraftPhoto({
       <figcaption className="mt-2.5 space-y-1">
         {caption ? <span className="block text-sm text-ink-700">{caption}</span> : null}
         {showRegion ? (
-          <span className="block text-xs font-medium uppercase tracking-wide text-ink-500">
-            {image.region}
+          <span className="block text-xs font-medium uppercase tracking-wide text-ink-500" lang={shown.lang}>
+            {shown.region}
           </span>
         ) : null}
         {creditOverlay || creditOnCreditsPage ? null : <ImageCredit image={image} />}

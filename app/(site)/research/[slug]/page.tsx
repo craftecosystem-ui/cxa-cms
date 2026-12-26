@@ -21,6 +21,7 @@ import { loadTranslations, recordSources, translateRecord, translateRecords } fr
 import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, plural } from "@/lib/i18n/format";
+import { pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -181,11 +182,16 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
 
   const position = allAreas.findIndex((other) => other.id === area.id);
   const otherRows = allAreas.filter((other) => other.id !== area.id);
-  const translatedOthers = await translateRecords(locale, otherRows, RECORD_FIELDS.researchArea);
+  const [translatedOthers, pictures] = await Promise.all([
+    translateRecords(locale, otherRows, RECORD_FIELDS.researchArea),
+    loadTranslations(locale, pictureSources([area.cover, ...otherRows.map((other) => other.cover)]))
+  ]);
+  const cover = pictureIn(pictures, area.cover);
   const others = otherRows.map((other, index) => {
     const translated = translatedOthers[index];
     return {
       ...(translated?.value ?? other),
+      cover: pictureIn(pictures, other.cover),
       number: allAreas.indexOf(other) + 1,
       english: translated ? !translated.translated : false
     };
@@ -194,7 +200,9 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
   const areaFraming = framingOf(area.coverScreens);
   const otherFramings = others.map((other) => framingOf(other.coverScreens));
   const personFramings = people.map(({ person }) => framingOf(person.photoScreens));
-  const framingMedia = await framingAssets(areaFraming, ...otherFramings, ...personFramings);
+  const framingMedia = await framingAssets(areaFraming, ...otherFramings, ...personFramings).then((framed) =>
+    picturesIn(locale, framed)
+  );
 
   const { body, glance } = area.description;
   const hasBody = Boolean(body && body.content.length > 0);
@@ -231,12 +239,12 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
         }
         mandala="page"
         media={
-          area.cover ? (
+          cover ? (
             <MediaFrame
-              media={area.cover}
-              picture={pictureFromMap(area.coverId, areaFraming, withBaseAsset(framingMedia, area.coverId, area.cover))}
+              media={cover}
+              picture={pictureFromMap(area.coverId, areaFraming, withBaseAsset(framingMedia, area.coverId, cover))}
               ratio="a43"
-              credit={area.cover.credit || undefined}
+              credit={cover.credit || undefined}
               sizes="(min-width: 1024px) 520px, 100vw"
               priority
             />

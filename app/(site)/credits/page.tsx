@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { FactStrip } from "@/components/site/ds/FactStrip";
+import { craftImageIn } from "@/lib/i18n/craft-images";
 import { fill, formatCount } from "@/lib/i18n/format";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -57,7 +58,8 @@ export default function CreditsPage() {
         <ul className="ds-plain-list">
           {list.map((image, index) => {
             const named = image.author !== UNKNOWN_AUTHOR && image.author.trim().length > 0;
-            const original = fill(onCommons(image.sourceUrl) ? t.original : t.originalElsewhere, { title: image.title });
+            const shown = craftImageIn(locale, image);
+            const original = fill(onCommons(image.sourceUrl) ? t.original : t.originalElsewhere, { title: shown.title });
             return (
               <li key={image.slug} className="ds-credrow">
                 <div className="ds-media ds-a32">
@@ -69,12 +71,14 @@ export default function CreditsPage() {
                     priority={offset + index < EAGER_ROWS}
                   />
                 </div>
-                <div className="ds-stack ds-g4 ds-credrow-text" lang="en">
-                  <b className="ds-h4">{image.title}</b>
+                <div className="ds-stack ds-g4 ds-credrow-text">
+                  <b className="ds-h4" lang={shown.lang}>
+                    {shown.title}
+                  </b>
                   <span className="ds-meta">
-                    {image.region}
+                    <span lang={shown.lang}>{shown.region}</span>
                     {" · "}
-                    {named ? fill(t.photograph, { author: image.author }) : t.noAuthor}
+                    <span lang={english}>{named ? fill(t.photograph, { author: image.author }) : t.noAuthor}</span>
                   </span>
                 </div>
                 <span className="ds-row ds-g12">

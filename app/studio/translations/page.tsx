@@ -144,11 +144,13 @@ export default async function StudioTranslationsPage({
       .all(),
     db.orm.public.ResearchArea.where(liveStatusWhere())
       .orderBy([(area) => area.sortOrder.asc(), (area) => area.title.asc()])
-      .select("title", "summary", "body")
+      .select("title", "summary", "body", "coverId", "coverScreens")
+      .include("cover", (cover) => cover.select("altText"))
       .all(),
     db.orm.public.Project.where(liveStatusWhere())
       .orderBy([(project) => project.sortOrder.asc(), (project) => project.title.asc()])
-      .select("title", "tagline", "summary", "body")
+      .select("title", "tagline", "summary", "body", "coverId", "coverScreens")
+      .include("cover", (cover) => cover.select("altText"))
       .include("media", (media) =>
         media
           .orderBy((item) => item.position.asc())
@@ -159,11 +161,12 @@ export default async function StudioTranslationsPage({
     db.orm.public.Post.where(livePublishable(now))
       .orderBy(ARTICLE_ORDER)
       .select("title", "subtitle", "excerpt", "seoTitle", "seoDescription", "body", "mdx", "coverId", "coverScreens")
-      .include("cover", (cover) => cover.select("caption"))
+      .include("cover", (cover) => cover.select("caption", "altText"))
       .all(),
     db.orm.public.CoeEvent.where(liveStatusWhere())
       .orderBy((event) => event.startsAt.desc())
-      .select("title", "subtitle", "summary", "body")
+      .select("title", "subtitle", "summary", "body", "coverId", "coverScreens")
+      .include("cover", (cover) => cover.select("altText"))
       .include("agenda", (agenda) =>
         agenda.orderBy([(item) => item.position.asc(), (item) => item.startsAt.asc()]).select("title", "detail")
       )
@@ -177,7 +180,8 @@ export default async function StudioTranslationsPage({
       .all(),
     db.orm.public.Craft.where(liveStatusWhere())
       .orderBy((craft) => craft.name.asc())
-      .select("name", "summary", "originNote", "body", "materials", "techniques")
+      .select("name", "summary", "originNote", "body", "materials", "techniques", "coverId", "coverScreens")
+      .include("cover", (cover) => cover.select("altText"))
       .include("media", (media) =>
         media
           .orderBy((item) => item.position.asc())
@@ -187,7 +191,8 @@ export default async function StudioTranslationsPage({
       .all(),
     db.orm.public.GalleryAlbum.where(liveStatusWhere())
       .orderBy([(album) => album.happenedOn.desc({ nulls: "last" }), (album) => album.title.asc()])
-      .select("title", "description", "category", "location", "credit", "tags")
+      .select("title", "description", "category", "location", "credit", "tags", "coverId", "coverScreens")
+      .include("cover", (cover) => cover.select("altText"))
       .include("items", (items) =>
         items
           .orderBy((item) => item.position.asc())
@@ -313,6 +318,7 @@ export default async function StudioTranslationsPage({
     research.add(`${area.title} · Title`, "TEXT", area.title);
     research.add(`${area.title} · Summary`, "TEXT", area.summary);
     research.addDescription(area.title, area.body, true);
+    research.add(`${area.title} · Cover description`, "TEXT", area.cover?.altText);
   }
   groups.push({
     id: "research",
@@ -328,6 +334,7 @@ export default async function StudioTranslationsPage({
     projectRows.add(`${project.title} · Tagline`, "TEXT", project.tagline);
     projectRows.add(`${project.title} · Summary`, "TEXT", project.summary);
     projectRows.addDescription(project.title, project.body);
+    projectRows.add(`${project.title} · Cover description`, "TEXT", project.cover?.altText);
     for (const item of project.media) {
       projectRows.add(`${project.title} · Picture caption`, "TEXT", item.caption ?? item.asset?.caption);
       projectRows.add(`${project.title} · Picture description`, "TEXT", item.asset?.altText);
@@ -350,6 +357,7 @@ export default async function StudioTranslationsPage({
     newsRows.add(`${post.title} · Search description`, "TEXT", post.seoDescription);
     if (!post.mdx?.trim()) newsRows.addDescription(post.title, post.body);
     newsRows.add(`${post.title} · Cover caption`, "TEXT", post.cover?.caption);
+    newsRows.add(`${post.title} · Cover description`, "TEXT", post.cover?.altText);
   }
   groups.push({
     id: "news",
@@ -365,6 +373,7 @@ export default async function StudioTranslationsPage({
     eventRows.add(`${event.title} · Subtitle`, "TEXT", event.subtitle);
     eventRows.add(`${event.title} · Summary`, "TEXT", event.summary);
     eventRows.addDescription(event.title, event.body);
+    eventRows.add(`${event.title} · Cover description`, "TEXT", event.cover?.altText);
     event.agenda.forEach((item, index) => {
       eventRows.add(`${event.title} · Session ${index + 1}`, "TEXT", item.title);
       eventRows.add(`${event.title} · Session ${index + 1} detail`, "TEXT", item.detail);
@@ -390,6 +399,7 @@ export default async function StudioTranslationsPage({
     craftRows.add(`${craft.name} · Summary`, "TEXT", craft.summary);
     craftRows.add(`${craft.name} · Origin`, "TEXT", craft.originNote);
     craftRows.addDescription(craft.name, craft.body);
+    craftRows.add(`${craft.name} · Cover description`, "TEXT", craft.cover?.altText);
     for (const material of craft.materials ?? []) craftWords.add("Material", "TEXT", material);
     for (const technique of craft.techniques ?? []) craftWords.add("Technique", "TEXT", technique);
     for (const item of craft.media) {
@@ -414,6 +424,7 @@ export default async function StudioTranslationsPage({
     albumRows.add(`${album.title} · Title`, "TEXT", album.title);
     albumRows.add(`${album.title} · Description`, "TEXT", album.description);
     albumRows.add(`${album.title} · Credit`, "TEXT", album.credit);
+    albumRows.add(`${album.title} · Cover description`, "TEXT", album.cover?.altText);
     for (const item of album.items) {
       albumRows.add(`${album.title} · Picture caption`, "TEXT", item.caption);
       albumRows.add(`${album.title} · Photograph's caption`, "TEXT", item.asset?.caption);

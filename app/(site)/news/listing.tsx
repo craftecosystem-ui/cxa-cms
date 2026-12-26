@@ -16,9 +16,10 @@ import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
 import { ATOM_MEDIA_TYPE, FEED_PATHS, RSS_MEDIA_TYPE } from "@/lib/feed";
-import { translateRecords } from "@/lib/i18n/content";
+import { loadTranslations, translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount, plural } from "@/lib/i18n/format";
+import { pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -96,12 +97,13 @@ function hrefOf(scope: NewsScope, page: number, override: Partial<Record<"catego
 }
 
 async function cardsOf(locale: Locale, rows: readonly NewsRow[]): Promise<NewsCardData[]> {
-  const [alternates, shown] = await Promise.all([
-    framingAssets(...rows.map(articleCoverFraming)),
-    translateRecords(locale, rows, RECORD_FIELDS.post)
+  const [alternates, shown, pictures] = await Promise.all([
+    framingAssets(...rows.map(articleCoverFraming)).then((framed) => picturesIn(locale, framed)),
+    translateRecords(locale, rows, RECORD_FIELDS.post),
+    loadTranslations(locale, pictureSources(rows.map((row) => row.cover)))
   ]);
   const assets = rows.reduce<Record<string, MediaLike | undefined>>(
-    (into, row) => withBaseAsset(into, row.coverId, row.cover),
+    (into, row) => withBaseAsset(into, row.coverId, pictureIn(pictures, row.cover)),
     alternates
   );
   return rows.map((english, index) => {
@@ -115,7 +117,7 @@ async function cardsOf(locale: Locale, rows: readonly NewsRow[]): Promise<NewsCa
       category: row.category ?? null,
       date: articlePublishedOn(row),
       minutes: articleReadingMinutes(row),
-      cover: row.cover ?? null,
+      cover: pictureIn(pictures, row.cover) ?? null,
       picture: pictureFromMap(row.coverId, articleCoverFraming(row), assets),
       author: row.author ? { name: row.author.name, avatar: row.author.avatar ?? null } : null
     };

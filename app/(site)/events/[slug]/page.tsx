@@ -27,7 +27,7 @@ import { loadTranslations, recordSources, translateRecord, translateRecords } fr
 import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
-import { lineIn, lineSources } from "@/lib/i18n/lines";
+import { lineIn, lineSources, pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { localeDir, localeTag, localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -196,8 +196,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     Boolean(event.registrationUrl?.trim());
 
   const [framingMedia, stillMedia, taken, speakerText, book] = await Promise.all([
-    framingAssets(coverFraming, ...speakerFramings),
-    framingAssets(...stillFramings),
+    framingAssets(coverFraming, ...speakerFramings).then((framed) => picturesIn(locale, framed)),
+    framingAssets(...stillFramings).then((framed) => picturesIn(locale, framed)),
     offersRegistration && event.capacity !== null
       ? db.orm.public.EventRegistration.where({ eventId: event.id })
           .where((registration) => registration.state.in([...OCCUPYING_STATES]))
@@ -214,7 +214,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       ...descriptionSources(english),
       ...recordSources(event.agenda, RECORD_FIELDS.eventSession),
       ...recordSources(event.speakers, RECORD_FIELDS.eventSpeaker),
-      ...lineSources(event.media.flatMap((item) => [item.caption ?? item.asset.caption, item.asset.altText]))
+      ...lineSources(event.media.flatMap((item) => [item.caption ?? item.asset.caption, item.asset.altText])),
+      ...pictureSources([event.cover])
     ])
   ]);
 
@@ -232,7 +233,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     return caption ? lineIn(book, caption) : null;
   };
 
-  const coverPicture = pictureFromMap(event.coverId, coverFraming, withBaseAsset(framingMedia, event.coverId, event.cover));
+  const cover = pictureIn(book, event.cover);
+  const coverPicture = pictureFromMap(event.coverId, coverFraming, withBaseAsset(framingMedia, event.coverId, cover));
 
   let registrationState: RegistrationState = "open";
   let waitlist = false;
@@ -277,7 +279,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     };
   });
   const stillPictures = stillRows.map((item, index) =>
-    pictureFromMap(item.assetId, stillFramings[index] ?? null, withBaseAsset(stillMedia, item.assetId, item.asset))
+    pictureFromMap(item.assetId, stillFramings[index] ?? null, withBaseAsset(stillMedia, item.assetId, pictureIn(book, item.asset)))
   );
 
   const body = described.value.body;
@@ -364,12 +366,12 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         mandala="page"
         facts={facts}
         media={
-          event.cover ? (
+          cover ? (
             <MediaFrame
-              media={event.cover}
+              media={cover}
               picture={coverPicture}
               ratio="a32"
-              credit={event.cover.credit || undefined}
+              credit={cover.credit || undefined}
               sizes="(min-width: 1024px) 520px, 100vw"
               priority
             />

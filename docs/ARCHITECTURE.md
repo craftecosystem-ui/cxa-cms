@@ -1308,7 +1308,9 @@ summary, each session of its programme (title and detail) and each speaker's rol
 title and description (its collection, place, credit and tags each looked up on their own), a craft's
 name and summary, a region's name, a menu label and a page's title and description. A project's, an article's,
 an event's and an area's description are looked up beside them, each as a unit of its own (§8.2), and so
-is each picture's caption and description. A person's biography is a description too (its rich text, or
+is each picture's caption and description, and each record's cover's description, on its cards and its
+page (`pictureIn`, `picturesIn` in lib/i18n/lines.ts, which also covers a photograph framed in its place
+for one screen). A person's biography is a description too (its rich text, or
 its plain column for a profile with no rich text), and their research interests are one list, whole or
 in English, on their profile, on their card and in the people filter alike. A craft's description is a
 description too, its origin note a text, and its materials and its techniques one list each, on its page,
@@ -1328,6 +1330,12 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
   `lang="en"`, as its listing page does, with its dates in the page's language. A block listing
   publications or files stays English while it has rows to show, because those records have no
   translated fields.
+- The page's one lookup (`localizeSections`) carries every picture's description too: each photograph a
+  block names and each card's cover, people's photographs and partners' logos. A translated block shows
+  them in the language; a block left in English keeps its pictures' English. A bundled photograph
+  (lib/media/craft-imagery.ts) takes its title, its default alt text, and its region from the catalogue,
+  `shared.craftImages` keyed by its slug (`craftImageIn`), on every block and on the credits page; its
+  author, licence and source stay as the licence states them.
 - A block's site links (every `link()` field) point at the page's language, translated block or not:
   `/about` becomes `/hi/about` on a Hindi page. So does a link to a page of the site inside rich
   text or an MDX article (`localizeContentHref`); a link to another site, an address already naming
@@ -1373,7 +1381,7 @@ cards, people's biographies and research interests, projects with their descript
 with their text and cover captions, events with their descriptions, programmes, speakers' roles and
 picture captions, crafts with their descriptions, origin notes, materials and techniques, gallery
 albums with their collections, places, credits, tags and picture captions, the picture captions of
-projects and crafts, and regions, each with its English
+projects and crafts, every record's cover description, and regions, each with its English
 read-only beside a field for each served language, with coverage counts per language and a "missing
 only" filter. "Translate this block" in the page builder opens it at that block. Every save goes through
 `route()` and is audited like any other write.

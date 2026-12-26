@@ -19,7 +19,7 @@ import { db } from "@/lib/db";
 import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
-import { lineSources, maybeLine } from "@/lib/i18n/lines";
+import { lineSources, maybeLine, pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -185,9 +185,10 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
     ...album.items.map((item) => framingOf(item.assetScreens))
   ]);
   const [alternates, book] = await Promise.all([
-    framingAssets(framingOf(lead?.coverScreens), ...framings),
+    framingAssets(framingOf(lead?.coverScreens), ...framings).then((framed) => picturesIn(locale, framed)),
     loadTranslations(locale, [
       ...recordSources(albums, RECORD_FIELDS.galleryAlbum),
+      ...pictureSources([lead?.cover, ...albums.flatMap((album) => [album.cover, album.spine, ...album.items.map((item) => item.asset)])]),
       ...lineSources(albums.map((album) => album.location)),
       ...lineSources(calendar.map((album) => album.category)),
       ...recordSources(lead ? [lead] : [], ["title"])
@@ -201,7 +202,8 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
     const push = (id: string | null, media: MediaLike | null | undefined, framing: JsonValue | null | undefined) => {
       if (!id || !media || seen.has(id) || isVideoObjectKey(media.objectKey) || tiles.length >= 3) return;
       seen.add(id);
-      tiles.push({ key: id, media, picture: pictureFromMap(id, framingOf(framing), withBaseAsset(alternates, id, media)) });
+      const shown = pictureIn(book, media);
+      tiles.push({ key: id, media: shown, picture: pictureFromMap(id, framingOf(framing), withBaseAsset(alternates, id, shown)) });
     };
     push(album.coverId, album.cover, album.coverScreens);
     push(album.spineId, album.spine, album.spineScreens);
@@ -287,8 +289,8 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
         media={
           lead?.cover ? (
             <MediaFrame
-              media={lead.cover}
-              picture={pictureFromMap(lead.coverId, framingOf(lead.coverScreens), withBaseAsset(alternates, lead.coverId, lead.cover))}
+              media={pictureIn(book, lead.cover)}
+              picture={pictureFromMap(lead.coverId, framingOf(lead.coverScreens), withBaseAsset(alternates, lead.coverId, pictureIn(book, lead.cover)))}
               ratio="a43"
               credit={
                 <span {...voiceOf(locale, !(leadTitle?.translated ?? true))}>

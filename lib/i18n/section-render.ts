@@ -7,6 +7,7 @@ import type { Page, PageSection } from "@/lib/models";
 
 import { loadBooks, loadTranslations, recordSources, translateRecord, translateRecords, type SourceRef, type TranslationBook } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { pictureIn, pictureSources } from "@/lib/i18n/lines";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { localizeSectionLinks, sectionStrings, translateSectionData } from "@/lib/i18n/sections";
 import { resolveSectionData, type ResolvedSectionData, type ResolvedShowcase } from "@/lib/sections/resolve";
@@ -25,6 +26,10 @@ import { parseSectionData } from "@/lib/sections/schema";
  * has rows to show. Three blocks stay English
  * whole: the craft explorer block (its cards carry schools, materials and dates with no translation)
  * and the form and document embeds, whose own notices are not translated yet.
+ *
+ * The same lookup carries every picture's description: each photograph a block names (`resolved.media`)
+ * and each card's cover. A translated block reads them in the language; a block left in English keeps
+ * its pictures' English with it.
  */
 
 export interface LocalizedBlock {
@@ -61,7 +66,51 @@ export async function localizeSections(
 ): Promise<Map<string, LocalizedBlock> | null> {
   if (locale === DEFAULT_LOCALE) return null;
   const parsed = parseVisible(sections);
-  return planSections(await loadTranslations(locale, sectionSources(parsed, resolved)), parsed, resolved);
+  const book = await loadTranslations(locale, [...sectionSources(parsed, resolved), ...pictureSourcesOf(resolved)]);
+  return planSections(book, parsed, resolved, picturedIn(book, resolved));
+}
+
+type Described = { altText?: string | null } | null | undefined;
+
+/** The picture each card of one block type shows. */
+function picturesOf<R>(map: ReadonlyMap<string, ResolvedShowcase<R>>, picture: (row: R) => Described): Described[] {
+  return [...map.values()].flatMap((showcase) => showcase.rows.map(picture));
+}
+
+/** Every picture a page's blocks show, ready for `loadTranslations`. */
+function pictureSourcesOf(resolved: ResolvedSectionData): SourceRef[] {
+  return pictureSources([
+    ...Object.values(resolved.media),
+    ...picturesOf(resolved.research, (row) => row.cover),
+    ...picturesOf(resolved.projects, (row) => row.cover),
+    ...picturesOf(resolved.news, (row) => row.cover),
+    ...picturesOf(resolved.events, (row) => row.cover),
+    ...picturesOf(resolved.albums, (row) => row.cover),
+    ...picturesOf(resolved.crafts, (row) => row.cover),
+    ...picturesOf(resolved.people, (row) => row.photo),
+    ...picturesOf(resolved.partners, (row) => row.logo)
+  ]);
+}
+
+/** One block type's cards, each rewritten by `shown`. */
+function withPictures<R>(map: ReadonlyMap<string, ResolvedShowcase<R>>, shown: (row: R) => R): Map<string, ResolvedShowcase<R>> {
+  return new Map([...map].map(([id, showcase]) => [id, { ...showcase, rows: showcase.rows.map(shown) }]));
+}
+
+/** The page's block data with every picture's description in the book's language. */
+function picturedIn(book: TranslationBook, resolved: ResolvedSectionData): ResolvedSectionData {
+  return {
+    ...resolved,
+    media: Object.fromEntries(Object.entries(resolved.media).map(([id, row]) => [id, pictureIn(book, row)])),
+    research: withPictures(resolved.research, (row) => ({ ...row, cover: pictureIn(book, row.cover) })),
+    projects: withPictures(resolved.projects, (row) => ({ ...row, cover: pictureIn(book, row.cover) })),
+    news: withPictures(resolved.news, (row) => ({ ...row, cover: pictureIn(book, row.cover) })),
+    events: withPictures(resolved.events, (row) => ({ ...row, cover: pictureIn(book, row.cover) })),
+    albums: withPictures(resolved.albums, (row) => ({ ...row, cover: pictureIn(book, row.cover) })),
+    crafts: withPictures(resolved.crafts, (row) => ({ ...row, cover: pictureIn(book, row.cover) })),
+    people: withPictures(resolved.people, (row) => ({ ...row, photo: pictureIn(book, row.photo) })),
+    partners: withPictures(resolved.partners, (row) => ({ ...row, logo: pictureIn(book, row.logo) }))
+  };
 }
 
 type ParsedSection = { section: PageSection; result: ReturnType<typeof parseSectionData> };
@@ -91,11 +140,16 @@ function sectionSources(parsed: readonly ParsedSection[], resolved: ResolvedSect
   return sources;
 }
 
-function planSections(book: TranslationBook, parsed: readonly ParsedSection[], resolved: ResolvedSectionData): Map<string, LocalizedBlock> {
+function planSections(
+  book: TranslationBook,
+  parsed: readonly ParsedSection[],
+  resolved: ResolvedSectionData,
+  pictured: ResolvedSectionData = resolved
+): Map<string, LocalizedBlock> {
   const plans = new Map<string, LocalizedBlock>();
   for (const { section, result } of parsed) {
     if (!result.ok) continue;
-    plans.set(section.id, planBlock(book, section, localizeSectionLinks(section.type, result.data, book.locale), resolved));
+    plans.set(section.id, planBlock(book, section, localizeSectionLinks(section.type, result.data, book.locale), resolved, pictured));
   }
   return plans;
 }
@@ -107,9 +161,10 @@ function planBlock(
   book: TranslationBook,
   section: PageSection,
   data: unknown,
+  asWritten: ResolvedSectionData,
   resolved: ResolvedSectionData
 ): LocalizedBlock {
-  const english: LocalizedBlock = { data, resolved, translated: false };
+  const english: LocalizedBlock = { data, resolved: asWritten, translated: false };
   if (ENGLISH_BLOCKS.has(section.type)) return english;
 
   for (const key of ENGLISH_ROWS[section.type] ?? []) {

@@ -17,6 +17,7 @@ import { db } from "@/lib/db";
 import { loadTranslations, recordSources, translateRecord } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount, plural } from "@/lib/i18n/format";
+import { pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -142,11 +143,14 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
   );
 
   const [alternates, book] = await Promise.all([
-    framingAssets(...upcoming.map(framingOf), ...past.map(framingOf)),
-    loadTranslations(locale, recordSources([...upcoming, ...past], RECORD_FIELDS.event))
+    framingAssets(...upcoming.map(framingOf), ...past.map(framingOf)).then((framed) => picturesIn(locale, framed)),
+    loadTranslations(locale, [
+      ...recordSources([...upcoming, ...past], RECORD_FIELDS.event),
+      ...pictureSources([...upcoming, ...past].map((event) => event.cover))
+    ])
   ]);
   const assets = [...upcoming, ...past].reduce<Record<string, MediaLike | undefined>>(
-    (into, event) => withBaseAsset(into, event.coverId, event.cover),
+    (into, event) => withBaseAsset(into, event.coverId, pictureIn(book, event.cover)),
     alternates
   );
   const rowOf = (english: EventRowRecord): EventRowData => {
@@ -161,7 +165,7 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
       venue: event.venue?.trim() || null,
       startsAt: event.startsAt,
       endsAt: event.endsAt,
-      cover: event.cover ?? null,
+      cover: pictureIn(book, event.cover) ?? null,
       picture: pictureFromMap(event.coverId, framingOf(event), assets),
       tags: event.tags.flatMap((link) => (link.tag ? [link.tag] : [])),
       running: eventPhase(event.startsAt, event.endsAt, now) === "running"

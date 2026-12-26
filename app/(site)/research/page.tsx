@@ -16,6 +16,7 @@ import { loadTranslations, needsTranslation, recordSources, translateRecord } fr
 import { readDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill } from "@/lib/i18n/format";
+import { pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { DEFAULT_LOCALE, isRtl, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey, type Messages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -64,7 +65,7 @@ export default async function ResearchIndexPage() {
 
   const areas = await localizeAreas(locale, englishAreas);
   const framings = areas.map((area) => (area.coverScreens ?? null) as unknown as ScreenFraming | null);
-  const framingMedia = await framingAssets(...framings);
+  const framingMedia = await framingAssets(...framings).then((framed) => picturesIn(locale, framed));
   const lang = (key: MessageKey) => englishFallback(locale, key);
   const title = areas.length === 3 ? text.index.titleThree : text.title;
   const titleLang = areas.length === 3 ? lang("research.index.titleThree") : undefined;
@@ -127,15 +128,21 @@ function ResearchNetworkSlot() {
   return <ResearchNetwork />;
 }
 
-/** Each area's card in the language, and the note its At a glance card opens with, each whole or English. */
-async function localizeAreas<A extends { title: string; summary: string | null; body: JsonValue | null }>(
+/**
+ * Each area's card in the language, and the note its At a glance card opens with, each whole or English.
+ * Its cover's description follows on its own.
+ */
+async function localizeAreas<
+  A extends { title: string; summary: string | null; body: JsonValue | null; cover: { altText?: string | null } | null }
+>(
   locale: Locale,
   areas: A[]
 ): Promise<(A & { inEnglish?: boolean; note: string | null; noteInEnglish: boolean })[]> {
   const notes = areas.map((area) => readDescription(area.body, true).glance?.note ?? null);
   const book = await loadTranslations(locale, [
     ...recordSources(areas, RECORD_FIELDS.researchArea),
-    ...notes.flatMap((note) => (note ? [{ kind: "TEXT" as const, value: note }] : []))
+    ...notes.flatMap((note) => (note ? [{ kind: "TEXT" as const, value: note }] : [])),
+    ...pictureSources(areas.map((area) => area.cover))
   ]);
   return areas.map((area, index) => {
     const { value, translated } = translateRecord(book, area, RECORD_FIELDS.researchArea);
@@ -143,6 +150,7 @@ async function localizeAreas<A extends { title: string; summary: string | null; 
     const note = english === null || locale === DEFAULT_LOCALE || !needsTranslation(english) ? english : book.text(english);
     return {
       ...(translated ? value : { ...value, inEnglish: true }),
+      cover: pictureIn(book, area.cover),
       note: note ?? english,
       noteInEnglish: english !== null && note === null
     };

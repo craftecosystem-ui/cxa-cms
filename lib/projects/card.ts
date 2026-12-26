@@ -4,8 +4,9 @@ import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import type { Locale } from "@/lib/i18n/locales";
-import { translateRecords } from "@/lib/i18n/content";
+import { loadTranslations, translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
+import { pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
@@ -51,10 +52,11 @@ function framingOf(value: JsonValue | null | undefined): ScreenFraming | null {
 export async function projectCards(locale: Locale, rows: readonly ProjectCardRow[]): Promise<ProjectCardData[]> {
   const areaRows = rows.flatMap((row) => (row.researchArea ? [row.researchArea] : []));
   const framings = rows.map((row) => framingOf(row.coverScreens));
-  const [projects, areas, framingMedia] = await Promise.all([
+  const [projects, areas, framingMedia, pictures] = await Promise.all([
     translateRecords(locale, rows, RECORD_FIELDS.project),
     translateRecords(locale, areaRows, RECORD_FIELDS.researchArea),
-    framingAssets(...framings)
+    framingAssets(...framings).then((framed) => picturesIn(locale, framed)),
+    loadTranslations(locale, pictureSources(rows.map((row) => row.cover)))
   ]);
   const areaById = new Map(
     areaRows.map((area, index) => {
@@ -65,6 +67,7 @@ export async function projectCards(locale: Locale, rows: readonly ProjectCardRow
   return rows.map((row, index) => {
     const translated = projects[index];
     const value = translated?.value ?? row;
+    const cover = pictureIn(pictures, row.cover);
     return {
       id: row.id,
       slug: row.slug,
@@ -75,8 +78,8 @@ export async function projectCards(locale: Locale, rows: readonly ProjectCardRow
       lead: leadOf(row.members)?.person?.name ?? null,
       english: translated ? !translated.translated : false,
       area: row.researchArea ? areaById.get(row.researchArea.id) ?? null : null,
-      cover: row.cover,
-      picture: pictureFromMap(row.coverId, framings[index] ?? null, withBaseAsset(framingMedia, row.coverId, row.cover))
+      cover,
+      picture: pictureFromMap(row.coverId, framings[index] ?? null, withBaseAsset(framingMedia, row.coverId, cover))
     };
   });
 }

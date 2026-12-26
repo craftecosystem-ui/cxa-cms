@@ -51,6 +51,7 @@ import type { ArcCarouselItem } from "@/components/site/ArcCarousel";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { hashUnit } from "@/components/craft/motifs";
 import { fill } from "@/lib/i18n/format";
+import { craftImageIn } from "@/lib/i18n/craft-images";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { craftImage, type CraftImage } from "@/lib/media/craft-imagery";
@@ -150,7 +151,8 @@ function fallbackSheet(item: HorizontalRailItem): CraftSheet | null {
 
 function arcCardsOf(
   items: HorizontalRailItem[],
-  resolved: ResolvedSectionData | undefined
+  resolved: ResolvedSectionData | undefined,
+  locale: Locale
 ): { cards: ArcCarouselItem[]; credits: CraftImage[] } {
   const cards: ArcCarouselItem[] = [];
   const credits: CraftImage[] = [];
@@ -204,7 +206,7 @@ function arcCardsOf(
       // rather than making a screen reader announce a filename (contract §11). A sheet gets no alt
       // text at all here: the card's own `<h3>` already carries the craft's name, and announcing
       // "a plate of photographs of metal crafts" beside it would read the card twice.
-      imageAlt: asset ? mediaAlt(asset) : sheet ? "" : craft ? craft.title : ""
+      imageAlt: asset ? mediaAlt(asset) : sheet ? "" : craft ? craftImageIn(locale, craft).title : ""
     });
   }
 
@@ -274,7 +276,7 @@ export function HorizontalRailSection({
     arc is chosen, so switching back in the studio restores the rail exactly as it was.
   */
   if (data.presentation === "arc") {
-    const { cards, credits } = arcCardsOf(items, resolved);
+    const { cards, credits } = arcCardsOf(items, resolved, locale);
 
     return (
       <section id={`s-${section.id}`} data-anchor="" className="py-20 md:py-28">

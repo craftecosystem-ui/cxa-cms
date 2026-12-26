@@ -27,6 +27,7 @@ import { loadTranslations, needsTranslation, recordSources, translateRecord, typ
 import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { POST_PAGE_FIELDS, RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, plural } from "@/lib/i18n/format";
+import { pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { localeDir, localeTag, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -203,15 +204,17 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   const coverFraming = articleCoverFraming(post);
   const [framed, book] = await Promise.all([
-    framingAssets(coverFraming),
+    framingAssets(coverFraming).then((framed) => picturesIn(locale, framed)),
     loadTranslations(locale, [
       ...recordSources([post], RECORD_FIELDS.post),
       ...(english ? descriptionSources(english) : []),
       ...recordSources(related, ["title"]),
-      ...(caption ? [{ kind: "TEXT" as const, value: caption }] : [])
+      ...(caption ? [{ kind: "TEXT" as const, value: caption }] : []),
+      ...pictureSources([post.cover])
     ])
   ]);
-  const coverPicture = pictureFromMap(post.coverId, coverFraming, withBaseAsset(framed, post.coverId, post.cover));
+  const cover = pictureIn(book, post.cover);
+  const coverPicture = pictureFromMap(post.coverId, coverFraming, withBaseAsset(framed, post.coverId, cover));
 
   const row = translateRecord(book, post, RECORD_FIELDS.post);
   const shown = row.value;
@@ -376,7 +379,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 <div className="ds-media ds-a45 ds-r16">
                   <div className="absolute inset-0">
                     <MediaImage
-                      media={post.cover}
+                      media={cover ?? post.cover}
                       picture={coverPicture}
                       aspect="none"
                       rounded="none"

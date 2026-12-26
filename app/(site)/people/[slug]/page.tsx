@@ -46,6 +46,7 @@ import {
 import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount, plural } from "@/lib/i18n/format";
+import { pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey, type Messages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -541,13 +542,15 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
   const areaRows = projects.map((project) => ({ title: project.researchArea?.title ?? "", summary: null }));
   const roleRows = projects.map((project) => ({ role: project.members[0]?.role?.trim() ?? "" }));
   const talkRoleRows = events.map((event) => ({ role: event.speakers[0]?.role?.trim() ?? "" }));
-  const [words, projectText, areaText, roleText, talkTitles, talkRoles] = await Promise.all([
+  const [words, projectText, areaText, roleText, talkTitles, talkRoles, projectPictures, projectAlternates] = await Promise.all([
     personWords(person, locale),
     translateRecords(locale, projects, RECORD_FIELDS.project),
     translateRecords(locale, areaRows, RECORD_FIELDS.researchArea),
     translateRecords(locale, roleRows, RECORD_FIELDS.projectMember),
     translateRecords(locale, events, ["title"]),
-    translateRecords(locale, talkRoleRows, RECORD_FIELDS.eventSpeaker)
+    translateRecords(locale, talkRoleRows, RECORD_FIELDS.eventSpeaker),
+    loadTranslations(locale, pictureSources(projects.map((project) => project.cover))),
+    picturesIn(locale, projectFramingMedia)
   ]);
   const designation = words.role.value.designation;
   const department = words.role.value.department;
@@ -925,14 +928,14 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
                     <EntityCard
                       key={project.id}
                       href={localizeHref(`/projects/${project.slug}`, locale)}
-                      media={project.cover}
+                      media={pictureIn(projectPictures, project.cover)}
                       /* A bucket naming a photograph the map does not hold INHERITS rather than blanking
                          the cover — the rule `pictureFromMap` owns so no call site writes its own
                          `assetOf`. Nothing framed resolves to one band, which `MediaImage` ignores. */
                       picture={pictureFromMap(
                         project.coverId,
                         projectFramings[index],
-                        withBaseAsset(projectFramingMedia, project.coverId, project.cover)
+                        withBaseAsset(projectAlternates, project.coverId, pictureIn(projectPictures, project.cover))
                       )}
                       title={<span {...projectVoice}>{projectRow?.value.title ?? project.title}</span>}
                       eyebrow={project.researchArea?.title ? <span {...areaVoice}>{areaRow?.value.title ?? project.researchArea.title}</span> : undefined}

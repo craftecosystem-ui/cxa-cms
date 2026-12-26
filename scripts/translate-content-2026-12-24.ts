@@ -4116,6 +4116,13 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     close(unit);
   };
 
+  /** A record's cover's description, a unit of its own, as its cards and its page read it. */
+  const coverOf = (name: string, cover: { altText: string | null } | null): void => {
+    const alt: Unit = { name: `${name} (cover description)`, hashes: [] };
+    addText(alt, cover?.altText, `${name} cover description`);
+    close(alt);
+  };
+
   /** Each picture's caption and description, each a unit of its own, as a lightbox reads them. */
   const pictures = (
     name: string,
@@ -4184,17 +4191,20 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
   }
   for (const area of await db.orm.public.ResearchArea.where(LIVE)
     .orderBy((row) => row.title.asc())
-    .select("slug", "title", "summary", "body")
+    .select("slug", "title", "summary", "body", "coverId", "coverScreens")
+    .include("cover", (cover) => cover.select("altText"))
     .all()) {
     const unit: Unit = { name: `research area ${area.slug}`, hashes: [] };
     addText(unit, area.title, `research area ${area.slug} title`);
     addText(unit, area.summary, `research area ${area.slug} summary`);
     close(unit);
     describe(`research area ${area.slug}`, area.body, true);
+    coverOf(`research area ${area.slug}`, area.cover);
   }
   for (const project of await db.orm.public.Project.where(LIVE)
     .orderBy([(row) => row.sortOrder.asc(), (row) => row.slug.asc()])
-    .select("slug", "title", "tagline", "summary", "body")
+    .select("slug", "title", "tagline", "summary", "body", "coverId", "coverScreens")
+    .include("cover", (cover) => cover.select("altText"))
     .include("members", (members) => members.orderBy((row) => row.position.asc()).select("role"))
     .include("media", (media) =>
       media
@@ -4212,12 +4222,13 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     const roles: Unit = { name: `project ${project.slug} (team roles)`, hashes: [] };
     for (const member of project.members) addText(roles, member.role, `project ${project.slug} role`);
     close(roles);
+    coverOf(`project ${project.slug}`, project.cover);
     pictures(`project ${project.slug}`, project.media);
   }
   for (const post of await db.orm.public.Post.where(LIVE)
     .orderBy((row) => row.slug.asc())
     .select("slug", "title", "subtitle", "excerpt", "seoTitle", "seoDescription", "body", "mdx", "coverId", "coverScreens")
-    .include("cover", (cover) => cover.select("caption"))
+    .include("cover", (cover) => cover.select("caption", "altText"))
     .all()) {
     const unit: Unit = { name: `news ${post.slug}`, hashes: [] };
     for (const field of POST_PAGE_FIELDS) addText(unit, post[field], `news ${post.slug} ${field}`);
@@ -4226,10 +4237,12 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     const caption: Unit = { name: `news ${post.slug} (cover caption)`, hashes: [] };
     addText(caption, post.cover?.caption, `news ${post.slug} cover caption`);
     close(caption);
+    coverOf(`news ${post.slug}`, post.cover);
   }
   for (const event of await db.orm.public.CoeEvent.where(LIVE)
     .orderBy((row) => row.slug.asc())
-    .select("slug", "title", "subtitle", "summary", "body")
+    .select("slug", "title", "subtitle", "summary", "body", "coverId", "coverScreens")
+    .include("cover", (cover) => cover.select("altText"))
     .include("agenda", (agenda) =>
       agenda.orderBy([(item) => item.position.asc(), (item) => item.startsAt.asc()]).select("title", "detail")
     )
@@ -4258,11 +4271,13 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
       addText(role, entry.role, `event ${event.slug} speaker role`);
       close(role);
     }
+    coverOf(`event ${event.slug}`, event.cover);
     pictures(`event ${event.slug}`, event.media);
   }
   for (const craft of await db.orm.public.Craft.where(LIVE)
     .orderBy((row) => row.name.asc())
-    .select("slug", "name", "summary", "originNote", "body", "materials", "techniques")
+    .select("slug", "name", "summary", "originNote", "body", "materials", "techniques", "coverId", "coverScreens")
+    .include("cover", (cover) => cover.select("altText"))
     .include("media", (media) =>
       media
         .orderBy((item) => item.position.asc())
@@ -4286,11 +4301,13 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
       for (const value of values ?? []) addText(list, value, `craft ${craft.slug} ${column}`);
       close(list);
     }
+    coverOf(`craft ${craft.slug}`, craft.cover);
     pictures(`craft ${craft.slug}`, craft.media);
   }
   for (const album of await db.orm.public.GalleryAlbum.where(LIVE)
     .orderBy((row) => row.slug.asc())
-    .select("slug", "title", "description", "category", "location", "credit", "tags")
+    .select("slug", "title", "description", "category", "location", "credit", "tags", "coverId", "coverScreens")
+    .include("cover", (cover) => cover.select("altText"))
     .include("items", (items) =>
       items
         .orderBy((item) => item.position.asc())
@@ -4314,6 +4331,7 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
     const tags: Unit = { name: `album ${album.slug} (tags)`, hashes: [] };
     for (const tag of album.tags ?? []) addText(tags, tag, `album ${album.slug} tag`);
     close(tags);
+    coverOf(`album ${album.slug}`, album.cover);
     pictures(`album ${album.slug}`, album.items);
   }
   for (const region of await db.orm.public.CraftRegion.orderBy((row) => row.name.asc()).select("slug", "name").all()) {

@@ -35,7 +35,7 @@ import { loadTranslations, recordSources, translateRecord, translateRecords } fr
 import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, formatCount } from "@/lib/i18n/format";
-import { lineSources, maybeLine } from "@/lib/i18n/lines";
+import { lineSources, maybeLine, pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -385,9 +385,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const partnerFramings = project.partners.map((row) => framingOf(row.partner.logoScreens));
   const galleryFramings = gallery.map((row) => framingOf(row.assetScreens));
   const [framingMedia, captions] = await Promise.all([
-    framingAssets(coverFraming, ...memberFramings, ...partnerFramings, ...galleryFramings),
-    loadTranslations(locale, lineSources([...gallery, ...videos].flatMap((row) => [row.caption, row.asset.caption, row.asset.altText])))
+    framingAssets(coverFraming, ...memberFramings, ...partnerFramings, ...galleryFramings).then((framed) => picturesIn(locale, framed)),
+    loadTranslations(locale, [
+      ...lineSources([...gallery, ...videos].flatMap((row) => [row.caption, row.asset.caption, row.asset.altText])),
+      ...pictureSources([project.cover])
+    ])
   ]);
+  const cover = pictureIn(captions, project.cover);
   const lineOf = (...values: (string | null | undefined)[]) => maybeLine(captions, values.find((value) => value?.trim()));
   const names = voiceOf(locale, true);
 
@@ -456,12 +460,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         mandala="page"
         facts={facts}
         media={
-          project.cover ? (
+          cover ? (
             <MediaFrame
-              media={project.cover}
-              picture={pictureFromMap(project.coverId, coverFraming, withBaseAsset(framingMedia, project.coverId, project.cover))}
+              media={cover}
+              picture={pictureFromMap(project.coverId, coverFraming, withBaseAsset(framingMedia, project.coverId, cover))}
               ratio="a43"
-              credit={project.cover.credit || undefined}
+              credit={cover.credit || undefined}
               sizes="(min-width: 1024px) 520px, 100vw"
               priority
             />
@@ -688,11 +692,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                       <figure className="ds-stack ds-g8">
                         <div className="ds-gallery-frame">
                           <MediaImage
-                            media={row.asset}
+                            media={pictureIn(captions, row.asset)}
                             picture={pictureFromMap(
                               row.asset.id,
                               galleryFramings[index] ?? null,
-                              withBaseAsset(framingMedia, row.asset.id, row.asset)
+                              withBaseAsset(framingMedia, row.asset.id, pictureIn(captions, row.asset))
                             )}
                             aspect="4 / 3"
                             rounded="none"

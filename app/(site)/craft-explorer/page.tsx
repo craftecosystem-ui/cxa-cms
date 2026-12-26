@@ -24,6 +24,7 @@ import { db } from "@/lib/db";
 import { listSources, loadTranslations, recordSources, translateList, translateRecord } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount, intlLocales, plural } from "@/lib/i18n/format";
+import { pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -338,8 +339,9 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
     ...query.technique.map((value) => labelOf("techniques", slugify(value)))
   ].filter((label): label is string => label !== null);
   const [alternates, book] = await Promise.all([
-    framingAssets(...rowFramings, ...mapFramings),
+    framingAssets(...rowFramings, ...mapFramings).then((framed) => picturesIn(locale, framed)),
     loadTranslations(locale, [
+      ...pictureSources([...rows, ...mapRows].map((row) => row.cover)),
       ...mapRows.flatMap((row) => (row.originNote?.trim() ? [{ kind: "TEXT" as const, value: row.originNote }] : [])),
       ...listSources([...mapRows.map((row) => textValues(row.materials)), filterLabels]),
       ...recordSources(atlas, ["name"] as const),
@@ -446,8 +448,8 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
       materials: materials.value,
       latitude: row.latitude,
       longitude: row.longitude,
-      cover: row.cover,
-      picture: pictureFromMap(row.coverId, mapFramings[index], withBaseAsset(alternates, row.coverId, row.cover)),
+      cover: pictureIn(book, row.cover),
+      picture: pictureFromMap(row.coverId, mapFramings[index], withBaseAsset(alternates, row.coverId, pictureIn(book, row.cover))),
       scienceHref: kalaVigyanScienceHref(row.slug),
       ...(english && !craft.translated ? { lang: english } : {}),
       ...(english && region && !region.translated ? { regionLang: english } : {}),
@@ -714,7 +716,8 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
                     {rows.map((row, index) => {
                       const named = translateRecord(book, row, ["name"] as const);
                       const place = placeOf(row.id, row.regionId);
-                      const picture = pictureFromMap(row.coverId, rowFramings[index], withBaseAsset(alternates, row.coverId, row.cover));
+                      const cover = pictureIn(book, row.cover);
+                      const picture = pictureFromMap(row.coverId, rowFramings[index], withBaseAsset(alternates, row.coverId, cover));
                       return (
                         <li key={row.id}>
                           <CraftRow
@@ -722,7 +725,7 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
                             name={named.value.name}
                             voice={record(named.translated)}
                             initial={initialOf(named.value.name, locale)}
-                            cover={row.cover}
+                            cover={cover}
                             picture={picture}
                             place={place}
                             family={familyLabel(row.family)}

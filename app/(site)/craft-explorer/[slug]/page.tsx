@@ -37,7 +37,7 @@ import {
 import { descriptionSources, readDescription, translateDescription } from "@/lib/i18n/descriptions";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { commaList, fill, formatCount } from "@/lib/i18n/format";
-import { lineSources, maybeLine } from "@/lib/i18n/lines";
+import { lineSources, maybeLine, pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
 import { DEFAULT_LOCALE, localizeHref } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
@@ -252,8 +252,9 @@ export default async function CraftPage({ params }: CraftPageProps) {
   const description = readDescription(craft.body);
   const englishNote = craft.originNote?.trim() || null;
   const [framingMedia, book] = await Promise.all([
-    framingAssets(coverFraming, ...mediaFramings, ...relatedFramings),
+    framingAssets(coverFraming, ...mediaFramings, ...relatedFramings).then((framed) => picturesIn(locale, framed)),
     loadTranslations(locale, [
+      ...pictureSources([craft.cover, ...related.map((row) => row.cover)]),
       ...recordSources([craft], RECORD_FIELDS.craft),
       ...descriptionSources(description),
       ...(englishNote ? [{ kind: "TEXT" as const, value: englishNote }] : []),
@@ -283,7 +284,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
       id: placement.asset.id,
       caption: caption?.text ?? null,
       phase: phaseOf(placement.restorationPhase),
-      picture: pictureFromMap(placement.asset.id, mediaFramings[index] ?? null, withBaseAsset(framingMedia, placement.asset.id, placement.asset)),
+      picture: pictureFromMap(placement.asset.id, mediaFramings[index] ?? null, withBaseAsset(framingMedia, placement.asset.id, pictureIn(book, placement.asset))),
       item: {
         id: placement.asset.id,
         objectKey: placement.asset.objectKey,
@@ -309,7 +310,8 @@ export default async function CraftPage({ params }: CraftPageProps) {
   const doc = body.value.body;
   const hasBody = !isEmptyRichText(doc);
   const scienceHref = kalaVigyanScienceHref(craft.slug);
-  const coverPicture = pictureFromMap(craft.coverId, coverFraming, withBaseAsset(framingMedia, craft.coverId, craft.cover));
+  const cover = pictureIn(book, craft.cover);
+  const coverPicture = pictureFromMap(craft.coverId, coverFraming, withBaseAsset(framingMedia, craft.coverId, cover));
   const firstRecorded =
     craft.originYear !== null
       ? craft.originYear < 0
@@ -392,12 +394,12 @@ export default async function CraftPage({ params }: CraftPageProps) {
         deck={named.value.summary ? <span {...record}>{named.value.summary}</span> : undefined}
         mandala="page"
         media={
-          craft.cover ? (
+          cover ? (
             <MediaFrame
-              media={craft.cover}
+              media={cover}
               picture={coverPicture}
               ratio="a43"
-              credit={craft.cover.credit ? <span lang={english}>{craft.cover.credit}</span> : undefined}
+              credit={cover.credit ? <span lang={english}>{cover.credit}</span> : undefined}
               sizes="(min-width: 1024px) 560px, 100vw"
               priority
             />
@@ -618,8 +620,8 @@ export default async function CraftPage({ params }: CraftPageProps) {
                       name={entry.value.name}
                       voice={voiceOf(locale, !entry.translated)}
                       initial={initialOf(entry.value.name, locale)}
-                      cover={row.cover}
-                      picture={pictureFromMap(row.coverId, relatedFramings[index] ?? null, withBaseAsset(framingMedia, row.coverId, row.cover))}
+                      cover={pictureIn(book, row.cover)}
+                      picture={pictureFromMap(row.coverId, relatedFramings[index] ?? null, withBaseAsset(framingMedia, row.coverId, pictureIn(book, row.cover)))}
                       place={rowRegion ? regionName(rowRegion) : null}
                       family={rowFamily ? { name: rowFamily.short, lang: familyLang } : null}
                     />
