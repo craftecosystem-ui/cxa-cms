@@ -437,7 +437,7 @@ const TABLES: readonly ExportTable[] = [
   }).columns(
     [
       "id", "slug", "title", "subtitle", "excerpt", "body", "mdx", "coverId", "coverScreens", "authorId",
-      "categoryId", "researchAreaId", "status", "publishedAt", "publishAt", "unpublishAt", "isFeatured",
+      "categoryId", "researchAreaId", "status", "publishedAt", "publishAt", "unpublishAt", "isFeatured", "sortOrder",
       "seoTitle", "seoDescription", "seoNoIndex", "readingMinutes", "viewCount", "createdAt", "updatedAt",
       "deletedAt"
     ]

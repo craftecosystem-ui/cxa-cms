@@ -347,12 +347,12 @@ threads a project's team to the project (`lib/research/network.ts`).
 | Model | Has `publishAt` / `unpublishAt`? | `isFeatured`? | Notes |
 |---|---|---|---|
 | `Page` | **yes** | no | `livePublishable(now)` |
-| `Post` | **yes** | yes | `livePublishable(now)` |
+| `Post` | **yes** | yes | `livePublishable(now)`; the News page is ordered by `sortOrder`, which editors set by dragging on *News › Order on the site*, then by publication date, newest first (`lib/news/order.ts`); every article starts at 0, so a new one starts at the top. The feeds, search and related reading stay by date (`ARTICLE_ORDER`) |
 | `Person` | no | no | `listablePersonWhere()` — `liveStatusWhere()` **and** `isVisible`, see §0; ordered by `sortOrder`, which is the promise its help text makes |
 | `ResearchArea` | no | no | `liveStatusWhere()`; `sortOrder` |
 | `Project` | no | yes | `liveStatusWhere()`; ordered by `sortOrder`, which editors set by dragging on *Projects › Order on the site* (`lib/projects/order.ts` holds the order and its tie-breakers); also `state: PROPOSED / ACTIVE / COMPLETED / ON_HOLD`, a *different* axis from `status` |
 | `Publication` | no | yes | `liveStatusWhere()`; `year` + `kind` are the indexed pair |
-| `CoeEvent` | no | yes | `liveStatusWhere()`; `startsAt` decides upcoming vs past |
+| `CoeEvent` | no | yes | `liveStatusWhere()`; `endsAt ?? startsAt` decides upcoming vs past, and every public list of events orders by `startsAt`, never by when the record was made. An events block set to upcoming is not drawn while none is |
 | `Craft` | no | yes | `liveStatusWhere()`; `family`, free text and nullable, is the category the Craft Explorer filters by |
 | `GalleryAlbum` | no | no | `liveStatusWhere()` |
 | `Partner` | **no `status` at all** | no | Gates on `isVisible` |

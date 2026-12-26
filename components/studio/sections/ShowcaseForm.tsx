@@ -805,6 +805,11 @@ export function ProjectShowcaseForm({
           }
         />
       </Field>
+
+      <HelpText>
+        Each card shows the project&rsquo;s cover picture. Change it, or how it is framed on each screen,
+        on the project&rsquo;s own screen under Cover picture and placement.
+      </HelpText>
     </ShowcaseFields>
   );
 }
@@ -907,7 +912,7 @@ export function NewsShowcaseForm({ data, onChange, onDirty }: SectionFormProps<N
       kind="news"
       plural="news items"
       latestMeaning="most recently published first"
-      featuredMeaning="Shows only news items switched on as featured on their own screen. If none are marked, the block will be empty and will say so."
+      featuredMeaning="Shows only news items switched on as featured on their own screen, in the order set under News › Order on the site. If none are marked, the block will be empty and will say so."
       maxLimit={24}
       help={showcaseHelp(NEWS)}
     >
@@ -974,8 +979,9 @@ export function EventShowcaseForm({
 
       {data.when === "upcoming" ? (
         <HelpText>
-          An upcoming block empties itself as events pass. On a page that must never look bare, choose
-          all of them instead, or keep a second block of past events below it.
+          An upcoming block is hidden while nothing is coming up, and shows again once an event with a
+          date still to come is published. To keep the space filled, choose all of them: what is still to
+          come is listed first, under its own heading, then what has happened.
         </HelpText>
       ) : null}
     </ShowcaseFields>

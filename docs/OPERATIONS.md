@@ -850,6 +850,31 @@ job changes the subject, and the role then refuses it.
       learning platform* once step 19 has published *Immersive Episteme* with him on it. Until then
       the move is counted as `waits`, and nothing else waits on it. It writes no English. Before step
       19 has run, the preview reads `records: {"changed":2,"waits":1}`; after it, `{"changed":3}`.
+  22. `npx tsx scripts/content-2026-12-26-home-projects.ts`: the home page's *Work in progress* block
+      shows Kala Vigyan, Field Repository and Design Repository, in that order, as the owner set on 26
+      December 2026. It turns the block from "The most recent" (`mode: "latest"`) to "Exactly these, in
+      this order" (`mode: "manual"`) with the three projects' ids, found by slug, and keeps its limit
+      of 3. The preview lists the three with the cover each card shows. A project that is not
+      published stops it, since a hand-picked block leaves such a project out (`missing`); a block
+      edited since, anything but `latest` with nothing chosen, is reported and left alone. It writes no
+      English and one audit entry. From then on an editor changes which projects show, and their
+      order, on the home page's *Current projects* block in *Pages*, and a card's picture is the
+      project's cover, set on the project's screen under *Cover picture and placement*. On production
+      as released, the preview reads `records: {"changed":1}`; a second run is `records: {"done":1}`.
+  23. `npx tsx scripts/news-order-2026-12-26.ts --last the-1st-toolkit-workshop-documented-six-wood-carving-traditions`:
+      the order of the News page. The release adds `posts.sortOrder` (Prisma 8 migration
+      `20261226T1814_post_sort_order`, `ADD COLUMN "sortOrder" int4 DEFAULT 0 NOT NULL`, applied by the
+      production build), and every article starts at 0, so until this runs the page reads exactly as
+      before. It numbers every article from 0 in the order the page shows now, with the 1st Toolkit
+      Workshop's article moved to the bottom, below the 2nd, 3rd and 4th workshops' articles and the
+      September announcement of the 3rd, as the owner asked. No date changes. It writes one *The order
+      of news* audit entry, as a drag on *News › Order on the site* does, where an editor sets the
+      order from then on. `--first slug,…` puts articles at the top the same way. Before the release
+      is live it counts `waits` and writes nothing; a slug that names no article stops it. It writes no
+      English and no search document. Production's articles of 26 December 2026 lead to a preview that
+      renumbers 10 articles, 2 of which change place, and reads `records: {"changed":1}`; this is worked
+      out from those rows, since the column does not exist until the release does. A second run is
+      `records: {"done":1}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally

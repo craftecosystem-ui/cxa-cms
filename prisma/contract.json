@@ -7072,6 +7072,13 @@
                   "kind": "scalar"
                 }
               },
+              "sortOrder": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "status": {
                 "nullable": false,
                 "type": {
@@ -7319,6 +7326,9 @@
                 },
                 "slug": {
                   "column": "slug"
+                },
+                "sortOrder": {
+                  "column": "sortOrder"
                 },
                 "status": {
                   "column": "status"
@@ -17012,6 +17022,15 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "sortOrder": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "status": {
                   "codecId": "pg/enum@1",
                   "dataType": "pg/enum",
@@ -20038,7 +20057,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a34a56844c3c16e0240d7b17fe627e3566769cb5591bc61b36fee646928fb6e9"
+    "storageHash": "87339c9a2a7c3125d7cb4888eb38f649b4cf36c2fee00f0c26ef5c68d2974eb0"
   },
   "execution": {
     "executionHash": "508242c44f832621e5159ebd59af65ca427e01a617f1285f9181cf09791a9b92",

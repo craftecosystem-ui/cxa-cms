@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Newspaper, Tags } from "lucide-react";
+import { ArrowDownUp, Newspaper, Tags } from "lucide-react";
 import { or, orderByField } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
@@ -17,6 +17,7 @@ import { areaFilterOptions, verticalFilter } from "@/lib/verticals";
 import { LinkButton } from "@/components/ui/Button";
 import { CENTRE_TIME_ZONE, centreZoneName } from "@/components/site/EventDateBlock";
 import type { FilterToolbarOption } from "@/components/studio/FilterToolbar";
+import { HelpText } from "@/components/studio/HelpText";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { NewsTable, type StudioPostRow } from "./NewsTable";
 
@@ -209,6 +210,9 @@ export default async function StudioNewsPage({
 
   const now = new Date();
   const mayPublish = canPublish(user);
+  const filtered =
+    query.length > 0 || status !== null || categoryFilter.length > 0 || tagFilter.length > 0 || areaFilter.length > 0;
+  const canArrange = canManageContent(user);
 
   /**
    * The alternate covers the shown framings name, in ONE query.
@@ -277,12 +281,25 @@ export default async function StudioNewsPage({
               </Link>
             ) : null}
 
+            {canArrange && !filtered ? (
+              <LinkButton href="/studio/news/order" variant="secondary" icon={ArrowDownUp}>
+                Order on the site
+              </LinkButton>
+            ) : null}
+
             <LinkButton href="/studio/news/new" icon={Newspaper}>
               New article
             </LinkButton>
           </>
         }
-      />
+      >
+        {canArrange && filtered ? (
+          <HelpText>
+            The order news appears in on the site is set from the whole list. Clear the search and the
+            filters to change it.
+          </HelpText>
+        ) : null}
+      </StudioPageHeader>
 
       <NewsTable
         rows={rows}

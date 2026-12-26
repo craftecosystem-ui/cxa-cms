@@ -992,7 +992,7 @@ export const eventShowcaseSectionSchema = showcase({
     .enum(["upcoming", "past", "all"])
     .default("upcoming")
     .describe(
-      "Which events to show. Upcoming counts forward from today and empties itself as events pass; Past counts backwards."
+      "Which events to show. Upcoming counts forward from today and hides the block while nothing is coming up; Past counts backwards; All lists what is still to come first."
     ),
   layout: z
     .enum(["grid", "list"])

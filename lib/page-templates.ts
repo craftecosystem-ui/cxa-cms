@@ -629,7 +629,7 @@ export const PAGE_TEMPLATES: readonly PageTemplate[] = [
         type: "EVENT_SHOWCASE",
         label: "Talks and tours",
         purpose:
-          "Upcoming events from the calendar. The list empties itself as each one passes, so it is never out of date.",
+          "Upcoming events from the calendar. Each leaves the list once it has passed, and the block is hidden while nothing is coming up.",
         overrides: { heading: "Talks and tours", when: "upcoming", layout: "list" }
       },
       {
