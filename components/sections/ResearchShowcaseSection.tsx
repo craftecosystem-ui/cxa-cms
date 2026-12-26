@@ -1,23 +1,12 @@
 /**
  * ResearchShowcaseSection — the Centre's research areas, as cards.
  *
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * THE ACCENT COLOUR IS A DATA-ENCODING CHANNEL, AND THIS IS THE ONLY PLACE IT IS ALLOWED.
- *
- * `ResearchArea.accentColor` exists so one area is the same colour in the research graph as it is on
- * this card — that is a legend, not a second brand accent. Contract §1.1 says purple-700 is the only
- * action colour, so the accent here touches exactly two things, both decorative and both
- * `aria-hidden`: the rail across the top of the card, and the dot beside the eyebrow. It never
- * reaches a button, a link, the title, or any text. Colour is never the only carrier of meaning
- * (§11): the area's NAME is what identifies it, every time.
- *
- * A stored value that does not look like a CSS colour is dropped rather than passed through. React
- * writes `style` through the CSSOM, so a malformed value cannot inject a second declaration — but it
- * CAN silently produce an invisible rail, which reads as a design bug rather than as bad data.
- * ══════════════════════════════════════════════════════════════════════════════════════════════
+ * Each card carries its area's emblem, the same drawing the research network uses
+ * (`components/site/ds/drawings/AreaMotif.tsx`, chosen by `lib/research/motifs.ts`), so an area looks
+ * the same on the home page as it does on /research. `ResearchArea.accentColor` is not drawn here.
  *
  * THE CARD IS BESPOKE RATHER THAN AN `EntityCard`, and deliberately so: an icon above the title and
- * an accent rail are unique to this one block, and `EntityCard` is documented as the card for
+ * an emblem stage are unique to this one block, and `EntityCard` is documented as the card for
  * projects, people, publications, news, events, crafts and albums — research areas are not on that
  * list. The link overlay below is copied from it verbatim, including the DOM ordering rule, because
  * the alternatives (an `<a>` wrapping the card, or two links) are both wrong for the reasons set out
@@ -25,17 +14,19 @@
  *
  * THE `graph` LAYOUT RENDERS THE GRID. The interactive research graph is a separate client component
  * built around a page of its own; until it exists, the honest fallback is the same cards with the
- * same accents — every record is shown, nothing is hidden, so there is nothing to declare on screen.
+ * same emblems — every record is shown, nothing is hidden, so there is nothing to declare on screen.
  *
  * A Server Component. `Reveal` is the only client piece.
  */
+
+import "@/components/sections/research-area-card.css";
 
 import Link from "next/link";
 import type { PageSection } from "@/lib/models";
 import { ArrowRight, Microscope } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";
-import { ResearchAreaIcon } from "@/components/site/ResearchAreaIcon";
+import { AreaMotif } from "@/components/site/ds/drawings/AreaMotif";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { CardGrid } from "@/components/site/CardGrid";
 import { LinkButton } from "@/components/ui/Button";
@@ -46,10 +37,11 @@ import {
 } from "@/lib/sections/resolve";
 import { fill } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
-import { messagesFor } from "@/lib/i18n/messages";
+import { englishFallback, messagesFor } from "@/lib/i18n/messages";
+import { areaMotifKind } from "@/lib/research/motifs";
 import type { ResearchShowcaseSectionData } from "@/lib/sections/schema";
 import { safeHref } from "@/lib/safe-href";
-import { cn, stableHash, truncateWords } from "@/lib/utils";
+import { stableHash, truncateWords } from "@/lib/utils";
 
 export interface ResearchShowcaseSectionProps {
   /** The block's language: the page's when the block is translated, English otherwise. */
@@ -67,21 +59,6 @@ export interface ResearchShowcaseSectionProps {
   total?: number;
   /** Hand-picked ids that no longer resolve. */
   droppedIds?: number;
-}
-
-/**
- * Accept a value that plausibly IS a colour, and nothing else.
- *
- * Deliberately permissive about the colour space — the studio stores OKLCH, editors paste hex, and
- * both are correct — and deliberately strict about the characters, so a pasted stylesheet fragment
- * becomes "no accent" rather than a broken rule.
- */
-const COLOUR_SHAPE =
-  /^(?:#[0-9a-f]{3,8}|(?:oklch|oklab|lab|lch|rgb|rgba|hsl|hsla|color)\([^;{}()]*\)|[a-z]{3,20})$/i;
-
-function accentOf(value: string | null): string | null {
-  const colour = value?.trim() ?? "";
-  return colour && COLOUR_SHAPE.test(colour) ? colour : null;
 }
 
 export function ResearchShowcaseSection({
@@ -142,8 +119,14 @@ export function ResearchShowcaseSection({
               headingLevel: 3
             }}
           >
-            {rows.map((area) => (
-              <ResearchAreaCard key={area.id} area={area} exploreLabel={text.exploreArea} locale={locale} />
+            {rows.map((area, index) => (
+              <ResearchAreaCard
+                key={area.id}
+                area={area}
+                index={index}
+                exploreLabel={text.exploreArea}
+                locale={locale}
+              />
             ))}
           </CardGrid>
         </div>
@@ -167,69 +150,46 @@ export function ResearchShowcaseSection({
 
 function ResearchAreaCard({
   area,
+  index,
   exploreLabel,
   locale
 }: {
   area: ResearchAreaRow;
+  index: number;
   exploreLabel: string;
   locale: Locale;
 }) {
-  const accent = accentOf(area.accentColor);
-  // A deterministic id: a Server Component has no `useId`, and `aria-labelledby` needs one.
   const titleId = `research-area-${stableHash(area.slug).toString(36)}`;
+  const number = fill(messagesFor(locale).research.index.area, { number: String(index + 1).padStart(2, "0") });
 
   return (
-    <article
-      className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-lg border border-line-200 bg-card",
-        "transition duration-200 ease-out hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md",
-        "active:translate-y-0 active:shadow-sm"
-      )}
-    >
-      {/* The accent rail. Decorative — the area's name carries the meaning. */}
-      <span
-        aria-hidden="true"
-        style={accent ? { backgroundColor: accent } : undefined}
-        className={cn("h-1 w-full", accent ? undefined : "bg-purple-200")}
-      />
-
-      {/*
-        THE ONE LINK, as an overlay rather than a wrapper. Declared before the content and after the
-        rail: positioned elements paint in DOM order and nothing here carries a z-index (contract §6).
-        See components/site/EntityCard.tsx for why the two obvious shapes are both wrong.
-      */}
+    <article className="ds-acard group">
       <Link
         href={localizeHref(`/research/${area.slug}`, locale)}
         aria-labelledby={titleId}
-        className="absolute inset-0 rounded-lg"
+        className="ds-acard-link"
       />
 
-      <div className="flex flex-1 flex-col p-6">
-        <span className="inline-flex h-11 w-11 items-center justify-center rounded-md bg-purple-50 text-purple-700">
-          <ResearchAreaIcon name={area.icon} aria-hidden="true" className="h-5 w-5" />
-        </span>
+      <div className="ds-acard-stage" aria-hidden="true">
+        <AreaMotif kind={areaMotifKind(area.slug, index)} />
+      </div>
 
-        <h3
-          id={titleId}
-          className="display-title mt-5 text-balance text-lg leading-snug transition-colors group-hover:text-purple-700"
-        >
+      <div className="ds-acard-body">
+        <p className="ds-acard-no" lang={englishFallback(locale, "research.index.area")}>
+          {number}
+        </p>
+
+        <h3 id={titleId} className="display-title ds-acard-title">
           {area.title}
         </h3>
 
-        {area.summary ? (
-          <p className="mt-2 text-sm leading-relaxed text-ink-500">
-            {/* Truncated on the SERVER. A CSS line clamp hides text from sighted readers while
-                leaving it in the accessibility tree, so the two disagree about what the card says. */}
-            {truncateWords(area.summary, 160)}
-          </p>
-        ) : null}
+        {area.summary ? <p className="ds-acard-sum">{truncateWords(area.summary, 160)}</p> : null}
 
-        <p className="mt-auto flex items-center gap-2 pt-6 text-sm font-medium text-purple-700">
-          <span
-            aria-hidden="true"
-            style={accent ? { backgroundColor: accent } : undefined}
-            className={cn("h-2 w-2 shrink-0 rounded-full", accent ? undefined : "bg-purple-300")}
-          />
+        <span className="ds-acard-rule" aria-hidden="true">
+          <i />
+        </span>
+
+        <p className="ds-acard-go">
           {exploreLabel}
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </p>

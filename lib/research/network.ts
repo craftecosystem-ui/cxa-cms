@@ -25,6 +25,7 @@ import { SCREEN_BUCKET_IDS } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
 import { listablePersonWhere, loadRoster, translateRoster, type RosterPerson } from "@/lib/people/roster";
 import { prerenderSafe } from "@/lib/prerender";
+import { areaMotifKind } from "@/lib/research/motifs";
 import { layoutNetwork, readingOrder, type NetworkLayout, type NetworkLayoutName } from "@/lib/research/network-layout";
 
 const AREA_LIMIT = 12;
@@ -35,12 +36,6 @@ const CARD_NAMES = 3;
 
 const SENIOR: ReadonlySet<PersonKind> = new Set<PersonKind>(["FACULTY", "SCIENTIST"]);
 const OFF_RING: ReadonlySet<PersonKind> = new Set<PersonKind>(["DC_HANDICRAFTS", "ALUMNUS"]);
-const MOTIFS: readonly AreaMotifKind[] = ["book", "lab", "workshop"];
-const MOTIF_BY_SLUG: Record<string, AreaMotifKind> = {
-  "craft-process-and-traditional-knowledge-documentation": "book",
-  "science-and-technology-behind-craft": "lab",
-  "toolkit-research-assessment-and-augmentation": "workshop"
-};
 const MODES: readonly NetworkLayoutName[] = ["wide", "mid", "tall"];
 
 async function translateProjectsAndRoles<
@@ -359,7 +354,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
       style: position(area.id, "area")
     });
     labels.push({ key: nodeKey, style: position(area.id, "label"), number: said("research.index.area", number), title });
-    motifs.push({ key: nodeKey, kind: MOTIF_BY_SLUG[area.slug] ?? MOTIFS[index % MOTIFS.length]! });
+    motifs.push({ key: nodeKey, kind: areaMotifKind(area.slug, index) });
     cards[nodeKey] = {
       eyebrow: said("research.index.area", number),
       title,

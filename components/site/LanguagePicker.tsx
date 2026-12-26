@@ -293,7 +293,7 @@ export function LanguagePicker({ strings, heading = false, onChosen, className }
             role="listbox"
             aria-labelledby={heading ? labelId : undefined}
             aria-label={heading ? undefined : words.list}
-            className="absolute inset-x-0 top-full z-10 mt-1 flex max-h-[12.125rem] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-md border border-line-200 bg-card p-1 shadow-panel [scrollbar-width:thin]"
+            className="absolute inset-x-0 top-full z-10 mt-1 flex max-h-[12.125rem] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-md border border-line-200 bg-card p-1 shadow-panel"
           >
             {shown.map((entry) => {
               const selected = entry.code === current;

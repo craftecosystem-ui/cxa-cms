@@ -6,10 +6,17 @@ import { RING_STROKE, RingWedges, lengthWedges, pillOutline, usePillSize, useRin
 
 const STOPS: readonly RingStop[] = [
   [0, "var(--ring-1)"],
-  [0.5, "var(--ring-2)"],
-  [0.8, "var(--ring-3)"],
-  [1, "var(--ring-4)"]
+  [0.125, "var(--ring-2)"],
+  [0.25, "var(--ring-3)"],
+  [0.375, "var(--ring-2)"],
+  [0.5, "var(--ring-1)"],
+  [0.625, "var(--ring-2)"],
+  [0.75, "var(--ring-3)"],
+  [0.875, "var(--ring-2)"],
+  [1, "var(--ring-1)"]
 ];
+
+const FULL = 0.999;
 
 function pageProgress(): number {
   const root = document.documentElement;
@@ -33,7 +40,7 @@ export function ScrollRing() {
     const paint = () => {
       frame = 0;
       const progress = pageProgress();
-      reveal.current?.setAttribute("stroke-dasharray", `${progress.toFixed(4)} 2`);
+      reveal.current?.setAttribute("stroke-dasharray", progress >= FULL ? "none" : `${progress.toFixed(4)} 2`);
       ring.dataset.filled = progress > 0 ? "true" : "false";
     };
     const later = () => {
@@ -76,6 +83,7 @@ export function ScrollRing() {
               <path ref={reveal} d={pillOutline(size)} pathLength={1} fill="none" stroke="#fff" strokeWidth={RING_STROKE} strokeDasharray="0 2" />
             </mask>
           </defs>
+          <path d={pillOutline(size)} strokeWidth={RING_STROKE} className="cxa-ring-track" />
           <g mask={`url(#${mask})`}>
             <RingWedges wedges={wedges} />
           </g>
