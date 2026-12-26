@@ -1,0 +1,417 @@
+/*
+ * An event in a list block, drawn as a ticket: a night stub carrying the dates in gold, a perforated
+ * seam, the details, and the event's cover on the far side.
+ *
+ * The stub is decoration — the sentence under the title says the same dates in words and in a
+ * `<time>` — so it is `aria-hidden` and nothing in it is interactive. The notches at the seam are the
+ * page's own background painted over the card's edge, which is why `--evt-ground` follows the
+ * surface the block sits on.
+ */
+@layer components {
+  .ds-evt {
+    --evt-gold: var(--gold-600);
+    --evt-gold-soft: color-mix(in oklab, var(--gold-500) 40%, transparent);
+    --evt-night: var(--ds-night);
+    --evt-ground: var(--ds-bg);
+    --evt-stub: 128px;
+    --evt-notch: 11px;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--evt-stub) minmax(0, 1fr);
+    grid-template-areas: "stub body";
+    border-radius: 18px;
+    border: 1px solid var(--ds-line);
+    background:
+      radial-gradient(90% 120% at 100% 0%, color-mix(in oklab, var(--gold-300) 12%, transparent), transparent 60%),
+      var(--ds-card);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.5) inset,
+      0 20px 40px -32px rgb(58 18 92 / 0.5);
+    transition:
+      transform 0.4s var(--ds-ease),
+      box-shadow 0.4s var(--ds-ease),
+      border-color 0.4s var(--ds-ease);
+  }
+
+  .ds-evt.has-pic {
+    grid-template-columns: var(--evt-stub) minmax(0, 1fr) minmax(200px, 30%);
+    grid-template-areas: "stub body pic";
+  }
+
+  .ds-evt:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklab, var(--evt-gold) 55%, var(--ds-line));
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.5) inset,
+      0 30px 56px -34px rgb(58 18 92 / 0.6);
+  }
+
+  .ds-evt:active {
+    transform: translateY(-1px);
+  }
+
+  .ds-evt-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+
+  .ds-evt-stub {
+    grid-area: stub;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 22px 10px;
+    overflow: hidden;
+    border-radius: 17px 0 0 17px;
+    text-align: center;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 38%, color-mix(in oklab, var(--gold-300) 26%, transparent) 0 22%, transparent 62%),
+      radial-gradient(circle, color-mix(in oklab, var(--gold-300) 48%, transparent) 0 1px, transparent 1.5px) 0 0 / 16px 16px,
+      linear-gradient(165deg, color-mix(in oklab, var(--evt-night) 82%, #6b3fa8), var(--evt-night));
+  }
+
+  .ds-evt-stub::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 11px;
+    border: 1px solid color-mix(in oklab, var(--gold-300) 45%, transparent);
+    pointer-events: none;
+  }
+
+  .ds-evt-stub::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%);
+    transform: translateX(-130%);
+    pointer-events: none;
+  }
+
+  .ds-evt:hover .ds-evt-stub::after {
+    transform: translateX(130%);
+    transition: transform 0.9s var(--ds-ease);
+  }
+
+  .ds-evt-day {
+    font: 700 2.125rem/0.95 var(--ds-sans);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    background-image: var(--grad-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+  }
+
+  .ds-evt-day.is-long {
+    font-size: 1.375rem;
+    line-height: 1.05;
+  }
+
+  .ds-evt-mon {
+    font: 700 0.75rem/1 var(--ds-sans);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ds-lilac);
+    white-space: nowrap;
+  }
+
+  .ds-evt-rule {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 58%;
+  }
+
+  .ds-evt-rule::before,
+  .ds-evt-rule::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: color-mix(in oklab, var(--gold-300) 55%, transparent);
+  }
+
+  .ds-evt-rule i {
+    width: 5px;
+    height: 5px;
+    rotate: 45deg;
+    background: var(--gold-300);
+  }
+
+  .ds-evt-yr {
+    font: 500 0.75rem/1 var(--ds-mono);
+    letter-spacing: 0.08em;
+    color: color-mix(in oklab, var(--gold-300) 80%, white);
+  }
+
+  /* The perforation: a dotted gold seam between two notches, each notch a circle of the page's own
+     ground centred on the card's border and clipped to the half that falls inside the card. */
+  .ds-evt-seam {
+    grid-area: stub;
+    justify-self: end;
+    position: relative;
+    width: 2px;
+    margin: calc(var(--evt-notch) + 4px) -1px;
+    pointer-events: none;
+    background: radial-gradient(circle, var(--evt-gold-soft) 0 1px, transparent 1.4px) 0 0 / 2px 7px repeat-y;
+  }
+
+  .ds-evt-seam::before,
+  .ds-evt-seam::after {
+    content: "";
+    position: absolute;
+    left: calc(1px - var(--evt-notch));
+    width: calc(var(--evt-notch) * 2);
+    height: calc(var(--evt-notch) * 2);
+    border-radius: 50%;
+    border: 1px solid var(--ds-line);
+    background: var(--evt-ground);
+  }
+
+  .ds-evt-seam::before {
+    top: calc(-2 * var(--evt-notch) - 5px);
+    clip-path: inset(50% -1px -1px -1px);
+  }
+
+  .ds-evt-seam::after {
+    bottom: calc(-2 * var(--evt-notch) - 5px);
+    clip-path: inset(-1px -1px 50% -1px);
+  }
+
+  .ds-evt-body {
+    grid-area: body;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 22px 26px 22px 30px;
+  }
+
+  .ds-evt-title {
+    font-size: 1.1875rem;
+    line-height: 1.3;
+    text-wrap: balance;
+    color: var(--ds-ink);
+    transition: color 0.2s var(--ds-ease);
+  }
+
+  .ds-evt:hover .ds-evt-title {
+    color: var(--color-purple-700);
+  }
+
+  .ds-evt-when {
+    display: flex;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin-top: 8px;
+    font: 600 0.875rem/1.4 var(--ds-sans);
+    color: var(--ds-ink2);
+  }
+
+  .ds-evt-when svg {
+    color: var(--evt-gold);
+    flex: none;
+    align-self: center;
+  }
+
+  .ds-evt-sum {
+    margin-top: 10px;
+    max-width: 68ch;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--ds-muted);
+  }
+
+  .ds-evt-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: auto;
+    padding-top: 14px;
+    font-size: 0.8125rem;
+    color: var(--ds-muted);
+  }
+
+  .ds-evt-place {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .ds-evt-place svg {
+    color: var(--evt-gold);
+    flex: none;
+  }
+
+  .ds-evt-meta a {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* The cover fills the ticket's height beside the details, whatever its stored ratio: `MediaImage`
+     sets the ratio inline, so the override needs the `!important`. */
+  .ds-evt-pic {
+    grid-area: pic;
+    position: relative;
+    align-self: stretch;
+    min-height: 168px;
+    aspect-ratio: auto !important;
+    margin: 10px 10px 10px 0;
+    overflow: hidden;
+    border-radius: 12px;
+    pointer-events: none;
+  }
+
+  .ds-evt-pic::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in oklab, var(--gold-300) 60%, transparent);
+    pointer-events: none;
+  }
+
+  .ds-evt-pic img {
+    transition: transform 0.6s var(--ds-ease);
+  }
+
+  .ds-evt:hover .ds-evt-pic img {
+    transform: scale(1.04);
+  }
+
+  :root[data-theme="dark"] .ds-evt {
+    --evt-gold: var(--gold-300);
+    box-shadow: 0 24px 48px -34px rgb(0 0 0 / 0.8);
+  }
+
+  :root[data-theme="dark"] .ds-evt:hover .ds-evt-title {
+    color: var(--ds-lilac);
+  }
+
+  /* Phones and narrow columns: the cover becomes a banner across the top, the stub a band of dates
+     under it with the perforation running across, and the details take the full width. Everything
+     stays; only the arrangement changes. */
+  @media (max-width: 47.99rem) {
+    .ds-evt,
+    .ds-evt.has-pic {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "stub"
+        "body";
+    }
+
+    .ds-evt.has-pic {
+      grid-template-areas:
+        "pic"
+        "stub"
+        "body";
+    }
+
+    .ds-evt.has-pic .ds-evt-pic {
+      min-height: 0;
+      margin: 8px 8px 0;
+      aspect-ratio: 16 / 9 !important;
+    }
+
+    .ds-evt-stub {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 16px 22px;
+      border-radius: 17px 17px 0 0;
+    }
+
+    .ds-evt.has-pic .ds-evt-stub {
+      margin-top: 8px;
+      border-radius: 0;
+    }
+
+    .ds-evt-stub::before {
+      inset: 6px;
+      border-radius: 8px;
+    }
+
+    .ds-evt-day,
+    .ds-evt-day.is-long {
+      font-size: 1.5rem;
+    }
+
+    .ds-evt-rule {
+      width: 34px;
+      flex: none;
+    }
+
+    .ds-evt-seam {
+      justify-self: stretch;
+      align-self: end;
+      width: auto;
+      height: 2px;
+      margin: 0 calc(var(--evt-notch) + 4px) -1px;
+      background: radial-gradient(circle, var(--evt-gold-soft) 0 1px, transparent 1.4px) 0 0 / 7px 2px repeat-x;
+    }
+
+    .ds-evt-seam::before,
+    .ds-evt-seam::after {
+      top: calc(1px - var(--evt-notch));
+      bottom: auto;
+    }
+
+    .ds-evt-seam::before {
+      left: calc(-2 * var(--evt-notch) - 5px);
+      clip-path: inset(-1px -1px -1px 50%);
+    }
+
+    .ds-evt-seam::after {
+      left: auto;
+      right: calc(-2 * var(--evt-notch) - 5px);
+      clip-path: inset(-1px 50% -1px -1px);
+    }
+
+    .ds-evt-body {
+      padding: 18px 20px 20px;
+    }
+
+    .ds-evt-title {
+      font-size: 1.0625rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-evt,
+    .ds-evt-pic img,
+    .ds-evt-stub::after {
+      transition: none;
+    }
+
+    .ds-evt:hover,
+    .ds-evt:active {
+      transform: none;
+    }
+
+    .ds-evt:hover .ds-evt-pic img,
+    .ds-evt:hover .ds-evt-stub::after {
+      transform: none;
+    }
+  }
+
+  :root[data-reduced-motion="true"] .ds-evt,
+  :root[data-reduced-motion="true"] .ds-evt-pic img,
+  :root[data-reduced-motion="true"] .ds-evt-stub::after {
+    transition: none;
+  }
+
+  :root[data-reduced-motion="true"] .ds-evt:hover,
+  :root[data-reduced-motion="true"] .ds-evt:active,
+  :root[data-reduced-motion="true"] .ds-evt:hover .ds-evt-pic img,
+  :root[data-reduced-motion="true"] .ds-evt:hover .ds-evt-stub::after {
+    transform: none;
+  }
+}

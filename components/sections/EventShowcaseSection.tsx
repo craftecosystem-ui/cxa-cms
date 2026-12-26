@@ -28,7 +28,7 @@
 import Link from "next/link";
 import type { EventMode } from "@/lib/enums";
 import type { PageSection } from "@/lib/models";
-import { ArrowRight, CalendarDays, ExternalLink, Globe, MapPin, Video, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, CalendarDays, ExternalLink, Globe, MapPin, Video, type LucideIcon } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
@@ -38,12 +38,14 @@ import { EntityCard } from "@/components/site/EntityCard";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { dateFormat, fill, type DateFormat } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, messagesFor, type Messages } from "@/lib/i18n/messages";
 import { voiceOf, type Voice } from "@/lib/i18n/voice";
+import { shows } from "@/lib/media/fallback";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { pickShowcase, type EventRow, type ResolvedSectionData } from "@/lib/sections/resolve";
 import type { EventShowcaseSectionData } from "@/lib/sections/schema";
@@ -51,6 +53,7 @@ import { cn, truncateWords } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-href";
 import { boundaryDay, boundaryFormat } from "./event-boundary";
 import { EventBoundaryDate } from "./EventBoundaryDate";
+import "./event-ticket.css";
 
 export interface EventShowcaseSectionProps {
   /** The block's language: the page's when the block is translated, English otherwise. */
@@ -482,17 +485,13 @@ function EventGroup({
           </CardGrid>
         </div>
       ) : (
-        <ul
-          className={cn(
-            "divide-y divide-line-200 border-t border-line-200",
-            showTitle ? "mt-5" : undefined
-          )}
-        >
+        <ul className={cn("flex flex-col gap-5", showTitle ? "mt-5" : undefined)}>
           {events.map((event, index) => (
             <li key={event.id}>
               <Reveal delay={Math.min(index, 8) * 0.05}>
                 <EventListRow
                   event={event}
+                  resolved={resolved}
                   titleLevel={titleLevel}
                   allowRegistration={allowRegistration}
                   words={words}
@@ -546,11 +545,13 @@ function EventCard({
 
 function EventListRow({
   event,
+  resolved,
   titleLevel,
   allowRegistration,
   words
 }: {
   event: ShownEvent;
+  resolved: ResolvedSectionData | undefined;
   titleLevel: 3 | 4;
   allowRegistration: boolean;
   words: CardWords;
@@ -558,61 +559,70 @@ function EventListRow({
   const dates = describeDates(words.formats, event.startsAt, event.endsAt);
   const mode = MODE[event.mode];
   const registration = allowRegistration && event.isRegistrationOpen && event.registrationUrl?.trim();
+  const picture = coverPicture(event, resolved);
+  const hasPicture = shows(event.cover, picture);
+  const titleId = `event-ticket-${event.id}`;
+  const Title = titleLevel === 3 ? "h3" : "h4";
 
-  const titleLink = (
-    <Link
-      href={localizeHref(`/events/${event.slug}`, words.locale)}
-      className="display-title text-balance text-lg leading-snug transition-colors hover:text-purple-700"
-      {...event.voice}
-    >
-      {event.title}
-    </Link>
-  );
-
+  // The ticket. DOM order follows `EntityCard`: the cover, then the one overlay link, then the
+  // content, so the cover is part of the link's target and the registration link (lifted in
+  // event-ticket.css) still paints above it. The stub's dates are `aria-hidden` because the sentence
+  // under the title says the same dates in words and in a machine-readable `<time>`.
   return (
-    <div className="flex gap-5 py-5">
-      {/*
-        The date block. `aria-hidden` because the sentence beside the title says the same dates in
-        words and in a machine-readable `<time>`; announcing "6 dash 9 Aug 2026" as three loose
-        fragments first would be noise, not information.
-      */}
-      <div
-        aria-hidden="true"
-        className="flex w-20 shrink-0 flex-col items-center justify-center rounded-md border border-line-200 bg-surface-50 px-2 py-3 text-center"
-      >
-        <span
-          className={cn(
-            "display-title leading-none text-purple-700",
-            dates.block.top.length > 5 ? "text-base" : "text-2xl"
-          )}
-        >
-          {dates.block.top}
+    <article className={cn("ds-evt", hasPicture && "has-pic")}>
+      {hasPicture ? (
+        <MediaImage
+          media={event.cover}
+          picture={picture}
+          aspect="4 / 3"
+          sizes="(min-width: 768px) 360px, 100vw"
+          className="ds-evt-pic"
+        />
+      ) : null}
+
+      <Link
+        href={localizeHref(`/events/${event.slug}`, words.locale)}
+        aria-labelledby={titleId}
+        className="ds-evt-link"
+      />
+
+      <div aria-hidden="true" className="ds-evt-stub">
+        <span className={cn("ds-evt-day", dates.block.top.length > 5 && "is-long")}>{dates.block.top}</span>
+        <span className="ds-evt-mon">{dates.block.middle}</span>
+        <span className="ds-evt-rule">
+          <i />
         </span>
-        <span className="mt-1 text-xs font-semibold uppercase tracking-wide text-ink-700">
-          {dates.block.middle}
-        </span>
-        <span className="mt-0.5 text-xs tabular-nums text-ink-500">{dates.block.bottom}</span>
+        <span className="ds-evt-yr">{dates.block.bottom}</span>
       </div>
+      <span aria-hidden="true" className="ds-evt-seam" />
 
-      <div className="min-w-0 flex-1">
-        {titleLevel === 3 ? <h3>{titleLink}</h3> : <h4>{titleLink}</h4>}
+      <div className="ds-evt-body">
+        <Title id={titleId} className="display-title ds-evt-title" {...event.voice}>
+          {event.title}
+        </Title>
 
-        <p className="mt-1.5 text-sm text-ink-700">
+        <p className="ds-evt-when">
+          <CalendarDays aria-hidden="true" className="h-4 w-4" />
           <time dateTime={event.startsAt.toISOString()}>{dates.sentence}</time>
-          {dates.time ? <span className="tabular-nums"> · {dates.time}</span> : null}
+          {dates.time ? <span className="tabular-nums">· {dates.time}</span> : null}
         </p>
 
         {event.summary?.trim() ? (
-          <p className="prose-measure mt-2 text-sm leading-relaxed text-ink-500" {...event.voice}>
+          <p className="ds-evt-sum" {...event.voice}>
             {truncateWords(event.summary, 200)}
           </p>
         ) : null}
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-ink-500">
+        <div className="ds-evt-meta">
           <Badge tone={mode.tone} icon={mode.icon} size="sm">
             <span lang={words.modeLang(event.mode)}>{words.modes[event.mode]}</span>
           </Badge>
-          {event.venue ? <span {...words.names}>{event.venue}</span> : null}
+          {event.venue ? (
+            <span className="ds-evt-place">
+              <Building2 aria-hidden="true" className="h-3.5 w-3.5" />
+              <span {...words.names}>{event.venue}</span>
+            </span>
+          ) : null}
 
           {registration ? (
             <a
@@ -629,7 +639,7 @@ function EventListRow({
           ) : null}
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
