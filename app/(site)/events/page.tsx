@@ -209,8 +209,6 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
               action={localizeHref("/events", locale)}
               params={tag ? { tag } : {}}
               label={text.filters.label}
-              apply={listing.apply}
-              applyLang={lang("shared.listing.apply")}
               formatCount={count}
               className="ds-hero-tools"
               groups={[

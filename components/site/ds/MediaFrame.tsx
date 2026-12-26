@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { Frame, type FrameRatio } from "@/components/site/ds/Frame";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { shows } from "@/lib/media/fallback";
 import type { Picture } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
 
@@ -20,6 +21,7 @@ export interface MediaFrameProps {
 }
 
 export function MediaFrame({ media, picture, ratio, radius, credit, alt, sizes, priority, className }: MediaFrameProps) {
+  if (!shows(media, picture)) return null;
   return (
     <Frame ratio={ratio} radius={radius} credit={credit} className={className}>
       <div className="absolute inset-0">

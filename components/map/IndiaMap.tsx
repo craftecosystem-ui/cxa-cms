@@ -37,15 +37,15 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-import { memo, useId, useMemo, type ReactNode } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 
-import { layoutPins, type IndiaMapStrings, type MapPoint, type PlacedPin } from "@/components/map/layout";
+import { DEFAULT_MAP_WIDTH_PX, layoutPins, type IndiaMapStrings, type MapPoint, type PlacedPin } from "@/components/map/layout";
 import { MapHoverCard } from "@/components/map/MapHoverCard";
 import { indiaOutlinePath, unitsPerKilometre, VIEW_BOX } from "@/components/map/projection";
 import { DURATION, EASE_OUT, SPRING_PRESS, STAGGER } from "@/components/motion/constants";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
-import { kilometreParts } from "@/lib/i18n/format";
+import { formatCount, kilometreParts } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
@@ -206,20 +206,25 @@ export function IndiaMap({
   className = ""
 }: IndiaMapProps) {
   const reduce = useReducedMotionPreference();
-  const pins = useMemo(() => layoutPins(points, unitsPerKilometre()), [points]);
+  const frame = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(DEFAULT_MAP_WIDTH_PX);
+
+  useEffect(() => {
+    const element = frame.current;
+    if (!element || typeof ResizeObserver !== "function") return;
+    const measure = () => {
+      const measured = Math.round(element.offsetWidth / 10) * 10;
+      if (measured > 0) setWidth(measured);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const pins = useMemo(() => layoutPins(points, unitsPerKilometre(), width), [points, width]);
   const active = pins.find((pin) => pin.point.key === (hoveredKey ?? selectedKey)) ?? null;
   const delays = useMemo(() => bloomDelays(pins), [pins]);
-
-  /**
-   * THE SHARED NAME FOR A PLACE across the picture and the list beside it: `MapPlaceList` numbers
-   * its rows 1..N in the callers' order and the hover card prints the same number, so "the third
-   * one" means one thing in both views. Derived from `points`, not `pins` — the collision pass may
-   * reorder while it nudges.
-   */
-  const ordinals = useMemo(
-    () => new Map(points.map((point, index) => [point.key, index + 1])),
-    [points]
-  );
 
   // One id per mounted map, kept for parity with the source (a second map on a page must not
   // share defs with the first).
@@ -234,7 +239,7 @@ export function IndiaMap({
      * ⚠ NEVER GIVE IT AN `overflow`. The card is deliberately allowed to hang past the picture's
      * edges; a clipping container here would cut it off at exactly the pins nearest the coasts.
      */
-    <div className={cn("relative", className)}>
+    <div ref={frame} className={cn("relative", className)}>
       <motion.svg
         viewBox={`0 0 ${VIEW_BOX.width} ${VIEW_BOX.height}`}
         className="h-auto w-full max-w-full"
@@ -283,6 +288,7 @@ export function IndiaMap({
                   y2={pin.y}
                   className="stroke-purple-400"
                   strokeWidth={1.2}
+                  vectorEffect="non-scaling-stroke"
                 />
                 <circle cx={pin.anchorX} cy={pin.anchorY} r={2} className="fill-purple-500" />
               </g>
@@ -296,6 +302,7 @@ export function IndiaMap({
             isActive={pin.point.key === selectedKey || pin.point.key === hoveredKey}
             delay={delays.get(pin.point.key) ?? 0}
             reduce={reduce}
+            locale={locale}
             onSelect={onSelect}
             onHover={onHover}
           />
@@ -311,7 +318,6 @@ export function IndiaMap({
           <MapHoverCard
             key={active.point.key}
             pin={active}
-            ordinal={ordinals.get(active.point.key)}
             reduce={reduce}
             strings={strings}
             locale={locale}
@@ -351,6 +357,7 @@ function Pin({
   isActive,
   delay,
   reduce,
+  locale,
   onSelect,
   onHover
 }: {
@@ -359,6 +366,7 @@ function Pin({
   /** Seconds to wait after the map enters view. From `bloomDelays`. */
   delay: number;
   reduce: boolean;
+  locale: Locale;
   onSelect?: (key: string) => void;
   onHover?: (key: string | null) => void;
 }) {
@@ -376,30 +384,29 @@ function Pin({
         // by AT but still in the tab order — the worst of both. The list beside the map is the
         // keyboard path, and focusing a row lights this pin and opens its card.
         className="cursor-pointer"
+        data-pin={point.key}
         onClick={() => onSelect?.(point.key)}
         onPointerEnter={() => onHover?.(point.key)}
         onPointerLeave={() => onHover?.(null)}
       >
         {/* An invisible target a little larger than the mark, so a small pin is not a small hit area.
             Centred on the origin like everything else here — see the header. */}
-        <circle r={radius + 8} fill="transparent" />
+        <circle r={pin.hitRadius} fill="transparent" />
 
         <circle
           r={radius}
-          className={`fill-purple-700 stroke-white ${isActive ? "opacity-100" : "opacity-90"}`}
-          strokeWidth={2}
+          className={isActive ? "fill-purple-900 stroke-gold-400" : "fill-purple-700 stroke-white"}
+          strokeWidth={isActive ? 2.5 : 1.5}
+          vectorEffect="non-scaling-stroke"
         />
 
-        {/* The count belongs ON the pin, on EVERY pin — it is what stops a place holding nine crafts
-            reading exactly like a place holding one. Size follows the digits so "12" fits and "1"
-            does not rattle. */}
         <text
           textAnchor="middle"
           dominantBaseline="central"
-          fontSize={radius * (point.total >= 100 ? 0.72 : point.total >= 10 ? 0.9 : 1.05)}
-          className="pointer-events-none fill-white font-display font-bold"
+          fontSize={pin.fontSize}
+          className="pointer-events-none fill-white font-display font-bold tabular-nums"
         >
-          {point.total}
+          {formatCount(locale, pin.ordinal)}
         </text>
       </motion.g>
     </g>

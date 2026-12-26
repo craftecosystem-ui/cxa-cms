@@ -53,7 +53,7 @@ const EXPLORER_PATH = "/craft-explorer";
 /** How many region links the preview shows before it says how many it is not showing. */
 const MAX_REGION_LINKS = 8;
 
-/** Complete literal class strings, matching the chips in components/site/FilterBar.tsx. */
+/** Complete literal class strings. */
 const CHIP_BASE =
   "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition";
 const CHIP_OFF =

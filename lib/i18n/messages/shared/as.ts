@@ -198,6 +198,7 @@ export const as: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count}টা কাৰুশিল্প", other: "{count}টা কাৰুশিল্প" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", ইয়াৰ ভিতৰত {name}",
     contactSheet: "কণ্টেক্ট শ্বীট: {title}"
   },
@@ -213,7 +214,7 @@ export const as: Translation<typeof en> = {
     cannotPlay: "এই ভিডিঅ’টো এই ব্ৰাউজাৰত চলাব নোৱাৰি।",
     downloadInstead: "তাৰ সলনি ফাইলটো ডাউনলোড কৰক",
     speed: "গতি",
-    normalSpeed: "সাধাৰণ",
+    rate: "{rate}×",
     openFile: "ভিডিঅ’ ফাইলটো খোলক",
     docked: "এই ভিডিঅ’টো স্ক্ৰীনৰ চুকত চলি আছে। ইয়াক পুনৰ ইয়ালৈ আনিবলৈ স্ক্ৰ’ল কৰি এই ঠাইলৈ উভতি আহক।"
   },
@@ -247,7 +248,6 @@ export const as: Translation<typeof en> = {
     more: "+আৰু {count}টা"
   },
   listing: {
-    apply: "প্ৰয়োগ কৰক",
     pages: "পৃষ্ঠা",
     previous: "পূৰ্ববৰ্তী",
     next: "পৰৱৰ্তী",

@@ -279,14 +279,17 @@ interface ExtrasContext {
 const EXTRAS: Partial<Record<SectionType, (context: ExtrasContext) => object>> = {
   // The hero is a client component, so it is handed its words rather than reading them; English needs none.
   // The story's words travel only with the hero that invites to it.
-  HERO: ({ resolved, locale, data, home }) => {
-    const loom = home ? { loom: true } : {};
-    if (locale === DEFAULT_LOCALE) return { resolved, ...loom };
+  HERO: ({ resolved, locale, data }) => {
+    const page = isRtl(getFrameLocale()) ? { pageDir: "rtl" as const } : {};
+    if (locale === DEFAULT_LOCALE) return { resolved, ...page };
     const messages = messagesFor(locale);
     const story = (data as Partial<SectionPayloads["HERO"]>).showStory ? { story: messages.home.story } : {};
-    return { resolved, ...loom, strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story } };
+    return { resolved, ...page, strings: { ...messages.shared.hero, sheets: messages.shared.sheets, ...story } };
   },
-  STORY_SCROLL: ({ resolved, home }) => (home ? { resolved, kolam: true } : { resolved }),
+  STORY_SCROLL: ({ resolved, home }) => {
+    const page = isRtl(getFrameLocale()) ? { pageDir: "rtl" as const } : {};
+    return home ? { resolved, kolam: true, ...page } : { resolved, ...page };
+  },
   // A server component, but this module is also the studio icon picker's, so its words are handed in.
   FEATURE_GRID: ({ resolved, locale }) =>
     locale === DEFAULT_LOCALE
@@ -410,8 +413,30 @@ export interface SkinnedBlock {
 
 export type SectionSkin = (blocks: readonly SkinBlock[]) => SkinnedBlock[];
 
-export function blockFrame(block: SkinBlock): { lang?: "en"; dir?: "ltr"; "data-lang-frame"?: "" } {
-  return block.english ? { lang: "en", dir: isRtl(getFrameLocale()) ? "ltr" : undefined, "data-lang-frame": "" } : {};
+const MIRRORED_IN_ENGLISH: ReadonlySet<SectionType> = new Set<SectionType>([
+  "HERO",
+  "STORY_SCROLL",
+  "STATS",
+  "PLATFORM_PILLARS",
+  "PARALLAX_BANNER",
+  "FEATURE_GRID",
+  "RESEARCH_SHOWCASE",
+  "PROJECT_SHOWCASE",
+  "NEWS_SHOWCASE",
+  "EVENT_SHOWCASE",
+  "PARTNER_LOGOS",
+  "CTA"
+]);
+
+function mirroredInEnglish(section: PageSection): boolean {
+  if (MIRRORED_IN_ENGLISH.has(section.type)) return true;
+  if (section.type !== "HORIZONTAL_RAIL") return false;
+  const data = section.data as { presentation?: unknown } | null;
+  return Boolean(data && typeof data === "object" && data.presentation === "arc");
+}
+
+export function blockFrame(block: SkinBlock): { lang?: "en"; dir?: "rtl"; "data-lang-frame"?: "" } {
+  return block.english ? { lang: "en", dir: isRtl(getFrameLocale()) ? "rtl" : undefined, "data-lang-frame": "" } : {};
 }
 
 export function blockAnchor(block: SkinBlock): { id?: string; "data-anchor"?: "" } {
@@ -455,7 +480,7 @@ export async function SectionRenderer({ sections, resolved, skin, home = false }
   // The address's language, which a block shown in English sits inside: on a right-to-left page it is
   // set left to right within its `lang="en"` frame.
   const frameLocale = getFrameLocale();
-  const frameDir = isRtl(frameLocale) ? "ltr" : undefined;
+  const rtlFrame = isRtl(frameLocale);
 
   const prepared = ordered.flatMap((section): SkinBlock[] => {
     const plan = localized?.get(section.id);
@@ -465,7 +490,12 @@ export async function SectionRenderer({ sections, resolved, skin, home = false }
     if (translated === null) return [];
     const rendered =
       plan && !plan.translated ? (
-        <div lang="en" dir={frameDir} data-lang-frame="" className="contents">
+        <div
+          lang="en"
+          dir={rtlFrame ? (mirroredInEnglish(section) ? "rtl" : "ltr") : undefined}
+          data-lang-frame=""
+          className="contents"
+        >
           {translated}
         </div>
       ) : (

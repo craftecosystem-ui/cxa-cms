@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { loadTranslations, translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { pictureIn, pictureSources, picturesIn } from "@/lib/i18n/lines";
+import { coverOr, galleryCover } from "@/lib/media/fallback";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type Picture, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_IMAGE } from "@/lib/media/select";
@@ -18,7 +19,17 @@ export const projectCardSelect = db.orm.public.Project.fragment((projects) =>
   projects
     .select("id", "slug", "title", "tagline", "summary", "state", "startedOn", "coverId", "coverScreens")
     .include("cover", (cover) => cover.with(MEDIA_IMAGE))
-    .include("researchArea", (area) => area.select("id", "slug", "title", "summary"))
+    .include("researchArea", (area) =>
+      area.select("id", "slug", "title", "summary", "coverId", "coverScreens").include("cover", (cover) => cover.with(MEDIA_IMAGE))
+    )
+    .include("media", (media) =>
+      media
+        .where((row) => row.asset.some({ kind: "IMAGE", deletedAt: null }))
+        .orderBy([(row) => row.position.asc(), (row) => row.assetId.asc()])
+        .limit(1)
+        .select("assetId", "assetScreens")
+        .include("asset", (asset) => asset.with(MEDIA_IMAGE))
+    )
     .include("members", (members) =>
       members
         .where((member) => member.person.some({ ...liveStatusWhere(), isVisible: true }))
@@ -49,7 +60,8 @@ function framingOf(value: JsonValue | null | undefined): ScreenFraming | null {
   return (value ?? null) as unknown as ScreenFraming | null;
 }
 
-export async function projectCards(locale: Locale, rows: readonly ProjectCardRow[]): Promise<ProjectCardData[]> {
+export async function projectCards(locale: Locale, records: readonly ProjectCardRow[]): Promise<ProjectCardData[]> {
+  const rows = records.map((row) => coverOr(row, galleryCover(row.media), row.researchArea));
   const areaRows = rows.flatMap((row) => (row.researchArea ? [row.researchArea] : []));
   const framings = rows.map((row) => framingOf(row.coverScreens));
   const [projects, areas, framingMedia, pictures] = await Promise.all([

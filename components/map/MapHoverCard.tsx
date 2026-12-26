@@ -39,7 +39,7 @@ import type { IndiaMapStrings, PlacedPin } from "@/components/map/layout";
 import { VIEW_BOX } from "@/components/map/projection";
 import { scaleIn } from "@/components/motion/variants";
 import { fillNodes } from "@/components/site/text-nodes";
-import { fill, plural } from "@/lib/i18n/format";
+import { fill, formatCount, plural } from "@/lib/i18n/format";
 import { isRtl, type Locale } from "@/lib/i18n/locales";
 
 /**
@@ -73,8 +73,6 @@ function percent(value: number, span: number): string {
 
 export interface MapHoverCardProps {
   pin: PlacedPin;
-  /** The number this place carries in the list beside the map. See `IndiaMap`'s `ordinals`. */
-  ordinal?: number;
   reduce: boolean;
   strings: IndiaMapStrings;
   locale: Locale;
@@ -85,7 +83,7 @@ function sheetName(strings: IndiaMapStrings, title: string): string {
   return strings.sheets[title] ?? title;
 }
 
-export function MapHoverCard({ pin, ordinal, reduce, strings, locale }: MapHoverCardProps) {
+export function MapHoverCard({ pin, reduce, strings, locale }: MapHoverCardProps) {
   const { point } = pin;
   const above = pin.y > VIEW_BOX.height * FLIP_AT;
 
@@ -150,9 +148,7 @@ export function MapHoverCard({ pin, ordinal, reduce, strings, locale }: MapHover
       {/* The ordinal leads, exactly as the old SVG label did, so "3 · Kachchh" still means one thing
           in the picture and in the list. */}
       <p dir={reading} className={craft ? "mt-1 text-xs text-ink-500" : "text-xs text-ink-500"}>
-        {ordinal ? (
-          <span className="font-display font-bold tabular-nums text-purple-700">{ordinal} · </span>
-        ) : null}
+        <span className="font-display font-bold tabular-nums text-purple-700">{formatCount(locale, pin.ordinal)} · </span>
         {point.lang ? <span lang={point.lang}>{point.name}</span> : point.name} ·{" "}
         <span className="tabular-nums">{plural(locale, strings.crafts, point.total)}</span>
       </p>

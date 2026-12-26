@@ -4,11 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { AuthorNames, type AuthorName } from "@/components/site/ds/AuthorNames";
+import { MediaImage } from "@/components/ui/MediaImage";
 import type { PublicationKind } from "@/lib/enums";
 import { fill } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages } from "@/lib/i18n/messages";
 import { voiceOf } from "@/lib/i18n/voice";
+import { shows } from "@/lib/media/fallback";
+import type { Picture } from "@/lib/media/screens";
+import type { MediaLike } from "@/lib/media/url";
 
 
 const COVER_TONE: Record<PublicationKind, "" | "is-gold" | "is-earth"> = {
@@ -40,6 +44,7 @@ export interface PublicationRowData {
   area: { slug: string; title: string; english: boolean } | null;
   external: { href: string; doi: boolean } | null;
   pdf: { href: string } | null;
+  cover: { media: MediaLike; picture: Picture | null } | null;
 }
 
 export function PublicationRow({ row, locale, headingLevel = 3 }: { row: PublicationRowData; locale: Locale; headingLevel?: 2 | 3 }) {
@@ -50,14 +55,20 @@ export function PublicationRow({ row, locale, headingLevel = 3 }: { row: Publica
   const kind = text.kinds[row.kind];
   const kindLang = lang(`publications.kinds.${row.kind}`);
   const tone = COVER_TONE[row.kind];
-  const crest = tone === "is-gold" ? CREST_DARK : CREST_LIGHT;
+  const photo = row.cover && shows(row.cover.media, row.cover.picture) ? row.cover : null;
+  const crest = tone === "is-gold" && !photo ? CREST_DARK : CREST_LIGHT;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const href = localizeHref(`/publications/${row.slug}`, locale);
 
   return (
     <article className="ds-pubx has-cover">
       <div className="ds-pub-cover" aria-hidden="true">
-        <div className={`ds-tcover ${tone}`.trim()}>
+        <div className={`ds-tcover ${tone}${photo ? " has-photo" : ""}`.trim()}>
+          {photo ? (
+            <span className="ds-tc-photo">
+              <MediaImage media={photo.media} picture={photo.picture} sizes="120px" aspect="none" rounded="none" alt="" className="h-full w-full" />
+            </span>
+          ) : null}
           <span className="ds-eyebrow is-plain" lang={kindLang}>
             {kind}
           </span>

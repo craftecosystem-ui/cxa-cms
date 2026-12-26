@@ -198,6 +198,7 @@ export const ta: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} கைவினை", other: "{count} கைவினைகள்" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", {name} உட்பட",
     contactSheet: "சிறுபடத் தாள்: {title}"
   },
@@ -213,7 +214,7 @@ export const ta: Translation<typeof en> = {
     cannotPlay: "இந்தக் காணொளியை இந்த உலாவியில் இயக்க முடியாது.",
     downloadInstead: "அதற்குப் பதிலாகக் கோப்பைப் பதிவிறக்குக",
     speed: "வேகம்",
-    normalSpeed: "இயல்பு",
+    rate: "{rate}×",
     openFile: "காணொளிக் கோப்பைத் திறக்க",
     docked: "இந்தக் காணொளி திரையின் மூலையில் இயங்குகிறது. இதை மீண்டும் இங்கே கொண்டுவர, இந்த இடத்துக்குத் திரும்ப உருட்டுங்கள்."
   },
@@ -247,7 +248,6 @@ export const ta: Translation<typeof en> = {
     more: "+{count} மேலும்"
   },
   listing: {
-    apply: "பயன்படுத்துக",
     pages: "பக்கங்கள்",
     previous: "முந்தையது",
     next: "அடுத்தது",

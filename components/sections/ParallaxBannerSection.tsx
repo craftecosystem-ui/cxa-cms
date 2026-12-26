@@ -120,9 +120,9 @@ const NO_SCRIM_TEXT_SHADOW = "[text-shadow:0_2px_14px_rgba(0,0,0,0.55)]";
 
 /** The words' own column. Complete literal strings, one per alignment (contract §5). */
 const ALIGN_CLASS: Record<BannerAlign, string> = {
-  left: "items-start text-left",
+  left: "items-start text-start",
   center: "mx-auto items-center text-center",
-  right: "ml-auto items-end text-right"
+  right: "ms-auto items-end text-end"
 };
 
 export function ParallaxBannerSection({

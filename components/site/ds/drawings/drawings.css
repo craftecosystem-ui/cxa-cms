@@ -2,7 +2,7 @@
   .ds-drw {
     --w: var(--ds-ink);
     --g: var(--ds-gold);
-    --g2: var(--ds-gold2);
+    --g2: var(--gold-200);
     --l: var(--ds-lav);
     --l2: var(--ds-lilac);
     --m: var(--ds-night-field);

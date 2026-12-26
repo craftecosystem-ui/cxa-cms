@@ -121,38 +121,8 @@ export const ur: Translation<typeof en> = {
       "پہلی {shown} دستکاریاں یہیں ختم ہوتی ہیں۔ کل {total} میل کھاتی ہیں؛ باقی تک پہنچنے کے لیے فلٹر یا دور کو محدود کریں۔",
     complete: "اس انتخاب کی تمام دستکاریاں یہی ہیں۔"
   },
-  filters: {
-    section: "ذخیرے کو محدود کریں",
-    bar: "دستکاری کے فلٹر",
-    searchLabel: "دستکاری کے ذخیرے میں تلاش کریں",
-    searchPlaceholder: "کوئی دستکاری، مواد، مقام…",
-    region: "علاقہ",
-    regionAll: "تمام علاقے",
-    school: "اسلوب",
-    schoolAll: "تمام اسالیب",
-    material: "مواد",
-    materialAll: "کوئی بھی مواد",
-    technique: "تکنیک",
-    techniqueAll: "کوئی بھی تکنیک",
-    missingNames: {
-      region: "علاقہ",
-      school: "اسلوب",
-      material: "مواد",
-      technique: "تکنیک"
-    },
-    missing: {
-      one: "کسی بھی شائع شدہ دستکاری کے لیے ابھی تک {list} درج نہیں ہے، اس لیے یہ فلٹر نہیں دکھایا گیا ہے۔",
-      other: "کسی بھی شائع شدہ دستکاری کے لیے ابھی تک {list} درج نہیں ہے، اس لیے یہ فلٹر نہیں دکھائے گئے ہیں۔"
-    }
-  },
   filterBar: {
-    label: "فلٹر",
-    selectAll: "تمام {label}",
-    chipsAll: "تمام",
-    active: "لاگو فلٹر",
-    remove: "— یہ فلٹر ہٹائیں",
-    clearAll: "سب ہٹائیں",
-    loading: "فلٹر لوڈ ہو رہے ہیں…"
+    remove: "— یہ فلٹر ہٹائیں"
   },
   timeline: {
     heading: "دور",

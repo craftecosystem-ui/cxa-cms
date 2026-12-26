@@ -198,6 +198,7 @@ export const doi: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} शिल्प", other: "{count} शिल्प" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", जिंदे च {name} बी ऐ",
     contactSheet: "कॉन्टैक्ट शीट: {title}"
   },
@@ -213,7 +214,7 @@ export const doi: Translation<typeof en> = {
     cannotPlay: "एह् वीडियो इस ब्राउजर च नेईं चली सकदा।",
     downloadInstead: "इसदी बजाए फाइल डाउनलोड करो",
     speed: "रफ्तार",
-    normalSpeed: "आम",
+    rate: "{rate}×",
     openFile: "वीडियो फाइल खोह्‌लो",
     docked: "एह् वीडियो स्क्रीन दे कोने च चला करदा ऐ। इसगी फ्ही इत्थै आह्नने लेई स्क्रोल करियै इस थां पर परतोई आओ।"
   },
@@ -247,7 +248,6 @@ export const doi: Translation<typeof en> = {
     more: "+{count} होर"
   },
   listing: {
-    apply: "लागू करो",
     pages: "सफे",
     previous: "पिछला",
     next: "अगला",

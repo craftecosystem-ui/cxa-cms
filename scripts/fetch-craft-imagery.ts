@@ -112,6 +112,7 @@ interface Subject {
    * never a way to bypass the rules.
    */
   file?: string;
+  minWidth?: number;
 }
 
 /**
@@ -149,7 +150,11 @@ const SUBJECTS: readonly Subject[] = [
   { slug: "handloom", title: "Handloom weaving", region: "Kanchipuram, Tamil Nadu", query: "handloom weaving India", orientation: "landscape", file: "File:Complicated hand-loom for silk weaving, Kanchipuram, Tamil Nadu.jpg" },
   { slug: "khurja-pottery", title: "Khurja glazed pottery", region: "Khurja, Uttar Pradesh", query: "Khurja pottery potter", orientation: "landscape", file: "File:Khurja Pottery.jpg" },
   { slug: "papier-mache", title: "Papier-mâché pen box", region: "Kashmir", query: "papier mache Kashmir box painted", orientation: "any", file: "File:Pen Box (qalamdan) LACMA M.89.160a-b.jpg" },
-  { slug: "wood-carving", title: "Wood carving", region: "Odisha", query: "wood carving India craft", orientation: "landscape", file: "File:Woodcarving in the Odisha Crafts Museum 02.jpg" }
+  { slug: "wood-carving", title: "Wood carving", region: "Odisha", query: "wood carving India craft", orientation: "landscape", file: "File:Woodcarving in the Odisha Crafts Museum 02.jpg" },
+  { slug: "mahabalipuram-sculpture", title: "Granite sculpture workshop", region: "Mahabalipuram, Tamil Nadu", query: "Mahabalipuram sculpture shop", orientation: "landscape", file: "File:Narainii - sculpture-making shop.jpg" },
+  { slug: "krishnanagar-clay", title: "Krishnanagar clay models", region: "Ghurni, Krishnanagar, West Bengal", query: "Krishnanagar clay models", orientation: "landscape", file: "File:Krishnanagar Clay Models.jpg", minWidth: 1000 },
+  { slug: "nartiang-monoliths", title: "Nartiang monoliths", region: "West Jaintia Hills, Meghalaya", query: "Nartiang monoliths", orientation: "landscape", file: "File:Monolith memorials under shady trees.jpg" },
+  { slug: "harappan-carnelian", title: "Harappan carnelian beads", region: "Indus workshops, found at Ur", query: "Harappan carnelian beads", orientation: "portrait", file: "File:Harappan carnelian beads - Ur cemetery.jpg" }
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -286,7 +291,7 @@ async function searchCommons(subject: Subject): Promise<Candidate[]> {
 
     if (!thumbUrl || !info.descriptionurl) continue;
     if (!ACCEPTABLE_LICENCES.has(licence)) continue;
-    if (width < MIN_SOURCE_WIDTH) continue;
+    if (width < (subject.minWidth ?? MIN_SOURCE_WIDTH)) continue;
 
     // An SVG or a PNG diagram is not a photograph. `filetype:bitmap` already excludes SVG; this
     // excludes the scanned line drawings that come back for painting terms.

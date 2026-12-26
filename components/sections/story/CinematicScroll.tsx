@@ -481,9 +481,10 @@ export interface CinematicScrollProps {
   /** The block's language: the page's when the block is translated, English otherwise. */
   locale?: Locale;
   kolam?: boolean;
+  pageDir?: "rtl";
 }
 
-export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = false }: CinematicScrollProps) {
+export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = false, pageDir }: CinematicScrollProps) {
   const { story, orb } = messagesFor(locale).home;
   const KNOWING = story.knowing;
   const TRANSMISSION = story.transmission;
@@ -499,7 +500,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
   const CONVERGING = CONVERGING_SEATS.map((entry, index) => ({ ...entry, word: story.converging[index] ?? "" }));
   const english = locale === DEFAULT_LOCALE ? undefined : "en";
   /** The two widgets below that place by left offsets read left to right on a right-to-left page too. */
-  const physical = isRtl(locale) ? { dir: "ltr" as const } : {};
+  const physical = isRtl(locale) || pageDir === "rtl" ? { dir: "ltr" as const } : {};
   const reading = isRtl(locale) ? { dir: "rtl" as const } : {};
   /*
    * Movement I's vitrine. Two plates, resolved from the row and then from `CINE_PLATES` — see that
@@ -1182,7 +1183,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                   background: `radial-gradient(closest-side, ${NATURAL_DYES.lac.color.replace(")", " / 0.16)")}, transparent 70%)`
                 }}
               />
-              <div aria-hidden="true" className="absolute inset-0 hidden lg:block">
+              <div aria-hidden="true" {...physical} className="absolute inset-0 hidden lg:block">
                 {CONVERGING.map((entry) => (
                   <span
                     key={entry.word}

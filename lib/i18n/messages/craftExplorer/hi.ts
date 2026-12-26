@@ -121,38 +121,8 @@ export const hi: Translation<typeof en> = {
       "पहले {shown} शिल्प यहीं समाप्त होते हैं। कुल {total} मेल खाते हैं; बाकी तक पहुँचने के लिए फ़िल्टर या काल को सीमित करें।",
     complete: "इस चयन के सभी शिल्प यही हैं।"
   },
-  filters: {
-    section: "संग्रह को सीमित करें",
-    bar: "शिल्प फ़िल्टर",
-    searchLabel: "शिल्प संग्रह में खोजें",
-    searchPlaceholder: "कोई शिल्प, सामग्री, स्थान…",
-    region: "क्षेत्र",
-    regionAll: "सभी क्षेत्र",
-    school: "शैली",
-    schoolAll: "सभी शैलियाँ",
-    material: "सामग्री",
-    materialAll: "कोई भी सामग्री",
-    technique: "तकनीक",
-    techniqueAll: "कोई भी तकनीक",
-    missingNames: {
-      region: "क्षेत्र",
-      school: "शैली",
-      material: "सामग्री",
-      technique: "तकनीक"
-    },
-    missing: {
-      one: "किसी भी प्रकाशित शिल्प के लिए अभी तक {list} दर्ज नहीं है, इसलिए यह फ़िल्टर नहीं दिखाया गया है।",
-      other: "किसी भी प्रकाशित शिल्प के लिए अभी तक {list} दर्ज नहीं है, इसलिए ये फ़िल्टर नहीं दिखाए गए हैं।"
-    }
-  },
   filterBar: {
-    label: "फ़िल्टर",
-    selectAll: "सभी {label}",
-    chipsAll: "सभी",
-    active: "लागू फ़िल्टर",
-    remove: "— यह फ़िल्टर हटाएँ",
-    clearAll: "सभी हटाएँ",
-    loading: "फ़िल्टर लोड हो रहे हैं…"
+    remove: "— यह फ़िल्टर हटाएँ"
   },
   timeline: {
     heading: "काल",

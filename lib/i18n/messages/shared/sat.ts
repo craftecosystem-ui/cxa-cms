@@ -210,6 +210,7 @@ export const sat: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} ᱠᱟᱹᱨᱤ", two: "{count} ᱠᱟᱹᱨᱤ", other: "{count} ᱠᱟᱹᱨᱤ" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", {name} ᱥᱟᱶ",
     contactSheet: "ᱪᱤᱛᱟᱹᱨ ᱥᱟᱠᱟᱢ: {title}"
   },
@@ -225,7 +226,7 @@ export const sat: Translation<typeof en> = {
     cannotPlay: "ᱱᱚᱣᱟ ᱵᱷᱤᱰᱤᱭᱳ ᱫᱚ ᱱᱚᱣᱟ ᱵᱨᱟᱣᱡᱚᱨ ᱨᱮ ᱵᱟᱝ ᱪᱟᱹᱞᱩᱜᱼᱟ᱾",
     downloadInstead: "ᱚᱱᱟ ᱵᱚᱫᱚᱞ ᱨᱮ ᱨᱮᱫ ᱟᱹᱛᱩᱨᱟᱬᱜᱚ ᱢᱮ",
     speed: "ᱥᱯᱤᱰ",
-    normalSpeed: "ᱥᱟᱫᱷᱟᱨᱚᱱ",
+    rate: "{rate}×",
     openFile: "ᱵᱷᱤᱰᱤᱭᱳ ᱨᱮᱫ ᱡᱷᱤᱡᱽ ᱢᱮ",
     docked: "ᱱᱚᱣᱟ ᱵᱷᱤᱰᱤᱭᱳ ᱫᱚ ᱥᱠᱨᱤᱱ ᱨᱮᱭᱟᱜ ᱠᱚᱱᱟ ᱨᱮ ᱪᱟᱹᱞᱩ ᱠᱟᱱᱟ᱾ ᱫᱚᱦᱲᱟ ᱱᱚᱸᱰᱮ ᱟᱹᱜᱩ ᱞᱟᱹᱜᱤᱫ ᱥᱠᱨᱚᱞ ᱠᱟᱛᱮ ᱚᱱᱟ ᱴᱷᱮᱱ ᱨᱩᱣᱟᱹᱲ " +
     "ᱢᱮ᱾"
@@ -260,7 +261,6 @@ export const sat: Translation<typeof en> = {
     more: "+{count} ᱟᱨᱦᱚᱸ"
   },
   listing: {
-    apply: "ᱞᱟᱹᱜᱩ ᱢᱮ",
     pages: "ᱥᱟᱦᱴᱟᱠᱚ",
     previous: "ᱞᱟᱦᱟᱛᱮᱱᱟᱜ",
     next: "ᱛᱟᱭᱚᱢᱛᱮᱱᱟᱜ",

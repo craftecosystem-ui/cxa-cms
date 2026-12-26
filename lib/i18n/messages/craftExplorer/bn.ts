@@ -121,38 +121,8 @@ export const bn: Translation<typeof en> = {
       "প্রথম {shown}টি কারুশিল্প এখানেই শেষ। মোট {total}টি মেলে; বাকিগুলি দেখতে ফিল্টার বা সময়কাল ছোট করে আনুন।",
     complete: "এই নির্বাচনের সব কারুশিল্প এখানেই।"
   },
-  filters: {
-    section: "সংগ্রহটি ছোট করে আনুন",
-    bar: "কারুশিল্পের ফিল্টার",
-    searchLabel: "কারুশিল্প সংগ্রহে খুঁজুন",
-    searchPlaceholder: "কোনও কারুশিল্প, উপকরণ, স্থান…",
-    region: "অঞ্চল",
-    regionAll: "সব অঞ্চল",
-    school: "শৈলী",
-    schoolAll: "সব শৈলী",
-    material: "উপকরণ",
-    materialAll: "যে কোনওউপকরণ",
-    technique: "কৌশল",
-    techniqueAll: "যে কোনওকৌশল",
-    missingNames: {
-      region: "অঞ্চল",
-      school: "শৈলী",
-      material: "উপকরণ",
-      technique: "কৌশল"
-    },
-    missing: {
-      one: "কোনও প্রকাশিত কারুশিল্পের জন্য এখনও {list} নথিভুক্ত হয়নি, তাই এই ফিল্টারটি দেখানো হচ্ছে না।",
-      other: "কোনও প্রকাশিত কারুশিল্পের জন্য এখনও {list} নথিভুক্ত হয়নি, তাই এই ফিল্টারগুলি দেখানো হচ্ছে না।"
-    }
-  },
   filterBar: {
-    label: "ফিল্টার",
-    selectAll: "সব {label}",
-    chipsAll: "সব",
-    active: "প্রয়োগ করা ফিল্টার",
-    remove: "— এই ফিল্টারটি সরান",
-    clearAll: "সব সরান",
-    loading: "ফিল্টার লোড হচ্ছে…"
+    remove: "— এই ফিল্টারটি সরান"
   },
   timeline: {
     heading: "সময়কাল",

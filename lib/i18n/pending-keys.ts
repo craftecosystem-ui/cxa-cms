@@ -64,5 +64,7 @@ export const PENDING_KEYS: readonly MessageKey[] = [
   "shared.craftImages.wood-carving.title",
   "shared.craftImages.wood-carving.region",
   "shared.craftImages.zardozi.title",
-  "shared.craftImages.zardozi.region"
+  "shared.craftImages.zardozi.region",
+  "research.network.introAreas",
+  "research.network.ringLabelTeam"
 ];

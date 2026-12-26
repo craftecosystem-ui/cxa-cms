@@ -198,6 +198,7 @@ export const gu: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} હસ્તકલા", other: "{count} હસ્તકલાઓ" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", જેમાં {name} પણ છે",
     contactSheet: "કોન્ટેક્ટ શીટ: {title}"
   },
@@ -213,7 +214,7 @@ export const gu: Translation<typeof en> = {
     cannotPlay: "આ વીડિયો આ બ્રાઉઝરમાં ચાલી શકતો નથી.",
     downloadInstead: "તેના બદલે ફાઇલ ડાઉનલોડ કરો",
     speed: "ઝડપ",
-    normalSpeed: "સામાન્ય",
+    rate: "{rate}×",
     openFile: "વીડિયો ફાઇલ ખોલો",
     docked: "આ વીડિયો સ્ક્રીનના ખૂણામાં ચાલી રહ્યો છે. તેને ફરી અહીં લાવવા માટે સ્ક્રોલ કરીને આ સ્થાને પાછા આવો."
   },
@@ -247,7 +248,6 @@ export const gu: Translation<typeof en> = {
     more: "+{count} વધુ"
   },
   listing: {
-    apply: "લાગુ કરો",
     pages: "પૃષ્ઠો",
     previous: "પાછલું",
     next: "આગળનું",

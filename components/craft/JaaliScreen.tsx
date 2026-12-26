@@ -50,7 +50,6 @@ import "@/app/craft-tapestry.css";
 
 import { useId, useMemo } from "react";
 
-import { LOOM, loomRuns } from "@/components/craft/loom";
 import { jaaliTile, NATURAL_DYES } from "@/components/craft/motifs";
 import { useReducedMotionPreference } from "@/components/motion/useReducedMotionPreference";
 import { cn } from "@/lib/utils";
@@ -84,7 +83,6 @@ export interface JaaliScreenProps {
    * background tab. Phase-preserving, so it is safe to flip as often as visibility changes.
    */
   paused?: boolean;
-  weave?: "stone" | "loom";
 }
 
 export function JaaliScreen({
@@ -92,8 +90,7 @@ export function JaaliScreen({
   pitch = 24,
   stoneShare = 0.2,
   shimmer = true,
-  paused = false,
-  weave = "stone"
+  paused = false
 }: JaaliScreenProps) {
   const reduce = useReducedMotionPreference();
   // Unique per instance: two screens on one page would otherwise share whichever `<mask>` the
@@ -103,15 +100,10 @@ export function JaaliScreen({
 
   const moving = shimmer && !reduce;
 
-  const loom = weave === "loom";
   const patternId = `${uid}-stone`;
   const maskId = `${uid}-pierce`;
   const washId = `${uid}-wash`;
   const beamId = `${uid}-beam`;
-  const warpId = `${uid}-warp`;
-  const dentId = `${uid}-dent`;
-  const weaveId = `${uid}-weave`;
-  const held = moving && paused ? { animationPlayState: "paused" as const } : undefined;
 
   return (
     <svg
@@ -122,70 +114,28 @@ export function JaaliScreen({
       className={cn("block", className)}
     >
       <defs>
-        {loom ? null : (
-          <pattern
-            id={patternId}
-            width={tile.width}
-            height={tile.height}
-            patternUnits="userSpaceOnUse"
-          >
-            {/*
-              White is a MECHANISM here, not a colour choice: a luminance mask shows what is white
-              and hides what is not, so the voids must be pure white and the stone must be nothing at
-              all. No neutral is being hardcoded — nothing white is ever painted on the page.
-            */}
-            {tile.stars.map((d, index) => (
-              <path key={`star-${index}`} d={d} fill="#ffffff" />
-            ))}
-            {tile.hexes.map((d, index) => (
-              <path key={`hex-${index}`} d={d} fill="#ffffff" />
-            ))}
-          </pattern>
-        )}
+        <pattern
+          id={patternId}
+          width={tile.width}
+          height={tile.height}
+          patternUnits="userSpaceOnUse"
+        >
+          {/*
+            White is a MECHANISM here, not a colour choice: a luminance mask shows what is white
+            and hides what is not, so the voids must be pure white and the stone must be nothing at
+            all. No neutral is being hardcoded — nothing white is ever painted on the page.
+          */}
+          {tile.stars.map((d, index) => (
+            <path key={`star-${index}`} d={d} fill="#ffffff" />
+          ))}
+          {tile.hexes.map((d, index) => (
+            <path key={`hex-${index}`} d={d} fill="#ffffff" />
+          ))}
+        </pattern>
 
-        {loom ? (
-          <>
-            <pattern id={warpId} width={LOOM.pitch} height={8} patternUnits="userSpaceOnUse">
-              <rect x={LOOM.warpX} width={LOOM.warpWidth} height={8} fill="#ffffff" />
-            </pattern>
-            <pattern id={dentId} width={LOOM.pitch * 2} height={8} y={LOOM.reed} patternUnits="userSpaceOnUse">
-              <rect x={LOOM.dentX} width={0.4} height={6} fill="#ffffff" />
-            </pattern>
-            <pattern
-              id={weaveId}
-              width={LOOM.repeatWidth}
-              height={LOOM.repeatHeight}
-              y={LOOM.fell - LOOM.repeatHeight}
-              patternUnits="userSpaceOnUse"
-            >
-              <path d={loomRuns.ground} fill="#5c5c5c" />
-              <path d={loomRuns.figure} fill="#ffffff" />
-            </pattern>
-            <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW} height={VIEW}>
-              <g style={held} className={cn("cxa-loom-cloth", moving && "cxa-loom-cloth--weave")}>
-                <rect
-                  x={-4}
-                  y={LOOM.fell - LOOM.repeatHeight}
-                  width={VIEW + 8}
-                  height={VIEW - LOOM.fell + LOOM.repeatHeight + 4}
-                  fill={`url(#${weaveId})`}
-                />
-              </g>
-              <rect x={-4} y={-4} width={VIEW + 8} height={LOOM.fell + 4} fill="#000000" />
-              <rect x={-4} y={-4} width={VIEW + 8} height={LOOM.fell + 4} fill={`url(#${warpId})`} fillOpacity={0.8} />
-              <path
-                d={`M-4 ${LOOM.reed - 0.4}H${VIEW + 4}v0.8H-4ZM-4 ${LOOM.reed + 6}H${VIEW + 4}v0.8H-4Z`}
-                fill="#ffffff"
-              />
-              <rect x={-4} y={LOOM.reed} width={VIEW + 8} height={6} fill={`url(#${dentId})`} />
-              <path d={`M-4 ${LOOM.fell - 0.6}H${VIEW + 4}v1.2H-4Z`} fill="#ffffff" />
-            </mask>
-          </>
-        ) : (
-          <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW} height={VIEW}>
-            <rect x="0" y="0" width={VIEW} height={VIEW} fill={`url(#${patternId})`} />
-          </mask>
-        )}
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW} height={VIEW}>
+          <rect x="0" y="0" width={VIEW} height={VIEW} fill={`url(#${patternId})`} />
+        </mask>
 
         {/*
           The light behind the screen: warm at its source, cooling to the indigo of the room it is
@@ -235,7 +185,7 @@ export function JaaliScreen({
           fill={`url(#${beamId})`}
           // Only set while it is actually holding something still: an unconditional `running` would be
           // a declaration on every jaali on every page saying nothing.
-          style={held}
+          style={moving && paused ? { animationPlayState: "paused" } : undefined}
           className={cn("cxa-jaali-light", moving && "cxa-jaali-light--shimmer")}
         />
       </g>

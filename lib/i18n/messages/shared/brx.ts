@@ -198,6 +198,7 @@ export const brx: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} सिल्प", other: "{count} सिल्प" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", बेनि गेजेराव {name}",
     contactSheet: "सावगारि फारि: {title}"
   },
@@ -213,7 +214,7 @@ export const brx: Translation<typeof en> = {
     cannotPlay: "बे भिडियोखौ बे ब्राउजारआव प्ले खालामनो हाया।",
     downloadInstead: "बेनि सोलायाव फाइलखौ डाउनलोड खालाम",
     speed: "खारथाइ",
-    normalSpeed: "सरासनस्रा",
+    rate: "{rate}×",
     openFile: "भिडियो फाइलखौ खेव",
     docked: "बे भिडियोआ स्क्रिननि फारसेआव प्ले जागासिनो दं। बेखौ बेयाव फिन दिन्थिनो बेनिसिम स्क्रल खालामना फिनफै।"
   },
@@ -247,7 +248,6 @@ export const brx: Translation<typeof en> = {
     more: "+{count} गुबुन"
   },
   listing: {
-    apply: "बाहाय",
     pages: "बिलाइफोर",
     previous: "सिगांनि बिलाइ",
     next: "उननि बिलाइ",

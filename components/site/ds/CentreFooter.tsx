@@ -119,6 +119,7 @@ export function CentreFooter({
   const hasContact = lines.length > 0 || Boolean(contact.email) || Boolean(contact.phone);
   const columnCount = columns.length + (hasContact ? 1 : 0);
   const gridStyle = { "--ds-ftr-n": String(Math.max(columnCount, 1)) } as CSSProperties;
+  const hasMeta = Boolean(copy.description) || social.links.length > 0;
 
   return (
     <footer className="ds-ftr">
@@ -127,11 +128,39 @@ export function CentreFooter({
         <div aria-hidden="true" className="ds-thread" />
         <div className="ds-wrap ds-rel">
           <div className="ds-grid ds-ftr-hook">
-            <div className="ds-c6 ds-stack ds-g24">
+            <div className="ds-c6 ds-stack ds-g24 ds-ftr-lead">
               <p className="ds-eyebrow">{copy.eyebrow}</p>
               <p className="ds-ftr-tag">
-                {copy.tagLead} <em>{copy.tagEmphasis}</em>
+                {copy.tagLead} <em className="text-gold-gradient">{copy.tagEmphasis}</em>
               </p>
+              {hasMeta ? (
+                <div className="ds-stack ds-g24 ds-ftr-meta">
+                  {copy.description ? (
+                    <p lang={copy.descriptionLang} className="ds-small ds-ftr-about">
+                      {copy.description}
+                    </p>
+                  ) : null}
+                  {social.links.length > 0 ? (
+                    <nav aria-label={copy.socialLabel}>
+                      <ul className="ds-social">
+                        {social.links.map((link, index) => {
+                          const Icon = socialIcon(link.platform);
+                          return (
+                            <li key={`${index}-${link.url}`}>
+                              <a href={link.url} target="_blank" rel="noopener noreferrer">
+                                <Icon aria-hidden="true" className="ds-ic" />
+                                <span className="ds-sr">
+                                  {socialLabel(link)} {copy.opensInNewTab}
+                                </span>
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </nav>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
             <div className="ds-c6">
               {signup ?? (
@@ -145,33 +174,7 @@ export function CentreFooter({
           </div>
 
           <div className="ds-ftr-cols" style={gridStyle}>
-            <div className="ds-stack ds-g24">
-              {brand}
-              {copy.description ? (
-                <p lang={copy.descriptionLang} className="ds-small ds-ftr-about">
-                  {copy.description}
-                </p>
-              ) : null}
-              {social.links.length > 0 ? (
-                <nav aria-label={copy.socialLabel}>
-                  <ul className="ds-social">
-                    {social.links.map((link, index) => {
-                      const Icon = socialIcon(link.platform);
-                      return (
-                        <li key={`${index}-${link.url}`}>
-                          <a href={link.url} target="_blank" rel="noopener noreferrer">
-                            <Icon aria-hidden="true" className="ds-ic" />
-                            <span className="ds-sr">
-                              {socialLabel(link)} {copy.opensInNewTab}
-                            </span>
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </nav>
-              ) : null}
-            </div>
+            <div className="ds-stack ds-g24">{brand}</div>
 
             {columns.map((column, columnIndex) => (
               <div key={`${columnIndex}-${column.heading}`}>

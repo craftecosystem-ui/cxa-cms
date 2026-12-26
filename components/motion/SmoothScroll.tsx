@@ -241,24 +241,25 @@ function resolveTarget(target: string | Element): Element | null {
  * room keeps it — but it cannot be relied on alone, because the `:target` rule that supplies it only
  * matches once the hash has actually changed, which is usually after this call.
  */
-function clearanceFor(element: Element): number {
-  const root = document.documentElement;
-  const rootStyle = window.getComputedStyle(root);
-
+export function navClearance(): number {
+  if (typeof document === "undefined") return 0;
+  const rootStyle = window.getComputedStyle(document.documentElement);
   const declared = rootStyle.getPropertyValue("--nav-clearance").trim();
   const rootFontSize = Number.parseFloat(rootStyle.fontSize);
-  let navClearance = 0;
 
   if (declared.endsWith("rem")) {
     const rems = Number.parseFloat(declared);
-    if (Number.isFinite(rems) && Number.isFinite(rootFontSize)) navClearance = rems * rootFontSize;
+    if (Number.isFinite(rems) && Number.isFinite(rootFontSize)) return rems * rootFontSize;
   } else if (declared.endsWith("px")) {
     const pixels = Number.parseFloat(declared);
-    if (Number.isFinite(pixels)) navClearance = pixels;
+    if (Number.isFinite(pixels)) return pixels;
   }
+  return 0;
+}
 
+function clearanceFor(element: Element): number {
   const ownMargin = Number.parseFloat(window.getComputedStyle(element).scrollMarginTop);
-  return Math.max(navClearance, Number.isFinite(ownMargin) ? ownMargin : 0);
+  return Math.max(navClearance(), Number.isFinite(ownMargin) ? ownMargin : 0);
 }
 
 /**

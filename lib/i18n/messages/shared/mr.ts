@@ -198,6 +198,7 @@ export const mr: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} हस्तकला", other: "{count} हस्तकला" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", ज्यात {name} समाविष्ट आहे",
     contactSheet: "कॉन्टॅक्ट शीट: {title}"
   },
@@ -213,7 +214,7 @@ export const mr: Translation<typeof en> = {
     cannotPlay: "हा व्हिडिओ या ब्राउझरमध्ये चालू शकत नाही.",
     downloadInstead: "त्याऐवजी फाइल डाउनलोड करा",
     speed: "वेग",
-    normalSpeed: "सामान्य",
+    rate: "{rate}×",
     openFile: "व्हिडिओ फाइल उघडा",
     docked: "हा व्हिडिओ स्क्रीनच्या कोपऱ्यात चालू आहे. तो पुन्हा येथे आणण्यासाठी मागे स्क्रोल करून या ठिकाणी या."
   },
@@ -247,7 +248,6 @@ export const mr: Translation<typeof en> = {
     more: "+{count} आणखी"
   },
   listing: {
-    apply: "लागू करा",
     pages: "पाने",
     previous: "मागील",
     next: "पुढील",

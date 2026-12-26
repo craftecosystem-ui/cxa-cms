@@ -82,6 +82,7 @@ export interface NetworkListArea {
   href: string;
   meta: string;
   projects: NetworkListProject[];
+  people: NetworkListPerson[];
 }
 
 export interface ResearchNetworkView {
@@ -89,6 +90,8 @@ export interface ResearchNetworkView {
   faces: NetworkFace[];
   motifs: { key: string; kind: AreaMotifKind }[];
   list: { areas: NetworkListArea[]; team: NetworkListPerson[] };
+  ringLabel: NetworkText;
+  joined: boolean;
   note: string | null;
   faceSizes: string;
 }
@@ -133,7 +136,7 @@ function initialsOf(name: string): string {
 
 export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetworkView | null> {
   const live = liveStatusWhere();
-  const [areaRows, projectRows, membershipRows] = await prerenderSafe(
+  const [areaRows, projectRows, membershipRows, areaMemberRows] = await prerenderSafe(
     "research network",
     () =>
       Promise.all([
@@ -154,12 +157,19 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
           .orderBy([(member) => member.position.asc(), (member) => member.personId.asc(), (member) => member.projectId.asc()])
           .limit(MEMBERSHIP_LIMIT + 1)
           .select("projectId", "personId", "role")
+          .all(),
+        db.orm.public.ResearchAreaMember.where((member) => member.researchArea.some(live))
+          .where((member) => member.person.some(listablePersonWhere()))
+          .orderBy([(member) => member.position.asc(), (member) => member.personId.asc(), (member) => member.researchAreaId.asc()])
+          .limit(MEMBERSHIP_LIMIT + 1)
+          .select("researchAreaId", "personId")
           .all()
       ]),
-    [[], [], []] as [
+    [[], [], [], []] as [
       { id: string; slug: string; title: string; summary: string | null }[],
       { id: string; slug: string; title: string; tagline: string | null; summary: string | null; researchAreaId: string | null; state: string }[],
-      { projectId: string; personId: string; role: string | null }[]
+      { projectId: string; personId: string; role: string | null }[],
+      { researchAreaId: string; personId: string }[]
     ]
   );
 
@@ -169,12 +179,14 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
   const projectList = projectRows.slice(0, PROJECT_LIMIT).filter((project) => project.researchAreaId && areaIds.has(project.researchAreaId));
   const projectIds = new Set(projectList.map((project) => project.id));
   const memberships = membershipRows.slice(0, MEMBERSHIP_LIMIT).filter((row) => projectIds.has(row.projectId));
-  if (memberships.length === 0) return null;
+  const areaLinks = areaMemberRows.slice(0, MEMBERSHIP_LIMIT).filter((row) => areaIds.has(row.researchAreaId));
+  if (memberships.length === 0 && areaLinks.length === 0) return null;
 
   const roster = await loadRoster();
   const personById = new Map(roster.people.map((person) => [person.id, person]));
   const linkedRows = memberships.filter((row) => personById.has(row.personId));
-  if (linkedRows.length === 0) return null;
+  const linkedAreaRows = areaLinks.filter((row) => personById.has(row.personId));
+  if (linkedRows.length === 0 && linkedAreaRows.length === 0) return null;
 
   const [areas, { projects, roles }, designations] = await Promise.all([
     translateRecords(locale, areaRows, RECORD_FIELDS.researchArea),
@@ -223,10 +235,22 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     }
   });
 
-  const linkedPeople = roster.people.filter((person) => projectsOfPerson.has(person.id));
+  const areasOfPerson = new Map<string, string[]>();
+  const membersOfArea = new Map<string, string[]>();
+  for (const row of linkedAreaRows) {
+    const areas = areasOfPerson.get(row.personId) ?? [];
+    if (!areas.includes(row.researchAreaId)) areas.push(row.researchAreaId);
+    areasOfPerson.set(row.personId, areas);
+    const members = membersOfArea.get(row.researchAreaId) ?? [];
+    if (!members.includes(row.personId)) members.push(row.personId);
+    membersOfArea.set(row.researchAreaId, members);
+  }
+
+  const isLinked = (id: string) => projectsOfPerson.has(id) || areasOfPerson.has(id);
+  const linkedPeople = roster.people.filter((person) => isLinked(person.id));
   const teamPeople = [
-    ...roster.people.filter((person) => !projectsOfPerson.has(person.id) && !OFF_RING.has(person.kind) && SENIOR.has(person.kind)),
-    ...roster.people.filter((person) => !projectsOfPerson.has(person.id) && !OFF_RING.has(person.kind) && !SENIOR.has(person.kind))
+    ...roster.people.filter((person) => !isLinked(person.id) && !OFF_RING.has(person.kind) && SENIOR.has(person.kind)),
+    ...roster.people.filter((person) => !isLinked(person.id) && !OFF_RING.has(person.kind) && !SENIOR.has(person.kind))
   ];
 
   const shortIds = (ids: readonly string[], prefix: string) => new Map(ids.map((id, index) => [id, `${prefix}${index.toString(36)}`]));
@@ -242,7 +266,11 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
   const layoutInput = {
     areas: areaRows.map((area) => ({ id: area.id })),
     projects: projectList.map((project) => ({ id: project.id, areaId: project.researchAreaId! })),
-    people: linkedPeople.map((person) => ({ id: person.id, projectIds: projectsOfPerson.get(person.id)! })),
+    people: linkedPeople.map((person) => ({
+      id: person.id,
+      projectIds: projectsOfPerson.get(person.id) ?? [],
+      areaIds: areasOfPerson.get(person.id) ?? []
+    })),
     team: teamPeople.map((person) => ({ id: person.id }))
   };
   const layouts = Object.fromEntries(MODES.map((mode) => [mode, layoutNetwork(layoutInput, mode)])) as Record<
@@ -296,11 +324,14 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     return value ? { text: value, ...english(entry?.translated ?? true) } : null;
   };
 
-  const counts = (areaId: string) => {
+  const peopleOfArea = (areaId: string) => {
     const own = projectList.filter((project) => project.researchAreaId === areaId);
-    const people = new Set(own.flatMap((project) => peopleOfProject.get(project.id) ?? []));
-    return { projects: own.length, people: people.size };
+    return [...new Set([...(membersOfArea.get(areaId) ?? []), ...own.flatMap((project) => peopleOfProject.get(project.id) ?? [])])];
   };
+  const counts = (areaId: string) => ({
+    projects: projectList.filter((project) => project.researchAreaId === areaId).length,
+    people: peopleOfArea(areaId).length
+  });
   const areaMeta = (areaId: string) => {
     const { projects: projectCount, people } = counts(areaId);
     return `${plural(locale, messages.research.projectCount, projectCount)} · ${plural(locale, text.people, people)}`;
@@ -335,10 +366,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
       lines: [{ text: meta }],
       action: said("research.card.explore", messages.research.card.explore)
     };
-    neighbours[nodeKey] = [
-      ...own.map((project) => key.project(project.id)),
-      ...[...new Set(own.flatMap((project) => peopleOfProject.get(project.id) ?? []))].map(key.person)
-    ];
+    neighbours[nodeKey] = [...own.map((project) => key.project(project.id)), ...peopleOfArea(area.id).map(key.person)];
   });
 
   for (const project of projectList) {
@@ -403,7 +431,12 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     const nodeKey = key.person(person.id);
     const work = workOf(person);
     const own = projectsOfPerson.get(person.id) ?? [];
-    const ownAreas = [...new Set(own.map((id) => projectList.find((project) => project.id === id)?.researchAreaId).filter(Boolean))] as string[];
+    const ownAreas = [
+      ...new Set([
+        ...(own.map((id) => projectList.find((project) => project.id === id)?.researchAreaId).filter(Boolean) as string[]),
+        ...(areasOfPerson.get(person.id) ?? [])
+      ])
+    ];
     const areaLine = areaRows
       .map((area, index) => (ownAreas.includes(area.id) ? said("research.index.area", areaNumber(index)) : null))
       .filter((entry): entry is NetworkText => entry !== null);
@@ -427,6 +460,10 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     faces.push(faceOf(person));
   }
 
+  const ringText = teamPeople.some((person) => SENIOR.has(person.kind))
+    ? said("research.network.ringLabel", text.ringLabel)
+    : said("research.network.ringLabelTeam", text.ringLabelTeam);
+
   for (const person of teamPeople) {
     const nodeKey = key.person(person.id);
     const designation = designationText(person);
@@ -440,7 +477,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
       team: true
     });
     cards[nodeKey] = {
-      eyebrow: said("research.network.ringLabel", text.ringLabel),
+      eyebrow: ringText,
       title: { text: person.name, dir: rtl ? "ltr" : undefined },
       lines: designation ? [designation] : [],
       action: said("research.network.viewProfile", text.viewProfile)
@@ -458,7 +495,10 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
         ring: layout.ring ? tidy(layout.ring) : null,
         rings: layout.rings.map((ring) => ({ areaKey: key.area(ring.areaId), d: tidy(ring.d) })),
         spokes: layout.spokes.map((spoke) => ({ projectKey: key.project(spoke.projectId), areaKey: key.area(spoke.areaId), d: tidy(spoke.d) })),
-        threads: layout.threads.map((thread) => ({ personKey: key.person(thread.personId), projectKey: key.project(thread.projectId), d: tidy(thread.d) }))
+        threads: [
+          ...layout.threads.map((thread) => ({ personKey: key.person(thread.personId), projectKey: key.project(thread.projectId), d: tidy(thread.d) })),
+          ...layout.links.map((link) => ({ personKey: key.person(link.personId), projectKey: key.area(link.areaId), d: tidy(link.d), join: true }))
+        ]
       };
       return [mode, view];
     })
@@ -508,7 +548,14 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
           href: localizeHref(`/projects/${project.slug}`, locale),
           completed: project.state === "COMPLETED" ? said("research.network.legendCompleted", text.legendCompleted) : undefined,
           people: (peopleOfProject.get(project.id) ?? []).filter((id) => personById.has(id)).map(listPerson)
-        }))
+        })),
+      people: (membersOfArea.get(area.id) ?? [])
+        .filter(
+          (id) =>
+            personById.has(id) &&
+            !projectList.some((project) => project.researchAreaId === area.id && (peopleOfProject.get(project.id) ?? []).includes(id))
+        )
+        .map(listPerson)
     })),
     team: teamPeople.map((person) => listPerson(person.id))
   };
@@ -520,7 +567,7 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     figure: {
       nodes,
       labels,
-      ringLabel: teamPeople.length > 0 ? { ...said("research.network.ringLabel", text.ringLabel), style: ringStyle } : null,
+      ringLabel: teamPeople.length > 0 ? { ...ringText, style: ringStyle } : null,
       cards,
       neighbours,
       lines,
@@ -531,6 +578,8 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
     faces,
     motifs,
     list,
+    ringLabel: ringText,
+    joined: linkedAreaRows.length > 0,
     note,
     faceSizes: `${FACE_PX}px`
   };

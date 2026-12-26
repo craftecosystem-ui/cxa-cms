@@ -8,8 +8,8 @@ import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { EmbroideryEdge } from "@/components/site/EmbroideryEdge";
+import { GoldSheen } from "@/components/site/ds/GoldSheen";
 import { SplashCursorMount } from "@/components/site/SplashCursorMount";
-import { EditInStudio } from "@/components/site/EditInStudio";
 import { StudioDoorway } from "@/components/site/StudioDoorway";
 import { LocaleFrame, type ErrorStrings } from "@/components/site/LocaleFrame";
 import { LANGUAGE_BOOT_SCRIPT } from "@/lib/i18n/boot";
@@ -352,10 +352,11 @@ export default async function SiteLayout({
         <EmbroideryEdge />
 
         <SplashCursorMount />
+
+        <GoldSheen />
       </Frame>
 
       <StudioDoorway />
-      <EditInStudio />
     </RootDocument>
   );
 }

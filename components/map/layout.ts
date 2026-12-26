@@ -7,8 +7,7 @@
  * need two different answers:
  *
  *   IDENTICAL coordinates are folded on the SERVER, into one pin that carries `total`, `fixes` and
- *   `spreadMetres`. Sixteen artisans at the venue become one pin labelled sixteen. That is the only
- *   honest reduction: they really are one place.
+ *   `spreadMetres`. That is the only honest reduction: they really are one place.
  *
  *   NEARBY BUT DISTINCT places are handled HERE, by displacement rather than by folding. Bagru and
  *   Sanganer are 25 km apart — eight pixels at the scale a whole country is drawn at — but they are
@@ -54,7 +53,6 @@ export interface MapPoint {
   name: string;
   latitude: number;
   longitude: number;
-  /** Folded record count at this coordinate — sizes the pin and is printed inside it. */
   total: number;
   /**
    * Optional because the counted map stands on its own: this is the picture the hover card adds, and
@@ -73,26 +71,27 @@ export type IndiaMapStrings = typeof sharedEn.indiaMap & {
   sheets: Readonly<Record<string, string>>;
 };
 
-/**
- * Pin radii in SVG user space. Area grows with the count, so twice the pin is four times the work.
- *
- * The floor is set by the COUNT THAT HAS TO FIT INSIDE IT, not by taste. Pins below about this size
- * were drawn bare, and a bare pin is the exact failure this file exists to prevent — it reads as one
- * record whether it stands for one or for nine.
- */
-const MIN_RADIUS = 12.5;
-const MAX_RADIUS = 26;
+const PIN_RADIUS_PX = [10, 12, 14.5] as const;
+const PIN_FONT_PX = [12, 11.5, 10.5] as const;
+const WIDE_FROM_PX = 560;
+const WIDE_GROWTH = 1.2;
+const HIT_SLACK_PX = 2;
+
+export const DEFAULT_MAP_WIDTH_PX = 720;
 
 /** Clear space between two pin edges, so neighbours read as two marks rather than a figure of eight. */
-const GAP = 3;
+const GAP_PX = 4;
 
 /** Displacement is capped: past this a leader line is longer than the distance it explains. */
-const MAX_SHIFT = 46;
+const MAX_SHIFT_PX = 30;
 
 const MAX_PASSES = 60;
 
 export type PlacedPin = {
   point: MapPoint;
+  ordinal: number;
+  fontSize: number;
+  hitRadius: number;
   /** Where the pin is drawn. */
   x: number;
   y: number;
@@ -128,16 +127,16 @@ export type PlacedPin = {
 // coordinate — so the ladder collapses and no halo is drawn.
 const UNCERTAINTY_KM = 0;
 
-export function pinRadius(total: number, busiest: number): number {
-  if (busiest <= 0) return MIN_RADIUS;
-  // Square root, so the AREA of a pin is proportional to its count. Scaling the radius directly
-  // would draw the venue's 317 records as a blob covering half the country.
-  const share = Math.sqrt(total) / Math.sqrt(busiest);
-  return MIN_RADIUS + (MAX_RADIUS - MIN_RADIUS) * share;
+function digitStep(ordinal: number): 0 | 1 | 2 {
+  return ordinal < 10 ? 0 : ordinal < 100 ? 1 : 2;
 }
 
-export function layoutPins(points: MapPoint[], unitsPerKilometre: number): PlacedPin[] {
-  const busiest = points.reduce((most, point) => Math.max(most, point.total), 0);
+export function layoutPins(points: MapPoint[], unitsPerKilometre: number, renderedWidth = DEFAULT_MAP_WIDTH_PX): PlacedPin[] {
+  const unitsPerPixel = VIEW_BOX.width / Math.max(renderedWidth, 1);
+  const growth = renderedWidth >= WIDE_FROM_PX ? WIDE_GROWTH : 1;
+  const gap = GAP_PX * unitsPerPixel;
+  const maxShift = MAX_SHIFT_PX * unitsPerPixel;
+  const ordinals = new Map(points.map((point, index) => [point.key, index + 1]));
 
   // Busiest first: the pin carrying the most records keeps its true position, and the ones pushed
   // aside are the ones whose displacement matters least.
@@ -146,18 +145,20 @@ export function layoutPins(points: MapPoint[], unitsPerKilometre: number): Place
   const placed: PlacedPin[] = [];
   for (const point of ordered) {
     const { x: anchorX, y: anchorY } = project(point.longitude, point.latitude);
-    const radius = pinRadius(point.total, busiest);
+    const ordinal = ordinals.get(point.key) ?? 0;
+    const step = digitStep(ordinal);
+    const radius = PIN_RADIUS_PX[step] * growth * unitsPerPixel;
     let x = anchorX;
     let y = anchorY;
 
     for (let pass = 0; pass < MAX_PASSES; pass += 1) {
       const clash = placed.find((other) => {
-        const needed = other.radius + radius + GAP;
+        const needed = other.radius + radius + gap;
         return Math.hypot(other.x - x, other.y - y) < needed;
       });
       if (!clash) break;
 
-      const needed = clash.radius + radius + GAP;
+      const needed = clash.radius + radius + gap;
       let dx = x - clash.x;
       let dy = y - clash.y;
       let distance = Math.hypot(dx, dy);
@@ -175,9 +176,9 @@ export function layoutPins(points: MapPoint[], unitsPerKilometre: number): Place
 
       // Never let a pin wander further from the truth than a leader line can usefully explain.
       const drift = Math.hypot(x - anchorX, y - anchorY);
-      if (drift > MAX_SHIFT) {
-        x = anchorX + ((x - anchorX) / drift) * MAX_SHIFT;
-        y = anchorY + ((y - anchorY) / drift) * MAX_SHIFT;
+      if (drift > maxShift) {
+        x = anchorX + ((x - anchorX) / drift) * maxShift;
+        y = anchorY + ((y - anchorY) / drift) * maxShift;
         break;
       }
     }
@@ -185,8 +186,19 @@ export function layoutPins(points: MapPoint[], unitsPerKilometre: number): Place
     x = clamp(x, radius, VIEW_BOX.width - radius);
     y = clamp(y, radius, VIEW_BOX.height - radius);
 
+    if (clashes(placed, x, y, radius, gap)) {
+      const free = freeSpot(placed, anchorX, anchorY, radius, gap, maxShift * 2, hash(point.key));
+      if (free) {
+        x = free.x;
+        y = free.y;
+      }
+    }
+
     placed.push({
       point,
+      ordinal,
+      fontSize: PIN_FONT_PX[step] * growth * unitsPerPixel,
+      hitRadius: radius + HIT_SLACK_PX * unitsPerPixel,
       x,
       y,
       anchorX,
@@ -198,11 +210,36 @@ export function layoutPins(points: MapPoint[], unitsPerKilometre: number): Place
   }
 
   // Back into a stable render order — LARGEST FIRST, which in an svg means largest at the BOTTOM of
-  // the stack: there is no z-index here, painting is document order, so a 26-unit pin emitted first
-  // can never cover a 12.5-unit one emitted after it. ⚠ Reversing this comparator buries the smallest
+  // the stack: there is no z-index here, painting is document order, so a big pin emitted first
+  // can never cover a small one emitted after it. ⚠ Reversing this comparator buries the smallest
   // pins under the biggest, which is the one arrangement in which a place disappears entirely. The
   // sort in the loop above is about who WINS a collision; this one is about who is on top.
   return placed.sort((a, b) => b.radius - a.radius);
+}
+
+function clashes(placed: readonly PlacedPin[], x: number, y: number, radius: number, gap: number): boolean {
+  return placed.some((other) => Math.hypot(other.x - x, other.y - y) < other.radius + radius + gap - 0.01);
+}
+
+function freeSpot(
+  placed: readonly PlacedPin[],
+  anchorX: number,
+  anchorY: number,
+  radius: number,
+  gap: number,
+  reach: number,
+  seed: number
+): { x: number; y: number } | null {
+  const start = (seed % 12) * (Math.PI / 6);
+  for (let distance = radius; distance <= reach; distance += radius / 2) {
+    for (let turn = 0; turn < 12; turn += 1) {
+      const angle = start + turn * (Math.PI / 6);
+      const x = clamp(anchorX + Math.cos(angle) * distance, radius, VIEW_BOX.width - radius);
+      const y = clamp(anchorY + Math.sin(angle) * distance, radius, VIEW_BOX.height - radius);
+      if (!clashes(placed, x, y, radius, gap)) return { x, y };
+    }
+  }
+  return null;
 }
 
 function clamp(value: number, low: number, high: number): number {

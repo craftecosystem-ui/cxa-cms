@@ -5,7 +5,7 @@
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * WHY THIS ONE IS NOT URL-DRIVEN. Every other listing on this site filters on the server through
- * `FilterBar`, because the corpus is unbounded and paging it is the only correct answer. A Centre's
+ * the URL, because the corpus is unbounded and paging it is the only correct answer. A Centre's
  * roster is not: it is bounded by how many people work there, the server sends the whole thing in one
  * query, and filtering it here means typing is instant, there is no request to race, no generation
  * counter to get wrong, and no `items === null` "Loading…" state at all (contract §9). The trade is
@@ -27,14 +27,14 @@ import type { PersonKind } from "@/lib/enums";
 import { ArrowRight, FilterX, SearchX, TriangleAlert, Users } from "lucide-react";
 
 import { CardGrid } from "@/components/site/CardGrid";
+import { PickChoices } from "@/components/site/ds/PickMenu";
 import { PersonCard, personInitials, type PersonCardPerson, type PersonCardStrings } from "@/components/site/PersonCard";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { PERSON_KIND_GROUPS, PERSON_KIND_ORDER, personGroupPath } from "@/lib/people/groups";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Field } from "@/components/ui/Field";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { Select, type SelectStrings } from "@/components/ui/Select";
+import type { SelectStrings } from "@/components/ui/Select";
 import { fill, formatCount, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { en as peopleEn } from "@/lib/i18n/messages/people/en";
@@ -341,50 +341,52 @@ export function PeopleDirectory({
             className="sm:min-w-[18rem] sm:flex-1"
           />
 
-          {/*
-            `Field` (a real <label>) is correct here and only here: each control is a NATIVE <select>,
-            so there is no button inside to swallow the click a label forwards (Field.tsx).
-          */}
-          <Field label={strings.role} className="sm:w-56">
-            <Select
-              options={kinds}
-              strings={selectStrings}
-              placeholder={strings.allRoles}
-              value={kind}
-              onChange={(event) => setKind(event.target.value)}
-            />
-          </Field>
+          <PickChoices
+            name="role"
+            label={strings.role}
+            allLabel={strings.allRoles}
+            value={kind}
+            options={kinds}
+            onChoose={setKind}
+            className="sm:w-56"
+            labelClassName="field-label"
+            buttonClassName="field-input"
+          />
 
           {departments.length > 0 ? (
-            <Field label={strings.department} className="sm:w-56">
-              <Select
-                options={departments.map((value) => ({
-                  value,
-                  label: value,
-                  lang: englishDepartments.has(value) ? english : undefined
-                }))}
-                strings={selectStrings}
-                placeholder={strings.allDepartments}
-                value={department}
-                onChange={(event) => setDepartment(event.target.value)}
-              />
-            </Field>
+            <PickChoices
+              name="department"
+              label={strings.department}
+              allLabel={strings.allDepartments}
+              value={department}
+              options={departments.map((value) => ({
+                value,
+                label: value,
+                lang: englishDepartments.has(value) ? english : undefined
+              }))}
+              onChoose={setDepartment}
+              className="sm:w-56"
+              labelClassName="field-label"
+              buttonClassName="field-input"
+            />
           ) : null}
 
           {interests.length > 0 ? (
-            <Field label={strings.interest} className="sm:w-64">
-              <Select
-                options={interests.map((value) => ({
-                  value,
-                  label: value,
-                  lang: englishInterests.has(value) ? english : undefined
-                }))}
-                strings={selectStrings}
-                placeholder={strings.allInterests}
-                value={interest}
-                onChange={(event) => setInterest(event.target.value)}
-              />
-            </Field>
+            <PickChoices
+              name="interest"
+              label={strings.interest}
+              allLabel={strings.allInterests}
+              value={interest}
+              options={interests.map((value) => ({
+                value,
+                label: value,
+                lang: englishInterests.has(value) ? english : undefined
+              }))}
+              onChoose={setInterest}
+              className="sm:w-64"
+              labelClassName="field-label"
+              buttonClassName="field-input"
+            />
           ) : null}
         </div>
 

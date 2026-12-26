@@ -1,5 +1,15 @@
 "use client";
 
+import { useEffect } from "react";
+
+function referenceOf(error: unknown): string | null {
+  if (!(error instanceof Error)) return null;
+  const digest = (error as Error & { digest?: unknown }).digest;
+  if (typeof digest === "string" && digest) return digest;
+  const first = `${error.name}: ${error.message}`.split("\n")[0] ?? "";
+  return first.length > 180 ? `${first.slice(0, 179)}…` : first;
+}
+
 /**
  * The LAST-RESORT error boundary: it catches a failure in the root layout itself.
  *
@@ -11,13 +21,13 @@
  * So it is styled with inline styles and system fonts. It is deliberately plain. Its only job is to
  * not be a white screen.
  */
-export default function GlobalError({
-  error,
-  reset
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalError({ error }: { error: unknown }) {
+  const reference = referenceOf(error);
+
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
     <html lang="en">
       <body
@@ -41,7 +51,7 @@ export default function GlobalError({
             Something failed before the page could be built. This is a fault on our side. Reloading
             sometimes clears it; if it does not, the reference below identifies what happened.
           </p>
-          {error.digest ? (
+          {reference ? (
             <p
               style={{
                 fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
@@ -54,12 +64,12 @@ export default function GlobalError({
                 margin: "0 0 1.5rem"
               }}
             >
-              Reference: {error.digest}
+              Reference: {reference}
             </p>
           ) : null}
           <button
             type="button"
-            onClick={reset}
+            onClick={() => window.location.reload()}
             style={{
               appearance: "none",
               border: "none",

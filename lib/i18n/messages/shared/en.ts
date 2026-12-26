@@ -237,6 +237,7 @@ export const en = {
   },
   indiaMap: {
     crafts: { one: "{count} craft", other: "{count} crafts" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", including {name}",
     contactSheet: "Contact sheet: {title}"
   },
@@ -252,7 +253,7 @@ export const en = {
     cannotPlay: "This video cannot be played in this browser.",
     downloadInstead: "Download the file instead",
     speed: "Speed",
-    normalSpeed: "Normal",
+    rate: "{rate}×",
     openFile: "Open the video file",
     docked: "This video is playing in the corner of the screen. Scroll back to it to put it here again."
   },
@@ -287,7 +288,6 @@ export const en = {
     more: "+{count} more"
   },
   listing: {
-    apply: "Apply",
     pages: "Pages",
     previous: "Previous",
     next: "Next",

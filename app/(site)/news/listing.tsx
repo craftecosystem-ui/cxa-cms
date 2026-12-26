@@ -248,8 +248,6 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
               action={localizeHref("/news", locale)}
               params={scopeParams(scope)}
               label={text.filters.label}
-              apply={listing.apply}
-              applyLang={lang("shared.listing.apply")}
               formatCount={count}
               className="ds-hero-tools"
               groups={[

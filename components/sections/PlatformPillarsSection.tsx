@@ -279,7 +279,7 @@ function PillarWords({ pillar, text }: { pillar: Pillar; text: PillarWordsText }
   return (
     <>
       {/* A gold hairline leads the words in — the thread's own gesture, one panel wide. */}
-      <span aria-hidden="true" className="mt-6 block h-px w-10 bg-linear-to-r from-gold-300/80 to-transparent" />
+      <span aria-hidden="true" className="mt-6 block h-px w-10 bg-linear-to-r from-gold-300/80 to-transparent rtl:bg-linear-to-l" />
       <h3 className="display-title mt-3 text-lg text-white">{text.pillars[pillar]}</h3>
       <p className="mt-2.5 text-sm leading-relaxed text-white/65">{text.pillarLines[pillar]}</p>
     </>

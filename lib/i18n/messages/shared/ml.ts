@@ -201,6 +201,7 @@ export const ml: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} കരകൗശലം", other: "{count} കരകൗശലങ്ങൾ" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", {name} ഉൾപ്പെടെ",
     contactSheet: "ലഘുചിത്രങ്ങളുടെ ഷീറ്റ്: {title}"
   },
@@ -216,7 +217,7 @@ export const ml: Translation<typeof en> = {
     cannotPlay: "ഈ ബ്രൗസറിൽ ഈ വീഡിയോ പ്ലേ ചെയ്യാനാവില്ല.",
     downloadInstead: "പകരം ഫയൽ ഡൗൺലോഡ് ചെയ്യുക",
     speed: "വേഗം",
-    normalSpeed: "സാധാരണ",
+    rate: "{rate}×",
     openFile: "വീഡിയോ ഫയൽ തുറക്കുക",
     docked: "ഈ വീഡിയോ സ്ക്രീനിന്റെ മൂലയിൽ പ്ലേ ചെയ്യുന്നു. ഇതിനെ വീണ്ടും ഇവിടെ കൊണ്ടുവരാൻ തിരികെ സ്ക്രോൾ ചെയ്യുക."
   },
@@ -255,7 +256,6 @@ export const ml: Translation<typeof en> = {
     more: "+{count} കൂടി"
   },
   listing: {
-    apply: "പ്രയോഗിക്കുക",
     pages: "പേജുകൾ",
     previous: "മുമ്പത്തെ പേജ്",
     next: "അടുത്ത പേജ്",

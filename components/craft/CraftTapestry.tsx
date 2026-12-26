@@ -229,7 +229,6 @@ export interface CraftTapestryProps {
   seed?: string;
   /** The host's language, for the layers that keep left to right on a right-to-left page. */
   locale?: Locale;
-  weave?: "stone" | "loom";
 }
 
 export function CraftTapestry({
@@ -239,8 +238,7 @@ export function CraftTapestry({
   interactive = false,
   focus = "none",
   seed = "cxa",
-  locale = DEFAULT_LOCALE,
-  weave = "stone"
+  locale = DEFAULT_LOCALE
 }: CraftTapestryProps) {
   const reduce = useReducedMotionPreference();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -355,7 +353,7 @@ export function CraftTapestry({
             and the pointer transform never have to be summed into a single style.
           */}
           <motion.div style={{ x: washX, y: washY }} className="absolute inset-[-12%]">
-            <JaaliScreen pitch={tone.jaaliPitch} paused={!awake} weave={weave} className="h-full w-full" />
+            <JaaliScreen pitch={tone.jaaliPitch} paused={!awake} className="h-full w-full" />
           </motion.div>
         </motion.div>
       ) : null}

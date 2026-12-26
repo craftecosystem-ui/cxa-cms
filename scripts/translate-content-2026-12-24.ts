@@ -4130,7 +4130,7 @@ async function collect(db: Db): Promise<{ sources: Map<string, Source>; units: U
   ): void => {
     for (const item of items) {
       const caption: Unit = { name: `${name} (picture caption)`, hashes: [] };
-      addText(caption, item.caption ?? item.asset?.caption, `${name} picture caption`);
+      addText(caption, item.caption?.trim() ? item.caption : item.asset?.caption, `${name} picture caption`);
       close(caption);
       const alt: Unit = { name: `${name} (picture description)`, hashes: [] };
       addText(alt, item.asset?.altText, `${name} picture description`);

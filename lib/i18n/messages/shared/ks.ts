@@ -199,6 +199,7 @@ export const ks: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} دستکٲری", other: "{count} دستکٲریہِ" },
+    place: "{ordinal}, {name}, {crafts}",
     including: "، {name} تہِ شٲمل کٔرِتھ",
     contactSheet: "کانٹیکٹ شیٹ: {title}"
   },
@@ -214,7 +215,7 @@ export const ks: Translation<typeof en> = {
     cannotPlay: "یہِ ویڈیو ہیٚکہِ نہٕ یتھ براؤزرس منٛز چٔلِتھ۔",
     downloadInstead: "امہِ بجایہِ فائل کٔرِو ڈاوُنلوڈ",
     speed: "رفتار",
-    normalSpeed: "عام",
+    rate: "{rate}×",
     openFile: "ویڈیو فائل کھولِو",
     docked: "یہِ ویڈیو چھےٚ سکرینہِ ہٕنٛدِس کونَس منٛز چلان۔ امہِ یتہِ واپس اَننہٕ خٲطرٕ کٔرِو واپس سکرول۔"
   },
@@ -248,7 +249,6 @@ export const ks: Translation<typeof en> = {
     more: "⁦+{count}⁩ مزید"
   },
   listing: {
-    apply: "لاگوٗ کٔرِو",
     pages: "صفہٕ",
     previous: "پٔتِم",
     next: "برٛونٛہِم",

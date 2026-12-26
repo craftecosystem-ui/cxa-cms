@@ -198,6 +198,7 @@ export const te: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} హస్తకళ", other: "{count} హస్తకళలు" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", {name} సహా",
     contactSheet: "చిన్న చిత్రాల పట్టిక: {title}"
   },
@@ -213,7 +214,7 @@ export const te: Translation<typeof en> = {
     cannotPlay: "ఈ వీడియోను ఈ బ్రౌజర్‌లో ప్లే చేయలేము.",
     downloadInstead: "దానికి బదులు ఫైల్‌ను డౌన్‌లోడ్ చేయండి",
     speed: "వేగం",
-    normalSpeed: "సాధారణం",
+    rate: "{rate}×",
     openFile: "వీడియో ఫైల్‌ను తెరవండి",
     docked: "ఈ వీడియో స్క్రీన్ మూలలో ప్లే అవుతోంది. దీనిని మళ్ళీ ఇక్కడికి తీసుకురావడానికి, ఈ స్థానానికి తిరిగి స్క్రోల్ చేయండి."
   },
@@ -247,7 +248,6 @@ export const te: Translation<typeof en> = {
     more: "+{count} మరిన్ని"
   },
   listing: {
-    apply: "వర్తింపజేయండి",
     pages: "పేజీలు",
     previous: "మునుపటి",
     next: "తదుపరి",

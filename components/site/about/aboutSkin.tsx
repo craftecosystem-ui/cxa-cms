@@ -18,11 +18,13 @@ import { StageHero } from "@/components/site/ds/NightStage";
 import { dataOf, linkHref as href, words } from "@/components/site/ds/skinParts";
 import { SectionHead } from "@/components/site/ds/SectionHead";
 import { fillNodes } from "@/components/site/text-nodes";
+import { personInitials } from "@/components/site/PersonCard";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { fill, formatCount } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { CraftSheet } from "@/lib/media/craft-sheets";
+import { shows } from "@/lib/media/fallback";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { parseRichText } from "@/lib/richtext";
 import { safeHref } from "@/lib/safe-href";
@@ -87,7 +89,7 @@ function Opening({ block, data, context }: { block: SkinBlock; data: SectionPayl
       title={
         <>
           {words(block, data.headline)}
-          {accent ? <> <span className="ds-accent">{accent}</span></> : null}
+          {accent ? <> <span className="text-gold-gradient">{accent}</span></> : null}
         </>
       }
       deck={words(block, data.body) ?? undefined}
@@ -283,18 +285,7 @@ function Leadership({
             <li key={person.id}>
               <Link className="ds-pcard is-big" href={localizeHref(`/people/${person.slug}`, context.locale)}>
                 <div className="ds-media ds-a34">
-                  <MediaImage
-                    media={person.photo}
-                    picture={pictureFromMap(
-                      person.photoId,
-                      (person.photoScreens ?? null) as unknown as ScreenFraming | null,
-                      block.resolved.media
-                    )}
-                    aspect="none"
-                    rounded="none"
-                    sizes="(max-width: 700px) 50vw, 200px"
-                    alt=""
-                  />
+                  <LeaderPhoto person={person} block={block} />
                 </div>
                 <div className="ds-stack ds-g4" {...blockFrame(block)}>
                   <h3 className="ds-nm">{person.name}</h3>
@@ -307,6 +298,31 @@ function Leadership({
         </ul>
       </div>
     </section>
+  );
+}
+
+function LeaderPhoto({ person, block }: { person: ReturnType<typeof leaders>[number]; block: SkinBlock }) {
+  const picture = pictureFromMap(
+    person.photoId,
+    (person.photoScreens ?? null) as unknown as ScreenFraming | null,
+    block.resolved.media
+  );
+  if (!shows(person.photo, picture)) {
+    return (
+      <span aria-hidden="true" className="ds-dc-ini absolute inset-0">
+        {personInitials(person.name)}
+      </span>
+    );
+  }
+  return (
+    <MediaImage
+      media={person.photo}
+      picture={picture}
+      aspect="none"
+      rounded="none"
+      sizes="(max-width: 700px) 50vw, 200px"
+      alt=""
+    />
   );
 }
 

@@ -56,6 +56,7 @@ export interface StoryScrollSectionProps {
   section: PageSection;
   resolved?: ResolvedSectionData;
   kolam?: boolean;
+  pageDir?: "rtl";
 }
 
 /**
@@ -78,7 +79,8 @@ export function StoryScrollSection({
   section,
   resolved,
   locale = DEFAULT_LOCALE,
-  kolam = false
+  kolam = false,
+  pageDir
 }: StoryScrollSectionProps) {
   /*
    * The cinematic presentation replaces this block's whole rendering with the Centre's authored
@@ -87,7 +89,7 @@ export function StoryScrollSection({
    * switching back in the studio restores the ordinary story exactly as it was.
    */
   if (data.presentation === "cinematic") {
-    return <CinematicScroll section={section} locale={locale} kolam={kolam} />;
+    return <CinematicScroll section={section} locale={locale} kolam={kolam} pageDir={pageDir} />;
   }
 
   const chapters = data.chapters;

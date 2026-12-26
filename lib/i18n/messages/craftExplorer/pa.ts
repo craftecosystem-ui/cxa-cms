@@ -121,38 +121,8 @@ export const pa: Translation<typeof en> = {
       "ਪਹਿਲੀਆਂ {shown} ਦਸਤਕਾਰੀਆਂ ਇੱਥੇ ਖ਼ਤਮ ਹੁੰਦੀਆਂ ਹਨ। ਕੁੱਲ {total} ਮੇਲ ਖਾਂਦੀਆਂ ਹਨ — ਬਾਕੀਆਂ ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਫ਼ਿਲਟਰ ਜਾਂ ਕਾਲ ਨੂੰ ਸੀਮਤ ਕਰੋ।",
     complete: "ਇਸ ਚੋਣ ਦੀਆਂ ਸਾਰੀਆਂ ਦਸਤਕਾਰੀਆਂ ਇਹੀ ਹਨ।"
   },
-  filters: {
-    section: "ਪੁਰਾਲੇਖ ਨੂੰ ਸੀਮਤ ਕਰੋ",
-    bar: "ਦਸਤਕਾਰੀ ਫ਼ਿਲਟਰ",
-    searchLabel: "ਦਸਤਕਾਰੀ ਪੁਰਾਲੇਖ ਵਿੱਚ ਖੋਜੋ",
-    searchPlaceholder: "ਕੋਈ ਦਸਤਕਾਰੀ, ਸਮੱਗਰੀ, ਥਾਂ…",
-    region: "ਖੇਤਰ",
-    regionAll: "ਸਾਰੇ ਖੇਤਰ",
-    school: "ਸ਼ੈਲੀ",
-    schoolAll: "ਸਾਰੀਆਂ ਸ਼ੈਲੀਆਂ",
-    material: "ਸਮੱਗਰੀ",
-    materialAll: "ਕੋਈ ਵੀ ਸਮੱਗਰੀ",
-    technique: "ਤਕਨੀਕ",
-    techniqueAll: "ਕੋਈ ਵੀ ਤਕਨੀਕ",
-    missingNames: {
-      region: "ਖੇਤਰ",
-      school: "ਸ਼ੈਲੀ",
-      material: "ਸਮੱਗਰੀ",
-      technique: "ਤਕਨੀਕ"
-    },
-    missing: {
-      one: "ਕਿਸੇ ਵੀ ਪ੍ਰਕਾਸ਼ਿਤ ਦਸਤਕਾਰੀ ਲਈ ਹਾਲੇ ਤੱਕ {list} ਦਰਜ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਫ਼ਿਲਟਰ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ ਹੈ।",
-      other: "ਕਿਸੇ ਵੀ ਪ੍ਰਕਾਸ਼ਿਤ ਦਸਤਕਾਰੀ ਲਈ ਹਾਲੇ ਤੱਕ {list} ਦਰਜ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਫ਼ਿਲਟਰ ਨਹੀਂ ਦਿਖਾਏ ਗਏ ਹਨ।"
-    }
-  },
   filterBar: {
-    label: "ਫ਼ਿਲਟਰ",
-    selectAll: "{label}: ਸਭ",
-    chipsAll: "ਸਭ",
-    active: "ਲਾਗੂ ਫ਼ਿਲਟਰ",
-    remove: "— ਇਹ ਫ਼ਿਲਟਰ ਹਟਾਓ",
-    clearAll: "ਸਭ ਹਟਾਓ",
-    loading: "ਫ਼ਿਲਟਰ ਲੋਡ ਹੋ ਰਹੇ ਹਨ…"
+    remove: "— ਇਹ ਫ਼ਿਲਟਰ ਹਟਾਓ"
   },
   timeline: {
     heading: "ਕਾਲ",

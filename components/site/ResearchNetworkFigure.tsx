@@ -14,6 +14,7 @@ import {
   type ReactNode
 } from "react";
 import { ArrowRight } from "lucide-react";
+import { navClearance, scrollToElement } from "@/components/motion/SmoothScroll";
 
 export type NetworkMode = "wide" | "mid" | "tall";
 
@@ -61,7 +62,7 @@ export interface NetworkLinesView {
   ring: string | null;
   rings: { areaKey: string; d: string }[];
   spokes: { projectKey: string; areaKey: string; d: string }[];
-  threads: { personKey: string; projectKey: string; d: string }[];
+  threads: { personKey: string; projectKey: string; d: string; join?: boolean }[];
 }
 
 export interface ResearchNetworkFigureProps {
@@ -105,7 +106,7 @@ const RestingLines = memo(function RestingLines({ mode, view, rtl }: { mode: Net
       <svg className={`rn-lines rn-web is-${mode}`} viewBox={box} aria-hidden="true" focusable="false">
         <g transform={flip}>
           {view.threads.map((thread) => (
-            <path key={`${thread.personKey}|${thread.projectKey}`} d={thread.d} className="rn-thread" />
+            <path key={`${thread.personKey}|${thread.projectKey}`} d={thread.d} className={thread.join ? "rn-thread is-join" : "rn-thread"} />
           ))}
           {view.spokes.map((spoke) => (
             <path key={spoke.projectKey} d={spoke.d} className="rn-spoke" />
@@ -295,8 +296,8 @@ export function ResearchNetworkFigure({
       if (key.startsWith("a")) homes.push({ x: node.offsetLeft, y: node.offsetTop });
     }
     canvas.querySelectorAll<HTMLElement>(".rn-alabel").forEach((node) => {
-      if (node.hasAttribute("data-lit")) titles.push(boxOf(node, 1));
-      else keep.push(boxOf(node, 3));
+      const box = boxOf(node, 1);
+      titles.push({ x: box.x - 6, y: box.y - 6, w: box.w + 12, h: box.h + 12, weight: 1 });
     });
     const home = homes.length > 0 ? { x: homes.reduce((sum, point) => sum + point.x, 0) / homes.length, y: homes.reduce((sum, point) => sum + point.y, 0) / homes.length } : { x: cx, y: cy + 1 };
     const awayLength = Math.hypot(cx - home.x, cy - home.y);
@@ -323,26 +324,79 @@ export function ResearchNetworkFigure({
     const overlap = (option: { left: number; top: number }, box: Box) =>
       Math.max(0, Math.min(option.left + cardWidth, box.x + box.w) - Math.max(option.left, box.x)) *
       Math.max(0, Math.min(option.top + cardHeight, box.y + box.h) - Math.max(option.top, box.y));
-    let best = options[0]!;
+    const TITLE = 100000;
+    const canvasTop = canvas.getBoundingClientRect().top;
+    const ceiling = navClearance() + 4 - canvasTop;
+    const floor = window.innerHeight - 4 - canvasTop;
+    const titleCost = (option: { left: number; top: number }) => {
+      let cost = 0;
+      for (const box of titles) {
+        const covered = overlap(option, box);
+        if (covered > 0) cost += TITLE + covered;
+      }
+      return cost;
+    };
+    const screenCost = (option: { left: number; top: number }) => {
+      const hidden = Math.max(0, ceiling - option.top) + Math.max(0, option.top + cardHeight - floor);
+      return hidden > 0 ? TITLE + hidden * cardWidth : 0;
+    };
+    const keepCost = (option: { left: number; top: number }) => {
+      let cost = 0;
+      for (const box of keep) cost += (overlap(option, box) * box.weight) / 100;
+      return cost;
+    };
+    let best: { left: number; top: number } = options[0]!;
     let bestCost = Number.POSITIVE_INFINITY;
     options.forEach((option, index) => {
       const dx = option.left + cardWidth / 2 - cx;
       const dy = option.top + cardHeight / 2 - cy;
       const toward = 1 - (dx * away.x + dy * away.y) / Math.max(1, Math.hypot(dx, dy));
-      let cost = toward * 60 + index * 0.25 + option.extra * 0.6;
-      for (const box of titles) {
-        const covered = overlap(option, box);
-        if (covered > 0) cost += 100000 + covered;
-      }
-      for (const box of keep) cost += (overlap(option, box) * box.weight) / 100;
+      const cost = toward * 60 + index * 0.25 + option.extra * 0.6 + titleCost(option) + screenCost(option) + keepCost(option);
       if (cost < bestCost) {
         bestCost = cost;
         best = option;
       }
     });
+    let scroll = false;
+    if (bestCost >= TITLE) {
+      const anchorBox: Box = { x: cx - reach, y: cy - reach, w: reach * 2, h: reach * 2, weight: 1 };
+      const lefts = new Set<number>([clampX(cx - cardWidth / 2)]);
+      for (let left = 4; left <= width - cardWidth - 4 + 24; left += 24) lefts.add(clampX(left));
+      let anywhere = best;
+      let anywhereCost = Number.POSITIVE_INFINITY;
+      for (const left of lefts) {
+        for (let top = -cardHeight; top <= height; top += 8) {
+          const option = { left, top };
+          const outside = Math.max(0, -top) + Math.max(0, top + cardHeight - height);
+          const nearX = Math.min(Math.max(cx, left), left + cardWidth);
+          const nearY = Math.min(Math.max(cy, top), top + cardHeight);
+          const cost =
+            TITLE / 100 +
+            Math.hypot(cx - nearX, cy - nearY) +
+            (overlap(option, anchorBox) > 0 ? 3000 : 0) +
+            (outside > 0 ? 2000 + outside * 20 : 0) +
+            titleCost(option) +
+            keepCost(option);
+          if (cost < anywhereCost) {
+            anywhereCost = cost;
+            anywhere = option;
+          }
+          const shown = cost + screenCost(option);
+          if (shown < bestCost) {
+            bestCost = shown;
+            best = option;
+          }
+        }
+      }
+      if (bestCost >= TITLE) {
+        best = anywhere;
+        scroll = true;
+      }
+    }
     element.style.left = `${Math.round(best.left)}px`;
     element.style.top = `${Math.round(best.top)}px`;
     element.style.visibility = "visible";
+    if (scroll) scrollToElement(element, { immediate: true });
   }, [active, mode, lit, rtl]);
 
   const focusKey = (key: string) => {

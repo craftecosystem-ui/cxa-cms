@@ -40,6 +40,7 @@ import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { richTextStrings, voiceOf } from "@/lib/i18n/voice";
+import { coverOr } from "@/lib/media/fallback";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { MEDIA_FIGURE, MEDIA_FIGURE_COLUMNS, MEDIA_IMAGE, MEDIA_VARIANTS } from "@/lib/media/select";
@@ -141,7 +142,9 @@ const loadProject = cache(async (slug: string) => {
       "researchAreaId"
     )
     .include("cover", (cover) => cover.with(MEDIA_FIGURE))
-    .include("researchArea", (area) => area.select("id", "slug", "title", "summary"))
+    .include("researchArea", (area) =>
+      area.select("id", "slug", "title", "summary", "coverId", "coverScreens").include("cover", (cover) => cover.with(MEDIA_FIGURE))
+    )
     .include("members", (members) => {
       const shown = members.where((member) => member.person.some(publishedPerson));
       return members.combine({
@@ -380,7 +383,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const videos = project.media.filter((row) => row.asset.kind === "VIDEO");
   const shownMedia = gallery.length + videos.length;
 
-  const coverFraming = framingOf(project.coverScreens);
+  const hero = coverOr(
+    { coverId: project.coverId, coverScreens: project.coverScreens, cover: project.cover },
+    gallery[0] ? { coverId: gallery[0].asset.id, coverScreens: gallery[0].assetScreens, cover: gallery[0].asset } : null,
+    project.researchArea
+  );
+  const coverFraming = framingOf(hero.coverScreens);
   const memberFramings = team.map((member) => framingOf(member.person.photoScreens));
   const partnerFramings = project.partners.map((row) => framingOf(row.partner.logoScreens));
   const galleryFramings = gallery.map((row) => framingOf(row.assetScreens));
@@ -388,10 +396,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     framingAssets(coverFraming, ...memberFramings, ...partnerFramings, ...galleryFramings).then((framed) => picturesIn(locale, framed)),
     loadTranslations(locale, [
       ...lineSources([...gallery, ...videos].flatMap((row) => [row.caption, row.asset.caption, row.asset.altText])),
-      ...pictureSources([project.cover])
+      ...pictureSources([hero.cover])
     ])
   ]);
-  const cover = pictureIn(captions, project.cover);
+  const cover = pictureIn(captions, hero.cover);
   const lineOf = (...values: (string | null | undefined)[]) => maybeLine(captions, values.find((value) => value?.trim()));
   const names = voiceOf(locale, true);
 
@@ -463,7 +471,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           cover ? (
             <MediaFrame
               media={cover}
-              picture={pictureFromMap(project.coverId, coverFraming, withBaseAsset(framingMedia, project.coverId, cover))}
+              picture={pictureFromMap(hero.coverId, coverFraming, withBaseAsset(framingMedia, hero.coverId, cover))}
               ratio="a43"
               credit={cover.credit || undefined}
               sizes="(min-width: 1024px) 520px, 100vw"

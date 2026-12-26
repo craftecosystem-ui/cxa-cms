@@ -22,7 +22,7 @@
  * what dropped out is printed rather than left for the reader to notice (contract §1.6).
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
- * THE URL IS THE STATE, exactly as `FilterBar` holds it: one debounce, `router.replace` so a drag does
+ * THE URL IS THE STATE: one debounce, `router.replace` so a drag does
  * not write forty history entries, `scroll: false` so the page does not jump to the top of a list the
  * reader is halfway down, and an absent parameter meaning "not narrowed" rather than a parameter
  * spelling out the full range. The displayed value is the URL's, OVERLAID by the drag in flight — the
@@ -30,7 +30,7 @@
  * makes the Back button walk the window with no reconciliation.
  *
  * `useSearchParams()` OPTS A PAGE OUT OF STATIC RENDERING UNLESS IT SITS UNDER A `<Suspense>`. The
- * boundary is inside the export, as it is in FilterBar, so a page can drop this in without knowing.
+ * boundary is inside the export, so a page can drop this in without knowing.
  */
 
 import {

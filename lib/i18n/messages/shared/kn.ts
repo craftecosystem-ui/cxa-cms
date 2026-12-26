@@ -201,6 +201,7 @@ export const kn: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} ಕರಕುಶಲ ಕಲೆ", other: "{count} ಕರಕುಶಲ ಕಲೆಗಳು" },
+    place: "{ordinal}, {name}, {crafts}",
     including: ", {name} ಸೇರಿದಂತೆ",
     contactSheet: "ಛಾಯಾಚಿತ್ರ ಕಿರುನೋಟ ಹಾಳೆ: {title}"
   },
@@ -216,7 +217,7 @@ export const kn: Translation<typeof en> = {
     cannotPlay: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಈ ವಿಡಿಯೋವನ್ನು ಪ್ಲೇ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.",
     downloadInstead: "ಬದಲಿಗೆ ಕಡತವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
     speed: "ವೇಗ",
-    normalSpeed: "ಸಾಮಾನ್ಯ",
+    rate: "{rate}×",
     openFile: "ವಿಡಿಯೋ ಕಡತವನ್ನು ತೆರೆಯಿರಿ",
     docked: "ಈ ವಿಡಿಯೋ ಪರದೆಯ ಮೂಲೆಯಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತಿದೆ. ಅದನ್ನು ಮತ್ತೆ ಇಲ್ಲಿ ತರಲು ಹಿಂದಕ್ಕೆ ಸ್ಕ್ರಾಲ್ ಮಾಡಿ."
   },
@@ -255,7 +256,6 @@ export const kn: Translation<typeof en> = {
     more: "+{count} ಇನ್ನಷ್ಟು"
   },
   listing: {
-    apply: "ಅನ್ವಯಿಸಿ",
     pages: "ಪುಟಗಳು",
     previous: "ಹಿಂದಿನ ಪುಟ",
     next: "ಮುಂದಿನ ಪುಟ",
