@@ -9173,9 +9173,27 @@ function earlierTranslation(source: Source, locale: TableLocale): { text: string
 }
 
 /**
+ * A paragraph of two or more text nodes none of which is marked, as a mark taken off in the editor can
+ * leave it: the one sentence it reads as, or null for any other block.
+ */
+function plainParagraph(content: unknown): string | null {
+  if (!Array.isArray(content) || content.length < 2) return null;
+  let text = "";
+  for (const node of content) {
+    if (!node || typeof node !== "object") return null;
+    const inline = node as { type?: unknown; text?: unknown; marks?: unknown };
+    if (inline.type !== "text" || typeof inline.text !== "string") return null;
+    if (Array.isArray(inline.marks) && inline.marks.length > 0) return null;
+    text += inline.text;
+  }
+  return text;
+}
+
+/**
  * A rich-text document translated, or null when any of it has no translation. A block of linked, bold or
  * broken text is looked up whole, as the table writes it (lib/i18n/paragraphs.ts), so each run sits where
- * the language's grammar puts it; any other block is looked up a text node at a time.
+ * the language's grammar puts it, and so is a paragraph split into unmarked runs, written back as one;
+ * any other block is looked up a text node at a time.
  */
 function translateDoc(node: unknown, locale: TableLocale): unknown {
   if (Array.isArray(node)) {
@@ -9194,6 +9212,11 @@ function translateDoc(node: unknown, locale: TableLocale): unknown {
     const translation = lookup(markup, locale);
     const content = translation === null ? null : fromParagraphMarkup(record.content, translation);
     if (content) return { ...record, content };
+  }
+  const joined = plainParagraph(record.content);
+  if (joined !== null && needsTranslation(joined)) {
+    const translation = lookup(joined, locale);
+    if (translation !== null) return { ...record, content: [{ type: "text", text: translation }] };
   }
   const next: Record<string, unknown> = { ...record };
   if (typeof record.text === "string" && needsTranslation(record.text)) {
@@ -9811,6 +9834,14 @@ function neededStrings(steps: readonly Step[]): { en: string; places: string[] }
       const inside: string[] = [];
       walk(record.content, inside);
       if (inside.length > 0) out.push(markup);
+      return;
+    }
+    const joined = plainParagraph(record.content);
+    if (joined !== null && needsTranslation(joined)) {
+      if (TABLE.has(matchKey(joined))) return;
+      const inside: string[] = [];
+      walk(record.content, inside);
+      if (inside.length > 0) out.push(joined);
       return;
     }
     if (typeof record.text === "string" && needsTranslation(record.text) && !TABLE.has(matchKey(record.text))) out.push(record.text);
