@@ -8,6 +8,14 @@ export const pa: Translation<typeof en> = {
   breadcrumbs: {
     label: "ਪੰਨੇ ਦਾ ਰਸਤਾ"
   },
+  toolbar: {
+    time: "ਸਮਾਂ",
+    anyTime: "ਕੋਈ ਵੀ ਸਮਾਂ",
+    from: "ਕਦੋਂ ਤੋਂ",
+    to: "ਕਦੋਂ ਤੱਕ",
+    apply: "ਲਾਗੂ ਕਰੋ",
+    filters: "ਫ਼ਿਲਟਰ"
+  },
   resultSummary: {
     none: "ਦਿਖਾਉਣ ਲਈ ਕੋਈ {singular} ਨਹੀਂ ਹੈ",
     all: { one: "ਇੱਥੇ {total} {noun} ਹੈ", other: "ਇੱਥੇ ਕੁੱਲ {total} {noun} ਹਨ" },

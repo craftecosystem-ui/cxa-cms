@@ -8,6 +8,14 @@ export const ne: Translation<typeof en> = {
   breadcrumbs: {
     label: "पृष्ठ मार्ग"
   },
+  toolbar: {
+    time: "समय",
+    anyTime: "कुनै पनि समय",
+    from: "कहिलेदेखि",
+    to: "कहिलेसम्म",
+    apply: "लागू गर्नुहोस्",
+    filters: "फिल्टरहरू"
+  },
   resultSummary: {
     none: "देखाउनका लागि कुनै {singular} छैन",
     all: { one: "देखाइँदै: {total} {noun}", other: "देखाइँदै: सबै {total} {noun}" },

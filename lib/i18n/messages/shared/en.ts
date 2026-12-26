@@ -6,6 +6,14 @@ export const en = {
   breadcrumbs: {
     label: "Breadcrumb"
   },
+  toolbar: {
+    time: "Time",
+    anyTime: "Any time",
+    from: "From",
+    to: "To",
+    apply: "Apply",
+    filters: "Filters"
+  },
   resultSummary: {
     none: "No {plural} to show",
     all: { one: "Showing {total} {noun}", other: "Showing all {total} {noun}" },

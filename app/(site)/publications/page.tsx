@@ -3,12 +3,13 @@ import "@/components/site/ds/design-system.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpen, Download, X } from "lucide-react";
+import { BookOpen, Download } from "lucide-react";
 
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
-import { ListToolbar } from "@/components/site/ds/ListToolbar";
+import { ListToolbar, type ToolbarActive } from "@/components/site/ds/ListToolbar";
+import { listToolbarStrings } from "@/components/site/ds/toolbar-strings";
 import { Pager } from "@/components/site/ds/Pager";
 import { PublicationRow, type PublicationRowData } from "@/components/site/ds/PublicationRow";
 import { liveStatusWhere } from "@/lib/content";
@@ -22,6 +23,7 @@ import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messag
 import { getRequestLocale } from "@/lib/i18n/request";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
+import { yearMonthParam } from "@/lib/time-range";
 
 import {
   BIBTEX_EXPORT_CAP,
@@ -62,6 +64,8 @@ function paramsOf(filters: PublicationFilters): Record<string, string> {
   if (filters.q) params.q = filters.q;
   if (filters.kinds.length === 1 && filters.kinds[0]) params.kind = filters.kinds[0];
   if (filters.years[0] !== undefined) params.year = String(filters.years[0]);
+  if (filters.from) params.from = yearMonthParam(filters.from);
+  if (filters.to) params.to = yearMonthParam(filters.to);
   if (filters.areas[0]) params.area = filters.areas[0];
   if (filters.authors[0]) params.author = filters.authors[0];
   if (filters.sort !== DEFAULT_PUBLICATION_SORT) params.sort = filters.sort;
@@ -83,12 +87,14 @@ export default async function PublicationsPage({
   const lang = (key: MessageKey) => englishFallback(locale, key);
   const count = (value: number) => formatCount(locale, value);
 
-  const parsed = parsePublicationFilters(await searchParams);
+  const raw = await searchParams;
+  const parsed = parsePublicationFilters(raw);
   const filters: PublicationFilters =
     parsed.kinds.length > 0 ? { ...parsed, kinds: parsed.kinds.slice(0, 1) } : { ...parsed, kindRequested: false };
   const where = publicationQuery(filters);
   const filtering = hasPublicationFilters(filters);
   const anyKind = publicationQuery({ ...filters, kinds: [], kindRequested: false });
+  const anyTime = publicationQuery({ ...filters, years: [], yearRequested: false, from: null, to: null });
 
   const maxPage = Math.max(1, Math.ceil(PUBLICATIONS_RESULT_CAP / PUBLICATIONS_PAGE_SIZE));
   const inRange = filters.page <= maxPage;
@@ -96,13 +102,17 @@ export default async function PublicationsPage({
   const areaSlug = filters.areas[0] ?? null;
   const authorSlug = filters.authors[0] ?? null;
 
-  const [matched, kindCounts, yearCounts, areaRow, authorRow, rows] = await Promise.all([
+  const [matched, kindCounts, yearCounts, timeCounts, areaRow, authorRow, rows] = await Promise.all([
     where.aggregate((publications) => ({ n: publications.count() })).then(({ n }) => n),
     anyKind
       .groupBy("kind")
       .orderBy((row) => row.kind.asc())
       .aggregate((publications) => ({ count: publications.count() })),
     where
+      .groupBy("year")
+      .orderBy((row) => row.year.desc())
+      .aggregate((publications) => ({ count: publications.count() })),
+    anyTime
       .groupBy("year")
       .orderBy((row) => row.year.desc())
       .aggregate((publications) => ({ count: publications.count() })),
@@ -137,13 +147,13 @@ export default async function PublicationsPage({
   const action = localizeHref("/publications", locale);
   const hrefFor = (next: PublicationFilters, page: number | null = null) => localizeHref(publicationsHref(next, { page }), locale);
 
-  const active = [
+  const rawYear = [raw.year].flat()[0]?.trim() ?? "";
+  const active: ToolbarActive[] = [
     areaSlug
       ? {
           key: "area",
           label: fill(text.filters.area, { value: areaTitle?.title ?? areaSlug }),
-          english: areaTitle?.english ?? false,
-          labelKey: "publications.filters.area" as const,
+          lang: areaTitle?.english ? "en" : lang("publications.filters.area"),
           href: hrefFor({ ...filters, areas: [] })
         }
       : null,
@@ -151,17 +161,15 @@ export default async function PublicationsPage({
       ? {
           key: "author",
           label: fill(text.filters.author, { value: authorRow?.name ?? authorSlug }),
-          english: false,
-          labelKey: "publications.filters.author" as const,
+          lang: lang("publications.filters.author"),
           href: hrefFor({ ...filters, authors: [] })
         }
       : null,
-    filters.yearRequested
+    filters.yearRequested && filters.years.length === 0
       ? {
           key: "year",
-          label: fill(text.filters.year, { value: filters.years.join(", ") }),
-          english: false,
-          labelKey: "publications.filters.year" as const,
+          label: fill(text.filters.year, { value: rawYear }),
+          lang: lang("publications.filters.year"),
           href: hrefFor({ ...filters, years: [], yearRequested: false })
         }
       : null,
@@ -169,12 +177,12 @@ export default async function PublicationsPage({
       ? {
           key: "q",
           label: fill(text.filters.query, { value: filters.q }),
-          english: false,
-          labelKey: "publications.filters.query" as const,
+          lang: lang("publications.filters.query"),
           href: hrefFor({ ...filters, q: "" })
         }
       : null
   ].flatMap((entry) => (entry ? [entry] : []));
+  const clearHref = hrefFor({ ...filters, q: "", kinds: [], kindRequested: false, years: [], yearRequested: false, from: null, to: null, areas: [], authors: [] });
 
   const kinds = PUBLICATION_KIND_ORDER.filter((kind) => (kindCount.get(kind) ?? 0) > 0);
 
@@ -201,15 +209,24 @@ export default async function PublicationsPage({
             </p>
           </div>
           <ListToolbar
+            id="publications"
             action={action}
-            params={paramsOf(filters)}
+            params={filters.page > 1 ? { ...paramsOf(filters), page: String(filters.page) } : paramsOf(filters)}
             label={text.filters.label}
             formatCount={count}
             className="ds-hero-tools"
-            spread
+            strings={listToolbarStrings(locale)}
+            locale={locale}
+            active={active}
+            clearHref={clearHref}
+            time={{
+              years: timeCounts.map((row) => ({ value: row.year, count: row.count })),
+              year: filters.years[0] ?? null,
+              from: filters.from,
+              to: filters.to
+            }}
             groups={[
               {
-                kind: "chips",
                 name: "kind",
                 label: text.filters.type,
                 labelLang: lang("publications.filters.type"),
@@ -225,13 +242,10 @@ export default async function PublicationsPage({
                 }))
               },
               {
-                kind: "select",
                 name: "sort",
+                sort: true,
                 label: text.filters.sort,
                 labelLang: lang("publications.filters.sort"),
-                allLabel: "",
-                noAll: true,
-                width: 200,
                 value: filters.sort,
                 options: PUBLICATION_SORTS.map((option) => ({
                   value: option.value,
@@ -255,28 +269,6 @@ export default async function PublicationsPage({
               ) : null
             }
           />
-          {active.length > 0 ? (
-            <div className="ds-active">
-              <span className="ds-label" lang={lang("publications.filters.only")}>
-                {text.filters.only}
-              </span>
-              {active.map((entry) => (
-                <Link
-                  key={entry.key}
-                  className="ds-chip is-on"
-                  href={entry.href}
-                  scroll={false}
-                  lang={entry.english ? "en" : lang(entry.labelKey)}
-                >
-                  {entry.label}
-                  <X aria-hidden="true" className="ds-ic is-sm" />
-                  <span className="ds-sr" lang={lang("publications.filters.remove")}>
-                    {text.filters.remove}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          ) : null}
         </div>
       </section>
 

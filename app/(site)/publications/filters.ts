@@ -23,12 +23,13 @@
  * needs the kind labels keeps its own copy (see `PUBLICATION_KIND_LABELS`).
  */
 
-import { or, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
+import { and, or, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import type { PublicationKind } from "@/lib/enums";
 import { contains } from "@/lib/sql";
+import { parseTimeRange, yearMonthParam, type YearMonth } from "@/lib/time-range";
 import { slugify } from "@/lib/utils";
 import type { Contract } from "@/prisma/contract.d";
 
@@ -114,6 +115,8 @@ export const PUBLICATION_PARAMS = {
   q: "q",
   kind: "kind",
   year: "year",
+  from: "from",
+  to: "to",
   area: "area",
   author: "author",
   sort: "sort",
@@ -178,6 +181,8 @@ export interface PublicationFilters {
   years: number[];
   /** The same rule as `kindRequested`, for a year that is not a number. */
   yearRequested: boolean;
+  from: YearMonth | null;
+  to: YearMonth | null;
   /** Research area slugs, at most one. Not shape-validated — see `parsePublicationFilters`. */
   areas: string[];
   /** Person slugs, at most one. */
@@ -264,6 +269,14 @@ export function parsePublicationFilters(input: RawSearchParams): PublicationFilt
     }
   }
 
+  const range = parseTimeRange({
+    from: params.get(PUBLICATION_PARAMS.from),
+    fromMonth: params.get("fromMonth"),
+    to: params.get(PUBLICATION_PARAMS.to),
+    toMonth: params.get("toMonth")
+  });
+  const ranged = range.from !== null || range.to !== null;
+
   const sortParam = params.get(PUBLICATION_PARAMS.sort)?.trim() ?? "";
   const pageParam = Number.parseInt(params.get(PUBLICATION_PARAMS.page) ?? "", 10);
 
@@ -271,8 +284,10 @@ export function parsePublicationFilters(input: RawSearchParams): PublicationFilt
     q,
     kinds,
     kindRequested: rawKinds.length > 0,
-    years,
-    yearRequested: rawYears.length > 0,
+    years: ranged ? [] : years,
+    yearRequested: !ranged && rawYears.length > 0,
+    from: range.from,
+    to: range.to,
     areas: readValues(params, PUBLICATION_PARAMS.area, GROUP_LIMITS.area),
     authors: readValues(params, PUBLICATION_PARAMS.author, GROUP_LIMITS.author),
     sort: isPublicationSort(sortParam) ? sortParam : DEFAULT_PUBLICATION_SORT,
@@ -286,6 +301,8 @@ export function hasPublicationFilters(filters: PublicationFilters): boolean {
     filters.q.length > 0 ||
     filters.kindRequested ||
     filters.yearRequested ||
+    filters.from !== null ||
+    filters.to !== null ||
     filters.areas.length > 0 ||
     filters.authors.length > 0
   );
@@ -318,6 +335,24 @@ export function publicationQuery(filters: PublicationFilters) {
   return db.orm.public.Publication.where(liveStatusWhere())
     .with((rows) => filters.kindRequested && rows.where((row) => row.kind.in(filters.kinds)))
     .with((rows) => filters.yearRequested && rows.where((row) => row.year.in(filters.years)))
+    .with((rows) => {
+      const from = filters.from;
+      if (!from) return false;
+      return rows.where((row) =>
+        from.month === null
+          ? row.year.gte(from.year)
+          : or(row.year.gt(from.year), and(row.year.eq(from.year), or(row.month.isNull(), row.month.gte(from.month))))
+      );
+    })
+    .with((rows) => {
+      const to = filters.to;
+      if (!to) return false;
+      return rows.where((row) =>
+        to.month === null
+          ? row.year.lte(to.year)
+          : or(row.year.lt(to.year), and(row.year.eq(to.year), or(row.month.isNull(), row.month.lte(to.month))))
+      );
+    })
     .with(
       (rows) =>
         filters.areas.length > 0 &&
@@ -397,6 +432,8 @@ export function publicationQueryString(
   if (filters.q.length > 0) params.set(PUBLICATION_PARAMS.q, filters.q);
   for (const kind of filters.kinds) params.append(PUBLICATION_PARAMS.kind, kind);
   for (const year of filters.years) params.append(PUBLICATION_PARAMS.year, String(year));
+  if (filters.from) params.set(PUBLICATION_PARAMS.from, yearMonthParam(filters.from));
+  if (filters.to) params.set(PUBLICATION_PARAMS.to, yearMonthParam(filters.to));
   for (const area of filters.areas) params.append(PUBLICATION_PARAMS.area, area);
   for (const author of filters.authors) params.append(PUBLICATION_PARAMS.author, author);
 
@@ -447,6 +484,8 @@ export function describePublicationFilters(filters: PublicationFilters): string[
   if (filters.yearRequested) {
     lines.push(`year: ${filters.years.length > 0 ? filters.years.join(", ") : "none recognised"}`);
   }
+  if (filters.from) lines.push(`from: ${yearMonthParam(filters.from)}`);
+  if (filters.to) lines.push(`to: ${yearMonthParam(filters.to)}`);
   if (filters.areas.length > 0) lines.push(`research area: ${filters.areas.join(", ")}`);
   if (filters.authors.length > 0) lines.push(`author: ${filters.authors.join(", ")}`);
   lines.push(`sorted by: ${filters.sort}`);
@@ -469,6 +508,8 @@ export function bibtexFileName(filters: PublicationFilters, now: Date): string {
 
   const year = filters.years.length === 1 ? filters.years[0] : undefined;
   if (typeof year === "number") parts.push(String(year));
+  if (filters.from) parts.push(`from-${yearMonthParam(filters.from)}`);
+  if (filters.to) parts.push(`to-${yearMonthParam(filters.to)}`);
 
   const area = filters.areas.length === 1 ? filters.areas[0] : undefined;
   if (area) parts.push(slugify(area));

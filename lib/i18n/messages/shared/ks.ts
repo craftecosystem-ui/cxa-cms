@@ -8,6 +8,14 @@ export const ks: Translation<typeof en> = {
   breadcrumbs: {
     label: "صفن ہٕنٛز وتھ"
   },
+  toolbar: {
+    time: "وَقھ",
+    anyTime: "کانٛہہ تہِ وَقھ",
+    from: "کر پؠٹھٕ",
+    to: "کر تام",
+    apply: "لاگوٗ کٔرِو",
+    filters: "فلٹر"
+  },
   resultSummary: {
     none: "ہاونہٕ خٲطرٕ کانٛہہ {singular} نہٕ",
     all: { one: "ہاونہٕ یِوان: {total} {noun}", other: "ہاونہٕ یِوان: سٲری {total} {noun}" },

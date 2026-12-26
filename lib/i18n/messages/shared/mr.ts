@@ -8,6 +8,14 @@ export const mr: Translation<typeof en> = {
   breadcrumbs: {
     label: "पथदर्शक"
   },
+  toolbar: {
+    time: "वेळ",
+    anyTime: "कोणतीही वेळ",
+    from: "केव्हापासून",
+    to: "केव्हापर्यंत",
+    apply: "लागू करा",
+    filters: "फिल्टर"
+  },
   resultSummary: {
     none: "दाखवण्यासाठी एकही {singular} नाही",
     all: { one: "येथे {total} {noun} आहे", other: "येथे सर्व {total} {noun} आहेत" },

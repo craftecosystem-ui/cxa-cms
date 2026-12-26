@@ -8,6 +8,14 @@ export const ml: Translation<typeof en> = {
   breadcrumbs: {
     label: "പേജിലേക്കുള്ള വഴി"
   },
+  toolbar: {
+    time: "സമയം",
+    anyTime: "ഏതു സമയവും",
+    from: "എന്നു മുതൽ",
+    to: "എന്നു വരെ",
+    apply: "പ്രയോഗിക്കുക",
+    filters: "ഫിൽട്ടറുകൾ"
+  },
   resultSummary: {
     none: "കാണിക്കാൻ {plural} ഇല്ല",
     all: {

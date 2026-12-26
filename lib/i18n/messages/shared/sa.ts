@@ -8,6 +8,14 @@ export const sa: Translation<typeof en> = {
   breadcrumbs: {
     label: "पृष्ठमार्गः"
   },
+  toolbar: {
+    time: "कालः",
+    anyTime: "कोऽपि कालः",
+    from: "कदा आरभ्य",
+    to: "कदा पर्यन्तम्",
+    apply: "प्रयुनक्तु",
+    filters: "फिल्टराः"
+  },
   resultSummary: {
     none: "{singular}: दर्शयितुं किमपि नास्ति",
     all: { one: "{noun} — दर्शित-सङ्ख्या: {total}", other: "{noun} — सर्वं दर्शितम् (सङ्ख्या: {total})" },

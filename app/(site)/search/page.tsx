@@ -8,6 +8,7 @@ import { CENTRE_TIME_ZONE } from "@/components/site/EventDateBlock";
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
 import { ListToolbar } from "@/components/site/ds/ListToolbar";
+import { listToolbarStrings } from "@/components/site/ds/toolbar-strings";
 import { SearchResultRow, searchTypeKey } from "@/components/site/ds/SearchResultRow";
 import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
@@ -201,17 +202,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </form>
           {outcome && everyType > 0 ? (
             <ListToolbar
+              id="search"
               action={action}
               params={type ? { q: asked, type } : { q: asked }}
               label={text.filterLabel}
               formatCount={count}
               className="ds-hero-tools"
-              spread
+              strings={listToolbarStrings(locale)}
+              locale={locale}
+              clearHref={`${action}?${new URLSearchParams({ q: asked }).toString()}`}
               groups={[
                 {
-                  kind: "chips",
                   name: "type",
-                  unlabelled: true,
                   label: text.filterLabel,
                   labelLang: lang("search.filterLabel"),
                   allLabel: text.all,

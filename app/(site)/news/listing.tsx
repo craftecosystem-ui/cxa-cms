@@ -1,15 +1,17 @@
 import "@/components/site/ds/design-system.css";
 
 import Link from "next/link";
-import { and, type CollectionRowOf, type Condition, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
-import { CalendarDays, Newspaper, Rss, X } from "lucide-react";
+import { and, or, type CollectionRowOf, type Condition, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
+import { CalendarDays, Newspaper, Rss } from "lucide-react";
 
+import { CENTRE_TIME_ZONE } from "@/components/site/EventDateBlock";
 import { ARTICLE_MEDIA, articleCoverFraming, articlePublishedOn, articleReadingMinutes } from "@/components/site/ArticleMeta";
 import { fillNodes } from "@/components/site/text-nodes";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
-import { ListToolbar } from "@/components/site/ds/ListToolbar";
+import { ListToolbar, type ToolbarActive, type ToolbarGroup } from "@/components/site/ds/ListToolbar";
+import { listToolbarStrings } from "@/components/site/ds/toolbar-strings";
 import { NewsFeature, type NewsCardData } from "@/components/site/ds/NewsFeature";
 import { Pager } from "@/components/site/ds/Pager";
 import { liveStatusWhere } from "@/lib/content";
@@ -28,6 +30,7 @@ import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
 import { newsListOrder } from "@/lib/news/order";
+import { hasTimeRange, parseTimeRange, rangeBounds, timeParams, yearTally, type InstantBounds, type TimeRange } from "@/lib/time-range";
 import type { Contract } from "@/prisma/contract.d";
 
 export const NEWS_PAGE_SIZE = 12;
@@ -56,15 +59,45 @@ export function one(value: string | string[] | undefined): string | null {
   return typeof first === "string" && first.length > 0 ? first : null;
 }
 
+export interface NewsTime {
+  year: number | null;
+  range: TimeRange;
+}
+
+export function timeFrom(params: SearchParams): NewsTime {
+  const range = parseTimeRange(params);
+  if (hasTimeRange(range)) return { year: null, range };
+  const raw = one(params.year)?.trim() ?? "";
+  return { year: /^[1-9]\d{3}$/.test(raw) ? Number(raw) : null, range };
+}
+
+export function timeFiltered(time: NewsTime): boolean {
+  return time.year !== null || hasTimeRange(time.range);
+}
+
+function timeBounds(time: NewsTime): InstantBounds {
+  const range = time.year !== null ? { from: { year: time.year, month: null }, to: { year: time.year, month: null } } : time.range;
+  return rangeBounds(range, CENTRE_TIME_ZONE);
+}
+
 export function pageFrom(value: string | string[] | undefined): number {
   const raw = one(value);
   const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
   return Number.isFinite(parsed) && parsed > 1 ? Math.floor(parsed) : 1;
 }
 
-function scopeWhere(scope: NewsScope, now: Date, excludeId: string | null) {
+function scopeWhere(scope: NewsScope, now: Date, excludeId: string | null, bounds: InstantBounds = { gte: null, lt: null }) {
   return (post: PostColumns) => {
     const clauses: Condition<Contract>[] = [livePublishable(now)(post)];
+    if (bounds.gte !== null || bounds.lt !== null) {
+      const within = (column: PostColumns["publishedAt"]) => {
+        const parts: Condition<Contract>[] = [column.isNotNull()];
+        if (bounds.gte !== null) parts.push(column.gte(bounds.gte));
+        if (bounds.lt !== null) parts.push(column.lt(bounds.lt));
+        return and(...parts);
+      };
+      clauses.push(or(within(post.publishedAt), and(post.publishedAt.isNull(), within(post.publishAt))));
+    }
     if (excludeId) clauses.push(post.id.neq(excludeId));
     const category = scope.kind === "category" ? scope.slug : scope.kind === "all" ? scope.category : null;
     const tag = scope.kind === "tag" ? scope.slug : scope.kind === "all" ? scope.tag : null;
@@ -87,9 +120,10 @@ function scopeParams(scope: NewsScope): Record<string, string> {
   return params;
 }
 
-function hrefOf(scope: NewsScope, page: number, override: Partial<Record<"category" | "tag", string | null>> = {}): string {
+function hrefOf(scope: NewsScope, page: number, override: Partial<Record<"category" | "tag", string | null>> = {}, time?: NewsTime): string {
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries({ ...scopeParams(scope), ...override })) {
+  const timed = time ? timeParams(time.year, time.range) : {};
+  for (const [key, value] of Object.entries({ ...scopeParams(scope), ...override, ...timed })) {
     if (value) params.set(key, value);
   }
   if (page > 1) params.set("page", String(page));
@@ -128,9 +162,12 @@ async function cardsOf(locale: Locale, rows: readonly NewsRow[]): Promise<NewsCa
 export interface NewsListingProps {
   scope: NewsScope;
   page: number;
+  time?: NewsTime;
 }
 
-export async function NewsListing({ scope, page }: NewsListingProps) {
+const NO_TIME: NewsTime = { year: null, range: { from: null, to: null } };
+
+export async function NewsListing({ scope, page, time = NO_TIME }: NewsListingProps) {
   const locale = getRequestLocale();
   const messages = getMessages();
   const text = messages.news;
@@ -140,15 +177,16 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
   const record = voiceOf(locale, true);
   const now = new Date();
   const live = livePublishable(now);
-  const filtered = scope.kind !== "all" || scope.category !== null || scope.tag !== null;
+  const timed = timeFiltered(time);
+  const filtered = scope.kind !== "all" || scope.category !== null || scope.tag !== null || timed;
 
   const featured = filtered
     ? null
     : await db.orm.public.Post.where(live).where({ isFeatured: true }).with(newsListOrder).with(newsCardSelect).first();
 
-  const where = db.orm.public.Post.where(scopeWhere(scope, now, featured?.id ?? null));
+  const where = db.orm.public.Post.where(scopeWhere(scope, now, featured?.id ?? null, timeBounds(time)));
 
-  const [total, rows, categories, activeTag, eventCount] = await Promise.all([
+  const [total, rows, categories, activeTag, eventCount, dated] = await Promise.all([
     where.aggregate((posts) => ({ n: posts.count() })).then(({ n }) => n),
     where
       .with(newsListOrder)
@@ -171,8 +209,13 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
           .where((event) => event.tags.some((link) => link.tag.some((row) => row.slug.eq(scope.slug))))
           .aggregate((events) => ({ n: events.count() }))
           .then(({ n }) => n)
-      : Promise.resolve(0)
+      : Promise.resolve(0),
+    db.orm.public.Post.where(scopeWhere(scope, now, null)).select("publishedAt", "publishAt").all()
   ]);
+  const yearCounts = yearTally(
+    dated.map((row) => row.publishedAt ?? row.publishAt),
+    CENTRE_TIME_ZONE
+  );
 
   const lead = page === 1 ? (featured ?? rows[0] ?? null) : null;
   const rest = lead && lead !== featured ? rows.slice(1) : rows;
@@ -201,6 +244,23 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
 
   const totalCategoryPosts = categories.reduce((sum, row) => sum + row.posts, 0);
   const showCategories = scope.kind === "all" && categories.length > 1 && scope.tag === null;
+  const toolbarGroups: ToolbarGroup[] = showCategories
+    ? [
+        {
+          name: "category",
+          label: text.filters.category,
+          labelLang: lang("news.filters.category"),
+          allLabel: text.filters.all,
+          allLang: lang("news.filters.all"),
+          allCount: totalCategoryPosts,
+          value: scope.kind === "all" ? scope.category : null,
+          options: categories.map((row) => ({ value: row.slug, label: row.name, count: row.posts, lang: record.lang }))
+        }
+      ]
+    : [];
+  const active: ToolbarActive[] = activeTag
+    ? [{ key: "tag", label: activeTag.name, lang: record.lang, href: localizeHref(hrefOf(scope, 1, { tag: null }, time), locale) }]
+    : [];
 
   return (
     <div className="ds-page">
@@ -244,38 +304,21 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
               </div>
             ) : null}
           </div>
-          {showCategories ? (
+          {toolbarGroups.length > 0 || yearCounts.length > 0 || active.length > 0 ? (
             <ListToolbar
-              action={localizeHref("/news", locale)}
-              params={scopeParams(scope)}
+              id="news"
+              action={localizeHref(basePath(scope), locale)}
+              params={{ ...scopeParams(scope), ...timeParams(time.year, time.range), ...(page > 1 ? { page: String(page) } : {}) }}
               label={text.filters.label}
               formatCount={count}
               className="ds-hero-tools"
-              groups={[
-                {
-                  kind: "chips",
-                  name: "category",
-                  label: text.filters.category,
-                  labelLang: lang("news.filters.category"),
-                  allLabel: text.filters.all,
-                  allLang: lang("news.filters.all"),
-                  allCount: totalCategoryPosts,
-                  value: scope.kind === "all" ? scope.category : null,
-                  options: categories.map((row) => ({ value: row.slug, label: row.name, count: row.posts, lang: record.lang }))
-                }
-              ]}
+              strings={listToolbarStrings(locale)}
+              locale={locale}
+              groups={toolbarGroups}
+              time={yearCounts.length > 0 ? { years: yearCounts, year: time.year, from: time.range.from, to: time.range.to } : undefined}
+              active={active}
+              clearHref={localizeHref(basePath(scope), locale)}
             />
-          ) : null}
-          {activeTag ? (
-            <div className="ds-active">
-              <Link className="ds-chip is-on" href={localizeHref(hrefOf(scope, 1, { tag: null }), locale)} scroll={false} {...record}>
-                {activeTag.name}
-                <X aria-hidden="true" className="ds-ic is-sm" />
-                <span className="ds-sr" lang={lang("news.filters.remove")}>
-                  {text.filters.remove}
-                </span>
-              </Link>
-            </div>
           ) : null}
         </div>
       </section>
@@ -292,7 +335,7 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
               title={fill(text.pastEndTitle, { page: count(page) })}
               titleLang={lang("news.pastEndTitle")}
               action={
-                <Link className="ds-btn is-gho" href={localizeHref(hrefOf(scope, 1), locale)} lang={lang("news.firstPage")}>
+                <Link className="ds-btn is-gho" href={localizeHref(hrefOf(scope, 1, {}, time), locale)} lang={lang("news.firstPage")}>
                   {text.firstPage}
                 </Link>
               }
@@ -333,7 +376,7 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
                 <Pager
                   page={page}
                   totalPages={totalPages}
-                  href={(target) => localizeHref(hrefOf(scope, target), locale)}
+                  href={(target) => localizeHref(hrefOf(scope, target, {}, time), locale)}
                   strings={{
                     pages: listing.pages,
                     previous: listing.previous,

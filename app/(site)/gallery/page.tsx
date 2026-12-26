@@ -10,6 +10,7 @@ import { ArrowRight, Images, Play } from "lucide-react";
 
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
 import { ListToolbar, type ToolbarGroup } from "@/components/site/ds/ListToolbar";
+import { listToolbarStrings } from "@/components/site/ds/toolbar-strings";
 import { MediaFrame } from "@/components/site/ds/MediaFrame";
 import { StageHero } from "@/components/site/ds/NightStage";
 import { Pager } from "@/components/site/ds/Pager";
@@ -32,7 +33,7 @@ import { isVideoObjectKey } from "@/lib/media/video";
 import { prerenderSafe } from "@/lib/prerender";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
-import { unique } from "@/lib/utils";
+import { hasTimeRange, parseTimeRange, rangeBounds, timeParams, yearTally, type TimeRange } from "@/lib/time-range";
 
 const PAGE_SIZE = 12;
 const MOSAIC_ITEMS = 6;
@@ -76,10 +77,10 @@ function pageFrom(value: string | string[] | undefined): number {
   return Number.isFinite(parsed) && parsed > 1 ? Math.floor(parsed) : 1;
 }
 
-function listHref(type: string | null, year: string | null, page = 1): string {
+function listHref(type: string | null, year: string | null, range: TimeRange, page = 1): string {
   const params = new URLSearchParams();
   if (type) params.set("category", type);
-  if (year) params.set("year", year);
+  for (const [key, value] of Object.entries(timeParams(year, range))) params.set(key, value);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query.length > 0 ? `/gallery?${query}` : "/gallery";
@@ -94,7 +95,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const params = await searchParams;
   const text = getMessages().gallery;
   const type = one(params.category);
-  const year = one(params.year);
+  const range = parseTimeRange(params);
+  const year = hasTimeRange(range) ? null : one(params.year);
   const page = pageFrom(params.page);
   const typeName = type ? maybeLine(await loadTranslations(getRequestLocale(), lineSources([type])), type)?.text : null;
 
@@ -102,7 +104,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     title: typeName ? fill(text.metaTitleType, { name: typeName }) : page > 1 ? fill(text.metaTitlePage, { page }) : text.metaTitle,
     description: text.metaDescription,
     path: page > 1 ? `/gallery?page=${page}` : "/gallery",
-    noIndex: type !== null || year !== null,
+    noIndex: type !== null || year !== null || hasTimeRange(range),
     keywords: ["photographs", "albums", "film", "workshops"]
   });
 }
@@ -110,9 +112,11 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function GalleryIndexPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
   const type = one(params.category);
-  const year = one(params.year);
+  const range = parseTimeRange(params);
+  const ranged = hasTimeRange(range);
+  const year = ranged ? null : one(params.year);
   const page = pageFrom(params.page);
-  const filtered = type !== null || year !== null;
+  const filtered = type !== null || year !== null || ranged;
 
   const features = await getSettingCached("features");
   if (!features.gallery) notFound();
@@ -125,6 +129,7 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
   const count = (value: number) => formatCount(locale, value);
   const record = voiceOf(locale, true);
   const yearNumber = year ? Number.parseInt(year, 10) : Number.NaN;
+  const bounds = rangeBounds(range, null);
 
   const listed = db.orm.public.GalleryAlbum.where(liveStatusWhere())
     .with((albums) => type !== null && albums.where({ category: type }))
@@ -137,7 +142,9 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
             album.happenedOn.lt(new Date(Date.UTC(yearNumber + 1, 0, 1)))
           )
         )
-    );
+    )
+    .with((albums) => bounds.gte !== null && albums.where((album) => album.happenedOn.gte(bounds.gte as Date)))
+    .with((albums) => bounds.lt !== null && albums.where((album) => album.happenedOn.lt(bounds.lt as Date)));
 
   const [total, albums, calendar, lead] = await prerenderSafe(
     "gallery",
@@ -217,19 +224,14 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
     if (name) typeCounts.set(name, (typeCounts.get(name) ?? 0) + 1);
   }
   const types = [...typeCounts.keys()].sort((a, b) => a.localeCompare(b));
-  const years = unique(
-    calendar
-      .map((album) => album.happenedOn)
-      .filter((value): value is Date => value !== null && !Number.isNaN(value.getTime()))
-      .map((value) => String(value.getUTCFullYear()))
-  )
-    .sort()
-    .reverse();
+  const yearCounts = yearTally(
+    calendar.map((album) => album.happenedOn),
+    null
+  );
 
   const groups: ToolbarGroup[] = [];
   if (types.length > 1) {
     groups.push({
-      kind: "chips",
       name: "category",
       label: text.filters.type,
       labelLang: lang("gallery.filters.type"),
@@ -241,19 +243,6 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
         const name = maybeLine(book, value);
         return { value, label: name?.text ?? value, count: typeCounts.get(value) ?? 0, lang: name?.english ? record.lang : undefined };
       })
-    });
-  }
-  if (years.length > 1) {
-    groups.push({
-      kind: "select",
-      name: "year",
-      label: text.filters.year,
-      labelLang: lang("gallery.filters.year"),
-      allLabel: text.filters.allYears,
-      allLang: lang("gallery.filters.allYears"),
-      width: 180,
-      value: year,
-      options: years.map((value) => ({ value, label: value }))
     });
   }
 
@@ -311,15 +300,27 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
           <h2 id="gallery-albums" className="ds-sr" lang={lang("gallery.listHeading")}>
             {text.listHeading}
           </h2>
-          {groups.length > 0 ? (
+          {groups.length > 0 || yearCounts.length > 0 ? (
             <ListToolbar
+              id="gallery"
               action={localizeHref("/gallery", locale)}
-              params={{ ...(type ? { category: type } : {}), ...(year ? { year } : {}) }}
+              params={{ ...(type ? { category: type } : {}), ...timeParams(year, range), ...(page > 1 ? { page: String(page) } : {}) }}
               label={text.filters.label}
               formatCount={count}
-              spread
               className="ds-gallery-tools"
+              strings={listToolbarStrings(locale)}
+              locale={locale}
               groups={groups}
+              time={
+                yearCounts.length > 0
+                  ? {
+                      years: yearCounts,
+                      year: Number.isFinite(yearNumber) ? yearNumber : null,
+                      from: range.from,
+                      to: range.to
+                    }
+                  : undefined
+              }
               extra={albums.length > 0 ? showingLine : undefined}
             />
           ) : null}
@@ -330,7 +331,7 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
               title={fill(text.pastEndTitle, { page: count(page) })}
               titleLang={lang("gallery.pastEndTitle")}
               action={
-                <Link className="ds-btn is-gho" href={localizeHref(listHref(type, year), locale)} lang={lang("gallery.firstPage")}>
+                <Link className="ds-btn is-gho" href={localizeHref(listHref(type, year, range), locale)} lang={lang("gallery.firstPage")}>
                   {text.firstPage}
                 </Link>
               }
@@ -426,12 +427,12 @@ export default async function GalleryIndexPage({ searchParams }: { searchParams:
                   );
                 })}
               </ul>
-              {groups.length === 0 ? <div className="ds-list-foot">{showingLine}</div> : null}
+              {groups.length === 0 && yearCounts.length === 0 ? <div className="ds-list-foot">{showingLine}</div> : null}
               {pages > 1 ? (
                 <Pager
                   page={page}
                   totalPages={pages}
-                  href={(target) => localizeHref(listHref(type, year, target), locale)}
+                  href={(target) => localizeHref(listHref(type, year, range, target), locale)}
                   strings={{
                     pages: listing.pages,
                     previous: listing.previous,

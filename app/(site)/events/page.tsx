@@ -4,13 +4,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, or, type CollectionRowOf, type Condition, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
-import { ArrowRight, CalendarDays, X } from "lucide-react";
+import { ArrowRight, CalendarDays } from "lucide-react";
 
-import { centreYear, eventPhase } from "@/components/site/EventDateBlock";
+import { CENTRE_TIME_ZONE, centreYear, eventPhase } from "@/components/site/EventDateBlock";
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
 import { EventRow, type EventRowData } from "@/components/site/ds/EventRow";
-import { ListToolbar } from "@/components/site/ds/ListToolbar";
+import { ListToolbar, type ToolbarActive } from "@/components/site/ds/ListToolbar";
+import { listToolbarStrings } from "@/components/site/ds/toolbar-strings";
 import { Pager } from "@/components/site/ds/Pager";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
@@ -29,7 +30,7 @@ import type { MediaLike } from "@/lib/media/url";
 import { prerenderSafe } from "@/lib/prerender";
 import { pageMetadata } from "@/lib/seo";
 import { getSettingCached } from "@/lib/settings/service";
-import { unique } from "@/lib/utils";
+import { hasTimeRange, monthIndexIn, parseTimeRange, rangeHolds, timeParams, yearTally, type TimeRange } from "@/lib/time-range";
 import type { Contract } from "@/prisma/contract.d";
 
 export const revalidate = 300;
@@ -63,9 +64,13 @@ function pageFrom(value: string | string[] | undefined): number {
   return Number.isFinite(parsed) && parsed > 1 ? Math.floor(parsed) : 1;
 }
 
-function listHref(year: string | null, tag: string | null, page = 1): string {
-  const params = new URLSearchParams();
-  if (year) params.set("year", year);
+function yearFrom(value: string | string[] | undefined): string | null {
+  const raw = one(value)?.trim() ?? "";
+  return /^\d{1,4}$/.test(raw) ? raw : null;
+}
+
+function listHref(year: string | null, range: TimeRange, tag: string | null, page = 1): string {
+  const params = new URLSearchParams(timeParams(year, range));
   if (tag) params.set("tag", tag);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
@@ -75,7 +80,8 @@ function listHref(year: string | null, tag: string | null, page = 1): string {
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
   const params = await searchParams;
   const text = getMessages().events;
-  const year = one(params.year);
+  const range = parseTimeRange(params);
+  const year = hasTimeRange(range) ? null : yearFrom(params.year);
   const tag = one(params.tag);
   const page = pageFrom(params.page);
 
@@ -83,17 +89,19 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     title: year ? fill(text.metaTitleYear, { year }) : page > 1 ? fill(text.metaTitlePage, { page }) : text.metaTitle,
     description: year ? fill(text.metaDescriptionYear, { year }) : text.metaDescription,
     path: page > 1 ? `/events?page=${page}` : "/events",
-    noIndex: year !== null || tag !== null,
+    noIndex: year !== null || tag !== null || hasTimeRange(range),
     keywords: ["events", "seminars", "conferences", "workshops"]
   });
 }
 
 export default async function EventsIndexPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
-  const year = one(params.year);
+  const range = parseTimeRange(params);
+  const ranged = hasTimeRange(range);
+  const year = ranged ? null : yearFrom(params.year);
   const tag = one(params.tag);
   const page = pageFrom(params.page);
-  const filtered = year !== null || tag !== null;
+  const filtered = year !== null || tag !== null || ranged;
 
   const features = await getSettingCached("features");
   if (!features.events) notFound();
@@ -108,8 +116,12 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
   const now = new Date();
 
   const calendar = await db.orm.public.CoeEvent.where(liveStatusWhere()).select("id", "startsAt").all();
-  const years = unique(calendar.map((entry) => centreYear(entry.startsAt))).sort().reverse();
-  const yearIds = year ? calendar.filter((entry) => centreYear(entry.startsAt) === year).map((entry) => entry.id) : null;
+  const yearCounts = yearTally(calendar.map((entry) => entry.startsAt), CENTRE_TIME_ZONE);
+  const yearIds = year
+    ? calendar.filter((entry) => centreYear(entry.startsAt) === year).map((entry) => entry.id)
+    : ranged
+      ? calendar.filter((entry) => rangeHolds(range, monthIndexIn(entry.startsAt, CENTRE_TIME_ZONE))).map((entry) => entry.id)
+      : null;
 
   const filters = (event: EventColumns): Condition<Contract>[] => {
     const clauses: Condition<Contract>[] = [];
@@ -181,6 +193,9 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
       ? plural(locale, text.showingAll, pastTotal, { count: count(pastTotal) })
       : fill(text.showingRange, { first: count(first), last: count(last), count: count(pastTotal) });
   const nothing = upcomingTotal === 0 && pastTotal === 0;
+  const active: ToolbarActive[] = activeTag
+    ? [{ key: "tag", label: activeTag.name, lang: record.lang, href: localizeHref(listHref(year, range, null), locale) }]
+    : [];
 
   return (
     <div className="ds-page">
@@ -204,38 +219,25 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
               {text.deck}
             </p>
           </div>
-          {years.length > 1 ? (
+          {yearCounts.length > 0 || activeTag ? (
             <ListToolbar
+              id="events"
               action={localizeHref("/events", locale)}
-              params={tag ? { tag } : {}}
+              params={{ ...timeParams(year, range), ...(tag ? { tag } : {}), ...(page > 1 ? { page: String(page) } : {}) }}
               label={text.filters.label}
               formatCount={count}
               className="ds-hero-tools"
-              groups={[
-                {
-                  kind: "select",
-                  name: "year",
-                  label: text.filters.year,
-                  labelLang: lang("events.filters.year"),
-                  allLabel: text.filters.allYears,
-                  allLang: lang("events.filters.allYears"),
-                  width: 200,
-                  value: year,
-                  options: years.map((value) => ({ value, label: value }))
-                }
-              ]}
+              strings={listToolbarStrings(locale)}
+              locale={locale}
+              groups={[]}
+              time={
+                yearCounts.length > 0
+                  ? { years: yearCounts, year: year === null ? null : Number(year), from: range.from, to: range.to }
+                  : undefined
+              }
+              active={active}
+              clearHref={localizeHref("/events", locale)}
             />
-          ) : null}
-          {activeTag ? (
-            <div className="ds-active">
-              <Link className="ds-chip is-on" href={localizeHref(listHref(year, null), locale)} scroll={false} {...record}>
-                {activeTag.name}
-                <X aria-hidden="true" className="ds-ic is-sm" />
-                <span className="ds-sr" lang={lang("events.filters.remove")}>
-                  {text.filters.remove}
-                </span>
-              </Link>
-            </div>
           ) : null}
         </div>
       </section>
@@ -321,7 +323,7 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
                       title={fill(text.pastEndTitle, { page: count(page) })}
               titleLang={lang("events.pastEndTitle")}
                       action={
-                        <Link className="ds-btn is-gho" href={localizeHref(listHref(year, tag), locale)} lang={lang("events.firstPage")}>
+                        <Link className="ds-btn is-gho" href={localizeHref(listHref(year, range, tag), locale)} lang={lang("events.firstPage")}>
                           {text.firstPage}
                         </Link>
                       }
@@ -344,7 +346,7 @@ export default async function EventsIndexPage({ searchParams }: { searchParams: 
                         <Pager
                           page={page}
                           totalPages={pastPages}
-                          href={(target) => localizeHref(listHref(year, tag, target), locale)}
+                          href={(target) => localizeHref(listHref(year, range, tag, target), locale)}
                           strings={{
                             pages: listing.pages,
                             previous: listing.previous,
