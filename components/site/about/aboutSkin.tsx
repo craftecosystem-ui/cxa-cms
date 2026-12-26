@@ -322,6 +322,7 @@ function LeaderPhoto({ person, block }: { person: ReturnType<typeof leaders>[num
       rounded="none"
       sizes="(max-width: 700px) 50vw, 200px"
       alt=""
+      className="h-full w-full"
     />
   );
 }

@@ -465,6 +465,7 @@ export default async function PublicationPage({ params }: { params: Promise<{ sl
                                 rounded="none"
                                 sizes="36px"
                                 alt=""
+                                className="h-full w-full"
                               />
                             </span>
                           ) : (

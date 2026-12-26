@@ -644,6 +644,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                             rounded="none"
                             sizes="(max-width: 700px) 50vw, 280px"
                             alt=""
+                            className="h-full w-full"
                           />
                         ) : (
                           <span aria-hidden="true" className="ds-pcard-ini">

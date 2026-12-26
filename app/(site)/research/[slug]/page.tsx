@@ -339,6 +339,7 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
                             rounded="none"
                             sizes="(max-width: 700px) 50vw, 200px"
                             alt=""
+                            className="h-full w-full"
                           />
                         ) : (
                           <span aria-hidden="true" className="ds-pcard-ini">
