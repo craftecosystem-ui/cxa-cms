@@ -429,6 +429,13 @@ const MIRRORED_IN_ENGLISH: ReadonlySet<SectionType> = new Set<SectionType>([
   "CTA"
 ]);
 
+function mirroredInEnglish(section: PageSection): boolean {
+  if (MIRRORED_IN_ENGLISH.has(section.type)) return true;
+  if (section.type !== "HORIZONTAL_RAIL") return false;
+  const data = section.data as { presentation?: unknown } | null;
+  return Boolean(data && typeof data === "object" && data.presentation === "arc");
+}
+
 export function blockFrame(block: SkinBlock): { lang?: "en"; dir?: "ltr"; "data-lang-frame"?: "" } {
   return block.english ? { lang: "en", dir: isRtl(getFrameLocale()) ? "ltr" : undefined, "data-lang-frame": "" } : {};
 }
@@ -486,7 +493,7 @@ export async function SectionRenderer({ sections, resolved, skin, home = false }
       plan && !plan.translated ? (
         <div
           lang="en"
-          dir={rtlFrame ? (MIRRORED_IN_ENGLISH.has(section.type) ? "rtl" : "ltr") : undefined}
+          dir={rtlFrame ? (mirroredInEnglish(section) ? "rtl" : "ltr") : undefined}
           data-lang-frame=""
           className="contents"
         >

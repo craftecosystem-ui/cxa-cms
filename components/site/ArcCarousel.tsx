@@ -205,7 +205,7 @@ function ArcFan({ items, strings, rtl }: { items: ArcCarouselItem[]; strings: Ar
   return (
     // Turned by x offsets, a drag and `left` positions, so laid out left to right on a right-to-left
     // page too; each card's words read right to left inside it.
-    <div dir={rtl ? "ltr" : undefined}>
+    <div dir="ltr">
       {/*
         The stage. `h-120` is the whole arc drawing: tall enough for the centred card plus the
         drop of its neighbours down the curve, and everything past the curve is clipped here.
