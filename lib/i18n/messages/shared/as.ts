@@ -78,6 +78,128 @@ export const as: Translation<typeof en> = {
     "Musical instruments": "বাদ্যযন্ত্ৰ",
     "Glass and beads": "কাঁচ আৰু মণি"
   },
+  craftImages: {
+    bandhani: {
+      title: "বান্ধনী টাই-ডাই",
+      region: "গুজৰাট আৰু ৰাজস্থান"
+    },
+    bidriware: {
+      title: "বিদৰীৰ জৰোৱা কাম",
+      region: "বিদৰ, কৰ্ণাটক"
+    },
+    "block-print": {
+      title: "হাতেৰে ব্লক ছপা",
+      region: "বাগৰু আৰু সাংগানেৰ, ৰাজস্থান"
+    },
+    "blue-pottery": {
+      title: "নীলা মৃৎশিল্প",
+      region: "জয়পুৰ, ৰাজস্থান"
+    },
+    "brass-casting": {
+      title: "পিতল আৰু কাঁহৰ কাম",
+      region: "মোৰাদাবাদ, উত্তৰ প্ৰদেশ"
+    },
+    channapatna: {
+      title: "চান্নাপাটনাৰ লাৰ খেলনা",
+      region: "চান্নাপাটনা, কৰ্ণাটক"
+    },
+    chikankari: {
+      title: "চিকনকাৰী সূচীশিল্প",
+      region: "লক্ষ্ণৌ, উত্তৰ প্ৰদেশ"
+    },
+    dhokra: {
+      title: "ধোকৰা লষ্ট-ৱাক্স ঢালাই",
+      region: "বস্তৰ, চত্তিশগড়"
+    },
+    handloom: {
+      title: "হস্ততাঁতৰ বয়ন",
+      region: "কাঞ্চিপুৰম, তামিলনাডু"
+    },
+    "harappan-carnelian": {
+      title: "হৰপ্পাৰ কাৰ্নেলিয়ান মণি",
+      region: "সিন্ধু সভ্যতাৰ কৰ্মস্থলীত তৈয়াৰী, উৰত পোৱা"
+    },
+    jaali: {
+      title: "শিলৰ জালিৰ পৰ্দা",
+      region: "ৰাজস্থান আৰু গুজৰাট"
+    },
+    kalamkari: {
+      title: "কলমকাৰী হাতেৰে অঁকা কাম",
+      region: "শ্ৰীকালহস্তি, অন্ধ্ৰপ্ৰদেশ"
+    },
+    kantha: {
+      title: "কেঁথাৰ ৰানিং চিলাই",
+      region: "বংগ"
+    },
+    "khurja-pottery": {
+      title: "খুৰ্জাৰ গ্লেজ কৰা মৃৎশিল্প",
+      region: "খুৰ্জা, উত্তৰ প্ৰদেশ"
+    },
+    kolam: {
+      title: "কোলাম: মজিয়াত অঁকা নক্সা",
+      region: "তামিলনাডু"
+    },
+    "krishnanagar-clay": {
+      title: "কৃষ্ণনগৰৰ মাটিৰ পুতলা",
+      region: "ঘূৰ্ণি, কৃষ্ণনগৰ, পশ্চিম বংগ"
+    },
+    madhubani: {
+      title: "মধুবনী চিত্ৰকলা",
+      region: "মিথিলা, বিহাৰ"
+    },
+    "mahabalipuram-sculpture": {
+      title: "গ্ৰেনাইট ভাস্কৰ্যৰ কৰ্মস্থলী",
+      region: "মহাবলীপুৰম, তামিলনাডু"
+    },
+    "nartiang-monoliths": {
+      title: "নাৰতিয়াঙৰ একশিলা স্তম্ভ",
+      region: "পশ্চিম জয়ন্তীয়া পাৰ্বত্য জিলা, মেঘালয়"
+    },
+    "papier-mache": {
+      title: "পেপিয়াৰ-মাশেৰ কলমৰ বাকচ",
+      region: "কাশ্মীৰ"
+    },
+    pashmina: {
+      title: "পশমিনাৰ হাতেৰে বয়ন",
+      region: "শ্ৰীনগৰ, কাশ্মীৰ"
+    },
+    patola: {
+      title: "পাটোলা ডাবল ইকত",
+      region: "পাটন, গুজৰাট"
+    },
+    pattachitra: {
+      title: "পট্টচিত্ৰ স্ক্ৰল চিত্ৰকলা",
+      region: "ৰঘুৰাজপুৰ, ওড়িষা"
+    },
+    phulkari: {
+      title: "ফুলকাৰীৰ ডাৰ্ণ চিলাই",
+      region: "পঞ্জাৱ"
+    },
+    pichwai: {
+      title: "পিছৱাই: মন্দিৰত ওলোমোৱা পট",
+      region: "নাথদ্বাৰা, ৰাজস্থান"
+    },
+    terracotta: {
+      title: "টেৰাকোটাৰ মন্দিৰৰ কাম",
+      region: "বিষ্ণুপুৰ, পশ্চিম বংগ"
+    },
+    thanjavur: {
+      title: "থাঞ্জাভুৰৰ সোণৰ পাত লগোৱা চিত্ৰকলা",
+      region: "থাঞ্জাভুৰ, তামিলনাডু"
+    },
+    warli: {
+      title: "ৱৰ্লি দেৱালচিত্ৰ",
+      region: "পালঘৰ, মহাৰাষ্ট্ৰ"
+    },
+    "wood-carving": {
+      title: "কাঠ খোদাই",
+      region: "ওড়িষা"
+    },
+    zardozi: {
+      title: "জাৰ্ডোজি ধাতুৰ সূচীশিল্প",
+      region: "হাইদৰাবাদ, তেলেংগানা"
+    }
+  },
   blocks: {
     researchHeading: "গৱেষণাৰ ক্ষেত্ৰ",
     researchEmptyTitle: "এতিয়ালৈকে দেখুৱাবলৈ কোনো গৱেষণাৰ ক্ষেত্ৰ নাই",
@@ -104,6 +226,18 @@ export const as: Translation<typeof en> = {
     researchNote: "{matched}টা গৱেষণাৰ ক্ষেত্ৰৰ ভিতৰত {shown}টা দেখুওৱা হৈছে।",
     peopleNote: "{plural}: মুঠ {matched} জনৰ ভিতৰত {shown} জন দেখুওৱা হৈছে।",
     partnersNote: "{matched}টা সহযোগী প্ৰতিষ্ঠানৰ ভিতৰত {shown}টা দেখুওৱা হৈছে।",
+    projectsNote: "{matched}টা প্ৰকল্পৰ ভিতৰত {shown}টা দেখুওৱা হৈছে।",
+    newsNote: "{matched}টা বাতৰিৰ ভিতৰত {shown}টা দেখুওৱা হৈছে।",
+    eventsNote: "{matched}টা অনুষ্ঠানৰ ভিতৰত {shown}টা দেখুওৱা হৈছে।",
+    eventsSplit: "{date} তাৰিখৰ ভিত্তিত ভাগ কৰা: প্ৰথমে আগন্তুক অনুষ্ঠান, তাৰ পিছত পূৰ্বৰ অনুষ্ঠান।",
+    eventsBefore: "{date} তাৰিখৰ আগতে সমাপ্ত হোৱা অনুষ্ঠান, আটাইতকৈ শেহতীয়াবোৰ প্ৰথমে।",
+    eventsFrom: "{date} বা তাৰ পিছৰ আগন্তুক অনুষ্ঠান, আটাইতকৈ সোনকালে হ’বলগীয়াবোৰ প্ৰথমে।",
+    register: "পঞ্জীয়ন কৰক",
+    registerFor: "পঞ্জীয়ন কৰক: {title}",
+    albumsNote: "{matched}টা এলবামৰ ভিতৰত {shown}টা দেখুওৱা হৈছে।",
+    picturesNote: "{matched}খন ছবিৰ ভিতৰত {shown}খন দেখুওৱা হৈছে।",
+    picturesRail: "{name} — স্ক্ৰ’ল কৰিব পৰা ছবি",
+    pictureCount: { one: "{count}খন ছবি", other: "{count}খন ছবি" },
     opensInNewTab: " (নতুন টেবত খোল খায়)",
     linkUnavailable: "এই লিংকটো এই মুহূৰ্তত উপলব্ধ নহয়।",
     peopleKinds: {

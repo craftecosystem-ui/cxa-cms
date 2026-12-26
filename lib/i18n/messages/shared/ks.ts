@@ -78,6 +78,128 @@ export const ks: Translation<typeof en> = {
     "Musical instruments": "ساز",
     "Glass and beads": "شیشہٕ تہٕ موتی"
   },
+  craftImages: {
+    bandhani: {
+      title: "بندھنی، گٔنٛڈِتھ رنگُن",
+      region: "گُجرات تہٕ راجستھان"
+    },
+    bidriware: {
+      title: "بیدری جڑٲئی",
+      region: "بیٖدَر، کرناٹک"
+    },
+    "block-print": {
+      title: "اتھہٕ بلاک چھانپ",
+      region: "بگرو تہٕ سانگانیر، راجستھان"
+    },
+    "blue-pottery": {
+      title: "نیٖج برتن سازی",
+      region: "جے پوٗر، راجستھان"
+    },
+    "brass-casting": {
+      title: "پیتل تہٕ کانسی کٲم",
+      region: "مُرادآباد، اُتر پردیش"
+    },
+    channapatna: {
+      title: "چنا پٹنا لاکھ کھلونہٕ",
+      region: "چنا پٹنا، کرناٹک"
+    },
+    chikankari: {
+      title: "چِکنکاری کشیدہ کٲری",
+      region: "لکھنَو، اُتر پردیش"
+    },
+    dhokra: {
+      title: "ڈھوکرا موم سانچہٕ ڈھلٲئی",
+      region: "بستر، چھتیس گڑھ"
+    },
+    handloom: {
+      title: "اتھہٕ کرگھس پؠٹھ وۄنُن",
+      region: "کانٛچی پُرم، تامل ناڈو"
+    },
+    "harappan-carnelian": {
+      title: "ہڑپٲیی کارنیلین موتی",
+      region: "وادی سِندھ تہذیبٕکین کارخانن منٛز بنیمٕتؠ، اُر شہرس منٛز لبنہٕ آمٕتؠ"
+    },
+    jaali: {
+      title: "پتھر جالی",
+      region: "راجستھان تہٕ گُجرات"
+    },
+    kalamkari: {
+      title: "قلمکاری، اتھہٕ سٟتؠ مصوری",
+      region: "سری کالہستی، آندھرا پردیش"
+    },
+    kantha: {
+      title: "کانتھا سیٚدٕ سلٲے",
+      region: "بنگال"
+    },
+    "khurja-pottery": {
+      title: "خُرجا گلیز برتن سازی",
+      region: "خُرجا، اُتر پردیش"
+    },
+    kolam: {
+      title: "کولم، فرشس پؠٹھ خاکہٕ",
+      region: "تامل ناڈو"
+    },
+    "krishnanagar-clay": {
+      title: "کرِٛشن نگر مٹی ماڈل",
+      region: "گھُرنی، کرِٛشن نگر، مغربی بنگال"
+    },
+    madhubani: {
+      title: "مدھُبنی مصوری",
+      region: "متھلا، بہار"
+    },
+    "mahabalipuram-sculpture": {
+      title: "گرینائٹ مجسمہٕ سازی ہُنٛد کارخانہٕ",
+      region: "مہابلی پورم، تامل ناڈو"
+    },
+    "nartiang-monoliths": {
+      title: "نارتیانگ پتھر یادگار",
+      region: "مغربی جینتیا ہِلٕز، میگھالیہ"
+    },
+    "papier-mache": {
+      title: "پیپر مٲشی قلم ڈبہٕ",
+      region: "کٔشیٖر"
+    },
+    pashmina: {
+      title: "پشمیٖن اتھہٕ سٟتؠ وۄنُن",
+      region: "سِریٖنَگَر، کٔشیٖر"
+    },
+    patola: {
+      title: "پٹولا ڈبل اِکت",
+      region: "پاٹن، گُجرات"
+    },
+    pattachitra: {
+      title: "پٹ چِتر طومار مصوری",
+      region: "رگھوراج پور، اوڈِشا"
+    },
+    phulkari: {
+      title: "پھُلکاری رفو سلٲے",
+      region: "پنجاب"
+    },
+    pichwai: {
+      title: "پِچھوائی، مندرُک پردٕ",
+      region: "ناتھدوارا، راجستھان"
+    },
+    terracotta: {
+      title: "ٹیراکوٹا مندر کٲم",
+      region: "بِشنوپور، مغربی بنگال"
+    },
+    thanjavur: {
+      title: "تھنجاوُر سۄنہٕ ورق مصوری",
+      region: "تھنجاوُر، تامل ناڈو"
+    },
+    warli: {
+      title: "وارلی دیواری مصوری",
+      region: "پالگھر، مہاراشٹر"
+    },
+    "wood-carving": {
+      title: "لکڑی نقاشی",
+      region: "اوڈِشا"
+    },
+    zardozi: {
+      title: "زردوزی دھاتی کشیدہ کٲری",
+      region: "حیدرآباد، تلنگانہ"
+    }
+  },
   blocks: {
     researchHeading: "تحقیقی میدان",
     researchEmptyTitle: "وُنی چھُنہٕ ہاونہٕ خٲطرٕ کانٛہہ تحقیقی میدان",
@@ -104,6 +226,18 @@ export const ks: Translation<typeof en> = {
     researchNote: "{matched} تحقیقی میدانن منٛزٕ چھِ {shown} ہاونہٕ یِوان۔",
     peopleNote: "{matched} {plural} منٛزٕ چھِ {shown} ہاونہٕ یِوان۔",
     partnersNote: "{matched} شراکت دارن منٛزٕ چھِ {shown} ہاونہٕ یِوان۔",
+    projectsNote: "{matched} پروجیکٹن منٛزٕ چھِ {shown} ہاونہٕ یِوان۔",
+    newsNote: "{matched} خبرن منٛزٕ چھےٚ {shown} ہاونہٕ یِوان۔",
+    eventsNote: "{matched} تقریباتن منٛزٕ چھےٚ {shown} ہاونہٕ یِوان۔",
+    eventsSplit: "{date} پؠٹھ تقسیم: گۄڈٕ آینٛدٕ تقریبات، پتہٕ منعقد شُدہ تقریبات۔",
+    eventsBefore: "{date} برٛونٛہہ ختم گٔمٕژ تقریبات، سارِوٕے کھوتہٕ نَوِ گۄڈٕ۔",
+    eventsFrom: "{date} پؠٹھٕ آینٛدٕ تقریبات، سارِوٕے کھوتہٕ نزدیک گۄڈٕ۔",
+    register: "رجسٹر کٔرِو",
+    registerFor: "رجسٹر کٔرِو: {title}",
+    albumsNote: "{matched} البمن منٛزٕ چھِ {shown} ہاونہٕ یِوان۔",
+    picturesNote: "{matched} تصویرن منٛزٕ چھےٚ {shown} ہاونہٕ یِوان۔",
+    picturesRail: "{name} — سکرول کرنہٕ لایق تصویرہٕ",
+    pictureCount: { one: "{count} تصویر", other: "{count} تصویرہٕ" },
     opensInNewTab: " (نٔوِس ٹیبس منٛز کھُلان)",
     linkUnavailable: "یہِ لِنک چھُنہٕ وُنی دستیاب۔",
     peopleKinds: {
@@ -199,7 +333,7 @@ export const ks: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} دستکٲری", other: "{count} دستکٲریہِ" },
-    place: "{ordinal}, {name}, {crafts}",
+    place: "{ordinal}، {name}، {crafts}",
     including: "، {name} تہِ شٲمل کٔرِتھ",
     contactSheet: "کانٹیکٹ شیٹ: {title}"
   },

@@ -59,7 +59,7 @@ export const kok: Translation<typeof en> = {
     places: { one: "{count} जागो", other: "{count} जागे" },
     topics: "विशय",
     fromEvent: "कार्यक्रमांतल्यान",
-    pictures: "चित्रां",
+    pictures: "छायाचित्रां",
     openImage: "{count} पैकीं छायाचित्र {n} पुराय स्क्रीनार उगडात",
     openImageDescribed: "{count} पैकीं छायाचित्र {n} पुराय स्क्रीनार उगडात: {text}",
     switchedOff: "पुराय संकेतथळार नोंदणी सद्या बंद आसा."

@@ -78,6 +78,128 @@ export const kok: Translation<typeof en> = {
     "Musical instruments": "वाद्यां",
     "Glass and beads": "कांच आनी मणी"
   },
+  craftImages: {
+    bandhani: {
+      title: "बांदणी: बांदून रंगोवपाचें काम",
+      region: "गुजरात आनी राजस्थान"
+    },
+    bidriware: {
+      title: "बिदरी जडावकाम",
+      region: "बीदर, कर्नाटक"
+    },
+    "block-print": {
+      title: "हातान ठशांची छपाय",
+      region: "बगरू आनी सांगानेर, राजस्थान"
+    },
+    "blue-pottery": {
+      title: "निळीं मातयेचीं आयदनां",
+      region: "जयपूर, राजस्थान"
+    },
+    "brass-casting": {
+      title: "पितूळ आनी कांसें हांचें काम",
+      region: "मुरादाबाद, उत्तर प्रदेश"
+    },
+    channapatna: {
+      title: "चन्नपट्टणाचीं लाखेचीं खेळणीं",
+      region: "चन्नपट्टण, कर्नाटक"
+    },
+    chikankari: {
+      title: "चिकनकारी भरतकाम",
+      region: "लखनौ, उत्तर प्रदेश"
+    },
+    dhokra: {
+      title: "ढोकरा: मेण वितळून केल्लें ओतीव धातूकाम",
+      region: "बस्तर, छत्तीसगढ"
+    },
+    handloom: {
+      title: "हातमागाचें विणकाम",
+      region: "कांचीपुरम, तामिळनाडू"
+    },
+    "harappan-carnelian": {
+      title: "हडप्पा काळांतले कार्नेलियन मणी",
+      region: "सिंधू संस्कृतायेच्या कारखान्यांतले, उर हांगा मेळिल्ले"
+    },
+    jaali: {
+      title: "फातराचो जाळयेचो पडदो",
+      region: "राजस्थान आनी गुजरात"
+    },
+    kalamkari: {
+      title: "कलमकारी: हातान केल्लें चित्रकाम",
+      region: "श्रीकालहस्ती, आंध्र प्रदेश"
+    },
+    kantha: {
+      title: "कांथा: धांवतो टांको",
+      region: "बंगाल"
+    },
+    "khurja-pottery": {
+      title: "खुर्जाचीं ग्लेज दिल्लीं मातयेचीं आयदनां",
+      region: "खुर्जा, उत्तर प्रदेश"
+    },
+    kolam: {
+      title: "कोलम रांगोळी",
+      region: "तामिळनाडू"
+    },
+    "krishnanagar-clay": {
+      title: "कृष्णनगराच्यो मातयेच्यो मूर्ती",
+      region: "घूर्णी, कृष्णनगर, अस्तंत बंगाल"
+    },
+    madhubani: {
+      title: "मधुबनी चित्रकला",
+      region: "मिथिला, बिहार"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ग्रॅनायटाच्या शिल्पांचो कारखानो",
+      region: "महाबलीपुर, तामिळनाडू"
+    },
+    "nartiang-monoliths": {
+      title: "नार्तियांगाचे उबे फातर",
+      region: "अस्तंत जैंतिया हिल्स, मेघालय"
+    },
+    "papier-mache": {
+      title: "पेपर-मॅशेचें कलमदान",
+      region: "काश्मीर"
+    },
+    pashmina: {
+      title: "पश्मीनाचें हातान विणकाम",
+      region: "श्रीनगर, काश्मीर"
+    },
+    patola: {
+      title: "पटोला दुहेरी इकत",
+      region: "पाटण, गुजरात"
+    },
+    pattachitra: {
+      title: "पट्टचित्र: पटाचेर केल्ली चित्रकला",
+      region: "रघुराजपूर, ओडिशा"
+    },
+    phulkari: {
+      title: "फुलकारी: रफू टांको",
+      region: "पंजाब"
+    },
+    pichwai: {
+      title: "पिछवाई: देवळांतलो रंगयिल्लो पडदो",
+      region: "नाथद्वारा, राजस्थान"
+    },
+    terracotta: {
+      title: "देवळांवयलें टेराकोटाचें काम",
+      region: "विष्णुपूर, अस्तंत बंगाल"
+    },
+    thanjavur: {
+      title: "तंजावरची भांगराचो वर्ख दिल्ली चित्रकला",
+      region: "तंजावर, तामिळनाडू"
+    },
+    warli: {
+      title: "वारली: वण्टीवयली चित्रकला",
+      region: "पालघर, महाराष्ट्र"
+    },
+    "wood-carving": {
+      title: "लांकडाचें कोरीवकाम",
+      region: "ओडिशा"
+    },
+    zardozi: {
+      title: "जरदोजी: धातूच्या दोऱ्यांचें भरतकाम",
+      region: "हैदराबाद, तेलंगणा"
+    }
+  },
   blocks: {
     researchHeading: "संशोधन क्षेत्रां",
     researchEmptyTitle: "अजून दाखोवपाक खंयचेंच संशोधन क्षेत्र ना",
@@ -104,6 +226,18 @@ export const kok: Translation<typeof en> = {
     researchNote: "{matched} संशोधन क्षेत्रां पैकीं {shown} दाखयतात.",
     peopleNote: "{plural}: एकूण {matched} पैकीं {shown} दाखयतात.",
     partnersNote: "{matched} भागीदार संस्थां पैकीं {shown} दाखयतात.",
+    projectsNote: "{matched} प्रकल्पां पैकीं {shown} दाखयतात.",
+    newsNote: "{matched} खबरां पैकीं {shown} दाखयतात.",
+    eventsNote: "{matched} कार्यक्रमां पैकीं {shown} दाखयतात.",
+    eventsSplit: "{date} ह्या दिसा प्रमाण दोन गट: पयलीं फुडले कार्यक्रम, मागीर आदले कार्यक्रम.",
+    eventsBefore: "{date} ह्या दिसा आदीं सोंपिल्ले कार्यक्रम, सगळ्यांत हालींचे पयलीं.",
+    eventsFrom: "{date} ह्या दिसा वा त्या उपरांत अजून जावपाचे कार्यक्रम, सगळ्यांत लागींच्या तारखेचे पयलीं.",
+    register: "नोंदणी करात",
+    registerFor: "नोंदणी करात: {title}",
+    albumsNote: "{matched} अल्बमां पैकीं {shown} दाखयतात.",
+    picturesNote: "{matched} छायाचित्रां पैकीं {shown} दाखयतात.",
+    picturesRail: "{name} — स्क्रोल करूं येता अशीं छायाचित्रां",
+    pictureCount: { one: "{count} छायाचित्र", other: "{count} छायाचित्रां" },
     opensInNewTab: " (नव्या टॅबांत उगडटा)",
     linkUnavailable: "ही लिंक सद्या उपलब्ध ना.",
     peopleKinds: {
@@ -128,9 +262,9 @@ export const kok: Translation<typeof en> = {
       other: "{count} हस्तकला अशा सुवातींवयल्यान आसात, ज्यो नकाशार दाखयल्ल्यो नात."
     },
     galleryEmptyAlbums: "अजून दाखोवपाक खंयचोच अल्बम ना",
-    galleryEmptyPictures: "अजून दाखोवपाक खंयचेंच चित्र ना",
+    galleryEmptyPictures: "अजून दाखोवपाक खंयचेंच छायाचित्र ना",
     galleryEmptyAlbumsText: "सद्या दाखोवपाक खंयचोच अल्बम ना.",
-    galleryEmptyPicturesText: "सद्या दाखोवपाक खंयचेंच चित्र ना.",
+    galleryEmptyPicturesText: "सद्या दाखोवपाक खंयचेंच छायाचित्र ना.",
     downloadsEmptyCategory: "{category}: अजून खंयचीच फायल ना",
     downloadsEmpty: "अजून डाउनलोड करपाक खंयचीच फायल ना",
     downloadsEmptyText: "सद्या दाखोवपाक खंयचीच फायल ना.",

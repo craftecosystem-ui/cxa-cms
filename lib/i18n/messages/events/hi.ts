@@ -59,7 +59,7 @@ export const hi: Translation<typeof en> = {
     places: { one: "{count} सीट", other: "{count} सीटें" },
     topics: "विषय",
     fromEvent: "कार्यक्रम से",
-    pictures: "चित्र",
+    pictures: "तस्वीरें",
     openImage: "{count} में से तस्वीर {n} पूरी स्क्रीन पर खोलें",
     openImageDescribed: "{count} में से तस्वीर {n} पूरी स्क्रीन पर खोलें: {text}",
     switchedOff: "इस समय पूरी साइट पर पंजीकरण बंद है।"

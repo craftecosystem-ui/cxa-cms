@@ -711,23 +711,22 @@ job changes the subject, and the role then refuses it.
       since the footer's contact column and its reference row both link it. It changes the footer only
       while the menu still reads as production's six links; a menu edited in the studio since is reported
       and left alone. It writes one audit entry, *Site menus*, as a studio save does. It comes before
-      step 10, which translates the two group titles.
-  10. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
-      script that changes translated words**: it translates the English every step above leaves, and run
-      earlier it would translate English that is about to change, rows that would never be shown.
+      step 15, which translates the two group titles.
+  10. The translations moved to step 15, after the briefs and the pictures, which write English of
+      their own. Nothing runs here.
   11. `npx tsx scripts/content-2026-12-26-research-people.ts`: the people on each research area, as the
       owner set them on 26 December 2026. It puts the thirteen Faculty of the People page and Ankit Kumar
       on all three areas, and N C Deepika on *Science and Technology Behind Craft* only, in the list the
       studio's area editor keeps (`ResearchAreaMember`), with one *People shown on …* audit entry per
       area it changes. It adds to each list and keeps whoever is on it already, in their order and with
       their roles; it takes Deepika off any other area's list, and reports, without changing it, a
-      project team of Deepika's in another area. It writes no English, so nothing waits for step 10, and
-      it changes no search document, so the index is not rebuilt. The Research page's drawing and each
-      area's page read the lists; both refresh within five minutes. Run it only once the release that
-      threads area lists in the drawing is live: before it, the area pages show the new names while the
-      drawing still rings the Faculty. A slug it names that the database does not hold, or a Faculty
-      slug that is no longer FACULTY, stops it before anything is written. While no area's list holds
-      anyone, as production's area pages suggest, it previews `records: {"changed":3}` and
+      project team of Deepika's in another area. It writes no English, so it may run before or after
+      step 15, and it changes no search document, so the index is not rebuilt. The Research page's
+      drawing and each area's page read the lists; both refresh within five minutes. Run it only once the
+      release that threads area lists in the drawing is live: before it, the area pages show the new
+      names while the drawing still rings the Faculty. A slug it names that the database does not hold,
+      or a Faculty slug that is no longer FACULTY, stops it before anything is written. While no area's
+      list holds anyone, as production's area pages suggest, it previews `records: {"changed":3}` and
       `links: {"add":43,"remove":0}`; a second run is `records: {"done":3}`.
   12. Actions → *Ops - Supabase cron* → Run workflow with mode `check` (§3b). It is read-only, and it
       shows both jobs scheduled and answering 2xx.
@@ -738,9 +737,9 @@ job changes the subject, and the role then refuses it.
       Toolkit Workshops summary, which gives the fourth workshop as 12–20 November with 10 artisans, to
       12–23 November and thirteen artisans, as the workshop's event and News article have them; it
       changes the summary only while it still reads as step 5 wrote it. It writes no title, tagline or
-      picture, and no other summary, so step 10 need not run again. Until their translations are
-      written, the briefs and the corrected summary show in English in the other languages, and with that
-      summary the whole Toolkit Workshops record. A description that is no longer empty is reported and
+      picture, and no other summary. Step 15 translates the briefs and the corrected summary; until it
+      has run, they show in English in the other languages, and with that summary the whole Toolkit
+      Workshops record. A description that is no longer empty is reported and
       left alone, and a project deleted or unpublished since is counted as `missing`. It writes one audit
       entry per change and rebuilds the search index. On production as released, the preview reads
       `records: {"changed":18}`.
@@ -752,7 +751,19 @@ job changes the subject, and the role then refuses it.
       workshop booklets to *Toolkit Workshops* and places the Dabu booklet in the documentation area.
       Step 0 of its preview must list every library photograph as `IN LIBRARY`; on production as
       released, the preview ends `Covers to set: 24`. It writes English captions and alt text, so it runs
-      after step 13 and before the translation step that follows it.
+      after step 13 and before step 15.
+  15. `npx tsx scripts/translate-content-2026-12-24.ts`: the translations. **Always the last content
+      script that changes translated words**: it translates the English every step above leaves, steps
+      13 and 14 included, and run earlier it would translate English that is about to change, rows that
+      would never be shown. Step 11 may come before or after it. It translates from the tables it holds,
+      so a language whose tables are not yet complete keeps those words in English, counted `MISSING`
+      and listed block by block in its closing line. Each language is written as it completes, by a
+      later release of the same script run again here: it adds only what is new and counts the rest
+      `done`. The preview ends with `strings: {…}`, the outcomes in every language, then
+      `of which text blocks: {…}`, the paragraphs of the pages' text blocks among them. Read the
+      `MISSING` lines through before `--apply`: each is a string of a language whose tables are still
+      being written, or English that changed after the tables were (an edit since, or a step above that
+      has not run). Only the second kind needs action.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally

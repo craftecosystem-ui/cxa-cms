@@ -59,7 +59,7 @@ export const gu: Translation<typeof en> = {
     places: { one: "{count} બેઠક", other: "{count} બેઠકો" },
     topics: "વિષયો",
     fromEvent: "કાર્યક્રમમાંથી",
-    pictures: "ચિત્રો",
+    pictures: "તસવીરો",
     openImage: "{count}માંથી તસવીર {n} પૂર્ણ સ્ક્રીન પર ખોલો",
     openImageDescribed: "{count}માંથી તસવીર {n} પૂર્ણ સ્ક્રીન પર ખોલો: {text}",
     switchedOff: "હાલ આખી સાઇટ પર નોંધણી બંધ છે."

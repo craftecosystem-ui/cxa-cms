@@ -59,7 +59,7 @@ export const mai: Translation<typeof en> = {
     places: { one: "{count} सीट", other: "{count} सीट" },
     topics: "विषय",
     fromEvent: "कार्यक्रमसँ",
-    pictures: "चित्र",
+    pictures: "फोटो",
     openImage: "{count}मेसँ फोटो {n} पूरा स्क्रीन पर खोलू",
     openImageDescribed: "{count}मेसँ फोटो {n} पूरा स्क्रीन पर खोलू: {text}",
     switchedOff: "एखन पूरा साइट पर पंजीकरण बन्न अछि।"

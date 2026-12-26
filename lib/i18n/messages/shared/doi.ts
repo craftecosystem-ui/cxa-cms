@@ -78,6 +78,128 @@ export const doi: Translation<typeof en> = {
     "Musical instruments": "साज-बाजे",
     "Glass and beads": "कांच ते मनके"
   },
+  craftImages: {
+    bandhani: {
+      title: "बांधनी टाई-डाई",
+      region: "गुजरात ते राजस्थान"
+    },
+    bidriware: {
+      title: "बिदरी जड़ाई",
+      region: "बीदर, कर्नाटक"
+    },
+    "block-print": {
+      title: "हत्थें कन्नै ठप्पा छपाई",
+      region: "बगरू ते सांगानेर, राजस्थान"
+    },
+    "blue-pottery": {
+      title: "ब्लू पॉटरी",
+      region: "जयपुर, राजस्थान"
+    },
+    "brass-casting": {
+      title: "पित्तल ते कांसे दा कम्म",
+      region: "मुरादाबाद, उत्तर प्रदेश"
+    },
+    channapatna: {
+      title: "चन्नपटना दे लाख चढ़े दे खडौने",
+      region: "चन्नपटना, कर्नाटक"
+    },
+    chikankari: {
+      title: "चिकनकारी कढ़ाई",
+      region: "लखनऊ, उत्तर प्रदेश"
+    },
+    dhokra: {
+      title: "ढोकरा, मोम दे सांचे कन्नै ढलाई",
+      region: "बस्तर, छत्तीसगढ़"
+    },
+    handloom: {
+      title: "खड्डी पर बुनाई",
+      region: "कांचीपुरम, तमिलनाडु"
+    },
+    "harappan-carnelian": {
+      title: "हड़प्पा दे कार्नेलियन मनके",
+      region: "सिंधु घाटी सभ्यता दे कार्यस्थल, उर च लब्भे दे"
+    },
+    jaali: {
+      title: "पत्थर दी जाली",
+      region: "राजस्थान ते गुजरात"
+    },
+    kalamkari: {
+      title: "कलमकारी हत्थें कन्नै चित्रकला",
+      region: "श्रीकालहस्ती, आंध्र प्रदेश"
+    },
+    kantha: {
+      title: "कांथा कच्चा टांका",
+      region: "बंगाल"
+    },
+    "khurja-pottery": {
+      title: "खुर्जा दे ग्लेज चढ़े दे मिट्टी दे भांडे",
+      region: "खुर्जा, उत्तर प्रदेश"
+    },
+    kolam: {
+      title: "कोलम, फर्श पर बनाए दे चित्र",
+      region: "तमिलनाडु"
+    },
+    "krishnanagar-clay": {
+      title: "कृष्णनगर दियां मिट्टी दियां मूर्तियां",
+      region: "घूर्णी, कृष्णनगर, पश्चिमी बंगाल"
+    },
+    madhubani: {
+      title: "मधुबनी चित्रकला",
+      region: "मिथिला, बिहार"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ग्रेनाइट मूर्तिकला दा कार्यस्थल",
+      region: "महाबलीपुरम, तमिलनाडु"
+    },
+    "nartiang-monoliths": {
+      title: "नार्तियांग दे पत्थर दे थम्म",
+      region: "पश्चिमी जयंतिया हिल्स, मेघालय"
+    },
+    "papier-mache": {
+      title: "पेपर-माशे दा कलमदान",
+      region: "कश्मीर"
+    },
+    pashmina: {
+      title: "पश्मीना हत्थें कन्नै बुनाई",
+      region: "श्रीनगर, कश्मीर"
+    },
+    patola: {
+      title: "पटोला दोहरा इकत",
+      region: "पाटन, गुजरात"
+    },
+    pattachitra: {
+      title: "पट्टचित्र स्क्रॉल चित्रकला",
+      region: "रघुराजपुर, ओडिशा"
+    },
+    phulkari: {
+      title: "फुलकारी रफू टांका",
+      region: "पंजाब"
+    },
+    pichwai: {
+      title: "पिछवाई, मंदर च टंगोने आह्ला कपड़े दा चित्र",
+      region: "नाथद्वारा, राजस्थान"
+    },
+    terracotta: {
+      title: "मंदर दा टेराकोटा कम्म",
+      region: "बिष्णुपुर, पश्चिमी बंगाल"
+    },
+    thanjavur: {
+      title: "तंजावुर दी सोने दे वर्क आह्ली चित्रकला",
+      region: "तंजावुर, तमिलनाडु"
+    },
+    warli: {
+      title: "वारली भित्तिचित्र",
+      region: "पालघर, महाराष्ट्र"
+    },
+    "wood-carving": {
+      title: "लकड़ी पर नक्काशी",
+      region: "ओडिशा"
+    },
+    zardozi: {
+      title: "जरदोजी, धात दे धागे कन्नै कढ़ाई",
+      region: "हैदराबाद, तेलंगाना"
+    }
+  },
   blocks: {
     researchHeading: "शोध खेत्तर",
     researchEmptyTitle: "अजें दस्सने लेई कोई शोध खेत्तर नेईं",
@@ -104,6 +226,18 @@ export const doi: Translation<typeof en> = {
     researchNote: "इत्थै {matched} शोध खेत्तरें चा {shown} न।",
     peopleNote: "{plural}: कुल {matched} चा {shown} इत्थै न।",
     partnersNote: "इत्थै {matched} सहयोगी संस्थाएं चा {shown} न।",
+    projectsNote: "इत्थै {matched} परियोजनाएं चा {shown} न।",
+    newsNote: "इत्थै {matched} खबरें चा {shown} न।",
+    eventsNote: "इत्थै {matched} कार्यक्रमें चा {shown} न।",
+    eventsSplit: "{date} दे अधार पर दो हिस्से: पैह्लें औने आह्ले कार्यक्रम, फ्ही पिछले कार्यक्रम।",
+    eventsBefore: "{date} थमां पैह्लें मुक्की गेदे कार्यक्रम, सब्भै शा नमें पैह्लें।",
+    eventsFrom: "{date} गी जां उसदे बाद औने आह्ले कार्यक्रम, सब्भै शा नेड़ै आह्ले पैह्लें।",
+    register: "पंजीकरण करो",
+    registerFor: "पंजीकरण करो: {title}",
+    albumsNote: "इत्थै {matched} एल्बमें चा {shown} न।",
+    picturesNote: "इत्थै {matched} फोटुएं चा {shown} न।",
+    picturesRail: "{name} — सरकने आह्लियां फोटुआं",
+    pictureCount: { one: "{count} फोटो", other: "{count} फोटुआं" },
     opensInNewTab: " (नमें टैब च खुलदा ऐ)",
     linkUnavailable: "एह् लिंक इस बेल्लै उपलब्ध नेईं ऐ।",
     peopleKinds: {
@@ -128,9 +262,9 @@ export const doi: Translation<typeof en> = {
       other: "{count} शिल्प ऐसियें थाएं दे न जेह्ड़ियां नक्शे पर नेईं दस्सियां गेइयां।"
     },
     galleryEmptyAlbums: "अजें दस्सने लेई कोई एल्बम नेईं",
-    galleryEmptyPictures: "अजें दस्सने लेई कोई चित्र नेईं",
+    galleryEmptyPictures: "अजें दस्सने लेई कोई फोटो नेईं",
     galleryEmptyAlbumsText: "इस बेल्लै दस्सने लेई कोई एल्बम नेईं ऐ।",
-    galleryEmptyPicturesText: "इस बेल्लै दस्सने लेई कोई चित्र नेईं ऐ।",
+    galleryEmptyPicturesText: "इस बेल्लै दस्सने लेई कोई फोटो नेईं ऐ।",
     downloadsEmptyCategory: "{category}: अजें कोई फाइल नेईं",
     downloadsEmpty: "अजें डाउनलोड करने लेई कोई फाइल नेईं",
     downloadsEmptyText: "इस बेल्लै दस्सने लेई कोई फाइल नेईं ऐ।",

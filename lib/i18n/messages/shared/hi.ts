@@ -78,6 +78,128 @@ export const hi: Translation<typeof en> = {
     "Musical instruments": "वाद्य यंत्र",
     "Glass and beads": "काँच और मनके"
   },
+  craftImages: {
+    bandhani: {
+      title: "बांधनी टाई-डाई",
+      region: "गुजरात और राजस्थान"
+    },
+    bidriware: {
+      title: "बिदरीवेयर जड़ाई",
+      region: "बीदर, कर्नाटक"
+    },
+    "block-print": {
+      title: "हस्त ठप्पा छपाई",
+      region: "बगरू और सांगानेर, राजस्थान"
+    },
+    "blue-pottery": {
+      title: "ब्लू पॉटरी",
+      region: "जयपुर, राजस्थान"
+    },
+    "brass-casting": {
+      title: "पीतल और घंटा धातु का काम",
+      region: "मुरादाबाद, उत्तर प्रदेश"
+    },
+    channapatna: {
+      title: "चन्नापटना के लाख चढ़े खिलौने",
+      region: "चन्नापटना, कर्नाटक"
+    },
+    chikankari: {
+      title: "चिकनकारी कढ़ाई",
+      region: "लखनऊ, उत्तर प्रदेश"
+    },
+    dhokra: {
+      title: "ढोकरा लुप्त-मोम ढलाई",
+      region: "बस्तर, छत्तीसगढ़"
+    },
+    handloom: {
+      title: "हथकरघा बुनाई",
+      region: "कांचीपुरम, तमिलनाडु"
+    },
+    "harappan-carnelian": {
+      title: "हड़प्पाई कार्नेलियन मनके",
+      region: "सिंधु घाटी सभ्यता के कार्यस्थल, उर से प्राप्त"
+    },
+    jaali: {
+      title: "पत्थर की जाली",
+      region: "राजस्थान और गुजरात"
+    },
+    kalamkari: {
+      title: "कलमकारी हस्त चित्रकारी",
+      region: "श्रीकालहस्ती, आंध्र प्रदेश"
+    },
+    kantha: {
+      title: "कांथा का कच्चा टाँका",
+      region: "बंगाल"
+    },
+    "khurja-pottery": {
+      title: "खुर्जा की ग्लेज़ वाली पॉटरी",
+      region: "खुर्जा, उत्तर प्रदेश"
+    },
+    kolam: {
+      title: "कोलम, फ़र्श पर रेखांकन",
+      region: "तमिलनाडु"
+    },
+    "krishnanagar-clay": {
+      title: "कृष्णनगर की मिट्टी की प्रतिकृतियाँ",
+      region: "घूर्णी, कृष्णनगर, पश्चिम बंगाल"
+    },
+    madhubani: {
+      title: "मधुबनी चित्रकला",
+      region: "मिथिला, बिहार"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ग्रेनाइट मूर्तिकला का कार्यस्थल",
+      region: "महाबलीपुरम, तमिलनाडु"
+    },
+    "nartiang-monoliths": {
+      title: "नार्तियांग के महापाषाण",
+      region: "पश्चिम जयंतिया हिल्स, मेघालय"
+    },
+    "papier-mache": {
+      title: "पेपर-माशे का कलमदान",
+      region: "कश्मीर"
+    },
+    pashmina: {
+      title: "पश्मीना हस्त बुनाई",
+      region: "श्रीनगर, कश्मीर"
+    },
+    patola: {
+      title: "पटोला दोहरा इकत",
+      region: "पाटन, गुजरात"
+    },
+    pattachitra: {
+      title: "पट्टचित्र स्क्रॉल चित्रकला",
+      region: "रघुराजपुर, ओडिशा"
+    },
+    phulkari: {
+      title: "फुलकारी का रफ़ू टाँका",
+      region: "पंजाब"
+    },
+    pichwai: {
+      title: "पिछवाई, मंदिर में टाँगा जाने वाला चित्रपट",
+      region: "नाथद्वारा, राजस्थान"
+    },
+    terracotta: {
+      title: "मंदिरों का टेराकोटा काम",
+      region: "बिष्णुपुर, पश्चिम बंगाल"
+    },
+    thanjavur: {
+      title: "तंजावुर की स्वर्णमंडित चित्रकला",
+      region: "तंजावुर, तमिलनाडु"
+    },
+    warli: {
+      title: "वारली भित्ति चित्रकला",
+      region: "पालघर, महाराष्ट्र"
+    },
+    "wood-carving": {
+      title: "काष्ठ नक्काशी",
+      region: "ओडिशा"
+    },
+    zardozi: {
+      title: "ज़रदोज़ी धातु-तार कढ़ाई",
+      region: "हैदराबाद, तेलंगाना"
+    }
+  },
   blocks: {
     researchHeading: "अनुसंधान क्षेत्र",
     researchEmptyTitle: "अभी दिखाने के लिए कोई अनुसंधान क्षेत्र नहीं है",
@@ -104,6 +226,18 @@ export const hi: Translation<typeof en> = {
     researchNote: "यहाँ {matched} अनुसंधान क्षेत्रों में से {shown} हैं।",
     peopleNote: "{plural}: कुल {matched} में से {shown} यहाँ हैं।",
     partnersNote: "यहाँ {matched} सहयोगी संस्थाओं में से {shown} हैं।",
+    projectsNote: "यहाँ {matched} परियोजनाओं में से {shown} हैं।",
+    newsNote: "यहाँ {matched} समाचारों में से {shown} हैं।",
+    eventsNote: "यहाँ {matched} कार्यक्रमों में से {shown} हैं।",
+    eventsSplit: "{date} को आधार मानकर विभाजित: पहले आगामी कार्यक्रम, फिर पिछले कार्यक्रम।",
+    eventsBefore: "{date} से पहले समाप्त हुए कार्यक्रम, नवीनतम पहले।",
+    eventsFrom: "{date} को या उसके बाद के आगामी कार्यक्रम, निकटतम पहले।",
+    register: "पंजीकरण करें",
+    registerFor: "पंजीकरण करें: {title}",
+    albumsNote: "यहाँ {matched} एल्बमों में से {shown} हैं।",
+    picturesNote: "यहाँ {matched} तस्वीरों में से {shown} हैं।",
+    picturesRail: "{name} — सरकाई जा सकने वाली तस्वीरें",
+    pictureCount: { one: "{count} तस्वीर", other: "{count} तस्वीरें" },
     opensInNewTab: " (नए टैब में खुलता है)",
     linkUnavailable: "यह लिंक अभी उपलब्ध नहीं है।",
     peopleKinds: {
@@ -128,9 +262,9 @@ export const hi: Translation<typeof en> = {
       other: "{count} शिल्प ऐसे स्थानों से हैं, जो मानचित्र पर नहीं दिखाए गए हैं।"
     },
     galleryEmptyAlbums: "अभी दिखाने के लिए कोई एल्बम नहीं है",
-    galleryEmptyPictures: "अभी दिखाने के लिए कोई चित्र नहीं है",
+    galleryEmptyPictures: "अभी दिखाने के लिए कोई तस्वीर नहीं है",
     galleryEmptyAlbumsText: "इस समय दिखाने के लिए कोई एल्बम नहीं है।",
-    galleryEmptyPicturesText: "इस समय दिखाने के लिए कोई चित्र नहीं है।",
+    galleryEmptyPicturesText: "इस समय दिखाने के लिए कोई तस्वीर नहीं है।",
     downloadsEmptyCategory: "{category}: अभी कोई फ़ाइल नहीं है",
     downloadsEmpty: "अभी डाउनलोड के लिए कोई फ़ाइल नहीं है",
     downloadsEmptyText: "इस समय दिखाने के लिए कोई फ़ाइल नहीं है।",

@@ -81,6 +81,128 @@ export const kn: Translation<typeof en> = {
     "Musical instruments": "ಸಂಗೀತ ವಾದ್ಯಗಳು",
     "Glass and beads": "ಗಾಜು ಮತ್ತು ಮಣಿಗಳು"
   },
+  craftImages: {
+    bandhani: {
+      title: "ಬಂಧನಿ ಕಟ್ಟು-ಬಣ್ಣಗಾರಿಕೆ",
+      region: "ಗುಜರಾತ್ ಮತ್ತು ರಾಜಾಸ್ತಾನ"
+    },
+    bidriware: {
+      title: "ಬಿದ್ರಿ ಜಡಿತ ಕೆಲಸ",
+      region: "ಬೀದರ್, ಕರ್ನಾಟಕ"
+    },
+    "block-print": {
+      title: "ಕೈ ಅಚ್ಚು ಮುದ್ರಣ",
+      region: "ಬಗ್ರು ಮತ್ತು ಸಾಂಗಾನೇರ್, ರಾಜಾಸ್ತಾನ"
+    },
+    "blue-pottery": {
+      title: "ನೀಲಿ ಕುಂಬಾರಿಕೆ",
+      region: "ಜೈಪುರ, ರಾಜಾಸ್ತಾನ"
+    },
+    "brass-casting": {
+      title: "ಹಿತ್ತಾಳೆ ಮತ್ತು ಕಂಚಿನ ಕೆಲಸ",
+      region: "ಮೊರಾದಾಬಾದ್, ಉತ್ತರ ಪ್ರದೇಶ"
+    },
+    channapatna: {
+      title: "ಚನ್ನಪಟ್ಟಣದ ಮೆರುಗೆಣ್ಣೆ ಹಚ್ಚಿದ ಆಟಿಕೆಗಳು",
+      region: "ಚನ್ನಪಟ್ಟಣ, ಕರ್ನಾಟಕ"
+    },
+    chikankari: {
+      title: "ಚಿಕಂಕಾರಿ ಕಸೂತಿ",
+      region: "ಲಕ್ನೋ, ಉತ್ತರ ಪ್ರದೇಶ"
+    },
+    dhokra: {
+      title: "ಡೋಕ್ರಾ ಮೇಣ ಕಳೆತದ ಎರಕ",
+      region: "ಬಸ್ತರ್, ಛತ್ತೀಸ್‌ಗಢ"
+    },
+    handloom: {
+      title: "ಕೈಮಗ್ಗದ ನೇಯ್ಗೆ",
+      region: "ಕಾಂಚೀಪುರಂ, ತಮಿಳುನಾಡು"
+    },
+    "harappan-carnelian": {
+      title: "ಹರಪ್ಪ ಕಾಲದ ಕಾರ್ನೀಲಿಯನ್ ಮಣಿಗಳು",
+      region: "ಸಿಂಧೂ ಕಣಿವೆ ನಾಗರಿಕತೆಯ ಕಾರ್ಯಸ್ಥಳಗಳು, ಉರ್‌ನಲ್ಲಿ ದೊರೆತವು"
+    },
+    jaali: {
+      title: "ಕಲ್ಲಿನ ಜಾಲರಿ ತೆರೆ",
+      region: "ರಾಜಾಸ್ತಾನ ಮತ್ತು ಗುಜರಾತ್"
+    },
+    kalamkari: {
+      title: "ಕಲಾಂಕಾರಿ ಕೈ ಚಿತ್ರಕಲೆ",
+      region: "ಶ್ರೀಕಾಳಹಸ್ತಿ, ಆಂಧ್ರ ಪ್ರದೇಶ"
+    },
+    kantha: {
+      title: "ಕಾಂಥಾ ಸಾಲು ಹೊಲಿಗೆ",
+      region: "ಬಂಗಾಳ"
+    },
+    "khurja-pottery": {
+      title: "ಖುರ್ಜಾದ ಮೆರುಗಿನ ಕುಂಬಾರಿಕೆ",
+      region: "ಖುರ್ಜಾ, ಉತ್ತರ ಪ್ರದೇಶ"
+    },
+    kolam: {
+      title: "ಕೋಲಂ ರಂಗೋಲಿ",
+      region: "ತಮಿಳುನಾಡು"
+    },
+    "krishnanagar-clay": {
+      title: "ಕೃಷ್ಣನಗರದ ಜೇಡಿಮಣ್ಣಿನ ಗೊಂಬೆಗಳು",
+      region: "ಘೂರ್ಣಿ, ಕೃಷ್ಣನಗರ, ಪಶ್ಚಿಮ ಬಂಗಾಳ"
+    },
+    madhubani: {
+      title: "ಮಧುಬನಿ ಚಿತ್ರಕಲೆ",
+      region: "ಮಿಥಿಲಾ, ಬಿಹಾರ"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ಗ್ರಾನೈಟ್ ಶಿಲ್ಪಕಲೆಯ ಕಾರ್ಯಸ್ಥಳ",
+      region: "ಮಹಾಬಲಿಪುರಂ, ತಮಿಳುನಾಡು"
+    },
+    "nartiang-monoliths": {
+      title: "ನಾರ್ತಿಯಾಂಗ್‌ನ ಏಕಶಿಲಾ ಸ್ತಂಭಗಳು",
+      region: "ಪಶ್ಚಿಮ ಜೈಂತಿಯಾ ಬೆಟ್ಟಗಳು, ಮೇಘಾಲಯ"
+    },
+    "papier-mache": {
+      title: "ಪೇಪಿಯರ್-ಮಾಶೆ ಲೇಖನಿ ಪೆಟ್ಟಿಗೆ",
+      region: "ಕಾಶ್ಮೀರ"
+    },
+    pashmina: {
+      title: "ಪಶ್ಮಿನಾ ಕೈ ನೇಯ್ಗೆ",
+      region: "ಶ್ರೀನಗರ, ಕಾಶ್ಮೀರ"
+    },
+    patola: {
+      title: "ಪಟೋಲಾ ಡಬಲ್ ಇಕತ್",
+      region: "ಪಾಟನ್, ಗುಜರಾತ್"
+    },
+    pattachitra: {
+      title: "ಪಟ್ಟಚಿತ್ರ ಸುರುಳಿ ಚಿತ್ರಕಲೆ",
+      region: "ರಘುರಾಜಪುರ, ಒಡಿಶಾ"
+    },
+    phulkari: {
+      title: "ಫುಲ್ಕಾರಿ ಎಳೆತುಂಬುವ ಹೊಲಿಗೆ",
+      region: "ಪಂಜಾಬ್"
+    },
+    pichwai: {
+      title: "ಪಿಚ್ವಾಯಿ ದೇವಾಲಯದ ತೂಗುಪಟ",
+      region: "ನಾಥದ್ವಾರ, ರಾಜಾಸ್ತಾನ"
+    },
+    terracotta: {
+      title: "ಟೆರಾಕೋಟಾ ದೇವಾಲಯ ಕೆಲಸ",
+      region: "ಬಿಷ್ಣುಪುರ, ಪಶ್ಚಿಮ ಬಂಗಾಳ"
+    },
+    thanjavur: {
+      title: "ತಂಜಾವೂರು ಚಿನ್ನದ ಲೇಪನದ ಚಿತ್ರಕಲೆ",
+      region: "ತಂಜಾವೂರು, ತಮಿಳುನಾಡು"
+    },
+    warli: {
+      title: "ವಾರ್ಲಿ ಭಿತ್ತಿಚಿತ್ರ",
+      region: "ಪಾಲ್ಘರ್, ಮಹಾರಾಷ್ಟ್ರ"
+    },
+    "wood-carving": {
+      title: "ಮರದ ಕೆತ್ತನೆ",
+      region: "ಒಡಿಶಾ"
+    },
+    zardozi: {
+      title: "ಜರ್ದೋಜಿ ಲೋಹದ ಕಸೂತಿ",
+      region: "ಹೈದರಾಬಾದ್, ತೆಲಂಗಾಣ"
+    }
+  },
   blocks: {
     researchHeading: "ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರಗಳು",
     researchEmptyTitle: "ತೋರಿಸಲು ಇನ್ನೂ ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರಗಳಿಲ್ಲ",
@@ -107,6 +229,18 @@ export const kn: Translation<typeof en> = {
     researchNote: "ಒಟ್ಟು {matched} ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
     peopleNote: "{plural}: ಒಟ್ಟು {matched}; ಇಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತಿರುವುದು {shown}.",
     partnersNote: "ಒಟ್ಟು {matched} ಪಾಲುದಾರರಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+    projectsNote: "ಒಟ್ಟು {matched} ಯೋಜನೆಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+    newsNote: "ಒಟ್ಟು {matched} ಸುದ್ದಿಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+    eventsNote: "ಒಟ್ಟು {matched} ಕಾರ್ಯಕ್ರಮಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+    eventsSplit: "{date} ರಂತೆ ವಿಭಜಿಸಲಾಗಿದೆ: ಮುಂಬರುವ ಕಾರ್ಯಕ್ರಮಗಳು, ನಂತರ ಈಗಾಗಲೇ ನಡೆದ ಕಾರ್ಯಕ್ರಮಗಳು.",
+    eventsBefore: "{date} ರ ಮುನ್ನ ಮುಗಿದ ಕಾರ್ಯಕ್ರಮಗಳು, ಇತ್ತೀಚಿನವು ಮೊದಲು.",
+    eventsFrom: "{date} ರಂದು ಅಥವಾ ಅದರ ನಂತರ ಮುಂಬರುವ ಕಾರ್ಯಕ್ರಮಗಳು, ಬೇಗ ನಡೆಯಲಿರುವವು ಮೊದಲು.",
+    register: "ನೋಂದಾಯಿಸಿ",
+    registerFor: "ನೋಂದಾಯಿಸಿ: {title}",
+    albumsNote: "ಒಟ್ಟು {matched} ಆಲ್ಬಮ್‌ಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+    picturesNote: "ಒಟ್ಟು {matched} ಚಿತ್ರಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+    picturesRail: "{name} — ಸ್ಕ್ರಾಲ್ ಮಾಡಬಹುದಾದ ಚಿತ್ರಗಳು",
+    pictureCount: { one: "{count} ಚಿತ್ರ", other: "{count} ಚಿತ್ರಗಳು" },
     opensInNewTab: " (ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)",
     linkUnavailable: "ಈ ಲಿಂಕ್ ಸದ್ಯಕ್ಕೆ ಲಭ್ಯವಿಲ್ಲ.",
     peopleKinds: {

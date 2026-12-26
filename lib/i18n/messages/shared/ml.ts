@@ -81,6 +81,128 @@ export const ml: Translation<typeof en> = {
     "Musical instruments": "സംഗീതോപകരണങ്ങൾ",
     "Glass and beads": "ചില്ലും മണികളും"
   },
+  craftImages: {
+    bandhani: {
+      title: "ബാന്ധനി കെട്ടി ചായംമുക്കൽ",
+      region: "ഗുജറാത്തും രാജസ്ഥാനും"
+    },
+    bidriware: {
+      title: "ബിദ്രി പതിപ്പുപണി",
+      region: "ബീദർ, കർണ്ണാടക"
+    },
+    "block-print": {
+      title: "കൈകൊണ്ടുള്ള അച്ചുമുദ്രണം",
+      region: "ബഗ്രുവും സാംഗാനേരും, രാജസ്ഥാൻ"
+    },
+    "blue-pottery": {
+      title: "നീല മൺപാത്രങ്ങൾ",
+      region: "ജയ്പൂർ, രാജസ്ഥാൻ"
+    },
+    "brass-casting": {
+      title: "പിച്ചളയും ഓടും കൊണ്ടുള്ള പണി",
+      region: "മൊറാദാബാദ്, ഉത്തർപ്രദേശ്"
+    },
+    channapatna: {
+      title: "ചന്നപട്ടണം അരക്കു പൂശിയ കളിപ്പാട്ടങ്ങൾ",
+      region: "ചന്നപട്ടണം, കർണ്ണാടക"
+    },
+    chikankari: {
+      title: "ചിക്കൻകാരി ചിത്രത്തുന്നൽ",
+      region: "ലഖ്നൗ, ഉത്തർപ്രദേശ്"
+    },
+    dhokra: {
+      title: "ഢോക്ര മെഴുകുരുക്കി വാർപ്പ്",
+      region: "ബസ്തർ, ഛത്തീസ്ഗഡ്"
+    },
+    handloom: {
+      title: "കൈത്തറി നെയ്ത്ത്",
+      region: "കാഞ്ചീപുരം, തമിഴ്നാട്"
+    },
+    "harappan-carnelian": {
+      title: "ഹരപ്പൻ കാർനീലിയൻ മണികൾ",
+      region: "സിന്ധു നദീതട പണിശാലകൾ, ഊർ നഗരത്തിൽ കണ്ടെത്തിയവ"
+    },
+    jaali: {
+      title: "കല്ലിലെ ജാലി മറ",
+      region: "രാജസ്ഥാനും ഗുജറാത്തും"
+    },
+    kalamkari: {
+      title: "കലംകാരി കൈകൊണ്ടുള്ള ചിത്രരചന",
+      region: "ശ്രീകാളഹസ്തി, ആന്ധ്രാപ്രദേശ്"
+    },
+    kantha: {
+      title: "കാന്ത റണ്ണിങ് സ്റ്റിച്ച്",
+      region: "ബംഗാൾ"
+    },
+    "khurja-pottery": {
+      title: "ഖുർജ ഗ്ലേസുള്ള മൺപാത്രങ്ങൾ",
+      region: "ഖുർജ, ഉത്തർപ്രദേശ്"
+    },
+    kolam: {
+      title: "കോലം തറയിലെ ചിത്രരചന",
+      region: "തമിഴ്നാട്"
+    },
+    "krishnanagar-clay": {
+      title: "കൃഷ്ണനഗർ കളിമൺ രൂപങ്ങൾ",
+      region: "ഘൂർണി, കൃഷ്ണനഗർ, പശ്ചിമ ബംഗാൾ"
+    },
+    madhubani: {
+      title: "മധുബാനി ചിത്രകല",
+      region: "മിഥില, ബീഹാർ"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ഗ്രാനൈറ്റ് ശിൽപങ്ങളുടെ പണിശാല",
+      region: "മഹാബലിപുരം, തമിഴ്നാട്"
+    },
+    "nartiang-monoliths": {
+      title: "നാർതിയാങ് ഏകശിലാസ്മാരകങ്ങൾ",
+      region: "പശ്ചിമ ജയന്തിയ ഹിൽസ്, മേഘാലയ"
+    },
+    "papier-mache": {
+      title: "പേപ്പിയർ മാഷെ പേനപ്പെട്ടി",
+      region: "കശ്മീർ"
+    },
+    pashmina: {
+      title: "പശ്മിന കൈനെയ്ത്ത്",
+      region: "ശ്രീനഗർ, കശ്മീർ"
+    },
+    patola: {
+      title: "പടോള ഇരട്ട ഇക്കത്ത്",
+      region: "പാടൻ, ഗുജറാത്ത്"
+    },
+    pattachitra: {
+      title: "പട്ടചിത്ര ചുരുൾച്ചിത്രകല",
+      region: "രഘുരാജ്പുർ, ഒഡീഷ"
+    },
+    phulkari: {
+      title: "ഫുൽകാരി ഡാർണിങ് സ്റ്റിച്ച്",
+      region: "പഞ്ചാബ്"
+    },
+    pichwai: {
+      title: "പിച്ച്വായി ക്ഷേത്രത്തിരശ്ശീല",
+      region: "നാഥ്ദ്വാര, രാജസ്ഥാൻ"
+    },
+    terracotta: {
+      title: "ടെറാക്കോട്ട ക്ഷേത്രപ്പണി",
+      region: "ബിഷ്ണുപുർ, പശ്ചിമ ബംഗാൾ"
+    },
+    thanjavur: {
+      title: "തഞ്ചാവൂർ സ്വർണം പൂശിയ ചിത്രകല",
+      region: "തഞ്ചാവൂർ, തമിഴ്നാട്"
+    },
+    warli: {
+      title: "വാർളി ചുവർചിത്രകല",
+      region: "പാൽഘർ, മഹാരാഷ്ട്ര"
+    },
+    "wood-carving": {
+      title: "തടിയിലെ കൊത്തുപണി",
+      region: "ഒഡീഷ"
+    },
+    zardozi: {
+      title: "സർദോസി ലോഹനൂൽ ചിത്രത്തുന്നൽ",
+      region: "ഹൈദരാബാദ്, തെലങ്കാന"
+    }
+  },
   blocks: {
     researchHeading: "ഗവേഷണ മേഖലകൾ",
     researchEmptyTitle: "കാണിക്കാൻ ഇതുവരെ ഗവേഷണ മേഖലകളില്ല",
@@ -107,6 +229,19 @@ export const ml: Translation<typeof en> = {
     researchNote: "ആകെ {matched} ഗവേഷണ മേഖലകളിൽ {shown} എണ്ണം കാണിക്കുന്നു.",
     peopleNote: "{plural}: ആകെ {matched}; ഇവിടെ കാണിക്കുന്നത് {shown}.",
     partnersNote: "ആകെ {matched} പങ്കാളികളിൽ {shown} എണ്ണം കാണിക്കുന്നു.",
+    projectsNote: "ആകെ {matched} പദ്ധതികളിൽ {shown} എണ്ണം കാണിക്കുന്നു.",
+    newsNote: "ആകെ {matched} വാർത്തകളിൽ {shown} എണ്ണം കാണിക്കുന്നു.",
+    eventsNote: "ആകെ {matched} പരിപാടികളിൽ {shown} എണ്ണം കാണിക്കുന്നു.",
+    eventsSplit:
+      "{date} എന്ന തീയതിയെ അതിരാക്കി രണ്ടായി തിരിച്ചിരിക്കുന്നു: വരാനിരിക്കുന്ന പരിപാടികൾ, തുടർന്ന് ഇതിനകം നടന്ന പരിപാടികൾ.",
+    eventsBefore: "{date} എന്ന തീയതിക്കു മുമ്പ് അവസാനിച്ച പരിപാടികൾ, ഏറ്റവും ഒടുവിൽ നടന്നവ ആദ്യം.",
+    eventsFrom: "{date} എന്ന തീയതിയിലോ അതിനുശേഷമോ വരാനിരിക്കുന്ന പരിപാടികൾ, ഏറ്റവും അടുത്തവ ആദ്യം.",
+    register: "രജിസ്റ്റർ ചെയ്യുക",
+    registerFor: "രജിസ്റ്റർ ചെയ്യുക: {title}",
+    albumsNote: "ആകെ {matched} ആൽബങ്ങളിൽ {shown} എണ്ണം കാണിക്കുന്നു.",
+    picturesNote: "ആകെ {matched} ചിത്രങ്ങളിൽ {shown} എണ്ണം കാണിക്കുന്നു.",
+    picturesRail: "{name} — സ്ക്രോൾ ചെയ്യാവുന്ന ചിത്രങ്ങൾ",
+    pictureCount: { one: "{count} ചിത്രം", other: "{count} ചിത്രങ്ങൾ" },
     opensInNewTab: " (പുതിയ ടാബിൽ തുറക്കുന്നു)",
     linkUnavailable: "ഈ ലിങ്ക് ഇപ്പോൾ ലഭ്യമല്ല.",
     peopleKinds: {

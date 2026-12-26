@@ -78,6 +78,128 @@ export const mai: Translation<typeof en> = {
     "Musical instruments": "वाद्य यंत्र",
     "Glass and beads": "काँच आ मोती"
   },
+  craftImages: {
+    bandhani: {
+      title: "बांधनी टाई-डाई",
+      region: "गुजरात आ राजस्थान"
+    },
+    bidriware: {
+      title: "बिदरीवेयर जड़ाइ",
+      region: "बीदर, कर्नाटक"
+    },
+    "block-print": {
+      title: "हाथसँ ठप्पा छपाइ",
+      region: "बगरू आ सांगानेर, राजस्थान"
+    },
+    "blue-pottery": {
+      title: "ब्लू पॉटरी",
+      region: "जयपुर, राजस्थान"
+    },
+    "brass-casting": {
+      title: "पीतर आ काँसक काज",
+      region: "मुरादाबाद, उत्तर प्रदेश"
+    },
+    channapatna: {
+      title: "चन्नापटनाक लाह चढ़ल खेलौना",
+      region: "चन्नापटना, कर्नाटक"
+    },
+    chikankari: {
+      title: "चिकनकारी कसीदाकारी",
+      region: "लखनऊ, उत्तर प्रदेश"
+    },
+    dhokra: {
+      title: "ढोकरा लुप्त-मोम ढलाइ",
+      region: "बस्तर, छत्तीसगढ़"
+    },
+    handloom: {
+      title: "हथकरघा बुनाइ",
+      region: "कांचीपुरम, तमिलनाडु"
+    },
+    "harappan-carnelian": {
+      title: "हड़प्पाक कार्नेलियन मोती",
+      region: "सिंधु घाटी सभ्यताक कार्यस्थल, उरमे भेटल"
+    },
+    jaali: {
+      title: "पाथरक जाली",
+      region: "राजस्थान आ गुजरात"
+    },
+    kalamkari: {
+      title: "कलमकारी हाथसँ चित्रकारी",
+      region: "श्रीकालहस्ती, आंध्र प्रदेश"
+    },
+    kantha: {
+      title: "कांथाक कच्चा टाँका",
+      region: "बंगाल"
+    },
+    "khurja-pottery": {
+      title: "खुर्जाक ग्लेजवला माटिक बरतन",
+      region: "खुर्जा, उत्तर प्रदेश"
+    },
+    kolam: {
+      title: "कोलम, फर्श पर रेखाचित्र",
+      region: "तमिलनाडु"
+    },
+    "krishnanagar-clay": {
+      title: "कृष्णनगरक माटिक मूर्ति",
+      region: "घूर्णी, कृष्णनगर, पश्चिमी बंगाल"
+    },
+    madhubani: {
+      title: "मधुबनी चित्रकला",
+      region: "मिथिला, बिहार"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ग्रेनाइट मूर्तिकलाक कार्यस्थल",
+      region: "महाबलीपुरम, तमिलनाडु"
+    },
+    "nartiang-monoliths": {
+      title: "नार्तियांगक महापाषाण",
+      region: "पश्चिम जयंतिया हिल्स, मेघालय"
+    },
+    "papier-mache": {
+      title: "पेपर-माशेक कलमदान",
+      region: "कश्मीर"
+    },
+    pashmina: {
+      title: "पश्मीना हाथसँ बुनाइ",
+      region: "श्रीनगर, कश्मीर"
+    },
+    patola: {
+      title: "पटोला दोहरा इकत",
+      region: "पाटन, गुजरात"
+    },
+    pattachitra: {
+      title: "पट्टचित्र स्क्रॉल चित्रकला",
+      region: "रघुराजपुर, ओडिशा"
+    },
+    phulkari: {
+      title: "फुलकारीक रफू टाँका",
+      region: "पंजाब"
+    },
+    pichwai: {
+      title: "पिछवाई, मंदिरमे टाँगल चित्रपट",
+      region: "नाथद्वारा, राजस्थान"
+    },
+    terracotta: {
+      title: "मंदिरक टेराकोटा काज",
+      region: "बिष्णुपुर, पश्चिमी बंगाल"
+    },
+    thanjavur: {
+      title: "तंजावुरक स्वर्णमंडित चित्रकला",
+      region: "तंजावुर, तमिलनाडु"
+    },
+    warli: {
+      title: "वारली भित्ति चित्रकला",
+      region: "पालघर, महाराष्ट्र"
+    },
+    "wood-carving": {
+      title: "काष्ठ नक्काशी",
+      region: "ओडिशा"
+    },
+    zardozi: {
+      title: "जरदोजी धातु-तार कसीदाकारी",
+      region: "हैदराबाद, तेलंगाना"
+    }
+  },
   blocks: {
     researchHeading: "अनुसंधान क्षेत्र",
     researchEmptyTitle: "एखन देखएबाक लेल कोनो अनुसंधान क्षेत्र नहि अछि",
@@ -104,6 +226,18 @@ export const mai: Translation<typeof en> = {
     researchNote: "एतय {matched} अनुसंधान क्षेत्रमेसँ {shown} अछि।",
     peopleNote: "{plural}: कुल {matched}मेसँ {shown} एतय छथि।",
     partnersNote: "एतय {matched} सहयोगी संस्थामेसँ {shown} अछि।",
+    projectsNote: "एतय {matched} परियोजनामेसँ {shown} अछि।",
+    newsNote: "एतय {matched} समाचारमेसँ {shown} अछि।",
+    eventsNote: "एतय {matched} कार्यक्रममेसँ {shown} अछि।",
+    eventsSplit: "{date}केँ आधार मानि कऽ विभाजित: पहिने आगामी कार्यक्रम, तखन पछिला कार्यक्रम।",
+    eventsBefore: "{date}सँ पहिने समाप्त भेल कार्यक्रम, सभसँ नव पहिने।",
+    eventsFrom: "{date}केँ वा ओकर बादक आगामी कार्यक्रम, सभसँ निकट पहिने।",
+    register: "पंजीकरण करू",
+    registerFor: "पंजीकरण करू: {title}",
+    albumsNote: "एतय {matched} एल्बममेसँ {shown} अछि।",
+    picturesNote: "एतय {matched} फोटोमेसँ {shown} अछि।",
+    picturesRail: "{name} — घुसकाओल जा सकयवला फोटो",
+    pictureCount: { one: "{count} फोटो", other: "{count} फोटो" },
     opensInNewTab: " (नव टैबमे खुजैत अछि)",
     linkUnavailable: "ई लिंक एखन उपलब्ध नहि अछि।",
     peopleKinds: {
@@ -128,9 +262,9 @@ export const mai: Translation<typeof en> = {
       other: "{count} शिल्प एहन स्थान सभसँ अछि, जे मानचित्र पर नहि देखाओल गेल अछि।"
     },
     galleryEmptyAlbums: "एखन देखएबाक लेल कोनो एल्बम नहि अछि",
-    galleryEmptyPictures: "एखन देखएबाक लेल कोनो चित्र नहि अछि",
+    galleryEmptyPictures: "एखन देखएबाक लेल कोनो फोटो नहि अछि",
     galleryEmptyAlbumsText: "एखन देखएबाक लेल कोनो एल्बम नहि अछि।",
-    galleryEmptyPicturesText: "एखन देखएबाक लेल कोनो चित्र नहि अछि।",
+    galleryEmptyPicturesText: "एखन देखएबाक लेल कोनो फोटो नहि अछि।",
     downloadsEmptyCategory: "{category}: एखन कोनो फाइल नहि अछि",
     downloadsEmpty: "एखन डाउनलोड करबाक लेल कोनो फाइल नहि अछि",
     downloadsEmptyText: "एखन देखएबाक लेल कोनो फाइल नहि अछि।",

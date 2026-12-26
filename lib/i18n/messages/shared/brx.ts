@@ -36,7 +36,7 @@ export const brx: Translation<typeof en> = {
   sheets: {
     "Textile-based crafts": "जि-जोमनि सिल्प",
     "Metal crafts": "धातुनि सिल्प",
-    "Stone crafts": "हाथायनि सिल्प",
+    "Stone crafts": "अन्थाइनि सिल्प",
     "Wood crafts": "बिफांनि सिल्प",
     "Leather crafts": "बिगुरनि सिल्प",
     "Natural fibre and grass crafts": "मिथिंगायारि खुन्दुं आरो गांसोनि सिल्प",
@@ -54,9 +54,9 @@ export const brx: Translation<typeof en> = {
     Iron: "लोहा",
     Copper: "तामा",
     "Other metal crafts": "धातुनि गुबुन सिल्प",
-    "Stone carving": "हाथाय खोदायनाय",
-    "Stone inlay": "हाथायनि इनले",
-    "Other stone crafts": "हाथायनि गुबुन सिल्प",
+    "Stone carving": "अन्थाइ खोदायनाय",
+    "Stone inlay": "अन्थाइनि इनले",
+    "Other stone crafts": "अन्थाइनि गुबुन सिल्प",
     "Wooden artwares": "बिफांनि आरिमु मुवा",
     "Wood carving": "बिफां खोदायनाय",
     "Wood inlay and marquetry": "बिफांनि इनले आरो मार्केट्रि",
@@ -76,7 +76,129 @@ export const brx: Translation<typeof en> = {
     "Lac and wax": "लाख आरो मम",
     "Figurines and toys": "मुर्ति आरो गेलेनाय मुवा",
     "Musical instruments": "बाजाय मुवा",
-    "Glass and beads": "कांच आरो मुथि"
+    "Glass and beads": "कांच आरो मनि"
+  },
+  craftImages: {
+    bandhani: {
+      title: "बान्धनि टाइ-डाइ",
+      region: "गुजरात आरो राजस्थान"
+    },
+    bidriware: {
+      title: "बिदरि इनले",
+      region: "बिदर, कार्नाटक"
+    },
+    "block-print": {
+      title: "आखायजों ब्लक छापा",
+      region: "बगरु आरो सांगानेर, राजस्थान"
+    },
+    "blue-pottery": {
+      title: "नीला हानि बासन",
+      region: "जयपुर, राजस्थान"
+    },
+    "brass-casting": {
+      title: "पितल आरो कांसानि हाबा",
+      region: "मुरादाबाद, उत्तर प्रदेश"
+    },
+    channapatna: {
+      title: "चन्नपटनानि लाखनि गेलेनाय मुवा",
+      region: "चन्नपटना, कार्नाटक"
+    },
+    chikankari: {
+      title: "चिकनकारि आगर सुनाय",
+      region: "लोखनौ, उत्तर प्रदेश"
+    },
+    dhokra: {
+      title: "ढोकरा लस्ट-वाक्स कास्टिं",
+      region: "बस्तर, छत्तीसगढ़"
+    },
+    handloom: {
+      title: "हेन्डलुम दानाय",
+      region: "कान्चिपुरम, तामिलनाडु"
+    },
+    "harappan-carnelian": {
+      title: "हरप्पानि कार्नेलियान मनि",
+      region: "हरप्पानि हारिमुनि खामानि मावनाय जायगाफोर, उरआव मोननाय"
+    },
+    jaali: {
+      title: "अन्थाइनि जालि",
+      region: "राजस्थान आरो गुजरात"
+    },
+    kalamkari: {
+      title: "कलमकारि आखायजों सावगारि बोनाय",
+      region: "श्रीकालहस्ति, अनध्र प्रदेश"
+    },
+    kantha: {
+      title: "कान्था रानिं सुथाब",
+      region: "बेंगल"
+    },
+    "khurja-pottery": {
+      title: "खुर्जानि ग्लेज खालामनाय हानि बासन",
+      region: "खुर्जा, उत्तर प्रदेश"
+    },
+    kolam: {
+      title: "कोलम हानि सायाव सावगारि बोनाय",
+      region: "तामिलनाडु"
+    },
+    "krishnanagar-clay": {
+      title: "कृष्णनगरनि हानि मुर्ति",
+      region: "घूर्णि, कृष्णनगर, सोनाब बेंगल"
+    },
+    madhubani: {
+      title: "मधुबनि सावगारि बोनाय",
+      region: "मिथिला, बिहार"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ग्रेनाइट मुर्ति खोदायनायनि खामानि मावनाय जायगा",
+      region: "महाबलिपुरम, तामिलनाडु"
+    },
+    "nartiang-monoliths": {
+      title: "नार्तियांनि अन्थाइ खाम्फाफोर",
+      region: "सोनाब जयन्तिया हाजो, मेघालय"
+    },
+    "papier-mache": {
+      title: "पेपियार-माशे खोलोम बागसु",
+      region: "काश्मिर"
+    },
+    pashmina: {
+      title: "पश्मिना आखायजों दानाय",
+      region: "श्रीनगर, काश्मिर"
+    },
+    patola: {
+      title: "पाटोला डाबल इकत",
+      region: "पाटन, गुजरात"
+    },
+    pattachitra: {
+      title: "पट्टचित्र स्क्रल सावगारि बोनाय",
+      region: "रघुराजपुर, अड़िशा"
+    },
+    phulkari: {
+      title: "फुलकारि डार्निं सुथाब",
+      region: "पानजाब"
+    },
+    pichwai: {
+      title: "पिछवाइ मन्दिरआव आलायनाय सावगारि",
+      region: "नाथद्वारा, राजस्थान"
+    },
+    terracotta: {
+      title: "मन्दिरनि टेराकोटा हाबा",
+      region: "बिष्णुपुर, सोनाब बेंगल"
+    },
+    thanjavur: {
+      title: "तन्जावुरनि सनाजों साजायनाय सावगारि",
+      region: "तन्जावुर, तामिलनाडु"
+    },
+    warli: {
+      title: "वार्लि इन्जुरआव सावगारि बोनाय",
+      region: "पालघर, महाराष्ट्र"
+    },
+    "wood-carving": {
+      title: "बिफां खोदायनाय",
+      region: "अड़िशा"
+    },
+    zardozi: {
+      title: "जरदोजि धातुनि आगर सुनाय",
+      region: "हायद्राबाद, तेलेंगाना"
+    }
   },
   blocks: {
     researchHeading: "बिजिरसंनायनि बिथिंफोर",
@@ -104,6 +226,18 @@ export const brx: Translation<typeof en> = {
     researchNote: "बिजिरसंनायनि {matched} बिथिंनि गेजेरनिफ्राय {shown} दिन्थिगासिनो दं।",
     peopleNote: "{plural}: {matched} नि गेजेरनिफ्राय {shown} दिन्थिगासिनो दं।",
     partnersNote: "{matched} बाहागोदारनि गेजेरनिफ्राय {shown} दिन्थिगासिनो दं।",
+    projectsNote: "{matched} मावथांखिनि गेजेरनिफ्राय {shown} दिन्थिगासिनो दं।",
+    newsNote: "{matched} खौरांनि गेजेरनिफ्राय {shown} दिन्थिगासिनो दं।",
+    eventsNote: "{matched} हाबाफारिनि गेजेरनिफ्राय {shown} दिन्थिगासिनो दं।",
+    eventsSplit: "{date} आव मोननै बाहागोआव बोखावनाय: गिबियाव जायफोर दाबो फैगोन, बेनि उनाव जायफोर जाबाय।",
+    eventsBefore: "{date} नि सिगां जोबनाय हाबाफारिफोर, बयनिख्रुइबो गोदानसिनखौ सिगांआव।",
+    eventsFrom: "{date} आव एबा बेनि उनाव दाबो फैगोन हाबाफारिफोर, बयनिख्रुइबो खाथिसिनखौ सिगांआव।",
+    register: "रेबथुम",
+    registerFor: "रेबथुम: {title}",
+    albumsNote: "{matched} एलबामनि गेजेरनिफ्राय {shown} दिन्थिगासिनो दं।",
+    picturesNote: "{matched} सावगारिनि गेजेरनिफ्राय {shown} दिन्थिगासिनो दं।",
+    picturesRail: "{name} — स्क्रल खालामनो हाथाव सावगारिफोर",
+    pictureCount: { one: "{count} सावगारि", other: "{count} सावगारि" },
     opensInNewTab: " (गोदान टेबआव खेवजायो)",
     linkUnavailable: "बे लिंकआ दानो मोननो हाया।",
     peopleKinds: {

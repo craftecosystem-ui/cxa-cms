@@ -78,6 +78,128 @@ export const ta: Translation<typeof en> = {
     "Musical instruments": "இசைக் கருவிகள்",
     "Glass and beads": "கண்ணாடி மற்றும் மணிகள்"
   },
+  craftImages: {
+    bandhani: {
+      title: "பாந்தனி கட்டுச்சாயம்",
+      region: "குஜராத் மற்றும் ராஜஸ்தான்"
+    },
+    bidriware: {
+      title: "பித்ரி பதிப்பு வேலை",
+      region: "பிதார், கர்நாடகம்"
+    },
+    "block-print": {
+      title: "கை அச்சுக்கட்டை அச்சிடுதல்",
+      region: "பக்ரு மற்றும் சங்கனேர், ராஜஸ்தான்"
+    },
+    "blue-pottery": {
+      title: "நீல மட்பாண்டம்",
+      region: "ஜெய்ப்பூர், ராஜஸ்தான்"
+    },
+    "brass-casting": {
+      title: "பித்தளை மற்றும் மணி வெண்கல வேலை",
+      region: "மொராதாபாத், உத்தரப்பிரதேசம்"
+    },
+    channapatna: {
+      title: "சென்னப்பட்ணா அரக்குப் பொம்மைகள்",
+      region: "சென்னப்பட்ணா, கர்நாடகம்"
+    },
+    chikankari: {
+      title: "சிக்கன்காரி பூத்தையல்",
+      region: "லக்னோ, உத்தரப்பிரதேசம்"
+    },
+    dhokra: {
+      title: "தோக்ரா மெழுகு இழப்பு வார்ப்பு",
+      region: "பஸ்தர், சட்டீஸ்கர்"
+    },
+    handloom: {
+      title: "கைத்தறி நெசவு",
+      region: "காஞ்சிபுரம், தமிழ்நாடு"
+    },
+    "harappan-carnelian": {
+      title: "அரப்பா காலக் கார்னீலியன் மணிகள்",
+      region: "சிந்துவெளிப் பணிக்கூடங்கள், ஊர் நகரில் கண்டெடுக்கப்பட்டவை"
+    },
+    jaali: {
+      title: "கல் ஜாலித் திரை",
+      region: "ராஜஸ்தான் மற்றும் குஜராத்"
+    },
+    kalamkari: {
+      title: "கலம்காரி கை ஓவியம்",
+      region: "ஸ்ரீகாளஹஸ்தி, ஆந்திரப் பிரதேசம்"
+    },
+    kantha: {
+      title: "காந்தா ஓட்டத் தையல்",
+      region: "வங்காளம்"
+    },
+    "khurja-pottery": {
+      title: "குர்ஜா மெருகு மட்பாண்டம்",
+      region: "குர்ஜா, உத்தரப்பிரதேசம்"
+    },
+    kolam: {
+      title: "கோலம் தரை ஓவியம்",
+      region: "தமிழ்நாடு"
+    },
+    "krishnanagar-clay": {
+      title: "கிருஷ்ணாநகர் களிமண் மாதிரிகள்",
+      region: "குர்னி, கிருஷ்ணாநகர், மேற்கு வங்காளம்"
+    },
+    madhubani: {
+      title: "மதுபானி ஓவியம்",
+      region: "மிதிலை, பீகார்"
+    },
+    "mahabalipuram-sculpture": {
+      title: "கருங்கல் சிற்பப் பணிக்கூடம்",
+      region: "மாமல்லபுரம், தமிழ்நாடு"
+    },
+    "nartiang-monoliths": {
+      title: "நார்தியாங் ஒற்றைக்கற்கள்",
+      region: "மேற்கு ஜைந்தியா மலை, மேகாலயா"
+    },
+    "papier-mache": {
+      title: "காகிதக்கூழ் எழுதுகோல் பெட்டி",
+      region: "காஷ்மீர்"
+    },
+    pashmina: {
+      title: "பஷ்மினா கைநெசவு",
+      region: "ஸ்ரீநகர், காஷ்மீர்"
+    },
+    patola: {
+      title: "படோலா இரட்டை இக்கத்",
+      region: "பதான், குஜராத்"
+    },
+    pattachitra: {
+      title: "பட்டாச் சித்ரா சுருள் ஓவியம்",
+      region: "ரகுராஜ்பூர், ஒடிசா"
+    },
+    phulkari: {
+      title: "பூல்காரி துன்னல் தையல்",
+      region: "பஞ்சாப்"
+    },
+    pichwai: {
+      title: "பிச்வாய் கோயில் தொங்கு திரை",
+      region: "நாத்துவாரா, ராஜஸ்தான்"
+    },
+    terracotta: {
+      title: "சுடுமண் கோயில் வேலைப்பாடு",
+      region: "விஷ்ணுபூர், மேற்கு வங்காளம்"
+    },
+    thanjavur: {
+      title: "தஞ்சாவூர் தங்க முலாம் ஓவியம்",
+      region: "தஞ்சாவூர், தமிழ்நாடு"
+    },
+    warli: {
+      title: "வார்லி சுவர் ஓவியம்",
+      region: "பால்கர், மகாராஷ்டிரம்"
+    },
+    "wood-carving": {
+      title: "மரச் செதுக்குதல்",
+      region: "ஒடிசா"
+    },
+    zardozi: {
+      title: "ஜர்தோசி உலோக இழைப் பூத்தையல்",
+      region: "ஹைதராபாத், தெலுங்கானா"
+    }
+  },
   blocks: {
     researchHeading: "ஆராய்ச்சிப் பகுதிகள்",
     researchEmptyTitle: "இதுவரை காட்டுவதற்கு ஆராய்ச்சிப் பகுதிகள் எதுவும் இல்லை",
@@ -104,6 +226,18 @@ export const ta: Translation<typeof en> = {
     researchNote: "{matched} ஆராய்ச்சிப் பகுதிகளில் {shown} காட்டப்படுகின்றன.",
     peopleNote: "{plural}: மொத்தம் {matched}; இங்கே காட்டப்படுவது {shown}.",
     partnersNote: "{matched} கூட்டாளர் நிறுவனங்களில் {shown} காட்டப்படுகின்றன.",
+    projectsNote: "{matched} திட்டங்களில் {shown} காட்டப்படுகின்றன.",
+    newsNote: "{matched} செய்திகளில் {shown} காட்டப்படுகின்றன.",
+    eventsNote: "{matched} நிகழ்வுகளில் {shown} காட்டப்படுகின்றன.",
+    eventsSplit: "{date} தேதியை எல்லையாகக் கொண்டு பிரிக்கப்பட்டுள்ளது: இனி வரவிருப்பவை, பின்னர் ஏற்கெனவே நடைபெற்றவை.",
+    eventsBefore: "{date} தேதிக்கு முன் நிறைவடைந்த நிகழ்வுகள், மிக அண்மையவை முதலில்.",
+    eventsFrom: "{date} தேதியிலோ அதற்குப் பின்னரோ இனி வரவிருக்கும் நிகழ்வுகள், மிக விரைவில் நடைபெறுபவை முதலில்.",
+    register: "பதிவு செய்க",
+    registerFor: "பதிவு செய்க: {title}",
+    albumsNote: "{matched} ஆல்பங்களில் {shown} காட்டப்படுகின்றன.",
+    picturesNote: "{matched} படங்களில் {shown} காட்டப்படுகின்றன.",
+    picturesRail: "{name} — நகர்த்திப் பார்க்கக்கூடிய படங்கள்",
+    pictureCount: { one: "{count} படம்", other: "{count} படங்கள்" },
     opensInNewTab: " (புதிய தாவலில் திறக்கும்)",
     linkUnavailable: "இந்த இணைப்பு தற்போது கிடைக்கவில்லை.",
     peopleKinds: {

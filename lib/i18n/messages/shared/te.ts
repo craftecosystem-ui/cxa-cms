@@ -78,6 +78,128 @@ export const te: Translation<typeof en> = {
     "Musical instruments": "సంగీత వాద్యాలు",
     "Glass and beads": "గాజు మరియు పూసలు"
   },
+  craftImages: {
+    bandhani: {
+      title: "బంధాని టై-డై",
+      region: "గుజరాత్ మరియు రాజస్థాన్"
+    },
+    bidriware: {
+      title: "బిద్రీ పొదుగు పని",
+      region: "బీదర్, కర్నాటక"
+    },
+    "block-print": {
+      title: "చేతి అచ్చు అద్దకం",
+      region: "బగ్రూ మరియు సాంగానేర్, రాజస్థాన్"
+    },
+    "blue-pottery": {
+      title: "నీలిరంగు మట్టి పాత్రలు",
+      region: "జైపూర్, రాజస్థాన్"
+    },
+    "brass-casting": {
+      title: "ఇత్తడి మరియు కంచు పని",
+      region: "మొరాదాబాద్, ఉత్తర ప్రదేశ్"
+    },
+    channapatna: {
+      title: "చన్నపట్న లక్క ఆటబొమ్మలు",
+      region: "చన్నపట్న, కర్నాటక"
+    },
+    chikankari: {
+      title: "చికెంకారీ ఎంబ్రాయిడరీ",
+      region: "లక్నో, ఉత్తర ప్రదేశ్"
+    },
+    dhokra: {
+      title: "ఢోక్రా మైనం కరిగించే పోత పద్ధతి",
+      region: "బస్తర్, ఛత్తీస్‌ఘర్"
+    },
+    handloom: {
+      title: "చేనేత మగ్గంపై నేత",
+      region: "కాంచీపురం, తమిళనాడు"
+    },
+    "harappan-carnelian": {
+      title: "హరప్పా కార్నీలియన్ పూసలు",
+      region: "సింధు లోయ నాగరికత పని స్థలాలు, ఉర్‌లో కనుగొనబడినవి"
+    },
+    jaali: {
+      title: "రాతి జాలీ తెర",
+      region: "రాజస్థాన్ మరియు గుజరాత్"
+    },
+    kalamkari: {
+      title: "కలంకారీ చేతి చిత్రకళ",
+      region: "శ్రీకాళహస్తి, ఆంధ్రప్రదేశ్"
+    },
+    kantha: {
+      title: "కాంథా వరుస కుట్టు",
+      region: "బెంగాల్"
+    },
+    "khurja-pottery": {
+      title: "ఖుర్జా గ్లేజ్ మట్టి పాత్రలు",
+      region: "ఖుర్జా, ఉత్తర ప్రదేశ్"
+    },
+    kolam: {
+      title: "కోలం ముగ్గు",
+      region: "తమిళనాడు"
+    },
+    "krishnanagar-clay": {
+      title: "కృష్ణానగర్ మట్టి బొమ్మలు",
+      region: "ఘూర్ణి, కృష్ణానగర్, పశ్చిమ బెంగాల్"
+    },
+    madhubani: {
+      title: "మధుబని చిత్రకళ",
+      region: "మిథిల, బీహార్"
+    },
+    "mahabalipuram-sculpture": {
+      title: "గ్రానైట్ శిల్పాల పని స్థలం",
+      region: "మహాబలిపురం, తమిళనాడు"
+    },
+    "nartiang-monoliths": {
+      title: "నార్టియాంగ్ ఏకశిలా స్తంభాలు",
+      region: "పశ్చిమ జైంతియా హిల్స్, మేఘాలయ"
+    },
+    "papier-mache": {
+      title: "పేపర్ మాషే కలం పెట్టె",
+      region: "కాశ్మీరు"
+    },
+    pashmina: {
+      title: "పష్మీనా చేతి నేత",
+      region: "శ్రీనగర్, కాశ్మీరు"
+    },
+    patola: {
+      title: "పటోలా డబుల్ ఇక్కత్",
+      region: "పాటణ్, గుజరాత్"
+    },
+    pattachitra: {
+      title: "పట్టచిత్ర పటచిత్ర కళ",
+      region: "రఘురాజ్‌పూర్, ఒడిషా"
+    },
+    phulkari: {
+      title: "ఫుల్కారీ డార్నింగ్ కుట్టు",
+      region: "పంజాబ్"
+    },
+    pichwai: {
+      title: "పిచ్వాయి ఆలయ వస్త్రచిత్రం",
+      region: "నాథద్వారా, రాజస్థాన్"
+    },
+    terracotta: {
+      title: "టెర్రకోటా ఆలయ పని",
+      region: "బిష్ణుపూర్, పశ్చిమ బెంగాల్"
+    },
+    thanjavur: {
+      title: "తంజావూరు బంగారు రేకు చిత్రకళ",
+      region: "తంజావూరు, తమిళనాడు"
+    },
+    warli: {
+      title: "వర్లీ కుడ్యచిత్రకళ",
+      region: "పాల్ఘర్, మహారాష్ట్ర"
+    },
+    "wood-carving": {
+      title: "చెక్క చెక్కడపు పని",
+      region: "ఒడిషా"
+    },
+    zardozi: {
+      title: "జర్దోజీ లోహ ఎంబ్రాయిడరీ",
+      region: "హైదరాబాద్, తెలంగాణ"
+    }
+  },
   blocks: {
     researchHeading: "పరిశోధన రంగాలు",
     researchEmptyTitle: "ఇంకా చూపించడానికి పరిశోధన రంగాలు లేవు",
@@ -104,6 +226,18 @@ export const te: Translation<typeof en> = {
     researchNote: "{matched} పరిశోధన రంగాలలో {shown} చూపబడుతున్నాయి.",
     peopleNote: "{plural}: మొత్తం {matched}; ఇక్కడ చూపబడుతున్నవి {shown}.",
     partnersNote: "{matched} భాగస్వామ్య సంస్థలలో {shown} చూపబడుతున్నాయి.",
+    projectsNote: "{matched} ప్రాజెక్టులలో {shown} చూపబడుతున్నాయి.",
+    newsNote: "{matched} వార్తలలో {shown} చూపబడుతున్నాయి.",
+    eventsNote: "{matched} కార్యక్రమాలలో {shown} చూపబడుతున్నాయి.",
+    eventsSplit: "{date} నాటికి విభజించబడింది: ఇంకా రాబోయేవి, ఆ తర్వాత ఇప్పటికే జరిగినవి.",
+    eventsBefore: "{date} కంటే ముందు ముగిసిన కార్యక్రమాలు, అన్నిటికంటే ఇటీవలివి ముందు.",
+    eventsFrom: "{date} నాడు లేదా ఆ తర్వాత ఇంకా రాబోయే కార్యక్రమాలు, అన్నిటికంటే త్వరలో జరిగేవి ముందు.",
+    register: "నమోదు చేసుకోండి",
+    registerFor: "నమోదు చేసుకోండి: {title}",
+    albumsNote: "{matched} ఆల్బమ్‌లలో {shown} చూపబడుతున్నాయి.",
+    picturesNote: "{matched} చిత్రాలలో {shown} చూపబడుతున్నాయి.",
+    picturesRail: "{name} — స్క్రోల్ చేయగల చిత్రాలు",
+    pictureCount: { one: "{count} చిత్రం", other: "{count} చిత్రాలు" },
     opensInNewTab: " (కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది)",
     linkUnavailable: "ఈ లింక్ ప్రస్తుతం అందుబాటులో లేదు.",
     peopleKinds: {

@@ -78,6 +78,128 @@ export const pa: Translation<typeof en> = {
     "Musical instruments": "ਸੰਗੀਤ ਸਾਜ਼",
     "Glass and beads": "ਕੱਚ ਅਤੇ ਮਣਕੇ"
   },
+  craftImages: {
+    bandhani: {
+      title: "ਬੰਧਨੀ ਬੰਨ੍ਹ-ਰੰਗਾਈ",
+      region: "ਗੁਜਰਾਤ ਅਤੇ ਰਾਜਸਥਾਨ"
+    },
+    bidriware: {
+      title: "ਬਿਦਰੀ ਜੜਾਈ",
+      region: "ਬੀਦਰ, ਕਰਨਾਟਕ"
+    },
+    "block-print": {
+      title: "ਹੱਥ ਨਾਲ ਠੱਪੇ ਦੀ ਛਪਾਈ",
+      region: "ਬਗਰੂ ਅਤੇ ਸਾਂਗਾਨੇਰ, ਰਾਜਸਥਾਨ"
+    },
+    "blue-pottery": {
+      title: "ਨੀਲੇ ਮਿੱਟੀ ਦੇ ਭਾਂਡੇ",
+      region: "ਜੈਪੁਰ, ਰਾਜਸਥਾਨ"
+    },
+    "brass-casting": {
+      title: "ਪਿੱਤਲ ਅਤੇ ਕੈਂਹ ਦਾ ਕੰਮ",
+      region: "ਮੁਰਾਦਾਬਾਦ, ਉੱਤਰ ਪ੍ਰਦੇਸ਼"
+    },
+    channapatna: {
+      title: "ਚੰਨਾਪਟਨਾ ਦੇ ਲਾਖ ਚੜ੍ਹੇ ਖਿਡੌਣੇ",
+      region: "ਚੰਨਾਪਟਨਾ, ਕਰਨਾਟਕ"
+    },
+    chikankari: {
+      title: "ਚਿਕਨਕਾਰੀ ਕਢਾਈ",
+      region: "ਲਖਨਊ, ਉੱਤਰ ਪ੍ਰਦੇਸ਼"
+    },
+    dhokra: {
+      title: "ਢੋਕਰਾ, ਮੋਮ ਦੇ ਸਾਂਚੇ ਦੀ ਢਲਾਈ",
+      region: "ਬਸਤਰ, ਛੱਤੀਸਗੜ੍ਹ"
+    },
+    handloom: {
+      title: "ਹੱਥ-ਖੱਡੀ ਦੀ ਬੁਣਾਈ",
+      region: "ਕਾਂਚੀਪੁਰਮ, ਤਾਮਿਲਨਾਡੂ"
+    },
+    "harappan-carnelian": {
+      title: "ਹੜੱਪਾਈ ਕਾਰਨੇਲੀਅਨ ਮਣਕੇ",
+      region: "ਸਿੰਧੂ ਘਾਟੀ ਸੱਭਿਅਤਾ ਦੇ ਕਾਰਜ-ਸਥਾਨ, ਊਰ ਵਿੱਚ ਮਿਲੇ"
+    },
+    jaali: {
+      title: "ਪੱਥਰ ਦੀ ਜਾਲੀ ਦਾ ਪਰਦਾ",
+      region: "ਰਾਜਸਥਾਨ ਅਤੇ ਗੁਜਰਾਤ"
+    },
+    kalamkari: {
+      title: "ਕਲਮਕਾਰੀ ਹੱਥ ਨਾਲ ਚਿੱਤਰਕਾਰੀ",
+      region: "ਸ੍ਰੀਕਾਲਹਸਤੀ, ਆਂਧਰ ਪ੍ਰਦੇਸ਼"
+    },
+    kantha: {
+      title: "ਕੰਥਾ ਦਾ ਚੱਲਦਾ ਟਾਂਕਾ",
+      region: "ਬੰਗਾਲ"
+    },
+    "khurja-pottery": {
+      title: "ਖੁਰਜਾ ਦੇ ਗਲੇਜ਼ ਵਾਲੇ ਮਿੱਟੀ ਦੇ ਭਾਂਡੇ",
+      region: "ਖੁਰਜਾ, ਉੱਤਰ ਪ੍ਰਦੇਸ਼"
+    },
+    kolam: {
+      title: "ਕੋਲਮ ਫ਼ਰਸ਼-ਚਿੱਤਰ",
+      region: "ਤਾਮਿਲਨਾਡੂ"
+    },
+    "krishnanagar-clay": {
+      title: "ਕ੍ਰਿਸ਼ਨਨਗਰ ਦੇ ਮਿੱਟੀ ਦੇ ਮਾਡਲ",
+      region: "ਘੂਰਣੀ, ਕ੍ਰਿਸ਼ਨਨਗਰ, ਪੱਛਮੀ ਬੰਗਾਲ"
+    },
+    madhubani: {
+      title: "ਮਧੂਬਨੀ ਚਿੱਤਰਕਾਰੀ",
+      region: "ਮਿਥਿਲਾ, ਬਿਹਾਰ"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ਗ੍ਰੇਨਾਈਟ ਮੂਰਤੀਕਲਾ ਦਾ ਕਾਰਜ-ਸਥਾਨ",
+      region: "ਮਹਾਬਲੀਪੁਰਮ, ਤਾਮਿਲਨਾਡੂ"
+    },
+    "nartiang-monoliths": {
+      title: "ਨਰਤਿਆਂਗ ਦੇ ਪੱਥਰ ਦੇ ਸਮਾਰਕ",
+      region: "ਪੱਛਮੀ ਜੈਂਤੀਆ ਹਿਲਜ਼, ਮੇਘਾਲਯ"
+    },
+    "papier-mache": {
+      title: "ਪੇਪਰ-ਮਾਸ਼ੇ ਦਾ ਕਲਮਦਾਨ",
+      region: "ਕਸ਼ਮੀਰ"
+    },
+    pashmina: {
+      title: "ਪਸ਼ਮੀਨਾ ਦੀ ਹੱਥ-ਬੁਣਾਈ",
+      region: "ਸ੍ਰੀਨਗਰ, ਕਸ਼ਮੀਰ"
+    },
+    patola: {
+      title: "ਪਟੋਲਾ ਦੋਹਰਾ ਇਕਤ",
+      region: "ਪਾਟਨ, ਗੁਜਰਾਤ"
+    },
+    pattachitra: {
+      title: "ਪੱਟਚਿੱਤਰ ਸਕ੍ਰੌਲ ਚਿੱਤਰਕਾਰੀ",
+      region: "ਰਘੁਰਾਜਪੁਰ, ਓਡੀਸ਼ਾ"
+    },
+    phulkari: {
+      title: "ਫੁਲਕਾਰੀ ਦਾ ਰਫ਼ੂ ਟਾਂਕਾ",
+      region: "ਪੰਜਾਬ"
+    },
+    pichwai: {
+      title: "ਪਿਛਵਾਈ ਮੰਦਰ-ਪਰਦਾ",
+      region: "ਨਾਥਦਵਾਰਾ, ਰਾਜਸਥਾਨ"
+    },
+    terracotta: {
+      title: "ਮੰਦਰਾਂ ਦਾ ਟੈਰਾਕੋਟਾ ਕੰਮ",
+      region: "ਬਿਸ਼ਨੂਪੁਰ, ਪੱਛਮੀ ਬੰਗਾਲ"
+    },
+    thanjavur: {
+      title: "ਤੰਜਾਵੁਰ ਦੀ ਸੋਨੇ ਦੇ ਵਰਕ ਵਾਲੀ ਚਿੱਤਰਕਾਰੀ",
+      region: "ਤੰਜਾਵੁਰ, ਤਾਮਿਲਨਾਡੂ"
+    },
+    warli: {
+      title: "ਵਾਰਲੀ ਕੰਧ-ਚਿੱਤਰਕਾਰੀ",
+      region: "ਪਾਲਘਰ, ਮਹਾਰਾਸ਼ਟਰ"
+    },
+    "wood-carving": {
+      title: "ਲੱਕੜ ਦੀ ਨੱਕਾਸ਼ੀ",
+      region: "ਓਡੀਸ਼ਾ"
+    },
+    zardozi: {
+      title: "ਜ਼ਰਦੋਜ਼ੀ ਧਾਤ ਦੀ ਕਢਾਈ",
+      region: "ਹੈਦਰਾਬਾਦ, ਤੇਲੰਗਾਨਾ"
+    }
+  },
   blocks: {
     researchHeading: "ਖੋਜ ਖੇਤਰ",
     researchEmptyTitle: "ਹਾਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਖੋਜ ਖੇਤਰ ਨਹੀਂ ਹੈ",
@@ -104,6 +226,18 @@ export const pa: Translation<typeof en> = {
     researchNote: "ਇੱਥੇ {matched} ਖੋਜ ਖੇਤਰਾਂ ਵਿੱਚੋਂ {shown} ਹਨ।",
     peopleNote: "{plural}: ਕੁੱਲ {matched} ਵਿੱਚੋਂ {shown} ਇੱਥੇ ਹਨ।",
     partnersNote: "ਇੱਥੇ {matched} ਭਾਈਵਾਲ ਸੰਸਥਾਵਾਂ ਵਿੱਚੋਂ {shown} ਹਨ।",
+    projectsNote: "ਇੱਥੇ {matched} ਪ੍ਰੋਜੈਕਟਾਂ ਵਿੱਚੋਂ {shown} ਹਨ।",
+    newsNote: "ਇੱਥੇ {matched} ਖ਼ਬਰਾਂ ਵਿੱਚੋਂ {shown} ਹਨ।",
+    eventsNote: "ਇੱਥੇ {matched} ਸਮਾਗਮਾਂ ਵਿੱਚੋਂ {shown} ਹਨ।",
+    eventsSplit: "{date} ਦੇ ਹਿਸਾਬ ਨਾਲ ਦੋ ਹਿੱਸਿਆਂ ਵਿੱਚ ਵੰਡ: ਆਉਣ ਵਾਲੇ ਸਮਾਗਮ ਪਹਿਲਾਂ, ਫਿਰ ਪਿਛਲੇ ਸਮਾਗਮ।",
+    eventsBefore: "{date} ਤੋਂ ਪਹਿਲਾਂ ਸਮਾਪਤ ਹੋਏ ਸਮਾਗਮ, ਸਭ ਤੋਂ ਤਾਜ਼ਾ ਪਹਿਲਾਂ।",
+    eventsFrom: "{date} ਨੂੰ ਜਾਂ ਉਸ ਤੋਂ ਬਾਅਦ ਆਉਣ ਵਾਲੇ ਸਮਾਗਮ, ਸਭ ਤੋਂ ਨੇੜਲੇ ਪਹਿਲਾਂ।",
+    register: "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਕਰੋ",
+    registerFor: "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਕਰੋ: {title}",
+    albumsNote: "ਇੱਥੇ {matched} ਐਲਬਮਾਂ ਵਿੱਚੋਂ {shown} ਹਨ।",
+    picturesNote: "ਇੱਥੇ {matched} ਤਸਵੀਰਾਂ ਵਿੱਚੋਂ {shown} ਹਨ।",
+    picturesRail: "{name} — ਖਿਸਕਾਈਆਂ ਜਾ ਸਕਣ ਵਾਲੀਆਂ ਤਸਵੀਰਾਂ",
+    pictureCount: { one: "{count} ਤਸਵੀਰ", other: "{count} ਤਸਵੀਰਾਂ" },
     opensInNewTab: " (ਨਵੀਂ ਟੈਬ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ)",
     linkUnavailable: "ਇਹ ਲਿੰਕ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
     peopleKinds: {

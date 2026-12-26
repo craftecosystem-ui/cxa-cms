@@ -78,6 +78,128 @@ export const sd: Translation<typeof en> = {
     "Musical instruments": "ساز",
     "Glass and beads": "شيشو ۽ موتي"
   },
+  craftImages: {
+    bandhani: {
+      title: "ٻانڌڻي، ٻڌي ڪيل رنگائي",
+      region: "گجرات ۽ راجسٿان"
+    },
+    bidriware: {
+      title: "بدري جڙاوت",
+      region: "بيدر، ڪرناٽڪ"
+    },
+    "block-print": {
+      title: "هٿ سان ٺپي جي ڇپائي",
+      region: "بگرو ۽ سانگانير، راجسٿان"
+    },
+    "blue-pottery": {
+      title: "نيرو ڪنڀاري ڪم",
+      region: "جئپور، راجسٿان"
+    },
+    "brass-casting": {
+      title: "پيتل ۽ گھنڊ ڌاتوءَ جو ڪم",
+      region: "مرادآباد، اتر پرديش"
+    },
+    channapatna: {
+      title: "چناپٽنا جا جنڊي وارا رانديڪا",
+      region: "چناپٽنا، ڪرناٽڪ"
+    },
+    chikankari: {
+      title: "چڪن ڪاري ڀرت",
+      region: "لکنئو، اتر پرديش"
+    },
+    dhokra: {
+      title: "ڍوڪرا، موم جي سانچي سان ڍلائي",
+      region: "بستار، ڇتيسڳڙهه"
+    },
+    handloom: {
+      title: "هٿ کڏيءَ جي اڻت",
+      region: "ڪانچيپورم، تامل ناڊو"
+    },
+    "harappan-carnelian": {
+      title: "هڙپا جا ڪارنيلين موتي",
+      region: "سنڌو ماٿريءَ جي سڀيتا جا ڪارخانا، اُر ۾ مليل"
+    },
+    jaali: {
+      title: "پٿر جي ڄاريءَ جو پردو",
+      region: "راجسٿان ۽ گجرات"
+    },
+    kalamkari: {
+      title: "قلمڪاري، هٿ سان مصوري",
+      region: "سري ڪالهستي، آنڌر پرديش"
+    },
+    kantha: {
+      title: "ڪانٿا جو سادو ٽوپو",
+      region: "بنگال"
+    },
+    "khurja-pottery": {
+      title: "کرجا جو گليز وارو ڪنڀاري ڪم",
+      region: "کرجا، اتر پرديش"
+    },
+    kolam: {
+      title: "ڪولم، فرش تي ٺهيل خاڪو",
+      region: "تامل ناڊو"
+    },
+    "krishnanagar-clay": {
+      title: "ڪرشن نگر جا مٽيءَ جا مجسما",
+      region: "گھورڻي، ڪرشن نگر، اولهه بنگال"
+    },
+    madhubani: {
+      title: "مڌوبني مصوري",
+      region: "مٿلا، بهار"
+    },
+    "mahabalipuram-sculpture": {
+      title: "گرينائيٽ جي مجسمه سازيءَ جو ڪارخانو",
+      region: "مهابليپورم، تامل ناڊو"
+    },
+    "nartiang-monoliths": {
+      title: "نارتيانگ جون پٿر جون يادگارون",
+      region: "اولهه جينتيا هلز، ميگھاليه"
+    },
+    "papier-mache": {
+      title: "پيپر ماشي جو قلمدان",
+      region: "ڪشمير"
+    },
+    pashmina: {
+      title: "پشمينا جي هٿ سان اڻت",
+      region: "سرينگر، ڪشمير"
+    },
+    patola: {
+      title: "پٽولا ٻٽو اڪت",
+      region: "پاٽڻ، گجرات"
+    },
+    pattachitra: {
+      title: "پٽچتر، طومار تي مصوري",
+      region: "رگھوراجپور، اوڙيشا"
+    },
+    phulkari: {
+      title: "ڦلڪاريءَ جو رفو ٽوپو",
+      region: "پنجاب"
+    },
+    pichwai: {
+      title: "پڇوائي، مندر جو پردو",
+      region: "ناٿدوارا، راجسٿان"
+    },
+    terracotta: {
+      title: "مندرن جو ٽيراڪوٽا ڪم",
+      region: "بشنوپور، اولهه بنگال"
+    },
+    thanjavur: {
+      title: "تنجاور جي سون جي ورق واري مصوري",
+      region: "تنجاور، تامل ناڊو"
+    },
+    warli: {
+      title: "وارلي، ڀتين تي مصوري",
+      region: "پالگھر، مهاراشٽرا"
+    },
+    "wood-carving": {
+      title: "ڪاٺ جي نقاشي",
+      region: "اوڙيشا"
+    },
+    zardozi: {
+      title: "زردوزي، ڌاتوءَ جي ڀرت",
+      region: "حيدرآباد، تيلنگانا"
+    }
+  },
   blocks: {
     researchHeading: "تحقيقي ميدان",
     researchEmptyTitle: "اڃا ڏيکارڻ لاءِ ڪو به تحقيقي ميدان ناهي",
@@ -104,6 +226,18 @@ export const sd: Translation<typeof en> = {
     researchNote: "{matched} تحقيقي ميدانن مان {shown} ڏيکاريا پيا وڃن.",
     peopleNote: "{plural}: ڪل {matched} مان {shown} ڏيکاريا پيا وڃن.",
     partnersNote: "{matched} ڀائيوارن مان {shown} ڏيکاريا پيا وڃن.",
+    projectsNote: "{matched} منصوبن مان {shown} ڏيکاريا پيا وڃن.",
+    newsNote: "{matched} خبرن مان {shown} ڏيکاريون پيون وڃن.",
+    eventsNote: "{matched} تقريبن مان {shown} ڏيکاريون پيون وڃن.",
+    eventsSplit: "{date} تي ٻن حصن ۾ ورهايل: ايندڙ تقريبون پهرين، پوءِ گذريل تقريبون.",
+    eventsBefore: "{date} کان اڳ ختم ٿيل تقريبون، سڀ کان تازيون پهرين.",
+    eventsFrom: "{date} تي يا ان کان پوءِ ايندڙ تقريبون، سڀ کان ويجھيون پهرين.",
+    register: "رجسٽريشن ڪريو",
+    registerFor: "رجسٽريشن ڪريو: {title}",
+    albumsNote: "{matched} البمن مان {shown} ڏيکاريا پيا وڃن.",
+    picturesNote: "{matched} تصويرن مان {shown} ڏيکاريون پيون وڃن.",
+    picturesRail: "{name} — اسڪرول ٿيندڙ تصويرون",
+    pictureCount: { one: "{count} تصوير", other: "{count} تصويرون" },
     opensInNewTab: " (نئين ٽيب ۾ کلندو)",
     linkUnavailable: "هيءَ لنڪ هن وقت موجود ناهي.",
     peopleKinds: {
@@ -198,7 +332,7 @@ export const sd: Translation<typeof en> = {
   },
   indiaMap: {
     crafts: { one: "{count} دستڪاري", other: "{count} دستڪاريون" },
-    place: "{ordinal}, {name}, {crafts}",
+    place: "{ordinal}، {name}، {crafts}",
     including: "، {name} سميت",
     contactSheet: "ڪانٽيڪٽ شيٽ: {title}"
   },

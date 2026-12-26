@@ -78,6 +78,128 @@ export const gu: Translation<typeof en> = {
     "Musical instruments": "વાદ્યો",
     "Glass and beads": "કાચ અને મણકા"
   },
+  craftImages: {
+    bandhani: {
+      title: "બાંધણી રંગાઈ",
+      region: "ગુજરાત અને રાજસ્થાન"
+    },
+    bidriware: {
+      title: "બિદરી જડતરકામ",
+      region: "બિદર, કર્ણાટક"
+    },
+    "block-print": {
+      title: "હાથ બીબાં છાપકામ",
+      region: "બગરુ અને સાંગાનેર, રાજસ્થાન"
+    },
+    "blue-pottery": {
+      title: "વાદળી માટીકામ",
+      region: "જયપુર, રાજસ્થાન"
+    },
+    "brass-casting": {
+      title: "પિત્તળ અને કાંસાનું કામ",
+      region: "મુરાદાબાદ, ઉત્તરપ્રદેશ"
+    },
+    channapatna: {
+      title: "ચન્નાપટનાનાં લાખ ચડાવેલાં રમકડાં",
+      region: "ચન્નાપટના, કર્ણાટક"
+    },
+    chikankari: {
+      title: "ચીકનકારી ભરતકામ",
+      region: "લખનઉ, ઉત્તરપ્રદેશ"
+    },
+    dhokra: {
+      title: "ઢોકરા લુપ્ત-મીણ ઢાળકામ",
+      region: "બસ્તર, છત્તીસગઢ"
+    },
+    handloom: {
+      title: "હાથસાળ પર વણાટ",
+      region: "કાંચીપુરમ, તામિલનાડુ"
+    },
+    "harappan-carnelian": {
+      title: "હડપ્પીય કાર્નેલિયન મણકા",
+      region: "સિંધુ ખીણની સંસ્કૃતિનાં કાર્યસ્થળોમાં બનેલા, ઊરમાંથી મળી આવેલા"
+    },
+    jaali: {
+      title: "પથ્થરની જાળી",
+      region: "રાજસ્થાન અને ગુજરાત"
+    },
+    kalamkari: {
+      title: "કલમકારી હાથ-ચિત્રકામ",
+      region: "શ્રીકાલહસ્તી, આંધ્રપ્રદેશ"
+    },
+    kantha: {
+      title: "કાંથાના સાદા ટાંકા",
+      region: "બંગાળ"
+    },
+    "khurja-pottery": {
+      title: "ખુર્જાનું ગ્લેઝવાળું માટીકામ",
+      region: "ખુર્જા, ઉત્તરપ્રદેશ"
+    },
+    kolam: {
+      title: "કોલમ: ભોંય પર દોરેલી ભાત",
+      region: "તામિલનાડુ"
+    },
+    "krishnanagar-clay": {
+      title: "કૃષ્ણનગરની માટીની પ્રતિકૃતિઓ",
+      region: "ઘૂર્ણી, કૃષ્ણનગર, પશ્ચિમ બંગાળ"
+    },
+    madhubani: {
+      title: "મધુબની ચિત્રકળા",
+      region: "મિથિલા, બિહાર"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ગ્રેનાઇટ શિલ્પનું કાર્યસ્થળ",
+      region: "મહાબલીપુરમ, તામિલનાડુ"
+    },
+    "nartiang-monoliths": {
+      title: "નાર્તિઆંગના એકાશ્મ સ્તંભો",
+      region: "પશ્ચિમ જયંતિયા હિલ્સ, મેઘાલય"
+    },
+    "papier-mache": {
+      title: "પેપિયર-માશેનું કલમદાન",
+      region: "કાશ્મીર"
+    },
+    pashmina: {
+      title: "પશ્મીના હાથવણાટ",
+      region: "શ્રીનગર, કાશ્મીર"
+    },
+    patola: {
+      title: "પટોળા બેવડું ઇકત",
+      region: "પાટણ, ગુજરાત"
+    },
+    pattachitra: {
+      title: "પટ્ટચિત્ર: કાપડના પટ પરની ચિત્રકળા",
+      region: "રઘુરાજપુર, ઓડિશા"
+    },
+    phulkari: {
+      title: "ફુલકારીના રફુ ટાંકા",
+      region: "પંજાબ"
+    },
+    pichwai: {
+      title: "પિછવાઈ: મંદિરમાં ટાંગવાનું ચિત્રપટ",
+      region: "નાથદ્વારા, રાજસ્થાન"
+    },
+    terracotta: {
+      title: "મંદિરો પરનું ટેરાકોટા કામ",
+      region: "બિષ્ણુપુર, પશ્ચિમ બંગાળ"
+    },
+    thanjavur: {
+      title: "તાંજાવુરની સોનાના વરખવાળી ચિત્રકળા",
+      region: "તાંજાવુર, તામિલનાડુ"
+    },
+    warli: {
+      title: "વારલી ભીંતચિત્ર",
+      region: "પાલઘર, મહારાષ્ટ્ર"
+    },
+    "wood-carving": {
+      title: "કાષ્ઠ કોતરણી",
+      region: "ઓડિશા"
+    },
+    zardozi: {
+      title: "જરદોશી: ધાતુના તારનું ભરતકામ",
+      region: "હૈદરાબાદ, તેલંગાણા"
+    }
+  },
   blocks: {
     researchHeading: "સંશોધન ક્ષેત્રો",
     researchEmptyTitle: "હજી બતાવવા માટે કોઈ સંશોધન ક્ષેત્ર નથી",
@@ -104,6 +226,18 @@ export const gu: Translation<typeof en> = {
     researchNote: "{matched} સંશોધન ક્ષેત્રોમાંથી {shown} અહીં દર્શાવેલ છે.",
     peopleNote: "{plural}: કુલ {matched}માંથી {shown} અહીં દર્શાવેલ છે.",
     partnersNote: "{matched} ભાગીદાર સંસ્થાઓમાંથી {shown} અહીં દર્શાવેલ છે.",
+    projectsNote: "{matched} પરિયોજનાઓમાંથી {shown} અહીં દર્શાવેલ છે.",
+    newsNote: "{matched} સમાચારમાંથી {shown} અહીં દર્શાવેલ છે.",
+    eventsNote: "{matched} કાર્યક્રમોમાંથી {shown} અહીં દર્શાવેલ છે.",
+    eventsSplit: "{date}ની સ્થિતિએ બે ભાગમાં: પહેલાં આગામી કાર્યક્રમો, પછી પાછલા કાર્યક્રમો.",
+    eventsBefore: "{date} પહેલાં પૂરા થયેલા કાર્યક્રમો, નવાથી જૂના ક્રમમાં.",
+    eventsFrom: "{date}ના રોજ કે ત્યાર પછી હજી યોજાવાના કાર્યક્રમો, નજીકની તારીખથી શરૂ કરીને.",
+    register: "નોંધણી કરો",
+    registerFor: "નોંધણી કરો: {title}",
+    albumsNote: "{matched} આલ્બમોમાંથી {shown} અહીં દર્શાવેલ છે.",
+    picturesNote: "{matched} તસવીરોમાંથી {shown} અહીં દર્શાવેલ છે.",
+    picturesRail: "{name} — ખસેડી શકાય તેવી તસવીરો",
+    pictureCount: { one: "{count} તસવીર", other: "{count} તસવીરો" },
     opensInNewTab: " (નવા ટેબમાં ખૂલે છે)",
     linkUnavailable: "આ લિંક અત્યારે ઉપલબ્ધ નથી.",
     peopleKinds: {
@@ -128,9 +262,9 @@ export const gu: Translation<typeof en> = {
       other: "{count} હસ્તકલાઓ એવાં સ્થળોની છે, જે નકશા પર દર્શાવેલ નથી."
     },
     galleryEmptyAlbums: "હજી બતાવવા માટે કોઈ આલ્બમ નથી",
-    galleryEmptyPictures: "હજી બતાવવા માટે કોઈ ચિત્ર નથી",
+    galleryEmptyPictures: "હજી બતાવવા માટે કોઈ તસવીર નથી",
     galleryEmptyAlbumsText: "અત્યારે બતાવવા માટે કોઈ આલ્બમ નથી.",
-    galleryEmptyPicturesText: "અત્યારે બતાવવા માટે કોઈ ચિત્ર નથી.",
+    galleryEmptyPicturesText: "અત્યારે બતાવવા માટે કોઈ તસવીર નથી.",
     downloadsEmptyCategory: "{category}: હજી કોઈ ફાઇલ નથી",
     downloadsEmpty: "હજી ડાઉનલોડ માટે કોઈ ફાઇલ નથી",
     downloadsEmptyText: "અત્યારે બતાવવા માટે કોઈ ફાઇલ નથી.",

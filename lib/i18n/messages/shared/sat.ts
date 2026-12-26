@@ -88,6 +88,128 @@ export const sat: Translation<typeof en> = {
     "Musical instruments": "ᱵᱟᱡᱟ",
     "Glass and beads": "ᱠᱟᱸᱪ ᱟᱨ ᱜᱩᱴᱤ"
   },
+  craftImages: {
+    bandhani: {
+      title: "ᱵᱟᱸᱫᱷᱱᱤ ᱛᱚᱞ ᱨᱚᱝ ᱠᱟᱹᱨᱤ",
+      region: "ᱜᱩᱡᱽᱨᱟᱛ ᱟᱨ ᱨᱟᱡᱚᱥᱛᱷᱟᱱ"
+    },
+    bidriware: {
+      title: "ᱵᱤᱫᱽᱨᱤ ᱡᱚᱲᱟᱣ ᱠᱟᱹᱨᱤ",
+      region: "ᱵᱤᱫᱟᱨ, ᱠᱚᱨᱱᱟᱴᱚᱠ"
+    },
+    "block-print": {
+      title: "ᱛᱤ ᱛᱮ ᱵᱞᱚᱠ ᱪᱷᱟᱯᱟ",
+      region: "ᱵᱟᱜᱽᱨᱩ ᱟᱨ ᱥᱟᱝᱜᱟᱱᱮᱨ, ᱨᱟᱡᱚᱥᱛᱷᱟᱱ"
+    },
+    "blue-pottery": {
+      title: "ᱞᱤᱞ ᱠᱩᱢᱦᱟᱨ ᱠᱟᱹᱨᱤ",
+      region: "ᱡᱚᱭᱯᱩᱨ, ᱨᱟᱡᱚᱥᱛᱷᱟᱱ"
+    },
+    "brass-casting": {
+      title: "ᱯᱤᱛᱚᱞ ᱟᱨ ᱠᱟᱸᱥᱟ ᱨᱮᱭᱟᱜ ᱠᱟᱹᱨᱤ",
+      region: "ᱢᱚᱨᱟᱫᱟᱵᱟᱫᱽ, ᱩᱛᱛᱚᱨ ᱯᱨᱚᱫᱮᱥ"
+    },
+    channapatna: {
+      title: "ᱪᱚᱱᱱᱟᱯᱟᱴᱱᱟ ᱞᱟᱠᱷ ᱨᱚᱝ ᱠᱷᱮᱞ ᱡᱤᱱᱤᱥ",
+      region: "ᱪᱚᱱᱱᱟᱯᱟᱴᱱᱟ, ᱠᱚᱨᱱᱟᱴᱚᱠ"
+    },
+    chikankari: {
+      title: "ᱪᱤᱠᱟᱱᱠᱟᱨᱤ ᱥᱩᱡᱤ ᱠᱟᱹᱨᱤ",
+      region: "ᱞᱚᱠᱷᱱᱚᱣ, ᱩᱛᱛᱚᱨ ᱯᱨᱚᱫᱮᱥ"
+    },
+    dhokra: {
+      title: "ᱰᱷᱳᱠᱨᱟ ᱞᱚᱥᱴ-ᱣᱮᱠᱥ ᱠᱟᱥᱴᱤᱝ",
+      region: "ᱵᱟᱥᱛᱟᱨ, ᱪᱷᱚᱛᱛᱤᱥᱜᱚᱲ"
+    },
+    handloom: {
+      title: "ᱦᱮᱱᱰᱞᱩᱢ ᱛᱮᱧ ᱠᱟᱹᱢᱤ",
+      region: "ᱠᱟᱸᱪᱤᱯᱩᱨᱚᱢ, ᱛᱟᱢᱤᱞᱱᱟᱰᱩ"
+    },
+    "harappan-carnelian": {
+      title: "ᱦᱚᱲᱚᱯᱯᱟ ᱠᱟᱨᱱᱮᱞᱤᱭᱟᱱ ᱜᱩᱴᱤ",
+      region: "ᱥᱤᱱᱫᱷᱩ ᱥᱚᱥᱱᱚᱜ ᱨᱮᱭᱟᱜ ᱠᱟᱹᱢᱤ ᱴᱷᱟᱶᱠᱚ, ᱩᱨ ᱨᱮ ᱧᱟᱢ ᱟᱠᱟᱱ"
+    },
+    jaali: {
+      title: "ᱫᱷᱤᱨᱤ ᱡᱟᱞᱤ ᱯᱚᱨᱫᱟ",
+      region: "ᱨᱟᱡᱚᱥᱛᱷᱟᱱ ᱟᱨ ᱜᱩᱡᱽᱨᱟᱛ"
+    },
+    kalamkari: {
+      title: "ᱠᱚᱞᱟᱢᱠᱟᱨᱤ ᱛᱤ ᱛᱮ ᱪᱤᱛᱟᱹᱨ",
+      region: "ᱥᱨᱤᱠᱟᱞᱟᱦᱚᱥᱛᱤ, ᱟᱱᱫᱷᱨᱚ ᱯᱨᱚᱫᱮᱥ"
+    },
+    kantha: {
+      title: "ᱠᱟᱸᱛᱷᱟ ᱥᱤᱞᱟᱹᱭ ᱠᱟᱹᱢᱤ",
+      region: "ᱵᱟᱝᱞᱟ"
+    },
+    "khurja-pottery": {
+      title: "ᱠᱷᱩᱨᱡᱟ ᱜᱞᱮᱡᱽᱰ ᱠᱩᱢᱦᱟᱨ ᱠᱟᱹᱨᱤ",
+      region: "ᱠᱷᱩᱨᱡᱟ, ᱩᱛᱛᱚᱨ ᱯᱨᱚᱫᱮᱥ"
+    },
+    kolam: {
+      title: "ᱠᱚᱞᱟᱢ ᱚᱛ ᱪᱤᱛᱟᱹᱨ",
+      region: "ᱛᱟᱢᱤᱞᱱᱟᱰᱩ"
+    },
+    "krishnanagar-clay": {
+      title: "ᱠᱨᱤᱥᱱᱚᱱᱚᱜᱚᱨ ᱦᱟᱥᱟ ᱢᱩᱨᱛᱤ",
+      region: "ᱜᱷᱩᱨᱱᱤ, ᱠᱨᱤᱥᱱᱚᱱᱚᱜᱚᱨ, ᱯᱚᱥᱪᱤᱢᱤ ᱵᱟᱝᱜᱟᱞ"
+    },
+    madhubani: {
+      title: "ᱢᱚᱫᱷᱩᱵᱚᱱᱤ ᱪᱤᱛᱟᱹᱨ",
+      region: "ᱢᱤᱛᱷᱤᱞᱟ, ᱵᱤᱦᱟᱨ"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ᱜᱨᱟᱱᱟᱭᱤᱴ ᱢᱩᱨᱛᱤ ᱨᱮᱭᱟᱜ ᱠᱟᱹᱢᱤ ᱴᱷᱟᱶ",
+      region: "ᱢᱚᱦᱟᱵᱚᱞᱤᱯᱩᱨᱚᱢ, ᱛᱟᱢᱤᱞᱱᱟᱰᱩ"
+    },
+    "nartiang-monoliths": {
+      title: "ᱱᱟᱨᱛᱤᱭᱟᱝ ᱨᱮᱭᱟᱜ ᱛᱤᱸᱜᱩ ᱟᱠᱟᱱ ᱫᱷᱤᱨᱤᱠᱚ",
+      region: "ᱯᱟᱪᱷᱮ ᱡᱚᱭᱚᱱᱛᱤᱭᱟ ᱵᱩᱨᱩ, ᱢᱮᱜᱷᱟᱞᱚᱭ"
+    },
+    "papier-mache": {
+      title: "ᱯᱮᱯᱤᱭᱟᱨ-ᱢᱟᱪᱮ ᱠᱚᱞᱚᱢ ᱵᱟᱠᱥᱟ",
+      region: "ᱠᱟᱥᱢᱤᱨ"
+    },
+    pashmina: {
+      title: "ᱯᱟᱥᱢᱤᱱᱟ ᱛᱤ ᱛᱮ ᱛᱮᱧ ᱠᱟᱹᱢᱤ",
+      region: "ᱥᱨᱤᱱᱚᱜᱚᱨ, ᱠᱟᱥᱢᱤᱨ"
+    },
+    patola: {
+      title: "ᱯᱚᱴᱳᱞᱟ ᱰᱚᱵᱚᱞ ᱛᱚᱞ ᱨᱚᱝ ᱛᱮᱧ ᱠᱟᱹᱢᱤ",
+      region: "ᱯᱟᱴᱟᱱ, ᱜᱩᱡᱽᱨᱟᱛ"
+    },
+    pattachitra: {
+      title: "ᱯᱚᱴᱚᱪᱤᱛᱽᱨᱚ ᱥᱠᱨᱚᱞ ᱪᱤᱛᱟᱹᱨ",
+      region: "ᱨᱟᱜᱷᱩᱨᱟᱡᱽᱯᱩᱨ, ᱳᱲᱤᱥᱟ"
+    },
+    phulkari: {
+      title: "ᱯᱷᱩᱞᱠᱟᱨᱤ ᱥᱩᱡᱤ ᱠᱟᱹᱨᱤ",
+      region: "ᱯᱟᱸᱡᱟᱵᱽ"
+    },
+    pichwai: {
+      title: "ᱯᱤᱪᱣᱟᱭ ᱢᱚᱱᱫᱤᱨ ᱠᱟᱯᱲᱟ ᱪᱤᱛᱟᱹᱨ",
+      region: "ᱱᱟᱛᱷᱫᱽᱣᱟᱨᱟ, ᱨᱟᱡᱚᱥᱛᱷᱟᱱ"
+    },
+    terracotta: {
+      title: "ᱢᱚᱱᱫᱤᱨ ᱨᱮᱭᱟᱜ ᱴᱮᱨᱟᱠᱳᱴᱟ ᱠᱟᱹᱢᱤ",
+      region: "ᱵᱤᱥᱱᱩᱯᱩᱨ, ᱯᱚᱥᱪᱤᱢᱤ ᱵᱟᱝᱜᱟᱞ"
+    },
+    thanjavur: {
+      title: "ᱛᱚᱸᱡᱟᱵᱩᱨ ᱥᱚᱱᱟ ᱥᱟᱡᱟᱣ ᱪᱤᱛᱟᱹᱨ",
+      region: "ᱛᱚᱸᱡᱟᱵᱩᱨ, ᱛᱟᱢᱤᱞᱱᱟᱰᱩ"
+    },
+    warli: {
+      title: "ᱣᱟᱨᱞᱤ ᱵᱷᱤᱛ ᱪᱤᱛᱟᱹᱨ",
+      region: "ᱯᱟᱞᱜᱷᱟᱨ, ᱢᱚᱦᱟᱨᱟᱥᱴᱨᱚ"
+    },
+    "wood-carving": {
+      title: "ᱠᱟᱴ ᱠᱷᱳᱫᱟᱭ",
+      region: "ᱳᱲᱤᱥᱟ"
+    },
+    zardozi: {
+      title: "ᱡᱟᱨᱫᱳᱡᱤ ᱫᱷᱟᱛᱩ ᱥᱩᱡᱤ ᱠᱟᱹᱨᱤ",
+      region: "ᱦᱟᱭᱫᱨᱟᱵᱟᱫᱽ, ᱛᱮᱞᱚᱝᱜᱟᱱᱟ"
+    }
+  },
   blocks: {
     researchHeading: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟᱠᱚ",
     researchEmptyTitle: "ᱱᱤᱛ ᱦᱚᱸ ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ",
@@ -114,6 +236,18 @@ export const sat: Translation<typeof en> = {
     researchNote: "{matched} ᱠᱷᱚᱱ {shown} ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱴᱚᱴᱷᱟ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     peopleNote: "{plural}: {matched} ᱠᱷᱚᱱ {shown} ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
     partnersNote: "{matched} ᱠᱷᱚᱱ {shown} ᱥᱟᱹᱜᱟᱹᱭ ᱥᱚᱸᱥᱛᱷᱟ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
+    projectsNote: "{matched} ᱠᱷᱚᱱ {shown} ᱯᱨᱚᱡᱮᱠᱴ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
+    newsNote: "{matched} ᱠᱷᱚᱱ {shown} ᱠᱷᱚᱵᱚᱨ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
+    eventsNote: "{matched} ᱠᱷᱚᱱ {shown} ᱜᱷᱚᱴᱚᱱᱟ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
+    eventsSplit: "{date} ᱨᱮ ᱦᱟᱹᱴᱤᱧ ᱟᱠᱟᱱᱟ: ᱯᱟᱹᱦᱤᱞ ᱡᱟᱦᱟᱸ ᱦᱤᱡᱩᱜ ᱠᱟᱱᱟ, ᱚᱱᱟ ᱛᱟᱭᱚᱢ ᱡᱟᱦᱟᱸ ᱦᱩᱭ ᱪᱟᱵᱟ ᱟᱠᱟᱱᱟ᱾",
+    eventsBefore: "{date} ᱞᱟᱦᱟ ᱨᱮ ᱪᱟᱵᱟ ᱟᱠᱟᱱ ᱜᱷᱚᱴᱚᱱᱟᱠᱚ, ᱱᱟᱣᱟ ᱠᱷᱚᱱ ᱢᱟᱨᱮ᱾",
+    eventsFrom: "{date} ᱨᱮ ᱥᱮ ᱚᱱᱟ ᱛᱟᱭᱚᱢ ᱦᱤᱡᱩᱜ ᱠᱟᱱ ᱜᱷᱚᱴᱚᱱᱟᱠᱚ, ᱥᱟᱱᱟᱢ ᱠᱷᱚᱱ ᱞᱚᱜᱚᱱ ᱦᱤᱡᱩᱜ ᱠᱟᱱ ᱯᱟᱹᱦᱤᱞ᱾",
+    register: "ᱨᱮᱡᱤᱥᱴᱟᱨ ᱢᱮ",
+    registerFor: "ᱨᱮᱡᱤᱥᱴᱟᱨ ᱢᱮ: {title}",
+    albumsNote: "{matched} ᱠᱷᱚᱱ {shown} ᱮᱞᱵᱟᱢ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
+    picturesNote: "{matched} ᱠᱷᱚᱱ {shown} ᱪᱤᱛᱟᱹᱨ ᱩᱫᱩᱜᱚᱜ ᱠᱟᱱᱟ᱾",
+    picturesRail: "{name} — ᱥᱠᱨᱚᱞ ᱫᱟᱲᱮᱭᱟᱜ ᱪᱤᱛᱟᱹᱨᱠᱚ",
+    pictureCount: { one: "{count} ᱪᱤᱛᱟᱹᱨ", two: "{count} ᱪᱤᱛᱟᱹᱨ", other: "{count} ᱪᱤᱛᱟᱹᱨ" },
     opensInNewTab: " (ᱱᱟᱣᱟ ᱴᱮᱵ ᱨᱮ ᱡᱷᱤᱡᱚᱜᱼᱟ)",
     linkUnavailable: "ᱱᱚᱣᱟ ᱡᱚᱱᱚᱲ ᱫᱚ ᱱᱤᱛ ᱵᱟᱝ ᱪᱟᱞᱟᱜ ᱠᱟᱱᱟ᱾",
     peopleKinds: {

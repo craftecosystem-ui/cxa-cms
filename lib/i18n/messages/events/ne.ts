@@ -59,7 +59,7 @@ export const ne: Translation<typeof en> = {
     places: { one: "{count} जना", other: "{count} जना" },
     topics: "विषयहरू",
     fromEvent: "कार्यक्रमबाट",
-    pictures: "चित्रहरू",
+    pictures: "तस्बिरहरू",
     openImage: "{count} मध्ये तस्बिर {n} पूरा स्क्रिनमा खोल्नुहोस्",
     openImageDescribed: "{count} मध्ये तस्बिर {n} पूरा स्क्रिनमा खोल्नुहोस्: {text}",
     switchedOff: "हाल सम्पूर्ण वेबसाइटमा दर्ता बन्द छ।"

@@ -78,6 +78,128 @@ export const mr: Translation<typeof en> = {
     "Musical instruments": "वाद्ये",
     "Glass and beads": "काच आणि मणी"
   },
+  craftImages: {
+    bandhani: {
+      title: "बांधणी रंगाई",
+      region: "गुजरात आणि राजस्थान"
+    },
+    bidriware: {
+      title: "बिद्री जडावकाम",
+      region: "बीदर, कर्नाटक"
+    },
+    "block-print": {
+      title: "हाताने ठसा छपाई",
+      region: "बगरू आणि सांगानेर, राजस्थान"
+    },
+    "blue-pottery": {
+      title: "निळी मातीची भांडी",
+      region: "जयपूर, राजस्थान"
+    },
+    "brass-casting": {
+      title: "पितळ आणि कांसे यांचे काम",
+      region: "मुरादाबाद, उत्तर प्रदेश"
+    },
+    channapatna: {
+      title: "चन्नपटना येथील लाखेची खेळणी",
+      region: "चन्नपटना, कर्नाटक"
+    },
+    chikankari: {
+      title: "चिकनकारी भरतकाम",
+      region: "लखनौ, उत्तर प्रदेश"
+    },
+    dhokra: {
+      title: "ढोकरा लुप्त-मेण ओतकाम",
+      region: "बस्तर, छत्तीसगड"
+    },
+    handloom: {
+      title: "हातमाग विणकाम",
+      region: "कांचीपुरम, तामिळनाडू"
+    },
+    "harappan-carnelian": {
+      title: "हडप्पाकालीन कार्नेलियन मणी",
+      region: "सिंधू संस्कृतीच्या कार्यस्थळांतील, उर येथे सापडलेले"
+    },
+    jaali: {
+      title: "दगडी जाळीचा पडदा",
+      region: "राजस्थान आणि गुजरात"
+    },
+    kalamkari: {
+      title: "कलमकारी हाताने रंगकाम",
+      region: "श्रीकलाहस्ती, आंध्र प्रदेश"
+    },
+    kantha: {
+      title: "कंथा धावदोऱ्याचा टाका",
+      region: "बंगाल"
+    },
+    "khurja-pottery": {
+      title: "खुर्जा येथील ग्लेझची मातीची भांडी",
+      region: "खुर्जा, उत्तर प्रदेश"
+    },
+    kolam: {
+      title: "कोलम रांगोळी",
+      region: "तामिळनाडू"
+    },
+    "krishnanagar-clay": {
+      title: "कृष्णनगरच्या मातीच्या प्रतिकृती",
+      region: "घूर्णी, कृष्णनगर, पश्चिम बंगाल"
+    },
+    madhubani: {
+      title: "मधुबनी चित्रकला",
+      region: "मिथिला, बिहार"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ग्रॅनाइट शिल्पकलेचे कार्यस्थळ",
+      region: "महाबलिपुरम, तामिळनाडू"
+    },
+    "nartiang-monoliths": {
+      title: "नार्तियांग येथील महापाषाण",
+      region: "पश्चिम जैंतिया हिल्स, मेघालय"
+    },
+    "papier-mache": {
+      title: "पेपर-मॅशेचे कलमदान",
+      region: "काश्मीर"
+    },
+    pashmina: {
+      title: "पश्मीना हाताने विणकाम",
+      region: "श्रीनगर, काश्मीर"
+    },
+    patola: {
+      title: "पटोला दुहेरी इकत",
+      region: "पाटण, गुजरात"
+    },
+    pattachitra: {
+      title: "पट्टचित्र: कापडी पटावरील चित्रकला",
+      region: "रघुराजपूर, ओडिशा"
+    },
+    phulkari: {
+      title: "फुलकरी रफूचा टाका",
+      region: "पंजाब"
+    },
+    pichwai: {
+      title: "पिछवाई: मंदिरातील चित्रित पडदा",
+      region: "नाथद्वारा, राजस्थान"
+    },
+    terracotta: {
+      title: "मंदिरांवरील टेराकोटा काम",
+      region: "बिष्णुपूर, पश्चिम बंगाल"
+    },
+    thanjavur: {
+      title: "तंजावर येथील सोन्याच्या वर्खाची चित्रकला",
+      region: "तंजावर, तामिळनाडू"
+    },
+    warli: {
+      title: "वारली भित्तिचित्रकला",
+      region: "पालघर, महाराष्ट्र"
+    },
+    "wood-carving": {
+      title: "लाकडी कोरीवकाम",
+      region: "ओडिशा"
+    },
+    zardozi: {
+      title: "जरदोजी धातूच्या धाग्यांचे भरतकाम",
+      region: "हैदराबाद, तेलंगणा"
+    }
+  },
   blocks: {
     researchHeading: "संशोधन क्षेत्रे",
     researchEmptyTitle: "अद्याप दाखवण्यासाठी कोणतेही संशोधन क्षेत्र नाही",
@@ -104,6 +226,18 @@ export const mr: Translation<typeof en> = {
     researchNote: "{matched} संशोधन क्षेत्रांपैकी {shown} येथे आहेत.",
     peopleNote: "{plural}: एकूण {matched} पैकी {shown} येथे आहेत.",
     partnersNote: "{matched} भागीदार संस्थांपैकी {shown} येथे आहेत.",
+    projectsNote: "{matched} प्रकल्पांपैकी {shown} येथे आहेत.",
+    newsNote: "{matched} बातम्यांपैकी {shown} येथे आहेत.",
+    eventsNote: "{matched} कार्यक्रमांपैकी {shown} येथे आहेत.",
+    eventsSplit: "{date} या तारखेनुसार विभागणी: आधी आगामी कार्यक्रम, नंतर मागील कार्यक्रम.",
+    eventsBefore: "{date} पूर्वी संपलेले कार्यक्रम, सर्वांत अलीकडील आधी.",
+    eventsFrom: "{date} रोजी किंवा त्यानंतर होणारे आगामी कार्यक्रम, सर्वांत जवळच्या तारखेचे आधी.",
+    register: "नोंदणी करा",
+    registerFor: "नोंदणी करा: {title}",
+    albumsNote: "{matched} अल्बमांपैकी {shown} येथे आहेत.",
+    picturesNote: "{matched} छायाचित्रांपैकी {shown} येथे आहेत.",
+    picturesRail: "{name} — सरकवता येणारी छायाचित्रे",
+    pictureCount: { one: "{count} छायाचित्र", other: "{count} छायाचित्रे" },
     opensInNewTab: " (नवीन टॅबमध्ये उघडते)",
     linkUnavailable: "ही लिंक सध्या उपलब्ध नाही.",
     peopleKinds: {
@@ -128,9 +262,9 @@ export const mr: Translation<typeof en> = {
       other: "{count} हस्तकला अशा ठिकाणांहून आहेत, जी नकाशावर दाखवलेली नाहीत."
     },
     galleryEmptyAlbums: "अद्याप दाखवण्यासाठी कोणताही अल्बम नाही",
-    galleryEmptyPictures: "अद्याप दाखवण्यासाठी कोणतेही चित्र नाही",
+    galleryEmptyPictures: "अद्याप दाखवण्यासाठी कोणतेही छायाचित्र नाही",
     galleryEmptyAlbumsText: "सध्या दाखवण्यासाठी कोणताही अल्बम नाही.",
-    galleryEmptyPicturesText: "सध्या दाखवण्यासाठी कोणतेही चित्र नाही.",
+    galleryEmptyPicturesText: "सध्या दाखवण्यासाठी कोणतेही छायाचित्र नाही.",
     downloadsEmptyCategory: "{category}: अद्याप कोणतीही फाइल नाही",
     downloadsEmpty: "अद्याप डाउनलोडसाठी कोणतीही फाइल नाही",
     downloadsEmptyText: "सध्या दाखवण्यासाठी कोणतीही फाइल नाही.",

@@ -60,7 +60,7 @@ export const or: Translation<typeof en> = {
     places: { one: "{count}ଟି ଆସନ", other: "{count}ଟି ଆସନ" },
     topics: "ବିଷୟ",
     fromEvent: "କାର୍ଯ୍ୟକ୍ରମରୁ",
-    pictures: "ଚିତ୍ର",
+    pictures: "ଆଲୋକଚିତ୍ର",
     openImage: "{count}ଟି ଆଲୋକଚିତ୍ର ମଧ୍ୟରୁ ଆଲୋକଚିତ୍ର {n} ପୂର୍ଣ୍ଣ ସ୍କ୍ରିନରେ ଖୋଲନ୍ତୁ",
     openImageDescribed: "{count}ଟି ଆଲୋକଚିତ୍ର ମଧ୍ୟରୁ ଆଲୋକଚିତ୍ର {n} ପୂର୍ଣ୍ଣ ସ୍କ୍ରିନରେ ଖୋଲନ୍ତୁ: {text}",
     switchedOff: "ବର୍ତ୍ତମାନ ସମଗ୍ର ୱେବସାଇଟରେ ପଞ୍ଜୀକରଣ ବନ୍ଦ ଅଛି।"

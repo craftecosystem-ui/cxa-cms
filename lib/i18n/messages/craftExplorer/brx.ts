@@ -69,8 +69,8 @@ export const brx: Translation<typeof en> = {
       title: "धातुनि सिल्प"
     },
     stone: {
-      short: "हाथाय",
-      title: "हाथायनि सिल्प"
+      short: "अन्थाइ",
+      title: "अन्थाइनि सिल्प"
     },
     wood: {
       short: "बिफां",

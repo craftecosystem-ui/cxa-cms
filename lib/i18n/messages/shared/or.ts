@@ -78,6 +78,128 @@ export const or: Translation<typeof en> = {
     "Musical instruments": "ବାଦ୍ୟଯନ୍ତ୍ର",
     "Glass and beads": "କାଚ ଏବଂ ମାଳି"
   },
+  craftImages: {
+    bandhani: {
+      title: "ବାନ୍ଧନୀ: ବାନ୍ଧି ରଙ୍ଗାଇବା କାମ",
+      region: "ଗୁଜରାଟ ଏବଂ ରାଜସ୍ଥାନ"
+    },
+    bidriware: {
+      title: "ବିଦ୍ରି ଜଡ଼ାଉ କାମ",
+      region: "ବିଦର, କର୍ଣ୍ଣାଟକ"
+    },
+    "block-print": {
+      title: "ହାତ ବ୍ଲକ ଛପା",
+      region: "ବାଗରୁ ଏବଂ ସାଙ୍ଗାନେର, ରାଜସ୍ଥାନ"
+    },
+    "blue-pottery": {
+      title: "ନୀଳ ମୃତ୍ତିକା ଶିଳ୍ପ",
+      region: "ଜୟପୁର, ରାଜସ୍ଥାନ"
+    },
+    "brass-casting": {
+      title: "ପିତ୍ତଳ ଏବଂ କଂସା କାମ",
+      region: "ମୋରାଦାବାଦ, ଉତ୍ତର ପ୍ରଦେଶ"
+    },
+    channapatna: {
+      title: "ଚନ୍ନାପାଟଣାର ଲାଖ ଦିଆ ଖେଳଣା",
+      region: "ଚନ୍ନାପାଟଣା, କର୍ଣ୍ଣାଟକ"
+    },
+    chikankari: {
+      title: "ଚିକନକାରୀ ସୂଚୀକର୍ମ",
+      region: "ଲକ୍ଷ୍ନୌ, ଉତ୍ତର ପ୍ରଦେଶ"
+    },
+    dhokra: {
+      title: "ଡୋକରା ଲୁପ୍ତ-ମହମ ଢଳେଇ",
+      region: "ବସ୍ତର, ଛତିଶଗଡ଼"
+    },
+    handloom: {
+      title: "ହସ୍ତତନ୍ତ ବୁଣାକାମ",
+      region: "କାଞ୍ଚିପୁରମ, ତାମିଲନାଡୁ"
+    },
+    "harappan-carnelian": {
+      title: "ହରପ୍ପା କର୍ଣ୍ଣେଲିଆନ ମାଳି",
+      region: "ସିନ୍ଧୁ ଉପତ୍ୟକା ସଭ୍ୟତାର କର୍ମସ୍ଥଳରେ ତିଆରି, ଉରରୁ ମିଳିଛି"
+    },
+    jaali: {
+      title: "ପଥର ଜାଲି",
+      region: "ରାଜସ୍ଥାନ ଏବଂ ଗୁଜରାଟ"
+    },
+    kalamkari: {
+      title: "କଲମକାରୀ: ହାତରେ ଅଙ୍କା ଚିତ୍ର",
+      region: "ଶ୍ରୀକଳାହସ୍ତୀ, ଆନ୍ଧ୍ରପ୍ରଦେଶ"
+    },
+    kantha: {
+      title: "କନ୍ଥାର ସିଧା ସିଲେଇ",
+      region: "ବଙ୍ଗ"
+    },
+    "khurja-pottery": {
+      title: "ଖୁର୍ଜାର ଗ୍ଲେଜ୍ ଦିଆ ମୃତ୍ତିକା ଶିଳ୍ପ",
+      region: "ଖୁର୍ଜା, ଉତ୍ତର ପ୍ରଦେଶ"
+    },
+    kolam: {
+      title: "କୋଲମ: ଚଟାଣରେ ଅଙ୍କା ନକ୍ସା",
+      region: "ତାମିଲନାଡୁ"
+    },
+    "krishnanagar-clay": {
+      title: "କୃଷ୍ଣନଗରର ମାଟି ପ୍ରତିମୂର୍ତ୍ତି",
+      region: "ଘୂର୍ଣ୍ଣି, କୃଷ୍ଣନଗର, ପଶ୍ଚିମବଙ୍ଗ"
+    },
+    madhubani: {
+      title: "ମଧୁବନୀ ଚିତ୍ରକଳା",
+      region: "ମିଥିଳା, ବିହାର"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ଗ୍ରାନାଇଟ ମୂର୍ତ୍ତିକଳାର କର୍ମସ୍ଥଳ",
+      region: "ମହାବଳିପୁରମ, ତାମିଲନାଡୁ"
+    },
+    "nartiang-monoliths": {
+      title: "ନାର୍ତିଆଙ୍ଗର ଶିଳାସ୍ତମ୍ଭ",
+      region: "ପଶ୍ଚିମ ଜୟନ୍ତିଆ ହିଲ୍ସ, ମେଘାଳୟ"
+    },
+    "papier-mache": {
+      title: "ପେପର ମାଶେର କଲମ ବାକ୍ସ",
+      region: "କାଶ୍ମୀର"
+    },
+    pashmina: {
+      title: "ପଶ୍ମିନା ହାତ-ବୁଣାକାମ",
+      region: "ଶ୍ରୀନଗର, କାଶ୍ମୀର"
+    },
+    patola: {
+      title: "ପଟୋଲା ଡବଲ ଇକତ",
+      region: "ପାଟଣ, ଗୁଜରାଟ"
+    },
+    pattachitra: {
+      title: "ପଟ୍ଟଚିତ୍ର: କନା ଉପରେ ଚିତ୍ରକଳା",
+      region: "ରଘୁରାଜପୁର, ଓଡ଼ିଶା"
+    },
+    phulkari: {
+      title: "ଫୁଲକରିର ରଫୁ ସିଲେଇ",
+      region: "ପଞ୍ଜାବ"
+    },
+    pichwai: {
+      title: "ପିଚୱାଇ: ମନ୍ଦିରରେ ଟଙ୍ଗାଯାଉଥିବା ଚିତ୍ରପଟ",
+      region: "ନାଥଦ୍ୱାରା, ରାଜସ୍ଥାନ"
+    },
+    terracotta: {
+      title: "ମନ୍ଦିରର ପୋଡ଼ାମାଟି କାମ",
+      region: "ବିଷ୍ଣୁପୁର, ପଶ୍ଚିମବଙ୍ଗ"
+    },
+    thanjavur: {
+      title: "ତାଂଜୋରର ସୁନା ପାତ ଲଗା ଚିତ୍ରକଳା",
+      region: "ତାଂଜୋର, ତାମିଲନାଡୁ"
+    },
+    warli: {
+      title: "ୱାର୍ଲି ଭିତ୍ତିଚିତ୍ର",
+      region: "ପାଲଘର, ମହାରାଷ୍ଟ୍ର"
+    },
+    "wood-carving": {
+      title: "କାଠ ଖୋଦେଇ",
+      region: "ଓଡ଼ିଶା"
+    },
+    zardozi: {
+      title: "ଜରଦୋଜି: ଧାତୁ ତାରର ସୂଚୀକର୍ମ",
+      region: "ହାଇଦ୍ରାବାଦ, ତେଲଙ୍ଗାନା"
+    }
+  },
   blocks: {
     researchHeading: "ଗବେଷଣା କ୍ଷେତ୍ର",
     researchEmptyTitle: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ଗବେଷଣା କ୍ଷେତ୍ର ନାହିଁ",
@@ -104,6 +226,18 @@ export const or: Translation<typeof en> = {
     researchNote: "{matched}ଟି ଗବେଷଣା କ୍ଷେତ୍ର ମଧ୍ୟରୁ {shown}ଟି ଦେଖାଯାଉଛି।",
     peopleNote: "{plural}: ମୋଟ {matched} ଜଣଙ୍କ ମଧ୍ୟରୁ {shown} ଜଣ ଦେଖାଯାଉଛନ୍ତି।",
     partnersNote: "{matched}ଟି ସହଯୋଗୀ ସଂସ୍ଥା ମଧ୍ୟରୁ {shown}ଟି ଦେଖାଯାଉଛି।",
+    projectsNote: "{matched}ଟି ପ୍ରକଳ୍ପ ମଧ୍ୟରୁ {shown}ଟି ଦେଖାଯାଉଛି।",
+    newsNote: "{matched}ଟି ସମାଚାର ମଧ୍ୟରୁ {shown}ଟି ଦେଖାଯାଉଛି।",
+    eventsNote: "{matched}ଟି କାର୍ଯ୍ୟକ୍ରମ ମଧ୍ୟରୁ {shown}ଟି ଦେଖାଯାଉଛି।",
+    eventsSplit: "{date} ତାରିଖକୁ ଭିତ୍ତି କରି ଦୁଇ ଭାଗରେ: ପ୍ରଥମେ ଆଗାମୀ କାର୍ଯ୍ୟକ୍ରମ, ତା’ପରେ ପୂର୍ବ କାର୍ଯ୍ୟକ୍ରମ।",
+    eventsBefore: "{date} ପୂର୍ବରୁ ଶେଷ ହୋଇଥିବା କାର୍ଯ୍ୟକ୍ରମ, ନୂଆଗୁଡ଼ିକ ପ୍ରଥମେ।",
+    eventsFrom: "{date} ତାରିଖରେ ବା ତା’ପରେ ହେବାକୁ ବାକି ଥିବା କାର୍ଯ୍ୟକ୍ରମ, ନିକଟତମ ତାରିଖରୁ ଆରମ୍ଭ କରି।",
+    register: "ପଞ୍ଜୀକରଣ କରନ୍ତୁ",
+    registerFor: "ପଞ୍ଜୀକରଣ କରନ୍ତୁ: {title}",
+    albumsNote: "{matched}ଟି ଆଲବମ୍ ମଧ୍ୟରୁ {shown}ଟି ଦେଖାଯାଉଛି।",
+    picturesNote: "{matched}ଟି ଆଲୋକଚିତ୍ର ମଧ୍ୟରୁ {shown}ଟି ଦେଖାଯାଉଛି।",
+    picturesRail: "{name} — ସ୍କ୍ରୋଲ୍ କରିହେଉଥିବା ଆଲୋକଚିତ୍ର",
+    pictureCount: { one: "{count}ଟି ଆଲୋକଚିତ୍ର", other: "{count}ଟି ଆଲୋକଚିତ୍ର" },
     opensInNewTab: " (ନୂଆ ଟ୍ୟାବରେ ଖୋଲେ)",
     linkUnavailable: "ଏହି ଲିଙ୍କ ଏହି ସମୟରେ ଉପଲବ୍ଧ ନାହିଁ।",
     peopleKinds: {
@@ -128,9 +262,9 @@ export const or: Translation<typeof en> = {
       other: "{count}ଟି କାରୁଶିଳ୍ପ ଏଭଳି ସ୍ଥାନରୁ ଆସିଛି, ଯେଉଁଗୁଡ଼ିକ ମାନଚିତ୍ରରେ ଦେଖାଯାଉନାହିଁ।"
     },
     galleryEmptyAlbums: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ଆଲବମ୍ ନାହିଁ",
-    galleryEmptyPictures: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ଚିତ୍ର ନାହିଁ",
+    galleryEmptyPictures: "ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଇବା ପାଇଁ କୌଣସି ଆଲୋକଚିତ୍ର ନାହିଁ",
     galleryEmptyAlbumsText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ଆଲବମ୍ ନାହିଁ।",
-    galleryEmptyPicturesText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ଚିତ୍ର ନାହିଁ।",
+    galleryEmptyPicturesText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ଆଲୋକଚିତ୍ର ନାହିଁ।",
     downloadsEmptyCategory: "{category}: ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଫାଇଲ ନାହିଁ",
     downloadsEmpty: "ଏପର୍ଯ୍ୟନ୍ତ ଡାଉନଲୋଡ୍ ପାଇଁ କୌଣସି ଫାଇଲ ନାହିଁ",
     downloadsEmptyText: "ଏହି ସମୟରେ ଦେଖାଇବା ପାଇଁ କୌଣସି ଫାଇଲ ନାହିଁ।",

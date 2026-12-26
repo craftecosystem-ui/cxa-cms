@@ -78,6 +78,128 @@ export const ne: Translation<typeof en> = {
     "Musical instruments": "वाद्ययन्त्र",
     "Glass and beads": "काँच र मोती"
   },
+  craftImages: {
+    bandhani: {
+      title: "बाँधनी टाई-डाई",
+      region: "गुजरात र राजस्थान"
+    },
+    bidriware: {
+      title: "बिदरी जडाइ",
+      region: "बीदर, कर्नाटक"
+    },
+    "block-print": {
+      title: "हाते ब्लक छपाइ",
+      region: "बगरू र साङ्गानेर, राजस्थान"
+    },
+    "blue-pottery": {
+      title: "ब्लु पोटरी",
+      region: "जयपुर, राजस्थान"
+    },
+    "brass-casting": {
+      title: "पित्तल र काँसाको काम",
+      region: "मुरादाबाद, उत्तर प्रदेश"
+    },
+    channapatna: {
+      title: "चन्नपटनाका लाहा लगाइएका खेलौना",
+      region: "चन्नपटना, कर्नाटक"
+    },
+    chikankari: {
+      title: "चिकनकारी कसिदाकारी",
+      region: "लखनऊ, उत्तर प्रदेश"
+    },
+    dhokra: {
+      title: "ढोकरा लुप्त-मैन ढलाइ",
+      region: "बस्तर, छत्तीसगढ"
+    },
+    handloom: {
+      title: "हाते तानको बुनाइ",
+      region: "कान्चीपुरम, तमिलनाडू"
+    },
+    "harappan-carnelian": {
+      title: "हडप्पाका कार्नेलियन मोती",
+      region: "सिन्धु घाटीको सभ्यताका कार्यस्थल, उरमा फेला परेका"
+    },
+    jaali: {
+      title: "ढुङ्गाको जाली",
+      region: "राजस्थान र गुजरात"
+    },
+    kalamkari: {
+      title: "कलमकारी हाते चित्रकला",
+      region: "श्रीकालहस्ती, आन्ध्रप्रदेश"
+    },
+    kantha: {
+      title: "काँथा कच्चा टाँका",
+      region: "बङ्गाल"
+    },
+    "khurja-pottery": {
+      title: "खुर्जाका ग्लेज लगाइएका माटाका भाँडा",
+      region: "खुर्जा, उत्तर प्रदेश"
+    },
+    kolam: {
+      title: "कोलम, भुइँमा कोरिने रेखाचित्र",
+      region: "तमिलनाडू"
+    },
+    "krishnanagar-clay": {
+      title: "कृष्णनगरका माटाका मूर्ति",
+      region: "घूर्णी, कृष्णनगर, पश्चिम बङ्गाल"
+    },
+    madhubani: {
+      title: "मधुबनी चित्रकला",
+      region: "मिथिला, बिहार"
+    },
+    "mahabalipuram-sculpture": {
+      title: "ग्रेनाइट मूर्तिकलाको कार्यस्थल",
+      region: "महाबलिपुरम, तमिलनाडू"
+    },
+    "nartiang-monoliths": {
+      title: "नार्तियाङका ढुङ्गे स्तम्भ",
+      region: "पश्चिम जयन्तिया हिल्स, मेघालय"
+    },
+    "papier-mache": {
+      title: "पेपर-माशेको कलमदान",
+      region: "कश्मीर"
+    },
+    pashmina: {
+      title: "पस्मिना हाते बुनाइ",
+      region: "श्रीनगर, कश्मीर"
+    },
+    patola: {
+      title: "पटोला दोहोरो इकत",
+      region: "पाटन, गुजरात"
+    },
+    pattachitra: {
+      title: "पट्टचित्र स्क्रोल चित्रकला",
+      region: "रघुराजपुर, ओडिसा"
+    },
+    phulkari: {
+      title: "फुलकारी रफु टाँका",
+      region: "पन्जाब"
+    },
+    pichwai: {
+      title: "पिछवाई, मन्दिरमा झुन्ड्याइने कपडाको चित्र",
+      region: "नाथद्वारा, राजस्थान"
+    },
+    terracotta: {
+      title: "मन्दिरको टेराकोटा काम",
+      region: "बिष्णुपुर, पश्चिम बङ्गाल"
+    },
+    thanjavur: {
+      title: "तंजावुरको सुनको जलप लगाइएको चित्रकला",
+      region: "तंजावुर, तमिलनाडू"
+    },
+    warli: {
+      title: "वारली भित्तेचित्र",
+      region: "पालघर, महाराष्ट्र"
+    },
+    "wood-carving": {
+      title: "काठ कुँदाइ",
+      region: "ओडिसा"
+    },
+    zardozi: {
+      title: "जरदोजी धातुका धागाको कसिदाकारी",
+      region: "हैदराबाद, तेलङ्गना"
+    }
+  },
   blocks: {
     researchHeading: "अनुसन्धान क्षेत्रहरू",
     researchEmptyTitle: "अहिलेसम्म देखाउनका लागि कुनै अनुसन्धान क्षेत्र छैन",
@@ -104,6 +226,18 @@ export const ne: Translation<typeof en> = {
     researchNote: "{matched} अनुसन्धान क्षेत्रमध्ये {shown} देखाइँदै।",
     peopleNote: "{plural}: जम्मा {matched} मध्ये {shown} देखाइँदै।",
     partnersNote: "{matched} साझेदार संस्थामध्ये {shown} देखाइँदै।",
+    projectsNote: "{matched} परियोजनामध्ये {shown} देखाइँदै।",
+    newsNote: "{matched} समाचारमध्ये {shown} देखाइँदै।",
+    eventsNote: "{matched} कार्यक्रममध्ये {shown} देखाइँदै।",
+    eventsSplit: "{date} को आधारमा छुट्याइएको: पहिले आगामी कार्यक्रमहरू, त्यसपछि विगतका कार्यक्रमहरू।",
+    eventsBefore: "{date} भन्दा अघि सकिएका कार्यक्रमहरू, सबैभन्दा पछिल्लो पहिले।",
+    eventsFrom: "{date} मा वा त्यसपछि हुन बाँकी कार्यक्रमहरू, सबैभन्दा नजिकको पहिले।",
+    register: "दर्ता गर्नुहोस्",
+    registerFor: "दर्ता गर्नुहोस्: {title}",
+    albumsNote: "{matched} एल्बममध्ये {shown} देखाइँदै।",
+    picturesNote: "{matched} तस्बिरमध्ये {shown} देखाइँदै।",
+    picturesRail: "{name} — स्क्रोल गर्न मिल्ने तस्बिरहरू",
+    pictureCount: { one: "{count} तस्बिर", other: "{count} तस्बिर" },
     opensInNewTab: " (नयाँ ट्याबमा खुल्छ)",
     linkUnavailable: "यो लिङ्क हाल उपलब्ध छैन।",
     peopleKinds: {
@@ -128,9 +262,9 @@ export const ne: Translation<typeof en> = {
       other: "{count} हस्तकला यस्ता स्थानबाट आएका हुन्, जुन नक्सामा देखाइएका छैनन्।"
     },
     galleryEmptyAlbums: "अहिलेसम्म देखाउनका लागि कुनै एल्बम छैन",
-    galleryEmptyPictures: "अहिलेसम्म देखाउनका लागि कुनै चित्र छैन",
+    galleryEmptyPictures: "अहिलेसम्म देखाउनका लागि कुनै तस्बिर छैन",
     galleryEmptyAlbumsText: "हाल देखाउनका लागि कुनै एल्बम छैन।",
-    galleryEmptyPicturesText: "हाल देखाउनका लागि कुनै चित्र छैन।",
+    galleryEmptyPicturesText: "हाल देखाउनका लागि कुनै तस्बिर छैन।",
     downloadsEmptyCategory: "{category}: अहिलेसम्म कुनै फाइल छैन",
     downloadsEmpty: "अहिलेसम्म डाउनलोड गर्नका लागि कुनै फाइल छैन",
     downloadsEmptyText: "हाल देखाउनका लागि कुनै फाइल छैन।",

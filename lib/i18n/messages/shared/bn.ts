@@ -43,7 +43,7 @@ export const bn: Translation<typeof en> = {
     "Mud-based crafts": "মাটিভিত্তিক কারুশিল্প",
     "Paper crafts": "কাগজের কারুশিল্প",
     "Miscellaneous crafts": "বিবিধ কারুশিল্প",
-    Embroidery: "সূচিশিল্প",
+    Embroidery: "সূচিকর্ম",
     "Hand block printing": "হাতে ব্লক ছাপাই",
     "Carpets, rugs and durries": "কার্পেট, গালিচা ও শতরঞ্জি",
     "Other textile-based crafts": "অন্যান্য বস্ত্রভিত্তিক কারুশিল্প",
@@ -55,11 +55,11 @@ export const bn: Translation<typeof en> = {
     Copper: "তামা",
     "Other metal crafts": "অন্যান্য ধাতুশিল্প",
     "Stone carving": "পাথরে খোদাই",
-    "Stone inlay": "পাথরের জড়োয়া কাজ",
+    "Stone inlay": "পাথরের খচিত কাজ",
     "Other stone crafts": "অন্যান্য পাথরের কারুশিল্প",
     "Wooden artwares": "কাঠের শিল্পসামগ্রী",
     "Wood carving": "কাঠে খোদাই",
-    "Wood inlay and marquetry": "কাঠের জড়োয়া ও মার্কেট্রি",
+    "Wood inlay and marquetry": "কাঠের খচিত কাজ ও মার্কেট্রি",
     "Wood turning and lacquer ware": "কাঠের কুঁদের কাজ ও গালার সামগ্রী",
     "Wooden furniture": "কাঠের আসবাব",
     "Leather footwear": "চামড়ার জুতো",
@@ -77,6 +77,128 @@ export const bn: Translation<typeof en> = {
     "Figurines and toys": "মূর্তি ও খেলনা",
     "Musical instruments": "বাদ্যযন্ত্র",
     "Glass and beads": "কাচ ও পুঁতি"
+  },
+  craftImages: {
+    bandhani: {
+      title: "বাঁধনী টাই-ডাই",
+      region: "গুজরাত ও রাজস্থান"
+    },
+    bidriware: {
+      title: "বিদরির খচিত কাজ",
+      region: "বিদার, কর্ণাটক"
+    },
+    "block-print": {
+      title: "হাতে ব্লক ছাপাই",
+      region: "বাগ্রু ও সাঙ্গানের, রাজস্থান"
+    },
+    "blue-pottery": {
+      title: "নীল মৃৎশিল্প",
+      region: "জয়পুর, রাজস্থান"
+    },
+    "brass-casting": {
+      title: "পিতল ও কাঁসার কাজ",
+      region: "মোরাদাবাদ, উত্তরপ্রদেশ"
+    },
+    channapatna: {
+      title: "চান্নপত্তনের গালার খেলনা",
+      region: "চান্নপত্তন, কর্ণাটক"
+    },
+    chikankari: {
+      title: "চিকনকারি সূচিকর্ম",
+      region: "লখনউ, উত্তরপ্রদেশ"
+    },
+    dhokra: {
+      title: "ডোকরা লুপ্ত-মোম ঢালাই",
+      region: "বস্তার, ছত্তিশগড়"
+    },
+    handloom: {
+      title: "হস্তচালিত তাঁতে বুনন",
+      region: "কাঞ্চীপুরম, তামিলনাড়ু"
+    },
+    "harappan-carnelian": {
+      title: "হরপ্পার কার্নেলিয়ান পুঁতি",
+      region: "সিন্ধু সভ্যতার কর্মস্থলে তৈরি, উরে পাওয়া"
+    },
+    jaali: {
+      title: "পাথরের জালির পর্দা",
+      region: "রাজস্থান ও গুজরাত"
+    },
+    kalamkari: {
+      title: "কলমকারি হাতে আঁকার কাজ",
+      region: "শ্রীকালহস্তী, অন্ধ্রপ্রদেশ"
+    },
+    kantha: {
+      title: "কাঁথার রান ফোঁড়",
+      region: "বঙ্গ"
+    },
+    "khurja-pottery": {
+      title: "খুর্জার গ্লেজ করা মৃৎশিল্প",
+      region: "খুর্জা, উত্তরপ্রদেশ"
+    },
+    kolam: {
+      title: "কোলাম: মেঝেতে আঁকা নকশা",
+      region: "তামিলনাড়ু"
+    },
+    "krishnanagar-clay": {
+      title: "কৃষ্ণনগরের মাটির পুতুল",
+      region: "ঘূর্ণি, কৃষ্ণনগর, পশ্চিমবঙ্গ"
+    },
+    madhubani: {
+      title: "মধুবনী চিত্রকলা",
+      region: "মিথিলা, বিহার"
+    },
+    "mahabalipuram-sculpture": {
+      title: "গ্র্যানাইট ভাস্কর্যের কর্মস্থল",
+      region: "মহাবলীপুরম, তামিলনাড়ু"
+    },
+    "nartiang-monoliths": {
+      title: "নার্তিয়াংয়ের একশিলা স্তম্ভ",
+      region: "পশ্চিম জৈন্তিয়া পাহাড়, মেঘালয়"
+    },
+    "papier-mache": {
+      title: "পেপিয়ার-মাশের কলমদান",
+      region: "কাশ্মীর"
+    },
+    pashmina: {
+      title: "পশমিনার হাতে বুনন",
+      region: "শ্রীনগর, কাশ্মীর"
+    },
+    patola: {
+      title: "পাটোলা ডবল ইকত",
+      region: "পাটন, গুজরাত"
+    },
+    pattachitra: {
+      title: "পটচিত্র: পটে আঁকা চিত্রকলা",
+      region: "রঘুরাজপুর, ওড়িশা"
+    },
+    phulkari: {
+      title: "ফুলকারির রিফু ফোঁড়",
+      region: "পাঞ্জাব"
+    },
+    pichwai: {
+      title: "পিছওয়াই: মন্দিরে টাঙানো পট",
+      region: "নাথদ্বারা, রাজস্থান"
+    },
+    terracotta: {
+      title: "পোড়ামাটির মন্দিরের কাজ",
+      region: "বিষ্ণুপুর, পশ্চিমবঙ্গ"
+    },
+    thanjavur: {
+      title: "তাঞ্জাবুরের সোনার পাত বসানো চিত্রকলা",
+      region: "তাঞ্জাবুর, তামিলনাড়ু"
+    },
+    warli: {
+      title: "ওয়ারলি দেয়ালচিত্র",
+      region: "পালঘর, মহারাষ্ট্র"
+    },
+    "wood-carving": {
+      title: "কাঠে খোদাই",
+      region: "ওড়িশা"
+    },
+    zardozi: {
+      title: "জারদোজি ধাতব সূচিকর্ম",
+      region: "হায়দ্রাবাদ, তেলেঙ্গানা"
+    }
   },
   blocks: {
     researchHeading: "গবেষণার ক্ষেত্র",
@@ -104,6 +226,18 @@ export const bn: Translation<typeof en> = {
     researchNote: "মোট {matched}টি গবেষণার ক্ষেত্রের মধ্যে {shown}টি দেখানো হচ্ছে।",
     peopleNote: "{plural}: মোট {matched} জনের মধ্যে {shown} জনকে দেখানো হচ্ছে।",
     partnersNote: "মোট {matched}টি সহযোগী প্রতিষ্ঠানের মধ্যে {shown}টি দেখানো হচ্ছে।",
+    projectsNote: "মোট {matched}টি প্রকল্পের মধ্যে {shown}টি দেখানো হচ্ছে।",
+    newsNote: "মোট {matched}টি সংবাদের মধ্যে {shown}টি দেখানো হচ্ছে।",
+    eventsNote: "মোট {matched}টি অনুষ্ঠানের মধ্যে {shown}টি দেখানো হচ্ছে।",
+    eventsSplit: "{date} তারিখ ধরে ভাগ করা: প্রথমে আসন্ন অনুষ্ঠান, তারপর পুরোনো অনুষ্ঠান।",
+    eventsBefore: "{date}-এর আগে শেষ হওয়া অনুষ্ঠান, সবচেয়ে সাম্প্রতিকগুলি আগে।",
+    eventsFrom: "{date} বা তার পরের আসন্ন অনুষ্ঠান, সবচেয়ে কাছেরগুলি আগে।",
+    register: "নিবন্ধন করুন",
+    registerFor: "নিবন্ধন করুন: {title}",
+    albumsNote: "মোট {matched}টি অ্যালবামের মধ্যে {shown}টি দেখানো হচ্ছে।",
+    picturesNote: "মোট {matched}টি ছবির মধ্যে {shown}টি দেখানো হচ্ছে।",
+    picturesRail: "{name} — সরিয়ে দেখা যায় এমন ছবি",
+    pictureCount: { one: "{count}টি ছবি", other: "{count}টি ছবি" },
     opensInNewTab: " (নতুন ট্যাবে খোলে)",
     linkUnavailable: "এই লিংকটি এখন পাওয়া যাচ্ছে না।",
     peopleKinds: {
