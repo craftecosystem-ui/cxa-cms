@@ -540,6 +540,7 @@
   .ds-btn.is-pri {
     background: var(--ds-act);
     background-image: var(--ds-act-fill, none);
+    background-origin: border-box;
     color: var(--ds-act-ink);
   }
 
