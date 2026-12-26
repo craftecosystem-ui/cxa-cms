@@ -149,6 +149,7 @@ export function SmoothScroll() {
           // destroys the instance; `autoRaf` would leave the library scheduling its own.
           autoRaf: false,
           smoothWheel: true,
+          allowNestedScroll: true,
           // Touch scrolling stays native. A phone that does not move at exactly finger speed reads as
           // a broken page, not a polished one.
           syncTouch: false,

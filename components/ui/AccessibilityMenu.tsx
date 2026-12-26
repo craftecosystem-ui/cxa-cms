@@ -131,6 +131,30 @@ function focusableWithin(container: HTMLElement): HTMLElement[] {
   );
 }
 
+function scrollerUnder(target: EventTarget | null, panel: HTMLElement): HTMLElement | null {
+  for (let node = target instanceof Element ? target : null; node && panel.contains(node); node = node.parentElement) {
+    if (node instanceof HTMLElement && node.scrollHeight > node.clientHeight + 1) {
+      const overflow = getComputedStyle(node).overflowY;
+      if (overflow === "auto" || overflow === "scroll") return node;
+    }
+    if (node === panel) break;
+  }
+  return null;
+}
+
+function keepWheelInside(panel: HTMLElement) {
+  return (event: WheelEvent) => {
+    if (event.ctrlKey) return;
+    const box = scrollerUnder(event.target, panel);
+    if (!box || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+      event.preventDefault();
+      return;
+    }
+    const room = event.deltaY > 0 ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
+    if (room <= 0.5) event.preventDefault();
+  };
+}
+
 export function AccessibilityMenu({
   className,
   align = "end",
@@ -193,6 +217,15 @@ export function AccessibilityMenu({
       window.cancelAnimationFrame(frame);
       phone.removeEventListener("change", onChange);
     };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const onWheel = keepWheelInside(panel);
+    panel.addEventListener("wheel", onWheel, { passive: false });
+    return () => panel.removeEventListener("wheel", onWheel);
   }, [open]);
 
   useEffect(() => {
@@ -269,6 +302,7 @@ export function AccessibilityMenu({
           ref={panelRef}
           id={panelId}
           role="dialog"
+          data-lenis-prevent=""
           aria-labelledby={titleId}
           // Deliberately NOT `aria-modal`: the page behind stays operable and claiming modality would
           // tell a screen reader the rest of the document is inert when it is not. Focus is still
@@ -276,9 +310,9 @@ export function AccessibilityMenu({
           tabIndex={-1}
           className={cn(
             "absolute z-70 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-line-200 bg-card p-4 shadow-panel",
-            // With the language section the panel can be taller than a phone's screen, so it scrolls
-            // inside the screen rather than running off it; the header it opens from is fixed.
-            hasLanguage && "max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain",
+            // The panel can be taller than a phone's screen, so it scrolls inside the screen rather than
+            // running off it; the header it opens from is fixed.
+            "max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain",
             SIDE_CLASS[side],
             ALIGN_CLASS[align]
           )}
