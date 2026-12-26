@@ -1,37 +1,404 @@
 /*
- * The PLATFORM_PILLARS block's one CSS animation: the breath of the gold "query" node in the
- * knowledge-based-systems drawing.
+ * The PLATFORM_PILLARS block's CSS motion: the field record's journey and the intelligence layer's
+ * answer (components/sections/pillars/FieldRecordFigure.tsx, ReasoningFigure.tsx), the archive's
+ * glint and sweep (ArchiveFigure.tsx), and the hover/focus state the three panels share. The
+ * archive's assembling cards are GSAP's, in PillarsStage; nothing here touches them.
  *
- * Composited transform only, and the keyframe BEGINS at its resting pose on purpose: the global
- * reduced-motion blocks in globals.css collapse every animation to its first frame, so a collapsed
- * breath is a still node exactly where the design put it — never a stranger mid-swing. The pulse is
- * paired with a static state (the always-drawn ring around the node) so the signal survives being
- * stilled (contract §1.4).
+ * ══════════════════════════════════════════════════════════════════════════════════════════════
+ * ONE CLOCK PER DRAWING. Each story svg animates a single registered number, `--pillars-t`, from 0
+ * to 1 over the cycle, and every piece of the drawing works out its own state from it with
+ * `clamp()`: a field lights when the clock passes its `--at`, a thread draws over its `--span`, a
+ * find walks the route segment by segment. So the whole sequence is one animation that cannot drift
+ * out of step with itself, and the reset at the end of the cycle (`--pillars-r`, which falls from 1
+ * to 0 between 0.90 and 0.96) clears every piece at once before the next question arrives.
  *
- * `[data-pillars-ambient="off"]` is the offscreen pause, flipped by PillarsStage from a
- * ScrollTrigger — the cinematic story's own economy (app/cinematic-story.css): a breath running
- * eight viewports behind the reader is pure heat. It pauses rather than resets, so scrolling back
- * picks it up where it left off.
+ * ⚠ THE RESTING VALUE IS THE FINISHED PICTURE. `--pillars-t` rests at 0.85 — the moment every find
+ * is home, every field lit, every thread drawn — and the markup is drawn at that moment. Turn the
+ * animation off (either reduced-motion switch, the tablet gate, a browser without `@property`) and
+ * the clock simply reads 0.85: a complete still, never a blank start frame (contract §1.4, §8).
+ * The gates below say `animation: none` outright rather than trusting the global 0.01ms collapse,
+ * whose single iteration would otherwise end on the clock's FIRST frame.
  *
- * `transform-box: fill-box` because the class sits on an SVG group: without it the scale's origin
- * is the viewBox corner and the "breath" is a lurch across the drawing.
+ * ⚠ A SIGNAL NEVER EXISTS ONLY AS MOTION. The pin's pulse rides over a drawn ring; the question's
+ * spark runs along a drawn dotted path; the hover comets travel threads that are drawn anyway.
+ *
+ * HOVER AND FOCUS INTENSIFY, THEY NEVER SWAP. Changing a running animation's name or duration on
+ * hover makes it jump, so the state only fades in layers that are always there (a glow under the
+ * route and the answer threads, comets travelling them, the rest of the web receding) and resumes
+ * paused loops. `:focus-within` gives a keyboard the same state as a pointer; the hover half sits
+ * in `(hover: hover)` so a tap on a phone does not leave it stuck on.
+ *
+ * Colours are the raw brand values globals.css keeps for handwritten CSS (`--gold-*`,
+ * `--purple-*`): the panels are literal purple-950 in either theme, so the drawing is too.
+ * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
+/* ── Palette: the drawings fill and stroke with `currentColor`, coloured here ─────────────── */
+
+.cxa-pillars-gold {
+  color: var(--gold-300);
+}
+
+.cxa-pillars-lilac {
+  color: var(--purple-300);
+}
+
+.cxa-pillars-ivory {
+  color: white;
+}
+
+.cxa-pillars-night {
+  color: var(--purple-950);
+}
+
+.cxa-pillars-paper {
+  color: var(--gold-100);
+}
+
+.cxa-pillars-dusk {
+  color: var(--purple-900);
+}
+
+.cxa-pillars-hill {
+  color: var(--purple-600);
+}
+
+/* ── The clock ─────────────────────────────────────────────────────────────────────────────── */
+
+@property --pillars-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.85;
+}
+
+@keyframes cxa-pillars-cycle {
+  from {
+    --pillars-t: 0;
+  }
+  to {
+    --pillars-t: 1;
+  }
+}
+
+.cxa-pillars-story {
+  --pillars-t: 0.85;
+  --pillars-r: clamp(0, (0.96 - var(--pillars-t)) / 0.06, 1);
+  animation: cxa-pillars-cycle 10s linear infinite;
+}
+
+/* Each piece's progress through its own moment: 0 before `--at`, 1 once `--span` has passed. */
+.cxa-pillars-on,
+.cxa-pillars-pop,
+.cxa-pillars-slide,
+.cxa-pillars-draw,
+.cxa-pillars-spark {
+  --p: clamp(0, (var(--pillars-t) - var(--at, 0)) / var(--span, 0.04), 1);
+}
+
+/* A field, an edge, a lit record: fades in at its moment, out with the reset. */
+.cxa-pillars-on {
+  opacity: calc(var(--p) * var(--pillars-r));
+}
+
+/* The seal: pressed in from small. Drawn round its own origin, so it scales about its centre. */
+.cxa-pillars-pop {
+  opacity: calc(var(--p) * var(--pillars-r));
+  transform: scale(calc(0.4 + 0.6 * var(--p)));
+}
+
+/* An answer row: slides in from the threads' side. */
+.cxa-pillars-slide {
+  opacity: calc(var(--p) * var(--pillars-r));
+  transform: translate(calc((var(--p) - 1) * 8px), 0px);
+}
+
+/*
+ * A thread drawing itself: `pathLength=1` on the path, a dash the path's whole length, and an
+ * offset a hair over 1 at the start so no round cap peeks out before the line begins.
+ */
+.cxa-pillars-draw {
+  stroke-dasharray: 1 1.02;
+  stroke-dashoffset: calc((1 - var(--p)) * 1.01px);
+  opacity: var(--pillars-r);
+}
+
+/* The question going in: one short bright dash run along its dotted path, gone at both ends. */
+.cxa-pillars-spark {
+  stroke-dasharray: 0.16 3;
+  stroke-dashoffset: calc((0.16 - 1.2 * var(--p)) * 1px);
+  opacity: calc(min(1, var(--p) * 25) * min(1, (1 - var(--p)) * 25));
+}
+
+/* The core taking the question: a swell and back, peaking 0.03 after `--at`. */
+.cxa-pillars-glow,
+.cxa-pillars-flare {
+  --swell: calc(
+    clamp(0, (var(--pillars-t) - var(--at, 0)) / 0.03, 1) - clamp(0, (var(--pillars-t) - var(--at, 0) - 0.03) / 0.06, 1)
+  );
+}
+
+.cxa-pillars-glow {
+  opacity: calc(0.6 + 0.4 * var(--swell));
+}
+
+.cxa-pillars-flare {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(1 + 0.3 * var(--swell)));
+  stroke-opacity: calc(0.4 + 0.55 * var(--swell));
+}
+
+/*
+ * A find walking home: out of the pin's head, along the route's waypoints (FieldRecordFigure's
+ * ROUTE_POINTS: pin 78,76 → 92,99 → 122,121 → 158,127 → 190,110 → 222,99), then up into its slot.
+ * Each `--cN` is one leg's progress; the position is the pin plus every leg walked so far. Every
+ * leg is 1 at rest, so the sum lands exactly on `--slot-x`/`--slot-y` and the still is the seat.
+ */
+.cxa-pillars-find {
+  --lead: calc(var(--pillars-t) - var(--delay, 0));
+  --c0: clamp(0, (var(--lead) - 0.02) / 0.03, 1);
+  --c1: clamp(0, (var(--lead) - 0.05) / 0.03, 1);
+  --c2: clamp(0, (var(--lead) - 0.08) / 0.03, 1);
+  --c3: clamp(0, (var(--lead) - 0.11) / 0.03, 1);
+  --c4: clamp(0, (var(--lead) - 0.14) / 0.03, 1);
+  --c5: clamp(0, (var(--lead) - 0.17) / 0.03, 1);
+  --c6: clamp(0, (var(--lead) - 0.2) / 0.04, 1);
+  opacity: calc(var(--c0) * var(--pillars-r));
+  transform: translate(
+      calc((78 + 14 * var(--c1) + 30 * var(--c2) + 36 * var(--c3) + 32 * var(--c4) + 32 * var(--c5) + (var(--slot-x) - 222) * var(--c6)) * 1px),
+      calc((76 + 23 * var(--c1) + 22 * var(--c2) + 6 * var(--c3) - 17 * var(--c4) - 11 * var(--c5) + (var(--slot-y) - 99) * var(--c6)) * 1px)
+    )
+    scale(calc(0.35 + 0.2 * var(--c0) + 0.45 * var(--c6)));
+}
+
+/* ── The ambient loops ─────────────────────────────────────────────────────────────────────── */
+
+/* The place's pulse over its drawn ground ring. */
 @keyframes cxa-pillars-pulse {
   from {
     transform: scale(1);
+    opacity: 0.8;
   }
   to {
-    transform: scale(1.06);
+    transform: scale(2.4);
+    opacity: 0;
   }
 }
 
-.cxa-pillars-query {
+.cxa-pillars-pulse {
+  opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  animation: cxa-pillars-pulse 4s ease-in-out infinite alternate;
+  animation: cxa-pillars-pulse 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-[data-pillars-ambient="off"] .cxa-pillars-query {
+/* The route's dots marching home (one dash period is 5.01 units; two periods loop seamlessly). */
+@keyframes cxa-pillars-march {
+  to {
+    stroke-dashoffset: -10.02;
+  }
+}
+
+.cxa-pillars-march {
+  animation: cxa-pillars-march 1.6s linear infinite;
+}
+
+/* The core's outer ring turning, slowly. */
+@keyframes cxa-pillars-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cxa-pillars-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cxa-pillars-orbit 48s linear infinite;
+}
+
+/* The archive's glint: one card's title brightens, then the next (ArchiveFigure's GLINT_ORDER). */
+@keyframes cxa-pillars-glint {
+  0%,
+  10%,
+  100% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+}
+
+.cxa-pillars-glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gold-100);
+  box-shadow: 0 0 6px var(--gold-300);
+  opacity: 0;
+  animation: cxa-pillars-glint 9.6s linear infinite;
+  animation-delay: var(--glint-delay, 0s);
+}
+
+/* ── Hover and focus: the path lights up ───────────────────────────────────────────────────── */
+
+/* Comets: a short gold dash running a route or a thread, only while the panel is hovered. */
+@keyframes cxa-pillars-comet {
+  from {
+    stroke-dashoffset: 0.14;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+.cxa-pillars-comet {
+  stroke-dasharray: 0.14 2;
+  opacity: 0;
+  animation: cxa-pillars-comet 1.8s linear infinite paused;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cxa-pillars-comet-late {
+  animation-delay: -0.9s;
+}
+
+/* The archive's query: a band of light passing down the shelf. */
+@keyframes cxa-pillars-sweep {
+  from {
+    transform: translateY(-110%);
+  }
+  to {
+    transform: translateY(340%);
+  }
+}
+
+.cxa-pillars-sweep {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: -6px;
+  top: 0;
+  height: 30%;
+  border-radius: 4px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--gold-300) 20%, transparent),
+    transparent
+  );
+  opacity: 0;
+  animation: cxa-pillars-sweep 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite paused;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cxa-pillars-hover {
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cxa-pillars-recede {
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cxa-pillars-tile {
+  transition:
+    border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  [data-pillar]:hover .cxa-pillars-hover {
+    opacity: 1;
+  }
+
+  [data-pillar]:hover :is(.cxa-pillars-comet, .cxa-pillars-sweep) {
+    opacity: 1;
+    animation-play-state: running;
+  }
+
+  [data-pillar]:hover .cxa-pillars-recede {
+    opacity: 0.45;
+  }
+
+  [data-pillar]:hover .cxa-pillars-tile {
+    border-color: color-mix(in oklab, var(--gold-300) 50%, transparent);
+    background-color: rgb(255 255 255 / 0.08);
+  }
+}
+
+[data-pillar]:focus-within .cxa-pillars-hover {
+  opacity: 1;
+}
+
+[data-pillar]:focus-within :is(.cxa-pillars-comet, .cxa-pillars-sweep) {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+[data-pillar]:focus-within .cxa-pillars-recede {
+  opacity: 0.45;
+}
+
+[data-pillar]:focus-within .cxa-pillars-tile {
+  border-color: color-mix(in oklab, var(--gold-300) 50%, transparent);
+  background-color: rgb(255 255 255 / 0.08);
+}
+
+/* ── Gates ─────────────────────────────────────────────────────────────────────────────────── */
+
+/*
+ * Off screen, every loop pauses (PillarsStage flips the attribute from a ScrollTrigger — the
+ * cinematic story's own economy). Paused, not reset, so scrolling back picks the story up mid-line.
+ */
+[data-pillars-ambient="off"] :is(.cxa-pillars-story, .cxa-pillars-story *, .cxa-pillars-sweep),
+[data-pillars-ambient="off"] .cxa-pillars-glint::after {
   animation-play-state: paused;
+}
+
+/*
+ * Tablet-sized touch screens run no ambient loop at all — `none`, not `paused`, because a paused
+ * animation keeps its layer (contract §8; the query is TABLET_TOUCH_QUERY in
+ * components/motion/gsap/runtime.ts). The clock rests at the finished picture. The hover-only
+ * layers go too: a touch screen cannot hover, and a focused comet with no motion is a stray dash.
+ */
+@media (pointer: coarse) and (min-width: 768px) and (min-height: 600px) {
+  .cxa-pillars-story,
+  .cxa-pillars-story *,
+  .cxa-pillars-glint::after,
+  .cxa-pillars-sweep {
+    animation: none;
+  }
+
+  .cxa-pillars-comet,
+  .cxa-pillars-sweep {
+    display: none;
+  }
+}
+
+/*
+ * Both reduced-motion switches, written twice because a media query cannot be OR-ed with a
+ * selector (globals.css explains the pair). The still is the finished picture; the comets and the
+ * sweep, which only mean anything moving, are not drawn.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .cxa-pillars-story,
+  .cxa-pillars-story *,
+  .cxa-pillars-glint::after,
+  .cxa-pillars-sweep {
+    animation: none !important;
+  }
+
+  .cxa-pillars-comet,
+  .cxa-pillars-sweep {
+    display: none;
+  }
+}
+
+:root[data-reduced-motion="true"] :is(.cxa-pillars-story, .cxa-pillars-story *, .cxa-pillars-sweep),
+:root[data-reduced-motion="true"] .cxa-pillars-glint::after {
+  animation: none !important;
+}
+
+:root[data-reduced-motion="true"] :is(.cxa-pillars-comet, .cxa-pillars-sweep) {
+  display: none;
 }
