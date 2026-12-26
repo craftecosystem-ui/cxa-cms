@@ -21,6 +21,7 @@ import { englishFallback, getMessages, type MessageKey } from "@/lib/i18n/messag
 import { getRequestLocale } from "@/lib/i18n/request";
 import { prerenderSafe } from "@/lib/prerender";
 import { projectCards, projectCardSelect } from "@/lib/projects/card";
+import { projectListOrder } from "@/lib/projects/order";
 import { pageMetadata } from "@/lib/seo";
 import { unique } from "@/lib/utils";
 
@@ -155,12 +156,7 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
       Promise.all([
         where.aggregate((rows) => ({ n: rows.count() })).then(({ n }) => n),
         where
-          .orderBy([
-            (project, { fns }) => fns.raw`${project.isFeatured}::int`.returns("pg/int4@1").desc(),
-            (project) => project.startedOn.desc({ nulls: "last" }),
-            (project) => project.publishedAt.desc({ nulls: "last" }),
-            (project) => project.id.asc()
-          ])
+          .with(projectListOrder)
           .offset((page - 1) * PAGE_SIZE)
           .limit(PAGE_SIZE)
           .with(projectCardSelect)

@@ -1007,7 +1007,7 @@ export function ProjectEditor({
 
         <Field
           label="Position in the list"
-          help="Projects are listed in this order, lowest number first, before falling back to their dates."
+          help="Projects are listed in this order, lowest number first, before falling back to their dates. It is usually easier to drag them into place under Projects › Order on the site than to type numbers here."
         >
           <Input
             type="number"

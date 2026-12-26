@@ -465,6 +465,7 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
       // `nulls: "last"` is load-bearing: Postgres sorts NULLs FIRST on a DESC order, so a project with
       // no start date would otherwise lead the list.
       .orderBy([
+        (project) => project.sortOrder.asc(),
         (project) => project.startedOn.desc({ nulls: "last" }),
         (project) => project.title.asc(),
         (project) => project.id.asc()

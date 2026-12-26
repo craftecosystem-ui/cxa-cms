@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { Plus } from "lucide-react";
+import { ArrowDownUp, Plus } from "lucide-react";
 import { and, or, type ModelAccessor, type Orderable } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
 import { db } from "@/lib/db";
 import type { ContentStatus, ProjectStatus } from "@/lib/enums";
-import { canManageResearch, canPublish, canWorkOnProjects, verticalScope } from "@/lib/permissions";
+import {
+  canManageContent,
+  canManageResearch,
+  canPublish,
+  canWorkOnProjects,
+  verticalScope
+} from "@/lib/permissions";
 import { verticalFilter } from "@/lib/verticals";
 import { contains } from "@/lib/sql";
 import { unique } from "@/lib/utils";
@@ -285,6 +291,7 @@ export default async function StudioProjectsPage({
 
   const filtered =
     query.length > 0 || status !== null || stage !== null || areaValue.length > 0 || year !== null;
+  const canArrange = canManageContent(user);
 
   return (
     <div className="mx-auto w-full max-w-[104rem] space-y-6">
@@ -297,9 +304,16 @@ export default async function StudioProjectsPage({
           </span>
         }
         actions={
-          <LinkButton href="/studio/projects/new" icon={Plus}>
-            New project
-          </LinkButton>
+          <>
+            {canArrange && !filtered ? (
+              <LinkButton href="/studio/projects/order" variant="secondary" icon={ArrowDownUp}>
+                Order on the site
+              </LinkButton>
+            ) : null}
+            <LinkButton href="/studio/projects/new" icon={Plus}>
+              New project
+            </LinkButton>
+          </>
         }
       >
         <FilterToolbar
@@ -331,6 +345,13 @@ export default async function StudioProjectsPage({
             }
           ]}
         />
+
+        {canArrange && filtered ? (
+          <HelpText className="mt-3">
+            The order projects appear in on the site is set from the whole list. Clear the search and the
+            filters to change it.
+          </HelpText>
+        ) : null}
 
         {areasTruncated || yearScanTruncated ? (
           <div className="mt-3 space-y-1.5">

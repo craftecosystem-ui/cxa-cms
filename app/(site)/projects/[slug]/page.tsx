@@ -334,6 +334,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           .where((row) => row.id.neq(project.id))
           .where((row) => or(...relatedClauses.map((clause) => clause(row))))
           .orderBy([
+            (row) => row.sortOrder.asc(),
             (row, { fns }) => fns.raw`${row.isFeatured}::int`.returns("pg/int4@1").desc(),
             (row) => row.startedOn.desc({ nulls: "last" }),
             (row) => row.id.asc()
