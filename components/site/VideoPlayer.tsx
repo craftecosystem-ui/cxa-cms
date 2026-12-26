@@ -575,7 +575,7 @@ export function VideoPlayer({
             // is public and its address is in the page source either way. The setting decides whether
             // the page OFFERS the file, and the schema's help says exactly that rather than implying a
             // protection this cannot give.
-            controlsList={settings.allowDownload ? undefined : "nodownload"}
+            controlsList={settings.allowDownload ? "noplaybackrate" : "nodownload noplaybackrate"}
             disablePictureInPicture={!settings.allowPictureInPicture}
             /**
              * ⚠ WITHOUT THIS, SUBTITLES NEVER LOAD IN ANY REAL DEPLOYMENT, AND THEY FAIL IN SILENCE.
