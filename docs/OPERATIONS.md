@@ -810,6 +810,46 @@ job changes the subject, and the role then refuses it.
       document. Until it runs, the Projects page follows the numbers step 5 gave its seventeen projects,
       0 to 16 in that script's own order, and any other project's number is 0 unless an editor set one.
       A second run is `records: {"done":1}`.
+  18. `npx tsx scripts/content-2026-12-26-report-pictures.ts --pictures <folder>`: the ten pictures the
+      records of steps 19 and 20 open on, for what the two reports to the Office of the Development
+      Commissioner (Handicrafts) of November and December 2026 add to the site. One is cut from the
+      November report, five are captures of the Centre's public tools, three come from the museums'
+      own repositories and one is the Commons photograph of the Bishnupur temples the site already
+      bundles. Each picture's alt text, caption, credit and source is in
+      `scripts/report-content-2026-12.ts`, and each is checked against its sha256 before it is imported.
+      It only imports: steps 19 and 20 set the covers. `<folder>` is where the pictures were handed
+      over. Without it, or with a picture missing or altered, nothing is imported and each such picture
+      counts as `missing`. It writes English alt text and captions, so step 15 runs again after it. On
+      production as released, the preview reads `records: {"changed":10}`.
+  19. `npx tsx scripts/content-2026-12-26-report-projects.ts`: four new projects, published with their
+      cover and team (*Craft repository*, *The Centre's website*, *Immersive Episteme* and *Design
+      co-creation tools*), the three new virtual museums as drafts (*The Carved Mountain*, *The Great
+      Bell* and *Sutradhar*) with everything a published project has, so that publishing one later is a
+      single switch in the studio, and seven changes to published projects' summaries and descriptions
+      (*Craft Setu*, *Virtual galleries* twice, *Digital learning platform*, *Market and trend signals*,
+      *Artform classifier and image validator* and *Kala Vigyan*). Each change is written only while the
+      field still reads as production held it on 26 December 2026; one edited since is reported and left
+      alone. A project whose new cover step 18 has not yet imported is counted as `waits` and not
+      written. No published text links a draft. The new projects take the numbers 17 to 23, after the
+      seventeen that step 17 numbers 0 to 16; running step 17 again places them as the owner sets. It
+      writes English, so step 15 runs again after it. On production as released, the preview reads
+      `records: {"changed":14}`.
+  20. `npx tsx scripts/content-2026-12-26-report-events-and-news.ts`: the 3rd Field Visit to Bankura
+      (3–4 October 2026) as a past event, a paragraph in the 4th Toolkit Workshop's event on the NIFT
+      expert, the designers who joined online, the two-day interaction and the exhibition, and five News
+      articles: QalaConnect on the web, the first two prototypes sent to artisans, the stone toolkit and
+      process documents, Craft Setu in December, and the craft market across the three verticals. The
+      workshop's dates and its thirteen artisans stay as the Field Repository's records give them. It
+      comes after steps 18 and 19, since the articles link the projects step 19 changes and open on
+      pictures step 18 imports. It writes English, so step 15 runs again after it. On production as
+      released, the preview reads `records: {"changed":7}`.
+  21. `npx tsx scripts/content-2026-12-26-report-people.ts`: Bikramjit Das, Subham Mondal and Nandini
+      Talukder on the lists of *Toolkit Research, Assessment and Augmentation* and *Craft Process and
+      Traditional Knowledge Documentation*, after the people already there and with no role, as every
+      member of an area list has; and Ankit Kumar's *Immersive Episteme* credit moved off *Digital
+      learning platform* once step 19 has published *Immersive Episteme* with him on it. Until then
+      the move is counted as `waits`, and nothing else waits on it. It writes no English. Before step
+      19 has run, the preview reads `records: {"changed":2,"waits":1}`; after it, `{"changed":3}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
