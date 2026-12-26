@@ -46,34 +46,24 @@ export const PICTURES: readonly Picture[] = [
     source: `Screen capture of https://hand-block-museum.vercel.app/ at 1600×1000, ${CAPTURED}`
   },
   {
-    file: "capture-immersive-episteme-about.jpg",
+    file: "capture-immersive-episteme-method.jpg",
     tag: "site-picture-2026-12",
-    sha256: "4ffade50e9bc82c553c31067e05d88f5ebbbe7759882b69fb06d6c49b39ebf56",
-    bytes: 106592,
-    alt: "Immersive Episteme's About page: its purpose, to study how people learn the stages of Indian hand-block printing from one cited body of knowledge, its method, and a figure of a study's steps from consent to after learning",
-    caption: "Immersive Episteme's About page, with the steps of a study from consent to after learning",
+    sha256: "d6c51b7cb02559f968dacb7cdc38627bd81b54d3d0ddf63f6a8cb59483c85464",
+    bytes: 161287,
+    alt: "The Method section of Immersive Episteme's About page: how a participant learns one tradition's process within a time limit, above a figure of a study's steps, consent, before learning, practice and introduction, the learning task in gold, and after learning",
+    caption: "How a study runs on Immersive Episteme, from consent to after learning",
     credit: `Immersive Episteme, ${OWN}`,
-    source: `Screen capture of https://immersive-episteme.vercel.app/about at 1600×1000, ${CAPTURED}, cropped to its text and figure`
+    source: `Screen capture of the Method section of https://immersive-episteme.vercel.app/about at 1120×700 and twice the pixel density, ${CAPTURED}, cropped to its text and figure and scaled to 1600×1000`
   },
   {
-    file: "capture-pottery-shape-maker.jpg",
+    file: "capture-pottery-shape-maker-studio.jpg",
     tag: "site-picture-2026-12",
-    sha256: "0d2998757a81f7a16fdc5a1f3e9565de655f5d4d49b948a221e22a39babd7537",
-    bytes: 64688,
-    alt: "The Pottery Shape Maker's start page: 3D studies of a black Longpi pot, a white Jaipur blue pottery bottle and a red Khavda pot, above Create New Pot, Create from Reference and Explore a Tradition",
-    caption: "The Pottery Shape Maker, one of the Centre's design co-creation tools",
+    sha256: "24c169539b5192a951b43141631fafd4fd50bb64164d4e5a9cb7f7c5b9ed7327",
+    bytes: 136104,
+    alt: "The Pottery Shape Maker's studio: a pot of orange clay turning on a 3D potter's wheel, with tools to shape, raise and smooth it on the left and sliders for its height, width, rim, neck, shoulder, belly and base on the right",
+    caption: "Shaping a pot on the wheel in the Pottery Shape Maker, one of the Centre's design co-creation tools",
     credit: `Pottery Shape Maker, ${OWN}`,
-    source: `Screen capture of https://pottery-shape-maker-v32.vercel.app/ at 1600×1000, ${CAPTURED}, cropped to its three starting points`
-  },
-  {
-    file: "report-2026-12-p05-bending-belt-at-work.jpg",
-    tag: "report-photograph-2026-12",
-    sha256: "fbd35a58ceb04bab5a2cf4cdaf0ce6a04e374f2e59dae4cb319dc0b1a84ad2f5",
-    bytes: 84338,
-    alt: "An artisan in a light blue shirt sits on a patterned rug and bends over a stone slab, striking a chisel with a hammer, with black shoulder straps over his shirt",
-    caption: "The Passive Elastic Bending Belt in a bent working posture at the 4th Toolkit Workshop",
-    credit: OWN,
-    source: `${DECEMBER}, page 5: the right of the three photographs captioned “The Passive Elastic Bending Belt at Workshop 4: worn, in use, and in a bent working posture”`
+    source: `Screen capture of https://pottery-shape-maker-v32.vercel.app/ after Create New Pot, at 1120×700 and twice the pixel density, ${CAPTURED}, scaled to 1600×1000`
   }
 ];
 
@@ -118,8 +108,8 @@ export const COVERS: readonly CoverPlan[] = [
   {
     slug: "immersive-episteme",
     from: { file: "w2-02.jpg", sha256: "2c89b7f31d77060326f426dfd309de21b7346b19abd8f1e3216645a5e84f1609" },
-    to: "capture-immersive-episteme-about.jpg",
-    why: "gum and powder over a bag, for the platform's own About page"
+    to: "capture-immersive-episteme-method.jpg",
+    why: "gum and powder over a bag, for the platform's own account of how a study runs"
   },
   {
     slug: "market-and-trend-signals",
@@ -142,14 +132,8 @@ export const COVERS: readonly CoverPlan[] = [
   {
     slug: "design-co-creation-tools",
     from: { file: "capture-patta-chitra-composer.jpg", sha256: "ddd8e460ab93d3a37ba6508b52afcd36a5da21f38ac2be9fc3f1aa058f74d1fc" },
-    to: "capture-pottery-shape-maker.jpg",
-    why: "an uncoloured line drawing in a crowded editor, for the Pottery Shape Maker's three 3D pots"
-  },
-  {
-    slug: "low-cost-toolkit-prototypes",
-    from: { file: "w4-04.jpg", sha256: "35ea8c4dcaa9ce92daa0fadf5e74d984195b7c7961dd59b1d57d3ab2f77393ff" },
-    to: "report-2026-12-p05-bending-belt-at-work.jpg",
-    why: "a power grinder on stone, for one of the nine prototypes at work"
+    to: "capture-pottery-shape-maker-studio.jpg",
+    why: "an uncoloured line drawing in a crowded editor, for a pot being shaped on the Pottery Shape Maker's wheel"
   }
 ];
 
@@ -173,7 +157,9 @@ export const SECOND_TO = {
   summary:
     "The 2nd Toolkit Workshop under Shristi O Anusandhan, on cane and bamboo craft and hand block printing, was held from 17 to 27 June 2026 at IIT Kharagpur. Sixteen artisans from six states demonstrated their tools, materials and processes, which the Centre documented.",
   venue: ABIF,
-  address: `${ABIF}, Indian Institute of Technology Kharagpur, Kharagpur, West Bengal – 721302`
+  address: `${ABIF}, Indian Institute of Technology Kharagpur, Kharagpur, West Bengal – 721302`,
+  latitude: 22.3132798,
+  longitude: 87.3136668
 } as const;
 
 export const SECOND_BODY: Paragraphs = [
@@ -206,9 +192,10 @@ export const SECOND_BODY: Paragraphs = [
 ];
 
 export const SECOND_SOURCES = [
-  `The dates, the ABIF Building, the organisers, the sixteen artisans, their six states and their crafts, the 36 interview sessions, the record's 323 audio recordings, 74 tools and 17 objects: the published article ${ARTICLE_2} and the event's own description as it stands`,
-  "The exhibition on the last three evenings and the Field Repository app developed and used at the workshop: the event's own description as it stands",
-  `The two prototypes from Workshop 2 and the OctaSplit cutter posted to Heera Singh in Bageshwar: ${DECEMBER}, section 3, “Prototypes with artisans”`,
+  `The dates, the ABIF Building, the organisers, the sixteen artisans, their six states and their crafts, the 36 interview sessions, the record's 323 audio recordings, 74 tools and 17 objects: the published article ${ARTICLE_2}`,
+  `The sixteen artisans in six states, the exhibition on the final three evenings with live demonstrations for visitors, and the Field Repository app developed and used at the workshop: the workshop's own report, ${REPORT_2} (sections 4, 8 and 10), as the event's description already says`,
+  "The map point: the ABIF Building's position in the site's contact settings, which the Contact page's map shows",
+  `The two prototypes from Workshop 2, the block printing support system and the OctaSplit bamboo cutter, and the cutter posted to Heera Singh in Bageshwar: ${DECEMBER}, section 3, the table of prototypes by workshop (page 4) and “Prototypes with artisans” (page 5)`,
   `Not written: “9 traditions” for Workshop 2 in the ${NOVEMBER}, against the eight crafts the article and this description name; the album's place, RMSoEE, against the ABIF Building of the article and the event`
 ] as const;
 
@@ -263,8 +250,8 @@ export const FAQ_TO: readonly FaqItem[] = [
   {
     question: "Who leads the Centre?",
     answer:
-      "Prof. Priyadarshi Patnaik is its Chairperson and Principal Investigator, and Prof. Manoj Kumar Mondal and Prof. Sudip Misra are its Co-Chairpersons. The People page lists everyone at the Centre.",
-    source: "People page: the three profiles' designations"
+      "Prof. Priyadarshi Patnaik is its Chairperson and Principal Investigator. Its Co-Chairpersons are Prof. Sudip Misra, Prof. Manoj Kumar Mondal, Prof. Sourangshu Bhattacharya and Prof. Jenia Mukherjee. The People page lists everyone at the Centre.",
+    source: "About page, Leadership (the leadership setting's people and their designations)"
   },
   kept(WHAT_RESEARCH),
   {
@@ -388,8 +375,8 @@ export const FAQ_TO: readonly FaqItem[] = [
   },
   {
     question: "In which languages can I read this site?",
-    answer: "In English and in each of the 22 languages of the Eighth Schedule of the Constitution of India, chosen from the site's language menu.",
-    source: "The site's language menu"
+    answer: "The site's language menu offers English and each of the 22 languages of the Eighth Schedule of the Constitution of India.",
+    source: "The site's language menu (LOCALES in lib/i18n/locales.ts: English and the 22 languages of the Eighth Schedule)"
   },
   kept(WHERE),
   kept(CONTACT),

@@ -691,8 +691,8 @@ job changes the subject, and the role then refuses it.
    handover applied them.
 3. **Then write the release's content, in this order.** Run each script first as a preview, without
    `--apply`, and read it through, then run it again with `--apply`. Run them from a checkout of `main`,
-   with production's `DATABASE_URL` (and, for the second and fifth, the media library's `S3_*`) passed on the
-   command line, never from `.env`. They run on Prisma 8, so they come after signing, and each one
+   with production's `DATABASE_URL` (and, for each step that takes `--pictures`, the media library's `S3_*`)
+   passed on the command line, never from `.env`. They run on Prisma 8, so they come after signing, and each one
    builds on what the one before it leaves.
    1. `npx tsx scripts/fix-content-2026-12-24.ts`: the album, event-subtitle and About FAQ fixes.
    2. `npx tsx scripts/content-2026-12-24-workshops-and-copy.ts --pictures <folder>`: the four Toolkit
@@ -850,6 +850,47 @@ job changes the subject, and the role then refuses it.
       learning platform* once step 19 has published *Immersive Episteme* with him on it. Until then
       the move is counted as `waits`, and nothing else waits on it. It writes no English. Before step
       19 has run, the preview reads `records: {"changed":2,"waits":1}`; after it, `{"changed":3}`.
+  25. `npx tsx scripts/content-2026-12-27-pictures.ts --pictures <folder>`: the six pictures step 27
+      opens projects on. Two are the Field Repository's *Data* screen and the Design Repository's
+      dashboard, taken from the screen captures each portal's release check made on 25 December 2026 and
+      cropped so that no record, name or count of a person shows; four are captures of KalaVigyan's atlas
+      map, the Hand Block Printing exhibition, Immersive Episteme's *Method* and the Pottery Shape Maker's
+      studio. Each picture's alt text, caption, credit and source is in `scripts/content-2026-12-27.ts`,
+      and each is checked against its sha256 before it is imported, through the import step 18 uses
+      (`scripts/picture-import.ts`). It only imports. Without `<folder>`, or with a picture missing or
+      altered, nothing is imported and each such picture counts as `missing`. It writes English alt text
+      and captions, so step 15 runs again after it. On production as released, the preview reads
+      `records: {"changed":6}`.
+  26. `npx tsx scripts/content-2026-12-27-second-workshop.ts`: the 2nd Toolkit Workshop's event,
+      rebuilt in place to the pattern of the 3rd and 4th: the title *Shristi O Anusandhan: 2nd Toolkit
+      Workshop on Cane, Bamboo and Hand Block Printing*, a two-sentence summary, the ABIF Building as its
+      venue with the map point the Contact page uses, and a five-paragraph description (organisers,
+      artisans, interviews and exhibition, the Field Repository app and the workshop's two prototypes,
+      then links to its article, album and report). Its address stays
+      `/events/bamboo-cane-craft-and-hand-block-printing-sristi-o-anusandhan`, which the Dabu craft and
+      the workshop's article link, and so do its dates and cover. It writes only while the title,
+      summary, venue, address and description still read as production held them on 25 December 2026
+      and no map point is set; an event edited since is reported and left alone. The preview prints every
+      field before and after, and the source of every fact. It writes English, so step 15 runs again
+      after it. On production as released, the preview reads `records: {"changed":1}`.
+  27. `npx tsx scripts/content-2026-12-27-covers.ts`: nine project covers replaced by a picture of the
+      work itself: *Field Repository*, *Design Repository*, *Kala Vigyan*, *Virtual galleries*,
+      *Immersive Episteme*, *Market and trend signals*, *QalaConnect*, *Craft Setu* and *Design
+      co-creation tools*. Three use captures step 18 imported; six use step 25's. A cover is changed only
+      while it is still the picture the script names, by checksum, and has no per-screen framing; one
+      changed since is reported and left alone. A cover whose new picture is not in the media library yet
+      is counted as `waits` and not changed. The pictures it replaces stay in the media library. It writes
+      no English. Before step 25 has run, the preview reads `records: {"waits":6,"changed":3}`; after it,
+      `{"changed":9}`.
+  28. `npx tsx scripts/content-2026-12-27-about-faq.ts`: the About page's questions and answers, from
+      five to twenty-nine. The five stay word for word, the first opening the list and the last three
+      closing it; the twenty-four new ones cover the Centre's start, sponsor and leadership, its verticals,
+      the Toolkit Workshops, their crafts, artisans and records, the field visits, the prototypes and the
+      stone toolkit, each project a visitor meets, privacy, the Gallery, the Craft Explorer and the
+      site's languages. Each answer comes from the site or the two reports, and the preview prints its
+      source. It writes only while the block still holds the five questions as production held them on
+      25 December 2026. It writes English, so step 15 runs again after it. On production as released, the
+      preview reads `records: {"changed":1}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally

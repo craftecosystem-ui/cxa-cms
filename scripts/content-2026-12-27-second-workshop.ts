@@ -54,16 +54,19 @@ async function rebuildSecond(): Promise<Outcome> {
       console.log(`  MISSING   event ${SECOND}: ${row ? `not live (${row.status}${row.deletedAt ? ", deleted" : ""})` : "no event has this address"}`);
       return "missing";
     }
-    if (FIELDS.every((field) => row[field] === SECOND_TO[field]) && sameDocument(row.body, body)) return "done";
+    const pointSet = row.latitude === SECOND_TO.latitude && row.longitude === SECOND_TO.longitude;
+    if (FIELDS.every((field) => row[field] === SECOND_TO[field]) && pointSet && sameDocument(row.body, body)) return "done";
     const edited: string[] = FIELDS.filter((field) => row[field] !== SECOND_FROM[field]);
     if (createHash("sha256").update(plainText(row.body)).digest("hex") !== SECOND_FROM.bodyTextSha256) edited.push("description");
+    if (row.latitude !== null || row.longitude !== null) edited.push("map point");
     if (edited.length > 0) {
       console.log(`  SKIPPED   event ${SECOND}: edited since 25 December 2026 (${edited.join(", ")}); left alone`);
       return "conflict";
     }
 
-    console.log(`  ${APPLY ? "UPDATED     " : "WOULD UPDATE"} event /events/${SECOND}, rebuilt to the pattern of the 3rd and 4th Toolkit Workshops' events; its address, dates and cover stay`);
+    console.log(`  ${APPLY ? "UPDATED     " : "WOULD UPDATE"} event /events/${SECOND}, rebuilt to the pattern of the 3rd and 4th Toolkit Workshops' events; its address, dates, cover and slug stay`);
     for (const field of FIELDS) console.log(`      ${field}: ${show(row[field])}\n   -> ${show(SECOND_TO[field])}`);
+    console.log(`      map point: (empty)\n   -> ${SECOND_TO.latitude}, ${SECOND_TO.longitude}, the ABIF Building as the Contact page's map places it`);
     console.log(`      description: ${plainText(row.body).split(/\s+/).filter(Boolean).length} words in ${(row.body as { content?: unknown[] } | null)?.content?.length ?? 0} paragraphs, replaced by:`);
     for (const paragraph of described(SECOND_BODY)) console.log(`      ¶ ${paragraph}`);
     for (const source of SECOND_SOURCES) console.log(`      source: ${source}`);
@@ -76,6 +79,8 @@ async function rebuildSecond(): Promise<Outcome> {
         summary: SECOND_TO.summary,
         venue: SECOND_TO.venue,
         address: SECOND_TO.address,
+        latitude: SECOND_TO.latitude,
+        longitude: SECOND_TO.longitude,
         body: body as unknown as JsonValue
       })
     );
