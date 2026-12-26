@@ -351,7 +351,7 @@ threads a project's team to the project (`lib/research/network.ts`).
 | `Person` | no | no | `listablePersonWhere()` — `liveStatusWhere()` **and** `isVisible`, see §0; ordered by `sortOrder`, which is the promise its help text makes |
 | `ResearchArea` | no | no | `liveStatusWhere()`; `sortOrder` |
 | `Project` | no | yes | `liveStatusWhere()`; ordered by `sortOrder`, which editors set by dragging on *Projects › Order on the site* (`lib/projects/order.ts` holds the order and its tie-breakers); also `state: PROPOSED / ACTIVE / COMPLETED / ON_HOLD`, a *different* axis from `status` |
-| `Publication` | no | yes | `liveStatusWhere()`; `year` + `kind` are the indexed pair; every public list of them is newest first by `year`, then `month` (a record with no month counts as its year's earliest), then title |
+| `Publication` | no | yes | `liveStatusWhere()`; `year` + `kind` are the indexed pair; *Publications* (newest first, its default), a project's page, a person's page, a publications block and a publication's list of others from its year put the newer first by `year`, then `month`, then title; a record with no month counts as its year's earliest, and *Oldest first* is the mirror |
 | `CoeEvent` | no | yes | `liveStatusWhere()`; `endsAt ?? startsAt` decides upcoming vs past, and every public list of events orders by `startsAt`, never by when the record was made. An events block set to upcoming is not drawn while none is |
 | `Craft` | no | yes | `liveStatusWhere()`; `family`, free text and nullable, is the category the Craft Explorer filters by |
 | `GalleryAlbum` | no | no | `liveStatusWhere()` |
