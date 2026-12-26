@@ -1,11 +1,12 @@
-# CxA Portal — build contract
+# Build contract
 
 **Read this before writing any file in this repository.** It is the contract, not a summary. Every
 rule below has a reason after it, and most of those reasons are a bug that shipped once in the
 sibling product, the Field Repository (`craftecosystem-ui/documentation-portal`, once checked out
 as `D:\Portal_Development_Web`), whose design system this inherits verbatim.
 
-The authoritative upstream reference is that repository's `.claude/skills/field-repo-frontend/SKILL.md`.
+The authoritative upstream reference is that repository's `field-repo-frontend` skill; a copy with a
+banner saying what applies here is `skills/field-repo-frontend/SKILL.md`.
 Where this file and that one differ, **this file wins for this repository** — the two divergences are
 listed in §1.
 
@@ -13,7 +14,8 @@ listed in §1.
 
 ## 0. What this product is
 
-The public digital presence of a Centre of Excellence — institutional identity, research showcase,
+The public digital presence of the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform
+at IIT Kharagpur — institutional identity, research showcase,
 knowledge portal, media centre, recruitment portal and living archive — with an **invisible CMS**
 behind it. Two audiences, two completely different experiences:
 
@@ -29,9 +31,11 @@ typing `/studio` or `/console`, by `Ctrl+Shift+A`, or by clicking the footer wor
 
 ## 1. Non-negotiables
 
-1. **Purple-700 `oklch(0.47 0.198 305)` is the only action colour.** No second accent on a studio
-   screen, ever. Gold is marketing-only (hero, section eyebrows on the public site), ≤5% of a
-   viewport, and never on a studio screen.
+1. **Purple-700 `oklch(0.47 0.198 305)` is the action colour.** The one exception is a primary button
+   on the public site's dark bands (`.ds-night`, the newsletter card `.ds-nl`, the footer band
+   `.ds-ftr-band`), filled with the gold gradient `--grad-gold`. Otherwise gold is brand and marketing
+   only: hero and headline accents, eyebrows, the thread over dark bands. On a studio screen it appears
+   only in the logo and the sign-in shell.
 2. **Never hardcode a neutral.** Every grey goes through the themed `ink-*` / `line-200` /
    `surface-*` / `bg-0` / `card` ladders, which invert under `data-theme="dark"`.
 3. **Reduced motion needs BOTH paths.** CSS covers CSS; framer-motion writes inline styles and needs
@@ -49,7 +53,7 @@ typing `/studio` or `/console`, by `Ctrl+Shift+A`, or by clicking the footer wor
 9. **Guard a PAGE with `requireStudioCapability` / `requireStudioRole`; guard a ROUTE HANDLER with
    `requireCapability` / `requireRole`.** They are not interchangeable. The handler pair throws an
    `ApiError` that `route()` turns into a 403 JSON body. The page pair calls Next's `forbidden()`,
-   which renders `app/forbidden.tsx` with a real 403 status. Using the handler pair inside a Server
+   which renders `app/studio/forbidden.tsx` with a real 403 status. Using the handler pair inside a Server
    Component produces an unhandled throw, a **500**, and a screen telling an editor "something went
    wrong on our side" — which is false, and sends somebody hunting a fault that does not exist.
    `error.tsx` cannot repair it: Next redacts a server error's message in production, so the boundary
@@ -78,7 +82,7 @@ These four slots are the site's default voice and are unchanged:
 
 | Slot | Variable | Face | Weights |
 |---|---|---|---|
-| `font-sans` | `--font-inter` | Inter — body/UI | 100–900 |
+| `font-sans` | `--font-jakarta`, then `--font-inter` | Plus Jakarta Sans — body/UI; Inter only for a glyph Jakarta lacks | 400–800 |
 | `font-display` | `--font-jakarta` | Plus Jakarta Sans — headings | 400–800 |
 | `font-serif` | — | **alias of `font-display`** — NOT a serif | — |
 | `font-mono` | `--font-jetbrains-mono` | JetBrains Mono — addresses, keys, code | 100–800 |
@@ -103,7 +107,8 @@ and never fetches one.
 The language picker's names are the exception that reaches English pages: elements marked
 `data-language-name` are set in **"CxA Language Names"**, plain `@font-face` rules in app/globals.css
 over one tiny file per script cut to the letters of the names, with a Nastaliq one for Urdu and
-Kashmiri under "CxA Language Names Nastaliq" (27 KB for all thirteen), fetched only when a name is painted. Changing a name in lib/i18n/locales.ts means cutting them again
+Kashmiri under "CxA Language Names Nastaliq" (27 KB for all thirteen), fetched only when a name is
+painted. Changing a name in lib/i18n/locales.ts means cutting them again
 (`npx tsx scripts/fetch-fonts.ts`); `npm run font-check` fails until it is done.
 
 ⚠ **Emit `face.fontClass` verbatim. Never build `` `font-${key}` ``** — a class assembled at run time
@@ -160,8 +165,10 @@ not enough to know the visual radius.*
 ⚠ The literal keyword `ease-out` **inside handwritten CSS** is the CSS spec curve, not this one —
 the two look identical in source and are different curves.
 
-**Gradients — exactly three recipes:** `.grad-brand`, `.grad-mesh` (alias `.ambient-light`),
-`.text-gold-gradient`. Do not invent a fourth.
+**Gradients — exactly three recipes**, custom properties in `app/globals.css`: `--grad-brand`
+(utilities `grad-brand`, `text-gradient-violet`), `--grad-mesh` (`grad-mesh`, alias `ambient-light`)
+and `--grad-gold` (`text-gold-gradient`, and the gold buttons on dark bands through `--ds-act-fill`).
+Do not invent a fourth.
 
 ---
 
@@ -180,8 +187,12 @@ string concatenation, is purged. **Always write complete literal class strings.*
 
 Tailwind 4 is configured in CSS: the `@theme` block at the top of `app/globals.css` holds the tokens,
 and `@source` names the only folders scanned for class names (`app`, `components`, `lib`).
-`postcss.config.js` loads only `@tailwindcss/postcss`, which compiles CSS nesting. Recipes that were
-`@layer components` classes in Tailwind 3 still are, so any utility on the same element still wins.
+`postcss.config.js` loads `@tailwindcss/postcss`, which compiles CSS nesting, and then
+`postcss-logical-rtl.js`, which rewrites every physical left and right in the emitted CSS to its logical
+form, so `dir="rtl"` pages mirror without a second stylesheet (docs/ARCHITECTURE.md §8.11). Keep writing
+physical classes; a rule that must stay physical (geometry that belongs to a picture) says so with
+`--rtl-mirror: none`. Recipes that were `@layer components` classes in Tailwind 3 still are, so any
+utility on the same element still wins.
 
 ---
 
@@ -190,6 +201,7 @@ and `@source` names the only folders scanned for class names (`app`, `components
 | z | What |
 |---|---|
 | 10 | sticky in-page chrome (table heads, studio toolbars) |
+| 30 | the embroidered page margins (`EmbroideryEdge`), under the cursor's trail |
 | 40 | the fluid cursor (`SplashCursor`), the studio's desktop sidebar |
 | 45 | every `.bg-card` surface, the footer and `PointerGlow` panels — above the cursor (the foot of `globals.css`) |
 | 48 | bottom docks (the video's mini player, the studio save bar), the nav scrim, the studio's phone scrim |
@@ -216,12 +228,14 @@ away and fixed chrome cannot inherit the body padding that pays it back. Use `.n
 ```
 app/root-document.tsx     RootDocument: html[lang][dir][data-script][suppressHydrationWarning] > body >
                           BOOT SCRIPT > PreferencesProvider > ToastProvider > children
-app/(site)/layout.tsx     root layout: RootDocument > SmoothScroll > SkipLink > SiteHeader >
-                          main#main-content > SiteFooter + StudioDoorway (keyboard shortcut listener)
+app/(site)/layout.tsx     root layout: RootDocument > skip link > SmoothScroll > SiteHeader >
+                          main#main-content > SiteFooter, EmbroideryEdge, SplashCursorMount, GoldSheen;
+                          then StudioDoorway (keyboard shortcut listener)
 app/locale/[lang]/layout  root layout for every language but English: the (site) layout with the
                           language from params.lang (reached through a rewrite in next.config.ts)
-app/studio/layout.tsx     root layout: RootDocument > requireUser() > StudioShell (sidebar + top bar) >
-                          ConfirmProvider > UnsavedChangesProvider > children
+app/studio/layout.tsx     root layout: RootDocument > StudioShell (sidebar + top bar) >
+                          UnsavedChangesProvider > ConfirmProvider > children; with no session
+                          (the sign-in screen) RootDocument > children
 ```
 
 There is no `app/layout.tsx`: each root layout renders `RootDocument` with its language, so
@@ -256,6 +270,18 @@ Durations in use: `0.18s` (scrim, opacity) · `0.22s` (width, page fade) · `0.2
 (swap readouts) · `0.4s` slide · `0.5s` rise · `0.62s` GSAP words.
 Staggers in use: `0.08` · `0.06` (default) · `0.05` · `0.045` · `0.04` · `0.035` · `0.025`.
 
+**The gold sheen** is CSS, not framer: one 0.7 s pass of light across a gold button on a dark band, or
+the footer band's thread, once it is 60% in view (`GoldSheen` sets `data-sheen`;
+`components/site/ds/design-system.css` runs it). It plays again only after the element has left the
+screen, never on a timer, and never under either reduced-motion switch.
+
+**The reading ring** is CSS too. `ScrollRing` (`components/site/ScrollRing.tsx`) sits in the header
+pill beside `NavigationRing` and, once a frame while the page scrolls, sets `--cxa-scroll-angle` from
+how far the page has been read; a conic gradient in `app/globals.css` draws gold along the pill's edge
+from the top centre, at an even pace along the edge, and closes it at the end of the page. It is hidden
+at the top of the page and while the navigation ring is running, and it mirrors on right-to-left pages.
+Under either reduced-motion switch it follows the scroll without easing.
+
 **Reduced motion, in JS.** `useReducedMotionPreference()` unions framer's `useReducedMotion()` (the
 OS half) with the `data-reduced-motion` attribute (the in-app half), watching it with a
 `MutationObserver` so flipping the toggle takes effect without a reload.
@@ -278,7 +304,7 @@ OS half) with the `data-reduced-motion` attribute (the in-app half), watching it
    which is a timeline primitive framer's `staggerChildren` cannot express).
 2. **Scroll-scrubbed motion** — parallax, a pinned rail, a path that draws itself as the reader
    descends, a figure that holds while its chapter passes. This is what the four narrative blocks
-   (STORY_SCROLL, PARALLAX_BANNER, HORIZONTAL_RAIL, PROCESS_STEPS) use, through
+   (STORY_SCROLL, PARALLAX_BANNER, HORIZONTAL_RAIL, PROCESS_STEPS) and PLATFORM_PILLARS use, through
    `components/motion/gsap/useGsapScope.ts`.
 
 **Everything else is framer's, including every entrance.** Reaching for GSAP to make a section fade
@@ -293,7 +319,8 @@ runs is a `Reveal` that has been written in the wrong library.**
 
 ⚠ **Never let both libraries touch the same property on the same element.** They each write
 `transform` on their own schedule and the result is jitter that reads as a rendering bug. GSAP owns
-the headline's word spans and the narrative blocks' scrubbed layers; framer owns everything else.
+the headline's word spans and the scrubbed layers of the narrative blocks and the pillars; framer
+owns everything else.
 
 Both are loaded by **dynamic `import()`** — GSAP plus ScrollTrigger is ~95 KB and must not sit in
 every page's bundle. `components/motion/gsap/runtime.ts` memoises that import, registers the plugin
@@ -378,7 +405,7 @@ before shipping it; blank regions in the capture are dropped tiles.
   directly, a block's Client Components ship on every page built from blocks, because SectionRenderer
   imports every block type. A Server Component's `dynamic()` import does NOT split in this build (tried,
   measured: every page still listed every chunk). The hero and `Reveal` stay static imports on purpose:
-  the hero is the top of the page, and `Reveal` is used by 26 of the 32 block types.
+  the hero is the top of the page, and `Reveal` is used by 31 of the 33 block types.
   ⚠ **Every `dynamic()` call there passes its loader through `island("Name", () => import(...))`**, written
   inside the call, and **a block that gains a piece lists it in `lib/sections/block-islands.ts`**. On a
   client-side navigation there is no server preload hint, so `PreloadIslands` (rendered first by
@@ -414,7 +441,7 @@ before shipping it; blank regions in the capture are dropped tiles.
   (`openFilesOnPublish()`), audited per file, and the review screen names them (`fileOpeningNote()`).
   Folders stay with a media role. A contributor reopening a live record they have changes held on sees
   those values in the form (`ownHeldChanges()`, `withHeldValues()` in `lib/pending-edits.ts`).
-  Lists, lookups and editor screens are narrowed with `verticalWhere()`; anything else a contributor
+  Lists, lookups and editor screens are narrowed with `verticalFilter()`; anything else a contributor
   reaches is refused with a 403.
 - **List pages guard their fetch races.** A generation counter for lists (ignore the late answer), a
   `cancelled` flag for one-shot effects, an `AbortSignal` where the fetch accepts one.
@@ -463,22 +490,26 @@ before shipping it; blank regions in the capture are dropped tiles.
 ```
 app/
   root-document.tsx          the document: fonts, boot script, the two global providers
+  script-fonts.ts            the Noto faces, imported by the language root layout only
   (site)/                    public website (a root layout)
     layout.tsx  page.tsx  about/  research/  publications/  projects/
-    gallery/  events/  news/  craft-explorer/  contact/  search/  [...slug]/
+    gallery/  events/  news/  craft-explorer/  contact/  search/  a-z/
+    accessibility/  credits/  newsletter/  preview/  [...slug]/
     people/                  page.tsx · [slug]/ · group/[group]/ — see below
   locale/[lang]/             every other language: one page per English page (a root layout;
                              /hi/… is rewritten here in next.config.ts; docs/ARCHITECTURE.md §8)
   studio/                    the CMS (noindex, no public link; a root layout)
-    layout.tsx  login/  page.tsx  pages/  people/  research/  projects/
-    publications/  news/  events/  gallery/  crafts/  media/  files/
-    inquiries/  navigation/  settings/  users/  audit/  recycle-bin/  analytics/
+    layout.tsx  login/  set-password/  page.tsx  pages/  templates/  people/  research/
+    projects/  publications/  news/  events/  gallery/  crafts/  media/  files/
+    announcements/  inquiries/  subscribers/  newsletter/  navigation/  redirects/
+    translations/  settings/  account/  users/  access/  audit/  provenance/
+    recycle-bin/  analytics/  health/
   api/
-    auth/  studio/  public/  cron/
+    auth/  studio/  public/  cron/  drains/
 components/
-  motion/     providers/  ui/        site/      sections/   studio/
-lib/
-  auth/  storage/  media/  sections/  settings/  search/  client/  people/
+  motion/  providers/  ui/  site/  sections/  studio/  craft/  map/  icons/
+lib/                         one folder or file per concern: auth/, storage/, media/, sections/,
+                             i18n/, search/, people/, permissions.ts, audit.ts …
 prisma/
 docs/
 ```
@@ -520,8 +551,9 @@ that merely reads the database is a Server Component and must stay one.
 | Module | Exports you will need |
 |---|---|
 | `lib/utils.ts` | `cn`, `clamp`, `slugify`, `formatBytes`, `readingMinutes`, `truncateWords`, `chunk`, `unique`, `stableHash` |
-| `lib/db.ts` | `prisma` |
-| `lib/env.ts` | `siteUrl`, `siteName`, `cdnBaseUrl`, `storageConfigured`, `configurationWarnings`, `mediaPurgeAfterDays` |
+| `lib/db.ts` | `db`, `closeDatabase` |
+| `lib/env.ts` | `siteUrl`, `cdnBaseUrl`, `storageConfigured`, `configurationWarnings`, `mediaPurgeAfterDays` |
+| `lib/site-name.ts` | `siteName` |
 | `lib/api.ts` | `ApiError`, `route`, `ok`, `noContent`, `parseJson`, `parseQuery`, `assertSameOrigin`, `clientIp`, `userAgent`, `unauthorized`, `forbidden`, `notFound`, `conflict`, `badRequest` |
 | `lib/permissions.ts` | `ROLE_RANK`, `ROLE_LABELS`, `ROLE_DESCRIPTIONS`, `ROLES_DESCENDING`, `hasRank`, `can*` predicates |
 | `lib/auth/current-user.ts` | `currentUser`, `currentClaims`, `requireUser`, `requireRole`, `requireCapability`, `SessionUser` |
@@ -542,7 +574,7 @@ that merely reads the database is a Server Component and must stay one.
 | `lib/storage/derivatives.ts` | `generateDerivatives`, `probeImage`, `generateBlurDataUrl`, `DERIVABLE_MIME_TYPES`, `isSvg` |
 | `lib/media/url.ts` | `publicObjectUrl`, `mediaSrc`, `ogImageUrl`, `mediaAlt`, `pickVariant`, `VARIANT_LABELS`, `VARIANT_WIDTHS` |
 | `lib/media/video.ts` | `isVideoObjectKey`, `isCaptionsObjectKey`, `resolveEmbedTarget`, `videoSettingsSchema`, `readVideoSettings`, `defaultVideoSettings`, `videoSettingsMediaIds`, `providerHonours`, `EMBED_PROVIDERS`, `EMBED_ASPECT_RATIOS` |
-| `lib/people/groups.ts` | `PERSON_KIND_ORDER`, `PERSON_KIND_LABELS`, `PERSON_KIND_GROUPS`, `PEOPLE_PATH`, `PEOPLE_GROUP_PREFIX`, `PERSON_GROUP_SLUGS`, `PERSON_GROUP_DESCRIPTIONS`, `personGroupPath`, `personGroupFromSlug`, `isPersonGroupPath`, `peopleGroupNavChildren`, `PersonGroupCount` |
+| `lib/people/groups.ts` | `PERSON_KIND_ORDER`, `PERSON_KIND_LABELS`, `PERSON_KIND_GROUPS`, `PEOPLE_PATH`, `PEOPLE_GROUP_PREFIX`, `PERSON_GROUP_SLUGS`, `personGroupPath`, `personGroupFromSlug`, `isPersonGroupPath`, `peopleGroupNavChildren`, `PersonGroupCount` |
 | `lib/people/roster.ts` | **server-only** — `listablePersonWhere`, `ROSTER_SELECT`, `ROSTER_CAP`, `loadRoster`, `listablePeopleByGroup`, `Roster`, `RosterPerson` |
 
 **Both `lib/people/` modules are one decision each, and each is a decision you must not take again in
@@ -562,16 +594,16 @@ a component.**
   editor switches. That pair was written out by hand in four places before this module existed.
 
 **A helper that is absent from this table gets written a second time**, and the second copy is the one
-that stops agreeing with the first. That is not hypothetical here: *nine* files in this repository
-decompose to NFD and strip the combining marks for themselves — and one of them spells the class as a
-literal `U+0300`–`U+036F` range where the other eight use `\p{Diacritic}`, which is a strictly wider
-set. Nothing has gone wrong yet; nothing would say so if it had.
+that stops agreeing with the first. That is not hypothetical here: *eight* files in this repository
+decompose to NFD and strip the combining marks for themselves — and one of them (`app/(site)/a-z/page.tsx`)
+spells the class as a literal `U+0300`–`U+036F` range where the other seven use `\p{Diacritic}`, which is
+a strictly wider set. Nothing has gone wrong yet; nothing would say so if it had.
 
 **Do not add `clsx`, `tailwind-merge`, `next-themes`, a second toast library, or a second icon set.**
 Icons are `lucide-react`, and only `lucide-react`. The one exception is not a second set: the six brand
 marks lucide withdrew in 1.0 (GitHub, LinkedIn, X/Twitter, YouTube, Instagram, Facebook) are kept in
-`components/icons/brands.ts`, as lucide 0.471 drew them and built with lucide's own `createLucideIcon`,
-so the social and share links did not lose their icons. Nothing is added to that file.
+`components/icons/brands.ts`, built with lucide's own `createLucideIcon` from lucide 0.471's drawings
+(X as the current X mark, not the bird), so the social and share links did not lose their icons. Nothing is added to that file.
 
 **No new dependency — with ONE dated, owner-approved exception.** On **2026-10-10** the owner approved
 `qr` (paulmillr/qr, **pinned exactly at 0.7.2**, MIT/Apache-2.0) for the two-step verification setup
@@ -651,7 +683,8 @@ such call sites shipped here at once, including the relation picker used by ever
 - A `loading.tsx` above any `notFound()` turns every 404 into a 200. See §13a.
 - Zod's `.default()` fires for a MISSING key, never for an explicit `null` — passing `null` to a
   defaulted field is a validation failure, not a default.
-- `Prisma.JsonNull`, never a bare `null`, when writing a nullable `Json` column.
+- A nullable `Json` column is cleared with a plain `null`. Prisma 8 has one null; `Prisma.JsonNull` is
+  Prisma 7 and does not exist here.
 - Prisma `Decimal` arrives over JSON as a **string** — nothing in this schema uses Decimal for
   exactly that reason; keep it that way.
 - A public list of people is `listablePersonWhere()`, never `liveStatusWhere()` on its own —
@@ -662,8 +695,11 @@ such call sites shipped here at once, including the relation picker used by ever
   of one group of people. The remedy is to correct the profiles, not to match strings at render time —
   a rule-based canonicaliser lived here for one commit and is gone. See `DATA-MODEL.md` §3.
 - Media `url`/`objectKey` may be absent by entitlement — never assume a variant exists.
-- `uploadMedia` reports partial failure: **inspect the failed list and name the files that did not
-  make it**. Treating a resolved promise as success silently loses files.
+- `MediaImage` with `aspect="none"` reserves no space, so its frame must be given one: inside a
+  person's 3:4 portrait frame the caller passes `className="h-full w-full"`, or the photograph
+  collapses and the frame shows empty.
+- `uploadFiles` (`lib/client/upload.ts`) resolves with a `failed` list: **inspect it and name the
+  files that did not make it**. Treating a resolved promise as success silently loses files.
 - A dialog that is not dismissable still calls `preventDefault()`/`stopPropagation()` on Escape, so
   the key cannot reach a parent dialog.
 - `EmptyState` renders its own heading — do not drop it into a section that already has one at the

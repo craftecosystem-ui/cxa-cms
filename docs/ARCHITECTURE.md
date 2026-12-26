@@ -36,7 +36,7 @@ flowchart LR
         reader["Reader<br/>public site"]
         editor["Editor<br/>the studio"]
         crawler["Crawler<br/>sitemap, feeds, OG"]
-        sched["Scheduler<br/>GitHub Actions + Vercel Cron"]
+        sched["Scheduler<br/>pg_cron, GitHub Actions, Vercel Cron"]
     end
 
     app["Next.js application<br/>app/(site) · app/studio · app/api"]
@@ -53,7 +53,7 @@ flowchart LR
     reader --> app
     editor --> app
     crawler --> app
-    sched -->|"Bearer CRON_SECRET"| app
+    sched -->|"Bearer CRON_SECRET or<br/>NEWSLETTER_DRAIN_SECRET"| app
 
     app -->|"Prisma, pooled"| pg
     app -->|"SigV4: presign, HEAD, PUT, DELETE"| s3
@@ -96,7 +96,7 @@ flowchart TB
 
     subgraph docker["Docker Compose — one long-lived process"]
         dapp["app<br/>next start, standalone output"]
-        dmig["migrate<br/>one-shot: migrate deploy + seed"]
+        dmig["migrate<br/>one-shot: migrate-database.ts + seed"]
         dpg[("postgres:17-alpine<br/>host port 55432")]
         dminio[("minio (silo, a MinIO fork)<br/>:9000 API, :9001 console")]
         dinit["minio-init<br/>creates bucket + GetObject-only policy"]
@@ -176,13 +176,13 @@ routing every public request through the proxy. An honest gap beats a decorative
 
 This is the heart of the CMS and it deserves the most space. **A page is not a file.** A `Page` row
 owns routing, SEO and publication state; its content is an ordered list of `PageSection` rows, each
-one a `SectionType` plus a JSON payload. `app/(site)/[...slug]/page.tsx` serves `/about`,
-`/about/history` and `/research/roadmap` out of the same builder, and
-`app/(site)/page.tsx` — the homepage — is a `Page` row whose slug is the empty string.
+one a `SectionType` plus a JSON payload. `app/(site)/[...slug]/page.tsx` serves every studio page no
+code route owns, such as `/privacy`, out of the same builder, and `app/(site)/page.tsx` —
+the homepage — is a `Page` row whose slug is the empty string.
 
 Adding a block type is **five files and no migration**: a value in the Prisma `SectionType` enum, a
 Zod schema in `lib/sections/schema.ts`, a palette entry in `lib/sections/registry.ts`, a renderer in
-`components/sections/`, and an editor form in `components/studio/sections/`. There are 32 of them
+`components/sections/`, and an editor form in `components/studio/sections/`. There are 33 of them
 today.
 
 ### 2.1 The pipeline, end to end
@@ -296,7 +296,7 @@ flowchart TB
     block["One showcase block's payload"] --> mode{"data.mode"}
 
     mode -->|latest| latest["The record type's OWN newest ordering.<br/>Projects: most recently started.<br/>People: the order set on the people page.<br/>⚠ Not a uniform publishedAt desc — the schema's<br/>help text is a promise the editor already read."]
-    mode -->|featured| feat["isFeatured, same ordering.<br/>Three record types have no such column;<br/>each says so at its call site."]
+    mode -->|featured| feat["isFeatured, same ordering.<br/>A record type with no such column<br/>says so at its call site."]
     mode -->|manual| man["where id in ids<br/>+ orderByIds re-sort"]
 
     latest --> filt["+ livePublishable(now) or liveStatusWhere()<br/>+ auxiliary filters: state, kind, when, category, region"]
@@ -329,7 +329,7 @@ Two more properties of the batched pass:
   two statements could appear in one block and not in another on the same render.
 - **An unreachable database resolves to EMPTY rather than throwing**, and the guard sits at the
   boundary of `resolveSectionData` rather than around each of the dozen queries inside — one `catch`
-  cannot be forgotten when a fourteenth showcase type is added; twelve can. Every showcase renderer
+  cannot be forgotten when a showcase type is added; a dozen can. Every showcase renderer
   already handles an empty row set, because it is the same state as a curation that matches nothing.
   It has to degrade this way: `next build` renders the pages that call this, and a throw would fail
   the whole deploy for a reason unrelated to the change being shipped (`lib/prerender.ts` argues the
@@ -492,26 +492,20 @@ deploy is rejected outright with `Hobby accounts are limited to daily cron jobs`
 editor scheduled for 10:00 would not appear until the following night if `vercel.json` were the only
 scheduler. `/api/cron/purge` and `/api/cron/logs-archive` stay there because daily is all they want.
 
-Publishing first moved to GitHub Actions, in the Heartbeat workflow, and GitHub's scheduler is
-best-effort: over 100 runs from 2026-09-20 to 2026-10-08 it left a median of 263 minutes between runs
-(longest 529), so the status column and the search index caught up hours after a scheduled date, and
-GitHub silently disables scheduled workflows in a repository with no activity for 60 days. Since
-December 2026 the five-minute triggers are `pg_cron` jobs in the project's own database. Each calls its
-endpoint through `pg_net` with a bearer read from Supabase Vault at call time, so no secret is written
-into a job's command or its run history. One workflow, `Ops - Supabase cron`, creates, checks and
-removes both jobs and their secrets (`OPERATIONS.md` §3b). The Heartbeat workflow now only runs
-`select 1` over the pooled URL, as a health signal. The newsletter drain keeps its GitHub schedule as a
-second fallback, since a missed drain holds mail.
+GitHub's scheduler was tried first and is best-effort: it ran the publish call a median of 263 minutes
+apart (100 runs, 2026-09-20 to 2026-10-08), and it disables scheduled workflows in a repository idle
+for 60 days. So the five-minute triggers are `pg_cron` jobs in the project's own database. Each calls
+its endpoint through `pg_net` with a bearer read from Supabase Vault at call time, so no secret is
+written into a job's command or its run history. The `Ops - Supabase cron` workflow creates, checks
+and removes both jobs and their secrets (`OPERATIONS.md` §3b). The Heartbeat workflow only
+runs `select 1` over the pooled URL. The newsletter drain keeps its GitHub schedule as a second
+fallback, since a missed drain holds mail.
 
-⚠ **Until that workflow has run in `apply` mode, publishing waits for the daily fallback.** A page the
-editor scheduled is still served at its time either way: the public pages read the time window, not the
-status (§3.1); the cron only moves the status column, the search index and the cached pages.
-
-> `DEPLOYMENT.md` §1.7 and `OPERATIONS.md` §3 describe this arrangement: four cron routes, all four in
-> `vercel.json`, two of them also every five minutes from `pg_cron`, and the newsletter drain from its
-> own workflow too.
-> They also name `logs-archive`'s two infrastructure preconditions, which are not in either file's
-> `crons` array and cannot be — a bucket policy and a lifecycle rule are not things code can set.
+A scheduled page is served at its time even when a run is late: the public pages read the time
+window, not the status (§3.1), and the cron moves only the status column, the search index and the
+cached pages.
+`logs-archive`'s two preconditions, a bucket policy and a lifecycle rule, are infrastructure no
+`crons` entry can set (`OPERATIONS.md` §3).
 
 ### 3.3 The editing loop, and why a published page is treated differently
 
@@ -892,9 +886,8 @@ what appears on screen to what they just typed.
 `screens-check` + `media-render-check` + `framing-select-check` + `video-check` + `font-check` +
 `messages-check` + `rings-check` + `formats-check` + `theme-check` + `site-url-check` + `rls-check` + `transaction-scope-check`. CI
 (`.github/workflows/ci.yml`) runs all of them ahead of everything else, because they fail in about two minutes with no database and no build, and only then
-pays for a migrate, a seed, `npm test` (the Node test runner over `tests/**`: newsletter, security,
-storage and query counts, the `*.db.test.ts` files against the migrated database), a build, a server
-and the two runtime checks:
+pays for a migrate, a seed, `npm test` (the Node test runner over `tests/**`, the `*.db.test.ts`
+files against the migrated database), a build, a server and the two runtime checks:
 
 - **`npm run smoke`** exists because typecheck, lint and route-check were **all green** while
   twenty-odd studio routes were unreachable. Nothing but a real request against a real server catches
@@ -1012,7 +1005,7 @@ render in either order; the page and its metadata set both.
 `RootDocument` (`app/root-document.tsx`, the fonts, the theme boot and the two global providers), so
 `<html lang>` (the BCP 47 tag), `dir` (`rtl` for Urdu, Kashmiri and Sindhi) and `data-script` (the
 ISO 15924 code) are right in the HTML the server sends; an English page's `<html>` has neither `dir`
-nor `data-script`. An English fallback inside a right-to-left page is set `dir="ltr"`. Moving between
+nor `data-script`. How English sits inside a right-to-left page is in §8.2. Moving between
 two root layouts is a full page load, which is how a change between English and another language
 reaches `<html>`; it also applies between the site and the studio. The tree has its own
 `not-found.tsx` and `error.tsx`, in the address's language, and the studio has its own two. Page slugs
@@ -1069,11 +1062,18 @@ language** (`withLanguageAlternates` in `lib/seo.ts`):
 
 **English on a language page is never announced.** Owner's rule: a reader is never shown a line
 admitting that something is not translated. Every English block, record or frame inside a language
-page is marked instead: `lang="en"`, so a screen reader switches voice; `dir="ltr"` on a right-to-left
-page, so it reads in its own direction; and `data-lang-frame`, which globals.css reads to let a hero
-in an English frame still bleed to the top of the page. A language page with no English fallback on
-it carries no `data-lang-frame` at all, which is how to confirm from the HTML that a page is wholly
-translated.
+page is marked instead: `lang="en"`, so a screen reader switches voice, and `data-lang-frame`, which
+globals.css reads to let a hero in an English frame still bleed to the top of the page. A language
+page with no English fallback on it carries no `data-lang-frame` at all, which is how to confirm from
+the HTML that a page is wholly translated.
+
+On a right-to-left page an English record or frame is `dir="ltr"`, and an English block keeps the
+page's mirrored layout: the blocks in `MIRRORED_IN_ENGLISH` (`components/sections/SectionRenderer.tsx`:
+the hero, story, stats, platform pillars, banner, feature grid, the research, project, news and event
+showcases, partner logos, calls to action and the arc rail), and every block an editorial page draws
+itself (`blockFrame`), are framed `dir="rtl"`. Inside such a frame globals.css aligns the text right
+and sets `unicode-bidi: plaintext`, so each English sentence still reads left to right and keeps its
+full stop at its end. Every other English block is `dir="ltr"`.
 
 `scripts/languages-check.ts` holds this in CI: against the built site it fetches one page of each route
 type in Hindi, Bengali, Urdu, Santali and English and checks the interface words, the `lang="en"`
@@ -1100,20 +1100,24 @@ marks, the canonical, the alternates and the sitemap.
 
 The language is chosen in the header's accessibility menu, not a control of its own: `SiteHeader`
 hands `AccessibilityMenu` a `language` section, which renders `LanguagePicker`
-(components/site/LanguagePicker.tsx) as the panel's first section, above the theme. That header menu is
-the only one with it. The footer's copy of the menu and the studio's (English only) pass no
-`language`. Like the rest of the panel, the section is drawn only while the menu is open, so a closed
-menu adds nothing to a page's HTML. It is built to the approved board ("Accessibility menu, with
-Language"). On a desktop the panel is 288px wide under its button; on a phone it spans the screen,
-16px from either edge, and scrolls inside it (`max-h-[calc(100dvh-6rem)]`). The panel cannot be
+(components/site/LanguagePicker.tsx) as the panel's first section, above the theme. The studio's menu
+(English only) passes no `language`. Like the rest of the panel, the section is drawn only while the
+menu is open, so a closed menu adds nothing to a page's HTML. It is built to the approved board
+("Accessibility menu, with Language"). On a desktop the panel is 288px wide under its button; on a
+phone it spans the screen, 16px from either edge, and scrolls inside it
+(`max-h-[calc(100dvh-6rem)]`). The panel cannot be
 `fixed` there, because the header pill's `backdrop-filter` makes the pill the containing block, so
 `AccessibilityMenu` sets its left and width from the button's box every frame while it is open on a
 phone, following the pill as it springs between its two widths.
 
-The section is a label, "Language", a line of help, a search box and the list, in the panel's own type
-and field recipes. The search box (`role="combobox"`, `aria-autocomplete="list"`,
-`aria-activedescendant`) has a search icon and, once something is typed, a clear button. A visually
-hidden polite live region reads "23 languages", or "4 of 23 languages" while a search is narrowing.
+The section starts collapsed: one row (`aria-expanded`) with the label "Language", the current
+language's own name and a chevron. Opening it shows a line of help and the picker, in the panel's own
+type and field recipes. The picker is a field (`role="combobox"`, `aria-autocomplete="list"`,
+`aria-activedescendant`) that shows the current language's name while the list is closed; focusing
+it selects the name for typing over. A click, an arrow key or typing opens the list as a dropdown
+under the field; while it is open the field has a search icon and, once something is typed, a clear
+button. A visually hidden polite live region reads "23 languages", or "4 of 23 languages" while a
+search is narrowing, only while the list is open.
 
 - The list is one fixed order: English, Hindi and Bengali, then every other served language A to Z by
   English name. The current language keeps its place and is marked by a tint and a tick.
@@ -1128,11 +1132,14 @@ The current option has `aria-selected="true"`. Focus stays in the box while you 
 
 - the arrow keys, Home and End move through the options;
 - Enter chooses;
-- Escape first clears a search, and only then closes the menu, which returns focus to its button.
+- Escape or Tab closes the list and clears the search; a second Escape closes the menu, which returns
+  focus to its button.
 
 Choosing stores the language and opens the same page in it (`router.push`). The picker lists
 `LOCALES`, so a language appears in it the moment it is served, and nothing in it assumes a number.
-The Accessibility page shows the same picker in its Languages section, with the page's English words.
+The Accessibility page's Languages section is a different control, `LanguageGrid`
+(components/site/ds/LanguageGrid.tsx): a search box over a grid of links, one per served language,
+each to the Accessibility page in that language and stored on click like a choice in the picker.
 
 The picker's words are `common.languagePicker`, with the clear button's label from
 `shared.select.clearSearch`. On a language page the layout hands them to the header in that language.
@@ -1189,8 +1196,8 @@ on Windows (Nirmala UI), Linux (Noto, Lohit) and macOS (Kohinoor, the Sangam MN 
 with a `size-adjust` for 400, 600, 700 and 800 and the web face's own ascent and descent; the language
 root layout writes them as `@font-face` rules over `local()` names, and each stack names them after its
 web face. Fraunces does the same through `FrauncesFallback` in `globals.css`, over Times New Roman,
-Liberation Serif or Tinos, which share their widths, and only its italic, the face above the fold, is
-preloaded. The numbers come from laying the site's own text out in each face in headless Chrome on
+Liberation Serif or Tinos, which share their widths; neither Fraunces face is preloaded, and Plus
+Jakarta Sans is the only face that is. The numbers come from laying the site's own text out in each face in headless Chrome on
 Windows, Ubuntu and macOS runners and comparing advance widths with the web face's. Times New Roman
 measured the same on all three (115.24% upright, 108.45% italic). On a throttled run where the face
 arrived a second after first paint, the layout shift was 0 at 1440 and 390 with the real face painted.
@@ -1201,9 +1208,8 @@ The language picker names every language in its own script on every page, Englis
 names are set in "CxA Language Names" (`[data-language-name]`): plain `@font-face` rules in
 `globals.css` over twelve tiny files, one per script, cut by the fetcher to exactly the letters of the
 names in `lib/i18n/locales.ts`, and a thirteenth, from Nastaliq, for the names of Urdu and Kashmiri,
-under "CxA Language Names Nastaliq" (27 KB in all). An English page fetches one only when it paints a name:
-the open menu, or the picker on the Accessibility page. The studio's Translations screen marks its
-names the same way.
+under "CxA Language Names Nastaliq" (27 KB in all). An English page fetches one only when the open
+menu paints a name. The studio's Translations screen marks its names the same way.
 `npm run font-check` fails when a name changes and the files have not been cut again.
 
 ### 8.11 Right to left
@@ -1255,7 +1261,7 @@ while the script does not, are kept left to right:
 - Stays LTR: inline `paddingRight: var(--scroll-gutter)` in `MediaLightbox`, `CinematicStory`, `Dialog`
   and `ToastProvider` (the gutter is on the wrong side only while an overlay is open); arrow-key
   navigation in `MediaLightbox`, `CinematicStory`, `Calendar` and `Tabs` (ArrowRight
-  still means next); `CitationBlock`'s `area.style.left`; pointer effects (`PointerGlow`,
+  still means next); pointer effects (`PointerGlow`,
   `ParticleField`, `SplashCursor`), which follow the pointer and need nothing.
 - The contact form's honeypot in `ContactFormSection` sits at inline `left: -9999px`, and at `right:
   -9999px` on an RTL page, where the left is the side that scrolls. The test is the page's direction,
@@ -1269,7 +1275,7 @@ twice.
 - **English: nothing.** Every translation helper returns before querying when the locale is `en`, so an
   English render issues exactly the queries it did before. The English HTML gains the boot script (about
   1 KB) and nothing else: the language picker renders only when the accessibility menu is opened, and
-  in the Accessibility page's Languages section.
+  only the Accessibility page carries `LanguageGrid`'s links.
 - **Caching is the English caching.** Each language page has its English page's `revalidate`. The
   language layout and every dynamic language page return `[]` from `generateStaticParams`, so a page
   in another language is rendered on its first request and then cached under ISR; the build does not
@@ -1391,11 +1397,13 @@ only" filter. "Translate this block" in the page builder opens it at that block.
 The first translations ship as a data script, `scripts/translate-content-2026-12-24.ts`, in the style of
 the other content scripts: it reads the English from the database, prints its plan, writes only with
 `--apply`, never overwrites a translation edited in the studio, and audits every row it adds. It holds two
-tables: `ENTRIES`, in Hindi and Bengali, covering the key pages' blocks, the people's roles, the research
-areas, the projects, the crafts, the menus and the tagline; and `NAVIGATION`, in the other twenty
-languages, keyed by the same English and generated from the translators' files. A string either table
-does not cover is reported MISSING and shown in English, marked `lang="en"`, until it is translated in
-the studio. A paragraph with a link, a bold run or a line break in it is written whole, as
+tables: `ENTRIES`, in Hindi and Bengali, covering the key pages' blocks, people's roles, biographies and
+research interests, the research areas with their At a glance cards, the projects with their briefs and
+team roles, News, events, crafts, albums, picture captions and cover descriptions, the menus and the
+tagline; and `NAVIGATION`, in the other twenty languages, every string of `ENTRIES` keyed by the same
+English, generated from the translators' files between its two GENERATED NAVIGATION markers. A string
+neither table covers is reported MISSING and shown in English, marked `lang="en"`, until it is
+translated in the studio. A paragraph with a link, a bold run or a line break in it is written whole, as
 `[words](href)`, `**words**` and `<br>` (`lib/i18n/paragraphs.ts`), so each language puts them where its
 grammar does; the script refuses to start if a translation marks anything other than its English does.
 
