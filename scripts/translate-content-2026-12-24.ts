@@ -15,6 +15,9 @@
  *
  *   npx tsx scripts/translate-content-2026-12-24.ts            # preview: prints the plan, writes nothing
  *   npx tsx scripts/translate-content-2026-12-24.ts --apply    # writes the rows and their audit entries
+ *   npx tsx scripts/translate-content-2026-12-24.ts --needed <file.json>
+ *                                       # preview, and writes to <file.json> every English string the
+ *                                       # tables lack, with where each shows; never with --apply
  *
  * WE NEVER RUN THIS AGAINST PRODUCTION. It reads DATABASE_URL from the environment, and `.env` here is
  * the LOCAL database: run it there, or against a throwaway copy. Production is the owner's to write —
@@ -62,6 +65,7 @@
 
 // First: loads .env before anything below reads the environment (see scripts/db.ts).
 import { createScriptDatabase } from "./db";
+import { writeFileSync } from "node:fs";
 import type { JsonValue } from "@prisma/orm-framework/contract";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { writeAuditMany, type AuditInput } from "../lib/audit";
@@ -89,6 +93,10 @@ import { closeDatabase as closeAppDatabase } from "../lib/db";
 
 const { db: scriptDb, close } = createScriptDatabase();
 const APPLY = process.argv.includes("--apply");
+const NEEDED = process.argv.includes("--needed") ? (process.argv[process.argv.indexOf("--needed") + 1] ?? "") : null;
+if (NEEDED !== null && (APPLY || NEEDED === "" || NEEDED.startsWith("--"))) {
+  throw new Error("--needed takes a file to write, and runs only as a preview, never with --apply.");
+}
 const USER_AGENT = "scripts/translate-content-2026-12-24.ts (operator script)";
 const KEY_PAGES = TRANSLATED_PAGES.map((path) => path.slice(1));
 /** Only what the public site lists, as the studio's Translations screen counts it. */
@@ -9734,12 +9742,62 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
   return created.length + revised.length;
 }
 
+/**
+ * Every English string the tables lack, for --needed: each string looked up alone, or each linked, bold
+ * or broken paragraph whole, as the tables write it, with the places it shows.
+ */
+function neededStrings(steps: readonly Step[]): { en: string; places: string[] }[] {
+  const found = new Map<string, { en: string; places: Set<string> }>();
+  const note = (english: string, places: readonly string[]): void => {
+    const key = matchKey(english);
+    const entry = found.get(key) ?? { en: english, places: new Set<string>() };
+    for (const place of places) entry.places.add(place);
+    found.set(key, entry);
+  };
+  const walk = (node: unknown, out: string[]): void => {
+    if (Array.isArray(node)) {
+      for (const child of node) walk(child, out);
+      return;
+    }
+    if (!node || typeof node !== "object") return;
+    const record = node as Record<string, unknown>;
+    const markup = paragraphMarkup(record.content);
+    if (markup !== null && needsTranslation(markup)) {
+      if (TABLE.has(matchKey(markup))) return;
+      const inside: string[] = [];
+      walk(record.content, inside);
+      if (inside.length > 0) out.push(markup);
+      return;
+    }
+    if (typeof record.text === "string" && needsTranslation(record.text) && !TABLE.has(matchKey(record.text))) out.push(record.text);
+    if (Array.isArray(record.content)) walk(record.content, out);
+  };
+  const seen = new Set<string>();
+  for (const step of steps) {
+    if (step.outcome !== "MISSING" || seen.has(step.source.hash)) continue;
+    seen.add(step.source.hash);
+    if (step.source.kind === "TEXT") {
+      if (!TABLE.has(matchKey(step.source.value as string))) note(step.source.value as string, step.source.places);
+      continue;
+    }
+    const out: string[] = [];
+    walk(step.source.value, out);
+    for (const english of out) note(english, step.source.places);
+  }
+  return [...found.values()].map((entry) => ({ en: entry.en, places: [...entry.places] }));
+}
+
 async function main(): Promise<void> {
   console.log(APPLY ? "Applying:" : "Preview (nothing is written; pass --apply to write):");
   if (!APPLY) {
     const { steps, navigation, units } = await plan(scriptDb);
     report(steps, units);
     reportNavigation(navigation, units);
+    if (NEEDED !== null) {
+      const strings = neededStrings(steps);
+      writeFileSync(NEEDED, `${JSON.stringify({ strings }, null, 2)}\n`);
+      console.log(`\n${strings.length} English strings the tables lack, with where each shows, written to ${NEEDED}.`);
+    }
     return;
   }
   const [written, writtenNavigation] = await scriptDb.transaction(

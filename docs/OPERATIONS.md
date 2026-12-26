@@ -767,6 +767,8 @@ job changes the subject, and the role then refuses it.
       a stored translation that holds, word for word, a wording an earlier run of it wrote and its
       `REVISIONS` list has since corrected is `REVISE`d, with an UPDATE audit entry, and only while the
       row is still as the run read it. Any other difference is a studio edit, `SKIPPED` and left alone.
+      `--needed <file>` runs the preview and also writes to `<file>` every English string the tables
+      lack, with where each shows, for the translators.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
