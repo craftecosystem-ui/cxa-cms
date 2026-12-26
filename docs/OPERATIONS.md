@@ -871,8 +871,9 @@ job changes the subject, and the role then refuses it.
       of news* audit entry, as a drag on *News › Order on the site* does, where an editor sets the
       order from then on. `--first slug,…` puts articles at the top the same way. Before the release
       is live it counts `waits` and writes nothing; a slug that names no article stops it. It writes no
-      English and no search document. On production as of 26 December 2026 the preview renumbers 10
-      articles, 2 of which change place, and reads `records: {"changed":1}`; a second run is
+      English and no search document. Production's articles of 26 December 2026 lead to a preview that
+      renumbers 10 articles, 2 of which change place, and reads `records: {"changed":1}`; this is worked
+      out from those rows, since the column does not exist until the release does. A second run is
       `records: {"done":1}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
