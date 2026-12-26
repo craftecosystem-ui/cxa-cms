@@ -147,6 +147,21 @@ aborts that row's deletion. The reasoning is in the route's header and worth rea
 an orphaned *row* is visible, reported and fixable; an orphaned *object* is invisible, unbilled to any
 feature, and accumulates forever.
 
+### The GitHub workflows beside them
+
+| Workflow | Runs | What it does |
+|---|---|---|
+| `Heartbeat` (`keep-warm.yml`) | every five minutes requested; GitHub delivers far fewer | `select 1` over the pooled `DATABASE_URL`, so a rotated credential or a paused project turns it red |
+| `DB certificate watch` (`db-ca-watch.yml`) | 02:41 UTC daily, and on a pull request that touches the database adapter or the check | Checks that the CA bundle still verifies the database's certificate (`DEPLOYMENT.md` §1.4) |
+| `Newsletter drain` (`newsletter-drain.yml`) | every five minutes requested | The drain's second fallback (above) |
+| `Ops - Supabase cron` | by hand | Schedules, checks or removes the `pg_cron` jobs (§3b) |
+| `Ops - erase account` | by hand | Deletes an account permanently (§10) |
+| `Ops - Prisma 8 handover` | by hand | Backs production up and signs it (§12) |
+| `Newsletter images` | by hand | Builds the site and proves every newsletter picture and font loads from a second origin |
+
+GitHub stops scheduled workflows in a repository with no activity for 60 days, without notice; running
+one by hand starts it again.
+
 ## 3b. Publishing and the newsletter drain from Supabase `pg_cron`
 
 GitHub's schedule ran the drain a median of 6.5 hours apart (200 runs, 2026-10-25 to 2026-12-24), and
@@ -162,6 +177,9 @@ from Supabase Vault at run time:
 
 A job's command names its Vault secret; it never holds the value, so `cron.job` and
 `cron.job_run_details` carry no secret. The origin is the repository variable `NEWSLETTER_SITE_URL`.
+
+**Live since 2026-12-25**, when `apply` created all three jobs on production and both test calls
+answered 200. `check` on 2026-12-26 showed both HTTP jobs running every five minutes and answering 200.
 
 The `Ops - Supabase cron` workflow (`.github/workflows/ops-newsletter-drain-cron.yml`, script
 `scripts/ops/newsletter-drain-cron.ts`) manages all three. Run it from the Actions tab:
@@ -182,8 +200,8 @@ The `Ops - Supabase cron` workflow (`.github/workflows/ops-newsletter-drain-cron
   schema `vault`. Supabase's own `grant_pg_cron_access` hook grants `cron` to `postgres` only. Its
   `grant_pg_net_access` hook grants `USAGE` on schema `net` to `anon` and `authenticated` too. `apply`
   tries to revoke it, which only takes if `postgres` may (the hook runs as `supabase_admin`), and
-  `check` prints whether `anon` still has it. Schema `net` is not exposed through the Data API either
-  way, and `anon` cannot log in.
+  `check` prints whether `anon` still has it. On production it does: the revoke does not take. Schema
+  `net` is not exposed through the Data API, and `anon` cannot log in.
 - **The drain's GitHub schedule stays as a fallback.** Overlapping runs are safe: rows are claimed with
   `FOR UPDATE SKIP LOCKED`, so two drains never claim the same copy and nothing is sent twice. Each run
   paces itself at the full SES rate, so two at once can briefly ask for more than the account allows;
@@ -283,29 +301,24 @@ There is no visible link, by design. Four equivalent doors:
 - <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> on any public page
 - the footer wordmark, clicked seven times
 
-A signed-in studio user also sees **Edit in studio** in the bottom-left corner of a public page they may
-edit, or **Open the studio** on a page that shows no record. Visitors never see it, and it is not in
-the cached HTML (CONTRACT.md §0).
-
 `proxy.ts` refuses every `/studio/*` path but the login screen without a live session, and sends
 `X-Robots-Tag: noindex` on all of them. `robots.txt` disallows `/studio`, `/console`, `/api/`, `/search`
-and `/preview` — but robots.txt is a **request, not an access control**, and none of it substitutes for
-the proxy.
+(in every language) and `/preview`, but robots.txt is a **request, not an access control**, and none of
+it substitutes for the proxy.
 
 ## 8. Before every deploy
 
 ```bash
-npm run check                                   # typecheck + lint + route coverage + eleven static checks
+npm run check                                   # typecheck + lint + route coverage + thirteen static checks
 npm test                                        # tests/**; the *.db.test.ts files need a migrated database
 npm run build && npx next start -p 3000 &
 npm run smoke      -- http://127.0.0.1:3000     # signed in: screens, endpoints, refusals, lifecycle
 npm run leak-check -- http://127.0.0.1:3000     # nothing unpublished is publicly reachable
 ```
 
-`.github/workflows/ci.yml` runs all of `npm run check`, `npm test`, the build, `smoke` and `leak-check`
-against a throwaway Postgres, and, when asked, the Prisma 8 handover rehearsal (§12). See the README's *verification
-suite* section for what each layer proves and what it is blind to — the honest limits matter as much as
-the coverage.
+`.github/workflows/ci.yml` runs all of `npm run check`, `npm test`, the build, `smoke`, `leak-check` and
+the language pages against a throwaway Postgres, and, when asked, the Prisma 8 handover rehearsal (§12).
+What each layer proves and what it is blind to is in `ARCHITECTURE.md` §6.5.
 
 ## 9. Platform log drains — the traffic the application never sees
 
@@ -350,11 +363,9 @@ from.
 ### Configuring the drain
 
 ⚠ **Step 1 is about the bucket, not about the drain, and the receiver will refuse every delivery
-until it is done.** This is the step that used to be missing from this section, and the deployment it
-produced was the worst of both worlds: `logs-archive` correctly archiving nothing because the
-destination was not confirmed private, while `/api/drains/logs` published every visitor IP and every
-request URL the CDN served into that same bucket. The two policies were exactly inverted relative to
-the sensitivity of what each writes.
+until it is done.** Without it, the drain would write every visitor IP and every request URL the CDN
+served into a bucket not confirmed private, while `logs-archive` refuses to write there for the same
+reason.
 
 1. **Make sure `files/logs/*` is non-public, then say so.** The bucket policy must grant anonymous
    `GetObject` only on public prefixes that do not include it — in production that is already so
@@ -375,13 +386,11 @@ the sensitivity of what each writes.
    `redirect`) and the environments (`production`, `preview`).
 5. Destination **Custom Endpoint**:
    - **Endpoint URL** — `https://aicraft.iitkgp.ac.in/api/drains/logs`
-   - **Format** — **NDJSON**. The receiver accepts either and stores one record per line either way,
-     so this is now a mild preference rather than the strong one it used to be: NDJSON is what the
-     archive stores, so choosing it means the records are re-emitted rather than restructured, and a
-     body that cannot be parsed at all is still kept line by line instead of being filed whole as
-     `.raw`. ⚠ This bullet used to say the NDJSON path stored the bytes **verbatim**, byte-identical
-     to what the signature covered. That is no longer true and could not stay true — see *What is
-     scrubbed before anything is stored* below.
+   - **Format** — **NDJSON**, a mild preference: the receiver accepts either and stores one record
+     per line. NDJSON is what the archive stores, so the records are re-emitted rather than
+     restructured, and a body that cannot be parsed at all is still kept line by line instead of being
+     filed whole as `.raw`. The stored lines are not the delivered bytes: see *What is scrubbed before
+     anything is stored* below.
    - **Signature Verification Secret** — must be the same string as `VERCEL_LOG_DRAIN_SECRET`.
 6. **Create Drain.** Vercel tests the endpoint automatically, and there is a **Test** button
    afterwards.
@@ -510,14 +519,9 @@ Two things are deliberately not done, and each would be a separate change:
    anyone who can type a date. It is safe to write only because the privacy gate above is now
    enforced on this prefix; do not add the sealing job on a deployment where that gate is being
    worked around.
-2. **Nothing applies retention to drain objects.** The 90-day floor and the retention window are
-   enforced for the database tables the archive job reads. Objects written by this receiver are
-   subject to no expiry at all — which errs in the safe direction for clause 4 but means the bucket
-   grows without bound and without a stated policy.
-
-The third item that used to be here — `VERCEL_LOG_DRAIN_SECRET` being in neither `.env.example` nor
-`configurationWarnings()` — is done. See *Environment* above for what the panel does and does not
-report, and why the absent-secret case is deliberately not one of them.
+2. **Nothing applies retention to drain objects.** They are subject to no expiry at all, which errs
+   in the safe direction for clause 4 but means the bucket grows without bound and without a stated
+   policy (the same is true of the archive cron's objects and the log tables: `OUTSTANDING.md`).
 
 ## 10. Deleting an account permanently
 
@@ -602,6 +606,25 @@ Production is signed **once, by hand**, from a workflow that backs it up first. 
 a Vercel build: a production build that finds the database unsigned refuses to sign it and stops.
 Preview builds never migrate at all.
 
+### Where production stands
+
+| Step of *The order* | State |
+|---|---|
+| 1 and 2. The handover, and `main` | Done 2026-12-25: the handover ran on `main` at `a21df49`, backed production up, checked the restore, and signed and migrated it |
+| 3.1 to 3.9, the release's content | Applied with that release; the live site shows each |
+| 3.10 | No step: the translations moved to 3.15 |
+| 3.11, 3.13, 3.14 and 3.16 | Applied 2026-12-26 |
+| 3.12, the Supabase cron check | 2026-12-26: both jobs run every five minutes and answer 200 |
+| 3.15, the translations | Applied 2026-12-26, and run again as each language's tables complete (below) |
+
+Step 3.15 has written Hindi, Bengali, Gujarati, Kannada, Kashmiri, Malayalam, Marathi, Punjabi,
+Sindhi, Tamil, Telugu and Urdu for all the content written before 26 December. Assamese, Bodo, Dogri,
+Konkani, Maithili, Manipuri, Nepali, Odia, Sanskrit and Santali hold the menus, the page titles and
+the About and Privacy pages, and show the rest in English. The words steps 3.13 and 3.14 wrote (the
+project briefs, the corrected Toolkit Workshops summary and the new covers' descriptions) are still
+being translated in every language, so they show in English until their tables land and the step
+runs again.
+
 ### What exists for it
 
 | Resource | What it is |
@@ -633,9 +656,7 @@ job changes the subject, and the role then refuses it.
    schema still has the same contract, but take the same SHA anyway rather than reason about it.
 3. Supabase's daily backup of the day has completed: Dashboard → Database → Backups. Point-in-time
    recovery is **off** on this project, which is why the handover takes a backup of its own.
-4. `release/*` previews show craft pages failing until the handover adds `crafts.family`; that is
-   expected.
-5. The photographs handed over match the release. Run
+4. The photographs handed over match the release. Run
    `node scripts/ops/check-photos.mjs . <release SHA> <site photos folder> <report photos folder>`
    with the folders steps 2 and 5 of *The order* pass to `--pictures`: every file must match, each list
    printing ✓ and the run ending *Every photograph matches.* Any MISSING or MISMATCH line stops the release.
@@ -904,3 +925,12 @@ To restore into production, use Postgres 17's `pg_restore` over the session pool
 
 Restoring into a new database first, and pointing `DATABASE_URL` at it once checked, is the safer
 order when time allows.
+
+## 13. Google Search Console
+
+The URL-prefix property `https://aicraft.iitkgp.ac.in/` is verified by the file
+`public/google402295109736833a.html`: **delete it and the property loses its verification**. The
+sitemap is submitted there. Its owners are the owner's Google account and the service account
+`search-console` in the `cxa-craftecosystem-1` Google Cloud project, which the owner's account can act
+as (`roles/iam.serviceAccountTokenCreator`) to use the Search Console API from `gcloud` without a
+browser sign-in.

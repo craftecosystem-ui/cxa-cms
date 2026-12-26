@@ -1,24 +1,18 @@
 # Data model
 
-67 models and 20 enums in `prisma/contract.prisma`, Prisma 8's schema and the authoritative document
-(two of the models, `ProjectPublications` and `RelatedPosts`, are join tables Prisma 7 kept
-implicit; every table has row-level security, `@@rls`) — every model
-there carries a `///` comment explaining itself, and this file exists to show the **shape between
-them** and to argue the handful of decisions that are not obvious from a single model in isolation.
+67 models and 20 enums in `prisma/contract.prisma`, Prisma 8's schema and the authoritative document.
+Two of the models, `ProjectPublications` and `RelatedPosts`, are the join tables Prisma 7 kept
+implicit, and every table has row-level security (`@@rls`). The schema's comments explain the fields;
+this file shows the **shape between the models** and argues the decisions that no single model shows.
 Where the two disagree, the schema is right.
 
-**How it came to be the schema.** Until the move to Prisma 8 the schema was `prisma/schema.prisma`, in
-Prisma 7's language, and `prisma/contract.prisma` was generated from it, with `@@rls` added. The
-generator's check proved on every CI run that the step changed nothing else: without `@@rls` the two
-emitted the same contract (storage hash `0f888a0a…`, execution `508242c4…`, profile `920532fd…`), and with
-it they differed by one row-level-security entry per table, storage `9324a551…`. Its last run was CI
-51692282332. contract.prisma then became the file to edit and the generator went. `9324a551…` is the
-**baseline** (`migrations/app/20261224T2333_baseline`): the contract a database has when Prisma 7's SQL
-history has run, and the one production is signed with at its handover. Changes since are Prisma 8's
-planned migrations under `migrations/app`, each from one storage hash to the next; the first,
-`20261225T0405_craft_family`, adds `Craft.family` (storage `a34a5684…`; profile and execution hashes
-unchanged). `prisma/schema.prisma` is now a stub holding only the datasource `prisma7 migrate deploy`
-reads (docs/DEPLOYMENT.md §1.3).
+**Baseline and migrations.** `9324a551…` is the **baseline** contract
+(`migrations/app/20261224T2333_baseline`): what a database holds once Prisma 7's SQL history in
+`prisma/migrations` has run, and what production is signed with at its handover. Each change since is a
+Prisma 8 planned migration under `migrations/app`, from one storage hash to the next. The one so far,
+`20261225T0405_craft_family`, adds `Craft.family` (storage `a34a5684…`, the current contract).
+`prisma/schema.prisma` is a stub holding only the datasource `prisma7 migrate deploy` reads
+(docs/DEPLOYMENT.md §1.3).
 
 For how the data is *used* see [`ARCHITECTURE.md`](./ARCHITECTURE.md); for the request path see
 [`REQUEST-LIFECYCLE.md`](./REQUEST-LIFECYCLE.md).
@@ -27,10 +21,12 @@ For how the data is *used* see [`ARCHITECTURE.md`](./ARCHITECTURE.md); for the r
 
 ## 0. The two conventions that run through every table
 
-**1. Soft delete.** Content models carry `deletedAt`; nothing user-facing is ever hard-deleted by the
-CMS. The recycle bin *is* `deletedAt IS NOT NULL`. Every read path must filter on it, and must do so
-through `livePublishable(now)` from `lib/content-live.ts` or `liveStatusWhere()` from `lib/content.ts`
-rather than by hand — they exist so no call site hand-rolls the filter and forgets it once. ⚠ **They are
+**1. Soft delete.** Content models carry `deletedAt`, and the CMS deletes a record by setting it: the
+recycle bin *is* `deletedAt IS NOT NULL`. What has no `deletedAt` is deleted outright: a page's blocks,
+menu entries, redirects, news tags and categories, and the rows that link one record to another. Every
+read path must filter on `deletedAt`, and must do so through `livePublishable(now)` from
+`lib/content-live.ts` or `liveStatusWhere()` from `lib/content.ts` rather than by hand — they exist so
+no call site hand-rolls the filter and forgets it once. ⚠ **They are
 two and not one clever generic on purpose:** only the scheduled models have `publishAt` and
 `unpublishAt`, and a filter must name only columns its model has. `Announcement` needs a third rule,
 `isAnnouncementActive()` in `lib/announcements.ts`, read in `components/site/AnnouncementBar.tsx`,
@@ -38,25 +34,25 @@ because its window is `isActive` / `startsAt` / `endsAt` and not a `ContentStatu
 
 **Where a model gates on a PAIR of conditions, the pair gets a name too.** `Person` is the one that
 does: publication is one switch and `isVisible` — the editor's "show this person in the directory" — is
-a second, entirely independent one. A profile can be published, so its own page resolves and citations
-of it keep working, while being kept off every roster; apply one condition without the other and that
-switch means nothing. The pair is `listablePersonWhere()` in `lib/people/roster.ts`, and it is
-`{ ...liveStatusWhere(), isVisible: true }` — read it from there rather than writing it out, because
-this one is not merely a filter somebody might forget. A roster page and the header menu's per-group
-count taken with two different predicates produce a menu entry that leads to an empty page, or hide a
-group that has people in it, and neither is visible to anybody who is not comparing the two.
+a second, independent one. A published person with `isVisible` off is kept off every roster and off
+their own page, which 404s rather than staying reachable by its address. The pair is
+`listablePersonWhere()` in `lib/people/roster.ts`, and it is `{ ...liveStatusWhere(), isVisible: true }`
+— read it from there rather than writing it out. A roster page and the header menu's per-group count
+taken with two different predicates produce a menu entry that leads to an empty page, or hide a group
+that has people in it, and neither is visible to anybody who is not comparing the two.
 
-⚠ **Several reads still spell that pair out inline** — `app/sitemap.ts`'s per-person list,
-`app/(site)/people/[slug]/page.tsx`, its `opengraph-image.tsx` and the people branches of
-`lib/sections/resolve.ts` among them. They predate the function and they agree with it today. Each is
-a conversion waiting for the next time somebody is in that file; not one of them is a licence to write
-another.
+⚠ **Several reads still spell that pair out inline** — `app/(site)/people/[slug]/page.tsx`, its
+`opengraph-image.tsx` and the people branches of `lib/sections/resolve.ts` among them. They agree with
+the function today. Each is a conversion waiting for the next time somebody is in that file; not one of
+them is a licence to write another.
 
-Content is only ever hard-deleted by `/api/cron/purge`, and only for media soft-deleted longer than
-`MEDIA_PURGE_AFTER_DAYS` (30 by default). The one other real `DELETE` (2026-11-01) is a master
-administrator's **Delete permanently** on an account: the `User` row stays as a tombstone with
-`erasedAt` set, so every foreign key that points at it survives, while its `Session`, `OAuthAccount`
-and `ContentLock` rows and the address's own `StudioAccess` entry are deleted (`OPERATIONS.md` §10).
+A record with `deletedAt` is hard-deleted in three places only:
+
+| Delete | What goes | Where |
+|---|---|---|
+| The nightly purge | Media and stored files soft-deleted longer than `MEDIA_PURGE_AFTER_DAYS` (30 by default), bytes first | `/api/cron/purge` |
+| **Delete for good** in the recycle bin | One record at a time, master administrators only, refused while anything else refers to it | `app/api/studio/recycle-bin/purge-record.ts` |
+| **Delete permanently** on an account | The `User` row stays as a tombstone with `erasedAt` set, so every foreign key that points at it survives; its `Session`, `OAuthAccount` and `ContentLock` rows and the address's own `StudioAccess` entry are deleted | `lib/auth/erase-account.ts` (`OPERATIONS.md` §10) |
 
 **2. Audited mutation.** Every write goes through `lib/audit.ts`, which writes the row, a `Revision`
 and an `AuditLog` entry **inside one transaction**. A log that can exist without the change — or the
@@ -163,6 +159,11 @@ agree with the shape before honouring a domain match — a hand-edited row fails
 `grantedRole` applies **once**, at account creation on first sign-in. Re-reading it later would
 silently undo an administrator's promotion or demotion on the user's next visit.
 
+⚠ There is deliberately **no index on `kind`**. Every lookup that matters goes through the unique
+index on `email`, because a domain is stored as a key rather than derived at query time. A two-value
+enum on a table with tens of rows is the textbook case where the planner picks a sequential scan
+anyway.
+
 ### `ResearchAreaContributor` — a grant that widens one research area
 
 A row lets one studio user draft and edit one research area's projects, publications, news articles
@@ -190,11 +191,6 @@ changes were first held: when the record has been saved since, the editor is tol
 writes these fields over it. Holding, publishing, discarding and withdrawing are all audited on the
 record. There is no foreign key to the record, because the key is polymorphic; the dashboard queue and
 the publish route skip, and the publish route deletes, a row whose record has gone.
-
-⚠ There is deliberately **no index on `kind`**. Every lookup that matters goes through the unique
-index on `email`, because a domain is stored as a key rather than derived at query time. A two-value
-enum on a table with tens of rows is the textbook case where the planner picks a sequential scan
-anyway.
 
 ### `Session` — a family, not a row
 
@@ -228,13 +224,13 @@ erDiagram
         date   publishedAt "set on FIRST publish only, never cleared"
         date   publishAt "SCHEDULED → PUBLISHED. Also checked at READ time"
         date   unpublishAt "PUBLISHED → ARCHIVED. Also checked at READ time"
-        bool   isSystem "home, about, contact — the CMS refuses to delete these"
+        bool   isSystem "home, about, contact, privacy — the CMS refuses to delete these"
         bool   seoNoIndex
         date   deletedAt
     }
 
     PageSection {
-        enum type "one of 32 SectionType values"
+        enum type "one of 33 SectionType values"
         int  position "dense, 0-based, UNIQUE per page"
         json data "validated against the Zod schema for `type` on every write"
         bool isVisible
@@ -343,7 +339,8 @@ Projects and publications have always been filed under one area. `Post.researchA
 events, so all four kinds belong to a vertical in the same way: by their own column, and nothing
 inferred through a project. `ResearchAreaMember` is the ordered list of people an area's public page
 shows first, each with an optional role ("Lead"); people on the area's published projects follow,
-de-duplicated.
+de-duplicated. The Research page's drawing threads each person on an area's list to that area, as it
+threads a project's team to the project (`lib/research/network.ts`).
 
 ### The columns that decide what a showcase can do
 
@@ -356,7 +353,7 @@ de-duplicated.
 | `Project` | no | yes | `liveStatusWhere()`; ordered by `sortOrder`, which editors set by dragging on *Projects › Order on the site* (`lib/projects/order.ts` holds the order and its tie-breakers); also `state: PROPOSED / ACTIVE / COMPLETED / ON_HOLD`, a *different* axis from `status` |
 | `Publication` | no | yes | `liveStatusWhere()`; `year` + `kind` are the indexed pair |
 | `CoeEvent` | no | yes | `liveStatusWhere()`; `startsAt` decides upcoming vs past |
-| `Craft` | no | yes | `liveStatusWhere()` |
+| `Craft` | no | yes | `liveStatusWhere()`; `family`, free text and nullable, is the category the Craft Explorer filters by |
 | `GalleryAlbum` | no | no | `liveStatusWhere()` |
 | `Partner` | **no `status` at all** | no | Gates on `isVisible` |
 | `FileAsset` | **no `status` at all** | no | Gates on `isPublic` + `expiresAt` |
@@ -384,29 +381,14 @@ without anybody telling this CMS, and contract §10 forbids making a field manda
 answerable — an editor filing a visitor at nine on a Monday cannot be made to wait for an
 administrator to create a row first.
 
-**The cost of that is paid in the data, and it is paid by an editor.** Thirty people typing the name
-of *this* Centre produced four spellings of it, and one department three — so the directory's
-Department facet, which lists the distinct values in the column, offered one real unit as four
-options, and a reader who picked one was shown a quarter of the people who work there.
-
-⚠ **THE ANSWER IS TO CORRECT THE PROFILES, AND IT IS DELIBERATELY NOT CODE.** A rule-based
-canonicaliser lived in `lib/people/departments.ts` for one commit: it folded articles, abbreviations,
-plurals, acronyms and trailing affiliation clauses, elected the most descriptive spelling of each
-group, and passed forty-three cases over the spellings the database actually held. It was deleted.
-Two reasons, and the second is the one that matters:
-
-- **It did not generalise.** Given five real units written the way a roster actually accumulates them
-  — `CSE`, `Computer Sc. and Engg.`, `HSS Department`, `RMSOEE` — it produced **sixteen** groups.
-  Deciding that `CSE` and `Computer Science and Engineering` are one department is not a string
-  problem, and the word lists that made it work on eight spellings were a description of those eight.
-- **The roster is thirty people.** A Centre this size has a handful of units. Keeping their names
-  consistent is a few minutes of an editor's attention in Studio → People, where somebody can see
-  which spelling is right — not a similarity score recomputed in every reader's browser, with a false
-  merge waiting in it to hide a real department from the directory where nobody would notice.
-
-So: **two spellings of one department are two options in the filter and two halves of one group of
-people, visibly.** That is the state that gets corrected. A facet that quietly merged them would be a
-facet nobody ever fixed.
+**The cost of that is paid in the data, and it is paid by an editor.** The directory's Department
+facet lists the distinct values in the column, so two spellings of one unit are two options in the
+filter and two halves of one group of people, visibly. ⚠ **The answer is to correct the profiles in
+Studio → People, and it is deliberately not code.** Deciding that `CSE` and `Computer Science and
+Engineering` are one department is not a string problem, and a roster of about thirty people has a
+handful of units: keeping their names consistent is a few minutes of an editor's attention, where a
+similarity score in every reader's browser would one day merge two real departments and hide one where
+nobody would notice. A facet that quietly merged them would be a facet nobody ever fixed.
 
 ⚠ **Two things follow for anyone writing a new query against this column.**
 
@@ -490,7 +472,8 @@ whether to keep both.
 
 Removing a photograph must never cascade into deleting the article that used it. The exceptions are
 the join tables (`ProjectMedia`, `EventMedia`, `CraftMedia`, `GalleryItem`,
-`MediaCollectionItem`), where the row *is* the association and has no meaning without both ends.
+`MediaCollectionItem`), where the row *is* the association and has no meaning without both ends, and
+`MediaVariant`, a derivative of the asset itself.
 
 ### `FileAsset` is versioned; `MediaAsset` is not
 
@@ -609,11 +592,11 @@ rewrites everything. RLS is on with no policies, like `rate_limit_buckets`.
 ### `ContentTranslation` is keyed by what the English says, not by where it is
 
 The site in every language but English (ARCHITECTURE.md §8) reads its stored words from one table,
-`content_translations`: `locale` (a language code from lib/i18n/locales.ts, never `en`; rows for a
-language not yet served wait there until it is), `kind` (`TEXT` or `DOC`), `sourceHash`, `source` (the
-English as it was translated), and either `text` or `doc` (a rich-text document of the same shape as a
-block's `body`). It is unique on `(locale, sourceHash)`, and that unique index is the only index the
-page reads need: every localized render asks for all its strings in one `sourceHash IN (…)` query.
+`content_translations`: `locale` (a language code from lib/i18n/locales.ts, never `en`), `kind`
+(`TEXT` or `DOC`), `sourceHash`, `source` (the English as it was translated), and either `text` or `doc`
+(a rich-text document of the same shape as a block's `body`). It is unique on `(locale, sourceHash)`,
+and that unique index is the only index the page reads need: each lookup (`loadTranslations` in
+`lib/i18n/content.ts`) asks for all its strings in one `sourceHash IN (…)` query.
 
 There is deliberately **no foreign key** to the block, record or setting the English came from.
 `sourceHash` is the SHA-256 of the kind and the normalised English (`lib/i18n/content.ts`), so:
@@ -632,7 +615,8 @@ the translation back. RLS is on with no policies, like every table here.
 
 A page address is quoted in papers, syllabi and emails written years earlier. `app/(site)/[...slug]`
 checks this table **before** it 404s, and `permanent` decides 308 (replace the old address in caches,
-bookmarks and indexes) versus 307 (do not).
+bookmarks and indexes) versus 307 (do not). The visitor goes through `/moved` (`MOVED_PATH` in
+`lib/pages.ts`), which counts the visit in `hits` and sends them on with the row's own status.
 
 ### `NavigationItem` — the one ordered tree with no constraint holding it up
 
@@ -695,8 +679,8 @@ a path matcher is at best wasted work. The header's own comments say so at both 
 ⚠ **An empty group is offered no menu entry and still has a page.** `listablePeopleByGroup()` omits
 the groups nobody is in, so the submenu leads only to somebody; `app/(site)/people/group/[group]`
 exists for all eight regardless, because an address that survives and a menu entry that leads
-somewhere are different promises. That is not the §1.6 truncation rule either — nothing is hidden,
-because an empty group has nothing in it to hide.
+somewhere are different promises. That is not the contract §1.6 truncation rule either — nothing is
+hidden, because an empty group has nothing in it to hide.
 
 ### `Setting` is one row per group
 
@@ -789,8 +773,9 @@ erDiagram
    `consentText` holds the sentence the person actually read, in full, at the moment they agreed to
    it. Editing the wording next year must not silently rewrite what everybody who signed up this year
    is recorded as having agreed to. `consentVersion` is kept alongside so a whole cohort can be
-   found. Each language of the site has its own wording, versioned `2026-12-24.<code>`
-   (lib/newsletter/consent.ts), so the record holds the sentence in the language its page showed.
+   found. English is `2026-08-14`; every other language has its own wording, versioned
+   `2026-12-24.<code>` (lib/newsletter/consent.ts), so the record holds the sentence in the language its
+   page showed.
 4. **Every message goes through an outbox.** `NewsletterDelivery` holds one row per message this
    application decided to send, written *before* the send. Transactional mail is created already
    claimed and sent inline by the request; issue copies are queued `RECORDED` and sent by the drain,
@@ -869,14 +854,14 @@ existed.
 | `AccessKind` | `EMAIL` `DOMAIN` | `lib/auth/access.ts` |
 | `ContentStatus` | `DRAFT` `IN_REVIEW` `SCHEDULED` `PUBLISHED` `ARCHIVED` | `lib/content.ts` — labels, tones and `isLive()` |
 | `AuditAction` | 14 values, from `CREATE` to `ROLLBACK` | `lib/audit.ts` |
-| `SectionType` | 32 values | `lib/sections/registry.ts` for the palette, `lib/sections/schema.ts` for the payloads |
+| `SectionType` | 33 values | `lib/sections/registry.ts` for the palette, `lib/sections/schema.ts` for the payloads |
 | `MediaKind` | `IMAGE` `VIDEO` `AUDIO` `DOCUMENT` `MODEL_3D` `PANORAMA` | The three upload allow-lists |
 | `PersonKind` | `FACULTY` `SCIENTIST` `RESEARCHER` `STUDENT` `STAFF` `VISITOR` `ALUMNUS` `DC_HANDICRAFTS` | People showcase's `kind` filter. ⚠ Declaration order is **not** roster order — `DC_HANDICRAFTS` was appended by `ALTER TYPE … ADD VALUE` and belongs at the head; `PERSON_KIND_ORDER` in `lib/people/groups.ts` decides the order, the labels and the eight `/people/group/<slug>` addresses |
 | `ProjectStatus` | `PROPOSED` `ACTIVE` `COMPLETED` `ON_HOLD` | ⚠ the project's own life cycle, **not** publication |
-| `PublicationKind` | 10 values, `JOURNAL_ARTICLE` … `REPORT` | `lib/citation.ts` decides the citation form per kind |
+| `PublicationKind` | 12 values, `JOURNAL_ARTICLE` … `BOOKLET` | `lib/citation.ts` decides the citation form per kind |
 | `EventMode` | `IN_PERSON` `ONLINE` `HYBRID` | |
 | `RegistrationStatus` | `PENDING` `CONFIRMED` `WAITLISTED` `CANCELLED` `ATTENDED` | |
-| `AnnouncementTone` | `INFO` `SUCCESS` `WARNING` `URGENT` | Colour never carries the meaning alone (contract §1.4) |
+| `AnnouncementTone` | `INFO` `SUCCESS` `WARNING` `URGENT` | Colour never carries the meaning alone (contract §11) |
 | `SubmissionStatus` | `NEW` `IN_PROGRESS` `REPLIED` `ARCHIVED` `SPAM` | |
 | `SubscriberStatus` | `PENDING` `CONFIRMED` `UNSUBSCRIBED` | Three values, not a boolean pair — see §6 |
 | `NewsletterMailKind` / `NewsletterMailState` | the outbox's two axes | `lib/newsletter/outbox-store.ts` owns every state transition |

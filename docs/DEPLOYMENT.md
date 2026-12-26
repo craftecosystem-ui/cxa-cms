@@ -25,7 +25,7 @@ studio's Settings → Diagnostics panel. If this document and that panel disagre
 | Nobody wants to own a server, TLS renewal or an operating system. | The institution requires the data and the application inside its own network. |
 | Traffic is spiky — a launch, a call for papers, a conference. | Traffic is steady and modest, which is the ordinary case here. |
 | A managed Postgres with a connection pooler is available. | You already run Postgres, and want one process with one connection pool. |
-| You are on a paid plan. The ten-minute cron schedule needs one (§1.7). | You want the request limits to mean exactly what they say (§3). |
+| Daily platform crons will do, because the five-minute jobs are called from the database (§1.7). | You want the request limits to mean exactly what they say (§3). |
 
 Neither is a worse deployment. The Vercel path trades a handful of exact behaviours for having no server
 to look after; the container path trades operational work for a single process where in-memory state
@@ -38,8 +38,8 @@ means what it looks like.
 ### 1.1 Connect the repository
 
 Import the repository in the Vercel dashboard. Framework preset **Next.js**; leave the root directory at
-the repository root. `vercel.json` supplies the build command, the schedules and the two function
-overrides, so there is nothing to type into the dashboard's build settings — and nothing should be typed
+the repository root. `vercel.json` supplies the install and build commands, the ignore step, the
+schedules and the function limits, so there is nothing to type into the dashboard's build settings — and nothing should be typed
 there, because a dashboard value silently wins over the file and the next person reads the file.
 
 **Do not add `output: "standalone"`.** Vercel does its own output handling and the setting is at best
@@ -62,20 +62,25 @@ Set these for **Production**, **Preview** and **Development** unless a row says 
 | `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | runtime | Required here, not optional. §1.5. |
 | `S3_PUBLIC_BASE_URL` | **build** only | `next.config.ts` derives the image optimiser's host allowlist from it at build time, and that is its only reader — `lib/env.ts` deliberately leaves it out of the runtime shape. A host missing from that list renders as a broken image, not an error. ⚠ It does **not** stand in for `NEXT_PUBLIC_CDN_URL`: setting this and leaving that blank serves an "Image unavailable" placeholder for every photograph on the site. |
 | `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_FORCE_PATH_STYLE`, `S3_SSE_ALGORITHM` | runtime | Only for non-AWS storage (R2, Backblaze, MinIO). |
-| `CRON_SECRET` | runtime | Vercel Cron sends it for you. §1.7. |
+| `CRON_SECRET` | runtime | Vercel Cron sends it for you; the `pg_cron` publish job sends its Vault copy. The same value goes in the repository secret of the same name. §1.7. |
 | `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY` | runtime | **Secrets.** The IAM user that sends newsletter mail through Amazon SES; it needs `ses:SendEmail` and `ses:GetAccount` and nothing else. Without them (or without `NEWSLETTER_FROM_ADDRESS`) nothing is sent and every message queues. §1.9. |
 | `SES_REGION` | runtime | The region the SES identity is verified in. Defaults to `ap-south-1`. |
 | `NEWSLETTER_FROM_ADDRESS` | runtime | The From address — an identity verified in SES. ⚠ See §1.9 on why it should be on a domain the Centre controls. |
 | `NEWSLETTER_FROM_NAME` | runtime | Optional. The From display name; defaults to the site name in Studio → Settings → Branding. |
 | `SES_CONFIGURATION_SET` | runtime | Optional. An SES configuration set to send through. |
 | `AUTH_EMAIL_FROM_ADDRESS`, `AUTH_EMAIL_FROM_NAME` | runtime | Optional. The From line for **account mail**: password links (“Forgot your password?” and Users → “Email them a password link”), invitations to new studio accounts, and event registration receipts; each falls back to `NEWSLETTER_FROM_ADDRESS` / `NEWSLETTER_FROM_NAME`. Same SES keys and region. §1.9. |
-| `NEWSLETTER_DRAIN_SECRET` | runtime | **Secret.** The bearer the GitHub Actions drain schedule presents to `/api/cron/newsletter-drain` (Vercel's daily fallback cron presents `CRON_SECRET`). The same value goes in the repository secret of the same name. §1.7. |
+| `NEWSLETTER_DRAIN_SECRET` | runtime | **Secret.** The bearer the `pg_cron` drain job (from Vault) and the GitHub Actions drain schedule present to `/api/cron/newsletter-drain` (Vercel's daily fallback cron presents `CRON_SECRET`). The same value goes in the repository secret of the same name. §1.7. |
 | `SES_FEEDBACK_TOPIC_ARNS` | runtime | Optional, comma-separated. The SNS topics whose bounce/complaint notifications are accepted; defaults to `arn:aws:sns:ap-south-1:626159998512:ses-feedback`. §1.9. |
 | `MEDIA_PURGE_AFTER_DAYS` | runtime | Defaults to 30. |
 | `LOG_ARCHIVE_DESTINATION_IS_PRIVATE` | runtime | ⚠ **A precondition, not a preference, and it defaults to refusing.** Unset, `/api/cron/logs-archive` archives **nothing** every night and a log drain would be refused too — so the 90-day retention clause 4 obliges is being met by Postgres alone, with no object-storage evidence. Set it only once the bucket policy limits anonymous `GetObject` to public prefixes that exclude `files/logs/*`, and no lifecycle rule under 90 days applies to that prefix, because that is what it attests. Production (`cxa-media-prod`: public `media/*`, `models/*`, `craft/*` only) set it on 2026-10-10. `OPERATIONS.md` §3. |
 | `ACCESS_LOG_ENABLED`, `ACCESS_LOG_RETENTION_DAYS` | runtime | Default `true` and `180`. Off, no `access_logs` row is written for anything; below 90 the retention variable **throws**, because 90 is the term in the undertaking and not a preference. |
 | `VERCEL_LOG_DRAIN_SECRET`, `VERCEL_LOG_DRAIN_VERIFY` | runtime | **Pro plan only** — Log Drains do not exist on Hobby, so leaving both blank is correct here. `OPERATIONS.md` §9. |
+| `AUDIT_IP_HASH_SECRET`, `AUDIT_IP_HASH_PREVIOUS_SECRETS` | runtime | Recommended. The audit log's address-fingerprint key and its retired keys; unset, a key is derived from `JWT_SECRET` and Diagnostics warns. `AUDIT-PRIVACY.md` §2. |
+| `AUTH_COOKIE_DOMAIN` | runtime | Leave blank: host-only cookies. |
+| `TRUSTED_PROXY_HOPS` | — | **Leave unset on Vercel**, which supplies the client address in its own headers. §2.3. |
 | `GOOGLE_*`, `MICROSOFT_*`, `YAHOO_*` | runtime | Each optional and independent. `docs/SIGN-IN.md`. |
+| `NEXT_PUBLIC_MAPTILER_API_KEY`, `NEXT_PUBLIC_MAP_TILE_URL` | **build** | Optional. MapTiler's vector maps and place search; without a key, maps fall back to the raster tiles of `NEXT_PUBLIC_MAP_TILE_URL` (OpenStreetMap by default, not for production traffic). |
+| `CLOUDCONVERT_API_KEY` | runtime | Optional. Word and PowerPoint uploads are converted to PDF once, at upload; without it they keep their download card. |
 | `SEED_ADMIN_*`, `SEED_MASTER_ADMIN_EMAILS` | — | **Do not set on Vercel.** The seed is not part of the build; run it once from your own machine against the production database (§1.8). |
 
 ⚠ **A `NEXT_PUBLIC_*` change needs a REDEPLOY, not a restart.** Those values are inlined into the
@@ -97,7 +102,6 @@ npm 12 runs a dependency's install scripts only where `package.json`'s `allowScr
 and `unrs-resolver` are denied, because each works from its prebuilt optional package without its script.
 A dependency that gains an install script is skipped until somebody reviews it with
 `npm install-scripts ls` and approves or denies it — that is the point of the policy.
-
 
 ```
 prisma contract emit && if [ "$VERCEL_ENV" = "production" ]; then tsx scripts/ops/migrate-database.ts; fi && next build
@@ -133,7 +137,7 @@ Three steps, in the only order that works. Preview builds (`release/*` pushes; n
 
 `lib/prerender.ts` catches a database failure during the build and prerenders nothing rather than failing
 the deploy — so a build that cannot reach the database **succeeds**, quietly, with empty listings that
-repair themselves within each page's `revalidate` window. Check the build log for its warning; do not
+repair themselves within each page's `revalidate` window. Check the build log for its error line, which names the route; do not
 take a green deployment as proof the database was reachable.
 
 **What is left of Prisma 7, and why.** Only its CLI, `@prisma/prisma7` (`prisma7`, configured by
@@ -142,10 +146,17 @@ stub that holds the datasource that command reads and no models. The application
 no `@prisma/client`, no driver adapter, no generated client. Every new database still comes up from the
 Prisma 7 SQL history, which also holds what the contract cannot express: the `pg_trgm` extension and the
 full-text and trigram search indexes. (It enables row-level security on every table as well, which the
-contract states too, with `@@rls`.) Two overrides in
-`package.json` exist for exact versions inside that CLI: `effect` stays on 3.x for `@prisma/config` 7.10.1,
-and `mysql2` is lifted to 3.27.0 for GHSA-f763-mv98-7rv9 (this site runs no MySQL; Prisma 8's CLI also
-pulls it). `allowScripts` lets `@prisma/engines` fetch the schema engine `prisma7 migrate deploy` runs.
+contract states too, with `@@rls`.) `allowScripts` lets `@prisma/engines` fetch the schema engine
+`prisma7 migrate deploy` runs.
+
+**The `overrides` in `package.json`**, each pinning a version inside a dependency:
+
+| Override | Why |
+|---|---|
+| `effect` 3.x under `@prisma/config` | `@prisma/config` 7.10.1, part of the Prisma 7 CLI, needs it. |
+| `mysql2` ≥ 3.27.0 | GHSA-f763-mv98-7rv9. Both Prisma CLIs pull it; this site runs no MySQL. |
+| `tar` ≥ 8.2.1 under `@mapbox/node-pre-gyp` | The build's file tracer pulls it; 8.2.1 closes the 22 tar advisories open against 7.5.24. |
+| `minimatch` 10 → ≥ 11.0.22 | GHSA-g3hv-75wg-m249. |
 
 **A schema change.** Edit `prisma/contract.prisma`, with `@@rls` on any new model (`npm run rls-check`
 fails one without it), then `npm run prisma:plan -- <name>`, and commit the contract, the emitted files,
@@ -206,23 +217,23 @@ Every part of the first one is load-bearing:
 
 - **Port `6543`** is transaction mode: a server connection is lent for one transaction and returned,
   so however many copies of the application are running share a handful of real connections.
-- **`pgbouncer=true`** says a transaction pooler is in front. Prisma 6 needed it to stop naming its
-  prepared statements, because a statement prepared on one server connection does not exist on the next
-  one the pooler lends (`prepared statement "s0" already exists`). Prisma 8 names none outside
+- **`pgbouncer=true`** says a transaction pooler is in front. Earlier Prisma clients needed it to stop
+  naming their prepared statements, because a statement prepared on one server connection does not exist
+  on the next one the pooler lends (`prepared statement "s0" already exists`). Prisma 8 names none outside
   `db.prepare(...)`, which the site does not use, so the parameter is now a statement of fact
   `lib/prisma-adapter.ts` strips; keep it in the URL.
 - **`connection_limit=10`** is the pool *each copy* of the application keeps (the node-postgres pool's `max`). Prisma's generic advice
   for serverless is `1`, and **it is wrong here**: the build prerenders pages in parallel through one
   client, and the production build of 2026-09-24 12:41 UTC failed with `P2024 Timed out fetching a new
-  connection from the connection pool … (connection limit: 1)`. The same commit built cleanly minutes
-  later, once `DATABASE_URL` had been re-created (the operators' record of the new URL carries
-  `connection_limit=10`; the deployed value is a secret). Fluid compute also serves several requests
+  connection from the connection pool … (connection limit: 1)`, and the same commit built cleanly
+  minutes later with `connection_limit=10`. Fluid compute also serves several requests
   from one copy at once, and Vercel advises against a pool of one for that reason. The smallest
   Supabase computes (Nano, Micro) admit 200 pooler clients, so 10 per copy leaves room for about
   twenty copies at once.
-- **`pool_timeout=30`** is how many seconds a query waits for a free connection from that pool before
-  failing (default 10; `lib/audit.ts` still tells the editor what `P2024` used to). Builds run in Washington (`iad1`) against a database in Mumbai, so
-  every connection there is slow to open and slow to give back.
+- **`pool_timeout=30`** is how many seconds a query waits for a free connection from that pool, or for a
+  new one to open, before failing (default 10; `lib/audit.ts` tells the editor what happened). Builds run
+  in Washington (`iad1`) against a database in Mumbai, so every connection there is slow to open and slow
+  to give back.
 - **`sslmode=require`** encrypts the connection **and verifies the server's certificate and host name**.
   Node's own CA list does not hold the root Supabase's pooler chains to, so `lib/prisma-adapter.ts`
   carries that root, **Supabase Root 2021 CA**, and trusts it alongside Node's list. The pooler presents
@@ -245,7 +256,7 @@ Every part of the first one is load-bearing:
   and unverified. CI's and
   Docker's URLs carry no `sslmode` and connect in plain text, as before.
 - **The `DB certificate watch` workflow** (`db-ca-watch.yml`, 02:41 UTC daily, and on any pull request
-  that touches `lib/prisma-adapter.ts`) opens TLS to the host of `DATABASE_URL` on its port and on 5432,
+  that touches `lib/prisma-adapter.ts`, `scripts/ops/check-db-ca.ts` or the workflow) opens TLS to the host of `DATABASE_URL` on its port and on 5432,
   never logging in, and verifies the chain against the same roots the application trusts, read from that
   file. Red means the pooler now presents a chain the site refuses; the annotation names the issuer,
   and the log lists every certificate's SHA-256. By hand: `node scripts/ops/check-db-ca.ts
@@ -315,20 +326,37 @@ The file is strict JSON and cannot carry comments, so the reasons live here. Eve
 |---|---|
 | `$schema` | Editor validation. A typo in a function path is otherwise discovered as a setting that silently did nothing. |
 | `framework: "nextjs"` | Explicit rather than detected, so a future `package.json` change cannot alter the build. |
-| `regions: ["bom1"]` | Every function runs in Mumbai, beside the Supabase database and the media bucket, both in `ap-south-1`. Without it functions run in the project's default region, Washington (`iad1`), and every database round trip crosses the world: a one-query endpoint took 1.4–1.5 s warm and 4 s cold there, against 0.24–0.5 s for the museum app on the same Supabase region with its functions in `bom1`, and every studio save is an interactive transaction holding row locks across several such trips. The Hobby plan allows one region. Builds still run in `iad1`; only functions move. Set Project → Settings → Functions → Function Region to Mumbai too, so a deployment that ignores this file cannot quietly fall back to Washington. |
+| `regions: ["bom1"]` | Every function runs in Mumbai, beside the Supabase database and the media bucket, both in `ap-south-1`. Without it functions run in the project's default region, Washington (`iad1`), and every database round trip crosses the world: a one-query endpoint took 1.4–1.5 s warm and 4 s cold there, against 0.24–0.5 s for another of the Centre's apps on the same Supabase region with its functions in `bom1`, and every studio save is an interactive transaction holding row locks across several such trips. The Hobby plan allows one region. Builds still run in `iad1`; only functions move. Set Project → Settings → Functions → Function Region to Mumbai too, so a deployment that ignores this file cannot quietly fall back to Washington. |
 | `buildCommand` | §1.3. |
-| `ignoreCommand` | `bash scripts/vercel-ignore-build.sh`. Vercel runs it before every build and **skips the build when it exits 0** (exit 1 builds). **Production** (`VERCEL_ENV=production`, pushes to `main`) builds unless the commit changes nothing outside Markdown files and `docs/` (`git diff --quiet HEAD^ HEAD -- . ':!*.md' ':!docs'`): a docs-only push to `main` deploys nothing and runs no migration. **A preview builds only for a `release/*` branch** (`VERCEL_GIT_COMMIT_REF`), under the same docs-only rule. **Every other branch** (`feature/*`, `stage-*/*`, `handover/*`, `proof/*`, `content/*`, `translate/*`, …) is skipped with one log line, because CI builds and smoke-tests it, and a work-in-progress branch whose commits do not compile yet only made failed previews (about half the previews of 24 December failed that way). A branch carries its own `vercel.json`, so a branch cut before 25 December keeps building previews until it merges this in. No branch protection or required check reads a Vercel status. The docs-only test compares the commit with its first parent only: a push of several commits is judged by its last one, so land a code change as the last commit of its push. A branch that holds no site at all, such as a proof branch carrying only `.github/` and `proof/`, has no `vercel.json` and so no ignore step: Vercel builds it, fails with *No Next.js version detected*, and mails the failure (25 such mails from 24 to 26 December). Such a branch carries a root `vercel.json` of `{"git": {"deploymentEnabled": false}}`, which stops Vercel from creating a deployment for it at all. Docs-only skip added 2026-11-04; release-only previews 2026-12-25. |
+| `ignoreCommand` | `bash scripts/vercel-ignore-build.sh`, which decides which pushes build. Below the table. |
 | `crons` | §1.7. |
 | `functions["app/api/studio/media/complete/route.ts"]` | `memory: 2048`, `maxDuration: 300` — 2048 MB is the Hobby plan's ceiling, and the original 3009 was refused at deploy. This route pulls the uploaded object into memory and runs `sharp` over it to make every derivative. A 40-megapixel heritage scan decodes to a bitmap of several hundred megabytes, and the pipeline runs the sizes **sequentially** for exactly this reason. At the default memory the function is killed part-way: the object is already in the bucket, so the file exists with no row and no error anybody sees. |
 | `functions["app/api/studio/media/[id]/replace/route.ts"]` | The same two values, because it does the same work — replacing the bytes behind an asset re-runs the whole derivative pipeline. It previously had **no entry**, and the route's own header says so; without it a large replacement is killed and the asset keeps pointing at the old file with nothing on screen to explain why. |
 | `functions["app/api/studio/media/[id]/derive/route.ts"]` | The same two values again: **Make sizes again** on a media item re-runs the derivative pipeline over the stored original. |
-| `functions["app/api/studio/files/route.ts"]` | `maxDuration: 60`, memory left at the default. Registering a document reads the whole object back to fingerprint it, up to a stated 128 MB cap. That is a large download plus a SHA-256, and it does not reliably finish inside the default ten-to-fifteen seconds. A 128 MB buffer fits the default memory comfortably, so only the clock needed raising. |
-| `functions["app/api/studio/files/[id]/versions/route.ts"]` | The same, for the same reason — it is the new-version half of the same flow and carries the same 128 MB cap. |
+| `functions["app/api/studio/files/route.ts"]` | `maxDuration: 60`, memory left at the default. Registering a document `HEAD`s the uploaded object for its stored checksum and writes the row, which needs neither more memory nor, usually, more time; the minute is a ceiling, free on a fast request. |
+| `functions["app/api/studio/files/[id]/versions/route.ts"]` | The same, for the new-version half of the same flow. |
 | `functions["app/api/cron/newsletter-drain/route.ts"]` | `maxDuration: 60`. The drain spaces its sends at Amazon SES's per-second rate and stops starting new ones after 40 seconds, so it needs more than the default clock and never more than this. |
 | `functions["app/api/cron/publish/route.ts"]` | `maxDuration: 60`. Besides the publication flips, each run re-indexes search records a category or tag rename queued, for at most 20 seconds, and `pg_cron`'s call waits 55 seconds for the answer. |
 | `functions["app/api/studio/newsletter/issues/[id]/send/route.ts"]` | `maxDuration: 60`. Pressing Send queues the issue and then runs a first drain batch after the response (`after()`), inside the same invocation. |
 
-Notes on that block:
+**The ignore step.** Vercel runs it before every build and **skips the build when it exits 0** (exit 1
+builds).
+
+| Push | Builds |
+|---|---|
+| `main` (`VERCEL_ENV=production`) | Unless the commit changes nothing outside Markdown files and `docs/` (`git diff --quiet HEAD^ HEAD -- . ':!*.md' ':!docs'`): a docs-only push deploys nothing and runs no migration. |
+| A `release/*` branch | A preview, under the same docs-only rule. |
+| Any other branch (`feature/*`, `proof/*`, `content/*`, `translate/*`, …) | Never. CI builds and smoke-tests it, and a branch whose commits do not compile yet only made failed previews. |
+
+- **The docs-only test compares the commit with its first parent only**, so a push of several commits is
+  judged by its last one: land a code change as the last commit of its push.
+- **A branch that holds no site** (a proof branch carrying only `.github/` and `proof/`) has no
+  `vercel.json` and so no ignore step: Vercel would build it, fail with *No Next.js version detected*
+  and mail the failure. Such a branch carries a root `vercel.json` of
+  `{"git": {"deploymentEnabled": false}}`, which stops Vercel creating a deployment for it at all.
+- No branch protection or required check reads a Vercel status.
+
+**The `functions` block:**
 
 - **The keys are source paths, not URL paths.** `app/api/studio/media/[id]/replace/route.ts`, with the
   bracket segment verbatim. A key that matches nothing is accepted silently and grants nothing.
@@ -337,12 +365,13 @@ Notes on that block:
   routes get time and not memory, and why nothing here is applied with a wildcard.
 - **If your plan caps memory or duration lower than these values, the deployment is rejected** with a
   message naming the limit. That is the good failure. Lower the numbers and expect large scans to be
-  refused rather than killed — `DERIVE_MAX_BYTES` and `CHECKSUM_MAX_BYTES` in those routes already state
-  their skips on screen.
-- **Nothing else has an entry, on purpose.** `app/api/studio/reindex/route.ts` sets `maxDuration = 300`
-  in the route file itself, which Vercel honours; the purge and `logs-archive` cap their own work per
-  run (`MAX_ASSETS_PER_RUN` in the purge, `MAX_DAYS_PER_RUN`/`MAX_ROWS_PER_RUN` in `logs-archive`) so
-  the default clock is ample, and `publish` is a handful of updates; every other route is a database query. ⚠ If `logs-archive` ever starts
+  refused rather than killed — a picture above `DERIVE_MAX_BYTES` (`lib/storage/derivatives.ts`, 80 MB)
+  is kept without derivatives, and the screen says so.
+- **Nothing else has an entry, on purpose.** `app/api/studio/reindex/route.ts`, `app/api/studio/export/route.ts`
+  and `app/api/studio/files/[id]/preview/route.ts` set `maxDuration = 300` in the route file itself,
+  which Vercel honours; the purge and `logs-archive` cap their own work per run (`MAX_ASSETS_PER_RUN` in
+  the purge, `MAX_DAYS_PER_RUN`/`MAX_ROWS_PER_RUN` in `logs-archive`), so the default clock is ample;
+  every other route is a database query. ⚠ If `logs-archive` ever starts
   failing a large day on the clock rather than on its own budget, the entry it needs is `maxDuration`,
   not memory — it streams a day a page at a time and never holds more than `ROWS_PER_PART` rows.
 
@@ -359,18 +388,17 @@ Notes on that block:
 plan rejects the deploy outright with `Hobby accounts are limited to daily cron jobs` for any schedule
 that fires more than once a day, and a daily run fires somewhere inside the stated hour rather than on
 the minute. So the two jobs that have to keep time run from **Supabase Cron**: `pg_cron` jobs in the
-cxa-cms Supabase project call them every five minutes through `pg_net`, with each bearer kept in
+production Supabase project call them every five minutes through `pg_net`, with each bearer kept in
 Supabase Vault (`OPERATIONS.md` §3b). The daily entries here are their fallbacks. `ARCHITECTURE.md`
 §3.2 is the long version; what each job does is in `OPERATIONS.md` §3.
 
 - **Publishing runs from two schedules.** The `pg_cron` job `cxa-publish` sends
   `GET /api/cron/publish` with `Authorization: Bearer <CRON_SECRET>` every five minutes; the daily
-  `03:29` entry above is the fallback. It used to run from `.github/workflows/keep-warm.yml`, and
-  GitHub's best-effort scheduler left a median of 263 minutes between runs (100 runs, 2026-09-20 to
-  2026-10-08, longest 529), so a scheduled page reached the studio's status column and the search index
-  hours late; that workflow now only checks the database. ⚠ **Until the `Ops - Supabase cron` workflow
-  has run in `apply` mode, the only trigger is the daily fallback.** A rotated `CRON_SECRET` has to be
-  set on Vercel, in the repository secret, and then in Vault by running that workflow again.
+  `03:29` entry above is the fallback. GitHub's best-effort scheduler is not used for it: it left a
+  median of 263 minutes between runs, so `.github/workflows/keep-warm.yml` only checks the database.
+  ⚠ **Without the `pg_cron` jobs (the `Ops - Supabase cron` workflow's `apply`), the only trigger is the
+  daily fallback.** A rotated `CRON_SECRET` has to be set on Vercel, in the repository secret, and then
+  in Vault by running that workflow again.
 - **The newsletter drain runs from three schedules.** The `pg_cron` job `cxa-newsletter-drain` POSTs to
   `/api/cron/newsletter-drain` every five minutes with `NEWSLETTER_DRAIN_SECRET` from Vault; it is the
   one that keeps time. `.github/workflows/newsletter-drain.yml` POSTs to the same endpoint every five
@@ -546,7 +574,7 @@ duplicate — the server reads them too.
 ### 2.2 `output: "standalone"` is switched on only in the container build
 
 `next.config.ts` does not contain it. The `Dockerfile`'s builder stage renames the committed config to
-`next.config.base.ts` and writes a four-line wrapper that re-exports it with that one field added.
+`next.config.base.ts` and writes a short `next.config.ts` that re-exports it with that one field added.
 
 Written as a wrapper rather than a second config file so every security header, redirect, image host and
 experimental flag stays in force and is maintained in exactly one place. A duplicate config drifts the
@@ -614,8 +642,8 @@ any log.
 ### 2.5 Scheduling the four jobs yourself
 
 **Nothing in the container runs them.** `vercel.json`'s schedule applies to Vercel only, and there is no
-in-process timer anywhere in this codebase (deliberately — see `lib/runtime.ts`). A host crontab — and
-here there is no plan limit, so `publish` goes back on its ten-minute schedule:
+in-process timer anywhere in this codebase (deliberately — see `lib/runtime.ts`). A host crontab, with
+no plan limit to work around:
 
 ```cron
 */10 * * * *  curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://your-site.example/api/cron/publish      >/dev/null
@@ -658,7 +686,7 @@ rewrite; until one is registered, prefer one larger container to two smaller one
 |---|---|---|
 | **Rate limits** — sign-in, second factor, password links, contact form, event registration, search, suggestions, view beacon, counted downloads | **Per copy of the app.** The real limit is the configured number × however many copies are running, and a newly started copy allows a full fresh allowance. A speed bump, not a ceiling. | **Exact, with one process.** Multiplied by the replica count if you run more (§2.6). |
 | **Cold starts** | Real. After a quiet period the next request rebuilds the storage client, the JWT signing key and each sign-in provider's key set — commonly a second or two on the first sign-in of the morning. No data is affected. | None. The process stays warm; those caches are built once at start-up. |
-| **Cron** | **Split across two schedulers.** The two daily jobs are declared in `vercel.json` and run by the platform, which supplies the `Authorization` header from `CRON_SECRET`; `/api/cron/publish` runs from `.github/workflows/keep-warm.yml`, because Hobby rejects any schedule finer than daily — and GitHub runs it hours apart, not every five minutes (§1.7). | **Nothing runs any of them.** One host crontab covers all four, with the header set by hand (§2.5). |
+| **Cron** | **Split across schedulers.** All four jobs are declared once a day in `vercel.json`, and the platform supplies the `Authorization` header from `CRON_SECRET`. Hobby rejects any schedule finer than daily, so `publish` and the newsletter drain also run every five minutes from Supabase `pg_cron`, and the drain from a GitHub workflow too (§1.7). | **Nothing runs any of them.** One host crontab covers all four, with the header set by hand (§2.5). |
 | **Logs** | Per invocation, in the platform dashboard, retained for a period the plan decides. `console.warn` from the rate limiter's bucket-ceiling message and `[cron]` lines land here. Not files; not greppable across a month unless you forward them somewhere. | `docker compose logs -f app`, or whatever the daemon's logging driver is pointed at. One continuous stream, and yours to rotate. |
 | **Sticky in-memory state** | Nothing survives. Rate-limit buckets, the rebuild-in-progress guard (`__cxaReindexState`) and every `let cached…` are rebuilt per copy and lost on each cold start. Two administrators can start two index rebuilds at once. | Survives for the life of the process. The rebuild guard works; the limiter counts correctly; a restart resets both. |
 | **Database connections** | One pool **per copy**, with the number of copies changing under load. `DATABASE_URL` must be a pooler (§1.4). | One pool, one process. A direct connection is fine. |
@@ -672,15 +700,11 @@ rewrite; until one is registered, prefer one larger container to two smaller one
 
 ## 4. After either deployment
 
-```bash
-npm run check                                   # typecheck + lint + route coverage
-npm run smoke      -- https://your-site.example # screens, endpoints, refusals, lifecycle
-npm run leak-check -- https://your-site.example # nothing unpublished is publicly reachable
-```
+Sign in and open **Settings → Diagnostics**. `configurationWarnings()` reports what is missing from the
+environment; `runtimeWarnings()` reports what this platform implies.
 
-Then, in the studio: **Settings → Diagnostics**. `configurationWarnings()` reports what is missing from
-the environment; `runtimeWarnings()` reports what this platform implies. A clean panel and a clean smoke
-run together are the closest thing to proof that the deployment works.
-
-`OPERATIONS.md` §8 explains what each check proves and — the part that matters more — what each one is
-blind to.
+`smoke` and `leak-check` write rows and sign in, so they run against a build on a throwaway database,
+never against a live site: CI runs both on every push, and `OPERATIONS.md` §8 has the local commands. A
+clean panel on the deployment and a green CI run on the commit it serves are together the closest thing
+to proof that the deployment works. `OPERATIONS.md` §8 also explains what each check proves and what
+each one is blind to.

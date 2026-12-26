@@ -8,13 +8,9 @@ description: GSAP in this repo — the two jobs it owns and why, the one hook ev
 `gsap@3.15.1` and its `ScrollTrigger` plugin are installed. Together they are **~95 KB**, so they are
 loaded by a memoised dynamic `import()` and never sit in a page's bundle.
 
-> ⚠ **THIS FILE WAS REWRITTEN AGAINST THE REAL CODE.** An earlier version of it described a different
-> product — it claimed GSAP was used by one file called `frontend/components/guide/useGsapHeadline.ts`,
-> told you to gate on `useAppReducedMotion()`, to reach for factories in `guideMotion.ts`, to tear down
-> with `timeline.kill()`, and to set `will-change` on animating spans. **None of those paths exist here
-> and three of those four instructions are the opposite of this repo's rule.** Three independent
-> auditors flagged it. If anything below disagrees with `docs/CONTRACT.md` §8, §8 wins — it is the
-> project's own contract and is authoritative.
+> ⚠ If anything below disagrees with `docs/CONTRACT.md` §8, §8 wins. `useGsapHeadline.ts`,
+> `useAppReducedMotion()` and `guideMotion.ts` belong to the sibling product and do not exist here; a
+> scrubbed context is reverted, never killed (§5); and GSAP never gets a `will-change` (§7).
 
 ---
 
@@ -44,7 +40,8 @@ created.fromTo(
 One file does this: `components/sections/hero/HeroHeadline.tsx`.
 
 **Job 2 — scroll-scrubbed motion.** Parallax, a pinned rail, a line that fills as the reader descends,
-a figure that holds while its chapter passes. This is what the four narrative blocks use:
+a figure that holds while its chapter passes. This is what the four narrative blocks and the platform
+pillars use:
 
 | File | Block | Scrubs |
 |---|---|---|
@@ -52,6 +49,8 @@ a figure that holds while its chapter passes. This is what the four narrative bl
 | `components/sections/story/ParallaxStage.tsx` | PARALLAX_BANNER | layered depth on a full-bleed banner |
 | `components/sections/story/RailStage.tsx` | HORIZONTAL_RAIL | a pinned horizontal travel |
 | `components/sections/story/ProcessStage.tsx` + `components/sections/ProcessStepsSection.tsx` | PROCESS_STEPS | a stage line that fills, and stage marks |
+| `components/sections/story/CinematicScrollStage.tsx` | STORY_SCROLL, cinematic presentation (the home story) | a thread that draws itself, photograph drift |
+| `components/sections/pillars/PillarsStage.tsx` | PLATFORM_PILLARS | each panel's drawing, rewound and played by the scroll |
 
 ---
 
@@ -187,7 +186,7 @@ page then scrubs against the first page's numbers.
   rounds separately from the translate. Overrun shows as a hairline of `bg-surface-100` along one edge
   at the far end of the scrub. **More drift means a bigger overscan in `StoryPicture`/`CraftPhoto`,
   never a bigger number in the stage.**
-- **Pair every motion-only signal with a static one** (contract §1.5). The progress rail has a chapter
+- **Pair every motion-only signal with a static one** (contract §1, rule 4). The progress rail has a chapter
   count in text beside it; each chapter mark has its own number. Information must never live only in
   the motion.
 
@@ -205,8 +204,8 @@ page then scrubs against the first page's numbers.
   element for the duration of a tween and reverts it after, which *is* "set while animating, clear
   after", done by the library. **Do not add `will-change` for GSAP.**
 - **Both libraries on one element** — they each write `transform` on their own schedule and the result
-  is jitter that reads as a rendering bug. GSAP owns the headline's word spans and the narrative
-  blocks' scrubbed layers; framer owns everything else.
+  is jitter that reads as a rendering bug. GSAP owns the headline's word spans and the scrubbed
+  layers of the narrative blocks and the pillars; framer owns everything else.
 - **An unguarded `q()` result** — an empty selector match is a silent no-op.
 - **Two indicators, two geometries.** A chapter dot that ends at its own chapter while the rail beside
   it is scrubbed monotonically gives you a filled purple rail threaded through grey dots — which reads

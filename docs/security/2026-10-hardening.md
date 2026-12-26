@@ -1,7 +1,7 @@
 # Security hardening, October 2026
 
-**Status: live.** Merged to `main` as `4675432` on 2026-10-10 and deployed with it; production has run
-every fix below since then. The verification in §6 is a dated record of that branch, run under the
+**Status: live.** Merged to `main` as `e58774c` on 2026-10-10 and deployed with it; production has run
+every fix below since then, with finding 5 partly reversed by `ae15c4d` the same evening. The verification in §6 is a dated record of that branch, run under the
 Node 24 and npm 11 of the day; the project has since moved to Node 26 and npm 12.
 
 Five bugs found in the old CMS, each fixed here instead of being carried over: links beginning with
@@ -211,7 +211,7 @@ legacy scrub were withdrawn the same day. `AUDIT-PRIVACY.md` is the full account
   exact-address search uses to find the rows written between the deploy and the reversal, which carry
   only the fingerprint. `actorId` is written as before.
 
-**Restored as before 4675432.**
+**Restored as before e58774c.**
 
 - `lib/audit.ts` writes `actorEmail` (the actor's address at the time) and `ipAddress` on every row.
 - Account rows carry addresses again: `entityLabel` is the address on sign-in, sign-out and refused
@@ -232,11 +232,11 @@ assert the restored behaviour: the real email and canonical IP are stored beside
 auth routes label account rows with addresses, take-overs record both, the screens show them, and the
 search finds rows by actor email and by exact IP, including fingerprint-only rows.
 
-**Migration.** `prisma/migrations/20261010120000_audit_log_ip_hash/migration.sql` is unchanged (already
-applied): `ADD COLUMN "ipHash" TEXT` plus `CREATE INDEX audit_logs_ipHash_createdAt_idx`. Its header still
-describes the original intent; `actorEmail` and `ipAddress` were never dropped, so the reversal needed no
-migration. `prisma migrate diff` from the migrations to the schema shows only the existing
-`DROP INDEX "search_documents_title_trgm_idx"`, a hand-written expression index Prisma always proposes
+**Migration.** `prisma/migrations/20261010120000_audit_log_ip_hash/migration.sql` was left as applied:
+`ADD COLUMN "ipHash" TEXT` plus `CREATE INDEX audit_logs_ipHash_createdAt_idx`. Its header describes the
+original intent; `actorEmail` and `ipAddress` were never dropped, so the reversal needed no migration. On
+2026-10-10, `prisma migrate diff` from the migrations to the schema showed only the existing
+`DROP INDEX "search_documents_title_trgm_idx"`, a hand-written expression index Prisma 7 always proposed
 dropping (see `20260814120000_restore_search_title_trgm_index`).
 
 ---
@@ -246,8 +246,7 @@ dropping (see `20260814120000_restore_search_title_trgm_index`).
 The final run used a clean `npm ci --ignore-scripts` copy of the working tree (npm 11.17.0, Node
 24.19.0) on 2026-10-10. `prisma generate` was run, and `DATABASE_URL` pointed at a throwaway local
 Postgres (17, and 16 for the take-over field-name rerun and the final pre-commit rerun) with every
-migration applied. The Postgres was removed afterwards. The shared checkout's
-`node_modules` predates Prisma 7 and Zod 4 and cannot run the suite. Run `npm ci` there first.
+migration applied. The Postgres was removed afterwards.
 
 | Command | Result |
 |---|---|

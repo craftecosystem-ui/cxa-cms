@@ -17,6 +17,12 @@ failure through is a happy path that will be debugged in production.
 `/studio/*` and `/api/studio/*` only — which is precisely what allows the response to be a cached
 static render.
 
+The same page in another language, `/hi/about/history`, is rewritten by `next.config.ts` to
+`app/locale/[lang]/[...slug]/page.tsx` (ARCHITECTURE.md §8.1), which renders the English route in that
+language. It is cached the same way but rendered on its first request, not at build. A reader whose
+`cxa_language` cookie names a language is redirected from the English address to that one by the
+routing layer, before any page runs, so no cached page varies by cookie.
+
 ### 1.1 The cached hit, which is the ordinary case
 
 ```mermaid
@@ -29,7 +35,7 @@ sequenceDiagram
 
     B->>E: GET /about/history
     E-->>B: 200, the prerendered HTML — the app is not woken at all
-    Note over B,E: This is the whole point of `export const revalidate = 300`.<br/>25 route files carry 300 s, pages and opengraph-image alike,<br/>the gallery detail carries 600 s, robots.ts, sitemap.ts and<br/>/api/public/stats carry 3600 s.
+    Note over B,E: This is the whole point of<br/>`export const revalidate = 300`.<br/>Cached pages and their opengraph-image<br/>carry 300 s, a gallery album 600 s,<br/>robots.ts, sitemap.ts and<br/>/api/public/stats 3600 s.
     B->>E: GET the RSC payload, the JS chunks, the fonts
     B->>O: GET the image bytes from NEXT_PUBLIC_CDN_URL
     O-->>B: the derivative, never routed through the application
@@ -54,14 +60,13 @@ sequenceDiagram
     alt no row
         N->>P: findPageRedirect("about/history")
         alt a Redirect row exists
-            N-->>B: 308 (permanent) or 307 (temporary)
-            Note over N,B: The redirect table is checked BEFORE the 404, because an<br/>institutional URL is quoted in papers and syllabi written years earlier.<br/>⚠ generateMetadata must NOT call notFound() — it runs alongside the<br/>component and a 404 raised there would win, before the table is consulted.
+            N-->>B: 308 (permanent) or 307 (temporary) to /moved
+            Note over N,B: The redirect table is checked BEFORE the<br/>404, because an institutional URL is<br/>quoted in papers and syllabi written<br/>years earlier. /moved counts the visit<br/>and sends the reader on, same status.<br/>⚠ generateMetadata must NOT call<br/>notFound() — it runs alongside the<br/>component and a 404 raised there would<br/>win, before the table is consulted.
         else nothing
             N-->>B: 404, app/(site)/not-found.tsx
         end
-    else the row exists but nothing is visible
-        N-->>B: 200, "published but nothing added yet" + a way onward
-        Note over N,B: NOT a 404 — the address is correct and a citation of it is not wrong.<br/>NOT a blank frame either: an empty main between a header and a footer<br/>reads as a site that has broken (contract §1.6).
+    else the row exists but no block is visible
+        N-->>B: 404, as if there were no page
     else
         N->>P: resolveSectionData(sections)
         Note over N,P: ONE batch (Promise.all): every showcase, every<br/>named media asset, every census count. Blocks<br/>with identical criteria share a query. One<br/>`now` for the whole page, so two blocks can<br/>never disagree about what is published.
@@ -106,7 +111,7 @@ and are cached from that point on, which is slower on first visit and otherwise 
 log is where a developer will actually see it.
 
 `experimental.staticGenerationRetryCount = 1` in `next.config.ts` absorbs one transient blip. The
-build generates pages in parallel and every worker opens its own Prisma pool against one forwarded
+build generates pages in parallel and every worker opens its own database pool against one forwarded
 port; on a WSL-mirrored-networking dev box the stampede intermittently drops TCP connects, and one
 failed page aborts the whole build. A page that fails **twice** is a real defect and still fails the
 build, which is the contract.
@@ -123,8 +128,8 @@ build, which is the contract.
 
 ### 1.5 A code route always beats the catch-all
 
-`/research` is `app/(site)/research/page.tsx`, with real filtering and pagination. A `Page` row that
-claimed the slug `research` would replace a working listing with a hand-built imitation — except that
+`/projects` is `app/(site)/projects/page.tsx`, with real filtering and pagination. A `Page` row that
+claimed the slug `projects` would replace a working listing with a hand-built imitation — except that
 it cannot, because **a static segment always beats a catch-all in Next's own resolution order**.
 `RESERVED_PREFIXES` in the catch-all is defence in depth and is about the *build*:
 `generateStaticParams` must not offer a path a code route already prerenders, or two builders claim
@@ -138,21 +143,19 @@ unreachable.
 
 ### 1.6 Publishing is immediate: on-demand revalidation
 
-Until November 2026 publication reached the public site through the time window alone, so an editor
-who saved saw the change within five minutes, not at once, while the studio said "publishes your
-changes to the site immediately". Now **every successful write that a visitor could see marks the
-public site's cached pages stale, and the next request for each page renders it fresh** (a `MISS`,
-then cached again). The `revalidate` window stays as the safety net for what changes with the clock
-alone: an event passing from upcoming to past, registration closing, an announcement's start date. That
-net is stale-while-revalidate: the first visit after the window is still served the previous render and
-triggers the fresh one, so after a quiet spell one visitor sees the page as it was.
+**Every successful write that a visitor could see marks the public site's cached pages stale, and the
+next request for each page renders it fresh** (a `MISS`, then cached again). The `revalidate` window
+stays as the safety net for what changes with the clock alone: an event passing from upcoming to past,
+registration closing, an announcement's start date. That net is stale-while-revalidate: the first visit
+after the window is still served the previous render and triggers the fresh one, so after a quiet spell
+one visitor sees the page as it was.
 
 | Trigger | Where | What it refreshes |
 |---|---|---|
 | A successful `POST`/`PUT`/`PATCH`/`DELETE` under `/api/studio/` that touched something live | `route()` in `lib/api.ts` | the whole public site, `revalidatePath("/", "layout")` |
 | Saving or deleting a redirect; restoring from the recycle bin; rolling back from the audit log; saving your own profile (it is your byline) | the server actions in `app/studio/redirects`, `recycle-bin`, `audit` and `account` | the whole public site |
 | `/api/cron/publish` flipping a scheduled page or article, or correcting search flags | `app/api/cron/publish/route.ts` | the whole public site (a small gain: the window already shows a due article) |
-| A public registration for an event with a capacity | `app/api/public/events/[slug]/register` | that event's page only, so "places left" is current |
+| A public registration for an event with a capacity | `app/api/public/events/[slug]/register` | that event's English page only (`/events/<slug>`), so "places left" is current there |
 
 - **Editing a draft article or page refreshes nothing.** The studio autosaves a draft about every four
   seconds while somebody types, through the same routes that save live records. `mutateWithHistory`
@@ -170,11 +173,11 @@ triggers the fresh one, so after a quiet spell one visitor sees the page as it w
   the verdict reads as unknown. That is the safe direction and a one-off per record; the four-second
   autosave of an existing draft is the case that mattered, and it is skipped (verified end to end).
 - **Studio resources that never reach a public page are on a deny-list** (`lib/public-refresh.ts`):
-  `inquiries`, `access`, `locks`, `analytics`, `audit`, `export`, `newsletter`, `reindex`, `search`,
-  `templates`, upload tickets, draft previews, event certificates, the publication import's dry run, and
-  users' sign-in security. Not `account`: an editor's name, title and picture are the byline on their
-  articles. A resource added later is covered without anybody remembering this file, and forgetting to
-  list a private one costs only a wasted re-render.
+  `inquiries`, `access`, `locks`, `lookup`, `analytics`, `audit`, `export`, `newsletter`, `reindex`,
+  `search`, `templates`, upload tickets, draft previews, event certificates, the publication import's dry
+  run, a research area's studio contributors, and users' sign-in security. Not `account`: an editor's
+  name, title and picture are the byline on their articles. A resource added later is covered without
+  anybody remembering this file, and forgetting to list a private one costs only a wasted re-render.
 - **Why the whole site, not the record's page.** The header on every page reads the navigation and the
   people-group counts, the footer reads settings, and showcase blocks place records on any page. A
   per-record list of affected paths would be a second copy of every query on the site, and the day it
@@ -193,8 +196,8 @@ triggers the fresh one, so after a quiet spell one visitor sees the page as it w
 ## 2. A studio save
 
 The page builder autosaves. The path below is one autosave cycle for a block whose words changed,
-including the branch where the access token expired mid-edit — which is the branch that used to sign
-people out.
+including the branch where the access token expires mid-edit, which must refresh the session rather
+than sign the editor out.
 
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1","noteBkgColor":"#FAEECD","noteTextColor":"#1E1B2E","noteBorderColor":"#CD9200","actorBkg":"#F2E9FE","actorBorder":"#9148D2","actorTextColor":"#1E1B2E","actorLineColor":"#AA69E9","signalColor":"#AA69E9","signalTextColor":"#857F9E","labelBoxBkgColor":"#F2E9FE","labelBoxBorderColor":"#9148D2","labelTextColor":"#1E1B2E","loopTextColor":"#857F9E","activationBkgColor":"#E7D5FE","activationBorderColor":"#9148D2","sequenceNumberColor":"#FFFFFF","transitionColor":"#AA69E9","transitionLabelColor":"#857F9E","stateLabelColor":"#1E1B2E","stateBkg":"#F2E9FE","compositeBackground":"#F9F5FF","compositeTitleBackground":"#F2E9FE","attributeBackgroundColorOdd":"#FFFFFF","attributeBackgroundColorEven":"#F9F5FF","relationColor":"#AA69E9","relationLabelBackground":"#F9F5FF","relationLabelColor":"#1E1B2E"}}}%%
@@ -293,7 +296,7 @@ flowchart LR
     client["Client: lib/permissions.ts predicate<br/>hides the control entirely — never renders it disabled"]
     page["Server Component: requireStudioCapability()<br/>→ forbidden() → app/studio/forbidden.tsx, a real 403"]
     handler["Route handler: requireCapability()<br/>→ ApiError 403 → JSON"]
-    client -.->|"contract §7: the SAME predicate, both sides"| handler
+    client -.->|"contract §1.7: the SAME predicate, both sides"| handler
     page --> handler
 ```
 

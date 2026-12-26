@@ -17,23 +17,26 @@ account, and no session is issued, until the address appears on the access list.
 
 **Studio → Studio access**, master administrator only.
 
-Adding somebody is adding their email address. Nothing else lets them in: not a password they were
-given, not a Google account at the right domain, not an old invitation. Removing them is revoking the
-grant.
+An entry is one email address, or a whole domain written with its leading `@` (`@iitkgp.ac.in`), which
+admits every address there. An exact address is consulted first and its answer is final, so one person
+at a listed domain can still be revoked. Nothing else lets anybody in: not a password they were given,
+not an old invitation. Removing somebody is revoking their entry.
 
-Each entry records the role their account is created with on first sign-in, who added them, why, and
-whether the grant has ever been used. **An unused grant from eight months ago is the most useful thing
+Each entry records the role their account is created with on first sign-in, the sign-in methods it
+allows (empty means any configured one; "Google only" means a password is not a second door), who added
+it, why, and whether it has ever been used. **An unused grant from eight months ago is the most useful thing
 on that screen** — an access list nobody can prune is one that only ever grows.
 
 A few rules the screen enforces, and says so:
 
 - **Revoking a grant does not sign the person out.** Their session lives until it expires; the screen
   offers to revoke their sessions at the same time.
-- **You cannot revoke your own grant**, and you cannot remove the last master administrator's — both
-  checked inside the transaction, because an outer check races two concurrent requests and leaves an
-  installation nobody can ever add anybody to.
-- **Revoking is a flag, not a delete**, so the record of who was once allowed in survives. Deleting a
-  grant is a separate, deliberately harder action.
+- **You cannot revoke or delete your own entry**, and the last master-administrator entry cannot be
+  revoked, deleted or lowered to another role. Both are checked inside the transaction, with those rows
+  locked, because an outer check races two concurrent requests and leaves an installation nobody can
+  ever add anybody to.
+- **Revoking is a flag, not a delete**, so the record of who was once allowed in survives. Deleting an
+  entry is a separate, deliberately harder action: the screen asks for the address to be typed.
 
 ### Why master administrator, and not administrator
 
@@ -131,7 +134,12 @@ An administrator can *disable* somebody's second factor as an account-recovery m
 *read* one: the secret is encrypted at rest with a key derived from `JWT_SECRET`, and no endpoint
 returns it.
 
-Provider sign-in refuses an account that has a second factor, because a provider does not ask for the code. For that reason the studio will not switch a second factor on for an account that has no password. If an account created through a provider already has one, an administrator issues it a password link, and it signs in with the address, password and code.
+Setup on **Studio → Account** shows a QR code, drawn on the server, beside the typed setup key.
+
+Provider sign-in refuses an account that has a second factor, because a provider does not ask for the
+code. So the studio will not switch a second factor on for an account with no password. An account
+created through a provider that already has one is sent a password link by an administrator, and signs
+in with its address, password and code.
 
 ---
 
@@ -162,13 +170,14 @@ On **Studio → Users → Help them back in**, an administrator can **Make a pas
 it on) or, when email is set up, **Email them a password link** to the account's own address — same
 permission, same link, and if the email cannot be sent the screen says so and nothing changes.
 
-The two-step verification setup on **Studio → Account** shows a QR code, drawn on the server, beside the
-typed setup key.
+---
 
 ## If you are locked out
 
-The seed creates the first master administrator and its access grant together, and backfills a grant
-for every account that already existed — so an upgrade cannot lock an institution out of its own CMS.
+The seed creates the first master administrator and its access entry together, and backfills an entry
+for every account that already existed, so an upgrade cannot lock an institution out of its own CMS. An
+installation with no active master administrator gets one: the seed promotes the administrator named in
+`SEED_ADMIN_EMAIL`, or one whose entry says master administrator, and says so in its output.
 
 ```bash
 # Docker
@@ -178,5 +187,11 @@ docker compose run --rm migrate
 npm run seed
 ```
 
-It is idempotent: an existing account is never given a new password, and an existing grant is never
-overwritten.
+It is idempotent: an existing account is never given a new password, and an existing entry is never
+overwritten or reinstated. To create or promote a named master administrator from a shell instead:
+
+```bash
+ADMIN_PASSWORD='…' npx tsx scripts/dev/grant-master-admin.ts someone@example.com "Their Name"
+```
+
+Leave out `ADMIN_PASSWORD` for an account that signs in only through a provider.

@@ -1,50 +1,51 @@
 ---
 name: field-repo-frontend
-description: The definitive Design Prototype Workshop web reference — tokens, theming, the dynamic-island nav, the motion vocabulary, the scroll-linked walkthrough, the numbered dot→card reveal, every UI primitive, form/screen/data conventions, Android-parity rules, and an index of traps that have already shipped as bugs. Load before ANY frontend UI work in this repo.
+description: The frontend reference of the sibling product, the Design Prototype Workshop, kept for its shared design language — tokens, theming, motion, primitives and an index of traps. Its screens, nav, permissions and Android rules do not apply here. docs/CONTRACT.md is this repository's contract and wins wherever the two differ; read it first.
 ---
 
 # Design Prototype Workshop — frontend reference
 
 > ## ⚠ READ THIS BOX FIRST — THIS FILE IS ABOUT A DIFFERENT REPOSITORY
 >
-> This document is the frontend reference for the **Design Prototype Workshop**
-> (`D:\Portal_Development_Designer`) — a product with a Python backend, an Android app, an
-> authenticated `(protected)` route group and a `frontend/` root. **It was copied into this
-> repository's `skills/` folder and never adapted.** cxa-portal is a public Next.js site plus a
-> `/studio` CMS, with a Prisma/PostgreSQL backend, no Android app and no auth-gated guide.
+> This is the frontend reference of the **Design Prototype Workshop** (`D:\Portal_Development_Designer`):
+> a product with a Python backend, an Android app, an authenticated `(protected)` route group and a
+> `frontend/` root. It was copied here and not adapted. This repository is the public site of the Centre
+> of Excellence for Unified AI-Enabled Craft Ecosystem Platform plus a `/studio` CMS: Next.js and
+> Prisma 8 on PostgreSQL, no Android app, no guide walkthrough.
 >
-> **`docs/CONTRACT.md` is this project's own contract and is the authority.** Where the two disagree,
-> `docs/CONTRACT.md` wins. Three independent motion auditors flagged this file, `skills/motion` and
-> `skills/gsap` for describing paths that do not resolve here; the other two have since been rewritten
-> against the real code and are safe. **This one has not been rewritten**, because most of it documents
-> another product's screens and a rewrite would be invention rather than reading.
+> **`docs/CONTRACT.md` is the authority here.** Where the two disagree, it wins. `skills/motion` and
+> `skills/gsap` describe this repository's own code; this file does not.
 >
-> **What still applies** — the parts that are a shared *design language* rather than a description of
-> that product's screens: §1's non-negotiables 1, 2, 5, 8 and 10; §2's rule that faces are local
-> variable woff2 loaded by `next/font/local` and never Google-hosted; the token ladders
-> (`ink-*` / `line-200` / `surface-*` / `bg-0` / `card`, inverting under `data-theme="dark"`); the
-> purple-700 `oklch(0.47 0.198 305)` single-action-colour rule; the z-index ladder in §6.4; the
-> "state truncation on screen" rule; and §17's trap index read as a checklist of *classes* of bug.
+> **What still applies** — the shared design language, not the screens:
+>
+> - §1's non-negotiables 2, 5, 8 and 10, and 1 with one exception: here a primary button on a dark
+>   band of the public site is filled with the gold gradient (CONTRACT §1).
+> - §2: faces are local variable woff2 loaded by `next/font/local`, never Google-hosted.
+> - The themed token ladders (`ink-*` / `line-200` / `surface-*` / `bg-0` / `card`, inverting under
+>   `data-theme="dark"`) and purple-700 `oklch(0.47 0.198 305)` as the action colour.
+> - Having a z-index ladder at all. Its rungs differ: use CONTRACT §6, not §6.4 (here docks and the
+>   nav scrim are 48, cards 45, and the gutter variable is `--scroll-gutter`).
+> - The "state truncation on screen" rule, and §17's trap index read as a checklist of *classes* of bug.
 >
 > **What does NOT apply** — anything naming `frontend/`, `backend/app/core/deps.py`, the Android app,
 > Android wording parity, `app/(protected)/`, the guide walkthrough, `DynamicIslandNav`,
 > `navbar-menu.tsx`, `PageHeader`'s single back control, or the `e2e/*.spec.ts` assertions. None of
 > those files exist here.
 >
-> **Vocabulary map — the names in this file that are wrong for this repo:**
+> **Vocabulary map — the names in this file that are wrong here:**
 >
-> | This file says | In cxa-portal it is |
+> | This file says | Here it is |
 > |---|---|
-> | `useAppReducedMotion()`, `useHeroReducedMotion()` | `useReducedMotionPreference()` — `components/motion/useReducedMotionPreference.ts`. One hook, not two. Plus `prefersLessMotionNow()` in `components/motion/gsap/runtime.ts` for the synchronous first-render read. |
+> | `useAppReducedMotion()`, `useHeroReducedMotion()` | `useReducedMotionPreference()` in `components/motion/useReducedMotionPreference.ts`, one hook, plus `prefersLessMotionNow()` in `components/motion/gsap/runtime.ts` for the synchronous first-render read. |
 > | `components/guide/guideMotion.ts`, `springy()`, `layoutSpring()` | `components/motion/variants.ts` (`staggerParent`, `riseItem`, `slideItem`, `fadeItem`, `scaleIn`, `swapVariants`, `press`) and `components/motion/constants.ts` (`SPRING_PRESS`, `SPRING_LAYOUT`, …). |
-> | `frontend/components/guide/useGsapHeadline.ts` as GSAP's only consumer | GSAP owns **two** things through `components/motion/gsap/useGsapScope.ts` — the headline's overlapping timeline and the four narrative blocks' scrubbed motion. See `skills/gsap`. |
-> | `frontend/tailwind.config.ts`, `frontend/app/globals.css`, `frontend/fonts/` | `app/globals.css` (its `@theme` block is the Tailwind 4 configuration; there is no `tailwind.config.ts`), `fonts/` at the repository root. Type slots are declared in `lib/typography/fonts.ts`. |
-> | §2's two faces (Inter + Jakarta) | Still the defaults, but the family set is much larger now and `lib/typography/fonts.ts` is the register. ⚠ **An OFL face's licence must travel with it** — see `/credits`. |
-> | "protected page" / "inside the app" | `/studio`. "Public pages" ≈ the `(site)` route group. |
-> | Prisma `Decimal` arriving as a JSON string | Still true and still worth reading — this repo uses Prisma too. |
+> | `frontend/components/guide/useGsapHeadline.ts` as GSAP's only consumer | GSAP owns **two** things through `components/motion/gsap/useGsapScope.ts`: the hero headline's overlapping timeline, and the scrubbed motion of the four narrative blocks and the platform pillars. See `skills/gsap`. |
+> | `frontend/tailwind.config.ts`, `frontend/app/globals.css`, `frontend/fonts/` | `app/globals.css` (its `@theme` block is the Tailwind 4 configuration; there is no `tailwind.config.ts`) and `fonts/` at the repository root. Faces are registered in `lib/typography/fonts.ts`. |
+> | §2's two faces (Inter + Jakarta) | Still the defaults, Jakarta first; the family set is larger and `lib/typography/fonts.ts` is the register. ⚠ **An OFL face's licence must travel with it**: the texts are in `fonts/licences/` (CONTRACT §2). |
+> | "protected page" / "inside the app" | `/studio`. "Public pages" are the `(site)` route group and its languages under `app/locale/[lang]`. |
+> | Prisma `Decimal` arriving as a JSON string | Still true; nothing in this schema uses `Decimal`. |
 >
-> ⚠ **One rule in §8 is inverted for this repo and matters.** On `(site)` routes reduced motion changes
-> **durations, never the `initial` state** — the preference reads `false` during SSR and the first client
+> ⚠ **One rule in §8 is inverted here and matters.** On `(site)` routes reduced motion changes
+> **durations, never the `initial` state**: the preference reads `false` during SSR and the first client
 > render by design, so a branching `initial` flashes. Inside `/studio`, where nothing is prerendered for
 > an anonymous reader, branching `initial` is fine. Do not copy either pattern across the boundary.
 
@@ -54,7 +55,7 @@ project's code. Where a rule looks odd, the reason follows it — those reasons 
 that shipped once.
 
 **Sources of truth, in this order** *(as written for the Workshop repo — see the box above for the
-cxa-portal equivalents)*. `frontend/tailwind.config.ts` + `frontend/app/globals.css` own the
+equivalents here)*. `frontend/tailwind.config.ts` + `frontend/app/globals.css` own the
 visual language. **Android owns wording and information architecture**
 (`D:\Portal_Development_Designer\android`). The backend owns permissions
 (`backend/app/core/deps.py`); the frontend mirrors them and never invents one.

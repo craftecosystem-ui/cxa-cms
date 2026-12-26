@@ -5,7 +5,7 @@ description: Declarative animation in this repo — the one reduced-motion hook 
 
 # Motion (framer-motion v15) — the declarative half
 
-`framer-motion@15.0.2` is installed and **is** Motion — the library was renamed to `motion` at v12 and
+`framer-motion` 15 is installed and **is** Motion — the library was renamed to `motion` at v12 and
 `framer-motion` remains a published alias of the same code. **Do not add the `motion` package
 alongside it**: two copies of one library means two `MotionConfig` contexts, two reduced-motion
 subscriptions and layout animations that fight. Import from `framer-motion`, which is what every file
@@ -14,12 +14,9 @@ here already does.
 GSAP is installed too and owns exactly two things — an overlapping timeline and scroll-scrubbed motion.
 See the `gsap` skill. **Framer owns everything else, including every entrance.**
 
-> ⚠ **THIS FILE WAS REWRITTEN AGAINST THE REAL CODE.** An earlier version described a different product:
-> it told you to import `useAppReducedMotion` from `@/components/guide/useAppReducedMotion`, to use
-> factories called `springy()`/`layoutSpring()` from `components/guide/guideMotion.ts`, and to set
-> `will-change` on animating spans. **`components/guide/` does not exist here**, and the `will-change`
-> advice is the opposite of this repo's rule. Three independent auditors flagged it. If anything below
-> disagrees with `docs/CONTRACT.md` §8, §8 wins.
+> ⚠ If anything below disagrees with `docs/CONTRACT.md` §8, §8 wins. `useAppReducedMotion`,
+> `springy()`/`layoutSpring()` and `components/guide/` belong to the sibling product and do not exist
+> here, and a permanent `will-change` is the opposite of this repository's rule (§8 below).
 
 ---
 
@@ -142,8 +139,9 @@ stays at `opacity: 0` for ever.** `Reveal` now measures the achievable ratio and
 Never raise `amount` on a tall section without doing that arithmetic.
 
 `RevealNoScriptRescue` is the companion: `Reveal` genuinely does start hidden, so a reader with no
-JavaScript needs the opacity restored. Written **without `!important`**, so a real animation's inline
-styles always win and the rescue only applies where nothing will animate.
+JavaScript needs the opacity restored. Its rule is `!important`, the one declaration that beats framer's
+inline `opacity: 0`, and it sits in a `<noscript>`, so it applies only where scripting is off and nothing
+will animate. `AnimatedList` ships the same rescue from inside each row.
 
 ---
 
@@ -162,8 +160,8 @@ styles always win and the rescue only applies where nothing will animate.
 
 ## 7. Scroll: Lenis, and where it must not go
 
-`components/motion/SmoothScroll.tsx` owns Lenis (`lenis@1.3.30`) and exports `subscribeToLenis` and
-`scrollToElement`.
+`components/motion/SmoothScroll.tsx` owns Lenis (`lenis` 1.3) and exports `subscribeToLenis`,
+`scrollToElement` and `navClearance`.
 
 - **Lenis is mounted on `(site)` routes only.** A CMS that scrolls with inertia feels broken when you
   are trying to hit a row, so it must never be mounted inside `/studio`.
@@ -204,7 +202,7 @@ styles always win and the rescue only applies where nothing will animate.
 - **Motion on a value a screen reader announces** — animate the container; never re-render the text in
   pieces, or the accessible name changes mid-animation. `CountUp` is the one animation applied to factual
   content, and a statistic is more authoritative standing still.
-- **Motion as the only carrier of information** (contract §1.5). Every motion-only signal needs a static
+- **Motion as the only carrier of information** (contract §1, rule 4). Every motion-only signal needs a static
   twin: the switch's "On"/"Off" word, the progress bar's track colour, the toast's icon and tone word.
 - **An animation that keeps running when nobody is there.** Observe with `useInView` and pin the target at
   its resting value with `{ duration: 0 }` — deliberately the same shape as the `reduce` branch, so "no

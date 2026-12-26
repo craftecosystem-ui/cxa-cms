@@ -1,126 +1,28 @@
 # Outstanding work
 
-**Everything listed under *Open* directly below is outstanding**, each entry dated. Every other item previously listed here has been built, fixed and verified against a running
-application with a real PostgreSQL database — most recently against one carrying the full
-demonstration corpus, which is the first time these checks have run over a site with content on it.
-*(This paragraph opened "Nothing is outstanding." until 2026-10-09, when both entries below were
-recorded against the deployment as it stood that day. Each says what closes it; move it out of
-*Open* in the same change that does.)*
-
-This file is kept rather than deleted because the *shape* of what went wrong is worth remembering, and
-because the checks that now guard each class of defect only make sense once you know what they were
-written to catch.
+What is still open, each item dated and saying what closes it; then the defects that shaped the
+checks, and the limits those checks still have. Move an item out of *Open* in the same change that
+closes it.
 
 ---
 
 ## Open
 
-### Content an editor should look at — opened 2026-11-23
+### Content translations still arriving — opened 2026-12-26
 
-A crawl of the live site on 2026-11-23 (113 URLs, 1,785 internal links, 91 images) found the technical
-basics sound: `robots.txt` allows every public path and advertises the sitemap, all sitemap URLs answer
-200 with self-referencing canonicals, nothing public is `noindex` by mistake, there are no broken links
-and no redirect chains (http→https and a trailing slash are one 308 each). The code-side findings were
-fixed the same day (the sitemap's invented `lastmod` dates, `/about`'s missing `BreadcrumbList`, the
-Centre described as a `Person` author, fallback alt text, thin descriptions, over-long titles).
+The interface is translated in all 22 languages (`PENDING_KEYS` in `lib/i18n/pending-keys.ts` is
+empty). Stored content is translated by release step 3.15 (`OPERATIONS.md` §12) from the tables in
+`scripts/translate-content-2026-12-24.ts`, and two parts are not there yet:
 
-**The data fixes were applied the same day by `scripts/fix-content-2026-11-23.ts`**, which records each
-old and new value in the script and in the audit log: alt text on all 21 album pictures and covers
-(written by looking at each one), the second workshop's address (the venue on its flyer), "Prof." spacing
-on seven names, the file-name and double-space titles, the two workshop reports' shared description (each
-now has a one-line abstract), the report and album that shared a title, and the album that shared its
-event's description. The programme's name is now spelled **"Shristi O Anusandhan"** in every title, as on
-all three of the Centre's posters; record bodies and URLs still carry the older spellings.
+- **The words written on 26 December**: the seventeen project briefs, the corrected Toolkit Workshops
+  summary and the new covers' descriptions (steps 3.13 and 3.14). No language has them, so they show in
+  English, marked `lang="en"`.
+- **Ten languages' remaining content.** Assamese, Bodo, Dogri, Konkani, Maithili, Manipuri, Nepali,
+  Odia, Sanskrit and Santali hold the menus, the page titles and the About and Privacy pages; the rest
+  of their content shows in English.
 
-**Google Search Console is set up** (2026-11-23). The URL-prefix property `https://aicraft.iitkgp.ac.in/`
-is verified by the file `public/google402295109736833a.html` — **delete it and the property loses its
-verification**. Its owners are the owner's Google account and the service account
-`search-console@cxa-craftecosystem-1.iam.gserviceaccount.com` in the `cxa-craftecosystem-1` Google Cloud
-project, which the owner's account can act as (`roles/iam.serviceAccountTokenCreator`) to use the Search
-Console API from `gcloud` without a browser sign-in. The sitemap is submitted there.
-
-**`scripts/fix-content-2026-12-24.ts` settles three of the four editor items once it is run** (preview
-first, then `--apply`; it records each old and new value in the script and in the audit log, and a second
-run does nothing):
-
-- **The FAQ block on About is switched on**, after each answer was read against the live site on
-  2026-12-24. The answer on *Shristi O Anusandhan* is dropped (it says all three workshops were held; the
-  site announces the third only in the future tense, and now lists a fourth), and the contact answer loses
-  "the links are under Contact in the site's menu", which is not true. Expect little from it in search:
-  Google has shown FAQ rich results only for well-known government and health sites since August 2023.
-- **Four pictures leave their album.** The third workshop's poster leaves the first workshop's album;
-  `Picture11.jpg` leaves the second workshop's album (the first already holds it); `Picture14.png` (the
-  white box) and `Picture6.jpg` (a repeat of `Picture5.png`'s right half) leave the first workshop's
-  album, which keeps ten. Nothing is deleted from the media library.
-- **"The 4th Toolkit Workshop" loses the subtitle "Upcoming event".**
-
-Still open, for the owner:
-
-1. **A third-workshop album.** None exists, so the poster now belongs to no album; it is still the cover
-   of the third workshop's article. Create the album, with the workshop's photographs, to give it a home.
-2. **Pictures worth replacing.** In the first workshop's album, `Picture4`, `Picture7`, `Picture8`,
-   `Picture9`, `Picture11`, `Picture12` and `Picture13` are 280–320 px wide (`12` and `13` blurred and
-   dark), and `Picture5.png` and `Picture10.png` are collages cut from a document. Higher-resolution
-   originals would serve the album's lightbox far better; the originals of the removed `Picture6` and
-   `Picture14` are wanted too.
-3. **The fourth workshop's own words.** Its summary and body still say it "is scheduled to take place in
-   November 2026" on a "yet-to-be-specified craft tradition", and its dates have passed. Either it took
-   place (write what happened) or the dates need changing.
-
-### Performance: what was measured and deliberately left — opened 2026-11-23
-
-The November 2026 performance pass shipped: zod off every public page (~30% less JavaScript), draft
-articles and pages no longer refreshing the cache, each page downloading only its own blocks' code (with
-a client-side navigation fetching them together), the stitched edges' mask as one cached file, and the
-story bead's lookup table. These were measured and NOT done, each for a stated reason, so nobody has to
-measure them again:
-
-1. **framer-motion's `LazyMotion`.** Same library, same behaviour, but the header's layout animation
-   needs the `domMax` feature bundle, so loading features up front saves only ~5–10 KB; loading them
-   later would delay entrance animations, which is a visible change. Left as it is.
-2. **The RSC payload.** 177 KB uncompressed on the homepage, 37% of the HTML, and it is the React tree
-   itself — 723 `className` strings and the element structure hydration needs. No oversized data rides
-   in it (blur placeholders 0.5 KB, image keys 0.9 KB, JSON-LD 2.7 KB), so there is nothing to trim
-   without changing the markup.
-3. **Cold starts on the remaining dynamic routes** (the listings, studio, APIs): Vercel's Fluid
-   compute, the platform's answer to them, is already on for the project (`resourceConfig.fluid`,
-   checked 2026-11-23). Nothing further on the application side.
-4. **The seven listings still render per request** (news, events, publications, projects, gallery,
-   craft explorer, search: 0.28–0.35 s to first byte, cold starts up to 2.4 s, against ~0.15–0.2 s for
-   a cached page). They read their filters from the query string, which makes a page dynamic. A split
-   was built and REVERTED before shipping: the bare URL as a static page, with filtered URLs rewritten to
-   a per-request twin route. An adversarial review found two visible regressions. `FilterBar` reads
-   `useSearchParams()` inside Suspense, so the prerendered page carried its "Loading filters…" skeleton
-   instead of the controls, and /search lost its search box without JavaScript. And the twin is a
-   different route tree, so moving from the bare view to a filtered one remounted the page and threw
-   focus out of the search box mid-typing.
-
-   **The `cacheComponents` migration was then considered and DECLINED by the owner (2026-11-23)**, on
-   these measurements, so do not re-propose it without new ones. Warm, from India, seven requests each
-   (median time to first byte): the listings 288–327 ms, cached pages (/, /about, /people) 242–252 ms. The
-   whole gap is ~70 ms, most of it the function running at all rather than the database. Cache
-   Components (Partial Prerendering) can only remove it by sending the page's static frame first and
-   STREAMING the query-dependent results in after it, behind a Suspense fallback. Next's own streaming
-   guide says so (`node_modules/next/dist/docs/01-app/02-guides/streaming.md`, "Bots and crawlers": "visitors … receive the
-   prerendered shell immediately, and dynamic content streams in as it resolves"). That is a visible
-   placeholder where there is none today. The results arrive no sooner, and without JavaScript the
-   streamed part stays hidden. Keeping the listings looking exactly as they do means keeping them
-   rendered per request, and the migration then buys only what caching their data would. The
-   migration's size, for the record (Next's guide,
-   `node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`):
-   - the flag fails the build on 189 files exporting `dynamic` (127 API routes, 52 studio pages,
-     10 public pages);
-   - also on 32 files exporting `revalidate`, and on 1 exporting `dynamicParams`;
-   - 13 public pages read `searchParams`;
-   - about 60 server-side files on the public render path call `new Date()`, `Date.now()` or
-     `Math.random()`, which fail a prerender outright.
-
-   Revisit only if the listings grow slow in a way people notice.
-5. **Per-page targeting of the cache refresh** (refreshing only the pages a record appears on, as the
-   KalaVigyan frontend does). Not worth it at this size: every page's header reads shared data and blocks
-   can show any collection, so most publishes touch most pages anyway, and a hand-kept map of which page
-   shows what is exactly what would one day miss an edit. Revisit if the site grows to thousands of pages
-   or renders become expensive; the decision lives in one function (`refreshPublicSite`).
+Clears it: each language's tables merged to `main`, and step 3.15 run again on production, which adds
+only what is new.
 
 ### A research area's "At a glance" card is read out of its description — opened 2026-12-25
 
@@ -135,8 +37,8 @@ content script, and the parser removed.
 
 ### A project's lead is read from its team's roles — opened 2026-12-25
 
-The redesigned project card and details card name a lead. No column says who leads, and the roles the
-data lane writes describe the work ("Toolkit work and reports"), not a rank. So the lead is the first
+The redesigned project card and details card name a lead. No column says who leads, and the roles
+`scripts/content-2026-12-25-research-network.ts` writes describe the work ("Toolkit work and reports"), not a rank. So the lead is the first
 team member whose role starts with "Principal investigator", "Lead", "Project lead", "Lead
 investigator" or "PI", never a co-investigator (`lib/projects/lead.ts`); when no role says so, both
 cards leave the lead out. Today that is every project. It waited for the same reason as the card above:
@@ -146,51 +48,22 @@ removed.
 
 ### Prisma 7's CLI stays for one command — opened 2026-12-25
 
-The site runs on Prisma 8 (`@prisma/orm-postgres` 8.0.1; `prisma/contract.prisma` is the schema). What is
-left of Prisma 7 is its CLI, `@prisma/prisma7` 7.10.1, for `prisma7 migrate deploy` alone, with
-`prisma/migrations`, the stub `prisma/schema.prisma` and `prisma7.config.ts` (docs/DEPLOYMENT.md §1.3).
-`scripts/ops/migrate-database.ts` runs it on a database Prisma 8 has not signed: production once, at its
-handover (docs/OPERATIONS.md §12), and every new one, CI's included, which comes up from that SQL history,
-is signed at the baseline's contract (`migrations/app/20261224T2333_baseline`, `9324a551…`) and is then
-taken to the current contract by `prisma db migrate`, through every Prisma 8 migration planned since.
-Two overrides exist for exact versions inside it: `effect`
-3.x for `@prisma/config` 7.10.1, and `mysql2` 3.27.0 (GHSA-f763-mv98-7rv9), which Prisma 8's CLI also
-pulls. Prisma 7 receives fixes until mid-2028.
+The site runs on Prisma 8 (`@prisma/orm-postgres` 8.0.1; `prisma/contract.prisma` is the schema), and
+production was signed and migrated by the handover on 2026-12-25 (`OPERATIONS.md` §12). What is left of
+Prisma 7 is its CLI, `@prisma/prisma7` 7.10.1, for `prisma7 migrate deploy` alone, with
+`prisma/migrations`, the stub `prisma/schema.prisma` and `prisma7.config.ts` (`DEPLOYMENT.md` §1.3).
+`scripts/ops/migrate-database.ts` still runs it on every new database, CI's included: it comes up from
+that SQL history, is signed at the baseline's contract (`migrations/app/20261224T2333_baseline`,
+`9324a551…`) and is then taken to the current contract by `prisma db migrate`. Two overrides exist for
+versions inside it: `effect` 3.x for `@prisma/config` 7.10.1, and `mysql2` 3.27.0 (GHSA-f763-mv98-7rv9),
+which Prisma 8's CLI also pulls. Prisma 7 receives fixes until mid-2028.
 
-Signing at the baseline rather than at the emitted contract is what let the first planned migration
-(`20261225T0405_craft_family`) land: Prisma 7's history ends at the baseline's schema, which `prisma db
-sign` at a newer contract refuses. The rest is the end state, after production is signed: bring a new
-database up from Prisma 8's migrations alone. Move what the contract cannot express (the `pg_trgm`
-extension, the full-text and trigram search indexes) into a Prisma 8 migration of its own, then retire
-`@prisma/prisma7`, `prisma/migrations`, the stub and both overrides. `scripts/ops/roll-back-handover.ts`
-(with its `REVERSIBLE` list) and the rehearsal's previous-release check go with them, since there is
-then no Prisma 7 release to go back to. It needs a rehearsal that proves a new database built that way
-matches production's structure.
-
-### Newsletter delivery and scheduled publishing — one workflow run finishes them
-
-Newsletter mail goes out through Amazon SES (`lib/newsletter/mailer-ses.ts`): the four transactional
-messages inline, and issues composed in Studio → Newsletter issues through the outbox drain
-(`DEPLOYMENT.md` §1.7, §1.9). Two of the three items this entry used to list are closed:
-
-- ~~Subscribe the feedback webhook to the SNS topic~~ **Closed.** Checked 2026-11-04 (read-only
-  `aws sns list-subscriptions-by-topic`): `ses-feedback` has a confirmed HTTPS subscription to
-  `https://aicraft.iitkgp.ac.in/api/public/newsletter/ses-feedback`, so bounces and complaints reach the
-  studio.
-- ~~Send from a domain the Centre controls~~ **Closed 2026-10-16.** `aicraft.iitkgp.ac.in` is a verified
-  SES domain identity with Easy DKIM and a custom MAIL FROM, aligned with the institute's DMARC policy.
-  Production sends the newsletter as `newsletter@aicraft.iitkgp.ac.in` and password links as
-  `studio@aicraft.iitkgp.ac.in` (`DEPLOYMENT.md` §1.9).
-
-Decided 2026-12-24: **the drain's and the publish cron's five-minute triggers are Supabase `pg_cron`
-jobs** (`OPERATIONS.md` §3b). The drain keeps GitHub's schedule and its daily `vercel.json` run as
-fallbacks; publishing keeps a daily `vercel.json` run (03:29 UTC), and its step in `keep-warm.yml`,
-which GitHub ran a median of 263 minutes apart, is gone. Both are live once the `Ops - Supabase cron`
-workflow has run in `apply` mode (run `check` first). Until then a scheduled issue goes out at the first
-GitHub drain after its time, which on GitHub's record can be hours, or at 03:53 UTC, and a scheduled
-page moves to PUBLISHED in the studio and the search index at 03:29 UTC. Public pages compare
-`publishAt` and `unpublishAt` with the clock on every read, so nothing goes live early or stays up
-late meanwhile; only the studio, search and the cached pages lag.
+Clears it: bring a new database up from Prisma 8's migrations alone. Move what the contract cannot
+express (the `pg_trgm` extension, the full-text and trigram search indexes) into a Prisma 8 migration of
+its own, then retire `@prisma/prisma7`, `prisma/migrations`, the stub and both overrides, with
+`scripts/ops/roll-back-handover.ts` (and its `REVERSIBLE` list) and the rehearsal's previous-release
+check, since there is then no Prisma 7 release to go back to. It needs a rehearsal that proves a new
+database built that way matches production's structure.
 
 ### Personal data the Privacy page discloses but the code does not yet limit — opened 2026-12-25
 
@@ -200,7 +73,7 @@ next-release work. When one closes, change the page's words in the same release 
 of *Open*.
 
 1. **Newsletter "erase" keeps the data.** Studio → Subscribers → Erase (`eraseSubscriber`,
-   `app/studio/subscribers/page.tsx`) only sets `deletedAt`. The address, `emailKey`, `ipAddress`,
+   `app/studio/subscribers/page.tsx`) only sets `deletedAt` and clears the confirmation link. The address, `emailKey`, `ipAddress`,
    `userAgent` and the consent record stay on the row, and `newsletter_deliveries` keeps `emailKey`.
    Unsubscribed and never-confirmed rows are kept with no limit. Clears it: an erase that clears the
    personal columns, keeping at most the keyed `emailKey` that stops a later import adding the address
@@ -218,8 +91,7 @@ of *Open*.
    (`docs/AUDIT-PRIVACY.md`, 2026-10-10: real addresses kept and shown). Clears it: that decision for rows
    about members of the public, then either labels without the address for public submissions (the
    newsletter sign-up already writes no audit entry) or a redaction of those fields after a set period,
-   applied to the archive as well. `AUDIT-PRIVACY.md` §4 mentions a "90-day retention purge" of
-   `access_logs`; no such purge exists (item 4).
+   applied to the archive as well.
 4. **The request log and its archive never expire.** No `access_logs` row is ever deleted:
    `ACCESS_LOG_RETENTION_DAYS` (default 180, floor 90 from the hosting undertaking, `lib/env.ts`) only
    bounds the archiver's scan, and the S3 copies under `files/logs/` have no expiry rule (`OPERATIONS.md`
@@ -290,8 +162,8 @@ before `notFound()` can set it. Every missing person, project, publication, arti
 craft was a **soft-404**: 404 content under a success status. Search engines index those; broken-link
 monitoring detects nothing.
 
-**Fixed** by scoping the only `loading.tsx` to `search/`, the one segment with no `notFound()` beneath
-it. **Now** contract §13a, and `smoke` asserts nine missing-record URLs return a real 404.
+**Fixed** by removing it; there is no `loading.tsx` under `app/(site)/` now. **Now** contract §13a,
+and `smoke` asserts that missing-record URLs return a real 404.
 
 ### 4. Draft content could have leaked to the public site
 
@@ -508,10 +380,9 @@ static content, since every image on this site reserves its space before it load
 
 ### 13. The repo's own skill files described a different repository — and were named as authoritative
 
-Three independent motion auditors, working from separate file lists and unaware of each other, each ended
-their report with the same unprompted note: **`skills/motion/SKILL.md` and `skills/gsap/SKILL.md` instruct
-the reader to import from paths that do not exist here.** One put it plainly — *"an agent that followed
-those skill files literally would import a hook that does not resolve."*
+Three independent motion reviews, working from separate file lists, each ended with the same note:
+**`skills/motion/SKILL.md` and `skills/gsap/SKILL.md` instruct the reader to import from paths that do
+not exist here.** A reader who followed them literally would import a hook that does not resolve.
 
 They were right, and it was worse than a stale path:
 
@@ -526,25 +397,24 @@ They were right, and it was worse than a stale path:
 
 **Why nothing caught it.** A skill file is prose. `tsc` does not read it, `eslint` does not lint it, and
 no test imports it — so a document can name a hook that has never existed in this repository and stay
-green for ever. Its only consumer is the next person or agent to read it, and by then the damage is an
+green for ever. Its only consumer is the next person to read it, and by then the damage is an
 import that does not resolve, or worse, one that does: `will-change` is valid CSS and a reviewer who
 trusts the contract would have waved it through.
 
-**It was actively dangerous rather than merely wrong.** `.build-state.md` — the file the hail-mary cron
-reads to restart a killed build — pointed every resuming agent at these two files as "the animation
-rules". So the repository was instructing its own agents to violate its own contract.
+**It was actively dangerous rather than merely wrong.** The build's resume notes pointed every reader
+at these two files as "the animation rules", so the repository was instructing its own builders to
+violate its own contract.
 
-**Fixed** by rewriting both against the real code, with `docs/CONTRACT.md` §8 as the authority, and
-carrying a banner that names what the old version claimed so a reader with the stale copy in mind is
-corrected rather than merely contradicted. `skills/field-repo-frontend/SKILL.md` is a third case: it is
-1591 lines of a *different* product's frontend reference (`D:\Portal_Development_Designer`) whose token
-ladders and trap index genuinely do apply here while its screens, nav, permissions and Android-parity
-rules do not. Rewriting it would be invention rather than reading, so it gained a banner that separates
-the two halves and a vocabulary map — and `.build-state.md` now points at `docs/CONTRACT.md` first.
+**Fixed** by rewriting both against the real code, with `docs/CONTRACT.md` §8 as the authority, each
+opening with a short list of what not to do. `skills/field-repo-frontend/SKILL.md` is a third case: it is
+a *different* product's frontend reference whose token ladders and trap index do apply here while its
+screens, nav, permissions and Android-parity rules do not. Rewriting it would be invention rather than
+reading, so it carries a banner that separates the two halves and a vocabulary map, and points at
+`docs/CONTRACT.md` first.
 
 ⚠ **The general lesson, which applies to every `.md` in this repository:** prose is unverified by
-construction, so a document's age is not evidence of its truth. The three that were checked were checked
-only because an auditor happened to read code and doc side by side. Nothing schedules that.
+construction, so a document's age is not evidence of its truth. Only reading code and document side by
+side finds this, and nothing schedules it.
 
 ### 14. Twenty-two font binaries shipped with no licence text and no copyright notice
 
@@ -580,10 +450,10 @@ roster, so a one-face run cannot leave eleven licences to rot — the same disci
 already applied to the manifest.
 
 **And turned into an assertion**, which is the part that matters: `scripts/font-check.ts` (`npm run
-font-check`, now part of `npm run check`) makes 261 offline assertions — every declared file exists,
+font-check`, part of `npm run check`) asserts offline that every declared file exists,
 matches its recorded byte count and SHA-256, and carries the `wOF2` signature; every face's licence text
 ships, is not truncated, and names the licence it claims; nothing on disk is undeclared and no licence
-is orphaned; `TYPE_LIBRARY_BYTES` agrees with the sum; and every face is declared in `app/layout.tsx`
+is orphaned; `TYPE_LIBRARY_BYTES` agrees with the sum; and every face is declared in `app/root-document.tsx`
 and keyed in the `@theme` block of `app/globals.css`, because a face missing from either renders as a silent fallback.
 
 ⚠ **Proven to discriminate before being trusted**, per defect class 11: removing one licence names that
@@ -592,9 +462,9 @@ an undeclared font appearing in `fonts/` fails. All three restore to PASS. A `ch
 the run if the manifest ever empties, because every loop in the script is vacuously true over an empty
 roster.
 
-**Two corrections I made along the way, both the same mistake.** `RosterEntry` carries `family`,
+**Two corrections made while writing it, both the same mistake.** `RosterEntry` carries `family`,
 `licence` and `upstream` **only** on its `origin: "bundled"` arm — for the ten fetched faces those come
-from the API later in the run. My first version read them off the entry, so it printed `undefined` for
+from the API later in the run. The first version read them off the entry, so it printed `undefined` for
 ten families and silently defaulted its licence check to OFL instead of identifying anything. The
 licence is now read **out of the document**, which is stronger than trusting a field, and the family and
 upstream come from the manifest. The second was in `copyrightNotice()`: a scan for a line beginning
@@ -637,7 +507,7 @@ combination nothing in this repository currently automates.
 
 **Now guarded.** `scripts/theme-check.ts` (`npm run theme-check`, part of `npm run check`) fails the run
 if a background built from an inverting token appears in the same class string as `text-white` or
-`text-black`. 485 files, ~2400 class literals, offline, milliseconds.
+`text-black`. Offline, in milliseconds.
 
 Two things make it trustworthy rather than decorative:
 
@@ -676,9 +546,6 @@ These are honest gaps, stated so nobody mistakes a green suite for a proof.
   whose method is supplied in another file; guessing GET produced eight false positives. `smoke` covers
   the endpoints it exercises — its `STUDIO_GET_ENDPOINTS` list is what actually closes this for a real
   path — so a new endpoint of this shape should be added to it.
-  *(This caveat used to name `/api/studio/media/duplicates`, which has had a route file of its own for
-  some time and is on `smoke`'s list; naming a live, covered route made the limit read as a live defect.
-  These admissions are only worth keeping while they are exact.)*
 - **`route-check` reads literals**, so a path assembled entirely from a variable is invisible to it.
 - **`leak-check` writes its search index rows itself**, because `lib/search/index.ts` is `server-only` and
   cannot be imported into a plain Node script. It uses the product's own `isLive()` for the published
@@ -713,8 +580,3 @@ These are honest gaps, stated so nobody mistakes a green suite for a proof.
   also says nothing about contrast RATIOS: two theme-stable colours can still be unreadable together.
   **Nothing in this repository measures contrast**, in either theme. That is the largest remaining hole
   in the visual gates and it wants a real axe-core or computed-style pass over both themes.
-
-## One manual step after any deploy that changes `searchUrlFor`
-
-Public URLs are **stored** on each `SearchDocument` row, so a change to how they are built does not reach
-rows already written. Run *Rebuild index* in Studio → Settings, or `POST /api/studio/reindex`.
