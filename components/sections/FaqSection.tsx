@@ -26,13 +26,15 @@
  * invalid structured data and gets the whole block ignored, so a half-written entry is drawn on the
  * page and left out of the graph rather than taking the rest of the questions down with it.
  *
- * ⚠ THE HEADING IS STRUCTURALLY REQUIRED HERE AND IS THEREFORE ALWAYS RENDERED. `Accordion` wraps every
- * question's trigger in an `<h3>` (components/ui/Accordion.tsx), so a block with no `<h2>` of its own
+ * ⚠ THE HEADING IS STRUCTURALLY REQUIRED HERE AND IS THEREFORE ALWAYS RENDERED. `FaqList` wraps every
+ * question's trigger in an `<h3>` (components/sections/faq/FaqList.tsx), so a block with no `<h2>` of its own
  * takes the page from `<h1>` straight to `<h3>`: a level missing from the outline a screen-reader user
  * navigates by (contract §11). The heading is also the only thing that NAMES the set of questions —
  * without it the accordion is a run of unrelated triggers with nothing saying what they have in common.
  * A heading an editor cleared is taken OFF SCREEN rather than invented; see the comment on it below.
  */
+
+import "@/components/sections/faq/faq.css";
 
 import type { PageSection } from "@/lib/models";
 
@@ -43,6 +45,23 @@ import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { FaqSectionData } from "@/lib/sections/schema";
 import { serializeJsonLd } from "@/lib/seo";
+import { slugify } from "@/lib/utils";
+
+/**
+ * Each question's anchor, so `/about#who-leads-the-centre` opens it. Made from the question, and
+ * numbered when two questions slug alike or when the question has no Latin letters to slug from (a
+ * Hindi or Bengali page), so every id on the block is present, unique and in the server markup.
+ */
+function questionIds(questions: readonly string[]): string[] {
+  const taken = new Set<string>();
+  return questions.map((question, index) => {
+    const base = slugify(question) || `question-${index + 1}`;
+    let id = base;
+    for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+    taken.add(id);
+    return id;
+  });
+}
 
 export interface FaqSectionProps {
   /** The block's language: the page's when the block is translated, English otherwise. */
@@ -53,8 +72,10 @@ export interface FaqSectionProps {
 
 export function FaqSection({ data, section, locale = DEFAULT_LOCALE }: FaqSectionProps) {
   // A question with no wording cannot be a trigger — there would be nothing to press or announce.
-  const items = data.items.filter((item) => item.question.length > 0);
-  if (items.length === 0) return null;
+  const asked = data.items.filter((item) => item.question.length > 0);
+  if (asked.length === 0) return null;
+  const ids = questionIds(asked.map((item) => item.question));
+  const items = asked.map((item, index) => ({ ...item, id: ids[index] ?? `question-${index + 1}` }));
 
   const answered = items.filter((item) => item.answer.length > 0);
 
@@ -83,7 +104,13 @@ export function FaqSection({ data, section, locale = DEFAULT_LOCALE }: FaqSectio
         />
       ) : null}
 
-      <div className="shell-narrow">
+      {/*
+        The page's content column, not the narrow measure: the owner asked for the questions to span the
+        page so they are easier to read (27 December 2026). The answers keep their own line length in
+        faq.css, and a wide screen sets the questions in two columns. `faq-wrap` is the hook a skinned
+        page uses to put the column on its own grid (`aboutSkin` does, for `.ds-wrap`).
+      */}
+      <div className="shell faq-wrap">
         {/*
           The heading and the questions rise together, as one block: they are one thought, and the
           JSON-LD above stays outside so a crawler is never asked to read a `<script>` out of an
@@ -106,7 +133,7 @@ export function FaqSection({ data, section, locale = DEFAULT_LOCALE }: FaqSectio
             className={showsHeader ? "mb-10" : undefined}
           />
 
-          <FaqList items={items} allowMultipleOpen={data.allowMultipleOpen} />
+          <FaqList items={items} allowMultipleOpen={data.allowMultipleOpen} locale={locale} />
         </Reveal>
       </div>
     </section>

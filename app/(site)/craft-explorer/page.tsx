@@ -9,7 +9,7 @@ import {
   type ModelAccessor,
   type ModelCallbackTools
 } from "@prisma/orm-postgres/orm-client";
-import { Compass, Search, SearchX, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, Compass, Search, SearchX, X } from "lucide-react";
 
 import { CraftExplorerPanes, type CraftRowData } from "@/components/site/CraftMap";
 import { CraftPinMap, type MapCraft } from "@/components/site/ds/CraftPinMap";
@@ -19,7 +19,7 @@ import { ListToolbar, type ToolbarGroup } from "@/components/site/ds/ListToolbar
 import { StageHero } from "@/components/site/ds/NightStage";
 import { Pager } from "@/components/site/ds/Pager";
 import { liveStatusWhere } from "@/lib/content";
-import { CRAFT_FAMILY_SLUGS, craftFamilyName, isCraftFamily } from "@/lib/craft-family";
+import { CRAFT_FAMILY_SLUGS, craftFamilyName, isCraftFamily, kalaVigyanCategoryHref } from "@/lib/craft-family";
 import { db } from "@/lib/db";
 import { listSources, loadTranslations, recordSources, translateList, translateRecord } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
@@ -564,16 +564,40 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
     lang: lang("craftExplorer.atlas.craft")
   };
 
+  // A family with no craft on this site yet is read on KalaVigyan, so its filter leads there rather
+  // than to "no crafts match". Only when the family itself is empty here: a family with crafts that
+  // another filter narrows to nothing keeps the ordinary message below.
+  const elsewhere = query.family && !familyCounts.has(query.family) ? kalaVigyanCategoryHref(query.family) : null;
+  const elsewhereName = elsewhere ? craftFamilyName(t.family, query.family) : null;
+  const clearHref = queryHref(explorerHref, { ...query, q: "", family: "", region: "", school: "", material: [], technique: [], from: "", to: "" });
   const empty =
     matched === 0 ? (
-      filtering ? (
+      elsewhere && elsewhereName ? (
+        <EmptyNote
+          icon={BookOpen}
+          title={fill(messages.craft.science.title, { name: elsewhereName.title })}
+          titleLang={lang("craft.science.title")}
+          text={<span lang={lang("craft.science.text")}>{messages.craft.science.text}</span>}
+          action={
+            <div className="ds-btn-row is-center">
+              <a className="ds-btn is-pri" href={elsewhere} rel="noopener">
+                {messages.craft.science.name}
+                <ArrowUpRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
+              </a>
+              <Link className="ds-btn is-gho" href={clearHref} lang={lang("craftExplorer.noMatch.action")}>
+                {t.noMatch.action}
+              </Link>
+            </div>
+          }
+        />
+      ) : filtering ? (
         <EmptyNote
           icon={SearchX}
           title={t.noMatch.title}
           titleLang={lang("craftExplorer.noMatch.title")}
           text={<span lang={lang("craftExplorer.noMatch.description")}>{t.noMatch.description}</span>}
           action={
-            <Link className="ds-btn is-gho" href={queryHref(explorerHref, { ...query, q: "", family: "", region: "", school: "", material: [], technique: [], from: "", to: "" })} lang={lang("craftExplorer.noMatch.action")}>
+            <Link className="ds-btn is-gho" href={clearHref} lang={lang("craftExplorer.noMatch.action")}>
               {t.noMatch.action}
             </Link>
           }
