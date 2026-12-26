@@ -2097,76 +2097,6 @@ const ENTRIES: readonly Entry[] = [
   ],
   // ── Events: titles, summaries and descriptions ─────────────────────────────
   [
-    "Bamboo & Cane Craft and Hand Block Printing (Shristi O Anusandhan)",
-    "बाँस और बेंत शिल्प तथा हस्त ठप्पा छपाई (सृष्टि ओ अनुसंधान)",
-    "বাঁশ ও বেতের কারুশিল্প এবং হাতে ব্লক ছাপাই (সৃষ্টি ও অনুসন্ধান)"
-  ],
-  [
-    "The Second Craft Toolkit Workshop at IIT Kharagpur brought together 16 artisans from diverse bamboo, cane, and hand-block printing traditions. It documented traditional tools, materials, techniques, and knowledge through demonstrations, interviews, and digital records, while promoting innovation, sustainability, knowledge exchange, and future craft development.",
-    "आईआईटी खड़गपुर में हुई दूसरी शिल्प टूलकिट कार्यशाला बाँस, बेंत और हस्त ठप्पा छपाई की विविध परंपराओं के 16 कारीगरों को एक साथ लाई। इसने प्रदर्शनों, साक्षात्कारों और डिजिटल अभिलेखों के माध्यम से पारंपरिक उपकरणों, सामग्रियों, तकनीकों और ज्ञान का प्रलेखन किया, और साथ ही नवाचार, स्थिरता, ज्ञान के आदान-प्रदान और शिल्प के भावी विकास को बढ़ावा दिया।",
-    "আইআইটি খড়্গপুরে দ্বিতীয় কারুশিল্প টুলকিট কর্মশালা বাঁশ, বেত ও হাতে ব্লক ছাপাইয়ের নানা ঐতিহ্যের 16 জন কারিগরকে একত্র করেছিল। হাতে-কলমে প্রদর্শন, সাক্ষাৎকার ও ডিজিটাল নথির মাধ্যমে এটি প্রথাগত সরঞ্জাম, উপকরণ, কৌশল ও জ্ঞান নথিভুক্ত করে, এবং একই সঙ্গে উদ্ভাবন, স্থিতিশীলতা, জ্ঞানের আদানপ্রদান ও কারুশিল্পের ভবিষ্যৎ বিকাশকে এগিয়ে নিয়ে যায়।"
-  ],
-  [
-    "The Second Craft Toolkit Workshop on Bamboo and Cane Craft and Hand Block Printing was organised under Shristi O Anusandhan from 17 to 27 June 2026 at IIT Kharagpur. It was conducted under the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform in collaboration with the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India.",
-    "बाँस और बेंत शिल्प तथा हस्त ठप्पा छपाई पर दूसरी शिल्प टूलकिट कार्यशाला सृष्टि ओ अनुसंधान के अंतर्गत 17 से 27 जून 2026 तक आईआईटी खड़गपुर में आयोजित की गई। इसका संचालन Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform के अंतर्गत, विकास आयुक्त (हस्तशिल्प) कार्यालय, वस्त्र मंत्रालय, भारत सरकार के सहयोग से किया गया।",
-    "বাঁশ ও বেতের কারুশিল্প এবং হাতে ব্লক ছাপাই নিয়ে দ্বিতীয় কারুশিল্প টুলকিট কর্মশালার আয়োজন করা হয় সৃষ্টি ও অনুসন্ধানের অধীনে, 17 থেকে 27 জুন 2026 পর্যন্ত, আইআইটি খড়্গপুরে। উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়, বস্ত্র মন্ত্রক, ভারত সরকারের সহযোগিতায় এটি পরিচালিত হয় Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform-এর অধীনে।"
-  ],
-  [
-    "The workshop brought together 16 artisans from Rajasthan, Gujarat, Andhra Pradesh, Uttar Pradesh, Uttarakhand, and Jammu and Kashmir. They represented several traditions, including Bagru printing, Sanganeri printing, Dabu printing, Kalamkari, Ajrakh, cane craft, bamboo craft, and Ringal craft.",
-    "कार्यशाला राजस्थान, गुजरात, आंध्र प्रदेश, उत्तर प्रदेश, उत्तराखंड तथा जम्मू और कश्मीर के 16 कारीगरों को एक साथ लाई। वे कई परंपराओं का प्रतिनिधित्व करते थे, जिनमें बगरू छपाई, सांगानेरी छपाई, दाबू छपाई, कलमकारी, अजरख, बेंत शिल्प, बाँस शिल्प और रिंगाल शिल्प शामिल थीं।",
-    "কর্মশালাটি রাজস্থান, গুজরাত, অন্ধ্রপ্রদেশ, উত্তরপ্রদেশ, উত্তরাখণ্ড এবং জম্মু ও কাশ্মীরের 16 জন কারিগরকে একত্র করেছিল। তাঁরা বেশ কয়েকটি ঐতিহ্যের প্রতিনিধিত্ব করেন, যার মধ্যে আছে বাগ্রু ছাপাই, সাঙ্গানেরি ছাপাই, দাবু ছাপাই, কলমকারি, আজরখ, বেতের কারুশিল্প, বাঁশের কারুশিল্প ও রিঙ্গাল কারুশিল্প।"
-  ],
-  [
-    "The main purpose of the workshop was to document traditional craft knowledge directly from artisans. Particular attention was given to their tools, raw materials, production processes, inherited skills, cultural practices, and everyday challenges.",
-    "कार्यशाला का मुख्य उद्देश्य पारंपरिक शिल्प-ज्ञान का सीधे कारीगरों से प्रलेखन करना था। उनके उपकरणों, कच्चे माल, उत्पादन प्रक्रियाओं, विरासत में मिले कौशलों, सांस्कृतिक परिपाटियों और रोज़मर्रा की चुनौतियों पर विशेष ध्यान दिया गया।",
-    "কর্মশালার মূল উদ্দেশ্য ছিল কারিগরদের কাছ থেকে সরাসরি প্রথাগত কারুজ্ঞান নথিভুক্ত করা। বিশেষ মনোযোগ দেওয়া হয় তাঁদের সরঞ্জাম, কাঁচামাল, উৎপাদন-প্রক্রিয়া, উত্তরাধিকারসূত্রে পাওয়া দক্ষতা, সাংস্কৃতিক রীতি ও দৈনন্দিন সমস্যার ওপর।"
-  ],
-  [
-    "During the morning sessions, designers and researchers interacted individually with the artisans. These discussions helped the team understand each artisan’s background, working methods, material knowledge, tool requirements, and possibilities for product improvement.",
-    "सुबह के सत्रों में डिज़ाइनरों और शोधकर्ताओं ने कारीगरों से एक-एक करके बातचीत की। इन चर्चाओं से दल को हर कारीगर की पृष्ठभूमि, काम करने की विधियों, सामग्री-संबंधी ज्ञान, उपकरणों की आवश्यकताओं और उत्पाद में सुधार की संभावनाओं को समझने में मदद मिली।",
-    "সকালের অধিবেশনগুলিতে ডিজাইনার ও গবেষকেরা প্রত্যেক কারিগরের সঙ্গে আলাদাভাবে মতবিনিময় করেন। এই আলোচনাগুলি দলটিকে প্রত্যেক কারিগরের পটভূমি, কাজের পদ্ধতি, উপকরণ-জ্ঞান, সরঞ্জামের প্রয়োজন এবং পণ্যের উন্নতির সম্ভাবনা বুঝতে সাহায্য করে।"
-  ],
-  [
-    "The artisans also demonstrated their craft processes. Photographs, videos, audio recordings, interviews, and field notes were collected to document the different stages of production and the practical knowledge involved in each craft.",
-    "कारीगरों ने अपनी शिल्प-प्रक्रियाओं का प्रदर्शन भी किया। उत्पादन के विभिन्न चरणों और हर शिल्प में निहित व्यावहारिक ज्ञान का प्रलेखन करने के लिए तस्वीरें, वीडियो, ऑडियो रिकॉर्डिंग, साक्षात्कार और क्षेत्र-टिप्पणियाँ एकत्र की गईं।",
-    "কারিগরেরা তাঁদের কারুশিল্পের প্রক্রিয়াও হাতে-কলমে দেখান। উৎপাদনের বিভিন্ন ধাপ এবং প্রতিটি কারুশিল্পে জড়িত ব্যবহারিক জ্ঞান নথিভুক্ত করতে আলোকচিত্র, ভিডিও, অডিও রেকর্ডিং, সাক্ষাৎকার ও ক্ষেত্রসমীক্ষার নোট সংগ্রহ করা হয়।"
-  ],
-  [
-    "In hand block printing, the workshop documented fabric preparation, dye preparation, block printing, drying, washing, colour fixing, and finishing. The artisans demonstrated how precision, pressure, colour distribution, and block alignment influence the quality of the printed fabric.",
-    "हस्त ठप्पा छपाई में कार्यशाला ने कपड़े की तैयारी, रंग की तैयारी, ठप्पा छपाई, सुखाने, धुलाई, रंग पक्का करने और परिष्करण का प्रलेखन किया। कारीगरों ने दिखाया कि सटीकता, दबाव, रंग का वितरण और ठप्पों का संरेखण छपे हुए कपड़े की गुणवत्ता को कैसे प्रभावित करते हैं।",
-    "হাতে ব্লক ছাপাইয়ের ক্ষেত্রে কর্মশালাটি নথিভুক্ত করে কাপড় প্রস্তুত করা, রং প্রস্তুত করা, ব্লক দিয়ে ছাপা, শুকানো, ধোয়া, রঙের স্থায়ীকরণ ও চূড়ান্ত পরিমার্জন। কারিগরেরা হাতে-কলমে দেখান, নিখুঁততা, চাপ, রঙের বণ্টন ও ব্লকের সারিবদ্ধতা কীভাবে ছাপা কাপড়ের গুণমানকে প্রভাবিত করে।"
-  ],
-  [
-    "For bamboo and cane crafts, the documentation covered material selection, cutting, cleaning, splitting, sizing, treatment, weaving, shaping, assembly, polishing, and finishing. The discussions highlighted how artisans use experience-based knowledge to select appropriate materials and produce strong, functional, and attractive objects.",
-    "बाँस और बेंत शिल्पों के लिए प्रलेखन में सामग्री का चयन, कटाई, सफ़ाई, चिराई, नाप में काटना, उपचार, बुनाई, आकार देना, जोड़ना, चमकाना और परिष्करण शामिल थे। चर्चाओं में यह उभरकर आया कि कारीगर उपयुक्त सामग्रियाँ चुनने और मज़बूत, उपयोगी और आकर्षक वस्तुएँ बनाने के लिए अनुभव पर आधारित ज्ञान का कैसे उपयोग करते हैं।",
-    "বাঁশ ও বেতের কারুশিল্পের ক্ষেত্রে নথিভুক্তির মধ্যে ছিল উপকরণ বাছাই, কাটা, পরিষ্কার করা, চেরা, মাপমতো কাটা, শোধন, বোনা, আকার দেওয়া, জোড়া লাগানো, পালিশ ও চূড়ান্ত পরিমার্জন। আলোচনায় উঠে আসে, কারিগরেরা কীভাবে অভিজ্ঞতালব্ধ জ্ঞান কাজে লাগিয়ে উপযুক্ত উপকরণ বাছেন এবং মজবুত, ব্যবহারিক ও আকর্ষণীয় জিনিস তৈরি করেন।"
-  ],
-  [
-    "The afternoon sessions encouraged collective interaction among artisans, designers, experts, researchers, and project members. These discussions explored design development, improved tools, sustainability, innovation, market opportunities, and the future development of traditional crafts.",
-    "दोपहर के सत्रों ने कारीगरों, डिज़ाइनरों, विशेषज्ञों, शोधकर्ताओं और परियोजना सदस्यों के बीच सामूहिक संवाद को प्रोत्साहित किया। इन चर्चाओं में डिज़ाइन विकास, बेहतर उपकरणों, स्थिरता, नवाचार, बाज़ार के अवसरों और पारंपरिक शिल्पों के भावी विकास की पड़ताल की गई।",
-    "বিকেলের অধিবেশনগুলিতে কারিগর, ডিজাইনার, বিশেষজ্ঞ, গবেষক ও প্রকল্পের সদস্যদের মধ্যে সম্মিলিত মতবিনিময়কে উৎসাহ দেওয়া হয়। এই আলোচনাগুলিতে খতিয়ে দেখা হয় ডিজাইনের বিকাশ, উন্নত সরঞ্জাম, স্থিতিশীলতা, উদ্ভাবন, বাজারের সুযোগ এবং প্রথাগত কারুশিল্পের ভবিষ্যৎ বিকাশ।"
-  ],
-  [
-    "A public exhibition was organised during the final three evenings of the workshop. Artisans displayed their products and conducted live demonstrations, allowing campus residents and outside visitors to interact with them and understand the technical and cultural value of handmade products.",
-    "कार्यशाला की अंतिम तीन शामों में एक सार्वजनिक प्रदर्शनी आयोजित की गई। कारीगरों ने अपने उत्पाद प्रदर्शित किए और प्रत्यक्ष प्रदर्शन किए, जिससे परिसर के निवासी और बाहर से आए आगंतुक उनसे बातचीत कर सके और हाथ से बने उत्पादों का तकनीकी और सांस्कृतिक मूल्य समझ सके।",
-    "কর্মশালার শেষ তিন সন্ধ্যায় একটি সর্বজনীন প্রদর্শনীর আয়োজন করা হয়। কারিগরেরা তাঁদের পণ্য সাজিয়ে দেখান এবং হাতে-কলমে প্রদর্শন করেন, ফলে ক্যাম্পাসের বাসিন্দা ও বাইরের দর্শনার্থীরা তাঁদের সঙ্গে মতবিনিময় করতে এবং হাতে তৈরি পণ্যের কারিগরি ও সাংস্কৃতিক মূল্য বুঝতে পারেন।"
-  ],
-  [
-    "One of the workshop’s major achievements was the development and use of the Field Repository App. The app made it possible to systematically collect, categorise, and store artisan profiles, interviews, photographs, process videos, audio recordings, tools, materials, products, and field observations.",
-    "कार्यशाला की प्रमुख उपलब्धियों में से एक थी क्षेत्र-अभिलेख भंडार ऐप का विकास और उपयोग। इस ऐप से कारीगरों की प्रोफ़ाइलों, साक्षात्कारों, तस्वीरों, प्रक्रिया-वीडियो, ऑडियो रिकॉर्डिंग, उपकरणों, सामग्रियों, उत्पादों और क्षेत्रीय अवलोकनों को व्यवस्थित ढंग से एकत्र करना, वर्गीकृत करना और सहेजना संभव हुआ।",
-    "কর্মশালার অন্যতম বড় সাফল্য ছিল ক্ষেত্রসমীক্ষার নথিভান্ডার অ্যাপের উন্নয়ন ও ব্যবহার। এই অ্যাপের সাহায্যে কারিগরদের প্রোফাইল, সাক্ষাৎকার, আলোকচিত্র, প্রক্রিয়ার ভিডিও, অডিও রেকর্ডিং, সরঞ্জাম, উপকরণ, পণ্য ও ক্ষেত্র-পর্যবেক্ষণ সুশৃঙ্খলভাবে সংগ্রহ, শ্রেণিবদ্ধ ও জমা রাখা সম্ভব হয়।"
-  ],
-  [
-    "The workshop resulted in a detailed craft toolkit report and a structured digital collection of craft-related information. It also strengthened knowledge exchange among artisans, designers, researchers, experts, and members of the public.",
-    "कार्यशाला के परिणामस्वरूप एक विस्तृत शिल्प टूलकिट रिपोर्ट और शिल्प-संबंधी जानकारी का एक संरचित डिजिटल संग्रह तैयार हुआ। इसने कारीगरों, डिज़ाइनरों, शोधकर्ताओं, विशेषज्ञों और आम लोगों के बीच ज्ञान के आदान-प्रदान को भी मज़बूत किया।",
-    "কর্মশালা থেকে তৈরি হয় কারুশিল্প টুলকিটের একটি বিস্তারিত প্রতিবেদন এবং কারুশিল্প-সংক্রান্ত তথ্যের একটি কাঠামোবদ্ধ ডিজিটাল সংগ্রহ। কারিগর, ডিজাইনার, গবেষক, বিশেষজ্ঞ ও সাধারণ মানুষের মধ্যে জ্ঞানের আদানপ্রদানকেও এটি জোরদার করে।"
-  ],
-  [
-    "Overall, the workshop demonstrated that traditional crafts are not merely finished products. They represent interconnected systems of technical skill, cultural memory, material knowledge, ecological understanding, and community practice. The collected information will support future research, craft preservation, innovation, education, and the sustainable development of artisan communities.",
-    "कुल मिलाकर, कार्यशाला ने दिखाया कि पारंपरिक शिल्प केवल तैयार उत्पाद नहीं हैं। वे तकनीकी कौशल, सांस्कृतिक स्मृति, सामग्री-संबंधी ज्ञान, पारिस्थितिक समझ और सामुदायिक परिपाटी की परस्पर जुड़ी प्रणालियों का प्रतिनिधित्व करते हैं। एकत्र की गई जानकारी भावी अनुसंधान, शिल्प संरक्षण, नवाचार, शिक्षा और कारीगर समुदायों के सतत विकास में सहायक होगी।",
-    "সব মিলিয়ে, কর্মশালাটি দেখিয়েছে যে প্রথাগত কারুশিল্প কেবল তৈরি পণ্য নয়। এগুলি কারিগরি দক্ষতা, সাংস্কৃতিক স্মৃতি, উপকরণ-জ্ঞান, বাস্তুসংস্থানগত উপলব্ধি ও সম্প্রদায়ের চর্চার পরস্পরযুক্ত ব্যবস্থা। সংগৃহীত তথ্য ভবিষ্যতের গবেষণা, কারুশিল্প সংরক্ষণ, উদ্ভাবন, শিক্ষা এবং কারিগর সম্প্রদায়ের স্থিতিশীল উন্নয়নে সহায়তা করবে।"
-  ],
-  [
     "The 3rd Toolkit Workshop under Shristi O Anusandhan, on the mud-based craft traditions of India, was held from 14 to 23 September 2026 at IIT Kharagpur. It brought together 15 artisans from four states, whose tools, materials and processes the Centre documented.",
     "भारत की मिट्टी-आधारित शिल्प परंपराओं पर सृष्टि ओ अनुसंधान के अंतर्गत 3री टूलकिट कार्यशाला 14 से 23 सितंबर 2026 तक आईआईटी खड़गपुर में आयोजित हुई। यह कार्यशाला चार राज्यों के 15 कारीगरों को एक साथ लाई, जिनके उपकरणों, सामग्रियों और प्रक्रियाओं का केंद्र ने प्रलेखन किया।",
     "ভারতের মাটিভিত্তিক কারুশিল্পের ঐতিহ্য নিয়ে সৃষ্টি ও অনুসন্ধানের অধীনে 3য় টুলকিট কর্মশালা অনুষ্ঠিত হয় 14 থেকে 23 সেপ্টেম্বর 2026 পর্যন্ত, আইআইটি খড়্গপুরে। এটি চারটি রাজ্যের 15 জন কারিগরকে একত্র করেছিল, যাঁদের সরঞ্জাম, উপকরণ ও প্রক্রিয়া কেন্দ্র নথিভুক্ত করেছে।"
@@ -4780,11 +4710,6 @@ const ENTRIES: readonly Entry[] = [
     "নকশাদার গালিচার ওপর গাদাগাদি করে রাখা খোদাই করা পাথরের শিল্পকর্ম: গোলাপি পাথরের একটি গণেশ, ধূসর ছোট ছোট মূর্তি, কালো পেয়ালা ও একটি ফুলদানি, একটি খল-নুড়ি ও একটি ধূসর শিবলিঙ্গ"
   ],
   [
-    "The Kutch Ajrakh page of KalaVigyan: the heading and a short answer beside a photograph of two people holding up a large block-printed Ajrakh cloth",
-    "KalaVigyan का कच्छ का अजरख पृष्ठ: शीर्षक और एक संक्षिप्त उत्तर, एक तस्वीर के बगल में, जिसमें दो लोग ठप्पे से छपा अजरख का एक बड़ा कपड़ा ऊपर उठाए हैं",
-    "KalaVigyan-এর কচ্ছের আজরখের পাতা: শিরোনাম ও একটি সংক্ষিপ্ত উত্তর, পাশে ব্লকে ছাপা একটি বড় আজরখ কাপড় তুলে ধরা দুজন মানুষের আলোকচিত্র"
-  ],
-  [
     "A painting made by the generator in the Mughal manner: a court musician plays a veena before the emperor in a marble pavilion while two boys look on",
     "मुग़ल शैली में जनरेटर द्वारा बनाया गया एक चित्र: संगमरमर के एक मंडप में सम्राट के सामने एक दरबारी संगीतकार का वीणा-वादन, जिसे दो लड़के देख रहे हैं",
     "মুঘল রীতিতে জেনারেটরের আঁকা একটি ছবি: মার্বেলের মণ্ডপে সম্রাটের সামনে দরবারের এক সংগীতশিল্পী বীণা বাজাচ্ছেন, আর দুটি ছেলে তাকিয়ে দেখছে"
@@ -4958,11 +4883,6 @@ const ENTRIES: readonly Entry[] = [
     "The [Odishan Patta Chitra Composer](https://odishan-patta-chitra-composer-v53.vercel.app/), now at version 5.3, composes an Odisha Pattachitra from a motif library, border sets and layers, and exports it as PNG, SVG or PDF. The [Pottery Shape Maker](https://pottery-shape-maker-v32.vercel.app/), at version 3.2, draws vessel forms for about 17 Indian pottery traditions, each with its region, technique and sources. The Patta border generator, the Craft Design Grammar Engine, builds Pattachitra borders from the rules of the tradition's visual grammar, and the team has also built an Odishan sculpture maker. The composer and the shape maker are open to all, and the project is active.",
     "[ओडिशा पट्टचित्र कंपोज़र](https://odishan-patta-chitra-composer-v53.vercel.app/), जो अब संस्करण 5.3 पर है, अलंकरण-चिह्नों के एक पुस्तकालय, किनारियों के सेटों और परतों से ओडिशा का एक पट्टचित्र रचता है, और उसे पीएनजी, एसवीजी या पीडीएफ़ के रूप में निर्यात करता है। [मिट्टी के बर्तनों का आकृति-निर्माता](https://pottery-shape-maker-v32.vercel.app/), जो संस्करण 3.2 पर है, मिट्टी के बर्तनों की लगभग 17 भारतीय परंपराओं के लिए पात्रों की आकृतियाँ खींचता है, हर परंपरा अपने क्षेत्र, तकनीक और स्रोतों के साथ। पट्ट किनारी जनरेटर, यानी शिल्प डिज़ाइन व्याकरण इंजन, परंपरा के दृश्य व्याकरण के नियमों से पट्टचित्र की किनारियाँ बनाता है, और टीम ने ओडिशा की मूर्तियाँ बनाने वाला एक साधन भी बनाया है। कंपोज़र और आकृति-निर्माता सबके लिए खुले हैं, और यह परियोजना सक्रिय है।",
     "এখন 5.3 সংস্করণে থাকা [ওড়িশার পটচিত্র কম্পোজার](https://odishan-patta-chitra-composer-v53.vercel.app/) একটি মোটিফ-ভান্ডার, পাড়ের সেট ও স্তর থেকে ওড়িশার একটি পটচিত্র রচনা করে, এবং তা পিএনজি, এসভিজি বা পিডিএফ হিসেবে রপ্তানি করে। 3.2 সংস্করণে থাকা [মৃৎপাত্রের আকৃতি-নির্মাতা](https://pottery-shape-maker-v32.vercel.app/) প্রায় 17টি ভারতীয় মৃৎশিল্প-ঐতিহ্যের পাত্রের গড়ন আঁকে, প্রতিটির অঞ্চল, কৌশল ও উৎসসহ। পট পাড়-জেনারেটর, অর্থাৎ কারুশিল্প ডিজাইন-ব্যাকরণ ইঞ্জিন, ঐতিহ্যটির দৃশ্য-ব্যাকরণের নিয়ম থেকে পটচিত্রের পাড় তৈরি করে, এবং দলটি ওড়িশার ভাস্কর্য তৈরির একটি সরঞ্জামও বানিয়েছে। কম্পোজার ও আকৃতি-নির্মাতা সবার জন্য খোলা, এবং প্রকল্পটি চলমান।"
-  ],
-  [
-    "The Odishan Patta Chitra Composer: a motif library on the left, and on the sheet a tree of life between two peacocks inside a two-band border",
-    "ओडिशा पट्टचित्र कंपोज़र: बाईं ओर अलंकरण-चिह्नों का पुस्तकालय, और शीट पर दो पट्टियों वाली किनारी के भीतर दो मोरों के बीच एक जीवन-वृक्ष",
-    "ওড়িশার পটচিত্র কম্পোজার: বাঁ দিকে একটি মোটিফ-ভান্ডার, আর পাতার ওপর দুই পট্টির একটি পাড়ের ভেতরে দুটি ময়ূরের মাঝে একটি জীবনবৃক্ষ"
   ],
   // ── News and events added by the November and December 2026 reports ────────
   [
