@@ -658,7 +658,7 @@ such call sites shipped here at once, including the relation picker used by ever
   resolves; a route can exist, resolve, and 500 on every call. The smoke test signs in and asserts
   every screen and studio endpoint answers, that a refusal is **403 and not 500**, that an anonymous
   studio API call is **401 JSON and not an HTML login page**, and that a create→publish→delete
-  lifecycle works end to end. Run it before every deploy — see the README's *verification suite*.
+  lifecycle works end to end. Run it before every deploy; what each layer proves is in `ARCHITECTURE.md` §6.5.
 - **A static segment always beats a dynamic one.** That is what makes `news/categories/route.ts` fix a
   path currently being eaten by `news/[id]/route.ts` — and what makes the absence of the static file a
   405 rather than an honest 404.
@@ -696,8 +696,8 @@ such call sites shipped here at once, including the relation picker used by ever
   a rule-based canonicaliser lived here for one commit and is gone. See `DATA-MODEL.md` §3.
 - Media `url`/`objectKey` may be absent by entitlement — never assume a variant exists.
 - `MediaImage` with `aspect="none"` reserves no space, so its frame must be given one: inside a
-  person's 3:4 portrait frame the caller passes `className="h-full w-full"`, or the photograph
-  collapses and the frame shows empty.
+  person's 3:4 card (`ds-media ds-a34`) or an avatar the caller passes `className="h-full w-full"`, or
+  the photograph collapses and the frame shows empty.
 - `uploadFiles` (`lib/client/upload.ts`) resolves with a `failed` list: **inspect it and name the
   files that did not make it**. Treating a resolved promise as success silently loses files.
 - A dialog that is not dismissable still calls `preventDefault()`/`stopPropagation()` on Escape, so

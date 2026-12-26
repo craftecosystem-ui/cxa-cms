@@ -200,7 +200,7 @@ The `Ops - Supabase cron` workflow (`.github/workflows/ops-newsletter-drain-cron
   schema `vault`. Supabase's own `grant_pg_cron_access` hook grants `cron` to `postgres` only. Its
   `grant_pg_net_access` hook grants `USAGE` on schema `net` to `anon` and `authenticated` too. `apply`
   tries to revoke it, which only takes if `postgres` may (the hook runs as `supabase_admin`), and
-  `check` prints whether `anon` still has it. On production it does: the revoke is refused. Schema
+  `check` prints whether `anon` still has it. On production it does: the revoke does not take. Schema
   `net` is not exposed through the Data API, and `anon` cannot log in.
 - **The drain's GitHub schedule stays as a fallback.** Overlapping runs are safe: rows are claimed with
   `FOR UPDATE SKIP LOCKED`, so two drains never claim the same copy and nothing is sent twice. Each run
@@ -610,9 +610,9 @@ Preview builds never migrate at all.
 
 | Step of *The order* | State |
 |---|---|
-| 1. The handover | Done 2026-12-25, from `main`: backup taken and verified, signed at the baseline, `20261225T0405_craft_family` applied, `prisma` closed |
-| 2. `main` moved | Done; production has served `main` since 2026-12-25 |
-| 3.1 to 3.9, the release's content | Applied with that release |
+| 1 and 2. The handover, and `main` | Done 2026-12-25: the handover ran on `main` at `a21df49`, backed production up, checked the restore, and signed and migrated it |
+| 3.1 to 3.9, the release's content | Applied with that release; the live site shows each |
+| 3.10 | No step: the translations moved to 3.15 |
 | 3.11, 3.13, 3.14 and 3.16 | Applied 2026-12-26 |
 | 3.12, the Supabase cron check | 2026-12-26: both jobs run every five minutes and answer 200 |
 | 3.15, the translations | Applied 2026-12-26, and run again as each language's tables complete (below) |
