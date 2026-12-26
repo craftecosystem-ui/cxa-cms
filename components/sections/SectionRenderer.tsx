@@ -436,8 +436,8 @@ function mirroredInEnglish(section: PageSection): boolean {
   return Boolean(data && typeof data === "object" && data.presentation === "arc");
 }
 
-export function blockFrame(block: SkinBlock): { lang?: "en"; dir?: "ltr"; "data-lang-frame"?: "" } {
-  return block.english ? { lang: "en", dir: isRtl(getFrameLocale()) ? "ltr" : undefined, "data-lang-frame": "" } : {};
+export function blockFrame(block: SkinBlock): { lang?: "en"; dir?: "rtl"; "data-lang-frame"?: "" } {
+  return block.english ? { lang: "en", dir: isRtl(getFrameLocale()) ? "rtl" : undefined, "data-lang-frame": "" } : {};
 }
 
 export function blockAnchor(block: SkinBlock): { id?: string; "data-anchor"?: "" } {

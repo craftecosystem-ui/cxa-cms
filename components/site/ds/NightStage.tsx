@@ -57,7 +57,7 @@ export interface StageHeroProps {
   mandala?: false | "page" | "cover";
   thread?: boolean;
   className?: string;
-  copyFrame?: { lang?: "en"; dir?: "ltr"; "data-lang-frame"?: "" };
+  copyFrame?: { lang?: "en"; dir?: "rtl"; "data-lang-frame"?: "" };
 }
 
 const TITLE_CLASS: Record<StageTitleSize, string> = {

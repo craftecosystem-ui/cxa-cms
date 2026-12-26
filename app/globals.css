@@ -615,6 +615,7 @@
     text-align: right;
   }
 
+  [data-lang-frame][dir="rtl"],
   [data-lang-frame][dir="rtl"] :where(*:not([dir="ltr"], [dir="ltr"] *)) {
     unicode-bidi: plaintext;
   }

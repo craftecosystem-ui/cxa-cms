@@ -1183,7 +1183,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
                   background: `radial-gradient(closest-side, ${NATURAL_DYES.lac.color.replace(")", " / 0.16)")}, transparent 70%)`
                 }}
               />
-              <div aria-hidden="true" className="absolute inset-0 hidden lg:block">
+              <div aria-hidden="true" {...physical} className="absolute inset-0 hidden lg:block">
                 {CONVERGING.map((entry) => (
                   <span
                     key={entry.word}
