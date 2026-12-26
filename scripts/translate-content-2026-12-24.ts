@@ -149,7 +149,6 @@ const keep = (english: string): Entry => [english, english, english];
 
 const ENTRIES: readonly Entry[] = [
   // ── Menus and the frame ───────────────────────────────────────────────────
-  ["Home", "मुखपृष्ठ", "মূল পাতা"],
   ["About", "हमारे बारे में", "আমাদের সম্পর্কে"],
   ["Vision and mission", "दृष्टि और मिशन", "দৃষ্টিভঙ্গি ও লক্ষ্য"],
   ["Leadership", "नेतृत्व", "নেতৃত্ব"],
@@ -166,9 +165,6 @@ const ENTRIES: readonly Entry[] = [
   ["Newsroom", "समाचार", "সংবাদ"],
   ["Events", "कार्यक्रम", "অনুষ্ঠান"],
   ["Contact", "संपर्क", "যোগাযোগ"],
-  ["Accessibility", "सुगम्यता", "অভিগম্যতা"],
-  ["A–Z index", "A–Z सूची", "A–Z সূচি"],
-  ["Photography credits", "छायाचित्र साभार", "আলোকচিত্র-সৌজন্য"],
   ["Newsletter", "न्यूज़लेटर", "নিউজলেটার"],
   ["The Centre", "केंद्र", "কেন্দ্র"],
   ["Archive and news", "संग्रह और समाचार", "সংগ্রহ ও সংবাদ"],
@@ -477,7 +473,6 @@ const ENTRIES: readonly Entry[] = [
   ],
   ["Write to the Centre", "केंद्र को लिखें", "কেন্দ্রকে লিখুন"],
   ["Read the research", "अनुसंधान पढ़ें", "গবেষণা পড়ুন"],
-  ["Working with", "जिनके साथ हम काम करते हैं", "যাঁদের সঙ্গে আমরা কাজ করি"],
 
   // ── About ─────────────────────────────────────────────────────────────────
   ["Overview", "अवलोकन", "সংক্ষিপ্ত পরিচয়"],
@@ -924,11 +919,6 @@ const ENTRIES: readonly Entry[] = [
     "आईआईटी खड़गपुर में कारीगर और शोधकर्ता, साथ मिलकर अपने शिल्पों के उपकरणों को परखते हुए।",
     "আইআইটি খড়্গপুরে কারিগর ও গবেষকেরা মিলে নিজেদের কারুশিল্পের সরঞ্জাম খুঁটিয়ে দেখছেন।"
   ],
-  [
-    "The Toolkit Workshops, Shristi O Anusandhan, bring artisans to IIT Kharagpur to work through their tools with the Centre's researchers; four have been held. The fourth, on stone crafts (12–20 November 2026), brought 10 artisans from 5 traditions to discuss tools and challenges, tool improvements, ecology and waste, and livelihoods and markets, followed by an exhibition. In December it was written up for every tradition and turned into a toolkit recommendation; the fifth workshop follows in February 2027.",
-    "Shristi O Anusandhan नाम की टूलकिट कार्यशालाएँ कारीगरों को आईआईटी खड़गपुर लाती हैं, ताकि वे केंद्र के शोधकर्ताओं के साथ अपने उपकरणों को परख सकें; अब तक चार कार्यशालाएँ हो चुकी हैं। पत्थर शिल्प पर चौथी कार्यशाला (12–20 नवंबर 2026) में 5 परंपराओं के 10 कारीगर आए, जिन्होंने उपकरणों और चुनौतियों, उपकरणों में सुधार, पारिस्थितिकी और अपशिष्ट, तथा आजीविका और बाज़ार पर चर्चा की; इसके बाद एक प्रदर्शनी लगी। दिसंबर में हर परंपरा के लिए इसका ब्योरा लिखा गया और उसे एक टूलकिट अनुशंसा का रूप दिया गया; पाँचवीं कार्यशाला फ़रवरी 2027 में होगी।",
-    "Shristi O Anusandhan নামের টুলকিট কর্মশালাগুলি কারিগরদের আইআইটি খড়্গপুরে নিয়ে আসে, যাতে তাঁরা কেন্দ্রের গবেষকদের সঙ্গে নিজেদের সরঞ্জাম খুঁটিয়ে দেখতে পারেন; এ পর্যন্ত চারটি কর্মশালা হয়েছে। পাথরের কারুশিল্প নিয়ে চতুর্থটিতে (12–20 নভেম্বর 2026) 5টি ঐতিহ্যের 10 জন কারিগর এসে সরঞ্জাম ও সমস্যা, সরঞ্জামের উন্নতি, বাস্তুসংস্থান ও বর্জ্য, এবং জীবিকা ও বাজার নিয়ে আলোচনা করেন; তার পরে হয় একটি প্রদর্শনী। ডিসেম্বরে প্রতিটি ঐতিহ্যের জন্য তার বিবরণ লেখা হয় এবং তা থেকে একটি টুলকিট-সুপারিশ তৈরি হয়; পঞ্চম কর্মশালা হবে 2027 সালের ফেব্রুয়ারিতে।"
-  ],
   ["Low-cost toolkit prototypes", "कम लागत वाले टूलकिट प्रोटोटाइप", "স্বল্প ব্যয়ের টুলকিট প্রোটোটাইপ"],
   [
     "Nine low-cost tools from the Toolkit Workshops, two of them now sent to artisans.",
@@ -971,11 +961,6 @@ const ENTRIES: readonly Entry[] = [
     "Reading the craft market jointly from the toolkits, AI-LLM and portal work.",
     "टूलकिट, एआई-एलएलएम और पोर्टल के काम को साथ लेकर शिल्प बाज़ार को समझना।",
     "টুলকিট, এআই-এলএলএম ও পোর্টালের কাজ মিলিয়ে কারুশিল্পের বাজারকে বোঝা।"
-  ],
-  [
-    "The market is now explored from all three verticals together, through talks by Prof. Priyadarshi Patnaik at the Department of Computer Science and Engineering and at the Rajendra Mishra School of Engineering Entrepreneurship. The signals so far come from 25 DCH design-workshop reports and from the 3D gallery-cum-marketplace with its trend dashboard; designer and partner data from DCH come next.",
-    "अब तीनों कार्यधाराएँ मिलकर बाज़ार की पड़ताल करती हैं — कंप्यूटर विज्ञान एवं अभियांत्रिकी विभाग में और Rajendra Mishra School of Engineering Entrepreneurship में Prof. Priyadarshi Patnaik के व्याख्यानों के माध्यम से। अब तक के संकेत विकास आयुक्त (हस्तशिल्प) कार्यालय की 25 डिज़ाइन-कार्यशाला रिपोर्टों से और रुझान डैशबोर्ड वाले 3डी गैलरी-सह-बिक्री मंच से मिले हैं; आगे इसी कार्यालय से डिज़ाइनरों और सहयोगी संस्थाओं का डेटा आएगा।",
-    "এখন তিনটি কর্মধারা একসঙ্গে বাজার খতিয়ে দেখছে — কম্পিউটার বিজ্ঞান ও প্রকৌশল বিভাগে এবং Rajendra Mishra School of Engineering Entrepreneurship-এ Prof. Priyadarshi Patnaik-এর বক্তৃতার মাধ্যমে। এ পর্যন্ত সংকেত এসেছে উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের 25টি ডিজাইন-কর্মশালার প্রতিবেদন থেকে, এবং প্রবণতার ড্যাশবোর্ডসহ 3ডি গ্যালারি-তথা-বিক্রয়মঞ্চ থেকে; এরপর আসবে ওই কার্যালয়ের কাছ থেকে ডিজাইনার ও সহযোগী প্রতিষ্ঠানের তথ্য।"
   ],
   [
     "Process documentation of five stone traditions",
@@ -1053,21 +1038,11 @@ const ENTRIES: readonly Entry[] = [
     "ब्राउज़र में ही घूमकर देखी जा सकने वाली तीन शिल्प गैलरियाँ।",
     "ব্রাউজারেই ঘুরে দেখার মতো তিনটি কারুশিল্প-গ্যালারি।"
   ],
-  [
-    "Craft Setu carries three virtual walkthroughs: the Hand Block Printing gallery, the Clay Traditions pavilion and the 3D Heritage Gallery with its Sculpture Court. The Centre has also built a Kallakurichi walkthrough and the Indian Handicrafts Gallery, a market game with a sales dashboard.",
-    "Craft Setu पर तीन वर्चुअल भ्रमण हैं: हस्त ठप्पा छपाई गैलरी, मिट्टी की परंपराओं का मंडप, और अपने मूर्तिकला प्रांगण के साथ 3डी विरासत गैलरी। केंद्र ने कल्लाकुरिची का एक वर्चुअल भ्रमण और भारतीय हस्तशिल्प गैलरी भी बनाई है, जो बिक्री डैशबोर्ड वाला एक बाज़ार-खेल है।",
-    "Craft Setu-তে রয়েছে তিনটি ভার্চুয়াল ভ্রমণ: হাতে ব্লক ছাপাইয়ের গ্যালারি, মাটির ঐতিহ্যের মণ্ডপ, এবং ভাস্কর্য-প্রাঙ্গণসহ 3ডি ঐতিহ্য গ্যালারি। কেন্দ্র কাল্লাকুরিচির একটি ভার্চুয়াল ভ্রমণ এবং ভারতীয় হস্তশিল্প গ্যালারিও তৈরি করেছে — বিক্রির ড্যাশবোর্ডসহ একটি বাজার-খেলা।"
-  ],
   ["Kala Vigyan", "Kala Vigyan", "Kala Vigyan"],
   [
     "The science behind each craft, with every figure checked against a quoted source.",
     "हर शिल्प के पीछे का विज्ञान, जिसका हर आँकड़ा किसी उद्धृत स्रोत से जाँचा गया है।",
     "প্রতিটি কারুশিল্পের পেছনের বিজ্ঞান, যার প্রতিটি সংখ্যা কোনও উদ্ধৃত উৎসের সঙ্গে মিলিয়ে দেখা।"
-  ],
-  [
-    "Kala Vigyan sets out the science behind craft for the workshop traditions. Every craft page is built to the Kutch Ajrakh standard: open-licence pictures found and credited, maps from the craft's own places, interactive figures from cited facts, and PDF and Word downloads. Every figure, unit and date in an answer must match a quoted source, or the sentence is held back; expert validation comes next.",
-    "Kala Vigyan कार्यशालाओं की परंपराओं के लिए शिल्प के पीछे का विज्ञान प्रस्तुत करता है। हर शिल्प-पृष्ठ कच्छ के अजरख के मानक पर बनाया जाता है: खोजे गए और साभार दिए गए मुक्त लाइसेंस वाले चित्र, शिल्प के अपने स्थानों के मानचित्र, संदर्भ-सहित तथ्यों से बने इंटरैक्टिव आरेख, और पीडीएफ़ तथा वर्ड में डाउनलोड। किसी उत्तर का हर आँकड़ा, इकाई और तिथि किसी उद्धृत स्रोत से मेल खाना चाहिए, नहीं तो वह वाक्य रोक लिया जाता है; आगे विशेषज्ञों द्वारा सत्यापन होगा।",
-    "Kala Vigyan কর্মশালার ঐতিহ্যগুলির জন্য কারুশিল্পের পেছনের বিজ্ঞান তুলে ধরে। প্রতিটি কারুশিল্পের পাতা কচ্ছের আজরখের মান অনুযায়ী তৈরি: খুঁজে বের করা ও সৌজন্য-উল্লেখসহ মুক্ত লাইসেন্সের ছবি, কারুশিল্পের নিজস্ব জায়গাগুলির মানচিত্র, সূত্র-উল্লেখিত তথ্য থেকে গড়া ইন্টারঅ্যাকটিভ রেখচিত্র, এবং পিডিএফ ও ওয়ার্ডে ডাউনলোড। কোনও উত্তরের প্রতিটি সংখ্যা, একক ও তারিখ কোনও উদ্ধৃত উৎসের সঙ্গে মিলতে হবে, নইলে সেই বাক্যটি আটকে রাখা হয়; এরপর হবে বিশেষজ্ঞদের যাচাই।"
   ],
   ["Digital learning platform", "डिजिटल शिक्षण प्लेटफ़ॉर्म", "ডিজিটাল শিক্ষা প্ল্যাটফর্ম"],
   [
@@ -1115,11 +1090,6 @@ const ENTRIES: readonly Entry[] = [
     "Recognising art forms in images, with an image validator to follow.",
     "चित्रों में कला-रूपों की पहचान, और आगे एक चित्र सत्यापक।",
     "ছবিতে শিল্পরূপ শনাক্ত করা, সঙ্গে আসছে একটি ছবি-যাচাইকারী।"
-  ],
-  [
-    "The artform classifier recognises art forms in images and has a demo video; a second classifier has been added. The image validator is in progress.",
-    "कला-रूप वर्गीकारक चित्रों में कला-रूपों को पहचानता है और इसका एक डेमो वीडियो है; एक दूसरा वर्गीकारक भी जोड़ा गया है। चित्र सत्यापक पर काम चल रहा है।",
-    "শিল্পরূপ শ্রেণিবিভাজকটি ছবিতে শিল্পরূপ শনাক্ত করে, এবং এর একটি ডেমো ভিডিও আছে; দ্বিতীয় একটি শ্রেণিবিভাজকও যোগ করা হয়েছে। ছবি-যাচাইকারীর কাজ চলছে।"
   ],
   ["Toolkit work and reports", "टूलकिट कार्य और रिपोर्टें", "টুলকিটের কাজ ও প্রতিবেদন"],
   ["Prototypes and tool documentation", "प्रोटोटाइप और उपकरण प्रलेखन", "প্রোটোটাইপ ও সরঞ্জামের নথিভুক্তি"],
@@ -1642,19 +1612,9 @@ const ENTRIES: readonly Entry[] = [
     "Craft Setu হল উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের জন্য কেন্দ্রের কাজের সমন্বিত পোর্টাল: এমন একটি জায়গা, যেখানে নথিভুক্ত কারুশিল্প-জ্ঞানের সঙ্গে মিলিত হন সেই কারিগর, ডিজাইনার, সংস্থা ও ক্রেতারা, যাঁদের কাজে তা লাগে। কর্মশালার প্রতিটি কারুশিল্পের একটি পাতা আছে — ধাপে ধাপে তার প্রক্রিয়া, ব্যবহৃত ও সুপারিশ করা সরঞ্জাম, তার ইতিহাস ও আলোকচিত্রসহ — আটটি ভাষায়।"
   ],
   [
-    "An artisan's portfolio page is filled by voice and photograph in the artisan's own language, and a buyer reaches the artisan directly on WhatsApp. The portal also carries the Centre's three [virtual walkthroughs](/projects/virtual-galleries). Its Android app is next to be tested on ordinary phones and shared with artisans, and the Bareilly cane and bamboo and the Uttarakhand Ringal toolkits are to be added. Craft Setu is open at [ai-craftkgp.in](https://ai-craftkgp.in/).",
-    "कारीगर का पोर्टफ़ोलियो पृष्ठ कारीगर की अपनी भाषा में, आवाज़ और तस्वीर से भरा जाता है, और ख़रीदार WhatsApp पर सीधे कारीगर तक पहुँचता है। पोर्टल पर केंद्र के तीन [वर्चुअल भ्रमण](/projects/virtual-galleries) भी हैं। आगे इसके एंड्रॉयड ऐप का साधारण फ़ोनों पर परीक्षण होना है और उसे कारीगरों के साथ साझा किया जाना है, और बरेली के बेंत और बाँस शिल्प तथा उत्तराखंड के रिंगाल शिल्प के टूलकिट जोड़े जाने हैं। Craft Setu [ai-craftkgp.in](https://ai-craftkgp.in/) पर खुला है।",
-    "কারিগরের পোর্টফোলিও পাতা ভরানো হয় কণ্ঠস্বর ও আলোকচিত্র দিয়ে, কারিগরের নিজের ভাষায়, এবং ক্রেতা সরাসরি WhatsApp-এ কারিগরের কাছে পৌঁছান। পোর্টালটিতে কেন্দ্রের তিনটি [ভার্চুয়াল ভ্রমণও](/projects/virtual-galleries) রয়েছে। এরপর এর অ্যান্ড্রয়েড অ্যাপটি সাধারণ ফোনে পরীক্ষা করে কারিগরদের সঙ্গে ভাগ করা হবে, এবং বেরেলির বেত ও বাঁশের এবং উত্তরাখণ্ডের রিঙ্গালের টুলকিট যোগ করা হবে। Craft Setu খোলা আছে [ai-craftkgp.in](https://ai-craftkgp.in/)-এ।"
-  ],
-  [
     "Each gallery is a 3D space that opens in an ordinary browser, with nothing to install, so a craft and its objects can be visited from anywhere. The [Hand Block Printing gallery](https://hand-block-museum.vercel.app/) hangs printed textiles with their makers and captions beside open-access textiles from museum collections, and lets a visitor print their own cloth. The [Clay Traditions pavilion](https://clay-traditions.vercel.app/) gives Bankura terracotta, the votive plaques of Molela and Longpi black pottery a gallery each, under a terracotta dome 32 metres across. The [3D Heritage Gallery](https://virtual-studio-gules.vercel.app/) sets fifteen temple sculptures in a courtyard, to turn and inspect with an audio guide.",
     "हर गैलरी एक 3डी स्थान है, जो किसी साधारण ब्राउज़र में खुल जाता है और जिसके लिए कुछ भी इंस्टॉल नहीं करना पड़ता, ताकि किसी शिल्प और उसकी वस्तुओं को कहीं से भी देखा जा सके। [हस्त ठप्पा छपाई गैलरी](https://hand-block-museum.vercel.app/) में छपे हुए वस्त्र अपने निर्माताओं की जानकारी और कैप्शन के साथ, संग्रहालयों के संग्रहों से लिए गए मुक्त अभिगम वाले वस्त्रों के बगल में टँगे हैं, और आगंतुक वहाँ अपना कपड़ा ख़ुद छाप सकता है। [मिट्टी की परंपराओं का मंडप](https://clay-traditions.vercel.app/) 32 मीटर व्यास वाले टेराकोटा गुंबद के नीचे बाँकुड़ा के टेराकोटा, मोलेला की मन्नत-पट्टिकाओं और लोंगपी की ब्लैक पॉटरी को एक-एक गैलरी देता है। [3डी विरासत गैलरी](https://virtual-studio-gules.vercel.app/) एक प्रांगण में मंदिरों की पंद्रह मूर्तियाँ सजाती है, जिन्हें ऑडियो गाइड के साथ घुमाकर परखा जा सकता है।",
     "প্রতিটি গ্যালারি একটি 3ডি পরিসর, যা কিছু ইনস্টল না করেই সাধারণ ব্রাউজারে খোলে, ফলে যে কোনও জায়গা থেকে একটি কারুশিল্প ও তার শিল্পবস্তুগুলি ঘুরে দেখা যায়। [হাতে ব্লক ছাপাইয়ের গ্যালারিতে](https://hand-block-museum.vercel.app/) ছাপা বস্ত্রগুলি টাঙানো আছে তাদের নির্মাতাদের পরিচয় ও ক্যাপশনসহ, জাদুঘরের সংগ্রহ থেকে নেওয়া মুক্ত প্রবেশাধিকারের বস্ত্রের পাশে, এবং দর্শক সেখানে নিজের কাপড় ছাপতে পারেন। [মাটির ঐতিহ্যের মণ্ডপে](https://clay-traditions.vercel.app/) 32 মিটার চওড়া একটি পোড়ামাটির গম্বুজের নিচে বাঁকুড়ার পোড়ামাটি, মোলেলার মানত-ফলক ও লংপির কালো মৃৎশিল্প প্রত্যেকে একটি করে গ্যালারি পেয়েছে। [3ডি ঐতিহ্য গ্যালারি](https://virtual-studio-gules.vercel.app/) একটি প্রাঙ্গণে পনেরোটি মন্দির-ভাস্কর্য সাজিয়েছে, যেগুলি অডিও গাইডের সঙ্গে ঘুরিয়ে খুঁটিয়ে দেখা যায়।"
-  ],
-  [
-    "[The Carved Mountain](https://carved-mountain.vercel.app/), a museum of stone in a palace cut from one mountain, has since opened as well. The galleries are active: works and captions are added as each tradition's pieces are confirmed.",
-    "[तराशा हुआ पर्वत](https://carved-mountain.vercel.app/), एक ही पर्वत को काटकर बनाए गए महल में स्थित पत्थर का संग्रहालय, भी इसके बाद खुल चुका है। गैलरियाँ सक्रिय हैं: जैसे-जैसे हर परंपरा की कृतियों की पुष्टि होती है, कृतियाँ और कैप्शन जोड़े जाते हैं।",
-    "এর পরে খুলেছে [খোদাই করা পাহাড়ও](https://carved-mountain.vercel.app/) — একটিমাত্র পাহাড় কেটে গড়া এক প্রাসাদে পাথরের একটি জাদুঘর। গ্যালারিগুলি চলমান: প্রতিটি ঐতিহ্যের শিল্পকর্ম নিশ্চিত হওয়ার সঙ্গে সঙ্গে শিল্পকর্ম ও ক্যাপশন যোগ করা হয়।"
   ],
   [
     "Kala Vigyan, built by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, is a research platform on Indian crafts and the science behind them. Each craft reads as a monograph of cited facts, from its materials, process stages and the chemistry at each stage to its places, people and pictures. A reader can also ask a question, in English or one of twelve Indian languages and at basic, detailed or expert depth, and every sentence of the answer carries its source.",
@@ -1665,16 +1625,6 @@ const ENTRIES: readonly Entry[] = [
     "Contributors add knowledge through Kala Vigyan's own connector, and every quote is checked against its source before it is kept; artisans' voices from the [Field Repository](/projects/field-repository) appear only with their consent. Reading is open to all at [kalavigyan.vercel.app](https://kalavigyan.vercel.app/), and asking needs a sign-in. The platform is live and active.",
     "योगदानकर्ता Kala Vigyan के अपने कनेक्टर के माध्यम से ज्ञान जोड़ते हैं, और हर उद्धरण को रखे जाने से पहले उसके स्रोत से जाँचा जाता है; [क्षेत्र-अभिलेख भंडार](/projects/field-repository) से कारीगरों की आवाज़ें केवल उनकी सहमति से दिखाई देती हैं। [kalavigyan.vercel.app](https://kalavigyan.vercel.app/) पर पढ़ना सबके लिए खुला है, और प्रश्न पूछने के लिए साइन इन आवश्यक है। प्लेटफ़ॉर्म चालू और सक्रिय है।",
     "অবদানকারীরা Kala Vigyan-এর নিজস্ব কানেক্টরের মাধ্যমে জ্ঞান যোগ করেন, এবং প্রতিটি উদ্ধৃতি রাখার আগে তার উৎসের সঙ্গে মিলিয়ে দেখা হয়; [ক্ষেত্রসমীক্ষার নথিভান্ডার](/projects/field-repository) থেকে কারিগরদের কণ্ঠস্বর দেখা যায় কেবল তাঁদের সম্মতি থাকলে। [kalavigyan.vercel.app](https://kalavigyan.vercel.app/)-এ সবাই পড়তে পারেন, আর প্রশ্ন করতে সাইন ইন করতে হয়। প্ল্যাটফর্মটি চালু ও চলমান।"
-  ],
-  [
-    "The platform turns what the Centre records into ways to learn a craft. Immersive Episteme, one of its first parts, is a research study of two ways of learning how a hand-block-printed textile is made: a visual course, or a walk through the working yards in 3D. Both are drawn from the same cited content, with the same tools, materials and cloth, under the same time limit, so the study can tell what each way teaches.",
-    "यह प्लेटफ़ॉर्म केंद्र जो दर्ज करता है, उसे किसी शिल्प को सीखने के तरीक़ों में बदलता है। इसके पहले हिस्सों में से एक, Immersive Episteme, इस बात को सीखने के दो तरीक़ों का एक शोध-अध्ययन है कि हस्त ठप्पा छपाई वाला वस्त्र कैसे बनता है: एक दृश्य पाठ्यक्रम, या 3डी में काम के आँगनों के बीच से एक भ्रमण। दोनों एक ही संदर्भ-सहित विषय-वस्तु से लिए गए हैं, उन्हीं उपकरणों, सामग्रियों और कपड़े के साथ, और एक ही समय-सीमा में, ताकि अध्ययन बता सके कि हर तरीक़ा क्या सिखाता है।",
-    "কেন্দ্র যা নথিভুক্ত করে, প্ল্যাটফর্মটি তাকে কারুশিল্প শেখার নানা উপায়ে রূপান্তরিত করে। এর প্রথম অংশগুলির একটি, Immersive Episteme, হাতে ব্লক ছাপা একটি বস্ত্র কীভাবে তৈরি হয় তা শেখার দুটি উপায় নিয়ে একটি গবেষণামূলক অধ্যয়ন: একটি দৃশ্যভিত্তিক পাঠক্রম, অথবা 3ডিতে কাজের প্রাঙ্গণগুলির মধ্য দিয়ে হেঁটে বেড়ানো। দুটিই একই সূত্র-উল্লেখিত বিষয়বস্তু থেকে তৈরি, একই সরঞ্জাম, উপকরণ ও কাপড় নিয়ে, একই সময়সীমার মধ্যে, যাতে অধ্যয়নটি বুঝতে পারে কোন উপায় কী শেখায়।"
-  ],
-  [
-    "[Kala Vigyan](/projects/kala-vigyan) has added a lesson pack on Udayagiri wooden cutlery, and the grounded tutor is the next part to be built. The project is active.",
-    "[Kala Vigyan](/projects/kala-vigyan) ने उदयगिरि की लकड़ी की कटलरी पर एक पाठ-संग्रह जोड़ा है, और स्रोत पर टिका ट्यूटर अगला हिस्सा है जिसे बनाया जाना है। यह परियोजना सक्रिय है।",
-    "[Kala Vigyan](/projects/kala-vigyan) উদয়গিরির কাঠের কাটলারি নিয়ে একটি পাঠ-সংকলন যোগ করেছে, এবং এরপর তৈরি হবে উৎসে নিবদ্ধ টিউটর। প্রকল্পটি চলমান।"
   ],
   [
     "A border of Bishnupur temple tiles or an Odia Pattachitra frame repeats its motifs around the frame and has to turn each corner without a break. BorderGen learned those shapes from nine traced terracotta tiles and 26 traced Pattachitra frame crops, describing each stroke by its Fourier shape code, and builds the continuity at the corners in by design. In tests, 40 random Pattachitra frames joined with no loose stroke ends among 22,484 checked.",
@@ -2260,16 +2210,6 @@ const ENTRIES: readonly Entry[] = [
     "Thirteen artisans took part, master artisans of Varanasi soft stone jali work and Agra marble inlay from Uttar Pradesh, Mahabalipuram stone sculpture from Tamil Nadu, Konark stone carving from Odisha, the agates of Cambay from Gujarat, and the stone carving traditions of Meghalaya and of Mysuru in Karnataka.",
     "तेरह कारीगरों ने भाग लिया — उत्तर प्रदेश से वाराणसी के नरम-पत्थर जाली काम और आगरा की संगमरमर पर जड़ाई, तमिलनाडु से महाबलीपुरम की पत्थर मूर्तिकला, ओडिशा से कोणार्क की पत्थर पर नक्काशी, गुजरात से कैम्बे के अकीक, और मेघालय की तथा कर्नाटक में मैसूरु की पत्थर पर नक्काशी की परंपराओं के मास्टर कारीगर।",
     "তেরো জন কারিগর অংশ নিয়েছিলেন — উত্তরপ্রদেশের বারাণসীর নরম পাথরের জালির কাজ ও আগ্রার মার্বেলে খচিত কাজ, তামিলনাড়ুর মহাবলীপুরমের পাথরের ভাস্কর্য, ওড়িশার কোণার্কের পাথরে খোদাই, গুজরাতের ক্যাম্বের আকিক, এবং মেঘালয়ের ও কর্ণাটকের মাইসুরুর পাথরে খোদাইয়ের ঐতিহ্যের মাস্টার কারিগরেরা।"
-  ],
-  [
-    "Researchers held 17 recorded interview sessions, in Hindi, English and Odia, and documented the artisans’ tools, finished pieces and methods in photographs and video.",
-    "शोधकर्ताओं ने हिंदी, अंग्रेज़ी और ओड़िया में 17 रिकॉर्ड किए गए साक्षात्कार-सत्र किए, और कारीगरों के उपकरणों, तैयार कृतियों और विधियों का तस्वीरों और वीडियो में प्रलेखन किया।",
-    "গবেষকেরা হিন্দি, ইংরেজি ও ওড়িয়ায় সাক্ষাৎকারের 17টি রেকর্ড করা অধিবেশন করেন, এবং আলোকচিত্র ও ভিডিওতে কারিগরদের সরঞ্জাম, তৈরি শিল্পকর্ম ও পদ্ধতি নথিভুক্ত করেন।"
-  ],
-  [
-    "Who took part, and what the workshop recorded, from 62 tools and 21 objects to six step-by-step process records, is set out in the article [The 4th Toolkit Workshop documented stone carving and inlay traditions](/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions). Its [photographs](/gallery/fourth-workshop-on-stone-craft-traditions) are in the Gallery.",
-    "किसने भाग लिया और कार्यशाला ने क्या दर्ज किया — 62 उपकरणों और 21 वस्तुओं से लेकर छह चरण-दर-चरण प्रक्रिया-अभिलेखों तक — यह ‘[4थी टूलकिट कार्यशाला ने पत्थर पर नक्काशी और जड़ाई की परंपराओं का प्रलेखन किया](/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions)’ लेख में बताया गया है। इसकी [तस्वीरें](/gallery/fourth-workshop-on-stone-craft-traditions) ‘गैलरी’ में हैं।",
-    "কারা অংশ নিয়েছিলেন এবং কর্মশালায় কী নথিভুক্ত হয়েছে — 62টি সরঞ্জাম ও 21টি বস্তু থেকে ধাপে ধাপে প্রক্রিয়ার ছয়টি নথি পর্যন্ত — তা বলা আছে ‘[4র্থ টুলকিট কর্মশালা নথিভুক্ত করল পাথরে খোদাই ও খচিত কাজের ঐতিহ্য](/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions)’ নিবন্ধে। তার [আলোকচিত্র](/gallery/fourth-workshop-on-stone-craft-traditions) আছে ‘গ্যালারি’-তে।"
   ],
   [
     "The First Craft Toolkit Workshop on Wood Carving Traditions of India",
@@ -4888,33 +4828,339 @@ const ENTRIES: readonly Entry[] = [
     "Six long tapering carnelian beads, orange to deep red, laid one above another on grey cloth",
     "धूसर कपड़े पर एक के ऊपर एक रखे कार्नेलियन के छह लंबे, सिरों की ओर पतले होते मनके, नारंगी से गहरे लाल रंग तक",
     "ধূসর কাপড়ের ওপর ওপর-নিচ করে সাজানো, কমলা থেকে গাঢ় লাল রঙের ছয়টি লম্বা, ক্রমশ সরু হয়ে আসা কার্নেলিয়ান পুঁতি"
+  ],
+  // ── Projects added and rewritten by the November and December 2026 reports ───
+  ["Craft repository", "शिल्प भंडार", "কারুশিল্প ভান্ডার"],
+  [
+    "Everything the Centre gathers on a craft, in one place to search and check.",
+    "किसी शिल्प के बारे में केंद्र जो कुछ जुटाता है, वह सब एक ही स्थान पर, खोजने और जाँचने के लिए।",
+    "কোনও কারুশিল্প নিয়ে কেন্দ্র যা কিছু একত্র করে, সব এক জায়গায়, খোঁজা ও যাচাই করার জন্য।"
+  ],
+  [
+    "The craft repository gathers what the Centre learns about India's crafts into one knowledge base of 658 items, from 420 craft profiles to 65 artisan transcripts. The DCH Research Workbench makes it searchable with questions and answers, and the Craft Corpus Desk shows where the record of each craft is thin.",
+    "शिल्प भंडार भारत के शिल्पों के बारे में केंद्र जो कुछ सीखता है, उसे 658 मदों के एक ही ज्ञान-आधार में एकत्र करता है, 420 शिल्प-प्रोफ़ाइलों से लेकर कारीगरों के 65 प्रतिलेखों तक। विकास आयुक्त (हस्तशिल्प) कार्यालय का अनुसंधान वर्कबेंच इसे प्रश्नों और उत्तरों के माध्यम से खोजने योग्य बनाता है, और शिल्प संकलन डेस्क दिखाता है कि हर शिल्प का अभिलेख कहाँ अपर्याप्त है।",
+    "ভারতের কারুশিল্প সম্পর্কে কেন্দ্র যা জানতে পারে, কারুশিল্প ভান্ডার তা 658টি উপাদানের একটিমাত্র জ্ঞানভান্ডারে একত্র করে — কারুশিল্পের 420টি পরিচিতি থেকে কারিগরদের কথার 65টি প্রতিলিপি পর্যন্ত। উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের গবেষণা-ওয়ার্কবেঞ্চ প্রশ্নোত্তরের মাধ্যমে একে খোঁজযোগ্য করে তোলে, আর কারুশিল্প-সংকলন ডেস্ক দেখায় প্রতিটি কারুশিল্পের নথি কোথায় অপ্রতুল।"
+  ],
+  [
+    "Knowledge about a craft arrives from many places: workshop recordings, the Field and Design Repository apps, designer reports, partners' material and research on the web. The craft repository takes it all in, removes duplicates and files each item under the DCH classification of 9 categories, 36 sub-categories and 455 crafts.",
+    "किसी शिल्प के बारे में ज्ञान कई स्थानों से आता है: कार्यशालाओं की रिकॉर्डिंग, क्षेत्र-अभिलेख भंडार और डिज़ाइन भंडार के ऐप, डिज़ाइनरों की रिपोर्टें, सहयोगी संस्थाओं की सामग्री और वेब पर किया गया अनुसंधान। शिल्प भंडार यह सब ग्रहण करता है, दोहराव हटाता है और हर मद को विकास आयुक्त (हस्तशिल्प) कार्यालय के उस वर्गीकरण के अंतर्गत रखता है जिसमें 9 श्रेणियाँ, 36 उप-श्रेणियाँ और 455 शिल्प हैं।",
+    "কোনও কারুশিল্প সম্পর্কে জ্ঞান আসে নানা জায়গা থেকে: কর্মশালার রেকর্ডিং, ক্ষেত্রসমীক্ষার নথিভান্ডার ও ডিজাইন ভান্ডারের অ্যাপ, ডিজাইনারদের প্রতিবেদন, সহযোগীদের উপকরণ এবং ওয়েবে গবেষণা। কারুশিল্প ভান্ডার এই সবকিছুই গ্রহণ করে, পুনরাবৃত্ত উপাদান বাদ দেয়, এবং প্রতিটি উপাদানকে উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের 9টি শ্রেণি, 36টি উপশ্রেণি ও 455টি কারুশিল্পের শ্রেণিবিভাগ অনুযায়ী সাজায়।"
+  ],
+  [
+    "The DCH Research Workbench is its working engine: artisan transcripts, designer reports, expert interactions and web research, searchable with questions and answers, with research on demand at light, moderate or thorough depth. The Craft Corpus Desk indexes 420 crafts, flags the gaps in each, and holds culture, process and story files for 13 traditions. Scholars review entries in queues, and every statement carries an evidence label, from documented to inferred. The repository is active.",
+    "विकास आयुक्त (हस्तशिल्प) कार्यालय का अनुसंधान वर्कबेंच इसका कार्य-इंजन है: कारीगरों के प्रतिलेख, डिज़ाइनरों की रिपोर्टें, विशेषज्ञों से संवाद और वेब पर अनुसंधान, जिन्हें प्रश्नों और उत्तरों के माध्यम से खोजा जा सकता है, और साथ में हल्के, मध्यम या गहन स्तर पर माँग पर अनुसंधान। शिल्प संकलन डेस्क 420 शिल्पों को अनुक्रमित करता है, हर एक की कमियों को चिह्नित करता है, और 13 परंपराओं के लिए संस्कृति, प्रक्रिया और कथा की फ़ाइलें रखता है। विद्वान कतारों में प्रविष्टियों की समीक्षा करते हैं, और हर कथन के साथ प्रमाण का एक लेबल होता है, प्रलेखित से लेकर अनुमानित तक। यह भंडार सक्रिय है।",
+    "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের গবেষণা-ওয়ার্কবেঞ্চ হল এর কাজের ইঞ্জিন: কারিগরদের কথার প্রতিলিপি, ডিজাইনারদের প্রতিবেদন, বিশেষজ্ঞদের সঙ্গে মতবিনিময় ও ওয়েবে গবেষণা, যা প্রশ্নোত্তরের মাধ্যমে খোঁজযোগ্য, সঙ্গে চাহিদামতো হালকা, মাঝারি বা পুঙ্খানুপুঙ্খ গভীরতায় গবেষণার সুযোগ। কারুশিল্প-সংকলন ডেস্ক 420টি কারুশিল্পের সূচি তৈরি করে, প্রতিটির ফাঁকগুলি চিহ্নিত করে, এবং 13টি ঐতিহ্যের সংস্কৃতি, প্রক্রিয়া ও গল্পের ফাইল রাখে। পণ্ডিতেরা সারি ধরে এন্ট্রিগুলি পর্যালোচনা করেন, এবং প্রতিটি বক্তব্যের সঙ্গে থাকে একটি প্রমাণ-লেবেল, নথিভুক্ত থেকে অনুমিত পর্যন্ত। ভান্ডারটি চলমান।"
+  ],
+  [
+    "Kala Vigyan sets out the science behind craft for the workshop traditions. Every craft page is built to the Kutch Ajrakh standard: open-licence pictures found and credited, maps from the craft's own places, interactive figures from cited facts, and PDF and Word downloads. Every figure, unit and date in an answer must match a quoted source, or the sentence is held back; expert validation comes next. In December GI registry filings were graded among its top sources, and a security and privacy review stripped photo metadata and removed phone numbers, e-mail addresses and ID numbers from shared text.",
+    "Kala Vigyan कार्यशालाओं की परंपराओं के लिए शिल्प के पीछे का विज्ञान प्रस्तुत करता है। हर शिल्प-पृष्ठ कच्छ के अजरख के मानक पर बनाया जाता है: खोजे गए और साभार दिए गए मुक्त लाइसेंस वाले चित्र, शिल्प के अपने स्थानों के मानचित्र, संदर्भ-सहित तथ्यों से बने इंटरैक्टिव आरेख, और पीडीएफ़ तथा वर्ड में डाउनलोड। किसी उत्तर का हर आँकड़ा, इकाई और तिथि किसी उद्धृत स्रोत से मेल खाना चाहिए, नहीं तो वह वाक्य रोक लिया जाता है; आगे विशेषज्ञों द्वारा सत्यापन होगा। दिसंबर में जीआई रजिस्ट्री में दाखिल आवेदनों को इसके शीर्ष स्रोतों की श्रेणी में रखा गया, और सुरक्षा तथा निजता की एक समीक्षा में तस्वीरों का मेटाडेटा हटाया गया और साझा किए गए पाठ से फ़ोन नंबर, ईमेल पते और आईडी नंबर हटा दिए गए।",
+    "Kala Vigyan কর্মশালার ঐতিহ্যগুলির জন্য কারুশিল্পের পেছনের বিজ্ঞান তুলে ধরে। প্রতিটি কারুশিল্পের পাতা কচ্ছের আজরখের মান অনুযায়ী তৈরি: খুঁজে বের করা ও সৌজন্য-উল্লেখসহ মুক্ত লাইসেন্সের ছবি, কারুশিল্পের নিজস্ব জায়গাগুলির মানচিত্র, সূত্র-উল্লেখিত তথ্য থেকে গড়া ইন্টারঅ্যাকটিভ রেখচিত্র, এবং পিডিএফ ও ওয়ার্ডে ডাউনলোড। কোনও উত্তরের প্রতিটি সংখ্যা, একক ও তারিখ কোনও উদ্ধৃত উৎসের সঙ্গে মিলতে হবে, নইলে সেই বাক্যটি আটকে রাখা হয়; এরপর হবে বিশেষজ্ঞদের যাচাই। ডিসেম্বরে জিআই রেজিস্ট্রিতে দাখিল করা নথিপত্র মূল্যায়নে এর শীর্ষ উৎসগুলির মধ্যে স্থান পেয়েছে, এবং একটি নিরাপত্তা ও গোপনীয়তা-পর্যালোচনায় আলোকচিত্রের মেটাডেটা মুছে ফেলা হয়েছে, আর ভাগ করা লেখা থেকে ফোন নম্বর, ইমেল ঠিকানা ও আইডি নম্বর সরিয়ে দেওয়া হয়েছে।"
+  ],
+  [
+    "Craft Setu carries three virtual walkthroughs: the Hand Block Printing gallery, the Clay Traditions pavilion and the 3D Heritage Gallery with its Sculpture Court. The Centre has also built a Kallakurichi wood carving walkthrough, an Indian heritage virtual gallery and the Indian Handicrafts Gallery, a market game with a sales dashboard.",
+    "Craft Setu पर तीन वर्चुअल भ्रमण हैं: हस्त ठप्पा छपाई गैलरी, मिट्टी की परंपराओं का मंडप, और अपने मूर्तिकला प्रांगण के साथ 3डी विरासत गैलरी। केंद्र ने कल्लाकुरिची की काष्ठ नक्काशी का एक वर्चुअल भ्रमण, भारतीय विरासत की एक वर्चुअल गैलरी और भारतीय हस्तशिल्प गैलरी भी बनाई है, जो बिक्री डैशबोर्ड वाला एक बाज़ार-खेल है।",
+    "Craft Setu-তে রয়েছে তিনটি ভার্চুয়াল ভ্রমণ: হাতে ব্লক ছাপাইয়ের গ্যালারি, মাটির ঐতিহ্যের মণ্ডপ, এবং ভাস্কর্য-প্রাঙ্গণসহ 3ডি ঐতিহ্য গ্যালারি। কেন্দ্র কাল্লাকুরিচির কাঠে খোদাইয়ের একটি ভার্চুয়াল ভ্রমণ, ভারতীয় ঐতিহ্যের একটি ভার্চুয়াল গ্যালারি এবং ভারতীয় হস্তশিল্প গ্যালারিও তৈরি করেছে — বিক্রির ড্যাশবোর্ডসহ একটি বাজার-খেলা।"
+  ],
+  [
+    "The [Kallakurichi walkthrough](https://kallakurichi-walkthrough.vercel.app/) follows a block of wood to a murti, and the [Indian heritage virtual gallery](https://indian-heritage-virtual-gallery.vercel.app/museum) brings India's heritage crafts together. [The Carved Mountain](https://carved-mountain.vercel.app/), a museum of stone in a palace cut from one mountain, has since opened as well. The galleries are active: works and captions are added as each tradition's pieces are confirmed.",
+    "[कल्लाकुरिची का वर्चुअल भ्रमण](https://kallakurichi-walkthrough.vercel.app/) लकड़ी के एक खंड का, मूर्ति बनने तक, अनुसरण करता है, और [भारतीय विरासत की वर्चुअल गैलरी](https://indian-heritage-virtual-gallery.vercel.app/museum) भारत के विरासत शिल्पों को एक साथ लाती है। [तराशा हुआ पर्वत](https://carved-mountain.vercel.app/), एक ही पर्वत को काटकर बनाए गए महल में स्थित पत्थर का संग्रहालय, भी इसके बाद खुल चुका है। गैलरियाँ सक्रिय हैं: जैसे-जैसे हर परंपरा की कृतियों की पुष्टि होती है, कृतियाँ और कैप्शन जोड़े जाते हैं।",
+    "[কাল্লাকুরিচির ভার্চুয়াল ভ্রমণ](https://kallakurichi-walkthrough.vercel.app/) কাঠের একটি খণ্ডকে মূর্তি হয়ে ওঠা পর্যন্ত অনুসরণ করে, আর [ভারতীয় ঐতিহ্যের ভার্চুয়াল গ্যালারি](https://indian-heritage-virtual-gallery.vercel.app/museum) ভারতের ঐতিহ্যবাহী কারুশিল্পগুলিকে একত্র করে। এর পরে খুলেছে [খোদাই করা পাহাড়ও](https://carved-mountain.vercel.app/) — একটিমাত্র পাহাড় কেটে গড়া এক প্রাসাদে পাথরের একটি জাদুঘর। গ্যালারিগুলি চলমান: প্রতিটি ঐতিহ্যের শিল্পকর্ম নিশ্চিত হওয়ার সঙ্গে সঙ্গে শিল্পকর্ম ও ক্যাপশন যোগ করা হয়।"
+  ],
+  [
+    "Two ways to learn one craft process, and a study of what each teaches.",
+    "एक शिल्प-प्रक्रिया को सीखने के दो तरीक़े, और इसका अध्ययन कि हर तरीक़ा क्या सिखाता है।",
+    "একটি কারুশিল্প-প্রক্রিয়া শেখার দুটি উপায়, আর প্রত্যেকটি কী শেখায় তার একটি অধ্যয়ন।"
+  ],
+  [
+    "Immersive Episteme is a research platform from IIT Kharagpur that compares two ways of learning how an Indian hand-block-printed textile is made: a visual course, or a walk through its working yards in 3D. Both are drawn from the same stage template, with the same cited captions, tools, materials and cloth, under the same time limit, so the study can measure what each way teaches.",
+    "Immersive Episteme आईआईटी खड़गपुर का एक अनुसंधान प्लेटफ़ॉर्म है, जो इस बात को सीखने के दो तरीक़ों की तुलना करता है कि हस्त ठप्पा छपाई वाला एक भारतीय वस्त्र कैसे बनता है: एक दृश्य पाठ्यक्रम, या 3डी में उसके काम के आँगनों के बीच से एक भ्रमण। दोनों को चरणों के एक ही टेम्पलेट से लिया गया है, उन्हीं संदर्भ-सहित कैप्शनों, उपकरणों, सामग्रियों और कपड़े के साथ, और एक ही समय-सीमा में, ताकि अध्ययन माप सके कि हर तरीक़ा क्या सिखाता है।",
+    "Immersive Episteme আইআইটি খড়্গপুরের একটি গবেষণা প্ল্যাটফর্ম, যা হাতে ব্লক ছাপা একটি ভারতীয় বস্ত্র কীভাবে তৈরি হয় তা শেখার দুটি উপায়ের তুলনা করে: একটি দৃশ্যভিত্তিক পাঠক্রম, অথবা 3ডিতে তার কাজের প্রাঙ্গণগুলির মধ্য দিয়ে হেঁটে বেড়ানো। দুটিই একই ধাপ-টেমপ্লেট থেকে তৈরি, একই সূত্র-উল্লেখিত ক্যাপশন, সরঞ্জাম, উপকরণ ও কাপড় নিয়ে, একই সময়সীমার মধ্যে, যাতে অধ্যয়নটি মাপতে পারে কোন উপায় কী শেখায়।"
+  ],
+  [
+    "Knowing how a cloth is printed means knowing the yard, the tools and the order of the work as well as the steps. Immersive Episteme asks whether walking through that space teaches more than reading about it. Each participant learns one tradition through one of two doors, a visual course or a walk through the yards in 3D. Six traditions have been curated for it, three of them in the study.",
+    "कपड़ा कैसे छापा जाता है, यह जानने का अर्थ है चरणों के साथ-साथ आँगन, उपकरणों और काम के क्रम को भी जानना। Immersive Episteme यह प्रश्न उठाता है कि क्या उस स्थान के बीच से होकर चलना उसके बारे में पढ़ने से अधिक सिखाता है। हर प्रतिभागी दो में से एक द्वार से, यानी एक दृश्य पाठ्यक्रम या 3डी में आँगनों के बीच से एक भ्रमण के माध्यम से, एक परंपरा सीखता है। इसके लिए छह परंपराएँ क्यूरेट की गई हैं, जिनमें से तीन अध्ययन में शामिल हैं।",
+    "একটি কাপড় কীভাবে ছাপা হয় তা জানা মানে ধাপগুলির পাশাপাশি প্রাঙ্গণ, সরঞ্জাম ও কাজের ক্রমও জানা। Immersive Episteme প্রশ্ন করে, সেই পরিসরের মধ্য দিয়ে হেঁটে বেড়ানো তার সম্পর্কে পড়ার চেয়ে বেশি শেখায় কি না। প্রত্যেক অংশগ্রহণকারী দুটি দরজার একটি দিয়ে একটি ঐতিহ্য শেখেন — একটি দৃশ্যভিত্তিক পাঠক্রম, অথবা 3ডিতে প্রাঙ্গণগুলির মধ্য দিয়ে হেঁটে বেড়ানো। এর জন্য ছয়টি ঐতিহ্য বাছাই করে সাজানো হয়েছে, যার তিনটি অধ্যয়নে রয়েছে।"
+  ],
+  [
+    "Behind both doors sit one knowledge model, one study engine and one research console. Curators accept content only on its recorded evidence, a door opens only when every stage it teaches is verified, and consent, tests and a delayed test run in the same engine. Staff sign in, and participants join through study links. The platform is active, as part of the Centre's [digital learning platform](/projects/digital-learning-platform).",
+    "दोनों द्वारों के पीछे एक ही ज्ञान-मॉडल, एक ही अध्ययन-इंजन और एक ही अनुसंधान कंसोल है। क्यूरेटर विषय-वस्तु को केवल उसके दर्ज प्रमाण के आधार पर स्वीकार करते हैं, कोई द्वार तभी खुलता है जब वह जिन चरणों को सिखाता है, उनमें से हर चरण सत्यापित हो चुका हो, और सहमति, परीक्षण और एक विलंबित परीक्षण उसी इंजन में चलते हैं। कर्मचारी साइन इन करते हैं, और प्रतिभागी अध्ययन-लिंकों के माध्यम से जुड़ते हैं। यह प्लेटफ़ॉर्म केंद्र के [डिजिटल शिक्षण प्लेटफ़ॉर्म](/projects/digital-learning-platform) के हिस्से के रूप में सक्रिय है।",
+    "দুটি দরজার পেছনেই রয়েছে একটিই জ্ঞান-মডেল, একটিই অধ্যয়ন-ইঞ্জিন ও একটিই গবেষণা-কনসোল। কিউরেটরেরা কোনও বিষয়বস্তু গ্রহণ করেন কেবল তার নথিভুক্ত প্রমাণের ভিত্তিতে, একটি দরজা খোলে কেবল তখনই, যখন সেটি যে ধাপগুলি শেখায় তার প্রতিটি যাচাই করা হয়েছে, এবং সম্মতি, পরীক্ষা ও একটি বিলম্বিত পরীক্ষা চলে একই ইঞ্জিনে। কর্মীরা সাইন ইন করেন, আর অংশগ্রহণকারীরা যোগ দেন অধ্যয়নের লিংকের মাধ্যমে। প্ল্যাটফর্মটি চলমান, কেন্দ্রের [ডিজিটাল শিক্ষা প্ল্যাটফর্মের](/projects/digital-learning-platform) অংশ হিসেবে।"
+  ],
+  ["The Centre's website", "केंद्र की वेबसाइट", "কেন্দ্রের ওয়েবসাইট"],
+  [
+    "Where the Centre's research, people and archive meet the public.",
+    "जहाँ केंद्र का अनुसंधान, लोग और संग्रह जनता से मिलते हैं।",
+    "যেখানে কেন্দ্রের গবেষণা, ব্যক্তিবর্গ ও সংগ্রহ জনসাধারণের মুখোমুখি হয়।"
+  ],
+  [
+    "The official website of the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, at aicraft.iitkgp.ac.in, sets out the Centre's research areas and projects, the people behind them, and an archive of crafts, photographs, publications, news and events.",
+    "aicraft.iitkgp.ac.in पर स्थित, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform की आधिकारिक वेबसाइट केंद्र के अनुसंधान क्षेत्रों और परियोजनाओं, उनके पीछे के लोगों, और शिल्पों, तस्वीरों, प्रकाशनों, समाचारों और कार्यक्रमों के एक संग्रह को प्रस्तुत करती है।",
+    "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform-এর দাপ্তরিক ওয়েবসাইট, aicraft.iitkgp.ac.in, কেন্দ্রের গবেষণার ক্ষেত্র ও প্রকল্প, সেগুলির পেছনের মানুষজন, এবং কারুশিল্প, আলোকচিত্র, প্রকাশনা, সংবাদ ও অনুষ্ঠানের একটি সংগ্রহ তুলে ধরে।"
+  ],
+  [
+    "The website is the public account of what the Centre records and why. Each of the three research areas has its page, with its projects and its team. The Craft Explorer maps the crafts the Centre has documented, the Gallery holds the photographs and films of its workshops, and the Newsroom, the events calendar and the publications follow its work as it happens.",
+    "यह वेबसाइट इस बात का सार्वजनिक ब्योरा है कि केंद्र क्या दर्ज करता है और क्यों। तीनों अनुसंधान क्षेत्रों में से हर एक का अपना पृष्ठ है, उसकी परियोजनाओं और उसकी टीम के साथ। ‘शिल्प अन्वेषक’ केंद्र द्वारा प्रलेखित शिल्पों को मानचित्र पर दिखाता है, ‘गैलरी’ में उसकी कार्यशालाओं की तस्वीरें और फ़िल्में हैं, और ‘समाचार’, कार्यक्रमों का कैलेंडर और प्रकाशन उसके काम का, जैसे-जैसे वह होता है, अनुसरण करते हैं।",
+    "কেন্দ্র কী নথিভুক্ত করে এবং কেন, ওয়েবসাইটটি তার সর্বজনীন বিবরণ। তিনটি গবেষণার ক্ষেত্রের প্রতিটির নিজস্ব পাতা আছে, তার প্রকল্প ও দলসহ। ‘কারুশিল্প অন্বেষণ’ কেন্দ্রের নথিভুক্ত কারুশিল্পগুলিকে মানচিত্রে তুলে ধরে, ‘গ্যালারি’-তে আছে তার কর্মশালাগুলির আলোকচিত্র ও ফিল্ম, আর ‘সংবাদ’, অনুষ্ঠানের দিনপঞ্জি ও প্রকাশনাগুলি তার কাজ ঘটার সঙ্গে সঙ্গে তা অনুসরণ করে।"
+  ],
+  [
+    "The site is built and run by the Centre's own team. Its pages are written and edited in a studio within the site, where every change is recorded, and a newsletter carries its news to readers who sign up. The website is live at [aicraft.iitkgp.ac.in](https://aicraft.iitkgp.ac.in/).",
+    "साइट को केंद्र की अपनी टीम बनाती और चलाती है। इसके पृष्ठ साइट के भीतर ही एक स्टूडियो में लिखे और संपादित किए जाते हैं, जहाँ हर बदलाव दर्ज होता है, और एक न्यूज़लेटर इसके समाचार उन पाठकों तक पहुँचाता है जो इसकी सदस्यता लेते हैं। वेबसाइट [aicraft.iitkgp.ac.in](https://aicraft.iitkgp.ac.in/) पर चालू है।",
+    "সাইটটি তৈরি ও পরিচালনা করে কেন্দ্রের নিজস্ব দল। এর পাতাগুলি লেখা ও সম্পাদনা করা হয় সাইটের ভেতরের একটি স্টুডিওতে, যেখানে প্রতিটি পরিবর্তন নথিভুক্ত হয়, আর একটি নিউজলেটার এর সংবাদ পৌঁছে দেয় সেই পাঠকদের কাছে, যাঁরা সদস্য হন। ওয়েবসাইটটি চালু আছে [aicraft.iitkgp.ac.in](https://aicraft.iitkgp.ac.in/)-এ।"
+  ],
+  ["Centre website", "केंद्र की वेबसाइट", "কেন্দ্রের ওয়েবসাইট"],
+  [
+    "The home page of the Centre's website: the Centre's name in large type on a deep purple ground, beside two framed collages of textile and terracotta crafts",
+    "केंद्र की वेबसाइट का मुखपृष्ठ: गहरी बैंगनी पृष्ठभूमि पर बड़े अक्षरों में केंद्र का नाम, वस्त्र और टेराकोटा शिल्पों के फ़्रेम किए हुए दो कोलाज के बगल में",
+    "কেন্দ্রের ওয়েবসাইটের মূল পাতা: গাঢ় বেগুনি পটভূমিতে বড় হরফে কেন্দ্রের নাম, পাশে বস্ত্র ও পোড়ামাটির কারুশিল্পের ফ্রেমে বাঁধানো দুটি কোলাজ"
+  ],
+  [
+    "The market is now explored from all three verticals together, through talks by Prof. Priyadarshi Patnaik at the Department of Computer Science and Engineering and at the Rajendra Mishra School of Engineering Entrepreneurship. The signals so far come from 25 DCH design-workshop reports and from the 3D gallery-cum-marketplace with its trend dashboard; designer and partner data from DCH come next. Two linked projects outside the DCH framework take the work into the field: Matir, the IoE project Ecologies of Craft, surveys the market through December and January, and a tribal youth project led by Prof. Sudip Misra trains directly over the internet.",
+    "अब तीनों कार्यधाराएँ मिलकर बाज़ार की पड़ताल करती हैं — कंप्यूटर विज्ञान एवं अभियांत्रिकी विभाग में और Rajendra Mishra School of Engineering Entrepreneurship में Prof. Priyadarshi Patnaik के व्याख्यानों के माध्यम से। अब तक के संकेत विकास आयुक्त (हस्तशिल्प) कार्यालय की 25 डिज़ाइन-कार्यशाला रिपोर्टों से और रुझान डैशबोर्ड वाले 3डी गैलरी-सह-बिक्री मंच से मिले हैं; आगे इसी कार्यालय से डिज़ाइनरों और सहयोगी संस्थाओं का डेटा आएगा। इसी कार्यालय के ढाँचे से बाहर की दो जुड़ी हुई परियोजनाएँ काम को क्षेत्र तक ले जाती हैं: Matir, यानी आईओई परियोजना Ecologies of Craft, दिसंबर और जनवरी के दौरान बाज़ार का सर्वेक्षण कर रही है, और Prof. Sudip Misra के नेतृत्व में जनजातीय युवाओं की एक परियोजना सीधे इंटरनेट के माध्यम से प्रशिक्षण देती है।",
+    "এখন তিনটি কর্মধারা একসঙ্গে বাজার খতিয়ে দেখছে — কম্পিউটার বিজ্ঞান ও প্রকৌশল বিভাগে এবং Rajendra Mishra School of Engineering Entrepreneurship-এ Prof. Priyadarshi Patnaik-এর বক্তৃতার মাধ্যমে। এ পর্যন্ত সংকেত এসেছে উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের 25টি ডিজাইন-কর্মশালার প্রতিবেদন থেকে, এবং প্রবণতার ড্যাশবোর্ডসহ 3ডি গ্যালারি-তথা-বিক্রয়মঞ্চ থেকে; এরপর আসবে ওই কার্যালয়ের কাছ থেকে ডিজাইনার ও সহযোগী প্রতিষ্ঠানের তথ্য। ওই কার্যালয়ের কাঠামোর বাইরের দুটি সংযুক্ত প্রকল্প কাজটিকে ক্ষেত্রস্তরে নিয়ে যায়: Matir, অর্থাৎ আইওই প্রকল্প Ecologies of Craft, ডিসেম্বর ও জানুয়ারি জুড়ে বাজার-সমীক্ষা চালাচ্ছে, আর Prof. Sudip Misra-র নেতৃত্বে আদিবাসী তরুণদের নিয়ে একটি প্রকল্প সরাসরি ইন্টারনেটের মাধ্যমে প্রশিক্ষণ দিচ্ছে।"
+  ],
+  [
+    "Artisans sign in to Karigar AI in any of eight languages, and the Artisan Portfolio Generator fills a portfolio page by voice and photograph in the artisan's own language; a buyer then reaches the artisan directly on WhatsApp. The portal also carries the Centre's three [virtual walkthroughs](/projects/virtual-galleries). Its Android app is next to be tested on ordinary phones and shared with artisans, and the Bareilly cane and bamboo and the Uttarakhand Ringal toolkits are to be added. Craft Setu is open at [ai-craftkgp.in](https://ai-craftkgp.in/).",
+    "कारीगर आठ भाषाओं में से किसी में भी Karigar AI में साइन इन करते हैं, और कारीगर पोर्टफ़ोलियो जनरेटर कारीगर की अपनी भाषा में, आवाज़ और तस्वीर से एक पोर्टफ़ोलियो पृष्ठ भरता है; इसके बाद ख़रीदार WhatsApp पर सीधे कारीगर तक पहुँचता है। पोर्टल पर केंद्र के तीन [वर्चुअल भ्रमण](/projects/virtual-galleries) भी हैं। आगे इसके एंड्रॉयड ऐप का साधारण फ़ोनों पर परीक्षण होना है और उसे कारीगरों के साथ साझा किया जाना है, और बरेली के बेंत और बाँस शिल्प तथा उत्तराखंड के रिंगाल शिल्प के टूलकिट जोड़े जाने हैं। Craft Setu [ai-craftkgp.in](https://ai-craftkgp.in/) पर खुला है।",
+    "কারিগরেরা আটটি ভাষার যে কোনও একটিতে Karigar AI-তে সাইন ইন করেন, এবং কারিগর-পোর্টফোলিও জেনারেটর কণ্ঠস্বর ও আলোকচিত্র দিয়ে, কারিগরের নিজের ভাষায়, একটি পোর্টফোলিও পাতা ভরিয়ে তোলে; তারপর ক্রেতা সরাসরি WhatsApp-এ কারিগরের কাছে পৌঁছান। পোর্টালটিতে কেন্দ্রের তিনটি [ভার্চুয়াল ভ্রমণও](/projects/virtual-galleries) রয়েছে। এরপর এর অ্যান্ড্রয়েড অ্যাপটি সাধারণ ফোনে পরীক্ষা করে কারিগরদের সঙ্গে ভাগ করা হবে, এবং বেরেলির বেত ও বাঁশের এবং উত্তরাখণ্ডের রিঙ্গালের টুলকিট যোগ করা হবে। Craft Setu খোলা আছে [ai-craftkgp.in](https://ai-craftkgp.in/)-এ।"
+  ],
+  [
+    "The platform turns what the Centre records into ways to learn a craft. [Learning Indian Art Traditions](https://learning-indian-art-traditions.vercel.app/), a tutorial on seven painting and four puppet traditions, teaches how to look, trace and compose, with slides, trace sheets and a shadow-puppet kit. [One Tale, Many Paths](https://ik526-one-tale-many-paths.vercel.app/), the model for the Centre's tutorials, follows one story through painting, scroll, shadow puppetry and oral telling, and the [Udayagiri spoon story](https://udayagiri-spoon-storymdxxam.vercel.app/) tells children the story of Udayagiri's wooden spoons.",
+    "यह प्लेटफ़ॉर्म केंद्र जो दर्ज करता है, उसे किसी शिल्प को सीखने के तरीक़ों में बदलता है। [भारतीय कला परंपराओं को सीखना](https://learning-indian-art-traditions.vercel.app/), जो चित्रकला की सात और कठपुतली की चार परंपराओं पर एक ट्यूटोरियल है, स्लाइडों, अनुरेखण-पत्रकों और छाया-कठपुतली की एक किट के साथ देखना, अनुरेखित करना और रचना करना सिखाता है। [एक कथा, अनेक राहें](https://ik526-one-tale-many-paths.vercel.app/), जो केंद्र के ट्यूटोरियलों का आदर्श है, एक ही कहानी का चित्रकला, स्क्रॉल, छाया-कठपुतली कला और मौखिक कथा-वाचन के माध्यम से अनुसरण करता है, और [उदयगिरि के चम्मच की कहानी](https://udayagiri-spoon-storymdxxam.vercel.app/) बच्चों को उदयगिरि के लकड़ी के चम्मचों की कहानी सुनाती है।",
+    "কেন্দ্র যা নথিভুক্ত করে, প্ল্যাটফর্মটি তাকে কারুশিল্প শেখার নানা উপায়ে রূপান্তরিত করে। ‘[ভারতীয় শিল্পকলার ঐতিহ্য শেখা](https://learning-indian-art-traditions.vercel.app/)’ — সাতটি চিত্রকলা-ঐতিহ্য ও পুতুলনাচের চারটি ঐতিহ্য নিয়ে একটি টিউটোরিয়াল — স্লাইড, ট্রেস করার পাতা ও ছায়া-পুতুলের একটি কিট দিয়ে শেখায় কীভাবে দেখতে, ট্রেস করতে ও রচনা করতে হয়। ‘[এক কাহিনি, বহু পথ](https://ik526-one-tale-many-paths.vercel.app/)’, কেন্দ্রের টিউটোরিয়ালগুলির আদর্শ, একটিই গল্পকে চিত্রকলা, জড়ানো পট, ছায়া-পুতুলনাচ ও মৌখিক কথনের মধ্য দিয়ে অনুসরণ করে, আর [উদয়গিরির চামচের গল্প](https://udayagiri-spoon-storymdxxam.vercel.app/) শিশুদের উদয়গিরির কাঠের চামচের গল্প শোনায়।"
+  ],
+  [
+    "[Immersive Episteme](/projects/immersive-episteme) studies what a visual course and a walk in 3D each teach, and [Kala Vigyan](/projects/kala-vigyan) has added a lesson pack on Udayagiri wooden cutlery. Outside the DCH framework, a tribal youth project led by Prof. Sudip Misra takes training directly to learners over the internet in low-bandwidth settings. The grounded tutor is the next part to be built. The project is active.",
+    "[Immersive Episteme](/projects/immersive-episteme) यह अध्ययन करता है कि एक दृश्य पाठ्यक्रम और 3डी में एक भ्रमण, इनमें से हर एक क्या सिखाता है, और [Kala Vigyan](/projects/kala-vigyan) ने उदयगिरि की लकड़ी की कटलरी पर एक पाठ-संग्रह जोड़ा है। विकास आयुक्त (हस्तशिल्प) कार्यालय के ढाँचे से बाहर, Prof. Sudip Misra के नेतृत्व में जनजातीय युवाओं की एक परियोजना कम बैंडविड्थ वाली परिस्थितियों में इंटरनेट के माध्यम से सीधे शिक्षार्थियों तक प्रशिक्षण पहुँचाती है। स्रोत पर टिका ट्यूटर अगला हिस्सा है जिसे बनाया जाना है। यह परियोजना सक्रिय है।",
+    "[Immersive Episteme](/projects/immersive-episteme) অধ্যয়ন করে, একটি দৃশ্যভিত্তিক পাঠক্রম আর 3ডিতে হেঁটে বেড়ানো আলাদা আলাদাভাবে কী শেখায়, এবং [Kala Vigyan](/projects/kala-vigyan) উদয়গিরির কাঠের কাটলারি নিয়ে একটি পাঠ-সংকলন যোগ করেছে। উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের কাঠামোর বাইরে, Prof. Sudip Misra-র নেতৃত্বে আদিবাসী তরুণদের নিয়ে একটি প্রকল্প কম ব্যান্ডউইথের পরিবেশে ইন্টারনেটের মাধ্যমে সরাসরি শিক্ষার্থীদের কাছে প্রশিক্ষণ পৌঁছে দিচ্ছে। এরপর তৈরি হবে উৎসে নিবদ্ধ টিউটর। প্রকল্পটি চলমান।"
+  ],
+  [
+    "The artform classifier recognises art forms in images and has a demo video; a second classifier has been added. The image validator is due on 1 January 2027.",
+    "कला-रूप वर्गीकारक चित्रों में कला-रूपों को पहचानता है और इसका एक डेमो वीडियो है; एक दूसरा वर्गीकारक भी जोड़ा गया है। चित्र सत्यापक की नियत तिथि 1 जनवरी 2027 है।",
+    "শিল্পরূপ শ্রেণিবিভাজকটি ছবিতে শিল্পরূপ শনাক্ত করে, এবং এর একটি ডেমো ভিডিও আছে; দ্বিতীয় একটি শ্রেণিবিভাজকও যোগ করা হয়েছে। ছবি-যাচাইকারীর নির্ধারিত তারিখ 1 জানুয়ারি 2027।"
+  ],
+  ["Design co-creation tools", "डिज़ाइन सह-सृजन साधन", "ডিজাইন সহ-সৃজনের সরঞ্জাম"],
+  [
+    "Tools for composing new work in the visual grammar of a tradition.",
+    "किसी परंपरा के दृश्य व्याकरण में नई कृतियाँ रचने के साधन।",
+    "কোনও ঐতিহ্যের দৃশ্য-ব্যাকরণে নতুন কাজ রচনার সরঞ্জাম।"
+  ],
+  [
+    "Browser tools let artisans, designers and learners compose new work within the rules of a tradition. The Odishan Patta Chitra Composer builds an Odisha Pattachitra from a motif library, border sets and layers, the Pottery Shape Maker draws vessel forms for about 17 Indian pottery traditions, and the Patta border generator builds Pattachitra borders from the tradition's visual grammar.",
+    "ब्राउज़र में चलने वाले साधन कारीगरों, डिज़ाइनरों और शिक्षार्थियों को किसी परंपरा के नियमों के भीतर नई कृतियाँ रचने देते हैं। ओडिशा पट्टचित्र कंपोज़र अलंकरण-चिह्नों के एक पुस्तकालय, किनारियों के सेटों और परतों से ओडिशा का एक पट्टचित्र बनाता है, मिट्टी के बर्तनों का आकृति-निर्माता मिट्टी के बर्तनों की लगभग 17 भारतीय परंपराओं के लिए पात्रों की आकृतियाँ खींचता है, और पट्ट किनारी जनरेटर परंपरा के दृश्य व्याकरण से पट्टचित्र की किनारियाँ बनाता है।",
+    "ব্রাউজারে চলা সরঞ্জামগুলি দিয়ে কারিগর, ডিজাইনার ও শিক্ষার্থীরা কোনও ঐতিহ্যের নিয়মের মধ্যে থেকে নতুন কাজ রচনা করতে পারেন। ওড়িশার পটচিত্র কম্পোজার একটি মোটিফ-ভান্ডার, পাড়ের সেট ও স্তর থেকে ওড়িশার একটি পটচিত্র গড়ে তোলে, মৃৎপাত্রের আকৃতি-নির্মাতা প্রায় 17টি ভারতীয় মৃৎশিল্প-ঐতিহ্যের পাত্রের গড়ন আঁকে, আর পট পাড়-জেনারেটর ঐতিহ্যটির দৃশ্য-ব্যাকরণ থেকে পটচিত্রের পাড় তৈরি করে।"
+  ],
+  [
+    "A tradition's visual language has rules: which motifs belong together, how a border turns a corner, which proportions make a vessel recognisably of its place. These tools let a person work inside those rules, so that new work still belongs to its tradition.",
+    "किसी परंपरा की दृश्य भाषा के नियम होते हैं: कौन-से अलंकरण-चिह्न एक-दूसरे के साथ मेल खाते हैं, कोई किनारी कोने पर कैसे मुड़ती है, कौन-से अनुपात किसी पात्र को पहचानने योग्य रूप से उसके अपने स्थान का बनाते हैं। ये साधन किसी व्यक्ति को उन नियमों के भीतर काम करने देते हैं, ताकि नई कृति फिर भी अपनी परंपरा की बनी रहे।",
+    "কোনও ঐতিহ্যের দৃশ্যভাষার নিয়ম আছে: কোন মোটিফগুলি একসঙ্গে মানায়, একটি পাড় কীভাবে কোণে বাঁক নেয়, কোন অনুপাতে একটি পাত্রকে স্পষ্ট চেনা যায় তার নিজের জায়গার বলে। এই সরঞ্জামগুলি একজন মানুষকে সেই নিয়মের ভেতরে থেকে কাজ করতে দেয়, যাতে নতুন কাজও তার ঐতিহ্যেরই থাকে।"
+  ],
+  [
+    "The [Odishan Patta Chitra Composer](https://odishan-patta-chitra-composer-v53.vercel.app/), now at version 5.3, composes an Odisha Pattachitra from a motif library, border sets and layers, and exports it as PNG, SVG or PDF. The [Pottery Shape Maker](https://pottery-shape-maker-v32.vercel.app/), at version 3.2, draws vessel forms for about 17 Indian pottery traditions, each with its region, technique and sources. The Patta border generator, the Craft Design Grammar Engine, builds Pattachitra borders from the rules of the tradition's visual grammar, and the team has also built an Odishan sculpture maker. The composer and the shape maker are open to all, and the project is active.",
+    "[ओडिशा पट्टचित्र कंपोज़र](https://odishan-patta-chitra-composer-v53.vercel.app/), जो अब संस्करण 5.3 पर है, अलंकरण-चिह्नों के एक पुस्तकालय, किनारियों के सेटों और परतों से ओडिशा का एक पट्टचित्र रचता है, और उसे पीएनजी, एसवीजी या पीडीएफ़ के रूप में निर्यात करता है। [मिट्टी के बर्तनों का आकृति-निर्माता](https://pottery-shape-maker-v32.vercel.app/), जो संस्करण 3.2 पर है, मिट्टी के बर्तनों की लगभग 17 भारतीय परंपराओं के लिए पात्रों की आकृतियाँ खींचता है, हर परंपरा अपने क्षेत्र, तकनीक और स्रोतों के साथ। पट्ट किनारी जनरेटर, यानी शिल्प डिज़ाइन व्याकरण इंजन, परंपरा के दृश्य व्याकरण के नियमों से पट्टचित्र की किनारियाँ बनाता है, और टीम ने ओडिशा की मूर्तियाँ बनाने वाला एक साधन भी बनाया है। कंपोज़र और आकृति-निर्माता सबके लिए खुले हैं, और यह परियोजना सक्रिय है।",
+    "এখন 5.3 সংস্করণে থাকা [ওড়িশার পটচিত্র কম্পোজার](https://odishan-patta-chitra-composer-v53.vercel.app/) একটি মোটিফ-ভান্ডার, পাড়ের সেট ও স্তর থেকে ওড়িশার একটি পটচিত্র রচনা করে, এবং তা পিএনজি, এসভিজি বা পিডিএফ হিসেবে রপ্তানি করে। 3.2 সংস্করণে থাকা [মৃৎপাত্রের আকৃতি-নির্মাতা](https://pottery-shape-maker-v32.vercel.app/) প্রায় 17টি ভারতীয় মৃৎশিল্প-ঐতিহ্যের পাত্রের গড়ন আঁকে, প্রতিটির অঞ্চল, কৌশল ও উৎসসহ। পট পাড়-জেনারেটর, অর্থাৎ কারুশিল্প ডিজাইন-ব্যাকরণ ইঞ্জিন, ঐতিহ্যটির দৃশ্য-ব্যাকরণের নিয়ম থেকে পটচিত্রের পাড় তৈরি করে, এবং দলটি ওড়িশার ভাস্কর্য তৈরির একটি সরঞ্জামও বানিয়েছে। কম্পোজার ও আকৃতি-নির্মাতা সবার জন্য খোলা, এবং প্রকল্পটি চলমান।"
+  ],
+  [
+    "The Odishan Patta Chitra Composer: a motif library on the left, and on the sheet a tree of life between two peacocks inside a two-band border",
+    "ओडिशा पट्टचित्र कंपोज़र: बाईं ओर अलंकरण-चिह्नों का पुस्तकालय, और शीट पर दो पट्टियों वाली किनारी के भीतर दो मोरों के बीच एक जीवन-वृक्ष",
+    "ওড়িশার পটচিত্র কম্পোজার: বাঁ দিকে একটি মোটিফ-ভান্ডার, আর পাতার ওপর দুই পট্টির একটি পাড়ের ভেতরে দুটি ময়ূরের মাঝে একটি জীবনবৃক্ষ"
+  ],
+  // ── News and events added by the November and December 2026 reports ────────
+  [
+    "Craft Setu now carries 18 workshop crafts and 55 artisan webpages",
+    "Craft Setu पर अब कार्यशालाओं के 18 शिल्प और 55 कारीगर वेबपेज हैं",
+    "Craft Setu-তে এখন রয়েছে কর্মশালার 18টি কারুশিল্প ও 55টি কারিগর-ওয়েবপেজ"
+  ],
+  [
+    "The umbrella portal grew through December: workshop crafts with their toolkits and processes, artisan webpages, a register behind an official login, and help to sell.",
+    "दिसंबर भर यह छत्र पोर्टल बढ़ता रहा: अपने टूलकिटों और प्रक्रियाओं के साथ कार्यशालाओं के शिल्प, कारीगर वेबपेज, आधिकारिक लॉगिन से खुलने वाला एक रजिस्टर, और बेचने में सहायता।",
+    "ডিসেম্বর জুড়ে সামগ্রিক পোর্টালটি বেড়ে উঠেছে: টুলকিট ও প্রক্রিয়াসহ কর্মশালার কারুশিল্প, কারিগর-ওয়েবপেজ, কেবল দাপ্তরিক লগইনের মাধ্যমে দেখা যায় এমন একটি নিবন্ধন-তালিকা, এবং বিক্রিতে সহায়তা।"
+  ],
+  [
+    "[Craft Setu](/projects/craft-setu), the umbrella portal for the Office of the Development Commissioner (Handicrafts), now carries the Toolkit Workshops' crafts and the artisan data. By 19 December it held 18 workshop crafts with 17 toolkits, 22 processes, 174 process steps and 297 tools, each craft page in eight languages.",
+    "विकास आयुक्त (हस्तशिल्प) कार्यालय के लिए छत्र पोर्टल [Craft Setu](/projects/craft-setu) पर अब टूलकिट कार्यशालाओं के शिल्प और कारीगरों का डेटा है। 19 दिसंबर तक इस पर कार्यशालाओं के 18 शिल्प थे — 17 टूलकिटों, 22 प्रक्रियाओं, 174 प्रक्रिया-चरणों और 297 उपकरणों के साथ — और हर शिल्प-पृष्ठ आठ भाषाओं में था।",
+    "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের সামগ্রিক পোর্টাল [Craft Setu](/projects/craft-setu)-তে এখন রয়েছে টুলকিট কর্মশালাগুলির কারুশিল্প ও কারিগরদের তথ্য। 19 ডিসেম্বরের মধ্যে এতে ছিল কর্মশালার 18টি কারুশিল্প — 17টি টুলকিট, 22টি প্রক্রিয়া, 174টি প্রক্রিয়া-ধাপ ও 297টি সরঞ্জামসহ — আর প্রতিটি কারুশিল্পের পাতা আটটি ভাষায়।"
+  ],
+  [
+    "There are 55 artisan webpages from the first three workshops, filled by voice and photograph in the artisan's own language, and a directory of 2,075 NGOs and agencies from the DCH empanelled list. The national artisan register, about 29.7 lakh records so far, sits behind an official login.",
+    "पहली तीन कार्यशालाओं से 55 कारीगर वेबपेज हैं, जो कारीगर की अपनी भाषा में आवाज़ और तस्वीर से भरे गए हैं, और विकास आयुक्त (हस्तशिल्प) कार्यालय की सूचीबद्ध संस्थाओं की सूची से 2,075 एनजीओ और एजेंसियों की एक निर्देशिका है। राष्ट्रीय कारीगर रजिस्टर, जिसमें अब तक लगभग 29.7 लाख अभिलेख हैं, केवल आधिकारिक लॉगिन से खुलता है।",
+    "এতে রয়েছে প্রথম তিনটি কর্মশালার 55টি কারিগর-ওয়েবপেজ, যেগুলি কণ্ঠস্বর ও আলোকচিত্র দিয়ে, কারিগরের নিজের ভাষায় ভরানো হয়েছে, এবং উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের তালিকাভুক্তদের তালিকা থেকে নেওয়া 2,075টি এনজিও ও সংস্থার একটি ডিরেক্টরি। জাতীয় কারিগর নিবন্ধন-তালিকা, এ পর্যন্ত প্রায় 29.7 লাখ নথি, কেবল দাপ্তরিক লগইনের মাধ্যমে দেখা যায়।"
+  ],
+  [
+    "Through Craft Connect, artisans reach India Handmade, featured first since 10 December, Amazon Karigar, Flipkart and Meesho, with help on GST and a courier finder, and Craft Setu takes no commission. During the month the home and craft pages were redesigned, the first Android builds were made, and the Workshop 4 artisans joined the directory. The portal is open at [ai-craftkgp.in](https://ai-craftkgp.in/).",
+    "Craft Connect के माध्यम से कारीगर India Handmade तक, जिसे 10 दिसंबर से सबसे पहले दिखाया जा रहा है, और Amazon Karigar, Flipkart और Meesho तक पहुँचते हैं, साथ में जीएसटी में सहायता और कूरियर खोजने की सुविधा मिलती है, और Craft Setu कोई कमीशन नहीं लेता। महीने के दौरान मुखपृष्ठ और शिल्प-पृष्ठों को नए सिरे से डिज़ाइन किया गया, पहले एंड्रॉयड बिल्ड बनाए गए, और कार्यशाला 4 के कारीगर निर्देशिका में शामिल हुए। पोर्टल [ai-craftkgp.in](https://ai-craftkgp.in/) पर खुला है।",
+    "Craft Connect-এর মাধ্যমে কারিগরেরা পৌঁছান India Handmade-এ, যাকে 10 ডিসেম্বর থেকে সবার আগে দেখানো হচ্ছে, এবং Amazon Karigar, Flipkart ও Meesho-তে; সঙ্গে থাকে জিএসটি-সহায়তা ও কুরিয়ার খোঁজার সুবিধা, আর Craft Setu কোনও কমিশন নেয় না। মাসটিতে মূল পাতা ও কারুশিল্পের পাতাগুলি নতুন করে ডিজাইন করা হয়েছে, অ্যান্ড্রয়েডের প্রথম বিল্ডগুলি তৈরি হয়েছে, এবং কর্মশালা 4-এর কারিগরেরা ডিরেক্টরিতে যুক্ত হয়েছেন। পোর্টালটি খোলা আছে [ai-craftkgp.in](https://ai-craftkgp.in/)-এ।"
+  ],
+  [
+    "Craft Setu's toolkit repository: each workshop craft with the tools it uses",
+    "Craft Setu का टूलकिट भंडार: कार्यशालाओं का हर शिल्प, उसमें काम आने वाले उपकरणों के साथ",
+    "Craft Setu-র টুলকিট-ভান্ডার: কর্মশালার প্রতিটি কারুশিল্প, তাতে ব্যবহৃত সরঞ্জামসহ"
+  ],
+  [
+    "Craft Setu's toolkit repository: cards for Nizamabad black pottery, Ghurni clay dolls, Jaipur blue pottery and six hand block printing traditions, each with photographs of its tools",
+    "Craft Setu का टूलकिट भंडार: निज़ामाबाद की ब्लैक पॉटरी, घूर्णी की मिट्टी की गुड़ियों, जयपुर की ब्लू पॉटरी और हस्त ठप्पा छपाई की छह परंपराओं के कार्ड, हर एक पर उसके उपकरणों की तस्वीरें",
+    "Craft Setu-র টুলকিট-ভান্ডার: নিজামবাদের কালো মৃৎশিল্প, ঘূর্ণির মাটির পুতুল, জয়পুরের নীল মৃৎশিল্প এবং হাতে ব্লক ছাপাইয়ের ছয়টি ঐতিহ্যের কার্ড, প্রতিটিতে তার সরঞ্জামের আলোকচিত্র"
+  ],
+  ["QalaConnect is now on the web", "QalaConnect अब वेब पर है", "QalaConnect এখন ওয়েবে"],
+  [
+    "Since 20 December, QalaConnect has answered questions about Indian craft on the web, from a library of 16 documents, with the pictures from the source pages beside each answer.",
+    "20 दिसंबर से QalaConnect वेब पर भारतीय शिल्प के बारे में प्रश्नों के उत्तर दे रहा है — 16 दस्तावेज़ों के एक पुस्तकालय से, और हर उत्तर के साथ स्रोत पृष्ठों के चित्रों सहित।",
+    "20 ডিসেম্বর থেকে QalaConnect ওয়েবে ভারতীয় কারুশিল্প নিয়ে প্রশ্নের উত্তর দিচ্ছে, 16টি নথির একটি গ্রন্থাগার থেকে, প্রতিটি উত্তরের পাশে উৎস-পাতার ছবিসহ।"
+  ],
+  [
+    "On 20 December 2026 QalaConnect moved from a laptop to the web. It answers questions about Indian craft from a shared library of workshop reports, design documents and market surveys: it finds the passages that bear on a question, answers from them, and shows the images from the source pages beside the answer.",
+    "20 दिसंबर 2026 को QalaConnect लैपटॉप से वेब पर आ गया। यह कार्यशाला रिपोर्टों, डिज़ाइन दस्तावेज़ों और बाज़ार सर्वेक्षणों के एक साझा पुस्तकालय से भारतीय शिल्प के बारे में प्रश्नों के उत्तर देता है: यह किसी प्रश्न से जुड़े अंश खोजता है, उन्हीं से उत्तर देता है, और उत्तर के साथ स्रोत पृष्ठों के चित्र दिखाता है।",
+    "20 ডিসেম্বর 2026-এ QalaConnect ল্যাপটপ থেকে ওয়েবে এসেছে। এটি কর্মশালার প্রতিবেদন, ডিজাইন-নথি ও বাজার-সমীক্ষার একটি যৌথ গ্রন্থাগার থেকে ভারতীয় কারুশিল্প নিয়ে প্রশ্নের উত্তর দেয়: কোনও প্রশ্নের সঙ্গে সম্পর্কিত অংশগুলি খুঁজে বের করে, সেগুলি থেকে উত্তর দেয়, এবং উত্তরের পাশে উৎস-পাতার ছবি দেখায়।"
+  ],
+  [
+    "The library holds 16 documents, among them DCH design and technology workshop reports, designer documentation and market surveys on crafts such as hand knitting, Aipan, Moonj grass, woollen carpets, Madhubani, Phulkari, Sujani, Zari and Sholapith. They are split into 598 passages with 962 images, and scanned pages are read by OCR.",
+    "पुस्तकालय में 16 दस्तावेज़ हैं, जिनमें सलाई से हाथ की बुनाई, ऐपण, मूँज घास, ऊनी कालीन, मधुबनी, फुलकारी, सुजनी, ज़री और शोलापिथ जैसे शिल्पों पर विकास आयुक्त (हस्तशिल्प) कार्यालय की डिज़ाइन और प्रौद्योगिकी कार्यशालाओं की रिपोर्टें, डिज़ाइनरों का प्रलेखन और बाज़ार सर्वेक्षण शामिल हैं। ये 598 अंशों में बँटे हैं, जिनमें 962 चित्र हैं, और स्कैन किए गए पृष्ठ ओसीआर से पढ़े जाते हैं।",
+    "গ্রন্থাগারে আছে 16টি নথি, তার মধ্যে কাঁটায় হাতে বোনা, ইপন, মুঞ্জ ঘাস, পশমের কার্পেট, মধুবনী, ফুলকারি, সুজনি, জরি ও শোলার মতো কারুশিল্প নিয়ে উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের ডিজাইন ও প্রযুক্তি কর্মশালার প্রতিবেদন, ডিজাইনারদের নথিপত্র ও বাজার-সমীক্ষা। নথিগুলি 598টি অংশে ভাগ করা, সঙ্গে 962টি ছবি, এবং স্ক্যান করা পাতাগুলি ওসিআর দিয়ে পড়া হয়।"
+  ],
+  [
+    "The prototype is at [qalaconnect.pages.dev](https://qalaconnect.pages.dev/), with document upload switched off. A faster server, a release on Craft Setu and searchable DCH books come next, as the [QalaConnect](/projects/qalaconnect) project page sets out.",
+    "प्रोटोटाइप [qalaconnect.pages.dev](https://qalaconnect.pages.dev/) पर है, जिसमें दस्तावेज़ अपलोड करने की सुविधा बंद है। इसके बाद एक तेज़ सर्वर, Craft Setu पर इसकी रिलीज़ और विकास आयुक्त (हस्तशिल्प) कार्यालय की खोजने योग्य पुस्तकें आएँगी, जैसा कि [QalaConnect](/projects/qalaconnect) परियोजना-पृष्ठ बताता है।",
+    "প্রোটোটাইপটি রয়েছে [qalaconnect.pages.dev](https://qalaconnect.pages.dev/)-এ, যেখানে নথি আপলোড বন্ধ রাখা হয়েছে। [QalaConnect](/projects/qalaconnect) প্রকল্পের পাতায় যেমন বলা আছে, এরপর আসবে আরও দ্রুত একটি সার্ভার, Craft Setu-তে প্রকাশ এবং উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের খোঁজযোগ্য বই।"
+  ],
+  ["QalaConnect on the web", "वेब पर QalaConnect", "ওয়েবে QalaConnect"],
+  [
+    "QalaConnect's front page on a deep purple ground: its logo and the line “Preserving artisan heritage through grounded intelligence”",
+    "गहरी बैंगनी पृष्ठभूमि पर QalaConnect का मुखपृष्ठ: इसका लोगो और पंक्ति “स्रोत पर टिकी बुद्धिमत्ता के माध्यम से कारीगरों की विरासत का संरक्षण”",
+    "গাঢ় বেগুনি পটভূমিতে QalaConnect-এর প্রথম পাতা: এর লোগো এবং “উৎসে নিবদ্ধ বুদ্ধিমত্তার মাধ্যমে কারিগরদের ঐতিহ্য সংরক্ষণ” লেখাটি"
+  ],
+  [
+    "The 4th Toolkit Workshop became a stone toolkit and five process documents",
+    "4थी टूलकिट कार्यशाला पत्थर शिल्प के लिए एक टूलकिट और पाँच प्रक्रिया-दस्तावेज़ों में बदली",
+    "4র্থ টুলকিট কর্মশালা রূপ নিল পাথরের কারুশিল্পের একটি টুলকিট ও পাঁচটি প্রক্রিয়া-নথিতে"
+  ],
+  [
+    "In December five stone traditions of the 4th Toolkit Workshop were written up step by step, and three tool sets and a safety kit were recommended for the carvers.",
+    "दिसंबर में 4थी टूलकिट कार्यशाला की पत्थर शिल्प की पाँच परंपराओं का चरण-दर-चरण ब्योरा लिखा गया, और नक्काशी करने वाले कारीगरों के लिए उपकरणों के तीन सेट और एक सुरक्षा किट की अनुशंसा की गई।",
+    "ডিসেম্বরে 4র্থ টুলকিট কর্মশালার পাথরের কারুশিল্পের পাঁচটি ঐতিহ্যের ধাপে ধাপে বিবরণ লেখা হয়েছে, এবং খোদাইশিল্পীদের জন্য সরঞ্জামের তিনটি সেট ও একটি নিরাপত্তা-কিটের সুপারিশ করা হয়েছে।"
+  ],
+  [
+    "In December five of the stone traditions at the 4th Toolkit Workshop were written up step by step, and the workshop was turned into a toolkit recommendation.",
+    "दिसंबर में 4थी टूलकिट कार्यशाला में शामिल पत्थर शिल्प की परंपराओं में से पाँच का चरण-दर-चरण ब्योरा लिखा गया, और कार्यशाला को एक टूलकिट अनुशंसा का रूप दिया गया।",
+    "ডিসেম্বরে 4র্থ টুলকিট কর্মশালায় আসা পাথরের কারুশিল্পের ঐতিহ্যগুলির মধ্যে পাঁচটির ধাপে ধাপে বিবরণ লেখা হয়েছে, এবং কর্মশালাটি থেকে একটি টুলকিট-সুপারিশ তৈরি হয়েছে।"
+  ],
+  [
+    "Each of the five now has its own process document: the artisans, the stone and its source, the tools, and the making process step by step with photographs. Agra pachchikari runs from design transfer and motif engraving to inlay placement, fixing and finishing; Mysuru stone carving from design marking to sculptural detail. Odisha stone carving follows a Buddha head, a seated Ganesha and a four-armed Narayana in five stages, Mahabalipuram a sculpture of Murugan, and Varanasi soft-stone jali the undercut elephant, a smaller elephant carved inside a lattice from a single block.",
+    "पाँचों में से हर एक का अब अपना प्रक्रिया-दस्तावेज़ है: कारीगर, पत्थर और उसका स्रोत, उपकरण, और तस्वीरों सहित चरण-दर-चरण निर्माण-प्रक्रिया। आगरा की पच्चीकारी का दस्तावेज़ डिज़ाइन के अंतरण और अलंकरण-चिह्नों को उकेरने से लेकर जड़ाई के टुकड़ों को बिठाने, उन्हें पक्का करने और अंतिम परिष्करण तक जाता है; मैसूरु की पत्थर पर नक्काशी का दस्तावेज़ डिज़ाइन के अंकन से लेकर मूर्ति के बारीक काम तक। ओडिशा की पत्थर पर नक्काशी का दस्तावेज़ पाँच चरणों में बुद्ध के शीश, बैठे हुए गणेश और चतुर्भुज नारायण का अनुसरण करता है, महाबलीपुरम का दस्तावेज़ मुरुगन की एक मूर्ति का, और वाराणसी की नरम-पत्थर जाली का दस्तावेज़ चारों ओर से अलग कटे हाथी का, यानी एक ही खंड से जाली के भीतर तराशे गए एक छोटे हाथी का।",
+    "পাঁচটির প্রত্যেকটির এখন নিজস্ব প্রক্রিয়া-নথি আছে: তার কারিগর, পাথর ও তার উৎস, সরঞ্জাম, এবং আলোকচিত্রসহ ধাপে ধাপে নির্মাণ-প্রক্রিয়া। আগ্রার পচ্চিকারির নথি ডিজাইন স্থানান্তর ও মোটিফ খোদাই থেকে খচিত টুকরো বসানো, আটকানো ও চূড়ান্ত পরিমার্জন পর্যন্ত বিস্তৃত; মাইসুরুর পাথরে খোদাইয়ের নথি ডিজাইন চিহ্নিত করা থেকে ভাস্কর্যের সূক্ষ্ম কাজ পর্যন্ত। ওড়িশার পাথরে খোদাইয়ের নথি পাঁচটি ধাপে বুদ্ধের একটি মস্তক, উপবিষ্ট একটি গণেশ ও চতুর্ভুজ একটি নারায়ণকে অনুসরণ করে, মহাবলীপুরমের নথি মুরুগানের একটি ভাস্কর্যকে, আর বারাণসীর নরম পাথরের জালির নথি চারপাশ থেকে আলাদা করে কাটা হাতিকে, অর্থাৎ একটিমাত্র খণ্ড থেকে জালির ভেতরে খোদাই করা একটি ছোট হাতিকে।"
+  ],
+  [
+    "The toolkit answers the problems the carvers named, from blades that chip in Agra to a rotary tool that overheats within an hour in Varanasi. Set A, for soft stone by hand, costs ₹4,820; Set B, for hard stone, ₹5,270; and Set C, power tools bought by module, ₹24,049. A safety kit of a respirator with goggles, impact gloves, an apron and rubber gloves goes to every tradition.",
+    "टूलकिट उन समस्याओं का उत्तर है जो नक्काशी करने वाले कारीगरों ने बताईं — आगरा में किनारों से टूटने वाले ब्लेडों से लेकर वाराणसी में एक घंटे के भीतर ज़्यादा गर्म हो जाने वाले रोटरी उपकरण तक। हाथ से नरम पत्थर पर काम के लिए सेट A की क़ीमत ₹4,820 है; कठोर पत्थर के लिए सेट B की ₹5,270; और मॉड्यूल के अनुसार ख़रीदे जाने वाले, बिजली से चलने वाले उपकरणों के सेट C की ₹24,049। चश्मे के साथ एक रेस्पिरेटर, आघात-रोधी दस्तानों, एक एप्रन और रबर के दस्तानों वाली एक सुरक्षा किट हर परंपरा के लिए है।",
+    "খোদাইশিল্পীরা যে সমস্যাগুলির কথা বলেছিলেন, টুলকিটটি সেগুলির উত্তর দেয় — আগ্রায় কিনারা ভেঙে যাওয়া ব্লেড থেকে বারাণসীতে এক ঘণ্টার মধ্যেই অতিরিক্ত গরম হয়ে ওঠা রোটারি যন্ত্র পর্যন্ত। হাতে নরম পাথরের কাজের জন্য সেট A-র দাম ₹4,820; শক্ত পাথরের জন্য সেট B-র ₹5,270; আর মডিউল ধরে কেনা বিদ্যুৎচালিত সরঞ্জামের সেট C-র ₹24,049। গগলসহ একটি রেসপিরেটর, আঘাত-রোধী দস্তানা, একটি অ্যাপ্রন ও রবারের দস্তানা নিয়ে একটি নিরাপত্তা-কিট যায় প্রতিটি ঐতিহ্যের কাছে।"
+  ],
+  [
+    "Both are set out on the [process documentation](/projects/stone-process-documentation) and [stone toolkit](/projects/stone-toolkit-recommendations) pages.",
+    "दोनों का ब्योरा [प्रक्रिया प्रलेखन](/projects/stone-process-documentation) और [पत्थर शिल्प के लिए टूलकिट](/projects/stone-toolkit-recommendations) वाले पृष्ठों पर दिया गया है।",
+    "দুটিরই বিবরণ রয়েছে [প্রক্রিয়া-নথিভুক্তির](/projects/stone-process-documentation) ও [পাথরের কারুশিল্পের টুলকিটের](/projects/stone-toolkit-recommendations) পাতায়।"
+  ],
+  [
+    "Design transfer for Agra pachchikari, marble inlay, at the 4th Toolkit Workshop",
+    "4थी टूलकिट कार्यशाला में आगरा की पच्चीकारी, यानी संगमरमर पर जड़ाई, के लिए डिज़ाइन का अंतरण",
+    "4র্থ টুলকিট কর্মশালায় আগ্রার পচ্চিকারি, অর্থাৎ মার্বেলে খচিত কাজের জন্য ডিজাইন স্থানান্তর"
+  ],
+  [
+    "An artisan's hands trace a floral inlay design through paper onto a dark stone plate, with cut pieces of shell and stone on the table around it",
+    "एक कारीगर के हाथ कागज़ के माध्यम से फूलों वाले जड़ाई-डिज़ाइन को गहरे रंग की पत्थर की एक प्लेट पर अनुरेखित कर रहे हैं, और प्लेट के आसपास मेज़ पर सीपी और पत्थर के कटे हुए टुकड़े रखे हैं",
+    "একজন কারিগরের হাত কাগজের মাধ্যমে খচিত কাজের একটি ফুলেল ডিজাইন গাঢ় রঙের একটি পাথরের ফলকে ট্রেস করছে, তার চারপাশে টেবিলে ঝিনুক ও পাথরের কাটা টুকরো"
+  ],
+  [
+    "The Centre is exploring the craft market across all three verticals",
+    "केंद्र तीनों कार्यधाराओं में शिल्प बाज़ार की पड़ताल कर रहा है",
+    "কেন্দ্র তিনটি কর্মধারা জুড়েই কারুশিল্পের বাজার খতিয়ে দেখছে"
+  ],
+  [
+    "Talks by Prof. Priyadarshi Patnaik have opened a joint look at the market from Toolkits, AI-LLM and the Unified Portal, and two linked projects take the work into the field.",
+    "Prof. Priyadarshi Patnaik के व्याख्यानों ने टूलकिट, एआई-एलएलएम और एकीकृत पोर्टल की ओर से बाज़ार को मिलकर देखने की शुरुआत की है, और दो जुड़ी हुई परियोजनाएँ काम को क्षेत्र तक ले जाती हैं।",
+    "Prof. Priyadarshi Patnaik-এর বক্তৃতাগুলি টুলকিট, এআই-এলএলএম ও সমন্বিত পোর্টালের দিক থেকে বাজারকে একসঙ্গে খতিয়ে দেখার সূচনা করেছে, আর দুটি সংযুক্ত প্রকল্প কাজটিকে ক্ষেত্রস্তরে নিয়ে যায়।"
+  ],
+  [
+    "Better tools and documented processes help an artisan most when the work finds buyers. The Centre now explores the market from all three of its verticals together, Toolkits, AI-LLM and the Unified Portal, through talks by Prof. Priyadarshi Patnaik at the Department of Computer Science and Engineering and at the Rajendra Mishra School of Engineering Entrepreneurship.",
+    "बेहतर उपकरण और प्रलेखित प्रक्रियाएँ किसी कारीगर की सबसे अधिक सहायता तब करती हैं, जब उसके काम को ख़रीदार मिलते हैं। केंद्र अब अपनी तीनों कार्यधाराओं — टूलकिट, एआई-एलएलएम और एकीकृत पोर्टल — की ओर से मिलकर बाज़ार की पड़ताल करता है, कंप्यूटर विज्ञान एवं अभियांत्रिकी विभाग में और Rajendra Mishra School of Engineering Entrepreneurship में Prof. Priyadarshi Patnaik के व्याख्यानों के माध्यम से।",
+    "উন্নত সরঞ্জাম ও নথিভুক্ত প্রক্রিয়া একজন কারিগরের সবচেয়ে বেশি কাজে আসে তখনই, যখন কাজের ক্রেতা মেলে। কেন্দ্র এখন তার তিনটি কর্মধারা — টুলকিট, এআই-এলএলএম ও সমন্বিত পোর্টাল — একসঙ্গে মিলিয়ে বাজার খতিয়ে দেখছে, কম্পিউটার বিজ্ঞান ও প্রকৌশল বিভাগে এবং Rajendra Mishra School of Engineering Entrepreneurship-এ Prof. Priyadarshi Patnaik-এর বক্তৃতার মাধ্যমে।"
+  ],
+  [
+    "The first signals come from 25 DCH design-workshop reports and from the [Indian Handicrafts Gallery](https://handicrafts-gallery-live.vercel.app/), a 3D haat where every piece is for sale and a dashboard follows what visitors look at, choose and request. Craft Connect on Craft Setu takes artisans' work to India Handmade and other marketplaces, and 55 artisan webpages take enquiries on WhatsApp.",
+    "पहले संकेत विकास आयुक्त (हस्तशिल्प) कार्यालय की 25 डिज़ाइन-कार्यशाला रिपोर्टों से और [भारतीय हस्तशिल्प गैलरी](https://handicrafts-gallery-live.vercel.app/) से मिलते हैं — एक 3डी हाट, जहाँ हर कृति बिक्री के लिए है और एक डैशबोर्ड इस पर नज़र रखता है कि आगंतुक क्या देखते हैं, क्या चुनते हैं और किसका अनुरोध करते हैं। Craft Setu पर Craft Connect कारीगरों के काम को India Handmade और अन्य बिक्री मंचों तक ले जाता है, और 55 कारीगर वेबपेज WhatsApp पर पूछताछ लेते हैं।",
+    "প্রথম সংকেতগুলি আসছে উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের 25টি ডিজাইন-কর্মশালার প্রতিবেদন থেকে, এবং [ভারতীয় হস্তশিল্প গ্যালারি](https://handicrafts-gallery-live.vercel.app/) থেকে — একটি 3ডি হাট, যেখানে প্রতিটি শিল্পকর্ম বিক্রির জন্য, আর একটি ড্যাশবোর্ড অনুসরণ করে দর্শকেরা কী দেখেন, কী বেছে নেন আর কী চেয়ে অনুরোধ করেন। Craft Setu-র Craft Connect কারিগরদের কাজ India Handmade ও অন্যান্য বিক্রয়মঞ্চে পৌঁছে দেয়, আর 55টি কারিগর-ওয়েবপেজ WhatsApp-এ জিজ্ঞাসা গ্রহণ করে।"
+  ],
+  [
+    "Two linked projects outside the DCH framework carry the work into the field. Matir, the IoE project Ecologies of Craft, surveys the market through December and January, and a tribal youth project led by Prof. Sudip Misra trains directly over the internet in low-bandwidth settings. The strand is followed on the [Market and trend signals](/projects/market-and-trend-signals) page.",
+    "विकास आयुक्त (हस्तशिल्प) कार्यालय के ढाँचे से बाहर की दो जुड़ी हुई परियोजनाएँ काम को क्षेत्र तक ले जाती हैं। Matir, यानी आईओई परियोजना Ecologies of Craft, दिसंबर और जनवरी के दौरान बाज़ार का सर्वेक्षण कर रही है, और Prof. Sudip Misra के नेतृत्व में जनजातीय युवाओं की एक परियोजना कम बैंडविड्थ वाली परिस्थितियों में सीधे इंटरनेट के माध्यम से प्रशिक्षण देती है। काम के इस हिस्से का अनुसरण [बाज़ार और रुझान के संकेत](/projects/market-and-trend-signals) पृष्ठ पर किया जाता है।",
+    "উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের কাঠামোর বাইরের দুটি সংযুক্ত প্রকল্প কাজটিকে ক্ষেত্রস্তরে নিয়ে যায়। Matir, অর্থাৎ আইওই প্রকল্প Ecologies of Craft, ডিসেম্বর ও জানুয়ারি জুড়ে বাজার-সমীক্ষা চালাচ্ছে, আর Prof. Sudip Misra-র নেতৃত্বে আদিবাসী তরুণদের নিয়ে একটি প্রকল্প কম ব্যান্ডউইথের পরিবেশে সরাসরি ইন্টারনেটের মাধ্যমে প্রশিক্ষণ দিচ্ছে। কাজের এই অংশটি অনুসরণ করা হয় [বাজার ও প্রবণতার সংকেত](/projects/market-and-trend-signals) পাতায়।"
+  ],
+  [
+    "The courtyard of the Indian Handicrafts Gallery, a 3D haat in the browser",
+    "भारतीय हस्तशिल्प गैलरी, यानी ब्राउज़र में एक 3डी हाट, का प्रांगण",
+    "ভারতীয় হস্তশিল্প গ্যালারির (ব্রাউজারে একটি 3ডি হাট) প্রাঙ্গণ"
+  ],
+  [
+    "A 3D courtyard under bunting and trees: a terracotta path with a painted floor design leads visitors to the door of the Indian Handicrafts Gallery",
+    "झंडियों और पेड़ों के नीचे एक 3डी प्रांगण: फ़र्श पर चित्रित डिज़ाइन वाला टेराकोटा का एक रास्ता आगंतुकों को भारतीय हस्तशिल्प गैलरी के द्वार तक ले जाता है",
+    "পতাকার মালা ও গাছের নিচে একটি 3ডি প্রাঙ্গণ: মেঝেতে আঁকা ডিজাইনসহ পোড়ামাটির একটি পথ দর্শকদের ভারতীয় হস্তশিল্প গ্যালারির দরজায় নিয়ে যায়"
+  ],
+  [
+    "Two toolkit prototypes have been sent to artisans",
+    "दो टूलकिट प्रोटोटाइप कारीगरों को भेजे गए हैं",
+    "দুটি টুলকিট প্রোটোটাইপ কারিগরদের কাছে পাঠানো হয়েছে"
+  ],
+  [
+    "A clay base former has been delivered to artisans in Ghurni, and a bamboo cutter has been posted to Bageshwar: the first of the Toolkit Workshops' nine prototypes to leave IIT Kharagpur.",
+    "मिट्टी का आधार ढालने वाला एक उपकरण घूर्णी के कारीगरों तक पहुँचा दिया गया है, और एक बाँस कटर डाक से बागेश्वर भेजा गया है: टूलकिट कार्यशालाओं के नौ प्रोटोटाइपों में से आईआईटी खड़गपुर से बाहर जाने वाले ये पहले प्रोटोटाइप हैं।",
+    "মাটির ভিত গড়ার একটি সরঞ্জাম ঘূর্ণির কারিগরদের হাতে পৌঁছে গেছে, আর বাঁশ কাটার একটি যন্ত্র ডাকে বাগেশ্বরে পাঠানো হয়েছে: টুলকিট কর্মশালাগুলির নয়টি প্রোটোটাইপের মধ্যে এ দুটিই প্রথম আইআইটি খড়্গপুরের বাইরে গেল।"
+  ],
+  [
+    "Nine low-cost prototypes have come out of the Toolkit Workshops so far, each answering a problem artisans raised about their own tools. The first two have now left IIT Kharagpur for artisans' own workshops, both by India Post.",
+    "टूलकिट कार्यशालाओं से अब तक नौ कम लागत वाले प्रोटोटाइप निकले हैं, जिनमें से हर एक किसी ऐसी समस्या का उत्तर है जो कारीगरों ने अपने ही उपकरणों के बारे में उठाई थी। पहले दो अब आईआईटी खड़गपुर से कारीगरों के अपने कार्यस्थलों के लिए रवाना हो चुके हैं, दोनों भारतीय डाक से।",
+    "টুলকিট কর্মশালাগুলি থেকে এ পর্যন্ত স্বল্প ব্যয়ের নয়টি প্রোটোটাইপ তৈরি হয়েছে, প্রতিটি এমন একটি সমস্যার উত্তর, যা কারিগরেরা নিজেদের সরঞ্জাম নিয়ে তুলেছিলেন। প্রথম দুটি এখন আইআইটি খড়্গপুর থেকে কারিগরদের নিজেদের কর্মস্থলের উদ্দেশে রওনা হয়েছে, দুটিই ভারতীয় ডাকে।"
+  ],
+  [
+    "The mechanical guided-plunger clay base former, in four sizes, has been delivered to Satyajit Pal and Shibu Biswas in Ghurni, Krishnanagar, in Nadia district, West Bengal. It makes uniform clay bases with little effort, in five to ten seconds a base instead of three to five minutes. The OctaSplit bamboo cutter, also in four sizes, was posted to Heera Singh in Bageshwar, Uttarakhand, and was on its way on 20 December. It replaces slow chiselling with one cut into even strips.",
+    "चार आकारों में बना, निर्देशित प्लंजर से मिट्टी का आधार ढालने वाला यांत्रिक उपकरण पश्चिम बंगाल के नदिया ज़िले में घूर्णी, कृष्णनगर में Satyajit Pal और Shibu Biswas तक पहुँचा दिया गया है। यह कम मेहनत में मिट्टी के एक-समान आधार बनाता है, एक आधार तीन से पाँच मिनट के बजाय पाँच से दस सेकंड में। OctaSplit बाँस कटर, जिसके भी चार आकार हैं, बागेश्वर, उत्तराखंड में Heera Singh को डाक से भेजा गया, और 20 दिसंबर को रास्ते में था। यह छेनी से धीरे-धीरे चीरने के बजाय एक ही कटाई में बराबर पट्टियाँ बना देता है।",
+    "চারটি মাপের, নির্দেশিত প্লাঞ্জারে মাটির ভিত গড়ার যান্ত্রিক সরঞ্জামটি পশ্চিমবঙ্গের নদিয়া জেলার কৃষ্ণনগরের ঘূর্ণিতে Satyajit Pal ও Shibu Biswas-এর হাতে পৌঁছে গেছে। এটি অল্প পরিশ্রমে একই রকম মাটির ভিত গড়ে — একটি ভিত তিন থেকে পাঁচ মিনিটের বদলে পাঁচ থেকে দশ সেকেন্ডে। OctaSplit বাঁশ-কাটার যন্ত্রটি, এটিও চারটি মাপের, উত্তরাখণ্ডের বাগেশ্বরে Heera Singh-এর কাছে ডাকে পাঠানো হয়েছে, এবং 20 ডিসেম্বর সেটি পথে ছিল। এটি ছেনি দিয়ে ধীরে ধীরে চেরার বদলে একবার কেটেই বাঁশকে সমান ফালিতে ভাগ করে।"
+  ],
+  [
+    "Field testing led by the artisans comes next, and their feedback will shape the refinement of each tool. All nine are described on the [Low-cost toolkit prototypes](/projects/low-cost-toolkit-prototypes) page.",
+    "आगे कारीगरों के नेतृत्व में क्षेत्र-परीक्षण होगा, और उनकी प्रतिक्रिया हर उपकरण के परिष्करण को आकार देगी। सभी नौ प्रोटोटाइपों का वर्णन [कम लागत वाले टूलकिट प्रोटोटाइप](/projects/low-cost-toolkit-prototypes) पृष्ठ पर है।",
+    "এরপর কারিগরদের নেতৃত্বে ক্ষেত্র-পরীক্ষা, এবং তাঁদের মতামতই প্রতিটি সরঞ্জামের পরিমার্জনের রূপ ঠিক করবে। নয়টিরই বিবরণ আছে [স্বল্প ব্যয়ের টুলকিট প্রোটোটাইপ](/projects/low-cost-toolkit-prototypes) পাতায়।"
+  ],
+  [
+    "3rd Field Visit to Bankura: Bishnupur, Panchmura and Bikna",
+    "बाँकुड़ा का 3रा क्षेत्र-दौरा: बिष्णुपुर, पाँचमुड़ा और बिकना",
+    "বাঁকুড়ায় 3য় ক্ষেত্র-পরিদর্শন: বিষ্ণুপুর, পাঁচমুড়া ও বিকনা"
+  ],
+  [
+    "On 3 and 4 October 2026 the Centre made its third field visit to Bankura district in West Bengal, to the terracotta temples of Bishnupur, the terracotta makers of Panchmura and the Dokra casters of Bikna.",
+    "3 और 4 अक्टूबर 2026 को केंद्र ने पश्चिम बंगाल के बाँकुड़ा ज़िले का अपना तीसरा क्षेत्र-दौरा किया, जिसमें वह बिष्णुपुर के टेराकोटा मंदिरों, पाँचमुड़ा के टेराकोटा बनाने वालों और बिकना के ढोकरा की ढलाई करने वालों तक गया।",
+    "3 ও 4 অক্টোবর 2026-এ কেন্দ্র পশ্চিমবঙ্গের বাঁকুড়া জেলায় তার তৃতীয় ক্ষেত্র-পরিদর্শনে যায় — বিষ্ণুপুরের পোড়ামাটির মন্দিরে, পাঁচমুড়ার পোড়ামাটির কারিগরদের কাছে এবং বিকনার ডোকরা ঢালাইয়ের কারিগরদের কাছে।"
+  ],
+  [
+    "The third field visit of the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, to Bankura district in West Bengal, on 3 and 4 October 2026, went to the terracotta temples of Bishnupur, to Panchmura, known for its terracotta, and to Bikna, where Dokra metal is cast. Two earlier visits had documented the Panchmura and Bikna processes.",
+    "3 और 4 अक्टूबर 2026 को Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आईआईटी खड़गपुर का पश्चिम बंगाल के बाँकुड़ा ज़िले में तीसरा क्षेत्र-दौरा बिष्णुपुर के टेराकोटा मंदिरों, अपने टेराकोटा के लिए प्रसिद्ध पाँचमुड़ा, और बिकना तक गया, जहाँ ढोकरा धातु ढाली जाती है। इससे पहले के दो दौरों में पाँचमुड़ा और बिकना की प्रक्रियाओं का प्रलेखन किया जा चुका था।",
+    "3 ও 4 অক্টোবর 2026-এ পশ্চিমবঙ্গের বাঁকুড়া জেলায় আইআইটি খড়্গপুরের Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform-এর তৃতীয় ক্ষেত্র-পরিদর্শন হয়েছিল বিষ্ণুপুরের পোড়ামাটির মন্দিরে, পোড়ামাটির জন্য পরিচিত পাঁচমুড়ায়, এবং বিকনায়, যেখানে ডোকরা ধাতু ঢালাই করা হয়। এর আগের দুটি পরিদর্শনে পাঁচমুড়া ও বিকনার প্রক্রিয়া নথিভুক্ত হয়েছিল।"
+  ],
+  [
+    "This time the team photographed about 200 terracotta tiles on 12 temples, tested the [clay base former](/projects/low-cost-toolkit-prototypes) in the field, made a set of 3D scans and recorded the stories behind the work. Like the Toolkit Workshops, the visit was recorded in the [Field Repository](/projects/field-repository), from which the Centre's toolkit, AI and portal teams all draw.",
+    "इस बार टीम ने 12 मंदिरों पर लगी लगभग 200 टेराकोटा टाइलों की तस्वीरें लीं, क्षेत्र में [मिट्टी का आधार ढालने वाले उपकरण](/projects/low-cost-toolkit-prototypes) का परीक्षण किया, 3डी स्कैनों का एक सेट बनाया और काम के पीछे की कहानियाँ दर्ज कीं। टूलकिट कार्यशालाओं की तरह यह दौरा भी [क्षेत्र-अभिलेख भंडार](/projects/field-repository) में दर्ज किया गया, जिससे केंद्र की टूलकिट, एआई और पोर्टल, तीनों टीमें सामग्री लेती हैं।",
+    "এবার দলটি 12টি মন্দিরের প্রায় 200টি পোড়ামাটির ফলকের আলোকচিত্র তোলে, ক্ষেত্রস্তরে [মাটির ভিত গড়ার সরঞ্জামটি](/projects/low-cost-toolkit-prototypes) পরীক্ষা করে, একগুচ্ছ 3ডি স্ক্যান করে এবং কাজের পেছনের গল্পগুলি রেকর্ড করে। টুলকিট কর্মশালাগুলির মতোই, পরিদর্শনটি নথিভুক্ত হয়েছে [ক্ষেত্রসমীক্ষার নথিভান্ডারে](/projects/field-repository), যেখান থেকে কেন্দ্রের টুলকিট, এআই ও পোর্টালের দলগুলি সকলেই তথ্য নেয়।"
+  ],
+  [
+    "Two brick temples with curved roofs and small domed towers, their walls covered in terracotta panels, on a lawn under a pale sky",
+    "फीके आसमान के नीचे एक लॉन पर ईंट के दो मंदिर, जिनकी छतें घुमावदार हैं, जिन पर गुंबद वाले छोटे शिखर हैं और जिनकी दीवारें टेराकोटा पैनलों से ढकी हैं",
+    "ফ্যাকাশে আকাশের নিচে ঘাসের একটি চত্বরে বাঁকা ছাদ ও গম্বুজওয়ালা ছোট চূড়াসহ ইটের দুটি মন্দির, যেগুলির দেওয়াল পোড়ামাটির প্যানেলে ঢাকা"
+  ],
+  [
+    "Prof. Anamika Debnath of NIFT Kolkata joined the workshop, and three DCH-empanelled designers, Gopal Yadav, Vandana Rathore and Mohini Chauhan, took part online. A two-day interaction on 14 and 15 November covered tools and challenges, tool improvements, ecology and waste, and livelihoods and markets, and an exhibition of the artisans’ work ran from 17 to 19 November.",
+    "निफ़्ट कोलकाता से Prof. Anamika Debnath ने कार्यशाला में भाग लिया, और विकास आयुक्त (हस्तशिल्प) कार्यालय के तीन सूचीबद्ध डिज़ाइनरों — Gopal Yadav, Vandana Rathore और Mohini Chauhan — ने ऑनलाइन हिस्सा लिया। 14 और 15 नवंबर को दो दिन के संवाद में उपकरणों और चुनौतियों, उपकरणों में सुधार, पारिस्थितिकी और अपशिष्ट, तथा आजीविका और बाज़ार पर चर्चा हुई, और 17 से 19 नवंबर तक कारीगरों के काम की एक प्रदर्शनी चली।",
+    "নিফট কলকাতার Prof. Anamika Debnath কর্মশালায় যোগ দেন, এবং উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়ের তিনজন তালিকাভুক্ত ডিজাইনার — Gopal Yadav, Vandana Rathore ও Mohini Chauhan — অনলাইনে অংশ নেন। 14 ও 15 নভেম্বরের দু-দিনের মতবিনিময়ে আলোচিত হয় সরঞ্জাম ও সমস্যা, সরঞ্জামের উন্নতি, বাস্তুসংস্থান ও বর্জ্য, এবং জীবিকা ও বাজার, আর 17 থেকে 19 নভেম্বর চলে কারিগরদের তৈরি কাজের একটি প্রদর্শনী।"
   ]
 ];
 
 // BEGIN GENERATED NAVIGATION — written by the generator from the translators' navigation files; do not edit by hand.
 const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, string>>>> = {
-  "Home": {
-    as: "মূল পৃষ্ঠা",
-    brx: "गाहाय बिलाइ",
-    doi: "मुक्ख सफा",
-    gu: "મુખપૃષ્ઠ",
-    kn: "ಮುಖಪುಟ",
-    kok: "मुखेल पान",
-    ks: "اہم صفہٕ",
-    mai: "मुख्य पृष्ठ",
-    ml: "ഹോം",
-    mni: "ꯃꯔꯨꯑꯣꯏꯕ ꯂꯃꯥꯏ",
-    mr: "मुख्यपृष्ठ",
-    ne: "मुख्य पृष्ठ",
-    or: "ମୁଖ୍ୟ ପୃଷ୍ଠା",
-    pa: "ਮੁੱਖ ਪੰਨਾ",
-    sa: "मुख्यपृष्ठम्",
-    sat: "ᱢᱩᱬᱩᱛ ᱥᱟᱦᱴᱟ",
-    sd: "مک صفحو",
-    ta: "முகப்பு",
-    te: "హోమ్",
-    ur: "ہوم"
-  },
   "About": {
     as: "আমাৰ বিষয়ে",
     brx: "जोंनि सोमोन्दै",
@@ -5266,72 +5512,6 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ta: "தொடர்பு கொள்ள",
     te: "సంప్రదించండి",
     ur: "رابطہ"
-  },
-  "Accessibility": {
-    as: "সুগম্যতা",
-    brx: "बाहायनो गोरलैथि",
-    doi: "सुगमता",
-    gu: "સુલભતા",
-    kn: "ಪ್ರವೇಶಿಸುವಿಕೆ",
-    kok: "सुलभताय",
-    ks: "رسٲئی",
-    mai: "सुगम्यता",
-    ml: "ആക്സസിബിളിറ്റി",
-    mni: "ꯑꯦꯛꯁꯦꯁꯤꯕꯤꯂꯤꯇꯤ",
-    mr: "वापरसुलभता",
-    ne: "पहुँचयोग्यता",
-    or: "ସୁଗମ୍ୟତା",
-    pa: "ਪਹੁੰਚਯੋਗਤਾ",
-    sa: "सुगम्यता",
-    sat: "ᱵᱮᱵᱷᱟᱨ ᱥᱩᱵᱤᱫᱷᱟ",
-    sd: "رسائي",
-    ta: "அணுகல்தன்மை",
-    te: "ప్రాప్యత",
-    ur: "رسائی"
-  },
-  "A–Z index": {
-    as: "A–Z সূচী",
-    brx: "A–Z फारि",
-    doi: "A–Z सूची",
-    gu: "A–Z સૂચિ",
-    kn: "A–Z ಸೂಚಿ",
-    kok: "A–Z सुची",
-    ks: "A–Z فہرست",
-    mai: "A–Z सूची",
-    ml: "A–Z സൂചിക",
-    mni: "A–Z ꯄꯔꯦꯡ",
-    mr: "A–Z सूची",
-    ne: "A–Z सूची",
-    or: "A–Z ସୂଚୀ",
-    pa: "A–Z ਸੂਚੀ",
-    sa: "A–Z सूची",
-    sat: "A–Z ᱥᱩᱪᱤ",
-    sd: "A–Z فهرست",
-    ta: "A–Z அட்டவணை",
-    te: "A–Z సూచిక",
-    ur: "A–Z فہرست"
-  },
-  "Photography credits": {
-    as: "আলোকচিত্ৰৰ সৌজন্য",
-    brx: "सावगारिनि साबायखर",
-    doi: "फोटुएं दा आभार",
-    gu: "તસવીર સૌજન્ય",
-    kn: "ಛಾಯಾಚಿತ್ರ ಕೃಪೆ",
-    kok: "छायाचित्र श्रेय",
-    ks: "تصویرن ہُنٛد اعتراف",
-    mai: "छायाचित्र साभार",
-    ml: "ഫോട്ടോ കടപ്പാട്",
-    mni: "ꯐꯣꯇꯣꯒꯤ ꯀ꯭ꯔꯦꯗꯤꯠ",
-    mr: "छायाचित्र श्रेय",
-    ne: "फोटो श्रेय",
-    or: "ଆଲୋକଚିତ୍ର ସୌଜନ୍ୟ",
-    pa: "ਤਸਵੀਰਾਂ ਦਾ ਸਿਹਰਾ",
-    sa: "छायाचित्र-श्रेयः",
-    sat: "ᱪᱤᱛᱟᱹᱨ ᱨᱮᱭᱟᱜ ᱥᱟᱨᱦᱟᱣ",
-    sd: "تصويرن جو اعتراف",
-    ta: "புகைப்பட நன்றி",
-    te: "ఛాయాచిత్ర సౌజన్యం",
-    ur: "تصاویر بشکریہ"
   },
   "Newsletter": {
     as: "নিউজলেটাৰ",
@@ -7513,6 +7693,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "IIT Kharagpur · Centre of Excellence": {
     as: "আই আই টি খড়গপুৰ · Centre of Excellence",
+    brx: "आइआइटि खरगपुर · Centre of Excellence",
     doi: "आईआईटी खड़गपुर · Centre of Excellence",
     gu: "આઈઆઈટી ખડગપુર · Centre of Excellence",
     kn: "ಐಐಟಿ ಖರಗ್ಪುರ · Centre of Excellence",
@@ -7532,6 +7713,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Centre of Excellence for unified AI-enabled craft ecosystem platform": {
     as: "Centre of Excellence for unified AI-enabled craft ecosystem platform",
+    brx: "Centre of Excellence for unified AI-enabled craft ecosystem platform",
     doi: "Centre of Excellence for unified AI-enabled craft ecosystem platform",
     gu: "Centre of Excellence for unified AI-enabled craft ecosystem platform",
     kn: "Centre of Excellence for unified AI-enabled craft ecosystem platform",
@@ -7551,6 +7733,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "for unified AI-enabled craft ecosystem platform": {
     as: "for unified AI-enabled craft ecosystem platform",
+    brx: "for unified AI-enabled craft ecosystem platform",
     doi: "for unified AI-enabled craft ecosystem platform",
     gu: "for unified AI-enabled craft ecosystem platform",
     kn: "for unified AI-enabled craft ecosystem platform",
@@ -7570,6 +7753,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Connecting craft, knowledge, people and technology to build a living digital ecosystem for India's rich craft heritage.": {
     as: "ভাৰতৰ কাৰুশিল্পৰ সমৃদ্ধ ঐতিহ্যৰ বাবে এটা জীৱন্ত ডিজিটেল পৰিস্থিতিতন্ত্ৰ গঢ়ি তুলিবলৈ কাৰুশিল্প, জ্ঞান, মানুহ আৰু প্ৰযুক্তিক সংযোগ কৰা।",
+    brx: "भारतनि सिल्पनि धोनि हारिमुवारि सम्पदनि थाखाय मोनसे जिउ गोनां डिजिटाल बिखान्थि बानायनो सिल्प, गियान, सुबुं आरो बिरोंदामिनखौ सोमोन्दो होनाय।",
     doi: "भारत दी समृद्ध शिल्प बरासत लेई इक जींदा डिजिटल पारिस्थितिकी तंत्र बनाने लेई शिल्प, ज्ञान, लोकें ते प्रौद्योगिकी गी जोड़ना।",
     gu: "ભારતના સમૃદ્ધ હસ્તકલા વારસા માટે એક જીવંત ડિજિટલ નિવસનતંત્ર રચવાના હેતુથી હસ્તકલા, જ્ઞાન, લોકો અને ટેકનોલોજીને જોડવું.",
     kn: "ಭಾರತದ ಸಮೃದ್ಧ ಕರಕುಶಲ ಪರಂಪರೆಗಾಗಿ ಒಂದು ಜೀವಂತ ಡಿಜಿಟಲ್ ಪರಿಸರ ವ್ಯವಸ್ಥೆಯನ್ನು ನಿರ್ಮಿಸಲು ಕರಕುಶಲ, ಜ್ಞಾನ, ಜನರು ಮತ್ತು ತಂತ್ರಜ್ಞಾನವನ್ನು ಬೆಸೆಯುವುದು.",
@@ -7589,6 +7773,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Explore the ecosystem": {
     as: "পৰিস্থিতিতন্ত্ৰটো অন্বেষণ কৰক",
+    brx: "बिखान्थिखौ नायसं",
     doi: "पारिस्थितिकी तंत्र दिक्खो",
     gu: "નિવસનતંત્ર જુઓ",
     kn: "ಪರಿಸರ ವ್ಯವಸ್ಥೆಯನ್ನು ಅನ್ವೇಷಿಸಿ",
@@ -7608,6 +7793,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Discover our research": {
     as: "আমাৰ গৱেষণা আৱিষ্কাৰ কৰক",
+    brx: "जोंनि बिजिरसंनायखौ नागिरना मोन",
     doi: "साढ़ा शोध तोपो",
     gu: "અમારું સંશોધન જાણો",
     kn: "ನಮ್ಮ ಸಂಶೋಧನೆಯನ್ನು ಕಂಡುಕೊಳ್ಳಿ",
@@ -7627,6 +7813,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Why this work exists": {
     as: "এই কামৰ প্ৰয়োজন কিয়",
+    brx: "बे हाबाआ मानो दं",
     doi: "एह् कम्म की ऐ",
     gu: "આ કાર્ય શા માટે છે",
     kn: "ಈ ಕೆಲಸದ ಹಿಂದಿನ ಕಾರಣ",
@@ -7646,6 +7833,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A craft is a memory that has to be used to survive": {
     as: "কাৰুশিল্প এনে এক স্মৃতি, যিটো টিকি থাকিবলৈ হ’লে ব্যৱহাৰ হৈ থাকিব লাগে",
+    brx: "सिल्पआ मोनसे गोसोखांनाय, जायखौ थांनानै थानो थाखाय बाहायनांगौ",
     doi: "शिल्प इक ऐसा चेत्ता ऐ जेह्ड़ा बरते जाने कन्नै गै बची रौंह्दा ऐ",
     gu: "હસ્તકલા એક એવી સ્મૃતિ છે, જેને ટકી રહેવા માટે ઉપયોગમાં લેવી પડે છે",
     kn: "ಕರಕುಶಲ ಕಲೆ ಎಂಬುದು ಬಳಕೆಯಲ್ಲಿದ್ದರೆ ಮಾತ್ರ ಉಳಿಯುವ ಒಂದು ನೆನಪು",
@@ -7665,6 +7853,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Four things have to hold at once for a tradition to reach the next generation. This is what happens when one of them gives way — and what a record can do about it.": {
     as: "কোনো পৰম্পৰা পৰৱৰ্তী প্ৰজন্মলৈ উপনীত হ’বলৈ হ’লে চাৰিটা কথা একেলগে অটুট থাকিব লাগে। সেইবোৰৰ এটা ভাঙি পৰিলে কি হয় — আৰু সেই বিষয়ে এটা অভিলেখে কি কৰিব পাৰে, ইয়াত সেয়াই কোৱা হৈছে।",
+    brx: "मोनसे सिल्पनि दोरोङारि राहाआ उननि फोलेरसिम थांफोनो थाखाय मोनब्रैआ मोनसे समाव गोख्रों जाना थानांगौ। बेयाव दं, बेफोरनि मोनसेआ गोग्लैयोब्ला मा जायो — आरो बेनि थाखाय मोनसे रेबगान्थिआ मा खालामनो हायो।",
     doi: "कुसै परंपरा दे अगली पीढ़ी तगर पुज्जने लेई चार चीजें दा इक्कै बेल्लै टिके रौह्ना जरूरी ऐ। इत्थै दस्सेआ गेदा ऐ जे जदूं इंदे चा कोई इक टुट्टी जंदी ऐ तां केह् होंदा ऐ — ते इस बारै इक रिकार्ड केह् करी सकदा ऐ।",
     gu: "કોઈ પરંપરા આગામી પેઢી સુધી પહોંચે તે માટે ચાર બાબતો એકસાથે ટકી રહેવી જોઈએ. અહીં બતાવ્યું છે કે તેમાંથી કોઈ એક તૂટી પડે ત્યારે શું થાય છે — અને અભિલેખ તે વિશે શું કરી શકે છે.",
     kn: "ಒಂದು ಸಂಪ್ರದಾಯ ಮುಂದಿನ ತಲೆಮಾರನ್ನು ತಲುಪಬೇಕಾದರೆ ನಾಲ್ಕು ಸಂಗತಿಗಳು ಏಕಕಾಲದಲ್ಲಿ ಗಟ್ಟಿಯಾಗಿ ಉಳಿದಿರಬೇಕು. ಅವುಗಳಲ್ಲಿ ಒಂದು ಕುಸಿದಾಗ ಏನಾಗುತ್ತದೆ ಎಂಬುದು ಇಲ್ಲಿದೆ — ಮತ್ತು ಅದರ ಬಗ್ಗೆ ಒಂದು ದಾಖಲೆ ಏನು ಮಾಡಬಲ್ಲದು ಎಂಬುದೂ.",
@@ -7684,6 +7873,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The hand": {
     as: "হাত",
+    brx: "आखाय",
     doi: "हत्थ",
     gu: "હાથ",
     kn: "ಕೈ",
@@ -7703,6 +7893,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "It lives in a body before it lives anywhere else": {
     as: "আন ক’তো জীয়াই থকাৰ আগতে ই এটা দেহত জীয়াই থাকে",
+    brx: "गुबुन जेरावबो थानायनि सिगां बेयो मोनसे मोदोमआव जिउ गोनां थायो",
     doi: "एह् कुतै होर रौह्ने कोला पैह्लें इक शरीर च रौंह्दा ऐ",
     gu: "તે બીજે ક્યાંય જીવે તે પહેલાં શરીરમાં જીવે છે",
     kn: "ಬೇರೆಲ್ಲಿಯೂ ಜೀವಿಸುವ ಮೊದಲು ಅದು ಒಂದು ದೇಹದಲ್ಲಿ ಜೀವಿಸುತ್ತದೆ",
@@ -7722,6 +7913,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A block printer judges the pressure of a stamp by the sound it makes on the cloth. A weaver knows a thread is wrong before their eye finds it.\n\nNone of that is written down anywhere, because it was never learnt from writing. It passed from one pair of hands to another across a shared table, over the years it takes for a movement to stop being a decision.\n\nThat is why a craft cannot be recovered from its objects alone. The finished cloth is the residue of the knowledge, not the knowledge.": {
     as: "এজন ব্লক ছপাৰ শিল্পীয়ে কাপোৰত ছাপ মাৰোঁতে হোৱা শব্দৰ পৰাই সেই ছাপৰ হেঁচা বিচাৰ কৰে। এজন তাঁতীয়ে নিজৰ চকুৱে ধৰা পেলোৱাৰ আগতেই গম পায় যে এডাল সূতা ভুল হৈছে।\n\nইয়াৰ একোৱেই ক’তো লিখি ৰখা হোৱা নাই, কাৰণ ইয়াক কেতিয়াও লিখনিৰ পৰা শিকা হোৱা নাছিল। একেখন মেজৰ এফালৰ পৰা আনফাললৈ, এযোৰ হাতৰ পৰা আন এযোৰ হাতলৈ ই বাহিত হৈছিল, যিমান বছৰ লাগিলে এটা লৰচৰ আৰু সিদ্ধান্ত হৈ নাথাকে, সেই বছৰবোৰ জুৰি।\n\nসেয়েহে কেৱল তাৰ বস্তুবোৰৰ পৰা কোনো কাৰুশিল্প পুনৰুদ্ধাৰ কৰিব নোৱাৰি। সম্পূৰ্ণ হোৱা কাপোৰখন জ্ঞানৰ অৱশেষহে, জ্ঞান নহয়।",
+    brx: "सासे ब्लक छापा मावग्राआ छापा ब्लकनि नेरसोनखौ जियाव बेनिफ्राय ओंखारनाय सोदोबजों बिजिरो। सासे दानाय मावग्राआ बिनि मेगनआ नुनायनि सिगांनो मोनसे खुन्दुं थार नङा होन्नानै मिथियो।\n\nबेनि जेबो जेरावबो लिरनाय गैया, मानोना बेखौ माब्लाबो लिरनायनिफ्राय सोलोंजायाखै। आखायनि मोनसे मावनायआ थिरांथा मोनसे जालियानो जाय बोसोरफोर नांगौ, बेफोरनि गेजेरजों बेयो लोगोसे बाहायनाय मोनसे टेबिलनि सायाव ज’रासे आखायनिफ्राय गुबुन ज’रासे आखायाव थांबाय।\n\nबेनिखायनो मोनसे सिल्पखौ बेनि बानायनाय मुवाफोरनिफ्रायसो फिन मोननो हाया। जोबनाय जिआ गियाननि बाखि थानाय बाहागो, गियान नङा।",
     doi: "ठप्पा छपाई करने आह्ला कारीगर कपड़े पर ठप्पे दी अवाज सुनियै उसदे दबाऽ दा अंदाजा लांदा ऐ। बुनकर गी पता लग्गी जंदा ऐ जे कोई धागा गलत ऐ, उसदी अक्ख दे उसी पकड़ने कोला पैह्लें गै।\n\nइस चा किश बी कुतै लिखे दा नेईं ऐ, की जे एह् कदें लिखत थमां सिक्खेआ गै नेईं गेआ। एह् इक सांझी मेज पर इक जोड़ी हत्थें थमां दूई जोड़ी हत्थें तगर पुज्जेआ, उनें सालें दे दरान जेह्ड़े कुसै हरकत दे फैसला नेईं रेही जाने च लगदे न।\n\nइस लेई कुसै शिल्प गी सिर्फ उसदियें चीजें थमां फ्ही हासल नेईं कीता जाई सकदा। त्यार कपड़ा ज्ञान दा बचे दा अंश ऐ, आपूं ज्ञान नेईं।",
     gu: "બીબાં છાપકામ કરનાર કાપડ પર પડતી છાપ જે અવાજ કરે છે, તેના પરથી તેનું દબાણ પારખે છે. પોતાની આંખે પકડાય તે પહેલાં જ વણકર જાણી જાય છે કે કોઈ તાર ખોટો છે.\n\nતેમાંનું કંઈ પણ ક્યાંય લખાયેલું નથી, કારણ કે તે ક્યારેય લખાણમાંથી શીખવામાં આવ્યું જ ન હતું. તે એક સહિયારા મેજ પર એક જોડી હાથમાંથી બીજી જોડી હાથ સુધી પહોંચ્યું, એટલાં વર્ષો દરમિયાન, જેટલાં વર્ષો કોઈ હલનચલનને નિર્ણય મટી જવામાં લાગે છે.\n\nઆથી જ કોઈ હસ્તકલાને ફક્ત તેની વસ્તુઓ પરથી પાછી મેળવી શકાતી નથી. તૈયાર કાપડ જ્ઞાનનો અવશેષ છે, જ્ઞાન નથી.",
     kn: "ಅಚ್ಚು ಮುದ್ರಣಕಾರರು ಬಟ್ಟೆಯ ಮೇಲೆ ಅಚ್ಚು ಒತ್ತಿದಾಗ ಬರುವ ಸದ್ದಿನಿಂದಲೇ ಅದರ ಒತ್ತಡವನ್ನು ಅಂದಾಜಿಸುತ್ತಾರೆ. ನೇಕಾರರಿಗೆ ದಾರವೊಂದು ತಪ್ಪಾಗಿದೆ ಎಂಬುದು ತಮ್ಮ ಕಣ್ಣಿಗೆ ಅದು ಕಾಣುವ ಮೊದಲೇ ತಿಳಿಯುತ್ತದೆ.\n\nಅದರಲ್ಲಿ ಯಾವುದನ್ನೂ ಎಲ್ಲಿಯೂ ಬರೆದಿಟ್ಟಿಲ್ಲ, ಏಕೆಂದರೆ ಅದನ್ನು ಎಂದೂ ಬರಹದಿಂದ ಕಲಿತಿರಲಿಲ್ಲ. ಒಂದು ಚಲನೆ ಇನ್ನು ನಿರ್ಧಾರವಾಗಿ ಉಳಿಯದಂತಾಗಲು ಬೇಕಾಗುವ ವರ್ಷಗಳುದ್ದಕ್ಕೂ, ಹಂಚಿಕೊಂಡ ಮೇಜಿನ ಮೇಲೆ, ಅದು ಒಂದು ಜೋಡಿ ಕೈಗಳಿಂದ ಇನ್ನೊಂದು ಜೋಡಿ ಕೈಗಳಿಗೆ ಸಾಗಿತು.\n\nಆದ್ದರಿಂದಲೇ ಒಂದು ಕರಕುಶಲ ಕಲೆಯನ್ನು ಅದರ ವಸ್ತುಗಳಿಂದ ಮಾತ್ರ ಮರಳಿ ಪಡೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ. ಸಿದ್ಧಗೊಂಡ ಬಟ್ಟೆ ಜ್ಞಾನದ ಉಳಿಕೆ, ಜ್ಞಾನವಲ್ಲ.",
@@ -7741,6 +7933,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Printing by hand at Halasur, Karnataka.": {
     as: "কৰ্ণাটকৰ হলসূৰত হাতেৰে ছপাৰ কাম।",
+    brx: "हलसुर, कार्नाटकआव आखायजों छापा खालामनाय।",
     doi: "हलसूर, कर्नाटक च हत्थें कन्नै छपाई।",
     gu: "હલસૂર, કર્ણાટકમાં હાથ વડે છાપકામ.",
     kn: "ಕರ್ನಾಟಕದ ಹಲಸೂರಿನಲ್ಲಿ ಕೈಯಿಂದ ಮುದ್ರಣ.",
@@ -7760,6 +7953,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The material": {
     as: "সামগ্ৰী",
+    brx: "मुवा",
     doi: "समग्गरी",
     gu: "સામગ્રી",
     kn: "ಸಾಮಗ್ರಿ",
@@ -7779,6 +7973,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "It depends on things that can quietly stop existing": {
     as: "ই এনে বস্তুৰ ওপৰত নিৰ্ভৰ কৰে, যিবোৰ নিঃশব্দে নাইকিয়া হৈ যাব পাৰে",
+    brx: "बेयो सिरियै गैया जानो हानाय मुवाफोरनि सायाव सोनारो",
     doi: "एह् उनें चीजें पर टिके दा ऐ जेह्ड़ियां चुपचाप मुक्की सकदियां न",
     gu: "તે એવી વસ્તુઓ પર આધાર રાખે છે, જેનું અસ્તિત્વ ચૂપચાપ સમાપ્ત થઈ શકે છે",
     kn: "ಸದ್ದಿಲ್ಲದೆ ಇಲ್ಲವಾಗಬಲ್ಲ ಸಂಗತಿಗಳನ್ನು ಅದು ಅವಲಂಬಿಸಿದೆ",
@@ -7798,6 +7993,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "An indigo vat is a living culture that has to be fed and kept warm. A particular clay comes from one riverbank. A dye comes from a plant somebody has to still be growing.\n\nWhen a supply chain changes, the practice changes with it — and usually not by choice. A synthetic substitute arrives because the original became unobtainable, and a generation later nobody remembers what the original did differently.": {
     as: "নীলৰ চৰু হৈছে জীৱাণুৰ এক জীৱন্ত সমষ্টি, যাক খাদ্য দিব লাগে আৰু উম দি ৰাখিব লাগে। কোনো এবিধ বিশেষ মাটি আহে কেৱল এটা নদীৰ পাৰৰ পৰা। কোনো এবিধ ৰং আহে এনে এবিধ গছৰ পৰা, যিবিধ গছ এতিয়াও কোনোবাই খেতি কৰি থাকিব লাগিব।\n\nযোগানৰ শৃংখল সলনি হ’লে প্ৰথাটোও তাৰ লগে লগে সলনি হয় — আৰু সাধাৰণতে নিজৰ ইচ্ছাৰে নহয়। মূল বস্তুটো পাবলৈ নোহোৱা হোৱাৰ বাবে এটা কৃত্ৰিম বিকল্প আহি পৰে, আৰু এটা প্ৰজন্মৰ পিছত কাৰো মনত নাথাকে যে মূল বস্তুটোৱে কি বেলেগকৈ কৰিছিল।",
+    brx: "नील गाब दोननाय मोनसे बासनआ जिउ गोनां जिबिफोरनि मोनसे दोलो, जायखौ जाहोनांगौ आरो गुदुं दोननांगौ। मोनसे रोखोमनि हाआ मोनसे दैमा सेरनिफ्राय फैयो। मोनसे गाबआ मोनसे लाइफांनिफ्राय फैयो, जायखौ सोरबा सासेआ दानोबो बारायना थानांगौ।\n\nजेब्ला जगायनि जिनजिरिआ सोलायो, मावनाय राहाबो बेजों लोगोसे सोलायो — आरो सरासनस्रायै गावनि सायखनायजों नङा। मोनसे बानायनाय बदल फैयो, मानोना गुबै मुवाखौ मोननो हायालिया, आरो फोलेरसे उनाव गुबै मुवाआ मा गुबुन रोखोमै खालामोमोन, बेखौ सोरबाबो गोसोखांआ।",
     doi: "नील दा कुंड जीवाणुएं दी इक जींदी बस्ती ऐ, जिसगी खुराक देनी पौंदी ऐ ते गर्म रक्खना पौंदा ऐ। कोई खास मिट्टी कुसै नदी दे इक्कै कंढे थमां औंदी ऐ। कोई रंग ऐसे बूह्टे थमां औंदा ऐ, जिसगी कुसै गी अजें बी उगांदे रौह्ना पौंदा ऐ।\n\nजदूं आपूर्ति दी कड़ी बदलदी ऐ, तां उसदे कन्नै रवायत बी बदली जंदी ऐ — ते आमतौर पर अपनी मर्जी कन्नै नेईं। कोई कृत्रिम बदल इस लेई औंदा ऐ की जे असली चीज थ्होनी बंद होई गेई, ते इक पीढ़ी बाद कुसै गी चेत्ता नेईं रौंह्दा जे असली चीज केह् बक्खरा करदी ही।",
     gu: "ગળીનો કુંડ સૂક્ષ્મજીવોનું એક જીવંત સંવર્ધન છે, જેને ખોરાક આપવો પડે છે અને ગરમ રાખવું પડે છે. કોઈ ચોક્કસ માટી એક જ નદીકાંઠેથી આવે છે. કોઈ રંગ એવા છોડમાંથી આવે છે, જેને કોઈએ હજી પણ ઉગાડતા રહેવું પડે.\n\nજ્યારે પુરવઠા સાંકળ બદલાય છે, ત્યારે તેની સાથે પ્રથા પણ બદલાય છે — અને સામાન્ય રીતે પોતાની પસંદગીથી નહીં. કોઈ કૃત્રિમ વિકલ્પ એટલા માટે આવે છે કે મૂળ વસ્તુ મળવી બંધ થઈ ગઈ, અને એક પેઢી પછી કોઈને યાદ નથી રહેતું કે મૂળ વસ્તુ જુદું શું કરતી હતી.",
     kn: "ಇಂಡಿಗೋ ತೊಟ್ಟಿ ಎಂಬುದು ಆಹಾರ ನೀಡುತ್ತಾ ಬೆಚ್ಚಗಿಡಬೇಕಾದ ಸೂಕ್ಷ್ಮಜೀವಿಗಳ ಒಂದು ಜೀವಂತ ಸಮೂಹ. ಒಂದು ನಿರ್ದಿಷ್ಟ ಜೇಡಿಮಣ್ಣು ಒಂದೇ ನದಿದಡದಿಂದ ಬರುತ್ತದೆ. ಒಂದು ಬಣ್ಣ, ಯಾರಾದರೂ ಇನ್ನೂ ಬೆಳೆಸುತ್ತಿರಲೇಬೇಕಾದ ಒಂದು ಸಸ್ಯದಿಂದ ಬರುತ್ತದೆ.\n\nಪೂರೈಕೆ ಸರಪಳಿ ಬದಲಾದಾಗ, ಅದರೊಂದಿಗೆ ಆಚರಣೆಯೂ ಬದಲಾಗುತ್ತದೆ — ಮತ್ತು ಸಾಮಾನ್ಯವಾಗಿ ಸ್ವಇಚ್ಛೆಯಿಂದ ಅಲ್ಲ. ಮೂಲ ವಸ್ತು ದೊರೆಯದಂತಾದ ಕಾರಣ ಸಂಶ್ಲೇಷಿತ ಬದಲಿಯೊಂದು ಬರುತ್ತದೆ, ಮತ್ತು ಒಂದು ತಲೆಮಾರಿನ ನಂತರ ಮೂಲ ವಸ್ತು ಏನನ್ನು ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಮಾಡುತ್ತಿತ್ತು ಎಂಬುದು ಯಾರಿಗೂ ನೆನಪಿರುವುದಿಲ್ಲ.",
@@ -7817,6 +8013,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Kalamkari, hand-painted with a bamboo pen and natural mordants.": {
     as: "কলমকাৰী, বাঁহৰ কলম আৰু ৰং পকা কৰা প্ৰাকৃতিক দ্ৰব্যৰে হাতেৰে অঁকা।",
+    brx: "कलमकारि, औवानि खोलोम आरो मिथिंगायारि गाब थाहोग्रा मुवाफोरजों आखायजों सावगारि बोनाय।",
     doi: "कलमकारी, बांस दी कलम ते कुदरती रंगबंधकें दे राहें हत्थें कन्नै चित्रत।",
     gu: "કલમકારી, વાંસની કલમ અને કુદરતી રંગબંધક દ્રવ્યો વડે હાથથી ચીતરેલી.",
     kn: "ಬಿದಿರಿನ ಲೇಖನಿ ಮತ್ತು ನೈಸರ್ಗಿಕ ವರ್ಣಬಂಧಕಗಳಿಂದ ಕೈಯಿಂದ ಚಿತ್ರಿಸಿದ ಕಲಾಂಕಾರಿ.",
@@ -7836,6 +8033,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The pattern": {
     as: "নক্সা",
+    brx: "आगर",
     doi: "नमूना",
     gu: "ભાત",
     kn: "ಚಿತ್ತಾರ",
@@ -7855,6 +8053,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The design carries information nobody wrote down": {
     as: "নক্সাই এনে তথ্য বহন কৰে, যিবোৰ কোনেও লিখি ৰখা নাই",
+    brx: "डिजाइनआ मोनसे मिथिथाय लाबोयो, जायखौ सोरबाबो लिराखै",
     doi: "डिजाइन च ऐसी जानकारी समाई दी ऐ जेह्ड़ी कुसै नै नेईं लिखी",
     gu: "ડિઝાઇનમાં એવી માહિતી સમાયેલી છે, જે કોઈએ લખી નથી",
     kn: "ಯಾರೂ ಬರೆದಿಡದ ಮಾಹಿತಿಯನ್ನು ವಿನ್ಯಾಸ ಹೊತ್ತಿರುತ್ತದೆ",
@@ -7874,6 +8073,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A motif is rarely only decorative. It records a region, a community, a marriage, a debt, a season. A double ikat has to be planned thread by thread on both warp and weft before a single one is woven, which makes the pattern a set of instructions as much as a picture.\n\nRead carefully, a textile is a document. Read carelessly, it is a nice arrangement of colours — and the difference is whether anybody is still alive who can tell you which.": {
     as: "কোনো মটিফ কচিৎহে কেৱল সজোৱাৰ বাবে হয়। ই এটা অঞ্চল, এটা সমাজ, এখন বিয়া, এটা ধাৰ, এটা ঋতু নথিভুক্ত কৰে। ডাবল ইকতত এডাল সূতাও বোৱাৰ আগতেই দীঘ আৰু বাণি দুয়োটাৰে প্ৰতিডাল সূতাৰ পৰিকল্পনা কৰিব লাগে, যাৰ ফলত নক্সাটো যিমান এখন ছবি, সিমানেই এক নিৰ্দেশাৱলী।\n\nমনোযোগেৰে পঢ়িলে বস্ত্ৰ এক নথি। অমনোযোগেৰে পঢ়িলে ই ৰঙৰ এক ধুনীয়া বিন্যাসমাত্ৰ — আৰু পাৰ্থক্যটো হ’ল, দুটাৰ কোনটো, সেয়া আপোনাক ক’ব পৰা কোনোবা এতিয়াও জীয়াই আছে নে নাই।",
+    brx: "मोनसे आगरआ साजायनायनि थाखायसो जानायआ माब्लाबासो जायो। बेयो मोनसे हादाबारि, मोनसे राइजो, मोनसे हाबा जानाय, मोनसे दाहार, मोनसे बोथोरखौ रेबगान्थि खालामो। मोनसे डाबल इकतखौ खुन्दुं मोनसेबो दाजानायनि सिगांनो गोलाव फारसेनि खुन्दुं आरो गुवार फारसेनि खुन्दुं मोननैबोआव मोनफ्रोम खुन्दुंनि थाखाय सानथांखि लानांगौ, बेनिखायनो आगरआ मोनसे सावगारि जानाय समान, बिथोननि मोनसे थुबुरबो जायो।\n\nगोसो होनानै फरायोब्ला, मोनसे जि-जोमआ मोनसे दलिलारि खाख्रि। गोसो होनाय गैयै फरायोब्ला, बेयो गाबफोरनि मोनसे मोजां लाहार-फाहार — आरो फारागआ बेयावनो: बे मोननैनि गेजेरनिफ्राय बेयो माबे, बेखौ नोंथांनो बुंनो हानाय सोरबा सासेनि दानोबो जिउ दं नामा।",
     doi: "कोई नमूना बड़ा घट्ट गै सिर्फ सजावट लेई होंदा ऐ। ओह् कुसै इलाके, कुसै समुदाय, कुसै ब्याह, कुसै करजे, कुसै रुत्त गी दर्ज करदा ऐ। दोहरे इकत च इक बी धागा बुनने कोला पैह्लें ताने ते बाने, दौनें पर धागा-धागा करियै योजना बनानी पौंदी ऐ, इस लेई नमूना जिन्ना इक चित्र ऐ, उन्ना गै निर्देशें दा इक समूह बी ऐ।\n\nध्यान कन्नै पढ़ो तां कपड़ा इक दस्तावेज ऐ। बेध्यानी कन्नै पढ़ो तां एह् रंगें दी इक सुंदर तरतीब ऐ — ते फर्क इस गल्ल दा ऐ जे अजें बी कोई ऐसा जींदा ऐ जां नेईं, जेह्ड़ा तुसें गी दस्सी सकै जे एह् इनें दौनें चा केह्ड़ा ऐ।",
     gu: "કોઈ મોટિફ ભાગ્યે જ માત્ર સુશોભન માટે હોય છે. તે કોઈ પ્રદેશ, કોઈ સમુદાય, કોઈ લગ્ન, કોઈ ઋણ, કોઈ ઋતુની નોંધ રાખે છે. બેવડા ઇકતમાં એક પણ તાર વણાય તે પહેલાં તાણા અને વાણા બંને પર તારેતારનું આયોજન કરવું પડે છે, તેથી ભાત જેટલી ચિત્ર છે, તેટલી જ સૂચનાઓનો સમૂહ પણ છે.\n\nધ્યાનથી વાંચો તો વસ્ત્ર એક દસ્તાવેજ છે. બેદરકારીથી વાંચો તો તે રંગોની એક સુંદર ગોઠવણ છે — અને ફરક એ વાતનો છે કે તે બેમાંથી શું છે, તે તમને કહી શકે એવું કોઈ હજી જીવિત છે કે નહીં.",
     kn: "ಒಂದು ಚಿತ್ತಾರ ಕೇವಲ ಅಲಂಕಾರಕ್ಕಾಗಿ ಇರುವುದು ಅಪರೂಪ. ಅದು ಒಂದು ಪ್ರದೇಶವನ್ನು, ಒಂದು ಸಮುದಾಯವನ್ನು, ಒಂದು ಮದುವೆಯನ್ನು, ಒಂದು ಸಾಲವನ್ನು, ಒಂದು ಋತುವನ್ನು ದಾಖಲಿಸುತ್ತದೆ. ಡಬಲ್ ಇಕತ್ ಅನ್ನು, ಒಂದೇ ಒಂದು ದಾರವನ್ನು ನೇಯುವ ಮೊದಲೇ, ಹಾಸು ಮತ್ತು ಹೊಕ್ಕು ಎರಡರಲ್ಲೂ ದಾರದಿಂದ ದಾರಕ್ಕೆ ಯೋಜಿಸಬೇಕಾಗುತ್ತದೆ; ಇದರಿಂದ ಆ ಚಿತ್ತಾರವು ಒಂದು ಚಿತ್ರವಾಗಿರುವಷ್ಟೇ ಸೂಚನೆಗಳ ಒಂದು ಗುಚ್ಛವೂ ಆಗುತ್ತದೆ.\n\nಎಚ್ಚರಿಕೆಯಿಂದ ಓದಿದರೆ, ಜವಳಿ ಒಂದು ದಸ್ತಾವೇಜು. ಅಜಾಗರೂಕತೆಯಿಂದ ಓದಿದರೆ, ಅದು ಬಣ್ಣಗಳ ಒಂದು ಸುಂದರ ಜೋಡಣೆ — ಮತ್ತು ಇವೆರಡರಲ್ಲಿ ಅದು ಯಾವುದು ಎಂದು ನಿಮಗೆ ಹೇಳಬಲ್ಲವರು ಯಾರಾದರೂ ಇನ್ನೂ ಬದುಕಿದ್ದಾರೆಯೇ ಎಂಬುದರಲ್ಲೇ ವ್ಯತ್ಯಾಸ ಅಡಗಿದೆ.",
@@ -7893,6 +8093,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Patola double ikat from Patan, resolved in the dye before the loom.": {
     as: "পাটনৰ পাটোলা ডাবল ইকত, তাঁতত উঠাৰ আগতেই যাৰ নক্সা ৰঙত নিৰ্ধাৰিত হৈ যায়।",
+    brx: "पाटननि पाटोला डाबल इकत, जायनि आगरआ लुमआव थांनायनि सिगांनो गाब गायनायआव थि जायो।",
     doi: "पाटन दा पटोला दोहरा इकत, जेह्ड़ा खड्डी कोला पैह्लें गै रंगाई च तय होई जंदा ऐ।",
     gu: "પાટણનું પટોળા બેવડું ઇકત, જેની ભાત સાળ પહેલાં જ રંગાઈમાં નક્કી થઈ જાય છે.",
     kn: "ಮಗ್ಗಕ್ಕೆ ಹೋಗುವ ಮೊದಲೇ ಬಣ್ಣದಲ್ಲೇ ರೂಪುಗೊಳ್ಳುವ, ಪಾಟನ್‌ನ ಪಟೋಲಾ ಡಬಲ್ ಇಕತ್.",
@@ -7912,6 +8113,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The break": {
     as: "বিচ্ছেদ",
+    brx: "बायनाय",
     doi: "टुट्ट",
     gu: "ભંગાણ",
     kn: "ಮುರಿತ",
@@ -7931,6 +8133,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "It ends in one generation, not gradually": {
     as: "ই এটা প্ৰজন্মতেই শেষ হয়, লাহে লাহে নহয়",
+    brx: "बेयो लासै लासै नङा, फोलेरसेनि गेजेरावनो जोबो",
     doi: "एह् इक्कै पीढ़ी च मुक्की जंदा ऐ, बल्लें-बल्लें नेईं",
     gu: "તે ધીમે ધીમે નહીં, એક જ પેઢીમાં સમાપ્ત થાય છે",
     kn: "ಅದು ನಿಧಾನವಾಗಿ ಅಲ್ಲ, ಒಂದೇ ತಲೆಮಾರಿನಲ್ಲಿ ಕೊನೆಗೊಳ್ಳುತ್ತದೆ",
@@ -7950,6 +8153,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Craft traditions do not fade evenly. They end when the last person who does the difficult part stops doing it, and that is a single event with a date.\n\nBefore it, the practice looks small but alive. After it, what remains is objects, photographs and people who watched. The window in which the knowledge can still be recorded from the person who holds it is narrow, and it is almost never obvious from outside that it is closing.": {
     as: "কাৰুশিল্পৰ পৰম্পৰা সমহাৰে ম্লান হৈ নাযায়। কঠিন অংশটো কৰা শেষ ব্যক্তিজনে যেতিয়া সেয়া কৰা বন্ধ কৰে, তেতিয়াই সেইবোৰ শেষ হয়, আৰু সেয়া এটা তাৰিখ থকা একক ঘটনা।\n\nতাৰ আগতে প্ৰথাটো সৰু, কিন্তু জীৱন্ত যেন লাগে। তাৰ পিছত থাকি যায় বস্তু, আলোকচিত্ৰ আৰু যিসকলে চাই আছিল, সেই ব্যক্তিসকল। জ্ঞানটো যিজনে ধৰি ৰাখিছে, তেওঁৰ পৰা তাক এতিয়াও নথিভুক্ত কৰিব পৰা সময়ছোৱা সংকীৰ্ণ, আৰু সেই সময় যে বন্ধ হৈ আহিছে, সেয়া বাহিৰৰ পৰা প্ৰায় কেতিয়াও স্পষ্ট নহয়।",
+    brx: "दोरोङारि सिल्पफोरा समानै गोमाना थांआ। गोब्राब बाहागोखौ मावग्रा जोबथा सासे सुबुंआ बेखौ मावनाय नागारोब्ला बेफोरा जोबो, आरो बेयो खालार गोनां मोनसेल’ जाथाय।\n\nबेनि सिगां, मावनाय राहाआ फिसा नाथाय जिउ गोनां नुजायो। बेनि उनाव, बाखि थायो बानायनाय मुवा, सावगारि आरो नायना थानाय सुबुंफोर। गियानखौ लाना थानाय सुबुंनिफ्राय बेखौ दानोबो रेबगान्थि खालामनो हानाय समआ फिसा, आरो बे समआ जोबगासिनो दं होन्नानै बायजोनिफ्राय जोबोद माब्लाबासो रोखायै नुजायो।",
     doi: "शिल्प परंपरां इक्कै रफ्तार कन्नै फिक्कियां नेईं पौंदियां। ओह् उसलै मुक्की जंदियां न जदूं मुश्कल हिस्सा करने आह्ला आखरी माह्नू उसी करना छोड़ी दिंदा ऐ, ते एह् इक तरीक आह्ली इक्कली घटना होंदी ऐ।\n\nउस कोला पैह्लें रवायत निक्की पर जींदी लगदी ऐ। उसदे बाद बचदियां न चीजां, फोटुआं ते ओह् लोक जिनें उसी होंदे दिक्खेआ। जिस अरसे च एह् ज्ञान उस माह्नू कोला अजें बी दर्ज कीता जाई सकदा ऐ जिसदे कोल ओह् ऐ, ओह् थोड़ा होंदा ऐ, ते बाह्र थमां लगभग कदें बी पता नेईं लगदा जे ओह् मुक्का करदा ऐ।",
     gu: "હસ્તકલા પરંપરાઓ એકસરખી રીતે ઝાંખી પડતી નથી. અઘરો ભાગ કરનાર છેલ્લી વ્યક્તિ તે કરવાનું બંધ કરે ત્યારે તે સમાપ્ત થાય છે, અને તે એક તારીખ ધરાવતી એક જ ઘટના છે.\n\nતે પહેલાં પ્રથા નાની પણ જીવંત દેખાય છે. તે પછી જે બચે છે તે છે વસ્તુઓ, તસવીરો અને જેમણે તે થતું જોયું તે લોકો. જે સમયગાળામાં આ જ્ઞાન તેને ધારણ કરનાર વ્યક્તિ પાસેથી હજી નોંધી શકાય છે, તે સાંકડો હોય છે, અને બહારથી લગભગ ક્યારેય સ્પષ્ટ થતું નથી કે તે બંધ થઈ રહ્યો છે.",
     kn: "ಕರಕುಶಲ ಸಂಪ್ರದಾಯಗಳು ಏಕರೂಪವಾಗಿ ಮಸುಕಾಗುವುದಿಲ್ಲ. ಕಷ್ಟದ ಭಾಗವನ್ನು ಮಾಡುವ ಕೊನೆಯ ವ್ಯಕ್ತಿ ಅದನ್ನು ಮಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಿದಾಗ ಅವು ಕೊನೆಗೊಳ್ಳುತ್ತವೆ, ಮತ್ತು ಅದು ಒಂದು ದಿನಾಂಕವಿರುವ ಒಂದೇ ಘಟನೆ.\n\nಅದಕ್ಕೂ ಮೊದಲು, ಆಚರಣೆ ಚಿಕ್ಕದಾಗಿದ್ದರೂ ಜೀವಂತವಾಗಿ ಕಾಣುತ್ತದೆ. ಅದರ ನಂತರ ಉಳಿಯುವುದು ವಸ್ತುಗಳು, ಛಾಯಾಚಿತ್ರಗಳು ಮತ್ತು ಅದು ನಡೆಯುವುದನ್ನು ನೋಡಿದ್ದ ಜನರು. ಜ್ಞಾನವನ್ನು ಹೊಂದಿರುವ ವ್ಯಕ್ತಿಯಿಂದಲೇ ಅದನ್ನು ಇನ್ನೂ ದಾಖಲಿಸಬಹುದಾದ ಅವಧಿ ಕಿರಿದು, ಮತ್ತು ಆ ಅವಧಿ ಮುಗಿಯುತ್ತಿದೆ ಎಂಬುದು ಹೊರಗಿನಿಂದ ಬಹುತೇಕ ಎಂದಿಗೂ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುವುದಿಲ್ಲ.",
@@ -7969,6 +8173,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Dhokra lost-wax casting — each mould is destroyed to release its object.": {
     as: "ধোকৰা লষ্ট-ৱাক্স ঢালাই — নিজৰ বস্তুটো মুকলি কৰিবলৈ প্ৰতিটো ছাঁচ ভাঙি পেলোৱা হয়।",
+    brx: "ढोकरा लस्ट-वाक्स कास्टिं — मोनफ्रोम मल्डखौ बेनि बानायनाय मुवाखौ ओंखारनो थाखाय बायजायो।",
     doi: "ढोकरा, मोम दे सांचे कन्नै ढलाई — हर सांचा अपनी चीज बाह्र कड्ढने लेई तोड़ी दित्ता जंदा ऐ।",
     gu: "ઢોકરા લુપ્ત-મીણ ઢાળકામ — દરેક સાંચો તેમાંની વસ્તુ બહાર કાઢવા માટે તોડી નાખવામાં આવે છે.",
     kn: "ಡೋಕ್ರಾ ಮೇಣ ಕಳೆತದ ಎರಕ — ಪ್ರತಿಯೊಂದು ಎರಕದ ಅಚ್ಚನ್ನೂ ಅದರೊಳಗಿನ ವಸ್ತುವನ್ನು ಹೊರತೆಗೆಯಲು ಒಡೆಯಲಾಗುತ್ತದೆ.",
@@ -7988,6 +8193,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The record": {
     as: "অভিলেখ",
+    brx: "रेबगान्थि",
     doi: "रिकार्ड",
     gu: "અભિલેખ",
     kn: "ದಾಖಲೆ",
@@ -8007,6 +8213,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "What a record can and cannot do": {
     as: "এটা অভিলেখে কি কৰিব পাৰে আৰু কি কৰিব নোৱাৰে",
+    brx: "मोनसे रेबगान्थिआ मा खालामनो हायो आरो मा खालामनो हाया",
     doi: "रिकार्ड केह् करी सकदा ऐ ते केह् नेईं",
     gu: "અભિલેખ શું કરી શકે છે અને શું નથી કરી શકતો",
     kn: "ಒಂದು ದಾಖಲೆ ಏನು ಮಾಡಬಲ್ಲದು, ಏನು ಮಾಡಲಾರದು",
@@ -8026,6 +8233,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A record does not preserve a craft. Only practising it does that.\n\nWhat a record can do is make the practice legible to people outside it: to a student choosing what to learn, a policymaker deciding what to fund, a designer looking for a collaborator, a historian a century from now. It can hold the process, the vocabulary, the materials and the names, at a level of detail that lets somebody rebuild an understanding rather than admire a photograph.\n\nThat is what this archive is for, and it is why the method matters as much as the material.": {
     as: "এটা অভিলেখে কোনো কাৰুশিল্প সংৰক্ষণ নকৰে। সেয়া কেৱল তাৰ অনুশীলনেহে কৰে।\n\nএটা অভিলেখে যি কৰিব পাৰে, সেয়া হ’ল প্ৰথাটোক তাৰ বাহিৰৰ মানুহৰ বাবে বোধগম্য কৰি তোলা: কি শিকিব সেয়া বাছি থকা ছাত্ৰ-ছাত্ৰী, কিহত পুঁজি দিব সেয়া স্থিৰ কৰি থকা নীতি-নিৰ্ধাৰক, সহযোগী বিচাৰি থকা ডিজাইনাৰ, এশ বছৰৰ পিছৰ ইতিহাসবিদৰ বাবে। ই প্ৰক্ৰিয়া, শব্দভাণ্ডাৰ, সামগ্ৰী আৰু নামবোৰ ইমান খুঁটিনাটিকৈ ধৰি ৰাখিব পাৰে যে কোনোবাই এখন আলোকচিত্ৰৰ প্ৰশংসা কৰাৰ সলনি এক উপলব্ধি পুনৰ গঢ়ি তুলিব পাৰে।\n\nএই সংগ্ৰহৰ উদ্দেশ্য সেয়াই, আৰু সেই কাৰণেই সামগ্ৰীৰ দৰেই পদ্ধতিও সমানে গুৰুত্বপূৰ্ণ।",
+    brx: "मोनसे रेबगान्थिआ मोनसे सिल्पखौ रैखा खालामा। बेखौ मावना थानायसोनो बेखौ रैखा खालामो।\n\nमोनसे रेबगान्थिआ मा खालामनो हायो: बेयो मावनाय राहाखौ बेनि बायजोआव थानाय सुबुंफोरनो फराय हाथाव खालामनो हायो — मा सोलोंनो होन्नानै सायखगासिनो थानाय सासे फरायसानो, माखौ फुनजि होनो होन्नानै थिरांथा लागासिनो थानाय सासे खान्थि बानायगिरिनो, लोगोसे हाबा मावनो सासे लोगो नागिरगासिनो थानाय सासे डिजाइनगिरिनो, दिनैनिफ्राय मोनसे जौथाइनि उनावनि सासे जारिमिनगिरिनो। बेयो मावनायनि राहा, सोदोब बाख्रि, मुवा आरो मुंफोरखौ गुदि-खिथानि मोनसे थोरफोआव दोननो हायो, जाय थोरफोआव सोरबा सासेआ मोनसे सावगारिखौ नायना मोजां मोननायनि सोलायाव मोनसे बुजिनायखौ फिन बानायनो हायो।\n\nबे बुथुमनायआ बेनि थाखायनो दं, आरो बेनिखायनो राहाआ मुवानि समान गोनांथार।",
     doi: "रिकार्ड कुसै शिल्प गी सांभदा नेईं। एह् कम्म सिर्फ उसदा अभ्यास गै करदा ऐ।\n\nरिकार्ड जे किश करी सकदा ऐ, ओह् ऐ रवायत गी उसदे बाह्र दे लोकें लेई समझने जोग बनाना: उस विद्यार्थी लेई जेह्ड़ा चुना करदा ऐ जे केह् सिक्खै, उस नीति-निर्माता लेई जेह्ड़ा तय करा करदा ऐ जे केह्दे लेई माली मदाद देऐ, उस डिजाइनर लेई जेह्ड़ा कुसै सहयोगी गी तोपा करदा ऐ, ते अज्ज थमां इक सदी बाद दे इतिहासकार लेई। एह् प्रक्रिया, शब्दावली, समग्गरी ते नांएं गी इन्नी बारीकी कन्नै सांभी सकदा ऐ जे कोई कुसै फोटो दी तरीफ करने दी बजाए इक समझ गी फ्ही घड़ी सकै।\n\nएह् संग्रह इस लेई गै ऐ, ते इसदे करी तरीका बी उन्ना गै जरूरी ऐ जिन्नी समग्गरी।",
     gu: "અભિલેખ હસ્તકલાનું સંરક્ષણ કરતો નથી. એ કામ ફક્ત તેને આચરવાથી જ થાય છે.\n\nઅભિલેખ જે કરી શકે છે તે એ છે કે તે પ્રથાને તેની બહારના લોકો માટે વાંચી-સમજી શકાય તેવી બનાવે: શું શીખવું તે પસંદ કરતા વિદ્યાર્થી માટે, શેને ભંડોળ આપવું તે નક્કી કરતા નીતિ ઘડનાર માટે, સહયોગી શોધતા ડિઝાઇનર માટે, હવેથી એક સદી પછીના ઇતિહાસકાર માટે. તે પ્રક્રિયા, શબ્દભંડોળ, સામગ્રીઓ અને નામોને એટલી વિગતે સાચવી શકે છે કે કોઈ તસવીરની પ્રશંસા કરવાને બદલે સમજને ફરીથી ઘડી શકે.\n\nઆ સંગ્રહ એ માટે જ છે, અને તેથી જ પદ્ધતિ પણ સામગ્રી જેટલી જ મહત્ત્વની છે.",
     kn: "ದಾಖಲೆ ಒಂದು ಕರಕುಶಲ ಕಲೆಯನ್ನು ಸಂರಕ್ಷಿಸುವುದಿಲ್ಲ. ಅದನ್ನು ಅಭ್ಯಾಸ ಮಾಡುವುದರಿಂದ ಮಾತ್ರ ಅದು ಸಾಧ್ಯ.\n\nದಾಖಲೆ ಮಾಡಬಲ್ಲದ್ದೆಂದರೆ, ಆಚರಣೆಯನ್ನು ಅದರ ಹೊರಗಿರುವ ಜನರು ಓದಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವಂತೆ ಮಾಡುವುದು: ಏನನ್ನು ಕಲಿಯಬೇಕೆಂದು ಆಯ್ಕೆ ಮಾಡುತ್ತಿರುವ ವಿದ್ಯಾರ್ಥಿ, ಯಾವುದಕ್ಕೆ ಧನಸಹಾಯ ನೀಡಬೇಕೆಂದು ನಿರ್ಧರಿಸುತ್ತಿರುವ ನೀತಿನಿರೂಪಕರು, ಸಹಯೋಗಿಯನ್ನು ಹುಡುಕುತ್ತಿರುವ ವಿನ್ಯಾಸಕಾರರು, ಇಂದಿನಿಂದ ಒಂದು ಶತಮಾನದ ನಂತರದ ಇತಿಹಾಸಕಾರರು. ಯಾರಾದರೂ ಒಂದು ಛಾಯಾಚಿತ್ರವನ್ನು ಮೆಚ್ಚುವುದರ ಬದಲು ಒಂದು ತಿಳಿವಳಿಕೆಯನ್ನು ಮರುನಿರ್ಮಿಸಲು ಸಾಧ್ಯವಾಗುವಷ್ಟು ವಿವರದ ಮಟ್ಟದಲ್ಲಿ, ಅದು ಪ್ರಕ್ರಿಯೆಯನ್ನು, ಪದಸಂಪತ್ತನ್ನು, ಸಾಮಗ್ರಿಗಳನ್ನು ಮತ್ತು ಹೆಸರುಗಳನ್ನು ಹಿಡಿದಿಡಬಲ್ಲದು.\n\nಈ ಸಂಗ್ರಹ ಇರುವುದು ಅದಕ್ಕಾಗಿಯೇ, ಮತ್ತು ಆದ್ದರಿಂದಲೇ ಸಾಮಗ್ರಿಯಷ್ಟೇ ವಿಧಾನವೂ ಮುಖ್ಯ.",
@@ -8045,6 +8253,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A silk handloom at Kanchipuram, mid-warp.": {
     as: "কাঞ্চিপুৰমত বোৱাৰ মাজপথত থকা ৰেচমৰ এখন হস্ততাঁত।",
+    brx: "कान्चिपुरमआव सिल्कनि मोनसे हेन्डलुम, गोलाव फारसेनि खुन्दुंआव दानायनि गेजेराव।",
     doi: "कांचीपुरम च रेशम दी इक खड्डी, ताना अद्धा बुने दा।",
     gu: "કાંચીપુરમમાં રેશમની એક હાથસાળ, તાણાની અધવચ્ચે.",
     kn: "ಕಾಂಚೀಪುರಂನಲ್ಲಿ, ಹಾಸಿನ ನಡುವಿನವರೆಗೆ ನೇಯ್ಗೆ ಸಾಗಿರುವ ಒಂದು ರೇಷ್ಮೆ ಕೈಮಗ್ಗ.",
@@ -8064,6 +8273,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Open the craft archive": {
     as: "কাৰুশিল্পৰ সংগ্ৰহ খোলক",
+    brx: "सिल्पनि बुथुमनायखौ खेव",
     doi: "शिल्प संग्रह खोह्‌लो",
     gu: "હસ્તકલા સંગ્રહ ખોલો",
     kn: "ಕರಕುಶಲ ಸಂಗ್ರಹವನ್ನು ತೆರೆಯಿರಿ",
@@ -8083,6 +8293,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The corpus": {
     as: "সংকলন",
+    brx: "दोनथुम",
     doi: "संकलन",
     gu: "સંકલન",
     kn: "ಸಂಕಲನ",
@@ -8102,6 +8313,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "What is in the archive today": {
     as: "আজি সংগ্ৰহত কি আছে",
+    brx: "दिनै बुथुमनायआव मा दं",
     doi: "अज्ज संग्रह च केह् ऐ",
     gu: "આજે સંગ્રહમાં શું છે",
     kn: "ಇಂದು ಸಂಗ್ರಹದಲ್ಲಿ ಏನಿದೆ",
@@ -8121,6 +8333,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Crafts documented": {
     as: "নথিভুক্ত কাৰুশিল্প",
+    brx: "रेबगान्थि खालामनाय सिल्पफोर",
     doi: "दर्ज कीते गेदे शिल्प",
     gu: "દસ્તાવેજીકરણ થયેલી હસ્તકલાઓ",
     kn: "ದಾಖಲಿಸಲಾದ ಕರಕುಶಲ ಕಲೆಗಳು",
@@ -8140,6 +8353,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Distinct traditions with a published record": {
     as: "প্ৰকাশিত অভিলেখ থকা সুকীয়া পৰম্পৰা",
+    brx: "दिहुनजानाय रेबगान्थि गोनां आलादा आलादा दोरोङारि सिल्पफोर",
     doi: "प्रकाशत रिकार्ड आह्लियां बक्ख-बक्ख परंपरां",
     gu: "પ્રકાશિત અભિલેખ ધરાવતી અલગ-અલગ પરંપરાઓ",
     kn: "ಪ್ರಕಟಿತ ದಾಖಲೆ ಇರುವ ಪ್ರತ್ಯೇಕ ಸಂಪ್ರದಾಯಗಳು",
@@ -8159,6 +8373,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Practitioners and scholars": {
     as: "অনুশীলনকাৰী আৰু পণ্ডিত",
+    brx: "थिलियाव हाबा मावग्राफोर आरो स्क’लारफोर",
     doi: "पेशेवर ते विद्वान",
     gu: "વ્યાવસાયિકો અને શોધાર્થીઓ",
     kn: "ವೃತ್ತಿಪರರು ಮತ್ತು ವಿದ್ವಾಂಸರು",
@@ -8178,6 +8393,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Named in the archive, each with their own record": {
     as: "সংগ্ৰহত নাম থকা, প্ৰত্যেকৰে নিজা অভিলেখৰ সৈতে",
+    brx: "बुथुमनायआव मुं थानाय, साफ्रोमनि गावनि रेबगान्थि दं",
     doi: "संग्रह च जिंदे नां दर्ज न, हर इक दा अपना रिकार्ड",
     gu: "સંગ્રહમાં નામથી નોંધાયેલા, દરેકનો પોતાનો અભિલેખ",
     kn: "ಸಂಗ್ರಹದಲ್ಲಿ ಹೆಸರಿಸಲಾದವರು, ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ತಮ್ಮದೇ ದಾಖಲೆ",
@@ -8197,6 +8413,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Peer-reviewed, open access, datasets and patents": {
     as: "সমকক্ষ-পৰ্যালোচিত, মুক্ত প্ৰৱেশাধিকাৰ, ডেটাছেট আৰু পেটেণ্ট",
+    brx: "समान बिथिंनि बिजिरसंगिरिफोरजों नायफिनजानाय (peer-reviewed), गासैनि थाखाय खेवनाय (open access), डेटासेटफोर आरो पेटेन्टफोर",
     doi: "सहकर्मी-समीक्षत, खुल्ली पहुंच, डेटासेट ते पेटेंट",
     gu: "સમકક્ષ-સમીક્ષિત, મુક્ત પહોંચ, ડેટાસેટ અને પેટન્ટ",
     kn: "ಸಮಕಕ್ಷ ಪರಿಶೀಲನೆಗೊಂಡವು, ಮುಕ್ತವಾಗಿ ಲಭ್ಯವಿರುವವು, ದತ್ತಾಂಶ ಸಂಚಯಗಳು ಮತ್ತು ಪೇಟೆಂಟ್‌ಗಳು",
@@ -8216,6 +8433,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Partner institutions": {
     as: "সহযোগী প্ৰতিষ্ঠান",
+    brx: "बाहागोदार फसंथानफोर",
     doi: "सहयोगी संस्थां",
     gu: "ભાગીદાર સંસ્થાઓ",
     kn: "ಪಾಲುದಾರ ಸಂಸ್ಥೆಗಳು",
@@ -8235,6 +8453,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Counted from the Centre's own published records each time this page is rebuilt, not entered by hand.": {
     as: "এই পৃষ্ঠাটো প্ৰতিবাৰ নতুনকৈ নিৰ্মাণ কৰাৰ সময়ত কেন্দ্ৰৰ নিজা প্ৰকাশিত অভিলেখৰ পৰা গণনা কৰা হয়, হাতেৰে প্ৰৱিষ্ট কৰা নহয়।",
+    brx: "बे बिलाइखौ मोनफ्रोम खेब फिन बानायनायनि समाव मिरुनि गावनि दिहुनजानाय रेबगान्थिफोरनिफ्राय सानजानाय, आखायजों लिरनाय नङा।",
     doi: "हर बारी जदूं एह् सफा फ्ही बनदा ऐ, केंदर दे अपने प्रकाशत रिकार्डें थमां गिने जंदे न, हत्थें कन्नै दर्ज नेईं कीते जंदे।",
     gu: "આ પૃષ્ઠ દરેક વખતે ફરીથી તૈયાર થાય ત્યારે કેન્દ્રના પોતાના પ્રકાશિત અભિલેખોમાંથી ગણવામાં આવે છે, હાથથી દાખલ કરવામાં આવતું નથી.",
     kn: "ಈ ಪುಟವನ್ನು ಪ್ರತಿ ಬಾರಿ ಮರುನಿರ್ಮಿಸಿದಾಗಲೂ ಕೇಂದ್ರದ ಸ್ವಂತ ಪ್ರಕಟಿತ ದಾಖಲೆಗಳಿಂದ ಎಣಿಸಲಾಗುತ್ತದೆ, ಕೈಯಾರೆ ನಮೂದಿಸಲಾಗುವುದಿಲ್ಲ.",
@@ -8254,6 +8473,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The platform": {
     as: "মঞ্চ",
+    brx: "प्लेटफर्म",
     doi: "मंच",
     gu: "મંચ",
     kn: "ವೇದಿಕೆ",
@@ -8273,6 +8493,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Three instruments, one ecosystem": {
     as: "তিনিটা সঁজুলি, এটা পৰিস্থিতিতন্ত্ৰ",
+    brx: "मोनथाम आइजें, मोनसे बिखान्थि",
     doi: "त्रै साधन, इक पारिस्थितिकी तंत्र",
     gu: "ત્રણ ઉપકરણો, એક નિવસનતંત્ર",
     kn: "ಮೂರು ಸಾಧನಗಳು, ಒಂದೇ ಪರಿಸರ ವ್ಯವಸ್ಥೆ",
@@ -8292,6 +8513,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The archive": {
     as: "সংগ্ৰহ",
+    brx: "बुथुमनाय",
     doi: "संग्रह",
     gu: "સંગ્રહ",
     kn: "ಸಂಗ್ರಹ",
@@ -8311,6 +8533,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Every one of these was learnt from somebody": {
     as: "ইয়াৰ প্ৰতিটোৱেই কাৰোবাৰ পৰা শিকা",
+    brx: "बेफोरनि मोनफ्रोमबो सोरबा सासेनिफ्राय सोलोंजानाय",
     doi: "इंदे चा हर इक कुसै कोला सिक्खेआ गेआ हा",
     gu: "આમાંનું દરેક કોઈની પાસેથી શીખવામાં આવ્યું હતું",
     kn: "ಇವುಗಳಲ್ಲಿ ಪ್ರತಿಯೊಂದನ್ನೂ ಯಾರಿಂದಲೋ ಕಲಿಯಲಾಗಿದೆ",
@@ -8330,6 +8553,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Not from a manual. From a person, in a room, over years — which is the whole of why it can be lost.": {
     as: "কোনো হাতপুথিৰ পৰা নহয়। এজন ব্যক্তিৰ পৰা, এটা কোঠাত, বছৰ বছৰ ধৰি — আৰু ই যে হেৰাই যাব পাৰে, তাৰ সম্পূৰ্ণ কাৰণ এয়াই।",
+    brx: "मोनसे नेम बिजाबनिफ्राय नङा। सासे सुबुंनिफ्राय, मोनसे खथायाव, बोसोर बोसोरनि गेजेरजों — बेयो गोमानो हानायनि गासै जाहोनआ बेयावनो।",
     doi: "निर्देशें दी कुसै कताब कोला नेईं। इक माह्नू कोला, इक कमरे च, सालें तगर — ते इसदे गोआची सकने दा पूरा कारण एह् गै ऐ।",
     gu: "કોઈ માર્ગદર્શિકામાંથી નહીં. કોઈ વ્યક્તિ પાસેથી, કોઈ ઓરડામાં, વર્ષો સુધી — અને તે ખોવાઈ શકે છે તેનું આખું કારણ આ જ છે.",
     kn: "ಕೈಪಿಡಿಯಿಂದ ಅಲ್ಲ. ಒಬ್ಬ ವ್ಯಕ್ತಿಯಿಂದ, ಒಂದು ಕೋಣೆಯಲ್ಲಿ, ವರ್ಷಗಳ ಕಾಲ — ಅದು ಕಳೆದುಹೋಗಬಹುದಾದುದಕ್ಕೆ ಇದೇ ಸಂಪೂರ್ಣ ಕಾರಣ.",
@@ -8349,6 +8573,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Across the country": {
     as: "দেশজুৰি",
+    brx: "हादोरनि गासैबो जायगायाव",
     doi: "सारे देश च",
     gu: "દેશભરમાં",
     kn: "ದೇಶದಾದ್ಯಂತ",
@@ -8368,6 +8593,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Where the work is": {
     as: "কাম ক’ত চলি আছে",
+    brx: "हाबाआ जेराव दं",
     doi: "कम्म कुत्थें ऐ",
     gu: "કામ ક્યાં થાય છે",
     kn: "ಕೆಲಸ ಎಲ್ಲಿ ನಡೆಯುತ್ತಿದೆ",
@@ -8387,6 +8613,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Every region holding published records, drawn on the official outline of India. Choose a place to open the archive there.": {
     as: "প্ৰকাশিত অভিলেখ থকা প্ৰতিটো অঞ্চল, ভাৰতৰ চৰকাৰী মানচিত্ৰৰ সীমাৰেখাত অঁকা। কোনো ঠাইৰ সংগ্ৰহ খুলিবলৈ সেই ঠাই বাছনি কৰক।",
+    brx: "दिहुनजानाय रेबगान्थि गोनां मोनफ्रोम हादाबारि, भारतनि सोरखारि सिमानि सावगारियाव बोनाय। बेयावनि बुथुमनायखौ खेवनो मोनसे जायगा सायख।",
     doi: "प्रकाशत रिकार्डें आह्ला हर इलाका, भारत दे सरकारी खाके पर बनाए दा। उत्थै दा संग्रह खोह्‌लने लेई कोई थां चुनो।",
     gu: "પ્રકાશિત અભિલેખો ધરાવતો દરેક પ્રદેશ, ભારતની સત્તાવાર રૂપરેખા પર દર્શાવેલો. ત્યાંનો સંગ્રહ ખોલવા માટે કોઈ સ્થળ પસંદ કરો.",
     kn: "ಭಾರತದ ಅಧಿಕೃತ ಹೊರರೇಖೆಯ ಮೇಲೆ ಚಿತ್ರಿಸಲಾದ, ಪ್ರಕಟಿತ ದಾಖಲೆಗಳಿರುವ ಪ್ರತಿಯೊಂದು ಪ್ರದೇಶ. ಅಲ್ಲಿನ ಸಂಗ್ರಹವನ್ನು ತೆರೆಯಲು ಒಂದು ಸ್ಥಳವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.",
@@ -8406,6 +8633,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Who it is for": {
     as: "এইটো কাৰ বাবে",
+    brx: "बेयो सोरनि थाखाय",
     doi: "एह् कुस लेई ऐ",
     gu: "આ કોના માટે છે",
     kn: "ಇದು ಯಾರಿಗಾಗಿ",
@@ -8425,6 +8653,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "An ecosystem built for many perspectives": {
     as: "বহু দৃষ্টিকোণৰ বাবে গঢ়ি তোলা এটা পৰিস্থিতিতন্ত্ৰ",
+    brx: "गोबां नायनाय राहानि थाखाय बानायनाय मोनसे बिखान्थि",
     doi: "मते नजरियें लेई बनाए दा पारिस्थितिकी तंत्र",
     gu: "અનેક દૃષ્ટિકોણ માટે રચાયેલું નિવસનતંત્ર",
     kn: "ಹಲವು ದೃಷ್ಟಿಕೋನಗಳಿಗಾಗಿ ರೂಪಿಸಲಾದ ಒಂದು ಪರಿಸರ ವ್ಯವಸ್ಥೆ",
@@ -8444,6 +8673,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "For artisans": {
     as: "শিল্পীৰ বাবে",
+    brx: "सिल्पगिरिफोरनि थाखाय",
     doi: "कारीगरें लेई",
     gu: "કારીગરો માટે",
     kn: "ಕುಶಲಕರ್ಮಿಗಳಿಗಾಗಿ",
@@ -8463,6 +8693,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Making knowledge more visible, connected and discoverable.": {
     as: "জ্ঞানক অধিক দৃশ্যমান, সংযুক্ত আৰু বিচাৰি পাব পৰা কৰা।",
+    brx: "गियानखौ बांसिन नुजाथिनाय, सोमोन्दो गोनां आरो नागिरना मोननो गोरलै खालामनाय।",
     doi: "ज्ञान गी होर साफ नजर औने आह्ला, जुड़े दा ते तोपने जोग बनाना।",
     gu: "જ્ઞાનને વધુ દૃશ્યમાન, જોડાયેલું અને શોધી શકાય તેવું બનાવવું.",
     kn: "ಜ್ಞಾನವನ್ನು ಇನ್ನಷ್ಟು ಗೋಚರವಾಗಿಸುವುದು, ಬೆಸೆಯುವುದು ಮತ್ತು ಸುಲಭವಾಗಿ ಕಂಡುಕೊಳ್ಳುವಂತೆ ಮಾಡುವುದು.",
@@ -8482,6 +8713,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "For communities": {
     as: "সমাজৰ বাবে",
+    brx: "राइजोफोरनि थाखाय",
     doi: "समुदाएं लेई",
     gu: "સમુદાયો માટે",
     kn: "ಸಮುದಾಯಗಳಿಗಾಗಿ",
@@ -8501,6 +8733,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Supporting the continuity of living cultural knowledge.": {
     as: "জীৱন্ত সাংস্কৃতিক জ্ঞানৰ ধাৰাবাহিকতাক সহায় কৰা।",
+    brx: "जिउ गोनां हारिमुवारि गियानखौ सिगांथिं लाबोनायाव हेफाजाब होनाय।",
     doi: "जींदे सांस्कृतिक ज्ञान दी निरंतरता गी सहारा देना।",
     gu: "જીવંત સાંસ્કૃતિક જ્ઞાનની નિરંતરતાને ટેકો આપવો.",
     kn: "ಜೀವಂತ ಸಾಂಸ್ಕೃತಿಕ ಜ್ಞಾನದ ನಿರಂತರತೆಗೆ ಬೆಂಬಲ ನೀಡುವುದು.",
@@ -8520,6 +8753,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "For researchers": {
     as: "গৱেষকৰ বাবে",
+    brx: "बिजिरसंगिरिफोरनि थाखाय",
     doi: "शोधकर्ताएं लेई",
     gu: "સંશોધકો માટે",
     kn: "ಸಂಶೋಧಕರಿಗಾಗಿ",
@@ -8539,6 +8773,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Opening new avenues for interdisciplinary research.": {
     as: "আন্তঃবিষয়ক গৱেষণাৰ বাবে নতুন পথ মুকলি কৰা।",
+    brx: "गोबां बिथिंनि बिजिरसंनायनि थाखाय गोदान लामा खेवनाय।",
     doi: "अंतर-विशे शोध लेई नमें रस्ते त्यार करना।",
     gu: "આંતરવિદ્યાશાખાકીય સંશોધનના નવા માર્ગો ખોલવા.",
     kn: "ಅಂತರಶಿಸ್ತೀಯ ಸಂಶೋಧನೆಗೆ ಹೊಸ ದಾರಿಗಳನ್ನು ತೆರೆಯುವುದು.",
@@ -8558,6 +8793,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "For designers": {
     as: "ডিজাইনাৰৰ বাবে",
+    brx: "डिजाइनगिरिफोरनि थाखाय",
     doi: "डिजाइनरें लेई",
     gu: "ડિઝાઇનરો માટે",
     kn: "ವಿನ್ಯಾಸಕಾರರಿಗಾಗಿ",
@@ -8577,6 +8813,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Connecting contemporary creation with traditional knowledge.": {
     as: "সমসাময়িক সৃষ্টিক পৰম্পৰাগত জ্ঞানৰ সৈতে সংযোগ কৰা।",
+    brx: "दिनैनि सोरजिनायखौ दोरोङारि गियानजों सोमोन्दो होनाय।",
     doi: "अज्जै दी सिरजना गी रवायती ज्ञान कन्नै जोड़ना।",
     gu: "સમકાલીન સર્જનને પરંપરાગત જ્ઞાન સાથે જોડવું.",
     kn: "ಸಮಕಾಲೀನ ಸೃಷ್ಟಿಯನ್ನು ಸಾಂಪ್ರದಾಯಿಕ ಜ್ಞಾನದೊಂದಿಗೆ ಬೆಸೆಯುವುದು.",
@@ -8596,6 +8833,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "For students": {
     as: "ছাত্ৰ-ছাত্ৰীৰ বাবে",
+    brx: "फरायसाफोरनि थाखाय",
     doi: "विद्यार्थियें लेई",
     gu: "વિદ્યાર્થીઓ માટે",
     kn: "ವಿದ್ಯಾರ್ಥಿಗಳಿಗಾಗಿ",
@@ -8615,6 +8853,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Creating new opportunities for learning and experimentation.": {
     as: "শিকন আৰু পৰীক্ষা-নিৰীক্ষাৰ নতুন সুযোগ সৃষ্টি কৰা।",
+    brx: "सोलोंनाय आरो नाजानायनि थाखाय गोदान खाबु बानायनाय।",
     doi: "सिक्खने ते प्रयोग दे नमें मौके पैदा करना।",
     gu: "શીખવા અને પ્રયોગ કરવા માટે નવી તકો ઊભી કરવી.",
     kn: "ಕಲಿಕೆ ಮತ್ತು ಪ್ರಯೋಗಕ್ಕೆ ಹೊಸ ಅವಕಾಶಗಳನ್ನು ಸೃಷ್ಟಿಸುವುದು.",
@@ -8634,6 +8873,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "For institutions": {
     as: "প্ৰতিষ্ঠানৰ বাবে",
+    brx: "फसंथानफोरनि थाखाय",
     doi: "संस्थाएं लेई",
     gu: "સંસ્થાઓ માટે",
     kn: "ಸಂಸ್ಥೆಗಳಿಗಾಗಿ",
@@ -8653,6 +8893,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Enabling collaboration across research, culture and technology.": {
     as: "গৱেষণা, সংস্কৃতি আৰু প্ৰযুক্তিৰ মাজত সহযোগিতা সম্ভৱ কৰা।",
+    brx: "बिजिरसंनाय, हारिमु आरो बिरोंदामिननि गेजेराव लोगोलानायखौ हाथाव खालामनाय।",
     doi: "शोध, संस्कृति ते प्रौद्योगिकी च सहयोग मुमकन बनाना।",
     gu: "સંશોધન, સંસ્કૃતિ અને ટેકનોલોજીમાં સહયોગ શક્ય બનાવવો.",
     kn: "ಸಂಶೋಧನೆ, ಸಂಸ್ಕೃತಿ ಮತ್ತು ತಂತ್ರಜ್ಞಾನಗಳ ನಡುವೆ ಸಹಯೋಗಕ್ಕೆ ಅವಕಾಶ ಕಲ್ಪಿಸುವುದು.",
@@ -8672,6 +8913,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "In the archive": {
     as: "সংগ্ৰহত",
+    brx: "बुथुमनायआव",
     doi: "संग्रह च",
     gu: "સંગ્રહમાં",
     kn: "ಸಂಗ್ರಹದಲ್ಲಿ",
@@ -8691,6 +8933,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Traditions currently documented": {
     as: "বৰ্তমান নথিভুক্ত পৰম্পৰা",
+    brx: "दानो रेबगान्थि खालामनाय दोरोङारि सिल्पफोर",
     doi: "इस बेल्लै दर्ज परंपरां",
     gu: "હાલ દસ્તાવેજીકરણ થયેલી પરંપરાઓ",
     kn: "ಪ್ರಸ್ತುತ ದಾಖಲಿಸಲಾಗಿರುವ ಸಂಪ್ರದಾಯಗಳು",
@@ -8710,6 +8953,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A few of the practices held in the collection. Each has its own record: materials, technique, region, lineage and the people who work in it.": {
     as: "সংগ্ৰহত থকা কেইটামান প্ৰথা। প্ৰতিটোৰে নিজা অভিলেখ আছে: সামগ্ৰী, কৌশল, অঞ্চল, পৰম্পৰা আৰু ইয়াত কাম কৰা ব্যক্তিসকল।",
+    brx: "दोनथुमआव थानाय मावनाय राहाफोरनि गेजेरनिफ्राय माखासे। मोनफ्रोमनि गावनि रेबगान्थि दं: मुवा, आरोंदा, हादाबारि, दोरोङारि राहा आरो बेयाव हाबा मावग्रा सुबुंफोर।",
     doi: "संग्रह च सांभियां गेदियां किश रवायतां। हर इक दा अपना रिकार्ड ऐ: समग्गरी, तकनीक, इलाका, वंश-परंपरा ते उस च कम्म करने आह्ले लोक।",
     gu: "સંકલનમાં સમાવિષ્ટ કેટલીક પ્રથાઓ. દરેકનો પોતાનો અભિલેખ છે: સામગ્રી, તકનીક, પ્રદેશ, પરંપરા અને તેમાં કામ કરતા લોકો.",
     kn: "ಸಂಕಲನದಲ್ಲಿರುವ ಕೆಲವು ಆಚರಣೆಗಳು. ಪ್ರತಿಯೊಂದಕ್ಕೂ ತನ್ನದೇ ದಾಖಲೆ ಇದೆ: ಸಾಮಗ್ರಿಗಳು, ತಂತ್ರ, ಪ್ರದೇಶ, ಸಂಪ್ರದಾಯ ಮತ್ತು ಅದರಲ್ಲಿ ಕೆಲಸ ಮಾಡುವ ಜನರು.",
@@ -8729,6 +8973,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Textile-based crafts": {
     as: "বস্ত্ৰ-ভিত্তিক কাৰুশিল্প",
+    brx: "जि-जोमनि सिल्प",
     doi: "कपड़ा-अधारत शिल्प",
     gu: "વસ્ત્ર આધારિત હસ્તકલાઓ",
     kn: "ಜವಳಿ ಆಧಾರಿತ ಕರಕುಶಲ ಕಲೆಗಳು",
@@ -8748,6 +8993,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Metal crafts": {
     as: "ধাতুৰ কাৰুশিল্প",
+    brx: "धातुनि सिल्प",
     doi: "धात शिल्प",
     gu: "ધાતુ હસ્તકલાઓ",
     kn: "ಲೋಹದ ಕರಕುಶಲ ಕಲೆಗಳು",
@@ -8767,6 +9013,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Stone crafts": {
     as: "শিলৰ কাৰুশিল্প",
+    brx: "अन्थाइनि सिल्प",
     doi: "पत्थर शिल्प",
     gu: "પથ્થર હસ્તકલાઓ",
     kn: "ಕಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಗಳು",
@@ -8786,6 +9033,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Wood crafts": {
     as: "কাঠৰ কাৰুশিল্প",
+    brx: "बिफांनि सिल्प",
     doi: "लकड़ी शिल्प",
     gu: "કાષ્ઠ હસ્તકલાઓ",
     kn: "ಮರದ ಕರಕುಶಲ ಕಲೆಗಳು",
@@ -8805,6 +9053,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Leather crafts": {
     as: "চামৰাৰ কাৰুশিল্প",
+    brx: "बिगुरनि सिल्प",
     doi: "चमड़ा शिल्प",
     gu: "ચર્મ હસ્તકલાઓ",
     kn: "ಚರ್ಮದ ಕರಕುಶಲ ಕಲೆಗಳು",
@@ -8824,6 +9073,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Natural fibre and grass crafts": {
     as: "প্ৰাকৃতিক আঁহ আৰু ঘাঁহৰ কাৰুশিল্প",
+    brx: "मिथिंगायारि खुन्दुं आरो गांसोनि सिल्प",
     doi: "कुदरती रेशे ते घा शिल्प",
     gu: "કુદરતી રેસા અને ઘાસની હસ્તકલાઓ",
     kn: "ನೈಸರ್ಗಿಕ ನಾರು ಮತ್ತು ಹುಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಗಳು",
@@ -8843,6 +9093,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Mud-based crafts": {
     as: "মাটি-ভিত্তিক কাৰুশিল্প",
+    brx: "हानि सिल्प",
     doi: "मिट्टी-अधारत शिल्प",
     gu: "માટી આધારિત હસ્તકલાઓ",
     kn: "ಮಣ್ಣು ಆಧಾರಿತ ಕರಕುಶಲ ಕಲೆಗಳು",
@@ -8862,6 +9113,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Paper crafts": {
     as: "কাগজৰ কাৰুশিল্প",
+    brx: "खाख्रिनि सिल्प",
     doi: "कागज शिल्प",
     gu: "કાગળ હસ્તકલાઓ",
     kn: "ಕಾಗದದ ಕರಕುಶಲ ಕಲೆಗಳು",
@@ -8881,6 +9133,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Miscellaneous crafts": {
     as: "বিবিধ কাৰুশিল্প",
+    brx: "गुबुन गुबुन सिल्प",
     doi: "फुटकल शिल्प",
     gu: "વિવિધ હસ્તકલાઓ",
     kn: "ವಿವಿಧ ಕರಕುಶಲ ಕಲೆಗಳು",
@@ -8900,6 +9153,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Category 1": {
     as: "শ্ৰেণী 1",
+    brx: "थाखो 1",
     doi: "श्रेणी 1",
     gu: "શ્રેણી 1",
     kn: "ವರ್ಗ 1",
@@ -8919,6 +9173,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Category 2": {
     as: "শ্ৰেণী 2",
+    brx: "थाखो 2",
     doi: "श्रेणी 2",
     gu: "શ્રેણી 2",
     kn: "ವರ್ಗ 2",
@@ -8938,6 +9193,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Category 3": {
     as: "শ্ৰেণী 3",
+    brx: "थाखो 3",
     doi: "श्रेणी 3",
     gu: "શ્રેણી 3",
     kn: "ವರ್ಗ 3",
@@ -8957,6 +9213,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Category 4": {
     as: "শ্ৰেণী 4",
+    brx: "थाखो 4",
     doi: "श्रेणी 4",
     gu: "શ્રેણી 4",
     kn: "ವರ್ಗ 4",
@@ -8976,6 +9233,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Category 5": {
     as: "শ্ৰেণী 5",
+    brx: "थाखो 5",
     doi: "श्रेणी 5",
     gu: "શ્રેણી 5",
     kn: "ವರ್ಗ 5",
@@ -8995,6 +9253,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Category 6": {
     as: "শ্ৰেণী 6",
+    brx: "थाखो 6",
     doi: "श्रेणी 6",
     gu: "શ્રેણી 6",
     kn: "ವರ್ಗ 6",
@@ -9014,6 +9273,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Category 7": {
     as: "শ্ৰেণী 7",
+    brx: "थाखो 7",
     doi: "श्रेणी 7",
     gu: "શ્રેણી 7",
     kn: "ವರ್ಗ 7",
@@ -9033,6 +9293,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Category 8": {
     as: "শ্ৰেণী 8",
+    brx: "थाखो 8",
     doi: "श्रेणी 8",
     gu: "શ્રેણી 8",
     kn: "ವರ್ಗ 8",
@@ -9052,6 +9313,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Category 9": {
     as: "শ্ৰেণী 9",
+    brx: "थाखो 9",
     doi: "श्रेणी 9",
     gu: "શ્રેણી 9",
     kn: "ವರ್ಗ 9",
@@ -9071,6 +9333,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Weaving, dyeing, printing and embroidery — the largest branch of the archive, and the one with the most hands still in it.": {
     as: "বয়ন, ৰং কৰা, ছপা আৰু সূচীশিল্প — সংগ্ৰহৰ আটাইতকৈ ডাঙৰ শাখা, আৰু যিটোত এতিয়াও আটাইতকৈ বেছি হাতে কাম কৰে।",
+    brx: "दानाय, गाब गायनाय, छापा आरो आगर सुनाय — बुथुमनायनि बयनिख्रुइबो गेदेरसिन दालाइ, आरो बेयावनो दानोबो बयनिख्रुइबो बांसिन आखाय दं।",
     doi: "बुनाई, रंगाई, छपाई ते कढ़ाई — संग्रह दी सब्भै शा बड्डी शाखा, ते ओह् शाखा जिस च अजें बी सब्भै शा मते हत्थ लग्गे दे न।",
     gu: "વણાટ, રંગાઈ, છાપકામ અને ભરતકામ — સંગ્રહની સૌથી મોટી શાખા, અને જેમાં આજે પણ સૌથી વધુ હાથ કામ કરે છે તે.",
     kn: "ನೇಯ್ಗೆ, ಬಣ್ಣಗಾರಿಕೆ, ಮುದ್ರಣ ಮತ್ತು ಕಸೂತಿ — ಸಂಗ್ರಹದ ಅತಿ ದೊಡ್ಡ ಶಾಖೆ, ಮತ್ತು ಇಂದಿಗೂ ಅತಿ ಹೆಚ್ಚು ಕೈಗಳು ತೊಡಗಿರುವ ಶಾಖೆ.",
@@ -9090,6 +9353,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Silver, gold, bronze, brass, iron and copper, cast, beaten, engraved and inlaid.": {
     as: "ৰূপ, সোণ, কাঁহ, পিতল, লো আৰু তাম, ঢালাই কৰা, পিটি গঢ়া, খোদাই কৰা আৰু জৰোৱা কাম কৰা।",
+    brx: "रुफा, सना, कांसा, पितल, लोहा आरो तामा, जायखौ कास्टिं खालामनाय, हाथुरिजों देनाय, आगर खोदायनाय आरो इनले खालामनाय जायो।",
     doi: "चांदी, सोना, कांसा, पित्तल, लोहा ते तांबा, ढाले दे, कुट्टे दे, उकेरे दे ते जड़े दे।",
     gu: "ચાંદી, સોનું, કાંસું, પિત્તળ, લોખંડ અને તાંબું, ઢાળેલાં, ટીપેલાં, કોતરેલાં અને જડતરવાળાં.",
     kn: "ಎರಕ ಹೊಯ್ದ, ಬಡಿದು ರೂಪಿಸಿದ, ಕೆತ್ತಿದ ಮತ್ತು ಜಡಿತ ಕೆಲಸ ಮಾಡಿದ ಬೆಳ್ಳಿ, ಚಿನ್ನ, ಕಂಚು, ಹಿತ್ತಾಳೆ, ಕಬ್ಬಿಣ ಮತ್ತು ತಾಮ್ರ.",
@@ -9109,6 +9373,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Carving, inlay and lattice, worked in marble, sandstone and soapstone.": {
     as: "মাৰ্বল, বালিশিল আৰু চাবোনশিলত কৰা খোদাই, জৰোৱা কাম আৰু জালিৰ কাম।",
+    brx: "खोदायनाय, इनले आरो जालि, मार्बल, बालु अन्थाइ आरो साबोन अन्थाइआव मावनाय।",
     doi: "नक्काशी, जड़ाई ते जाली दा कम्म, संगमरमर, बलुआ पत्थर ते सेलखड़ी च।",
     gu: "કોતરણી, જડતરકામ અને જાળીકામ, જે આરસ, રેતિયા પથ્થર અને સાબુ પથ્થરમાં થાય છે.",
     kn: "ಅಮೃತಶಿಲೆ, ಮರಳು ಶಿಲೆ ಮತ್ತು ಬಳಪದ ಕಲ್ಲಿನಲ್ಲಿ ಮಾಡಿದ ಕೆತ್ತನೆ, ಜಡಿತ ಕೆಲಸ ಮತ್ತು ಜಾಲರಿ ಕೆಲಸ.",
@@ -9128,6 +9393,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Carving, turning, lacquer and marquetry, from toys to temple doors.": {
     as: "খোদাই, কুন্দা, লাৰ কাম আৰু মাৰ্কেট্ৰি, খেলনাৰ পৰা মন্দিৰৰ দুৱাৰলৈকে।",
+    brx: "खोदायनाय, गिदिंनाय, लाख आरो मार्केट्रि, गेलेनाय मुवानिफ्राय मन्दिरनि दरजासिम।",
     doi: "नक्काशी, खरादी, लाख दा कम्म ते मार्केट्री, खडौनें थमां लेइयै मंदरें दे दरवाजें तगर।",
     gu: "કોતરણી, ખરાદીકામ, લાખકામ અને માર્કેટ્રી, રમકડાંથી લઈને મંદિરના દરવાજા સુધી.",
     kn: "ಕೆತ್ತನೆ, ಕಡೆಯುವ ಕೆಲಸ, ಮೆರುಗೆಣ್ಣೆ ಕೆಲಸ ಮತ್ತು ತುಂಡುಜೋಡಣೆ ಚಿತ್ರಕೆಲಸ, ಆಟಿಕೆಗಳಿಂದ ಹಿಡಿದು ದೇವಾಲಯದ ಬಾಗಿಲುಗಳವರೆಗೆ.",
@@ -9147,6 +9413,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Footwear and worked articles, tanned and finished by hand.": {
     as: "জোতা-চেণ্ডেল আৰু গঢ়া সামগ্ৰী, হাতেৰে পকা কৰা আৰু পৰিপাটি কৰা।",
+    brx: "जुता आरो मावनाय मुवाफोर, आखायजों टेनिं खालामनाय आरो जोबनाय।",
     doi: "जुत्ते ते घड़ियां गेदियां चीजां, जिंदा चमड़ा हत्थें कन्नै रंगेआ ते त्यार कीता जंदा ऐ।",
     gu: "પગરખાં અને ઘડેલી વસ્તુઓ, જે હાથથી કમાવવામાં અને તૈયાર કરવામાં આવે છે.",
     kn: "ಕೈಯಿಂದಲೇ ಹದಮಾಡಿ ಅಂತಿಮ ರೂಪ ನೀಡಿದ ಪಾದರಕ್ಷೆಗಳು ಮತ್ತು ರೂಪಿಸಿದ ವಸ್ತುಗಳು.",
@@ -9166,6 +9433,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Cane, bamboo, grass, leaf and reed — the crafts of what grows nearby.": {
     as: "বেত, বাঁহ, ঘাঁহ, পাত আৰু নল — ওচৰে-পাজৰে যি গজে, তাৰেই কাৰুশিল্প।",
+    brx: "बेत, औवा, गांसो, बिलाइ आरो नल — खाथियाव बारायनाय मुवाफोरनि सिल्प।",
     doi: "बेंत, बांस, घा, पत्तर ते सरकंडा — नेड़ै उगने आह्ली चीजें दे शिल्प।",
     gu: "નેતર, વાંસ, ઘાસ, પાન અને બરુ — આસપાસ જે ઊગે છે તેની હસ્તકલાઓ.",
     kn: "ಬೆತ್ತ, ಬಿದಿರು, ಹುಲ್ಲು, ಎಲೆ ಮತ್ತು ಜೊಂಡು — ಸುತ್ತಮುತ್ತ ಬೆಳೆಯುವುದರಿಂದ ರೂಪುಗೊಳ್ಳುವ ಕರಕುಶಲ ಕಲೆಗಳು.",
@@ -9185,6 +9453,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Terracotta and pottery, thrown, moulded and fired.": {
     as: "টেৰাকোটা আৰু মৃৎশিল্প, চাকত গঢ়া, ছাঁচত গঢ়া আৰু জুইত পোৰা।",
+    brx: "टेराकोटा आरो हानि बासन, चाकायाव गिदिंना बानायनाय, मल्डआव बानायनाय आरो अरआव सावनाय।",
     doi: "टेराकोटा ते मिट्टी दे भांडे, चक्के पर घड़े दे, सांचे च ढाले दे ते पकाए दे।",
     gu: "ટેરાકોટા અને માટીકામ, ચાક પર ઘડેલું, સાંચામાં ઢાળેલું અને પકવેલું.",
     kn: "ತಿಗರಿಯ ಮೇಲೆ ರೂಪಿಸಿದ, ಅಚ್ಚಿನಲ್ಲಿ ಹೊಯ್ದ ಮತ್ತು ಸುಟ್ಟ ಟೆರಾಕೋಟಾ ಮತ್ತು ಕುಂಬಾರಿಕೆ.",
@@ -9204,6 +9473,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Hand-made sheets, papier-mâché and the crafts built on them.": {
     as: "হাতেৰে তৈয়াৰী কাগজৰ পাত, পেপিয়াৰ-মাশে আৰু সেইবোৰৰ ওপৰত গঢ় লৈ উঠা কাৰুশিল্প।",
+    brx: "आखायजों बानायनाय खाख्रिनि बिलाइफोर, पेपियार-माशे आरो बेफोरनि सायाव बानायनाय सिल्पफोर।",
     doi: "हत्थें कन्नै बने दे कागज दे पन्ने, पेपर-माशे ते उंदे पर अधारत शिल्प।",
     gu: "હાથબનાવટના કાગળ, પેપિયર-માશે અને તેના પર આધારિત હસ્તકલાઓ.",
     kn: "ಕೈಯಿಂದ ತಯಾರಿಸಿದ ಕಾಗದದ ಹಾಳೆಗಳು, ಪೇಪಿಯರ್-ಮಾಶೆ ಮತ್ತು ಅವುಗಳನ್ನು ಆಧರಿಸಿದ ಕರಕುಶಲ ಕಲೆಗಳು.",
@@ -9223,6 +9493,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Folk painting, jewellery, bone and horn, lac, toys, instruments, glass and beads.": {
     as: "লোকচিত্ৰকলা, অলংকাৰ, হাড় আৰু শিং, লা, খেলনা, বাদ্যযন্ত্ৰ, কাঁচ আৰু মণি।",
+    brx: "राइजोनि सावगारि बोनाय, गोहोना, बेगेर आरो गुं, लाख, गेलेनाय मुवा, बाजाय मुवा, कांच आरो मनि।",
     doi: "लोक चित्रकला, गैह्ने, हड्डी ते सिंग, लाख, खडौने, साज-बाजे, कांच ते मनके।",
     gu: "લોક ચિત્રકળા, ઘરેણાં, હાડકું અને શિંગડું, લાખ, રમકડાં, વાદ્યો, કાચ અને મણકા.",
     kn: "ಜಾನಪದ ಚಿತ್ರಕಲೆ, ಆಭರಣಗಳು, ಮೂಳೆ ಮತ್ತು ಕೊಂಬು, ಅರಗು, ಆಟಿಕೆಗಳು, ವಾದ್ಯಗಳು, ಗಾಜು ಮತ್ತು ಮಣಿಗಳು.",
@@ -9242,6 +9513,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "What we study": {
     as: "আমি কি অধ্যয়ন কৰোঁ",
+    brx: "जों माखौ फरायसंयो",
     doi: "अस केह्दा अध्ययन करदे आं",
     gu: "અમે શેનો અભ્યાસ કરીએ છીએ",
     kn: "ನಾವು ಏನನ್ನು ಅಧ್ಯಯನ ಮಾಡುತ್ತೇವೆ",
@@ -9261,6 +9533,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Each area brings a different method to the same question: how a practice survives contact with the present.": {
     as: "প্ৰতিটো ক্ষেত্ৰই একেটা প্ৰশ্নলৈ এটা সুকীয়া পদ্ধতি লৈ আহে: বৰ্তমানৰ সংস্পৰ্শলৈ আহি এটা প্ৰথা কেনেকৈ টিকি থাকে।",
+    brx: "मोनफ्रोम बिथिंआ समान सोंथियाव मोनसे गुबुन राहा लाबोयो: मोनसे मावनाय राहाआ दिनैनि समजों सोमोन्दो जानानै माबोरै थांनानै थायो।",
     doi: "हर खेत्तर इक्कै सवाल पर बक्खरा तरीका लेइयै औंदा ऐ: कोई रवायत वर्तमान दे राबते च आइयै कि’यां बची रौंह्दी ऐ।",
     gu: "દરેક ક્ષેત્ર એક જ પ્રશ્ન પ્રત્યે જુદી પદ્ધતિ લઈને આવે છે: કોઈ પ્રથા વર્તમાનના સંપર્કમાં આવીને કેવી રીતે ટકી રહે છે.",
     kn: "ಪ್ರತಿಯೊಂದು ಕ್ಷೇತ್ರವೂ ಒಂದೇ ಪ್ರಶ್ನೆಗೆ ಭಿನ್ನವಾದ ಒಂದು ವಿಧಾನವನ್ನು ತರುತ್ತದೆ: ಒಂದು ಆಚರಣೆ ವರ್ತಮಾನವನ್ನು ಎದುರಿಸಿದಾಗ ಹೇಗೆ ಉಳಿದುಕೊಳ್ಳುತ್ತದೆ.",
@@ -9280,6 +9553,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "All research areas": {
     as: "সকলো গৱেষণাৰ ক্ষেত্ৰ",
+    brx: "बिजिरसंनायनि गासै बिथिंफोर",
     doi: "सारे शोध खेत्तर",
     gu: "બધાં સંશોધન ક્ષેત્રો",
     kn: "ಎಲ್ಲ ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರಗಳು",
@@ -9299,6 +9573,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Work in progress": {
     as: "চলি থকা কাম",
+    brx: "मावगासिनो थानाय हाबा",
     doi: "चला करदा कम्म",
     gu: "ચાલી રહેલું કામ",
     kn: "ನಡೆಯುತ್ತಿರುವ ಕೆಲಸ",
@@ -9318,6 +9593,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "All projects": {
     as: "সকলো প্ৰকল্প",
+    brx: "गासै मावथांखिफोर",
     doi: "सारियां परियोजनां",
     gu: "બધી પરિયોજનાઓ",
     kn: "ಎಲ್ಲ ಯೋಜನೆಗಳು",
@@ -9337,6 +9613,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Latest": {
     as: "শেহতীয়া",
+    brx: "बयनिख्रुइबो गोदान",
     doi: "सब्भै शा नमां",
     gu: "તાજેતરનું",
     kn: "ಇತ್ತೀಚಿನವು",
@@ -9356,6 +9633,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "What is on": {
     as: "কি চলি আছে",
+    brx: "दानो मा जागासिनो दं",
     doi: "केह् चला करदा ऐ",
     gu: "શું ચાલી રહ્યું છે",
     kn: "ಏನು ನಡೆಯುತ್ತಿದೆ",
@@ -9375,6 +9653,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "All events": {
     as: "সকলো অনুষ্ঠান",
+    brx: "गासै हाबाफारिफोर",
     doi: "सारे कार्यक्रम",
     gu: "બધા કાર્યક્રમો",
     kn: "ಎಲ್ಲ ಕಾರ್ಯಕ್ರಮಗಳು",
@@ -9394,6 +9673,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "There is a craft near you that nobody has recorded": {
     as: "আপোনাৰ ওচৰতে এনে এটা কাৰুশিল্প আছে, যিটো কোনেও নথিভুক্ত কৰা নাই",
+    brx: "नोंथांनि खाथियाव मोनसे सिल्प दं, जायखौ सोरबाबो रेबगान्थि खालामाखै",
     doi: "तुंदे नेड़ै कोई ऐसा शिल्प ऐ जिसगी कुसै नै दर्ज नेईं कीता",
     gu: "તમારી નજીક એક એવી હસ્તકલા છે, જે કોઈએ નોંધી નથી",
     kn: "ಯಾರೂ ದಾಖಲಿಸದ ಒಂದು ಕರಕುಶಲ ಕಲೆ ನಿಮ್ಮ ಸಮೀಪದಲ್ಲೇ ಇದೆ",
@@ -9413,6 +9693,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "If you practise one, teach one, or know a workshop whose knowledge is not written down anywhere, we would like to hear from you. Collaboration, fieldwork and access requests all start the same way.": {
     as: "আপুনি যদি কোনো কাৰুশিল্পৰ অনুশীলন কৰে, শিকায়, বা এনে কোনো কৰ্মস্থলীৰ কথা জানে যাৰ জ্ঞান ক’তো লিখি ৰখা হোৱা নাই, তেন্তে আমি আপোনাৰ কথা শুনিব বিচাৰোঁ। সহযোগিতা, ক্ষেত্ৰ-অধ্যয়ন আৰু প্ৰৱেশাধিকাৰৰ সকলো অনুৰোধ একেদৰেই আৰম্ভ হয়।",
+    brx: "नोंथांआ मोनसे सिल्प मावोब्ला, मोनसे सिल्प फोरोंयोब्ला, एबा जायनि गियानआ जेरावबो लिरनाय गैया, बेबादि मोनसे खामानि मावनाय जायगा मिथियोब्ला, जों नोंथांनिफ्राय खोनासंनो लुबैयो। लोगोलानाय, थिलि-हाबा आरो हाबनायनि सोंनायफोर गासैबो समान राहाय जागायो।",
     doi: "जेकर तुस कोई शिल्प करदे ओ, सखांदे ओ, जां कुसै ऐसे कार्यस्थल गी जानदे ओ जिसदा ज्ञान कुतै बी लिखे दा नेईं ऐ, तां अस तुंदे कोला सुनना चांह्दे आं। सहयोग, खेत्तर-कार्य ते पहुंच लेई सारियां मंगां इक्कै तरीके कन्नै शुरू होंदियां न।",
     gu: "જો તમે કોઈ હસ્તકલા આચરતા હો, શીખવતા હો, અથવા કોઈ એવા કાર્યસ્થળને જાણતા હો જેનું જ્ઞાન ક્યાંય લખાયેલું નથી, તો અમે તમારી પાસેથી સાંભળવા માગીએ છીએ. સહયોગ, ક્ષેત્રકાર્ય અને પહોંચ માટેની બધી વિનંતીઓ એક જ રીતે શરૂ થાય છે.",
     kn: "ನೀವು ಅಂತಹ ಒಂದು ಕರಕುಶಲ ಕಲೆಯನ್ನು ಅಭ್ಯಾಸ ಮಾಡುತ್ತಿದ್ದರೆ, ಕಲಿಸುತ್ತಿದ್ದರೆ, ಅಥವಾ ಎಲ್ಲಿಯೂ ಬರೆದಿಡದ ಜ್ಞಾನವಿರುವ ಒಂದು ಕಾರ್ಯಸ್ಥಳ ನಿಮಗೆ ತಿಳಿದಿದ್ದರೆ, ನಿಮ್ಮಿಂದ ಕೇಳಿ ತಿಳಿಯಲು ನಾವು ಬಯಸುತ್ತೇವೆ. ಸಹಯೋಗ, ಕ್ಷೇತ್ರಕಾರ್ಯ ಮತ್ತು ಪ್ರವೇಶಾವಕಾಶದ ಕೋರಿಕೆಗಳು ಎಲ್ಲವೂ ಒಂದೇ ರೀತಿಯಲ್ಲಿ ಆರಂಭವಾಗುತ್ತವೆ.",
@@ -9432,6 +9713,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Read the research": {
     as: "গৱেষণা পঢ়ক",
+    brx: "बिजिरसंनायखौ फराय",
     doi: "शोध पढ़ो",
     gu: "સંશોધન વાંચો",
     kn: "ಸಂಶೋಧನೆಯನ್ನು ಓದಿ",
@@ -9449,27 +9731,9 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     te: "పరిశోధనను చదవండి",
     ur: "تحقیق پڑھیں"
   },
-  "Working with": {
-    as: "যিসকলৰ সৈতে আমি কাম কৰোঁ",
-    doi: "जिंदे कन्नै अस कम्म करदे आं",
-    gu: "જેમની સાથે અમે કામ કરીએ છીએ",
-    kn: "ನಾವು ಜೊತೆಯಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿರುವವರು",
-    kok: "आमी जांचे वांगडा काम करतात",
-    ks: "یِمن سٟتؠ أسؠ کٲم چھِ کران",
-    mai: "जिनका संग हम सभ काज करैत छी",
-    ml: "ഒപ്പം പ്രവർത്തിക്കുന്നവർ",
-    mr: "यांच्यासोबत कार्यरत",
-    ne: "हामी जससँग काम गर्छौं",
-    or: "ଯାହାଙ୍କ ସହିତ ଆମେ କାମ କରୁ",
-    pa: "ਜਿਨ੍ਹਾਂ ਨਾਲ ਅਸੀਂ ਕੰਮ ਕਰਦੇ ਹਾਂ",
-    sa: "यैः सह कार्यं कुर्मः",
-    sd: "جن سان گڏجي ڪم ڪريون ٿا",
-    ta: "இணைந்து பணியாற்றுவோர்",
-    te: "వీరితో కలిసి పని చేస్తున్నాం",
-    ur: "جن کے ساتھ ہم کام کرتے ہیں"
-  },
   "Questions and answers": {
     as: "প্ৰশ্ন আৰু উত্তৰ",
+    brx: "सोंथि आरो फिननाय",
     doi: "सवाल ते जवाब",
     gu: "પ્રશ્નો અને જવાબો",
     kn: "ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಉತ್ತರಗಳು",
@@ -9489,6 +9753,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "What is the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform?": {
     as: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform কি?",
+    brx: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform आ मा?",
     doi: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform केह् ऐ?",
     gu: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform શું છે?",
     kn: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ಕೇಂದ್ರ ಎಂದರೇನು?",
@@ -9508,6 +9773,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A Centre of Excellence at the Indian Institute of Technology Kharagpur, set up as an initiative of the Office of the Development Commissioner (Handicrafts), Ministry of Textiles. It documents and studies India's craft traditions — how things are made, the tools artisans use and the science behind them — and brings artisans and researchers together in its workshops.": {
     as: "ভাৰতীয় প্ৰযুক্তিবিদ্যা প্ৰতিষ্ঠান খড়গপুৰত অৱস্থিত এটা Centre of Excellence, যিটো উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়, বস্ত্ৰ মন্ত্ৰালয়ৰ এক উদ্যোগ হিচাপে স্থাপন কৰা হৈছে। ই ভাৰতৰ কাৰুশিল্প পৰম্পৰাসমূহ নথিভুক্ত কৰে আৰু অধ্যয়ন কৰে — বস্তু কেনেকৈ তৈয়াৰ কৰা হয়, শিল্পীসকলে কি সঁজুলি ব্যৱহাৰ কৰে আৰু সেইবোৰৰ আঁৰৰ বিজ্ঞান — আৰু ইয়াৰ কৰ্মশালাসমূহত শিল্পী আৰু গৱেষকসকলক একত্ৰিত কৰে।",
+    brx: "भारतारि बिरोंदामिन फसंथान खरगपुरआव थानाय मोनसे Centre of Excellence, जायखौ जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’, जि-जोम बिफाननि मोनसे जागायनाय महरै दाफुंनाय जादों। बेयो भारतनि दोरोङारि सिल्पफोरखौ रेबगान्थि खालामो आरो फरायसंयो — मुवाफोर माबोरै बानायजायो, सिल्पगिरिफोरा बाहायनाय आइजें-आइला आरो बेफोरनि उनाव थानाय बिगियान — आरो बेनि वर्कशपफोराव सिल्पगिरि आरो बिजिरसंगिरिफोरखौ लोगोसे लाबोयो।",
     doi: "भारती प्रौद्योगिकी संस्थान खड़गपुर च इक Centre of Excellence, जेह्ड़ा विकास आयुक्त (हस्तशिल्प) दा दफ्तर, वस्त्र मंत्रालय दी इक पहल दे तौर पर स्थापत कीता गेआ ऐ। एह् भारत दियें शिल्प परंपराएं दा प्रलेखन ते अध्ययन करदा ऐ — चीजां कि’यां बनदियां न, कारीगर केह्ड़े औजार बरतदे न ते उंदे पिच्छें केह् विज्ञान ऐ — ते अपनियें कार्यशालाएं च कारीगरें ते शोधकर्ताएं गी किट्ठा करदा ऐ।",
     gu: "ઇન્ડિયન ઇન્સ્ટિટ્યૂટ ઓફ ટેકનોલોજી ખડગપુર ખાતેનું એક Centre of Excellence, જેની સ્થાપના ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરી, કાપડ મંત્રાલયની પહેલ તરીકે થઈ છે. તે ભારતની હસ્તકલા પરંપરાઓનું દસ્તાવેજીકરણ અને અભ્યાસ કરે છે — વસ્તુઓ કેવી રીતે બને છે, કારીગરો કયાં સાધનો વાપરે છે અને તેમની પાછળનું વિજ્ઞાન — અને પોતાની કાર્યશાળાઓમાં કારીગરો અને સંશોધકોને એકસાથે લાવે છે.",
     kn: "ಭಾರತೀಯ ತಂತ್ರಜ್ಞಾನ ಸಂಸ್ಥೆ ಖರಗ್ಪುರದಲ್ಲಿರುವ, ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರ (ಕರಕುಶಲ ವಸ್ತುಗಳು) ಕಚೇರಿ, ಜವಳಿ ಸಚಿವಾಲಯದ ಉಪಕ್ರಮವಾಗಿ ಸ್ಥಾಪಿಸಲಾದ ಒಂದು Centre of Excellence ಕೇಂದ್ರ. ಇದು ಭಾರತದ ಕರಕುಶಲ ಸಂಪ್ರದಾಯಗಳನ್ನು — ವಸ್ತುಗಳನ್ನು ಹೇಗೆ ತಯಾರಿಸಲಾಗುತ್ತದೆ, ಕುಶಲಕರ್ಮಿಗಳು ಬಳಸುವ ಉಪಕರಣಗಳು ಮತ್ತು ಅವುಗಳ ಹಿಂದಿನ ವಿಜ್ಞಾನ — ದಾಖಲಿಸುತ್ತದೆ ಮತ್ತು ಅಧ್ಯಯನ ಮಾಡುತ್ತದೆ, ಹಾಗೂ ತನ್ನ ಕಾರ್ಯಾಗಾರಗಳಲ್ಲಿ ಕುಶಲಕರ್ಮಿಗಳನ್ನು ಮತ್ತು ಸಂಶೋಧಕರನ್ನು ಒಟ್ಟುಗೂಡಿಸುತ್ತದೆ.",
@@ -9527,6 +9793,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "What does the Centre research?": {
     as: "কেন্দ্ৰই কি বিষয়ত গৱেষণা কৰে?",
+    brx: "मिरुआ मा बिजिरसंयो?",
     doi: "केंदर केह्दे पर शोध करदा ऐ?",
     gu: "કેન્દ્ર શેના પર સંશોધન કરે છે?",
     kn: "ಕೇಂದ್ರವು ಯಾವ ವಿಷಯಗಳ ಕುರಿತು ಸಂಶೋಧನೆ ನಡೆಸುತ್ತದೆ?",
@@ -9546,6 +9813,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Its work falls into three research areas: Craft Process and Traditional Knowledge Documentation; Toolkit Research, Assessment and Augmentation; and Science and Technology Behind Craft. Each has its own page under Research, with the projects and publications that belong to it.": {
     as: "ইয়াৰ কাম তিনিটা গৱেষণাৰ ক্ষেত্ৰত বিভক্ত: কাৰুশিল্পৰ প্ৰক্ৰিয়া আৰু পৰম্পৰাগত জ্ঞানৰ নথিভুক্তকৰণ; টুলকিট গৱেষণা, মূল্যায়ন আৰু উন্নীতকৰণ; আৰু কাৰুশিল্পৰ আঁৰৰ বিজ্ঞান আৰু প্ৰযুক্তি। ‘গৱেষণা’ৰ অন্তৰ্গত প্ৰতিটো ক্ষেত্ৰৰ নিজা পৃষ্ঠা আছে, য’ত সেই ক্ষেত্ৰৰ প্ৰকল্প আৰু প্ৰকাশনসমূহ দিয়া আছে।",
+    brx: "बेनि हाबाआ बिजिरसंनायनि मोनथाम बिथिंआव दं: सिल्पनि मावनायनि राहा आरो दोरोङारि गियाननि रेबगान्थि खालामनाय; टुलकिट बिजिरसंनाय, सुमोनथाइ आरो बांहोनाय; आरो सिल्पनि उनाव थानाय बिगियान आरो बिरोंदामिन। ‘बिजिरसंनाय’ खोन्दोआव मोनफ्रोमनि गावनि बिलाइ दं, जेराव बेनि मावथांखिफोर आरो दिहुन्नायफोर दं।",
     doi: "इसदा कम्म त्रै शोध खेत्तरें च बंडेआ गेदा ऐ: शिल्प प्रक्रिया ते रवायती ज्ञान दा प्रलेखन; टूलकिट शोध, मूल्यांकन ते संवर्धन; ते शिल्प दे पिच्छें दा विज्ञान ते प्रौद्योगिकी। ‘शोध’ दे तैह्त हर खेत्तर दा अपना सफा ऐ, जिस पर उसदियां परियोजनां ते प्रकाशन दित्ते गेदे न।",
     gu: "તેનું કાર્ય ત્રણ સંશોધન ક્ષેત્રોમાં વહેંચાયેલું છે: હસ્તકલા પ્રક્રિયા અને પરંપરાગત જ્ઞાનનું દસ્તાવેજીકરણ; ટૂલકિટ સંશોધન, મૂલ્યાંકન અને સંવર્ધન; અને હસ્તકલા પાછળનું વિજ્ઞાન અને ટેકનોલોજી. ‘સંશોધન’ હેઠળ દરેકનું પોતાનું પૃષ્ઠ છે, જેમાં તેની સાથે સંકળાયેલી પરિયોજનાઓ અને પ્રકાશનો છે.",
     kn: "ಇದರ ಕೆಲಸವನ್ನು ಮೂರು ಸಂಶೋಧನಾ ಕ್ಷೇತ್ರಗಳಾಗಿ ವಿಂಗಡಿಸಲಾಗಿದೆ: ಕರಕುಶಲ ಪ್ರಕ್ರಿಯೆ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ಜ್ಞಾನದ ದಾಖಲೀಕರಣ; ಟೂಲ್‌ಕಿಟ್ ಸಂಶೋಧನೆ, ಮೌಲ್ಯಮಾಪನ ಮತ್ತು ಸಂವರ್ಧನೆ; ಮತ್ತು ಕರಕುಶಲ ಕಲೆಯ ಹಿಂದಿನ ವಿಜ್ಞಾನ ಮತ್ತು ತಂತ್ರಜ್ಞಾನ. ‘ಸಂಶೋಧನೆ’ ಅಡಿಯಲ್ಲಿ ಪ್ರತಿಯೊಂದಕ್ಕೂ ತನ್ನದೇ ಪುಟವಿದೆ; ಅದರಲ್ಲಿ ಅದಕ್ಕೆ ಸೇರಿದ ಯೋಜನೆಗಳು ಮತ್ತು ಪ್ರಕಟಣೆಗಳಿವೆ.",
@@ -9565,6 +9833,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Where is the Centre?": {
     as: "কেন্দ্ৰটো ক’ত আছে?",
+    brx: "मिरुआ जेराव दं?",
     doi: "केंदर कुत्थें ऐ?",
     gu: "કેન્દ્ર ક્યાં છે?",
     kn: "ಕೇಂದ್ರ ಎಲ್ಲಿದೆ?",
@@ -9584,6 +9853,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "In the ABIF Building on the campus of IIT Kharagpur, Kharagpur, West Bengal 721302, India. The Contact page has a map.": {
     as: "আই আই টি খড়গপুৰ চৌহদৰ এ বি আই এফ ভৱনত, খড়গপুৰ, পশ্চিম বংগ 721302, ভাৰত। ‘যোগাযোগ’ পৃষ্ঠাত এখন মানচিত্ৰ আছে।",
+    brx: "आइआइटि खरगपुरनि केम्पासआव थानाय एबिआइएफ बिल्डिंआव, खरगपुर, सोनाब बेंगल 721302, भारत। ‘फोनांजाब’ बिलाइआव मोनसे मानसावगारि दं।",
     doi: "आईआईटी खड़गपुर दे कैंपस दे एबीआईएफ भवन च, खड़गपुर, पश्चिमी बंगाल 721302, भारत। ‘राबता’ सफे पर इक नक्शा ऐ।",
     gu: "આઈઆઈટી ખડગપુરના પરિસરમાં આવેલા એબીઆઈએફ ભવનમાં, ખડગપુર, પશ્ચિમ બંગાળ 721302, ભારત. ‘સંપર્ક’ પૃષ્ઠ પર નકશો છે.",
     kn: "ಐಐಟಿ ಖರಗ್ಪುರ ಆವರಣದಲ್ಲಿರುವ ಎಬಿಐಎಫ್ ಕಟ್ಟಡದಲ್ಲಿ, ಖರಗ್ಪುರ, ಪಶ್ಚಿಮ ಬಂಗಾಳ 721302, ಭಾರತ. ‘ಸಂಪರ್ಕ’ ಪುಟದಲ್ಲಿ ನಕ್ಷೆ ಇದೆ.",
@@ -9603,6 +9873,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "How can I get in touch?": {
     as: "মই কেনেকৈ যোগাযোগ কৰিব পাৰোঁ?",
+    brx: "आं माबोरै फोनांजाब खालामनो हायो?",
     doi: "राबता कि’यां कीता जाई सकदा ऐ?",
     gu: "હું સંપર્ક કેવી રીતે કરી શકું?",
     kn: "ನಾನು ಹೇಗೆ ಸಂಪರ್ಕಿಸಬಹುದು?",
@@ -9622,6 +9893,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Write to craftkgp.ai.coe@gmail.com, or use the form on the Contact page. The Centre is also on Instagram, Facebook and YouTube.": {
     as: "craftkgp.ai.coe@gmail.com-লৈ লিখক, বা ‘যোগাযোগ’ পৃষ্ঠাৰ প্ৰপত্ৰখন ব্যৱহাৰ কৰক। কেন্দ্ৰটো Instagram, Facebook আৰু YouTube-তো আছে।",
+    brx: "craftkgp.ai.coe@gmail.com आव लिर, एबा ‘फोनांजाब’ बिलाइआव थानाय फर्मखौ बाहाय। मिरुआ Instagram, Facebook आरो YouTube आवबो दं।",
     doi: "craftkgp.ai.coe@gmail.com पर लिखो, जां ‘राबता’ सफे पर दित्ता गेदा फार्म बरतो। केंदर Instagram, Facebook ते YouTube पर बी ऐ।",
     gu: "craftkgp.ai.coe@gmail.com પર લખો, અથવા ‘સંપર્ક’ પૃષ્ઠ પરના ફોર્મનો ઉપયોગ કરો. કેન્દ્ર Instagram, Facebook અને YouTube પર પણ છે.",
     kn: "craftkgp.ai.coe@gmail.com ವಿಳಾಸಕ್ಕೆ ಬರೆಯಿರಿ, ಅಥವಾ ‘ಸಂಪರ್ಕ’ ಪುಟದಲ್ಲಿರುವ ನಮೂನೆಯನ್ನು ಬಳಸಿ. ಕೇಂದ್ರವು Instagram, Facebook ಮತ್ತು YouTube ತಾಣಗಳಲ್ಲಿಯೂ ಇದೆ.",
@@ -9641,6 +9913,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Where can I read the Centre's reports?": {
     as: "কেন্দ্ৰৰ প্ৰতিবেদনসমূহ মই ক’ত পঢ়িব পাৰিম?",
+    brx: "मिरुनि फोरमायथिफोरखौ आं जेराव फरायनो हायो?",
     doi: "केंदर दियां रपोटां कुत्थें पढ़ियां जाई सकदियां न?",
     gu: "હું કેન્દ્રના અહેવાલો ક્યાં વાંચી શકું?",
     kn: "ಕೇಂದ್ರದ ವರದಿಗಳನ್ನು ನಾನು ಎಲ್ಲಿ ಓದಬಹುದು?",
@@ -9660,6 +9933,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Under Research, on the Publications page, which lists the workshop reports, booklets and the Centre's other publications.": {
     as: "‘গৱেষণা’ৰ অন্তৰ্গত ‘প্ৰকাশন’ পৃষ্ঠাত, য’ত কৰ্মশালাৰ প্ৰতিবেদন, পুস্তিকা আৰু কেন্দ্ৰৰ অন্যান্য প্ৰকাশনৰ তালিকা আছে।",
+    brx: "‘बिजिरसंनाय’ खोन्दोआव, ‘दिहुन्नायफोर’ बिलाइआव, जेराव वर्कशपनि फोरमायथि, फिसा बिजाब आरो मिरुनि गुबुन दिहुन्नायफोरनि फारि दं।",
     doi: "‘शोध’ दे तैह्त, ‘प्रकाशन’ सफे पर, जित्थै कार्यशालाएं दियां रपोटां, कताबचे ते केंदर दे होर प्रकाशन सूचीबद्ध न।",
     gu: "‘સંશોધન’ હેઠળ, ‘પ્રકાશનો’ પૃષ્ઠ પર, જેમાં કાર્યશાળાના અહેવાલો, પુસ્તિકાઓ અને કેન્દ્રનાં અન્ય પ્રકાશનો સૂચિબદ્ધ છે.",
     kn: "‘ಸಂಶೋಧನೆ’ ಅಡಿಯಲ್ಲಿರುವ ‘ಪ್ರಕಟಣೆಗಳು’ ಪುಟದಲ್ಲಿ; ಅಲ್ಲಿ ಕಾರ್ಯಾಗಾರದ ವರದಿಗಳು, ಕಿರುಹೊತ್ತಿಗೆಗಳು ಮತ್ತು ಕೇಂದ್ರದ ಇತರ ಪ್ರಕಟಣೆಗಳ ಪಟ್ಟಿ ಇದೆ.",
@@ -9679,6 +9953,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Get in touch": {
     as: "যোগাযোগ কৰক",
+    brx: "जोंजों फोनांजाब",
     doi: "राबता करो",
     gu: "સંપર્ક કરો",
     kn: "ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ",
@@ -9698,6 +9973,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "General enquiries, collaboration proposals, press and admissions.": {
     as: "সাধাৰণ অনুসন্ধান, সহযোগিতাৰ প্ৰস্তাৱ, প্ৰেছ আৰু নামভৰ্তি।",
+    brx: "सरासनस्रा सोंनाय, लोगोलानायनि थांखि दैखांनाय, प्रेस आरो भर्ति।",
     doi: "आम पुच्छ-पड़ताल, सहयोग दे प्रस्ताव, प्रैस ते दाखले।",
     gu: "સામાન્ય પૂછપરછ, સહયોગના પ્રસ્તાવો, પ્રેસ અને પ્રવેશ.",
     kn: "ಸಾಮಾನ್ಯ ವಿಚಾರಣೆಗಳು, ಸಹಯೋಗದ ಪ್ರಸ್ತಾವನೆಗಳು, ಪತ್ರಿಕಾ ಮಾಧ್ಯಮ ಮತ್ತು ಪ್ರವೇಶಾತಿ.",
@@ -9717,6 +9993,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Send a message": {
     as: "বাৰ্তা পঠিয়াওক",
+    brx: "मोनसे लाइजाम हर",
     doi: "सनेहा भेजो",
     gu: "સંદેશ મોકલો",
     kn: "ಸಂದೇಶ ಕಳುಹಿಸಿ",
@@ -9736,6 +10013,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Enquiries about collaboration, fieldwork access, teaching and the use of archive material all begin here. Say which it is and include enough detail for us to send it to the right person.": {
     as: "সহযোগিতা, ক্ষেত্ৰ-অধ্যয়নৰ বাবে প্ৰৱেশাধিকাৰ, শিক্ষাদান আৰু সংগ্ৰহৰ সামগ্ৰীৰ ব্যৱহাৰ বিষয়ক সকলো অনুসন্ধান ইয়াৰ পৰাই আৰম্ভ হয়। কোনটো বিষয়ৰ অনুসন্ধান, সেয়া উল্লেখ কৰক, আৰু ইমান বিৱৰণ দিয়ক যাতে আমি ইয়াক সঠিক ব্যক্তিৰ ওচৰলৈ পঠিয়াব পাৰোঁ।",
+    brx: "लोगोलानाय, थिलि-हाबायाव हाबनाय, फोरोंनाय आरो बुथुमनायनि मुवा बाहायनायनि सोमोन्दै गासै सोंनायआ बेयावनिफ्रायनो जागायो। बेयो बेफोरनि माबे, बेखौ बुं, आरो जों बेखौ थार सुबुंनिसिम हरनो हानो थाखाय गोनां गुदि-खिथा हो।",
     doi: "सहयोग, खेत्तर-कार्य लेई पहुंच, शिक्षण ते संग्रह दी समग्गरी दे इस्तेमाल बारै सारी पुच्छ-पड़ताल इत्थुआं गै शुरू होंदी ऐ। दस्सो जे एह् इंदे चा केह्ड़ी ऐ, ते इन्ना ब्यौरा देओ जे अस उसी सही माह्नू तगर भेजी सकचै।",
     gu: "સહયોગ, ક્ષેત્રકાર્ય માટેની પહોંચ, અધ્યાપન અને સંગ્રહની સામગ્રીના ઉપયોગ વિશેની બધી પૂછપરછ અહીંથી શરૂ થાય છે. તે કઈ બાબત વિશે છે તે જણાવો, અને એટલી વિગત આપો કે અમે તેને યોગ્ય વ્યક્તિ સુધી પહોંચાડી શકીએ.",
     kn: "ಸಹಯೋಗ, ಕ್ಷೇತ್ರಕಾರ್ಯಕ್ಕೆ ಪ್ರವೇಶಾವಕಾಶ, ಬೋಧನೆ ಮತ್ತು ಸಂಗ್ರಹದ ಸಾಮಗ್ರಿಯ ಬಳಕೆಗೆ ಸಂಬಂಧಿಸಿದ ಎಲ್ಲ ವಿಚಾರಣೆಗಳು ಇಲ್ಲಿಂದಲೇ ಆರಂಭವಾಗುತ್ತವೆ. ಅದು ಇವುಗಳಲ್ಲಿ ಯಾವುದು ಎಂದು ತಿಳಿಸಿ, ಮತ್ತು ನಾವು ಅದನ್ನು ಸರಿಯಾದ ವ್ಯಕ್ತಿಗೆ ತಲುಪಿಸಲು ಸಾಕಾಗುವಷ್ಟು ವಿವರಗಳನ್ನು ನೀಡಿ.",
@@ -9755,6 +10033,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Thank you. Your message has reached us and we will reply by email.": {
     as: "ধন্যবাদ। আপোনাৰ বাৰ্তা আমাৰ ওচৰত উপস্থিত হৈছে আৰু আমি ইমেইলযোগে উত্তৰ দিম।",
+    brx: "साबायखर। नोंथांनि लाइजामआ जोंनिसिम थांफोबाय आरो जों इमेइलजों फिननाय होगोन।",
     doi: "धन्नवाद। तुंदा सनेहा साढ़े तगर पुज्जी गेआ ऐ ते अस ई-मेल राहें जवाब देगे।",
     gu: "આભાર. તમારો સંદેશ અમારા સુધી પહોંચી ગયો છે અને અમે ઈમેલ દ્વારા જવાબ આપીશું.",
     kn: "ಧನ್ಯವಾದಗಳು. ನಿಮ್ಮ ಸಂದೇಶ ನಮ್ಮನ್ನು ತಲುಪಿದೆ; ನಾವು ಇಮೇಲ್ ಮೂಲಕ ಉತ್ತರಿಸುತ್ತೇವೆ.",
@@ -9774,6 +10053,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Find us": {
     as: "আমাৰ ঠিকনা",
+    brx: "जोंनि थं",
     doi: "साढ़ा पता",
     gu: "અમારું સરનામું",
     kn: "ನಮ್ಮ ವಿಳಾಸ",
@@ -9793,6 +10073,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Science and Technology Behind Craft": {
     as: "কাৰুশিল্পৰ আঁৰৰ বিজ্ঞান আৰু প্ৰযুক্তি",
+    brx: "सिल्पनि उनाव थानाय बिगियान आरो बिरोंदामिन",
     doi: "शिल्प दे पिच्छें दा विज्ञान ते प्रौद्योगिकी",
     gu: "હસ્તકલા પાછળનું વિજ્ઞાન અને ટેકનોલોજી",
     kn: "ಕರಕುಶಲ ಕಲೆಯ ಹಿಂದಿನ ವಿಜ್ಞಾನ ಮತ್ತು ತಂತ್ರಜ್ಞಾನ",
@@ -9812,6 +10093,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Toolkit Research, Assessment and Augmentation": {
     as: "টুলকিট গৱেষণা, মূল্যায়ন আৰু উন্নীতকৰণ",
+    brx: "टुलकिट बिजिरसंनाय, सुमोनथाइ आरो बांहोनाय",
     doi: "टूलकिट शोध, मूल्यांकन ते संवर्धन",
     gu: "ટૂલકિટ સંશોધન, મૂલ્યાંકન અને સંવર્ધન",
     kn: "ಟೂಲ್‌ಕಿಟ್ ಸಂಶೋಧನೆ, ಮೌಲ್ಯಮಾಪನ ಮತ್ತು ಸಂವರ್ಧನೆ",
@@ -9831,6 +10113,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Craft Process and Traditional Knowledge Documentation": {
     as: "কাৰুশিল্পৰ প্ৰক্ৰিয়া আৰু পৰম্পৰাগত জ্ঞানৰ নথিভুক্তকৰণ",
+    brx: "सिल्पनि मावनायनि राहा आरो दोरोङारि गियाननि रेबगान्थि खालामनाय",
     doi: "शिल्प प्रक्रिया ते रवायती ज्ञान दा प्रलेखन",
     gu: "હસ્તકલા પ્રક્રિયા અને પરંપરાગત જ્ઞાનનું દસ્તાવેજીકરણ",
     kn: "ಕರಕುಶಲ ಪ್ರಕ್ರಿಯೆ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ಜ್ಞಾನದ ದಾಖಲೀಕರಣ",
@@ -9850,6 +10133,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Interviews, demonstrations, field observation and recordings of the whole craft journey, including what artisans know but may not write down.": {
     as: "সাক্ষাৎকাৰ, প্ৰদৰ্শন, ক্ষেত্ৰ-পৰ্যবেক্ষণ আৰু কাৰুশিল্পৰ সম্পূৰ্ণ যাত্ৰাৰ ৰেকৰ্ডিং, শিল্পীসকলে যি জানে কিন্তু হয়তো লিখি নাৰাখে, সেয়াও ধৰি।",
+    brx: "मोगामोगि, मावना दिन्थिनाय, थिलियाव नायनाय आरो सिल्पनि आबुं लामानि रेकर्डिं, सिल्पगिरिफोरा जायखौ मिथियो नाथाय लिरना दोनाय नङा जानो हागौ, बेखौबो लोगोसे लानानै।",
     doi: "इंटरव्यू, प्रदर्शन, खेत्तर च निरीक्षण ते शिल्प दे पूरे सफर दियां रिकार्डिंगां, जिंदे च ओह् किश बी शामल ऐ जेह्ड़ा कारीगर जानदे न पर शायद लिखदे नेईं।",
     gu: "મુલાકાતો, નિદર્શનો, ક્ષેત્ર-નિરીક્ષણ અને હસ્તકલાની આખી યાત્રાનાં રેકોર્ડિંગ, જેમાં કારીગરો જે જાણે છે પણ કદાચ લખતા નથી તે પણ સામેલ છે.",
     kn: "ಸಂದರ್ಶನಗಳು, ಪ್ರಾತ್ಯಕ್ಷಿಕೆಗಳು, ಕ್ಷೇತ್ರ ವೀಕ್ಷಣೆ ಮತ್ತು ಕರಕುಶಲ ಕಲೆಯ ಇಡೀ ಪಯಣದ ರೆಕಾರ್ಡಿಂಗ್‌ಗಳು — ಕುಶಲಕರ್ಮಿಗಳಿಗೆ ತಿಳಿದಿದ್ದರೂ ಅವರು ಬರೆದಿಡದೆ ಇರಬಹುದಾದ ಸಂಗತಿಗಳೂ ಸೇರಿದಂತೆ.",
@@ -9869,6 +10153,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Artisan claims turned into research questions and tested, to explain old practice and find safe, affordable improvements.": {
     as: "গৱেষণাৰ প্ৰশ্নলৈ ৰূপান্তৰ কৰি পৰীক্ষা কৰা শিল্পীসকলৰ দাবী, পুৰণি প্ৰথাৰ ব্যাখ্যা দিবলৈ আৰু সুৰক্ষিত, সুলভ উন্নতি বিচাৰি উলিয়াবলৈ।",
+    brx: "सिल्पगिरिफोरनि दाबिफोरखौ बिजिरसंनायनि सोंथि महरै सोलायनानै आनजाद नायनाय, गोजाम मावनाय राहाखौ बेखेवना होनो आरो खैफोद गैयि, खरसा होनो हाथाव बांसिन मोजां खालामनायनि राहा नागिरना मोननो थाखाय।",
     doi: "कारीगरें दे दावे, जिनेंगी शोध दे सवालें च बदलियै परखेआ जंदा ऐ, तां जे परानी रवायत गी समझाया जाई सकै ते सुरक्षत, किफायती सधार तोपे जाई सकन।",
     gu: "કારીગરોના દાવાઓને સંશોધન પ્રશ્નોમાં ફેરવીને ચકાસવામાં આવે છે, જેથી જૂની પ્રથાને સમજાવી શકાય અને સલામત, પોસાય તેવા સુધારા શોધી શકાય.",
     kn: "ಹಳೆಯ ಆಚರಣೆಯನ್ನು ವಿವರಿಸಲು ಮತ್ತು ಸುರಕ್ಷಿತವಾದ, ಕೈಗೆಟುಕುವ ವೆಚ್ಚದ ಸುಧಾರಣೆಗಳನ್ನು ಕಂಡುಕೊಳ್ಳಲು, ಕುಶಲಕರ್ಮಿಗಳ ಹೇಳಿಕೆಗಳನ್ನು ಸಂಶೋಧನಾ ಪ್ರಶ್ನೆಗಳಾಗಿ ರೂಪಿಸಿ ಪರೀಕ್ಷಿಸಲಾಗುತ್ತದೆ.",
@@ -9888,6 +10173,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Tools, workspaces and the artisan’s body, studied together, with low-cost prototypes proposed for testing with artisans.": {
     as: "সঁজুলি, কৰ্মস্থলী আৰু শিল্পীৰ শৰীৰ, একেলগে অধ্যয়ন কৰা, লগতে শিল্পীসকলৰ সৈতে পৰীক্ষাৰ বাবে প্ৰস্তাৱিত কম খৰচৰ প্ৰ’ট’টাইপ।",
+    brx: "आइजें-आइला, खामानि मावनाय जायगाफोर आरो सिल्पगिरिनि मोदोमखौ लोगोसे फरायसंनाय, आरो सिल्पगिरिफोरजों लोगोसे आनजाद नायनो थाखाय थांखि दैखांनाय खरसा खम गोनां प्रटटाइपफोर।",
     doi: "औजार, कार्यस्थल ते कारीगर दा शरीर, जिंदा किट्ठे अध्ययन कीता जंदा ऐ, ते कारीगरें कन्नै परखने लेई प्रस्तावत घट्ट लागत आह्ले प्रोटोटाइप।",
     gu: "સાધનો, કાર્યસ્થળો અને કારીગરના શરીરનો એકસાથે અભ્યાસ, અને કારીગરો સાથે પરીક્ષણ માટે પ્રસ્તાવિત ઓછા ખર્ચના પ્રોટોટાઇપ.",
     kn: "ಉಪಕರಣಗಳು, ಕಾರ್ಯಸ್ಥಳಗಳು ಮತ್ತು ಕುಶಲಕರ್ಮಿಯ ದೇಹವನ್ನು ಒಟ್ಟಿಗೆ ಅಧ್ಯಯನ ಮಾಡಲಾಗುತ್ತದೆ, ಜೊತೆಗೆ ಕುಶಲಕರ್ಮಿಗಳೊಂದಿಗೆ ಪರೀಕ್ಷಿಸಲು ಕಡಿಮೆ ವೆಚ್ಚದ ಮೂಲಮಾದರಿಗಳನ್ನು ಪ್ರಸ್ತಾಪಿಸಲಾಗುತ್ತದೆ.",
@@ -9907,6 +10193,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Toolkit Workshops": {
     as: "টুলকিট কৰ্মশালা",
+    brx: "टुलकिट वर्कशपफोर",
     doi: "टूलकिट कार्यशालां",
     gu: "ટૂલકિટ કાર્યશાળાઓ",
     kn: "ಟೂಲ್‌ಕಿಟ್ ಕಾರ್ಯಾಗಾರಗಳು",
@@ -9926,6 +10213,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Artisans and researchers at IIT Kharagpur working through the tools of their crafts together.": {
     as: "আই আই টি খড়গপুৰত শিল্পী আৰু গৱেষকসকলে একেলগে নিজ নিজ কাৰুশিল্পৰ সঁজুলি ভালদৰে পৰীক্ষা কৰি চাইছে।",
+    brx: "आइआइटि खरगपुरआव गावनि सिल्पनि आइजें-आइलाफोरखौ लोगोसे बिजिरना नायग्रा सिल्पगिरि आरो बिजिरसंगिरिफोर।",
     doi: "आईआईटी खड़गपुर च कारीगर ते शोधकर्ता, किट्ठे होइयै अपने शिल्पें दे औजारें गी परखदे होई।",
     gu: "આઈઆઈટી ખડગપુરમાં સાથે મળીને પોતાની હસ્તકલાઓનાં સાધનોને તપાસતા કારીગરો અને સંશોધકો.",
     kn: "ತಮ್ಮ ಕರಕುಶಲ ಕಲೆಗಳ ಉಪಕರಣಗಳನ್ನು ಜೊತೆಗೂಡಿ ಪರಿಶೀಲಿಸುತ್ತಿರುವ, ಐಐಟಿ ಖರಗ್ಪುರದಲ್ಲಿನ ಕುಶಲಕರ್ಮಿಗಳು ಮತ್ತು ಸಂಶೋಧಕರು.",
@@ -9943,27 +10231,9 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     te: "ఐఐటీ ఖరగ్‌పూర్‌లో హస్తకళాకారులు, పరిశోధకులు కలిసి తమ హస్తకళల సాధనాలను పరిశీలిస్తున్నారు.",
     ur: "آئی آئی ٹی کھڑگپور میں کاریگر اور محققین، مل کر اپنی دستکاریوں کے اوزاروں کا جائزہ لیتے ہوئے۔"
   },
-  "The Toolkit Workshops, Shristi O Anusandhan, bring artisans to IIT Kharagpur to work through their tools with the Centre's researchers; four have been held. The fourth, on stone crafts (12–20 November 2026), brought 10 artisans from 5 traditions to discuss tools and challenges, tool improvements, ecology and waste, and livelihoods and markets, followed by an exhibition. In December it was written up for every tradition and turned into a toolkit recommendation; the fifth workshop follows in February 2027.": {
-    as: "Shristi O Anusandhan নামৰ টুলকিট কৰ্মশালাসমূহে শিল্পীসকলক আই আই টি খড়গপুৰলৈ আনে, যাতে তেওঁলোকে কেন্দ্ৰৰ গৱেষকসকলৰ সৈতে নিজৰ সঁজুলিসমূহ ভালদৰে পৰীক্ষা কৰি চাব পাৰে; এতিয়ালৈকে চাৰিখন কৰ্মশালা অনুষ্ঠিত হৈছে। শিলৰ কাৰুশিল্পৰ ওপৰত চতুৰ্থখনত (12–20 নৱেম্বৰ, 2026) 5টা পৰম্পৰাৰ 10জন শিল্পীয়ে আহি সঁজুলি আৰু প্ৰত্যাহ্বান, সঁজুলিৰ উন্নতি, পৰিস্থিতি বিজ্ঞান আৰু আৱৰ্জনা, আৰু জীৱিকা আৰু বজাৰ সম্পৰ্কে আলোচনা কৰে, আৰু তাৰ পিছত এখন প্ৰদৰ্শনী অনুষ্ঠিত হয়। ডিচেম্বৰত প্ৰতিটো পৰম্পৰাৰ বাবে ইয়াৰ বিৱৰণ লিখা হয় আৰু তাৰ পৰা এটা টুলকিট-চুপাৰিছ প্ৰস্তুত কৰা হয়; পঞ্চম কৰ্মশালাখন ফেব্ৰুৱাৰী 2027-ত অনুষ্ঠিত হ’ব।",
-    doi: "टूलकिट कार्यशालां, Shristi O Anusandhan, कारीगरें गी आईआईटी खड़गपुर आह्नदियां न तां जे ओह् केंदर दे शोधकर्ताएं कन्नै अपने औजारें गी परखी सकन; चार कार्यशालां होई चुकियां न। पत्थर शिल्प पर चौथी कार्यशाला (12–20 नवंबर 2026) च 5 परंपराएं दे 10 कारीगर आए, जिनें औजारें ते चुनौतियें, औजारें च सधार, पारिस्थितिकी ते कचरे, ते रोजगार ते बजारें पर चर्चा कीती, ते इसदे बाद इक प्रदर्शनी लग्गी। दिसंबर च हर परंपरा लेई इसदा ब्यौरा लिखेआ गेआ ते उसी इक टूलकिट सफारश दा रूप दित्ता गेआ; पंजमीं कार्यशाला फरवरी 2027 च होग।",
-    gu: "Shristi O Anusandhan નામની ટૂલકિટ કાર્યશાળાઓ કારીગરોને આઈઆઈટી ખડગપુર લાવે છે, જેથી તેઓ કેન્દ્રના સંશોધકો સાથે પોતાનાં સાધનોને તપાસી શકે; અત્યાર સુધી ચાર કાર્યશાળાઓ યોજાઈ છે. પથ્થર હસ્તકલાઓ પરની ચોથી કાર્યશાળા (12–20 નવેમ્બર, 2026) 5 પરંપરાઓના 10 કારીગરોને સાધનો અને પડકારો, સાધનોમાં સુધારા, પરિસ્થિતિવિદ્યા અને કચરો, તથા આજીવિકા અને બજારો વિશે ચર્ચા કરવા લાવી, અને તે પછી એક પ્રદર્શન યોજાયું. ડિસેમ્બરમાં દરેક પરંપરા માટે તેનો અહેવાલ લખવામાં આવ્યો અને તેને ટૂલકિટ ભલામણનું રૂપ આપવામાં આવ્યું; પાંચમી કાર્યશાળા ફેબ્રુઆરી 2027માં યોજાશે.",
-    kn: "Shristi O Anusandhan ಎಂಬ ಟೂಲ್‌ಕಿಟ್ ಕಾರ್ಯಾಗಾರಗಳು, ಕೇಂದ್ರದ ಸಂಶೋಧಕರೊಂದಿಗೆ ತಮ್ಮ ಉಪಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಲು ಕುಶಲಕರ್ಮಿಗಳನ್ನು ಐಐಟಿ ಖರಗ್ಪುರಕ್ಕೆ ಕರೆತರುತ್ತವೆ; ಇದುವರೆಗೆ ನಾಲ್ಕು ಕಾರ್ಯಾಗಾರಗಳು ನಡೆದಿವೆ. ಕಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಗಳ ಕುರಿತ ನಾಲ್ಕನೆಯ ಕಾರ್ಯಾಗಾರವು (12–20 ನವೆಂಬರ್ 2026) 5 ಸಂಪ್ರದಾಯಗಳ 10 ಕುಶಲಕರ್ಮಿಗಳನ್ನು ಒಟ್ಟುಗೂಡಿಸಿ ಉಪಕರಣಗಳು ಮತ್ತು ಸವಾಲುಗಳು, ಉಪಕರಣಗಳ ಸುಧಾರಣೆ, ಪರಿಸರ ಮತ್ತು ತ್ಯಾಜ್ಯ, ಹಾಗೂ ಜೀವನೋಪಾಯ ಮತ್ತು ಮಾರುಕಟ್ಟೆಗಳ ಕುರಿತು ಚರ್ಚಿಸಿತು; ನಂತರ ಒಂದು ಪ್ರದರ್ಶನ ನಡೆಯಿತು. ಡಿಸೆಂಬರ್‌ನಲ್ಲಿ ಪ್ರತಿಯೊಂದು ಸಂಪ್ರದಾಯಕ್ಕೂ ಅದರ ವರದಿಯನ್ನು ಬರೆದು, ಅದನ್ನು ಒಂದು ಟೂಲ್‌ಕಿಟ್ ಶಿಫಾರಸಾಗಿ ರೂಪಿಸಲಾಯಿತು; ಐದನೆಯ ಕಾರ್ಯಾಗಾರ ಫೆಬ್ರವರಿ 2027ರಲ್ಲಿ ನಡೆಯಲಿದೆ.",
-    kok: "Shristi O Anusandhan ह्यो टूलकिट कार्यशाळा कारागिरांक आयआयटी खरगपूर हांगा हाडटात, केंद्राच्या संशोधकां वांगडा आपल्या साधनांचो आढावो घेवपाक; आतां मेरेन चार कार्यशाळा जाल्यात. फातराच्या हस्तकलांचेर जाल्ल्या चवथ्या कार्यशाळेंत (12–20 नोव्हेंबर 2026) 5 परंपरांतले 10 कारागीर आयले, आनी तांणी साधनां आनी आव्हानां, साधनांतल्यो सुदारणा, पर्यावरण आनी कचरो, आनी उदरनिर्वाह आनी बाजार हांचेर चर्चा केली; उपरांत एक प्रदर्शन जालें. डिसेंबरांत दरेक परंपरे खातीर तिचो वृत्तांत बरयलो आनी ताचे वयल्यान टूलकिटाची एक शिफारस तयार केली; पांचवी कार्यशाळा फेब्रुवारी 2027 त जातली.",
-    ks: "ٹول کِٹ ورکشاپ، Shristi O Anusandhan، چھِ دستکار آئی آئی ٹی کھڑگپور تام اَنان، تاکہِ تِم مرکزٕکین محققن سٟتؠ پنٕنؠ اوزار پرکھن؛ وُنی تام چھِ ژور ورکشاپ منعقد کرنہٕ آمٕتؠ۔ پتھر دستکٲری پؠٹھ ژوٗرِمِس ورکشاپس منٛز (⁦12–20⁩ نَوَمبَر 2026) آیہِ 5 روایاتن ہٕنٛدؠ 10 دستکار، یِمو اوزار تہٕ مشکلات، اوزارن منٛز بہتری، ماحولیات تہٕ فضلہٕ، تہٕ روزگار تہٕ بازرن پؠٹھ بحث کٔر، تہٕ امہِ پتہٕ سپز اکھ نمائش۔ دَسَمبَرس منٛز آو امیُک احوال ہر روایتہِ خٲطرٕ لیٚکھنہٕ، تہٕ امہِ پؠٹھٕ آیہِ اکھ ٹول کِٹ سفارش تیار کرنہٕ؛ پانٛژِم ورکشاپ سپدِ فروری 2027 منٛز۔",
-    mai: "टूलकिट कार्यशाला, Shristi O Anusandhan, कारीगर सभकेँ आईआईटी खड़गपुर अनैत अछि, जाहिसँ ओ केंद्रक शोधकर्ता सभक संग अपन औजार सभकेँ परखि सकथि; एखन धरि चारि टा कार्यशाला भऽ चुकल अछि। पाथर शिल्प पर चारिम कार्यशाला (12–20 नवंबर 2026) 5 परंपराक 10 कारीगरकेँ अनलक, जे सभ औजार आ चुनौती, औजारमे सुधार, पारिस्थितिकी आ अपशिष्ट, आओर आजीविका आ बजार पर चर्चा कएलनि; तकर बाद एकटा प्रदर्शनी भेल। दिसंबरमे प्रत्येक परंपराक लेल एकर विवरण लिखल गेल आ ओकरा एकटा टूलकिट अनुशंसाक रूप देल गेल; पाँचम कार्यशाला फरवरी 2027मे होएत।",
-    ml: "ടൂൾകിറ്റ് ശിൽപശാലകളായ Shristi O Anusandhan, കേന്ദ്രത്തിലെ ഗവേഷകരോടൊപ്പം തങ്ങളുടെ പണിയായുധങ്ങൾ പരിശോധിക്കാനായി കരകൗശല കലാകാരന്മാരെ ഐഐടി ഖരഗ്പുരിലേക്കു കൊണ്ടുവരുന്നു; ഇതുവരെ നാലെണ്ണം നടന്നു. കല്ലു കൊണ്ടുള്ള കരകൗശലങ്ങളെക്കുറിച്ചുള്ള നാലാമത്തെ ശിൽപശാല (2026 നവംബർ 12–20) 5 പാരമ്പര്യങ്ങളിൽനിന്നുള്ള 10 കരകൗശല കലാകാരന്മാരെ ഒന്നിച്ചുകൊണ്ടുവന്നു; പണിയായുധങ്ങളും വെല്ലുവിളികളും, പണിയായുധങ്ങളിലെ മെച്ചപ്പെടുത്തലുകൾ, പരിസ്ഥിതിയും മാലിന്യവും, ഉപജീവനവും വിപണികളും എന്നിവ അവർ ചർച്ച ചെയ്തു, തുടർന്ന് ഒരു പ്രദർശനവും നടന്നു. ഡിസംബറിൽ ഓരോ പാരമ്പര്യത്തിനുമായി അതിന്റെ വിവരണം എഴുതിത്തയ്യാറാക്കി ഒരു ടൂൾകിറ്റ് ശുപാർശയാക്കി മാറ്റി; അഞ്ചാമത്തെ ശിൽപശാല 2027 ഫെബ്രുവരിയിൽ നടക്കും.",
-    mr: "Shristi O Anusandhan या टूलकिट कार्यशाळा कारागिरांना आयआयटी खरगपूर येथे आणतात, जेणेकरून ते केंद्राच्या संशोधकांसोबत आपली साधने तपासू शकतील; आतापर्यंत चार कार्यशाळा झाल्या आहेत. दगडी हस्तकलांवरील चौथ्या कार्यशाळेत (12–20 नोव्हेंबर 2026) 5 परंपरांमधील 10 कारागीर आले आणि त्यांनी साधने आणि आव्हाने, साधनांमधील सुधारणा, परिस्थितिकी आणि कचरा, तसेच उपजीविका आणि बाजारपेठा यांवर चर्चा केली; त्यानंतर एक प्रदर्शन भरले. डिसेंबरमध्ये तिचा वृत्तांत प्रत्येक परंपरेसाठी लिहिला गेला आणि त्याचे रूपांतर टूलकिटच्या शिफारशीत करण्यात आले; पाचवी कार्यशाळा फेब्रुवारी 2027 मध्ये होईल.",
-    ne: "Shristi O Anusandhan नामका टुलकिट कार्यशालाहरूले केन्द्रका अनुसन्धानकर्ताहरूसँग आफ्ना औजारहरू केलाउन कारीगरहरूलाई आईआईटी खड्गपुरमा ल्याउँछन्; अहिलेसम्म चारवटा कार्यशाला भइसकेका छन्। ढुङ्गाका हस्तकलासम्बन्धी चौथो कार्यशाला (12–20 नोभेम्बर 2026) मा 5 परम्पराका 10 कारीगर औजार र चुनौती, औजारमा सुधार, पारिस्थितिकी र फोहोर, अनि जीविकोपार्जन र बजारबारे छलफल गर्न आए, र त्यसपछि एउटा प्रदर्शनी भयो। डिसेम्बरमा हरेक परम्पराका लागि यसको विवरण लेखियो र त्यसलाई एउटा टुलकिट सिफारिसमा रूपान्तरण गरियो; पाँचौँ कार्यशाला फेब्रुअरी 2027 मा हुनेछ।",
-    or: "Shristi O Anusandhan ନାମକ ଟୁଲକିଟ କର୍ମଶାଳାଗୁଡ଼ିକ କାରିଗରମାନଙ୍କୁ ଆଇଆଇଟି ଖଡ଼ଗପୁରକୁ ଆଣେ, ଯେଉଁଠାରେ ସେମାନେ କେନ୍ଦ୍ରର ଗବେଷକଙ୍କ ସହିତ ନିଜ ଉପକରଣଗୁଡ଼ିକୁ ପରଖନ୍ତି; ଏପର୍ଯ୍ୟନ୍ତ ଚାରୋଟି କର୍ମଶାଳା ହୋଇସାରିଛି। ପଥର କାରୁଶିଳ୍ପ ଉପରେ ଚତୁର୍ଥ କର୍ମଶାଳା (ନଭେମ୍ବର 12–20, 2026)ରେ 5ଟି ପରମ୍ପରାର 10 ଜଣ କାରିଗର ଆସି ଉପକରଣ ଓ ଆହ୍ୱାନ, ଉପକରଣର ଉନ୍ନତି, ପରିବେଶ ଓ ବର୍ଜ୍ୟ, ଏବଂ ଜୀବିକା ଓ ବଜାର ବିଷୟରେ ଆଲୋଚନା କରିଥିଲେ, ଯାହା ପରେ ଏକ ପ୍ରଦର୍ଶନୀ ହୋଇଥିଲା। ଡିସେମ୍ବରରେ ପ୍ରତ୍ୟେକ ପରମ୍ପରା ପାଇଁ ଏହାର ବିବରଣୀ ଲେଖାଗଲା ଏବଂ ତାହାକୁ ଏକ ଟୁଲକିଟ ସୁପାରିଶରେ ପରିଣତ କରାଗଲା; ପଞ୍ଚମ କର୍ମଶାଳା ଫେବୃଆରୀ 2027ରେ ହେବ।",
-    pa: "ਟੂਲਕਿਟ ਵਰਕਸ਼ਾਪਾਂ, Shristi O Anusandhan, ਕਾਰੀਗਰਾਂ ਨੂੰ ਆਈਆਈਟੀ ਖੜਗਪੁਰ ਲਿਆਉਂਦੀਆਂ ਹਨ, ਤਾਂ ਜੋ ਉਹ ਕੇਂਦਰ ਦੇ ਖੋਜਕਾਰਾਂ ਨਾਲ ਆਪਣੇ ਸੰਦਾਂ ਨੂੰ ਘੋਖ ਸਕਣ; ਹੁਣ ਤੱਕ ਚਾਰ ਵਰਕਸ਼ਾਪਾਂ ਹੋ ਚੁੱਕੀਆਂ ਹਨ। ਪੱਥਰ ਦੀਆਂ ਦਸਤਕਾਰੀਆਂ ਬਾਰੇ ਚੌਥੀ ਵਰਕਸ਼ਾਪ (12–20 ਨਵੰਬਰ 2026) ਵਿੱਚ 5 ਪਰੰਪਰਾਵਾਂ ਦੇ 10 ਕਾਰੀਗਰ ਆਏ, ਜਿਨ੍ਹਾਂ ਨੇ ਸੰਦਾਂ ਅਤੇ ਚੁਣੌਤੀਆਂ, ਸੰਦਾਂ ਵਿੱਚ ਸੁਧਾਰ, ਵਾਤਾਵਰਨ ਅਤੇ ਰਹਿੰਦ-ਖੂੰਹਦ, ਅਤੇ ਰੋਜ਼ੀ-ਰੋਟੀ ਅਤੇ ਬਾਜ਼ਾਰਾਂ ਬਾਰੇ ਚਰਚਾ ਕੀਤੀ; ਇਸ ਤੋਂ ਬਾਅਦ ਇੱਕ ਪ੍ਰਦਰਸ਼ਨੀ ਲਗਾਈ ਗਈ। ਦਸੰਬਰ ਵਿੱਚ ਹਰ ਪਰੰਪਰਾ ਲਈ ਇਸ ਦਾ ਵੇਰਵਾ ਲਿਖਿਆ ਗਿਆ ਅਤੇ ਇਸ ਨੂੰ ਇੱਕ ਟੂਲਕਿਟ ਸਿਫ਼ਾਰਸ਼ ਦਾ ਰੂਪ ਦਿੱਤਾ ਗਿਆ; ਪੰਜਵੀਂ ਵਰਕਸ਼ਾਪ ਫ਼ਰਵਰੀ 2027 ਵਿੱਚ ਹੋਵੇਗੀ।",
-    sa: "Shristi O Anusandhan इति उपकरणसमुच्चय-कार्यशालाः शिल्पिनः आईआईटी खड्गपुर इत्यत्र आनयन्ति, येन ते केन्द्रस्य अनुसन्धातृभिः सह स्वोपकरणानि परीक्षेरन्; अद्यावधि चतस्रः कार्यशालाः आयोजिताः। प्रस्तर-हस्तकलाविषयिणी चतुर्थी कार्यशाला (2026 तमस्य वर्षस्य नवंबर मासस्य 12–20 दिनाङ्केषु) 5 परम्पराभ्यः 10 शिल्पिनः आनीतवती, उपकरणानि आह्वानानि च, उपकरणोन्नतयः, पारिस्थितिकी अपशिष्टं च, जीविकाः विपणयः च इति विषयेषु चर्चायै; तदनन्तरं प्रदर्शनी अभवत्। दिसंबर मासे प्रत्येकस्याः परम्परायाः कृते तस्याः विवरणं लिखितम्, उपकरणसमुच्चय-अनुशंसारूपेण परिवर्तितं च; पञ्चमी कार्यशाला 2027 तमे वर्षे फेब्रुवरी मासे भविष्यति।",
-    sd: "ٽول ڪٽ ورڪشاپون، Shristi O Anusandhan، ڪاريگرن کي آءِ آءِ ٽي کڙگپور وٺي اچن ٿيون ته جيئن اهي مرڪز جي محققن سان گڏ پنهنجن اوزارن کي پرکين؛ اڃا تائين چار ورڪشاپون ٿي چڪيون آهن. پٿر جي دستڪارين تي چوٿين ورڪشاپ (2026 نومبر ⁦12–20⁩) ۾ 5 روايتن جا 10 ڪاريگر آيا، جن اوزارن ۽ چئلينجن، اوزارن ۾ سڌارن، ماحوليات ۽ ڪچري، ۽ روزگار ۽ بازارن تي بحث ڪيو، ۽ ان کان پوءِ هڪ نمائش ٿي. ڊسمبر ۾ ان جو احوال هر روايت لاءِ لکيو ويو ۽ ان کي ٽول ڪٽ جي هڪ سفارش ۾ بدلايو ويو؛ پنجين ورڪشاپ فيبروري 2027 ۾ ٿيندي.",
-    ta: "Shristi O Anusandhan எனப்படும் கருவித்தொகுப்புப் பயிலரங்குகள், மையத்தின் ஆராய்ச்சியாளர்களுடன் இணைந்து தங்கள் கருவிகளை ஒவ்வொன்றாக ஆராய்வதற்காகக் கைவினைஞர்களைக் கரக்பூர் ஐஐடிக்கு அழைத்து வருகின்றன; நான்கு பயிலரங்குகள் நடைபெற்றுள்ளன. கல் கைவினைகள் குறித்த நான்காவது பயிலரங்கு (12–20 நவம்பர், 2026), 5 மரபுகளைச் சேர்ந்த 10 கைவினைஞர்களை ஒன்றுகூட்டியது; அவர்கள் கருவிகளும் சவால்களும், கருவி மேம்பாடுகள், சூழலியலும் கழிவும், வாழ்வாதாரங்களும் சந்தைகளும் குறித்து விவாதித்தனர்; அதைத் தொடர்ந்து ஒரு கண்காட்சி நடைபெற்றது. டிசம்பரில், இந்தப் பயிலரங்கு ஒவ்வொரு மரபுக்கும் எழுத்து வடிவில் பதிவு செய்யப்பட்டு, ஒரு கருவித்தொகுப்புப் பரிந்துரையாக மாற்றப்பட்டது; ஐந்தாவது பயிலரங்கு 2027 பிப்ரவரியில் நடைபெறும்.",
-    te: "Shristi O Anusandhan అనే టూల్‌కిట్ కార్యశాలలు హస్తకళాకారులను ఐఐటీ ఖరగ్‌పూర్‌కు తీసుకువస్తాయి; అక్కడ వారు కేంద్రం పరిశోధకులతో కలిసి తమ సాధనాలను పరిశీలిస్తారు. ఇప్పటివరకు నాలుగు కార్యశాలలు జరిగాయి. రాతి హస్తకళలపై జరిగిన నాల్గవ కార్యశాల (12–20 నవంబర్, 2026) 5 సంప్రదాయాలకు చెందిన 10 మంది హస్తకళాకారులను ఒకచోటికి చేర్చింది; వారు సాధనాలు మరియు సవాళ్లు, సాధనాల మెరుగుదల, పర్యావరణం మరియు వ్యర్థాలు, జీవనోపాధి మరియు మార్కెట్ల గురించి చర్చించారు; ఆ తర్వాత ఒక ప్రదర్శన జరిగింది. డిసెంబర్‌లో ప్రతి సంప్రదాయానికీ దాని వివరణను రాసి, దానిని ఒక టూల్‌కిట్ సిఫార్సుగా రూపొందించారు; ఐదవ కార్యశాల ఫిబ్రవరి 2027లో జరుగుతుంది.",
-    ur: "ٹول کٹ ورکشاپس، Shristi O Anusandhan، کاریگروں کو آئی آئی ٹی کھڑگپور لاتی ہیں تاکہ وہ مرکز کے محققین کے ساتھ اپنے اوزاروں کا جائزہ لیں؛ اب تک چار ورکشاپس ہو چکی ہیں۔ پتھر کی دستکاریوں پر چوتھی ورکشاپ (⁦12–20⁩ نومبر 2026) میں 5 روایات کے 10 کاریگر آئے، جنہوں نے اوزاروں اور مشکلات، اوزاروں میں بہتری، ماحولیات اور فضلے، اور ذرائعِ معاش اور بازاروں پر گفتگو کی؛ اس کے بعد ایک نمائش ہوئی۔ دسمبر میں ہر روایت کے لیے اس کی روداد لکھی گئی اور اسے ٹول کٹ کی ایک سفارش کی شکل دی گئی؛ پانچویں ورکشاپ فروری 2027 میں ہوگی۔"
-  },
   "Low-cost toolkit prototypes": {
     as: "কম খৰচৰ টুলকিট প্ৰ’ট’টাইপ",
+    brx: "खरसा खम गोनां टुलकिट प्रटटाइपफोर",
     doi: "घट्ट लागत आह्ले टूलकिट प्रोटोटाइप",
     gu: "ઓછા ખર્ચના ટૂલકિટ પ્રોટોટાઇપ",
     kn: "ಕಡಿಮೆ ವೆಚ್ಚದ ಟೂಲ್‌ಕಿಟ್ ಮೂಲಮಾದರಿಗಳು",
@@ -9983,6 +10253,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Nine low-cost tools from the Toolkit Workshops, two of them now sent to artisans.": {
     as: "টুলকিট কৰ্মশালাৰ পৰা ওলোৱা ন’টা কম খৰচৰ সঁজুলি, যাৰ দুটা এতিয়া শিল্পীসকললৈ পঠিওৱা হৈছে।",
+    brx: "टुलकिट वर्कशपफोरनिफ्राय खरसा खम गोनां मोनगु आइजें, बेफोरनि मोननैखौ दानो सिल्पगिरिफोरनो हरनाय जाबाय।",
     doi: "टूलकिट कार्यशालाएं थमां निकले नौ घट्ट लागत आह्ले औजार, जिंदे चा दो हुन कारीगरें गी भेजी दित्ते गेदे न।",
     gu: "ટૂલકિટ કાર્યશાળાઓમાંથી નીકળેલાં ઓછા ખર્ચનાં નવ સાધનો, જેમાંથી બે હવે કારીગરોને મોકલવામાં આવ્યાં છે.",
     kn: "ಟೂಲ್‌ಕಿಟ್ ಕಾರ್ಯಾಗಾರಗಳಿಂದ ಮೂಡಿದ ಒಂಬತ್ತು ಕಡಿಮೆ ವೆಚ್ಚದ ಉಪಕರಣಗಳು; ಅವುಗಳಲ್ಲಿ ಎರಡನ್ನು ಈಗ ಕುಶಲಕರ್ಮಿಗಳಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
@@ -10002,6 +10273,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The workshops have produced nine prototypes, from an elevated, angled wooden work table and a semi-automatic wooden spoon forming machine to the OctaSplit bamboo cutter, a guided-plunger clay base former and the FormaCut benchtop mini saw. The clay base former has been delivered to artisans in Ghurni, Nadia, and the OctaSplit cutter has been sent to Bageshwar, Uttarakhand, both by India Post. Artisan-led field testing and feedback come next, then refinement.": {
     as: "কৰ্মশালাসমূহৰ পৰা ন’টা প্ৰ’ট’টাইপ প্ৰস্তুত হৈছে — ওখ আৰু হাউলি থকা কাঠৰ কামৰ মেজ আৰু কাঠৰ চামুচ গঢ়া আধা-স্বয়ংক্ৰিয় যন্ত্ৰৰ পৰা আৰম্ভ কৰি OctaSplit বাঁহ কটা যন্ত্ৰ, নিৰ্দেশিত প্লাঞ্জাৰেৰে মাটিৰ ভেটি গঢ়া সঁজুলি আৰু মেজৰ ওপৰত ৰাখি চলোৱা FormaCut সৰু কৰতলৈকে। মাটিৰ ভেটি গঢ়া সঁজুলিটো নদীয়াৰ ঘূৰ্ণিৰ শিল্পীসকলৰ হাতত তুলি দিয়া হৈছে, আৰু OctaSplit কটা যন্ত্ৰটো উত্তৰাখণ্ডৰ বাগেশ্বৰলৈ পঠিওৱা হৈছে — দুয়োটা ভাৰতীয় ডাকযোগে। ইয়াৰ পিছত শিল্পীসকলৰ নেতৃত্বত ক্ষেত্ৰ-পৰীক্ষা আৰু মতামত, তাৰ পিছত পৰিমাৰ্জন।",
+    brx: "वर्कशपफोरा मोनगु प्रटटाइप बानायबाय — गोजौ आरो एंगेल गोनां बिफांनि हाबा मावनाय टेबिल आरो बिफांनि चामुस बानायग्रा खावसे अटमेटिक मेसिननिफ्राय लानानै OctaSplit औवा काटार, गाइड गोनां प्लान्जारजों हानि बेस बानायग्रा आइजें आरो टेबिलनि सायाव दोनना बाहायनाय FormaCut फिसा करातसिम। हानि बेस बानायग्रा आइजेंखौ घूर्णि, नदियानि सिल्पगिरिफोरनो होनाय जाबाय, आरो OctaSplit काटारखौ बागेश्वर, उत्तराखान्डआव हरनाय जाबाय — मोननैखौबो भारतनि डाकजों। उनाव जागोन सिल्पगिरिफोरनि दैदेननाय थिलियाव आनजाद नायनाय आरो बिसोरनि फिननाय बाथ्रा, बेनि उनाव सुद्रायनाय।",
     doi: "कार्यशालाएं थमां नौ प्रोटोटाइप बने न — लकड़ी दी उच्ची, ढलवीं कम्म करने आह्ली मेज ते लकड़ी दे चम्मच घड़ने आह्ली अर्ध-स्वचालत मशीन थमां लेइयै OctaSplit बांस कटर, निर्देशत प्लंजर कन्नै मिट्टी दा अधार ढालने आह्ला औजार ते मेज पर रक्खियै चलाई जाने आह्ली FormaCut निक्की आरी तगर। मिट्टी दा अधार ढालने आह्ला औजार घूर्णी, नदिया दे कारीगरें तगर पुजाई दित्ता गेदा ऐ, ते OctaSplit कटर बागेश्वर, उत्तराखंड भेजी दित्ता गेदा ऐ — दोऐ भारती डाक राहें। अग्गें कारीगरें दी अगुआई च खेत्तर च परख ते उंदी प्रतिक्रिया औंदी ऐ, फ्ही निखार।",
     gu: "કાર્યશાળાઓમાંથી નવ પ્રોટોટાઇપ તૈયાર થયા છે, લાકડાના ઊંચા, ઢળતા કાર્ય-મેજ અને લાકડાની ચમચીઓ ઘડવાના અર્ધ-સ્વચાલિત મશીનથી લઈને OctaSplit વાંસ કટર, માર્ગદર્શિત પ્લંજરવાળા માટીનો પાયો ઘડવાના સાધન અને મેજ પર રાખીને ચલાવાતી FormaCut નાની કરવત સુધી. માટીનો પાયો ઘડવાનું સાધન ઘૂર્ણી, નદિયાના કારીગરો સુધી પહોંચાડવામાં આવ્યું છે, અને OctaSplit કટર બાગેશ્વર, ઉત્તરાખંડ મોકલવામાં આવ્યું છે, બંને ભારતીય ટપાલ દ્વારા. હવે પછી કારીગરોની આગેવાની હેઠળ ક્ષેત્ર-પરીક્ષણ અને તેમના પ્રતિભાવ આવશે, અને પછી સુધારણા.",
     kn: "ಕಾರ್ಯಾಗಾರಗಳಿಂದ ಒಂಬತ್ತು ಮೂಲಮಾದರಿಗಳು ರೂಪುಗೊಂಡಿವೆ — ಎತ್ತರಿಸಿದ, ಓರೆಯಾಗಿಸಿದ ಮರದ ಕೆಲಸದ ಮೇಜು ಮತ್ತು ಮರದ ಚಮಚಗಳನ್ನು ರೂಪಿಸುವ ಅರೆ-ಸ್ವಯಂಚಾಲಿತ ಯಂತ್ರದಿಂದ ಹಿಡಿದು OctaSplit ಬಿದಿರು ಕತ್ತರಿಸುವ ಸಾಧನ, ಮಾರ್ಗದರ್ಶಿತ ಪ್ಲಂಜರ್ ಬಳಸಿ ಜೇಡಿಮಣ್ಣಿನ ತಳಭಾಗವನ್ನು ರೂಪಿಸುವ ಸಾಧನ ಮತ್ತು ಮೇಜಿನ ಮೇಲಿಟ್ಟು ಬಳಸುವ FormaCut ಕಿರು ಗರಗಸದವರೆಗೆ. ಜೇಡಿಮಣ್ಣಿನ ತಳಭಾಗ ರೂಪಿಸುವ ಸಾಧನವನ್ನು ನಾಡಿಯಾ ಜಿಲ್ಲೆಯ ಘೂರ್ಣಿಯಲ್ಲಿರುವ ಕುಶಲಕರ್ಮಿಗಳಿಗೆ ತಲುಪಿಸಲಾಗಿದೆ, ಮತ್ತು OctaSplit ಕತ್ತರಿಸುವ ಸಾಧನವನ್ನು ಉತ್ತರಾಖಂಡದ ಬಾಗೇಶ್ವರ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ — ಎರಡನ್ನೂ ಭಾರತೀಯ ಅಂಚೆಯ ಮೂಲಕ. ಮುಂದೆ ಕುಶಲಕರ್ಮಿಗಳ ನೇತೃತ್ವದ ಕ್ಷೇತ್ರ ಪರೀಕ್ಷೆ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ, ನಂತರ ಪರಿಷ್ಕರಣೆ.",
@@ -10021,6 +10293,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Passive Elastic Bending Belt": {
     as: "হাউলি কাম কৰাৰ বাবে বিদ্যুৎবিহীন ইলাষ্টিক বেল্ট",
+    brx: "पेसिभ इलास्टिक बेन्डिं बेल्ट",
     doi: "झुकियै कम्म करने लेई बिजली बगैर चलने आह्ली लचीली बैल्ट",
     gu: "વાંકા વળવા માટેનો વીજળી વિનાનો સ્થિતિસ્થાપક બેલ્ટ",
     kn: "ಬಾಗುವಾಗ ನೆರವಾಗುವ, ವಿದ್ಯುತ್ ರಹಿತ ಸ್ಥಿತಿಸ್ಥಾಪಕ ಬೆಲ್ಟ್",
@@ -10040,6 +10313,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Elastic bands that ease an artisan's lower back while they keep the floor-sitting posture.": {
     as: "ইলাষ্টিক বেণ্ড, যিয়ে মজিয়াত বহাৰ ভংগী নসলোৱাকৈয়ে শিল্পীৰ পিঠিৰ তলৰ অংশক আৰাম দিয়ে।",
+    brx: "सिल्पगिरिआ हानि सायाव जिरायनायनि राहाखौ लाखिना थानायनि समाव बिनि बिखुंनि सिंथार बाहागोखौ गोजोन होग्रा इलास्टिक बेन्डफोर।",
     doi: "लचीले पट्टे, जेह्ड़े जमीन पर बैठने आह्ली मुद्रा बनाई रक्खने दे दरान कारीगर दी पिट्ठ दे थल्ले हिस्से गी राहत दिंदे न।",
     gu: "સ્થિતિસ્થાપક પટ્ટીઓ, જે કારીગર જમીન પર બેસવાની મુદ્રા જાળવી રાખે ત્યારે તેની પીઠના નીચેના ભાગને રાહત આપે છે.",
     kn: "ಕುಶಲಕರ್ಮಿಗಳು ನೆಲದ ಮೇಲೆ ಕುಳಿತುಕೊಳ್ಳುವ ಭಂಗಿಯನ್ನು ಉಳಿಸಿಕೊಂಡಿರುವಾಗಲೇ ಅವರ ಕೆಳಬೆನ್ನಿಗೆ ಆರಾಮ ನೀಡುವ ಸ್ಥಿತಿಸ್ಥಾಪಕ ಪಟ್ಟಿಗಳು.",
@@ -10059,6 +10333,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The ninth toolkit prototype, from Workshop 4 on stone crafts: elastic bands store and release energy to ease the lower back while the artisan keeps the floor-sitting posture. Prof. Manoj Kumar Mondal conceptualised and developed it from the artisans' feedback, through problem identification, design discussion and prototype development. Less effort in bending, less strain on the back and waist and more comfort in long tasks remain design aims until ergonomic assessment and user testing.": {
     as: "শিলৰ কাৰুশিল্পৰ ওপৰত কৰ্মশালা 4-ৰ পৰা অহা নৱম টুলকিট প্ৰ’ট’টাইপ: ইলাষ্টিক বেণ্ডে শক্তি সঞ্চয় কৰে আৰু এৰি দিয়ে, যাৰ ফলত শিল্পীয়ে মজিয়াত বহাৰ ভংগী নসলোৱাকৈয়ে পিঠিৰ তলৰ অংশত আৰাম পায়। Prof. Manoj Kumar Mondal-এ শিল্পীসকলৰ মতামতৰ পৰা — সমস্যা চিনাক্তকৰণ, ডিজাইন বিষয়ক আলোচনা আৰু প্ৰ’ট’টাইপ নিৰ্মাণৰ মাজেৰে — ইয়াৰ ধাৰণা গঢ়ি তুলি ইয়াক নিৰ্মাণ কৰে। হাউলি পৰোঁতে কম পৰিশ্ৰম, পিঠি আৰু কঁকালত কম হেঁচা আৰু দীঘলীয়া কামত অধিক আৰাম — এৰ্গ’নমিক মূল্যায়ন আৰু ব্যৱহাৰকাৰীৰ দ্বাৰা পৰীক্ষা নোহোৱালৈকে এইবোৰ ডিজাইনৰ লক্ষ্য হিচাপেহে থাকিব।",
+    brx: "अन्थाइनि सिल्पनि सायाव वर्कशप 4 निफ्राय ओंखारनाय गुथि टुलकिट प्रटटाइप: सिल्पगिरिआ हानि सायाव जिरायनायनि राहाखौ लाखिना थानायनि समाव बिखुंनि सिंथार बाहागोखौ गोजोन होनो थाखाय इलास्टिक बेन्डफोरा गोहो दोनो आरो हगारो। Prof. Manoj Kumar Mondal आ सिल्पगिरिफोरनि फिननाय बाथ्रानिफ्राय — जेंना सिनायनाय, डिजाइननि सोमोन्दै सावरायनाय आरो प्रटटाइप जौगाखांनायनि गेजेरजों — बेखौ सानना बानायबाय आरो जौगाखांबाय। मोदोमखौ सिंथारथिं लानायाव खम दांथाइ, बिखुं आरो मोदोमनि गेजेर बाहागोआव खम नेरसोन, आरो गोलाव हाबायाव बांसिन गोजोन — एरगनमिक आनजाद (ergonomic assessment) आरो बाहायग्राफोरजों आनजाद नायनाय जानायसिम बेफोरा डिजाइननि थांखि जानानैनो थायो।",
     doi: "पत्थर शिल्प पर कार्यशाला 4 थमां निकलेआ नौमां टूलकिट प्रोटोटाइप: लचीले पट्टे ऊर्जा जमा करदे न ते छोड़दे न, तां जे जदूं कारीगर जमीन पर बैठने आह्ली मुद्रा च रौंह्दा ऐ, उसलै उसदी पिट्ठ दे थल्ले हिस्से गी राहत मिलै। Prof. Manoj Kumar Mondal नै कारीगरें दी प्रतिक्रिया दे अधार पर — मसले दी पंछान, डिजाइन पर चर्चा ते प्रोटोटाइप दे विकास दे राहें — इसदी संकल्पना कीती ते इसगी विकसत कीता। झुकने च घट्ट मेहनत, पिट्ठ ते लक्क पर घट्ट जोर, ते लम्मे कम्में च मती राहत — जदूं तगर श्रम-दक्षता मूल्यांकन ते बरतने आह्लें कन्नै परख नेईं होई जंदी, उसलै तगर एह् डिजाइन दे मकसद गै न।",
     gu: "પથ્થર હસ્તકલાઓ પરની કાર્યશાળા 4માંથી નીકળેલો નવમો ટૂલકિટ પ્રોટોટાઇપ: કારીગર જમીન પર બેસવાની મુદ્રા જાળવી રાખે ત્યારે સ્થિતિસ્થાપક પટ્ટીઓ ઊર્જા સંગ્રહે છે અને છોડે છે, જેથી પીઠના નીચેના ભાગને રાહત મળે. Prof. Manoj Kumar Mondal એ કારીગરોના પ્રતિભાવના આધારે, સમસ્યાની ઓળખ, ડિઝાઇન પરની ચર્ચા અને પ્રોટોટાઇપ વિકાસ દ્વારા, તેની સંકલ્પના કરી અને તેને વિકસાવ્યો. અર્ગોનોમિક મૂલ્યાંકન અને વપરાશકર્તા પરીક્ષણ થાય ત્યાં સુધી, વાંકા વળવામાં ઓછો શ્રમ, પીઠ અને કમર પર ઓછો તાણ અને લાંબાં કામોમાં વધુ આરામ ડિઝાઇનનાં લક્ષ્યો જ રહે છે.",
     kn: "ಕಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಗಳ ಕುರಿತ ಕಾರ್ಯಾಗಾರ 4ರಿಂದ ಮೂಡಿದ ಒಂಬತ್ತನೆಯ ಟೂಲ್‌ಕಿಟ್ ಮೂಲಮಾದರಿ: ಕುಶಲಕರ್ಮಿಗಳು ನೆಲದ ಮೇಲೆ ಕುಳಿತುಕೊಳ್ಳುವ ಭಂಗಿಯನ್ನು ಉಳಿಸಿಕೊಂಡಿರುವಾಗಲೇ ಅವರ ಕೆಳಬೆನ್ನಿಗೆ ಆರಾಮ ನೀಡಲು ಸ್ಥಿತಿಸ್ಥಾಪಕ ಪಟ್ಟಿಗಳು ಶಕ್ತಿಯನ್ನು ಸಂಗ್ರಹಿಸಿ ಬಿಡುಗಡೆ ಮಾಡುತ್ತವೆ. Prof. Manoj Kumar Mondal ಅವರು ಕುಶಲಕರ್ಮಿಗಳ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಆಧರಿಸಿ — ಸಮಸ್ಯೆಯನ್ನು ಗುರುತಿಸುವಿಕೆ, ವಿನ್ಯಾಸದ ಚರ್ಚೆ ಮತ್ತು ಮೂಲಮಾದರಿಯ ಅಭಿವೃದ್ಧಿಯ ಮೂಲಕ — ಇದನ್ನು ಪರಿಕಲ್ಪಿಸಿ ಅಭಿವೃದ್ಧಿಪಡಿಸಿದರು. ಬಾಗುವಾಗ ಕಡಿಮೆ ಶ್ರಮ, ಬೆನ್ನು ಮತ್ತು ಸೊಂಟದ ಮೇಲೆ ಕಡಿಮೆ ಒತ್ತಡ, ಹಾಗೂ ದೀರ್ಘ ಕೆಲಸಗಳಲ್ಲಿ ಹೆಚ್ಚು ಆರಾಮ — ದಕ್ಷತಾಶಾಸ್ತ್ರೀಯ ಮೌಲ್ಯಮಾಪನ ಮತ್ತು ಬಳಕೆದಾರರ ಪರೀಕ್ಷೆ ನಡೆಯುವವರೆಗೆ ಇವು ವಿನ್ಯಾಸದ ಗುರಿಗಳಾಗಿಯೇ ಉಳಿಯುತ್ತವೆ.",
@@ -10078,6 +10353,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Stone toolkit recommendations": {
     as: "শিলৰ কাৰুশিল্পৰ বাবে টুলকিট-চুপাৰিছ",
+    brx: "अन्थाइनि सिल्पनि टुलकिट गनायनायफोर",
     doi: "पत्थर शिल्प लेई टूलकिट सफारशां",
     gu: "પથ્થર હસ્તકલાની ટૂલકિટ ભલામણો",
     kn: "ಕಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಗಳಿಗಾಗಿ ಟೂಲ್‌ಕಿಟ್ ಶಿಫಾರಸುಗಳು",
@@ -10097,6 +10373,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Three tool sets and a safety kit for five stone traditions, set against what artisans pay today.": {
     as: "শিলৰ কাৰুশিল্পৰ পাঁচটা পৰম্পৰাৰ বাবে তিনিটা সঁজুলিৰ ছেট আৰু এটা সুৰক্ষা-কিট, শিল্পীসকলে আজি যি খৰচ কৰে তাৰ সৈতে তুলনা কৰি।",
+    brx: "अन्थाइनि मोनबा दोरोङारि सिल्पनि थाखाय आइजें-आइलानि मोनथाम थुबुर आरो मोनसे रैखाथि किट, सिल्पगिरिफोरा दिनै होनाय खरसाजों रुजुनाय।",
     doi: "पंज पत्थर परंपराएं लेई औजारें दे त्रै सैट ते इक सुरक्षा किट, जिंदी तुलना उस खर्चे कन्नै कीती गेदी ऐ जेह्ड़ा कारीगर अज्ज करदे न।",
     gu: "પથ્થર હસ્તકલાની પાંચ પરંપરાઓ માટે સાધનોના ત્રણ સેટ અને એક સલામતી કિટ, જેની સરખામણી કારીગરો આજે જે ચૂકવે છે તેની સાથે કરવામાં આવી છે.",
     kn: "ಕಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಯ ಐದು ಸಂಪ್ರದಾಯಗಳಿಗೆ ಮೂರು ಉಪಕರಣ ಸೆಟ್‌ಗಳು ಮತ್ತು ಒಂದು ಸುರಕ್ಷತಾ ಕಿಟ್; ಕುಶಲಕರ್ಮಿಗಳು ಇಂದು ಮಾಡುತ್ತಿರುವ ವೆಚ್ಚದೊಂದಿಗೆ ಹೋಲಿಸಲಾಗಿದೆ.",
@@ -10116,6 +10393,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Workshop 4 recorded each stone tradition's tools and its main tool problem, from blades that chip in Agra pachchikari to a rotary tool that overheats within an hour in Varanasi's soft-stone jali. The recommendation is Set A for soft stone (₹4,820), Set B for hard stone (₹5,270), Set C for power tools (₹24,049), bought by module, and a safety kit for every tradition, each mapped to the traditions that need it and compared with what artisans pay for their present tools.": {
     as: "কৰ্মশালা 4-ত শিলৰ কাৰুশিল্পৰ প্ৰতিটো পৰম্পৰাৰ সঁজুলি আৰু তাৰ মূল সঁজুলি-সমস্যা নথিভুক্ত কৰা হয় — আগ্ৰাৰ পচ্চীকাৰীত ধাৰ ভাঙি যোৱা ব্লেডৰ পৰা বাৰাণসীৰ কোমল শিলৰ জালিত এঘণ্টাৰ ভিতৰতে অত্যধিক গৰম হৈ পৰা ৰ’টাৰী সঁজুলিলৈকে। চুপাৰিছ অনুসৰি: কোমল শিলৰ বাবে ছেট A (₹4,820), কঠিন শিলৰ বাবে ছেট B (₹5,270), বিদ্যুৎচালিত সঁজুলিৰ বাবে ছেট C (₹24,049), যিবোৰ মডিউল অনুসৰি কিনা হ’ব, আৰু প্ৰতিটো পৰম্পৰাৰ বাবে এটা সুৰক্ষা-কিট; প্ৰতিটোকে যিবোৰ পৰম্পৰাৰ প্ৰয়োজন সেইবোৰৰ সৈতে মিলোৱা হৈছে, আৰু শিল্পীসকলে বৰ্তমানৰ সঁজুলিৰ বাবে যি খৰচ কৰে তাৰ সৈতে তুলনা কৰা হৈছে।",
+    brx: "वर्कशप 4 आ अन्थाइनि मोनफ्रोम दोरोङारि सिल्पनि आइजें-आइला आरो बेनि आइजें-आइलानि गाहाय जेंनाखौ रेबगान्थि खालामबाय — आग्रानि पच्चिकारियाव जायनि सेरआ बायना गोग्लैयो बेबादि ब्लेडफोरनिफ्राय लानानै वाराणसिनि गुरै अन्थाइनि जालियाव मोनसे घन्टानि गेजेराव जोबोद गुदुं जानाय गिदिंग्रा आइजेंसिम। गनायनायआ बेबादि: गुरै अन्थाइनि थाखाय सेट A (₹4,820), गोरा अन्थाइनि थाखाय सेट B (₹5,270), पावार आइजेंनि थाखाय सेट C (₹24,049), जायखौ मडिउल बादियै बायनो हायो, आरो मोनफ्रोम दोरोङारि सिल्पनि थाखाय मोनसे रैखाथि किट; मोनफ्रोमखौबो बेखौ नांनाय दोरोङारि सिल्पफोरजों सोमोन्दो होनाय आरो सिल्पगिरिफोरा बिसोरनि दानि आइजें-आइलानि थाखाय होनाय खरसाजों रुजुनाय।",
     doi: "कार्यशाला 4 नै हर पत्थर परंपरा दे औजार ते उसदा मुक्ख औजार-मसला दर्ज कीता — आगरा दी पच्चीकारी च धार थमां टुट्टने आह्ले ब्लेडें थमां लेइयै वाराणसी दी नरम-पत्थर जाली च इक घैंटे दे अंदर गै मता गर्म होई जाने आह्ले रोटरी औजार तगर। सफारश एह् ऐ: नरम पत्थर लेई सैट A (₹4,820), सख्त पत्थर लेई सैट B (₹5,270), बिजली कन्नै चलने आह्ले औजारें लेई सैट C (₹24,049), जिनेंगी मॉड्यूल मताबक खरीदेआ जा, ते हर परंपरा लेई इक सुरक्षा किट; हर इक गी उनें परंपराएं कन्नै जोड़ेआ गेदा ऐ जिनेंगी उसदी लोड़ ऐ, ते उसदी तुलना उस खर्चे कन्नै कीती गेदी ऐ जेह्ड़ा कारीगर अपने मजूदा औजारें पर करदे न।",
     gu: "કાર્યશાળા 4એ પથ્થર હસ્તકલાની દરેક પરંપરાનાં સાધનો અને તેની મુખ્ય સાધન-સમસ્યા નોંધી, આગ્રાની પચ્ચીકારીમાં ધાર પરથી તૂટી જતાં પાનાંથી લઈને વારાણસીની નરમ-પથ્થર જાળીમાં એક કલાકની અંદર વધુ પડતું ગરમ થઈ જતા રોટરી સાધન સુધી. ભલામણ આ છે: નરમ પથ્થર માટે સેટ A (₹4,820), કઠણ પથ્થર માટે સેટ B (₹5,270), વીજળીથી ચાલતાં સાધનો માટે સેટ C (₹24,049), જે મોડ્યુલ પ્રમાણે ખરીદાય, અને દરેક પરંપરા માટે એક સલામતી કિટ; દરેકને તેની જરૂર હોય તે પરંપરાઓ સાથે જોડવામાં આવ્યું છે, અને કારીગરો પોતાનાં હાલનાં સાધનો માટે જે ચૂકવે છે તેની સાથે તેની સરખામણી કરવામાં આવી છે.",
     kn: "ಕಾರ್ಯಾಗಾರ 4 ಕಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಯ ಪ್ರತಿಯೊಂದು ಸಂಪ್ರದಾಯದ ಉಪಕರಣಗಳನ್ನು ಮತ್ತು ಅದರ ಮುಖ್ಯ ಉಪಕರಣ ಸಮಸ್ಯೆಯನ್ನು ದಾಖಲಿಸಿತು — ಆಗ್ರಾದ ಪಚ್ಚೀಕಾರಿಯಲ್ಲಿ ಅಂಚು ಒಡೆಯುವ ಬ್ಲೇಡ್‌ಗಳಿಂದ ಹಿಡಿದು ವಾರಾಣಸಿಯ ಮೃದು ಕಲ್ಲಿನ ಜಾಲರಿ ಕೆಲಸದಲ್ಲಿ ಒಂದು ಗಂಟೆಯೊಳಗೆ ಅತಿಯಾಗಿ ಬಿಸಿಯಾಗುವ ರೋಟರಿ ಉಪಕರಣದವರೆಗೆ. ಶಿಫಾರಸು ಹೀಗಿದೆ: ಮೃದು ಕಲ್ಲಿಗೆ ಸೆಟ್ A (₹4,820), ಗಟ್ಟಿ ಕಲ್ಲಿಗೆ ಸೆಟ್ B (₹5,270), ವಿದ್ಯುತ್ ಚಾಲಿತ ಉಪಕರಣಗಳಿಗೆ ಸೆಟ್ C (₹24,049) — ಇವುಗಳನ್ನು ಮಾಡ್ಯೂಲ್‌ವಾರು ಖರೀದಿಸಬೇಕು — ಮತ್ತು ಪ್ರತಿಯೊಂದು ಸಂಪ್ರದಾಯಕ್ಕೂ ಒಂದು ಸುರಕ್ಷತಾ ಕಿಟ್; ಪ್ರತಿಯೊಂದನ್ನೂ ಅದರ ಅಗತ್ಯವಿರುವ ಸಂಪ್ರದಾಯಗಳೊಂದಿಗೆ ಜೋಡಿಸಿ, ಕುಶಲಕರ್ಮಿಗಳು ತಮ್ಮ ಈಗಿನ ಉಪಕರಣಗಳಿಗೆ ಮಾಡುತ್ತಿರುವ ವೆಚ್ಚದೊಂದಿಗೆ ಹೋಲಿಸಲಾಗಿದೆ.",
@@ -10135,6 +10413,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Market and trend signals": {
     as: "বজাৰ আৰু প্ৰৱণতাৰ সংকেত",
+    brx: "हाथाइ आरो ट्रेन्डनि इसाराफोर",
     doi: "बजार ते रुझान दे संकेत",
     gu: "બજાર અને વલણના સંકેતો",
     kn: "ಮಾರುಕಟ್ಟೆ ಮತ್ತು ಪ್ರವೃತ್ತಿ ಸಂಕೇತಗಳು",
@@ -10154,6 +10433,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Reading the craft market jointly from the toolkits, AI-LLM and portal work.": {
     as: "টুলকিট, এআই-এল এল এম আৰু প’ৰ্টেলৰ কাম একেলগে লৈ কাৰুশিল্পৰ বজাৰ বুজি পোৱা।",
+    brx: "टुलकिट, एआइ-एलएलएम आरो पर्टेलनि हाबानिफ्राय लोगोसे सिल्पनि हाथाइखौ फरायनाय।",
     doi: "टूलकिट, एआई-एलएलएम ते पोर्टल दे कम्म गी किट्ठे लेइयै शिल्प बजार गी समझना।",
     gu: "ટૂલકિટ, એઆઈ-એલએલએમ અને પોર્ટલના કામ દ્વારા સંયુક્ત રીતે હસ્તકલા બજારને સમજવું.",
     kn: "ಟೂಲ್‌ಕಿಟ್‌ಗಳು, ಎಐ-ಎಲ್ಎಲ್ಎಂ ಮತ್ತು ಪೋರ್ಟಲ್ ಕೆಲಸಗಳನ್ನು ಒಟ್ಟುಗೂಡಿಸಿ ಕರಕುಶಲ ಮಾರುಕಟ್ಟೆಯನ್ನು ಅರ್ಥೈಸುವುದು.",
@@ -10171,27 +10451,9 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     te: "టూల్‌కిట్‌లు, ఏఐ-ఎల్ఎల్ఎం, పోర్టల్ పనులను కలిపి హస్తకళల మార్కెట్‌ను అర్థం చేసుకోవడం.",
     ur: "ٹول کٹس، اے آئی-ایل ایل ایم اور پورٹل کے کام کو ساتھ ملا کر دستکاری کے بازار کو سمجھنا۔"
   },
-  "The market is now explored from all three verticals together, through talks by Prof. Priyadarshi Patnaik at the Department of Computer Science and Engineering and at the Rajendra Mishra School of Engineering Entrepreneurship. The signals so far come from 25 DCH design-workshop reports and from the 3D gallery-cum-marketplace with its trend dashboard; designer and partner data from DCH come next.": {
-    as: "এতিয়া তিনিওটা শাখাই একেলগে বজাৰখন অন্বেষণ কৰিছে — কম্পিউটাৰ বিজ্ঞান আৰু অভিযান্ত্ৰিকী বিভাগত আৰু Rajendra Mishra School of Engineering Entrepreneurship-ত Prof. Priyadarshi Patnaik-ৰ বক্তৃতাৰ জৰিয়তে। এতিয়ালৈকে সংকেতসমূহ আহিছে উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়ৰ 25খন ডিজাইন-কৰ্মশালাৰ প্ৰতিবেদনৰ পৰা, আৰু প্ৰৱণতাৰ ডেশ্বব’ৰ্ডসহ 3ডি গেলেৰী-তথা-বজাৰৰ পৰা; ইয়াৰ পিছত সেই কাৰ্যালয়ৰ পৰা ডিজাইনাৰ আৰু সহযোগীৰ তথ্য আহিব।",
-    doi: "हुन सारियां त्रै कार्य-धारां किट्ठियां होइयै बजार दी पड़ताल करदियां न — कंप्यूटर विज्ञान ते इंजीनियरिंग विभाग च ते Rajendra Mishra School of Engineering Entrepreneurship च Prof. Priyadarshi Patnaik दे भाशनें दे राहें। हुन तगर दे संकेत विकास आयुक्त (हस्तशिल्प) दे दफ्तर दियें 25 डिजाइन-कार्यशाला रपोटें थमां ते रुझान डैशबोर्ड आह्ले 3डी गैलरी-सह-बजार थमां आए न; अग्गें विकास आयुक्त (हस्तशिल्प) दे दफ्तर थमां डिजाइनरें ते सहयोगी संस्थाएं दा डेटा औंदा ऐ।",
-    gu: "હવે ત્રણેય કાર્યધારાઓ તરફથી એકસાથે બજારનું અન્વેષણ થાય છે, કમ્પ્યુટર વિજ્ઞાન અને ઇજનેરી વિભાગમાં તથા Rajendra Mishra School of Engineering Entrepreneurship માં Prof. Priyadarshi Patnaik નાં વ્યાખ્યાનો દ્વારા. અત્યાર સુધીના સંકેતો ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીના 25 ડિઝાઇન-કાર્યશાળા અહેવાલોમાંથી અને વલણ ડેશબોર્ડ ધરાવતા 3ડી ગેલેરી-સહ-બજારમાંથી મળે છે; હવે પછી આ કચેરી પાસેથી ડિઝાઇનરો અને ભાગીદારોનો ડેટા આવશે.",
-    kn: "ಈಗ ಮೂರೂ ಕಾರ್ಯಧಾರೆಗಳು ಜೊತೆಗೂಡಿ ಮಾರುಕಟ್ಟೆಯನ್ನು ಅನ್ವೇಷಿಸುತ್ತಿವೆ — ಕಂಪ್ಯೂಟರ್ ವಿಜ್ಞಾನ ಮತ್ತು ಎಂಜಿನಿಯರಿಂಗ್ ವಿಭಾಗದಲ್ಲಿ ಹಾಗೂ Rajendra Mishra School of Engineering Entrepreneurship ಸಂಸ್ಥೆಯಲ್ಲಿ Prof. Priyadarshi Patnaik ಅವರು ನೀಡಿದ ಉಪನ್ಯಾಸಗಳ ಮೂಲಕ. ಇದುವರೆಗಿನ ಸಂಕೇತಗಳು ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರ (ಕರಕುಶಲ ವಸ್ತುಗಳು) ಕಚೇರಿಯ 25 ವಿನ್ಯಾಸ ಕಾರ್ಯಾಗಾರ ವರದಿಗಳಿಂದ ಮತ್ತು ಪ್ರವೃತ್ತಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಹೊಂದಿರುವ 3ಡಿ ಗ್ಯಾಲರಿ ಮತ್ತು ಮಾರುಕಟ್ಟೆ ತಾಣದಿಂದ ಬಂದಿವೆ; ಮುಂದೆ ಅದೇ ಕಚೇರಿಯಿಂದ ವಿನ್ಯಾಸಕಾರರ ಮತ್ತು ಪಾಲುದಾರರ ದತ್ತಾಂಶ ಬರಲಿದೆ.",
-    kok: "आतां कामाचे तीनूय फांटे एकठांय बाजाराचो सोद घेतात — संगणक विज्ञान आनी अभियांत्रिकी विभागांत आनी Rajendra Mishra School of Engineering Entrepreneurship हांगा Prof. Priyadarshi Patnaik हांच्या भाशणां वरवीं. आतां मेरेनचे संकेत विकास आयुक्त (हस्तकला) कार्यालयाच्या 25 डिझायन-कार्यशाळा अहवालां सावन आनी प्रवाहांचो डॅशबोर्ड आशिल्ल्या 3डी गॅलरी तशेंच विक्रीच्या व्यासपिठा सावन आयल्यात; फुडें त्याच कार्यालया कडल्यान डिझायनर आनी भागीदार संस्थांचो डेटा येतलो.",
-    ks: "بازر چھُ وُنی سارِنٕے ترٛےن ورٹیکلن پؠٹھٕ اکہِ سٟتؠ دریافت کرنہٕ یِوان، کمپیوٹر سائنس تہٕ انجینئرنگ ہٕنٛدِس شعبس منٛز تہٕ Rajendra Mishra School of Engineering Entrepreneurship منٛز Prof. Priyadarshi Patnaik سٕنٛدین لیکچرن ہٕنٛدِ ذریعہٕ۔ وُنی تام چھِ اشارٕ دفتر ترقیاتی کمشنر (دستکٲری) ہٕنٛدین 25 ڈیزائن ورکشاپ رپورٹن تہٕ رجحان ڈیش بورڈ وٲلِس 3ڈی گیلری-بازرس پؠٹھٕ آمٕتؠ؛ برٛونٛہہ کُن یِیہِ یتھ دفترس پؠٹھٕ ڈیزائنرن تہٕ شراکت دارن ہُنٛد ڈیٹا۔",
-    mai: "आब तीनू कार्यधारा मिलि कऽ बजारक पड़ताल करैत अछि — कंप्यूटर विज्ञान आ अभियांत्रिकी विभागमे आ Rajendra Mishra School of Engineering Entrepreneurship मे Prof. Priyadarshi Patnaik क व्याख्यानक माध्यमसँ। एखन धरिक संकेत विकास आयुक्त (हस्तशिल्प)क कार्यालयक 25 डिजाइन-कार्यशाला प्रतिवेदनसँ आ चलन डैशबोर्डवला 3डी गैलरी-सह-बजारसँ आएल अछि; आगू एही कार्यालयसँ डिजाइनर आ सहयोगी संस्था सभक डेटा आओत।",
-    ml: "കമ്പ്യൂട്ടർ ശാസ്ത്ര-എൻജിനീയറിങ് വകുപ്പിലും Rajendra Mishra School of Engineering Entrepreneurship സ്ഥാപനത്തിലും Prof. Priyadarshi Patnaik നടത്തിയ പ്രഭാഷണങ്ങളിലൂടെ, മൂന്നു പ്രവർത്തനധാരകളും ഒന്നിച്ച് ഇപ്പോൾ വിപണിയെ അടുത്തറിയുന്നു. ഇതുവരെയുള്ള സൂചനകൾ കരകൗശല വികസന കമ്മീഷണറുടെ ഓഫീസിന്റെ 25 ഡിസൈൻ ശിൽപശാലാ റിപ്പോർട്ടുകളിൽനിന്നും, പ്രവണതാ ഡാഷ്ബോർഡോടു കൂടിയ 3ഡി ഗാലറി-വിപണിയിടത്തിൽനിന്നുമാണ്; ഈ ഓഫീസിൽനിന്നുള്ള ഡിസൈനർ, പങ്കാളി ഡേറ്റയാണ് അടുത്തതായി വരുന്നത്.",
-    mr: "आता तिन्ही कार्यशाखांकडून एकत्रितपणे बाजारपेठेचा शोध घेतला जातो — संगणक विज्ञान आणि अभियांत्रिकी विभागात आणि Rajendra Mishra School of Engineering Entrepreneurship मध्ये Prof. Priyadarshi Patnaik यांनी दिलेल्या व्याख्यानांच्या माध्यमातून. आतापर्यंतचे संकेत विकास आयुक्त (हस्तकला) कार्यालयाच्या 25 डिझाइन-कार्यशाळा अहवालांमधून आणि कल डॅशबोर्ड असलेल्या 3डी दालन-सह-बाजारपेठेतून मिळाले आहेत; यानंतर याच कार्यालयाकडून डिझाइनर आणि भागीदार संस्थांचा डेटा येईल.",
-    ne: "अब बजारको अन्वेषण तीनवटै कार्यधाराबाट सँगै गरिन्छ — कम्प्युटर विज्ञान तथा इन्जिनियरिङ विभाग र Rajendra Mishra School of Engineering Entrepreneurship मा Prof. Priyadarshi Patnaik का व्याख्यानहरूमार्फत। अहिलेसम्मका सङ्केतहरू विकास आयुक्त (हस्तकला) कार्यालयका 25 डिजाइन-कार्यशाला प्रतिवेदनबाट र प्रवृत्ति ड्यासबोर्ड भएको 3डी ग्यालरी तथा बजारस्थलबाट आएका हुन्; अब सोही कार्यालयबाट डिजाइनर र साझेदारहरूको डेटा आउनेछ।",
-    or: "ବର୍ତ୍ତମାନ ତିନୋଟି ଯାକ କାର୍ଯ୍ୟଧାରା ମିଳିତ ଭାବରେ ବଜାରର ଅନୁସନ୍ଧାନ କରନ୍ତି, କମ୍ପ୍ୟୁଟର ବିଜ୍ଞାନ ଓ ଯାନ୍ତ୍ରିକୀ ବିଭାଗରେ ଏବଂ Rajendra Mishra School of Engineering Entrepreneurship-ରେ Prof. Priyadarshi Patnaik-ଙ୍କ ବକ୍ତୃତା ମାଧ୍ୟମରେ। ଏପର୍ଯ୍ୟନ୍ତ ସଙ୍କେତଗୁଡ଼ିକ ଉନ୍ନୟନ କମିଶନର (ହସ୍ତଶିଳ୍ପ)ଙ୍କ କାର୍ଯ୍ୟାଳୟର 25ଟି ଡିଜାଇନ୍-କର୍ମଶାଳା ପ୍ରତିବେଦନରୁ ଏବଂ ପ୍ରବଣତା ଡ୍ୟାସବୋର୍ଡ ଥିବା 3ଡି ଗ୍ୟାଲେରୀ-ତଥା-ବଜାରରୁ ଆସିଛି; ଏହା ପରେ ସେହି କାର୍ଯ୍ୟାଳୟରୁ ଡିଜାଇନର ଏବଂ ସହଯୋଗୀଙ୍କ ତଥ୍ୟ ଆସିବ।",
-    pa: "ਹੁਣ ਤਿੰਨਾਂ ਕਾਰਜ-ਧਾਰਾਵਾਂ ਤੋਂ ਮਿਲ ਕੇ ਬਾਜ਼ਾਰ ਦੀ ਪੜਚੋਲ ਕੀਤੀ ਜਾਂਦੀ ਹੈ — ਕੰਪਿਊਟਰ ਸਾਇੰਸ ਅਤੇ ਇੰਜੀਨੀਅਰਿੰਗ ਵਿਭਾਗ ਵਿੱਚ ਅਤੇ Rajendra Mishra School of Engineering Entrepreneurship ਵਿੱਚ Prof. Priyadarshi Patnaik ਦੇ ਭਾਸ਼ਣਾਂ ਰਾਹੀਂ। ਹੁਣ ਤੱਕ ਦੇ ਸੰਕੇਤ ਵਿਕਾਸ ਕਮਿਸ਼ਨਰ (ਹਸਤਸ਼ਿਲਪ) ਦਫ਼ਤਰ ਦੀਆਂ 25 ਡਿਜ਼ਾਈਨ-ਵਰਕਸ਼ਾਪ ਰਿਪੋਰਟਾਂ ਤੋਂ ਅਤੇ ਰੁਝਾਨ ਡੈਸ਼ਬੋਰਡ ਵਾਲੀ 3ਡੀ ਗੈਲਰੀ-ਕਮ-ਬਾਜ਼ਾਰ ਤੋਂ ਮਿਲੇ ਹਨ; ਅੱਗੇ ਇਸੇ ਦਫ਼ਤਰ ਤੋਂ ਡਿਜ਼ਾਈਨਰਾਂ ਅਤੇ ਭਾਈਵਾਲਾਂ ਦਾ ਡਾਟਾ ਆਵੇਗਾ।",
-    sa: "अधुना तिसृभिः अपि कार्यधाराभिः मिलित्वा विपणिः अन्विष्यते — सङ्गणकविज्ञान-अभियान्त्रिकी-विभागे Rajendra Mishra School of Engineering Entrepreneurship इत्यत्र च Prof. Priyadarshi Patnaik इत्यस्य व्याख्यानैः। अद्यावधि सङ्केताः विकास-आयुक्त (हस्तशिल्प) कार्यालयस्य 25 डिजाइन-कार्यशाला-प्रतिवेदनेभ्यः, प्रवृत्ति-सूचनाफलकयुक्तात् 3डी-चित्रवीथिका-सह-विपणिस्थानात् च आगताः; अग्रे तस्मात् एव कार्यालयात् डिजाइनकाराणां सहयोगि-संस्थानां च दत्तांशः आगमिष्यति।",
-    sd: "هاڻي بازار جي ڇنڊڇاڻ ڪم جي ٽنهي سلسلن کان گڏجي ڪئي وڃي ٿي، ڪمپيوٽر سائنس ۽ انجنيئرنگ جي شعبي ۾ ۽ Rajendra Mishra School of Engineering Entrepreneurship ۾ Prof. Priyadarshi Patnaik جي تقريرن وسيلي. اڃا تائين اشارا ترقياتي ڪمشنر (دستڪاري) جي دفتر جي 25 ڊيزائن ورڪشاپن جي رپورٽن مان ۽ رجحان جي ڊيش بورڊ واري 3ڊي گيلري مان مليا آهن، جيڪا بازار به آهي؛ اڳتي ان ئي دفتر مان ڊيزائنرن ۽ ڀائيوارن جي ڊيٽا ايندي.",
-    ta: "கணினி அறிவியல் மற்றும் பொறியியல் துறையிலும் Rajendra Mishra School of Engineering Entrepreneurship பள்ளியிலும் பேராசிரியர் Priyadarshi Patnaik ஆற்றிய உரைகள் வழியாக, இப்போது மூன்று பணிப் பிரிவுகளும் இணைந்து சந்தையை ஆராய்கின்றன. இதுவரையிலான சமிக்ஞைகள், வளர்ச்சி ஆணையர் (கைவினைப் பொருட்கள்) அலுவலகத்தின் 25 வடிவமைப்புப் பயிலரங்கு அறிக்கைகளிலிருந்தும், போக்குத் தகவல் பலகையுடன் கூடிய 3டி காட்சியகம்-சந்தையிடத்திலிருந்தும் வருகின்றன; அடுத்து, அதே அலுவலகத்திடமிருந்து வடிவமைப்பாளர், கூட்டாளர் தரவு வர உள்ளது.",
-    te: "ఇప్పుడు మూడు కార్యక్షేత్రాలూ కలిసి మార్కెట్‌ను పరిశీలిస్తున్నాయి — కంప్యూటర్ సైన్స్ మరియు ఇంజినీరింగ్ విభాగంలో, Rajendra Mishra School of Engineering Entrepreneurship సంస్థలో Prof. Priyadarshi Patnaik ఇచ్చిన ప్రసంగాల ద్వారా. ఇప్పటివరకు వచ్చిన సంకేతాలు డెవలప్‌మెంట్ కమిషనర్ (హస్తకళలు) కార్యాలయానికి చెందిన 25 డిజైన్ కార్యశాలల నివేదికల నుండి, ధోరణుల డ్యాష్‌బోర్డ్‌తో కూడిన 3డీ గ్యాలరీ మరియు విక్రయ వేదిక నుండి వచ్చాయి; తదుపరి అదే కార్యాలయం నుండి డిజైనర్ల, భాగస్వామ్య సంస్థల డేటా వస్తుంది.",
-    ur: "اب کام کے تینوں دھارے مل کر بازار کا جائزہ لیتے ہیں، شعبہ کمپیوٹر سائنس و انجینئرنگ اور Rajendra Mishra School of Engineering Entrepreneurship میں Prof. Priyadarshi Patnaik کے خطابات کے ذریعے۔ اب تک کے اشارے دفتر ترقیاتی کمشنر (دستکاری) کی ڈیزائن ورکشاپس کی 25 رپورٹوں سے اور رجحانات کے ڈیش بورڈ والی 3ڈی گیلری سے ملے ہیں، جو بازار بھی ہے؛ اس کے بعد اسی دفتر سے ڈیزائنروں اور شراکت دار اداروں کا ڈیٹا آئے گا۔"
-  },
   "Process documentation of five stone traditions": {
     as: "শিলৰ কাৰুশিল্পৰ পাঁচটা পৰম্পৰাৰ প্ৰক্ৰিয়াৰ নথিভুক্তকৰণ",
+    brx: "अन्थाइनि मोनबा दोरोङारि सिल्पनि मावनायनि राहा रेबगान्थि खालामनाय",
     doi: "पंज पत्थर परंपराएं दा प्रक्रिया प्रलेखन",
     gu: "પથ્થર હસ્તકલાની પાંચ પરંપરાઓનું પ્રક્રિયા દસ્તાવેજીકરણ",
     kn: "ಕಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಯ ಐದು ಸಂಪ್ರದಾಯಗಳ ಪ್ರಕ್ರಿಯೆ ದಾಖಲೀಕರಣ",
@@ -10211,6 +10473,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Five stone traditions recorded step by step, from the block to the finished piece.": {
     as: "শিলৰ কাৰুশিল্পৰ পাঁচটা পৰম্পৰা, পৰ্যায়ক্ৰমে নথিভুক্ত — শিলৰ খণ্ডৰ পৰা সম্পূৰ্ণ শিল্পকৰ্মলৈকে।",
+    brx: "अन्थाइनि मोनबा दोरोङारि सिल्पखौ आगान आगानै रेबगान्थि खालामनाय, अन्थाइनि ब्लकनिफ्राय जोबनाय मुवासिम।",
     doi: "पंज पत्थर परंपरां, कदम-दर-कदम दर्ज — पत्थर दे खंड थमां लेइयै त्यार कृति तगर।",
     gu: "પથ્થર હસ્તકલાની પાંચ પરંપરાઓ, પથ્થરના ખંડથી તૈયાર કૃતિ સુધી, પગલે પગલે નોંધાયેલી.",
     kn: "ಹಂತ ಹಂತವಾಗಿ ದಾಖಲಿಸಲಾದ ಕಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಯ ಐದು ಸಂಪ್ರದಾಯಗಳು — ಶಿಲಾಖಂಡದಿಂದ ಸಿದ್ಧಗೊಂಡ ಕೃತಿಯವರೆಗೆ.",
@@ -10230,6 +10493,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Workshop 4 on stone crafts was written up as one process document for each tradition: its artisans, the stone and its source, the tools, and the making process step by step with photographs. It covers Agra pachchikari (marble inlay), Mysuru stone carving, Odisha stone carving, Mahabalipuram stone sculpture and Varanasi soft-stone jali, whose undercut elephant is carved inside a lattice from a single block. The workshop's records are being added to the Field Repository.": {
     as: "শিলৰ কাৰুশিল্পৰ ওপৰত কৰ্মশালা 4-ৰ বিৱৰণ প্ৰতিটো পৰম্পৰাৰ বাবে একোখনকৈ প্ৰক্ৰিয়া-নথি হিচাপে লিখা হৈছে: তাৰ শিল্পী, শিল আৰু তাৰ উৎস, সঁজুলি, আৰু আলোকচিত্ৰসহ পৰ্যায়ক্ৰমে নিৰ্মাণ-প্ৰক্ৰিয়া। ইয়াত আছে আগ্ৰাৰ পচ্চীকাৰী (মাৰ্বলৰ জৰোৱা কাম), মহীশূৰৰ শিল খোদাই, ওড়িষাৰ শিল খোদাই, মহাবলীপুৰমৰ শিলৰ ভাস্কৰ্য আৰু বাৰাণসীৰ কোমল শিলৰ জালি, য’ত একেটা খণ্ডৰ পৰা জালিৰ ভিতৰত চাৰিওফালৰ পৰা কাটি পৃথক কৰা এটা হাতী খোদাই কৰা হয়। কৰ্মশালাৰ অভিলেখসমূহ ক্ষেত্ৰ-অভিলেখৰ ভঁৰালত যোগ কৰি থকা হৈছে।",
+    brx: "अन्थाइनि सिल्पनि सायाव वर्कशप 4 खौ मोनफ्रोम दोरोङारि सिल्पनि थाखाय मावनायनि राहानि मोनसे दलिलारि खाख्रि महरै लिरनाय जाबाय: बेनि सिल्पगिरिफोर, अन्थाइ आरो बेनि फुंखा, आइजें-आइला, आरो सावगारिजों लोगोसे आगान आगानै बानायनायनि राहा। बेयाव दं आग्रानि पच्चिकारि (मार्बलआव इनले), मैसुरुनि अन्थाइ खोदायनाय, अड़िशानि अन्थाइ खोदायनाय, महाबलिपुरमनि अन्थाइ मुर्ति खोदायनाय आरो वाराणसिनि गुरै अन्थाइनि जालि, जेराव मोनसेल’ ब्लकनिफ्राय जालिनि सिङाव गासै फारसेनिफ्राय आलादा खोदायनाय (undercut) मोनसे मैदेर खोदायजायो। वर्कशपनि रेबगान्थिफोरखौ थिलि-रेबगान्थि दोनथुमग्रायाव दाजाबगासिनो दं।",
     doi: "पत्थर शिल्प पर कार्यशाला 4 दा ब्यौरा हर परंपरा लेई इक प्रक्रिया-दस्तावेज दे रूप च लिखेआ गेआ: उसदे कारीगर, पत्थर ते उसदा स्रोत, औजार, ते फोटुएं समेत कदम-दर-कदम बनाने दी प्रक्रिया। इस च आगरा दी पच्चीकारी (संगमरमर जड़ाई), मैसूरु दी पत्थर पर नक्काशी, ओडिशा दी पत्थर पर नक्काशी, महाबलीपुरम दी पत्थर मूर्तिकला ते वाराणसी दी नरम-पत्थर जाली शामल न, जिस च इक्कै पत्थर-खंड थमां, जाली दे अंदर, चौनें पासेआ बक्ख कट्टेआ गेदा हाथी घड़ेआ जंदा ऐ। कार्यशाला दे रिकार्ड खेत्तर-रिकार्ड भंडार च जोड़े जा करदे न।",
     gu: "પથ્થર હસ્તકલાઓ પરની કાર્યશાળા 4નો અહેવાલ દરેક પરંપરા માટે એક પ્રક્રિયા-દસ્તાવેજ તરીકે લખવામાં આવ્યો: તેના કારીગરો, પથ્થર અને તેનો સ્રોત, સાધનો, અને તસવીરો સાથે પગલે પગલે નિર્માણ-પ્રક્રિયા. તેમાં આગ્રાની પચ્ચીકારી (આરસ જડતરકામ), મૈસૂરુની પથ્થર પર કોતરણી, ઓડિશાની પથ્થર પર કોતરણી, મહાબલીપુરમનું પથ્થર શિલ્પ અને વારાણસીની નરમ-પથ્થર જાળીનો સમાવેશ થાય છે, જેનો ચારે બાજુથી છૂટો કોતરેલો હાથી એક જ ખંડમાંથી જાળીની અંદર કોતરવામાં આવે છે. કાર્યશાળાના અભિલેખો ક્ષેત્ર-અભિલેખ ભંડારમાં ઉમેરવામાં આવી રહ્યા છે.",
     kn: "ಕಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಗಳ ಕುರಿತ ಕಾರ್ಯಾಗಾರ 4ರ ವರದಿಯನ್ನು ಪ್ರತಿಯೊಂದು ಸಂಪ್ರದಾಯಕ್ಕೂ ಒಂದು ಪ್ರಕ್ರಿಯೆ ದಸ್ತಾವೇಜಾಗಿ ಬರೆಯಲಾಯಿತು: ಅದರ ಕುಶಲಕರ್ಮಿಗಳು, ಕಲ್ಲು ಮತ್ತು ಅದರ ಮೂಲ, ಉಪಕರಣಗಳು, ಹಾಗೂ ಛಾಯಾಚಿತ್ರಗಳ ಸಹಿತ ಹಂತ ಹಂತದ ತಯಾರಿಕಾ ಪ್ರಕ್ರಿಯೆ. ಇದು ಆಗ್ರಾದ ಪಚ್ಚೀಕಾರಿ (ಅಮೃತಶಿಲೆಯ ಜಡಿತ ಕೆಲಸ), ಮೈಸೂರಿನ ಕಲ್ಲಿನ ಕೆತ್ತನೆ, ಒಡಿಶಾದ ಕಲ್ಲಿನ ಕೆತ್ತನೆ, ಮಹಾಬಲಿಪುರಂನ ಕಲ್ಲಿನ ಶಿಲ್ಪಕಲೆ ಮತ್ತು ವಾರಾಣಸಿಯ ಮೃದು ಕಲ್ಲಿನ ಜಾಲರಿ ಕೆಲಸವನ್ನು ಒಳಗೊಂಡಿದೆ; ವಾರಾಣಸಿಯ ಈ ಕೆಲಸದಲ್ಲಿ, ಸುತ್ತಲೂ ಕೊರೆದು ಪ್ರತ್ಯೇಕಿಸಿದ ಆನೆಯನ್ನು ಒಂದೇ ಶಿಲಾಖಂಡದಿಂದ ಜಾಲರಿಯೊಳಗೆ ಕೆತ್ತಲಾಗುತ್ತದೆ. ಕಾರ್ಯಾಗಾರದ ದಾಖಲೆಗಳನ್ನು ಕ್ಷೇತ್ರ ಭಂಡಾರಕ್ಕೆ ಸೇರಿಸಲಾಗುತ್ತಿದೆ.",
@@ -10249,6 +10513,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Field Repository (Shilpa Sangraha)": {
     as: "ক্ষেত্ৰ-অভিলেখৰ ভঁৰাল (Shilpa Sangraha)",
+    brx: "थिलि-रेबगान्थि दोनथुमग्रा (Shilpa Sangraha)",
     doi: "खेत्तर-रिकार्ड भंडार (Shilpa Sangraha)",
     gu: "ક્ષેત્ર-અભિલેખ ભંડાર (Shilpa Sangraha)",
     kn: "ಕ್ಷೇತ್ರ ಭಂಡಾರ (Shilpa Sangraha)",
@@ -10268,6 +10533,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The Centre's field records of artisans, their products, tools and voices, on the web and Android.": {
     as: "শিল্পী, তেওঁলোকৰ উৎপাদিত সামগ্ৰী, সঁজুলি আৰু কণ্ঠস্বৰক লৈ কেন্দ্ৰৰ ক্ষেত্ৰ-অভিলেখ, ৱেবত আৰু এণ্ড্ৰইডত।",
+    brx: "सिल्पगिरि, बिसोरनि बानायनाय मुवा, आइजें-आइला आरो बिसोरनि गारांनि मिरुनि थिलि-रेबगान्थिफोर, वेब आरो एनड्रयडआव।",
     doi: "कारीगरें, उंदे उत्पादें, औजारें ते अवाजें दे केंदर दे खेत्तर-रिकार्ड, वैब ते ऐंड्रॉयड पर।",
     gu: "કારીગરો, તેમનાં ઉત્પાદનો, સાધનો અને અવાજોના કેન્દ્રના ક્ષેત્ર-અભિલેખો, વેબ અને એન્ડ્રોઇડ પર.",
     kn: "ಕುಶಲಕರ್ಮಿಗಳು, ಅವರ ಉತ್ಪನ್ನಗಳು, ಉಪಕರಣಗಳು ಮತ್ತು ಧ್ವನಿಗಳ ಕುರಿತ ಕೇಂದ್ರದ ಕ್ಷೇತ್ರ ದಾಖಲೆಗಳು, ವೆಬ್ ಮತ್ತು ಆಂಡ್ರಾಯ್ಡ್‌ನಲ್ಲಿ.",
@@ -10287,6 +10553,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The Field Repository holds what the Centre's teams record in the field: artisans, their products and tools, interview transcripts and craft images. Its records are cleaned up with every change undoable, and its field voices reach Kala Vigyan only after contact and ID details are removed, with publication consent recorded. Workshop 4's records are being added to it.": {
     as: "কেন্দ্ৰৰ দলসমূহে ক্ষেত্ৰত যি নথিভুক্ত কৰে, সেয়া ক্ষেত্ৰ-অভিলেখৰ ভঁৰালত থাকে: শিল্পী, তেওঁলোকৰ উৎপাদিত সামগ্ৰী আৰু সঁজুলি, সাক্ষাৎকাৰৰ প্ৰতিলিপি আৰু কাৰুশিল্পৰ ছবি। ইয়াৰ অভিলেখসমূহ এনেদৰে পৰিমাৰ্জন কৰা হয় যাতে প্ৰতিটো সলনি ঘূৰাই নিব পাৰি, আৰু ক্ষেত্ৰৰ পৰা অনা ইয়াৰ কণ্ঠস্বৰসমূহ যোগাযোগ আৰু পৰিচয়পত্ৰৰ বিৱৰণ আঁতৰোৱাৰ পিছতহে, প্ৰকাশৰ সন্মতি নথিভুক্ত কৰি, Kala Vigyan-লৈ যায়। কৰ্মশালা 4-ৰ অভিলেখসমূহ ইয়াত যোগ কৰি থকা হৈছে।",
+    brx: "मिरुनि हान्जाफोरा थिलियाव रेबगान्थि खालामनायखौ थिलि-रेबगान्थि दोनथुमग्राआ दोनो: सिल्पगिरि, बिसोरनि बानायनाय मुवा आरो आइजें-आइला, मोगामोगिनि लिरनाय बाथ्रा आरो सिल्पनि सावगारिफोर। बेनि रेबगान्थिफोरखौ मोनफ्रोम सोलायनायखौ फिन लाफिननो हानाय राहाय मोजां खालामनाय जायो, आरो बेनि थिलिनि गारांफोरा फोनांजाब आरो आइडिनि गुदि-खिथा बोखारनायनि उनाव आरो दिहुन्नायनि रादाइ रेबगान्थि खालामनायनि उनावसो Kala Vigyan आव थांफोयो। वर्कशप 4 नि रेबगान्थिफोरखौ बेयाव दाजाबगासिनो दं।",
     doi: "खेत्तर-रिकार्ड भंडार च ओह् सब किश रौंह्दा ऐ जेह्ड़ा केंदर दियां टीमां खेत्तर च दर्ज करदियां न: कारीगर, उंदे उत्पाद ते औजार, इंटरव्यूएं दी लिखत ते शिल्प दे चित्र। इसदे रिकार्डें दी सफाई इस चाल्ली कीती जंदी ऐ जे हर तब्दीली बापस लेई जाई सकै, ते खेत्तर थमां किट्ठियां कीतियां गेदियां इसदियां अवाजां Kala Vigyan तगर तां गै पुजदियां न जदूं राबते ते आईडी दा ब्यौरा हटाई दित्ता जंदा ऐ ते प्रकाशन लेई सैह्‌मती दर्ज होई जंदी ऐ। कार्यशाला 4 दे रिकार्ड इस च जोड़े जा करदे न।",
     gu: "ક્ષેત્ર-અભિલેખ ભંડારમાં કેન્દ્રની ટીમો ક્ષેત્રમાં જે નોંધે છે તે રહે છે: કારીગરો, તેમનાં ઉત્પાદનો અને સાધનો, મુલાકાતોના લેખિત પાઠ અને હસ્તકલાનાં ચિત્રો. તેના અભિલેખો એ રીતે સાફ કરવામાં આવે છે કે દરેક ફેરફાર પાછો વાળી શકાય, અને તેના ક્ષેત્રના અવાજો સંપર્ક અને આઈડીની વિગતો દૂર કર્યા પછી જ, પ્રકાશનની સંમતિ નોંધીને, Kala Vigyan સુધી પહોંચે છે. કાર્યશાળા 4ના અભિલેખો તેમાં ઉમેરવામાં આવી રહ્યા છે.",
     kn: "ಕೇಂದ್ರದ ತಂಡಗಳು ಕ್ಷೇತ್ರದಲ್ಲಿ ದಾಖಲಿಸುವುದೆಲ್ಲವೂ ಕ್ಷೇತ್ರ ಭಂಡಾರದಲ್ಲಿದೆ: ಕುಶಲಕರ್ಮಿಗಳು, ಅವರ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಉಪಕರಣಗಳು, ಸಂದರ್ಶನಗಳ ಲಿಖಿತ ಪ್ರತಿಗಳು ಮತ್ತು ಕರಕುಶಲ ಚಿತ್ರಗಳು. ಇದರ ದಾಖಲೆಗಳನ್ನು, ಪ್ರತಿಯೊಂದು ಬದಲಾವಣೆಯನ್ನೂ ಹಿಂತೆಗೆಯಲು ಸಾಧ್ಯವಾಗುವಂತೆ ಸ್ವಚ್ಛಗೊಳಿಸಲಾಗುತ್ತದೆ; ಇದರ ಕ್ಷೇತ್ರ ಧ್ವನಿಗಳು Kala Vigyan ಜಾಲತಾಣವನ್ನು ತಲುಪುವುದು ಸಂಪರ್ಕ ಮತ್ತು ಐಡಿ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಿದ ನಂತರ ಹಾಗೂ ಪ್ರಕಟಣೆಯ ಸಮ್ಮತಿಯನ್ನು ದಾಖಲಿಸಿದ ನಂತರ ಮಾತ್ರ. ಕಾರ್ಯಾಗಾರ 4ರ ದಾಖಲೆಗಳನ್ನು ಇದಕ್ಕೆ ಸೇರಿಸಲಾಗುತ್ತಿದೆ.",
@@ -10306,6 +10573,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Design Repository (Shilpa Sutra)": {
     as: "ডিজাইন ভঁৰাল (Shilpa Sutra)",
+    brx: "डिजाइन दोनथुमग्रा (Shilpa Sutra)",
     doi: "डिजाइन भंडार (Shilpa Sutra)",
     gu: "ડિઝાઇન ભંડાર (Shilpa Sutra)",
     kn: "ವಿನ್ಯಾಸ ಭಂಡಾರ (Shilpa Sutra)",
@@ -10325,6 +10593,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A design workflow and repository for DCH's empanelled designers, with the ministry dashboard.": {
     as: "উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়ৰ তালিকাভুক্ত ডিজাইনাৰসকলৰ বাবে এটা ডিজাইন-কৰ্মপ্ৰবাহ আৰু ভঁৰাল, মন্ত্ৰালয়ৰ ডেশ্বব’ৰ্ডসহ।",
+    brx: "जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’नि फारियाव थानाय डिजाइनगिरिफोरनि थाखाय मोनसे डिजाइन हाबा मावनायनि राहा आरो दोनथुमग्रा, बिफाननि डेसबर्डजों लोगोसे।",
     doi: "विकास आयुक्त (हस्तशिल्प) दे दफ्तर दे सूचीबद्ध डिजाइनरें लेई इक डिजाइन कार्यप्रवाह ते भंडार, मंत्रालय डैशबोर्ड समेत।",
     gu: "ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીના પેનલમાં સમાવિષ્ટ ડિઝાઇનરો માટે એક ડિઝાઇન કાર્યપ્રવાહ અને ભંડાર, મંત્રાલયના ડેશબોર્ડ સાથે.",
     kn: "ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರ (ಕರಕುಶಲ ವಸ್ತುಗಳು) ಕಚೇರಿಯ ಪಟ್ಟಿಗೆ ಸೇರಿಸಲಾದ ವಿನ್ಯಾಸಕಾರರಿಗಾಗಿ ಒಂದು ವಿನ್ಯಾಸ ಕಾರ್ಯಪ್ರವಾಹ ಮತ್ತು ಭಂಡಾರ, ಸಚಿವಾಲಯದ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಸಹಿತ.",
@@ -10344,6 +10613,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Shilpa Sutra is built for DCH's 400+ empanelled designers: a ready workshop workflow, the design repository, trend signals and style validation, with structured design and market records for DCH and the Centre from every design workshop, and the ministry dashboard. App updates are checked before install, another person's dataset can be downloaded only with a grant, and local data is cleared at sign-out.": {
     as: "Shilpa Sutra উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়ৰ 400+ তালিকাভুক্ত ডিজাইনাৰৰ বাবে নিৰ্মাণ কৰা হৈছে: সাজু কৰ্মশালা-কৰ্মপ্ৰবাহ, ডিজাইন ভঁৰাল, প্ৰৱণতাৰ সংকেত আৰু শৈলীৰ সত্যাপন; লগতে প্ৰতিখন ডিজাইন-কৰ্মশালাৰ পৰা কাৰ্যালয় আৰু কেন্দ্ৰৰ বাবে সুগঠিত ডিজাইন আৰু বজাৰৰ অভিলেখ, আৰু মন্ত্ৰালয়ৰ ডেশ্বব’ৰ্ড। এপৰ আপডেট ইনষ্টল কৰাৰ আগতে পৰীক্ষা কৰা হয়, আন কোনো ব্যক্তিৰ ডেটাছেট কেৱল অনুমতি পালেহে ডাউনলোড কৰিব পাৰি, আৰু ছাইন আউট কৰিলে স্থানীয় তথ্য মচি পেলোৱা হয়।",
+    brx: "Shilpa Sutra खौ जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’नि फारियाव थानाय 400+ डिजाइनगिरिनि थाखाय बानायनाय: थियारि वर्कशप हाबा मावनायनि राहा, डिजाइन दोनथुमग्रा, ट्रेन्डनि इसारा आरो आदब थार नामा नायफिननाय, मोनफ्रोम डिजाइन वर्कशपनिफ्राय बे मावख’ आरो मिरुनि थाखाय लाहार-फाहार गोनां डिजाइन आरो हाथाइनि रेबगान्थिजों लोगोसे, आरो बिफाननि डेसबर्ड। एपनि आपडेटफोरखौ इन्सटल खालामनायनि सिगां नायफिनजायो, गुबुन सुबुंनि डेटासेटखौ गनायथि मोननायनि उनावसो डाउनलोड खालामनो हायो, आरो साइन आउट खालामब्ला डिभाइसआव थानाय डेटाखौ बोखारजायो।",
     doi: "Shilpa Sutra विकास आयुक्त (हस्तशिल्प) दे दफ्तर दे 400+ सूचीबद्ध डिजाइनरें लेई बनाया गेदा ऐ: त्यार कार्यशाला कार्यप्रवाह, डिजाइन भंडार, रुझान दे संकेत ते शैली सत्यापन, कन्नै गै हर डिजाइन कार्यशाला थमां इस दफ्तर ते केंदर लेई ढांचाबद्ध डिजाइन ते बजार रिकार्ड, ते मंत्रालय डैशबोर्ड। ऐप दे अपडेट इंस्टाल कोला पैह्लें जांचे जंदे न, कुसै होर माह्नू दा डेटासेट सिर्फ इजाजत मिलने पर गै डाउनलोड कीता जाई सकदा ऐ, ते साइन आउट करने पर डिवाइस पर रक्खेआ डेटा मटाई दित्ता जंदा ऐ।",
     gu: "Shilpa Sutra ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીના પેનલમાં સમાવિષ્ટ 400+ ડિઝાઇનરો માટે બનાવાયું છે: તૈયાર કાર્યશાળા કાર્યપ્રવાહ, ડિઝાઇન ભંડાર, વલણના સંકેતો અને શૈલીની ચકાસણી, સાથે દરેક ડિઝાઇન કાર્યશાળામાંથી આ કચેરી અને કેન્દ્ર માટે માળખાગત ડિઝાઇન અને બજાર અભિલેખો, અને મંત્રાલયનું ડેશબોર્ડ. એપનાં અપડેટ ઇન્સ્ટોલ પહેલાં ચકાસવામાં આવે છે, બીજી વ્યક્તિનો ડેટાસેટ ફક્ત પરવાનગી મળ્યે જ ડાઉનલોડ કરી શકાય છે, અને સાઇન આઉટ વખતે સ્થાનિક ડેટા સાફ કરવામાં આવે છે.",
     kn: "Shilpa Sutra ವೇದಿಕೆಯನ್ನು ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರ (ಕರಕುಶಲ ವಸ್ತುಗಳು) ಕಚೇರಿಯ ಪಟ್ಟಿಗೆ ಸೇರಿಸಲಾದ 400+ ವಿನ್ಯಾಸಕಾರರಿಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ: ಸಿದ್ಧವಾದ ಕಾರ್ಯಾಗಾರ ಕಾರ್ಯಪ್ರವಾಹ, ವಿನ್ಯಾಸ ಭಂಡಾರ, ಪ್ರವೃತ್ತಿ ಸಂಕೇತಗಳು ಮತ್ತು ಶೈಲಿ ಪರಿಶೀಲನೆ; ಜೊತೆಗೆ ಪ್ರತಿಯೊಂದು ವಿನ್ಯಾಸ ಕಾರ್ಯಾಗಾರದಿಂದ ಆ ಕಚೇರಿಗೆ ಮತ್ತು ಕೇಂದ್ರಕ್ಕೆ ವ್ಯವಸ್ಥಿತ ವಿನ್ಯಾಸ ಮತ್ತು ಮಾರುಕಟ್ಟೆ ದಾಖಲೆಗಳು, ಹಾಗೂ ಸಚಿವಾಲಯದ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್. ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ, ಬೇರೊಬ್ಬರ ದತ್ತಾಂಶ ಸಂಚಯವನ್ನು ಅನುಮತಿ ದೊರೆತರೆ ಮಾತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು, ಮತ್ತು ಸೈನ್ ಔಟ್ ಮಾಡಿದಾಗ ಸ್ಥಳೀಯ ದತ್ತಾಂಶವನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ.",
@@ -10363,6 +10633,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "QalaConnect": {
     as: "QalaConnect",
+    brx: "QalaConnect",
     doi: "QalaConnect",
     gu: "QalaConnect",
     kn: "QalaConnect",
@@ -10382,6 +10653,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Questions about Indian craft, answered from a shared library of reports and surveys.": {
     as: "ভাৰতীয় কাৰুশিল্প বিষয়ক প্ৰশ্নৰ উত্তৰ, প্ৰতিবেদন আৰু সমীক্ষাৰ এটা যুটীয়া পুথিভঁৰালৰ পৰা।",
+    brx: "फोरमायथि आरो सार्भेनि लोगोसे बाहायनाय मोनसे लाइब्रेरिनिफ्राय फिननाय होनाय, भारतारि सिल्पनि सोमोन्दै सोंथिफोर।",
     doi: "भारती शिल्प बारै सवाल, रपोटें ते सर्वेक्षणें दी इक सांझी लाइब्रेरी थमां जवाब दित्ते गेदे।",
     gu: "ભારતીય હસ્તકલા વિશેના પ્રશ્નોના જવાબ, અહેવાલો અને સર્વેક્ષણોના એક સહિયારા પુસ્તકાલયમાંથી.",
     kn: "ಭಾರತೀಯ ಕರಕುಶಲ ಕಲೆಯ ಕುರಿತ ಪ್ರಶ್ನೆಗಳಿಗೆ, ವರದಿಗಳು ಮತ್ತು ಸಮೀಕ್ಷೆಗಳ ಹಂಚಿಕೊಂಡ ಗ್ರಂಥಾಲಯದಿಂದ ಉತ್ತರಗಳು.",
@@ -10401,6 +10673,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "QalaConnect answers questions about Indian craft from a shared library of workshop reports, design documents and market surveys, and shows images from the source pages. The library holds 16 documents, split into 598 passages with 962 images, with scanned pages read by OCR. On 20 December it moved from a laptop to the web as a live prototype.": {
     as: "QalaConnect-এ কৰ্মশালাৰ প্ৰতিবেদন, ডিজাইন-নথি আৰু বজাৰ-সমীক্ষাৰ এটা যুটীয়া পুথিভঁৰালৰ পৰা ভাৰতীয় কাৰুশিল্প বিষয়ক প্ৰশ্নৰ উত্তৰ দিয়ে, আৰু উৎসৰ পৃষ্ঠাৰ ছবিও দেখুৱায়। পুথিভঁৰালটোত 16খন নথি আছে, যিবোৰ 598টা অংশত ভগোৱা হৈছে, লগতে 962খন ছবি; স্কেন কৰা পৃষ্ঠাসমূহ অ’ চি আৰৰ সহায়ত পঢ়া হৈছে। 20 ডিচেম্বৰত ই লেপটপৰ পৰা ৱেবলৈ উঠি আহে, এটা চালু প্ৰ’ট’টাইপ হিচাপে।",
+    brx: "QalaConnect आ वर्कशपनि फोरमायथि, डिजाइननि दलिलारि खाख्रि आरो हाथाइनि सार्भेफोरनि लोगोसे बाहायनाय मोनसे लाइब्रेरिनिफ्राय भारतारि सिल्पनि सोमोन्दै सोंथिफोरनि फिननाय होयो, आरो फुंखा बिलाइफोरनिफ्राय सावगारिफोरबो दिन्थियो। लाइब्रेरियाव 16 दलिलारि खाख्रि दं, बेफोरखौ 962 सावगारिजों लोगोसे 598 खोन्दोआव राननाय जादों, आरो स्केन खालामनाय बिलाइफोरखौ ओसिआरजों फरायनाय जादों। 20 डिसेम्बरआव बेयो लेपटपनिफ्राय वेबआव खामानि मावग्रा मोनसे प्रटटाइप महरै थांबाय।",
     doi: "QalaConnect कार्यशाला रपोटें, डिजाइन दस्तावेजें ते बजार सर्वेक्षणें दी इक सांझी लाइब्रेरी थमां भारती शिल्प बारै सवालें दे जवाब दिंदा ऐ, ते स्रोत सफें दे चित्र बी दसदा ऐ। लाइब्रेरी च 16 दस्तावेज न, जेह्ड़े 598 अंशें च बंडे गेदे न ते जिंदे च 962 चित्र न; स्कैन कीते गेदे सफे ओसीआर कन्नै पढ़े गेदे न। 20 दिसंबर गी एह् लैपटॉप थमां वैब पर इक चालू प्रोटोटाइप दे रूप च आई गेआ।",
     gu: "QalaConnect કાર્યશાળાના અહેવાલો, ડિઝાઇન દસ્તાવેજો અને બજાર સર્વેક્ષણોના એક સહિયારા પુસ્તકાલયમાંથી ભારતીય હસ્તકલા વિશેના પ્રશ્નોના જવાબ આપે છે, અને સ્રોત પૃષ્ઠોનાં ચિત્રો બતાવે છે. પુસ્તકાલયમાં 16 દસ્તાવેજો છે, જે 962 ચિત્રો સાથે 598 અંશોમાં વહેંચાયેલા છે, અને સ્કેન કરેલાં પૃષ્ઠો ઓસીઆર દ્વારા વાંચવામાં આવ્યાં છે. 20 ડિસેમ્બરે તે લેપટોપ પરથી વેબ પર એક ચાલુ પ્રોટોટાઇપ તરીકે આવ્યું.",
     kn: "QalaConnect ವೇದಿಕೆಯು ಕಾರ್ಯಾಗಾರ ವರದಿಗಳು, ವಿನ್ಯಾಸ ದಸ್ತಾವೇಜುಗಳು ಮತ್ತು ಮಾರುಕಟ್ಟೆ ಸಮೀಕ್ಷೆಗಳ ಹಂಚಿಕೊಂಡ ಗ್ರಂಥಾಲಯದಿಂದ ಭಾರತೀಯ ಕರಕುಶಲ ಕಲೆಯ ಕುರಿತ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸುತ್ತದೆ, ಮತ್ತು ಮೂಲ ಪುಟಗಳ ಚಿತ್ರಗಳನ್ನೂ ತೋರಿಸುತ್ತದೆ. ಗ್ರಂಥಾಲಯದಲ್ಲಿ 16 ದಸ್ತಾವೇಜುಗಳಿವೆ; ಅವುಗಳನ್ನು 962 ಚಿತ್ರಗಳಿರುವ 598 ಭಾಗಗಳಾಗಿ ವಿಂಗಡಿಸಲಾಗಿದೆ, ಮತ್ತು ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಪುಟಗಳನ್ನು ಒಸಿಆರ್ ಮೂಲಕ ಓದಲಾಗಿದೆ. ಡಿಸೆಂಬರ್ 20ರಂದು ಇದು ಲ್ಯಾಪ್‌ಟಾಪ್‌ನಿಂದ ವೆಬ್‌ಗೆ, ಚಾಲ್ತಿಯಲ್ಲಿರುವ ಒಂದು ಮೂಲಮಾದರಿಯಾಗಿ ಸ್ಥಳಾಂತರಗೊಂಡಿತು.",
@@ -10420,6 +10693,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "img2mesh: image to 3D": {
     as: "img2mesh: ছবিৰ পৰা 3ডি",
+    brx: "img2mesh: सावगारिनिफ्राय 3डि",
     doi: "img2mesh: चित्र थमां 3डी",
     gu: "img2mesh: ચિત્રમાંથી 3ડી",
     kn: "img2mesh: ಚಿತ್ರದಿಂದ 3ಡಿ",
@@ -10439,6 +10713,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Turning an image into a 3D model.": {
     as: "এখন ছবিক 3ডি মডেললৈ ৰূপান্তৰ।",
+    brx: "मोनसे सावगारिखौ 3डि मडेलआव सोलायनाय।",
     doi: "कुसै चित्र गी 3डी मॉडल च बदलना।",
     gu: "ચિત્રને 3ડી મોડેલમાં ફેરવવું.",
     kn: "ಒಂದು ಚಿತ್ರವನ್ನು 3ಡಿ ಮಾದರಿಯಾಗಿ ಪರಿವರ್ತಿಸುವುದು.",
@@ -10458,6 +10733,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "img2mesh is the Centre's image-to-3D maker, and it has a working demo. Next come the phone as a client, a cloud GPU and a stronger model behind the same interface.": {
     as: "img2mesh হৈছে ছবিৰ পৰা 3ডি মডেল নিৰ্মাণৰ বাবে কেন্দ্ৰৰ ব্যৱস্থা, আৰু ইয়াৰ এটা কাৰ্যক্ষম ডেম’ আছে। ইয়াৰ পিছত আহিব ক্লায়েণ্ট হিচাপে ফোন, আৰু একেটা ইণ্টাৰফেচৰ আঁৰত এটা ক্লাউড জি পি ইউ আৰু অধিক শক্তিশালী এটা মডেল।",
+    brx: "img2mesh आ मिरुनि सावगारिनिफ्राय 3डि बानायग्रा, आरो बेनि खामानि मावग्रा मोनसे डेमो दं। उनाव फैगोन क्लाइयेन्ट महरै फोन, आरो समान इन्टारफेसनि उनाव मोनसे क्लाउड जिपियु आरो बांसिन गोहो गोनां मोनसे मडेल।",
     doi: "img2mesh केंदर दा चित्र थमां 3डी बनाने आह्ला साधन ऐ, ते इसदा इक कम्म करदा डेमो ऐ। अग्गें एह् औंदे न: क्लाइंट दे तौर पर फोन, इक क्लाउड जीपीयू, ते उऐ इंटरफेस दे पिच्छें इक होर ताकतवर मॉडल।",
     gu: "img2mesh કેન્દ્રનું ચિત્રમાંથી 3ડી બનાવતું સાધન છે, અને તેનો એક કાર્યરત ડેમો છે. હવે પછી ક્લાયન્ટ તરીકે ફોન, ક્લાઉડ જીપીયુ અને એ જ ઇન્ટરફેસ પાછળ વધુ શક્તિશાળી મોડેલ આવશે.",
     kn: "img2mesh ಎಂಬುದು ಚಿತ್ರದಿಂದ 3ಡಿ ಮಾದರಿ ರಚಿಸುವ ಕೇಂದ್ರದ ಸಾಧನ; ಇದರ ಕಾರ್ಯನಿರ್ವಹಿಸುವ ಒಂದು ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಸಿದ್ಧವಿದೆ. ಮುಂದೆ, ಕ್ಲೈಂಟ್ ಆಗಿ ಫೋನ್, ಹಾಗೂ ಅದೇ ಇಂಟರ್‌ಫೇಸ್‌ನ ಹಿಂದೆ ಒಂದು ಕ್ಲೌಡ್ ಜಿಪಿಯು ಮತ್ತು ಇನ್ನಷ್ಟು ಸಮರ್ಥ ಮಾದರಿ ಬರಲಿವೆ.",
@@ -10477,6 +10753,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Craft Setu": {
     as: "Craft Setu",
+    brx: "Craft Setu",
     doi: "Craft Setu",
     gu: "Craft Setu",
     kn: "Craft Setu",
@@ -10496,6 +10773,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The DCH umbrella portal for crafts, artisans and the markets they sell in.": {
     as: "কাৰুশিল্প, শিল্পী আৰু তেওঁলোকে বিক্ৰী কৰা বজাৰৰ বাবে উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়ৰ সমন্বিত প’ৰ্টেল।",
+    brx: "सिल्प, सिल्पगिरि आरो बिसोरा फाननाय हाथाइफोरनि थाखाय जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’नि आमब्रेला पर्टेल।",
     doi: "शिल्पें, कारीगरें ते उनें बजारें लेई, जिंदे च ओह् बेचदे न, विकास आयुक्त (हस्तशिल्प) दे दफ्तर दा छत्र पोर्टल।",
     gu: "હસ્તકલાઓ, કારીગરો અને તેઓ જ્યાં વેચાણ કરે છે તે બજારો માટે ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીનું છત્ર પોર્ટલ.",
     kn: "ಕರಕುಶಲ ಕಲೆಗಳು, ಕುಶಲಕರ್ಮಿಗಳು ಮತ್ತು ಅವರು ಮಾರಾಟ ಮಾಡುವ ಮಾರುಕಟ್ಟೆಗಳಿಗಾಗಿ ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರ (ಕರಕುಶಲ ವಸ್ತುಗಳು) ಕಚೇರಿಯ ಸಮಗ್ರ ಪೋರ್ಟಲ್.",
@@ -10515,6 +10793,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Craft Setu (ai-craftkgp.in), the DCH umbrella portal, carries 18 workshop crafts with 17 toolkits, 22 processes, 174 process steps and 297 tools, 55 artisan webpages and 2,075 NGOs and agencies. The national artisan register, about 29.7 lakh records so far, sits behind an official login, with mobile numbers masked and no bulk download. Through Craft Connect, artisans reach India Handmade, Amazon Karigar, Flipkart and Meesho, with GST help and a courier finder; Craft Setu takes no commission.": {
     as: "উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়ৰ সমন্বিত প’ৰ্টেল Craft Setu (ai-craftkgp.in)-ত আছে কৰ্মশালাৰ 18টা কাৰুশিল্প — 17টা টুলকিট, 22টা প্ৰক্ৰিয়া, 174টা প্ৰক্ৰিয়াৰ পৰ্যায় আৰু 297টা সঁজুলিসহ — লগতে শিল্পীৰ 55টা ৱেবপেজ আৰু 2,075টা এন জি অ’ আৰু সংস্থা। ৰাষ্ট্ৰীয় শিল্পী পঞ্জী, এতিয়ালৈকে প্ৰায় 29.7 লাখ অভিলেখ, কেৱল চৰকাৰী লগইনৰ জৰিয়তেহে চাব পাৰি; তাত ম’বাইল নম্বৰ ঢাকি ৰখা হয় আৰু বাল্ক ডাউনলোডৰ সুবিধা নাই। Craft Connect-ৰ জৰিয়তে শিল্পীসকলে India Handmade, Amazon Karigar, Flipkart আৰু Meesho-লৈ উপনীত হয়, লগতে জি এছ টি-ৰ সহায় আৰু কুৰিয়াৰ বিচাৰি উলিওৱাৰ সুবিধা পায়; Craft Setu-ত কোনো কমিচন লোৱা নহয়।",
+    brx: "जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’नि आमब्रेला पर्टेल Craft Setu (ai-craftkgp.in) आव वर्कशपनि 18 सिल्प दं — 17 टुलकिट, मावनायनि 22 राहा, मावनायनि 174 आगान आरो 297 आइजें-आइलाजों लोगोसे — आरो सिल्पगिरिनि 55 वेबपेज आरो 2,075 एनजिअ आरो एजेन्सि दं। हादोरारि सिल्पगिरि रेबथुम, जेराव दासिम 29.7 लाख बादि रेबगान्थि दं, सोरखारि लगिननि उनाव थायो; बेयाव मबाइल नम्बरफोरखौ खोमोर खालामनाय, आरो बल्क डाउनलोड खालामनायनि जेबो लामा गैया। Craft Connect नि गेजेरजों सिल्पगिरिफोरा India Handmade, Amazon Karigar, Flipkart आरो Meesho सिम थांफोयो, जिएसटिनि हेफाजाब आरो कुरियार नागिरग्राजों लोगोसे; Craft Setu आ जेबो कमिसन लाया।",
     doi: "विकास आयुक्त (हस्तशिल्प) दे दफ्तर दे छत्र पोर्टल Craft Setu (ai-craftkgp.in) पर कार्यशालाएं दे 18 शिल्प न — 17 टूलकिटें, 22 प्रक्रियाएं, 174 प्रक्रिया-कदमें ते 297 औजारें समेत — ते 55 कारीगर वैबपेज ते 2,075 एनजीओ ते एजेंसियां। राश्ट्री कारीगर रजिस्टर, जिस च हुन तगर लगभग 29.7 लक्ख रिकार्ड न, सिर्फ सरकारी लॉगिन कन्नै खुलदा ऐ; इस च मोबाइल नंबर छपाले दे रौंह्दे न ते बल्क डाउनलोड दी सुविधा नेईं ऐ। Craft Connect दे राहें कारीगर India Handmade, Amazon Karigar, Flipkart ते Meesho तगर पुजदे न, ते कन्नै गै जीएसटी च मदद ते कूरियर तोपने दी सुविधा बी मिलदी ऐ; Craft Setu कोई कमीशन नेईं लैंदा।",
     gu: "ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીનું છત્ર પોર્ટલ Craft Setu (ai-craftkgp.in) કાર્યશાળાઓની 18 હસ્તકલાઓ, 17 ટૂલકિટ, 22 પ્રક્રિયાઓ, 174 પ્રક્રિયા-પગલાં અને 297 સાધનો સાથે, તથા 55 કારીગર વેબપેજ અને 2,075 એનજીઓ અને એજન્સીઓ ધરાવે છે. રાષ્ટ્રીય કારીગર રજિસ્ટર, જેમાં અત્યાર સુધી આશરે 29.7 લાખ અભિલેખો છે, સત્તાવાર લોગિન પાછળ રહે છે; તેમાં મોબાઇલ નંબર છુપાવેલા રહે છે અને બલ્ક ડાઉનલોડ નથી. Craft Connect દ્વારા કારીગરો India Handmade, Amazon Karigar, Flipkart અને Meesho સુધી પહોંચે છે, જીએસટી માટેની મદદ અને કુરિયર શોધવાની સુવિધા સાથે; Craft Setu કોઈ કમિશન લેતું નથી.",
     kn: "ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರ (ಕರಕುಶಲ ವಸ್ತುಗಳು) ಕಚೇರಿಯ ಸಮಗ್ರ ಪೋರ್ಟಲ್ ಆದ Craft Setu (ai-craftkgp.in) ತಾಣದಲ್ಲಿ ಕಾರ್ಯಾಗಾರಗಳ 18 ಕರಕುಶಲ ಕಲೆಗಳಿವೆ — 17 ಟೂಲ್‌ಕಿಟ್‌ಗಳು, 22 ಪ್ರಕ್ರಿಯೆಗಳು, 174 ಪ್ರಕ್ರಿಯಾ ಹಂತಗಳು ಮತ್ತು 297 ಉಪಕರಣಗಳ ಸಹಿತ — ಜೊತೆಗೆ ಕುಶಲಕರ್ಮಿಗಳ 55 ವೆಬ್‌ಪುಟಗಳು ಮತ್ತು 2,075 ಸರ್ಕಾರೇತರ ಸಂಸ್ಥೆಗಳು ಹಾಗೂ ಏಜೆನ್ಸಿಗಳು. ಇದುವರೆಗೆ ಸುಮಾರು 29.7 ಲಕ್ಷ ದಾಖಲೆಗಳಿರುವ ರಾಷ್ಟ್ರೀಯ ಕುಶಲಕರ್ಮಿ ನೋಂದಣಿ ಪಟ್ಟಿಯು ಅಧಿಕೃತ ಲಾಗಿನ್ ಮೂಲಕ ಮಾತ್ರ ತೆರೆದುಕೊಳ್ಳುತ್ತದೆ; ಅದರಲ್ಲಿ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಗಳನ್ನು ಮರೆಮಾಡಲಾಗಿರುತ್ತದೆ ಮತ್ತು ಒಟ್ಟಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡುವ ಸೌಲಭ್ಯವಿಲ್ಲ. Craft Connect ಮೂಲಕ ಕುಶಲಕರ್ಮಿಗಳು India Handmade, Amazon Karigar, Flipkart ಮತ್ತು Meesho ವೇದಿಕೆಗಳನ್ನು ತಲುಪುತ್ತಾರೆ, ಜೊತೆಗೆ ಜಿಎಸ್‌ಟಿ ನೆರವು ಮತ್ತು ಕೊರಿಯರ್ ಹುಡುಕುವ ಸೌಲಭ್ಯವೂ ದೊರೆಯುತ್ತದೆ; Craft Setu ತಾಣವು ಯಾವುದೇ ಕಮಿಷನ್ ಪಡೆಯುವುದಿಲ್ಲ.",
@@ -10534,6 +10813,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Virtual galleries": {
     as: "ভাৰ্চুৱেল গেলেৰী",
+    brx: "भार्चुयेल गेलारिफोर",
     doi: "वर्चुअल गैलरियां",
     gu: "વર્ચ્યુઅલ ગેલેરીઓ",
     kn: "ವರ್ಚುವಲ್ ಗ್ಯಾಲರಿಗಳು",
@@ -10553,6 +10833,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Three craft galleries to walk through in the browser.": {
     as: "ব্ৰাউজাৰতে ঘূৰি চাব পৰা তিনিটা কাৰুশিল্পৰ গেলেৰী।",
+    brx: "ब्राउजारआव गिंदिना नायनो हानाय सिल्पनि मोनथाम गेलारि।",
     doi: "ब्राउजर च सैर करने लेई त्रै शिल्प गैलरियां।",
     gu: "બ્રાઉઝરમાં જ ફરીને જોઈ શકાય તેવી ત્રણ હસ્તકલા ગેલેરીઓ.",
     kn: "ಬ್ರೌಸರ್‌ನಲ್ಲೇ ನಡೆದಾಡುತ್ತಾ ನೋಡಬಹುದಾದ ಮೂರು ಕರಕುಶಲ ಗ್ಯಾಲರಿಗಳು.",
@@ -10570,27 +10851,9 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     te: "బ్రౌజర్‌లోనే తిరిగి చూడగలిగే మూడు హస్తకళా గ్యాలరీలు.",
     ur: "دستکاری کی تین گیلریاں، جن میں براؤزر ہی میں گھوما جا سکتا ہے۔"
   },
-  "Craft Setu carries three virtual walkthroughs: the Hand Block Printing gallery, the Clay Traditions pavilion and the 3D Heritage Gallery with its Sculpture Court. The Centre has also built a Kallakurichi walkthrough and the Indian Handicrafts Gallery, a market game with a sales dashboard.": {
-    as: "Craft Setu-ত তিনিটা ভাৰ্চুৱেল ভ্ৰমণ আছে: হাতেৰে ব্লক ছপাৰ গেলেৰী, মাটিৰ পৰম্পৰাৰ মণ্ডপ, আৰু ভাস্কৰ্য-চোতালসহ 3ডি ঐতিহ্য গেলেৰী। কেন্দ্ৰই কল্লাকুৰিচিৰ এটা ভাৰ্চুৱেল ভ্ৰমণ আৰু ভাৰতীয় হস্তশিল্প গেলেৰীও নিৰ্মাণ কৰিছে — বিক্ৰীৰ ডেশ্বব’ৰ্ডসহ এটা বজাৰ-খেল।",
-    doi: "Craft Setu पर त्रै वर्चुअल सैरां न: हत्थें कन्नै ठप्पा छपाई गैलरी, मिट्टी परंपराएं दा मंडप, ते अपने मूर्तिकला आंगन समेत 3डी बरासत गैलरी। केंदर नै कल्लाकुरिची दी इक वर्चुअल सैर ते भारती हस्तशिल्प गैलरी बी बनाई ऐ, जेह्ड़ी बिक्री डैशबोर्ड आह्ली इक बजार-खेढ ऐ।",
-    gu: "Craft Setu પર ત્રણ વર્ચ્યુઅલ પ્રવાસ છે: હાથ બીબાં છાપકામ ગેલેરી, માટીની પરંપરાઓનો મંડપ, અને તેના શિલ્પ પ્રાંગણ સાથેની 3ડી વારસા ગેલેરી. કેન્દ્રે કલ્લાકુરિચીનો એક વર્ચ્યુઅલ પ્રવાસ અને ભારતીય હસ્તકલા ગેલેરી પણ બનાવી છે, જે વેચાણ ડેશબોર્ડ ધરાવતી એક બજાર-રમત છે.",
-    kn: "Craft Setu ತಾಣದಲ್ಲಿ ಮೂರು ವರ್ಚುವಲ್ ಪ್ರವಾಸಗಳಿವೆ: ಕೈ ಅಚ್ಚು ಮುದ್ರಣ ಗ್ಯಾಲರಿ, ಜೇಡಿಮಣ್ಣಿನ ಸಂಪ್ರದಾಯಗಳ ಮಂಟಪ, ಮತ್ತು ತನ್ನ ಶಿಲ್ಪ ಪ್ರಾಂಗಣದೊಂದಿಗಿನ 3ಡಿ ಪರಂಪರೆ ಗ್ಯಾಲರಿ. ಕೇಂದ್ರವು ಕಲ್ಲಕುರಿಚಿಯ ಒಂದು ವರ್ಚುವಲ್ ಪ್ರವಾಸವನ್ನೂ, ಮಾರಾಟ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಹೊಂದಿರುವ ಮಾರುಕಟ್ಟೆ ಆಟವಾದ ಭಾರತೀಯ ಕರಕುಶಲ ಕಲೆಗಳ ಗ್ಯಾಲರಿಯನ್ನೂ ನಿರ್ಮಿಸಿದೆ.",
-    kok: "Craft Setu चेर तीन व्हर्च्युअल भोंवडी आसात: हातान ठशांची छपाय गॅलरी, मातयेच्या परंपरांचो मंडप, आनी शिल्पांच्या आंगणा सयत वारशाची 3डी गॅलरी. केंद्रान कळ्ळकुरिचीची एक व्हर्च्युअल भोंवडी आनी भारतीय हस्तकला गॅलरीय तयार केल्या; ही गॅलरी विक्रीचो डॅशबोर्ड आशिल्लो एक बाजाराचो खेळ.",
-    ks: "Craft Setu پؠٹھ چھِ ترٛےٚ ورچوئل ٹور: اتھہٕ بلاک چھانپ گیلری، مٹی روایاتن ہُنٛد پویلین، تہٕ پنٕنِس مجسمہٕ صحنس سٟتؠ 3ڈی ورثہٕ گیلری۔ مرکزن چھُ کالاکُرِچی ہُنٛد اکھ ورچوئل ٹور تہِ بنوومُت، تہٕ ہندوستٲنؠ دستکٲری گیلری تہِ، یۄس فروخت ڈیش بورڈ وول اکھ بازر گیم چھےٚ۔",
-    mai: "Craft Setu पर तीन टा वर्चुअल भ्रमण अछि: हाथसँ ठप्पा छपाइ गैलरी, माटिक परंपरा मंडप, आ अपन मूर्तिकला प्रांगणक संग 3डी विरासत गैलरी। केंद्र कल्लाकुरिचीक एकटा वर्चुअल भ्रमण आ भारतीय हस्तशिल्प गैलरी सेहो बनौने अछि, जे बिक्री डैशबोर्डवला एकटा बजार-खेल अछि।",
-    ml: "Craft Setu പോർട്ടലിൽ മൂന്നു വെർച്വൽ സഞ്ചാരങ്ങളുണ്ട്: കൈകൊണ്ടുള്ള അച്ചുമുദ്രണ ഗാലറി, കളിമൺ പാരമ്പര്യങ്ങളുടെ പവലിയൻ, ശിൽപാങ്കണത്തോടു കൂടിയ 3ഡി പൈതൃക ഗാലറി. കള്ളക്കുറിച്ചിയുടെ ഒരു വെർച്വൽ സഞ്ചാരവും, വിൽപന ഡാഷ്ബോർഡുള്ള ഒരു വിപണി ഗെയിമായ ഇന്ത്യൻ കരകൗശല ഗാലറിയും കേന്ദ്രം നിർമിച്ചിട്ടുണ്ട്.",
-    mr: "Craft Setu वर तीन आभासी फेरफटके आहेत: हाताने ठसा छपाई दालन, मातीच्या परंपरांचा मंडप, आणि शिल्प प्रांगणासह 3डी वारसा दालन. केंद्राने कल्लाकुरिचीचा एक आभासी फेरफटका आणि भारतीय हस्तकला दालनही तयार केले आहे; हे दालन विक्री डॅशबोर्ड असलेला बाजारपेठेचा एक खेळ आहे.",
-    ne: "Craft Setu मा तीनवटा भर्चुअल भ्रमण छन्: हाते ब्लक छपाइ ग्यालरी, माटोका परम्पराहरूको मण्डप, र आफ्नो मूर्तिकला प्राङ्गणसहितको 3डी सम्पदा ग्यालरी। केन्द्रले कल्लकुरिचीको एउटा भर्चुअल भ्रमण र भारतीय हस्तकला ग्यालरी पनि बनाएको छ, जुन बिक्री ड्यासबोर्ड भएको एउटा बजार-खेल हो।",
-    or: "Craft Setu-ରେ ତିନୋଟି ଭର୍ଚୁଆଲ ଭ୍ରମଣ ଅଛି: ହାତ ବ୍ଲକ ଛପା ଗ୍ୟାଲେରୀ, ମାଟି ପରମ୍ପରା ମଣ୍ଡପ ଏବଂ ଏହାର ମୂର୍ତ୍ତିକଳା ପ୍ରାଙ୍ଗଣ ସହିତ 3ଡି ଐତିହ୍ୟ ଗ୍ୟାଲେରୀ। କେନ୍ଦ୍ର ମଧ୍ୟ କଲ୍ଲାକୁରିଚିର ଏକ ଭର୍ଚୁଆଲ ଭ୍ରମଣ ଏବଂ ଭାରତୀୟ ହସ୍ତଶିଳ୍ପ ଗ୍ୟାଲେରୀ ତିଆରି କରିଛି, ଯାହା ବିକ୍ରି ଡ୍ୟାସବୋର୍ଡ ଥିବା ଏକ ବଜାର-ଖେଳ।",
-    pa: "Craft Setu ’ਤੇ ਤਿੰਨ ਵਰਚੁਅਲ ਸੈਰਾਂ ਹਨ: ਹੱਥ ਨਾਲ ਠੱਪੇ ਦੀ ਛਪਾਈ ਗੈਲਰੀ, ਮਿੱਟੀ ਦੀਆਂ ਪਰੰਪਰਾਵਾਂ ਦਾ ਮੰਡਪ, ਅਤੇ ਆਪਣੇ ਮੂਰਤੀ-ਵਿਹੜੇ ਸਮੇਤ 3ਡੀ ਵਿਰਾਸਤ ਗੈਲਰੀ। ਕੇਂਦਰ ਨੇ ਕੱਲਾਕੁਰਿਚੀ ਦੀ ਇੱਕ ਵਰਚੁਅਲ ਸੈਰ ਅਤੇ ਭਾਰਤੀ ਹਸਤਸ਼ਿਲਪ ਗੈਲਰੀ ਵੀ ਬਣਾਈ ਹੈ, ਜੋ ਵਿਕਰੀ ਡੈਸ਼ਬੋਰਡ ਵਾਲੀ ਇੱਕ ਬਾਜ਼ਾਰ-ਖੇਡ ਹੈ।",
-    sa: "Craft Setu इत्यस्मिन् त्रीणि आभासीय-भ्रमणानि सन्ति: काष्ठमुद्रया हस्तमुद्रणस्य चित्रवीथिका, मृत्तिका-परम्पराणां मण्डपः, मूर्तिकला-प्राङ्गणयुक्ता 3डी-दाय-चित्रवीथिका च। केन्द्रेण कल्लकुरिचि-आभासीय-भ्रमणं भारतीय-हस्तकला-चित्रवीथिका च अपि निर्मिते — या विक्रय-सूचनाफलकयुक्ता विपणि-क्रीडा।",
-    sd: "Craft Setu تي ٽي ورچوئل سير آهن: هٿ سان ٺپي جي ڇپائيءَ جي گيلري، مٽيءَ جي روايتن جو پويلين، ۽ مجسمن جي صحن سميت 3ڊي ورثي جي گيلري. مرڪز ڪلاڪوريچيءَ جو هڪ ورچوئل سير به ٺاهيو آهي ۽ ڀارتي دستڪاريءَ جي گيلري به، جيڪا وڪري جي ڊيش بورڊ واري هڪ بازار جي راند آهي.",
-    ta: "Craft Setu தளத்தில் மூன்று மெய்நிகர் உலாக்கள் உள்ளன: கை அச்சுக்கட்டை அச்சிடுதல் காட்சியகம், களிமண் மரபுகள் மண்டபம், சிற்ப முற்றத்துடன் கூடிய 3டி மரபுக் காட்சியகம். மையம் கள்ளக்குறிச்சி உலா ஒன்றையும், விற்பனைத் தகவல் பலகையுடன் கூடிய சந்தை விளையாட்டான இந்தியக் கைவினைப் பொருட்கள் காட்சியகத்தையும் உருவாக்கியுள்ளது.",
-    te: "Craft Setu పోర్టల్‌లో మూడు వర్చువల్ పర్యటనలు ఉన్నాయి: చేతి అచ్చు అద్దకం గ్యాలరీ, మట్టి సంప్రదాయాల మండపం, శిల్పకళా ప్రాంగణంతో కూడిన 3డీ వారసత్వ గ్యాలరీ. కేంద్రం కళ్లకురిచి వర్చువల్ పర్యటనను, భారతీయ హస్తకళల గ్యాలరీని కూడా నిర్మించింది; భారతీయ హస్తకళల గ్యాలరీ అమ్మకాల డ్యాష్‌బోర్డ్‌తో కూడిన ఒక మార్కెట్ ఆట.",
-    ur: "Craft Setu پر تین ورچوئل سیر ہیں: ہاتھ سے ٹھپے کی چھپائی کی گیلری، مٹی کی روایات کا پویلین اور اپنے مجسموں کے صحن کے ساتھ 3ڈی ورثہ گیلری۔ مرکز نے کلاکوریچی کی ایک ورچوئل سیر اور ہندوستانی دستکاری گیلری بھی بنائی ہے، جو فروخت کے ڈیش بورڈ والا بازار کا ایک کھیل ہے۔"
-  },
   "Kala Vigyan": {
     as: "Kala Vigyan",
+    brx: "Kala Vigyan",
     doi: "Kala Vigyan",
     gu: "Kala Vigyan",
     kn: "Kala Vigyan",
@@ -10610,6 +10873,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The science behind each craft, with every figure checked against a quoted source.": {
     as: "প্ৰতিটো কাৰুশিল্পৰ আঁৰৰ বিজ্ঞান, য’ত প্ৰতিটো সংখ্যা এটা উদ্ধৃত উৎসৰ সৈতে মিলাই চোৱা হয়।",
+    brx: "मोनफ्रोम सिल्पनि उनाव थानाय बिगियान, जेराव मोनफ्रोम अनजिमाखौ बाथ्रा मुंख’नाय मोनसे फुंखाजों नायफिननाय जादों।",
     doi: "हर शिल्प दे पिच्छें दा विज्ञान, जिसदा हर अंकड़ा हवाला दित्ते गेदे कुसै स्रोत कन्नै जांचेआ गेदा ऐ।",
     gu: "દરેક હસ્તકલા પાછળનું વિજ્ઞાન, જેમાં દરેક આંકડો અવતરણ સાથેના કોઈ સ્રોત સામે ચકાસવામાં આવ્યો છે.",
     kn: "ಪ್ರತಿಯೊಂದು ಕರಕುಶಲ ಕಲೆಯ ಹಿಂದಿನ ವಿಜ್ಞಾನ; ಪ್ರತಿಯೊಂದು ಅಂಕಿಯನ್ನೂ ಉಲ್ಲೇಖಿತ ಮೂಲದೊಂದಿಗೆ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.",
@@ -10627,27 +10891,9 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     te: "ప్రతి హస్తకళ వెనుక ఉన్న శాస్త్రం; ప్రతి సంఖ్యను ఉదహరించిన ఒక మూలంతో సరిచూశారు.",
     ur: "ہر دستکاری کے پیچھے کی سائنس، جس کا ہر عدد کسی حوالہ دیے گئے ماخذ سے جانچا گیا ہے۔"
   },
-  "Kala Vigyan sets out the science behind craft for the workshop traditions. Every craft page is built to the Kutch Ajrakh standard: open-licence pictures found and credited, maps from the craft's own places, interactive figures from cited facts, and PDF and Word downloads. Every figure, unit and date in an answer must match a quoted source, or the sentence is held back; expert validation comes next.": {
-    as: "Kala Vigyan-এ কৰ্মশালাৰ পৰম্পৰাসমূহৰ বাবে কাৰুশিল্পৰ আঁৰৰ বিজ্ঞান দাঙি ধৰে। প্ৰতিটো কাৰুশিল্পৰ পৃষ্ঠা কচ্ছৰ আজৰখৰ মানদণ্ড অনুসৰি নিৰ্মাণ কৰা হয়: বিচাৰি উলিওৱা আৰু কৃতিত্ব উল্লেখ কৰা মুক্ত অনুজ্ঞাপত্ৰৰ ছবি, কাৰুশিল্পটোৰ নিজৰ ঠাইসমূহৰ মানচিত্ৰ, উদ্ধৃত তথ্যৰ পৰা গঢ়া ইণ্টাৰেক্টিভ লেখচিত্ৰ, আৰু PDF আৰু ৱৰ্ডত ডাউনলোড। কোনো উত্তৰৰ প্ৰতিটো সংখ্যা, একক আৰু তাৰিখ এটা উদ্ধৃত উৎসৰ সৈতে মিলিব লাগিব, নহ’লে বাক্যটো আটকাই ৰখা হয়; ইয়াৰ পিছত বিশেষজ্ঞৰ সত্যাপন হ’ব।",
-    doi: "Kala Vigyan कार्यशालाएं दियें परंपराएं लेई शिल्प दे पिच्छें दा विज्ञान पेश करदा ऐ। हर शिल्प-सफा कच्छ दे अजरख दे मानक पर बनाया जंदा ऐ: तोपे दे ते आभार समेत दित्ते गेदे खुल्ले लाइसेंस आह्ले चित्र, शिल्प दियें अपनियें थाएं दे नक्शे, हवाला दित्ते गेदे तत्थें थमां बने दे इंटरैक्टिव आरेख, ते PDF ते वर्ड डाउनलोड। कुसै जवाब दा हर अंकड़ा, इकाई ते तरीक हवाला दित्ते गेदे कुसै स्रोत कन्नै मेल खाना चाहिदा, नेईं तां ओह् वाक्य रोकी लैता जंदा ऐ; इसदे बाद माहिरें पासेआ सत्यापन होग।",
-    gu: "Kala Vigyan કાર્યશાળાઓની પરંપરાઓ માટે હસ્તકલા પાછળનું વિજ્ઞાન રજૂ કરે છે. દરેક હસ્તકલા-પૃષ્ઠ કચ્છ અજરખના ધોરણે બનાવવામાં આવે છે: શોધીને શ્રેય સાથે મૂકેલાં મુક્ત લાઇસન્સવાળાં ચિત્રો, હસ્તકલાનાં પોતાનાં સ્થળોના નકશા, સંદર્ભ સાથેનાં તથ્યોમાંથી બનેલી ઇન્ટરેક્ટિવ આકૃતિઓ, અને PDF અને વર્ડમાં ડાઉનલોડ. કોઈ જવાબમાંનો દરેક આંકડો, એકમ અને તારીખ અવતરણ સાથેના કોઈ સ્રોત સાથે મેળ ખાતાં હોવાં જોઈએ, નહીં તો તે વાક્ય અટકાવી રાખવામાં આવે છે; હવે પછી નિષ્ણાતો દ્વારા ચકાસણી થશે.",
-    kn: "Kala Vigyan ಜಾಲತಾಣವು ಕಾರ್ಯಾಗಾರಗಳ ಸಂಪ್ರದಾಯಗಳಿಗಾಗಿ ಕರಕುಶಲ ಕಲೆಯ ಹಿಂದಿನ ವಿಜ್ಞಾನವನ್ನು ನಿರೂಪಿಸುತ್ತದೆ. ಪ್ರತಿಯೊಂದು ಕರಕುಶಲ ಪುಟವನ್ನೂ ಕಚ್ ಅಜ್ರಖ್ ಮಾನದಂಡಕ್ಕೆ ತಕ್ಕಂತೆ ನಿರ್ಮಿಸಲಾಗುತ್ತದೆ: ಹುಡುಕಿ, ಶ್ರೇಯ ನೀಡಿದ ಮುಕ್ತ ಪರವಾನಗಿಯ ಚಿತ್ರಗಳು, ಆ ಕರಕುಶಲ ಕಲೆಯ ತನ್ನದೇ ಸ್ಥಳಗಳ ನಕ್ಷೆಗಳು, ಉಲ್ಲೇಖಿತ ಸಂಗತಿಗಳಿಂದ ರೂಪಿಸಿದ ಸಂವಾದಾತ್ಮಕ ರೇಖಾಚಿತ್ರಗಳು, ಮತ್ತು PDF ಹಾಗೂ ವರ್ಡ್ ಡೌನ್‌ಲೋಡ್‌ಗಳು. ಒಂದು ಉತ್ತರದಲ್ಲಿನ ಪ್ರತಿಯೊಂದು ಅಂಕಿ, ಏಕಮಾನ ಮತ್ತು ದಿನಾಂಕವು ಉಲ್ಲೇಖಿತ ಮೂಲಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗಬೇಕು, ಇಲ್ಲದಿದ್ದರೆ ಆ ವಾಕ್ಯವನ್ನು ತಡೆಹಿಡಿಯಲಾಗುತ್ತದೆ; ಮುಂದೆ ತಜ್ಞರ ಪರಿಶೀಲನೆ ನಡೆಯಲಿದೆ.",
-    kok: "Kala Vigyan कार्यशाळांतल्या परंपरां खातीर हस्तकले फाटलें विज्ञान मांडटा. दरेक हस्तकलेचें पान कच्छांतल्या अजरखाच्या पानाच्या दर्ज्यान तयार करतात: सोदून काडिल्लीं आनी श्रेय दिल्लीं मुक्त परवान्याचीं चित्रां, हस्तकलेच्या स्वताच्या सुवातींचे नकाशे, संदर्भ दिल्ल्या तथ्यां वयल्यान केल्ल्यो परस्परसंवादी आकृती, आनी PDF आनी वर्ड डाउनलोड. जापेंतलो दरेक आंकडो, एकक आनी तारीख उतारो दिल्ल्या स्रोता कडेन जुळपाक जाय, ना जाल्यार तें वाक्य राखून दवरतात; फुडें तज्ञांची तपासणी जातली.",
-    ks: "Kala Vigyan چھُ ورکشاپ روایاتن خٲطرٕ دستکٲری پتہٕ کَنہِ سائنس پیش کران۔ ہر دستکٲری صفہٕ چھُ کَچھ اجرک معیارس پؠٹھ بناونہٕ یِوان: ژھانٛڈنہٕ تہٕ کریڈٹ دِنہٕ آمٕژ اوپن لائسنس تصویرہٕ، دستکٲری ہٕنٛزن پنٕنین جاین ہٕنٛدؠ نقشہٕ، حوالہٕ دار حقیقتن پؠٹھ مبنی انٹرایکٹو خاکہٕ، تہٕ PDF تہٕ ورڈ ڈاوُنلوڈ۔ کُنہِ جوابس منٛز ہر عدد، اکائی تہٕ تٲریخ گژھِ کُنہِ اقتباس کرنہٕ آمٕتِس ماخذس سٟتؠ ملان آسُن، نتہٕ چھُ سُہ جملہٕ روکنہٕ یِوان؛ امہِ پتہٕ یِیہِ ماہرن ہٕنٛز تصدیق۔",
-    mai: "Kala Vigyan कार्यशालाक परंपरा सभक लेल शिल्पक पाछाँक विज्ञान प्रस्तुत करैत अछि। प्रत्येक शिल्प-पृष्ठ कच्छक अजरखक मानक पर बनाओल जाइत अछि: खोजल गेल आ साभार देल गेल मुक्त लाइसेंसवला चित्र, शिल्पक अपन स्थान सभक मानचित्र, संदर्भ-सहित तथ्यसँ बनल इंटरैक्टिव आरेख, आ पीडीएफ आ वर्डमे डाउनलोड। कोनो उत्तरक प्रत्येक आँकड़ा, इकाइ आ तिथि कोनो उद्धृत स्रोतसँ मेल खएबाक चाही, नहि तँ ओ वाक्य रोकि लेल जाइत अछि; आगू विशेषज्ञ द्वारा सत्यापन होएत।",
-    ml: "ശിൽപശാലകളിലെ പാരമ്പര്യങ്ങൾക്കായി കരകൗശലത്തിന്റെ പിന്നിലെ ശാസ്ത്രം Kala Vigyan വെബ്സൈറ്റ് അവതരിപ്പിക്കുന്നു. ഓരോ കരകൗശല പേജും കച്ച് അജ്രഖ് മാനദണ്ഡത്തിലാണ് നിർമിക്കുന്നത്: കണ്ടെത്തി കടപ്പാടു നൽകിയ ഓപ്പൺ ലൈസൻസ് ചിത്രങ്ങൾ, ആ കരകൗശലത്തിന്റെ സ്വന്തം സ്ഥലങ്ങളിൽനിന്നുള്ള ഭൂപടങ്ങൾ, ഉദ്ധരിച്ച വസ്തുതകളിൽനിന്നുള്ള ഇന്ററാക്ടീവ് രേഖാചിത്രങ്ങൾ, PDF, വേർഡ് ഡൗൺലോഡുകൾ. ഒരു ഉത്തരത്തിലെ ഓരോ സംഖ്യയും യൂണിറ്റും തീയതിയും ഉദ്ധരിച്ച ഒരു ഉറവിടവുമായി പൊരുത്തപ്പെടണം, അല്ലെങ്കിൽ ആ വാക്യം തടഞ്ഞുവയ്ക്കും; വിദഗ്ധരുടെ സാധൂകരണമാണ് അടുത്തത്.",
-    mr: "Kala Vigyan कार्यशाळांमधील परंपरांसाठी हस्तकलेमागील विज्ञान मांडते. प्रत्येक हस्तकलेचे पान कच्छच्या अजरखच्या मानकानुसार तयार केले जाते: शोधून काढलेली आणि श्रेय दिलेली मुक्त परवान्याची चित्रे, हस्तकलेच्या स्वतःच्या ठिकाणांचे नकाशे, संदर्भासह दिलेल्या तथ्यांवरून तयार केलेल्या परस्परसंवादी आकृत्या, आणि पीडीएफ आणि वर्ड स्वरूपात डाउनलोड. उत्तरातील प्रत्येक आकडा, एकक आणि तारीख उद्धृत स्रोताशी जुळलीच पाहिजे, अन्यथा ते वाक्य रोखून धरले जाते; यानंतर तज्ज्ञांकडून प्रमाणीकरण होईल.",
-    ne: "Kala Vigyan ले कार्यशालाका परम्पराहरूका लागि हस्तकलाको पछाडिको विज्ञान प्रस्तुत गर्छ। हरेक हस्तकला पृष्ठ कच्छको अजरखको मापदण्डअनुसार बनाइन्छ: खोजेर श्रेय दिइएका खुला इजाजतपत्रका तस्बिर, हस्तकलाकै स्थानहरूका नक्सा, उद्धृत तथ्यबाट बनेका अन्तरक्रियात्मक रेखाचित्र, र पीडीएफ तथा वर्डमा डाउनलोड। उत्तरमा भएका हरेक अङ्क, एकाइ र मिति उद्धृत स्रोतसँग मेल खानैपर्छ, नत्र त्यो वाक्य रोकिन्छ; अब विशेषज्ञहरूद्वारा प्रमाणीकरण हुनेछ।",
-    or: "Kala Vigyan କର୍ମଶାଳାର ପରମ୍ପରାଗୁଡ଼ିକ ପାଇଁ କାରୁଶିଳ୍ପ ପଛର ବିଜ୍ଞାନ ଉପସ୍ଥାପନ କରେ। ପ୍ରତ୍ୟେକ କାରୁଶିଳ୍ପ ପୃଷ୍ଠା କଚ୍ଛ ଅଜରଖର ମାନଦଣ୍ଡରେ ତିଆରି ହୁଏ: ଖୋଜି ସୌଜନ୍ୟ ସହିତ ଦିଆଯାଇଥିବା ମୁକ୍ତ-ଲାଇସେନ୍ସ ଚିତ୍ର, କାରୁଶିଳ୍ପର ନିଜ ସ୍ଥାନଗୁଡ଼ିକର ମାନଚିତ୍ର, ଉଦ୍ଧୃତ ତଥ୍ୟରୁ ତିଆରି ଇଣ୍ଟରାକ୍ଟିଭ ଚିତ୍ରଲେଖ, ଏବଂ PDF ଓ ୱାର୍ଡ ଡାଉନଲୋଡ୍। ଉତ୍ତରର ପ୍ରତ୍ୟେକ ସଂଖ୍ୟା, ଏକକ ଏବଂ ତାରିଖ ଏକ ଉଦ୍ଧୃତ ଉତ୍ସ ସହିତ ମେଳ ଖାଇବା ଆବଶ୍ୟକ, ନଚେତ୍ ସେହି ବାକ୍ୟଟି ରୋକି ରଖାଯାଏ; ଏହା ପରେ ବିଶେଷଜ୍ଞଙ୍କ ଦ୍ୱାରା ଯାଞ୍ଚ ହେବ।",
-    pa: "Kala Vigyan ਵਰਕਸ਼ਾਪਾਂ ਦੀਆਂ ਪਰੰਪਰਾਵਾਂ ਲਈ ਦਸਤਕਾਰੀ ਦੇ ਪਿੱਛੇ ਦਾ ਵਿਗਿਆਨ ਪੇਸ਼ ਕਰਦਾ ਹੈ। ਹਰ ਦਸਤਕਾਰੀ-ਪੰਨਾ ਕੱਛ ਦੇ ਅਜਰਖ ਦੇ ਮਿਆਰ ’ਤੇ ਬਣਾਇਆ ਜਾਂਦਾ ਹੈ: ਲੱਭੀਆਂ ਗਈਆਂ ਅਤੇ ਸਿਹਰੇ ਸਮੇਤ ਦਿੱਤੀਆਂ ਖੁੱਲ੍ਹੇ ਲਾਇਸੈਂਸ ਵਾਲੀਆਂ ਤਸਵੀਰਾਂ, ਦਸਤਕਾਰੀ ਦੀਆਂ ਆਪਣੀਆਂ ਥਾਵਾਂ ਦੇ ਨਕਸ਼ੇ, ਹਵਾਲਾ-ਸਹਿਤ ਤੱਥਾਂ ਤੋਂ ਬਣੇ ਇੰਟਰੈਕਟਿਵ ਚਿੱਤਰ, ਅਤੇ PDF ਅਤੇ ਵਰਡ ਵਿੱਚ ਡਾਊਨਲੋਡ। ਕਿਸੇ ਜਵਾਬ ਦਾ ਹਰ ਅੰਕੜਾ, ਇਕਾਈ ਅਤੇ ਤਾਰੀਖ਼ ਕਿਸੇ ਹਵਾਲਾ ਦਿੱਤੇ ਸਰੋਤ ਨਾਲ ਮੇਲ ਖਾਣੀ ਚਾਹੀਦੀ ਹੈ, ਨਹੀਂ ਤਾਂ ਉਹ ਵਾਕ ਰੋਕ ਲਿਆ ਜਾਂਦਾ ਹੈ; ਅੱਗੇ ਮਾਹਿਰਾਂ ਵੱਲੋਂ ਤਸਦੀਕ ਹੋਵੇਗੀ।",
-    sa: "Kala Vigyan कार्यशालानां परम्पराणां कृते हस्तकलायाः पृष्ठतः विज्ञानं प्रस्तौति। प्रत्येकं हस्तकला-पृष्ठं कच्छ-अजरखस्य मानकेन निर्मीयते: अन्विष्य लब्धानि श्रेयोनिर्दिष्टानि च मुक्तानुज्ञा-चित्राणि, हस्तकलायाः स्वकीयानां स्थानानां मानचित्राणि, उद्धृत-तथ्येभ्यः अन्तःक्रियात्मक-रेखाचित्राणि, पीडीएफ-वर्ड्-अवतारणानि च। उत्तरे प्रत्येका सङ्ख्या, एककं, तिथिः च उद्धृतेन स्रोतसा सह मेलनीया, अन्यथा तत् वाक्यं निरुध्यते; अग्रे विशेषज्ञैः सत्यापनं भविष्यति।",
-    sd: "Kala Vigyan ورڪشاپن جي روايتن لاءِ دستڪاريءَ پويان سائنس پيش ڪري ٿو. دستڪاريءَ جو هر صفحو ڪڇ جي اجرڪ واري معيار تي ٺاهيو وڃي ٿو: ڳولي لڌل ۽ اعتراف سان ڏنل کليل لائسنس واريون تصويرون، دستڪاريءَ جي پنهنجين جاين جا نقشا، حوالن سان ڏنل حقيقتن مان ٺهيل انٽرايڪٽو خاڪا، ۽ PDF ۽ ورڊ ۾ ڊائون لوڊ. ڪنهن جواب ۾ هر انگ، ايڪو ۽ تاريخ ڪنهن نقل ڪيل ذريعي سان ملڻ گھرجي، نه ته اهو جملو روڪيو وڃي ٿو؛ اڳتي ماهرن طرفان تصديق ٿيندي.",
-    ta: "பயிலரங்குகளின் மரபுகளுக்கான, கைவினைக்குப் பின்னால் உள்ள அறிவியலை Kala Vigyan எடுத்துரைக்கிறது. ஒவ்வொரு கைவினைப் பக்கமும் கட்ச் அஜ்ரக் தரநிலையில் உருவாக்கப்படுகிறது: கண்டறிந்து, நன்றி குறிப்பிட்டுச் சேர்க்கப்பட்ட திறந்த உரிமப் படங்கள், கைவினையின் சொந்த இடங்களின் வரைபடங்கள், மேற்கோள் காட்டப்பட்ட உண்மைகளிலிருந்து உருவாக்கப்பட்ட ஊடாடும் விளக்கப்படங்கள், PDF, வேர்டு பதிவிறக்கங்கள். ஒரு பதிலில் உள்ள ஒவ்வொரு எண்ணும், அலகும், தேதியும் மேற்கோள் காட்டப்பட்ட ஒரு மூலத்துடன் பொருந்த வேண்டும்; இல்லையெனில் அந்த வாக்கியம் நிறுத்தி வைக்கப்படுகிறது. அடுத்து, வல்லுநர் சரிபார்ப்பு நடைபெறும்.",
-    te: "Kala Vigyan వెబ్‌సైట్ కార్యశాలల సంప్రదాయాల కోసం హస్తకళ వెనుక ఉన్న శాస్త్రాన్ని వివరిస్తుంది. ప్రతి హస్తకళ పేజీని కచ్ అజ్రఖ్ ప్రమాణంలో నిర్మిస్తారు: వెతికి కనుగొని, సౌజన్యం పేర్కొన్న ఓపెన్ లైసెన్స్ చిత్రాలు, ఆ హస్తకళకు చెందిన ప్రదేశాల మ్యాప్‌లు, ఉదహరించిన వాస్తవాల నుండి రూపొందించిన ఇంటరాక్టివ్ రేఖాచిత్రాలు, PDF మరియు వర్డ్ డౌన్‌లోడ్‌లు. ఒక సమాధానంలోని ప్రతి సంఖ్య, కొలమానం, తేదీ ఉదహరించిన ఒక మూలంతో సరిపోలాలి; లేకపోతే ఆ వాక్యాన్ని నిలిపివేస్తారు. తదుపరి నిపుణుల ధ్రువీకరణ ఉంటుంది.",
-    ur: "Kala Vigyan ورکشاپس کی روایات کے لیے دستکاری کے پیچھے کی سائنس پیش کرتا ہے۔ دستکاری کا ہر صفحہ کچھ کی اجرک کے معیار پر بنایا جاتا ہے: تلاش کی گئی اور بشکریہ کے ساتھ دی گئی کھلے لائسنس والی تصاویر، دستکاری کے اپنے مقامات کے نقشے، حوالہ دیے گئے حقائق سے بنے انٹرایکٹو خاکے، اور PDF اور ورڈ میں ڈاؤن لوڈ۔ کسی جواب کا ہر عدد، اکائی اور تاریخ کسی حوالہ دیے گئے ماخذ سے میل کھانی چاہیے، ورنہ وہ جملہ روک لیا جاتا ہے؛ اس کے بعد ماہرین کی توثیق ہوگی۔"
-  },
   "Digital learning platform": {
     as: "ডিজিটেল শিক্ষণ মঞ্চ",
+    brx: "डिजिटाल सोलोंनायनि प्लेटफर्म",
     doi: "डिजिटल सिक्खने दा मंच",
     gu: "ડિજિટલ અધ્યયન મંચ",
     kn: "ಡಿಜಿಟಲ್ ಕಲಿಕಾ ವೇದಿಕೆ",
@@ -10667,6 +10913,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Learning traditional crafts with AI, starting from a review of what already exists.": {
     as: "এআইৰ সহায়ত পৰম্পৰাগত কাৰুশিল্প শিকা, ইতিমধ্যে যি আছে তাৰ পৰ্যালোচনাৰে আৰম্ভ কৰি।",
+    brx: "एआइजों दोरोङारि सिल्प सोलोंनाय, सिगांनो दंनायनि मोनसे रिभिउनिफ्राय जागायनानै।",
     doi: "एआई दी मदद कन्नै रवायती शिल्प सिक्खना, जे किश पैह्लें गै मजूद ऐ उसदी समीक्षा थमां शुरूआत करदे होई।",
     gu: "એઆઈ વડે પરંપરાગત હસ્તકલાઓ શીખવી, જે પહેલેથી છે તેની સમીક્ષાથી શરૂઆત કરીને.",
     kn: "ಈಗಾಗಲೇ ಇರುವುದರ ಅವಲೋಕನದಿಂದ ಆರಂಭಿಸಿ, ಎಐ ನೆರವಿನಿಂದ ಸಾಂಪ್ರದಾಯಿಕ ಕರಕುಶಲ ಕಲೆಗಳನ್ನು ಕಲಿಯುವುದು.",
@@ -10686,6 +10933,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A state-of-the-art review found AI-supported learning for traditional crafts largely unexplored and ordered four directions by feasibility: a grounded craft Q&A tutor answering only from one craft's Science Behind Craft report, structured learning modules, multilingual and voice access, and video-based technique feedback. The tutor is ready to prototype; the first craft, the learners and the format are being chosen. Tutorials, Kala Vigyan, Immersive Episteme and short films already count towards its first version.": {
     as: "বিদ্যমান গৱেষণাৰ এটা পৰ্যালোচনাত দেখা গ’ল যে পৰম্পৰাগত কাৰুশিল্পৰ বাবে এআই-সমৰ্থিত শিক্ষণ এতিয়াও বহুলাংশে অনাৱিষ্কৃত; পৰ্যালোচনাটোৱে সম্ভাৱ্যতাৰ ক্ৰমত চাৰিটা দিশ সজাইছে: কেৱল এটা কাৰুশিল্পৰ ‘কাৰুশিল্পৰ আঁৰৰ বিজ্ঞান’ প্ৰতিবেদনৰ পৰাহে উত্তৰ দিয়া, উৎসত আধাৰিত এটা কাৰুশিল্প-প্ৰশ্নোত্তৰ টিউটৰ; সুগঠিত শিক্ষণ-মডিউল; বহুভাষিক আৰু কণ্ঠস্বৰৰ জৰিয়তে ব্যৱহাৰৰ সুবিধা; আৰু ভিডিঅ’-ভিত্তিক কৌশল বিষয়ক মতামত। টিউটৰটোৰ প্ৰ’ট’টাইপ নিৰ্মাণৰ বাবে সাজু; প্ৰথম কাৰুশিল্প, শিক্ষাৰ্থী আৰু ধৰণ বাছনি কৰি থকা হৈছে। টিউটৰিয়েল, Kala Vigyan, Immersive Episteme আৰু চুটি চলচ্চিত্ৰ ইতিমধ্যে ইয়াৰ প্ৰথম সংস্কৰণৰ অংশ হিচাপে গণ্য।",
+    brx: "दानि बिजिरसंनायनि मोनसे रिभिउआ दोरोङारि सिल्पनि थाखाय एआइनि हेफाजाब गोनां सोलोंनायखौ गोबांसिन नायसंनाय जायाखै होन्नानै मोनबाय, आरो मावनो हानायनि बादियै मोनब्रै लामाखौ फारि खालामबाय: मोनसे सिल्पनि ‘सिल्पनि उनाव थानाय बिगियान’ फोरमायथिनिफ्रायसो फिननाय होग्रा, फुंखानि सायाव सोनारनाय सिल्पनि सोंथि आरो फिननायनि टिउटर; लाहार-फाहार गोनां सोलोंनायनि मडिउल; गोबां रावारि आरो गारांजों बाहायनो हानाय; आरो भिडियोनि सायाव सोनारनाय आरोंदानि फिननाय बाथ्रा। टिउटरनि प्रटटाइप बानायनो थियारि दं; गिबि सिल्प, सोलोंग्राफोर आरो रोखोमखौ सायखनाय जागासिनो दं। टिउटरियेल, Kala Vigyan, Immersive Episteme आरो गुसुं फिल्मफोरखौ बेनि गिबि बिबुंनि बाहागो महरै दासिमनो सानजायो।",
     doi: "मजूदा शोध दी इक समीक्षा च पाया गेआ जे रवायती शिल्पें लेई एआई-सहायत सिक्खने दा खेत्तर काफी हद तगर अनछुआ ऐ, ते इसनै चार दिशाएं गी इस तरतीब च रक्खेआ जे केह्ड़ी दिशा किन्नी मुमकन ऐ: इक शिल्प दी ‘शिल्प दे पिच्छें दा विज्ञान’ रपोट थमां गै जवाब देने आह्ला, स्रोत पर टिके दा शिल्प सवाल-जवाब ट्यूटर; ढांचाबद्ध सिक्खने दे मॉड्यूल; बहु-भाशी ते अवाज राहें पहुंच; ते वीडियो दे अधार पर तकनीक बारै प्रतिक्रिया। ट्यूटर दा प्रोटोटाइप बनाने लेई सब किश त्यार ऐ; पैह्ला शिल्प, सिक्खने आह्ले ते रूप चुने जा करदे न। ट्यूटोरियल, Kala Vigyan, Immersive Episteme ते छोटियां फिल्मां पैह्लें गै इसदे पैह्ले संस्करण च गिनियां जंदियां न।",
     gu: "અદ્યતન સ્થિતિની એક સમીક્ષામાં જણાયું કે પરંપરાગત હસ્તકલાઓ માટે એઆઈ-સહાયિત અધ્યયન મોટે ભાગે અણખેડાયેલું છે, અને તેણે ચાર દિશાઓને વ્યવહારુતાના ક્રમમાં ગોઠવી: કોઈ એક હસ્તકલાના “હસ્તકલા પાછળનું વિજ્ઞાન” અહેવાલમાંથી જ જવાબ આપતો, સ્રોત પર આધારિત હસ્તકલા પ્રશ્નોત્તર ટ્યુટર; માળખાગત અધ્યયન મોડ્યુલ; બહુભાષી અને અવાજ આધારિત પહોંચ; અને વીડિયો આધારિત તકનીક અંગેનો પ્રતિભાવ. ટ્યુટરનો પ્રોટોટાઇપ બનાવવાની તૈયારી પૂરી છે; પહેલી હસ્તકલા, શીખનારાઓ અને સ્વરૂપ પસંદ કરવામાં આવી રહ્યાં છે. ટ્યુટોરિયલ, Kala Vigyan, Immersive Episteme અને ટૂંકી ફિલ્મો પહેલેથી તેની પહેલી આવૃત્તિના ભાગ તરીકે ગણાય છે.",
     kn: "ಈ ಕ್ಷೇತ್ರದ ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಯ ಒಂದು ಅವಲೋಕನವು, ಸಾಂಪ್ರದಾಯಿಕ ಕರಕುಶಲ ಕಲೆಗಳಿಗಾಗಿ ಎಐ ನೆರವಿನ ಕಲಿಕೆ ಬಹುಮಟ್ಟಿಗೆ ಅನ್ವೇಷಣೆಗೆ ಒಳಪಟ್ಟಿಲ್ಲ ಎಂದು ಕಂಡುಕೊಂಡಿತು ಮತ್ತು ನಾಲ್ಕು ದಿಕ್ಕುಗಳನ್ನು ಕಾರ್ಯಸಾಧ್ಯತೆಯ ಕ್ರಮದಲ್ಲಿ ಜೋಡಿಸಿತು: ಒಂದೇ ಕರಕುಶಲ ಕಲೆಯ ‘ಕರಕುಶಲ ಕಲೆಯ ಹಿಂದಿನ ವಿಜ್ಞಾನ’ ವರದಿಯಿಂದ ಮಾತ್ರ ಉತ್ತರಿಸುವ, ಮೂಲವನ್ನು ಆಧರಿಸಿದ ಕರಕುಶಲ ಪ್ರಶ್ನೋತ್ತರ ಬೋಧಕ; ವ್ಯವಸ್ಥಿತ ಕಲಿಕಾ ಮಾಡ್ಯೂಲ್‌ಗಳು; ಬಹುಭಾಷಾ ಮತ್ತು ಧ್ವನಿ ಆಧಾರಿತ ಪ್ರವೇಶ; ಹಾಗೂ ವಿಡಿಯೋ ಆಧಾರಿತ ತಂತ್ರದ ಕುರಿತ ಪ್ರತಿಕ್ರಿಯೆ. ಬೋಧಕದ ಮೂಲಮಾದರಿ ನಿರ್ಮಿಸಲು ಸಿದ್ಧತೆ ಪೂರ್ಣಗೊಂಡಿದೆ; ಮೊದಲ ಕರಕುಶಲ ಕಲೆ, ಕಲಿಕಾರ್ಥಿಗಳು ಮತ್ತು ಸ್ವರೂಪವನ್ನು ಆಯ್ಕೆ ಮಾಡಲಾಗುತ್ತಿದೆ. ಟ್ಯುಟೋರಿಯಲ್‌ಗಳು, Kala Vigyan, Immersive Episteme ಮತ್ತು ಕಿರುಚಿತ್ರಗಳು ಈಗಾಗಲೇ ಇದರ ಮೊದಲ ಆವೃತ್ತಿಯ ಭಾಗವಾಗಿ ಪರಿಗಣಿತವಾಗಿವೆ.",
@@ -10705,6 +10953,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "BorderGen": {
     as: "BorderGen",
+    brx: "BorderGen",
     doi: "BorderGen",
     gu: "BorderGen",
     kn: "BorderGen",
@@ -10724,6 +10973,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Outline borders drawn from chosen motifs, in Bishnupur terracotta and Odia Pattachitra styles.": {
     as: "বাছি লোৱা মটিফৰ পৰা কেৱল ৰেখাৰে অঁকা কাষৰ নক্সা — বিষ্ণুপুৰৰ টেৰাকোটা আৰু ওড়িয়া পট্টচিত্ৰৰ শৈলীত।",
+    brx: "सायखनाय आगरफोरनिफ्राय बोनाय सारिसो गोनां सिमाफोर, बिष्णुपुर टेराकोटा आरो अड़िया पट्टचित्रनि आदबआव।",
     doi: "चुने गेदे नमूनें थमां बनाइयां गेदियां सिर्फ रेखाएं आह्लियां किनारियां, बिष्णुपुर टेराकोटा ते ओडिया पट्टचित्र शैलियें च।",
     gu: "પસંદ કરેલાં મોટિફમાંથી દોરેલી, ફક્ત રેખાઓવાળી કિનારીઓ, બિષ્ણુપુર ટેરાકોટા અને ઓડિયા પટ્ટચિત્ર શૈલીઓમાં.",
     kn: "ಆಯ್ದ ಚಿತ್ತಾರಗಳಿಂದ ರೇಖಿಸಿದ ಹೊರರೇಖೆಯ ಅಂಚುಪಟ್ಟಿಗಳು — ಬಿಷ್ಣುಪುರದ ಟೆರಾಕೋಟಾ ಮತ್ತು ಒಡಿಯಾ ಪಟ್ಟಚಿತ್ರ ಶೈಲಿಗಳಲ್ಲಿ.",
@@ -10743,6 +10993,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A person chooses motifs with picture buttons and BorderGen draws an outline-only border around a frame, saved as SVG, in two traditions: Bishnupur terracotta temple tiles and Odia Pattachitra paintings. It was built from very little material with one lightweight statistical shape model, not a neural network, and on material it had not seen it rebuilt strokes to within 2–4%. It is online as a demo.": {
     as: "কোনো ব্যক্তিয়ে ছবিৰ বুটাম টিপি মটিফ বাছি লয়, আৰু BorderGen-এ এখন ফ্ৰেমৰ চাৰিওফালে কেৱল ৰেখাৰে কাষৰ নক্সা আঁকি দিয়ে, যিটো এছ ভি জি হিচাপে সংৰক্ষিত হয় — দুটা পৰম্পৰাত: বিষ্ণুপুৰৰ মন্দিৰৰ টেৰাকোটা ফলক আৰু ওড়িয়া পট্টচিত্ৰ চিত্ৰকলা। ইয়াক অতি কম নমুনাৰ পৰা, এটা মাত্ৰ পাতল পৰিসংখ্যাভিত্তিক আকৃতি-মডেলেৰে নিৰ্মাণ কৰা হৈছে, নিউৰেল নেটৱৰ্কেৰে নহয়; আৰু আগতে নেদেখা নমুনাত ই ৰেখাবোৰ 2–4%-ৰ ভিতৰত পুনৰ গঢ়ি তুলিছে। ই ডেম’ হিচাপে অনলাইনত আছে।",
+    brx: "सासे सुबुंआ सावगारि गोनां बुटनफोरजों आगर सायखो, आरो BorderGen आ मोनसे फ्रेमनि गासै फारसेयाव सारिसो गोनां मोनसे सिमा बोयो, जायखौ एसभिजि महरै लाखिजायो — मोननै दोरोङारि सिल्पआव: बिष्णुपुरनि मन्दिरनि टेराकोटा टाइल आरो अड़िया पट्टचित्र सावगारि बोनाय। बेखौ जोबोद खम मुवाजों, निउरेल नेटवर्कजों नङा, मोनसे गोरलै अनजिमायारि महर मडेलजों बानायबाय, आरो जाय मुवाखौ बेयो नुयाखै, बेयाव बेयो सारिफोरखौ 2–4% नि गेजेराव फिन बानायबाय। बेयो डेमो महरै अनलाइनआव दं।",
     doi: "कोई माह्नू चित्रें आह्ले बटनें कन्नै नमूने चुनदा ऐ ते BorderGen इक फ्रेम दे चौनें पासै सिर्फ रेखाएं आह्ली किनारी बनांदा ऐ, जेह्ड़ी एसवीजी दे रूप च सांभी जंदी ऐ — दो परंपराएं च: बिष्णुपुर दे मंदरें दियां टेराकोटा टाइलां ते ओडिया पट्टचित्र चित्रकला। इसगी बड़ी थोड़ी समग्गरी कन्नै, इक हल्के सांख्यिकी आकार-मॉडल कन्नै बनाया गेआ, न्यूरल नेटवर्क कन्नै नेईं, ते जेह्ड़ी समग्गरी इसनै पैह्लें नेईं दिक्खी ही, उस पर इसनै रेखाएं गी 2–4% दे अंदर फ्ही बनाया। एह् डेमो दे रूप च आनलाइन उपलब्ध ऐ।",
     gu: "વ્યક્તિ ચિત્રવાળાં બટનો વડે મોટિફ પસંદ કરે છે અને BorderGen એક ફ્રેમની આસપાસ ફક્ત રેખાઓવાળી કિનારી દોરે છે, જે એસવીજી તરીકે સચવાય છે, બે પરંપરાઓમાં: બિષ્ણુપુરની ટેરાકોટા મંદિર ટાઇલ્સ અને ઓડિયા પટ્ટચિત્ર ચિત્રકૃતિઓ. તેને બહુ ઓછી સામગ્રીમાંથી, ન્યુરલ નેટવર્કથી નહીં પણ એક હળવા આંકડાકીય આકાર-મોડેલથી બનાવવામાં આવ્યું, અને જે સામગ્રી તેણે પહેલાં જોઈ ન હતી તેના પર તેણે રેખાઓને 2–4%ની અંદર ફરીથી રચી. તે ડેમો તરીકે ઓનલાઇન છે.",
     kn: "ವ್ಯಕ್ತಿಯೊಬ್ಬರು ಚಿತ್ರಗಳಿರುವ ಬಟನ್‌ಗಳ ಮೂಲಕ ಚಿತ್ತಾರಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡುತ್ತಾರೆ, ಮತ್ತು BorderGen ಉಪಕರಣವು ಒಂದು ಚೌಕಟ್ಟಿನ ಸುತ್ತ ಕೇವಲ ಹೊರರೇಖೆಯ ಅಂಚುಪಟ್ಟಿಯನ್ನು ರೇಖಿಸುತ್ತದೆ; ಅದನ್ನು ಎಸ್‌ವಿಜಿ ರೂಪದಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ. ಇದು ಎರಡು ಸಂಪ್ರದಾಯಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ: ಬಿಷ್ಣುಪುರದ ದೇವಾಲಯಗಳ ಟೆರಾಕೋಟಾ ಟೈಲ್‌ಗಳು ಮತ್ತು ಒಡಿಯಾ ಪಟ್ಟಚಿತ್ರ ವರ್ಣಚಿತ್ರಗಳು. ಇದನ್ನು ನ್ಯೂರಲ್ ನೆಟ್‌ವರ್ಕ್ ಬಳಸದೆ, ಅತ್ಯಲ್ಪ ಸಾಮಗ್ರಿಯಿಂದ, ಒಂದೇ ಹಗುರವಾದ ಸಂಖ್ಯಾಶಾಸ್ತ್ರೀಯ ಆಕಾರ ಮಾದರಿಯೊಂದಿಗೆ ನಿರ್ಮಿಸಲಾಗಿದೆ; ತಾನು ಹಿಂದೆ ನೋಡಿರದ ಸಾಮಗ್ರಿಯ ಮೇಲೆ ಇದು ಗೆರೆಗಳನ್ನು 2–4%ರಷ್ಟು ವ್ಯತ್ಯಾಸದೊಳಗೆ ಮರುನಿರ್ಮಿಸಿತು. ಇದು ಪ್ರಾತ್ಯಕ್ಷಿಕೆಯಾಗಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಲಭ್ಯವಿದೆ.",
@@ -10762,6 +11013,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Mughal and Kangra miniature art generator": {
     as: "মোগল আৰু কাংড়া ক্ষুদ্ৰচিত্ৰৰ ছবি নিৰ্মাতা",
+    brx: "मुगल आरो कांगरा फिसा सावगारि बानायग्रा",
     doi: "मुगल ते कांगड़ा लघुचित्र कला जनरेटर",
     gu: "મુઘલ અને કાંગડા લઘુચિત્ર કલા જનરેટર",
     kn: "ಮೊಘಲ್ ಮತ್ತು ಕಾಂಗ್ರಾ ಸೂಕ್ಷ್ಮಚಿತ್ರ ಕಲಾ ಜನರೇಟರ್",
@@ -10781,6 +11033,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Generating images in the style of Mughal and Kangra miniature painting.": {
     as: "মোগল আৰু কাংড়া ক্ষুদ্ৰচিত্ৰৰ শৈলীত ছবি সৃষ্টি।",
+    brx: "मुगल आरो कांगरा फिसा सावगारि बोनायनि आदबआव सावगारि बानायनाय।",
     doi: "मुगल ते कांगड़ा लघुचित्रकला दी शैली च चित्र बनाना।",
     gu: "મુઘલ અને કાંગડા લઘુચિત્રકળાની શૈલીમાં ચિત્રો બનાવવાં.",
     kn: "ಮೊಘಲ್ ಮತ್ತು ಕಾಂಗ್ರಾ ಸೂಕ್ಷ್ಮಚಿತ್ರಕಲೆಯ ಶೈಲಿಯಲ್ಲಿ ಚಿತ್ರಗಳನ್ನು ರಚಿಸುವುದು.",
@@ -10800,6 +11053,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "An art generator app for Mughal and Kangra miniatures, now live. Its generative pipelines moved through successive model generations, from Stable Diffusion 1.5 to SDXL and FLUX.1 DEV, with LoRA fine-tuning on a curated set of over 1,000 images of Mughal, Pahari and Ragamala art.": {
     as: "মোগল আৰু কাংড়া ক্ষুদ্ৰচিত্ৰৰ বাবে এটা ছবি নিৰ্মাতা এপ, এতিয়া চালু। ইয়াৰ জেনেৰেটিভ পাইপলাইনে ক্ৰমান্বয়ে কেইবাটাও প্ৰজন্মৰ মডেলৰ মাজেৰে আগবাঢ়িছে — Stable Diffusion 1.5-ৰ পৰা SDXL আৰু FLUX.1 DEV-লৈকে — মোগল, পাহাৰী আৰু ৰাগমালা কলাৰ 1,000-তকৈ অধিক ছবিৰ এটা বাছনি কৰা সংকলনত LoRA ফাইন-টিউনিঙৰ সৈতে।",
+    brx: "मुगल आरो कांगरा फिसा सावगारिनि थाखाय सावगारि बानायग्रा मोनसे एप, जाय दानो खामानि मावगासिनो दं। बेनि सोरजिग्रा पाइपलाइनफोरा मडेलनि फोलेर फोलेरनि गेजेरजों थांबाय — Stable Diffusion 1.5 निफ्राय SDXL आरो FLUX.1 DEV सिम — आरो मुगल, पाहारि आरो रागमाला सावगारि बोनायनि 1,000 निख्रुइ बांसिन सावगारिनि सायखना लानाय मोनसे थुबुरआव LoRA फाइन-टिउनिं खालामनाय जादों।",
     doi: "मुगल ते कांगड़ा लघुचित्रें लेई इक कला जनरेटर ऐप, जेह्ड़ा हुन चालू ऐ। इसदियां जनरेटिव पाइपलाइनां मॉडलें दियें लगातार पीढ़ियें चा होइयै लंघियां — Stable Diffusion 1.5 थमां SDXL ते FLUX.1 DEV तगर — ते मुगल, पहाड़ी ते रागमाला कला दे 1,000 कोला मते चित्रें दे चुने दे संकलन पर LoRA फाइन-ट्यूनिंग कीती गेई।",
     gu: "મુઘલ અને કાંગડા લઘુચિત્રો માટેની એક કલા જનરેટર એપ, જે હવે ચાલુ છે. તેની જનરેટિવ પાઇપલાઇનો મોડેલોની ક્રમિક પેઢીઓમાંથી પસાર થઈ, Stable Diffusion 1.5 થી SDXL અને FLUX.1 DEV સુધી, અને તેમાં મુઘલ, પહાડી અને રાગમાલા કલાનાં 1,000થી વધુ ચિત્રોના પસંદ કરેલા સંકલન પર LoRA ફાઇન-ટ્યુનિંગ કરવામાં આવ્યું.",
     kn: "ಮೊಘಲ್ ಮತ್ತು ಕಾಂಗ್ರಾ ಸೂಕ್ಷ್ಮಚಿತ್ರಗಳಿಗಾಗಿ ಒಂದು ಕಲಾ ಜನರೇಟರ್ ಆ್ಯಪ್; ಇದು ಈಗ ಚಾಲ್ತಿಯಲ್ಲಿದೆ. ಇದರ ಜನರೇಟಿವ್ ಪೈಪ್‌ಲೈನ್‌ಗಳು ಮಾದರಿಗಳ ಸತತ ತಲೆಮಾರುಗಳ ಮೂಲಕ ಸಾಗಿದವು — Stable Diffusion 1.5ರಿಂದ SDXL ಮತ್ತು FLUX.1 DEV ಮಾದರಿಗಳವರೆಗೆ — ಜೊತೆಗೆ ಮೊಘಲ್, ಪಹಾಡಿ ಮತ್ತು ರಾಗಮಾಲಾ ಕಲೆಯ 1,000ಕ್ಕೂ ಹೆಚ್ಚು ಚಿತ್ರಗಳ ಆಯ್ದ ಸಂಕಲನದ ಮೇಲೆ LoRA ಫೈನ್-ಟ್ಯೂನಿಂಗ್ ನಡೆಸಲಾಯಿತು.",
@@ -10819,6 +11073,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Artform classifier and image validator": {
     as: "শিল্পৰূপ শ্ৰেণীবিভাজক আৰু ছবি সত্যাপক",
+    brx: "आर्टनि रोखोम थाखो खालामग्रा आरो सावगारि नायफिनग्रा",
     doi: "कला-रूप वर्गीकारक ते चित्र सत्यापक",
     gu: "કલા-સ્વરૂપ વર્ગીકારક અને ચિત્ર ચકાસક",
     kn: "ಕಲಾಪ್ರಕಾರ ವರ್ಗೀಕಾರಕ ಮತ್ತು ಚಿತ್ರ ಪರಿಶೀಲಕ",
@@ -10838,6 +11093,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Recognising art forms in images, with an image validator to follow.": {
     as: "ছবিত শিল্পৰূপ চিনাক্ত কৰা, পিছলৈ এটা ছবি সত্যাপকো আহিব।",
+    brx: "सावगारिफोराव आर्टनि रोखोमफोरखौ सिनायनाय; उनाव मोनसे सावगारि नायफिनग्रा फैगोन।",
     doi: "चित्रें च कला-रूपें दी पंछान, ते अग्गें इक चित्र सत्यापक।",
     gu: "ચિત્રોમાં કલા-સ્વરૂપોની ઓળખ, અને હવે પછી એક ચિત્ર ચકાસક.",
     kn: "ಚಿತ್ರಗಳಲ್ಲಿನ ಕಲಾಪ್ರಕಾರಗಳನ್ನು ಗುರುತಿಸುವುದು; ಮುಂದೆ ಒಂದು ಚಿತ್ರ ಪರಿಶೀಲಕವೂ ಬರಲಿದೆ.",
@@ -10855,27 +11111,9 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     te: "చిత్రాలలోని కళారూపాలను గుర్తించడం; తదుపరి ఒక చిత్ర ధ్రువీకరణి వస్తుంది.",
     ur: "تصاویر میں فنی اصناف کی شناخت، اور آگے تصویر کا ایک توثیق کار۔"
   },
-  "The artform classifier recognises art forms in images and has a demo video; a second classifier has been added. The image validator is in progress.": {
-    as: "শিল্পৰূপ শ্ৰেণীবিভাজকটোৱে ছবিত শিল্পৰূপ চিনাক্ত কৰে, আৰু ইয়াৰ এটা ডেম’ ভিডিঅ’ আছে; দ্বিতীয় এটা শ্ৰেণীবিভাজকো যোগ কৰা হৈছে। ছবি সত্যাপকটোৰ কাম চলি আছে।",
-    doi: "कला-रूप वर्गीकारक चित्रें च कला-रूपें गी पंछानदा ऐ ते इसदा इक डेमो वीडियो ऐ; इक दूआ वर्गीकारक बी जोड़ेआ गेआ ऐ। चित्र सत्यापक पर कम्म चला करदा ऐ।",
-    gu: "કલા-સ્વરૂપ વર્ગીકારક ચિત્રોમાં કલા-સ્વરૂપો ઓળખે છે અને તેનો એક ડેમો વીડિયો છે; બીજો વર્ગીકારક પણ ઉમેરવામાં આવ્યો છે. ચિત્ર ચકાસક પર કામ ચાલી રહ્યું છે.",
-    kn: "ಕಲಾಪ್ರಕಾರ ವರ್ಗೀಕಾರಕವು ಚಿತ್ರಗಳಲ್ಲಿನ ಕಲಾಪ್ರಕಾರಗಳನ್ನು ಗುರುತಿಸುತ್ತದೆ ಮತ್ತು ಅದರ ಒಂದು ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ವಿಡಿಯೋ ಇದೆ; ಎರಡನೆಯ ವರ್ಗೀಕಾರಕವನ್ನೂ ಸೇರಿಸಲಾಗಿದೆ. ಚಿತ್ರ ಪರಿಶೀಲಕದ ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ.",
-    kok: "कलाप्रकार वर्गीकरण साधन चित्रांतले कलाप्रकार वळखता आनी ताचो एक डेमो व्हिडिओ आसा; दुसरें वर्गीकरण साधनूय जोडलां. चित्र तपासणी साधनाचेर काम चालू आसा.",
-    ks: "فنی صِنفن ہٕنٛز درجہٕ بندی کرن وول چھُ تصویرن منٛز فنی صِنفہٕ پہچانان تہٕ امیُک اکھ ڈیمو ویڈیو چھُ؛ اکھ دوٚیِم درجہٕ بندی کرن وول تہِ چھُ شٲمل کرنہٕ آمُت۔ تصویر تصدیق کرن وٲلِس پؠٹھ چھےٚ کٲم جٲری۔",
-    mai: "कला-रूप वर्गीकारक चित्रमे कला-रूपकेँ चिन्हैत अछि आ एकर एकटा डेमो वीडियो अछि; एकटा दोसर वर्गीकारक सेहो जोड़ल गेल अछि। चित्र सत्यापक पर काज चलि रहल अछि।",
-    ml: "കലാരൂപ വർഗീകരണ ഉപകരണം ചിത്രങ്ങളിലെ കലാരൂപങ്ങൾ തിരിച്ചറിയുന്നു, ഇതിന് ഒരു ഡെമോ വീഡിയോയുമുണ്ട്; രണ്ടാമതൊരു വർഗീകരണ ഉപകരണവും ചേർത്തിട്ടുണ്ട്. ചിത്ര സാധൂകരണ ഉപകരണത്തിന്റെ പണി പുരോഗമിക്കുന്നു.",
-    mr: "कलाप्रकार वर्गीकारक चित्रांमधील कलाप्रकार ओळखतो आणि त्याचा एक डेमो व्हिडिओ आहे; दुसरा वर्गीकारकही जोडला गेला आहे. चित्र प्रमाणीकरण साधनावर काम सुरू आहे.",
-    ne: "कलारूप वर्गीकरणकर्ताले चित्रहरूमा कलारूप पहिचान गर्छ र यसको एउटा डेमो भिडियो छ; दोस्रो वर्गीकरणकर्ता पनि थपिएको छ। चित्र प्रमाणकमा काम भइरहेको छ।",
-    or: "କଳାରୂପ ବର୍ଗୀକରଣକାରୀ ଚିତ୍ରରେ କଳାରୂପ ଚିହ୍ନେ ଏବଂ ଏହାର ଏକ ଡେମୋ ଭିଡିଓ ଅଛି; ଦ୍ୱିତୀୟ ଏକ ବର୍ଗୀକରଣକାରୀ ଯୋଡ଼ାଯାଇଛି। ଚିତ୍ର ଯାଞ୍ଚକାରୀର କାମ ଚାଲିଛି।",
-    pa: "ਕਲਾ-ਰੂਪ ਵਰਗੀਕਾਰ ਤਸਵੀਰਾਂ ਵਿੱਚ ਕਲਾ-ਰੂਪਾਂ ਨੂੰ ਪਛਾਣਦਾ ਹੈ ਅਤੇ ਇਸ ਦਾ ਇੱਕ ਡੈਮੋ ਵੀਡੀਓ ਹੈ; ਇੱਕ ਦੂਜਾ ਵਰਗੀਕਾਰ ਵੀ ਜੋੜਿਆ ਗਿਆ ਹੈ। ਤਸਵੀਰ-ਤਸਦੀਕ ਸੰਦ ’ਤੇ ਕੰਮ ਚੱਲ ਰਿਹਾ ਹੈ।",
-    sa: "कलारूप-वर्गीकारकः चित्रेषु कलारूपाणि अभिजानाति, तस्य प्रदर्शन-चलच्चित्रम् अपि अस्ति; द्वितीयः वर्गीकारकः अपि योजितः। चित्र-सत्यापकस्य कार्यं प्रचलति।",
-    sd: "فن جي روپن جي درجيبندي ڪندڙ تصويرن ۾ فن جا روپ سڃاڻي ٿو ۽ ان جي هڪ ڊيمو وڊيو آهي؛ هڪ ٻيو درجيبندي ڪندڙ به شامل ڪيو ويو آهي. تصويرن جي تصديق ڪندڙ تي ڪم جاري آهي.",
-    ta: "கலைவடிவ வகைப்படுத்தி படங்களில் உள்ள கலை வடிவங்களை அடையாளம் காண்கிறது; இதற்கு ஒரு செயல்விளக்கக் காணொளி உள்ளது; இரண்டாவது வகைப்படுத்தி ஒன்றும் சேர்க்கப்பட்டுள்ளது. படச் சரிபார்ப்பான் உருவாக்கத்தில் உள்ளது.",
-    te: "కళారూప వర్గీకరణి చిత్రాలలోని కళారూపాలను గుర్తిస్తుంది; దీనికి ఒక డెమో వీడియో ఉంది. రెండవ వర్గీకరణిని కూడా జోడించారు. చిత్ర ధ్రువీకరణిపై పని జరుగుతోంది.",
-    ur: "فنی اصناف کا درجہ بند تصاویر میں فنی اصناف کو پہچانتا ہے اور اس کی ایک ڈیمو ویڈیو ہے؛ ایک دوسرا درجہ بند بھی شامل کیا گیا ہے۔ تصویر کے توثیق کار پر کام جاری ہے۔"
-  },
   "Toolkit work and reports": {
     as: "টুলকিটৰ কাম আৰু প্ৰতিবেদন",
+    brx: "टुलकिटनि हाबा आरो फोरमायथिफोर",
     doi: "टूलकिट दा कम्म ते रपोटां",
     gu: "ટૂલકિટ કાર્ય અને અહેવાલો",
     kn: "ಟೂಲ್‌ಕಿಟ್ ಕೆಲಸ ಮತ್ತು ವರದಿಗಳು",
@@ -10895,6 +11133,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Prototypes and tool documentation": {
     as: "প্ৰ’ট’টাইপ আৰু সঁজুলিৰ নথিভুক্তকৰণ",
+    brx: "प्रटटाइप आरो आइजें-आइलानि रेबगान्थि खालामनाय",
     doi: "प्रोटोटाइप ते औजारें दा प्रलेखन",
     gu: "પ્રોટોટાઇપ અને સાધનોનું દસ્તાવેજીકરણ",
     kn: "ಮೂಲಮಾದರಿಗಳು ಮತ್ತು ಉಪಕರಣಗಳ ದಾಖಲೀಕರಣ",
@@ -10914,6 +11153,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Prototype development": {
     as: "প্ৰ’ট’টাইপ নিৰ্মাণ",
+    brx: "प्रटटाइप जौगाखांनाय",
     doi: "प्रोटोटाइप विकास",
     gu: "પ્રોટોટાઇપ વિકાસ",
     kn: "ಮೂಲಮಾದರಿ ಅಭಿವೃದ್ಧಿ",
@@ -10933,6 +11173,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Conceptualised and developed the belt": {
     as: "বেল্টটোৰ ধাৰণা আৰু নিৰ্মাণ",
+    brx: "बेल्टखौ सानना बानायबाय आरो जौगाखांबाय",
     doi: "बैल्ट दी संकल्पना कीती ते उसगी विकसत कीता",
     gu: "બેલ્ટની સંકલ્પના અને વિકાસ",
     kn: "ಬೆಲ್ಟ್‌ನ ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ",
@@ -10952,6 +11193,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Market talks across the verticals": {
     as: "সকলো শাখাত বজাৰ বিষয়ক বক্তৃতা",
+    brx: "हाबानि सारिफोरनि गेजेराव हाथाइनि सोमोन्दै बिबुंथि",
     doi: "कार्य-धाराएं च बजार पर भाशन",
     gu: "કાર્યધારાઓમાં બજાર વિશે વ્યાખ્યાનો",
     kn: "ಕಾರ್ಯಧಾರೆಗಳಾದ್ಯಂತ ಮಾರುಕಟ್ಟೆ ಕುರಿತ ಉಪನ್ಯಾಸಗಳು",
@@ -10971,6 +11213,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Field Repository app": {
     as: "ক্ষেত্ৰ-অভিলেখৰ ভঁৰালৰ এপ",
+    brx: "थिलि-रेबगान्थि दोनथुमग्रानि एप",
     doi: "खेत्तर-रिकार्ड भंडार ऐप",
     gu: "ક્ષેત્ર-અભિલેખ ભંડાર એપ",
     kn: "ಕ್ಷೇತ್ರ ಭಂಡಾರ ಆ್ಯಪ್",
@@ -10990,6 +11233,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Design Repository and ministry dashboard": {
     as: "ডিজাইন ভঁৰাল আৰু মন্ত্ৰালয়ৰ ডেশ্বব’ৰ্ড",
+    brx: "डिजाइन दोनथुमग्रा आरो बिफाननि डेसबर्ड",
     doi: "डिजाइन भंडार ते मंत्रालय डैशबोर्ड",
     gu: "ડિઝાઇન ભંડાર અને મંત્રાલયનું ડેશબોર્ડ",
     kn: "ವಿನ್ಯಾಸ ಭಂಡಾರ ಮತ್ತು ಸಚಿವಾಲಯದ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
@@ -11009,6 +11253,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "QalaConnect search and RAG": {
     as: "QalaConnect-ৰ সন্ধান আৰু আৰ এ জি",
+    brx: "QalaConnect नागिरनाय आरो आरएजि",
     doi: "QalaConnect तलाश ते आरएजी",
     gu: "QalaConnect શોધ અને આરએજી",
     kn: "QalaConnect ಹುಡುಕಾಟ ಮತ್ತು ಆರ್ಎಜಿ",
@@ -11028,6 +11273,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Image-to-3D maker": {
     as: "ছবিৰ পৰা 3ডি নিৰ্মাণৰ ব্যৱস্থা",
+    brx: "सावगारिनिफ्राय 3डि बानायग्रा",
     doi: "चित्र थमां 3डी बनाने आह्ला साधन",
     gu: "ચિત્રમાંથી 3ડી બનાવતું સાધન",
     kn: "ಚಿತ್ರದಿಂದ 3ಡಿ ರಚಿಸುವ ಸಾಧನ",
@@ -11047,6 +11293,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Craft Setu and Craft Connect": {
     as: "Craft Setu আৰু Craft Connect",
+    brx: "Craft Setu आरो Craft Connect",
     doi: "Craft Setu ते Craft Connect",
     gu: "Craft Setu અને Craft Connect",
     kn: "Craft Setu ಮತ್ತು Craft Connect",
@@ -11066,6 +11313,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Virtual Galleries 1 and 2": {
     as: "ভাৰ্চুৱেল গেলেৰী 1 আৰু 2",
+    brx: "भार्चुयेल गेलारि 1 आरो 2",
     doi: "वर्चुअल गैलरी 1 ते 2",
     gu: "વર્ચ્યુઅલ ગેલેરી 1 અને 2",
     kn: "ವರ್ಚುವಲ್ ಗ್ಯಾಲರಿಗಳು 1 ಮತ್ತು 2",
@@ -11085,6 +11333,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Virtual Galleries 1 to 3": {
     as: "ভাৰ্চুৱেল গেলেৰী 1-ৰ পৰা 3-লৈ",
+    brx: "भार्चुयेल गेलारि 1 निफ्राय 3 सिम",
     doi: "वर्चुअल गैलरी 1 थमां 3 तगर",
     gu: "વર્ચ્યુઅલ ગેલેરી 1થી 3",
     kn: "ವರ್ಚುವಲ್ ಗ್ಯಾಲರಿಗಳು 1ರಿಂದ 3",
@@ -11104,6 +11353,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Virtual Gallery 3": {
     as: "ভাৰ্চুৱেল গেলেৰী 3",
+    brx: "भार्चुयेल गेलारि 3",
     doi: "वर्चुअल गैलरी 3",
     gu: "વર્ચ્યુઅલ ગેલેરી 3",
     kn: "ವರ್ಚುವಲ್ ಗ್ಯಾಲರಿ 3",
@@ -11123,6 +11373,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Kala Vigyan, science behind craft": {
     as: "Kala Vigyan, কাৰুশিল্পৰ আঁৰৰ বিজ্ঞান",
+    brx: "Kala Vigyan, सिल्पनि उनाव थानाय बिगियान",
     doi: "Kala Vigyan, शिल्प दे पिच्छें दा विज्ञान",
     gu: "Kala Vigyan, હસ્તકલા પાછળનું વિજ્ઞાન",
     kn: "Kala Vigyan, ಕರಕುಶಲ ಕಲೆಯ ಹಿಂದಿನ ವಿಜ್ಞಾನ",
@@ -11142,6 +11393,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Digital learning state-of-the-art review": {
     as: "ডিজিটেল শিক্ষণ বিষয়ক বিদ্যমান গৱেষণাৰ পৰ্যালোচনা",
+    brx: "डिजिटाल सोलोंनायनि दानि बिजिरसंनायनि रिभिउ",
     doi: "डिजिटल सिक्खने पर मजूदा शोध दी समीक्षा",
     gu: "ડિજિટલ અધ્યયનની અદ્યતન સ્થિતિની સમીક્ષા",
     kn: "ಡಿಜಿಟಲ್ ಕಲಿಕೆಯ ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಯ ಅವಲೋಕನ",
@@ -11161,6 +11413,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Pedagogy and tutorials": {
     as: "শিক্ষণ-পদ্ধতি আৰু টিউটৰিয়েল",
+    brx: "फोरोंनायनि राहा आरो टिउटरियेलफोर",
     doi: "शिक्षाशास्त्र ते ट्यूटोरियल",
     gu: "શિક્ષણશાસ્ત્ર અને ટ્યુટોરિયલ",
     kn: "ಬೋಧನಾಶಾಸ್ತ್ರ ಮತ್ತು ಟ್ಯುಟೋರಿಯಲ್‌ಗಳು",
@@ -11180,6 +11433,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Udayagiri spoon story": {
     as: "উদয়গিৰিৰ চামুচৰ কাহিনী",
+    brx: "उदयगिरिनि चामुसनि सल’",
     doi: "उदयगिरि दे चम्मच दी कहानी",
     gu: "ઉદયગિરિની ચમચીની કહાની",
     kn: "ಉದಯಗಿರಿಯ ಚಮಚದ ಕಥೆ",
@@ -11199,6 +11453,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Immersive Episteme": {
     as: "Immersive Episteme",
+    brx: "Immersive Episteme",
     doi: "Immersive Episteme",
     gu: "Immersive Episteme",
     kn: "Immersive Episteme",
@@ -11218,6 +11473,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "BorderGen and border generator prototype": {
     as: "BorderGen আৰু কাষৰ নক্সা নিৰ্মাতাৰ প্ৰ’ট’টাইপ",
+    brx: "BorderGen आरो सिमा बानायग्रानि प्रटटाइप",
     doi: "BorderGen ते किनारी जनरेटर प्रोटोटाइप",
     gu: "BorderGen અને કિનારી જનરેટર પ્રોટોટાઇપ",
     kn: "BorderGen ಮತ್ತು ಅಂಚುಪಟ್ಟಿ ಜನರೇಟರ್ ಮೂಲಮಾದರಿ",
@@ -11237,6 +11493,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Mughal and Kangra art generator": {
     as: "মোগল আৰু কাংড়া চিত্ৰকলাৰ ছবি নিৰ্মাতা",
+    brx: "मुगल आरो कांगरा सावगारि बानायग्रा",
     doi: "मुगल ते कांगड़ा कला जनरेटर",
     gu: "મુઘલ અને કાંગડા કલા જનરેટર",
     kn: "ಮೊಘಲ್ ಮತ್ತು ಕಾಂಗ್ರಾ ಕಲಾ ಜನರೇಟರ್",
@@ -11256,6 +11513,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Dabu Hand Block Printing": {
     as: "দাবু হাতেৰে ব্লক ছপা",
+    brx: "दाबु आखायजों ब्लक छापा",
     doi: "दाबू हत्थें कन्नै ठप्पा छपाई",
     gu: "દાબુ હાથ બીબાં છાપકામ",
     kn: "ದಾಬು ಕೈ ಅಚ್ಚು ಮುದ್ರಣ",
@@ -11275,6 +11533,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A mud-resist hand block printing craft of Rajasthan. A paste of black clay, slaked lime and gum, the dabu, is printed onto cloth with carved wooden blocks; when the cloth is dyed in indigo, the printed pattern resists the dye and stays pale.": {
     as: "ৰাজস্থানৰ এবিধ হাতেৰে ব্লক ছপাৰ কাৰুশিল্প, য’ত মাটিয়ে ৰং প্ৰতিৰোধ কৰে। ক’লা মাটি, চূণ আৰু আঠাৰ লেপ, অৰ্থাৎ দাবু, খোদিত কাঠৰ ব্লকেৰে কাপোৰত ছপা কৰা হয়; কাপোৰখন নীলেৰে ৰং কৰিলে ছপা নক্সাটোৱে ৰং ধৰিবলৈ নিদিয়ে আৰু সেই অংশ পাতল হৈ থাকে।",
+    brx: "राजस्थाननि मोनसे आखायजों ब्लक छापानि सिल्प, जेराव हाआ गाबखौ हेंथा होयो। गोसोम हा, स्लेक्ड लाइम आरो आथानि मोनसे पेस्ट, जायखौ दाबु होन्नानै बुङो, खोदायनाय बिफांनि ब्लकफोरजों जियाव छापा खालामनाय जायो; जिखौ नीलआव गाब होब्ला, छापा खालामनाय आगरआ गाबखौ हेंथा होयो आरो गोरलै गाबनो थायो।",
     doi: "एह् राजस्थान दा इक हत्थें कन्नै ठप्पा छपाई शिल्प ऐ, जिस च मिट्टी रंग रोकने दा कम्म करदी ऐ। काली मिट्टी, बुझे दे चूने ते गूंद दा लेप, जिसगी दाबू आखदे न, नक्काशीदार लकड़ी दे ठप्पें कन्नै कपड़े पर छापेआ जंदा ऐ; जदूं कपड़े गी नील च रंगेआ जंदा ऐ, तां छपे दा नमूना रंग गी रोकदा ऐ ते फिक्का रौंह्दा ऐ।",
     gu: "રાજસ્થાનની માટી-રંગરોધ પ્રકારની એક હાથ બીબાં છાપકામ હસ્તકલા. કાળી માટી, ફોડેલા ચૂના અને ગુંદરનો લેપ, એટલે કે દાબુ, કોતરેલાં લાકડાનાં બીબાં વડે કાપડ પર છાપવામાં આવે છે; કાપડને ગળીમાં રંગવામાં આવે ત્યારે છાપેલી ભાત રંગને રોકે છે અને આછી રહે છે.",
     kn: "ಮಣ್ಣನ್ನು ಬಣ್ಣ ನಿರೋಧಕವಾಗಿ ಬಳಸುವ, ರಾಜಾಸ್ತಾನದ ಒಂದು ಕೈ ಅಚ್ಚು ಮುದ್ರಣ ಕರಕುಶಲ ಕಲೆ. ಕಪ್ಪು ಜೇಡಿಮಣ್ಣು, ಅರಳಿದ ಸುಣ್ಣ ಮತ್ತು ಅಂಟಿನ ಲೇಪವಾದ ದಾಬುವನ್ನು ಕೆತ್ತಿದ ಮರದ ಅಚ್ಚುಗಳಿಂದ ಬಟ್ಟೆಯ ಮೇಲೆ ಮುದ್ರಿಸಲಾಗುತ್ತದೆ; ಬಟ್ಟೆಗೆ ಇಂಡಿಗೋ ಬಣ್ಣ ಹಾಕಿದಾಗ, ಮುದ್ರಿತ ಚಿತ್ತಾರವು ಬಣ್ಣವನ್ನು ತಡೆದು ತಿಳಿಯಾಗಿಯೇ ಉಳಿಯುತ್ತದೆ.",
@@ -11294,6 +11553,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Bagru Hand Block Print": {
     as: "বাগৰুৰ হাতেৰে ব্লক ছপা",
+    brx: "बगरु आखायजों ब्लक छापा",
     doi: "बगरू हत्थें कन्नै ठप्पा छपाई",
     gu: "બગરુ હાથ બીબાં છાપ",
     kn: "ಬಗ್ರು ಕೈ ಅಚ್ಚು ಮುದ್ರಣ",
@@ -11313,6 +11573,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Bagru Hand Block Print is a registered geographical indication produced in Bagru, Kaladera, Jahota and Jairampura in Jaipur district, Rajasthan, with Bagru town the main production centre. Its traditional skill is described as an asset of the Chhipas of Bagru, and its designs are stamped with wooden hand blocks, mostly on cotton. The GI application describes its colours as mostly vegetable dyes, while Kathju and Kashyap reported in 2025, citing Gaatha, chemical dyes in abundance and natural dyes only for specific orders. Traditional prints are dominated by red and black on a mostly off-white or cream ground, and Bagru is known for its mastery of dabu, a resist printed with thick black mud paste.": {
     as: "বাগৰুৰ হাতেৰে ব্লক ছপা এটা পঞ্জীয়নভুক্ত ভৌগোলিক সূচক, যিটো ৰাজস্থানৰ জয়পুৰ জিলাৰ বাগৰু, কালাডেৰা, জাহোতা আৰু জয়ৰামপুৰাত উৎপাদন কৰা হয়; ইয়াৰ মূল উৎপাদন কেন্দ্ৰ বাগৰু নগৰ। ইয়াৰ পৰম্পৰাগত দক্ষতাক বাগৰুৰ ছিপাসকলৰ সম্পদ বুলি বৰ্ণনা কৰা হৈছে, আৰু ইয়াৰ নক্সাসমূহ কাঠৰ হাত-ব্লকেৰে, বেছিভাগেই কপাহী কাপোৰত, ছপা কৰা হয়। জি আই আবেদনত ইয়াৰ ৰংবোৰক প্ৰধানকৈ উদ্ভিজ্জ ৰং বুলি বৰ্ণনা কৰা হৈছে, কিন্তু কাঠজু আৰু কাশ্যপে 2025 চনত গাথাৰ উদ্ধৃতি দি জনাইছে যে ৰাসায়নিক ৰং প্ৰচুৰ পৰিমাণে ব্যৱহাৰ কৰা হয়, আৰু প্ৰাকৃতিক ৰং কেৱল বিশেষ অৰ্ডাৰৰ বাবেহে। পৰম্পৰাগত ছপাত সাধাৰণতে ঈষৎ বগা বা ক্ৰীম ৰঙৰ পটভূমিত ৰঙা আৰু ক’লাৰ প্ৰাধান্য থাকে, আৰু বাগৰু দাবুৰ দক্ষতাৰ বাবে বিখ্যাত — ডাঠ ক’লা মাটিৰ লেপেৰে ছপা কৰা এবিধ ৰং-প্ৰতিৰোধক।",
+    brx: "बगरु आखायजों ब्लक छापाआ मोनसे रेबथुमजानाय हादाबारिनि सिनायथि (जिआइ), जायखौ राजस्थाननि जयपुर जिल्लानि बगरु, कालाडेरा, जाहोता आरो जयरामपुरायाव बानायो, आरो बगरु टाउनआ बेनि गाहाय बानायनायनि मिरु। बेनि दोरोङारि मावनाय गियानखौ बगरुनि छिपाफोरनि सम्पद होन्नानै बुंनाय जादों, आरो बेनि डिजाइनफोरखौ बिफांनि आखाय ब्लकजों, गोबांसिन खुननि जियाव, छापा खालामो। जिआइ आर’जआ बेनि गाबफोरखौ गोबांसिन बिफां-लाइफांनि गाब होन्नानै बुङो, नाथाय काठजु आरो कश्यपआ 2025 आव गाथाखौ मुंख’नानै, केमिकेल गाब गोबां बाहायो आरो मिथिंगायारि गाबखौ आलादा अर्डारनि थाखायसो बाहायो होन्नानै फोरमायदोंमोन। दोरोङारि छापाफोराव गोबांसिन गुफुरबादि एबा क्रिम गाबनि गुदिनि सायाव गोजा आरो गोसोम गाबआ गोहोम गोनां, आरो बगरुआ दाबुआव बेनि गोख्रों गियाननि थाखाय मुंदांखा; दाबुआ दै खम गोनां गोसोम हानि पेस्टजों छापा खालामनाय मोनसे गाब हेंथा होग्रा।",
     doi: "बगरू हत्थें कन्नै ठप्पा छपाई इक पंजीकृत भौगोलिक संकेतक ऐ, जिसदा उत्पादन राजस्थान दे जयपुर जिले दे बगरू, कालाडेरा, जाहोता ते जयरामपुरा च होंदा ऐ, ते बगरू कस्बा इसदा मुक्ख उत्पादन केंदर ऐ। इसदे रवायती हुनर गी बगरू दे छीपें दी पूंजी दस्सेआ गेदा ऐ, ते इसदे डिजाइन लकड़ी दे हत्थ-ठप्पें कन्नै, ज्यादातर सूती कपड़े पर, छापे जंदे न। जीआई अर्जी इसदे रंगें गी ज्यादातर बनस्पति रंग दसदी ऐ, जदके काठजू ते कश्यप नै 2025 च, गाथा दा हवाला दिंदे होई, दस्सेआ जे रसायनी रंग भरपूर बरतोंदे न ते कुदरती रंग सिर्फ खास आर्डरें लेई। रवायती छापें च ज्यादातर मटमैली चिट्टी जां क्रीम रंगै दी जमीन पर लाल ते काला रंग हावी रौंह्दा ऐ, ते बगरू दाबू च अपनी महारत लेई जानेआ जंदा ऐ, जेह्ड़ा गाढ़े काले गारे दे लेप कन्नै छापेआ जाने आह्ला रंगरोधक ऐ।",
     gu: "બગરુ હાથ બીબાં છાપ એક નોંધાયેલ ભૌગોલિક સંકેત છે, જેનું ઉત્પાદન રાજસ્થાનના જયપુર જિલ્લાના બગરુ, કાલાડેરા, જાહોતા અને જયરામપુરામાં થાય છે, અને બગરુ નગર તેનું મુખ્ય ઉત્પાદન કેન્દ્ર છે. તેના પરંપરાગત કૌશલ્યને બગરુના છીપાઓની સંપત્તિ તરીકે વર્ણવવામાં આવ્યું છે, અને તેની ડિઝાઇનો લાકડાનાં હાથ-બીબાં વડે, મોટે ભાગે સુતરાઉ કાપડ પર, છાપવામાં આવે છે. જીઆઈ અરજી તેના રંગોને મોટે ભાગે વનસ્પતિ રંગો તરીકે વર્ણવે છે, જ્યારે કાઠજુ અને કશ્યપે 2025માં, ગાથાનો હવાલો આપીને, નોંધ્યું કે રાસાયણિક રંગો ભરપૂર વપરાય છે અને કુદરતી રંગો ફક્ત ચોક્કસ ઓર્ડર માટે જ. પરંપરાગત છાપમાં મોટે ભાગે ઝાંખા સફેદ કે ક્રીમ રંગની જમીન પર લાલ અને કાળો રંગ પ્રધાન હોય છે, અને બગરુ દાબુમાં તેની નિપુણતા માટે જાણીતું છે, જે જાડા કાળા માટીના લેપથી છાપવામાં આવતો રંગરોધ છે.",
     kn: "ಬಗ್ರು ಕೈ ಅಚ್ಚು ಮುದ್ರಣವು ಒಂದು ನೋಂದಾಯಿತ ಭೌಗೋಳಿಕ ಸೂಚಕ; ಇದನ್ನು ರಾಜಾಸ್ತಾನದ ಜೈಪುರ ಜಿಲ್ಲೆಯ ಬಗ್ರು, ಕಾಲಾಡೇರಾ, ಜಾಹೋತಾ ಮತ್ತು ಜೈರಾಮಪುರಾಗಳಲ್ಲಿ ತಯಾರಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಬಗ್ರು ಪಟ್ಟಣವೇ ಇದರ ಮುಖ್ಯ ಉತ್ಪಾದನಾ ಕೇಂದ್ರ. ಇದರ ಸಾಂಪ್ರದಾಯಿಕ ಕೌಶಲವನ್ನು ಬಗ್ರುವಿನ ಛೀಪಾಗಳ ಆಸ್ತಿ ಎಂದು ವರ್ಣಿಸಲಾಗಿದೆ, ಮತ್ತು ಇದರ ವಿನ್ಯಾಸಗಳನ್ನು ಮರದ ಕೈ ಅಚ್ಚುಗಳಿಂದ, ಹೆಚ್ಚಾಗಿ ಹತ್ತಿ ಬಟ್ಟೆಯ ಮೇಲೆ ಒತ್ತಲಾಗುತ್ತದೆ. ಜಿಐ ಅರ್ಜಿಯು ಇದರ ಬಣ್ಣಗಳನ್ನು ಹೆಚ್ಚಾಗಿ ಸಸ್ಯಜನ್ಯ ಬಣ್ಣಗಳೆಂದು ವರ್ಣಿಸುತ್ತದೆ; ಆದರೆ ಕಾಠ್ಜು ಮತ್ತು ಕಶ್ಯಪ್ ಅವರು 2025ರಲ್ಲಿ, ಗಾಥಾವನ್ನು ಉಲ್ಲೇಖಿಸಿ, ರಾಸಾಯನಿಕ ಬಣ್ಣಗಳು ಹೇರಳವಾಗಿ ಬಳಕೆಯಾಗುತ್ತವೆ ಮತ್ತು ನೈಸರ್ಗಿಕ ಬಣ್ಣಗಳನ್ನು ನಿರ್ದಿಷ್ಟ ಆರ್ಡರ್‌ಗಳಿಗೆ ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ ಎಂದು ವರದಿ ಮಾಡಿದರು. ಸಾಂಪ್ರದಾಯಿಕ ಮುದ್ರಣಗಳಲ್ಲಿ, ಹೆಚ್ಚಾಗಿ ಮಾಸಲು ಬಿಳಿ ಅಥವಾ ಕೆನೆ ಬಣ್ಣದ ಹಿನ್ನೆಲೆಯ ಮೇಲೆ ಕೆಂಪು ಮತ್ತು ಕಪ್ಪು ಬಣ್ಣಗಳು ಪ್ರಧಾನವಾಗಿರುತ್ತವೆ, ಮತ್ತು ದಪ್ಪ ಕಪ್ಪು ಮಣ್ಣಿನ ಲೇಪದಿಂದ ಮುದ್ರಿಸುವ ಬಣ್ಣ ನಿರೋಧಕವಾದ ದಾಬುವಿನಲ್ಲಿನ ಪರಿಣತಿಗೆ ಬಗ್ರು ಹೆಸರುವಾಸಿಯಾಗಿದೆ.",
@@ -11332,6 +11593,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Sanganeri Hand Block Printing": {
     as: "সাংগানেৰী হাতেৰে ব্লক ছপা",
+    brx: "सांगानेरि आखायजों ब्लक छापा",
     doi: "सांगानेरी हत्थें कन्नै ठप्पा छपाई",
     gu: "સાંગાનેરી હાથ બીબાં છાપકામ",
     kn: "ಸಾಂಗಾನೇರಿ ಕೈ ಅಚ್ಚು ಮುದ್ರಣ",
@@ -11351,6 +11613,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Sanganeri hand block printing stamps designs on cloth with wooden hand blocks, mainly in Sanganer town and nearby villages of Jaipur district, on a white base, as the GI application specifies, with delicate floral motifs. The GI application states that its art and skill are limited to the Chhipa community, while Kharadi turners make the blocks from dried shisham, gurjan, mango and teak wood. George Watt called Sanganer the very metropolis of India's calico-printing craft in art conceptions and technique, and Ritu Kumar named fast colours and well-proportioned lyrical motifs as its printers' main contributions. The GI application calls tapai, the sun bleaching that whitens a ground over-dyed by alizarin, the most typical part of Sanganeri production.": {
     as: "সাংগানেৰী হাতেৰে ব্লক ছপাত কাঠৰ হাত-ব্লকেৰে কাপোৰত নক্সা ছপা কৰা হয় — প্ৰধানকৈ জয়পুৰ জিলাৰ সাংগানেৰ নগৰ আৰু ওচৰৰ গাঁওসমূহত, জি আই আবেদনৰ নিৰ্দেশ অনুসৰি বগা পটভূমিত, সূক্ষ্ম ফুলৰ মটিফেৰে। জি আই আবেদনত কোৱা হৈছে যে ইয়াৰ কলা আৰু দক্ষতা ছিপা সমাজৰ মাজতে সীমাবদ্ধ, আনহাতে খৰাদী কুন্দাশিল্পীসকলে শুকান শিশম, গুৰ্জন, আম আৰু চেগুন কাঠেৰে ব্লকবোৰ সাজে। জৰ্জ ৱাটে কলাৰ ধাৰণা আৰু কৌশলৰ ফালৰ পৰা সাংগানেৰক ভাৰতৰ কেলিক’-ছপা কাৰুশিল্পৰ প্ৰকৃত মহানগৰ বুলি অভিহিত কৰিছিল, আৰু ৰিতু কুমাৰে পকা ৰং আৰু সুষম, ছন্দোময় মটিফক ইয়াৰ ছপা শিল্পীসকলৰ প্ৰধান অৱদান বুলি উল্লেখ কৰিছে। জি আই আবেদনে তপাই, অৰ্থাৎ এলিজাৰিনেৰে অতিৰিক্ত ৰং ধৰা পটভূমিক ৰ’দত বগা কৰাৰ প্ৰক্ৰিয়াটো, সাংগানেৰী উৎপাদনৰ আটাইতকৈ বৈশিষ্ট্যপূৰ্ণ অংশ বুলি কৈছে।",
+    brx: "सांगानेरि आखायजों ब्लक छापायाव, गाहाय महरै जयपुर जिल्लानि सांगानेर टाउन आरो बेनि खाथियाव थानाय गामिफोराव, बिफांनि आखाय ब्लकजों जियाव डिजाइन छापा खालामो — जिआइ आर’जआ फोरमायनाय बादियै मोनसे गुफुर गुदिनि सायाव, मिहि बिबारनि आगरफोरजों। जिआइ आर’जआव बुंनाय दं, बेनि आर्ट आरो मावनाय गियानआ छिपा राइजोनि गेजेरावसो थायो, नाथाय खरादि बिफां गिदिंग्राफोरा गोरान शिशम, गर्जन, थाइजौ आरो सेगुन बिफांनिफ्राय ब्लकफोर बानायो। जर्ज वाटआ आर्टनि सानस्रि आरो आरोंदानि फारसेनिफ्राय सांगानेरखौ भारतनि केलिको छापा सिल्पनि थार गेदेर नोगोर होन्नानै बुंदोंमोन, आरो रितु कुमारआ गोमायि गाब आरो थार महर गोनां, मेथाइ बादि आगरफोरखौ बेनि छापा खालामग्राफोरनि गाहाय बिहोमा होन्नानै मुं होदोंमोन। जिआइ आर’जआ तापाइखौ — सानजों गुफुर खालामनाय, जायआ एलिजारिनजों गोबां गाब होनाय गुदिखौ गुफुर खालामो — सांगानेरि बानायनायनि बयनिख्रुइबो सिनायथि गोनां बाहागो होन्नानै बुङो।",
     doi: "सांगानेरी हत्थें कन्नै ठप्पा छपाई च, मुक्ख तौर पर जयपुर जिले दे सांगानेर कस्बे ते लागे दे ग्रांएं च, लकड़ी दे हत्थ-ठप्पें कन्नै कपड़े पर डिजाइन छापे जंदे न — जीआई अर्जी दे निर्देश मताबक चिट्टे अधार पर, नाजुक फुल्लें आह्ले नमूनें कन्नै। जीआई अर्जी च आखेआ गेदा ऐ जे इसदी कला ते हुनर छीपा समुदाय तगर सीमत न, जदके खरादी कारीगर सुक्की दी शीशम, गर्जन, अम्ब ते सागवान दी लकड़ी कन्नै ठप्पे बनांदे न। जॉर्ज वॉट नै कला दियें संकल्पनाएं ते तकनीक दे लिहाज कन्नै सांगानेर गी भारत दे कैलिको-छपाई शिल्प दा असली महानगर आखेआ हा, ते रितु कुमार नै पक्के रंगें ते सुडौल, लयात्मक नमूनें गी इत्थूं दे छपाई करने आह्लें दा मुक्ख योगदान दस्सेआ। जीआई अर्जी तपाई गी, यानी धुप्पै च चिट्टा करने दी उस क्रिया गी जेह्ड़ी एलिजरिन दी रंगाई च रंग चढ़ी दी जमीन गी चिट्टा करदी ऐ, सांगानेरी उत्पादन दा सब्भै शा खास हिस्सा आखदी ऐ।",
     gu: "સાંગાનેરી હાથ બીબાં છાપકામમાં, મુખ્યત્વે જયપુર જિલ્લાના સાંગાનેર નગર અને નજીકનાં ગામોમાં, લાકડાનાં હાથ-બીબાં વડે કાપડ પર ડિઝાઇનો છાપવામાં આવે છે, જીઆઈ અરજીમાં નિર્દિષ્ટ કર્યા મુજબ સફેદ આધાર પર, નાજુક ફૂલવાળાં મોટિફ સાથે. જીઆઈ અરજી જણાવે છે કે તેની કલા અને કૌશલ્ય છીપા સમુદાય સુધી મર્યાદિત છે, જ્યારે ખરાદીકામ કરતા ખરાદીઓ સૂકા સીસમ, ગર્જન, આંબા અને સાગના લાકડામાંથી બીબાં બનાવે છે. જ્યોર્જ વોટે કલા-સંકલ્પનાઓ અને તકનીકની દૃષ્ટિએ સાંગાનેરને ભારતની કેલિકો-છાપકામ હસ્તકલાનું ખરું મહાનગર કહ્યું હતું, અને રિતુ કુમારે પાકા રંગો અને સુપ્રમાણ, લયબદ્ધ મોટિફને ત્યાંના છાપકામ કરનારાઓનું મુખ્ય પ્રદાન ગણાવ્યું. જીઆઈ અરજી તપાઈને, એટલે કે એલિઝરિનની રંગાઈથી વધુ પડતો રંગ ચડેલી જમીનને સફેદ કરતા તડકામાંના વિરંજનને, સાંગાનેરી ઉત્પાદનનો સૌથી વિશિષ્ટ ભાગ ગણાવે છે.",
     kn: "ಸಾಂಗಾನೇರಿ ಕೈ ಅಚ್ಚು ಮುದ್ರಣದಲ್ಲಿ, ಮುಖ್ಯವಾಗಿ ಜೈಪುರ ಜಿಲ್ಲೆಯ ಸಾಂಗಾನೇರ್ ಪಟ್ಟಣ ಮತ್ತು ಹತ್ತಿರದ ಹಳ್ಳಿಗಳಲ್ಲಿ, ಮರದ ಕೈ ಅಚ್ಚುಗಳಿಂದ ಬಟ್ಟೆಯ ಮೇಲೆ ವಿನ್ಯಾಸಗಳನ್ನು ಒತ್ತಲಾಗುತ್ತದೆ — ಜಿಐ ಅರ್ಜಿ ನಿರ್ದಿಷ್ಟಪಡಿಸುವಂತೆ ಬಿಳಿ ಹಿನ್ನೆಲೆಯ ಮೇಲೆ, ಸೂಕ್ಷ್ಮವಾದ ಹೂವಿನ ಚಿತ್ತಾರಗಳೊಂದಿಗೆ. ಇದರ ಕಲೆ ಮತ್ತು ಕೌಶಲ ಛೀಪಾ ಸಮುದಾಯಕ್ಕೆ ಸೀಮಿತವಾಗಿದೆ ಎಂದು ಜಿಐ ಅರ್ಜಿ ಹೇಳುತ್ತದೆ; ಖರಾದಿ ಮರ ಕಡೆಯುವವರು ಒಣಗಿದ ಸೀಸಂ, ಗುರ್ಜನ್, ಮಾವು ಮತ್ತು ಸಾಗುವಾನಿ ಮರದಿಂದ ಅಚ್ಚುಗಳನ್ನು ತಯಾರಿಸುತ್ತಾರೆ. ಕಲಾ ಪರಿಕಲ್ಪನೆಗಳು ಮತ್ತು ತಂತ್ರದ ದೃಷ್ಟಿಯಿಂದ ಸಾಂಗಾನೇರ್ ಭಾರತದ ಕ್ಯಾಲಿಕೊ ಮುದ್ರಣ ಕರಕುಶಲ ಕಲೆಯ ನಿಜವಾದ ಮಹಾನಗರ ಎಂದು ಜಾರ್ಜ್ ವಾಟ್ ಕರೆದರು, ಮತ್ತು ಮಾಸದ ಬಣ್ಣಗಳು ಹಾಗೂ ಸುಪ್ರಮಾಣದ, ಲಯಬದ್ಧ ಚಿತ್ತಾರಗಳನ್ನು ಇಲ್ಲಿನ ಮುದ್ರಣಕಾರರ ಮುಖ್ಯ ಕೊಡುಗೆಗಳೆಂದು ರಿತು ಕುಮಾರ್ ಹೆಸರಿಸಿದರು. ಅಲಿಜರಿನ್‌ನಿಂದ ಅತಿಯಾಗಿ ಬಣ್ಣ ಹತ್ತಿದ ಹಿನ್ನೆಲೆಯನ್ನು ಬಿಳುಪಾಗಿಸುವ ಬಿಸಿಲಿನ ವಿರಂಜನವಾದ ತಪಾಯಿಯನ್ನು, ಸಾಂಗಾನೇರಿ ಉತ್ಪಾದನೆಯ ಅತ್ಯಂತ ವಿಶಿಷ್ಟ ಭಾಗವೆಂದು ಜಿಐ ಅರ್ಜಿ ಕರೆಯುತ್ತದೆ.",
@@ -11370,6 +11633,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Kutch Ajrakh": {
     as: "কচ্ছৰ আজৰখ",
+    brx: "कच्छनि अजरख",
     doi: "कच्छ दा अजरख",
     gu: "કચ્છ અજરખ",
     kn: "ಕಚ್ ಅಜ್ರಖ್",
@@ -11389,6 +11653,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Kutch Ajrakh is an elaborate resist block-printing technique of direct and resist printing and dyeing, made by Khatri artisans as a double-sided textile. Its tradition is kept up in the Kutch villages of Ajrakhpur, Dhamadka and Khavda, and its process and designs are common to Sindh, where it originated, and to Barmer district of Rajasthan. A traditional piece needs all four colours, blue, black, red and white, and the most highly prized cloths were printed identically on both sides.": {
     as: "কচ্ছৰ আজৰখ প্ৰত্যক্ষ আৰু ৰং-প্ৰতিৰোধক ছপা আৰু ৰং কৰাৰ এবিধ জটিল ৰং-প্ৰতিৰোধক ব্লক-ছপা কৌশল, যাৰে খত্ৰী শিল্পীসকলে দুয়োপিঠি থকা বস্ত্ৰ প্ৰস্তুত কৰে। ইয়াৰ পৰম্পৰা কচ্ছৰ আজৰখপুৰ, ধমড়কা আৰু খাৱড়া গাঁৱত বৰ্তি আছে, আৰু ইয়াৰ প্ৰক্ৰিয়া আৰু নক্সা ইয়াৰ উৎপত্তিস্থল সিন্ধ আৰু ৰাজস্থানৰ বাৰমেৰ জিলাত একে। এটা পৰম্পৰাগত কামত চাৰিওটা ৰং — নীলা, ক’লা, ৰঙা আৰু বগা — লাগে, আৰু আটাইতকৈ মূল্যৱান কাপোৰবোৰৰ দুয়োপিঠিতে হুবহু একে ছপা কৰা হৈছিল।",
+    brx: "कच्छनि अजरखआ सोजा छापा, हेंथा छापा आरो गाब होनायनि गोबां आगान गोनां मोनसे हेंथा ब्लक छापानि आरोंदा, जायजों खत्रि सिल्पगिरिफोरा फारनैथियाव छापा खालामनाय मोनसे जि-जोम बानायो। बेनि दोरोङारि राहाखौ कच्छनि अजरखपुर, धमड़का आरो खावड़ा गामिफोराव लाखिना दोनो, आरो बेनि मावनायनि राहा आरो डिजाइनफोरा सिन्धआव, जेराव बेयो जागायदोंमोन, आरो राजस्थाननि बाड़मेर जिल्लायाव समान। मोनसे दोरोङारि मुवायाव मोनब्रैबो गाब — नीला, गोसोम, गोजा आरो गुफुर — नांगौ, आरो बयनिख्रुइबो बेसेन गोनां जिफोरखौ फारनैथियाव समानै छापा खालामनाय जादोंमोन।",
     doi: "कच्छ दा अजरख सिद्धी ते रंगरोधी छपाई ते रंगाई दी इक पेचीदा रंगरोधी ठप्पा छपाई तकनीक ऐ, जिस कन्नै खत्री कारीगर दौं पासें आह्ला कपड़ा बनांदे न। इसदी परंपरा कच्छ दे अजरखपुर, धमड़का ते खावड़ा ग्रांएं च जींदी ऐ, ते इसदी प्रक्रिया ते डिजाइन सिंध च, जित्थै इसदा जन्म होआ, ते राजस्थान दे बाड़मेर जिले च सांझे न। इक रवायती कृति च चौनें रंगें — नीले, काले, लाल ते चिट्टे — दी लोड़ होंदी ऐ, ते सब्भै शा कीमती कपड़े दौनें पासेआं हू-ब-हू इक्कै जनेह् छापे जंदे हे।",
     gu: "કચ્છ અજરખ સીધા અને રંગરોધ છાપકામ તથા રંગાઈની એક વિસ્તૃત રંગરોધ બીબાં છાપકામ તકનીક છે, જેનાથી ખત્રી કારીગરો બંને બાજુવાળું વસ્ત્ર બનાવે છે. તેની પરંપરા કચ્છનાં અજરખપુર, ધમડકા અને ખાવડા ગામોમાં જળવાઈ રહી છે, અને તેની પ્રક્રિયા અને ડિઝાઇનો સિંધ, જ્યાં તેનો ઉદ્ભવ થયો, અને રાજસ્થાનના બાડમેર જિલ્લા સાથે સહિયારી છે. પરંપરાગત કૃતિમાં ચારેય રંગો, વાદળી, કાળો, લાલ અને સફેદ, જરૂરી છે, અને સૌથી મૂલ્યવાન કાપડ બંને બાજુએ એકસરખાં છાપવામાં આવતાં હતાં.",
     kn: "ಕಚ್ ಅಜ್ರಖ್ ಎಂಬುದು ನೇರ ಮುದ್ರಣ ಮತ್ತು ಬಣ್ಣ ನಿರೋಧಕ ಮುದ್ರಣ ಹಾಗೂ ಬಣ್ಣಗಾರಿಕೆಯನ್ನು ಒಳಗೊಂಡ, ಬಣ್ಣ ನಿರೋಧಕ ಅಚ್ಚು ಮುದ್ರಣದ ಒಂದು ವಿಸ್ತೃತ ತಂತ್ರ; ಖತ್ರಿ ಕುಶಲಕರ್ಮಿಗಳು ಇದನ್ನು ಎರಡೂ ಬದಿಯ ಜವಳಿಯಾಗಿ ತಯಾರಿಸುತ್ತಾರೆ. ಇದರ ಸಂಪ್ರದಾಯ ಕಚ್‌ನ ಅಜ್ರಖ್‌ಪುರ, ಧಮಡ್ಕಾ ಮತ್ತು ಖಾವ್ಡಾ ಹಳ್ಳಿಗಳಲ್ಲಿ ಮುಂದುವರಿದಿದೆ, ಮತ್ತು ಇದರ ಪ್ರಕ್ರಿಯೆ ಹಾಗೂ ವಿನ್ಯಾಸಗಳು ಇದು ಹುಟ್ಟಿದ ಸಿಂಧ್‌ನಲ್ಲಿ ಮತ್ತು ರಾಜಾಸ್ತಾನದ ಬಾರ್ಮರ್ ಜಿಲ್ಲೆಯಲ್ಲಿ ಒಂದೇ ಆಗಿವೆ. ಸಾಂಪ್ರದಾಯಿಕ ಕೃತಿಗೆ ನೀಲಿ, ಕಪ್ಪು, ಕೆಂಪು ಮತ್ತು ಬಿಳಿ — ಈ ನಾಲ್ಕೂ ಬಣ್ಣಗಳು ಬೇಕು, ಮತ್ತು ಅತ್ಯಂತ ಬೆಲೆಬಾಳುವ ಬಟ್ಟೆಗಳನ್ನು ಎರಡೂ ಬದಿಗಳಲ್ಲಿ ಒಂದೇ ರೀತಿಯಾಗಿ ಮುದ್ರಿಸಲಾಗುತ್ತಿತ್ತು.",
@@ -11408,6 +11673,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Machilipatnam Kalamkari": {
     as: "মছলিপট্টনমৰ কলমকাৰী",
+    brx: "मछलिपट्टनम कलमकारि",
     doi: "मछलीपट्टनम कलमकारी",
     gu: "મછલીપટનમ કલમકારી",
     kn: "ಮಚಲಿಪಟ್ಟಣಂ ಕಲಾಂಕಾರಿ",
@@ -11427,6 +11693,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The GI application describes Machilipatnam Kalamkari as visually identified by all-over floral twine and Persian designs, block printed by traditional laborious methods with natural vegetable dyes. Production is centred on Pedana town and nearby Machilipatnam, Polavaram and Kappaladoddi in Krishna district, Andhra Pradesh; the GI application adds Chirala. It is one of the two main kalamkari styles: Machilipatnam designs are first block printed with carved wooden blocks, whereas Srikalahasti textiles are painted with pens. Production is carried out in karkhanas, commercial workshops where block makers, washers and printers work under the same roof.": {
     as: "জি আই আবেদনত মছলিপট্টনমৰ কলমকাৰীক গোটেই কাপোৰত বিয়পি থকা ফুলৰ লতা আৰু পাৰ্চী নক্সাৰে দেখাতে চিনিব পৰা বুলি বৰ্ণনা কৰা হৈছে, যিবোৰ পৰম্পৰাগত শ্ৰমসাপেক্ষ পদ্ধতিৰে, প্ৰাকৃতিক উদ্ভিজ্জ ৰঙেৰে, ব্লকত ছপা কৰা হয়। উৎপাদনৰ কেন্দ্ৰ অন্ধ্ৰপ্ৰদেশৰ কৃষ্ণা জিলাৰ পেডানা নগৰ আৰু ওচৰৰ মছলিপট্টনম, পোলাভৰম আৰু কাপ্পালাডোড্ডি; জি আই আবেদনত ইয়াৰ লগত চিৰালাও যোগ কৰা হৈছে। ই কলমকাৰীৰ দুটা প্ৰধান শৈলীৰ এটা: মছলিপট্টনমৰ নক্সা প্ৰথমে খোদিত কাঠৰ ব্লকেৰে ছপা কৰা হয়, আনহাতে শ্ৰীকালহস্তিৰ বস্ত্ৰ কলমেৰে অঁকা হয়। উৎপাদন কাৰখানাত হয় — এনে বাণিজ্যিক কৰ্মস্থলী, য’ত ব্লক নিৰ্মাতা, কাপোৰ ধোৱা কৰ্মী আৰু ছপা শিল্পীসকলে একেটা চালৰ তলত কাম কৰে।",
+    brx: "जिआइ आर’जआ बुङो, मछलिपट्टनम कलमकारिखौ नुनायनोसो गोटै जिनि सायाव थानाय बिबार आरो भाइननि आगर आरो पारसि डिजाइनफोरजों सिनायनो हायो, जायफोरखौ गोबां दांथाइ नांनाय दोरोङारि राहाय, मिथिंगायारि बिफां-लाइफांनि गाबजों, ब्लकजों छापा खालामनाय जायो। बानायनायनि मिरुआ अनध्र प्रदेशनि कृष्णा जिल्लानि पेडना टाउन आरो खाथियाव थानाय मछलिपट्टनम, पोलावरम आरो कप्पलदोड्डि; जिआइ आर’जआ चिरालाखौबो दाजाबो। बेयो कलमकारिनि मोननै गाहाय आदबनि मोनसे: मछलिपट्टनमनि डिजाइनफोरखौ गिबियाव खोदायनाय बिफांनि ब्लकजों छापा खालामनाय जायो, नाथाय श्रीकालहस्तिनि जि-जोमफोराव खोलोमजों सावगारि बोनाय जायो। बानायनायखौ कारखानाफोराव मावो — बेफोरा हाथाइनि खामानि मावनाय जायगा, जेराव ब्लक बानायग्रा, सुग्रा आरो छापा खालामग्राफोरा मोनसे नोनि सिङावनो हाबा मावो।",
     doi: "जीआई अर्जी दे मताबक मछलीपट्टनम कलमकारी पूरे कपड़े पर फैली दियें फुल्लें आह्लियें बेलें ते फारसी डिजाइनें कन्नै दिक्खदे गै पंछानी जंदी ऐ, जिनेंगी कुदरती बनस्पति रंगें कन्नै, मेहनत आह्ले रवायती तरीकें राहें ठप्पें कन्नै छापेआ जंदा ऐ। उत्पादन दा केंदर आंध्र प्रदेश दे कृष्णा जिले दा पेडना कस्बा ते लागे दे मछलीपट्टनम, पोलावरम ते कप्पलदोड्डी न; जीआई अर्जी इंदे च चीराला बी जोड़दी ऐ। एह् कलमकारी दियें दो मुक्ख शैलियें चा इक ऐ: मछलीपट्टनम दे डिजाइन पैह्लें नक्काशीदार लकड़ी दे ठप्पें कन्नै छापे जंदे न, जदके श्रीकालहस्ती दे कपड़े कलमें कन्नै चित्रे जंदे न। उत्पादन कारखानें च होंदा ऐ — ऐसे व्यावसायिक कार्यस्थलें च, जित्थै ठप्पे बनाने आह्ले, धोने आह्ले ते छापने आह्ले इक्कै छत्तै थल्लै कम्म करदे न।",
     gu: "જીઆઈ અરજી મછલીપટનમ કલમકારીનું વર્ણન એવું કરે છે કે તે આખા કાપડ પર ફેલાયેલી ફૂલવાળી વેલો અને ફારસી ડિઝાઇનોથી નજરે ઓળખાય છે, જે પરંપરાગત શ્રમસાધ્ય પદ્ધતિઓથી, કુદરતી વનસ્પતિ રંગો વડે, બીબાંથી છાપવામાં આવે છે. ઉત્પાદનનું કેન્દ્ર આંધ્રપ્રદેશના કૃષ્ણા જિલ્લાનું પેડના નગર અને નજીકનાં મછલીપટનમ, પોલાવરમ અને કપ્પલદોડ્ડી છે; જીઆઈ અરજી તેમાં ચીરાલાને પણ ઉમેરે છે. તે કલમકારીની બે મુખ્ય શૈલીઓમાંની એક છે: મછલીપટનમની ડિઝાઇનો પહેલાં કોતરેલાં લાકડાનાં બીબાં વડે છાપવામાં આવે છે, જ્યારે શ્રીકાલહસ્તીનાં વસ્ત્રો કલમો વડે ચીતરવામાં આવે છે. ઉત્પાદન કારખાનાંમાં થાય છે, એટલે કે એવાં વ્યાવસાયિક કાર્યસ્થળોમાં, જ્યાં બીબાં બનાવનારા, ધોનારા અને છાપનારા એક જ છત નીચે કામ કરે છે.",
     kn: "ಜಿಐ ಅರ್ಜಿಯ ಪ್ರಕಾರ, ಮಚಲಿಪಟ್ಟಣಂ ಕಲಾಂಕಾರಿಯನ್ನು ಇಡೀ ಬಟ್ಟೆಯ ಮೇಲೆ ಹರಡಿರುವ ಹೂಬಳ್ಳಿಗಳು ಮತ್ತು ಪರ್ಷಿಯನ್ ವಿನ್ಯಾಸಗಳಿಂದ ನೋಡಿದ ಕೂಡಲೇ ಗುರುತಿಸಬಹುದು; ಇವುಗಳನ್ನು ಸಾಂಪ್ರದಾಯಿಕ ಶ್ರಮದಾಯಕ ವಿಧಾನಗಳಿಂದ, ನೈಸರ್ಗಿಕ ಸಸ್ಯಜನ್ಯ ಬಣ್ಣಗಳೊಂದಿಗೆ ಅಚ್ಚಿನಿಂದ ಮುದ್ರಿಸಲಾಗುತ್ತದೆ. ಉತ್ಪಾದನೆಯ ಕೇಂದ್ರ ಆಂಧ್ರ ಪ್ರದೇಶದ ಕೃಷ್ಣಾ ಜಿಲ್ಲೆಯ ಪೆಡನಾ ಪಟ್ಟಣ ಮತ್ತು ಹತ್ತಿರದ ಮಚಲಿಪಟ್ಟಣಂ, ಪೋಲವರಂ ಮತ್ತು ಕಪ್ಪಲದೊಡ್ಡಿ; ಜಿಐ ಅರ್ಜಿ ಇವುಗಳಿಗೆ ಚೀರಾಲವನ್ನೂ ಸೇರಿಸುತ್ತದೆ. ಇದು ಕಲಾಂಕಾರಿಯ ಎರಡು ಮುಖ್ಯ ಶೈಲಿಗಳಲ್ಲಿ ಒಂದು: ಮಚಲಿಪಟ್ಟಣಂ ವಿನ್ಯಾಸಗಳನ್ನು ಮೊದಲು ಕೆತ್ತಿದ ಮರದ ಅಚ್ಚುಗಳಿಂದ ಮುದ್ರಿಸಲಾಗುತ್ತದೆ, ಆದರೆ ಶ್ರೀಕಾಳಹಸ್ತಿಯ ಜವಳಿಗಳನ್ನು ಲೇಖನಿಗಳಿಂದ ಚಿತ್ರಿಸಲಾಗುತ್ತದೆ. ಉತ್ಪಾದನೆ ಕಾರ್ಖಾನಾಗಳಲ್ಲಿ ನಡೆಯುತ್ತದೆ — ಅಚ್ಚು ತಯಾರಕರು, ತೊಳೆಯುವವರು ಮತ್ತು ಮುದ್ರಣಕಾರರು ಒಂದೇ ಸೂರಿನಡಿ ಕೆಲಸ ಮಾಡುವ ವಾಣಿಜ್ಯ ಕಾರ್ಯಸ್ಥಳಗಳಲ್ಲಿ.",
@@ -11446,6 +11713,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Cane & Bamboo Craft": {
     as: "বেত আৰু বাঁহৰ কাৰুশিল্প",
+    brx: "बेत आरो औवानि सिल्प",
     doi: "बेंत ते बांस शिल्प",
     gu: "નેતર અને વાંસ હસ્તકલા",
     kn: "ಬೆತ್ತ ಮತ್ತು ಬಿದಿರಿನ ಕರಕುಶಲ ಕಲೆ",
@@ -11465,6 +11733,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Cane and bamboo craft works bamboo, a woody, strong and exceptionally fast-growing grass, and cane, the solid, strong and highly flexible stem of climbing rattan palms. People have used bamboo since time immemorial to craft utilitarian, decorative and even ritualistic objects, and in North-East India bamboo craftsmanship is popular and widespread among the ethnic groups. The craft is practised in Assam, Tripura and the North Eastern States, and in Kerala, Odisha, West Bengal and Tamil Nadu. Starch makes bamboo more attractive to microorganisms and rattan liable to fungi and insects; treatments include water leaching, smoking, boron salts and, for cane, curing in a hot oil bath.": {
     as: "বেত আৰু বাঁহৰ কাৰুশিল্পত বাঁহ আৰু বেতেৰে কাম কৰা হয়। বাঁহ এবিধ কাঠৰ দৰে টান, শক্তিশালী আৰু অসাধাৰণ দ্ৰুতগতিত বঢ়া ঘাঁহ, আৰু বেত হৈছে বগোৱা বেত-জাতীয় পাম গছৰ নিৰেট, শক্তিশালী আৰু অতি নমনীয় কাণ্ড। মানুহে স্মৰণাতীত কালৰ পৰা বাঁহেৰে ব্যৱহাৰিক, সজোৱা আৰু আনকি ধৰ্মীয় আচাৰ-অনুষ্ঠানৰ সামগ্ৰীও প্ৰস্তুত কৰি আহিছে, আৰু উত্তৰ-পূব ভাৰতৰ জনগোষ্ঠীসমূহৰ মাজত বাঁহৰ কাৰুকাৰ্য জনপ্ৰিয় আৰু বহুলভাৱে প্ৰচলিত। এই কাৰুশিল্পৰ অনুশীলন অসম, ত্ৰিপুৰা আৰু উত্তৰ-পূবৰ ৰাজ্যসমূহত, লগতে কেৰেলা, ওড়িষা, পশ্চিম বংগ আৰু তামিলনাডুত কৰা হয়। শ্বেতসাৰৰ বাবে বাঁহ অণুজীৱৰ প্ৰতি অধিক আকৰ্ষণীয় হৈ পৰে আৰু বেতত ভেঁকুৰ আৰু পোকৰ আক্ৰমণৰ আশংকা থাকে; ইয়াৰ প্ৰতিকাৰৰ ভিতৰত আছে পানীত তিয়াই শ্বেতসাৰ উলিওৱা, ধোঁৱা দিয়া, ব’ৰন লৱণ আৰু বেতৰ ক্ষেত্ৰত গৰম তেলত ডুবাই পকা কৰা।",
+    brx: "बेत आरो औवानि सिल्पआ औवा आरो बेतजों हाबा मावो। औवाआ बिफां बादि गोरा, गोख्रों आरो जोबोद गोख्रै बेरखांनाय मोनसे गांसो, आरो बेतआ गाखोग्रा रतन पामनि गोरा, गोख्रों आरो जोबोद गोजोनै बेंनो हानाय बिफां। मानसिफोरा मिथिनो हायि गोजाम समनिफ्रायनो औवाजों बाहायनो हानाय, साजायनायनि आरो पुजानि मुवाबो बानायबाय दङो, आरो सा-सानजा भारतआव हारिफोरनि गेजेराव औवानि सिल्पआ गोबां सुबुंनि मोजां मोननाय आरो गोबां जायगायाव मावनाय। बे सिल्पखौ आसाम, त्रिपुरा आरो सा-सानजानि हादोरसाफोराव, आरो केराला, अड़िशा, सोनाब बेंगल आरो तामिलनाडुआव मावो। स्टार्चनि थाखाय औवाआ मेगनजों नुनो हायि फिसा जिउफोरखौ बांसिन बोयो, आरो रतनआव फांगास आरो इन्सेक्ट जानायनि खैफोद दं; बेनि रैखाथिनि राहाफोराव दं दैजों सुना ओंखारनाय, स्मक होनाय, बरन साल्ट, आरो बेतनि थाखाय, गुदुं थावआव किउर खालामनाय।",
     doi: "बेंत ते बांस शिल्प च बांस ते बेंत पर कम्म होंदा ऐ: बांस इक लकड़ी जनेहा, मजबूत ते असाधारण तेजी कन्नै बधने आह्ला घा ऐ, ते बेंत चढ़ने आह्ले रतन ताड़ें दा ठोस, मजबूत ते बड़ा लचीला तना ऐ। लोक बड़े पराने समें थमां बांस कन्नै कम्म-काजी, सजावटी ते इत्थूं तगर जे रस्में कन्नै जुड़ी दियां चीजां बनांदे आए न, ते उत्तर-पूर्वी भारत दे जातीय समूहें च बांस दी कारीगरी लोकप्रिय ते दूर-दूर तगर फैली दी ऐ। एह् शिल्प असम, त्रिपुरा ते उत्तर-पूर्वी राज्यें च, ते केरल, ओडिशा, पश्चिमी बंगाल ते तमिलनाडु च कीता जंदा ऐ। स्टार्च करी बांस सूक्ष्मजीवें गी मता अपने पासै खिचदा ऐ ते रतन गी फफूंद ते कीड़ें दा खतरा रौंह्दा ऐ; इंदे उपचारें च पानी कन्नै निक्षालन, धूं देना, बोरॉन लवण ते, बेंत लेई, गर्म तेल च डबोइयै पकाना शामल न।",
     gu: "નેતર અને વાંસ હસ્તકલામાં વાંસ પર, એટલે કે કાષ્ઠમય, મજબૂત અને અસાધારણ ઝડપથી વધતા ઘાસ પર, અને નેતર પર, એટલે કે ચડતા નેતર-તાડની નક્કર, મજબૂત અને અત્યંત લવચીક દાંડી પર, કામ થાય છે. લોકો અનાદિ કાળથી વાંસમાંથી ઉપયોગી, સુશોભન માટેની અને ધાર્મિક વિધિઓની પણ વસ્તુઓ બનાવતા આવ્યા છે, અને ઉત્તર-પૂર્વ ભારતમાં વાંસની કારીગરી વંશીય જૂથોમાં લોકપ્રિય અને વ્યાપક છે. આ હસ્તકલા આસામ, ત્રિપુરા અને ઉત્તર-પૂર્વીય રાજ્યોમાં, તથા કેરળ, ઓડિશા, પશ્ચિમ બંગાળ અને તામિલનાડુમાં પ્રચલિત છે. સ્ટાર્ચને કારણે વાંસ સૂક્ષ્મજીવોને વધુ આકર્ષે છે અને નેતર પર ફૂગ અને જીવાતનું જોખમ રહે છે; ઉપચારોમાં પાણીથી નિક્ષાલન, ધુમાડો આપવો, બોરોન ક્ષારો અને, નેતર માટે, ગરમ તેલમાં ડુબાડીને પકવવું સામેલ છે.",
     kn: "ಬೆತ್ತ ಮತ್ತು ಬಿದಿರಿನ ಕರಕುಶಲ ಕಲೆಯಲ್ಲಿ ಬಿದಿರು ಮತ್ತು ಬೆತ್ತವನ್ನು ಬಳಸಿ ಕೆಲಸ ಮಾಡಲಾಗುತ್ತದೆ: ಬಿದಿರು ಮರದಂತಹ, ಗಟ್ಟಿಯಾದ ಮತ್ತು ಅಸಾಧಾರಣ ವೇಗದಲ್ಲಿ ಬೆಳೆಯುವ ಒಂದು ಹುಲ್ಲು; ಬೆತ್ತವು ಹಬ್ಬುವ ಬೆತ್ತದ ಬಳ್ಳಿ ತಾಳೆಗಳ ಘನವಾದ, ಗಟ್ಟಿಯಾದ ಮತ್ತು ಅತ್ಯಂತ ಬಾಗುವ ಕಾಂಡ. ಉಪಯುಕ್ತ ಮತ್ತು ಅಲಂಕಾರಿಕ ವಸ್ತುಗಳನ್ನು ಮಾತ್ರವಲ್ಲದೆ ವಿಧಿವಿಧಾನಗಳಿಗೆ ಸಂಬಂಧಿಸಿದ ವಸ್ತುಗಳನ್ನೂ ತಯಾರಿಸಲು ಜನರು ಅನಾದಿ ಕಾಲದಿಂದ ಬಿದಿರನ್ನು ಬಳಸುತ್ತಿದ್ದಾರೆ, ಮತ್ತು ಈಶಾನ್ಯ ಭಾರತದಲ್ಲಿ ಬಿದಿರಿನ ಕುಶಲಕಲೆ ಜನಾಂಗೀಯ ಗುಂಪುಗಳಲ್ಲಿ ಜನಪ್ರಿಯವೂ ವ್ಯಾಪಕವೂ ಆಗಿದೆ. ಈ ಕರಕುಶಲ ಕಲೆ ಅಸ್ಸಾಂ, ತ್ರಿಪುರ ಮತ್ತು ಈಶಾನ್ಯ ರಾಜ್ಯಗಳಲ್ಲಿ, ಹಾಗೂ ಕೇರಳ, ಒಡಿಶಾ, ಪಶ್ಚಿಮ ಬಂಗಾಳ ಮತ್ತು ತಮಿಳುನಾಡಿನಲ್ಲಿ ಆಚರಣೆಯಲ್ಲಿದೆ. ಪಿಷ್ಟದ ಕಾರಣ ಬಿದಿರು ಸೂಕ್ಷ್ಮಜೀವಿಗಳನ್ನು ಹೆಚ್ಚು ಆಕರ್ಷಿಸುತ್ತದೆ ಮತ್ತು ಬೆತ್ತದ ಬಳ್ಳಿ ಶಿಲೀಂಧ್ರಗಳು ಹಾಗೂ ಕೀಟಗಳ ಬಾಧೆಗೆ ಒಳಗಾಗುತ್ತದೆ; ಇವುಗಳ ಸಂಸ್ಕರಣೆಯಲ್ಲಿ ನೀರಿನಲ್ಲಿ ನೆನೆಸಿ ಸಾರ ತೆಗೆಯುವುದು, ಹೊಗೆ ಹಾಕುವುದು, ಬೋರಾನ್ ಲವಣಗಳು, ಮತ್ತು ಬೆತ್ತಕ್ಕೆ ಬಿಸಿ ಎಣ್ಣೆಯಲ್ಲಿ ಅದ್ದಿ ಹದಗೊಳಿಸುವುದು ಸೇರಿವೆ.",
@@ -11484,6 +11753,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Bareilly Cane & Bamboo Craft": {
     as: "বৰেলীৰ বেত আৰু বাঁহৰ কাৰুশিল্প",
+    brx: "बरेलिनि बेत आरो औवानि सिल्प",
     doi: "बरेली दा बेंत ते बांस शिल्प",
     gu: "બરેલીની નેતર અને વાંસ હસ્તકલા",
     kn: "ಬರೇಲಿಯ ಬೆತ್ತ ಮತ್ತು ಬಿದಿರಿನ ಕರಕುಶಲ ಕಲೆ",
@@ -11503,6 +11773,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The GI application says that in Bareilly, Uttar Pradesh, cane and bamboo, and in one passage also wood, are the most commonly used materials for furniture and household items needed in daily life. The GI application makes the furniture frame of thick bamboo by heating, bending and joining (another passage says thick cane), finally rounded with thin processed cane called gola. The district administration calls Bareilly a production centre for cane (bans) furniture, and the GI journal text of December 2023 says nearly 1500 artisans are engaged in furniture work in Bareilly in bamboo, cane and wood. Bareilly Cane & Bamboo Craft, which the GI registry's record names Bareilly Furniture, is GI application 926, advertised in Geographical Indications Journal 187 and registered with certificate 639 on 16 April 2024.": {
     as: "জি আই আবেদন অনুসৰি উত্তৰ প্ৰদেশৰ বৰেলীত দৈনন্দিন জীৱনত প্ৰয়োজনীয় আচবাব আৰু ঘৰুৱা বস্তুৰ বাবে আটাইতকৈ বেছিকৈ ব্যৱহৃত সামগ্ৰী হৈছে বেত আৰু বাঁহ, আৰু এটা অংশ অনুসৰি কাঠো। জি আই আবেদন অনুসৰি আচবাবৰ কাঠামো ডাঠ বাঁহ গৰম কৰি, বেঁকা কৰি আৰু জোৰা লগাই সজা হয় (আন এটা অংশত ডাঠ বেতৰ কথা কোৱা হৈছে), আৰু শেষত গোলা নামৰ সৰু, প্ৰক্ৰিয়াকৃত বেতেৰে ইয়াক গোলাকাৰ কৰা হয়। জিলা প্ৰশাসনে বৰেলীক বেতৰ (বাঁস) আচবাবৰ উৎপাদন কেন্দ্ৰ বুলি অভিহিত কৰে, আৰু ডিচেম্বৰ 2023-ৰ জি আই জাৰ্নেলৰ পাঠ অনুসৰি বৰেলীত প্ৰায় 1500জন শিল্পী বাঁহ, বেত আৰু কাঠৰ আচবাবৰ কামত নিয়োজিত। বৰেলীৰ বেত আৰু বাঁহৰ কাৰুশিল্প, জি আই পঞ্জীয়ন কাৰ্যালয়ৰ অভিলেখত যাৰ নাম বৰেলী ফাৰ্নিচাৰ, জি আই আবেদন 926; ই ভৌগোলিক সূচক জাৰ্নেল 187-ত বিজ্ঞাপিত হয় আৰু 16 এপ্ৰিল, 2024-ত প্ৰমাণপত্ৰ 639-ৰ সৈতে পঞ্জীয়নভুক্ত হয়।",
+    brx: "जिआइ आर’जआ बुङो, उत्तर प्रदेशनि बरेलियाव सानफ्रोमनि जिउआव नांनाय फार्निचार आरो नखरनि मुवानि थाखाय बेत आरो औवा, आरो मोनसे खोन्दोआव बिफांबो, बयनिख्रुइबो गोबां बाहायनाय मुवा। जिआइ आर’जआव फार्निचारनि फ्रेमखौ गेदेर औवाजों गुदुं खालामनानै, बेंनानै आरो फोनांजाबनानै बानायो (गुबुन मोनसे खोन्दोआ गेदेर बेत होन्नानै बुङो), आरो जोबथायाव गोला मुंनि फिसा, हाबा मावनाय बेतजों बेखौ गिदिंगोनां महर होयो। जिल्ला खुंथाइआ बरेलिखौ बेत (बांस) फार्निचार बानायनायनि मिरु होन्नानै बुङो, आरो डिसेम्बर 2023 नि जिआइ जर्नेलआव लिरनाय बाथ्राआ बुङो, बरेलियाव औवा, बेत आरो बिफांनि फार्निचारनि हाबायाव 1500 बादि सिल्पगिरि हाबा मावो। बरेलिनि बेत आरो औवानि सिल्प, जायखौ जिआइ रेबथुमनि रेबगान्थिआ बरेलि फार्निचार मुं होयो, जिआइ आर’ज 926; बेखौ हादाबारिनि सिनायथि जर्नेल 187 आव फोसावनाय जादोंमोन आरो 16 एप्रिल 2024 आव फोरमानलाइ 639 जों रेबथुम खालामनाय जादों।",
     doi: "जीआई अर्जी आखदी ऐ जे उत्तर प्रदेश दे बरेली च रोजमर्रा दी जिंदगी च लोड़चदे फर्नीचर ते घरेलू सामान लेई सब्भै शा आम बरती जाने आह्ली समग्गरी बेंत ते बांस न, ते इक अंश मताबक लकड़ी बी। जीआई अर्जी मताबक फर्नीचर दा ढांचा मोटे बांस गी गर्म करियै, मोड़ियै ते जोड़ियै बनाया जंदा ऐ (इक होर अंश च मोटा बेंत आखेआ गेदा ऐ), ते अखीर च उसी गोला आखे जाने आह्ले पतले, संसाधत बेंत कन्नै गोलाई दित्ती जंदी ऐ। जिला प्रशासन बरेली गी बेंत (बांस) फर्नीचर दा उत्पादन केंदर आखदा ऐ, ते दिसंबर 2023 दी जीआई पत्रिका दे पाठ मताबक बरेली च लगभग 1500 कारीगर बांस, बेंत ते लकड़ी दे फर्नीचर दे कम्म च लग्गे दे न। बरेली दा बेंत ते बांस शिल्प, जिसगी जीआई रजिस्ट्री दा रिकार्ड बरेली फर्नीचर नां दिंदा ऐ, जीआई अर्जी 926 ऐ, जिसदा विज्ञापन भौगोलिक संकेतक पत्रिका 187 च छपेआ ते जेह्ड़ी 16 अप्रैल 2024 गी प्रमाणपत्र 639 कन्नै पंजीकृत होई।",
     gu: "જીઆઈ અરજી કહે છે કે ઉત્તરપ્રદેશના બરેલીમાં રોજિંદા જીવનમાં જરૂરી ફર્નિચર અને ઘરવપરાશની વસ્તુઓ માટે નેતર અને વાંસ, અને એક અંશમાં લાકડું પણ, સૌથી વધુ વપરાતી સામગ્રી છે. જીઆઈ અરજી મુજબ ફર્નિચરનું માળખું જાડા વાંસને ગરમ કરીને, વાળીને અને જોડીને બનાવવામાં આવે છે (બીજો અંશ જાડું નેતર કહે છે), અને અંતે તેને ગોલા કહેવાતા પાતળા, પ્રક્રિયા કરેલા નેતર વડે ગોળાઈ આપવામાં આવે છે. જિલ્લા વહીવટી તંત્ર બરેલીને નેતર (બાંસ) ફર્નિચરનું ઉત્પાદન કેન્દ્ર ગણાવે છે, અને ડિસેમ્બર 2023ના જીઆઈ જર્નલનો પાઠ કહે છે કે બરેલીમાં લગભગ 1500 કારીગરો વાંસ, નેતર અને લાકડાના ફર્નિચરના કામમાં રોકાયેલા છે. બરેલીની નેતર અને વાંસ હસ્તકલા, જેને જીઆઈ રજિસ્ટ્રીનો અભિલેખ બરેલી ફર્નિચર નામ આપે છે, જીઆઈ અરજી 926 છે, જે ભૌગોલિક સંકેત જર્નલ 187માં જાહેર થઈ અને 16 એપ્રિલ, 2024ના રોજ પ્રમાણપત્ર 639 સાથે નોંધાઈ.",
     kn: "ಜಿಐ ಅರ್ಜಿಯ ಪ್ರಕಾರ, ಉತ್ತರ ಪ್ರದೇಶದ ಬರೇಲಿಯಲ್ಲಿ ದಿನನಿತ್ಯದ ಜೀವನಕ್ಕೆ ಬೇಕಾದ ಪೀಠೋಪಕರಣಗಳು ಮತ್ತು ಗೃಹೋಪಯೋಗಿ ವಸ್ತುಗಳಿಗೆ ಅತ್ಯಂತ ಸಾಮಾನ್ಯವಾಗಿ ಬಳಸುವ ಸಾಮಗ್ರಿಗಳು ಬೆತ್ತ ಮತ್ತು ಬಿದಿರು, ಹಾಗೂ ಒಂದು ಭಾಗದ ಪ್ರಕಾರ ಮರವೂ ಹೌದು. ಜಿಐ ಅರ್ಜಿಯ ಪ್ರಕಾರ ಪೀಠೋಪಕರಣದ ಚೌಕಟ್ಟನ್ನು ದಪ್ಪ ಬಿದಿರನ್ನು ಬಿಸಿ ಮಾಡಿ, ಬಾಗಿಸಿ ಮತ್ತು ಜೋಡಿಸಿ ತಯಾರಿಸಲಾಗುತ್ತದೆ (ಇನ್ನೊಂದು ಭಾಗ ದಪ್ಪ ಬೆತ್ತ ಎನ್ನುತ್ತದೆ), ಮತ್ತು ಕೊನೆಯಲ್ಲಿ ಗೋಲಾ ಎಂದು ಕರೆಯುವ ತೆಳುವಾದ ಸಂಸ್ಕರಿಸಿದ ಬೆತ್ತದಿಂದ ಅದಕ್ಕೆ ದುಂಡನೆಯ ರೂಪ ನೀಡಲಾಗುತ್ತದೆ. ಜಿಲ್ಲಾಡಳಿತವು ಬರೇಲಿಯನ್ನು ಬೆತ್ತದ (ಬಾಂಸ್) ಪೀಠೋಪಕರಣಗಳ ಉತ್ಪಾದನಾ ಕೇಂದ್ರ ಎಂದು ಕರೆಯುತ್ತದೆ, ಮತ್ತು ಡಿಸೆಂಬರ್ 2023ರ ಜಿಐ ಪತ್ರಿಕೆಯ ಪಠ್ಯದ ಪ್ರಕಾರ ಬರೇಲಿಯಲ್ಲಿ ಸುಮಾರು 1500 ಕುಶಲಕರ್ಮಿಗಳು ಬಿದಿರು, ಬೆತ್ತ ಮತ್ತು ಮರದ ಪೀಠೋಪಕರಣ ಕೆಲಸದಲ್ಲಿ ತೊಡಗಿದ್ದಾರೆ. ಜಿಐ ನೋಂದಣಿ ಕಚೇರಿಯ ದಾಖಲೆ ಬರೇಲಿ ಪೀಠೋಪಕರಣ ಎಂದು ಹೆಸರಿಸುವ ಬರೇಲಿಯ ಬೆತ್ತ ಮತ್ತು ಬಿದಿರಿನ ಕರಕುಶಲ ಕಲೆ, ಜಿಐ ಅರ್ಜಿ 926 ಆಗಿದೆ; ಇದನ್ನು ಭೌಗೋಳಿಕ ಸೂಚಕಗಳ ಪತ್ರಿಕೆ 187ರಲ್ಲಿ ಪ್ರಕಟಿಸಲಾಯಿತು ಮತ್ತು 16 ಏಪ್ರಿಲ್ 2024ರಂದು ಪ್ರಮಾಣಪತ್ರ 639ರೊಂದಿಗೆ ನೋಂದಾಯಿಸಲಾಯಿತು.",
@@ -11522,6 +11793,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Uttarakhand Ringal Craft": {
     as: "উত্তৰাখণ্ডৰ ৰিংগাল কাৰুশিল্প",
+    brx: "उत्तराखान्डनि रिंगाल सिल्प",
     doi: "उत्तराखंड दा रिंगाल शिल्प",
     gu: "ઉત્તરાખંડની રિંગાલ હસ્તકલા",
     kn: "ಉತ್ತರಾಖಂಡದ ರಿಂಗಾಲ್ ಕರಕುಶಲ ಕಲೆ",
@@ -11541,6 +11813,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "The GI application describes ringal weaving as an age-old craft of Uttarakhand, in which a special species of dwarf ringal, a thin reed-like bamboo, is woven into baskets, bins, mats and other utility items. Its weavers are known as Rudiya or Rudia, whom Sundriyal and Sundriyal describe as mainly marginalised scheduled caste families, and the GI application names Chamoli, Bageshwar, Pithoragarh, Almora and Rudraprayag among the places where ringal weaving gives a livelihood. The GI application names four ringal species, and elsewhere five, and sources differ on which species is dev ringal and which weavers use most. Uttarakhand Ringal Craft is registered as a geographical indication under application 652, with certificate number 391 dated 14 September 2021.": {
     as: "জি আই আবেদনত ৰিংগাল বোৱা কামক উত্তৰাখণ্ডৰ এক যুগ যুগ ধৰি চলি অহা কাৰুশিল্প বুলি বৰ্ণনা কৰা হৈছে, য’ত চাপৰ ৰিংগালৰ এটা বিশেষ প্ৰজাতি, অৰ্থাৎ নলৰ দৰে এবিধ ক্ষীণ বাঁহ, বই খৰাহী, পাত্ৰ, ঢাৰি আৰু অন্যান্য ব্যৱহাৰিক বস্তু প্ৰস্তুত কৰা হয়। ইয়াৰ বয়নশিল্পীসকল ৰুড়িয়া নামে পৰিচিত, যিসকলক সুন্দৰিয়াল আৰু সুন্দৰিয়ালে মূলতঃ প্ৰান্তীয় অনুসূচিত জাতিৰ পৰিয়াল বুলি বৰ্ণনা কৰিছে, আৰু জি আই আবেদনত চামোলি, বাগেশ্বৰ, পিথোৰাগড়, আলমোড়া আৰু ৰুদ্ৰপ্ৰয়াগক সেই ঠাইসমূহৰ ভিতৰত ধৰা হৈছে, য’ত ৰিংগাল বয়নে জীৱিকা যোগায়। জি আই আবেদনত ৰিংগালৰ চাৰিটা প্ৰজাতিৰ নাম আছে, আন ঠাইত আকৌ পাঁচটাৰ, আৰু কোনটো প্ৰজাতি দেৱ ৰিংগাল আৰু বয়নশিল্পীসকলে কোনটো আটাইতকৈ বেছি ব্যৱহাৰ কৰে, সেই বিষয়ে উৎসসমূহৰ মাজত মতভেদ আছে। উত্তৰাখণ্ডৰ ৰিংগাল কাৰুশিল্প আবেদন 652-ৰ অধীনত ভৌগোলিক সূচক হিচাপে পঞ্জীয়নভুক্ত, যাৰ প্ৰমাণপত্ৰৰ নম্বৰ 391 আৰু তাৰিখ 14 ছেপ্তেম্বৰ, 2021।",
+    brx: "जिआइ आर’जआ रिंगाल दानायखौ उत्तराखान्डनि गोजाम समनिफ्राय थानाय मोनसे सिल्प होन्नानै बुङो, जेराव गुसुं रिंगालनि मोनसे आलादा रोखोमनिफ्राय — नल बादि मोनसे फिसा औवा — बास्केट, बिन, मेट आरो बाहायनायनि गुबुन मुवाफोर दानाय जायो। बेनि दाग्राफोरखौ रुडिया एबा रुडिआ होन्नानै मिथियो, आरो सुन्दरियाल आरो सुन्दरियालआ बिसोरखौ गाहाय महरै सेरनि फारियाव सोजानाय हारिनि नखर होन्नानै बुङो, आरो जिआइ आर’जआ चमोलि, बागेश्वर, पिथौरागढ़, अल्मोड़ा आरो रुद्रप्रयागखौ रिंगाल दानायआ जिउ खांनायनि राहा होनाय जायगाफोरनि गेजेराव मुं होयो। जिआइ आर’जआ रिंगालनि मोनब्रै रोखोमनि मुं होयो, आरो गुबुन मोनसे जायगायाव मोनबा, आरो जाय रोखोमआ देव रिंगाल आरो दाग्राफोरा जायखौ बयनिख्रुइबो बाहायो, बेनि सायाव फुंखाफोरा गोरोबा। उत्तराखान्डनि रिंगाल सिल्पखौ आर’ज 652 नि सिङाव हादाबारिनि सिनायथि (जिआइ) महरै रेबथुम खालामनाय जादों, आरो बेनि फोरमानलाइ नम्बर 391, जायनि खालार 14 सेप्थेम्बर 2021।",
     doi: "जीआई अर्जी रिंगाल बुनाई गी उत्तराखंड दा इक सदियें पराना शिल्प दसदी ऐ, जिस च मधरे रिंगाल दी इक खास किस्म कन्नै, जेह्ड़ा सरकंडे जनेहा पतला बांस ऐ, टोकरियां, पटारियां, चटाइयां ते बरतने दियां होर चीजां बुनियां जंदियां न। इसदे बुनकर रुड़िया आखोंदे न, जिनेंगी सुंदरियाल ते सुंदरियाल मुक्ख तौर पर हाशिये पर धकेले दे अनुसूचित जाति दे परिवार दसदे न, ते जीआई अर्जी चमोली, बागेश्वर, पिथौरागढ़, अल्मोड़ा ते रुद्रप्रयाग गी उनें थाएं च गिनदी ऐ जित्थै रिंगाल बुनाई कन्नै रोजी चलदी ऐ। जीआई अर्जी रिंगाल दियें चार किस्में दे नां दिंदी ऐ, ते इक होर थां पर पंजें दे, ते स्रोतें च इस बारै फर्क ऐ जे केह्ड़ी किस्म देव रिंगाल ऐ ते बुनकर सब्भै शा मती केह्ड़ी किस्म बरतदे न। उत्तराखंड दा रिंगाल शिल्प अर्जी 652 दे तैह्त भौगोलिक संकेतक दे तौर पर पंजीकृत ऐ, ते इसदा प्रमाणपत्र नंबर 391 ऐ, जिस पर 14 सितंबर 2021 दी तरीक ऐ।",
     gu: "જીઆઈ અરજી રિંગાલ વણાટને ઉત્તરાખંડની એક સદીઓ જૂની હસ્તકલા તરીકે વર્ણવે છે, જેમાં ઠીંગણા રિંગાલની, એટલે કે બરુ જેવા પાતળા વાંસની, એક ખાસ પ્રજાતિમાંથી ટોપલીઓ, ટોપલા, સાદડીઓ અને ઉપયોગની અન્ય વસ્તુઓ ગૂંથવામાં આવે છે. તેના વણકરો રુડિયા અથવા રુડિઆ તરીકે ઓળખાય છે, જેમને સુંદરિયાલ અને સુંદરિયાલ મુખ્યત્વે હાંસિયામાં ધકેલાયેલા અનુસૂચિત જાતિના પરિવારો તરીકે વર્ણવે છે, અને જીઆઈ અરજી ચમોલી, બાગેશ્વર, પિથોરગઢ, અલમોડા અને રુદ્રપ્રયાગને એવાં સ્થળોમાં ગણાવે છે જ્યાં રિંગાલ વણાટ આજીવિકા આપે છે. જીઆઈ અરજી રિંગાલની ચાર પ્રજાતિઓનાં નામ આપે છે, અને અન્યત્ર પાંચનાં, અને કઈ પ્રજાતિ દેવ રિંગાલ છે અને વણકરો કઈ સૌથી વધુ વાપરે છે તે અંગે સ્રોતોમાં મતભેદ છે. ઉત્તરાખંડની રિંગાલ હસ્તકલા અરજી 652 હેઠળ ભૌગોલિક સંકેત તરીકે નોંધાયેલ છે, અને તેનું પ્રમાણપત્ર ક્રમાંક 391 છે, જેની તારીખ 14 સપ્ટેમ્બર, 2021 છે.",
     kn: "ಜಿಐ ಅರ್ಜಿಯು ರಿಂಗಾಲ್ ಹೆಣಿಗೆಯನ್ನು ಉತ್ತರಾಖಂಡದ ಒಂದು ಪುರಾತನ ಕರಕುಶಲ ಕಲೆ ಎಂದು ವರ್ಣಿಸುತ್ತದೆ; ಇದರಲ್ಲಿ, ಜೊಂಡಿನಂತಹ ತೆಳು ಬಿದಿರಾದ ಕುಬ್ಜ ರಿಂಗಾಲ್‌ನ ಒಂದು ವಿಶೇಷ ಪ್ರಭೇದದಿಂದ ಬುಟ್ಟಿಗಳು, ಡಬ್ಬಿಗಳು, ಚಾಪೆಗಳು ಮತ್ತು ಇತರ ಉಪಯುಕ್ತ ವಸ್ತುಗಳನ್ನು ಹೆಣೆಯಲಾಗುತ್ತದೆ. ಇದರ ಹೆಣೆಗಾರರನ್ನು ರುಡಿಯಾ ಎಂದು ಕರೆಯಲಾಗುತ್ತದೆ; ಸುಂದ್ರಿಯಾಲ್ ಮತ್ತು ಸುಂದ್ರಿಯಾಲ್ ಅವರು ಇವರನ್ನು ಮುಖ್ಯವಾಗಿ ಅಂಚಿಗೆ ತಳ್ಳಲ್ಪಟ್ಟ ಪರಿಶಿಷ್ಟ ಜಾತಿಯ ಕುಟುಂಬಗಳು ಎಂದು ವರ್ಣಿಸುತ್ತಾರೆ, ಮತ್ತು ರಿಂಗಾಲ್ ಹೆಣಿಗೆ ಜೀವನೋಪಾಯ ಒದಗಿಸುವ ಸ್ಥಳಗಳಲ್ಲಿ ಚಮೋಲಿ, ಬಾಗೇಶ್ವರ್, ಪಿಥೋರಾಗಢ್, ಅಲ್ಮೋರ ಮತ್ತು ರುದ್ರಪ್ರಯಾಗವನ್ನು ಜಿಐ ಅರ್ಜಿ ಹೆಸರಿಸುತ್ತದೆ. ಜಿಐ ಅರ್ಜಿಯು ರಿಂಗಾಲ್‌ನ ನಾಲ್ಕು ಪ್ರಭೇದಗಳನ್ನು, ಮತ್ತು ಇನ್ನೊಂದೆಡೆ ಐದನ್ನು ಹೆಸರಿಸುತ್ತದೆ, ಮತ್ತು ಯಾವ ಪ್ರಭೇದ ದೇವ್ ರಿಂಗಾಲ್ ಹಾಗೂ ಹೆಣೆಗಾರರು ಯಾವುದನ್ನು ಹೆಚ್ಚು ಬಳಸುತ್ತಾರೆ ಎಂಬ ಬಗ್ಗೆ ಮೂಲಗಳಲ್ಲಿ ಭಿನ್ನಾಭಿಪ್ರಾಯವಿದೆ. ಉತ್ತರಾಖಂಡದ ರಿಂಗಾಲ್ ಕರಕುಶಲ ಕಲೆಯನ್ನು ಅರ್ಜಿ 652ರ ಅಡಿಯಲ್ಲಿ ಭೌಗೋಳಿಕ ಸೂಚಕವಾಗಿ ನೋಂದಾಯಿಸಲಾಗಿದೆ; ಇದರ ಪ್ರಮಾಣಪತ್ರ ಸಂಖ್ಯೆ 391, ದಿನಾಂಕ 14 ಸೆಪ್ಟೆಂಬರ್ 2021.",
@@ -11560,6 +11833,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Bamboo Root Carving": {
     as: "বাঁহৰ শিপাৰ খোদাই",
+    brx: "औवानि रोदा खोदायनाय",
     doi: "बांस दी जड़ पर नक्काशी",
     gu: "વાંસનાં મૂળ પર કોતરણી",
     kn: "ಬಿದಿರಿನ ಬೇರಿನ ಕೆತ್ತನೆ",
@@ -11579,6 +11853,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "A bamboo is a grass: its bundles lie scattered through it in the monocotyledon’s way and run lengthwise, and most culms grow no further after their first year. Tripura’s root carvers work mostly with barak, digging the root that remains out of the soil with spades, hoes and axes once the bamboo above has been cut and sold. From it, a carver says, they carve all the gods and goddesses that exist. They use only mature bamboo, at least 3 years old, because younger bamboo may crack, decay or be damaged by insects. And roots are growing scarce, the carvers say, as bamboo forests are cleared to plant highly profitable rubber.": {
     as: "বাঁহ এবিধ ঘাঁহ: একবীজপত্ৰী উদ্ভিদৰ ধৰণে ইয়াৰ গুচ্ছবোৰ গোটেই কাণ্ডত সিঁচৰতি হৈ থাকে আৰু দীঘলীয়াকৈ বিস্তৃত হয়, আৰু বেছিভাগ বাঁহৰ কাণ্ড প্ৰথম বছৰৰ পিছত আৰু নাবাঢ়ে। ত্ৰিপুৰাৰ শিপা-খোদাই শিল্পীসকলে বেছিভাগেই বৰাক বাঁহেৰে কাম কৰে: ওপৰৰ বাঁহ কাটি বিক্ৰী কৰাৰ পিছত তেওঁলোকে কোদাল, কোৰ আৰু কুঠাৰেৰে মাটি খান্দি ৰৈ যোৱা শিপাটো উলিয়াই আনে। এজন শিল্পীৰ মতে, ইয়াৰ পৰা তেওঁলোকে যিমান দেৱ-দেৱী আছে, সকলোকে খোদাই কৰে। তেওঁলোকে কেৱল পূৰঠ বাঁহহে ব্যৱহাৰ কৰে, যাৰ বয়স অন্ততঃ 3 বছৰ, কাৰণ কম বয়সীয়া বাঁহ ফাটি যাব পাৰে, পচি যাব পাৰে বা পোকে নষ্ট কৰিব পাৰে। আৰু শিল্পীসকলে কয় যে শিপা ক্ৰমে দুৰ্লভ হৈ পৰিছে, কাৰণ অতি লাভজনক ৰবৰ ৰোপণৰ বাবে বাঁহনি কাটি চাফা কৰা হৈছে।",
+    brx: "औवा मोनसे गांसो: मनकटिलिडननि राहाय बेनि बान्डलफोरा बेनि गोटै गेजेरावनो सारि गैयै थायो आरो गोलावथिं थांनाय, आरो गोबांसिन औवाआ बेफोरनि गिबि बोसोरनि उनाव आरो बेरखांलिया। त्रिपुरानि रोदा खोदायग्राफोरा गोबांसिन बराक औवाजों हाबा मावो: सायाव थानाय औवाखौ दाननानै फाननायनि उनाव, बिसोरा बाखि थानाय रोदाखौ स्पेड, होउ आरो रुवाजों हानिफ्राय ओंखारो। सासे खोदायग्राआ बुङो, बेनिफ्राय बिसोरा जायफोर मोदाय आरो देवि दं, बेफोर गासैखौ खोदायो। बिसोरा खमैबो 3 बोसोर बैसोनि बेरखांनाय औवाखौसो बाहायो, मानोना गोदान औवाआ बायनो, डिके जानो एबा इन्सेक्टफोरनि खहा मोननो हायो। आरो खोदायग्राफोरा बुङो, रोदाफोरा खमसिन खमसिन जाबोदों, मानोना गोबां रां मोननो हानाय रबर गायनो थाखाय औवा बारिफोरखौ बोखारनाय जाबोदों।",
     doi: "बांस इक घा ऐ: इक-बीजपत्री बूह्टें आंगर इसदे बंडल इसदे सारे तने च खिल्लरे दे रौंह्दे न ते लम्माई च चलदे न, ते मते सारे तने अपने पैह्ले साल दे बाद होर नेईं बधदे। त्रिपुरा दे जड़ पर नक्काशी करने आह्ले कारीगर ज्यादातर बराक पर कम्म करदे न: उप्पर दा बांस कट्टियै बेची दित्ते जाने दे बाद ओह् बची दी जड़ गी बेलचें, कस्सियें ते कुहाड़ियें कन्नै मिट्टी चा पुट्टियै कड्ढदे न। इक कारीगर दे मताबक, इस थमां ओह् सारे देवी-देवते घड़दे न, जिन्ने बी न। ओह् सिर्फ पूरा बधे दा बांस बरतदे न, जेह्ड़ा घट्टो-घट्ट 3 साल पराना होऐ, की जे घट्ट उमरी दा बांस तिड़की सकदा ऐ, गली सकदा ऐ जां उसी कीड़े नुकसान पुजाई सकदे न। ते कारीगरें दा आखना ऐ जे जड़ां घट्ट होंदियां जा करदियां न, की जे बड़े मुनाफे आह्ला रबर लाने लेई बांस दे जंगल साफ कीते जा करदे न।",
     gu: "વાંસ એક ઘાસ છે: એકદળી વનસ્પતિની રીતે તેના વાહિપુલો આખા થડમાં વિખેરાયેલા હોય છે અને લંબાઈમાં ચાલે છે, અને મોટા ભાગના સાંઠા પહેલા વર્ષ પછી વધુ વધતા નથી. ત્રિપુરાના મૂળ પર કોતરણી કરનારા મોટે ભાગે બરાક પર કામ કરે છે: ઉપરનો વાંસ કાપીને વેચાઈ જાય પછી તેઓ બાકી રહેલું મૂળ પાવડા, કોદાળી અને કુહાડી વડે જમીનમાંથી ખોદી કાઢે છે. એક કોતરણીકાર કહે છે કે તેમાંથી તેઓ જેટલાં છે તે બધાં દેવી-દેવતાઓ કોતરે છે. તેઓ ફક્ત પરિપક્વ વાંસ જ વાપરે છે, જે ઓછામાં ઓછો 3 વર્ષ જૂનો હોય, કારણ કે નાની ઉંમરનો વાંસ ફાટી શકે, સડી શકે કે જીવાતથી નુકસાન પામી શકે. અને કોતરણીકારો કહે છે કે મૂળ દુર્લભ બની રહ્યાં છે, કારણ કે ભારે નફાકારક રબરનું વાવેતર કરવા માટે વાંસનાં જંગલો સાફ કરવામાં આવી રહ્યાં છે.",
     kn: "ಬಿದಿರು ಒಂದು ಹುಲ್ಲು: ಏಕದಳ ಸಸ್ಯಗಳ ರೀತಿಯಲ್ಲೇ ಇದರ ನಾಳಕಟ್ಟುಗಳು ಇದರಾದ್ಯಂತ ಚದುರಿಕೊಂಡಿದ್ದು ಉದ್ದಕ್ಕೂ ಸಾಗುತ್ತವೆ, ಮತ್ತು ಹೆಚ್ಚಿನ ಕಾಂಡಗಳು ತಮ್ಮ ಮೊದಲ ವರ್ಷದ ನಂತರ ಮತ್ತಷ್ಟು ಬೆಳೆಯುವುದಿಲ್ಲ. ತ್ರಿಪುರದ ಬೇರು ಕೆತ್ತನೆಗಾರರು ಹೆಚ್ಚಾಗಿ ಬರಾಕ್‌ನೊಂದಿಗೆ ಕೆಲಸ ಮಾಡುತ್ತಾರೆ; ಮೇಲಿನ ಬಿದಿರನ್ನು ಕತ್ತರಿಸಿ ಮಾರಿದ ನಂತರ ಉಳಿಯುವ ಬೇರನ್ನು ಅವರು ಸಲಿಕೆ, ಗುದ್ದಲಿ ಮತ್ತು ಕೊಡಲಿಗಳಿಂದ ಮಣ್ಣಿನಿಂದ ಅಗೆದು ತೆಗೆಯುತ್ತಾರೆ. ಇರುವ ಎಲ್ಲ ದೇವದೇವತೆಯರನ್ನೂ ಅವರು ಅದರಿಂದ ಕೆತ್ತುತ್ತಾರೆ ಎಂದು ಒಬ್ಬ ಕೆತ್ತನೆಗಾರರು ಹೇಳುತ್ತಾರೆ. ಅವರು ಕನಿಷ್ಠ 3 ವರ್ಷ ವಯಸ್ಸಿನ, ಬಲಿತ ಬಿದಿರನ್ನು ಮಾತ್ರ ಬಳಸುತ್ತಾರೆ, ಏಕೆಂದರೆ ಎಳೆಯ ಬಿದಿರು ಬಿರುಕು ಬಿಡಬಹುದು, ಕೊಳೆಯಬಹುದು ಅಥವಾ ಕೀಟಗಳಿಂದ ಹಾನಿಗೊಳಗಾಗಬಹುದು. ಮತ್ತು ಹೆಚ್ಚು ಲಾಭದಾಯಕವಾದ ರಬ್ಬರು ನೆಡಲು ಬಿದಿರಿನ ಕಾಡುಗಳನ್ನು ತೆರವುಗೊಳಿಸುತ್ತಿರುವುದರಿಂದ ಬೇರುಗಳು ವಿರಳವಾಗುತ್ತಿವೆ ಎಂದು ಕೆತ್ತನೆಗಾರರು ಹೇಳುತ್ತಾರೆ.",
@@ -11598,6 +11873,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Blue Pottery of Jaipur": {
     as: "জয়পুৰৰ নীলা মৃৎশিল্প",
+    brx: "जयपुरनि नीला हानि बासन",
     doi: "जयपुर दी ब्लू पॉटरी",
     gu: "જયપુરનું વાદળી માટીકામ",
     kn: "ಜೈಪುರದ ನೀಲಿ ಕುಂಬಾರಿಕೆ",
@@ -11617,6 +11893,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Blue pottery of Jaipur is completely hand painted, its GI documents describe it as based on ground quartz, and its blue from cobalt oxide is so dominant that it is easily recognised. The statement of case names families in Jaipur and in villages such as Neota, Muhana, Mahalan and Kot Jewar, while a Kot Jewar potter says that at other centres like Jaipur, Mahla and Nevta the units shut down with time. Turko-Persian in origin, the blue glaze technique travelled to India in the 14th century, and in Jaipur blue glaze pottery thrived under the School of Art founded in 1866.": {
     as: "জয়পুৰৰ নীলা মৃৎশিল্প সম্পূৰ্ণৰূপে হাতেৰে অঁকা; ইয়াৰ জি আই নথিত ইয়াক গুড়ি কৰা কোৱাৰ্টজ-ভিত্তিক বুলি বৰ্ণনা কৰা হৈছে, আৰু ক’বাল্ট অক্সাইডৰ পৰা অহা ইয়াৰ নীলা ৰং ইমানেই প্ৰধান যে ইয়াক সহজে চিনিব পাৰি। জি আই আবেদনৰ বিৱৰণ-পত্ৰত জয়পুৰৰ আৰু নেওটা, মুহানা, মহলান আৰু কোট জেৱাৰৰ দৰে গাঁৱৰ পৰিয়ালৰ নাম আছে, আনহাতে কোট জেৱাৰৰ এজন কুমাৰে কয় যে জয়পুৰ, মহলা আৰু নেভটাৰ দৰে আন কেন্দ্ৰবোৰত উদ্যোগবোৰ সময়ৰ লগে লগে বন্ধ হৈ গ’ল। তুৰ্কো-পাৰ্চী উৎসৰ নীলা গ্লেজৰ কৌশল 14 শতিকাত ভাৰতলৈ আহে, আৰু জয়পুৰত 1866 চনত প্ৰতিষ্ঠিত স্কুল অৱ আৰ্টৰ ছত্ৰছায়াত নীলা গ্লেজৰ মৃৎশিল্প বিকশিত হয়।",
+    brx: "जयपुरनि नीला हानि बासनखौ गासैबो आखायजों सावगारि बोनाय जायो, बेनि जिआइ दलिलारि खाख्रिफोरा बेखौ दुलि खालामनाय क्वार्टजखौ गुदि महरै लानाय होन्नानै बुङो, आरो कबाल्ट अक्साइडनिफ्राय मोननाय बेनि नीला गाबआ जोबोद गोहोम गोनां, बेनिखायनो बेखौ गोजोनै सिनायनो हायो। आर’जनि बिबुंथिआ जयपुर आरो नेओटा, मुहाना, महलान आरो कोट जेवर बादि गामिफोराव थानाय नखरफोरनि मुं होयो, नाथाय कोट जेवरनि सासे हानि बासन बानायग्राआ बुङो, जयपुर, महला आरो नेवटा बादि गुबुन मिरुफोराव समनि लोगोसे इउनिटफोरा बन्द जाबाय। तुर्क-पारसि जागायनाय गोनां नीला ग्लेजनि आरोंदाआ 14थि जौथाइआव भारतआव फैदोंमोन, आरो जयपुरआव 1866 आव दाफुंनाय स्कुल अफ आर्टनि सिङाव नीला ग्लेज गोनां हानि बासनआ गोबां जौगाखांदोंमोन।",
     doi: "जयपुर दी ब्लू पॉटरी पूरी चाल्ली हत्थें कन्नै चित्रत होंदी ऐ, इसदे जीआई दस्तावेज इसगी पीसे दे क्वार्ट्ज पर अधारत दसदे न, ते कोबाल्ट आक्साइड थमां औने आह्ला इसदा नीला रंग इन्ना हावी ऐ जे इसगी सौखे गै पंछानेआ जाई सकदा ऐ। मामले दे ब्यौरे च जयपुर दे ते नेओटा, मुहाना, महलान ते कोट जेवर जनेह् ग्रांएं दे परिवारें दे नां न, जदके कोट जेवर दे इक कुम्हार दा आखना ऐ जे जयपुर, महला ते नेवटा जनेह् होर केंदरें पर इकाइयां समें कन्नै बंद होई गेइयां। तुर्क-फारसी मूल दी नीली ग्लेज दी तकनीक 14मीं सदी च भारत पुज्जी, ते जयपुर च 1866 च स्थापत स्कूल ऑफ आर्ट दी सरपरस्ती च नीली ग्लेज आह्ले मिट्टी दे भांडे खूब फले-फुल्ले।",
     gu: "જયપુરનું વાદળી માટીકામ સંપૂર્ણપણે હાથથી ચીતરેલું હોય છે, તેના જીઆઈ દસ્તાવેજો તેને દળેલા ક્વાર્ટ્ઝ પર આધારિત ગણાવે છે, અને કોબાલ્ટ ઓક્સાઇડમાંથી આવતો તેનો વાદળી રંગ એટલો પ્રધાન છે કે તે સહેલાઈથી ઓળખાઈ જાય છે. કેસના નિવેદનમાં જયપુરના અને નેઓટા, મુહાના, મહલાન અને કોટ જેવર જેવાં ગામોના પરિવારોનાં નામ છે, જ્યારે કોટ જેવરના એક કુંભાર કહે છે કે જયપુર, મહલા અને નેવટા જેવાં અન્ય કેન્દ્રોમાં સમય જતાં એકમો બંધ થઈ ગયાં. મૂળ તુર્કો-ફારસી એવી વાદળી ગ્લેઝની તકનીક 14મી સદીમાં ભારત પહોંચી, અને જયપુરમાં 1866માં સ્થપાયેલી સ્કૂલ ઓફ આર્ટની છત્રછાયામાં વાદળી ગ્લેઝવાળું માટીકામ ખૂબ ફૂલ્યુંફાલ્યું.",
     kn: "ಜೈಪುರದ ನೀಲಿ ಕುಂಬಾರಿಕೆಯನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಕೈಯಿಂದ ಚಿತ್ರಿಸಲಾಗುತ್ತದೆ; ಇದರ ಜಿಐ ದಸ್ತಾವೇಜುಗಳು ಇದನ್ನು ಪುಡಿಮಾಡಿದ ಸ್ಫಟಿಕ ಶಿಲೆಯನ್ನು ಆಧರಿಸಿದ್ದು ಎಂದು ವರ್ಣಿಸುತ್ತವೆ, ಮತ್ತು ಕೋಬಾಲ್ಟ್ ಆಕ್ಸೈಡ್‌ನಿಂದ ಬರುವ ಇದರ ನೀಲಿ ಬಣ್ಣ ಎಷ್ಟು ಪ್ರಧಾನವಾಗಿದೆಯೆಂದರೆ ಇದನ್ನು ಸುಲಭವಾಗಿ ಗುರುತಿಸಬಹುದು. ಪ್ರಕರಣದ ಹೇಳಿಕೆಯು ಜೈಪುರದ ಮತ್ತು ನಿಯೋಟಾ, ಮುಹಾನಾ, ಮಹಲಾನ್ ಹಾಗೂ ಕೋಟ್ ಜೇವರ್‌ನಂತಹ ಹಳ್ಳಿಗಳ ಕುಟುಂಬಗಳನ್ನು ಹೆಸರಿಸುತ್ತದೆ; ಆದರೆ ಜೈಪುರ, ಮಹ್ಲಾ ಮತ್ತು ನೇವ್ಟಾದಂತಹ ಇತರ ಕೇಂದ್ರಗಳಲ್ಲಿ ಘಟಕಗಳು ಕಾಲಕ್ರಮೇಣ ಮುಚ್ಚಿಹೋದವು ಎಂದು ಕೋಟ್ ಜೇವರ್‌ನ ಒಬ್ಬ ಕುಂಬಾರರು ಹೇಳುತ್ತಾರೆ. ಮೂಲತಃ ತುರ್ಕೊ-ಪರ್ಷಿಯನ್ ಆದ ನೀಲಿ ಮೆರುಗಿನ ತಂತ್ರ 14ನೇ ಶತಮಾನದಲ್ಲಿ ಭಾರತಕ್ಕೆ ಬಂದಿತು, ಮತ್ತು ಜೈಪುರದಲ್ಲಿ 1866ರಲ್ಲಿ ಸ್ಥಾಪಿತವಾದ ಸ್ಕೂಲ್ ಆಫ್ ಆರ್ಟ್‌ನ ಆಶ್ರಯದಲ್ಲಿ ನೀಲಿ ಮೆರುಗಿನ ಕುಂಬಾರಿಕೆ ಸಮೃದ್ಧವಾಗಿ ಬೆಳೆಯಿತು.",
@@ -11636,6 +11913,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Nizamabad Black Pottery": {
     as: "নিজামাবাদৰ ক’লা মৃৎশিল্প",
+    brx: "निजामाबादनि गोसोम हानि बासन",
     doi: "निजामाबाद दी ब्लैक पॉटरी",
     gu: "નિઝામાબાદનું કાળું માટીકામ",
     kn: "ನಿಜಾಮಾಬಾದ್‌ನ ಕಪ್ಪು ಕುಂಬಾರಿಕೆ",
@@ -11655,6 +11933,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Nizamabad black pottery is a clay ware with a dark lustrous body and a shiny black surface engraved with silver patterns, made at Nizamabad in Azamgarh district of Uttar Pradesh. Folkartopedia notes that its black is not paint, Handmade in India credits a clay slip and reduction firing, and other sources describe smoke trapped during the firing and oxygen kept out of the kiln. The incised designs are filled with a silvery powder that sources describe as tin, as mercury and tin, as zinc and mercury, as lead, zinc and mercury, or as glass, zinc and mercury. Traditionally made by Prajapati potters, it is a registered geographical indication that received its GI tag in 2015.": {
     as: "নিজামাবাদৰ ক’লা মৃৎশিল্প হৈছে উত্তৰ প্ৰদেশৰ আজমগড় জিলাৰ নিজামাবাদত প্ৰস্তুত কৰা এবিধ মাটিৰ পাত্ৰ, যাৰ গাঁথনি গাঢ় আৰু উজ্জ্বল, আৰু চিকমিকিয়া ক’লা পৃষ্ঠত ৰূপালী নক্সা খোদিত থাকে। ফ’কআৰ্ট’পিডিয়াই উল্লেখ কৰে যে ইয়াৰ ক’লা ৰং কোনো ৰঙৰ প্ৰলেপ নহয়, হেণ্ডমেড ইন ইণ্ডিয়াই ইয়াৰ কৃতিত্ব মাটিৰ তৰল প্ৰলেপ আৰু অক্সিজেন কমাই পোৰাৰ পদ্ধতিক দিয়ে, আৰু আন উৎসসমূহে পোৰাৰ সময়ত আবদ্ধ কৰি ৰখা ধোঁৱা আৰু ভাতীৰ বাহিৰত ৰখা অক্সিজেনৰ কথা কয়। খোদিত নক্সাবোৰত এবিধ ৰূপালী গুড়ি ভৰোৱা হয়, যাক বিভিন্ন উৎসই বিভিন্ন ধৰণে বৰ্ণনা কৰিছে: টিন; পাৰা আৰু টিন; দস্তা আৰু পাৰা; সীহ, দস্তা আৰু পাৰা; বা কাঁচ, দস্তা আৰু পাৰা। পৰম্পৰাগতভাৱে প্ৰজাপতি কুমাৰসকলে প্ৰস্তুত কৰা এই মৃৎশিল্প এটা পঞ্জীয়নভুক্ত ভৌগোলিক সূচক, যিয়ে 2015 চনত জি আই টেগ লাভ কৰে।",
+    brx: "निजामाबादनि गोसोम हानि बासनआ उत्तर प्रदेशनि आजमगढ़ जिल्लानि निजामाबादआव बानायनाय हानि बासन, जायनि देहाआ खोमसि आरो जोंख्लाब, आरो जायनि जोंख्लाबनाय गोसोम सायाव रुफा गाबनि आगर खोदायनाय जायो। फकआर्टपिडियाआ लिरो, बेनि गोसोम गाबआ पेन्ट नङा; हेन्डमेड इन इन्डियाआ बेनि जाहोन हानि दैनि मोनसे फोलेर आरो अक्सिजेन खम होनानै अरआव सावनाय होन्नानै बुङो, आरो गुबुन फुंखाफोरा सावनायनि समाव गेजेराव दोननाय स्मक आरो किल्ननि बाहेरावनो लाखिनाय अक्सिजेननि सोमोन्दै बुङो। खोदायनाय डिजाइनफोरनि गेजेराव रुफा बादि मोनसे दुलि दोननाय जायो, जायखौ फुंखाफोरा आलादा आलादा बुङो: टिन; मार्करि आरो टिन; जिंक आरो मार्करि; लेड, जिंक आरो मार्करि; एबा कांच, जिंक आरो मार्करि। दोरोङारि महरै प्रजापति हानि बासन बानायग्राफोरा बानायनाय बे हानि बासनआ मोनसे रेबथुमजानाय हादाबारिनि सिनायथि (जिआइ), जाया 2015 आव जिआइ टेग मोनदोंमोन।",
     doi: "निजामाबाद दी ब्लैक पॉटरी उत्तर प्रदेश दे आजमगढ़ जिले दे निजामाबाद च बनने आह्ले मिट्टी दे भांडे न, जिंदा ढांचा गूढ़ा ते चमकदार होंदा ऐ ते जिंदी चमकीली काली सतह पर चांदी-रंगे नमूने उकेरे जंदे न। फोकआर्टोपीडिया दसदा ऐ जे इसदा काला रंग पेंट नेईं ऐ, हैंडमेड इन इंडिया इसदा श्रेय मिट्टी दे घोल दी परत ते अपचयन पकाई गी दिंदा ऐ, ते होर स्रोत पकाई दे दरान रोके गेदे धूं ते भट्ठी थमां बाह्र रक्खी गेदी आक्सीजन दा ब्यौरा दिंदे न। उकेरे दे डिजाइनें च इक चांदी-रंगा चूरा भरेआ जंदा ऐ, जिसगी स्रोत बक्ख-बक्ख दसदे न: टीन; पारा ते टीन; जस्ता ते पारा; सिक्का, जस्ता ते पारा; जां कांच, जस्ता ते पारा। रवायती तौर पर प्रजापति कुम्हारें आसेआ बनाई जाने आह्ली एह् पॉटरी इक पंजीकृत भौगोलिक संकेतक ऐ, जिसगी 2015 च जीआई टैग मिलेआ।",
     gu: "નિઝામાબાદનું કાળું માટીકામ એ ઉત્તરપ્રદેશના આઝમગઢ જિલ્લાના નિઝામાબાદમાં બનતાં માટીનાં વાસણો છે, જેમનું માટીનું શરીર ઘેરું અને ચળકતું હોય છે અને જેમની ચમકતી કાળી સપાટી પર રૂપેરી ભાતો કોતરેલી હોય છે. ફોકઆર્ટોપીડિયા નોંધે છે કે તેનો કાળો રંગ પેઇન્ટ નથી, હેન્ડમેડ ઇન ઇન્ડિયા તેનું શ્રેય માટીના પાતળા ઘોળની પરત અને અપચયન પકવણીને આપે છે, અને અન્ય સ્રોતો પકવણી દરમિયાન અંદર રોકાયેલા ધુમાડા અને ભઠ્ઠીથી બહાર રખાયેલા ઓક્સિજનનું વર્ણન કરે છે. કોતરેલી ડિઝાઇનોમાં રૂપેરી ભૂકો ભરવામાં આવે છે, જેને સ્રોતો કલાઈ તરીકે, પારો અને કલાઈ તરીકે, જસત અને પારો તરીકે, સીસું, જસત અને પારો તરીકે, અથવા કાચ, જસત અને પારો તરીકે વર્ણવે છે. પરંપરાગત રીતે પ્રજાપતિ કુંભારો દ્વારા બનાવાતું આ માટીકામ એક નોંધાયેલ ભૌગોલિક સંકેત છે, જેને 2015માં જીઆઈ ટેગ મળ્યો.",
     kn: "ನಿಜಾಮಾಬಾದ್‌ನ ಕಪ್ಪು ಕುಂಬಾರಿಕೆ ಎಂಬುದು ಉತ್ತರ ಪ್ರದೇಶದ ಅಜಂಗಢ ಜಿಲ್ಲೆಯ ನಿಜಾಮಾಬಾದ್‌ನಲ್ಲಿ ತಯಾರಾಗುವ, ಗಾಢವಾದ ಹೊಳಪಿನ ಮೈ ಮತ್ತು ಬೆಳ್ಳಿಯ ಚಿತ್ತಾರಗಳನ್ನು ಕೆತ್ತಿದ ಮಿನುಗುವ ಕಪ್ಪು ಮೇಲ್ಮೈ ಹೊಂದಿರುವ ಜೇಡಿಮಣ್ಣಿನ ಪಾತ್ರೆ. ಇದರ ಕಪ್ಪು ಬಣ್ಣವು ಮೇಲೆ ಹಚ್ಚಿದ ಬಣ್ಣವಲ್ಲ ಎಂದು ಫೋಕಾರ್ಟೋಪೀಡಿಯಾ ಹೇಳುತ್ತದೆ; ಹ್ಯಾಂಡ್‌ಮೇಡ್ ಇನ್ ಇಂಡಿಯಾ ಇದಕ್ಕೆ ಜೇಡಿಮಣ್ಣಿನ ತೆಳು ಲೇಪ ಮತ್ತು ಅಪಕರ್ಷಣ ಸುಡುವಿಕೆಯನ್ನು ಕಾರಣವೆನ್ನುತ್ತದೆ; ಇತರ ಮೂಲಗಳು ಸುಡುವಿಕೆಯ ಸಮಯದಲ್ಲಿ ಹಿಡಿದಿಟ್ಟ ಹೊಗೆ ಮತ್ತು ಆವಿಗೆಯಿಂದ ಹೊರಗಿಟ್ಟ ಆಮ್ಲಜನಕವನ್ನು ವರ್ಣಿಸುತ್ತವೆ. ಕೆತ್ತಿದ ವಿನ್ಯಾಸಗಳಲ್ಲಿ ಬೆಳ್ಳಿಯಂತಹ ಪುಡಿಯನ್ನು ತುಂಬಲಾಗುತ್ತದೆ; ಮೂಲಗಳು ಅದನ್ನು ತವರ ಎಂದು, ಪಾದರಸ ಮತ್ತು ತವರ ಎಂದು, ಸತುವು ಮತ್ತು ಪಾದರಸ ಎಂದು, ಸೀಸ, ಸತುವು ಮತ್ತು ಪಾದರಸ ಎಂದು, ಅಥವಾ ಗಾಜು, ಸತುವು ಮತ್ತು ಪಾದರಸ ಎಂದು ವರ್ಣಿಸುತ್ತವೆ. ಸಾಂಪ್ರದಾಯಿಕವಾಗಿ ಪ್ರಜಾಪತಿ ಕುಂಬಾರರು ತಯಾರಿಸುವ ಇದು, 2015ರಲ್ಲಿ ಜಿಐ ಟ್ಯಾಗ್ ಪಡೆದ ಒಂದು ನೋಂದಾಯಿತ ಭೌಗೋಳಿಕ ಸೂಚಕ.",
@@ -11674,6 +11953,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Krishnanagar Terracotta": {
     as: "কৃষ্ণনগৰৰ টেৰাকোটা",
+    brx: "कृष्णनगरनि टेराकोटा",
     doi: "कृष्णनगर दा टेराकोटा",
     gu: "કૃષ્ણનગરનું ટેરાકોટા",
     kn: "ಕೃಷ್ಣನಗರದ ಟೆರಾಕೋಟಾ",
@@ -11693,6 +11973,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Ghurni Clay Doll Craft": {
     as: "ঘূৰ্ণিৰ মাটিৰ পুতলাৰ কাৰুশিল্প",
+    brx: "घूर्णिनि हानि मुर्तिनि सिल्प",
     doi: "घूर्णी दा मिट्टी-गुड्डी शिल्प",
     gu: "ઘૂર્ણીની માટીની ઢીંગલીની હસ્તકલા",
     kn: "ಘೂರ್ಣಿಯ ಜೇಡಿಮಣ್ಣಿನ ಗೊಂಬೆ ಕರಕುಶಲ ಕಲೆ",
@@ -11712,6 +11993,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Ghurni, a neighbourhood of Krishnanagar in Nadia district, West Bengal, is the centre for the production of clay dolls often called Krishnanagar clay dolls. The dolls are famed for realistic depictions of everyday village life, and the doll makers also make life-like models of eminent personalities and idols of deities. In 1728 Maharaja Krishnachandra brought potters to Krishnanagar from Dacca and Natore, and doll making at Ghurni gained momentum under his patronage. The Pal families are inseparable from the history of the clay dolls of Krishnanagar, a Deccan Herald feature says. The Centre's December 2026 report records a prototype from its Toolkit Workshops, a mechanical guided-plunger clay base former in four sizes, as delivered to artisans in Ghurni.": {
     as: "পশ্চিম বংগৰ নদীয়া জিলাৰ কৃষ্ণনগৰৰ এটা অঞ্চল ঘূৰ্ণি মাটিৰ পুতলা নিৰ্মাণৰ কেন্দ্ৰ; এই পুতলাবোৰক প্ৰায়ে কৃষ্ণনগৰৰ মাটিৰ পুতলা বুলি কোৱা হয়। পুতলাবোৰ গাঁৱৰ দৈনন্দিন জীৱনৰ বাস্তৱধৰ্মী ৰূপায়ণৰ বাবে বিখ্যাত, আৰু পুতলা নিৰ্মাতাসকলে বিশিষ্ট ব্যক্তিৰ জীৱন্ত প্ৰতিমূৰ্তি আৰু দেৱ-দেৱীৰ মূৰ্তিও গঢ়ে। 1728 চনত মহাৰাজা কৃষ্ণচন্দ্ৰই ঢাকা আৰু নাটোৰৰ পৰা কুমাৰসকলক কৃষ্ণনগৰলৈ আনে, আৰু তেওঁৰ পৃষ্ঠপোষকতাত ঘূৰ্ণিত পুতলা নিৰ্মাণৰ কামে গতি লাভ কৰে। ডেকান হেৰাল্ডৰ এটা বিশেষ প্ৰবন্ধ অনুসৰি, কৃষ্ণনগৰৰ মাটিৰ পুতলাৰ ইতিহাসৰ পৰা পাল পৰিয়ালসমূহক পৃথক কৰিব নোৱাৰি। কেন্দ্ৰৰ ডিচেম্বৰ 2026-ৰ প্ৰতিবেদনত নথিভুক্ত কৰা হৈছে যে ইয়াৰ টুলকিট কৰ্মশালাৰ পৰা অহা এটা প্ৰ’ট’টাইপ — চাৰিটা আকাৰৰ, নিৰ্দেশিত প্লাঞ্জাৰেৰে মাটিৰ ভেটি গঢ়া এটা যান্ত্ৰিক সঁজুলি — ঘূৰ্ণিৰ শিল্পীসকলৰ হাতত তুলি দিয়া হৈছে।",
+    brx: "सोनाब बेंगलनि नदिया जिल्लायाव कृष्णनगरनि मोनसे बाहागो, घूर्णिआ हानि मुर्ति बानायनायनि मिरु, जायखौ गोबां समाव कृष्णनगरनि हानि मुर्ति होन्नानै बुङो। बे मुर्तिफोरा सानफ्रोमनि गामिनि जिउखौ थार बादियै दिन्थिनायनि थाखाय मुंदांखा, आरो मुर्ति बानायग्राफोरा मुंदांखा बिगावथिफोरनि जिउ गोनां बादि मुर्ति आरो मोदायफोरनि मुर्तिबो बानायो। 1728 आव महाराजा कृष्णचन्द्रआ ढाका आरो नाटोरनिफ्राय हानि बासन बानायग्राफोरखौ कृष्णनगरआव लाबोदोंमोन, आरो बिनि अनसुंथायनि सिङाव घूर्णियाव मुर्ति बानायनायआ गोख्रै जौगाखांदोंमोन। डेक्कान हेराल्डनि मोनसे फिचारआ बुङो, पाल नखरफोरखौ कृष्णनगरनि हानि मुर्तिनि जारिमिननिफ्राय आलादा खालामनो हाया। मिरुनि डिसेम्बर 2026 नि फोरमायथियाव रेबगान्थि दं, बेनि टुलकिट वर्कशपनिफ्राय ओंखारनाय मोनसे प्रटटाइप — मोनब्रै साइजनि, गाइड गोनां प्लान्जारजों हानि बेस बानायग्रा मोनसे मेसिननि आइजें — घूर्णिनि सिल्पगिरिफोरनो होनाय जाबाय।",
     doi: "पश्चिमी बंगाल दे नदिया जिले च कृष्णनगर दा इक मोहल्ला, घूर्णी, मिट्टी दियें उनें गुड्डियें दे उत्पादन दा केंदर ऐ, जिनेंगी अक्सर कृष्णनगर दियां मिट्टी दियां गुड्डियां आखेआ जंदा ऐ। एह् गुड्डियां ग्रां दी रोजमर्रा दी जिंदगी दे असली जनेह् चित्रण लेई मशहूर न, ते इनेंगी बनाने आह्ले मन्ने-परमन्ने लोकें दियां सजीव मूर्तियां ते देवी-देवतें दियां मूर्तियां बी बनांदे न। 1728 च महाराजा कृष्णचंद्र ढाका ते नाटोर थमां कुम्हारें गी कृष्णनगर लेई आए, ते उंदी सरपरस्ती च घूर्णी च गुड्डियां बनाने दे कम्म नै रफ्तार फड़ी। डेक्कन हेराल्ड दे इक फीचर मताबक पाल परिवार कृष्णनगर दियें मिट्टी दियें गुड्डियें दे इतिहास कन्नै अटूट रूपै च जुड़े दे न। केंदर दी दिसंबर 2026 दी रपोट च दर्ज ऐ जे उसदियें टूलकिट कार्यशालाएं थमां निकलेआ इक प्रोटोटाइप — चार आकारें च बने दा, निर्देशत प्लंजर कन्नै मिट्टी दा अधार ढालने आह्ला मशीनी औजार — घूर्णी दे कारीगरें तगर पुजाई दित्ता गेदा ऐ।",
     gu: "પશ્ચિમ બંગાળના નદિયા જિલ્લામાં કૃષ્ણનગરનો એક વિસ્તાર, ઘૂર્ણી, માટીની એવી ઢીંગલીઓના ઉત્પાદનનું કેન્દ્ર છે, જેમને ઘણી વાર કૃષ્ણનગરની માટીની ઢીંગલીઓ કહેવામાં આવે છે. આ ઢીંગલીઓ ગામના રોજિંદા જીવનનાં વાસ્તવિક નિરૂપણ માટે પ્રખ્યાત છે, અને ઢીંગલી બનાવનારાઓ જાણીતી હસ્તીઓની આબેહૂબ પ્રતિકૃતિઓ અને દેવતાઓની મૂર્તિઓ પણ બનાવે છે. 1728માં મહારાજા કૃષ્ણચંદ્ર ઢાકા અને નાટોરથી કુંભારોને કૃષ્ણનગર લાવ્યા, અને તેમના આશ્રય હેઠળ ઘૂર્ણીમાં ઢીંગલી બનાવવાના કામને વેગ મળ્યો. ડેક્કન હેરાલ્ડના એક ફીચર અનુસાર પાલ પરિવારો કૃષ્ણનગરની માટીની ઢીંગલીઓના ઇતિહાસથી અવિભાજ્ય છે. કેન્દ્રનો ડિસેમ્બર 2026નો અહેવાલ નોંધે છે કે તેની ટૂલકિટ કાર્યશાળાઓમાંથી નીકળેલો એક પ્રોટોટાઇપ, ચાર કદમાં બનેલું, માર્ગદર્શિત પ્લંજરવાળું માટીનો પાયો ઘડવાનું યાંત્રિક સાધન, ઘૂર્ણીના કારીગરો સુધી પહોંચાડવામાં આવ્યું છે.",
     kn: "ಪಶ್ಚಿಮ ಬಂಗಾಳದ ನಾಡಿಯಾ ಜಿಲ್ಲೆಯಲ್ಲಿರುವ ಕೃಷ್ಣನಗರದ ಒಂದು ಬಡಾವಣೆಯಾದ ಘೂರ್ಣಿ, ಹಲವೊಮ್ಮೆ ಕೃಷ್ಣನಗರದ ಜೇಡಿಮಣ್ಣಿನ ಗೊಂಬೆಗಳು ಎಂದು ಕರೆಯಲಾಗುವ ಜೇಡಿಮಣ್ಣಿನ ಗೊಂಬೆಗಳ ಉತ್ಪಾದನಾ ಕೇಂದ್ರವಾಗಿದೆ. ಹಳ್ಳಿಯ ದೈನಂದಿನ ಜೀವನದ ವಾಸ್ತವಿಕ ಚಿತ್ರಣಕ್ಕೆ ಈ ಗೊಂಬೆಗಳು ಹೆಸರುವಾಸಿಯಾಗಿವೆ, ಮತ್ತು ಗೊಂಬೆ ತಯಾರಕರು ಗಣ್ಯ ವ್ಯಕ್ತಿಗಳ ಜೀವಂತವೆನಿಸುವ ಪ್ರತಿರೂಪಗಳನ್ನೂ ದೇವತೆಗಳ ವಿಗ್ರಹಗಳನ್ನೂ ತಯಾರಿಸುತ್ತಾರೆ. 1728ರಲ್ಲಿ ಮಹಾರಾಜ ಕೃಷ್ಣಚಂದ್ರ ಅವರು ಢಾಕಾ ಮತ್ತು ನಾಟೋರ್‌ನಿಂದ ಕುಂಬಾರರನ್ನು ಕೃಷ್ಣನಗರಕ್ಕೆ ಕರೆತಂದರು, ಮತ್ತು ಅವರ ಆಶ್ರಯದಲ್ಲಿ ಘೂರ್ಣಿಯಲ್ಲಿ ಗೊಂಬೆ ತಯಾರಿಕೆ ವೇಗ ಪಡೆಯಿತು. ಪಾಲ್ ಕುಟುಂಬಗಳು ಕೃಷ್ಣನಗರದ ಜೇಡಿಮಣ್ಣಿನ ಗೊಂಬೆಗಳ ಇತಿಹಾಸದಿಂದ ಬೇರ್ಪಡಿಸಲಾಗದವು ಎಂದು ಡೆಕ್ಕನ್ ಹೆರಾಲ್ಡ್‌ನ ಒಂದು ವಿಶೇಷ ಲೇಖನ ಹೇಳುತ್ತದೆ. ಕೇಂದ್ರದ ಡಿಸೆಂಬರ್ 2026ರ ವರದಿಯು, ಅದರ ಟೂಲ್‌ಕಿಟ್ ಕಾರ್ಯಾಗಾರಗಳಿಂದ ಮೂಡಿದ ಒಂದು ಮೂಲಮಾದರಿಯನ್ನು — ನಾಲ್ಕು ಗಾತ್ರಗಳಲ್ಲಿರುವ, ಮಾರ್ಗದರ್ಶಿತ ಪ್ಲಂಜರ್ ಬಳಸಿ ಜೇಡಿಮಣ್ಣಿನ ತಳಭಾಗವನ್ನು ರೂಪಿಸುವ ಯಾಂತ್ರಿಕ ಸಾಧನವನ್ನು — ಘೂರ್ಣಿಯ ಕುಶಲಕರ್ಮಿಗಳಿಗೆ ತಲುಪಿಸಲಾಗಿದೆ ಎಂದು ದಾಖಲಿಸುತ್ತದೆ.",
@@ -11731,6 +12013,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Mud & Mirror Work (Lippon Painting)": {
     as: "মাটি আৰু আইনাৰ কাম (লিপ্পন চিত্ৰকলা)",
+    brx: "हा आरो आयनानि हाबा (लिप्पन सावगारि बोनाय)",
     doi: "मिट्टी ते शीशे दा कम्म (लिप्पन चित्रकला)",
     gu: "માટી અને આભલાંનું કામ (લીંપણ ચિત્રકામ)",
     kn: "ಮಣ್ಣು ಮತ್ತು ಕನ್ನಡಿ ಕೆಲಸ (ಲಿಪ್ಪನ್ ಚಿತ್ರಕಲೆ)",
@@ -11750,6 +12033,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Lippan kaam, or mud and mirror work, is a traditional mural craft of Kutch, also called Chittar Kaam, renowned for its intricate motifs. It embellishes the interior and exterior walls of the circular adobes known as bhungas, and is practised mainly by the Rabari, Kumbhar, Marwada Harijan and Mutwa communities. A dough of dung and clay is laid onto a pattern and mirrors are added, and the work takes days to dry before it is coloured.": {
     as: "লিপ্পন কাম, অৰ্থাৎ মাটি আৰু আইনাৰ কাম, কচ্ছৰ এবিধ পৰম্পৰাগত দেৱালচিত্ৰৰ কাৰুশিল্প, যাক চিত্তৰ কাম বুলিও কোৱা হয় আৰু যি ইয়াৰ সূক্ষ্ম মটিফৰ বাবে বিখ্যাত। ই ভুংগা নামে পৰিচিত ঘূৰণীয়া মাটিৰ ঘৰৰ ভিতৰৰ আৰু বাহিৰৰ দেৱাল সজায়, আৰু প্ৰধানকৈ ৰাবাৰী, কুম্ভাৰ, মাৰৱাড়া হৰিজন আৰু মুতৱা সমাজে ইয়াৰ অনুশীলন কৰে। গোবৰ আৰু মাটিৰ মিহলি লেপ এটা নক্সাৰ ওপৰত দিয়া হয় আৰু তাত আইনা লগোৱা হয়, আৰু ৰং কৰাৰ আগতে কামটো শুকাবলৈ কেইবাদিনো লাগে।",
+    brx: "लिप्पन काम, एबा हा आरो आयनानि हाबा, कच्छनि मोनसे दोरोङारि इन्जुर सावगारिनि सिल्प, जायखौ चित्तर काम होन्नानैबो बुङो आरो जाया बेनि गुदि-खिथा गोनां आगरफोरनि थाखाय मुंदांखा। बेयो भुंगा होन्नानै मिथिनाय गिदिंगोनां हानि नोफोरनि गेजेरनि आरो बाहेरनि इन्जुरफोरखौ साजायो, आरो बेखौ गाहाय महरै रबारि, कुम्भार, मारवाड़ा हरिजन आरो मुतवा राइजोफोरा मावो। दैजों लोगोसे खालामनाय खि आरो हाखौ मोनसे आगरनि सायाव लाखिनाय जायो आरो बेयाव आयना दाजाबनाय जायो, आरो गाब होनायनि सिगां बे हाबाआ गोरान जानो गोबां सान नांगौ।",
     doi: "लिप्पन काम, यानी मिट्टी ते शीशे दा कम्म, कच्छ दा इक रवायती भित्ति-शिल्प ऐ, जिसगी चित्तर काम बी आखदे न ते जेह्ड़ा अपने बरीक नमूनें लेई मशहूर ऐ। एह् भुंगा आखोने आह्ले गोल कच्चे घरें दियां अंदरलियां ते बाह्रलियां कंधां सजांदा ऐ, ते मुक्ख तौर पर रबारी, कुंभार, मारवाड़ा हरिजन ते मुतवा समुदाएं च कीता जंदा ऐ। गोह्टे ते मिट्टी दा गुन्नेआ दा मसाला इक नमूने पर लाया जंदा ऐ ते उस च शीशे जड़े जंदे न, ते रंगे जाने कोला पैह्लें इस कम्म गी सुक्कने च केईं दिन लगदे न।",
     gu: "લીંપણ કામ, એટલે કે માટી અને આભલાંનું કામ, કચ્છની એક પરંપરાગત ભીંતચિત્ર હસ્તકલા છે, જેને ચિત્તર કામ પણ કહેવામાં આવે છે અને જે તેનાં બારીક મોટિફ માટે પ્રખ્યાત છે. તે ભૂંગા તરીકે ઓળખાતાં ગોળાકાર માટીનાં ઘરોની અંદરની અને બહારની દીવાલોને શણગારે છે, અને મુખ્યત્વે રબારી, કુંભાર, મારવાડા હરિજન અને મુતવા સમુદાયોમાં પ્રચલિત છે. છાણ અને માટીનો ગૂંદેલો લોંદો એક ભાત પર મૂકવામાં આવે છે અને તેમાં આભલાં ઉમેરવામાં આવે છે, અને રંગવામાં આવે તે પહેલાં આ કામને સુકાતાં દિવસો લાગે છે.",
     kn: "ಲಿಪ್ಪನ್ ಕಾಮ್, ಅಂದರೆ ಮಣ್ಣು ಮತ್ತು ಕನ್ನಡಿ ಕೆಲಸ, ಕಚ್‌ನ ಒಂದು ಸಾಂಪ್ರದಾಯಿಕ ಭಿತ್ತಿಚಿತ್ರ ಕರಕುಶಲ ಕಲೆ; ಇದನ್ನು ಚಿತ್ತರ್ ಕಾಮ್ ಎಂದೂ ಕರೆಯಲಾಗುತ್ತದೆ, ಮತ್ತು ಇದು ತನ್ನ ಸೂಕ್ಷ್ಮ ಚಿತ್ತಾರಗಳಿಗೆ ಹೆಸರುವಾಸಿಯಾಗಿದೆ. ಭುಂಗಾ ಎಂದು ಕರೆಯಲಾಗುವ ವೃತ್ತಾಕಾರದ ಮಣ್ಣಿನ ಮನೆಗಳ ಒಳಗಿನ ಮತ್ತು ಹೊರಗಿನ ಗೋಡೆಗಳನ್ನು ಇದು ಅಲಂಕರಿಸುತ್ತದೆ, ಮತ್ತು ಮುಖ್ಯವಾಗಿ ರಬಾರಿ, ಕುಂಭಾರ್, ಮಾರ್ವಾಡಾ ಹರಿಜನ ಮತ್ತು ಮುತ್ವಾ ಸಮುದಾಯಗಳಲ್ಲಿ ಆಚರಣೆಯಲ್ಲಿದೆ. ಸಗಣಿ ಮತ್ತು ಜೇಡಿಮಣ್ಣಿನ ಕಲಸಿದ ಮಿಶ್ರಣವನ್ನು ಒಂದು ಚಿತ್ತಾರದ ಮೇಲೆ ಹಚ್ಚಿ ಕನ್ನಡಿಗಳನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಬಣ್ಣ ಹಚ್ಚುವ ಮೊದಲು ಈ ಕೆಲಸ ಒಣಗಲು ಹಲವು ದಿನಗಳು ಬೇಕಾಗುತ್ತವೆ.",
@@ -11769,6 +12053,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Agra Marble Inlay": {
     as: "আগ্ৰাৰ মাৰ্বলৰ জৰোৱা কাম",
+    brx: "आग्रानि मार्बल इनले",
     doi: "आगरा दी संगमरमर जड़ाई",
     gu: "આગ્રાનું આરસ જડતરકામ",
     kn: "ಆಗ್ರಾದ ಅಮೃತಶಿಲೆಯ ಜಡಿತ ಕೆಲಸ",
@@ -11788,6 +12073,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Agra marble inlay, also called parchin kari or pachhikari, is the art of inlaying semi-precious stones into a marble base, a technique that dates back to the Mughal era. The GI application names Nai Ki Mandi, Taj Ganj and the areas around the Taj Mahal in Agra as its main areas, and Live History India and Outlook Traveller report it around Fatehpur Sikri too. Pachikars do the inlay work, with stones such as agate, turquoise, cornelian, jasper, mother of pearl, malachite and lapis lazuli, and stone items are made from Makrana marble among other stones. The craft reached its peak under the Mughals, especially after the Taj Mahal was built, and Agra Stone Inlay Craft is a registered geographical indication with a certificate dated 27 March 2025. The Centre's process document for Agra pachchikari records design transfer, motif engraving, inlay placement, fixing and finishing.": {
     as: "আগ্ৰাৰ মাৰ্বলৰ জৰোৱা কাম, যাক পাৰ্চিন কাৰী বা পচ্ছীকাৰী বুলিও কোৱা হয়, মাৰ্বলৰ ভেটিত অৰ্ধ-মূল্যৱান শিল বহুওৱাৰ কলা, যাৰ কৌশল মোগল যুগৰ পৰা চলি আহিছে। জি আই আবেদনত আগ্ৰাৰ নাই কী মণ্ডী, তাজগঞ্জ আৰু তাজমহলৰ চাৰিওফালৰ অঞ্চলক ইয়াৰ মূল অঞ্চল বুলি উল্লেখ কৰা হৈছে, আৰু লাইভ হিষ্ট্ৰী ইণ্ডিয়া আৰু আউটলুক ট্ৰেভেলাৰে জনায় যে ফতেহপুৰ ছিক্ৰীৰ আশে-পাশেও ইয়াৰ অনুশীলন হয়। জৰোৱা কামটো পচীকাৰসকলে কৰে, আকিক, ফিৰোজা, কাৰ্নেলিয়ান, জেস্পাৰ, মুকুতাৰ খোলা, মেলাকাইট আৰু লেপিছ লাজুলিৰ দৰে শিলেৰে, আৰু শিলৰ সামগ্ৰী আন শিলৰ লগতে মাকৰানাৰ মাৰ্বলেৰেও প্ৰস্তুত কৰা হয়। মোগলসকলৰ দিনত, বিশেষকৈ তাজমহল নিৰ্মাণৰ পিছত, এই কাৰুশিল্প ইয়াৰ শিখৰত উপনীত হয়, আৰু আগ্ৰাৰ শিলৰ জৰোৱা কামৰ কাৰুশিল্প এটা পঞ্জীয়নভুক্ত ভৌগোলিক সূচক, যাৰ প্ৰমাণপত্ৰৰ তাৰিখ 27 মাৰ্চ, 2025। আগ্ৰাৰ পচ্চীকাৰীৰ ওপৰত কেন্দ্ৰৰ প্ৰক্ৰিয়া-নথিত নক্সা স্থানান্তৰ, মটিফ খোদাই, জৰোৱা টুকুৰা স্থাপন, দৃঢ়কৰণ আৰু চূড়ান্ত পৰিমাৰ্জন নথিভুক্ত কৰা হৈছে।",
+    brx: "आग्रानि मार्बल इनले, जायखौ परचिनकारि एबा पच्छिकारि होन्नानैबो बुङो, जादों मार्बलनि बेसआव खावसे बेसेन गोनां अन्थाइ इनले खालामनायनि आर्ट, आरो बेनि आरोंदाआ मुगल समनिफ्राय फैदों। जिआइ आर’जआ आग्रानि नाइ कि मन्डि, ताज गन्ज आरो ताज महलनि खाथियाव थानाय जायगाफोरखौ बेनि गाहाय जायगा होन्नानै मुं होयो, आरो लाइभ हिस्ट्रि इन्डिया आरो आउटलुक ट्राभेलारआ फतेहपुर सिकरिनि खाथियावबो बेखौ मावो होन्नानै फोरमायो। पचिकारफोरा इनलेनि हाबा मावो — एगेट, टारकोइज, कार्नेलियान, जेस्पार, मादार अफ पार्ल, मेलाकाइट आरो लेपिस लाजुलि बादि अन्थाइजों — आरो गुबुन अन्थाइनि लोगोसे मकराना मार्बलनिफ्रायबो अन्थाइनि मुवा बानायो। बे सिल्पआ मुगलफोरनि समाव, गाहाय महरै ताज महल बानायनायनि उनाव, बेनि बयनिख्रुइबो गोजौ थाखो मोनदोंमोन, आरो आग्रानि अन्थाइ इनले सिल्पआ मोनसे रेबथुमजानाय हादाबारिनि सिनायथि (जिआइ), जायनि फोरमानलाइनि खालार 27 मार्च 2025। आग्रानि पच्चिकारिनि सायाव मिरुनि मावनायनि राहानि दलिलारि खाख्रिआ डिजाइनखौ अन्थाइनि सायाव लिरनाय, आगर खोदायनाय, इनलेनि फिसाफोर दोननाय, बेफोरखौ गोख्रों खालामनाय आरो जोबथानि सुद्रायनायखौ रेबगान्थि खालामो।",
     doi: "आगरा दी संगमरमर जड़ाई, जिसगी परचिनकारी जां पच्छीकारी बी आखदे न, संगमरमर दे अधार च अद्ध-कीमती पत्थर जड़ने दी कला ऐ, ते एह् तकनीक मुगल काल थमां चली औंदी ऐ। जीआई अर्जी आगरा च नाई की मंडी, ताजगंज ते ताजमहल दे आलै-दुआलै दे इलाकें गी इसदे मुक्ख इलाके दसदी ऐ, ते लाइव हिस्ट्री इंडिया ते आउटलुक ट्रैवलर फतेहपुर सीकरी दे आलै-दुआलै बी इसदे होने दी गल्ल आखदे न। जड़ाई दा कम्म पचीकार करदे न, जिस च अकीक, फिरोजा, कार्नेलियन, जैस्पर, सिप्पी, मैलाकाइट ते लाजवर्द जनेह् पत्थर लगदे न, ते पत्थर दियां चीजां होर पत्थरें दे कन्नै-कन्नै मकराना संगमरमर कन्नै बी बनाइयां जंदियां न। एह् शिल्प मुगलें दे समें, खास करियै ताजमहल बनने दे बाद, अपनी चोटी पर पुज्जा, ते आगरा पत्थर जड़ाई शिल्प इक पंजीकृत भौगोलिक संकेतक ऐ, जिसदे प्रमाणपत्र पर 27 मार्च 2025 दी तरीक ऐ। आगरा दी पच्चीकारी पर केंदर दा प्रक्रिया-दस्तावेज डिजाइन गी पत्थर पर उतारना, नमूनें दी उकेराई, जड़ाई दे टुकड़ें गी बठाना, उनेंगी पक्का करना ते अखीरी निखार दर्ज करदा ऐ।",
     gu: "આગ્રાનું આરસ જડતરકામ, જેને પરચીનકારી અથવા પચ્છીકારી પણ કહેવામાં આવે છે, આરસના આધારમાં અર્ધ-કીમતી પથ્થરો જડવાની કલા છે, અને આ તકનીક મુઘલ યુગ સુધી પાછળ જાય છે. જીઆઈ અરજી આગ્રામાં નાઈ કી મંડી, તાજગંજ અને તાજ મહેલની આસપાસના વિસ્તારોને તેના મુખ્ય વિસ્તારો ગણાવે છે, અને લાઇવ હિસ્ટરી ઇન્ડિયા અને આઉટલુક ટ્રાવેલર ફતેહપૂર સિક્રીની આસપાસ પણ તે હોવાનું જણાવે છે. જડતરનું કામ પચીકારો કરે છે, જેમાં અકીક, પીરોજ, કાર્નેલિયન, જાસ્પર, મોતીની છીપ, મેલેકાઇટ અને લાજવર્દ જેવા પથ્થરો વપરાય છે, અને પથ્થરની વસ્તુઓ અન્ય પથ્થરોની સાથે મકરાણાના આરસમાંથી પણ બનાવવામાં આવે છે. આ હસ્તકલા મુઘલોના સમયમાં, ખાસ કરીને તાજ મહેલ બંધાયા પછી, તેની ટોચે પહોંચી, અને આગ્રા પથ્થર જડતરકામ હસ્તકલા એક નોંધાયેલ ભૌગોલિક સંકેત છે, જેના પ્રમાણપત્રની તારીખ 27 માર્ચ, 2025 છે. આગ્રાની પચ્ચીકારી પરનો કેન્દ્રનો પ્રક્રિયા-દસ્તાવેજ ડિઝાઇનનું સ્થાનાંતરણ, મોટિફની કોતરણી, જડતરના ટુકડા બેસાડવા, તેમને પાકા કરવા અને અંતિમ ઓપ નોંધે છે.",
     kn: "ಪರ್ಚಿನ್ ಕಾರಿ ಅಥವಾ ಪಚ್ಛೀಕಾರಿ ಎಂದೂ ಕರೆಯಲಾಗುವ ಆಗ್ರಾದ ಅಮೃತಶಿಲೆಯ ಜಡಿತ ಕೆಲಸವು, ಅಮೃತಶಿಲೆಯ ತಳಹದಿಯಲ್ಲಿ ಅರೆ-ಅಮೂಲ್ಯ ಕಲ್ಲುಗಳನ್ನು ಜಡಿಯುವ ಕಲೆ; ಈ ತಂತ್ರ ಮೊಘಲ್ ಕಾಲದಿಂದ ಬಂದಿದೆ. ಜಿಐ ಅರ್ಜಿಯು ಆಗ್ರಾದ ನಾಈ ಕಿ ಮಂಡಿ, ತಾಜ್ ಗಂಜ್ ಮತ್ತು ತಾಜ್ ಮಹಲ್‌ನ ಸುತ್ತಮುತ್ತಲಿನ ಪ್ರದೇಶಗಳನ್ನು ಇದರ ಮುಖ್ಯ ಪ್ರದೇಶಗಳೆಂದು ಹೆಸರಿಸುತ್ತದೆ, ಮತ್ತು ಫತೇಪುರ್ ಸಿಕ್ರಿಯ ಸುತ್ತಮುತ್ತಲೂ ಇದು ಇದೆ ಎಂದು ಲೈವ್ ಹಿಸ್ಟರಿ ಇಂಡಿಯಾ ಮತ್ತು ಔಟ್‌ಲುಕ್ ಟ್ರಾವೆಲರ್ ವರದಿ ಮಾಡುತ್ತವೆ. ಜಡಿತ ಕೆಲಸವನ್ನು ಪಚೀಕಾರರು ಮಾಡುತ್ತಾರೆ; ಇದಕ್ಕೆ ಅಗೇಟ್, ವೈಡೂರ್ಯ, ಕಾರ್ನೀಲಿಯನ್, ಜಾಸ್ಪರ್, ಮುತ್ತಿನ ಚಿಪ್ಪು, ಮ್ಯಾಲಕೈಟ್ ಮತ್ತು ಲ್ಯಾಪಿಸ್ ಲಾಜುಲಿಯಂತಹ ಕಲ್ಲುಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಕಲ್ಲಿನ ವಸ್ತುಗಳನ್ನು ಇತರ ಕಲ್ಲುಗಳ ಜೊತೆಗೆ ಮಕ್ರಾನಾ ಅಮೃತಶಿಲೆಯಿಂದಲೂ ತಯಾರಿಸಲಾಗುತ್ತದೆ. ಈ ಕರಕುಶಲ ಕಲೆ ಮೊಘಲರ ಆಳ್ವಿಕೆಯಲ್ಲಿ, ವಿಶೇಷವಾಗಿ ತಾಜ್ ಮಹಲ್ ನಿರ್ಮಾಣದ ನಂತರ, ತನ್ನ ಉತ್ತುಂಗವನ್ನು ತಲುಪಿತು, ಮತ್ತು ಆಗ್ರಾ ಕಲ್ಲಿನ ಜಡಿತ ಕರಕುಶಲ ಕಲೆ, 27 ಮಾರ್ಚ್ 2025ರ ದಿನಾಂಕದ ಪ್ರಮಾಣಪತ್ರ ಹೊಂದಿರುವ ಒಂದು ನೋಂದಾಯಿತ ಭೌಗೋಳಿಕ ಸೂಚಕ. ಆಗ್ರಾದ ಪಚ್ಚೀಕಾರಿ ಕುರಿತ ಕೇಂದ್ರದ ಪ್ರಕ್ರಿಯೆ ದಸ್ತಾವೇಜು ವಿನ್ಯಾಸದ ವರ್ಗಾವಣೆ, ಚಿತ್ತಾರದ ಕೆತ್ತನೆ, ಜಡಿತದ ತುಣುಕುಗಳನ್ನು ಕೂರಿಸುವುದು, ಅವುಗಳನ್ನು ಭದ್ರಪಡಿಸುವುದು ಮತ್ತು ಅಂತಿಮ ಸ್ಪರ್ಶವನ್ನು ದಾಖಲಿಸುತ್ತದೆ.",
@@ -11807,6 +12093,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Varanasi Soft Stone Jali Work": {
     as: "বাৰাণসীৰ কোমল শিলৰ জালিৰ কাম",
+    brx: "वाराणसिनि गुरै अन्थाइनि जालि हाबा",
     doi: "वाराणसी दा नरम-पत्थर जाली कम्म",
     gu: "વારાણસીનું નરમ પથ્થર જાળીકામ",
     kn: "ವಾರಾಣಸಿಯ ಮೃದು ಕಲ್ಲಿನ ಜಾಲರಿ ಕೆಲಸ",
@@ -11826,6 +12113,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Varanasi soft-stone jali pieces are made with an undercut technique from a single piece of stone without any joints, and the very popular 'Elephant within the Elephant' pieces carve one elephant inside another. The GI application gives soapstone as the base material, with marble and gorara used occasionally, while a NABARD listing names khoria, gorara and anguri stone. Banaras Handicraft Development Society applied in 2016 to register the craft as a geographical indication, application 556, which the registry lists as registered. The Centre's December 2026 report gives pyrophyllite as the stone of Varanasi soft-stone jali, and its process document records the undercut elephant, a smaller elephant carved inside a lattice from a single block, and the craft community of Ramnagar.": {
     as: "বাৰাণসীৰ কোমল শিলৰ জালিৰ শিল্পকৰ্মবোৰ কোনো জোৰা নোহোৱাকৈ একেটা শিলৰ টুকুৰাৰ পৰা, চাৰিওফালৰ পৰা কাটি পৃথক কৰাৰ কৌশলেৰে প্ৰস্তুত কৰা হয়, আৰু অতি জনপ্ৰিয় ‘হাতীৰ ভিতৰত হাতী’ শিল্পকৰ্মবোৰত এটা হাতীৰ ভিতৰত আন এটা হাতী খোদাই কৰা হয়। জি আই আবেদনত মূল সামগ্ৰী হিচাপে চাবোনশিলৰ কথা কোৱা হৈছে, লগতে কেতিয়াবা মাৰ্বল আৰু গোৰাৰা ব্যৱহাৰ কৰা হয়, আনহাতে নাবাৰ্ডৰ এখন তালিকাত খোৰিয়া, গোৰাৰা আৰু আঙুৰী শিলৰ নাম আছে। বনাৰস হেণ্ডিক্ৰাফ্ট ডেভেলপমেণ্ট ছ’চাইটীয়ে 2016 চনত কাৰুশিল্পটোক ভৌগোলিক সূচক হিচাপে পঞ্জীয়ন কৰিবলৈ আবেদন কৰে, আবেদন 556, যাক পঞ্জীয়ন কাৰ্যালয়ে পঞ্জীয়নভুক্ত বুলি তালিকাভুক্ত কৰিছে। কেন্দ্ৰৰ ডিচেম্বৰ 2026-ৰ প্ৰতিবেদনত বাৰাণসীৰ কোমল শিলৰ জালিৰ শিল হিচাপে পাইৰ’ফিলাইটৰ কথা কোৱা হৈছে, আৰু ইয়াৰ প্ৰক্ৰিয়া-নথিত চাৰিওফালৰ পৰা কাটি পৃথক কৰা হাতী, অৰ্থাৎ একেটা খণ্ডৰ পৰা জালিৰ ভিতৰত খোদাই কৰা এটা সৰু হাতী, আৰু ৰামনগৰৰ শিল্পী সমাজ নথিভুক্ত কৰা হৈছে।",
+    brx: "वाराणसिनि गुरै अन्थाइनि जालिनि मुवाफोरखौ जेबो फोनांजाब गैयै, अन्थाइनि मोनसेल’ फिसानिफ्रायनो, गासै फारसेनिफ्राय आलादा खोदायनायनि आरोंदाजों बानायो, आरो जोबोद मुंदांखा ‘मैदेरनि गेजेराव मैदेर’ मुवाफोराव मोनसे मैदेरनि गेजेराव गुबुन मोनसे मैदेर खोदायो। जिआइ आर’जआ गुदि मुवा महरै साबोन अन्थाइखौ बुङो, आरो बेनि लोगोसे माखासे समाव मार्बल आरो गोरारा बाहायो, नाथाय नाबार्डनि मोनसे फारिआ खोरिया, गोरारा आरो आंगुरि अन्थाइनि मुं होयो। बनारस हेन्डिक्राफ्ट डेभेलपमेन्ट ससाइटिआ 2016 आव बे सिल्पखौ हादाबारिनि सिनायथि (जिआइ) महरै रेबथुम खालामनो आर’ज होदोंमोन, आर’ज 556, आरो जिआइ रेबथुमआ बेखौ रेबथुमजानाय होन्नानै फारियाव दिन्थियो। मिरुनि डिसेम्बर 2026 नि फोरमायथिआ वाराणसिनि गुरै अन्थाइनि जालिनि अन्थाइखौ पाइर’फिलाइट होन्नानै बुङो, आरो बेनि मावनायनि राहानि दलिलारि खाख्रिआ गासै फारसेनिफ्राय आलादा खोदायनाय मैदेर — मोनसेल’ ब्लकनिफ्राय जालिनि गेजेराव खोदायनाय मोनसे फिसासिन मैदेर — आरो रामनगरनि सिल्पगिरि राइजोखौ रेबगान्थि खालामो।",
     doi: "वाराणसी दी नरम-पत्थर जाली दियां कृतियां कुसै जोड़ दे बगैर, पत्थर दे इक्कै टुकड़े थमां, चौनें पासेआ बक्ख कट्टने दी तकनीक कन्नै बनाइयां जंदियां न, ते बड़ियां लोकप्रिय ‘हाथी दे अंदर हाथी’ कृतियें च इक हाथी दे अंदर दूआ हाथी घड़ेआ जंदा ऐ। जीआई अर्जी अधार-समग्गरी दे तौर पर सेलखड़ी दसदी ऐ, जिसदे कन्नै कदें-कदें संगमरमर ते गोरारा बी बरतोंदे न, जदके नाबार्ड दी इक सूची खोरिया, गोरारा ते अंगूरी पत्थर दे नां दिंदी ऐ। बनारस हैंडीक्राफ्ट डेवलपमेंट सोसाइटी नै 2016 च इस शिल्प गी भौगोलिक संकेतक दे तौर पर पंजीकृत कराने लेई अर्जी दित्ती, जिसदा नंबर 556 ऐ ते जिसगी रजिस्ट्री पंजीकृत दे तौर पर सूचीबद्ध करदी ऐ। केंदर दी दिसंबर 2026 दी रपोट वाराणसी दी नरम-पत्थर जाली दा पत्थर पायरोफिलाइट दसदी ऐ, ते उसदा प्रक्रिया-दस्तावेज चौनें पासेआ बक्ख कट्टेआ गेदा हाथी, यानी इक्कै पत्थर-खंड थमां जाली दे अंदर घड़ेआ गेदा इक होर निक्का हाथी, ते रामनगर दे शिल्पी समुदाय गी दर्ज करदा ऐ।",
     gu: "વારાણસીની નરમ-પથ્થર જાળીની કૃતિઓ કોઈ પણ સાંધા વિના, પથ્થરના એક જ ટુકડામાંથી, ચારે બાજુથી કોતરીને છૂટા પાડવાની તકનીકથી બનાવવામાં આવે છે, અને ખૂબ લોકપ્રિય “હાથીની અંદર હાથી” કૃતિઓમાં એક હાથીની અંદર બીજો હાથી કોતરવામાં આવે છે. જીઆઈ અરજી આધાર-સામગ્રી તરીકે સાબુ પથ્થર જણાવે છે, જેની સાથે ક્યારેક આરસ અને ગોરારા પણ વપરાય છે, જ્યારે નાબાર્ડની એક સૂચિ ખોરિયા, ગોરારા અને અંગૂરી પથ્થરનાં નામ આપે છે. બનારસ હેન્ડીક્રાફ્ટ ડેવલપમેન્ટ સોસાયટીએ 2016માં આ હસ્તકલાને ભૌગોલિક સંકેત તરીકે નોંધાવવા અરજી કરી હતી, અરજી 556, જેને રજિસ્ટ્રી નોંધાયેલ તરીકે સૂચિબદ્ધ કરે છે. કેન્દ્રનો ડિસેમ્બર 2026નો અહેવાલ વારાણસીની નરમ-પથ્થર જાળીનો પથ્થર પાયરોફિલાઇટ જણાવે છે, અને તેનો પ્રક્રિયા-દસ્તાવેજ ચારે બાજુથી છૂટો કોતરેલો હાથી, એટલે કે એક જ ખંડમાંથી જાળીની અંદર કોતરેલો એક નાનો હાથી, અને રામનગરના હસ્તકલા સમુદાયને નોંધે છે.",
     kn: "ವಾರಾಣಸಿಯ ಮೃದು ಕಲ್ಲಿನ ಜಾಲರಿ ಕೃತಿಗಳನ್ನು, ಯಾವುದೇ ಜೋಡಣೆಯಿಲ್ಲದೆ, ಒಂದೇ ಕಲ್ಲಿನ ತುಂಡಿನಿಂದ, ಸುತ್ತಲೂ ಕೊರೆದು ಪ್ರತ್ಯೇಕಿಸುವ ತಂತ್ರದಿಂದ ತಯಾರಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಬಹಳ ಜನಪ್ರಿಯವಾದ ‘ಆನೆಯೊಳಗೆ ಆನೆ’ ಕೃತಿಗಳಲ್ಲಿ ಒಂದು ಆನೆಯೊಳಗೆ ಇನ್ನೊಂದು ಆನೆಯನ್ನು ಕೆತ್ತಲಾಗುತ್ತದೆ. ಜಿಐ ಅರ್ಜಿಯು ಮೂಲ ಸಾಮಗ್ರಿಯಾಗಿ ಬಳಪದ ಕಲ್ಲನ್ನು ಹೆಸರಿಸುತ್ತದೆ, ಜೊತೆಗೆ ಅಮೃತಶಿಲೆ ಮತ್ತು ಗೋರಾರಾವನ್ನು ಸಾಂದರ್ಭಿಕವಾಗಿ ಬಳಸಲಾಗುತ್ತದೆ; ಆದರೆ ನಬಾರ್ಡ್‌ನ ಒಂದು ಪಟ್ಟಿ ಖೋರಿಯಾ, ಗೋರಾರಾ ಮತ್ತು ಅಂಗೂರಿ ಕಲ್ಲನ್ನು ಹೆಸರಿಸುತ್ತದೆ. ಬನಾರಸ್ ಹ್ಯಾಂಡಿಕ್ರಾಫ್ಟ್ ಡೆವಲಪ್‌ಮೆಂಟ್ ಸೊಸೈಟಿ 2016ರಲ್ಲಿ ಈ ಕರಕುಶಲ ಕಲೆಯನ್ನು ಭೌಗೋಳಿಕ ಸೂಚಕವಾಗಿ ನೋಂದಾಯಿಸಲು ಅರ್ಜಿ ಸಲ್ಲಿಸಿತು; ಅದು ಅರ್ಜಿ 556, ಮತ್ತು ನೋಂದಣಿ ಕಚೇರಿ ಅದನ್ನು ನೋಂದಾಯಿತ ಎಂದು ಪಟ್ಟಿ ಮಾಡಿದೆ. ಕೇಂದ್ರದ ಡಿಸೆಂಬರ್ 2026ರ ವರದಿಯು ವಾರಾಣಸಿಯ ಮೃದು ಕಲ್ಲಿನ ಜಾಲರಿ ಕೆಲಸದ ಕಲ್ಲು ಪೈರೋಫಿಲೈಟ್ ಎಂದು ಹೇಳುತ್ತದೆ, ಮತ್ತು ಅದರ ಪ್ರಕ್ರಿಯೆ ದಸ್ತಾವೇಜು, ಸುತ್ತಲೂ ಕೊರೆದು ಪ್ರತ್ಯೇಕಿಸಿದ ಆನೆಯನ್ನು — ಒಂದೇ ಶಿಲಾಖಂಡದಿಂದ ಜಾಲರಿಯೊಳಗೆ ಕೆತ್ತಿದ ಒಂದು ಚಿಕ್ಕ ಆನೆಯನ್ನು — ಮತ್ತು ರಾಮ್‌ನಗರದ ಕರಕುಶಲ ಸಮುದಾಯವನ್ನು ದಾಖಲಿಸುತ್ತದೆ.",
@@ -11845,6 +12133,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Konark Stone carving": {
     as: "কোণাৰ্কৰ শিল খোদাই",
+    brx: "कोनार्कनि अन्थाइ खोदायनाय",
     doi: "कोणार्क दी पत्थर पर नक्काशी",
     gu: "કોણાર્કની પથ્થર પર કોતરણી",
     kn: "ಕೊನಾರ್ಕ್‌ನ ಕಲ್ಲಿನ ಕೆತ್ತನೆ",
@@ -11864,6 +12153,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Konark Stone Carving is a geographical indication of Odisha for stone statues of gods and goddesses, nature and human forms, Konark wheels, candle stands and other goods, produced mainly at Konark in Puri district and at Bhubaneswar. The GI application says the work is confined to the Pathuria caste, with surnames such as Das, Mistri, Nayak and Maharana, and dates the art back to the late 6th or early 7th century AD. It names serpentine stone as the craft's most important feature, and Odisha Tourism lists soapstone, chlorite, khondalite and black granite among the stones Odisha's carvers handle. Konark specialises in icons and figures carved in different dance poses, and the sculptures adorning temples, among them the 13th-century Sun Temple at Konark, provide the models for the carvers' motifs.": {
     as: "কোণাৰ্কৰ শিল খোদাই ওড়িষাৰ এটা ভৌগোলিক সূচক, যিটো দেৱ-দেৱীৰ শিলৰ মূৰ্তি, প্ৰকৃতি আৰু মানুহৰ অৱয়ব, কোণাৰ্ক চক্ৰ, মমবাতিদান আৰু অন্যান্য সামগ্ৰীৰ বাবে; এইবোৰ প্ৰধানকৈ পুৰী জিলাৰ কোণাৰ্কত আৰু ভুৱনেশ্বৰত প্ৰস্তুত কৰা হয়। জি আই আবেদন অনুসৰি এই কাম দাস, মিস্ত্ৰী, নায়ক আৰু মহাৰাণাৰ দৰে উপাধিৰ পাথুৰিয়া জাতিৰ মাজতে সীমাবদ্ধ, আৰু আবেদনখনে এই কলাৰ আৰম্ভণি খ্ৰীষ্টীয় 6 শতিকাৰ শেষ বা 7 শতিকাৰ আৰম্ভণি বুলি কৈছে। ই চাৰ্পেণ্টাইন শিলক এই কাৰুশিল্পৰ আটাইতকৈ গুৰুত্বপূৰ্ণ বৈশিষ্ট্য বুলি উল্লেখ কৰে, আৰু ওড়িষা পৰ্যটনে চাবোনশিল, ক্ল’ৰাইট, খোণ্ডালাইট আৰু ক’লা গ্ৰেনাইটক ওড়িষাৰ খোদাই শিল্পীসকলে ব্যৱহাৰ কৰা শিলৰ তালিকাত ৰাখিছে। কোণাৰ্কৰ বিশেষত্ব বিভিন্ন নৃত্যভংগীত খোদাই কৰা দেৱমূৰ্তি আৰু অৱয়ব, আৰু মন্দিৰৰ শোভা বৃদ্ধি কৰা ভাস্কৰ্যসমূহে, যাৰ ভিতৰত কোণাৰ্কৰ 13 শতিকাৰ সূৰ্য মন্দিৰো আছে, খোদাই শিল্পীসকলৰ মটিফৰ আদৰ্শ যোগায়।",
+    brx: "कोनार्कनि अन्थाइ खोदायनायआ अड़िशानि मोनसे हादाबारिनि सिनायथि (जिआइ), जाय मोदाय आरो देविनि अन्थाइ मुर्ति, मिथिंगा आरो मानसिनि महर, कोनार्कनि चाका, केन्डेल स्टेन्ड आरो गुबुन मुवानि थाखाय; बेफोरखौ गाहाय महरै पुरि जिल्लानि कोनार्कआव आरो भुबनेस्वरआव बानायो। जिआइ आर’जआ बुङो, बे हाबाआ दास, मिस्त्रि, नायक आरो महाराणा बादि नखरनि मुं गोनां पथुरिया हारिनि गेजेरावसो थायो, आरो बे आर्टनि जागायनायखौ खृष्टाब्दनि 6थि जौथाइनि जोबथा एबा 7थि जौथाइनि जागायनायाव लाखियो। बेयो सार्पेन्टाइन अन्थाइखौ बे सिल्पनि बयनिख्रुइबो गाहाय सिनायथि होन्नानै बुङो, आरो अड़िशा टुरिजमआ साबोन अन्थाइ, क्लराइट, खन्डालाइट आरो गोसोम ग्रेनाइटखौ अड़िशानि खोदायग्राफोरा हाबा मावनाय अन्थाइफोरनि गेजेराव मुं होयो। कोनार्कआ आलादा आलादा मोसानायनि महरआव खोदायनाय मोदायनि मुर्ति आरो महरफोराव गाहाय गियान गोनां, आरो मन्दिरफोरखौ साजायनाय मुर्तिफोरा — बेफोरनि गेजेराव कोनार्कनि 13थि जौथाइनि सुर्य मन्दिरबो दं — खोदायग्राफोरनि आगरनि थाखाय मडेल होयो।",
     doi: "कोणार्क दी पत्थर पर नक्काशी ओडिशा दा इक भौगोलिक संकेतक ऐ, जेह्ड़ा देवी-देवतें दियें पत्थर दियें मूर्तियें, कुदरत ते मनुक्खी आकृतियें, कोणार्क चक्रें, मोमबत्ती-स्टैंडें ते होर चीजें लेई ऐ, जिंदा उत्पादन मुक्ख तौर पर पुरी जिले दे कोणार्क च ते भुवनेश्वर च होंदा ऐ। जीआई अर्जी मताबक एह् कम्म दास, मिस्त्री, नायक ते महाराणा जनेह् उपनाएं आह्ली पथुरिया जाति तगर सीमत ऐ, ते ओह् इस कला दी शुरूआत 6मीं सदी ईसवी दे अखीर जां 7मीं सदी ईसवी दे शुरू च दसदी ऐ। ओह् सर्पेंटाइन पत्थर गी इस शिल्प दी सब्भै शा अहम खासियत दसदी ऐ, ते ओडिशा पर्यटन सेलखड़ी, क्लोराइट, खोंडालाइट ते काले ग्रेनाइट गी उनें पत्थरें च गिनदा ऐ जिंदे पर ओडिशा दे नक्काशी करने आह्ले कारीगर कम्म करदे न। कोणार्क बक्ख-बक्ख नाच-मुद्राएं च घड़ी गेदियें देव-मूर्तियें ते आकृतियें च माहिर ऐ, ते मंदरें गी सजाने आह्लियां मूर्तियां, जिंदे च कोणार्क दा 13मीं सदी दा सूर्य मंदर बी ऐ, कारीगरें दे नमूनें लेई आदर्श बनदियां न।",
     gu: "કોણાર્કની પથ્થર પર કોતરણી ઓડિશાનો એક ભૌગોલિક સંકેત છે, જે દેવી-દેવતાઓની પથ્થરની પ્રતિમાઓ, પ્રકૃતિ અને માનવ આકૃતિઓ, કોણાર્ક ચક્રો, મીણબત્તીનાં સ્ટેન્ડ અને અન્ય વસ્તુઓ માટે છે, જેનું ઉત્પાદન મુખ્યત્વે પુરી જિલ્લાના કોણાર્કમાં અને ભુવનેશ્વરમાં થાય છે. જીઆઈ અરજી કહે છે કે આ કામ દાસ, મિસ્ત્રી, નાયક અને મહારાણા જેવી અટકો ધરાવતી પથુરિયા જ્ઞાતિ સુધી મર્યાદિત છે, અને આ કલાનો આરંભ ઈ.સ.ની 6ઠ્ઠી સદીના અંત કે 7મી સદીની શરૂઆતમાં મૂકે છે. તે સર્પેન્ટાઇન પથ્થરને આ હસ્તકલાની સૌથી મહત્ત્વની વિશેષતા ગણાવે છે, અને ઓડિશા પર્યટન સાબુ પથ્થર, ક્લોરાઇટ, ખોન્ડાલાઇટ અને કાળા ગ્રેનાઇટને એવા પથ્થરોમાં ગણાવે છે જેના પર ઓડિશાના કોતરણીકારો કામ કરે છે. કોણાર્ક વિવિધ નૃત્ય-મુદ્રાઓમાં કોતરેલી દેવપ્રતિમાઓ અને આકૃતિઓમાં નિપુણ છે, અને મંદિરોને શોભાવતાં શિલ્પો, જેમાં કોણાર્કનું 13મી સદીનું સૂર્ય મંદિર પણ છે, કોતરણીકારોનાં મોટિફ માટે નમૂના પૂરા પાડે છે.",
     kn: "ಕೊನಾರ್ಕ್‌ನ ಕಲ್ಲಿನ ಕೆತ್ತನೆ, ದೇವದೇವತೆಯರ ಕಲ್ಲಿನ ವಿಗ್ರಹಗಳು, ಪ್ರಕೃತಿ ಮತ್ತು ಮಾನವ ರೂಪಗಳು, ಕೊನಾರ್ಕ್ ಚಕ್ರಗಳು, ಮೇಣದಬತ್ತಿ ಸ್ಟ್ಯಾಂಡ್‌ಗಳು ಮತ್ತು ಇತರ ಸರಕುಗಳಿಗಾಗಿ ಇರುವ ಒಡಿಶಾದ ಒಂದು ಭೌಗೋಳಿಕ ಸೂಚಕ; ಇವುಗಳನ್ನು ಮುಖ್ಯವಾಗಿ ಪುರಿ ಜಿಲ್ಲೆಯ ಕೊನಾರ್ಕ್‌ನಲ್ಲಿ ಮತ್ತು ಭುವನೇಶ್ವರದಲ್ಲಿ ತಯಾರಿಸಲಾಗುತ್ತದೆ. ಜಿಐ ಅರ್ಜಿಯ ಪ್ರಕಾರ ಈ ಕೆಲಸ ದಾಸ್, ಮಿಸ್ತ್ರಿ, ನಾಯಕ್ ಮತ್ತು ಮಹಾರಾಣಾ ಮುಂತಾದ ಉಪನಾಮಗಳಿರುವ ಪಥುರಿಯಾ ಜಾತಿಗೆ ಸೀಮಿತವಾಗಿದೆ, ಮತ್ತು ಅದು ಈ ಕಲೆಯ ಮೂಲವನ್ನು ಕ್ರಿ.ಶ. 6ನೇ ಶತಮಾನದ ಕೊನೆಯ ಭಾಗ ಅಥವಾ 7ನೇ ಶತಮಾನದ ಆರಂಭಕ್ಕೆ ಗುರುತಿಸುತ್ತದೆ. ಸರ್ಪೆಂಟೈನ್ ಕಲ್ಲನ್ನು ಅದು ಈ ಕರಕುಶಲ ಕಲೆಯ ಅತ್ಯಂತ ಮುಖ್ಯ ವೈಶಿಷ್ಟ್ಯವೆಂದು ಹೆಸರಿಸುತ್ತದೆ, ಮತ್ತು ಒಡಿಶಾದ ಕೆತ್ತನೆಗಾರರು ಬಳಸುವ ಕಲ್ಲುಗಳಲ್ಲಿ ಬಳಪದ ಕಲ್ಲು, ಕ್ಲೋರೈಟ್, ಖಾಂಡಲೈಟ್ ಮತ್ತು ಕಪ್ಪು ಗ್ರಾನೈಟ್ ಅನ್ನು ಒಡಿಶಾ ಪ್ರವಾಸೋದ್ಯಮ ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ. ವಿವಿಧ ನೃತ್ಯ ಭಂಗಿಗಳಲ್ಲಿ ಕೆತ್ತಿದ ದೇವಪ್ರತಿಮೆಗಳು ಮತ್ತು ಆಕೃತಿಗಳಲ್ಲಿ ಕೊನಾರ್ಕ್ ಪರಿಣತಿ ಹೊಂದಿದೆ, ಮತ್ತು ದೇವಾಲಯಗಳನ್ನು — ಅವುಗಳಲ್ಲಿ ಕೊನಾರ್ಕ್‌ನ 13ನೇ ಶತಮಾನದ ಸೂರ್ಯ ದೇವಾಲಯವೂ ಸೇರಿದೆ — ಅಲಂಕರಿಸುವ ಶಿಲ್ಪಗಳು ಕೆತ್ತನೆಗಾರರ ಚಿತ್ತಾರಗಳಿಗೆ ಮಾದರಿಗಳನ್ನು ಒದಗಿಸುತ್ತವೆ.",
@@ -11883,6 +12173,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Mahabalipuram Stone Sculpture": {
     as: "মহাবলীপুৰমৰ শিলৰ ভাস্কৰ্য",
+    brx: "महाबलिपुरमनि अन्थाइ मुर्ति खोदायनाय",
     doi: "महाबलीपुरम दी पत्थर मूर्तिकला",
     gu: "મહાબલીપુરમનું પથ્થર શિલ્પ",
     kn: "ಮಹಾಬಲಿಪುರಂನ ಕಲ್ಲಿನ ಶಿಲ್ಪಕಲೆ",
@@ -11902,6 +12193,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Mahabalipuram Stone Sculpture is a registered geographical indication for hand-crafted stone carving products, such as statues of gods and goddesses, human forms and animals. The Pallava monuments of Mamallapuram were carved out of rock along the Coromandel coast in the 7th and 8th centuries, and the GI application states that their techniques are still practised by the present sculptors. The GI journal describes six stages guided by the Shilpa Sastra, with machines used in stages 2 and 3 and the hammer and chisel still used on the hard granite. Mamallapuram lies in Chengalpattu district, carved out of Kancheepuram district on 29.11.2019, and the World Crafts Council named it a World Craft City for Stone Carving in 2015. The Centre's process document for Mahabalipuram stone sculpture records a sculpture of Lord Murugan: stone preparation, proportion marking, chiselling, machine refinement and final detailing.": {
     as: "মহাবলীপুৰমৰ শিলৰ ভাস্কৰ্য হাতেৰে প্ৰস্তুত শিল খোদাইৰ সামগ্ৰী, যেনে দেৱ-দেৱীৰ মূৰ্তি, মানুহৰ অৱয়ব আৰু জীৱ-জন্তুৰ বাবে এটা পঞ্জীয়নভুক্ত ভৌগোলিক সূচক। মামল্লপুৰমৰ পল্লৱ স্মাৰকসমূহ 7 আৰু 8 শতিকাত কৰমণ্ডল উপকূলৰ কাষে কাষে শিল কাটি নিৰ্মাণ কৰা হৈছিল, আৰু জি আই আবেদন অনুসৰি বৰ্তমানৰ ভাস্কৰসকলে এতিয়াও সেই কৌশলসমূহৰ অনুশীলন কৰে। জি আই জাৰ্নেলত শিল্পশাস্ত্ৰৰ নিৰ্দেশিত ছটা পৰ্যায়ৰ বৰ্ণনা আছে, যাৰ 2 আৰু 3 নম্বৰ পৰ্যায়ত যন্ত্ৰ ব্যৱহাৰ কৰা হয়, আৰু কঠিন গ্ৰেনাইটত এতিয়াও হাতুৰী আৰু বটালি চলে। মামল্লপুৰম চেংগলপট্টু জিলাত অৱস্থিত, যিখন জিলা 29.11.2019 তাৰিখে কাঞ্চিপুৰম জিলাৰ পৰা পৃথক কৰি গঠন কৰা হয়, আৰু বিশ্ব কাৰুশিল্প পৰিষদে 2015 চনত ইয়াক শিল খোদাইৰ বাবে বিশ্ব কাৰুশিল্প নগৰ ঘোষণা কৰে। মহাবলীপুৰমৰ শিলৰ ভাস্কৰ্যৰ ওপৰত কেন্দ্ৰৰ প্ৰক্ৰিয়া-নথিত ভগৱান মুৰুগানৰ এটা ভাস্কৰ্যৰ এই পৰ্যায়সমূহ নথিভুক্ত কৰা হৈছে: শিল প্ৰস্তুত কৰা, অনুপাত চিহ্নিত কৰা, বটালিৰে খোদাই, যন্ত্ৰেৰে পৰিমাৰ্জন আৰু চূড়ান্ত সূক্ষ্ম কাম।",
+    brx: "महाबलिपुरमनि अन्थाइ मुर्ति खोदायनायआ आखायजों बानायनाय अन्थाइ खोदायनायनि मुवाफोर, जेरै मोदाय आरो देविनि मुर्ति, मानसिनि महर आरो जुनारफोरनि थाखाय मोनसे रेबथुमजानाय हादाबारिनि सिनायथि (जिआइ)। मामल्लपुरमनि पल्लव गोजाम अन्थाइ हाबाफोरखौ 7थि आरो 8थि जौथाइआव कोरोमन्डल सागरनि सेरजों गेदेर अन्थाइखौ खोदायनानै बानायनाय जादोंमोन, आरो जिआइ आर’जआ बुङो, दानि मुर्ति खोदायग्राफोरा बेफोरनि आरोंदाखौ दासिमबो बाहायो। जिआइ जर्नेलआव सिल्प शास्त्रआ लामा दिन्थिनाय मोनदो आगाननि बिबुंथि दं, जेराव आगान 2 आरो 3 आव मेसिन बाहायो आरो गोरा ग्रेनाइटआव दासिमबो हाथुरि आरो चिजेल बाहायो। मामल्लपुरमआ चेंगलपट्टु जिल्लायाव थायो, जायखौ 29.11.2019 आव कान्चिपुरम जिल्लानिफ्राय आलादा खालामनानै बानायनाय जादोंमोन, आरो मुलुगनि सिल्प आफादआ 2015 आव बेखौ अन्थाइ खोदायनायनि थाखाय मुलुगनि मोनसे सिल्प नोगोर होन्नानै मुं होदोंमोन। महाबलिपुरमनि अन्थाइ मुर्ति खोदायनायनि सायाव मिरुनि मावनायनि राहानि दलिलारि खाख्रिआ मोदाय मुरुगननि मोनसे मुर्तिनि आगानफोरखौ रेबगान्थि खालामो: अन्थाइ थियारि खालामनाय, गेदेर-फिसानि मान चिन होनाय, चिजेलजों खोदायनाय, मेसिनजों सुद्रायनाय आरो जोबथानि गुदि-खिथा हाबा।",
     doi: "महाबलीपुरम दी पत्थर मूर्तिकला हत्थें कन्नै बने दे पत्थर पर नक्काशी दे उत्पादें, जि’यां देवी-देवतें दियें मूर्तियें, मनुक्खी आकृतियें ते जानवरें, लेई इक पंजीकृत भौगोलिक संकेतक ऐ। मामल्लपुरम दे पल्लव स्मारक 7मीं ते 8मीं सदी च कोरोमंडल तट दे कंढै चट्टानें गी कट्टियै बनाए गेदे हे, ते जीआई अर्जी मताबक अज्जै दे मूर्तिकार उंदियां तकनीकां अजें बी बरतदे न। जीआई पत्रिका शिल्प शास्त्र दी अगुआई च छे चरणें दा ब्यौरा दिंदी ऐ, जिंदे च चरण 2 ते 3 च मशीनां बरतोंदियां न ते सख्त ग्रेनाइट पर अजें बी हथौड़ा ते छैनी चलदी ऐ। मामल्लपुरम चेंगलपट्टु जिले च ऐ, जेह्ड़ा 29.11.2019 गी कांचीपुरम जिले चा बक्ख करियै बनाया गेआ हा, ते विश्व शिल्प परिशद नै 2015 च इसगी पत्थर पर नक्काशी लेई विश्व शिल्प नगर दा दर्जा दित्ता। महाबलीपुरम दी पत्थर मूर्तिकला पर केंदर दा प्रक्रिया-दस्तावेज भगवान मुरुगन दी इक मूर्ति दे एह् चरण दर्ज करदा ऐ: पत्थर दी त्यारी, अनुपात दे नशान, छैनी कन्नै घड़ाई, मशीन कन्नै निखार ते अखीरी बरीक कम्म।",
     gu: "મહાબલીપુરમનું પથ્થર શિલ્પ દેવી-દેવતાઓની પ્રતિમાઓ, માનવ આકૃતિઓ અને પ્રાણીઓ જેવી હાથબનાવટની પથ્થર પર કોતરણીની વસ્તુઓ માટેનો એક નોંધાયેલ ભૌગોલિક સંકેત છે. મામલ્લપુરમનાં પલ્લવ સ્મારકો 7મી અને 8મી સદીમાં કોરોમંડલ કાંઠે ખડકોમાંથી કોતરવામાં આવ્યાં હતાં, અને જીઆઈ અરજી જણાવે છે કે આજના શિલ્પીઓ હજી પણ તેમની તકનીકો આચરે છે. જીઆઈ જર્નલ શિલ્પશાસ્ત્ર દ્વારા માર્ગદર્શિત છ તબક્કાઓનું વર્ણન કરે છે, જેમાં તબક્કા 2 અને 3માં મશીનોનો ઉપયોગ થાય છે અને કઠણ ગ્રેનાઇટ પર હજી પણ હથોડી અને ટાંકણું વપરાય છે. મામલ્લપુરમ ચેંગલપટ્ટુ જિલ્લામાં આવેલું છે, જેને 29.11.2019ના રોજ કાંચીપુરમ જિલ્લામાંથી અલગ કરીને બનાવવામાં આવ્યો હતો, અને વર્લ્ડ ક્રાફ્ટ્સ કાઉન્સિલે 2015માં તેને પથ્થર પર કોતરણી માટેનું વર્લ્ડ ક્રાફ્ટ સિટી જાહેર કર્યું. મહાબલીપુરમના પથ્થર શિલ્પ પરનો કેન્દ્રનો પ્રક્રિયા-દસ્તાવેજ ભગવાન મુરુગનના એક શિલ્પના આ તબક્કા નોંધે છે: પથ્થરની તૈયારી, પ્રમાણનું અંકન, ટાંકણાથી ઘડતર, મશીનથી સુધારણા અને અંતિમ બારીક કામ.",
     kn: "ಮಹಾಬಲಿಪುರಂನ ಕಲ್ಲಿನ ಶಿಲ್ಪಕಲೆ, ದೇವದೇವತೆಯರ ವಿಗ್ರಹಗಳು, ಮಾನವ ರೂಪಗಳು ಮತ್ತು ಪ್ರಾಣಿಗಳಂತಹ, ಕೈಯಿಂದ ತಯಾರಿಸಿದ ಕಲ್ಲಿನ ಕೆತ್ತನೆ ಉತ್ಪನ್ನಗಳಿಗಾಗಿ ಇರುವ ಒಂದು ನೋಂದಾಯಿತ ಭೌಗೋಳಿಕ ಸೂಚಕ. ಮಾಮಲ್ಲಪುರಂನ ಪಲ್ಲವ ಸ್ಮಾರಕಗಳನ್ನು 7ನೇ ಮತ್ತು 8ನೇ ಶತಮಾನಗಳಲ್ಲಿ ಕೋರಮಂಡಲ ಕರಾವಳಿಯುದ್ದಕ್ಕೂ ಬಂಡೆಯಿಂದ ಕೆತ್ತಲಾಯಿತು, ಮತ್ತು ಅವುಗಳ ತಂತ್ರಗಳನ್ನು ಇಂದಿನ ಶಿಲ್ಪಿಗಳು ಈಗಲೂ ಅನುಸರಿಸುತ್ತಿದ್ದಾರೆ ಎಂದು ಜಿಐ ಅರ್ಜಿ ಹೇಳುತ್ತದೆ. ಜಿಐ ಪತ್ರಿಕೆಯು ಶಿಲ್ಪಶಾಸ್ತ್ರದ ಮಾರ್ಗದರ್ಶನದ ಆರು ಹಂತಗಳನ್ನು ವರ್ಣಿಸುತ್ತದೆ; ಹಂತ 2 ಮತ್ತು 3ರಲ್ಲಿ ಯಂತ್ರಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಗಟ್ಟಿಯಾದ ಗ್ರಾನೈಟ್ ಮೇಲೆ ಈಗಲೂ ಸುತ್ತಿಗೆ ಮತ್ತು ಉಳಿಯನ್ನು ಬಳಸಲಾಗುತ್ತದೆ. ಮಾಮಲ್ಲಪುರಂ, 29.11.2019ರಂದು ಕಾಂಚೀಪುರಂ ಜಿಲ್ಲೆಯಿಂದ ಬೇರ್ಪಡಿಸಿ ರಚಿಸಲಾದ ಚೆಂಗಲ್ಪಟ್ಟು ಜಿಲ್ಲೆಯಲ್ಲಿದೆ, ಮತ್ತು ವಿಶ್ವ ಕರಕುಶಲ ಪರಿಷತ್ತು 2015ರಲ್ಲಿ ಇದನ್ನು ಕಲ್ಲಿನ ಕೆತ್ತನೆಗಾಗಿ ವಿಶ್ವ ಕರಕುಶಲ ನಗರ ಎಂದು ಹೆಸರಿಸಿತು. ಮಹಾಬಲಿಪುರಂನ ಕಲ್ಲಿನ ಶಿಲ್ಪಕಲೆ ಕುರಿತ ಕೇಂದ್ರದ ಪ್ರಕ್ರಿಯೆ ದಸ್ತಾವೇಜು, ಭಗವಾನ್ ಮುರುಗನ್‌ನ ಒಂದು ಶಿಲ್ಪವನ್ನು ದಾಖಲಿಸುತ್ತದೆ: ಕಲ್ಲಿನ ಸಿದ್ಧತೆ, ಅನುಪಾತದ ಗುರುತು, ಉಳಿಯಿಂದ ಕೆತ್ತನೆ, ಯಂತ್ರದಿಂದ ಪರಿಷ್ಕರಣೆ ಮತ್ತು ಅಂತಿಮ ಸೂಕ್ಷ್ಮ ವಿವರ ಕೆಲಸ.",
@@ -11921,6 +12213,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Mysuru Stone Carving": {
     as: "মহীশূৰৰ শিল খোদাই",
+    brx: "मैसुरुनि अन्थाइ खोदायनाय",
     doi: "मैसूरु दी पत्थर पर नक्काशी",
     gu: "મૈસૂરુની પથ્થર પર કોતરણી",
     kn: "ಮೈಸೂರಿನ ಕಲ್ಲಿನ ಕೆತ್ತನೆ",
@@ -11940,6 +12233,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Mysuru is famous in the world for its sandalwood and rosewood artifacts, stone sculptures, incense sticks, ivory inlay work and silk sarees. Arun Yogiraj, of a family of sculptors, and his team belong to Kashyapa Shilpa Kala Nikethana, an art and sculpting centre on Chamaraja Road in Mysuru. His 51-inch Ram Lalla idol in black stone was selected for the sanctum sanctorum of the Ayodhya temple, and Mysuru sculptor Paramesh Acharya and his sons crafted a Ganesha idol from Krishna Shile, black stone. Arun Yogiraj's website describes the Mysore sculpting style he mastered as an improvisation of the methods used in Hoysala architecture. The Centre's December 2026 report gives soapstone and granite as the stone of Mysuru stone carving, and its process document records design marking, rough carving, form refinement and sculptural detailing.": {
     as: "মহীশূৰ চন্দন আৰু ৰ’জউডৰ শিল্পসামগ্ৰী, শিলৰ ভাস্কৰ্য, ধূপকাঠি, হাতীদাঁতৰ জৰোৱা কাম আৰু ৰেচমী শাৰীৰ বাবে বিশ্বজুৰি বিখ্যাত। ভাস্কৰ পৰিয়ালৰ সন্তান অৰুণ যোগীৰাজ আৰু তেওঁৰ দল মহীশূৰৰ চামৰাজা ৰোডৰ কলা আৰু ভাস্কৰ্য কেন্দ্ৰ কাশ্যপ শিল্প কলা নিকেতনৰ সৈতে জড়িত। ক’লা শিলেৰে গঢ়া তেওঁৰ 51 ইঞ্চিৰ ৰামলালা মূৰ্তি অযোধ্যাৰ মন্দিৰৰ গৰ্ভগৃহৰ বাবে নিৰ্বাচিত হয়, আৰু মহীশূৰৰ ভাস্কৰ পৰমেশ আচাৰ্য আৰু তেওঁৰ পুত্ৰসকলে কৃষ্ণ শিলে নামৰ ক’লা শিলৰ পৰা এটা গণেশ মূৰ্তি গঢ়ে। অৰুণ যোগীৰাজৰ ৱেবছাইটত তেওঁ আয়ত্ত কৰা মহীশূৰৰ ভাস্কৰ্য শৈলীক হয়ছল স্থাপত্যত ব্যৱহৃত পদ্ধতিৰ এক সৃজনশীল ৰূপান্তৰ বুলি বৰ্ণনা কৰা হৈছে। কেন্দ্ৰৰ ডিচেম্বৰ 2026-ৰ প্ৰতিবেদনত মহীশূৰৰ শিল খোদাইৰ শিল হিচাপে চাবোনশিল আৰু গ্ৰেনাইটৰ কথা কোৱা হৈছে, আৰু ইয়াৰ প্ৰক্ৰিয়া-নথিত নক্সা চিহ্নিত কৰা, প্ৰাথমিক খোদাই, অৱয়বৰ পৰিমাৰ্জন আৰু ভাস্কৰ্যৰ সূক্ষ্ম কাম নথিভুক্ত কৰা হৈছে।",
+    brx: "मैसुरुआ बेनि सेन्डेलवुड आरो रजवुडनि आर्टनि मुवा, अन्थाइ मुर्ति, आगरबाति, मैदेरनि हाथायनि इनले हाबा आरो सिल्क सारिनि थाखाय मुलुगआव मुंदांखा। मुर्ति खोदायग्राफोरनि मोनसे नखरनि अरुण योगिराज आरो बिनि हान्जाआ मैसुरुनि चामराज रडआव थानाय आर्ट आरो मुर्ति खोदायनायनि मोनसे मिरु, कश्यप सिल्प कला निकेतनआव थायो। गोसोम अन्थाइनि बिनि 51 इन्सनि राम लल्ला मुर्तिखौ अयोध्यानि मन्दिरनि गेजेरनि गाहाय जायगानि थाखाय सायखनाय जादोंमोन, आरो मैसुरुनि मुर्ति खोदायग्रा परमेश आचार्य आरो बिनि फिसा हौवाफोरा कृष्ण शिले, गोसोम अन्थाइ, निफ्राय गणेशनि मोनसे मुर्ति बानायदोंमोन। अरुण योगिराजनि वेबसाइटआ बियो मोजां महरै सोलोंनाय मैसुर मुर्ति खोदायनायनि आदबखौ होयसल आर्किटेक्चारआव बाहायनाय राहाफोरनि मोनसे गोदान सोलायनाय होन्नानै बुङो। मिरुनि डिसेम्बर 2026 नि फोरमायथिआ मैसुरुनि अन्थाइ खोदायनायनि अन्थाइखौ साबोन अन्थाइ आरो ग्रेनाइट होन्नानै बुङो, आरो बेनि मावनायनि राहानि दलिलारि खाख्रिआ डिजाइन चिन होनाय, गिबियाव गेदेरै खोदायनाय, महर सुद्रायनाय आरो मुर्तिनि गुदि-खिथा हाबाखौ रेबगान्थि खालामो।",
     doi: "मैसूरु अपनी चंदन ते रोजवुड दियें कलाकृतियें, पत्थर दियें मूर्तियें, अगरबत्तियें, हाथी-दंद दी जड़ाई दे कम्म ते रेशमी साड़ियें लेई दुनिया भर च मशहूर ऐ। मूर्तिकारें दे इक परिवार चा औने आह्ले अरुण योगीराज ते उंदी टीम मैसूरु दी चामराजा रोड पर स्थित कला ते मूर्तिकला केंदर कश्यप शिल्प कला निकेतन कन्नै जुड़े दे न। काले पत्थर दी उंदी 51 इंच दी रामलला दी मूर्ति अयोध्या दे मंदर दे गर्भगृह लेई चुनी गेई, ते मैसूरु दे मूर्तिकार परमेश आचार्य ते उंदे पुत्तरें नै कृष्ण शिले, यानी काले पत्थर, कन्नै गणेश दी इक मूर्ति घड़ी। अरुण योगीराज दी वैबसाइट उंदी सिद्ध कीती दी मैसूर मूर्तिकला शैली गी होयसल वास्तुकला च बरते गेदे तरीकें दा इक सिरजनात्मक रूपांतर दसदी ऐ। केंदर दी दिसंबर 2026 दी रपोट मैसूरु दी पत्थर पर नक्काशी दा पत्थर सेलखड़ी ते ग्रेनाइट दसदी ऐ, ते उसदा प्रक्रिया-दस्तावेज डिजाइन दे नशान, मोटी घड़ाई, आकार दा निखार ते मूर्ति दा बरीक कम्म दर्ज करदा ऐ।",
     gu: "મૈસૂરુ તેની ચંદન અને રોઝવુડની કલાકૃતિઓ, પથ્થરનાં શિલ્પો, અગરબત્તીઓ, હાથીદાંતના જડતરકામ અને રેશમી સાડીઓ માટે વિશ્વમાં પ્રખ્યાત છે. શિલ્પીઓના પરિવારમાંથી આવતા અરુણ યોગીરાજ અને તેમની ટીમ મૈસૂરુના ચામરાજ રોડ પર આવેલા કલા અને શિલ્પકલાના કેન્દ્ર કશ્યપ શિલ્પ કલા નિકેતન સાથે જોડાયેલાં છે. કાળા પથ્થરમાંથી બનેલી તેમની 51 ઇંચની રામલલ્લાની મૂર્તિ અયોધ્યાના મંદિરના ગર્ભગૃહ માટે પસંદ થઈ, અને મૈસૂરુના શિલ્પી પરમેશ આચાર્ય અને તેમના પુત્રોએ કૃષ્ણ શિલેમાંથી, એટલે કે કાળા પથ્થરમાંથી, ગણેશની એક મૂર્તિ ઘડી. અરુણ યોગીરાજની વેબસાઇટ તેમણે સિદ્ધ કરેલી મૈસૂર શિલ્પ શૈલીને હોયસલ સ્થાપત્યમાં વપરાયેલી પદ્ધતિઓના એક સર્જનાત્મક રૂપાંતર તરીકે વર્ણવે છે. કેન્દ્રનો ડિસેમ્બર 2026નો અહેવાલ મૈસૂરુની પથ્થર પર કોતરણીનો પથ્થર સાબુ પથ્થર અને ગ્રેનાઇટ જણાવે છે, અને તેનો પ્રક્રિયા-દસ્તાવેજ ડિઝાઇનનું અંકન, સ્થૂળ કોતરણી, આકારની સુધારણા અને શિલ્પની બારીક વિગતો નોંધે છે.",
     kn: "ಮೈಸೂರು ತನ್ನ ಶ್ರೀಗಂಧ ಮತ್ತು ಬೀಟೆ ಮರದ ಕಲಾಕೃತಿಗಳು, ಕಲ್ಲಿನ ಶಿಲ್ಪಗಳು, ಊದುಬತ್ತಿಗಳು, ದಂತದ ಜಡಿತ ಕೆಲಸ ಮತ್ತು ರೇಷ್ಮೆ ಸೀರೆಗಳಿಗಾಗಿ ವಿಶ್ವಪ್ರಸಿದ್ಧವಾಗಿದೆ. ಶಿಲ್ಪಿಗಳ ಕುಟುಂಬದಿಂದ ಬಂದ ಅರುಣ್ ಯೋಗಿರಾಜ್ ಮತ್ತು ಅವರ ತಂಡ, ಮೈಸೂರಿನ ಚಾಮರಾಜ ರಸ್ತೆಯಲ್ಲಿರುವ ಕಲೆ ಮತ್ತು ಶಿಲ್ಪಕಲಾ ಕೇಂದ್ರವಾದ ಕಶ್ಯಪ ಶಿಲ್ಪಕಲಾ ನಿಕೇತನಕ್ಕೆ ಸೇರಿದ್ದಾರೆ. ಕಪ್ಪು ಕಲ್ಲಿನಲ್ಲಿ ಕೆತ್ತಿದ ಅವರ 51 ಇಂಚಿನ ರಾಮ ಲಲ್ಲಾ ವಿಗ್ರಹವನ್ನು ಅಯೋಧ್ಯೆಯ ಮಂದಿರದ ಗರ್ಭಗೃಹಕ್ಕೆ ಆಯ್ಕೆ ಮಾಡಲಾಯಿತು, ಮತ್ತು ಮೈಸೂರಿನ ಶಿಲ್ಪಿ ಪರಮೇಶ್ ಆಚಾರ್ಯ ಮತ್ತು ಅವರ ಪುತ್ರರು ಕಪ್ಪು ಕಲ್ಲಾದ ಕೃಷ್ಣ ಶಿಲೆಯಿಂದ ಒಂದು ಗಣೇಶ ವಿಗ್ರಹವನ್ನು ರೂಪಿಸಿದರು. ಅರುಣ್ ಯೋಗಿರಾಜ್ ಅವರ ಜಾಲತಾಣವು, ಅವರು ಸಿದ್ಧಿಸಿಕೊಂಡ ಮೈಸೂರು ಶಿಲ್ಪಕಲಾ ಶೈಲಿಯನ್ನು ಹೊಯ್ಸಳ ವಾಸ್ತುಶಿಲ್ಪದಲ್ಲಿ ಬಳಸಿದ ವಿಧಾನಗಳ ಒಂದು ಸೃಜನಶೀಲ ಮಾರ್ಪಾಡು ಎಂದು ವರ್ಣಿಸುತ್ತದೆ. ಕೇಂದ್ರದ ಡಿಸೆಂಬರ್ 2026ರ ವರದಿಯು ಮೈಸೂರಿನ ಕಲ್ಲಿನ ಕೆತ್ತನೆಯ ಕಲ್ಲು ಬಳಪದ ಕಲ್ಲು ಮತ್ತು ಗ್ರಾನೈಟ್ ಎಂದು ಹೇಳುತ್ತದೆ, ಮತ್ತು ಅದರ ಪ್ರಕ್ರಿಯೆ ದಸ್ತಾವೇಜು ವಿನ್ಯಾಸದ ಗುರುತು, ಒರಟು ಕೆತ್ತನೆ, ರೂಪದ ಪರಿಷ್ಕರಣೆ ಮತ್ತು ಶಿಲ್ಪದ ಸೂಕ್ಷ್ಮ ವಿವರ ಕೆಲಸವನ್ನು ದಾಖಲಿಸುತ್ತದೆ.",
@@ -11959,6 +12253,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Meghalaya Stone Carving": {
     as: "মেঘালয়ৰ শিল খোদাই",
+    brx: "मेघालयनि अन्थाइ खोदायनाय",
     doi: "मेघालय दी पत्थर पर नक्काशी",
     gu: "મેઘાલયની પથ્થર પર કોતરણી",
     kn: "ಮೇಘಾಲಯದ ಕಲ್ಲಿನ ಕೆತ್ತನೆ",
@@ -11978,6 +12273,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Stone carving is one of the craft domains of Meghalaya's Updated Master Craftsmen Scheme, covering cultural artifacts and utility products crafted from stone. The Khasi and Jaintia hills hold North East India's greatest concentration of megalithic remains, and among the Khasi-Pnar the practice of stone monuments is a living tradition. Carvings on stones and sculptures on rocks are found along the stone path from Jaintiapur to Nartiang, and pools carved out of a single rock in the Syndai area carry sculpted elephant heads. A design report on a 2015 workshop names stone craft among the important crafts of rural communities around Nongstoin in West Khasi Hills, and Meghalaya Tourism describes Handum Marak's wood and stone carvings at Aminda Rangsa art village in West Garo Hills.": {
     as: "শিল খোদাই মেঘালয়ৰ হালনাগাদ মাষ্টাৰ শিল্পী আঁচনিৰ কাৰুশিল্প-ক্ষেত্ৰসমূহৰ এটা, যাৰ ভিতৰত শিলেৰে প্ৰস্তুত সাংস্কৃতিক শিল্পসামগ্ৰী আৰু ব্যৱহাৰিক সামগ্ৰী পৰে। খাছী আৰু জয়ন্তীয়া পাহাৰত উত্তৰ-পূব ভাৰতৰ আটাইতকৈ বেছি মহাশিলা-নিদৰ্শন কেন্দ্ৰীভূত হৈ আছে, আৰু খাছী-প্নাৰসকলৰ মাজত শিলৰ স্মাৰক স্থাপনৰ প্ৰথা এক জীৱন্ত পৰম্পৰা। জয়ন্তীয়াপুৰৰ পৰা নাৰতিয়াংলৈকে শিলৰ পথৰ কাষে কাষে শিলত খোদাই আৰু শিলাত ভাস্কৰ্য দেখা যায়, আৰু চিন্দাই অঞ্চলত একেটা শিলা কাটি নিৰ্মাণ কৰা পুখুৰীবোৰত খোদিত হাতীৰ মূৰ আছে। 2015 চনৰ এখন কৰ্মশালাৰ ওপৰত এখন ডিজাইন-প্ৰতিবেদনে পশ্চিম খাছী পাৰ্বত্য জিলাৰ নংষ্টইনৰ আশে-পাশে থকা গ্ৰাম্য সমাজসমূহৰ গুৰুত্বপূৰ্ণ কাৰুশিল্পৰ ভিতৰত শিলৰ কাৰুশিল্পৰ নাম লৈছে, আৰু মেঘালয় পৰ্যটনে পশ্চিম গাৰো পাৰ্বত্য জিলাৰ আমিন্দা ৰাংছা কলা-গাঁৱত হান্দুম মাৰাকৰ কাঠ আৰু শিলৰ খোদাইৰ বৰ্ণনা দিছে।",
+    brx: "अन्थाइ खोदायनायआ मेघालयनि गोदान खालामनाय गाहाय सिल्पगिरि मावथांखिनि सिल्प बिथिंफोरनि मोनसे, जेराव अन्थाइनिफ्राय बानायनाय हारिमुवारि आर्टनि मुवा आरो बाहायनो हानाय मुवाफोर दं। खासि आरो जयन्तिया हाजोफोराव सा-सानजा भारतनि गेदेर अन्थाइनि गोजाम बाखिफोर बयनिख्रुइबो गोबां दं, आरो खासि-प्नारफोरनि गेजेराव अन्थाइ खाम्फा बानायनायनि राहाआ मोनसे जिउ गोनां दोरोङारि राहा। जयन्तियापुरनिफ्राय नार्तियांसिम अन्थाइनि लामानि सेरजों अन्थाइआव खोदायनाय आरो गेदेर अन्थाइआव मुर्ति मोनो, आरो सिन्दाइ जायगायाव मोनसे गेदेर अन्थाइनिफ्राय खोदायनाय दै दोनथुमनाय जायगाफोराव खोदायनाय मैदेरनि खर’फोर दं। 2015 नि मोनसे वर्कशपनि सायाव मोनसे डिजाइन फोरमायथिआ सोनाब खासि हाजोनि नंस्टइननि खाथियाव थानाय गामियारि राइजोफोरनि गाहाय सिल्पफोरनि गेजेराव अन्थाइनि सिल्पखौ मुं होयो, आरो मेघालय टुरिजमआ सोनाब गार’ हाजोनि आमिन्दा रांसा आर्ट गामियाव हान्दुम मारकनि बिफां आरो अन्थाइ खोदायनायनि सोमोन्दै बुङो।",
     doi: "पत्थर पर नक्काशी मेघालय दी अद्यतन मास्टर शिल्पकार योजना दे शिल्प-खेत्तरें चा इक ऐ, जिस च पत्थर कन्नै बनियां सांस्कृतिक कलाकृतियां ते कम्म-काजी उत्पाद औंदे न। खासी ते जयंतिया पहाड़ियें च उत्तर-पूर्वी भारत दे सब्भै शा मते महापाशाण अवशेश न, ते खासी-प्नार लोकें च पत्थर दे स्मारक बनाने दी रवायत इक जींदी परंपरा ऐ। जयंतियापुर थमां नार्तियांग तगर पत्थर दे रस्ते पर पत्थरें पर नक्काशियां ते चट्टानें पर मूर्तियां मिलदियां न, ते सिंदई इलाके च इक्कै चट्टान गी कट्टियै बनाए गेदे कुंडें पर हाथियें दे घड़े दे सिर न। 2015 दी इक कार्यशाला दी डिजाइन रपोट पश्चिमी खासी हिल्स च नोंगस्टोइन दे आलै-दुआलै दे ग्रामीण समुदाएं दे अहम शिल्पें च पत्थर शिल्प गी गिनदी ऐ, ते मेघालय पर्यटन पश्चिमी गारो हिल्स दे अमिंदा रांगसा कला ग्रां च हंदुम मारक दी लकड़ी ते पत्थर दी नक्काशी दा ब्यौरा दिंदा ऐ।",
     gu: "પથ્થર પર કોતરણી મેઘાલયની અદ્યતન માસ્ટર કારીગર યોજનાનાં હસ્તકલા-ક્ષેત્રોમાંનું એક છે, જેમાં પથ્થરમાંથી ઘડેલી સાંસ્કૃતિક કલાકૃતિઓ અને ઉપયોગી ઉત્પાદનો આવરી લેવાય છે. ખાસી અને જયંતિયા પહાડીઓમાં ઉત્તર-પૂર્વ ભારતના મહાપાષાણ અવશેષોનું સૌથી વધુ સંકેન્દ્રણ છે, અને ખાસી-પ્નાર લોકોમાં પથ્થરનાં સ્મારકો રચવાની પ્રથા એક જીવંત પરંપરા છે. જયંતિયાપુરથી નાર્તિઆંગ સુધીના પથ્થરના માર્ગ પર પથ્થરો પર કોતરણી અને ખડકો પર શિલ્પો જોવા મળે છે, અને સિંદાઈ વિસ્તારમાં એક જ ખડકમાંથી કોતરેલા કુંડો પર હાથીનાં કોતરેલાં માથાં છે. 2015ની એક કાર્યશાળા પરનો ડિઝાઇન અહેવાલ પશ્ચિમ ખાસી હિલ્સમાં નોંગસ્ટોઇનની આસપાસના ગ્રામીણ સમુદાયોની મહત્ત્વની હસ્તકલાઓમાં પથ્થર હસ્તકલાને ગણાવે છે, અને મેઘાલય પર્યટન પશ્ચિમ ગારો હિલ્સના અમિંદા રાંગસા કલા ગામમાં હંદુમ મારકની લાકડા અને પથ્થરની કોતરણીઓનું વર્ણન કરે છે.",
     kn: "ಕಲ್ಲಿನ ಕೆತ್ತನೆಯು ಮೇಘಾಲಯದ ಪರಿಷ್ಕೃತ ಮಾಸ್ಟರ್ ಕುಶಲಕರ್ಮಿಗಳ ಯೋಜನೆಯ ಕರಕುಶಲ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ಒಂದು; ಇದು ಕಲ್ಲಿನಿಂದ ತಯಾರಿಸಿದ ಸಾಂಸ್ಕೃತಿಕ ಕಲಾಕೃತಿಗಳು ಮತ್ತು ಉಪಯುಕ್ತ ಉತ್ಪನ್ನಗಳನ್ನು ಒಳಗೊಂಡಿದೆ. ಈಶಾನ್ಯ ಭಾರತದಲ್ಲಿ ಬೃಹತ್ ಶಿಲಾ ಅವಶೇಷಗಳ ಅತ್ಯಂತ ದಟ್ಟವಾದ ಸಾಂದ್ರತೆ ಖಾಸಿ ಮತ್ತು ಜೈಂತಿಯಾ ಬೆಟ್ಟಗಳಲ್ಲಿದೆ, ಮತ್ತು ಖಾಸಿ-ಪ್ನಾರ್ ಜನರಲ್ಲಿ ಕಲ್ಲಿನ ಸ್ಮಾರಕಗಳ ಆಚರಣೆ ಒಂದು ಜೀವಂತ ಸಂಪ್ರದಾಯ. ಜೈಂತಿಯಾಪುರದಿಂದ ನಾರ್ತಿಯಾಂಗ್‌ವರೆಗಿನ ಕಲ್ಲಿನ ಹಾದಿಯುದ್ದಕ್ಕೂ ಕಲ್ಲುಗಳ ಮೇಲಿನ ಕೆತ್ತನೆಗಳು ಮತ್ತು ಬಂಡೆಗಳ ಮೇಲಿನ ಶಿಲ್ಪಗಳು ಕಂಡುಬರುತ್ತವೆ, ಮತ್ತು ಸಿಂಡೈ ಪ್ರದೇಶದಲ್ಲಿ ಒಂದೇ ಬಂಡೆಯಿಂದ ಕೊರೆದ ಕೊಳಗಳ ಮೇಲೆ ಕೆತ್ತಿದ ಆನೆಯ ತಲೆಗಳಿವೆ. 2015ರ ಒಂದು ಕಾರ್ಯಾಗಾರದ ಕುರಿತ ವಿನ್ಯಾಸ ವರದಿಯು, ಪಶ್ಚಿಮ ಖಾಸಿ ಬೆಟ್ಟಗಳಲ್ಲಿನ ನೊಂಗ್‌ಸ್ಟೊಯಿನ್ ಸುತ್ತಮುತ್ತಲಿನ ಗ್ರಾಮೀಣ ಸಮುದಾಯಗಳ ಮುಖ್ಯ ಕರಕುಶಲ ಕಲೆಗಳಲ್ಲಿ ಕಲ್ಲಿನ ಕರಕುಶಲ ಕಲೆಯನ್ನು ಹೆಸರಿಸುತ್ತದೆ, ಮತ್ತು ಪಶ್ಚಿಮ ಗಾರೊ ಬೆಟ್ಟಗಳಲ್ಲಿನ ಅಮಿಂದಾ ರಾಂಗ್ಸಾ ಕಲಾಗ್ರಾಮದಲ್ಲಿರುವ ಹಂದುಮ್ ಮಾರಕ್ ಅವರ ಮರದ ಮತ್ತು ಕಲ್ಲಿನ ಕೆತ್ತನೆಗಳನ್ನು ಮೇಘಾಲಯ ಪ್ರವಾಸೋದ್ಯಮ ವರ್ಣಿಸುತ್ತದೆ.",
@@ -11997,6 +12293,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Agates of Cambay": {
     as: "কেম্বেৰ আকিক",
+    brx: "केम्बेनि एगेट",
     doi: "कैंबे दे अकीक",
     gu: "ખંભાતના અકીક",
     kn: "ಕ್ಯಾಂಬೇಯ ಅಗೇಟ್‌ಗಳು",
@@ -12016,6 +12313,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Agates of Cambay are semi-precious agates, a microcrystalline quartz of the chalcedony group, worked in Cambay, or Khambhat, in Anand district of Gujarat, a centre for lapidary craftsmanship. The main raw-material sources are mines around Ratanpur and Gori Pir Hill in Bharuch district, workings often called the Rajpipla deposits. Heating, which the GI application says Rajpipla carnelian needs, brings out the real colour of the agate, orange turning red as iron oxide spreads evenly; the stones are then chipped, ground, drilled and polished. Agates of Cambay is a registered geographical indication, and a Millennium Post writer calls Khambhat perhaps the only place in India where the Harappan craft of agate bead-making is found as a living tradition.": {
     as: "কেম্বেৰ আকিক হৈছে অৰ্ধ-মূল্যৱান শিল আকিক, অৰ্থাৎ কেলচেডনি গোটৰ এবিধ অণুস্ফটিকীয় কোৱাৰ্টজ, যাৰ কাম গুজৰাটৰ আণন্দ জিলাৰ কেম্বে, অৰ্থাৎ খম্ভাতত কৰা হয়; ঠাইখন ৰত্ন কটা আৰু পলিচ কৰা কাৰুশিল্পৰ এটা কেন্দ্ৰ। কেঁচামালৰ মূল উৎস ভাৰুচ জিলাৰ ৰতনপুৰ আৰু গোৰী পীৰ পাহাৰৰ আশে-পাশে থকা খনিসমূহ, যিবোৰক প্ৰায়ে ৰাজপিপলাৰ খনিজ সঞ্চয় বুলি কোৱা হয়। তাপ দিলে, যিটো জি আই আবেদন অনুসৰি ৰাজপিপলাৰ কাৰ্নেলিয়ানৰ বাবে প্ৰয়োজনীয়, আকিকৰ প্ৰকৃত ৰং ফুটি উঠে, আৰু আইৰন অক্সাইড সমানে বিয়পি পৰিলে কমলা ৰং ৰঙা হৈ পৰে; তাৰ পিছত শিলবোৰ চেঁচি আকাৰ দিয়া হয়, ঘঁহা হয়, বিন্ধা হয় আৰু পলিচ কৰা হয়। কেম্বেৰ আকিক এটা পঞ্জীয়নভুক্ত ভৌগোলিক সূচক, আৰু মিলেনিয়াম পোষ্টৰ এজন লেখকে খম্ভাতক সম্ভৱতঃ ভাৰতৰ একমাত্ৰ ঠাই বুলি অভিহিত কৰিছে, য’ত আকিকৰ মণি নিৰ্মাণৰ হৰপ্পাৰ কাৰুশিল্প এক জীৱন্ত পৰম্পৰা হিচাপে পোৱা যায়।",
+    brx: "केम्बेनि एगेटफोरा खावसे बेसेन गोनां एगेट — केल्सेडनि हान्जानि जोबोद फिसा क्रिस्टेल गोनां मोनसे क्वार्टज — जायफोरखौ गुजरातनि आनन्द जिल्लानि केम्बे, एबा खम्भात, आव हाबा मावो; बेयो मनि-अन्थाइ बानायनाय सिल्पनि मोनसे मिरु। गोथां मुवानि गाहाय फुंखाफोरा भरुच जिल्लानि रतनपुर आरो गोरि पिर हाजोनि खाथियाव थानाय माइनफोर, जायखौ गोबां समाव राजपिपला डिपजिट होन्नानै बुङो। गुदुं खालामनाया — जिआइ आर’जआ बुङो, राजपिपलानि कार्नेलियाननो बे नांगौ — एगेटनि थार गाबखौ ओंखारो, आरो आइरन अक्साइडआ गासैबो जायगायाव समानै थांनायजों ओरेन्ज गाबआ गोजा जायो; बेनि उनाव अन्थाइफोरखौ दाननानै महर होयो, ग्राइन्ड खालामो, ड्रिल खालामो आरो जोंख्लाब खालामो। केम्बेनि एगेटआ मोनसे रेबथुमजानाय हादाबारिनि सिनायथि (जिआइ), आरो मिलेनियाम पस्टनि सासे लिरगिरिआ खम्भातखौ भारतनि जानो हागौ मोनसेल’ जायगा होन्नानै बुङो, जेराव एगेटनि मनि बानायनायनि हरप्पानि सिल्पआ मोनसे जिउ गोनां दोरोङारि राहा महरै दासिमबो मोनो।",
     doi: "कैंबे दे अकीक अद्ध-कीमती अकीक न — कैल्सेडनी समूह दा इक सूक्ष्म-क्रिस्टली क्वार्ट्ज — जिंदे पर गुजरात दे आणंद जिले च कैंबे, यानी खंभात, च कम्म होंदा ऐ, जेह्ड़ा मणिकारी शिल्प दा इक केंदर ऐ। कच्चे माल दे मुक्ख स्रोत भरूच जिले च रतनपुर ते गोरी पीर पहाड़ी दे आलै-दुआलै दियां खानां न, जिनेंगी अक्सर राजपीपला दे निक्षेप आखेआ जंदा ऐ। गर्म करने कन्नै, जिसदी लोड़ जीआई अर्जी मताबक राजपीपला दे कार्नेलियन गी होंदी ऐ, अकीक दा असली रंग निखरदा ऐ, ते लोहे दे आक्साइड दे इक समान फैलने कन्नै संतरी रंग लाल होई जंदा ऐ; इसदे बाद पत्थरें गी छिल्लेआ, घस्सेआ, छेदेआ ते चमकाया जंदा ऐ। कैंबे दे अकीक इक पंजीकृत भौगोलिक संकेतक न, ते मिलेनियम पोस्ट दे इक लेखक मताबक खंभात शायद भारत च इक्कै-इक थां ऐ जित्थै अकीक दे मनके बनाने दा हड़प्पा दा शिल्प इक जींदी परंपरा दे रूप च मिलदा ऐ।",
     gu: "ખંભાતના અકીક અર્ધ-કીમતી અકીક છે, એટલે કે કેલ્સેડની સમૂહનો એક સૂક્ષ્મ-સ્ફટિકીય ક્વાર્ટ્ઝ, જેના પર ગુજરાતના આણંદ જિલ્લાના કેમ્બે, એટલે કે ખંભાતમાં, કામ થાય છે, જે રત્નપથ્થરો કાપવા-ઘસવાની કારીગરીનું એક કેન્દ્ર છે. કાચા માલના મુખ્ય સ્રોત ભરૂચ જિલ્લામાં રતનપુર અને ગોરી પીર ટેકરીની આસપાસની ખાણો છે, જેને ઘણી વાર રાજપીપળાના નિક્ષેપો કહેવામાં આવે છે. ગરમ કરવાથી, જેની રાજપીપળાના કાર્નેલિયનને જરૂર હોવાનું જીઆઈ અરજી કહે છે, અકીકનો સાચો રંગ ખીલી ઊઠે છે, અને લોહ ઓક્સાઇડ એકસરખો ફેલાતાં નારંગી રંગ લાલ થઈ જાય છે; પછી પથ્થરોને ટાંકવામાં, ઘસવામાં, વીંધવામાં અને ચમકાવવામાં આવે છે. ખંભાતના અકીક એક નોંધાયેલ ભૌગોલિક સંકેત છે, અને મિલેનિયમ પોસ્ટના એક લેખક ખંભાતને કદાચ ભારતનું એકમાત્ર એવું સ્થળ ગણાવે છે, જ્યાં અકીકના મણકા બનાવવાની હડપ્પીય હસ્તકલા એક જીવંત પરંપરા તરીકે જોવા મળે છે.",
     kn: "ಕ್ಯಾಂಬೇಯ ಅಗೇಟ್‌ಗಳು, ಕ್ಯಾಲ್ಸೆಡೊನಿ ಗುಂಪಿನ ಸೂಕ್ಷ್ಮಸ್ಫಟಿಕೀಯ ಸ್ಫಟಿಕ ಶಿಲೆಯಾದ ಅರೆ-ಅಮೂಲ್ಯ ಅಗೇಟ್‌ಗಳು; ಇವುಗಳನ್ನು, ರತ್ನಕಾರಿಕೆಯ ಕುಶಲತೆಯ ಒಂದು ಕೇಂದ್ರವಾದ, ಗುಜರಾತ್‌ನ ಆನಂದ್ ಜಿಲ್ಲೆಯಲ್ಲಿರುವ ಕ್ಯಾಂಬೇ ಅಥವಾ ಖಂಭಾತ್‌ನಲ್ಲಿ ರೂಪಿಸಲಾಗುತ್ತದೆ. ಕಚ್ಚಾ ಸಾಮಗ್ರಿಯ ಮುಖ್ಯ ಮೂಲಗಳು ಭರೂಚ್ ಜಿಲ್ಲೆಯ ರತನ್‌ಪುರ ಮತ್ತು ಗೋರಿ ಪೀರ್ ಬೆಟ್ಟದ ಸುತ್ತಮುತ್ತಲಿನ ಗಣಿಗಳು; ಈ ಗಣಿಗಾರಿಕೆಗಳನ್ನು ಹಲವೊಮ್ಮೆ ರಾಜ್‌ಪಿಪ್ಲಾ ನಿಕ್ಷೇಪಗಳು ಎಂದು ಕರೆಯಲಾಗುತ್ತದೆ. ರಾಜ್‌ಪಿಪ್ಲಾ ಕಾರ್ನೀಲಿಯನ್‌ಗೆ ಅಗತ್ಯ ಎಂದು ಜಿಐ ಅರ್ಜಿ ಹೇಳುವ ಕಾಯಿಸುವಿಕೆಯು ಅಗೇಟ್‌ನ ನಿಜವಾದ ಬಣ್ಣವನ್ನು ಹೊರತರುತ್ತದೆ — ಕಬ್ಬಿಣದ ಆಕ್ಸೈಡ್ ಸಮವಾಗಿ ಹರಡಿದಂತೆ ಕಿತ್ತಳೆ ಬಣ್ಣ ಕೆಂಪಾಗುತ್ತದೆ; ನಂತರ ಕಲ್ಲುಗಳನ್ನು ಚಕ್ಕೆ ತೆಗೆದು ರೂಪಿಸಿ, ಸಾಣೆ ಹಿಡಿದು, ರಂಧ್ರ ಕೊರೆದು, ಹೊಳಪು ನೀಡಲಾಗುತ್ತದೆ. ಕ್ಯಾಂಬೇಯ ಅಗೇಟ್‌ಗಳು ಒಂದು ನೋಂದಾಯಿತ ಭೌಗೋಳಿಕ ಸೂಚಕ, ಮತ್ತು ಅಗೇಟ್ ಮಣಿಗಳನ್ನು ತಯಾರಿಸುವ ಹರಪ್ಪ ಕಾಲದ ಕರಕುಶಲ ಕಲೆ ಜೀವಂತ ಸಂಪ್ರದಾಯವಾಗಿ ಕಂಡುಬರುವ ಭಾರತದ ಬಹುಶಃ ಏಕೈಕ ಸ್ಥಳ ಖಂಭಾತ್ ಎಂದು ಮಿಲೇನಿಯಮ್ ಪೋಸ್ಟ್‌ನ ಒಬ್ಬ ಲೇಖಕರು ಹೇಳುತ್ತಾರೆ.",
@@ -12035,6 +12333,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Kallakurichi Wood Carving": {
     as: "কল্লাকুৰিচিৰ কাঠ খোদাই",
+    brx: "कल्लाकुरिचिनि बिफां खोदायनाय",
     doi: "कल्लाकुरिची दी लकड़ी पर नक्काशी",
     gu: "કલ્લાકુરિચીની કાષ્ઠ કોતરણી",
     kn: "ಕಲ್ಲಕುರಿಚಿಯ ಮರದ ಕೆತ್ತನೆ",
@@ -12054,6 +12353,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Kallakurichi wood carving, from Kallakurichi in Tamil Nadu.": {
     as: "কল্লাকুৰিচিৰ কাঠ খোদাই, তামিলনাডুৰ কল্লাকুৰিচিৰ পৰা।",
+    brx: "कल्लाकुरिचिनि बिफां खोदायनाय, तामिलनाडुनि कल्लाकुरिचिनिफ्राय।",
     doi: "कल्लाकुरिची दी लकड़ी पर नक्काशी, तमिलनाडु दे कल्लाकुरिची थमां।",
     gu: "કલ્લાકુરિચીની કાષ્ઠ કોતરણી, તામિલનાડુના કલ્લાકુરિચીમાંથી.",
     kn: "ತಮಿಳುನಾಡಿನ ಕಲ್ಲಕುರಿಚಿಯಿಂದ ಬಂದ ಕಲ್ಲಕುರಿಚಿಯ ಮರದ ಕೆತ್ತನೆ.",
@@ -12073,6 +12373,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Khatamband": {
     as: "খতমবন্দ",
+    brx: "खतमबन्द",
     doi: "खतमबंद",
     gu: "ખતમબંદ",
     kn: "ಖತಂಬಂದ್",
@@ -12092,6 +12393,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Khatamband, the geometric wooden ceilings of Srinagar, Jammu and Kashmir.": {
     as: "খতমবন্দ, জম্মু আৰু কাশ্মীৰৰ শ্ৰীনগৰৰ কাঠৰ জ্যামিতিক চিলিং।",
+    brx: "खतमबन्द, जम्मु आरो काशमिरनि श्रीनगरनि जियमेट्रिक आगर गोनां बिफांनि सिलिंफोर।",
     doi: "खतमबंद, जम्मू ते कश्मीर दे श्रीनगर दियां ज्यामितीय लकड़ी दियां छत्तां।",
     gu: "ખતમબંદ, શ્રીનગર, જમ્મુ અને કાશ્મીરની લાકડાની ભૌમિતિક છતો.",
     kn: "ಖತಂಬಂದ್, ಜಮ್ಮು ಮತ್ತು ಕಾಶ್ಮೀರದ ಶ್ರೀನಗರದ ಜ್ಯಾಮಿತೀಯ ಮರದ ಒಳಚಾವಣಿಗಳು.",
@@ -12111,6 +12413,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Udayagiri Wooden Cutlery": {
     as: "উদয়গিৰিৰ কাঠৰ কাটলাৰী",
+    brx: "उदयगिरिनि बिफांनि कटलारि",
     doi: "उदयगिरि दी लकड़ी दी कटलरी",
     gu: "ઉદયગિરિની લાકડાની કટલરી",
     kn: "ಉದಯಗಿರಿಯ ಮರದ ಕಟ್ಲರಿ",
@@ -12130,6 +12433,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Udayagiri wooden cutlery is finely carved spoons, forks, knives and bowls, as useful as it is decorative, made from wood of the Durgampalli hills near the town. Its pieces are recognised by their Persian motifs of vines and floral designs. An Udayagiri artisan told the Centre that its carvers prepare about 200 designs. Once a craft of men, it is now designed and developed mostly by women. It is a registered geographical indication, under application number 522.": {
     as: "উদয়গিৰিৰ কাঠৰ কাটলাৰী হৈছে সূক্ষ্মভাৱে খোদাই কৰা চামুচ, কাঁটা চামুচ, কটাৰী আৰু বাটি, যিবোৰ যিমান ব্যৱহাৰযোগ্য সিমানেই শোভাবৰ্ধক, আৰু যিবোৰ নগৰখনৰ ওচৰৰ দুৰ্গমপল্লী পাহাৰৰ কাঠেৰে প্ৰস্তুত কৰা হয়। ইয়াৰ সামগ্ৰীবোৰ লতা আৰু ফুলৰ নক্সাৰ পাৰ্চী মটিফেৰে চিনিব পাৰি। উদয়গিৰিৰ এজন শিল্পীয়ে কেন্দ্ৰক জনাইছে যে ইয়াৰ খোদাই শিল্পীসকলে প্ৰায় 200টা নক্সা প্ৰস্তুত কৰে। এসময়ত পুৰুষৰ কাৰুশিল্প আছিল যদিও, এতিয়া ইয়াৰ ডিজাইন আৰু নিৰ্মাণ প্ৰধানকৈ মহিলাসকলে কৰে। ই আবেদন নম্বৰ 522-ৰ অধীনত এটা পঞ্জীয়নভুক্ত ভৌগোলিক সূচক।",
+    brx: "उदयगिरिनि बिफांनि कटलारियाव गुदि-खिथा गोनां खोदायनाय चामुस, फर्क, नाइफ आरो बाउल दं, जायफोरा बाहायनो हानायनि लोगोसे साजायनायनि थाखायबो समान मोजां, आरो बेफोरखौ टाउननि खाथियाव थानाय दुर्गमपल्लि हाजोफोरनि बिफांनिफ्राय बानायो। बेनि मुवाफोरखौ भाइन आरो बिबारनि डिजाइन गोनां पारसि आगरफोरजों सिनायो। उदयगिरिनि सासे सिल्पगिरिआ मिरुखौ बुंदोंमोन, बेनि खोदायग्राफोरा 200 बादि डिजाइन थियारि खालामो। सिगांआव बेयो हौवाफोरनि सिल्प जादोंमोन, नाथाय दानो बेनि डिजाइन आरो जौगाखांनायखौ गोबांसिन हिनजावफोरा मावो। बेयो आर’ज नम्बर 522 नि सिङाव मोनसे रेबथुमजानाय हादाबारिनि सिनायथि (जिआइ)।",
     doi: "उदयगिरि दी लकड़ी दी कटलरी च बरीकी कन्नै घड़े दे चम्मच, कांटे, छुरियां ते कटोरे औंदे न, जेह्ड़े जिन्ने कम्म-काजी न उन्ने गै सजावटी बी, ते जेह्ड़े कस्बे दे लागे दियें दुर्गमपल्ली पहाड़ियें दी लकड़ी कन्नै बनाए जंदे न। इसदियां कृतियां बेलें ते फुल्लें आह्ले डिजाइनें दे फारसी नमूनें कन्नै पंछानियां जंदियां न। उदयगिरि दे इक कारीगर नै केंदर गी दस्सेआ जे इसगी घड़ने आह्ले कारीगर लगभग 200 डिजाइन त्यार करदे न। कदें मर्दें दा शिल्प रेह् दा एह् कम्म हुन ज्यादातर जनानियां डिजाइन ते विकसत करदियां न। एह् अर्जी नंबर 522 दे तैह्त इक पंजीकृत भौगोलिक संकेतक ऐ।",
     gu: "ઉદયગિરિની લાકડાની કટલરી એટલે બારીક કોતરેલી ચમચીઓ, કાંટા, છરીઓ અને વાટકા, જે જેટલી ઉપયોગી છે તેટલી જ સુશોભનરૂપ પણ છે, અને જે નગરની નજીકની દુર્ગમપલ્લી ટેકરીઓના લાકડામાંથી બનાવવામાં આવે છે. તેની કૃતિઓ વેલો અને ફૂલવાળી ડિઝાઇનોના ફારસી મોટિફથી ઓળખાય છે. ઉદયગિરિના એક કારીગરે કેન્દ્રને જણાવ્યું કે તેના કોતરણીકારો આશરે 200 ડિઝાઇનો તૈયાર કરે છે. એક સમયે પુરુષોની હસ્તકલા રહેલી આ કટલરી હવે મોટે ભાગે સ્ત્રીઓ દ્વારા ડિઝાઇન અને વિકસિત કરવામાં આવે છે. તે અરજી ક્રમાંક 522 હેઠળ એક નોંધાયેલ ભૌગોલિક સંકેત છે.",
     kn: "ಉದಯಗಿರಿಯ ಮರದ ಕಟ್ಲರಿ ಎಂದರೆ, ಪಟ್ಟಣದ ಬಳಿಯ ದುರ್ಗಂಪಲ್ಲಿ ಬೆಟ್ಟಗಳ ಮರದಿಂದ ತಯಾರಿಸಿದ, ನಾಜೂಕಾಗಿ ಕೆತ್ತಿದ ಚಮಚಗಳು, ಫೋರ್ಕ್‌ಗಳು, ಚಾಕುಗಳು ಮತ್ತು ಬಟ್ಟಲುಗಳು; ಇವು ಎಷ್ಟು ಉಪಯುಕ್ತವೋ ಅಷ್ಟೇ ಅಲಂಕಾರಿಕವೂ ಹೌದು. ಇದರ ಕೃತಿಗಳನ್ನು ಬಳ್ಳಿಗಳು ಮತ್ತು ಹೂವಿನ ವಿನ್ಯಾಸಗಳ ಪರ್ಷಿಯನ್ ಚಿತ್ತಾರಗಳಿಂದ ಗುರುತಿಸಲಾಗುತ್ತದೆ. ಇದರ ಕೆತ್ತನೆಗಾರರು ಸುಮಾರು 200 ವಿನ್ಯಾಸಗಳನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಾರೆ ಎಂದು ಉದಯಗಿರಿಯ ಒಬ್ಬ ಕುಶಲಕರ್ಮಿ ಕೇಂದ್ರಕ್ಕೆ ತಿಳಿಸಿದರು. ಹಿಂದೆ ಪುರುಷರ ಕರಕುಶಲ ಕಲೆಯಾಗಿದ್ದ ಇದನ್ನು ಈಗ ಹೆಚ್ಚಾಗಿ ಮಹಿಳೆಯರು ವಿನ್ಯಾಸಗೊಳಿಸಿ ಅಭಿವೃದ್ಧಿಪಡಿಸುತ್ತಾರೆ. ಇದು ಅರ್ಜಿ ಸಂಖ್ಯೆ 522ರ ಅಡಿಯಲ್ಲಿ ಒಂದು ನೋಂದಾಯಿತ ಭೌಗೋಳಿಕ ಸೂಚಕ.",
@@ -12149,6 +12453,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Delhi Wood Carving": {
     as: "দিল্লীৰ কাঠ খোদাই",
+    brx: "दिल्लिनि बिफां खोदायनाय",
     doi: "दिल्ली दी लकड़ी पर नक्काशी",
     gu: "દિલ્હીની કાષ્ઠ કોતરણી",
     kn: "ದೆಹಲಿಯ ಮರದ ಕೆತ್ತನೆ",
@@ -12168,6 +12473,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Odisha Wood Carving": {
     as: "ওড়িষাৰ কাঠ খোদাই",
+    brx: "अड़िशानि बिफां खोदायनाय",
     doi: "ओडिशा दी लकड़ी पर नक्काशी",
     gu: "ઓડિશાની કાષ્ઠ કોતરણી",
     kn: "ಒಡಿಶಾದ ಮರದ ಕೆತ್ತನೆ",
@@ -12187,6 +12493,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "India": {
     as: "ভাৰত",
+    brx: "भारत",
     doi: "भारत",
     gu: "ભારત",
     kn: "ಭಾರತ",
@@ -12206,6 +12513,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Rajasthan": {
     as: "ৰাজস্থান",
+    brx: "राजस्थान",
     doi: "राजस्थान",
     gu: "રાજસ્થાન",
     kn: "ರಾಜಾಸ್ತಾನ",
@@ -12225,6 +12533,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Gujarat": {
     as: "গুজৰাট",
+    brx: "गुजरात",
     doi: "गुजरात",
     gu: "ગુજરાત",
     kn: "ಗುಜರಾತ್",
@@ -12244,6 +12553,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Andhra Pradesh": {
     as: "অন্ধ্ৰপ্ৰদেশ",
+    brx: "अनध्र प्रदेश",
     doi: "आंध्र प्रदेश",
     gu: "આંધ્રપ્રદેશ",
     kn: "ಆಂಧ್ರ ಪ್ರದೇಶ",
@@ -12263,6 +12573,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Uttar Pradesh": {
     as: "উত্তৰ প্ৰদেশ",
+    brx: "उत्तर प्रदेश",
     doi: "उत्तर प्रदेश",
     gu: "ઉત્તરપ્રદેશ",
     kn: "ಉತ್ತರ ಪ್ರದೇಶ",
@@ -12282,6 +12593,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Uttarakhand": {
     as: "উত্তৰাখণ্ড",
+    brx: "उत्तराखान्ड",
     doi: "उत्तराखंड",
     gu: "ઉત્તરાખંડ",
     kn: "ಉತ್ತರಾಖಂಡ",
@@ -12301,6 +12613,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Tripura": {
     as: "ত্ৰিপুৰা",
+    brx: "त्रिपुरा",
     doi: "त्रिपुरा",
     gu: "ત્રિપુરા",
     kn: "ತ್ರಿಪುರ",
@@ -12320,6 +12633,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "West Bengal": {
     as: "পশ্চিম বংগ",
+    brx: "सोनाब बेंगल",
     doi: "पश्चिमी बंगाल",
     gu: "પશ્ચિમ બંગાળ",
     kn: "ಪಶ್ಚಿಮ ಬಂಗಾಳ",
@@ -12339,6 +12653,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Odisha": {
     as: "ওড়িষা",
+    brx: "अड़िशा",
     doi: "ओडिशा",
     gu: "ઓડિશા",
     kn: "ಒಡಿಶಾ",
@@ -12358,6 +12673,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Tamil Nadu": {
     as: "তামিলনাডু",
+    brx: "तामिलनाडु",
     doi: "तमिलनाडु",
     gu: "તામિલનાડુ",
     kn: "ತಮಿಳುನಾಡು",
@@ -12377,6 +12693,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Karnataka": {
     as: "কৰ্ণাটক",
+    brx: "कार्नाटक",
     doi: "कर्नाटक",
     gu: "કર્ણાટક",
     kn: "ಕರ್ನಾಟಕ",
@@ -12396,6 +12713,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Meghalaya": {
     as: "মেঘালয়",
+    brx: "मेघालय",
     doi: "मेघालय",
     gu: "મેઘાલય",
     kn: "ಮೇಘಾಲಯ",
@@ -12415,6 +12733,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Jammu and Kashmir": {
     as: "জম্মু আৰু কাশ্মীৰ",
+    brx: "जम्मु आरो काशमिर",
     doi: "जम्मू ते कश्मीर",
     gu: "જમ્મુ અને કાશ્મીર",
     kn: "ಜಮ್ಮು ಮತ್ತು ಕಾಶ್ಮೀರ",
@@ -12434,6 +12753,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Delhi": {
     as: "দিল্লী",
+    brx: "दिल्लि",
     doi: "दिल्ली",
     gu: "દિલ્હી",
     kn: "ದೆಹಲಿ",
@@ -12453,6 +12773,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Jaipur": {
     as: "জয়পুৰ",
+    brx: "जयपुर",
     doi: "जयपुर",
     gu: "જયપુર",
     kn: "ಜೈಪುರ",
@@ -12472,6 +12793,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Kachchh": {
     as: "কচ্ছ",
+    brx: "कच्छ",
     doi: "कच्छ",
     gu: "કચ્છ",
     kn: "ಕಚ್",
@@ -12491,6 +12813,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Krishna": {
     as: "কৃষ্ণা",
+    brx: "कृष्णा",
     doi: "कृष्णा",
     gu: "કૃષ્ણા",
     kn: "ಕೃಷ್ಣಾ",
@@ -12510,6 +12833,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Bareilly": {
     as: "বৰেলী",
+    brx: "बरेलि",
     doi: "बरेली",
     gu: "બરેલી",
     kn: "ಬರೇಲಿ",
@@ -12529,6 +12853,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "West Tripura": {
     as: "পশ্চিম ত্ৰিপুৰা",
+    brx: "सोनाब त्रिपुरा",
     doi: "पश्चिमी त्रिपुरा",
     gu: "પશ્ચિમ ત્રિપુરા",
     kn: "ಪಶ್ಚಿಮ ತ್ರಿಪುರ",
@@ -12548,6 +12873,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Azamgarh": {
     as: "আজমগড়",
+    brx: "आजमगढ़",
     doi: "आजमगढ़",
     gu: "આઝમગઢ",
     kn: "ಅಜಂಗಢ",
@@ -12567,6 +12893,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Nadia": {
     as: "নদীয়া",
+    brx: "नदिया",
     doi: "नदिया",
     gu: "નદિયા",
     kn: "ನಾಡಿಯಾ",
@@ -12586,6 +12913,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Agra": {
     as: "আগ্ৰা",
+    brx: "आग्रा",
     doi: "आगरा",
     gu: "આગ્રા",
     kn: "ಆಗ್ರಾ",
@@ -12605,6 +12933,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Varanasi": {
     as: "বাৰাণসী",
+    brx: "वाराणसि",
     doi: "वाराणसी",
     gu: "વારાણસી",
     kn: "ವಾರಾಣಸಿ",
@@ -12624,6 +12953,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Kanchipuram": {
     as: "কাঞ্চিপুৰম",
+    brx: "कान्चिपुरम",
     doi: "कांचीपुरम",
     gu: "કાંચીપુરમ",
     kn: "ಕಾಂಚೀಪುರಂ",
@@ -12643,6 +12973,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Mysuru": {
     as: "মহীশূৰ",
+    brx: "मैसुरु",
     doi: "मैसूरु",
     gu: "મૈસૂરુ",
     kn: "ಮೈಸೂರು",
@@ -12662,6 +12993,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "West Khasi Hills": {
     as: "পশ্চিম খাছী পাৰ্বত্য জিলা",
+    brx: "सोनाब खासि हाजो",
     doi: "पश्चिमी खासी हिल्स",
     gu: "પશ્ચિમ ખાસી હિલ્સ",
     kn: "ಪಶ್ಚಿಮ ಖಾಸಿ ಬೆಟ್ಟಗಳು",
@@ -12681,6 +13013,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Anand": {
     as: "আণন্দ",
+    brx: "आनन्द",
     doi: "आणंद",
     gu: "આણંદ",
     kn: "ಆನಂದ್",
@@ -12700,6 +13033,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Kallakurichi": {
     as: "কল্লাকুৰিচি",
+    brx: "कल्लाकुरिचि",
     doi: "कल्लाकुरिची",
     gu: "કલ્લાકુરિચી",
     kn: "ಕಲ್ಲಕುರಿಚಿ",
@@ -12719,6 +13053,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Srinagar": {
     as: "শ্ৰীনগৰ",
+    brx: "श्रीनगर",
     doi: "श्रीनगर",
     gu: "શ્રીનગર",
     kn: "ಶ್ರೀನಗರ",
@@ -12738,6 +13073,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "SPSR Nellore": {
     as: "এছ পি এছ আৰ নেল্লোৰ",
+    brx: "एसपिएसआर नेल्लोर",
     doi: "एसपीएसआर नेल्लोर",
     gu: "એસપીએસઆર નેલ્લોર",
     kn: "ಎಸ್‌ಪಿಎಸ್ಆರ್ ನೆಲ್ಲೂರು",
@@ -12757,6 +13093,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Central Delhi": {
     as: "মধ্য দিল্লী",
+    brx: "गेजेर दिल्लि",
     doi: "मध्य दिल्ली",
     gu: "મધ્ય દિલ્હી",
     kn: "ಮಧ್ಯ ದೆಹಲಿ",
@@ -12776,6 +13113,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Cuttack": {
     as: "কটক",
+    brx: "कटक",
     doi: "कटक",
     gu: "કટક",
     kn: "ಕಟಕ್",
@@ -12795,6 +13133,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Research Intern": {
     as: "গৱেষণা প্ৰশিক্ষাৰ্থী",
+    brx: "बिजिरसंनायनि सोलोंसा",
     doi: "शोध सखेतरू",
     gu: "સંશોધન ઇન્ટર્ન",
     kn: "ಸಂಶೋಧನಾ ಇಂಟರ್ನ್",
@@ -12814,6 +13153,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Researcher": {
     as: "গৱেষক",
+    brx: "बिजिरसंगिरि",
     doi: "शोधकर्ता",
     gu: "સંશોધક",
     kn: "ಸಂಶೋಧಕರು",
@@ -12833,6 +13173,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Chairperson and Principal Investigator (PI)": {
     as: "অধ্যক্ষ আৰু মুখ্য গৱেষক (পি আই)",
+    brx: "मासिगिरि आरो गाहाइ बिजिरसंगिरि (पिआइ)",
     doi: "अध्यक्ष ते मुक्ख अन्वेशक (पीआई)",
     gu: "અધ્યક્ષ અને મુખ્ય સંશોધક (પીઆઈ)",
     kn: "ಅಧ್ಯಕ್ಷರು ಮತ್ತು ಪ್ರಧಾನ ಸಂಶೋಧಕರು (ಪಿಐ)",
@@ -12852,6 +13193,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Development Commissioner (Handicrafts)": {
     as: "উন্নয়ন আয়ুক্ত (হস্তশিল্প)",
+    brx: "जौगाखांनाय कमिसनार (आखाय सिल्प)",
     doi: "विकास आयुक्त (हस्तशिल्प)",
     gu: "ડેવલપમેન્ટ કમિશનર (હસ્તકલા)",
     kn: "ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರು (ಕರಕುಶಲ ವಸ್ತುಗಳು)",
@@ -12871,6 +13213,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Project Technical Assistant": {
     as: "প্ৰকল্পৰ কাৰিকৰী সহায়ক",
+    brx: "मावथांखिनि टेकनिकेल हेफाजाब होग्रा",
     doi: "परियोजना तकनीकी सहायक",
     gu: "પરિયોજના તકનીકી સહાયક",
     kn: "ಯೋಜನಾ ತಾಂತ್ರಿಕ ಸಹಾಯಕರು",
@@ -12890,6 +13233,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Summer Intern": {
     as: "গ্ৰীষ্মকালীন প্ৰশিক্ষাৰ্থী",
+    brx: "गुदुं बोथोरनि सोलोंसा",
     doi: "गर्मियें दा सखेतरू",
     gu: "ઉનાળુ ઇન્ટર્ન",
     kn: "ಬೇಸಿಗೆ ಇಂಟರ್ನ್",
@@ -12909,6 +13253,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Co-Chairperson": {
     as: "সহ-অধ্যক্ষ",
+    brx: "लोगो मासिगिरि",
     doi: "सह-अध्यक्ष",
     gu: "સહ-અધ્યક્ષ",
     kn: "ಸಹ ಅಧ್ಯಕ್ಷರು",
@@ -12928,6 +13273,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Member": {
     as: "সদস্য",
+    brx: "सोद्रोमा",
     doi: "सदस्य",
     gu: "સભ્ય",
     kn: "ಸದಸ್ಯರು",
@@ -12947,6 +13293,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Research Assistant": {
     as: "গৱেষণা সহায়ক",
+    brx: "बिजिरसंनायनि हेफाजाब होग्रा",
     doi: "शोध सहायक",
     gu: "સંશોધન સહાયક",
     kn: "ಸಂಶೋಧನಾ ಸಹಾಯಕರು",
@@ -12966,6 +13313,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur, supported by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India": {
     as: "আই আই টি খড়গপুৰৰ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়, বস্ত্ৰ মন্ত্ৰালয়, ভাৰত চৰকাৰৰ সহায়ত",
+    brx: "आइआइटि खरगपुरआव थानाय Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’, जि-जोम बिफान, भारत सोरखारनि हेफाजाबजों",
     doi: "आईआईटी खड़गपुर दा Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, विकास आयुक्त (हस्तशिल्प) दा दफ्तर, वस्त्र मंत्रालय, भारत सरकार दे समर्थन कन्नै",
     gu: "આઈઆઈટી ખડગપુર ખાતેનું Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરી, કાપડ મંત્રાલય, ભારત સરકાર દ્વારા સમર્થિત",
     kn: "ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರ (ಕರಕುಶಲ ವಸ್ತುಗಳು) ಕಚೇರಿ, ಜವಳಿ ಸಚಿವಾಲಯ, ಭಾರತ ಸರ್ಕಾರ ನೀಡುವ ಬೆಂಬಲದೊಂದಿಗೆ ಕಾರ್ಯನಿರ್ವಹಿಸುವ, ಐಐಟಿ ಖರಗ್ಪುರದಲ್ಲಿರುವ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ಕೇಂದ್ರ",
@@ -12985,6 +13333,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Office of Development Commissioner (Handicrafts), Ministry of Textiles": {
     as: "উন্নয়ন আয়ুক্ত (হস্তশিল্প)ৰ কাৰ্যালয়, বস্ত্ৰ মন্ত্ৰালয়",
+    brx: "जौगाखांनाय कमिसनार (आखाय सिल्प)नि मावख’, जि-जोम बिफान",
     doi: "विकास आयुक्त (हस्तशिल्प) दा दफ्तर, वस्त्र मंत्रालय",
     gu: "ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરી, કાપડ મંત્રાલય",
     kn: "ಅಭಿವೃದ್ಧಿ ಆಯುಕ್ತರ (ಕರಕುಶಲ ವಸ್ತುಗಳು) ಕಚೇರಿ, ಜವಳಿ ಸಚಿವಾಲಯ",
@@ -13004,6 +13353,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Computer Science and Engineering": {
     as: "কম্পিউটাৰ বিজ্ঞান আৰু অভিযান্ত্ৰিকী",
+    brx: "कम्प्युटार बिगियान आरो इन्जिनियारिं",
     doi: "कंप्यूटर विज्ञान ते इंजीनियरिंग",
     gu: "કમ્પ્યુટર વિજ્ઞાન અને ઇજનેરી",
     kn: "ಕಂಪ್ಯೂಟರ್ ವಿಜ್ಞಾನ ಮತ್ತು ಎಂಜಿನಿಯರಿಂಗ್",
@@ -13023,6 +13373,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Computer Science and Engineering (CSE)": {
     as: "কম্পিউটাৰ বিজ্ঞান আৰু অভিযান্ত্ৰিকী (চি এছ ই)",
+    brx: "कम्प्युटार बिगियान आरो इन्जिनियारिं (सिएसइ)",
     doi: "कंप्यूटर विज्ञान ते इंजीनियरिंग (सीएसई)",
     gu: "કમ્પ્યુટર વિજ્ઞાન અને ઇજનેરી (સીએસઈ)",
     kn: "ಕಂಪ್ಯೂಟರ್ ವಿಜ್ಞಾನ ಮತ್ತು ಎಂಜಿನಿಯರಿಂಗ್ (ಸಿಎಸ್ಇ)",
@@ -13042,6 +13393,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Department of Humanities and Social Sciences (HSS)": {
     as: "মানৱিকী আৰু সমাজ বিজ্ঞান বিভাগ (এইচ এছ এছ)",
+    brx: "सुबुंथि आरो समाज बिगियान बिफान (एइचएसएस)",
     doi: "मानविकी ते सामाजिक विज्ञान विभाग (एचएसएस)",
     gu: "માનવવિદ્યા અને સામાજિક વિજ્ઞાન વિભાગ (એચએસએસ)",
     kn: "ಮಾನವಿಕ ಮತ್ತು ಸಮಾಜ ವಿಜ್ಞಾನಗಳ ವಿಭಾಗ (ಎಚ್ಎಸ್ಎಸ್)",
@@ -13061,6 +13413,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Rajendra Mishra School of Engineering Entrepreneurship": {
     as: "Rajendra Mishra School of Engineering Entrepreneurship",
+    brx: "Rajendra Mishra School of Engineering Entrepreneurship",
     doi: "Rajendra Mishra School of Engineering Entrepreneurship",
     gu: "Rajendra Mishra School of Engineering Entrepreneurship",
     kn: "Rajendra Mishra School of Engineering Entrepreneurship",
@@ -13080,6 +13433,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur, Faculty, Rajendra Mishra School of Engineering Entrepreneurship": {
     as: "আই আই টি খড়গপুৰৰ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform; শিক্ষক, Rajendra Mishra School of Engineering Entrepreneurship",
+    brx: "आइआइटि खरगपुरआव थानाय Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, फोरोंगिरि, Rajendra Mishra School of Engineering Entrepreneurship",
     doi: "आईआईटी खड़गपुर दा Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, अध्यापक, Rajendra Mishra School of Engineering Entrepreneurship",
     gu: "આઈઆઈટી ખડગપુર ખાતેનું Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, અધ્યાપક, Rajendra Mishra School of Engineering Entrepreneurship",
     kn: "ಐಐಟಿ ಖರಗ್ಪುರದಲ್ಲಿರುವ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, ಅಧ್ಯಾಪಕರು, Rajendra Mishra School of Engineering Entrepreneurship",
@@ -13099,6 +13453,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur and Professor, Department of Computer Science and Engineering": {
     as: "আই আই টি খড়গপুৰৰ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform আৰু অধ্যাপক, কম্পিউটাৰ বিজ্ঞান আৰু অভিযান্ত্ৰিকী বিভাগ",
+    brx: "आइआइटि खरगपुरआव थानाय Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform आरो प्रफेसार, कम्प्युटार बिगियान आरो इन्जिनियारिं बिफान",
     doi: "आईआईटी खड़गपुर दा Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ते प्रोफैसर, कंप्यूटर विज्ञान ते इंजीनियरिंग विभाग",
     gu: "આઈઆઈટી ખડગપુર ખાતેનું Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform તથા પ્રાધ્યાપક, કમ્પ્યુટર વિજ્ઞાન અને ઇજનેરી વિભાગ",
     kn: "ಐಐಟಿ ಖರಗ್ಪುರದಲ್ಲಿರುವ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ಹಾಗೂ ಪ್ರಾಧ್ಯಾಪಕರು, ಕಂಪ್ಯೂಟರ್ ವಿಜ್ಞಾನ ಮತ್ತು ಎಂಜಿನಿಯರಿಂಗ್ ವಿಭಾಗ",
@@ -13118,6 +13473,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur and Associate Professor, Department of Humanities and Social Sciences": {
     as: "আই আই টি খড়গপুৰৰ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform আৰু সহযোগী অধ্যাপক, মানৱিকী আৰু সমাজ বিজ্ঞান বিভাগ",
+    brx: "आइआइटि खरगपुरआव थानाय Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform आरो एस’सियेट प्रफेसार, सुबुंथि आरो समाज बिगियान बिफान",
     doi: "आईआईटी खड़गपुर दा Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ते एसोसिएट प्रोफैसर, मानविकी ते सामाजिक विज्ञान विभाग",
     gu: "આઈઆઈટી ખડગપુર ખાતેનું Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform તથા સહ-પ્રાધ્યાપક, માનવવિદ્યા અને સામાજિક વિજ્ઞાન વિભાગ",
     kn: "ಐಐಟಿ ಖರಗ್ಪುರದಲ್ಲಿರುವ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ಹಾಗೂ ಸಹ ಪ್ರಾಧ್ಯಾಪಕರು, ಮಾನವಿಕ ಮತ್ತು ಸಮಾಜ ವಿಜ್ಞಾನಗಳ ವಿಭಾಗ",
@@ -13137,6 +13493,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur and Associate Professor, Department of Computer Science and Engineering": {
     as: "আই আই টি খড়গপুৰৰ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform আৰু সহযোগী অধ্যাপক, কম্পিউটাৰ বিজ্ঞান আৰু অভিযান্ত্ৰিকী বিভাগ",
+    brx: "आइआइटि खरगपुरआव थानाय Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform आरो एस’सियेट प्रफेसार, कम्प्युटार बिगियान आरो इन्जिनियारिं बिफान",
     doi: "आईआईटी खड़गपुर दा Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ते एसोसिएट प्रोफैसर, कंप्यूटर विज्ञान ते इंजीनियरिंग विभाग",
     gu: "આઈઆઈટી ખડગપુર ખાતેનું Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform તથા સહ-પ્રાધ્યાપક, કમ્પ્યુટર વિજ્ઞાન અને ઇજનેરી વિભાગ",
     kn: "ಐಐಟಿ ಖರಗ್ಪುರದಲ್ಲಿರುವ Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ಹಾಗೂ ಸಹ ಪ್ರಾಧ್ಯಾಪಕರು, ಕಂಪ್ಯೂಟರ್ ವಿಜ್ಞಾನ ಮತ್ತು ಎಂಜಿನಿಯರಿಂಗ್ ವಿಭಾಗ",
@@ -13156,6 +13513,7 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
   },
   "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform": {
     as: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform",
+    brx: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform",
     doi: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform",
     gu: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform",
     kn: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform",
