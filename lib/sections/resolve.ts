@@ -229,14 +229,12 @@ const researchAreaSelect = db.orm.public.ResearchArea.fragment((area) =>
       "slug",
       "title",
       "summary",
-      "icon",
-      "accentColor",
       "sortOrder",
       /**
        * The cover's id and its per-screen framing, carried for the reason they are on `projectSelect` below.
        *
        * ⚠ AND DELIBERATELY WITHOUT AN `attachResearchFraming` BESIDE THEM. `ResearchShowcaseSection` draws
-       * the area's lucide ICON, not its cover — so a pass that fetched the alternates a framing names would
+       * the area's EMBLEM, not its cover — so a pass that fetched the alternates a framing names would
        * issue a query for rows nothing on the page reads. The columns ride along so that a card which one day
        * does draw the cover starts from a row that already carries the framing; the pass to go with it belongs
        * beside `attachPersonFraming` at that point.

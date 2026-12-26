@@ -244,6 +244,10 @@ between two root layouts is a full page load.
 
 - **`--nav-clearance` (6rem) is the header clearance contract.** Pay it with the `.page-top` class.
   Never add your own top padding for the header, and never reduce it.
+- A dark hero marked `data-bleed-top` runs up under the header instead: `.page-top` drops its padding
+  and the hero pays `--bleed-top` inside itself. That holds when the hero is main's first child, sits
+  inside one wrapper (`.ds-page`, a block's anchor) or follows a JSON-LD script. Anything else leaves
+  a white band under the header.
 - Every anchor target inherits `scroll-margin-top: var(--nav-clearance)` from `globals.css`. Do not
   restate it per heading.
 - The content column is `.shell` (max 84rem) or `.shell-narrow` (max 52rem). Long-form prose is
@@ -280,11 +284,17 @@ pill and draw on one outline of it, a two-pixel stroke from `components/site/pil
 band is the same width on every side at any display scale; a CSS mask on a border box is not, at a
 fractional device pixel ratio. The colours are thin wedges from the pill's centre, seen through that
 stroke. The navigation ring spins a 120 degree gold streak while a page loads, then closes the ring
-and fades. The reading ring reveals a gradient from gold through bright gold to purple along the
-outline, from the top centre, as far as the page has been read (`stroke-dasharray` on the mask's
-outline, `pathLength` 1); it is hidden at the top of the page and while the navigation ring runs, and
-it mirrors on right-to-left pages. Under either reduced-motion switch the streak does not spin: a
+and fades. The reading ring keeps a faint track round the whole pill once the page has scrolled,
+and over it reveals a gradient that runs gold, bright gold, purple, bright gold and back twice round
+the outline, so purple shows early and the two ends meet in the same gold. It fills from the top
+centre as far as the page has been read (`stroke-dasharray` on the mask's outline, `pathLength` 1),
+and at the end of the page the dash is dropped, so the full ring has no seam. It is hidden at the top
+of the page and while the navigation ring runs, and it mirrors on right-to-left pages. Under either reduced-motion switch the streak does not spin: a
 loading page shows the whole ring, and the reading ring follows the scroll without easing.
+
+**Scrollbars** are themed in `globals.css`: a purple thumb on the page colour. Never set
+`scrollbar-width` or `scrollbar-color` on an element in Chromium: either one switches that element back
+to the platform's grey bar.
 
 **Wheel scrolling inside panels.** Lenis smooths the page, with `allowNestedScroll` on, so a list or
 panel that scrolls takes the wheel itself. The accessibility card also keeps the wheel from reaching

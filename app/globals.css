@@ -594,6 +594,26 @@
 
 @layer components {
   /*
+   * The same two rules again for a hero that is not main's first child by markup alone: a page that
+   * wraps itself in one element (`.ds-page`, a block's anchor), and a page whose JSON-LD script comes
+   * before its hero. Without them the clearance is paid above a dark hero as a white band under the
+   * header.
+   */
+  main.page-top:has(> script:first-child + [data-bleed-top]),
+  main.page-top:has(> :first-child > [data-bleed-top]:first-child),
+  main.page-top:has(> :first-child > script:first-child + [data-bleed-top]) {
+    padding-top: 0;
+  }
+
+  main.page-top > script:first-child + [data-bleed-top],
+  main.page-top > :first-child > [data-bleed-top]:first-child,
+  main.page-top > :first-child > script:first-child + [data-bleed-top] {
+    --bleed-top: var(--nav-clearance);
+  }
+}
+
+@layer components {
+  /*
    * The same two rules as `.page-top` above, one or two `data-lang-frame` wrappers down. A page in
    * another language wraps a section it has no translation for in `<div lang="en" data-lang-frame
    * class="contents">` (SectionRenderer), and `display: contents` takes the box away but not the
@@ -2251,7 +2271,7 @@ html[data-script] p:not(:lang(en))::first-letter {
     scroll-behavior: auto !important;
   }
 
-  /* Themed scrollbars — bg-0 track, line-200 thumb, purple on hover. */
+  /* Themed scrollbars — bg-0 track, purple thumb, deeper purple on hover. */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -2262,13 +2282,13 @@ html[data-script] p:not(:lang(en))::first-letter {
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: rgb(var(--line-200));
+    background-color: var(--color-purple-300);
     border-radius: 9999px;
     border: 2px solid rgb(var(--bg-0));
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: oklch(0.828 0.1 305); /* purple-300 */
+    background-color: var(--color-purple-500);
   }
 
   /*
@@ -2278,7 +2298,7 @@ html[data-script] p:not(:lang(en))::first-letter {
   @supports not selector(::-webkit-scrollbar) {
     * {
       scrollbar-width: thin;
-      scrollbar-color: rgb(var(--line-200)) rgb(var(--bg-0));
+      scrollbar-color: var(--color-purple-300) rgb(var(--bg-0));
     }
   }
 
@@ -3813,17 +3833,20 @@ html[data-script] p:not(:lang(en))::first-letter {
 
 .cxa-scroll-ring {
   --ring-1: var(--gold-600);
-  --ring-2: var(--gold-500);
-  --ring-3: var(--gold-600);
-  --ring-4: rgb(112 64 190);
+  --ring-2: var(--color-gold-400);
+  --ring-3: rgb(122 72 200);
   transition: opacity 200ms ease-out;
 }
 
 :root[data-theme="dark"] .cxa-scroll-ring {
   --ring-1: var(--gold-500);
   --ring-2: var(--gold-300);
-  --ring-3: var(--gold-500);
-  --ring-4: rgb(192 144 245);
+  --ring-3: rgb(192 144 245);
+}
+
+.cxa-ring-track {
+  fill: none;
+  stroke: color-mix(in oklab, var(--ring-2) 32%, transparent);
 }
 
 [dir="rtl"] .cxa-scroll-ring {

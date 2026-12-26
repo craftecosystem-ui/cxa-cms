@@ -1,3 +1,6 @@
+import "@/components/site/ds/drawings/drawings.css";
+import "@/components/site/ds/drawings/area-motif.css";
+
 import type { CSSProperties, ReactNode } from "react";
 
 export type AreaMotifKind = "book" | "lab" | "workshop";
