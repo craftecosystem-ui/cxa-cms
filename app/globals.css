@@ -3804,3 +3804,63 @@ html[data-script] p:not(:lang(en))::first-letter {
 :root[data-reduced-motion="true"] .cxa-nav-ring.cxa-nav-ring[data-state="loading"] {
   opacity: 0.6;
 }
+
+@property --cxa-scroll-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.cxa-scroll-ring {
+  --ring-1: var(--gold-700);
+  --ring-2: var(--gold-600);
+  --ring-3: var(--gold-500);
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from 0deg,
+    var(--ring-1) 0deg,
+    var(--ring-2) calc(var(--cxa-scroll-angle) * 0.55),
+    var(--ring-3) var(--cxa-scroll-angle),
+    transparent var(--cxa-scroll-angle)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  transition:
+    --cxa-scroll-angle 120ms linear,
+    opacity 200ms ease-out;
+}
+
+:root[data-theme="dark"] .cxa-scroll-ring {
+  --ring-1: var(--gold-600);
+  --ring-2: var(--gold-500);
+  --ring-3: var(--gold-300);
+}
+
+[dir="rtl"] .cxa-scroll-ring {
+  transform: scaleX(-1);
+}
+
+.cxa-scroll-ring[data-filled="true"] {
+  opacity: 1;
+}
+
+.cxa-nav-ring:not([data-state="idle"]) + .cxa-scroll-ring {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cxa-scroll-ring.cxa-scroll-ring {
+    transition: opacity 200ms ease;
+  }
+}
+
+:root[data-reduced-motion="true"] .cxa-scroll-ring.cxa-scroll-ring {
+  transition: opacity 200ms ease;
+}

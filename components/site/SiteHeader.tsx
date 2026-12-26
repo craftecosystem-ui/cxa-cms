@@ -102,6 +102,7 @@ import { SPRING_POPOVER, useReducedMotionPreference } from "@/components/motion"
 import { AccessibilityMenu } from "@/components/ui/AccessibilityMenu";
 import { SiteBrand } from "@/components/site/SiteBrand";
 import { NavigationRing } from "@/components/site/NavigationRing";
+import { ScrollRing } from "@/components/site/ScrollRing";
 import { usePillCollapse, type PillCollapseRefs } from "@/components/site/usePillCollapse";
 import { EXTERNAL_LINK_PROPS, NavSheet } from "@/components/site/NavSheet";
 import { LanguagePicker, type LanguagePickerStrings } from "@/components/site/LanguagePicker";
@@ -698,6 +699,7 @@ export function SiteHeader({
         <div ref={pillRef} className={cn(PILL_BASE, collapsed ? PILL_COMPACT : PILL_EXPANDED)}>
           <span ref={glassRef} aria-hidden="true" data-pill-glass="" className={PILL_GLASS}>
             <NavigationRing />
+            <ScrollRing />
           </span>
           <SiteBrand
             ref={brandRef}
