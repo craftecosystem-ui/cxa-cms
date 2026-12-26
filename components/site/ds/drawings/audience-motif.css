@@ -1,0 +1,276 @@
+/*
+ * The audience emblems (AudienceMotif.tsx). The frame is styled by area-motif.css; this file styles only
+ * what is drawn inside it, from the same tokens: the action purple, the gold ladder, lilac and lavender,
+ * and the card colour, so the drawings invert with the theme the way the research emblems do.
+ *
+ * Strokes are heavier than area-motif.css's on purpose: these medallions are painted at 72–96 px, where
+ * a 1.2-unit line is half a pixel and vanishes.
+ */
+@layer components {
+  .am-ink {
+    fill: none;
+    stroke: var(--ds-act);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .am-ink.is-fine {
+    stroke-width: 2.2;
+  }
+
+  .am-ink.is-hair {
+    stroke-width: 1.6;
+  }
+
+  .am-ink.is-rim {
+    stroke-width: 3.2;
+  }
+
+  .am-gold {
+    fill: none;
+    stroke: var(--gold-500);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .am-gold.is-fine {
+    stroke-width: 2;
+  }
+
+  .am-gold.is-bold {
+    stroke-width: 3.2;
+  }
+
+  .am-band {
+    fill: none;
+    stroke: var(--gold-600);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .am-band.is-bold {
+    stroke-width: 2.6;
+  }
+
+  .am-solid {
+    fill: var(--ds-act);
+  }
+
+  .am-deep {
+    fill: color-mix(in oklab, var(--ds-act) 72%, var(--ds-night));
+  }
+
+  .am-goldfill {
+    fill: var(--gold-500);
+  }
+
+  .am-goldfill.is-deep {
+    fill: var(--gold-600);
+  }
+
+  .am-lavfill {
+    fill: color-mix(in oklab, var(--ds-lav) 55%, var(--ds-act));
+  }
+
+  .am-brass {
+    fill: var(--ds-gold);
+    stroke: var(--gold-600);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .am-wood {
+    fill: var(--gold-200);
+    stroke: var(--gold-600);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+  }
+
+  .am-bough {
+    fill: none;
+    stroke: var(--gold-600);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+  }
+
+  .am-bough.is-fine {
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+
+  .am-paper {
+    fill: color-mix(in oklab, var(--gold-200) 45%, var(--ds-card));
+    stroke: var(--ds-act);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+  }
+
+  .am-steel {
+    fill: color-mix(in oklab, var(--ds-lilac) 80%, var(--ds-card));
+    stroke: var(--ds-act);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+  }
+
+  .am-cloth {
+    fill: color-mix(in oklab, var(--ds-lilac) 60%, var(--ds-card));
+    stroke: var(--ds-act);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+
+  .am-tint {
+    fill: color-mix(in oklab, var(--gold-300) 32%, var(--ds-card));
+    stroke: var(--gold-500);
+    stroke-width: 2.2;
+  }
+
+  .am-wall {
+    fill: color-mix(in oklab, var(--gold-200) 38%, var(--ds-card));
+  }
+
+  .am-canopy-edge {
+    fill: var(--ds-act);
+    stroke: var(--ds-act);
+    stroke-width: 5.6;
+  }
+
+  .am-canopy {
+    fill: color-mix(in oklab, var(--ds-lilac) 82%, var(--ds-card));
+  }
+
+  .am-lens {
+    fill: var(--ds-card);
+  }
+
+  .am-weft {
+    fill: var(--gold-200);
+    stroke: var(--gold-600);
+    stroke-width: 1.2;
+  }
+
+  .am-warp {
+    fill: var(--ds-lilac);
+    stroke: color-mix(in oklab, var(--ds-lav) 50%, var(--ds-act));
+    stroke-width: 1.2;
+  }
+
+  .am-glint {
+    fill: none;
+    stroke: var(--ds-lav);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+
+  .am-arm {
+    fill: none;
+    stroke: var(--ds-act);
+    stroke-width: 11;
+    stroke-linecap: round;
+  }
+
+  .am-arm-shine {
+    fill: none;
+    stroke: var(--ds-lav);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+
+  .am-ring {
+    fill: var(--ds-card);
+    stroke: var(--ds-act);
+    stroke-width: 2;
+  }
+
+  .am-grid {
+    fill: none;
+    stroke: color-mix(in oklab, var(--ds-lav) 60%, transparent);
+    stroke-width: 1.1;
+  }
+
+  .am-dash {
+    fill: none;
+    stroke: color-mix(in oklab, var(--ds-lav) 50%, var(--ds-act));
+    stroke-width: 1.8;
+    stroke-dasharray: 2.6 3.4;
+    stroke-linecap: round;
+  }
+
+  .am-motif {
+    fill: color-mix(in oklab, var(--ds-lilac) 55%, var(--ds-card));
+    stroke: var(--ds-act);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .am-node {
+    fill: var(--ds-card);
+    stroke: var(--ds-act);
+    stroke-width: 1.8;
+  }
+
+  .am-leg {
+    fill: none;
+    stroke: var(--ds-act);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .am-slit {
+    fill: none;
+    stroke: var(--gold-700);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .am-sheen {
+    fill: none;
+    stroke: color-mix(in oklab, var(--ds-lav) 70%, var(--ds-act));
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .am-jaali {
+    fill: var(--gold-300);
+  }
+
+  :root[data-theme="dark"] .am-paper {
+    fill: color-mix(in oklab, var(--gold-200) 16%, var(--ds-card));
+  }
+
+  :root[data-theme="dark"] .am-steel,
+  :root[data-theme="dark"] .am-cloth,
+  :root[data-theme="dark"] .am-motif {
+    fill: color-mix(in oklab, var(--ds-lav) 18%, var(--ds-card));
+  }
+
+  :root[data-theme="dark"] .am-canopy {
+    fill: color-mix(in oklab, var(--ds-lav) 26%, var(--ds-card));
+  }
+
+  :root[data-theme="dark"] .am-grid {
+    stroke: color-mix(in oklab, var(--ds-lav) 26%, transparent);
+  }
+
+  :root[data-theme="dark"] .am-wall {
+    fill: color-mix(in oklab, var(--gold-200) 10%, var(--ds-card));
+  }
+
+  :root[data-theme="dark"] .am-tint {
+    fill: color-mix(in oklab, var(--gold-300) 16%, var(--ds-card));
+  }
+
+  :root[data-theme="dark"] .am-deep {
+    fill: color-mix(in oklab, var(--ds-night) 70%, var(--ds-act));
+  }
+
+  :root[data-theme="dark"] .am-weft {
+    fill: color-mix(in oklab, var(--ds-gold) 45%, transparent);
+  }
+
+  :root[data-theme="dark"] .am-warp {
+    fill: color-mix(in oklab, var(--ds-lav) 40%, transparent);
+  }
+}
