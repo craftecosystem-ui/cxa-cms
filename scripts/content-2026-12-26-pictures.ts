@@ -54,8 +54,8 @@ interface NewPicture {
 const NEW_PICTURES: readonly NewPicture[] = [
   {
     file: "kala-vigyan-kutch-ajrakh.jpg",
-    sha256: "26140c32acf6356f5412fafcea89023e612bf6f44d0eb3ef060026bf55258a23",
-    bytes: 214908,
+    sha256: "6b056aaa1ce456aff410ea8902eeb9a394688f8bbf193ab8aa1edc6a4011c9ad",
+    bytes: 260800,
     alt: "The Kutch Ajrakh page of KalaVigyan: the heading and a short answer beside a photograph of two people holding up a large block-printed Ajrakh cloth",
     caption: "Kutch Ajrakh on KalaVigyan, the science behind each craft",
     credit: `KalaVigyan, ${OWN}. Photograph on the page: Visdaviva, CC BY-SA 3.0, via Wikimedia Commons`,
@@ -81,8 +81,8 @@ const NEW_PICTURES: readonly NewPicture[] = [
   },
   {
     file: "field-repository-machilipatnam-kalamkari-block.jpg",
-    sha256: "d31bf06bafd7e1e0b553667ff73719843454a821bf8f00714dc0b6adbaf02a9b",
-    bytes: 194485,
+    sha256: "839cfc9712ca000c5611961a85f7d6636e0431e4d9b4d4ae3323cb7e0e63d5e3",
+    bytes: 403340,
     alt: "A dark carved wooden printing block shaped like a leaf, cut with a large open flower, standing on a measuring grid",
     caption: "A carved flower block of Machilipatnam Kalamkari, recorded with Karocharla Vamsi at the 2nd Toolkit Workshop, 19 June 2026",
     credit: `Field Repository, ${OWN}`,
