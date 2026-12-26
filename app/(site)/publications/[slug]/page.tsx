@@ -76,7 +76,7 @@ const publicationSelect = db.orm.public.Publication.fragment((publications) =>
     .include("projects", (projects) =>
       projects
         .where(liveStatusWhere())
-        .orderBy((project) => project.title.asc())
+        .orderBy([(project) => project.sortOrder.asc(), (project) => project.title.asc()])
         .select("slug", "title", "tagline", "summary")
     )
     .include("authors", (authors) =>

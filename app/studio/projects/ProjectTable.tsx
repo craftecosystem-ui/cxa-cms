@@ -85,7 +85,7 @@ export interface ProjectTableProps {
  * `components/sections/ProjectShowcaseSection.tsx`. One project cannot be "Active" here and "In
  * progress" there.
  */
-const STAGE: Record<ProjectStatus, { label: string; tone: BadgeTone; icon: LucideIcon }> = {
+export const STAGE: Record<ProjectStatus, { label: string; tone: BadgeTone; icon: LucideIcon }> = {
   PROPOSED: { label: "Proposed", tone: "neutral", icon: Lightbulb },
   ACTIVE: { label: "Active", tone: "info", icon: CirclePlay },
   COMPLETED: { label: "Completed", tone: "success", icon: CircleCheckBig },

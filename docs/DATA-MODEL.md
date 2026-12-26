@@ -353,7 +353,7 @@ de-duplicated.
 | `Post` | **yes** | yes | `livePublishable(now)` |
 | `Person` | no | no | `listablePersonWhere()` — `liveStatusWhere()` **and** `isVisible`, see §0; ordered by `sortOrder`, which is the promise its help text makes |
 | `ResearchArea` | no | no | `liveStatusWhere()`; `sortOrder` |
-| `Project` | no | yes | `liveStatusWhere()`; also `state: PROPOSED / ACTIVE / COMPLETED / ON_HOLD`, a *different* axis from `status` |
+| `Project` | no | yes | `liveStatusWhere()`; ordered by `sortOrder`, which editors set by dragging on *Projects › Order on the site* (`lib/projects/order.ts` holds the order and its tie-breakers); also `state: PROPOSED / ACTIVE / COMPLETED / ON_HOLD`, a *different* axis from `status` |
 | `Publication` | no | yes | `liveStatusWhere()`; `year` + `kind` are the indexed pair |
 | `CoeEvent` | no | yes | `liveStatusWhere()`; `startsAt` decides upcoming vs past |
 | `Craft` | no | yes | `liveStatusWhere()` |

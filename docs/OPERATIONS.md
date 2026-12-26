@@ -772,6 +772,15 @@ job changes the subject, and the role then refuses it.
       "No partners to show yet"; it is hidden while no partner is shown, and an editor shows it again in
       the studio once partners are added. It writes no English, so it needs no translation, and one audit
       entry per block. On production as released, the preview reads `records: {"changed":2}`.
+  17. `npx tsx scripts/project-order-2026-12-26.ts --first <slug>,<slug>,…`: the order of projects on the
+      public site, as the owner sets it. The projects named in `--first` go to the top in that order, and
+      every other project follows in the order the site shows now; all of them are numbered from 0 in one
+      statement, with one *The order of projects* audit entry, as a drag on *Projects › Order on the site*
+      does. The preview prints the order now and the order it would write. A slug that names no project,
+      or one in the recycle bin, stops it before anything is written. It writes no English and no search
+      document. Until it runs, the Projects page follows the numbers step 5 gave its seventeen projects,
+      0 to 16 in that script's own order, and any other project's number is 0 unless an editor set one.
+      A second run is `records: {"done":1}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
