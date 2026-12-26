@@ -13450,6 +13450,3294 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ta: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform",
     te: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform",
     ur: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform"
+  },
+  "The Centre systematically documents traditional craft practices through artisan interviews, live demonstrations, field observation, questionnaires, photographs, audio recordings and videos. The documentation covers the complete journey of a craft—from raw-material selection and preparation to production, finishing, quality assessment and marketing.": {
+    mr: "केंद्र कारागिरांच्या मुलाखती, प्रत्यक्ष प्रात्यक्षिके, क्षेत्रीय निरीक्षण, प्रश्नावली, छायाचित्रे, ध्वनिमुद्रणे आणि व्हिडिओ यांच्या माध्यमातून पारंपरिक हस्तकला प्रथांचे पद्धतशीर दस्तऐवजीकरण करते. या दस्तऐवजीकरणात हस्तकलेचा संपूर्ण प्रवास समाविष्ट असतो — कच्च्या मालाची निवड आणि तयारी यांपासून उत्पादन, अंतिम सफाई, गुणवत्तेचे मूल्यमापन आणि विपणन यांपर्यंत."
+  },
+  "Special attention is given to tacit knowledge: the practical knowledge that artisans develop through years of observation and experience but may not always explain through formal written instructions. This includes judgements relating to material quality, moisture, texture, colour, sound, pressure, temperature, tool control and the correct timing of different processes.": {
+    mr: "अव्यक्त ज्ञानाकडे विशेष लक्ष दिले जाते: कारागीर वर्षानुवर्षांच्या निरीक्षणातून आणि अनुभवातून जे व्यावहारिक ज्ञान विकसित करतात, पण जे ते औपचारिक लेखी सूचनांमधून नेहमीच स्पष्ट करतील असे नाही, ते ज्ञान. त्यात साहित्याची गुणवत्ता, ओलावा, पोत, रंग, आवाज, दाब, तापमान, साधनावरील नियंत्रण आणि विविध प्रक्रियांची अचूक वेळ यांविषयीच्या निर्णयांचा समावेश होतो."
+  },
+  "Craft traditions documented or taken up for study include Khatamband, Kallakurichi Wood Carving, Udayagiri Wooden Cutlery, Delhi Wood Carving, Odisha Wood Carving, Tripura Bamboo Root Carving, Bamboo and Ringal Craft, Bareilly Cane Craft, Bagru and Sanganeri printing, Dabu printing, Kalamkari hand block printing, Kutch Ajrakh, Panchmura Terracotta and Bikna Dokra.": {
+    mr: "दस्तऐवजीकरण झालेल्या किंवा अभ्यासासाठी हाती घेतलेल्या हस्तकला परंपरांमध्ये खतमबंद, कल्लाकुरिचीचे लाकडी कोरीवकाम, उदयगिरीची लाकडी कटलरी, दिल्लीचे लाकडी कोरीवकाम, ओडिशाचे लाकडी कोरीवकाम, त्रिपुरातील बांबूच्या मुळांवरील कोरीवकाम, बांबू आणि रिंगाल हस्तकला, बरेलीची वेत हस्तकला, बगरू आणि सांगानेरी छपाई, दाबू छपाई, कलमकारी हाताने ठसा छपाई, कच्छचे अजरख, पांचमुराचे टेराकोटा आणि बिकनाचे ढोकरा यांचा समावेश आहे."
+  },
+  "Fourteen traditions documented or taken up for study, from Khatamband to Bikna Dokra.": {
+    mr: "दस्तऐवजीकरण झालेल्या किंवा अभ्यासासाठी हाती घेतलेल्या चौदा परंपरा, खतमबंद ते बिकनाचे ढोकरा."
+  },
+  "Methods": {
+    mr: "पद्धती"
+  },
+  "Artisan interviews, live demonstrations, field observation, questionnaires, photographs, audio recordings, videos": {
+    mr: "कारागिरांच्या मुलाखती, प्रत्यक्ष प्रात्यक्षिके, क्षेत्रीय निरीक्षण, प्रश्नावली, छायाचित्रे, ध्वनिमुद्रणे, व्हिडिओ"
+  },
+  "The craft journey": {
+    mr: "हस्तकलेचा प्रवास"
+  },
+  "Raw-material selection and preparation, production, finishing, quality assessment, marketing": {
+    mr: "कच्च्या मालाची निवड आणि तयारी, उत्पादन, अंतिम सफाई, गुणवत्तेचे मूल्यमापन, विपणन"
+  },
+  "Tacit knowledge": {
+    mr: "अव्यक्त ज्ञान"
+  },
+  "Material quality, moisture, texture, colour, sound, pressure, temperature, tool control, timing": {
+    mr: "साहित्याची गुणवत्ता, ओलावा, पोत, रंग, आवाज, दाब, तापमान, साधनावरील नियंत्रण, वेळ साधणे"
+  },
+  "Traditions": {
+    mr: "परंपरा"
+  },
+  "Khatamband · Kallakurichi Wood Carving · Udayagiri Wooden Cutlery · Delhi Wood Carving · Odisha Wood Carving · Tripura Bamboo Root Carving · Bamboo and Ringal Craft · Bareilly Cane Craft · Bagru and Sanganeri printing · Dabu printing · Kalamkari hand block printing · Kutch Ajrakh · Panchmura Terracotta · Bikna Dokra": {
+    mr: "खतमबंद · कल्लाकुरिचीचे लाकडी कोरीवकाम · उदयगिरीची लाकडी कटलरी · दिल्लीचे लाकडी कोरीवकाम · ओडिशाचे लाकडी कोरीवकाम · त्रिपुरातील बांबूच्या मुळांवरील कोरीवकाम · बांबू आणि रिंगाल हस्तकला · बरेलीची वेत हस्तकला · बगरू आणि सांगानेरी छपाई · दाबू छपाई · कलमकारी हाताने ठसा छपाई · कच्छचे अजरख · पांचमुराचे टेराकोटा · बिकनाचे ढोकरा"
+  },
+  "The research connects artisan experience with material science, chemistry, physics, engineering, ergonomics, environmental studies and design.": {
+    mr: "हे संशोधन कारागिरांच्या अनुभवाला पदार्थविज्ञान, रसायनशास्त्र, भौतिकशास्त्र, अभियांत्रिकी, अर्गोनॉमिक्स, पर्यावरण अभ्यास आणि डिझाइन यांच्याशी जोडते."
+  },
+  "It asks why artisans choose particular materials, how those materials are prepared, what changes during production, and how tools meet wood, bamboo, cane, clay, metal, fabric and dyes.": {
+    mr: "कारागीर विशिष्ट साहित्यच का निवडतात, ते साहित्य कसे तयार केले जाते, उत्पादनादरम्यान काय बदलते, आणि साधनांचा लाकूड, बांबू, वेत, माती, धातू, कापड आणि रंग यांच्याशी संपर्क कसा होतो, असे प्रश्न ते विचारते."
+  },
+  "Nothing is assumed to be scientific or effective because it is traditional. Each artisan claim is recorded and turned into a question that an experiment can test.": {
+    mr: "केवळ पारंपरिक आहे म्हणून कोणतीही गोष्ट वैज्ञानिक किंवा परिणामकारक असल्याचे गृहीत धरले जात नाही. कारागिराचा प्रत्येक दावा नोंदवला जातो, आणि प्रयोगाने तपासता येईल अशा प्रश्नात त्याचे रूपांतर केले जाते."
+  },
+  "The findings can help explain traditional practice, show where evidence is missing, and point to safe, affordable improvements.": {
+    mr: "या निष्कर्षांमुळे पारंपरिक प्रथेचे स्पष्टीकरण देण्यास, पुरावा कुठे उपलब्ध नाही हे दाखवण्यास, आणि सुरक्षित, परवडणाऱ्या सुधारणांकडे निर्देश करण्यास मदत होऊ शकते."
+  },
+  "Where the work stands": {
+    mr: "काम कुठवर आले आहे"
+  },
+  "Detailed work has been done on wood carving, Udayagiri wooden cutlery and Dabu hand block printing. Later reports will extend the same framework to other crafts and materials.": {
+    mr: "लाकडी कोरीवकाम, उदयगिरीची लाकडी कटलरी आणि दाबू हाताने ठसा छपाई यांच्यावर सविस्तर काम झाले आहे. पुढील अहवालांमध्ये हीच चौकट इतर हस्तकला आणि साहित्य यांपर्यंत विस्तारली जाईल."
+  },
+  "Detailed studies of wood carving, Udayagiri wooden cutlery and Dabu printing.": {
+    mr: "लाकडी कोरीवकाम, उदयगिरीची लाकडी कटलरी आणि दाबू छपाई यांचे सविस्तर अभ्यास."
+  },
+  "Disciplines": {
+    mr: "विद्याशाखा"
+  },
+  "Material science, chemistry, physics, engineering, ergonomics, environmental studies, design": {
+    mr: "पदार्थविज्ञान, रसायनशास्त्र, भौतिकशास्त्र, अभियांत्रिकी, अर्गोनॉमिक्स, पर्यावरण अभ्यास, डिझाइन"
+  },
+  "Materials": {
+    mr: "साहित्य"
+  },
+  "Wood, bamboo, cane, clay, metal, fabric and dyes": {
+    mr: "लाकूड, बांबू, वेत, माती, धातू, कापड आणि रंग"
+  },
+  "Properties": {
+    mr: "गुणधर्म"
+  },
+  "Moisture, grain, hardness, flexibility, porosity, adhesion, colour fixation, surface roughness, heat transfer, durability": {
+    mr: "ओलावा, तंतुरचना, कठीणपणा, लवचीकपणा, सच्छिद्रता, चिकटण्याची क्षमता, रंग पक्का होणे, पृष्ठभागाचा खडबडीतपणा, उष्णतेचे वहन, टिकाऊपणा"
+  },
+  "Detailed studies": {
+    mr: "सविस्तर अभ्यास"
+  },
+  "Wood carving · Udayagiri wooden cutlery · Dabu hand block printing": {
+    mr: "लाकडी कोरीवकाम · उदयगिरीची लाकडी कटलरी · दाबू हाताने ठसा छपाई"
+  },
+  "The Centre studies the tools, equipment and working arrangements used by artisans across different craft traditions. Instead of treating a toolkit as a simple collection of tools, the research examines how each tool relates to the material, production stage, artisan’s body, working environment and desired product quality.": {
+    mr: "विविध हस्तकला परंपरांमधील कारागीर वापरत असलेली साधने, उपकरणे आणि कामाची मांडणी यांचा केंद्र अभ्यास करते. टूलकिटकडे केवळ साधनांचा एक साधा संच म्हणून न पाहता, प्रत्येक साधनाचा साहित्य, उत्पादनाचा टप्पा, कारागिराचे शरीर, कामाचे वातावरण आणि उत्पादनाची अपेक्षित गुणवत्ता यांच्याशी काय संबंध आहे, हे संशोधनात तपासले जाते."
+  },
+  "Existing tools are documented according to their local names, materials, forms, dimensions, functions, methods of use, maintenance needs and replacement costs. Researchers also observe difficulties such as excessive physical effort, unsafe handling, poor tool balance, lack of precision and limited access to specialised equipment.": {
+    mr: "विद्यमान साधनांचे दस्तऐवजीकरण त्यांची स्थानिक नावे, साहित्य, आकार, मापे, कार्ये, वापरण्याच्या पद्धती, देखभालीच्या गरजा आणि बदलीचा खर्च यांनुसार केले जाते. अवाजवी शारीरिक श्रम, असुरक्षित हाताळणी, साधनाचा अयोग्य तोल, अचूकतेचा अभाव आणि विशेष उपकरणांची मर्यादित उपलब्धता यांसारख्या अडचणींचेही संशोधक निरीक्षण करतात."
+  },
+  "Based on this evidence, the Centre explores improvements in tool design, ergonomics, safety and efficiency. Low-cost prototypes and appropriate technologies are proposed for testing with artisans. The objective is to support productivity and safety while preserving the hand skills and creative control that give each craft its distinctive identity.": {
+    mr: "या पुराव्याच्या आधारे केंद्र साधनांचे डिझाइन, अर्गोनॉमिक्स, सुरक्षितता आणि कार्यक्षमता यांतील सुधारणांचा शोध घेते. कारागिरांसोबत चाचणी घेण्यासाठी कमी खर्चाचे प्रोटोटाइप आणि समुचित तंत्रज्ञाने प्रस्तावित केली जातात. प्रत्येक हस्तकलेला तिची वेगळी ओळख देणारी हस्तकौशल्ये आणि सर्जनशील नियंत्रण जपत उत्पादकता आणि सुरक्षितता यांना आधार देणे, हे उद्दिष्ट आहे."
+  },
+  "Tools recorded by local name, material, form, use and cost.": {
+    mr: "स्थानिक नाव, साहित्य, आकार, वापर आणि खर्च यांनुसार नोंदवलेली साधने."
+  },
+  "Recorded for each tool": {
+    mr: "प्रत्येक साधनासाठी नोंदवलेले"
+  },
+  "Local name, material, form, dimensions, function, method of use, maintenance, replacement cost": {
+    mr: "स्थानिक नाव, साहित्य, आकार, मापे, कार्य, वापरण्याची पद्धत, देखभाल, बदलीचा खर्च"
+  },
+  "Studied in relation to": {
+    mr: "ज्यांच्या संदर्भात अभ्यास होतो"
+  },
+  "The material, the production stage, the artisan’s body, the working environment, product quality": {
+    mr: "साहित्य, उत्पादनाचा टप्पा, कारागिराचे शरीर, कामाचे वातावरण, उत्पादनाची गुणवत्ता"
+  },
+  "Difficulties observed": {
+    mr: "निरीक्षणात आढळलेल्या अडचणी"
+  },
+  "Physical effort, unsafe handling, poor tool balance, lack of precision, limited access to specialised equipment": {
+    mr: "शारीरिक श्रम, असुरक्षित हाताळणी, साधनाचा अयोग्य तोल, अचूकतेचा अभाव, विशेष उपकरणांची मर्यादित उपलब्धता"
+  },
+  "Improvements explored": {
+    mr: "शोध घेतल्या जाणाऱ्या सुधारणा"
+  },
+  "Tool design, ergonomics, safety, efficiency, low-cost prototypes for testing with artisans": {
+    mr: "साधनांचे डिझाइन, अर्गोनॉमिक्स, सुरक्षितता, कार्यक्षमता, कारागिरांसोबत चाचणीसाठी कमी खर्चाचे प्रोटोटाइप"
+  },
+  "The Toolkit Workshops, Shristi O Anusandhan, bring artisans to IIT Kharagpur to work through their tools with the Centre's researchers; four have been held. The fourth, on stone crafts (12–23 November 2026), brought thirteen artisans of India's stone carving and inlay traditions to discuss tools and challenges, tool improvements, ecology and waste, and livelihoods and markets, followed by an exhibition. In December it was written up for every tradition and turned into a toolkit recommendation; the fifth workshop follows in February 2027.": {
+    mr: "सृष्टी ओ अनुसंधान या टूलकिट कार्यशाळा कारागिरांना आयआयटी खरगपूर येथे आणतात, जेणेकरून ते केंद्राच्या संशोधकांसोबत आपली साधने तपासू शकतील; आतापर्यंत चार कार्यशाळा झाल्या आहेत. दगडी हस्तकलांवरील चौथ्या कार्यशाळेत (12–23 नोव्हेंबर 2026) भारतातील दगडावरील कोरीवकाम आणि जडावकाम यांच्या परंपरांमधील तेरा कारागीर साधने आणि आव्हाने, साधनांमधील सुधारणा, परिस्थितिकी आणि कचरा, तसेच उपजीविका आणि बाजारपेठा यांवर चर्चा करण्यासाठी एकत्र आले; त्यानंतर एक प्रदर्शन भरले. डिसेंबरमध्ये तिचा वृत्तांत प्रत्येक परंपरेसाठी लिहिला गेला आणि त्याचे रूपांतर टूलकिटच्या शिफारशीत करण्यात आले; पाचवी कार्यशाळा फेब्रुवारी 2027 मध्ये होईल."
+  },
+  "Each Toolkit Workshop brings artisans of related craft traditions to IIT Kharagpur for more than a week. Through live demonstrations, recorded interviews, process mapping, photography and video, the Centre documents each tradition's tools, raw materials and stages of production, and assesses the tools for ergonomics and function. The problems artisans describe with their tools have so far led to [nine low-cost prototypes](/projects/low-cost-toolkit-prototypes).": {
+    mr: "प्रत्येक टूलकिट कार्यशाळा परस्परसंबंधित हस्तकला परंपरांमधील कारागिरांना आठवड्याहून अधिक काळासाठी आयआयटी खरगपूर येथे आणते. प्रत्यक्ष प्रात्यक्षिके, रेकॉर्ड केलेल्या मुलाखती, प्रक्रियांचे आरेखन, छायाचित्रण आणि व्हिडिओ यांच्या माध्यमातून केंद्र प्रत्येक परंपरेची साधने, कच्चा माल आणि उत्पादनाचे टप्पे यांचे दस्तऐवजीकरण करते, आणि अर्गोनॉमिक्स आणि कार्य या दृष्टींनी साधनांचे मूल्यमापन करते. कारागीर आपल्या साधनांविषयी ज्या समस्या सांगतात, त्यांतून आतापर्यंत [कमी खर्चाचे नऊ प्रोटोटाइप](/projects/low-cost-toolkit-prototypes) तयार झाले आहेत."
+  },
+  "The first four workshops took up wood carving (March and April 2026), cane, bamboo and hand block printing (June), mud-based crafts (September) and stone (November). Their records, more than 300 documented tools among them, are kept in the [Field Repository](/projects/field-repository). Each workshop's account is in the [Newsroom](/news), its dates are on the [Events](/events) page and its photographs are in the [Gallery](/gallery). The series is active.": {
+    mr: "पहिल्या चार कार्यशाळांनी लाकडी कोरीवकाम (मार्च आणि एप्रिल 2026), वेत, बांबू आणि हाताने ठसा छपाई (जून), मातीआधारित हस्तकला (सप्टेंबर) आणि दगड (नोव्हेंबर) हे विषय हाती घेतले. त्यांच्या नोंदी, ज्यांत दस्तऐवजीकरण झालेली 300 हून अधिक साधने आहेत, [क्षेत्रीय अभिलेख भांडारात](/projects/field-repository) ठेवलेल्या आहेत. प्रत्येक कार्यशाळेचा वृत्तांत [‘बातम्या’](/news) विभागात आहे, तिच्या तारखा [‘कार्यक्रम’](/events) पानावर आहेत आणि तिची छायाचित्रे [‘दालन’](/gallery) विभागात आहेत. ही मालिका चालू आहे."
+  },
+  "Each prototype answers a problem artisans raised about their own tools at a Toolkit Workshop. The elevated, angled work table corrects the hunched floor posture of carvers and eases strain on the neck, spine and joints. The clay base former turns three to five minutes of shaping into five to ten seconds a base. The OctaSplit cutter replaces slow chiselling of bamboo with one cut into even strips, and the FormaCut saw cuts small parts cleanly and more safely.": {
+    mr: "प्रत्येक प्रोटोटाइप हे कारागिरांनी एखाद्या टूलकिट कार्यशाळेत आपल्याच साधनांविषयी मांडलेल्या एका समस्येचे उत्तर आहे. उंचावलेले, तिरके कामाचे मेज कोरीवकाम करणाऱ्यांची जमिनीवर बसून वाकलेली मुद्रा सुधारते, आणि मान, पाठीचा कणा आणि सांधे यांच्यावरील ताण कमी करते. मातीचा तळ घडवणारे साधन एका तळाला आकार देण्यासाठी लागणारी तीन ते पाच मिनिटे पाच ते दहा सेकंदांवर आणते. OctaSplit कटर बांबू छिन्नीने सावकाश फोडण्याऐवजी एकाच छेदात त्याच्या समान पट्ट्या करतो, आणि FormaCut करवत लहान भाग स्वच्छ आणि अधिक सुरक्षितपणे कापते."
+  },
+  "Four of the nine came from the workshop on wood carving, two from cane, bamboo and hand block printing, two from mud-based crafts and one, the [Passive Elastic Bending Belt](/projects/passive-elastic-bending-belt), from stone. The two sent to artisans are for use in their own workshops, and their feedback leads the refinement that follows. The project is active.": {
+    mr: "नऊपैकी चार प्रोटोटाइप लाकडी कोरीवकामावरील कार्यशाळेतून आले, दोन वेत, बांबू आणि हाताने ठसा छपाई यांवरील कार्यशाळेतून, दोन मातीआधारित हस्तकलांवरील कार्यशाळेतून, आणि एक, म्हणजे [वाकून काम करण्यासाठी विजेविना चालणारा लवचीक पट्टा](/projects/passive-elastic-bending-belt), दगडावरील कार्यशाळेतून. कारागिरांकडे पाठवलेले दोन प्रोटोटाइप त्यांनी आपल्या स्वतःच्या कार्यस्थळांमध्ये वापरण्यासाठी आहेत, आणि पुढे होणाऱ्या परिष्करणाची दिशा त्यांचा अभिप्राय ठरवतो. प्रकल्प चालू आहे."
+  },
+  "Many artisans work seated on the floor, bent over the piece through long tasks, and the strain falls on the lower back and the waist. The belt leaves that posture as it is. Worn with shoulder straps, it carries a band of elastic across the lower back, designed to take up part of the load as the artisan bends forward and to give it back as they straighten.": {
+    mr: "अनेक कारागीर जमिनीवर बसून, दीर्घ कामांदरम्यान कलाकृतीवर वाकून काम करतात, आणि त्याचा ताण पाठीच्या खालच्या भागावर आणि कमरेवर येतो. हा पट्टा ती मुद्रा जशी आहे तशीच राहू देतो. खांद्यांवरून घालायच्या बंदांसह परिधान केला जाणारा हा पट्टा पाठीच्या खालच्या भागावर आडवी एक लवचीक पट्टी धरून ठेवतो; कारागीर पुढे वाकताना तिने भाराचा काही भाग उचलून घ्यावा आणि कारागीर सरळ होताना तो परत द्यावा, अशी तिची रचना आहे."
+  },
+  "It came out of the fourth Toolkit Workshop, on stone crafts, and was tried there in use and in a bent working posture. It is the ninth of the Centre's [low-cost toolkit prototypes](/projects/low-cost-toolkit-prototypes). What it does for the back is still to be measured, by an ergonomic assessment and by trials with artisans at their own work. The project is active.": {
+    mr: "तो दगडी हस्तकलांवरील चौथ्या टूलकिट कार्यशाळेतून पुढे आला, आणि तेथेच प्रत्यक्ष वापरात आणि वाकून काम करण्याच्या मुद्रेत तो वापरून पाहण्यात आला. केंद्राच्या [कमी खर्चाच्या टूलकिट प्रोटोटाइपपैकी](/projects/low-cost-toolkit-prototypes) तो नववा आहे. पाठीसाठी तो काय करतो, हे अर्गोनॉमिक मूल्यमापनाने आणि कारागिरांच्या स्वतःच्या कामात त्यांच्यासोबत घेतलेल्या चाचण्यांनी अजून मोजायचे आहे. प्रकल्प चालू आहे."
+  },
+  "Most of the problems the stone carvers named came from tools not up to the stone: hand chisels that wear quickly, fine chisels that lose their edge, mallets too light and a grinder motor too weak for granite. Set A, for carving soft stone by hand, holds an eight-piece tungsten carbide chisel set, diamond needle files and a sharpening stone. Set B, for hard stone, has carbide-tipped chisels brazed rather than welded, so there is no weld to snap, and diamond blades for granite and marble. Set C adds an angle grinder, a die grinder with cooling vents and a bench grinder.": {
+    mr: "दगडावर कोरीवकाम करणाऱ्यांनी सांगितलेल्या बहुतेक समस्या दगडापुढे अपुऱ्या ठरणाऱ्या साधनांमुळे होत्या: लवकर झिजणाऱ्या हाताच्या छिन्न्या, धार जाणाऱ्या बारीक छिन्न्या, खूप हलक्या मोगऱ्या, आणि ग्रॅनाइटसाठी खूप कमकुवत असलेली ग्राइंडरची मोटर. हाताने मऊ दगड कोरण्यासाठीच्या संच A मध्ये टंगस्टन कार्बाइडच्या छिन्न्यांचा आठ नगांचा संच, डायमंड सुई-कानसी आणि धार लावण्याचा दगड आहे. कठीण दगडासाठीच्या संच B मध्ये वेल्डिंगने नव्हे तर ब्रेझिंगने जोडलेल्या कार्बाइड-टोकाच्या छिन्न्या आहेत, त्यामुळे तुटू शकेल असा वेल्डच नसतो, आणि ग्रॅनाइट व संगमरवरासाठी डायमंडची पाती आहेत. संच C मध्ये अँगल ग्राइंडर, थंड करण्यासाठी हवेची छिद्रे असलेला डाय ग्राइंडर आणि बेंच ग्राइंडर यांची भर पडते."
+  },
+  "Stone dust is one reason young people give up the craft, Draupadi Gedi, a Konark stone carver, said at the workshop. The safety kit, a respirator with goggles, impact gloves, an apron and rubber gloves, goes to every tradition. The recommendation is complete; one catalogue across all of the Centre's tool sets, and field trials, come next.": {
+    mr: "दगडाची धूळ हे तरुणांनी ही हस्तकला सोडून देण्याचे एक कारण आहे, असे कोणार्कचे दगडावरील कोरीवकाम करणाऱ्या कारागीर Draupadi Gedi यांनी कार्यशाळेत सांगितले. सुरक्षा किट, म्हणजे गॉगलसह श्वसन-मुखवटा, आघातरोधक हातमोजे, एप्रन आणि रबरी हातमोजे, प्रत्येक परंपरेसाठी आहे. शिफारस पूर्ण झाली आहे; यानंतर केंद्राच्या सर्व साधनसंचांची मिळून एकच सूची, आणि क्षेत्रीय चाचण्या होतील."
+  },
+  "Better tools and documented processes help artisans most when what they make finds buyers. This strand reads the market for all three of the Centre's verticals, Toolkits, AI-LLM and the Unified Portal, from what DCH's design workshops record and from a gallery in which every piece is for sale.": {
+    mr: "कारागीर जे घडवतात त्याला खरेदीदार मिळतात, तेव्हाच अधिक चांगली साधने आणि दस्तऐवजीकरण झालेल्या प्रक्रिया त्यांना सर्वाधिक उपयोगी पडतात. कामाचा हा भाग केंद्राच्या तिन्ही कार्यशाखांसाठी, म्हणजे टूलकिट, एआय-एलएलएम आणि एकीकृत पोर्टल यांच्यासाठी, बाजारपेठेचा वेध घेतो: विकास आयुक्त (हस्तकला) कार्यालयाच्या डिझाइन कार्यशाळांमध्ये जे नोंदवले जाते त्यावरून, आणि ज्यातील प्रत्येक कलाकृती विक्रीसाठी आहे अशा एका दालनावरून."
+  },
+  "That gallery is the [Indian Handicrafts Gallery](https://handicrafts-gallery-live.vercel.app/), a 3D haat with a hall of 50 hand block-printed textiles and 30 crafted objects. A visitor reads each piece's story and price, adds it to a cart and sends a purchase request, and a sales dashboard follows what the gallery sells. Beside it, Craft Connect on [Craft Setu](/projects/craft-setu) takes artisans' work to India Handmade and other marketplaces. The work is active and builds towards the Centre's first trend prediction tool.": {
+    mr: "ते दालन म्हणजे [भारतीय हस्तकला दालन](https://handicrafts-gallery-live.vercel.app/): हाताने ठसा छपाई केलेल्या 50 वस्त्रांचे आणि 30 हस्तनिर्मित वस्तूंचे एक सभागृह असलेला 3डी हाट. अभ्यागत प्रत्येक कलाकृतीची कथा आणि किंमत वाचतात, ती कार्टमध्ये जोडतात आणि खरेदीची विनंती पाठवतात, आणि दालन काय विकते याचा मागोवा एक विक्री डॅशबोर्ड घेतो. त्याच्या जोडीला, [Craft Setu](/projects/craft-setu) वरील Craft Connect कारागिरांचे काम India Handmade आणि इतर बाजारपेठांपर्यंत पोहोचवते. हे काम चालू आहे, आणि केंद्राच्या पहिल्या कल-अंदाज साधनाच्या दिशेने पुढे जात आहे."
+  },
+  "Much of what a carver knows, how to choose the stone, control a tool and time each stage, is rarely written down. Each document follows one tradition from the block to the finished piece. Agra's records design transfer, motif engraving, inlay placement, fixing and finishing. Mysuru's runs from design marking and rough carving to form refinement and sculptural detail. Odisha's follows three artisans carving a Buddha head, a seated Ganesha and a four-armed Narayana in five stages. Mahabalipuram's follows a sculpture of Murugan from preparing the stone and marking its proportions to chiselling, machine refinement and the final detail, and Varanasi's records the undercut elephant, a smaller elephant carved inside a lattice from a single block of soft stone.": {
+    mr: "दगड कसा निवडावा, साधनावर नियंत्रण कसे ठेवावे आणि प्रत्येक टप्प्याची वेळ कशी साधावी, असे कोरीवकाम करणाऱ्याला जे माहीत असते त्यापैकी बरेचसे क्वचितच लिहून ठेवलेले असते. प्रत्येक दस्तऐवज एका परंपरेचा दगडी ठोकळ्यापासून तयार कलाकृतीपर्यंत मागोवा घेतो. आग्रा येथील परंपरेच्या दस्तऐवजात डिझाइनचे हस्तांतरण, आकृतिबंधांचे कोरीवकाम, जडावाचे तुकडे बसवणे, ते पक्के करणे आणि अंतिम सफाई यांची नोंद आहे. म्हैसूरचा दस्तऐवज डिझाइनचे अंकन आणि ढोबळ कोरीवकाम यांपासून आकाराचे परिष्करण आणि शिल्पातील बारकावे यांपर्यंत जातो. ओडिशाचा दस्तऐवज बुद्धाचे मस्तक, बसलेला गणेश आणि चतुर्भुज नारायण पाच टप्प्यांत कोरणाऱ्या तीन कारागिरांचा मागोवा घेतो. महाबलिपुरमचा दस्तऐवज मुरुगनच्या एका शिल्पाचा मागोवा घेतो, दगडाची तयारी आणि त्याच्या प्रमाणांचे अंकन यांपासून छिन्नीकाम, यंत्राने परिष्करण आणि अंतिम बारकावे यांपर्यंत; आणि वाराणसीच्या दस्तऐवजात सर्व बाजूंनी मोकळा असा हत्ती, म्हणजे मऊ दगडाच्या एकाच ठोकळ्यातून जाळीच्या आत कोरलेला एक लहान हत्ती, याची नोंद आहे."
+  },
+  "The five documents are complete. The workshop's records in the [Field Repository](/projects/field-repository) now hold more than 1,700 photographs, 600 videos and 160 audio recordings, and the Centre's [account of the workshop](/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions) is in the Newsroom.": {
+    mr: "हे पाचही दस्तऐवज पूर्ण झाले आहेत. [क्षेत्रीय अभिलेख भांडारातील](/projects/field-repository) कार्यशाळेच्या नोंदींमध्ये आता 1,700 हून अधिक छायाचित्रे, 600 व्हिडिओ आणि 160 ध्वनिमुद्रणे आहेत, आणि केंद्राने लिहिलेला [कार्यशाळेचा वृत्तांत](/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions) ‘बातम्या’ विभागात आहे."
+  },
+  "Shilpa Sangraha is where the Centre's field documentation lives. Researchers record artisans, crafts, workshops, products, tools and processes, each linked to the others as it is saved, and run structured interviews that are transcribed and translated into English. Crafts are filed under the Ministry of Textiles' master list of nine categories.": {
+    mr: "Shilpa Sangraha हे केंद्राच्या क्षेत्रीय दस्तऐवजीकरणाचे स्थान आहे. संशोधक कारागीर, हस्तकला, कार्यशाळा, उत्पादने, साधने आणि प्रक्रिया यांची नोंद करतात, आणि प्रत्येक नोंद जतन होतानाच इतर नोंदींशी जोडली जाते; ते संरचित मुलाखतीही घेतात, ज्यांचे प्रतिलेखन करून इंग्रजीत अनुवाद केला जातो. हस्तकलांचे वर्गीकरण वस्त्रोद्योग मंत्रालयाच्या नऊ प्रवर्गांच्या मुख्य सूचीनुसार केले जाते."
+  },
+  "It runs on the web and on an Android app that keeps working in a village with no signal, and it holds the records of every Toolkit Workshop. Work moves up a six-tier review ladder, each tier checking the one below, and the archive can be exported as a research-ready dataset. The repository is active; its front page, [field-repository.vercel.app](https://field-repository.vercel.app/), shows how it works, and the records sit behind a sign-in.": {
+    mr: "ते वेबवर आणि अशा एका अँड्रॉइड अॅपवर चालते, जे सिग्नल नसलेल्या गावातही काम करत राहते, आणि त्यात प्रत्येक टूलकिट कार्यशाळेच्या नोंदी आहेत. काम सहा स्तरांच्या पुनरावलोकन-शिडीवरून वर जाते, ज्यात प्रत्येक स्तर त्याच्या खालचा स्तर तपासतो, आणि संग्रह संशोधनासाठी तयार डेटासेट म्हणून निर्यात करता येतो. हे भांडार चालू आहे; त्याचे मुख्यपृष्ठ, [field-repository.vercel.app](https://field-repository.vercel.app/), ते कसे काम करते हे दाखवते, आणि नोंदी साइन इन केल्यानंतरच पाहता येतात."
+  },
+  "Shilpa Sutra, the Design Prototype Workshop app, is the Ministry of Textiles' record of a craft design and prototype workshop. A designer captures each of the workshop's 22 stages on a phone or in the browser, at the Basic, Standard or Advanced tier: photographs, costings and interviews, which are transcribed and translated into English.": {
+    mr: "डिझाइन प्रोटोटाइप कार्यशाळा अॅप असलेले Shilpa Sutra म्हणजे हस्तकला डिझाइन आणि प्रोटोटाइप कार्यशाळेची वस्त्रोद्योग मंत्रालयाची नोंद. डिझाइनर कार्यशाळेच्या 22 टप्प्यांपैकी प्रत्येक टप्प्याची नोंद फोनवर किंवा ब्राउझरमध्ये, मूलभूत, मानक किंवा प्रगत स्तरावर करतात: छायाचित्रे, खर्चाचे हिशेब आणि मुलाखती, ज्यांचे प्रतिलेखन करून इंग्रजीत अनुवाद केला जातो."
+  },
+  "The workshop ends with a finished Word or PDF report, which the phone can write even with no signal. For the Office of the Development Commissioner (Handicrafts) it also keeps sanction orders, the annual plan and inspections. The repository is ready and awaits the onboarding of DCH's designers; its front page is [designer-repository.vercel.app](https://designer-repository.vercel.app/).": {
+    mr: "कार्यशाळेच्या शेवटी वर्ड किंवा पीडीएफ स्वरूपातील तयार अहवाल मिळतो, जो सिग्नल नसतानाही फोन लिहू शकतो. विकास आयुक्त (हस्तकला) कार्यालयासाठी ते मंजुरी आदेश, वार्षिक योजना आणि तपासण्या यांच्याही नोंदी ठेवते. भांडार तयार आहे आणि याच कार्यालयाच्या डिझाइनरांना त्यावर सामावून घेण्याची प्रतीक्षा करत आहे; त्याचे मुख्यपृष्ठ [designer-repository.vercel.app](https://designer-repository.vercel.app/) आहे."
+  },
+  "Much of what is known about India's crafts sits in reports and surveys that are hard to search: DCH design and technology workshop reports, designer documentation and market surveys. QalaConnect reads them, finds the passages that bear on a question and answers from those passages, a method called retrieval-augmented generation, with the pictures from the source pages beside the answer.": {
+    mr: "भारताच्या हस्तकलांविषयी जे ज्ञात आहे, त्यापैकी बरेचसे शोधायला कठीण अशा अहवालांमध्ये आणि सर्वेक्षणांमध्ये पडून आहे: विकास आयुक्त (हस्तकला) कार्यालयाचे डिझाइन आणि तंत्रज्ञान कार्यशाळांचे अहवाल, डिझाइनरांचे दस्तऐवजीकरण आणि बाजारपेठ सर्वेक्षणे. QalaConnect ते वाचते, एखाद्या प्रश्नाशी संबंधित उतारे शोधते आणि त्याच उताऱ्यांवरून उत्तर देते, या पद्धतीला रिट्रीव्हल-ऑगमेंटेड जनरेशन म्हणतात, आणि उत्तराशेजारी स्रोत पानांवरील चित्रेही दाखवते."
+  },
+  "Its library covers crafts such as hand knitting, Aipan, Moonj grass, woollen carpets, Madhubani, Phulkari, Sujani, Zari and Sholapith. The live prototype is at [qalaconnect.pages.dev](https://qalaconnect.pages.dev/), with document upload switched off. A faster server, a release on Craft Setu and searchable DCH books are the next steps. The project is active.": {
+    mr: "त्याच्या ग्रंथालयात सुयांनी हाताने केले जाणारे विणकाम, ऐपण, मुंज गवत, लोकरीचे गालिचे, मधुबनी, फुलकरी, सुजनी, जरीकाम आणि शोलापिथ यांसारख्या हस्तकलांचा समावेश आहे. कार्यरत प्रोटोटाइप [qalaconnect.pages.dev](https://qalaconnect.pages.dev/) येथे आहे; त्यात दस्तऐवज अपलोड करण्याची सुविधा बंद ठेवली आहे. अधिक वेगवान सर्व्हर, Craft Setu वर प्रकाशन आणि विकास आयुक्त (हस्तकला) कार्यालयाची शोधता येणारी पुस्तके हे पुढचे टप्पे आहेत. प्रकल्प चालू आहे."
+  },
+  "The Centre's field records hold thousands of photographs, but a photograph shows a piece from one side. A 3D scan shows every side, but it needs the object itself, the equipment and the time. img2mesh starts from an image instead and builds a three-dimensional model of the object in it, one that can be turned, examined and looked at from any side, as the works in the Centre's [virtual galleries](/projects/virtual-galleries) can.": {
+    mr: "केंद्राच्या क्षेत्रीय अभिलेखांमध्ये हजारो छायाचित्रे आहेत, पण छायाचित्र एखादी कलाकृती एकाच बाजूने दाखवते. 3डी स्कॅन प्रत्येक बाजू दाखवतो, पण त्यासाठी स्वतः ती वस्तू, उपकरणे आणि वेळ आवश्यक असतात. img2mesh त्याऐवजी एका चित्रापासून सुरुवात करते आणि त्यातील वस्तूचे त्रिमितीय मॉडेल तयार करते, असे मॉडेल जे फिरवता येते, तपासता येते आणि कोणत्याही बाजूने पाहता येते, जसे केंद्राच्या [आभासी दालनांमधील](/projects/virtual-galleries) कलाकृती पाहता येतात."
+  },
+  "Its first-phase prototype runs on a lab machine, and a [demo video](https://youtu.be/ofGqQMGI5eI) shows it at work. The project is active.": {
+    mr: "त्याचा पहिल्या टप्प्यातील प्रोटोटाइप प्रयोगशाळेतील एका संगणकावर चालतो, आणि एक [डेमो व्हिडिओ](https://youtu.be/ofGqQMGI5eI) त्याचे काम दाखवतो. प्रकल्प चालू आहे."
+  },
+  "Craft Setu is the Unified Portal of the Centre's work for the Office of the Development Commissioner (Handicrafts): one place where documented craft knowledge meets the artisans, designers, agencies and buyers it serves. Each workshop craft has a page with its process step by step, the tools in use and those recommended, its history and photographs, in eight languages.": {
+    mr: "Craft Setu हे विकास आयुक्त (हस्तकला) कार्यालयासाठी केंद्र करत असलेल्या कामाचे एकीकृत पोर्टल आहे: असे एक ठिकाण, जिथे दस्तऐवजीकरण झालेले हस्तकला ज्ञान ज्यांच्यासाठी आहे त्या कारागीर, डिझाइनर, एजन्सी आणि खरेदीदार यांना भेटते. कार्यशाळांमधील प्रत्येक हस्तकलेचे एक पान आहे, ज्यावर तिची टप्प्याटप्प्याने प्रक्रिया, वापरात असलेली आणि शिफारस केलेली साधने, तिचा इतिहास आणि छायाचित्रे आठ भाषांमध्ये आहेत."
+  },
+  "Each gallery is a 3D space that opens in an ordinary browser, with nothing to install, so a craft and its objects can be visited from anywhere. The [Hand Block Printing gallery](https://hand-block-museum.vercel.app/) hangs printed textiles with their makers and captions beside open-access textiles from museum collections, and lets a visitor print their own cloth. The [Clay Traditions pavilion](https://clay-traditions.vercel.app/) gives Bankura terracotta, the votive plaques of Molela and Longpi black pottery a gallery each, under a terracotta dome 32 metres across. The [3D Heritage Gallery](https://virtual-studio-gules.vercel.app/) sets fifteen temple sculptures in a courtyard, to turn and inspect with an audio guide.": {
+    mr: "प्रत्येक दालन म्हणजे सामान्य ब्राउझरमध्ये उघडणारी एक 3डी जागा; काहीही इन्स्टॉल करावे लागत नाही, त्यामुळे एखादी हस्तकला आणि तिच्या वस्तू कुठूनही पाहता येतात. [हाताने ठसा छपाई दालन](https://hand-block-museum.vercel.app/) छापलेली वस्त्रे त्यांच्या कारागिरांच्या नावांसह आणि माहितीफलकांसह, संग्रहालयांच्या संकलनांतील मुक्त प्रवेश वस्त्रांच्या शेजारी टांगून मांडते, आणि अभ्यागताला स्वतःचे कापड छापू देते. [मातीच्या परंपरांचा मंडप](https://clay-traditions.vercel.app/) 32 मीटर व्यासाच्या टेराकोटा घुमटाखाली बांकुराचे टेराकोटा, मोलेलाचे नवसाचे फलक आणि लोंगपीची काळी मातीची भांडी यांना प्रत्येकी एक दालन देतो. [3डी वारसा दालन](https://virtual-studio-gules.vercel.app/) मंदिरांतील पंधरा शिल्पे एका प्रांगणात मांडते; ती श्राव्य मार्गदर्शकासह फिरवून निरखून पाहता येतात."
+  },
+  "Kala Vigyan, built by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, is a research platform on Indian crafts and the science behind them. Each craft reads as a monograph of cited facts, from its materials, process stages and the chemistry at each stage to its places, people and pictures. A reader can also ask a question, in English or one of twelve Indian languages and at basic, detailed or expert depth, and every sentence of the answer carries its source.": {
+    mr: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ने उभारलेले Kala Vigyan हे भारतीय हस्तकला आणि त्यांमागील विज्ञान यांच्यावरील संशोधन व्यासपीठ आहे. प्रत्येक हस्तकला संदर्भासह दिलेल्या तथ्यांच्या प्रबंधासारखी वाचता येते: तिचे साहित्य, प्रक्रियेचे टप्पे आणि प्रत्येक टप्प्यातील रसायनशास्त्र यांपासून तिची ठिकाणे, व्यक्ती आणि चित्रे यांपर्यंत. वाचक इंग्रजीत किंवा बारा भारतीय भाषांपैकी एखाद्या भाषेत, मूलभूत, सविस्तर किंवा तज्ज्ञ पातळीवर प्रश्नही विचारू शकतात, आणि उत्तरातील प्रत्येक वाक्यासोबत त्याचा स्रोत असतो."
+  },
+  "Contributors add knowledge through Kala Vigyan's own connector, and every quote is checked against its source before it is kept; artisans' voices from the [Field Repository](/projects/field-repository) appear only with their consent. Reading is open to all at [kalavigyan.vercel.app](https://kalavigyan.vercel.app/), and asking needs a sign-in. The platform is live and active.": {
+    mr: "योगदानकर्ते Kala Vigyan च्या स्वतःच्या कनेक्टरमधून ज्ञानाची भर घालतात, आणि प्रत्येक उद्धरण ठेवण्यापूर्वी त्याच्या स्रोताशी पडताळले जाते; [क्षेत्रीय अभिलेख भांडारातील](/projects/field-repository) कारागिरांचे आवाज केवळ त्यांच्या संमतीनेच समाविष्ट होतात. [kalavigyan.vercel.app](https://kalavigyan.vercel.app/) येथे वाचन सर्वांसाठी खुले आहे, आणि प्रश्न विचारण्यासाठी साइन इन करावे लागते. हे व्यासपीठ कार्यरत असून चालू आहे."
+  },
+  "A border of Bishnupur temple tiles or an Odia Pattachitra frame repeats its motifs around the frame and has to turn each corner without a break. BorderGen learned those shapes from nine traced terracotta tiles and 26 traced Pattachitra frame crops, describing each stroke by its Fourier shape code, and builds the continuity at the corners in by design. In tests, 40 random Pattachitra frames joined with no loose stroke ends among 22,484 checked.": {
+    mr: "बिष्णुपूरच्या मंदिरांवरील फरशांची किनार किंवा ओडिया पट्टचित्राची चौकट आपले आकृतिबंध चौकटीभोवती पुनःपुन्हा मांडते, आणि तिला प्रत्येक कोपरा खंड न पडता वळवावा लागतो. BorderGen ने हे आकार टेराकोटाच्या नऊ गिरवलेल्या फरशांवरून आणि पट्टचित्र चौकटींच्या 26 गिरवलेल्या, कापून घेतलेल्या भागांवरून शिकून घेतले, प्रत्येक रेषेचे वर्णन तिच्या फूरिये आकार-संकेताने करून, आणि ते कोपऱ्यांवरील सलगता रचनेतच अंतर्भूत करते. चाचण्यांमध्ये यादृच्छिकपणे घेतलेल्या 40 पट्टचित्र चौकटी जोडल्या गेल्या, आणि तपासलेल्या 22,484 पैकी एकाही रेषेचे टोक सुटे राहिले नाही."
+  },
+  "A user can mirror the pattern, add corner tiles and vary every repeat before downloading the border. The alpha demo is online at [bordergen-demo.onrender.com](https://bordergen-demo.onrender.com/); a larger corpus and a faster demo come next. The project is active.": {
+    mr: "किनार डाउनलोड करण्यापूर्वी वापरकर्त्याला नक्षी आरशासारखी उलटवता येते, कोपऱ्यांच्या फरशा जोडता येतात आणि प्रत्येक पुनरावृत्तीत बदल करता येतो. अल्फा डेमो [bordergen-demo.onrender.com](https://bordergen-demo.onrender.com/) येथे ऑनलाइन उपलब्ध आहे; यानंतर अधिक मोठे संकलन आणि अधिक वेगवान डेमो येतील. प्रकल्प चालू आहे."
+  },
+  "The generator paints a written prompt as a Kangra or a Mughal miniature. It is built on the FLUX.1-dev image model, fine-tuned with two LoRAs, small add-ons that teach it the Kangra and the Mughal style. A prompt need not name its style: the generator adds it, because without it the fine-tuned models barely change the image. A painting usually takes 10 to 15 seconds.": {
+    mr: "हा जनरेटर लिहिलेला प्रॉम्प्ट कांगडा किंवा मुघल लघुचित्राच्या रूपात रंगवतो. तो FLUX.1-dev या चित्र-मॉडेलवर आधारित आहे, ज्याचे दोन LoRA वापरून फाइन-ट्यूनिंग केले आहे; हे लहान जोड-घटक त्याला कांगडा आणि मुघल शैली शिकवतात. प्रॉम्प्टमध्ये शैलीचे नाव असणे आवश्यक नाही: जनरेटर ते स्वतः जोडतो, कारण ते नसेल तर फाइन-ट्यून केलेली मॉडेल चित्रात जवळजवळ काहीच बदल करत नाहीत. एक चित्र तयार होण्यास साधारणपणे 10 ते 15 सेकंद लागतात."
+  },
+  "Paintings it has made include a shepherd boy resting under a tree with his flock on a Himalayan hillside, in the Kangra style, and a royal hunting party on horseback in a forest, in the Mughal. The project is live and active, a study of how far a model can learn the style of a painting tradition.": {
+    mr: "त्याने तयार केलेल्या चित्रांमध्ये कांगडा शैलीतील, हिमालयातील एका डोंगरउतारावर आपल्या कळपासह झाडाखाली विश्रांती घेणारा एक मेंढपाळ मुलगा, आणि मुघल शैलीतील, जंगलात घोड्यांवर स्वार असलेला राजेशाही शिकारीचा ताफा यांचा समावेश आहे. प्रकल्प कार्यरत असून चालू आहे; एखादे मॉडेल एखाद्या चित्रकला परंपरेची शैली किती प्रमाणात शिकू शकते, याचा हा अभ्यास आहे."
+  },
+  "An image of a craft can be judged only once its art form is known, and naming the art form is the classifier's work. It is built to learn incrementally, taking on a new art form without being trained again from the start, so the forms it knows can grow one at a time.": {
+    mr: "एखाद्या हस्तकलेच्या चित्राचे मूल्यमापन त्याचा कलाप्रकार माहीत झाल्यावरच करता येते, आणि कलाप्रकार ओळखून त्याचे नाव सांगणे हे वर्गीकारकाचे काम आहे. तो टप्प्याटप्प्याने शिकेल अशा रीतीने तयार केला आहे: सुरुवातीपासून पुन्हा प्रशिक्षण न घेता तो नवा कलाप्रकार आत्मसात करतो, त्यामुळे त्याला माहीत असलेले कलाप्रकार एकेक करून वाढू शकतात."
+  },
+  "It belongs to the Centre's validation work, beside the Style Workbench, a validator for Pattachitra now in its third version, and the image validator still being built. That work is to close its first year with five art forms and a consolidation report. A [demo video](https://youtu.be/u4Qz6Jqdy24) shows the classifier at work. The project is active.": {
+    mr: "तो केंद्राच्या प्रमाणीकरणाच्या कामाचा भाग आहे; त्याच्या जोडीला स्टाइल वर्कबेंच, म्हणजे पट्टचित्रासाठीचे, आता तिसऱ्या आवृत्तीत असलेले प्रमाणीकरण साधन, आणि अजून तयार होत असलेले चित्र प्रमाणीकरण साधन आहेत. या कामाचे पहिले वर्ष पाच कलाप्रकार आणि एका एकत्रीकरण अहवालासह पूर्ण व्हायचे आहे. एक [डेमो व्हिडिओ](https://youtu.be/u4Qz6Jqdy24) वर्गीकारकाचे काम दाखवतो. प्रकल्प चालू आहे."
+  },
+  "Shristi O Anusandhan: 3rd Toolkit Workshop on Mud-Based Craft Traditions": {
+    mr: "सृष्टी ओ अनुसंधान: मातीआधारित हस्तकला परंपरांवरील 3 री टूलकिट कार्यशाळा"
+  },
+  "**Shristi O Anusandhan: 3rd Toolkit Workshop on Mud-Based Craft Traditions**": {
+    mr: "**सृष्टी ओ अनुसंधान: मातीआधारित हस्तकला परंपरांवरील 3 री टूलकिट कार्यशाळा**"
+  },
+  "The **Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur**, an initiative of the **Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India**, is organising the **3rd Toolkit Workshop under Shristi O Anusandhan**, dedicated to **Mud-Based Craft Traditions of India**, from **14th to 23rd September 2026**.": {
+    mr: "**विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार** यांचा उपक्रम असलेले **Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर** हे **14 ते 23 सप्टेंबर 2026** या कालावधीत **भारतातील मातीआधारित हस्तकला परंपरांना** समर्पित **सृष्टी ओ अनुसंधान अंतर्गत 3 री टूलकिट कार्यशाळा** आयोजित करत आहे."
+  },
+  "The workshop will be hosted at the **Rajendra Mishra School of Engineering Entrepreneurship & CoE at ABIF Building, IIT Kharagpur** and will bring together artisans, researchers, designers, academicians and other stakeholders to explore the rich material, technical, cultural and scientific knowledge embedded within India’s mud-based craft traditions.": {
+    mr: "ही कार्यशाळा **Rajendra Mishra School of Engineering Entrepreneurship आणि सीओई, एबीआयएफ इमारत, आयआयटी खरगपूर** येथे होईल, आणि भारताच्या मातीआधारित हस्तकला परंपरांमध्ये अंतर्भूत असलेल्या समृद्ध साहित्यविषयक, तांत्रिक, सांस्कृतिक आणि वैज्ञानिक ज्ञानाचा शोध घेण्यासाठी ती कारागीर, संशोधक, डिझाइनर, शिक्षणतज्ज्ञ आणि इतर संबंधित घटकांना एकत्र आणेल."
+  },
+  "As part of the Centre’s ongoing efforts towards the **documentation and development of a unified AI-enabled craft ecosystem**, the workshop will focus on understanding craft materials, tools, processes, techniques and practitioner knowledge through direct engagement and interdisciplinary inquiry. Particular emphasis will be placed on exploring the **science behind craft**—including material behaviour, traditional techniques, process dependencies and the experiential knowledge developed by artisans over generations.": {
+    mr: "**एकीकृत एआय-सक्षम हस्तकला परिसंस्थेचे दस्तऐवजीकरण आणि विकास** यांच्या दिशेने केंद्र करत असलेल्या सातत्यपूर्ण प्रयत्नांचा भाग म्हणून, ही कार्यशाळा प्रत्यक्ष सहभाग आणि आंतरविद्याशाखीय शोध यांच्या माध्यमातून हस्तकलेचे साहित्य, साधने, प्रक्रिया, तंत्रे आणि व्यवसायींचे ज्ञान समजून घेण्यावर लक्ष केंद्रित करेल. **हस्तकलेमागील विज्ञान** जाणून घेण्यावर विशेष भर दिला जाईल—त्यात साहित्याचे वर्तन, पारंपरिक तंत्रे, प्रक्रियांमधील परस्परावलंबन आणि कारागिरांनी पिढ्यानपिढ्या विकसित केलेले अनुभवजन्य ज्ञान यांचा समावेश आहे."
+  },
+  "The workshop will provide a platform for **knowledge exchange, hands-on learning, systematic documentation and interdisciplinary collaboration**, while contributing to the preservation and contemporary understanding of India’s diverse craft heritage.": {
+    mr: "ही कार्यशाळा **ज्ञानाची देवाणघेवाण, प्रत्यक्ष कृतीतून शिक्षण, पद्धतशीर दस्तऐवजीकरण आणि आंतरविद्याशाखीय सहयोग** यांसाठी व्यासपीठ उपलब्ध करून देईल, आणि त्याच वेळी भारताच्या वैविध्यपूर्ण हस्तकला वारशाच्या जतनाला आणि त्याच्या समकालीन आकलनाला हातभार लावेल."
+  },
+  "**Dates:** 14th–23rd September 2026<br>**Venue:** Rajendra Mishra School of Engineering Entrepreneurship & CoE at ABIF Building, IIT Kharagpur<br>**Theme:** Mud-Based Craft Traditions<br>**Organised by:** Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur<br>**An Initiative of:** Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India": {
+    mr: "**तारखा:** 14–23 सप्टेंबर 2026<br>**स्थळ:** Rajendra Mishra School of Engineering Entrepreneurship आणि सीओई, एबीआयएफ इमारत, आयआयटी खरगपूर<br>**संकल्पना:** मातीआधारित हस्तकला परंपरा<br>**आयोजक:** Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर<br>**उपक्रम:** विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार"
+  },
+  "The workshop has since taken place. [Read the report](/news/the-3rd-toolkit-workshop-documented-five-mud-based-craft-traditions).": {
+    mr: "त्यानंतर ही कार्यशाळा पार पडली आहे. [वृत्तांत वाचा](/news/the-3rd-toolkit-workshop-documented-five-mud-based-craft-traditions)."
+  },
+  "The 1st Toolkit Workshop documented six wood carving traditions": {
+    mr: "1 ल्या टूलकिट कार्यशाळेत लाकडी कोरीवकामाच्या सहा परंपरांचे दस्तऐवजीकरण"
+  },
+  "From 25 March to 2 April 2026, fourteen artisans of six wood carving traditions worked at IIT Kharagpur while the Centre recorded their tools, materials and processes. This is what the record now holds.": {
+    mr: "25 मार्च ते 2 एप्रिल 2026 या कालावधीत लाकडी कोरीवकामाच्या सहा परंपरांमधील चौदा कारागिरांनी आयआयटी खरगपूर येथे काम केले, आणि त्याच वेळी केंद्राने त्यांची साधने, साहित्य आणि प्रक्रिया यांची नोंद केली. या नोंदीत आता काय आहे, ते येथे दिले आहे."
+  },
+  "The first Toolkit Workshop of Shristi O Anusandhan, on the wood carving traditions of India, was held at IIT Kharagpur from 25 March to 2 April 2026. It was organised by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, and sponsored by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India.": {
+    mr: "भारतातील लाकडी कोरीवकाम परंपरांवरील, सृष्टी ओ अनुसंधानमधील पहिली टूलकिट कार्यशाळा 25 मार्च ते 2 एप्रिल 2026 या कालावधीत आयआयटी खरगपूर येथे झाली. Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर यांनी तिचे आयोजन केले होते, आणि विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांनी ती प्रायोजित केली होती."
+  },
+  "The artisans": {
+    mr: "कारागीर"
+  },
+  "Fourteen artisans of six traditions took part:": {
+    mr: "सहा परंपरांमधील चौदा कारागीर सहभागी झाले:"
+  },
+  "Khatamband, the geometric wooden ceilings of Srinagar, Jammu and Kashmir: Dildar Ahmad Najar, Umar Fayaz Shah and Umer Rasheed Sofi;": {
+    mr: "खतमबंद, श्रीनगर, जम्मू व काश्मीर येथील भौमितिक लाकडी छते: Dildar Ahmad Najar, Umar Fayaz Shah आणि Umer Rasheed Sofi;"
+  },
+  "Kallakurichi wood carving, from Kallakurichi in Tamil Nadu: R Sakthivel, Rajkumar M and Suriyaprakash B;": {
+    mr: "कल्लाकुरिचीचे लाकडी कोरीवकाम, तामिळनाडूतील कल्लाकुरिची येथील: R Sakthivel, Rajkumar M आणि Suriyaprakash B;"
+  },
+  "Udayagiri wooden cutlery, from SPSR Nellore in Andhra Pradesh: Shaik Aliya, Shaik Ghousiya Begum and Shaik Rahimummisa;": {
+    mr: "उदयगिरीची लाकडी कटलरी, आंध्र प्रदेशातील एसपीएसआर नेल्लोर येथील: Shaik Aliya, Shaik Ghousiya Begum आणि Shaik Rahimummisa;"
+  },
+  "Delhi wood carving: Bidyut Bhaskar, of Delhi;": {
+    mr: "दिल्लीचे लाकडी कोरीवकाम: दिल्ली येथील Bidyut Bhaskar;"
+  },
+  "Odisha wood carving: Pradyumna Moharana of Cuttack and Ashok Kumar Mohapatra of Puri;": {
+    mr: "ओडिशाचे लाकडी कोरीवकाम: कटक येथील Pradyumna Moharana आणि पुरी येथील Ashok Kumar Mohapatra;"
+  },
+  "bamboo root carving, from West Tripura: Arjun Das and Kartik Shil.": {
+    mr: "बांबूच्या मुळांवरील कोरीवकाम, पश्चिम त्रिपुरा येथील: Arjun Das आणि Kartik Shil."
+  },
+  "Through live demonstrations, structured interviews, process mapping, photography and video, the Centre documented each tradition’s tools, raw materials and stages of production, and assessed the traditional toolkits for ergonomics and function. The last three evenings were a public exhibition of the artisans’ finished work.": {
+    mr: "प्रत्यक्ष प्रात्यक्षिके, संरचित मुलाखती, प्रक्रियांचे आरेखन, छायाचित्रण आणि व्हिडिओ यांच्या माध्यमातून केंद्राने प्रत्येक परंपरेची साधने, कच्चा माल आणि उत्पादनाचे टप्पे यांचे दस्तऐवजीकरण केले, आणि अर्गोनॉमिक्स आणि कार्य या दृष्टींनी पारंपरिक टूलकिटचे मूल्यमापन केले. शेवटच्या तीन संध्याकाळी कारागिरांच्या तयार कलाकृतींचे सार्वजनिक प्रदर्शन भरले होते."
+  },
+  "What the record holds": {
+    mr: "नोंदीत काय आहे"
+  },
+  "The workshop’s records are kept in the Centre’s Field Repository. As of December 2026 they hold:": {
+    mr: "कार्यशाळेच्या नोंदी केंद्राच्या क्षेत्रीय अभिलेख भांडारात ठेवलेल्या आहेत. डिसेंबर 2026 पर्यंत त्यांत हे आहे:"
+  },
+  "131 documented tools;": {
+    mr: "दस्तऐवजीकरण झालेली 131 साधने;"
+  },
+  "77 documented objects, from finished pieces to samples and components;": {
+    mr: "दस्तऐवजीकरण झालेल्या 77 वस्तू, तयार कलाकृतींपासून नमुने आणि सुट्या भागांपर्यंत;"
+  },
+  "six step-by-step process records, one for each tradition: Bidyut Bhaskar carving a decorated elephant figure, Dildar Ahmad Najar making a Khatamband ceiling panel, Pradyumna Moharana carving a Ganesha idol, Suriyaprakash B carving a murti, Kartik Shil carving a bamboo root figure, and Shaik Aliya making a carved spoon with nakshi openwork;": {
+    mr: "टप्प्याटप्प्याने केलेल्या प्रक्रियेच्या सहा नोंदी, प्रत्येक परंपरेसाठी एक: Bidyut Bhaskar सजावट केलेली हत्तीची आकृती कोरताना, Dildar Ahmad Najar खतमबंद छताचा एक फलक बनवताना, Pradyumna Moharana गणेशाची मूर्ती कोरताना, Suriyaprakash B एक मूर्ती कोरताना, Kartik Shil बांबूच्या मुळाची एक आकृती कोरताना, आणि Shaik Aliya नक्षी जाळीकाम असलेला कोरीव चमचा बनवताना;"
+  },
+  "273 photographs and 58 documents.": {
+    mr: "273 छायाचित्रे आणि 58 दस्तऐवज."
+  },
+  "The workshop also set the documentation method that the workshops after it have followed.": {
+    mr: "या कार्यशाळेने दस्तऐवजीकरणाची अशी पद्धतही निश्चित केली, जी तिच्यानंतरच्या कार्यशाळांनी अनुसरली आहे."
+  },
+  "The [event page](/events/the-first-craft-toolkit-workshop-on-wood-carving-traditions-of-india) gives a full account of the nine days. The [workshop report](/publications/the-first-craft-toolkit-workshop-srishti-o-anusandhan) is on the Publications page, and the Gallery holds its [photographs](/gallery/the-first-craft-toolkit-workshop-srishti-o-anusandhan) and a [film](/gallery/first-workshop-shrishti-o-anusandhan).": {
+    mr: "[कार्यक्रमाच्या पानावर](/events/the-first-craft-toolkit-workshop-on-wood-carving-traditions-of-india) त्या नऊ दिवसांचा संपूर्ण वृत्तांत आहे. [कार्यशाळेचा अहवाल](/publications/the-first-craft-toolkit-workshop-srishti-o-anusandhan) ‘प्रकाशने’ पानावर आहे, आणि ‘दालन’ विभागात तिची [छायाचित्रे](/gallery/the-first-craft-toolkit-workshop-srishti-o-anusandhan) आणि एक [चित्रफीत](/gallery/first-workshop-shrishti-o-anusandhan) आहेत."
+  },
+  "The 2nd Toolkit Workshop documented cane, bamboo and hand block printing": {
+    mr: "2 ऱ्या टूलकिट कार्यशाळेत वेत, बांबू आणि हाताने ठसा छपाई यांचे दस्तऐवजीकरण"
+  },
+  "Sixteen artisans of cane, bamboo and hand block printing traditions spent 17 to 27 June 2026 at IIT Kharagpur, and the Centre recorded 36 interview sessions with them.": {
+    mr: "वेत, बांबू आणि हाताने ठसा छपाई या परंपरांमधील सोळा कारागिरांनी 17 ते 27 जून 2026 हा कालावधी आयआयटी खरगपूर येथे घालवला, आणि केंद्राने त्यांच्यासोबतची मुलाखतींची 36 सत्रे रेकॉर्ड केली."
+  },
+  "The second Toolkit Workshop of Shristi O Anusandhan, on cane and bamboo craft and hand block printing, was held from 17 to 27 June 2026 in the ABIF Building, IIT Kharagpur, where the Centre is based. It was organised by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, in collaboration with the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India.": {
+    mr: "वेत आणि बांबू हस्तकला आणि हाताने ठसा छपाई यांवरील, सृष्टी ओ अनुसंधानमधील दुसरी टूलकिट कार्यशाळा 17 ते 27 जून 2026 या कालावधीत, केंद्र जिथे आहे त्या एबीआयएफ इमारतीत, आयआयटी खरगपूर येथे झाली. Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर यांनी विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या सहयोगाने तिचे आयोजन केले होते."
+  },
+  "Sixteen artisans came from six states:": {
+    mr: "सहा राज्यांतून सोळा कारागीर आले:"
+  },
+  "Dabu hand block printing: Om Prakash Chhipa of Chittorgarh and Ramjan of Balotra, Rajasthan;": {
+    mr: "दाबू हाताने ठसा छपाई: चित्तोडगढ येथील Om Prakash Chhipa आणि बालोतरा, राजस्थान येथील Ramjan;"
+  },
+  "Bagru hand block printing: Giriraj Prasad Chhipa and Sanjay Chhipa, of Jaipur, Rajasthan;": {
+    mr: "बगरू हाताने ठसा छपाई: जयपूर, राजस्थान येथील Giriraj Prasad Chhipa आणि Sanjay Chhipa;"
+  },
+  "Sanganeri hand block printing: Madan Mohan Choudhry, of Jaipur;": {
+    mr: "सांगानेरी हाताने ठसा छपाई: जयपूर येथील Madan Mohan Choudhry;"
+  },
+  "Kutch Ajrakh: Khatri Ibrahim Isha, of Kachchh, Gujarat;": {
+    mr: "कच्छचे अजरख: कच्छ, गुजरात येथील Khatri Ibrahim Isha;"
+  },
+  "Machilipatnam Kalamkari: Karocharla Vamsi, of Krishna district, Andhra Pradesh;": {
+    mr: "मछलीपट्टणम कलमकारी: कृष्णा जिल्हा, आंध्र प्रदेश येथील Karocharla Vamsi;"
+  },
+  "Bareilly cane and bamboo craft: Md. Nadeem, Md. Zubair Akhtar and Rajesh Kumar, of Bareilly, Uttar Pradesh;": {
+    mr: "बरेलीची वेत आणि बांबू हस्तकला: बरेली, उत्तर प्रदेश येथील Md. Nadeem, Md. Zubair Akhtar आणि Rajesh Kumar;"
+  },
+  "Uttarakhand Ringal craft: Heera Singh of Bageshwar and Ankit Shah of Rudraprayag;": {
+    mr: "उत्तराखंडची रिंगाल हस्तकला: बागेश्वर येथील Heera Singh आणि रुद्रप्रयाग येथील Ankit Shah;"
+  },
+  "cane and bamboo craft: Manoj Ram and Vikram Lal of Almora and Kavindra S. H. Bisht of Dehradun, in Uttarakhand, and Rashpal Singh Billoria of Jammu, Jammu and Kashmir.": {
+    mr: "वेत आणि बांबू हस्तकला: उत्तराखंडमधील अलमोडा येथील Manoj Ram व Vikram Lal आणि डेहराडून येथील Kavindra S. H. Bisht, तसेच जम्मू, जम्मू व काश्मीर येथील Rashpal Singh Billoria."
+  },
+  "Researchers held 36 recorded interview sessions with the artisans, most of them in Hindi, and documented their tools, materials and processes in photographs and video. Three of the artisans, in their own words, translated from Hindi:": {
+    mr: "संशोधकांनी कारागिरांसोबत मुलाखतींची 36 रेकॉर्ड केलेली सत्रे घेतली, त्यांपैकी बहुतेक हिंदीत होती, आणि त्यांची साधने, साहित्य आणि प्रक्रिया यांचे छायाचित्रे आणि व्हिडिओ यांतून दस्तऐवजीकरण केले. त्यांपैकी तीन कारागीर, त्यांच्याच शब्दांत, हिंदीतून अनुवादित:"
+  },
+  "Among them, the main things are making dabu, the printing, and the indigo that we do. These three processes are important. Without them, there is nothing in these things.": {
+    mr: "यांपैकी मुख्य गोष्टी म्हणजे दाबू बनवणे, छपाई, आणि आम्ही करतो ते निळीचे काम. या तीन प्रक्रिया महत्त्वाच्या आहेत. त्यांच्याशिवाय या गोष्टींमध्ये काहीच नाही."
+  },
+  "Om Prakash Chhipa, Dabu hand block printing": {
+    mr: "Om Prakash Chhipa, दाबू हाताने ठसा छपाई"
+  },
+  "No matter how much they copy, there will always be a clear differentiation between screen and hand block.": {
+    mr: "त्यांनी कितीही नक्कल केली, तरी स्क्रीन छपाई आणि हाताने ठसा छपाई यांच्यात नेहमीच स्पष्ट फरक राहील."
+  },
+  "Madan Mohan Choudhry, Sanganeri hand block printing": {
+    mr: "Madan Mohan Choudhry, सांगानेरी हाताने ठसा छपाई"
+  },
+  "My dranti (sickle) is the main thing. … This has been handed down from grandfathers and great-grandfathers.": {
+    mr: "माझी दरांती (विळा) ही मुख्य गोष्ट आहे. … हे आजोबा आणि पणजोबांपासून चालत आले आहे."
+  },
+  "Heera Singh, Uttarakhand Ringal craft": {
+    mr: "Heera Singh, उत्तराखंडची रिंगाल हस्तकला"
+  },
+  "As of December 2026, the workshop’s records in the Field Repository hold:": {
+    mr: "डिसेंबर 2026 पर्यंत, क्षेत्रीय अभिलेख भांडारातील कार्यशाळेच्या नोंदींमध्ये हे आहे:"
+  },
+  "323 audio recordings from the interview sessions;": {
+    mr: "मुलाखतींच्या सत्रांमधील 323 ध्वनिमुद्रणे;"
+  },
+  "74 documented tools;": {
+    mr: "दस्तऐवजीकरण झालेली 74 साधने;"
+  },
+  "17 documented objects, from raw materials and samples to finished pieces;": {
+    mr: "दस्तऐवजीकरण झालेल्या 17 वस्तू, कच्चा माल आणि नमुने यांपासून तयार कलाकृतींपर्यंत;"
+  },
+  "four step-by-step process records: preparing the bamboo, building the structure of a basket, fanti making, and making the soil paste for [Dabu printing](/craft-explorer/dabu-hand-block-printing);": {
+    mr: "टप्प्याटप्प्याने केलेल्या प्रक्रियेच्या चार नोंदी: बांबूची तयारी, टोपलीची रचना उभारणे, फंटी बनवणे, आणि [दाबू छपाईसाठी](/craft-explorer/dabu-hand-block-printing) मातीचा लेप तयार करणे;"
+  },
+  "98 photographs and 12 videos.": {
+    mr: "98 छायाचित्रे आणि 12 व्हिडिओ."
+  },
+  "The [event page](/events/bamboo-cane-craft-and-hand-block-printing-sristi-o-anusandhan) gives a full account of the workshop. The [workshop report](/publications/the-second-craft-toolkit-workshop-srishti-o-anusandhan) is on the Publications page, and [photographs](/gallery/second-workshop-on-cane-bamboo-craft-and-hand-block-printing) are in the Gallery. The Craft Explorer has a page on [Dabu hand block printing](/craft-explorer/dabu-hand-block-printing), as Om Prakash Chhipa demonstrated it.": {
+    mr: "[कार्यक्रमाच्या पानावर](/events/bamboo-cane-craft-and-hand-block-printing-sristi-o-anusandhan) कार्यशाळेचा संपूर्ण वृत्तांत आहे. [कार्यशाळेचा अहवाल](/publications/the-second-craft-toolkit-workshop-srishti-o-anusandhan) ‘प्रकाशने’ पानावर आहे, आणि [छायाचित्रे](/gallery/second-workshop-on-cane-bamboo-craft-and-hand-block-printing) ‘दालन’ विभागात आहेत. ‘हस्तकला अन्वेषक’ विभागात, Om Prakash Chhipa यांनी प्रात्यक्षिकात दाखवलेल्या [दाबू हाताने ठसा छपाईवर](/craft-explorer/dabu-hand-block-printing) एक पान आहे."
+  },
+  "The 3rd Toolkit Workshop documented five mud-based craft traditions": {
+    mr: "3 ऱ्या टूलकिट कार्यशाळेत पाच मातीआधारित हस्तकला परंपरांचे दस्तऐवजीकरण"
+  },
+  "Fifteen artisans of terracotta, clay dolls, blue pottery, black pottery and Lippan mud-and-mirror work were at IIT Kharagpur from 14 to 23 September 2026. This is what the Centre recorded.": {
+    mr: "टेराकोटा, मातीच्या बाहुल्या, निळी मातीची भांडी, काळी मातीची भांडी आणि माती आणि आरशांचे लिप्पन काम यांतील पंधरा कारागीर 14 ते 23 सप्टेंबर 2026 या कालावधीत आयआयटी खरगपूर येथे होते. केंद्राने काय नोंदवले, ते येथे आहे."
+  },
+  "The third Toolkit Workshop of Shristi O Anusandhan, on the mud-based craft traditions of India, was held from 14 to 23 September 2026 at the Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), IIT Kharagpur. It was organised by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, in collaboration with the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India.": {
+    mr: "भारतातील मातीआधारित हस्तकला परंपरांवरील, सृष्टी ओ अनुसंधानमधील तिसरी टूलकिट कार्यशाळा 14 ते 23 सप्टेंबर 2026 या कालावधीत Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), आयआयटी खरगपूर येथे झाली. Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर यांनी विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या सहयोगाने तिचे आयोजन केले होते."
+  },
+  "Fifteen artisans of five traditions came from four states:": {
+    mr: "पाच परंपरांमधील पंधरा कारागीर चार राज्यांतून आले:"
+  },
+  "Krishnanagar terracotta: Dhiren Chandra Pal of Bankura, and Biplab Pal, Dipankar Kundu and Shantu Roy of Nadia, West Bengal;": {
+    mr: "कृष्णनगरचे टेराकोटा: बांकुरा येथील Dhiren Chandra Pal, आणि नदिया, पश्चिम बंगाल येथील Biplab Pal, Dipankar Kundu आणि Shantu Roy;"
+  },
+  "Ghurni clay doll craft: Satyajit Pal and Shibu Biswas, of Nadia;": {
+    mr: "घूर्णीची मातीच्या बाहुल्यांची हस्तकला: नदिया येथील Satyajit Pal आणि Shibu Biswas;"
+  },
+  "Jaipur blue pottery: Manisha Verma, Nandkishor Kumawat and Reena Parajapati, of Jaipur, Rajasthan;": {
+    mr: "जयपूरची निळी मातीची भांडी: जयपूर, राजस्थान येथील Manisha Verma, Nandkishor Kumawat आणि Reena Parajapati;"
+  },
+  "Nizamabad black pottery: Deepak Prajapati, Vikash Prajapati and Vivek Kumar Prajapati, of Azamgarh, Uttar Pradesh;": {
+    mr: "निझामाबादची काळी मातीची भांडी: आझमगढ, उत्तर प्रदेश येथील Deepak Prajapati, Vikash Prajapati आणि Vivek Kumar Prajapati;"
+  },
+  "Lippan mud-and-mirror work: Monika Thacker and Priya Jethwa of Kachchh, and Nayanaben Rajendrabhai Bamaniya of Gir Somnath, Gujarat.": {
+    mr: "माती आणि आरशांचे लिप्पन काम: कच्छ येथील Monika Thacker आणि Priya Jethwa, आणि गीर सोमनाथ, गुजरात येथील Nayanaben Rajendrabhai Bamaniya."
+  },
+  "Researchers held 19 recorded interview sessions with the artisans between 16 and 23 September, in Hindi and Bengali, and documented the crafts’ tools, objects and processes in photographs and video. Asked whether meeting so many other artists at the workshop had helped him, Shantu Roy spoke of the potter’s wheel, in words translated from Bengali:": {
+    mr: "संशोधकांनी 16 ते 23 सप्टेंबर दरम्यान कारागिरांसोबत हिंदी आणि बंगालीत मुलाखतींची 19 रेकॉर्ड केलेली सत्रे घेतली, आणि हस्तकलांची साधने, वस्तू आणि प्रक्रिया यांचे छायाचित्रे आणि व्हिडिओ यांतून दस्तऐवजीकरण केले. कार्यशाळेत इतक्या इतर कलाकारांना भेटल्याचा आपल्याला उपयोग झाला का, असे विचारल्यावर Shantu Roy कुंभाराच्या चाकाविषयी बोलले; त्यांचे शब्द बंगालीतून अनुवादित:"
+  },
+  "Certainly, so many people, so many artisans have come here. Even though I have come here with an art background, … I am learning a great deal from them about their techniques. … I didn’t know the chak [the potter’s wheel] before, now I have mastered the chak work a bit. I learnt it from them. Who else besides a potter could have taught me this?": {
+    mr: "नक्कीच, इथे इतके लोक, इतके कारागीर आले आहेत. मी कलेची पार्श्वभूमी घेऊन इथे आलो असलो, तरी … मी त्यांच्याकडून त्यांच्या तंत्रांविषयी खूप काही शिकत आहे. … मला आधी चाक [कुंभाराचे चाक] माहीत नव्हते, आता मी चाकावरचे काम थोडेफार आत्मसात केले आहे. मी ते त्यांच्याकडून शिकलो. कुंभाराशिवाय दुसरे कोण मला हे शिकवू शकले असते?"
+  },
+  "Shantu Roy, Krishnanagar terracotta": {
+    mr: "Shantu Roy, कृष्णनगरचे टेराकोटा"
+  },
+  "As of December 2026, the workshop’s records in the Centre’s Field Repository hold:": {
+    mr: "डिसेंबर 2026 पर्यंत, केंद्राच्या क्षेत्रीय अभिलेख भांडारातील कार्यशाळेच्या नोंदींमध्ये हे आहे:"
+  },
+  "46 documented tools;": {
+    mr: "दस्तऐवजीकरण झालेली 46 साधने;"
+  },
+  "33 finished pieces, from Ghurni clay figures and Jaipur blue pottery plates and coasters to Nizamabad black pottery vases;": {
+    mr: "33 तयार कलाकृती, घूर्णीच्या मातीच्या आकृती आणि जयपूरच्या निळ्या मातीच्या ताटल्या आणि कोस्टर यांपासून निझामाबादच्या काळ्या मातीच्या फुलदाण्यांपर्यंत;"
+  },
+  "three step-by-step process records for Nizamabad black pottery: making the pottery, and firing it in a natural furnace and in an electric furnace;": {
+    mr: "निझामाबादच्या काळ्या मातीच्या भांड्यांसाठी टप्प्याटप्प्याने केलेल्या प्रक्रियेच्या तीन नोंदी: भांडी घडवणे, आणि ती नैसर्गिक भट्टीत आणि विजेच्या भट्टीत भाजणे;"
+  },
+  "556 photographs, 185 videos and 102 audio recordings.": {
+    mr: "556 छायाचित्रे, 185 व्हिडिओ आणि 102 ध्वनिमुद्रणे."
+  },
+  "The workshop’s [event page](/events/the-3rd-toolkit-workshop) gives its dates and venue, and its [photographs](/gallery/third-workshop-on-mud-based-craft-traditions) are in the Gallery. It was announced on this site in September; [that article](/news/shristi-o-anusandhan-3rd-toolkit-workshop-on-mud-based-craft-traditions) has the original call.": {
+    mr: "कार्यशाळेच्या [कार्यक्रमाच्या पानावर](/events/the-3rd-toolkit-workshop) तिच्या तारखा आणि स्थळ दिलेले आहेत, आणि तिची [छायाचित्रे](/gallery/third-workshop-on-mud-based-craft-traditions) ‘दालन’ विभागात आहेत. सप्टेंबरमध्ये या संकेतस्थळावर तिची घोषणा करण्यात आली होती; [त्या लेखात](/news/shristi-o-anusandhan-3rd-toolkit-workshop-on-mud-based-craft-traditions) मूळ आवाहन आहे."
+  },
+  "The 4th Toolkit Workshop documented stone carving and inlay traditions": {
+    mr: "4 थ्या टूलकिट कार्यशाळेत दगडावरील कोरीवकाम आणि जडावकाम यांच्या परंपरांचे दस्तऐवजीकरण"
+  },
+  "From 12 to 23 November 2026, thirteen artisans of India’s stone carving and inlay traditions worked at IIT Kharagpur while the Centre recorded their tools, materials and processes.": {
+    mr: "12 ते 23 नोव्हेंबर 2026 या कालावधीत भारतातील दगडावरील कोरीवकाम आणि जडावकाम यांच्या परंपरांमधील तेरा कारागिरांनी आयआयटी खरगपूर येथे काम केले, आणि त्याच वेळी केंद्राने त्यांची साधने, साहित्य आणि प्रक्रिया यांची नोंद केली."
+  },
+  "The fourth Toolkit Workshop of Shristi O Anusandhan, on the stone craft traditions of India, was held from 12 to 23 November 2026 at the Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), IIT Kharagpur. It was organised by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, in collaboration with the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India.": {
+    mr: "भारतातील दगडी हस्तकला परंपरांवरील, सृष्टी ओ अनुसंधानमधील चौथी टूलकिट कार्यशाळा 12 ते 23 नोव्हेंबर 2026 या कालावधीत Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), आयआयटी खरगपूर येथे झाली. Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर यांनी विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या सहयोगाने तिचे आयोजन केले होते."
+  },
+  "Thirteen artisans took part. The workshop brought together master artisans of Varanasi soft stone jali work and Agra marble inlay from Uttar Pradesh, Mahabalipuram stone sculpture from Tamil Nadu, Konark stone carving from Odisha, the agates of Cambay from Gujarat, and the stone carving traditions of Meghalaya and of Mysuru in Karnataka.": {
+    mr: "तेरा कारागीर सहभागी झाले. या कार्यशाळेने उत्तर प्रदेशातील वाराणसीचे मऊ दगडी जाळीकाम आणि आग्रा येथील संगमरवरी जडावकाम, तामिळनाडूतील महाबलिपुरमची दगडी शिल्पकला, ओडिशातील कोणार्कचे दगडावरील कोरीवकाम, गुजरातमधील कॅम्बेचे अकीक, तसेच मेघालयाच्या आणि कर्नाटकातील म्हैसूरच्या दगडावरील कोरीवकामाच्या परंपरा यांमधील निष्णात कारागिरांना एकत्र आणले."
+  },
+  "The Centre’s records document the work of ten of them:": {
+    mr: "केंद्राच्या नोंदींमध्ये त्यांपैकी दहा जणांच्या कामाचे दस्तऐवजीकरण आहे:"
+  },
+  "Agra marble inlay: Fahim and Moin Khan, of Agra, Uttar Pradesh;": {
+    mr: "आग्रा येथील संगमरवरी जडावकाम: आग्रा, उत्तर प्रदेश येथील Fahim आणि Moin Khan;"
+  },
+  "Varanasi soft stone jali work: Aadarsh Kr. Maurya, Rajesh Yadav and Uday Pratap Maurya, of Varanasi, Uttar Pradesh;": {
+    mr: "वाराणसीचे मऊ दगडी जाळीकाम: वाराणसी, उत्तर प्रदेश येथील Aadarsh Kr. Maurya, Rajesh Yadav आणि Uday Pratap Maurya;"
+  },
+  "Konark stone carving: Draupadi Gedi of Baleshwar and Jambeswar Behera of Puri, Odisha;": {
+    mr: "कोणार्कचे दगडावरील कोरीवकाम: बालेश्वर येथील Draupadi Gedi आणि पुरी, ओडिशा येथील Jambeswar Behera;"
+  },
+  "Puri soft stone carving: Ashok Kumar Mohapatra, of Puri;": {
+    mr: "पुरीचे मऊ दगडावरील कोरीवकाम: पुरी येथील Ashok Kumar Mohapatra;"
+  },
+  "Mahabalipuram stone sculpture: Mathivanan, of Kanchipuram, Tamil Nadu;": {
+    mr: "महाबलिपुरमची दगडी शिल्पकला: कांचीपुरम, तामिळनाडू येथील Mathivanan;"
+  },
+  "Mysuru stone carving: Sandesh P, of Mysuru, Karnataka.": {
+    mr: "म्हैसूरचे दगडावरील कोरीवकाम: म्हैसूर, कर्नाटक येथील Sandesh P."
+  },
+  "Khargeswar, Mansuri Mohammad Yaasin and Jamesdonald Kharsyntiew also took part.": {
+    mr: "Khargeswar, Mansuri Mohammad Yaasin आणि Jamesdonald Kharsyntiew हेही सहभागी झाले."
+  },
+  "Researchers held 17 recorded interview sessions between 13 and 16 November, in Hindi, English and Odia. Alongside the interviews, the artisans’ tools, finished pieces and methods were documented in photographs and video. Two of the artisans, in their own words:": {
+    mr: "संशोधकांनी 13 ते 16 नोव्हेंबर दरम्यान हिंदी, इंग्रजी आणि ओडियात मुलाखतींची 17 रेकॉर्ड केलेली सत्रे घेतली. मुलाखतींसोबतच कारागिरांची साधने, तयार कलाकृती आणि पद्धती यांचे छायाचित्रे आणि व्हिडिओ यांतून दस्तऐवजीकरण करण्यात आले. त्यांपैकी दोन कारागीर, त्यांच्याच शब्दांत:"
+  },
+  "No matter how advanced the latest machine you bring in, handwork remains handwork.": {
+    mr: "तुम्ही कितीही प्रगत, अगदी नवे यंत्र आणले, तरी हाताचे काम हे हाताचेच काम राहते."
+  },
+  "Fahim, Agra marble inlay (translated from Hindi)": {
+    mr: "Fahim, आग्रा येथील संगमरवरी जडावकाम (हिंदीतून अनुवादित)"
+  },
+  "The youth are not learning the craft; and those who do learn give up because of stone dust inhalation, stone procurement crises, and similar problems.": {
+    mr: "तरुण ही हस्तकला शिकत नाहीत; आणि जे शिकतात, ते दगडाची धूळ श्वासात जाणे, दगड मिळवण्यातील संकटे आणि अशाच इतर समस्यांमुळे ती सोडून देतात."
+  },
+  "Draupadi Gedi, Konark stone carving (translated from Odia)": {
+    mr: "Draupadi Gedi, कोणार्कचे दगडावरील कोरीवकाम (ओडियातून अनुवादित)"
+  },
+  "62 documented tools, from chisels, mallets and hand saws to diamond bits and grinders;": {
+    mr: "दस्तऐवजीकरण झालेली 62 साधने, छिन्न्या, मोगऱ्या आणि हातकरवती यांपासून डायमंड बिट आणि ग्राइंडरपर्यंत;"
+  },
+  "21 documented objects, among them marble inlay table tops and tableware, granite idols and temple pillars, and soft stone jali carvings;": {
+    mr: "दस्तऐवजीकरण झालेल्या 21 वस्तू, ज्यांत संगमरवरी जडावकाम केलेले मेजांचे पृष्ठभाग आणि जेवणाची भांडी, ग्रॅनाइटच्या मूर्ती आणि मंदिरांचे खांब, आणि मऊ दगडातील जाळीदार कोरीवकाम यांचा समावेश आहे;"
+  },
+  "six step-by-step process records: Varanasi soft stone jali carving, Mahabalipuram granite idol carving, Agra marble inlay (pachikari), Odisha marble sculpture, Mysuru Krishna Shila idol carving and Puri soft stone idol carving;": {
+    mr: "टप्प्याटप्प्याने केलेल्या प्रक्रियेच्या सहा नोंदी: वाराणसीचे मऊ दगडी जाळीकाम, महाबलिपुरमचे ग्रॅनाइट मूर्तींचे कोरीवकाम, आग्रा येथील संगमरवरी जडावकाम (पच्चीकारी), ओडिशाचे संगमरवरी शिल्प, म्हैसूरचे कृष्ण शिला मूर्तींचे कोरीवकाम आणि पुरीचे मऊ दगडी मूर्तींचे कोरीवकाम;"
+  },
+  "more than 1,700 photographs, 600 videos and 160 audio recordings.": {
+    mr: "1,700 हून अधिक छायाचित्रे, 600 व्हिडिओ आणि 160 ध्वनिमुद्रणे."
+  },
+  "The workshop’s dates and venue are on its [event page](/events/the-4th-toolkit-workshop), and its [photographs](/gallery/fourth-workshop-on-stone-craft-traditions) are in the Gallery.": {
+    mr: "कार्यशाळेच्या तारखा आणि स्थळ तिच्या [कार्यक्रमाच्या पानावर](/events/the-4th-toolkit-workshop) आहेत, आणि तिची [छायाचित्रे](/gallery/fourth-workshop-on-stone-craft-traditions) ‘दालन’ विभागात आहेत."
+  },
+  "The 3rd Toolkit Workshop under Shristi O Anusandhan, on the mud-based craft traditions of India, was held from 14 to 23 September 2026 at IIT Kharagpur. It brought together 15 artisans from four states, whose tools, materials and processes the Centre documented.": {
+    mr: "भारतातील मातीआधारित हस्तकला परंपरांवरील, सृष्टी ओ अनुसंधान अंतर्गत 3 री टूलकिट कार्यशाळा 14 ते 23 सप्टेंबर 2026 या कालावधीत आयआयटी खरगपूर येथे झाली. तिने चार राज्यांतील 15 कारागिरांना एकत्र आणले, आणि केंद्राने त्यांची साधने, साहित्य आणि प्रक्रिया यांचे दस्तऐवजीकरण केले."
+  },
+  "The 3rd Toolkit Workshop under Shristi O Anusandhan, on the mud-based craft traditions of India, was held from 14 to 23 September 2026 at the Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), IIT Kharagpur. It was organised by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, in collaboration with the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India.": {
+    mr: "भारतातील मातीआधारित हस्तकला परंपरांवरील, सृष्टी ओ अनुसंधान अंतर्गत 3 री टूलकिट कार्यशाळा 14 ते 23 सप्टेंबर 2026 या कालावधीत Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), आयआयटी खरगपूर येथे झाली. Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर यांनी विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या सहयोगाने तिचे आयोजन केले होते."
+  },
+  "Fifteen artisans came from Gujarat, Rajasthan, Uttar Pradesh and West Bengal, practising Krishnanagar terracotta, Ghurni clay dolls, Jaipur blue pottery, Nizamabad black pottery and Lippan mud-and-mirror work.": {
+    mr: "कृष्णनगरचे टेराकोटा, घूर्णीच्या मातीच्या बाहुल्या, जयपूरची निळी मातीची भांडी, निझामाबादची काळी मातीची भांडी आणि माती आणि आरशांचे लिप्पन काम या हस्तकला करणारे पंधरा कारागीर गुजरात, राजस्थान, उत्तर प्रदेश आणि पश्चिम बंगाल येथून आले."
+  },
+  "Researchers held 19 recorded interview sessions with the artisans, in Hindi and Bengali, and documented their tools, objects and processes in photographs and video.": {
+    mr: "संशोधकांनी कारागिरांसोबत हिंदी आणि बंगालीत मुलाखतींची 19 रेकॉर्ड केलेली सत्रे घेतली, आणि त्यांची साधने, वस्तू आणि प्रक्रिया यांचे छायाचित्रे आणि व्हिडिओ यांतून दस्तऐवजीकरण केले."
+  },
+  "Who took part, and what the workshop recorded, is set out in the article [The 3rd Toolkit Workshop documented five mud-based craft traditions](/news/the-3rd-toolkit-workshop-documented-five-mud-based-craft-traditions). Its [photographs](/gallery/third-workshop-on-mud-based-craft-traditions) are in the Gallery.": {
+    mr: "कोण सहभागी झाले आणि कार्यशाळेने काय नोंदवले, हे [3 ऱ्या टूलकिट कार्यशाळेत पाच मातीआधारित हस्तकला परंपरांचे दस्तऐवजीकरण](/news/the-3rd-toolkit-workshop-documented-five-mud-based-craft-traditions) या लेखात मांडले आहे. तिची [छायाचित्रे](/gallery/third-workshop-on-mud-based-craft-traditions) ‘दालन’ विभागात आहेत."
+  },
+  "Shristi O Anusandhan: 4th Toolkit Workshop on Stone Craft Traditions": {
+    mr: "सृष्टी ओ अनुसंधान: दगडी हस्तकला परंपरांवरील 4 थी टूलकिट कार्यशाळा"
+  },
+  "The 4th Toolkit Workshop under Shristi O Anusandhan, on the stone craft traditions of India, was held from 12 to 23 November 2026 at IIT Kharagpur. Thirteen artisans of India’s stone carving and inlay traditions demonstrated their tools, materials and processes, which the Centre documented.": {
+    mr: "भारतातील दगडी हस्तकला परंपरांवरील, सृष्टी ओ अनुसंधान अंतर्गत 4 थी टूलकिट कार्यशाळा 12 ते 23 नोव्हेंबर 2026 या कालावधीत आयआयटी खरगपूर येथे झाली. भारतातील दगडावरील कोरीवकाम आणि जडावकाम यांच्या परंपरांमधील तेरा कारागिरांनी आपली साधने, साहित्य आणि प्रक्रिया यांची प्रात्यक्षिके दाखवली, आणि केंद्राने त्यांचे दस्तऐवजीकरण केले."
+  },
+  "The 4th Toolkit Workshop under Shristi O Anusandhan, on the stone craft traditions of India, was held from 12 to 23 November 2026 at the Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), IIT Kharagpur. It was organised by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, in collaboration with the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India.": {
+    mr: "भारतातील दगडी हस्तकला परंपरांवरील, सृष्टी ओ अनुसंधान अंतर्गत 4 थी टूलकिट कार्यशाळा 12 ते 23 नोव्हेंबर 2026 या कालावधीत Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), आयआयटी खरगपूर येथे झाली. Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर यांनी विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या सहयोगाने तिचे आयोजन केले होते."
+  },
+  "Thirteen artisans took part, master artisans of Varanasi soft stone jali work and Agra marble inlay from Uttar Pradesh, Mahabalipuram stone sculpture from Tamil Nadu, Konark stone carving from Odisha, the agates of Cambay from Gujarat, and the stone carving traditions of Meghalaya and of Mysuru in Karnataka.": {
+    mr: "तेरा कारागीर सहभागी झाले: उत्तर प्रदेशातील वाराणसीचे मऊ दगडी जाळीकाम आणि आग्रा येथील संगमरवरी जडावकाम, तामिळनाडूतील महाबलिपुरमची दगडी शिल्पकला, ओडिशातील कोणार्कचे दगडावरील कोरीवकाम, गुजरातमधील कॅम्बेचे अकीक, तसेच मेघालयाच्या आणि कर्नाटकातील म्हैसूरच्या दगडावरील कोरीवकामाच्या परंपरा यांमधील निष्णात कारागीर."
+  },
+  "The First Craft Toolkit Workshop on Wood Carving Traditions of India": {
+    mr: "भारतातील लाकडी कोरीवकाम परंपरांवरील पहिली हस्तकला टूलकिट कार्यशाळा"
+  },
+  "The First Craft Toolkit Workshop on Wood Carving Traditions of India was organised from 25 March to 2 April 2026 at IIT Kharagpur. The workshop was conducted by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform and sponsored by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India.": {
+    mr: "भारतातील लाकडी कोरीवकाम परंपरांवरील पहिली हस्तकला टूलकिट कार्यशाळा 25 मार्च ते 2 एप्रिल 2026 या कालावधीत आयआयटी खरगपूर येथे आयोजित करण्यात आली. Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ने ही कार्यशाळा घेतली, आणि विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांनी ती प्रायोजित केली."
+  },
+  "As the inaugural workshop of the initiative, it established a collaborative platform for documenting, studying, and preserving India’s traditional woodcraft knowledge. It brought together artisans, experts, researchers, students, and visitors.": {
+    mr: "या उपक्रमाची पहिलीच कार्यशाळा म्हणून तिने भारताच्या पारंपरिक लाकडी हस्तकलेच्या ज्ञानाचे दस्तऐवजीकरण, अभ्यास आणि जतन करण्यासाठी एक सहयोगी व्यासपीठ स्थापन केले. तिने कारागीर, तज्ज्ञ, संशोधक, विद्यार्थी आणि अभ्यागत यांना एकत्र आणले."
+  },
+  "The workshop included artisans representing six traditional wood-based crafts from different parts of India. These were Khatamband from Jammu and Kashmir, Kallakurichi wood carving from Tamil Nadu, Udayagiri wooden cutlery from Andhra Pradesh, Delhi wood carving, Odisha wood carving, and Tripura bamboo-root carving.": {
+    mr: "या कार्यशाळेत भारताच्या विविध भागांतील सहा पारंपरिक लाकूडआधारित हस्तकलांचे प्रतिनिधित्व करणारे कारागीर सहभागी होते. त्या हस्तकला म्हणजे जम्मू व काश्मीरमधील खतमबंद, तामिळनाडूतील कल्लाकुरिचीचे लाकडी कोरीवकाम, आंध्र प्रदेशातील उदयगिरीची लाकडी कटलरी, दिल्लीचे लाकडी कोरीवकाम, ओडिशाचे लाकडी कोरीवकाम आणि त्रिपुरातील बांबूच्या मुळांवरील कोरीवकाम."
+  },
+  "The participating traditions represented architectural woodcraft, sculptural carving, utility-based wooden products, and bamboo-root carving. This diversity helped the research team understand the regional variations in materials, tools, designs, processes, and cultural meanings associated with Indian woodcraft.": {
+    mr: "सहभागी परंपरा स्थापत्यविषयक लाकडी हस्तकला, शिल्पात्मक कोरीवकाम, उपयोगितेवर आधारित लाकडी उत्पादने आणि बांबूच्या मुळांवरील कोरीवकाम यांचे प्रतिनिधित्व करत होत्या. या वैविध्यामुळे भारतीय लाकडी हस्तकलेशी निगडित साहित्य, साधने, डिझाइन, प्रक्रिया आणि सांस्कृतिक अर्थ यांमधील प्रादेशिक भिन्नता समजून घेण्यास संशोधन चमूला मदत झाली."
+  },
+  "The main objective was to systematically document traditional tools, raw materials, production methods, artisan skills, and indigenous knowledge. The workshop also examined the functional, technical, cultural, and ergonomic aspects of traditional woodworking toolkits.": {
+    mr: "पारंपरिक साधने, कच्चा माल, उत्पादनाच्या पद्धती, कारागिरांची कौशल्ये आणि देशी ज्ञान यांचे पद्धतशीर दस्तऐवजीकरण करणे, हे मुख्य उद्दिष्ट होते. कार्यशाळेने लाकूडकामाच्या पारंपरिक टूलकिटच्या कार्यात्मक, तांत्रिक, सांस्कृतिक आणि अर्गोनॉमिक पैलूंचीही तपासणी केली."
+  },
+  "During the morning sessions, experts and researchers interacted individually with the artisans. These discussions covered craft histories, inherited knowledge, wood selection, tools, production techniques, working difficulties, and possibilities for future development.": {
+    mr: "सकाळच्या सत्रांमध्ये तज्ज्ञ आणि संशोधकांनी कारागिरांशी वैयक्तिकरीत्या संवाद साधला. या चर्चांमध्ये हस्तकलांचे इतिहास, वारशाने मिळालेले ज्ञान, लाकडाची निवड, साधने, उत्पादनाची तंत्रे, कामातील अडचणी आणि भावी विकासाच्या शक्यता यांचा समावेश होता."
+  },
+  "The artisans demonstrated their production processes through live sessions. Their knowledge was documented using structured interviews, photographs, videos, audio recordings, field observations, and detailed process notes.": {
+    mr: "कारागिरांनी प्रत्यक्ष सत्रांमधून आपल्या उत्पादन प्रक्रियांची प्रात्यक्षिके दाखवली. संरचित मुलाखती, छायाचित्रे, व्हिडिओ, ध्वनिमुद्रणे, क्षेत्रीय निरीक्षणे आणि प्रक्रियांची सविस्तर टिपणे यांच्या साहाय्याने त्यांच्या ज्ञानाचे दस्तऐवजीकरण करण्यात आले."
+  },
+  "The process documentation began with the selection of suitable wood. Artisans explained how grain, hardness, durability, workability, seasoning, and local availability influence the selection of wood for different products and carving styles.": {
+    mr: "प्रक्रियेच्या दस्तऐवजीकरणाची सुरुवात योग्य लाकडाच्या निवडीपासून झाली. तंतुरचना, कठीणपणा, टिकाऊपणा, काम करण्यातील सुलभता, लाकूड मुरवणे आणि स्थानिक उपलब्धता यांचा विविध उत्पादनांसाठी आणि कोरीवकामाच्या शैलींसाठी लाकडाच्या निवडीवर कसा परिणाम होतो, हे कारागिरांनी स्पष्ट केले."
+  },
+  "Material preparation processes such as seasoning, cutting, sizing, surface preparation, marking, and design transfer were also documented. These stages are important for maintaining dimensional stability and preventing the wood from cracking or warping.": {
+    mr: "लाकूड मुरवणे, कापणे, मापात आणणे, पृष्ठभागाची तयारी, अंकन आणि डिझाइनचे हस्तांतरण यांसारख्या साहित्याच्या तयारीच्या प्रक्रियांचेही दस्तऐवजीकरण करण्यात आले. आकारमानाची स्थिरता टिकवण्यासाठी आणि लाकडाला तडे जाऊ नयेत किंवा ते वाकडे होऊ नये यासाठी हे टप्पे महत्त्वाचे असतात."
+  },
+  "The carving demonstrations covered rough shaping, relief carving, piercing, sculptural detailing, engraving, motif development, and fine finishing. The use of chisels, gouges, mallets, knives, and other specialised tools was recorded at different stages of production.": {
+    mr: "कोरीवकामाच्या प्रात्यक्षिकांमध्ये ढोबळ आकार देणे, उठावदार कोरीवकाम, आरपार कोरणे, शिल्पातील बारकावे कोरणे, खोदकाम, आकृतिबंध विकसित करणे आणि बारकाईने केलेली अंतिम सफाई यांचा समावेश होता. उत्पादनाच्या विविध टप्प्यांवर छिन्न्या, गोल पात्याच्या छिन्न्या, मोगऱ्या, सुऱ्या आणि इतर विशेष साधने यांच्या वापराची नोंद करण्यात आली."
+  },
+  "The workshop also documented surface-finishing methods such as sanding, smoothing, polishing, staining, oiling, painting, lacquering, waxing, and applying protective coatings. These methods improve the appearance, durability, and usability of the finished products.": {
+    mr: "कार्यशाळेने पृष्ठभागाच्या अंतिम सफाईच्या पद्धतींचेही दस्तऐवजीकरण केले, जसे काचकागदाने घासणे, गुळगुळीत करणे, चकाकी आणणे, रंगछटा देणे, तेल लावणे, रंगवणे, लाख लावणे, मेण लावणे आणि संरक्षक लेप लावणे. या पद्धतींमुळे तयार उत्पादनांचे रूप, टिकाऊपणा आणि उपयोगिता सुधारते."
+  },
+  "Artisans acted as the main knowledge contributors throughout the workshop. They explained the cultural importance of their motifs, demonstrated inherited skills, and shared practical knowledge acquired through generations of observation and experience.": {
+    mr: "संपूर्ण कार्यशाळेत कारागीर ज्ञानाचे मुख्य योगदानकर्ते म्हणून काम करत होते. त्यांनी आपल्या आकृतिबंधांचे सांस्कृतिक महत्त्व स्पष्ट केले, वारशाने मिळालेली कौशल्ये प्रात्यक्षिकातून दाखवली, आणि पिढ्यानपिढ्यांच्या निरीक्षणातून आणि अनुभवातून मिळवलेले व्यावहारिक ज्ञान इतरांशी वाटून घेतले."
+  },
+  "Experts and researchers examined the crafts from technical, design, ergonomic, and innovation-related perspectives. Their interaction with the artisans helped identify possibilities for improving tools, products, working comfort, and production processes while retaining the traditional identity of each craft.": {
+    mr: "तज्ज्ञ आणि संशोधकांनी तांत्रिक, डिझाइनविषयक, अर्गोनॉमिक आणि नवोपक्रमाशी संबंधित दृष्टिकोनांतून हस्तकलांची तपासणी केली. कारागिरांशी झालेल्या त्यांच्या संवादामुळे, प्रत्येक हस्तकलेची पारंपरिक ओळख कायम ठेवून साधने, उत्पादने, काम करतानाची सोय आणि उत्पादन प्रक्रिया यांत सुधारणा करण्याच्या शक्यता ओळखण्यास मदत झाली."
+  },
+  "A craft exhibition was organised during the final three evenings of the workshop. Visitors interacted directly with the artisans, observed live demonstrations, and learned about the technical skill and cultural knowledge involved in transforming raw wood into finished products.": {
+    mr: "कार्यशाळेच्या शेवटच्या तीन संध्याकाळी एक हस्तकला प्रदर्शन आयोजित करण्यात आले. अभ्यागतांनी कारागिरांशी थेट संवाद साधला, प्रत्यक्ष प्रात्यक्षिके पाहिली, आणि कच्च्या लाकडाचे तयार उत्पादनांमध्ये रूपांतर करण्यात अंतर्भूत असलेले तांत्रिक कौशल्य आणि सांस्कृतिक ज्ञान यांविषयी जाणून घेतले."
+  },
+  "One of the workshop’s major achievements was the development of a standardised framework for documenting craft toolkits and production processes. This framework will support the consistent documentation and comparison of other craft traditions in future workshops.": {
+    mr: "हस्तकला टूलकिट आणि उत्पादन प्रक्रिया यांच्या दस्तऐवजीकरणासाठी एक प्रमाणित चौकट विकसित करणे, हे कार्यशाळेच्या प्रमुख यशांपैकी एक होते. ही चौकट भावी कार्यशाळांमध्ये इतर हस्तकला परंपरांचे सुसंगत दस्तऐवजीकरण आणि तुलना करण्यास आधार देईल."
+  },
+  "The workshop produced detailed records of artisan profiles, tools, materials, techniques, production stages, expert observations, photographs, videos, and audio interviews. These materials created an important foundation for a structured digital craft-knowledge repository.": {
+    mr: "कार्यशाळेतून कारागिरांची प्रोफाइल, साधने, साहित्य, तंत्रे, उत्पादनाचे टप्पे, तज्ज्ञांची निरीक्षणे, छायाचित्रे, व्हिडिओ आणि मुलाखतींची ध्वनिमुद्रणे यांच्या सविस्तर नोंदी तयार झाल्या. या साहित्याने हस्तकला-ज्ञानाच्या संरचित डिजिटल भांडारासाठी एक महत्त्वाचा पाया घातला."
+  },
+  "Overall, the workshop demonstrated that wood carving is not simply a method of making decorative or functional objects. It is a living knowledge system combining material understanding, technical ability, cultural memory, artistic expression, and intergenerational learning.": {
+    mr: "एकंदरीत, लाकडी कोरीवकाम ही केवळ सजावटीच्या किंवा उपयोगी वस्तू तयार करण्याची एक पद्धत नाही, हे कार्यशाळेने दाखवून दिले. ते साहित्याचे आकलन, तांत्रिक क्षमता, सांस्कृतिक स्मृती, कलात्मक अभिव्यक्ती आणि एका पिढीकडून दुसऱ्या पिढीकडे होणारे शिक्षण यांची सांगड घालणारी एक जिवंत ज्ञान प्रणाली आहे."
+  },
+  "The information collected during the workshop will support future research, digital preservation, craft education, toolkit development, GIS-based craft mapping, product innovation, and greater public awareness of India’s diverse wood-carving heritage.": {
+    mr: "कार्यशाळेदरम्यान गोळा केलेली माहिती भावी संशोधन, डिजिटल जतन, हस्तकला शिक्षण, टूलकिट विकास, जीआयएस-आधारित हस्तकला नकाशांकन, उत्पादनातील नवोपक्रम, आणि भारताच्या वैविध्यपूर्ण लाकडी कोरीवकामाच्या वारशाविषयी अधिक जनजागृती यांना आधार देईल."
+  },
+  "Abhilash A B is a Computer Engineering student and research intern at IIT Kharagpur's Centre of Excellence for Cultural Lenses and Computational Canvases: Rearticulating Mughal and Kangra Miniature Paintings through Artificial Intelligence. His work sits at the intersection of generative AI, computer vision and Indian art and cultural heritage, with a focus on building practical systems that turn research ideas into working technology.": {
+    mr: "Abhilash A B हे संगणक अभियांत्रिकीचे विद्यार्थी असून आयआयटी खरगपूर येथील Centre of Excellence for Cultural Lenses and Computational Canvases: Rearticulating Mughal and Kangra Miniature Paintings through Artificial Intelligence मध्ये संशोधन प्रशिक्षणार्थी आहेत. त्यांचे काम जनरेटिव्ह एआय, कॉम्प्युटर व्हिजन आणि भारतीय कला व सांस्कृतिक वारसा यांच्या संगमावर आहे, आणि संशोधनातील कल्पनांचे कार्यरत तंत्रज्ञानात रूपांतर करणाऱ्या व्यावहारिक प्रणाली उभारण्यावर त्यांचा भर आहे."
+  },
+  "Abhilash A B is pursuing a degree in Computer Science and has interests in Artificial Intelligence, Machine Learning and Deep Learning. He is a Researcher at the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur. His research interests lie in leveraging Artificial Intelligence (AI) to explore applications in art, cultural heritage and traditional knowledge systems.": {
+    mr: "Abhilash A B संगणक विज्ञानातील पदवीचे शिक्षण घेत आहेत, आणि त्यांना कृत्रिम बुद्धिमत्ता, मशीन लर्निंग आणि डीप लर्निंग यांमध्ये रुची आहे. ते Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर येथे संशोधक आहेत. कला, सांस्कृतिक वारसा आणि पारंपरिक ज्ञान प्रणाली यांमधील उपयोजनांचा शोध घेण्यासाठी कृत्रिम बुद्धिमत्तेचा (एआय) उपयोग करणे, यात त्यांच्या संशोधन रुची आहेत."
+  },
+  "His work brings together AI-driven approaches and computational techniques to explore the intersection of technology and cultural heritage. He is interested in the evolving capabilities of Generative AI and machine learning, and their potential to contribute to the preservation and creative exploration of India's rich artistic traditions.": {
+    mr: "त्यांचे काम तंत्रज्ञान आणि सांस्कृतिक वारसा यांच्या संगमाचा शोध घेण्यासाठी एआय-आधारित दृष्टिकोन आणि संगणकीय तंत्रे यांना एकत्र आणते. जनरेटिव्ह एआय आणि मशीन लर्निंग यांच्या सतत विकसित होत असलेल्या क्षमतांमध्ये त्यांना रुची आहे, तसेच भारताच्या समृद्ध कलात्मक परंपरांच्या जतनात आणि सर्जनशील शोधात योगदान देण्याच्या त्यांच्या संभाव्यतेतही."
+  },
+  "Ankit Kumar is an AI/ML Engineer and researcher working across the technology, research, and digital initiatives of IIT Kharagpur's Centre of Excellence. His work spans AI/ML systems, portal and application development, multimodal intelligence, generative AI, and the computational exploration of the science behind traditional crafts. He has led the development of digital platforms and applications for the Centre, translating interdisciplinary research across craft, culture, design, and technology into scalable systems while advancing AI-enabled knowledge, preservation, and innovation at scale.": {
+    mr: "Ankit Kumar हे आयआयटी खरगपूर येथील Centre of Excellence च्या तंत्रज्ञान, संशोधन आणि डिजिटल उपक्रमांमध्ये काम करणारे एआय/एमएल अभियंता आणि संशोधक आहेत. त्यांचे काम एआय/एमएल प्रणाली, पोर्टल आणि अॅप्लिकेशन विकास, बहुविध बुद्धिमत्ता, जनरेटिव्ह एआय, आणि पारंपरिक हस्तकलांमागील विज्ञानाचा संगणकीय शोध यांपर्यंत विस्तारलेले आहे. त्यांनी केंद्रासाठी डिजिटल व्यासपीठे आणि अॅप्लिकेशन्स यांच्या विकासाचे नेतृत्व केले आहे; त्यात त्यांनी हस्तकला, संस्कृती, डिझाइन आणि तंत्रज्ञान यांना व्यापणाऱ्या आंतरविद्याशाखीय संशोधनाचे विस्तारक्षम प्रणालींमध्ये रूपांतर केले आहे, आणि त्याच वेळी मोठ्या प्रमाणावर एआय-सक्षम ज्ञान, जतन आणि नवोपक्रम यांना पुढे नेले आहे."
+  },
+  "Ankit Kumar is an AI/ML Engineer and researcher working across the technology, research, and digital initiatives of IIT Kharagpur’s Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform. His work spans multiple facets of the Centre’s mandate—from the development of its digital ecosystem and AI-enabled platforms to computational research into the science behind traditional crafts, multimodal knowledge systems, and intelligent tools designed to connect research, artisans, craft knowledge, and technology.": {
+    mr: "Ankit Kumar हे आयआयटी खरगपूर येथील Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform च्या तंत्रज्ञान, संशोधन आणि डिजिटल उपक्रमांमध्ये काम करणारे एआय/एमएल अभियंता आणि संशोधक आहेत. त्यांचे काम केंद्राच्या कार्यकक्षेच्या अनेक पैलूंपर्यंत विस्तारलेले आहे—त्याच्या डिजिटल परिसंस्थेच्या आणि एआय-सक्षम व्यासपीठांच्या विकासापासून ते पारंपरिक हस्तकलांमागील विज्ञानावरील संगणकीय संशोधन, बहुविध ज्ञान प्रणाली, आणि संशोधन, कारागीर, हस्तकलेचे ज्ञान आणि तंत्रज्ञान यांना जोडण्यासाठी तयार केलेली बुद्धिमान साधने यांपर्यंत."
+  },
+  "He has led the development of digital portals, applications, and AI-driven systems associated with the Centre and its broader institutional initiatives, working across the complete technology lifecycle—from system architecture and backend infrastructure to artificial intelligence, data pipelines, user-facing applications, deployment, and continued technical evolution. His work focuses particularly on building systems that can organise, preserve, interpret, and make accessible complex multimodal knowledge spanning text, imagery, cultural context, craft processes, materials, techniques, and scientific information.": {
+    mr: "त्यांनी केंद्र आणि त्याच्या व्यापक संस्थात्मक उपक्रमांशी संबंधित डिजिटल पोर्टल, अॅप्लिकेशन्स आणि एआय-आधारित प्रणाली यांच्या विकासाचे नेतृत्व केले आहे, आणि तंत्रज्ञानाच्या संपूर्ण जीवनचक्रात काम केले आहे—सिस्टम आर्किटेक्चर आणि बॅकएंड पायाभूत सुविधा यांपासून ते कृत्रिम बुद्धिमत्ता, डेटा पाइपलाइन, वापरकर्त्यांसाठीची अॅप्लिकेशन्स, डिप्लॉयमेंट आणि सतत होणारी तांत्रिक उत्क्रांती यांपर्यंत. मजकूर, चित्रे, सांस्कृतिक संदर्भ, हस्तकला प्रक्रिया, साहित्य, तंत्रे आणि वैज्ञानिक माहिती यांना व्यापणारे गुंतागुंतीचे बहुविध ज्ञान संघटित करू शकतील, जतन करू शकतील, त्याचा अर्थ लावू शकतील आणि ते उपलब्ध करून देऊ शकतील, अशा प्रणाली उभारण्यावर त्यांच्या कामाचा विशेष भर आहे."
+  },
+  "A significant part of his research lies at the intersection of artificial intelligence and Indian craft and cultural heritage. At IIT Kharagpur, he has worked on computational approaches to culturally grounded visual generation and analysis, including multimodal learning, retrieval-augmented methods, domain-specific datasets, and generative models for Ragamala imagery. His work has involved techniques such as Stable Diffusion XL, LoRA/QLoRA, visual-textual retrieval, and computational evaluation of culturally and aesthetically grounded outputs.": {
+    mr: "त्यांच्या संशोधनाचा एक महत्त्वाचा भाग कृत्रिम बुद्धिमत्ता आणि भारतीय हस्तकला व सांस्कृतिक वारसा यांच्या संगमावर आहे. आयआयटी खरगपूर येथे त्यांनी संस्कृतीवर आधारित दृश्यनिर्मिती आणि दृश्य-विश्लेषण यांच्या संगणकीय दृष्टिकोनांवर काम केले आहे, ज्यात बहुविध लर्निंग, रिट्रीव्हल-ऑगमेंटेड पद्धती, विशिष्ट क्षेत्रासाठीचे डेटासेट, आणि रागमाला चित्रांसाठीची जनरेटिव्ह मॉडेल यांचा समावेश आहे. त्यांच्या कामात Stable Diffusion XL, LoRA/QLoRA, दृश्य-मजकूर रिट्रीव्हल, आणि संस्कृती व सौंदर्यदृष्टी यांवर आधारित निष्पत्तींचे संगणकीय मूल्यमापन यांसारख्या तंत्रांचा वापर झाला आहे."
+  },
+  "Beyond individual AI models, his work emphasises the development of integrated intelligent systems. His expertise encompasses Generative AI, Large Language Models, Retrieval-Augmented Generation (RAG), agentic AI, multimodal systems, recommendation systems, knowledge retrieval, computer vision, and scalable backend engineering. He works across technologies including Python, PyTorch, TensorFlow, Hugging Face, FastAPI, LangChain, LangGraph, LlamaIndex, vector databases, cloud infrastructure, and modern web technologies.": {
+    mr: "स्वतंत्र एआय मॉडेलच्या पलीकडे जाऊन, त्यांचे काम एकात्मिक बुद्धिमान प्रणालींच्या विकासावर भर देते. त्यांच्या तज्ज्ञतेत जनरेटिव्ह एआय, लार्ज लँग्वेज मॉडेल, रिट्रीव्हल-ऑगमेंटेड जनरेशन (आरएजी), एजंटिक एआय, बहुविध प्रणाली, शिफारस प्रणाली, ज्ञान-पुनर्प्राप्ती, कॉम्प्युटर व्हिजन आणि विस्तारक्षम बॅकएंड अभियांत्रिकी यांचा समावेश होतो. ते Python, PyTorch, TensorFlow, Hugging Face, FastAPI, LangChain, LangGraph, LlamaIndex, व्हेक्टर डेटाबेस, क्लाउड पायाभूत सुविधा आणि आधुनिक वेब तंत्रज्ञान यांसह विविध तंत्रज्ञानांवर काम करतात."
+  },
+  "Within the Centre, his role bridges research and engineering: translating interdisciplinary ideas into deployable technology, developing the digital infrastructure through which the Centre’s work can be documented and accessed, and contributing computational approaches to understanding the relationship between traditional knowledge, craft practice, materials, aesthetics, and contemporary technology. Through this work, he contributes across the Centre’s interconnected efforts in portal development, the science behind craft, AI-enabled knowledge systems, digital preservation, and technology-driven applications for India’s craft ecosystem.": {
+    mr: "केंद्रात त्यांची भूमिका संशोधन आणि अभियांत्रिकी यांना जोडणारी आहे: आंतरविद्याशाखीय कल्पनांचे प्रत्यक्ष वापरात आणता येण्याजोग्या तंत्रज्ञानात रूपांतर करणे, ज्याच्या माध्यमातून केंद्राच्या कामाचे दस्तऐवजीकरण करता येईल आणि त्यापर्यंत पोहोचता येईल अशी डिजिटल पायाभूत सुविधा विकसित करणे, आणि पारंपरिक ज्ञान, हस्तकला प्रथा, साहित्य, सौंदर्यशास्त्र आणि समकालीन तंत्रज्ञान यांच्यातील नाते समजून घेण्यासाठी संगणकीय दृष्टिकोनांचे योगदान देणे. या कामातून ते पोर्टल विकास, हस्तकलेमागील विज्ञान, एआय-सक्षम ज्ञान प्रणाली, डिजिटल जतन, आणि भारताच्या हस्तकला परिसंस्थेसाठीची तंत्रज्ञानाधारित उपयोजने यांतील केंद्राच्या परस्परांशी जोडलेल्या प्रयत्नांमध्ये योगदान देतात."
+  },
+  "Product & Space Designer skilled in 3D modelling, spatial planning, and physical prototyping. Awarded for commercial viability, his expertise spans industrial mould design, joinery development, and exterior cladding. He blends ergonomics with functional aesthetics.": {
+    mr: "3डी मॉडेलिंग, जागेचे नियोजन आणि प्रत्यक्ष प्रोटोटाइप तयार करणे यांत कुशल असलेले उत्पादन आणि स्पेस डिझाइनर. व्यावसायिक व्यवहार्यतेसाठी त्यांना पुरस्कार मिळाला आहे, आणि त्यांची तज्ज्ञता औद्योगिक साच्यांचे डिझाइन, जोडकामाचा विकास आणि बाह्य क्लॅडिंग यांपर्यंत विस्तारलेली आहे. ते अर्गोनॉमिक्सची उपयुक्ततापूर्ण सौंदर्यदृष्टीशी सांगड घालतात."
+  },
+  "Product and Space Designer whose work lives at the intersection of creative vision, material exploration, and manufacturing precision. Holding a Bachelor of Design in Furniture & Interior Accessories from NIFT Kolkata, he graduated with the \"Best Commercially Viable Design Project\" award—establishing early on his ability to align design innovation with market execution. His design ethos relies on structured design thinking to turn complex spatial and technical problems into beautifully functional everyday solutions. <br>​Throughout his career leading product and space initiatives, Ankur has guided designs from initial sketch to industrial output: <br>​Product Development & Material Innovation: Led R&D for exterior cladding, wall panels, and joineries as a Head of Design. Oversaw industrial mould making, manufacturing quality control, premium collection planning, and exhibition space designs. <br>​Furniture Engineering & Spatial Design: Focused on high-end residential and commercial spaces as a Product Designer. Developed custom jigs for complex furniture joinery, executed 3D modelling and rapid prototyping, and managed detailed CAD development. <br>​Retail & Ergonomics: Audited product pipelines, engineered furniture ergonomics, and crafted bespoke thematic layouts to enhance experiential retail environments. <br>​Core Design Capabilities<br>​Product & Material Engineering: Industrial mould design, joinery development, product sketching, prototyping, material R&D, and trend forecasting. <br>​Spatial Design: Exhibition spaces, residential and commercial CAD planning, retail layouts, and ergonomics. <br>​Visualisation & Brand Strategy: 3D modelling, rendering, media visual management, and collateral design.": {
+    mr: "उत्पादन आणि स्पेस डिझाइनर, ज्यांचे काम सर्जनशील दृष्टी, साहित्याचा शोध आणि निर्मितीतील अचूकता यांच्या संगमावर आहे. निफ्ट कोलकाता येथून फर्निचर आणि इंटिरियर अॅक्सेसरीज या विषयात डिझाइन शाखेतील पदवी घेतलेले हे डिझाइनर “सर्वोत्कृष्ट व्यावसायिकदृष्ट्या व्यवहार्य डिझाइन प्रकल्प” हा पुरस्कार मिळवून पदवीधर झाले—त्यातून डिझाइनमधील नवोपक्रमाची बाजारपेठेतील अंमलबजावणीशी सांगड घालण्याची त्यांची क्षमता सुरुवातीलाच सिद्ध झाली. त्यांचे डिझाइनविषयक तत्त्वज्ञान संरचित डिझाइन-विचारावर आधारलेले आहे, ज्याच्या साहाय्याने ते जागेशी संबंधित आणि तांत्रिक अशा गुंतागुंतीच्या समस्यांचे सुंदर रीतीने उपयुक्त ठरणाऱ्या दैनंदिन उपायांमध्ये रूपांतर करतात.<br>उत्पादन आणि स्पेस यांच्याशी संबंधित उपक्रमांचे नेतृत्व करत असताना, आपल्या संपूर्ण कारकिर्दीत Ankur यांनी डिझाइन्सना प्राथमिक रेखाटनापासून औद्योगिक उत्पादनापर्यंत नेले आहे:<br>उत्पादन विकास आणि साहित्यातील नवोपक्रम: डिझाइन प्रमुख म्हणून बाह्य क्लॅडिंग, भिंतींची पॅनेल आणि जोडकाम यांच्या संशोधन आणि विकासाचे नेतृत्व केले. औद्योगिक साचे तयार करणे, निर्मितीतील गुणवत्ता नियंत्रण, प्रीमियम उत्पादनसंग्रहांचे नियोजन आणि प्रदर्शन-जागांचे डिझाइन यांचे पर्यवेक्षण केले.<br>फर्निचर अभियांत्रिकी आणि जागेचे डिझाइन: उत्पादन डिझाइनर म्हणून उच्च दर्जाच्या निवासी आणि व्यावसायिक जागांवर लक्ष केंद्रित केले. गुंतागुंतीच्या फर्निचर जोडकामासाठी विशेष जिग विकसित केले, 3डी मॉडेलिंग आणि जलद प्रोटोटाइपिंग केले, आणि सविस्तर कॅड विकासाचे व्यवस्थापन केले.<br>किरकोळ विक्री आणि अर्गोनॉमिक्स: उत्पादन पाइपलाइनचे लेखापरीक्षण केले, फर्निचरच्या अर्गोनॉमिक्सची अभियांत्रिकी रचना केली, आणि अनुभवाधारित किरकोळ विक्रीची वातावरणे अधिक समृद्ध करण्यासाठी खास तयार केलेल्या संकल्पनाधारित मांडण्या साकारल्या.<br>प्रमुख डिझाइन क्षमता<br>उत्पादन आणि साहित्य अभियांत्रिकी: औद्योगिक साच्यांचे डिझाइन, जोडकामाचा विकास, उत्पादनांचे रेखाटन, प्रोटोटाइप तयार करणे, साहित्यविषयक संशोधन आणि विकास, आणि कल-अंदाज.<br>जागेचे डिझाइन: प्रदर्शन-जागा, निवासी आणि व्यावसायिक कॅड नियोजन, किरकोळ विक्रीच्या मांडण्या आणि अर्गोनॉमिक्स.<br>दृश्यांकन आणि ब्रँड रणनीती: 3डी मॉडेलिंग, रेंडरिंग, माध्यमांतील दृश्य व्यवस्थापन आणि प्रसिद्धी-साहित्याचे डिझाइन."
+  },
+  "Arindom Aich is a researcher working at the intersection of AI/ML and intelligent information systems. He has over two years of experience in software development and has built and shipped end-to-end software products across diverse domains, including fashion technology, real estate, personal wellbeing, and quick commerce.": {
+    mr: "Arindom Aich हे एआय/एमएल आणि बुद्धिमान माहिती प्रणाली यांच्या संगमावर काम करणारे संशोधक आहेत. त्यांना सॉफ्टवेअर विकासाचा दोन वर्षांहून अधिक अनुभव आहे, आणि त्यांनी फॅशन तंत्रज्ञान, स्थावर मालमत्ता, वैयक्तिक स्वास्थ्य आणि क्विक कॉमर्स यांसह विविध क्षेत्रांतील सॉफ्टवेअर उत्पादने सुरुवातीपासून शेवटपर्यंत तयार करून प्रत्यक्ष वापरात आणली आहेत."
+  },
+  "Arindom Aich is a Project Research Assistant at the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, which he joined in June 2026. He works where artificial intelligence and machine learning meet intelligent information systems, on AI-enabled information systems and knowledge-intensive applications for the craft ecosystem.": {
+    mr: "Arindom Aich हे Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर येथे प्रकल्प संशोधन सहायक आहेत; ते जून 2026 मध्ये तिथे रुजू झाले. कृत्रिम बुद्धिमत्ता आणि मशीन लर्निंग यांचा बुद्धिमान माहिती प्रणालींशी जिथे संगम होतो, तिथे ते काम करतात: हस्तकला परिसंस्थेसाठीच्या एआय-सक्षम माहिती प्रणाली आणि ज्ञानसघन अॅप्लिकेशन्स यांवर."
+  },
+  "Before joining the Centre, he spent more than two years at Octopi Labs India Pvt. Ltd., Bengaluru: as a software development intern from March 2024, and as a Software Development Engineer from September 2024 to June 2026. There he designed and built end-to-end software with a focus on the backend, using Java, Spring Boot, Hibernate, MySQL, Docker and React. His projects included an AI-assisted fashion platform on which users virtually try on clothes chosen by AI stylists, a medical platform integrating data management and billing, a wallet-payment system for gas stations with QR-based payments, and a platform connecting brokers, financial institutions and tenants, with DocuSign for digital tenancy agreements.": {
+    mr: "केंद्रात रुजू होण्यापूर्वी त्यांनी ऑक्टोपी लॅब्स इंडिया प्रा. लि., बंगळूर येथे दोन वर्षांहून अधिक काळ काम केले: मार्च 2024 पासून सॉफ्टवेअर विकास प्रशिक्षणार्थी म्हणून, आणि सप्टेंबर 2024 ते जून 2026 या काळात सॉफ्टवेअर विकास अभियंता म्हणून. तिथे त्यांनी Java, Spring Boot, Hibernate, MySQL, Docker आणि React यांचा वापर करून, बॅकएंडवर भर देत, सुरुवातीपासून शेवटपर्यंत सॉफ्टवेअरचे डिझाइन करून ते तयार केले. त्यांच्या प्रकल्पांमध्ये पुढील व्यासपीठांचा आणि प्रणालींचा समावेश होता: एआय-साहाय्यित फॅशन व्यासपीठ, ज्यावर वापरकर्ते एआय स्टायलिस्टनी निवडलेले कपडे आभासी पद्धतीने घालून पाहतात; डेटा व्यवस्थापन आणि बिलिंग यांचे एकत्रीकरण करणारे वैद्यकीय व्यासपीठ; क्यूआर-आधारित पेमेंट असलेली, गॅस स्टेशनसाठीची वॉलेट-पेमेंट प्रणाली; आणि ब्रोकर, वित्तीय संस्था आणि भाडेकरू यांना जोडणारे व्यासपीठ, ज्यात डिजिटल भाडेकरारांसाठी DocuSign आहे."
+  },
+  "Earlier, he interned at C-DAC Pune, integrating a 5G simulation testbed with UERANSIM and Open5GS, and was a web development intern at the Navalogy Club of Tezpur University, on a project funded by the Ministry of Electronics and Information Technology to ensure quality of service in the Internet of Medical Things using software-defined networking.": {
+    mr: "त्याआधी त्यांनी सी-डॅक पुणे येथे प्रशिक्षणार्थी म्हणून काम केले, जिथे त्यांनी UERANSIM आणि Open5GS यांच्या साहाय्याने 5जी सिम्युलेशन टेस्टबेडचे एकत्रीकरण केले, आणि ते तेजपूर विद्यापीठाच्या नवलॉजी क्लबमध्ये वेब विकास प्रशिक्षणार्थी होते, जिथे त्यांनी इलेक्ट्रॉनिक्स आणि माहिती तंत्रज्ञान मंत्रालयाने निधी दिलेल्या एका प्रकल्पावर काम केले; सॉफ्टवेअर-डिफाइन्ड नेटवर्किंगचा वापर करून इंटरनेट ऑफ मेडिकल थिंग्जमध्ये सेवेची गुणवत्ता सुनिश्चित करणे, हा त्या प्रकल्पाचा उद्देश होता."
+  },
+  "He holds a B.Tech. in Computer Science and Engineering from Tezpur University (2024) and qualified GATE CS in 2024. He has a published patent for an IoMT-based hospital network system with OpenFlow QoS support and cloud and fog offloading, and won second place in BrainBox, an idea-presentation competition of the Tezpur University Robotics Society. His technical work spans Java, Python, TypeScript and SQL, retrieval-augmented generation, semantic search, information retrieval and knowledge management.": {
+    mr: "त्यांनी तेजपूर विद्यापीठातून संगणक विज्ञान आणि अभियांत्रिकी या विषयात बी.टेक. (2024) पदवी घेतली आहे, आणि 2024 मध्ये ते गेट सीएस परीक्षा उत्तीर्ण झाले. OpenFlow क्यूओएस समर्थन आणि क्लाउड व फॉग ऑफलोडिंग असलेल्या आयओएमटी-आधारित रुग्णालय नेटवर्क प्रणालीसाठीचे त्यांचे एक पेटंट प्रकाशित झाले आहे, आणि तेजपूर विद्यापीठ रोबोटिक्स सोसायटीच्या ब्रेनबॉक्स या कल्पना-सादरीकरण स्पर्धेत त्यांनी दुसरा क्रमांक मिळवला. त्यांचे तांत्रिक काम Java, Python, TypeScript आणि SQL, रिट्रीव्हल-ऑगमेंटेड जनरेशन, अर्थाधारित शोध, माहिती-पुनर्प्राप्ती आणि ज्ञान व्यवस्थापन यांपर्यंत विस्तारलेले आहे."
+  },
+  "Debajyoti Swain Acharya is a Project Research Assistant at the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur. Holding a master’s degree in Microbiology, he bridges life sciences with technology, sustainability, and cultural preservation. His research interests focus on interdisciplinary innovation, scientific documentation of traditional practices, sustainable materials, and the modernisation of indigenous handicraft ecosystems.": {
+    mr: "Debajyoti Swain Acharya हे आयआयटी खरगपूर येथील Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform मध्ये प्रकल्प संशोधन सहायक आहेत. सूक्ष्मजीवशास्त्रातील पदव्युत्तर पदवी घेतलेले ते जीवविज्ञानाला तंत्रज्ञान, शाश्वतता आणि सांस्कृतिक जतन यांच्याशी जोडतात. आंतरविद्याशाखीय नवोपक्रम, पारंपरिक प्रथांचे वैज्ञानिक दस्तऐवजीकरण, शाश्वत साहित्य आणि देशी हस्तकला परिसंस्थांचे आधुनिकीकरण यांवर त्यांच्या संशोधन रुची केंद्रित आहेत."
+  },
+  "Debajyoti Swain Acharya is a Project Research Assistant at the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur. He is a postgraduate in Microbiology with a strong academic foundation, research orientation, and a focus on interdisciplinary applications of science. He holds a B.Sc. in Microbiology from Midnapore College (Autonomous) and an M.Sc. in Microbiology from Vidyasagar University.": {
+    mr: "Debajyoti Swain Acharya हे आयआयटी खरगपूर येथील Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform मध्ये प्रकल्प संशोधन सहायक आहेत. ते सूक्ष्मजीवशास्त्रातील पदव्युत्तर असून त्यांचा शैक्षणिक पाया भक्कम आहे, त्यांची दृष्टी संशोधनाभिमुख आहे, आणि विज्ञानाच्या आंतरविद्याशाखीय उपयोजनांवर त्यांचा भर आहे. त्यांनी मिदनापूर कॉलेज (स्वायत्त) येथून सूक्ष्मजीवशास्त्रात बी.एस्सी. आणि विद्यासागर विद्यापीठातून सूक्ष्मजीवशास्त्रात एम.एस्सी. पदवी घेतली आहे."
+  },
+  "His academic and research expertise spans microbiological analysis, bacterial and fungal isolation, antimicrobial susceptibility testing, molecular biology techniques, microscopy, staining protocols, gel electrophoresis, PCR, spectrophotometry, and bioinformatics. He has extensive laboratory experience in bacterial culture maintenance, aseptic laminar airflow operations, column chromatography, rotary evaporation, and the environmental microbial analysis of air, water, and soil. His research portfolio includes investigating airborne bacterial and fungal diversity alongside exploring microbiological frameworks for sustainable applications.": {
+    mr: "त्यांची शैक्षणिक आणि संशोधनविषयक तज्ज्ञता सूक्ष्मजैविक विश्लेषण, जीवाणू आणि बुरशी यांचे विलगीकरण, प्रतिसूक्ष्मजीव संवेदनशीलता चाचणी, रेणुकीय जीवशास्त्रातील तंत्रे, सूक्ष्मदर्शिकी, अभिरंजनाच्या पद्धती, जेल इलेक्ट्रोफोरेसिस, पीसीआर, स्पेक्ट्रोफोटोमेट्री आणि जैवमाहितीशास्त्र यांपर्यंत विस्तारलेली आहे. जीवाणूंच्या कल्चरची देखभाल, निर्जंतुक लॅमिनार एअरफ्लोमधील कामकाज, कॉलम क्रोमॅटोग्राफी, रोटरी बाष्पीभवन, आणि हवा, पाणी व माती यांचे पर्यावरणीय सूक्ष्मजैविक विश्लेषण यांचा त्यांना प्रयोगशाळेतील विस्तृत अनुभव आहे. हवेतील जीवाणू आणि बुरशी यांच्या विविधतेचा अभ्यास, तसेच शाश्वत उपयोजनांसाठीच्या सूक्ष्मजीवशास्त्रीय चौकटींचा शोध, यांचा त्यांच्या संशोधन कार्यात समावेश आहे."
+  },
+  "In tandem with his microbiological expertise, Debajyoti actively pursues interdisciplinary research bridging science, technology, sustainability, and traditional knowledge. Through his role at the Centre of Excellence at IIT Kharagpur, he works extensively with Indian handicrafts, artisan practices, traditional materials, indigenous tools, processing methodologies, and craft documentation. This engagement drives his focus on deciphering the scientific principles underpinning handicrafts and leveraging evidence-based methodologies to advance the preservation, development, and sustainable evolution of traditional crafts.": {
+    mr: "आपल्या सूक्ष्मजीवशास्त्रीय तज्ज्ञतेबरोबरच, Debajyoti विज्ञान, तंत्रज्ञान, शाश्वतता आणि पारंपरिक ज्ञान यांना जोडणारे आंतरविद्याशाखीय संशोधन सक्रियपणे करतात. आयआयटी खरगपूर येथील Centre of Excellence मधील आपल्या भूमिकेतून ते भारतीय हस्तकला, कारागिरांच्या प्रथा, पारंपरिक साहित्य, देशी साधने, प्रक्रियेच्या पद्धती आणि हस्तकलेचे दस्तऐवजीकरण यांवर व्यापक काम करतात. या कामामुळे, हस्तकलांच्या मुळाशी असलेली वैज्ञानिक तत्त्वे उलगडण्यावर, आणि पारंपरिक हस्तकलांचे जतन, विकास आणि शाश्वत उत्क्रांती पुढे नेण्यासाठी पुराव्याधारित पद्धतींचा उपयोग करण्यावर त्यांचा भर राहतो."
+  },
+  "His professional responsibilities include research documentation, project coordination, scientific writing, and the development of specialised toolkits and knowledge resources for craft ecosystems. Combining a rigorous background in the life sciences with applied experience in cultural technologies, he is dedicated to advancing interdisciplinary initiatives that unite scientific rigour, traditional craftsmanship, sustainability, and innovation.": {
+    mr: "संशोधनाचे दस्तऐवजीकरण, प्रकल्प समन्वय, वैज्ञानिक लेखन, आणि हस्तकला परिसंस्थांसाठी विशेष टूलकिट आणि ज्ञानसंसाधने विकसित करणे, यांचा त्यांच्या व्यावसायिक जबाबदाऱ्यांमध्ये समावेश आहे. जीवविज्ञानातील काटेकोर पार्श्वभूमी आणि सांस्कृतिक तंत्रज्ञानांतील उपयोजित अनुभव यांची सांगड घालत, वैज्ञानिक काटेकोरपणा, पारंपरिक कारागिरी, शाश्वतता आणि नवोपक्रम यांना एकत्र आणणारे आंतरविद्याशाखीय उपक्रम पुढे नेण्यासाठी ते समर्पित आहेत."
+  },
+  "Associate Professor, Architecture and Regional Planning, IIT Kharagpur": {
+    mr: "सहयोगी प्राध्यापक, वास्तुकला आणि प्रादेशिक नियोजन, आयआयटी खरगपूर"
+  },
+  "Associate Professor, Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), IIT Kharagpur": {
+    mr: "सहयोगी प्राध्यापक, Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), आयआयटी खरगपूर"
+  },
+  "Associate Dean, Innovation and Assistant Professor (Grade-I), Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), IIT Kharagpur": {
+    mr: "सहयोगी अधिष्ठाता, नवोपक्रम आणि सहायक प्राध्यापक (श्रेणी-1), Rajendra Mishra School of Engineering Entrepreneurship (RMSoEE), आयआयटी खरगपूर"
+  },
+  "After doing a Master of Arts in Islamic History and Culture from the University of Calcutta, Durba Ghosh is currently working as a Research Assistant at IIT Kharagpur. Her research interest lies in Indo-Islamic Architecture, Indian culture and heritage, with a focus on teaching and academic research.": {
+    mr: "कोलकाता विद्यापीठातून इस्लामी इतिहास आणि संस्कृती या विषयात कला शाखेतील पदव्युत्तर पदवी घेतल्यानंतर, Durba Ghosh सध्या आयआयटी खरगपूर येथे संशोधन सहायक म्हणून कार्यरत आहेत. इंडो-इस्लामी वास्तुकला, भारतीय संस्कृती आणि वारसा यांमध्ये त्यांची संशोधन रुची आहे, आणि अध्यापन व शैक्षणिक संशोधन यांवर त्यांचा भर आहे."
+  },
+  "Assistant Professor, Computer Science and Engineering, IIT Kharagpur": {
+    mr: "सहायक प्राध्यापक, संगणक विज्ञान आणि अभियांत्रिकी, आयआयटी खरगपूर"
+  },
+  "Jishan Aich is exploring LLMs and generative AI, with a great affinity for theoretical computer science.": {
+    mr: "Jishan Aich एलएलएम आणि जनरेटिव्ह एआय यांचा शोध घेत आहेत, आणि सैद्धांतिक संगणक विज्ञानाविषयी त्यांना विशेष आत्मीयता आहे."
+  },
+  "Jishan Aich is a research scholar working under Prof. Sudip Misra and Prof. Priyadarshi Patnaik in the SWAN Lab and at the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform.": {
+    mr: "Jishan Aich संशोधक विद्यार्थी असून Prof. Sudip Misra आणि Prof. Priyadarshi Patnaik यांच्या मार्गदर्शनाखाली स्वान प्रयोगशाळेत आणि Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform मध्ये काम करतात."
+  },
+  "Kumarjit Ray is a Ph.D. scholar in Computer Science and Engineering at IIT Kharagpur, working in the SWAN Lab under Prof. Sudip Misra. His research interests include Software-Defined Networking, IoT, edge–fog–cloud computing, Digital Twins, and LPWAN. He has contributed to publications, patents, teaching, mentoring, and IEEE activities.": {
+    mr: "Kumarjit Ray हे आयआयटी खरगपूर येथे संगणक विज्ञान आणि अभियांत्रिकी या विषयातील पीएच.डी.चे संशोधक विद्यार्थी असून Prof. Sudip Misra यांच्या मार्गदर्शनाखाली स्वान प्रयोगशाळेत काम करतात. सॉफ्टवेअर-डिफाइन्ड नेटवर्किंग, आयओटी, एज–फॉग–क्लाउड कॉम्प्युटिंग, डिजिटल ट्विन आणि एलपीडब्ल्यूएएन यांचा त्यांच्या संशोधन रुचींमध्ये समावेश आहे. त्यांनी प्रकाशने, पेटंट, अध्यापन, मार्गदर्शन आणि आयईईईच्या उपक्रमांमध्ये योगदान दिले आहे."
+  },
+  "Kumarjit Ray is a Ph.D. scholar in the Department of Computer Science and Engineering at the Indian Institute of Technology Kharagpur, where he is working under the supervision of Prof. Sudip Misra in the Smart Wireless Applications and Networking (SWAN) Laboratory. He received his M.Tech. in Computer Science and Engineering from Tezpur University and his B.Tech. in Information Technology from the Central Institute of Technology Kokrajhar.<br><br>His research interests include Software-Defined Networking (SDN), Internet of Things (IoT), edge–fog–cloud computing, Digital Twins, and Low-Power Wide-Area Networks (LPWAN), particularly LoRa. His research work focuses on intelligent and programmable networked systems, service provisioning, fog and edge computing, Internet of Medical Things, network security, and resource-aware computing. He has contributed to research publications presented at prominent international IEEE conferences, including IEEE GLOBECOM, IEEE ICC Workshops, and IEEE INFOCOM Workshops, and has also contributed to multiple filed Indian patents and a software copyright.<br><br>Kumarjit has substantial teaching experience as an Institute Teaching Assistant at IIT Kharagpur and Tezpur University, in addition to serving as an NPTEL Teaching Assistant. He has also worked as an instructor for several short-term and hands-on courses covering Internet of Things, Machine Learning, Generative AI, Cloud Computing, and Data Analytics at IIT Kharagpur.<br><br>Beyond research and teaching, he is actively involved in mentoring undergraduate students, NPTEL learners, and research interns. He has served as a reviewer for journals and conferences, including Scientific Reports and the International Journal of Communication Systems. He is also an active IEEE volunteer and currently serves as Chair of the IEEE Computer Society Student Branch Chapter at IIT Kharagpur.": {
+    mr: "Kumarjit Ray हे भारतीय तंत्रज्ञान संस्था खरगपूर येथील संगणक विज्ञान आणि अभियांत्रिकी विभागात पीएच.डी.चे संशोधक विद्यार्थी आहेत; तिथे ते Prof. Sudip Misra यांच्या मार्गदर्शनाखाली स्मार्ट वायरलेस अॅप्लिकेशन्स अँड नेटवर्किंग (स्वान) प्रयोगशाळेत काम करत आहेत. त्यांनी तेजपूर विद्यापीठातून संगणक विज्ञान आणि अभियांत्रिकी या विषयात एम.टेक. आणि सेंट्रल इन्स्टिट्यूट ऑफ टेक्नॉलॉजी कोक्राझार येथून माहिती तंत्रज्ञान या विषयात बी.टेक. पदवी घेतली आहे.<br><br>सॉफ्टवेअर-डिफाइन्ड नेटवर्किंग (एसडीएन), इंटरनेट ऑफ थिंग्ज (आयओटी), एज–फॉग–क्लाउड कॉम्प्युटिंग, डिजिटल ट्विन, आणि लो-पॉवर वाइड-एरिया नेटवर्क (एलपीडब्ल्यूएएन), विशेषतः LoRa, यांचा त्यांच्या संशोधन रुचींमध्ये समावेश आहे. त्यांचे संशोधनकार्य बुद्धिमान आणि प्रोग्रामेबल नेटवर्क प्रणाली, सेवा पुरवठा, फॉग आणि एज कॉम्प्युटिंग, इंटरनेट ऑफ मेडिकल थिंग्ज, नेटवर्क सुरक्षा आणि संसाधन-जागरूक कॉम्प्युटिंग यांवर केंद्रित आहे. IEEE GLOBECOM, IEEE ICC Workshops आणि IEEE INFOCOM Workshops यांसह आयईईईच्या प्रतिष्ठित आंतरराष्ट्रीय परिषदांमध्ये सादर झालेल्या संशोधन प्रकाशनांमध्ये त्यांनी योगदान दिले आहे, आणि दाखल झालेल्या अनेक भारतीय पेटंटमध्ये आणि एका सॉफ्टवेअर प्रताधिकारातही त्यांचे योगदान आहे.<br><br>आयआयटी खरगपूर आणि तेजपूर विद्यापीठ येथे संस्थेचे अध्यापन सहायक म्हणून Kumarjit यांना अध्यापनाचा भरीव अनुभव आहे, आणि त्याशिवाय त्यांनी एनपीटीईएल अध्यापन सहायक म्हणूनही काम केले आहे. आयआयटी खरगपूर येथे इंटरनेट ऑफ थिंग्ज, मशीन लर्निंग, जनरेटिव्ह एआय, क्लाउड कॉम्प्युटिंग आणि डेटा विश्लेषण या विषयांवरील अनेक अल्पमुदतीच्या आणि प्रत्यक्ष सरावावर आधारित अभ्यासक्रमांसाठी त्यांनी प्रशिक्षक म्हणूनही काम केले आहे.<br><br>संशोधन आणि अध्यापनापलीकडे, ते पदवी स्तरावरील विद्यार्थी, एनपीटीईएलचे अध्ययनार्थी आणि संशोधन प्रशिक्षणार्थी यांना मार्गदर्शन करण्यात सक्रियपणे सहभागी असतात. त्यांनी Scientific Reports आणि International Journal of Communication Systems यांसह शोधपत्रिका आणि परिषदांसाठी समीक्षक म्हणून काम केले आहे. ते आयईईईचे सक्रिय स्वयंसेवकही आहेत, आणि सध्या आयआयटी खरगपूर येथील आयईईई कॉम्प्युटर सोसायटी स्टुडंट ब्रँच चॅप्टरचे अध्यक्ष आहेत."
+  },
+  "Madhur Singh Pradhan is a Project Researcher at the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, working in the Science Behind Craft section. She holds a Master’s degree in English and Comparative Literature from Pondicherry University and has experience in teaching, research, translation, and ethnographic fieldwork. She has previously worked with NMIMS Hyderabad and Breakthrough Trust. She is a published author, book-cover designer, and amateur artist.": {
+    mr: "Madhur Singh Pradhan या Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर येथे प्रकल्प संशोधक असून “हस्तकलेमागील विज्ञान” विभागात काम करतात. त्यांनी पुडुचेरी विद्यापीठातून इंग्रजी आणि तुलनात्मक साहित्य या विषयात पदव्युत्तर पदवी घेतली आहे, आणि त्यांना अध्यापन, संशोधन, अनुवाद आणि मानववंशवर्णनात्मक क्षेत्रकार्य यांचा अनुभव आहे. त्यांनी यापूर्वी एनएमआयएमएस हैदराबाद आणि ब्रेकथ्रू ट्रस्ट यांच्यासोबत काम केले आहे. त्या प्रकाशित लेखिका, पुस्तक-मुखपृष्ठ डिझाइनर आणि हौशी कलाकार आहेत."
+  },
+  "Madhur Singh Pradhan is a Project Researcher in the Department of Humanities and Social Sciences at the Indian Institute of Technology (IIT) Kharagpur, where she works on the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India sponsored project on “Unified AI-Enabled Craft Ecosystem Platform”. She works in the Science Behind Craft section of the project, exploring the knowledge, processes, and scientific and technological principles that are woven into India’s diverse craft traditions.<br>Madhur holds a Master’s degree in English and Comparative Literature from Pondicherry University, where she completed her postgraduate studies with a strong academic record and topped her fourth semester with a 9.8 CGPA. Her academic interests have included literature, gender, culture, and the relationship between literary and social practices. Her Master’s dissertation, Confronting Patriarchy, Discrimination, and Insecurity: Women in the Works of Contemporary Odia Women Short Story Writers, examined representations of women and questions of patriarchy and discrimination in contemporary Odia literature. Prior to joining IIT Kharagpur, Madhur worked as a Research Assistant in the Department of English at the University of Delhi on an ICHR-funded project. <br>Madhur also has teaching experience in English at both undergraduate and postgraduate levels. She has worked as Guest Faculty at UN (Autonomous) College of Science and Technology, Odisha, where she taught Master’s students areas including literary theory, gender studies, poetry, drama, and grammar. She previously taught at NMIMS Hyderabad, mentoring undergraduate students in functional and professional English, including grammar, vocabulary, phonetics, communication skills, and professional skills.<br>Her professional experience also includes work in translation. At Breakthrough Trust, she translated Odisha State Government curriculum materials in Geography and Economics from Odia into English, with the work aimed at improving gender outcomes and advancing gender equity. Her engagement with translation has also extended into literary publishing. She is a co-translator of Will Rise Like a Phoenix – Select Odia Poems of Late Basant Muduli, published as part of the Chitra Translation Series in 2025.<br>Alongside her academic and research work, Madhur maintains an active creative practice as an amateur artist and book-cover designer. She has designed cover paintings for a number of literary publications, including Odia novels, story collections, and English translations of regional literature. Her design work includes the cover of the Odia novel Meghana, the English translation of Bhima Prusty’s The Land of No Return, and the Odia translation of Namita Gokhale’s Sahitya Akademi Award-winning novel Things to Leave Behind.<br>At IIT Kharagpur, these interests converge in her work on the Science Behind Craft, where she contributes a humanities-oriented perspective to the documentation and understanding of India's diverse craft traditions and the knowledge systems embedded within them.": {
+    mr: "Madhur Singh Pradhan या भारतीय तंत्रज्ञान संस्था (आयआयटी) खरगपूर येथील मानव्यविद्या आणि सामाजिक शास्त्रे विभागात प्रकल्प संशोधक आहेत; तिथे त्या विकास आयुक्त (हस्तकला), वस्त्रोद्योग मंत्रालय, भारत सरकार यांनी प्रायोजित केलेल्या “Unified AI-Enabled Craft Ecosystem Platform” या प्रकल्पावर काम करतात. प्रकल्पाच्या “हस्तकलेमागील विज्ञान” विभागात त्या काम करतात, आणि भारताच्या वैविध्यपूर्ण हस्तकला परंपरांमध्ये गुंफलेले ज्ञान, प्रक्रिया, आणि वैज्ञानिक व तंत्रज्ञानविषयक तत्त्वे यांचा शोध घेतात.<br>Madhur यांनी पुडुचेरी विद्यापीठातून इंग्रजी आणि तुलनात्मक साहित्य या विषयात पदव्युत्तर पदवी घेतली आहे; तिथे त्यांनी उत्तम शैक्षणिक कामगिरीसह पदव्युत्तर शिक्षण पूर्ण केले, आणि चौथ्या सेमिस्टरमध्ये 9.8 सीजीपीए मिळवून त्या प्रथम आल्या. त्यांच्या शैक्षणिक रुचींमध्ये साहित्य, लिंगभाव, संस्कृती, आणि साहित्यिक व सामाजिक प्रथा यांच्यातील नाते यांचा समावेश राहिला आहे. त्यांच्या पदव्युत्तर लघुप्रबंधाने, Confronting Patriarchy, Discrimination, and Insecurity: Women in the Works of Contemporary Odia Women Short Story Writers, समकालीन ओडिया साहित्यातील स्त्रियांच्या चित्रणाचा आणि पितृसत्ता व भेदभाव यांच्या प्रश्नांचा वेध घेतला. आयआयटी खरगपूरमध्ये रुजू होण्यापूर्वी Madhur यांनी दिल्ली विद्यापीठाच्या इंग्रजी विभागात आयसीएचआरच्या निधीतून चाललेल्या एका प्रकल्पावर संशोधन सहायक म्हणून काम केले.<br>Madhur यांना पदवी आणि पदव्युत्तर अशा दोन्ही स्तरांवर इंग्रजी शिकवण्याचा अनुभवही आहे. त्यांनी यूएन (स्वायत्त) कॉलेज ऑफ सायन्स अँड टेक्नॉलॉजी, ओडिशा येथे अतिथी अध्यापक म्हणून काम केले आहे, जिथे त्यांनी पदव्युत्तर विद्यार्थ्यांना साहित्यसिद्धांत, लिंगभाव अभ्यास, काव्य, नाटक आणि व्याकरण यांसह विविध विषय शिकवले. त्यांनी यापूर्वी एनएमआयएमएस हैदराबाद येथे अध्यापन केले, जिथे त्यांनी पदवी स्तरावरील विद्यार्थ्यांना कार्यात्मक आणि व्यावसायिक इंग्रजीत मार्गदर्शन केले, ज्यात व्याकरण, शब्दसंग्रह, ध्वनिशास्त्र, संवादकौशल्ये आणि व्यावसायिक कौशल्ये यांचा समावेश होता.<br>त्यांच्या व्यावसायिक अनुभवात अनुवादाच्या कामाचाही समावेश आहे. ब्रेकथ्रू ट्रस्टमध्ये त्यांनी ओडिशा राज्य शासनाच्या भूगोल आणि अर्थशास्त्र विषयांच्या अभ्यासक्रम-साहित्याचा ओडियातून इंग्रजीत अनुवाद केला; लिंगभावविषयक परिणाम सुधारणे आणि लिंगभाव समतेला चालना देणे, हा त्या कामाचा उद्देश होता. अनुवादाशी असलेला त्यांचा संबंध साहित्यिक प्रकाशनापर्यंतही विस्तारला आहे. 2025 मध्ये Chitra Translation Series अंतर्गत प्रकाशित झालेल्या Will Rise Like a Phoenix – Select Odia Poems of Late Basant Muduli या पुस्तकाच्या त्या सह-अनुवादिका आहेत.<br>आपल्या शैक्षणिक आणि संशोधन कार्यासोबतच Madhur हौशी कलाकार आणि पुस्तक-मुखपृष्ठ डिझाइनर म्हणून सक्रियपणे सर्जनशील काम करतात. त्यांनी ओडिया कादंबऱ्या, कथासंग्रह आणि प्रादेशिक साहित्याचे इंग्रजी अनुवाद यांसह अनेक साहित्यिक प्रकाशनांसाठी मुखपृष्ठ-चित्रे तयार केली आहेत. त्यांच्या डिझाइन कार्यात Meghana या ओडिया कादंबरीचे, Bhima Prusty यांच्या The Land of No Return च्या इंग्रजी अनुवादाचे, आणि Namita Gokhale यांच्या साहित्य अकादमी पुरस्कारप्राप्त Things to Leave Behind या कादंबरीच्या ओडिया अनुवादाचे मुखपृष्ठ यांचा समावेश आहे.<br>आयआयटी खरगपूर येथे या रुची “हस्तकलेमागील विज्ञान” या विषयावरील त्यांच्या कामात एकत्र येतात; तिथे त्या भारताच्या वैविध्यपूर्ण हस्तकला परंपरांच्या आणि त्यांच्यात अंतर्भूत असलेल्या ज्ञान प्रणालींच्या दस्तऐवजीकरणात आणि आकलनात मानव्यविद्याभिमुख दृष्टिकोनाचे योगदान देतात."
+  },
+  "Manash Ranjan Nayak is a Project Research Assistant at the Indian Institute of Technology, Kharagpur, working at the intersection of Artificial Intelligence, Software Systems, and Human-centred Technology. He is interested in developing practical AI solutions that address real-world challenges and make technology more accessible.": {
+    mr: "Manash Ranjan Nayak हे भारतीय तंत्रज्ञान संस्था खरगपूर येथे प्रकल्प संशोधन सहायक आहेत, आणि कृत्रिम बुद्धिमत्ता, सॉफ्टवेअर प्रणाली आणि मानवकेंद्री तंत्रज्ञान यांच्या संगमावर काम करतात. वास्तविक जगातील आव्हानांना सामोरे जाणारे आणि तंत्रज्ञान अधिक सुलभ करणारे व्यावहारिक एआय उपाय विकसित करण्यात त्यांना रुची आहे."
+  },
+  "Manash Ranjan Nayak is a Project Research Assistant at the Indian Institute of Technology (IIT), Kharagpur with an academic background in Mathematics and Data Science and a growing focus on Artificial Intelligence and intelligent software systems. He completed his M.Sc. in Data Science from NIST University, Berhampur and B.Sc. in Mathematics from Berhampur University, building a strong foundation in mathematical reasoning, statistics, machine learning, and computational methods.<br><br>His interests lie at the intersection of artificial intelligence, multimodal learning, document intelligence, and software engineering. He is particularly interested in understanding AI systems from first principles and exploring how research ideas can be translated into practical, scalable applications. His work involves thinking across the complete technology stack, from data and AI models to APIs, databases, backend infrastructure, and user-facing applications.<br><br>Manash is also interested in developing human-centred AI solutions that make advanced technology more accessible to users with different levels of digital and technical literacy. He is especially motivated by applications that address real-world challenges faced by communities and traditional sectors, including artisans and other underserved user groups.": {
+    mr: "Manash Ranjan Nayak हे भारतीय तंत्रज्ञान संस्था (आयआयटी) खरगपूर येथे प्रकल्प संशोधन सहायक आहेत. त्यांची शैक्षणिक पार्श्वभूमी गणित आणि डेटा विज्ञान यांची आहे, आणि कृत्रिम बुद्धिमत्ता आणि बुद्धिमान सॉफ्टवेअर प्रणाली यांवर त्यांचा भर वाढत आहे. त्यांनी एनआयएसटी विद्यापीठ, बेरहामपूर येथून डेटा विज्ञान या विषयात एम.एस्सी. आणि बेरहामपूर विद्यापीठातून गणितात बी.एस्सी. पूर्ण केले, ज्यातून गणितीय तर्क, सांख्यिकी, मशीन लर्निंग आणि संगणकीय पद्धती यांचा भक्कम पाया तयार झाला.<br><br>कृत्रिम बुद्धिमत्ता, बहुविध लर्निंग, दस्तऐवज-बुद्धिमत्ता आणि सॉफ्टवेअर अभियांत्रिकी यांच्या संगमावर त्यांच्या रुची आहेत. एआय प्रणाली मूलभूत तत्त्वांपासून समजून घेण्यात, आणि संशोधनातील कल्पनांचे व्यावहारिक, विस्तारक्षम उपयोजनांमध्ये कसे रूपांतर करता येईल याचा शोध घेण्यात त्यांना विशेष रुची आहे. त्यांच्या कामात संपूर्ण तंत्रज्ञान-स्टॅकचा विचार असतो, डेटा आणि एआय मॉडेलपासून ते एपीआय, डेटाबेस, बॅकएंड पायाभूत सुविधा आणि वापरकर्त्यांसाठीची अॅप्लिकेशन्स यांपर्यंत.<br><br>डिजिटल आणि तांत्रिक साक्षरतेच्या वेगवेगळ्या पातळ्यांवरील वापरकर्त्यांसाठी प्रगत तंत्रज्ञान अधिक सुलभ करणारे मानवकेंद्री एआय उपाय विकसित करण्यातही Manash यांना रुची आहे. समुदायांना आणि पारंपरिक क्षेत्रांना, ज्यात कारागीर आणि सुविधांपासून वंचित असलेले इतर वापरकर्ता गट यांचा समावेश आहे, भेडसावणाऱ्या वास्तविक जगातील आव्हानांना सामोरे जाणारी उपयोजने त्यांना विशेष प्रेरणा देतात."
+  },
+  "Meenakshi Samanta is a first-year research scholar in English Literature, working in the field of narratology. Her research interests lie in Narratology, Folk Literature and Children's Literature.": {
+    mr: "Meenakshi Samanta या इंग्रजी साहित्यातील प्रथम वर्षाच्या संशोधक विद्यार्थिनी असून कथनमीमांसेच्या क्षेत्रात काम करतात. कथनमीमांसा, लोकसाहित्य आणि बालसाहित्य यांमध्ये त्यांच्या संशोधन रुची आहेत."
+  },
+  "Meenakshi Samanta is a research scholar in English Literature at IIT Kharagpur. She has completed her Master's from The English and Foreign Languages University specialising in English Literature. She has worked as a content writing intern in Careers360.": {
+    mr: "Meenakshi Samanta या आयआयटी खरगपूर येथे इंग्रजी साहित्यातील संशोधक विद्यार्थिनी आहेत. त्यांनी इंग्लिश आणि परदेशी भाषा विद्यापीठातून इंग्रजी साहित्य या विशेष विषयासह पदव्युत्तर पदवी पूर्ण केली आहे. त्यांनी करिअर्स360 येथे मजकूर-लेखन प्रशिक्षणार्थी म्हणून काम केले आहे."
+  },
+  "N C Deepika graduated in Data Science from Sri Venkateswara College of Engineering and was an intern at the Indian Institute of Technology (IIT) Kharagpur. Her interests include Machine Learning, Deep Learning, Large Language Models (LLMs), and AI agents.": {
+    mr: "N C Deepika यांनी श्री वेंकटेश्वर कॉलेज ऑफ इंजिनिअरिंग येथून डेटा विज्ञान या विषयात पदवी घेतली, आणि त्या भारतीय तंत्रज्ञान संस्था (आयआयटी) खरगपूर येथे प्रशिक्षणार्थी होत्या. मशीन लर्निंग, डीप लर्निंग, लार्ज लँग्वेज मॉडेल (एलएलएम) आणि एआय एजंट यांचा त्यांच्या रुचींमध्ये समावेश आहे."
+  },
+  "N C Deepika is currently pursuing her M.Tech at VIT, Vellore, having completed her B.Tech in Data Science from Sri Venkateswara College of Engineering. She has also worked as an intern at the Indian Institute of Technology (IIT) Kharagpur.<br><br>Her interests include Machine Learning, Deep Learning, Large Language Models (LLMs), and AI agents. She is particularly interested in understanding how different AI models work, how they learn and reason, and how these technologies continue to evolve.<br><br>Her research interests also extend to emerging developments in AI and their applications to real-world challenges. She is interested in understanding the capabilities, limitations, and potential uses of AI across different domains.": {
+    mr: "श्री वेंकटेश्वर कॉलेज ऑफ इंजिनिअरिंग येथून डेटा विज्ञान या विषयात बी.टेक. पूर्ण केल्यानंतर N C Deepika सध्या व्हीआयटी, वेल्लूर येथे एम.टेक. करत आहेत. त्यांनी भारतीय तंत्रज्ञान संस्था (आयआयटी) खरगपूर येथे प्रशिक्षणार्थी म्हणूनही काम केले आहे.<br><br>मशीन लर्निंग, डीप लर्निंग, लार्ज लँग्वेज मॉडेल (एलएलएम) आणि एआय एजंट यांचा त्यांच्या रुचींमध्ये समावेश आहे. वेगवेगळी एआय मॉडेल कशी काम करतात, ती कशी शिकतात आणि तर्क करतात, आणि ही तंत्रज्ञाने कशी विकसित होत राहतात, हे समजून घेण्यात त्यांना विशेष रुची आहे.<br><br>त्यांच्या संशोधन रुची एआयमधील उदयोन्मुख घडामोडी आणि वास्तविक जगातील आव्हानांसाठी त्यांची उपयोजने यांपर्यंतही विस्तारलेल्या आहेत. विविध क्षेत्रांतील एआयच्या क्षमता, मर्यादा आणि संभाव्य उपयोग समजून घेण्यात त्यांना रुची आहे."
+  },
+  "Pratik Sandip Shinde is a Computer Engineering student and research intern at IIT Kharagpur's Centre of Excellence for Cultural Lenses and Computational Canvases: Rearticulating Mughal and Kangra Miniature Paintings through Artificial Intelligence. His work sits at the intersection of generative AI, computer vision and Indian art and cultural heritage, with a focus on building practical systems that turn research ideas into working technology.": {
+    mr: "Pratik Sandip Shinde हे संगणक अभियांत्रिकीचे विद्यार्थी असून आयआयटी खरगपूर येथील Centre of Excellence for Cultural Lenses and Computational Canvases: Rearticulating Mughal and Kangra Miniature Paintings through Artificial Intelligence मध्ये संशोधन प्रशिक्षणार्थी आहेत. त्यांचे काम जनरेटिव्ह एआय, कॉम्प्युटर व्हिजन आणि भारतीय कला व सांस्कृतिक वारसा यांच्या संगमावर आहे, आणि संशोधनातील कल्पनांचे कार्यरत तंत्रज्ञानात रूपांतर करणाऱ्या व्यावहारिक प्रणाली उभारण्यावर त्यांचा भर आहे."
+  },
+  "At the Centre, he has worked on culturally grounded visual generation. He engineered generative AI pipelines that progressed through successive model generations, from Stable Diffusion 1.5 to SDXL and FLUX.1 DEV, using progressive fine-tuning to improve stylistic fidelity. As part of this work, he curated a domain-specific dataset of over 1,000 images spanning Mughal, Pahari and Ragamala art, and applied LoRA fine-tuning to adapt billion-parameter models under constrained GPU and memory budgets. He also optimised the training pipelines with compute-aware batching and mixed-precision strategies, reducing resource overhead while sustaining high-resolution output quality.": {
+    mr: "केंद्रात त्यांनी संस्कृतीवर आधारित दृश्यनिर्मितीवर काम केले आहे. शैलीगत अचूकता सुधारण्यासाठी टप्प्याटप्प्याने फाइन-ट्यूनिंग करत, त्यांनी मॉडेलच्या एकामागून एक येणाऱ्या पिढ्यांमधून पुढे गेलेल्या जनरेटिव्ह एआय पाइपलाइन घडवल्या — Stable Diffusion 1.5 पासून SDXL आणि FLUX.1 DEV पर्यंत. या कामाचा भाग म्हणून त्यांनी मुघल, पहाडी आणि रागमाला कलेच्या 1,000 हून अधिक चित्रांचा, विशिष्ट क्षेत्रासाठीचा डेटासेट निवडून तयार केला, आणि जीपीयू आणि मेमरी यांच्या मर्यादित उपलब्धतेत अब्जावधी पॅरामीटर असलेली मॉडेल जुळवून घेण्यासाठी LoRA फाइन-ट्यूनिंगचा वापर केला. संगणन-क्षमतेचा विचार करून केलेले बॅचिंग आणि मिक्स्ड-प्रिसिजन रणनीती यांच्या साहाय्याने त्यांनी प्रशिक्षण पाइपलाइनचे इष्टतमीकरणही केले, ज्यामुळे उच्च रिझोल्यूशनच्या निष्पत्तीची गुणवत्ता टिकवून ठेवत संसाधनांवरील अतिरिक्त भार कमी झाला."
+  },
+  "Beyond generative models, his work emphasises complete systems. He built AutoAttend, an AI-based attendance system using OpenCV facial recognition, Flask, PostgreSQL, Node.js and Express.js, with role-based access for students and faculty. A patent for the system has been filed with the Indian Patent Office. He also built SkillBridge, a full-stack AI assessment platform that combines semantic similarity, rubric scoring and LLM reasoning to give automated feedback, using an asynchronous evaluation pipeline built on Redis and BullMQ.": {
+    mr: "जनरेटिव्ह मॉडेलच्या पलीकडे जाऊन, त्यांचे काम संपूर्ण प्रणालींवर भर देते. त्यांनी AutoAttend ही एआय-आधारित उपस्थिती प्रणाली तयार केली; ती OpenCV वापरून केलेली चेहरा-ओळख, Flask, PostgreSQL, Node.js आणि Express.js यांचा वापर करते, आणि तिच्यात विद्यार्थी आणि अध्यापक यांच्यासाठी भूमिकाधारित प्रवेश आहे. या प्रणालीसाठीचे पेटंट भारतीय पेटंट कार्यालयात दाखल करण्यात आले आहे. त्यांनी SkillBridge हे फुल-स्टॅक एआय मूल्यमापन व्यासपीठही तयार केले; स्वयंचलित अभिप्राय देण्यासाठी ते अर्थगत साम्य, रुब्रिकनुसार गुणदान आणि एलएलएम तर्क यांची सांगड घालते, आणि Redis आणि BullMQ वर उभारलेली असिंक्रोनस मूल्यमापन पाइपलाइन वापरते."
+  },
+  "His understanding includes Generative AI, diffusion models, LoRA fine-tuning, Large Language Models, computer vision and scalable backend engineering. He works with Python, JavaScript, C++, Java and SQL, and with tools such as Hugging Face, FastAPI, Node.js, PostgreSQL, Redis and Docker.": {
+    mr: "त्यांच्या आकलनात जनरेटिव्ह एआय, डिफ्यूजन मॉडेल, LoRA फाइन-ट्यूनिंग, लार्ज लँग्वेज मॉडेल, कॉम्प्युटर व्हिजन आणि विस्तारक्षम बॅकएंड अभियांत्रिकी यांचा समावेश होतो. ते Python, JavaScript, C++, Java आणि SQL यांच्यासह, तसेच Hugging Face, FastAPI, Node.js, PostgreSQL, Redis आणि Docker यांसारख्या साधनांसह काम करतात."
+  },
+  "Alongside his research, he is pursuing his Bachelor of Engineering at Dr. D. Y. Patil Institute of Technology, Pune, where he has received merit-based scholarships and academic recognition. He has also earned top-2% results in NPTEL courses on Java and Python for Data Science. Through this work, he contributes to the Centre's efforts in AI-enabled craft documentation, digital preservation and technology-driven applications for India's craft ecosystem.": {
+    mr: "आपल्या संशोधनासोबतच ते डॉ. डी. वाय. पाटील इन्स्टिट्यूट ऑफ टेक्नॉलॉजी, पुणे येथे अभियांत्रिकी शाखेतील पदवीचे शिक्षण घेत आहेत; तिथे त्यांना गुणवत्ताधारित शिष्यवृत्ती आणि शैक्षणिक सन्मान मिळाले आहेत. Java आणि डेटा विज्ञानासाठी Python या विषयांवरील एनपीटीईएल अभ्यासक्रमांमध्ये त्यांनी पहिल्या 2% मध्ये येणारे निकालही मिळवले आहेत. या कामातून ते एआय-सक्षम हस्तकला दस्तऐवजीकरण, डिजिटल जतन आणि भारताच्या हस्तकला परिसंस्थेसाठीची तंत्रज्ञानाधारित उपयोजने यांतील केंद्राच्या प्रयत्नांमध्ये योगदान देतात."
+  },
+  "Prof. Priyadarshi Patnaik is Chairperson & Principal Investigator (PI) of the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur and Professor in Humanities and Social Sciences. An interdisciplinary scholar with nearly three decades of academic experience, his work spans Indian aesthetics, digital humanities, heritage and craft studies, visual and music aesthetics, happiness and well-being, human-technology interaction, and emerging technologies. He has led major sponsored research, and is a poet, writer, painter, photographer, curator, and music researcher.": {
+    mr: "Prof. Priyadarshi Patnaik हे आयआयटी खरगपूर येथील Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform चे अध्यक्ष आणि मुख्य अन्वेषक (पीआय), तसेच मानव्यविद्या आणि सामाजिक शास्त्रे या विषयाचे प्राध्यापक आहेत. जवळपास तीन दशकांचा शैक्षणिक अनुभव असलेले ते एक आंतरविद्याशाखीय अभ्यासक आहेत, आणि त्यांचे काम भारतीय सौंदर्यशास्त्र, डिजिटल मानव्यविद्या, वारसा आणि हस्तकला अभ्यास, दृश्य आणि संगीत सौंदर्यशास्त्र, आनंद आणि स्वास्थ्य, मानव-तंत्रज्ञान आंतरक्रिया आणि उदयोन्मुख तंत्रज्ञान यांपर्यंत विस्तारलेले आहे. त्यांनी मोठ्या प्रायोजित संशोधनाचे नेतृत्व केले आहे, आणि ते कवी, लेखक, चित्रकार, छायाचित्रकार, क्युरेटर आणि संगीत-संशोधक आहेत."
+  },
+  "Prof. Priyadarshi Patnaik is the **Chairperson and Principal Investigator (PI) of the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur**, a major initiative supported by the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India. He is a Professor in the Department of Humanities and Social Sciences at IIT Kharagpur and has nearly three decades of experience spanning interdisciplinary research, teaching, academic leadership, institution building, sponsored research, and creative practice.": {
+    mr: "Prof. Priyadarshi Patnaik हे **आयआयटी खरगपूर येथील Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform चे अध्यक्ष आणि मुख्य अन्वेषक (पीआय)** आहेत; विकास आयुक्त (हस्तकला), वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या पाठबळाने चालणारा हा एक मोठा उपक्रम आहे. ते आयआयटी खरगपूर येथील मानव्यविद्या आणि सामाजिक शास्त्रे विभागात प्राध्यापक आहेत, आणि त्यांना आंतरविद्याशाखीय संशोधन, अध्यापन, शैक्षणिक नेतृत्व, संस्था-उभारणी, प्रायोजित संशोधन आणि सर्जनशील काम यांना व्यापणारा जवळपास तीन दशकांचा अनुभव आहे."
+  },
+  "His research traverses Indian aesthetics, visual and music aesthetics, digital humanities, happiness and well-being studies, literature and cultural theory, cognitive and affective studies, heritage and craft studies, visual culture, media and multimedia, human–technology interaction, and interdisciplinary applications of artificial intelligence and emerging technologies. His work is distinguished by an effort to connect the humanities, arts, social sciences, science, and technology, particularly in areas where cultural knowledge and lived human experience intersect with computational and digital systems.": {
+    mr: "त्यांचे संशोधन भारतीय सौंदर्यशास्त्र, दृश्य आणि संगीत सौंदर्यशास्त्र, डिजिटल मानव्यविद्या, आनंद आणि स्वास्थ्य अभ्यास, साहित्य आणि सांस्कृतिक सिद्धांत, बोधात्मक आणि भावात्मक अभ्यास, वारसा आणि हस्तकला अभ्यास, दृश्य संस्कृती, माध्यमे आणि बहुमाध्यमे, मानव–तंत्रज्ञान आंतरक्रिया, आणि कृत्रिम बुद्धिमत्ता व उदयोन्मुख तंत्रज्ञान यांची आंतरविद्याशाखीय उपयोजने अशा क्षेत्रांना व्यापते. मानव्यविद्या, कला, सामाजिक शास्त्रे, विज्ञान आणि तंत्रज्ञान यांना जोडण्याचा प्रयत्न हे त्यांच्या कामाचे वैशिष्ट्य आहे, विशेषतः ज्या क्षेत्रांमध्ये सांस्कृतिक ज्ञान आणि प्रत्यक्ष जगलेला मानवी अनुभव यांचा संगणकीय आणि डिजिटल प्रणालींशी संगम होतो तिथे."
+  },
+  "As Chairperson and PI of the Centre of Excellence, Prof. Patnaik provides academic and strategic leadership to the development of an integrated, AI-enabled ecosystem for India's craft and handicraft sectors. The initiative brings together craft knowledge, field research, documentation, design, technology, digital platforms, and emerging computational approaches to support the study, preservation, innovation, and wider dissemination of India's craft traditions.": {
+    mr: "Centre of Excellence चे अध्यक्ष आणि पीआय म्हणून Prof. Patnaik भारताच्या हस्तकला आणि हस्तोद्योग क्षेत्रांसाठी एकात्मिक, एआय-सक्षम परिसंस्थेच्या विकासाला शैक्षणिक आणि धोरणात्मक नेतृत्व देतात. भारताच्या हस्तकला परंपरांचा अभ्यास, जतन, नवोपक्रम आणि व्यापक प्रसार यांना पाठबळ देण्यासाठी हा उपक्रम हस्तकलेचे ज्ञान, क्षेत्रीय संशोधन, दस्तऐवजीकरण, डिझाइन, तंत्रज्ञान, डिजिटल व्यासपीठे आणि उदयोन्मुख संगणकीय दृष्टिकोन यांना एकत्र आणतो."
+  },
+  "Prof. Patnaik previously served as **Head of the Department of Humanities and Social Sciences, IIT Kharagpur (2017–2019)** and as the **Founder Chairman of the Rekhi Centre of Excellence for the Science of Happiness (2017–2024)**. He was also Secretary of the Nehru Museum of Science and Technology at IIT Kharagpur from 2006 to 2017. He is Co-PIC of the Academy of Classical and Folk Arts at IIT Kharagpur, serves as an Advisor to the Kolkata Museum of Modern Art, and is associated with the Board of Studies of Kala Bhavan, Visva-Bharati University.": {
+    mr: "Prof. Patnaik यांनी यापूर्वी **आयआयटी खरगपूरच्या मानव्यविद्या आणि सामाजिक शास्त्रे विभागाचे प्रमुख (2017–2019)** म्हणून आणि **Rekhi Centre of Excellence for the Science of Happiness चे संस्थापक अध्यक्ष (2017–2024)** म्हणून काम केले आहे. 2006 ते 2017 या काळात ते आयआयटी खरगपूर येथील नेहरू विज्ञान आणि तंत्रज्ञान संग्रहालयाचे सचिवही होते. ते आयआयटी खरगपूर येथील शास्त्रीय आणि लोककला अकादमीचे सह-पीआयसी आहेत, कोलकाता म्युझियम ऑफ मॉडर्न आर्टचे सल्लागार म्हणून काम पाहतात, आणि विश्व-भारती विद्यापीठाच्या कला भवनाच्या अभ्यास मंडळाशी संबंधित आहेत."
+  },
+  "He has led and contributed to several large interdisciplinary and socially significant research programmes. These include projects in craft ecosystems, heritage and culture, happiness and well-being, renewable energy and marginalised communities, community resilience, museums, music, visual culture, and sustainable development. His major sponsored initiatives include the ₹12 crore Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, the ₹12 crore Socializing the Micro-Solar Dome project, and participation in the ₹25 crore Science and Heritage Initiative (SandHI), among several national and international collaborations.": {
+    mr: "त्यांनी अनेक मोठ्या आंतरविद्याशाखीय आणि सामाजिकदृष्ट्या महत्त्वाच्या संशोधन कार्यक्रमांचे नेतृत्व केले आहे आणि त्यांत योगदान दिले आहे. त्यांत हस्तकला परिसंस्था, वारसा आणि संस्कृती, आनंद आणि स्वास्थ्य, नवीकरणीय ऊर्जा आणि उपेक्षित समुदाय, सामुदायिक लवचीकता, संग्रहालये, संगीत, दृश्य संस्कृती आणि शाश्वत विकास या क्षेत्रांतील प्रकल्पांचा समावेश आहे. अनेक राष्ट्रीय आणि आंतरराष्ट्रीय सहयोगांबरोबरच, त्यांच्या प्रमुख प्रायोजित उपक्रमांमध्ये ₹12 कोटींचे Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, ₹12 कोटींचा Socializing the Micro-Solar Dome प्रकल्प, आणि ₹25 कोटींच्या Science and Heritage Initiative (SandHI) मधील सहभाग यांचा समावेश आहे."
+  },
+  "Prof. Patnaik has authored, edited, translated, or contributed to **19 books** and has more than **100 journal papers, book chapters, and conference publications**. His recent scholarship encompasses Indian approaches to emotion, happiness and well-being, affective and cognitive studies, music and visual mental imagery, renewable energy and community participation, somaesthetics, cultural placemaking, and sustainable development. He has supervised 16 completed Ph.D. scholars and seven M.S. scholars, with several doctoral researchers currently working under his supervision.": {
+    mr: "Prof. Patnaik यांनी **19 पुस्तकांचे** लेखन, संपादन किंवा अनुवाद केला आहे किंवा त्यांत योगदान दिले आहे, आणि त्यांच्या नावावर **100 हून अधिक शोधपत्रिकांतील निबंध, पुस्तकांतील प्रकरणे आणि परिषद-प्रकाशने** आहेत. त्यांच्या अलीकडच्या अभ्यासात भावना, आनंद आणि स्वास्थ्य यांविषयीचे भारतीय दृष्टिकोन, भावात्मक आणि बोधात्मक अभ्यास, संगीत आणि दृश्य मानसप्रतिमा, नवीकरणीय ऊर्जा आणि सामुदायिक सहभाग, देह-सौंदर्यशास्त्र, सांस्कृतिक स्थाननिर्मिती आणि शाश्वत विकास यांचा समावेश होतो. त्यांनी पीएच.डी. पूर्ण केलेल्या 16 संशोधक विद्यार्थ्यांना आणि सात एम.एस. संशोधक विद्यार्थ्यांना मार्गदर्शन केले आहे, आणि सध्या अनेक डॉक्टरेट संशोधक त्यांच्या मार्गदर्शनाखाली काम करत आहेत."
+  },
+  "Alongside his academic work, Prof. Patnaik maintains an extensive creative practice as a **poet, writer, painter, photographer, curator, and music researcher**. His longstanding engagement with Indian classical music, visual culture, creative writing, aesthetics, and craftsmanship—including the making of bamboo flutes—forms an important part of his interdisciplinary approach to research.": {
+    mr: "आपल्या शैक्षणिक कामासोबतच Prof. Patnaik **कवी, लेखक, चित्रकार, छायाचित्रकार, क्युरेटर आणि संगीत-संशोधक** म्हणून व्यापक सर्जनशील काम करतात. भारतीय शास्त्रीय संगीत, दृश्य संस्कृती, सर्जनशील लेखन, सौंदर्यशास्त्र आणि कारागिरी—बांबूच्या बासऱ्या बनवण्यासह—यांच्याशी असलेला त्यांचा दीर्घकाळचा संबंध हा त्यांच्या संशोधनाच्या आंतरविद्याशाखीय दृष्टिकोनाचा एक महत्त्वाचा भाग आहे."
+  },
+  "Through the Centre of Excellence, Prof. Patnaik brings together these diverse strands of scholarship and practice to explore how **AI, digital technologies, design, cultural knowledge, and human creativity can work together to strengthen India's craft ecosystems**, while preserving the knowledge, narratives, skills, and cultural contexts that give craft traditions their distinctive identity.": {
+    mr: "Centre of Excellence च्या माध्यमातून Prof. Patnaik अभ्यास आणि सर्जनशील काम यांचे हे विविध धागे एकत्र आणतात, आणि **एआय, डिजिटल तंत्रज्ञान, डिझाइन, सांस्कृतिक ज्ञान आणि मानवी सर्जनशीलता भारताच्या हस्तकला परिसंस्था बळकट करण्यासाठी एकत्रितपणे कसे काम करू शकतात** याचा शोध घेतात; हे करताना हस्तकला परंपरांना त्यांची वैशिष्ट्यपूर्ण ओळख देणारे ज्ञान, कथने, कौशल्ये आणि सांस्कृतिक संदर्भ यांचे ते जतन करतात."
+  },
+  "Professor, Mechanical Engineering, IIT Kharagpur": {
+    mr: "प्राध्यापक, यांत्रिक अभियांत्रिकी, आयआयटी खरगपूर"
+  },
+  "Associate Professor, Department of Humanities and Social Sciences, IIT Kharagpur": {
+    mr: "सहयोगी प्राध्यापक, मानव्यविद्या आणि सामाजिक शास्त्रे विभाग, आयआयटी खरगपूर"
+  },
+  "Professor, Humanities and Social Sciences, IIT Kharagpur": {
+    mr: "प्राध्यापक, मानव्यविद्या आणि सामाजिक शास्त्रे, आयआयटी खरगपूर"
+  },
+  "Assistant Professor Grade-I, Rajendra Mishra School of Engineering Entrepreneurship, IIT Kharagpur": {
+    mr: "सहायक प्राध्यापक श्रेणी-1, Rajendra Mishra School of Engineering Entrepreneurship, आयआयटी खरगपूर"
+  },
+  "Associate Professor, Rajendra Mishra School of Engineering Entrepreneurship, IIT Kharagpur": {
+    mr: "सहयोगी प्राध्यापक, Rajendra Mishra School of Engineering Entrepreneurship, आयआयटी खरगपूर"
+  },
+  "Associate Professor, Computer Science and Engineering, IIT Kharagpur": {
+    mr: "सहयोगी प्राध्यापक, संगणक विज्ञान आणि अभियांत्रिकी, आयआयटी खरगपूर"
+  },
+  "Professor, Department of Computer Science and Engineering, IIT Kharagpur.": {
+    mr: "प्राध्यापक, संगणक विज्ञान आणि अभियांत्रिकी विभाग, आयआयटी खरगपूर."
+  },
+  "Saurav Kumar is a software engineer and researcher working at the intersection of computational science, digital technologies, and traditional craft. His current work explores 3D rendering and visualisation, gamification, and the computational foundations of craft, with an emphasis on digitally representing and understanding craft processes. His broader interests include Artificial Intelligence, Machine Learning, distributed systems, data engineering, and cloud computing, with a focus on building intelligent and scalable systems for interdisciplinary research.": {
+    mr: "Saurav Kumar हे संगणकीय विज्ञान, डिजिटल तंत्रज्ञान आणि पारंपरिक हस्तकला यांच्या संगमावर काम करणारे सॉफ्टवेअर अभियंता आणि संशोधक आहेत. त्यांचे सध्याचे काम 3डी रेंडरिंग आणि दृश्यांकन, गेमिफिकेशन, आणि हस्तकलेचा संगणकीय पाया यांचा शोध घेते, आणि हस्तकला प्रक्रियांचे डिजिटल प्रतिरूपण आणि आकलन यांवर त्याचा भर आहे. त्यांच्या व्यापक रुचींमध्ये कृत्रिम बुद्धिमत्ता, मशीन लर्निंग, वितरित प्रणाली, डेटा अभियांत्रिकी आणि क्लाउड कॉम्प्युटिंग यांचा समावेश आहे, आणि आंतरविद्याशाखीय संशोधनासाठी बुद्धिमान आणि विस्तारक्षम प्रणाली उभारण्यावर त्यांचा भर आहे."
+  },
+  "Saurav Kumar is a software engineer and researcher whose work lies at the intersection of computational science, digital technologies, and traditional craft practices. His current research explores how computational methods can be used to represent, analyse, simulate, and enhance different aspects of craft, with particular emphasis on 3D rendering and visualisation, gamification, and the computational science underlying craft processes.": {
+    mr: "Saurav Kumar हे सॉफ्टवेअर अभियंता आणि संशोधक असून त्यांचे काम संगणकीय विज्ञान, डिजिटल तंत्रज्ञान आणि पारंपरिक हस्तकला प्रथा यांच्या संगमावर आहे. हस्तकलेच्या विविध पैलूंचे प्रतिरूपण, विश्लेषण, सिम्युलेशन आणि संवर्धन करण्यासाठी संगणकीय पद्धतींचा कसा उपयोग करता येईल, याचा शोध त्यांचे सध्याचे संशोधन घेते; 3डी रेंडरिंग आणि दृश्यांकन, गेमिफिकेशन, आणि हस्तकला प्रक्रियांच्या मुळाशी असलेले संगणकीय विज्ञान यांवर त्यात विशेष भर आहे."
+  },
+  "A central focus of his work is investigating how physical craft objects, techniques, materials, and processes can be translated into meaningful digital and computational representations. His interests in 3D rendering and interactive visualisation involve developing digital representations of craft artefacts and processes, while his work in gamification explores interactive approaches for improving engagement, learning, documentation, and communication around craft knowledge.": {
+    mr: "हस्तकलेच्या भौतिक वस्तू, तंत्रे, साहित्य आणि प्रक्रिया यांचे अर्थपूर्ण डिजिटल आणि संगणकीय प्रतिरूपांमध्ये रूपांतर कसे करता येईल, याचा शोध घेणे हा त्यांच्या कामाचा केंद्रबिंदू आहे. 3डी रेंडरिंग आणि परस्परसंवादी दृश्यांकन यांतील त्यांच्या रुचींमध्ये हस्तकलेच्या कलावस्तू आणि प्रक्रिया यांची डिजिटल प्रतिरूपे विकसित करणे समाविष्ट आहे, तर गेमिफिकेशनमधील त्यांचे काम हस्तकलेच्या ज्ञानाभोवतीचा सहभाग, शिक्षण, दस्तऐवजीकरण आणि संवाद सुधारण्यासाठी परस्परसंवादी दृष्टिकोनांचा शोध घेते."
+  },
+  "He is also interested in the broader computational foundations of craft, including how algorithms, data, geometry, simulation, and intelligent systems can contribute to understanding and preserving complex craft processes. This creates opportunities to connect traditional knowledge with contemporary approaches in computer science and computational research.": {
+    mr: "हस्तकलेच्या व्यापक संगणकीय पायातही त्यांना रुची आहे; अल्गोरिदम, डेटा, भूमिती, सिम्युलेशन आणि बुद्धिमान प्रणाली गुंतागुंतीच्या हस्तकला प्रक्रियांचे आकलन आणि जतन करण्यात कसे योगदान देऊ शकतात, याचाही त्यात समावेश आहे. यातून पारंपरिक ज्ञानाला संगणक विज्ञान आणि संगणकीय संशोधनातील समकालीन दृष्टिकोनांशी जोडण्याच्या संधी निर्माण होतात."
+  },
+  "His technical background includes Python, C#, Java, SQL, cloud computing, and scalable software systems. His broader research interests encompass Artificial Intelligence and Machine Learning, distributed systems, cloud-native computing, and advanced data engineering, complementing his work on computational approaches to craft.": {
+    mr: "त्यांच्या तांत्रिक पार्श्वभूमीत Python, C#, Java, SQL, क्लाउड कॉम्प्युटिंग आणि विस्तारक्षम सॉफ्टवेअर प्रणाली यांचा समावेश आहे. त्यांच्या व्यापक संशोधन रुचींमध्ये कृत्रिम बुद्धिमत्ता आणि मशीन लर्निंग, वितरित प्रणाली, क्लाउड-नेटिव्ह कॉम्प्युटिंग आणि प्रगत डेटा अभियांत्रिकी यांचा समावेश आहे, आणि त्या हस्तकलेसंबंधीच्या संगणकीय दृष्टिकोनांवरील त्यांच्या कामाला पूरक ठरतात."
+  },
+  "Through his research, he aims to develop computational and interactive methods for studying, digitising, visualising, and experiencing craft, bringing together computer science, digital representation, and traditional knowledge.": {
+    mr: "संगणक विज्ञान, डिजिटल प्रतिरूपण आणि पारंपरिक ज्ञान यांना एकत्र आणत, हस्तकलेचा अभ्यास, डिजिटायझेशन, दृश्यांकन आणि अनुभव यांसाठी संगणकीय आणि परस्परसंवादी पद्धती विकसित करणे, हे आपल्या संशोधनातून साध्य करण्याचे त्यांचे उद्दिष्ट आहे."
+  },
+  "Project Research Assistant, CoE for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, supported by DC (Handicrafts), Ministry of Textiles, Govt. of India; Former Assistant Professor, St. Xavier’s College, Burdwan; External & Internal Examiner, Burdwan University; B.Sc. Geography, Lady Brabourne College; M.Sc. Geography (Geomorphology), Ballygunge Science College; B.Ed., Hastings House, Kolkata; UGC-NET Qualified; Research presented at RGS-IBG, London; Research Areas: Geomorphology, Crafts, Sustainability & Socio-cultural Geography.": {
+    mr: "प्रकल्प संशोधन सहायक, CoE for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर, विकास आयुक्त (हस्तकला), वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या पाठबळाने; माजी सहायक प्राध्यापक, सेंट झेवियर्स कॉलेज, बर्दवान; बाह्य आणि अंतर्गत परीक्षक, बर्दवान विद्यापीठ; भूगोलात बी.एस्सी., लेडी ब्रेबॉर्न कॉलेज; भूगोलात एम.एस्सी. (भूस्तरशास्त्र), बालीगंज सायन्स कॉलेज; बी.एड., हेस्टिंग्ज हाउस, कोलकाता; यूजीसी-नेट उत्तीर्ण; आरजीएस-आयबीजी, लंडन येथे संशोधन सादर; संशोधन क्षेत्रे: भूस्तरशास्त्र, हस्तकला, शाश्वतता आणि सामाजिक-सांस्कृतिक भूगोल."
+  },
+  "**Sayoni Mondal** is a Project Research Assistant at the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, Indian Institute of Technology Kharagpur (IIT Kharagpur), supported by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India.": {
+    mr: "**Sayoni Mondal** विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या पाठबळाने चालणाऱ्या, भारतीय तंत्रज्ञान संस्था खरगपूर (आयआयटी खरगपूर) येथील Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform मध्ये प्रकल्प संशोधन सहायक आहेत."
+  },
+  "She joined the Centre in May 2026, following her tenure as an Assistant Professor in the Department of Geography at St. Xavier’s College, Burdwan. She previously served as a Guest Lecturer at the same institution and has been actively involved in teaching, academic administration, student activities, and institutional responsibilities. She has also served several times as an Internal and External Examiner for the University of Burdwan.": {
+    mr: "सेंट झेवियर्स कॉलेज, बर्दवान येथील भूगोल विभागात सहायक प्राध्यापक म्हणून काम केल्यानंतर, मे 2026 मध्ये त्या केंद्रात रुजू झाल्या. त्याआधी त्यांनी त्याच संस्थेत अतिथी व्याख्याता म्हणून काम केले आहे, आणि अध्यापन, शैक्षणिक प्रशासन, विद्यार्थी उपक्रम आणि संस्थात्मक जबाबदाऱ्या यांमध्ये त्या सक्रियपणे सहभागी राहिल्या आहेत. बर्दवान विद्यापीठासाठी त्यांनी अनेकदा अंतर्गत आणि बाह्य परीक्षक म्हणूनही काम केले आहे."
+  },
+  "She completed her B.Sc. in Geography (Honours) from Lady Brabourne College, University of Calcutta, securing First Class First Position, and her M.Sc. in Geography with specialisation in Geomorphology from Ballygunge Science College, University of Calcutta, securing First Class Second Position. She also holds a B.Ed. from the Institute of Education for Women, Hastings House, Kolkata, and is UGC-NET qualified.": {
+    mr: "त्यांनी कोलकाता विद्यापीठाच्या लेडी ब्रेबॉर्न कॉलेजमधून भूगोल (ऑनर्स) या विषयात बी.एस्सी. प्रथम श्रेणीत प्रथम क्रमांकासह, आणि कोलकाता विद्यापीठाच्या बालीगंज सायन्स कॉलेजमधून भूस्तरशास्त्र या विशेष विषयासह भूगोलात एम.एस्सी. प्रथम श्रेणीत द्वितीय क्रमांकासह पूर्ण केले. त्यांनी इन्स्टिट्यूट ऑफ एज्युकेशन फॉर विमेन, हेस्टिंग्ज हाउस, कोलकाता येथून बी.एड. पदवीही घेतली आहे, आणि त्या यूजीसी-नेट उत्तीर्ण आहेत."
+  },
+  "She has demonstrated strong academic achievement from an early stage, securing 17th position in West Bengal in the Higher Secondary Examination, along with 3rd position in Purba Bardhaman District and 1st position in Memari Block-I.": {
+    mr: "अगदी सुरुवातीपासून त्यांनी भक्कम शैक्षणिक कामगिरी दाखवली आहे: उच्च माध्यमिक परीक्षेत त्यांनी पश्चिम बंगालमध्ये 17 वा क्रमांक मिळवला, तसेच पूर्व बर्धमान जिल्ह्यात 3 रा आणि मेमारी ब्लॉक-1 मध्ये 1 ला क्रमांक मिळवला."
+  },
+  "She has presented her research on global academic platforms, including the Annual International Conference of the Royal Geographical Society (with IBG), London. She has also participated in various academic and professional development programmes, including training by IIT Kharagpur, IIRS-ISRO, and NIDM.": {
+    mr: "त्यांनी आपले संशोधन जागतिक शैक्षणिक व्यासपीठांवर सादर केले आहे, ज्यात रॉयल जिओग्राफिकल सोसायटी (आयबीजीसह), लंडन यांच्या वार्षिक आंतरराष्ट्रीय परिषदेचा समावेश आहे. आयआयटी खरगपूर, आयआयआरएस-इस्रो आणि एनआयडीएम यांनी दिलेल्या प्रशिक्षणासह विविध शैक्षणिक आणि व्यावसायिक विकास कार्यक्रमांमध्येही त्या सहभागी झाल्या आहेत."
+  },
+  "Her research interests include geomorphology, socio-cultural landscapes, environmental sustainability, handicrafts and craft communities, GIS and spatial approaches, and human–environment interactions. Her current work particularly explores the intersections of craft, culture, community, spatiality, sustainability, and technology.": {
+    mr: "भूस्तरशास्त्र, सामाजिक-सांस्कृतिक भूदृश्ये, पर्यावरणीय शाश्वतता, हस्तकला आणि हस्तकलेशी निगडित समुदाय, जीआयएस आणि अवकाशीय दृष्टिकोन, आणि मानव–पर्यावरण आंतरक्रिया यांचा त्यांच्या संशोधन रुचींमध्ये समावेश आहे. त्यांचे सध्याचे काम विशेषतः हस्तकला, संस्कृती, समुदाय, अवकाशीयता, शाश्वतता आणि तंत्रज्ञान यांच्या संगमांचा शोध घेते."
+  },
+  "Subhadeep Ghosh is a Computer Science enthusiast with an interest in Artificial Intelligence, Machine Learning and Large Language Models. Currently working as a Project Research Assistant at IIT Kharagpur, he is involved in developing AI-driven solutions for knowledge sharing, digital learning and the preservation of India's traditional crafts.": {
+    mr: "Subhadeep Ghosh यांना संगणक विज्ञानाची आवड आहे, आणि कृत्रिम बुद्धिमत्ता, मशीन लर्निंग आणि लार्ज लँग्वेज मॉडेल यांमध्ये त्यांना रुची आहे. सध्या आयआयटी खरगपूर येथे प्रकल्प संशोधन सहायक म्हणून काम करणारे ते ज्ञानाची देवाणघेवाण, डिजिटल शिक्षण आणि भारताच्या पारंपरिक हस्तकलांचे जतन यांसाठी एआय-आधारित उपाय विकसित करण्याच्या कामात सहभागी आहेत."
+  },
+  "Subhadeep Ghosh is a Computer Science enthusiast with a strong interest in Artificial Intelligence, Machine Learning, Deep Learning and Large Language Models. His technical interests include developing intelligent systems, exploring emerging AI technologies and building practical solutions to real-world challenges. He is particularly interested in LLM-based applications and Retrieval-Augmented Generation (RAG).<br><br>Currently, he is working as a Project Research Assistant at the Indian Institute of Technology Kharagpur under the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, an initiative supported by the Ministry of Textiles, Government of India. As a member of the AI-LLM team, he contributes to developing AI-driven solutions for knowledge sharing, digital learning and the preservation of India's traditional art and craft heritage.": {
+    mr: "Subhadeep Ghosh यांना संगणक विज्ञानाची आवड आहे, आणि कृत्रिम बुद्धिमत्ता, मशीन लर्निंग, डीप लर्निंग आणि लार्ज लँग्वेज मॉडेल यांमध्ये त्यांना सखोल रुची आहे. बुद्धिमान प्रणाली विकसित करणे, उदयोन्मुख एआय तंत्रज्ञानांचा शोध घेणे आणि वास्तविक जगातील आव्हानांवर व्यावहारिक उपाय तयार करणे यांचा त्यांच्या तांत्रिक रुचींमध्ये समावेश आहे. एलएलएम-आधारित अॅप्लिकेशन्स आणि रिट्रीव्हल-ऑगमेंटेड जनरेशन (आरएजी) यांमध्ये त्यांना विशेष रुची आहे.<br><br>सध्या ते भारतीय तंत्रज्ञान संस्था खरगपूर येथे, वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या पाठबळाने चालणारा उपक्रम असलेल्या Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform अंतर्गत प्रकल्प संशोधन सहायक म्हणून काम करत आहेत. एआय-एलएलएम चमूचे सदस्य म्हणून ते ज्ञानाची देवाणघेवाण, डिजिटल शिक्षण आणि भारताच्या पारंपरिक कला व हस्तकला वारशाचे जतन यांसाठी एआय-आधारित उपाय विकसित करण्यात योगदान देतात."
+  },
+  "Subham Mondal is a visual artist and PhD scholar at IIT Kharagpur, exploring the intersections of painting, new media, and aesthetic experience. He holds a BFA from the Government College of Art & Craft, Calcutta, and an MFA from the University of Hyderabad. His practice spans traditional mediums and new media art.": {
+    mr: "Subham Mondal हे दृश्य कलाकार आणि आयआयटी खरगपूर येथे पीएच.डी.चे संशोधक विद्यार्थी असून चित्रकला, नवमाध्यमे आणि सौंदर्यानुभव यांच्या संगमांचा शोध घेत आहेत. त्यांनी गव्हर्नमेंट कॉलेज ऑफ आर्ट अँड क्राफ्ट, कलकत्ता येथून बी.एफ.ए. आणि हैदराबाद विद्यापीठातून एम.एफ.ए. पदवी घेतली आहे. त्यांची कलासाधना पारंपरिक माध्यमे आणि नवमाध्यम कला यांपर्यंत विस्तारलेली आहे."
+  },
+  "Subham Mondal is a practising visual artist, researcher, and PhD scholar at IIT Kharagpur, working under the guidance of Prof. Priyadarshi Patnaik. He completed his BFA in Painting from the Government College of Art & Craft, Calcutta, West Bengal, and his MFA in Painting from the S. N. School of Arts and Communication, University of Hyderabad.": {
+    mr: "Subham Mondal हे कलासाधना करणारे दृश्य कलाकार, संशोधक आणि आयआयटी खरगपूर येथे पीएच.डी.चे संशोधक विद्यार्थी असून Prof. Priyadarshi Patnaik यांच्या मार्गदर्शनाखाली काम करतात. त्यांनी गव्हर्नमेंट कॉलेज ऑफ आर्ट अँड क्राफ्ट, कलकत्ता, पश्चिम बंगाल येथून चित्रकला या विषयात बी.एफ.ए. आणि हैदराबाद विद्यापीठाच्या एस. एन. स्कूल ऑफ आर्ट्स अँड कम्युनिकेशन येथून चित्रकला या विषयात एम.एफ.ए. पूर्ण केले."
+  },
+  "Before starting his PhD, he worked as an Assistant Professor in the Painting Department at Bengaluru School of Visual Arts, Karnataka Chitrakala Parishath, and has also taught at other institutions. He was born in Purba Medinipur and raised in Jhargram, West Bengal.": {
+    mr: "पीएच.डी. सुरू करण्यापूर्वी त्यांनी कर्नाटक चित्रकला परिषदेच्या बंगळूर स्कूल ऑफ व्हिज्युअल आर्ट्समधील चित्रकला विभागात सहायक प्राध्यापक म्हणून काम केले, आणि इतर संस्थांमध्येही अध्यापन केले आहे. त्यांचा जन्म पूर्व मेदिनीपूर येथे झाला आणि त्यांचे संगोपन पश्चिम बंगालमधील झारग्राम येथे झाले."
+  },
+  "Subham Mondal has been practising art for nearly 20 years. His practice includes painting, drawing, watercolour, charcoal, oil pastel, acrylic, and other traditional mediums, as well as New Media Art. His New Media Art practice includes video art, digital art, computer graphics, animation, interactive art, sound art, Internet art, virtual art, and video games.": {
+    mr: "Subham Mondal जवळपास 20 वर्षांपासून कलासाधना करत आहेत. त्यांच्या कलासाधनेत चित्रकला, रेखाटन, जलरंग, चारकोल, ऑइल पेस्टल, अॅक्रेलिक आणि इतर पारंपरिक माध्यमे, तसेच नवमाध्यम कला यांचा समावेश आहे. त्यांच्या नवमाध्यम कलेच्या साधनेत व्हिडिओ कला, डिजिटल कला, संगणक ग्राफिक्स, अॅनिमेशन, परस्परसंवादी कला, ध्वनी कला, इंटरनेट कला, आभासी कला आणि व्हिडिओ गेम यांचा समावेश आहे."
+  },
+  "His current interests focus on the relationship between visual art, technology, interaction, and aesthetic experience. His work is inspired by artists and visual thinkers such as Leonardo da Vinci, J. M. W. Turner, Abanindranath Tagore, Paramjit Singh, and Roger Deakins.": {
+    mr: "त्यांच्या सध्याच्या रुची दृश्यकला, तंत्रज्ञान, आंतरक्रिया आणि सौंदर्यानुभव यांच्यातील नात्यावर केंद्रित आहेत. Leonardo da Vinci, J. M. W. Turner, Abanindranath Tagore, Paramjit Singh आणि Roger Deakins यांसारखे कलाकार आणि दृश्य-विचारवंत त्यांच्या कामाचे प्रेरणास्थान आहेत."
+  },
+  "Subhrima Bandyopadhyay is currently working as a Research Assistant in the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform. She completed her postgraduate degree in Sociology from Presidency University, Kolkata in 2026. Her primary interest is in the intersection of body, mobility and materiality. In her postgraduate dissertation she worked on the intersection of human-machine relationship and pious labour in the factory-scape of Howrah. She has gained experience in skills like fieldwork, archiving, translating and transcribing and has also assisted in various ongoing research and projects.": {
+    mr: "Subhrima Bandyopadhyay या सध्या Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform मध्ये संशोधन सहायक म्हणून कार्यरत आहेत. त्यांनी 2026 मध्ये प्रेसिडेन्सी विद्यापीठ, कोलकाता येथून समाजशास्त्रात पदव्युत्तर पदवी पूर्ण केली. शरीर, गतिशीलता आणि भौतिकता यांचा संगम हा त्यांच्या रुचीचा मुख्य विषय आहे. आपल्या पदव्युत्तर लघुप्रबंधात त्यांनी हावड्याच्या कारखाना-भूदृश्यातील मानव-यंत्र संबंध आणि श्रद्धायुक्त श्रम यांच्या संगमावर काम केले. क्षेत्रकार्य, संग्रहण, अनुवाद आणि प्रतिलेखन यांसारख्या कौशल्यांचा अनुभव त्यांनी मिळवला आहे, आणि विविध चालू संशोधनांमध्ये आणि प्रकल्पांमध्येही साहाय्य केले आहे."
+  },
+  "Subhrima Bandyopadhyay is currently working as a Research Assistant in the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform. She completed her postgraduate degree in Sociology from Presidency University, Kolkata in 2026. Her primary interest is in the intersection of body, mobility and materiality. In her postgraduate dissertation she worked on the intersection of human-machine relationship and pious labour in the factory-scape of Howrah. She has gained experience in skills like fieldwork, archiving, translating and transcribing and has also assisted in various ongoing research and projects. She has previously presented her papers at multiple conferences, workshops and summer schools. Her recent co-published work deals with the politics of translation of the Miya Poetries of Assam. She also engaged in a project of archiving the soundscapes of factories in Howrah granted by Learning Labs South Asia.": {
+    mr: "Subhrima Bandyopadhyay या सध्या Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform मध्ये संशोधन सहायक म्हणून कार्यरत आहेत. त्यांनी 2026 मध्ये प्रेसिडेन्सी विद्यापीठ, कोलकाता येथून समाजशास्त्रात पदव्युत्तर पदवी पूर्ण केली. शरीर, गतिशीलता आणि भौतिकता यांचा संगम हा त्यांच्या रुचीचा मुख्य विषय आहे. आपल्या पदव्युत्तर लघुप्रबंधात त्यांनी हावड्याच्या कारखाना-भूदृश्यातील मानव-यंत्र संबंध आणि श्रद्धायुक्त श्रम यांच्या संगमावर काम केले. क्षेत्रकार्य, संग्रहण, अनुवाद आणि प्रतिलेखन यांसारख्या कौशल्यांचा अनुभव त्यांनी मिळवला आहे, आणि विविध चालू संशोधनांमध्ये आणि प्रकल्पांमध्येही साहाय्य केले आहे. यापूर्वी त्यांनी अनेक परिषदा, कार्यशाळा आणि उन्हाळी शाळांमध्ये आपले शोधनिबंध सादर केले आहेत. त्यांचे अलीकडचे सह-प्रकाशित काम आसामच्या मिया कवितांच्या अनुवादाच्या राजकारणाविषयी आहे. लर्निंग लॅब्स साउथ एशियाने अनुदान दिलेल्या, हावड्यातील कारखान्यांच्या ध्वनिविश्वाच्या संग्रहणाच्या एका प्रकल्पातही त्या सहभागी झाल्या."
+  },
+  "Suvadeep Swain Acharya is a postgraduate gold medallist and GATE-qualified research scholar at the Rajendra Mishra School of Engineering Entrepreneurship, IIT Kharagpur. Associated with the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, his research interests include developing prototypes and innovation tools for empowering artisans, craft digitisation, and sustainable livelihoods. He has published papers and has foundational training in AI.": {
+    mr: "Suvadeep Swain Acharya हे आयआयटी खरगपूर येथील Rajendra Mishra School of Engineering Entrepreneurship मध्ये संशोधक विद्यार्थी असून पदव्युत्तर परीक्षेतील सुवर्णपदक विजेते आहेत आणि गेट परीक्षा उत्तीर्ण आहेत. ते Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform शी संलग्न आहेत, आणि कारागिरांच्या सक्षमीकरणासाठी प्रोटोटाइप आणि नवोपक्रम-साधने विकसित करणे, हस्तकलेचे डिजिटायझेशन आणि शाश्वत उपजीविका यांचा त्यांच्या संशोधन रुचींमध्ये समावेश आहे. त्यांनी शोधनिबंध प्रकाशित केले आहेत, आणि त्यांना एआयचे मूलभूत प्रशिक्षण मिळाले आहे."
+  },
+  "Suvadeep Swain Acharya is a postgraduate gold medallist, GATE-qualified candidate, and research scholar at RMSoEE, IIT Kharagpur. His research interests include traditional Indian crafts, cultural heritage preservation, rural livelihoods, and Artificial Intelligence applications. He is particularly interested in craft digitisation, digital documentation, innovative tools development, generative designs, and artisan empowerment. Currently, he is associated with the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform at IIT Kharagpur, supported by the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India, exploring AI-enabled approaches to craft innovation, cultural knowledge preservation, and sustainable livelihood opportunities for traditional artisans through the integration of traditional knowledge and emerging technologies.": {
+    mr: "Suvadeep Swain Acharya हे पदव्युत्तर परीक्षेतील सुवर्णपदक विजेते, गेट परीक्षा उत्तीर्ण उमेदवार आणि आयआयटी खरगपूर येथील RMSoEE मधील संशोधक विद्यार्थी आहेत. पारंपरिक भारतीय हस्तकला, सांस्कृतिक वारशाचे जतन, ग्रामीण उपजीविका आणि कृत्रिम बुद्धिमत्तेची उपयोजने यांचा त्यांच्या संशोधन रुचींमध्ये समावेश आहे. हस्तकलेचे डिजिटायझेशन, डिजिटल दस्तऐवजीकरण, नावीन्यपूर्ण साधनांचा विकास, जनरेटिव्ह डिझाइन आणि कारागिरांचे सक्षमीकरण यांमध्ये त्यांना विशेष रुची आहे. सध्या ते विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या पाठबळाने चालणाऱ्या, आयआयटी खरगपूर येथील Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform शी संलग्न आहेत, आणि पारंपरिक ज्ञान आणि उदयोन्मुख तंत्रज्ञान यांच्या एकात्मीकरणातून हस्तकलेतील नवोपक्रम, सांस्कृतिक ज्ञानाचे जतन आणि पारंपरिक कारागिरांसाठी शाश्वत उपजीविकेच्या संधी यांसाठीच्या एआय-सक्षम दृष्टिकोनांचा शोध घेत आहेत."
+  },
+  "Artificial Intelligence": {
+    mr: "कृत्रिम बुद्धिमत्ता"
+  },
+  "Machine Learning": {
+    mr: "मशीन लर्निंग"
+  },
+  "Deep Learning": {
+    mr: "डीप लर्निंग"
+  },
+  "Large Language Models (LLMs)": {
+    mr: "लार्ज लँग्वेज मॉडेल (एलएलएम)"
+  },
+  "Artificial Intelligence (AI)": {
+    mr: "कृत्रिम बुद्धिमत्ता (एआय)"
+  },
+  "Machine Learning (ML)": {
+    mr: "मशीन लर्निंग (एमएल)"
+  },
+  "High Performance Computing (HPC)": {
+    mr: "हाय-परफॉर्मन्स कॉम्प्युटिंग (एचपीसी)"
+  },
+  "Explainable AI (XAI)": {
+    mr: "स्पष्टीकरणक्षम एआय (एक्सएआय)"
+  },
+  "Trustworthy AI (TAI)": {
+    mr: "विश्वासार्ह एआय (टीएआय)"
+  },
+  "Hardware Optimisation and Acceleration": {
+    mr: "हार्डवेअर इष्टतमीकरण आणि प्रवेग"
+  },
+  "Toolkit recommendation and virtual spatial space planning": {
+    mr: "टूलकिट शिफारस आणि आभासी जागेचे अवकाशीय नियोजन"
+  },
+  "AI/ML": {
+    mr: "एआय/एमएल"
+  },
+  "IoT": {
+    mr: "आयओटी"
+  },
+  "Microbiology and microbial ecology": {
+    mr: "सूक्ष्मजीवशास्त्र आणि सूक्ष्मजैविक परिस्थितिकी"
+  },
+  "Microbial behaviour associated with natural and traditional materials": {
+    mr: "नैसर्गिक आणि पारंपरिक साहित्याशी संबंधित सूक्ष्मजीवांचे वर्तन"
+  },
+  "Microbial safety and quality of handicraft products intended for food contact": {
+    mr: "अन्नाच्या संपर्कात येण्यासाठी बनवलेल्या हस्तकला उत्पादनांची सूक्ष्मजैविक सुरक्षितता आणि गुणवत्ता"
+  },
+  "Scientific investigation of traditional material selection, processing, and finishing practices": {
+    mr: "साहित्याची निवड, प्रक्रिया आणि अंतिम सफाई यांच्या पारंपरिक प्रथांचे वैज्ञानिक अन्वेषण"
+  },
+  "Sustainable and environmentally friendly handicraft practices": {
+    mr: "शाश्वत आणि पर्यावरणस्नेही हस्तकला प्रथा"
+  },
+  "Integration of traditional artisan knowledge with modern scientific approaches": {
+    mr: "कारागिरांच्या पारंपरिक ज्ञानाचे आधुनिक वैज्ञानिक दृष्टिकोनांशी एकात्मीकरण"
+  },
+  "Preservation and scientific documentation of traditional crafts and indigenous knowledge": {
+    mr: "पारंपरिक हस्तकला आणि देशी ज्ञान यांचे जतन आणि वैज्ञानिक दस्तऐवजीकरण"
+  },
+  "Application of microbiology in sustainable agriculture and traditional practices": {
+    mr: "शाश्वत शेती आणि पारंपरिक प्रथा यांमध्ये सूक्ष्मजीवशास्त्राचे उपयोजन"
+  },
+  "Interdisciplinary research connecting microbiology, handicrafts, sustainability and innovation": {
+    mr: "सूक्ष्मजीवशास्त्र, हस्तकला, शाश्वतता आणि नवोपक्रम यांना जोडणारे आंतरविद्याशाखीय संशोधन"
+  },
+  "Indo-Islamic Architecture": {
+    mr: "इंडो-इस्लामी वास्तुकला"
+  },
+  "Understanding Indian Heritage and Culture through its Craft": {
+    mr: "हस्तकलेच्या माध्यमातून भारतीय वारसा आणि संस्कृती यांचे आकलन"
+  },
+  "Edge-AI": {
+    mr: "एज-एआय"
+  },
+  "SLMs": {
+    mr: "एसएलएम"
+  },
+  "MAE": {
+    mr: "एमएई"
+  },
+  "CL-ViT": {
+    mr: "सीएल-व्हीआयटी"
+  },
+  "Computer Vision": {
+    mr: "कॉम्प्युटर व्हिजन"
+  },
+  "OS": {
+    mr: "ओएस"
+  },
+  "TOC": {
+    mr: "टीओसी"
+  },
+  "Software-Defined Networking (SDN)": {
+    mr: "सॉफ्टवेअर-डिफाइन्ड नेटवर्किंग (एसडीएन)"
+  },
+  "Internet of Things (IoT)": {
+    mr: "इंटरनेट ऑफ थिंग्ज (आयओटी)"
+  },
+  "Edge–Fog–Cloud Computing": {
+    mr: "एज–फॉग–क्लाउड कॉम्प्युटिंग"
+  },
+  "Digital Twins": {
+    mr: "डिजिटल ट्विन"
+  },
+  "Low-Power Wide-Area Networks (LPWAN), particularly LoRa": {
+    mr: "लो-पॉवर वाइड-एरिया नेटवर्क (एलपीडब्ल्यूएएन), विशेषतः LoRa"
+  },
+  "Literature & Cultural Studies": {
+    mr: "साहित्य आणि सांस्कृतिक अभ्यास"
+  },
+  "Gender Studies": {
+    mr: "लिंगभाव अभ्यास"
+  },
+  "Translation Studies": {
+    mr: "अनुवाद अभ्यास"
+  },
+  "Craft & Traditional Knowledge Systems": {
+    mr: "हस्तकला आणि पारंपरिक ज्ञान प्रणाली"
+  },
+  "Science Behind Craft": {
+    mr: "हस्तकलेमागील विज्ञान"
+  },
+  "Art, Culture & Society": {
+    mr: "कला, संस्कृती आणि समाज"
+  },
+  "Interdisciplinary Humanities Research": {
+    mr: "आंतरविद्याशाखीय मानव्यविद्या संशोधन"
+  },
+  "AI": {
+    mr: "एआय"
+  },
+  "LLM": {
+    mr: "एलएलएम"
+  },
+  "VLM": {
+    mr: "व्हीएलएम"
+  },
+  "Intelligent Algorithms": {
+    mr: "बुद्धिमान अल्गोरिदम"
+  },
+  "Narratology": {
+    mr: "कथनमीमांसा"
+  },
+  "Folk Literature and Children's Literature": {
+    mr: "लोकसाहित्य आणि बालसाहित्य"
+  },
+  "Agentic AI": {
+    mr: "एजंटिक एआय"
+  },
+  "Responsible AI": {
+    mr: "जबाबदार एआय"
+  },
+  "Generative AI": {
+    mr: "जनरेटिव्ह एआय"
+  },
+  "Indian Art": {
+    mr: "भारतीय कला"
+  },
+  "Cultural Heritage": {
+    mr: "सांस्कृतिक वारसा"
+  },
+  "Indian Aesthetics": {
+    mr: "भारतीय सौंदर्यशास्त्र"
+  },
+  "Digital Humanities": {
+    mr: "डिजिटल मानव्यविद्या"
+  },
+  "Heritage & Craft Studies": {
+    mr: "वारसा आणि हस्तकला अभ्यास"
+  },
+  "Visual Culture & Visual Aesthetics": {
+    mr: "दृश्य संस्कृती आणि दृश्य सौंदर्यशास्त्र"
+  },
+  "Music Aesthetics": {
+    mr: "संगीत सौंदर्यशास्त्र"
+  },
+  "Happiness & Well-being Studies": {
+    mr: "आनंद आणि स्वास्थ्य अभ्यास"
+  },
+  "Cognitive & Affective Studies": {
+    mr: "बोधात्मक आणि भावात्मक अभ्यास"
+  },
+  "Cultural Theory": {
+    mr: "सांस्कृतिक सिद्धांत"
+  },
+  "Media & Multimedia Studies": {
+    mr: "माध्यम आणि बहुमाध्यम अभ्यास"
+  },
+  "Human–Technology Interaction": {
+    mr: "मानव–तंत्रज्ञान आंतरक्रिया"
+  },
+  "Artificial Intelligence & Emerging Technologies": {
+    mr: "कृत्रिम बुद्धिमत्ता आणि उदयोन्मुख तंत्रज्ञान"
+  },
+  "Computational Approaches to Arts & Humanities": {
+    mr: "कला आणि मानव्यविद्या यांच्यासाठी संगणकीय दृष्टिकोन"
+  },
+  "Digital Heritage & Cultural Preservation": {
+    mr: "डिजिटल वारसा आणि सांस्कृतिक जतन"
+  },
+  "Creative Technologies": {
+    mr: "सर्जनशील तंत्रज्ञान"
+  },
+  "Interdisciplinary Arts & Design Research": {
+    mr: "आंतरविद्याशाखीय कला आणि डिझाइन संशोधन"
+  },
+  "Artificial Intelligence & Machine Learning": {
+    mr: "कृत्रिम बुद्धिमत्ता आणि मशीन लर्निंग"
+  },
+  "Intelligent Software Systems": {
+    mr: "बुद्धिमान सॉफ्टवेअर प्रणाली"
+  },
+  "Distributed Systems": {
+    mr: "वितरित प्रणाली"
+  },
+  "Cloud Computing & Cloud-Native Architectures": {
+    mr: "क्लाउड कॉम्प्युटिंग आणि क्लाउड-नेटिव्ह आर्किटेक्चर"
+  },
+  "Data Engineering & Scalable Data Systems": {
+    mr: "डेटा अभियांत्रिकी आणि विस्तारक्षम डेटा प्रणाली"
+  },
+  "AI Systems Engineering": {
+    mr: "एआय प्रणाली अभियांत्रिकी"
+  },
+  "Geomorphology": {
+    mr: "भूस्तरशास्त्र"
+  },
+  "socio-cultural landscapes": {
+    mr: "सामाजिक-सांस्कृतिक भूदृश्ये"
+  },
+  "human–environment interactions": {
+    mr: "मानव–पर्यावरण आंतरक्रिया"
+  },
+  "environmental sustainability": {
+    mr: "पर्यावरणीय शाश्वतता"
+  },
+  "handicrafts and craft communities": {
+    mr: "हस्तकला आणि हस्तकलेशी निगडित समुदाय"
+  },
+  "sustainable livelihoods": {
+    mr: "शाश्वत उपजीविका"
+  },
+  "GIS and spatial analysis": {
+    mr: "जीआयएस आणि अवकाशीय विश्लेषण"
+  },
+  "place-based approaches to development": {
+    mr: "विकासाचे स्थानाधारित दृष्टिकोन"
+  },
+  "The intersections of craft, culture, community, spatiality, sustainability, and technology": {
+    mr: "हस्तकला, संस्कृती, समुदाय, अवकाशीयता, शाश्वतता आणि तंत्रज्ञान यांचे संगम"
+  },
+  "Natural Language Processing (NLP)": {
+    mr: "नैसर्गिक भाषा प्रक्रिया (एनएलपी)"
+  },
+  "Retrieval-Augmented Generation (RAG)": {
+    mr: "रिट्रीव्हल-ऑगमेंटेड जनरेशन (आरएजी)"
+  },
+  "Intelligent Tutoring Systems": {
+    mr: "बुद्धिमान ट्यूटरिंग प्रणाली"
+  },
+  "AI-driven Digital Learning": {
+    mr: "एआय-आधारित डिजिटल शिक्षण"
+  },
+  "Visual Art & Technology": {
+    mr: "दृश्यकला आणि तंत्रज्ञान"
+  },
+  "New Media Art": {
+    mr: "नवमाध्यम कला"
+  },
+  "Interactive Art": {
+    mr: "परस्परसंवादी कला"
+  },
+  "Digital & Multimedia Art": {
+    mr: "डिजिटल आणि बहुमाध्यम कला"
+  },
+  "Aesthetic Experience": {
+    mr: "सौंदर्यानुभव"
+  },
+  "Art & Human Interaction": {
+    mr: "कला आणि मानवी आंतरक्रिया"
+  },
+  "Emerging Technologies in Art": {
+    mr: "कलेतील उदयोन्मुख तंत्रज्ञान"
+  },
+  "relationship between body and materiality": {
+    mr: "शरीर आणि भौतिकता यांच्यातील नाते"
+  },
+  "cultural politics": {
+    mr: "सांस्कृतिक राजकारण"
+  },
+  "informal labour": {
+    mr: "अनौपचारिक श्रम"
+  },
+  "postcoloniality and hierarchy": {
+    mr: "उत्तर-वसाहतिकता आणि उतरंड"
+  },
+  "discard studies": {
+    mr: "टाकाऊपणाचा अभ्यास"
+  },
+  "affect and caste": {
+    mr: "भावात्मकता आणि जात"
+  },
+  "Plant sciences with AI": {
+    mr: "एआयच्या साहाय्याने वनस्पतिविज्ञान"
+  },
+  "Developing prototypes and innovation tools for empowering artisans": {
+    mr: "कारागिरांच्या सक्षमीकरणासाठी प्रोटोटाइप आणि नवोपक्रम-साधने विकसित करणे"
+  },
+  "Craft Digitisation": {
+    mr: "हस्तकलेचे डिजिटायझेशन"
+  },
+  "Sustainable livelihoods": {
+    mr: "शाश्वत उपजीविका"
+  },
+  "A technique that dates back to the Mughal era.": {
+    mr: "मुघल काळापासून चालत आलेले तंत्र."
+  },
+  "Turko-Persian in origin, the blue glaze technique travelled to India in the 14th century, and in Jaipur blue glaze pottery thrived under the School of Art founded in 1866.": {
+    mr: "मूळची तुर्की-फारसी असलेली निळ्या ग्लेझची तंत्रपद्धती 14 व्या शतकात भारतात आली, आणि जयपूरमध्ये 1866 मध्ये स्थापन झालेल्या स्कूल ऑफ आर्टच्या छत्राखाली निळ्या ग्लेझची मातीची भांडी बहरली."
+  },
+  "Dabu takes its name from the Hindi word dabana, to press. The printer charges a carved wooden block from a tray of dabu paste and presses it onto the cloth; the paste dries on the cloth and resists the dye, so that when the cloth is dyed in indigo the printed pattern stays pale.": {
+    mr: "दाबू हे नाव दबाना या हिंदी शब्दावरून आले आहे, ज्याचा अर्थ दाबणे असा आहे. छपाई करणारा कारागीर दाबूच्या लेपाच्या ट्रेमधून कोरलेल्या लाकडी ठशावर लेप घेतो आणि तो ठसा कापडावर दाबतो; लेप कापडावर सुकतो आणि रंगाला रोखतो, त्यामुळे कापड निळीत रंगवले जाते तेव्हा छापलेली नक्षी फिकट राहते."
+  },
+  "Two Dabu printers from Rajasthan took part in the [2nd Toolkit Workshop](/events/bamboo-cane-craft-and-hand-block-printing-sristi-o-anusandhan) at IIT Kharagpur in June 2026: Om Prakash Chhipa of Chittorgarh and Ramjan of Balotra. The Centre recorded Om Prakash Chhipa’s process step by step, as he printed a length of running fabric:": {
+    mr: "जून 2026 मध्ये आयआयटी खरगपूर येथे झालेल्या [2 ऱ्या टूलकिट कार्यशाळेत](/events/bamboo-cane-craft-and-hand-block-printing-sristi-o-anusandhan) राजस्थानमधील दाबू छपाई करणारे दोन कारागीर सहभागी झाले: चित्तोडगढ येथील Om Prakash Chhipa आणि बालोतरा येथील Ramjan. Om Prakash Chhipa सलग कापडाचा एक तागा छापत असताना केंद्राने त्यांच्या प्रक्रियेची टप्प्याटप्प्याने नोंद केली:"
+  },
+  "Preparing the dabu: the black clay (kali mitti) is soaked, mixed with slaked lime and tree-sap gum, sieved to remove stones, and filtered twice.": {
+    mr: "दाबू तयार करणे: काळी माती (काली मिट्टी) भिजवली जाते, विझवलेला चुना आणि झाडाच्या रसाचा डिंक यांत मिसळली जाते, दगड काढण्यासाठी चाळली जाते, आणि दोनदा गाळली जाते."
+  },
+  "The first printing: the washed cloth is printed with the paste from a tray, and dried in the air and the sun.": {
+    mr: "पहिली छपाई: धुतलेल्या कापडावर ट्रेमधील लेपाने छपाई केली जाते, आणि ते हवेत आणि उन्हात वाळवले जाते."
+  },
+  "The first dyeing: indigo is prepared with lime, and the cloth is dipped in it and dried in the sun.": {
+    mr: "पहिली रंगाई: चुन्याच्या साहाय्याने नीळ तयार केली जाते, आणि कापड तिच्यात बुडवून उन्हात वाळवले जाते."
+  },
+  "The second printing, with another block, the datta, over the dyed cloth.": {
+    mr: "दुसरी छपाई, रंगवलेल्या कापडावर, दत्ता नावाच्या दुसऱ्या ठशाने."
+  },
+  "The second dyeing: the cloth is dipped in indigo again, and once more to deepen the colour.": {
+    mr: "दुसरी रंगाई: कापड पुन्हा निळीत बुडवले जाते, आणि रंग गडद करण्यासाठी आणखी एकदा."
+  },
+  "Washing: after a few minutes’ drying, before it is fully dry, the cloth is washed, which takes the paste off and shows the pattern.": {
+    mr: "धुणे: काही मिनिटे वाळवल्यानंतर, पूर्ण कोरडे होण्यापूर्वीच, कापड धुतले जाते; त्यामुळे लेप निघून जातो आणि नक्षी दिसू लागते."
+  },
+  "His tools, as the Field Repository records them, are wooden blocks of teak (sagwan) and sheesham; the tray that holds the paste; a tatari of fine bamboo sticks, which stops too much paste leaving the tray; a leveller of mica or plastic; a filter net; and a brush that cleans the dabu from the blocks.": {
+    mr: "क्षेत्रीय अभिलेख भांडारात नोंदवल्याप्रमाणे त्यांची साधने अशी आहेत: साग (सागवान) आणि शिसवाचे लाकडी ठसे; लेप ठेवण्याचा ट्रे; बांबूच्या बारीक काड्यांची टटरी, जी ट्रेमधून जास्त लेप बाहेर जाऊ देत नाही; अभ्रक किंवा प्लास्टिकचे सपाट करणारे साधन; गाळण्याची जाळी; आणि ठशांवरील दाबू साफ करणारा ब्रश."
+  },
+  "Om Prakash Chhipa, at the 2nd Toolkit Workshop (translated from Hindi)": {
+    mr: "Om Prakash Chhipa, 2 ऱ्या टूलकिट कार्यशाळेत (हिंदीतून अनुवादित)"
+  },
+  "The workshop’s [photographs](/gallery/second-workshop-on-cane-bamboo-craft-and-hand-block-printing) are in the Gallery.": {
+    mr: "कार्यशाळेची [छायाचित्रे](/gallery/second-workshop-on-cane-bamboo-craft-and-hand-block-printing) ‘दालन’ विभागात आहेत."
+  },
+  "In 1728 Maharaja Krishnachandra brought potters to Krishnanagar from Dacca and Natore, and doll making at Ghurni gained momentum under his patronage.": {
+    mr: "1728 मध्ये महाराजा कृष्णचंद्र यांनी ढाका आणि नाटोर येथून कुंभारांना कृष्णनगरला आणले, आणि त्यांच्या आश्रयाखाली घूर्णी येथे बाहुल्या बनवण्याच्या कामाला गती मिळाली."
+  },
+  "The GI application dates the art back to the late 6th or early 7th century AD.": {
+    mr: "जीआय अर्जात या कलेचा आरंभ इ.स. 6 व्या शतकाच्या अखेरीस किंवा इ.स. 7 व्या शतकाच्या प्रारंभी झाल्याचे म्हटले आहे."
+  },
+  "Museums Victoria, the RCCH brochure and the Deccan Herald say Maharaja Krishnachandra of Krishnanagar brought families of potters from Dhaka and Natore in 1728 and settled them in Ghurni, while other sources say only that the artisans are said or believed to have been brought or invited.": {
+    mr: "म्युझियम्स व्हिक्टोरिया, आरसीसीएचची माहितीपुस्तिका आणि डेक्कन हेराल्ड यांच्या म्हणण्यानुसार कृष्णनगरचे महाराजा कृष्णचंद्र यांनी 1728 मध्ये ढाका आणि नाटोर येथून कुंभारांची कुटुंबे आणून त्यांना घूर्णी येथे वसवले, तर इतर स्रोत केवळ एवढेच म्हणतात की कारागिरांना आणले गेले किंवा आमंत्रित केले गेले, असे सांगितले जाते किंवा मानले जाते."
+  },
+  "Agate": {
+    mr: "अकीक"
+  },
+  "Goat or cow dung cakes": {
+    mr: "शेळीच्या किंवा गायीच्या शेणाच्या गोवऱ्या"
+  },
+  "Heat ash": {
+    mr: "गरम राख"
+  },
+  "Sawdust": {
+    mr: "लाकडाचा भुसा"
+  },
+  "Carnelian": {
+    mr: "कार्नेलियन"
+  },
+  "Cotton bandages": {
+    mr: "सुती पट्ट्या"
+  },
+  "Seed lac": {
+    mr: "दाणेदार लाख"
+  },
+  "Emery": {
+    mr: "एमरी"
+  },
+  "Water": {
+    mr: "पाणी"
+  },
+  "Rough diamond chips": {
+    mr: "कच्च्या हिऱ्यांचे बारीक तुकडे"
+  },
+  "Abrasive slurry": {
+    mr: "घर्षक पदार्थाचा पातळ लगदा"
+  },
+  "Crude oil or tar": {
+    mr: "कच्चे तेल किंवा डांबर"
+  },
+  "Leather pieces": {
+    mr: "चामड्याचे तुकडे"
+  },
+  "Mining and sorting at the mine": {
+    mr: "खाणकाम आणि खाणीवरच वर्गवारी"
+  },
+  "Sun drying": {
+    mr: "उन्हात वाळवणे"
+  },
+  "Firing": {
+    mr: "भाजणी"
+  },
+  "Chipping": {
+    mr: "टवके काढणे"
+  },
+  "Grinding": {
+    mr: "घासणे"
+  },
+  "Drilling": {
+    mr: "छिद्रे पाडणे"
+  },
+  "Polishing": {
+    mr: "चकाकी आणणे"
+  },
+  "Sorting for market": {
+    mr: "बाजारासाठी वर्गवारी"
+  },
+  "Black marble": {
+    mr: "काळा संगमरवर"
+  },
+  "Soapstone": {
+    mr: "सोपस्टोन"
+  },
+  "White marble": {
+    mr: "पांढरा संगमरवर"
+  },
+  "Henna": {
+    mr: "मेंदी"
+  },
+  "Jasper": {
+    mr: "जास्पर"
+  },
+  "Lapis lazuli": {
+    mr: "लाजवर्द"
+  },
+  "Malachite": {
+    mr: "मॅलकाइट"
+  },
+  "Mother of pearl": {
+    mr: "मोतीशिंप"
+  },
+  "Turquoise": {
+    mr: "फिरोजा"
+  },
+  "Araldite": {
+    mr: "अरॅल्डाइट"
+  },
+  "Inlay glue paste": {
+    mr: "जडावकामासाठी चिकट लेप"
+  },
+  "Coral": {
+    mr: "पोवळे"
+  },
+  "Jade": {
+    mr: "जेड"
+  },
+  "Onyx": {
+    mr: "ओनिक्स"
+  },
+  "Charcoal": {
+    mr: "लाकडी कोळसा"
+  },
+  "Wax": {
+    mr: "मेण"
+  },
+  "Zinc powder": {
+    mr: "जस्ताची पूड"
+  },
+  "Design, sketch and brass templates": {
+    mr: "डिझाइन, रेखाचित्र आणि पितळी साचे"
+  },
+  "Sourcing the base and inlay stones": {
+    mr: "पायाचे आणि जडावाचे दगड मिळवणे"
+  },
+  "Marking and tracing the pattern": {
+    mr: "नक्षीचे अंकन करणे आणि ती गिरवणे"
+  },
+  "Shaping the inlay pieces": {
+    mr: "जडावाच्या तुकड्यांना आकार देणे"
+  },
+  "Carving the grooves": {
+    mr: "खाचा कोरणे"
+  },
+  "Inlaying and fixing the stones": {
+    mr: "दगड जडवणे आणि ते पक्के करणे"
+  },
+  "Drying": {
+    mr: "वाळवणे"
+  },
+  "Finishing and polishing": {
+    mr: "अंतिम सफाई आणि चकाकी आणणे"
+  },
+  "Slicing the stone into slivers": {
+    mr: "दगडाचे पातळ काप करणे"
+  },
+  "Cow dung": {
+    mr: "गायीचे शेण"
+  },
+  "Sesame oil": {
+    mr: "तिळाचे तेल"
+  },
+  "Soda ash": {
+    mr: "सोडा अॅश"
+  },
+  "Harda": {
+    mr: "हरडा"
+  },
+  "Alum": {
+    mr: "तुरटी"
+  },
+  "Syahi": {
+    mr: "स्याही"
+  },
+  "Alizarin": {
+    mr: "अलिझरिन"
+  },
+  "Dhawai flower": {
+    mr: "धावईची फुले"
+  },
+  "Dabu resist paste": {
+    mr: "दाबूचा रंगरोधक लेप"
+  },
+  "Indigo": {
+    mr: "नीळ"
+  },
+  "Molasses": {
+    mr: "काकवी"
+  },
+  "Pawar seeds": {
+    mr: "पवारच्या बिया"
+  },
+  "Lime": {
+    mr: "चुना"
+  },
+  "Pomegranate rind": {
+    mr: "डाळिंबाची साल"
+  },
+  "Turmeric": {
+    mr: "हळद"
+  },
+  "Block wood": {
+    mr: "ठशांचे लाकूड"
+  },
+  "Scouring": {
+    mr: "कापडाचा मळ काढणे"
+  },
+  "Harda (myrobalan) treatment": {
+    mr: "हरड्याने (हिरड्याने) उपचार करणे"
+  },
+  "Printing with mordants": {
+    mr: "रंगबंधकांनी छपाई"
+  },
+  "Ageing the printed cloth": {
+    mr: "छापलेले कापड मुरू देणे"
+  },
+  "Washing out excess mordant": {
+    mr: "जादा रंगबंधक धुऊन काढणे"
+  },
+  "Alizarin dyeing": {
+    mr: "अलिझरिनची रंगाई"
+  },
+  "Dabu resist printing": {
+    mr: "दाबूने रंगरोधक छपाई"
+  },
+  "Indigo dyeing": {
+    mr: "निळीची रंगाई"
+  },
+  "Yellow dyeing": {
+    mr: "पिवळ्या रंगाची रंगाई"
+  },
+  "Fixing the yellow with alum": {
+    mr: "तुरटीने पिवळा रंग पक्का करणे"
+  },
+  "Final washing": {
+    mr: "अंतिम धुणे"
+  },
+  "Carving the printing blocks": {
+    mr: "छपाईचे ठसे कोरणे"
+  },
+  "Bamboo root": {
+    mr: "बांबूचे मूळ"
+  },
+  "Fevicol": {
+    mr: "फेविकॉल"
+  },
+  "Sandpaper": {
+    mr: "काचकागद"
+  },
+  "Bamboo culm": {
+    mr: "बांबूचा दांडा"
+  },
+  "Extract the root": {
+    mr: "मूळ खणून काढणे"
+  },
+  "Select a mature root": {
+    mr: "परिपक्व मूळ निवडणे"
+  },
+  "Trim and clean": {
+    mr: "छाटणे आणि स्वच्छ करणे"
+  },
+  "Rough shaping": {
+    mr: "ढोबळ आकार देणे"
+  },
+  "Mark the features": {
+    mr: "चेहरेपट्टीचे अंकन करणे"
+  },
+  "Planing": {
+    mr: "रंधा मारणे"
+  },
+  "Form development": {
+    mr: "आकार विकसित करणे"
+  },
+  "Detail carving": {
+    mr: "बारकावे कोरणे"
+  },
+  "Surface refinement and repair": {
+    mr: "पृष्ठभागाचे परिष्करण आणि दुरुस्ती"
+  },
+  "First sanding": {
+    mr: "काचकागदाने पहिल्यांदा घासणे"
+  },
+  "Seal and sun-dry": {
+    mr: "सील करणे आणि उन्हात वाळवणे"
+  },
+  "Final sanding": {
+    mr: "काचकागदाने अखेरचे घासणे"
+  },
+  "Varnish": {
+    mr: "व्हार्निश"
+  },
+  "Cane": {
+    mr: "वेत"
+  },
+  "Bamboo": {
+    mr: "बांबू"
+  },
+  "Thin processed cane": {
+    mr: "पातळ, प्रक्रिया केलेला वेत"
+  },
+  "Adhesive": {
+    mr: "चिकटवण्याचे द्रव्य"
+  },
+  "Iron nails": {
+    mr: "लोखंडी खिळे"
+  },
+  "Pencil cane": {
+    mr: "पेन्सिल वेत"
+  },
+  "Thick cane": {
+    mr: "जाड वेत"
+  },
+  "Collecting raw cane from the forests": {
+    mr: "जंगलांतून कच्चा वेत गोळा करणे"
+  },
+  "Scraping the upper layer of the cane": {
+    mr: "वेताचा वरचा थर खरवडणे"
+  },
+  "Cutting cane and bamboo to size": {
+    mr: "वेत आणि बांबू मापात कापणे"
+  },
+  "Splitting into strips": {
+    mr: "चिरून पट्ट्या करणे"
+  },
+  "Heating and bending": {
+    mr: "तापवणे आणि वाकवणे"
+  },
+  "Removing burns from the bent cane": {
+    mr: "वाकवलेल्या वेतावरील जळल्याच्या खुणा काढणे"
+  },
+  "Weaving cane around the frame": {
+    mr: "चौकटीभोवती वेत विणणे"
+  },
+  "Varnishing": {
+    mr: "व्हार्निश लावणे"
+  },
+  "Soaking in water": {
+    mr: "पाण्यात भिजवणे"
+  },
+  "Joining, nailing and binding": {
+    mr: "जोडणे, खिळे ठोकणे आणि बांधणे"
+  },
+  "Smoothing the bamboo frame": {
+    mr: "बांबूची चौकट गुळगुळीत करणे"
+  },
+  "Katira gond": {
+    mr: "कतिरा डिंक"
+  },
+  "Fuller's earth": {
+    mr: "मुलतानी माती"
+  },
+  "Powdered glass": {
+    mr: "काचेची पूड"
+  },
+  "Quartz powder": {
+    mr: "क्वार्ट्झची पूड"
+  },
+  "Rock salt": {
+    mr: "सैंधव मीठ"
+  },
+  "Soda bicarbonate": {
+    mr: "सोडा बायकार्बोनेट"
+  },
+  "Maida": {
+    mr: "मैदा"
+  },
+  "Borax": {
+    mr: "टाकणखार"
+  },
+  "Boric acid": {
+    mr: "बोरिक आम्ल"
+  },
+  "Potassium nitrate": {
+    mr: "पोटॅशियम नायट्रेट"
+  },
+  "Sindoor": {
+    mr: "शेंदूर"
+  },
+  "Zinc oxide": {
+    mr: "जस्त ऑक्साइड"
+  },
+  "Burnt wood ash": {
+    mr: "जळलेल्या लाकडाची राख"
+  },
+  "Cobalt oxide": {
+    mr: "कोबाल्ट ऑक्साइड"
+  },
+  "Copper oxide": {
+    mr: "तांबे ऑक्साइड"
+  },
+  "Khezadi wood": {
+    mr: "खेजडीचे लाकूड"
+  },
+  "Preparation of dough": {
+    mr: "मळलेला गोळा तयार करणे"
+  },
+  "Glaze making": {
+    mr: "ग्लेझ तयार करणे"
+  },
+  "Fabrication of the wares": {
+    mr: "भांडी घडवणे"
+  },
+  "Addition of the base": {
+    mr: "तळ जोडणे"
+  },
+  "Finishing": {
+    mr: "अंतिम सफाई"
+  },
+  "Application of white base colour": {
+    mr: "पांढरा आधाररंग लावणे"
+  },
+  "Painting the design": {
+    mr: "डिझाइन रंगवणे"
+  },
+  "Dipping in glaze": {
+    mr: "ग्लेझमध्ये बुडवणे"
+  },
+  "Loading of articles in the kiln": {
+    mr: "भट्टीत वस्तू रचणे"
+  },
+  "Mud bed": {
+    mr: "चिखलाचा थर"
+  },
+  "Smoke from the hearth": {
+    mr: "चुलीचा धूर"
+  },
+  "Castor oil": {
+    mr: "एरंडेल तेल"
+  },
+  "Calcium carbonate": {
+    mr: "कॅल्शियम कार्बोनेट"
+  },
+  "Slaked lime": {
+    mr: "विझवलेला चुना"
+  },
+  "Copper chrome arsenic": {
+    mr: "कॉपर क्रोम आर्सेनिक"
+  },
+  "Coconut oil": {
+    mr: "खोबरेल तेल"
+  },
+  "Diesel oil": {
+    mr: "डीझेल तेल"
+  },
+  "Kerosene": {
+    mr: "केरोसीन"
+  },
+  "Palm oil": {
+    mr: "पाम तेल"
+  },
+  "Silica": {
+    mr: "सिलिका"
+  },
+  "Sulphur dioxide": {
+    mr: "सल्फर डायॉक्साइड"
+  },
+  "Rayon thread": {
+    mr: "रेयॉनचा धागा"
+  },
+  "Bambusa affinis": {
+    mr: "बांबुसा अॅफिनिस"
+  },
+  "Harvesting and preparation": {
+    mr: "तोडणी आणि तयारी"
+  },
+  "Designing": {
+    mr: "डिझाइन तयार करणे"
+  },
+  "Weaving and assembling": {
+    mr: "विणणे आणि जोडणी"
+  },
+  "Felling bamboo culms": {
+    mr: "बांबूचे दांडे तोडणे"
+  },
+  "Leaving felled culms standing with their leaves": {
+    mr: "तोडलेले दांडे पानांसह उभे ठेवणे"
+  },
+  "Water leaching": {
+    mr: "पाण्यात भिजवून निक्षालन"
+  },
+  "Smoking over the hearth": {
+    mr: "चुलीवर धुरी देणे"
+  },
+  "Baking and heat treatment over fire": {
+    mr: "आगीवर भाजणे आणि उष्णतेने उपचार करणे"
+  },
+  "Lime washing": {
+    mr: "चुन्याचा लेप देणे"
+  },
+  "Treatment with boron salts and other preservatives": {
+    mr: "बोरॉन क्षार आणि इतर परिरक्षक द्रव्यांनी उपचार करणे"
+  },
+  "Splitting into strips and slivers": {
+    mr: "चिरून पट्ट्या आणि कामट्या करणे"
+  },
+  "De-skinning bamboo": {
+    mr: "बांबूची साल काढणे"
+  },
+  "Heat bending of cane": {
+    mr: "वेत तापवून वाकवणे"
+  },
+  "Air-drying rattan": {
+    mr: "वेत हवेत वाळवणे"
+  },
+  "Oil curing of cane": {
+    mr: "वेत तेलात पक्का करणे"
+  },
+  "Deglazing: removing the silicified epidermis": {
+    mr: "चकाकी उतरवणे: सिलिकायुक्त बाह्यत्वचा काढून टाकणे"
+  },
+  "Sulphur dioxide fumigation of cane": {
+    mr: "सल्फर डायॉक्साइडने वेताचे धुरीकरण"
+  },
+  "Coiled and plaited basketry": {
+    mr: "वेटोळ्यांचे आणि वेणीसारख्या विणीचे टोपलीकाम"
+  },
+  "Weaving bamboo mats on hand-operated looms": {
+    mr: "हाताने चालवायच्या मागांवर बांबूच्या चटया विणणे"
+  },
+  "Painting bamboo mats": {
+    mr: "बांबूच्या चटया रंगवणे"
+  },
+  "Making bamboo furniture": {
+    mr: "बांबूचे फर्निचर बनवणे"
+  },
+  "Black clay": {
+    mr: "काळी माती"
+  },
+  "Gum": {
+    mr: "डिंक"
+  },
+  "Hand block printing": {
+    mr: "हाताने ठसा छपाई"
+  },
+  "Mud resist": {
+    mr: "मातीचा रंगरोधक"
+  },
+  "Camel bone": {
+    mr: "उंटाचे हाड"
+  },
+  "Brass": {
+    mr: "पितळ"
+  },
+  "Wood": {
+    mr: "लाकूड"
+  },
+  "Lo-wood": {
+    mr: "लो-वूड"
+  },
+  "Kadam wood": {
+    mr: "कदंबाचे लाकूड"
+  },
+  "Rosewood": {
+    mr: "रोजवूड"
+  },
+  "Ebony": {
+    mr: "आबनूस"
+  },
+  "Sandalwood": {
+    mr: "चंदन"
+  },
+  "Polish": {
+    mr: "पॉलिश"
+  },
+  "Select the wood": {
+    mr: "लाकूड निवडणे"
+  },
+  "Measure and cut to plates": {
+    mr: "मोजून फळ्यांमध्ये कापणे"
+  },
+  "Season the wood": {
+    mr: "लाकूड मुरवणे"
+  },
+  "Draw the design": {
+    mr: "डिझाइन रेखाटणे"
+  },
+  "Cut the block": {
+    mr: "ठोकळा कापणे"
+  },
+  "Intermediate shaping": {
+    mr: "आकार देण्याचा मधला टप्पा"
+  },
+  "Fine carving and detailing": {
+    mr: "बारीक कोरीवकाम आणि बारकावे कोरणे"
+  },
+  "Smoothing": {
+    mr: "गुळगुळीत करणे"
+  },
+  "Cleaning": {
+    mr: "स्वच्छ करणे"
+  },
+  "Clay": {
+    mr: "माती"
+  },
+  "Bamboo pieces": {
+    mr: "बांबूचे तुकडे"
+  },
+  "Iron wire": {
+    mr: "लोखंडी तार"
+  },
+  "Colour": {
+    mr: "रंग"
+  },
+  "Burnish": {
+    mr: "झिलई"
+  },
+  "Cloth and fabric for dressing": {
+    mr: "पोशाखासाठी कापड आणि वस्त्रे"
+  },
+  "Clay preparation": {
+    mr: "माती तयार करणे"
+  },
+  "Modelling and moulding": {
+    mr: "हाताने घडवणे आणि साच्यात घडवणे"
+  },
+  "Painting": {
+    mr: "रंगवणे"
+  },
+  "Burnishing with kerosene": {
+    mr: "केरोसीनने झिलई देणे"
+  },
+  "Dressing in cloth": {
+    mr: "कापडाचे पोशाख घालणे"
+  },
+  "Stain": {
+    mr: "रंगछटा देणारे द्रव्य"
+  },
+  "Obtain the wood": {
+    mr: "लाकूड मिळवणे"
+  },
+  "Outline cutting": {
+    mr: "बाह्यरेषा कापणे"
+  },
+  "Murti outline cutting": {
+    mr: "मूर्तीची बाह्यरेषा कापणे"
+  },
+  "Background cutting": {
+    mr: "पार्श्वभूमी कापणे"
+  },
+  "Rough finishing": {
+    mr: "ढोबळ सफाई"
+  },
+  "Diesel addition": {
+    mr: "डीझेल घालणे"
+  },
+  "Nice finishing": {
+    mr: "सुबक सफाई"
+  },
+  "Engraving": {
+    mr: "खोदकाम"
+  },
+  "Final face finishing": {
+    mr: "चेहऱ्याची अंतिम सफाई"
+  },
+  "Sanding": {
+    mr: "काचकागदाने घासणे"
+  },
+  "Colouring and matt finish": {
+    mr: "रंगवणे आणि चकाकीविरहित अंतिम सफाई"
+  },
+  "Budlu wood": {
+    mr: "बुदलूचे लाकूड"
+  },
+  "Deodar": {
+    mr: "देवदार"
+  },
+  "Walnut": {
+    mr: "अक्रोड"
+  },
+  "Saw and plane to size": {
+    mr: "करवतीने कापून आणि रंधा मारून मापात आणणे"
+  },
+  "Design the pattern": {
+    mr: "नक्षीचे डिझाइन तयार करणे"
+  },
+  "Cut the geometric pieces": {
+    mr: "भौमितिक तुकडे कापणे"
+  },
+  "Padama deep carving": {
+    mr: "पदमा खोल कोरीवकाम"
+  },
+  "Rangdai carving": {
+    mr: "रंगदाई कोरीवकाम"
+  },
+  "Grooving": {
+    mr: "खाचा पाडणे"
+  },
+  "Angle marking": {
+    mr: "कोनांचे अंकन"
+  },
+  "Angle cutting": {
+    mr: "कोनात कापणे"
+  },
+  "Tongue-and-groove jointing": {
+    mr: "जीभ-खाच पद्धतीची जोडणी"
+  },
+  "Dry assembly": {
+    mr: "चिकटवल्याविना जोडणी"
+  },
+  "Surface finishing": {
+    mr: "पृष्ठभागाची अंतिम सफाई"
+  },
+  "Installation": {
+    mr: "बसवणे"
+  },
+  "Chlorite": {
+    mr: "क्लोराइट"
+  },
+  "Granite": {
+    mr: "ग्रॅनाइट"
+  },
+  "Pink stone": {
+    mr: "गुलाबी दगड"
+  },
+  "Sandstone": {
+    mr: "वालुकाश्म"
+  },
+  "Serpentine": {
+    mr: "सर्पेंटाइन"
+  },
+  "Muslin cloth": {
+    mr: "मलमलीचे कापड"
+  },
+  "Traditional polishing powder": {
+    mr: "चकाकी आणण्याची पारंपरिक पूड"
+  },
+  "Drawing and incising the outline": {
+    mr: "बाह्यरेषा रेखाटणे आणि ती कोरणे"
+  },
+  "Intricate carving": {
+    mr: "नाजूक कोरीवकाम"
+  },
+  "Camel dung": {
+    mr: "उंटाचे शेण"
+  },
+  "Myrobalan": {
+    mr: "हिरडा"
+  },
+  "Gum arabic": {
+    mr: "बाभळीचा डिंक"
+  },
+  "Tamarind seed powder": {
+    mr: "चिंचोक्यांची पूड"
+  },
+  "Gram flour": {
+    mr: "बेसन"
+  },
+  "Jaggery": {
+    mr: "गूळ"
+  },
+  "Ferrous sulphate": {
+    mr: "फेरस सल्फेट"
+  },
+  "Scrap iron": {
+    mr: "भंगार लोखंड"
+  },
+  "Millet flour": {
+    mr: "बाजरीचे पीठ"
+  },
+  "Casatoria seeds": {
+    mr: "कॅसाटोरियाच्या बिया"
+  },
+  "Sajikhar salt": {
+    mr: "सज्जीखार क्षार"
+  },
+  "Caustic soda": {
+    mr: "कॉस्टिक सोडा"
+  },
+  "Sodium hydrosulphite": {
+    mr: "सोडियम हायड्रोसल्फाइट"
+  },
+  "Al root": {
+    mr: "आलचे मूळ"
+  },
+  "Madder": {
+    mr: "मंजिष्ठा"
+  },
+  "Tamarisk galls": {
+    mr: "झाऊच्या गाठी"
+  },
+  "Shisham wood": {
+    mr: "शिसवाचे लाकूड"
+  },
+  "Teak wood": {
+    mr: "सागाचे लाकूड"
+  },
+  "Myrobalan treatment": {
+    mr: "हिरड्याने उपचार करणे"
+  },
+  "Outline resist printing": {
+    mr: "बाह्यरेषांची रंगरोधक छपाई"
+  },
+  "Drying the outline print": {
+    mr: "बाह्यरेषांची छपाई वाळवणे"
+  },
+  "Iron-black printing": {
+    mr: "लोह-काळ्या रंगाची छपाई"
+  },
+  "Alum mordant printing": {
+    mr: "तुरटीच्या रंगबंधकाने छपाई"
+  },
+  "Gach and khor resist printing": {
+    mr: "गच आणि खोर यांनी रंगरोधक छपाई"
+  },
+  "Washing": {
+    mr: "धुणे"
+  },
+  "Red dyeing": {
+    mr: "लाल रंगाची रंगाई"
+  },
+  "Second round of gach, indigo, washing and rang": {
+    mr: "गच, नीळ, धुणे आणि रंग यांची दुसरी फेरी"
+  },
+  "Sun bleaching on the river bank": {
+    mr: "नदीकाठी उन्हात विरंजन"
+  },
+  "Final wash": {
+    mr: "अंतिम धुणे"
+  },
+  "Block carving": {
+    mr: "ठसे कोरणे"
+  },
+  "Kora (grey) cotton long cloth": {
+    mr: "कोरे (कच्चे) सुती लाँगक्लॉथ"
+  },
+  "Buffalo or goat dung": {
+    mr: "म्हशीचे किंवा शेळीचे शेण"
+  },
+  "Buffalo milk": {
+    mr: "म्हशीचे दूध"
+  },
+  "Myrobalan fruit": {
+    mr: "हिरड्याची फळे"
+  },
+  "Karam": {
+    mr: "करम"
+  },
+  "Kasim": {
+    mr: "कासिम"
+  },
+  "Rice or paddy husk": {
+    mr: "तांदळाचे किंवा भाताचे तूस"
+  },
+  "Jajaku leaves": {
+    mr: "जाजाकूची पाने"
+  },
+  "Milk": {
+    mr: "दूध"
+  },
+  "Rice starch": {
+    mr: "तांदळाचे स्टार्च"
+  },
+  "Soap": {
+    mr: "साबण"
+  },
+  "Groundnut oil": {
+    mr: "शेंगदाण्याचे तेल"
+  },
+  "Titanium dioxide": {
+    mr: "टायटॅनियम डायॉक्साइड"
+  },
+  "Beeswax": {
+    mr: "मधमाश्यांचे मेण"
+  },
+  "Tandipa ginjalu seeds": {
+    mr: "तंडिपा गिंजलूच्या बिया"
+  },
+  "Grey cloth cutting": {
+    mr: "कोरे कापड कापणे"
+  },
+  "Bleaching in dung solution": {
+    mr: "शेणाच्या द्रावणात विरंजन"
+  },
+  "Myrobalan mordanting": {
+    mr: "हिरड्याने रंगबंधन"
+  },
+  "Block printing of outline, background and filling": {
+    mr: "बाह्यरेषा, पार्श्वभूमी आणि भरावाची ठसा छपाई"
+  },
+  "Washing in flowing water": {
+    mr: "वाहत्या पाण्यात धुणे"
+  },
+  "Boiling in the dye bath": {
+    mr: "रंगाच्या द्रावणात उकळणे"
+  },
+  "Starching": {
+    mr: "स्टार्च लावणे"
+  },
+  "Printing and painting of secondary colours": {
+    mr: "दुय्यम रंगांची छपाई आणि रंगकाम"
+  },
+  "Alum treatment": {
+    mr: "तुरटीने उपचार करणे"
+  },
+  "Washing with soap": {
+    mr: "साबणाने धुणे"
+  },
+  "Block making": {
+    mr: "ठसे बनवणे"
+  },
+  "Wax resist": {
+    mr: "मेणाचा रंगरोधक"
+  },
+  "Indigo vat dyeing": {
+    mr: "निळीच्या हौदात रंगाई"
+  },
+  "Wax removal by boiling": {
+    mr: "उकळून मेण काढणे"
+  },
+  "Scouring in hot alkali": {
+    mr: "गरम क्षारात मळ काढणे"
+  },
+  "Kaavi": {
+    mr: "कावी"
+  },
+  "Red oxide solution": {
+    mr: "लाल ऑक्साइडचे द्रावण"
+  },
+  "Oil": {
+    mr: "तेल"
+  },
+  "Tracing and fixing the design on the stone": {
+    mr: "दगडावर डिझाइन गिरवणे आणि पक्के करणे"
+  },
+  "Removing the surplus stone": {
+    mr: "जादा दगड काढून टाकणे"
+  },
+  "Carving the outline, limbs and posture": {
+    mr: "बाह्यरेषा, अवयव आणि मुद्रा कोरणे"
+  },
+  "Smoothing the stone": {
+    mr: "दगड गुळगुळीत करणे"
+  },
+  "Hand polishing": {
+    mr: "हाताने चकाकी आणणे"
+  },
+  "Carving ornament and facial detail": {
+    mr: "अलंकार आणि चेहऱ्याचे बारकावे कोरणे"
+  },
+  "Cutting and levelling the block": {
+    mr: "ठोकळा कापणे आणि सपाट करणे"
+  },
+  "Treating the finished stone with water, chemical and oil": {
+    mr: "तयार दगडावर पाणी, रसायन आणि तेल यांनी उपचार करणे"
+  },
+  "Rubbing the finished surface smooth": {
+    mr: "तयार पृष्ठभाग घासून गुळगुळीत करणे"
+  },
+  "Gneiss": {
+    mr: "नाइस"
+  },
+  "Moving megaliths from the quarry": {
+    mr: "दगडखाणीतून महापाषाण हलवणे"
+  },
+  "Erecting megaliths": {
+    mr: "महापाषाण उभारणे"
+  },
+  "Hewing and dressing": {
+    mr: "दगड फोडणे आणि घडीव करणे"
+  },
+  "Carving into rock and stone": {
+    mr: "खडकांत आणि दगडांत कोरीवकाम"
+  },
+  "Placing mortuary stones over the bones": {
+    mr: "अस्थींवर अंत्यविधीचे दगड ठेवणे"
+  },
+  "Animal dung": {
+    mr: "जनावरांचे शेण"
+  },
+  "Clay or mud": {
+    mr: "माती किंवा चिखल"
+  },
+  "Mirror pieces": {
+    mr: "आरशांचे तुकडे"
+  },
+  "Natural dyes and pigments": {
+    mr: "नैसर्गिक रंग आणि रंगद्रव्ये"
+  },
+  "Lime or gypsum": {
+    mr: "चुना किंवा जिप्सम"
+  },
+  "Preparing the dough of dung and clay": {
+    mr: "शेण आणि माती यांचा मळलेला गोळा तयार करणे"
+  },
+  "Making the border": {
+    mr: "किनार तयार करणे"
+  },
+  "Rolling the dough and laying it onto the pattern": {
+    mr: "गोळा वळणे आणि तो नक्षीवर लावणे"
+  },
+  "Adding the mirrors": {
+    mr: "आरसे बसवणे"
+  },
+  "Colouring": {
+    mr: "रंगवणे"
+  },
+  "Black schist": {
+    mr: "काळा शिस्ट"
+  },
+  "Marble": {
+    mr: "संगमरवर"
+  },
+  "Steatite": {
+    mr: "स्टिएटाइट"
+  },
+  "Coconut and burnt cocoa powder": {
+    mr: "नारळ आणि जाळलेल्या कोकोची पूड"
+  },
+  "Dry coconut ash": {
+    mr: "सुक्या नारळाची राख"
+  },
+  "Sketching the figure on the block": {
+    mr: "ठोकळ्यावर आकृतीचे रेखाटन करणे"
+  },
+  "Shaping, etching, sculpting and chiselling": {
+    mr: "आकार देणे, रेषा खोदणे, शिल्प घडवणे आणि छिन्नीकाम"
+  },
+  "Polishing, filing and blackening": {
+    mr: "चकाकी आणणे, कानशीने घासणे आणि काळे करणे"
+  },
+  "Selecting the stone": {
+    mr: "दगड निवडणे"
+  },
+  "Carving the eyes": {
+    mr: "डोळे कोरणे"
+  },
+  "Pond clay": {
+    mr: "तळ्यातील माती"
+  },
+  "Goat excreta": {
+    mr: "शेळीच्या लेंड्या"
+  },
+  "Goat's milk": {
+    mr: "शेळीचे दूध"
+  },
+  "Vegetable matter": {
+    mr: "वनस्पतिजन्य पदार्थ"
+  },
+  "Mustard oil": {
+    mr: "मोहरीचे तेल"
+  },
+  "Rice husk": {
+    mr: "तांदळाचे तूस"
+  },
+  "Glass": {
+    mr: "काच"
+  },
+  "Lead": {
+    mr: "शिसे"
+  },
+  "Mercury": {
+    mr: "पारा"
+  },
+  "Tin": {
+    mr: "कथील"
+  },
+  "Zinc": {
+    mr: "जस्त"
+  },
+  "Cotton cloth": {
+    mr: "सुती कापड"
+  },
+  "Adhatoda leaves": {
+    mr: "अडुळशाची पाने"
+  },
+  "Adusath leaves": {
+    mr: "अडुसाथची पाने"
+  },
+  "Bamboo leaves": {
+    mr: "बांबूची पाने"
+  },
+  "Clay slip": {
+    mr: "मातीचे पातळ लेपन"
+  },
+  "Kavis": {
+    mr: "कविस"
+  },
+  "Mango bark": {
+    mr: "आंब्याची साल"
+  },
+  "Yellow mud": {
+    mr: "पिवळी माती"
+  },
+  "Lacquer": {
+    mr: "लाख"
+  },
+  "Digging and storing the clay": {
+    mr: "माती खणणे आणि साठवणे"
+  },
+  "Preparing the clay": {
+    mr: "माती तयार करणे"
+  },
+  "Throwing on the wheel": {
+    mr: "चाकावर भांडी घडवणे"
+  },
+  "First baking": {
+    mr: "पहिली भाजणी"
+  },
+  "Washing with vegetable matter": {
+    mr: "वनस्पतिजन्य पदार्थाने धुणे"
+  },
+  "Burnishing with mustard oil": {
+    mr: "मोहरीच्या तेलाने झिलई देणे"
+  },
+  "Incising the designs": {
+    mr: "डिझाइन कोरणे"
+  },
+  "Smoke firing": {
+    mr: "धुरात भाजणी"
+  },
+  "Oiling and baking again": {
+    mr: "तेल लावणे आणि पुन्हा भाजणे"
+  },
+  "Filling the grooves": {
+    mr: "खाचा भरणे"
+  },
+  "Washing and polishing": {
+    mr: "धुणे आणि चकाकी आणणे"
+  },
+  "Drying and trimming on the wheel": {
+    mr: "वाळवणे आणि चाकावर छाटणे"
+  },
+  "Dipping in the slip": {
+    mr: "पातळ लेपनात बुडवणे"
+  },
+  "Coating with lacquer": {
+    mr: "लाखेचा थर देणे"
+  },
+  "Gamhari wood": {
+    mr: "गम्हारीचे लाकूड"
+  },
+  "Neem wood": {
+    mr: "कडुलिंबाचे लाकूड"
+  },
+  "Procure the wood": {
+    mr: "लाकूड जमवणे"
+  },
+  "Size the block": {
+    mr: "ठोकळा मापात आणणे"
+  },
+  "Rough carving": {
+    mr: "ढोबळ कोरीवकाम"
+  },
+  "Open internal spaces": {
+    mr: "आतील पोकळ्या मोकळ्या करणे"
+  },
+  "Refine and check proportions": {
+    mr: "प्रमाणांचे परिष्करण आणि तपासणी"
+  },
+  "Fine sanding": {
+    mr: "बारीक काचकागदाने घासणे"
+  },
+  "Soap and de-sizing agents": {
+    mr: "साबण आणि खळ काढणारी द्रव्ये"
+  },
+  "Iron from rusted horseshoes": {
+    mr: "गंजलेल्या घोड्याच्या नालांचे लोखंड"
+  },
+  "Begar": {
+    mr: "बेगर"
+  },
+  "Harda treatment": {
+    mr: "हरड्याने उपचार करणे"
+  },
+  "Mordant printing": {
+    mr: "रंगबंधकाची छपाई"
+  },
+  "Ageing": {
+    mr: "मुरू देणे"
+  },
+  "Sun bleaching": {
+    mr: "उन्हात विरंजन"
+  },
+  "Resist printing": {
+    mr: "रंगरोधक छपाई"
+  },
+  "Alum fixing of the yellow": {
+    mr: "पिवळा रंग तुरटीने पक्का करणे"
+  },
+  "Rest the wood": {
+    mr: "लाकूड तसेच ठेवून देणे"
+  },
+  "Cut blanks": {
+    mr: "कच्चे तुकडे कापणे"
+  },
+  "Soak in water": {
+    mr: "पाण्यात भिजवणे"
+  },
+  "Dry in the shade": {
+    mr: "सावलीत वाळवणे"
+  },
+  "Clean the rough surface": {
+    mr: "खडबडीत पृष्ठभाग स्वच्छ करणे"
+  },
+  "Mark the design": {
+    mr: "डिझाइनचे अंकन करणे"
+  },
+  "Drill the openings": {
+    mr: "छिद्रे पाडणे"
+  },
+  "Enlarge the openings": {
+    mr: "छिद्रे मोठी करणे"
+  },
+  "Cut the nakshi design": {
+    mr: "नक्षीचे डिझाइन कापणे"
+  },
+  "Second cleaning": {
+    mr: "दुसऱ्यांदा स्वच्छ करणे"
+  },
+  "Machine sanding": {
+    mr: "काचकागदाने यंत्रावर घासणे"
+  },
+  "Hand sanding": {
+    mr: "काचकागदाने हाताने घासणे"
+  },
+  "Oil finish": {
+    mr: "तेल लावून अंतिम सफाई"
+  },
+  "Ringal": {
+    mr: "रिंगाल"
+  },
+  "Ghingaroo stems": {
+    mr: "घिंगारूच्या काड्या"
+  },
+  "Cow dung and cow urine": {
+    mr: "गायीचे शेण आणि गोमूत्र"
+  },
+  "Sauda bark": {
+    mr: "सौदाची साल"
+  },
+  "Harvesting ringal": {
+    mr: "रिंगालची तोडणी"
+  },
+  "Light peeling of the bark": {
+    mr: "साल हलकेच सोलणे"
+  },
+  "Scraping and flattening the strips": {
+    mr: "पट्ट्या खरवडणे आणि चपट्या करणे"
+  },
+  "Weaving the base and walls": {
+    mr: "तळ आणि बाजू विणणे"
+  },
+  "Fitting the rim": {
+    mr: "काठ बसवणे"
+  },
+  "Coating and smoke-curing": {
+    mr: "लेप लावणे आणि धुरी देऊन पक्के करणे"
+  },
+  "Colouring the strips": {
+    mr: "पट्ट्या रंगवणे"
+  },
+  "Weaving a winnow": {
+    mr: "सूप विणणे"
+  },
+  "Carborundum": {
+    mr: "कार्बोरंडम"
+  },
+  "Sand": {
+    mr: "वाळू"
+  },
+  "Sajjar stone": {
+    mr: "सज्जर दगड"
+  },
+  "Cutting and shaping": {
+    mr: "कापणे आणि आकार देणे"
+  },
+  "Turning": {
+    mr: "खरादकाम"
+  },
+  "Jali making": {
+    mr: "जाळी तयार करणे"
+  },
+  "Carving": {
+    mr: "कोरीवकाम"
+  },
+  "Buffing": {
+    mr: "बफिंग"
+  },
+  "Quarrying the stone": {
+    mr: "खाणीतून दगड काढणे"
+  },
+  "Studying the natural design of the stone": {
+    mr: "दगडातील नैसर्गिक डिझाइनचा अभ्यास करणे"
+  },
+  "Boiling and chemical treatment": {
+    mr: "उकळणे आणि रासायनिक उपचार करणे"
+  },
+  "Painting, lacquering and fitting": {
+    mr: "रंगवणे, लाख लावणे आणि बसवणे"
+  },
+  "First Workshop on Wood Carving Traditions of India (Video)": {
+    mr: "भारतातील लाकडी कोरीवकाम परंपरांवरील पहिली कार्यशाळा (व्हिडिओ)"
+  },
+  "Fourth Workshop on Stone Craft Traditions": {
+    mr: "दगडी हस्तकला परंपरांवरील चौथी कार्यशाळा"
+  },
+  "Photographs from the 4th Toolkit Workshop of Shristi O Anusandhan, on the stone craft traditions of India, held at IIT Kharagpur from 12 to 23 November 2026.": {
+    mr: "12 ते 23 नोव्हेंबर 2026 या कालावधीत आयआयटी खरगपूर येथे झालेल्या, भारतातील दगडी हस्तकला परंपरांवरील, सृष्टी ओ अनुसंधानमधील 4 थ्या टूलकिट कार्यशाळेतील छायाचित्रे."
+  },
+  "Workshop": {
+    mr: "कार्यशाळा"
+  },
+  "Field Repository, IIT Kharagpur": {
+    mr: "क्षेत्रीय अभिलेख भांडार, आयआयटी खरगपूर"
+  },
+  "Soft stone jali work under an outdoor shelter: one artisan saws a block while two others shape small pieces": {
+    mr: "बाहेर उभारलेल्या एका छपराखाली मऊ दगडी जाळीकाम: एक कारागीर करवतीने एक ठोकळा कापत आहे, तर इतर दोन जण लहान तुकड्यांना आकार देत आहेत"
+  },
+  "Three men sit on rugs under an outdoor shelter working stone; the nearest cuts a pale block with a red hacksaw beside a fan and tool boxes": {
+    mr: "बाहेर उभारलेल्या एका छपराखाली तीन पुरुष जाजमांवर बसून दगडावर काम करत आहेत; त्यांपैकी सर्वांत जवळचा पुरुष, पंखा आणि साधनांच्या पेट्या यांच्या शेजारी, लाल हॅकसॉने फिकट रंगाचा एक ठोकळा कापत आहे"
+  },
+  "Chisel to stone: hands guide a slim blade into a rough, pale block": {
+    mr: "दगडावर छिन्नी: हात एक बारीक पाते खडबडीत, फिकट रंगाच्या ठोकळ्यात नेत आहेत"
+  },
+  "Close-up of dusty hands holding a slim chisel against a rough-cut pale stone block resting on a red patterned rug": {
+    mr: "लाल नक्षीदार जाजमावर ठेवलेल्या, ओबडधोबड कापलेल्या फिकट दगडी ठोकळ्यावर बारीक छिन्नी टेकवून धरलेल्या, धुळीने माखलेल्या हातांचे जवळून टिपलेले दृश्य"
+  },
+  "Fine work on the trunk and crown of a soft grey stone Ganesha": {
+    mr: "मऊ राखाडी दगडाच्या गणेशाच्या सोंडेवर आणि मुकुटावर बारीक काम"
+  },
+  "A woman's bangled hands hold a grey stone Ganesha in her lap and work its detail with a thin steel point, an orange scarf behind": {
+    mr: "बांगड्या घातलेल्या एका महिलेचे हात तिच्या मांडीवर राखाडी दगडाचा गणेश धरून पोलादाच्या बारीक टोकाने त्याच्या बारकाव्यांवर काम करत आहेत; मागे नारिंगी स्कार्फ आहे"
+  },
+  "Working outdoors, an artisan drives a power grinder into a small green stone slab": {
+    mr: "बाहेर काम करताना, एक कारागीर विजेवर चालणारा ग्राइंडर हिरव्या दगडाच्या एका लहान लादीत घुसवत आहे"
+  },
+  "A man in a light blue cap and olive shirt sits cross-legged on a carpet outdoors, pressing an electric grinder into a green stone slab": {
+    mr: "फिकट निळी टोपी आणि ऑलिव्ह रंगाचा शर्ट घातलेला एक पुरुष बाहेर गालिच्यावर मांडी घालून बसला आहे आणि हिरव्या दगडाच्या लादीत विजेचा ग्राइंडर दाबत आहे"
+  },
+  "A dancing Ganesha emerges from grey stone, its guide lines still inked on the surface": {
+    mr: "राखाडी दगडातून नृत्य करणारा गणेश साकारत आहे; त्याच्या पृष्ठभागावर शाईने आखलेल्या मार्गदर्शक रेषा अजूनही आहेत"
+  },
+  "A partly carved grey stone figure of a dancing Ganesha, with dark ink guide lines marking the areas still to be cut away": {
+    mr: "नृत्य करणाऱ्या गणेशाची अंशतः कोरलेली राखाडी दगडी आकृती; अजून कोरून काढायचे भाग गडद शाईच्या मार्गदर्शक रेषांनी दाखवलेले आहेत"
+  },
+  "Marble inlay: a floral design cut into a red-coated marble plate, with mother-of-pearl ready to set": {
+    mr: "संगमरवरी जडावकाम: लाल लेप दिलेल्या संगमरवरी ताटलीत कोरलेले फुलांचे डिझाइन, आणि बसवण्यासाठी तयार मोतीशिंप"
+  },
+  "Hands work over a round white marble plate coated red, a floral pattern cut into it, with pieces of mother-of-pearl and shell beside": {
+    mr: "लाल लेप दिलेल्या, फुलांची नक्षी कोरलेल्या गोल पांढऱ्या संगमरवरी ताटलीवर हात काम करत आहेत; शेजारी मोतीशिंपाचे आणि शिंपल्यांचे तुकडे आहेत"
+  },
+  "A finished marble inlay plate: a mother-of-pearl and abalone flower framed by fine blue lines": {
+    mr: "पूर्ण झालेली संगमरवरी जडावकामाची ताटली: बारीक निळ्या रेषांच्या चौकटीतील, मोतीशिंपाचे आणि अबालोन शिंपल्याचे फूल"
+  },
+  "A white marble plate inlaid with a flower in shimmering mother-of-pearl and abalone, ringed with fine lines of blue stone": {
+    mr: "चमचमत्या मोतीशिंपाचे आणि अबालोन शिंपल्याचे, निळ्या दगडाच्या बारीक रेषांनी वेढलेले फूल जडवलेली पांढरी संगमरवरी ताटली"
+  },
+  "Shaping a tiny inlay piece against a spinning bench wheel": {
+    mr: "फिरत्या बेंच चाकावर जडावाच्या एका छोट्याशा तुकड्याला आकार देणे"
+  },
+  "Close-up of fingers holding a small sliver of stone to a fast-spinning white grinding wheel on a bench motor": {
+    mr: "बेंच मोटरवरील वेगाने फिरणाऱ्या पांढऱ्या ग्राइंडिंग चाकाला दगडाचा एक छोटा पातळ काप लावून धरलेल्या बोटांचे जवळून टिपलेले दृश्य"
+  },
+  "Three small black stone pieces, cut and shaped for inlay": {
+    mr: "जडावकामासाठी कापून आकार दिलेले काळ्या दगडाचे तीन लहान तुकडे"
+  },
+  "An open palm holding three small, carefully shaped pieces of black stone for inlay work": {
+    mr: "जडावकामासाठी काळजीपूर्वक आकार दिलेले काळ्या दगडाचे तीन लहान तुकडे धरलेला उघडा तळहात"
+  },
+  "Carving a small soft stone Ganesha, mallet and chisels laid out on the rug": {
+    mr: "मऊ दगडाचा छोटा गणेश कोरणे; मोगरी आणि छिन्न्या जाजमावर मांडून ठेवलेल्या"
+  },
+  "A woman in a pink and white ikat kurta sits cross-legged on patterned rugs, working a small grey stone Ganesha with a thin chisel": {
+    mr: "गुलाबी-पांढरा इकत कुर्ता घातलेली एक महिला नक्षीदार जाजमांवर मांडी घालून बसली आहे आणि बारीक छिन्नीने राखाडी दगडाच्या छोट्या गणेशावर काम करत आहे"
+  },
+  "Sawing a block of grey soft stone to size before carving begins": {
+    mr: "कोरीवकाम सुरू होण्यापूर्वी राखाडी मऊ दगडाचा ठोकळा करवतीने कापून मापात आणणे"
+  },
+  "Hands steady a grey soft stone block and draw a red-handled saw through it": {
+    mr: "हात राखाडी मऊ दगडाचा ठोकळा स्थिर धरून त्यातून लाल मुठीची करवत चालवत आहेत"
+  },
+  "Cutting the openings of a jali, the pierced lattice of soft stone work": {
+    mr: "जाळीतील छिद्रे कापणे; जाळी म्हणजे मऊ दगडी कामातील आरपार कोरलेली जाळीदार नक्षी"
+  },
+  "Close-up of hands cutting small holes into a piece of soft stone to form a pierced lattice pattern": {
+    mr: "आरपार कोरलेली जाळीदार नक्षी तयार करण्यासाठी मऊ दगडाच्या एका तुकड्यात लहान छिद्रे कापणाऱ्या हातांचे जवळून टिपलेले दृश्य"
+  },
+  "Soft stone jali work: a micro-grinder shapes a small piece in a haze of stone dust": {
+    mr: "मऊ दगडी जाळीकाम: दगडाच्या धुळीच्या धुक्यात एक मायक्रो-ग्राइंडर एका लहान तुकड्याला आकार देत आहे"
+  },
+  "A man wrapped in a white cloth against the dust bends over a small stone piece, shaping it with a handheld micro-grinder": {
+    mr: "धुळीपासून बचावासाठी पांढरे कापड गुंडाळलेला एक पुरुष दगडाच्या एका लहान तुकड्यावर वाकून हातातल्या मायक्रो-ग्राइंडरने त्याला आकार देत आहे"
+  },
+  "A micro-grinder rounds the shell of a small stone tortoise": {
+    mr: "एक मायक्रो-ग्राइंडर दगडाच्या एका लहान कासवाच्या कवचाला गोलाई देत आहे"
+  },
+  "Dust-covered fingers hold a small pale stone tortoise while a handheld micro-grinder shapes its shell": {
+    mr: "धुळीने माखलेल्या बोटांनी फिकट दगडाचे एक लहान कासव धरले आहे, आणि हातातला मायक्रो-ग्राइंडर त्याच्या कवचाला आकार देत आहे"
+  },
+  "An elephant within an elephant, its outer body pierced into a fine jali lattice": {
+    mr: "हत्तीच्या आत हत्ती: त्याचे बाहेरचे अंग आरपार कोरून बारीक जाळी केलेले"
+  },
+  "A small grey soft stone elephant with a pierced lattice body, through which a smaller elephant can be seen inside": {
+    mr: "आरपार कोरलेल्या जाळीदार अंगाचा, राखाडी मऊ दगडाचा एक लहान हत्ती; त्या जाळीतून आतला त्याहून लहान हत्ती दिसतो"
+  },
+  "Shaping a small stone piece with a flexible-shaft grinder hung from a rope": {
+    mr: "दोरीला टांगलेल्या लवचीक शाफ्टच्या ग्राइंडरने दगडाच्या एका लहान तुकड्याला आकार देणे"
+  },
+  "A man in an orange check shirt sits cross-legged on a cushion, shaping a small stone piece in his hand with a flexible-shaft grinder": {
+    mr: "नारिंगी चौकडीचा शर्ट घातलेला एक पुरुष उशीवर मांडी घालून बसला आहे आणि लवचीक शाफ्टच्या ग्राइंडरने हातातल्या दगडाच्या एका लहान तुकड्याला आकार देत आहे"
+  },
+  "Keeping an edge: sharpening a chisel on a whetstone, the mallet close by": {
+    mr: "धार टिकवणे: धार लावण्याच्या दगडावर छिन्नीला धार देणे, जवळच मोगरी"
+  },
+  "Bangled hands draw a chisel across a whetstone, with a wooden mallet lying beside it": {
+    mr: "बांगड्या घातलेले हात धार लावण्याच्या दगडावरून छिन्नी ओढत आहेत; शेजारी लाकडी मोगरी पडलेली आहे"
+  },
+  "Sandesh P carves a Ganesha relief, Mysuru stone carving": {
+    mr: "Sandesh P गणेशाचे उठावदार शिल्प कोरत आहेत, म्हैसूरचे दगडावरील कोरीवकाम"
+  },
+  "Seen from above, a man in a check shirt holds a grey stone Ganesha relief on the rug and works it by hand, chisels spread around": {
+    mr: "वरून पाहिल्यास, चौकडीचा शर्ट घातलेला एक पुरुष जाजमावर गणेशाचे राखाडी दगडी उठावदार शिल्प धरून त्यावर हाताने काम करत आहे; भोवती छिन्न्या पसरलेल्या आहेत"
+  },
+  "Sandesh P holds up his Ganesha relief in grey stone, Mysuru stone carving": {
+    mr: "Sandesh P यांनी राखाडी दगडातील आपले गणेशाचे उठावदार शिल्प उंच धरले आहे, म्हैसूरचे दगडावरील कोरीवकाम"
+  },
+  "A dusty hand holds up a grey stone relief of a seated four-armed Ganesha, with chisels lying on the carpet below": {
+    mr: "बसलेल्या चतुर्भुज गणेशाचे राखाडी दगडी उठावदार शिल्प धुळीने माखलेल्या एका हाताने उंच धरले आहे; खाली गालिच्यावर छिन्न्या पडलेल्या आहेत"
+  },
+  "A fine chisel at work on a small reclining Ganesha": {
+    mr: "पहुडलेल्या छोट्या गणेशावर काम करणारी बारीक छिन्नी"
+  },
+  "Close-up of a fine chisel working a small carved stone figure of a reclining Ganesha against a yellow printed cloth": {
+    mr: "पिवळ्या छापील कापडाच्या पार्श्वभूमीवर, पहुडलेल्या गणेशाच्या छोट्या कोरीव दगडी आकृतीवर काम करणाऱ्या बारीक छिन्नीचे जवळून टिपलेले दृश्य"
+  },
+  "Odisha stone carving: mallet and chisel on a soft stone relief": {
+    mr: "ओडिशाचे दगडावरील कोरीवकाम: मऊ दगडाच्या उठावदार शिल्पावर मोगरी आणि छिन्नी"
+  },
+  "A woman in a red and teal sari strikes a long chisel with a wooden mallet, carving a grey soft stone relief on a green sheet": {
+    mr: "लाल आणि निळसर हिरव्या रंगाची साडी नेसलेली एक महिला लाकडी मोगरीने लांब छिन्नीवर ठोके मारत, हिरव्या चादरीवरील राखाडी मऊ दगडाचे उठावदार शिल्प कोरत आहे"
+  },
+  "Filing the edge of a small stone relief, seated on the floor": {
+    mr: "जमिनीवर बसून, दगडाच्या एका लहान उठावदार शिल्पाची कडा कानशीने घासणे"
+  },
+  "A woman in a red floral sari and glasses sits on a patterned rug, filing the edge of a small grey stone relief": {
+    mr: "लाल फुलांची साडी नेसलेली आणि चष्मा घातलेली एक महिला नक्षीदार जाजमावर बसून राखाडी दगडाच्या एका लहान उठावदार शिल्पाची कडा कानशीने घासत आहे"
+  },
+  "Piercing an egg-shaped jali piece, one opening at a time": {
+    mr: "अंड्याच्या आकाराचा जाळीचा तुकडा एकेक छिद्र करत आरपार कोरणे"
+  },
+  "Hands hold a pale egg-shaped stone piece with a pierced lattice and work a fine tool into one of its openings": {
+    mr: "हात आरपार कोरलेल्या जाळीचा, अंड्याच्या आकाराचा फिकट दगडी तुकडा धरून त्याच्या एका छिद्रात बारीक साधन चालवत आहेत"
+  },
+  "Magnifying goggles on, an artisan picks out fine detail on a tiny piece of stone": {
+    mr: "भिंग असलेला गॉगल लावून, एक कारागीर दगडाच्या छोट्याशा तुकड्यावर बारीक तपशील कोरत आहे"
+  },
+  "A woman in a yellow and green suit wearing magnifying goggles works a small grey stone with a fine tool, seated on a red rug": {
+    mr: "पिवळा आणि हिरवा सलवार-कमीज घातलेली, भिंग असलेला गॉगल लावलेली एक महिला लाल जाजमावर बसून बारीक साधनाने एका लहान राखाडी दगडावर काम करत आहे"
+  },
+  "Jali elephants, tortoises and a lattice box among drill bits, spanners and adhesive tubs": {
+    mr: "ड्रिल बिट, स्पॅनर आणि चिकटवण्याच्या द्रव्याचे डबे यांच्यामध्ये जाळीदार हत्ती, कासवे आणि एक जाळीदार डबी"
+  },
+  "Small pierced soft stone elephants, tortoises and a lattice box on a dusty sheet beside drill bits, spanners and two plastic tubs": {
+    mr: "ड्रिल बिट, स्पॅनर आणि प्लास्टिकचे दोन डबे यांच्या शेजारी, धुळीने भरलेल्या चादरीवर आरपार कोरलेले मऊ दगडाचे लहान हत्ती, कासवे आणि एक जाळीदार डबी"
+  },
+  "An artisan holds up a finished soft stone relief of a dancing deity": {
+    mr: "एका कारागिराने नृत्य करणाऱ्या देवतेचे, पूर्ण झालेले मऊ दगडी उठावदार शिल्प उंच धरले आहे"
+  },
+  "A smiling woman in a red and teal sari holds up a pale carved relief of a dancing figure framed by a dark stone border": {
+    mr: "लाल आणि निळसर हिरव्या रंगाची साडी नेसलेल्या एका हसतमुख महिलेने, गडद दगडी किनारीने वेढलेल्या नृत्य करणाऱ्या आकृतीचे फिकट कोरीव उठावदार शिल्प उंच धरले आहे"
+  },
+  "Carving outdoors: a round stone takes a fine pattern while others saw and chisel nearby": {
+    mr: "बाहेर कोरीवकाम: एका गोल दगडावर बारीक नक्षी उमटत आहे, तर जवळच इतर जण करवत आणि छिन्नी चालवत आहेत"
+  },
+  "A man in a yellow polo carves a patterned round stone in his hands; a woman saws stone in the foreground and a man chisels behind": {
+    mr: "पिवळा पोलो शर्ट घातलेला एक पुरुष हातातल्या नक्षीदार गोल दगडावर कोरीवकाम करत आहे; अग्रभागी एक महिला करवतीने दगड कापत आहे आणि मागे एक पुरुष छिन्नीने कोरत आहे"
+  },
+  "Incising the features of a stone Buddha head": {
+    mr: "बुद्धाच्या दगडी मस्तकाची चेहरेपट्टी कोरणे"
+  },
+  "Close-up of hands working a fine tool across the face of a pale stone Buddha head": {
+    mr: "बुद्धाच्या फिकट दगडी मस्तकाच्या चेहऱ्यावरून बारीक साधन चालवणाऱ्या हातांचे जवळून टिपलेले दृश्य"
+  },
+  "A reclining deity in pink soft stone, refined with a fine chisel": {
+    mr: "गुलाबी मऊ दगडातील पहुडलेली देवता; बारीक छिन्नीने तिचे परिष्करण केले जात आहे"
+  },
+  "Hands hold a pink stone relief of a reclining crowned deity holding a conch, while a fine chisel refines the detail": {
+    mr: "हात शंख धरलेल्या, मुकुटधारी, पहुडलेल्या देवतेचे गुलाबी दगडी उठावदार शिल्प धरून आहेत, आणि एक बारीक छिन्नी त्याच्या बारकाव्यांचे परिष्करण करत आहे"
+  },
+  "A finished Buddha head on an octagonal base, the artisan's hands beside it": {
+    mr: "अष्टकोनी बैठकीवरील पूर्ण झालेले बुद्धाचे मस्तक, शेजारी कारागिराचे हात"
+  },
+  "A pale carved stone Buddha head with curled hair rests on a stepped octagonal base, an artisan's dusty hands at its side": {
+    mr: "कुरळे केस असलेले बुद्धाचे फिकट कोरीव दगडी मस्तक पायऱ्यांच्या अष्टकोनी बैठकीवर ठेवलेले आहे; त्याच्या शेजारी एका कारागिराचे धुळीने माखलेले हात आहेत"
+  },
+  "The exhibition hall, with artisans' tables of stone work laid out for visitors": {
+    mr: "अभ्यागतांसाठी मांडलेली, कारागिरांची दगडी कामाची टेबले असलेले प्रदर्शनाचे सभागृह"
+  },
+  "A wide hall hung with banners, tables of stone carvings dressed in cream and maroon cloth, and visitors browsing between them": {
+    mr: "बॅनर लावलेले एक विस्तीर्ण सभागृह, क्रीम आणि मरून रंगाच्या कापडाने सजवलेली दगडी कोरीव कलाकृतींची टेबले, आणि त्यांच्यामधून फिरत पाहणारे अभ्यागत"
+  },
+  "Participants and the workshop team gather for a group photograph on a campus visit": {
+    mr: "संस्थेच्या परिसराला दिलेल्या भेटीदरम्यान सहभागी आणि कार्यशाळेचा चमू सामूहिक छायाचित्रासाठी एकत्र आले आहेत"
+  },
+  "About twenty people stand and crouch in two rows before a white colonial building with an arched entrance": {
+    mr: "कमानदार प्रवेशद्वार असलेल्या एका पांढऱ्या वसाहतकालीन इमारतीसमोर सुमारे वीस लोक दोन रांगांमध्ये उभे आहेत आणि उकिडवे बसले आहेत"
+  },
+  "Second Workshop on Cane & Bamboo Craft and Hand Block Printing": {
+    mr: "वेत व बांबू हस्तकला आणि हाताने ठसा छपाई यांवरील दुसरी कार्यशाळा"
+  },
+  "Photographs from the Second Craft Toolkit Workshop at IIT Kharagpur, which brought together 16 artisans from diverse bamboo, cane, and hand-block printing traditions. It documented traditional tools, materials, techniques, and knowledge through demonstrations, interviews, and digital records, while promoting innovation, sustainability, knowledge exchange, and future craft development.": {
+    mr: "बांबू, वेत आणि हाताने ठसा छपाई यांच्या विविध परंपरांमधील 16 कारागिरांना एकत्र आणणाऱ्या, आयआयटी खरगपूर येथील दुसऱ्या हस्तकला टूलकिट कार्यशाळेतील छायाचित्रे. या कार्यशाळेने प्रात्यक्षिके, मुलाखती आणि डिजिटल नोंदी यांच्या माध्यमातून पारंपरिक साधने, साहित्य, तंत्रे आणि ज्ञान यांचे दस्तऐवजीकरण केले, आणि त्याच वेळी नवोपक्रम, शाश्वतता, ज्ञानाची देवाणघेवाण आणि हस्तकलेचा भावी विकास यांना चालना दिली."
+  },
+  "RMSoEE, IIT Kharagpur": {
+    mr: "RMSoEE, आयआयटी खरगपूर"
+  },
+  "A speaker at a podium addresses the room while four guests sit beside a glass table; the screen shows the 2nd Toolkit Workshop title slide.": {
+    mr: "पोडियमवरून एक व्यक्ती सभागृहाला संबोधित करत आहे, तर चार अतिथी काचेच्या टेबलाशेजारी बसले आहेत; पडद्यावर 2 ऱ्या टूलकिट कार्यशाळेच्या शीर्षकाची स्लाइड दिसत आहे."
+  },
+  "A guest in a shawl receives a bouquet in front of a screen titled 'Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform'.": {
+    mr: "‘Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform’ असे शीर्षक असलेल्या पडद्यासमोर, शाल पांघरलेल्या एका अतिथीला पुष्पगुच्छ दिला जात आहे."
+  },
+  "A presenter in a pink shirt speaks to participants wearing purple lanyards; the screen behind him shows glass jars and potted plants.": {
+    mr: "गुलाबी शर्ट घातलेला एक सादरकर्ता ओळखपत्राच्या जांभळ्या दोऱ्या घातलेल्या सहभागींशी बोलत आहे; त्याच्यामागील पडद्यावर काचेच्या बरण्या आणि कुंड्यांतील रोपे दिसत आहेत."
+  },
+  "Participants sit in two facing rows, with a woman in black seated at the far end; a cane stool and a woven basket stand in the middle.": {
+    mr: "सहभागी समोरासमोरच्या दोन रांगांमध्ये बसले आहेत, आणि अगदी टोकाला काळे कपडे घातलेली एक महिला बसली आहे; मधोमध वेताचे एक स्टूल आणि एक विणलेली टोपली आहेत."
+  },
+  "A woman in black gestures as she speaks to participants seated in a circle; a woven basket and a cushioned stool are in the foreground.": {
+    mr: "काळे कपडे घातलेली एक महिला वर्तुळात बसलेल्या सहभागींशी बोलताना हातवारे करत आहे; अग्रभागी एक विणलेली टोपली आणि गादी असलेले एक स्टूल आहेत."
+  },
+  "Two men seated at a desk at the front speak to participants wearing purple lanyards; the screen shows a railway track through trees.": {
+    mr: "समोरच्या बाजूला एका डेस्कपाशी बसलेले दोन पुरुष ओळखपत्राच्या जांभळ्या दोऱ्या घातलेल्या सहभागींशी बोलत आहेत; पडद्यावर झाडांमधून जाणारा रेल्वेमार्ग दिसत आहे."
+  },
+  "An artisan shows block-printed fabric to two visitors at a table, with wooden printing blocks in the foreground.": {
+    mr: "एका टेबलापाशी एक कारागीर दोन अभ्यागतांना ठशांनी छापलेले कापड दाखवत आहे, आणि अग्रभागी छपाईचे लाकडी ठसे आहेत."
+  },
+  "Laying the base of Md. Nadeem’s Bareilly cane basket": {
+    mr: "Md. Nadeem यांच्या बरेलीच्या वेताच्या टोपलीचा तळ बसवणे"
+  },
+  "Two men in checked shirts and lanyards kneel over a board, pressing rows of cane sticks across a cane ring to form a basket base": {
+    mr: "चौकडीचे शर्ट आणि ओळखपत्राच्या दोऱ्या घातलेले दोन पुरुष एका फळीवर गुडघे टेकून वाकले आहेत, आणि टोपलीचा तळ तयार करण्यासाठी वेताच्या कड्यावर आडव्या वेताच्या काड्यांच्या रांगा दाबत आहेत"
+  },
+  "Natural gum and coarse powder for Giriraj Prasad Chhipa’s Bagru hand block printing, with carved blocks behind": {
+    mr: "Giriraj Prasad Chhipa यांच्या बगरू हाताने ठसा छपाईसाठी नैसर्गिक डिंक आणि जाडसर पूड, मागे कोरलेले ठसे"
+  },
+  "Open palms hold amber gum pieces and pale granular powder over a plastic bag, with clay-coated carved wooden blocks on a rug behind": {
+    mr: "उघडे तळहात प्लास्टिकच्या पिशवीवर अंबर रंगाचे डिंकाचे तुकडे आणि फिकट दाणेदार पूड धरून आहेत, आणि मागे एका जाजमावर मातीचा लेप लागलेले कोरीव लाकडी ठसे आहेत"
+  },
+  "Md. Nadeem’s cane basket: stripping the canes": {
+    mr: "Md. Nadeem यांची वेताची टोपली: वेत सोलणे"
+  },
+  "A man sits cross-legged on a rug, drawing a long cane through his hands, with bamboo poles, cane coils and tools around him": {
+    mr: "एक पुरुष जाजमावर मांडी घालून बसला आहे आणि एक लांब वेत आपल्या हातांतून ओढत आहे; त्याच्याभोवती बांबूचे दांडे, वेताची वेटोळी आणि साधने आहेत"
+  },
+  "A carved wooden block from Om Prakash Chhipa’s Dabu hand block printing set": {
+    mr: "Om Prakash Chhipa यांच्या दाबू हाताने ठसा छपाईच्या संचातील एक कोरलेला लाकडी ठसा"
+  },
+  "A dark wooden printing block carved with a large flower and a smaller leaf motif, standing on a measuring grid": {
+    mr: "मोठे फूल आणि त्याहून लहान पानाचा आकृतिबंध कोरलेला छपाईचा एक गडद लाकडी ठसा, मोजमापाच्या ग्रिडवर उभा ठेवलेला"
+  },
+  "Md. Nadeem’s cane basket: the round cane ring, bound in thin strips": {
+    mr: "Md. Nadeem यांची वेताची टोपली: पातळ पट्ट्यांनी बांधलेले वेताचे गोल कडे"
+  },
+  "A circle of cane tightly bound with pale cane strips lies on a green plastic sheet beside secateurs and a bamboo tube": {
+    mr: "फिकट रंगाच्या वेताच्या पट्ट्यांनी घट्ट बांधलेले वेताचे एक वर्तुळ हिरव्या प्लास्टिकच्या चादरीवर, छाटणीची कात्री आणि बांबूची नळी यांच्या शेजारी ठेवलेले आहे"
+  },
+  "Gums, bark and other raw materials for Madan Mohan Choudhry’s Sanganeri hand block printing": {
+    mr: "Madan Mohan Choudhry यांच्या सांगानेरी हाताने ठसा छपाईसाठी डिंक, साल आणि इतर कच्चा माल"
+  },
+  "Amber resin lumps, pale bark, two wrinkled brown nuts and clear crystals on a green sheet, beside a tub of dried roots": {
+    mr: "वाळलेल्या मुळांच्या डब्याशेजारी, हिरव्या चादरीवर अंबर रंगाचे राळेचे खडे, फिकट साल, सुरकुतलेली दोन तपकिरी फळे आणि पारदर्शक स्फटिक"
+  },
+  "Md. Nadeem’s cane basket: thin cane strips wound over the ring to hide the nails": {
+    mr: "Md. Nadeem यांची वेताची टोपली: खिळे झाकण्यासाठी कड्यावर गुंडाळलेल्या वेताच्या पातळ पट्ट्या"
+  },
+  "Two hands wind a thin cane strip around a cane ring, with knives, pliers and loose strips on a green sheet below": {
+    mr: "दोन हात वेताच्या कड्याभोवती वेताची एक पातळ पट्टी गुंडाळत आहेत; खाली हिरव्या चादरीवर सुऱ्या, पक्कड आणि सुट्या पट्ट्या आहेत"
+  },
+  "Hands at work over buckets for Sanjay Chhipa’s Bagru hand block printing": {
+    mr: "Sanjay Chhipa यांच्या बगरू हाताने ठसा छपाईसाठी बादल्यांवर काम करणारे हात"
+  },
+  "Seen from above, people crouch by red and pink buckets of milky white and dark brown liquid, their hands stirring one bucket": {
+    mr: "वरून पाहिल्यास, दुधाळ पांढऱ्या आणि गडद तपकिरी द्रवाने भरलेल्या लाल आणि गुलाबी बादल्यांजवळ लोक उकिडवे बसले आहेत, आणि त्यांचे हात एका बादलीतील द्रव ढवळत आहेत"
+  },
+  "Split bamboo strips for Rashpal Singh Billoria’s bamboo art": {
+    mr: "Rashpal Singh Billoria यांच्या बांबू कलेसाठी चिरलेल्या बांबूच्या पट्ट्या"
+  },
+  "Long, flat strips of split bamboo, pale and finely grained, lie fanned out on a green sheet": {
+    mr: "चिरलेल्या बांबूच्या लांब, चपट्या, फिकट रंगाच्या आणि बारीक तंतुरचनेच्या पट्ट्या हिरव्या चादरीवर पंख्यासारख्या पसरलेल्या आहेत"
+  },
+  "Md. Nadeem’s cane basket: cane sticks fixed across the ring for rigidity": {
+    mr: "Md. Nadeem यांची वेताची टोपली: ताठपणासाठी कड्यावर आडव्या बसवलेल्या वेताच्या काड्या"
+  },
+  "A cane ring with parallel cane sticks nailed across it lies on a board beside a hammer and secateurs, a man seated behind": {
+    mr: "आडव्या, समांतर वेताच्या काड्या खिळ्यांनी ठोकलेले वेताचे एक कडे हातोडा आणि छाटणीची कात्री यांच्या शेजारी एका फळीवर ठेवलेले आहे; मागे एक पुरुष बसलेला आहे"
+  },
+  "Manjistha, or Indian madder root, among Khatri Ibrahim Isha’s Kutch Ajrakh materials": {
+    mr: "Khatri Ibrahim Isha यांच्या कच्छच्या अजरखच्या साहित्यातील मंजिष्ठा, म्हणजे भारतीय मंजिष्ठेचे मूळ"
+  },
+  "A clear jar of reddish-brown root pieces with a handwritten label reading Manjistha, standing on a green sheet": {
+    mr: "‘मंजिष्ठा’ असे हाताने लिहिलेले लेबल असलेली, लालसर तपकिरी मुळांच्या तुकड्यांची एक पारदर्शक बरणी, हिरव्या चादरीवर ठेवलेली"
+  },
+  "Md. Nadeem’s cane basket: adding height": {
+    mr: "Md. Nadeem यांची वेताची टोपली: उंची वाढवणे"
+  },
+  "A man in a striped shirt sits cross-legged on a rug, fitting upright cane sticks around the ring of a basket on a board": {
+    mr: "पट्टेरी शर्ट घातलेला एक पुरुष जाजमावर मांडी घालून बसला आहे आणि फळीवरील टोपलीच्या कड्याभोवती वेताच्या उभ्या काड्या बसवत आहे"
+  },
+  "Dried flowers among Madan Mohan Choudhry’s Sanganeri dye materials": {
+    mr: "Madan Mohan Choudhry यांच्या सांगानेरी रंगाईच्या साहित्यातील वाळलेली फुले"
+  },
+  "A clear tub full of dried, fuzzy flowers in cream, yellow and brown, beside a bag of orange powder": {
+    mr: "नारिंगी पुडीच्या पिशवीशेजारी, क्रीम, पिवळ्या आणि तपकिरी रंगांच्या वाळलेल्या, लवदार फुलांनी भरलेला एक पारदर्शक डबा"
+  },
+  "A ringal stem and fine split strips for Ankit Shah’s Uttarakhand Ringal products": {
+    mr: "Ankit Shah यांच्या उत्तराखंडच्या रिंगाल उत्पादनांसाठी रिंगालचा एक दांडा आणि चिरलेल्या बारीक पट्ट्या"
+  },
+  "A slim olive-green ringal stem lies over a bundle of thin, pale split strips on a pink floral cushion": {
+    mr: "गुलाबी फुलांच्या नक्षीच्या उशीवर, चिरलेल्या पातळ, फिकट पट्ट्यांच्या जुडग्यावर रिंगालचा एक सडपातळ ऑलिव्ह-हिरवा दांडा ठेवलेला आहे"
+  },
+  "A jar of indigo, labelled neel, for Ramjan’s Dabu hand block printing": {
+    mr: "Ramjan यांच्या दाबू हाताने ठसा छपाईसाठी, ‘नील’ असे लेबल लावलेली निळीची एक बरणी"
+  },
+  "A clear jar of dark blue indigo powder with a cream lid and a handwritten Hindi label, on a wooden table": {
+    mr: "लाकडी टेबलावर, क्रीम रंगाचे झाकण आणि हाताने लिहिलेले हिंदी लेबल असलेली, गडद निळ्या रंगाच्या निळीच्या पुडीची एक पारदर्शक बरणी"
+  },
+  "Two bags of raw materials, brown and bright yellow, for Sanjay Chhipa’s Bagru hand block printing": {
+    mr: "Sanjay Chhipa यांच्या बगरू हाताने ठसा छपाईसाठी तपकिरी आणि भडक पिवळ्या रंगाच्या, कच्च्या मालाच्या दोन पिशव्या"
+  },
+  "Two knotted plastic bags, one of brown powder and one of yellow-orange lumps, on cream cloth and a woven rug": {
+    mr: "क्रीम रंगाच्या कापडावर आणि विणलेल्या जाजमावर गाठ मारलेल्या प्लास्टिकच्या दोन पिशव्या, एकीत तपकिरी पूड आणि दुसरीत पिवळसर-नारिंगी खडे"
+  },
+  "Red-brown powder and dried roots among Madan Mohan Choudhry’s Sanganeri materials": {
+    mr: "Madan Mohan Choudhry यांच्या सांगानेरी साहित्यातील लाल-तपकिरी पूड आणि वाळलेली मुळे"
+  },
+  "A tub of fine red-brown powder in front of a tub of dried roots and lumps of resin, on a green sheet": {
+    mr: "हिरव्या चादरीवर, वाळलेली मुळे आणि राळेचे खडे असलेल्या डब्यासमोर बारीक लाल-तपकिरी पुडीचा एक डबा"
+  },
+  "Md. Nadeem’s cane basket: weaving half-split cane round the sides": {
+    mr: "Md. Nadeem यांची वेताची टोपली: बाजूंनी सभोवती अर्धवट चिरलेला वेत विणणे"
+  },
+  "A man’s hands weave a thin cane strip between upright sticks around a basket on a green-covered table, tools beside it": {
+    mr: "हिरवे आच्छादन घातलेल्या टेबलावरील टोपलीभोवती एका पुरुषाचे हात उभ्या काड्यांमधून वेताची एक पातळ पट्टी विणत आहेत; शेजारी साधने आहेत"
+  },
+  "Md. Nadeem’s cane basket, almost complete, with half-split cane woven round the sides": {
+    mr: "Md. Nadeem यांची जवळजवळ पूर्ण झालेली वेताची टोपली; तिच्या बाजूंनी सभोवती अर्धवट चिरलेला वेत विणलेला आहे"
+  },
+  "A man seated at a table holds up a round cane basket with woven sides; a cane sunburst frame hangs on the wall behind": {
+    mr: "टेबलापाशी बसलेल्या एका पुरुषाने विणलेल्या बाजूंची वेताची गोल टोपली उंच धरली आहे; मागे भिंतीवर सूर्यकिरणांच्या आकाराची वेताची चौकट टांगलेली आहे"
+  },
+  "First Workshop on Wood Carving Traditions of India": {
+    mr: "भारतातील लाकडी कोरीवकाम परंपरांवरील पहिली कार्यशाळा"
+  },
+  "Poster for The First Craft Toolkit Workshop (Shristi O Anusandhan), 25 March – 2 April 2026, IIT Kharagpur, showing two woodcarvers at work.": {
+    mr: "भित्तिपत्रक: पहिली हस्तकला टूलकिट कार्यशाळा (सृष्टी ओ अनुसंधान), 25 मार्च – 2 एप्रिल 2026, आयआयटी खरगपूर; त्यात लाकडावर कोरीवकाम करणारे दोन कारागीर काम करताना दिसतात."
+  },
+  "Khatamband artisans at work, smoothing joint pieces with a jari ka randa plane": {
+    mr: "काम करणारे खतमबंदचे कारागीर, जरी का रंदा नावाच्या रंध्याने जोडाचे तुकडे गुळगुळीत करताना"
+  },
+  "A bearded man sits cross-legged on a patterned rug, running a hand plane along a strip of pale wood; star-shaped wooden pieces lie at his feet": {
+    mr: "दाढी असलेला एक पुरुष नक्षीदार जाजमावर मांडी घालून बसला आहे आणि फिकट लाकडाच्या एका पट्टीवरून हातरंधा फिरवत आहे; त्याच्या पायांशी ताऱ्याच्या आकाराचे लाकडी तुकडे पडले आहेत"
+  },
+  "A star rosette Khatamband medallion, by Dildar Ahmad Najar": {
+    mr: "ताऱ्याच्या आकाराच्या पुष्पाकृतीचा खतमबंद गोल फलक, Dildar Ahmad Najar यांची कृती"
+  },
+  "A pale wooden medallion of six carved floral tiles framed by moulded strips round a central star, propped against a pink wall beside a lawn": {
+    mr: "मध्यभागी असलेल्या ताऱ्याभोवती घाट दिलेल्या पट्ट्यांच्या चौकटीत बसवलेल्या, फुलांच्या नक्षीच्या सहा कोरीव फरशांचा फिकट लाकडी गोल फलक, हिरवळीशेजारी गुलाबी भिंतीला टेकवून ठेवलेला"
+  },
+  "Angle cutting with a zaaban bari saw, on planks marked out for Khatamband pieces": {
+    mr: "खतमबंदच्या तुकड्यांसाठी खुणा केलेल्या फळ्यांवर, जाबान बरी नावाच्या करवतीने कोनात कापणे"
+  },
+  "Hands draw a broad handsaw across a pencil-marked plank, with carved hexagonal tiles and offcuts spread over a rug beside it": {
+    mr: "पेन्सिलने खुणा केलेल्या फळीवरून हात एक रुंद हातकरवत ओढत आहेत; शेजारी जाजमावर कोरलेल्या षटकोनी फरशा आणि कापून उरलेले तुकडे पसरलेले आहेत"
+  },
+  "A goddess face carved in bamboo root, by Arjun Das": {
+    mr: "बांबूच्या मुळात कोरलेला देवीचा चेहरा, Arjun Das यांची कृती"
+  },
+  "A serene face carved into a pale bamboo root, its wiry root fibres left standing like a crown of hair, laid on a dark table by grass": {
+    mr: "फिकट बांबूच्या मुळात कोरलेला एक शांत चेहरा; मुळाचे तारेसारखे तंतू केसांच्या मुकुटासारखे उभे ठेवलेले आहेत; तो गवताजवळ एका गडद टेबलावर ठेवलेला आहे"
+  },
+  "A Buddha head on a turned pedestal, an Odisha wood carving by Ashok Kumar Mohapatra": {
+    mr: "खरादलेल्या बैठकीवरील बुद्धाचे मस्तक, Ashok Kumar Mohapatra यांचे ओडिशाचे लाकडी कोरीवकाम"
+  },
+  "A carved wooden Buddha head with tight curls, half-closed eyes and long ears, on a turned round base in bright sunlight": {
+    mr: "घट्ट कुरळे केस, अर्धमिटलेले डोळे आणि लांब कान असलेले बुद्धाचे कोरीव लाकडी मस्तक, लख्ख उन्हात, खरादलेल्या गोल बैठकीवर"
+  },
+  "A pair of Kallakurichi peacock brackets, by Suriyaprakash B": {
+    mr: "कल्लाकुरिचीच्या मोर-ब्रॅकेटची एक जोडी, Suriyaprakash B यांची कृती"
+  },
+  "Two dark wooden brackets carved as mirror-image peacocks with sweeping plumed tails, laid face to face on a stone floor": {
+    mr: "पिसाऱ्याच्या लांब, वळणदार शेपट्या असलेल्या, एकमेकांची आरशातील प्रतिमा असलेल्या मोरांच्या रूपात कोरलेले दोन गडद लाकडी ब्रॅकेट, दगडी फरशीवर समोरासमोर ठेवलेले"
+  },
+  "An elephant with a pierced jali caparison, a Delhi wood carving by Bidyut Bhaskar": {
+    mr: "आरपार कोरलेल्या जाळीची झूल घातलेला हत्ती, Bidyut Bhaskar यांचे दिल्लीचे लाकडी कोरीवकाम"
+  },
+  "A carved wooden elephant with white tusks, its back draped in a deep openwork cloth of leaves and vines, on a worn table": {
+    mr: "पांढरे सुळे असलेला कोरीव लाकडी हत्ती; त्याच्या पाठीवर पाने आणि वेलींच्या खोल जाळीकामाचे वस्त्र पांघरलेले आहे; तो झिजलेल्या टेबलावर ठेवलेला आहे"
+  },
+  "A fish-shaped wooden dish from Udayagiri, by Shaik Ghousiya Begum": {
+    mr: "उदयगिरीची माशाच्या आकाराची लाकडी बशी, Shaik Ghousiya Begum यांची कृती"
+  },
+  "A smooth, light wooden dish shaped like a fish, with a hole for an eye and a forked tail, on a dark scratched tabletop": {
+    mr: "डोळ्याच्या जागी छिद्र आणि दुभंगलेली शेपटी असलेली, माशाच्या आकाराची गुळगुळीत, फिकट रंगाची लाकडी बशी, ओरखडे पडलेल्या गडद टेबलावर"
+  },
+  "A stylised musician with a cymbal, by Pradyumna Moharana": {
+    mr: "झांजेसह एक शैलीकृत वादक, Pradyumna Moharana यांची कृती"
+  },
+  "A slender, simplified wooden figure bending over a large round cymbal, standing on a black base outdoors against a lawn and blue sky": {
+    mr: "मोठ्या गोल झांजेवर वाकलेली एक सडपातळ, सरलीकृत लाकडी आकृती; ती बाहेर, हिरवळ आणि निळ्या आकाशाच्या पार्श्वभूमीवर, काळ्या बैठकीवर उभी आहे"
+  },
+  "Radha and Krishna in polished bamboo root, by Kartik Shil": {
+    mr: "चकाकी आणलेल्या बांबूच्या मुळातील राधा आणि कृष्ण, Kartik Shil यांची कृती"
+  },
+  "Radha and Krishna carved side by side in glossy golden bamboo root, Krishna playing a flute, framed by a halo of rough root fibres": {
+    mr: "चकचकीत सोनेरी बांबूच्या मुळात शेजारी शेजारी कोरलेले राधा आणि कृष्ण; कृष्ण बासरी वाजवत आहे; मुळाच्या खडबडीत तंतूंची प्रभावळ त्यांना वेढून आहे"
+  },
+  "Hexagonal Khatamband tiles with jointing strips, by Umar Fayaz Shah": {
+    mr: "जोडणीच्या पट्ट्यांसह षटकोनी खतमबंद फरशा, Umar Fayaz Shah यांची कृती"
+  },
+  "Five pale hexagonal wooden tiles, each carved with a six-petal flower, fitted round grooved jointing strips on a dark table": {
+    mr: "प्रत्येकीवर सहा पाकळ्यांचे फूल कोरलेल्या पाच फिकट षटकोनी लाकडी फरशा, खाचा असलेल्या जोडणीच्या पट्ट्यांभोवती बसवलेल्या, गडद टेबलावर"
+  },
+  "A Kallakurichi bracket panel of Vinayaki on a hamsa, by Suriyaprakash B": {
+    mr: "हंसावरील विनायकीचा कल्लाकुरिचीचा ब्रॅकेट-फलक, Suriyaprakash B यांची कृती"
+  },
+  "An unpolished pale wooden panel carved with an elephant-headed goddess whose lower body forms a swan with a curling tail, on a table": {
+    mr: "हत्तीचे मस्तक असलेली देवी कोरलेला, चकाकी न आणलेला फिकट लाकडी फलक; देवीच्या शरीराचा खालचा भाग वळणदार शेपटीचा हंस बनला आहे; तो टेबलावर ठेवलेला आहे"
+  },
+  "A bone-inlaid oval trinket box, by Bidyut Bhaskar": {
+    mr: "हाडाचे जडावकाम केलेली अंडाकृती दागिन्यांची डबी, Bidyut Bhaskar यांची कृती"
+  },
+  "An oval box covered in cream bone panels with fine metal lines radiating from a central disc, closed by a decorative metal clasp": {
+    mr: "क्रीम रंगाच्या हाडाच्या पट्टिकांनी मढवलेली अंडाकृती डबी; तिच्यावर मध्यभागी असलेल्या चकतीपासून धातूच्या बारीक रेषा सर्व दिशांना पसरलेल्या आहेत, आणि ती धातूच्या शोभिवंत कडीने बंद होते"
+  },
+  "A Shiva face bust in bamboo root, by Arjun Das": {
+    mr: "बांबूच्या मुळातील शिवमुखाचा अर्धपुतळा, Arjun Das यांची कृती"
+  },
+  "A calm face of Shiva with a snake by one ear and markings on the brow, carved in pale bamboo root fringed with root fibres": {
+    mr: "एका कानाजवळ साप आणि कपाळावर खुणा असलेला शिवाचा शांत चेहरा, मुळाच्या तंतूंची किनार असलेल्या फिकट बांबूच्या मुळात कोरलेला"
+  },
+  "A four-armed seated Ganesha, an Odisha wood carving by Pradyumna Moharana": {
+    mr: "बसलेला चतुर्भुज गणेश, Pradyumna Moharana यांचे ओडिशाचे लाकडी कोरीवकाम"
+  },
+  "A pale, finely carved four-armed Ganesha seated on a carved base before a leafy halo, lit by bright sun on a wooden table": {
+    mr: "पानांच्या प्रभावळीसमोर कोरीव बैठकीवर बसलेला, बारकाईने कोरलेला फिकट चतुर्भुज गणेश, लाकडी टेबलावर लख्ख उन्हात उजळलेला"
+  },
+  "A four-piece wooden cutlery set from Udayagiri, by Shaik Rahimummisa": {
+    mr: "उदयगिरीचा चार नगांचा लाकडी कटलरी संच, Shaik Rahimummisa यांची कृती"
+  },
+  "A pale wooden knife, fork, butter knife and spoon with carved twisted handles, laid in a row on a wood-grain surface": {
+    mr: "कोरलेल्या, पिळदार मुठी असलेले फिकट लाकडी सुरी, काटा, लोणी लावायची सुरी आणि चमचा, लाकडाची तंतुरचना दिसणाऱ्या पृष्ठभागावर एका रांगेत ठेवलेले"
+  },
+  "Thiruvalluvar seated, a Kallakurichi carving by Rajkumar M": {
+    mr: "बसलेले तिरुवल्लुवर, Rajkumar M यांचे कल्लाकुरिचीचे कोरीवकाम"
+  },
+  "A polished brown wooden figure of a bearded sage with his hair in a knot, seated cross-legged holding a stylus and palm-leaf book": {
+    mr: "केसांची गाठ बांधलेल्या, दाढी असलेल्या एका ऋषींची चकाकी आणलेली तपकिरी लाकडी आकृती; ते मांडी घालून बसले असून त्यांनी लेखणी आणि ताडपत्री पोथी धरली आहे"
+  },
+  "A crouching, roaring lion on an oval base, by Bidyut Bhaskar": {
+    mr: "अंडाकृती बैठकीवर दबा धरून बसलेला, गर्जना करणारा सिंह, Bidyut Bhaskar यांची कृती"
+  },
+  "A carved wooden lion with a deeply cut mane and bared teeth, crouching low on an oval wooden base on a worn table": {
+    mr: "खोलवर कोरलेली आयाळ आणि विचकलेले दात असलेला कोरीव लाकडी सिंह, झिजलेल्या टेबलावरील अंडाकृती लाकडी बैठकीवर खाली दबा धरून बसलेला"
+  },
+  "A bamboo wall mask with a side knot, by Kartik Shil": {
+    mr: "एका बाजूला गाठ असलेला, भिंतीवर लावायचा बांबूचा मुखवटा, Kartik Shil यांची कृती"
+  },
+  "A long golden face carved from a section of bamboo, with almond eyes, a long curved nose and a knot of root at one side": {
+    mr: "बांबूच्या एका तुकड्यातून कोरलेला एक लांब सोनेरी चेहरा; त्याला बदामी डोळे, लांब बाकदार नाक आणि एका बाजूला मुळाची गाठ आहे"
+  },
+  "A Khatamband panel with grape-bunch and tulip motifs, by Umer Rasheed Sofi": {
+    mr: "द्राक्षांचे घड आणि ट्यूलिप यांचे आकृतिबंध असलेला खतमबंद फलक, Umer Rasheed Sofi यांची कृती"
+  },
+  "A large panel of pale interlocking wooden pieces in a lattice of squares, with carved grape bunches and tulips, laid on a red rug": {
+    mr: "चौरसांच्या जाळीत एकमेकांत अडकवलेल्या फिकट लाकडी तुकड्यांचा, कोरलेले द्राक्षांचे घड आणि ट्यूलिप असलेला एक मोठा फलक, लाल जाजमावर ठेवलेला"
+  },
+  "A four-petal flower snack dish from Udayagiri, by Shaik Ghousiya Begum": {
+    mr: "उदयगिरीची चार पाकळ्यांच्या फुलाच्या आकाराची खाऊची बशी, Shaik Ghousiya Begum यांची कृती"
+  },
+  "A brown wooden dish carved as four rounded petals, each a shallow hollow, on a dark table in daylight": {
+    mr: "चार गोलसर पाकळ्यांच्या रूपात कोरलेली, प्रत्येक पाकळी उथळ खोलगट असलेली तपकिरी लाकडी बशी, दिवसाच्या प्रकाशात गडद टेबलावर"
+  },
+  "A Kallakurichi relief panel of Ganesha playing the mridangam, by R Sakthivel": {
+    mr: "मृदंग वाजवणाऱ्या गणेशाचा कल्लाकुरिचीचा उठावदार फलक, R Sakthivel यांची कृती"
+  },
+  "A golden-brown wooden panel carved in deep relief with Ganesha seated and drumming, under a decorated canopy, on a stone floor": {
+    mr: "सजवलेल्या छत्राखाली बसून तालवाद्य वाजवणारा गणेश खोल उठावात कोरलेला सोनेरी-तपकिरी लाकडी फलक, दगडी फरशीवर"
+  },
+  "An elephant with a double-domed pavilion howdah, by Bidyut Bhaskar": {
+    mr: "दोन घुमटांच्या मंडपाची अंबारी असलेला हत्ती, Bidyut Bhaskar यांची कृती"
+  },
+  "A tall wooden elephant carrying a pavilion of two arched domes, its sides and howdah covered in fine openwork leaf carving": {
+    mr: "दोन कमानदार घुमटांचा मंडप वाहून नेणारा एक उंच लाकडी हत्ती; त्याच्या बाजू आणि अंबारी पानांच्या बारीक जाळीदार कोरीवकामाने व्यापलेल्या आहेत"
+  },
+  "Buddha Leela: the life of the Buddha in 15 carved scenes, by Ashok Kumar Mohapatra": {
+    mr: "बुद्धलीला: 15 कोरीव दृश्यांतून बुद्धाचे जीवन, Ashok Kumar Mohapatra यांची कृती"
+  },
+  "A wooden shrine panel of fifteen niches in three rows, each carved with a scene from the Buddha's life, on turned feet under small domes": {
+    mr: "तीन रांगांतील पंधरा कोनाड्यांचा लाकडी देव्हारा-फलक, प्रत्येक कोनाड्यात बुद्धाच्या जीवनातील एक दृश्य कोरलेले; तो छोट्या घुमटांखाली, खरादलेल्या पायांवर उभा आहे"
+  },
+  "Third Workshop on Mud-Based Craft Traditions": {
+    mr: "मातीआधारित हस्तकला परंपरांवरील तिसरी कार्यशाळा"
+  },
+  "Photographs from the 3rd Toolkit Workshop of Shristi O Anusandhan, held at IIT Kharagpur from 14 to 23 September 2026, where artisans of Krishnanagar terracotta, Ghurni clay dolls, Jaipur blue pottery, Nizamabad black pottery and Lippan mud-and-mirror work demonstrated their crafts.": {
+    mr: "14 ते 23 सप्टेंबर 2026 या कालावधीत आयआयटी खरगपूर येथे झालेल्या, सृष्टी ओ अनुसंधानमधील 3 ऱ्या टूलकिट कार्यशाळेतील छायाचित्रे; या कार्यशाळेत कृष्णनगरचे टेराकोटा, घूर्णीच्या मातीच्या बाहुल्या, जयपूरची निळी मातीची भांडी, निझामाबादची काळी मातीची भांडी आणि माती आणि आरशांचे लिप्पन काम या हस्तकला करणाऱ्या कारागिरांनी आपल्या हस्तकलांची प्रात्यक्षिके दाखवली."
+  },
+  "Poster for Shristi O Anusandhan, 3rd Toolkit Workshop for Mud-Based Craft Traditions, 14–23 September 2026, IIT Kharagpur, showing two potters.": {
+    mr: "भित्तिपत्रक: सृष्टी ओ अनुसंधान, मातीआधारित हस्तकला परंपरांसाठी 3 री टूलकिट कार्यशाळा, 14–23 सप्टेंबर 2026, आयआयटी खरगपूर; त्यात दोन कुंभार दिसतात."
+  },
+  "Shaping the head of a clay figure set on an animal-head base": {
+    mr: "प्राण्याच्या मस्तकाच्या आकाराच्या बैठकीवर बसवलेल्या मातीच्या आकृतीच्या डोक्याला आकार देणे"
+  },
+  "A grey-haired artisan in a white shirt holds an unfired clay figure with a ridged halo, smoothing its neck; tools stand in a jar behind": {
+    mr: "पांढरा शर्ट घातलेल्या, केस पिकलेल्या एका कारागिराचे हात पन्हळीदार प्रभावळ असलेली न भाजलेली मातीची आकृती धरून तिची मान गुळगुळीत करत आहेत; मागे एका बरणीत साधने उभी आहेत"
+  },
+  "Pressing rolled clay coils together to form part of a figure": {
+    mr: "आकृतीचा एक भाग घडवण्यासाठी मातीच्या लाटलेल्या वळ्या एकमेकांवर दाबणे"
+  },
+  "Clay-dusted hands press rolled coils into a curved form; a figure's head, clay balls and tools stand on the bench behind": {
+    mr: "मातीची धूळ लागलेले हात लाटलेल्या वळ्या दाबून वक्र आकार घडवत आहेत; मागे बाकावर एका आकृतीचे डोके, मातीचे गोळे आणि साधने आहेत"
+  },
+  "A Jaipur blue pottery mug, by Reena Parajapati": {
+    mr: "जयपूरच्या निळ्या मातीच्या भांड्यांतील एक मग, Reena Parajapati यांची कृती"
+  },
+  "A turquoise mug painted with a large blue and yellow flower and green leaves, on a blue marbled cloth": {
+    mr: "संगमरवरासारख्या नक्षीच्या निळ्या कापडावर, मोठे निळे-पिवळे फूल आणि हिरवी पाने रंगवलेला फिरोजा रंगाचा एक मग"
+  },
+  "Nayanaben Rajendrabhai Bamaniya rolls a fine clay coil for Lippan work": {
+    mr: "Nayanaben Rajendrabhai Bamaniya लिप्पन कामासाठी मातीची बारीक वळी लाटत आहेत"
+  },
+  "A woman in a teal kurta rolls a long white clay coil on a board, beside a sketched MDF disc and a finished mirror piece": {
+    mr: "निळसर हिरवा कुर्ता घातलेली एक महिला फळीवर पांढऱ्या मातीची लांब वळी लाटत आहे; शेजारी रेखाटन केलेली एमडीएफची चकती आणि आरशाच्या कामाची पूर्ण झालेली एक कलाकृती आहे"
+  },
+  "Adding a beaded necklace to a clay figure before firing": {
+    mr: "भाजण्यापूर्वी मातीच्या आकृतीला मण्यांचा हार घालणे"
+  },
+  "Clay-stained hands press small beads of clay onto a standing figure with a halo of ridged hair; wooden tools lie on the bench": {
+    mr: "मातीचे डाग लागलेले हात पन्हळीदार केसांची प्रभावळ असलेल्या उभ्या आकृतीवर मातीचे छोटे मणी दाबून बसवत आहेत; बाकावर लाकडी साधने पडलेली आहेत"
+  },
+  "Freshly thrown pots drying before firing, for Nizamabad black pottery": {
+    mr: "निझामाबादच्या काळ्या मातीच्या भांड्यांसाठी, भाजण्यापूर्वी वाळत ठेवलेली, नुकतीच चाकावर घडवलेली भांडी"
+  },
+  "Rows of unfired grey clay vases, pots and a pierced lamp dry on a ledge and on the ground outside a building": {
+    mr: "एका इमारतीबाहेर कट्ट्यावर आणि जमिनीवर न भाजलेल्या राखाडी मातीच्या फुलदाण्या, भांडी आणि छिद्रे पाडलेला एक दिवा यांच्या रांगा वाळत आहेत"
+  },
+  "Throwing a pot on an electric potter's wheel": {
+    mr: "विजेवर चालणाऱ्या कुंभाराच्या चाकावर भांडे घडवणे"
+  },
+  "A potter sits at an electric wheel shaping a tall pot with wet hands, beside red buckets of slurry and rows of small pots": {
+    mr: "विजेवर चालणाऱ्या चाकापाशी बसून एक कुंभार ओल्या हातांनी उंच भांड्याला आकार देत आहे; शेजारी मातीच्या पातळ लगद्याच्या लाल बादल्या आणि लहान भांड्यांच्या रांगा आहेत"
+  },
+  "A Lippan mud-and-mirror wall hanging, by Priya Jethwa": {
+    mr: "माती आणि आरशांच्या लिप्पन कामातील, भिंतीवर टांगायची सजावट, Priya Jethwa यांची कृती"
+  },
+  "A square red wall hanging with a central star in orange, pink and green relief, set with rows of small round mirrors": {
+    mr: "मध्यभागी नारिंगी, गुलाबी आणि हिरव्या उठावातील तारा असलेली, लहान गोल आरशांच्या रांगा जडवलेली, भिंतीवर टांगायची चौकोनी लाल सजावट"
+  },
+  "Fitting a clay head onto the neck of a figure": {
+    mr: "आकृतीच्या मानेवर मातीचे डोके बसवणे"
+  },
+  "Close-up of clay-stained fingers cupping a round clay head on a long tapered neck, with wire and tools behind": {
+    mr: "लांब, निमुळत्या मानेवरील मातीचे गोल डोके ओंजळीत धरलेल्या, मातीचे डाग लागलेल्या बोटांचे जवळून टिपलेले दृश्य; मागे तार आणि साधने आहेत"
+  },
+  "A Ghurni clay doll of a woman in a red sari": {
+    mr: "लाल साडीतील स्त्रीची घूर्णीची मातीची बाहुली"
+  },
+  "A painted clay doll of a woman in a red sari with a gold border and a green blouse, standing on a small green base": {
+    mr: "सोनेरी काठाची लाल साडी आणि हिरवा ब्लाउज घातलेल्या स्त्रीची रंगवलेली मातीची बाहुली, छोट्या हिरव्या बैठकीवर उभी"
+  },
+  "Rolling clay into tapered rolls on a wooden board": {
+    mr: "लाकडी फळीवर माती लाटून निमुळत्या वळ्या करणे"
+  },
+  "Seen from above, an artisan sitting cross-legged rolls clay on a board, beside a bag of clay, wooden tools and a jug of water": {
+    mr: "वरून पाहिल्यास, एक कारागीर मांडी घालून बसून फळीवर माती लाटत आहे; शेजारी मातीची पिशवी, लाकडी साधने आणि पाण्याचा जग आहे"
+  },
+  "An owl money box (gullak) in Nizamabad black pottery, by Vivek Kumar Prajapati": {
+    mr: "निझामाबादच्या काळ्या मातीच्या भांड्यांतील, घुबडाचा गल्ला (गुल्लक), Vivek Kumar Prajapati यांची कृती"
+  },
+  "A glossy black egg-shaped money box painted as an owl, with orange eyes and ears and a yellow belly with a dotted spiral": {
+    mr: "घुबडासारखा रंगवलेला, अंड्याच्या आकाराचा चकचकीत काळा गल्ला; त्याचे डोळे आणि कान नारिंगी आहेत आणि पिवळ्या पोटावर ठिपक्यांचे सर्पिल आहे"
+  },
+  "A Jaipur blue pottery pen stand, by Nandkishor Kumawat": {
+    mr: "जयपूरच्या निळ्या मातीच्या भांड्यांतील एक पेन-स्टँड, Nandkishor Kumawat यांची कृती"
+  },
+  "A turquoise cylindrical pen stand painted with green and white leaves and a pink bud, on a blue marbled cloth": {
+    mr: "संगमरवरासारख्या नक्षीच्या निळ्या कापडावर, हिरवी आणि पांढरी पाने आणि एक गुलाबी कळी रंगवलेले फिरोजा रंगाचे दंडगोलाकार पेन-स्टँड"
+  },
+  "Smoothing a slab of clay by hand": {
+    mr: "मातीची लादी हाताने गुळगुळीत करणे"
+  },
+  "Seen from above, an artisan sitting cross-legged presses a round slab of grey clay flat on a plywood board": {
+    mr: "वरून पाहिल्यास, एक कारागीर मांडी घालून बसून प्लायवूडच्या फळीवर राखाडी मातीची गोल लादी दाबून सपाट करत आहे"
+  },
+  "Monika Thacker's Lippan plaque of a beach at sunset": {
+    mr: "Monika Thacker यांचा, सूर्यास्ताच्या वेळच्या समुद्रकिनाऱ्याचा लिप्पन फलक"
+  },
+  "A round relief plaque of a blue sea, sand, green hills and an orange sun, framed by a ring of small mirror triangles": {
+    mr: "निळा समुद्र, वाळू, हिरव्या टेकड्या आणि नारिंगी सूर्य दाखवणारा गोल उठावदार फलक, आरशाच्या छोट्या त्रिकोणांच्या वर्तुळाने वेढलेला"
+  },
+  "Working beside an electric potter's wheel among freshly thrown pots": {
+    mr: "नुकत्याच चाकावर घडवलेल्या भांड्यांमध्ये, विजेवर चालणाऱ्या कुंभाराच्या चाकाशेजारी काम करणे"
+  },
+  "An older potter sits by an electric wheel while a young man arranges small unfired pots on the floor, red buckets of water in front": {
+    mr: "एक वयस्कर कुंभार विजेवर चालणाऱ्या चाकाजवळ बसून आहे, तर एक तरुण जमिनीवर न भाजलेली लहान भांडी मांडत आहे; समोर पाण्याच्या लाल बादल्या आहेत"
+  },
+  "Two artisans rolling and pinching clay": {
+    mr: "माती लाटताना आणि चिमटीने दाबताना दोन कारागीर"
+  },
+  "Close-up of two artisans' clay-dusted hands, one rolling a small coil in his palm, the other pinching clay, beside a bucket": {
+    mr: "दोन कारागिरांच्या, मातीची धूळ लागलेल्या हातांचे जवळून टिपलेले दृश्य: एक जण आपल्या तळहातावर मातीची छोटी वळी लाटत आहे, तर दुसऱ्या कारागिराचे हात माती चिमटीने दाबत आहेत; शेजारी एक बादली आहे"
+  },
+  "A Jaipur blue pottery wall plate painted with a peacock, by Nandkishor Kumawat": {
+    mr: "मोर रंगवलेली, भिंतीवर लावायची जयपूरच्या निळ्या मातीच्या भांड्यांतील ताटली, Nandkishor Kumawat यांची कृती"
+  },
+  "A white plate painted in cobalt blue with a peacock on a branch among tall grasses and leaves, on a green sheet": {
+    mr: "हिरव्या चादरीवर, उंच गवत आणि पाने यांच्यामध्ये फांदीवरील मोर कोबाल्ट निळ्या रंगात रंगवलेली पांढरी ताटली"
+  },
+  "Modelling a reclining figure in clay relief": {
+    mr: "मातीच्या उठावात पहुडलेली आकृती घडवणे"
+  },
+  "An artisan in an olive shirt cuts detail into a clay relief of a reclining figure on a wooden board, using a flat tool": {
+    mr: "ऑलिव्ह रंगाच्या शर्टातील एक कारागीर लाकडी फळीवरील, पहुडलेल्या आकृतीच्या मातीच्या उठावदार शिल्पात चपट्या साधनाने बारकावे कोरत आहे"
+  },
+  "A Nizamabad black pottery figure of a musician, by Vivek Kumar Prajapati": {
+    mr: "निझामाबादच्या काळ्या मातीच्या भांड्यांतील वादकाची आकृती, Vivek Kumar Prajapati यांची कृती"
+  },
+  "A glossy black clay figure of a seated man in a tall turban and earrings, playing a wind instrument, on a green sheet": {
+    mr: "हिरव्या चादरीवर, उंच पगडी आणि डूल घातलेल्या, बसून सुषिर वाद्य वाजवणाऱ्या पुरुषाची चकचकीत काळी मातीची आकृती"
+  },
+  "Monika Thacker's Lippan peacock hangings, reading Shubh and Labh": {
+    mr: "Monika Thacker यांच्या, ‘शुभ’ आणि ‘लाभ’ असे लिहिलेल्या, टांगायच्या लिप्पन मोर-सजावटी"
+  },
+  "Two blue peacock-shaped relief hangings set with tiny mirrors, with the words Shubh and Labh in raised gold Gujarati letters": {
+    mr: "लहानशा आरशांनी जडवलेल्या, मोराच्या आकाराच्या दोन निळ्या, टांगायच्या उठावदार सजावटी; त्यांच्यावर उठावदार सोनेरी गुजराती अक्षरांत ‘शुभ’ आणि ‘लाभ’ हे शब्द आहेत"
+  },
+  "Shaping a small clay horse": {
+    mr: "मातीच्या लहान घोड्याला आकार देणे"
+  },
+  "An older artisan with a lanyard sits on the floor, smoothing the neck of a small unfired clay horse on a wooden board": {
+    mr: "ओळखपत्राच्या दोरीसह एक वयस्कर कारागीर जमिनीवर बसून लाकडी फळीवरील न भाजलेल्या मातीच्या लहान घोड्याची मान गुळगुळीत करत आहे"
+  },
+  "A clay mask with a crown and textured cheeks": {
+    mr: "मुकुट आणि पोत दिलेले गाल असलेला मातीचा मुखवटा"
+  },
+  "A long unfired clay mask with closed eyes, a narrow nose and a crown with a leaf motif, lying on a grey board": {
+    mr: "मिटलेले डोळे, अरुंद नाक आणि पानाच्या आकृतिबंधाचा मुकुट असलेला, न भाजलेला लांबट मातीचा मुखवटा, राखाडी फळीवर ठेवलेला"
+  },
+  "A Jaipur blue pottery candle stand, by Manisha Verma": {
+    mr: "जयपूरच्या निळ्या मातीच्या भांड्यांतील एक मेणबत्ती स्टँड, Manisha Verma यांची कृती"
+  },
+  "A yellow glazed candle holder painted with blue lotus flowers, in low sunlight on a blue cloth with other pottery behind": {
+    mr: "निळ्या कापडावर, उतरत्या उन्हात, निळी कमळे रंगवलेले पिवळ्या ग्लेझचे मेणबत्ती स्टँड; मागे इतर मातीची भांडी"
+  },
+  "Silver-white flowers on a small Nizamabad black pottery pot, by Vivek Kumar Prajapati": {
+    mr: "निझामाबादच्या काळ्या मातीच्या एका लहान भांड्यावर चंदेरी-पांढरी फुले, Vivek Kumar Prajapati यांची कृती"
+  },
+  "A small glossy black pot with a band of silver-white flowers and leaves around its shoulder, on a green sheet": {
+    mr: "हिरव्या चादरीवर, खांद्याभोवती चंदेरी-पांढऱ्या फुलांचा आणि पानांचा पट्टा असलेले एक लहान चकचकीत काळे भांडे"
+  },
+  "A clay figure with a beaded halo and outstretched arms, set on an animal's head": {
+    mr: "प्राण्याच्या मस्तकावर बसवलेली, मण्यांची प्रभावळ आणि पसरलेले हात असलेली मातीची आकृती"
+  },
+  "An unfired grey clay figure with closed eyes, a halo of clay balls, large earrings and ribbed outstretched arms, rising from an animal's head": {
+    mr: "प्राण्याच्या मस्तकातून वर उठणारी, मिटलेले डोळे, मातीच्या गोळ्यांची प्रभावळ, मोठे डूल आणि पन्हळीदार, पसरलेले हात असलेली न भाजलेली राखाडी मातीची आकृती"
+  },
+  "Priya Jethwa's Lippan plaque of the Centre of Excellence emblem": {
+    mr: "Priya Jethwa यांचा, Centre of Excellence च्या बोधचिन्हाचा लिप्पन फलक"
+  },
+  "A round white relief plaque edged with small mirrors, showing the Centre's emblem of leaves and a hand, and the words IIT Kharagpur": {
+    mr: "छोट्या आरशांची किनार असलेला, पाने आणि हात असलेले केंद्राचे बोधचिन्ह आणि ‘आयआयटी खरगपूर’ हे शब्द दाखवणारा गोल पांढरा उठावदार फलक"
+  },
+  "Artisans and researchers together on the IIT Kharagpur campus": {
+    mr: "आयआयटी खरगपूरच्या परिसरात एकत्र आलेले कारागीर आणि संशोधक"
+  },
+  "About thirty people pose in two rows before a white colonial building with arched windows and a red roof, flowering shrubs either side": {
+    mr: "कमानदार खिडक्या आणि लाल छप्पर असलेल्या एका पांढऱ्या वसाहतकालीन इमारतीसमोर सुमारे तीस लोक दोन रांगांमध्ये छायाचित्रासाठी पोझ देत आहेत; दोन्ही बाजूंना फुललेली झुडपे आहेत"
+  },
+  "Flyer for Shristi O Anusandhan, 2nd Toolkit Workshop for Cane, Bamboo and Block Printing, 17–27 June 2026, Centre of Excellence, IIT Kharagpur.": {
+    mr: "पत्रक: सृष्टी ओ अनुसंधान, वेत, बांबू आणि ठसा छपाईसाठी 2 री टूलकिट कार्यशाळा, 17–27 जून 2026, Centre of Excellence, आयआयटी खरगपूर."
+  },
+  "The first printing: the block, charged with dabu paste, is pressed onto the cloth": {
+    mr: "पहिली छपाई: दाबूचा लेप घेतलेला ठसा कापडावर दाबला जातो"
+  },
+  "A hand presses a carved wooden block onto white cloth already printed with grey flower motifs and a zigzag border": {
+    mr: "राखाडी फुलांचे आकृतिबंध आणि नागमोडी काठ आधीच छापलेल्या पांढऱ्या कापडावर एक हात कोरलेला लाकडी ठसा दाबत आहे"
+  },
+  "The tray of dabu paste that the block is charged from": {
+    mr: "दाबूच्या लेपाचा ट्रे, ज्यातून ठशावर लेप घेतला जातो"
+  },
+  "Two men at a table covered in green plastic; one holds a carved block beside a black tray of grey dabu paste on white cloth": {
+    mr: "हिरवे प्लास्टिक अंथरलेल्या टेबलापाशी दोन पुरुष; त्यांपैकी एकाने पांढऱ्या कापडावरील, राखाडी दाबूच्या लेपाच्या काळ्या ट्रेशेजारी कोरलेला ठसा धरला आहे"
+  },
+  "The first printing": {
+    mr: "पहिली छपाई"
+  },
+  "A man in a grey T-shirt presses a large carved block onto white cloth, beside a band of printed zigzags": {
+    mr: "राखाडी टी-शर्ट घातलेला एक पुरुष छापलेल्या नागमोडी रेषांच्या पट्ट्याशेजारी पांढऱ्या कापडावर कोरलेला एक मोठा ठसा दाबत आहे"
+  },
+  "Charging the block from the tray of dabu paste": {
+    mr: "दाबूच्या लेपाच्या ट्रेमधून ठशावर लेप घेणे"
+  },
+  "A carved wooden block lifted from a black tray of grey dabu paste": {
+    mr: "राखाडी दाबूच्या लेपाच्या काळ्या ट्रेमधून उचललेला कोरलेला लाकडी ठसा"
+  },
+  "A man presses a carved block onto the cloth beside the black tray of dabu paste": {
+    mr: "दाबूच्या लेपाच्या काळ्या ट्रेशेजारी एक पुरुष कापडावर कोरलेला ठसा दाबत आहे"
+  },
+  "A hand presses a carved block onto cloth, continuing a printed band of grey zigzags": {
+    mr: "राखाडी नागमोडी रेषांचा छापलेला पट्टा पुढे नेत, एक हात कापडावर कोरलेला ठसा दाबत आहे"
+  },
+  "A man dips a carved block into a black tray of grey dabu paste, with a printed sample beside it": {
+    mr: "एक पुरुष राखाडी दाबूच्या लेपाच्या काळ्या ट्रेमध्ये कोरलेला ठसा बुडवत आहे; शेजारी छापलेला एक नमुना आहे"
+  },
+  "A carved block tilted over a black tray of grey dabu paste on a green table": {
+    mr: "हिरव्या टेबलावरील, राखाडी दाबूच्या लेपाच्या काळ्या ट्रेवर तिरका धरलेला कोरलेला ठसा"
+  },
+  "Hands press a carved block onto white cloth beside a printed band of zigzags": {
+    mr: "नागमोडी रेषांच्या छापलेल्या पट्ट्याशेजारी हात पांढऱ्या कापडावर कोरलेला ठसा दाबत आहेत"
+  },
+  "The first printing, repeated across the cloth": {
+    mr: "संपूर्ण कापडभर पुन्हा पुन्हा केलेली पहिली छपाई"
+  },
+  "A man presses a carved block onto cloth covered in rows of grey zigzags": {
+    mr: "राखाडी नागमोडी रेषांच्या रांगांनी भरलेल्या कापडावर एक पुरुष कोरलेला ठसा दाबत आहे"
+  },
+  "Two hands steady a carved block on cloth printed with rows of zigzags, the tray of paste behind": {
+    mr: "नागमोडी रेषांच्या रांगा छापलेल्या कापडावर दोन हात कोरलेला ठसा स्थिर धरत आहेत; मागे लेपाचा ट्रे आहे"
+  },
+  "Lining the block up with the rows already printed": {
+    mr: "आधी छापलेल्या रांगांशी ठसा जुळवणे"
+  },
+  "Fingers guide the edge of a carved block against rows already printed on the cloth": {
+    mr: "बोटे कोरलेल्या ठशाची कडा कापडावर आधी छापलेल्या रांगांलगत नेत आहेत"
+  },
+  "The cloth after the first printing": {
+    mr: "पहिल्या छपाईनंतरचे कापड"
+  },
+  "A length of white cloth printed all over with grey zigzags and dots, on a green table": {
+    mr: "हिरव्या टेबलावर, सर्वत्र राखाडी नागमोडी रेषा आणि ठिपके छापलेला पांढऱ्या कापडाचा एक तागा"
+  },
+  "After the first dyeing in indigo: the printed pattern has resisted the dye": {
+    mr: "निळीतील पहिल्या रंगाईनंतर: छापलेल्या नक्षीने रंगाला रोखले आहे"
+  },
+  "A dark indigo cloth with pale leaf motifs and a patterned border, on a white sheet": {
+    mr: "पांढऱ्या चादरीवर, फिकट पानांचे आकृतिबंध आणि नक्षीदार काठ असलेले, निळीत गडद रंगवलेले कापड"
+  },
+  "The second printing, with the datta block": {
+    mr: "दुसरी छपाई, दत्ता नावाच्या ठशाने"
+  },
+  "Hands press a narrow block along the border of an indigo-dyed cloth, printing a row of diamonds": {
+    mr: "निळीत रंगवलेल्या कापडाच्या काठावर हात एक अरुंद ठसा दाबत, समभुज चौकोनांची एक रांग छापत आहेत"
+  },
+  "An indigo-dyed cloth with a fresh row of grey diamonds printed down its border": {
+    mr: "काठावर लांबीच्या दिशेने राखाडी समभुज चौकोनांची नुकतीच छापलेली रांग असलेले, निळीत रंगवलेले कापड"
+  },
+  "A hand prints diamonds along the border of an indigo cloth while another points to the next place": {
+    mr: "निळीत रंगवलेल्या कापडाच्या काठावर एक हात समभुज चौकोन छापत आहे, तर दुसरा हात पुढची जागा दाखवत आहे"
+  },
+  "Back into the indigo after the second printing": {
+    mr: "दुसऱ्या छपाईनंतर पुन्हा निळीत"
+  },
+  "Seen from above, hands work in a blue bucket of dark indigo on a green sheet, beside a small bowl": {
+    mr: "वरून पाहिल्यास, हिरव्या चादरीवरील, गडद निळीने भरलेल्या निळ्या बादलीत हात काम करत आहेत; शेजारी एक लहान वाटी आहे"
+  },
+  "After the second dyeing": {
+    mr: "दुसऱ्या रंगाईनंतर"
+  },
+  "A wet cloth, dyed a deeper indigo, with pale leaf motifs and a patterned border": {
+    mr: "फिकट पानांचे आकृतिबंध आणि नक्षीदार काठ असलेले, निळीत आणखी गडद रंगवलेले ओले कापड"
+  },
+  "A crumpled indigo cloth, still wet, its leaf pattern showing pale": {
+    mr: "अजूनही ओले असलेले, चुरगळलेले, निळीत रंगवलेले कापड; त्याची पानांची नक्षी फिकट दिसत आहे"
+  },
+  "A long indigo cloth with pale flower and leaf motifs, on a green sheet": {
+    mr: "हिरव्या चादरीवर, फिकट फुलांचे आणि पानांचे आकृतिबंध असलेले, निळीत रंगवलेले एक लांब कापड"
+  },
+  "A close view of a wet indigo cloth with faint pale leaf motifs": {
+    mr: "पानांचे अस्पष्ट, फिकट आकृतिबंध असलेल्या, निळीत रंगवलेल्या ओल्या कापडाचे जवळून टिपलेले दृश्य"
+  },
+  "The finished cloth, washed": {
+    mr: "धुतलेले, तयार कापड"
+  },
+  "A folded indigo cloth with pale leaf motifs and a patterned border, laid on grass": {
+    mr: "गवतावर ठेवलेले, फिकट पानांचे आकृतिबंध आणि नक्षीदार काठ असलेले, घडी घातलेले, निळीत रंगवलेले कापड"
+  },
+  "The finished cloth, with the blocks that printed it": {
+    mr: "तयार कापड, ज्या ठशांनी ते छापले त्या ठशांसह"
+  },
+  "An indigo cloth printed with pale flowers and leaves, with four carved wooden blocks resting on it": {
+    mr: "फिकट फुले आणि पाने छापलेले, निळीत रंगवलेले कापड; त्यावर कोरलेले चार लाकडी ठसे ठेवलेले आहेत"
+  },
+  "Seen from behind, an artisan sitting cross-legged on a rug wears black shoulder straps joined to a belt of white elastic bands across the lower back": {
+    mr: "मागून पाहिल्यास, जाजमावर मांडी घालून बसलेल्या एका कारागिराने, पाठीच्या खालच्या भागावरून जाणाऱ्या पांढऱ्या लवचीक पट्ट्यांच्या पट्ट्याला जोडलेले, खांद्यावरून जाणारे काळे बंद घातले आहेत"
+  },
+  "Carved stone pieces crowded on a patterned rug: a pink stone Ganesha, small grey figures, black cups and a vase, a mortar and pestle and a grey lingam": {
+    mr: "नक्षीदार जाजमावर दाटीवाटीने ठेवलेल्या कोरीव दगडी कलाकृती: गुलाबी दगडाचा गणेश, लहान राखाडी आकृती, काळे कप आणि एक फुलदाणी, खलबत्ता आणि राखाडी शिवलिंग"
+  },
+  "A painting made by the generator in the Mughal manner: a court musician plays a veena before the emperor in a marble pavilion while two boys look on": {
+    mr: "जनरेटरने मुघल शैलीत तयार केलेले चित्र: संगमरवरी मंडपात सम्राटासमोर एक दरबारी वादक वीणा वाजवत आहे, आणि दोन मुलगे ते पाहत आहेत"
+  },
+  "Made by the Mughal and Kangra Art Generator from the prompt “A princess on a palace terrace watching monsoon clouds, peacocks on the parapet”": {
+    mr: "“राजवाड्याच्या गच्चीवरून पावसाळी ढग न्याहाळणारी राजकन्या, कठड्यावर मोर” या प्रॉम्प्टवरून मुघल आणि कांगडा कला जनरेटरने तयार केलेले"
+  },
+  "A painting made by the generator in the Kangra manner: a princess on an orange palace terrace watches monsoon clouds, peacocks on the parapet": {
+    mr: "जनरेटरने कांगडा शैलीत तयार केलेले चित्र: राजवाड्याच्या नारिंगी गच्चीवरून एक राजकन्या पावसाळी ढग न्याहाळत आहे, आणि कठड्यावर मोर आहेत"
+  },
+  "A dark carved wooden printing block shaped like a leaf, cut with a large open flower, standing on a measuring grid": {
+    mr: "मोजमापाच्या ग्रिडवर उभा ठेवलेला, उमललेले मोठे फूल कोरलेला, पानाच्या आकाराचा छपाईचा गडद लाकडी ठसा"
+  },
+  "A Pattachitra painting of Jagannath, Balabhadra and Subhadra inside a deep border of repeated gold motifs on black": {
+    mr: "काळ्या पार्श्वभूमीवर पुनःपुन्हा येणाऱ्या सोनेरी आकृतिबंधांच्या रुंद किनारीच्या आत जगन्नाथ, बलभद्र आणि सुभद्रा यांचे पट्टचित्र"
+  },
+  "Granite statues of the goddess Lakshmi on plinths in a sculptor's workshop, with carved stone panels propped on the floor": {
+    mr: "एका शिल्पकाराच्या कार्यस्थळात चौथऱ्यांवर ठेवलेल्या, लक्ष्मी देवीच्या ग्रॅनाइटच्या मूर्ती; जमिनीवर कोरीव दगडी फलक टेकवून ठेवलेले आहेत"
+  },
+  "Five painted clay figures of village men seated on wooden bases, one playing a flute, one beside a basket, one with a small peacock": {
+    mr: "लाकडी बैठकींवर बसलेल्या गावकरी पुरुषांच्या, रंगवलेल्या पाच मातीच्या आकृती; एक बासरी वाजवत आहे, एक टोपलीशेजारी आहे, आणि एकाकडे लहान मोर आहे"
+  },
+  "Standing stone monoliths and flat table stones under tall trees beside a paved path": {
+    mr: "फरसबंद वाटेशेजारी, उंच झाडांखाली उभे महापाषाण आणि मेजासारख्या सपाट शिळा"
+  },
+  "Six long tapering carnelian beads, orange to deep red, laid one above another on grey cloth": {
+    mr: "राखाडी कापडावर एकाखाली एक ठेवलेले, नारिंगी ते गडद लाल रंगाचे, सहा लांब निमुळते कार्नेलियन मणी"
   }
 };
 // END GENERATED NAVIGATION
