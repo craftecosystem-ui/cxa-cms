@@ -1417,6 +1417,9 @@ namespace public {
     publishAt      DateTime(storage: timestamp)?
     unpublishAt    DateTime(storage: timestamp)?
     isFeatured     Boolean                       @default(false)
+    /// The order of the News page, set by dragging on News › Order on the site (lib/news/order.ts).
+    /// Ties fall back to the publication date, newest first, so a new article starts at the top.
+    sortOrder      Int                           @default(0)
 
     seoTitle       String?
     seoDescription String?

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a34a56844c3c16e0240d7b17fe627e3566769cb5591bc61b36fee646928fb6e9'>;
+  StorageHashBase<'87339c9a2a7c3125d7cb4888eb38f649b4cf36c2fee00f0c26ef5c68d2974eb0'>;
 export type ExecutionHash =
   ExecutionHashBase<'508242c44f832621e5159ebd59af65ca427e01a617f1285f9181cf09791a9b92'>;
 export type ProfileHash =
@@ -1725,6 +1725,7 @@ export namespace Models {
     seoNoIndex: FieldOutputTypes['public']['Post']['seoNoIndex'];
     seoTitle: FieldOutputTypes['public']['Post']['seoTitle'];
     slug: FieldOutputTypes['public']['Post']['slug'];
+    sortOrder: FieldOutputTypes['public']['Post']['sortOrder'];
     status: FieldOutputTypes['public']['Post']['status'];
     subtitle: FieldOutputTypes['public']['Post']['subtitle'];
     title: FieldOutputTypes['public']['Post']['title'];
@@ -6933,6 +6934,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sortOrder: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly status: {
@@ -13891,6 +13902,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly sortOrder: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly status: {
                 readonly nullable: false;
                 readonly type: {
@@ -14039,6 +14054,7 @@ type ContractBase = Omit<
                 readonly seoNoIndex: { readonly column: 'seoNoIndex' };
                 readonly seoTitle: { readonly column: 'seoTitle' };
                 readonly slug: { readonly column: 'slug' };
+                readonly sortOrder: { readonly column: 'sortOrder' };
                 readonly status: { readonly column: 'status' };
                 readonly subtitle: { readonly column: 'subtitle' };
                 readonly title: { readonly column: 'title' };

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { and, type CollectionRowOf, type Condition, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 import { CalendarDays, Newspaper, Rss, X } from "lucide-react";
 
-import { ARTICLE_MEDIA, ARTICLE_ORDER, articleCoverFraming, articlePublishedOn, articleReadingMinutes } from "@/components/site/ArticleMeta";
+import { ARTICLE_MEDIA, articleCoverFraming, articlePublishedOn, articleReadingMinutes } from "@/components/site/ArticleMeta";
 import { fillNodes } from "@/components/site/text-nodes";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { Crumbs } from "@/components/site/ds/Crumbs";
@@ -27,6 +27,7 @@ import { voiceOf } from "@/lib/i18n/voice";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap } from "@/lib/media/screens";
 import type { MediaLike } from "@/lib/media/url";
+import { newsListOrder } from "@/lib/news/order";
 import type { Contract } from "@/prisma/contract.d";
 
 export const NEWS_PAGE_SIZE = 12;
@@ -143,14 +144,14 @@ export async function NewsListing({ scope, page }: NewsListingProps) {
 
   const featured = filtered
     ? null
-    : await db.orm.public.Post.where(live).where({ isFeatured: true }).orderBy(ARTICLE_ORDER).with(newsCardSelect).first();
+    : await db.orm.public.Post.where(live).where({ isFeatured: true }).with(newsListOrder).with(newsCardSelect).first();
 
   const where = db.orm.public.Post.where(scopeWhere(scope, now, featured?.id ?? null));
 
   const [total, rows, categories, activeTag, eventCount] = await Promise.all([
     where.aggregate((posts) => ({ n: posts.count() })).then(({ n }) => n),
     where
-      .orderBy(ARTICLE_ORDER)
+      .with(newsListOrder)
       .offset((page - 1) * NEWS_PAGE_SIZE)
       .limit(NEWS_PAGE_SIZE)
       .with(newsCardSelect)

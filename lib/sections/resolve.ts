@@ -1686,7 +1686,14 @@ function postSource(now: Date): EntitySource<EmptyFilter, PostRow, PostRow> {
     live().with((query) => (mode === "featured" ? query.where({ isFeatured: true }) : undefined));
 
   return {
-    findAuto: (_filter, mode, take) => where(mode).orderBy(orderBy).limit(take).with(postSelect).all(),
+    findAuto: (_filter, mode, take) =>
+      where(mode)
+        // As for projects: a featured block follows the order set under News › Order on the site, and a
+        // latest block stays on the publication date it is named for.
+        .orderBy(mode === "featured" ? [(post: PostFields) => post.sortOrder.asc(), ...orderBy] : orderBy)
+        .limit(take)
+        .with(postSelect)
+        .all(),
     countAuto: (_filter, mode) => counted(where(mode).aggregate((rows) => ({ n: rows.count() }))),
     findManual: (ids) =>
       live()

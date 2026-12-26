@@ -912,7 +912,7 @@ export function NewsShowcaseForm({ data, onChange, onDirty }: SectionFormProps<N
       kind="news"
       plural="news items"
       latestMeaning="most recently published first"
-      featuredMeaning="Shows only news items switched on as featured on their own screen. If none are marked, the block will be empty and will say so."
+      featuredMeaning="Shows only news items switched on as featured on their own screen, in the order set under News › Order on the site. If none are marked, the block will be empty and will say so."
       maxLimit={24}
       help={showcaseHelp(NEWS)}
     >

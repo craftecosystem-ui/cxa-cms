@@ -861,6 +861,19 @@ job changes the subject, and the role then refuses it.
       order, on the home page's *Current projects* block in *Pages*, and a card's picture is the
       project's cover, set on the project's screen under *Cover picture and placement*. On production
       as released, the preview reads `records: {"changed":1}`; a second run is `records: {"done":1}`.
+  23. `npx tsx scripts/news-order-2026-12-26.ts --last the-1st-toolkit-workshop-documented-six-wood-carving-traditions`:
+      the order of the News page. The release adds `posts.sortOrder` (Prisma 8 migration
+      `20261226T1814_post_sort_order`, `ADD COLUMN "sortOrder" int4 DEFAULT 0 NOT NULL`, applied by the
+      production build), and every article starts at 0, so until this runs the page reads exactly as
+      before. It numbers every article from 0 in the order the page shows now, with the 1st Toolkit
+      Workshop's article moved to the bottom, below the 2nd, 3rd and 4th workshops' articles and the
+      September announcement of the 3rd, as the owner asked. No date changes. It writes one *The order
+      of news* audit entry, as a drag on *News › Order on the site* does, where an editor sets the
+      order from then on. `--first slug,…` puts articles at the top the same way. Before the release
+      is live it counts `waits` and writes nothing; a slug that names no article stops it. It writes no
+      English and no search document. On production as of 26 December 2026 the preview renumbers 10
+      articles, 2 of which change place, and reads `records: {"changed":1}`; a second run is
+      `records: {"done":1}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally

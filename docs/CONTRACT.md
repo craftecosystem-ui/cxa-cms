@@ -577,6 +577,8 @@ that merely reads the database is a Server Component and must stay one.
 | `lib/audit.ts` | `mutateWithHistory`, `writeAudit`, `recordEvent`, `writeRevision`, `listRevisions`, `getRevision`, `AuditContext` |
 | `lib/content.ts` | `isLive`, `liveStatusWhere`, `STATUS_LABELS`, `STATUS_TONES`, `describeStatus` |
 | `lib/content-live.ts` | `livePublishable` |
+| `lib/projects/order.ts` | `projectListOrder` — the order of projects on the site and on *Projects › Order on the site* |
+| `lib/news/order.ts` | `newsListOrder` — the order of the News page and of *News › Order on the site*; feeds, search and related reading keep `ARTICLE_ORDER` |
 | `lib/preferences.ts` | `Preferences`, `DEFAULT_PREFERENCES`, `readStoredPreferences`, `writeStoredPreferences`, `applyPreferences`, `resolveTheme`, `PREFERENCES_BOOT_SCRIPT`, `THEME_COLOR` |
 | `lib/storage/client.ts` | `presignUpload`, `presignDownload`, `putObject`, `getObjectBytes`, `headObject`, `deleteObject`, `deleteObjects`, `storageAvailable`, `requireStorage` |
 | `lib/storage/keys.ts` | `buildObjectKey`, `buildVariantKey`, `variantPrefix`, `isSafeObjectKey`, `extensionOf`, `safeStem` |

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Newspaper, Tags } from "lucide-react";
+import { ArrowDownUp, Newspaper, Tags } from "lucide-react";
 import { or, orderByField } from "@prisma/orm-postgres/orm-client";
 
 import { requireStudioCapability } from "@/lib/auth/current-user";
@@ -275,6 +275,12 @@ export default async function StudioNewsPage({
                 <Tags aria-hidden="true" className="h-4 w-4" />
                 Categories and tags
               </Link>
+            ) : null}
+
+            {canManageContent(user) ? (
+              <LinkButton href="/studio/news/order" variant="secondary" icon={ArrowDownUp}>
+                Order on the site
+              </LinkButton>
             ) : null}
 
             <LinkButton href="/studio/news/new" icon={Newspaper}>

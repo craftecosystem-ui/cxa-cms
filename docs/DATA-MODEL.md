@@ -347,7 +347,7 @@ threads a project's team to the project (`lib/research/network.ts`).
 | Model | Has `publishAt` / `unpublishAt`? | `isFeatured`? | Notes |
 |---|---|---|---|
 | `Page` | **yes** | no | `livePublishable(now)` |
-| `Post` | **yes** | yes | `livePublishable(now)` |
+| `Post` | **yes** | yes | `livePublishable(now)`; the News page is ordered by `sortOrder`, which editors set by dragging on *News › Order on the site*, then by publication date, newest first (`lib/news/order.ts`); every article starts at 0, so a new one starts at the top. The feeds, search and related reading stay by date (`ARTICLE_ORDER`) |
 | `Person` | no | no | `listablePersonWhere()` — `liveStatusWhere()` **and** `isVisible`, see §0; ordered by `sortOrder`, which is the promise its help text makes |
 | `ResearchArea` | no | no | `liveStatusWhere()`; `sortOrder` |
 | `Project` | no | yes | `liveStatusWhere()`; ordered by `sortOrder`, which editors set by dragging on *Projects › Order on the site* (`lib/projects/order.ts` holds the order and its tie-breakers); also `state: PROPOSED / ACTIVE / COMPLETED / ON_HOLD`, a *different* axis from `status` |
