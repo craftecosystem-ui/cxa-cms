@@ -164,13 +164,13 @@ const POSTS: readonly PostPlan[] = [
     slug: "the-4th-toolkit-workshop-became-a-stone-toolkit-and-five-process-documents",
     title: "The 4th Toolkit Workshop became a stone toolkit and five process documents",
     excerpt:
-      "In December each stone tradition of the 4th Toolkit Workshop was written up step by step, and three tool sets and a safety kit were recommended for the carvers.",
+      "In December five stone traditions of the 4th Toolkit Workshop were written up step by step, and three tool sets and a safety kit were recommended for the carvers.",
     body: [
       [
-        "In December the 4th Toolkit Workshop, on stone crafts, was written up for each of its traditions and turned into a toolkit recommendation."
+        "In December five of the stone traditions at the 4th Toolkit Workshop were written up step by step, and the workshop was turned into a toolkit recommendation."
       ],
       [
-        "Each tradition now has its own process document: the artisans, the stone and its source, the tools, and the making process step by step with photographs. Agra pachchikari runs from design transfer and motif engraving to inlay placement, fixing and finishing; Mysuru stone carving from design marking to sculptural detail. Odisha stone carving follows a Buddha head, a seated Ganesha and a four-armed Narayana in five stages, Mahabalipuram a sculpture of Murugan, and Varanasi soft-stone jali the undercut elephant, a smaller elephant carved inside a lattice from a single block."
+        "Each of the five now has its own process document: the artisans, the stone and its source, the tools, and the making process step by step with photographs. Agra pachchikari runs from design transfer and motif engraving to inlay placement, fixing and finishing; Mysuru stone carving from design marking to sculptural detail. Odisha stone carving follows a Buddha head, a seated Ganesha and a four-armed Narayana in five stages, Mahabalipuram a sculpture of Murugan, and Varanasi soft-stone jali the undercut elephant, a smaller elephant carved inside a lattice from a single block."
       ],
       [
         "The toolkit answers the problems the carvers named, from blades that chip in Agra to a rotary tool that overheats within an hour in Varanasi. Set A, for soft stone by hand, costs ₹4,820; Set B, for hard stone, ₹5,270; and Set C, power tools bought by module, ₹24,049. A safety kit of a respirator with goggles, impact gloves, an apron and rubber gloves goes to every tradition."
@@ -197,7 +197,7 @@ const POSTS: readonly PostPlan[] = [
         ", the umbrella portal for the Office of the Development Commissioner (Handicrafts), now carries the Toolkit Workshops' crafts and the artisan data. By 19 December it held 18 workshop crafts with 17 toolkits, 22 processes, 174 process steps and 297 tools, each craft page in eight languages."
       ],
       [
-        "There are 55 artisan webpages from the first three workshops, filled by voice and photograph in the artisan's own language, and a directory of 2,075 NGOs and agencies from the DCH empanelled list. The national artisan register, about 29.7 lakh records so far, sits behind an official login, with mobile numbers masked and no bulk download."
+        "There are 55 artisan webpages from the first three workshops, filled by voice and photograph in the artisan's own language, and a directory of 2,075 NGOs and agencies from the DCH empanelled list. The national artisan register, about 29.7 lakh records so far, sits behind an official login."
       ],
       [
         "Through Craft Connect, artisans reach India Handmade, featured first since 10 December, Amazon Karigar, Flipkart and Meesho, with help on GST and a courier finder, and Craft Setu takes no commission. During the month the home and craft pages were redesigned, the first Android builds were made, and the Workshop 4 artisans joined the directory. The portal is open at ",
