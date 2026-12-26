@@ -766,9 +766,10 @@ job changes the subject, and the role then refuses it.
       being written, or English that changed after the tables were (an edit since, or a step above that
       has not run). Only the second kind needs action. It is the one step that rewrites a stored
       translation: one that holds, word for word, a wording an earlier run of it wrote and its
-      `REVISIONS` list has since corrected is `REVISE`d, with an UPDATE audit entry, but only while its
-      newest audit entry is the script's own and the row is still as the run read it. Any other
-      difference, a studio save back to the earlier words included, is `SKIPPED` and left alone.
+      `REVISIONS` list has since corrected is `REVISE`d, with an UPDATE audit entry, but only while
+      every audit entry of the row is the script's own and the row is still as the run read it. Any
+      other difference, a studio save back to the earlier words included, is `SKIPPED` and left alone;
+      a row that holds the earlier words and is still left alone says why on its `SKIPPED` line.
       `--needed <file>` runs the preview and also writes to `<file>` every English string no table
       holds, with where each shows, for the translators.
 

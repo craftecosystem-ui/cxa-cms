@@ -32,9 +32,9 @@
  * NOTHING EDITED IN THE STUDIO IS OVERWRITTEN. A translation already stored with the same words is DONE,
  * so a second run writes nothing; one stored with different words was edited in the studio and is
  * SKIPPED. The one exception is REVISIONS: a row that holds, word for word, a wording this script itself
- * wrote earlier and the tables have since corrected is REVISED to the correction, but only while its
- * newest audit entry is this script's own, so a row saved in the studio since, even back to the earlier
- * words, is still SKIPPED. Every row written gets an audit entry (before: none or the earlier row, after:
+ * wrote earlier and the tables have since corrected is REVISED to the correction, but only while every
+ * audit entry of the row is this script's own, so a row ever saved in the studio, even back to the
+ * earlier words, is still SKIPPED. Every row written gets an audit entry (before: none or the earlier row, after:
  * the row), all in one transaction.
  *
  * EVERY LANGUAGE IS REPORTED ALIKE. A stored string with no translation in its language's table is
@@ -9547,6 +9547,8 @@ interface Step {
   doc: unknown;
   /** The row a REVISE rewrites. */
   before?: StoredRow;
+  /** Why a row holding this script's earlier wording is left alone after all. */
+  kept?: string;
 }
 
 function sameAs(source: Source, row: StoredRow, text: string | null, doc: unknown): boolean {
@@ -9617,22 +9619,31 @@ async function plan(db: Db): Promise<Plan> {
   return { steps, navigation, units };
 }
 
-/** A REVISE whose row was last saved by anyone but this script, even back to the earlier words, is SKIPPED. */
+/**
+ * A REVISE is SKIPPED unless every audit entry of its row is this script's own: one saved in the studio at
+ * any time, even back to the earlier words, or with no audit entry at all, is left alone. No clock is read.
+ */
 async function keepStudioSaves(db: Db, steps: readonly Step[]): Promise<void> {
   const revising = steps.filter((step) => step.outcome === "REVISE");
   const ids = revising.flatMap((step) => (step.before ? [step.before.id] : []));
   if (ids.length === 0) return;
   const logs = await db.orm.public.AuditLog.where({ entityType: "ContentTranslation" })
     .where((log) => log.entityId.in(ids))
-    .select("entityId", "userAgent", "createdAt")
+    .select("entityId", "userAgent")
     .all();
-  const newest = new Map<string, { userAgent: string | null; createdAt: Date }>();
-  for (const log of logs) {
-    const seen = newest.get(log.entityId ?? "");
-    if (!seen || log.createdAt > seen.createdAt) newest.set(log.entityId ?? "", log);
-  }
+  const audited = new Set(logs.map((log) => log.entityId));
+  const others = new Map<string | null, string>();
+  for (const log of logs) if (log.userAgent !== USER_AGENT) others.set(log.entityId, log.userAgent ?? "a save with no user agent");
   for (const step of revising) {
-    if (!step.before || newest.get(step.before.id)?.userAgent !== USER_AGENT) step.outcome = "SKIPPED";
+    const id = step.before?.id ?? null;
+    const other = others.get(id);
+    if (id === null || !audited.has(id)) {
+      step.outcome = "SKIPPED";
+      step.kept = "it has no audit entry";
+    } else if (other !== undefined) {
+      step.outcome = "SKIPPED";
+      step.kept = `it was also saved by ${other.slice(0, 80)}`;
+    }
   }
 }
 
@@ -9647,6 +9658,8 @@ function printSteps(steps: readonly Step[]): void {
       console.log(
         `  ${step.locale} ${APPLY ? "REVISED     " : "WOULD REVISE"} ${where}: holds this script's earlier wording, which REVISIONS corrects\n    -> ${shown}`
       );
+    } else if (step.outcome === "SKIPPED" && step.kept) {
+      console.log(`  ${step.locale} SKIPPED   ${where}: holds this script's earlier wording, but ${step.kept}; left alone`);
     } else if (step.outcome === "SKIPPED") {
       console.log(`  ${step.locale} SKIPPED   ${where}: a different translation is already stored (edited in the studio); left alone`);
     } else if (step.outcome === "MISSING") {
