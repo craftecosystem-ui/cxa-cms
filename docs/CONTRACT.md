@@ -275,12 +275,21 @@ the footer band's thread, once it is 60% in view (`GoldSheen` sets `data-sheen`;
 `components/site/ds/design-system.css` runs it). It plays again only after the element has left the
 screen, never on a timer, and never under either reduced-motion switch.
 
-**The reading ring** is CSS too. `ScrollRing` (`components/site/ScrollRing.tsx`) sits in the header
-pill beside `NavigationRing` and, once a frame while the page scrolls, sets `--cxa-scroll-angle` from
-how far the page has been read; a conic gradient in `app/globals.css` draws gold along the pill's edge
-from the top centre, at an even pace along the edge, and closes it at the end of the page. It is hidden
-at the top of the page and while the navigation ring is running, and it mirrors on right-to-left pages.
-Under either reduced-motion switch it follows the scroll without easing.
+**The header rings** are SVG. `NavigationRing` and `ScrollRing` (`components/site/`) sit in the header
+pill and draw on one outline of it, a two-pixel stroke from `components/site/pillRing.tsx`, so the
+band is the same width on every side at any display scale; a CSS mask on a border box is not, at a
+fractional device pixel ratio. The colours are thin wedges from the pill's centre, seen through that
+stroke. The navigation ring spins a 120 degree gold streak while a page loads, then closes the ring
+and fades. The reading ring reveals a gradient from gold through bright gold to purple along the
+outline, from the top centre, as far as the page has been read (`stroke-dasharray` on the mask's
+outline, `pathLength` 1); it is hidden at the top of the page and while the navigation ring runs, and
+it mirrors on right-to-left pages. Under either reduced-motion switch the streak does not spin: a
+loading page shows the whole ring, and the reading ring follows the scroll without easing.
+
+**Wheel scrolling inside panels.** Lenis smooths the page, with `allowNestedScroll` on, so a list or
+panel that scrolls takes the wheel itself. The accessibility card also keeps the wheel from reaching
+the page: over the language list it scrolls the list, elsewhere it scrolls the card, and at either
+end it stops.
 
 **Reduced motion, in JS.** `useReducedMotionPreference()` unions framer's `useReducedMotion()` (the
 OS half) with the `data-reduced-motion` attribute (the in-app half), watching it with a
