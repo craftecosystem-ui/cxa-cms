@@ -764,6 +764,14 @@ job changes the subject, and the role then refuses it.
       `MISSING` lines through before `--apply`: each is a string of a language whose tables are still
       being written, or English that changed after the tables were (an edit since, or a step above that
       has not run). Only the second kind needs action.
+  16. `npx tsx scripts/content-2026-12-26-home-showcases.ts`: the two home page blocks that showed an
+      empty box. *What is on* lists events still to come only, and production has none, so it said "No
+      upcoming events at the moment"; it now lists every event (`when: "all"`), still to come first, and
+      the latest workshops while nothing is on. *Working with* shows partner records, and production has
+      none (the Office of the Development Commissioner (Handicrafts) is in the footer instead), so it said
+      "No partners to show yet"; it is hidden while no partner is shown, and an editor shows it again in
+      the studio once partners are added. It writes no English, so it needs no translation, and one audit
+      entry per block. On production as released, the preview reads `records: {"changed":2}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
