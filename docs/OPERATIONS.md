@@ -780,11 +780,19 @@ job changes the subject, and the role then refuses it.
       so a language whose tables are not yet complete keeps those words in English, counted `MISSING`
       and listed block by block in its closing line. Each language is written as it completes, by a
       later release of the same script run again here: it adds only what is new and counts the rest
-      `done`. The preview ends with `strings: {…}`, the outcomes in every language, then
-      `of which text blocks: {…}`, the paragraphs of the pages' text blocks among them. Read the
+      `done`. The preview prints `strings: {…}`, the outcomes in Hindi and Bengali, then
+      `of which text blocks: {…}`, the paragraphs of the pages' text blocks among them, and closes each
+      language with one line counting what it adds, revises, has done, skips and misses. Read the
       `MISSING` lines through before `--apply`: each is a string of a language whose tables are still
       being written, or English that changed after the tables were (an edit since, or a step above that
-      has not run). Only the second kind needs action.
+      has not run). Only the second kind needs action. It is the one step that rewrites a stored
+      translation: one that holds, word for word, a wording an earlier run of it wrote and its
+      `REVISIONS` list has since corrected is `REVISE`d, with an UPDATE audit entry, but only while
+      every audit entry of the row is the script's own and the row is still as the run read it. Any
+      other difference, a studio save back to the earlier words included, is `SKIPPED` and left alone;
+      a row that holds the earlier words and is still left alone says why on its `SKIPPED` line.
+      `--needed <file>` runs the preview and also writes to `<file>` every English string no table
+      holds, with where each shows, for the translators.
   16. `npx tsx scripts/content-2026-12-26-home-showcases.ts`: the two home page blocks that showed an
       empty box. *What is on* lists events still to come only, and production has none, so it said "No
       upcoming events at the moment"; it now lists every event (`when: "all"`), still to come first, and
@@ -807,8 +815,8 @@ job changes the subject, and the role then refuses it.
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
    (`records: {…}`, or `strings: {…}` for the translations), so a second run, or an `--apply` after an
    interrupted one, writes nothing it already wrote. A record edited since a script was written is
-   reported (`SKIPPED`, counted as `conflict`) and left alone. A script added to this list must behave
-   the same way.
+   reported (`SKIPPED`, counted as `conflict`) and left alone; step 15's `REVISE` rewrites only its own
+   earlier words, never an edit. A script added to this list must behave the same way.
 
 The site stays up and unchanged the whole time before step 2. The previous release runs on Prisma 7,
 which never reads the `prisma` schema and selects the columns it knows by name, so `crafts.family` is
