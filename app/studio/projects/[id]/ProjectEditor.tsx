@@ -924,7 +924,7 @@ export function ProjectEditor({
 
       <FormSection
         title="Cover picture and placement"
-        description="The cover is the picture at the top of the project's page and the one used when the page is shared."
+        description="The cover is the picture at the top of the project's page, on the project's cards across the site, the home page's included, and the one used when the page is shared."
       >
         <FieldBlock
           label="Cover picture"

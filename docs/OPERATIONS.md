@@ -850,6 +850,17 @@ job changes the subject, and the role then refuses it.
       learning platform* once step 19 has published *Immersive Episteme* with him on it. Until then
       the move is counted as `waits`, and nothing else waits on it. It writes no English. Before step
       19 has run, the preview reads `records: {"changed":2,"waits":1}`; after it, `{"changed":3}`.
+  22. `npx tsx scripts/content-2026-12-26-home-projects.ts`: the home page's *Work in progress* block
+      shows Kala Vigyan, Field Repository and Design Repository, in that order, as the owner set on 26
+      December 2026. It turns the block from "The most recent" (`mode: "latest"`) to "Exactly these, in
+      this order" (`mode: "manual"`) with the three projects' ids, found by slug, and keeps its limit
+      of 3. The preview lists the three with the cover each card shows. A project that is not
+      published stops it, since a hand-picked block leaves such a project out (`missing`); a block
+      edited since, anything but `latest` with nothing chosen, is reported and left alone. It writes no
+      English and one audit entry. From then on an editor changes which projects show, and their
+      order, on the home page's *Current projects* block in *Pages*, and a card's picture is the
+      project's cover, set on the project's screen under *Cover picture and placement*. On production
+      as released, the preview reads `records: {"changed":1}`; a second run is `records: {"done":1}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally

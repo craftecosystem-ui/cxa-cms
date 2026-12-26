@@ -805,6 +805,11 @@ export function ProjectShowcaseForm({
           }
         />
       </Field>
+
+      <HelpText>
+        Each card shows the project&rsquo;s cover picture. Change it, or how it is framed on each screen,
+        on the project&rsquo;s own screen under Cover picture and placement.
+      </HelpText>
     </ShowcaseFields>
   );
 }
