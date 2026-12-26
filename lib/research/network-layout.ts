@@ -8,7 +8,7 @@ export interface NetworkPoint {
 export interface NetworkLayoutInput {
   areas: readonly { id: string }[];
   projects: readonly { id: string; areaId: string }[];
-  people: readonly { id: string; projectIds: readonly string[] }[];
+  people: readonly { id: string; projectIds: readonly string[]; areaIds?: readonly string[] }[];
   team: readonly { id: string }[];
 }
 
@@ -49,6 +49,12 @@ export interface NetworkThread {
   d: string;
 }
 
+export interface NetworkLink {
+  personId: string;
+  areaId: string;
+  d: string;
+}
+
 export interface NetworkSpoke {
   projectId: string;
   areaId: string;
@@ -73,6 +79,7 @@ export interface NetworkLayout {
   rings: { areaId: string; d: string }[];
   spokes: NetworkSpoke[];
   threads: NetworkThread[];
+  links: NetworkLink[];
   minGap: number;
 }
 
@@ -317,6 +324,7 @@ export function layoutNetwork(given: NetworkLayoutInput, name: NetworkLayoutName
   });
 
   const zoneOf = new Map<string, number[]>();
+  const directOf = new Map<string, number[]>();
   for (const person of input.people) {
     const zone = new Set<number>();
     for (const projectId of person.projectIds) {
@@ -324,7 +332,13 @@ export function layoutNetwork(given: NetworkLayoutInput, name: NetworkLayoutName
       const index = areaId === undefined ? undefined : areaIndex.get(areaId);
       if (index !== undefined) zone.add(index);
     }
-    zoneOf.set(person.id, [...zone].sort((a, b) => a - b));
+    const direct = new Set<number>();
+    for (const areaId of person.areaIds ?? []) {
+      const index = areaIndex.get(areaId);
+      if (index !== undefined && !zone.has(index)) direct.add(index);
+    }
+    directOf.set(person.id, [...direct].sort((a, b) => a - b));
+    zoneOf.set(person.id, [...new Set([...zone, ...direct])].sort((a, b) => a - b));
   }
 
   const membersOf = new Map<string, string[]>();
@@ -450,24 +464,28 @@ export function layoutNetwork(given: NetworkLayoutInput, name: NetworkLayoutName
       (a, b) =>
         b.zone.length - a.zone.length ||
         b.person.projectIds.length - a.person.projectIds.length ||
+        (directOf.get(b.person.id)?.length ?? 0) - (directOf.get(a.person.id)?.length ?? 0) ||
         a.position - b.position
     );
 
   const taken = new Set<number>();
   const personPoint = new Map<string, NetworkPoint>();
   for (const { person, zone } of order) {
-    const beads = person.projectIds.map((id) => projectPoint.get(id)).filter((point): point is NetworkPoint => Boolean(point));
+    const beads = [
+      ...person.projectIds.map((id) => projectPoint.get(id)).filter((point): point is NetworkPoint => Boolean(point)),
+      ...(directOf.get(person.id) ?? []).map((index) => centers[index]!)
+    ];
     const centroid = beads.reduce((sum, point) => ({ x: sum.x + point.x / beads.length, y: sum.y + point.y / beads.length }), {
       x: 0,
       y: 0
     });
     let target = centroid;
     if (zone.length === 1) {
-      const centre = centers[zone[0]!]!;
-      const dx = centroid.x - centre.x;
-      const dy = centroid.y - centre.y;
-      const length = Math.hypot(dx, dy) || 1;
-      target = { x: centre.x + (dx / length) * (keep + slot * 0.3), y: centre.y + (dy / length) * (keep + slot * 0.3) };
+      const index = zone[0]!;
+      const centre = centers[index]!;
+      const length = Math.hypot(centroid.x - centre.x, centroid.y - centre.y);
+      const angle = length < 1 ? outward[index]! : Math.atan2(centroid.y - centre.y, centroid.x - centre.x);
+      target = { x: centre.x + Math.cos(angle) * (keep + slot * 0.3), y: centre.y + Math.sin(angle) * (keep + slot * 0.3) };
     }
     const others = allAreas.filter((index) => !zone.includes(index));
     let best = -1;
@@ -733,6 +751,45 @@ export function layoutNetwork(given: NetworkLayoutInput, name: NetworkLayoutName
     }
   }
 
+  const links: NetworkLink[] = [];
+  const clearOfBeads = (area: PlacedArea, wanted: number): number => {
+    const own = projects.filter((project) => project.areaId === area.id).map((project) => Math.atan2(project.y - area.y, project.x - area.x));
+    const room = (bead * 2 + 8) / beadRing;
+    const free = (angle: number) => own.every((taken) => Math.abs(wrap(angle - taken + Math.PI) - Math.PI) >= room);
+    if (free(wanted)) return wanted;
+    for (let step = 1; step <= 24; step += 1) {
+      for (const sign of [1, -1]) {
+        const angle = wanted + sign * step * (room / 3);
+        if (free(angle)) return angle;
+      }
+    }
+    return wanted;
+  };
+  for (const person of input.people) {
+    const from = people.find((entry) => entry.id === person.id);
+    if (!from) continue;
+    for (const index of directOf.get(person.id) ?? []) {
+      const area = areas[index]!;
+      const angle = clearOfBeads(area, Math.atan2(from.y - area.y, from.x - area.x));
+      const to = { x: area.x + Math.cos(angle) * beadRing, y: area.y + Math.sin(angle) * beadRing };
+      const candidates = BENDS.map((amount) => bowRoute(from, to, area, amount));
+      if (spec.gutter > 0 && Math.abs(to.y - from.y) > slot * 3) {
+        candidates.push(gutterRoute(from, to, margin + spec.gutter / 2, slot));
+        candidates.push(gutterRoute(from, to, width - margin - spec.gutter / 2, slot));
+      }
+      let best = candidates[0]!;
+      let bestCost = routeCost(best, person.id, to);
+      for (const candidate of candidates.slice(1)) {
+        const cost = routeCost(candidate, person.id, to);
+        if (cost < bestCost) {
+          best = candidate;
+          bestCost = cost;
+        }
+      }
+      links.push({ personId: person.id, areaId: area.id, d: best.d });
+    }
+  }
+
   const spokes: NetworkSpoke[] = projects.map((project) => {
     const area = areaById.get(project.areaId)!;
     const angle = Math.atan2(project.y - area.y, project.x - area.x);
@@ -774,6 +831,7 @@ export function layoutNetwork(given: NetworkLayoutInput, name: NetworkLayoutName
     rings,
     spokes,
     threads,
+    links,
     minGap: Number.isFinite(minGap) ? round(minGap) : face
   };
 }
@@ -784,11 +842,12 @@ export function readingOrder(
   rtl: boolean
 ): string[] {
   const band = layout.face * 1.2;
+  const shown = (x: number) => (rtl ? layout.width - x : x);
   const entries = [
-    ...layout.areas.map((area) => ({ key: keys.area(area.id), x: area.x, y: area.y })),
-    ...layout.projects.map((project) => ({ key: keys.project(project.id), x: project.x, y: project.y })),
-    ...layout.people.map((person) => ({ key: keys.person(person.id), x: person.x, y: person.y })),
-    ...layout.team.map((person) => ({ key: keys.person(person.id), x: person.x, y: person.y }))
+    ...layout.areas.map((area) => ({ key: keys.area(area.id), x: shown(area.x), y: area.y })),
+    ...layout.projects.map((project) => ({ key: keys.project(project.id), x: shown(project.x), y: project.y })),
+    ...layout.people.map((person) => ({ key: keys.person(person.id), x: shown(person.x), y: person.y })),
+    ...layout.team.map((person) => ({ key: keys.person(person.id), x: shown(person.x), y: person.y }))
   ];
   return entries
     .sort((a, b) => {

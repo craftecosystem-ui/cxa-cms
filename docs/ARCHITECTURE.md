@@ -1219,7 +1219,9 @@ so every physical left and right follows `dir` —
 In a left-to-right page every rewrite computes to what was written, so English renders exactly as
 before; only its stylesheet's bytes differ. A `dir="ltr"` island inside an RTL page resets the three
 properties for itself. A rule that must stay physical carries `--rtl-mirror: none` (the plugin removes
-it): `.cxa-crop` places a crop measured from the photograph's left edge. CSS from `node_modules`
+it): `.cxa-crop` places a crop measured from the photograph's left edge, and the Research page's
+people-and-projects drawing (`network.css`) places every face, bead, medallion and title at an x the
+server has already mirrored, to match its threads, which the SVG mirrors with a transform. CSS from `node_modules`
 (maplibre) is not touched. The scroll-lock gutter mirrors with everything else, on the expectation that
 the browser draws an RTL document's scrollbar on the left (not checked in a browser; an engine that
 keeps it on the right puts the gutter on the wrong side while an overlay is open). The two embroidered

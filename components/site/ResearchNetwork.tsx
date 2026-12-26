@@ -79,6 +79,7 @@ export async function ResearchNetwork() {
   };
   const label = said("research.network.label", text.label);
   const listLabel = said("research.network.listLabel", text.listLabel);
+  const intro = view.joined ? said("research.network.introAreas", text.introAreas) : said("research.network.intro", text.intro);
   const hasTeam = view.list.team.length > 0;
   const people = view.figure.nodes.filter((node) => node.kind === "person");
   const projects = view.figure.nodes.filter((node) => node.kind === "project");
@@ -100,8 +101,8 @@ export async function ResearchNetwork() {
           title={<span {...textProps(said("research.network.title", text.title))}>{text.title}</span>}
           titleId={TITLE_ID}
         >
-          <p className="ds-lead ds-measure" {...textProps(said("research.network.intro", text.intro))}>
-            {text.intro}
+          <p className="ds-lead ds-measure" {...textProps(intro)}>
+            {intro.text}
           </p>
         </SectionHead>
 
@@ -146,12 +147,25 @@ export async function ResearchNetwork() {
                     ) : null}
                   </li>
                 ))}
+                {area.people.map((person) => (
+                  <li key={person.href}>
+                    <a href={person.href} tabIndex={-1}>
+                      {person.name}
+                    </a>
+                    {person.detail ? (
+                      <>
+                        {text.separator}
+                        <span {...textProps(person.detail)}>{person.detail.text}</span>
+                      </>
+                    ) : null}
+                  </li>
+                ))}
               </ul>
             </li>
           ))}
           {hasTeam ? (
             <li>
-              <span {...textProps(said("research.network.ringLabel", text.ringLabel))}>{text.ringLabel}</span>
+              <span {...textProps(view.ringLabel)}>{view.ringLabel.text}</span>
               <ul>
                 {view.list.team.map((person) => (
                   <li key={person.href}>

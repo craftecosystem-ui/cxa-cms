@@ -66,6 +66,7 @@
     left: var(--xw);
     top: var(--yw);
     translate: -50% -50%;
+    --rtl-mirror: none;
   }
 
   .rn-ring-line {
@@ -94,6 +95,11 @@
     stroke-width: 1.15;
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
+  }
+
+  .rn-thread.is-join {
+    stroke-width: 0.9;
+    stroke-dasharray: 2 3;
   }
 
   .rn-flowline {
@@ -128,6 +134,7 @@
   }
 
   .rn-alabel {
+    --rtl-mirror: none;
     width: calc(var(--rn-label) / var(--rn-w) * 100%);
     translate: -50% var(--tyw);
     display: flex;
@@ -236,6 +243,7 @@
     height: var(--ch-wide);
     left: var(--cx-wide);
     top: var(--cy-wide);
+    --rtl-mirror: none;
   }
 
   .rn-crop img {
@@ -285,6 +293,7 @@
   .rn-card {
     position: absolute;
     z-index: 8;
+    scroll-margin-top: calc(var(--nav-clearance) + 4px);
     width: min(288px, calc(100% - 16px));
     padding: 16px 18px;
     border-radius: 18px;
@@ -556,12 +565,14 @@
     }
 
     .rn-n {
+      --rtl-mirror: none;
       left: var(--xm);
       top: var(--ym);
     }
 
     .rn-alabel {
       translate: -50% var(--tym);
+      --rtl-mirror: none;
     }
 
     .rn-crop {
@@ -569,6 +580,7 @@
       height: var(--ch-wide);
       left: var(--cx-wide);
       top: var(--cy-wide);
+      --rtl-mirror: none;
     }
   }
 
@@ -597,12 +609,14 @@
     }
 
     .rn-n {
+      --rtl-mirror: none;
       left: var(--xt);
       top: var(--yt);
     }
 
     .rn-alabel {
       translate: -50% var(--tyt);
+      --rtl-mirror: none;
     }
 
     .rn-crop {
@@ -610,6 +624,7 @@
       height: var(--ch-tall);
       left: var(--cx-tall);
       top: var(--cy-tall);
+      --rtl-mirror: none;
     }
 
     .rn-card {

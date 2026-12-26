@@ -47,9 +47,12 @@ export const en = {
     title: "Who works on what",
     intro:
       "Every face is a member of the Centre, threaded to each project they work on. Faces between two areas work in both, and the faculty and Centre team ring the whole.",
+    introAreas:
+      "Every face is a member of the Centre, threaded to each project or area they work in. Faces between areas work across them, and the rest of the Centre team rings the whole.",
     label: "The research areas, their projects and the people who work on them",
     listLabel: "The same drawing, as a list",
     ringLabel: "Faculty and Centre team",
+    ringLabelTeam: "Centre team",
     legendFaculty: "Faculty",
     legendScholars: "Researchers, scholars and staff",
     legendProject: "Project",
