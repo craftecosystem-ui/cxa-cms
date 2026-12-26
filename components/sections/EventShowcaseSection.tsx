@@ -12,7 +12,9 @@
  * the one place that changes.
  *
  * The dates are also formatted on the SERVER. These pages are prerendered, so there is no hydration
- * mismatch to guard against, and a date computed in the browser would silently differ per reader.
+ * mismatch to guard against, and a date computed in the browser would silently differ per reader. The one
+ * exception is today's date in the boundary line: a cached page can be a day old when it is served, so
+ * `EventBoundaryDate` writes it again in the browser, in the Centre's zone, when the day has turned.
  *
  * THE BOUNDARY IS STATED IN WORDS, not implied by two lists. "Upcoming" with no date beside it makes
  * a reader work out for themselves whether an event happening today is in the list.
@@ -47,7 +49,7 @@ import { pickShowcase, type EventRow, type ResolvedSectionData } from "@/lib/sec
 import type { EventShowcaseSectionData } from "@/lib/sections/schema";
 import { cn, truncateWords } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-href";
-import { boundaryFormat } from "./event-boundary";
+import { boundaryDay, boundaryFormat } from "./event-boundary";
 import { EventBoundaryDate } from "./EventBoundaryDate";
 
 export interface EventShowcaseSectionProps {
@@ -329,12 +331,13 @@ export async function EventShowcaseSection({
   const titleLevel: 3 | 4 = 4;
 
   const boundary = boundaryFormat(locale, CENTRE_TIME_ZONE).format(now);
+  const boundaryOn = boundaryDay(now, CENTRE_TIME_ZONE);
   // Derived from WHAT IS ACTUALLY ON SCREEN rather than from `when`. A hand-curated block set to
   // "upcoming" can legitimately contain an event that has since passed, and a line reading "still to
   // come" above a finished seminar is the block contradicting itself.
   const boundaryKey = bothGroups ? "eventsSplit" : past.length > 0 ? "eventsBefore" : "eventsFrom";
   const boundaryLine = fillNodes(text[boundaryKey], {
-    date: <EventBoundaryDate locale={locale} timeZone={CENTRE_TIME_ZONE} rendered={boundary} />
+    date: <EventBoundaryDate locale={locale} timeZone={CENTRE_TIME_ZONE} rendered={boundary} renderedDay={boundaryOn} />
   });
   const boundaryLang = englishFallback(locale, `shared.blocks.${boundaryKey}`);
 
