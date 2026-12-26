@@ -119,6 +119,9 @@
     "mysql2": "^3.27.0",
     "@prisma/config": {
       "effect": "^3.22.6"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.2.1"
     }
   },
   "allowScripts": {
