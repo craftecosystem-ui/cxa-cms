@@ -35,11 +35,11 @@ const CARD_NAMES = 3;
 
 const SENIOR: ReadonlySet<PersonKind> = new Set<PersonKind>(["FACULTY", "SCIENTIST"]);
 const OFF_RING: ReadonlySet<PersonKind> = new Set<PersonKind>(["DC_HANDICRAFTS", "ALUMNUS"]);
-const MOTIFS: readonly AreaMotifKind[] = ["kolam", "weave", "charkha"];
+const MOTIFS: readonly AreaMotifKind[] = ["book", "lab", "workshop"];
 const MOTIF_BY_SLUG: Record<string, AreaMotifKind> = {
-  "craft-process-and-traditional-knowledge-documentation": "kolam",
-  "science-and-technology-behind-craft": "weave",
-  "toolkit-research-assessment-and-augmentation": "charkha"
+  "craft-process-and-traditional-knowledge-documentation": "book",
+  "science-and-technology-behind-craft": "lab",
+  "toolkit-research-assessment-and-augmentation": "workshop"
 };
 const MODES: readonly NetworkLayoutName[] = ["wide", "mid", "tall"];
 

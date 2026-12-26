@@ -433,7 +433,8 @@
     stroke-dasharray: 0.55 0.45;
   }
 
-  .rm-turn {
+  .rm-turn,
+  .rm-wheel {
     transform-box: view-box;
     transform-origin: 0 0;
   }
@@ -441,12 +442,12 @@
   .rm-line {
     fill: none;
     stroke: var(--ds-act);
-    stroke-width: 2.2;
+    stroke-width: 1.5;
     stroke-linejoin: round;
   }
 
   .rm-line.is-thin {
-    stroke-width: 1.4;
+    stroke-width: 1;
     stroke: var(--gold-500);
   }
 
@@ -454,7 +455,7 @@
     display: none;
     fill: none;
     stroke: var(--gold-500);
-    stroke-width: 2.6;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-dasharray: 7 93;
   }
@@ -463,14 +464,158 @@
     fill: var(--gold-500);
   }
 
+  .rm-star,
+  .rm-drop {
+    fill: var(--gold-500);
+  }
+
+  .rm-dot.is-soft {
+    fill: var(--ds-gold);
+  }
+
   .rm-pulli {
     fill: var(--ds-lav);
   }
 
-  .rm-tick {
+  .rm-atom {
+    fill: var(--ds-act);
+  }
+
+  .rm-cover {
+    fill: color-mix(in oklab, var(--ds-act) 14%, var(--ds-card));
+    stroke: var(--ds-act);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+  }
+
+  .rm-page {
+    fill: color-mix(in oklab, var(--gold-200) 45%, var(--ds-card));
+    stroke: var(--ds-act);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .rm-page-edge {
+    fill: none;
+    stroke: var(--gold-500);
+    stroke-width: 1.3;
+  }
+
+  .rm-spine {
+    fill: none;
+    stroke: var(--ds-act);
+    stroke-width: 1.4;
+  }
+
+  .rm-ribbon {
+    fill: var(--gold-500);
+  }
+
+  .rm-heading {
+    fill: none;
+    stroke: var(--ds-act);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .rm-script {
+    fill: none;
+    stroke: var(--ds-act);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .rm-script.is-gold {
+    stroke: var(--gold-500);
+    stroke-width: 1.6;
+  }
+
+  .rm-dial {
     fill: none;
     stroke: var(--ds-lav);
-    stroke-width: 1.4;
+    stroke-width: 1;
+  }
+
+  .rm-orbit {
+    fill: none;
+    stroke: color-mix(in oklab, var(--ds-lav) 75%, var(--ds-act));
+    stroke-width: 1.2;
+  }
+
+  .rm-bond {
+    fill: none;
+    stroke: var(--gold-500);
+    stroke-width: 1.9;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .rm-bond.is-thin {
+    stroke-width: 1.3;
+  }
+
+  .rm-glass {
+    fill: none;
+    stroke: var(--ds-act);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .rm-glass.is-rim {
+    stroke-width: 3;
+  }
+
+  .rm-glass-fill {
+    fill: color-mix(in oklab, var(--ds-lilac) 35%, var(--ds-card));
+  }
+
+  .rm-liquid {
+    fill: color-mix(in oklab, var(--ds-act) 62%, var(--ds-lilac));
+  }
+
+  .rm-bubble {
+    fill: var(--ds-card);
+    opacity: 0.85;
+  }
+
+  .rm-marks {
+    fill: none;
+    stroke: var(--ds-card);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    opacity: 0.9;
+  }
+
+  .rm-bulb {
+    fill: var(--ds-act);
+    stroke: color-mix(in oklab, var(--ds-act) 70%, black);
+    stroke-width: 1;
+  }
+
+  .rm-thread {
+    fill: none;
+    stroke: color-mix(in oklab, var(--ds-lav) 50%, var(--ds-act) 50%);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .rm-lens-glass {
+    fill: var(--ds-card);
+  }
+
+  .rm-glint {
+    fill: none;
+    stroke: var(--ds-lav);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .rm-handle {
+    fill: none;
+    stroke: var(--gold-500);
+    stroke-width: 9;
     stroke-linecap: round;
   }
 
@@ -494,16 +639,11 @@
     opacity: 0.85;
   }
 
-  .rm-lens {
-    fill: none;
-    stroke: var(--ds-act);
+  .rm-gear {
+    fill: color-mix(in oklab, var(--ds-lilac) 70%, var(--ds-card));
+    stroke: color-mix(in oklab, var(--ds-lav) 50%, var(--ds-act) 50%);
     stroke-width: 1.6;
-    opacity: 0.55;
-  }
-
-  .rm-wheel {
-    transform-box: view-box;
-    transform-origin: 0 0;
+    stroke-linejoin: round;
   }
 
   .rm-rim {
@@ -537,12 +677,77 @@
     stroke-width: 0.8;
   }
 
+  .rm-hub {
+    fill: var(--ds-card);
+    stroke: var(--gold-500);
+    stroke-width: 1.4;
+  }
+
+  .rm-wood {
+    fill: var(--gold-200);
+    stroke: var(--gold-500);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+
+  .rm-wood.is-head {
+    fill: var(--ds-gold);
+  }
+
+  .rm-grain {
+    fill: none;
+    stroke: color-mix(in oklab, var(--gold-500) 55%, var(--gold-200));
+    stroke-width: 0.9;
+    stroke-linecap: round;
+  }
+
+  .rm-band {
+    fill: none;
+    stroke: var(--gold-600);
+    stroke-width: 1.2;
+  }
+
+  .rm-band.is-thick {
+    stroke-width: 2.4;
+  }
+
+  .rm-band.is-collar {
+    stroke-width: 10;
+  }
+
+  .rm-steel {
+    fill: var(--ds-lilac);
+    stroke: var(--ds-act);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  .rm-steel.is-dark {
+    fill: var(--ds-act);
+  }
+
   :root[data-theme="dark"] .rm-weft-band {
     fill: color-mix(in oklab, var(--ds-gold) 45%, transparent);
   }
 
   :root[data-theme="dark"] .rm-warp-band {
     fill: color-mix(in oklab, var(--ds-lav) 40%, transparent);
+  }
+
+  :root[data-theme="dark"] .rm-page {
+    fill: color-mix(in oklab, var(--gold-200) 16%, var(--ds-card));
+  }
+
+  :root[data-theme="dark"] .rm-cover {
+    fill: color-mix(in oklab, var(--ds-act) 18%, var(--ds-card));
+  }
+
+  :root[data-theme="dark"] .rm-gear {
+    fill: color-mix(in oklab, var(--ds-lav) 22%, var(--ds-card));
+  }
+
+  :root[data-theme="dark"] .rm-glass-fill {
+    fill: color-mix(in oklab, var(--ds-lav) 12%, var(--ds-card));
   }
 
   @container rnet (max-width: 999px) {
