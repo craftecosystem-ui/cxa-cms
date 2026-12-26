@@ -30,6 +30,7 @@ import { ArrowRight, CalendarDays, ExternalLink, Globe, MapPin, Video, type Luci
 
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { fillNodes } from "@/components/site/text-nodes";
 import { CardGrid } from "@/components/site/CardGrid";
 import { EntityCard } from "@/components/site/EntityCard";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
@@ -46,6 +47,8 @@ import { pickShowcase, type EventRow, type ResolvedSectionData } from "@/lib/sec
 import type { EventShowcaseSectionData } from "@/lib/sections/schema";
 import { cn, truncateWords } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-href";
+import { boundaryFormat } from "./event-boundary";
+import { EventBoundaryDate } from "./EventBoundaryDate";
 
 export interface EventShowcaseSectionProps {
   /** The block's language: the page's when the block is translated, English otherwise. */
@@ -91,12 +94,6 @@ const FMT_ZONE = new Intl.DateTimeFormat("en-GB", {
   timeZone: CENTRE_TIME_ZONE,
   timeZoneName: "short"
 });
-const FMT_BOUNDARY = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: CENTRE_TIME_ZONE
-});
 
 /** "IST" — pulled out of a formatted string because `Intl` has no way to ask for the name alone. */
 function zoneAbbreviation(date: Date): string {
@@ -129,7 +126,6 @@ interface Formats {
   year: DateFormat;
   long: DateFormat;
   longNoYear: DateFormat;
-  date: DateFormat;
   time: DateFormat;
 }
 
@@ -139,7 +135,6 @@ const ENGLISH_FORMATS: Formats = {
   year: FMT_YEAR,
   long: FMT_LONG,
   longNoYear: FMT_LONG_NO_YEAR,
-  date: FMT_BOUNDARY,
   time: FMT_TIME
 };
 
@@ -153,7 +148,6 @@ function formatsFor(locale: Locale): Formats {
     year: dateFormat(locale, { year: "numeric", ...zone }),
     long: dateFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", ...zone }),
     longNoYear: dateFormat(locale, { day: "numeric", month: "long", ...zone }),
-    date: dateFormat(locale, { day: "numeric", month: "long", year: "numeric", ...zone }),
     time: dateFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...zone })
   };
 }
@@ -286,6 +280,10 @@ export async function EventShowcaseSection({
     total: givenTotal,
     droppedIds: givenDropped
   });
+  // A block of events still to come has nothing to say while none is, so it is not drawn at all and
+  // returns by itself once one is published. "All" lists what is still to come first, under its own
+  // heading, and falls back to what has happened.
+  if (data.when === "upcoming" && englishRows.length === 0) return null;
   const translated = await translateRecords(locale, englishRows, RECORD_FIELDS.event);
   const rows: ShownEvent[] = englishRows.map((english, index) => {
     const row = translated[index];
@@ -330,12 +328,14 @@ export async function EventShowcaseSection({
    */
   const titleLevel: 3 | 4 = 4;
 
-  const boundary = formats.date.format(now);
+  const boundary = boundaryFormat(locale, CENTRE_TIME_ZONE).format(now);
   // Derived from WHAT IS ACTUALLY ON SCREEN rather than from `when`. A hand-curated block set to
   // "upcoming" can legitimately contain an event that has since passed, and a line reading "still to
   // come" above a finished seminar is the block contradicting itself.
   const boundaryKey = bothGroups ? "eventsSplit" : past.length > 0 ? "eventsBefore" : "eventsFrom";
-  const boundaryLine = fill(text[boundaryKey], { date: boundary });
+  const boundaryLine = fillNodes(text[boundaryKey], {
+    date: <EventBoundaryDate locale={locale} timeZone={CENTRE_TIME_ZONE} rendered={boundary} />
+  });
   const boundaryLang = englishFallback(locale, `shared.blocks.${boundaryKey}`);
 
   const empty = {
