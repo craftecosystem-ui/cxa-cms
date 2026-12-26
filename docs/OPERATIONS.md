@@ -875,6 +875,19 @@ job changes the subject, and the role then refuses it.
       renumbers 10 articles, 2 of which change place, and reads `records: {"changed":1}`; this is worked
       out from those rows, since the column does not exist until the release does. A second run is
       `records: {"done":1}`.
+  24. `npx tsx scripts/content-2026-12-27-workshop-report-dates.ts`: the publication month of the
+      first two Toolkit Workshop reports, so the Second's report sits above the First's on
+      *Publications* and on the *Toolkit Workshops* project page, as the owner asked on 27 December
+      2026. Both had a year and no month, so within 2026 they fell back to their titles. Each month is
+      read from the start of the workshop the report covers, in the Centre's zone: *The First Craft
+      Toolkit Workshop on Wood Carving Traditions of India* began on 25 March 2026 and *Bamboo & Cane
+      Craft and Hand Block Printing* on 17 June 2026. The year is compulsory and both already carry
+      2026; a year that differs from its workshop's is reported and left alone, as is a month set
+      since. The release also makes *Publications* and a person's page order by month within a year,
+      as the project page and a publications block already did; the two other 2026 publications have
+      no month, so they now follow the two reports. It writes one audit entry per report, no English
+      and no search document, since the search summary carries only the year. On production as
+      released, the preview reads `records: {"changed":2}`; a second run is `records: {"done":2}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally

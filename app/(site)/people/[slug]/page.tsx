@@ -450,10 +450,11 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
   ] = await Promise.all([
     getSettingCached("branding"),
     authored
-      // Newest first, with a TOTAL order: `id` last so two papers from the same year with the same
-      // title cannot swap places between requests.
+      // Newest first, by year and then month as on /publications, with a TOTAL order: `id` last so two
+      // papers from the same date with the same title cannot swap places between requests.
       .orderBy([
         (publication) => publication.year.desc(),
+        (publication) => publication.month.desc({ nulls: "last" }),
         (publication) => publication.title.asc(),
         (publication) => publication.id.asc()
       ])
