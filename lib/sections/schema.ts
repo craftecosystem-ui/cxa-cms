@@ -824,7 +824,7 @@ export const featureGridSectionSchema = z.object({
   items: z
     .array(
       z.object({
-        icon: iconName("The icon shown above the title. Optional."),
+        icon: iconName("The picture beside the title. Hammer, Handshake, Microscope, PenTool, GraduationCap and Landmark draw the Centre's audience emblems; any other icon is drawn as itself. Optional."),
         title: text(80, "The card's title."),
         body: text(280, "What this card says. Two or three lines reads best."),
         href: link("Where the card goes when clicked. Leave it empty for a card that is not a link.")

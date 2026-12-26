@@ -81,7 +81,7 @@
   .ds-fcard-art {
     position: relative;
     grid-area: art;
-    align-self: center;
+    align-self: start;
     width: var(--fcard-art);
     aspect-ratio: 1;
     pointer-events: none;
@@ -196,10 +196,6 @@
     translate: 4px 0;
   }
 
-  [dir="rtl"] .ds-fcard-go svg {
-    scale: -1 1;
-  }
-
   [dir="rtl"] .ds-fcard:hover .ds-fcard-go svg {
     translate: -4px 0;
   }
@@ -232,38 +228,29 @@
     background: color-mix(in oklab, var(--gold-300) 45%, transparent);
   }
 
-  /* Too narrow to hold the picture and a readable line beside it: the heading stays beside a smaller
-     picture and the line runs the card's full width under both. */
+  /* Too narrow to hold the picture and a readable line beside it (four across, or three at 1024 px):
+     the card stacks, picture first, and every part keeps the card's full width. */
   @container (max-width: 299.98px) {
     .ds-fcard {
-      grid-template-rows: auto auto 1fr auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto 1fr auto;
       grid-template-areas:
-        "art title"
-        "sum sum"
-        ". ."
-        "foot foot";
-      column-gap: 14px;
-      padding: 20px 20px 18px;
+        "art"
+        "title"
+        "sum"
+        "."
+        "foot";
+      padding: 22px 22px 20px;
     }
 
     .ds-fcard-art {
-      width: min(var(--fcard-art), 64px);
+      width: min(var(--fcard-art), 68px);
+      margin-bottom: 16px;
     }
 
-    .ds-fcard-title {
-      align-self: center;
-    }
-
-    .ds-fcard-sum {
-      margin-top: 14px;
-    }
-
-    .ds-fcard-title.is-solo {
-      grid-row: 1;
-    }
-
+    .ds-fcard-title.is-solo,
     .ds-fcard-sum.is-solo {
-      grid-area: title;
+      grid-row: auto;
     }
   }
 
