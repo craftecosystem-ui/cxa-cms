@@ -759,16 +759,18 @@ job changes the subject, and the role then refuses it.
       so a language whose tables are not yet complete keeps those words in English, counted `MISSING`
       and listed block by block in its closing line. Each language is written as it completes, by a
       later release of the same script run again here: it adds only what is new and counts the rest
-      `done`. The preview ends with `strings: {…}`, the outcomes in every language, then
-      `of which text blocks: {…}`, the paragraphs of the pages' text blocks among them. Read the
+      `done`. The preview prints `strings: {…}`, the outcomes in Hindi and Bengali, then
+      `of which text blocks: {…}`, the paragraphs of the pages' text blocks among them, and closes each
+      language with one line counting what it adds, revises, has done, skips and misses. Read the
       `MISSING` lines through before `--apply`: each is a string of a language whose tables are still
       being written, or English that changed after the tables were (an edit since, or a step above that
-      has not run). Only the second kind needs action. It is the one script here that may rewrite a row:
-      a stored translation that holds, word for word, a wording an earlier run of it wrote and its
-      `REVISIONS` list has since corrected is `REVISE`d, with an UPDATE audit entry, and only while the
-      row is still as the run read it. Any other difference is a studio edit, `SKIPPED` and left alone.
-      `--needed <file>` runs the preview and also writes to `<file>` every English string the tables
-      lack, with where each shows, for the translators.
+      has not run). Only the second kind needs action. It is the one step that rewrites a stored
+      translation: one that holds, word for word, a wording an earlier run of it wrote and its
+      `REVISIONS` list has since corrected is `REVISE`d, with an UPDATE audit entry, but only while its
+      newest audit entry is the script's own and the row is still as the run read it. Any other
+      difference, a studio save back to the earlier words included, is `SKIPPED` and left alone.
+      `--needed <file>` runs the preview and also writes to `<file>` every English string no table
+      holds, with where each shows, for the translators.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally

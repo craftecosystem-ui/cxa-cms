@@ -16,8 +16,8 @@
  *   npx tsx scripts/translate-content-2026-12-24.ts            # preview: prints the plan, writes nothing
  *   npx tsx scripts/translate-content-2026-12-24.ts --apply    # writes the rows and their audit entries
  *   npx tsx scripts/translate-content-2026-12-24.ts --needed <file.json>
- *                                       # preview, and writes to <file.json> every English string the
- *                                       # tables lack, with where each shows; never with --apply
+ *                                       # preview, and writes to <file.json> every English string no
+ *                                       # table holds, with where each shows; never with --apply
  *
  * WE NEVER RUN THIS AGAINST PRODUCTION. It reads DATABASE_URL from the environment, and `.env` here is
  * the LOCAL database: run it there, or against a throwaway copy. Production is the owner's to write —
@@ -32,14 +32,15 @@
  * NOTHING EDITED IN THE STUDIO IS OVERWRITTEN. A translation already stored with the same words is DONE,
  * so a second run writes nothing; one stored with different words was edited in the studio and is
  * SKIPPED. The one exception is REVISIONS: a row that holds, word for word, a wording this script itself
- * wrote earlier and the tables have since corrected is REVISED to the correction. Only an exact match
- * with that earlier wording is rewritten, so a row edited in the studio since is still SKIPPED. Every row
- * written gets an audit entry (before: none or the earlier row, after: the row), all in one transaction.
+ * wrote earlier and the tables have since corrected is REVISED to the correction, but only while its
+ * newest audit entry is this script's own, so a row saved in the studio since, even back to the earlier
+ * words, is still SKIPPED. Every row written gets an audit entry (before: none or the earlier row, after:
+ * the row), all in one transaction.
  *
  * EVERY LANGUAGE IS REPORTED ALIKE. A stored string with no translation in its language's table is
  * MISSING, in all twenty-two: the English has changed, or it is not in the table at all. Each language
- * ends with one line counting what is to add, done, skipped and missing, and the blocks, records and
- * menu items that would still show in English.
+ * ends with one line counting what is to add, to revise, done, skipped and missing, and the blocks,
+ * records and menu items that would still show in English.
  *
  * RUN scripts/content-2026-12-26-project-briefs.ts AND scripts/content-2026-12-26-pictures.ts FIRST: the
  * projects' briefs, the Toolkit Workshops summary as the briefs script corrects it, and the descriptions of
@@ -93,6 +94,9 @@ import { closeDatabase as closeAppDatabase } from "../lib/db";
 
 const { db: scriptDb, close } = createScriptDatabase();
 const APPLY = process.argv.includes("--apply");
+if (process.argv.some((arg) => arg.startsWith("--needed="))) {
+  throw new Error("--needed takes its file as the next argument: --needed <file.json>.");
+}
 const NEEDED = process.argv.includes("--needed") ? (process.argv[process.argv.indexOf("--needed") + 1] ?? "") : null;
 if (NEEDED !== null && (APPLY || NEEDED === "" || NEEDED.startsWith("--"))) {
   throw new Error("--needed takes a file to write, and runs only as a preview, never with --apply.");
@@ -9131,6 +9135,9 @@ for (const [english, earlier] of Object.entries(REVISIONS)) {
   const key = matchKey(english);
   if (!TABLE.has(key)) throw new Error(`"${english.slice(0, 60)}…" is revised but not in ENTRIES.`);
   for (const [locale, wording] of Object.entries(earlier) as [TableLocale, string][]) {
+    if (isMarkup(english) && !sameMarkup(english, wording)) {
+      throw new Error(`The ${locale} earlier wording of "${english.slice(0, 60)}…" does not mark what its English marks.`);
+    }
     const now = isScriptLocale(locale) ? TABLE.get(key)?.[locale] : NAVIGATION_TABLE.get(key)?.[locale];
     if (now === undefined || now === wording) {
       throw new Error(`The ${locale} revision of "${english.slice(0, 60)}…" has no new wording in the table to revise to.`);
@@ -9606,7 +9613,27 @@ async function plan(db: Db): Promise<Plan> {
       navigation.push({ source, locale, outcome: storedOutcome(source, locale, row, text, doc), text, doc, before: row });
     }
   }
+  await keepStudioSaves(db, [...steps, ...navigation]);
   return { steps, navigation, units };
+}
+
+/** A REVISE whose row was last saved by anyone but this script, even back to the earlier words, is SKIPPED. */
+async function keepStudioSaves(db: Db, steps: readonly Step[]): Promise<void> {
+  const revising = steps.filter((step) => step.outcome === "REVISE");
+  const ids = revising.flatMap((step) => (step.before ? [step.before.id] : []));
+  if (ids.length === 0) return;
+  const logs = await db.orm.public.AuditLog.where({ entityType: "ContentTranslation" })
+    .where((log) => log.entityId.in(ids))
+    .select("entityId", "userAgent", "createdAt")
+    .all();
+  const newest = new Map<string, { userAgent: string | null; createdAt: Date }>();
+  for (const log of logs) {
+    const seen = newest.get(log.entityId ?? "");
+    if (!seen || log.createdAt > seen.createdAt) newest.set(log.entityId ?? "", log);
+  }
+  for (const step of revising) {
+    if (!step.before || newest.get(step.before.id)?.userAgent !== USER_AGENT) step.outcome = "SKIPPED";
+  }
 }
 
 function printSteps(steps: readonly Step[]): void {
@@ -9722,13 +9749,16 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
   for (const step of revisions) {
     const before = step.before;
     if (!before) throw new Error(`The ${step.locale} revision of ${preview(step.source)} has no stored row.`);
-    const after = await db.orm.public.ContentTranslation.where({ id: before.id, updatedAt: before.updatedAt }).updateFirst({
+    const count = await db.orm.public.ContentTranslation.where({ id: before.id, updatedAt: before.updatedAt }).updateAndCount({
       ...(step.source.kind === "TEXT" ? { text: step.text } : { doc: step.doc as JsonValue }),
       updatedAt: new Date()
     });
-    if (!after) {
+    if (count !== 1) {
       throw new Error(`The ${step.locale} translation of ${preview(step.source)} changed while this run revised it; nothing was written.`);
     }
+    const after = await db.orm.public.ContentTranslation.where({ id: before.id })
+      .select("id", "locale", "sourceHash", "text", "doc", "updatedAt")
+      .first();
     revised.push({
       action: "UPDATE" as const,
       entityType: "ContentTranslation",
@@ -9743,8 +9773,9 @@ async function write(db: Db, steps: readonly Step[]): Promise<number> {
 }
 
 /**
- * Every English string the tables lack, for --needed: each string looked up alone, or each linked, bold
- * or broken paragraph whole, as the tables write it, with the places it shows.
+ * Every English string no table holds, for --needed: each string looked up alone, or each linked, bold or
+ * broken paragraph whole, as the tables write it, with the places it shows. A string the other twenty
+ * languages lack but ENTRIES holds is a gap in NAVIGATION, not here.
  */
 function neededStrings(steps: readonly Step[]): { en: string; places: string[] }[] {
   const found = new Map<string, { en: string; places: Set<string> }>();
@@ -9774,7 +9805,7 @@ function neededStrings(steps: readonly Step[]): { en: string; places: string[] }
   };
   const seen = new Set<string>();
   for (const step of steps) {
-    if (step.outcome !== "MISSING" || seen.has(step.source.hash)) continue;
+    if (step.text !== null || step.doc !== null || seen.has(step.source.hash)) continue;
     seen.add(step.source.hash);
     if (step.source.kind === "TEXT") {
       if (!TABLE.has(matchKey(step.source.value as string))) note(step.source.value as string, step.source.places);
