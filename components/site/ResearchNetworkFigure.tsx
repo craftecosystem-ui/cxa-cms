@@ -325,14 +325,20 @@ export function ResearchNetworkFigure({
       Math.max(0, Math.min(option.left + cardWidth, box.x + box.w) - Math.max(option.left, box.x)) *
       Math.max(0, Math.min(option.top + cardHeight, box.y + box.h) - Math.max(option.top, box.y));
     const TITLE = 100000;
-    const ceiling = navClearance() + 4 - canvas.getBoundingClientRect().top;
+    const canvasTop = canvas.getBoundingClientRect().top;
+    const ceiling = navClearance() + 4 - canvasTop;
+    const floor = window.innerHeight - 4 - canvasTop;
     const titleCost = (option: { left: number; top: number }) => {
-      let cost = option.top < ceiling ? TITLE + (ceiling - option.top) * cardWidth : 0;
+      let cost = 0;
       for (const box of titles) {
         const covered = overlap(option, box);
         if (covered > 0) cost += TITLE + covered;
       }
       return cost;
+    };
+    const screenCost = (option: { left: number; top: number }) => {
+      const hidden = Math.max(0, ceiling - option.top) + Math.max(0, option.top + cardHeight - floor);
+      return hidden > 0 ? TITLE + hidden * cardWidth : 0;
     };
     const keepCost = (option: { left: number; top: number }) => {
       let cost = 0;
@@ -345,16 +351,19 @@ export function ResearchNetworkFigure({
       const dx = option.left + cardWidth / 2 - cx;
       const dy = option.top + cardHeight / 2 - cy;
       const toward = 1 - (dx * away.x + dy * away.y) / Math.max(1, Math.hypot(dx, dy));
-      const cost = toward * 60 + index * 0.25 + option.extra * 0.6 + titleCost(option) + keepCost(option);
+      const cost = toward * 60 + index * 0.25 + option.extra * 0.6 + titleCost(option) + screenCost(option) + keepCost(option);
       if (cost < bestCost) {
         bestCost = cost;
         best = option;
       }
     });
+    let scroll = false;
     if (bestCost >= TITLE) {
       const anchorBox: Box = { x: cx - reach, y: cy - reach, w: reach * 2, h: reach * 2, weight: 1 };
       const lefts = new Set<number>([clampX(cx - cardWidth / 2)]);
       for (let left = 4; left <= width - cardWidth - 4 + 24; left += 24) lefts.add(clampX(left));
+      let anywhere = best;
+      let anywhereCost = Number.POSITIVE_INFINITY;
       for (const left of lefts) {
         for (let top = -cardHeight; top <= height; top += 8) {
           const option = { left, top };
@@ -368,17 +377,26 @@ export function ResearchNetworkFigure({
             (outside > 0 ? 2000 + outside * 20 : 0) +
             titleCost(option) +
             keepCost(option);
-          if (cost < bestCost) {
-            bestCost = cost;
+          if (cost < anywhereCost) {
+            anywhereCost = cost;
+            anywhere = option;
+          }
+          const shown = cost + screenCost(option);
+          if (shown < bestCost) {
+            bestCost = shown;
             best = option;
           }
         }
+      }
+      if (bestCost >= TITLE) {
+        best = anywhere;
+        scroll = true;
       }
     }
     element.style.left = `${Math.round(best.left)}px`;
     element.style.top = `${Math.round(best.top)}px`;
     element.style.visibility = "visible";
-    if (best.top < ceiling) scrollToElement(element, { immediate: true });
+    if (scroll) scrollToElement(element, { immediate: true });
   }, [active, mode, lit, rtl]);
 
   const focusKey = (key: string) => {
