@@ -125,38 +125,8 @@ export const mni: Translation<typeof en> = {
       "ꯍꯟꯊꯍꯟꯕꯤꯌꯨ꯫",
     complete: "ꯈꯟꯕ ꯑꯁꯤꯗ ꯂꯩꯕ ꯈꯨꯠꯁꯥ ꯍꯩꯕ ꯄꯨꯝꯅꯃꯛ ꯃꯁꯤꯅꯤ꯫"
   },
-  filters: {
-    section: "ꯈꯣꯝꯖꯤꯟꯕ ꯑꯁꯤ ꯍꯟꯊꯍꯟꯕꯤꯌꯨ",
-    bar: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯒꯤ ꯐꯤꯜꯇꯔꯁꯤꯡ",
-    searchLabel: "ꯈꯨꯠꯁꯥ ꯍꯩꯕꯒꯤ ꯈꯣꯝꯖꯤꯟꯕꯗ ꯊꯤꯕꯤꯌꯨ",
-    searchPlaceholder: "ꯈꯨꯠꯁꯥ ꯍꯩꯕ ꯑꯃꯥ, ꯄꯣꯠꯂꯝ ꯑꯃꯥ, ꯃꯐꯝ ꯑꯃꯥ…",
-    region: "ꯂꯝ",
-    regionAll: "ꯂꯝ ꯄꯨꯝꯅꯃꯛ",
-    school: "ꯃꯑꯣꯡ",
-    schoolAll: "ꯃꯑꯣꯡ ꯄꯨꯝꯅꯃꯛ",
-    material: "ꯄꯣꯠꯂꯝ",
-    materialAll: "ꯄꯣꯠꯂꯝ ꯑꯃꯍꯦꯛꯇ",
-    technique: "ꯇꯦꯛꯅꯤꯛ",
-    techniqueAll: "ꯇꯦꯛꯅꯤꯛ ꯑꯃꯍꯦꯛꯇ",
-    missingNames: {
-      region: "ꯂꯝ",
-      school: "ꯃꯑꯣꯡ",
-      material: "ꯄꯣꯠꯂꯝ",
-      technique: "ꯇꯦꯛꯅꯤꯛ"
-    },
-    missing: {
-      one: "ꯐꯣꯡꯗꯣꯛꯂꯕ ꯈꯨꯠꯁꯥ ꯍꯩꯕ ꯑꯃꯠꯇꯒꯤꯗꯃꯛ ꯃꯁꯤ ꯔꯦꯀꯣꯔꯗ ꯇꯧꯗ꯭ꯔꯤ — {list}; ꯃꯔꯝ ꯑꯗꯨꯅ ꯐꯤꯜꯇꯔ ꯑꯗꯨ ꯄꯤꯗꯦ꯫",
-      other: "ꯐꯣꯡꯗꯣꯛꯂꯕ ꯈꯨꯠꯁꯥ ꯍꯩꯕ ꯑꯃꯠꯇꯒꯤꯗꯃꯛ ꯃꯁꯤꯁꯤꯡ ꯔꯦꯀꯣꯔꯗ ꯇꯧꯗ꯭ꯔꯤ — {list}; ꯃꯔꯝ ꯑꯗꯨꯅ ꯐꯤꯜꯇꯔ ꯑꯗꯨꯁꯤꯡ ꯄꯤꯗꯦ꯫"
-    }
-  },
   filterBar: {
-    label: "ꯐꯤꯜꯇꯔꯁꯤꯡ",
-    selectAll: "ꯄꯨꯝꯅꯃꯛ: {label}",
-    chipsAll: "ꯄꯨꯝꯅꯃꯛ",
-    active: "ꯁꯤꯖꯤꯟꯅꯔꯤꯕ ꯐꯤꯜꯇꯔꯁꯤꯡ",
-    remove: "— ꯐꯤꯜꯇꯔ ꯑꯁꯤ ꯂꯧꯊꯣꯛꯄꯤꯌꯨ",
-    clearAll: "ꯄꯨꯝꯅꯃꯛ ꯂꯧꯊꯣꯛꯄꯤꯌꯨ",
-    loading: "ꯐꯤꯜꯇꯔꯁꯤꯡ ꯂꯣꯗ ꯇꯧꯔꯤ…"
+    remove: "— ꯐꯤꯜꯇꯔ ꯑꯁꯤ ꯂꯧꯊꯣꯛꯄꯤꯌꯨ"
   },
   timeline: {
     heading: "ꯃꯇꯝ",

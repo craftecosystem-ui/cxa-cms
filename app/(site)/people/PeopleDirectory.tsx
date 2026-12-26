@@ -5,7 +5,7 @@
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * WHY THIS ONE IS NOT URL-DRIVEN. Every other listing on this site filters on the server through
- * `FilterBar`, because the corpus is unbounded and paging it is the only correct answer. A Centre's
+ * the URL, because the corpus is unbounded and paging it is the only correct answer. A Centre's
  * roster is not: it is bounded by how many people work there, the server sends the whole thing in one
  * query, and filtering it here means typing is instant, there is no request to race, no generation
  * counter to get wrong, and no `items === null` "Loading…" state at all (contract §9). The trade is

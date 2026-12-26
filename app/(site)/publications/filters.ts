@@ -221,9 +221,8 @@ function readValues(params: URLSearchParams, key: string, limit = MAX_FILTER_VAL
  * How many values each group reads.
  *
  * ⚠ THIS MIRRORS THE CONTROLS ON THE PAGE AND MUST KEEP MIRRORING THEM. `kind` is a row of toggle chips
- * and takes several at once; `year`, `area` and `author` are native single-value `<select>`s, and
- * `FilterBar` reads a non-multiple group as "the first value wins — the control and the summary cannot
- * disagree about what is selected" (components/site/FilterBar.tsx). If this parser accepted two years
+ * and takes several at once; `year`, `area` and `author` are single-value pickers, where the first
+ * value wins so the control and the summary cannot disagree about what is selected. If this parser accepted two years
  * from a hand-edited URL, the active-filter chip would say one thing and the list would contain
  * another. Turning one of these into a chip group means changing the number here in the same commit.
  */

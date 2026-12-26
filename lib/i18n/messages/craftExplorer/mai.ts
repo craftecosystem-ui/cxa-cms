@@ -121,38 +121,8 @@ export const mai: Translation<typeof en> = {
       "पहिल {shown} शिल्प एतहि समाप्त होइत अछि। कुल {total} मेल खाइत अछि; शेष धरि पहुँचबाक लेल फिल्टर वा कालकेँ सीमित करू।",
     complete: "एहि चयनक सभ शिल्प एतबे अछि।"
   },
-  filters: {
-    section: "संग्रहकेँ सीमित करू",
-    bar: "शिल्प फिल्टर",
-    searchLabel: "शिल्प संग्रहमे ताकू",
-    searchPlaceholder: "कोनो शिल्प, सामग्री, स्थान…",
-    region: "क्षेत्र",
-    regionAll: "सभ क्षेत्र",
-    school: "शैली",
-    schoolAll: "सभ शैली",
-    material: "सामग्री",
-    materialAll: "कोनो सामग्री",
-    technique: "तकनीक",
-    techniqueAll: "कोनो तकनीक",
-    missingNames: {
-      region: "क्षेत्र",
-      school: "शैली",
-      material: "सामग्री",
-      technique: "तकनीक"
-    },
-    missing: {
-      one: "कोनो प्रकाशित शिल्पक लेल एखन धरि {list} दर्ज नहि अछि, तेँ ई फिल्टर नहि देखाओल गेल अछि।",
-      other: "कोनो प्रकाशित शिल्पक लेल एखन धरि {list} दर्ज नहि अछि, तेँ ई फिल्टर सभ नहि देखाओल गेल अछि।"
-    }
-  },
   filterBar: {
-    label: "फिल्टर",
-    selectAll: "सभ {label}",
-    chipsAll: "सभ",
-    active: "लागू फिल्टर",
-    remove: "— ई फिल्टर हटाउ",
-    clearAll: "सभ हटाउ",
-    loading: "फिल्टर लोड भऽ रहल अछि…"
+    remove: "— ई फिल्टर हटाउ"
   },
   timeline: {
     heading: "काल",

@@ -34,9 +34,8 @@
  * keys listed here and `resetParams` are removed.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
- * NO `<Suspense>` BOUNDARY, unlike the public site's `FilterBar`. `useSearchParams()` opts a page out
- * of static prerendering, and on the public site that would cost a listing its prerender — hence the
- * boundary there. Every studio route is dynamic already, because the layout calls `requireUser()`,
+ * NO `<Suspense>` BOUNDARY. `useSearchParams()` opts a page out of static prerendering, which on the
+ * public site would cost a listing its prerender. Every studio route is dynamic already, because the layout calls `requireUser()`,
  * which reads cookies. Adding a boundary here would only mean a skeleton flashing over the toolbar on
  * every navigation, and an administrator hitting a filter wants it to be there.
  */

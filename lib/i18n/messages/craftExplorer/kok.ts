@@ -121,38 +121,8 @@ export const kok: Translation<typeof en> = {
       "पयल्यो {shown} हस्तकला हांगा सोंपतात. एकूण {total} जुळटात — उरिल्ल्यो पळोवपाक फिल्टर वा काळ मर्यादीत करात.",
     complete: "ह्या निवडींतल्यो सगळ्यो हस्तकला ह्योच."
   },
-  filters: {
-    section: "संग्रह मर्यादीत करात",
-    bar: "हस्तकला फिल्टर",
-    searchLabel: "हस्तकला संग्रहांत सोदात",
-    searchPlaceholder: "एखादी हस्तकला, साहित्य, सुवात…",
-    region: "वाठार",
-    regionAll: "सगळे वाठार",
-    school: "शैली",
-    schoolAll: "सगळ्यो शैली",
-    material: "साहित्य",
-    materialAll: "खंयचेंय साहित्य",
-    technique: "तंत्र",
-    techniqueAll: "खंयचेंय तंत्र",
-    missingNames: {
-      region: "वाठार",
-      school: "शैली",
-      material: "साहित्य",
-      technique: "तंत्र"
-    },
-    missing: {
-      one: "खंयच्याच उजवाडायिल्ल्या हस्तकले खातीर अजून ही म्हायती नोंद केल्ली ना: {list}. देखून हो फिल्टर दाखयल्लो ना.",
-      other: "खंयच्याच उजवाडायिल्ल्या हस्तकले खातीर अजून ही म्हायती नोंद केल्ली ना: {list}. देखून हे फिल्टर दाखयल्ले नात."
-    }
-  },
   filterBar: {
-    label: "फिल्टर",
-    selectAll: "सगळे {label}",
-    chipsAll: "सगळे",
-    active: "लागू केल्ले फिल्टर",
-    remove: "— हो फिल्टर काडात",
-    clearAll: "सगळे काडात",
-    loading: "फिल्टर लोड जातात…"
+    remove: "— हो फिल्टर काडात"
   },
   timeline: {
     heading: "काळ",

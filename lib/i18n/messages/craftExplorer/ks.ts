@@ -121,38 +121,8 @@ export const ks: Translation<typeof en> = {
       "فہرست چھُ {shown} دستکٲرین پؠٹھ ختم گژھان۔ کُل چھےٚ {total} مطٲبق — باقی وُچھنہٕ خٲطرٕ کٔرِو فلٹر یا دور محدود۔",
     complete: "یتھ انتخابس منٛز چھےٚ یِم سٲری دستکٲریہِ۔"
   },
-  filters: {
-    section: "ذخیرٕ کٔرِو محدود",
-    bar: "دستکٲری فلٹر",
-    searchLabel: "دستکٲری ذخیرس منٛز کٔرِو تلاش",
-    searchPlaceholder: "کانٛہہ دستکٲری، مواد، جاے…",
-    region: "علاقہٕ",
-    regionAll: "سٲری علاقہٕ",
-    school: "اسلوب",
-    schoolAll: "سٲری اسلوب",
-    material: "مواد",
-    materialAll: "کانٛہہ تہِ مواد",
-    technique: "تکنیک",
-    techniqueAll: "کانٛہہ تہِ تکنیک",
-    missingNames: {
-      region: "علاقہٕ",
-      school: "اسلوب",
-      material: "مواد",
-      technique: "تکنیک"
-    },
-    missing: {
-      one: "کُنہِ تہِ شایع دستکٲری سٟتؠ چھُنہٕ وُنی کانٛہہ {list} درٕج، تیٚلہِ چھُنہٕ یہِ فلٹر دستیاب۔",
-      other: "کُنہِ تہِ شایع دستکٲری سٟتؠ چھُنہٕ وُنی کانٛہہ {list} درٕج، تیٚلہِ چھِنہٕ یِم فلٹر دستیاب۔"
-    }
-  },
   filterBar: {
-    label: "فلٹر",
-    selectAll: "سٲری {label}",
-    chipsAll: "سٲری",
-    active: "لاگوٗ فلٹر",
-    remove: "— یہِ فلٹر ہٹٲوِو",
-    clearAll: "سٲری صاف کٔرِو",
-    loading: "فلٹر لوڈ گژھان…"
+    remove: "— یہِ فلٹر ہٹٲوِو"
   },
   timeline: {
     heading: "دور",

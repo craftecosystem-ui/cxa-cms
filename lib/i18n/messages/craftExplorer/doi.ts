@@ -121,38 +121,8 @@ export const doi: Translation<typeof en> = {
       "पैह्ले {shown} शिल्प इत्थै मुक्की जंदे न। कुल {total} मेल खंदे न — बाकियें तगर पुज्जने लेई फिल्टर जां काल होर सीमत करो।",
     complete: "इस चोन दे सारे शिल्प एह् न।"
   },
-  filters: {
-    section: "संग्रह छांटो",
-    bar: "शिल्प फिल्टर",
-    searchLabel: "शिल्प संग्रह च तोपो",
-    searchPlaceholder: "कोई शिल्प, समग्गरी, थां…",
-    region: "इलाका",
-    regionAll: "हर इलाका",
-    school: "शैली",
-    schoolAll: "हर शैली",
-    material: "समग्गरी",
-    materialAll: "कोई बी समग्गरी",
-    technique: "तकनीक",
-    techniqueAll: "कोई बी तकनीक",
-    missingNames: {
-      region: "इलाका",
-      school: "शैली",
-      material: "समग्गरी",
-      technique: "तकनीक"
-    },
-    missing: {
-      one: "अजें तगर कुसै बी प्रकाशत शिल्प लेई कोई {list} दर्ज नेईं कीता गेआ, इस लेई ओह् फिल्टर नेईं दित्ता जंदा।",
-      other: "अजें तगर कुसै बी प्रकाशत शिल्प लेई कोई {list} दर्ज नेईं कीता गेआ, इस लेई ओह् फिल्टर नेईं दित्ते जंदे।"
-    }
-  },
   filterBar: {
-    label: "फिल्टर",
-    selectAll: "सारे {label}",
-    chipsAll: "सारे",
-    active: "लागू फिल्टर",
-    remove: "— एह् फिल्टर हटाओ",
-    clearAll: "सारे हटाओ",
-    loading: "फिल्टर लोड होआ करदे न…"
+    remove: "— एह् फिल्टर हटाओ"
   },
   timeline: {
     heading: "काल",

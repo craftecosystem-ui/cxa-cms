@@ -580,7 +580,6 @@
   }
 
   :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri::before,
-  :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri::after,
   .ds-thread::after {
     content: "";
     position: absolute;
@@ -591,19 +590,16 @@
     transform: translateX(-130%);
   }
 
-  :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri::before,
-  :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri::after {
+  :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri::before {
     z-index: -1;
   }
 
   :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri:dir(rtl)::before,
-  :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri:dir(rtl)::after,
   .ds-thread:dir(rtl)::after {
     scale: -1 1;
   }
 
-  .ds-nl.is-paper .ds-btn.is-pri::before,
-  .ds-nl.is-paper .ds-btn.is-pri::after {
+  .ds-nl.is-paper .ds-btn.is-pri::before {
     content: none;
   }
 
@@ -1113,25 +1109,6 @@
   .ds-cbx input:focus-visible + .ds-box {
     outline: 3px solid var(--ds-focus);
     outline-offset: 2px;
-  }
-
-  .ds-selw {
-    position: relative;
-    display: block;
-  }
-
-  .ds-selw select {
-    padding-inline-end: 44px;
-    cursor: pointer;
-  }
-
-  .ds-selw .ds-ic {
-    position: absolute;
-    inset-inline-end: 16px;
-    inset-block-start: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-    color: var(--ds-muted);
   }
 
   .ds-search-box {
@@ -2261,26 +2238,12 @@
     gap: 12px;
   }
 
-  .ds-cite-bar .ds-cite-style {
-    width: 220px;
-  }
-
   .ds-cite-bar .ds-btn {
     height: 48px;
   }
 
   .ds-citer .ds-cite {
     display: none;
-  }
-
-  .ds-citer:not(:has(option:checked)) .ds-cite-pane:first-child .ds-cite,
-  .ds-citer:has(option:nth-child(1):checked) .ds-cite-pane:nth-child(1) .ds-cite,
-  .ds-citer:has(option:nth-child(2):checked) .ds-cite-pane:nth-child(2) .ds-cite,
-  .ds-citer:has(option:nth-child(3):checked) .ds-cite-pane:nth-child(3) .ds-cite,
-  .ds-citer:has(option:nth-child(4):checked) .ds-cite-pane:nth-child(4) .ds-cite,
-  .ds-citer:has(option:nth-child(5):checked) .ds-cite-pane:nth-child(5) .ds-cite,
-  .ds-citer:has(option:nth-child(6):checked) .ds-cite-pane:nth-child(6) .ds-cite {
-    display: block;
   }
 
   .ds-pubx {
@@ -4738,19 +4701,12 @@
     }
 
     :root[data-theme]:not([data-reduced-motion="true"]) .ds-anim .ds-thread::after {
-      animation: ds-sweep 14s linear 1.4s, ds-sweep-light 14s var(--ds-ease) 1.4s;
+      animation: ds-sweep 0.7s linear 1.52s, ds-sweep-light 0.7s var(--ds-ease) 1.52s;
     }
 
-    :root[data-theme]:not([data-reduced-motion="true"]) .ds-ftr-band > .ds-thread::after {
-      animation: ds-sweep 14s linear 1.4s infinite, ds-sweep-light 14s var(--ds-ease) 1.4s infinite;
-    }
-
-    :root[data-theme]:not([data-reduced-motion="true"]) :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri::before {
-      animation: ds-sweep 7s linear 1.2s infinite, ds-sweep-light 7s var(--ds-ease) 1.2s infinite;
-    }
-
-    :root[data-theme]:not([data-reduced-motion="true"]) :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri:is(:hover, :focus-visible)::after {
-      animation: ds-sweep 7s linear, ds-sweep-light 7s var(--ds-ease);
+    :root[data-theme]:not([data-reduced-motion="true"]) .ds-ftr-band > .ds-thread[data-sheen]::after,
+    :root[data-theme]:not([data-reduced-motion="true"]) :is(.ds-night, .ds-nl, .ds-ftr-band) .ds-btn.is-pri[data-sheen]::before {
+      animation: ds-sweep 0.7s linear 0.12s, ds-sweep-light 0.7s var(--ds-ease) 0.12s;
     }
 
     :root[data-theme]:not([data-reduced-motion="true"]) .ds-anim .ds-settle {
@@ -4799,7 +4755,6 @@
     from {
       transform: translateX(-130%);
     }
-    10%,
     to {
       transform: translateX(130%);
     }
@@ -4807,11 +4762,10 @@
 
   @keyframes ds-sweep-light {
     from,
-    10%,
     to {
       opacity: 0;
     }
-    4% {
+    40% {
       opacity: 1;
     }
   }
@@ -5651,11 +5605,6 @@
       inset-block-start: -170px;
       width: 520px;
       height: 520px;
-    }
-
-    .ds-cite-bar .ds-cite-style {
-      flex: 1;
-      width: auto;
     }
 
     .ds-dc {

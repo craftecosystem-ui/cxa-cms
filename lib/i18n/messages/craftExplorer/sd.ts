@@ -121,38 +121,8 @@ export const sd: Translation<typeof en> = {
       "پهريون {shown} دستڪاريون هتي ختم ٿيون. ڪل {total} ملن ٿيون — باقي ڏسڻ لاءِ فلٽر يا دور محدود ڪريو.",
     complete: "هن چونڊ جون سڀ دستڪاريون اهي ئي آهن."
   },
-  filters: {
-    section: "ذخيرو محدود ڪريو",
-    bar: "دستڪاري فلٽر",
-    searchLabel: "دستڪاريءَ جو ذخيرو ڳوليو",
-    searchPlaceholder: "ڪا دستڪاري، ڪو مواد، ڪا جاءِ…",
-    region: "علائقو",
-    regionAll: "سڀ علائقا",
-    school: "اسلوب",
-    schoolAll: "سڀ اسلوب",
-    material: "مواد",
-    materialAll: "ڪو به مواد",
-    technique: "ٽيڪنڪ",
-    techniqueAll: "ڪا به ٽيڪنڪ",
-    missingNames: {
-      region: "علائقو",
-      school: "اسلوب",
-      material: "مواد",
-      technique: "ٽيڪنڪ"
-    },
-    missing: {
-      one: "{list}: اڃا ڪنهن به شايع ٿيل دستڪاريءَ لاءِ درج ناهي، ان ڪري اهو فلٽر ڏنل ناهي.",
-      other: "{list}: اڃا ڪنهن به شايع ٿيل دستڪاريءَ لاءِ درج ناهن، ان ڪري اهي فلٽر ڏنل ناهن."
-    }
-  },
   filterBar: {
-    label: "فلٽر",
-    selectAll: "سڀ {label}",
-    chipsAll: "سڀ",
-    active: "لاڳو فلٽر",
-    remove: "— هي فلٽر هٽايو",
-    clearAll: "سڀ صاف ڪريو",
-    loading: "فلٽر لوڊ ٿي رهيا آهن…"
+    remove: "— هي فلٽر هٽايو"
   },
   timeline: {
     heading: "دور",

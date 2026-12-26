@@ -1,9 +1,8 @@
 /**
  * The craft explorer: the page, its filters, the period control and the map-and-list panes.
  *
- * `filters`, `filterBar`, `timeline` and `panes` are the default `strings` of the client components
- * that print them, so those import this file and nothing else. `filterBar` serves every page that
- * uses components/site/FilterBar.tsx, not only this one.
+ * `timeline` and `panes` are the default `strings` of the client components that print them, so those
+ * import this file and nothing else.
  *
  * A number printed in a sentence is `{n}`, ungrouped, the way these sentences have always printed it;
  * a one/other pair only chooses the wording.
@@ -104,38 +103,8 @@ export const en = {
       "That is the end of the first {shown} crafts. {total} match in all — narrow the filters or the period to reach the others.",
     complete: "That is every craft in this selection."
   },
-  filters: {
-    section: "Narrow the archive",
-    bar: "Craft filters",
-    searchLabel: "Search the craft archive",
-    searchPlaceholder: "A craft, a material, a place…",
-    region: "Region",
-    regionAll: "Every region",
-    school: "School",
-    schoolAll: "Every school",
-    material: "Material",
-    materialAll: "Any material",
-    technique: "Technique",
-    techniqueAll: "Any technique",
-    missingNames: {
-      region: "region",
-      school: "school",
-      material: "material",
-      technique: "technique"
-    },
-    missing: {
-      one: "No {list} has been recorded against any published craft yet, so that filter is not offered.",
-      other: "No {list} has been recorded against any published craft yet, so those filters are not offered."
-    }
-  },
   filterBar: {
-    label: "Filters",
-    selectAll: "All {label}",
-    chipsAll: "All",
-    active: "Filtering by",
-    remove: "— remove this filter",
-    clearAll: "Clear all",
-    loading: "Loading filters…"
+    remove: "— remove this filter"
   },
   timeline: {
     heading: "Period",

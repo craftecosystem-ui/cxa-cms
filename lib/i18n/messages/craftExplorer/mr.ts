@@ -121,38 +121,8 @@ export const mr: Translation<typeof en> = {
       "पहिल्या {shown} हस्तकला येथे संपतात. एकूण {total} जुळतात — उर्वरित पाहण्यासाठी फिल्टर किंवा कालखंड मर्यादित करा.",
     complete: "या निवडीतील सर्व हस्तकला याच आहेत."
   },
-  filters: {
-    section: "संग्रह मर्यादित करा",
-    bar: "हस्तकला फिल्टर",
-    searchLabel: "हस्तकला संग्रहात शोधा",
-    searchPlaceholder: "एखादी हस्तकला, साहित्य, स्थान…",
-    region: "प्रदेश",
-    regionAll: "सर्व प्रदेश",
-    school: "शैली",
-    schoolAll: "सर्व शैली",
-    material: "साहित्य",
-    materialAll: "कोणतेही साहित्य",
-    technique: "तंत्र",
-    techniqueAll: "कोणतेही तंत्र",
-    missingNames: {
-      region: "प्रदेश",
-      school: "शैली",
-      material: "साहित्य",
-      technique: "तंत्र"
-    },
-    missing: {
-      one: "कोणत्याही प्रकाशित हस्तकलेसाठी अद्याप ही माहिती नोंदवलेली नाही: {list}. म्हणून हा फिल्टर दाखवलेला नाही.",
-      other: "कोणत्याही प्रकाशित हस्तकलेसाठी अद्याप ही माहिती नोंदवलेली नाही: {list}. म्हणून हे फिल्टर दाखवलेले नाहीत."
-    }
-  },
   filterBar: {
-    label: "फिल्टर",
-    selectAll: "सर्व {label}",
-    chipsAll: "सर्व",
-    active: "लागू फिल्टर",
-    remove: "— हा फिल्टर काढा",
-    clearAll: "सर्व काढा",
-    loading: "फिल्टर लोड होत आहेत…"
+    remove: "— हा फिल्टर काढा"
   },
   timeline: {
     heading: "कालखंड",

@@ -121,38 +121,8 @@ export const gu: Translation<typeof en> = {
       "પહેલી {shown} હસ્તકલાઓ અહીં પૂરી થાય છે. કુલ {total} મેળ ખાય છે; બાકીની સુધી પહોંચવા માટે ફિલ્ટર કે કાળને સીમિત કરો.",
     complete: "આ પસંદગીની બધી હસ્તકલાઓ આટલી જ છે."
   },
-  filters: {
-    section: "સંગ્રહને સીમિત કરો",
-    bar: "હસ્તકલા ફિલ્ટર",
-    searchLabel: "હસ્તકલા સંગ્રહમાં શોધો",
-    searchPlaceholder: "કોઈ હસ્તકલા, સામગ્રી, સ્થળ…",
-    region: "પ્રદેશ",
-    regionAll: "બધા પ્રદેશ",
-    school: "શૈલી",
-    schoolAll: "બધી શૈલીઓ",
-    material: "સામગ્રી",
-    materialAll: "કોઈ પણ સામગ્રી",
-    technique: "તકનીક",
-    techniqueAll: "કોઈ પણ તકનીક",
-    missingNames: {
-      region: "પ્રદેશ",
-      school: "શૈલી",
-      material: "સામગ્રી",
-      technique: "તકનીક"
-    },
-    missing: {
-      one: "કોઈ પણ પ્રકાશિત હસ્તકલા માટે હજી સુધી {list} નોંધાયેલ નથી, તેથી આ ફિલ્ટર દર્શાવાયું નથી.",
-      other: "કોઈ પણ પ્રકાશિત હસ્તકલા માટે હજી સુધી {list} નોંધાયેલ નથી, તેથી આ ફિલ્ટર દર્શાવાયાં નથી."
-    }
-  },
   filterBar: {
-    label: "ફિલ્ટર",
-    selectAll: "બધા {label}",
-    chipsAll: "બધા",
-    active: "લાગુ ફિલ્ટર",
-    remove: "— આ ફિલ્ટર દૂર કરો",
-    clearAll: "બધાં દૂર કરો",
-    loading: "ફિલ્ટર લોડ થઈ રહ્યાં છે…"
+    remove: "— આ ફિલ્ટર દૂર કરો"
   },
   timeline: {
     heading: "કાળ",
