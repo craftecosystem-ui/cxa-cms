@@ -145,6 +145,7 @@ const WORKSHOP = {
   "w1-24.jpg": "163e851b47ec3c2ca567fb6620814977aa02510b08850c64ab0a026d1f21320f",
   "w2-04.jpg": "25ff2db4653ef8a59fe25d5e2569c8da158c4f72b219b841d932476190527580",
   "w2-08.jpg": "b926709b0848bc182704655174e1f7ca046ad29986625c16b5b70b65c82b4856",
+  "w2-18.jpg": "1f3c2c3dea215b8cc771e9f894607efa6fd1f63b7dd34f9462e26a52ce3ffc65",
   "w3-15.jpg": "26f9df1d535265533e864a4483acb3b19cc2807fad0b8f816f6c6f232b5b6672",
   "w3-17.jpg": "91df6c1f09e244eed75c9a972a22269e5fad7069b2528255d7e70c3e395f3dfe",
   "w4-04.jpg": "35ea8c4dcaa9ce92daa0fadf5e74d984195b7c7961dd59b1d57d3ab2f77393ff",
@@ -217,6 +218,7 @@ const COVERS: readonly CoverPlan[] = [
   { kind: "Project", slug: "kala-vigyan", from: { file: "kala-vigyan-kutch-ajrakh.jpg" }, shows: "KalaVigyan's own Kutch Ajrakh page" },
   { kind: "Project", slug: "mughal-and-kangra-art-generator", from: { file: "generator-mughal-musician.jpg" }, shows: "the generator's own Mughal output" },
   { kind: "GalleryAlbum", slug: "first-workshop-shrishti-o-anusandhan", from: { workshop: "w1-21.jpg" }, shows: "a Khatamband panel from the first workshop, for the album that holds its film" },
+  { kind: "GalleryAlbum", slug: "second-workshop-on-cane-bamboo-craft-and-hand-block-printing", from: { workshop: "w2-18.jpg" }, shows: "Md. Nadeem weaving half-split cane round a basket, one of the album's own photographs" },
   { kind: "Craft", slug: "konark-stone-carving", from: { workshop: "w4-30.jpg" }, shows: "the Buddha head KalaVigyan's Konark monograph names as Konark stone carving" },
   { kind: "Craft", slug: "mahabalipuram-stone-sculpture", from: { file: "commons-mahabalipuram-sculpture.jpg" }, shows: "a Mahabalipuram sculpture workshop" },
   { kind: "Craft", slug: "krishnanagar-terracotta", from: { file: "commons-krishnanagar-clay.jpg" }, shows: "clay models made at Ghurni, Krishnanagar" },
@@ -378,6 +380,18 @@ async function importPictures(record: (outcome: Outcome) => void): Promise<boole
   return true;
 }
 
+async function pictureText(client: DbClient, from: From, assetId: string | null): Promise<{ alt: string | null; caption: string | null }> {
+  if (assetId !== null) {
+    const asset = await client.orm.public.MediaAsset.where({ id: assetId }).select("altText", "caption").first();
+    return { alt: asset?.altText ?? null, caption: asset?.caption ?? null };
+  }
+  if ("file" in from) {
+    const picture = newPicture(from.file);
+    return { alt: picture.alt, caption: picture.caption };
+  }
+  return { alt: null, caption: null };
+}
+
 async function setCover(plan: CoverPlan): Promise<Outcome> {
   return db.transaction(async (tx) => {
     const found = await findRecord(tx, plan.kind, plan.slug);
@@ -392,6 +406,8 @@ async function setCover(plan: CoverPlan): Promise<Outcome> {
       return "conflict";
     }
     console.log(`  ${APPLY ? "SET" : "WOULD SET"} cover of ${plan.kind} ${plan.slug} (${found.label}) → ${fromLabel(plan.from)}: ${plan.shows}`);
+    const text = await pictureText(tx, plan.from, assetId);
+    console.log(`      alt: ${show(text.alt)}\n      caption: ${show(text.caption)}`);
     if (!APPLY) return assetId === null && !("file" in plan.from) ? "waits" : "changed";
     if (assetId === null) {
       console.log(`      not in the media library; left alone`);
@@ -499,10 +515,13 @@ async function placePublication(plan: { publication: string; area: string }): Pr
 
 async function main(): Promise<void> {
   console.log(APPLY ? "Applying:" : "Preview (nothing is written; pass --apply to write):");
-  const tally: Record<string, number> = {};
-  const record = (outcome: Outcome) => {
+  const tallies = new Map<string, Partial<Record<Outcome, number>>>();
+  const counter = (section: string) => (outcome: Outcome) => {
+    const tally = tallies.get(section) ?? {};
     tally[outcome] = (tally[outcome] ?? 0) + 1;
+    tallies.set(section, tally);
   };
+  const coversChanged: CoverPlan[] = [];
 
   console.log("\n0. Photographs already in the media library");
   const library: From[] = [...COVERS, ...PROJECT_GALLERY].map((plan) => plan.from).filter((from) => !("file" in from));
@@ -519,25 +538,37 @@ async function main(): Promise<void> {
   }
 
   console.log("\n1. New pictures");
-  if (!(await importPictures(record))) {
+  if (!(await importPictures(counter("new pictures")))) {
     console.log("\nNothing else was written: the pictures have to be in place first.");
     process.exitCode = 1;
     return;
   }
 
   console.log("\n2. Covers");
-  for (const plan of COVERS) record(await setCover(plan));
+  const covers = counter("covers");
+  for (const plan of COVERS) {
+    const outcome = await setCover(plan);
+    covers(outcome);
+    if (outcome === "changed") coversChanged.push(plan);
+  }
 
   console.log("\n3. Project galleries");
-  for (const plan of PROJECT_GALLERY) record(await addGalleryPicture(plan));
+  const gallery = counter("project galleries");
+  for (const plan of PROJECT_GALLERY) gallery(await addGalleryPicture(plan));
 
   console.log("\n4. Publications");
-  for (const plan of PUBLICATION_PROJECTS) record(await linkPublication(plan));
-  for (const plan of PUBLICATION_AREAS) record(await placePublication(plan));
+  const publications = counter("publications");
+  for (const plan of PUBLICATION_PROJECTS) publications(await linkPublication(plan));
+  for (const plan of PUBLICATION_AREAS) publications(await placePublication(plan));
 
-  console.log(`\nrecords: ${JSON.stringify(tally)}`);
+  console.log("\nrecords:");
+  for (const [section, tally] of tallies) console.log(`  ${section}: ${JSON.stringify(tally)}`);
 
-  if (APPLY && (tally.changed ?? 0) > 0) {
+  const kinds = [...new Set(coversChanged.map((plan) => plan.kind))].map((kind) => `${coversChanged.filter((plan) => plan.kind === kind).length} ${kind}`);
+  console.log(`\n${APPLY ? "Covers set" : "Covers to set"}: ${coversChanged.length}${kinds.length > 0 ? ` (${kinds.join(", ")})` : ""}`);
+  for (const plan of coversChanged) console.log(`  ${plan.kind} ${plan.slug}`);
+
+  if (APPLY && [...tallies.values()].some((tally) => (tally.changed ?? 0) > 0)) {
     const result = await reindexAll();
     console.log(`search index rebuilt: ${result.indexed} documents ${JSON.stringify(result.byType)}`);
   }
