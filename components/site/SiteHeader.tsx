@@ -938,9 +938,9 @@ function StripItem({ node, activeBase, currentId, openMenuId, setOpenMenuId, new
           {isOpen ? (
             <motion.div
               id={panelId}
-              initial={{ opacity: 0, x: "-50%", y: -6, scale: 0.98 }}
-              animate={{ opacity: 1, x: "-50%", y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: "-50%", y: -6, scale: 0.98 }}
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={reduce ? { duration: 0 } : SPRING_POPOVER}
               // z-10 is the "in-page chrome" rung, and it is local: the pill's `backdrop-filter`
               // opens a stacking context of its own, so this cannot escape from under the sheet
@@ -951,7 +951,7 @@ function StripItem({ node, activeBase, currentId, openMenuId, setOpenMenuId, new
               // panel; `mouseleave` fires on that gap (an absolutely positioned DESCENDANT counts as
               // part of the element, a gap does not), so the menu would shut under the pointer on
               // its way down. The padding is transparent and bridges it.
-              className="absolute left-1/2 top-full z-10 w-64 pt-3"
+              className="absolute left-0 top-full z-10 w-64 pt-3"
             >
               {/*
                 THE HEIGHT CEILING IS NOT DECORATIVE — IT IS THE ONLY WAY OUT OF A TALL PANEL.
@@ -972,7 +972,7 @@ function StripItem({ node, activeBase, currentId, openMenuId, setOpenMenuId, new
                 {node.children.map((child) => {
                   const childActive = isActiveHref(child.href, activeBase);
                   const childClass = cn(
-                    "flex min-h-10 items-center justify-center gap-2 rounded-md px-3 py-2 text-center text-sm transition",
+                    "flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm transition",
                     childActive
                       ? "bg-purple-700/10 text-ink-900"
                       : "text-ink-700 hover:bg-surface-100 hover:text-ink-900"
