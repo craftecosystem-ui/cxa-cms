@@ -10,6 +10,8 @@ export interface NetworkLayoutInput {
   projects: readonly { id: string; areaId: string }[];
   people: readonly { id: string; projectIds: readonly string[]; areaIds?: readonly string[] }[];
   team: readonly { id: string }[];
+  /** Who stands at the middle of all the areas; everybody else is placed round them. */
+  centreId?: string;
 }
 
 interface LayoutSpec {
@@ -437,14 +439,34 @@ export function layoutNetwork(given: NetworkLayoutInput, name: NetworkLayoutName
   const yMax = Math.max(...centers.map((point) => point.y)) + keep + slot * 6;
   const rowHeight = (slot * Math.sqrt(3)) / 2;
 
+  const hasCentre = input.centreId !== undefined && input.people.some((person) => person.id === input.centreId);
+  // The middle of the areas. Where an area stands on it (the phone's stack), the nearest point clear of that area.
+  const middle = { ...mean };
+  if (hasCentre) {
+    const over = centers.find((centre) => distance(centre, mean) < keep + 1);
+    if (over) {
+      const away = distance(over, mean) < 1 ? Math.PI : Math.atan2(mean.y - over.y, mean.x - over.x);
+      middle.x = Math.min(Math.max(over.x + Math.cos(away) * (keep + 1), xMin), xMax);
+      middle.y = over.y + Math.sin(away) * (keep + 1);
+    }
+  }
+
   const slots: NetworkPoint[] = [];
-  const rows = Math.ceil((yMax - yMin) / rowHeight);
+  // With somebody in the middle, the lattice is laid out from their place, so the faces close round them evenly.
+  const middleRow = Math.ceil((middle.y - yMin) / rowHeight);
+  const firstRow = hasCentre ? middle.y - middleRow * rowHeight : yMin;
+  const rows = Math.ceil((yMax - firstRow) / rowHeight);
   for (let row = 0; row <= rows; row += 1) {
-    const y = yMin + row * rowHeight;
+    const y = firstRow + row * rowHeight;
     const offset = row % 2 === 0 ? 0 : slot / 2;
     const span = xMax - xMin;
-    const count = Math.floor((span - offset) / slot);
-    const lead = xMin + offset + (span - offset - count * slot) / 2;
+    let count = Math.floor((span - offset) / slot);
+    let lead = xMin + offset + (span - offset - count * slot) / 2;
+    if (hasCentre) {
+      const anchor = middle.x + (Math.abs(row - middleRow) % 2 === 0 ? 0 : slot / 2);
+      lead = anchor - Math.floor((anchor - xMin) / slot + 1e-6) * slot;
+      count = Math.floor((xMax - lead) / slot + 1e-6);
+    }
     for (let column = 0; column <= count; column += 1) {
       const point = { x: lead + column * slot, y };
       if (centers.some((centre) => distance(point, centre) < keep)) continue;
@@ -470,7 +492,14 @@ export function layoutNetwork(given: NetworkLayoutInput, name: NetworkLayoutName
 
   const taken = new Set<number>();
   const personPoint = new Map<string, NetworkPoint>();
+  if (hasCentre) {
+    personPoint.set(input.centreId!, middle);
+    slots.forEach((point, index) => {
+      if (distance(point, middle) < slot - 1) taken.add(index);
+    });
+  }
   for (const { person, zone } of order) {
+    if (personPoint.has(person.id)) continue;
     const beads = [
       ...person.projectIds.map((id) => projectPoint.get(id)).filter((point): point is NetworkPoint => Boolean(point)),
       ...(directOf.get(person.id) ?? []).map((index) => centers[index]!)

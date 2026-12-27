@@ -33,6 +33,8 @@ const PROJECT_LIMIT = 120;
 const MEMBERSHIP_LIMIT = 1200;
 const FACE_PX = 52;
 const CARD_NAMES = 3;
+/** The person who stands at the middle of the three areas, as the owner asked on 27 December 2026. */
+const CENTRE_PERSON = "ankit-kumar";
 
 const SENIOR: ReadonlySet<PersonKind> = new Set<PersonKind>(["FACULTY", "SCIENTIST"]);
 const OFF_RING: ReadonlySet<PersonKind> = new Set<PersonKind>(["DC_HANDICRAFTS", "ALUMNUS"]);
@@ -266,7 +268,8 @@ export async function loadResearchNetwork(locale: Locale): Promise<ResearchNetwo
       projectIds: projectsOfPerson.get(person.id) ?? [],
       areaIds: areasOfPerson.get(person.id) ?? []
     })),
-    team: teamPeople.map((person) => ({ id: person.id }))
+    team: teamPeople.map((person) => ({ id: person.id })),
+    centreId: linkedPeople.find((person) => person.slug === CENTRE_PERSON)?.id
   };
   const layouts = Object.fromEntries(MODES.map((mode) => [mode, layoutNetwork(layoutInput, mode)])) as Record<
     NetworkLayoutName,
