@@ -1,13 +1,12 @@
 import { createScriptDatabase } from "./db";
 import type { JsonValue } from "@prisma/orm-framework/contract";
-import { parseSectionData } from "../lib/sections/schema";
+import { contactSettingsSchema } from "../lib/settings/schema";
 import { closeDatabase as closeAppDatabase } from "../lib/db";
 
 /*
- * The owner's Google Maps link to the Centre (27 December 2026), as the "Directions" button on every
- * map block that pins the Centre. The pin already sits where the link resolves (A B I F, IIT
- * Kharagpur, 22.3132798, 87.3136668), so only the empty `directionsHref` is filled: a block whose
- * pin is elsewhere, or that already links somewhere, is reported and left alone.
+ * The owner's Google Maps link to the Centre (27 December 2026), as the Contact page's directions
+ * link. The page reads its place from the contact settings, whose pin already sits where the link
+ * resolves (A B I F, IIT Kharagpur, 22.3132798, 87.3136668), so only the empty `mapLink` is filled.
  */
 
 const { db, close } = createScriptDatabase();
@@ -18,95 +17,59 @@ const CENTRE = { latitude: 22.3132798, longitude: 87.3136668 };
 const NEAR = 0.002;
 
 type Outcome = "changed" | "done" | "conflict";
-type Data = Record<string, unknown>;
-
-interface Section {
-  id: string;
-  type: string;
-  label: string | null;
-  data: JsonValue;
-  pageId: string;
-}
 
 function snapshot(value: unknown): JsonValue {
   return JSON.parse(JSON.stringify(value, (_key, entry: unknown) => (entry === null ? undefined : entry))) as JsonValue;
 }
 
-function asObject(value: unknown): Data {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Data) : {};
+function near(value: unknown, centre: number): boolean {
+  return typeof value === "number" && Math.abs(value - centre) <= NEAR;
 }
 
-function pinsTheCentre(data: Data): boolean {
-  const latitude = Number(data.latitude);
-  const longitude = Number(data.longitude);
-  return Math.abs(latitude - CENTRE.latitude) <= NEAR && Math.abs(longitude - CENTRE.longitude) <= NEAR;
-}
-
-async function mapDirections(): Promise<Outcome[]> {
+async function mapDirections(): Promise<Outcome> {
   return db.transaction(async (tx) => {
-    const sections = (await tx.orm.public.PageSection.where({ type: "MAP" })
-      .select("id", "type", "label", "data", "pageId")
-      .all()) as Section[];
-    const pages = new Map(
-      (
-        await tx.orm.public.Page.where((page) => page.id.in([...new Set(sections.map((section) => section.pageId))]))
-          .select("id", "slug", "title", "deletedAt")
-          .all()
-      ).map((page) => [page.id, page])
-    );
-    const outcomes: Outcome[] = [];
-    for (const section of sections) {
-      const page = pages.get(section.pageId);
-      if (!page || page.deletedAt) continue;
-      const where = `/${page.slug} — ${section.label ?? "map"} (${section.id})`;
-      const raw = asObject(section.data);
-      const current = typeof raw.directionsHref === "string" ? raw.directionsHref.trim() : "";
-      if (current === DIRECTIONS) {
-        outcomes.push("done");
-        continue;
-      }
-      if (!pinsTheCentre(raw)) {
-        console.log(`  SKIPPED   ${where}: its pin (${String(raw.latitude)}, ${String(raw.longitude)}) is not the Centre; left alone`);
-        outcomes.push("conflict");
-        continue;
-      }
-      if (current) {
-        console.log(`  SKIPPED   ${where}: already links to ${current}; left alone`);
-        outcomes.push("conflict");
-        continue;
-      }
-      const next: Data = { ...raw, directionsHref: DIRECTIONS };
-      const check = parseSectionData("MAP", next);
-      if (!check.ok) throw new Error(`${where}: the new payload does not parse: ${check.message}`);
-      console.log(`  ${APPLY ? "SET" : "WOULD SET"} ${where}: directions -> ${DIRECTIONS}`);
-      outcomes.push("changed");
-      if (!APPLY) continue;
-      const after = await tx.orm.public.PageSection.where({ id: section.id }).updateFirst({ data: next as JsonValue });
-      if (after === null) throw new Error(`${where} is no longer there to update.`);
-      await tx.orm.public.AuditLog.create({
-        action: "UPDATE",
-        entityType: "PageSection",
-        entityId: section.id,
-        entityLabel: `${page.title} — ${section.label ?? "Map"}`,
-        before: snapshot(section),
-        after: snapshot(after),
-        userAgent: USER_AGENT
-      });
+    const setting = await tx.orm.public.Setting.where({ key: "contact" }).first();
+    if (!setting) throw new Error("The contact settings are not in the database.");
+    const raw = setting.value as Record<string, unknown>;
+    const current = typeof raw.mapLink === "string" ? raw.mapLink.trim() : "";
+    if (current === DIRECTIONS) {
+      console.log("  already set");
+      return "done";
     }
-    return outcomes;
+    if (current) {
+      console.log(`  SKIPPED   the contact settings already link to ${current}; left alone`);
+      return "conflict";
+    }
+    if (!near(raw.mapLatitude, CENTRE.latitude) || !near(raw.mapLongitude, CENTRE.longitude)) {
+      console.log(`  SKIPPED   the pin (${String(raw.mapLatitude)}, ${String(raw.mapLongitude)}) is not the Centre; left alone`);
+      return "conflict";
+    }
+    const next = { ...raw, mapLink: DIRECTIONS };
+    contactSettingsSchema.parse(next);
+    console.log(`  ${APPLY ? "SET" : "WOULD SET"} contact settings: directions -> ${DIRECTIONS}`);
+    if (!APPLY) return "changed";
+    const after = await tx.orm.public.Setting.where({ key: "contact" }).updateFirst({
+      value: next as JsonValue,
+      updatedAt: new Date()
+    });
+    if (after === null) throw new Error("The contact settings are no longer there to update.");
+    await tx.orm.public.AuditLog.create({
+      action: "UPDATE",
+      entityType: "Setting",
+      entityId: "contact",
+      entityLabel: "Contact settings",
+      before: snapshot({ mapLink: current }),
+      after: snapshot({ mapLink: DIRECTIONS }),
+      userAgent: USER_AGENT
+    });
+    return "changed";
   });
 }
 
 async function main(): Promise<void> {
   console.log(APPLY ? "Applying:" : "Preview (nothing is written; pass --apply to write):");
-  const outcomes = await mapDirections();
-  const tally: Record<string, number> = {};
-  for (const outcome of outcomes) tally[outcome] = (tally[outcome] ?? 0) + 1;
-  console.log(`\nrecords: ${JSON.stringify(tally)}`);
-  if (outcomes.length === 0) {
-    console.log("  MISSING   no map block on a live page");
-    process.exitCode = 2;
-  }
+  const outcome = await mapDirections();
+  console.log(`\nrecords: ${JSON.stringify({ [outcome]: 1 })}`);
 }
 
 main()

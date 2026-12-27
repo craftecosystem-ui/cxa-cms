@@ -256,7 +256,7 @@ export function ListToolbar({
   params,
   label,
   groups,
-  time,
+  time: timeAsked,
   active = [],
   clearHref,
   strings,
@@ -271,6 +271,10 @@ export function ListToolbar({
   const here = hrefWith(action, params, {}, true);
   const dropGroup = `${id}-drops`;
 
+  const time =
+    timeAsked && (timeAsked.years.length > 0 || timeAsked.year !== null || timeAsked.from !== null || timeAsked.to !== null)
+      ? timeAsked
+      : undefined;
   const timeValue = time ? timeShown(time, strings, locale) : null;
   const timeLabel: Shown = time?.label ? { text: time.label, lang: time.labelLang } : strings.time;
   const anyTime: Shown = time?.anyLabel ? { text: time.anyLabel, lang: time.anyLang } : strings.anyTime;

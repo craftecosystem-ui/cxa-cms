@@ -934,10 +934,10 @@ job changes the subject, and the role then refuses it.
       25 December 2026. It writes English, so step 15 runs again after it. On production as released, the
       preview reads `records: {"changed":1}`.
   29. `npx tsx scripts/content-2026-12-27-map-directions.ts`: the Google Maps link to the Centre
-      (`https://maps.app.goo.gl/X8r34kjNdGZS3bD87`, A B I F, IIT Kharagpur) as the Directions button of
-      every map block on a live page. It fills only an empty directions link on a block whose pin is
-      within about 200 m of 22.3132798, 87.3136668; a block pinned elsewhere, or already linking
-      somewhere, is reported and left alone. It writes no English.
+      (`https://maps.app.goo.gl/X8r34kjNdGZS3bD87`, A B I F, IIT Kharagpur) as the Contact page's
+      directions link, in the contact settings (`contact.mapLink`, *Link to directions* in the studio). It
+      fills only an empty link, and only while the pin is within about 200 m of 22.3132798, 87.3136668;
+      anything else is reported and left alone. It writes no English.
   30. `npx tsx scripts/content-2026-12-27-faq-open-several.ts`: every questions-and-answers block keeps
       several answers open at once, as the owner asked on 27 December 2026: the list starts closed and a
       reader keeps adding to what is open. It turns on the block's *Let several answers stay open at
