@@ -1842,6 +1842,16 @@ const ENTRIES: readonly Entry[] = [
     "বেত ও বাঁশের কারুশিল্প: উত্তরাখণ্ডের আলমোড়ার Manoj Ram ও Vikram Lal এবং দেরাদুনের Kavindra S. H. Bisht, আর জম্মু ও কাশ্মীরের জম্মুর Rashpal Singh Billoria।"
   ],
   [
+    "Uttarakhand cane and bamboo craft: Manoj Ram and Vikram Lal of Almora and Kavindra S. H. Bisht of Dehradun;",
+    "उत्तराखंड का बेंत और बाँस शिल्प: अल्मोड़ा से Manoj Ram और Vikram Lal तथा देहरादून से Kavindra S. H. Bisht;",
+    "উত্তরাখণ্ডের বেত ও বাঁশের কারুশিল্প: আলমোড়ার Manoj Ram ও Vikram Lal এবং দেরাদুনের Kavindra S. H. Bisht;"
+  ],
+  [
+    "Jammu cane and bamboo craft: Rashpal Singh Billoria of Jammu, Jammu and Kashmir.",
+    "जम्मू का बेंत और बाँस शिल्प: जम्मू, जम्मू और कश्मीर से Rashpal Singh Billoria।",
+    "জম্মুর বেত ও বাঁশের কারুশিল্প: জম্মু ও কাশ্মীরের জম্মুর Rashpal Singh Billoria।"
+  ],
+  [
     "Researchers held 36 recorded interview sessions with the artisans, most of them in Hindi, and documented their tools, materials and processes in photographs and video. Three of the artisans, in their own words, translated from Hindi:",
     "शोधकर्ताओं ने कारीगरों के साथ 36 रिकॉर्ड किए गए साक्षात्कार-सत्र किए, जिनमें से अधिकांश हिंदी में थे, और उनके उपकरणों, सामग्रियों और प्रक्रियाओं का तस्वीरों और वीडियो में प्रलेखन किया। तीन कारीगर, उनके अपने शब्दों में, हिंदी से अनूदित:",
     "গবেষকেরা কারিগরদের সঙ্গে সাক্ষাৎকারের 36টি রেকর্ড করা অধিবেশন করেন, যার বেশির ভাগই হিন্দিতে, এবং আলোকচিত্র ও ভিডিওতে তাঁদের সরঞ্জাম, উপকরণ ও প্রক্রিয়া নথিভুক্ত করেন। তিনজন কারিগর, তাঁদের নিজেদের কথায়, হিন্দি থেকে অনূদিত:"
@@ -14668,6 +14678,18 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     mr: "वेत आणि बांबू हस्तकला: उत्तराखंडमधील अलमोडा येथील Manoj Ram व Vikram Lal आणि डेहराडून येथील Kavindra S. H. Bisht, तसेच जम्मू, जम्मू व काश्मीर येथील Rashpal Singh Billoria.",
     ur: "بید اور بانس کی دستکاری: اتراکھنڈ میں الموڑا سے Manoj Ram اور Vikram Lal اور دہرہ دون سے Kavindra S. H. Bisht، اور جموں، جموں و کشمیر سے Rashpal Singh Billoria۔"
   },
+  "Uttarakhand cane and bamboo craft: Manoj Ram and Vikram Lal of Almora and Kavindra S. H. Bisht of Dehradun;": {
+    gu: "ઉત્તરાખંડની નેતર અને વાંસ હસ્તકલા: અલમોડાથી Manoj Ram અને Vikram Lal તથા દેહરાદૂનથી Kavindra S. H. Bisht;",
+    ks: "اُتراکھنڈ بید تہٕ بانس دستکٲری: المورا پؠٹھٕ Manoj Ram تہٕ Vikram Lal تہٕ دیٚہرادوٗن پؠٹھٕ Kavindra S. H. Bisht؛",
+    mr: "उत्तराखंडची वेत आणि बांबू हस्तकला: अलमोडा येथील Manoj Ram व Vikram Lal आणि डेहराडून येथील Kavindra S. H. Bisht;",
+    ur: "اتراکھنڈ کی بید اور بانس کی دستکاری: الموڑا سے Manoj Ram اور Vikram Lal اور دہرہ دون سے Kavindra S. H. Bisht؛"
+  },
+  "Jammu cane and bamboo craft: Rashpal Singh Billoria of Jammu, Jammu and Kashmir.": {
+    gu: "જમ્મુની નેતર અને વાંસ હસ્તકલા: જમ્મુ, જમ્મુ અને કાશ્મીરથી Rashpal Singh Billoria.",
+    ks: "جموں بید تہٕ بانس دستکٲری: جموں، جموں و کشمیر پؠٹھٕ Rashpal Singh Billoria۔",
+    mr: "जम्मूची वेत आणि बांबू हस्तकला: जम्मू, जम्मू व काश्मीर येथील Rashpal Singh Billoria.",
+    ur: "جموں کی بید اور بانس کی دستکاری: جموں، جموں و کشمیر سے Rashpal Singh Billoria۔"
+  },
   "Researchers held 36 recorded interview sessions with the artisans, most of them in Hindi, and documented their tools, materials and processes in photographs and video. Three of the artisans, in their own words, translated from Hindi:": {
     gu: "સંશોધકોએ કારીગરો સાથે મુલાકાતનાં 36 રેકોર્ડ કરેલાં સત્રો યોજ્યાં, જેમાંનાં મોટા ભાગનાં હિન્દીમાં હતાં, અને તેમનાં સાધનો, સામગ્રીઓ અને પ્રક્રિયાઓનું તસવીરો અને વીડિયોમાં દસ્તાવેજીકરણ કર્યું. ત્રણ કારીગરો, તેમના પોતાના શબ્દોમાં, હિન્દીમાંથી અનુવાદિત:",
     ks: "محققو کٔرؠ دستکارن سٟتؠ 36 ریکارڈ کرنہٕ آمٕتؠ انٹرویو سیشن، یِمن منٛزٕ زیٛادٕ تر ہِندی منٛز ٲسؠ، تہٕ تِہٕنٛدؠ اوزار، مواد تہٕ عمل کٔرؠ تصویرن تہٕ ویڈیوہس منٛز دستاویز بند۔ ترٛےن دستکارن ہٕنٛدؠ پنٕنؠ لفظ، ہِندی منٛزٕ ترجمہٕ کرنہٕ آمٕتؠ:",
@@ -22103,31 +22125,116 @@ for (const [english, earlier] of Object.entries(REVISIONS)) {
   }
   REVISION_TABLE.set(key, earlier);
 }
-const REVISED_LOCALES = new Set([...REVISION_TABLE.values()].flatMap((earlier) => Object.keys(earlier)));
-/** While set, lookup gives the earlier wording REVISIONS records, to rebuild what an earlier run wrote. */
-let earlierWording = false;
+/**
+ * List entries the English has split since an earlier run wrote the joined one, 27 December 2026: the
+ * 2nd Toolkit Workshop's last entry became two, one per tradition (content-2026-12-27-workshop-2-list.ts).
+ * A stored document translated from the joined entry is REVISED to the two, as REVISIONS revises words.
+ */
+const LIST_SPLITS: readonly { joined: string; split: readonly string[] }[] = [
+  {
+    joined:
+      "cane and bamboo craft: Manoj Ram and Vikram Lal of Almora and Kavindra S. H. Bisht of Dehradun, in Uttarakhand, and Rashpal Singh Billoria of Jammu, Jammu and Kashmir.",
+    split: [
+      "Uttarakhand cane and bamboo craft: Manoj Ram and Vikram Lal of Almora and Kavindra S. H. Bisht of Dehradun;",
+      "Jammu cane and bamboo craft: Rashpal Singh Billoria of Jammu, Jammu and Kashmir."
+    ]
+  }
+];
+for (const { joined, split } of LIST_SPLITS) {
+  for (const english of [joined, ...split]) {
+    if (!TABLE.has(matchKey(english))) throw new Error(`"${english.slice(0, 60)}…" is a split list entry but not in ENTRIES.`);
+  }
+}
+/** While set, lookup gives the earlier wording REVISIONS records for these strings, to rebuild what an earlier run wrote. */
+let earlierWording: ReadonlySet<string> | null = null;
+/** While set, collects the strings looked up that REVISIONS records an earlier wording of. */
+let revisedSeen: Set<string> | null = null;
 
 function lookup(english: string, locale: TableLocale): string | null {
   const key = matchKey(english);
   const hit = TABLE.get(key);
   if (!hit) return null;
   used.add(key);
-  const earlier = earlierWording ? REVISION_TABLE.get(key)?.[locale] : undefined;
-  if (earlier !== undefined) return earlier;
+  const earlier = REVISION_TABLE.get(key)?.[locale];
+  if (earlier !== undefined) revisedSeen?.add(key);
+  if (earlier !== undefined && earlierWording?.has(key)) return earlier;
   return isScriptLocale(locale) ? hit[locale] : (NAVIGATION_TABLE.get(key)?.[locale] ?? null);
 }
 
-/** What an earlier run wrote for this source in this language, or null when REVISIONS changes nothing in it. */
-function earlierTranslation(source: Source, locale: TableLocale): { text: string | null; doc: unknown } | null {
-  if (!REVISED_LOCALES.has(locale)) return null;
-  earlierWording = true;
-  try {
-    const text = source.kind === "TEXT" ? lookup(source.value as string, locale) : null;
-    const doc = source.kind === "DOC" ? translateDoc(source.value, locale) : null;
-    return { text, doc };
-  } finally {
-    earlierWording = false;
-  }
+/** A list entry of one paragraph of one text node: its text, or null. */
+function entryText(node: unknown): string | null {
+  const item = node as { type?: unknown; content?: unknown } | null;
+  if (!item || item.type !== "listItem" || !Array.isArray(item.content) || item.content.length !== 1) return null;
+  const paragraph = item.content[0] as { type?: unknown; content?: unknown } | null;
+  if (!paragraph || paragraph.type !== "paragraph" || !Array.isArray(paragraph.content) || paragraph.content.length !== 1) return null;
+  const inline = paragraph.content[0] as { type?: unknown; text?: unknown } | null;
+  return inline && inline.type === "text" && typeof inline.text === "string" ? inline.text : null;
+}
+
+/** The English document as it stood before LIST_SPLITS, or null when it holds no split entry. */
+function joinedDoc(node: unknown): unknown {
+  let joinedAny = false;
+  const walk = (value: unknown): unknown => {
+    if (Array.isArray(value)) {
+      const out: unknown[] = [];
+      for (let i = 0; i < value.length; i += 1) {
+        const hit = LIST_SPLITS.find(({ split }) =>
+          split.every((english, k) => {
+            const text = entryText(value[i + k]);
+            return text !== null && matchKey(text) === matchKey(english);
+          })
+        );
+        if (!hit) {
+          out.push(walk(value[i]));
+          continue;
+        }
+        const first = value[i] as { content: { content: Record<string, unknown>[] }[] } & Record<string, unknown>;
+        const paragraph = first.content[0];
+        out.push({ ...first, content: [{ ...paragraph, content: [{ ...paragraph.content[0], text: hit.joined }] }] });
+        i += hit.split.length - 1;
+        joinedAny = true;
+      }
+      return out;
+    }
+    if (!value || typeof value !== "object") return value;
+    const record = value as Record<string, unknown>;
+    return Array.isArray(record.content) ? { ...record, content: walk(record.content) } : record;
+  };
+  const out = walk(node);
+  return joinedAny ? out : null;
+}
+
+/**
+ * Every wording an earlier run may have written for this source in this language: each REVISIONS string
+ * in it at its earlier or its present wording, as runs released between corrections left it, and each
+ * split list entry joined or split. Empty when nothing has changed in it.
+ */
+function earlierTranslations(source: Source, locale: TableLocale): { text: string | null; doc: unknown }[] {
+  const englishes = source.kind === "DOC" ? [source.value, joinedDoc(source.value)].filter((doc) => doc !== null) : [source.value];
+  const out: { text: string | null; doc: unknown }[] = [];
+  englishes.forEach((english, index) => {
+    revisedSeen = new Set();
+    try {
+      if (source.kind === "TEXT") lookup(english as string, locale);
+      else translateDoc(english, locale);
+    } finally {
+      earlierWording = null;
+    }
+    const keys = [...revisedSeen];
+    revisedSeen = null;
+    for (let mask = index === 0 ? 1 : 0; mask < 1 << keys.length; mask += 1) {
+      earlierWording = new Set(keys.filter((_key, bit) => (mask >> bit) & 1));
+      try {
+        out.push({
+          text: source.kind === "TEXT" ? lookup(english as string, locale) : null,
+          doc: source.kind === "DOC" ? translateDoc(english, locale) : null
+        });
+      } finally {
+        earlierWording = null;
+      }
+    }
+  });
+  return out;
 }
 
 /**
@@ -22541,9 +22648,10 @@ function sameAs(source: Source, row: StoredRow, text: string | null, doc: unknow
 /** A stored row that differs from the table: this script's own earlier wording, or a studio edit. */
 function storedOutcome(source: Source, locale: TableLocale, row: StoredRow, text: string | null, doc: unknown): Outcome {
   if (sameAs(source, row, text, doc)) return "DONE";
-  const earlier = earlierTranslation(source, locale);
-  if (earlier === null || (source.kind === "TEXT" ? earlier.text === null : !isRichDoc(earlier.doc))) return "SKIPPED";
-  return sameAs(source, row, earlier.text, earlier.doc) ? "REVISE" : "SKIPPED";
+  const revised = earlierTranslations(source, locale).some(
+    (earlier) => (source.kind === "TEXT" ? earlier.text !== null : isRichDoc(earlier.doc)) && sameAs(source, row, earlier.text, earlier.doc)
+  );
+  return revised ? "REVISE" : "SKIPPED";
 }
 
 interface Plan {
