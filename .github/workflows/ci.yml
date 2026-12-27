@@ -249,7 +249,6 @@ jobs:
       JWT_ALGORITHM: HS256
       CRON_SECRET: ci-only-cron-secret-3f9a2b8d1e7c
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
-      NEXT_PUBLIC_SITE_NAME: Centre of Excellence
       SEED_ADMIN_EMAIL: ci-admin@example.invalid
       SEED_ADMIN_PASSWORD: ci-only-administrator-passphrase
 
@@ -309,7 +308,7 @@ jobs:
         run: |
           set -o pipefail
           docker run -d --name cxa-app --network host -e DATABASE_URL -e DIRECT_DATABASE_URL -e JWT_SECRET \
-            -e JWT_ALGORITHM -e CRON_SECRET -e NEXT_PUBLIC_SITE_URL -e NEXT_PUBLIC_SITE_NAME cxa-portal:ci
+            -e JWT_ALGORITHM -e CRON_SECRET -e NEXT_PUBLIC_SITE_URL cxa-portal:ci
           for i in $(seq 1 60); do
             if curl -sf -o /dev/null http://127.0.0.1:3000/; then echo "serving after ${i}s"; break; fi
             sleep 1
@@ -364,7 +363,6 @@ jobs:
       JWT_ALGORITHM: HS256
       CRON_SECRET: ci-only-cron-secret-3f9a2b8d1e7c
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
-      NEXT_PUBLIC_SITE_NAME: Centre of Excellence
       SEED_ADMIN_EMAIL: ci-admin@example.invalid
       SEED_ADMIN_PASSWORD: ci-only-administrator-passphrase
 
