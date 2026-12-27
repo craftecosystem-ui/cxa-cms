@@ -1784,10 +1784,11 @@
   @media (min-width: 701px) and (max-width: 1060px) {
     .ds-fbar {
       flex-wrap: wrap;
+      column-gap: 8px;
     }
 
     .ds-fend {
-      flex-basis: 100%;
+      column-gap: 8px;
       margin-inline-start: 0;
       justify-content: flex-start;
     }
