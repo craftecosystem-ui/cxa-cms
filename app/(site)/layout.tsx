@@ -13,6 +13,7 @@ import { SplashCursorMount } from "@/components/site/SplashCursorMount";
 import { StudioDoorway } from "@/components/site/StudioDoorway";
 import { LocaleFrame, type ErrorStrings } from "@/components/site/LocaleFrame";
 import { LANGUAGE_BOOT_SCRIPT } from "@/lib/i18n/boot";
+import { phoneSiteName, siteNameLang } from "@/lib/i18n/centre-name";
 import { localizeChrome } from "@/lib/i18n/chrome";
 import { DEFAULT_LOCALE, localeTag, stripLocale, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, messagesFor } from "@/lib/i18n/messages";
@@ -273,6 +274,8 @@ export default async function SiteLayout({
           */
           peopleGroups={peopleGroups}
           locale={locale}
+          nameLang={siteNameLang(locale, chrome.branding.siteName)}
+          phoneName={phoneSiteName(locale, chrome.branding.siteName)}
           messages={{
             personKinds: messages.chrome.personKinds,
             opensInNewTab: messages.chrome.opensInNewTab,

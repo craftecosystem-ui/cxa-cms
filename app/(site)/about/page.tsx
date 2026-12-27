@@ -73,6 +73,7 @@ import { LinkButton } from "@/components/ui/Button";
 import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
+import { siteNameIn, siteNameLang } from "@/lib/i18n/centre-name";
 import { loadTranslations, translateRecords, type TranslationBook } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
 import { fill, formatCount } from "@/lib/i18n/format";
@@ -150,8 +151,7 @@ async function settingsBook(locale: Locale, values: readonly string[]): Promise<
 
 /**
  * English on a language page. `fallback` is English shown for want of a translation, marked
- * `data-lang-frame` as every fallback is; the Centre's name and its address are English in every
- * language, and are not.
+ * `data-lang-frame` as every fallback is; the Centre's address is English in every language, and is not.
  */
 function inEnglish(value: string, locale: Locale, fallback = false) {
   if (locale === DEFAULT_LOCALE) return value;
@@ -162,6 +162,11 @@ function inEnglish(value: string, locale: Locale, fallback = false) {
   ) : (
     <span lang="en">{value}</span>
   );
+}
+
+function centreNameNode(siteName: string, locale: Locale) {
+  const shown = siteNameIn(locale, siteName);
+  return siteNameLang(locale, shown) ? inEnglish(shown, locale) : shown;
 }
 
 /** A page title with no translation, marked as such. */
@@ -275,7 +280,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       book.textOr(settings.branding.tagline) ||
       book.textOr(settings.seo.defaultDescription) ||
-      fill(text.metaDescription, { siteName: settings.branding.siteName }),
+      fill(text.metaDescription, { siteName: siteNameIn(locale, settings.branding.siteName) }),
     path: "/about"
   });
 }
@@ -396,7 +401,7 @@ async function aboutContext(locale: Locale, crumbs: ReturnType<typeof aboutCrumb
   return {
     locale,
     crumbs,
-    drawing: <CentreRings {...ringsDrawing(locale, name)} />,
+    drawing: <CentreRings {...ringsDrawing(locale, siteNameIn(locale, name))} />,
     facts,
     plates: CRAFT_CATEGORY_SHEETS.map((sheet) => ({
       sheet,
@@ -633,7 +638,7 @@ async function ComposedAboutPage({ title, titleLang }: { title: string | null; t
 
   const hero = (
     <PageHero
-      eyebrow={inEnglish(branding.siteName, locale)}
+      eyebrow={centreNameNode(branding.siteName, locale)}
       title={title ? (titleLang ? titleInEnglish(title) : title) : text.titleFallback}
       description={heroLede ? shownText(heroLede) : undefined}
       breadcrumbs={aboutCrumbs()}

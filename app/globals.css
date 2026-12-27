@@ -855,6 +855,38 @@ html[data-script="Arab"]:is(:lang(ur), :lang(ks))
 }
 
 /*
+ * The Centre's name in the header and the footer is set for one or two tight Latin lines. Two or three
+ * lines of these scripts need the room their marks take.
+ */
+html[data-script] :is(.brand-name, .ds-lockup-name b):not(:lang(en)) {
+  line-height: 1.35;
+}
+
+html[data-script="Arab"] :is(.brand-name, .ds-lockup-name b):not(:lang(en)) {
+  line-height: 1.55;
+}
+
+html[data-script="Arab"]:is(:lang(ur), :lang(ks)) :is(.brand-name, .ds-lockup-name b):not(:lang(en)) {
+  line-height: 1.8;
+}
+
+/*
+ * A long headline in Tamil, Malayalam or Meetei Mayek runs about twice as wide as the same words in
+ * Hindi, so at the common size it filled a laptop's whole first screen.
+ */
+html:is([data-script="Taml"], [data-script="Mlym"], [data-script="Mtei"]) .hero-long:not(:lang(en)) {
+  font-size: clamp(1.5rem, 0.95rem + 2vw, 2.6rem);
+}
+
+/* One long word there is wider than a phone at the common heading size, and pushed the page sideways. */
+@media (max-width: 639px) {
+  html:is([data-script="Taml"], [data-script="Mlym"], [data-script="Mtei"]) .display-title:not(:lang(en), .hero-long) {
+    font-size: 1.45rem;
+    overflow-wrap: break-word;
+  }
+}
+
+/*
  * No drop cap in any of these scripts. `::first-letter` takes the first character, not the syllable,
  * so in a Brahmic script it would float a consonant away from its vowel sign or split a conjunct, and
  * in Arabic it would cut the first letter off from the word it joins. The paragraph reads as an

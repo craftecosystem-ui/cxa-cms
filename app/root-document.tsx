@@ -5,6 +5,8 @@ import { PREFERENCES_BOOT_SCRIPT, THEME_COLOR } from "@/lib/preferences";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { siteUrl } from "@/lib/env";
+import { siteNameIn } from "@/lib/i18n/centre-name";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { siteName } from "@/lib/site-name";
 
 /**
@@ -283,21 +285,22 @@ const TYPE_LIBRARY = [
  */
 const fontVariableClasses = [...TYPE_LIBRARY, frauncesItalic].map((face) => face.variable).join(" ");
 
-export async function rootMetadata(): Promise<Metadata> {
+export async function rootMetadata(locale: Locale = DEFAULT_LOCALE): Promise<Metadata> {
   const url = siteUrl();
   const name = await siteName();
+  const shown = siteNameIn(locale, name);
   return {
     metadataBase: new URL(url),
     title: {
-      default: name,
+      default: shown,
       // Every page's own title is appended to the institution's name, so a browser tab, a bookmark
       // and a search result all identify the Centre without each page having to remember to.
-      template: `%s · ${name}`
+      template: `%s · ${shown}`
     },
     description:
       `The research, people, publications and living archive of the ${name}.`,
-    applicationName: name,
-    openGraph: { type: "website", siteName: name, url, locale: "en_IN" },
+    applicationName: shown,
+    openGraph: { type: "website", siteName: shown, url, locale: "en_IN" },
     twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true }
     // `icons` is deliberately ABSENT. Next derives the <link rel> tags from the file convention —

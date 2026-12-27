@@ -30,8 +30,7 @@ export function fillNodes(template: string, values: Readonly<Record<string, Reac
 const LATIN_RUN = /[A-Za-z][A-Za-z0-9]*(?:[ .’'&–-]+[A-Za-z0-9]+)*/g;
 
 /**
- * The English names inside a translated message — the Centre's name, which stays in English in every
- * language (docs/ARCHITECTURE.md §8.8), KalaVigyan, a domain — each marked `lang="en"`, so a screen
+ * The English names inside a translated message — KalaVigyan, a domain — each marked `lang="en"`, so a screen
  * reader says them in English. On an English page the text comes back exactly as it was.
  */
 export function markEnglish(text: string, locale: Locale): ReactNode {

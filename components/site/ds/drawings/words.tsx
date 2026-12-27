@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { CentreRingsProps, RingPart, RingScript, RingWord } from "@/components/site/ds/drawings/CentreRings";
+import { ENGLISH_CENTRE_NAME, siteNameLang } from "@/lib/i18n/centre-name";
 import { DEFAULT_LOCALE, isRtl, localeTag, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, messagesFor, type MessageKey } from "@/lib/i18n/messages";
 
@@ -54,7 +55,13 @@ export function ringsDrawing(locale: Locale, name: string): Omit<CentreRingsProp
     .drawings.rings.inscription.split(/(\{name\}|\{institute\})/)
     .filter((piece) => piece.length > 0)
     .map((piece): RingPart => {
-      if (piece === "{name}") return { text: shown(name, "latin"), lang: "en", script: "latin" };
+      if (piece === "{name}") {
+        const speaker = own(siteNameLang(locale, name) ? DEFAULT_LOCALE : locale);
+        // Set along the ring, Arabic letters come apart where they should join, and most of a name this long
+        // hangs upside down: there the ring keeps the English lettering.
+        if (speaker.script === "arabic") return { text: shown(ENGLISH_CENTRE_NAME, "latin"), lang: "en", script: "latin" };
+        return { text: shown(name, speaker.script), lang: speaker.lang, script: speaker.script };
+      }
       if (piece === "{institute}") return institute(locale);
       return { text: piece, lang: "en", script: "latin" };
     });

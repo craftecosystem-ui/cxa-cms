@@ -70,6 +70,7 @@ import { CinematicScrollStage } from "@/components/sections/lazy-islands";
 import { PointerDrift } from "@/components/sections/lazy-islands";
 import { CraftPhoto } from "@/components/site/CraftPhoto";
 import { fill } from "@/lib/i18n/format";
+import { centreName } from "@/lib/i18n/centre-name";
 import { DEFAULT_LOCALE, isRtl, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
 import { SPEECH_RECOGNITION } from "@/lib/i18n/speech";
@@ -1215,13 +1216,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
             <Reveal className="mx-auto mt-24 max-w-3xl" amount="some">
               <KolamMark cols={5} rows={3} className="mx-auto w-24 text-gold-300/70 sm:w-28" />
               <p className={cn(KICKER, "mt-8")}>{story.iit}</p>
-              {english ? (
-                <div lang={english} dir={isRtl(locale) ? "ltr" : undefined} data-lang-frame="" className="contents">
-                  <CentreName />
-                </div>
-              ) : (
-                <CentreName />
-              )}
+              <CentreName locale={locale} />
               <p className="mt-7 font-display text-lg italic text-gold-300 sm:text-xl">
                 {story.heritage}
               </p>
@@ -1240,7 +1235,7 @@ export function CinematicScroll({ section, locale = DEFAULT_LOCALE, kolam = fals
   );
 }
 
-/** The Centre's name as the closing lockup sets it. A proper name, so it stays in English on every page. */
+/** The Centre's name as the closing lockup sets it, in the page's language. */
 function ConvergeRow({
   entries,
   className
@@ -1259,14 +1254,19 @@ function ConvergeRow({
   );
 }
 
-function CentreName() {
+function CentreName({ locale }: { locale: Locale }) {
+  const name = centreName(locale);
   return (
     <>
-      <CineLine as="p" text="Centre of Excellence" className={cn(HUGE, "mt-4")} />
+      <CineLine as="p" text={name?.short ?? "Centre of Excellence"} className={cn(HUGE, "mt-4")} />
       <p className="mt-4 font-display text-base font-semibold uppercase leading-relaxed tracking-[0.14em] text-white/75 sm:text-lg sm:leading-7">
-        For unified AI-enabled
-        <br />
-        craft ecosystem platform
+        {name?.rest ?? (
+          <>
+            For unified AI-enabled
+            <br />
+            craft ecosystem platform
+          </>
+        )}
       </p>
     </>
   );

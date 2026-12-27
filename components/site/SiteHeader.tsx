@@ -526,6 +526,10 @@ export interface SiteHeaderProps {
    * menu. Absent on English pages, where the picker reads its English default, so an English page's
    * payload carries no picker words at all.
    */
+  /** `lang` for the name while it is English on another language's page. */
+  nameLang?: string;
+  /** The shorter name a phone shows where the full one does not fit. */
+  phoneName?: string;
   languagePicker?: LanguagePickerStrings;
 }
 
@@ -535,6 +539,8 @@ export function SiteHeader({
   features,
   social,
   peopleGroups,
+  nameLang,
+  phoneName,
   languagePicker,
   locale = DEFAULT_LOCALE,
   messages = chromeEn
@@ -706,6 +712,8 @@ export function SiteHeader({
             branding={branding}
             variant="header"
             locale={locale}
+            nameLang={nameLang}
+            phoneName={phoneName}
             className="visible"
           />
 

@@ -18,13 +18,11 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 import { KolamLattice } from "@/components/craft/KolamLattice";
-import { markEnglish } from "@/components/site/text-nodes";
-import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { centreName } from "@/lib/i18n/centre-name";
 import { cn } from "@/lib/utils";
 import {
   AMBIENT,
   BigLine,
-  CENTRE_NAME,
   Chip,
   EASE,
   FlowArrow,
@@ -33,6 +31,7 @@ import {
   quiet,
   Stage,
   SupportLine,
+  shortCentreName,
   type SceneProps
 } from "@/components/site/story/storyShared";
 
@@ -357,19 +356,22 @@ export function SceneIdentity({
 
       <motion.div variants={phrase(reduce, 1.5)} initial="hidden" animate="visible">
         <BigLine as="h2" className="mt-4 md:text-6xl">
-          {markEnglish(CENTRE_NAME, locale)}
+          {shortCentreName(locale)}
         </BigLine>
       </motion.div>
 
-      {/* The rest of the Centre's name, in English in every language. */}
+      {/* The rest of the Centre's name. */}
       <motion.div variants={phrase(reduce, 2.3)} initial="hidden" animate="visible">
         <p
-          lang={locale === DEFAULT_LOCALE ? undefined : "en"}
           className="mt-4 font-display text-base font-semibold uppercase leading-relaxed tracking-[0.14em] text-white/75 sm:text-lg sm:leading-7"
         >
-          For unified AI-enabled
-          <br />
-          craft ecosystem platform
+          {centreName(locale)?.rest ?? (
+            <>
+              For unified AI-enabled
+              <br />
+              craft ecosystem platform
+            </>
+          )}
         </p>
       </motion.div>
 

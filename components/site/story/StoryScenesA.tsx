@@ -23,7 +23,6 @@ import { cn } from "@/lib/utils";
 import {
   AMBIENT,
   BigLine,
-  CENTRE_NAME,
   Chip,
   EASE,
   FlowArrow,
@@ -32,6 +31,7 @@ import {
   quiet,
   Stage,
   SupportLine,
+  shortCentreName,
   type SceneProps
 } from "@/components/site/story/storyShared";
 
@@ -335,7 +335,7 @@ export function SceneEcosystem({ reduce, words, locale }: SceneProps) {
         className="rounded-2xl border border-gold-300/30 bg-white/5 px-7 py-4"
       >
         <p className="font-display text-lg font-extrabold uppercase tracking-[0.06em] text-white sm:text-xl">
-          {markEnglish(CENTRE_NAME, locale)}
+          {shortCentreName(locale)}
         </p>
       </motion.div>
 

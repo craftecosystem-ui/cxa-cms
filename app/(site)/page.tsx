@@ -8,6 +8,7 @@ import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { markEnglish } from "@/components/site/text-nodes";
 import { LinkButton } from "@/components/ui/Button";
+import { siteNameIn, siteNameLang } from "@/lib/i18n/centre-name";
 import { localizeChrome } from "@/lib/i18n/chrome";
 import { loadTranslations, translateRecords } from "@/lib/i18n/content";
 import { RECORD_FIELDS } from "@/lib/i18n/fields";
@@ -87,7 +88,7 @@ export async function generateMetadata(): Promise<Metadata> {
     getSettingCached("branding"),
     getSettingCached("seo")
   ]);
-  const title = seo.defaultTitle.trim() || branding.siteName;
+  const title = siteNameIn(locale, seo.defaultTitle.trim() || branding.siteName);
   const written = seo.defaultDescription.trim() || branding.tagline.trim();
   const book = await loadTranslations(locale, written ? [{ kind: "TEXT", value: written }] : []);
 
@@ -195,11 +196,12 @@ async function HomeIndex() {
       : await localizeChrome(locale, navigation, await getSettingCached("footer"), branding);
   const destinations = chrome?.navigation.header ?? navigation.header;
   const tagline = (chrome?.branding.tagline ?? branding.tagline).trim();
-  const english = (value: string) => (chrome ? <span lang="en">{value}</span> : value);
+  const name = chrome?.branding.siteName ?? branding.siteName;
+  const nameLang = siteNameLang(locale, name);
 
   const hero = (
     <PageHero
-      title={english(branding.siteName)}
+      title={nameLang ? <span lang={nameLang}>{name}</span> : name}
       description={
         tagline ? (
           chrome && !chrome.taglineTranslated ? (
