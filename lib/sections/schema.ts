@@ -1180,8 +1180,8 @@ export const faqSectionSchema = z.object({
     .default([])
     .describe("The questions, in the order they should appear."),
   allowMultipleOpen: flag(
-    false,
-    "Lets several answers stay open at once. With it off, opening one closes the last."
+    true,
+    "Lets several answers stay open at once, so a reader keeps adding as they explore. With it off, opening one closes the last."
   )
 });
 

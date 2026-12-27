@@ -938,6 +938,13 @@ job changes the subject, and the role then refuses it.
       every map block on a live page. It fills only an empty directions link on a block whose pin is
       within about 200 m of 22.3132798, 87.3136668; a block pinned elsewhere, or already linking
       somewhere, is reported and left alone. It writes no English.
+  30. `npx tsx scripts/content-2026-12-27-faq-open-several.ts`: every questions-and-answers block keeps
+      several answers open at once, as the owner asked on 27 December 2026: the list starts closed and a
+      reader keeps adding to what is open. It turns on the block's *Let several answers stay open at
+      once* switch (`allowMultipleOpen`) on every FAQ block of a page that is not deleted, and changes nothing
+      else in the payload; a block whose payload does not parse is reported and left alone. It writes no
+      English. On production as released there is one such block, the About page's, and the preview
+      reads `records: {"changed":1}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
