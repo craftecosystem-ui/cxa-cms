@@ -30,8 +30,6 @@
     --cf-ease: var(--ds-ease);
     --cp-ink: color-mix(in oklab, var(--gold-500) 72%, var(--ds-night));
     --cp-w: 1.5px;
-    --cp-row-gap: 80px;
-    --cp-plate-gap: 48px;
   }
 
   .cf-band > .ds-wrap {
@@ -56,6 +54,8 @@
   /* ── The rows ─────────────────────────────────────────────────────────────────────────────── */
 
   .cp-wall {
+    --cp-row-gap: 80px;
+    --cp-plate-gap: 48px;
     position: relative;
     max-width: 680px;
     margin-inline: auto;
@@ -304,13 +304,10 @@
   /* ── The thread, wide wall: along each row and back ────────────────────────────────────────── */
 
   @container cf (min-width: 1180px) {
-    .cf-band {
+    .cp-wall {
       --cp-plate-gap: 24px;
       --cp-m: 44px;
       --cp-r: 26px;
-    }
-
-    .cp-wall {
       max-width: none;
       padding-inline-start: 0;
     }
@@ -405,11 +402,27 @@
 
   @media (max-width: 700px) {
     .cp-wall {
-      padding-inline-start: 48px;
+      padding-inline-start: 40px;
     }
 
     .cp-row {
-      --cp-x: -28px;
+      --cp-x: -22px;
+    }
+
+    .cf-num,
+    .cp-head .cp-mark {
+      inset-inline-start: calc(var(--cp-x) - 18px);
+      width: 36px;
+      height: 36px;
+    }
+
+    .cf-num {
+      inset-block-start: 2px;
+      font-size: 0.875rem;
+    }
+
+    .cp-head .cp-mark {
+      inset-block-start: 6px;
     }
 
     .cf-btns > .ds-btn {
