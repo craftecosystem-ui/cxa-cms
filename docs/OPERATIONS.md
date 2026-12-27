@@ -970,6 +970,10 @@ job changes the subject, and the role then refuses it.
   35. `npx tsx scripts/content-2026-12-27-faq-walkthroughs.ts`: the About page's answer on walking through a
       gallery online points at the walkthroughs' own pages. One sentence changes, so step 15 runs again
       after it.
+  36. `npx tsx scripts/content-2026-12-27-vectorisation.ts --pictures <folder>`: Image vectorisation as a
+      project of its own, by Ankit Kumar and N C Deepika, under Science and Technology Behind Craft, with a
+      carved block and its traced drawing as the cover. Then step 34 again with `image-vectorisation` after
+      the walkthroughs, and step 15 once its translations are in the script.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
