@@ -37,7 +37,7 @@ export const BLOCK_ISLANDS: Partial<Record<IslandKey, readonly string[]>> = {
   PARALLAX_BANNER: ["ParallaxStage"],
   HORIZONTAL_RAIL: ["RailStage", "ArcCarousel"],
   PROCESS_STEPS: ["ProcessStage"],
-  PLATFORM_PILLARS: ["PillarsStage"],
+  PLATFORM_PILLARS: ["PillarsStage", "PointerDrift"],
   FAQ: ["FaqList"],
   TIMELINE: ["TimelineSpine"],
   INDIA_MAP: ["IndiaMapStage"],

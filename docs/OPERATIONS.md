@@ -945,6 +945,10 @@ job changes the subject, and the role then refuses it.
       else in the payload; a block whose payload does not parse is reported and left alone. It writes no
       English. On production as released there is one such block, the About page's, and the preview
       reads `records: {"changed":1}`.
+  31. `npx tsx scripts/content-2026-12-27-workshop-2-traditions.ts`: the 2nd Toolkit Workshop's article
+      says its sixteen artisans came from nine traditions, the figure the owner chose on 27 December 2026.
+      It changes that one sentence and leaves an edited one alone. It writes English, so step 15 runs
+      again after it. On production as released, the preview reads `records: {"changed":1}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
