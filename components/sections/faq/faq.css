@@ -56,9 +56,10 @@
     margin: 0;
   }
 
+  /* Number and chevron sit on the question's FIRST line, so a question that wraps reads from its start. */
   .faq-q button {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 14px;
     width: 100%;
     min-height: 56px;
@@ -82,6 +83,7 @@
 
   .faq-n {
     flex: none;
+    padding-block-start: 0.3rem;
     min-width: 2ch;
     font: 600 0.8125rem/1 var(--font-jetbrains-mono), ui-monospace, monospace;
     letter-spacing: 0.02em;
@@ -99,6 +101,7 @@
 
   .faq-ic {
     flex: none;
+    margin-block: -4px;
     display: grid;
     place-items: center;
     width: 32px;

@@ -251,8 +251,21 @@
       grid-row: 3 / 5;
     }
 
-    .cf-plate[data-featured] .cf-frame {
+    /*
+     * A featured plate stands as tall as the pair stacked beside it. The mount takes the difference, the
+     * print centred on it like a float-mounted print, so its caption lines up with the lower plate's
+     * caption across the wall instead of leaving a gap under the buttons.
+     */
+    .cf-wall[data-count="9"] > .cf-plate[data-featured] .cf-frame {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
       padding: 14px;
+    }
+
+    .cf-wall[data-count="9"] > .cf-plate[data-featured] .cf-cap {
+      flex: none;
     }
   }
 
