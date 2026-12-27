@@ -3,6 +3,7 @@ import { FooterSignup } from "@/components/site/ds/FooterSignup";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { SiteBrand } from "@/components/site/SiteBrand";
 import { fillNodes, markEnglish } from "@/components/site/text-nodes";
+import { siteNameLang } from "@/lib/i18n/centre-name";
 import { fill } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import { englishFallback, messagesFor, type Messages, type MessageKey } from "@/lib/i18n/messages";
@@ -62,7 +63,8 @@ export function SiteFooter({
   const lang = (key: MessageKey) => englishFallback(locale, key);
   const referenceLabels: Readonly<Record<string, string>> = t.footer.reference;
   const name = branding.siteName;
-  const nameNode = english ? <span lang={english}>{name}</span> : name;
+  const nameLang = siteNameLang(locale, name);
+  const nameNode = nameLang ? <span lang={nameLang}>{name}</span> : name;
 
   const columns: FooterColumn[] = [
     ...navColumns(items, t.footer.explore),

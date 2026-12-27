@@ -13,6 +13,7 @@ import {
   localizeHref,
   type Locale
 } from "@/lib/i18n/locales";
+import { siteNameIn } from "@/lib/i18n/centre-name";
 import { getRequestLocale } from "@/lib/i18n/request";
 
 /**
@@ -129,7 +130,7 @@ function ownsCanonicalElsewhere(metadata: Metadata, englishPath: string, locale:
 }
 
 async function englishPageMetadata(input: PageMetadataInput): Promise<Metadata> {
-  const name = await siteName();
+  const name = siteNameIn(getRequestLocale(), await siteName());
   const canonical = input.canonicalOverride ?? absoluteUrl(input.path);
   const description = input.description
     ? truncateWords(input.description.replace(/\s+/g, " ").trim(), MAX_DESCRIPTION)

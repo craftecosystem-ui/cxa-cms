@@ -31,6 +31,7 @@ import { motion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
 
 import { EASE_OUT } from "@/components/motion/constants";
+import { centreName } from "@/lib/i18n/centre-name";
 import type { Locale } from "@/lib/i18n/locales";
 import type { en as homeEn } from "@/lib/i18n/messages/home/en";
 import { cn } from "@/lib/utils";
@@ -48,8 +49,10 @@ export interface SceneProps {
   locale: Locale;
 }
 
-/** The Centre's name, which stays in English in every language (docs/ARCHITECTURE.md §8.8). */
-export const CENTRE_NAME = "Centre of Excellence";
+/** "Centre of Excellence" in the page's language, as the scenes set it large. */
+export function shortCentreName(locale: Locale): string {
+  return centreName(locale)?.short ?? "Centre of Excellence";
+}
 
 /**
  * THE CINEMATIC'S AMBIENT TIER — the four durations its ornament layers move on, named here so no

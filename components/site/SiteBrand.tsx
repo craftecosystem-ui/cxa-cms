@@ -75,8 +75,12 @@ export interface SiteBrandProps {
   /** Footer only. Turns the wordmark into the seven-click studio door described above. */
   asStudioDoor?: boolean;
   className?: string;
-  /** The page's language: the link goes to that language's home, and the English name is marked. */
+  /** The page's language: the link goes to that language's home, and a name still in English is marked. */
   locale?: Locale;
+  /** `lang` for the name when it is still the English one on another language's page. */
+  nameLang?: string;
+  /** What a phone's header shows in place of a name too long for it. */
+  phoneName?: string;
   /** `lang` for the tagline when it is still the English wording on another language's page. */
   taglineLang?: string;
   label?: string;
@@ -132,7 +136,8 @@ export function BrandMark({ className }: { variant: SiteBrandVariant; className?
 
 function wordmark(name: string) {
   return name.split(/(\S+-\S+)/).map((part, index) =>
-    index % 2 === 1 ? (
+    // A Sanskrit compound runs to half the name, wider than a phone has room for: it may break at its hyphens.
+    index % 2 === 1 && part.length <= 16 ? (
       <span key={index} className="whitespace-nowrap">
         {part}
       </span>
@@ -148,13 +153,14 @@ export function SiteBrand({
   asStudioDoor = false,
   className,
   locale = DEFAULT_LOCALE,
+  nameLang,
+  phoneName,
   taglineLang,
   label,
   children,
   ref
 }: SiteBrandProps) {
   const home = localizeHref("/", locale);
-  const nameLang = locale === DEFAULT_LOCALE ? undefined : "en";
   const router = useRouter();
   const pathname = publicPathname(usePathname());
 
@@ -215,8 +221,17 @@ export function SiteBrand({
 
       <span className="flex min-w-0 flex-col">
         {variant === "header" ? (
-          <span lang={nameLang} className="font-display text-[clamp(0.65625rem,calc(8.7vw_-_20.2px),0.84375rem)] font-semibold leading-[1.1] tracking-tight [text-wrap:balance] sm:text-[0.9375rem] sm:leading-tight">
-            {wordmark(branding.siteName)}
+          <span lang={nameLang} className="brand-name font-display text-[clamp(0.65625rem,calc(8.7vw_-_20.2px),0.84375rem)] font-semibold leading-[1.1] tracking-tight [text-wrap:balance] sm:text-[0.9375rem] sm:leading-tight">
+            {phoneName ? (
+              <>
+                <span aria-hidden="true" className="sm:hidden">
+                  {phoneName}
+                </span>
+                <span className="max-sm:sr-only">{wordmark(branding.siteName)}</span>
+              </>
+            ) : (
+              wordmark(branding.siteName)
+            )}
           </span>
         ) : (
           <>

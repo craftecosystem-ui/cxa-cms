@@ -25,8 +25,9 @@ export function generateStaticParams() {
   return [];
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  return rootMetadata();
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  return rootMetadata(isPrefixedLocale(lang) ? lang : undefined);
 }
 
 export const viewport: Viewport = rootViewport;

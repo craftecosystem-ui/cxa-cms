@@ -1,12 +1,13 @@
 import "server-only";
 
+import { siteNameIn } from "@/lib/i18n/centre-name";
 import { loadTranslations, type SourceRef, type TranslationBook } from "@/lib/i18n/content";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locales";
 import type { NavNode, SiteNavigation } from "@/lib/navigation";
 import type { BrandingSettings, FooterSettings } from "@/lib/settings/schema";
 
 /**
- * The editor-written words in the site's frame — menu labels, footer columns, the tagline — in the
+ * The editor-written words in the site's frame — menu labels, footer columns, the tagline, the Centre's name — in the
  * page's language, with every internal link pointing at the same language.
  *
  * One translation lookup for all of it. A label with no translation keeps its English and is marked
@@ -100,7 +101,7 @@ export async function localizeChrome(
         }))
       }))
     },
-    branding: { ...branding, tagline: tagline ?? branding.tagline },
+    branding: { ...branding, siteName: siteNameIn(locale, branding.siteName), tagline: tagline ?? branding.tagline },
     englishLabels,
     taglineTranslated: tagline !== null || branding.tagline.trim().length === 0,
     legalNoteTranslated: legalNote !== null || footer.legalNote.trim().length === 0

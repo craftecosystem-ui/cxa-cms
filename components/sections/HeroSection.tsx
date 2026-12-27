@@ -330,9 +330,9 @@ const HEADLINE_CLASS = {
    * `text-pretty` in both, because a many-line headline is exactly where `text-balance` gives up.
    */
   withPlatesLong:
-    "display-title text-pretty text-[1.9rem] leading-[1.1] text-white sm:text-[2.4rem] md:text-[2.8rem] lg:text-[3rem] lg:leading-[1.07] xl:text-[3.4rem] 2xl:text-[3.8rem]",
+    "hero-long display-title text-pretty text-[1.9rem] leading-[1.1] text-white sm:text-[2.4rem] md:text-[2.8rem] lg:text-[3rem] lg:leading-[1.07] xl:text-[3.4rem] 2xl:text-[3.8rem]",
   aloneLong:
-    "display-title text-pretty text-[1.9rem] leading-[1.1] text-white sm:text-[2.4rem] md:text-[3rem] lg:text-[3.5rem] xl:text-[4rem] xl:leading-[1.06]"
+    "hero-long display-title text-pretty text-[1.9rem] leading-[1.1] text-white sm:text-[2.4rem] md:text-[3rem] lg:text-[3.5rem] xl:text-[4rem] xl:leading-[1.06]"
 } as const;
 
 /**

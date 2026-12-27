@@ -1378,8 +1378,13 @@ with `lang="en"` on its element. Never blank, and never half of a card in each l
   and lists take the Arabic comma. `npm run formats-check` (`scripts/formats-check.ts`, in CI after the
   rings check) formats dates, a count and both kinds of list in every language and fails on any letter
   outside the language's script, any digit other than 0–9, or an ASCII comma in Arabic script.
-- The Centre's name stays in English in every language; no Hindi or Bengali form appears on the
-  Centre's or IIT Kharagpur's own materials.
+- The Centre's name is translated in every language, as faithfully as the language allows
+  (`lib/i18n/centre-name.ts`, decided 27 December 2026). These are the site's own translations: no
+  official form was found on the Centre's or IIT Kharagpur's materials, and one the Institute approves
+  replaces ours there. The name is shown translated only while Settings holds the Centre's English name;
+  another name typed there is shown as typed, marked `lang="en"`. It stays in English on share cards,
+  on the About ring in Urdu, Kashmiri and Sindhi, whose letters come apart along a curve,
+  in feeds and calendars, in structured data, in citations, in e-mail and in the studio.
 
 ### 8.9 Editing translations
 
