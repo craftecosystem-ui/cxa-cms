@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'87339c9a2a7c3125d7cb4888eb38f649b4cf36c2fee00f0c26ef5c68d2974eb0'>;
+  StorageHashBase<'bb982fbbde92763bd2a8737e225d09f1aa50347e403427415d6ae3cbb1b0abb7'>;
 export type ExecutionHash =
   ExecutionHashBase<'508242c44f832621e5159ebd59af65ca427e01a617f1285f9181cf09791a9b92'>;
 export type ProfileHash =
@@ -1822,6 +1822,7 @@ export namespace Models {
   };
   export type public_ProjectMember = {
     personId: FieldOutputTypes['public']['ProjectMember']['personId'];
+    personOrder: FieldOutputTypes['public']['ProjectMember']['personOrder'];
     position: FieldOutputTypes['public']['ProjectMember']['position'];
     projectId: FieldOutputTypes['public']['ProjectMember']['projectId'];
     role: FieldOutputTypes['public']['ProjectMember']['role'];
@@ -1892,6 +1893,7 @@ export namespace Models {
   };
   export type public_PublicationAuthor = {
     personId: FieldOutputTypes['public']['PublicationAuthor']['personId'];
+    personOrder: FieldOutputTypes['public']['PublicationAuthor']['personOrder'];
     position: FieldOutputTypes['public']['PublicationAuthor']['position'];
     publicationId: FieldOutputTypes['public']['PublicationAuthor']['publicationId'];
     person: public_Person;
@@ -7271,6 +7273,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly personOrder: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly position: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -7691,6 +7699,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly personOrder: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly position: {
@@ -14538,6 +14552,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly personOrder: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly position: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -14582,6 +14600,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly personId: { readonly column: 'personId' };
+                readonly personOrder: { readonly column: 'personOrder' };
                 readonly position: { readonly column: 'position' };
                 readonly projectId: { readonly column: 'projectId' };
                 readonly role: { readonly column: 'role' };
@@ -14981,6 +15000,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly personOrder: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly position: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -15021,6 +15044,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly personId: { readonly column: 'personId' };
+                readonly personOrder: { readonly column: 'personOrder' };
                 readonly position: { readonly column: 'position' };
                 readonly publicationId: { readonly column: 'publicationId' };
               };

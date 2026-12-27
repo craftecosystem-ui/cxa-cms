@@ -2,7 +2,6 @@ import "@/components/site/ds/design-system.css";
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import { RichText } from "@/components/RichText";
 import {
@@ -20,6 +19,7 @@ import { Crumbs } from "@/components/site/ds/Crumbs";
 import { newsDate } from "@/components/site/ds/NewsFeature";
 import { ShareButtons } from "@/components/site/ds/ShareButtons";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { leaveForMovedPage } from "@/lib/moved-page";
 import { liveStatusWhere } from "@/lib/content";
 import { livePublishable } from "@/lib/content-live";
 import { db } from "@/lib/db";
@@ -162,7 +162,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const now = new Date();
 
   const post = await db.orm.public.Post.where({ slug }).where(livePublishable(now)).with(postSelect(now)).first();
-  if (!post) notFound();
+  if (!post) return leaveForMovedPage(`news/${slug}`);
 
   const locale = getRequestLocale();
   const messages = getMessages();

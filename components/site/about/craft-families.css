@@ -159,6 +159,7 @@
   }
 
   .cf-print {
+    display: block;
     overflow: hidden;
     border-radius: 7px;
     background: var(--ds-night2);

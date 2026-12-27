@@ -13,6 +13,8 @@ import { canManageContent, canPublish } from "@/lib/permissions";
 import { LinkButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { FormSection } from "@/components/studio/FormSection";
+import { personProjectOrder, personPublicationOrder } from "@/lib/people/profile-order";
+import { ProfileOrderBoard } from "./ProfileOrderBoard";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
 import { PersonEditor, type EditorMedia, type PersonFormValue } from "./PersonEditor";
 
@@ -191,6 +193,22 @@ export default async function StudioPersonPage({
       )
     : [];
 
+  const [arrangedProjects, arrangedPublications] = person
+    ? await Promise.all([
+        db.orm.public.Project.where({ deletedAt: null })
+          .where((project) => project.members.some({ personId: person.id }))
+          .with(personProjectOrder(person.id))
+          .select("id", "title", "status")
+          .include("members", (members) => members.where({ personId: person.id }).select("role"))
+          .all(),
+        db.orm.public.Publication.where({ deletedAt: null })
+          .where((publication) => publication.authors.some({ personId: person.id }))
+          .with(personPublicationOrder(person.id))
+          .select("id", "title", "status", "year")
+          .all()
+      ])
+    : [[], []];
+
   return (
     <div className="mx-auto w-full max-w-6xl">
       <StudioPageHeader
@@ -259,6 +277,39 @@ export default async function StudioPersonPage({
               ))}
             </ul>
           )}
+        </FormSection>
+      ) : null}
+
+      {person && (arrangedProjects.length > 0 || arrangedPublications.length > 0) ? (
+        <FormSection
+          title="Order on this profile"
+          description="Drag a project or a publication, or use the move buttons, to set the order this person's page shows them in. It saves as you move it, and changes nothing on any other page."
+          className="mb-6"
+        >
+          {arrangedProjects.length > 0 ? (
+            <ProfileOrderBoard
+              personId={person.id}
+              list="projects"
+              rows={arrangedProjects.map((project) => ({
+                id: project.id,
+                title: project.title,
+                detail: project.members[0]?.role?.trim() ?? "",
+                status: project.status
+              }))}
+            />
+          ) : null}
+          {arrangedPublications.length > 0 ? (
+            <ProfileOrderBoard
+              personId={person.id}
+              list="publications"
+              rows={arrangedPublications.map((publication) => ({
+                id: publication.id,
+                title: publication.title,
+                detail: String(publication.year),
+                status: publication.status
+              }))}
+            />
+          ) : null}
         </FormSection>
       ) : null}
 

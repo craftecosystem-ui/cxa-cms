@@ -1,7 +1,6 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import {
   CalendarDays,
   ExternalLink,
@@ -26,9 +25,11 @@ import { TagList } from "@/components/site/TagList";
 import { Badge } from "@/components/ui/Badge";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { personInitials } from "@/components/site/PersonCard";
+import { leaveForMovedPage } from "@/lib/moved-page";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import { publicationDisplayVenue } from "@/lib/citation";
+import { personProjectOrder, personPublicationOrder } from "@/lib/people/profile-order";
 import { coverOr, galleryCover } from "@/lib/media/fallback";
 import { framingAssets, withBaseAsset } from "@/lib/media/framing";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
@@ -427,7 +428,7 @@ export async function generateMetadata({
 export default async function PersonPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const person = await loadPerson(slug);
-  if (!person) notFound();
+  if (!person) return leaveForMovedPage(`people/${slug}`);
 
   const authored = db.orm.public.Publication.where(liveStatusWhere()).where((publication) =>
     publication.authors.some({ personId: person.id })
@@ -450,27 +451,15 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
   ] = await Promise.all([
     getSettingCached("branding"),
     authored
-      // Newest first, by year and then month as on /publications, with a TOTAL order: `id` last so two
-      // papers from the same date with the same title cannot swap places between requests.
-      .orderBy([
-        (publication) => publication.year.desc(),
-        (publication) => publication.month.desc({ nulls: "last" }),
-        (publication) => publication.title.asc(),
-        (publication) => publication.id.asc()
-      ])
+      // As an editor arranged them for this profile, else newest first (lib/people/profile-order.ts).
+      .with(personPublicationOrder(person.id))
       .limit(PUBLICATION_CAP)
       .with(publicationSelect)
       .all(),
     authored.aggregate((publications) => ({ n: publications.count() })).then(({ n }) => n),
     memberOf
-      // `nulls: "last"` is load-bearing: Postgres sorts NULLs FIRST on a DESC order, so a project with
-      // no start date would otherwise lead the list.
-      .orderBy([
-        (project) => project.sortOrder.asc(),
-        (project) => project.startedOn.desc({ nulls: "last" }),
-        (project) => project.title.asc(),
-        (project) => project.id.asc()
-      ])
+      // As an editor arranged them for this profile, else the site's order of projects.
+      .with(personProjectOrder(person.id))
       .limit(PROJECT_CAP)
       .select(
         "id",

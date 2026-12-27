@@ -20,6 +20,7 @@ import { MediaFrame } from "@/components/site/ds/MediaFrame";
 import { StageHero } from "@/components/site/ds/NightStage";
 import { ShareButtons } from "@/components/site/ds/ShareButtons";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { leaveForMovedPage } from "@/lib/moved-page";
 import { authMailInfo } from "@/lib/auth/auth-mail";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
@@ -160,7 +161,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   if (!features.events) notFound();
 
   const found = await db.orm.public.CoeEvent.where({ slug, ...liveStatusWhere() }).with(eventSelect).first();
-  if (!found) notFound();
+  if (!found) return leaveForMovedPage(`events/${slug}`);
 
   const locale = getRequestLocale();
   const messages = getMessages();

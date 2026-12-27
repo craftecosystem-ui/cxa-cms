@@ -1,0 +1,122 @@
+[
+  {
+    "id": "column.public.project_members.personOrder",
+    "label": "Add column \"personOrder\" to \"project_members\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "personOrder",
+        "table": "project_members"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"personOrder\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project_members",
+          "personOrder"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"personOrder\" on \"project_members\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"personOrder\"",
+        "sql": "ALTER TABLE \"public\".\"project_members\" ADD COLUMN \"personOrder\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"personOrder\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project_members",
+          "personOrder"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"personOrder\" on \"project_members\""
+        }
+      },
+      {
+        "description": "verify column \"personOrder\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project_members",
+          "personOrder",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.publication_authors.personOrder",
+    "label": "Add column \"personOrder\" to \"publication_authors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "personOrder",
+        "table": "publication_authors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"personOrder\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "publication_authors",
+          "personOrder"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"personOrder\" on \"publication_authors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"personOrder\"",
+        "sql": "ALTER TABLE \"public\".\"publication_authors\" ADD COLUMN \"personOrder\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"personOrder\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "publication_authors",
+          "personOrder"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"personOrder\" on \"publication_authors\""
+        }
+      },
+      {
+        "description": "verify column \"personOrder\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "publication_authors",
+          "personOrder",
+          "integer"
+        ]
+      }
+    ]
+  }
+]

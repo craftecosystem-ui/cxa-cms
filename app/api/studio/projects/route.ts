@@ -4,6 +4,7 @@ import { optionalFilters, type CollectionRowOf } from "@prisma/orm-postgres/orm-
 import { z } from "@/lib/zod";
 import { richTextLinksAreSafe, UNSAFE_RICH_TEXT_LINK_MESSAGE } from "@/lib/safe-href";
 import { db } from "@/lib/db";
+import { projectProfileOrders } from "@/lib/people/profile-order";
 import {
   assertSameOrigin,
   badRequest,
@@ -304,6 +305,7 @@ async function replaceProjectSets(
     // `@@id([projectId, personId])` means one row per person; a duplicated pick would fail the insert
     // and roll the whole save back, so the same person named twice keeps their first position.
     const members = dedupeBy(body.members, (member) => member.personId);
+    const profileOrders = await projectProfileOrders(tx, projectId);
     await tx.orm.public.ProjectMember.where({ projectId }).deleteAndCount();
     if (members.length > 0) {
       await tx.orm.public.ProjectMember.createAndCount(
@@ -311,7 +313,8 @@ async function replaceProjectSets(
           projectId,
           personId: member.personId,
           role: member.role?.trim() || null,
-          position
+          position,
+          personOrder: profileOrders.get(member.personId) ?? null
         }))
       );
     }

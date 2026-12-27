@@ -16,6 +16,7 @@ import { SectionHead } from "@/components/site/ds/SectionHead";
 import { DocumentFrame } from "@/components/site/DocumentFrame";
 import { houseProseTypeset } from "@/components/site/ProseArticle";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { leaveForMovedPage } from "@/lib/moved-page";
 import { publicationDisplayVenue } from "@/lib/citation";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
@@ -147,7 +148,7 @@ export default async function PublicationPage({ params }: { params: Promise<{ sl
   if (!features.publications) notFound();
 
   const publication = await loadPublication(slug);
-  if (!publication) notFound();
+  if (!publication) return leaveForMovedPage(`publications/${slug}`);
 
   const locale = getRequestLocale();
   const messages = getMessages();

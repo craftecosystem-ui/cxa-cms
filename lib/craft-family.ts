@@ -19,7 +19,7 @@ export const CRAFT_FAMILIES: readonly CraftFamily[] = CRAFT_CATEGORY_SHEETS.map(
 
 export const CRAFT_FAMILY_SLUGS: readonly string[] = CRAFT_FAMILIES.map((family) => family.slug);
 
-const KALAVIGYAN_CATEGORIES: Readonly<Record<string, string>> = {
+export const KALAVIGYAN_CATEGORIES: Readonly<Record<string, string>> = {
   textile: "Textiles-Based-Craft-Category",
   metal: "Metal-Craft-Category",
   stone: "Stone-Craft-Category",

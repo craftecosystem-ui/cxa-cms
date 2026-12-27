@@ -35,6 +35,10 @@ import type { CraftSheet } from "@/lib/media/craft-sheets";
  * button; on a narrow wall it runs down the gutter through the badges, with the row headings as its
  * waypoints. It is decoration only, and every piece of it is `aria-hidden`.
  *
+ * THE PICTURE OPENS THE CRAFT EXPLORER at its family, as the owner asked on 27 December 2026. It is a
+ * pointer's shortcut to the second button, so it stays out of the tab order and nine families do not
+ * become twenty-seven stops; its photograph keeps its alternative text.
+ *
  * TWO BUTTONS ON ONE LINE, NAMED FOR WHERE THEY GO: "KalaVigyan" and "Craft Explorer", short enough to
  * sit side by side on a phone in every language, each described by its family's title
  * (`aria-describedby`) so nine pairs of links stay distinguishable to a screen reader.
@@ -45,7 +49,7 @@ export type CraftPathRowKind = "earth" | "plants" | "cloth";
 export interface CraftFamilyPlate {
   sheet: CraftSheet;
   title: string;
-  /** The plate's line under its title: its craft count, or where it is read. */
+  /** The plate's line under its title: how many crafts KalaVigyan holds in the family. */
   meta: string | null;
   kalaVigyan: string | null;
   explorer: string;
@@ -149,7 +153,7 @@ export function CraftFamilies({ eyebrow, title, titleId, cta, kalaVigyanLabel, e
                           {String(number).padStart(2, "0")}
                         </span>
                         <div className="cf-frame">
-                          <div className="cf-print">
+                          <Link className="cf-print" href={plate.explorer} tabIndex={-1}>
                             <Image
                               src={plate.sheet.src}
                               width={plate.sheet.width}
@@ -159,7 +163,7 @@ export function CraftFamilies({ eyebrow, title, titleId, cta, kalaVigyanLabel, e
                               sizes="(max-width: 700px) 100vw, 420px"
                               alt={plate.alt}
                             />
-                          </div>
+                          </Link>
                         </div>
                         <div className="cf-cap">
                           <div className="cf-name">

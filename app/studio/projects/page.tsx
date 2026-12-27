@@ -305,7 +305,7 @@ export default async function StudioProjectsPage({
         }
         actions={
           <>
-            {canArrange && !filtered ? (
+            {canArrange ? (
               <LinkButton href="/studio/projects/order" variant="secondary" icon={ArrowDownUp}>
                 Order on the site
               </LinkButton>
