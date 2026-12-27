@@ -63,7 +63,7 @@ export const doi: Translation<typeof en> = {
     note: "एह् सैटिंगां सिर्फ इस ब्राउजर च रक्खियां जंदियां न ते बदलदे गै लागू होई जंदियां न।"
   },
   footer: {
-    kicker: "आईआईटी खड़गपुर · Centre of Excellence",
+    kicker: "आईआईटी खड़गपुर · उत्कृश्टता केंदर",
     resolveLead: "जित्थै बरासत मिलदी ऐ",
     resolveAccent: "बुद्धिमत्ता कन्नै।",
     newsletterBlurb:

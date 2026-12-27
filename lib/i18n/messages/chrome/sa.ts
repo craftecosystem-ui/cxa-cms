@@ -63,7 +63,7 @@ export const sa: Translation<typeof en> = {
     note: "एते विन्यासाः केवलम् अस्मिन् ब्राउजरे रक्ष्यन्ते, परिवर्तनसमये एव प्रभाविनः भवन्ति च।"
   },
   footer: {
-    kicker: "आईआईटी खड्गपुर · Centre of Excellence",
+    kicker: "आईआईटी खड्गपुर · उत्कृष्टता-केन्द्रम्",
     resolveLead: "यत्र परम्परा सङ्गच्छते",
     resolveAccent: "बुद्ध्या।",
     newsletterBlurb:

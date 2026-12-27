@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const kok: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence चें संशोधन, मनशां, प्रकाशनां आनी जिवो संग्रह.",
+  fallbackDescription: "उत्कृश्टताय केंद्राचें संशोधन, मनशां, प्रकाशनां आनी जिवो संग्रह.",
   exploreResearch: "संशोधन पळयात",
   contactCentre: "केंद्राकडेन संपर्क सादात",
   whereToBegin: "खंयसावन सुरवात करची",
@@ -48,7 +48,7 @@ export const kok: Translation<typeof en> = {
       "सांस्कृतीक वारसो"
     ],
     appears: "केंद्राचें आगमन",
-    begins: "हांगासावनूच Centre of Excellence ची सुरवात जाता.",
+    begins: "हांगासावनूच उत्कृश्टताय केंद्राची सुरवात जाता.",
     platform:
       "हस्तकला, सांस्कृतीक गिन्यान, संशोधन, डिझायन आनी कृत्रिम बुद्धिमत्ता हांकां एकठांय हाडून हस्तकलेचें जतन, समजणी आनी तिचे कडेन नातें जोडपाच्यो नव्यो वाटो तयार करपी एक व्यासपीठ.",
     positioning: ["पारंपरीक गिन्यानाची सुवात घेवप न्हय.", "कारागिराची सुवात घेवप न्हय.", "जें आदींच आसा, ताचो विस्तार करप."],

@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const doi: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence दा शोध, लोक, प्रकाशन ते जींदा संग्रह।",
+  fallbackDescription: "उत्कृश्टता केंदर दा शोध, लोक, प्रकाशन ते जींदा संग्रह।",
   exploreResearch: "शोध दिक्खो",
   contactCentre: "केंदर कन्नै राबता करो",
   whereToBegin: "कुत्थुआं शुरू करो",
@@ -48,7 +48,7 @@ export const doi: Translation<typeof en> = {
       "सांस्कृतिक बरासत"
     ],
     appears: "केंदर सामनै औंदा ऐ",
-    begins: "इत्थुआं गै Centre of Excellence दी शुरूआत होंदी ऐ।",
+    begins: "इत्थुआं गै उत्कृश्टता केंदर दी शुरूआत होंदी ऐ।",
     platform:
       "इक ऐसा मंच जेह्ड़ा शिल्प, सांस्कृतिक ज्ञान, शोध, डिजाइन ते कृत्रिम बुद्धिमत्ता गी इक थां किट्ठा करियै शिल्प गी सांभने, समझने ते उसदे कन्नै जुड़ने दे नमें तरीके घड़दा ऐ।",
     positioning: ["रवायती ज्ञान दी थां लैना नेईं।", "बनाने आह्ले दी थां लैना नेईं।", "जो पैह्लें गै ऐ, उसी अग्गें बधाना।"],

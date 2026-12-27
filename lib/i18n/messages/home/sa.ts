@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const sa: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence इत्यस्य अनुसन्धानं, जनाः, प्रकाशनानि, जीवन्तः संग्रहः च।",
+  fallbackDescription: "उत्कृष्टता-केन्द्रस्य अनुसन्धानं, जनाः, प्रकाशनानि, जीवन्तः संग्रहः च।",
   exploreResearch: "अनुसन्धानं पश्यतु",
   contactCentre: "केन्द्रेण सह सम्पर्कं करोतु",
   whereToBegin: "कुतः आरभ्यताम्",
@@ -48,7 +48,7 @@ export const sa: Translation<typeof en> = {
       "सांस्कृतिकः दायः"
     ],
     appears: "केन्द्रस्य आविर्भावः",
-    begins: "अत्रैव Centre of Excellence इत्यस्य आरम्भः।",
+    begins: "अत्रैव उत्कृष्टता-केन्द्रस्य आरम्भः।",
     platform:
       "हस्तकलां, सांस्कृतिकज्ञानम्, अनुसन्धानं, डिजाइन, कृत्रिमबुद्धिं च एकत्र आनीय हस्तकलायाः संरक्षणस्य, अवबोधस्य, तया सह सम्बन्धस्य च नूतनान् मार्गान् रचयन् एकः मञ्चः।",
     positioning: ["न पारम्परिकज्ञानस्य स्थानापन्नम्।", "न निर्मातुः स्थानापन्नम्।", "यत् पूर्वमेव अस्ति, तस्य विस्तारः।"],

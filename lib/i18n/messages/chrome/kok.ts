@@ -63,7 +63,7 @@ export const kok: Translation<typeof en> = {
     note: "हीं सेटिंगां फकत ह्याच ब्राउझरांत दवरतात आनी बदल्ल्या बरोबर लागू जातात."
   },
   footer: {
-    kicker: "आयआयटी खरगपूर · Centre of Excellence",
+    kicker: "आयआयटी खरगपूर · उत्कृश्टताय केंद्र",
     resolveLead: "जंय वारसो मेळटा",
     resolveAccent: "बुद्धिमत्तेक.",
     newsletterBlurb:
