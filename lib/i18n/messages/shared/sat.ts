@@ -8,6 +8,14 @@ export const sat: Translation<typeof en> = {
   breadcrumbs: {
     label: "ᱥᱟᱦᱴᱟ ᱦᱚᱨᱟ"
   },
+  toolbar: {
+    time: "ᱚᱠᱛᱮ",
+    anyTime: "ᱡᱟᱦᱟᱸ ᱦᱚᱸ ᱚᱠᱛᱮ",
+    from: "ᱛᱤᱦᱤᱧ ᱠᱷᱚᱱ",
+    to: "ᱛᱤᱦᱤᱧ ᱦᱟᱹᱵᱤᱡ",
+    apply: "ᱵᱮᱵᱷᱟᱨ ᱢᱮ",
+    filters: "ᱠᱷᱟᱴᱚᱠᱚ"
+  },
   resultSummary: {
     none: "ᱩᱫᱩᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱟᱦᱟᱸ {singular} ᱵᱟᱹᱱᱩᱜᱼᱟ",
     all: {

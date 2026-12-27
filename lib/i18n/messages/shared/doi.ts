@@ -8,6 +8,14 @@ export const doi: Translation<typeof en> = {
   breadcrumbs: {
     label: "रस्ता-सूचक"
   },
+  toolbar: {
+    time: "समां",
+    anyTime: "कोई बी समां",
+    from: "कदूं थमां",
+    to: "कदूं तगर",
+    apply: "लागू करो",
+    filters: "फिल्टर"
+  },
   resultSummary: {
     none: "दस्सने लेई कोई {singular} नेईं",
     all: { one: "इत्थै {total} {noun} ऐ", other: "इत्थै सारे {total} {noun} न" },

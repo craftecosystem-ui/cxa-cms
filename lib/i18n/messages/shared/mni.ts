@@ -8,6 +8,14 @@ export const mni: Translation<typeof en> = {
   breadcrumbs: {
     label: "ꯂꯃꯥꯏꯒꯤ ꯂꯝꯕꯤ"
   },
+  toolbar: {
+    time: "ꯃꯇꯝ",
+    anyTime: "ꯃꯇꯝ ꯑꯃꯍꯦꯛꯇ",
+    from: "ꯍꯧꯔꯛꯐꯝ",
+    to: "ꯂꯣꯏꯁꯤꯟꯐꯝ",
+    apply: "ꯁꯤꯖꯤꯟꯅꯕꯤꯌꯨ",
+    filters: "ꯐꯤꯜꯇꯔꯁꯤꯡ"
+  },
   resultSummary: {
     none: "ꯎꯠꯅꯕ {singular} ꯑꯃꯠꯇ ꯂꯩꯇꯦ",
     all: { one: "ꯎꯠꯂꯤ — {noun}: {total}", other: "ꯄꯨꯝꯅꯃꯛ ꯎꯠꯂꯤ — {noun}: ꯄꯨꯝꯅꯃꯛꯇ {total}" },

@@ -8,6 +8,14 @@ export const kok: Translation<typeof en> = {
   breadcrumbs: {
     label: "पथदर्शक"
   },
+  toolbar: {
+    time: "काळ",
+    anyTime: "खंयचोय काळ",
+    from: "केन्नाथावन",
+    to: "केन्नामेरेन",
+    apply: "लागू करात",
+    filters: "फिल्टर"
+  },
   resultSummary: {
     none: "दाखोवपाक एकूय {singular} ना",
     all: { one: "दाखयतात: {total} {noun}", other: "दाखयतात: {total} {noun} (पुराय वळेरी)" },

@@ -8,6 +8,14 @@ export const gu: Translation<typeof en> = {
   breadcrumbs: {
     label: "પથદર્શક"
   },
+  toolbar: {
+    time: "સમય",
+    anyTime: "કોઈ પણ સમય",
+    from: "ક્યારથી",
+    to: "ક્યાં સુધી",
+    apply: "લાગુ કરો",
+    filters: "ફિલ્ટર"
+  },
   resultSummary: {
     none: "બતાવવા માટે કોઈ {singular} નથી",
     all: { one: "{total} {noun} દર્શાવેલ છે", other: "તમામ {total} {noun} દર્શાવેલ છે" },

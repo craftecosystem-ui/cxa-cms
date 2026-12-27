@@ -8,6 +8,14 @@ export const te: Translation<typeof en> = {
   breadcrumbs: {
     label: "పేజీ మార్గం"
   },
+  toolbar: {
+    time: "కాలం",
+    anyTime: "ఏ కాలమైనా",
+    from: "ఎప్పటి నుండి",
+    to: "ఎప్పటి వరకు",
+    apply: "వర్తింపజేయండి",
+    filters: "ఫిల్టర్లు"
+  },
   resultSummary: {
     none: "చూపించడానికి {plural} లేవు",
     all: { one: "{total} {noun} చూపబడుతోంది", other: "మొత్తం {total} {noun} చూపబడుతున్నాయి" },

@@ -8,6 +8,14 @@ export const brx: Translation<typeof en> = {
   breadcrumbs: {
     label: "लामानि चिन"
   },
+  toolbar: {
+    time: "सम",
+    anyTime: "जेबो सम",
+    from: "जागायनाय",
+    to: "जोबनाय",
+    apply: "बाहाय",
+    filters: "फिल्टार"
+  },
   resultSummary: {
     none: "दिन्थिनो थाखाय जेबो {singular} गैया",
     all: { one: "{noun}: {total} दिन्थिगासिनो दं", other: "{noun}: गासै {total} दिन्थिगासिनो दं" },

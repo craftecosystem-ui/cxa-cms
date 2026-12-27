@@ -8,6 +8,7 @@ import { FolderKanban } from "lucide-react";
 import { Crumbs } from "@/components/site/ds/Crumbs";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
 import { ListToolbar } from "@/components/site/ds/ListToolbar";
+import { listToolbarStrings } from "@/components/site/ds/toolbar-strings";
 import { Pager } from "@/components/site/ds/Pager";
 import { ProjectCard } from "@/components/site/ds/ProjectCard";
 import { liveStatusWhere } from "@/lib/content";
@@ -23,7 +24,7 @@ import { prerenderSafe } from "@/lib/prerender";
 import { projectCards, projectCardSelect } from "@/lib/projects/card";
 import { projectListOrder } from "@/lib/projects/order";
 import { pageMetadata } from "@/lib/seo";
-import { unique } from "@/lib/utils";
+import { hasTimeRange, parseTimeRange, rangeBounds, timeParams, yearTally } from "@/lib/time-range";
 
 export const revalidate = 300;
 
@@ -65,6 +66,8 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
   const requestedArea = firstValue(params.area);
   const requestedYear = firstValue(params.year);
   const requestedPage = Number.parseInt(firstValue(params.page), 10);
+  const range = parseTimeRange(params);
+  const ranged = hasTimeRange(range);
 
   const [areaRows, yearScan, stageRows] = await prerenderSafe(
     "projects facets",
@@ -103,12 +106,11 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
   );
 
   const yearScanTruncated = yearScan.length > YEAR_SCAN_LIMIT;
-  const years = unique(
-    yearScan
-      .slice(0, YEAR_SCAN_LIMIT)
-      .map((row) => row.startedOn?.getUTCFullYear())
-      .filter((year): year is number => typeof year === "number" && Number.isFinite(year))
+  const yearCounts = yearTally(
+    yearScan.slice(0, YEAR_SCAN_LIMIT).map((row) => row.startedOn),
+    null
   );
+  const years = yearCounts.map((entry) => entry.value);
 
   const stageCounts = new Map<ProjectStatus, number>(stageRows);
   const allCount = [...stageCounts.values()].reduce((sum, value) => sum + value, 0);
@@ -126,13 +128,14 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
   }
 
   const parsedYear = Number.parseInt(requestedYear, 10);
-  const year = Number.isFinite(parsedYear) && years.includes(parsedYear) ? parsedYear : null;
-  if (requestedYear && year === null) {
+  const year = !ranged && Number.isFinite(parsedYear) && years.includes(parsedYear) ? parsedYear : null;
+  if (requestedYear && !ranged && year === null) {
     ignored.push({ key: "projects.filters.yearIgnored", text: fill(text.filters.yearIgnored, { value: requestedYear }) });
   }
 
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
+  const bounds = rangeBounds(range, null);
   const where = db.orm.public.Project.where(live)
     .with((projects) => state !== null && projects.where({ state }))
     .with(
@@ -148,7 +151,9 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
             project.startedOn.lt(new Date(Date.UTC(year + 1, 0, 1)))
           )
         )
-    );
+    )
+    .with((projects) => bounds.gte !== null && projects.where((project) => project.startedOn.gte(bounds.gte as Date)))
+    .with((projects) => bounds.lt !== null && projects.where((project) => project.startedOn.lt(bounds.lt as Date)));
 
   const [total, englishProjects] = await prerenderSafe(
     "projects",
@@ -169,12 +174,12 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const pastTheEnd = total > 0 && projects.length === 0 && page > totalPages;
-  const hasFilters = Boolean(state || areaSlug || year !== null);
+  const hasFilters = Boolean(state || areaSlug || year !== null || ranged);
 
   const current: Record<string, string> = {};
   if (state) current.state = state;
   if (areaSlug) current.area = areaSlug;
-  if (year !== null) current.year = String(year);
+  Object.assign(current, timeParams(year, range));
   const action = localizeHref("/projects", locale);
   const pageHref = (target: number) => {
     const query = new URLSearchParams(current);
@@ -207,14 +212,16 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
             </p>
           </div>
           <ListToolbar
+            id="projects"
             action={action}
-            params={current}
+            params={page > 1 ? { ...current, page: String(page) } : current}
             label={text.filters.label}
             formatCount={count}
             className="ds-hero-tools"
+            strings={listToolbarStrings(locale)}
+            locale={locale}
             groups={[
               {
-                kind: "chips",
                 name: "state",
                 label: text.filters.stage,
                 labelLang: lang("projects.filters.stage"),
@@ -230,31 +237,28 @@ export default async function ProjectsIndexPage({ searchParams }: ProjectsPagePr
                 }))
               },
               {
-                kind: "select",
                 name: "area",
                 label: text.filters.area,
                 labelLang: lang("projects.filters.area"),
                 allLabel: text.filters.areaAll,
                 allLang: lang("projects.filters.areaAll"),
-                width: 280,
                 value: areaSlug,
                 options: englishAreas.map((area) => {
                   const shown = areaTitle.get(area.slug);
                   return { value: area.slug, label: shown?.title ?? area.title, lang: shown?.english ? "en" : undefined };
                 })
-              },
-              {
-                kind: "select",
-                name: "year",
-                label: text.filters.year,
-                labelLang: lang("projects.filters.year"),
-                allLabel: text.filters.yearAll,
-                allLang: lang("projects.filters.yearAll"),
-                width: 170,
-                value: year === null ? null : String(year),
-                options: years.map((value) => ({ value: String(value), label: String(value) }))
               }
             ]}
+            time={{
+              label: text.filters.year,
+              labelLang: lang("projects.filters.year"),
+              anyLabel: text.filters.yearAll,
+              anyLang: lang("projects.filters.yearAll"),
+              years: yearCounts,
+              year,
+              from: range.from,
+              to: range.to
+            }}
           />
         </div>
       </section>

@@ -9,13 +9,14 @@ import {
   type ModelAccessor,
   type ModelCallbackTools
 } from "@prisma/orm-postgres/orm-client";
-import { ArrowUpRight, BookOpen, Compass, Search, SearchX, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, Compass, Search, SearchX } from "lucide-react";
 
 import { CraftExplorerPanes, type CraftRowData } from "@/components/site/CraftMap";
 import { CraftPinMap, type MapCraft } from "@/components/site/ds/CraftPinMap";
 import { CraftRow } from "@/components/site/ds/CraftRow";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
-import { ListToolbar, type ToolbarGroup } from "@/components/site/ds/ListToolbar";
+import { ListToolbar, type ToolbarActive, type ToolbarGroup } from "@/components/site/ds/ListToolbar";
+import { listToolbarStrings } from "@/components/site/ds/toolbar-strings";
 import { StageHero } from "@/components/site/ds/NightStage";
 import { Pager } from "@/components/site/ds/Pager";
 import { liveStatusWhere } from "@/lib/content";
@@ -476,14 +477,14 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
   if (query.to) carried.push(["to", query.to]);
   if (query.view) carried.push(["view", query.view]);
 
-  const toolbarParams: Record<string, string> = {};
-  for (const [key, value] of carried) if (!(key in toolbarParams)) toolbarParams[key] = value;
-  if (query.q) toolbarParams.q = query.q;
+  const toolbarParams: Record<string, string[]> = {};
+  for (const [key, value] of carried) (toolbarParams[key] ??= []).push(value);
+  if (query.q) toolbarParams.q = [query.q];
+  if (page > 1) toolbarParams.page = [String(page)];
 
   const groups: ToolbarGroup[] = [];
   if (familyOptions.length > 1 || (familyOptions.length === 1 && familyOptions[0]?.count !== total)) {
     groups.push({
-      kind: "chips",
       name: "family",
       label: t.toolbar.family,
       labelLang: lang("craftExplorer.toolbar.family"),
@@ -496,20 +497,18 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
   }
   if (stateOptions.length > 1) {
     groups.push({
-      kind: "select",
       name: "region",
       label: t.toolbar.state,
       labelLang: lang("craftExplorer.toolbar.state"),
       allLabel: t.toolbar.stateAll,
       allLang: lang("craftExplorer.toolbar.stateAll"),
-      width: 240,
       value: regionIsState ? query.region : null,
       options: stateOptions
     });
   }
 
   const record = (translated: boolean) => voiceOf(locale, !translated);
-  const actives: { key: string; label: string; href: string; lang?: "en" }[] = [];
+  const actives: ToolbarActive[] = [];
   if (chosenRegion && !regionIsState) {
     const named = regionName(chosenRegion);
     actives.push({ key: "region", label: named.name, href: queryHref(explorerHref, query, { region: "" }), lang: named.lang });
@@ -666,28 +665,19 @@ export default async function CraftExplorerPage({ searchParams }: { searchParams
                 {t.search.submit}
               </button>
             </form>
-            {groups.length > 0 ? (
+            {groups.length > 0 || actives.length > 0 ? (
               <ListToolbar
+                id="explorer"
                 action={explorerHref}
                 params={toolbarParams}
                 label={t.toolbar.label}
                 formatCount={count}
-                spread
+                strings={listToolbarStrings(locale)}
+                locale={locale}
                 groups={groups}
+                active={actives}
+                clearHref={queryHref(explorerHref, { ...query, family: "", region: "", school: "", material: [], technique: [], from: "", to: "" })}
               />
-            ) : null}
-            {actives.length > 0 ? (
-              <div className="ds-active">
-                {actives.map((active) => (
-                  <Link key={active.key} className="ds-chip is-on" href={active.href} scroll={false} lang={active.lang}>
-                    {active.label}
-                    <X aria-hidden="true" className="ds-ic is-sm" />
-                    <span className="ds-sr" lang={lang("craftExplorer.filterBar.remove")}>
-                      {t.filterBar.remove}
-                    </span>
-                  </Link>
-                ))}
-              </div>
             ) : null}
           </div>
 
