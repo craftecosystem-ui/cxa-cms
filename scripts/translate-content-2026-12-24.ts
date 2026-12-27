@@ -20447,6 +20447,258 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     ta: "தளத்தின் மொழிப் பட்டி, ஆங்கிலத்தையும், இந்திய அரசியலமைப்பின் எட்டாவது அட்டவணையில் உள்ள 22 மொழிகள் ஒவ்வொன்றையும் வழங்குகிறது.",
     te: "వెబ్‌సైట్ భాషా మెనూ ఆంగ్లాన్నీ, భారత రాజ్యాంగ ఎనిమిదవ షెడ్యూల్‌లోని 22 భాషలలో ప్రతి ఒక్కదాన్నీ అందిస్తుంది.",
     ur: "سائٹ کے زبان کے مینو میں انگریزی اور ہندوستان کے آئین کے آٹھویں شیڈول میں شامل 22 زبانوں میں سے ہر ایک موجود ہے۔"
+  },
+  "The Field Repository's Data screen: totals for all its workshops, more than 6,610 files in 126 GB with 7,584 transcripts, split into images, videos, audio, documents and text, beside the list of workshops and field visits recorded in it": {
+    gu: "ક્ષેત્ર-અભિલેખ ભંડારની ‘ડેટા’ સ્ક્રીન: તેની બધી કાર્યશાળાઓના કુલ આંકડા, 126 જીબીમાં 6,610થી વધુ ફાઇલો, 7,584 લેખિત પાઠ સાથે, જે ચિત્રો, વીડિયો, ઓડિયો, દસ્તાવેજો અને લખાણમાં વહેંચાયેલી છે, તેમાં નોંધાયેલી કાર્યશાળાઓ અને ક્ષેત્ર-મુલાકાતોની સૂચિની બાજુમાં"
+  },
+  "The Design Repository's dashboard, headed “What would you like to do?”: the ministry desk's screens, from the ministry dashboard and annual plan to sanction orders and reports to approve, above the groups for designers, records, miscellaneous and admin": {
+    gu: "ડિઝાઇન ભંડારનું ડેશબોર્ડ, જેના મથાળે “તમે શું કરવા માગો છો?” લખેલું છે: મંત્રાલય ડેસ્કની સ્ક્રીનો, મંત્રાલયના ડેશબોર્ડ અને વાર્ષિક યોજનાથી લઈને મંજૂરીના આદેશો અને મંજૂર કરવાના અહેવાલો સુધી, ડિઝાઇનરો, અભિલેખો, વિવિધ અને વહીવટ માટેનાં જૂથોની ઉપર"
+  },
+  "KalaVigyan's map of India with a circle on each state sized by the crafts practised there, Uttar Pradesh the largest at 64, beside a bar chart of the crafts practised in each state": {
+    gu: "KalaVigyan પરનો ભારતનો નકશો, જેમાં દરેક રાજ્ય પર ત્યાં પ્રચલિત હસ્તકલાઓની સંખ્યા પ્રમાણે કદવાળું એક વર્તુળ છે અને 64 સાથે ઉત્તરપ્રદેશનું વર્તુળ સૌથી મોટું છે, દરેક રાજ્યમાં પ્રચલિત હસ્તકલાઓના સ્તંભ આલેખની બાજુમાં"
+  },
+  "The opening of Hand Block Printing, a virtual exhibition: a 3D gallery with a block-printed frieze, framed panels and a glass case of carved blocks, behind the title and the buttons Enter the virtual gallery and Take the guided tour": {
+    gu: "‘હાથે બીબાં છાપકામ’ નામના એક વર્ચ્યુઅલ પ્રદર્શનની શરૂઆત: બીબાંથી છાપેલી એક સુશોભન-પટ્ટી, ફ્રેમ કરેલાં ફલકો અને કોતરેલાં બીબાંની એક કાચપેટીવાળી 3ડી ગેલેરી, શીર્ષક અને ‘વર્ચ્યુઅલ ગેલેરીમાં પ્રવેશ કરો’ તથા ‘માર્ગદર્શિત સફર લો’ બટનોની પાછળ"
+  },
+  "The Method section of Immersive Episteme's About page: how a participant learns one tradition's process within a time limit, above a figure of a study's steps, consent, before learning, practice and introduction, the learning task in gold, and after learning": {
+    gu: "Immersive Episteme ના ‘અમારા વિશે’ પૃષ્ઠનો ‘પદ્ધતિ’ વિભાગ: કોઈ સહભાગી એક સમયમર્યાદાની અંદર એક પરંપરાની પ્રક્રિયા કેવી રીતે શીખે છે, કોઈ અભ્યાસનાં પગલાંની એક આકૃતિની ઉપર — સંમતિ, શીખતાં પહેલાં, મહાવરો અને પરિચય, સોનેરી રંગમાં શીખવાનું કાર્ય, અને શીખ્યા પછી"
+  },
+  "The Pottery Shape Maker's studio: a pot of orange clay turning on a 3D potter's wheel, with tools to shape, raise and smooth it on the left and sliders for its height, width, rim, neck, shoulder, belly and base on the right": {
+    gu: "માટીકામ આકાર-નિર્માતાનો સ્ટુડિયો: કુંભારના 3ડી ચાક પર ફરતો નારંગી માટીનો એક ઘડો, ડાબી બાજુ તેને આકાર આપવા, ઊંચો ખેંચવા અને લીસો કરવાનાં સાધનો અને જમણી બાજુ તેની ઊંચાઈ, પહોળાઈ, કાંઠો, ગળું, ખભો, પેટ અને તળિયા માટેનાં સ્લાઇડર સાથે"
+  },
+  "Shristi O Anusandhan: 2nd Toolkit Workshop on Cane, Bamboo and Hand Block Printing": {
+    gu: "સૃષ્ટિ ઓ અનુસંધાન: નેતર, વાંસ અને હાથ બીબાં છાપકામ પરની 2જી ટૂલકિટ કાર્યશાળા"
+  },
+  "The 2nd Toolkit Workshop under Shristi O Anusandhan, on cane and bamboo craft and hand block printing, was held from 17 to 27 June 2026 at IIT Kharagpur. Sixteen artisans from six states demonstrated their tools, materials and processes, which the Centre documented.": {
+    gu: "સૃષ્ટિ ઓ અનુસંધાન અંતર્ગત, નેતર અને વાંસ હસ્તકલા તથા હાથ બીબાં છાપકામ પરની 2જી ટૂલકિટ કાર્યશાળા 17થી 27 જૂન, 2026 દરમિયાન આઈઆઈટી ખડગપુરમાં યોજાઈ હતી. છ રાજ્યોના સોળ કારીગરોએ પોતાનાં સાધનો, સામગ્રીઓ અને પ્રક્રિયાઓનું નિદર્શન કર્યું, જેનું કેન્દ્રે દસ્તાવેજીકરણ કર્યું."
+  },
+  "The 2nd Toolkit Workshop under Shristi O Anusandhan, on cane and bamboo craft and hand block printing, was held from 17 to 27 June 2026 in the Agri Business Incubation Foundation (ABIF) Building, IIT Kharagpur, where the Centre is based. It was organised by the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, in collaboration with the Office of the Development Commissioner (Handicrafts), Ministry of Textiles, Government of India.": {
+    gu: "સૃષ્ટિ ઓ અનુસંધાન અંતર્ગત, નેતર અને વાંસ હસ્તકલા તથા હાથ બીબાં છાપકામ પરની 2જી ટૂલકિટ કાર્યશાળા 17થી 27 જૂન, 2026 દરમિયાન એગ્રી બિઝનેસ ઇન્ક્યુબેશન ફાઉન્ડેશન (એબીઆઈએફ) ભવન, આઈઆઈટી ખડગપુર ખાતે યોજાઈ હતી, જ્યાં કેન્દ્ર આવેલું છે. તેનું આયોજન ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરી, કાપડ મંત્રાલય, ભારત સરકારના સહયોગથી Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, આઈઆઈટી ખડગપુર દ્વારા કરવામાં આવ્યું હતું."
+  },
+  "Sixteen artisans came from Rajasthan, Gujarat, Andhra Pradesh, Uttar Pradesh, Uttarakhand and Jammu and Kashmir, practising Dabu, Bagru and Sanganeri hand block printing, Kutch Ajrakh, Machilipatnam Kalamkari, Bareilly cane and bamboo craft, Uttarakhand Ringal craft, and the cane and bamboo craft of Uttarakhand and Jammu.": {
+    gu: "રાજસ્થાન, ગુજરાત, આંધ્રપ્રદેશ, ઉત્તરપ્રદેશ, ઉત્તરાખંડ તથા જમ્મુ અને કાશ્મીરમાંથી સોળ કારીગરો આવ્યા હતા, જેઓ દાબુ, બગરુ અને સાંગાનેરી હાથ બીબાં છાપકામ, કચ્છ અજરખ, મછલીપટનમ કલમકારી, બરેલીની નેતર અને વાંસ હસ્તકલા, ઉત્તરાખંડની રિંગાલ હસ્તકલા, અને ઉત્તરાખંડ તથા જમ્મુની નેતર અને વાંસ હસ્તકલા આચરે છે."
+  },
+  "Researchers held 36 recorded interview sessions with the artisans, most of them in Hindi, and documented their tools, materials and processes in photographs and video. On the last three evenings a public exhibition showed the artisans’ work, with live demonstrations for visitors.": {
+    gu: "સંશોધકોએ કારીગરો સાથે મુલાકાતનાં 36 રેકોર્ડ કરેલાં સત્રો યોજ્યાં, જેમાંનાં મોટા ભાગનાં હિન્દીમાં હતાં, અને તેમનાં સાધનો, સામગ્રીઓ અને પ્રક્રિયાઓનું તસવીરો અને વીડિયોમાં દસ્તાવેજીકરણ કર્યું. છેલ્લી ત્રણ સાંજે એક જાહેર પ્રદર્શનમાં કારીગરોનું કામ દર્શાવવામાં આવ્યું, મુલાકાતીઓ માટે જીવંત નિદર્શનો સાથે."
+  },
+  "The [Field Repository](/projects/field-repository) app was developed and used at the workshop to keep its records. Two of the Centre’s [low-cost prototypes](/projects/low-cost-toolkit-prototypes) came out of it, a block printing support system and the OctaSplit bamboo cutter, which was posted to Heera Singh in Bageshwar, Uttarakhand, in December 2026.": {
+    gu: "[ક્ષેત્ર-અભિલેખ ભંડાર](/projects/field-repository) એપ કાર્યશાળાના અભિલેખો રાખવા માટે કાર્યશાળામાં વિકસાવવામાં અને વાપરવામાં આવી. આ કાર્યશાળામાંથી કેન્દ્રના બે [ઓછા ખર્ચના પ્રોટોટાઇપ](/projects/low-cost-toolkit-prototypes) તૈયાર થયા: બીબાં છાપકામ માટેની એક સહાયક પ્રણાલી અને OctaSplit વાંસ કટર, જેને ડિસેમ્બર 2026માં ટપાલ દ્વારા ઉત્તરાખંડના બાગેશ્વરમાં Heera Singh ને મોકલવામાં આવ્યું."
+  },
+  "Who took part, and what the workshop recorded, from 323 audio recordings to 74 tools and 17 objects, is set out in the article [The 2nd Toolkit Workshop documented cane, bamboo and hand block printing](/news/the-2nd-toolkit-workshop-documented-cane-bamboo-and-hand-block-printing). Its [photographs](/gallery/second-workshop-on-cane-bamboo-craft-and-hand-block-printing) are in the Gallery, and its [report](/publications/the-second-craft-toolkit-workshop-srishti-o-anusandhan) is in Publications.": {
+    gu: "કોણે ભાગ લીધો, અને 323 ઓડિયો રેકોર્ડિંગથી લઈને 74 સાધનો અને 17 વસ્તુઓ સુધી કાર્યશાળાએ શું નોંધ્યું, તે ‘[2જી ટૂલકિટ કાર્યશાળાએ નેતર, વાંસ અને હાથ બીબાં છાપકામનું દસ્તાવેજીકરણ કર્યું](/news/the-2nd-toolkit-workshop-documented-cane-bamboo-and-hand-block-printing)’ લેખમાં વિગતે આપેલું છે. તેની [તસવીરો](/gallery/second-workshop-on-cane-bamboo-craft-and-hand-block-printing) ‘ગેલેરી’માં છે, અને તેનો [અહેવાલ](/publications/the-second-craft-toolkit-workshop-srishti-o-anusandhan) ‘પ્રકાશનો’માં છે."
+  },
+  "Researchers held 17 recorded interview sessions, in Hindi, English and Odia, and documented the artisans’ tools, finished pieces and methods in photographs and video.": {
+    gu: "સંશોધકોએ હિન્દી, અંગ્રેજી અને ઓડિયામાં, મુલાકાતનાં 17 રેકોર્ડ કરેલાં સત્રો યોજ્યાં, અને કારીગરોનાં સાધનો, તૈયાર કૃતિઓ અને પદ્ધતિઓનું તસવીરો અને વીડિયોમાં દસ્તાવેજીકરણ કર્યું."
+  },
+  "Who took part, and what the workshop recorded, from 62 tools and 21 objects to six step-by-step process records, is set out in the article [The 4th Toolkit Workshop documented stone carving and inlay traditions](/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions). Its [photographs](/gallery/fourth-workshop-on-stone-craft-traditions) are in the Gallery.": {
+    gu: "કોણે ભાગ લીધો, અને 62 સાધનો અને 21 વસ્તુઓથી લઈને પગલે પગલે નોંધાયેલા છ પ્રક્રિયા-અભિલેખો સુધી કાર્યશાળાએ શું નોંધ્યું, તે ‘[4થી ટૂલકિટ કાર્યશાળાએ પથ્થર પર કોતરણી અને જડતરકામની પરંપરાઓનું દસ્તાવેજીકરણ કર્યું](/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions)’ લેખમાં વિગતે આપેલું છે. તેની [તસવીરો](/gallery/fourth-workshop-on-stone-craft-traditions) ‘ગેલેરી’માં છે."
+  },
+  "Craft repository": {
+    gu: "હસ્તકલા ભંડાર"
+  },
+  "Everything the Centre gathers on a craft, in one place to search and check.": {
+    gu: "કેન્દ્ર કોઈ હસ્તકલા વિશે જે કંઈ એકત્ર કરે છે તે બધું, શોધવા અને ચકાસવા માટે એક જ સ્થળે."
+  },
+  "The craft repository gathers what the Centre learns about India's crafts into one knowledge base of 658 items, from 420 craft profiles to 65 artisan transcripts. The DCH Research Workbench makes it searchable with questions and answers, and the Craft Corpus Desk shows where the record of each craft is thin.": {
+    gu: "હસ્તકલા ભંડાર કેન્દ્રને ભારતની હસ્તકલાઓ વિશે જે જાણવા મળે છે તેને 658 એકમોના એક જ જ્ઞાનભંડારમાં એકત્ર કરે છે, હસ્તકલાની 420 પ્રોફાઇલથી લઈને કારીગરોના 65 લેખિત પાઠ સુધી. ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીનું સંશોધન વર્કબેન્ચ તેમાં પ્રશ્નો અને જવાબો દ્વારા શોધવાનું શક્ય બનાવે છે, અને હસ્તકલા સંકલન ડેસ્ક બતાવે છે કે દરેક હસ્તકલાનો અભિલેખ ક્યાં અપૂરતો છે."
+  },
+  "Knowledge about a craft arrives from many places: workshop recordings, the Field and Design Repository apps, designer reports, partners' material and research on the web. The craft repository takes it all in, removes duplicates and files each item under the DCH classification of 9 categories, 36 sub-categories and 455 crafts.": {
+    gu: "હસ્તકલા વિશેનું જ્ઞાન અનેક સ્થળોએથી આવે છે: કાર્યશાળાનાં રેકોર્ડિંગ, ક્ષેત્ર-અભિલેખ ભંડાર અને ડિઝાઇન ભંડારની એપ, ડિઝાઇનરોના અહેવાલો, ભાગીદારોની સામગ્રી અને વેબ પરનું સંશોધન. હસ્તકલા ભંડાર આ બધું સમાવી લે છે, બેવડાં એકમો દૂર કરે છે અને દરેક એકમને ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીના 9 વર્ગો, 36 પેટા-વર્ગો અને 455 હસ્તકલાઓના વર્ગીકરણ હેઠળ ગોઠવે છે."
+  },
+  "The DCH Research Workbench is its working engine: artisan transcripts, designer reports, expert interactions and web research, searchable with questions and answers, with research on demand at light, moderate or thorough depth. The Craft Corpus Desk indexes 420 crafts, flags the gaps in each, and holds culture, process and story files for 13 traditions. Scholars review entries in queues, and every statement carries an evidence label, from documented to inferred. The repository is active.": {
+    gu: "ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીનું સંશોધન વર્કબેન્ચ તેનું કાર્યકારી એન્જિન છે: કારીગરોના લેખિત પાઠ, ડિઝાઇનરોના અહેવાલો, નિષ્ણાતો સાથેના સંવાદો અને વેબ પરનું સંશોધન, પ્રશ્નો અને જવાબો દ્વારા શોધી શકાય તેવાં, અને માગ પર હળવા, મધ્યમ અથવા સઘન ઊંડાણે સંશોધન. હસ્તકલા સંકલન ડેસ્ક 420 હસ્તકલાઓની સૂચિ બનાવે છે, દરેકમાંની ઊણપો દર્શાવે છે, અને 13 પરંપરાઓ માટે સંસ્કૃતિ, પ્રક્રિયા અને કહાનીની ફાઇલો રાખે છે. વિદ્વાનો કતારોમાં પ્રવિષ્ટિઓની સમીક્ષા કરે છે, અને દરેક વિધાન સાથે પુરાવાનું એક લેબલ હોય છે, દસ્તાવેજીકૃતથી લઈને અનુમાનિત સુધી. આ ભંડાર સક્રિય છે."
+  },
+  "Kala Vigyan sets out the science behind craft for the workshop traditions. Every craft page is built to the Kutch Ajrakh standard: open-licence pictures found and credited, maps from the craft's own places, interactive figures from cited facts, and PDF and Word downloads. Every figure, unit and date in an answer must match a quoted source, or the sentence is held back; expert validation comes next. In December GI registry filings were graded among its top sources, and a security and privacy review stripped photo metadata and removed phone numbers, e-mail addresses and ID numbers from shared text.": {
+    gu: "Kala Vigyan કાર્યશાળાઓની પરંપરાઓ માટે હસ્તકલા પાછળનું વિજ્ઞાન રજૂ કરે છે. દરેક હસ્તકલા-પૃષ્ઠ કચ્છ અજરખના ધોરણે બનાવવામાં આવે છે: શોધીને શ્રેય સાથે મૂકેલાં મુક્ત લાઇસન્સવાળાં ચિત્રો, હસ્તકલાનાં પોતાનાં સ્થળોના નકશા, સંદર્ભ સાથેનાં તથ્યોમાંથી બનેલી ઇન્ટરેક્ટિવ આકૃતિઓ, અને PDF અને વર્ડમાં ડાઉનલોડ. કોઈ જવાબમાંનો દરેક આંકડો, એકમ અને તારીખ અવતરણ સાથેના કોઈ સ્રોત સાથે મેળ ખાતાં હોવાં જોઈએ, નહીં તો તે વાક્ય અટકાવી રાખવામાં આવે છે; હવે પછી નિષ્ણાતો દ્વારા ચકાસણી થશે. ડિસેમ્બરમાં જીઆઈ રજિસ્ટ્રીમાં દાખલ થયેલા દસ્તાવેજોને તેના સૌથી ઊંચા ગ્રેડના સ્રોતોમાં મૂકવામાં આવ્યા, અને સુરક્ષા અને ગોપનીયતાની એક સમીક્ષાએ તસવીરોનો મેટાડેટા દૂર કર્યો અને વહેંચાયેલા લખાણમાંથી ફોન નંબર, ઈમેલ સરનામાં અને આઈડી નંબર દૂર કર્યા."
+  },
+  "Craft Setu carries three virtual walkthroughs: the Hand Block Printing gallery, the Clay Traditions pavilion and the 3D Heritage Gallery with its Sculpture Court. The Centre has also built a Kallakurichi wood carving walkthrough, an Indian heritage virtual gallery and the Indian Handicrafts Gallery, a market game with a sales dashboard.": {
+    gu: "Craft Setu પર ત્રણ વર્ચ્યુઅલ પ્રવાસ છે: હાથ બીબાં છાપકામ ગેલેરી, માટીની પરંપરાઓનો મંડપ, અને તેના શિલ્પ પ્રાંગણ સાથેની 3ડી વારસા ગેલેરી. કેન્દ્રે કલ્લાકુરિચીની કાષ્ઠ કોતરણીનો એક વર્ચ્યુઅલ પ્રવાસ, ભારતીય વારસાની એક વર્ચ્યુઅલ ગેલેરી અને ભારતીય હસ્તકલા ગેલેરી પણ બનાવી છે, જે વેચાણ ડેશબોર્ડ ધરાવતી એક બજાર-રમત છે."
+  },
+  "The [Kallakurichi walkthrough](https://kallakurichi-walkthrough.vercel.app/) follows a block of wood to a murti, and the [Indian heritage virtual gallery](https://indian-heritage-virtual-gallery.vercel.app/museum) brings India's heritage crafts together. [The Carved Mountain](https://carved-mountain.vercel.app/), a museum of stone in a palace cut from one mountain, has since opened as well. The galleries are active: works and captions are added as each tradition's pieces are confirmed.": {
+    gu: "[કલ્લાકુરિચીનો વર્ચ્યુઅલ પ્રવાસ](https://kallakurichi-walkthrough.vercel.app/) લાકડાના એક ખંડને મૂર્તિ બને ત્યાં સુધી અનુસરે છે, અને [ભારતીય વારસાની વર્ચ્યુઅલ ગેલેરી](https://indian-heritage-virtual-gallery.vercel.app/museum) ભારતની વારસાગત હસ્તકલાઓને એકસાથે લાવે છે. [કોતરેલો પર્વત](https://carved-mountain.vercel.app/), એટલે કે એક જ પર્વતમાંથી કોતરી કાઢેલા મહેલમાં આવેલું પથ્થરનું સંગ્રહાલય, પણ ત્યાર પછી ખુલ્લું મુકાયું છે. ગેલેરીઓ સક્રિય છે: દરેક પરંપરાની કૃતિઓની પુષ્ટિ થતી જાય તેમ કૃતિઓ અને કેપ્શન ઉમેરવામાં આવે છે."
+  },
+  "Two ways to learn one craft process, and a study of what each teaches.": {
+    gu: "એક જ હસ્તકલા-પ્રક્રિયા શીખવાની બે રીતો, અને દરેક રીત શું શીખવે છે તેનો અભ્યાસ."
+  },
+  "Immersive Episteme is a research platform from IIT Kharagpur that compares two ways of learning how an Indian hand-block-printed textile is made: a visual course, or a walk through its working yards in 3D. Both are drawn from the same stage template, with the same cited captions, tools, materials and cloth, under the same time limit, so the study can measure what each way teaches.": {
+    gu: "Immersive Episteme આઈઆઈટી ખડગપુરનો એક સંશોધન મંચ છે, જે હાથ બીબાંથી છાપેલું ભારતીય વસ્ત્ર કેવી રીતે બને છે તે શીખવાની બે રીતોની સરખામણી કરે છે: એક દૃશ્ય-આધારિત અભ્યાસક્રમ, અથવા 3ડીમાં તેના કામકાજના વાડાઓમાંથી પસાર થતી એક સફર. આ બંને રીતો તબક્કાઓના એક જ નમૂનામાંથી, સંદર્ભ સાથેનાં એ જ કેપ્શન, સાધનો, સામગ્રીઓ અને કાપડ સાથે, એ જ સમયમર્યાદામાં તૈયાર કરાઈ છે, જેથી અભ્યાસ માપી શકે કે દરેક રીત શું શીખવે છે."
+  },
+  "Knowing how a cloth is printed means knowing the yard, the tools and the order of the work as well as the steps. Immersive Episteme asks whether walking through that space teaches more than reading about it. Each participant learns one tradition through one of two doors, a visual course or a walk through the yards in 3D. Six traditions have been curated for it, three of them in the study.": {
+    gu: "કાપડ કેવી રીતે છપાય છે તે જાણવાનો અર્થ છે પગલાંની સાથે સાથે વાડો, સાધનો અને કામનો ક્રમ પણ જાણવો. Immersive Episteme પૂછે છે કે એ જગ્યામાંથી પસાર થવું તેના વિશે વાંચવા કરતાં વધુ શીખવે છે કે નહીં. દરેક સહભાગી બે દરવાજામાંથી એક દ્વારા, એટલે કે દૃશ્ય-આધારિત અભ્યાસક્રમ અથવા 3ડીમાં વાડાઓમાંથી પસાર થતી સફર દ્વારા, એક પરંપરા શીખે છે. તેના માટે છ પરંપરાઓ પસંદ કરીને તૈયાર કરવામાં આવી છે, જેમાંથી ત્રણ અભ્યાસમાં છે."
+  },
+  "Behind both doors sit one knowledge model, one study engine and one research console. Curators accept content only on its recorded evidence, a door opens only when every stage it teaches is verified, and consent, tests and a delayed test run in the same engine. Staff sign in, and participants join through study links. The platform is active, as part of the Centre's [digital learning platform](/projects/digital-learning-platform).": {
+    gu: "બંને દરવાજાની પાછળ એક જ જ્ઞાન-મોડેલ, એક જ અભ્યાસ-એન્જિન અને એક જ સંશોધન-કન્સોલ છે. ક્યુરેટરો વિષયવસ્તુ ફક્ત તેના નોંધાયેલા પુરાવાના આધારે જ સ્વીકારે છે, કોઈ દરવાજો ત્યારે જ ખૂલે છે જ્યારે તે શીખવે છે તે દરેક તબક્કો ચકાસાયેલો હોય, અને સંમતિ, પરીક્ષણો અને એક વિલંબિત પરીક્ષણ એ જ એન્જિનમાં ચાલે છે. સ્ટાફ સાઇન ઇન કરે છે, અને સહભાગીઓ અભ્યાસની લિંક દ્વારા જોડાય છે. આ મંચ કેન્દ્રના [ડિજિટલ અધ્યયન મંચ](/projects/digital-learning-platform)ના ભાગ રૂપે સક્રિય છે."
+  },
+  "The Centre's website": {
+    gu: "કેન્દ્રની વેબસાઇટ"
+  },
+  "Where the Centre's research, people and archive meet the public.": {
+    gu: "જ્યાં કેન્દ્રનું સંશોધન, લોકો અને સંગ્રહ જનતાને મળે છે."
+  },
+  "The official website of the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, at aicraft.iitkgp.ac.in, sets out the Centre's research areas and projects, the people behind them, and an archive of crafts, photographs, publications, news and events.": {
+    gu: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform ની સત્તાવાર વેબસાઇટ, aicraft.iitkgp.ac.in પર, કેન્દ્રનાં સંશોધન ક્ષેત્રો અને પરિયોજનાઓ, તેમની પાછળના લોકો, અને હસ્તકલાઓ, તસવીરો, પ્રકાશનો, સમાચાર અને કાર્યક્રમોનો એક સંગ્રહ રજૂ કરે છે."
+  },
+  "The website is the public account of what the Centre records and why. Each of the three research areas has its page, with its projects and its team. The Craft Explorer maps the crafts the Centre has documented, the Gallery holds the photographs and films of its workshops, and the Newsroom, the events calendar and the publications follow its work as it happens.": {
+    gu: "આ વેબસાઇટ કેન્દ્ર શું નોંધે છે અને શા માટે, તેનો જાહેર વૃત્તાંત છે. ત્રણેય સંશોધન ક્ષેત્રોમાંથી દરેકનું પોતાનું પૃષ્ઠ છે, તેની પરિયોજનાઓ અને તેની ટીમ સાથે. ‘હસ્તકલા અન્વેષણ’ કેન્દ્રે દસ્તાવેજીકરણ કરેલી હસ્તકલાઓને નકશા પર દર્શાવે છે, ‘ગેલેરી’માં તેની કાર્યશાળાઓની તસવીરો અને ફિલ્મો છે, અને ‘સમાચાર’, કાર્યક્રમોની સૂચિ અને પ્રકાશનો તેના કામને તે જેમ જેમ થાય તેમ અનુસરે છે."
+  },
+  "The site is built and run by the Centre's own team. Its pages are written and edited in a studio within the site, where every change is recorded, and a newsletter carries its news to readers who sign up. The website is live at [aicraft.iitkgp.ac.in](https://aicraft.iitkgp.ac.in/).": {
+    gu: "આ સાઇટ કેન્દ્રની પોતાની ટીમ બનાવે છે અને ચલાવે છે. તેનાં પૃષ્ઠો સાઇટની અંદરના એક સ્ટુડિયોમાં લખાય છે અને સંપાદિત થાય છે, જ્યાં દરેક ફેરફાર નોંધાય છે, અને એક ન્યૂઝલેટર તેના સમાચાર સભ્ય બનતા વાચકો સુધી પહોંચાડે છે. વેબસાઇટ [aicraft.iitkgp.ac.in](https://aicraft.iitkgp.ac.in/) પર ચાલુ છે."
+  },
+  "Centre website": {
+    gu: "કેન્દ્રની વેબસાઇટ"
+  },
+  "The home page of the Centre's website: the Centre's name in large type on a deep purple ground, beside two framed collages of textile and terracotta crafts": {
+    gu: "કેન્દ્રની વેબસાઇટનું મુખપૃષ્ઠ: ઘેરી જાંબલી પૃષ્ઠભૂમિ પર મોટા અક્ષરોમાં કેન્દ્રનું નામ, વસ્ત્ર અને ટેરાકોટાની હસ્તકલાઓના બે ફ્રેમ કરેલા કોલાજની બાજુમાં"
+  },
+  "The market is now explored from all three verticals together, through talks by Prof. Priyadarshi Patnaik at the Department of Computer Science and Engineering and at the Rajendra Mishra School of Engineering Entrepreneurship. The signals so far come from 25 DCH design-workshop reports and from the 3D gallery-cum-marketplace with its trend dashboard; designer and partner data from DCH come next. Two linked projects outside the DCH framework take the work into the field: Matir, the IoE project Ecologies of Craft, surveys the market through December and January, and a tribal youth project led by Prof. Sudip Misra trains directly over the internet.": {
+    gu: "હવે ત્રણેય કાર્યધારાઓ તરફથી એકસાથે બજારનું અન્વેષણ થાય છે, કમ્પ્યુટર વિજ્ઞાન અને ઇજનેરી વિભાગમાં તથા Rajendra Mishra School of Engineering Entrepreneurship માં Prof. Priyadarshi Patnaik નાં વ્યાખ્યાનો દ્વારા. અત્યાર સુધીના સંકેતો ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીના 25 ડિઝાઇન-કાર્યશાળા અહેવાલોમાંથી અને વલણ ડેશબોર્ડ ધરાવતા 3ડી ગેલેરી-સહ-બજારમાંથી મળે છે; હવે પછી આ કચેરી પાસેથી ડિઝાઇનરો અને ભાગીદારોનો ડેટા આવશે. આ કચેરીના માળખાની બહારની બે જોડાયેલી પરિયોજનાઓ કામને ક્ષેત્ર સુધી લઈ જાય છે: Matir, એટલે કે આઈઓઈ પરિયોજના Ecologies of Craft, ડિસેમ્બર અને જાન્યુઆરી દરમિયાન બજારનું સર્વેક્ષણ કરે છે, અને Prof. Sudip Misra ના નેતૃત્વ હેઠળની આદિવાસી યુવાનો માટેની એક પરિયોજના ઇન્ટરનેટ દ્વારા સીધી તાલીમ આપે છે."
+  },
+  "Artisans sign in to Karigar AI in any of eight languages, and the Artisan Portfolio Generator fills a portfolio page by voice and photograph in the artisan's own language; a buyer then reaches the artisan directly on WhatsApp. The portal also carries the Centre's three [virtual walkthroughs](/projects/virtual-galleries). Its Android app is next to be tested on ordinary phones and shared with artisans, and the Bareilly cane and bamboo and the Uttarakhand Ringal toolkits are to be added. Craft Setu is open at [ai-craftkgp.in](https://ai-craftkgp.in/).": {
+    gu: "કારીગરો આઠ ભાષાઓમાંથી કોઈ પણ ભાષામાં Karigar AI માં સાઇન ઇન કરે છે, અને કારીગર પોર્ટફોલિયો જનરેટર કારીગરની પોતાની ભાષામાં અવાજ અને તસવીર દ્વારા પોર્ટફોલિયો પૃષ્ઠ ભરે છે; પછી ખરીદદાર WhatsApp પર સીધો કારીગર સુધી પહોંચે છે. પોર્ટલ પર કેન્દ્રના ત્રણ [વર્ચ્યુઅલ પ્રવાસ](/projects/virtual-galleries) પણ છે. હવે પછી તેની એન્ડ્રોઇડ એપનું સામાન્ય ફોન પર પરીક્ષણ કરવાનું અને તેને કારીગરો સાથે વહેંચવાનું છે, અને બરેલીની નેતર અને વાંસ તથા ઉત્તરાખંડની રિંગાલ ટૂલકિટ ઉમેરવાની છે. Craft Setu [ai-craftkgp.in](https://ai-craftkgp.in/) પર ખુલ્લું છે."
+  },
+  "The platform turns what the Centre records into ways to learn a craft. [Learning Indian Art Traditions](https://learning-indian-art-traditions.vercel.app/), a tutorial on seven painting and four puppet traditions, teaches how to look, trace and compose, with slides, trace sheets and a shadow-puppet kit. [One Tale, Many Paths](https://ik526-one-tale-many-paths.vercel.app/), the model for the Centre's tutorials, follows one story through painting, scroll, shadow puppetry and oral telling, and the [Udayagiri spoon story](https://udayagiri-spoon-storymdxxam.vercel.app/) tells children the story of Udayagiri's wooden spoons.": {
+    gu: "આ મંચ કેન્દ્ર જે નોંધે છે તેને હસ્તકલા શીખવાના માર્ગોમાં ફેરવે છે. ‘[ભારતીય કલા પરંપરાઓ શીખવી](https://learning-indian-art-traditions.vercel.app/)’, એટલે કે સાત ચિત્રકળા અને ચાર કઠપૂતળી પરંપરાઓ પરનું એક ટ્યુટોરિયલ, સ્લાઇડ, ટ્રેસ કરવાની શીટ અને છાયા-કઠપૂતળીની એક કિટ સાથે, કેવી રીતે જોવું, ટ્રેસ કરવું અને રચના કરવી તે શીખવે છે. ‘[એક કથા, અનેક માર્ગ](https://ik526-one-tale-many-paths.vercel.app/)’, એટલે કે કેન્દ્રનાં ટ્યુટોરિયલ માટેનો આદર્શ, એક જ કથાને ચિત્રકળા, વીંટા, છાયા-કઠપૂતળી અને મૌખિક કથન દ્વારા અનુસરે છે, અને [ઉદયગિરિની ચમચીની કહાની](https://udayagiri-spoon-storymdxxam.vercel.app/) બાળકોને ઉદયગિરિની લાકડાની ચમચીઓની કહાની કહે છે."
+  },
+  "[Immersive Episteme](/projects/immersive-episteme) studies what a visual course and a walk in 3D each teach, and [Kala Vigyan](/projects/kala-vigyan) has added a lesson pack on Udayagiri wooden cutlery. Outside the DCH framework, a tribal youth project led by Prof. Sudip Misra takes training directly to learners over the internet in low-bandwidth settings. The grounded tutor is the next part to be built. The project is active.": {
+    gu: "[Immersive Episteme](/projects/immersive-episteme) દૃશ્ય-આધારિત અભ્યાસક્રમ અને 3ડીમાંની સફર, બંનેમાંથી દરેક શું શીખવે છે તેનો અભ્યાસ કરે છે, અને [Kala Vigyan](/projects/kala-vigyan) એ ઉદયગિરિની લાકડાની કટલરી પર પાઠોનો એક સંચય ઉમેર્યો છે. ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીના માળખાની બહાર, Prof. Sudip Misra ના નેતૃત્વ હેઠળની આદિવાસી યુવાનો માટેની એક પરિયોજના ઓછી બેન્ડવિડ્થવાળી પરિસ્થિતિઓમાં ઇન્ટરનેટ દ્વારા તાલીમને સીધી શીખનારાઓ સુધી પહોંચાડે છે. સ્રોત પર આધારિત ટ્યુટર હવે પછી બનનારો ભાગ છે. આ પરિયોજના સક્રિય છે."
+  },
+  "The artform classifier recognises art forms in images and has a demo video; a second classifier has been added. The image validator is due on 1 January 2027.": {
+    gu: "કલા-સ્વરૂપ વર્ગીકારક ચિત્રોમાં કલા-સ્વરૂપો ઓળખે છે અને તેનો એક ડેમો વીડિયો છે; બીજો વર્ગીકારક પણ ઉમેરવામાં આવ્યો છે. ચિત્ર ચકાસકની નિર્ધારિત તારીખ 1 જાન્યુઆરી, 2027 છે."
+  },
+  "Design co-creation tools": {
+    gu: "ડિઝાઇન સહ-સર્જનનાં સાધનો"
+  },
+  "Tools for composing new work in the visual grammar of a tradition.": {
+    gu: "કોઈ પરંપરાના દૃશ્ય વ્યાકરણમાં નવું કામ રચવા માટેનાં સાધનો."
+  },
+  "Browser tools let artisans, designers and learners compose new work within the rules of a tradition. The Odishan Patta Chitra Composer builds an Odisha Pattachitra from a motif library, border sets and layers, the Pottery Shape Maker draws vessel forms for about 17 Indian pottery traditions, and the Patta border generator builds Pattachitra borders from the tradition's visual grammar.": {
+    gu: "બ્રાઉઝરમાં ચાલતાં સાધનો કારીગરો, ડિઝાઇનરો અને શીખનારાઓને કોઈ પરંપરાના નિયમોની અંદર રહીને નવું કામ રચવા દે છે. ઓડિશા પટ્ટચિત્ર કમ્પોઝર મોટિફની લાઇબ્રેરી, કિનારીઓના સેટ અને સ્તરોમાંથી ઓડિશાનું પટ્ટચિત્ર બનાવે છે, માટીકામ આકાર-નિર્માતા આશરે 17 ભારતીય માટીકામ પરંપરાઓ માટે વાસણોના આકાર દોરે છે, અને પટ્ટ કિનારી જનરેટર પરંપરાના દૃશ્ય વ્યાકરણમાંથી પટ્ટચિત્રની કિનારીઓ બનાવે છે."
+  },
+  "A tradition's visual language has rules: which motifs belong together, how a border turns a corner, which proportions make a vessel recognisably of its place. These tools let a person work inside those rules, so that new work still belongs to its tradition.": {
+    gu: "કોઈ પરંપરાની દૃશ્ય ભાષાના નિયમો હોય છે: કયાં મોટિફ એકસાથે બંધબેસે છે, કિનારી ખૂણે કેવી રીતે વળે છે, કયાં પ્રમાણ કોઈ વાસણને ઓળખી શકાય એ રીતે તેના સ્થળનું બનાવે છે. આ સાધનો વ્યક્તિને એ નિયમોની અંદર રહીને કામ કરવા દે છે, જેથી નવું કામ પણ પોતાની પરંપરાનું જ રહે."
+  },
+  "The [Odishan Patta Chitra Composer](https://odishan-patta-chitra-composer-v53.vercel.app/), now at version 5.3, composes an Odisha Pattachitra from a motif library, border sets and layers, and exports it as PNG, SVG or PDF. The [Pottery Shape Maker](https://pottery-shape-maker-v32.vercel.app/), at version 3.2, draws vessel forms for about 17 Indian pottery traditions, each with its region, technique and sources. The Patta border generator, the Craft Design Grammar Engine, builds Pattachitra borders from the rules of the tradition's visual grammar, and the team has also built an Odishan sculpture maker. The composer and the shape maker are open to all, and the project is active.": {
+    gu: "[ઓડિશા પટ્ટચિત્ર કમ્પોઝર](https://odishan-patta-chitra-composer-v53.vercel.app/), જે હવે આવૃત્તિ 5.3માં છે, મોટિફની લાઇબ્રેરી, કિનારીઓના સેટ અને સ્તરોમાંથી ઓડિશાનું પટ્ટચિત્ર રચે છે, અને તેને પીએનજી, એસવીજી અથવા PDF તરીકે એક્સપોર્ટ કરે છે. [માટીકામ આકાર-નિર્માતા](https://pottery-shape-maker-v32.vercel.app/), આવૃત્તિ 3.2માં, આશરે 17 ભારતીય માટીકામ પરંપરાઓ માટે વાસણોના આકાર દોરે છે, દરેક તેના પ્રદેશ, તકનીક અને સ્રોતો સાથે. પટ્ટ કિનારી જનરેટર, એટલે કે હસ્તકલા ડિઝાઇન વ્યાકરણ એન્જિન, પરંપરાના દૃશ્ય વ્યાકરણના નિયમોમાંથી પટ્ટચિત્રની કિનારીઓ બનાવે છે, અને ટીમે ઓડિશાનાં શિલ્પો બનાવતું એક સાધન પણ બનાવ્યું છે. કમ્પોઝર અને આકાર-નિર્માતા બધા માટે ખુલ્લાં છે, અને આ પરિયોજના સક્રિય છે."
+  },
+  "Craft Setu now carries 18 workshop crafts and 55 artisan webpages": {
+    gu: "Craft Setu હવે કાર્યશાળાઓની 18 હસ્તકલાઓ અને 55 કારીગર વેબપેજ ધરાવે છે"
+  },
+  "The umbrella portal grew through December: workshop crafts with their toolkits and processes, artisan webpages, a register behind an official login, and help to sell.": {
+    gu: "છત્ર પોર્ટલ ડિસેમ્બર દરમિયાન વિસ્તર્યું: તેમની ટૂલકિટ અને પ્રક્રિયાઓ સાથે કાર્યશાળાઓની હસ્તકલાઓ, કારીગર વેબપેજ, સત્તાવાર લોગિન પાછળ એક રજિસ્ટર, અને વેચાણ માટે મદદ."
+  },
+  "[Craft Setu](/projects/craft-setu), the umbrella portal for the Office of the Development Commissioner (Handicrafts), now carries the Toolkit Workshops' crafts and the artisan data. By 19 December it held 18 workshop crafts with 17 toolkits, 22 processes, 174 process steps and 297 tools, each craft page in eight languages.": {
+    gu: "[Craft Setu](/projects/craft-setu), એટલે કે ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરી માટેનું છત્ર પોર્ટલ, હવે ટૂલકિટ કાર્યશાળાઓની હસ્તકલાઓ અને કારીગરોનો ડેટા ધરાવે છે. 19 ડિસેમ્બર સુધીમાં તેમાં કાર્યશાળાઓની 18 હસ્તકલાઓ હતી, 17 ટૂલકિટ, 22 પ્રક્રિયાઓ, 174 પ્રક્રિયા-પગલાં અને 297 સાધનો સાથે, અને દરેક હસ્તકલા-પૃષ્ઠ આઠ ભાષાઓમાં."
+  },
+  "There are 55 artisan webpages from the first three workshops, filled by voice and photograph in the artisan's own language, and a directory of 2,075 NGOs and agencies from the DCH empanelled list. The national artisan register, about 29.7 lakh records so far, sits behind an official login.": {
+    gu: "પહેલી ત્રણ કાર્યશાળાઓના 55 કારીગર વેબપેજ છે, જે કારીગરની પોતાની ભાષામાં અવાજ અને તસવીર દ્વારા ભરાયેલાં છે, અને ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીની પેનલ-યાદીમાંથી 2,075 એનજીઓ અને એજન્સીઓની એક નિર્દેશિકા છે. રાષ્ટ્રીય કારીગર રજિસ્ટર, જેમાં અત્યાર સુધી આશરે 29.7 લાખ અભિલેખો છે, સત્તાવાર લોગિન પાછળ રહે છે."
+  },
+  "Through Craft Connect, artisans reach India Handmade, featured first since 10 December, Amazon Karigar, Flipkart and Meesho, with help on GST and a courier finder, and Craft Setu takes no commission. During the month the home and craft pages were redesigned, the first Android builds were made, and the Workshop 4 artisans joined the directory. The portal is open at [ai-craftkgp.in](https://ai-craftkgp.in/).": {
+    gu: "Craft Connect દ્વારા કારીગરો India Handmade, જે 10 ડિસેમ્બરથી સૌથી પહેલાં દર્શાવાય છે, Amazon Karigar, Flipkart અને Meesho સુધી પહોંચે છે, જીએસટી માટેની મદદ અને કુરિયર શોધવાની સુવિધા સાથે, અને Craft Setu કોઈ કમિશન લેતું નથી. મહિના દરમિયાન મુખપૃષ્ઠ અને હસ્તકલા-પૃષ્ઠોની નવી ડિઝાઇન કરવામાં આવી, પ્રથમ એન્ડ્રોઇડ બિલ્ડ બનાવવામાં આવ્યાં, અને કાર્યશાળા 4ના કારીગરો નિર્દેશિકામાં જોડાયા. પોર્ટલ [ai-craftkgp.in](https://ai-craftkgp.in/) પર ખુલ્લું છે."
+  },
+  "Craft Setu's toolkit repository: each workshop craft with the tools it uses": {
+    gu: "Craft Setu નો ટૂલકિટ ભંડાર: કાર્યશાળાઓની દરેક હસ્તકલા, તે જે સાધનો વાપરે છે તેની સાથે"
+  },
+  "Craft Setu's toolkit repository: cards for Nizamabad black pottery, Ghurni clay dolls, Jaipur blue pottery and six hand block printing traditions, each with photographs of its tools": {
+    gu: "Craft Setu નો ટૂલકિટ ભંડાર: નિઝામાબાદનું કાળું માટીકામ, ઘૂર્ણીની માટીની ઢીંગલીઓ, જયપુરનું વાદળી માટીકામ અને હાથ બીબાં છાપકામની છ પરંપરાઓનાં કાર્ડ, દરેક તેનાં સાધનોની તસવીરો સાથે"
+  },
+  "QalaConnect is now on the web": {
+    gu: "QalaConnect હવે વેબ પર છે"
+  },
+  "Since 20 December, QalaConnect has answered questions about Indian craft on the web, from a library of 16 documents, with the pictures from the source pages beside each answer.": {
+    gu: "20 ડિસેમ્બરથી QalaConnect વેબ પર ભારતીય હસ્તકલા વિશેના પ્રશ્નોના જવાબ આપી રહ્યું છે, 16 દસ્તાવેજોના એક પુસ્તકાલયમાંથી, અને દરેક જવાબની બાજુમાં સ્રોત પૃષ્ઠોનાં ચિત્રો સાથે."
+  },
+  "On 20 December 2026 QalaConnect moved from a laptop to the web. It answers questions about Indian craft from a shared library of workshop reports, design documents and market surveys: it finds the passages that bear on a question, answers from them, and shows the images from the source pages beside the answer.": {
+    gu: "20 ડિસેમ્બર, 2026ના રોજ QalaConnect લેપટોપ પરથી વેબ પર આવ્યું. તે કાર્યશાળાના અહેવાલો, ડિઝાઇન દસ્તાવેજો અને બજાર સર્વેક્ષણોના એક સહિયારા પુસ્તકાલયમાંથી ભારતીય હસ્તકલા વિશેના પ્રશ્નોના જવાબ આપે છે: તે કોઈ પ્રશ્ન સાથે સંબંધ ધરાવતા અંશો શોધે છે, એ જ અંશોમાંથી જવાબ આપે છે, અને જવાબની બાજુમાં સ્રોત પૃષ્ઠોનાં ચિત્રો બતાવે છે."
+  },
+  "The library holds 16 documents, among them DCH design and technology workshop reports, designer documentation and market surveys on crafts such as hand knitting, Aipan, Moonj grass, woollen carpets, Madhubani, Phulkari, Sujani, Zari and Sholapith. They are split into 598 passages with 962 images, and scanned pages are read by OCR.": {
+    gu: "પુસ્તકાલયમાં 16 દસ્તાવેજો છે, જેમાં ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીની ડિઝાઇન અને ટેકનોલોજી કાર્યશાળાઓના અહેવાલો, ડિઝાઇનરોનું દસ્તાવેજીકરણ અને હાથ-ગૂંથણ, ઐપણ, મૂંજ ઘાસ, ઊનના ગાલીચા, મધુબની, ફુલકારી, સુજની, જરી અને શોલાપિથ જેવી હસ્તકલાઓ પરનાં બજાર સર્વેક્ષણો સામેલ છે. તે 962 ચિત્રો સાથે 598 અંશોમાં વહેંચાયેલા છે, અને સ્કેન કરેલાં પૃષ્ઠો ઓસીઆર દ્વારા વાંચવામાં આવે છે."
+  },
+  "The prototype is at [qalaconnect.pages.dev](https://qalaconnect.pages.dev/), with document upload switched off. A faster server, a release on Craft Setu and searchable DCH books come next, as the [QalaConnect](/projects/qalaconnect) project page sets out.": {
+    gu: "પ્રોટોટાઇપ [qalaconnect.pages.dev](https://qalaconnect.pages.dev/) પર છે, જેમાં દસ્તાવેજ અપલોડ કરવાની સુવિધા બંધ છે. [QalaConnect](/projects/qalaconnect) પરિયોજનાનું પૃષ્ઠ જણાવે છે તેમ, હવે પછી એક વધુ ઝડપી સર્વર, Craft Setu પર તેની રજૂઆત અને શોધી શકાય તેવાં ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીનાં પુસ્તકો આવશે."
+  },
+  "QalaConnect on the web": {
+    gu: "વેબ પર QalaConnect"
+  },
+  "QalaConnect's front page on a deep purple ground: its logo and the line “Preserving artisan heritage through grounded intelligence”": {
+    gu: "ઘેરી જાંબલી પૃષ્ઠભૂમિ પર QalaConnect નું મુખપૃષ્ઠ: તેનો લોગો અને “સ્રોત પર આધારિત બુદ્ધિમત્તા દ્વારા કારીગરોના વારસાનું જતન” એવી પંક્તિ"
+  },
+  "The 4th Toolkit Workshop became a stone toolkit and five process documents": {
+    gu: "4થી ટૂલકિટ કાર્યશાળાએ પથ્થર હસ્તકલાની એક ટૂલકિટ અને પાંચ પ્રક્રિયા-દસ્તાવેજોનું રૂપ લીધું"
+  },
+  "In December five stone traditions of the 4th Toolkit Workshop were written up step by step, and three tool sets and a safety kit were recommended for the carvers.": {
+    gu: "ડિસેમ્બરમાં 4થી ટૂલકિટ કાર્યશાળાની પથ્થર હસ્તકલાની પાંચ પરંપરાઓનો પગલે પગલે અહેવાલ લખવામાં આવ્યો, અને કોતરણીકારો માટે સાધનોના ત્રણ સેટ અને એક સલામતી કિટની ભલામણ કરવામાં આવી."
+  },
+  "In December five of the stone traditions at the 4th Toolkit Workshop were written up step by step, and the workshop was turned into a toolkit recommendation.": {
+    gu: "ડિસેમ્બરમાં 4થી ટૂલકિટ કાર્યશાળામાંની પથ્થર હસ્તકલાની પરંપરાઓમાંથી પાંચનો પગલે પગલે અહેવાલ લખવામાં આવ્યો, અને કાર્યશાળાને ટૂલકિટ ભલામણનું રૂપ આપવામાં આવ્યું."
+  },
+  "Each of the five now has its own process document: the artisans, the stone and its source, the tools, and the making process step by step with photographs. Agra pachchikari runs from design transfer and motif engraving to inlay placement, fixing and finishing; Mysuru stone carving from design marking to sculptural detail. Odisha stone carving follows a Buddha head, a seated Ganesha and a four-armed Narayana in five stages, Mahabalipuram a sculpture of Murugan, and Varanasi soft-stone jali the undercut elephant, a smaller elephant carved inside a lattice from a single block.": {
+    gu: "હવે પાંચેયમાંથી દરેકનો પોતાનો પ્રક્રિયા-દસ્તાવેજ છે: કારીગરો, પથ્થર અને તેનો સ્રોત, સાધનો, અને તસવીરો સાથે પગલે પગલે નિર્માણ-પ્રક્રિયા. આગ્રાની પચ્ચીકારી ડિઝાઇનના સ્થાનાંતરણ અને મોટિફની કોતરણીથી લઈને જડતરના ટુકડા બેસાડવા, તેમને પાકા કરવા અને અંતિમ ઓપ સુધી ચાલે છે; મૈસૂરુની પથ્થર પર કોતરણી ડિઝાઇનના અંકનથી શિલ્પની બારીક વિગતો સુધી. ઓડિશાની પથ્થર પર કોતરણી બુદ્ધના મસ્તક, બેઠેલા ગણેશ અને ચતુર્ભુજ નારાયણને પાંચ તબક્કામાં અનુસરે છે, મહાબલીપુરમ મુરુગનના એક શિલ્પને, અને વારાણસીની નરમ-પથ્થર જાળી ચારે બાજુથી છૂટા કોતરેલા હાથીને, એટલે કે એક જ ખંડમાંથી જાળીની અંદર કોતરેલા એક નાના હાથીને."
+  },
+  "The toolkit answers the problems the carvers named, from blades that chip in Agra to a rotary tool that overheats within an hour in Varanasi. Set A, for soft stone by hand, costs ₹4,820; Set B, for hard stone, ₹5,270; and Set C, power tools bought by module, ₹24,049. A safety kit of a respirator with goggles, impact gloves, an apron and rubber gloves goes to every tradition.": {
+    gu: "ટૂલકિટ કોતરણીકારોએ જણાવેલી સમસ્યાઓનો ઉકેલ આપે છે, આગ્રામાં ધાર પરથી તૂટી જતાં પાનાંથી લઈને વારાણસીમાં એક કલાકની અંદર વધુ પડતું ગરમ થઈ જતા રોટરી સાધન સુધી. સેટ A, હાથથી નરમ પથ્થર માટે, ₹4,820નો છે; સેટ B, કઠણ પથ્થર માટે, ₹5,270નો; અને સેટ C, મોડ્યુલ પ્રમાણે ખરીદાતાં વીજળીથી ચાલતાં સાધનો, ₹24,049નો. ગોગલ્સ સાથેનું રેસ્પિરેટર, આઘાત-રક્ષક મોજાં, એપ્રન અને રબરનાં મોજાંની એક સલામતી કિટ દરેક પરંપરાને આપવામાં આવે છે."
+  },
+  "Both are set out on the [process documentation](/projects/stone-process-documentation) and [stone toolkit](/projects/stone-toolkit-recommendations) pages.": {
+    gu: "બંનેની વિગતો [પ્રક્રિયા દસ્તાવેજીકરણ](/projects/stone-process-documentation) અને [પથ્થર હસ્તકલાની ટૂલકિટ](/projects/stone-toolkit-recommendations)નાં પૃષ્ઠો પર આપેલી છે."
+  },
+  "Design transfer for Agra pachchikari, marble inlay, at the 4th Toolkit Workshop": {
+    gu: "4થી ટૂલકિટ કાર્યશાળામાં આગ્રાની પચ્ચીકારી, એટલે કે આરસ જડતરકામ, માટે ડિઝાઇનનું સ્થાનાંતરણ"
+  },
+  "An artisan's hands trace a floral inlay design through paper onto a dark stone plate, with cut pieces of shell and stone on the table around it": {
+    gu: "એક કારીગરના હાથ કાગળ દ્વારા ઘેરા પથ્થરની એક તકતી પર ફૂલવાળી જડતર-ડિઝાઇન ટ્રેસ કરે છે, અને તેની આસપાસ ટેબલ પર છીપ અને પથ્થરના કાપેલા ટુકડા છે"
+  },
+  "The Centre is exploring the craft market across all three verticals": {
+    gu: "કેન્દ્ર ત્રણેય કાર્યધારાઓમાં હસ્તકલા બજારનું અન્વેષણ કરી રહ્યું છે"
+  },
+  "Talks by Prof. Priyadarshi Patnaik have opened a joint look at the market from Toolkits, AI-LLM and the Unified Portal, and two linked projects take the work into the field.": {
+    gu: "Prof. Priyadarshi Patnaik નાં વ્યાખ્યાનોએ ટૂલકિટ, એઆઈ-એલએલએમ અને એકીકૃત પોર્ટલ તરફથી બજાર પર એક સંયુક્ત નજરની શરૂઆત કરી છે, અને બે જોડાયેલી પરિયોજનાઓ કામને ક્ષેત્ર સુધી લઈ જાય છે."
+  },
+  "Better tools and documented processes help an artisan most when the work finds buyers. The Centre now explores the market from all three of its verticals together, Toolkits, AI-LLM and the Unified Portal, through talks by Prof. Priyadarshi Patnaik at the Department of Computer Science and Engineering and at the Rajendra Mishra School of Engineering Entrepreneurship.": {
+    gu: "વધુ સારાં સાધનો અને દસ્તાવેજીકરણ થયેલી પ્રક્રિયાઓ કારીગરને સૌથી વધુ ત્યારે મદદ કરે છે, જ્યારે તેના કામને ખરીદદારો મળે. કેન્દ્ર હવે તેની ત્રણેય કાર્યધારાઓ, એટલે કે ટૂલકિટ, એઆઈ-એલએલએમ અને એકીકૃત પોર્ટલ, તરફથી એકસાથે બજારનું અન્વેષણ કરે છે, કમ્પ્યુટર વિજ્ઞાન અને ઇજનેરી વિભાગમાં તથા Rajendra Mishra School of Engineering Entrepreneurship માં Prof. Priyadarshi Patnaik નાં વ્યાખ્યાનો દ્વારા."
+  },
+  "The first signals come from 25 DCH design-workshop reports and from the [Indian Handicrafts Gallery](https://handicrafts-gallery-live.vercel.app/), a 3D haat where every piece is for sale and a dashboard follows what visitors look at, choose and request. Craft Connect on Craft Setu takes artisans' work to India Handmade and other marketplaces, and 55 artisan webpages take enquiries on WhatsApp.": {
+    gu: "પહેલા સંકેતો ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીના 25 ડિઝાઇન-કાર્યશાળા અહેવાલોમાંથી અને [ભારતીય હસ્તકલા ગેલેરી](https://handicrafts-gallery-live.vercel.app/)માંથી મળે છે, એટલે કે એવા એક 3ડી હાટમાંથી, જ્યાં દરેક કૃતિ વેચાણ માટે છે અને એક ડેશબોર્ડ મુલાકાતીઓ શું જુએ છે, શું પસંદ કરે છે અને શેની વિનંતી કરે છે તેના પર નજર રાખે છે. Craft Setu પરનું Craft Connect કારીગરોનું કામ India Handmade અને અન્ય બજારો સુધી પહોંચાડે છે, અને 55 કારીગર વેબપેજ WhatsApp પર પૂછપરછ સ્વીકારે છે."
+  },
+  "Two linked projects outside the DCH framework carry the work into the field. Matir, the IoE project Ecologies of Craft, surveys the market through December and January, and a tribal youth project led by Prof. Sudip Misra trains directly over the internet in low-bandwidth settings. The strand is followed on the [Market and trend signals](/projects/market-and-trend-signals) page.": {
+    gu: "ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીના માળખાની બહારની બે જોડાયેલી પરિયોજનાઓ કામને ક્ષેત્ર સુધી લઈ જાય છે. Matir, એટલે કે આઈઓઈ પરિયોજના Ecologies of Craft, ડિસેમ્બર અને જાન્યુઆરી દરમિયાન બજારનું સર્વેક્ષણ કરે છે, અને Prof. Sudip Misra ના નેતૃત્વ હેઠળની આદિવાસી યુવાનો માટેની એક પરિયોજના ઓછી બેન્ડવિડ્થવાળી પરિસ્થિતિઓમાં ઇન્ટરનેટ દ્વારા સીધી તાલીમ આપે છે. કાર્યના આ ભાગને [બજાર અને વલણના સંકેતો](/projects/market-and-trend-signals) પૃષ્ઠ પર અનુસરવામાં આવે છે."
+  },
+  "The courtyard of the Indian Handicrafts Gallery, a 3D haat in the browser": {
+    gu: "ભારતીય હસ્તકલા ગેલેરીનું, એટલે કે બ્રાઉઝરમાંના એક 3ડી હાટનું, પ્રાંગણ"
+  },
+  "A 3D courtyard under bunting and trees: a terracotta path with a painted floor design leads visitors to the door of the Indian Handicrafts Gallery": {
+    gu: "પતાકાઓ અને વૃક્ષો નીચે એક 3ડી પ્રાંગણ: ચીતરેલી ભોંય-ભાતવાળો ટેરાકોટાનો રસ્તો મુલાકાતીઓને ભારતીય હસ્તકલા ગેલેરીના દરવાજા સુધી લઈ જાય છે"
+  },
+  "Two toolkit prototypes have been sent to artisans": {
+    gu: "ટૂલકિટના બે પ્રોટોટાઇપ કારીગરોને મોકલવામાં આવ્યા છે"
+  },
+  "A clay base former has been delivered to artisans in Ghurni, and a bamboo cutter has been posted to Bageshwar: the first of the Toolkit Workshops' nine prototypes to leave IIT Kharagpur.": {
+    gu: "ઘૂર્ણીના કારીગરો સુધી માટીનો પાયો ઘડવાનું એક સાધન પહોંચાડવામાં આવ્યું છે, અને ટપાલ દ્વારા બાગેશ્વર એક વાંસ કટર મોકલવામાં આવ્યું છે: ટૂલકિટ કાર્યશાળાઓના નવ પ્રોટોટાઇપમાંથી આઈઆઈટી ખડગપુરની બહાર ગયેલા પહેલા પ્રોટોટાઇપ."
+  },
+  "Nine low-cost prototypes have come out of the Toolkit Workshops so far, each answering a problem artisans raised about their own tools. The first two have now left IIT Kharagpur for artisans' own workshops, both by India Post.": {
+    gu: "ટૂલકિટ કાર્યશાળાઓમાંથી અત્યાર સુધી ઓછા ખર્ચના નવ પ્રોટોટાઇપ તૈયાર થયા છે, અને દરેક પ્રોટોટાઇપ એવી કોઈ સમસ્યાનો ઉકેલ છે, જે કારીગરોએ પોતાનાં જ સાધનો વિશે ઉઠાવી હતી. પહેલા બે હવે કારીગરોનાં પોતાનાં કાર્યસ્થળો માટે આઈઆઈટી ખડગપુરથી રવાના થઈ ગયા છે, બંને ભારતીય ટપાલ દ્વારા."
+  },
+  "The mechanical guided-plunger clay base former, in four sizes, has been delivered to Satyajit Pal and Shibu Biswas in Ghurni, Krishnanagar, in Nadia district, West Bengal. It makes uniform clay bases with little effort, in five to ten seconds a base instead of three to five minutes. The OctaSplit bamboo cutter, also in four sizes, was posted to Heera Singh in Bageshwar, Uttarakhand, and was on its way on 20 December. It replaces slow chiselling with one cut into even strips.": {
+    gu: "યાંત્રિક, માર્ગદર્શિત પ્લંજરવાળું માટીનો પાયો ઘડવાનું સાધન, ચાર કદમાં, પશ્ચિમ બંગાળના નદિયા જિલ્લામાં કૃષ્ણનગરના ઘૂર્ણીમાં Satyajit Pal અને Shibu Biswas સુધી પહોંચાડવામાં આવ્યું છે. તે ઓછા પ્રયત્ને એકસરખા માટીના પાયા બનાવે છે, ત્રણથી પાંચ મિનિટને બદલે એક પાયા દીઠ પાંચથી દસ સેકન્ડમાં. OctaSplit વાંસ કટર, તે પણ ચાર કદમાં, ટપાલ દ્વારા ઉત્તરાખંડના બાગેશ્વરમાં Heera Singh ને મોકલવામાં આવ્યું, અને 20 ડિસેમ્બરે તે રસ્તામાં હતું. તે ટાંકણાથી ધીમે ધીમે ચીરવાને બદલે એક જ કાપથી એકસરખી પટ્ટીઓ કરી દે છે."
+  },
+  "Field testing led by the artisans comes next, and their feedback will shape the refinement of each tool. All nine are described on the [Low-cost toolkit prototypes](/projects/low-cost-toolkit-prototypes) page.": {
+    gu: "હવે પછી કારીગરોની આગેવાની હેઠળ ક્ષેત્ર-પરીક્ષણ થશે, અને તેમના પ્રતિભાવ દરેક સાધનની સુધારણાને આકાર આપશે. નવેયનું વર્ણન [ઓછા ખર્ચના ટૂલકિટ પ્રોટોટાઇપ](/projects/low-cost-toolkit-prototypes) પૃષ્ઠ પર છે."
+  },
+  "3rd Field Visit to Bankura: Bishnupur, Panchmura and Bikna": {
+    gu: "બાંકુડાની 3જી ક્ષેત્ર-મુલાકાત: બિષ્ણુપુર, પાંચમુડા અને બિકના"
+  },
+  "On 3 and 4 October 2026 the Centre made its third field visit to Bankura district in West Bengal, to the terracotta temples of Bishnupur, the terracotta makers of Panchmura and the Dokra casters of Bikna.": {
+    gu: "3 અને 4 ઑક્ટોબર, 2026ના રોજ કેન્દ્રે પશ્ચિમ બંગાળના બાંકુડા જિલ્લાની પોતાની ત્રીજી ક્ષેત્ર-મુલાકાત લીધી, જે બિષ્ણુપુરનાં ટેરાકોટા મંદિરો, પાંચમુડાના ટેરાકોટા બનાવનારાઓ અને બિકનાના ઢોકરા ઢાળનારાઓ સુધી પહોંચી."
+  },
+  "The third field visit of the Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur, to Bankura district in West Bengal, on 3 and 4 October 2026, went to the terracotta temples of Bishnupur, to Panchmura, known for its terracotta, and to Bikna, where Dokra metal is cast. Two earlier visits had documented the Panchmura and Bikna processes.": {
+    gu: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, આઈઆઈટી ખડગપુરની પશ્ચિમ બંગાળના બાંકુડા જિલ્લાની ત્રીજી ક્ષેત્ર-મુલાકાત, 3 અને 4 ઑક્ટોબર, 2026ના રોજ, બિષ્ણુપુરનાં ટેરાકોટા મંદિરો સુધી, પોતાના ટેરાકોટા માટે જાણીતા પાંચમુડા સુધી, અને જ્યાં ઢોકરા ધાતુ ઢાળવામાં આવે છે તે બિકના સુધી પહોંચી હતી. અગાઉની બે મુલાકાતોમાં પાંચમુડા અને બિકનાની પ્રક્રિયાઓનું દસ્તાવેજીકરણ થયું હતું."
+  },
+  "This time the team photographed about 200 terracotta tiles on 12 temples, tested the [clay base former](/projects/low-cost-toolkit-prototypes) in the field, made a set of 3D scans and recorded the stories behind the work. Like the Toolkit Workshops, the visit was recorded in the [Field Repository](/projects/field-repository), from which the Centre's toolkit, AI and portal teams all draw.": {
+    gu: "આ વખતે ટીમે 12 મંદિરો પરની આશરે 200 ટેરાકોટા ટાઇલ્સની તસવીરો લીધી, ક્ષેત્રમાં [માટીનો પાયો ઘડવાના સાધન](/projects/low-cost-toolkit-prototypes)નું પરીક્ષણ કર્યું, 3ડી સ્કેનનો એક સેટ બનાવ્યો અને કામ પાછળની કહાનીઓ નોંધી. ટૂલકિટ કાર્યશાળાઓની જેમ, આ મુલાકાત પણ [ક્ષેત્ર-અભિલેખ ભંડાર](/projects/field-repository)માં નોંધાઈ, જેમાંથી કેન્દ્રની ટૂલકિટ, એઆઈ અને પોર્ટલની બધી ટીમો સામગ્રી લે છે."
+  },
+  "Two brick temples with curved roofs and small domed towers, their walls covered in terracotta panels, on a lawn under a pale sky": {
+    gu: "વળાંકવાળાં છાપરાં અને ઘુમ્મટવાળાં નાનાં શિખરો ધરાવતાં ઈંટનાં બે મંદિરો, જેમની દીવાલો ટેરાકોટાની તકતીઓથી ઢંકાયેલી છે, આછા આકાશ નીચે ઘાસના એક મેદાન પર"
+  },
+  "Prof. Anamika Debnath of NIFT Kolkata joined the workshop, and three DCH-empanelled designers, Gopal Yadav, Vandana Rathore and Mohini Chauhan, took part online. A two-day interaction on 14 and 15 November covered tools and challenges, tool improvements, ecology and waste, and livelihoods and markets, and an exhibition of the artisans’ work ran from 17 to 19 November.": {
+    gu: "નિફ્ટ કોલકાતાના Prof. Anamika Debnath એ કાર્યશાળામાં હાજરી આપી, અને ડેવલપમેન્ટ કમિશનર (હસ્તકલા)ની કચેરીની પેનલમાં સમાવિષ્ટ ત્રણ ડિઝાઇનરો Gopal Yadav, Vandana Rathore અને Mohini Chauhan એ ઓનલાઇન ભાગ લીધો. 14 અને 15 નવેમ્બરના બે દિવસના સંવાદમાં સાધનો અને પડકારો, સાધનોમાં સુધારા, પરિસ્થિતિવિદ્યા અને કચરો, તથા આજીવિકા અને બજારો આવરી લેવાયાં, અને 17થી 19 નવેમ્બર સુધી કારીગરોના કામનું એક પ્રદર્શન ચાલ્યું."
   }
 };
 // END GENERATED NAVIGATION
