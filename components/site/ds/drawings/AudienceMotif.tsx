@@ -263,7 +263,7 @@ function Community() {
 // ── Researchers: a microscope over a woven sample, the weave seen through the lens, and the notebook ──
 
 const RESEARCH = (() => {
-  const lens = { cx: -40, cy: -30, r: 21 };
+  const lens = { cx: 45, cy: -34, r: 19 };
   const pitch = 8;
   const half = 2.9;
   const inside = lens.r - 3.4;
@@ -292,9 +292,9 @@ const RESEARCH = (() => {
     lens,
     weave: { warp: warp.join(""), weft: weft.join(""), over: over.join("") },
     trail: [
-      [-17, -38],
-      [-10, -42],
-      [-3, -46]
+      [2, -58],
+      [11, -57],
+      [20, -53]
     ] as const,
     base: "M-30 54H30Q35 54 33.5 49.5L29.5 42H-29.5L-33.5 49.5Q-35 54-30 54Z",
     baseLine: "M-26 47H26",
@@ -320,9 +320,9 @@ const RESEARCH = (() => {
       rings: [-13, -5, 3, 11, 19].map((x) => [x, -17] as const)
     },
     stars: [
-      [54, -38, 5],
-      [36, -60, 3.4],
-      [-60, 4, 3.6]
+      [-52, -26, 5],
+      [-38, -48, 3.4],
+      [60, 16, 3.6]
     ] as const
   };
 })();
@@ -341,7 +341,7 @@ function Research() {
       <path d={weave.over} className="am-weft" />
       <circle cx={lens.cx} cy={lens.cy} r={lens.r} className="am-ink is-rim" />
       <path d={arc(lens.cx, lens.cy, lens.r - 5.5, 200, 250)} className="am-glint" />
-      <g transform="translate(14 0)">
+      <g transform="translate(2 4)">
         <path d={RESEARCH.arm} className="am-arm" />
         <path d={RESEARCH.armShine} className="am-arm-shine" />
         <path d={RESEARCH.foot} className="am-solid" />
@@ -362,7 +362,7 @@ function Research() {
           <path d={tube.cap} className="am-brass" />
         </g>
       </g>
-      <g transform="translate(-36 31) rotate(-9)">
+      <g transform="translate(-45 28) rotate(-9) scale(0.86)">
         <path d={notebook.cover} className="am-solid" />
         <path d={notebook.paper} className="am-paper" />
         <path d={notebook.lines} className="am-ink is-fine" />
@@ -426,6 +426,7 @@ function Design() {
   return (
     <g>
       <path d={DESIGN.grid} className="am-grid" />
+      <g transform={`translate(${-centre[0]} ${-centre[1]})`}>
       <circle cx={centre[0]} cy={centre[1]} r={DESIGN.radius} className="am-dash" />
       <path d={DESIGN.drawn} className="am-gold is-bold" />
       {dots(DESIGN.pulli, 2, "am-goldfill")}
@@ -458,6 +459,7 @@ function Design() {
       <path d={`M${hinge[0] - 3} ${hinge[1] - 6}V${hinge[1] - 12}H${hinge[0] + 3}V${hinge[1] - 6}Z`} className="am-solid" />
       <circle cx={hinge[0]} cy={hinge[1]} r={6.5} className="am-brass" />
       <circle cx={hinge[0]} cy={hinge[1]} r={2.2} className="am-solid" />
+      </g>
     </g>
   );
 }
