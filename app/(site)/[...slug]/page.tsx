@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 import { SectionRenderer, sectionsOwnPageTitle } from "@/components/sections/SectionRenderer";
 import { pageSkin } from "@/components/site/ds/pageSkin";
 import {
-  findPageRedirect,
   getPublishedPage,
   listPublishedPageSlugs,
-  movedAddress,
   pageMetadataFor,
   slugFromSegments
 } from "@/lib/pages";
+import { leaveForMovedPage } from "@/lib/moved-page";
 import { prerenderParams } from "@/lib/prerender";
 import { resolvedSectionsOf, studioPageLanguage } from "@/lib/i18n/section-render";
 import { LOCALE_SEGMENT, PREFIXED_LOCALES } from "@/lib/i18n/locales";
@@ -192,16 +191,7 @@ export default async function CmsPage({ params }: CmsPageProps) {
   const page = await getPublishedPage(path);
 
   if (!page) {
-    const moved = await findPageRedirect(path);
-    if (moved) {
-      // 308 for a permanent move so the new address replaces the old one in caches, bookmarks and
-      // search indexes; 307 for a temporary one so it does not. Both preserve the method, which
-      // matters for anything that arrives here by POST. Through `/moved`, which counts the visit and
-      // answers with the same status (lib/pages.ts, `MOVED_PATH`).
-      if (moved.permanent) permanentRedirect(movedAddress(path));
-      redirect(movedAddress(path));
-    }
-    notFound();
+    return leaveForMovedPage(path);
   }
 
   const sections = page.sections;

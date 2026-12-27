@@ -196,9 +196,7 @@ function Plates({ context, plates }: { context: AboutSkinContext; plates: readon
       meta:
         crafts > 0
           ? plural(context.locale, messages.shared.indiaMap.crafts, crafts)
-          : elsewhere
-            ? messages.craftExplorer.science.where
-            : null,
+          : null,
       kalaVigyan: elsewhere,
       explorer: localizeHref(`/craft-explorer?family=${sheet.slug}`, context.locale),
       alt: fill(messages.shared.hero.plateAlt, { title })

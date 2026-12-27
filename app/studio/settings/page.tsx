@@ -6,6 +6,10 @@ import { authMailInfo } from "@/lib/auth/auth-mail";
 import { configurationWarnings, storageConfigured } from "@/lib/env";
 import { getSettings } from "@/lib/settings/service";
 import { StudioPageHeader } from "@/components/studio/StudioPageHeader";
+import { FormSection } from "@/components/studio/FormSection";
+import { db } from "@/lib/db";
+import { projectListOrder } from "@/lib/projects/order";
+import { ProjectOrderBoard } from "../projects/order/ProjectOrderBoard";
 import { SettingsForm } from "./SettingsForm";
 
 /**
@@ -56,7 +60,14 @@ export default async function StudioSettingsPage() {
    * this is the one screen whose whole purpose is to show exactly what is stored, so it asks the database
    * directly and takes the extra query.
    */
-  const settings = await getSettings();
+  const [settings, projects] = await Promise.all([
+    getSettings(),
+    db.orm.public.Project.where({ deletedAt: null })
+      .with(projectListOrder)
+      .select("id", "title", "state", "status")
+      .include("researchArea", (area) => area.select("title"))
+      .all()
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
@@ -73,6 +84,23 @@ export default async function StudioSettingsPage() {
         // link" can actually send. Read here because lib/env.ts must never reach the client.
         passwordResetEmail={authMailInfo()}
       />
+
+      <FormSection
+        title="Order of projects"
+        description="The order the public site lists projects in. Drag a project, or use the move buttons; it saves as you move it."
+      >
+        <ProjectOrderBoard
+          projects={projects.map((project) => ({
+            id: project.id,
+            title: project.title,
+            state: project.state,
+            status: project.status,
+            areaTitle: project.researchArea?.title ?? null
+          }))}
+          canReorder
+          reorderStandDownReason={null}
+        />
+      </FormSection>
     </div>
   );
 }

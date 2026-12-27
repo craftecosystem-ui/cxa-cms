@@ -3,6 +3,7 @@ import { z } from "@/lib/zod";
 import { publisherUrlSchema } from "@/lib/studio/link-fields";
 import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
+import { publicationProfileOrders } from "@/lib/people/profile-order";
 import type { ContentStatus, PublicationKind } from "@/lib/enums";
 import type { Publication } from "@/lib/models";
 import {
@@ -406,10 +407,16 @@ export const PATCH = route(async (request: NextRequest, context: { params: Promi
       if (authorIds) {
         // Replaced whole, with positions from the array order. `@@id([publicationId, personId])` means one
         // row per person, so the list is de-duplicated before it gets here.
+        const profileOrders = await publicationProfileOrders(tx, id);
         await tx.orm.public.PublicationAuthor.where({ publicationId: id }).deleteAndCount();
         if (authorIds.length > 0) {
           await tx.orm.public.PublicationAuthor.createAndCount(
-            authorIds.map((personId, position) => ({ publicationId: id, personId, position }))
+            authorIds.map((personId, position) => ({
+              publicationId: id,
+              personId,
+              position,
+              personOrder: profileOrders.get(personId) ?? null
+            }))
           );
         }
       }

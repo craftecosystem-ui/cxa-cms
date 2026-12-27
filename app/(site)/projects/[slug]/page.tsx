@@ -3,7 +3,6 @@ import "@/components/site/ds/design-system.css";
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import type { JsonValue } from "@prisma/orm-framework/contract";
 import { and, or, type Condition, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 import {
@@ -28,6 +27,7 @@ import { ProjectCard } from "@/components/site/ds/ProjectCard";
 import { SectionHead } from "@/components/site/ds/SectionHead";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { leaveForMovedPage } from "@/lib/moved-page";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import type { MediaKind } from "@/lib/enums";
@@ -312,7 +312,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const locale = getRequestLocale();
   const project = await localizeProject(locale, slug);
-  if (!project) notFound();
+  if (!project) return leaveForMovedPage(`projects/${slug}`);
 
   const messages = getMessages();
   const text = messages.projects;

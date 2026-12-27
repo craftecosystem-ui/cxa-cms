@@ -1157,10 +1157,13 @@ namespace public {
   }
 
   model ProjectMember {
-    projectId String
-    personId  String
-    role      String?
-    position  Int     @default(0)
+    projectId   String
+    personId    String
+    role        String?
+    /// Where this person stands in the project's own team.
+    position    Int     @default(0)
+    /// Where this project stands on the person's profile. Null until an editor arranges the profile.
+    personOrder Int?
 
     project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "project_members_projectId_position_idx")
     person    Person  @relation(fields: [personId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
@@ -1343,7 +1346,10 @@ namespace public {
   model PublicationAuthor {
     publicationId String
     personId      String
+    /// Where this person stands among the publication's authors.
     position      Int         @default(0)
+    /// Where this publication stands on the person's profile. Null until an editor arranges the profile.
+    personOrder   Int?
 
     publication   Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "publication_authors_publicationId_position_idx")
     person        Person      @relation(fields: [personId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)

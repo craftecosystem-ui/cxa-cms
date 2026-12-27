@@ -12,6 +12,7 @@ import { Crumbs } from "@/components/site/ds/Crumbs";
 import { EmptyNote } from "@/components/site/ds/EmptyNote";
 import { ShareButtons } from "@/components/site/ds/ShareButtons";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { leaveForMovedPage } from "@/lib/moved-page";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import { listSources, loadTranslations, recordSources, translateList, translateRecord } from "@/lib/i18n/content";
@@ -153,7 +154,7 @@ export default async function GalleryAlbumPage({ params }: { params: Promise<{ s
   if (!features.gallery) notFound();
 
   const found = await db.orm.public.GalleryAlbum.where({ slug, ...liveStatusWhere() }).with(albumSelect).first();
-  if (!found) notFound();
+  if (!found) return leaveForMovedPage(`gallery/${slug}`);
 
   const locale = getRequestLocale();
   const messages = getMessages();

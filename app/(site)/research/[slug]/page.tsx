@@ -3,7 +3,6 @@ import "@/components/site/ds/design-system.css";
 import { cache, Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import type { JsonValue } from "@prisma/orm-framework/contract";
 import type { CollectionRowOf } from "@prisma/orm-postgres/orm-client";
 import { ArrowRight, ArrowUpRight, FlaskConical } from "lucide-react";
@@ -15,6 +14,7 @@ import { MediaFrame } from "@/components/site/ds/MediaFrame";
 import { StageHero } from "@/components/site/ds/NightStage";
 import { SectionHead } from "@/components/site/ds/SectionHead";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { leaveForMovedPage } from "@/lib/moved-page";
 import { liveStatusWhere } from "@/lib/content";
 import { db } from "@/lib/db";
 import { loadTranslations, recordSources, translateRecord, translateRecords } from "@/lib/i18n/content";
@@ -110,7 +110,7 @@ export default async function ResearchAreaPage({ params }: AreaPageProps) {
   const { slug } = await params;
   const locale = getRequestLocale();
   const area = await localizeArea(locale, slug);
-  if (!area) notFound();
+  if (!area) return leaveForMovedPage(`research/${slug}`);
 
   const live = liveStatusWhere();
   const messages = getMessages();

@@ -957,6 +957,19 @@ job changes the subject, and the role then refuses it.
       it: the article's English changes, so step 15 adds its translations afresh (`ADD`) and the rows
       stored for the joined list are no longer read. On production as released, the preview reads
       `records: {"changed":1}`.
+  33. `npx tsx scripts/content-2026-12-27-walkthroughs.ts --pictures <folder>`: every virtual walkthrough
+      becomes a project of its own, as the owner asked on 27 December 2026. It imports four captures,
+      publishes six projects and *The Carved Mountain* (a draft until now), then archives the shared
+      *Virtual galleries* project and redirects its address to the Projects page. *The Great Bell* stays a
+      draft, because it has no public site. The shared project stays until every new page is written. It
+      writes English, so step 15 runs again after it.
+  34. `npx tsx scripts/project-order-2026-12-26.ts --first kala-vigyan,field-repository,design-repository,craft-repository,hand-block-printing-gallery,clay-traditions-pavilion,the-carved-mountain,3d-heritage-gallery,indian-handicrafts-gallery,indian-heritage-virtual-gallery,kallakurichi-wood-carving-walkthrough`:
+      the order the owner chose on 27 December 2026, KalaVigyan first, then the Field Repository and the
+      Design Repository, with the walkthroughs together after the craft repository. From then on an editor
+      keeps the order, in the studio's Settings or under Projects.
+  35. `npx tsx scripts/content-2026-12-27-faq-walkthroughs.ts`: the About page's answer on walking through a
+      gallery online points at the walkthroughs' own pages. One sentence changes, so step 15 runs again
+      after it.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally

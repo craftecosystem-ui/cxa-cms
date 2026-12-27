@@ -8088,6 +8088,13 @@
                   "kind": "scalar"
                 }
               },
+              "personOrder": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "position": {
                 "nullable": false,
                 "type": {
@@ -8148,6 +8155,9 @@
               "fields": {
                 "personId": {
                   "column": "personId"
+                },
+                "personOrder": {
+                  "column": "personOrder"
                 },
                 "position": {
                   "column": "position"
@@ -8796,6 +8806,13 @@
                   "kind": "scalar"
                 }
               },
+              "personOrder": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "position": {
                 "nullable": false,
                 "type": {
@@ -8849,6 +8866,9 @@
               "fields": {
                 "personId": {
                   "column": "personId"
+                },
+                "personOrder": {
+                  "column": "personOrder"
                 },
                 "position": {
                   "column": "position"
@@ -17449,6 +17469,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "personOrder": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "position": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -17952,6 +17977,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "personOrder": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 },
                 "position": {
                   "codecId": "pg/int4@1",
@@ -20057,7 +20087,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "87339c9a2a7c3125d7cb4888eb38f649b4cf36c2fee00f0c26ef5c68d2974eb0"
+    "storageHash": "bb982fbbde92763bd2a8737e225d09f1aa50347e403427415d6ae3cbb1b0abb7"
   },
   "execution": {
     "executionHash": "508242c44f832621e5159ebd59af65ca427e01a617f1285f9181cf09791a9b92",

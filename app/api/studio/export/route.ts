@@ -340,7 +340,7 @@ const TABLES: readonly ExportTable[] = [
         .offset(skip)
         .limit(take)
         .all()
-  }).columns(["projectId", "personId", "role", "position"]),
+  }).columns(["projectId", "personId", "role", "position", "personOrder"]),
   exportTable({
     name: "project_milestones",
     describes: "The milestones of each project, with their due and completion dates.",
@@ -410,7 +410,7 @@ const TABLES: readonly ExportTable[] = [
         .offset(skip)
         .limit(take)
         .all()
-  }).columns(["publicationId", "personId", "position"]),
+  }).columns(["publicationId", "personId", "position", "personOrder"]),
 
   // ── Newsroom ──────────────────────────────────────────────────────────────
   exportTable({

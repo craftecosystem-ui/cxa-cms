@@ -94,6 +94,7 @@ import { CentreRings } from "@/components/site/ds/drawings/CentreRings";
 import { ringsDrawing } from "@/components/site/ds/drawings/words";
 import { CRAFT_CATEGORY_SHEETS } from "@/lib/media/craft-sheets";
 import { kalaVigyanCategoryHref } from "@/lib/craft-family";
+import { kalaVigyanCraftCounts } from "@/lib/crafts/kalavigyan-counts";
 import { CENTRE_NAME } from "@/lib/newsletter/email-kit";
 import { listablePersonWhere } from "@/lib/people/roster";
 import { siteName } from "@/lib/site-name";
@@ -365,7 +366,8 @@ export default async function AboutPage() {
 async function aboutContext(locale: Locale, crumbs: ReturnType<typeof aboutCrumbs>): Promise<AboutSkinContext> {
   const live = liveStatusWhere();
   const now = new Date();
-  const [name, areas, people, events, families] = await prerenderSafe(
+  const countsRead = kalaVigyanCraftCounts();
+  const [name, areas, people, events] = await prerenderSafe(
     "about",
     () =>
       Promise.all([
@@ -377,14 +379,11 @@ async function aboutContext(locale: Locale, crumbs: ReturnType<typeof aboutCrumb
         db.orm.public.CoeEvent.where(live)
           .where((event) => or(event.endsAt.lt(now), and(event.endsAt.isNull(), event.startsAt.lt(now))))
           .aggregate((rows) => ({ n: rows.count() }))
-          .then(({ n }) => n),
-        db.orm.public.Craft.where(live)
-          .groupBy("family")
-          .aggregate((rows) => ({ count: rows.count() }))
+          .then(({ n }) => n)
       ]),
-    [CENTRE_NAME, 0, 0, 0, []] as const
+    [CENTRE_NAME, 0, 0, 0] as const
   );
-  const craftsIn = new Map(families.map((row) => [row.family, row.count]));
+  const craftsIn = await countsRead;
   const text = getMessages().about;
   const counted: [number, string][] = [
     [areas, text.areas],
@@ -401,7 +400,7 @@ async function aboutContext(locale: Locale, crumbs: ReturnType<typeof aboutCrumb
     facts,
     plates: CRAFT_CATEGORY_SHEETS.map((sheet) => ({
       sheet,
-      crafts: craftsIn.get(sheet.slug) ?? 0,
+      crafts: craftsIn[sheet.slug] ?? 0,
       elsewhere: kalaVigyanCategoryHref(sheet.slug)
     })),
     peopleCount: people

@@ -22,6 +22,7 @@ import { StageHero } from "@/components/site/ds/NightStage";
 import { LightboxTrigger, MediaLightboxProvider, type LightboxItem } from "@/components/site/MediaLightbox";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { VideoPlayer } from "@/components/sections/lazy-islands";
+import { leaveForMovedPage } from "@/lib/moved-page";
 import { liveStatusWhere } from "@/lib/content";
 import { craftFamilyName, isCraftFamily } from "@/lib/craft-family";
 import { db } from "@/lib/db";
@@ -199,7 +200,7 @@ export default async function CraftPage({ params }: CraftPageProps) {
   if (!features.craftExplorer) notFound();
 
   const [craft, regions] = await Promise.all([loadCraft(slug), loadRegions()]);
-  if (!craft) notFound();
+  if (!craft) return leaveForMovedPage(`craft-explorer/${slug}`);
 
   const byId = new Map(regions.map((region) => [region.id, region]));
   const chain = chainOf(craft.regionId, byId);
