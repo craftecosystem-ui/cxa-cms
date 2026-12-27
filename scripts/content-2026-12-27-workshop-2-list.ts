@@ -46,8 +46,8 @@ function entryText(node: unknown): string | null {
 }
 
 function withText(entry: Node, text: string): Node {
-  const paragraph = (entry.content as Node[])[0];
-  const inline = (paragraph.content as Node[])[0];
+  const [paragraph] = entry.content as [Node];
+  const [inline] = paragraph.content as [Node];
   return { ...entry, content: [{ ...paragraph, content: [{ ...inline, text }] }] };
 }
 

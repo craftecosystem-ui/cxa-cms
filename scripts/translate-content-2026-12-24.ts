@@ -22188,8 +22188,8 @@ function joinedDoc(node: unknown): unknown {
           out.push(walk(value[i]));
           continue;
         }
-        const first = value[i] as { content: { content: Record<string, unknown>[] }[] } & Record<string, unknown>;
-        const paragraph = first.content[0];
+        const first = value[i] as { content: [{ content: [Record<string, unknown>] }] } & Record<string, unknown>;
+        const [paragraph] = first.content;
         out.push({ ...first, content: [{ ...paragraph, content: [{ ...paragraph.content[0], text: hit.joined }] }] });
         i += hit.split.length - 1;
         joinedAny = true;
