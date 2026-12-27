@@ -5351,6 +5351,257 @@ const ENTRIES: readonly Entry[] = [
     "Who took part, and what the workshop recorded, from 62 tools and 21 objects to six step-by-step process records, is set out in the article [The 4th Toolkit Workshop documented stone carving and inlay traditions](/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions). Its [photographs](/gallery/fourth-workshop-on-stone-craft-traditions) are in the Gallery.",
     "किसने भाग लिया और कार्यशाला ने क्या दर्ज किया — 62 उपकरणों और 21 वस्तुओं से लेकर छह चरण-दर-चरण प्रक्रिया-अभिलेखों तक — यह ‘[4थी टूलकिट कार्यशाला ने पत्थर पर नक्काशी और जड़ाई की परंपराओं का प्रलेखन किया](/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions)’ लेख में बताया गया है। इसकी [तस्वीरें](/gallery/fourth-workshop-on-stone-craft-traditions) ‘गैलरी’ में हैं।",
     "কারা অংশ নিয়েছিলেন এবং কর্মশালায় কী নথিভুক্ত হয়েছে — 62টি সরঞ্জাম ও 21টি বস্তু থেকে ধাপে ধাপে প্রক্রিয়ার ছয়টি নথি পর্যন্ত — তা বলা আছে ‘[4র্থ টুলকিট কর্মশালা নথিভুক্ত করল পাথরে খোদাই ও খচিত কাজের ঐতিহ্য](/news/the-4th-toolkit-workshop-documented-stone-carving-and-inlay-traditions)’ নিবন্ধে। তার [আলোকচিত্র](/gallery/fourth-workshop-on-stone-craft-traditions) আছে ‘গ্যালারি’-তে।"
+  ],
+  // ── Walkthrough projects of 27 December 2026 ───────────────────────────────
+  ["Hand Block Printing gallery", "हस्त ठप्पा छपाई गैलरी", "হাতে ব্লক ছাপাইয়ের গ্যালারি"],
+  [
+    "A virtual exhibition of carved wood, natural dye and printed cloth.",
+    "नक्काशीदार लकड़ी, प्राकृतिक रंग और छपे हुए कपड़े की एक वर्चुअल प्रदर्शनी।",
+    "খোদাই করা কাঠ, প্রাকৃতিক রং ও ছাপা কাপড়ের একটি ভার্চুয়াল প্রদর্শনী।"
+  ],
+  [
+    "The Hand Block Printing gallery is a virtual exhibition to walk through in the browser. Its eight spaces run from a nine-metre atrium to a workshop where visitors print a design of their own, in English and 22 Indian languages, free and with nothing to install.",
+    "हस्त ठप्पा छपाई गैलरी ब्राउज़र में घूमकर देखी जाने वाली एक वर्चुअल प्रदर्शनी है। इसके आठ स्थान नौ मीटर के एक प्रवेश कक्ष से लेकर एक कार्यशाला तक फैले हैं, जहाँ आगंतुक अपना ख़ुद का एक डिज़ाइन छापते हैं; यह अंग्रेज़ी और 22 भारतीय भाषाओं में है, निःशुल्क है और इसके लिए कुछ भी इंस्टॉल नहीं करना पड़ता।",
+    "হাতে ব্লক ছাপাইয়ের গ্যালারি ব্রাউজারে ঘুরে দেখার মতো একটি ভার্চুয়াল প্রদর্শনী। এর আটটি পরিসর নয় মিটারের একটি প্রবেশকক্ষ থেকে শুরু হয়ে পৌঁছায় একটি কর্মশালায়, যেখানে দর্শকেরা নিজেদের একটি ডিজাইন ছাপেন; সবই ইংরেজি ও 22টি ভারতীয় ভাষায়, বিনামূল্যে এবং কিছু ইনস্টল না করেই।"
+  ],
+  [
+    "The visit begins in the Grand Atrium, a hall nine metres high under six roof lights, and goes on through the Craft Court and the Passage to the galleries. They hang printed textiles with their makers and captions beside open-access textiles from museum collections. Gallery D holds a map of India eight metres across, and an Immersive Theatre stands beside the galleries.",
+    "यात्रा मुख्य प्रवेश कक्ष से शुरू होती है, जो छह रोशनदानों के नीचे नौ मीटर ऊँचा एक कक्ष है, और शिल्प प्रांगण तथा गलियारे से होते हुए गैलरियों तक जाती है। उनमें छपे हुए वस्त्र अपने निर्माताओं की जानकारी और कैप्शन के साथ, संग्रहालयों के संग्रहों से लिए गए मुक्त अभिगम वाले वस्त्रों के बगल में टँगे हैं। गैलरी डी में आठ मीटर चौड़ा भारत का एक मानचित्र है, और गैलरियों के बगल में एक इमर्सिव थिएटर स्थित है।",
+    "পরিদর্শন শুরু হয় প্রধান প্রবেশকক্ষে, ছাদের ছয়টি স্কাইলাইটের নিচে নয় মিটার উঁচু একটি কক্ষে, তারপর এগোয় কারুশিল্প প্রাঙ্গণ ও পথ হয়ে গ্যালারিগুলিতে। সেখানে ছাপা বস্ত্রগুলি টাঙানো আছে তাদের নির্মাতাদের পরিচয় ও ক্যাপশনসহ, জাদুঘরের সংগ্রহ থেকে নেওয়া মুক্ত প্রবেশাধিকারের বস্ত্রের পাশে। গ্যালারি ডি-তে আছে আট মিটার চওড়া ভারতের একটি মানচিত্র, আর গ্যালারিগুলির পাশে রয়েছে একটি ইমারসিভ থিয়েটার।"
+  ],
+  [
+    "In the Craft Workshop a visitor picks up the blocks and prints a cloth of their own. A guided tour leads through every space for those who prefer to follow. The gallery opens in an ordinary browser, without a download or a sign-up, at [hand-block-museum.vercel.app](https://hand-block-museum.vercel.app/).",
+    "शिल्प कार्यशाला में आगंतुक ठप्पे उठाता है और अपना ख़ुद का एक कपड़ा छापता है। जो लोग पीछे-पीछे चलना पसंद करते हैं, उनके लिए एक निर्देशित भ्रमण हर स्थान से होकर ले जाता है। गैलरी किसी साधारण ब्राउज़र में, बिना डाउनलोड या साइन-अप के, [hand-block-museum.vercel.app](https://hand-block-museum.vercel.app/) पर खुलती है।",
+    "কারুশিল্প কর্মশালায় দর্শক ব্লকগুলি হাতে তুলে নিয়ে নিজের একটি কাপড় ছাপেন। যাঁরা অনুসরণ করতে পছন্দ করেন, তাঁদের জন্য একটি নির্দেশিত ভ্রমণ প্রতিটি পরিসরের মধ্য দিয়ে নিয়ে যায়। গ্যালারিটি কোনও ডাউনলোড বা সাইন-আপ ছাড়াই একটি সাধারণ ব্রাউজারে খোলে, [hand-block-museum.vercel.app](https://hand-block-museum.vercel.app/)-এ।"
+  ],
+  ["Clay Traditions pavilion", "मिट्टी की परंपराओं का मंडप", "মাটির ঐতিহ্যের মণ্ডপ"],
+  [
+    "Earth, water, hand and fire, under a terracotta dome.",
+    "धरती, जल, हाथ और अग्नि, एक टेराकोटा गुंबद के नीचे।",
+    "মাটি, জল, হাত ও আগুন, একটি পোড়ামাটির গম্বুজের নিচে।"
+  ],
+  [
+    "The Clay Traditions pavilion is a virtual walk through India's clay crafts, in fifteen spaces round a terracotta dome 32 metres across and open to the sky. Bankura terracotta, the votive plaques of Molela and Longpi black pottery each have a gallery of their own.",
+    "मिट्टी की परंपराओं का मंडप भारत के मिट्टी के शिल्पों का एक वर्चुअल भ्रमण है, जिसमें 32 मीटर व्यास वाले और आकाश की ओर खुले एक टेराकोटा गुंबद के चारों ओर पंद्रह स्थान हैं। बाँकुड़ा का टेराकोटा, मोलेला की मन्नत-पट्टिकाएँ और लोंगपी की ब्लैक पॉटरी — हर एक की अपनी एक गैलरी है।",
+    "মাটির ঐতিহ্যের মণ্ডপ ভারতের মাটির কারুশিল্পের মধ্য দিয়ে একটি ভার্চুয়াল ভ্রমণ, 32 মিটার চওড়া ও আকাশের দিকে খোলা একটি পোড়ামাটির গম্বুজ ঘিরে পনেরোটি পরিসরে। বাঁকুড়ার পোড়ামাটি, মোলেলার মানত-ফলক ও লংপির কালো মৃৎশিল্প প্রত্যেকে একটি করে নিজস্ব গ্যালারি পেয়েছে।"
+  ],
+  [
+    "Everything in the pavilion turns on its dome, a round hall with a pool at its centre and pots set along the wall. From it, visitors step into the galleries of three traditions: Bankura terracotta from West Bengal, the votive plaques of Molela in Rajasthan, and the black pottery of Longpi in Manipur.",
+    "मंडप में सब कुछ उसके गुंबद पर केंद्रित है, जो एक गोल कक्ष है, जिसके बीच में एक कुंड है और दीवार के साथ-साथ बर्तन रखे हैं। वहाँ से आगंतुक तीन परंपराओं की गैलरियों में प्रवेश करते हैं: पश्चिम बंगाल से बाँकुड़ा का टेराकोटा, राजस्थान में मोलेला की मन्नत-पट्टिकाएँ, और मणिपुर में लोंगपी की ब्लैक पॉटरी।",
+    "মণ্ডপের সবকিছু আবর্তিত হয় তার গম্বুজকে ঘিরে: একটি গোলাকার কক্ষ, যার কেন্দ্রে একটি জলকুণ্ড আর দেয়াল বরাবর সাজানো পাত্র। সেখান থেকে দর্শকেরা তিনটি ঐতিহ্যের গ্যালারিতে পা রাখেন: পশ্চিমবঙ্গের বাঁকুড়ার পোড়ামাটি, রাজস্থানের মোলেলার মানত-ফলক এবং মণিপুরের লংপির কালো মৃৎশিল্প।"
+  ],
+  [
+    "The north wing holds four more spaces: the Clay Atlas, the Agni Theatre, the Red Room and the Haat. Visitors can wander or take the guided tour, in English or any of 22 Indian languages. The pavilion is free and opens in the browser at [clay-traditions.vercel.app](https://clay-traditions.vercel.app/).",
+    "उत्तरी खंड में चार और स्थान हैं: मिट्टी का एटलस, अग्नि रंगमंच, लाल कक्ष और हाट। आगंतुक अपनी मर्ज़ी से घूम सकते हैं या अंग्रेज़ी में या 22 भारतीय भाषाओं में से किसी में भी निर्देशित भ्रमण कर सकते हैं। मंडप निःशुल्क है और ब्राउज़र में [clay-traditions.vercel.app](https://clay-traditions.vercel.app/) पर खुलता है।",
+    "উত্তর শাখায় আছে আরও চারটি পরিসর: মাটির অ্যাটলাস, অগ্নি প্রেক্ষাগৃহ, লাল ঘর ও হাট। দর্শকেরা নিজের মতো ঘুরে বেড়াতে পারেন, অথবা ইংরেজি বা 22টি ভারতীয় ভাষার যে কোনওটিতে নির্দেশিত ভ্রমণ করতে পারেন। মণ্ডপটি বিনামূল্যে, এবং ব্রাউজারে খোলে [clay-traditions.vercel.app](https://clay-traditions.vercel.app/)-এ।"
+  ],
+  ["3D Heritage Gallery", "3डी विरासत गैलरी", "3ডি ঐতিহ্য গ্যালারি"],
+  [
+    "Fifteen temple sculptures in an open sandstone court.",
+    "बलुआ पत्थर के एक खुले प्रांगण में मंदिरों की पंद्रह मूर्तियाँ।",
+    "বেলেপাথরের একটি খোলা প্রাঙ্গণে পনেরোটি মন্দির-ভাস্কর্য।"
+  ],
+  [
+    "The 3D Heritage Gallery sets fifteen sculpted temple deities and reliefs in an open-air court of sandstone. Visitors walk among them in the browser, turn each one to see it from every side, and listen to an audio guide.",
+    "3डी विरासत गैलरी मंदिर के देवताओं की गढ़ी हुई मूर्तियों और उभारदार फलकों, कुल पंद्रह कृतियों, को बलुआ पत्थर के एक खुले प्रांगण में सजाती है। आगंतुक ब्राउज़र में उनके बीच घूमते हैं, हर एक को घुमाकर हर ओर से देखते हैं और एक ऑडियो गाइड सुनते हैं।",
+    "3ডি ঐতিহ্য গ্যালারি বেলেপাথরের একটি উন্মুক্ত প্রাঙ্গণে মন্দিরের পনেরোটি খোদাই করা দেবমূর্তি ও উদ্গত ফলক সাজিয়েছে। দর্শকেরা ব্রাউজারে সেগুলির মধ্যে হেঁটে বেড়ান, প্রতিটিকে ঘুরিয়ে সব দিক থেকে দেখেন এবং একটি অডিও গাইড শোনেন।"
+  ],
+  [
+    "Temple sculpture is usually seen from the front, in a niche or behind a rope. In this gallery the deities and reliefs stand on plinths in the open air, in a sandstone court laid out like a sanctuary, and a visitor can walk right round them.",
+    "मंदिर की मूर्तियाँ आमतौर पर सामने से, किसी आले में या रस्सी के पीछे देखी जाती हैं। इस गैलरी में देवता और उभारदार फलक खुले आकाश के नीचे पीठिकाओं पर खड़े हैं, बलुआ पत्थर के एक ऐसे प्रांगण में जो एक पवित्र स्थल की तरह बना है, और आगंतुक उनके चारों ओर पूरा घूम सकता है।",
+    "মন্দিরের ভাস্কর্য সাধারণত দেখা হয় সামনে থেকে, কোনও কুলুঙ্গিতে বা দড়ির ওপারে। এই গ্যালারিতে দেবমূর্তি ও উদ্গত ফলকগুলি খোলা আকাশের নিচে বেদির ওপর দাঁড়িয়ে আছে, দেবালয়ের মতো বিন্যস্ত বেলেপাথরের একটি প্রাঙ্গণে, এবং দর্শক সেগুলির চারপাশে পুরোটা ঘুরে হাঁটতে পারেন।"
+  ],
+  [
+    "Each of the fifteen works can be opened, turned and inspected closely, so the depth of the carving and the marks of the chisel can be studied from any side. An audio guide speaks about the work in view, and a guided tour leads from one to the next. The gallery is one of the three walkthroughs reached from [Craft Setu](/projects/craft-setu), and it opens in an ordinary browser at [virtual-studio-gules.vercel.app](https://virtual-studio-gules.vercel.app/).",
+    "पंद्रह कृतियों में से हर एक को खोला, घुमाया और पास से परखा जा सकता है, ताकि नक्काशी की गहराई और छेनी के निशानों का किसी भी ओर से अध्ययन किया जा सके। एक ऑडियो गाइड सामने दिख रही कृति के बारे में बताता है, और एक निर्देशित भ्रमण एक कृति से अगली कृति तक ले जाता है। जिन तीन वर्चुअल भ्रमणों तक [Craft Setu](/projects/craft-setu) से पहुँचा जाता है, यह गैलरी उनमें से एक है, और यह किसी साधारण ब्राउज़र में [virtual-studio-gules.vercel.app](https://virtual-studio-gules.vercel.app/) पर खुलती है।",
+    "পনেরোটি শিল্পকর্মের প্রতিটি খুলে, ঘুরিয়ে খুঁটিয়ে দেখা যায়, ফলে খোদাইয়ের গভীরতা ও ছেনির দাগ যে কোনও দিক থেকে পর্যবেক্ষণ করা যায়। সামনে থাকা শিল্পকর্মটি নিয়ে একটি অডিও গাইড বলে চলে, আর একটি নির্দেশিত ভ্রমণ একটি থেকে পরেরটিতে নিয়ে যায়। গ্যালারিটি [Craft Setu](/projects/craft-setu) থেকে যাওয়া যায় এমন তিনটি ভার্চুয়াল ভ্রমণের একটি, এবং এটি একটি সাধারণ ব্রাউজারে খোলে [virtual-studio-gules.vercel.app](https://virtual-studio-gules.vercel.app/)-এ।"
+  ],
+  [
+    "Kallakurichi wood carving walkthrough",
+    "कल्लाकुरिची की काष्ठ नक्काशी का वर्चुअल भ्रमण",
+    "কাল্লাকুরিচির কাঠে খোদাইয়ের ভার্চুয়াল ভ্রমণ"
+  ],
+  [
+    "From a block of wood to a murti, one stage at a time.",
+    "लकड़ी के एक खंड से मूर्ति तक, एक-एक चरण करके।",
+    "কাঠের একটি খণ্ড থেকে মূর্তি, এক এক ধাপে।"
+  ],
+  [
+    "The Kallakurichi walkthrough follows a carver's work in Tamil Nadu from a block of wood to a finished murti. It is set in a village courtyard in 3D, and adds the tools, the woods, a map and a quiz, in six languages.",
+    "कल्लाकुरिची का वर्चुअल भ्रमण तमिलनाडु में नक्काशी करने वाले एक कारीगर के काम का, लकड़ी के एक खंड से तैयार मूर्ति तक, अनुसरण करता है। यह 3डी में गाँव के एक प्रांगण में रचा गया है, और इसमें उपकरण, लकड़ियाँ, एक मानचित्र और एक प्रश्नोत्तरी भी हैं, छह भाषाओं में।",
+    "কাল্লাকুরিচির ভার্চুয়াল ভ্রমণ তামিলনাড়ুর এক খোদাইশিল্পীর কাজকে অনুসরণ করে, কাঠের একটি খণ্ড থেকে একটি সম্পূর্ণ মূর্তি পর্যন্ত। এটি 3ডিতে একটি গ্রামের প্রাঙ্গণে স্থাপিত, এবং এতে যুক্ত হয়েছে সরঞ্জাম, বিভিন্ন কাঠ, একটি মানচিত্র ও একটি কুইজ, ছয়টি ভাষায়।"
+  ],
+  [
+    "Kallakurichi, a district of Tamil Nadu, is known for its carved wooden figures. The walkthrough is set in a courtyard there. Along its veranda the carvers sit at work, each at one stage of the carving, beside a numbered panel and a photograph, so a visitor who walks its length sees a block of wood become a murti.",
+    "तमिलनाडु का एक ज़िला, कल्लाकुरिची, अपनी नक्काशीदार लकड़ी की आकृतियों के लिए जाना जाता है। यह वर्चुअल भ्रमण वहीं के एक प्रांगण में रचा गया है। उसके बरामदे के साथ-साथ नक्काशी करने वाले कारीगर काम करते हुए बैठे हैं, हर एक नक्काशी के किसी एक चरण पर, एक क्रमांकित पैनल और एक तस्वीर के बगल में, ताकि जो आगंतुक बरामदे की पूरी लंबाई में चलता है, वह लकड़ी के एक खंड को मूर्ति बनते देखता है।",
+    "তামিলনাড়ুর একটি জেলা কাল্লাকুরিচি খোদাই করা কাঠের মূর্তির জন্য পরিচিত। ভার্চুয়াল ভ্রমণটি সেখানকার একটি প্রাঙ্গণে স্থাপিত। তার বারান্দা বরাবর খোদাইশিল্পীরা কাজে বসে আছেন, প্রত্যেকে খোদাইয়ের একটি করে ধাপে, একটি সংখ্যাযুক্ত প্যানেল ও একটি আলোকচিত্রের পাশে, ফলে যে দর্শক তার পুরো দৈর্ঘ্য হেঁটে যান, তিনি দেখেন কাঠের একটি খণ্ড মূর্তি হয়ে উঠছে।"
+  ],
+  [
+    "Beyond the courtyard, the walkthrough shows the tools the carvers use, the woods they choose and a map, and it adds a quiz. It speaks English, Hindi, Bengali, Tamil, Odia and Telugu, and opens in the browser at [kallakurichi-walkthrough.vercel.app](https://kallakurichi-walkthrough.vercel.app/).",
+    "प्रांगण से आगे, यह वर्चुअल भ्रमण नक्काशी करने वाले कारीगरों के उपकरण, उनकी चुनी हुई लकड़ियाँ और एक मानचित्र दिखाता है, और इसमें एक प्रश्नोत्तरी भी है। यह अंग्रेज़ी, हिंदी, बांग्ला, तमिल, ओड़िया और तेलुगू में उपलब्ध है, और ब्राउज़र में [kallakurichi-walkthrough.vercel.app](https://kallakurichi-walkthrough.vercel.app/) पर खुलता है।",
+    "প্রাঙ্গণের বাইরে, ভার্চুয়াল ভ্রমণটি দেখায় খোদাইশিল্পীদের ব্যবহৃত সরঞ্জাম, তাঁদের বেছে নেওয়া কাঠ এবং একটি মানচিত্র, আর যুক্ত করে একটি কুইজ। এটি ইংরেজি, হিন্দি, বাংলা, তামিল, ওড়িয়া ও তেলুগুতে কথা বলে, এবং ব্রাউজারে খোলে [kallakurichi-walkthrough.vercel.app](https://kallakurichi-walkthrough.vercel.app/)-এ।"
+  ],
+  ["Kallakurichi walkthrough", "कल्लाकुरिची का वर्चुअल भ्रमण", "কাল্লাকুরিচির ভার্চুয়াল ভ্রমণ"],
+  ["Indian Heritage Virtual Gallery", "भारतीय विरासत की वर्चुअल गैलरी", "ভারতীয় ঐতিহ্যের ভার্চুয়াল গ্যালারি"],
+  [
+    "A quiet white museum of India's heritage crafts, opening on hand block printing.",
+    "भारत के विरासत शिल्पों का एक शांत, श्वेत संग्रहालय, जिसकी शुरुआत हस्त ठप्पा छपाई से होती है।",
+    "ভারতের ঐতিহ্যবাহী কারুশিল্পের একটি শান্ত, সাদা জাদুঘর, যার সূচনা হাতে ব্লক ছাপাই দিয়ে।"
+  ],
+  [
+    "The Indian Heritage Virtual Gallery is a museum of heritage crafts to walk through in the browser. It opens on hand block printing, with the printing traditions shown side by side, each with its name, its place and its cloth.",
+    "भारतीय विरासत की वर्चुअल गैलरी विरासत शिल्पों का एक संग्रहालय है, जिसमें ब्राउज़र में घूमा जा सकता है। इसकी शुरुआत हस्त ठप्पा छपाई से होती है, जहाँ छपाई की परंपराएँ अगल-बगल दिखाई गई हैं, हर एक अपने नाम, अपने स्थान और अपने कपड़े के साथ।",
+    "ভারতীয় ঐতিহ্যের ভার্চুয়াল গ্যালারি ব্রাউজারে ঘুরে দেখার মতো ঐতিহ্যবাহী কারুশিল্পের একটি জাদুঘর। এর সূচনা হাতে ব্লক ছাপাই দিয়ে, যেখানে ছাপাইয়ের ঐতিহ্যগুলি পাশাপাশি দেখানো হয়েছে, প্রত্যেকটি তার নাম, তার স্থান ও তার কাপড়সহ।"
+  ],
+  [
+    "Where the Centre's other walkthroughs build a world round a craft, this one keeps to the plain white rooms of a modern museum and leaves the attention on the cloth. A flight of steps leads up from the entrance to the opening panel, which introduces the hand block printing traditions one beside another, each with its name, the state it comes from and a piece of its cloth.",
+    "जहाँ केंद्र के अन्य वर्चुअल भ्रमण किसी शिल्प के इर्द-गिर्द एक पूरी दुनिया रचते हैं, वहीं यह भ्रमण एक आधुनिक संग्रहालय के सादे श्वेत कक्षों तक सीमित रहता है और ध्यान कपड़े पर ही रहने देता है। प्रवेश-द्वार से सीढ़ियों की एक क़तार ऊपर आरंभिक पैनल तक ले जाती है, जो हस्त ठप्पा छपाई की परंपराओं का एक के बगल में एक परिचय देता है, हर एक के नाम, उस राज्य के, जहाँ से वह आती है, और उसके कपड़े के एक टुकड़े के साथ।",
+    "কেন্দ্রের অন্যান্য ভার্চুয়াল ভ্রমণ যেখানে একটি কারুশিল্পকে ঘিরে একটি জগৎ গড়ে তোলে, সেখানে এটি একটি আধুনিক জাদুঘরের সাদামাটা সাদা কক্ষেই সীমাবদ্ধ থাকে এবং মনোযোগ রেখে দেয় কাপড়ের ওপর। প্রবেশপথ থেকে এক সারি সিঁড়ি উঠে গেছে সূচনা-প্যানেল পর্যন্ত, যা হাতে ব্লক ছাপাইয়ের ঐতিহ্যগুলিকে একটির পাশে আরেকটি করে পরিচয় করিয়ে দেয়, প্রত্যেকটি তার নাম, যে রাজ্য থেকে এসেছে সেই রাজ্য এবং তার কাপড়ের একটি টুকরোসহ।"
+  ],
+  [
+    "Visitors move through the rooms at their own pace, with a pointer on the screen that shows the way to the next stop. The 3D rooms load in full before the visit begins, so the first opening takes a little while. The gallery is open to everyone at [indian-heritage-virtual-gallery.vercel.app](https://indian-heritage-virtual-gallery.vercel.app/museum).",
+    "आगंतुक अपनी गति से कक्षों में घूमते हैं, और स्क्रीन पर एक संकेतक अगले पड़ाव का रास्ता दिखाता है। यात्रा शुरू होने से पहले 3डी कक्ष पूरी तरह लोड होते हैं, इसलिए पहली बार खुलने में थोड़ा समय लगता है। गैलरी [indian-heritage-virtual-gallery.vercel.app](https://indian-heritage-virtual-gallery.vercel.app/museum) पर सबके लिए खुली है।",
+    "দর্শকেরা নিজেদের গতিতে কক্ষগুলির মধ্য দিয়ে এগোন, আর পর্দায় একটি নির্দেশক পরের গন্তব্যের পথ দেখায়। পরিদর্শন শুরু হওয়ার আগে 3ডি কক্ষগুলি পুরোপুরি লোড হয়, তাই প্রথমবার খুলতে একটু সময় লাগে। গ্যালারিটি সবার জন্য খোলা আছে [indian-heritage-virtual-gallery.vercel.app](https://indian-heritage-virtual-gallery.vercel.app/museum)-এ।"
+  ],
+  ["Indian Handicrafts Gallery", "भारतीय हस्तशिल्प गैलरी", "ভারতীয় হস্তশিল্প গ্যালারি"],
+  [
+    "A 3D haat where every piece has its story and its price.",
+    "एक 3डी हाट, जहाँ हर कृति की अपनी कहानी और अपनी क़ीमत है।",
+    "একটি 3ডি হাট, যেখানে প্রতিটি শিল্পকর্মের আছে তার গল্প ও তার দাম।"
+  ],
+  [
+    "The Indian Handicrafts Gallery is a haat to walk through in the browser: a courtyard, and a hall of 50 hand block-printed textiles and 30 crafted objects. Each piece carries its story and its price, and visitors can fill a cart and send a purchase request.",
+    "भारतीय हस्तशिल्प गैलरी ब्राउज़र में घूमकर देखी जाने वाली एक हाट है: एक प्रांगण, और एक कक्ष, जिसमें हस्त ठप्पा छपाई वाले 50 वस्त्र और 30 शिल्प-वस्तुएँ हैं। हर कृति के साथ उसकी कहानी और उसकी क़ीमत दी गई है, और आगंतुक कार्ट भरकर ख़रीद का अनुरोध भेज सकते हैं।",
+    "ভারতীয় হস্তশিল্প গ্যালারি ব্রাউজারে ঘুরে দেখার মতো একটি হাট: একটি প্রাঙ্গণ, এবং হাতে ব্লক ছাপা 50টি বস্ত্র ও 30টি কারুসামগ্রীর একটি কক্ষ। প্রতিটি শিল্পকর্মের সঙ্গে আছে তার গল্প ও দাম, এবং দর্শকেরা একটি কার্ট ভরে কেনার অনুরোধ পাঠাতে পারেন।"
+  ],
+  [
+    "A terracotta path with a painted floor design leads across the courtyard to the door of the hall. Inside hang textiles from five printing traditions, Bagru, Kalamkari, Sanganeri, Akola Dabu and Balotra, and beside them stand vessels of five families. Any piece can be opened to read its story and its price.",
+    "फ़र्श पर चित्रित अलंकरण वाला टेराकोटा का एक रास्ता प्रांगण को पार करते हुए कक्ष के द्वार तक ले जाता है। भीतर पाँच छपाई परंपराओं, बगरू, कलमकारी, सांगानेरी, अकोला दाबू और बालोतरा, के वस्त्र टँगे हैं, और उनके बगल में पाँच परिवारों के पात्र रखे हैं। किसी भी कृति को खोलकर उसकी कहानी और क़ीमत पढ़ी जा सकती है।",
+    "মেঝেতে আঁকা ডিজাইনসহ পোড়ামাটির একটি পথ প্রাঙ্গণ পেরিয়ে কক্ষের দরজা পর্যন্ত নিয়ে যায়। ভেতরে টাঙানো আছে পাঁচটি ছাপাই-ঐতিহ্যের বস্ত্র, বাগ্রু, কলমকারি, সাঙ্গানেরি, আকোলা দাবু ও বালোত্রা, আর সেগুলির পাশে রাখা আছে পাঁচটি গোষ্ঠীর পাত্র। যে কোনও শিল্পকর্ম খুলে তার গল্প ও দাম পড়া যায়।"
+  ],
+  [
+    "The gallery is a marketplace as well as a display. What a visitor puts in the cart goes into a purchase request, and the trend dashboard that belongs to it is described under [Market and trend signals](/projects/market-and-trend-signals). The haat is open at [handicrafts-gallery-live.vercel.app](https://handicrafts-gallery-live.vercel.app/).",
+    "यह गैलरी प्रदर्शन-स्थल होने के साथ-साथ एक बाज़ार भी है। आगंतुक जो कुछ कार्ट में डालता है, वह ख़रीद के एक अनुरोध में जाता है, और इससे जुड़े रुझान डैशबोर्ड का विवरण [बाज़ार और रुझान के संकेत](/projects/market-and-trend-signals) में दिया गया है। हाट [handicrafts-gallery-live.vercel.app](https://handicrafts-gallery-live.vercel.app/) पर खुली है।",
+    "গ্যালারিটি প্রদর্শনের পাশাপাশি একটি বিক্রয়মঞ্চও। দর্শক কার্টে যা রাখেন তা একটি কেনার অনুরোধে যায়, এবং এর সঙ্গে যুক্ত প্রবণতার ড্যাশবোর্ডটির বিবরণ আছে [বাজার ও প্রবণতার সংকেত](/projects/market-and-trend-signals)-এর অধীনে। হাটটি খোলা আছে [handicrafts-gallery-live.vercel.app](https://handicrafts-gallery-live.vercel.app/)-এ।"
+  ],
+  ["The Carved Mountain", "तराशा हुआ पर्वत", "খোদাই করা পাহাড়"],
+  [
+    "A virtual museum of stone, in a palace cut from one mountain.",
+    "पत्थर का एक वर्चुअल संग्रहालय, एक ही पर्वत को काटकर बनाए गए महल में।",
+    "পাথরের একটি ভার্চুয়াল জাদুঘর, একটিমাত্র পাহাড় কেটে গড়া এক প্রাসাদে।"
+  ],
+  [
+    "The Carved Mountain is a museum of stone to walk through in the browser: a palace cut out of one mountain, with a tower in its court, a hall of sixty-four pillars, a white marble gallery and a stepwell under a waterfall. It shows 186 scanned works from India and the world, each to be opened and turned in the light of its own room.",
+    "तराशा हुआ पर्वत पत्थर का एक संग्रहालय है, जिसमें ब्राउज़र में घूमा जा सकता है: एक ही पर्वत को काटकर बनाया गया एक महल, जिसमें उसके प्रांगण में एक मीनार, चौंसठ स्तंभों वाला एक कक्ष, श्वेत संगमरमर की एक गैलरी और एक झरने के नीचे एक बावड़ी है। इसमें भारत और विश्व की 186 स्कैन की गई कृतियाँ हैं, जिनमें से हर एक को उसके अपने कक्ष की रोशनी में खोलकर घुमाया जा सकता है।",
+    "খোদাই করা পাহাড় ব্রাউজারে ঘুরে দেখার মতো পাথরের একটি জাদুঘর: একটিমাত্র পাহাড় কেটে বের করা এক প্রাসাদ, যার প্রাঙ্গণে আছে একটি মিনার, আর আছে চৌষট্টিটি স্তম্ভের একটি কক্ষ, সাদা মার্বেলের একটি গ্যালারি এবং একটি জলপ্রপাতের নিচে একটি ধাপকুয়ো। এতে দেখানো হয়েছে ভারত ও বিশ্বের 186টি স্ক্যান করা শিল্পকর্ম, যার প্রতিটি খুলে তার নিজের কক্ষের আলোয় ঘুরিয়ে দেখা যায়।"
+  ],
+  [
+    "Nothing in the museum was built; everything was cut. Visitors come in through a winding canyon to a gallery bent round the court, a star 84 metres from point to point with walls 36 metres high. The tower in its middle was never raised: it is what was left when the court was cut away. Every hall opens on that gallery, and there is no dead end.",
+    "संग्रहालय में कुछ भी बनाया नहीं गया; सब कुछ काटा गया। आगंतुक एक घुमावदार सँकरी घाटी से होकर प्रांगण के चारों ओर मुड़ी हुई एक गैलरी में आते हैं; प्रांगण एक तारा है, जो एक नोक से दूसरी नोक तक 84 मीटर का है और जिसकी दीवारें 36 मीटर ऊँची हैं। उसके बीच की मीनार कभी खड़ी नहीं की गई: यह वह है जो प्रांगण को काटकर हटाने पर बचा रह गया। हर कक्ष उसी गैलरी में खुलता है, और कहीं कोई बंद रास्ता नहीं है।",
+    "জাদুঘরের কিছুই নির্মাণ করা হয়নি; সবকিছু কেটে বের করা হয়েছে। দর্শকেরা একটি আঁকাবাঁকা গিরিখাত দিয়ে ঢুকে পৌঁছান প্রাঙ্গণকে ঘিরে বাঁকানো একটি গ্যালারিতে; প্রাঙ্গণটি একটি তারা, এক কোণের ডগা থেকে আরেক কোণের ডগা পর্যন্ত 84 মিটার, আর তার দেয়াল 36 মিটার উঁচু। মাঝখানের মিনারটি কখনও তোলা হয়নি: প্রাঙ্গণ কেটে সরিয়ে নেওয়ার পর যা থেকে গিয়েছিল, এটি সেটাই। প্রতিটি কক্ষ সেই গ্যালারিতে খোলে, আর কোথাও কোনও কানাগলি নেই।"
+  ],
+  [
+    "Visitors can watch six ways of working stone, play five games, swim, and see the night under a large moon or a monsoon storm. In the Bazaar they can enquire about a piece or commission one. The museum speaks English and the twenty-two languages of the Eighth Schedule, and is open at [carved-mountain.vercel.app](https://carved-mountain.vercel.app/).",
+    "आगंतुक पत्थर पर काम करने के छह तरीक़े देख सकते हैं, पाँच खेल खेल सकते हैं, तैर सकते हैं, और एक बड़े चाँद के नीचे रात या मानसूनी तूफ़ान देख सकते हैं। बाज़ार में वे किसी कृति के बारे में पूछताछ कर सकते हैं या कोई कृति बनवा सकते हैं। संग्रहालय अंग्रेज़ी और आठवीं अनुसूची की बाईस भाषाओं में उपलब्ध है, और [carved-mountain.vercel.app](https://carved-mountain.vercel.app/) पर खुला है।",
+    "দর্শকেরা পাথরে কাজ করার ছয়টি পদ্ধতি দেখতে পারেন, পাঁচটি খেলা খেলতে পারেন, সাঁতার কাটতে পারেন, এবং বড় একটি চাঁদের নিচে রাত বা বর্ষার একটি ঝড় দেখতে পারেন। বাজারে তাঁরা কোনও শিল্পকর্ম সম্পর্কে খোঁজ নিতে বা একটি শিল্পকর্ম তৈরির বরাত দিতে পারেন। জাদুঘরটি ইংরেজি ও অষ্টম তফসিলের বাইশটি ভাষায় কথা বলে, এবং খোলা আছে [carved-mountain.vercel.app](https://carved-mountain.vercel.app/)-এ।"
+  ],
+  ["Design and build", "डिज़ाइन और निर्माण", "ডিজাইন ও নির্মাণ"],
+  // ── Walkthrough project covers of 27 December 2026 ─────────────────────────
+  [
+    "Hand Block Printing, a virtual exhibition of carved wood, natural dye and cloth in the browser",
+    "हस्त ठप्पा छपाई, ब्राउज़र में नक्काशीदार लकड़ी, प्राकृतिक रंग और कपड़े की एक वर्चुअल प्रदर्शनी",
+    "হাতের ব্লক ছাপা, ব্রাউজারে খোদাই করা কাঠ, প্রাকৃতিক রং ও কাপড়ের একটি ভার্চুয়াল প্রদর্শনী"
+  ],
+  [
+    "Hand Block Printing — A Virtual Exhibition, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur",
+    "हस्त ठप्पा छपाई — एक वर्चुअल प्रदर्शनी, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आईआईटी खड़गपुर",
+    "হাতের ব্লক ছাপা — একটি ভার্চুয়াল প্রদর্শনী, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, আইআইটি খড়্গপুর"
+  ],
+  [
+    "The opening of Clay Traditions, a virtual pavilion: a round hall under a coffered terracotta dome, with pots on a shelf that runs along its wall and a lotus fountain in a pool, behind the title and the buttons Enter the virtual pavilion and Take the guided tour",
+    "‘मिट्टी की परंपराएँ’ नामक वर्चुअल मंडप का आरंभिक दृश्य: खानेदार टेराकोटा गुंबद के नीचे एक गोल कक्ष, जिसकी दीवार के साथ-साथ चलते एक ताख पर बर्तन रखे हैं और एक कुंड में कमल के आकार का एक फ़व्वारा है, और जिसके आगे शीर्षक और ‘आभासी मंडप में प्रवेश करें’ तथा ‘निर्देशित भ्रमण करें’ बटन हैं",
+    "‘মাটির ঐতিহ্য’ নামের একটি ভার্চুয়াল মণ্ডপের সূচনা: খোপকাটা পোড়ামাটির গম্বুজের নিচে একটি গোলাকার কক্ষ, তার দেয়াল বরাবর চলা একটি তাকের ওপর পাত্র এবং একটি জলকুণ্ডে পদ্মের ফোয়ারা, শিরোনাম এবং ‘ভার্চুয়াল মণ্ডপে প্রবেশ করুন’ ও ‘নির্দেশিত ভ্রমণ শুরু করুন’ বোতামের পেছনে"
+  ],
+  [
+    "Clay Traditions, a virtual pavilion under a terracotta dome 32 metres across",
+    "मिट्टी की परंपराएँ, 32 मीटर व्यास वाले टेराकोटा गुंबद के नीचे एक वर्चुअल मंडप",
+    "মাটির ঐতিহ্য, 32 মিটার চওড়া একটি পোড়ামাটির গম্বুজের নিচে একটি ভার্চুয়াল মণ্ডপ"
+  ],
+  [
+    "Clay Traditions, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur",
+    "मिट्टी की परंपराएँ, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आईआईटी खड़गपुर",
+    "মাটির ঐতিহ্য, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, আইআইটি খড়্গপুর"
+  ],
+  [
+    "An open-air court of pale sandstone in 3D: carved stone deities on plinths stand in two rows that lead to a shrine wall under a blue sky",
+    "3डी में हल्के रंग के बलुआ पत्थर का एक खुला प्रांगण: पीठिकाओं पर पत्थर से तराशे गए देवता दो पंक्तियों में खड़े हैं, जो नीले आकाश के नीचे एक देवालय की दीवार तक ले जाती हैं",
+    "3ডিতে হালকা রঙের বেলেপাথরের একটি উন্মুক্ত প্রাঙ্গণ: বেদির ওপর খোদাই করা পাথরের দেবমূর্তিগুলি দুই সারিতে দাঁড়িয়ে, যে সারি দুটি নীল আকাশের নিচে একটি মন্দির-দেয়ালের দিকে এগিয়ে গেছে"
+  ],
+  [
+    "The court of the 3D Heritage Gallery, with its temple sculptures on their plinths",
+    "3डी विरासत गैलरी का प्रांगण, अपनी पीठिकाओं पर रखी मंदिर-मूर्तियों के साथ",
+    "3ডি ঐতিহ্য গ্যালারির প্রাঙ্গণ, বেদির ওপর তার মন্দির-ভাস্কর্যগুলিসহ"
+  ],
+  [
+    "3D Heritage Gallery, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur",
+    "3डी विरासत गैलरी, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आईआईटी खड़गपुर",
+    "3ডি ঐতিহ্য গ্যালারি, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, আইআইটি খড়্গপুর"
+  ],
+  [
+    "A 3D village courtyard in Tamil Nadu with palms behind it: along a red-tiled veranda, wood carvers sit at work on figures, each beside a numbered panel and a photograph of the stage",
+    "तमिलनाडु में गाँव का एक 3डी प्रांगण, जिसके पीछे ताड़ के पेड़ हैं: लाल खपरैल वाले एक बरामदे के साथ-साथ नक्काशी करने वाले कारीगर आकृतियों पर काम करते हुए बैठे हैं, हर एक एक क्रमांकित पैनल और उस चरण की एक तस्वीर के बगल में",
+    "পেছনে পামগাছসহ তামিলনাড়ুর একটি 3ডি গ্রাম্য প্রাঙ্গণ: লাল টালির একটি বারান্দা বরাবর কাঠের খোদাইশিল্পীরা মূর্তি নিয়ে কাজে বসে আছেন, প্রত্যেকে একটি সংখ্যাযুক্ত প্যানেল ও সেই ধাপের একটি আলোকচিত্রের পাশে"
+  ],
+  [
+    "The courtyard of the Kallakurichi walkthrough, where each stage of the carving has its own place on the veranda",
+    "कल्लाकुरिची के वर्चुअल भ्रमण का प्रांगण, जहाँ नक्काशी के हर चरण का बरामदे पर अपना स्थान है",
+    "কাল্লাকুরিচির ভার্চুয়াল ভ্রমণের প্রাঙ্গণ, যেখানে খোদাইয়ের প্রতিটি ধাপের বারান্দায় নিজস্ব একটি জায়গা আছে"
+  ],
+  [
+    "Kallakurichi walkthrough, © 2026 Priyadarshi Patnaik and team, IIT Kharagpur",
+    "कल्लाकुरिची का वर्चुअल भ्रमण, © 2026 Priyadarshi Patnaik और टीम, आईआईटी खड़गपुर",
+    "কাল্লাকুরিচির ভার্চুয়াল ভ্রমণ, © 2026 Priyadarshi Patnaik ও দল, আইআইটি খড়্গপুর"
+  ],
+  [
+    "A white 3D gallery with a flight of steps leading up to a large panel that reads Hand Block Printing Digital Gallery, beside photographs of printing traditions and their cloth",
+    "एक श्वेत 3डी गैलरी, जिसमें सीढ़ियों की एक क़तार एक बड़े पैनल तक ऊपर जाती है, जिस पर ‘हस्त ठप्पा छपाई डिजिटल गैलरी’ लिखा है, और उसके बगल में छपाई परंपराओं और उनके कपड़े की तस्वीरें हैं",
+    "একটি সাদা 3ডি গ্যালারি, যেখানে এক সারি সিঁড়ি উঠে গেছে একটি বড় প্যানেল পর্যন্ত, যাতে লেখা ‘হাতে ব্লক ছাপাইয়ের ডিজিটাল গ্যালারি’, পাশে ছাপাইয়ের ঐতিহ্য ও তাদের কাপড়ের আলোকচিত্র"
+  ],
+  [
+    "The entrance of the Indian Heritage Virtual Gallery, which opens on hand block printing",
+    "भारतीय विरासत की वर्चुअल गैलरी का प्रवेश-द्वार, जिसकी शुरुआत हस्त ठप्पा छपाई से होती है",
+    "ভারতীয় ঐতিহ্যের ভার্চুয়াল গ্যালারির প্রবেশপথ, যার সূচনা হাতে ব্লক ছাপাই দিয়ে"
+  ],
+  [
+    "Indian Heritage Virtual Gallery, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur",
+    "भारतीय विरासत की वर्चुअल गैलरी, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आईआईटी खड़गपुर",
+    "ভারতীয় ঐতিহ্যের ভার্চুয়াল গ্যালারি, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, আইআইটি খড়্গপুর"
+  ],
+  [
+    "Indian Handicrafts Gallery, © 2026 Priyadarshi Patnaik, IIT Kharagpur",
+    "भारतीय हस्तशिल्प गैलरी, © 2026 Priyadarshi Patnaik, आईआईटी खड़गपुर",
+    "ভারতীয় হস্তশিল্প গ্যালারি, © 2026 Priyadarshi Patnaik, আইআইটি খড়্গপুর"
+  ],
+  [
+    "A court cut into sandstone under a blue sky, its walls lined with balconies and domed kiosks, and a stepped tower standing alone in the middle",
+    "नीले आकाश के नीचे बलुआ पत्थर में काटकर बनाया गया एक प्रांगण, जिसकी दीवारों पर छज्जे और गुंबददार छतरियाँ हैं, और बीच में अकेली खड़ी एक सीढ़ीदार मीनार",
+    "নীল আকাশের নিচে বেলেপাথরে কেটে তৈরি একটি প্রাঙ্গণ, তার দেয়াল জুড়ে সারি সারি ঝুলবারান্দা ও গম্বুজওয়ালা ছোট মণ্ডপ, আর মাঝখানে একা দাঁড়িয়ে ধাপে ধাপে ওঠা একটি মিনার"
+  ],
+  [
+    "The court of The Carved Mountain, with the tower that was left standing when the court was cut away",
+    "‘तराशा हुआ पर्वत’ का प्रांगण, उस मीनार के साथ जो प्रांगण को काटकर हटाने पर खड़ी बची रह गई",
+    "খোদাই করা পাহাড়ের প্রাঙ্গণ, সেই মিনারসহ, যা প্রাঙ্গণ কেটে সরিয়ে নেওয়ার সময় দাঁড়িয়ে থেকে গিয়েছিল"
+  ],
+  [
+    "The Carved Mountain, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur",
+    "तराशा हुआ पर्वत, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आईआईटी खड़गपुर",
+    "খোদাই করা পাহাড়, Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, আইআইটি খড়্গপুর"
+  ],
+  // ── The walkthrough answer of the questions and answers, 27 December 2026 ───
+  [
+    "Yes. Craft Setu carries three virtual walkthroughs, the Hand Block Printing gallery, the Clay Traditions pavilion and the 3D Heritage Gallery with its Sculpture Court, and the Indian Handicrafts Gallery is a 3D haat in the browser. Each walkthrough has its own page under Projects, with a link to enter it.",
+    "हाँ। Craft Setu पर तीन वर्चुअल भ्रमण हैं — हस्त ठप्पा छपाई गैलरी, मिट्टी की परंपराओं का मंडप, और अपने मूर्तिकला प्रांगण के साथ 3डी विरासत गैलरी — और भारतीय हस्तशिल्प गैलरी ब्राउज़र में एक 3डी हाट है। हर भ्रमण का ‘परियोजनाएँ’ के अंतर्गत अपना एक पृष्ठ है, जिस पर उसमें प्रवेश करने का लिंक है।",
+    "হ্যাঁ। Craft Setu-তে রয়েছে তিনটি ভার্চুয়াল ভ্রমণ — হাতে ব্লক ছাপাইয়ের গ্যালারি, মাটির ঐতিহ্যের মণ্ডপ, এবং ভাস্কর্য-প্রাঙ্গণসহ 3ডি ঐতিহ্য গ্যালারি — আর ভারতীয় হস্তশিল্প গ্যালারি হল ব্রাউজারে একটি 3ডি হাট। প্রতিটি ভ্রমণের ‘প্রকল্প’-এর অধীনে নিজস্ব একটি পাতা আছে, যেখানে তাতে প্রবেশের একটি লিংক রয়েছে।"
   ]
 ];
 
