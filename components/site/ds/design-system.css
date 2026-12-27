@@ -1741,23 +1741,24 @@
 
   .ds-fbar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 12px 16px;
   }
 
   .ds-fline {
     display: flex;
+    flex: 0 1 auto;
     flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
     min-inline-size: 0;
-    max-inline-size: 100%;
   }
 
   .ds-fend {
     display: flex;
-    flex-wrap: wrap;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: flex-end;
     gap: 12px 16px;
@@ -1768,6 +1769,27 @@
     position: relative;
     flex: 0 1 auto;
     min-inline-size: 0;
+  }
+
+  .ds-fline > .ds-fdrop {
+    flex: 0 0 auto;
+  }
+
+  .ds-fline > .ds-fdrop.is-time {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 701px) and (max-width: 1060px) {
+    .ds-fbar {
+      flex-wrap: wrap;
+    }
+
+    .ds-fend {
+      flex-basis: 100%;
+      margin-inline-start: 0;
+      justify-content: flex-start;
+    }
   }
 
   .ds-fdrop[open] {
@@ -2198,6 +2220,11 @@
 
     .ds-fsheet {
       display: block;
+    }
+
+    .ds-fbar,
+    .ds-fend {
+      flex-wrap: wrap;
     }
 
     .ds-fend {
