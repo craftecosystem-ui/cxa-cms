@@ -1797,9 +1797,9 @@ const ENTRIES: readonly Entry[] = [
     "বেত ও বাঁশের কারুশিল্প এবং হাতে ব্লক ছাপাই নিয়ে সৃষ্টি ও অনুসন্ধানের দ্বিতীয় টুলকিট কর্মশালা অনুষ্ঠিত হয় 17 থেকে 27 জুন 2026 পর্যন্ত, আইআইটি খড়্গপুরের এবিআইএফ ভবনে, যেখানে কেন্দ্রটি অবস্থিত। উন্নয়ন কমিশনার (হস্তশিল্প)-এর কার্যালয়, বস্ত্র মন্ত্রক, ভারত সরকারের সহযোগিতায় এর আয়োজন করে আইআইটি খড়্গপুরের Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform।"
   ],
   [
-    "Sixteen artisans came from six states:",
-    "सोलह कारीगर छह राज्यों से आए:",
-    "ছয়টি রাজ্য থেকে ষোলো জন কারিগর এসেছিলেন:"
+    "Sixteen artisans of nine traditions came from six states:",
+    "नौ परंपराओं के सोलह कारीगर छह राज्यों से आए:",
+    "ছয়টি রাজ্য থেকে নয়টি ঐতিহ্যের ষোলো জন কারিগর এসেছিলেন:"
   ],
   [
     "Dabu hand block printing: Om Prakash Chhipa of Chittorgarh and Ramjan of Balotra, Rajasthan;",
@@ -14412,9 +14412,9 @@ const NAVIGATION: Readonly<Record<string, Partial<Record<NavigationLocale, strin
     mr: "वेत आणि बांबू हस्तकला आणि हाताने ठसा छपाई यांवरील, सृष्टी ओ अनुसंधानमधील दुसरी टूलकिट कार्यशाळा 17 ते 27 जून 2026 या कालावधीत, केंद्र जिथे आहे त्या एबीआयएफ इमारतीत, आयआयटी खरगपूर येथे झाली. Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, आयआयटी खरगपूर यांनी विकास आयुक्त (हस्तकला) कार्यालय, वस्त्रोद्योग मंत्रालय, भारत सरकार यांच्या सहयोगाने तिचे आयोजन केले होते.",
     ur: "سرشٹی او انوسندھان کی دوسری ٹول کٹ ورکشاپ، جو بید اور بانس کی دستکاری اور ہاتھ سے ٹھپے کی چھپائی پر تھی، 17 سے 27 جون 2026 تک اے بی آئی ایف عمارت، آئی آئی ٹی کھڑگپور میں منعقد ہوئی، جہاں مرکز قائم ہے۔ اس کا انعقاد Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform، آئی آئی ٹی کھڑگپور نے دفتر ترقیاتی کمشنر (دستکاری)، ٹیکسٹائل کی وزارت، حکومت ہند کے اشتراک سے کیا۔"
   },
-  "Sixteen artisans came from six states:": {
-    mr: "सहा राज्यांतून सोळा कारागीर आले:",
-    ur: "سولہ کاریگر چھ ریاستوں سے آئے:"
+  "Sixteen artisans of nine traditions came from six states:": {
+    mr: "सहा राज्यांतून नऊ परंपरांमधील सोळा कारागीर आले:",
+    ur: "نو روایتوں کے سولہ کاریگر چھ ریاستوں سے آئے:"
   },
   "Dabu hand block printing: Om Prakash Chhipa of Chittorgarh and Ramjan of Balotra, Rajasthan;": {
     mr: "दाबू हाताने ठसा छपाई: चित्तोडगढ येथील Om Prakash Chhipa आणि बालोतरा, राजस्थान येथील Ramjan;",
@@ -18441,6 +18441,11 @@ const isScriptLocale = (locale: TableLocale): locale is ScriptLocale =>
  * Constitution prints it, as the reviewers of the interface strings ruled.
  */
 const REVISIONS: Record<string, Partial<Record<TableLocale, string>>> = {
+  "Sixteen artisans of nine traditions came from six states:": {
+    hi: "सोलह कारीगर छह राज्यों से आए:",
+    bn: "ছয়টি রাজ্য থেকে ষোলো জন কারিগর এসেছিলেন:",
+    mr: "सहा राज्यांतून सोळा कारागीर आले:"
+  },
   "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, ABIF Building, IIT Kharagpur, Kharagpur, West Bengal 721302, India": {
     as: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, এ বি আই এফ ভৱন, আই আই টি খড়গপুৰ, খড়গপুৰ, পশ্চিমবংগ 721302, ভাৰত",
     mai: "Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, एबीआईएफ भवन, आईआईटी खड़गपुर, खड़गपुर, पश्चिम बंगाल 721302, भारत",
