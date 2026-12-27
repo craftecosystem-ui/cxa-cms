@@ -6,7 +6,7 @@ import { fill } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/messages";
 import { pageMetadata } from "@/lib/seo";
 
-import { NewsListing, pageFrom, type SearchParams } from "../../listing";
+import { NewsListing, pageFrom, timeFiltered, timeFrom, type SearchParams } from "../../listing";
 
 export const revalidate = 300;
 
@@ -31,7 +31,8 @@ export async function generateMetadata({
     title: page > 1 ? `${title}, ${fill(text.metaTitlePage, { page })}` : title,
     description: fill(text.tag.deck, { name: row.name }),
     path: page > 1 ? `/news/tag/${slug}?page=${page}` : `/news/tag/${slug}`,
-    keywords: [row.name]
+    keywords: [row.name],
+    noIndex: timeFiltered(timeFrom(query))
   });
 }
 
@@ -46,5 +47,5 @@ export default async function NewsTagPage({
   const row = await db.orm.public.Tag.where({ slug }).select("slug", "name").first();
   if (!row) notFound();
 
-  return <NewsListing scope={{ kind: "tag", slug: row.slug, name: row.name }} page={pageFrom(query.page)} />;
+  return <NewsListing scope={{ kind: "tag", slug: row.slug, name: row.name }} page={pageFrom(query.page)} time={timeFrom(query)} />;
 }

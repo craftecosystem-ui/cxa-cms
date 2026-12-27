@@ -597,6 +597,10 @@ that merely reads the database is a Server Component and must stay one.
 | `lib/media/video.ts` | `isVideoObjectKey`, `isCaptionsObjectKey`, `resolveEmbedTarget`, `videoSettingsSchema`, `readVideoSettings`, `defaultVideoSettings`, `videoSettingsMediaIds`, `providerHonours`, `EMBED_PROVIDERS`, `EMBED_ASPECT_RATIOS` |
 | `lib/people/groups.ts` | `PERSON_KIND_ORDER`, `PERSON_KIND_LABELS`, `PERSON_KIND_GROUPS`, `PEOPLE_PATH`, `PEOPLE_GROUP_PREFIX`, `PERSON_GROUP_SLUGS`, `personGroupPath`, `personGroupFromSlug`, `isPersonGroupPath`, `peopleGroupNavChildren`, `PersonGroupCount` |
 | `lib/people/roster.ts` | **server-only** — `listablePersonWhere`, `ROSTER_SELECT`, `ROSTER_CAP`, `loadRoster`, `listablePeopleByGroup`, `Roster`, `RosterPerson` |
+| `lib/time-range.ts` | `parseYearMonth`, `parseTimeRange`, `hasTimeRange`, `timeParams`, `yearMonthParam`, `rangeHolds`, `rangeBounds`, `monthIndexIn`, `yearTally`, `TimeRange`, `YearMonth` — the one reading of a list's `year`, `from` and `to` |
+| `components/site/ds/ListToolbar.tsx` | `ListToolbar` and its types — the filter line of every public list (projects, publications, news, events, gallery, craft explorer, search) |
+| `components/site/ds/toolbar-strings.ts` | `listToolbarStrings` — the toolbar's words for a locale, with their fallback language |
+| `components/site/ds/PickMenu.tsx` | `PickMenu` — a `<details>` disclosure with Escape, outside click, arrow keys, focus return, an exclusive `group` and a `modal` focus trap |
 
 **Both `lib/people/` modules are one decision each, and each is a decision you must not take again in
 a component.**
@@ -613,6 +617,18 @@ a component.**
 - **`roster.ts` is the only definition of "a person who appears in a public list"**:
   `listablePersonWhere()` is `{ ...liveStatusWhere(), isVisible: true }`, and both halves are separate
   editor switches. That pair was written out by hand in four places before this module existed.
+
+**The list toolbar is one line of closed dropdowns, and every list uses it.** Each group is a
+`PickMenu` trigger reading "Group: value"; counts sit inside the menu, never on the line. A page with
+dates passes `time`: quick years plus a From and To of month and year, sent as `from=YYYY-MM` and
+`to=YYYY-MM` (a plain GET form without script, `TimeRangeForm` with it). The server reads them with
+`parseTimeRange`, inclusive at both ends: a range wins over `year`, a reversed range is swapped, a
+malformed end is dropped, and old `year=` links still work. Calendar dates (project start, album date)
+are bounded in UTC; instants (event start, a post's published time) in `CENTRE_TIME_ZONE`. Publications
+compare their `year` and `month` columns, and a publication with no month counts in a boundary year.
+Set filters show below the line as removable chips with *Clear all*; with none set that row is absent.
+At 700px and below the line becomes one *Filters* trigger that opens a modal sheet holding every group,
+the time choices and sort. Sort is never a removable filter.
 
 **A helper that is absent from this table gets written a second time**, and the second copy is the one
 that stops agreeing with the first. That is not hypothetical here: *eight* files in this repository

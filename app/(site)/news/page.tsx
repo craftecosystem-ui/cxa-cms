@@ -5,7 +5,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import { ATOM_MEDIA_TYPE, FEED_PATHS, RSS_MEDIA_TYPE } from "@/lib/feed";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 
-import { NewsListing, one, pageFrom, type SearchParams } from "./listing";
+import { NewsListing, one, pageFrom, timeFiltered, timeFrom, type SearchParams } from "./listing";
 
 export const revalidate = 300;
 
@@ -15,8 +15,11 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const category = one(params.category);
   const tag = one(params.tag);
   const page = pageFrom(params.page);
+  const timed = timeFiltered(timeFrom(params));
   const canonicalOverride =
-    page === 1 && category && !tag
+    timed
+      ? undefined
+      : page === 1 && category && !tag
       ? absoluteUrl(`/news/category/${category}`)
       : page === 1 && tag && !category
         ? absoluteUrl(`/news/tag/${tag}`)
@@ -27,7 +30,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     description: text.metaDescription,
     path: page > 1 ? `/news?page=${page}` : "/news",
     ...(canonicalOverride ? { canonicalOverride } : {}),
-    noIndex: (category !== null || tag !== null) && canonicalOverride === undefined,
+    noIndex: timed || ((category !== null || tag !== null) && canonicalOverride === undefined),
     keywords: ["news", "announcements", "research updates"]
   });
 
@@ -49,6 +52,7 @@ export default async function NewsIndexPage({ searchParams }: { searchParams: Pr
     <NewsListing
       scope={{ kind: "all", category: one(params.category), tag: one(params.tag) }}
       page={pageFrom(params.page)}
+      time={timeFrom(params)}
     />
   );
 }

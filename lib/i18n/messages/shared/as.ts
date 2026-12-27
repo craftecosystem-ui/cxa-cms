@@ -8,6 +8,14 @@ export const as: Translation<typeof en> = {
   breadcrumbs: {
     label: "পথ-নিৰ্দেশিকা"
   },
+  toolbar: {
+    time: "সময়",
+    anyTime: "যিকোনো সময়",
+    from: "কেতিয়াৰ পৰা",
+    to: "কেতিয়ালৈ",
+    apply: "প্ৰয়োগ কৰক",
+    filters: "ফিল্টাৰ"
+  },
   resultSummary: {
     none: "দেখুৱাবলৈ কোনো {singular} নাই",
     all: { one: "দেখুওৱা হৈছে — {noun}: {total}", other: "সকলো দেখুওৱা হৈছে — {noun}: মুঠ {total}" },

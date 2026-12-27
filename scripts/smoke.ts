@@ -197,6 +197,13 @@ const PUBLIC_OK = [
   "/news",
   "/events",
   "/search",
+  // The date range on every list that has one: both ends, one end, and ends that are reversed or not
+  // dates at all, each of which must still answer with a page.
+  ...["/projects", "/publications", "/gallery", "/news", "/events"].flatMap((path) =>
+    ["from=2025-03&to=2026-11", "from=2026", "to=2024-06", "from=2027&to=2024", "from=soon&to=13", "year=2026"].map(
+      (query) => `${path}?${query}`
+    )
+  ),
   "/robots.txt",
   "/sitemap.xml",
   "/manifest.webmanifest",

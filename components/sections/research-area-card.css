@@ -194,10 +194,6 @@
     translate: 4px 0;
   }
 
-  [dir="rtl"] .ds-acard-go svg {
-    scale: -1 1;
-  }
-
   [dir="rtl"] .ds-acard:hover .ds-acard-go svg {
     translate: -4px 0;
   }

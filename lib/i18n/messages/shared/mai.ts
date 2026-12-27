@@ -8,6 +8,14 @@ export const mai: Translation<typeof en> = {
   breadcrumbs: {
     label: "पथ-सूचक"
   },
+  toolbar: {
+    time: "समय",
+    anyTime: "कोनो समय",
+    from: "कहियासँ",
+    to: "कहिया धरि",
+    apply: "लागू करू",
+    filters: "फिल्टर"
+  },
   resultSummary: {
     none: "देखएबाक लेल कोनो {singular} नहि अछि",
     all: { one: "एतय {total} {noun} अछि", other: "एतय सभ {total} {noun} अछि" },

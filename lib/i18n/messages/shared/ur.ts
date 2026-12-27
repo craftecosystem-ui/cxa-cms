@@ -8,6 +8,14 @@ export const ur: Translation<typeof en> = {
   breadcrumbs: {
     label: "نشانِ راہ"
   },
+  toolbar: {
+    time: "وقت",
+    anyTime: "کوئی بھی وقت",
+    from: "کب سے",
+    to: "کب تک",
+    apply: "لاگو کریں",
+    filters: "فلٹر"
+  },
   resultSummary: {
     none: "دکھانے کے لیے کوئی {singular} نہیں ہے",
     all: { one: "یہاں {total} {noun} ہے", other: "یہاں تمام {total} {noun} ہیں" },

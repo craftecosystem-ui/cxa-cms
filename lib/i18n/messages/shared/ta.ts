@@ -8,6 +8,14 @@ export const ta: Translation<typeof en> = {
   breadcrumbs: {
     label: "பக்க வழித்தடம்"
   },
+  toolbar: {
+    time: "காலம்",
+    anyTime: "எந்தக் காலமும்",
+    from: "எப்போதிலிருந்து",
+    to: "எதுவரை",
+    apply: "பயன்படுத்துக",
+    filters: "வடிகட்டிகள்"
+  },
   resultSummary: {
     none: "காட்டுவதற்கு {plural} எதுவும் இல்லை",
     all: { one: "{total} {noun} காட்டப்படுகிறது", other: "அனைத்து {total} {noun} காட்டப்படுகின்றன" },

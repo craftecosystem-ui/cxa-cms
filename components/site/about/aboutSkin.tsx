@@ -13,6 +13,7 @@ import {
   type SkinnedBlock
 } from "@/components/sections/SectionRenderer";
 import type { BreadcrumbItem } from "@/components/site/Breadcrumbs";
+import { CraftFamilies } from "@/components/site/about/CraftFamilies";
 import { FactStrip, type Fact } from "@/components/site/ds/FactStrip";
 import { StageHero } from "@/components/site/ds/NightStage";
 import { dataOf, linkHref as href, words } from "@/components/site/ds/skinParts";
@@ -23,7 +24,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { fill, formatCount, plural } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
-import type { CraftSheet } from "@/lib/media/craft-sheets";
+import { CRAFT_SHEETS, type CraftSheet } from "@/lib/media/craft-sheets";
 import { shows } from "@/lib/media/fallback";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { parseRichText } from "@/lib/richtext";
@@ -171,63 +172,35 @@ function Split({ block, passage, facts }: { block: SkinBlock; passage: Passage; 
 function Plates({ context, plates }: { context: AboutSkinContext; plates: readonly AboutPlate[] }) {
   const messages = messagesFor(context.locale);
   const sheets = messages.shared.sheets as Readonly<Record<string, string>>;
+  const named = (title: string) => sheets[title] ?? title;
   return (
-    <section className="ds-band is-tint" aria-labelledby="about-plates">
-      <div className="ds-wrap ds-stack ds-g40">
-        <SectionHead
-          eyebrow={messages.shared.hero.pictured}
-          title={messages.about.page.platesTitle}
-          titleId="about-plates"
-          action={
-            <Link className="ds-btn is-gho" href={localizeHref("/craft-explorer", context.locale)}>
-              {messages.about.page.platesCta}
-              <ArrowRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
-            </Link>
-          }
-        />
-        <div className="ds-plates min-[90rem]:grid-cols-3">
-          {plates.map(({ sheet, crafts, elsewhere }) => {
-            const title = sheets[sheet.title] ?? sheet.title;
-            const category = sheet.subcategoryId ? (sheets[sheet.category] ?? sheet.category) : null;
-            const stretched = "hover:underline after:absolute after:inset-0";
-            return (
-              <figure key={sheet.slug} className="ds-plate relative">
-                <div className="ds-media ds-a169">
-                  <Image
-                    src={sheet.src}
-                    width={sheet.width}
-                    height={sheet.height}
-                    placeholder="blur"
-                    blurDataURL={sheet.blurDataUrl}
-                    sizes="(max-width: 700px) 100vw, 620px"
-                    alt={fill(messages.shared.hero.plateAlt, { title })}
-                  />
-                </div>
-                <figcaption>
-                  {crafts > 0 ? (
-                    <Link href={localizeHref(`/craft-explorer?family=${sheet.slug}`, context.locale)} className={stretched}>
-                      <b>{title}</b>
-                    </Link>
-                  ) : elsewhere ? (
-                    <a href={elsewhere} rel="noopener" className={stretched}>
-                      <b>{title}</b>
-                    </a>
-                  ) : (
-                    <b>{title}</b>
-                  )}
-                  {category ? <span>{category}</span> : null}
-                  {crafts > 0 ? (
-                    <span>{plural(context.locale, messages.shared.indiaMap.crafts, crafts)}</span>
-                  ) : elsewhere ? (
-                    <span>{messages.craftExplorer.science.where}</span>
-                  ) : null}
-                </figcaption>
-              </figure>
-            );
-          })}
-        </div>
-      </div>
-    </section>
+    <CraftFamilies
+      eyebrow={messages.shared.hero.pictured}
+      title={messages.about.page.platesTitle}
+      titleId="about-plates"
+      cta={{ label: messages.about.page.platesCta, href: localizeHref("/craft-explorer", context.locale) }}
+      kalaVigyanLabel={messages.craft.science.name}
+      explorerLabel={messages.craftExplorer.hero.title}
+      plates={plates.map(({ sheet, crafts, elsewhere }) => {
+        const title = named(sheet.title);
+        return {
+          sheet,
+          title,
+          meta:
+            crafts > 0
+              ? plural(context.locale, messages.shared.indiaMap.crafts, crafts)
+              : elsewhere
+                ? messages.craftExplorer.science.where
+                : null,
+          traditions: CRAFT_SHEETS.filter(
+            (sub) => sub.categoryId === sheet.categoryId && sub.subcategoryId !== null && !sub.slug.endsWith("-other")
+          ).map((sub) => named(sub.title)),
+          kalaVigyan: elsewhere,
+          explorer: localizeHref(`/craft-explorer?family=${sheet.slug}`, context.locale),
+          alt: fill(messages.shared.hero.plateAlt, { title })
+        };
+      })}
+    />
   );
 }
 
@@ -423,6 +396,12 @@ export function aboutSkin(context: AboutSkinContext): SectionSkin {
           out.push({ type: block.type, node: <Leadership key={key} block={block} data={data} context={context} /> });
           continue;
         }
+      }
+      if (block.type === "FAQ") {
+        // The questions span the page's own column, `.ds-wrap`, so their left edge is every other
+        // band's (components/sections/faq/faq.css).
+        out.push({ type: block.type, node: <div key={key} className="faq-in-ds">{block.node}</div> });
+        continue;
       }
       out.push({ type: block.type, node: block.node });
     }

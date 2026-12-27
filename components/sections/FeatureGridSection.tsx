@@ -1,7 +1,25 @@
 /**
- * FeatureGridSection — two to four columns of small cards: capabilities, services, themes.
+ * FeatureGridSection — two to four columns of small cards: capabilities, services, themes, audiences.
  *
  * A Server Component. `Reveal` is the only client piece.
+ *
+ * ══════════════════════════════════════════════════════════════════════════════════════════════
+ * THE CARD: PICTURE ON THE LEFT, HEADING AND LINE BESIDE IT, "READ MORE" ALONG THE FOOT.
+ *
+ * Six icon names draw the Centre's audience emblems instead of a glyph — Hammer, Handshake,
+ * Microscope, PenTool, GraduationCap and Landmark, the names the home page's "Who it is for" cards
+ * store (components/site/ds/drawings/AudienceMotif.tsx). Every other name keeps its lucide glyph, set
+ * in a CSS medallion with the emblem frame's proportions, so a grid mixing the two reads as one family;
+ * when any card in a block has an emblem, every picture in that block takes the emblem's size.
+ *
+ * The card is styled by feature-grid-card.css, not by utilities: its layout follows the card's own
+ * width through a container query (the `Reveal` wrapper is the container), because three or four
+ * across at 1024 px leave too little room beside the picture while a phone's single column has plenty.
+ *
+ * The whole card is one link through EntityCard's overlay pattern (components/site/EntityCard.tsx):
+ * picture, THEN the overlay, THEN the words, in that DOM order, the link named by the heading. A card
+ * with no heading is named by its line, and one with neither by "read more".
+ * ══════════════════════════════════════════════════════════════════════════════════════════════
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * THE ICON MAP IS EXPLICIT, AND THAT IS THE WHOLE POINT OF IT.
@@ -23,6 +41,8 @@
  * that will silently become the fallback.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
+
+import "@/components/sections/feature-grid-card.css";
 
 import Link from "next/link";
 import {
@@ -105,6 +125,7 @@ import type { PageSection } from "@/lib/models";
 
 import { STAGGER } from "@/components/motion/constants";
 import { Reveal } from "@/components/motion/Reveal";
+import { AudienceMotif, audienceMotifKind } from "@/components/site/ds/drawings/AudienceMotif";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { en as sharedEn } from "@/lib/i18n/messages/shared/en";
 import { safeHref } from "@/lib/safe-href";
@@ -335,6 +356,8 @@ export function FeatureGridSection({
   const body = data.body.trim();
   /** Is any of the header visible? Only then does it take space above the cards. */
   const showsHeader = Boolean(heading || eyebrow || body);
+  /** One emblem gives every picture in the block the emblem's size, so the headings line up. */
+  const hasEmblems = data.items.some((item) => audienceMotifKind(item.icon) !== null);
 
   return (
     <section id={`s-${section.id}`} data-anchor="" className="py-20 md:py-28">
@@ -359,63 +382,70 @@ export function FeatureGridSection({
           className={showsHeader ? "mb-12" : undefined}
         />
 
-        <div className={cn("grid gap-6", COLUMN_CLASS[data.columns])}>
+        <div className={cn("ds-fgrid grid gap-6", COLUMN_CLASS[data.columns], hasEmblems ? "has-emblems" : undefined)}>
           {data.items.map((item, index) => {
-            const Icon = featureIcon(item.icon);
+            const emblem = audienceMotifKind(item.icon);
             // lib/safe-href.ts: an href it refuses (`javascript:`, `//evil.example`) is treated as no
             // link, so `next/link` never renders another site as an internal-looking card.
             const href = safeHref(item.href);
-
-            const card = (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="flex h-11 w-11 items-center justify-center rounded-md bg-surface-100 text-purple-600"
-                >
-                  <Icon className="h-5 w-5" />
-                </span>
-
-                {item.title ? (
-                  <h3 className="display-title mt-5 text-lg">{item.title}</h3>
-                ) : null}
-
-                {item.body ? (
-                  <p className="mt-2.5 text-sm leading-relaxed text-ink-500">{item.body}</p>
-                ) : null}
-
-                {href ? (
-                  // The affordance is a static one — a word and an arrow that are always there. The
-                  // hover treatment on the card is decoration on top of it (contract §1.4).
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-purple-700">
-                    {readMore}
-                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                  </span>
-                ) : null}
-              </>
-            );
-
-            const frame =
-              "flex h-full flex-col rounded-lg border border-line-200 bg-card p-6 shadow-sm transition";
+            const title = item.title.trim();
+            const body = item.body.trim();
+            // Unique per block and card: two grids on one page, or one card twice, never share an id.
+            const titleId = title ? `fg-${section.id}-${index}-t` : undefined;
+            const bodyId = body ? `fg-${section.id}-${index}-b` : undefined;
 
             return (
               <Reveal
                 key={`${index}-${item.title}`}
                 delay={Math.min(index, MAX_STAGGER_STEPS) * STAGGER.cards}
-                className="h-full"
+                className="ds-fcard-box h-full"
               >
-                {href ? (
-                  <Link
-                    href={href}
-                    // Without this the link's accessible name is the whole card read aloud — icon
-                    // label, title, body and "Read more" in one run-on sentence.
-                    aria-label={item.title || undefined}
-                    className={cn(frame, "hover:border-purple-300 hover:shadow-md")}
-                  >
-                    {card}
-                  </Link>
-                ) : (
-                  <div className={frame}>{card}</div>
-                )}
+                <article className="ds-fcard bg-card">
+                  <div className="ds-fcard-art" aria-hidden="true">
+                    {emblem ? (
+                      <AudienceMotif kind={emblem} />
+                    ) : (
+                      <span className="ds-fcard-glyph">
+                        <FeatureIcon name={item.icon} />
+                      </span>
+                    )}
+                  </div>
+
+                  {href ? (
+                    <Link
+                      href={href}
+                      aria-labelledby={titleId ?? bodyId}
+                      aria-label={titleId || bodyId ? undefined : readMore}
+                      className="ds-fcard-link"
+                    />
+                  ) : null}
+
+                  {title ? (
+                    <h3 id={titleId} className={cn("display-title ds-fcard-title", body ? undefined : "is-solo")}>
+                      {title}
+                    </h3>
+                  ) : null}
+
+                  {body ? (
+                    <p id={bodyId} className={cn("ds-fcard-sum", title ? undefined : "is-solo")}>
+                      {body}
+                    </p>
+                  ) : null}
+
+                  {href ? (
+                    // The affordance is a static one — a word and an arrow that are always there. The
+                    // hover treatment on the card is decoration on top of it (contract §1.4).
+                    <p className="ds-fcard-foot">
+                      <span className="ds-fcard-go">
+                        {readMore}
+                        <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                      </span>
+                      <span className="ds-fcard-rule" aria-hidden="true">
+                        <i />
+                      </span>
+                    </p>
+                  ) : null}
+                </article>
               </Reveal>
             );
           })}

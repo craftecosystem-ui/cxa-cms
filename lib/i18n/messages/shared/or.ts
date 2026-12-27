@@ -8,6 +8,14 @@ export const or: Translation<typeof en> = {
   breadcrumbs: {
     label: "ପଥ-ନିର୍ଦ୍ଦେଶିକା"
   },
+  toolbar: {
+    time: "ସମୟ",
+    anyTime: "ଯେକୌଣସି ସମୟ",
+    from: "କେବେଠାରୁ",
+    to: "କେବେ ପର୍ଯ୍ୟନ୍ତ",
+    apply: "ପ୍ରୟୋଗ କରନ୍ତୁ",
+    filters: "ଫିଲ୍ଟର"
+  },
   resultSummary: {
     none: "ଦେଖାଇବା ପାଇଁ କୌଣସି {singular} ନାହିଁ",
     all: { one: "ଦେଖାଯାଉଛି — {noun}: {total}", other: "ସମସ୍ତ ଦେଖାଯାଉଛି — {noun}: ମୋଟ {total}" },

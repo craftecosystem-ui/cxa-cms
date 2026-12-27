@@ -8,6 +8,14 @@ export const kn: Translation<typeof en> = {
   breadcrumbs: {
     label: "ಪುಟದ ದಾರಿ"
   },
+  toolbar: {
+    time: "ಸಮಯ",
+    anyTime: "ಯಾವುದೇ ಸಮಯ",
+    from: "ಯಾವಾಗಿನಿಂದ",
+    to: "ಯಾವಾಗಿನವರೆಗೆ",
+    apply: "ಅನ್ವಯಿಸಿ",
+    filters: "ಫಿಲ್ಟರ್‌ಗಳು"
+  },
   resultSummary: {
     none: "ತೋರಿಸಲು {plural} ಇಲ್ಲ",
     all: {

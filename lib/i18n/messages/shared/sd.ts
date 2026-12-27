@@ -8,6 +8,14 @@ export const sd: Translation<typeof en> = {
   breadcrumbs: {
     label: "صفحن جو رستو"
   },
+  toolbar: {
+    time: "وقت",
+    anyTime: "ڪو به وقت",
+    from: "ڪڏهن کان",
+    to: "ڪڏهن تائين",
+    apply: "لاڳو ڪريو",
+    filters: "فلٽر"
+  },
   resultSummary: {
     none: "ڏيکارڻ لاءِ هڪ به {singular} ناهي",
     all: { one: "ڏيکاريل: {total} {noun}", other: "ڏيکاريل: سڀ {total} {noun}" },
