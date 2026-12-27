@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const brx: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence नि बिजिरसंनाय, सुबुंफोर, दिहुन्नायफोर आरो जिउ गोनां बुथुमनाय।",
+  fallbackDescription: "उत्कृष्टता मिरुनि बिजिरसंनाय, सुबुंफोर, दिहुन्नायफोर आरो जिउ गोनां बुथुमनाय।",
   exploreResearch: "बिजिरसंनायखौ नायसं",
   contactCentre: "मिरुजों फोनांजाब",
   whereToBegin: "जेरनिफ्राय जागायनांगौ",
@@ -50,7 +50,7 @@ export const brx: Translation<typeof en> = {
       "हारिमुवारि सम्पद"
     ],
     appears: "मिरुआ नुजाथियो",
-    begins: "बेयावनिफ्राय Centre of Excellence जागायो।",
+    begins: "बेयावनिफ्राय उत्कृष्टता मिरुआ जागायो।",
     platform:
       "सिल्प, हारिमुवारि गियान, बिजिरसंनाय, डिजाइन आरो बानायनाय बुद्धिखौ लोगोसे लाबोनाय मोनसे प्लेटफर्म, जाय सिल्पखौ रैखा खालामनाय, बुजिनाय आरो बेजों सोमोन्दो दाजाबनायनि गोदान राहा बानायो।",
     positioning: ["दोरोङारि गियाननि जायगा लानाय नङा।", "बानायग्रानि जायगा लानाय नङा।", "सिगांनो दंनायखौ बांसिन गोलाव खालामनाय।"],

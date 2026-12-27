@@ -63,7 +63,7 @@ export const brx: Translation<typeof en> = {
     note: "बे सेटिंफोरा बे ब्राउजारआवसो लाखिजायो आरो सोलायनायजों लोगोसे थोंजों खामानि मावो।"
   },
   footer: {
-    kicker: "आइआइटि खरगपुर · Centre of Excellence",
+    kicker: "आइआइटि खरगपुर · उत्कृष्टता मिरु",
     resolveLead: "जेराव हारिमुवारि सम्पदआ",
     resolveAccent: "बुद्धिजों लोगो जायो।",
     newsletterBlurb:
