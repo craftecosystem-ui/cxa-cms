@@ -49,6 +49,9 @@ export const sat: Translation<typeof en> = {
     platesCta: "“ᱠᱟᱹᱨᱤ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ” ᱡᱷᱤᱡᱽ ᱢᱮ",
     factPeople: "ᱥᱮᱱᱴᱟᱨ ᱨᱮᱱ ᱦᱚᱲ",
     factEvents: "ᱞᱟᱦᱟᱨᱮᱭᱟᱜ ᱜᱷᱚᱴᱚᱱᱟᱠᱚ",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "ᱫᱷᱟᱨᱛᱤ ᱠᱷᱚᱱ",
+    rowPlants: "ᱫᱟᱨᱮ ᱟᱨᱟᱜ ᱠᱷᱚᱱ",
+    rowCloth: "ᱠᱟᱯᱲᱟ, ᱪᱟᱢᱲᱟ ᱟᱨ ᱮᱴᱟᱜ ᱠᱷᱚᱱ"
   }
 };

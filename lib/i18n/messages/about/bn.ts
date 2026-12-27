@@ -45,6 +45,9 @@ export const bn: Translation<typeof en> = {
     platesCta: "কারুশিল্প অন্বেষণ খুলুন",
     factPeople: "কেন্দ্রের ব্যক্তিবর্গ",
     factEvents: "আয়োজিত অনুষ্ঠান",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "মাটি থেকে",
+    rowPlants: "উদ্ভিদ থেকে",
+    rowCloth: "কাপড়, চামড়া আর আরও কিছু থেকে"
   }
 };

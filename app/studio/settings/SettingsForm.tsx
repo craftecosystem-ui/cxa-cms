@@ -165,6 +165,10 @@ const COPY: Record<string, FieldCopy> = {
     label: "Map closeness",
     help: "1 shows the whole world; 20 shows a single building. 13 shows a campus and the streets around it."
   },
+  "contact.mapLink": {
+    label: "Link to directions",
+    help: "The Centre's place on Google Maps or another map service. Leave it empty to open the pin on OpenStreetMap."
+  },
   "contact.departments": {
     label: "Who to write to about what",
     help: "One row per department, so a specific enquiry reaches the right desk instead of the general address."

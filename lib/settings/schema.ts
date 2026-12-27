@@ -124,6 +124,16 @@ const externalUrl = z
     message: "A link must start with http:// or https://"
   });
 
+/** `externalUrl`, or empty for "no link". A refinement rather than a union, so the studio form still sees a string. */
+const optionalExternalUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((value) => value === "" || externalUrl.safeParse(value).success, {
+    message: "Enter a full web address, including https://, or leave the box empty."
+  })
+  .default("");
+
 /**
  * A link destination that may be internal.
  *
@@ -418,6 +428,8 @@ export const contactSettingsSchema = z.object({
     .min(1, "Zoom runs from 1 (the whole world) to 20 (a building).")
     .max(20, "Zoom runs from 1 (the whole world) to 20 (a building).")
     .default(13),
+  /** The Centre's own place on a map service. Empty falls back to the pin on OpenStreetMap. */
+  mapLink: optionalExternalUrl,
   departments: z
     .array(departmentContactSchema)
     .max(MAX_DEPARTMENTS, `A maximum of ${MAX_DEPARTMENTS} departments can be listed.`)

@@ -45,6 +45,9 @@ export const ur: Translation<typeof en> = {
     platesCta: "دستکاری کی دریافت کھولیں",
     factPeople: "مرکز کے افراد",
     factEvents: "منعقدہ تقریبات",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "زمین سے",
+    rowPlants: "پودوں سے",
+    rowCloth: "کپڑے، چمڑے اور دیگر سے"
   }
 };

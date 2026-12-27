@@ -43,6 +43,9 @@ export const en = {
     platesCta: "Open the Craft Explorer",
     factPeople: "People at the Centre",
     factEvents: "Events held",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "From the earth",
+    rowPlants: "From plants",
+    rowCloth: "From cloth, hide and more"
   }
 };

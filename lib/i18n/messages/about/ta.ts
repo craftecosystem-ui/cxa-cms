@@ -45,6 +45,9 @@ export const ta: Translation<typeof en> = {
     platesCta: "கைவினை ஆராய்வைத் திறக்க",
     factPeople: "மையத்தின் நபர்கள்",
     factEvents: "நடைபெற்ற நிகழ்வுகள்",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "மண்ணிலிருந்து",
+    rowPlants: "தாவரங்களிலிருந்து",
+    rowCloth: "துணி, தோல் மற்றும் பிறவற்றிலிருந்து"
   }
 };

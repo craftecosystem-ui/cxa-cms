@@ -45,6 +45,9 @@ export const sd: Translation<typeof en> = {
     platesCta: "دستڪاريءَ جي دريافت کوليو",
     factPeople: "مرڪز جا ماڻهو",
     factEvents: "گذريل تقريبون",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "ڌرتيءَ مان",
+    rowPlants: "ٻوٽن مان",
+    rowCloth: "ڪپڙي، چمڙي ۽ ٻين مان"
   }
 };

@@ -45,6 +45,9 @@ export const ks: Translation<typeof en> = {
     platesCta: "دستکٲری دریافت کھولِو",
     factPeople: "مرکزٕکؠ افراد",
     factEvents: "منعقد شُدہ تقریبات",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "زمیٖنہٕ پؠٹھٕ",
+    rowPlants: "کُلؠن پؠٹھٕ",
+    rowCloth: "کپڑٕ، چمڑٕ تہٕ بیٚیہِ چیزن پؠٹھٕ"
   }
 };

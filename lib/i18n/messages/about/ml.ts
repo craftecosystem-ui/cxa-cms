@@ -45,6 +45,9 @@ export const ml: Translation<typeof en> = {
     platesCta: "കരകൗശല പര്യവേക്ഷണം തുറക്കുക",
     factPeople: "കേന്ദ്രത്തിലെ വ്യക്തികൾ",
     factEvents: "നടന്ന പരിപാടികൾ",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "മണ്ണിൽനിന്ന്",
+    rowPlants: "സസ്യങ്ങളിൽനിന്ന്",
+    rowCloth: "തുണി, തുകൽ, പിന്നെ മറ്റുള്ളവയിൽനിന്ന്"
   }
 };

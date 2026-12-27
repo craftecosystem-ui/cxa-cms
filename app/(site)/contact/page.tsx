@@ -84,6 +84,8 @@ export default async function ContactPage() {
   const osm = located
     ? `https://www.openstreetmap.org/?mlat=${contact.mapLatitude}&mlon=${contact.mapLongitude}#map=${contact.mapZoom}/${contact.mapLatitude}/${contact.mapLongitude}`
     : null;
+  const mapLink = contact.mapLink || osm;
+  const mapWords: MessageKey = contact.mapLink ? "contact.map.directions" : "contact.map.openStreetMap";
   const opensNew = t.map.opensInNewTab.trim();
 
   return (
@@ -215,9 +217,9 @@ export default async function ContactPage() {
                       ))}
                     </address>
                   ) : null}
-                  {osm ? (
-                    <a className="ds-lnk" href={osm} target="_blank" rel="noopener noreferrer">
-                      <span lang={lang("contact.map.openStreetMap")}>{t.map.openStreetMap}</span>
+                  {mapLink ? (
+                    <a className="ds-lnk" href={mapLink} target="_blank" rel="noopener noreferrer">
+                      <span lang={lang(mapWords)}>{contact.mapLink ? t.map.directions : t.map.openStreetMap}</span>
                       <ArrowUpRight aria-hidden="true" className="ds-ic is-sm ds-flip" />
                       <span className="ds-sr" lang={lang("contact.map.opensInNewTab")}>
                         {` ${opensNew}`}

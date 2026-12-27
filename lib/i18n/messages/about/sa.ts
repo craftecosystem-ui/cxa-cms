@@ -45,6 +45,9 @@ export const sa: Translation<typeof en> = {
     platesCta: "हस्तकला-अन्वेषकम् उद्घाटयतु",
     factPeople: "केन्द्रस्य जनाः",
     factEvents: "सम्पन्नाः कार्यक्रमाः",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "भूमेः",
+    rowPlants: "वनस्पतिभ्यः",
+    rowCloth: "वस्त्रात् चर्मणः अन्येभ्यश्च"
   }
 };

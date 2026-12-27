@@ -13,7 +13,7 @@ import {
   type SkinnedBlock
 } from "@/components/sections/SectionRenderer";
 import type { BreadcrumbItem } from "@/components/site/Breadcrumbs";
-import { CraftFamilies } from "@/components/site/about/CraftFamilies";
+import { CraftFamilies, type CraftPathRowKind } from "@/components/site/about/CraftFamilies";
 import { FactStrip, type Fact } from "@/components/site/ds/FactStrip";
 import { StageHero } from "@/components/site/ds/NightStage";
 import { dataOf, linkHref as href, words } from "@/components/site/ds/skinParts";
@@ -24,7 +24,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { fill, formatCount, plural } from "@/lib/i18n/format";
 import { localizeHref, type Locale } from "@/lib/i18n/locales";
 import { messagesFor } from "@/lib/i18n/messages";
-import { CRAFT_SHEETS, type CraftSheet } from "@/lib/media/craft-sheets";
+import type { CraftSheet } from "@/lib/media/craft-sheets";
 import { shows } from "@/lib/media/fallback";
 import { pictureFromMap, type ScreenFraming } from "@/lib/media/screens";
 import { parseRichText } from "@/lib/richtext";
@@ -169,10 +169,50 @@ function Split({ block, passage, facts }: { block: SkinBlock; passage: Passage; 
   );
 }
 
+/**
+ * The gallery's path, by where each family's material comes from (owner, 27 December 2026). Only this
+ * gallery reads in this order; the families keep their own numbering everywhere else.
+ */
+const PATH: readonly { kind: CraftPathRowKind; slugs: readonly string[] }[] = [
+  { kind: "earth", slugs: ["mud", "stone", "metal"] },
+  { kind: "plants", slugs: ["wood", "natural-fibre", "paper"] },
+  { kind: "cloth", slugs: ["textile", "leather", "miscellaneous"] }
+];
+
 function Plates({ context, plates }: { context: AboutSkinContext; plates: readonly AboutPlate[] }) {
   const messages = messagesFor(context.locale);
   const sheets = messages.shared.sheets as Readonly<Record<string, string>>;
   const named = (title: string) => sheets[title] ?? title;
+  const headings: Record<CraftPathRowKind, string> = {
+    earth: messages.about.page.rowEarth,
+    plants: messages.about.page.rowPlants,
+    cloth: messages.about.page.rowCloth
+  };
+  const plate = ({ sheet, crafts, elsewhere }: AboutPlate) => {
+    const title = named(sheet.title);
+    return {
+      sheet,
+      title,
+      meta:
+        crafts > 0
+          ? plural(context.locale, messages.shared.indiaMap.crafts, crafts)
+          : elsewhere
+            ? messages.craftExplorer.science.where
+            : null,
+      kalaVigyan: elsewhere,
+      explorer: localizeHref(`/craft-explorer?family=${sheet.slug}`, context.locale),
+      alt: fill(messages.shared.hero.plateAlt, { title })
+    };
+  };
+  const placed = new Set(PATH.flatMap((row) => row.slugs));
+  const rows = PATH.map(({ kind, slugs }) => ({
+    kind,
+    heading: headings[kind],
+    plates: slugs.flatMap((slug) => plates.filter((item) => item.sheet.slug === slug)).map(plate)
+  }));
+  const stray = plates.filter((item) => !placed.has(item.sheet.slug)).map(plate);
+  const last = rows.at(-1);
+  if (last && stray.length > 0) last.plates.push(...stray);
   return (
     <CraftFamilies
       eyebrow={messages.shared.hero.pictured}
@@ -181,25 +221,7 @@ function Plates({ context, plates }: { context: AboutSkinContext; plates: readon
       cta={{ label: messages.about.page.platesCta, href: localizeHref("/craft-explorer", context.locale) }}
       kalaVigyanLabel={messages.craft.science.name}
       explorerLabel={messages.craftExplorer.hero.title}
-      plates={plates.map(({ sheet, crafts, elsewhere }) => {
-        const title = named(sheet.title);
-        return {
-          sheet,
-          title,
-          meta:
-            crafts > 0
-              ? plural(context.locale, messages.shared.indiaMap.crafts, crafts)
-              : elsewhere
-                ? messages.craftExplorer.science.where
-                : null,
-          traditions: CRAFT_SHEETS.filter(
-            (sub) => sub.categoryId === sheet.categoryId && sub.subcategoryId !== null && !sub.slug.endsWith("-other")
-          ).map((sub) => named(sub.title)),
-          kalaVigyan: elsewhere,
-          explorer: localizeHref(`/craft-explorer?family=${sheet.slug}`, context.locale),
-          alt: fill(messages.shared.hero.plateAlt, { title })
-        };
-      })}
+      rows={rows}
     />
   );
 }
