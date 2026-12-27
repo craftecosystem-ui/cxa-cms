@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const sat: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence ᱨᱮᱭᱟᱜ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ, ᱦᱚᱲ, ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱟᱨ ᱡᱤᱣᱤᱫ ᱥᱟᱧᱪᱟᱣ᱾",
+  fallbackDescription: "ᱥᱚᱨᱮᱥ ᱥᱮᱱᱴᱟᱨ ᱨᱮᱭᱟᱜ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ, ᱦᱚᱲ, ᱪᱷᱟᱯᱟ ᱠᱟᱹᱢᱤ ᱟᱨ ᱡᱤᱣᱤᱫ ᱥᱟᱧᱪᱟᱣ᱾",
   exploreResearch: "ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱧᱮᱞ ᱵᱩᱡᱷᱟᱹᱣ ᱢᱮ",
   contactCentre: "ᱥᱮᱱᱴᱟᱨ ᱥᱟᱶ ᱡᱚᱜᱟᱡᱚᱜᱽ ᱢᱮ",
   whereToBegin: "ᱚᱠᱟ ᱠᱷᱚᱱ ᱮᱛᱚᱦᱚᱵ ᱢᱮ",
@@ -53,7 +53,7 @@ export const sat: Translation<typeof en> = {
       "ᱟᱹᱨᱤᱪᱟᱹᱞᱤ ᱣᱤᱨᱟᱥᱚᱛ"
     ],
     appears: "ᱥᱮᱱᱴᱟᱨ ᱧᱮᱞᱚᱜ ᱠᱟᱱᱟᱭ",
-    begins: "ᱱᱚᱸᱰᱮ ᱠᱷᱚᱱ ᱜᱮ Centre of Excellence ᱮᱛᱚᱦᱚᱵᱚᱜᱼᱟ᱾",
+    begins: "ᱱᱚᱸᱰᱮ ᱠᱷᱚᱱ ᱜᱮ ᱥᱚᱨᱮᱥ ᱥᱮᱱᱴᱟᱨ ᱮᱛᱚᱦᱚᱵᱚᱜᱼᱟ᱾",
     platform:
       "ᱢᱤᱫ ᱯᱞᱮᱴᱯᱷᱚᱨᱢ ᱡᱟᱦᱟᱸ ᱠᱟᱹᱨᱤ, ᱟᱹᱨᱤᱪᱟᱹᱞᱤ ᱜᱮᱭᱟᱱ, ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ, ᱰᱤᱡᱟᱭᱤᱱ ᱟᱨ ᱟᱨᱴᱤᱯᱷᱤᱥᱤᱭᱟᱞ ᱤᱱᱴᱮᱞᱤᱡᱮᱱᱥ ᱢᱤᱫ " +
       "ᱴᱷᱟᱶ ᱨᱮ ᱟᱹᱜᱩᱭᱟ, ᱠᱟᱹᱨᱤ ᱨᱩᱠᱷᱤᱭᱟᱹ, ᱵᱩᱡᱷᱟᱹᱣ ᱟᱨ ᱚᱱᱟ ᱥᱟᱶ ᱡᱚᱲᱟᱣ ᱞᱟᱹᱜᱤᱫ ᱱᱟᱣᱟ ᱦᱚᱨᱟ ᱵᱮᱱᱟᱣ ᱞᱟᱹᱜᱤᱫ᱾",

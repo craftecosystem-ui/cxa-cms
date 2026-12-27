@@ -134,7 +134,7 @@ export const sat: Translation<typeof en> = {
       region: "ᱠᱟᱸᱪᱤᱯᱩᱨᱚᱢ, ᱛᱟᱢᱤᱞᱱᱟᱰᱩ"
     },
     "harappan-carnelian": {
-      title: "ᱦᱚᱲᱚᱯᱯᱟ ᱠᱟᱨᱱᱮᱞᱤᱭᱟᱱ ᱜᱩᱴᱤ",
+      title: "ᱦᱚᱨᱚᱯᱯᱟ ᱠᱟᱨᱱᱮᱞᱤᱭᱟᱱ ᱜᱩᱴᱤ",
       region: "ᱥᱤᱱᱫᱷᱩ ᱥᱚᱥᱱᱚᱜ ᱨᱮᱭᱟᱜ ᱠᱟᱹᱢᱤ ᱴᱷᱟᱶᱠᱚ, ᱩᱨ ᱨᱮ ᱧᱟᱢ ᱟᱠᱟᱱ"
     },
     jaali: {
@@ -167,7 +167,7 @@ export const sat: Translation<typeof en> = {
     },
     "mahabalipuram-sculpture": {
       title: "ᱜᱨᱟᱱᱟᱭᱤᱴ ᱢᱩᱨᱛᱤ ᱨᱮᱭᱟᱜ ᱠᱟᱹᱢᱤ ᱴᱷᱟᱶ",
-      region: "ᱢᱚᱦᱟᱵᱚᱞᱤᱯᱩᱨᱚᱢ, ᱛᱟᱢᱤᱞᱱᱟᱰᱩ"
+      region: "ᱢᱚᱦᱟᱵᱟᱞᱤᱯᱩᱨᱚᱢ, ᱛᱟᱢᱤᱞᱱᱟᱰᱩ"
     },
     "nartiang-monoliths": {
       title: "ᱱᱟᱨᱛᱤᱭᱟᱝ ᱨᱮᱭᱟᱜ ᱛᱤᱸᱜᱩ ᱟᱠᱟᱱ ᱫᱷᱤᱨᱤᱠᱚ",
@@ -186,7 +186,7 @@ export const sat: Translation<typeof en> = {
       region: "ᱯᱟᱴᱟᱱ, ᱜᱩᱡᱽᱨᱟᱛ"
     },
     pattachitra: {
-      title: "ᱯᱚᱴᱚᱪᱤᱛᱽᱨᱚ ᱥᱠᱨᱚᱞ ᱪᱤᱛᱟᱹᱨ",
+      title: "ᱯᱟᱴᱴᱟᱪᱤᱛᱨᱟ ᱥᱠᱨᱚᱞ ᱪᱤᱛᱟᱹᱨ",
       region: "ᱨᱟᱜᱷᱩᱨᱟᱡᱽᱯᱩᱨ, ᱳᱲᱤᱥᱟ"
     },
     phulkari: {
