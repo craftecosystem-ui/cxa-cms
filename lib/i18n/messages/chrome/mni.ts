@@ -63,7 +63,7 @@ export const mni: Translation<typeof en> = {
     note: "ꯁꯦꯇꯤꯡ ꯑꯁꯤꯁꯤꯡ ꯕ꯭ꯔꯥꯎꯖꯔ ꯑꯁꯤꯗ ꯈꯛꯇ ꯊꯝꯂꯤ꯫ ꯑꯗꯣꯝꯅ ꯍꯣꯡꯗꯣꯛꯂꯕ ꯃꯇꯝꯗꯨꯗ ꯊꯨꯅ ꯊꯕꯛ ꯇꯧꯔꯤ꯫"
   },
   footer: {
-    kicker: "ꯑꯥꯏ.ꯑꯥꯏ.ꯇꯤ. ꯈꯔꯒꯄꯨꯔ · Centre of Excellence",
+    kicker: "ꯑꯥꯏ.ꯑꯥꯏ.ꯇꯤ. ꯈꯔꯒꯄꯨꯔ · ꯑꯦꯛꯁꯤꯂꯦꯟꯁꯀꯤ ꯀꯦꯟꯗ꯭ꯔ",
     resolveLead: "ꯍꯦꯔꯤꯇꯦꯖꯅ ꯊꯦꯡꯅꯐꯝ",
     resolveAccent: "ꯂꯧꯁꯤꯡꯒ꯫",
     newsletterBlurb:
