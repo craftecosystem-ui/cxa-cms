@@ -73,12 +73,26 @@ const RIVER = smoothPath([
   { x: 560, y: 176 }
 ]);
 
-/** The village under the pin: three roofs and a tree, drawn on the night so the contours stop at them. */
+/** The village under the pin: a few huts and trees, filled with the night so the contours stop at them. */
 const HUTS: readonly Point[] = [
-  { x: 50, y: 108 },
-  { x: 38, y: 122 },
-  { x: 61, y: 124 }
+  { x: 52, y: 106 },
+  { x: 37, y: 120 },
+  { x: 60, y: 124 },
+  { x: 100, y: 118 }
 ];
+const TREES: readonly Point[] = [
+  { x: 104, y: 84 },
+  { x: 26, y: 104 },
+  { x: 80, y: 128 }
+];
+
+/** A hut: the walls closed (for the night fill under it) or the walls and roof as an outline. */
+function hutPath(hut: Point, filled: boolean): string {
+  const { x, y } = hut;
+  const walls = `M ${n(x - 4.5)} ${n(y)} L ${n(x - 4.5)} ${n(y + 6)} L ${n(x + 4.5)} ${n(y + 6)} L ${n(x + 4.5)} ${n(y)}`;
+  const roof = `M ${n(x - 6)} ${n(y + 0.6)} L ${n(x)} ${n(y - 5)} L ${n(x + 6)} ${n(y + 0.6)}`;
+  return filled ? `${roof} Z ${walls} Z` : `${walls} ${roof}`;
+}
 
 /**
  * The route home. The travelling finds move in straight lines between these waypoints, and the
@@ -286,22 +300,33 @@ export function FieldRecordFigure() {
         {/* ── The place ─────────────────────────────────────────────────── */}
         <ellipse cx={78} cy={98} rx={30} ry={14} className="cxa-pillars-gold" fill="url(#pillars-field-lamp)" />
 
-        <g className="cxa-pillars-ivory" stroke="currentColor" strokeOpacity={0.34} strokeWidth={0.9} strokeLinejoin="round">
+        {/* Night fills first, so the contours stop at the village; the outlines go over them. */}
+        <g className="cxa-pillars-night" fill="currentColor">
           {HUTS.map((hut) => (
-            <g key={`${hut.x}-${hut.y}`}>
-              <path
-                d={`M ${n(hut.x - 4)} ${n(hut.y)} L ${n(hut.x - 4)} ${n(hut.y + 5)} L ${n(hut.x + 4)} ${n(hut.y + 5)} L ${n(hut.x + 4)} ${n(hut.y)}`}
-                className="cxa-pillars-night"
-                fill="currentColor"
-              />
-              <path
-                d={`M ${n(hut.x - 5.5)} ${n(hut.y + 0.5)} L ${n(hut.x)} ${n(hut.y - 4.5)} L ${n(hut.x + 5.5)} ${n(hut.y + 0.5)}`}
-                fill="none"
-              />
+            <path key={`${hut.x}-${hut.y}`} d={hutPath(hut, true)} />
+          ))}
+          {TREES.map((tree) => (
+            <circle key={`${tree.x}-${tree.y}`} cx={tree.x} cy={tree.y} r={4.2} />
+          ))}
+        </g>
+        <g
+          className="cxa-pillars-ivory"
+          fill="none"
+          stroke="currentColor"
+          strokeOpacity={0.42}
+          strokeWidth={0.9}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        >
+          {HUTS.map((hut) => (
+            <path key={`${hut.x}-${hut.y}`} d={hutPath(hut, false)} />
+          ))}
+          {TREES.map((tree) => (
+            <g key={`${tree.x}-${tree.y}`}>
+              <circle cx={tree.x} cy={tree.y} r={4.2} />
+              <path d={`M ${tree.x} ${tree.y + 4.2} L ${tree.x} ${tree.y + 8}`} />
             </g>
           ))}
-          <circle cx={104} cy={82} r={4} className="cxa-pillars-night" fill="currentColor" />
-          <path d="M 104 86 L 104 90" fill="none" />
         </g>
 
         {/* The ground ring is the place's static mark; the pulse over it is its motion pair. */}

@@ -263,29 +263,36 @@
   animation-delay: -0.9s;
 }
 
-/* The archive's query: a band of light passing down the shelf. */
+/*
+ * The archive's query: a band of light passing down the shelf.
+ *
+ * ⚠ IT MOVES ITS BACKGROUND, NEVER ITS TRANSFORM. A transform animation, even a paused one, is a
+ * compositing layer whose travel Chrome cannot bound, so every panel painted after it is promoted
+ * too — at Chrome's 96 MB cap (contract §8's check) the field record and intelligence panels came
+ * out blank. Moving `background-position` is paint only: no layer, nothing promoted.
+ */
 @keyframes cxa-pillars-sweep {
   from {
-    transform: translateY(-110%);
+    background-position: 0 100%;
   }
   to {
-    transform: translateY(340%);
+    background-position: 0 0;
   }
 }
 
 .cxa-pillars-sweep {
   pointer-events: none;
   position: absolute;
-  inset-inline: -6px;
-  top: 0;
-  height: 30%;
+  inset: -6px;
   border-radius: 4px;
-  background: linear-gradient(
+  background-image: linear-gradient(
     to bottom,
-    transparent,
-    color-mix(in oklab, var(--gold-300) 20%, transparent),
-    transparent
+    transparent 42%,
+    color-mix(in oklab, var(--gold-300) 20%, transparent) 50%,
+    transparent 58%
   );
+  background-size: 100% 300%;
+  background-repeat: no-repeat;
   opacity: 0;
   animation: cxa-pillars-sweep 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite paused;
   transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);

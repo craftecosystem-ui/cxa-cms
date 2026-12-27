@@ -362,7 +362,6 @@ export function ReasoningFigure() {
                 pathLength={1}
                 strokeWidth={1}
                 strokeOpacity={0.6}
-                strokeDasharray="1 1.02"
                 className="cxa-pillars-draw"
                 style={vars({ "--at": 0.42, "--span": 0.08 })}
               />
