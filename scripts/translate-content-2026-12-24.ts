@@ -34347,8 +34347,9 @@ function earlierTranslations(source: Source, locale: TableLocale): { text: strin
     const picks = new Map<string, number>();
     let rest = combination;
     keys.forEach((key, index) => {
-      const choice = rest % choices[index];
-      rest = Math.floor(rest / choices[index]);
+      const radix = choices[index] ?? 1;
+      const choice = rest % radix;
+      rest = Math.floor(rest / radix);
       if (choice > 0) picks.set(key, choice - 1);
     });
     earlierWording = picks;
