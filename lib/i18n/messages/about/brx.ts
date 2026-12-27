@@ -45,6 +45,9 @@ export const brx: Translation<typeof en> = {
     platesCta: "सिल्प नायसंग्राखौ खेव",
     factPeople: "मिरुनि सुबुंफोर",
     factEvents: "सिगांनि हाबाफारिफोर",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "हानि निफ्राय",
+    rowPlants: "बिफांनि निफ्राय",
+    rowCloth: "सि, बिगुर आरो गुबुन मुवा निफ्राय"
   }
 };

@@ -45,6 +45,9 @@ export const kok: Translation<typeof en> = {
     platesCta: "हस्तकला अन्वेशक उगडात",
     factPeople: "केंद्रांतलीं मनशां",
     factEvents: "जाल्ले कार्यक्रम",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "धर्तरेंतल्यान",
+    rowPlants: "झाडांतल्यान",
+    rowCloth: "कपडो, चामडें आनी हेरांतल्यान"
   }
 };

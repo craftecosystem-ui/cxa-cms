@@ -45,6 +45,9 @@ export const mai: Translation<typeof en> = {
     platesCta: "शिल्प अन्वेषक खोलू",
     factPeople: "केंद्रक लोक",
     factEvents: "पछिला कार्यक्रम",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "धरती सँ",
+    rowPlants: "गाछ-बिरिछ सँ",
+    rowCloth: "कपड़ा, चाम आ आन सँ"
   }
 };

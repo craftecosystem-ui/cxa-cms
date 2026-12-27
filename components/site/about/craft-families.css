@@ -1,23 +1,37 @@
 /*
- * The About page's craft families (CraftFamilies.tsx): a gallery wall of the nine contact sheets on a
- * night band.
+ * The About page's craft families (CraftFamilies.tsx): nine contact sheets on a night band, in three
+ * rows by where their material comes from, joined by one gold thread through their numbered badges.
  *
- * THREE LAYOUTS, BY THE WIDTH OF THE WALL ITSELF (a container query on the band's `.ds-wrap`), because
+ * TWO LAYOUTS, BY THE WIDTH OF THE WALL ITSELF (a container query on the band's `.ds-wrap`), because
  * the rule that decides them is a sheet's own: never cropped, never narrower than about 380px.
- *   • under 760px, one column, every plate full width;
- *   • from 760px, two columns, the first plate across both;
- *   • from 1180px, three columns of at least ~377px, and the wall turns: 01 across two columns and two
- *     rows with 02 and 03 stacked beside it; 04 and 05 stacked with 06 across two columns and two rows
- *     on the other side; then 07, 08 and 09 in a row. Every plate keeps its place in the numbering.
+ *   • from 1180px, three plates to a row, all the same size, each row under its heading;
+ *   • under it, one column (at most 680px, centred) with a gutter on the start side for the thread.
  *
- * Gold here is the brand ramp (`--gold-*`, `--grad-gold`, `--ds-gold`), which is literal and the same
- * in both themes, as the night band beneath it is.
+ * THE THREAD IS BUILT FROM BORDERS, so it needs no script, no measuring and no SVG that would stretch.
+ * Every piece is placed from numbers this file fixes — the heading's height, the gap under it, the
+ * badge band above each plate, the gap between rows — so the pieces meet exactly, and they are drawn in
+ * logical properties, so a right-to-left page mirrors the whole path. The line colour is OPAQUE (gold
+ * mixed into the night, not gold at an alpha), so where two pieces overlap at a joint nothing darkens.
+ *
+ * On a wide wall, per row: `.cp-in` turns down from the heading's line into the row's rail in the start
+ * margin; `.cp-across` is the heading's line (for the first row only the short lead from the margin to
+ * the row's mark); `.cp-rail` runs through the badges, which sit in a band above the plates, and on to
+ * the end margin (the last row's stops in its last badge); `.cp-turn` takes it down the end margin,
+ * beside the plates, to the next row's heading line. So the thread passes only through margins, the
+ * badge band and behind the headings' labels, and never across a picture, caption or button.
+ *
+ * On a narrow wall it is one vertical line down the gutter: each heading's mark sits on it as a
+ * waypoint, each badge sits on it beside its plate, and the pieces join heading to badge to badge.
  */
 @layer components {
   .cf-band {
     --cf-gold: var(--gold-500);
     --cf-mount: color-mix(in oklab, var(--ds-night) 70%, #000000);
     --cf-ease: var(--ds-ease);
+    --cp-ink: color-mix(in oklab, var(--gold-500) 72%, var(--ds-night));
+    --cp-w: 1.5px;
+    --cp-row-gap: 80px;
+    --cp-plate-gap: 48px;
   }
 
   .cf-band > .ds-wrap {
@@ -39,20 +53,80 @@
     mask-image: radial-gradient(closest-side, #000000 45%, transparent);
   }
 
-  .cf-wall {
+  /* ── The rows ─────────────────────────────────────────────────────────────────────────────── */
+
+  .cp-wall {
+    position: relative;
+    max-width: 680px;
+    margin-inline: auto;
+    padding-inline-start: 56px;
+  }
+
+  .cp-row {
+    position: relative;
+    --cp-x: -36px;
+  }
+
+  .cp-row + .cp-row {
+    margin-block-start: var(--cp-row-gap);
+  }
+
+  .cp-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    margin: 0;
+    font: 600 1.25rem/1.25 var(--ds-serif);
+    letter-spacing: -0.005em;
+    color: #ffffff;
+  }
+
+  .cp-mark {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    fill: none;
+    stroke: var(--ds-gold);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cp-mark-ring {
+    fill: var(--ds-night);
+    stroke: var(--cp-ink);
+  }
+
+  .cp-mark-weft {
+    stroke: var(--ds-lav);
+  }
+
+  .cp-row[data-kind="plants"] .cp-mark path:first-child {
+    fill: color-mix(in oklab, var(--ds-gold) 14%, transparent);
+  }
+
+  .cp-plates {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
-    margin: 0;
+    gap: var(--cp-plate-gap);
+    margin: 20px 0 0;
     padding: 0;
     list-style: none;
   }
 
   .cf-plate {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-width: 0;
   }
+
+  /* ── A plate ──────────────────────────────────────────────────────────────────────────────── */
 
   .cf-frame {
     position: relative;
@@ -87,7 +161,7 @@
   .cf-print {
     overflow: hidden;
     border-radius: 7px;
-    background: var(--purple-900, var(--ds-night2));
+    background: var(--ds-night2);
   }
 
   .cf-print img {
@@ -98,18 +172,18 @@
 
   .cf-num {
     position: absolute;
-    z-index: 1;
-    inset-block-start: -14px;
-    inset-inline-start: -14px;
+    z-index: 2;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--cp-x) - 20px);
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border-radius: 999px;
     background: var(--grad-gold);
     box-shadow: 0 0 0 4px var(--ds-night);
     color: var(--ds-night);
-    font: 600 1rem/1 var(--ds-serif);
+    font: 600 0.9375rem/1 var(--ds-serif);
     font-variant-numeric: lining-nums tabular-nums;
   }
 
@@ -145,7 +219,7 @@
     gap: 4px;
   }
 
-  .cf-name h3 {
+  .cf-name h4 {
     margin: 0;
     font: 700 1.125rem/1.3 var(--ds-sans);
     letter-spacing: -0.01em;
@@ -156,24 +230,6 @@
     margin: 0;
     font: 600 0.875rem/1.4 var(--ds-sans);
     color: var(--ds-gold);
-  }
-
-  .cf-trads {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .cf-trads li {
-    padding: 5px 12px;
-    border: 1px solid var(--ds-night-edge);
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--ds-night2) 70%, transparent);
-    font: 500 0.8125rem/1.3 var(--ds-sans);
-    color: var(--ds-lilac);
   }
 
   .cf-btns {
@@ -193,93 +249,167 @@
     line-height: 1.2;
   }
 
-  .cf-plate[data-featured] .cf-name h3 {
-    font: 600 clamp(1.5rem, 1.2rem + 0.8vw, 1.875rem)/1.15 var(--ds-serif);
-    letter-spacing: -0.01em;
+  /* ── The thread, narrow wall: down the gutter ──────────────────────────────────────────────── */
+
+  .cp-line {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    border: 0 solid var(--cp-ink);
   }
 
-  @container cf (min-width: 760px) {
-    .cf-wall {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 52px 32px;
-    }
-
-    .cf-plate[data-featured="lead"] {
-      grid-column: 1 / -1;
-    }
-
-    .cf-plate[data-featured] .cf-num {
-      width: 52px;
-      height: 52px;
-      font-size: 1.1875rem;
-    }
+  .cp-across,
+  .cp-turn {
+    display: none;
   }
+
+  .cp-head .cp-mark {
+    position: absolute;
+    inset-inline-start: calc(var(--cp-x) - 20px);
+    inset-block-start: 4px;
+  }
+
+  /* Heading's mark to the row's first badge. */
+  .cp-in {
+    inset-block-start: 24px;
+    inset-inline-start: calc(var(--cp-x) - var(--cp-w) / 2);
+    height: 64px;
+    border-inline-start-width: var(--cp-w);
+  }
+
+  /* Each badge to the next, and the row's last badge to the next row's mark. */
+  .cp-rail {
+    display: none;
+  }
+
+  .cf-plate::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset-block-start: 20px;
+    inset-block-end: calc(-1 * (var(--cp-plate-gap) + 20px));
+    inset-inline-start: calc(var(--cp-x) - var(--cp-w) / 2);
+    border-inline-start: var(--cp-w) solid var(--cp-ink);
+    pointer-events: none;
+  }
+
+  .cp-row:not([data-last]) .cf-plate:last-child::before {
+    inset-block-end: calc(-1 * (var(--cp-row-gap) + 24px));
+  }
+
+  .cp-row[data-last] .cf-plate:last-child::before {
+    content: none;
+  }
+
+  /* ── The thread, wide wall: along each row and back ────────────────────────────────────────── */
 
   @container cf (min-width: 1180px) {
-    .cf-wall[data-count="9"] {
+    .cf-band {
+      --cp-plate-gap: 24px;
+      --cp-m: 44px;
+      --cp-r: 26px;
+    }
+
+    .cp-wall {
+      max-width: none;
+      padding-inline-start: 0;
+    }
+
+    .cp-row {
+      --cp-x: 22px;
+    }
+
+    .cp-head {
+      width: fit-content;
+      height: 48px;
+      padding-inline-end: 16px;
+      background: var(--ds-night);
+      white-space: nowrap;
+    }
+
+    .cp-head .cp-mark {
+      position: static;
+    }
+
+    .cp-plates {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 52px 24px;
     }
 
-    .cf-wall[data-count="9"] > :nth-child(1) {
-      grid-column: 1 / 3;
-      grid-row: 1 / 3;
+    /* The badge band: the rail runs through it, 22px down, clear of every frame. */
+    .cf-plate {
+      padding-block-start: 56px;
     }
 
-    .cf-wall[data-count="9"] > :nth-child(2) {
-      grid-column: 3;
-      grid-row: 1;
+    .cf-num {
+      inset-inline-start: 0;
+      width: 44px;
+      height: 44px;
+      font-size: 1rem;
     }
 
-    .cf-wall[data-count="9"] > :nth-child(3) {
-      grid-column: 3;
-      grid-row: 2;
+    .cf-plate::before {
+      content: none;
     }
 
-    .cf-wall[data-count="9"] > :nth-child(4) {
-      grid-column: 1;
-      grid-row: 3;
+    /* From the heading's line, down the start margin and into the rail (rail at 48 + 20 + 22 = 90px). */
+    .cp-in {
+      inset-block-start: 24px;
+      inset-inline-start: calc(-1 * var(--cp-m));
+      width: calc(var(--cp-r) * 2);
+      height: 66px;
+      border-block-width: var(--cp-w);
+      border-inline-start-width: var(--cp-w);
+      border-start-start-radius: var(--cp-r);
+      border-end-start-radius: var(--cp-r);
     }
 
-    .cf-wall[data-count="9"] > :nth-child(5) {
-      grid-column: 1;
-      grid-row: 4;
+    .cp-across {
+      display: block;
+      inset-block-start: 24px;
+      inset-inline-start: calc(var(--cp-r) - var(--cp-m));
+      inset-inline-end: calc(var(--cp-r) - var(--cp-m));
+      border-block-start-width: var(--cp-w);
     }
 
-    .cf-wall[data-count="9"] > :nth-child(6) {
-      grid-column: 2 / 4;
-      grid-row: 3 / 5;
+    .cp-row[data-first] .cp-across {
+      inset-inline-end: 100%;
     }
 
-    /*
-     * A featured plate stands as tall as the pair stacked beside it. The mount takes the difference, the
-     * print centred on it like a float-mounted print, so its caption lines up with the lower plate's
-     * caption across the wall instead of leaving a gap under the buttons.
-     */
-    .cf-wall[data-count="9"] > .cf-plate[data-featured] .cf-frame {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      justify-content: center;
-      padding: 14px;
+    .cp-rail {
+      display: block;
+      inset-block-start: 90px;
+      inset-inline-start: calc(var(--cp-r) - var(--cp-m));
+      inset-inline-end: calc(var(--cp-r) - var(--cp-m));
+      border-block-start-width: var(--cp-w);
     }
 
-    .cf-wall[data-count="9"] > .cf-plate[data-featured] .cf-cap {
-      flex: none;
+    /* The last row's rail ends in its last badge: the third column starts two thirds of the way across. */
+    .cp-row[data-last] .cp-rail {
+      inset-inline-end: auto;
+      width: calc(var(--cp-m) - var(--cp-r) + (100% - 2 * var(--cp-plate-gap)) * 2 / 3 + 2 * var(--cp-plate-gap) + 22px);
+    }
+
+    /* Down the end margin, beside the plates, to the next row's heading line. */
+    .cp-turn {
+      display: block;
+      inset-block-start: 90px;
+      inset-block-end: calc(-1 * (var(--cp-row-gap) + 24px));
+      inset-inline-end: calc(-1 * var(--cp-m));
+      width: calc(var(--cp-r) * 2);
+      border-block-width: var(--cp-w);
+      border-inline-end-width: var(--cp-w);
+      border-start-end-radius: var(--cp-r);
+      border-end-end-radius: var(--cp-r);
     }
   }
 
   @media (max-width: 700px) {
-    .cf-wall {
-      gap: 44px;
+    .cp-wall {
+      padding-inline-start: 48px;
     }
 
-    .cf-num {
-      inset-block-start: -12px;
-      inset-inline-start: -8px;
-      width: 40px;
-      height: 40px;
-      font-size: 0.9375rem;
+    .cp-row {
+      --cp-x: -28px;
     }
 
     .cf-btns > .ds-btn {
@@ -289,12 +419,14 @@
   }
 
   @media (forced-colors: active) {
-    .cf-frame {
+    .cf-frame,
+    .cf-num {
       border: 1px solid CanvasText;
     }
 
-    .cf-num {
-      border: 1px solid CanvasText;
+    .cp-line,
+    .cf-plate::before {
+      border-color: CanvasText;
     }
   }
 }

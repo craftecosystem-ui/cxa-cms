@@ -45,6 +45,9 @@ export const te: Translation<typeof en> = {
     platesCta: "హస్తకళల అన్వేషణను తెరవండి",
     factPeople: "కేంద్రంలోని వ్యక్తులు",
     factEvents: "జరిగిన కార్యక్రమాలు",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "నేల నుండి",
+    rowPlants: "మొక్కల నుండి",
+    rowCloth: "వస్త్రం, తోలు, ఇంకా ఇతరాల నుండి"
   }
 };

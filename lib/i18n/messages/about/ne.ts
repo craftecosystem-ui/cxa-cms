@@ -45,6 +45,9 @@ export const ne: Translation<typeof en> = {
     platesCta: "हस्तकला अन्वेषक खोल्नुहोस्",
     factPeople: "केन्द्रका व्यक्तिहरू",
     factEvents: "सम्पन्न कार्यक्रमहरू",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "धरतीबाट",
+    rowPlants: "बोटबिरुवाबाट",
+    rowCloth: "कपडा, छाला र अन्यबाट"
   }
 };

@@ -47,6 +47,9 @@ export const mni: Translation<typeof en> = {
     platesCta: "ꯈꯨꯠꯁꯥ ꯍꯩꯕ ꯌꯦꯡꯁꯤꯟꯕ ꯍꯥꯡꯗꯣꯛꯄꯤꯌꯨ",
     factPeople: "ꯀꯦꯟꯗ꯭ꯔꯒꯤ ꯃꯤꯑꯣꯏꯁꯤꯡ",
     factEvents: "ꯄꯥꯡꯊꯣꯛꯂꯕ ꯊꯧꯔꯝꯁꯤꯡ",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "ꯂꯩꯃꯥꯏꯗꯒꯤ",
+    rowPlants: "ꯎꯄꯥꯂꯗꯒꯤ",
+    rowCloth: "ꯐꯤ, ꯎꯟ ꯑꯃꯁꯨꯡ ꯑꯇꯣꯞꯄꯗꯒꯤ"
   }
 };

@@ -45,6 +45,9 @@ export const hi: Translation<typeof en> = {
     platesCta: "शिल्प अन्वेषक खोलें",
     factPeople: "केंद्र के लोग",
     factEvents: "आयोजित कार्यक्रम",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "धरती से",
+    rowPlants: "पौधों से",
+    rowCloth: "कपड़े, चमड़े और अन्य से"
   }
 };

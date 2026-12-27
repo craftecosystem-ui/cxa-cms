@@ -45,6 +45,9 @@ export const as: Translation<typeof en> = {
     platesCta: "কাৰুশিল্প অন্বেষণ খোলক",
     factPeople: "কেন্দ্ৰৰ ব্যক্তিসকল",
     factEvents: "আয়োজিত অনুষ্ঠান",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "মাটিৰ পৰা",
+    rowPlants: "উদ্ভিদৰ পৰা",
+    rowCloth: "কাপোৰ, চামৰা আৰু অন্যান্যৰ পৰা"
   }
 };

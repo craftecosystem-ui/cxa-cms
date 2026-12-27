@@ -45,6 +45,9 @@ export const or: Translation<typeof en> = {
     platesCta: "କାରୁଶିଳ୍ପ ଅନ୍ୱେଷଣ ଖୋଲନ୍ତୁ",
     factPeople: "କେନ୍ଦ୍ରର ବ୍ୟକ୍ତିବର୍ଗ",
     factEvents: "ଆୟୋଜିତ କାର୍ଯ୍ୟକ୍ରମ",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "ମାଟିରୁ",
+    rowPlants: "ଉଦ୍ଭିଦରୁ",
+    rowCloth: "ଲୁଗା, ଚମଡ଼ା ଓ ଅନ୍ୟାନ୍ୟରୁ"
   }
 };

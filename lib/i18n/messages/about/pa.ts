@@ -45,6 +45,9 @@ export const pa: Translation<typeof en> = {
     platesCta: "ਦਸਤਕਾਰੀ ਦੀ ਪੜਚੋਲ ਖੋਲ੍ਹੋ",
     factPeople: "ਕੇਂਦਰ ਦੇ ਲੋਕ",
     factEvents: "ਹੋ ਚੁੱਕੇ ਸਮਾਗਮ",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "ਧਰਤੀ ਤੋਂ",
+    rowPlants: "ਪੌਦਿਆਂ ਤੋਂ",
+    rowCloth: "ਕੱਪੜੇ, ਚਮੜੇ ਅਤੇ ਹੋਰ ਤੋਂ"
   }
 };
