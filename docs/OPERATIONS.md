@@ -954,8 +954,9 @@ job changes the subject, and the role then refuses it.
       and bamboo craft with Jammu's, becomes two entries worded as their neighbours are; no artisan, place
       or fact changes. It writes only while the list holds that entry once, as production held it on
       27 December 2026, and leaves an edited list alone. It writes English, so step 15 runs again after
-      it; step 15 rewrites the article's stored translations from the joined entry to the two. On
-      production as released, the preview reads `records: {"changed":1}`.
+      it: the article's English changes, so step 15 adds its translations afresh (`ADD`) and the rows
+      stored for the joined list are no longer read. On production as released, the preview reads
+      `records: {"changed":1}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally

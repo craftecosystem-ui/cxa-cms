@@ -22125,26 +22125,6 @@ for (const [english, earlier] of Object.entries(REVISIONS)) {
   }
   REVISION_TABLE.set(key, earlier);
 }
-/**
- * List entries the English has split since an earlier run wrote the joined one, 27 December 2026: the
- * 2nd Toolkit Workshop's last entry became two, one per tradition (content-2026-12-27-workshop-2-list.ts).
- * A stored document translated from the joined entry is REVISED to the two, as REVISIONS revises words.
- */
-const LIST_SPLITS: readonly { joined: string; split: readonly string[] }[] = [
-  {
-    joined:
-      "cane and bamboo craft: Manoj Ram and Vikram Lal of Almora and Kavindra S. H. Bisht of Dehradun, in Uttarakhand, and Rashpal Singh Billoria of Jammu, Jammu and Kashmir.",
-    split: [
-      "Uttarakhand cane and bamboo craft: Manoj Ram and Vikram Lal of Almora and Kavindra S. H. Bisht of Dehradun;",
-      "Jammu cane and bamboo craft: Rashpal Singh Billoria of Jammu, Jammu and Kashmir."
-    ]
-  }
-];
-for (const { joined, split } of LIST_SPLITS) {
-  for (const english of [joined, ...split]) {
-    if (!TABLE.has(matchKey(english))) throw new Error(`"${english.slice(0, 60)}…" is a split list entry but not in ENTRIES.`);
-  }
-}
 /** While set, lookup gives the earlier wording REVISIONS records for these strings, to rebuild what an earlier run wrote. */
 let earlierWording: ReadonlySet<string> | null = null;
 /** While set, collects the strings looked up that REVISIONS records an earlier wording of. */
@@ -22161,79 +22141,33 @@ function lookup(english: string, locale: TableLocale): string | null {
   return isScriptLocale(locale) ? hit[locale] : (NAVIGATION_TABLE.get(key)?.[locale] ?? null);
 }
 
-/** A list entry of one paragraph of one text node: its text, or null. */
-function entryText(node: unknown): string | null {
-  const item = node as { type?: unknown; content?: unknown } | null;
-  if (!item || item.type !== "listItem" || !Array.isArray(item.content) || item.content.length !== 1) return null;
-  const paragraph = item.content[0] as { type?: unknown; content?: unknown } | null;
-  if (!paragraph || paragraph.type !== "paragraph" || !Array.isArray(paragraph.content) || paragraph.content.length !== 1) return null;
-  const inline = paragraph.content[0] as { type?: unknown; text?: unknown } | null;
-  return inline && inline.type === "text" && typeof inline.text === "string" ? inline.text : null;
-}
-
-/** The English document as it stood before LIST_SPLITS, or null when it holds no split entry. */
-function joinedDoc(node: unknown): unknown {
-  let joinedAny = false;
-  const walk = (value: unknown): unknown => {
-    if (Array.isArray(value)) {
-      const out: unknown[] = [];
-      for (let i = 0; i < value.length; i += 1) {
-        const hit = LIST_SPLITS.find(({ split }) =>
-          split.every((english, k) => {
-            const text = entryText(value[i + k]);
-            return text !== null && matchKey(text) === matchKey(english);
-          })
-        );
-        if (!hit) {
-          out.push(walk(value[i]));
-          continue;
-        }
-        const first = value[i] as { content: [{ content: [Record<string, unknown>] }] } & Record<string, unknown>;
-        const [paragraph] = first.content;
-        out.push({ ...first, content: [{ ...paragraph, content: [{ ...paragraph.content[0], text: hit.joined }] }] });
-        i += hit.split.length - 1;
-        joinedAny = true;
-      }
-      return out;
-    }
-    if (!value || typeof value !== "object") return value;
-    const record = value as Record<string, unknown>;
-    return Array.isArray(record.content) ? { ...record, content: walk(record.content) } : record;
-  };
-  const out = walk(node);
-  return joinedAny ? out : null;
-}
-
 /**
  * Every wording an earlier run may have written for this source in this language: each REVISIONS string
- * in it at its earlier or its present wording, as runs released between corrections left it, and each
- * split list entry joined or split. Empty when nothing has changed in it.
+ * in it at its earlier or its present wording, as runs released between corrections left it. Empty when
+ * REVISIONS changes nothing in it.
  */
 function earlierTranslations(source: Source, locale: TableLocale): { text: string | null; doc: unknown }[] {
-  const englishes = source.kind === "DOC" ? [source.value, joinedDoc(source.value)].filter((doc) => doc !== null) : [source.value];
+  const seen = new Set<string>();
+  revisedSeen = seen;
+  try {
+    if (source.kind === "TEXT") lookup(source.value as string, locale);
+    else translateDoc(source.value, locale);
+  } finally {
+    revisedSeen = null;
+  }
+  const keys = [...seen];
   const out: { text: string | null; doc: unknown }[] = [];
-  englishes.forEach((english, index) => {
-    revisedSeen = new Set();
+  for (let mask = 1; mask < 1 << keys.length; mask += 1) {
+    earlierWording = new Set(keys.filter((_key, bit) => (mask >> bit) & 1));
     try {
-      if (source.kind === "TEXT") lookup(english as string, locale);
-      else translateDoc(english, locale);
+      out.push({
+        text: source.kind === "TEXT" ? lookup(source.value as string, locale) : null,
+        doc: source.kind === "DOC" ? translateDoc(source.value, locale) : null
+      });
     } finally {
       earlierWording = null;
     }
-    const keys = [...revisedSeen];
-    revisedSeen = null;
-    for (let mask = index === 0 ? 1 : 0; mask < 1 << keys.length; mask += 1) {
-      earlierWording = new Set(keys.filter((_key, bit) => (mask >> bit) & 1));
-      try {
-        out.push({
-          text: source.kind === "TEXT" ? lookup(english as string, locale) : null,
-          doc: source.kind === "DOC" ? translateDoc(english, locale) : null
-        });
-      } finally {
-        earlierWording = null;
-      }
-    }
-  });
+  }
   return out;
 }
 
