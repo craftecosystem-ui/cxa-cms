@@ -45,6 +45,9 @@ export const gu: Translation<typeof en> = {
     platesCta: "હસ્તકલા અન્વેષણ ખોલો",
     factPeople: "કેન્દ્રના લોકો",
     factEvents: "યોજાયેલા કાર્યક્રમો",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "ધરતીમાંથી",
+    rowPlants: "વનસ્પતિમાંથી",
+    rowCloth: "કાપડ, ચામડું અને વધુમાંથી"
   }
 };

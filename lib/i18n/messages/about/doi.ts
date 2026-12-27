@@ -45,6 +45,9 @@ export const doi: Translation<typeof en> = {
     platesCta: "शिल्प खोजी खोह्‌लो",
     factPeople: "केंदर दे लोक",
     factEvents: "पिछले कार्यक्रम",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "धरती थमां",
+    rowPlants: "बूह्टें थमां",
+    rowCloth: "कप्पड़े, चमड़े ते होर चीजें थमां"
   }
 };

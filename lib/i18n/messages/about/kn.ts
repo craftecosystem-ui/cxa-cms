@@ -45,6 +45,9 @@ export const kn: Translation<typeof en> = {
     platesCta: "ಕರಕುಶಲ ಅನ್ವೇಷಣೆಯನ್ನು ತೆರೆಯಿರಿ",
     factPeople: "ಕೇಂದ್ರದ ವ್ಯಕ್ತಿಗಳು",
     factEvents: "ನಡೆದ ಕಾರ್ಯಕ್ರಮಗಳು",
-    everyone: "{label} · {count}"
+    everyone: "{label} · {count}",
+    rowEarth: "ಭೂಮಿಯಿಂದ",
+    rowPlants: "ಸಸ್ಯಗಳಿಂದ",
+    rowCloth: "ಬಟ್ಟೆ, ಚರ್ಮ ಮತ್ತು ಇನ್ನಷ್ಟರಿಂದ"
   }
 };
