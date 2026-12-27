@@ -63,7 +63,7 @@ export const gu: Translation<typeof en> = {
     note: "આ સેટિંગ્સ ફક્ત આ જ બ્રાઉઝરમાં રાખવામાં આવે છે અને બદલતાં જ લાગુ થઈ જાય છે."
   },
   footer: {
-    kicker: "આઈઆઈટી ખડગપુર · Centre of Excellence",
+    kicker: "આઈઆઈટી ખડગપુર · શ્રેષ્ઠતા કેન્દ્ર",
     resolveLead: "જ્યાં વારસો મળે છે",
     resolveAccent: "બુદ્ધિમત્તાને.",
     newsletterBlurb:

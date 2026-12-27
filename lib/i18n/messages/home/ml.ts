@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const ml: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence കേന്ദ്രത്തിന്റെ ഗവേഷണം, വ്യക്തികൾ, പ്രസിദ്ധീകരണങ്ങൾ, സജീവ ശേഖരം.",
+  fallbackDescription: "മികവിന്റെ കേന്ദ്രത്തിന്റെ ഗവേഷണം, വ്യക്തികൾ, പ്രസിദ്ധീകരണങ്ങൾ, സജീവ ശേഖരം.",
   exploreResearch: "ഗവേഷണം അടുത്തറിയുക",
   contactCentre: "കേന്ദ്രവുമായി ബന്ധപ്പെടുക",
   whereToBegin: "എവിടെ തുടങ്ങാം",
@@ -48,7 +48,7 @@ export const ml: Translation<typeof en> = {
       "സാംസ്കാരിക പൈതൃകം"
     ],
     appears: "കേന്ദ്രത്തിന്റെ പിറവി",
-    begins: "Centre of Excellence കേന്ദ്രം ഇവിടെ തുടങ്ങുന്നു.",
+    begins: "മികവിന്റെ കേന്ദ്രം ഇവിടെ തുടങ്ങുന്നു.",
     platform:
       "കരകൗശലത്തെ സംരക്ഷിക്കാനും മനസ്സിലാക്കാനും അതുമായി ഇടപഴകാനുമുള്ള പുതിയ വഴികൾ സൃഷ്ടിക്കുന്നതിനായി കരകൗശലം, സാംസ്കാരിക അറിവ്, ഗവേഷണം, ഡിസൈൻ, നിർമിതബുദ്ധി എന്നിവയെ ഒന്നിപ്പിക്കുന്ന ഒരു വേദി.",
     positioning: ["പരമ്പരാഗത അറിവിനു പകരമല്ല.", "കരകൗശല കലാകാരന്മാർക്കു പകരമല്ല.", "നിലവിലുള്ളതിന്റെ വിപുലീകരണം."],

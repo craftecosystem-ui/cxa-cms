@@ -63,7 +63,7 @@ export const pa: Translation<typeof en> = {
     note: "ਇਹ ਸੈਟਿੰਗਾਂ ਸਿਰਫ਼ ਇਸੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰੱਖੀਆਂ ਜਾਂਦੀਆਂ ਹਨ ਅਤੇ ਬਦਲਦੇ ਹੀ ਲਾਗੂ ਹੋ ਜਾਂਦੀਆਂ ਹਨ।"
   },
   footer: {
-    kicker: "ਆਈਆਈਟੀ ਖੜਗਪੁਰ · Centre of Excellence",
+    kicker: "ਆਈਆਈਟੀ ਖੜਗਪੁਰ · ਉੱਤਮਤਾ ਕੇਂਦਰ",
     resolveLead: "ਜਿੱਥੇ ਵਿਰਾਸਤ ਮਿਲਦੀ ਹੈ",
     resolveAccent: "ਬੁੱਧੀਮਤਾ ਨਾਲ।",
     newsletterBlurb:

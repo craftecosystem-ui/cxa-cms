@@ -63,7 +63,7 @@ export const as: Translation<typeof en> = {
     note: "এই ছেটিংবোৰ কেৱল এই ব্ৰাউজাৰতে ৰখা হয় আৰু সলনি কৰাৰ লগে লগে প্ৰযোজ্য হয়।"
   },
   footer: {
-    kicker: "আই আই টি খড়গপুৰ · Centre of Excellence",
+    kicker: "আই আই টি খড়গপুৰ · উৎকৰ্ষ কেন্দ্ৰ",
     resolveLead: "য’ত ঐতিহ্য মিলিত হয়",
     resolveAccent: "বুদ্ধিমত্তাৰ সৈতে।",
     newsletterBlurb:

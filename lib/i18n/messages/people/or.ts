@@ -4,7 +4,7 @@ import type { en } from "@/lib/i18n/messages/people/en";
 export const or: Translation<typeof en> = {
   metaTitle: "ବ୍ୟକ୍ତିବର୍ଗ",
   metaDescription:
-    "Centre of Excellence-ର ଶିକ୍ଷକ, ବୈଜ୍ଞାନିକ, ଗବେଷକ, ଛାତ୍ରଛାତ୍ରୀ, କର୍ମଚାରୀ, ଅତିଥି ଏବଂ ପୂର୍ବତନ ସଦସ୍ୟ, ସେମାନଙ୍କ ଗବେଷଣା ଆଗ୍ରହ ଏବଂ ପ୍ରକାଶନ ସହିତ।",
+    "ଉତ୍କର୍ଷ କେନ୍ଦ୍ରର ଶିକ୍ଷକ, ବୈଜ୍ଞାନିକ, ଗବେଷକ, ଛାତ୍ରଛାତ୍ରୀ, କର୍ମଚାରୀ, ଅତିଥି ଏବଂ ପୂର୍ବତନ ସଦସ୍ୟ, ସେମାନଙ୍କ ଗବେଷଣା ଆଗ୍ରହ ଏବଂ ପ୍ରକାଶନ ସହିତ।",
   eyebrow: "ନିର୍ଦ୍ଦେଶିକା",
   title: "ବ୍ୟକ୍ତିବର୍ଗ",
   description:

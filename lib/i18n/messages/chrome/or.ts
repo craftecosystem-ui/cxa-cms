@@ -63,7 +63,7 @@ export const or: Translation<typeof en> = {
     note: "ଏହି ସେଟିଂଗୁଡ଼ିକ କେବଳ ଏହି ବ୍ରାଉଜରରେ ରଖାଯାଏ ଏବଂ ବଦଳାଇବା ମାତ୍ରେ ଲାଗୁ ହୁଏ।"
   },
   footer: {
-    kicker: "ଆଇଆଇଟି ଖଡ଼ଗପୁର · Centre of Excellence",
+    kicker: "ଆଇଆଇଟି ଖଡ଼ଗପୁର · ଉତ୍କର୍ଷ କେନ୍ଦ୍ର",
     resolveLead: "ଯେଉଁଠି ଐତିହ୍ୟ ମିଳିତ ହୁଏ",
     resolveAccent: "ବୁଦ୍ଧିମତ୍ତା ସହିତ।",
     newsletterBlurb:

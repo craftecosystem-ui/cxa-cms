@@ -63,7 +63,7 @@ export const te: Translation<typeof en> = {
     note: "ఈ సెట్టింగ్‌లు ఈ బ్రౌజర్‌లో మాత్రమే భద్రపరచబడతాయి; మార్చిన వెంటనే అమలులోకి వస్తాయి."
   },
   footer: {
-    kicker: "ఐఐటీ ఖరగ్‌పూర్ · Centre of Excellence",
+    kicker: "ఐఐటీ ఖరగ్‌పూర్ · శ్రేష్ఠత్వ కేంద్రం",
     resolveLead: "వారసత్వం కలిసే చోటు",
     resolveAccent: "మేధతో.",
     newsletterBlurb:

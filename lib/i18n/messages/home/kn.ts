@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const kn: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence ಕೇಂದ್ರದ ಸಂಶೋಧನೆ, ವ್ಯಕ್ತಿಗಳು, ಪ್ರಕಟಣೆಗಳು ಮತ್ತು ಜೀವಂತ ಸಂಗ್ರಹ.",
+  fallbackDescription: "ಉತ್ಕೃಷ್ಟತಾ ಕೇಂದ್ರದ ಸಂಶೋಧನೆ, ವ್ಯಕ್ತಿಗಳು, ಪ್ರಕಟಣೆಗಳು ಮತ್ತು ಜೀವಂತ ಸಂಗ್ರಹ.",
   exploreResearch: "ಸಂಶೋಧನೆಯನ್ನು ಅನ್ವೇಷಿಸಿ",
   contactCentre: "ಕೇಂದ್ರವನ್ನು ಸಂಪರ್ಕಿಸಿ",
   whereToBegin: "ಎಲ್ಲಿಂದ ಆರಂಭಿಸಬೇಕು",
@@ -48,7 +48,7 @@ export const kn: Translation<typeof en> = {
       "ಸಾಂಸ್ಕೃತಿಕ ಪರಂಪರೆ"
     ],
     appears: "ಕೇಂದ್ರದ ಉದಯ",
-    begins: "Centre of Excellence ಕೇಂದ್ರ ಆರಂಭವಾಗುವುದು ಇಲ್ಲಿಂದಲೇ.",
+    begins: "ಉತ್ಕೃಷ್ಟತಾ ಕೇಂದ್ರ ಆರಂಭವಾಗುವುದು ಇಲ್ಲಿಂದಲೇ.",
     platform:
       "ಕರಕುಶಲವನ್ನು ಸಂರಕ್ಷಿಸುವ, ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವ ಮತ್ತು ಅದರೊಂದಿಗೆ ತೊಡಗಿಸಿಕೊಳ್ಳುವ ಹೊಸ ಮಾರ್ಗಗಳನ್ನು ರೂಪಿಸಲು ಕರಕುಶಲ, ಸಾಂಸ್ಕೃತಿಕ ಜ್ಞಾನ, ಸಂಶೋಧನೆ, ವಿನ್ಯಾಸ ಮತ್ತು ಕೃತಕ ಬುದ್ಧಿಮತ್ತೆಯನ್ನು ಒಂದೆಡೆ ಸೇರಿಸುವ ವೇದಿಕೆ.",
     positioning: ["ಸಾಂಪ್ರದಾಯಿಕ ಜ್ಞಾನಕ್ಕೆ ಬದಲಿಯಲ್ಲ.", "ಕುಶಲಕರ್ಮಿಗೆ ಬದಲಿಯಲ್ಲ.", "ಈಗಾಗಲೇ ಇರುವುದರ ವಿಸ್ತರಣೆ."],

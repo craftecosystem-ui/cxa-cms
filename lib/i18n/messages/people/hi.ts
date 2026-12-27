@@ -4,7 +4,7 @@ import type { en } from "@/lib/i18n/messages/people/en";
 export const hi: Translation<typeof en> = {
   metaTitle: "लोग",
   metaDescription:
-    "Centre of Excellence के संकाय सदस्य, वैज्ञानिक, शोधकर्ता, विद्यार्थी, कर्मचारी, अतिथि और पूर्व सदस्य, उनकी अनुसंधान रुचियों और प्रकाशनों के साथ।",
+    "उत्कृष्टता केंद्र के संकाय सदस्य, वैज्ञानिक, शोधकर्ता, विद्यार्थी, कर्मचारी, अतिथि और पूर्व सदस्य, उनकी अनुसंधान रुचियों और प्रकाशनों के साथ।",
   eyebrow: "निर्देशिका",
   title: "लोग",
   description:

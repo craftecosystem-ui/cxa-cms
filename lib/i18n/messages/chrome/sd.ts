@@ -63,7 +63,7 @@ export const sd: Translation<typeof en> = {
     note: "اهي سيٽنگون رڳو هن برائوزر ۾ محفوظ رهن ٿيون ۽ بدلائڻ سان ئي لاڳو ٿي وڃن ٿيون."
   },
   footer: {
-    kicker: "آءِ آءِ ٽي کڙگپور · Centre of Excellence",
+    kicker: "آءِ آءِ ٽي کڙگپور · عمدگيءَ جو مرڪز",
     resolveLead: "جتي ورثو ملي ٿو",
     resolveAccent: "ذهانت سان.",
     newsletterBlurb:

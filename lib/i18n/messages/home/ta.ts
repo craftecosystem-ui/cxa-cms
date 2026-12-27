@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const ta: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence மையத்தின் ஆராய்ச்சி, நபர்கள், வெளியீடுகள் மற்றும் உயிர்ப்புள்ள களஞ்சியம்.",
+  fallbackDescription: "சிறப்பு மையத்தின் ஆராய்ச்சி, நபர்கள், வெளியீடுகள் மற்றும் உயிர்ப்புள்ள களஞ்சியம்.",
   exploreResearch: "ஆராய்ச்சியை அறிக",
   contactCentre: "மையத்தைத் தொடர்பு கொள்ளுங்கள்",
   whereToBegin: "எங்கிருந்து தொடங்குவது",
@@ -48,7 +48,7 @@ export const ta: Translation<typeof en> = {
       "பண்பாட்டு மரபு"
     ],
     appears: "மையம் தோன்றுகிறது",
-    begins: "Centre of Excellence இங்கிருந்தே தொடங்குகிறது.",
+    begins: "சிறப்பு மையம் இங்கிருந்தே தொடங்குகிறது.",
     platform:
       "கைவினை, பண்பாட்டு அறிவு, ஆராய்ச்சி, வடிவமைப்பு, செயற்கை நுண்ணறிவு ஆகியவற்றை ஒன்றிணைத்து, கைவினையைப் பாதுகாக்கவும், புரிந்துகொள்ளவும், அதனுடன் ஈடுபடவும் புதிய வழிகளை உருவாக்கும் ஒரு தளம்.",
     positioning: ["பாரம்பரிய அறிவுக்கு மாற்றாக அல்ல.", "கைவினைஞருக்கு மாற்றாக அல்ல.", "ஏற்கெனவே இருப்பதை விரிவாக்குவதற்காக."],

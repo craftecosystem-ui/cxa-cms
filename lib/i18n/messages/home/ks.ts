@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const ks: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence: تحقیق، افراد، مطبوعات تہٕ زِندٕ ذخیرٕ۔",
+  fallbackDescription: "مرکزِ عمدگی: تحقیق، افراد، مطبوعات تہٕ زِندٕ ذخیرٕ۔",
   exploreResearch: "تحقیق دریافت کٔرِو",
   contactCentre: "مرکزس سٟتؠ رٲبطہٕ کٔرِو",
   whereToBegin: "کتہِ پؠٹھٕ کٔرِو شروع",
@@ -50,7 +50,7 @@ export const ks: Translation<typeof en> = {
       "ثقافتی ورثہٕ"
     ],
     appears: "مرکز چھُ ظٲہر گژھان",
-    begins: "یتہِ چھُ Centre of Excellence شروع گژھان۔",
+    begins: "یتہِ چھُ مرکزِ عمدگی شروع گژھان۔",
     platform:
       "اکھ پلیٹ فارم یُس دستکٲری، ثقافتی علم، تحقیق، ڈیزائن تہٕ مصنوعی ذہانت اکھ جاے اَنان چھُ، تاکہِ دستکٲری محفوظ تھاونٕکؠ، سمجھنٕکؠ تہٕ امہِ سٟتؠ جُڑنٕکؠ نٔوؠ طریقہٕ بنن۔",
     positioning: ["روایتی علمُک متبادل نہٕ۔", "دستکارُک متبادل نہٕ۔", "یُس گۄڈے موجود چھُ، تتھ وسعت۔"],

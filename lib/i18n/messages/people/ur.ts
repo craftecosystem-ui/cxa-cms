@@ -4,7 +4,7 @@ import type { en } from "@/lib/i18n/messages/people/en";
 export const ur: Translation<typeof en> = {
   metaTitle: "افراد",
   metaDescription:
-    "Centre of Excellence کے اساتذہ، سائنس داں، محققین، طلبہ، عملہ، مہمان اور سابق اراکین، ان کی تحقیقی دلچسپیوں اور مطبوعات کے ساتھ۔",
+    "عمدگی کے مرکز کے اساتذہ، سائنس داں، محققین، طلبہ، عملہ، مہمان اور سابق اراکین، ان کی تحقیقی دلچسپیوں اور مطبوعات کے ساتھ۔",
   eyebrow: "ڈائرکٹری",
   title: "افراد",
   description:

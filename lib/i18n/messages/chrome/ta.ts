@@ -63,7 +63,7 @@ export const ta: Translation<typeof en> = {
     note: "இந்த அமைப்புகள் இந்த உலாவியில் மட்டுமே சேமிக்கப்படும்; மாற்றிய உடனேயே நடைமுறைக்கு வரும்."
   },
   footer: {
-    kicker: "கரக்பூர் ஐஐடி · Centre of Excellence",
+    kicker: "கரக்பூர் ஐஐடி · சிறப்பு மையம்",
     resolveLead: "மரபு சந்திக்கும் இடம்",
     resolveAccent: "நுண்ணறிவுடன்.",
     newsletterBlurb:

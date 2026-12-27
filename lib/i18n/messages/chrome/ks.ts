@@ -63,7 +63,7 @@ export const ks: Translation<typeof en> = {
     note: "یِم سیٹنگ چھےٚ صِرف یتھ براؤزرس منٛز محفوظ روزان، تہٕ بدلاونہٕ سٟتؠ سٟتؠ چھےٚ لاگوٗ گژھان۔"
   },
   footer: {
-    kicker: "آئی آئی ٹی کھڑگپور · Centre of Excellence",
+    kicker: "آئی آئی ٹی کھڑگپور · مرکزِ عمدگی",
     resolveLead: "یتہِ ورثہٕ ملان چھُ",
     resolveAccent: "ذہانتس سٟتؠ۔",
     newsletterBlurb:

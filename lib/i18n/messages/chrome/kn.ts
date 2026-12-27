@@ -63,7 +63,7 @@ export const kn: Translation<typeof en> = {
     note: "ಈ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ; ಬದಲಿಸಿದ ತಕ್ಷಣ ಜಾರಿಗೆ ಬರುತ್ತವೆ."
   },
   footer: {
-    kicker: "ಐಐಟಿ ಖರಗ್ಪುರ · Centre of Excellence",
+    kicker: "ಐಐಟಿ ಖರಗ್ಪುರ · ಉತ್ಕೃಷ್ಟತಾ ಕೇಂದ್ರ",
     resolveLead: "ಪರಂಪರೆ ಸಂಧಿಸುವ ತಾಣ",
     resolveAccent: "ಬುದ್ಧಿಮತ್ತೆಯೊಂದಿಗೆ.",
     newsletterBlurb:

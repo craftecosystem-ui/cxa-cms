@@ -63,7 +63,7 @@ export const mr: Translation<typeof en> = {
     note: "ही सेटिंग्ज फक्त याच ब्राउझरमध्ये ठेवली जातात आणि बदलताच लागू होतात."
   },
   footer: {
-    kicker: "आयआयटी खरगपूर · Centre of Excellence",
+    kicker: "आयआयटी खरगपूर · उत्कृष्टता केंद्र",
     resolveLead: "जिथे वारसा भेटतो",
     resolveAccent: "बुद्धिमत्तेला.",
     newsletterBlurb:

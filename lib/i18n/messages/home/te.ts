@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const te: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence కేంద్రం పరిశోధన, వ్యక్తులు, ప్రచురణలు మరియు సజీవ భాండాగారం.",
+  fallbackDescription: "శ్రేష్ఠత్వ కేంద్రం పరిశోధన, వ్యక్తులు, ప్రచురణలు మరియు సజీవ భాండాగారం.",
   exploreResearch: "పరిశోధనను అన్వేషించండి",
   contactCentre: "కేంద్రాన్ని సంప్రదించండి",
   whereToBegin: "ఎక్కడ నుండి ప్రారంభించాలి",
@@ -48,7 +48,7 @@ export const te: Translation<typeof en> = {
       "సాంస్కృతిక వారసత్వం"
     ],
     appears: "కేంద్రం ఆవిర్భవిస్తుంది",
-    begins: "Centre of Excellence ఇక్కడే ప్రారంభమవుతుంది.",
+    begins: "శ్రేష్ఠత్వ కేంద్రం ఇక్కడే ప్రారంభమవుతుంది.",
     platform:
       "హస్తకళను పరిరక్షించడానికి, అర్థం చేసుకోవడానికి, దానితో మమేకం కావడానికి కొత్త మార్గాలను సృష్టించేందుకు హస్తకళ, సాంస్కృతిక జ్ఞానం, పరిశోధన, డిజైన్, కృత్రిమ మేధలను ఒకచోటికి చేర్చే వేదిక.",
     positioning: ["సాంప్రదాయ జ్ఞానానికి ప్రత్యామ్నాయం కాదు.", "హస్తకళాకారులకు ప్రత్యామ్నాయం కాదు.", "ఇప్పటికే ఉన్నదానిని విస్తరించడం."],

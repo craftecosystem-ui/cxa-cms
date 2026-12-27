@@ -63,7 +63,7 @@ export const ne: Translation<typeof en> = {
     note: "यी सेटिङ यस ब्राउजरमा मात्र राखिन्छन् र बदल्नेबित्तिकै लागू हुन्छन्।"
   },
   footer: {
-    kicker: "आईआईटी खड्गपुर · Centre of Excellence",
+    kicker: "आईआईटी खड्गपुर · उत्कृष्टता केन्द्र",
     resolveLead: "जहाँ सम्पदाको भेट हुन्छ",
     resolveAccent: "बुद्धिमत्तासँग।",
     newsletterBlurb:

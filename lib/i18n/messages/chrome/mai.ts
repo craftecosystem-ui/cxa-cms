@@ -63,7 +63,7 @@ export const mai: Translation<typeof en> = {
     note: "ई सेटिंग मात्र एही ब्राउजरमे राखल जाइत अछि आ बदलिते लागू भऽ जाइत अछि।"
   },
   footer: {
-    kicker: "आईआईटी खड़गपुर · Centre of Excellence",
+    kicker: "आईआईटी खड़गपुर · उत्कृष्टता केंद्र",
     resolveLead: "जतय विरासत भेटैत अछि",
     resolveAccent: "बुद्धिमत्तासँ।",
     newsletterBlurb:

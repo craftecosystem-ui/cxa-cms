@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const gu: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence નું સંશોધન, લોકો, પ્રકાશનો અને જીવંત સંગ્રહ.",
+  fallbackDescription: "શ્રેષ્ઠતા કેન્દ્રનું સંશોધન, લોકો, પ્રકાશનો અને જીવંત સંગ્રહ.",
   exploreResearch: "સંશોધન જુઓ",
   contactCentre: "કેન્દ્રનો સંપર્ક કરો",
   whereToBegin: "ક્યાંથી શરૂ કરવું",
@@ -48,7 +48,7 @@ export const gu: Translation<typeof en> = {
       "સાંસ્કૃતિક વારસો"
     ],
     appears: "કેન્દ્રનું આગમન",
-    begins: "અહીંથી Centre of Excellence ની શરૂઆત થાય છે.",
+    begins: "અહીંથી શ્રેષ્ઠતા કેન્દ્રની શરૂઆત થાય છે.",
     platform:
       "એક એવો મંચ જે હસ્તકલા, સાંસ્કૃતિક જ્ઞાન, સંશોધન, ડિઝાઇન અને કૃત્રિમ બુદ્ધિમત્તાને એકસાથે લાવીને હસ્તકલાને સાચવવાની, સમજવાની અને તેની સાથે જોડાવાની નવી રીતો રચે છે.",
     positioning: ["પરંપરાગત જ્ઞાનનું સ્થાન લેવું નહીં.", "કારીગરનું સ્થાન લેવું નહીં.", "જે પહેલેથી છે, તેને આગળ વધારવું."],

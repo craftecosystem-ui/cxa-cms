@@ -63,7 +63,7 @@ export const ur: Translation<typeof en> = {
     note: "یہ ترتیبات صرف اسی براؤزر میں رکھی جاتی ہیں اور تبدیل کرتے ہی نافذ ہو جاتی ہیں۔"
   },
   footer: {
-    kicker: "آئی آئی ٹی کھڑگپور · Centre of Excellence",
+    kicker: "آئی آئی ٹی کھڑگپور · عمدگی کا مرکز",
     resolveLead: "جہاں ورثہ ملتا ہے",
     resolveAccent: "ذہانت سے۔",
     newsletterBlurb:

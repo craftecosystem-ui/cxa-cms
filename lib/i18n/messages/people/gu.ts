@@ -4,7 +4,7 @@ import type { en } from "@/lib/i18n/messages/people/en";
 export const gu: Translation<typeof en> = {
   metaTitle: "લોકો",
   metaDescription:
-    "Centre of Excellence ના અધ્યાપકો, વૈજ્ઞાનિકો, સંશોધકો, વિદ્યાર્થીઓ, કર્મચારીઓ, મુલાકાતીઓ અને પૂર્વ સભ્યો, તેમના સંશોધન રસના વિષયો અને પ્રકાશનો સાથે.",
+    "શ્રેષ્ઠતા કેન્દ્રના અધ્યાપકો, વૈજ્ઞાનિકો, સંશોધકો, વિદ્યાર્થીઓ, કર્મચારીઓ, મુલાકાતીઓ અને પૂર્વ સભ્યો, તેમના સંશોધન રસના વિષયો અને પ્રકાશનો સાથે.",
   eyebrow: "નિર્દેશિકા",
   title: "લોકો",
   description:

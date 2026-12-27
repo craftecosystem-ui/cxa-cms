@@ -63,7 +63,7 @@ export const ml: Translation<typeof en> = {
     note: "ഈ ക്രമീകരണങ്ങൾ ഈ ബ്രൗസറിൽ മാത്രമേ സൂക്ഷിക്കൂ; മാറ്റുന്ന നിമിഷം തന്നെ പ്രാബല്യത്തിൽ വരും."
   },
   footer: {
-    kicker: "ഐഐടി ഖരഗ്പുർ · Centre of Excellence",
+    kicker: "ഐഐടി ഖരഗ്പുർ · മികവിന്റെ കേന്ദ്രം",
     resolveLead: "പൈതൃകം സംഗമിക്കുന്നിടം",
     resolveAccent: "ബുദ്ധിയുമായി.",
     newsletterBlurb:

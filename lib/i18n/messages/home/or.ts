@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const or: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence-ର ଗବେଷଣା, ବ୍ୟକ୍ତିବର୍ଗ, ପ୍ରକାଶନ ଏବଂ ଜୀବନ୍ତ ସଂଗ୍ରହ।",
+  fallbackDescription: "ଉତ୍କର୍ଷ କେନ୍ଦ୍ରର ଗବେଷଣା, ବ୍ୟକ୍ତିବର୍ଗ, ପ୍ରକାଶନ ଏବଂ ଜୀବନ୍ତ ସଂଗ୍ରହ।",
   exploreResearch: "ଗବେଷଣା ବିଷୟରେ ଜାଣନ୍ତୁ",
   contactCentre: "କେନ୍ଦ୍ର ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ",
   whereToBegin: "କେଉଁଠାରୁ ଆରମ୍ଭ କରିବେ",
@@ -48,7 +48,7 @@ export const or: Translation<typeof en> = {
       "ସାଂସ୍କୃତିକ ଐତିହ୍ୟ"
     ],
     appears: "କେନ୍ଦ୍ରର ଆବିର୍ଭାବ",
-    begins: "ଏଠାରୁ ହିଁ Centre of Excellence-ର ଆରମ୍ଭ।",
+    begins: "ଏଠାରୁ ହିଁ ଉତ୍କର୍ଷ କେନ୍ଦ୍ରର ଆରମ୍ଭ।",
     platform:
       "ଏକ ଏଭଳି ମଞ୍ଚ, ଯାହା କାରୁଶିଳ୍ପ, ସାଂସ୍କୃତିକ ଜ୍ଞାନ, ଗବେଷଣା, ଡିଜାଇନ୍ ଏବଂ କୃତ୍ରିମ ବୁଦ୍ଧିମତ୍ତାକୁ ଏକାଠି କରି କାରୁଶିଳ୍ପକୁ ସଂରକ୍ଷଣ କରିବା, ବୁଝିବା ଏବଂ ଏହା ସହିତ ଜଡ଼ିତ ହେବାର ନୂଆ ଉପାୟ ସୃଷ୍ଟି କରେ।",
     positioning: ["ପାରମ୍ପରିକ ଜ୍ଞାନର ସ୍ଥାନ ନେବା ନୁହେଁ।", "ସ୍ରଷ୍ଟାଙ୍କ ସ୍ଥାନ ନେବା ନୁହେଁ।", "ଯାହା ପୂର୍ବରୁ ଅଛି, ତାହାକୁ ଆଗକୁ ବଢ଼ାଇବା।"],

@@ -2,7 +2,7 @@ import type { Translation } from "@/lib/i18n/messages/types";
 import type { en } from "@/lib/i18n/messages/home/en";
 
 export const sd: Translation<typeof en> = {
-  fallbackDescription: "Centre of Excellence: تحقيق، ماڻهو، اشاعتون ۽ جيئرو ذخيرو.",
+  fallbackDescription: "عمدگيءَ جو مرڪز: تحقيق، ماڻهو، اشاعتون ۽ جيئرو ذخيرو.",
   exploreResearch: "تحقيق ڏسو",
   contactCentre: "مرڪز سان رابطو ڪريو",
   whereToBegin: "ڪٿان شروع ڪجي",
@@ -48,7 +48,7 @@ export const sd: Translation<typeof en> = {
       "ثقافتي ورثو"
     ],
     appears: "مرڪز ظاهر ٿئي ٿو",
-    begins: "هتان Centre of Excellence شروع ٿئي ٿو.",
+    begins: "هتان عمدگيءَ جو مرڪز شروع ٿئي ٿو.",
     platform:
       "هڪ اهڙو پليٽ فارم جيڪو دستڪاري، ثقافتي علم، تحقيق، ڊيزائن ۽ مصنوعي ذهانت کي گڏ ڪري ٿو، ته جيئن دستڪاريءَ کي سانڍڻ، سمجھڻ ۽ ان سان جڙڻ جا نوان طريقا پيدا ٿين.",
     positioning: ["روايتي علم جو متبادل نه.", "ٺاهيندڙ جو متبادل نه.", "جيڪو اڳ ۾ موجود آهي، ان جو واڌارو."],
