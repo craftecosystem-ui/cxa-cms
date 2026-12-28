@@ -18,7 +18,7 @@
 
 <circle cx="273.3" cy="112" r="8" fill="#FFFFFF" stroke="#762CB1" stroke-width="3"/>
 <text x="273.3" y="156" class="d" fill="#1E1B2E" font-size="16" font-weight="700" text-anchor="middle">Newsletter</text>
-<text x="273.3" y="179" class="s" fill="#615D7A" font-size="13" text-anchor="middle">SES mail, served from</text><text x="273.3" y="198" class="s" fill="#615D7A" font-size="13" text-anchor="middle">Mumbai</text>
+<text x="273.3" y="179" class="s" fill="#615D7A" font-size="13" text-anchor="middle">SES mail, Prisma 7,</text><text x="273.3" y="198" class="s" fill="#615D7A" font-size="13" text-anchor="middle">Zod 4</text>
 </g>
 <g class="rise r2">
 <text x="436.7" y="82" class="m" fill="#762CB1" font-size="12" font-weight="600" letter-spacing="1.2" text-anchor="middle">1 NOV</text>
@@ -52,7 +52,7 @@
 <text x="1090" y="82" class="m" fill="#762CB1" font-size="12" font-weight="600" letter-spacing="1.2" text-anchor="middle">28 DEC</text>
 <circle class="halo" cx="1090" cy="112" r="10" fill="#762CB1"/>
 <circle cx="1090" cy="112" r="10" fill="#762CB1" stroke="#762CB1" stroke-width="3"/>
-<text x="1090" y="156" class="d" fill="#1E1B2E" font-size="16" font-weight="700" text-anchor="middle">All 22 whole</text>
-<text x="1090" y="179" class="s" fill="#615D7A" font-size="13" text-anchor="middle">Every record</text><text x="1090" y="198" class="s" fill="#615D7A" font-size="13" text-anchor="middle">translated</text>
+<text x="1090" y="156" class="d" fill="#1E1B2E" font-size="16" font-weight="700" text-anchor="middle">Workshop venues</text>
+<text x="1090" y="179" class="s" fill="#615D7A" font-size="13" text-anchor="middle">Both places named</text>
 </g>
 </svg>

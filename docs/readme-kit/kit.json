@@ -46,12 +46,12 @@
     "label": "Release history: from the first release on 16 August to the release of 28 December 2026",
     "items": [
       { "date": "16 Aug", "title": "Launch", "sub": "Site, studio, sections, media" },
-      { "date": "10 Oct", "title": "Newsletter", "sub": "SES mail, served from Mumbai" },
+      { "date": "10 Oct", "title": "Newsletter", "sub": "SES mail, Prisma 7, Zod 4" },
       { "date": "1 Nov", "title": "Node 26", "sub": "Permanent account delete" },
       { "date": "23 Nov", "title": "Lighter pages", "sub": "Immediate publishing" },
       { "date": "25 Dec", "title": "22 languages", "sub": "Prisma 8, redrawn pages" },
       { "date": "26 Dec", "title": "Covers and briefs", "sub": "Every record pictured" },
-      { "date": "28 Dec", "title": "All 22 whole", "sub": "Every record translated", "now": true }
+      { "date": "28 Dec", "title": "Workshop venues", "sub": "Both places named", "now": true }
     ]
   },
   "divider": { "label": "Section divider" },

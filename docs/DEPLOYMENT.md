@@ -167,8 +167,8 @@ fork, so the later one is planned again after merging. Never touch `prisma/migra
 Prisma 7's history is closed, and a change is a Prisma 8 migration after the baseline, applied by
 `prisma db migrate` on every path above. `@@rls` is what makes the planned migration enable row-level
 security on a new table (the baseline's 67 statements came from it). Production is handed over, so a migration needs no
-entry in `scripts/ops/roll-back-handover.ts` (`REVERSIBLE`): it is taken back by another planned
-migration, never by the handover's roll-back (docs/OPERATIONS.md §12). Never run `prisma7 migrate
+entry in `scripts/ops/roll-back-handover.ts` (`REVERSIBLE`): that script is the handover's way back, which
+is closed on production (docs/OPERATIONS.md §12). Never run `prisma7 migrate
 dev` or `prisma7 db push`: the stub has no models, so Prisma 7 would plan a migration that drops every
 table.
 

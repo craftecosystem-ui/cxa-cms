@@ -626,8 +626,9 @@ Preview builds never migrate at all.
 | 3.12, the Supabase cron check | 2026-12-26: both jobs run every five minutes and answer 200 |
 | 3.15, the translations | Applied 2026-12-26 and run again as each language's tables were completed; last on 2026-12-28, after step 3.38, when it wrote that step's 88 translations |
 
-Every page, record, picture caption and menu item is stored in all 22 languages. English written after
-that shows in English, marked `lang="en"`, until it is translated in the studio or by step 3.15.
+Every page, picture caption, menu item and record with translated fields is stored in all 22 languages;
+publications and files have no translated fields (docs/ARCHITECTURE.md §8.8). English written after that
+shows in English, marked `lang="en"`, until it is translated in the studio or by step 3.15.
 
 ### What exists for it
 
@@ -1036,7 +1037,8 @@ migrations only.`, followed by a successful `prisma db verify`.
 ⚠ **On production this way back is closed.** Prisma 8 has applied two migrations there that `REVERSIBLE`
 does not list, `20261226T1814_post_sort_order` and `20261227T0703_person_profile_order`, so the
 `roll-back` action refuses and changes nothing. A code fault is undone by promoting an earlier
-deployment that runs on Prisma 8; the handover itself can only be undone from its backup (*Restoring the
+deployment that runs on Prisma 8. One built before the newest planned migration logs a `CONTRACT.*` warning,
+because the database is signed with a later contract (`lib/database.ts`); the check blocks no query. The handover itself can only be undone from its backup (*Restoring the
 backup*), which the bucket deletes 30 days after its upload on 25 December 2026. What follows is how
 the roll-back worked while it was open, and how it still works on a database signed at the handover's
 own contract.
