@@ -27,7 +27,9 @@ One Next.js 16 application (App Router, React 19), one PostgreSQL database reach
 one S3-compatible object store, and Amazon SES for the mail it sends (newsletter issues and password
 links). There is no second application service, no queue broker, no cache tier and no search engine —
 and every one of those absences is a decision recorded below rather than a gap. The newsletter's
-outbox is a table, drained by a cron route.
+outbox is a table, drained by a cron route. One page reads another of the Centre's sites: About asks
+KalaVigyan's public API how many crafts it holds in each family, keeps the answer for an hour and shows
+the last known counts when it cannot be reached (`lib/crafts/kalavigyan-counts.ts`).
 
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1","noteBkgColor":"#FAEECD","noteTextColor":"#1E1B2E","noteBorderColor":"#CD9200","actorBkg":"#F2E9FE","actorBorder":"#9148D2","actorTextColor":"#1E1B2E","actorLineColor":"#AA69E9","signalColor":"#AA69E9","signalTextColor":"#857F9E","labelBoxBkgColor":"#F2E9FE","labelBoxBorderColor":"#9148D2","labelTextColor":"#1E1B2E","loopTextColor":"#857F9E","activationBkgColor":"#E7D5FE","activationBorderColor":"#9148D2","sequenceNumberColor":"#FFFFFF","transitionColor":"#AA69E9","transitionLabelColor":"#857F9E","stateLabelColor":"#1E1B2E","stateBkg":"#F2E9FE","compositeBackground":"#F9F5FF","compositeTitleBackground":"#F2E9FE","attributeBackgroundColorOdd":"#FFFFFF","attributeBackgroundColorEven":"#F9F5FF","relationColor":"#AA69E9","relationLabelBackground":"#F9F5FF","relationLabelColor":"#1E1B2E"}}}%%
@@ -296,7 +298,7 @@ flowchart TB
     block["One showcase block's payload"] --> mode{"data.mode"}
 
     mode -->|latest| latest["The record type's OWN newest ordering.<br/>Projects: most recently started.<br/>People: the order set on the people page.<br/>⚠ Not a uniform publishedAt desc — the schema's<br/>help text is a promise the editor already read."]
-    mode -->|featured| feat["isFeatured, same ordering.<br/>A record type with no such column<br/>says so at its call site."]
+    mode -->|featured| feat["isFeatured, same ordering, but projects<br/>and news take the order editors<br/>set by dragging first.<br/>A record type with no such column<br/>says so at its call site."]
     mode -->|manual| man["where id in ids<br/>+ orderByIds re-sort"]
 
     latest --> filt["+ livePublishable(now) or liveStatusWhere()<br/>+ auxiliary filters: state, kind, when, category, region"]
@@ -941,6 +943,7 @@ characters, so the CI value is genuine entropy.
 | Change what a showcase fetches | `lib/sections/resolve.ts` **only** | The renderer — renderers are pure and never query |
 | Change how a block looks | `components/sections/<X>Section.tsx` | The schema, unless the data genuinely changed |
 | Add a content type | `prisma/contract.prisma` (with `@@rls`) and a planned migration (`docs/DEPLOYMENT.md` §1.3) · `lib/studio/crud.ts` helpers · a studio route pair · `lib/search/index.ts` | `lib/sections/*` — a content type is not a block |
+| Change the order projects, news or one profile's work are listed in | `lib/projects/order.ts` · `lib/news/order.ts` · `lib/people/profile-order.ts` | The page's or the studio board's own query — both read the one definition, so a drag never moves rows nobody touched |
 | Change publication rules | `lib/content.ts` (read time) **and** `publishTransition` in `lib/studio/crud.ts` (write time) | The cron alone — it is a convenience, not the mechanism |
 | Change who may sign in | `lib/auth/access.ts` · Studio → Studio access | `proxy.ts` — it decides routing, never authorisation |
 | Change a permission | `lib/permissions.ts` **only**, then use it on the client *and* in the handler (contract §7) | Any second hand-rolled rank test |
@@ -1408,7 +1411,8 @@ team roles, News, events, crafts, albums, picture captions and cover description
 tagline; and `NAVIGATION`, in the other twenty languages, every string of `ENTRIES` keyed by the same
 English, generated from the translators' files between its two GENERATED NAVIGATION markers. A string
 neither table covers is reported MISSING and shown in English, marked `lang="en"`, until it is
-translated in the studio. A paragraph with a link, a bold run or a line break in it is written whole, as
+translated in the studio. The script stops before it reads the database if `NAVIGATION` lacks a string of
+`ENTRIES` in any language. A paragraph with a link, a bold run or a line break in it is written whole, as
 `[words](href)`, `**words**` and `<br>` (`lib/i18n/paragraphs.ts`), so each language puts them where its
 grammar does; the script refuses to start if a translation marks anything other than its English does.
 

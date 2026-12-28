@@ -76,6 +76,9 @@ sequenceDiagram
     end
 ```
 
+A record page (`/projects/<slug>`, `/people/<slug>` …) does the same when it finds no published record:
+`leaveForMovedPage` (`lib/moved-page.ts`) follows a saved redirect before it answers 404.
+
 ### 1.3 What happens at build, and what happens when the database is not there
 
 ```mermaid

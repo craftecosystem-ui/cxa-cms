@@ -8,9 +8,11 @@ Where the two disagree, the schema is right.
 
 **Baseline and migrations.** `9324a551…` is the **baseline** contract
 (`migrations/app/20261224T2333_baseline`): what a database holds once Prisma 7's SQL history in
-`prisma/migrations` has run, and what production is signed with at its handover. Each change since is a
-Prisma 8 planned migration under `migrations/app`, from one storage hash to the next. The one so far,
-`20261225T0405_craft_family`, adds `Craft.family` (storage `a34a5684…`, the current contract).
+`prisma/migrations` has run, and what production was signed with at its handover. Each change since is a
+Prisma 8 planned migration under `migrations/app`, from one storage hash to the next. Three so far:
+`20261225T0405_craft_family` adds `Craft.family` (storage `a34a5684…`), `20261226T1814_post_sort_order`
+adds `Post.sortOrder` (`87339c9a…`), and `20261227T0703_person_profile_order` adds
+`ProjectMember.personOrder` and `PublicationAuthor.personOrder` (`bb982fbb…`, the current contract).
 `prisma/schema.prisma` is a stub holding only the datasource `prisma7 migrate deploy` reads
 (docs/DEPLOYMENT.md §1.3).
 
@@ -351,7 +353,7 @@ threads a project's team to the project (`lib/research/network.ts`).
 | `Person` | no | no | `listablePersonWhere()` — `liveStatusWhere()` **and** `isVisible`, see §0; ordered by `sortOrder`, which is the promise its help text makes |
 | `ResearchArea` | no | no | `liveStatusWhere()`; `sortOrder` |
 | `Project` | no | yes | `liveStatusWhere()`; ordered by `sortOrder`, which editors set by dragging on *Projects › Order on the site* (`lib/projects/order.ts` holds the order and its tie-breakers); also `state: PROPOSED / ACTIVE / COMPLETED / ON_HOLD`, a *different* axis from `status` |
-| `Publication` | no | yes | `liveStatusWhere()`; `year` + `kind` are the indexed pair; *Publications* (newest first, its default), a project's page, a person's page, a publications block and a publication's list of others from its year put the newer first by `year`, then `month`, then title; a record with no month counts as its year's earliest, and *Oldest first* is the mirror |
+| `Publication` | no | yes | `liveStatusWhere()`; `year` + `kind` are the indexed pair; *Publications* (newest first, its default), a project's page, a person's page until its list is arranged (below), a publications block and a publication's list of others from its year put the newer first by `year`, then `month`, then title; a record with no month counts as its year's earliest, and *Oldest first* is the mirror |
 | `CoeEvent` | no | yes | `liveStatusWhere()`; `endsAt ?? startsAt` decides upcoming vs past, and every public list of events orders by `startsAt`, never by when the record was made. An events block set to upcoming is not drawn while none is |
 | `Craft` | no | yes | `liveStatusWhere()`; `family`, free text and nullable, is the category the Craft Explorer filters by |
 | `GalleryAlbum` | no | no | `liveStatusWhere()` |
@@ -364,6 +366,17 @@ threads a project's team to the project (`lib/research/network.ts`).
 ⚠ **`Project.state` and `Project.status` are two different things** and the naming is unfortunate but
 deliberate: `status` is publication (is it on the site?), `state` is the project's own life cycle (is
 the work running?). A project-showcase block filters on `state` and is *still* subject to `status`.
+
+### `personOrder`: each profile's own order
+
+A person's page lists projects and publications in the order an editor sets by dragging on that person's
+studio screen. The order is a number on the link row, `ProjectMember.personOrder` and
+`PublicationAuthor.personOrder`, so one project can stand first on one profile and last on another.
+`null` means nobody has placed it: an unplaced project goes after the arranged ones, in the site's order,
+and an unplaced publication goes before them, newest first, because it is new. `lib/people/profile-order.ts`
+holds both orders for the page and the studio's board. ⚠ A team or an author list is saved by deleting its
+rows and writing them again, so both routes read these numbers first and write them back; a new writer
+of either table must do the same.
 
 ### Publications: `authorLine` beside `PublicationAuthor`
 
@@ -613,8 +626,9 @@ the translation back. RLS is on with no policies, like every table here.
 
 ### `Redirect` exists because an institutional URL outlives an editor's filing decision
 
-A page address is quoted in papers, syllabi and emails written years earlier. `app/(site)/[...slug]`
-checks this table **before** it 404s, and `permanent` decides 308 (replace the old address in caches,
+A page address is quoted in papers, syllabi and emails written years earlier. `app/(site)/[...slug]` and
+every record page (a project, a person, an article …) check this table **before** they 404
+(`leaveForMovedPage`, `lib/moved-page.ts`), and `permanent` decides 308 (replace the old address in caches,
 bookmarks and indexes) versus 307 (do not). The visitor goes through `/moved` (`MOVED_PATH` in
 `lib/pages.ts`), which counts the visit in `hits` and sends them on with the row's own status.
 

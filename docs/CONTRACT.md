@@ -589,6 +589,11 @@ that merely reads the database is a Server Component and must stay one.
 | `lib/content-live.ts` | `livePublishable` |
 | `lib/projects/order.ts` | `projectListOrder` — the order of projects on the site and on *Projects › Order on the site* |
 | `lib/news/order.ts` | `newsListOrder` — the order of the News page and of *News › Order on the site*; feeds, search and related reading keep `ARTICLE_ORDER` |
+| `lib/people/profile-order.ts` | `personProjectOrder`, `personPublicationOrder` — the order of one profile's projects and publications, on the page and on the studio's board; `projectProfileOrders`, `publicationProfileOrders` — read it before replacing a team or an author list, and write it back |
+| `components/studio/SortableList.tsx` | `useListOrder`, `SortableList`, `SortableRow` — every drag-to-order board in the studio |
+| `lib/moved-page.ts` | `leaveForMovedPage` — how a public page with no published record ends: the saved redirect, or 404 |
+| `lib/crafts/kalavigyan-counts.ts` | **server-only** — `kalaVigyanCraftCounts`, KalaVigyan's live craft count per family; it never throws |
+| `lib/i18n/centre-name.ts` | `centreName`, `siteNameIn`, `phoneSiteName`, `siteNameLang` — the Centre's name in the page's language |
 | `lib/preferences.ts` | `Preferences`, `DEFAULT_PREFERENCES`, `readStoredPreferences`, `writeStoredPreferences`, `applyPreferences`, `resolveTheme`, `PREFERENCES_BOOT_SCRIPT`, `THEME_COLOR` |
 | `lib/storage/client.ts` | `presignUpload`, `presignDownload`, `putObject`, `getObjectBytes`, `headObject`, `deleteObject`, `deleteObjects`, `storageAvailable`, `requireStorage` |
 | `lib/storage/keys.ts` | `buildObjectKey`, `buildVariantKey`, `variantPrefix`, `isSafeObjectKey`, `extensionOf`, `safeStem` |
