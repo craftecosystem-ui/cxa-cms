@@ -267,7 +267,7 @@ document under `docs/`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/timeline-dark.svg">
-  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="Release history: from the first release on 16 August to the release of 26 December 2026">
+  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="Release history: from the first release on 16 August to the release of 28 December 2026">
 </picture>
 
 | Date | Change |
@@ -285,6 +285,8 @@ document under `docs/`.
 | 23 Nov 2026 | Publishing immediate and drafts off the cache; each page loads only its own blocks' code (homepage 415 → 271 KB of JavaScript); sitemap, structured-data and alt-text fixes; Google Search Console verified |
 | 25 Dec 2026 | Prisma 8, with production signed and migrated by the handover; the public site in all 22 languages of the Eighth Schedule, with a language picker, a Noto face for each script, right-to-left Urdu, Kashmiri and Sindhi and a Translations screen; the public pages redrawn to their design boards; a Privacy page; research-area contributors in the studio |
 | 26 Dec 2026 | The home hero's stone jaali and the original gold gradient return; the Edit in studio pill is gone; the India map's pins carry their list numbers; the film's speed is the site's own pills; the language section of the accessibility menu opens on request with a searchable picker; English blocks mirror on right-to-left pages; every project, research area, craft and album has a cover and every project a brief; the Research page threads each area's people; the interface is translated in all 22 languages; the header's gold ring fills as the page is read; people's photographs fill their frames |
+| 27 Dec 2026 | Projects, News and each profile's projects and publications are put in order by dragging in the studio; list filters are one line with a month and year range; emblems for the research areas and audiences, moving diagrams for the platform, events drawn as tickets; the About page's craft families follow a path with KalaVigyan's live craft counts, above twenty-nine questions; every virtual walkthrough and image vectorisation is a project of its own; every record reads in all 22 languages and the Centre's name is translated in each |
+| 28 Dec 2026 | The 2nd Toolkit Workshop's event, article and album name both its places |
 
 Production runs `main` at the head of this history. What is still open is in
 [docs/OUTSTANDING.md](docs/OUTSTANDING.md).
