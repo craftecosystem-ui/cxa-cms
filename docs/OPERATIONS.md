@@ -974,6 +974,12 @@ job changes the subject, and the role then refuses it.
       project of its own, by Ankit Kumar and N C Deepika, under Science and Technology Behind Craft, with a
       carved block and its traced drawing as the cover. Then step 34 again with `image-vectorisation` after
       the walkthroughs, and step 15 once its translations are in the script.
+  38. `npx tsx scripts/content-2026-12-28-workshop-venues.ts`: the 2nd Toolkit Workshop's two places, as
+      the owner said on 28 December 2026: the inauguration and the exhibition at RMSoEE, the workshop
+      itself in the ABIF Building. The album's place names both, and the event and the article each gain one
+      paragraph; the event's venue and map point stay. The 1st workshop's event no longer opens with the
+      same paragraph twice: its summary becomes one sentence. It writes English, so step 15 runs again
+      after it. On production as released, the preview reads `records: {"changed":4}`.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
