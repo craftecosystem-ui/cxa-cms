@@ -70,7 +70,7 @@ Set these for **Production**, **Preview** and **Development** unless a row says 
 | `SES_CONFIGURATION_SET` | runtime | Optional. An SES configuration set to send through. |
 | `AUTH_EMAIL_FROM_ADDRESS`, `AUTH_EMAIL_FROM_NAME` | runtime | Optional. The From line for **account mail**: password links (“Forgot your password?” and Users → “Email them a password link”), invitations to new studio accounts, and event registration receipts; each falls back to `NEWSLETTER_FROM_ADDRESS` / `NEWSLETTER_FROM_NAME`. Same SES keys and region. §1.9. |
 | `NEWSLETTER_DRAIN_SECRET` | runtime | **Secret.** The bearer the `pg_cron` drain job (from Vault) and the GitHub Actions drain schedule present to `/api/cron/newsletter-drain` (Vercel's daily fallback cron presents `CRON_SECRET`). The same value goes in the repository secret of the same name. §1.7. |
-| `SES_FEEDBACK_TOPIC_ARNS` | runtime | Optional, comma-separated. The SNS topics whose bounce/complaint notifications are accepted; defaults to `arn:aws:sns:ap-south-1:626159998512:ses-feedback`. §1.9. |
+| `SES_FEEDBACK_TOPIC_ARNS` | runtime | Optional, comma-separated. The SNS topics whose bounce/complaint notifications are accepted; defaults to the `ses-feedback` topic in `ap-south-1` (`sesFeedbackTopicArns` in `lib/env.ts`). §1.9. |
 | `MEDIA_PURGE_AFTER_DAYS` | runtime | Defaults to 30. |
 | `LOG_ARCHIVE_DESTINATION_IS_PRIVATE` | runtime | ⚠ **A precondition, not a preference, and it defaults to refusing.** Unset, `/api/cron/logs-archive` archives **nothing** every night and a log drain would be refused too — so the 90-day retention clause 4 obliges is being met by Postgres alone, with no object-storage evidence. Set it only once the bucket policy limits anonymous `GetObject` to public prefixes that exclude `files/logs/*`, and no lifecycle rule under 90 days applies to that prefix, because that is what it attests. Production (`cxa-media-prod`: public `media/*`, `models/*`, `craft/*` only) set it on 2026-10-10. `OPERATIONS.md` §3. |
 | `ACCESS_LOG_ENABLED`, `ACCESS_LOG_RETENTION_DAYS` | runtime | Default `true` and `180`. Off, no `access_logs` row is written for anything; below 90 the retention variable **throws**, because 90 is the term in the undertaking and not a preference. |
@@ -115,17 +115,17 @@ Three steps, in the only order that works. Preview builds (`release/*` pushes; n
   client: Prisma 8 (`@prisma/orm-postgres`) reads the contract (`lib/database.ts`).
 - **`scripts/ops/migrate-database.ts`** — the deploy step, in production builds only. It reads the
   database's state and takes one of two paths, refusing loudly on anything else:
-  - **Signed by Prisma 8** (production after its handover, docs/OPERATIONS.md §12): `prisma db migrate`
+  - **Signed by Prisma 8** (production since its handover on 25 December 2026, docs/OPERATIONS.md §12): `prisma db migrate`
     applies Prisma 8's planned migrations under `migrations/app` that the database has not had.
-  - **Not signed** (production before the handover, and every new database: CI's, a fresh
-    container's): `prisma7 migrate deploy` applies the SQL history in `prisma/migrations`, which ends at
+  - **Not signed** (every new database: CI's, a fresh container's, and production until its
+    handover): `prisma7 migrate deploy` applies the SQL history in `prisma/migrations`, which ends at
     the **baseline** (`migrations/app/20261224T2333_baseline`, contract `9324a551…`); `prisma db sign
     --contract <baseline>` records THAT contract's hash in the `prisma` schema, never the emitted
     contract's, which the schema stops matching as soon as a migration is planned after the baseline;
-    then `prisma db migrate` applies every migration planned since, in order (the first:
-    `20261225T0405_craft_family`). On a database that already holds Prisma 7 migrations it signs only
+    then `prisma db migrate` applies every migration planned since, in order (three so
+    far, listed in docs/OPERATIONS.md §12). On a database that already holds Prisma 7 migrations it signs only
     with a verified backup receipt from the same run, which a Vercel build cannot have; production's
-    handover is its own workflow. So production, CI and a new container all end on the emitted contract
+    handover was its own workflow. So production, CI and a new container all end on the emitted contract
     by the same route.
 
   Then `prisma db verify`: the live schema must match the contract, or the build fails. Only committed
@@ -166,9 +166,9 @@ be told; it refuses when two branches planned from the same contract, because th
 fork, so the later one is planned again after merging. Never touch `prisma/migrations` or the baseline:
 Prisma 7's history is closed, and a change is a Prisma 8 migration after the baseline, applied by
 `prisma db migrate` on every path above. `@@rls` is what makes the planned migration enable row-level
-security on a new table (the baseline's 67 statements came from it). Until production is handed over, a migration in
-the release also needs its way back in `scripts/ops/roll-back-handover.ts` (`REVERSIBLE`), and the
-handover rehearsal (docs/OPERATIONS.md §12) runs again to prove the pair. Never run `prisma7 migrate
+security on a new table (the baseline's 67 statements came from it). Production is handed over, so a migration needs no
+entry in `scripts/ops/roll-back-handover.ts` (`REVERSIBLE`): it is taken back by another planned
+migration, never by the handover's roll-back (docs/OPERATIONS.md §12). Never run `prisma7 migrate
 dev` or `prisma7 db push`: the stub has no models, so Prisma 7 would plan a migration that drops every
 table.
 
@@ -479,7 +479,7 @@ marks permanent bounces (`bouncedAt`) and complaints (`complainedAt`, which also
 it to the existing topic — once, by somebody with SNS access, after the site is deployed:
 
 ```bash
-aws sns subscribe --region ap-south-1   --topic-arn arn:aws:sns:ap-south-1:626159998512:ses-feedback   --protocol https   --notification-endpoint https://<production origin>/api/public/newsletter/ses-feedback
+aws sns subscribe --region ap-south-1   --topic-arn arn:aws:sns:ap-south-1:<account id>:ses-feedback   --protocol https   --notification-endpoint https://<production origin>/api/public/newsletter/ses-feedback
 ```
 
 The endpoint fetches the confirmation URL itself; `aws sns list-subscriptions-by-topic` should then show

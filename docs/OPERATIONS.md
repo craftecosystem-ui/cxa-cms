@@ -595,14 +595,21 @@ reads which case it is in:
 
 - **Unsigned:** `prisma7 migrate deploy`, which ends at the baseline contract (`9324a551…`,
   `migrations/app/20261224T2333_baseline`); then `prisma db sign` at that baseline contract; then
-  `prisma db migrate`, which applies every Prisma 8 migration planned since. This release plans one:
-  `20261225T0405_craft_family`, which adds the nullable column `crafts.family` (contract `a34a5684…`).
+  `prisma db migrate`, which applies every Prisma 8 migration planned since, in order:
+
+  | Migration | What it adds | Contract after it |
+  |---|---|---|
+  | `20261225T0405_craft_family` | the nullable column `crafts.family` | `a34a5684…` |
+  | `20261226T1814_post_sort_order` | `posts.sortOrder`, 0 on every row | `87339c9a…` |
+  | `20261227T0703_person_profile_order` | the nullable `personOrder` on `project_members` and `publication_authors` | `bb982fbb…`, the current contract |
+
 - **Signed:** `prisma db migrate` only. It refuses if Prisma 7 migrations exist that were never
   applied.
 
 Either way it then runs `prisma db verify` and closes the `prisma` schema to the Data API roles.
 
-Production is signed **once, by hand**, from a workflow that backs it up first. It is never signed from
+Production was signed **once, by hand**, on 25 December 2026, from a workflow that backed it up first; each
+production build since takes the second path. Production is never signed from
 a Vercel build: a production build that finds the database unsigned refuses to sign it and stops.
 Preview builds never migrate at all.
 
@@ -614,16 +621,13 @@ Preview builds never migrate at all.
 | 3.1 to 3.9, the release's content | Applied with that release; the live site shows each |
 | 3.10 | No step: the translations moved to 3.15 |
 | 3.11, 3.13, 3.14 and 3.16 | Applied 2026-12-26 |
+| 3.17 to 3.36 and 3.38 | Applied by 2026-12-28; step 3.38 ran that day and changed 4 records |
+| 3.37 | No step: the number was not used |
 | 3.12, the Supabase cron check | 2026-12-26: both jobs run every five minutes and answer 200 |
-| 3.15, the translations | Applied 2026-12-26, and run again as each language's tables complete (below) |
+| 3.15, the translations | Applied 2026-12-26 and run again as each language's tables were completed; last on 2026-12-28, after step 3.38, when it wrote that step's 88 translations |
 
-Step 3.15 has written Hindi, Bengali, Gujarati, Kannada, Kashmiri, Malayalam, Marathi, Punjabi,
-Sindhi, Tamil, Telugu and Urdu for all the content written before 26 December. Assamese, Bodo, Dogri,
-Konkani, Maithili, Manipuri, Nepali, Odia, Sanskrit and Santali hold the menus, the page titles and
-the About and Privacy pages, and show the rest in English. The words steps 3.13 and 3.14 wrote (the
-project briefs, the corrected Toolkit Workshops summary and the new covers' descriptions) are still
-being translated in every language, so they show in English until their tables land and the step
-runs again.
+Every page, record, picture caption and menu item is stored in all 22 languages. English written after
+that shows in English, marked `lang="en"`, until it is translated in the studio or by step 3.15.
 
 ### What exists for it
 
@@ -719,9 +723,9 @@ job changes the subject, and the role then refuses it.
       under (`lib/crafts/craft-catalogue.ts`, generated from a dated read of it). The preview lists every
       craft with its family and the catalogue craft it matched, and counts any it leaves unset. It needs
       the release's `family` column, and it comes after step 6 so that step 6's crafts get theirs.
-      ⚠ **From here on, rolling the handover back needs `--discard N`**, where N is every craft with a
-      family: 26 once this step has run on production's crafts (Dabu and step 6's 25), more if crafts
-      have been added since. See *The way back*.
+      From here on, rolling the handover back needed `--discard N`, where N is every craft with a
+      family: 26 once this step had run on production's crafts (Dabu and step 6's 25). The migrations
+      applied since have closed that way back altogether. See *The way back*.
    8. `npx tsx scripts/content-2026-12-26-privacy-page.ts`: the Privacy page at `/privacy`, which the
       footer's reference row links to. It publishes the page as a system page, editable in the studio;
       an existing page at that address, or a redirect from it, is reported and left alone. The footer
@@ -777,15 +781,14 @@ job changes the subject, and the role then refuses it.
       script that changes translated words**: it translates the English every step above leaves, steps
       13 and 14 included, and run earlier it would translate English that is about to change, rows that
       would never be shown. Step 11 may come before or after it. It translates from the tables it holds,
-      so a language whose tables are not yet complete keeps those words in English, counted `MISSING`
-      and listed block by block in its closing line. Each language is written as it completes, by a
-      later release of the same script run again here: it adds only what is new and counts the rest
-      `done`. The preview prints `strings: {…}`, the outcomes in Hindi and Bengali, then
+      which hold every string in all 22 languages: it stops before reading the database if a string it
+      holds in Hindi and Bengali lacks any other language. A later release of the same script, with a new
+      step's words in its tables, is run again here: it adds only what is new and counts the rest `done`. The preview prints `strings: {…}`, the outcomes in Hindi and Bengali, then
       `of which text blocks: {…}`, the paragraphs of the pages' text blocks among them, and closes each
       language with one line counting what it adds, revises, has done, skips and misses. Read the
-      `MISSING` lines through before `--apply`: each is a string of a language whose tables are still
-      being written, or English that changed after the tables were (an edit since, or a step above that
-      has not run). Only the second kind needs action. It is the one step that rewrites a stored
+      `MISSING` lines through before `--apply`: each is English that changed after the tables were
+      written (an edit since, or a step above that has not run), and it shows in English until it is
+      translated. It is the one step that rewrites a stored
       translation: one that holds, word for word, a wording an earlier run of it wrote and its
       `REVISIONS` list has since corrected is `REVISE`d, with an UPDATE audit entry, but only while
       every audit entry of the row is the script's own and the row is still as the run read it. Any
@@ -974,6 +977,7 @@ job changes the subject, and the role then refuses it.
       project of its own, by Ankit Kumar and N C Deepika, under Science and Technology Behind Craft, with a
       carved block and its traced drawing as the cover. Then step 34 again with `image-vectorisation` after
       the walkthroughs, and step 15 once its translations are in the script.
+  37. No step: the number was not used. Nothing runs here.
   38. `npx tsx scripts/content-2026-12-28-workshop-venues.ts`: the 2nd Toolkit Workshop's two places, as
       the owner said on 28 December 2026: the inauguration and the exhibition at RMSoEE, the workshop
       itself in the ABIF Building. The album's place names both, and the event and the article each gain one
@@ -1003,11 +1007,13 @@ Schema `prisma`, holding four tables:
 - `config`;
 - `ledger`: one row for each migration Prisma 8 applies. Signing writes one in Prisma's own space
   `_prisma`: `20261126T1200_create_prisma_tables`, which created these four tables. The handover's
-  `prisma db migrate` writes one in the application's space, `app`: `20261225T0405_craft_family`;
+  `prisma db migrate` wrote one in the application's space, `app`: `20261225T0405_craft_family`. The
+  production builds of 27 December 2026 added `20261226T1814_post_sort_order` and
+  `20261227T0703_person_profile_order`;
 - `contract`: the signed contract, keyed by its storage hash.
 
 Every one of these tables has row-level security. `anon`, `authenticated` and PUBLIC have no
-privilege on the schema or on anything in it. In schema `public` the only change is the planned
+privilege on the schema or on anything in it. In schema `public` the handover's only change was its planned
 migration's, the column `crafts.family`, and `_prisma_migrations` is kept as it was.
 
 ### How to tell it worked
@@ -1027,7 +1033,15 @@ migrations only.`, followed by a successful `prisma db verify`.
 
 ### The way back
 
-**While Prisma 8 has applied only this release's planned migrations** (every `prisma.ledger` row in
+⚠ **On production this way back is closed.** Prisma 8 has applied two migrations there that `REVERSIBLE`
+does not list, `20261226T1814_post_sort_order` and `20261227T0703_person_profile_order`, so the
+`roll-back` action refuses and changes nothing. A code fault is undone by promoting an earlier
+deployment that runs on Prisma 8; the handover itself can only be undone from its backup (*Restoring the
+backup*), which the bucket deletes 30 days after its upload on 25 December 2026. What follows is how
+the roll-back worked while it was open, and how it still works on a database signed at the handover's
+own contract.
+
+**While Prisma 8 has applied only the handover release's planned migrations** (every `prisma.ledger` row in
 space `app` is one `scripts/ops/roll-back-handover.ts` lists in `REVERSIBLE`), going back means taking
 those migrations back, newest first, and dropping the `prisma` schema. Prisma 7 then runs exactly as it
 did:
