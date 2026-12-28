@@ -8,22 +8,6 @@ closes it.
 
 ## Open
 
-### Content translations still arriving — opened 2026-12-26
-
-The interface is translated in all 22 languages (`PENDING_KEYS` in `lib/i18n/pending-keys.ts` is
-empty). Stored content is translated by release step 3.15 (`OPERATIONS.md` §12) from the tables in
-`scripts/translate-content-2026-12-24.ts`, and two parts are not there yet:
-
-- **The words written on 26 December**: the seventeen project briefs, the corrected Toolkit Workshops
-  summary and the new covers' descriptions (steps 3.13 and 3.14). No language has them, so they show in
-  English, marked `lang="en"`.
-- **Ten languages' remaining content.** Assamese, Bodo, Dogri, Konkani, Maithili, Manipuri, Nepali,
-  Odia, Sanskrit and Santali hold the menus, the page titles and the About and Privacy pages; the rest
-  of their content shows in English.
-
-Clears it: each language's tables merged to `main`, and step 3.15 run again on production, which adds
-only what is new.
-
 ### A research area's "At a glance" card is read out of its description — opened 2026-12-25
 
 The redesigned area page draws an "At a glance" card beside the text. For the site release it comes
@@ -62,7 +46,8 @@ Clears it: bring a new database up from Prisma 8's migrations alone. Move what t
 express (the `pg_trgm` extension, the full-text and trigram search indexes) into a Prisma 8 migration of
 its own, then retire `@prisma/prisma7`, `prisma/migrations`, the stub and both overrides, with
 `scripts/ops/roll-back-handover.ts` (and its `REVERSIBLE` list) and the rehearsal's previous-release
-check, since there is then no Prisma 7 release to go back to. It needs a rehearsal that proves a new
+check: production can no longer go back to a Prisma 7 release that way (`OPERATIONS.md` §12, *The way
+back*), and then no database could. It needs a rehearsal that proves a new
 database built that way matches production's structure.
 
 ### Personal data the Privacy page discloses but the code does not yet limit — opened 2026-12-25
