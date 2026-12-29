@@ -38,8 +38,8 @@ const USER_AGENT = "scripts/content-2026-12-29-walkthrough-covers.ts (operator s
 interface Change {
   slug: string;
   cover: Picture;
-  /** The cover the project had when this script was written: another one is an editor's choice, left alone. */
-  before: { tag: string; sha256: string };
+  /** The covers this script may replace: any other one is an editor's choice, left alone. */
+  before: readonly { tag: string; sha256: string }[];
   body?: { from: Paragraphs; to: Paragraphs };
 }
 
@@ -53,16 +53,20 @@ const CHANGES: readonly Change[] = [
   {
     slug: "the-great-bell",
     cover: {
-      file: "capture-great-bell-evening.jpg",
+      file: "capture-great-bell-evening-wide.jpg",
       tag: "site-picture-2026-12",
-      sha256: "e1c4838aec9612b169779eabb0721f994c7e006a354c74917bde043b451e9d60",
-      bytes: 286133,
+      sha256: "0c1efa76a38a8c5398ea78c5f8e411f7949fc60e6a27380f977ae4feedd3bb27",
+      bytes: 612062,
       alt: "A great bell of ornamented metal at evening, its lamps lit, above a sea of clouds under a deep blue and rose sky, with wide hoops turning round it; an empty bridge between two rows of lamps leads to its gate between two round cymbals, one with a map of India",
       caption: "The Great Bell at evening, above a sea of clouds",
       credit: `The Great Bell, ${OWN}`,
-      source: "virtual-walkthrough-metal, a view of 29 December 2026 taken for the museum's home page (f-bell.webp) from its branch home/after-release at e67c2de9, saved as JPEG"
+      source: "virtual-walkthrough-metal, the evening view made for the museum's home page (hero-gold.webp, 1920×1080) at 41474d71, 29 December 2026, saved as JPEG"
     },
-    before: { tag: "site-picture-2026-12:capture-great-bell.jpg", sha256: "76e59d997dd17b94753529193066a2dea87361aa004183bc177ced2f4e5c5856" }
+    before: [
+      { tag: "site-picture-2026-12:capture-great-bell.jpg", sha256: "76e59d997dd17b94753529193066a2dea87361aa004183bc177ced2f4e5c5856" },
+      // The same view at 1280×720, which stood for an hour before the larger one was made.
+      { tag: "site-picture-2026-12:capture-great-bell-evening.jpg", sha256: "e1c4838aec9612b169779eabb0721f994c7e006a354c74917bde043b451e9d60" }
+    ]
   },
   {
     slug: "the-carved-mountain",
@@ -76,7 +80,7 @@ const CHANGES: readonly Change[] = [
       credit: `The Carved Mountain, ${OWN}`,
       source: "virtual-walkthrough-stone at a3e1bb16, public/brand/landing/stepwell.webp, the picture on the museum's home page, saved as JPEG"
     },
-    before: { tag: "site-picture-2026-12:repo-carved-mountain-court.jpg", sha256: "694ededd3bad966dc85442b4d182ee8dfe72b3dcf4454c87b8e03b82e172b542" },
+    before: [{ tag: "site-picture-2026-12:repo-carved-mountain-court.jpg", sha256: "694ededd3bad966dc85442b4d182ee8dfe72b3dcf4454c87b8e03b82e172b542" }],
     body: {
       from: [[STONE_FIRST], [STONE_SECOND, STONE_LINK, "."]],
       to: [[STONE_FIRST], [STONE_SECOND, STONE_LINK, ". Its companion in metal is ", link("The Great Bell", "/projects/the-great-bell"), "."]]
@@ -116,12 +120,13 @@ async function change({ slug, cover, before, body }: Change): Promise<Outcome> {
       return "missing";
     }
     const wanted = await assetByTagOrChecksum(tx, pictureTag(cover), cover.sha256);
-    const old = await assetByTagOrChecksum(tx, before.tag, before.sha256);
+    const old: (string | null)[] = [];
+    for (const picture of before) old.push(await assetByTagOrChecksum(tx, picture.tag, picture.sha256));
     const to = body ? briefDocument(body.to) : null;
     const coverDone = wanted !== null && row.coverId === wanted;
     const bodyDone = to === null || sameDocument(row.body, to);
     if (coverDone && bodyDone) return "done";
-    if ((!coverDone && row.coverId !== old) || (body && !bodyDone && !sameDocument(row.body, briefDocument(body.from)))) {
+    if ((!coverDone && !old.includes(row.coverId)) || (body && !bodyDone && !sameDocument(row.body, briefDocument(body.from)))) {
       console.log(`  SKIPPED   project ${slug}: its cover or text was edited since this script was written; left alone`);
       return "conflict";
     }
