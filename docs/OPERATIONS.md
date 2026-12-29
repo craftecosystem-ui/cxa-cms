@@ -990,6 +990,12 @@ job changes the subject, and the role then refuses it.
       draft's summary and text up to the museum as it opened; the order script of step 34 puts it after
       *The Carved Mountain*; step 15 with `--draft the-great-bell` translates it while it is still a draft;
       then the same script with `--publish` makes it public.
+  40. `npx tsx scripts/content-2026-12-29-walkthrough-covers.ts --pictures <folder>`: the covers the owner asked
+      for on 29 December 2026, The Great Bell at evening and the stepwell of *The Carved Mountain*, and a link
+      from the stone museum's page to the metal one's. Then the order script of step 34 with
+      `--first kala-vigyan,field-repository,design-repository,craft-repository,the-great-bell,the-carved-mountain,clay-traditions-pavilion,hand-block-printing-gallery`,
+      the newest walkthrough first, and step 15. After it, step 39 reports the bell's cover as edited and
+      leaves it alone.
 
    Every one of these scripts previews every change it would make (`WOULD …`) and writes nothing
    without `--apply`. A record already in its new state is counted as `done` in the closing tally
