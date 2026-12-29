@@ -60,7 +60,7 @@ const CHANGES: readonly Change[] = [
       alt: "A great bell of ornamented metal at evening, its lamps lit, above a sea of clouds under a deep blue and rose sky, with wide hoops turning round it; an empty bridge between two rows of lamps leads to its gate between two round cymbals, one with a map of India",
       caption: "The Great Bell at evening, above a sea of clouds",
       credit: `The Great Bell, ${OWN}`,
-      source: "A view taken inside the museum at https://great-bell.vercel.app/, 29 December 2026"
+      source: "virtual-walkthrough-metal, a view of 29 December 2026 taken for the museum's home page (f-bell.webp) from its branch home/after-release at e67c2de9, saved as JPEG"
     },
     before: { tag: "site-picture-2026-12:capture-great-bell.jpg", sha256: "76e59d997dd17b94753529193066a2dea87361aa004183bc177ced2f4e5c5856" }
   },
@@ -74,7 +74,7 @@ const CHANGES: readonly Change[] = [
       alt: "A round stepped well of pale stone: flights of steps go down on every side to a green pool, a waterfall falls from the mountain behind, and arcades of red sandstone stand all round",
       caption: "The stepwell of The Carved Mountain, under its waterfall",
       credit: `The Carved Mountain, ${OWN}`,
-      source: "A view taken inside the museum at https://carved-mountain.vercel.app/, 29 December 2026"
+      source: "virtual-walkthrough-stone at a3e1bb16, public/brand/landing/stepwell.webp, the picture on the museum's home page, saved as JPEG"
     },
     before: { tag: "site-picture-2026-12:repo-carved-mountain-court.jpg", sha256: "694ededd3bad966dc85442b4d182ee8dfe72b3dcf4454c87b8e03b82e172b542" },
     body: {
